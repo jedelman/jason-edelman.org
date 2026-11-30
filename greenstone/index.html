@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="Hedgefall: an original soulslike set in a patchwork of 128 hedged fields. A novice mouse, a broken bell named Mercy, and a fox who counts.">
-<title>Hedgefall</title>
+<meta name="description" content="Greenstone: an original soulslike in a patchwork of 128 fields whose hedges are home to everybeast. A young page of Greenstone Library, a broken bell named Mercy, and a fox who counts.">
+<title>Greenstone</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
 <style>
-/* Hedgefall. The world is three.js; the HUD is a manuscript laid over it: parchment, iron-gall ink, rubric red, a little gold. */
+/* Greenstone. The world is three.js; the HUD is a manuscript laid over it: parchment, iron-gall ink, rubric red, a little gold. */
 :root{
   --parch:#efe4c8;
   --parch-2:#f6efdc;
@@ -174,7 +174,7 @@ body.touch #boss{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 112px)}
 </style>
 </head>
 <body>
-<canvas id="game" tabindex="0" aria-label="Hedgefall, the game"></canvas>
+<canvas id="game" tabindex="0" aria-label="Greenstone, the game"></canvas>
 
 <div class="hud" id="vitals" hidden>
   <div class="bar" id="hpbar"><b></b><i></i></div>
@@ -208,9 +208,9 @@ body.touch #boss{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 112px)}
 <div id="fade"></div>
 
 <div id="title">
-  <h1>Hedgefall</h1>
+  <h1>Greenstone</h1>
   <div class="rule"></div>
-  <p class="epi">Marlstone Abbey's bell was called Mercy. She rang for supper, and everybeast came. The fox broke her in eight and hedged the Common into a hundred and twenty-eight fields. Since then, nobeast in the fields stays dead.</p>
+  <p class="epi">Greenstone Library's bell was called Mercy. She rang for supper, and everybeast came. The fox broke her in eight and set his crews to grubbing out the hedges, where everybeast lives. Since then, nobeast in the fields stays dead.</p>
   <div class="btns"><button class="tbtn" id="btnBegin" disabled>Begin</button><button class="tbtn ghost" id="btnContinue" hidden>Continue</button></div>
   <div id="loading">The hedges are growing&hellip;</div>
   <div class="keys" id="titleKeys"></div>
@@ -229,7 +229,7 @@ body.touch #boss{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 112px)}
   <div class="tb" id="tb-map">Map</div>
   <div class="tb" id="tb-pause">II</div>
 </div>
-<div id="nogl" hidden><p>Hedgefall needs WebGL, and this browser didn't offer it.</p></div>
+<div id="nogl" hidden><p>Greenstone needs WebGL, and this browser didn't offer it.</p></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -274,9 +274,9 @@ const NAMES = [
   ["The Mistwood","The Mistwood","The Mistwood","Pudding Bag","Ladies' Mead","Mere End","The Mere","The Mere","The Mere","The Mere","Heron's Reach","Ashcopse","Hazelholt","Sorrow Furze","Sandling","Seaward"],
   ["The Mistwood","Smoke Hollow","The Mistwood","Long Acre","Cuckoo Pen","Ferry Close","The Mere","Heronsholme","Heronsholme","The Mere","Reedside","Dumble","Hob's Holt","Bitter Fen","Black Fen","Shingle"],
   ["The Mistwood","The Mistwood","The Mistwood","Wychetts","Hayward's Ground","Labour in Vain","The Mere","The Mere","The Mere","The Mere","Lammas Field","Fen Edge","Drowned Acre","Sallow Carr","Eel Fen","Marram"],
-  ["Copse End","The Mistwood","Gorsey Bank","Paradise","Orchard Close","Bell Piece","Common Piece","Abbey Mead","Hither Mead","Yonder Mead","Great Breach","Thorny Leys","The Hollow Oak","Withy Bed","Sea Bent","Strand"],
+  ["Copse End","The Mistwood","Gorsey Bank","Paradise","Orchard Close","Bell Piece","Common Piece","Library Mead","Hither Mead","Yonder Mead","Great Breach","Thorny Leys","The Hollow Oak","Withy Bed","Sea Bent","Strand"],
   ["Rough Wood","The Old Mill","Mill Mead","Fiddler's Piece","Pippin Close","Cider Close","Upper Bell Close","Wend's Oak","Bell Close","Damson Close","Nettlebed","Crabtree Holt","Rookery","Seawall Field","Shell Bank","Low Water"],
-  ["Wolf Spinney","Mill Race","Hungerhill","Bread and Cheese","Honeypot","Little Common","Cellarer's Close","Marlstone Abbey","Marlstone Abbey","Almoner's Piece","Pinfold","Two Gates","Bluebell Holt","Seaward Ley","Dune Slack","Tideline"],
+  ["Wolf Spinney","Mill Race","Hungerhill","Bread and Cheese","Honeypot","Little Common","Binder's Close","Greenstone Library","Greenstone Library","Lender's Piece","Pinfold","Two Gates","Bluebell Holt","Seaward Ley","Dune Slack","Tideline"],
 ];
 // h: ground height; amp: roughness; g: ground colour; fog: fog colour; fn/ff: fog near/far
 const BIO = {
@@ -296,7 +296,7 @@ const BIO = {
   F:{reg:'the fen',     h:-.15, amp:.3, g:0x7e8b4b, fog:0xa1a88f, fn:10, ff:56},
   M:{reg:'the Mere',    h:-1.8, amp:.2, g:0x5c6a50, fog:0xc0c2ae, fn:20, ff:80},
   I:{reg:'the Mere',    h:.15,  amp:.3, g:0x87954b, fog:0xb6bbad, fn:16, ff:72},
-  A:{reg:'Marlstone',   h:.3,   amp:.1, g:0x9da44e, fog:0xd9c79c, fn:20, ff:80},
+  A:{reg:'Greenstone',   h:.3,   amp:.1, g:0x9da44e, fog:0xd9c79c, fn:20, ff:80},
 };
 const bio = (cx,cy) => (cx<0||cy<0||cx>=COLS||cy>=ROWS) ? null : MACRO[cy][cx];
 
@@ -305,7 +305,7 @@ const CLOSED_EDGES  = ['5,0|5,1','9,0|9,1','11,0|11,1','12,0|13,0','0,6|0,7','10
 const GATE_EDGE = '7,0|7,1';
 
 const HEARTHS = [
-  {id:'abbey',   c:[7,7],  at:[9,6]},
+  {id:'library', c:[7,7],  at:[9,6]},
   {id:'fiddler', c:[3,6],  at:[8,5]},
   {id:'orchard', c:[4,5],  at:[7,5]},
   {id:'crabtree',c:[11,6], at:[8,5]},
@@ -337,13 +337,13 @@ const NOOKS = [
 ];
 
 const LORE = [
-  {c:[6,6],  at:[9,3],  text:"A boundary stone, new-cut: THIS HEDGE AND ALL WITHIN IT. COUNTED. T. Somebeast has scratched underneath, small and shaky: we used to walk to the sea from here."},
+  {c:[6,6],  at:[9,3],  text:"A boundary stone, new-cut: THIS HEDGE AND ALL WITHIN IT. COUNTED. T. Somebeast has scratched underneath, small and shaky: nobody owns a hedge."},
   {c:[3,4],  at:[3,7],  text:"A board nailed up crooked: THE MISTWOOD. KEEP OUT. BY ORDER. Under it, in chalk: brambles burn."},
   {c:[1,1],  at:[6,7],  text:"A barrow stone, worn smooth: HERE LIE THE ONES WHO WALKED THE COMMON. Newer, cut shallow: old walls give way to a heavy hand."},
   {c:[7,1],  at:[11,5], text:"Burned into a post of the gate: ALL THAT GROWS IS COUNTED. ALL THAT IS COUNTED IS MINE."},
   {c:[5,3],  at:[12,4], text:"Painted on the ferry post: WICK ROWS. ASK."},
   {c:[10,4], at:[8,3],  text:"A stone half sunk in the grass: LAMMAS FIELD. OPEN AFTER HARVEST, TO EVERYBEAST. Somebeast has chiselled at OPEN until it's nearly gone."},
-  {c:[7,7],  at:[6,5],  text:"The abbey's first stone, set by the church door: MARLSTONE. BUILT BY EVERYBEAST, FOR EVERYBEAST. MIND THE STEP."},
+  {c:[7,7],  at:[6,5],  text:"A worn stone by the great door. Its letters are older than anybeast can read. Somebeast has chalked underneath: FOR EVERYBEAST. MIND THE STEP."},
   {c:[4,1],  at:[3,8],  text:"Owl pellets, heaped and white. Something up here eats well and sleeps by day. Don't be here at dusk. It is always dusk up here."},
 ];
 
@@ -452,7 +452,7 @@ function genWorld(){
   }
   // 2. landmarks
   const L = (cx,cy,i0,j0,i1,j1,t) => fillRect(cx*CW,cy*CH,i0,j0,i1,j1,t,true);
-  L(7,7,1,1,5,4,T.BUILDING);   // church
+  L(7,7,1,1,5,4,T.BUILDING);   // reading hall
   L(7,7,11,7,14,9,T.BUILDING); // kitchen
   fillRect(7*CW,7*CH,6,1,10,3,T.GRASS);
   fillRect(8*CW,7*CH,1,1,14,9,T.GRASS);
@@ -604,7 +604,7 @@ function genSpawns(){
   }
 }
 
-/* reachability, for tests and for honesty: which tiles can a novice walk to, given what they hold? */
+/* reachability, for tests and for honesty: which tiles can a page walk to, given what they hold? */
 function reach(opts={}){
   const seen=new Uint8Array(TW*TH), q=[]; const start=cellTile([7,7],[9,7]); const push=(x,z)=>{ const k=z*TW+x; if(seen[k]) return; seen[k]=1; q.push(k); };
   push(...start);
@@ -932,7 +932,7 @@ function buildHearth(h,g){
 /* ================= beasts ================= */
 const SPECIES = {
   mouse:   {fur:0xa08670, cloth:0xe4d8b8, pink:0xe0a49a, snout:.3, ear:'round', tail:'bald', belt:0x9e2a1f},
-  abbess:  {fur:0x9a8a7a, cloth:0x3a4a6a, pink:0xe0a49a, snout:.28, ear:'round', tail:'bald', belt:0xc9a13b},
+  keeper:  {fur:0x9a8a7a, cloth:0x3a4a6a, pink:0xe0a49a, snout:.28, ear:'round', tail:'bald', belt:0xc9a13b},
   dormouse:{fur:0xc8903a, cloth:0x7a7466, pink:0xe0a49a, snout:.2, ear:'round', tail:'bushy', tailC:0xc8903a, eyes:.07, belt:0x4a3a2a},
   hedgehog:{fur:0x9a7a5a, cloth:0xe8dcc0, pink:0x5a4030, snout:.32, ear:'small', tail:'none', spines:0x5a4632},
   mole:    {fur:0x2a2628, cloth:0x7a5a3a, pink:0xe09a9a, snout:.3, ear:'none', tail:'short', eyes:.025},
@@ -1065,9 +1065,9 @@ const VCOL = new THREE.MeshLambertMaterial({vertexColors:true});
 function setGlow(rig, hex, k){ for(const m of rig.mats){ m.emissive.setHex(hex); m.emissive.multiplyScalar(k); } }
 
 /* ================= the save ================= */
-const SAVE_KEY = 'hedgefall.v1';
+const SAVE_KEY = 'greenstone.v1';
 const S = { // everything that persists
-  started:false, hearth:'abbey', kindled:['abbey'], acorns:0, satchel:null, saplings:[], lv:{vig:0,end:0,mig:0}, sipsMax:3, sips:3,
+  started:false, hearth:'library', kindled:['library'], acorns:0, satchel:null, saplings:[], lv:{vig:0,end:0,mig:0}, sipsMax:3, sips:3,
   shards:[], given:[], bosses:[], taken:[], burned:[], broken:[], visited:[], talked:{}, flags:{}, items:{}, hp:null, at:null,
 };
 function save(){ try{ S.hp=P.hp; localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
@@ -1076,7 +1076,6 @@ function applySavedTiles(){
   for(const k of S.burned){ tiles[k]=T.ASH; }
   for(const k of S.broken){ tiles[k]=T.GRASS; }
   if(S.flags.bell) for(let k=0;k<TW*TH;k++) if(tiles[k]===T.GATE) tiles[k]=T.PATH;
-  if(S.flags.open) for(let k=0;k<TW*TH;k++) if(tiles[k]===T.HEDGE) tiles[k]=T.GRASS;
 }
 
 /* ================= input ================= */
@@ -1265,7 +1264,7 @@ function updateParts(dt){
   partMesh.instanceMatrix.needsUpdate=true;
 }
 
-/* falling leaves around the novice */
+/* falling leaves around the page */
 const LEAF_N=70, leafMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(.22,.16), new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide}), LEAF_N);
 leafMesh.frustumCulled=false; scene.add(leafMesh);
 const leaves=[]; for(let i=0;i<LEAF_N;i++){ leaves.push({x:0,y:-99,z:0,s:Math.random()*6,sp:.6+Math.random()*.8}); leafMesh.setColorAt(i,C.setHex(AUTUMN[i%AUTUMN.length])); }
@@ -1326,7 +1325,7 @@ const BAR_BG=new THREE.MeshBasicMaterial({color:0x1a120c,depthTest:false,transpa
 const BAR_GEO=new THREE.PlaneGeometry(1,.09);
 function makeHpBar(e){ const g=new THREE.Group(), bg=new THREE.Mesh(BAR_GEO,BAR_BG), fg=new THREE.Mesh(BAR_GEO,BAR_FG); bg.scale.x=1.04; bg.scale.y=1.6; fg.position.z=.001; g.add(bg,fg); g.renderOrder=10; bg.renderOrder=10; fg.renderOrder=11; g.visible=false; scene.add(g); e.hpBar={g,fg}; }
 
-/* ================= the novice ================= */
+/* ================= the page ================= */
 const P = {x:0,z:0,y:0,vx:0,vz:0,face:0,r:.42,hp:100,sta:100,state:'free',t:0,atk:null,combo:0,buf:null,bufT:0,iframe:false,blockT:9,blocking:false,wasBlocking:false,
   staDelay:0,exhausted:false,lock:null,stagger:0,rollDir:0,hitSet:null,alive:true,rig:null,cx:7,cy:7,swung:false,deathX:0,deathZ:0};
 const maxHp = () => 100 + S.lv.vig*12, maxSta = () => 100 + S.lv.end*10, dmgMul = () => 1 + S.lv.mig*.1;
@@ -1777,7 +1776,7 @@ class Enemy {
 }
 function clearMoveRings(e){ const mv=e.mv; if(!mv) return; if(mv.ring){ removeRing(mv.ring); mv.ring=null; } if(mv.spots) for(const s of mv.spots){ removeRing(s.ring); s.ring=null; } e.altOverride=null; }
 
-/* spawning: the 3x3 fields around the novice are alive */
+/* spawning: the 3x3 fields around the page are alive */
 function refreshSpawns(force){
   const [pcx,pcy]=[P.cx,P.cy];
   for(const s of SPAWNS){
@@ -1816,7 +1815,7 @@ function startBoss(id){
   for(const [tx,tz] of list){ const [px,pz]=tileCenter(tx,tz), y=groundY(px,pz); for(let k=0;k<7;k++) L.push([px+(Math.random()-.5)*1.8,y-.2,pz+(Math.random()-.5)*1.8,Math.random()*6,.12+Math.random()*.08,1.8+Math.random()*1.8,.12,(Math.random()-.5)*.9,(Math.random()-.5)*.9,k%3?0x4a1e22:0x2e2418]); setT(tx,tz,T.THORN); }
   if(L.length) g.add(instMesh(GEO.cone,L));
   g.position.y=-3; THORNS={list,g,t:0};
-  // nudge the novice inward if they stand where thorns grew
+  // nudge the page inward if they stand where thorns grew
   const [ccx,ccz]=cellCenter(...cellOf(P.x,P.z)); for(let n=0;n<10 && SOLID[tAt(Math.floor(P.x/TS),Math.floor(P.z/TS))];n++){ P.x+=(ccx-P.x)*.15; P.z+=(ccz-P.z)*.15; }
   $('bossName').textContent=def.name+', '+def.title; $('boss').hidden=false;
   notice(def.name, def.title, true); AU.boss(); AU.setDrone(true);
@@ -1901,8 +1900,8 @@ addEventListener('keydown', e => {
 });
 function releasePointer(){ if(document.pointerLockElement) try{ document.exitPointerLock(); }catch(e){} }
 
-/* ================= the people of Marlstone ================= */
-const NPC_DEF = {rue:{sp:'abbess',name:'Abbess Rue'}, tamsin:{sp:'hedgehog',name:'Tamsin'}, wend:{sp:'dormouse',name:'Brother Wend'}, delve:{sp:'mole',name:'Old Delve'},
+/* ================= the people of Greenstone ================= */
+const NPC_DEF = {rue:{sp:'keeper',name:'Keeper Rue'}, tamsin:{sp:'hedgehog',name:'Tamsin'}, wend:{sp:'dormouse',name:'Old Wend'}, delve:{sp:'mole',name:'Old Delve'},
   wick:{sp:'vole',name:'Wick'}, wick2:{sp:'vole',name:'Wick'}, thrift:{sp:'shrew',name:'Gammer Thrift'}};
 const NPCS = {};
 function makeNPCs(){
@@ -1935,27 +1934,27 @@ function talk(id){
   const first=!S.talked[id]; S.talked[id]=(S.talked[id]||0)+1;
   const held=S.shards.filter(s=>!S.given.includes(s)), given=S.given.length, nm=n.name, open=S.flags.open;
   if(id==='rue'){
-    if(open) return say(nm,["Sit down, novice. There's plenty. There was always plenty; that was the whole point."]);
-    if(first) return say(nm,["Ah. You're up. Good. Sit by the fire a moment, novice; it won't mind.",
+    if(open) return say(nm,["Sit down, page. There's plenty. There was always plenty; that was the whole point."]);
+    if(first) return say(nm,["Ah. You're up. Good. Sit by the fire a moment, page; it won't mind.",
       "You'll have noticed you died. Everybeast has, this autumn. The fox broke Mercy, and since then nobeast in the fields stays dead.",
       "Mercy was our bell. She rang for supper and everybeast came: mice, voles, hedgehogs, the odd rat. That was the trouble, as far as the fox was concerned.",
-      "His name is Tally. He counts things. He planted the hedges, set a captain in every corner of the fields, and gave each of them a piece of her.",
-      "Old Delve can cast her again if somebeast brings the pieces home. Brother Wend is under the big oak, just north of the gate. He has something for you."]);
-    if(!S.items.blade) return say(nm,["Brother Wend. North of the gate, under the big oak. Go on."]);
+      "His name is Tally. He counts things. He's grubbing out the hedges, where everybeast lives, to sow one crop and count every grain. He set a captain in every corner of the fields and gave each of them a piece of her.",
+      "Old Delve can cast her again if somebeast brings the pieces home. Old Wend is under the big oak, just north of the gate. He has something for you."]);
+    if(!S.items.blade) return say(nm,["Old Wend. North of the gate, under the big oak. Go on."]);
     if(S.flags.bell) return say(nm,["Go on, then. Up the Tor. We'll keep the pot on."]);
-    if(S.flags.cast) return say(nm,["Delve says she's whole. Go and ring her, novice. I'd do it myself, but it ought to be you."]);
+    if(S.flags.cast) return say(nm,["Delve says she's whole. Go and ring her, page. I'd do it myself, but it ought to be you."]);
     if(given+held.length>0) return say(nm,[`That's ${numWord(given+held.length)} of eight. Delve has been humming. He doesn't hum.`, held.length?"Take what you're carrying to him. He's in the garden, by the bell frame.":hint()]);
-    return say(nm,["Eight pieces, novice. The fields are wide and the hedges are mean. Come home and eat when you can.", hint()]);
+    return say(nm,["Eight pieces, page. The fields are wide and the hedges are mean. Come home and eat when you can.", hint()]);
   }
   if(id==='wend'){
     if(open) return say(nm,["I can hear the wind going all the way to the sea again."]);
-    if(!S.items.blade) return say(nm,["Small feet, in a hurry. A novice's. Come in out of the hedges.",
-      "I can't see the blade, but I know where I left it. The cellarer carried it. He won't want it back; he's been dying all week and he's tired of it.",
+    if(!S.items.blade) return say(nm,["Small feet, in a hurry. A page's. Come in out of the hedges.",
+      "I can't see the blade, but I know where I left it. The old porter carried it. He won't want it back; he's been dying all week and he's tired of it.",
       "And this, from the kitchen. Tamsin says she wants it back without dents.",
-      () => { S.items.blade=true; S.items.lid=true; notice('The cellarer’s blade','and a pot lid from the kitchen, for a shield'); AU.win(); save(); },
+      () => { S.items.blade=true; S.items.lid=true; notice('The porter’s blade','and a pot lid from the kitchen, for a shield'); AU.win(); save(); },
       "Go well. If you can't go well, go anyway, and come back to the fire."], () => later(2.6,()=>toast(controlHint())));
-    const lines=["The hedges are younger than me, you know. When I had eyes you could walk from the abbey to the sea and never meet a gate.",
-      "Rolling is no shame. The cellarer rolled like a dropped cheese and lived to be very old. Until this week, anyway.",
+    const lines=["The hedges are older than the Library, some say. When I had eyes I could walk inside them from here to the sea and never once see the sky.",
+      "Rolling is no shame. The porter rolled like a dropped cheese and lived to be very old. Until this week, anyway.",
       "Hold your lid up just as the blow lands and they'll stagger. Too early and it's only a lid."];
     if(S.items.flint) lines.push("Smoke on your fur. You've been burning brambles. Good.");
     return say(nm,[lines[S.talked[id]%lines.length]]);
@@ -1970,11 +1969,11 @@ function talk(id){
   if(id==='delve'){
     if(open) return say(nm,["Flat. Still flat. Nobeast minds."]);
     if(S.flags.bell) return say(nm,["Heard her from the forge. The gate on the Tor's down. Mind your whiskers."]);
-    if(S.flags.cast) return say(nm,["Ring her, novice. Go on."]);
+    if(S.flags.cast) return say(nm,["Ring her, page. Go on."]);
     if(held.length){ const lines=["Hm."];
       for(const s of held){ lines.push(`That's her ${PARTS[s]}.`); lines.push(()=>{ S.given.push(s); DYN.pile[s].visible=true; }); }
       lines.push(()=>{ save(); updateHud(); });
-      if(given+held.length>=8){ lines.push("That's all of her. Stand back."); lines.push(()=>castMercy()); lines.push("There. A bit flat. She'll do. Ring her, novice."); }
+      if(given+held.length>=8){ lines.push("That's all of her. Stand back."); lines.push(()=>castMercy()); lines.push("There. A bit flat. She'll do. Ring her, page."); }
       else lines.push(`${numWord(given+held.length).replace(/^./,c=>c.toUpperCase())} of eight. Keep on.`);
       return say(nm,lines); }
     return say(nm,[given===0?"Bring me Mercy. Pieces'll do.":`${numWord(given).replace(/^./,c=>c.toUpperCase())} of eight. The rest are out there.`]);
@@ -2084,7 +2083,7 @@ function closeMap(){ $('map').hidden=true; G.mode='play'; if(MAP.travelFrom){ co
 $('mapx').addEventListener('click', closeMap);
 function drawMap(){
   const c=MX, {cw,ch,ox,oy}=MAP; c.fillStyle='#efe4c8'; c.fillRect(0,0,1600,900);
-  c.fillStyle='#2a1f14'; c.font='34px "IM Fell English SC", serif'; c.textAlign='center'; c.fillText('The Fields about Marlstone',800,52);
+  c.fillStyle='#2a1f14'; c.font='34px "IM Fell English SC", serif'; c.textAlign='center'; c.fillText('The Fields about Greenstone',800,52);
   for(let cy=0;cy<ROWS;cy++) for(let cx=0;cx<COLS;cx++){ const x=ox+cx*cw, y=oy+cy*ch, seen=S.visited.includes(cy*COLS+cx)||S.flags.open;
     if(seen){ c.fillStyle=MAPCOL[bio(cx,cy)]; c.fillRect(x,y,cw,ch);
       for(let j=0;j<CH;j+=1) for(let i=0;i<CW;i+=1){ const t=tAt(cx*CW+i,cy*CH+j); let col=null;
@@ -2130,26 +2129,24 @@ MAPC.addEventListener('click', ev => {
 });
 
 /* ================= the ending ================= */
-const END_LINES = [[2.5,"The tally-stick broke across its notches, and every hedge in the fields let go."],
-  [8.5,"They went down into the earth the way roots do. By morning there was one field."],
-  [14.5,"At Marlstone somebeast rang Mercy for supper, and everybeast came. Even the rats came. Nobeast counted the plates."]];
+const END_LINES = [[2.5,"The tally-stick broke across its notches, and nothing in the fields was counted again."],
+  [8.5,"In the hedges, everything that had been hiding came out to look: mice, voles, wrens, and things with no names yet."],
+  [14.5,"At Greenstone somebeast rang Mercy for supper, and everybeast came. Even the rats came. Nobeast counted the plates."]];
 function startEnding(){ G.mode='ending'; G.endT=0; G.endShown=-1; P.lock=null; P.state='still'; $('vitals').hidden=true; $('acorns').hidden=true; $('touch').hidden=true; releasePointer(); }
 function updateEnding(dt){
   G.endT+=dt; const t=G.endT;
   const k=clamp((t-1)/9,0,1), e=k*k*(3-2*k);
   camera.position.set(P.x+Math.sin(t*.05)*6, P.y+4+e*46, P.z-8-e*14); camera.lookAt(P.x, 0, P.z+40+e*30);
   scene.fog.near=lerp(scene.fog.near,40,dt*.5); scene.fog.far=lerp(scene.fog.far,175,dt*.5);
-  const sink=clamp((t-3)/7,0,1);
-  for(const c of cells){ if(c&&c.hedge){ c.hedge.position.y=-4.6*sink*sink; c.hedge.scale.y=1-.6*sink; } }
-  if(t>3 && t<10 && Math.random()<dt*20){ const x=P.x+(Math.random()-.5)*120, z=P.z+Math.random()*90; burst(x,groundY(x,z)+1,z,4,0x6a8a3a,3,.2,1.2); }
+  if(t>3 && t<19){ for(let n=0;n<4;n++){ const tx=Math.floor((P.x+(Math.random()-.5)*150)/TS), tz=Math.floor((P.z+Math.random()*110)/TS);
+    if(tAt(tx,tz)===T.HEDGE && Math.random()<.7){ const [x,z]=tileCenter(tx,tz); burst(x,groundY(x,z)+3,z,3,Math.random()<.6?0xfff6ec:0xf2b8c6,2.2,.16,2.2,.6); } } }
   for(let i=0;i<END_LINES.length;i++){ if(t>=END_LINES[i][0] && G.endShown<i){ G.endShown=i; const p=$('endLine'); p.classList.remove('on'); setTimeout(()=>{ p.textContent=END_LINES[i][1]; p.classList.add('on'); },400); if(i===2) AU.bell(196,9,.4); } }
   if(t>=20.5 && G.endShown<3){ G.endShown=3; $('endLine').classList.remove('on'); }
   if(t>=22 && G.endShown<4){ G.endShown=4;
-    fadeTo(()=>{ S.flags.open=true; for(let i=0;i<TW*TH;i++) if(tiles[i]===T.HEDGE) tiles[i]=T.GRASS;
-      for(let cy=0;cy<ROWS;cy++) for(let cx=0;cx<COLS;cx++) buildCell(cx,cy);
+    fadeTo(()=>{ S.flags.open=true;
       for(const e of ENEMIES) if(!e.boss) e.peaceful=true;
       G.mode='play'; P.state='free'; $('vitals').hidden=false; $('acorns').hidden=false; if(isTouch) $('touch').hidden=false;
-      updateVisibility(true); snapCamera(); save(); notice('Hedgefall','The fields are open. Walk them as long as you like.'); });
+      updateVisibility(true); snapCamera(); save(); notice('Greenstone','The fields are everybeast\u2019s. Walk them as long as you like.'); });
   }
 }
 
@@ -2263,15 +2260,15 @@ function frame(now){
 function pause(){ G.mode='pause'; $('help').hidden=false; releasePointer(); }
 function resume(){ $('help').hidden=true; G.mode='play'; }
 $('helpResume').addEventListener('click', resume);
-$('helpSound').addEventListener('click', () => { AU.setOn(!AU.on); $('helpSound').textContent='Sound: '+(AU.on?'on':'off'); try{ localStorage.setItem('hedgefall.sound',AU.on?'1':'0'); }catch(e){} });
-$('helpReset').addEventListener('click', () => { if(confirm('Erase your save and begin again from nothing?')){ try{ localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('hedgefall.autostart','1'); }catch(e){} location.reload(); } });
+$('helpSound').addEventListener('click', () => { AU.setOn(!AU.on); $('helpSound').textContent='Sound: '+(AU.on?'on':'off'); try{ localStorage.setItem('greenstone.sound',AU.on?'1':'0'); }catch(e){} });
+$('helpReset').addEventListener('click', () => { if(confirm('Erase your save and begin again from nothing?')){ try{ localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('greenstone.autostart','1'); }catch(e){} location.reload(); } });
 
 /* ================= boot ================= */
 const KEYS_HTML = isTouch
   ? 'Left thumb walks, right thumb looks. <b>Strike</b> <b>Heavy</b> <b>Guard</b> <b>Roll</b> on the right; <b>Sip</b> heals; <b>Lock</b> holds a foe in view; <b>Use</b> appears when there’s something to use.'
   : '<b>WASD</b> walk &middot; <b>Shift</b> run &middot; <b>mouse</b> or <b>arrows</b> look<br><b>Click</b>/<b>J</b> strike &middot; <b>F</b>/<b>K</b> heavy &middot; <b>Right-click</b>/<b>L</b> guard &middot; <b>Space</b> roll<br><b>R</b> sip cordial &middot; <b>Q</b>/<b>Tab</b> lock on &middot; <b>E</b> use &middot; <b>M</b> map &middot; <b>Esc</b> pause<br>A gamepad works too.';
 $('titleKeys').innerHTML=KEYS_HTML; $('helpKeys').innerHTML=KEYS_HTML;
-try{ if(localStorage.getItem('hedgefall.sound')==='0'){ AU.on=false; $('helpSound').textContent='Sound: off'; } }catch(e){}
+try{ if(localStorage.getItem('greenstone.sound')==='0'){ AU.on=false; $('helpSound').textContent='Sound: off'; } }catch(e){}
 const saved=loadSave();
 if(saved && saved.started){ for(const k in saved) S[k]=saved[k]; }
 genWorld(); applySavedTiles(); genHeights(); genSpawns();
@@ -2295,20 +2292,20 @@ function afterBuild(){
   placeSatchel(); updateVisibility(true);
   $('loading').hidden=true; $('btnBegin').disabled=false;
   if(saved && saved.started){ $('btnContinue').hidden=false; $('btnBegin').classList.add('ghost'); $('btnBegin').textContent='Begin again'; }
-  let auto=false; try{ auto=sessionStorage.getItem('hedgefall.autostart')==='1'; sessionStorage.removeItem('hedgefall.autostart'); }catch(e){}
+  let auto=false; try{ auto=sessionStorage.getItem('greenstone.autostart')==='1'; sessionStorage.removeItem('greenstone.autostart'); }catch(e){}
   if(auto) startPlay(true);
 }
 $('btnBegin').addEventListener('click', () => { AU.unlock();
-  if(saved && saved.started){ if(!confirm('Erase your save and begin again from nothing?')) return; try{ localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('hedgefall.autostart','1'); }catch(e){} location.reload(); return; }
+  if(saved && saved.started){ if(!confirm('Erase your save and begin again from nothing?')) return; try{ localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('greenstone.autostart','1'); }catch(e){} location.reload(); return; }
   startPlay(true); });
 $('btnContinue').addEventListener('click', () => { AU.unlock(); startPlay(false); });
 function startPlay(fresh){
   $('title').hidden=true; ['vitals','acorns'].forEach(id=>$(id).hidden=false); if(isTouch) setupTouch();
-  if(fresh){ S.started=true; S.hearth='abbey'; const H=DYN.hearths.abbey; P.x=H.x-1.2; P.z=H.z+2.4; P.face=Math.PI; collideCircle(P); P.y=standY(P.x,P.z); snapCamera(); CAM.yaw=0; }
+  if(fresh){ S.started=true; S.hearth='library'; const H=DYN.hearths.library; P.x=H.x-1.2; P.z=H.z+2.4; P.face=Math.PI; collideCircle(P); P.y=standY(P.x,P.z); snapCamera(); CAM.yaw=0; }
   else placeAtHearth(S.hearth);
   P.hp=S.hp&&S.hp>0?Math.min(S.hp,maxHp()):maxHp(); P.sta=maxSta();
   G.mode='play'; G.cellKey=''; G.lastName=''; onCellChange(); resetEnemies(); save();
-  if(fresh) later(3.2,()=>toast('Speak with the Abbess, by the hearth.'));
+  if(fresh) later(3.2,()=>toast('Speak with Keeper Rue, by the hearth.'));
   canvas.focus();
 }
 if(DEBUG) window.__hf = {S,P,G,CAM,ENEMIES,KINDS,BOSSDEF,SPAWNS,EDGES,DYN,NPCS,tiles,T,TW,TH,CW,CH,TS,COLS,ROWS,MACRO,NAMES,HEARTHS,NOOKS,BOSS_AT,BOSS_START,cells,
