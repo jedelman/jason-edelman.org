@@ -110,7 +110,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const C = (hex) => new THREE.Color(hex);
 const tint = (hex, r, k = 0.12) => C(hex).multiplyScalar(1 - k + 2 * k * r);
 
-export function buildLibrary(world, mats) {
+export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   const B = new Builder();
   const rows = world.rows;
   const glyphAt = (c, r) => (rows[r] && rows[r][c]) || '';
@@ -123,7 +123,7 @@ export function buildLibrary(world, mats) {
   const SX = cellX(stacks.c + 0.5), SZ = cellZ(stacks.r + 0.5);
   const HX = cellX(7.5), HZ = cellZ(4.5); // the hearth, H5 (design)
   // The Holloway: whichever lattice column holds 'h' east of the Library.
-  const holloC = c1 + 1, GX0 = cellX(holloC), GX1 = cellX(holloC + 1);
+  const holloC = c1 + 1, GX0 = cellX(holloC), GX1 = cellX(holloC + 1), LANE = 6;
 
   // ------------------------------------------------------------ the land
   const room = { x0: SX - 9, x1: SX + 9, z0: SZ - 6, z1: SZ + 6, floor: -3.5 }; // the stacks, below
@@ -133,7 +133,8 @@ export function buildLibrary(world, mats) {
     let h = (noise(x * 0.07, z * 0.07) - 0.5) * 0.9;
     if (z < Z0) h += sm((Z0 - z) / 30) * 9; // the scar, north: the land climbs
     if (x > GX1) h += (x - GX1) * 0.1; // beyond the Holloway, the foot of Tithe Hill rises
-    if (x > GX0 && x < GX1) { const d = Math.min(x - GX0, GX1 - x); h = h * (1 - sm(d / 2)) - 14 * sm(d / 5); }
+    // the Holloway: a sunken lane down column K, its sides too steep to climb
+    if (x > GX0 && x < GX1) { const d = Math.min(x - GX0, GX1 - x); h = h * (1 - sm(d / 2)) - LANE * sm(d / 5); }
     return h;
   };
   const grassCol = (x, z, y) => {
@@ -266,11 +267,7 @@ export function buildLibrary(world, mats) {
   // its side walls and the balustrade round the well, so you go down the stair and nowhere else
   for (const z of [well.z0 - 0.15, well.z1 + 0.15]) B.box(mats.stone, (well.x0 + well.x1) / 2, F, z, run, -F + 0.9, 0.3, C(0x9c9e88));
   B.box(mats.stone, well.x0 - 0.15, -0.4, SZ, 0.3, 1.3, 3.6, C(0x9c9e88));
-  // the way down needs a lantern (way/library/stacks needs tool/lantern): without one, the dark stops you here
-  const darkWall = new Builder();
-  const dx = well.x1 - run * 0.62;
-  darkWall.quad(mats.stone, V(dx, -4, well.z1), V(dx, -4, well.z0), V(dx, 3, well.z0), V(dx, 3, well.z1), C(0), true);
-  darkWall.quad(mats.stone, V(dx, -4, well.z0), V(dx, -4, well.z1), V(dx, 3, well.z1), V(dx, 3, well.z0), C(0), true);
+  // the way down needs a lantern (way/library/stacks needs tool/lantern): main.js asks the world, which refuses
 
   // ------------------------------------------------------------ the tower, I4, above
   const RI = 4.5, RO = 6.9, TOP = 22, BREAK = 8, TH0 = Math.PI / 2, SIDES = 24;
@@ -323,17 +320,37 @@ export function buildLibrary(world, mats) {
     breakAt: at(6.0, THB + 0.05, BREAK), topAt: at(3.2, TH0, TOP), top: TOP, breakY: BREAK,
   };
 
-  // ------------------------------------------------------------ the ash bridge over the Holloway, K4
+  // ------------------------------------------------------------ the Holloway and the ash bridge, column K
+  // The facts: the Library's east gate leads into the Holloway (way/library/holloway, free), and the ash bridge is
+  // reached from the Holloway only with the hazel pole (way/holloway/ashbridge needs tool/pole; the design's tool
+  // table: "Hazel pole ... holloway ruts"). So the gate opens onto a ramp down into the lane, and the bridge's near
+  // end has fallen: you vault up to it from the ruts below.
   const east = gates.find((g) => g.side === 'east');
+  const bz = east ? east.at : 0, DECK0 = GX0 + 8, DECK1 = GX1 + 1.5;
   if (east) {
-    const z = east.at, WOOD = 0xa0805a;
-    B.box(mats.wood, (GX0 + GX1) / 2, -0.4, z, GX1 - GX0 + 3, 0.4, 3.2, tint(WOOD, 0.5), { bottom: true });
-    for (const o of [-1.5, 1.5]) {
-      B.box(mats.wood, (GX0 + GX1) / 2, 0.9, z + o, GX1 - GX0 + 3, 0.18, 0.18, C(0x8a6a48));
-      for (let x = GX0 - 1; x <= GX1 + 1; x += 3) B.box(mats.wood, x, 0, z + o, 0.22, 1.0, 0.22, C(0x7a5c40));
+    const R0 = GX0, R1 = GX0 + 10, RW = 1.6, FL = -LANE; // the ramp, gate to lane floor
+    const col = C(0x9a9478);
+    B.quad(mats.flag, V(R0, 0, bz + RW), V(R1, FL, bz + RW), V(R1, FL, bz - RW), V(R0, 0, bz - RW), col, true);
+    for (const o of [-1, 1]) {
+      const z = bz + o * RW, a = V(R0, 0, z), b = V(R1, FL, z), c = V(R1, FL - 0.5, z), d = V(R0, -0.5, z);
+      if (o > 0) B.quad(mats.stone, d, c, b, a, col.clone().multiplyScalar(0.7), true); else B.quad(mats.stone, a, b, c, d, col.clone().multiplyScalar(0.7), true);
     }
-    for (const x of [GX0 + 6, GX1 - 6]) B.box(mats.wood, x, -13, z, 0.6, 12.6, 0.6, C(0x6a5038), { solid: false }); // legs into the gorge
+    const WOOD = 0xa0805a;
+    B.box(mats.wood, (DECK0 + DECK1) / 2, -0.4, bz, DECK1 - DECK0, 0.4, 3.2, tint(WOOD, 0.5), { bottom: true });
+    for (let k = 0; k < 3; k++) B.box(mats.wood, DECK0 - 0.6 - k * 0.5, -0.9 - k * 0.7, bz + (k - 1) * 0.9, 1.4, 0.15, 0.5, C(0x8a6a48), { ry: 0.3 * k, solid: false }); // what's left of the near end
+    for (const o of [-1.5, 1.5]) {
+      B.box(mats.wood, (DECK0 + DECK1) / 2, 0.9, bz + o, DECK1 - DECK0, 0.18, 0.18, C(0x8a6a48));
+      for (let x = DECK0 + 0.3; x <= DECK1; x += 3) B.box(mats.wood, x, 0, bz + o, 0.22, 1.0, 0.22, C(0x7a5c40));
+    }
+    for (const x of [DECK0 + 4, DECK1 - 7]) B.box(mats.wood, x, FL - 0.5, bz, 0.6, LANE + 0.1, 0.6, C(0x6a5038)); // legs in the lane
+    for (let k = 0; k < 9; k++) { // ruts and stones in the lane
+      const x = GX0 + 7 + noise(k, 3) * 10, z = bz - 20 + k * 5 + noise(3, k) * 2;
+      if (Math.abs(z - bz) < 4.5) continue; // clear of the ramp and the vault
+      B.box(mats.stone, x, FL - 0.2, z, 0.8 + noise(k, 1), 0.45 + noise(1, k) * 0.4, 0.8 + noise(k, 7), tint(0x8a8672, noise(k, k)), { ry: k });
+    }
   }
+  const holloway = { x0: GX0, x1: GX1, floor: -LANE, bridge: { x0: DECK0, x1: DECK1, z: bz },
+    vault: { from: V(DECK0 - 1.5, -LANE, bz + 3.4), to: V(DECK0 + 1.2, 0, bz) } };
 
   // ------------------------------------------------------------ the Long Hedge, south, and a field hedge west
   const hedge = (x0, x1, z, h = 3.2, d = 5) => {
@@ -368,7 +385,8 @@ export function buildLibrary(world, mats) {
     B.box(mats.wood, x, y - 0.3, z, 0.7 * s, 4.5 * s, 0.7 * s, C(0x6a5a44), { ry: x });
     for (let k = 0; k < 3; k++) {
       const ox = (noise(k, x) - 0.5) * 3 * s, oz = (noise(z, k) - 0.5) * 3 * s;
-      const leaf = C(0x6f8a3a).lerp(C(0xc8a23a), noise(x + k, z) * 0.6);
+      const turn = { 'season/spring': 0.05, 'season/summer': 0.15, 'season/autumn': 0.75, 'season/winter': 1 }[season] ?? 0.5;
+      const leaf = C(0x6f8a3a).lerp(C(0xc8862a), Math.min(1, noise(x + k, z) * 0.5 + turn * 0.6));
       B.box(mats.leaf, x + ox, y + 3.6 * s + k * 0.6, z + oz, 3.4 * s, 2.6 * s, 3.4 * s, leaf, { ry: k + x, solid: false, tex: 2.5 });
     }
   }
@@ -377,9 +395,20 @@ export function buildLibrary(world, mats) {
   return {
     meshes: B.meshes(), bvh: B.bvh(), height, bounds, start, rope, gates,
     tower: { x: TX, z: TZ, top: TOP, breakY: BREAK },
-    stacks: { ...room, well, dark: { bvh: darkWall.bvh(), mesh: null } },
+    stacks: { ...room, well },
     hearth: { x: HX, y: 0.9, z: hall.z1 - 0.9 },
-    library: { x0: X0, x1: X1, z0: Z0, z1: Z1 },
+    library: { x0: X0, x1: X1, z0: Z0, z1: Z1 }, holloway,
+    // Where she stands when the world says she is somewhere: on loading a save, and after a fall.
+    anchors: {
+      'place/library': V(start.x, 0, start.z),
+      'place/tower': rope.topAt.clone(),
+      'place/stacks': V(well.x0 - 1.5, room.floor, SZ),
+      'place/holloway': V(GX0 + 13, -LANE, bz + 7),
+      'place/ashbridge': V(DECK0 + 6, 0, bz),
+      'place/hillfoot': V(GX1 + 5, height(GX1 + 5, bz), bz),
+      ...Object.fromEntries(gates.filter((g) => g.side === 'west' || g.side === 'south').map((g) => [g.to,
+        g.side === 'west' ? V(X0 - 4, height(X0 - 4, g.at), g.at) : V(g.at, height(g.at, Z1 + 2.6), Z1 + 2.6)])),
+    },
     /** Which lattice cell, and so which place, a point stands in. */
     cell(x, z) {
       const c = Math.floor(x / CW + 8), r = Math.floor(z / CD + 3.5);

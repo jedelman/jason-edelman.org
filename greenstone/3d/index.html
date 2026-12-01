@@ -18,6 +18,10 @@
   #act { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); width: 76px; height: 76px; border-radius: 50%; border: 2px solid rgba(244,236,210,.7); background: rgba(40,30,16,.45); color: var(--ink); font-size: 26px; touch-action: none; }
   #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
   [hidden] { display: none !important; }
+  #status { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 12px); font-size: 13px; opacity: .85; pointer-events: none; text-shadow: 0 1px 0 #000; }
+  #log { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(env(safe-area-inset-top, 0px) + 32px); font-size: 11px; opacity: .6; pointer-events: none; text-shadow: 0 1px 0 #000; font-style: italic; }
+  #chron { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 12px); font-size: 13px; text-align: right; pointer-events: none; text-shadow: 0 1px 0 #000; max-width: 46vw; }
+  #chron div { margin-bottom: 2px; }
   #title:not([hidden]) ~ #help { display: none; }
   #title { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 10px; background: radial-gradient(ellipse at 50% 60%, rgba(20,16,8,.25), rgba(8,6,4,.82)); cursor: pointer; padding: 0 max(16px, 5vw); }
   #title h1 { margin: 0; font-weight: normal; font-size: clamp(40px, 9vw, 84px); letter-spacing: .06em; color: #e9dfb8; text-shadow: 0 3px 0 #2c2410; }
@@ -38,6 +42,9 @@
 <body>
 <canvas id="view"></canvas>
 <div id="place" class="hud"></div>
+<div id="status"></div>
+<div id="log"></div>
+<div id="chron"></div>
 <div id="prompt" class="hud"></div>
 <button id="act" hidden aria-label="Act">●</button>
 <div id="fade"></div>
@@ -45,7 +52,8 @@
   <h1>Greenstone</h1>
   <p>The Library: a first slice in 3D</p>
   <p class="go">Tap or press a key</p>
-  <small>Built from the game's design as DMML facts. The page carries the nettle rope here so the tower can be tried. <a href="../" style="color:inherit">The 2D game</a></small>
+  <p id="from"></p>
+  <small>The world runs on DMML: every change is a machine firing, and the log of firings is your save. <a href="../" style="color:inherit">The 2D game</a></small>
 </div>
 <div id="help">Move WASD or the left stick · run Shift · turn the camera with Q/C, a drag or the right stick · act E</div>
 <script type="module" src="js/main.js"></script>

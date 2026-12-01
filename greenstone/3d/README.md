@@ -21,7 +21,28 @@ It is the N64 era's look, not any one game's (see `js/n64.js`):
 - 16-bit colour with a dedither blur
 - vertex colours and fog
 
-## Built from DMML
+## Running on DMML (step 1, 2026-12-01)
+
+Jason: "That's the core of it: an evolving game world, not a perfect script."
+
+The game's world is DMML's world (`js/world.js`). Where the page is, what she holds and what is open are facts, and
+they change only when a locked machine fires, run by `js/dmml.js`. That runtime is vendored unchanged from
+`jedelman/dmml` at main 7ce6cf3, and `conformance.mjs` there holds it to dmml-hs.
+
+- **Moving between places is `custom/walking`.** Crossing a gate, going down into the stacks, climbing the rope or
+  vaulting to the ash bridge each fires a transition. If the machines refuse, she stays where she was and the game
+  says why ("The way to the stacks needs a lantern.", "There's no way from the North Fields to the scar.").
+- **The game offers an act only if the world would allow it.** It asks a copy of the world first.
+- **The log of firings is the save** (localStorage). Loading replays it onto the deployed world, so a save can't
+  hold anything the machines didn't allow. She stands at the anchor of whatever place the world says she's in.
+- **A game begins from a log too.** By default that's `data/spine-start.json`: the spine trail's 111 firings, as
+  dmml-hs fired them, up to the hedge folk plaiting the rope. At that point she holds the rope, a lantern and the
+  hazel pole; Mercy is 3 of 8; the Burning is ash; it's autumn. `?from=start` opens on the deployed world itself,
+  the story's first moment, holding nothing.
+- **The world's state shows on screen.** The status line (Mercy, the Burning, the season), the ash in the air, the
+  trees' colour and the chronicle (each firing in plain words) all come from the facts.
+
+
 
 `data/world.json` is `export-world`'s deployed world from `jedelman/dmml` (`dmml-hs/examples/greenstone/out/deploy`, at
 main e626f0a). The slice reads it and doesn't hard-code what it holds:
@@ -37,8 +58,11 @@ main e626f0a). The slice reads it and doesn't hard-code what it holds:
 The hearth at H5 is the design's (`claude-memory: drafts/greenstone/design.md`). Wall shapes, the break and the
 rest of the masonry are this slice's own.
 
-**A slice convenience:** the page starts with the nettle rope. In the game it comes from the hedge folk once three
-captains are down. `?norope` takes it away and `?lantern` gives her a lantern.
+**Where the facts and the design's prose disagree:** the design says "The ash bridge at K4 joins the Library's east
+gate to the foot of Tithe Hill". The facts say the east gate leads into the Holloway (free), and the ash bridge is
+reached from the Holloway only with the hazel pole. The design's tool table agrees with the facts ("Hazel pole ...
+holloway ruts"). The game runs on the facts, so the east gate opens onto a ramp down into the lane, and the bridge's
+near end has fallen. This is a question for Jason.
 
 ## Parts, and where they came from (all MIT, Jason Edelman)
 
@@ -48,7 +72,8 @@ captains are down. `?norope` takes it away and `?lantern` gives her a lantern.
 | `js/camerawork.js`, `js/seethrough.js` | `jedelman/street-smarts` `public/sparrow/` at 61da0fe, unchanged: the spring camera (from Dream of the Earth) and see-through walls |
 | `js/n64.js` | new; its low-res target and blit follow shinjuku-megadungeon's `src/ps1.js` |
 | `js/page.js` | new; the gait follows shinjuku-megadungeon's `src/kitten.js` (cycle by distance over stride, so feet plant); colours from v1's mouse |
-| `js/library.js`, `js/textures.js`, `js/main.js` | new; the capsule controller is street-smarts' sparrow's (`bvh.shapecast`) |
+| `js/library.js`, `js/textures.js`, `js/main.js`, `js/world.js` | new; the capsule controller is street-smarts' sparrow's (`bvh.shapecast`) |
+| `js/dmml.js`, `data/machines.json`, `data/world.json` | `jedelman/dmml` at main 7ce6cf3: the runtime and export-world's deployed world, unchanged |
 
 three.js 0.185.1 and three-mesh-bvh 0.9.18 load from unpkg through the import map, so there is no build step.
 
@@ -57,16 +82,12 @@ three.js 0.185.1 and three-mesh-bvh 0.9.18 load from unpkg through the import ma
 | Parameter | Effect |
 |---|---|
 | `?play` | skips the title |
-| `?fresh` | forgets that the rope is tied |
-| `?norope` | starts without the rope |
-| `?lantern` | starts with a lantern |
+| `?fresh` | forgets the save (the log) |
+| `?from=start` | begins at the story's first moment instead of after the rope |
 
 `window.__gs` is the test hook. `claude-memory: tools/greenstone/test/slice.cjs` plays the slice headless:
 
-1. the wall
-2. the stair to the break
-3. the rope up and down
-4. the dark
-5. the lantern
-6. the bridge's rail
-7. the fall
+1. every move is the firing it should be
+2. reloading replays the log
+3. without a lantern the world refuses the stacks
+4. walking north from the fields onto the scar is refused, with nothing logged
