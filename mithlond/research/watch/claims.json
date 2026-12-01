@@ -280,6 +280,24 @@
           "verified": "2026-11-26T10:25:56.564Z"
         }
       ]
+    },
+    {
+      "id": "cornett-bill-data-center-tax-to-residential-credits",
+      "statement": "Del. Mitchell Cornett (R-Grayson County) says he will introduce a bill to return the proceeds of Virginia's data center electricity consumption tax to residential electric customers as bill credits; Cardinal News reports Senate Democratic leadership has indicated it may not advance.",
+      "topic": "law",
+      "first_seen": "2026-12-01",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/01/cornett-says-hell-introduce-a-bill-to-pass-proceeds-of-the-states-data-center-consumption-tax-onto-ratepayers/",
+          "publisher": "Cardinal News",
+          "origin": "Del. Mitchell Cornett (his press release and interview, as reported by Cardinal News)",
+          "date": "2026-12-01",
+          "seen": "2026-12-01",
+          "stance": "asserts",
+          "quote": "First-term Republican Del. Mitchell Cornett plans to introduce legislation that would pass the proceeds of the state’s new data center consumption tax directly to residential electric customers. But Democratic leadership in the state Senate has indicated that the bill, which has yet to be filed, may be dead on arrival.",
+          "verified": "2026-12-01T10:25:05.063Z"
+        }
+      ]
     }
   ]
 }
