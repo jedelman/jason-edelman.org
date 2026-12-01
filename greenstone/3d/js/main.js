@@ -115,6 +115,25 @@ const daws = Array.from({ length: 6 }, (_, i) => {
   return { g, wings, a: i * 1.1, r: 7 + i * 1.3, y: lib.tower.top + 2.5 + (i % 3) * 1.4, v: 0.45 + (i % 4) * 0.08 };
 });
 
+// The Buzzard, on the trunk while the world says it stands (captain/buzzard).
+const buzzard = (() => {
+  const g = new THREE.Group(), m = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 7, 5), m(0x6b4a2e)); body.scale.set(1, 1.25, 1.1); body.position.y = 1.0; g.add(body);
+  const breast = new THREE.Mesh(new THREE.SphereGeometry(0.42, 7, 5), m(0xc9b48a)); breast.scale.set(0.9, 1.15, 0.6); breast.position.set(0, 0.95, 0.32); g.add(breast);
+  const head = new THREE.Group(); head.position.set(0, 1.75, 0.12); g.add(head);
+  head.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 7, 5), m(0x5a3e26)));
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 5), m(0x2a2620)); beak.rotation.x = Math.PI / 2 + 0.5; beak.position.set(0, -0.06, 0.32); head.add(beak);
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.05, 5, 3), m(0xe8b030)); eye.position.set(s * 0.15, 0.06, 0.22); head.add(eye);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.95, 0.75), m(0x55391f)); wing.position.set(s * 0.52, 1.05, -0.05); wing.rotation.z = s * 0.12; g.add(wing);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 4), m(0xd8b040)); leg.position.set(s * 0.18, 0.2, 0.05); g.add(leg);
+  }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.7), m(0x7a5838)); tail.position.set(0, 0.55, -0.6); tail.rotation.x = 0.6; g.add(tail);
+  g.position.copy(lib.holloway.buzzard); g.rotation.y = -Math.PI / 2; // facing the gate
+  scene.add(g);
+  return { g, head };
+})();
+
 // ---------------------------------------------------------------- the page
 const page = makePage();
 scene.add(page.root);
@@ -174,13 +193,25 @@ function regionOf(p) {
   if (p.x > L.x0 && p.x < L.x1 && p.z > L.z0 && p.z < L.z1) return 'place/library';
   if (p.x >= H.x0 && p.x <= H.x1) {
     const b = H.bridge;
-    return p.x >= b.x0 - 0.3 && Math.abs(p.z - b.z) < 1.8 && p.y > -1.2 ? 'place/ashbridge' : 'place/holloway';
+    return p.x >= b.x0 - 0.3 && Math.abs(p.z - b.z) < b.half + 0.4 && p.y > -1.2 ? 'place/ashbridge' : 'place/holloway';
   }
   return byGlyph[lib.cell(p.x, p.z).glyph]?.id || null;
+}
+// A captain still standing at either end of a way holds it (the Buzzard on the ash bridge).
+function holder(place) {
+  for (const [k, alts] of G.w.facts) {
+    const [who, pred] = k.split('\u0000');
+    if (pred === 'at' && who.startsWith('captain/') && alts.some((v) => v.node === place) && G.one(who, 'state') === 'standing') {
+      return G.one(who, 'name') || `the ${who.split('/')[1].replace(/^./, (c) => c.toUpperCase())}`;
+    }
+  }
+  return null;
 }
 const whyNot = (here, there, r) => {
   const needs = G.needsOf(here, there);
   if (needs && r.reason === 'blocked') return `The way to ${placeName(there)} needs ${thing(needs)}.`;
+  const cap = r.reason === 'blocked' && (holder(here) || holder(there));
+  if (cap) return `${cap} holds the way to ${placeName(there)}.`;
   if (!G.walking(here, there)) return `There's no way from ${placeName(here)} to ${placeName(there)}.`;
   return `The way to ${placeName(there)} is shut (${r.reason}).`;
 };
@@ -218,7 +249,9 @@ function prompt() {
     return o.go ? o : { text: `The stair is broken here. ${o.text}` };
   }
   const v = lib.holloway.vault.from;
-  if (here === 'place/holloway' && P.pos.y < v.y + 1.5 && d2(v) < 2.4) return offer('place/ashbridge', 'Vault up to the bridge with the pole', 'vault');
+  if (here === 'place/holloway' && P.pos.y < v.y + 1.5 && d2(v) < 2.4) return offer('place/ashbridge', 'Vault up to the trunk with the pole', 'vault');
+  const bv = lib.bank.vault.from;
+  if (here === 'place/hillfoot' && Math.abs(P.pos.y - bv.y) < 1.5 && d2(bv) < 2.6) return offer('place/hill', 'Vault up the bank with the pole', 'bank');
   return null;
 }
 function startPath(go) {
@@ -228,6 +261,7 @@ function startPath(go) {
     const off = r.foot.clone().sub(new THREE.Vector3(lib.tower.x, 0, lib.tower.z)).setY(0).setLength(0.9);
     P.path = { kind: 'slide', rope: true, pts: [[r.hook.clone().setY(r.top + 0.5), 3], [at(r.out, r.top + 0.6), 3], [at(r.foot, 0.05), 9], [at(r.foot, 0).add(off), 3]] };
   }
+  if (go === 'bank') { const b = lib.bank.vault; P.path = { kind: 'slide', rope: false, pts: [[b.from.clone().setY(b.from.y + 3.8), 7], [b.to.clone().setY(b.to.y + 1.2), 7], [b.to.clone(), 4]] }; }
   if (go === 'vault') P.path = { kind: 'slide', rope: false, pts: [[V.from.clone().setY(V.from.y + 3.5), 7], [V.to.clone().setY(1.6), 7], [V.to.clone(), 4]] };
   P.mode = 'rope'; P.vel.set(0, 0, 0);
 }
@@ -336,6 +370,12 @@ function update(dt) {
   flames.forEach((f, i) => { const k = 0.8 + 0.3 * Math.sin(time * (9 + i * 3) + i); f.scale.set(1, k, 1); });
   hearthLight.intensity = 6 + Math.sin(time * 11) * 0.8 + Math.sin(time * 23) * 0.5;
   ropeMesh.visible = G.at() === 'place/tower' || (P.mode === 'rope' && P.path.rope); // she takes it with her
+  buzzard.g.visible = G.one('captain/buzzard', 'state') === 'standing';
+  if (buzzard.g.visible) {
+    buzzard.head.rotation.y = Math.sin(time * 0.6) * 0.7;
+    const near = Math.hypot(P.pos.x - buzzard.g.position.x, P.pos.z - buzzard.g.position.z);
+    buzzard.g.scale.setScalar(near < 6 ? 1.12 : 1); // it puffs up when you come close
+  }
   for (const d of daws) {
     d.a += d.v * dt;
     d.g.position.set(lib.tower.x + Math.cos(d.a) * d.r, d.y + Math.sin(time * 0.7 + d.r) * 0.8, lib.tower.z + Math.sin(d.a) * d.r);

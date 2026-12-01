@@ -132,7 +132,8 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     if (inLib(x, z) && x < X1 + 0.5) return 0;
     let h = (noise(x * 0.07, z * 0.07) - 0.5) * 0.9;
     if (z < Z0) h += sm((Z0 - z) / 30) * 9; // the scar, north: the land climbs
-    if (x > GX1) h += (x - GX1) * 0.1; // beyond the Holloway, the foot of Tithe Hill rises
+    if (x > GX1) h += (x - GX1) * 0.06; // beyond the Holloway, the foot of Tithe Hill
+    if (x > GX1 && z < cellZ(3)) h += 3 * sm((cellZ(3) - z) / 3) + (x - GX1) * 0.04; // Tithe Hill, behind its bank
     // the Holloway: a sunken lane down column K, its sides too steep to climb
     if (x > GX0 && x < GX1) { const d = Math.min(x - GX0, GX1 - x); h = h * (1 - sm(d / 2)) - LANE * sm(d / 5); }
     return h;
@@ -321,36 +322,64 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   };
 
   // ------------------------------------------------------------ the Holloway and the ash bridge, column K
-  // The facts: the Library's east gate leads into the Holloway (way/library/holloway, free), and the ash bridge is
-  // reached from the Holloway only with the hazel pole (way/holloway/ashbridge needs tool/pole; the design's tool
-  // table: "Hazel pole ... holloway ruts"). So the gate opens onto a ramp down into the lane, and the bridge's near
-  // end has fallen: you vault up to it from the ruts below.
+  // The design (Jason, 2026-12-01): the ash bridge, a fallen ash trunk, joins the Library's east gate to the foot of
+  // Tithe Hill, and the Buzzard holds it. The holloway's floor is open from the first minute, and its ruts vault up to
+  // the trunk with the pole. The facts agree: way/library/ashbridge free, way/library/holloway free,
+  // way/holloway/ashbridge needs tool/pole, way/ashbridge/hillfoot passable once the Buzzard is beaten.
+  // Through the gate the trunk runs level to the north, and a ramp goes down into the lane to the south.
   const east = gates.find((g) => g.side === 'east');
-  const bz = east ? east.at : 0, DECK0 = GX0 + 8, DECK1 = GX1 + 1.5;
+  const gz = east ? east.at : 0, TZc = gz - 1.2, RZ = gz + 1.35, TR = 1.7, T0 = GX0 - 0.6, T1 = GX1 + 2.5;
   if (east) {
-    const R0 = GX0, R1 = GX0 + 10, RW = 1.6, FL = -LANE; // the ramp, gate to lane floor
-    const col = C(0x9a9478);
-    B.quad(mats.flag, V(R0, 0, bz + RW), V(R1, FL, bz + RW), V(R1, FL, bz - RW), V(R0, 0, bz - RW), col, true);
+    // the ash trunk: an eight-sided log, grey bark, its top at the yard's level
+    const S = 8, bark = 0x8c867a;
+    for (let i = 0; i < S; i++) {
+      const a0 = (i / S) * Math.PI * 2 + Math.PI / S, a1 = ((i + 1) / S) * Math.PI * 2 + Math.PI / S;
+      const cy = -TR * Math.cos(Math.PI / S); // so its top face lies at y = 0
+      const P = (x, a) => V(x, cy + TR * Math.cos(a), TZc + TR * Math.sin(a));
+      const col = tint(bark, noise(i, 2), 0.15);
+      B.quad(mats.wood, P(T0, a1), P(T1, a1), P(T1, a0), P(T0, a0), col, false, 1.6);
+    }
+    // what's felt: a flat walk along its top, and the broken branches either side that keep you on it
+    B.feel(V(T0, 0, TZc + 1.1), V(T1, 0, TZc + 1.1), V(T1, 0, TZc - 1.1), V(T0, 0, TZc - 1.1));
     for (const o of [-1, 1]) {
-      const z = bz + o * RW, a = V(R0, 0, z), b = V(R1, FL, z), c = V(R1, FL - 0.5, z), d = V(R0, -0.5, z);
+      const z = TZc + o * 1.15;
+      B.feel(V(T0, -0.5, z), V(T1, -0.5, z), V(T1, 1.3, z), V(T0, 1.3, z));
+      B.feel(V(T1, -0.5, z), V(T0, -0.5, z), V(T0, 1.3, z), V(T1, 1.3, z));
+      for (let x = T0 + 2 + (o > 0 ? 1.5 : 0); x < T1 - 1; x += 3.5) {
+        const n = noise(x, o);
+        B.box(mats.wood, x, -0.1, z + o * 0.25, 0.3 + n * 0.2, 0.9 + n * 0.8, 0.3, tint(0x6e685c, n), { ry: n * 2, solid: false });
+      }
+    }
+    // the stub of its crown, broken under the gate
+    for (let k = 0; k < 5; k++) B.box(mats.wood, T0 + 0.6 + k * 0.3, -2.6 - k * 0.6, TZc + (noise(k, 4) - 0.5) * 3, 0.25, 1.6, 0.25, C(0x6e685c), { ry: k, solid: false });
+    // the ramp down into the lane, beside the trunk
+    const R0 = GX0, R1 = GX0 + 10, RW = 1.0, FL = -LANE, col = C(0x9a9478);
+    B.quad(mats.flag, V(R0, 0, RZ + RW), V(R1, FL, RZ + RW), V(R1, FL, RZ - RW), V(R0, 0, RZ - RW), col, true);
+    for (const o of [-1, 1]) {
+      const z = RZ + o * RW, a = V(R0, 0, z), b = V(R1, FL, z), c = V(R1, FL - 0.5, z), d = V(R0, -0.5, z);
       if (o > 0) B.quad(mats.stone, d, c, b, a, col.clone().multiplyScalar(0.7), true); else B.quad(mats.stone, a, b, c, d, col.clone().multiplyScalar(0.7), true);
     }
-    const WOOD = 0xa0805a;
-    B.box(mats.wood, (DECK0 + DECK1) / 2, -0.4, bz, DECK1 - DECK0, 0.4, 3.2, tint(WOOD, 0.5), { bottom: true });
-    for (let k = 0; k < 3; k++) B.box(mats.wood, DECK0 - 0.6 - k * 0.5, -0.9 - k * 0.7, bz + (k - 1) * 0.9, 1.4, 0.15, 0.5, C(0x8a6a48), { ry: 0.3 * k, solid: false }); // what's left of the near end
-    for (const o of [-1.5, 1.5]) {
-      B.box(mats.wood, (DECK0 + DECK1) / 2, 0.9, bz + o, DECK1 - DECK0, 0.18, 0.18, C(0x8a6a48));
-      for (let x = DECK0 + 0.3; x <= DECK1; x += 3) B.box(mats.wood, x, 0, bz + o, 0.22, 1.0, 0.22, C(0x7a5c40));
-    }
-    for (const x of [DECK0 + 4, DECK1 - 7]) B.box(mats.wood, x, FL - 0.5, bz, 0.6, LANE + 0.1, 0.6, C(0x6a5038)); // legs in the lane
     for (let k = 0; k < 9; k++) { // ruts and stones in the lane
-      const x = GX0 + 7 + noise(k, 3) * 10, z = bz - 20 + k * 5 + noise(3, k) * 2;
-      if (Math.abs(z - bz) < 4.5) continue; // clear of the ramp and the vault
+      const x = GX0 + 7 + noise(k, 3) * 10, z = gz - 20 + k * 5 + noise(3, k) * 2;
+      if (Math.abs(z - gz) < 6) continue; // clear of the ramp, the trunk's shadow and the vault
       B.box(mats.stone, x, FL - 0.2, z, 0.8 + noise(k, 1), 0.45 + noise(1, k) * 0.4, 0.8 + noise(k, 7), tint(0x8a8672, noise(k, k)), { ry: k });
     }
   }
-  const holloway = { x0: GX0, x1: GX1, floor: -LANE, bridge: { x0: DECK0, x1: DECK1, z: bz },
-    vault: { from: V(DECK0 - 1.5, -LANE, bz + 3.4), to: V(DECK0 + 1.2, 0, bz) } };
+  const holloway = { x0: GX0, x1: GX1, floor: -LANE, bridge: { x0: T0, x1: T1, z: TZc, half: 1.15 },
+    vault: { from: V(GX0 + 8, -LANE, TZc - 4.2), to: V(GX0 + 9, 0, TZc) },
+    buzzard: V(GX1 - 1.6, 0, TZc) }; // at the far end, where it bars the way to the hill's foot
+
+  // ------------------------------------------------------------ the foot of Tithe Hill, and its bank
+  // "Maybe some pole puzzles on the other side so skill gets you across but not deep" (Jason): the hill rises behind
+  // a bank too high to climb, and the pole vaults it (way/hillfoot/hill needs tool/pole).
+  const BANKZ = cellZ(3), BANKH = 3;
+  // a terrace, its top flush with the hill behind it, its face sheer to the hill's foot
+  const bankTop = (x) => height(x, BANKZ - 3.2);
+  for (let x = GX1; x < GX1 + 26; x += 4) {
+    const n = noise(x, 9), base = height(x + 2, BANKZ + 0.3) - 0.4;
+    B.box(mats.stone, x + 2, base, BANKZ - 1.5, 4.05, bankTop(x + 2) - base, 3.05, tint(0x8e9a7e, n, 0.15), { tex: 2 });
+  }
+  const bank = { z: BANKZ, h: BANKH, vault: { from: V(GX1 + 6, height(GX1 + 6, BANKZ + 1.6), BANKZ + 1.6), to: V(GX1 + 6, bankTop(GX1 + 6), BANKZ - 1.6) } };
 
   // ------------------------------------------------------------ the Long Hedge, south, and a field hedge west
   const hedge = (x0, x1, z, h = 3.2, d = 5) => {
@@ -397,15 +426,16 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     tower: { x: TX, z: TZ, top: TOP, breakY: BREAK },
     stacks: { ...room, well },
     hearth: { x: HX, y: 0.9, z: hall.z1 - 0.9 },
-    library: { x0: X0, x1: X1, z0: Z0, z1: Z1 }, holloway,
+    library: { x0: X0, x1: X1, z0: Z0, z1: Z1 }, holloway, bank,
     // Where she stands when the world says she is somewhere: on loading a save, and after a fall.
     anchors: {
       'place/library': V(start.x, 0, start.z),
       'place/tower': rope.topAt.clone(),
       'place/stacks': V(well.x0 - 1.5, room.floor, SZ),
-      'place/holloway': V(GX0 + 13, -LANE, bz + 7),
-      'place/ashbridge': V(DECK0 + 6, 0, bz),
-      'place/hillfoot': V(GX1 + 5, height(GX1 + 5, bz), bz),
+      'place/holloway': V(GX0 + 13, -LANE, gz + 7),
+      'place/ashbridge': V(T0 + 4, 0, TZc),
+      'place/hillfoot': V(GX1 + 5, height(GX1 + 5, gz), gz),
+      'place/hill': V(GX1 + 6, height(GX1 + 6, cellZ(3) - 5), cellZ(3) - 5),
       ...Object.fromEntries(gates.filter((g) => g.side === 'west' || g.side === 'south').map((g) => [g.to,
         g.side === 'west' ? V(X0 - 4, height(X0 - 4, g.at), g.at) : V(g.at, height(g.at, Z1 + 2.6), Z1 + 2.6)])),
     },
