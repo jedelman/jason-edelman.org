@@ -27,7 +27,8 @@ Jason: "That's the core of it: an evolving game world, not a perfect script."
 
 The game's world is DMML's world (`js/world.js`). Where the page is, what she holds and what is open are facts, and
 they change only when a locked machine fires, run by `js/dmml.js`. That runtime is vendored unchanged from
-`jedelman/dmml` at main 7ce6cf3, and `conformance.mjs` there holds it to dmml-hs. The data files are export-world's output from dmml #16 (40a8396).
+`jedelman/dmml` at main 7ce6cf3, and `conformance.mjs` there holds it to dmml-hs. The data files are export-world's
+output at dmml main c0bbc4a (world seed 25067).
 
 - **Moving between places is `custom/walking`.** Crossing a gate, going down into the stacks, climbing the rope or
   vaulting to the ash bridge each fires a transition. If the machines refuse, she stays where she was and the game
@@ -35,12 +36,35 @@ they change only when a locked machine fires, run by `js/dmml.js`. That runtime 
 - **The game offers an act only if the world would allow it.** It asks a copy of the world first.
 - **The log of firings is the save** (localStorage). Loading replays it onto the deployed world, so a save can't
   hold anything the machines didn't allow. She stands at the anchor of whatever place the world says she's in.
-- **A game begins from a log too.** By default that's `data/spine-start.json`: the spine trail's 109 firings, as
-  dmml-hs fired them, up to the hedge folk plaiting the rope. At that point she holds the rope, a lantern and the
-  hazel pole; Mercy is 3 of 8; the Burning is ash; it's autumn. `?from=start` opens on the deployed world itself,
+- **A game begins from a log too.** By default that's `data/spine-start.json`: the spine trail's 107 firings, as
+  dmml-hs fired them, up to the hedge folk plaiting the rope. At that point she holds the rope, a lantern, the hazel
+  pole and the coracle; Mercy is 3 of 8; the Burning is ash; it's autumn. `?from=start` opens on the deployed world itself,
   the story's first moment, holding nothing.
 - **The world's state shows on screen.** The status line (Mercy, the Burning, the season), the ash in the air, the
   trees' colour and the chronicle (each firing in plain words) all come from the facts.
+
+## The world takes its turn (step 2, 2026-12-02)
+
+Jason: "Let's do it! Merge and continue!"
+
+After every one of the page's firings, the world takes its turn with `js/planner.js`. That's dmml's
+`engine/planner.mjs`, vendored; `engine/harness.mjs` there holds it to `run.py`, firing for firing, and checks it
+across hundreds of seeded worlds. The turn covers:
+- the Burning's phase
+- Hollowhorn eating one of his crew
+- the crises that move the crews' beasts (a boss beaten, a crew burning a beast's own people's place, a sibling
+  eaten, a crewmate gone)
+- Tally's crews walking by road and burning, for their reasons
+- what each beast now puts together
+
+Those firings join the log, so the save replays the world's turns too.
+
+- **The crews are on screen.** Each crew at a place this slice builds stands there as pot-helmed figures, one for
+  each beast still loyal to Tally. On the spine start, Chatterjack's hill crew stands on Tithe Hill. At the story's
+  first moment, the Buzzard's opportunists wait on the trunk.
+- **What burns shows.** The ash trunk is charred once the world says the ash bridge has burnt.
+- **The chronicle tells the world's turn in words:** "the holme crew burns Heronsholme (reeds): it stopped paying",
+  "one of the culvert crew (conformity) leaves the culvert crew and leaves too, for the Library".
 
 
 
@@ -78,7 +102,8 @@ still stands: you can walk the trunk, and it holds the way across.
 | `js/n64.js` | new; its low-res target and blit follow shinjuku-megadungeon's `src/ps1.js` |
 | `js/page.js` | new; the gait follows shinjuku-megadungeon's `src/kitten.js` (cycle by distance over stride, so feet plant); colours from v1's mouse |
 | `js/library.js`, `js/textures.js`, `js/main.js`, `js/world.js` | new; the capsule controller is street-smarts' sparrow's (`bvh.shapecast`) |
-| `js/dmml.js`, `data/machines.json`, `data/world.json` | `jedelman/dmml` at main 7ce6cf3: the runtime and export-world's deployed world, unchanged |
+| `js/dmml.js`, `data/machines.json`, `data/world.json` | `jedelman/dmml`: the runtime (main 7ce6cf3) and export-world's deployed world (main c0bbc4a), unchanged |
+| `js/planner.js` | `jedelman/dmml` `engine/planner.mjs` (held to `run.py` by `engine/harness.mjs`); only its import path differs |
 
 three.js 0.185.1 and three-mesh-bvh 0.9.18 load from unpkg through the import map, so there is no build step.
 

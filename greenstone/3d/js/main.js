@@ -134,6 +134,49 @@ const buzzard = (() => {
   return { g, head };
 })();
 
+// Tally's crews, where the world says they stand: one figure for each beast still loyal to him. A crew at a place
+// this slice doesn't build isn't drawn.
+const CREWS = ['crew/edge', 'crew/hill', 'crew/mill', 'crew/culvert', 'crew/bridge', 'crew/halls', 'crew/holme', 'crew/pollard', 'crew/loft'];
+const crewLayer = new THREE.Group();
+scene.add(crewLayer);
+const beastMat = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+const BEAST = { coat: [0x7a6a4e, 0x6b5a40, 0x8a7656, 0x5e5038], helm: beastMat(0xb89a4a), dark: beastMat(0x2a2620) };
+function beast(i) {
+  const g = new THREE.Group(), coat = beastMat(BEAST.coat[i % BEAST.coat.length]);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 7, 5), coat); body.scale.set(1, 1.35, 1); body.position.y = 0.48; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 7, 5), coat); head.position.set(0, 1.0, 0.08); g.add(head);
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.25, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), BEAST.helm); helm.position.set(0, 1.06, 0.06); g.add(helm); // a pot for a helmet
+  const snout = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 5), BEAST.dark); snout.rotation.x = Math.PI / 2; snout.position.set(0, 0.96, 0.3); g.add(snout);
+  return g;
+}
+function placeCrews() {
+  crewLayer.clear();
+  for (const [ci, crew] of CREWS.entries()) {
+    const a = lib.anchors[G.one(crew, 'at')];
+    if (!a) continue;
+    G.loyal(crew).forEach((m, i, all) => {
+      const t = (i / all.length) * Math.PI * 2 + ci, r = 2.6 + (i % 2) * 0.6, x = a.x + Math.cos(t) * r, z = a.z + Math.sin(t) * r;
+      const b = beast(i); b.position.set(x, lib.height(x, z), z); b.rotation.y = Math.atan2(a.x - x, a.z - z) + Math.PI; b.userData = { member: m, crew, phase: i * 1.7 };
+      crewLayer.add(b);
+    });
+  }
+}
+
+// The ash trunk charred once the world says the ash bridge has burnt.
+const charred = (() => {
+  const br = lib.holloway.bridge, TR = 1.7, L = br.x1 - br.x0;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(TR + 0.08, TR + 0.08, L, 8, 1, true), new THREE.MeshLambertMaterial({ color: 0x2b2420, emissive: 0x160602, flatShading: true }));
+  m.rotation.z = Math.PI / 2; m.position.set((br.x0 + br.x1) / 2, -TR * Math.cos(Math.PI / 8), br.z);
+  for (let k = 0; k < 14; k++) {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.18), new THREE.MeshBasicMaterial({ color: 0xff7a30 }));
+    const t = (k * 2.4) % (Math.PI * 2);
+    e.position.set(-L / 2 + ((k * 0.37) % 1) * L, Math.cos(t) * (TR + 0.1), Math.sin(t) * (TR + 0.1));
+    m.add(e);
+  }
+  scene.add(m);
+  return m;
+})();
+
 // ---------------------------------------------------------------- the page
 const page = makePage();
 scene.add(page.root);
@@ -269,6 +312,24 @@ const chronicle = (f) => {
   if (f.machine === 'custom/walking') return `the page goes to ${placeName(f.params.there)}${f.params.tool ? ` with ${thing(f.params.tool)}` : ''}`;
   return `${f.machine} ${f.transition}`;
 };
+// The world's own lines (the planner's), in words: crews and places by name, beasts by the crew they came from.
+const crewOfMember = (id) => `crew/${id.split('/')[1].replace(/\d+$/, '')}`;
+const named = (id) => {
+  if (id === 'player/page') return 'the page';
+  if (id.startsWith('crew/')) return G.one(id, 'name') || id;
+  if (id.startsWith('place/')) return placeName(id);
+  if (id.startsWith('captain/')) return G.one(id, 'name') || `the ${id.split('/')[1].replace(/^./, (c) => c.toUpperCase())}`;
+  if (id.startsWith('member/')) return `one of ${G.one(crewOfMember(id), 'name') || 'a crew'}`;
+  if (id.startsWith('fuel/')) return G.one(id, 'name') || id.split('/')[1];
+  if (id.startsWith('motive/')) return id.split('/')[1];
+  if (id.startsWith('way/')) { const [, a, b] = id.split('/'); return `the way from ${placeName('place/' + a)} to ${placeName('place/' + b)}`; }
+  return id.split('/').pop();
+};
+const worldLine = (line) => line
+  .replace(/ \((feast)\/\w+\)/g, '')
+  .replace(/ (answer|answerRound|answerRoundBack|deny|denyBack|besiege): /, ' ')
+  .replace(/\b(?:player|crew|place|captain|member|fuel|motive|way)\/[\w/]+/g, named);
+const shownLine = (line) => !/ puts together | is settled$/.test(line);
 function status() {
   const m = G.one('mercy/bell', 'state'), b = G.one('fire/burning', 'state'), s = (G.one('sky/greenstone', 'season') || '').split('/').pop();
   const mercy = m && m.startsWith('n') ? `Mercy ${m.slice(1)} of 8` : m ? `Mercy ${m}` : '';
@@ -344,7 +405,8 @@ function update(dt) {
     P.vel.y -= GRAVITY * dt; P.pos.addScaledVector(P.vel, dt);
     if (P.fallT > 1.3) { P.pos.copy(anchorOf(G.at())); P.vel.set(0, 0, 0); P.mode = 'walk'; P.grounded = true; lastGood.copy(P.pos); }
   }
-  if (G.version !== seen) { seen = G.version; applyLook(); }
+  if (G.version !== seen) { seen = G.version; applyLook(); placeCrews(); charred.visible = G.one('place/ashbridge', 'burnt') === 'status/yes'; }
+  for (const b of crewLayer.children) b.position.y = lib.height(b.position.x, b.position.z) + Math.abs(Math.sin(time * 2.2 + b.userData.phase)) * 0.06;
 
   // the page's pose
   page.root.position.copy(P.pos);
@@ -417,10 +479,12 @@ function update(dt) {
   $('status').textContent = status();
   $('log').textContent = `the world's log: ${G.startLength} + ${G.log.length} firings`;
   const now = performance.now();
-  $('chron').replaceChildren(...G.heard.filter((h) => now - h.at < 8000).slice(-4).map((h) => {
+  const lines = [...G.heard.map((h) => ({ text: chronicle(h.f), at: h.at })), ...G.told.filter((t) => shownLine(t.line)).map((t) => ({ text: worldLine(t.line), at: t.at + 1 }))]
+    .filter((x) => now - x.at < 9000).sort((a, b) => a.at - b.at).slice(-5);
+  $('chron').replaceChildren(...lines.map((x) => {
     const el = document.createElement('div');
-    el.textContent = chronicle(h.f);
-    el.style.opacity = String(Math.min(1, (8000 - (now - h.at)) / 1500));
+    el.textContent = x.text;
+    el.style.opacity = String(Math.min(1, (9000 - (now - x.at)) / 1500));
     return el;
   }));
   $('act').hidden = input.mode !== 'touch';
@@ -438,7 +502,7 @@ $('act').addEventListener('touchstart', (e) => { e.preventDefault(); input.press
 $('act').addEventListener('click', () => input.pressAct());
 $('from').textContent = FROM === 'start'
   ? "The story's first moment: the page holds nothing yet."
-  : 'Just after the hedge folk plait the rope: the page holds the rope, a lantern and the hazel pole.';
+  : 'Just after the hedge folk plait the rope: the page holds the rope, a lantern, the hazel pole and the coracle.';
 
 let started = Q.has('play'), last = performance.now();
 const title = $('title');
@@ -460,7 +524,9 @@ requestAnimationFrame(frame);
 
 // For tests: a fixed-step world, a way to steer in world directions, and the state.
 window.__gs = {
-  P, lib, G, world,
+  P, lib, G, world, crewLayer, charred,
+  get crews() { return Object.fromEntries(CREWS.map((c) => [c, { at: G.one(c, 'at'), loyal: G.loyal(c).length, drawn: crewLayer.children.filter((b) => b.userData.crew === c).length }])); },
+  get chronicle() { return [...$('chron').children].map((e) => e.textContent); },
   get place() { return G.at(); },
   get prompt() { return prompt(); },
   get message() { return messageT > 0 ? message : ''; },
