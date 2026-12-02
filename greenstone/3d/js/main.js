@@ -43,7 +43,7 @@ const [worldJson, machinesJson, spine] = await Promise.all([json('data/world.jso
 const G = new GameWorld(worldJson, machinesJson, spine ? spine.firings : [], FROM);
 const world = readWorld(worldJson);
 const placeName = (id) => world.places[id]?.name || id;
-const thing = (id) => ({ 'tool/rope': 'the nettle rope', 'tool/lantern': 'a lantern', 'tool/pole': 'the hazel pole' }[id] || id.split('/').pop());
+const thing = (id) => ({ 'tool/rope': 'the nettle rope', 'tool/lantern': 'a lantern', 'tool/pole': 'the hazel pole', 'tool/call': 'the jackdaws\' call', 'tool/coracle': 'a coracle', 'tool/mattock': 'a mattock', 'tool/billhook': 'a billhook' }[id] || id.split('/').pop());
 const byGlyph = {};
 for (const p of Object.values(world.places)) for (const g of p.glyphs) byGlyph[g] = p;
 
@@ -255,7 +255,15 @@ const whyNot = (here, there, r) => {
   if (needs && r.reason === 'blocked') return `The way to ${placeName(there)} needs ${thing(needs)}.`;
   const cap = r.reason === 'blocked' && (holder(here) || holder(there));
   if (cap) return `${cap} holds the way to ${placeName(there)}.`;
-  if (!G.walking(here, there)) return `There's no way from ${placeName(here)} to ${placeName(there)}.`;
+  if (!G.walking(here, there)) {
+    // Say where the way is: every way into that place, and what it needs.
+    const into = G.ways.filter((id) => G.one(id, 'from') === there || G.one(id, 'to') === there).map((id) => {
+      const other = G.one(id, 'from') === there ? G.one(id, 'to') : G.one(id, 'from'), needs = G.one(id, 'needs');
+      return `${placeName(other)}${needs ? `, with ${thing(needs)}` : ''}`;
+    });
+    const T = placeName(there).replace(/^./, (c) => c.toUpperCase());
+    return `There's no way from ${placeName(here)} to ${placeName(there)}.` + (into.length ? ` ${T} is reached from ${into.join(', or from ')}.` : '');
+  }
   return `The way to ${placeName(there)} is shut (${r.reason}).`;
 };
 
@@ -524,7 +532,7 @@ requestAnimationFrame(frame);
 
 // For tests: a fixed-step world, a way to steer in world directions, and the state.
 window.__gs = {
-  P, lib, G, world, crewLayer, charred,
+  P, C, lib, G, world, crewLayer, charred,
   get crews() { return Object.fromEntries(CREWS.map((c) => [c, { at: G.one(c, 'at'), loyal: G.loyal(c).length, drawn: crewLayer.children.filter((b) => b.userData.crew === c).length }])); },
   get chronicle() { return [...$('chron').children].map((e) => e.textContent); },
   get place() { return G.at(); },

@@ -63,6 +63,12 @@ Those firings join the log, so the save replays the world's turns too.
   each beast still loyal to Tally. On the spine start, Chatterjack's hill crew stands on Tithe Hill. At the story's
   first moment, the Buzzard's opportunists wait on the trunk.
 - **What burns shows.** The ash trunk is charred once the world says the ash bridge has burnt.
+- **Where no way joins two places, the land shows it.** Jason, on walking north out of the fields into "There's no way
+  from the North Fields to the scar": "Hahaha "there's no way there" but it's RIGHT THERE!" The scar now stands up in a
+  chalk face too steep to walk. Of the 19 borders between neighbouring places that no way crosses, the slice builds
+  four: the Holloway's walls and the Library's are steep already, the Long Hedge's bushes stop her, and the scar was
+  the one gap. A refusal also says where the way is: "The scar is reached from Tithe Hill, or from the Rookery, with
+  the nettle rope."
 - **The chronicle tells the world's turn in words:** "the holme crew burns Heronsholme (reeds): it stopped paying",
   "one of the culvert crew (conformity) leaves the culvert crew and leaves too, for the Library".
 

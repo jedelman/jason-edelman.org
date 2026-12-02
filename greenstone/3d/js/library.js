@@ -128,10 +128,15 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   // ------------------------------------------------------------ the land
   const room = { x0: SX - 9, x1: SX + 9, z0: SZ - 6, z1: SZ + 6, floor: -3.5 }; // the stacks, below
   const inLib = (x, z) => x > X0 - 1 && x < X1 + 1 && z > Z0 - 1 && z < Z1 + 1;
+  // The scar (glyph R): a chalk height. No way joins it to the North Fields or the Library (the way up is from the
+  // Rookery, with the rope), so the land shows it: its cells stand up in a face too steep to walk.
+  const isScar = (x, z) => glyphAt(Math.floor(x / CW + 8), Math.floor(z / CD + 3.5)) === 'R';
+  const SCAR = 9;
   const height = (x, z) => {
     if (inLib(x, z) && x < X1 + 0.5) return 0;
     let h = (noise(x * 0.07, z * 0.07) - 0.5) * 0.9;
-    if (z < Z0) h += sm((Z0 - z) / 30) * 9; // the scar, north: the land climbs
+    if (z < Z0) h += sm((Z0 - z) / 30) * 9; // north of the Library the land climbs
+    if (isScar(x, z)) h += SCAR; // and the scar stands up out of it
     if (x > GX1) h += (x - GX1) * 0.06; // beyond the Holloway, the foot of Tithe Hill
     if (x > GX1 && z < cellZ(3)) h += 3 * sm((cellZ(3) - z) / 3) + (x - GX1) * 0.04; // Tithe Hill, behind its bank
     // the Holloway: a sunken lane down column K, its sides too steep to climb
@@ -142,6 +147,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     if (y < -1) return tint(0x6b6550, noise(x * 0.3, z * 0.3), 0.15); // the gorge's walls: earth and stone
     const n = noise(x * 0.11 + 7, z * 0.11);
     if (inLib(x, z)) return C(0x7d9a52).lerp(C(0x9aa45c), n);
+    if (isScar(x, z)) return C(0xd8d2bc).lerp(C(0xa9ad7c), n * 0.55); // chalk, thinly grassed
     return C(0x6e9448).lerp(C(0xa7a456), n * 0.8).lerp(C(0xc9c9a0), sm((Z0 - 8 - z) / 30) * 0.5);
   };
   const STEP = 3, TX0 = -99, TX1 = 123, TZ0 = -66, TZ1 = 66;
