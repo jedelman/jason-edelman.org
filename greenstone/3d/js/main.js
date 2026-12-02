@@ -1,0 +1,472 @@
+// Greenstone in 3D, a first slice: the Library, its walls and its tower, running on DMML.
+//
+// The world is DMML's (world.js): where the page is, what she holds and what is open are facts, changed only by
+// firing the locked machines (dmml.js, held to dmml-hs). Walking from one place to another is custom/walking firing;
+// if the machines refuse it, she doesn't go. The log of firings is the save. What the engine owns is the frame:
+// her feet, the camera, the light.
+//
+// The parts, and where they came from:
+// - n64.js: the N64 look (new; its low-res target and blit after shinjuku-megadungeon's ps1.js).
+// - library.js: the Library, laid out from data/world.json (export-world's facts) and collided as one BVH.
+// - page.js: the page, a mouse with a distance-driven gait (after shinjuku-megadungeon's kitten.js).
+// - input.js: keyboard and mouse, gamepad, touch (vendored from shinjuku-megadungeon).
+// - camerawork.js, seethrough.js: the spring camera and see-through walls (vendored from street-smarts; the camera
+//   maths came there from Dream of the Earth). Walls between the camera and the page thin to a screen-door dither.
+// - The capsule controller is street-smarts' sparrow's (a capsule shapecast against the BVH).
+// - dmml.js: the DMML runtime (vendored from jedelman/dmml).
+import * as THREE from 'three';
+import { Input } from './input.js';
+import { smoothDamp, smoothDampAngle, angleTo } from './camerawork.js';
+import { seeThrough, update as seeUpdate } from './seethrough.js';
+import { N64Renderer, n64ify } from './n64.js';
+import { makeTextures } from './textures.js';
+import { readWorld, buildLibrary } from './library.js';
+import { makePage } from './page.js';
+import { GameWorld, forget } from './world.js';
+
+const Q = new URLSearchParams(location.search);
+const FROM = Q.get('from') === 'start' ? 'start' : 'spine';
+if (Q.has('fresh')) forget();
+const DARK = new THREE.Color(0x0b0907);
+
+const canvas = document.getElementById('view');
+const R = new N64Renderer(canvas);
+const scene = new THREE.Scene();
+const horizon = new THREE.Color(0xd6cfae), zenith = new THREE.Color(0x7d9cc4);
+scene.fog = new THREE.Fog(horizon.clone(), 26, 95);
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 500);
+const input = new Input(canvas);
+
+// ---------------------------------------------------------------- the world, from DMML
+const json = (p) => fetch(p).then((r) => r.json());
+const [worldJson, machinesJson, spine] = await Promise.all([json('data/world.json'), json('data/machines.json'), FROM === 'spine' ? json('data/spine-start.json') : null]);
+const G = new GameWorld(worldJson, machinesJson, spine ? spine.firings : [], FROM);
+const world = readWorld(worldJson);
+const placeName = (id) => world.places[id]?.name || id;
+const thing = (id) => ({ 'tool/rope': 'the nettle rope', 'tool/lantern': 'a lantern', 'tool/pole': 'the hazel pole' }[id] || id.split('/').pop());
+const byGlyph = {};
+for (const p of Object.values(world.places)) for (const g of p.glyphs) byGlyph[g] = p;
+
+// ---------------------------------------------------------------- light and sky, which the Burning colours
+const hemi = new THREE.HemisphereLight(0xe2e8f2, 0x58523c, 1.7);
+const sun = new THREE.DirectionalLight(0xffe2b4, 2.3);
+sun.position.set(-60, 45, 30);
+scene.add(hemi, sun);
+const skyGeo = new THREE.SphereGeometry(420, 16, 10);
+skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(skyGeo.attributes.position.count * 3), 3));
+const sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+scene.add(sky);
+const ash = new THREE.Points(
+  new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 1800 }, () => (Math.random() - 0.5) * 40), 3)),
+  new THREE.PointsMaterial({ color: 0x9a948a, size: 2, sizeAttenuation: false, fog: true }),
+);
+scene.add(ash);
+const BURNING = { // the Burning's phases (fire/burning), as the sky shows them
+  haze: [0xd6cfae, 0x7d9cc4, 0], ash: [0xc8c2b0, 0x8f98a6, 1], embers: [0xd4aa84, 0x7a6476, 1], redsky: [0xbf6a50, 0x55262e, 1],
+};
+function applyLook() {
+  const [h, z, flakes] = BURNING[G.one('fire/burning', 'state')] || BURNING.haze;
+  horizon.set(h); zenith.set(z);
+  const pos = skyGeo.attributes.position, col = skyGeo.attributes.color;
+  for (let i = 0; i < pos.count; i++) {
+    const c = horizon.clone().lerp(zenith, Math.pow(Math.max(0, pos.getY(i) / 420), 0.6));
+    col.setXYZ(i, c.r, c.g, c.b);
+  }
+  col.needsUpdate = true;
+  ash.visible = !!flakes;
+  ash.material.color.set(G.one('fire/burning', 'state') === 'embers' ? 0xe0803a : 0x9a948a);
+}
+applyLook();
+
+// ---------------------------------------------------------------- the Library
+const tex = makeTextures();
+const lam = (map) => seeThrough(n64ify(new THREE.MeshLambertMaterial({ map, vertexColors: true })));
+const mats = { stone: lam(tex.stone), flag: lam(tex.flag), grass: lam(tex.grass), leaf: lam(tex.leaf), wood: lam(tex.wood), books: lam(tex.books), slate: lam(tex.slate) };
+const lib = buildLibrary(world, mats, { season: G.one('sky/greenstone', 'season') });
+for (const m of lib.meshes) scene.add(m);
+
+// ---------------------------------------------------------------- the hearth's fire, the rope, jackdaws
+const fire = new THREE.Group();
+const flames = [0xff8a2a, 0xffc04a, 0xff6a1a].map((c, i) => {
+  const f = new THREE.Mesh(new THREE.ConeGeometry(0.22 - i * 0.05, 0.7 - i * 0.12, 5), new THREE.MeshBasicMaterial({ color: c, fog: true }));
+  f.position.set((i - 1) * 0.18, 0.3, 0); fire.add(f); return f;
+});
+fire.position.set(lib.hearth.x, lib.hearth.y, lib.hearth.z);
+const hearthLight = new THREE.PointLight(0xffa04a, 6, 16, 1);
+hearthLight.position.set(lib.hearth.x, lib.hearth.y + 1, lib.hearth.z - 1);
+scene.add(fire, hearthLight);
+
+const ropeMat = new THREE.MeshLambertMaterial({ color: 0xb59a5e });
+const ropeMesh = new THREE.Group();
+const strand = (a, b) => {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, a.distanceTo(b), 4), ropeMat);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  ropeMesh.add(m);
+};
+strand(lib.rope.hook, lib.rope.out); strand(lib.rope.out, lib.rope.foot);
+scene.add(ropeMesh);
+
+const daws = Array.from({ length: 6 }, (_, i) => {
+  const g = new THREE.Group(), black = new THREE.MeshLambertMaterial({ color: 0x1d1d22, side: THREE.DoubleSide });
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.42), black));
+  const wings = [-1, 1].map((s) => { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.22), black); w.position.x = s * 0.27; w.rotation.x = -Math.PI / 2; g.add(w); return w; });
+  scene.add(g);
+  return { g, wings, a: i * 1.1, r: 7 + i * 1.3, y: lib.tower.top + 2.5 + (i % 3) * 1.4, v: 0.45 + (i % 4) * 0.08 };
+});
+
+// The Buzzard, on the trunk while the world says it stands (captain/buzzard).
+const buzzard = (() => {
+  const g = new THREE.Group(), m = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.55, 7, 5), m(0x6b4a2e)); body.scale.set(1, 1.25, 1.1); body.position.y = 1.0; g.add(body);
+  const breast = new THREE.Mesh(new THREE.SphereGeometry(0.42, 7, 5), m(0xc9b48a)); breast.scale.set(0.9, 1.15, 0.6); breast.position.set(0, 0.95, 0.32); g.add(breast);
+  const head = new THREE.Group(); head.position.set(0, 1.75, 0.12); g.add(head);
+  head.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 7, 5), m(0x5a3e26)));
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.26, 5), m(0x2a2620)); beak.rotation.x = Math.PI / 2 + 0.5; beak.position.set(0, -0.06, 0.32); head.add(beak);
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.05, 5, 3), m(0xe8b030)); eye.position.set(s * 0.15, 0.06, 0.22); head.add(eye);
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.95, 0.75), m(0x55391f)); wing.position.set(s * 0.52, 1.05, -0.05); wing.rotation.z = s * 0.12; g.add(wing);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 4), m(0xd8b040)); leg.position.set(s * 0.18, 0.2, 0.05); g.add(leg);
+  }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.7), m(0x7a5838)); tail.position.set(0, 0.55, -0.6); tail.rotation.x = 0.6; g.add(tail);
+  g.position.copy(lib.holloway.buzzard); g.rotation.y = -Math.PI / 2; // facing the gate
+  scene.add(g);
+  return { g, head };
+})();
+
+// ---------------------------------------------------------------- the page
+const page = makePage();
+scene.add(page.root);
+const blob = new THREE.Mesh(new THREE.CircleGeometry(0.4, 10), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
+blob.rotation.x = -Math.PI / 2;
+scene.add(blob);
+const lantern = new THREE.PointLight(0xffc878, 0, 10, 1);
+scene.add(lantern);
+
+// She stands wherever the world says she is: the anchor of her place (on loading a save, and after a fall).
+const anchorOf = (place) => lib.anchors[place] || lib.anchors['place/library'];
+const P = { pos: anchorOf(G.at()).clone(), vel: new THREE.Vector3(), face: lib.start.face, faceV: 0, grounded: true, airT: 0, mode: 'walk', path: null, fallT: 0 };
+// The body is a capsule: radius CR, from CR to CR + SEG above the feet (street-smarts' sparrow, scaled to a mouse).
+const CR = 0.28, SEG = 0.55, GRAVITY = 24, WALK = 3.4, RUN = 6.2;
+const UP = new THREE.Vector3(0, 1, 0);
+const seg = new THREE.Line3(), cbox = new THREE.Box3(), triPt = new THREE.Vector3(), capPt = new THREE.Vector3();
+const push = new THREE.Vector3(), newPos = new THREE.Vector3();
+function collide(dt) {
+  P.pos.addScaledVector(P.vel, dt);
+  seg.start.set(P.pos.x, P.pos.y + CR + SEG, P.pos.z);
+  seg.end.set(P.pos.x, P.pos.y + CR, P.pos.z);
+  for (let pass = 0; pass < 2; pass++) {
+    cbox.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end);
+    cbox.min.addScalar(-CR); cbox.max.addScalar(CR);
+    lib.bvh.shapecast({
+      intersectsBounds: (box) => box.intersectsBox(cbox),
+      intersectsTriangle: (tri) => {
+        const d = tri.closestPointToSegment(seg, triPt, capPt);
+        if (d < CR) {
+          push.subVectors(capPt, triPt);
+          if (push.lengthSq() < 1e-12) push.copy(UP); else push.normalize();
+          seg.start.addScaledVector(push, CR - d);
+          seg.end.addScaledVector(push, CR - d);
+        }
+      },
+    });
+  }
+  newPos.set(seg.end.x, seg.end.y - CR, seg.end.z);
+  push.subVectors(newPos, P.pos);
+  // ground is what pushes her up more than sideways: slopes past about 53 degrees aren't ground, so she slides
+  const up = push.y > 1e-5 && push.y > Math.hypot(push.x, push.z) * 0.75;
+  P.pos.copy(newPos);
+  if (push.lengthSq() > 1e-12) { push.normalize(); P.vel.addScaledVector(push, -push.dot(P.vel)); }
+  return up;
+}
+const ray = new THREE.Ray(), DOWN = new THREE.Vector3(0, -1, 0);
+function floorBelow(x, y, z, far) {
+  ray.origin.set(x, y, z); ray.direction.copy(DOWN);
+  return lib.bvh.raycastFirst(ray, THREE.DoubleSide, 0, far);
+}
+
+// ---------------------------------------------------------------- which place a point is, by the lattice
+function regionOf(p) {
+  const s = lib.stacks, L = lib.library, H = lib.holloway;
+  if (p.x > s.x0 && p.x < s.x1 && p.z > s.z0 && p.z < s.z1 && p.y < -1.2) return 'place/stacks';
+  if (Math.hypot(p.x - lib.tower.x, p.z - lib.tower.z) < 6 && p.y > lib.tower.top - 1.2) return 'place/tower';
+  if (p.x > L.x0 && p.x < L.x1 && p.z > L.z0 && p.z < L.z1) return 'place/library';
+  if (p.x >= H.x0 && p.x <= H.x1) {
+    const b = H.bridge;
+    return p.x >= b.x0 - 0.3 && Math.abs(p.z - b.z) < b.half + 0.4 && p.y > -1.2 ? 'place/ashbridge' : 'place/holloway';
+  }
+  return byGlyph[lib.cell(p.x, p.z).glyph]?.id || null;
+}
+// A captain still standing at either end of a way holds it (the Buzzard on the ash bridge).
+function holder(place) {
+  for (const [k, alts] of G.w.facts) {
+    const [who, pred] = k.split('\u0000');
+    if (pred === 'at' && who.startsWith('captain/') && alts.some((v) => v.node === place) && G.one(who, 'state') === 'standing') {
+      return G.one(who, 'name') || `the ${who.split('/')[1].replace(/^./, (c) => c.toUpperCase())}`;
+    }
+  }
+  return null;
+}
+const whyNot = (here, there, r) => {
+  const needs = G.needsOf(here, there);
+  if (needs && r.reason === 'blocked') return `The way to ${placeName(there)} needs ${thing(needs)}.`;
+  const cap = r.reason === 'blocked' && (holder(here) || holder(there));
+  if (cap) return `${cap} holds the way to ${placeName(there)}.`;
+  if (!G.walking(here, there)) return `There's no way from ${placeName(here)} to ${placeName(there)}.`;
+  return `The way to ${placeName(there)} is shut (${r.reason}).`;
+};
+
+// ---------------------------------------------------------------- the camera
+const C = { yaw: P.face + Math.PI, pitch: 0.38, dist: 6.4, lookT: 9, v: [0, 0, 0], pos: new THREE.Vector3() };
+const target = new THREE.Vector3(), want = new THREE.Vector3();
+
+// ---------------------------------------------------------------- the HUD
+const $ = (id) => document.getElementById(id);
+let placeShown = '', placeT = 0, override = null, message = '', messageT = 0;
+let regionCand = null, regionT = 0;
+const lastGood = P.pos.clone();
+let helpMode = 'keys';
+const HELP = {
+  keys: 'Move WASD · run Shift · turn the camera with Q and C or a mouse drag · act E',
+  pad: 'Move with the left stick · run B or R2 · turn the camera with the right stick · act Ⓐ',
+  touch: 'Left thumb moves (push far to run) · right thumb turns the camera · ● acts',
+};
+const actHint = () => (input.mode === 'pad' ? 'Ⓐ' : input.mode === 'touch' ? '●' : 'E');
+const say = (text) => { message = text; messageT = 2.6; };
+
+/** What she could do here, asked of the world: an act is offered only if the machines would allow it. */
+function prompt() {
+  if (P.mode !== 'walk') return null;
+  if (messageT > 0) return { text: message };
+  const r = lib.rope, here = G.at(), d2 = (v) => Math.hypot(P.pos.x - v.x, P.pos.z - v.z);
+  const offer = (there, text, go) => {
+    const f = G.walking(here, there), ok = G.may(f);
+    return ok.fired ? { text, go, f } : { text: whyNot(here, there, ok) };
+  };
+  if (here === 'place/tower' && P.pos.y > r.top - 0.6 && d2(r.topAt) < 2.6) return offer('place/library', 'Slide down the rope', 'slide');
+  if (here === 'place/library' && Math.abs(P.pos.y - r.breakY) < 1 && d2(r.breakAt) < 1.7) {
+    const o = offer('place/tower', 'Throw the rope up and climb', 'climb');
+    return o.go ? o : { text: `The stair is broken here. ${o.text}` };
+  }
+  const v = lib.holloway.vault.from;
+  if (here === 'place/holloway' && P.pos.y < v.y + 1.5 && d2(v) < 2.4) return offer('place/ashbridge', 'Vault up to the trunk with the pole', 'vault');
+  const bv = lib.bank.vault.from;
+  if (here === 'place/hillfoot' && Math.abs(P.pos.y - bv.y) < 1.5 && d2(bv) < 2.6) return offer('place/hill', 'Vault up the bank with the pole', 'bank');
+  return null;
+}
+function startPath(go) {
+  const r = lib.rope, at = (v, y) => new THREE.Vector3(v.x, y, v.z), V = lib.holloway.vault;
+  if (go === 'climb') P.path = { kind: 'climb', rope: true, pts: [[at(r.foot, r.breakY + 0.2), 3], [at(r.foot, r.top + 0.6), 3.2], [r.hook.clone().setY(r.top + 0.5), 2.5], [r.topAt.clone(), 2.5]] };
+  if (go === 'slide') {
+    const off = r.foot.clone().sub(new THREE.Vector3(lib.tower.x, 0, lib.tower.z)).setY(0).setLength(0.9);
+    P.path = { kind: 'slide', rope: true, pts: [[r.hook.clone().setY(r.top + 0.5), 3], [at(r.out, r.top + 0.6), 3], [at(r.foot, 0.05), 9], [at(r.foot, 0).add(off), 3]] };
+  }
+  if (go === 'bank') { const b = lib.bank.vault; P.path = { kind: 'slide', rope: false, pts: [[b.from.clone().setY(b.from.y + 3.8), 7], [b.to.clone().setY(b.to.y + 1.2), 7], [b.to.clone(), 4]] }; }
+  if (go === 'vault') P.path = { kind: 'slide', rope: false, pts: [[V.from.clone().setY(V.from.y + 3.5), 7], [V.to.clone().setY(1.6), 7], [V.to.clone(), 4]] };
+  P.mode = 'rope'; P.vel.set(0, 0, 0);
+}
+const chronicle = (f) => {
+  if (f.machine === 'custom/walking') return `the page goes to ${placeName(f.params.there)}${f.params.tool ? ` with ${thing(f.params.tool)}` : ''}`;
+  return `${f.machine} ${f.transition}`;
+};
+function status() {
+  const m = G.one('mercy/bell', 'state'), b = G.one('fire/burning', 'state'), s = (G.one('sky/greenstone', 'season') || '').split('/').pop();
+  const mercy = m && m.startsWith('n') ? `Mercy ${m.slice(1)} of 8` : m ? `Mercy ${m}` : '';
+  return [mercy, b && `the Burning: ${b === 'redsky' ? 'red sky' : b}`, s].filter(Boolean).join(' · ');
+}
+
+// ---------------------------------------------------------------- one step of the world
+let time = 0, seen = -1;
+function update(dt) {
+  time += dt;
+  input.poll();
+  if (input.look[0] || input.look[1]) { C.yaw -= input.look[0]; C.pitch = Math.min(1.15, Math.max(-0.12, C.pitch + input.look[1])); C.lookT = 0; }
+  C.lookT += dt;
+  messageT = Math.max(0, messageT - dt);
+
+  const p = prompt();
+  if (input.act && p?.go) { if (G.fire(p.f).fired) startPath(p.go); }
+
+  let speed = 0, run = 0;
+  if (P.mode === 'walk') {
+    const mx = override ? 0 : input.move[0], my = override ? 0 : input.move[1];
+    const fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw), rx = Math.cos(C.yaw), rz = -Math.sin(C.yaw);
+    let wx = rx * mx + fx * my, wz = rz * mx + fz * my;
+    if (override) { wx = override.x; wz = override.z; }
+    const m = Math.min(1, Math.hypot(wx, wz));
+    run = (override ? override.run : input.run) ? 1 : 0;
+    const top = (run ? RUN : WALK) * m;
+    const k = Math.min(1, (P.grounded ? 14 : 2.5) * dt);
+    const tx = m > 0.02 ? (wx / Math.hypot(wx, wz)) * top : 0, tz = m > 0.02 ? (wz / Math.hypot(wx, wz)) * top : 0;
+    P.vel.x += (tx - P.vel.x) * k; P.vel.z += (tz - P.vel.z) * k;
+    if (m > 0.05) [P.face, P.faceV] = smoothDampAngle(P.face, Math.atan2(wx, wz), P.faceV, 0.08, dt);
+    if (P.grounded) {
+      // walk along the ground, not into it: on a slope her step rises or falls with the surface
+      const hit = floorBelow(P.pos.x, P.pos.y + 0.3, P.pos.z, 0.8);
+      const n = hit && hit.face ? hit.face.normal : null;
+      P.vel.y = n && Math.abs(n.y) > 0.6 ? -(P.vel.x * n.x + P.vel.z * n.z) / n.y : 0;
+    } else P.vel.y -= GRAVITY * dt;
+    const was = P.grounded;
+    let ground = collide(dt);
+    if (!ground && was && P.vel.y <= 0) { // keep her feet on a stair or a slope going down
+      const hit = floorBelow(P.pos.x, P.pos.y + 0.3, P.pos.z, 0.95);
+      if (hit) { P.pos.y = hit.point.y; ground = true; }
+    }
+    P.grounded = ground;
+    P.airT = ground ? 0 : P.airT + dt;
+    speed = Math.hypot(P.vel.x, P.vel.z);
+    const b = lib.bounds;
+    P.pos.x = Math.min(b.x1, Math.max(b.x0, P.pos.x)); P.pos.z = Math.min(b.z1, Math.max(b.z0, P.pos.z));
+
+    // Crossing into another place is the world's to allow: custom/walking fires, or she stays where she was.
+    const here = G.at(), there = regionOf(P.pos);
+    if (there && there !== here) {
+      if (there === regionCand) regionT += dt; else { regionCand = there; regionT = 0; }
+      if (regionT > 0.12) {
+        const f = G.walking(here, there);
+        const r = f ? G.fire(f) : { fired: false, reason: 'no-way' };
+        if (!r.fired) { P.pos.copy(lastGood); P.vel.set(0, 0, 0); say(whyNot(here, there, r)); }
+        regionCand = null; regionT = 0;
+      }
+    } else {
+      regionCand = null; regionT = 0;
+      if (there === here && P.grounded) lastGood.copy(P.pos);
+    }
+    if (P.pos.y < -9) { P.mode = 'fall'; P.fallT = 0; }
+  } else if (P.mode === 'rope') {
+    const [pt, v] = P.path.pts[0];
+    const d = pt.clone().sub(P.pos), L = d.length(), stepLen = v * dt;
+    if (L <= stepLen) { P.pos.copy(pt); P.path.pts.shift(); } else P.pos.addScaledVector(d, stepLen / L);
+    if (P.path.rope && (P.path.kind !== 'slide' || P.path.pts.length > 1)) [P.face, P.faceV] = smoothDampAngle(P.face, Math.atan2(lib.tower.x - P.pos.x, lib.tower.z - P.pos.z), P.faceV, 0.12, dt);
+    if (!P.path.pts.length) { P.mode = 'walk'; P.grounded = true; P.vel.set(0, 0, 0); lastGood.copy(P.pos); }
+  } else if (P.mode === 'fall') {
+    P.fallT += dt;
+    P.vel.y -= GRAVITY * dt; P.pos.addScaledVector(P.vel, dt);
+    if (P.fallT > 1.3) { P.pos.copy(anchorOf(G.at())); P.vel.set(0, 0, 0); P.mode = 'walk'; P.grounded = true; lastGood.copy(P.pos); }
+  }
+  if (G.version !== seen) { seen = G.version; applyLook(); }
+
+  // the page's pose
+  page.root.position.copy(P.pos);
+  page.root.rotation.y = P.face;
+  page.pose(dt, { speed: P.mode === 'walk' && P.grounded ? speed : 0, run, air: P.mode === 'fall' || (P.mode === 'walk' && P.airT > 0.2), rope: P.mode === 'rope' ? P.path?.kind || 'climb' : null });
+  const under = floorBelow(P.pos.x, P.pos.y + 0.2, P.pos.z, 30);
+  blob.visible = !!under && P.mode !== 'fall';
+  if (under) { blob.position.set(P.pos.x, under.point.y + 0.03, P.pos.z); blob.scale.setScalar(Math.max(0.3, 1 - (P.pos.y - under.point.y) / 6)); }
+
+  // below ground the stacks are dark; her lantern, if the world says she holds one, carries a little light
+  const s = lib.stacks;
+  const inside = P.pos.x > s.x0 - 0.5 && P.pos.x < s.x1 + 0.5 && P.pos.z > s.z0 - 0.5 && P.pos.z < s.z1 + 0.5;
+  const dark = inside ? Math.min(1, Math.max(0, -P.pos.y / 2.2)) : 0;
+  const lit = G.holds('tool/lantern');
+  scene.fog.color.copy(horizon).lerp(DARK, dark);
+  scene.fog.near = 26 * (1 - dark) + 0.5 * dark;
+  scene.fog.far = 95 * (1 - dark) + (lit ? 13 : 5) * dark;
+  hemi.intensity = 1.7 * (1 - 0.85 * dark); sun.intensity = 2.3 * (1 - dark);
+  lantern.intensity = lit ? 5 * dark : 0;
+  lantern.position.set(P.pos.x, P.pos.y + 1.2, P.pos.z);
+
+  // the world's small motions
+  flames.forEach((f, i) => { const k = 0.8 + 0.3 * Math.sin(time * (9 + i * 3) + i); f.scale.set(1, k, 1); });
+  hearthLight.intensity = 6 + Math.sin(time * 11) * 0.8 + Math.sin(time * 23) * 0.5;
+  ropeMesh.visible = G.at() === 'place/tower' || (P.mode === 'rope' && P.path.rope); // she takes it with her
+  buzzard.g.visible = G.one('captain/buzzard', 'state') === 'standing';
+  if (buzzard.g.visible) {
+    buzzard.head.rotation.y = Math.sin(time * 0.6) * 0.7;
+    const near = Math.hypot(P.pos.x - buzzard.g.position.x, P.pos.z - buzzard.g.position.z);
+    buzzard.g.scale.setScalar(near < 6 ? 1.12 : 1); // it puffs up when you come close
+  }
+  for (const d of daws) {
+    d.a += d.v * dt;
+    d.g.position.set(lib.tower.x + Math.cos(d.a) * d.r, d.y + Math.sin(time * 0.7 + d.r) * 0.8, lib.tower.z + Math.sin(d.a) * d.r);
+    d.g.rotation.y = -d.a;
+    d.wings.forEach((w, i) => (w.rotation.z = (i ? -1 : 1) * Math.sin(time * 14 + d.r) * 0.6));
+  }
+  if (ash.visible) {
+    const a = ash.geometry.attributes.position;
+    for (let i = 0; i < a.count; i++) {
+      let y = a.getY(i) - dt * 0.6, x = a.getX(i) + dt * (0.4 + Math.sin(time + i) * 0.3);
+      if (y < -20) y += 40;
+      if (x > 20) x -= 40;
+      a.setXY(i, x, y);
+    }
+    a.needsUpdate = true;
+  }
+
+  // the camera: a boom behind and above, eased behind her when she moves and the stick is left alone
+  if (P.mode === 'walk' && speed > 0.5 && C.lookT > 1) C.yaw += angleTo(C.yaw, P.face + Math.PI) * Math.min(1, dt * 1.4 * Math.min(1, speed / WALK));
+  const dist = P.mode === 'rope' ? 8.5 : C.dist, pitch = P.mode === 'rope' ? 0.12 : C.pitch;
+  target.set(P.pos.x, P.pos.y + 1.0, P.pos.z);
+  want.set(target.x + Math.sin(C.yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(C.yaw) * Math.cos(pitch) * dist);
+  const g = floorBelow(want.x, want.y + 3, want.z, 40);
+  if (g && want.y < g.point.y + 0.5 && !(dark > 0)) want.y = g.point.y + 0.5;
+  ['x', 'y', 'z'].forEach((a, i) => { [C.pos[a], C.v[i]] = smoothDamp(C.pos[a], want[a], C.v[i], 0.1, dt); });
+  camera.position.copy(C.pos);
+  camera.lookAt(target);
+  sky.position.copy(camera.position);
+  ash.position.copy(camera.position);
+  seeUpdate(camera, target.clone().setY(P.pos.y + 0.8), true);
+
+  // the HUD: where the world says you are, what you can do, and what the world has just done
+  const name = placeName(G.at());
+  if (name !== placeShown) { placeShown = name; placeT = 0; $('place').textContent = name; }
+  placeT += dt;
+  $('place').style.opacity = String(Math.max(0, Math.min(1, placeT * 3, (3.2 - placeT) * 1.5)));
+  $('prompt').textContent = p ? (p.go ? `${actHint()}  ${p.text}` : p.text) : '';
+  $('prompt').style.opacity = p ? '1' : '0';
+  $('status').textContent = status();
+  $('log').textContent = `the world's log: ${G.startLength} + ${G.log.length} firings`;
+  const now = performance.now();
+  $('chron').replaceChildren(...G.heard.filter((h) => now - h.at < 8000).slice(-4).map((h) => {
+    const el = document.createElement('div');
+    el.textContent = chronicle(h.f);
+    el.style.opacity = String(Math.min(1, (8000 - (now - h.at)) / 1500));
+    return el;
+  }));
+  $('act').hidden = input.mode !== 'touch';
+  if (input.mode !== helpMode) { helpMode = input.mode; $('help').textContent = HELP[helpMode] || HELP.keys; }
+  $('fade').style.opacity = P.mode === 'fall' ? String(Math.min(1, P.fallT / 0.9)) : '0';
+  input.endFrame();
+}
+
+// ---------------------------------------------------------------- start
+function resize() { R.resize(innerWidth, innerHeight, camera); }
+addEventListener('resize', resize);
+resize();
+C.pos.set(P.pos.x + Math.sin(C.yaw) * C.dist, P.pos.y + 1 + Math.sin(C.pitch) * C.dist, P.pos.z + Math.cos(C.yaw) * C.dist);
+$('act').addEventListener('touchstart', (e) => { e.preventDefault(); input.pressAct(); }, { passive: false });
+$('act').addEventListener('click', () => input.pressAct());
+$('from').textContent = FROM === 'start'
+  ? "The story's first moment: the page holds nothing yet."
+  : 'Just after the hedge folk plait the rope: the page holds the rope, a lantern and the hazel pole.';
+
+let started = Q.has('play'), last = performance.now();
+const title = $('title');
+if (started) title.hidden = true;
+const begin = () => { if (!started) { started = true; title.hidden = true; } };
+title.addEventListener('click', begin);
+addEventListener('keydown', begin, { once: true });
+title.addEventListener('touchstart', (e) => { e.preventDefault(); begin(); }, { passive: false });
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (started) update(dt);
+  else { input.poll(); if (input.any) begin(); input.endFrame(); }
+  R.render(scene, camera, scene.fog.color);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// For tests: a fixed-step world, a way to steer in world directions, and the state.
+window.__gs = {
+  P, lib, G, world,
+  get place() { return G.at(); },
+  get prompt() { return prompt(); },
+  get message() { return messageT > 0 ? message : ''; },
+  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); },
+  drive(x, z, run = false) { override = x || z ? { x, z, run } : null; },
+  act() { input.pressAct(); },
+  teleport(x, y, z) { P.pos.set(x, y, z); P.vel.set(0, 0, 0); P.mode = 'walk'; P.grounded = true; lastGood.copy(P.pos); },
+  start() { begin(); },
+};

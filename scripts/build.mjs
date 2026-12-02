@@ -55,6 +55,7 @@ const STATIC = [
   'llms.txt',
   'scout-two',
   'folded-arms',
+  'greenstone',
   'talks',
 ];
 
