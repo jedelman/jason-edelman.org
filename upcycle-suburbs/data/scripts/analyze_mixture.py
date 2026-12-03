@@ -18,7 +18,6 @@ Limits: LODES counts jobs covered by unemployment insurance plus federal civilia
 establishment, with noise added to protect employers; it leaves out uniformed military, which matters in Norfolk, and
 the self-employed. Homes are placed at their census block's internal point and snapped to the nearest street node.
 """
-import collections
 import json
 import warnings
 import os
@@ -26,12 +25,13 @@ import os
 import numpy as np
 import pandas as pd
 from pyproj import Transformer
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components, dijkstra
+from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 from shapely import STRtree
 from shapely.geometry import Point, shape
 from shapely.ops import transform
+
+from walkgraph import walk_graph
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 HERE = os.path.dirname(__file__)
@@ -40,7 +40,6 @@ OUT = os.path.join(HERE, "../output")
 TO_FT = Transformer.from_crs(4326, 2284, always_xy=True).transform
 QUARTER, HALF = 1320.0, 2640.0
 SHOP_MIN = 5            # a "shop cluster" is a block with at least this many retail + food and drink jobs
-NOT_WALKABLE = {"1", "4"}  # limited-access highways and their ramps ("MISCELLANEOUS STREET")
 ERAS = ["pre-1930", "1930–45", "1946–70", "1971+"]
 
 
@@ -82,54 +81,10 @@ def main():
     if missing:
         raise SystemExit(f"{len(missing)} LODES blocks not among the 2020 census blocks")
 
-    # Walk graph: street segments between rounded endpoints, highways and ramps left out.
-    segs = []
-    for f in json.load(open(os.path.join(RAW, "streets.geojson")))["features"]:
-        if f.get("geometry") and f["properties"].get("CLASS") not in NOT_WALKABLE:
-            segs.append(transform(TO_FT, shape(f["geometry"])))
-    idx = {}
-    rows, cols, lens = [], [], []
-    deg = collections.Counter()
-
-    def edge(a, z, length):
-        for p in (a, z):
-            idx.setdefault(p, len(idx))
-        rows.extend([idx[a], idx[z]])
-        cols.extend([idx[z], idx[a]])
-        lens.extend([length, length])
-
-    ends = []
-    for g in segs:
-        cs = list(g.coords)
-        a, z = (round(cs[0][0]), round(cs[0][1])), (round(cs[-1][0]), round(cs[-1][1]))
-        ends.append((a, z))
-        if a != z:
-            edge(a, z, g.length)
-            deg[a] += 1
-            deg[z] += 1
-    # The city's file leaves some T-junctions unsplit: a street ends against the middle of another segment. Join
-    # each such end to that segment's two ends, at its position along it, so the walk can turn there.
-    stree = STRtree(segs)
-    tees = 0
-    for p, d in list(deg.items()):
-        if d != 1:
-            continue
-        pt = Point(p)
-        for i in stree.query(pt.buffer(3)):
-            a, z = ends[i]
-            if p in (a, z) or segs[i].distance(pt) >= 3:
-                continue
-            s = segs[i].project(pt)
-            edge(p, a, s)
-            edge(p, z, segs[i].length - s)
-            tees += 1
-    n = len(idx)
-    G = coo_matrix((lens, (rows, cols)), shape=(n, n)).tocsr()
-    nodes = np.array(list(idx.keys()), dtype=float)
-    # Homes and jobs snap to the main network only; the few small islands left (a gated court, a base) would
-    # otherwise read as having no shop at any distance.
-    _, lab = connected_components(G, directed=False)
-    main_ids = np.flatnonzero(lab == np.bincount(lab).argmax())
+    # Walk graph (walkgraph.py). Homes and jobs snap to the main network only; the few small islands left (a gated
+    # court, a base) would otherwise read as having no shop at any distance.
+    G, nodes, main_ids, _, _, info = walk_graph()
+    n = info["nodes"]
     kd = cKDTree(nodes[main_ids])
     snap, k = kd.query(b[["x", "y"]].to_numpy())
     b["snap"], b["node"] = snap, main_ids[k]
@@ -261,7 +216,7 @@ def main():
         bands.append(row)
     city = {
         "jobs": int(b.jobs.sum()), "shop_jobs": int(b.shop.sum()), "shop_blocks": int(len(shops)),
-        "graph_nodes": n, "graph_edges": len(lens) // 2, "tees_joined": tees, "main_network_nodes": len(main_ids),
+        "graph_nodes": n, "graph_edges": info["edges"], "tees_joined": info["tees_joined"], "main_network_nodes": len(main_ids),
         "households": round(float(b.households.sum())), "households_without_a_car": round(float(b.nocar.sum())),
         "median_snap_ft": float(home.snap.median()), "homes_snapped_over_500ft": int(home[home.snap > 500].HU100.sum()),
     }

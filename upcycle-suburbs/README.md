@@ -5,7 +5,7 @@ streets was a warmup." It grew out of the Hampton Roads transit model's finding,
 faster transit."
 
 Not yet published on jason-edelman.org: this folder isn't in `scripts/build.mjs`, and nothing here is public copy
-until Jason has read it.
+until Jason has read it. `walkgraph.py` builds the walk graph both studies share.
 
 ## The direction (Jason, 2026-12-03)
 
@@ -14,6 +14,15 @@ just to housing density. We should ask about what proportion of the tax bill str
 schools, police, fire, libraries. And Marohn - the guy who advanced the linear street feet argument - makes the
 argument from utilities upkeep per linear street foot, not just road surface. Tax base and housing matter because
 they affect equity, but keep in mind this is a qualitative as well as a quantitative argument."
+
+Jason, 2026-12-03, later: "I think this has to do with geometry - with the connectome of each neighborhood. Compare
+downtown and Ghent with the area around Military Circle, particularly looking at transects where you're walking along
+high speed roads. What's your frontage frequency, what's the walking speed rate of change on your viewsheds, and
+what's your shop variety and job choice like? There are a lot of concrete deserts in Norfolk - people generally don't
+walk or even bike by choice unless they're downtown or in East Beach. That's not even getting into the Chesapeake
+Boulevard corridor. We need to consider compounding measures at human scale and connect them to the infrastructure
+choices we're making . We should also be looking at historical capex at the city - I know that's in the budget data
+but not always tagged by neighborhood"
 
 ## Study 1: what's a walk away (Norfolk, draft)
 
@@ -47,6 +56,37 @@ grouped by the median year built of each league's single-family houses. Page: `s
 - It's a cross-section: era stands in for form and also carries location, house size and Norfolk's history of who
   could buy where. It counts what's near, not who walks it: the qualitative side isn't here yet.
 
+## Study 2: the walk itself (Norfolk, draft)
+
+Eight walks, measured every five feet at 1.4 m/s: Granby Street (downtown), Colley Avenue and 21st Street (Ghent),
+Pleasant Avenue (East Beach), Brambleton Avenue, and North Military Highway, Virginia Beach Boulevard and Chesapeake
+Boulevard. What fronts each side (curb, sidewalk, parcels, parking, curb cuts, building faces), what the eye gets
+(sight lines against building footprints), what's within a ten-minute walk, pedestrian crashes, the network's reach
+and loops by neighborhood, and the city's street capital FY2010–FY2027. Page: `study-2/index.html` (reads
+`transects.json` and `study2.json`).
+
+| Per minute on foot | Granby | Colley | Pleasant | N Military Hwy | VB Blvd |
+|---|---|---|---|---|---|
+| Posted speed, curb to curb | 17 mph, 34 ft | 25, 68 | 24, 35 | 45, 149 | 39, 111 |
+| Buildings at the sidewalk | 2.4 | 1.7 | 2.4 | 0.2 | 0.5 |
+| Seconds beside parking | 5 | 13 | 7 | 46 | 44 |
+| Seconds without a sidewalk | 1 | 3 | 8 | 16 | 25 |
+| Seconds between new buildings in view | 7.6 | 4.0 | 2.8 | 14.6 | 10.4 |
+
+- **Military Circle isn't empty.** Within ten minutes of a point on North Military Highway: 931 retail and food jobs
+  and 63 storefronts opened since 2019, more than on Colley (577, 38), fewer than 21st Street or Granby. The
+  difference is the walk.
+- **Deaths.** Seven pedestrians killed within 100 ft of that mile, 2016–2025; five on the 500 block, mid-block, four
+  of them between 9 p.m. and 1:30 a.m. No other walk had more than one. Crashes per mile aren't risk per walker.
+- **Connectome.** Reach (parcels reachable in ten minutes on streets ÷ within the same circle) is 63% for leagues built
+  before 1930, 52% for 1946–70; Military Circle 46%. Meshedness 0.22 vs 0.15.
+- **Capital.** $293.8M of general capital on streets FY2010–FY2027; walking and biking $37.3M (13%). 77% is in
+  citywide programs the plans don't place. The strip roads appear only for a bridge repair (Military over VB Blvd)
+  and drainage (Chesapeake, excluded as not streets).
+- Data flaws found: the crash file's yes/no flags read "Yes" for nearly every crash from mid-2024 (injury and death
+  counts used instead); the city's sidewalk line layer is missing most of downtown Granby (the polygon layer is
+  used); driveway polygons are house driveways only (OpenStreetMap service roads added for commercial entrances).
+
 ## Data
 
 ```
@@ -58,6 +98,14 @@ python3 data/scripts/tax_bill.py          # data/output/norfolk_tax_bill.json (f
 python3 data/scripts/analyze_mixture.py   # walk graph, LODES jobs, ACS cars: norfolk_mixture.csv, *_eras.json
 python3 data/scripts/analyze_pipes.py     # sewer mains per home, priced: norfolk_pipes.csv, *_eras.json
 python3 data/scripts/build_walk.py        # study-1/walk-light.png, walk-dark.png, mixture.json
+python3 data/scripts/fetch_street_life.py # Study 2 layers: buildings, parking, driveways, sidewalks, pavement,
+                                          #   signals, crashes, speed studies, licenses (no owner fields), OSM
+python3 data/scripts/analyze_transects.py # the eight walks (~2 min): data/output/norfolk_transects.json, study-2/transects.json
+python3 data/scripts/analyze_network.py   # reach and meshedness by league: norfolk_network.csv, *_eras.json
+python3 data/capex/scripts/fetch.py       # the adopted CIPs into data/capex/raw/ (then parse_old, parse_new, build;
+                                          #   needs pdftotext; see data/capex/README.md)
+python3 data/scripts/analyze_capex.py     # street capital by kind and place: norfolk_capex.csv, norfolk_capex.json
+python3 data/scripts/build_study2.py      # study-2/study2.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

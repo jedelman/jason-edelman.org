@@ -25,7 +25,7 @@ TIGER = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Bl
 LAYERS = {
     # name: (url, fields, keep geometry)
     "parcels": (f"{GIS}/Parcels/FeatureServer/1", "GPIN,LRSN", True),
-    "streets": (f"{GIS}/Public_Works/FeatureServer/1", "UNIQUE_NO,FULLNAME,CLASS,VDOT,ROW,LENGTH,ONEWAY", True),
+    "streets": (f"{GIS}/Public_Works/FeatureServer/1", "UNIQUE_NO,FULLNAME,CLASS,VDOT,ROW,LENGTH,ONEWAY,SPEEDLIMIT,CAD_SPEEDLIMIT", True),
     "sidewalks": (f"{GIS}/Public_Works/FeatureServer/3", "OBJECTID,YEAR", True),
     "civic_leagues": (f"{GIS}/Neighborhoods_Group_OpenData/MapServer/0", "LEAGUE", True),
     "zoning": (f"{GIS}/Planning/FeatureServer/1", "ZONE", True),
@@ -48,7 +48,7 @@ ASSESS_KEEP = ["lrsn", "parcel_id", "extension", "gpin", "legal_description", "p
 def get(url, tries=5):
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001 - retry any transport error
             if i == tries - 1:
@@ -57,9 +57,9 @@ def get(url, tries=5):
             print(f"  retry {i + 1} {url[:90]}: {e}", file=sys.stderr)
 
 
-def arcgis(url, fields, geometry, where="1=1"):
+def arcgis(url, fields, geometry, where="1=1", page=2000, simplify=None):
     meta = json.loads(get(f"{url}?f=json"))
-    page = min(meta.get("maxRecordCount", 1000), 2000)
+    page = min(meta.get("maxRecordCount", 1000), page)
     count = json.loads(get(f"{url}/query?" + urllib.parse.urlencode(
         {"where": where, "returnCountOnly": "true", "f": "json"})))["count"]
 
@@ -67,6 +67,8 @@ def arcgis(url, fields, geometry, where="1=1"):
         q = {"where": where, "outFields": fields, "returnGeometry": str(geometry).lower(), "outSR": 4326,
              "orderByFields": meta.get("objectIdField") or "OBJECTID", "resultOffset": offset,
              "resultRecordCount": page, "f": "geojson"}
+        if simplify:
+            q["maxAllowableOffset"] = simplify   # degrees, since outSR is 4326
         return json.loads(get(f"{url}/query?" + urllib.parse.urlencode(q)))["features"]
 
     with ThreadPoolExecutor(6) as ex:
