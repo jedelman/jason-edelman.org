@@ -5,7 +5,7 @@ streets was a warmup." It grew out of the Hampton Roads transit model's finding,
 faster transit."
 
 Not yet published on jason-edelman.org: this folder isn't in `scripts/build.mjs`, and nothing here is public copy
-until Jason has read it. `walkgraph.py` builds the walk graph both studies share.
+until Jason has read it. `walkgraph.py` builds the walk graph all three studies share.
 
 ## The direction (Jason, 2026-12-03)
 
@@ -24,6 +24,10 @@ Boulevard corridor. We need to consider compounding measures at human scale and 
 choices we're making . We should also be looking at historical capex at the city - I know that's in the budget data
 but not always tagged by neighborhood"
 
+Jason, 2026-12-03, third: "For the qualitative, we can use behavioral indicators as a proxy. If there are any mobility
+datasets that show walk preference that would be a strong correlator. For study, let's keep pushing the connectome;
+I'd like to show the contrast or symmetry between physical and behavioral topologies"
+
 ## Study 1: what's a walk away (Norfolk, draft)
 
 Every home in Norfolk, the walk along its streets to the nearest cluster of shops, the jobs within a half-mile walk,
@@ -34,15 +38,15 @@ grouped by the median year built of each league's single-family houses. Page: `s
 | Era | Homes | Median walk to shops | Within ¼-mile walk | Jobs within ½-mile walk | Sewer main per home | Value per acre |
 |---|---|---|---|---|---|---|
 | before 1930 | 12,943 | 983 ft | 67% | 1,426 | 29 ft | $2.44M |
-| 1946–70 | 51,891 | 1,881 ft | 33% | 164 | 41 ft | $1.26M |
+| 1946–70 | 51,891 | 1,877 ft | 33% | 164 | 41 ft | $1.26M |
 
 - **Shops.** Postwar homes walk about twice as far to shops, and the gap holds within rings of distance from downtown
   (0–2 mi: 932 vs 2,321 ft; 2–3 mi: 1,228 vs 1,941 ft). It holds with 1, 5 or 20 shop jobs as the cluster threshold.
-- **Jobs.** At 2–3 miles out, jobs within a half-mile walk are about equal (543 vs 591): the jobs gap is mostly
+- **Jobs.** At 2–3 miles out, jobs within a half-mile walk are about equal (543 vs 597): the jobs gap is mostly
   location; the shops gap is form.
 - **Jacobs's conditions.** Postwar leagues are last or next to last on all four (jobs per 100 residents 23 vs 75;
   intersections per sq mi 148 vs 237; middle half of building years 12 vs 42 years; residents and jobs per acre 10.7
-  vs 21.4). The walk bends about the same (1.70 vs 1.64 times the straight line); 68% of postwar parcel land is
+  vs 21.4). The walk bends about the same (1.69 vs 1.64 times the straight line); 68% of postwar parcel land is
   zoned single-family against 45%.
 - **Tax bill.** Of each dollar Norfolk raises itself ($726.9M, FY2026), schools take ~26¢, police 11¢, fire 9¢,
   streets ~1.9¢, libraries 1.6¢. Virginia pays street upkeep per lane-mile ($34.6M, 97% of street operating). The
@@ -74,7 +78,7 @@ and loops by neighborhood, and the city's street capital FY2010–FY2027. Page: 
 | Seconds between new buildings in view | 7.6 | 4.0 | 2.8 | 14.6 | 10.4 |
 
 - **Military Circle isn't empty.** Within ten minutes of a point on North Military Highway: 931 retail and food jobs
-  and 63 storefronts opened since 2019, more than on Colley (577, 38), fewer than 21st Street or Granby. The
+  and 63 storefronts opened since 2019, more than on Colley (692, 40), fewer than 21st Street or Granby. The
   difference is the walk.
 - **Deaths.** Seven pedestrians killed within 100 ft of that mile, 2016–2025; five on the 500 block, mid-block, four
   of them between 9 p.m. and 1:30 a.m. No other walk had more than one. Crashes per mile aren't risk per walker.
@@ -87,10 +91,43 @@ and loops by neighborhood, and the city's street capital FY2010–FY2027. Page: 
   counts used instead); the city's sidewalk line layer is missing most of downtown Granby (the polygon layer is
   used); driveway polygons are house driveways only (OpenStreetMap service roads added for commercial entrances).
 
+## Study 3: two maps of Norfolk (draft)
+
+The network read twice, tract by tract. As built: reach, the streets most walks would use (walk-scale betweenness,
+paths up to 840 m, the top tenth by length) and whether they're posted 35 mph or more, and how much of straight-line
+nearness to jobs the streets keep. As used: walking to work by choice (ACS B08141: walkers from households with a
+car), LODES home-to-work flows walked block to block, pedestrian crashes, and 3.4 million Lime scooter and e-bike trips
+of a mile or less, by start tract, per resident. Page: `study-3/index.html` (reads `topology.json`).
+
+| Era | The streets keep | Busiest walking streets fast | Jobs within a 20-min walk | Walk to work by choice | Short scooter trips a year per 100 residents |
+|---|---|---|---|---|---|
+| before 1930 | 65% | 4% | 6.4% (6.2%) | 6.6% (4.7%) | 426 (298) |
+| 1946–70 | 50% | 25% | 1.7% (1.7%) | 1.7% (1.4%) | 92 (42) |
+
+In brackets: without the five tracts beside Old Dominion and Norfolk State.
+
+- **Symmetry.** Spearman across 77 tracts: reach against walking to work by choice 0.22, against short scooter trips
+  per resident 0.51; jobs within a walk against them 0.29 and 0.60; fast share of the busiest walking streets
+  against choice walking −0.31. All walking to work and scooter trips agree at 0.50. The streets line up best with
+  the behavior counted most fully; scooter placement and riders-aren't-walkers keep that a suggestion.
+- **Funnel.** Fast streets are 11% of the walk network and 15% of its busiest tenth, and carry 34% of pedestrian
+  crashes (0.26 a mile a year against 0.06) and 31 of 59 deaths. The tract holding the Military Circle, Janaf and Lake
+  Taylor civic leagues: 62% of its busiest walking streets are fast.
+- **Nearness kept.** 5.0% of residents' jobs are within 20 minutes as the crow flies, 2.9% on streets (59% kept).
+  Hubs: Ghent with the medical center keeps 74%, downtown 64%, the Military Circle tract 22% (28 of 130).
+- **Exceptions.** Downtown: 16% of residents' jobs a walk away, 4.6% walk (±3.9 points). Highland Park: 289 choice
+  walkers (±166) against 82 residents with a recorded job within a walk (students working for their university are
+  generally outside unemployment insurance, so outside LODES; Virginia's rule not checked). Berkley: the third-most
+  short scooter trips per resident, 97% within the tract, and no choice walkers. East Beach is invisible to both the
+  commute census and the scooters.
+- Behavioral data inventory (checked 2026-12-03, on the page): CTPP 2017–2021 B302103 (walk flows tract to tract,
+  free API key) is the next step; HRT stop boardings and VDOT counter files need a request; Strava Metro is licensed to
+  agencies only.
+
 ## Data
 
 ```
-pip install shapely pandas numpy pyproj pillow scipy
+pip install shapely pandas numpy pyproj pillow scipy python-igraph
 python3 data/scripts/fetch_norfolk.py     # raw layers into data/raw/ (gitignored); no owner names kept
 python3 data/scripts/analyze_norfolk.py   # data/output/norfolk_leagues.csv, norfolk_city_checks.json
 python3 data/scripts/build_study1.py      # study-1/leagues.json, map-light.png, map-dark.png
@@ -106,6 +143,8 @@ python3 data/capex/scripts/fetch.py       # the adopted CIPs into data/capex/raw
                                           #   needs pdftotext; see data/capex/README.md)
 python3 data/scripts/analyze_capex.py     # street capital by kind and place: norfolk_capex.csv, norfolk_capex.json
 python3 data/scripts/build_study2.py      # study-2/study2.json
+python3 data/scripts/fetch_behavior.py    # ACS B08141/B08301, LODES OD 2023, tract outlines; `... lime` for scooter trips
+python3 data/scripts/analyze_topology.py  # norfolk_topology_tracts.csv, norfolk_topology.json, study-3/topology.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
@@ -113,7 +152,8 @@ Checks: the assessor repeats an account's value on every building card, so value
 $29,366,711,600. Tax at $1.23 per $100 (FY2026 ordinance). Street upkeep at $16,907 per lane-mile, collectors and
 local streets, proposed FY2027 (CTB, May 2026), two moving lanes per local street: that is the state's payment to
 the city, not the full cost. Walk graph: 5 unsplit T-junctions joined; homes snapped to the main network (median snap
-224 ft). LODES 2023 total 130,869 jobs, 22,015 in retail or accommodation and food service.
+224 ft). Fixed 2026-12-03: where two segments join the same two nodes (97 pairs), the graph now keeps the shorter;
+it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postwar walk to shops 1,881 to 1,877 ft). LODES 2023 total 130,869 jobs, 22,015 in retail or accommodation and food service.
 
 ## Research notes
 
@@ -129,4 +169,5 @@ the city, not the full cost. Walk graph: 5 unsplit T-junctions joined; homes sna
 3. The whole pipe: water mains and storm drains (not on the public map server), and current unit costs.
 4. The conversion: a per-lot pro forma for corner shops, ADUs and lot splits (§ 15.2-2286.2).
 5. Virginia Beach and Chesapeake, where the subdivision is the city.
-6. The qualitative side: how Jason wants it to come in.
+6. The qualitative side: Study 3 began it with behavioral proxies. Next: CTPP walk flows over the walk graph, HRT
+   stop boardings (by request), and asking the city whether it still has Strava Metro.
