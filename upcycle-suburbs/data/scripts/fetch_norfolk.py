@@ -1,6 +1,6 @@
-"""Fetch Norfolk's public parcel, assessment, street, sidewalk, zoning and neighborhood data, plus 2020 Census
-block counts and LEHD job counts, into data/raw/ (gitignored). Owner names, grantors, grantees and civic league
-officers' contact details are dropped at fetch time and never written.
+"""Fetch Norfolk's public parcel, assessment, street, sidewalk, sewer main, zoning and neighborhood data, plus 2020
+Census block counts, ACS households by car ownership and LEHD job counts, into data/raw/ (gitignored). Owner names,
+grantors, grantees and civic league officers' contact details are dropped at fetch time and never written.
 
     python3 data/scripts/fetch_norfolk.py
 """
@@ -18,6 +18,8 @@ from concurrent.futures import ThreadPoolExecutor
 RAW = os.path.join(os.path.dirname(__file__), "../raw")
 UA = {"User-Agent": "upcycle-suburbs/0.1 (+https://github.com/jedelman/jason-edelman.org)"}
 GIS = "https://gisshare.norfolk.gov/pubserver/rest/services/OpenData"
+SEWER = "https://gisshare.norfolk.gov/pubserver/rest/services/CONUtilities/Utilities_SewerCollection_UN_test/MapServer"
+SEWER_FIELDS = "OBJECTID,ownership,lifecyclestatus,diameter,material,date_installed,relined,calc_length"
 TIGER = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/2"
 
 LAYERS = {
@@ -28,8 +30,13 @@ LAYERS = {
     "civic_leagues": (f"{GIS}/Neighborhoods_Group_OpenData/MapServer/0", "LEAGUE", True),
     "zoning": (f"{GIS}/Planning/FeatureServer/1", "ZONE", True),
     "planning_districts": (f"{GIS}/Planning/FeatureServer/2", "*", True),
+    # The city's sewer mains (gravity and force), from its public utilities map service.
+    "sewer_gravity": (f"{SEWER}/44", SEWER_FIELDS, True),
+    "sewer_force": (f"{SEWER}/45", SEWER_FIELDS, True),
 }
 ASSESS = "https://data.norfolk.gov/resource/m5ya-5grb.csv"
+ACS_B25044 = ("https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/"
+              "acsdt5y2023-b25044.dat")  # tenure by vehicles available, ACS 2019-2023, every geography
 LODES = "https://lehd.ces.census.gov/data/lodes/LODES8/va/wac/va_wac_S000_JT00_2023.csv.gz"
 ASSESS_KEEP = ["lrsn", "parcel_id", "extension", "gpin", "legal_description", "property_street_number",
                "property_street_name", "property_street_type", "unit_number", "property_zip", "acreage",
@@ -108,6 +115,12 @@ def main():
                 w.writerow(row)
                 n += 1
     print(f"lodes blocks with jobs: {n}")
+    # Households with and without a car, by block group (ACS 5-year, 2019-2023), Norfolk only.
+    lines = get(ACS_B25044).decode().splitlines()
+    keep = [lines[0]] + [x for x in lines[1:] if x.startswith("1500000US51710")]
+    with open(os.path.join(RAW, "acs_b25044_bg.csv"), "w") as f:
+        f.write("\n".join(x.replace("|", ",") for x in keep) + "\n")
+    print(f"acs block groups: {len(keep) - 1}")
     with open(os.path.join(RAW, "FETCHED"), "w") as f:
         f.write(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n")
 

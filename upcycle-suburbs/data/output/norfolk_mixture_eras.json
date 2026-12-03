@@ -7,6 +7,8 @@
   "graph_edges": 14440,
   "tees_joined": 5,
   "main_network_nodes": 10121,
+  "households": 94457,
+  "households_without_a_car": 10872,
   "median_snap_ft": 223.9575130866934,
   "homes_snapped_over_500ft": 3221
  },
@@ -23,6 +25,9 @@
    "median_shop_half": 255.0,
    "jobs_per_100_residents": 75.02307476222963,
    "median_age_iqr": 41.5,
+   "households_without_a_car": 1111,
+   "share_without_a_car": 0.09384173496299761,
+   "carless_beyond_quarter_mile": 0.2876489900530847,
    "median_walk_by_threshold": {
     "1": 922,
     "5": 983,
@@ -41,6 +46,9 @@
    "median_shop_half": 45.0,
    "jobs_per_100_residents": 19.97654990473399,
    "median_age_iqr": 25.5,
+   "households_without_a_car": 727,
+   "share_without_a_car": 0.09269293883160247,
+   "carless_beyond_quarter_mile": 0.5624638763895017,
    "median_walk_by_threshold": {
     "1": 1753,
     "5": 1817,
@@ -59,6 +67,9 @@
    "median_shop_half": 32.0,
    "jobs_per_100_residents": 23.140786181843108,
    "median_age_iqr": 12.0,
+   "households_without_a_car": 4565,
+   "share_without_a_car": 0.09490989305835283,
+   "carless_beyond_quarter_mile": 0.6275183194542119,
    "median_walk_by_threshold": {
     "1": 1534,
     "5": 1881,
@@ -77,6 +88,9 @@
    "median_shop_half": 88.0,
    "jobs_per_100_residents": 70.00549195217776,
    "median_age_iqr": 44.0,
+   "households_without_a_car": 1537,
+   "share_without_a_car": 0.1372913227885344,
+   "carless_beyond_quarter_mile": 0.5623296073283472,
    "median_walk_by_threshold": {
     "1": 1025,
     "5": 1246,

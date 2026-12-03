@@ -136,11 +136,19 @@ def main():
 
     # Nearest shop cluster: one multi-source search from every shop block's node. The looser and stricter
     # thresholds are there to show the result doesn't hang on where the line is drawn.
+    dist = {}
     for t in sorted({1, SHOP_MIN, 20}):
-        d_net = dijkstra(G, indices=np.unique(b[b.shop >= t].node.to_numpy()), min_only=True)
-        b[f"walk_shop_{t}"] = d_net[b.node.to_numpy()] + b.snap
+        dist[t] = dijkstra(G, indices=np.unique(b[b.shop >= t].node.to_numpy()), min_only=True)
+        b[f"walk_shop_{t}"] = dist[t][b.node.to_numpy()] + b.snap
     b["walk_shop"] = b[f"walk_shop_{SHOP_MIN}"]
     shops = b[b.shop >= SHOP_MIN]
+    # The same walk from every parcel, for the map (parcel's representative point, snapped like the blocks).
+    pw = pd.read_csv(os.path.join(RAW, "norfolk_parcels_joined.csv"), dtype={"gpin": str},
+                     usecols=["gpin", "x", "y", "use", "league"])
+    psnap, pk = kd.query(pw[["x", "y"]].to_numpy())
+    pw["walk_shop_ft"] = (dist[SHOP_MIN][main_ids[pk]] + psnap).round()
+    pw[["gpin", "use", "league", "walk_shop_ft"]].to_csv(os.path.join(RAW, "norfolk_parcel_walk.csv"), index=False)
+    shops[["GEOID", "x", "y", "shop", "jobs"]].to_csv(os.path.join(RAW, "norfolk_shop_blocks.csv"), index=False)
     # Straight line to the nearest shop cluster, for how much the network bends the walk.
     b["line_shop"] = cKDTree(shops[["x", "y"]].to_numpy()).query(b[["x", "y"]].to_numpy())[0]
 
@@ -159,6 +167,17 @@ def main():
             s_half[s] = shop_at[reach[i]].sum()
     b["jobs_half"] = b.node.map(j_half).fillna(0)
     b["shop_half"] = b.node.map(s_half).fillna(0)
+
+    # Households without a car (ACS 2019-2023 block groups), shared out to each block group's blocks by their 2020
+    # housing units. Owner and renter households with no vehicle available.
+    acs = pd.read_csv(os.path.join(RAW, "acs_b25044_bg.csv"))
+    acs["bg"] = acs.GEO_ID.str[-12:]
+    acs["nocar"] = acs.B25044_E003 + acs.B25044_E010
+    b["bg"] = b.GEOID.str[:12]
+    hu_bg = b.groupby("bg").HU100.transform("sum")
+    share = (b.HU100 / hu_bg).where(hu_bg > 0, 0)
+    b["households"] = share * b.bg.map(acs.set_index("bg").B25044_E001).fillna(0)
+    b["nocar"] = share * b.bg.map(acs.set_index("bg").nocar).fillna(0)
 
     # Building ages per league (every parcel with a year built), for Jacobs's mix of old and new buildings.
     pj = pd.read_csv(os.path.join(RAW, "norfolk_parcels_joined.csv"), dtype={"gpin": str})
@@ -192,6 +211,7 @@ def main():
             if (wt * h.line_shop).sum() > 0 else None,
             "median_jobs_within_half_mile_walk": round(wmed(h, "jobs_half")) if hu else None,
             "median_shop_jobs_within_half_mile_walk": round(wmed(h, "shop_half")) if hu else None,
+            "share_without_a_car": round(float(h.nocar.sum() / h.households.sum()), 3) if h.households.sum() else None,
         })
     M = pd.DataFrame(out).merge(ages[["age_q25", "age_q75", "age_iqr", "buildings"]], left_on="league",
                                 right_index=True, how="left")
@@ -218,6 +238,9 @@ def main():
             "median_shop_half": wmed(h, "shop_half"),
             "jobs_per_100_residents": float(100 * x.jobs.sum() / x.residents.sum()),
             "median_age_iqr": float(x.age_iqr.median()),
+            "households_without_a_car": round(float(h.nocar.sum())),
+            "share_without_a_car": float(h.nocar.sum() / h.households.sum()),
+            "carless_beyond_quarter_mile": float(h.nocar[h.walk_shop > QUARTER].sum() / h.nocar.sum()),
             "median_walk_by_threshold": {t: round(wmed(h, f"walk_shop_{t}")) for t in sorted({1, SHOP_MIN, 20})},
         })
     # The same comparison within rings of distance from downtown (straight line from the mean of the Downtown
@@ -239,6 +262,7 @@ def main():
     city = {
         "jobs": int(b.jobs.sum()), "shop_jobs": int(b.shop.sum()), "shop_blocks": int(len(shops)),
         "graph_nodes": n, "graph_edges": len(lens) // 2, "tees_joined": tees, "main_network_nodes": len(main_ids),
+        "households": round(float(b.households.sum())), "households_without_a_car": round(float(b.nocar.sum())),
         "median_snap_ft": float(home.snap.median()), "homes_snapped_over_500ft": int(home[home.snap > 500].HU100.sum()),
     }
     with open(os.path.join(OUT, "norfolk_mixture_eras.json"), "w") as f:
