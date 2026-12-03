@@ -94,10 +94,34 @@ the viewsheds from significant points and see if they tell the story weyre tryin
   snap-back still catches her, but it is counted, and `test/edges.cjs` in claude-memory walks at every closed border
   and every edge cell, both ways, and fails on any. 252 of 252 walks end against land. The world's edge is a wooded
   bank, steeper than walking, rolling away as downs.
-- **Clear weather by default.** The design lists "fog shortens sight" among the weathers and asks for "world-scale
-  landmarks", so sight runs to 260 paces; `?fog` shows the weather (26 to 95). The viewsheds
-  (`tools/greenstone/viewsheds.cjs` in claude-memory) render 24 eyes through the game's own camera and test the
-  sightlines the design implies: 15 of 25 hold in clear weather, 8 in fog.
+- **The viewsheds** (`tools/greenstone/viewsheds.cjs` in claude-memory) render the eyes that matter through the game's
+  own camera and test the sightlines the design implies. That's how the chalk hare turned out readable from nowhere on
+  the ground, which opened the sky (step 4).
+
+## The sky (step 4, 2026-12-03)
+
+Jason: "Fog is good. At this latitude every clear day is appreciated. I think it's time to introduce some verticality.
+Sekiro is instructive. If they are only reads from the sky - maybe it's time we open up the sky. We have bird friends!
+And there's a legendary tradition in redwall of mouse heroes being transported by birds. That could be our fast travel
+story, and reveal more of the land."
+
+- **Fog is the weather** (`js/weather.js`), and `?clear` is the rare clear day. The fog is a bank lying low in the vales:
+  thick to 3 paces up, gone by 6, which is the height of the Library's walls. Walking in the fields, sight is as short
+  as it was. But the tower, the scar, the barrows, Tithe Hill and the Rookery's elms stand above it, so they carry in any
+  weather, and from above the bank reads as a white sea with the land's high bones in it. Height is sight. Every
+  material gets the bank through three.js's fog shader chunks. `fogAmount()` does the same sum in JavaScript, so the
+  viewsheds and the tests measure the fog the player sees.
+- **The jackdaws carry her.** The world already holds the routes: four ways from the tower (to the Barrows, the mill,
+  the great pollard and the Rookery), each needing `tool/call`, which lies at the tower. On the tower's top, the world
+  offers the call (`custom/taking take`). With it, she looks toward a perch and the call names it. The flight is the
+  world's `walkWith` firing, then a jackdaw comes down for her and carries her over the land, well above its highest
+  ground on the way, and sets her down. Into the great pollard it drops her through the crown into the hollow. From any
+  perch the call carries her home to the tower's top (`walkBackWith`), across from the rope.
+- **The flight shows the land.** The camera rides behind and above the jackdaw, looking at the land ahead and below. On
+  the way to the Rookery the chalk hare comes under her at the fog's edge, the figure no eye on the ground can read.
+- What's still the design's to decide (does height earn a jump, when the sky opens, does a bird catch a fall, perches
+  beyond four, the sky contested by owls, storms and fire) is in claude-memory `drafts/greenstone/design.md`,
+  "The sky".
 
 
 
@@ -134,7 +158,7 @@ still stands: you can walk the trunk, and it holds the way across.
 | `js/camerawork.js`, `js/seethrough.js` | `jedelman/street-smarts` `public/sparrow/` at 61da0fe, unchanged: the spring camera (from Dream of the Earth) and see-through walls |
 | `js/n64.js` | new; its low-res target and blit follow shinjuku-megadungeon's `src/ps1.js` |
 | `js/page.js` | new; the gait follows shinjuku-megadungeon's `src/kitten.js` (cycle by distance over stride, so feet plant); colours from v1's mouse |
-| `js/library.js`, `js/textures.js`, `js/main.js`, `js/world.js` | new; the capsule controller is street-smarts' sparrow's (`bvh.shapecast`) |
+| `js/library.js`, `js/textures.js`, `js/main.js`, `js/world.js`, `js/kit.js`, `js/land.js`, `js/weather.js` | new; the capsule controller is street-smarts' sparrow's (`bvh.shapecast`) |
 | `js/dmml.js`, `data/machines.json`, `data/world.json` | `jedelman/dmml`: the runtime (main 7ce6cf3) and export-world's deployed world (main c0bbc4a), unchanged |
 | `js/planner.js` | `jedelman/dmml` `engine/planner.mjs` (held to `run.py` by `engine/harness.mjs`); only its import path differs |
 
@@ -147,6 +171,7 @@ three.js 0.185.1 and three-mesh-bvh 0.9.18 load from unpkg through the import ma
 | `?play` | skips the title |
 | `?fresh` | forgets the save (the log) |
 | `?from=start` | begins at the story's first moment instead of after the rope |
+| `?clear` | a clear day (fog is the default weather) |
 
 `window.__gs` is the test hook. `claude-memory: tools/greenstone/test/slice.cjs` plays the slice headless:
 
@@ -155,3 +180,6 @@ three.js 0.185.1 and three-mesh-bvh 0.9.18 load from unpkg through the import ma
 3. without a lantern the world refuses the stacks
 4. walking north from the fields onto the scar is refused, with nothing logged
 5. from the story's start, the Buzzard holds the way across
+6. on the tower's top she takes the jackdaws' call; facing each perch, the call carries her there and home again, every
+   flight a firing, every landing where the land agrees, and a reload replays them
+7. the fog bank: from the tower's top the fields lie under it and the scar stands clear; the hare shows from the sky
