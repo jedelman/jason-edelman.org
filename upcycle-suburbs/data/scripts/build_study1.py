@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageDraw
 from pyproj import Transformer
-from shapely.geometry import shape, mapping
+from shapely.geometry import shape
 from shapely.ops import transform
 
 HERE = os.path.dirname(__file__)

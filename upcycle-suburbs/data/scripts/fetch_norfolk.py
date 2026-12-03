@@ -1,10 +1,11 @@
 """Fetch Norfolk's public parcel, assessment, street, sidewalk, zoning and neighborhood data, plus 2020 Census
-block counts, into data/raw/ (gitignored). Owner names, grantors, grantees and civic league officers' contact
-details are dropped at fetch time and never written.
+block counts and LEHD job counts, into data/raw/ (gitignored). Owner names, grantors, grantees and civic league
+officers' contact details are dropped at fetch time and never written.
 
     python3 data/scripts/fetch_norfolk.py
 """
 import csv
+import gzip
 import io
 import json
 import os
@@ -29,6 +30,7 @@ LAYERS = {
     "planning_districts": (f"{GIS}/Planning/FeatureServer/2", "*", True),
 }
 ASSESS = "https://data.norfolk.gov/resource/m5ya-5grb.csv"
+LODES = "https://lehd.ces.census.gov/data/lodes/LODES8/va/wac/va_wac_S000_JT00_2023.csv.gz"
 ASSESS_KEEP = ["lrsn", "parcel_id", "extension", "gpin", "legal_description", "property_street_number",
                "property_street_name", "property_street_type", "unit_number", "property_zip", "acreage",
                "land_square_footage", "property_class_description", "property_use", "residential_finished_living",
@@ -94,6 +96,18 @@ def main():
             w.writerow({k: row.get(k, "") for k in ASSESS_KEEP})
             n += 1
     print(f"assessments: {n}")
+    # Jobs by the block they're in (LEHD LODES 8, workplace area characteristics, all jobs, 2023), Norfolk only.
+    text = gzip.decompress(get(LODES)).decode()
+    rdr = csv.DictReader(io.StringIO(text))
+    with open(os.path.join(RAW, "lodes_wac_2023.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=rdr.fieldnames)
+        w.writeheader()
+        n = 0
+        for row in rdr:
+            if row["w_geocode"].startswith("51710"):
+                w.writerow(row)
+                n += 1
+    print(f"lodes blocks with jobs: {n}")
     with open(os.path.join(RAW, "FETCHED"), "w") as f:
         f.write(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n")
 
