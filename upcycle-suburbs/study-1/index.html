@@ -3,17 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What an Acre Gives</title>
+<title>What's a Walk Away</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk
-   IDEA the assessor's tax map, every parcel inked by what it yields per acre
-   PICTURE Norfolk's 67,285 parcels, value per acre in one blue ramp, neighborhoods outlined by era, tap to read one
-   COLOUR white ground, ink, assessor blue ramp, one orange for the postwar subdivisions; night is the same map
+   IDEA the walk from every front door to the nearest shops, drawn on the assessor's parcel map
+   PICTURE Norfolk's home parcels inked by that walk, shop clusters as dots, neighborhoods outlined by era; a second
+     layer shows value per acre on the same parcels
+   COLOUR white ground, ink; walk in one teal ramp (near is deep), value in the assessor blue; one orange line for
+     the postwar subdivisions; night is the same map
    TYPE Public Sans 800 + Public Sans
    LAYOUT finding across the top; map left with the reading panel beside it; phone: title, figures, map, panel */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--post:light-dark(#d9561a,#f07a3c);--old:light-dark(#16191d,#eceef0);--blue:light-dark(#1757ac,#84b9f3);--land:light-dark(#9dc8f7,#1b64be)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--post:light-dark(#d9561a,#f07a3c);--old:light-dark(#16191d,#eceef0);--blue:light-dark(#1757ac,#84b9f3);--land:light-dark(#9dc8f7,#1b64be);--soft:light-dark(#c9ced6,#3a4048)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
@@ -22,16 +24,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans"
 h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:20ch}
 h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
 p{margin:0 0 12px;max-width:68ch}
-.lede{color:var(--mute);max-width:64ch}
+.lede{color:var(--mute);max-width:66ch}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px 28px;margin:22px 0 4px}
 .fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
-.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:22ch}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:24ch}
 .top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
 .map{position:relative;border-top:1px solid var(--rule)}
 .map svg{display:block;width:100%;height:auto}
 .md{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ml{display:none}:root:not([data-theme=light]) .md{display:inline}}
 :root[data-theme=dark] .ml{display:none}:root[data-theme=dark] .md{display:inline}
+.map[data-layer=walk] .lv,.map[data-layer=value] .lw{visibility:hidden}
+.map[data-layer=walk] .kv-value,.map[data-layer=value] .kv-walk{display:none}
+.tabs{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap}
+.tabs button{font:600 14px "Public Sans",system-ui,sans-serif;padding:7px 12px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lg path{fill:transparent;stroke:var(--mute);stroke-width:.9;opacity:.55;cursor:pointer;vector-effect:non-scaling-stroke}
 .lg path.e1{stroke:var(--old);stroke-width:1.6;opacity:.95}
 .lg path.e3{stroke:var(--post);stroke-width:1.6;opacity:.95}
@@ -41,6 +48,7 @@ p{margin:0 0 12px;max-width:68ch}
 .panel{position:sticky;top:16px;background:var(--panel);padding:18px 20px;border-radius:6px}
 .panel h3{font-size:22px;line-height:1.15;margin:0 0 2px;letter-spacing:-.01em}
 .panel .era{color:var(--mute);font-size:14px;margin-bottom:12px}
+.panel h4{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;font-size:15px;margin:0}
 .kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:10px 0 0}
@@ -48,105 +56,139 @@ p{margin:0 0 12px;max-width:68ch}
 .ramp i{display:block;height:12px;flex:1}
 .rlab{position:relative;height:20px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:3px}
 .rlab span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.rlab span.end{transform:none;right:0}
 .sw{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:5px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);vertical-align:middle;margin-right:5px}
 .hint{font-size:14px;color:var(--mute);margin:12px 0 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
-.chart{position:relative;height:360px}
-.chart svg{position:absolute;inset:0;width:100%;height:100%}
-.chart text{font:13px "Public Sans",system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:4px;white-space:nowrap;display:none;z-index:2}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
 th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal;min-width:11em}
+td.lab small{display:block;color:var(--mute);font-size:13px}
 tr.hi td{font-weight:700}
 .scroll{overflow-x:auto}
-.rows{display:grid;gap:14px;margin-top:8px}
+.rows{display:grid;gap:12px;margin-top:8px}
 .row .lab{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:4px}
 .row .lab b{white-space:nowrap}
-.bar{display:flex;height:22px;background:var(--panel);border-radius:3px;overflow:hidden}
+.bar{display:flex;height:20px;background:var(--panel);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%}
 .bar i+i{border-left:2px solid var(--bg)}
 .note{font-size:14px;color:var(--mute)}
 .alt{background:var(--panel)}
+.alt .bar{background:var(--bg)}
 ol.next{padding-left:1.2em;margin:0;max-width:72ch}ol.next li{margin-bottom:10px}
 .src{font-size:14px;color:var(--mute)}.src a{color:var(--blue)}
 a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
 @media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.panel{position:static}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.chart{height:300px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
 </style>
 </head>
 <body>
 <section class="band"><div class="wrap">
-<p class="note">Upcycle the Suburbs · Study 1 · Norfolk · draft, 2 December 2026</p>
-<h1>Half of Norfolk's homes sit in postwar subdivisions, and each acre there yields half</h1>
-<p class="lede">Every parcel's 2025 assessment, every street, sidewalk and census block in the city, grouped by when each civic league's houses were built. Taxable value is per acre of parcel land.</p>
+<p class="note">Upcycle the Suburbs · Norfolk · draft, 3 December 2026</p>
+<h1>In Norfolk's postwar subdivisions, the shops are twice as far on foot</h1>
+<p class="lede">Jane Jacobs judged a city neighborhood by the mixture of its uses: homes, shops and work close enough together to keep the street in use. Public data can't watch a street, but it can measure the walk. This is every home in Norfolk, the walk along its streets to the nearest cluster of shops, and the jobs within ten minutes on foot. Then what the streets and the pipes under them cost, and who pays.</p>
 <div class="figs" id="figs"></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap top">
-<div class="map" id="map"><p class="note">Loading the map…</p></div>
+<div class="map" id="map" data-layer="walk"><p class="note">Loading the map…</p></div>
 <aside class="panel" id="panel" aria-live="polite"></aside>
 </div></section>
 
 <section class="band alt"><div class="wrap two">
 <div>
-<h2>The streets aren't what breaks the budget</h2>
-<p>The usual case against the subdivision is its streets: too many feet of pavement per house for the house to pay back. In Norfolk the subdivisions do have more street per home, about 40% more. But at the state's own upkeep rate that's roughly $210 a year against a tax bill near $3,060, so the house covers its street's upkeep about fourteen times over.</p>
-<p>The gap is in the acres. Norfolk is closed in by water and two other cities, so it can't add land; it can only ask more of the land it has. More than half of its neighborhood land yields half of what the streetcar neighborhoods yield.</p>
-<p class="note" id="ceiling"></p>
+<h2>Not just farther from downtown</h2>
+<p>The streetcar neighborhoods sit close to downtown, so some of the gap could be location. Holding distance fixed, it stays. Within two miles of downtown, postwar homes walk two and a half times as far to shops. Two to three miles out, more than half again as far.</p>
+<p>Jobs behave differently. Two to three miles out, postwar homes have as many jobs within a half-mile walk as streetcar homes. The jobs gap is mostly where the neighborhoods are. The shops gap is how they're built.</p>
+<p>And the postwar walk is much the same everywhere. In every ring, from inside two miles to nine miles out, the median postwar home is a third to a half mile from shops, which sit on the arterials at the subdivisions' edges.</p>
 </div>
 <div>
-<p class="note" style="margin-bottom:4px">Local street upkeep inside each home's tax bill, a year</p>
-<div class="rows" id="upkeep"></div>
-<p class="note" style="margin-top:14px">Upkeep is two moving lanes of local street at the state's FY2027 payment, $16,907 per lane-mile, which is what Richmond pays the city, not the whole cost. Rebuilding streets, pipes, stormwater and per-home services like schools are not counted yet.</p>
+<div class="scroll"><table id="bands"></table></div>
+<p class="note" style="margin-top:10px">Straight-line distance from downtown, rings with at least 500 homes of an era. Walk is the median over homes, along streets.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Jacobs's four conditions, counted</h2>
+<p class="lede">Jacobs named four conditions for a diverse district: more than one primary use, short blocks, buildings of mixed age, and enough people. Each can be roughly counted. The postwar subdivisions come last or next to last on all four.</p>
+<div class="scroll"><table id="four"></table></div>
+<p style="margin-top:16px">The walk isn't longer because the streets wind. On both sides the walk is about 1.7 times the straight line. Postwar blocks are longer, but the bigger difference is what stands on them. Two-thirds of postwar neighborhood land is zoned single-family, against under half in the streetcar neighborhoods. What those districts allow, and on what terms, is the next thing to read.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Streets take less than two cents of the city's dollar</h2>
+<p>Of each dollar Norfolk raises itself, about a quarter goes to schools, eleven cents to police and nine to fire. Streets, upkeep and capital together, take under two cents. Libraries take a bit less.</p>
+<p>That isn't because streets are cheap. Virginia pays Norfolk to maintain them, by the lane-mile: $34.6M this year, 97% of the city's street operating budget. A longer street network brings the city more state money, and its upkeep lands on the state, not the city's tax bill.</p>
+<p>The upkeep isn't keeping up. Norfolk's Public Works says asphalt lasts 8 to 12 years and resurfacing costs about $120,000 a lane-mile. The city keeps 2,186 lane-miles and aims to resurface 50 a year. It managed 35 in FY2024. At 50 a year, a street comes around every 44 years. Keeping to the asphalt's life would take <span id="need"></span> a year; the target buys $6M. The shortfall doesn't show on the bill. It shows on the street, and in the budget's own rating of street repair: <q>Does Not Meet Demand.</q></p>
+</div>
+<div>
+<p class="note" style="margin-bottom:4px">Where a dollar of Norfolk's own money goes, FY2026</p>
+<div class="rows" id="bill"></div>
+<p class="note" style="margin-top:14px">Own money is the General Fund less state and federal aid and transfers in: $726.9M, of which real estate tax is $345.1M. Each function is net of the aid earmarked for it. Capital is estimated from this year's capital plan, where streets are 12% of general projects and schools 12%.</p>
 </div>
 </div></section>
 
 <section class="band"><div class="wrap two">
 <div>
-<h2>Is it the form or the place?</h2>
-<p>About four-fifths of the gap is in what's built on the acre, not in the land under it. The assessor values postwar land at about $380,000 an acre against $633,000 in the streetcar neighborhoods; the buildings differ by twice as much again.</p>
-<p>Place still matters. The streetcar neighborhoods sit closer to downtown and the water. Holding distance roughly fixed shrinks the gap: postwar acres within two miles of downtown yield $1.57M, and at two to three miles $1.37M. Value also follows who was allowed to buy where, and Norfolk's history of segregation and lending isn't in this table. Separating form from place from history is what the econometrics has to do next.</p>
+<h2>Marohn's pipes</h2>
+<p>Chuck Marohn's case isn't about pavement alone. The bill he says comes due <q>once a generation</q> covers <q>the street and the curb and the sidewalk</q> and <q>all the pipes and service connections.</q></p>
+<p>Norfolk's sewer mains are on the city's public map server, so they can be counted. A postwar home sits on 41 feet of city sewer main, a streetcar-era home on 29. At the regional sewer district's replacement costs, that's about $11,000 of main per postwar home against $8,400.</p>
+<p>None of it is in the tax bill. Water, sewer and stormwater are paid by rates, and the water and sewer funds send $10M a year to the General Fund. The city's capital plan says that at current spending it can replace about 1% of its sewer and water assets a year, <q>the expectation of a 100-year life,</q> and that more is needed.</p>
+<p>Marohn's yardstick is private value per dollar of public works: <q>Somewhere between 20:1 and 40:1 we cross over into no-brainer territory.</q> Count only the sewer mains and one resurfacing, leaving out water mains, storm drains, curbs, sidewalks and rebuilding the street. The streetcar neighborhoods carry $27 of taxable value per public dollar. The postwar subdivisions carry $19, below his line even on that floor. A fuller count lowers both.</p>
+</div>
+<div>
+<div class="scroll"><table id="pipes"></table></div>
+<p class="note" style="margin-top:10px">Sewer: the city's own gravity and force mains in service (732 miles), priced by diameter at Hampton Roads Sanitation District's 2013 unit costs, which include laterals, manholes and pavement repair; costs have risen since. Resurfacing: two lanes per street at Norfolk's $120,000 a lane-mile. A year's share takes the sewer over 100 years and the asphalt over 8 to 12.</p>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Tax base and housing, as equity</h2>
+<p>Norfolk is closed in by water and two other cities, so it can't add land; it can only ask more of the land it has. Postwar acres yield about half what streetcar acres do. Four-fifths of that gap is in what's built, not the land under it.</p>
+<p>Distance falls hardest on households without a car. About one in eleven households in both kinds of neighborhood has none. In the streetcar neighborhoods, 29% of them live more than a quarter-mile walk from shops. In the postwar subdivisions, 63% do, and there are four times as many of them.</p>
 </div>
 <div>
 <p class="note" style="margin-bottom:4px">Taxable value per parcel acre: land, then buildings</p>
 <div class="rows" id="split"></div>
-<div class="scroll" style="margin-top:20px"><table id="bands"></table></div>
 </div>
 </div></section>
 
-<section class="band alt"><div class="wrap">
-<h2>Every neighborhood, by when it was built</h2>
-<p class="lede">Each dot is a civic league with 150 or more homes, sized by homes, placed by the median year its single-family houses were built. Value per acre is on a log scale.</p>
-<div class="chart" id="chart"></div>
-<div class="key" id="ckey"></div>
-<div class="scroll" style="margin-top:24px"><table id="eras"></table></div>
+<section class="band"><div class="wrap">
+<h2>Every era, side by side</h2>
+<p class="lede">Civic leagues with 150 or more homes, grouped by the median year their single-family houses were built. "1971 and later" is mostly not suburbs: most of its homes are in Downtown, East Ocean View, Berkley and Ghent Square.</p>
+<div class="scroll"><table id="eras"></table></div>
 </div></section>
 
-<section class="band"><div class="wrap two">
+<section class="band alt"><div class="wrap two">
 <div>
 <h2>What this can and can't say</h2>
-<p>It's a cross-section: one year, every parcel. It shows where value per acre is high and low, not what would happen if a subdivision changed. Era stands in for form here, and era also carries distance, house size, and who lived where.</p>
-<p>The figures are the assessor's values, not sale prices. Assessed values lag the market and can be uneven across neighborhoods, which a sales study can check.</p>
+<p>It counts what's near. It can't say whether anyone walks it, who's on the sidewalk at nine at night, or what the corner store is to the street. That side of Jacobs's argument comes from watching and asking, and it isn't here yet.</p>
+<p>It's a cross-section: one year, every parcel. Era stands in for form, and era also carries distance, house size and who was allowed to live where. Norfolk's history of segregation and lending isn't in these tables. Jobs come from the Census Bureau's LEHD counts, which leave out uniformed military and the self-employed, and add noise to protect employers. Values are the assessor's, not sale prices.</p>
 </div>
 <div>
 <h2>Studies that could come next</h2>
 <ol class="next">
-<li><b>Prices.</b> The assessor's file carries 19,620 recorded sales since 2020, 14,334 of them houses. A hedonic model with location controls can price connected streets, sidewalks and nearby shops, house by house.</li>
-<li><b>Before and after.</b> Norfolk made accessory units by right in September 2025 (Ordinance 50114). From July 2027, state law counts them as a permitted use in single-family districts of localities that had no ADU ordinance before 2026 (<a href="https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2292.4/">§ 15.2-2292.4</a>). Past and future years' assessments can show what each change did, though Norfolk's is too new to show much yet.</li>
-<li><b>The conversion.</b> A pro forma per lot: at what land value does an accessory unit, a lot split or a corner shop pay for itself under today's rules and under changed ones. Since July 2026 every Virginia locality of 50,000 or more must have at least one district allowing a house on 3,000 square feet (<a href="https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2286.2/">§ 15.2-2286.2</a>), which makes the lot split a live question.</li>
-<li><b>The suburbs proper.</b> Virginia Beach and Chesapeake, where the subdivision is the city. Virginia Beach's parcel map carries subdivision names; its values aren't in the open data reached so far.</li>
+<li><b>The zoning.</b> What each district allows by right, and where a corner shop, an accessory unit or a lot split is legal today. Norfolk made accessory units by right in September 2025 (Ordinance 50114). Since July 2026 every Virginia locality of 50,000 or more must have a district allowing a house on 3,000 square feet (<a href="https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2286.2/">§ 15.2-2286.2</a>).</li>
+<li><b>Prices.</b> The assessor's file carries 19,620 recorded sales since 2020. A hedonic model with location controls can price a shorter walk to shops, house by house.</li>
+<li><b>The whole pipe.</b> Water mains and storm drains aren't on the public map server. With them, and current unit costs, Marohn's ratio can be counted in full.</li>
+<li><b>The suburbs proper.</b> Virginia Beach and Chesapeake, where the subdivision is the city.</li>
 </ol>
 </div>
 </div></section>
 
-<section class="band alt"><div class="wrap src">
+<section class="band"><div class="wrap src">
 <h2 style="font-size:20px">Method and sources</h2>
-<p>Assessments: City of Norfolk open data, <a href="https://data.norfolk.gov/d/m5ya-5grb">dataset m5ya-5grb</a>, effective 1 July 2025. One account can carry several building cards, each repeating the account's value; values are taken once per account. Taxable excludes the assessor's 600-series public and exempt classes. The total, $28.99B, is 98.7% of the assessor's certified 2025 land book of $29,366,711,600 (<a href="https://www.norfolkpubliclibrary.org/DocumentCenter/View/106411/2025-Annual-Report">2025 Annual Report</a>).</p>
-<p>Parcels, street centerlines (the city's "residential" right-of-way class counts as local), sidewalks, zoning and civic league areas: <a href="https://gisshare.norfolk.gov/pubserver/rest/services/OpenData">Norfolk GIS open data</a>. Homes: 2020 Census housing units by block, from <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/2">TIGERweb</a>, placed by each block's internal point; 10,477 of the city's 101,386 sit outside any civic league area. Parcels join leagues by an interior point. Era is the median year built of a league's single-family houses. Leagues under 150 homes, wholly tax-exempt (public housing) or without single-family houses are left out of the comparisons.</p>
-<p>Tax at $1.23 per $100, the FY2026 rate (<a href="https://www.norfolk.gov/DocumentCenter/View/102273/18-Ordinances">budget ordinance</a>). Street upkeep at $16,907 per lane-mile for collectors and local streets, proposed for FY2027 (<a href="https://ctb.virginia.gov/media/ctb/agendas-and-meeting-minutes/2026/05/pres/11-fy-2027-urban-and-arlington-henrico-street-maintenance-payments.pdf">CTB, May 2026</a>). Code: <code>upcycle-suburbs/data/scripts/</code> in jedelman/jason-edelman.org.</p>
+<p><b>Walk.</b> A walking network from the city's <a href="https://gisshare.norfolk.gov/pubserver/rest/services/OpenData">street centerlines</a>, leaving out interstates and ramps, with five unsplit T-junctions joined. Homes are 2020 Census housing units by block (<a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/2">TIGERweb</a>), placed at each block's internal point and snapped to the network. A shop cluster is a census block with five or more jobs in retail or in accommodation and food service (LEHD <a href="https://lehd.ces.census.gov/data/">LODES 8</a>, 2023, NAICS 44–45 and 72): 392 blocks. The finding holds with one job or twenty as the threshold. Households without a car: ACS 2019–2023, table B25044, by block group, shared to blocks by housing units.</p>
+<p><b>The four conditions.</b> Jobs per 100 residents; street intersections (three or more meeting) per square mile; the middle half of building years (25th to 75th percentile, every parcel with a year built in the assessor's file); residents and jobs per acre of land; share of parcel land in SF zoning districts.</p>
+<p><b>Tax bill.</b> Norfolk FY2026 adopted budget: <a href="https://www.norfolk.gov/DocumentCenter/View/102273/18-Ordinances">Ordinances 49,966 and 49,965</a>, General Fund revenues, and the Public Works, Transportation, Central Appropriations and Debt Service pages. Street aid is the Commonwealth's Street and Maintenance payment, made per moving lane-mile (<a href="https://ctb.virginia.gov/media/ctb/agendas-and-meeting-minutes/2026/05/pres/11-fy-2027-urban-and-arlington-henrico-street-maintenance-payments.pdf">CTB, May 2026</a>). Resurfacing cost, asphalt life and lane-miles: Norfolk Public Works, <a href="https://norfolk.gov/3456">Pavement Management</a>.</p>
+<p><b>Pipes.</b> Sewer gravity and force mains from the city's <a href="https://gisshare.norfolk.gov/pubserver/rest/services/CONUtilities/Utilities_SewerCollection_UN_test/MapServer">utilities map service</a>: in service, owned or maintained by the city. Unit costs: HRSD regionalization study, Comparative Analysis Report (Brown and Caldwell, 2013), Tables 2-11 and 2-12, without its 15% engineering and 15% contingency (<a href="https://www.hrpdcva.gov/DocumentCenter/View/6583/Regionalization-of-Sewer-System-Assets-Study-Completed-September-2013---Comparative-Analysis-Report-PDF">PDF</a>). The 1% a year: Norfolk FY2026 <a href="https://www.norfolkpubliclibrary.org/DocumentCenter/View/102269/14-Capital-Improvement-Plan">Capital Improvement Plan</a>. Marohn: <a href="https://archive.strongtowns.org/journal/2015/12/16/best-of-2015-density-question">The Density Question</a> (Strong Towns, 2015).</p>
+<p><b>Value.</b> Assessments: <a href="https://data.norfolk.gov/d/m5ya-5grb">Norfolk open data m5ya-5grb</a>, effective 1 July 2025, one value per account, 600-series exempt classes left out; the total, $28.99B, is 98.7% of the certified land book. Tax at $1.23 per $100.</p>
+<p>Code: <code>upcycle-suburbs/data/scripts/</code> in jedelman/jason-edelman.org.</p>
 </div></section>
 
 <script>
@@ -155,98 +197,132 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const M=v=>'$'+(v/1e6).toFixed(2)+'M';
 const K=v=>'$'+Math.round(v).toLocaleString('en-US');
+const N=v=>Math.round(v).toLocaleString('en-US');
+const ft=v=>N(v)+' ft';
 const pct=v=>Math.round(v*100)+'%';
 const cls={'pre-1930':'e1','1930–45':'e2','1946–70':'e3','1971+':'e4'};
 const eraName={'pre-1930':'Streetcar era, before 1930','1930–45':'1930 to 1945','1946–70':'Postwar subdivision, 1946 to 1970','1971+':'1971 and later'};
+const eraShort={'pre-1930':'Streetcar, before 1930','1930–45':'1930–45','1946–70':'Postwar, 1946–70','1971+':'1971 and later'};
 
-fetch('leagues.json').then(r=>r.json()).then(D=>{
-  const E=Object.fromEntries(D.eras.map(e=>[e.era,e]));
-  const pre=E['pre-1930'],post=E['1946–70'];
-  const gap=pre.vpa-post.vpa, bshare=((pre.bldg_pa-post.bldg_pa)/gap);
+Promise.all([fetch('leagues.json').then(r=>r.json()),fetch('mixture.json').then(r=>r.json())]).then(([D,X])=>{
+  const V=Object.fromEntries(D.eras.map(e=>[e.era,e]));
+  const W=Object.fromEntries(X.eras.map(e=>[e.era,e]));
+  const P=Object.fromEntries(X.pipes.eras.map(e=>[e.era,e]));
+  const F=Object.fromEntries(X.four.map(e=>[e.era,e]));
+  const ERAS=['pre-1930','1930–45','1946–70','1971+'];
+  const pre=W['pre-1930'],post=W['1946–70'];
+
   $('figs').innerHTML=[
-    [M(pre.vpa),'per acre in the streetcar neighborhoods, built before 1930'],
-    [M(post.vpa),'per acre in the postwar subdivisions, built 1946 to 1970'],
-    [pct(post.home_share),'of all Norfolk homes are in those subdivisions, on '+pct(post.acre_share)+' of its neighborhood land'],
-    [pct(bshare),'of the gap is in the buildings, not the land']
+    [ft(pre.median_walk_to_shops_ft),'median walk to the nearest shops from a streetcar-era home, built before 1930'],
+    [ft(post.median_walk_to_shops_ft),'from a postwar home, built 1946 to 1970'],
+    [pct(post.within_quarter_mile),'of postwar homes are within a quarter-mile walk of shops, against '+pct(pre.within_quarter_mile)],
+    [N(post.median_jobs_half),'jobs within a half-mile walk of the median postwar home, against '+N(pre.median_jobs_half)]
   ].map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
 
-  const extra=(pre.vpa-post.vpa)*post.acres;
-  $('ceiling').textContent=`A ceiling, not a forecast: if every postwar acre yielded what the streetcar neighborhoods average, Norfolk's taxable base would be $${(extra/1e9).toFixed(1)}B larger, about $${Math.round(extra*0.0123/1e6)}M a year at today's rate.`;
-
-  // Map
-  const L=D.leagues;
-  $('map').innerHTML=`<svg viewBox="0 0 ${D.w} ${D.h}" role="img" aria-label="Map of Norfolk parcels shaded by taxable value per acre">
-    <image class="ml" href="map-light.png" width="${D.w}" height="${D.h}"/><image class="md" href="map-dark.png" width="${D.w}" height="${D.h}"/>
+  // Map: two layers on the same parcels
+  const L=D.leagues, mix=X.leagues;
+  const walkLabels=[[1,'¼ mi'],[2,'½ mi'],[3,'¾ mi'],[4,'1 mi']];
+  const valLabels=[[1,'$0.5M'],[2,'$1M'],[4,'$2M'],[5,'$3M'],[6,'$5M']];
+  $('map').innerHTML=`<div class="tabs" role="group" aria-label="Map layer"><button type="button" data-l="walk" aria-pressed="true">Walk to shops</button><button type="button" data-l="value" aria-pressed="false">Value per acre</button></div>
+    <svg viewBox="0 0 ${D.w} ${D.h}" role="img" aria-label="Map of Norfolk parcels: homes shaded by the walk to the nearest shops, or all parcels by taxable value per acre">
+    <image class="ml lw" href="walk-light.png" width="${D.w}" height="${D.h}"/><image class="md lw" href="walk-dark.png" width="${D.w}" height="${D.h}"/>
+    <image class="ml lv" href="map-light.png" width="${D.w}" height="${D.h}"/><image class="md lv" href="map-dark.png" width="${D.w}" height="${D.h}"/>
     <g class="lg">${L.map((l,i)=>`<path d="${l.d}" data-i="${i}" class="${l.ok?cls[l.era]:'no'}" ${l.ok?'tabindex="0"':''}><title>${esc(l.n)}</title></path>`).join('')}</g></svg>
-    <div class="ramp">${D.light.map((c,i)=>`<i style="background:${c}" class="ml-r"></i>`).join('')}</div>
-    <div class="rlab">${[[1,'$0.5M'],[2,'$1M'],[4,'$2M'],[5,'$3M'],[6,'$5M']].map(([k,t])=>`<span style="left:${k/7*100}%">${t}</span>`).join('')}</div><p class="note" style="margin:2px 0 0">Taxable value per acre of parcel, 2025</p>
-    <div class="key"><span><i class="sw" style="color:var(--old)"></i>streetcar era</span><span><i class="sw" style="color:var(--post)"></i>postwar subdivision</span><span><i class="sw" style="color:var(--mute)"></i>other eras</span><span>grey parcels are tax-exempt</span></div>`;
+    <div class="kv-walk"><div class="ramp" data-r="walk">${X.light.map(()=>'<i></i>').join('')}</div>
+      <div class="rlab">${walkLabels.map(([k,t])=>`<span style="left:${k/5*100}%">${t}</span>`).join('')}</div>
+      <p class="note" style="margin:2px 0 0">Walk from each home parcel to the nearest shop cluster, along streets</p>
+      <div class="key"><span><i class="dot"></i>shop cluster, sized by its shop jobs</span><span>grey parcels aren't homes</span></div></div>
+    <div class="kv-value"><div class="ramp" data-r="value">${D.light.map(()=>'<i></i>').join('')}</div>
+      <div class="rlab">${valLabels.map(([k,t])=>`<span style="left:${k/7*100}%">${t}</span>`).join('')}</div>
+      <p class="note" style="margin:2px 0 0">Taxable value per acre of parcel, 2025; grey parcels are tax-exempt</p></div>
+    <div class="key"><span><i class="sw" style="color:var(--old)"></i>streetcar era</span><span><i class="sw" style="color:var(--post)"></i>postwar subdivision</span><span><i class="sw" style="color:var(--mute)"></i>other eras</span></div>`;
+  const mapEl=$('map');
+  mapEl.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    mapEl.dataset.layer=b.dataset.l;mapEl.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   const dark=()=>getComputedStyle(document.querySelector('.md')).display!=='none';
-  const paintRamp=()=>{const r=dark()?D.dark:D.light;document.querySelectorAll('.ramp i').forEach((el,i)=>el.style.background=r[i])};
+  const paintRamp=()=>{const d=dark();
+    document.querySelectorAll('.ramp[data-r=walk] i').forEach((el,i)=>el.style.background=(d?X.dark:X.light)[i]);
+    document.querySelectorAll('.ramp[data-r=value] i').forEach((el,i)=>el.style.background=(d?D.dark:D.light)[i])};
   paintRamp();new MutationObserver(paintRamp).observe(document.documentElement,{attributes:true});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintRamp);
 
   const show=i=>{
-    const l=L[i];document.querySelectorAll('.lg path.sel').forEach(p=>p.classList.remove('sel'));
+    const l=L[i],m=mix[l.n]||{};document.querySelectorAll('.lg path.sel').forEach(p=>p.classList.remove('sel'));
     const p=document.querySelector(`.lg path[data-i="${i}"]`);if(p)p.classList.add('sel');
-    const ref=l.era==='1946–70'?pre:post, refName=l.era==='1946–70'?'streetcar average':'postwar average';
+    const row=(k,v)=>v===undefined||v===null?'':`<dt>${k}</dt><dd>${v}</dd>`;
     $('panel').innerHTML=`<h3>${esc(l.n)}</h3><div class="era">${esc(eraName[l.era])} · median house ${l.yr}</div>
-    <dl class="kv"><dt>Taxable value per acre</dt><dd>${M(l.vpa)}</dd><dt>vs ${refName}</dt><dd>${M(ref.vpa)}</dd>
-    <dt>Homes (2020)</dt><dd>${l.homes.toLocaleString('en-US')}</dd><dt>Homes per land acre</dt><dd>${l.upa.toFixed(1)}</dd>
-    <dt>Median house lot</dt><dd>${l.lot.toFixed(2)} acre</dd><dt>Local street per home</dt><dd>${l.ft.toFixed(0)} ft</dd>
-    <dt>Street upkeep per home</dt><dd>${K(l.upkeep)}</dd><dt>Tax per home</dt><dd>${K(l.tax)}</dd>
-    <dt>Intersections per sq mi</dt><dd>${Math.round(l.ints)}</dd><dt>Sidewalk per foot of street</dt><dd>${l.sw.toFixed(1)} ft</dd></dl>
-    <p class="hint">Tap or hover any outlined neighborhood. Two feet of sidewalk per foot of street means both sides.</p>`;
+    <h4>A walk away</h4><dl class="kv">
+    ${row('Median walk to shops',m.walk!==undefined?ft(m.walk):undefined)}
+    ${row('Homes within a quarter-mile walk',m.q!==undefined?pct(m.q):undefined)}
+    ${row('Jobs within a half-mile walk',m.jobs!==undefined?N(m.jobs):undefined)}
+    ${row('of them in shops and food',m.shopjobs!==undefined?N(m.shopjobs):undefined)}
+    ${row('Jobs here per 100 residents',m.jpr!=null?Math.round(m.jpr):undefined)}
+    ${row('Middle half of building years',m.ages!=null?m.ages+' years':undefined)}</dl>
+    <h4>What it asks, what it gives</h4><dl class="kv">
+    ${row('Street per home',l.ft!=null?(l.ft).toFixed(0)+' ft local':undefined)}
+    ${row('Sewer main per home',m.sewer!=null?m.sewer.toFixed(0)+' ft':undefined)}
+    ${row('Taxable value per acre',M(l.vpa))}
+    ${row('Tax per home',K(l.tax))}
+    ${row('Homes (2020)',N(l.homes))}
+    ${row('Intersections per sq mi',Math.round(l.ints))}</dl>
+    <p class="hint">Tap or hover any outlined neighborhood. Medians are over its homes.</p>`;
   };
   const start=L.findIndex(l=>l.n==='Poplar Hall');show(start>=0?start:L.findIndex(l=>l.ok));
-  document.querySelector('.lg').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!==undefined&&L[i].ok)show(+i)});
-  document.querySelector('.lg').addEventListener('mouseover',e=>{const i=e.target.dataset?.i;if(i!==undefined&&L[i].ok)show(+i)});
-  document.querySelector('.lg').addEventListener('keydown',e=>{const i=e.target.dataset?.i;if((e.key==='Enter'||e.key===' ')&&i!==undefined){e.preventDefault();show(+i)}});
+  const lg=document.querySelector('.lg');
+  lg.addEventListener('click',e=>{const i=e.target.dataset?.i;if(i!==undefined&&L[i].ok)show(+i)});
+  lg.addEventListener('mouseover',e=>{const i=e.target.dataset?.i;if(i!==undefined&&L[i].ok)show(+i)});
+  lg.addEventListener('keydown',e=>{const i=e.target.dataset?.i;if((e.key==='Enter'||e.key===' ')&&i!==undefined){e.preventDefault();show(+i)}});
 
-  // Upkeep inside tax
-  $('upkeep').innerHTML=[['Streetcar era',pre],['Postwar subdivision',post]].map(([n,e])=>`<div class="row">
-    <div class="lab"><span>${n}</span><b>${K(e.upkeep)} of ${K(e.tax)} · ${(e.upkeep/e.tax*100).toFixed(1)}%</b></div>
-    <div class="bar" role="img" aria-label="${n}: upkeep ${K(e.upkeep)} of tax ${K(e.tax)}"><i style="width:${e.upkeep/e.tax*100}%;background:var(--post)"></i><i style="flex:1;background:var(--land)"></i></div></div>`).join('')
-    +`<div class="key"><span><i class="sw" style="color:var(--post)"></i>local street upkeep</span><span><i class="sw" style="color:var(--land)"></i>rest of the tax bill</span></div>`;
+  // Rings
+  const cell=(b,e,f)=>b[e]?f(b[e]):'<span class="note">none</span>';
+  $('bands').innerHTML=`<thead><tr><th>From downtown</th><th>Walk to shops, streetcar</th><th>Walk to shops, postwar</th><th>Within ¼-mile walk, streetcar / postwar</th><th>Jobs within ½-mile walk, streetcar / postwar</th></tr></thead><tbody>`+
+    X.bands.map(b=>`<tr><td>${esc(b.band)}</td><td>${cell(b,'pre-1930',x=>ft(x.median_walk_ft))}</td><td>${cell(b,'1946–70',x=>ft(x.median_walk_ft))}</td>
+      <td>${cell(b,'pre-1930',x=>pct(x.within_quarter_mile))} / ${cell(b,'1946–70',x=>pct(x.within_quarter_mile))}</td>
+      <td>${cell(b,'pre-1930',x=>N(x.median_jobs_half))} / ${cell(b,'1946–70',x=>N(x.median_jobs_half))}</td></tr>`).join('')+'</tbody>';
+
+  // Four conditions
+  const fourRows=[
+    ['Mixed primary uses','jobs per 100 residents',e=>Math.round(F[e].jobs_per_100)],
+    ['Short blocks','intersections per square mile, median league',e=>Math.round(F[e].ints)],
+    ['Aged buildings','middle half of building years spans, median league',e=>Math.round(F[e].age_iqr)+' yrs'],
+    ['Concentration','residents and jobs per acre of land',e=>F[e].conc.toFixed(1)],
+    ['Zoned single-family','share of parcel land',e=>pct(F[e].sf_zoned)],
+    ['The walk bends','walk over straight line to the nearest shops',e=>W[e].walk_over_line.toFixed(2)]];
+  $('four').innerHTML=`<thead><tr><th></th>${ERAS.map(e=>`<th>${esc(eraShort[e])}</th>`).join('')}</tr></thead><tbody>`+
+    fourRows.map(([a,b,f])=>`<tr><td class="lab">${a}<small>${b}</small></td>${ERAS.map(e=>`<td${e==='1946–70'?' style="font-weight:700"':''}>${f(e)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+
+  // Tax bill
+  const fn=Object.fromEntries(X.bill.functions.map(f=>[f.name,f.per_dollar]));
+  const groups=[['Schools',fn['Schools (operating)']+fn['Schools (capital, est.)'],'var(--blue)'],['Police',fn['Police'],'var(--blue)'],
+    ['Fire-Rescue',fn['Fire-Rescue'],'var(--blue)'],['Streets',fn['Streets (operating)']+fn['Streets (capital, est.)'],'var(--post)'],
+    ['Libraries',fn['Libraries'],'var(--blue)'],['Pension bonds, equipment',fn['Pension bonds, equipment'],'var(--soft)'],['Everything else',fn['Everything else'],'var(--soft)']];
+  $('bill').innerHTML=groups.map(([n,v,c])=>`<div class="row"><div class="lab"><span>${n}</span><b>${(v*100).toFixed(1)}¢</b></div>
+    <div class="bar" role="img" aria-label="${n}: ${(v*100).toFixed(1)} cents"><i style="width:${v*100/0.5}%;max-width:100%;background:${c}"></i></div></div>`).join('')
+    +`<p class="note" style="margin-top:4px">Bars are scaled so a full bar is 50 cents.</p>`;
+  const need=X.pipes.city.resurface_needed_per_year;
+  $('need').textContent=`$${Math.round(need[0]/1e6)}M to $${Math.round(need[1]/1e6)}M`;
+
+  // Pipes
+  $('pipes').innerHTML=`<thead><tr><th>Per home</th>${['pre-1930','1946–70'].map(e=>`<th>${esc(eraShort[e])}</th>`).join('')}</tr></thead><tbody>`+[
+    ['City sewer main',e=>P[e].sewer_ft_per_home.toFixed(0)+' ft'],
+    ['Street, all classes',e=>P[e].street_ft_per_home.toFixed(0)+' ft'],
+    ['Sewer main to replace, 2013 dollars',e=>K(P[e].sewer_value_per_home)],
+    ['A year: sewer, at 100 years',e=>K(P[e].sewer_per_year)],
+    ['A year: resurfacing, at 8 to 12 years',e=>`${K(P[e].resurface_per_year[0])}–${K(P[e].resurface_per_year[1]).slice(1)}`],
+    ['Tax per home, a year',e=>K(P[e].tax_per_home)],
+    ['Taxable value per public dollar (floor)',e=>'$'+P[e].value_per_public_dollar.toFixed(0)]
+  ].map(([a,f])=>`<tr><td class="lab">${a}</td><td>${f('pre-1930')}</td><td style="font-weight:700">${f('1946–70')}</td></tr>`).join('')+'</tbody>';
 
   // Land vs buildings
   const mx=Math.max(...D.eras.map(e=>e.vpa));
-  $('split').innerHTML=D.eras.map(e=>`<div class="row"><div class="lab"><span>${esc(e.era)}</span><b>${M(e.vpa)}</b></div>
+  $('split').innerHTML=D.eras.map(e=>`<div class="row"><div class="lab"><span>${esc(eraShort[e.era])}</span><b>${M(e.vpa)}</b></div>
     <div class="bar" style="background:none" role="img" aria-label="${esc(e.era)}: land ${M(e.land_pa)}, buildings ${M(e.bldg_pa)}"><i style="width:${e.land_pa/mx*100}%;background:var(--land)"></i><i style="width:${e.bldg_pa/mx*100}%;background:var(--blue)"></i></div></div>`).join('')
     +`<div class="key"><span><i class="sw" style="color:var(--land)"></i>land</span><span><i class="sw" style="color:var(--blue)"></i>buildings</span></div>`;
-  $('bands').innerHTML=`<thead><tr><th>Distance from downtown</th><th>Streetcar era, per acre</th><th>Postwar, per acre</th></tr></thead><tbody>`+
-    D.bands.map(b=>`<tr><td>${esc(b.band)}</td><td>${b['pre-1930']?M(b['pre-1930']):'none'}</td><td>${b['1946–70']?M(b['1946–70']):'none'}</td></tr>`).join('')+'</tbody>';
 
   // Era table
-  $('eras').innerHTML=`<thead><tr><th>Era of houses</th><th>Leagues</th><th>Homes</th><th>Share of city homes</th><th>Value per acre</th><th>Local street per home</th><th>Upkeep / tax per home</th><th>Median miles to downtown</th></tr></thead><tbody>`+
-    D.eras.map(e=>`<tr class="${e.era==='1946–70'?'hi':''}"><td>${esc(e.era)}</td><td>${e.leagues}</td><td>${e.homes.toLocaleString('en-US')}</td><td>${pct(e.home_share)}</td><td>${M(e.vpa)}</td><td>${e.ft.toFixed(0)} ft</td><td>${K(e.upkeep)} / ${K(e.tax)}</td><td>${e.mi.toFixed(1)}</td></tr>`).join('')+'</tbody>';
-
-  // Scatter
-  const ok=L.filter(l=>l.ok), ch=$('chart');
-  const tip=document.createElement('div');tip.className='tip';ch.appendChild(tip);
-  const col=e=>e==='pre-1930'?'var(--old)':e==='1946–70'?'var(--post)':'var(--mute)';
-  const draw=()=>{
-    const W=ch.clientWidth,H=ch.clientHeight,m={l:W<520?44:58,r:14,t:12,b:34};
-    const x=y=>m.l+(y-1895)/(2010-1895)*(W-m.l-m.r);
-    const lo=Math.log(2.5e5),hi=Math.log(6e6),y=v=>m.t+(hi-Math.log(Math.min(Math.max(v,2.5e5),6e6)))/(hi-lo)*(H-m.t-m.b);
-    const r=h=>Math.max(3,Math.sqrt(h)/ (W<520?9:7));
-    const yt=[2.5e5,5e5,1e6,2e6,4e6],xt=W<520?[1900,1950,2000]:[1900,1925,1950,1975,2000];
-    let s=`<svg>`;
-    s+=yt.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v<1e6?'$'+v/1e3+'k':'$'+v/1e6+'M'}</text>`).join('');
-    s+=xt.map(v=>`<text x="${x(v)}" y="${H-10}" text-anchor="middle">${v}</text>`).join('');
-    s+=[pre,post].map(e=>`<line x1="${x(e.era==='pre-1930'?1895:1946)}" x2="${x(e.era==='pre-1930'?1930:1971)}" y1="${y(e.vpa)}" y2="${y(e.vpa)}" stroke="${col(e.era)}" stroke-width="2" stroke-dasharray="5 4"/>`).join('');
-    s+=ok.slice().sort((a,b)=>b.homes-a.homes).map(l=>`<circle cx="${x(l.yr)}" cy="${y(l.vpa)}" r="${r(l.homes)}" fill="${col(l.era)}" fill-opacity=".72" stroke="var(--bg)" stroke-width="1.5" data-n="${esc(l.n)}" data-v="${l.vpa}" data-y="${l.yr}"/>`).join('');
-    s+='</svg>';
-    ch.querySelector('svg')?.remove();ch.insertAdjacentHTML('afterbegin',s);
-  };
-  const ro=new ResizeObserver(draw);ro.observe(ch);
-  ch.addEventListener('mousemove',e=>{const c=e.target.closest('circle');if(!c){tip.style.display='none';return}
-    tip.textContent=`${c.dataset.n}: ${M(+c.dataset.v)} per acre, houses ${c.dataset.y}`;tip.style.display='block';
-    const b=ch.getBoundingClientRect(),tx=e.clientX-b.left,ty=e.clientY-b.top;
-    tip.style.left=Math.min(tx+12,b.width-tip.offsetWidth-4)+'px';tip.style.top=Math.max(ty-34,0)+'px'});
-  ch.addEventListener('mouseleave',()=>tip.style.display='none');
-  $('ckey').innerHTML=`<span><i class="sw" style="color:var(--old)"></i>streetcar era</span><span><i class="sw" style="color:var(--post)"></i>postwar subdivision</span><span><i class="sw" style="color:var(--mute)"></i>other eras</span><span>dashed lines: each era's pooled value per acre</span>`;
-}).catch(err=>{$('map').innerHTML='<p class="note">The data file did not load.</p>';console.error(err)});
+  $('eras').innerHTML=`<thead><tr><th>Era of houses</th><th>Homes</th><th>Median walk to shops</th><th>Within ¼-mile walk</th><th>Jobs within ½-mile walk</th><th>Households without a car</th><th>Value per acre</th><th>Sewer main per home</th><th>Median miles to downtown</th></tr></thead><tbody>`+
+    ERAS.map(e=>`<tr class="${e==='1946–70'?'hi':''}"><td>${esc(eraShort[e])}</td><td>${N(W[e].homes)}</td><td>${ft(W[e].median_walk_to_shops_ft)}</td><td>${pct(W[e].within_quarter_mile)}</td><td>${N(W[e].median_jobs_half)}</td><td>${N(W[e].households_without_a_car)} (${pct(W[e].share_without_a_car)})</td><td>${M(V[e].vpa)}</td><td>${P[e].sewer_ft_per_home.toFixed(0)} ft</td><td>${V[e].mi.toFixed(1)}</td></tr>`).join('')+'</tbody>';
+}).catch(err=>{$('map').innerHTML='<p class="note">The data files did not load.</p>';console.error(err)});
 }
 </script>
 </body>

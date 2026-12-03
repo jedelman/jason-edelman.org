@@ -28,8 +28,8 @@ HOMES = {"Single Family - Detached", "Single Family - Attached", "Duplex", "Trip
          "Condominium", "Co-op", "Residential"}
 # Walk to the nearest shop cluster, in feet: a quarter mile, a half, three quarters, a mile. Near is deep, far pale.
 WALK_EDGES = [1320, 2640, 3960, 5280]
-LIGHT = ["#7a2e0e", "#b5541c", "#e08a3c", "#f2bf7f", "#fbe6c8"]
-DARK = ["#fbe6c8", "#f2bf7f", "#e08a3c", "#b5541c", "#6b2a10"]
+LIGHT = ["#0b4f4a", "#1c7a70", "#46a596", "#93cfc2", "#d9efe9"]   # teal, so the orange postwar outlines stay legible
+DARK = ["#d9efe9", "#93cfc2", "#46a596", "#1c7a70", "#0d3d39"]
 OTHER = {"light": "#e4e4e0", "dark": "#2b2e33"}
 DOT = {"light": ("#1d1f24", "#ffffff"), "dark": ("#f4f4f2", "#16181c")}   # shop clusters: fill, ring
 
@@ -85,10 +85,35 @@ def main():
                 "ages": None if pd.isna(r.age_iqr) else int(r.age_iqr),
             }
     bill = json.load(open(os.path.join(OUTD, "norfolk_tax_bill.json")))
+    pipes = json.load(open(os.path.join(OUTD, "norfolk_pipes_eras.json")))
+    P = pd.read_csv(os.path.join(OUTD, "norfolk_pipes.csv")).set_index("league")
+    for n, rec in leagues.items():
+        if n in P.index and not pd.isna(P.loc[n, "sewer_ft_per_home"]):
+            rec["sewer"] = float(P.loc[n, "sewer_ft_per_home"])
+
+    # Jacobs's four conditions by era, over the same leagues as everything else: jobs per 100 residents (mixed
+    # primary uses), intersections per square mile (short blocks), the middle half of building years (aged
+    # buildings), residents and jobs per land acre (concentration); plus the share of parcel land zoned single-family.
+    L = pd.read_csv(os.path.join(OUTD, "norfolk_leagues.csv"))
+    X = M.merge(L[["league", "land_acres_census", "sf_zoned_share_of_parcel_acres", "parcel_acres"]], on="league")
+    ok = X[(X.housing_units_2020 >= 150) & (X.taxable_value > 0) & X.era.notna() & (X.league != "No Civic League")]
+    four = []
+    for e in ["pre-1930", "1930–45", "1946–70", "1971+"]:
+        x = ok[ok.era == e]
+        four.append({
+            "era": e,
+            "jobs_per_100": float(100 * x.jobs.sum() / x.residents.sum()),
+            "ints": float(x.intersections_per_sq_mi.median()),
+            "dead": float(x.dead_end_share.median()),
+            "age_iqr": float(x.age_iqr.median()),
+            "conc": float((x.residents.sum() + x.jobs.sum()) / x.land_acres_census.sum()),
+            "sf_zoned": float((x.sf_zoned_share_of_parcel_acres * x.parcel_acres).sum() / x.parcel_acres.sum()),
+        })
     with open(os.path.join(STUDY, "mixture.json"), "w") as fh:
         json.dump({"walk_edges": WALK_EDGES, "light": LIGHT, "dark": DARK, "eras": mix["eras"],
-                   "bands": mix["bands"], "city": mix["city"], "leagues": leagues, "bill": bill},
-                  fh, separators=(",", ":"), ensure_ascii=False)
+                   "bands": mix["bands"], "city": mix["city"], "leagues": leagues, "bill": bill,
+                   "pipes": pipes, "four": four}, fh, separators=(",", ":"), ensure_ascii=False)
+    print(json.dumps(four, indent=1, ensure_ascii=False))
     print(W, H, len(leagues), "leagues")
 
 
