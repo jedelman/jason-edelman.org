@@ -155,7 +155,7 @@ q{quotes:"\201C" "\201D"}
 <p id="capex-p"></p>
 <p>The plans name a place for few of these projects. Most of the money is in citywide programs (streets, bridges, sidewalks, signals) whose list of streets isn't in the plan. What can be placed went largely to neighborhood plans and redevelopment: roads and a blue-greenway in the St. Paul's area, Broad Creek and Moton Circle, Wards Corner, the rebuilding of Westminster Avenue in Chesterfield Heights, and downtown.</p>
 <p>The strip roads walked here barely appear. North Military Highway shows up for repairs to its bridge over Virginia Beach Boulevard; Chesapeake Boulevard only for drainage. No project the plans name for them would change their width, their speed or what fronts them. Whether the citywide programs reached them, the plans don't say.</p>
-<p class="note">General capital only (water, sewer, storm water and parking have their own funds). Adopted appropriations, not spending. Kinds are sorted by project name; one project, split between bridges and walking and biking, was read from its description page. State-built work on the arterials appears only where the city puts money in. See <code>data/capex/README.md</code> for the year-by-year checks against each plan's own totals.</p>
+<p class="note">General capital only (water, sewer, storm water and parking have their own funds). Lane-miles: Norfolk Public Works, <a href="https://norfolk.gov/3456">Pavement Management</a>, as in Study 1. Adopted appropriations, not spending. Kinds are sorted by project name; one project, split between bridges and walking and biking, was read from its description page. State-built work on the arterials appears only where the city puts money in. See <code>data/capex/README.md</code> for the year-by-year checks against each plan's own totals.</p>
 </div>
 <div>
 <p class="note" style="margin-bottom:2px">Street capital by kind, FY2010–FY2027</p>
@@ -308,7 +308,7 @@ Promise.all([fetch('transects.json').then(r=>r.json()),fetch('study2.json').then
   // ---- capital
   const ys=cx.years, kinds=Object.keys(cx.by_kind).sort((a,b)=>cx.by_kind[b]-cx.by_kind[a]);
   const wb=cx.by_kind['walking and biking'];
-  $('capex-p').innerHTML=`Norfolk's adopted capital plans from FY2010 through FY2027 put ${usd(cx.total)} of general capital into streets, bridges, signals, sidewalks, trails and transit. Walking and biking got ${usd(wb)} of it, ${pct(wb/cx.total)}, about ${usd(wb/ys.length)} a year.`;
+  $('capex-p').innerHTML=`Norfolk's adopted capital plans from FY2010 through FY2027 put ${usd(cx.total)} of general capital into streets, bridges, signals, sidewalks, trails and transit. Walking and biking got ${usd(wb)} of it, ${pct(wb/cx.total)}, about ${usd(wb/ys.length)} a year, in a city that keeps over 2,186 lane-miles of street.`;
   const mxk=Math.max(...kinds.map(k=>cx.by_kind[k]));
   $('kinds').innerHTML=kinds.map(k=>`<div class="row"><div class="lab"><span>${k[0].toUpperCase()+k.slice(1)}</span><b>${usd(cx.by_kind[k])}</b></div><div class="bar"><i class="${k==='walking and biking'?'w':''}" style="width:${(100*cx.by_kind[k]/mxk).toFixed(1)}%"></i></div></div>`).join('');
   {const w=560,h=210,left=40,bot=22,top=8, tot=ys.map((y,i)=>kinds.reduce((a,k)=>a+cx.by_year[k][i],0)), mx=Math.ceil(Math.max(...tot)/2e7)*2e7;
