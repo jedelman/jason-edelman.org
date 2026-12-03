@@ -97,7 +97,8 @@ The network read twice, tract by tract. As built: reach, the streets most walks 
 paths up to 840 m, the top tenth by length) and whether they're posted 35 mph or more, and how much of straight-line
 nearness to jobs the streets keep. As used: walking to work by choice (ACS B08141: walkers from households with a
 car), LODES home-to-work flows walked block to block, pedestrian crashes, and 3.4 million Lime scooter and e-bike trips
-of a mile or less, by start tract, per resident. Page: `study-3/index.html` (reads `topology.json`).
+of a mile or less, by start tract, per resident. Page: `study-3/index.html` (reads `topology.json` and
+`walkflows.json`).
 
 | Era | The streets keep | Busiest walking streets fast | Jobs within a 20-min walk | Walk to work by choice | Short scooter trips a year per 100 residents |
 |---|---|---|---|---|---|
@@ -120,9 +121,18 @@ In brackets: without the five tracts beside Old Dominion and Norfolk State.
   generally outside unemployment insurance, so outside LODES; Virginia's rule not checked). Berkley: the third-most
   short scooter trips per resident, 97% within the tract, and no choice walkers. East Beach is invisible to both the
   commute census and the scooters.
-- Behavioral data inventory (checked 2026-12-03, on the page): CTPP 2017–2021 B302103 (walk flows tract to tract,
-  free API key) is the next step; HRT stop boardings and VDOT counter files need a request; Strava Metro is licensed to
-  agencies only.
+- **Where the walkers go** (CTPP 2017–2021, B303202, workers in households). Of 2,814 who walk to work from Norfolk
+  households, 42% work in their own tract, 33% in a tract next door, 20% farther in Norfolk, 5% in another city. The
+  barrier test: of commuters to the tract next door, the share who walk, by what runs along at least half the border
+  (within 100 ft): slower street 19.7% (90% interval 10.2–28.9%), no street 7.2%, fast street 9.9% (3.0–14.7%),
+  interstate 4.4%. Inconclusive: a few routes carry most walkers and the intervals overlap. At 0.75–1.5 mi it's 24.3%
+  against 3.5%; without the five university tracts, 10.5% against 3.5%, overlapping again. What it shows: walks cross
+  barriers when the job is close (Ghent to downtown, 140 of 250 ±101, no street along the border; West Ghent to
+  Ghent, 60 of 165 ±47, across the Midtown Tunnel's approach). Telling road from place needs counts at crossings.
+- **The Navy.** B302103 counts 11,473 walkers from Norfolk tracts, all workers; 7,405 of them live and work in the
+  naval station's tract (barracks). The household tables leave them out, so every Study 3 walking figure does too.
+- Behavioral data inventory (checked 2026-12-03, on the page): HRT stop boardings and VDOT counter files need a
+  request; Strava Metro is licensed to agencies only.
 
 ## Data
 
@@ -145,6 +155,8 @@ python3 data/scripts/analyze_capex.py     # street capital by kind and place: no
 python3 data/scripts/build_study2.py      # study-2/study2.json
 python3 data/scripts/fetch_behavior.py    # ACS B08141/B08301, LODES OD 2023, tract outlines; `... lime` for scooter trips
 python3 data/scripts/analyze_topology.py  # norfolk_topology_tracts.csv, norfolk_topology.json, study-3/topology.json
+python3 data/scripts/fetch_behavior.py ctpp  # CTPP 2017-2021 tract flows, B302103 and B303202 (free key: CTPP_API_KEY)
+python3 data/scripts/analyze_walkflows.py # borders by kind, walk shares: norfolk_walkflows.json, *_pairs.csv, study-3/walkflows.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
@@ -169,5 +181,6 @@ it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postw
 3. The whole pipe: water mains and storm drains (not on the public map server), and current unit costs.
 4. The conversion: a per-lot pro forma for corner shops, ADUs and lot splits (§ 15.2-2286.2).
 5. Virginia Beach and Chesapeake, where the subdivision is the city.
-6. The qualitative side: Study 3 began it with behavioral proxies. Next: CTPP walk flows over the walk graph, HRT
-   stop boardings (by request), and asking the city whether it still has Strava Metro.
+6. The qualitative side: Study 3 began it with behavioral proxies and CTPP walk flows (the barrier test came out
+   inconclusive). Next: counts of people at crossings, HRT stop boardings (by request), and asking the city whether it
+   still has Strava Metro.

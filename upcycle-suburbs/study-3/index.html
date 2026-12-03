@@ -56,6 +56,7 @@ tr.gap td{border-top:2px solid var(--rule)}
 .map .slow{stroke:var(--ink);stroke-width:.7;fill:none;opacity:.55}
 .map .fast{stroke:var(--fast);stroke-width:2.2;fill:none;stroke-linecap:round}
 .map .crash{fill:var(--ink);opacity:.75}.map .dead{fill:var(--bg);stroke:var(--ink);stroke-width:1.4}
+.map .hit{stroke:transparent;stroke-width:12;fill:none;pointer-events:stroke}
 .map .pl{font:700 12px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:280px;display:none;z-index:2}
 .tip b{display:block}
@@ -123,7 +124,7 @@ q{quotes:"\201C" "\201D"}
 <div class="scroll"><table id="symtab"></table></div>
 </div></section>
 
-<section class="band alt"><div class="wrap two">
+<section class="band"><div class="wrap two">
 <div>
 <h2>Where the network sends a walk</h2>
 <p>Take every pair of street corners within ten minutes' walk of each other and the shortest walk between them, then count how many of those walks use each block. The top tenth of the network by that count is where walks converge: the streets a person on foot is most likely to have to use, whatever their errand.</p>
@@ -138,7 +139,7 @@ q{quotes:"\201C" "\201D"}
 </div>
 </div></section>
 
-<section class="band"><div class="wrap two">
+<section class="band alt"><div class="wrap two">
 <div>
 <h2>How much of what's near the streets keep</h2>
 <p>Draw a 20-minute walk as the crow flies around every home (1,680 m), and count the jobs inside it held by people who live there. Then walk it along the streets instead. The share that survives is what the street network keeps of nearness.</p>
@@ -151,7 +152,7 @@ q{quotes:"\201C" "\201D"}
 </div>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band"><div class="wrap">
 <h2>Who walks, and whether the streets explain it</h2>
 <p class="lede">Walking to work by choice is rare and bunched: <span id="cw1"></span> of commuters from households with a car, and <span id="cw2"></span> of them live in 7 of the city's 81 tracts. On the left, the street pattern alone against walking by choice: a loose cloud. On the right, a tract on the dashed line has the same share walking by choice as the share of its residents' jobs that are a 20-minute walk from home. Above the line, more walk than the job records can account for; below it, fewer walk than have a job within reach.</p>
 <div class="two">
@@ -175,12 +176,28 @@ q{quotes:"\201C" "\201D"}
 </div>
 </div></section>
 
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Where the walkers go</h2>
+<p id="wf-p"></p>
+<p id="wf-q"></p>
+<p id="wf-r"></p>
+<p class="note">CTPP 2017–2021, the census's special tabulation for transportation planners: workers in households (barracks and dorms left out), from each Norfolk home tract to each work tract, by how they get to work and how many cars their household has (table B303202). A border's kind is whatever runs along half of it or more, within 100 feet, checked in this order: an interstate (or the Midtown Tunnel's approach), a street posted 35 mph or more, a slower street, or no street at all (a railroad, water, back lots). Distance is the walk along streets from one tract's center of homes to the other's center of jobs. Intervals are 90%, from resampling the pairs of tracts. In the table a route is one direction between two tracts that touch, and the last column drops each kind's busiest route.</p>
+</div>
+<div>
+<p class="note" style="margin:0 0 4px">Borders between tracts, by what runs along them; thicker where more commuters walk across</p>
+<div class="key"><span><i class="ln" style="border-top-color:var(--q4)"></i>slower street</span><span><i class="ln" style="border-top-color:var(--mute);border-top-style:dashed"></i>no street</span><span><i class="ln"></i>fast street</span><span><i class="ln" style="border-top-color:var(--ink)"></i>interstate</span></div>
+<div class="map" id="m3"></div>
+<div class="scroll" style="margin-top:14px"><table id="wftab"></table></div>
+</div>
+</div></section>
+
 <section class="band"><div class="wrap two">
 <div>
 <h2>Behavioral data that could sharpen this</h2>
 <p class="note" style="margin-bottom:10px">What exists for Norfolk, checked at each source on 3 December 2026.</p>
 <ol class="next">
-<li><b>Walking flows by census tract</b> (<a href="https://ctppdata.transportation.org/">CTPP 2017–2021</a>, table B302103): how many workers walk or bike from each home tract to each work tract, from the same survey as the commute counts here. Free, with a free API key. It puts the mode on the flow, so walks to work could be laid over the walk graph itself. About a fifth to a quarter of workplaces are missing, and small cells are noisy.</li>
+<li><b>Walking flows by census tract</b> (<a href="https://ctppdata.transportation.org/">CTPP 2017–2021</a>): used above. It puts the mode on each home-to-work route, but about a fifth to a quarter of workplaces are missing, and single routes are noisy.</li>
 <li><b>Transit stop boardings.</b> Hampton Roads Transit publishes its schedules (GTFS) but not boardings by stop. Its 2023 rider survey found that <q>the majority (89%) of HRT passengers walk to access their first bus</q> (<a href="https://gohrt.com/wp-content/uploads/2024/06/HRT_OD_Survey_Report_Final_20240308.pdf">report</a>), so boardings by stop would map walks to the bus. They'd have to be requested.</li>
 <li><b>Pedestrian counts.</b> The city's <a href="https://data.norfolk.gov/d/x3iy-p3xt">bike and pedestrian counters</a> give daily counts at 23 points, 2019 to 2025, mostly on trails and bike lanes; VDOT runs four more in Norfolk (Granby Street, East Ocean View Avenue), viewable, files on request. Too few to map, enough to check a model against.</li>
 <li><b>Strava Metro</b> licenses its counts only to agencies that plan or maintain streets and trails, with limits on publishing. The city used Strava data for Granby Street in 2021; whether it still has access is unknown.</li>
@@ -196,6 +213,7 @@ q{quotes:"\201C" "\201D"}
 <li>Betweenness counts walks between corners, all weighted the same. Weighting them by where people live and where the shops and jobs are would show demand, not just the pattern.</li>
 <li>Pedestrian crashes trace where people walk and how dangerous it is there, at once; they can't separate the two without counts of people walking.</li>
 <li>Scooter trips aren't walks, and they trace where Lime parks its fleet as well as where people choose to ride: an operator puts scooters where riders are. Per resident overstates tracts full of visitors, like downtown and the universities. The city publishes each trip's start and end tract, not its route, so scooter trips can't be laid on the street network.</li>
+<li>The flow table that counts all workers finds <span id="navy1"></span> walkers from Norfolk homes; <span id="navy2"></span> of them live and work in the tract holding the naval station: sailors in barracks walking on base. They are Norfolk's largest group walking to work, and the household tables used here leave them out.</li>
 <li>Norfolk's street file stops at the city line, so walks into Virginia Beach and Chesapeake aren't routed.</li>
 </ul>
 </div>
@@ -204,8 +222,8 @@ q{quotes:"\201C" "\201D"}
 <section class="band alt"><div class="wrap src">
 <h2 style="font-size:20px">Method and sources</h2>
 <p><b>The network as built.</b> The walk graph from Studies 1 and 2: City of Norfolk street centerlines, limited-access highways and ramps excluded (<span id="gsize"></span>). Reach as in Study 2. Betweenness with igraph, paths up to 840 m, each street's posted speed from the centerline file. Fixed 3 December 2026: where two segments joined the same two corners, the graph had added their lengths instead of taking the shorter; correcting it moved Studies 1 and 2 by a few feet and a few percent (Study 1's postwar median walk to shops, 1,881 ft to 1,877).</p>
-<p><b>The network as used.</b> Census Bureau, American Community Survey 2019–2023 five-year estimates, tables B08141 (means of transportation to work by vehicles available, workers in households) and B08301 (means of transportation to work), from the <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/">table-based summary files</a>. Walking by choice: workers who walk to work from a household with one or more vehicles, over workers from such households who don't work from home. <a href="https://lehd.ces.census.gov/data/">LEHD LODES 8</a>, origin-destination, primary jobs, 2023. <a href="https://data.norfolk.gov/resource/w6gf-9gws">Norfolk traffic crashes</a>, by the counts of pedestrians injured and killed. <a href="https://data.norfolk.gov/d/wqxq-hhe6">Norfolk micromobility trips</a> (Lime scooters from October 2019, e-bikes from June 2021), trips of a mile or less that started before December 2026, by start tract, per resident (everyone the 2020 census counted there, barracks and dorms included: the tract holding the naval station has 921 homes and 14,006 residents); <span id="lime-unpl"></span> short trips carry no tract or one that isn't a 2020 tract and are left out. Tract outlines: Census TIGERweb, 2023.</p>
-<p>Code: <code>upcycle-suburbs/data/scripts/</code> (<code>fetch_behavior.py</code>, <code>analyze_topology.py</code>, and <code>walkgraph.py</code>, <code>analyze_network.py</code> from before).</p>
+<p><b>The network as used.</b> Census Bureau, American Community Survey 2019–2023 five-year estimates, tables B08141 (means of transportation to work by vehicles available, workers in households) and B08301 (means of transportation to work), from the <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/">table-based summary files</a>. Walking by choice: workers who walk to work from a household with one or more vehicles, over workers from such households who don't work from home. <a href="https://lehd.ces.census.gov/data/">LEHD LODES 8</a>, origin-destination, primary jobs, 2023. <a href="https://data.norfolk.gov/resource/w6gf-9gws">Norfolk traffic crashes</a>, by the counts of pedestrians injured and killed. <a href="https://data.norfolk.gov/d/wqxq-hhe6">Norfolk micromobility trips</a> (Lime scooters from October 2019, e-bikes from June 2021), trips of a mile or less that started before December 2026, by start tract, per resident (everyone the 2020 census counted there, barracks and dorms included: the tract holding the naval station has 921 homes and 14,006 residents); <span id="lime-unpl"></span> short trips carry no tract or one that isn't a 2020 tract and are left out. <a href="https://ctppdata.transportation.org/">CTPP 2017–2021</a> (AASHTO), tables B303202 and B302103, Norfolk home tract to work tract, through its API. Tract outlines: Census TIGERweb, 2023.</p>
+<p>Code: <code>upcycle-suburbs/data/scripts/</code> (<code>fetch_behavior.py</code>, <code>analyze_topology.py</code>, <code>analyze_walkflows.py</code>, and <code>walkgraph.py</code>, <code>analyze_network.py</code> from before).</p>
 </div></section>
 
 <script>
@@ -215,7 +233,7 @@ const f0=x=>x==null?'–':Math.round(x).toLocaleString('en-US');
 const pct=(x,d=0)=>x==null||!isFinite(x)?'–':(100*x).toFixed(d)+'%';
 const Q=['--q1','--q2','--q3','--q4','--q5'];
 const ERA={'pre-1930':'Before 1930','1930–45':'1930–45','1946–70':'1946–70','1971+':'1971 and later'};
-fetch('topology.json').then(r=>r.json()).then(D=>{
+Promise.all(['topology.json','walkflows.json'].map(u=>fetch(u).then(r=>r.json()))).then(([D,WF])=>{
   const S=D.summary, F=D.tracts.features, P=f=>f.properties, byT=Object.fromEntries(F.map(f=>[P(f).tract,P(f)]));
   const E=Object.fromEntries(S.by_era.map(e=>[e.era,e])), fs=S.funnel_summary, pm=fs.per_mile_year;
   const mc=byT['51710006901'], dt=byT['51710004900'], hp=byT['51710002600'], eb=byT['51710006502'];
@@ -331,6 +349,32 @@ fetch('topology.json').then(r=>r.json()).then(D=>{
   $('lime-unpl').textContent=f0(S.lime.trips_1mi_unplaced);
   const G2=Object.fromEntries(grp(true)); $('fig-sc').textContent=Math.round(G2['pre-1930'].lime/G2['1946–70'].lime)+'×';
   $('nec1').textContent=f0(S.necessity.no_car); $('nec2').textContent=f0(S.necessity.walkers);
+  // ---- where the walkers go: CTPP flows to the tract next door, by what runs along the border
+  const WS=WF.summary, K=Object.fromEntries(WS.by_kind.map(k=>[k.kind,k])), p1=x=>pct(x,1), bc=WS.band_check, wh=WS.where;
+  const KC={'local street':'var(--q4)','no street':'var(--mute)','fast street':'var(--fast)','interstate':'var(--ink)'};
+  const KL={'local street':'Slower street','no street':'No street','fast street':'Fast street','interstate':'Interstate'};
+  $('wf-p').innerHTML=`Of the ${f0(WS.walkers)} people who walk to work from Norfolk households, ${pct(wh['same tract'].walk/WS.walkers)} work in their own tract and ${pct(wh['next door'].walk/WS.walkers)} in a tract next door. A walk to work crosses one border at most. So the borders are where a barrier would show: of the commuters who go to the tract next door, how many walk, by what runs along the border between?`;
+  $('wf-q').innerHTML=`This data can't tell. Where a slower street runs along the border, ${p1(K['local street'].walk_share)} walk; a fast street, ${p1(K['fast street'].walk_share)}; an interstate, ${p1(K['interstate'].walk_share)}. But a few pairs of tracts carry most of the walkers, and the intervals overlap. Among pairs a 0.75 to 1.5 mile walk apart, where most pairs fall, it's ${p1(bc.all['local street'].walk_share)} against ${p1(bc.all['fast street'].walk_share)}; leave out the five tracts beside the universities and it's ${p1(bc.without_universities['local street'].walk_share)} against ${p1(bc.without_universities['fast street'].walk_share)}, the intervals overlapping again. Here the road and the place can't be pulled apart.`;
+  const cell=(h,w)=>WS.top_cells.find(c=>c.home===h&&c.work===w)||{walk:0,commuters:0,moe:0};
+  const c1=cell('51710004002','51710004900'), c2=cell('51710003800','51710004002'), c3=cell('51710006100','51710980200');
+  $('wf-r').innerHTML=`What the map does show: walks cross barriers when the job is close. The busiest route next door runs from Ghent to downtown, across a border with no street along most of it: ${f0(c1.walk)} of ${f0(c1.commuters)} commuters walk (margin ±${f0(c1.moe)}). ${f0(c2.walk)} of ${f0(c2.commuters)} walk across the Midtown Tunnel's approach from West Ghent into Ghent (±${f0(c2.moe)}). The census also puts ${f0(c3.walk)} walkers across East Princess Anne Road, posted 40 mph, from Estabrook and Coleman Place to the Norfolk Industrial Park, but with a margin of ±${f0(c3.moe)} it could be none. Telling the road from the place would take counts of people at the crossings.`;
+  $('wftab').innerHTML=`<thead><tr><th>Along the border</th><th>Routes</th><th>Commuters</th><th>Walk</th><th>90% interval</th><th>Minus busiest</th></tr></thead><tbody>`+
+    WS.by_kind.map(k=>`<tr><td class="lab">${KL[k.kind]}</td><td>${k.pairs}</td><td>${f0(k.commuters)}</td><td>${p1(k.walk_share)}</td><td>${k.interval?p1(k.interval[0])+'–'+p1(k.interval[1]):'–'}</td><td>${p1(k.without_biggest)}</td></tr>`).join('')+'</tbody>';
+  const wpath=xy=>xy.map(l=>'M'+l.map(([x,y])=>X(x)+' '+Y(y)).join('L')).join('');
+  const bord=WF.borders.map((b,j)=>({...b,j})).sort((a,b)=>a.walk-b.walk);
+  const box3=$('m3');
+  box3.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Borders between Norfolk tracts by what runs along them, thicker where more commuters walk across">${F.map(f=>`<path d="${path(f.geometry)}" fill="var(--bg)"/>`).join('')}
+    ${bord.map(b=>`<path d="${wpath(b.xy)}" fill="none" stroke="${KC[b.kind]}" stroke-width="${(1.2+Math.sqrt(b.walk)/2.2).toFixed(1)}" stroke-linecap="round"${b.kind==='no street'?' stroke-dasharray="4 3"':''} opacity="${b.walk?1:.5}"/>`).join('')}
+    ${bord.map(b=>`<path class="hit" data-j="${b.j}" d="${wpath(b.xy)}"/>`).join('')}${label()}</svg>`;
+  const tip3=document.createElement('div'); tip3.className='tip'; box3.appendChild(tip3);
+  const tn=t=>byT[t]&&byT[t].league?byT[t].league:`tract ${t.slice(5,9)}.${t.slice(9)}`;
+  const mv3=e=>{const t=e.target.closest('.hit'); if(!t){tip3.style.display='none';return} const b=WF.borders[+t.dataset.j];
+    tip3.innerHTML=`<b>${esc(tn(b.a))} · ${esc(tn(b.b))}</b>${KL[b.kind]} along the border<br>${f0(b.walk)} of ${f0(b.commuters)} commuters between them walk, both ways`;
+    const bb=box3.getBoundingClientRect(); tip3.style.display='block'; let lx=e.clientX-bb.left+12; if(lx+280>bb.width) lx=Math.max(0,e.clientX-bb.left-292);
+    tip3.style.left=lx+'px'; tip3.style.top=(e.clientY-bb.top+12)+'px';};
+  box3.addEventListener('pointermove',mv3); box3.addEventListener('pointerdown',mv3); box3.addEventListener('pointerleave',()=>tip3.style.display='none');
+  $('navy1').textContent=f0(WS.all_workers.walk); $('navy2').textContent=f0(WS.all_workers.walk_naval_tract);
+
   $('gsize').textContent=`${f0(S.graph.nodes)} corners and ends, ${f0(S.graph.edges)} links`;
 });
 </script>
