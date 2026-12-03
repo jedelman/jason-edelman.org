@@ -14,6 +14,7 @@
 //   maths came there from Dream of the Earth). Walls between the camera and the page thin to a screen-door dither.
 // - The capsule controller is street-smarts' sparrow's (a capsule shapecast against the BVH).
 // - dmml.js: the DMML runtime (vendored from jedelman/dmml).
+// - weather.js: fog is the weather, a bank lying low in the vales, so height is sight (new).
 import * as THREE from 'three';
 import { Input } from './input.js';
 import { smoothDamp, smoothDampAngle, angleTo } from './camerawork.js';
@@ -23,6 +24,7 @@ import { makeTextures } from './textures.js';
 import { readWorld, buildLibrary } from './library.js';
 import { makePage } from './page.js';
 import { GameWorld, forget } from './world.js';
+import { CLEAR, HAZE, installFogBank, fogAmount } from './weather.js';
 
 const Q = new URLSearchParams(location.search);
 const FROM = Q.get('from') === 'start' ? 'start' : 'spine';
@@ -33,7 +35,11 @@ const canvas = document.getElementById('view');
 const R = new N64Renderer(canvas);
 const scene = new THREE.Scene();
 const horizon = new THREE.Color(0xd6cfae), zenith = new THREE.Color(0x7d9cc4);
-scene.fog = new THREE.Fog(horizon.clone(), 26, 95);
+// Fog is the weather, and ?clear is the rare clear day (Jason, 2026-12-03: "Fog is good. At this latitude every clear
+// day is appreciated."). The fog lies low (weather.js), so what stands above it still carries: height is sight.
+if (!CLEAR) installFogBank(THREE);
+const SIGHT = HAZE; // the air above the fog bank
+scene.fog = new THREE.Fog(horizon.clone(), SIGHT[0], SIGHT[1]);
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 500);
 const input = new Input(canvas);
 
@@ -43,7 +49,7 @@ const [worldJson, machinesJson, spine] = await Promise.all([json('data/world.jso
 const G = new GameWorld(worldJson, machinesJson, spine ? spine.firings : [], FROM);
 const world = readWorld(worldJson);
 const placeName = (id) => world.places[id]?.name || id;
-const thing = (id) => ({ 'tool/rope': 'the nettle rope', 'tool/lantern': 'a lantern', 'tool/pole': 'the hazel pole' }[id] || id.split('/').pop());
+const thing = (id) => ({ 'tool/rope': 'the nettle rope', 'tool/lantern': 'a lantern', 'tool/pole': 'the hazel pole', 'tool/call': 'the jackdaws\' call', 'tool/coracle': 'a coracle', 'tool/mattock': 'a mattock', 'tool/billhook': 'a billhook' }[id] || id.split('/').pop());
 const byGlyph = {};
 for (const p of Object.values(world.places)) for (const g of p.glyphs) byGlyph[g] = p;
 
@@ -81,9 +87,20 @@ applyLook();
 // ---------------------------------------------------------------- the Library
 const tex = makeTextures();
 const lam = (map) => seeThrough(n64ify(new THREE.MeshLambertMaterial({ map, vertexColors: true })));
-const mats = { stone: lam(tex.stone), flag: lam(tex.flag), grass: lam(tex.grass), leaf: lam(tex.leaf), wood: lam(tex.wood), books: lam(tex.books), slate: lam(tex.slate) };
+const mats = { stone: lam(tex.stone), flag: lam(tex.flag), grass: lam(tex.grass), leaf: lam(tex.leaf), wood: lam(tex.wood), books: lam(tex.books), slate: lam(tex.slate),
+  water: new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.82, depthWrite: false }),
+  ember: new THREE.MeshBasicMaterial({ vertexColors: true }),
+  smoke: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }) };
 const lib = buildLibrary(world, mats, { season: G.one('sky/greenstone', 'season') });
 for (const m of lib.meshes) scene.add(m);
+// The land's gates: brambles, the fire's edge, the culvert's grate, the granary's doors. Each is drawn and felt only
+// while the world says its way isn't passable, so what stops her is always something she can see.
+const gateGroups = lib.landGates.map((g) => { const grp = new THREE.Group(); for (const m of g.meshes) grp.add(m); scene.add(grp); return { ...g, grp, shut: true }; });
+const colliders = () => [lib.bvh, ...gateGroups.filter((g) => g.shut && g.bvh).map((g) => g.bvh)];
+function applyGates() {
+  for (const g of gateGroups) { g.shut = G.one(g.way, 'passable') !== 'status/yes'; g.grp.visible = g.shut; }
+}
+applyGates();
 
 // ---------------------------------------------------------------- the hearth's fire, the rope, jackdaws
 const fire = new THREE.Group();
@@ -115,6 +132,34 @@ const daws = Array.from({ length: 6 }, (_, i) => {
   return { g, wings, a: i * 1.1, r: 7 + i * 1.3, y: lib.tower.top + 2.5 + (i % 3) * 1.4, v: 0.45 + (i % 4) * 0.08 };
 });
 
+// The jackdaws carry her between the tower and their perches (design, "The sky"). The routes are the world's: every
+// way that needs the jackdaws' call (the tower to the Barrows, the mill, the great pollard and the Rookery).
+const CALL = 'tool/call';
+const flights = G.ways.filter((id) => G.one(id, 'needs') === CALL).map((id) => ({ id, from: G.one(id, 'from'), to: G.one(id, 'to') }));
+const perches = new Set(flights.map((w) => w.to));
+// The one that carries her: a big bird beside a mouse, black with a grey nape and a pale eye, as jackdaws are.
+const carrier = (() => {
+  const g = new THREE.Group(), m = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true, side: THREE.DoubleSide });
+  const black = m(0x1e1e24), grey = m(0x6e6e78);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 7, 5), black); body.scale.set(0.95, 0.85, 1.9); g.add(body);
+  const head = new THREE.Group(); head.position.set(0, 0.32, 0.9); g.add(head);
+  head.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 7, 5), black));
+  const nape = new THREE.Mesh(new THREE.SphereGeometry(0.3, 7, 5), grey); nape.position.set(0, 0.04, -0.14); nape.scale.set(1.05, 0.95, 0.8); head.add(nape);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.32, 5), black); beak.rotation.x = Math.PI / 2; beak.position.set(0, -0.04, 0.38); head.add(beak);
+  for (const s of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 5, 3), m(0xd8dcd4)); eye.position.set(s * 0.2, 0.08, 0.18); head.add(eye); }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.9), black); tail.position.set(0, 0.05, -1.25); g.add(tail);
+  const wings = [-1, 1].map((s) => {
+    const pivot = new THREE.Group(); pivot.position.set(s * 0.35, 0.15, 0.05); g.add(pivot);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.9), black); w.rotation.x = -Math.PI / 2; w.position.x = s * 1.0; pivot.add(w);
+    const tip = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.6), black); tip.rotation.x = -Math.PI / 2; tip.position.set(s * 2.3, 0, -0.12); pivot.add(tip);
+    return { pivot, s };
+  });
+  for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 4), black); leg.position.set(s * 0.14, -0.55, 0.1); g.add(leg); }
+  g.visible = false;
+  scene.add(g);
+  return { g, wings, head, from: new THREE.Vector3(), to: new THREE.Vector3(), t: 0, phase: 'gone' };
+})();
+
 // The Buzzard, on the trunk while the world says it stands (captain/buzzard).
 const buzzard = (() => {
   const g = new THREE.Group(), m = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
@@ -132,6 +177,50 @@ const buzzard = (() => {
   g.position.copy(lib.holloway.buzzard); g.rotation.y = -Math.PI / 2; // facing the gate
   scene.add(g);
   return { g, head };
+})();
+
+// Tally's crews, where the world says they stand: one figure for each beast still loyal to him. A crew at a place
+// this slice doesn't build isn't drawn.
+const CREWS = ['crew/edge', 'crew/hill', 'crew/mill', 'crew/culvert', 'crew/bridge', 'crew/halls', 'crew/holme', 'crew/pollard', 'crew/loft'];
+const crewLayer = new THREE.Group();
+scene.add(crewLayer);
+const beastMat = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+const BEAST = { coat: [0x7a6a4e, 0x6b5a40, 0x8a7656, 0x5e5038], helm: beastMat(0xb89a4a), dark: beastMat(0x2a2620) };
+function beast(i) {
+  const g = new THREE.Group(), coat = beastMat(BEAST.coat[i % BEAST.coat.length]);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.34, 7, 5), coat); body.scale.set(1, 1.35, 1); body.position.y = 0.48; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 7, 5), coat); head.position.set(0, 1.0, 0.08); g.add(head);
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.25, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), BEAST.helm); helm.position.set(0, 1.06, 0.06); g.add(helm); // a pot for a helmet
+  const snout = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.22, 5), BEAST.dark); snout.rotation.x = Math.PI / 2; snout.position.set(0, 0.96, 0.3); g.add(snout);
+  return g;
+}
+function placeCrews() {
+  crewLayer.clear();
+  for (const [ci, crew] of CREWS.entries()) {
+    const a = lib.anchors[G.one(crew, 'at')];
+    if (!a) continue;
+    G.loyal(crew).forEach((m, i, all) => {
+      const t = (i / all.length) * Math.PI * 2 + ci, r = 2.6 + (i % 2) * 0.6, x = a.x + Math.cos(t) * r, z = a.z + Math.sin(t) * r;
+      const hit = floorBelow(x, a.y + 2, z, 6), y = hit ? hit.point.y : a.y;
+      const b = beast(i); b.position.set(x, y, z); b.userData.y = y; b.rotation.y = Math.atan2(a.x - x, a.z - z) + Math.PI; Object.assign(b.userData, { member: m, crew, phase: i * 1.7 });
+      crewLayer.add(b);
+    });
+  }
+}
+
+// The ash trunk charred once the world says the ash bridge has burnt.
+const charred = (() => {
+  const br = lib.holloway.bridge, TR = 1.7, L = br.x1 - br.x0;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(TR + 0.08, TR + 0.08, L, 8, 1, true), new THREE.MeshLambertMaterial({ color: 0x2b2420, emissive: 0x160602, flatShading: true }));
+  m.rotation.z = Math.PI / 2; m.position.set((br.x0 + br.x1) / 2, -TR * Math.cos(Math.PI / 8), br.z);
+  for (let k = 0; k < 14; k++) {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.18), new THREE.MeshBasicMaterial({ color: 0xff7a30 }));
+    const t = (k * 2.4) % (Math.PI * 2);
+    e.position.set(-L / 2 + ((k * 0.37) % 1) * L, Math.cos(t) * (TR + 0.1), Math.sin(t) * (TR + 0.1));
+    m.add(e);
+  }
+  scene.add(m);
+  return m;
 })();
 
 // ---------------------------------------------------------------- the page
@@ -158,7 +247,7 @@ function collide(dt) {
   for (let pass = 0; pass < 2; pass++) {
     cbox.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end);
     cbox.min.addScalar(-CR); cbox.max.addScalar(CR);
-    lib.bvh.shapecast({
+    for (const bvh of colliders()) bvh.shapecast({
       intersectsBounds: (box) => box.intersectsBox(cbox),
       intersectsTriangle: (tri) => {
         const d = tri.closestPointToSegment(seg, triPt, capPt);
@@ -182,11 +271,14 @@ function collide(dt) {
 const ray = new THREE.Ray(), DOWN = new THREE.Vector3(0, -1, 0);
 function floorBelow(x, y, z, far) {
   ray.origin.set(x, y, z); ray.direction.copy(DOWN);
-  return lib.bvh.raycastFirst(ray, THREE.DoubleSide, 0, far);
+  let best = null;
+  for (const bvh of colliders()) { const h = bvh.raycastFirst(ray, THREE.DoubleSide, 0, far); if (h && (!best || h.distance < best.distance)) best = h; }
+  return best;
 }
 
 // ---------------------------------------------------------------- which place a point is, by the lattice
 function regionOf(p) {
+  for (const z of lib.zones) if (z.test(p)) return z.place || z.by(p); // rooms below, corridors, bridges
   const s = lib.stacks, L = lib.library, H = lib.holloway;
   if (p.x > s.x0 && p.x < s.x1 && p.z > s.z0 && p.z < s.z1 && p.y < -1.2) return 'place/stacks';
   if (Math.hypot(p.x - lib.tower.x, p.z - lib.tower.z) < 6 && p.y > lib.tower.top - 1.2) return 'place/tower';
@@ -212,18 +304,27 @@ const whyNot = (here, there, r) => {
   if (needs && r.reason === 'blocked') return `The way to ${placeName(there)} needs ${thing(needs)}.`;
   const cap = r.reason === 'blocked' && (holder(here) || holder(there));
   if (cap) return `${cap} holds the way to ${placeName(there)}.`;
-  if (!G.walking(here, there)) return `There's no way from ${placeName(here)} to ${placeName(there)}.`;
+  if (!G.walking(here, there)) {
+    // Say where the way is: every way into that place, and what it needs.
+    const into = G.ways.filter((id) => G.one(id, 'from') === there || G.one(id, 'to') === there).map((id) => {
+      const other = G.one(id, 'from') === there ? G.one(id, 'to') : G.one(id, 'from'), needs = G.one(id, 'needs');
+      return `${placeName(other)}${needs ? `, with ${thing(needs)}` : ''}`;
+    });
+    const T = placeName(there).replace(/^./, (c) => c.toUpperCase());
+    return `There's no way from ${placeName(here)} to ${placeName(there)}.` + (into.length ? ` ${T} is reached from ${into.join(', or from ')}.` : '');
+  }
   return `The way to ${placeName(there)} is shut (${r.reason}).`;
 };
 
 // ---------------------------------------------------------------- the camera
 const C = { yaw: P.face + Math.PI, pitch: 0.38, dist: 6.4, lookT: 9, v: [0, 0, 0], pos: new THREE.Vector3() };
-const target = new THREE.Vector3(), want = new THREE.Vector3();
+const target = new THREE.Vector3(), want = new THREE.Vector3(), skyLook = new THREE.Vector3(), skyEye = new THREE.Vector3();
 
 // ---------------------------------------------------------------- the HUD
 const $ = (id) => document.getElementById(id);
 let placeShown = '', placeT = 0, override = null, message = '', messageT = 0;
 let regionCand = null, regionT = 0;
+const leaks = [];
 const lastGood = P.pos.clone();
 let helpMode = 'keys';
 const HELP = {
@@ -244,6 +345,14 @@ function prompt() {
     return ok.fired ? { text, go, f } : { text: whyNot(here, there, ok) };
   };
   if (here === 'place/tower' && P.pos.y > r.top - 0.6 && d2(r.topAt) < 2.6) return offer('place/library', 'Slide down the rope', 'slide');
+  if (here === 'place/tower' && P.pos.y > lib.tower.top - 1.2) {
+    if (G.one(CALL, 'at') === 'place/tower') {
+      const f = { machine: 'custom/taking', transition: 'take', params: { who: 'player/page', place: 'place/tower', thing: CALL } };
+      if (G.may(f).fired) return { text: "Take the jackdaws' call", go: 'take', f };
+    }
+    if (G.holds(CALL)) { const to = facing(); if (to) return offer(to, `Call the jackdaws to carry you to ${placeName(to)}`, 'fly'); }
+  }
+  if (perches.has(here) && G.holds(CALL) && P.grounded && d2(anchorOf(here)) < 9) return offer('place/tower', 'Call the jackdaws to carry you home to the tower', 'fly');
   if (here === 'place/library' && Math.abs(P.pos.y - r.breakY) < 1 && d2(r.breakAt) < 1.7) {
     const o = offer('place/tower', 'Throw the rope up and climb', 'climb');
     return o.go ? o : { text: `The stair is broken here. ${o.text}` };
@@ -254,7 +363,44 @@ function prompt() {
   if (here === 'place/hillfoot' && Math.abs(P.pos.y - bv.y) < 1.5 && d2(bv) < 2.6) return offer('place/hill', 'Vault up the bank with the pole', 'bank');
   return null;
 }
-function startPath(go) {
+// On the tower's top she chooses a perch by looking toward it; the jackdaws know the way in fog when she can't see it.
+function facing() {
+  const fx = -Math.sin(C.yaw), fz = -Math.cos(C.yaw);
+  let best = null, bd = -2;
+  for (const w of flights) {
+    const a = anchorOf(w.to), dx = a.x - P.pos.x, dz = a.z - P.pos.z, d = (dx * fx + dz * fz) / Math.hypot(dx, dz);
+    if (d > bd) { bd = d; best = w.to; }
+  }
+  return best;
+}
+// A flight: up out of where she is, over the land well above its highest ground on the way, and down onto the perch.
+// Into or out of a place below (the great pollard's hollow), the jackdaw drops or lifts her straight through its top.
+// The jackdaw sets her down at a place's anchor; on the tower's top, across from the rope, so she can fly again.
+function landingAt(place) {
+  if (place !== 'place/tower') return anchorOf(place).clone();
+  const c = new THREE.Vector3(lib.tower.x, lib.tower.top, lib.tower.z), away = c.clone().sub(lib.rope.topAt).setY(0).setLength(1.6);
+  return c.add(away);
+}
+function flightPath(from, place) {
+  const to = landingAt(place), dx = to.x - from.x, dz = to.z - from.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+  const below = (id) => world.places[id]?.level === 'level/below';
+  let high = 0;
+  for (let k = 0; k <= 32; k++) high = Math.max(high, lib.height(from.x + (dx * k) / 32, from.z + (dz * k) / 32));
+  const cruise = Math.max(high + 18, lib.tower.top + 7);
+  const pts = [from.clone(), below(G.at()) ? from.clone().setY(from.y + 12) : from.clone().add(new THREE.Vector3(ux * 3, 3.5, uz * 3))];
+  for (const t of [0.25, 0.5, 0.75]) pts.push(new THREE.Vector3(from.x + dx * t, cruise, from.z + dz * t));
+  pts.push(below(place) ? to.clone().setY(to.y + 13) : to.clone().add(new THREE.Vector3(-ux * 4, 4, -uz * 4)), to);
+  return new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+}
+function startPath(go, f) {
+  if (go === 'fly') {
+    const curve = flightPath(P.pos.clone(), f.params.there);
+    P.path = { kind: 'fly', curve, len: curve.getLength(), s: 0, wait: 0.9 };
+    carrier.phase = 'pick'; carrier.t = 0; carrier.g.visible = true;
+    carrier.from.set(P.pos.x - Math.sin(C.yaw) * 10, P.pos.y + 12, P.pos.z - Math.cos(C.yaw) * 10);
+    P.mode = 'fly'; P.vel.set(0, 0, 0);
+    return;
+  }
   const r = lib.rope, at = (v, y) => new THREE.Vector3(v.x, y, v.z), V = lib.holloway.vault;
   if (go === 'climb') P.path = { kind: 'climb', rope: true, pts: [[at(r.foot, r.breakY + 0.2), 3], [at(r.foot, r.top + 0.6), 3.2], [r.hook.clone().setY(r.top + 0.5), 2.5], [r.topAt.clone(), 2.5]] };
   if (go === 'slide') {
@@ -266,9 +412,29 @@ function startPath(go) {
   P.mode = 'rope'; P.vel.set(0, 0, 0);
 }
 const chronicle = (f) => {
+  if (f.machine === 'custom/walking' && f.params.tool === CALL) return `the jackdaws carry the page to ${placeName(f.params.there)}`;
+  if (f.machine === 'custom/taking') return `the page takes ${thing(f.params.thing)}`;
   if (f.machine === 'custom/walking') return `the page goes to ${placeName(f.params.there)}${f.params.tool ? ` with ${thing(f.params.tool)}` : ''}`;
   return `${f.machine} ${f.transition}`;
 };
+// The world's own lines (the planner's), in words: crews and places by name, beasts by the crew they came from.
+const crewOfMember = (id) => `crew/${id.split('/')[1].replace(/\d+$/, '')}`;
+const named = (id) => {
+  if (id === 'player/page') return 'the page';
+  if (id.startsWith('crew/')) return G.one(id, 'name') || id;
+  if (id.startsWith('place/')) return placeName(id);
+  if (id.startsWith('captain/')) return G.one(id, 'name') || `the ${id.split('/')[1].replace(/^./, (c) => c.toUpperCase())}`;
+  if (id.startsWith('member/')) return `one of ${G.one(crewOfMember(id), 'name') || 'a crew'}`;
+  if (id.startsWith('fuel/')) return G.one(id, 'name') || id.split('/')[1];
+  if (id.startsWith('motive/')) return id.split('/')[1];
+  if (id.startsWith('way/')) { const [, a, b] = id.split('/'); return `the way from ${placeName('place/' + a)} to ${placeName('place/' + b)}`; }
+  return id.split('/').pop();
+};
+const worldLine = (line) => line
+  .replace(/ \((feast)\/\w+\)/g, '')
+  .replace(/ (answer|answerRound|answerRoundBack|deny|denyBack|besiege): /, ' ')
+  .replace(/\b(?:player|crew|place|captain|member|fuel|motive|way)\/[\w/]+/g, named);
+const shownLine = (line) => !/ puts together | is settled$/.test(line);
 function status() {
   const m = G.one('mercy/bell', 'state'), b = G.one('fire/burning', 'state'), s = (G.one('sky/greenstone', 'season') || '').split('/').pop();
   const mercy = m && m.startsWith('n') ? `Mercy ${m.slice(1)} of 8` : m ? `Mercy ${m}` : '';
@@ -285,7 +451,7 @@ function update(dt) {
   messageT = Math.max(0, messageT - dt);
 
   const p = prompt();
-  if (input.act && p?.go) { if (G.fire(p.f).fired) startPath(p.go); }
+  if (input.act && p?.go) { if (G.fire(p.f).fired && p.go !== 'take') startPath(p.go, p.f); }
 
   let speed = 0, run = 0;
   if (P.mode === 'walk') {
@@ -309,14 +475,14 @@ function update(dt) {
     const was = P.grounded;
     let ground = collide(dt);
     if (!ground && was && P.vel.y <= 0) { // keep her feet on a stair or a slope going down
+      // only ground keeps them: off a cliff or a gorge's wall she goes over the edge and falls (the edge sweep found her
+      // walking down faces as if they were stairs, so the snap-back, not the land, was what stopped her)
       const hit = floorBelow(P.pos.x, P.pos.y + 0.3, P.pos.z, 0.95);
-      if (hit) { P.pos.y = hit.point.y; ground = true; }
+      if (hit && Math.abs(hit.face.normal.y) > 0.6) { P.pos.y = hit.point.y; ground = true; }
     }
     P.grounded = ground;
     P.airT = ground ? 0 : P.airT + dt;
     speed = Math.hypot(P.vel.x, P.vel.z);
-    const b = lib.bounds;
-    P.pos.x = Math.min(b.x1, Math.max(b.x0, P.pos.x)); P.pos.z = Math.min(b.z1, Math.max(b.z0, P.pos.z));
 
     // Crossing into another place is the world's to allow: custom/walking fires, or she stays where she was.
     const here = G.at(), there = regionOf(P.pos);
@@ -325,43 +491,66 @@ function update(dt) {
       if (regionT > 0.12) {
         const f = G.walking(here, there);
         const r = f ? G.fire(f) : { fired: false, reason: 'no-way' };
-        if (!r.fired) { P.pos.copy(lastGood); P.vel.set(0, 0, 0); say(whyNot(here, there, r)); }
+        if (!r.fired && !P.grounded) { P.mode = 'fall'; P.fallT = 0; } // she fell where no way goes: a fall, and back
+        else if (!r.fired) { // she walked there: the land should have stopped her. Kept as a net, and counted for the tests.
+          leaks.push({ here, there, x: P.pos.x, z: P.pos.z });
+          P.pos.copy(lastGood); P.vel.set(0, 0, 0); say(whyNot(here, there, r));
+        }
         regionCand = null; regionT = 0;
       }
     } else {
       regionCand = null; regionT = 0;
       if (there === here && P.grounded) lastGood.copy(P.pos);
     }
-    if (P.pos.y < -9) { P.mode = 'fall'; P.fallT = 0; }
+    const wy = lib.waterAt(P.pos.x, P.pos.z);
+    if (P.pos.y < -9 || (wy !== null && P.pos.y < wy - 0.8)) { P.mode = 'fall'; P.fallT = 0; } // too deep: she sinks, and the fall sends her back
   } else if (P.mode === 'rope') {
     const [pt, v] = P.path.pts[0];
     const d = pt.clone().sub(P.pos), L = d.length(), stepLen = v * dt;
     if (L <= stepLen) { P.pos.copy(pt); P.path.pts.shift(); } else P.pos.addScaledVector(d, stepLen / L);
     if (P.path.rope && (P.path.kind !== 'slide' || P.path.pts.length > 1)) [P.face, P.faceV] = smoothDampAngle(P.face, Math.atan2(lib.tower.x - P.pos.x, lib.tower.z - P.pos.z), P.faceV, 0.12, dt);
     if (!P.path.pts.length) { P.mode = 'walk'; P.grounded = true; P.vel.set(0, 0, 0); lastGood.copy(P.pos); }
+  } else if (P.mode === 'fly') {
+    // the world has already moved her (the firing came first); this is the frame's part, the flight itself
+    const fp = P.path;
+    if (fp.wait > 0) fp.wait -= dt; // the jackdaw comes down to her
+    else {
+      const v = Math.min(18, 4 + Math.min(fp.s, fp.len - fp.s) * 0.9);
+      fp.s = Math.min(fp.len, fp.s + v * dt);
+      const u = fp.s / fp.len;
+      P.pos.copy(fp.curve.getPointAt(u));
+      const tan = fp.curve.getTangentAt(Math.min(0.999, u));
+      if (Math.hypot(tan.x, tan.z) > 0.2) [P.face, P.faceV] = smoothDampAngle(P.face, Math.atan2(tan.x, tan.z), P.faceV, 0.3, dt);
+      if (fp.s >= fp.len) {
+        P.mode = 'walk'; P.grounded = true; P.vel.set(0, 0, 0); lastGood.copy(P.pos);
+        carrier.phase = 'leave'; carrier.t = 0; carrier.from.copy(P.pos).setY(P.pos.y + 1.5);
+      }
+    }
   } else if (P.mode === 'fall') {
     P.fallT += dt;
     P.vel.y -= GRAVITY * dt; P.pos.addScaledVector(P.vel, dt);
     if (P.fallT > 1.3) { P.pos.copy(anchorOf(G.at())); P.vel.set(0, 0, 0); P.mode = 'walk'; P.grounded = true; lastGood.copy(P.pos); }
   }
-  if (G.version !== seen) { seen = G.version; applyLook(); }
+  if (G.version !== seen) { seen = G.version; applyLook(); applyGates(); placeCrews(); charred.visible = G.one('place/ashbridge', 'burnt') === 'status/yes'; }
+  for (const b of crewLayer.children) b.position.y = b.userData.y + Math.abs(Math.sin(time * 2.2 + b.userData.phase)) * 0.06;
 
   // the page's pose
   page.root.position.copy(P.pos);
   page.root.rotation.y = P.face;
-  page.pose(dt, { speed: P.mode === 'walk' && P.grounded ? speed : 0, run, air: P.mode === 'fall' || (P.mode === 'walk' && P.airT > 0.2), rope: P.mode === 'rope' ? P.path?.kind || 'climb' : null });
+  page.pose(dt, { speed: P.mode === 'walk' && P.grounded ? speed : 0, run, air: P.mode === 'fall' || P.mode === 'fly' || (P.mode === 'walk' && P.airT > 0.2), rope: P.mode === 'rope' ? P.path?.kind || 'climb' : null });
   const under = floorBelow(P.pos.x, P.pos.y + 0.2, P.pos.z, 30);
-  blob.visible = !!under && P.mode !== 'fall';
+  blob.visible = !!under && P.mode !== 'fall' && P.mode !== 'fly';
   if (under) { blob.position.set(P.pos.x, under.point.y + 0.03, P.pos.z); blob.scale.setScalar(Math.max(0.3, 1 - (P.pos.y - under.point.y) / 6)); }
 
   // below ground the stacks are dark; her lantern, if the world says she holds one, carries a little light
   const s = lib.stacks;
   const inside = P.pos.x > s.x0 - 0.5 && P.pos.x < s.x1 + 0.5 && P.pos.z > s.z0 - 0.5 && P.pos.z < s.z1 + 0.5;
-  const dark = inside ? Math.min(1, Math.max(0, -P.pos.y / 2.2)) : 0;
+  const reg = regionOf(P.pos), below = !inside && world.places[reg]?.level === 'level/below';
+  const dark = inside ? Math.min(1, Math.max(0, -P.pos.y / 2.2)) : below ? (reg === 'place/pollard' ? 0.75 : Math.min(1, Math.max(0, (lib.height(P.pos.x, P.pos.z) - P.pos.y) / 2.2))) : 0;
   const lit = G.holds('tool/lantern');
   scene.fog.color.copy(horizon).lerp(DARK, dark);
-  scene.fog.near = 26 * (1 - dark) + 0.5 * dark;
-  scene.fog.far = 95 * (1 - dark) + (lit ? 13 : 5) * dark;
+  scene.fog.near = SIGHT[0] * (1 - dark) + 0.5 * dark;
+  scene.fog.far = SIGHT[1] * (1 - dark) + (lit ? 13 : 5) * dark;
   hemi.intensity = 1.7 * (1 - 0.85 * dark); sun.intensity = 2.3 * (1 - dark);
   lantern.intensity = lit ? 5 * dark : 0;
   lantern.position.set(P.pos.x, P.pos.y + 1.2, P.pos.z);
@@ -375,6 +564,25 @@ function update(dt) {
     buzzard.head.rotation.y = Math.sin(time * 0.6) * 0.7;
     const near = Math.hypot(P.pos.x - buzzard.g.position.x, P.pos.z - buzzard.g.position.z);
     buzzard.g.scale.setScalar(near < 6 ? 1.12 : 1); // it puffs up when you come close
+  }
+  if (carrier.phase !== 'gone') {
+    carrier.t += dt;
+    const g = carrier.g, flap = (rate, amp) => carrier.wings.forEach((w) => (w.pivot.rotation.z = w.s * Math.sin(time * rate) * amp));
+    if (carrier.phase === 'pick') { // down to her, then she's held
+      const k = Math.min(1, carrier.t / 0.9), e = k * k * (3 - 2 * k);
+      g.position.lerpVectors(carrier.from, P.pos.clone().setY(P.pos.y + 1.55), e);
+      g.lookAt(P.pos.x, g.position.y - 0.5 * (1 - e), P.pos.z + 0.001);
+      flap(16, 0.7);
+      if (P.mode === 'fly' && P.path.wait <= 0) carrier.phase = 'carry';
+    } else if (carrier.phase === 'carry') {
+      g.position.copy(P.pos).setY(P.pos.y + 1.55);
+      g.rotation.set(0, P.face, 0);
+      flap(P.path && P.path.s < 6 ? 14 : 7, 0.55);
+    } else if (carrier.phase === 'leave') { // up and away home
+      g.position.copy(carrier.from).add(new THREE.Vector3(Math.sin(P.face) * carrier.t * 9, carrier.t * 6, Math.cos(P.face) * carrier.t * 9));
+      flap(12, 0.6);
+      if (carrier.t > 2.5) { carrier.phase = 'gone'; g.visible = false; }
+    }
   }
   for (const d of daws) {
     d.a += d.v * dt;
@@ -395,9 +603,15 @@ function update(dt) {
 
   // the camera: a boom behind and above, eased behind her when she moves and the stick is left alone
   if (P.mode === 'walk' && speed > 0.5 && C.lookT > 1) C.yaw += angleTo(C.yaw, P.face + Math.PI) * Math.min(1, dt * 1.4 * Math.min(1, speed / WALK));
+  if (P.mode === 'fly' && C.lookT > 1) C.yaw += angleTo(C.yaw, P.face + Math.PI) * Math.min(1, dt * 0.9);
   const dist = P.mode === 'rope' ? 8.5 : C.dist, pitch = P.mode === 'rope' ? 0.12 : C.pitch;
   target.set(P.pos.x, P.pos.y + 1.0, P.pos.z);
   want.set(target.x + Math.sin(C.yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(C.yaw) * Math.cos(pitch) * dist);
+  if (P.mode === 'fly') { // carried: behind and above the jackdaw, looking at the land ahead and below, as high as she is
+    const a = Math.min(1, Math.max(0, (P.pos.y - lib.height(P.pos.x, P.pos.z) - 3) / 12)), fx = Math.sin(P.face), fz = Math.cos(P.face);
+    target.lerp(skyLook.set(P.pos.x + fx * 9, P.pos.y - 12, P.pos.z + fz * 9), a);
+    want.lerp(skyEye.set(P.pos.x - fx * 8, P.pos.y + 9, P.pos.z - fz * 8), a);
+  }
   const g = floorBelow(want.x, want.y + 3, want.z, 40);
   if (g && want.y < g.point.y + 0.5 && !(dark > 0)) want.y = g.point.y + 0.5;
   ['x', 'y', 'z'].forEach((a, i) => { [C.pos[a], C.v[i]] = smoothDamp(C.pos[a], want[a], C.v[i], 0.1, dt); });
@@ -417,10 +631,12 @@ function update(dt) {
   $('status').textContent = status();
   $('log').textContent = `the world's log: ${G.startLength} + ${G.log.length} firings`;
   const now = performance.now();
-  $('chron').replaceChildren(...G.heard.filter((h) => now - h.at < 8000).slice(-4).map((h) => {
+  const lines = [...G.heard.map((h) => ({ text: chronicle(h.f), at: h.at })), ...G.told.filter((t) => shownLine(t.line)).map((t) => ({ text: worldLine(t.line), at: t.at + 1 }))]
+    .filter((x) => now - x.at < 9000).sort((a, b) => a.at - b.at).slice(-5);
+  $('chron').replaceChildren(...lines.map((x) => {
     const el = document.createElement('div');
-    el.textContent = chronicle(h.f);
-    el.style.opacity = String(Math.min(1, (8000 - (now - h.at)) / 1500));
+    el.textContent = x.text;
+    el.style.opacity = String(Math.min(1, (9000 - (now - x.at)) / 1500));
     return el;
   }));
   $('act').hidden = input.mode !== 'touch';
@@ -438,7 +654,7 @@ $('act').addEventListener('touchstart', (e) => { e.preventDefault(); input.press
 $('act').addEventListener('click', () => input.pressAct());
 $('from').textContent = FROM === 'start'
   ? "The story's first moment: the page holds nothing yet."
-  : 'Just after the hedge folk plait the rope: the page holds the rope, a lantern and the hazel pole.';
+  : 'Just after the hedge folk plait the rope: the page holds the rope, a lantern, the hazel pole and the coracle.';
 
 let started = Q.has('play'), last = performance.now();
 const title = $('title');
@@ -460,7 +676,11 @@ requestAnimationFrame(frame);
 
 // For tests: a fixed-step world, a way to steer in world directions, and the state.
 window.__gs = {
-  P, lib, G, world,
+  P, C, lib, G, world, crewLayer, charred, leaks, gateGroups, regionOf, camera, scene, R, flights, carrier, CLEAR,
+  /** How fogged a point looks from an eye, by the same sum the shader does (weather.js), with the haze as it is now. */
+  fog(eye, p) { return fogAmount(eye, p, { haze: [scene.fog.near, scene.fog.far] }); },
+  get crews() { return Object.fromEntries(CREWS.map((c) => [c, { at: G.one(c, 'at'), loyal: G.loyal(c).length, drawn: crewLayer.children.filter((b) => b.userData.crew === c).length }])); },
+  get chronicle() { return [...$('chron').children].map((e) => e.textContent); },
   get place() { return G.at(); },
   get prompt() { return prompt(); },
   get message() { return messageT > 0 ? message : ''; },
@@ -468,5 +688,23 @@ window.__gs = {
   drive(x, z, run = false) { override = x || z ? { x, z, run } : null; },
   act() { input.pressAct(); },
   teleport(x, y, z) { P.pos.set(x, y, z); P.vel.set(0, 0, 0); P.mode = 'walk'; P.grounded = true; lastGood.copy(P.pos); },
+  // Tests only: stand her at a point and tell the world she is in the place there, as if she had walked in. Not a
+  // firing: nothing is logged or saved, and a reload forgets it. The edge sweep (claude-memory, tools/greenstone/test/
+  // edges.cjs) uses it to start a walk on either side of every border.
+  stand(x, y, z) {
+    this.teleport(x, y, z);
+    const p = regionOf(P.pos), k = 'player/page\u0000at', old = G.w.facts.get(k) || [{}];
+    if (p) { G.w.facts.set(k, [{ ...old[0], node: p }]); G.version++; G._may.clear(); }
+    return p;
+  },
   start() { begin(); },
+  // For viewsheds: stand the camera at an eye and look at a point, with the world's own light and fog.
+  look(eye, at, fov = 58) {
+    camera.fov = fov; camera.updateProjectionMatrix();
+    camera.position.set(eye[0], eye[1], eye[2]); camera.lookAt(at[0], at[1], at[2]);
+    sky.position.copy(camera.position); ash.position.copy(camera.position);
+    seeUpdate(camera, new THREE.Vector3(at[0], at[1], at[2]), false);
+    R.render(scene, camera, scene.fog.color);
+  },
+  THREE,
 };
