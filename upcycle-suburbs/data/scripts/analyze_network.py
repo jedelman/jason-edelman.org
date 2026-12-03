@@ -42,6 +42,30 @@ def era(y):
     return "pre-1930" if y < 1930 else "1930–45" if y < 1946 else "1946–70" if y < 1971 else "1971+"
 
 
+def parcels_at_nodes(nodes, main_ids, kd):
+    """Parcels (every kind: homes, shops, parks, schools) counted at their nearest street node."""
+    J = pd.read_csv(os.path.join(RAW, "norfolk_parcels_joined.csv"), low_memory=False)
+    J = J[J.x.notna()]
+    pnode = main_ids[kd.query(J[["x", "y"]].to_numpy())[1]]
+    return np.bincount(pnode, minlength=len(nodes))
+
+
+def reach(G, nodes, parcels_at, src, limit=SHED):
+    """For each source node: parcels reachable within `limit` feet along streets / parcels within that straight-line
+    radius."""
+    held = np.flatnonzero(parcels_at)
+    hkd = cKDTree(nodes[held])
+    out = {}
+    for k in range(0, len(src), 300):
+        chunk = src[k:k + 300]
+        D = dijkstra(G, indices=chunk, limit=limit)
+        for s, row in zip(chunk, D):
+            walk = parcels_at[np.isfinite(row)].sum()
+            crow = parcels_at[held[hkd.query_ball_point(nodes[s], limit)]].sum()
+            out[s] = walk / crow if crow else np.nan
+    return out
+
+
 def main():
     G, nodes, main_ids, segs, props, info = walk_graph()
     kd = cKDTree(nodes[main_ids])
@@ -49,14 +73,7 @@ def main():
                for f in json.load(open(os.path.join(RAW, "civic_leagues.geojson")))["features"]]
     names = [n for n, _ in leagues]
     tree = STRtree([g for _, g in leagues])
-
-    # Parcels (every kind: homes, shops, parks, schools) at their nearest street node.
-    J = pd.read_csv(os.path.join(RAW, "norfolk_parcels_joined.csv"), low_memory=False)
-    J = J[J.x.notna()]
-    pnode = main_ids[kd.query(J[["x", "y"]].to_numpy())[1]]
-    parcels_at = np.bincount(pnode, minlength=len(nodes))
-    held = np.flatnonzero(parcels_at)
-    hkd = cKDTree(nodes[held])
+    parcels_at = parcels_at_nodes(nodes, main_ids, kd)
 
     # Blocks with homes, at their nearest street node.
     b = pd.read_csv(os.path.join(RAW, "census_blocks_2020.csv"), dtype={"GEOID": str})
@@ -67,16 +84,7 @@ def main():
     b["league"] = None
     b.iloc[lid[0], b.columns.get_loc("league")] = [names[i] for i in lid[1]]
 
-    src = np.unique(b.node.to_numpy())
-    reach = {}
-    for k in range(0, len(src), 300):
-        chunk = src[k:k + 300]
-        D = dijkstra(G, indices=chunk, limit=SHED)
-        for s, row in zip(chunk, D):
-            walk = parcels_at[np.isfinite(row)].sum()
-            crow = parcels_at[held[hkd.query_ball_point(nodes[s], SHED)]].sum()
-            reach[s] = walk / crow if crow else np.nan
-    b["reach"] = b.node.map(reach)
+    b["reach"] = b.node.map(reach(G, nodes, parcels_at, np.unique(b.node.to_numpy())))
 
     # Meshedness per league on the junction graph: drop bend nodes (degree 2), so E - V counts loops only.
     deg = np.diff(G.indptr)

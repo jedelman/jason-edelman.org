@@ -68,6 +68,13 @@ def walk_graph():
             edge(p, z, segs[i].length - s)
             tees += 1
     n = len(idx)
+    # Two segments can join the same pair of nodes (a loop court, a split block). A sparse matrix would add their
+    # lengths; the walk takes the shorter, so keep the minimum. (Fixed 2026-12-03: 97 pairs had been summed.)
+    best = {}
+    for r, c, length in zip(rows, cols, lens):
+        if length < best.get((r, c), float("inf")):
+            best[(r, c)] = length
+    rows, cols, lens = [k[0] for k in best], [k[1] for k in best], list(best.values())
     G = coo_matrix((lens, (rows, cols)), shape=(n, n)).tocsr()
     nodes = np.array(list(idx.keys()), dtype=float)
     # The few small islands (a gated court, a base) are left off the main network.

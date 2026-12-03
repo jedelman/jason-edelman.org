@@ -3,7 +3,7 @@
   {
    "era": "pre-1930",
    "leagues": 10,
-   "reach_median": 0.6272606969563299,
+   "reach_median": 0.6317647058823529,
    "meshedness_median": 0.21552246970543815,
    "junctions_per_sq_mi": 237.45,
    "dead_end_share": 0.123
@@ -11,7 +11,7 @@
   {
    "era": "1930–45",
    "leagues": 10,
-   "reach_median": 0.5866466616654163,
+   "reach_median": 0.5885737772297575,
    "meshedness_median": 0.1896328118667423,
    "junctions_per_sq_mi": 135.35,
    "dead_end_share": 0.1535
@@ -19,7 +19,7 @@
   {
    "era": "1946–70",
    "leagues": 55,
-   "reach_median": 0.5178207739307535,
+   "reach_median": 0.5204301075268817,
    "meshedness_median": 0.1493212669683258,
    "junctions_per_sq_mi": 147.6,
    "dead_end_share": 0.194

@@ -114,14 +114,14 @@
   "measured_85th_mph": [
    24.0
   ],
-  "shed_jobs": 11344.0,
+  "shed_jobs": 11553.5,
   "shed_sectors": 9.0,
-  "shed_sectors_eff": 2.320757333925131,
-  "shed_opened": 37.5,
-  "shed_opened_kinds": 25.5,
-  "shed_shop_jobs": 576.5,
-  "shed_kinds": 19.5,
-  "shed_places": 33.5,
+  "shed_sectors_eff": 2.437257105136449,
+  "shed_opened": 40.0,
+  "shed_opened_kinds": 26.5,
+  "shed_shop_jobs": 691.5,
+  "shed_kinds": 21.5,
+  "shed_places": 40.0,
   "sides": {
    "left": {
     "frontage_share": 0.9085659287776708,
@@ -214,7 +214,7 @@
   "shed_opened_kinds": 84.0,
   "shed_shop_jobs": 1516.0,
   "shed_kinds": 35.0,
-  "shed_places": 85.0,
+  "shed_places": 87.0,
   "sides": {
    "left": {
     "frontage_share": 0.9417293233082706,
@@ -302,14 +302,14 @@
   "measured_85th_mph": [
    23.0
   ],
-  "shed_jobs": 263.5,
+  "shed_jobs": 264.0,
   "shed_sectors": 2.0,
-  "shed_sectors_eff": 7.471987210930193,
+  "shed_sectors_eff": 7.690620519612375,
   "shed_opened": 21.0,
   "shed_opened_kinds": 19.0,
   "shed_shop_jobs": 117.0,
   "shed_kinds": 14.5,
-  "shed_places": 20.5,
+  "shed_places": 21.0,
   "sides": {
    "left": {
     "frontage_share": 0.8635743519781719,
@@ -488,8 +488,8 @@
   "ped_deaths_2016_2025": 7,
   "ped_crashes_per_mile_year": 2.776630145734819,
   "measured_85th_mph": [],
-  "shed_jobs": 1340.5,
-  "shed_sectors": 5.5,
+  "shed_jobs": 1367.0,
+  "shed_sectors": 6.0,
   "shed_sectors_eff": 5.390822924182696,
   "shed_opened": 63.0,
   "shed_opened_kinds": 43.0,
