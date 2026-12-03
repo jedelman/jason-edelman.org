@@ -1,4 +1,4 @@
-# Greenstone in 3D: the Library, a first slice
+# Greenstone in 3D
 
 Open `index.html` from a web server (`python3 -m http.server`, then `/greenstone/3d/`). The 2D game is still at
 `/greenstone/`.
@@ -71,6 +71,33 @@ Those firings join the log, so the save replays the world's turns too.
   the nettle rope."
 - **The chronicle tells the world's turn in words:** "the holme crew burns Heronsholme (reeds): it stopped paying",
   "one of the culvert crew (conformity) leaves the culvert crew and leaves too, for the Library".
+
+## The whole lattice, and no invisible walls (step 3, 2026-12-02)
+
+Jason: "In general we shouldn't be using invisible walls! What do you say to a full world render? We could screenshot
+the viewsheds from significant points and see if they tell the story weyre trying to tell"
+
+- **Every place on the lattice is built** (`js/land.js`; `js/kit.js` holds the lattice's measure and the Builder both
+  files use). One height field covers the 16 by 8 cells; places that a way joins are smoothed into each other, and a
+  border with no way keeps a step.
+- **The ground agrees with the ways.** Each border between neighbouring places is drawn from the way across it: no way
+  is a barrier you can see (a cliff, the gorge, a hedge's face, a thicket, the dyke, a wall); a way that needs a tool
+  is that tool's obstacle (the bank and the gorge for the pole, a cliff for the rope, water for the coracle); a sealed
+  way is a gate drawn only while the world says it is shut (brambles for the billhook, the culvert's grate for the
+  mattock, fire at the Burning's edge, the granary's doors). `lib.agreement` checks all 39 borders against the facts.
+- **Four ways join places the lattice keeps apart,** and each is carried by something built: the mill lane through the
+  Long Hedge, the chalk arch over the Holloway, the bramble cut through the hedge, the causeway over the Carr.
+- **The places below** (the culvert, the Underhedge, the barrow halls, the Delvings, the Springhead, the pollard's
+  hollow) are rooms with their doors where their ways are.
+- **Nothing unseen holds her in.** The bounds clamp and the trunk's felt guards are gone. Where she crosses into a
+  place no way reaches, she is either falling (and the fall brings her back) or the land failed to stop her: then a
+  snap-back still catches her, but it is counted, and `test/edges.cjs` in claude-memory walks at every closed border
+  and every edge cell, both ways, and fails on any. 252 of 252 walks end against land. The world's edge is a wooded
+  bank, steeper than walking, rolling away as downs.
+- **Clear weather by default.** The design lists "fog shortens sight" among the weathers and asks for "world-scale
+  landmarks", so sight runs to 260 paces; `?fog` shows the weather (26 to 95). The viewsheds
+  (`tools/greenstone/viewsheds.cjs` in claude-memory) render 24 eyes through the game's own camera and test the
+  sightlines the design implies: 15 of 25 hold in clear weather, 8 in fog.
 
 
 

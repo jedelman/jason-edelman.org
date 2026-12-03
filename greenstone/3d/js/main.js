@@ -33,7 +33,10 @@ const canvas = document.getElementById('view');
 const R = new N64Renderer(canvas);
 const scene = new THREE.Scene();
 const horizon = new THREE.Color(0xd6cfae), zenith = new THREE.Color(0x7d9cc4);
-scene.fog = new THREE.Fog(horizon.clone(), 26, 95);
+// Clear weather by default, so the world-scale landmarks carry (design: "a Dark Souls megafortress layout, with
+// world-scale landmarks"); fog is one of the weathers ("fog shortens sight"), and ?fog shows it.
+const SIGHT = new URLSearchParams(location.search).has('fog') ? [26, 95] : [60, 260];
+scene.fog = new THREE.Fog(horizon.clone(), SIGHT[0], SIGHT[1]);
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 500);
 const input = new Input(canvas);
 
@@ -81,9 +84,20 @@ applyLook();
 // ---------------------------------------------------------------- the Library
 const tex = makeTextures();
 const lam = (map) => seeThrough(n64ify(new THREE.MeshLambertMaterial({ map, vertexColors: true })));
-const mats = { stone: lam(tex.stone), flag: lam(tex.flag), grass: lam(tex.grass), leaf: lam(tex.leaf), wood: lam(tex.wood), books: lam(tex.books), slate: lam(tex.slate) };
+const mats = { stone: lam(tex.stone), flag: lam(tex.flag), grass: lam(tex.grass), leaf: lam(tex.leaf), wood: lam(tex.wood), books: lam(tex.books), slate: lam(tex.slate),
+  water: new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.82, depthWrite: false }),
+  ember: new THREE.MeshBasicMaterial({ vertexColors: true }),
+  smoke: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }) };
 const lib = buildLibrary(world, mats, { season: G.one('sky/greenstone', 'season') });
 for (const m of lib.meshes) scene.add(m);
+// The land's gates: brambles, the fire's edge, the culvert's grate, the granary's doors. Each is drawn and felt only
+// while the world says its way isn't passable, so what stops her is always something she can see.
+const gateGroups = lib.landGates.map((g) => { const grp = new THREE.Group(); for (const m of g.meshes) grp.add(m); scene.add(grp); return { ...g, grp, shut: true }; });
+const colliders = () => [lib.bvh, ...gateGroups.filter((g) => g.shut && g.bvh).map((g) => g.bvh)];
+function applyGates() {
+  for (const g of gateGroups) { g.shut = G.one(g.way, 'passable') !== 'status/yes'; g.grp.visible = g.shut; }
+}
+applyGates();
 
 // ---------------------------------------------------------------- the hearth's fire, the rope, jackdaws
 const fire = new THREE.Group();
@@ -156,7 +170,8 @@ function placeCrews() {
     if (!a) continue;
     G.loyal(crew).forEach((m, i, all) => {
       const t = (i / all.length) * Math.PI * 2 + ci, r = 2.6 + (i % 2) * 0.6, x = a.x + Math.cos(t) * r, z = a.z + Math.sin(t) * r;
-      const b = beast(i); b.position.set(x, lib.height(x, z), z); b.rotation.y = Math.atan2(a.x - x, a.z - z) + Math.PI; b.userData = { member: m, crew, phase: i * 1.7 };
+      const hit = floorBelow(x, a.y + 2, z, 6), y = hit ? hit.point.y : a.y;
+      const b = beast(i); b.position.set(x, y, z); b.userData.y = y; b.rotation.y = Math.atan2(a.x - x, a.z - z) + Math.PI; Object.assign(b.userData, { member: m, crew, phase: i * 1.7 });
       crewLayer.add(b);
     });
   }
@@ -201,7 +216,7 @@ function collide(dt) {
   for (let pass = 0; pass < 2; pass++) {
     cbox.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end);
     cbox.min.addScalar(-CR); cbox.max.addScalar(CR);
-    lib.bvh.shapecast({
+    for (const bvh of colliders()) bvh.shapecast({
       intersectsBounds: (box) => box.intersectsBox(cbox),
       intersectsTriangle: (tri) => {
         const d = tri.closestPointToSegment(seg, triPt, capPt);
@@ -225,11 +240,14 @@ function collide(dt) {
 const ray = new THREE.Ray(), DOWN = new THREE.Vector3(0, -1, 0);
 function floorBelow(x, y, z, far) {
   ray.origin.set(x, y, z); ray.direction.copy(DOWN);
-  return lib.bvh.raycastFirst(ray, THREE.DoubleSide, 0, far);
+  let best = null;
+  for (const bvh of colliders()) { const h = bvh.raycastFirst(ray, THREE.DoubleSide, 0, far); if (h && (!best || h.distance < best.distance)) best = h; }
+  return best;
 }
 
 // ---------------------------------------------------------------- which place a point is, by the lattice
 function regionOf(p) {
+  for (const z of lib.zones) if (z.test(p)) return z.place || z.by(p); // rooms below, corridors, bridges
   const s = lib.stacks, L = lib.library, H = lib.holloway;
   if (p.x > s.x0 && p.x < s.x1 && p.z > s.z0 && p.z < s.z1 && p.y < -1.2) return 'place/stacks';
   if (Math.hypot(p.x - lib.tower.x, p.z - lib.tower.z) < 6 && p.y > lib.tower.top - 1.2) return 'place/tower';
@@ -275,6 +293,7 @@ const target = new THREE.Vector3(), want = new THREE.Vector3();
 const $ = (id) => document.getElementById(id);
 let placeShown = '', placeT = 0, override = null, message = '', messageT = 0;
 let regionCand = null, regionT = 0;
+const leaks = [];
 const lastGood = P.pos.clone();
 let helpMode = 'keys';
 const HELP = {
@@ -378,14 +397,14 @@ function update(dt) {
     const was = P.grounded;
     let ground = collide(dt);
     if (!ground && was && P.vel.y <= 0) { // keep her feet on a stair or a slope going down
+      // only ground keeps them: off a cliff or a gorge's wall she goes over the edge and falls (the edge sweep found her
+      // walking down faces as if they were stairs, so the snap-back, not the land, was what stopped her)
       const hit = floorBelow(P.pos.x, P.pos.y + 0.3, P.pos.z, 0.95);
-      if (hit) { P.pos.y = hit.point.y; ground = true; }
+      if (hit && Math.abs(hit.face.normal.y) > 0.6) { P.pos.y = hit.point.y; ground = true; }
     }
     P.grounded = ground;
     P.airT = ground ? 0 : P.airT + dt;
     speed = Math.hypot(P.vel.x, P.vel.z);
-    const b = lib.bounds;
-    P.pos.x = Math.min(b.x1, Math.max(b.x0, P.pos.x)); P.pos.z = Math.min(b.z1, Math.max(b.z0, P.pos.z));
 
     // Crossing into another place is the world's to allow: custom/walking fires, or she stays where she was.
     const here = G.at(), there = regionOf(P.pos);
@@ -394,14 +413,19 @@ function update(dt) {
       if (regionT > 0.12) {
         const f = G.walking(here, there);
         const r = f ? G.fire(f) : { fired: false, reason: 'no-way' };
-        if (!r.fired) { P.pos.copy(lastGood); P.vel.set(0, 0, 0); say(whyNot(here, there, r)); }
+        if (!r.fired && !P.grounded) { P.mode = 'fall'; P.fallT = 0; } // she fell where no way goes: a fall, and back
+        else if (!r.fired) { // she walked there: the land should have stopped her. Kept as a net, and counted for the tests.
+          leaks.push({ here, there, x: P.pos.x, z: P.pos.z });
+          P.pos.copy(lastGood); P.vel.set(0, 0, 0); say(whyNot(here, there, r));
+        }
         regionCand = null; regionT = 0;
       }
     } else {
       regionCand = null; regionT = 0;
       if (there === here && P.grounded) lastGood.copy(P.pos);
     }
-    if (P.pos.y < -9) { P.mode = 'fall'; P.fallT = 0; }
+    const wy = lib.waterAt(P.pos.x, P.pos.z);
+    if (P.pos.y < -9 || (wy !== null && P.pos.y < wy - 0.8)) { P.mode = 'fall'; P.fallT = 0; } // too deep: she sinks, and the fall sends her back
   } else if (P.mode === 'rope') {
     const [pt, v] = P.path.pts[0];
     const d = pt.clone().sub(P.pos), L = d.length(), stepLen = v * dt;
@@ -413,8 +437,8 @@ function update(dt) {
     P.vel.y -= GRAVITY * dt; P.pos.addScaledVector(P.vel, dt);
     if (P.fallT > 1.3) { P.pos.copy(anchorOf(G.at())); P.vel.set(0, 0, 0); P.mode = 'walk'; P.grounded = true; lastGood.copy(P.pos); }
   }
-  if (G.version !== seen) { seen = G.version; applyLook(); placeCrews(); charred.visible = G.one('place/ashbridge', 'burnt') === 'status/yes'; }
-  for (const b of crewLayer.children) b.position.y = lib.height(b.position.x, b.position.z) + Math.abs(Math.sin(time * 2.2 + b.userData.phase)) * 0.06;
+  if (G.version !== seen) { seen = G.version; applyLook(); applyGates(); placeCrews(); charred.visible = G.one('place/ashbridge', 'burnt') === 'status/yes'; }
+  for (const b of crewLayer.children) b.position.y = b.userData.y + Math.abs(Math.sin(time * 2.2 + b.userData.phase)) * 0.06;
 
   // the page's pose
   page.root.position.copy(P.pos);
@@ -427,11 +451,12 @@ function update(dt) {
   // below ground the stacks are dark; her lantern, if the world says she holds one, carries a little light
   const s = lib.stacks;
   const inside = P.pos.x > s.x0 - 0.5 && P.pos.x < s.x1 + 0.5 && P.pos.z > s.z0 - 0.5 && P.pos.z < s.z1 + 0.5;
-  const dark = inside ? Math.min(1, Math.max(0, -P.pos.y / 2.2)) : 0;
+  const reg = regionOf(P.pos), below = !inside && world.places[reg]?.level === 'level/below';
+  const dark = inside ? Math.min(1, Math.max(0, -P.pos.y / 2.2)) : below ? (reg === 'place/pollard' ? 0.75 : Math.min(1, Math.max(0, (lib.height(P.pos.x, P.pos.z) - P.pos.y) / 2.2))) : 0;
   const lit = G.holds('tool/lantern');
   scene.fog.color.copy(horizon).lerp(DARK, dark);
-  scene.fog.near = 26 * (1 - dark) + 0.5 * dark;
-  scene.fog.far = 95 * (1 - dark) + (lit ? 13 : 5) * dark;
+  scene.fog.near = SIGHT[0] * (1 - dark) + 0.5 * dark;
+  scene.fog.far = SIGHT[1] * (1 - dark) + (lit ? 13 : 5) * dark;
   hemi.intensity = 1.7 * (1 - 0.85 * dark); sun.intensity = 2.3 * (1 - dark);
   lantern.intensity = lit ? 5 * dark : 0;
   lantern.position.set(P.pos.x, P.pos.y + 1.2, P.pos.z);
@@ -532,7 +557,7 @@ requestAnimationFrame(frame);
 
 // For tests: a fixed-step world, a way to steer in world directions, and the state.
 window.__gs = {
-  P, C, lib, G, world, crewLayer, charred,
+  P, C, lib, G, world, crewLayer, charred, leaks, gateGroups, regionOf, camera, scene, R,
   get crews() { return Object.fromEntries(CREWS.map((c) => [c, { at: G.one(c, 'at'), loyal: G.loyal(c).length, drawn: crewLayer.children.filter((b) => b.userData.crew === c).length }])); },
   get chronicle() { return [...$('chron').children].map((e) => e.textContent); },
   get place() { return G.at(); },
@@ -542,5 +567,23 @@ window.__gs = {
   drive(x, z, run = false) { override = x || z ? { x, z, run } : null; },
   act() { input.pressAct(); },
   teleport(x, y, z) { P.pos.set(x, y, z); P.vel.set(0, 0, 0); P.mode = 'walk'; P.grounded = true; lastGood.copy(P.pos); },
+  // Tests only: stand her at a point and tell the world she is in the place there, as if she had walked in. Not a
+  // firing: nothing is logged or saved, and a reload forgets it. The edge sweep (claude-memory, tools/greenstone/test/
+  // edges.cjs) uses it to start a walk on either side of every border.
+  stand(x, y, z) {
+    this.teleport(x, y, z);
+    const p = regionOf(P.pos), k = 'player/page\u0000at', old = G.w.facts.get(k) || [{}];
+    if (p) { G.w.facts.set(k, [{ ...old[0], node: p }]); G.version++; G._may.clear(); }
+    return p;
+  },
   start() { begin(); },
+  // For viewsheds: stand the camera at an eye and look at a point, with the world's own light and fog.
+  look(eye, at, fov = 58) {
+    camera.fov = fov; camera.updateProjectionMatrix();
+    camera.position.set(eye[0], eye[1], eye[2]); camera.lookAt(at[0], at[1], at[2]);
+    sky.position.copy(camera.position); ash.position.copy(camera.position);
+    seeUpdate(camera, new THREE.Vector3(at[0], at[1], at[2]), false);
+    R.render(scene, camera, scene.fog.color);
+  },
+  THREE,
 };
