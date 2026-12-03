@@ -9,6 +9,8 @@
   - Census tract and block group outlines for Norfolk (TIGERweb, ACS 2023 vintage).
   - Norfolk's shared scooter and e-bike trips (Lime, data.norfolk.gov wqxq-hhe6), start tract to end tract, through
     November 2026: `python3 data/scripts/fetch_behavior.py lime` fetches only these.
+  - CTPP 2017-2021 flows, Norfolk home tract to work tract, by means of transportation and by vehicles available
+    (`python3 data/scripts/fetch_behavior.py ctpp`; needs a free API key, see ctpp()).
 
 Writes data/raw/ (gitignored).
 
@@ -21,6 +23,7 @@ import json
 import os
 import sys
 import urllib.parse
+import urllib.request
 
 from fetch_norfolk import RAW, arcgis, get
 
@@ -60,9 +63,43 @@ def lime():
           f"a mile or less {sum(n.get('short', 0) for n in rows.values())}")
 
 
+def ctpp():
+    """CTPP 2017-2021 (ACS special tabulation) flows from every Norfolk home tract to its work tract: B302103, means of
+    transportation (18 lines), and B303202, vehicles available (6) by means (11). The API needs a free key from
+    ctppdata.transportation.org (Manage API Keys), sent as the x-api-key header; in a Claude Code session the proxy
+    adds it, elsewhere set CTPP_API_KEY."""
+    url = "https://ctppdata.transportation.org/api/data/2021"
+    key = os.environ.get("CTPP_API_KEY", "proxy-injected")
+    num = lambda v: int(str(v).replace(",", "").replace("+/-", "") or 0)
+    for table in ("B302103", "B303202"):
+        body = json.dumps({"get": f"group({table})", "for": "tract:*", "in": "state:51 county:710",
+                           "d-for": "tract:*", "d-in": "state:51 county:710"}).encode()
+        rows, page = [], 1
+        while True:
+            req = urllib.request.Request(f"{url}?page={page}&size=1000&exclude_null=true", data=body, method="POST",
+                                         headers={"Content-Type": "application/json", "x-api-key": key})
+            with urllib.request.urlopen(req, timeout=300) as r:
+                d = json.loads(r.read())
+            rows += d["data"]
+            if page * 1000 >= d["total"]:
+                break
+            page += 1
+        cols = sorted({k for r in rows for k in r if k.startswith(table.lower() + "_")},
+                      key=lambda k: (k.split("_")[1][0], int(k.split("_")[1][1:])))
+        with open(os.path.join(RAW, f"ctpp_{table.lower()}_tract.csv"), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["home_tract", "work_tract", "work_name"] + cols)
+            for r in rows:
+                w.writerow([r["origin_geoid"][-11:], r["destination_geoid"][-11:], r["destination_name"]]
+                           + [num(r.get(c, 0)) for c in cols])
+        print(f"ctpp {table}: {len(rows)} flows from Norfolk tracts (API total {d['total']})")
+
+
 def main():
     if sys.argv[1:] == ["lime"]:
         return lime()
+    if sys.argv[1:] == ["ctpp"]:
+        return ctpp()
     acs("b08141", {"tract": "1400000US"})
     acs("b08301", {"tract": "1400000US", "bg": "1500000US"})
 
