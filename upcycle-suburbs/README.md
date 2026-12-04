@@ -159,12 +159,13 @@ the question"), then what each home is turned toward, priced (his "exposure in t
   near Military Circle's, which is Poplar Hall). The shops part: commercial ground 33% enclosed near Ghent's corner, 8%
   near both Wards Corner's and Military Circle's. By civic league, Wards Corner's residential ground is 49% enclosed
   with 3.1 parcels' faces; Ghent's 58% and 3.6.
-- **Terrain and exposure** (single-family sales since 2020, n = 15,175; within civic leagues; 90% intervals from
-  resampling leagues). Per doubling of distance, citywide: water about −5%, fast road about +3%. Facing (front =
-  toward the addressed street): fronting a fast road −8.6% [−11.6, −5.8]; backing onto water within 400 ft +6.7%
-  [+3.5, +9.6], facing it +1.4% [−0.6, +3.5]. The signed exposure sum (six sources, in front and behind) gets the
-  directions right but predicts no better than two distances: out of sample, within leagues, 74.0% → 74.3–74.4%;
-  across leagues, distance 61.3%, exposure 60.5%, house alone 59.0%. The neighbourhood itself is the big step.
+- **Terrain and exposure** (single-family sales since 2020, n = 15,175, of which 15,128 have a front to face; within
+  civic leagues; 90% intervals from resampling leagues). Per doubling of distance, citywide: water about −5%, fast
+  road about +3%. Facing (front = toward the addressed street): fronting a fast road −8.6% [−11.6, −5.8]; backing onto
+  water within 400 ft +6.7% [+3.5, +9.6], facing it +1.4% [−0.6, +3.5]. The signed exposure sum (six sources, in front
+  and behind) gets the directions right but predicts no better than two distances: out of sample, within leagues,
+  74.0% → 74.3–74.4%; across leagues, distance 61.3%, exposure 60.5%, house alone 59.0%. The neighbourhood itself is
+  the big step.
 - **Three corners.** Ghent's corner is a peak (shops $2.5M/acre near it), Military Circle's a pit ($1.0M at the
   corner, $1.5M 2,000–3,000 ft out), Wards Corner between. Within 2,000 ft of Granby and Little Creek no home is
   assessed at $600k+; 4,000–8,000 ft out, 6–8% are.
