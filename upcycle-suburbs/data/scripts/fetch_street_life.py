@@ -1,15 +1,19 @@
 """Fetch what a walk along a street passes: building footprints, parking lots, driveways, sidewalks, pavement and
 traffic signals from the city's utilities base map, plus crashes, speed studies and new business licenses from its
-open-data portal, and shops, services and service roads from OpenStreetMap. Writes data/raw/ (gitignored). Business
+open-data portal, shops, services and service roads from OpenStreetMap, and the Census Bureau's water areas (TIGER
+area hydrography) around the city. Writes data/raw/ (gitignored). Business
 owners' names and mailing addresses are dropped at fetch time and never written.
 
-    python3 data/scripts/fetch_street_life.py            # or name some: pavement signals tables
+    python3 data/scripts/fetch_street_life.py            # or name some: pavement signals water tables
 """
 import csv
 import io
 import json
 import os
 import urllib.parse
+
+from shapely.geometry import shape
+from shapely.ops import unary_union
 
 from fetch_norfolk import GIS, LAYERS, RAW, arcgis, get
 
@@ -23,6 +27,9 @@ GEO = {
     "pavement": (f"{LAND}/20", "OBJECTID", 25),  # the "Road" layer: curb-to-curb pavement, dissolved, so big
     "signals": (f"{GIS}/Transportation_Group_OpenData/MapServer/0", "OBJECTID,UNITTYPE,LOC,SERVSTAT", 2000),
 }
+# Rivers, bays, lakes and ponds (TIGER area hydrography, current vintage). The layer is national, so fetch what touches
+# the city's census tracts' bounding box.
+HYDRO = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Hydro/MapServer/1"
 SODA = "https://data.norfolk.gov/resource"
 CRASH_COLS = ["document_number", "datetime", "route_or_street_name", "crash_severity", "number_of_fatalities",
               "number_of_pedestrian_fatalities", "number_of_pedestrians_injured", "pedestrian_involved",
@@ -56,6 +63,13 @@ def main(only=None):
         with open(os.path.join(RAW, f"{name}.geojson"), "w") as f:
             json.dump(fc, f)
         print(f"{name}: {len(fc['features'])}")
+    if not only or "water" in only:
+        tracts = json.load(open(os.path.join(RAW, "census_tracts.geojson")))["features"]   # fetch_behavior.py
+        bbox = unary_union([shape(t["geometry"]) for t in tracts]).bounds
+        fc = arcgis(HYDRO, "NAME,MTFCC,AREAWATER", True, page=500, bbox=bbox)
+        with open(os.path.join(RAW, "hydro_area.geojson"), "w") as f:
+            json.dump(fc, f)
+        print(f"hydro_area: {len(fc['features'])}")
     if only and "tables" not in only:
         return
     soda("w6gf-9gws", CRASH_COLS, "crashes.csv")

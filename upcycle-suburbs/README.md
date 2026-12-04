@@ -134,6 +134,43 @@ In brackets: without the five tracts beside Old Dominion and Norfolk State.
 - Behavioral data inventory (checked 2026-12-03, on the page): HRT stop boardings and VDOT counter files need a
   request; Strava Metro is licensed to agencies only.
 
+## Study 4: the connectedness of human spaces (draft)
+
+The ground between the buildings, measured the way it's felt (Jason: "the connectedness of human spaces I think is
+the question"), then what each home is turned toward, priced (his "exposure in the winemaking sense"). Page:
+`study-4/index.html` (reads `spaces.json`, `exposure.json`, `rooms-*.png`).
+
+- **Puddles or a sea.** Parking lots, gaps of 10 ft or less closed, in the 101 civic leagues of 50+ acres. Ghent
+  Neighborhood League has 10.5% of its ground in parking, Military Circle 50.6%; buildings cover 24.9% and 20.3%. The
+  lot a parked car sits in (area-weighted mean lot): 1.3 acres against 19.9. Military Circle's largest lot (34.8
+  acres) is about every lot in Ghent put together (35.5). Share and lot size rank together (Spearman 0.58), and not in
+  step.
+- **Rooms** (isovists: rays every degree to 300 ft from open ground on a 10-ft grid, footprints as walls, water
+  excluded; enclosed when half the view meets a building within 100 ft; rooms join at 8 neighbours). Ghent: 44% of open
+  ground enclosed, largest room 57.5 acres, 705 parcels facing into it. Military Circle: 6%, 0.9 acre, 3 parcels. From
+  a parking space to the nearest building, median 36 ft against 103. The contrast holds at 75/100/150 ft and
+  40/50/60%; Ghent's largest room swings widely (it sits near where its rooms join up).
+- **Variety** (effective number of faces within 100 ft at enclosed spots, Hill order 1). By parcel: Ghent 3.2,
+  Wards Corner 3.1, Military Circle 1.0. By decade, Wards Corner drops to Military Circle's 1.0. Jason's eye puts Wards
+  Corner's neighbourhoods with Ghent, so age isn't the felt measure. Gating rooms on variety fragments them: weight,
+  don't gate.
+- **Wards Corner has both** (4,000-ft windows on three corners; streets take their nearest frontage's zoning). Around
+  all three corners the houses are rooms (residential ground 72% enclosed near Ghent's, 45% near Wards Corner's, 54%
+  near Military Circle's, which is Poplar Hall). The shops part: commercial ground 33% enclosed near Ghent's corner, 8%
+  near both Wards Corner's and Military Circle's. By civic league, Wards Corner's residential ground is 49% enclosed
+  with 3.1 parcels' faces; Ghent's 58% and 3.6.
+- **Terrain and exposure** (single-family sales since 2020, n = 15,175; within civic leagues; 90% intervals from
+  resampling leagues). Per doubling of distance, citywide: water about −5%, fast road about +3%. Facing (front =
+  toward the addressed street): fronting a fast road −8.6% [−11.6, −5.8]; backing onto water within 400 ft +6.7%
+  [+3.5, +9.6], facing it +1.4% [−0.6, +3.5]. The signed exposure sum (six sources, in front and behind) gets the
+  directions right but predicts no better than two distances: out of sample, within leagues, 74.0% → 74.3–74.4%;
+  across leagues, distance 61.3%, exposure 60.5%, house alone 59.0%. The neighbourhood itself is the big step.
+- **Three corners.** Ghent's corner is a peak (shops $2.5M/acre near it), Military Circle's a pit ($1.0M at the
+  corner, $1.5M 2,000–3,000 ft out), Wards Corner between. Within 2,000 ft of Granby and Little Creek no home is
+  assessed at $600k+; 4,000–8,000 ft out, 6–8% are.
+- Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
+  Colonial Place's enclosure goes from 39% to 57%; Ghent's largest room holds.
+
 ## Data
 
 ```
@@ -157,6 +194,9 @@ python3 data/scripts/fetch_behavior.py    # ACS B08141/B08301, LODES OD 2023, tr
 python3 data/scripts/analyze_topology.py  # norfolk_topology_tracts.csv, norfolk_topology.json, study-3/topology.json
 python3 data/scripts/fetch_behavior.py ctpp  # CTPP 2017-2021 tract flows, B302103 and B303202 (free key: CTPP_API_KEY)
 python3 data/scripts/analyze_walkflows.py # borders by kind, walk shares: norfolk_walkflows.json, *_pairs.csv, study-3/walkflows.json
+python3 data/scripts/fetch_street_life.py water  # Census TIGER area hydrography around the city: raw/hydro_area.geojson
+python3 data/scripts/analyze_spaces.py    # parking seas, rooms, faces (~7 min): norfolk_spaces.json, *_parking_leagues.csv, study-4/
+python3 data/scripts/analyze_exposure.py  # distance, facing, exposure, terrain (~2 min): norfolk_exposure.json, study-4/exposure.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
@@ -184,3 +224,6 @@ it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postw
 6. The qualitative side: Study 3 began it with behavioral proxies and CTPP walk flows (the barrier test came out
    inconclusive). Next: counts of people at crossings, HRT stop boardings (by request), and asking the city whether it
    still has Strava Metro.
+7. After Study 4: heights and ground elevation from LiDAR (USGS 3DEP), the vertical part of the normal and the flood
+   it faces; faces per 100 ft along Study 2's walks; hours of business (a Times Square is defined by time); variety as
+   a weight on rooms.
