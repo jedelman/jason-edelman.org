@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walk Into a Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: Study 4's rooms, stood in; a research companion for one reader, plain and exact
+   IDEA a wireframe map of the spaces you move through, the way a game's automap draws tunnels: walls as lines,
+     floors by what they are, and a person you can put down anywhere to see the room they're in
+   PICTURE the scene itself, large: the three corners from 2025 LiDAR, walls to their real heights
+   COLOUR the scene is night-dark in both themes (it is a map drawn in light); Study 4's room blues, its parking grey,
+     its orange for the person; text bands follow the theme
+   TYPE Public Sans 800 + Public Sans */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:68ch}
+.crumb{font-size:14px;color:var(--mute);margin:0 0 14px}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal}
+tr.gap td{border-top:2px solid var(--rule)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+/* the scene: always night */
+.night{background:#0b0e12;color:#e3e7eb;padding:clamp(14px,2.4vw,28px) max(5vw,16px) clamp(18px,3vw,36px)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 auto 10px;max-width:1240px}
+.ctl span.l{font-size:13px;color:#98a1ab;margin-right:6px}
+.seg{display:inline-flex;border:1px solid #2f3640;border-radius:5px;overflow:hidden}
+.seg button{font:600 14px "Public Sans",system-ui,sans-serif;color:#b9c1ca;background:#12161b;border:0;border-left:1px solid #2f3640;padding:9px 13px;min-height:40px;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:#e3e7eb;color:#0b0e12}
+.seg button:focus-visible,label.tg:focus-within{outline:2px solid #f07a3c;outline-offset:2px}
+label.tg{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:#b9c1ca;cursor:pointer;min-height:40px}
+label.tg input{width:18px;height:18px;accent-color:#f07a3c}
+#scene{position:relative;max-width:1240px;margin:0 auto;height:min(74vh,780px);min-height:440px;border:1px solid #1f252c;border-radius:6px;overflow:hidden;background:#0b0e12}
+#scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#scene.drag canvas{cursor:grabbing}
+.hud{position:absolute;left:12px;bottom:12px;background:rgb(11 14 18 / .86);border:1px solid #2a3038;border-radius:6px;padding:10px 13px;font-size:14px;line-height:1.45;max-width:min(330px,calc(100% - 24px));pointer-events:none}
+.hud b{color:#fff}.hud .k{color:#98a1ab}
+.hud .big{font-size:22px;font-weight:800;letter-spacing:-.01em;color:#fff;display:block;line-height:1.15;margin-bottom:2px}
+.help{position:absolute;right:12px;top:12px;font-size:13px;color:#98a1ab;background:rgb(11 14 18 / .8);border-radius:5px;padding:6px 9px;pointer-events:none;max-width:260px;text-align:right}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#98a1ab;font-size:15px;pointer-events:none}
+.loading[hidden],.hud[hidden]{display:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#a9b2bc;margin:10px auto 0;max-width:1240px;align-items:center}
+.key i{display:inline-block;width:16px;height:10px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.key i.ln{height:0;border-top:2px solid;border-radius:0;width:18px}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.help{display:none}#scene{height:66vh;min-height:400px}.hud{font-size:12.5px;line-height:1.35;padding:7px 9px;left:8px;right:8px;bottom:8px;max-width:none}.hud .big{font-size:17px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 6px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="crumb">Upcycle the Suburbs · Study 4, in three dimensions · Norfolk · draft, 5 December 2026 · <a href="./">Study 4: the connectedness of human spaces</a></p>
+  <h1 id="h1">A room has walls, and the walls have height.</h1>
+  <p class="lede">Study 4 found the rooms on a flat map: ground where at least half of what you see is a building within 100 ft. Here the footprints stand up to their real heights, from the airborne LiDAR the U.S. Geological Survey flew over Norfolk in the summer of 2025, so you can put a person down anywhere and see the room they're in. Jason asked for it this way: <q>Similar to Descent 2's 3d wireframe maps give you a sense of the spaces you move through, I think we could use wireframe+color to get a sense of how the topology is human or not.</q></p>
+  <p class="lede" id="lede2"></p>
+</div></header>
+
+<section class="night" aria-label="The three corners in three dimensions">
+  <div class="ctl">
+    <div><span class="l">Place</span><div class="seg" id="place" role="group" aria-label="Place"></div></div>
+    <div><span class="l">View</span><div class="seg" id="mode" role="group" aria-label="View">
+      <button type="button" data-m="above" aria-pressed="true">From above</button><button type="button" data-m="stand" aria-pressed="false">Stand inside</button></div></div>
+    <div><span class="l">Stand</span><div class="seg" id="preset" role="group" aria-label="Where to stand">
+      <button type="button" data-p="corner">At the corner</button><button type="button" data-p="big">In the largest room</button><button type="button" data-p="park">In a parking lot</button></div></div>
+    <label class="tg"><input type="checkbox" id="trees" checked> Trees</label>
+  </div>
+  <div id="scene"><div class="loading" id="loading">Loading the LiDAR…</div><div class="hud" id="hud" hidden></div><div class="help" id="help">Drag to turn · scroll or pinch to zoom · click the ground to stand there</div></div>
+  <div class="key" aria-label="Key">
+    <span><i class="ln" style="border-color:#8fbef5"></i>walls of the largest room</span>
+    <span><i class="ln" style="border-color:#c9ced6"></i>walls of other rooms</span>
+    <span><i class="ln" style="border-color:#5d6670"></i>buildings that wall no room</span>
+    <span><i style="background:#2f5489"></i>a room's floor</span>
+    <span><i style="background:#5b86b8"></i>the largest room's floor</span>
+    <span><i style="background:#3a4048"></i>parking, not in a room</span>
+    <span><i style="background:#4f8a5b;border-radius:50%;width:8px;height:8px"></i>tree crowns</span>
+    <span><i class="ln" style="border-color:#f07a3c"></i>what you see from where you stand</span>
+  </div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2 id="h2v">The third dimension</h2>
+  <div class="two">
+    <div>
+      <p id="pv1"></p>
+      <p id="pv2"></p>
+      <p class="note">For every spot of open ground on a 20-ft grid, at least 300 ft inside the window: rays every 3° to 300 ft, from an eye 5½ ft up. A spot's wall angle is the median, over its rays, of the steepest angle up to a wall top along the ray. Its open sky is one minus the mean of the squared sines of those angles, the share of the sky dome a ring of walls leaves open. Tree crowns count toward the sky, not the walls, since you see under them. Medians over spots.</p>
+    </div>
+    <div class="scroll"><table id="vt"></table></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>How it's drawn</h2>
+  <div class="two">
+    <div>
+      <p>The floors and the rooms are Study 4's, unchanged: rays every degree to 300 ft from open ground on a 10-ft grid, the city's building footprints as walls, a spot enclosed when half its view meets a building within 100 ft, enclosed spots that touch making one room. The LiDAR adds only height. Each footprint's roof is the 90th percentile of the highest building or unclassified return in its 5-ft cells, less the ground there. A footprint with nothing standing on it in 2025 (its roof under 6 ft) is drawn flat and stops no view.</p>
+      <p>The person's view is computed in the page as you move: 360 rays from the eye in 2½-ft steps against the 5-ft height grid. A ray stops at the first wall. Its share of rays that meet a wall within 100 ft is Study 4's test of a room, now against the buildings as they stood in 2025.</p>
+    </div>
+    <div>
+      <p id="cover" class="note"></p>
+      <p class="note">Limits. The ground is drawn flat (Norfolk's varies by a few feet across a window, and the walls stand on it). Footprints and LiDAR are in the same state plane grid on slightly different datums, to within about a metre, so roofs are read from whole cells inside each footprint. Trees, fences and parked cars don't stop a ray, though a row of trucks or a hedge would stop an eye. Height is the roofline: a tower set back above a podium reads as the tower.</p>
+      <p class="note">Sources: U.S. Geological Survey, 3D Elevation Program, lidar point cloud VA_HamptonRoads_B23 (work unit VA_HamptonRoads_1_B23, flown June to August 2025; catalogue on the USGS public bucket, tiles from rockyweb.usgs.gov). City of Norfolk building footprints and parking lots, as in Study 4. Viewer: three.js r128.</p>
+    </div>
+  </div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const PLACES = [
+  {slug: "ghent", name: "Ghent", at: "Colley Avenue and 21st Street"},
+  {slug: "wards-corner", name: "Wards Corner", at: "Granby Street and Little Creek Road"},
+  {slug: "military-circle", name: "Military Circle", at: "Military Highway and Virginia Beach Boulevard"}];
+const EYE = 5.5, NEAR = 100, FAR = 300, NR = 360, DS = 2.5, CELL = 5;
+const BG = 0x0b0e12, MARK = 0xf07a3c;
+// floor colours by class: open ground, water, parking, room, largest room, building footprint
+const FLOOR = [[20, 24, 29], [28, 38, 50], [58, 64, 72], [47, 84, 137], [91, 134, 184], [15, 18, 22]];
+const WALL = {2: [0x8f, 0xbe, 0xf5], 1: [0xc9, 0xce, 0xd6], 0: [0x5d, 0x66, 0x70]};
+const GHOST = [0x3a, 0x40, 0x48], UNKNOWN = [0x6a, 0x60, 0x80];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const f0 = v => Math.round(v).toLocaleString("en-US");
+const pc = v => Math.round(v * 100) + "%";
+
+const host = $("#scene"), hud = $("#hud");
+let R3;
+try { R3 = new THREE.WebGLRenderer({antialias: true}); }
+catch (e) { $("#loading").textContent = "This browser can't draw the 3D view (WebGL is off)."; throw e; }
+R3.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+host.prepend(R3.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(BG);
+scene.fog = new THREE.Fog(BG, 800, 5000);
+const cam = new THREE.PerspectiveCamera(50, 1, 1, 30000);
+const orbit = new THREE.OrbitControls(cam, R3.domElement);
+orbit.maxPolarAngle = Math.PI * 0.48;
+orbit.minDistance = 40; orbit.maxDistance = 9000;
+orbit.addEventListener("change", () => { fogFor(); draw(); });
+let world = new THREE.Group(), isoG = new THREE.Group();
+scene.add(world, isoG);
+
+let D = null, place = PLACES[0], mode = "above", stand = null, yaw = 0, pitch = -0.05, showTrees = true;
+const cache = {};
+
+function draw() { R3.render(scene, cam); }
+function fogFor() {
+  if (mode === "stand") { scene.fog.near = 120; scene.fog.far = 1400; return; }
+  const d = cam.position.distanceTo(orbit.target);
+  scene.fog.near = d * 0.8; scene.fog.far = d * 3.2;
+}
+const resize = new ResizeObserver(() => {
+  const w = host.clientWidth, h = host.clientHeight;
+  R3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); draw();
+});
+resize.observe(host);
+
+async function pixels(url) {
+  const img = new Image(); img.src = url; await img.decode();
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const x = c.getContext("2d", {willReadFrequently: true}); x.drawImage(img, 0, 0);
+  return {w: img.width, h: img.height, d: x.getImageData(0, 0, img.width, img.height).data};
+}
+async function load(slug) {
+  if (cache[slug]) return cache[slug];
+  const [j, a, b] = await Promise.all([fetch(`rooms3d-${slug}.json`).then(r => r.json()),
+    pixels(`rooms3d-${slug}-5ft.png`), pixels(`rooms3d-${slug}-10ft.png`)]);
+  const n = a.w * a.h, hb = new Uint8Array(n), tr = new Uint8Array(n), cls = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { hb[i] = a.d[4 * i]; tr[i] = a.d[4 * i + 1]; cls[i] = a.d[4 * i + 2]; }
+  const m = b.w * b.h, rid = new Uint16Array(m);
+  for (let i = 0; i < m; i++) rid[i] = b.d[4 * i] | (b.d[4 * i + 1] << 8);
+  return cache[slug] = Object.assign(j, {w: a.w, h: a.h, hb, tr, cls, rid, w10: b.w, h10: b.h,
+    ox: j.meta.origin[0], oy: j.meta.origin[1]});
+}
+
+// grid <-> local feet (x east, y north, from the corner) <-> world (X east, Y up, Z south)
+const cellOf = (x, y) => [Math.floor((x - D.ox) / CELL), Math.floor((D.oy - y) / CELL)];
+function at(x, y) {
+  const [c, r] = cellOf(x, y);
+  if (c < 0 || r < 0 || c >= D.w || r >= D.h) return -1;
+  return r * D.w + c;
+}
+function roomAt(x, y) {
+  const c = Math.floor((x - D.ox) / 10), r = Math.floor((D.oy - y) / 10);
+  if (c < 0 || r < 0 || c >= D.w10 || r >= D.h10) return 0;
+  return D.rid[r * D.w10 + c];
+}
+
+function dispose(g) { g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); g.clear(); }
+
+function build() {
+  dispose(world);
+  const W = D.w, H = D.h, tex = new Uint8Array(W * H * 4);
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    const i = r * W + c, k = D.cls[i];
+    let col = FLOOR[k];
+    if (k === 1 && (r + c) % 6 > 1) col = FLOOR[0];         // water hatched, so it isn't read as ground
+    const o = ((H - 1 - r) * W + c) * 4;                        // texture rows run south to north
+    tex[o] = col[0]; tex[o + 1] = col[1]; tex[o + 2] = col[2]; tex[o + 3] = 255;
+  }
+  const t = new THREE.DataTexture(tex, W, H, THREE.RGBAFormat);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * CELL, H * CELL), new THREE.MeshBasicMaterial({map: t}));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(D.ox + W * CELL / 2, 0, -(D.oy - H * CELL / 2));
+  floor.name = "floor";
+  world.add(floor);
+  const grid = new THREE.GridHelper(Math.max(W, H) * CELL, Math.round(Math.max(W, H) * CELL / 100), 0x1c232b, 0x1c232b);
+  grid.position.set(floor.position.x, 0.2, floor.position.z);
+  world.add(grid);
+
+  const pos = [], col = [];
+  const seg = (a, b, c) => { pos.push(...a, ...b); col.push(...c, ...c); };
+  for (const b of D.buildings) {
+    const standing = b.h != null && b.h >= 6;
+    const c = (b.h == null ? UNKNOWN : standing ? WALL[b.room] : GHOST).map(v => v / 255);
+    const h = standing ? b.h : 0;
+    for (const ring of b.r) {
+      const n = ring.length / 2;
+      for (let k = 0; k < n; k++) {
+        const x1 = ring[2 * k], y1 = ring[2 * k + 1], x2 = ring[(2 * k + 2) % ring.length], y2 = ring[(2 * k + 3) % ring.length];
+        seg([x1, 0.3, -y1], [x2, 0.3, -y2], c);
+        if (standing) { seg([x1, h, -y1], [x2, h, -y2], c); seg([x1, 0.3, -y1], [x1, h, -y1], c); }
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  world.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({vertexColors: true})));
+
+  const tp = [];
+  for (let r = 0; r < H; r += 2) for (let c = 0; c < W; c += 2) {
+    const z = D.tr[r * W + c];
+    if (z > 0) tp.push(D.ox + (c + 0.5) * CELL, z, -(D.oy - (r + 0.5) * CELL));
+  }
+  const tg = new THREE.BufferGeometry();
+  tg.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3));
+  const trees = new THREE.Points(tg, new THREE.PointsMaterial({color: 0x4f8a5b, size: 2, sizeAttenuation: false, transparent: true, opacity: 0.8}));
+  trees.name = "trees"; trees.visible = showTrees;
+  world.add(trees);
+
+  const ring = new THREE.RingGeometry(9, 12, 40);
+  const cm = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({color: MARK, side: THREE.DoubleSide}));
+  cm.rotation.x = -Math.PI / 2; cm.position.y = 0.5; cm.name = "corner";
+  world.add(cm);
+}
+
+// The view from (x, y): per ray, the first wall within FAR and its height, and the steepest wall top along it.
+function iso(x, y) {
+  const d = new Float32Array(NR), hh = new Float32Array(NR), am = new Float32Array(NR);
+  for (let k = 0; k < NR; k++) {
+    const t = k * 2 * Math.PI / NR, dx = Math.cos(t), dy = Math.sin(t);
+    let hit = Infinity, hw = 0, a = 0;
+    for (let s = DS; s <= FAR; s += DS) {
+      const i = at(x + dx * s, y + dy * s);
+      if (i < 0) break;
+      const z = D.hb[i];
+      if (z > 0) {
+        if (hit === Infinity) { hit = s; hw = z === 255 ? 0 : z; }
+        if (z !== 255) { const e = Math.atan2(z - EYE, s); if (e > a) a = e; }
+      }
+    }
+    d[k] = hit; hh[k] = hw; am[k] = a;
+  }
+  return {d, hh, am};
+}
+const median = a => { const s = Array.from(a).sort((p, q) => p - q); const n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
+
+function drawIso(x, y, I) {
+  dispose(isoG);
+  const fan = [], rays = [], rc = [], cur = [];
+  const ex = x, ez = -y;
+  const pt = k => { const t = k * 2 * Math.PI / NR, s = Math.min(I.d[k], FAR); return [x + Math.cos(t) * s, y + Math.sin(t) * s]; };
+  for (let k = 0; k < NR; k++) {
+    const [ax, ay] = pt(k), [bx, by] = pt((k + 1) % NR);
+    fan.push(ex, 0.6, ez, ax, 0.6, -ay, bx, 0.6, -by);
+    if (k % 3 === 0) {
+      const hitK = I.d[k] !== Infinity;
+      rays.push(ex, EYE, ez, ax, hitK ? Math.min(EYE, I.hh[k] || EYE) : EYE, -ay);
+      const fade = hitK ? 0.75 : 0.18;
+      rc.push(0.94, 0.48, 0.24, 0.94 * fade, 0.48 * fade, 0.24 * fade);
+    }
+    if (I.d[k] !== Infinity && I.hh[k] > 0) {
+      if (k % 2 === 0) cur.push(ax, 0.6, -ay, ax, I.hh[k], -ay);
+      const n = (k + 1) % NR;
+      if (I.d[n] !== Infinity && I.hh[n] > 0 && Math.abs(I.d[n] - I.d[k]) < 12) cur.push(ax, I.hh[k], -ay, bx, I.hh[n], -by);
+    }
+  }
+  const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(fan, 3));
+  const fm = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({color: MARK, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide}));
+  fm.name = "fan"; isoG.add(fm);
+  const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(rays, 3));
+  rg.setAttribute("color", new THREE.Float32BufferAttribute(rc, 3));
+  isoG.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, opacity: 0.7})));
+  const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.Float32BufferAttribute(cur, 3));
+  isoG.add(new THREE.LineSegments(cg, new THREE.LineBasicMaterial({color: MARK})));
+  const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute([ex, 0, ez, ex, EYE, ez], 3));
+  const me = new THREE.Group(); me.name = "me";
+  me.add(new THREE.LineSegments(pg, new THREE.LineBasicMaterial({color: 0xffffff})));
+  const dot = new THREE.Mesh(new THREE.CircleGeometry(3, 20), new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide}));
+  dot.rotation.x = -Math.PI / 2; dot.position.set(ex, 0.8, ez);
+  me.add(dot); isoG.add(me);
+  eyeLevel();
+}
+// At eye level the fan would tint the whole floor and the marker would sit under the camera: hide both.
+function eyeLevel() {
+  for (const n of ["fan", "me"]) { const o = isoG.getObjectByName(n); if (o) o.visible = mode !== "stand"; }
+  const c = world.getObjectByName("corner"); if (c) c.visible = mode !== "stand";
+}
+
+function report(x, y, I) {
+  const i = at(x, y), k = i < 0 ? 0 : D.cls[i];
+  const walled = I.d.filter(v => v <= NEAR).length / NR;
+  const md = median(I.d);
+  const ang = median(Array.from(I.am, a => a * 180 / Math.PI));
+  let sky = 0; for (const a of I.am) sky += Math.sin(a) ** 2; sky = 1 - sky / NR;
+  const id = roomAt(x, y), ac = id ? D.meta.room_acres[id] : 0;
+  const where = k === 5 ? "on a building's footprint" : id ? (id === D.meta.big ? `in the largest room here, ${ac.toFixed(1)} acres inside this 4,000-ft square` : `in a room of ${ac < 1 ? ac.toFixed(2) : ac.toFixed(1)} acres`)
+    : k === 2 ? "in a parking lot, not in a room" : k === 1 ? "on the water" : "on open ground, not in a room";
+  hud.hidden = false;
+  hud.innerHTML = `<span class="big">${pc(walled)} walled</span>` +
+    `<span class="k">of the view at eye level is a wall within 100 ft (a room needs half).</span><br>` +
+    `You're ${where}. Nearest walls, typically: <b>${md === Infinity ? "over 300 ft" : f0(md) + " ft"}</b>. ` +
+    `Wall tops rise <b>${ang.toFixed(0)}°</b> above your eye; <b>${pc(sky)}</b> of the sky is open above the walls.`;
+}
+
+function standAt(x, y, face) {
+  if (!D) return;
+  const i = at(x, y);
+  if (i < 0) return;
+  stand = {x, y};
+  const I = iso(x, y);
+  drawIso(x, y, I); report(x, y, I);
+  if (face !== undefined) yaw = face;
+  if (mode === "stand") placeCam(); else draw();
+}
+
+function placeCam() {
+  if (mode === "stand" && stand) {
+    cam.fov = 75; cam.near = 0.5; cam.updateProjectionMatrix();
+    cam.position.set(stand.x, EYE, -stand.y);
+    const cp = Math.cos(pitch);
+    cam.lookAt(stand.x + Math.sin(yaw) * cp * 10, EYE + Math.sin(pitch) * 10, -(stand.y + Math.cos(yaw) * cp * 10));
+  } else {
+    cam.fov = 50; cam.near = 1; cam.updateProjectionMatrix();
+  }
+  fogFor(); draw();
+}
+
+function setMode(m) {
+  mode = m;
+  for (const b of document.querySelectorAll("#mode button")) b.setAttribute("aria-pressed", b.dataset.m === m);
+  orbit.enabled = m === "above";
+  eyeLevel();
+  if (m === "stand") {
+    if (!stand) preset("corner", true);
+    $("#help").textContent = "Drag to look around · arrow keys or W A S D to walk · click the ground to step there";
+    placeCam();
+  } else {
+    $("#help").textContent = "Drag to turn · scroll or pinch to zoom · click the ground to stand there";
+    const tx = stand ? stand.x : 0, ty = stand ? stand.y : 0;
+    orbit.target.set(tx, 0, -ty);
+    cam.position.set(tx - 700, 1100, -ty + 1500);
+    cam.fov = 50; cam.near = 1; cam.updateProjectionMatrix();
+    orbit.update(); fogFor(); draw();
+  }
+}
+
+function preset(p, quiet) {
+  if (!D) return;
+  let x = 0, y = 0;
+  if (p === "big" && D.meta.big) {
+    let sx = 0, sy = 0, n = 0;
+    for (let r = 0; r < D.h10; r++) for (let c = 0; c < D.w10; c++) if (D.rid[r * D.w10 + c] === D.meta.big) { sx += c; sy += r; n++; }
+    const mc = sx / n, mr = sy / n;
+    let best = Infinity, bc = 0, br = 0;
+    for (let r = 0; r < D.h10; r++) for (let c = 0; c < D.w10; c++) if (D.rid[r * D.w10 + c] === D.meta.big) {
+      const e = (c - mc) ** 2 + (r - mr) ** 2; if (e < best) { best = e; bc = c; br = r; } }
+    x = D.ox + (bc + 0.5) * 10; y = D.oy - (br + 0.5) * 10;
+  } else if (p === "park") {
+    let best = Infinity;
+    for (let r = 0; r < D.h; r++) for (let c = 0; c < D.w; c++) {
+      if (D.cls[r * D.w + c] !== 2) continue;
+      const px = D.ox + (c + 0.5) * CELL, py = D.oy - (r + 0.5) * CELL;
+      if (roomAt(px, py)) continue;
+      const e = px * px + py * py; if (e < best) { best = e; x = px; y = py; }
+    }
+  }
+  standAt(x, y, Math.atan2(-x, -y));
+  if (mode === "above" && !quiet) { orbit.target.set(x, 0, -y); orbit.update(); fogFor(); draw(); }
+}
+
+async function show(p) {
+  place = p;
+  for (const b of document.querySelectorAll("#place button")) b.setAttribute("aria-pressed", b.dataset.s === p.slug);
+  $("#loading").hidden = false;
+  try { D = await load(p.slug); }
+  catch (e) { $("#loading").textContent = "Couldn't load this place's data."; return; }
+  $("#loading").hidden = true;
+  build(); stand = null; dispose(isoG); hud.hidden = true;
+  preset("corner", true);
+  setMode(mode);
+}
+
+// controls
+$("#place").innerHTML = PLACES.map(p => `<button type="button" data-s="${p.slug}" aria-pressed="false">${esc(p.name)}</button>`).join("");
+$("#place").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(PLACES.find(p => p.slug === b.dataset.s)); });
+$("#mode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
+$("#preset").addEventListener("click", e => { const b = e.target.closest("button"); if (b) preset(b.dataset.p); });
+$("#trees").addEventListener("change", e => { showTrees = e.target.checked; const t = world.getObjectByName("trees"); if (t) t.visible = showTrees; draw(); });
+
+// pointer: a click (no drag) on the floor stands you there; in "stand" mode a drag looks around
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+R3.domElement.addEventListener("pointerdown", e => { down = {x: e.clientX, y: e.clientY, yaw, pitch}; if (mode === "stand") R3.domElement.setPointerCapture(e.pointerId); });
+R3.domElement.addEventListener("pointermove", e => {
+  if (!down || mode !== "stand") return;
+  host.classList.add("drag");
+  yaw = down.yaw - (e.clientX - down.x) * 0.006;
+  pitch = Math.max(-1.2, Math.min(1.2, down.pitch + (e.clientY - down.y) * 0.006));
+  placeCam();
+});
+R3.domElement.addEventListener("pointerup", e => {
+  host.classList.remove("drag");
+  if (!down) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+  down = null;
+  if (moved > 5 || !D) return;
+  const rect = R3.domElement.getBoundingClientRect();
+  ndc.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  const hit = ray.intersectObject(world.getObjectByName("floor"))[0];
+  if (hit) standAt(hit.point.x, -hit.point.z);
+});
+window.addEventListener("keydown", e => {
+  if (mode !== "stand" || !stand || e.target.closest("input,button")) return;
+  const k = e.key.toLowerCase();
+  let step = 0;
+  if (k === "arrowup" || k === "w") step = 4; else if (k === "arrowdown" || k === "s") step = -4;
+  else if (k === "arrowleft" || k === "a") yaw -= 0.08; else if (k === "arrowright" || k === "d") yaw += 0.08; else return;
+  e.preventDefault();
+  if (step) {
+    const nx = stand.x + Math.sin(yaw) * step, ny = stand.y + Math.cos(yaw) * step, i = at(nx, ny);
+    if (i >= 0 && D.hb[i] === 0) standAt(nx, ny); else placeCam();
+  } else placeCam();
+});
+
+// the text that comes from the data
+async function words() {
+  const all = await Promise.all(PLACES.map(p => load(p.slug).catch(() => null)));
+  if (all.some(a => !a)) return;
+  const V = all.map(a => a.meta.summary.vertical || {}), S = all.map(a => a.meta.summary);
+  if (S.some(s => s.lidar_cover < 0.95)) return;            // not every tile is in yet: keep the plain words
+  const g = V[0], m = V[2];
+  if (g.largest_room && m.not_in_a_room) {
+    $("#h1").textContent = `In Ghent's largest room the walls rise ${g.largest_room.wall_angle_deg.toFixed(0)}° above your eye and ${pc(1 - g.largest_room.sky_open)} of the sky is closed. Out on Military Circle's open ground it's ${m.not_in_a_room.wall_angle_deg.toFixed(0)}°.`;
+  }
+  $("#lede2").textContent = `Buildings that wall a room are a median ${f0(S[0].height_median_walling_rooms_ft)} ft tall around Ghent's corner, ${f0(S[1].height_median_walling_rooms_ft)} ft around Wards Corner's and ${f0(S[2].height_median_walling_rooms_ft)} ft around Military Circle's.`;
+  const rows = [["rooms", "In a room"], ["largest_room", "In the largest room"], ["not_in_a_room", "Open ground, not in a room"], ["parking_not_in_a_room", "Parking, not in a room"]];
+  let h = `<thead><tr><th>Where you stand</th><th>Place</th><th>Wall tops above the eye</th><th>Sky open</th><th>With tree crowns</th><th>Walled within 100 ft</th></tr></thead><tbody>`;
+  rows.forEach(([key, label], ri) => all.forEach((a, pi) => {
+    const v = V[pi][key];
+    if (!v) return;
+    h += `<tr${pi === 0 && ri ? ' class="gap"' : ""}><td class="lab">${pi === 0 ? label : ""}</td><td class="lab">${esc(PLACES[pi].name)}</td><td>${v.wall_angle_deg.toFixed(0)}°</td><td>${pc(v.sky_open)}</td><td>${pc(v.sky_open_with_trees)}</td><td>${pc(v.walled_within_100ft)}</td></tr>`;
+  }));
+  $("#vt").innerHTML = h + "</tbody>";
+  const c = S.map((s, i) => `${PLACES[i].name}: ${f0(s.standing)} of ${f0(s.footprints)} footprints standing, ${pc(s.lidar_cover)} of the window under LiDAR`).join("; ");
+  $("#cover").textContent = `Coverage: ${c}.`;
+  const vr = V.map(v => v.rooms), vo = V.map(v => v.not_in_a_room);
+  if (vr.every(Boolean) && vo.every(Boolean)) {
+    $("#pv1").textContent = `Inside a room the walls rise ${vr.map(v => v.wall_angle_deg.toFixed(0) + "°").join(", ")} above the eye (Ghent, Wards Corner, Military Circle); out of a room, ${vo.map(v => v.wall_angle_deg.toFixed(0) + "°").join(", ")}.`;
+    $("#pv2").textContent = `The sky tells the same story: ${pc(1 - vr[0].sky_open)} of it is closed by walls in a Ghent room, ${pc(1 - vo[2].sky_open)} on Military Circle's open ground.`;
+  }
+}
+
+show(PLACES[0]).then(words);
+}
+</script>
+</body>
+</html>

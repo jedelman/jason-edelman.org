@@ -273,9 +273,8 @@ def draw(g, slug):
         im.save(os.path.join(STUDY, f"rooms-{slug}-{mode}.png"), optimize=True)
 
 
-def main():
-    t = time.time()
-    os.makedirs(STUDY, exist_ok=True)
+def layers():
+    """Footprints, parking, parcels (with each one's decade), water and zoning, each with its STRtree."""
     J = pd.read_csv(os.path.join(RAW, "norfolk_parcels_joined.csv"), usecols=["gpin", "year_built"], dtype={"gpin": str})
     yb = J.groupby("gpin").year_built.max().fillna(0)
     yb = yb[(yb >= 1700) & (yb <= 2026)]
@@ -287,6 +286,13 @@ def main():
     for k, key in (("bt", "bld"), ("kt", "park"), ("pt", "par"), ("wt", "water")):
         L[k] = STRtree(L[key])
     L["zt"] = STRtree([g for _, g in L["zones"]])
+    return L
+
+
+def main():
+    t = time.time()
+    os.makedirs(STUDY, exist_ok=True)
+    L = layers()
     leagues = {p["LEAGUE"].strip(): g for p, g in geoms("civic_leagues")}
     print(f"loaded {len(L['bld'])} footprints, {len(L['park'])} parking polygons, {len(L['par'])} parcels "
           f"({int((L['dec'] > 0).sum())} with a year) in {time.time() - t:.0f}s", flush=True)
