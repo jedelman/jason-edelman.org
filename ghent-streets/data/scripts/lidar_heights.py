@@ -1,0 +1,143 @@
+"""Measured heights for the parcel explorer, from the 2025 USGS LiDAR.
+
+build_explorer.py gives each building an approximate height (the city's building 'Elevation' field less ~7 ft of
+ground) and each tree a height drawn from its trunk diameter. This replaces both with what the LiDAR measured, in
+explorer/data/ghent.json, in place:
+
+  buildings  h = the median, over the footprint's 5-ft cells, of each cell's highest return, less the ground there.
+             The median keeps a tree over a roof from raising it. A footprint needs 3 cells inside it to be measured;
+             smaller ones (sheds, mostly) keep their estimate. A footprint whose roof measures under 6 ft (nothing
+             standing on it in 2025) keeps its estimate too, and is counted.
+  trees      a sixth field, the tree's measured height in metres: the highest return within 10 ft of the trunk,
+             outside any footprint, less the ground. Null where that's under 8 ft (a young tree, or one the
+             inventory places off its crown), and the explorer then keeps the height it draws from the diameter.
+
+The LiDAR is USGS 3DEP, project VA_HamptonRoads_B23 (flown June to August 2025). Its tiles are fetched and reduced to
+5-ft rasters by upcycle-suburbs/data/scripts/fetch_lidar.py (whose AREAS include HC-G2); this reads those rasters.
+The survey classifies only ground, water and noise, so roofs and trees are both "unclassified": the footprints tell
+them apart. Same state plane grid as the city's layers (NAD83 / Virginia South, US ft), to within about a metre.
+
+  python3 data/scripts/build_explorer.py    # first (fetches the city's layers)
+  python3 data/scripts/lidar_heights.py     # then this
+"""
+import glob
+import json
+import os
+
+import numpy as np
+from scipy.ndimage import distance_transform_edt
+from shapely import contains_xy
+from shapely.geometry import Polygon
+
+HERE = os.path.dirname(__file__)
+OUT = os.path.join(HERE, "../../explorer/data/ghent.json")
+TILES = os.path.join(HERE, "../../../upcycle-suburbs/data/raw/lidar")
+FT = 0.3048                 # as in build_explorer.py
+CELL = 5                    # ft, the rasters' cell
+STANDING_FT = 6
+TREE_MIN_FT = 8
+TREE_REACH_FT = 10
+
+
+def mosaic(x0, y0, w, h):
+    """The tiles' rasters on one grid: row 0 at y0 (south), column 0 at x0 (west)."""
+    keys = ("ground", "other", "bldg")
+    out = {k: np.full((h, w), np.nan, np.float32) for k in keys}
+    covered = np.zeros((h, w), bool)
+    for path in sorted(glob.glob(os.path.join(TILES, "*.npz"))):
+        if path.endswith(".part.npz"):
+            continue
+        t = np.load(path)
+        n = t["ground"].shape[0]
+        tx, ty = float(t["x0"]), float(t["y0"])
+        if tx > x0 + w * CELL or tx + n * CELL < x0 or ty > y0 + h * CELL or ty + n * CELL < y0:
+            continue
+        gx = np.arange(w) * CELL + x0 + CELL / 2
+        gy = np.arange(h) * CELL + y0 + CELL / 2
+        ix = ((gx - tx) // CELL).astype(int)
+        iy = ((gy - ty) // CELL).astype(int)
+        IX, IY = np.meshgrid(ix, iy)
+        m = (IX >= 0) & (IY >= 0) & (IX < n - 1) & (IY < n - 1) & ~covered
+        for k in keys:
+            out[k][m] = t[k][IY[m], IX[m]]
+        covered |= m
+    top = np.fmax(out["other"], out["bldg"])
+    ground = out["ground"]
+    if np.isfinite(ground).any():           # under roofs there's no ground return: take the nearest
+        idx = distance_transform_edt(~np.isfinite(ground), return_distances=False, return_indices=True)
+        ground = ground[tuple(idx)]
+    return top, ground, covered
+
+
+def main():
+    data = json.load(open(OUT))
+    cx, cy = data["meta"]["centre_ft"]
+
+    def ft(p):
+        return cx + p[0] / FT, cy + p[1] / FT
+
+    polys = [Polygon([ft(p) for p in b["poly"]]) for b in data["buildings"]]
+    xs = [c for P in polys for c in P.bounds[0::2]] + [ft(t)[0] for t in data["trees"]]
+    ys = [c for P in polys for c in P.bounds[1::2]] + [ft(t)[1] for t in data["trees"]]
+    x0, y0 = min(xs) - 20, min(ys) - 20
+    w, h = int((max(xs) + 20 - x0) // CELL) + 1, int((max(ys) + 20 - y0) // CELL) + 1
+    top, ground, covered = mosaic(x0, y0, w, h)
+    GX, GY = np.meshgrid(np.arange(w) * CELL + x0 + CELL / 2, np.arange(h) * CELL + y0 + CELL / 2)
+    inside_any = np.zeros((h, w), bool)
+
+    n = dict(buildings=len(polys), measured=0, small=0, not_standing=0, no_lidar=0)
+    old, new = [], []
+    for b, P in zip(data["buildings"], polys):
+        bx0, by0, bx1, by1 = P.bounds
+        c0, c1 = max(int((bx0 - x0) // CELL), 0), min(int((bx1 - x0) // CELL) + 1, w)
+        r0, r1 = max(int((by0 - y0) // CELL), 0), min(int((by1 - y0) // CELL) + 1, h)
+        sub = contains_xy(P, GX[r0:r1, c0:c1], GY[r0:r1, c0:c1])
+        inside_any[r0:r1, c0:c1] |= sub
+        if not covered[r0:r1, c0:c1][sub].all() or not sub.any():
+            n["no_lidar" if sub.any() else "small"] += 1
+            continue
+        tz = top[r0:r1, c0:c1][sub]
+        tz = tz[np.isfinite(tz)]
+        if len(tz) < 3:
+            n["small"] += 1
+            continue
+        roof = float(np.median(tz) - np.median(ground[r0:r1, c0:c1][sub]))
+        if roof < STANDING_FT:
+            n["not_standing"] += 1
+            continue
+        old.append(b["h"])
+        b["h"] = round(roof * FT, 1)
+        new.append(b["h"])
+        n["measured"] += 1
+
+    trees = dict(trees=len(data["trees"]), measured=0)
+    reach = int(TREE_REACH_FT // CELL)
+    for t in data["trees"]:
+        x, y = ft(t)
+        c, r = int((x - x0) // CELL), int((y - y0) // CELL)
+        win = (slice(max(r - reach, 0), r + reach + 1), slice(max(c - reach, 0), c + reach + 1))
+        d = np.hypot(GX[win] - x, GY[win] - y) <= TREE_REACH_FT
+        ok = d & ~inside_any[win] & covered[win] & np.isfinite(top[win])
+        z = (top[win] - ground[win])[ok]
+        hm = float(z.max()) if len(z) else 0.0
+        t[5:] = [round(hm * FT, 1) if hm >= TREE_MIN_FT else None]
+        trees["measured"] += hm >= TREE_MIN_FT
+
+    data["meta"]["heights"] = (
+        "measured: USGS 3DEP lidar, VA_HamptonRoads_B23 (flown June to August 2025). A building's height is the "
+        "median of the highest return in each 5-ft cell of its footprint, less the ground; a tree's is the highest "
+        "return within 10 ft of its trunk, outside the footprints. Footprints too small to measure, or with nothing "
+        "standing in 2025, keep the estimate from the city's 'Elevation' field (less ~7 ft of ground); trees "
+        "without a measurement keep the height drawn from their diameter.")
+    data["meta"]["lidar"] = {"buildings": n, "trees": trees}
+    json.dump(data, open(OUT, "w"), separators=(",", ":"))
+    old, new = np.array(old), np.array(new)
+    print("buildings", n, "trees", trees)
+    if len(new):
+        print(f"measured heights, m: median {np.median(new):.1f} (estimate was {np.median(old):.1f}); "
+              f"median change {np.median(new - old):+.1f}, middle half {np.percentile(new - old, 25):+.1f} to "
+              f"{np.percentile(new - old, 75):+.1f}")
+
+
+if __name__ == "__main__":
+    main()
