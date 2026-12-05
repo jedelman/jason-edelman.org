@@ -1,0 +1,448 @@
+{
+ "graph": {
+  "nodes": 10290,
+  "edges": 14341
+ },
+ "ten_ft": 2755.9056,
+ "twenty_ft": 5511.8112,
+ "fast_mph": 35,
+ "city": {
+  "commuters": 101042,
+  "walk": 3066,
+  "walk_car": 2237,
+  "choice_walk": 0.023485071179607776,
+  "walk_share": 0.030343817422457987,
+  "bike_share": 0.007323687179588686,
+  "res_jobs": 80432,
+  "in10": 0.008566242291625224,
+  "in20": 0.029341555599761288,
+  "out_near": 67,
+  "crow20": 0.04995524169484782,
+  "kept": 0.587356893977103
+ },
+ "by_reach": [
+  {
+   "quartile": "lowest",
+   "tracts": 20,
+   "reach_lo": 0.13050229764580168,
+   "reach_hi": 0.40472744126170956,
+   "choice_walk": 0.015676489972695603,
+   "walk": 0.02310275352585628,
+   "bike": 0.006626371166330871,
+   "in20": 0.018539355944917752,
+   "commuters": 22335
+  },
+  {
+   "quartile": "second",
+   "tracts": 19,
+   "reach_lo": 0.4142244227105571,
+   "reach_hi": 0.5353803728600133,
+   "choice_walk": 0.013742669398714054,
+   "walk": 0.016000818805226708,
+   "bike": 0.0,
+   "in20": 0.015055112465274667,
+   "commuters": 29311
+  },
+  {
+   "quartile": "third",
+   "tracts": 19,
+   "reach_lo": 0.5358590263800505,
+   "reach_hi": 0.5923893723302031,
+   "choice_walk": 0.031186293645630015,
+   "walk": 0.03655957706384709,
+   "bike": 0.009678731191541277,
+   "in20": 0.02641527265853889,
+   "commuters": 24590
+  },
+  {
+   "quartile": "highest",
+   "tracts": 19,
+   "reach_lo": 0.5991195300397372,
+   "reach_hi": 0.8687929737995219,
+   "choice_walk": 0.03514503951609343,
+   "walk": 0.0476497621543175,
+   "bike": 0.014270740949770216,
+   "in20": 0.0612390350877193,
+   "commuters": 24806
+  }
+ ],
+ "by_era": [
+  {
+   "era": "pre-1930",
+   "tracts": 9,
+   "reach": 0.599135936271708,
+   "choice_walk": 0.0658904918586012,
+   "walk": 0.0790862544308783,
+   "bike": 0.019771563607719575,
+   "in20": 0.0639774670556282,
+   "funnel_fast": 0.04012085605910199,
+   "kept": 0.6476578411405295
+  },
+  {
+   "era": "1930–45",
+   "tracts": 7,
+   "reach": 0.575401234868762,
+   "choice_walk": 0.025227301831220388,
+   "walk": 0.029733009708737865,
+   "bike": 0.012014563106796116,
+   "in20": 0.023300117233294254,
+   "funnel_fast": 0.2758817087405544,
+   "kept": 0.501577287066246
+  },
+  {
+   "era": "1946–70",
+   "tracts": 45,
+   "reach": 0.4834272445245829,
+   "choice_walk": 0.017499136555762053,
+   "walk": 0.022741787255253196,
+   "bike": 0.0045172043178242655,
+   "in20": 0.017202837982311207,
+   "funnel_fast": 0.2532033049265634,
+   "kept": 0.5045610034207526
+  },
+  {
+   "era": "1971+",
+   "tracts": 11,
+   "reach": 0.5757239617332618,
+   "choice_walk": 0.014908936891147818,
+   "walk": 0.018106072744752445,
+   "bike": 0.00801153661272232,
+   "in20": 0.05665549802010356,
+   "funnel_fast": 0.021831199339352965,
+   "kept": 0.7227979274611399
+  }
+ ],
+ "funnel": [
+  {
+   "decile": 1,
+   "fast": false,
+   "miles": 79.45886155911504,
+   "crashes": 154,
+   "deaths": 9,
+   "per_mile_year": 0.1938109821588981
+  },
+  {
+   "decile": 1,
+   "fast": true,
+   "miles": 14.039558195400467,
+   "crashes": 60,
+   "deaths": 5,
+   "per_mile_year": 0.427363875450559
+  },
+  {
+   "decile": 2,
+   "fast": false,
+   "miles": 76.33639423231291,
+   "crashes": 102,
+   "deaths": 7,
+   "per_mile_year": 0.13361909614120046
+  },
+  {
+   "decile": 2,
+   "fast": true,
+   "miles": 16.750874404628515,
+   "crashes": 69,
+   "deaths": 14,
+   "per_mile_year": 0.41191879500293
+  },
+  {
+   "decile": 3,
+   "fast": false,
+   "miles": 78.97271156755316,
+   "crashes": 70,
+   "deaths": 4,
+   "per_mile_year": 0.08863821263136201
+  },
+  {
+   "decile": 3,
+   "fast": true,
+   "miles": 14.162179838019911,
+   "crashes": 28,
+   "deaths": 4,
+   "per_mile_year": 0.19770967690179272
+  },
+  {
+   "decile": 4,
+   "fast": false,
+   "miles": 81.86414725946311,
+   "crashes": 57,
+   "deaths": 5,
+   "per_mile_year": 0.06962754992040923
+  },
+  {
+   "decile": 4,
+   "fast": true,
+   "miles": 11.573063020661877,
+   "crashes": 28,
+   "deaths": 3,
+   "per_mile_year": 0.24194113477141205
+  },
+  {
+   "decile": 5,
+   "fast": false,
+   "miles": 83.38695674093421,
+   "crashes": 41,
+   "deaths": 1,
+   "per_mile_year": 0.04916836109918054
+  },
+  {
+   "decile": 5,
+   "fast": true,
+   "miles": 9.961943689379124,
+   "crashes": 23,
+   "deaths": 1,
+   "per_mile_year": 0.2308786389198459
+  },
+  {
+   "decile": 6,
+   "fast": false,
+   "miles": 83.66981582816047,
+   "crashes": 35,
+   "deaths": 1,
+   "per_mile_year": 0.04183109482621829
+  },
+  {
+   "decile": 6,
+   "fast": true,
+   "miles": 9.561201016468475,
+   "crashes": 17,
+   "deaths": 0,
+   "per_mile_year": 0.17780193064363708
+  },
+  {
+   "decile": 7,
+   "fast": false,
+   "miles": 84.81097347577338,
+   "crashes": 13,
+   "deaths": 0,
+   "per_mile_year": 0.015328205145190918
+  },
+  {
+   "decile": 7,
+   "fast": true,
+   "miles": 7.690663765285411,
+   "crashes": 23,
+   "deaths": 2,
+   "per_mile_year": 0.29906391310225794
+  },
+  {
+   "decile": 8,
+   "fast": false,
+   "miles": 88.44662070095175,
+   "crashes": 24,
+   "deaths": 1,
+   "per_mile_year": 0.027135010710185044
+  },
+  {
+   "decile": 8,
+   "fast": true,
+   "miles": 4.862004082505283,
+   "crashes": 9,
+   "deaths": 1,
+   "per_mile_year": 0.1851088532069372
+  },
+  {
+   "decile": 9,
+   "fast": false,
+   "miles": 87.79055836670585,
+   "crashes": 13,
+   "deaths": 0,
+   "per_mile_year": 0.01480797051739699
+  },
+  {
+   "decile": 9,
+   "fast": true,
+   "miles": 5.15152336507447,
+   "crashes": 6,
+   "deaths": 1,
+   "per_mile_year": 0.11647040253525598
+  },
+  {
+   "decile": 10,
+   "fast": false,
+   "miles": 83.80249011575842,
+   "crashes": 7,
+   "deaths": 0,
+   "per_mile_year": 0.008352973748549392
+  },
+  {
+   "decile": 10,
+   "fast": true,
+   "miles": 9.50505369164715,
+   "crashes": 6,
+   "deaths": 0,
+   "per_mile_year": 0.06312431465034941
+  }
+ ],
+ "funnel_summary": {
+  "fast_share_of_network": 0.11081598153126969,
+  "fast_share_of_top_decile": 0.15015824045221285,
+  "crashes_on_network": 785,
+  "crashes_total": 821,
+  "crash_share_on_fast": 0.34267515923566877,
+  "crash_share_on_top_decile": 0.27261146496815286,
+  "per_mile_year": {
+   "fast": 0.260512338498753,
+   "slow": 0.062393997896924625,
+   "fast_deaths": 31,
+   "deaths": 59
+  }
+ },
+ "hubs": [
+  {
+   "tract": "51710004900",
+   "league": "Downtown Norfolk Civic League",
+   "jobs": 17772,
+   "norfolk_res": 4549,
+   "in20": 291,
+   "crow20": 452
+  },
+  {
+   "tract": "51710006901",
+   "league": "Glenrock",
+   "jobs": 13172,
+   "norfolk_res": 2206,
+   "in20": 28,
+   "crow20": 130
+  },
+  {
+   "tract": "51710004002",
+   "league": "Ghent Neighborhood League",
+   "jobs": 12420,
+   "norfolk_res": 2358,
+   "in20": 274,
+   "crow20": 368
+  },
+  {
+   "tract": "51710004800",
+   "league": "Tidewater Gardens",
+   "jobs": 6823,
+   "norfolk_res": 2644,
+   "in20": 77,
+   "crow20": 122
+  },
+  {
+   "tract": "51710005903",
+   "league": "Fox Hall",
+   "jobs": 6818,
+   "norfolk_res": 932,
+   "in20": 39,
+   "crow20": 93
+  },
+  {
+   "tract": "51710980200",
+   "league": "Norfolk Industrial Park",
+   "jobs": 5059,
+   "norfolk_res": 1191,
+   "in20": 39,
+   "crow20": 145
+  },
+  {
+   "tract": "51710006200",
+   "league": "Fox Hall",
+   "jobs": 4281,
+   "norfolk_res": 788,
+   "in20": 9,
+   "crow20": 27
+  },
+  {
+   "tract": "51710000902",
+   "league": null,
+   "jobs": 3439,
+   "norfolk_res": 617,
+   "in20": 8,
+   "crow20": 21
+  },
+  {
+   "tract": "51710002500",
+   "league": "Lamberts Point",
+   "jobs": 3011,
+   "norfolk_res": 965,
+   "in20": 58,
+   "crow20": 181
+  },
+  {
+   "tract": "51710980300",
+   "league": null,
+   "jobs": 2915,
+   "norfolk_res": 666,
+   "in20": 4,
+   "crow20": 23
+  }
+ ],
+ "necessity": {
+  "walkers": 3066,
+  "no_car": 829,
+  "top": [
+   {
+    "tract": "51710004002",
+    "league": "Ghent Neighborhood League",
+    "walk_nocar": 122,
+    "walk_car": 238
+   },
+   {
+    "tract": "51710001300",
+    "league": "Wards Corner",
+    "walk_nocar": 85,
+    "walk_car": 0
+   },
+   {
+    "tract": "51710005100",
+    "league": "Campostella",
+    "walk_nocar": 72,
+    "walk_car": 31
+   },
+   {
+    "tract": "51710004100",
+    "league": "Young Terrace",
+    "walk_nocar": 65,
+    "walk_car": 0
+   },
+   {
+    "tract": "51710005701",
+    "league": "Chesapeake Gardens and Mamie Homes",
+    "walk_nocar": 61,
+    "walk_car": 13
+   },
+   {
+    "tract": "51710000300",
+    "league": "Ocean View",
+    "walk_nocar": 61,
+    "walk_car": 0
+   }
+  ]
+ },
+ "rank_correlations": {
+  "reach_vs_choice_walk": 0.21739070363214352,
+  "in20_vs_walk": 0.3527831986865252,
+  "reach_vs_in20": 0.45865867460706966,
+  "tracts": 77
+ },
+ "symmetry": {
+  "reach": {
+   "choice_walk": 0.21739070363214352,
+   "walk_share": 0.15125702495867285,
+   "lime_1mi_per_res": 0.5066512434933487
+  },
+  "in20_share": {
+   "choice_walk": 0.2866260978306929,
+   "walk_share": 0.3527831986865252,
+   "lime_1mi_per_res": 0.6003102244627897
+  },
+  "funnel_fast_share": {
+   "choice_walk": -0.3132305475314018,
+   "walk_share": -0.17610437032529883,
+   "lime_1mi_per_res": -0.23267195332939936
+  }
+ },
+ "behavior_agreement": {
+  "choice_walk_vs_lime": 0.3289818790800881,
+  "walk_vs_lime": 0.49728100814705184
+ },
+ "lime": {
+  "trips": 5589910,
+  "trips_1mi": 3427322,
+  "trips_1mi_unplaced": 10897,
+  "trips_1mi_same_tract": 2165377
+ }
+}

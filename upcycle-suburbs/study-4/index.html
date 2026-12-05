@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Connectedness of Human Spaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk (as Studies 1 to 3)
+   IDEA the ground a person stands on, measured the way it's felt: whether open ground is one sea or many puddles,
+     whether it's a room, how far the rooms run; then what a home is turned toward, priced
+   PICTURE three corners at one scale, rooms in blue and the parking sea in grey; then value as terrain
+   COLOUR white ground, ink; Study 3's validated blue ramp; red for the down side of the terrain, grey midpoint
+   TYPE Public Sans 800 + Public Sans */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--soft:light-dark(#d5d9df,#33383f);--fast:light-dark(#d9561a,#f07a3c);--bld:light-dark(#3b4046,#c9ced6);
+--q1:light-dark(#94b9e5,#30548a);--q2:light-dark(#6f9fd8,#3d6daf);--q3:light-dark(#4681c7,#5089d0);--q4:light-dark(#2763ab,#76aae8);--q5:light-dark(#154884,#abcff7);--none:light-dark(#eef0f3,#22262b);
+--d0:light-dark(#8f241d,#f9c4ae);--d1:light-dark(#cf5038,#e3773f);--d2:light-dark(#f2a594,#9a4722);--d3:light-dark(#ebebeb,#3a3a3a);--d4:light-dark(#94b9e5,#2c5a99);--d5:light-dark(#4681c7,#5089d0);--d6:light-dark(#154884,#abcff7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:26ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);align-items:start}
+.three figure{margin:0}.three img{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+.three figcaption{font-size:14px;margin-top:6px}.three figcaption b{display:block}
+.three figcaption span{color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal;min-width:9em}
+td.lab small{display:block;color:var(--mute);font-size:13px}
+tr.hi td{font-weight:700}
+tr.gap td{border-top:2px solid var(--rule)}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 8px;align-items:center}
+.key i{display:inline-block;width:16px;height:10px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.key i.ln2{height:0;border-top:1.5px solid var(--ink);border-radius:0}
+.key i.hatch{background:repeating-linear-gradient(135deg,var(--mute) 0 1.5px,transparent 1.5px 5px);border:1px solid var(--rule)}
+.key i.ring{width:10px;height:10px;border-radius:50%;border:2.5px solid var(--fast);background:transparent}
+.ramp{display:inline-flex;gap:2px;margin-right:4px;vertical-align:middle}.ramp i{margin:0;width:22px}
+.map{position:relative}
+.map svg,.map canvas{display:block;width:100%;height:auto}
+.map .stack{position:relative}.map .stack svg{position:absolute;inset:0;height:100%}
+.map .stack{background:var(--none)}.map .stack canvas{position:relative}.map .land{fill:var(--bg);stroke:none}.map .city{fill:none;stroke:var(--mute);stroke-width:.25}
+.map .fast{fill:none;stroke:var(--ink);stroke-width:.22;opacity:.55;stroke-linecap:round}
+.map .arrow{stroke:var(--ink);stroke-width:.2;fill:none;opacity:.7}
+.map .pl{font:700 3.2px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:.8px;stroke-linejoin:round;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:280px;display:none;z-index:2}
+.tip b{display:block}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto}
+.chart .grid{stroke:var(--rule);stroke-width:1}.chart .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .zero{stroke:var(--mute);stroke-width:1}
+.chart .pt{fill:var(--q3);fill-opacity:.6;stroke:var(--bg);stroke-width:2}.chart .pt.hi{fill:var(--ink);fill-opacity:1}
+.chart .ci{stroke:var(--q4);stroke-width:2;stroke-linecap:round}.chart .est{fill:var(--q4);stroke:var(--bg);stroke-width:2}
+.chart .ci.neg{stroke:var(--d1)}.chart .est.neg{fill:var(--d1)}
+.chart .pl{font:600 12px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.chart .hit{fill:transparent}
+h3 .seg,.seg{display:inline-flex;margin-left:10px;vertical-align:2px;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{font:600 12px "Public Sans",system-ui,sans-serif;color:var(--mute);background:var(--bg);border:0;padding:4px 9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
+ol.next{padding-left:1.2em;margin:0;max-width:72ch}ol.next li{margin-bottom:10px}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:70ch}ul.plain li{margin-bottom:6px}
+.src{font-size:14px;color:var(--mute)}.src a{color:var(--blue)}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+blockquote{margin:0 0 14px;padding-left:14px;border-left:3px solid var(--rule);max-width:64ch}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.three{grid-template-columns:minmax(0,1fr)}.three figure{max-width:420px}table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note">Upcycle the Suburbs · Study 4 · Norfolk · draft, 4 December 2026 · <a href="../study-1/">Study 1: what's a walk away</a> · <a href="../study-2/">Study 2: the walk itself</a> · <a href="../study-3/">Study 3: two maps of Norfolk</a></p>
+<h1 id="h1"></h1>
+<p class="lede">Studies 1 to 3 measured streets. This one measures the ground between the buildings, where people stand, because that's where the difference between Ghent and Military Circle is felt. As Jason put it: <q>Almost no one uses those sidewalks! It's getting out of the car in the middle of a parking lots that could hold most of Ghent.</q> Two questions: is the open ground a set of rooms that join up, or a sea; and what is each home turned toward, the way a winemaker scores a slope by what it faces.</p>
+<div class="figs" id="figs"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+<div>
+<h2>Puddles or a sea</h2>
+<p>Jason, on the gestalt: <q>The difference between 20% parking and 50% parking feels like far more than 30%.</q> It is far more, because the share of ground in parking isn't what a person meets. What they meet is the lot they've parked in. A neighbourhood of many small lots and one with a single huge one can have the same share.</p>
+<p id="sea-p"></p>
+<p id="sea-q"></p>
+<p class="note">City of Norfolk base map, parking-lot polygons, with gaps of 10 ft or less closed (a curb or a narrow island doesn't divide a lot for someone crossing it on foot), clipped to the <span id="sea-n"></span> civic leagues of 50 acres or more. The lot a car sits in is the area-weighted mean lot: average the lot sizes over every parking space rather than over every lot. <span id="sea-z"></span> The layer doesn't record the surface, so it can't tell concrete from asphalt.</p>
+</div>
+<div>
+<div class="chart" id="seachart"><p class="note" style="margin:0 0 4px">Each civic league: the share of its ground in parking, and the size of the lot a parked car sits in (log scale)</p></div>
+<div class="scroll" style="margin-top:14px"><table id="seabands"></table></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Rooms</h2>
+<p class="lede">Stand anywhere on open ground and look around. Where at least half of what you see meets a building within 100 ft, you're in a room. Where enclosed spots touch, the room continues, and a room's size is how far you can walk without leaving it. Jason named the measure: <q>the connectedness of human spaces I think is the question. And it's vector, angular – it has to do with not just building sightlines but distances and visual density as well. It's the difference between a strip mall and a main street, even if the frontages are identical.</q></p>
+<div class="key"><span><i style="background:var(--bld)"></i>building</span><span><i style="background:var(--q4)"></i>the largest room</span><span><i style="background:var(--q1)"></i>other rooms</span><span><i style="background:var(--soft)"></i>parking, not in a room</span><span><i class="hatch"></i>water</span><span><i class="ring"></i>the corner</span></div>
+<div class="three" id="rooms"></div>
+<p class="note" style="margin-top:8px">Each map is 4,000 ft square, centred on the corner, north up, at the same scale. Ghent's corner is Colley Avenue at 21st Street, Wards Corner's is Granby Street at Little Creek Road, Military Circle's is Military Highway at Virginia Beach Boulevard: my choice of each place's main corner; the street file finds the point. Rooms are found within the window, so a room that runs past the edge is cut there. Military Circle's largest is Poplar Hall's houses, southwest of the mall. North of Wards Corner, the blank ground is partly Forest Lawn Cemetery (the assessor's record) and partly land the city's parcel map leaves empty.</p>
+<p style="margin-top:10px"><a href="rooms-3d.html">Stand in them: the three windows in three dimensions</a>, the walls raised to their heights from the 2025 LiDAR, with the room you're in drawn around you.</p>
+<div class="two" style="margin-top:22px">
+<div>
+<p id="rooms-p"></p>
+<p id="rooms-q"></p>
+<p id="rooms-r"></p>
+<p class="note">Isovists (<a href="https://doi.org/10.1068/b060047">Benedikt 1979</a>): from every spot of open ground on a 10-ft grid, a ray every degree out to 300 ft, stopped by the first building footprint it meets. Water isn't open ground and inside footprints isn't either. Footprints from the city's base map: no heights, and attached storefronts are merged into one footprint, so downtown's walls are taller and more varied than this can see. Trees, fences, walls and parked cars aren't in the data. A room's frontage counts the separate parcels whose buildings face into it.</p>
+</div>
+<div>
+<div class="scroll"><table id="roomtab"></table></div>
+<details><summary>Do the thresholds decide it? The largest room at nine settings</summary><div class="scroll"><table id="senstab"></table></div><p class="note" id="sens-p" style="margin-top:8px"></p></details>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Variety, and what the eye says</h2>
+<p>Jason: <q>the isovist needs to take into account variety or at least separation and not just the presence of buildings. Maybe some kind of entropy measure?</q> Around each enclosed spot, the faces within 100 ft are counted as an effective number: the exponential of the Shannon entropy of the share of the view each face fills (Hill's order-1 number; <a href="https://doi.org/10.1111/j.2006.0030-1299.14714.x">Jost 2006</a>). Four faces each filling a quarter of the walls count as 4; one face filling most of them counts as little more than 1. Faces are told apart three ways: by building footprint, by parcel (separate owners), and by the decade the parcel's building went up.</p>
+<p id="var-p"></p>
+<p id="var-q"></p>
+<p class="note">Decades from the assessor's year built, known for <span id="var-n"></span> of Norfolk's parcels. Entropy counts kinds and how evenly they share the view, not how different the kinds are, and not the order a walker meets them in.</p>
+</div>
+<div>
+<div class="scroll"><table id="vartab"></table></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Wards Corner has both</h2>
+<p>Jason: <q>Wards corner is surreal because it has both. You know they used to call it the Times Square of the South? The neighborhoods are like Ghent but the main streets were ruined like Military Circle, now it's a run down strip mall like everything else.</q> And, of the corner itself: <q>if you look at the street view from the Granby and Little Creek intersection you'll see how shabby the whole thing is. The wealth is several streets back.</q></p>
+<p id="wc-p"></p>
+<p id="wc-q"></p>
+<p class="note">Streets aren't zoned, so each spot of street takes the zoning of its nearest frontage. Residential: single- and multi-family, planned residential, and the historic districts (Ghent's HC-G). Commercial: neighbourhood, corridor and regional commercial, downtown, planned mixed use, office. The nickname is in <a href="https://en.wikipedia.org/wiki/Wards_Corner,_Norfolk,_Virginia">Wikipedia</a> and local histories, which tie it to businesses open around the clock; I found no primary source for its origin.</p>
+</div>
+<div>
+<div class="scroll"><table id="zonetab"></table></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Value as terrain</h2>
+<p class="lede">Jason: <q>Whoa, property values as terrain and elevation? We could use exposure vector's?</q> Take each home's sale price and hold the house fixed (its living area, lot, decade and the year it sold): what's left is what its location adds. Smooth that over neighbouring sales and it becomes a surface, with peaks and pits and an uphill direction at every point.</p>
+<div class="two">
+<div>
+<h3 id="tmap-h">What the location adds <span class="seg" role="group" aria-label="Show"><button type="button" data-v="value" aria-pressed="true">the market</button><button type="button" data-v="terroir" aria-pressed="false">exposure explains</button></span></h3>
+<div class="key"><span class="ramp" id="tk"></span><span id="tkt"></span></div>
+<div class="key"><span><i class="ln2"></i>uphill, where it's steep</span><span><i style="background:var(--none)"></i>water and beyond the city</span><span><i class="ln2" style="opacity:.55"></i>streets posted 35 mph or more</span></div>
+<div class="map" id="tmap"></div>
+<p class="note" style="margin-top:6px" id="tmap-n"></p>
+</div>
+<div>
+<p id="ter-p"></p>
+<p id="ter-q"></p>
+<h3 style="margin-top:18px">Three corners</h3>
+<div class="scroll"><table id="cornertab"></table></div>
+<p class="note" style="margin-top:8px">Location: the mean of what location adds to the sale price, for single-family sales since 2020 in each ring (shown where there are 20 or more). Shops: median assessed value per acre of commercial parcels. Assessments are the city's mass appraisal, not sales.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Exposure</h2>
+<p class="lede">Jason: <q>I was thinking of exposure in the winemaking sense – the sum of exposure to upsides (sun) and downsides (fog). A rank 3 normal tells you a lot about a site.</q> On a hillside the normal is the way the slope faces. In a flat city, the horizontal part of it is the way a house faces: from the middle of its lot toward the street it's addressed on. (The third part, height, isn't in the data yet.)</p>
+<div class="two">
+<div>
+<h3>Facing</h3>
+<p id="fac-p"></p>
+<div class="scroll"><table id="factab"></table></div>
+<p class="note" style="margin-top:8px">Single-family sales since 2020 (<span id="fac-n"></span>), compared within civic leagues, with each home's distance to water and to a fast road held fixed as well as the house. In front: the way to the water or the road is within 60° of the way the house faces; behind: more than 120°; beside: between. A home fronts a fast road when it's addressed on one. Ranges are 90%, from resampling whole civic leagues. Citywide, without the comparison inside neighbourhoods, every one of these is near zero: differences between neighbourhoods swamp them.</p>
+</div>
+<div>
+<h3>The sum, signed</h3>
+<p id="exp-p"></p>
+<div class="chart" id="expchart"></div>
+<p class="note" style="margin-top:6px">Price difference for one standard deviation more of each exposure, within civic leagues, with the house held fixed; 90% ranges from resampling civic leagues. Each source's points are weighted by how near they are (falling by about two-thirds over its reach: water 400 ft, open space 300, fast roads 200, interstates 500, parking 200, shops 1,000), and split by whether they lie in front of the house or behind it.</p>
+</div>
+</div>
+<div class="two" style="margin-top:22px">
+<div>
+<h3>A model of a model</h3>
+<p id="oos-p"></p>
+<p id="oos-q"></p>
+</div>
+<div>
+<div class="scroll"><table id="oostab"></table></div>
+<p class="note" style="margin-top:8px">Out-of-sample error in log points (0.01 is about 1% of price) and the share of price variation predicted, over five folds. Within neighbourhoods: homes split at random, each neighbourhood's own level kept. Across: whole neighbourhoods held out, no neighbourhood levels, so the model must carry to places it hasn't seen.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>What this can and can't say</h2>
+<ul class="plain">
+<li>Footprints are flat. With no heights, a three-storey row and a one-storey strip enclose the same; downtown is understated. LiDAR (the USGS 3D Elevation Program) would add heights and the ground's own elevation at once.</li>
+<li>The base map's date isn't recorded on the layers used here, so a building demolished or built recently may be wrong.</li>
+<li>Enclosure counts walls, not what's in them: a blank warehouse wall encloses as well as a row of shop windows. The variety measures are the first step toward that, and the assessor's photographs, which see façades, are the next, if we decide to use them.</li>
+<li>The front of a house is inferred from its address. Corner lots, homes addressed on one street and facing another, and lots far from their street are where it's least sure.</li>
+<li>Sale prices are the assessor's recorded considerations, last sale only; a home that sold twice since 2020 counts once.</li>
+<li>The exposure reaches were set by judgment before fitting, and checked at half and double; the choice of sources (six) is mine. Exposure is a description of what the market pays for, not a cause: water and old neighbourhoods coincide, and the fit inside neighbourhoods only partly separates them.</li>
+<li>Ghent sits near the point where its rooms join up, so its largest room moves a lot with the thresholds. Military Circle's stays small at every setting.</li>
+</ul>
+</div>
+<div>
+<h2>Next</h2>
+<ol class="next">
+<li><b>Heights</b>, from LiDAR: the vertical angle of each wall, and ground elevation for the terrain and for flooding, the downside a waterfront normal faces.</li>
+<li><b>Faces along a walk</b>: the rate at which new faces arrive per 100 ft on Study 2's walks, Granby Street against North Military Highway.</li>
+<li><b>Time</b>: a Times Square is defined by never closing. Hours of business would add the dimension every measure here leaves out.</li>
+<li><b>Variety as a weight</b> on connectedness, rather than a gate: frontage per acre of room is a start.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap src">
+<h2 style="font-size:20px">Method and sources</h2>
+<p><b>Ground.</b> City of Norfolk base map (Utilities Landbase map service): building footprints (<span id="m-bld"></span>) and parking lots. Parcels, zoning and civic leagues from the city's open-data layers. Water: Census Bureau TIGER area hydrography (TIGERweb), lakes, ponds, rivers and bays; canals and ditches are left out of the distances and exposures, and water of under 2 acres too. Rasterized at 5 ft; open ground sampled every 10 ft.</p>
+<p><b>Rooms.</b> Isovists after M. L. Benedikt, <a href="https://doi.org/10.1068/b060047">"To take hold of space: isovists and isovist fields,"</a> <i>Environment and Planning B</i> 6 (1979): 47–65. The idea that a city's open spaces form a connected system whose shape matters is space syntax: B. Hillier and J. Hanson, <a href="https://doi.org/10.1017/CBO9780511597237"><i>The Social Logic of Space</i></a> (Cambridge University Press, 1984); I've used its spirit, not its methods (no axial or convex maps here). Enclosed: half or more of 360 rays meet a building within 100 ft; rooms join at the 8 neighbours. Effective numbers after L. Jost, <a href="https://doi.org/10.1111/j.2006.0030-1299.14714.x">"Entropy and diversity,"</a> <i>Oikos</i> 113 (2006): 363–375.</p>
+<p><b>Sales and terrain.</b> City of Norfolk real estate assessments (open-data portal): last transfer since 1 January 2020, $50,000 or more, single-family detached and attached, with living area over 400 sq ft and a lot over 500 sq ft. Fits are least squares on log price; intervals from 200 resamplings of whole civic leagues. The terrain is the residual from log living area, log lot, decade built and sale year, smoothed with a 900-ft Gaussian on a 400-ft grid and shown where at least 8 sales fall under the kernel. Streets posted 35 mph or more from the city's street centerlines. Shop jobs by census block from LEHD LODES 8 (2023), as in Study 1.</p>
+<p>Code: <code>upcycle-suburbs/data/scripts/</code> (<code>analyze_spaces.py</code>, <code>analyze_exposure.py</code>; the water from <code>fetch_street_life.py water</code>).</p>
+</div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=x=>x==null?'–':Math.round(x).toLocaleString('en-US');
+const f1=x=>x==null?'–':(x<10?x.toFixed(1):Math.round(x).toLocaleString('en-US'));
+const ac=x=>x==null?'–':x<1?x.toFixed(1):x<10?x.toFixed(1):Math.round(x).toLocaleString('en-US');
+const pct=(x,d=0)=>x==null||!isFinite(x)?'–':(100*x).toFixed(d)+'%';
+const sp=(x,d=1)=>{if(x==null||!isFinite(x))return '–';const a=Math.abs(100*x).toFixed(d);return (+a===0?'':x>0?'+':'−')+a+'%'};
+const rng=v=>`${sp(v[1])} to ${sp(v[2])}`;
+const tipOn=(box,find,html)=>{const tip=document.createElement('div');tip.className='tip';box.appendChild(tip);
+  const mv=e=>{const h=find(e);if(h==null){tip.style.display='none';return}tip.innerHTML=html(h);const bb=box.getBoundingClientRect();tip.style.display='block';
+    let lx=e.clientX-bb.left+12;if(lx+280>bb.width)lx=Math.max(0,e.clientX-bb.left-292);tip.style.left=lx+'px';tip.style.top=(e.clientY-bb.top+12)+'px'};
+  box.addEventListener('pointermove',mv);box.addEventListener('pointerdown',mv);box.addEventListener('pointerleave',()=>tip.style.display='none')};
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches?document.documentElement.dataset.theme!=='light':document.documentElement.dataset.theme==='dark';
+const cssColor=v=>{const el=document.createElement('i');el.style.color=`var(${v})`;document.body.appendChild(el);const c=getComputedStyle(el).color;el.remove();return c};
+
+Promise.all(['spaces.json','exposure.json'].map(u=>fetch(u).then(r=>r.json()))).then(([S,X])=>{
+  const A=S.areas, G=A['Ghent Neighborhood League'], M=A['Military Circle'], WC=A['Wards Corner'];
+  const Gc=A['Ghent corner'], Wc=A['Wards Corner corner'], Mc=A['Military Circle corner'];
+  const lg=Object.fromEntries(S.parking.leagues.map(r=>[r.league,r]));
+  const pG=lg['Ghent Neighborhood League'], pM=lg['Military Circle'];
+  const fw=X.facing['within neighbourhoods'];
+  const nm=k=>S.short[k]||k;
+
+  $('h1').textContent=`In Ghent you can walk ${Math.round(G.largest_room_acres)} acres without leaving a room. At Military Circle the largest room is ${ac(M.largest_room_acres)} of an acre, in a sea of parking.`;
+  $('figs').innerHTML=[
+    [`${Math.round(G.largest_room_acres)} ac`,`the largest room in Ghent: open ground walled by buildings, unbroken; ${ac(M.largest_room_acres)} acre at Military Circle`],
+    [`${ac(pM.lot_a_car_sits_in_acres)} ac`,`the lot a parked car sits in at Military Circle; ${ac(pG.lot_a_car_sits_in_acres)} acres in Ghent`],
+    [`${f0(M.parking_to_building_ft.median)} ft`,`from a parking space to the nearest building at Military Circle, as the crow flies; ${f0(G.parking_to_building_ft.median)} ft in Ghent`],
+    [sp(fw.fast_front.effect[0]),`the price of a home that fronts a fast road, against one like it in the same neighbourhood`],
+    [sp(fw.water_back.effect[0]),`for a home that backs onto water; facing it across a street, ${sp(fw.water_front.effect[0])}`],
+  ].map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
+
+  // ---- puddles or a sea
+  const L=S.parking.leagues.filter(r=>r.parking_acres>0), LAB=['Ghent Neighborhood League','West Ghent','Colonial Place and Riverview','Downtown Norfolk Civic League','Wards Corner','Norfolk Industrial Park','Military Circle','Janaf'];
+  $('sea-n').textContent=S.parking.leagues.length;{const z=S.parking.leagues.length-L.length;$('sea-z').textContent=z===0?'':z===1?'One league has no parking lot at all and is left off the chart.':`${z} leagues have no parking lot at all and are left off the chart.`}
+  $('sea-p').innerHTML=`Ghent has ${pct(pG.parking_share)} of its ground in parking and Military Circle ${pct(pM.parking_share)}: ${(pM.parking_share/pG.parking_share).toFixed(1)} times as much. But the lot a parked car sits in is ${ac(pG.lot_a_car_sits_in_acres)} acres in Ghent and ${ac(pM.lot_a_car_sits_in_acres)} at Military Circle: ${Math.round(pM.lot_a_car_sits_in_acres/pG.lot_a_car_sits_in_acres)} times as large. Buildings cover about the same share of both (${pct(pG.building_share)} and ${pct(pM.building_share)}). What differs is whether the open ground between them is cut into pieces.`;
+  $('sea-q').innerHTML=`Military Circle's largest lot is ${ac(pM.largest_lot_acres)} acres. Every parking lot in Ghent together comes to ${ac(pG.parking_acres)}. Across the city the two grow together (rank correlation ${S.parking.spearman_share_vs_lot.toFixed(2)}), and not in step: in the leagues with 30% or more of their ground in parking, the typical lot a car sits in is ${ac(S.parking.bands.at(-1).lot_a_car_sits_in_acres)} acres, against ${ac(S.parking.bands[1].lot_a_car_sits_in_acres)} at 5–10%.`;
+  $('seabands').innerHTML=`<thead><tr><th>Ground in parking</th><th>Leagues</th><th>Lot a car sits in, median (acres)</th><th>Parking per sq ft of building</th></tr></thead><tbody>`+
+    S.parking.bands.map(b=>`<tr><td>${esc(b.band)}</td><td>${b.leagues}</td><td>${ac(b.lot_a_car_sits_in_acres)}</td><td>${b.parking_per_building_sf.toFixed(2)}</td></tr>`).join('')+'</tbody>';
+  {const W=560,H=380,ml=46,mr=14,mt=12,mb=40, xs=v=>ml+v/0.6*(W-ml-mr), lo=Math.log10(0.03), hi=Math.log10(60), ys=v=>mt+(hi-Math.log10(Math.max(v,0.03)))/(hi-lo)*(H-mt-mb);
+   const yt=[0.1,1,10,50], xt=[0,.1,.2,.3,.4,.5,.6];
+   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter of civic leagues: share of ground in parking against the size of the lot a parked car sits in">`;
+   s+=yt.map(v=>`<line class="grid" x1="${ml}" x2="${W-mr}" y1="${ys(v)}" y2="${ys(v)}"/><text class="tick" x="${ml-6}" y="${ys(v)+4}" text-anchor="end">${v<1?v:v}</text>`).join('');
+   s+=xt.map(v=>`<text class="tick" x="${xs(v)}" y="${H-mb+18}" text-anchor="middle">${pct(v)}</text>`).join('');
+   s+=`<text class="tick" x="${ml}" y="${H-4}">ground in parking</text><text class="tick" x="${ml-6}" y="${mt-2}" text-anchor="end" dy="-0">ac</text>`;
+   const pts=L.map((r,i)=>({r,i,x:xs(r.parking_share),y:ys(r.lot_a_car_sits_in_acres),hi:LAB.includes(r.league)}));
+   s+=pts.filter(p=>!p.hi).map(p=>`<circle class="pt" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5"/>`).join('');
+   s+=pts.filter(p=>p.hi).map(p=>`<circle class="pt hi" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5"/>`).join('');
+   const off={'Ghent Neighborhood League':[8,-8,'start'],'West Ghent':[8,12,'start'],'Colonial Place and Riverview':[-8,-6,'end'],'Downtown Norfolk Civic League':[8,4,'start'],'Wards Corner':[8,12,'start'],'Norfolk Industrial Park':[-8,4,'end'],'Military Circle':[-8,-8,'end'],'Janaf':[8,4,'start']};
+   s+=pts.filter(p=>p.hi).map(p=>{const [dx,dy,a]=off[p.r.league];return `<text class="pl" x="${(p.x+dx).toFixed(1)}" y="${(p.y+dy).toFixed(1)}" text-anchor="${a}">${esc(nm(p.r.league))}</text>`}).join('');
+   s+=pts.map(p=>`<circle class="hit" data-i="${p.i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9"/>`).join('')+'</svg>';
+   const box=$('seachart');box.insertAdjacentHTML('beforeend',s);
+   tipOn(box,e=>e.target.dataset?.i??null,i=>{const r=L[+i];return `<b>${esc(r.league)}</b>${pct(r.parking_share)} of the ground in parking, in ${r.lots} lots<br>the lot a car sits in: ${ac(r.lot_a_car_sits_in_acres)} acres<br>buildings: ${pct(r.building_share)} of the ground`});}
+
+  // ---- rooms
+  const CN=[['Ghent','ghent',Gc],['Wards Corner','wards-corner',Wc],['Military Circle','military-circle',Mc]];
+  $('rooms').innerHTML=CN.map(([n,slug,a])=>`<figure><picture><source srcset="rooms-${slug}-dark.png" media="(prefers-color-scheme: dark)"><img class="rimg" data-slug="${slug}" src="rooms-${slug}-light.png" width="800" height="800" alt="Rooms around ${esc(n)}'s corner"></picture>
+    <figcaption><b>${esc(n)}</b><span>${pct(a.enclosed)} of open ground enclosed · a typical enclosed spot is in a room of ${ac(a.room_you_stand_in_acres)} ac · ${pct(a.parking_share)} of the ground in parking</span></figcaption></figure>`).join('');
+  const syncImgs=()=>{const d=dark();document.querySelectorAll('.rimg').forEach(im=>{im.previousElementSibling.media=document.documentElement.dataset.theme?'not all':'(prefers-color-scheme: dark)';im.src=`rooms-${im.dataset.slug}-${d?'dark':'light'}.png`})};
+  syncImgs();new MutationObserver(syncImgs).observe(document.documentElement,{attributes:true});
+  $('rooms-p').innerHTML=`In Ghent's civic league ${pct(G.enclosed)} of the open ground is enclosed, and almost all of it joins up: the largest room is ${ac(G.largest_room_acres)} acres, with ${f0(G.frontage_of_largest_room)} separate parcels facing into it. A typical enclosed spot in Ghent is in that room. At Military Circle ${pct(M.enclosed)} is enclosed, in ${M.rooms_over_tenth_acre} scraps of a tenth of an acre or more, the largest ${ac(M.largest_room_acres)} acre, faced by ${M.frontage_of_largest_room} parcels.`;
+  $('rooms-q').innerHTML=`Buildings cover about the same share of both places, so it isn't the amount of building. It's the arrangement: in Ghent the buildings stand close enough, and the open ground between them is narrow enough, that the rooms run on into each other along the streets. At Military Circle the buildings stand in the lot, and the open ground is a field you can see across: the median spot sees ${f0(M.buildings_seen_median)} buildings within 300 ft, against ${f0(G.buildings_seen_median)} in Ghent.`;
+  $('rooms-r').innerHTML=`That's Jason's strip mall against main street, measured. A strip mall's sidewalk has a wall behind it and a lot in front; a main street's has walls on both sides. From a parked car to the nearest building is ${f0(G.parking_to_building_ft.median)} ft in Ghent (the 90th percentile ${f0(G.parking_to_building_ft.p90)}) and ${f0(M.parking_to_building_ft.median)} ft at Military Circle (${f0(M.parking_to_building_ft.p90)}): the straight line, so the walk is longer.`;
+  const ROWS=[...LAB.map(k=>[k,nm(k)]),['Ghent corner','Ghent, 4,000-ft window'],['Wards Corner corner','Wards Corner, window'],['Military Circle corner','Military Circle, window']];
+  $('roomtab').innerHTML=`<thead><tr><th>Area</th><th>Open ground (ac)</th><th>Enclosed</th><th>Largest room (ac)</th><th>Parcels facing it</th><th>Buildings seen, median</th><th>Parking to a building, median ft</th></tr></thead><tbody>`+
+    ROWS.map(([k,n],i)=>{const a=A[k];return `<tr class="${i===LAB.length?'gap':''}"><td class="lab">${esc(n)}</td><td>${f0(a.open_acres)}</td><td>${pct(a.enclosed)}</td><td>${ac(a.largest_room_acres)}</td><td>${f0(a.frontage_of_largest_room)}</td><td>${f0(a.buildings_seen_median)}</td><td>${f0(a.parking_to_building_ft.median)}</td></tr>`}).join('')+'</tbody>';
+  const SK=Object.keys(G.sensitivity);
+  $('senstab').innerHTML=`<thead><tr><th>Within / share of view</th>${ROWS.slice(0,LAB.length).map(([k,n])=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>`+
+    SK.map(s=>{const [d,e]=s.split('_');return `<tr class="${s==='100ft_50pct'?'hi':''}"><td>${d.replace('ft',' ft')} / ${e.replace('pct','%')}</td>${LAB.map(k=>`<td>${ac(A[k].sensitivity[s].largest_room_acres)}</td>`).join('')}</tr>`}).join('')+'</tbody>';
+  const gs=SK.map(s=>G.sensitivity[s].largest_room_acres), ms=SK.map(s=>M.sensitivity[s].largest_room_acres);
+  $('sens-p').textContent=`Largest room in acres, by how near a wall must be and how much of the view it must fill; the setting used above is bold. Ghent's swings from ${ac(Math.min(...gs))} to ${ac(Math.max(...gs))} acres: it sits near the point where its rooms join up. Military Circle's stays between ${ac(Math.min(...ms))} and ${ac(Math.max(...ms))}.`;
+
+  // ---- variety
+  $('var-n').textContent='58,696 of 67,288';
+  const VR=LAB;
+  $('vartab').innerHTML=`<thead><tr><th>Civic league</th><th>Enclosed</th><th>Faces: footprints</th><th>Faces: parcels</th><th>Faces: decades</th></tr></thead><tbody>`+
+    VR.map(k=>{const a=A[k],f=a.faces_at_enclosed;return `<tr><td class="lab">${esc(nm(k))}</td><td>${pct(a.enclosed)}</td><td>${f1(f.footprint)}</td><td>${f1(f.parcel)}</td><td>${f1(f.decade)}</td></tr>`}).join('')+'</tbody>';
+  const fG=G.faces_at_enclosed, fW=WC.faces_at_enclosed, fM=M.faces_at_enclosed;
+  $('var-p').innerHTML=`By footprint and by parcel, the old neighbourhoods and Wards Corner's homes sit together (${f1(fG.parcel)} separate parcels' faces around an enclosed spot in Ghent, ${f1(fW.parcel)} in Wards Corner) and the car places sit apart (${f1(fM.parcel)} at Military Circle: one owner's wall, whichever way you look). By decade, Wards Corner drops to ${f1(fW.decade)}, with Military Circle: its houses went up together.`;
+  $('var-q').innerHTML=`I first read that as the finding: Jane Jacobs's mixture of old buildings, found where enclosure couldn't see it. Jason's eye says otherwise: Wards Corner's neighbourhoods <q>are like Ghent</q>. So the age of the walls isn't what a person standing there feels; separate faces are. Age may belong to the economic story instead: Jacobs's case for old buildings was about rent. One more lesson: requiring a minimum of faces as well as enclosure broke every room into pieces of a few acres, Ghent's included. Variety should weight the rooms, not gate them.`;
+
+  // ---- Wards Corner has both
+  const ZR=[['Ghent corner','Ghent, window'],['Ghent Neighborhood League','Ghent, league'],['Wards Corner corner','Wards Corner, window'],['Wards Corner','Wards Corner, league'],['Military Circle corner','Military Circle, window'],['Military Circle','Military Circle, league']];
+  const zc=z=>z?`<td>${pct(z.enclosed)}</td><td>${pct(z.parking_share_of_open)}</td><td>${f1(z.parcel_faces_at_enclosed)}</td>`:'<td>–</td><td>–</td><td>–</td>';
+  $('zonetab').innerHTML=`<thead><tr><th rowspan="2">Area</th><th colspan="3" style="text-align:center">Residential zoning</th><th colspan="3" style="text-align:center">Commercial zoning</th></tr><tr><th>Enclosed</th><th>Parking</th><th>Faces: parcels</th><th>Enclosed</th><th>Parking</th><th>Faces: parcels</th></tr></thead><tbody>`+
+    ZR.map(([k,n],i)=>`<tr class="${i%2===0&&i?'gap':''}"><td class="lab">${esc(n)}</td>${zc(A[k].zoning.residential)}${zc(A[k].zoning.commercial)}</tr>`).join('')+'</tbody>';
+  const zw=Wc.zoning, zg=Gc.zoning, zm=Mc.zoning;
+  const zG=G.zoning.residential, zW=WC.zoning.residential, zWG=A['West Ghent'].zoning.residential;
+  $('wc-p').innerHTML=`Within 2,000 ft of each corner, the houses are rooms everywhere: residential ground is ${pct(zg.residential.enclosed)} enclosed around Ghent's corner, ${pct(zw.residential.enclosed)} around Wards Corner's, and ${pct(zm.residential.enclosed)} around Military Circle's (Poplar Hall's houses). The shops are where they part. Around Ghent's corner ${pct(zg.commercial.enclosed)} of the commercial ground is enclosed; around Wards Corner's, ${pct(zw.commercial.enclosed)}, the same as Military Circle's ${pct(zm.commercial.enclosed)}. In parking, Wards Corner's commercial ground (${pct(zw.commercial.parking_share_of_open)}) sits between Ghent's (${pct(zg.commercial.parking_share_of_open)}) and Military Circle's (${pct(zm.commercial.parking_share_of_open)}).`;
+  $('wc-q').innerHTML=`So his both is measurable, and what's been lost is the main street: the shops stand in their lots the way Military Circle's do. His neighbourhoods <q>like Ghent</q> are close: by civic league, Wards Corner's residential ground is ${pct(zW.enclosed)} enclosed, with ${f1(zW.parcel_faces_at_enclosed)} separate parcels' faces around an enclosed spot; Ghent's is ${pct(zG.enclosed)} and ${f1(zG.parcel_faces_at_enclosed)}, West Ghent's ${pct(zWG.enclosed)} and ${f1(zWG.parcel_faces_at_enclosed)}. (Wards Corner's league line holds only ${f0(WC.zoning.commercial.open_acres)} acres of its commercial ground, so the windows are the better cut for the shops.) The corner's land still prices high, below, and the assessor's records show its buildings at their best; what's shabby is the arrangement, and that's what you see from the corner.`;
+
+  // ---- terrain
+  const g=X.grid, NX=g.nx, NY=g.ny, dec=b=>{const s=atob(b),a=new Int8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)<<24>>24;return a};
+  const GR={value:dec(g.value),terroir:dec(g.terroir)}, T=[-0.30,-0.14,-0.05,0.05,0.14,0.30], DV=['--d0','--d1','--d2','--d3','--d4','--d5','--d6'];
+  const cls=v=>T.filter(t=>v>=t*100).length;
+  const plab=['26% less or more','13–26% less','5–13% less','within 5%','5–15% more','15–35% more','35% more or above'];
+  $('tk').innerHTML=DV.map((d,i)=>`<i style="background:var(${d})" title="${plab[i]}"></i>`).join('');$('tkt').textContent=`price, against the city's typical location: ${plab[0]} to ${plab[6]}`;
+  const PX=4, cv=document.createElement('canvas');cv.width=NX*PX;cv.height=NY*PX;
+  const vb=`0 0 ${NX} ${NY}`;
+  let mode='value';
+  const arrows=a=>{let d='';for(let y=2;y<NY-2;y+=4)for(let x=2;x<NX-2;x+=4){const v=i=>a[i]===-128?null:a[i]/100,c=v(y*NX+x),l=v(y*NX+x-1),r=v(y*NX+x+1),u=v((y-1)*NX+x),w=v((y+1)*NX+x);
+    if([c,l,r,u,w].some(q=>q==null))continue;const gx=(r-l)/2,gy=(w-u)/2,m=Math.hypot(gx,gy);if(m<0.012)continue;const k=Math.min(m/0.04,1)*1.8/m,ex=x+.5+gx*k,ey=y+.5+gy*k;
+    d+=`M${(x+.5).toFixed(2)} ${(y+.5).toFixed(2)}L${ex.toFixed(2)} ${ey.toFixed(2)}`;const an=Math.atan2(gy,gx);[2.5,-2.5].forEach(o=>{d+=`M${ex.toFixed(2)} ${ey.toFixed(2)}l${(-.7*Math.cos(an+o/3.2)).toFixed(2)} ${(-.7*Math.sin(an+o/3.2)).toFixed(2)}`})}return d};
+  const C=g.corners, LBL=[['Ghent','end',-2.2,1],['Wards Corner','start',2.2,1],['Military Circle','start',2.2,1]];
+  $('tmap').innerHTML=`<div class="stack"><svg viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"><path class="land" d="${X.layers.city}"/></svg></div>`;const st=$('tmap').firstChild;st.appendChild(cv);
+  st.insertAdjacentHTML('beforeend',`<svg viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"><path class="city" d="${X.layers.city}"/><path class="fast" d="${X.layers.fast}"/><path class="arrow" id="arr"/>
+    ${LBL.map(([n,a,dx,dy])=>`<circle cx="${C[n][0]}" cy="${C[n][1]}" r="1.1" fill="none" stroke="var(--fast)" stroke-width=".55"/><text class="pl" x="${C[n][0]+dx}" y="${C[n][1]+dy}" text-anchor="${a}">${esc(n)}</text>`).join('')}</svg>`);
+  const paint=()=>{const ctx=cv.getContext('2d'),cols=DV.map(cssColor),a=GR[mode];ctx.clearRect(0,0,cv.width,cv.height);
+    for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){const v=a[y*NX+x];if(v===-128)continue;ctx.fillStyle=cols[cls(v)];ctx.fillRect(x*PX,y*PX,PX,PX)}
+    $('arr').setAttribute('d',arrows(a))};
+  paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paint);
+  document.querySelectorAll('#tmap-h .seg button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.v;document.querySelectorAll('#tmap-h .seg button').forEach(o=>o.setAttribute('aria-pressed',o===b));paint()}));
+  tipOn($('tmap'),e=>{const bb=cv.getBoundingClientRect(),x=Math.floor((e.clientX-bb.left)/bb.width*NX),y=Math.floor((e.clientY-bb.top)/bb.height*NY);if(x<0||y<0||x>=NX||y>=NY)return null;const i=y*NX+x;return GR.value[i]===-128&&GR.terroir[i]===-128?null:i},
+    i=>{const v=GR.value[i],t=GR.terroir[i],f=q=>q===-128?'–':sp(Math.exp(q/100)-1,0);return `<b>Here, against the typical location</b>the market: ${f(v)}<br>what exposure explains: ${f(t)}`});
+  $('tmap-n').textContent=`Hover or tap for the numbers. Each cell is ${g.cell_ft} ft; blank where fewer than 8 sales fall under the smoothing. Arrows point uphill where the surface rises by more than about 1% per ${g.cell_ft} ft.`;
+  const d=X.distance, dc=d.citywide, dw=d['within neighbourhoods'];
+  const dbl=b=>Math.pow(2,b)-1, dd=d['where the two directions differ by over 60 degrees'];
+  $('ter-p').innerHTML=`Two forces shape the surface. Doubling a home's distance from water costs about ${pct(-dbl(dc.water[0]))} of its price, and doubling its distance from a fast road adds about ${pct(dbl(dc.fast_road[0]))}, with the house held fixed. The water's pull is about ${(Math.abs(dc.water[0])/dc.fast_road[0]).toFixed(1)} times the road's push. They can be told apart because for ${pct(X.method.directions_differ_share)} of homes "toward the water" and "away from the fast road" point more than 60° apart, and among those homes both forces are as strong (${pct(-dbl(dd.water[0]))} and ${pct(dbl(dd.fast_road[0]))}). Inside neighbourhoods both are about half as strong (${pct(-dbl(dw.water[0]),1)} and ${pct(dbl(dw.fast_road[0]),1)} per doubling), and their ranges stay clear of zero.`;
+  const tc=X.corners, wb=tc['Wards Corner'].bands, gb=tc['Ghent'].bands, mb=tc['Military Circle'].bands;
+  const near2=(wb[0].homes_600k_share*wb[0].homes+wb[1].homes_600k_share*wb[1].homes)/(wb[0].homes+wb[1].homes);
+  $('ter-q').innerHTML=`The three corners are three landforms. Ghent's is a peak: shops are worth ${'$'+(gb[0].shop_value_per_acre/1e6).toFixed(1)}M an acre within 1,000 ft of Colley and 21st and ${'$'+(gb[3].shop_value_per_acre/1e6).toFixed(1)}M at 3,000 to 4,000 ft, and homes 1,000 to 2,000 ft away sell ${sp(gb[1].location,0)} above a typical location. Military Circle's is a pit: shops are worth ${'$'+(mb[0].shop_value_per_acre/1e6).toFixed(1)}M an acre at the corner and ${'$'+(mb[2].shop_value_per_acre/1e6).toFixed(1)}M 2,000 to 3,000 ft out, and every ring of homes sells below typical. Wards Corner is between: the corner's land is still dear (${'$'+(wb[0].shop_value_per_acre/1e6).toFixed(1)}M an acre for shops), while homes within 1,000 ft sell ${sp(wb[0].location,0)} and those 2,000 to 3,000 ft out ${sp(wb[2].location,0)}. And the wealth is several streets back, as Jason said: within 2,000 ft of Granby and Little Creek ${near2>0?pct(near2)+' of':'none of the'} ${f0(wb[0].homes+wb[1].homes)} homes are assessed at $600,000 or more; 4,000 to 8,000 ft out, toward the river, ${pct(wb[4].homes_600k_share)} to ${pct(wb[5].homes_600k_share)} are.`;
+  $('cornertab').innerHTML=`<thead><tr><th>From the corner</th>${['Ghent','Wards Corner','Military Circle'].map(n=>`<th>${n}: location</th><th>shops $/ac</th>`).join('')}</tr></thead><tbody>`+
+    tc['Ghent'].bands.map((b,i)=>`<tr><td>${f0(b.band[0])}–${f0(b.band[1])} ft</td>${['Ghent','Wards Corner','Military Circle'].map(n=>{const r=tc[n].bands[i];return `<td>${r.location==null?'–':sp(r.location,0)}</td><td>${r.shop_value_per_acre==null?'–':'$'+(r.shop_value_per_acre/1e6).toFixed(1)+'M'}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+
+  // ---- facing
+  const FL={fast_front:'Fronts a fast road',fast_back:'Backs onto one, within 200 ft',fast_side:'Has one beside it, within 200 ft',water_front:'Water in front, within 400 ft',water_back:'Water behind',water_side:'Water beside'};
+  $('fac-n').textContent=f0(X.method.sales_with_front);
+  $('factab').innerHTML=`<thead><tr><th></th><th>Homes sold</th><th>Price difference</th><th>90% range</th></tr></thead><tbody>`+
+    Object.keys(FL).map((k,i)=>{const e=fw[k];return `<tr class="${i===3?'gap':''}"><td class="lab">${FL[k]}</td><td>${f0(e.homes)}</td><td>${sp(e.effect[0])}</td><td>${rng(e.effect)}</td></tr>`}).join('')+'</tbody>';
+  $('fac-p').innerHTML=`The normal decides how much nearness counts. A fast road costs most when it's in the house's face: ${sp(fw.fast_front.effect[0])} for fronting one, against ${sp(fw.fast_back.effect[0])} for backing onto one. Water pays most when it's behind the house, inside the lot: ${sp(fw.water_back.effect[0])}, against ${sp(fw.water_front.effect[0])} for water across the street in front. The two water ranges barely overlap, so that difference is likely, not proven. If it holds, the shore's premium goes to the lots that enclose it.`;
+
+  // ---- exposure chart
+  const EX=X.exposure, SRC=[['water','Water'],['park','Open space'],['shops','Shops'],['fast','Fast roads'],['interstate','Interstates'],['parking','Parking']];
+  {const rows=SRC.flatMap(([k,n])=>[[`${k}_front`,n,'in front'],[`${k}_back`,'','behind']]);
+   const W=560,rh=24,ml=150,mr=16,mt=26,H=mt+rows.length*rh+10, vals=rows.flatMap(([k])=>EX[k].slice(1)), m=Math.max(0.02,...vals.map(Math.abs))*1.08, xs=v=>ml+(v+m)/(2*m)*(W-ml-mr);
+   const st=m>0.03?0.01:0.005, tk=[];for(let v=-Math.floor(m/st)*st;v<=m+1e-9;v+=st)tk.push(Math.round(v*1000)/1000);
+   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price difference per standard deviation of each exposure, with 90% ranges">`;
+   s+=tk.map(v=>`<line class="${v===0?'zero':'grid'}" x1="${xs(v)}" x2="${xs(v)}" y1="${mt-6}" y2="${H-6}"/><text class="tick" x="${xs(v)}" y="${mt-10}" text-anchor="middle">${sp(v,st<0.01?1:0)}</text>`).join('');
+   s+=rows.map(([k,n,side],i)=>{const e=EX[k],y=mt+i*rh+rh/2,neg=e[0]<0?' neg':'';return `${n?`<text class="tick" x="6" y="${y+4}" style="fill:var(--ink);font-weight:600">${n}</text>`:''}<text class="tick" x="${ml-8}" y="${y+4}" text-anchor="end">${side}</text>
+     <line class="ci${neg}" x1="${xs(e[1])}" x2="${xs(e[2])}" y1="${y}" y2="${y}"/><circle class="est${neg}" cx="${xs(e[0])}" cy="${y}" r="5"/><rect class="hit" data-k="${k}" x="0" y="${y-rh/2}" width="${W}" height="${rh}"/>`}).join('')+'</svg>';
+   const box=$('expchart');box.innerHTML=s;tipOn(box,e=>e.target.dataset?.k??null,k=>{const e=EX[k],[src,side]=k.split('_');return `<b>${SRC.find(r=>r[0]===src)[1]}, ${side==='front'?'in front':'behind'}</b>${sp(e[0])} for one standard deviation more<br>90% range ${rng(e)}`});}
+  const sig=Object.entries(EX).filter(([k,e])=>e[1]>0||e[2]<0).sort((a,b)=>Math.abs(b[1][0])-Math.abs(a[1][0]));
+  const lbl=k=>{const [src,side]=k.split('_');return `${SRC.find(r=>r[0]===src)[1].toLowerCase()} ${side==='front'?'in front':'behind'}`};
+  $('exp-p').innerHTML=`Sum it all, signed, the way a winemaker would: each home's water, open space, shops, fast roads, interstates and parking, near or far, in front or behind, fitted together. The terms whose ranges clear zero: ${sig.map(([k,e])=>`${lbl(k)} (${sp(e[0])})`).join(', ')}. The face matters the same way it did above: water behind the house is worth more than water in front of it, and a fast road costs in front, not behind. Parking costs more behind a house than in front of it; why isn't in these data. Open space and shops show nothing at these reaches. One standard deviation of the whole score is worth ${sp(Math.exp(X.score_sd)-1)} of a home's price.`;
+
+  // ---- out of sample
+  const O=X.out_of_sample, OK=Object.keys(O.within);
+  $('oostab').innerHTML=`<thead><tr><th>Model</th><th>Within: error</th><th>Within: predicted</th><th>Across: error</th><th>Across: predicted</th></tr></thead><tbody>`+
+    OK.map((k,i)=>`<tr class="${k==='+ exposure'?'hi':''}${i===4?' gap':''}"><td class="lab">${esc(k)}</td><td>${O.within[k].rmse.toFixed(3)}</td><td>${pct(O.within[k].r2,1)}</td><td>${O.across[k].rmse.toFixed(3)}</td><td>${pct(O.across[k].r2,1)}</td></tr>`).join('')+'</tbody>';
+  const w0=O.within['house only'],w1=O.within['+ distance'],w2=O.within['+ distance and facing'],w3=O.within['+ exposure'],a0=O.across['house only'],a1=O.across['+ distance'],a3=O.across['+ exposure'];
+  const pts=x=>(100*x).toFixed(1);
+  $('oos-p').innerHTML=`Jason: <q>Even a model of a model is valuable.</q> Then it should say how well it predicts homes it hasn't seen. Within neighbourhoods, the house and its neighbourhood predict ${pct(w0.r2,1)} of the variation in price. Distance adds ${pts(w1.r2-w0.r2)} points, distance and facing ${pts(w2.r2-w0.r2)}, exposure ${pts(w3.r2-w0.r2)}: real, small, and no better than two distances. Across neighbourhoods, holding whole ones out, the house alone predicts ${pct(a0.r2,1)}; distance carries best (${pct(a1.r2,1)}) and exposure less well (${pct(a3.r2,1)}). Halving or doubling the reaches doesn't change that.`;
+  $('oos-q').innerHTML=`So exposure, as I built it, describes what the market pays for, in the directions you'd expect, but it doesn't predict better than knowing how far a home is from the water and from a fast road. The big step is the neighbourhood itself: from ${pct(a0.r2,0)} to ${pct(w0.r2,0)}. A reading, not a finding: most of what a location is worth belongs to the neighbourhood as a whole, not to the lot. The caution is that a neighbourhood's level holds everything about it at once, its age, its schools and its history as well as its rooms, and this can't pull those apart.`;
+  $('m-bld').textContent='108,957';
+});
+</script>
+</body>
+</html>

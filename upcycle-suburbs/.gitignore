@@ -1,0 +1,5 @@
+data/raw/
+__pycache__/
+data/capex/raw/
+data/capex/text/
+data/capex/work/

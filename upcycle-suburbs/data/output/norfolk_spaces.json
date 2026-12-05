@@ -1,0 +1,2120 @@
+{
+ "method": {
+  "raster_ft": 5,
+  "grid_ft": 10,
+  "rays": 360,
+  "near_ft": 100,
+  "far_ft": 300,
+  "enclosed_at": 0.5,
+  "window_ft": 4000,
+  "corners": {
+   "Ghent": "COLLEY x 21ST",
+   "Wards Corner": "GRANBY x LITTLE CREEK",
+   "Military Circle": "MILITARY HIGHWAY x VIRGINIA BEACH"
+  }
+ },
+ "parking": {
+  "leagues": [
+   {
+    "league": "Janaf",
+    "acres": 106.6733,
+    "parking_share": 0.5226,
+    "building_share": 0.2076,
+    "parking_per_building_sf": 2.5169,
+    "lots": 12,
+    "parking_acres": 55.7478,
+    "lot_a_car_sits_in_acres": 24.7238,
+    "largest_lot_acres": 47.5698,
+    "share_in_lots_over_5_acres": 0.8127
+   },
+   {
+    "league": "Military Circle",
+    "acres": 134.6099,
+    "parking_share": 0.506,
+    "building_share": 0.2025,
+    "parking_per_building_sf": 2.4988,
+    "lots": 17,
+    "parking_acres": 68.1165,
+    "lot_a_car_sits_in_acres": 19.9376,
+    "largest_lot_acres": 34.8028,
+    "share_in_lots_over_5_acres": 0.6321
+   },
+   {
+    "league": "Idlewood and Sandy Heights",
+    "acres": 111.0736,
+    "parking_share": 0.4323,
+    "building_share": 0.1433,
+    "parking_per_building_sf": 3.0159,
+    "lots": 15,
+    "parking_acres": 48.0141,
+    "lot_a_car_sits_in_acres": 6.7538,
+    "largest_lot_acres": 11.84,
+    "share_in_lots_over_5_acres": 0.7464
+   },
+   {
+    "league": "Norfolk Industrial Park",
+    "acres": 590.8477,
+    "parking_share": 0.2851,
+    "building_share": 0.2514,
+    "parking_per_building_sf": 1.1341,
+    "lots": 131,
+    "parking_acres": 168.4769,
+    "lot_a_car_sits_in_acres": 4.3191,
+    "largest_lot_acres": 16.9128,
+    "share_in_lots_over_5_acres": 0.2944
+   },
+   {
+    "league": "Shadywood East",
+    "acres": 98.0938,
+    "parking_share": 0.24,
+    "building_share": 0.1735,
+    "parking_per_building_sf": 1.3836,
+    "lots": 12,
+    "parking_acres": 23.5454,
+    "lot_a_car_sits_in_acres": 9.4709,
+    "largest_lot_acres": 14.2987,
+    "share_in_lots_over_5_acres": 0.6073
+   },
+   {
+    "league": "Newtown South",
+    "acres": 63.005,
+    "parking_share": 0.2193,
+    "building_share": 0.2028,
+    "parking_per_building_sf": 1.0817,
+    "lots": 16,
+    "parking_acres": 13.8186,
+    "lot_a_car_sits_in_acres": 3.1969,
+    "largest_lot_acres": 8.7978,
+    "share_in_lots_over_5_acres": 0.3763
+   },
+   {
+    "league": "Downtown Norfolk Civic League",
+    "acres": 309.1317,
+    "parking_share": 0.1744,
+    "building_share": 0.3299,
+    "parking_per_building_sf": 0.5287,
+    "lots": 99,
+    "parking_acres": 53.9118,
+    "lot_a_car_sits_in_acres": 2.5717,
+    "largest_lot_acres": 7.8019,
+    "share_in_lots_over_5_acres": 0.1447
+   },
+   {
+    "league": "ODU Village",
+    "acres": 77.9218,
+    "parking_share": 0.1592,
+    "building_share": 0.2883,
+    "parking_per_building_sf": 0.5523,
+    "lots": 56,
+    "parking_acres": 12.4073,
+    "lot_a_car_sits_in_acres": 1.2542,
+    "largest_lot_acres": 2.2039,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Glenrock",
+    "acres": 129.1454,
+    "parking_share": 0.1477,
+    "building_share": 0.1442,
+    "parking_per_building_sf": 1.0247,
+    "lots": 58,
+    "parking_acres": 19.0803,
+    "lot_a_car_sits_in_acres": 3.6443,
+    "largest_lot_acres": 6.7558,
+    "share_in_lots_over_5_acres": 0.3537
+   },
+   {
+    "league": "Crown Point",
+    "acres": 150.3747,
+    "parking_share": 0.1471,
+    "building_share": 0.1467,
+    "parking_per_building_sf": 1.0027,
+    "lots": 26,
+    "parking_acres": 22.1235,
+    "lot_a_car_sits_in_acres": 4.4365,
+    "largest_lot_acres": 8.3967,
+    "share_in_lots_over_5_acres": 0.3795
+   },
+   {
+    "league": "Freemason Street Area Association",
+    "acres": 74.1442,
+    "parking_share": 0.1331,
+    "building_share": 0.2688,
+    "parking_per_building_sf": 0.4952,
+    "lots": 39,
+    "parking_acres": 9.8711,
+    "lot_a_car_sits_in_acres": 0.721,
+    "largest_lot_acres": 1.8537,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "No Civic League",
+    "acres": 56.0677,
+    "parking_share": 0.1241,
+    "building_share": 0.153,
+    "parking_per_building_sf": 0.8108,
+    "lots": 11,
+    "parking_acres": 6.9555,
+    "lot_a_car_sits_in_acres": 2.1142,
+    "largest_lot_acres": 3.5729,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Bruces Park",
+    "acres": 113.337,
+    "parking_share": 0.1226,
+    "building_share": 0.1719,
+    "parking_per_building_sf": 0.713,
+    "lots": 63,
+    "parking_acres": 13.8942,
+    "lot_a_car_sits_in_acres": 0.9853,
+    "largest_lot_acres": 2.6779,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Cottage Line",
+    "acres": 146.2236,
+    "parking_share": 0.1169,
+    "building_share": 0.1514,
+    "parking_per_building_sf": 0.7718,
+    "lots": 95,
+    "parking_acres": 17.0893,
+    "lot_a_car_sits_in_acres": 0.5218,
+    "largest_lot_acres": 2.0803,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Oakwood",
+    "acres": 140.344,
+    "parking_share": 0.1162,
+    "building_share": 0.1462,
+    "parking_per_building_sf": 0.7949,
+    "lots": 42,
+    "parking_acres": 16.3125,
+    "lot_a_car_sits_in_acres": 3.0307,
+    "largest_lot_acres": 5.7224,
+    "share_in_lots_over_5_acres": 0.3508
+   },
+   {
+    "league": "Fox Hall",
+    "acres": 501.8082,
+    "parking_share": 0.115,
+    "building_share": 0.1583,
+    "parking_per_building_sf": 0.7265,
+    "lots": 94,
+    "parking_acres": 57.7196,
+    "lot_a_car_sits_in_acres": 3.3326,
+    "largest_lot_acres": 8.0091,
+    "share_in_lots_over_5_acres": 0.2438
+   },
+   {
+    "league": "Lake Taylor",
+    "acres": 400.2999,
+    "parking_share": 0.1097,
+    "building_share": 0.1188,
+    "parking_per_building_sf": 0.9239,
+    "lots": 49,
+    "parking_acres": 43.9292,
+    "lot_a_car_sits_in_acres": 6.0115,
+    "largest_lot_acres": 47.5698,
+    "share_in_lots_over_5_acres": 0.4977
+   },
+   {
+    "league": "Attucks and Barberton and Church",
+    "acres": 68.0733,
+    "parking_share": 0.1093,
+    "building_share": 0.1704,
+    "parking_per_building_sf": 0.6412,
+    "lots": 18,
+    "parking_acres": 7.4376,
+    "lot_a_car_sits_in_acres": 0.5412,
+    "largest_lot_acres": 0.7312,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Willoughby",
+    "acres": 336.418,
+    "parking_share": 0.1071,
+    "building_share": 0.1321,
+    "parking_per_building_sf": 0.8106,
+    "lots": 137,
+    "parking_acres": 36.0207,
+    "lot_a_car_sits_in_acres": 2.5403,
+    "largest_lot_acres": 8.5204,
+    "share_in_lots_over_5_acres": 0.2365
+   },
+   {
+    "league": "Brambleton",
+    "acres": 183.4174,
+    "parking_share": 0.1059,
+    "building_share": 0.139,
+    "parking_per_building_sf": 0.762,
+    "lots": 72,
+    "parking_acres": 19.4327,
+    "lot_a_car_sits_in_acres": 1.1292,
+    "largest_lot_acres": 2.4225,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Ghent Neighborhood League",
+    "acres": 338.7478,
+    "parking_share": 0.1049,
+    "building_share": 0.2495,
+    "parking_per_building_sf": 0.4205,
+    "lots": 121,
+    "parking_acres": 35.5388,
+    "lot_a_car_sits_in_acres": 1.2786,
+    "largest_lot_acres": 3.6597,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Highland Park",
+    "acres": 158.7097,
+    "parking_share": 0.1016,
+    "building_share": 0.1755,
+    "parking_per_building_sf": 0.579,
+    "lots": 106,
+    "parking_acres": 16.1287,
+    "lot_a_car_sits_in_acres": 0.3761,
+    "largest_lot_acres": 1.3458,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Kensington and Old Dominion",
+    "acres": 92.5696,
+    "parking_share": 0.1013,
+    "building_share": 0.2531,
+    "parking_per_building_sf": 0.4003,
+    "lots": 72,
+    "parking_acres": 9.3793,
+    "lot_a_car_sits_in_acres": 0.4148,
+    "largest_lot_acres": 1.2294,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Poplar Hall",
+    "acres": 503.7848,
+    "parking_share": 0.0989,
+    "building_share": 0.1167,
+    "parking_per_building_sf": 0.8479,
+    "lots": 50,
+    "parking_acres": 49.844,
+    "lot_a_car_sits_in_acres": 4.3246,
+    "largest_lot_acres": 12.0504,
+    "share_in_lots_over_5_acres": 0.2418
+   },
+   {
+    "league": "Oakdale Farms and Denby Park",
+    "acres": 264.4901,
+    "parking_share": 0.0963,
+    "building_share": 0.1637,
+    "parking_per_building_sf": 0.5884,
+    "lots": 102,
+    "parking_acres": 25.4808,
+    "lot_a_car_sits_in_acres": 5.4821,
+    "largest_lot_acres": 13.2468,
+    "share_in_lots_over_5_acres": 0.4416
+   },
+   {
+    "league": "Lake Whitehurst West",
+    "acres": 698.0722,
+    "parking_share": 0.0923,
+    "building_share": 0.1437,
+    "parking_per_building_sf": 0.6426,
+    "lots": 49,
+    "parking_acres": 64.4521,
+    "lot_a_car_sits_in_acres": 6.0834,
+    "largest_lot_acres": 11.4717,
+    "share_in_lots_over_5_acres": 0.4943
+   },
+   {
+    "league": "Park Place",
+    "acres": 306.7057,
+    "parking_share": 0.0838,
+    "building_share": 0.2404,
+    "parking_per_building_sf": 0.3488,
+    "lots": 182,
+    "parking_acres": 25.7118,
+    "lot_a_car_sits_in_acres": 0.489,
+    "largest_lot_acres": 2.0647,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Greenwood and Elmhurst and Norview Heights",
+    "acres": 438.1381,
+    "parking_share": 0.0829,
+    "building_share": 0.1492,
+    "parking_per_building_sf": 0.5555,
+    "lots": 72,
+    "parking_acres": 36.3163,
+    "lot_a_car_sits_in_acres": 1.5872,
+    "largest_lot_acres": 5.3485,
+    "share_in_lots_over_5_acres": 0.1466
+   },
+   {
+    "league": "Norvella Heights",
+    "acres": 143.9066,
+    "parking_share": 0.0823,
+    "building_share": 0.1432,
+    "parking_per_building_sf": 0.5745,
+    "lots": 30,
+    "parking_acres": 11.8372,
+    "lot_a_car_sits_in_acres": 3.5115,
+    "largest_lot_acres": 6.2061,
+    "share_in_lots_over_5_acres": 0.5243
+   },
+   {
+    "league": "Villa Heights",
+    "acres": 75.2564,
+    "parking_share": 0.0809,
+    "building_share": 0.1546,
+    "parking_per_building_sf": 0.5236,
+    "lots": 42,
+    "parking_acres": 6.0905,
+    "lot_a_car_sits_in_acres": 0.3615,
+    "largest_lot_acres": 1.0908,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Campostella",
+    "acres": 163.3048,
+    "parking_share": 0.0796,
+    "building_share": 0.165,
+    "parking_per_building_sf": 0.4823,
+    "lots": 68,
+    "parking_acres": 12.9981,
+    "lot_a_car_sits_in_acres": 1.6916,
+    "largest_lot_acres": 3.2304,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Glenwood Park",
+    "acres": 158.1426,
+    "parking_share": 0.0791,
+    "building_share": 0.1622,
+    "parking_per_building_sf": 0.4878,
+    "lots": 30,
+    "parking_acres": 12.5135,
+    "lot_a_car_sits_in_acres": 2.5943,
+    "largest_lot_acres": 5.1362,
+    "share_in_lots_over_5_acres": 0.4104
+   },
+   {
+    "league": "Hollywood Homes and Maple Hall",
+    "acres": 265.984,
+    "parking_share": 0.0778,
+    "building_share": 0.1374,
+    "parking_per_building_sf": 0.5666,
+    "lots": 18,
+    "parking_acres": 20.7023,
+    "lot_a_car_sits_in_acres": 2.7619,
+    "largest_lot_acres": 4.6869,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Meadowbrook",
+    "acres": 197.3439,
+    "parking_share": 0.0764,
+    "building_share": 0.1427,
+    "parking_per_building_sf": 0.5352,
+    "lots": 55,
+    "parking_acres": 15.0762,
+    "lot_a_car_sits_in_acres": 0.9394,
+    "largest_lot_acres": 2.7238,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Woodbine",
+    "acres": 106.2297,
+    "parking_share": 0.0746,
+    "building_share": 0.0716,
+    "parking_per_building_sf": 1.0423,
+    "lots": 9,
+    "parking_acres": 7.9231,
+    "lot_a_car_sits_in_acres": 3.7498,
+    "largest_lot_acres": 14.0898,
+    "share_in_lots_over_5_acres": 0.6436
+   },
+   {
+    "league": "Ocean View",
+    "acres": 409.8724,
+    "parking_share": 0.0744,
+    "building_share": 0.1541,
+    "parking_per_building_sf": 0.4827,
+    "lots": 104,
+    "parking_acres": 30.495,
+    "lot_a_car_sits_in_acres": 1.7932,
+    "largest_lot_acres": 5.9232,
+    "share_in_lots_over_5_acres": 0.1942
+   },
+   {
+    "league": "Tidewater Gardens",
+    "acres": 52.1388,
+    "parking_share": 0.0741,
+    "building_share": 0.161,
+    "parking_per_building_sf": 0.4602,
+    "lots": 8,
+    "parking_acres": 3.8617,
+    "lot_a_car_sits_in_acres": 0.6814,
+    "largest_lot_acres": 1.0354,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Crossroads",
+    "acres": 457.8748,
+    "parking_share": 0.0722,
+    "building_share": 0.1562,
+    "parking_per_building_sf": 0.462,
+    "lots": 65,
+    "parking_acres": 33.0434,
+    "lot_a_car_sits_in_acres": 1.3178,
+    "largest_lot_acres": 4.4414,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Fairmount Park",
+    "acres": 553.4567,
+    "parking_share": 0.0718,
+    "building_share": 0.1709,
+    "parking_per_building_sf": 0.4201,
+    "lots": 209,
+    "parking_acres": 39.7387,
+    "lot_a_car_sits_in_acres": 4.2581,
+    "largest_lot_acres": 11.3007,
+    "share_in_lots_over_5_acres": 0.2844
+   },
+   {
+    "league": "Ballentine Place",
+    "acres": 342.5397,
+    "parking_share": 0.0717,
+    "building_share": 0.17,
+    "parking_per_building_sf": 0.4215,
+    "lots": 112,
+    "parking_acres": 24.5449,
+    "lot_a_car_sits_in_acres": 1.7402,
+    "largest_lot_acres": 5.6776,
+    "share_in_lots_over_5_acres": 0.2313
+   },
+   {
+    "league": "Oakmont North",
+    "acres": 62.8713,
+    "parking_share": 0.0703,
+    "building_share": 0.1243,
+    "parking_per_building_sf": 0.5658,
+    "lots": 6,
+    "parking_acres": 4.4217,
+    "lot_a_car_sits_in_acres": 1.0528,
+    "largest_lot_acres": 1.5439,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "East Lynne and Saratoga",
+    "acres": 132.3413,
+    "parking_share": 0.0672,
+    "building_share": 0.1503,
+    "parking_per_building_sf": 0.447,
+    "lots": 8,
+    "parking_acres": 8.8906,
+    "lot_a_car_sits_in_acres": 2.8658,
+    "largest_lot_acres": 4.7036,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Titustown",
+    "acres": 118.3751,
+    "parking_share": 0.0652,
+    "building_share": 0.1628,
+    "parking_per_building_sf": 0.4006,
+    "lots": 55,
+    "parking_acres": 7.719,
+    "lot_a_car_sits_in_acres": 0.5739,
+    "largest_lot_acres": 2.7238,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Ghent Square Community Association",
+    "acres": 88.4706,
+    "parking_share": 0.0625,
+    "building_share": 0.2284,
+    "parking_per_building_sf": 0.2738,
+    "lots": 38,
+    "parking_acres": 5.5305,
+    "lot_a_car_sits_in_acres": 1.1772,
+    "largest_lot_acres": 2.3993,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "East Ocean View",
+    "acres": 890.5451,
+    "parking_share": 0.062,
+    "building_share": 0.1407,
+    "parking_per_building_sf": 0.4407,
+    "lots": 439,
+    "parking_acres": 55.2109,
+    "lot_a_car_sits_in_acres": 1.0647,
+    "largest_lot_acres": 5.1037,
+    "share_in_lots_over_5_acres": 0.0924
+   },
+   {
+    "league": "Beacon Light Berkley",
+    "acres": 309.7071,
+    "parking_share": 0.0604,
+    "building_share": 0.1368,
+    "parking_per_building_sf": 0.4415,
+    "lots": 103,
+    "parking_acres": 18.7002,
+    "lot_a_car_sits_in_acres": 1.0171,
+    "largest_lot_acres": 3.4776,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Coronado and Inglenook",
+    "acres": 170.7691,
+    "parking_share": 0.06,
+    "building_share": 0.1583,
+    "parking_per_building_sf": 0.3791,
+    "lots": 23,
+    "parking_acres": 10.2478,
+    "lot_a_car_sits_in_acres": 1.3535,
+    "largest_lot_acres": 2.1292,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Bel-Aire",
+    "acres": 109.5204,
+    "parking_share": 0.0576,
+    "building_share": 0.1279,
+    "parking_per_building_sf": 0.4502,
+    "lots": 4,
+    "parking_acres": 6.3078,
+    "lot_a_car_sits_in_acres": 2.716,
+    "largest_lot_acres": 3.259,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "River Oaks",
+    "acres": 103.2518,
+    "parking_share": 0.0563,
+    "building_share": 0.1434,
+    "parking_per_building_sf": 0.3924,
+    "lots": 5,
+    "parking_acres": 5.8107,
+    "lot_a_car_sits_in_acres": 3.3319,
+    "largest_lot_acres": 4.2091,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Suburban Acres",
+    "acres": 338.6363,
+    "parking_share": 0.0558,
+    "building_share": 0.1286,
+    "parking_per_building_sf": 0.4342,
+    "lots": 46,
+    "parking_acres": 18.9032,
+    "lot_a_car_sits_in_acres": 2.0924,
+    "largest_lot_acres": 4.5226,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Lamberts Point",
+    "acres": 281.761,
+    "parking_share": 0.0539,
+    "building_share": 0.215,
+    "parking_per_building_sf": 0.2506,
+    "lots": 124,
+    "parking_acres": 15.1817,
+    "lot_a_car_sits_in_acres": 0.4015,
+    "largest_lot_acres": 0.8791,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Bromley",
+    "acres": 116.7535,
+    "parking_share": 0.0539,
+    "building_share": 0.1048,
+    "parking_per_building_sf": 0.5142,
+    "lots": 7,
+    "parking_acres": 6.2904,
+    "lot_a_car_sits_in_acres": 4.3191,
+    "largest_lot_acres": 5.1678,
+    "share_in_lots_over_5_acres": 0.8215
+   },
+   {
+    "league": "Cottage Road Park",
+    "acres": 57.6934,
+    "parking_share": 0.0519,
+    "building_share": 0.1441,
+    "parking_per_building_sf": 0.3606,
+    "lots": 7,
+    "parking_acres": 2.9972,
+    "lot_a_car_sits_in_acres": 1.1029,
+    "largest_lot_acres": 13.2468,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Campostella Heights",
+    "acres": 202.0044,
+    "parking_share": 0.0515,
+    "building_share": 0.0785,
+    "parking_per_building_sf": 0.6563,
+    "lots": 29,
+    "parking_acres": 10.4033,
+    "lot_a_car_sits_in_acres": 1.5858,
+    "largest_lot_acres": 49.6834,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Estabrook and Coleman Place",
+    "acres": 544.4476,
+    "parking_share": 0.0477,
+    "building_share": 0.186,
+    "parking_per_building_sf": 0.2565,
+    "lots": 126,
+    "parking_acres": 25.9805,
+    "lot_a_car_sits_in_acres": 0.8537,
+    "largest_lot_acres": 7.0608,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Roosevelt Area",
+    "acres": 573.0889,
+    "parking_share": 0.0433,
+    "building_share": 0.1397,
+    "parking_per_building_sf": 0.3096,
+    "lots": 29,
+    "parking_acres": 24.7863,
+    "lot_a_car_sits_in_acres": 5.2089,
+    "largest_lot_acres": 8.9128,
+    "share_in_lots_over_5_acres": 0.5981
+   },
+   {
+    "league": "Young Terrace",
+    "acres": 55.7891,
+    "parking_share": 0.0432,
+    "building_share": 0.2039,
+    "parking_per_building_sf": 0.2116,
+    "lots": 8,
+    "parking_acres": 2.4074,
+    "lot_a_car_sits_in_acres": 0.7244,
+    "largest_lot_acres": 0.978,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Chesapeake Gardens and Mamie Homes",
+    "acres": 132.5677,
+    "parking_share": 0.0421,
+    "building_share": 0.1599,
+    "parking_per_building_sf": 0.2632,
+    "lots": 35,
+    "parking_acres": 5.5796,
+    "lot_a_car_sits_in_acres": 0.8824,
+    "largest_lot_acres": 1.7421,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Chesterfield Heights",
+    "acres": 428.6564,
+    "parking_share": 0.0402,
+    "building_share": 0.0575,
+    "parking_per_building_sf": 0.6998,
+    "lots": 59,
+    "parking_acres": 17.2414,
+    "lot_a_car_sits_in_acres": 1.6603,
+    "largest_lot_acres": 3.1502,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Olde Huntersville",
+    "acres": 129.2915,
+    "parking_share": 0.04,
+    "building_share": 0.1683,
+    "parking_per_building_sf": 0.2375,
+    "lots": 57,
+    "parking_acres": 5.1672,
+    "lot_a_car_sits_in_acres": 0.3272,
+    "largest_lot_acres": 0.9496,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Ingleside",
+    "acres": 585.5776,
+    "parking_share": 0.0394,
+    "building_share": 0.109,
+    "parking_per_building_sf": 0.3615,
+    "lots": 37,
+    "parking_acres": 23.0698,
+    "lot_a_car_sits_in_acres": 3.8253,
+    "largest_lot_acres": 7.924,
+    "share_in_lots_over_5_acres": 0.3435
+   },
+   {
+    "league": "Colonial Place and Riverview",
+    "acres": 435.178,
+    "parking_share": 0.0393,
+    "building_share": 0.1507,
+    "parking_per_building_sf": 0.2609,
+    "lots": 46,
+    "parking_acres": 17.1065,
+    "lot_a_car_sits_in_acres": 1.2477,
+    "largest_lot_acres": 2.6619,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Grandy Village Advisory Council",
+    "acres": 64.3299,
+    "parking_share": 0.0392,
+    "building_share": 0.116,
+    "parking_per_building_sf": 0.338,
+    "lots": 16,
+    "parking_acres": 2.5231,
+    "lot_a_car_sits_in_acres": 0.3938,
+    "largest_lot_acres": 0.6487,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Broad Creek",
+    "acres": 164.4991,
+    "parking_share": 0.038,
+    "building_share": 0.1774,
+    "parking_per_building_sf": 0.2145,
+    "lots": 41,
+    "parking_acres": 6.2581,
+    "lot_a_car_sits_in_acres": 1.1786,
+    "largest_lot_acres": 2.4409,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Brandon Place",
+    "acres": 121.2198,
+    "parking_share": 0.0369,
+    "building_share": 0.1494,
+    "parking_per_building_sf": 0.2472,
+    "lots": 26,
+    "parking_acres": 4.4766,
+    "lot_a_car_sits_in_acres": 0.4751,
+    "largest_lot_acres": 0.8961,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Wards Corner",
+    "acres": 369.1574,
+    "parking_share": 0.0366,
+    "building_share": 0.1452,
+    "parking_per_building_sf": 0.252,
+    "lots": 36,
+    "parking_acres": 13.5037,
+    "lot_a_car_sits_in_acres": 1.0851,
+    "largest_lot_acres": 2.2999,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Azalea Acres and Azalea Lakes",
+    "acres": 171.6732,
+    "parking_share": 0.0348,
+    "building_share": 0.1417,
+    "parking_per_building_sf": 0.2459,
+    "lots": 1,
+    "parking_acres": 5.9819,
+    "lot_a_car_sits_in_acres": 5.9819,
+    "largest_lot_acres": 5.9819,
+    "share_in_lots_over_5_acres": 1.0
+   },
+   {
+    "league": "North Camelia Acres",
+    "acres": 239.2262,
+    "parking_share": 0.0345,
+    "building_share": 0.1432,
+    "parking_per_building_sf": 0.2412,
+    "lots": 17,
+    "parking_acres": 8.2651,
+    "lot_a_car_sits_in_acres": 1.8666,
+    "largest_lot_acres": 2.7429,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Riverfront",
+    "acres": 57.4521,
+    "parking_share": 0.0343,
+    "building_share": 0.1204,
+    "parking_per_building_sf": 0.2851,
+    "lots": 2,
+    "parking_acres": 1.9727,
+    "lot_a_car_sits_in_acres": 0.987,
+    "largest_lot_acres": 1.0114,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Pinewell",
+    "acres": 100.9876,
+    "parking_share": 0.0342,
+    "building_share": 0.16,
+    "parking_per_building_sf": 0.2141,
+    "lots": 18,
+    "parking_acres": 3.4586,
+    "lot_a_car_sits_in_acres": 0.4669,
+    "largest_lot_acres": 2.0803,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Monticello Village",
+    "acres": 91.5956,
+    "parking_share": 0.0299,
+    "building_share": 0.1421,
+    "parking_per_building_sf": 0.2107,
+    "lots": 26,
+    "parking_acres": 2.742,
+    "lot_a_car_sits_in_acres": 0.2991,
+    "largest_lot_acres": 0.5148,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "South Bayview",
+    "acres": 295.3383,
+    "parking_share": 0.0292,
+    "building_share": 0.1456,
+    "parking_per_building_sf": 0.2005,
+    "lots": 14,
+    "parking_acres": 8.6242,
+    "lot_a_car_sits_in_acres": 1.6904,
+    "largest_lot_acres": 3.0851,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "West Ghent",
+    "acres": 186.7497,
+    "parking_share": 0.0283,
+    "building_share": 0.1932,
+    "parking_per_building_sf": 0.1467,
+    "lots": 33,
+    "parking_acres": 5.2913,
+    "lot_a_car_sits_in_acres": 0.3709,
+    "largest_lot_acres": 5.0893,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Lochhaven",
+    "acres": 211.1539,
+    "parking_share": 0.0283,
+    "building_share": 0.0823,
+    "parking_per_building_sf": 0.3438,
+    "lots": 12,
+    "parking_acres": 5.9725,
+    "lot_a_car_sits_in_acres": 2.0555,
+    "largest_lot_acres": 3.2815,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Riverpoint",
+    "acres": 182.2283,
+    "parking_share": 0.0282,
+    "building_share": 0.0696,
+    "parking_per_building_sf": 0.4057,
+    "lots": 7,
+    "parking_acres": 5.1474,
+    "lot_a_car_sits_in_acres": 2.3252,
+    "largest_lot_acres": 3.2282,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Northside",
+    "acres": 802.1329,
+    "parking_share": 0.0281,
+    "building_share": 0.1438,
+    "parking_per_building_sf": 0.1953,
+    "lots": 126,
+    "parking_acres": 22.5176,
+    "lot_a_car_sits_in_acres": 0.8742,
+    "largest_lot_acres": 2.6246,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Lafayette and Winona",
+    "acres": 330.9507,
+    "parking_share": 0.0254,
+    "building_share": 0.1366,
+    "parking_per_building_sf": 0.1859,
+    "lots": 40,
+    "parking_acres": 8.4087,
+    "lot_a_car_sits_in_acres": 0.8103,
+    "largest_lot_acres": 2.4299,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Lindenwood and Barraud Park and Cottage Heights",
+    "acres": 222.5878,
+    "parking_share": 0.0244,
+    "building_share": 0.1428,
+    "parking_per_building_sf": 0.1708,
+    "lots": 37,
+    "parking_acres": 5.4274,
+    "lot_a_car_sits_in_acres": 0.7263,
+    "largest_lot_acres": 4.555,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Larchmont and Edgewater",
+    "acres": 948.9651,
+    "parking_share": 0.0237,
+    "building_share": 0.1176,
+    "parking_per_building_sf": 0.2015,
+    "lots": 61,
+    "parking_acres": 22.4968,
+    "lot_a_car_sits_in_acres": 2.8176,
+    "largest_lot_acres": 6.0062,
+    "share_in_lots_over_5_acres": 0.267
+   },
+   {
+    "league": "Middle Towne Arch",
+    "acres": 50.9957,
+    "parking_share": 0.0226,
+    "building_share": 0.1454,
+    "parking_per_building_sf": 0.1555,
+    "lots": 5,
+    "parking_acres": 1.1524,
+    "lot_a_car_sits_in_acres": 0.5054,
+    "largest_lot_acres": 0.7714,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Camellia Shores and Camellia Acres",
+    "acres": 274.5338,
+    "parking_share": 0.0225,
+    "building_share": 0.0973,
+    "parking_per_building_sf": 0.2313,
+    "lots": 14,
+    "parking_acres": 6.1744,
+    "lot_a_car_sits_in_acres": 0.806,
+    "largest_lot_acres": 1.2653,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Sewells Gardens",
+    "acres": 131.9276,
+    "parking_share": 0.0216,
+    "building_share": 0.1299,
+    "parking_per_building_sf": 0.1664,
+    "lots": 21,
+    "parking_acres": 2.8511,
+    "lot_a_car_sits_in_acres": 1.0368,
+    "largest_lot_acres": 1.5544,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Talbot Park",
+    "acres": 128.0286,
+    "parking_share": 0.0209,
+    "building_share": 0.1336,
+    "parking_per_building_sf": 0.1568,
+    "lots": 11,
+    "parking_acres": 2.6819,
+    "lot_a_car_sits_in_acres": 0.7839,
+    "largest_lot_acres": 1.1581,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "River Forrest Shores/Wayside Manor/Easton Place",
+    "acres": 324.5648,
+    "parking_share": 0.0199,
+    "building_share": 0.118,
+    "parking_per_building_sf": 0.1689,
+    "lots": 15,
+    "parking_acres": 6.4681,
+    "lot_a_car_sits_in_acres": 1.371,
+    "largest_lot_acres": 4.9316,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Bayview",
+    "acres": 860.1429,
+    "parking_share": 0.0192,
+    "building_share": 0.1615,
+    "parking_per_building_sf": 0.1191,
+    "lots": 147,
+    "parking_acres": 16.5502,
+    "lot_a_car_sits_in_acres": 0.3134,
+    "largest_lot_acres": 1.0085,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Cromwell Farms and Ellsworth",
+    "acres": 166.0734,
+    "parking_share": 0.0187,
+    "building_share": 0.1036,
+    "parking_per_building_sf": 0.1802,
+    "lots": 2,
+    "parking_acres": 3.1008,
+    "lot_a_car_sits_in_acres": 3.0067,
+    "largest_lot_acres": 3.053,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Sherwood Forest",
+    "acres": 107.1763,
+    "parking_share": 0.0183,
+    "building_share": 0.1746,
+    "parking_per_building_sf": 0.105,
+    "lots": 38,
+    "parking_acres": 1.9639,
+    "lot_a_car_sits_in_acres": 0.2192,
+    "largest_lot_acres": 1.002,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Norview",
+    "acres": 228.0696,
+    "parking_share": 0.0179,
+    "building_share": 0.1467,
+    "parking_per_building_sf": 0.1221,
+    "lots": 19,
+    "parking_acres": 4.0838,
+    "lot_a_car_sits_in_acres": 0.7625,
+    "largest_lot_acres": 1.3749,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Roland Park",
+    "acres": 227.9958,
+    "parking_share": 0.0161,
+    "building_share": 0.0997,
+    "parking_per_building_sf": 0.1615,
+    "lots": 6,
+    "parking_acres": 3.6717,
+    "lot_a_car_sits_in_acres": 1.7738,
+    "largest_lot_acres": 3.2793,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Camellia Gardens",
+    "acres": 54.859,
+    "parking_share": 0.0071,
+    "building_share": 0.1542,
+    "parking_per_building_sf": 0.0459,
+    "lots": 3,
+    "parking_acres": 0.3887,
+    "lot_a_car_sits_in_acres": 0.3239,
+    "largest_lot_acres": 2.1352,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Glengariff",
+    "acres": 128.8084,
+    "parking_share": 0.0063,
+    "building_share": 0.0595,
+    "parking_per_building_sf": 0.1059,
+    "lots": 2,
+    "parking_acres": 0.8116,
+    "lot_a_car_sits_in_acres": 0.8008,
+    "largest_lot_acres": 0.8062,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Belvedere",
+    "acres": 184.5116,
+    "parking_share": 0.0054,
+    "building_share": 0.0734,
+    "parking_per_building_sf": 0.0737,
+    "lots": 5,
+    "parking_acres": 0.9988,
+    "lot_a_car_sits_in_acres": 0.2914,
+    "largest_lot_acres": 0.4537,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Lafayette Shores Homeowners Association",
+    "acres": 84.5149,
+    "parking_share": 0.0044,
+    "building_share": 0.1369,
+    "parking_per_building_sf": 0.0319,
+    "lots": 3,
+    "parking_acres": 0.369,
+    "lot_a_car_sits_in_acres": 0.1497,
+    "largest_lot_acres": 0.1845,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "The Gardens",
+    "acres": 69.976,
+    "parking_share": 0.0012,
+    "building_share": 0.0927,
+    "parking_per_building_sf": 0.0126,
+    "lots": 4,
+    "parking_acres": 0.0816,
+    "lot_a_car_sits_in_acres": 0.0224,
+    "largest_lot_acres": 0.0278,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Lakewood",
+    "acres": 178.9676,
+    "parking_share": 0.001,
+    "building_share": 0.0823,
+    "parking_per_building_sf": 0.0118,
+    "lots": 3,
+    "parking_acres": 0.1745,
+    "lot_a_car_sits_in_acres": 0.0699,
+    "largest_lot_acres": 0.0926,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Algonquin Park and North Shore Point",
+    "acres": 156.1852,
+    "parking_share": 0.0006,
+    "building_share": 0.0677,
+    "parking_per_building_sf": 0.0083,
+    "lots": 1,
+    "parking_acres": 0.0882,
+    "lot_a_car_sits_in_acres": 0.0882,
+    "largest_lot_acres": 0.0882,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Elizabeth Park",
+    "acres": 137.7589,
+    "parking_share": 0.0004,
+    "building_share": 0.0947,
+    "parking_per_building_sf": 0.0043,
+    "lots": 2,
+    "parking_acres": 0.0556,
+    "lot_a_car_sits_in_acres": 0.031,
+    "largest_lot_acres": 1.9292,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Hewitt Farms",
+    "acres": 82.2533,
+    "parking_share": 0.0002,
+    "building_share": 0.1128,
+    "parking_per_building_sf": 0.0016,
+    "lots": 1,
+    "parking_acres": 0.0148,
+    "lot_a_car_sits_in_acres": 0.0148,
+    "largest_lot_acres": 0.0148,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Greenhill Farms",
+    "acres": 88.1926,
+    "parking_share": 0.0001,
+    "building_share": 0.1258,
+    "parking_per_building_sf": 0.0012,
+    "lots": 1,
+    "parking_acres": 0.0129,
+    "lot_a_car_sits_in_acres": 0.0129,
+    "largest_lot_acres": 3.5729,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Stonebridge Crossing",
+    "acres": 55.6982,
+    "parking_share": 0.0001,
+    "building_share": 0.1205,
+    "parking_per_building_sf": 0.0008,
+    "lots": 1,
+    "parking_acres": 0.0052,
+    "lot_a_car_sits_in_acres": 0.0052,
+    "largest_lot_acres": 3.6964,
+    "share_in_lots_over_5_acres": 0.0
+   },
+   {
+    "league": "Pleasant Point",
+    "acres": 68.5663,
+    "parking_share": 0.0,
+    "building_share": 0.1077,
+    "parking_per_building_sf": 0.0,
+    "lots": 0,
+    "parking_acres": 0.0,
+    "lot_a_car_sits_in_acres": 0.0,
+    "largest_lot_acres": 0.0,
+    "share_in_lots_over_5_acres": 0.0
+   }
+  ],
+  "bands": [
+   {
+    "band": "0-5%",
+    "leagues": 46,
+    "lot_a_car_sits_in_acres": 0.7923532908653638,
+    "parking_per_building_sf": 0.1906016076454371
+   },
+   {
+    "band": "5-10%",
+    "leagues": 31,
+    "lot_a_car_sits_in_acres": 1.6916326952662448,
+    "parking_per_building_sf": 0.46200523086288986
+   },
+   {
+    "band": "10-15%",
+    "leagues": 15,
+    "lot_a_car_sits_in_acres": 1.2785784844691022,
+    "parking_per_building_sf": 0.7620016758028081
+   },
+   {
+    "band": "15-20%",
+    "leagues": 2,
+    "lot_a_car_sits_in_acres": 1.912986149554484,
+    "parking_per_building_sf": 0.5404797633187943
+   },
+   {
+    "band": "20-30%",
+    "leagues": 3,
+    "lot_a_car_sits_in_acres": 4.319079796412721,
+    "parking_per_building_sf": 1.1340815651122067
+   },
+   {
+    "band": "30-60%",
+    "leagues": 3,
+    "lot_a_car_sits_in_acres": 19.937551626829872,
+    "parking_per_building_sf": 2.5168586235061015
+   }
+  ],
+  "spearman_share_vs_lot": 0.5830401863715783,
+  "gap_closed_ft": 10
+ },
+ "areas": {
+  "Ghent Neighborhood League": {
+   "open_acres": 226.9077134986226,
+   "parking_share_of_open": 0.1621088414726682,
+   "enclosed": 0.43514331097419084,
+   "largest_room_acres": 57.5,
+   "rooms_over_tenth_acre": 44,
+   "room_you_stand_in_acres": 57.5,
+   "frontage_of_room_you_stand_in": 705.0,
+   "frontage_of_largest_room": 705,
+   "buildings_seen_median": 11.0,
+   "view_ft_median": 145.20833333333334,
+   "faces_at_enclosed": {
+    "footprint": 3.5683412880284093,
+    "parcel": 3.185562810615301,
+    "decade": 1.941776866492949
+   },
+   "parking_enclosed": 0.34338138925294887,
+   "parking_to_building_ft": {
+    "median": 36.05551275463989,
+    "p90": 114.0175425099138
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.44580690199411177,
+     "largest_room_acres": 44.52020202020202
+    },
+    "75ft_50pct": {
+     "enclosed": 0.31903764632085874,
+     "largest_room_acres": 12.185491276400366
+    },
+    "75ft_60pct": {
+     "enclosed": 0.21781446970386784,
+     "largest_room_acres": 5.162993572084481
+    },
+    "100ft_40pct": {
+     "enclosed": 0.5588470371606924,
+     "largest_room_acres": 99.28833792470157
+    },
+    "100ft_50pct": {
+     "enclosed": 0.43514331097419084,
+     "largest_room_acres": 57.5
+    },
+    "100ft_60pct": {
+     "enclosed": 0.31480863204540627,
+     "largest_room_acres": 13.92791551882461
+    },
+    "150ft_40pct": {
+     "enclosed": 0.7070041784279802,
+     "largest_room_acres": 153.33103764921947
+    },
+    "150ft_50pct": {
+     "enclosed": 0.602664886029077,
+     "largest_room_acres": 126.6988062442608
+    },
+    "150ft_60pct": {
+     "enclosed": 0.49126374682571,
+     "largest_room_acres": 77.33241505968779
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 143.25757575757575,
+     "parking_share_of_open": 0.10100475938656796,
+     "enclosed": 0.5760940980401583,
+     "parcel_faces_at_enclosed": 3.5984934813660656
+    },
+    "commercial": {
+     "open_acres": 20.771349862258955,
+     "parking_share_of_open": 0.3957780725022104,
+     "enclosed": 0.21850132625994695,
+     "parcel_faces_at_enclosed": 2.7907067562845604
+    }
+   },
+   "kind": "league"
+  },
+  "West Ghent": {
+   "open_acres": 144.7910927456382,
+   "parking_share_of_open": 0.038749980181065784,
+   "enclosed": 0.5255664251399217,
+   "largest_room_acres": 71.79981634527088,
+   "rooms_over_tenth_acre": 9,
+   "room_you_stand_in_acres": 71.79981634527088,
+   "frontage_of_room_you_stand_in": 663.0,
+   "frontage_of_largest_room": 663,
+   "buildings_seen_median": 14.0,
+   "view_ft_median": 127.55555555555556,
+   "faces_at_enclosed": {
+    "footprint": 4.473384431424722,
+    "parcel": 3.5520854699188367,
+    "decade": 1.9505632913491626
+   },
+   "parking_enclosed": 0.5229132569558101,
+   "parking_to_building_ft": {
+    "median": 21.213203435596423,
+    "p90": 65.1920240520265
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.518003519842717,
+     "largest_room_acres": 68.955463728191
+    },
+    "75ft_50pct": {
+     "enclosed": 0.35271360847299077,
+     "largest_room_acres": 9.067952249770432
+    },
+    "75ft_60pct": {
+     "enclosed": 0.2487989725864502,
+     "largest_room_acres": 3.073921028466483
+    },
+    "100ft_40pct": {
+     "enclosed": 0.6500927526121355,
+     "largest_room_acres": 93.44123048668503
+    },
+    "100ft_50pct": {
+     "enclosed": 0.5255664251399217,
+     "largest_room_acres": 71.79981634527088
+    },
+    "100ft_60pct": {
+     "enclosed": 0.3773842177863043,
+     "largest_room_acres": 37.952249770431585
+    },
+    "150ft_40pct": {
+     "enclosed": 0.7481885494125667,
+     "largest_room_acres": 107.92929292929293
+    },
+    "150ft_50pct": {
+     "enclosed": 0.6857826893500976,
+     "largest_room_acres": 98.54912764003673
+    },
+    "150ft_60pct": {
+     "enclosed": 0.6062215598293986,
+     "largest_room_acres": 86.43021120293848
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 109.35491276400367,
+     "parking_share_of_open": 0.026619082607326545,
+     "enclosed": 0.672551695182114,
+     "parcel_faces_at_enclosed": 3.5979456235510225
+    },
+    "commercial": {
+     "open_acres": 4.217171717171717,
+     "parking_share_of_open": 0.38160043549265105,
+     "enclosed": 0.24659771366358194,
+     "parcel_faces_at_enclosed": 2.5247706554657148
+    }
+   },
+   "kind": "league"
+  },
+  "Colonial Place and Riverview": {
+   "open_acres": 244.3204775022957,
+   "parking_share_of_open": 0.0728675323699096,
+   "enclosed": 0.5727171931670832,
+   "largest_room_acres": 96.12947658402204,
+   "rooms_over_tenth_acre": 16,
+   "room_you_stand_in_acres": 96.12947658402204,
+   "frontage_of_room_you_stand_in": 1025.0,
+   "frontage_of_largest_room": 1025,
+   "buildings_seen_median": 15.0,
+   "view_ft_median": 122.19444444444444,
+   "faces_at_enclosed": {
+    "footprint": 4.954151826531488,
+    "parcel": 3.7216615186266164,
+    "decade": 2.0022198670481473
+   },
+   "parking_enclosed": 0.3366860090264346,
+   "parking_to_building_ft": {
+    "median": 30.0,
+    "p90": 85.14693182963201
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.565904948039013,
+     "largest_room_acres": 75.06198347107438
+    },
+    "75ft_50pct": {
+     "enclosed": 0.3991693759043843,
+     "largest_room_acres": 38.63636363636363
+    },
+    "75ft_60pct": {
+     "enclosed": 0.2743596489579614,
+     "largest_room_acres": 2.5114784205693295
+    },
+    "100ft_40pct": {
+     "enclosed": 0.6914569747993912,
+     "largest_room_acres": 116.05142332415059
+    },
+    "100ft_50pct": {
+     "enclosed": 0.5727171931670832,
+     "largest_room_acres": 96.12947658402204
+    },
+    "100ft_60pct": {
+     "enclosed": 0.4276492586398061,
+     "largest_room_acres": 56.3613406795225
+    },
+    "150ft_40pct": {
+     "enclosed": 0.8148854603198467,
+     "largest_room_acres": 134.05188246097336
+    },
+    "150ft_50pct": {
+     "enclosed": 0.7300753575254167,
+     "largest_room_acres": 121.9880624426079
+    },
+    "150ft_60pct": {
+     "enclosed": 0.6315937834739631,
+     "largest_room_acres": 106.68962350780532
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 206.53351698806244,
+     "parking_share_of_open": 0.030700486850588,
+     "enclosed": 0.6440766511793344,
+     "parcel_faces_at_enclosed": 3.83001632284322
+    },
+    "commercial": {
+     "open_acres": 18.70752984389348,
+     "parking_share_of_open": 0.4234875444839858,
+     "enclosed": 0.2610136213032274,
+     "parcel_faces_at_enclosed": 2.284675322782544
+    }
+   },
+   "kind": "league"
+  },
+  "Downtown Norfolk Civic League": {
+   "open_acres": 203.3631772268136,
+   "parking_share_of_open": 0.26896201388496926,
+   "enclosed": 0.2814923519783259,
+   "largest_room_acres": 16.085858585858585,
+   "rooms_over_tenth_acre": 50,
+   "room_you_stand_in_acres": 3.402203856749311,
+   "frontage_of_room_you_stand_in": 35.0,
+   "frontage_of_largest_room": 125,
+   "buildings_seen_median": 6.0,
+   "view_ft_median": 180.16666666666666,
+   "faces_at_enclosed": {
+    "footprint": 2.316856991797808,
+    "parcel": 2.0763743819522027,
+    "decade": 1.5993027761079583
+   },
+   "parking_enclosed": 0.23268698060941828,
+   "parking_to_building_ft": {
+    "median": 45.0,
+    "p90": 135.36986370680884
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.31779646667042954,
+     "largest_room_acres": 19.66023875114784
+    },
+    "75ft_50pct": {
+     "enclosed": 0.19428797200428966,
+     "largest_room_acres": 5.142332415059688
+    },
+    "75ft_60pct": {
+     "enclosed": 0.11900434610825761,
+     "largest_room_acres": 2.520661157024793
+    },
+    "100ft_40pct": {
+     "enclosed": 0.4129141502511712,
+     "largest_room_acres": 36.533516988062445
+    },
+    "100ft_50pct": {
+     "enclosed": 0.2814923519783259,
+     "largest_room_acres": 16.085858585858585
+    },
+    "100ft_60pct": {
+     "enclosed": 0.1854941581531862,
+     "largest_room_acres": 4.878328741965106
+    },
+    "150ft_40pct": {
+     "enclosed": 0.5678387988937179,
+     "largest_room_acres": 99.8783287419651
+    },
+    "150ft_50pct": {
+     "enclosed": 0.4384602359315911,
+     "largest_room_acres": 31.40495867768595
+    },
+    "150ft_60pct": {
+     "enclosed": 0.3162160636676638,
+     "largest_room_acres": 20.463728191000918
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 9.885215794306703,
+     "parking_share_of_open": 0.20204366000928936,
+     "enclosed": 0.29795633999071064,
+     "parcel_faces_at_enclosed": 1.9984255025877016
+    },
+    "commercial": {
+     "open_acres": 178.81313131313132,
+     "parking_share_of_open": 0.26900412114364947,
+     "enclosed": 0.26991565135895035,
+     "parcel_faces_at_enclosed": 2.1601303163918377
+    }
+   },
+   "kind": "league"
+  },
+  "Wards Corner": {
+   "open_acres": 280.07575757575756,
+   "parking_share_of_open": 0.05151597118056409,
+   "enclosed": 0.44751272530553027,
+   "largest_room_acres": 24.66023875114784,
+   "rooms_over_tenth_acre": 46,
+   "room_you_stand_in_acres": 13.918732782369146,
+   "frontage_of_room_you_stand_in": 125.0,
+   "frontage_of_largest_room": 242,
+   "buildings_seen_median": 14.0,
+   "view_ft_median": 138.20833333333334,
+   "faces_at_enclosed": {
+    "footprint": 4.230320855132575,
+    "parcel": 3.0963566800596976,
+    "decade": 1.0
+   },
+   "parking_enclosed": 0.27462211614956245,
+   "parking_to_building_ft": {
+    "median": 35.35533905932738,
+    "p90": 96.04686356149273
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.4422996532815305,
+     "largest_room_acres": 24.908172635445364
+    },
+    "75ft_50pct": {
+     "enclosed": 0.2715797411496627,
+     "largest_room_acres": 3.2644628099173554
+    },
+    "75ft_60pct": {
+     "enclosed": 0.18653945459463447,
+     "largest_room_acres": 1.724058769513315
+    },
+    "100ft_40pct": {
+     "enclosed": 0.6195441020975238,
+     "largest_room_acres": 164.2447199265381
+    },
+    "100ft_50pct": {
+     "enclosed": 0.44751272530553027,
+     "largest_room_acres": 24.66023875114784
+    },
+    "100ft_60pct": {
+     "enclosed": 0.26460438848861895,
+     "largest_room_acres": 8.88200183654729
+    },
+    "150ft_40pct": {
+     "enclosed": 0.8037802968828124,
+     "largest_room_acres": 222.7479338842975
+    },
+    "150ft_50pct": {
+     "enclosed": 0.6961828181736215,
+     "largest_room_acres": 189.40541781450872
+    },
+    "150ft_60pct": {
+     "enclosed": 0.5448070097786084,
+     "largest_room_acres": 140.71854912764005
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 250.0137741046832,
+     "parking_share_of_open": 0.02221181569426845,
+     "enclosed": 0.4895322571759132,
+     "parcel_faces_at_enclosed": 3.142436906448076
+    },
+    "commercial": {
+     "open_acres": 8.032598714416896,
+     "parking_share_of_open": 0.7099171191769077,
+     "enclosed": 0.2500714489854244,
+     "parcel_faces_at_enclosed": 1.994838892169554
+    }
+   },
+   "kind": "league"
+  },
+  "Norfolk Industrial Park": {
+   "open_acres": 428.7947658402204,
+   "parking_share_of_open": 0.40010065155822533,
+   "enclosed": 0.10748301504954948,
+   "largest_room_acres": 2.029384756657484,
+   "rooms_over_tenth_acre": 98,
+   "room_you_stand_in_acres": 0.3856749311294766,
+   "frontage_of_room_you_stand_in": 2.0,
+   "frontage_of_largest_room": 7,
+   "buildings_seen_median": 4.0,
+   "view_ft_median": 219.01388888888889,
+   "faces_at_enclosed": {
+    "footprint": 1.9031372910944833,
+    "parcel": 1.6554152568658025,
+    "decade": 1.0
+   },
+   "parking_enclosed": 0.15400363967242947,
+   "parking_to_building_ft": {
+    "median": 47.169905660283014,
+    "p90": 120.20815280171307
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.16044822066248,
+     "largest_room_acres": 2.706611570247934
+    },
+    "75ft_50pct": {
+     "enclosed": 0.07635598528774032,
+     "largest_room_acres": 1.322314049586777
+    },
+    "75ft_60pct": {
+     "enclosed": 0.039205923451277686,
+     "largest_room_acres": 0.711662075298439
+    },
+    "100ft_40pct": {
+     "enclosed": 0.2135258562074707,
+     "largest_room_acres": 5.757575757575758
+    },
+    "100ft_50pct": {
+     "enclosed": 0.10748301504954948,
+     "largest_room_acres": 2.029384756657484
+    },
+    "100ft_60pct": {
+     "enclosed": 0.05648265634452814,
+     "largest_room_acres": 1.115702479338843
+    },
+    "150ft_40pct": {
+     "enclosed": 0.3373379804371918,
+     "largest_room_acres": 30.02984389348026
+    },
+    "150ft_50pct": {
+     "enclosed": 0.19366858868312425,
+     "largest_room_acres": 6.143250688705234
+    },
+    "150ft_60pct": {
+     "enclosed": 0.10399768715568333,
+     "largest_room_acres": 3.1864095500459135
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 3.647842056932966,
+     "parking_share_of_open": 0.0,
+     "enclosed": 0.016991818753933293,
+     "parcel_faces_at_enclosed": 3.2912933645337343
+    },
+    "commercial": {
+     "open_acres": 1.3498622589531681,
+     "parking_share_of_open": 0.0,
+     "enclosed": 0.0,
+     "parcel_faces_at_enclosed": null
+    }
+   },
+   "kind": "league"
+  },
+  "Military Circle": {
+   "open_acres": 106.46694214876032,
+   "parking_share_of_open": 0.6338055501649524,
+   "enclosed": 0.05755007870280527,
+   "largest_room_acres": 0.9159779614325069,
+   "rooms_over_tenth_acre": 20,
+   "room_you_stand_in_acres": 0.19054178145087236,
+   "frontage_of_room_you_stand_in": 2.0,
+   "frontage_of_largest_room": 3,
+   "buildings_seen_median": 3.0,
+   "view_ft_median": 254.26388888888889,
+   "faces_at_enclosed": {
+    "footprint": 1.05572381549679,
+    "parcel": 1.0,
+    "decade": 1.0
+   },
+   "parking_enclosed": 0.04722052119480166,
+   "parking_to_building_ft": {
+    "median": 102.59142264341597,
+    "p90": 225.94247055390008
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.0951549259331134,
+     "largest_room_acres": 1.014692378328742
+    },
+    "75ft_50pct": {
+     "enclosed": 0.04528106604566919,
+     "largest_room_acres": 0.46143250688705234
+    },
+    "75ft_60pct": {
+     "enclosed": 0.026392392780904328,
+     "largest_room_acres": 0.19742883379247014
+    },
+    "100ft_40pct": {
+     "enclosed": 0.11833451926601549,
+     "largest_room_acres": 2.054637281910009
+    },
+    "100ft_50pct": {
+     "enclosed": 0.05755007870280527,
+     "largest_room_acres": 0.9159779614325069
+    },
+    "100ft_60pct": {
+     "enclosed": 0.03208486965521703,
+     "largest_room_acres": 0.44536271808999084
+    },
+    "150ft_40pct": {
+     "enclosed": 0.18196519826638205,
+     "largest_room_acres": 4.839302112029385
+    },
+    "150ft_50pct": {
+     "enclosed": 0.0899799469564655,
+     "largest_room_acres": 2.4150596877869606
+    },
+    "150ft_60pct": {
+     "enclosed": 0.0448066929728098,
+     "largest_room_acres": 1.08356290174472
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 2.5849403122130394,
+     "parking_share_of_open": 0.2433392539964476,
+     "enclosed": 0.27264653641207814,
+     "parcel_faces_at_enclosed": 1.764128317180206
+    },
+    "commercial": {
+     "open_acres": 103.87281910009183,
+     "parking_share_of_open": 0.6435785797953455,
+     "enclosed": 0.052202355957301036,
+     "parcel_faces_at_enclosed": 1.0
+    }
+   },
+   "kind": "league"
+  },
+  "Janaf": {
+   "open_acres": 83.9348025711662,
+   "parking_share_of_open": 0.6544773261856572,
+   "enclosed": 0.07116678518680597,
+   "largest_room_acres": 0.8700642791551882,
+   "rooms_over_tenth_acre": 16,
+   "room_you_stand_in_acres": 0.24563820018365473,
+   "frontage_of_room_you_stand_in": 2.0,
+   "frontage_of_largest_room": 3,
+   "buildings_seen_median": 4.0,
+   "view_ft_median": 233.43055555555554,
+   "faces_at_enclosed": {
+    "footprint": 1.7528415106852133,
+    "parcel": 1.0,
+    "decade": 1.0
+   },
+   "parking_enclosed": 0.0636048309582515,
+   "parking_to_building_ft": {
+    "median": 70.71067811865476,
+    "p90": 173.56554957709784
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.12173841693561621,
+     "largest_room_acres": 2.224517906336088
+    },
+    "75ft_50pct": {
+     "enclosed": 0.05275969585908867,
+     "largest_room_acres": 0.5876951331496786
+    },
+    "75ft_60pct": {
+     "enclosed": 0.024889229254417153,
+     "largest_room_acres": 0.37649219467401285
+    },
+    "100ft_40pct": {
+     "enclosed": 0.15934576883102675,
+     "largest_room_acres": 2.8971533516988064
+    },
+    "100ft_50pct": {
+     "enclosed": 0.07116678518680597,
+     "largest_room_acres": 0.8700642791551882
+    },
+    "100ft_60pct": {
+     "enclosed": 0.03454406214102073,
+     "largest_room_acres": 0.4797979797979798
+    },
+    "150ft_40pct": {
+     "enclosed": 0.25567529128603467,
+     "largest_room_acres": 6.540404040404041
+    },
+    "150ft_50pct": {
+     "enclosed": 0.11397078934412778,
+     "largest_room_acres": 1.2603305785123966
+    },
+    "150ft_60pct": {
+     "enclosed": 0.055877687216235435,
+     "largest_room_acres": 0.8539944903581267
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 0.1285583103764922,
+     "parking_share_of_open": 0.017857142857142856,
+     "enclosed": 0.4107142857142857,
+     "parcel_faces_at_enclosed": 3.082987440179468
+    },
+    "commercial": {
+     "open_acres": 83.80624426078971,
+     "parking_share_of_open": 0.6554538979893716,
+     "enclosed": 0.07064592121842984,
+     "parcel_faces_at_enclosed": 1.0
+    }
+   },
+   "kind": "league"
+  },
+  "Ghent corner": {
+   "open_acres": 265.7759412304867,
+   "parking_share_of_open": 0.2082541547178938,
+   "enclosed": 0.4632812769927098,
+   "largest_room_acres": 34.494949494949495,
+   "rooms_over_tenth_acre": 68,
+   "room_you_stand_in_acres": 28.980716253443525,
+   "frontage_of_room_you_stand_in": 347.0,
+   "frontage_of_largest_room": 381,
+   "buildings_seen_median": 10.0,
+   "view_ft_median": 137.77777777777777,
+   "faces_at_enclosed": {
+    "footprint": 3.2802836141323355,
+    "parcel": 3.01136897871431,
+    "decade": 1.9982397808518915
+   },
+   "parking_enclosed": 0.408834508502696,
+   "parking_to_building_ft": {
+    "median": 28.284271247461902,
+    "p90": 82.46211251235322
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.47351691255225786,
+     "largest_room_acres": 29.8921028466483
+    },
+    "75ft_50pct": {
+     "enclosed": 0.3262878761704039,
+     "largest_room_acres": 16.11111111111111
+    },
+    "75ft_60pct": {
+     "enclosed": 0.2147237674048993,
+     "largest_room_acres": 4.171258034894398
+    },
+    "100ft_40pct": {
+     "enclosed": 0.6113827177555886,
+     "largest_room_acres": 78.32644628099173
+    },
+    "100ft_50pct": {
+     "enclosed": 0.4632812769927098,
+     "largest_room_acres": 34.494949494949495
+    },
+    "100ft_60pct": {
+     "enclosed": 0.32108800055281067,
+     "largest_room_acres": 16.40495867768595
+    },
+    "150ft_40pct": {
+     "enclosed": 0.7859845213004871,
+     "largest_room_acres": 205.7552800734619
+    },
+    "150ft_50pct": {
+     "enclosed": 0.6767784956638911,
+     "largest_room_acres": 112.22681359044995
+    },
+    "150ft_60pct": {
+     "enclosed": 0.5433351760356563,
+     "largest_room_acres": 70.79201101928375
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 106.96510560146923,
+     "parking_share_of_open": 0.0672618792119157,
+     "enclosed": 0.7239773361377001,
+     "parcel_faces_at_enclosed": 3.7807950901425205
+    },
+    "commercial": {
+     "open_acres": 71.34986225895317,
+     "parking_share_of_open": 0.4184041184041184,
+     "enclosed": 0.33394465894465897,
+     "parcel_faces_at_enclosed": 2.0513268474175113
+    }
+   },
+   "kind": "corner",
+   "corner": [
+    12127540,
+    3484092
+   ],
+   "land_acres": 367.30945821854914,
+   "parking_share": 0.14670056112150306,
+   "lot_a_car_sits_in_acres": 1.1379728437035257
+  },
+  "Wards Corner corner": {
+   "open_acres": 310.3719008264463,
+   "parking_share_of_open": 0.1495362357431323,
+   "enclosed": 0.2502773709670261,
+   "largest_room_acres": 17.520661157024794,
+   "rooms_over_tenth_acre": 55,
+   "room_you_stand_in_acres": 13.280532598714418,
+   "frontage_of_room_you_stand_in": 86.0,
+   "frontage_of_largest_room": 115,
+   "buildings_seen_median": 9.0,
+   "view_ft_median": 193.04166666666666,
+   "faces_at_enclosed": {
+    "footprint": 3.738866112002607,
+    "parcel": 2.476595173206855,
+    "decade": 1.0
+   },
+   "parking_enclosed": 0.17218182717514963,
+   "parking_to_building_ft": {
+    "median": 45.0,
+    "p90": 144.22205101855957
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.26386485007174665,
+     "largest_room_acres": 17.176308539944902
+    },
+    "75ft_50pct": {
+     "enclosed": 0.1620808000118345,
+     "largest_room_acres": 3.174931129476584
+    },
+    "75ft_60pct": {
+     "enclosed": 0.1046169322031391,
+     "largest_room_acres": 1.7539026629935721
+    },
+    "100ft_40pct": {
+     "enclosed": 0.36385153626532935,
+     "largest_room_acres": 61.99265381083563
+    },
+    "100ft_50pct": {
+     "enclosed": 0.2502773709670261,
+     "largest_room_acres": 17.520661157024794
+    },
+    "100ft_60pct": {
+     "enclosed": 0.15030547789168477,
+     "largest_room_acres": 8.767217630853995
+    },
+    "150ft_40pct": {
+     "enclosed": 0.5027367268746579,
+     "largest_room_acres": 134.4329660238751
+    },
+    "150ft_50pct": {
+     "enclosed": 0.39400730780041127,
+     "largest_room_acres": 72.13957759412305
+    },
+    "150ft_60pct": {
+     "enclosed": 0.29390967322001804,
+     "largest_room_acres": 46.244260789715334
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 151.2396694214876,
+     "parking_share_of_open": 0.04347298117789921,
+     "enclosed": 0.44971159684274437,
+     "parcel_faces_at_enclosed": 2.6871073030739003
+    },
+    "commercial": {
+     "open_acres": 68.12442607897154,
+     "parking_share_of_open": 0.4667228306655434,
+     "enclosed": 0.07646166807076664,
+     "parcel_faces_at_enclosed": 1.769758930386316
+    }
+   },
+   "kind": "corner",
+   "corner": [
+    12134008,
+    3500219
+   ],
+   "land_acres": 367.29065769652726,
+   "parking_share": 0.12416604930169808,
+   "lot_a_car_sits_in_acres": 4.385970564887548
+  },
+  "Military Circle corner": {
+   "open_acres": 288.59504132231405,
+   "parking_share_of_open": 0.5273720885834288,
+   "enclosed": 0.16330978745068092,
+   "largest_room_acres": 11.313131313131313,
+   "rooms_over_tenth_acre": 62,
+   "room_you_stand_in_acres": 1.9283746556473829,
+   "frontage_of_room_you_stand_in": 9.0,
+   "frontage_of_largest_room": 103,
+   "buildings_seen_median": 5.0,
+   "view_ft_median": 220.91666666666666,
+   "faces_at_enclosed": {
+    "footprint": 2.590131457152995,
+    "parcel": 1.9657328651713395,
+    "decade": 1.0
+   },
+   "parking_enclosed": 0.11344404724195666,
+   "parking_to_building_ft": {
+    "median": 65.0,
+    "p90": 186.07794065928397
+   },
+   "sensitivity": {
+    "75ft_40pct": {
+     "enclosed": 0.18842274404989182,
+     "largest_room_acres": 4.885215794306704
+    },
+    "75ft_50pct": {
+     "enclosed": 0.10410302914598447,
+     "largest_room_acres": 1.9421487603305785
+    },
+    "75ft_60pct": {
+     "enclosed": 0.061489754359170166,
+     "largest_room_acres": 0.9297520661157025
+    },
+    "100ft_40pct": {
+     "enclosed": 0.2621309023800433,
+     "largest_room_acres": 28.60651974288338
+    },
+    "100ft_50pct": {
+     "enclosed": 0.16330978745068092,
+     "largest_room_acres": 11.313131313131313
+    },
+    "100ft_60pct": {
+     "enclosed": 0.08766863942980782,
+     "largest_room_acres": 1.9467401285583104
+    },
+    "150ft_40pct": {
+     "enclosed": 0.36487367952144584,
+     "largest_room_acres": 75.15151515151516
+    },
+    "150ft_50pct": {
+     "enclosed": 0.24957840142548046,
+     "largest_room_acres": 31.57483930211203
+    },
+    "150ft_60pct": {
+     "enclosed": 0.1773816342115311,
+     "largest_room_acres": 24.350321395775943
+    }
+   },
+   "zoning": {
+    "residential": {
+     "open_acres": 39.898989898989896,
+     "parking_share_of_open": 0.05506329113924051,
+     "enclosed": 0.5422324510932106,
+     "parcel_faces_at_enclosed": 3.412437734591511
+    },
+    "commercial": {
+     "open_acres": 204.25619834710744,
+     "parking_share_of_open": 0.6053341425585003,
+     "enclosed": 0.07584238092026885,
+     "parcel_faces_at_enclosed": 1.4833111087837076
+    }
+   },
+   "kind": "corner",
+   "corner": [
+    12152875,
+    3479179
+   ],
+   "land_acres": 367.30945821854914,
+   "parking_share": 0.41634871847323246,
+   "lot_a_car_sits_in_acres": 13.540912363125985
+  }
+ }
+}

@@ -1,0 +1,234 @@
+# Upcycle the Suburbs
+
+Jason, 2026-12-02: "getting econometrics on turning subdevelopments into high density walkable neighborhoods. Ghent
+streets was a warmup." It grew out of the Hampton Roads transit model's finding, in his words: "Shorter trips not
+faster transit."
+
+Not yet published on jason-edelman.org: this folder isn't in `scripts/build.mjs`, and nothing here is public copy
+until Jason has read it. `walkgraph.py` builds the walk graph all three studies share.
+
+## The direction (Jason, 2026-12-03)
+
+"It's _mostly_ about shops and jobs. When I say "dense" I'm referring to Jane Jacobs' "dense mixture of uses" not
+just to housing density. We should ask about what proportion of the tax bill streets cost compared to other items -
+schools, police, fire, libraries. And Marohn - the guy who advanced the linear street feet argument - makes the
+argument from utilities upkeep per linear street foot, not just road surface. Tax base and housing matter because
+they affect equity, but keep in mind this is a qualitative as well as a quantitative argument."
+
+Jason, 2026-12-03, later: "I think this has to do with geometry - with the connectome of each neighborhood. Compare
+downtown and Ghent with the area around Military Circle, particularly looking at transects where you're walking along
+high speed roads. What's your frontage frequency, what's the walking speed rate of change on your viewsheds, and
+what's your shop variety and job choice like? There are a lot of concrete deserts in Norfolk - people generally don't
+walk or even bike by choice unless they're downtown or in East Beach. That's not even getting into the Chesapeake
+Boulevard corridor. We need to consider compounding measures at human scale and connect them to the infrastructure
+choices we're making . We should also be looking at historical capex at the city - I know that's in the budget data
+but not always tagged by neighborhood"
+
+Jason, 2026-12-03, third: "For the qualitative, we can use behavioral indicators as a proxy. If there are any mobility
+datasets that show walk preference that would be a strong correlator. For study, let's keep pushing the connectome;
+I'd like to show the contrast or symmetry between physical and behavioral topologies"
+
+## Study 1: what's a walk away (Norfolk, draft)
+
+Every home in Norfolk, the walk along its streets to the nearest cluster of shops, the jobs within a half-mile walk,
+Jacobs's four conditions, the tax bill by function, the sewer mains per home, and value per acre, by civic league,
+grouped by the median year built of each league's single-family houses. Page: `study-1/index.html` (reads
+`leagues.json`, `mixture.json` and four map rasters).
+
+| Era | Homes | Median walk to shops | Within ¼-mile walk | Jobs within ½-mile walk | Sewer main per home | Value per acre |
+|---|---|---|---|---|---|---|
+| before 1930 | 12,943 | 983 ft | 67% | 1,426 | 29 ft | $2.44M |
+| 1946–70 | 51,891 | 1,877 ft | 33% | 164 | 41 ft | $1.26M |
+
+- **Shops.** Postwar homes walk about twice as far to shops, and the gap holds within rings of distance from downtown
+  (0–2 mi: 932 vs 2,321 ft; 2–3 mi: 1,228 vs 1,941 ft). It holds with 1, 5 or 20 shop jobs as the cluster threshold.
+- **Jobs.** At 2–3 miles out, jobs within a half-mile walk are about equal (543 vs 597): the jobs gap is mostly
+  location; the shops gap is form.
+- **Jacobs's conditions.** Postwar leagues are last or next to last on all four (jobs per 100 residents 23 vs 75;
+  intersections per sq mi 148 vs 237; middle half of building years 12 vs 42 years; residents and jobs per acre 10.7
+  vs 21.4). The walk bends about the same (1.69 vs 1.64 times the straight line); 68% of postwar parcel land is
+  zoned single-family against 45%.
+- **Tax bill.** Of each dollar Norfolk raises itself ($726.9M, FY2026), schools take ~26¢, police 11¢, fire 9¢,
+  streets ~1.9¢, libraries 1.6¢. Virginia pays street upkeep per lane-mile ($34.6M, 97% of street operating). The
+  city keeps 2,186 lane-miles, says asphalt lasts 8–12 years and costs $120,000 a lane-mile to resurface, and aims
+  for 50 lane-miles a year (35 in FY2024): a 44-year cycle; the asphalt's life would take $22–33M a year against $6M.
+- **Pipes.** 41 vs 29 ft of city sewer main per home; at HRSD's 2013 unit costs, $10,974 vs $8,373 per home. Rates,
+  not taxes, pay for it. Marohn's ratio (taxable value per dollar of public works, here only sewer mains plus one
+  resurfacing, so a floor): $27 vs $19, against his "Somewhere between 20:1 and 40:1".
+- **Equity.** About 9% of households in both have no car; 63% of postwar ones live beyond a quarter-mile walk of
+  shops, against 29%, and there are four times as many.
+- It's a cross-section: era stands in for form and also carries location, house size and Norfolk's history of who
+  could buy where. It counts what's near, not who walks it: the qualitative side isn't here yet.
+
+## Study 2: the walk itself (Norfolk, draft)
+
+Eight walks, measured every five feet at 1.4 m/s: Granby Street (downtown), Colley Avenue and 21st Street (Ghent),
+Pleasant Avenue (East Beach), Brambleton Avenue, and North Military Highway, Virginia Beach Boulevard and Chesapeake
+Boulevard. What fronts each side (curb, sidewalk, parcels, parking, curb cuts, building faces), what the eye gets
+(sight lines against building footprints), what's within a ten-minute walk, pedestrian crashes, the network's reach
+and loops by neighborhood, and the city's street capital FY2010–FY2027. Page: `study-2/index.html` (reads
+`transects.json` and `study2.json`).
+
+| Per minute on foot | Granby | Colley | Pleasant | N Military Hwy | VB Blvd |
+|---|---|---|---|---|---|
+| Posted speed, curb to curb | 17 mph, 34 ft | 25, 68 | 24, 35 | 45, 149 | 39, 111 |
+| Buildings at the sidewalk | 2.4 | 1.7 | 2.4 | 0.2 | 0.5 |
+| Seconds beside parking | 5 | 13 | 7 | 46 | 44 |
+| Seconds without a sidewalk | 1 | 3 | 8 | 16 | 25 |
+| Seconds between new buildings in view | 7.6 | 4.0 | 2.8 | 14.6 | 10.4 |
+
+- **Military Circle isn't empty.** Within ten minutes of a point on North Military Highway: 931 retail and food jobs
+  and 63 storefronts opened since 2019, more than on Colley (692, 40), fewer than 21st Street or Granby. The
+  difference is the walk.
+- **Deaths.** Seven pedestrians killed within 100 ft of that mile, 2016–2025; five on the 500 block, mid-block, four
+  of them between 9 p.m. and 1:30 a.m. No other walk had more than one. Crashes per mile aren't risk per walker.
+- **Connectome.** Reach (parcels reachable in ten minutes on streets ÷ within the same circle) is 63% for leagues built
+  before 1930, 52% for 1946–70; Military Circle 46%. Meshedness 0.22 vs 0.15.
+- **Capital.** $293.8M of general capital on streets FY2010–FY2027; walking and biking $37.3M (13%). 77% is in
+  citywide programs the plans don't place. The strip roads appear only for a bridge repair (Military over VB Blvd)
+  and drainage (Chesapeake, excluded as not streets).
+- Data flaws found: the crash file's yes/no flags read "Yes" for nearly every crash from mid-2024 (injury and death
+  counts used instead); the city's sidewalk line layer is missing most of downtown Granby (the polygon layer is
+  used); driveway polygons are house driveways only (OpenStreetMap service roads added for commercial entrances).
+
+## Study 3: two maps of Norfolk (draft)
+
+The network read twice, tract by tract. As built: reach, the streets most walks would use (walk-scale betweenness,
+paths up to 840 m, the top tenth by length) and whether they're posted 35 mph or more, and how much of straight-line
+nearness to jobs the streets keep. As used: walking to work by choice (ACS B08141: walkers from households with a
+car), LODES home-to-work flows walked block to block, pedestrian crashes, and 3.4 million Lime scooter and e-bike trips
+of a mile or less, by start tract, per resident. Page: `study-3/index.html` (reads `topology.json` and
+`walkflows.json`).
+
+| Era | The streets keep | Busiest walking streets fast | Jobs within a 20-min walk | Walk to work by choice | Short scooter trips a year per 100 residents |
+|---|---|---|---|---|---|
+| before 1930 | 65% | 4% | 6.4% (6.2%) | 6.6% (4.7%) | 426 (298) |
+| 1946–70 | 50% | 25% | 1.7% (1.7%) | 1.7% (1.4%) | 92 (42) |
+
+In brackets: without the five tracts beside Old Dominion and Norfolk State.
+
+- **Symmetry.** Spearman across 77 tracts: reach against walking to work by choice 0.22, against short scooter trips
+  per resident 0.51; jobs within a walk against them 0.29 and 0.60; fast share of the busiest walking streets
+  against choice walking −0.31. All walking to work and scooter trips agree at 0.50. The streets line up best with
+  the behavior counted most fully; scooter placement and riders-aren't-walkers keep that a suggestion.
+- **Funnel.** Fast streets are 11% of the walk network and 15% of its busiest tenth, and carry 34% of pedestrian
+  crashes (0.26 a mile a year against 0.06) and 31 of 59 deaths. The tract holding the Military Circle, Janaf and Lake
+  Taylor civic leagues: 62% of its busiest walking streets are fast.
+- **Nearness kept.** 5.0% of residents' jobs are within 20 minutes as the crow flies, 2.9% on streets (59% kept).
+  Hubs: Ghent with the medical center keeps 74%, downtown 64%, the Military Circle tract 22% (28 of 130).
+- **Exceptions.** Downtown: 16% of residents' jobs a walk away, 4.6% walk (±3.9 points). Highland Park: 289 choice
+  walkers (±166) against 82 residents with a recorded job within a walk (students working for their university are
+  generally outside unemployment insurance, so outside LODES; Virginia's rule not checked). Berkley: the third-most
+  short scooter trips per resident, 97% within the tract, and no choice walkers. East Beach is invisible to both the
+  commute census and the scooters.
+- **Where the walkers go** (CTPP 2017–2021, B303202, workers in households). Of 2,814 who walk to work from Norfolk
+  households, 42% work in their own tract, 33% in a tract next door, 20% farther in Norfolk, 5% in another city. The
+  barrier test: of commuters to the tract next door, the share who walk, by what runs along at least half the border
+  (within 100 ft): slower street 19.7% (90% interval 10.2–28.9%), no street 7.2%, fast street 9.9% (3.0–14.7%),
+  interstate 4.4%. Inconclusive: a few routes carry most walkers and the intervals overlap. At 0.75–1.5 mi it's 24.3%
+  against 3.5%; without the five university tracts, 10.5% against 3.5%, overlapping again. What it shows: walks cross
+  barriers when the job is close (Ghent to downtown, 140 of 250 ±101, no street along the border; West Ghent to
+  Ghent, 60 of 165 ±47, across the Midtown Tunnel's approach). Telling road from place needs counts at crossings.
+- **The Navy.** B302103 counts 11,473 walkers from Norfolk tracts, all workers; 7,405 of them live and work in the
+  naval station's tract (barracks). The household tables leave them out, so every Study 3 walking figure does too.
+- Behavioral data inventory (checked 2026-12-03, on the page): HRT stop boardings and VDOT counter files need a
+  request; Strava Metro is licensed to agencies only.
+
+## Study 4: the connectedness of human spaces (draft)
+
+The ground between the buildings, measured the way it's felt (Jason: "the connectedness of human spaces I think is
+the question"), then what each home is turned toward, priced (his "exposure in the winemaking sense"). Page:
+`study-4/index.html` (reads `spaces.json`, `exposure.json`, `rooms-*.png`).
+
+- **Puddles or a sea.** Parking lots, gaps of 10 ft or less closed, in the 101 civic leagues of 50+ acres. Ghent
+  Neighborhood League has 10.5% of its ground in parking, Military Circle 50.6%; buildings cover 24.9% and 20.3%. The
+  lot a parked car sits in (area-weighted mean lot): 1.3 acres against 19.9. Military Circle's largest lot (34.8
+  acres) is about every lot in Ghent put together (35.5). Share and lot size rank together (Spearman 0.58), and not in
+  step.
+- **Rooms** (isovists: rays every degree to 300 ft from open ground on a 10-ft grid, footprints as walls, water
+  excluded; enclosed when half the view meets a building within 100 ft; rooms join at 8 neighbours). Ghent: 44% of open
+  ground enclosed, largest room 57.5 acres, 705 parcels facing into it. Military Circle: 6%, 0.9 acre, 3 parcels. From
+  a parking space to the nearest building, median 36 ft against 103. The contrast holds at 75/100/150 ft and
+  40/50/60%; Ghent's largest room swings widely (it sits near where its rooms join up).
+- **Variety** (effective number of faces within 100 ft at enclosed spots, Hill order 1). By parcel: Ghent 3.2,
+  Wards Corner 3.1, Military Circle 1.0. By decade, Wards Corner drops to Military Circle's 1.0. Jason's eye puts Wards
+  Corner's neighbourhoods with Ghent, so age isn't the felt measure. Gating rooms on variety fragments them: weight,
+  don't gate.
+- **Wards Corner has both** (4,000-ft windows on three corners; streets take their nearest frontage's zoning). Around
+  all three corners the houses are rooms (residential ground 72% enclosed near Ghent's, 45% near Wards Corner's, 54%
+  near Military Circle's, which is Poplar Hall). The shops part: commercial ground 33% enclosed near Ghent's corner, 8%
+  near both Wards Corner's and Military Circle's. By civic league, Wards Corner's residential ground is 49% enclosed
+  with 3.1 parcels' faces; Ghent's 58% and 3.6.
+- **Terrain and exposure** (single-family sales since 2020, n = 15,175, of which 15,128 have a front to face; within
+  civic leagues; 90% intervals from resampling leagues). Per doubling of distance, citywide: water about −5%, fast
+  road about +3%. Facing (front = toward the addressed street): fronting a fast road −8.6% [−11.6, −5.8]; backing onto
+  water within 400 ft +6.7% [+3.5, +9.6], facing it +1.4% [−0.6, +3.5]. The signed exposure sum (six sources, in front
+  and behind) gets the directions right but predicts no better than two distances: out of sample, within leagues,
+  74.0% → 74.3–74.4%; across leagues, distance 61.3%, exposure 60.5%, house alone 59.0%. The neighbourhood itself is
+  the big step.
+- **Three corners.** Ghent's corner is a peak (shops $2.5M/acre near it), Military Circle's a pit ($1.0M at the
+  corner, $1.5M 2,000–3,000 ft out), Wards Corner between. Within 2,000 ft of Granby and Little Creek no home is
+  assessed at $600k+; 4,000–8,000 ft out, 6–8% are.
+- Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
+  Colonial Place's enclosure goes from 39% to 57%; Ghent's largest room holds.
+
+## Data
+
+```
+pip install shapely pandas numpy pyproj pillow scipy python-igraph
+python3 data/scripts/fetch_norfolk.py     # raw layers into data/raw/ (gitignored); no owner names kept
+python3 data/scripts/analyze_norfolk.py   # data/output/norfolk_leagues.csv, norfolk_city_checks.json
+python3 data/scripts/build_study1.py      # study-1/leagues.json, map-light.png, map-dark.png
+python3 data/scripts/tax_bill.py          # data/output/norfolk_tax_bill.json (figures typed from the FY2026 budget)
+python3 data/scripts/analyze_mixture.py   # walk graph, LODES jobs, ACS cars: norfolk_mixture.csv, *_eras.json
+python3 data/scripts/analyze_pipes.py     # sewer mains per home, priced: norfolk_pipes.csv, *_eras.json
+python3 data/scripts/build_walk.py        # study-1/walk-light.png, walk-dark.png, mixture.json
+python3 data/scripts/fetch_street_life.py # Study 2 layers: buildings, parking, driveways, sidewalks, pavement,
+                                          #   signals, crashes, speed studies, licenses (no owner fields), OSM
+python3 data/scripts/analyze_transects.py # the eight walks (~2 min): data/output/norfolk_transects.json, study-2/transects.json
+python3 data/scripts/analyze_network.py   # reach and meshedness by league: norfolk_network.csv, *_eras.json
+python3 data/capex/scripts/fetch.py       # the adopted CIPs into data/capex/raw/ (then parse_old, parse_new, build;
+                                          #   needs pdftotext; see data/capex/README.md)
+python3 data/scripts/analyze_capex.py     # street capital by kind and place: norfolk_capex.csv, norfolk_capex.json
+python3 data/scripts/build_study2.py      # study-2/study2.json
+python3 data/scripts/fetch_behavior.py    # ACS B08141/B08301, LODES OD 2023, tract outlines; `... lime` for scooter trips
+python3 data/scripts/analyze_topology.py  # norfolk_topology_tracts.csv, norfolk_topology.json, study-3/topology.json
+python3 data/scripts/fetch_behavior.py ctpp  # CTPP 2017-2021 tract flows, B302103 and B303202 (free key: CTPP_API_KEY)
+python3 data/scripts/analyze_walkflows.py # borders by kind, walk shares: norfolk_walkflows.json, *_pairs.csv, study-3/walkflows.json
+python3 data/scripts/fetch_street_life.py water  # Census TIGER area hydrography around the city: raw/hydro_area.geojson
+python3 data/scripts/analyze_spaces.py    # parking seas, rooms, faces (~7 min): norfolk_spaces.json, *_parking_leagues.csv, study-4/
+python3 data/scripts/analyze_exposure.py  # distance, facing, exposure, terrain (~2 min): norfolk_exposure.json, study-4/exposure.json
+pip install laspy[lazrs]
+python3 data/scripts/fetch_lidar.py       # 2025 USGS LiDAR under the three windows, 18 tiles (~9 min each; rockyweb
+                                          #   rate-limits, so one at a time), reduced to 5-ft rasters in raw/lidar/
+python3 data/scripts/analyze_rooms3d.py   # roofs, crowns, wall angle, open sky (~3 min): norfolk_rooms3d.json, study-4/rooms3d-*
+```
+
+Checks: the assessor repeats an account's value on every building card, so values are taken once per account
+(1,036 multi-card accounts). Taxable total $28.99B, 98.7% of the assessor's certified 2025 land book of
+$29,366,711,600. Tax at $1.23 per $100 (FY2026 ordinance). Street upkeep at $16,907 per lane-mile, collectors and
+local streets, proposed FY2027 (CTB, May 2026), two moving lanes per local street: that is the state's payment to
+the city, not the full cost. Walk graph: 5 unsplit T-junctions joined; homes snapped to the main network (median snap
+224 ft). Fixed 2026-12-03: where two segments join the same two nodes (97 pairs), the graph now keeps the shorter;
+it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postwar walk to shops 1,881 to 1,877 ft). LODES 2023 total 130,869 jobs, 22,015 in retail or accommodation and food service.
+
+## Research notes
+
+- `research/literature.md`: the causal literature (upzoning, walkability premiums, fiscal productivity, density and
+  driving), with what's been re-checked at source.
+- `research/virginia-law.md`: state law 2023–2026, HOAs, local single-family zoning, street connectivity.
+- `research/marohn-and-costs.md`: Marohn's per-foot argument in his own words, and Hampton Roads unit costs.
+
+## Possible next studies (Jason's call)
+
+1. The zoning: what each district allows by right; where a corner shop, accessory unit or lot split is legal.
+2. Prices: hedonic model on Norfolk's 19,620 recorded sales since 2020, pricing a shorter walk to shops.
+3. The whole pipe: water mains and storm drains (not on the public map server), and current unit costs.
+4. The conversion: a per-lot pro forma for corner shops, ADUs and lot splits (§ 15.2-2286.2).
+5. Virginia Beach and Chesapeake, where the subdivision is the city.
+6. The qualitative side: Study 3 began it with behavioral proxies and CTPP walk flows (the barrier test came out
+   inconclusive). Next: counts of people at crossings, HRT stop boardings (by request), and asking the city whether it
+   still has Strava Metro.
+7. After Study 4: heights and ground elevation from LiDAR (USGS 3DEP), the vertical part of the normal and the flood
+   it faces; faces per 100 ft along Study 2's walks; hours of business (a Times Square is defined by time); variety as
+   a weight on rooms.
