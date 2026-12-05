@@ -169,6 +169,18 @@ the question"), then what each home is turned toward, priced (his "exposure in t
 - **Three corners.** Ghent's corner is a peak (shops $2.5M/acre near it), Military Circle's a pit ($1.0M at the
   corner, $1.5M 2,000–3,000 ft out), Wards Corner between. Within 2,000 ft of Granby and Little Creek no home is
   assessed at $600k+; 4,000–8,000 ft out, 6–8% are.
+- **In three dimensions** (`study-4/rooms-3d.html`, reads `rooms3d-*.json` and `rooms3d-*-5ft.png`/`-10ft.png`; Jason:
+  "Similar to Descent 2's 3d wireframe maps ... wireframe+color to get a sense of how the topology is human or not").
+  The footprints raised to their 2025 LiDAR roofs (USGS 3DEP, VA_HamptonRoads_B23, 18 tiles), as a wireframe coloured
+  by the room each wall makes, with a stand-in-it view and the isovist drawn around you. The survey classifies only
+  ground, water and noise, so the footprints split roofs from trees: a roof is the median of each cell's highest
+  return, less the ground; a crown is a cell outside the footprints with 8+ returns 8 ft or more over the ground.
+  Buildings walling rooms: median 26 ft around Ghent's corner, 21 around Wards Corner's, 17 around Military Circle's.
+  From open ground at eye height (5.5 ft, 120 rays to 300 ft): in a room, wall tops rise 18°, 17°, 13°; out of a
+  room 5°, 0°, 0° (more than half the view meets no wall within 300 ft). Sky view factor past the walls in a room
+  79%, 80%, 84%; with leaf-on crowns counted solid, 46%, 35%, 66%. Wards Corner's rooms measure like Ghent's, under
+  more canopy. The windows' largest rooms are the window's, not the league's: at Military Circle that's 11.3 acres of
+  Poplar Hall's houses.
 - Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
   Colonial Place's enclosure goes from 39% to 57%; Ghent's largest room holds.
 
@@ -229,6 +241,6 @@ it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postw
 6. The qualitative side: Study 3 began it with behavioral proxies and CTPP walk flows (the barrier test came out
    inconclusive). Next: counts of people at crossings, HRT stop boardings (by request), and asking the city whether it
    still has Strava Metro.
-7. After Study 4: heights and ground elevation from LiDAR (USGS 3DEP), the vertical part of the normal and the flood
-   it faces; faces per 100 ft along Study 2's walks; hours of business (a Times Square is defined by time); variety as
+7. After Study 4: ground elevation from the LiDAR (the heights are in, for the three windows), and the flood it
+   faces; faces per 100 ft along Study 2's walks; hours of business (a Times Square is defined by time); variety as
    a weight on rooms.
