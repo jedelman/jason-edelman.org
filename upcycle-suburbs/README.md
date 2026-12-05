@@ -174,13 +174,17 @@ the question"), then what each home is turned toward, priced (his "exposure in t
   The footprints raised to their 2025 LiDAR roofs (USGS 3DEP, VA_HamptonRoads_B23, 18 tiles), as a wireframe coloured
   by the room each wall makes, with a stand-in-it view and the isovist drawn around you. The survey classifies only
   ground, water and noise, so the footprints split roofs from trees: a roof is the median of each cell's highest
-  return, less the ground; a crown is a cell outside the footprints with 8+ returns 8 ft or more over the ground.
-  Buildings walling rooms: median 26 ft around Ghent's corner, 21 around Wards Corner's, 17 around Military Circle's.
-  From open ground at eye height (5.5 ft, 120 rays to 300 ft): in a room, wall tops rise 18°, 17°, 13°; out of a
+  return, less the ground, with cells under leaves left out (half or more of their high returns are ones a pulse went
+  on past; a bare roof's median is 0%, a crown's 93%). A footprint wholly under leaves takes the median of standing
+  buildings measured within 300 ft (106, 108 and 26 of them), drawn violet. A crown is a cell outside the footprints
+  with 8+ returns 8 ft or more over the ground.
+  Buildings walling rooms: median 25 ft around Ghent's corner, 18 around Wards Corner's, 17 around Military Circle's.
+  From open ground at eye height (5.5 ft, 120 rays to 300 ft): in a room, wall tops rise 17°, 13°, 12°; out of a
   room 5°, 0°, 0° (more than half the view meets no wall within 300 ft). Sky view factor past the walls in a room
-  79%, 80%, 84%; with leaf-on crowns counted solid, 46%, 35%, 66%. Wards Corner's rooms measure like Ghent's, under
-  more canopy. The windows' largest rooms are the window's, not the league's: at Military Circle that's 11.3 acres of
-  Poplar Hall's houses.
+  81%, 85%, 85%; with leaf-on crowns counted solid, 46%, 35%, 66%. Wards Corner's rooms have walls nearer Military
+  Circle's and the most canopy of the three. (Before cells under leaves were left out, oaks over its houses read as
+  roofs and put its walls with Ghent's.) The windows' largest rooms are the window's, not the league's: at Military
+  Circle that's 11.3 acres of Poplar Hall's houses.
 - Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
   Colonial Place's enclosure goes from 39% to 57%; Ghent's largest room holds.
 
