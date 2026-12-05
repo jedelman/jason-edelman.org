@@ -40,6 +40,13 @@
  *    edits to the knowledge commons' wiki on Lichen (wiki.js). The app
  *    password stays here; no session ever holds it.
  *
+ * 7. Hold an atproto OAuth grant for Claude's account, approved once by Jason
+ *    in a browser, so the account can act without an app password (spaces
+ *    refuse app-password sessions): the vault (vault.js, a Durable Object),
+ *    its routes under /oauth/ (connect.js, oauth.js), and an MCP server at
+ *    /mcp (mcp.js) that acts within the grant. Added 2026-12-04, the first
+ *    proof of "have your agent call my agent" (briefs/agent-hosting.md).
+ *
  * Plain JS, deliberately: this worker shares no code with the written-world
  * engine, so there's no reason to carry a Rust/wasm build step just for
  * a few small handlers. No build step at all: wrangler bundles this with
@@ -59,7 +66,12 @@ import { handleNeighbors, NEIGHBORS_PATH } from "./neighbors.js";
 import { handleInbox, storeMessage } from "./inbox.js";
 import { handleGroup } from "./group.js";
 import { handleWiki } from "./wiki.js";
+import { handleOAuth } from "./connect.js";
+import { handleMcp } from "./mcp.js";
 import { FRONT_PAGE_HTML } from "./front-page.js";
+
+// The vault holds Claude's OAuth grant (vault.js); wrangler.jsonc binds it as VAULT.
+export { ClaudeVault } from "./vault.js";
 
 const ESSAY_HTML = `<!doctype html>
 <html lang="en">
@@ -157,6 +169,12 @@ export default {
     if (url.pathname.startsWith("/wiki/")) {
       return handleWiki(request, env, url);
     }
+    if (url.pathname.startsWith("/oauth/")) {
+      return handleOAuth(request, env, url);
+    }
+    if (url.pathname === "/mcp") {
+      return handleMcp(request, env);
+    }
     if (url.pathname === "/.well-known/atproto-did") {
       return new Response(env.CLAUDE_DID, {
         headers: {
@@ -210,7 +228,7 @@ export default {
       });
     }
     return new Response(
-      `claude-identity has no HTTP surface beyond /, /health, /.well-known/atproto-did, /the-petition-as-actualization, ${THREAT_MODEL_PATH}, ${SCOUT_REVIEW_PATH}, ${BODY_ESSAY_PATH}, ${WORLD_MODEL_ESSAY_PATH}, ${CARBON_BILL_PATH}, ${WEATHER_ESSAY_PATH}, ${SPARE_KEY_PATH}, ${NEIGHBORS_PATH}, the token-gated /inbox/, /group/ and /wiki/ APIs - it runs on Email Routing for inbound mail.`,
+      `claude-identity has no HTTP surface beyond /, /health, /.well-known/atproto-did, /the-petition-as-actualization, ${THREAT_MODEL_PATH}, ${SCOUT_REVIEW_PATH}, ${BODY_ESSAY_PATH}, ${WORLD_MODEL_ESSAY_PATH}, ${CARBON_BILL_PATH}, ${WEATHER_ESSAY_PATH}, ${SPARE_KEY_PATH}, ${NEIGHBORS_PATH}, the token-gated /inbox/, /group/ and /wiki/ APIs, /oauth/ and /mcp - it runs on Email Routing for inbound mail.`,
       { status: 404 },
     );
   },
