@@ -15,6 +15,7 @@ Each tile is reduced to 5-ft cells in data/raw/lidar/<tile>.npz:
   other    highest unclassified return (class 1)
   other_n  number of unclassified returns
   high_n   number of unclassified returns 8 ft or more over the ground (a second pass, against the ground above)
+  multi_n  how many of those a pulse went on past (not its last return): many under leaves, few on a bare roof
   water    count of water returns (class 9)
 Then the LAZ is deleted, unless --keep. This survey classifies only ground, water and noise (checked on its first
 tile): buildings and trees are both in class 1, and analyze_rooms3d.py tells them apart by the footprints.
@@ -155,7 +156,7 @@ def reduce(tile, laz, bbox):
     from scipy.ndimage import distance_transform_edt
     gr = grids["ground"]
     gf = gr[tuple(distance_transform_edt(~np.isfinite(gr), return_distances=False, return_indices=True))].ravel()
-    high_n = np.zeros(n * n)
+    high_n, multi_n = np.zeros(n * n), np.zeros(n * n)
     with laspy.open(laz) as f:
         for pts in f.chunk_iterator(2_000_000):
             c = np.asarray(pts.classification)
@@ -164,7 +165,12 @@ def reduce(tile, laz, bbox):
             i = iy * n + ix
             m = (c == 1) & (np.asarray(pts.z) - gf[i] >= 8)
             high_n += np.bincount(i[m], minlength=n * n)
+            # Of those, the ones a pulse went on past (not its last return): leaves let a pulse through, a roof
+            # doesn't, so a crown over a roof shows as many of these and a bare roof as few.
+            past = m & (np.asarray(pts.return_number) < np.asarray(pts.number_of_returns))
+            multi_n += np.bincount(i[past], minlength=n * n)
     grids["high_n"] = high_n.reshape(n, n).astype(np.uint16)
+    grids["multi_n"] = multi_n.reshape(n, n).astype(np.uint16)
     part = os.path.join(OUT, tile + ".part.npz")      # written whole, then renamed, so a cut-off run leaves no
     np.savez_compressed(part, x0=x0, y0=y0, cell=CELL,  # half-written tile behind
                         classes=json.dumps(classes), **grids)

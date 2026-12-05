@@ -5,8 +5,14 @@ ground) and each tree a height drawn from its trunk diameter. This replaces both
 explorer/data/ghent.json, in place:
 
   buildings  h = the median, over the footprint's 5-ft cells, of each cell's highest return, less the ground there.
-             The median keeps a tree over a roof from raising it. A footprint needs 3 cells inside it to be measured;
-             smaller ones (sheds, mostly) keep their estimate. A footprint whose roof measures under 6 ft (nothing
+             The median keeps a tree over a roof from raising it. Only cells wholly inside the footprint count (their
+             centres inside it shrunk by half a cell), so a bay window or a shed doesn't take its neighbour's roof or
+             the tree over it. Cells under leaves are left out too: most of their returns are ones the laser pulse
+             went on past, which a bare roof almost never gives. A footprint needs 3 cells left to be measured; one
+             with fewer (small, or under a crown) keeps its estimate. So does any footprint under 450 sq ft (the size
+             build_explorer.py treats as a shed): a dense crown can stop the pulse outright, and over a shed a
+             handful of cells is too few to tell. A building
+             that steps (a tower over lower wings) gets the median of its roofs, as one block. A footprint whose roof measures under 6 ft (nothing
              standing on it in 2025) keeps its estimate too, and is counted.
   trees      a sixth field, the tree's measured height in metres: the highest return within 10 ft of the trunk, in
              crown cells outside any footprint (a crown cell holds 8 or more returns standing 8 ft or more over the
@@ -37,12 +43,13 @@ FT = 0.3048                 # as in build_explorer.py
 CELL = 5                    # ft, the rasters' cell
 STANDING_FT = 6
 TREE_MIN_FT = 8
+SHED_FT2 = 450              # build_explorer.py's shed size
 TREE_REACH_FT = 10
 
 
 def mosaic(x0, y0, w, h):
     """The tiles' rasters on one grid: row 0 at y0 (south), column 0 at x0 (west)."""
-    keys = ("ground", "other", "bldg", "high_n")
+    keys = ("ground", "other", "bldg", "high_n", "multi_n")
     out = {k: np.full((h, w), np.nan, np.float32) for k in keys}
     covered = np.zeros((h, w), bool)
     for path in sorted(glob.glob(os.path.join(TILES, "*.npz"))):
@@ -63,11 +70,15 @@ def mosaic(x0, y0, w, h):
             out[k][m] = t[k][IY[m], IX[m]]
         covered |= m
     top = np.fmax(out["other"], out["bldg"])
+    # A cell under leaves: most of its high returns are ones a pulse went on past (a bare roof has almost none). Its
+    # highest return is the tree, not the roof, so it isn't read as roof.
+    hn, mn = np.nan_to_num(out["high_n"]), np.nan_to_num(out["multi_n"])
+    leafy = (hn > 0) & (mn >= 0.5 * hn)
     ground = out["ground"]
     if np.isfinite(ground).any():           # under roofs there's no ground return: take the nearest
         idx = distance_transform_edt(~np.isfinite(ground), return_distances=False, return_indices=True)
         ground = ground[tuple(idx)]
-    return top, ground, covered, np.nan_to_num(out["high_n"]) >= 8
+    return top, ground, covered, hn >= 8, leafy
 
 
 def main():
@@ -82,11 +93,11 @@ def main():
     ys = [c for P in polys for c in P.bounds[1::2]] + [ft(t)[1] for t in data["trees"]]
     x0, y0 = min(xs) - 20, min(ys) - 20
     w, h = int((max(xs) + 20 - x0) // CELL) + 1, int((max(ys) + 20 - y0) // CELL) + 1
-    top, ground, covered, crown = mosaic(x0, y0, w, h)
+    top, ground, covered, crown, leafy = mosaic(x0, y0, w, h)
     GX, GY = np.meshgrid(np.arange(w) * CELL + x0 + CELL / 2, np.arange(h) * CELL + y0 + CELL / 2)
     inside_any = np.zeros((h, w), bool)
 
-    n = dict(buildings=len(polys), measured=0, small=0, not_standing=0, no_lidar=0)
+    n = dict(buildings=len(polys), measured=0, small=0, under_leaves=0, not_standing=0, no_lidar=0)
     old, new = [], []
     for b, P in zip(data["buildings"], polys):
         bx0, by0, bx1, by1 = P.bounds
@@ -97,10 +108,15 @@ def main():
         if not covered[r0:r1, c0:c1][sub].all() or not sub.any():
             n["no_lidar" if sub.any() else "small"] += 1
             continue
-        tz = top[r0:r1, c0:c1][sub]
+        if P.area < SHED_FT2:
+            n["small"] += 1
+            continue
+        inner = P.buffer(-CELL / 2)
+        whole = contains_xy(inner, GX[r0:r1, c0:c1], GY[r0:r1, c0:c1]) if not inner.is_empty else np.zeros_like(sub)
+        tz = top[r0:r1, c0:c1][whole & ~leafy[r0:r1, c0:c1]]
         tz = tz[np.isfinite(tz)]
         if len(tz) < 3:
-            n["small"] += 1
+            n["under_leaves" if whole.sum() >= 3 else "small"] += 1
             continue
         roof = float(np.median(tz) - np.median(ground[r0:r1, c0:c1][sub]))
         if roof < STANDING_FT:
@@ -127,7 +143,7 @@ def main():
     data["meta"]["heights"] = (
         "measured: USGS 3DEP lidar, VA_HamptonRoads_B23 (flown June to August 2025). A building's height is the "
         "median of the highest return in each 5-ft cell of its footprint, less the ground; a tree's is the highest "
-        "return within 10 ft of its trunk, in crown cells (8 or more returns 8 ft or more over the ground) outside the footprints. Footprints too small to measure, or with nothing "
+        "return within 10 ft of its trunk, in crown cells (8 or more returns 8 ft or more over the ground) outside the footprints. Cells under leaves are left out of a roof. Footprints too small to measure, or with nothing "
         "standing in 2025, keep the estimate from the city's 'Elevation' field (less ~7 ft of ground); trees "
         "without a measurement keep the height drawn from their diameter.")
     data["meta"]["lidar"] = {"buildings": n, "trees": trees}

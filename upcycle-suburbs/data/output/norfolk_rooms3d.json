@@ -1,52 +1,53 @@
 {
  "Ghent": {
   "footprints": 1341,
-  "measured": 1353,
-  "standing": 1320,
+  "measured": 1247,
+  "under_leaves_estimated": 106,
+  "standing": 1310,
   "lidar_cover": 1.0,
-  "height_median_ft": 25.90718698501587,
-  "height_median_walling_rooms_ft": 25.9183349609375,
+  "height_median_ft": 24.902499675750732,
+  "height_median_walling_rooms_ft": 24.931251525878906,
   "ground_median_ft": 10.534706115722656,
   "tree_cover_of_open": 0.29253814494431035,
   "largest_room_acres": 34.494949494949495,
   "vertical": {
    "rooms": {
     "spots": 9583,
-    "wall_angle_deg": 17.775367736816406,
-    "sky_open": 0.7933053970336914,
-    "sky_open_with_trees": 0.4598286747932434,
+    "wall_angle_deg": 16.82652473449707,
+    "sky_open": 0.8053291440010071,
+    "sky_open_with_trees": 0.4605833888053894,
     "walled_within_100ft": 0.6666666666666666,
     "nearest_wall_ft": 60.0
    },
    "largest_room": {
     "spots": 3148,
-    "wall_angle_deg": 21.357486724853516,
-    "sky_open": 0.7596361041069031,
-    "sky_open_with_trees": 0.302813857793808,
+    "wall_angle_deg": 20.367721557617188,
+    "sky_open": 0.7708451151847839,
+    "sky_open_with_trees": 0.3046087622642517,
     "walled_within_100ft": 0.7166666666666667,
     "nearest_wall_ft": 60.0
    },
    "open_ground": {
     "spots": 21257,
-    "wall_angle_deg": 9.085620880126953,
-    "sky_open": 0.9264620542526245,
-    "sky_open_with_trees": 0.6252231597900391,
+    "wall_angle_deg": 8.862817764282227,
+    "sky_open": 0.9300017356872559,
+    "sky_open_with_trees": 0.6248475909233093,
     "walled_within_100ft": 0.4666666666666667,
     "nearest_wall_ft": 112.5
    },
    "not_in_a_room": {
     "spots": 11674,
-    "wall_angle_deg": 4.791256427764893,
-    "sky_open": 0.9743689298629761,
-    "sky_open_with_trees": 0.7362775206565857,
+    "wall_angle_deg": 4.702976226806641,
+    "sky_open": 0.9753845930099487,
+    "sky_open_with_trees": 0.736376941204071,
     "walled_within_100ft": 0.3,
     "nearest_wall_ft": 175.0
    },
    "parking_not_in_a_room": {
     "spots": 2973,
-    "wall_angle_deg": 4.86478328704834,
-    "sky_open": 0.9752179980278015,
-    "sky_open_with_trees": 0.8609306812286377,
+    "wall_angle_deg": 4.77041482925415,
+    "sky_open": 0.9754927158355713,
+    "sky_open_with_trees": 0.8606768250465393,
     "walled_within_100ft": 0.30833333333333335,
     "nearest_wall_ft": 165.0
    }
@@ -54,52 +55,53 @@
  },
  "Wards Corner": {
   "footprints": 1029,
-  "measured": 1034,
-  "standing": 1014,
+  "measured": 929,
+  "under_leaves_estimated": 108,
+  "standing": 995,
   "lidar_cover": 1.0,
-  "height_median_ft": 20.55910015106201,
-  "height_median_walling_rooms_ft": 20.596667289733887,
+  "height_median_ft": 18.123001098632812,
+  "height_median_walling_rooms_ft": 18.145312786102295,
   "ground_median_ft": 11.51722240447998,
   "tree_cover_of_open": 0.3431040572854155,
   "largest_room_acres": 17.520661157024794,
   "vertical": {
    "rooms": {
     "spots": 6396,
-    "wall_angle_deg": 16.63794708251953,
-    "sky_open": 0.7990869283676147,
-    "sky_open_with_trees": 0.3496476709842682,
+    "wall_angle_deg": 13.457121849060059,
+    "sky_open": 0.8460618257522583,
+    "sky_open_with_trees": 0.3545590341091156,
     "walled_within_100ft": 0.625,
-    "nearest_wall_ft": 62.5
+    "nearest_wall_ft": 65.0
    },
    "largest_room": {
     "spots": 1643,
-    "wall_angle_deg": 16.842763900756836,
-    "sky_open": 0.7953526973724365,
-    "sky_open_with_trees": 0.35807979106903076,
+    "wall_angle_deg": 11.762266159057617,
+    "sky_open": 0.875309944152832,
+    "sky_open_with_trees": 0.36113792657852173,
     "walled_within_100ft": 0.65,
     "nearest_wall_ft": 70.0
    },
    "open_ground": {
     "spots": 24258,
-    "wall_angle_deg": 4.3410749435424805,
-    "sky_open": 0.9718497395515442,
-    "sky_open_with_trees": 0.589444637298584,
+    "wall_angle_deg": 4.047399044036865,
+    "sky_open": 0.9782814979553223,
+    "sky_open_with_trees": 0.5913435220718384,
     "walled_within_100ft": 0.2833333333333333,
-    "nearest_wall_ft": 197.5
+    "nearest_wall_ft": 200.0
    },
    "not_in_a_room": {
     "spots": 17862,
     "wall_angle_deg": 0.0,
-    "sky_open": 0.9894279837608337,
-    "sky_open_with_trees": 0.6949976682662964,
+    "sky_open": 0.9914981126785278,
+    "sky_open_with_trees": 0.695199728012085,
     "walled_within_100ft": 0.14166666666666666,
     "nearest_wall_ft": null
    },
    "parking_not_in_a_room": {
     "spots": 3670,
-    "wall_angle_deg": 1.6879935264587402,
-    "sky_open": 0.9848113059997559,
-    "sky_open_with_trees": 0.8794769048690796,
+    "wall_angle_deg": 1.6612310409545898,
+    "sky_open": 0.9853546619415283,
+    "sky_open_with_trees": 0.8794562816619873,
     "walled_within_100ft": 0.20833333333333334,
     "nearest_wall_ft": 295.0
    }
@@ -107,52 +109,53 @@
  },
  "Military Circle": {
   "footprints": 470,
-  "measured": 477,
-  "standing": 450,
+  "measured": 451,
+  "under_leaves_estimated": 26,
+  "standing": 443,
   "lidar_cover": 1.0,
-  "height_median_ft": 16.946500301361084,
-  "height_median_walling_rooms_ft": 16.997143745422363,
+  "height_median_ft": 16.623332977294922,
+  "height_median_walling_rooms_ft": 16.69000005722046,
   "ground_median_ft": 13.961600303649902,
   "tree_cover_of_open": 0.15100607101537433,
   "largest_room_acres": 11.313131313131313,
   "vertical": {
    "rooms": {
     "spots": 3254,
-    "wall_angle_deg": 12.63575553894043,
-    "sky_open": 0.8442172408103943,
-    "sky_open_with_trees": 0.6585906744003296,
-    "walled_within_100ft": 0.6041666666666666,
+    "wall_angle_deg": 11.977815628051758,
+    "sky_open": 0.8549773693084717,
+    "sky_open_with_trees": 0.6598238945007324,
+    "walled_within_100ft": 0.6,
     "nearest_wall_ft": 65.0
    },
    "largest_room": {
     "spots": 651,
-    "wall_angle_deg": 12.111486434936523,
-    "sky_open": 0.8368686437606812,
-    "sky_open_with_trees": 0.35433077812194824,
-    "walled_within_100ft": 0.5916666666666667,
+    "wall_angle_deg": 10.43067455291748,
+    "sky_open": 0.868682324886322,
+    "sky_open_with_trees": 0.3533182740211487,
+    "walled_within_100ft": 0.5833333333333334,
     "nearest_wall_ft": 80.0
    },
    "open_ground": {
     "spots": 22801,
     "wall_angle_deg": 0.0,
-    "sky_open": 0.9918801784515381,
-    "sky_open_with_trees": 0.8867075443267822,
-    "walled_within_100ft": 0.15833333333333333,
+    "sky_open": 0.9920651316642761,
+    "sky_open_with_trees": 0.8868920803070068,
+    "walled_within_100ft": 0.15,
     "nearest_wall_ft": null
    },
    "not_in_a_room": {
     "spots": 19547,
     "wall_angle_deg": 0.0,
-    "sky_open": 0.9946149587631226,
-    "sky_open_with_trees": 0.9096189737319946,
+    "sky_open": 0.9947569370269775,
+    "sky_open_with_trees": 0.9097671508789062,
     "walled_within_100ft": 0.1,
     "nearest_wall_ft": null
    },
    "parking_not_in_a_room": {
     "spots": 10632,
     "wall_angle_deg": 0.0,
-    "sky_open": 0.9935193061828613,
-    "sky_open_with_trees": 0.9446539878845215,
+    "sky_open": 0.9935646057128906,
+    "sky_open_with_trees": 0.9446585178375244,
     "walled_within_100ft": 0.13333333333333333,
     "nearest_wall_ft": null
    }

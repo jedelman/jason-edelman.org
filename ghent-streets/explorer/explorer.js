@@ -458,13 +458,14 @@ const TREE_FORMS = {
 const TREE_UNKNOWN_DBH = 7;   // the inventory's median, for the few trees it gives no size
 
 function buildTrees() {
-  const trees = (data.trees || []).map(([x, y, form, dbh, name]) => {
+  const trees = (data.trees || []).map(([x, y, form, dbh, name, measured]) => {
     const F = TREE_FORMS[form] || TREE_FORMS.round;
     const cm = (dbh || TREE_UNKNOWN_DBH) * 2.54;
     const rnd = rngFor(`${x},${y}`);
     const j = 0.9 + rnd() * 0.2;
     return { x, y, form, F, rnd, dbh, name,
-      H: Math.min(F.h[0] + F.h[1] * cm, F.h[2]) * j,
+      // The LiDAR's height where a crown stands over the trunk (lidar_heights.py), else one drawn from the diameter.
+      H: measured || Math.min(F.h[0] + F.h[1] * cm, F.h[2]) * j,
       R: Math.min(F.r[0] + F.r[1] * cm, F.r[2]) * (0.9 + rnd() * 0.2),
       T: Math.max(0.07, (cm / 200) * 1.15) };
   });

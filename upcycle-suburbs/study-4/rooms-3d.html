@@ -86,6 +86,7 @@ label.tg input{width:18px;height:18px;accent-color:#f07a3c}
     <span><i class="ln" style="border-color:#8fbef5"></i>walls of the largest room</span>
     <span><i class="ln" style="border-color:#c9ced6"></i>walls of other rooms</span>
     <span><i class="ln" style="border-color:#5d6670"></i>buildings that wall no room</span>
+    <span><i class="ln" style="border-color:#6a6080"></i>roof hidden by leaves: its neighbours' height</span>
     <span><i style="background:#2f5489"></i>a room's floor</span>
     <span><i style="background:#5b86b8"></i>the largest room's floor</span>
     <span><i style="background:#3a4048"></i>parking, not in a room</span>
@@ -111,12 +112,12 @@ label.tg input{width:18px;height:18px;accent-color:#f07a3c}
   <h2>How it's drawn</h2>
   <div class="two">
     <div>
-      <p>The floors and the rooms are Study 4's, unchanged: rays every degree to 300 ft from open ground on a 10-ft grid, the city's building footprints as walls, a spot enclosed when half its view meets a building within 100 ft, enclosed spots that touch making one room. The LiDAR adds only height. The survey sorts its returns into ground, water and noise only, so roofs and trees share one class, and the footprints tell them apart. Each footprint's roof is the median, over its 5-ft cells, of each cell's highest return, less the median ground there; the median keeps a tree over a roof from raising it. Outside the footprints, a tree crown is any cell with 8 or more returns reaching 8 ft or more above the ground. A footprint with nothing standing on it in 2025 (its roof under 6 ft) is drawn flat and stops no view.</p>
+      <p>The floors and the rooms are Study 4's, unchanged: rays every degree to 300 ft from open ground on a 10-ft grid, the city's building footprints as walls, a spot enclosed when half its view meets a building within 100 ft, enclosed spots that touch making one room. The LiDAR adds only height. The survey sorts its returns into ground, water and noise only, so roofs and trees share one class, and the footprints tell them apart. Each footprint's roof is the median, over its 5-ft cells, of each cell's highest return, less the median ground there; the median keeps a tree over a roof from raising it. Cells under leaves are left out of a roof: most of their returns are ones the laser pulse went on past, which a bare roof almost never gives. A footprint entirely under a crown takes the median height of the buildings measured within 300 ft, and is drawn in violet. Outside the footprints, a tree crown is any cell with 8 or more returns reaching 8 ft or more above the ground. A footprint with nothing standing on it in 2025 (its roof under 6 ft) is drawn flat and stops no view.</p>
       <p>The person's view is computed in the page as you move: 360 rays from the eye in 2½-ft steps against the 5-ft height grid. A ray stops at the first wall. Its share of rays that meet a wall within 100 ft is Study 4's test of a room, now against the buildings as they stood in 2025.</p>
     </div>
     <div>
       <p id="cover" class="note"></p>
-      <p class="note">Limits. The ground is drawn flat (Norfolk's varies by a few feet across a window, and the walls stand on it). Footprints and LiDAR are in the same state plane grid on slightly different datums, to within about a metre, so roofs are read from whole cells inside each footprint. Trees, fences and parked cars don't stop a ray, though a row of trucks or a hedge would stop an eye. A box truck or a dense knot of wires can pass for a crown. Height is the roofline: a tower set back above a podium reads as the tower.</p>
+      <p class="note">Limits. The ground is drawn flat (Norfolk's varies by a few feet across a window, and the walls stand on it). Footprints and LiDAR are in the same state plane grid on slightly different datums, to within about a metre, so roofs are read from whole cells inside each footprint. Trees, fences and parked cars don't stop a ray, though a row of trucks or a hedge would stop an eye. A box truck or a dense knot of wires can pass for a crown. A building that steps (a tower over lower wings) is drawn as one block at the median of its roofs.</p>
       <p class="note">Sources: U.S. Geological Survey, 3D Elevation Program, lidar point cloud VA_HamptonRoads_B23 (work unit VA_HamptonRoads_1_B23, flown June to August 2025; catalogue on the USGS public bucket, tiles from rockyweb.usgs.gov). City of Norfolk building footprints and parking lots, as in Study 4. Viewer: three.js r128.</p>
     </div>
   </div>
@@ -232,7 +233,7 @@ function build() {
   const seg = (a, b, c) => { pos.push(...a, ...b); col.push(...c, ...c); };
   for (const b of D.buildings) {
     const standing = b.h != null && b.h >= 6;
-    const c = (b.h == null ? UNKNOWN : standing ? WALL[b.room] : GHOST).map(v => v / 255);
+    const c = (b.h == null || b.e ? UNKNOWN : standing ? WALL[b.room] : GHOST).map(v => v / 255);
     const h = standing ? b.h : 0;
     for (const ring of b.r) {
       const n = ring.length / 2;
@@ -485,7 +486,7 @@ async function words() {
     h += `<tr${pi === 0 && ri ? ' class="gap"' : ""}><td class="lab">${pi === 0 ? label : ""}</td><td class="lab">${esc(PLACES[pi].name)}</td><td>${v.wall_angle_deg.toFixed(0)}°</td><td>${pc(v.sky_open)}</td><td>${pc(v.sky_open_with_trees)}</td><td>${pc(v.walled_within_100ft)}</td></tr>`;
   }));
   $("#vt").innerHTML = h + "</tbody>";
-  const c = S.map((s, i) => `${PLACES[i].name}: ${f0(s.standing)} of ${f0(s.footprints)} footprints standing, ${pc(s.lidar_cover)} of the window under LiDAR`).join("; ");
+  const c = S.map((s, i) => `${PLACES[i].name}: ${f0(s.standing)} of ${f0(s.footprints)} footprints standing (${f0(s.under_leaves_estimated || 0)} of them under leaves, given their neighbours' height), ${pc(s.lidar_cover)} of the window under LiDAR`).join("; ");
   $("#cover").textContent = `Coverage: ${c}.`;
   const vr = V.map(v => v.rooms), vo = V.map(v => v.not_in_a_room);
   if (vr.every(Boolean) && vo.every(Boolean)) {
@@ -495,7 +496,8 @@ async function words() {
     // Wards Corner's rooms beside the other two, said only when the numbers put it there.
     const wc = vr[1], near = Math.abs(wc.wall_angle_deg - vr[0].wall_angle_deg) < Math.abs(wc.wall_angle_deg - vr[2].wall_angle_deg);
     const leafiest = wc.sky_open_with_trees < Math.min(vr[0].sky_open_with_trees, vr[2].sky_open_with_trees);
-    if (near && leafiest) $("#pv3").textContent = `Wards Corner's rooms stand with Ghent's: walls at ${wc.wall_angle_deg.toFixed(0)}° against Ghent's ${vr[0].wall_angle_deg.toFixed(0)}° and Military Circle's ${vr[2].wall_angle_deg.toFixed(0)}°, under the most canopy of the three (${pc(wc.sky_open_with_trees)} of the sky open). Study 4's variety by decade put Wards Corner with Military Circle; in three dimensions its rooms measure like Ghent's.`;
+    if (near && leafiest) $("#pv3").textContent = `Wards Corner's rooms stand with Ghent's: walls at ${wc.wall_angle_deg.toFixed(0)}° against Ghent's ${vr[0].wall_angle_deg.toFixed(0)}° and Military Circle's ${vr[2].wall_angle_deg.toFixed(0)}°, under the most canopy of the three (${pc(wc.sky_open_with_trees)} of the sky open).`;
+    else if (!near && leafiest) $("#pv3").textContent = `Wards Corner's rooms have walls nearer Military Circle's (${wc.wall_angle_deg.toFixed(0)}° against ${vr[2].wall_angle_deg.toFixed(0)}°; Ghent's ${vr[0].wall_angle_deg.toFixed(0)}°) and more canopy than either: ${pc(wc.sky_open_with_trees)} of the sky open in leaf, against Ghent's ${pc(vr[0].sky_open_with_trees)} and Military Circle's ${pc(vr[2].sky_open_with_trees)}.`;
   }
 }
 

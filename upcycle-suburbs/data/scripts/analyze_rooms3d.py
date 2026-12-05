@@ -12,7 +12,10 @@ on a 10-ft grid, footprints as walls, enclosed when half the view meets a buildi
 touch make a room). The LiDAR only adds height. This survey classifies only ground, water and noise, so buildings and
 trees are both unclassified returns, told apart by the city's footprints. Each footprint's roof is the median, over its
 5-ft cells, of the highest return in the cell, less the ground (mean ground return, gaps filled from the nearest cell):
-the median, so an oak over part of a roof doesn't raise it. Outside footprints, a cell is a tree crown when at least 8
+the median, so an oak over part of a roof doesn't raise it, and cells under leaves are left out (most of their high
+returns are ones a pulse went on past; a bare roof has few). A footprint entirely under a crown has no roof read; it
+takes the median height of the standing buildings measured within 300 ft, flagged as estimated ("e": 1) and left out
+of the height summaries. Outside footprints, a cell is a tree crown when at least 8
 of its returns stand 8 ft or more over the ground (a crown fills a 5-ft cell with them; a power line or a pole crossing
 it leaves a few, and a car is under 8 ft).
 
@@ -49,6 +52,7 @@ def mosaic(x0, ytop, w, h):
     out["water"] = np.zeros((h, w), np.uint16)
     out["other_n"] = np.zeros((h, w), np.uint16)
     out["high_n"] = np.zeros((h, w), np.uint16)
+    out["multi_n"] = np.zeros((h, w), np.uint16)
     covered = np.zeros((h, w), bool)
     for f in sorted(os.listdir(LIDAR)):
         if not f.endswith(".npz") or f.endswith(".part.npz"):
@@ -155,6 +159,10 @@ def window(name, x, y, L):
     lid, covered = mosaic(x0, ytop, w, h)
     ground = fill(lid["ground"])
     top = np.fmax(lid["bldg"], lid["other"])
+    # A cell under leaves: most of its high returns are ones a pulse went on past. A bare roof has few (median 0% on
+    # Ghent's central tile, against 93% in crowns). Its highest return is the tree, not the roof, so it isn't read.
+    leafy = lid["multi_n"].astype(np.float32) >= 0.5 * np.maximum(lid["high_n"], 1)
+    top = np.where(leafy & (lid["high_n"] > 0), np.nan, top)
 
     # Footprints in the window, each burned with its own id.
     ids = list(L["bt"].query(poly))
@@ -187,6 +195,25 @@ def window(name, x, y, L):
         gnd[j] = float(np.median(gz[a:b]))
         if len(t) >= max(2, 0.2 * (b - a)):
             height[j] = float(np.median(t)) - gnd[j]
+    # A footprint whose cells are all under leaves has ground but no roof read. It takes the median height of the
+    # standing buildings measured within 300 ft (houses on a street are much alike), flagged as estimated, so a ray
+    # still meets it at about the right height rather than passing through it.
+    est = np.zeros(len(ids) + 1, bool)
+    cnt = np.bincount(F.ravel(), minlength=len(ids) + 1).astype(float)
+    rows, cols = np.indices(F.shape)
+    cr = np.bincount(F.ravel(), rows.ravel(), len(ids) + 1) / np.maximum(cnt, 1)
+    cc = np.bincount(F.ravel(), cols.ravel(), len(ids) + 1) / np.maximum(cnt, 1)
+    known = np.isfinite(height) & (height >= MIN_BLDG_FT)
+    known[0] = False
+    hidden = np.where(np.isfinite(gnd) & np.isnan(height))[0]
+    hidden = hidden[hidden > 0]
+    kj = np.where(known)[0]
+    for j in hidden:
+        d = np.hypot(cr[kj] - cr[j], cc[kj] - cc[j]) * R
+        near = kj[d <= 300]
+        if len(near):
+            height[j] = float(np.median(height[near]))
+            est[j] = True
     standing = np.isfinite(height) & (height >= MIN_BLDG_FT)
 
     # Building heights burned into the 5-ft grid (what the page's isovists hit), and the trees outside footprints.
@@ -226,14 +253,18 @@ def window(name, x, y, L):
         if not rings:
             continue
         hgt = None if np.isnan(height[j]) else round(float(height[j]), 1)
-        blds.append(dict(r=rings, h=hgt, g=None if np.isnan(gnd[j]) else round(float(gnd[j]), 1),
-                         room=int(walls_big[j]) * 2 or int(walls_room[j])))
+        b_ = dict(r=rings, h=hgt, g=None if np.isnan(gnd[j]) else round(float(gnd[j]), 1),
+                  room=int(walls_big[j]) * 2 or int(walls_room[j]))
+        if est[j]:
+            b_["e"] = 1
+        blds.append(b_)
     sizes = np.bincount(lab10.ravel())[1:] * (R * STEP) ** 2 / 43560
     vert = vertical(hb, tree, cls, lab)
-    hs = height[1:][standing[1:]]
-    hr = height[1:][standing[1:] & walls_room[1:]]
+    hs = height[1:][standing[1:] & ~est[1:]]
+    hr = height[1:][standing[1:] & walls_room[1:] & ~est[1:]]
     summary = dict(
-        footprints=len(blds), measured=int(np.isfinite(height[1:]).sum()), standing=int(standing[1:].sum()),
+        footprints=len(blds), measured=int((np.isfinite(height[1:]) & ~est[1:]).sum()),
+        under_leaves_estimated=int(est[1:].sum()), standing=int(standing[1:].sum()),
         lidar_cover=float(covered.mean()),
         height_median_ft=float(np.median(hs)) if len(hs) else None,
         height_median_walling_rooms_ft=float(np.median(hr)) if len(hr) else None,
