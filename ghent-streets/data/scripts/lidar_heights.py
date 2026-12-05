@@ -18,6 +18,9 @@ explorer/data/ghent.json, in place:
              crown cells outside any footprint (a crown cell holds 8 or more returns standing 8 ft or more over the
              ground, so a wire or a pole beside the tree doesn't count), less the ground. Null where that's under 8 ft (a young tree, or one the
              inventory places off its crown), and the explorer then keeps the height it draws from the diameter.
+             Null too for a tree in a stack: the inventory records some trees in tight rings, 5 to 49 trees within a
+             few metres of one point, which isn't where they stand. A measurement there reads whatever crown is over
+             that point, so the stacked trees keep their diameter heights, and are counted.
 
 The LiDAR is USGS 3DEP, project VA_HamptonRoads_B23 (flown June to August 2025). Its tiles are fetched and reduced to
 5-ft rasters by upcycle-suburbs/data/scripts/fetch_lidar.py (whose AREAS include HC-G2); this reads those rasters.
@@ -33,6 +36,7 @@ import os
 
 import numpy as np
 from scipy.ndimage import distance_transform_edt
+from scipy.spatial import cKDTree
 from shapely import contains_xy
 from shapely.geometry import Polygon
 
@@ -45,6 +49,7 @@ STANDING_FT = 6
 TREE_MIN_FT = 8
 SHED_FT2 = 450              # build_explorer.py's shed size
 TREE_REACH_FT = 10
+STACK_M, STACK_N = 2.5, 5     # 5 or more trees each within 2.5 m of the next: a stack, not a planting
 
 
 def mosaic(x0, y0, w, h):
@@ -127,9 +132,25 @@ def main():
         new.append(b["h"])
         n["measured"] += 1
 
-    trees = dict(trees=len(data["trees"]), measured=0)
+    trees = dict(trees=len(data["trees"]), measured=0, stacked=0)
+    pts = np.array([t[:2] for t in data["trees"]], float)
+    group = list(range(len(pts)))
+
+    def root(i):
+        while group[i] != i:
+            group[i] = group[group[i]]
+            i = group[i]
+        return i
+    for a, b in cKDTree(pts).query_pairs(STACK_M):
+        group[root(a)] = root(b)
+    size = np.bincount([root(i) for i in range(len(pts))], minlength=len(pts))
+    stacked = [size[root(i)] >= STACK_N for i in range(len(pts))]
     reach = int(TREE_REACH_FT // CELL)
-    for t in data["trees"]:
+    for t, st in zip(data["trees"], stacked):
+        if st:
+            t[5:] = [None]
+            trees["stacked"] += 1
+            continue
         x, y = ft(t)
         c, r = int((x - x0) // CELL), int((y - y0) // CELL)
         win = (slice(max(r - reach, 0), r + reach + 1), slice(max(c - reach, 0), c + reach + 1))
@@ -145,7 +166,8 @@ def main():
         "median of the highest return in each 5-ft cell of its footprint, less the ground; a tree's is the highest "
         "return within 10 ft of its trunk, in crown cells (8 or more returns 8 ft or more over the ground) outside the footprints. Cells under leaves are left out of a roof. Footprints too small to measure, or with nothing "
         "standing in 2025, keep the estimate from the city's 'Elevation' field (less ~7 ft of ground); trees "
-        "without a measurement keep the height drawn from their diameter.")
+        "without a measurement, or stacked (5 or more trees the inventory places within a few metres of one point), keep "
+        "the height drawn from their diameter.")
     data["meta"]["lidar"] = {"buildings": n, "trees": trees}
     json.dump(data, open(OUT, "w"), separators=(",", ":"))
     old, new = np.array(old), np.array(new)
