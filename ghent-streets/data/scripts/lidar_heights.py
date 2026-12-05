@@ -8,8 +8,9 @@ explorer/data/ghent.json, in place:
              The median keeps a tree over a roof from raising it. A footprint needs 3 cells inside it to be measured;
              smaller ones (sheds, mostly) keep their estimate. A footprint whose roof measures under 6 ft (nothing
              standing on it in 2025) keeps its estimate too, and is counted.
-  trees      a sixth field, the tree's measured height in metres: the highest return within 10 ft of the trunk,
-             outside any footprint, less the ground. Null where that's under 8 ft (a young tree, or one the
+  trees      a sixth field, the tree's measured height in metres: the highest return within 10 ft of the trunk, in
+             crown cells outside any footprint (a crown cell holds 8 or more returns standing 8 ft or more over the
+             ground, so a wire or a pole beside the tree doesn't count), less the ground. Null where that's under 8 ft (a young tree, or one the
              inventory places off its crown), and the explorer then keeps the height it draws from the diameter.
 
 The LiDAR is USGS 3DEP, project VA_HamptonRoads_B23 (flown June to August 2025). Its tiles are fetched and reduced to
@@ -41,7 +42,7 @@ TREE_REACH_FT = 10
 
 def mosaic(x0, y0, w, h):
     """The tiles' rasters on one grid: row 0 at y0 (south), column 0 at x0 (west)."""
-    keys = ("ground", "other", "bldg")
+    keys = ("ground", "other", "bldg", "high_n")
     out = {k: np.full((h, w), np.nan, np.float32) for k in keys}
     covered = np.zeros((h, w), bool)
     for path in sorted(glob.glob(os.path.join(TILES, "*.npz"))):
@@ -66,7 +67,7 @@ def mosaic(x0, y0, w, h):
     if np.isfinite(ground).any():           # under roofs there's no ground return: take the nearest
         idx = distance_transform_edt(~np.isfinite(ground), return_distances=False, return_indices=True)
         ground = ground[tuple(idx)]
-    return top, ground, covered
+    return top, ground, covered, np.nan_to_num(out["high_n"]) >= 8
 
 
 def main():
@@ -81,7 +82,7 @@ def main():
     ys = [c for P in polys for c in P.bounds[1::2]] + [ft(t)[1] for t in data["trees"]]
     x0, y0 = min(xs) - 20, min(ys) - 20
     w, h = int((max(xs) + 20 - x0) // CELL) + 1, int((max(ys) + 20 - y0) // CELL) + 1
-    top, ground, covered = mosaic(x0, y0, w, h)
+    top, ground, covered, crown = mosaic(x0, y0, w, h)
     GX, GY = np.meshgrid(np.arange(w) * CELL + x0 + CELL / 2, np.arange(h) * CELL + y0 + CELL / 2)
     inside_any = np.zeros((h, w), bool)
 
@@ -117,7 +118,7 @@ def main():
         c, r = int((x - x0) // CELL), int((y - y0) // CELL)
         win = (slice(max(r - reach, 0), r + reach + 1), slice(max(c - reach, 0), c + reach + 1))
         d = np.hypot(GX[win] - x, GY[win] - y) <= TREE_REACH_FT
-        ok = d & ~inside_any[win] & covered[win] & np.isfinite(top[win])
+        ok = d & ~inside_any[win] & covered[win] & crown[win] & np.isfinite(top[win])
         z = (top[win] - ground[win])[ok]
         hm = float(z.max()) if len(z) else 0.0
         t[5:] = [round(hm * FT, 1) if hm >= TREE_MIN_FT else None]
@@ -126,7 +127,7 @@ def main():
     data["meta"]["heights"] = (
         "measured: USGS 3DEP lidar, VA_HamptonRoads_B23 (flown June to August 2025). A building's height is the "
         "median of the highest return in each 5-ft cell of its footprint, less the ground; a tree's is the highest "
-        "return within 10 ft of its trunk, outside the footprints. Footprints too small to measure, or with nothing "
+        "return within 10 ft of its trunk, in crown cells (8 or more returns 8 ft or more over the ground) outside the footprints. Footprints too small to measure, or with nothing "
         "standing in 2025, keep the estimate from the city's 'Elevation' field (less ~7 ft of ground); trees "
         "without a measurement keep the height drawn from their diameter.")
     data["meta"]["lidar"] = {"buildings": n, "trees": trees}
