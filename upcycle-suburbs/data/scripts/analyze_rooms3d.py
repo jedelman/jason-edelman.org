@@ -1,4 +1,4 @@
-"""Study 4 in three dimensions: the rooms, walled to their real heights from the 2025 LiDAR.
+"""Study 4 in three dimensions: the rooms, walled to their real heights from the February 2024 LiDAR.
 
 For each of Study 4's three corner windows (4,000 ft square around Colley x 21st, Granby x Little Creek and Military
 Highway x Virginia Beach Boulevard) this writes what the page's wireframe viewer needs (study-4/rooms-3d.html):
@@ -12,7 +12,7 @@ on a 10-ft grid, footprints as walls, enclosed when half the view meets a buildi
 touch make a room). The LiDAR only adds height. This survey classifies only ground, water and noise, so buildings and
 trees are both unclassified returns, told apart by the city's footprints. Each footprint's roof is the median, over its
 5-ft cells, of the highest return in the cell, less the ground (mean ground return, gaps filled from the nearest cell):
-the median, so an oak over part of a roof doesn't raise it, and cells under leaves are left out (most of their high
+the median, so an oak over part of a roof doesn't raise it, and cells under a crown are left out (most of their high
 returns are ones a pulse went on past; a bare roof has few). A footprint entirely under a crown has no roof read; it
 takes the median height of the standing buildings measured within 300 ft, flagged as estimated ("e": 1) and left out
 of the height summaries. Outside footprints, a cell is a tree crown when at least 8
@@ -40,7 +40,7 @@ from walkgraph import RAW  # noqa: E402
 LIDAR = os.path.join(RAW, "lidar")
 OUT = os.path.join(os.path.dirname(__file__), "..", "output")
 SLUG = {"Ghent": "ghent", "Wards Corner": "wards-corner", "Military Circle": "military-circle"}
-MIN_BLDG_FT = 6          # a footprint whose roof stands lower than this over the ground isn't standing in 2025
+MIN_BLDG_FT = 6          # a footprint whose roof stands lower than this over the ground isn't standing in February 2024
 
 
 def mosaic(x0, ytop, w, h):
@@ -159,7 +159,7 @@ def window(name, x, y, L):
     lid, covered = mosaic(x0, ytop, w, h)
     ground = fill(lid["ground"])
     top = np.fmax(lid["bldg"], lid["other"])
-    # A cell under leaves: most of its high returns are ones a pulse went on past. A bare roof has few (median 0% on
+    # A cell under a crown: most of its high returns are ones a pulse went on past. A bare roof has few (median 0% on
     # Ghent's central tile, against 93% in crowns). Its highest return is the tree, not the roof, so it isn't read.
     leafy = lid["multi_n"].astype(np.float32) >= 0.5 * np.maximum(lid["high_n"], 1)
     top = np.where(leafy & (lid["high_n"] > 0), np.nan, top)
@@ -195,7 +195,7 @@ def window(name, x, y, L):
         gnd[j] = float(np.median(gz[a:b]))
         if len(t) >= max(2, 0.2 * (b - a)):
             height[j] = float(np.median(t)) - gnd[j]
-    # A footprint whose cells are all under leaves has ground but no roof read. It takes the median height of the
+    # A footprint whose cells are all under a crown has ground but no roof read. It takes the median height of the
     # standing buildings measured within 300 ft (houses on a street are much alike), flagged as estimated, so a ray
     # still meets it at about the right height rather than passing through it.
     est = np.zeros(len(ids) + 1, bool)
@@ -217,7 +217,7 @@ def window(name, x, y, L):
     standing = np.isfinite(height) & (height >= MIN_BLDG_FT)
 
     # Building heights burned into the 5-ft grid (what the page's isovists hit), and the trees outside footprints.
-    # 255 marks a wall of unknown height (no LiDAR under it); 0 a footprint with nothing standing on it in 2025.
+    # 255 marks a wall of unknown height (no LiDAR under it); 0 a footprint with nothing standing on it in February 2024.
     hb = np.zeros((h, w), np.float32)
     fh = height[F[F > 0]]
     hb[F > 0] = np.where(standing[F[F > 0]], np.minimum(fh, 254), np.where(np.isnan(fh), 255, 0))

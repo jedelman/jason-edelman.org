@@ -1,4 +1,4 @@
-"""Measured heights for the parcel explorer, from the 2025 USGS LiDAR.
+"""Measured heights for the parcel explorer, from the USGS LiDAR flown in February 2024.
 
 build_explorer.py gives each building an approximate height (the city's building 'Elevation' field less ~7 ft of
 ground) and each tree a height drawn from its trunk diameter. This replaces both with what the LiDAR measured, in
@@ -7,13 +7,13 @@ explorer/data/ghent.json, in place:
   buildings  h = the median, over the footprint's 5-ft cells, of each cell's highest return, less the ground there.
              The median keeps a tree over a roof from raising it. Only cells wholly inside the footprint count (their
              centres inside it shrunk by half a cell), so a bay window or a shed doesn't take its neighbour's roof or
-             the tree over it. Cells under leaves are left out too: most of their returns are ones the laser pulse
+             the tree over it. Cells under a crown are left out too: most of their returns are ones the laser pulse
              went on past, which a bare roof almost never gives. A footprint needs 3 cells left to be measured; one
              with fewer (small, or under a crown) keeps its estimate. So does any footprint under 450 sq ft (the size
              build_explorer.py treats as a shed): a dense crown can stop the pulse outright, and over a shed a
              handful of cells is too few to tell. A building
              that steps (a tower over lower wings) gets the median of its roofs, as one block. A footprint whose roof measures under 6 ft (nothing
-             standing on it in 2025) keeps its estimate too, and is counted.
+             standing on it in February 2024) keeps its estimate too, and is counted.
   trees      a sixth field, the tree's measured height in metres: the highest return within 10 ft of the trunk, in
              crown cells outside any footprint (a crown cell holds 8 or more returns standing 8 ft or more over the
              ground, so a wire or a pole beside the tree doesn't count), less the ground. Null where that's under 8 ft (a young tree, or one the
@@ -22,7 +22,9 @@ explorer/data/ghent.json, in place:
              few metres of one point, which isn't where they stand. A measurement there reads whatever crown is over
              that point, so the stacked trees keep their diameter heights, and are counted.
 
-The LiDAR is USGS 3DEP, project VA_HamptonRoads_B23 (flown June to August 2025). Its tiles are fetched and reduced to
+The LiDAR is USGS 3DEP, project VA_HamptonRoads_B23, flown over Ghent on 19 February 2024 (the points' GPS times;
+the tiles' creation dates, June to December 2025, are when they were processed). The trees were bare: a crown is
+found from its branches, which return a pulse several times over, as leaves do. Its tiles are fetched and reduced to
 5-ft rasters by upcycle-suburbs/data/scripts/fetch_lidar.py (whose AREAS include HC-G2); this reads those rasters.
 The survey classifies only ground, water and noise, so roofs and trees are both "unclassified": the footprints tell
 them apart. Same state plane grid as the city's layers (NAD83 / Virginia South, US ft), to within about a metre.
@@ -75,7 +77,7 @@ def mosaic(x0, y0, w, h):
             out[k][m] = t[k][IY[m], IX[m]]
         covered |= m
     top = np.fmax(out["other"], out["bldg"])
-    # A cell under leaves: most of its high returns are ones a pulse went on past (a bare roof has almost none). Its
+    # A cell under a crown: most of its high returns are ones a pulse went on past (a bare roof has almost none). Its
     # highest return is the tree, not the roof, so it isn't read as roof.
     hn, mn = np.nan_to_num(out["high_n"]), np.nan_to_num(out["multi_n"])
     leafy = (hn > 0) & (mn >= 0.5 * hn)
@@ -162,10 +164,10 @@ def main():
         trees["measured"] += hm >= TREE_MIN_FT
 
     data["meta"]["heights"] = (
-        "measured: USGS 3DEP lidar, VA_HamptonRoads_B23 (flown June to August 2025). A building's height is the "
+        "measured: USGS 3DEP lidar, VA_HamptonRoads_B23 (flown 19 February 2024, the trees bare). A building's height is the "
         "median of the highest return in each 5-ft cell of its footprint, less the ground; a tree's is the highest "
-        "return within 10 ft of its trunk, in crown cells (8 or more returns 8 ft or more over the ground) outside the footprints. Cells under leaves are left out of a roof. Footprints too small to measure, or with nothing "
-        "standing in 2025, keep the estimate from the city's 'Elevation' field (less ~7 ft of ground); trees "
+        "return within 10 ft of its trunk, in crown cells (8 or more returns 8 ft or more over the ground) outside the footprints. Cells under a crown are left out of a roof. Footprints too small to measure, or with nothing "
+        "standing in February 2024, keep the estimate from the city's 'Elevation' field (less ~7 ft of ground); trees "
         "without a measurement, or stacked (5 or more trees the inventory places within a few metres of one point), keep "
         "the height drawn from their diameter.")
     data["meta"]["lidar"] = {"buildings": n, "trees": trees}
