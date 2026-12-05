@@ -54,66 +54,66 @@
  },
  "Wards Corner": {
   "footprints": 1029,
-  "measured": 0,
-  "standing": 0,
-  "lidar_cover": 0.0,
-  "height_median_ft": null,
-  "height_median_walling_rooms_ft": null,
-  "ground_median_ft": null,
-  "tree_cover_of_open": 0.0,
+  "measured": 267,
+  "standing": 257,
+  "lidar_cover": 0.3467887363018449,
+  "height_median_ft": 21.47893714904785,
+  "height_median_walling_rooms_ft": 21.625000476837158,
+  "ground_median_ft": 12.40999984741211,
+  "tree_cover_of_open": 0.114371101342442,
   "largest_room_acres": 17.520661157024794,
   "vertical": {
    "rooms": {
     "spots": 6396,
     "wall_angle_deg": 0.0,
-    "sky_open": 1.0,
-    "sky_open_with_trees": 1.0,
-    "walled_within_100ft": 0.6333333333333333,
+    "sky_open": 0.9978811740875244,
+    "sky_open_with_trees": 0.9863756895065308,
+    "walled_within_100ft": 0.625,
     "nearest_wall_ft": 62.5
    },
    "largest_room": {
     "spots": 1643,
-    "wall_angle_deg": 0.0,
-    "sky_open": 1.0,
-    "sky_open_with_trees": 1.0,
+    "wall_angle_deg": 13.251049041748047,
+    "sky_open": 0.8602133393287659,
+    "sky_open_with_trees": 0.4845680594444275,
     "walled_within_100ft": 0.65,
-    "nearest_wall_ft": 65.0
+    "nearest_wall_ft": 70.0
    },
    "open_ground": {
     "spots": 24258,
     "wall_angle_deg": 0.0,
     "sky_open": 1.0,
-    "sky_open_with_trees": 1.0,
+    "sky_open_with_trees": 0.9927771091461182,
     "walled_within_100ft": 0.2833333333333333,
-    "nearest_wall_ft": 195.0
+    "nearest_wall_ft": 197.5
    },
    "not_in_a_room": {
     "spots": 17862,
     "wall_angle_deg": 0.0,
     "sky_open": 1.0,
-    "sky_open_with_trees": 1.0,
+    "sky_open_with_trees": 0.995170533657074,
     "walled_within_100ft": 0.14166666666666666,
-    "nearest_wall_ft": Infinity
+    "nearest_wall_ft": null
    },
    "parking_not_in_a_room": {
     "spots": 3670,
     "wall_angle_deg": 0.0,
-    "sky_open": 1.0,
-    "sky_open_with_trees": 1.0,
-    "walled_within_100ft": 0.21666666666666667,
-    "nearest_wall_ft": 290.0
+    "sky_open": 0.9994159936904907,
+    "sky_open_with_trees": 0.9847993850708008,
+    "walled_within_100ft": 0.20833333333333334,
+    "nearest_wall_ft": 295.0
    }
   }
  },
  "Military Circle": {
   "footprints": 470,
-  "measured": 0,
-  "standing": 0,
-  "lidar_cover": 0.0,
-  "height_median_ft": null,
-  "height_median_walling_rooms_ft": null,
-  "ground_median_ft": null,
-  "tree_cover_of_open": 0.0,
+  "measured": 76,
+  "standing": 74,
+  "lidar_cover": 0.37094705276332174,
+  "height_median_ft": 14.863333225250244,
+  "height_median_walling_rooms_ft": 14.926666259765625,
+  "ground_median_ft": 14.51159954071045,
+  "tree_cover_of_open": 0.05248824163197799,
   "largest_room_acres": 11.313131313131313,
   "vertical": {
    "rooms": {
@@ -122,7 +122,7 @@
     "sky_open": 1.0,
     "sky_open_with_trees": 1.0,
     "walled_within_100ft": 0.6083333333333333,
-    "nearest_wall_ft": 62.5
+    "nearest_wall_ft": 63.75
    },
    "largest_room": {
     "spots": 651,
@@ -135,26 +135,26 @@
    "open_ground": {
     "spots": 22801,
     "wall_angle_deg": 0.0,
-    "sky_open": 1.0,
-    "sky_open_with_trees": 1.0,
-    "walled_within_100ft": 0.16666666666666666,
-    "nearest_wall_ft": Infinity
+    "sky_open": 0.9999923706054688,
+    "sky_open_with_trees": 0.9950765371322632,
+    "walled_within_100ft": 0.15833333333333333,
+    "nearest_wall_ft": null
    },
    "not_in_a_room": {
     "spots": 19547,
     "wall_angle_deg": 0.0,
-    "sky_open": 1.0,
-    "sky_open_with_trees": 1.0,
-    "walled_within_100ft": 0.10833333333333334,
-    "nearest_wall_ft": Infinity
+    "sky_open": 0.9998300075531006,
+    "sky_open_with_trees": 0.9872679710388184,
+    "walled_within_100ft": 0.1,
+    "nearest_wall_ft": null
    },
    "parking_not_in_a_room": {
     "spots": 10632,
     "wall_angle_deg": 0.0,
-    "sky_open": 1.0,
-    "sky_open_with_trees": 1.0,
-    "walled_within_100ft": 0.14166666666666666,
-    "nearest_wall_ft": Infinity
+    "sky_open": 0.9995734691619873,
+    "sky_open_with_trees": 0.9859457015991211,
+    "walled_within_100ft": 0.13333333333333333,
+    "nearest_wall_ft": null
    }
   }
  }

@@ -198,6 +198,10 @@ python3 data/scripts/analyze_walkflows.py # borders by kind, walk shares: norfol
 python3 data/scripts/fetch_street_life.py water  # Census TIGER area hydrography around the city: raw/hydro_area.geojson
 python3 data/scripts/analyze_spaces.py    # parking seas, rooms, faces (~7 min): norfolk_spaces.json, *_parking_leagues.csv, study-4/
 python3 data/scripts/analyze_exposure.py  # distance, facing, exposure, terrain (~2 min): norfolk_exposure.json, study-4/exposure.json
+pip install laspy[lazrs]
+python3 data/scripts/fetch_lidar.py       # 2025 USGS LiDAR under the three windows, 18 tiles (~9 min each; rockyweb
+                                          #   rate-limits, so one at a time), reduced to 5-ft rasters in raw/lidar/
+python3 data/scripts/analyze_rooms3d.py   # roofs, crowns, wall angle, open sky (~3 min): norfolk_rooms3d.json, study-4/rooms3d-*
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
