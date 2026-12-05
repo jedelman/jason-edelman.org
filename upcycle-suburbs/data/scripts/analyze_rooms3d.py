@@ -12,8 +12,9 @@ on a 10-ft grid, footprints as walls, enclosed when half the view meets a buildi
 touch make a room). The LiDAR only adds height. This survey classifies only ground, water and noise, so buildings and
 trees are both unclassified returns, told apart by the city's footprints. Each footprint's roof is the median, over its
 5-ft cells, of the highest return in the cell, less the ground (mean ground return, gaps filled from the nearest cell):
-the median, so an oak over part of a roof doesn't raise it. Outside footprints, a cell is a tree crown when its highest
-return stands 8 ft or more over the ground and it holds at least 8 returns (a power line crossing a cell holds a few).
+the median, so an oak over part of a roof doesn't raise it. Outside footprints, a cell is a tree crown when at least 8
+of its returns stand 8 ft or more over the ground (a crown fills a 5-ft cell with them; a power line or a pole crossing
+it leaves a few, and a car is under 8 ft).
 
 Floor classes (B of the 5-ft image), drawn in Study 4's order: 0 open ground, 1 water, 2 parking, 3 a room, 4 the
 largest room, 5 a building.
@@ -47,9 +48,10 @@ def mosaic(x0, ytop, w, h):
     out = {k: np.full((h, w), np.nan, np.float32) for k in ("ground", "bldg", "tree", "other")}
     out["water"] = np.zeros((h, w), np.uint16)
     out["other_n"] = np.zeros((h, w), np.uint16)
+    out["high_n"] = np.zeros((h, w), np.uint16)
     covered = np.zeros((h, w), bool)
     for f in sorted(os.listdir(LIDAR)):
-        if not f.endswith(".npz"):
+        if not f.endswith(".npz") or f.endswith(".part.npz"):
             continue
         z = np.load(os.path.join(LIDAR, f))
         tx0, ty0, cell = float(z["x0"]), float(z["y0"]), float(z["cell"])
@@ -192,7 +194,7 @@ def window(name, x, y, L):
     hb = np.zeros((h, w), np.float32)
     fh = height[F[F > 0]]
     hb[F > 0] = np.where(standing[F[F > 0]], np.minimum(fh, 254), np.where(np.isnan(fh), 255, 0))
-    crown = np.fmax(lid["tree"], np.where(lid["other_n"] >= 8, lid["other"], np.nan))
+    crown = np.fmax(lid["tree"], np.where(lid["high_n"] >= 8, lid["other"], np.nan))
     tree = np.where(np.isfinite(crown), crown - ground, 0)
     tree = np.where((F == 0) & (tree >= 8), tree, 0)
 

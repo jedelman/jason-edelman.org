@@ -100,6 +100,7 @@ label.tg input{width:18px;height:18px;accent-color:#f07a3c}
     <div>
       <p id="pv1"></p>
       <p id="pv2"></p>
+      <p id="pv3"></p>
       <p class="note">For every spot of open ground on a 20-ft grid, at least 300 ft inside the window: rays every 3° to 300 ft, from an eye 5½ ft up. A spot's wall angle is the median, over its rays, of the steepest angle up to a wall top along the ray. Its open sky is the sky view factor, one minus the mean of the squared sines of those angles: the share of an even sky's light that reaches the ground past the walls. It's counted twice, past the walls alone and past the walls and the tree crowns. The flight was in leaf (June to August) and a crown counts as solid, so the second closes more sky than a winter walk would. Crowns never count as walls: you see under them. Medians over spots.</p>
     </div>
     <div class="scroll"><table id="vt"></table></div>
@@ -139,6 +140,7 @@ const GHOST = [0x3a, 0x40, 0x48], UNKNOWN = [0x6a, 0x60, 0x80];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const f0 = v => Math.round(v).toLocaleString("en-US");
 const pc = v => Math.round(v * 100) + "%";
+const pcs = v => v > 0 && v < 0.005 ? "under 1%" : pc(v);   // for shares that round to nothing but aren't
 
 const host = $("#scene"), hud = $("#hud");
 let R3;
@@ -489,7 +491,11 @@ async function words() {
   if (vr.every(Boolean) && vo.every(Boolean)) {
     const zero = vo.some(v => v.wall_angle_deg < 0.5) ? " (0° means more than half the view meets no wall within 300 ft)" : "";
     $("#pv1").textContent = `Inside a room the walls rise ${vr.map(v => v.wall_angle_deg.toFixed(0) + "°").join(", ")} above the eye (Ghent, Wards Corner, Military Circle); out of a room, ${vo.map(v => v.wall_angle_deg.toFixed(0) + "°").join(", ")}${zero}.`;
-    $("#pv2").textContent = `The walls close ${pc(1 - vr[0].sky_open)} of the sky in a Ghent room and ${pc(1 - vo[2].sky_open)} on Military Circle's open ground. In leaf, the trees close more: with their crowns, ${pc(vr[0].sky_open_with_trees)} of the sky is open in a Ghent room, ${pc(vo[2].sky_open_with_trees)} on Military Circle's open ground.`;
+    $("#pv2").textContent = `The walls close ${pc(1 - vr[0].sky_open)} of the sky in a Ghent room and ${pcs(1 - vo[2].sky_open)} on Military Circle's open ground. In leaf, the trees close more: with their crowns, ${pc(vr[0].sky_open_with_trees)} of the sky is open in a Ghent room, against ${pc(vo[2].sky_open_with_trees)} on Military Circle's open ground.`;
+    // Wards Corner's rooms beside the other two, said only when the numbers put it there.
+    const wc = vr[1], near = Math.abs(wc.wall_angle_deg - vr[0].wall_angle_deg) < Math.abs(wc.wall_angle_deg - vr[2].wall_angle_deg);
+    const leafiest = wc.sky_open_with_trees < Math.min(vr[0].sky_open_with_trees, vr[2].sky_open_with_trees);
+    if (near && leafiest) $("#pv3").textContent = `Wards Corner's rooms stand with Ghent's: walls at ${wc.wall_angle_deg.toFixed(0)}° against Ghent's ${vr[0].wall_angle_deg.toFixed(0)}° and Military Circle's ${vr[2].wall_angle_deg.toFixed(0)}°, under the most canopy of the three (${pc(wc.sky_open_with_trees)} of the sky open). Study 4's variety by decade put Wards Corner with Military Circle; in three dimensions its rooms measure like Ghent's.`;
   }
 }
 

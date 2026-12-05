@@ -14,6 +14,7 @@ Each tile is reduced to 5-ft cells in data/raw/lidar/<tile>.npz:
   tree     highest vegetation return (classes 3–5)
   other    highest unclassified return (class 1)
   other_n  number of unclassified returns
+  high_n   number of unclassified returns 8 ft or more over the ground (a second pass, against the ground above)
   water    count of water returns (class 9)
 Then the LAZ is deleted, unless --keep. This survey classifies only ground, water and noise (checked on its first
 tile): buildings and trees are both in class 1, and analyze_rooms3d.py tells them apart by the footprints.
@@ -21,6 +22,7 @@ tile): buildings and trees are both in class 1, and analyze_rooms3d.py tells the
   python3 data/scripts/fetch_lidar.py            # every tile under the three windows, nearest the corners first,
                                                  #   then the AREAS (HC-G2)
   python3 data/scripts/fetch_lidar.py --list     # the tiles, without fetching
+  python3 data/scripts/fetch_lidar.py --rereduce # reduce again from the LAZ kept by --keep
 """
 import json
 import os
@@ -148,6 +150,21 @@ def reduce(tile, laz, bbox):
         grids["ground"] = np.where(ground_n > 0, ground_sum / ground_n, np.nan).reshape(n, n).astype(np.float32)
     grids["water"] = water.reshape(n, n).astype(np.uint16)
     grids["other_n"] = other_n.reshape(n, n).astype(np.uint16)
+    # Second pass: unclassified returns 8 ft or more over the cell's ground (gaps under roofs filled from the nearest
+    # ground). A crown fills a cell with them; a wire or a pole crossing it leaves a few; a car is under 8 ft.
+    from scipy.ndimage import distance_transform_edt
+    gr = grids["ground"]
+    gf = gr[tuple(distance_transform_edt(~np.isfinite(gr), return_distances=False, return_indices=True))].ravel()
+    high_n = np.zeros(n * n)
+    with laspy.open(laz) as f:
+        for pts in f.chunk_iterator(2_000_000):
+            c = np.asarray(pts.classification)
+            ix = np.clip(((np.asarray(pts.x) - x0) // CELL).astype(int), 0, n - 1)
+            iy = np.clip(((np.asarray(pts.y) - y0) // CELL).astype(int), 0, n - 1)
+            i = iy * n + ix
+            m = (c == 1) & (np.asarray(pts.z) - gf[i] >= 8)
+            high_n += np.bincount(i[m], minlength=n * n)
+    grids["high_n"] = high_n.reshape(n, n).astype(np.uint16)
     part = os.path.join(OUT, tile + ".part.npz")      # written whole, then renamed, so a cut-off run leaves no
     np.savez_compressed(part, x0=x0, y0=y0, cell=CELL,  # half-written tile behind
                         classes=json.dumps(classes), **grids)
@@ -164,9 +181,15 @@ def main():
         return
     for k, (name, f) in enumerate(order, 1):
         tile = f["id"]
+        laz = os.path.join(OUT, "laz", tile + ".laz")
+        if "--rereduce" in sys.argv:
+            if complete(laz):
+                t = time.time()
+                reduce(tile, laz, f["bbox"])
+                print(f"{k}/{len(order)} {name} {tile}: reduced again in {time.time() - t:.0f} s", flush=True)
+            continue
         if os.path.exists(os.path.join(OUT, tile + ".npz")):
             continue
-        laz = os.path.join(OUT, "laz", tile + ".laz")
         t = time.time()
         download(tile, laz)
         mb = os.path.getsize(laz) / 1e6
