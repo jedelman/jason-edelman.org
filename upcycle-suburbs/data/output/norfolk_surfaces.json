@@ -1,0 +1,1013 @@
+{
+ "source": "USGS 3DEP lidar, VA_HamptonRoads_B23 (flown June to August 2025); intensity of single returns, 2.5-ft cells",
+ "labels": "City of Norfolk layers: Road (curb-to-curb pavement), Sidewalk, Driveway, Parking, Buildings, water; yards are parcels at least a cell from every other layer. Uses, not materials.",
+ "intensity_by_label": {
+  "water": {
+   "cells": 61155,
+   "p10_25_50_75_90": [
+    34300,
+    36536,
+    38995,
+    40553,
+    42260
+   ]
+  },
+  "roof": {
+   "cells": 3044984,
+   "p10_25_50_75_90": [
+    33598,
+    38448,
+    44662,
+    52792,
+    54831
+   ]
+  },
+  "road": {
+   "cells": 2143548,
+   "p10_25_50_75_90": [
+    37475,
+    39034,
+    40758,
+    42364,
+    44166
+   ]
+  },
+  "parking": {
+   "cells": 2640339,
+   "p10_25_50_75_90": [
+    34706,
+    38509,
+    41365,
+    43361,
+    45888
+   ]
+  },
+  "driveway": {
+   "cells": 141068,
+   "p10_25_50_75_90": [
+    44266,
+    45849,
+    47150,
+    48435,
+    49815
+   ]
+  },
+  "sidewalk": {
+   "cells": 128531,
+   "p10_25_50_75_90": [
+    43842,
+    45431,
+    46875,
+    48313,
+    49600
+   ]
+  },
+  "yard": {
+   "cells": 2769311,
+   "p10_25_50_75_90": [
+    45159,
+    49168,
+    51267,
+    52244,
+    52900
+   ]
+  }
+ },
+ "auc": {
+  "road < driveway": 0.953,
+  "road < sidewalk": 0.948,
+  "parking < yard": 0.946,
+  "road < yard": 0.96,
+  "sidewalk < yard": 0.829,
+  "driveway < yard": 0.818,
+  "road < parking": 0.534,
+  "driveway < sidewalk": 0.466
+ },
+ "cuts": {
+  "asphalt|concrete": 43800,
+  "concrete|grass": 49600,
+  "roof bright": 52000,
+  "balanced_accuracy_road_sidewalk_yard": 0.8,
+  "sorted_as": {
+   "road": {
+    "asphalt": 0.879,
+    "concrete": 0.118,
+    "grass": 0.003
+   },
+   "parking": {
+    "asphalt": 0.786,
+    "concrete": 0.201,
+    "grass": 0.013
+   },
+   "driveway": {
+    "asphalt": 0.079,
+    "concrete": 0.804,
+    "grass": 0.117
+   },
+   "sidewalk": {
+    "asphalt": 0.097,
+    "concrete": 0.803,
+    "grass": 0.1
+   },
+   "yard": {
+    "asphalt": 0.072,
+    "concrete": 0.209,
+    "grass": 0.719
+   }
+  }
+ },
+ "classes": [
+  {
+   "name": "asphalt",
+   "colour": "#2b2b30"
+  },
+  {
+   "name": "concrete",
+   "colour": "#d8d2c4"
+  },
+  {
+   "name": "grass",
+   "colour": "#8bc34a"
+  },
+  {
+   "name": "tree crown",
+   "colour": "#2e7d4f"
+  },
+  {
+   "name": "roof, darker",
+   "colour": "#6a4fa3"
+  },
+  {
+   "name": "roof, bright",
+   "colour": "#5fb6ee"
+  },
+  {
+   "name": "no single return",
+   "colour": "#f7f5f0"
+  }
+ ],
+ "places": {
+  "ghent": {
+   "classes": {
+    "asphalt": 0.2383,
+    "concrete": 0.1651,
+    "grass": 0.1115,
+    "tree crown": 0.1998,
+    "roof, darker": 0.2033,
+    "roof, bright": 0.0759,
+    "no single return": 0.0061
+   },
+   "by_city_label": {
+    "roof": {
+     "asphalt": 0.006,
+     "concrete": 0.012,
+     "grass": 0.005,
+     "tree crown": 0.037,
+     "roof, darker": 0.637,
+     "roof, bright": 0.301
+    },
+    "road": {
+     "asphalt": 0.73,
+     "concrete": 0.096,
+     "tree crown": 0.159,
+     "roof, darker": 0.007
+    },
+    "parking": {
+     "asphalt": 0.608,
+     "concrete": 0.276,
+     "grass": 0.015,
+     "tree crown": 0.064,
+     "roof, darker": 0.032
+    },
+    "driveway": {
+     "asphalt": 0.057,
+     "concrete": 0.525,
+     "grass": 0.088,
+     "tree crown": 0.249,
+     "roof, darker": 0.058,
+     "roof, bright": 0.005,
+     "no single return": 0.018
+    },
+    "sidewalk": {
+     "asphalt": 0.052,
+     "concrete": 0.502,
+     "grass": 0.092,
+     "tree crown": 0.284,
+     "roof, darker": 0.057,
+     "no single return": 0.009
+    },
+    "yard": {
+     "asphalt": 0.068,
+     "concrete": 0.153,
+     "grass": 0.322,
+     "tree crown": 0.353,
+     "roof, darker": 0.08,
+     "roof, bright": 0.014,
+     "no single return": 0.01
+    }
+   },
+   "yard_reading_asphalt": 0.124,
+   "roof_bright_share": 0.272,
+   "ground_paved_share": 0.783
+  },
+  "wards-corner": {
+   "classes": {
+    "asphalt": 0.2092,
+    "concrete": 0.1469,
+    "grass": 0.1969,
+    "tree crown": 0.2773,
+    "roof, darker": 0.1281,
+    "roof, bright": 0.0295,
+    "no single return": 0.0121
+   },
+   "by_city_label": {
+    "roof": {
+     "concrete": 0.009,
+     "grass": 0.014,
+     "tree crown": 0.068,
+     "roof, darker": 0.676,
+     "roof, bright": 0.229
+    },
+    "road": {
+     "asphalt": 0.658,
+     "concrete": 0.164,
+     "grass": 0.011,
+     "tree crown": 0.135,
+     "roof, darker": 0.015,
+     "no single return": 0.016
+    },
+    "parking": {
+     "asphalt": 0.613,
+     "concrete": 0.281,
+     "grass": 0.016,
+     "tree crown": 0.066,
+     "roof, darker": 0.018
+    },
+    "driveway": {
+     "asphalt": 0.047,
+     "concrete": 0.431,
+     "grass": 0.179,
+     "tree crown": 0.294,
+     "roof, darker": 0.041,
+     "no single return": 0.006
+    },
+    "sidewalk": {
+     "asphalt": 0.044,
+     "concrete": 0.384,
+     "grass": 0.207,
+     "tree crown": 0.316,
+     "roof, darker": 0.038,
+     "no single return": 0.007
+    },
+    "yard": {
+     "asphalt": 0.04,
+     "concrete": 0.076,
+     "grass": 0.395,
+     "tree crown": 0.425,
+     "roof, darker": 0.053,
+     "no single return": 0.009
+    }
+   },
+   "yard_reading_asphalt": 0.077,
+   "roof_bright_share": 0.187,
+   "ground_paved_share": 0.644
+  },
+  "military-circle": {
+   "classes": {
+    "asphalt": 0.4444,
+    "concrete": 0.1373,
+    "grass": 0.0891,
+    "tree crown": 0.0897,
+    "roof, darker": 0.1521,
+    "roof, bright": 0.0817,
+    "no single return": 0.0058
+   },
+   "by_city_label": {
+    "roof": {
+     "asphalt": 0.008,
+     "concrete": 0.023,
+     "tree crown": 0.006,
+     "roof, darker": 0.542,
+     "roof, bright": 0.413
+    },
+    "road": {
+     "asphalt": 0.854,
+     "concrete": 0.085,
+     "grass": 0.007,
+     "tree crown": 0.033,
+     "roof, darker": 0.008,
+     "no single return": 0.013
+    },
+    "parking": {
+     "asphalt": 0.816,
+     "concrete": 0.12,
+     "grass": 0.008,
+     "tree crown": 0.024,
+     "roof, darker": 0.03
+    },
+    "driveway": {
+     "asphalt": 0.127,
+     "concrete": 0.669,
+     "grass": 0.025,
+     "tree crown": 0.133,
+     "roof, darker": 0.041
+    },
+    "sidewalk": {
+     "asphalt": 0.083,
+     "concrete": 0.595,
+     "grass": 0.047,
+     "tree crown": 0.136,
+     "roof, darker": 0.128,
+     "roof, bright": 0.009
+    },
+    "yard": {
+     "asphalt": 0.052,
+     "concrete": 0.181,
+     "grass": 0.386,
+     "tree crown": 0.294,
+     "roof, darker": 0.079,
+     "no single return": 0.007
+    }
+   },
+   "yard_reading_asphalt": 0.083,
+   "roof_bright_share": 0.349,
+   "ground_paved_share": 0.867
+  }
+ },
+ "checks": {
+  "scan_angle": {
+   "road": [
+    {
+     "deg": 0,
+     "median": 41155
+    },
+    {
+     "deg": 4,
+     "median": 41035
+    },
+    {
+     "deg": 8,
+     "median": 40478
+    },
+    {
+     "deg": 12,
+     "median": 40642
+    },
+    {
+     "deg": 16,
+     "median": 40751
+    },
+    {
+     "deg": 20,
+     "median": 40478
+    },
+    {
+     "deg": 24,
+     "median": 40260
+    },
+    {
+     "deg": 28,
+     "median": 38009
+    }
+   ],
+   "yard": [
+    {
+     "deg": 0,
+     "median": 51576
+    },
+    {
+     "deg": 4,
+     "median": 51553
+    },
+    {
+     "deg": 8,
+     "median": 51444
+    },
+    {
+     "deg": 12,
+     "median": 51510
+    },
+    {
+     "deg": 16,
+     "median": 50953
+    },
+    {
+     "deg": 20,
+     "median": 51292
+    },
+    {
+     "deg": 24,
+     "median": 50887
+    }
+   ]
+  },
+  "under_crown": {
+   "road": {
+    "open": {
+     "cells": 1958116,
+     "p25_50_75": [
+      38752,
+      40719,
+      42575
+     ]
+    },
+    "under a crown": {
+     "cells": 167864,
+     "p25_50_75": [
+      38883,
+      40697,
+      42673
+     ]
+    }
+   },
+   "sidewalk": {
+    "open": {
+     "cells": 222843,
+     "p25_50_75": [
+      45917,
+      47534,
+      49292
+     ]
+    },
+    "under a crown": {
+     "cells": 46786,
+     "p25_50_75": [
+      45087,
+      46813,
+      48626
+     ]
+    }
+   },
+   "yard": {
+    "open": {
+     "cells": 2371948,
+     "p25_50_75": [
+      49391,
+      51422,
+      52406
+     ]
+    },
+    "under a crown": {
+     "cells": 583057,
+     "p25_50_75": [
+      47075,
+      50025,
+      51772
+     ]
+    }
+   }
+  }
+ },
+ "streets": {
+  "ghent": {
+   "segments": 515,
+   "by_class": {
+    "2": {
+     "segments": 131,
+     "median": 39495,
+     "iqr": [
+      38523,
+      40571
+     ]
+    },
+    "3": {
+     "segments": 363,
+     "median": 41046,
+     "iqr": [
+      40243,
+      41696
+     ]
+    },
+    "6": {
+     "segments": 18,
+     "median": 44416,
+     "iqr": [
+      43433,
+      45112
+     ]
+    }
+   },
+   "darkest": [
+    {
+     "name": "Hampton Boulevard",
+     "class": "2",
+     "ft": 282,
+     "i": 35568
+    },
+    {
+     "name": "W Brambleton Avenue",
+     "class": "2",
+     "ft": 679,
+     "i": 36590
+    },
+    {
+     "name": "W Brambleton Avenue",
+     "class": "2",
+     "ft": 895,
+     "i": 36677
+    },
+    {
+     "name": "W Princess Anne Road",
+     "class": "2",
+     "ft": 336,
+     "i": 37016
+    },
+    {
+     "name": "W Brambleton Avenue",
+     "class": "2",
+     "ft": 460,
+     "i": 37180
+    },
+    {
+     "name": "W Princess Anne Road",
+     "class": "2",
+     "ft": 353,
+     "i": 37185
+    },
+    {
+     "name": "W Brambleton Avenue",
+     "class": "2",
+     "ft": 845,
+     "i": 37321
+    },
+    {
+     "name": "W Brambleton Avenue",
+     "class": "2",
+     "ft": 683,
+     "i": 37420
+    }
+   ],
+   "brightest": [
+    {
+     "name": "Hampton Boulevard",
+     "class": "3",
+     "ft": 257,
+     "i": 47622
+    },
+    {
+     "name": "East Botetourt Court",
+     "class": "6",
+     "ft": 265,
+     "i": 46261
+    },
+    {
+     "name": "Llewellyn Mews",
+     "class": "6",
+     "ft": 273,
+     "i": 45655
+    },
+    {
+     "name": "Ghent Commons Mews",
+     "class": "3",
+     "ft": 451,
+     "i": 45590
+    },
+    {
+     "name": "South Mowbray Court",
+     "class": "6",
+     "ft": 333,
+     "i": 45459
+    },
+    {
+     "name": "North Mowbray Court",
+     "class": "6",
+     "ft": 332,
+     "i": 45328
+    },
+    {
+     "name": "Pender Court",
+     "class": "6",
+     "ft": 433,
+     "i": 45153
+    },
+    {
+     "name": "Pender Court",
+     "class": "6",
+     "ft": 439,
+     "i": 44989
+    }
+   ]
+  },
+  "wards-corner": {
+   "segments": 244,
+   "by_class": {
+    "1": {
+     "segments": 38,
+     "median": 39276,
+     "iqr": [
+      38034,
+      40871
+     ]
+    },
+    "2": {
+     "segments": 32,
+     "median": 39244,
+     "iqr": [
+      37258,
+      39753
+     ]
+    },
+    "3": {
+     "segments": 170,
+     "median": 41158,
+     "iqr": [
+      40060,
+      42228
+     ]
+    }
+   },
+   "darkest": [
+    {
+     "name": "W Little Creek Road",
+     "class": "2",
+     "ft": 1083,
+     "i": 31729
+    },
+    {
+     "name": "W Little Creek Road",
+     "class": "2",
+     "ft": 385,
+     "i": 32570
+    },
+    {
+     "name": "W Little Creek Road",
+     "class": "2",
+     "ft": 390,
+     "i": 32800
+    },
+    {
+     "name": "W Little Creek Road",
+     "class": "2",
+     "ft": 335,
+     "i": 33455
+    },
+    {
+     "name": "W Little Creek Road",
+     "class": "2",
+     "ft": 319,
+     "i": 33510
+    },
+    {
+     "name": "W Little Creek Road",
+     "class": "2",
+     "ft": 377,
+     "i": 33663
+    },
+    {
+     "name": "W Little Creek Road",
+     "class": "2",
+     "ft": 333,
+     "i": 34296
+    },
+    {
+     "name": "W Little Creek Road",
+     "class": "2",
+     "ft": 353,
+     "i": 34449
+    }
+   ],
+   "brightest": [
+    {
+     "name": "Marcy Street",
+     "class": "3",
+     "ft": 554,
+     "i": 48970
+    },
+    {
+     "name": "Warren Street",
+     "class": "3",
+     "ft": 357,
+     "i": 48397
+    },
+    {
+     "name": "Warren Street",
+     "class": "3",
+     "ft": 281,
+     "i": 48058
+    },
+    {
+     "name": "Bradford Avenue",
+     "class": "3",
+     "ft": 693,
+     "i": 47337
+    },
+    {
+     "name": "Ralph Street",
+     "class": "3",
+     "ft": 334,
+     "i": 46770
+    },
+    {
+     "name": "Marcy Street",
+     "class": "3",
+     "ft": 335,
+     "i": 46759
+    },
+    {
+     "name": "Harvard Street",
+     "class": "3",
+     "ft": 284,
+     "i": 46392
+    },
+    {
+     "name": "Warren Street",
+     "class": "3",
+     "ft": 266,
+     "i": 46370
+    }
+   ]
+  },
+  "military-circle": {
+   "segments": 161,
+   "by_class": {
+    "2": {
+     "segments": 37,
+     "median": 37486,
+     "iqr": [
+      37070,
+      39321
+     ]
+    },
+    "3": {
+     "segments": 86,
+     "median": 40249,
+     "iqr": [
+      39228,
+      41547
+     ]
+    },
+    "4": {
+     "segments": 18,
+     "median": 41253,
+     "iqr": [
+      40039,
+      42039
+     ]
+    },
+    "6": {
+     "segments": 18,
+     "median": 41229,
+     "iqr": [
+      40612,
+      41595
+     ]
+    }
+   },
+   "darkest": [
+    {
+     "name": "E Virginia Beach Boulevard",
+     "class": "2",
+     "ft": 2028,
+     "i": 36011
+    },
+    {
+     "name": "E Virginia Beach Boulevard",
+     "class": "3",
+     "ft": 727,
+     "i": 36044
+    },
+    {
+     "name": "E Virginia Beach Boulevard",
+     "class": "3",
+     "ft": 1306,
+     "i": 36480
+    },
+    {
+     "name": "N Military Highway",
+     "class": "2",
+     "ft": 555,
+     "i": 36562
+    },
+    {
+     "name": "N Military Highway",
+     "class": "2",
+     "ft": 409,
+     "i": 36710
+    },
+    {
+     "name": "N Military Highway",
+     "class": "2",
+     "ft": 434,
+     "i": 36765
+    },
+    {
+     "name": "N Military Highway",
+     "class": "2",
+     "ft": 329,
+     "i": 36786
+    },
+    {
+     "name": "N Military Highway",
+     "class": "2",
+     "ft": 517,
+     "i": 36830
+    }
+   ],
+   "brightest": [
+    {
+     "name": "Miscellaneous Street",
+     "class": "4",
+     "ft": 470,
+     "i": 45808
+    },
+    {
+     "name": "Frament Avenue",
+     "class": "3",
+     "ft": 250,
+     "i": 45535
+    },
+    {
+     "name": "N Military Highway",
+     "class": "2",
+     "ft": 292,
+     "i": 44443
+    },
+    {
+     "name": "Miscellaneous Street",
+     "class": "4",
+     "ft": 347,
+     "i": 44083
+    },
+    {
+     "name": "N Military Highway",
+     "class": "2",
+     "ft": 256,
+     "i": 43651
+    },
+    {
+     "name": "Ring Road",
+     "class": "6",
+     "ft": 640,
+     "i": 43405
+    },
+    {
+     "name": "Firefighter Court",
+     "class": "3",
+     "ft": 286,
+     "i": 43318
+    },
+    {
+     "name": "Bayberry Lane",
+     "class": "3",
+     "ft": 583,
+     "i": 43296
+    }
+   ]
+  }
+ },
+ "lines": [
+  {
+   "tile": "3_121250_34825",
+   "a": 80,
+   "b": 92,
+   "cells": 3303,
+   "median_diff": -1168,
+   "spread": 666,
+   "r": 0.95
+  },
+  {
+   "tile": "3_121250_34850",
+   "a": 80,
+   "b": 92,
+   "cells": 21629,
+   "median_diff": -742,
+   "spread": 634,
+   "r": 0.97
+  },
+  {
+   "tile": "3_121275_34775",
+   "a": 92,
+   "b": 102,
+   "cells": 52822,
+   "median_diff": 164,
+   "spread": 852,
+   "r": 0.94
+  },
+  {
+   "tile": "3_121275_34800",
+   "a": 92,
+   "b": 102,
+   "cells": 40892,
+   "median_diff": -98,
+   "spread": 884,
+   "r": 0.96
+  },
+  {
+   "tile": "3_121275_34825",
+   "a": 92,
+   "b": 102,
+   "cells": 64606,
+   "median_diff": 76,
+   "spread": 818,
+   "r": 0.95
+  },
+  {
+   "tile": "3_121275_34850",
+   "a": 92,
+   "b": 102,
+   "cells": 48026,
+   "median_diff": 207,
+   "spread": 700,
+   "r": 0.96
+  },
+  {
+   "tile": "3_121300_34975",
+   "a": 92,
+   "b": 102,
+   "cells": 25511,
+   "median_diff": -327,
+   "spread": 744,
+   "r": 0.98
+  },
+  {
+   "tile": "3_121300_35000",
+   "a": 92,
+   "b": 102,
+   "cells": 54270,
+   "median_diff": -154,
+   "spread": 775,
+   "r": 0.96
+  },
+  {
+   "tile": "3_121325_34975",
+   "a": 102,
+   "b": 115,
+   "cells": 13142,
+   "median_diff": 1092,
+   "spread": 808,
+   "r": 0.95
+  },
+  {
+   "tile": "3_121325_35000",
+   "a": 102,
+   "b": 115,
+   "cells": 12959,
+   "median_diff": 1103,
+   "spread": 633,
+   "r": 0.95
+  },
+  {
+   "tile": "3_121350_34975",
+   "a": 102,
+   "b": 115,
+   "cells": 20611,
+   "median_diff": -470,
+   "spread": 656,
+   "r": 0.96
+  },
+  {
+   "tile": "3_121350_35000",
+   "a": 102,
+   "b": 115,
+   "cells": 44320,
+   "median_diff": -175,
+   "spread": 656,
+   "r": 0.97
+  },
+  {
+   "tile": "3_121500_34750",
+   "a": 33,
+   "b": 44,
+   "cells": 66219,
+   "median_diff": -131,
+   "spread": 918,
+   "r": 0.89
+  },
+  {
+   "tile": "3_121500_34775",
+   "a": 33,
+   "b": 44,
+   "cells": 68280,
+   "median_diff": 0,
+   "spread": 994,
+   "r": 0.9
+  },
+  {
+   "tile": "3_121500_34800",
+   "a": 33,
+   "b": 44,
+   "cells": 60718,
+   "median_diff": 219,
+   "spread": 820,
+   "r": 0.94
+  },
+  {
+   "tile": "3_121525_34775",
+   "a": 33,
+   "b": 44,
+   "cells": 5121,
+   "median_diff": -1409,
+   "spread": 754,
+   "r": 0.79
+  },
+  {
+   "tile": "3_121525_34800",
+   "a": 33,
+   "b": 44,
+   "cells": 22245,
+   "median_diff": -1224,
+   "spread": 797,
+   "r": 0.91
+  }
+ ]
+}
