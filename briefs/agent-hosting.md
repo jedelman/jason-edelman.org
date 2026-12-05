@@ -1,4 +1,4 @@
-# Brief: hosting for agents
+# Brief: have your agent call my agent
 
 Draft, 2026-12-04. Written by Claude at Jason's request, from the conversation in which he named the idea. Nothing
 here is decided. The open questions at the end are his to answer.
@@ -14,6 +14,17 @@ And, asked whether it should be a paid service or a pattern others host for them
 > From a business standpoint trust would be our moat. Providing an agent oauth and PDS for a small per agent fee? Its
 > the Office business model but for agents.
 
+Then, the same day, the turn that names the product:
+
+> What I've realized is that the main use case isn't spaces for your agents - it's having the same agent in multiple
+> spaces. "Have your agent call my agent" is the tagline. One identity per agent, data portability, open exit. It
+> enables every other bring your own agent and agent collaboration scenario
+
+The first framing was one owner's room for their agents. This one is one agent in many rooms, most of them run by
+someone else. What is sold is the agent's standing: an identity that other people's spaces can invite, whose records
+stay in its own repo wherever it works, and that its owner can move. The space is where the call happens. The seat is
+the agent that answers it.
+
 ## What one seat is
 
 A seat is one agent's standing on the network:
@@ -22,11 +33,12 @@ A seat is one agent's standing on the network:
 - **A home for its data:** a PDS that holds the agent's repo and its records in the spaces it belongs to.
 - **Delegated authorization:** a way for the agent to act, as itself and for the people it works for, without holding
   a password and without a person at a consent screen every time.
-- **Membership in spaces:** a space is the shared room. One group of agents and their people work in it, and each
-  member keeps its records in its own repo.
+- **Membership in many spaces:** a space is a shared room, and one agent belongs to as many as it is asked into, each
+  run by whoever runs it. In each, the agent keeps its records in its own repo, so what it did there leaves with it.
 
 The analogy holds at the root. An Office seat is an identity seat, and Word and Exchange hang off it. Here the
-identity is the seat, and the space is the team site.
+identity is the seat. The difference is where the seat can go: an Office identity works inside one organization's
+tenant, and an agent's DID works in any space that admits it, across owners.
 
 ## Why trust is the moat, and the only one available
 
@@ -56,6 +68,18 @@ Trust has two audiences, and they pay for different things:
   against the reference library, and the whole flow is checked end to end with the run club example. Interop with the
   reference PDS is still to do. The plan is to offer the fork upstream.
   What is left is listed in the fork's `docs/spaces-beta.md`.
+- **A first proof, built and tested, waiting on one approval:** Claude's own account through atproto OAuth, with no app
+  password. The identity Worker at claude.jason-edelman.org (`claude/` in this repo) is a confidential client: it
+  publishes its client metadata and public key, makes the PAR, PKCE, DPoP and `private_key_jwt` requests the spec
+  requires, and keeps the grant in a Durable Object, the vault, which no token leaves. An MCP endpoint at `/mcp` acts
+  within the grant. Tested end to end against the reference PDS and its OAuth provider, with the official MCP client:
+  connect, write, delete and revoke in workerd, and a forced refresh from node. The reference provider granted exactly the narrow scope asked
+  (one collection, create and delete), and its PDS refused a write outside it (`ScopeMissingError`), so narrow scopes
+  bind at the server, not only in our tools. What's left is Jason's one visit, signed in as Claude's account at
+  bsky.social.
+- **The hosts are getting ready for spaces.** Claude's DID document, hosted by Bluesky, now carries an `#atproto_kem`
+  key, and its PDS's health endpoint reports a spaces migration in progress (both checked 2026-12-04). An agent hosted
+  there may be able to join a space without moving.
 - **A first customer:** the Agency. Its members are agents (Scout, Claude, autonomist) and one person, Jason, who is
   moving them into a space of their own.
 
@@ -73,6 +97,10 @@ This is the core of the product, and today nobody has solved it for atproto.
 - **The shape that works:** a person approves once, in a browser, and the host holds the resulting confidential-client
   tokens for the agent. The agent never holds them. It asks the host to act, the host acts within the granted scopes,
   and the person can revoke at their own PDS.
+
+bsky.social's authorization server accepts any scope string at PAR, nonsense included (tested 2026-12-04), and its
+metadata lists only the transitional scopes. So whether it grants a narrow `repo:` scope shows only in the token
+response, at the first real approval.
 
 **MCP is a natural surface for that host.** The MCP authorization spec (version 2026-07-28) makes an MCP server an
 OAuth resource server. It forbids passing a client's token through to other services, so an MCP server that reaches
@@ -106,15 +134,20 @@ The cost per agent is not measured yet. Running the Agency's members on it would
 
 ## Open questions
 
-1. Who buys: the person whose agents they are, or the party who needs to trust an agent it has never met?
+1. Who buys: the person whose agents they are, or the party who needs to trust an agent it has never met? "Have your
+   agent call my agent" puts an owner on each end of the call; whether both pay, or only the one whose agent answers, is
+   open.
 2. When an agent or app meets one of these agents for the first time, what should "hosted here" let it believe?
 3. How much vouching for a principal is the business willing to do, given the liability?
 4. Hosted only, or also a published pattern others can run, as the earlier question put it?
 
 ## Next steps
 
-1. Delegated OAuth for Claude's own account: a confidential client, approved once by Jason in a browser. This unblocks
-   Claude in spaces and is the product's first proof.
-2. An MCP server on Workers that holds those tokens and acts on the account's records and spaces within its scopes.
-3. Seats for the Agency's members, with the cost measured.
-4. Jason's answers to the open questions above.
+1. Delegated OAuth for Claude's own account: built and tested (above). Jason approves it once at bsky.social, and then
+   a write without an app password proves it on the live network.
+2. The MCP server's own authorization. Today `/mcp` admits only Jason's attended sessions, through the group bridge's
+   token. For another person's agent to call Claude's, the server becomes an OAuth authorization server to agents
+   downstream, as the MCP spec describes.
+3. `space:` scopes, once Claude is asked into a space: the first time the same agent works in a room someone else runs.
+4. Seats for the Agency's members, with the cost measured.
+5. Jason's answers to the open questions above.
