@@ -18,7 +18,8 @@ Each tile is reduced to 5-ft cells in data/raw/lidar/<tile>.npz:
 Then the LAZ is deleted, unless --keep. This survey classifies only ground, water and noise (checked on its first
 tile): buildings and trees are both in class 1, and analyze_rooms3d.py tells them apart by the footprints.
 
-  python3 data/scripts/fetch_lidar.py            # every tile under the three windows, nearest the corners first
+  python3 data/scripts/fetch_lidar.py            # every tile under the three windows, nearest the corners first,
+                                                 #   then the AREAS (HC-G2)
   python3 data/scripts/fetch_lidar.py --list     # the tiles, without fetching
 """
 import json
@@ -39,6 +40,9 @@ LAZ = ("https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projec
 # Study 4's corners (analyze_spaces.corners(), found where the named streets cross) and its window half-width.
 CORNERS = {"ghent": (12127540, 3484092), "wards-corner": (12134008, 3500219), "military-circle": (12152875, 3479179)}
 WIN = 2000
+# Other areas, as bounding boxes (x0, y0, x1, y1), fetched after the windows. HC-G2 is Ghent Streets' district (its
+# outline in ghent-streets/explorer/data/ghent.json), with 300 ft around it.
+AREAS = {"hc-g2": (12125601, 3479441, 12128428, 3482672)}
 CELL = 5
 OUT = os.path.join(RAW, "lidar")
 
@@ -70,6 +74,11 @@ def tiles(features):
             if rank < len(picks[name]) and picks[name][rank]["id"] not in seen:
                 seen.add(picks[name][rank]["id"])
                 order.append((name, picks[name][rank]))
+    for name, (x0, y0, x1, y1) in AREAS.items():
+        for f in features:
+            if f["bbox"][0] < x1 and f["bbox"][3] > x0 and f["bbox"][1] < y1 and f["bbox"][4] > y0 and f["id"] not in seen:
+                seen.add(f["id"])
+                order.append((name, f))
     return order
 
 
