@@ -1,7 +1,9 @@
-"""Fetch the 2025 USGS 3DEP LiDAR under Study 4's three corner windows, and reduce each tile to rasters.
+"""Fetch the USGS 3DEP LiDAR (flown February 2024) under Study 4's three corner windows, and reduce each tile to rasters.
 
-Source: USGS 3DEP lidar point cloud, project VA_HamptonRoads_B23, work unit VA_HamptonRoads_1_B23 (flown June–August
-2025). Its catalogue, a STAC virtual point cloud (.vpc), is on USGS's public S3 bucket (prd-tnm). The tiles (LAZ,
+Source: USGS 3DEP lidar point cloud, project VA_HamptonRoads_B23, work unit VA_HamptonRoads_1_B23, flown over
+these windows on 19 and 25 February 2024 (the points' GPS times; the USGS project report gives the work unit's
+collection as 17 January to 21 March 2024; the tiles' creation dates, June to December 2025, are processing). The
+trees were bare. Its catalogue, a STAC virtual point cloud (.vpc), is on USGS's public S3 bucket (prd-tnm). The tiles (LAZ,
 2,500 ft square, 10–21 million points each) are served only from rockyweb.usgs.gov, which rate-limits. So tiles are
 fetched one at a time with plain requests, a cut-off download is resumed, and a 429 waits before trying again.
 

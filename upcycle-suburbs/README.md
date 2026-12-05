@@ -171,18 +171,18 @@ the question"), then what each home is turned toward, priced (his "exposure in t
   assessed at $600k+; 4,000–8,000 ft out, 6–8% are.
 - **In three dimensions** (`study-4/rooms-3d.html`, reads `rooms3d-*.json` and `rooms3d-*-5ft.png`/`-10ft.png`; Jason:
   "Similar to Descent 2's 3d wireframe maps ... wireframe+color to get a sense of how the topology is human or not").
-  The footprints raised to their 2025 LiDAR roofs (USGS 3DEP, VA_HamptonRoads_B23, 18 tiles), as a wireframe coloured
+  The footprints raised to their LiDAR roofs (USGS 3DEP, VA_HamptonRoads_B23, flown 19 and 25 February 2024, the trees bare; 18 tiles), as a wireframe coloured
   by the room each wall makes, with a stand-in-it view and the isovist drawn around you. The survey classifies only
   ground, water and noise, so the footprints split roofs from trees: a roof is the median of each cell's highest
-  return, less the ground, with cells under leaves left out (half or more of their high returns are ones a pulse went
-  on past; a bare roof's median is 0%, a crown's 93%). A footprint wholly under leaves takes the median of standing
+  return, less the ground, with cells under a crown left out (half or more of their high returns are ones a pulse went
+  on past; a bare roof's median is 0%, a crown's 93%). A footprint wholly under a crown takes the median of standing
   buildings measured within 300 ft (106, 108 and 26 of them), drawn violet. A crown is a cell outside the footprints
   with 8+ returns 8 ft or more over the ground.
   Buildings walling rooms: median 25 ft around Ghent's corner, 18 around Wards Corner's, 17 around Military Circle's.
   From open ground at eye height (5.5 ft, 120 rays to 300 ft): in a room, wall tops rise 17°, 13°, 12°; out of a
   room 5°, 0°, 0° (more than half the view meets no wall within 300 ft). Sky view factor past the walls in a room
-  81%, 85%, 85%; with leaf-on crowns counted solid, 46%, 35%, 66%. Wards Corner's rooms have walls nearer Military
-  Circle's and the most canopy of the three. (Before cells under leaves were left out, oaks over its houses read as
+  81%, 85%, 85%; with every crown counted solid, as in leaf, 46%, 35%, 66%. Wards Corner's rooms have walls nearer Military
+  Circle's and the most canopy of the three. (Before cells under a crown were left out, oaks over its houses read as
   roofs and put its walls with Ghent's.) The windows' largest rooms are the window's, not the league's: at Military
   Circle that's 11.3 acres of Poplar Hall's houses.
 - Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
@@ -215,7 +215,7 @@ python3 data/scripts/fetch_street_life.py water  # Census TIGER area hydrography
 python3 data/scripts/analyze_spaces.py    # parking seas, rooms, faces (~7 min): norfolk_spaces.json, *_parking_leagues.csv, study-4/
 python3 data/scripts/analyze_exposure.py  # distance, facing, exposure, terrain (~2 min): norfolk_exposure.json, study-4/exposure.json
 pip install laspy[lazrs]
-python3 data/scripts/fetch_lidar.py       # 2025 USGS LiDAR under the three windows, 18 tiles (~9 min each; rockyweb
+python3 data/scripts/fetch_lidar.py       # USGS LiDAR (Feb 2024) under the three windows, 18 tiles (~9 min each; rockyweb
                                           #   rate-limits, so one at a time), reduced to 5-ft rasters in raw/lidar/
 python3 data/scripts/analyze_rooms3d.py   # roofs, crowns, wall angle, open sky (~3 min): norfolk_rooms3d.json, study-4/rooms3d-*
 ```
