@@ -1,0 +1,93 @@
+{
+ "city": {
+  "in_service_city_mi": 731.6,
+  "all_mi": 879.3,
+  "resurface_needed_per_year": [
+   21860000.0,
+   32790000.0
+  ],
+  "resurface_target_per_year": 6000000,
+  "resurface_cycle_years_at_target": 43.72,
+  "resurface_cycle_years_fy24": 62.457142857142856,
+  "sewer_value_city": 956971782,
+  "in_leagues_mi": 665.6
+ },
+ "eras": [
+  {
+   "era": "pre-1930",
+   "homes": 12943,
+   "sewer_ft_per_home": 29.133199412810015,
+   "street_ft_per_home": 37.19323186278297,
+   "local_street_ft_per_home": 23.555435370470526,
+   "clay_or_iron_share": 0.15846187200594206,
+   "dated_share": 0.4690885394049621,
+   "mean_install_year": 1978.795989576762,
+   "taxable_value_per_home": 274242.0922506374,
+   "sewer_value_per_home": 8373.46102140153,
+   "sewer_per_year": 83.7346102140153,
+   "resurface_per_year": [
+    140.88345402569308,
+    211.32518103853963
+   ],
+   "tax_per_home": 3373.1777346828403,
+   "value_per_public_dollar": 27.249641293069594
+  },
+  {
+   "era": "1930–45",
+   "homes": 8630,
+   "sewer_ft_per_home": 43.07879490150637,
+   "street_ft_per_home": 51.67856315179606,
+   "local_street_ft_per_home": 40.23232908458864,
+   "clay_or_iron_share": 0.3059947335582949,
+   "dated_share": 0.6737441546006754,
+   "mean_install_year": 1974.6914187492594,
+   "taxable_value_per_home": 335762.64194669755,
+   "sewer_value_per_home": 11345.04136732329,
+   "sewer_per_year": 113.4504136732329,
+   "resurface_per_year": [
+    195.75213315074268,
+    293.628199726114
+   ],
+   "tax_per_home": 4129.88049594438,
+   "value_per_public_dollar": 24.51884037091505
+  },
+  {
+   "era": "1946–70",
+   "homes": 51891,
+   "sewer_ft_per_home": 40.59035285502303,
+   "street_ft_per_home": 46.07494555896013,
+   "local_street_ft_per_home": 33.31423560925787,
+   "clay_or_iron_share": 0.4850994586330925,
+   "dated_share": 0.7777758163132099,
+   "mean_install_year": 1971.7170861362683,
+   "taxable_value_per_home": 248436.33192653832,
+   "sewer_value_per_home": 10973.913665182787,
+   "sewer_per_year": 109.73913665182786,
+   "resurface_per_year": [
+    174.52630893545506,
+    261.7894634031826
+   ],
+   "tax_per_home": 3055.7668826964214,
+   "value_per_public_dollar": 19.01071100351798
+  },
+  {
+   "era": "1971+",
+   "homes": 12077,
+   "sewer_ft_per_home": 35.217355303469404,
+   "street_ft_per_home": 42.1815020286495,
+   "local_street_ft_per_home": 24.531506168750518,
+   "clay_or_iron_share": 0.3551275934694787,
+   "dated_share": 0.728907063150489,
+   "mean_install_year": 1977.5018050358806,
+   "taxable_value_per_home": 387485.426844415,
+   "sewer_value_per_home": 9857.703899975158,
+   "sewer_per_year": 98.57703899975158,
+   "resurface_per_year": [
+    159.77841677518748,
+    239.66762516278123
+   ],
+   "tax_per_home": 4766.070750186304,
+   "value_per_public_dollar": 32.90734176328948
+  }
+ ]
+}
