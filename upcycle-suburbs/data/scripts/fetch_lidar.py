@@ -139,8 +139,10 @@ def reduce(tile, laz, bbox):
         grids["ground"] = np.where(ground_n > 0, ground_sum / ground_n, np.nan).reshape(n, n).astype(np.float32)
     grids["water"] = water.reshape(n, n).astype(np.uint16)
     grids["other_n"] = other_n.reshape(n, n).astype(np.uint16)
-    np.savez_compressed(os.path.join(OUT, tile + ".npz"), x0=x0, y0=y0, cell=CELL,
+    part = os.path.join(OUT, tile + ".part.npz")      # written whole, then renamed, so a cut-off run leaves no
+    np.savez_compressed(part, x0=x0, y0=y0, cell=CELL,  # half-written tile behind
                         classes=json.dumps(classes), **grids)
+    os.replace(part, os.path.join(OUT, tile + ".npz"))
     return classes
 
 
