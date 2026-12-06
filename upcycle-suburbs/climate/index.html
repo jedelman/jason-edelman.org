@@ -121,15 +121,30 @@ q{quotes:"\201C" "\201D"}
 <section class="band alt"><div class="wrap two">
 <div>
 <span class="chip">Measured</span>
-<h2>Norfolk's metro walks less than its shops would predict</h2>
+<h2>Norfolk's metro shops far from home</h2>
 <p>Virginia Beach–Norfolk sits in the middle on shops: 43% of its residents live within a five-minute walk of one. It sits near the bottom on walking to them. Its households walked to a shop about 4 times a year, where the metros' line, at its share and density, puts 33. They walked 1.0% of their shop visits (90% range 0 to 2.5%), the third-lowest of the 52, and drove 25,262 miles a household (21,746 to 28,929), the third-highest.</p>
-<p>The survey sampled only 190 of the metro's households, so the figures are rough. But even the top of the range is under a third of the line.</p>
-<p class="reading">Reading: whatever keeps the metro's households in the car at a short distance, the same thing would slow how fast they took to a corner shop. Study 4 found what buyers avoid is the strip and its road. Many of the shops counted here are on fast roads.</p>
+<p>That 1.0% rests on 12 walked trips by 4 of the survey's 190 households, 8 of them by one couple. Without the survey's weights, the same households walked 6.1% of their shop visits, above the middle. Compare trips of the same length, with the same density at both ends, by the same kind of household, and the metro's odds of walking to a shop are 0.43 times the other metros' (90% range 0.13 to 1.39). That's too few walkers to tell it apart.</p>
+<p>What the survey can see is distance. Only 5% of the metro's shop trips end within half a mile, the fourth-lowest of the 52, where the middle metro's figure is 14%. Its residents live as near a shop as the middle metro's, and they shop farther away. They don't walk less: its adults report 5.8 walks a week, above the middle. But only 35% made a walk in that week that wasn't for exercise, the fifth-lowest.</p>
+<p>Suspects tested and not found:</p>
+<ul class="plain">
+<li>Heat. Walking doesn't drop from June to September, and the hotter Southern metros all walk more: Houston 3.5%, Miami 4.8%, New Orleans 7.1%, Tampa 7.5%.</li>
+<li>Petro-masculinity, the idea that burning fossil fuels can shore up a threatened masculine identity (Daggett 2018). The survey can test it only by proxy. Pickups are 14% of the metro's household vehicles, near the middle. A pickup in the household lowers the odds of walking everywhere, but adding it doesn't move Norfolk's. Its men don't walk less than its women: their walked trips split six and six.</li>
+</ul>
+<p>The military can't be tested. 5.9% of the metro's adults are in the armed forces, the most of the 51 with figures. San Diego is next at 3.3%, and it walks 11%. The survey doesn't ask.</p>
+<p class="reading">Reading: the shops near home aren't the ones people use. Study 4 found that what buyers avoid is the strip and its road, and many of the shops counted here are on fast roads.</p>
 </div>
 <div>
 <h3>What it means for the scenario</h3>
-<p>If the gap is the strip, the road and the sample, a corner shop off a fast road would close it, and the central and generous cases below apply. If it's the households, the heat or the habit, a shop on the corner wouldn't change it, and the third case scales the slope by the metro's one-eighth.</p>
-<p class="note">One-eighth: the metro's 4.0 walked shop visits per household a year against the 32.9 the line through the 52 metros predicts at its shop share and density (90% range of the ratio 0.003 to 0.28, from resampling its households).</p>
+<p>The survey can't say what keeps the metro's households in the car. Suppose it's distance and the sample. Then a corner shop people want, off a fast road, would close it, and the central and generous cases below apply. Suppose instead it's the households or their habits. Then the third case applies: it scales the slope by the metro's one-eighth, a floor that rests on those 12 trips.</p>
+<p class="note">One-eighth: the metro's 4.0 walked shop visits per household a year, against the 32.9 that the line through the 52 metros predicts at its shop share and density. Resampling its households gives a 90% range of 0.003 to 0.28 for the ratio, but with four walking households that range is itself rough.</p>
+<p class="note">The suspects test (<code>analyze_norfolk_walk.py</code>) covers 53,315 shop trips in the 52 metros. It models whether each trip was walked, with these controls:</p>
+<ul class="plain note">
+<li>trip length;</li>
+<li>density at both ends;</li>
+<li>the household: income, cars per driver, carless, renting, age, sex, and summer;</li>
+<li>then a pickup in the household, and men in pickup households and in Norfolk.</li>
+</ul>
+<p class="note">Its standard errors are clustered by household. Fit on the other 51 metros, the line predicts Norfolk at 8.2%. Add the share of shop trips within half a mile and it predicts 3.1%; add pickups and it predicts 7.8%. Past-week walks come from the person file (NWALKTRP, WALK4EX), for 370 adults in the metro. Armed forces come from the ACS 2019–2023 5-year estimates, table B23025; there's no match for Cleveland's 2013 code. 56 of the metro's 190 sampled households are in its two North Carolina counties, Currituck and Gates, 50 of them from North Carolina's add-on sample.</p>
 </div>
 </div></section>
 
@@ -184,7 +199,7 @@ q{quotes:"\201C" "\201D"}
 <div>
 <h2>Sources</h2>
 <ul class="plain src">
-<li>Federal Highway Administration. 2017 National Household Travel Survey, public use files (household, vehicle and trip files, version 1.2 codebook). <a href="https://nhts.ornl.gov/">nhts.ornl.gov</a></li>
+<li>Federal Highway Administration. 2017 National Household Travel Survey, public use files (household, person, vehicle and trip files, version 1.2 codebook). <a href="https://nhts.ornl.gov/">nhts.ornl.gov</a></li>
 <li>Census Bureau. LEHD Origin-Destination Employment Statistics (LODES 8), 2017, workplace and residence area characteristics and the block crosswalk. <a href="https://lehd.ces.census.gov/data/">lehd.ces.census.gov</a>. 2013 CBSA delineation, list 1. <a href="https://www2.census.gov/programs-surveys/metro-micro/geographies/reference-files/2013/delineation-files/list1.xls">census.gov</a></li>
 <li>US EPA. Greenhouse gas emissions from a typical passenger vehicle (updated 3 June 2026): <q>The average passenger vehicle emits about 400 grams of CO2 per mile.</q> <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle">epa.gov</a></li>
 <li>IPCC (2023). AR6 Synthesis Report, Summary for Policymakers, Table SPM.1: CO₂ reductions from 2019 of 48% [36–69] by 2030, 65% by 2035 and 99% by 2050 to limit warming to 1.5 °C (>50%) with no or limited overshoot; 22% [1–44], 37% and 73% to limit it to 2 °C (>67%). <a href="https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf">ipcc.ch</a></li>
@@ -192,6 +207,8 @@ q{quotes:"\201C" "\201D"}
 <li>WHO. Physical activity, fact sheet: <q>at least 150 minutes of moderate-intensity physical activity per week.</q> <a href="https://www.who.int/news-room/fact-sheets/detail/physical-activity">who.int</a></li>
 <li>Handy, S., Clifton, K. &amp; Fisher, J. (1998). The effectiveness of land use policies as a strategy for reducing automobile dependence: a study of Austin neighborhoods. SWUTC/98/467501-1, Table 5-8. <a href="https://itspubs.ucdavis.edu/download_pdf.php?id=510">itspubs.ucdavis.edu</a> (the study behind Handy &amp; Clifton 2001, <i>Transportation</i> 28)</li>
 <li>Cao, X., Mokhtarian, P. &amp; Handy, S. (2008). Examining the impacts of residential self-selection on travel behavior: methodologies and empirical findings. UC Davis ITS, p. 18, reporting Cao (2008): <q>overstated by 29% for driving distance, by 64% for utilitarian walking</q>. <a href="https://itspubs.ucdavis.edu/download_pdf.php?id=1194">itspubs.ucdavis.edu</a></li>
+<li>Daggett, C. (2018). Petro-masculinity: fossil fuels and authoritarian desire. <i>Millennium: Journal of International Studies</i> 47(1), 25–44: <q>fossil fuel use can function as a violent compensatory practice in reaction to gender and climate trouble.</q> <a href="https://doi.org/10.1177/0305829818775817">doi.org</a></li>
+<li>Census Bureau. American Community Survey 2019–2023 5-year estimates, table B23025 (employment status), table-based summary file. <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/">census.gov</a></li>
 <li>Caoui, E., Hollenbeck, B. &amp; Osborne, M. (2025). The impact of dollar store expansion on local market structure and food access. Working paper. <a href="https://www.anderson.ucla.edu/sites/default/files/document/2025-08/caoui_hollenbeck_osborne_dollarstores_foodaccess%20(1).pdf">anderson.ucla.edu</a></li>
 </ul>
 </div>

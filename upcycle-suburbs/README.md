@@ -321,6 +321,27 @@ walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1
 - **Measured, Norfolk's metro against the line:** 190 households sampled; 4.0 walked shop visits per household a year
   against 32.9 predicted (ratio 0.12 [0.003, 0.28]); walks 1.0% of shop visits [0, 2.5%], third-lowest of 52; drives
   25,262 miles a household [21,746, 28,929], third-highest.
+- **Why so little? The suspects** (`analyze_norfolk_walk.py`; Jason, 12-06: "why does Norfolk walk so little? There's a
+  hidden variable here (I think it's petromasculinity, look it up, great paper)"):
+  - The sample: the 1.0% is 12 walked shop trips by 4 of 190 households (8 by one couple, every walker 57–68).
+    Unweighted, 6.1%, rank 35 of 52.
+  - Pooled logit over 53,315 shop trips. Norfolk's odds of walking are 0.09 alone, 0.14 at the same trip length and
+    0.27 with density at both ends. With the household held (income, cars per driver, carless, renting, age, sex,
+    summer) they are 0.43 [90% 0.13, 1.39]: not separable.
+  - Distance: 5.0% of its shop trips are within half a mile, rank 4 (median 13.5%). Fit on the other 51 metros, the
+    line predicts it at 8.2%; with that share added, 3.1% (but the share is partly a choice too).
+  - Adults' past-week walks: 5.8, rank 39 (median 5.1); any walk not for exercise: 35%, rank 5 (median 43%).
+  - Petro-masculinity (Daggett 2018, a theory of politics and identity with no travel claim), by proxy:
+    - pickups are 13.9% of household vehicles, rank 35 (median 11.9%; top San Antonio 20.7%);
+    - a pickup household has odds 0.68 [0.48, 0.97] everywhere, which leaves Norfolk's at 0.41;
+    - pickup × male 1.07 (p 0.82);
+    - Norfolk's men walk no less than its women (6 and 6 walked trips; Norfolk × male goes the other way, on four
+      households).
+  - Summer: 1.07 (p 0.61). The hotter Gulf metros walk more.
+  - Barriers cited (asked of some): no sidewalks 57%, rank 16; traffic or crossings 61%, rank 14.
+  - The military, untestable: 5.9% of adults 16+ in the armed forces (ACS 2019–23, B23025), the most of 51; San Diego
+    is next at 3.3% and walks 11%; the survey doesn't ask.
+  - Of the 190 households, 56 are in Currituck and Gates, NC (50 from NC's add-on sample).
 - **Modelled with borrowed factors, the scenario** (permission study's homes newly within five minutes, × 0.979
   households per home): central = slope × 1/1.64 for self-selection (Cao 2008), × 72% replacing a drive (Handy,
   Clifton & Fisher 1998, Austin), × two legs of 1.0 mi: per household reached +69 walked visits [13, 120], −99 miles
@@ -337,7 +358,7 @@ walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1
 - Sources and grades: `research/climate-sources.md` (compiled by a research agent; the figures used on the page were
   re-checked against their pages or downloaded files).
 - Limits: across metros, not households, and confounded with transit, density and age; the access measure counts
-  shop blocks bigger than a corner shop; Norfolk's metro sampled thinly; one travel day annualised; the central case's
+  shop blocks bigger than a corner shop; Norfolk's metro sampled thinly (its walking is four households); one travel day annualised; the central case's
   two factors come from single studies, neither of a corner shop opening; only shopping miles move.
 
 ## Data
@@ -384,9 +405,11 @@ python3 data/scripts/build_city.py        # city/city.json (league outlines from
 python3 data/scripts/fetch_behavior.py money  # ACS B19013, B25064, B25003 by block group (income, rent, tenure)
 python3 data/scripts/analyze_permission.py # shops, sales bands, siting, values, rents, spending (~1 min): norfolk_permission.json
 python3 data/scripts/build_permission.py  # permission/permission.json (sites and home blocks in Study 1's frame)
-python3 data/scripts/fetch_metros.py      # 2017 NHTS, 2013 CBSA delineation, LODES 2017 WAC/RAC/crosswalk for 38 states (~1.5 GB)
+python3 data/scripts/fetch_metros.py      # 2017 NHTS, 2013 CBSA delineation, LODES 2017 WAC/RAC/crosswalk for 38 states, ACS B23025 (~1.5 GB)
 python3 data/scripts/analyze_metros.py    # metro comparison and Norfolk's scenario (~40 s; needs xlrd): metros.json
 python3 data/scripts/build_climate.py     # climate/climate.json
+python3 data/scripts/analyze_norfolk_walk.py  # why Norfolk's metro walks so little: the suspects (~30 s; needs
+                                              #   statsmodels): norfolk_walk.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

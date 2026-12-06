@@ -1,0 +1,198 @@
+"""Why does Norfolk's metro walk so little to its shops? The suspects, each tested against the 2017 NHTS.
+
+The climate page found Virginia Beach-Norfolk walking 1.0% of its shop visits, the third-lowest of the survey's 52
+metros. Jason's suspect (12-06): petro-masculinity (Daggett 2018). It has to beat the others: the sample itself,
+distance, density, the households, the military, heat, and the roads. The paper makes no claim about travel, so it is
+tested by proxies only: pickups (the vehicle the paper names), whether men walk less than women, and whether men in
+pickup households walk less than the women in them.
+
+Reads data/raw/nhts17/, data/raw/acs/ (fetch_metros.py) and data/output/metros.json (analyze_metros.py).
+Writes data/output/norfolk_walk.json. About 30 s.
+
+    python3 data/scripts/analyze_norfolk_walk.py
+"""
+import json
+import os
+
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+HERE = os.path.dirname(__file__)
+RAW = os.path.join(HERE, "../raw")
+OUTD = os.path.join(HERE, "../output")
+NOR = "47260"
+WALK, CAR, GOODS = "01", {"03", "04", "05", "06", "18"}, "11"
+PICKUP = "04"
+INC = {"01": 5, "02": 12.5, "03": 20, "04": 30, "05": 42.5, "06": 62.5, "07": 87.5, "08": 112.5, "09": 137.5,
+       "10": 175, "11": 225}
+Z90 = 1.645
+
+
+def wmean(x, w):
+    return float(np.sum(x * w) / np.sum(w))
+
+
+def load():
+    d = os.path.join(RAW, "nhts17")
+    T = pd.read_csv(os.path.join(d, "trippub.csv"),
+                    usecols=["HOUSEID", "PERSONID", "TRPTRANS", "TRPMILES", "WHYTO", "WTTRDFIN", "HH_CBSA", "R_SEX_IMP",
+                             "R_AGE_IMP", "VEHTYPE", "TDAYDATE", "HHVEHCNT", "DRVRCNT", "HHFAMINC", "OBRESDN",
+                             "DBRESDN", "HOMEOWN"],
+                    dtype={"HOUSEID": str, "TRPTRANS": str, "WHYTO": str, "HH_CBSA": str, "VEHTYPE": str,
+                           "HHFAMINC": str, "TDAYDATE": str, "HOMEOWN": str})
+    T = T[(T.HH_CBSA != "XXXXX") & (T.WHYTO == GOODS) & (T.TRPMILES > 0)].copy()
+    T["walk"] = (T.TRPTRANS == WALK).astype(float)
+    T["car"] = T.TRPTRANS.isin(CAR).astype(float)
+    H = pd.read_csv(os.path.join(d, "hhpub.csv"), usecols=["HOUSEID", "WTHHFIN", "HH_CBSA", "HHSTATE"],
+                    dtype={"HOUSEID": str, "HH_CBSA": str})
+    V = pd.read_csv(os.path.join(d, "vehpub.csv"), usecols=["HOUSEID", "VEHTYPE", "HH_CBSA"],
+                    dtype={"HOUSEID": str, "VEHTYPE": str, "HH_CBSA": str})
+    V = V[V.HH_CBSA != "XXXXX"].merge(H[["HOUSEID", "WTHHFIN"]])
+    P = pd.read_csv(os.path.join(d, "perpub.csv"),
+                    usecols=["HOUSEID", "NWALKTRP", "WALK4EX", "WALK_DEF", "WALK_GKQ", "WTPERFIN", "R_AGE_IMP", "HH_CBSA"],
+                    dtype={"HOUSEID": str, "HH_CBSA": str})
+    P = P[(P.HH_CBSA != "XXXXX") & (P.R_AGE_IMP >= 16)]
+    T["pickup_hh"] = T.HOUSEID.isin(V[V.VEHTYPE == PICKUP].HOUSEID).astype(float)
+    return T, H, V, P
+
+
+def rank(s, key=NOR):
+    """1 = lowest."""
+    s = s.dropna()
+    return dict(value=round(float(s[key]), 4), rank=int(s.rank(method="min")[key]), of=int(len(s)),
+                median=round(float(s.median()), 4))
+
+
+def metro_table(T, V, P):
+    R = {}
+    for c, d in T.groupby("HH_CBSA"):
+        le1 = d[d.TRPMILES <= 1]
+        drv = d[d.car == 1]
+        R[c] = dict(walk=wmean(d.walk, d.WTTRDFIN), walk_unweighted=d.walk.mean(),
+                    within_half_mile=wmean((d.TRPMILES <= 0.5).astype(float), d.WTTRDFIN),
+                    walk_le1_men=wmean(le1.walk[le1.R_SEX_IMP == 1], le1.WTTRDFIN[le1.R_SEX_IMP == 1]),
+                    walk_le1_women=wmean(le1.walk[le1.R_SEX_IMP == 2], le1.WTTRDFIN[le1.R_SEX_IMP == 2]),
+                    pickup_of_driven=wmean((drv.VEHTYPE == PICKUP).astype(float), drv.WTTRDFIN))
+    R = pd.DataFrame(R).T
+    for c, d in V.groupby("HH_CBSA"):
+        R.loc[c, "pickup_of_vehicles"] = wmean((d.VEHTYPE == PICKUP).astype(float), d.WTHHFIN)
+    W = P[(P.NWALKTRP == 0) | ((P.NWALKTRP > 0) & (P.WALK4EX >= 0))].copy()
+    W["other"] = (W.NWALKTRP - W.WALK4EX.clip(lower=0)).clip(lower=0)
+    for c, d in W.groupby("HH_CBSA"):
+        R.loc[c, "week_walks"] = wmean(d.NWALKTRP, d.WTPERFIN)
+        R.loc[c, "week_walks_not_exercise"] = wmean(d.other, d.WTPERFIN)
+        R.loc[c, "any_walk_not_exercise"] = wmean((d.other > 0).astype(float), d.WTPERFIN)
+        R.loc[c, "persons"] = len(d)
+    for c, d in P.groupby("HH_CBSA"):
+        a, b = d[d.WALK_DEF > 0], d[d.WALK_GKQ > 0]
+        R.loc[c, "cite_no_sidewalks"] = wmean(a.WALK_DEF.isin([3, 5, 6, 7]).astype(float), a.WTPERFIN)
+        R.loc[c, "cite_traffic_or_crossings"] = wmean(b.WALK_GKQ.isin([1, 2, 4, 5, 6, 7]).astype(float), b.WTPERFIN)
+    A = pd.read_csv(os.path.join(RAW, "acs", "acsdt5y2023-b23025.dat"), sep="|", dtype=str)
+    A = A[A.GEO_ID.str.startswith("310M")]
+    A = A.set_index(A.GEO_ID.str[-5:])
+    R["armed_forces"] = (A.B23025_E006.astype(float) / A.B23025_E001.astype(float)).reindex(R.index)
+    return R
+
+
+def pooled(T):
+    D = T.copy()
+    D["log_miles"] = np.log(D.TRPMILES.clip(0.05, 50))
+    D["log_miles2"] = D.log_miles ** 2
+    D["male"] = (D.R_SEX_IMP == 1).astype(float)
+    D["age_65_up"] = (D.R_AGE_IMP >= 65).astype(float)
+    D["age_under_25"] = (D.R_AGE_IMP < 25).astype(float)
+    D["log_income"] = np.log(D.HHFAMINC.map(INC))
+    D["cars_per_driver"] = (D.HHVEHCNT / D.DRVRCNT.clip(lower=1)).clip(upper=3)
+    D["no_car"] = (D.HHVEHCNT == 0).astype(float)
+    D["log_density_from"] = np.log(D.OBRESDN.where(D.OBRESDN > 0))
+    D["log_density_to"] = np.log(D.DBRESDN.where(D.DBRESDN > 0))
+    D["renter"] = (D.HOMEOWN == "02").astype(float)
+    D["summer"] = D.TDAYDATE.str[-2:].isin(["06", "07", "08", "09"]).astype(float)
+    D["norfolk"] = (D.HH_CBSA == NOR).astype(float)
+    D["norfolk_x_male"] = D.norfolk * D.male
+    D["pickup_x_male"] = D.pickup_hh * D.male
+    D = D.dropna(subset=["log_income", "log_density_from", "log_density_to"])
+    w = D.WTTRDFIN / D.WTTRDFIN.mean()
+    groups = pd.factorize(D.HOUSEID)[0]
+    dist = ["log_miles", "log_miles2"]
+    dens = ["log_density_from", "log_density_to"]
+    hh = ["log_income", "cars_per_driver", "no_car", "renter", "age_65_up", "age_under_25", "male", "summer"]
+    specs = [("Norfolk alone", []), ("same trip distance", dist), ("and density at both ends", dist + dens),
+             ("and the household", dist + dens + hh), ("and a pickup in the household", dist + dens + hh + ["pickup_hh"]),
+             ("and men, in pickup households and in Norfolk", dist + dens + hh + ["pickup_hh", "pickup_x_male",
+                                                                                   "norfolk_x_male"])]
+    out = []
+    for name, X in specs:
+        f = sm.GLM(D.walk, sm.add_constant(D[["norfolk"] + X]), family=sm.families.Binomial(), var_weights=w).fit(
+            cov_type="cluster", cov_kwds={"groups": groups})
+        terms = {}
+        for k in ["norfolk"] + [x for x in X if x in ("pickup_hh", "pickup_x_male", "norfolk_x_male", "male", "summer",
+                                                      "cars_per_driver")]:
+            b, se = f.params[k], f.bse[k]
+            terms[k] = dict(odds_ratio=round(float(np.exp(b)), 2), ci90=[round(float(np.exp(b - Z90 * se)), 2),
+                            round(float(np.exp(b + Z90 * se)), 2)], p=round(float(f.pvalues[k]), 3))
+        out.append(dict(controls=name, **terms))
+    return dict(trips=int(len(D)), norfolk_trips=int(D.norfolk.sum()), models=out)
+
+
+def leave_norfolk_out(R, M):
+    R = R.join(M[["walk_share", "near", "ldens"]])
+    out = []
+    for extra in [[], ["within_half_mile"], ["pickup_of_vehicles"], ["armed_forces"]]:
+        X = ["near", "ldens"] + extra
+        D = R.dropna(subset=X + ["walk_share"])
+        tr = D.drop(NOR)
+        f = sm.OLS(tr.walk_share, sm.add_constant(tr[X])).fit()
+        pred = float(f.predict(sm.add_constant(D[X], has_constant="add").loc[[NOR]]).iloc[0])
+        out.append(dict(added=extra[0] if extra else None, norfolk_predicted=round(pred, 4),
+                        **({"coef": round(float(f.params[extra[0]]), 3), "p": round(float(f.pvalues[extra[0]]), 3)}
+                           if extra else {})))
+    return dict(norfolk_actual=round(float(R.loc[NOR, "walk_share"]), 4), fits=out)
+
+
+def main():
+    T, H, V, P = load()
+    J = json.load(open(os.path.join(OUTD, "metros.json")))
+    M = pd.DataFrame(J["metros"]).set_index("cbsa")
+    R = metro_table(T, V, P)
+    N = T[T.HH_CBSA == NOR]
+    walked = N[N.walk == 1]
+    per_hh = walked.groupby("HOUSEID").size().sort_values(ascending=False)
+    nh = H[H.HH_CBSA == NOR]
+    sample = dict(households=int(len(nh)), households_in_nc=int((nh.HHSTATE == "NC").sum()),
+                  shop_trips=int(len(N)), walked_shop_trips=int(len(walked)), walking_households=int(len(per_hh)),
+                  most_from_one_household=int(per_hh.iloc[0]),
+                  walker_ages=[int(walked.R_AGE_IMP.min()), int(walked.R_AGE_IMP.max())],
+                  walked_by_men=int((walked.R_SEX_IMP == 1).sum()), walked_by_women=int((walked.R_SEX_IMP == 2).sum()),
+                  weighted=rank(R.walk), unweighted=rank(R.walk_unweighted))
+    armed = R.armed_forces.dropna().sort_values(ascending=False)
+    out = dict(
+        sample=sample,
+        distance=dict(within_half_mile=rank(R.within_half_mile)),
+        pooled=pooled(T),
+        leave_norfolk_out=leave_norfolk_out(R, M),
+        pickups=dict(of_vehicles=rank(R.pickup_of_vehicles), of_driven_shop_trips=rank(R.pickup_of_driven),
+                     highest={M.loc[c, "name"]: round(float(v), 3) for c, v in
+                              R.pickup_of_vehicles.sort_values(ascending=False).head(3).items()}),
+        men_and_women=dict(walk_le1_men=rank(R.walk_le1_men), walk_le1_women=rank(R.walk_le1_women)),
+        military=dict(armed_forces=rank(R.armed_forces),
+                      next={M.loc[c, "name"]: round(float(v), 3) for c, v in armed.iloc[1:3].items()},
+                      san_diego_walk_share=round(float(R.loc["41740", "walk"]), 3),
+                      missing=[M.loc[c, "name"] for c in R.index[R.armed_forces.isna()]]),
+        heat=dict(southern_walk_share={M.loc[c, "name"]: round(float(R.loc[c, "walk"]), 3) for c in
+                                       ("26420", "33100", "45300", "35380")}),
+        past_week=dict(persons=int(R.loc[NOR, "persons"]), walks=rank(R.week_walks),
+                       walks_not_exercise=rank(R.week_walks_not_exercise),
+                       any_walk_not_exercise=rank(R.any_walk_not_exercise)),
+        barriers=dict(cite_no_sidewalks=rank(R.cite_no_sidewalks),
+                      cite_traffic_or_crossings=rank(R.cite_traffic_or_crossings)),
+        source_paper="Daggett, C. (2018). Petro-masculinity: Fossil Fuels and Authoritarian Desire. Millennium 47(1) "
+                     "25-44. doi:10.1177/0305829818775817")
+    with open(os.path.join(OUTD, "norfolk_walk.json"), "w") as f:
+        json.dump(out, f, indent=1)
+    print(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    main()

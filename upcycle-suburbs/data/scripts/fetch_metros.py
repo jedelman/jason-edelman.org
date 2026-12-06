@@ -7,8 +7,10 @@
   - LEHD LODES 8, 2017 (the survey's year), all jobs (JT00): workplace area characteristics (WAC, jobs by industry per
     block) and residence area characteristics (RAC, workers by home block), with the block crosswalk's coordinates,
     for every state that touches one of the survey's metros.
+  - ACS 2019-2023 5-year, table B23025 (employment status, population 16 and over), all geographies: the armed forces
+    share of each metro, for the suspects test in analyze_norfolk_walk.py.
 
-Writes data/raw/nhts17/ and data/raw/lodes17/ (gitignored); about 1.5 GB.
+Writes data/raw/nhts17/, data/raw/lodes17/ and data/raw/acs/ (gitignored); about 1.5 GB.
 
     python3 data/scripts/fetch_metros.py
 """
@@ -24,6 +26,7 @@ DELIN = "https://www2.census.gov/programs-surveys/metro-micro/geographies/refere
 LODES = "https://lehd.ces.census.gov/data/lodes/LODES8/{st}/{kind}/{st}_{kind}_S000_JT00_2017.csv.gz"
 XWALK = "https://lehd.ces.census.gov/data/lodes/LODES8/{st}/{st}_xwalk.csv.gz"
 YEAR = 2017
+ACS_B23025 = "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b23025.dat"
 
 # States of the survey's 52 metros (from the CBSA names in the 2017 NHTS household codebook).
 STATES = sorted(set("""
@@ -51,6 +54,8 @@ def main():
                 with open(os.path.join(nd, n), "wb") as f:
                     f.write(z.read(n))
     fetch(os.path.join(nd, "cbsa_2013_list1.xls"), DELIN)
+    os.makedirs(os.path.join(RAW, "acs"), exist_ok=True)
+    fetch(os.path.join(RAW, "acs", "acsdt5y2023-b23025.dat"), ACS_B23025)
     jobs = []
     for st in STATES:
         for kind in ("wac", "rac"):
