@@ -17,7 +17,9 @@ explorer/data/ghent.json, in place:
   trees      a sixth field, the tree's measured height in metres: the highest return within 10 ft of the trunk, in
              crown cells outside any footprint (a crown cell holds 8 or more returns standing 8 ft or more over the
              ground, so a wire or a pole beside the tree doesn't count), less the ground. Null where that's under 8 ft (a young tree, or one the
-             inventory places off its crown), and the explorer then keeps the height it draws from the diameter.
+             inventory places off its crown), and the explorer then keeps the height it draws from the diameter. The explorer
+             also keeps the diameter's height where the measurement is more than 1.8 times it: most likely a
+             neighbour's crown over a young tree (trunks under 8 in read a median 1.5 to 1.7 times taller).
              Null too for a tree in a stack: the inventory records some trees in tight rings, 5 to 49 trees within a
              few metres of one point, which isn't where they stand. A measurement there reads whatever crown is over
              that point, so the stacked trees keep their diameter heights, and are counted.
