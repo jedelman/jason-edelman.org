@@ -9,7 +9,8 @@
 <style>
 /* VOICE work: Study 4's ground, read by the LiDAR's intensity; a research companion for one reader, plain and exact
    IDEA the laser takes its own picture: no colour, no shadow, just how hard each surface sent the pulse back
-   PICTURE the map itself, large: 4,000 ft at 2.5 ft a pixel, intensity or surfaces, with a readout under the pointer
+   PICTURE the map itself, large: 4,000 ft at 2.5 ft a pixel, intensity, surfaces, NAIP's summer photo, or surfaces by
+     both, with a readout under the pointer
    COLOUR the intensity map on black (it is a picture in the laser's light); the surface map on paper in both themes,
      six validated class colours, asphalt and concrete grey on purpose; text bands follow the theme
    TYPE Public Sans 800 + Public Sans */
@@ -80,7 +81,7 @@ ol.segs span{color:var(--mute);font-variant-numeric:tabular-nums}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <p class="crumb">Upcycle the Suburbs · Study 4, surfaces · Norfolk · draft, 5 December 2026 · <a href="./">Study 4: the connectedness of human spaces</a> · <a href="rooms-3d.html">in three dimensions</a></p>
+  <p class="crumb">Upcycle the Suburbs · Study 4, surfaces · Norfolk · draft, 6 December 2026 · <a href="./">Study 4: the connectedness of human spaces</a> · <a href="rooms-3d.html">in three dimensions</a></p>
   <h1 id="h1">What the laser saw</h1>
   <p class="lede">Each pulse of the airborne LiDAR comes back with an intensity: how strongly the surface it hit sent it back. The survey has no colour, but intensity is a picture of its own, taken in the laser's light, with no sun and no shadows. Here it is for Study 4's three corner windows at 2½ ft, and what it can and can't tell about the ground. Jason asked: <q>I'm wondering if we can infer surface from it - asphalt vs grass vs pavement vs roof.</q></p>
   <p class="lede" id="lede2"></p>
@@ -90,7 +91,7 @@ ol.segs span{color:var(--mute);font-variant-numeric:tabular-nums}
   <div class="ctl">
     <div><span class="l">Place</span><div class="seg" id="place" role="group" aria-label="Place"></div></div>
     <div><span class="l">Map</span><div class="seg" id="view" role="group" aria-label="Map">
-      <button type="button" data-v="intensity" aria-pressed="true">Laser intensity</button><button type="button" data-v="classes" aria-pressed="false">Surfaces</button></div></div>
+      <button type="button" data-v="intensity" aria-pressed="true">Laser intensity</button><button type="button" data-v="classes" aria-pressed="false">Surfaces</button><button type="button" data-v="photo" aria-pressed="false">Summer photo</button><button type="button" data-v="both" aria-pressed="false">Both sensors</button></div></div>
     <div><span class="l">Size</span><div class="seg" id="size" role="group" aria-label="Size">
       <button type="button" data-s="fit" aria-pressed="true">Fit</button><button type="button" data-s="full" aria-pressed="false">Full (1 px = 2½ ft)</button></div></div>
   </div>
@@ -100,6 +101,9 @@ ol.segs span{color:var(--mute);font-variant-numeric:tabular-nums}
       <div id="key-i"><h3>Laser intensity of single returns, averaged over 7½ ft</h3><div class="ramp" aria-hidden="true"></div><div class="ramp-l"><span>30,000 or less</span><span>56,000</span></div>
         <p class="note" style="color:#98a1ab;margin-top:8px">Black: no single return in the cell, mostly tree crowns (branches split each pulse) and water.</p></div>
       <div id="key-c" hidden><h3>Surfaces, from the LiDAR alone</h3><ul class="key" id="keylist"></ul></div>
+      <div id="key-p" hidden><h3>USDA's NAIP photograph, 20 June 2025</h3><p class="note" style="color:#98a1ab">True colour, summer, the leaves on: sixteen months after the laser's winter flight. Averaged to the same 2½-ft cells and shifted onto the same grid.</p></div>
+      <div id="key-b" hidden><h3>Surfaces by both: the laser, checked by the photo</h3><ul class="key" id="keylist-b"></ul>
+        <p class="note" style="color:#98a1ab">The laser's classes, except open ground where the photo disagrees with it on grass or not. Within 10 ft of a crown the photo sees leaves, so the laser's reading stands.</p></div>
       <div id="readout" aria-live="polite">Point at the map to read a cell.</div>
       <p class="note" style="color:#98a1ab;margin-top:12px" id="mapnote"></p>
     </div>
@@ -130,6 +134,26 @@ ol.segs span{color:var(--mute);font-variant-numeric:tabular-nums}
 </div></section>
 
 <section class="band"><div class="wrap">
+  <h2>A second witness: the summer photograph</h2>
+  <p id="n1"></p>
+  <p id="n2"></p>
+  <h3 style="font-size:16px;margin:18px 0 6px">How well each tells two surfaces apart</h3>
+  <div class="scroll"><table id="nt"></table></div>
+  <p class="note">How often a random cell of the second surface is told from a random cell of the first, on open ground, by the laser's intensity, the photo's NDVI, and the two with the photo's brightness together. "Both" is fitted on the other two windows and scored on this one. 50% is a coin toss.</p>
+  <div class="two" style="margin-top:22px">
+    <div><p id="n3"></p><p id="n4"></p></div>
+    <div><p id="n5"></p><p id="n6"></p></div>
+  </div>
+  <h3 style="font-size:16px;margin:18px 0 6px">Where the two agree, by the city's map</h3>
+  <div class="scroll"><table id="na"></table></div>
+  <p class="note">Open ground only. Each sensor decides grass or not on its own: the laser by its concrete | grass cut, the photo by an NDVI cut fitted on the other two windows to sort paved surfaces from yards.</p>
+  <h3 style="font-size:16px;margin:18px 0 6px">Open yards, by what the assessor says the parcel is</h3>
+  <div class="scroll"><table id="ny"></table></div>
+  <p class="note">A yard is what's left of a parcel once the city's other layers are taken out. Property use from the city's assessments, joined to the parcels by GPIN; groups of fewer than 300 cells are left out.</p>
+  <p id="n7" style="margin-top:14px"></p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
   <h2>Streets</h2>
   <p id="s1"></p>
   <div class="scroll"><table id="st"></table></div>
@@ -140,7 +164,7 @@ ol.segs span{color:var(--mute);font-variant-numeric:tabular-nums}
   <p class="note" style="margin-top:12px">A segment's asphalt: the median single ground return over the city's curb-to-curb pavement within 12 ft of its centre line, where no crown stands over it; segments 250 ft or longer with 150 such cells. Street classes are the city's.</p>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band"><div class="wrap">
   <h2>Checks and limits</h2>
   <div class="two">
     <div>
@@ -151,12 +175,12 @@ ol.segs span{color:var(--mute);font-variant-numeric:tabular-nums}
     <div>
       <p>The flight was in winter: 19 February 2024 over Ghent and Wards Corner, 25 February over Military Circle, by the points' own GPS times. The trees were bare and the lawns dormant, and they still read brightest. Crowns are found from their branches, which split a pulse into several returns as leaves do.</p>
       <p>The labels are uses, not materials. The city maps where a road, a sidewalk or a driveway is, not what it's made of, so some of the "misses" are the city's map: an asphalt driveway, a brick sidewalk, a yard of mulch or bare dirt. Intensity is the sensor's recorded value, not a calibrated reflectance, and these cuts are fitted to Norfolk's own surfaces in this one survey.</p>
-      <p>What would separate concrete from grass: aerial imagery with a red and an infrared band (USDA's NAIP photographs Virginia that way), where plants and pavement part cleanly. LiDAR would still tell asphalt from concrete and a roof from the ground.</p>
+      <p>Concrete against grass is where the summer photograph helps (above). The laser still tells asphalt from concrete, and a roof from the ground, and it alone sees the ground under the trees.</p>
     </div>
   </div>
   <h2 style="margin-top:26px">How it's made</h2>
-  <p><code>data/scripts/analyze_intensity.py</code> reads the 20 tiles <code>fetch_lidar.py --keep</code> leaves: 18 under the three windows and 2 more for Ghent Streets' HC-G2 district. <b>reduce</b>: per 2½-ft cell, the median intensity of single returns (a pulse that met one surface), and of single ground returns. <b>lines</b>: where two flight lines overlap, the same ground read by each. <b>labels</b>: the city's curb-to-curb pavement (its Road layer), sidewalks, driveways, parking lots, building footprints, and the rest of each parcel as yard, on the same grid. <b>report</b>: the figures here, the cuts (fitted to sort roads, sidewalks and yards as evenly well as possible), and the maps. A crown is a 5-ft cell with 8 or more returns 8 ft or more up, half or more of them from pulses that went on past; a roof is a cell standing 8 ft or more over the ground without that, bright at 52,000 or more; the rest is ground, sorted by its intensity averaged over 7½ ft.</p>
-  <p class="note">Sources: U.S. Geological Survey, 3D Elevation Program, lidar point cloud VA_HamptonRoads_B23 (work unit VA_HamptonRoads_1_B23), RIEGL VQ-1560i, per the <a href="https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/VA_HamptonRoads_B23/USGS_VA_HamptonRoads_B23_Project_Report.pdf">USGS project report</a>; tiles from rockyweb.usgs.gov. City of Norfolk layers (Road, Sidewalk, Driveway, Parking, Buildings, parcels, street centre lines) from its open GIS.</p>
+  <p><code>data/scripts/analyze_intensity.py</code> reads the 20 tiles <code>fetch_lidar.py --keep</code> leaves: 18 under the three windows and 2 more for Ghent Streets' HC-G2 district. <b>reduce</b>: per 2½-ft cell, the median intensity of single returns (a pulse that met one surface), and of single ground returns. <b>lines</b>: where two flight lines overlap, the same ground read by each. <b>labels</b>: the city's curb-to-curb pavement (its Road layer), sidewalks, driveways, parking lots, building footprints, and the rest of each parcel as yard, on the same grid. <b>report</b>: the figures here, the cuts (fitted to sort roads, sidewalks and yards as evenly well as possible), and the maps. <b>naip</b>: USDA's photograph, which <code>fetch_naip.py</code> fetches over each window at 1¼ ft and averages to the same 2½-ft cells; the shift that lines it up, NDVI, the comparisons, and the "Both sensors" map. A crown is a 5-ft cell with 8 or more returns 8 ft or more up, half or more of them from pulses that went on past; a roof is a cell standing 8 ft or more over the ground without that, bright at 52,000 or more; the rest is ground, sorted by its intensity averaged over 7½ ft.</p>
+  <p class="note">Sources: U.S. Geological Survey, 3D Elevation Program, lidar point cloud VA_HamptonRoads_B23 (work unit VA_HamptonRoads_1_B23), RIEGL VQ-1560i, per the <a href="https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/VA_HamptonRoads_B23/USGS_VA_HamptonRoads_B23_Project_Report.pdf">USGS project report</a>; tiles from rockyweb.usgs.gov. City of Norfolk layers (Road, Sidewalk, Driveway, Parking, Buildings, parcels, street centre lines) from its open GIS, and its assessments (property use). USDA National Agriculture Imagery Program, Virginia 2025 (quarter-quads flown 20 June 2025, 30 cm), from USDA FPAC's conus_naip image service.</p>
 </div></section>
 
 <script>
@@ -168,6 +192,7 @@ const pc = (x) => `${Math.round(x * 100)}%`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let D, place = 0, view = "intensity", size = "fit";
 const canv = {};   // per place and view: a canvas holding the image, for the readout
+const EXT = { intensity: "png", classes: "png", photo: "jpg", both: "png" };
 
 fetch("surfaces.json").then((r) => r.json()).then((d) => { D = d; init(); });
 
@@ -178,29 +203,35 @@ function init() {
   $("#view").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; press($("#view"), b); show(); } });
   $("#size").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { size = b.dataset.s; press($("#size"), b); show(); } });
   $("#keylist").innerHTML = D.classes.map((c) => `<li><i style="background:${c.colour}"></i>${esc(c.name)}</li>`).join("");
+  $("#keylist-b").innerHTML = D.naip.classes.map((c) => `<li><i style="background:${c.colour}"></i>${esc(c.name)}</li>`).join("");
   const img = $("#img");
   img.addEventListener("pointermove", readout);
   img.addEventListener("pointerleave", () => { $("#tip").hidden = true; });
   img.addEventListener("load", () => { scaleBar(); grab(); });
   let rt; addEventListener("resize", () => { scaleBar(); clearTimeout(rt); rt = setTimeout(chart, 150); });
-  show(); words(); chart(); tables();
+  show(); words(); chart(); tables(); naip();
 }
 function press(group, b) { group.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); }
 
 function show() {
   const p = PLACES[place], img = $("#img"), fr = $("#frame");
-  img.src = `surfaces-${p.slug}-${view}.png`;
-  img.alt = view === "intensity"
-    ? `Laser intensity over the 4,000-ft window around ${p.name}'s corner, north up: streets dark, lawns and many flat roofs bright, trees black.`
-    : `Surfaces over the 4,000-ft window around ${p.name}'s corner, read from the LiDAR alone: asphalt, concrete, grass, tree crowns, darker and bright roofs.`;
+  img.src = `surfaces-${p.slug}-${view}.${EXT[view]}`;
+  img.alt = {
+    intensity: `Laser intensity over the 4,000-ft window around ${p.name}'s corner, north up: streets dark, lawns and many flat roofs bright, trees black.`,
+    classes: `Surfaces over the 4,000-ft window around ${p.name}'s corner, read from the LiDAR alone: asphalt, concrete, grass, tree crowns, darker and bright roofs.`,
+    photo: `USDA's NAIP photograph of the 4,000-ft window around ${p.name}'s corner, 20 June 2025, north up, in true colour.`,
+    both: `Surfaces over the 4,000-ft window around ${p.name}'s corner, by the laser checked against the summer photo; cells where the two disagree on grass or not are pink.`,
+  }[view];
   fr.classList.toggle("full", size === "full");
-  fr.classList.toggle("paper", view === "classes");
-  $("#key-i").hidden = view !== "intensity";
-  $("#key-c").hidden = view !== "classes";
-  const c = D.places[p.slug].classes;
-  $("#mapnote").textContent = view === "classes"
-    ? `${p.name}: asphalt ${pc(c.asphalt)}, concrete ${pc(c.concrete)}, grass ${pc(c.grass)}, crowns ${pc(c["tree crown"])}, roofs ${pc(c["roof, darker"] + c["roof, bright"])} of the window. The city's map is used only to check it, below.`
-    : `${p.name}: the window Study 4 drew around its corner, 4,000 ft square, north up.`;
+  fr.classList.toggle("paper", view === "classes" || view === "both");
+  for (const [k, v] of [["i", "intensity"], ["c", "classes"], ["p", "photo"], ["b", "both"]]) $(`#key-${k}`).hidden = view !== v;
+  const c = D.places[p.slug].classes, b = D.naip.shares[p.slug];
+  $("#mapnote").textContent = {
+    classes: `${p.name}: asphalt ${pc(c.asphalt)}, concrete ${pc(c.concrete)}, grass ${pc(c.grass)}, crowns ${pc(c["tree crown"])}, roofs ${pc(c["roof, darker"] + c["roof, bright"])} of the window. The city's map is used only to check it, below.`,
+    both: `${p.name}: the photo disagrees with the laser on ${pc(b["sensors disagree"])} of the window; asphalt ${pc(b.asphalt)}, concrete ${pc(b.concrete)}, grass ${pc(b.grass)} where they agree or the laser stands alone.`,
+    photo: `${p.name}: the same window as the laser's, shifted 2½ ft north and 2½ ft west to meet the city's map, as all three windows needed.`,
+    intensity: `${p.name}: the window Study 4 drew around its corner, 4,000 ft square, north up.`,
+  }[view];
 }
 function scaleBar() {
   const img = $("#img"), w = img.getBoundingClientRect().width || 1;
@@ -222,12 +253,14 @@ function readout(e) {
   const x = Math.floor(((e.clientX - r.left) / r.width) * 1600), y = Math.floor(((e.clientY - r.top) / r.height) * 1600);
   if (x < 0 || y < 0 || x >= 1600 || y >= 1600) return;
   const p = PLACES[place];
-  if (!canv[`${p.slug}-intensity`] || !canv[`${p.slug}-classes`]) preload(p.slug);
-  const a = pixel(p.slug, "intensity", x, y), b = pixel(p.slug, "classes", x, y);
+  if (!canv[`${p.slug}-intensity`] || !canv[`${p.slug}-classes`] || !canv[`${p.slug}-both`]) preload(p.slug);
+  const a = pixel(p.slug, "intensity", x, y);
+  const byBoth = view === "both" || view === "photo";
+  const b = pixel(p.slug, byBoth ? "both" : "classes", x, y);
   let cls = "", inten = "";
   if (b) {
     let best = 1e9;
-    for (const c of D.classes) {
+    for (const c of byBoth ? D.naip.classes : D.classes) {
       const h = c.colour, d = (parseInt(h.slice(1, 3), 16) - b[0]) ** 2 + (parseInt(h.slice(3, 5), 16) - b[1]) ** 2 + (parseInt(h.slice(5, 7), 16) - b[2]) ** 2;
       if (d < best) { best = d; cls = c.name; }
     }
@@ -247,7 +280,7 @@ function readout(e) {
 }
 const loading = {};
 function preload(slug) {
-  for (const v of ["intensity", "classes"]) {
+  for (const v of ["intensity", "classes", "both"]) {
     const key = `${slug}-${v}`;
     if (canv[key] !== undefined || loading[key]) continue;
     loading[key] = true;
@@ -258,9 +291,11 @@ function preload(slug) {
 }
 
 function words() {
-  const A = D.auc, S = D.cuts.sorted_as, P = D.places;
+  const A = D.auc, S = D.cuts.sorted_as, P = D.places, N = D.naip;
+  const rng = (row, k) => span(PLACES.map((p) => row[p.slug][k]));
+  const rngA = (k) => span(PLACES.map((p) => N.agree[p.slug][k]));
   const gp = (k) => PLACES.map((p) => P[p.slug][k]);
-  $("#lede2").textContent = `In short: intensity tells asphalt from everything else (a random sidewalk cell reads brighter than a random road cell ${pc(A["road < sidewalk"])} of the time), and tells concrete from grass only roughly (a yard cell reads brighter than a sidewalk cell ${pc(A["sidewalk < yard"])} of the time). Roofs split into darker and bright.`;
+  $("#lede2").textContent = `In short: intensity tells asphalt from everything else (a random sidewalk cell reads brighter than a random road cell ${pc(A["road < sidewalk"])} of the time), and tells concrete from grass only roughly (a yard cell reads brighter than a sidewalk cell ${pc(A["sidewalk < yard"])} of the time). Roofs split into darker and bright. With USDA's summer photograph as a second witness, concrete and grass part better (on open ground, window by window, ${rng(N.pairs["sidewalk | yard"], "laser")} by the laser alone and ${rng(N.pairs["sidewalk | yard"], "both")} with the photo), and where the two agree on grass or not, the city's map agrees with them ${rngA("city_matches_where_agree")} of the time.`;
   $("#t1").textContent = `The surfaces line up by what they're made of, not what they're for: roads and parking lots read alike, and so do driveways and sidewalks, with yards brightest.`;
   $("#t2").textContent = `Asphalt against everything else is clear. A random sidewalk cell reads brighter than a random road cell ${pc(A["road < sidewalk"])} of the time, a driveway cell ${pc(A["road < driveway"])}, a yard cell ${pc(A["road < yard"])}. Roads against parking lots: ${pc(A["road < parking"])}, a coin toss, as two kinds of asphalt should be.`;
   $("#t3").textContent = `Concrete against grass is rougher: a yard cell reads brighter than a sidewalk cell ${pc(A["sidewalk < yard"])} of the time. With two cuts (asphalt below ${f0(D.cuts["asphalt|concrete"])}, grass above ${f0(D.cuts["concrete|grass"])}), ${pc(S.road.asphalt)} of road cells read as asphalt, ${pc(S.sidewalk.concrete)} of sidewalk cells as concrete, ${pc(S.yard.grass)} of yard cells as grass. Parking lots read ${pc(S.parking.asphalt)} asphalt and ${pc(S.parking.concrete)} concrete; driveways ${pc(S.driveway.concrete)} concrete.`;
@@ -272,9 +307,9 @@ function words() {
   const rd = PLACES.map((p) => P[p.slug].by_city_label.road || {});
   $("#k1").textContent = `Roofs come out as roofs ${PLACES.map((p) => pc((P[p.slug].by_city_label.roof["roof, darker"] || 0) + (P[p.slug].by_city_label.roof["roof, bright"] || 0))).join(", ")} of the time (${name.join(", ")}). Roads come out as asphalt ${rd.map((r) => pc(r.asphalt || 0)).join(", ")}; most of the rest is under a crown or reads as concrete, ${rd.map((r) => pc(r.concrete || 0)).join(", ")}: concrete stretches, patches, or old asphalt greyed toward concrete.`;
   const st = D.streets, cls = (pl, c) => (st[pl].by_class[c] || {}).median;
-  const g2 = cls("ghent", "2"), g3 = cls("ghent", "3"), w2 = cls("wards-corner", "2"), w3 = cls("wards-corner", "3"), m2 = cls("military-circle", "2"), m3 = cls("military-circle", "3");
+  const g2 = cls("ghent", "2"), g3 = cls("ghent", "3"), g6 = cls("ghent", "6"), w2 = cls("wards-corner", "2"), w3 = cls("wards-corner", "3"), m2 = cls("military-circle", "2"), m3 = cls("military-circle", "3");
   if (g2 < g3 && w2 < w3 && m2 < m3)
-    $("#s1").textContent = `At all three corners the main roads (the city's class 2) read darker than the residential streets (class 3): ${f0(g2)} against ${f0(g3)} around Ghent, ${f0(w2)} against ${f0(w3)} at Wards Corner, ${f0(m2)} against ${f0(m3)} at Military Circle. Fresh asphalt is near black and greys as it weathers, so this may be paving age, the main roads resurfaced more often. It may also be traffic, patching, or the mews and courts being concrete or brick. A reading, not a finding: the city's paving history isn't in its open data to check against.`;
+    $("#s1").textContent = `At all three corners the main roads (the city's class 2) read darker than the residential streets (class 3): ${f0(g2)} against ${f0(g3)} around Ghent, ${f0(w2)} against ${f0(w3)} at Wards Corner, ${f0(m2)} against ${f0(m3)} at Military Circle. Fresh asphalt is near black and greys as it weathers, so this may be paving age, the main roads resurfaced more often. Jason, from the ground: “main roads are repaved more often, and the courts and mews are typically concrete.”${g6 ? ` Around Ghent the class-6 streets, mostly courts and mews, read ${f0(g6)}, over the asphalt | concrete cut.` : ""} Not brick, which this page had allowed for: “I can't remember the last time I saw brick pavers in Ghent; that's more downtown. In this neighborhood we use Belgian block.” His word and the laser agree. The city's paving records, which would settle it, aren't in its open data, and traffic and patching may play a part too.`;
   const li = (s) => `<li>${esc(s.name)} <span>class ${esc(s.class)} · ${f0(s.ft)} ft · ${f0(s.i)}</span></li>`;
   $("#dark").innerHTML = st.ghent.darkest.map(li).join("");
   $("#bright").innerHTML = st.ghent.brightest.map(li).join("");
@@ -284,6 +319,38 @@ function words() {
   $("#x2").textContent = `Scan angle barely matters: road asphalt reads ${f0(first.median)} straight down and ${f0(sa[sa.length - 2].median)} at ${sa[sa.length - 2].deg}–${sa[sa.length - 2].deg + 4}°, dropping to ${f0(last.median)} only at ${last.deg}–${last.deg + 4}°, the swath's edge. No correction is applied.`;
   const uc = D.checks.under_crown;
   $("#x3").textContent = `Under a crown, yards read a little darker (median ${f0(uc.yard["under a crown"].p25_50_75[1])} against ${f0(uc.yard.open.p25_50_75[1])} in the open), as branches take part of the pulse, or the ground there is bare or mulched; roads don't change (${f0(uc.road["under a crown"].p25_50_75[1])} against ${f0(uc.road.open.p25_50_75[1])}). Counting only single returns keeps most of that out.`;
+}
+
+const minus = (s) => String(s).replace("-", "\u2212");
+// a range of shares, as "72–80%" (or one value when they round alike)
+function span(v) {
+  const lo = Math.round(Math.min(...v) * 100), hi = Math.round(Math.max(...v) * 100);
+  return lo === hi ? `${lo}%` : `${lo}–${hi}%`;
+}
+
+function naip() {
+  const N = D.naip, A = N.agree, Y = N.yards_by_use, R = N.roofs, Pr = N.pairs;
+  const rng = (row, k) => span(PLACES.map((p) => row[p.slug][k]));
+  const rngA = (k) => span(PLACES.map((p) => A[p.slug][k]));
+  const sh = N.shift_cells;
+  $("#n1").innerHTML = `USDA's National Agriculture Imagery Program photographed these windows on 20 June 2025, at 30 cm, in red, green, blue and near-infrared. Leaves send near-infrared back and soak up red; pavement does neither much, so the difference between the two (NDVI) parts plants from paving. As a witness the photo shares almost nothing with the laser: sunlight instead of a pulse, summer instead of winter, sixteen months later. Jason's rule for evidence, from the research watch: <q>only trust independent agreement.</q> These two are about as independent as two pictures of the same ground get.`;
+  $("#n2").textContent = `Laid on the laser's grid, the photo sat ${sh.north === 1 ? "one cell (2½ ft)" : `${Math.abs(sh.north)} cells`} south and ${Math.abs(sh.east) === 1 ? "one" : Math.abs(sh.east)} east of the city's map, the same in all three windows, so it's shifted back before anything is compared. Only open ground is compared, 10 ft or more from any crown: under a crown the summer photo sees leaves, and the laser's winter reading is the only one.`;
+  const pairs = [["road | sidewalk", "Roads", "Sidewalks"], ["road | driveway", "Roads", "Driveways"], ["sidewalk | yard", "Sidewalks", "Yards"], ["driveway | yard", "Driveways", "Yards"], ["road | yard", "Roads", "Yards"], ["parking | yard", "Parking lots", "Yards"]];
+  $("#nt").innerHTML = `<thead><tr><th>Surfaces</th>${PLACES.map((p) => `<th>${p.name}: laser</th><th>${p.name}: NDVI</th><th>${p.name}: both</th>`).join("")}</tr></thead><tbody>` +
+    pairs.map(([k, a, b], i) => `<tr${i === 2 ? ' class="gap"' : ""}><td class="lab">${a} against ${b.toLowerCase()}</td>${PLACES.map((p) => { const o = Pr[k][p.slug]; return `<td>${pc(o.laser)}</td><td>${pc(o.ndvi)}</td><td><b>${pc(o.both)}</b></td>`; }).join("")}</tr>`).join("") + "</tbody>";
+  $("#n3").textContent = `Concrete against grass, the laser's weak pair, is where the photo helps. On open ground, window by window (the figures above pool every cell, crowns and all), a yard cell is told from a sidewalk cell ${rng(Pr["sidewalk | yard"], "laser")} of the time by intensity alone, ${rng(Pr["sidewalk | yard"], "both")} by the two together, a driveway from a yard ${rng(Pr["driveway | yard"], "laser")} against ${rng(Pr["driveway | yard"], "both")}. Asphalt and concrete, both witnesses tell apart, by different means. In June sun weathered asphalt photographs nearly as pale as concrete (the photo's brightness tells a road cell from a sidewalk cell only ${rng(Pr["road | sidewalk"], "photo brightness")} of the time), but its NDVI runs lower. Inside parking lots, 10 ft from any edge and any grass, the cells the laser calls concrete are the ones the photo's NDVI puts on the concrete side ${span(PLACES.map((p) => N.lots[p.slug].auc))} of the time (medians ${PLACES.map((p) => minus(N.lots[p.slug].ndvi_median_asphalt.toFixed(2))).join(", ")} for the laser's asphalt, ${PLACES.map((p) => minus(N.lots[p.slug].ndvi_median_concrete.toFixed(2))).join(", ")} for its concrete). So the laser's concrete lots have a second witness, and together the two barely improve on the laser for roads against sidewalks (${rng(Pr["road | sidewalk"], "laser")} to ${rng(Pr["road | sidewalk"], "both")}).`;
+  $("#n4").textContent = `Each deciding grass or not on its own, the two agree on ${rngA("agree")} of open ground. Where they agree, the city's map agrees with them ${rngA("city_matches_where_agree")} of the time. Where they disagree, which one the city sides with is close to a coin toss (the laser ${rngA("where_disagree_laser_matches")} of the time), because those cells mostly mix two surfaces at the edges of things. The tennis courts in the Ghent window are the cleanest disagreement: the laser reads hard court, and the photo takes their green paint for nearly green.`;
+  const yr = (use, k) => span(PLACES.filter((p) => Y[p.slug][use]).map((p) => Y[p.slug][use][k]));
+  const g = Y.ghent;
+  $("#n5").textContent = `The yards show where the city's map runs out. On house lots both witnesses call the open yard grass (${yr("houses", "both grass")}) and almost never anything else (${yr("houses", "both not grass")}). The rest is on other land: in the Ghent window, ${pc(g["vacant land"]["both not grass"])} of open yard on parcels the assessor rolls as vacant land is something other than grass to both, and ${pc(g["commercial and industrial"]["both not grass"])} on commercial and industrial parcels. In a random sample of those cells, looked at in the photo: gravel and dirt storage yards, truck and car lots, a substation, and striped parking the city's parking layer doesn't have. So the "paving the city's layers don't show" under the three corners above is real, and it's on vacant, commercial and industrial land, not in backyards.`;
+  const w = A["wards-corner"].by_city_label.sidewalk;
+  $("#n6").textContent = `The sidewalks at Wards Corner go the other way: ${pc(w["both grass"])} of the city's sidewalk cells there read as grass to both (${pc(A.ghent.by_city_label.sidewalk["both grass"])} around Ghent, ${pc(A["military-circle"].by_city_label.sidewalk["both grass"])} at Military Circle). In a sample looked at in the photo, most sit on the grass strip beside a sidewalk you can see: the city's sidewalks there are drawn a few feet off, or take in the planting strip. And the roofs: the laser's split into bright and darker roofs holds up in the photo, where a random bright-roof cell is the brighter of a random pair ${span(PLACES.map((p) => R[p.slug].auc))} of the time.`;
+  $("#na").innerHTML = `<thead><tr><th>City's map</th>${PLACES.map((p) => `<th>${p.name}: both grass</th><th>${p.name}: both not grass</th><th>${p.name}: disagree</th>`).join("")}</tr></thead><tbody>` +
+    ["road", "parking", "driveway", "sidewalk", "yard"].map((lab, i) => `<tr${i === 4 ? ' class="gap"' : ""}><td class="lab">${LAB[lab]}</td>${PLACES.map((p) => { const o = A[p.slug].by_city_label[lab]; return `<td>${pc(o["both grass"])}</td><td>${pc(o["both not grass"])}</td><td>${pc(1 - o["both grass"] - o["both not grass"])}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+  const uses = ["houses", "apartments", "commercial and industrial", "public, church and other untaxed", "vacant land"];
+  $("#ny").innerHTML = `<thead><tr><th>Parcel</th>${PLACES.map((p) => `<th>${p.name}: both grass</th><th>${p.name}: both not grass</th>`).join("")}</tr></thead><tbody>` +
+    uses.map((u) => `<tr><td class="lab">${u[0].toUpperCase() + u.slice(1)}</td>${PLACES.map((p) => { const o = Y[p.slug][u]; return o ? `<td>${pc(o["both grass"])}</td><td>${pc(o["both not grass"])}</td>` : "<td>–</td><td>–</td>"; }).join("")}</tr>`).join("") + "</tbody>";
+  $("#n7").textContent = `What the photo can't do: see the ground under leaves, where the laser's reading stands, on the "Both sensors" map as on the laser's own; or tell gravel and bare dirt from concrete, which both read as not grass and fairly bright, so they fall in with concrete on both maps. Its NDVI comes from the 8-bit photo, not a calibrated reflectance, and its cut (${minus(N.ndvi_cut.toFixed(3))}) is fitted to these windows' own surfaces. Sixteen months passed between the two flights: a lot paved or a building built in between would show as a disagreement.`;
 }
 
 function chart() {

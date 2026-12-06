@@ -1,5 +1,5 @@
 {
- "source": "USGS 3DEP lidar, VA_HamptonRoads_B23 (flown June to August 2025); intensity of single returns, 2.5-ft cells",
+ "source": "USGS 3DEP lidar, VA_HamptonRoads_B23 (flown 19 and 25 February 2024); intensity of single returns, 2.5-ft cells",
  "labels": "City of Norfolk layers: Road (curb-to-curb pavement), Sidewalk, Driveway, Parking, Buildings, water; yards are parcels at least a cell from every other layer. Uses, not materials.",
  "intensity_by_label": {
   "water": {
@@ -1009,5 +1009,428 @@
    "spread": 797,
    "r": 0.91
   }
- ]
+ ],
+ "naip": {
+  "source": "USDA FPAC NAIP (conus_naip image service), Virginia 2025, quarter-quads m_3607606_se_18_030_20250620, m_3607614_ne_18_030_20250620, m_3607615_nw_18_030_20250620; 30 cm, averaged to 2.5-ft cells",
+  "dates": [
+   "2025-06-20"
+  ],
+  "shift_cells": {
+   "north": 1,
+   "east": -1
+  },
+  "ndvi_cut": -0.065,
+  "pairs": {
+   "road | sidewalk": {
+    "ghent": {
+     "laser": 0.956,
+     "ndvi": 0.935,
+     "photo brightness": 0.668,
+     "both": 0.958
+    },
+    "wards-corner": {
+     "laser": 0.94,
+     "ndvi": 0.936,
+     "photo brightness": 0.664,
+     "both": 0.949
+    },
+    "military-circle": {
+     "laser": 0.954,
+     "ndvi": 0.886,
+     "photo brightness": 0.65,
+     "both": 0.952
+    }
+   },
+   "sidewalk | yard": {
+    "ghent": {
+     "laser": 0.723,
+     "ndvi": 0.709,
+     "photo brightness": 0.822,
+     "both": 0.826
+    },
+    "wards-corner": {
+     "laser": 0.751,
+     "ndvi": 0.807,
+     "photo brightness": 0.912,
+     "both": 0.907
+    },
+    "military-circle": {
+     "laser": 0.8,
+     "ndvi": 0.892,
+     "photo brightness": 0.859,
+     "both": 0.875
+    }
+   },
+   "road | yard": {
+    "ghent": {
+     "laser": 0.902,
+     "ndvi": 0.889,
+     "photo brightness": 0.786,
+     "both": 0.928
+    },
+    "wards-corner": {
+     "laser": 0.941,
+     "ndvi": 0.971,
+     "photo brightness": 0.873,
+     "both": 0.975
+    },
+    "military-circle": {
+     "laser": 0.954,
+     "ndvi": 0.969,
+     "photo brightness": 0.91,
+     "both": 0.975
+    }
+   },
+   "driveway | yard": {
+    "ghent": {
+     "laser": 0.74,
+     "ndvi": 0.742,
+     "photo brightness": 0.782,
+     "both": 0.82
+    },
+    "wards-corner": {
+     "laser": 0.761,
+     "ndvi": 0.829,
+     "photo brightness": 0.806,
+     "both": 0.858
+    },
+    "military-circle": {
+     "laser": 0.835,
+     "ndvi": 0.882,
+     "photo brightness": 0.848,
+     "both": 0.901
+    }
+   },
+   "parking | yard": {
+    "ghent": {
+     "laser": 0.876,
+     "ndvi": 0.884,
+     "photo brightness": 0.773,
+     "both": 0.914
+    },
+    "wards-corner": {
+     "laser": 0.921,
+     "ndvi": 0.965,
+     "photo brightness": 0.894,
+     "both": 0.976
+    },
+    "military-circle": {
+     "laser": 0.954,
+     "ndvi": 0.974,
+     "photo brightness": 0.856,
+     "both": 0.975
+    }
+   },
+   "road | driveway": {
+    "ghent": {
+     "laser": 0.947,
+     "ndvi": 0.912,
+     "photo brightness": 0.658,
+     "both": 0.95
+    },
+    "wards-corner": {
+     "laser": 0.922,
+     "ndvi": 0.937,
+     "photo brightness": 0.523,
+     "both": 0.941
+    },
+    "military-circle": {
+     "laser": 0.945,
+     "ndvi": 0.953,
+     "photo brightness": 0.622,
+     "both": 0.963
+    }
+   }
+  },
+  "agree": {
+   "ghent": {
+    "ndvi_cut": -0.065,
+    "agree": 0.924,
+    "city_matches_where_agree": 0.914,
+    "where_disagree_laser_matches": 0.508,
+    "by_city_label": {
+     "road": {
+      "cells": 133397,
+      "both grass": 0.002,
+      "both not grass": 0.97
+     },
+     "parking": {
+      "cells": 177634,
+      "both grass": 0.002,
+      "both not grass": 0.963
+     },
+     "driveway": {
+      "cells": 5576,
+      "both grass": 0.067,
+      "both not grass": 0.646
+     },
+     "sidewalk": {
+      "cells": 11448,
+      "both grass": 0.131,
+      "both not grass": 0.46
+     },
+     "yard": {
+      "cells": 119952,
+      "both grass": 0.579,
+      "both not grass": 0.275
+     }
+    }
+   },
+   "wards-corner": {
+    "ndvi_cut": -0.055,
+    "agree": 0.908,
+    "city_matches_where_agree": 0.952,
+    "where_disagree_laser_matches": 0.39,
+    "by_city_label": {
+     "road": {
+      "cells": 190595,
+      "both grass": 0.004,
+      "both not grass": 0.949
+     },
+     "parking": {
+      "cells": 174560,
+      "both grass": 0.006,
+      "both not grass": 0.966
+     },
+     "driveway": {
+      "cells": 5740,
+      "both grass": 0.19,
+      "both not grass": 0.368
+     },
+     "sidewalk": {
+      "cells": 8799,
+      "both grass": 0.377,
+      "both not grass": 0.315
+     },
+     "yard": {
+      "cells": 178936,
+      "both grass": 0.721,
+      "both not grass": 0.101
+     }
+    }
+   },
+   "military-circle": {
+    "ndvi_cut": -0.065,
+    "agree": 0.924,
+    "city_matches_where_agree": 0.986,
+    "where_disagree_laser_matches": 0.604,
+    "by_city_label": {
+     "road": {
+      "cells": 197645,
+      "both grass": 0.002,
+      "both not grass": 0.942
+     },
+     "parking": {
+      "cells": 747226,
+      "both grass": 0.004,
+      "both not grass": 0.951
+     },
+     "driveway": {
+      "cells": 5034,
+      "both grass": 0.033,
+      "both not grass": 0.268
+     },
+     "sidewalk": {
+      "cells": 7883,
+      "both grass": 0.08,
+      "both not grass": 0.418
+     },
+     "yard": {
+      "cells": 123877,
+      "both grass": 0.674,
+      "both not grass": 0.082
+     }
+    }
+   }
+  },
+  "lots": {
+   "ghent": {
+    "asphalt_cells": 99320,
+    "concrete_cells": 33151,
+    "ndvi_median_asphalt": -0.16,
+    "ndvi_median_concrete": -0.111,
+    "auc": 0.931
+   },
+   "wards-corner": {
+    "asphalt_cells": 92700,
+    "concrete_cells": 39881,
+    "ndvi_median_asphalt": -0.137,
+    "ndvi_median_concrete": -0.088,
+    "auc": 0.877
+   },
+   "military-circle": {
+    "asphalt_cells": 556319,
+    "concrete_cells": 56431,
+    "ndvi_median_asphalt": -0.148,
+    "ndvi_median_concrete": -0.103,
+    "auc": 0.898
+   }
+  },
+  "yards_by_use": {
+   "ghent": {
+    "houses": {
+     "cells": 6808,
+     "both grass": 0.823,
+     "both not grass": 0.026
+    },
+    "apartments": {
+     "cells": 3289,
+     "both grass": 0.518,
+     "both not grass": 0.388
+    },
+    "commercial and industrial": {
+     "cells": 17094,
+     "both grass": 0.285,
+     "both not grass": 0.467
+    },
+    "public, church and other untaxed": {
+     "cells": 63724,
+     "both grass": 0.833,
+     "both not grass": 0.086
+    },
+    "vacant land": {
+     "cells": 23752,
+     "both grass": 0.163,
+     "both not grass": 0.624
+    }
+   },
+   "wards-corner": {
+    "houses": {
+     "cells": 24372,
+     "both grass": 0.934,
+     "both not grass": 0.007
+    },
+    "apartments": {
+     "cells": 37147,
+     "both grass": 0.932,
+     "both not grass": 0.015
+    },
+    "commercial and industrial": {
+     "cells": 4874,
+     "both grass": 0.686,
+     "both not grass": 0.043
+    },
+    "public, church and other untaxed": {
+     "cells": 110961,
+     "both grass": 0.605,
+     "both not grass": 0.153
+    },
+    "vacant land": {
+     "cells": 1518,
+     "both grass": 0.75,
+     "both not grass": 0.063
+    }
+   },
+   "military-circle": {
+    "houses": {
+     "cells": 22984,
+     "both grass": 0.892,
+     "both not grass": 0.001
+    },
+    "apartments": {
+     "cells": 2272,
+     "both grass": 0.941,
+     "both not grass": 0.0
+    },
+    "commercial and industrial": {
+     "cells": 74292,
+     "both grass": 0.59,
+     "both not grass": 0.104
+    },
+    "public, church and other untaxed": {
+     "cells": 18195,
+     "both grass": 0.788,
+     "both not grass": 0.013
+    },
+    "vacant land": {
+     "cells": 6099,
+     "both grass": 0.441,
+     "both not grass": 0.355
+    }
+   }
+  },
+  "roofs": {
+   "ghent": {
+    "auc": 0.931,
+    "median_darker": 141,
+    "median_bright": 249
+   },
+   "wards-corner": {
+    "auc": 0.95,
+    "median_darker": 134,
+    "median_bright": 250
+   },
+   "military-circle": {
+    "auc": 0.913,
+    "median_darker": 158,
+    "median_bright": 252
+   }
+  },
+  "classes": [
+   {
+    "name": "asphalt",
+    "colour": "#2b2b30"
+   },
+   {
+    "name": "concrete",
+    "colour": "#d8d2c4"
+   },
+   {
+    "name": "grass",
+    "colour": "#8bc34a"
+   },
+   {
+    "name": "tree crown",
+    "colour": "#2e7d4f"
+   },
+   {
+    "name": "roof, darker",
+    "colour": "#6a4fa3"
+   },
+   {
+    "name": "roof, bright",
+    "colour": "#5fb6ee"
+   },
+   {
+    "name": "sensors disagree",
+    "colour": "#d95f8e"
+   },
+   {
+    "name": "no single return",
+    "colour": "#f7f5f0"
+   }
+  ],
+  "shares": {
+   "ghent": {
+    "asphalt": 0.234,
+    "concrete": 0.1473,
+    "grass": 0.109,
+    "tree crown": 0.1998,
+    "roof, darker": 0.2033,
+    "roof, bright": 0.0759,
+    "sensors disagree": 0.0246,
+    "no single return": 0.0061
+   },
+   "wards-corner": {
+    "asphalt": 0.1943,
+    "concrete": 0.1215,
+    "grass": 0.1947,
+    "tree crown": 0.2773,
+    "roof, darker": 0.1281,
+    "roof, bright": 0.0295,
+    "sensors disagree": 0.0426,
+    "no single return": 0.0121
+   },
+   "military-circle": {
+    "asphalt": 0.4279,
+    "concrete": 0.1064,
+    "grass": 0.0879,
+    "tree crown": 0.0897,
+    "roof, darker": 0.1521,
+    "roof, bright": 0.0817,
+    "sensors disagree": 0.0485,
+    "no single return": 0.0058
+   }
+  }
+ }
 }
