@@ -1,0 +1,86 @@
+[
+ {
+  "name": "Downtown Norfolk (City Hall)",
+  "lat": 36.8458319,
+  "lon": -76.2844277,
+  "osm": "Norfolk City Jail, East City Hall Avenue, Berkley, Norfolk, Virginia, 23510, United States"
+ },
+ {
+  "name": "Naval Station Norfolk (Hampton Blvd gate)",
+  "lat": 36.941592,
+  "lon": -76.318664,
+  "osm": "Naval Station Norfolk, Norfolk, Virginia, United States"
+ },
+ {
+  "name": "Old Dominion University",
+  "lat": 36.8862699,
+  "lon": -76.3097248,
+  "osm": "Old Dominion University, 5115, Hampton Boulevard, Norfolk, Virginia, 23529, United States"
+ },
+ {
+  "name": "Sentara Norfolk General",
+  "lat": 36.8624604,
+  "lon": -76.3038338,
+  "osm": "Sentara Norfolk General Hospital, 600, Gresham Drive, Norfolk, Virginia, 23507, United Sta"
+ },
+ {
+  "name": "Military Circle",
+  "lat": 36.8551965,
+  "lon": -76.2091468,
+  "osm": "Military Circle, Norfolk, Virginia, 23502, United States"
+ },
+ {
+  "name": "Norfolk State University",
+  "lat": 36.8482215,
+  "lon": -76.2629642,
+  "osm": "Norfolk State University, Wolferton Lane, Norfolk, Virginia, 23504, United States"
+ },
+ {
+  "name": "Virginia Beach Town Center",
+  "lat": 36.8435491,
+  "lon": -76.1367855,
+  "osm": "Virginia Beach Town Center, Virginia Beach, Virginia, 23462, United States"
+ },
+ {
+  "name": "Virginia Beach Oceanfront",
+  "lat": 36.8459585,
+  "lon": -75.9872765,
+  "osm": "Virginia Beach Convention Center, 1000, 19th Street, Virginia Beach, Virginia, 23451, Unit"
+ },
+ {
+  "name": "Newport News Shipbuilding (Washington Ave gate)",
+  "lat": 36.988091,
+  "lon": -76.436846,
+  "osm": "Newport News Shipbuilding, Hilton Boulevard, Huntington Heights, Newport News, Virginia, 2"
+ },
+ {
+  "name": "Downtown Hampton",
+  "lat": 37.0287246,
+  "lon": -76.3431582,
+  "osm": "Hampton City Hall, 22, Lincoln Street, Old North Hampton, Hampton, Virginia, 23669, United"
+ },
+ {
+  "name": "Patrick Henry Mall",
+  "lat": 37.1126766,
+  "lon": -76.4953939,
+  "osm": "Patrick Henry Shopping Mall, 12300, Jefferson Avenue, Newport News, Virginia, 23602, Unite"
+ },
+ {
+  "name": "Greenbrier, Chesapeake",
+  "lat": 36.7797192,
+  "lon": -76.2273757,
+  "osm": "Greenbrier Mall, Greenbrier, Chesapeake, Virginia, United States"
+ },
+ {
+  "name": "Olde Towne Portsmouth",
+  "lat": 36.8327916,
+  "lon": -76.2972003,
+  "osm": "Portsmouth City Hall, 801, Crawford Street, Harbor Vista, Downtown, Portsmouth, Virginia, "
+ },
+ {
+  "name": "TCC Virginia Beach",
+  "lat": 36.7846563,
+  "lon": -76.0986294,
+  "osm": "Tidewater Community College - Virginia Beach Campus, Buckner Road Multi-Use Path, Virginia"
+ }
+]
