@@ -348,6 +348,8 @@
     "last_shop_adds": 25
    }
   ],
+  "homes_citywide": 101386,
+  "homes_within_5min_now": 51118,
   "saturates_at": 120,
   "homes_at_saturation": 16451,
   "cumulative": [

@@ -298,6 +298,48 @@ and values is small, and Norfolk's own sales can't tell it from zero.
   siting is a best case; buildings, not storefronts; regional spending means; borrowed price studies are of big
   stores elsewhere.
 
+## Drive less, walk more (draft)
+
+Jason, 2026-12-06: "Norfolk doesn't have the data but we can do city level comps! Can we link this to the IPCC's
+climate goals? Maybe households spend the same but they drive less and walk more". Page: `climate/index.html` (reads
+`climate.json`). Every number is marked measured, modelled or borrowed. The claim: where more people live near a
+shop, households shop as often and walk more of it; for the homes Norfolk's corner shops would reach, that's more
+walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1.5 °C pathways.
+
+- **Measured, distance decides** (2017 NHTS, 55,169 visits to buy goods in the 52 metros of 1M+): walked under 1/4 mi
+  66%, 1/4–1/2 35%, 1/2–1 15%, 1–2 2.5%, past 2 almost none. Meals 80%, 53%, 24%, 4%. Only 7% of goods visits are
+  under 1/4 mi; 55% are over 2 mi.
+- **Measured, near a shop per metro** (LODES 2017): share of resident workers within 1,100 ft straight line of a block
+  with 5+ retail or food jobs. That pair reproduces Norfolk city's walk-graph share (50.4% of homes within 1,320 ft
+  of a shop, now written by `analyze_permission.py` as `homes_within_5min_now`). Range 25% (Birmingham) to 70% (New
+  York); Virginia Beach–Norfolk 43%.
+- **Modelled, across 52 metros** (OLS, 1,000 metro resamples, 90%), per ten points of residents near a shop with the
+  block-group density control: walked shop visits per household +11 [2, 20], driven −20 [−39, +4], all visits −6
+  [−24, +15], walk share +2.9 points. Without the control +15 and −14. Same visits, more walked, fewer driven: the
+  guess holds in direction. Near-shop share and density correlate 0.87. All miles driven: −865 [−1,840, +146] per ten
+  points, mostly commuting and density, not shopping.
+- **Measured, Norfolk's metro against the line:** 190 households sampled; 4.0 walked shop visits per household a year
+  against 32.9 predicted (ratio 0.12 [0.003, 0.28]); walks 1.0% of shop visits [0, 2.5%], third-lowest of 52; drives
+  25,262 miles a household [21,746, 28,929], third-highest.
+- **Modelled with borrowed factors, the scenario** (permission study's homes newly within five minutes, × 0.979
+  households per home): central = slope × 1/1.64 for self-selection (Cao 2008), × 72% replacing a drive (Handy,
+  Clifton & Fisher 1998, Austin), × two legs of 1.0 mi: per household reached +69 walked visits [13, 120], −99 miles
+  (0.4% of its driving), 0.04 t CO₂, 18 min walking a week. Generous (slope as is, all replace a drive, 1.98 mi): +113,
+  −444 mi (1.8%), 0.18 t, 30 min. As Norfolk's metro walks now (× 0.123): +14, −20 mi, 4 min. 25 shops, 7,880
+  households: central 313 t CO₂ a year [60, 547], generous 1,401, Norfolk-walks 63; 75 shops: 591, 2,647, 119. Handy &
+  Clifton's own optimistic figure, 4.8 mi saved per resident per month, is 115–175 mi a household a year: near central.
+- **Borrowed, the yardstick:** EPA 400 g CO₂/mi; a metro household's driving ≈ 10.1 t a year. IPCC AR6 SYR Table
+  SPM.1, CO₂ from 2019: 1.5 °C −48% by 2030, −65% 2035, −99% 2050; 2 °C −22%, −37%, −73%. A corner shop is 0.8% of the
+  1.5 °C 2030 cut for a household reached (3.7% generous); 1.8% (8%) for 2 °C. WGIII SPM C.6.2 lists "targeted
+  infilling" and walking for established cities; C.8.2 says urban form "could reduce transport-related greenhouse gas
+  emissions in developed countries"; Ch 8 §8.4.2.1: low-carbon urban areas are "highly accessible to shopping". No
+  figure for a corner shop. WHO: 150 min a week of moderate activity.
+- Sources and grades: `research/climate-sources.md` (compiled by a research agent; the figures used on the page were
+  re-checked against their pages or downloaded files).
+- Limits: across metros, not households, and confounded with transit, density and age; the access measure counts
+  shop blocks bigger than a corner shop; Norfolk's metro sampled thinly; one travel day annualised; the central case's
+  two factors come from single studies, neither of a corner shop opening; only shopping miles move.
+
 ## Data
 
 ```
@@ -342,6 +384,9 @@ python3 data/scripts/build_city.py        # city/city.json (league outlines from
 python3 data/scripts/fetch_behavior.py money  # ACS B19013, B25064, B25003 by block group (income, rent, tenure)
 python3 data/scripts/analyze_permission.py # shops, sales bands, siting, values, rents, spending (~1 min): norfolk_permission.json
 python3 data/scripts/build_permission.py  # permission/permission.json (sites and home blocks in Study 1's frame)
+python3 data/scripts/fetch_metros.py      # 2017 NHTS, 2013 CBSA delineation, LODES 2017 WAC/RAC/crosswalk for 38 states (~1.5 GB)
+python3 data/scripts/analyze_metros.py    # metro comparison and Norfolk's scenario (~40 s; needs xlrd): metros.json
+python3 data/scripts/build_climate.py     # climate/climate.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
@@ -360,6 +405,9 @@ it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postw
 - `research/marohn-and-costs.md`: Marohn's per-foot argument in his own words, and Hampton Roads unit costs.
 - `research/permission-sources.md`: uptake after legalising corner shops, shop openings and home prices, spending
   diversion, spending and sales benchmarks, catchment rules of thumb; each with URL, quote and grade.
+- `research/climate-sources.md`: the IPCC's milestones and what AR6 says on urban form and shopping, whether nearby
+  retail cuts driving or only adds walking (meta-analyses, Austin, self-selection), NHTS benchmarks, EPA rates, WHO
+  HEAT, Norfolk/Hampton Roads/Virginia targets, cross-city studies; each with URL, quote and grade.
 
 ## Possible next studies (Jason's call)
 

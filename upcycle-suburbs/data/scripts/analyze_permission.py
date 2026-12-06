@@ -344,6 +344,7 @@ def main():
         price=dict(sales=len(S), small_shop_off_fast=bands_out(b0, dr, nb), study1_cluster=bands_out(c0, cdr, cnb)),
         ceiling=ceiling,
         siting=dict(candidate_corners=int(len(cand)), homes_beyond_5min_in_these_leagues=far_t, curve=curve,
+                    homes_citywide=int(hu.sum()), homes_within_5min_now=int(hu[(Hb.w_any <= Q).to_numpy()].sum()),
                     saturates_at=len(chosen), homes_at_saturation=int(cg[-1]), cumulative=[int(v) for v in cg],
                     sites=[[round(float(nodes[c, 0])), round(float(nodes[c, 1]))] for c in chosen],
                     home_blocks=[[round(float(r.x)), round(float(r.y)), int(r.HU100), int(w)]
