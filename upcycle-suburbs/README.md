@@ -253,6 +253,51 @@ apart.
 - Limits: cross-section; relative scores; LODES places jobs at the reporting establishment; the planimetric parking
   layer misses gravel and unmapped lots; crash counts aren't risk.
 
+## What permission would buy (draft)
+
+Jason, 2026-12-06: "Can we quantify the effect of restrictive zoning? How many more shops would open if they were
+allowed to? What would the impact in rent and spending look like?" Page: `permission/index.html` (reads
+`permission.json`). Every number is marked measured, modelled or borrowed. The claim: shops on the corners of the 19
+streets-no-shops leagues (22,361 homes) would put most of them within a five-minute walk of one; the effect on rents
+and values is small, and Norfolk's own sales can't tell it from zero.
+
+- **Measured, who lives there:** median household income $72,500 in the 19 leagues against $68,654 in the 28 "both"
+  leagues (ACS 2019–2023 block groups); 4.3 homes per land acre against 5.9; 258 homes within a five-minute walk of
+  the median home against 406; one small shop (assessor classes 418, 420, 428–431, 439, 440) per 324 homes against
+  one per 104. Money isn't what's missing; neighbours close by and shops are.
+- **Measured, the shops that are left:** 673 small shops citywide, 477 of them 150 ft or more from a fast road; 15 on
+  SF-/MF- lots (6 SF-T, 9 MF-NS), 12 built before 1960, 5 in Fairmount Park, 4 in the 19 leagues; median 2,324 sq ft.
+- **Measured, the price of a short walk** (Study 4's 15,175 sales, within league, fast-road distance held fixed, 90%
+  league-bootstrap intervals), walk to the nearest small shop off a fast road against 2,640 ft or more: under 300 ft
+  −4.5% [−9.2, +1.7]; 300–660 ft +1.0% [−2.6, +4.5]; 660–1,320 ft +2.0% [−0.3, +4.8]; 1,320–2,640 ft +0.2%. A hump,
+  the shape Matthews (2007) found in Seattle's gridded neighbourhoods, and none of it clear of zero. Against Study 1's
+  clusters (mostly on fast roads) every band reads lower; 300–660 ft −3.0% [−5.2, −0.3].
+- **Modelled, siting:** greedy over 1,297 qualifying corners (3+ ways, in the 19 leagues, 150 ft+ from a fast road),
+  each the one bringing the most homes newly within 1,320 ft of any shop: 10 shops 3,909 homes, 25 8,046, 75 15,202
+  (14,162 in the leagues, of 15,356 there now beyond five minutes); saturates at 120 shops; 253 homes in the leagues
+  have no qualifying corner within reach. Best case.
+- **Modelled, values, rents, tax** (every residential parcel's band moved, all 200 draws): 25 shops, 7,148 parcels
+  ($2.73B) move band, value +$21.8M [−18.0, +69.0] (+0.8%), tax +$268k a year [−221k, +849k]; 5,396 renter households,
+  +$14 a month [−3, +35] if rents follow values. 75 shops: +$41.9M [−22.8, +124.6], +$1.52M a year in rent across
+  8,570 renter households, +$15 a month each. At 3% (about the middle of the before-and-after studies), 25 shops would
+  be ~$82M in value and ~$38 a month per renter household.
+- **Modelled, the ceiling:** at the "both" leagues' rate per home the 19 would have 216 small shops (69 now); scaled
+  for thinner walksheds, 137. Off fast roads only, 75–135 more. Roughly 70–150 more in the long run. Gibbs's rule
+  (800–1,000 households per corner store, no data given) says 22–27.
+- **Borrowed, uptake:** DC's 2016 corner-store rules: ~6,237 eligible addresses, 7 applied in ten years, 5 of the 6
+  approved already had a grocery, "essentially zero" new stores (Blais 2026). Spokane's 2012 pilot: none reviewed by
+  2017. NYC dropped its 2024 proposal; Seattle (Dec 2025) and Toronto are too new. Nobody publishes uptake per lot.
+- **Modelled from borrowed, spending:** 21,899 households × BLS CE 2025 South means = ~$160M a year on what a corner
+  shop sells, ~$79M eating out. The metro's mean convenience store sold $1.40M (2022 Economic Census): 25 would need
+  22% of that pool, 75 would need 65%. Entry studies (supercenters, dollar stores) find diversion within 1–2 miles and
+  no rise in total household spending: mostly a move, not new money. Norfolk's asking retail rent ($14.75/sq ft NNN,
+  Q3 2026) puts the median surviving shop at ~$34,000 a year.
+- Sources and grades: `research/permission-sources.md` (compiled by a research agent; the uptake, price, diversion
+  and benchmark figures used on the page were re-checked against their pages or files).
+- Limits: cross-section; SF sales applied to all residential parcels; rents following values is an assumption;
+  siting is a best case; buildings, not storefronts; regional spending means; borrowed price studies are of big
+  stores elsewhere.
+
 ## Data
 
 ```
@@ -294,6 +339,9 @@ python3 data/scripts/analyze_intensity.py naip     # (~3 min) adds "naip" to the
 python3 data/scripts/fetch_blocks.py      # 2020 census block outlines (TIGERweb): raw/census_blocks_2020.geojson
 python3 data/scripts/analyze_city.py      # league scores and the 48 shop nodes (~15 min): norfolk_city.json, norfolk_city_nodes.csv
 python3 data/scripts/build_city.py        # city/city.json (league outlines from study-1/leagues.json, nodes in the same frame)
+python3 data/scripts/fetch_behavior.py money  # ACS B19013, B25064, B25003 by block group (income, rent, tenure)
+python3 data/scripts/analyze_permission.py # shops, sales bands, siting, values, rents, spending (~1 min): norfolk_permission.json
+python3 data/scripts/build_permission.py  # permission/permission.json (sites and home blocks in Study 1's frame)
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
@@ -310,11 +358,14 @@ it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postw
   driving), with what's been re-checked at source.
 - `research/virginia-law.md`: state law 2023–2026, HOAs, local single-family zoning, street connectivity.
 - `research/marohn-and-costs.md`: Marohn's per-foot argument in his own words, and Hampton Roads unit costs.
+- `research/permission-sources.md`: uptake after legalising corner shops, shop openings and home prices, spending
+  diversion, spending and sales benchmarks, catchment rules of thumb; each with URL, quote and grade.
 
 ## Possible next studies (Jason's call)
 
 1. The zoning: what each district allows by right; where a corner shop, accessory unit or lot split is legal.
-2. Prices: hedonic model on Norfolk's 19,620 recorded sales since 2020, pricing a shorter walk to shops.
+2. Prices: hedonic model on Norfolk's 19,620 recorded sales since 2020, pricing a shorter walk to shops. (A first
+   cut, within leagues, is on the permission page.)
 3. The whole pipe: water mains and storm drains (not on the public map server), and current unit costs.
 4. The conversion: a per-lot pro forma for corner shops, ADUs and lot splits (§ 15.2-2286.2).
 5. Virginia Beach and Chesapeake, where the subdivision is the city.

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Permission Would Buy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk (as the synthesis)
+   IDEA quantify what Norfolk's ban on shops in single-family districts costs where the streets already connect:
+     shops, homes within a walk, values, rents, taxes, spending; each number marked by what it rests on
+   PICTURE the 19 leagues on the map, their homes coloured by how many corner shops it takes to reach them; the
+     coverage curve; the price of a short walk as dots and intervals
+   COLOUR white ground, ink; Study 3's blue ramp for "reached by the nth shop"; blue for small shops off a fast road,
+     orange for Study 1's clusters (which sit on fast roads, orange in Studies 2 and 3)
+   TYPE Public Sans 800 + Public Sans
+   LAYOUT the claim; who lives there; the shops that are left; the price of a walk; where shops would go; values,
+     rents, taxes; how many would open; spending; what it adds up to; limits; method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--soft:light-dark(#c9ced5,#4a5058);--none:light-dark(#eef0f3,#22262b);
+--k-streets:light-dark(#00b894,#00a888);--s1:light-dark(#1757ac,#5596e6);--s2:light-dark(#d9561a,#e2672a);
+--q2:light-dark(#a9c8ec,#2a4f86);--q3:light-dark(#6f9fd8,#4a7fc4);--q5:light-dark(#123d73,#c4e0fb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:30ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal;min-width:11em}
+td.lab small{display:block;color:var(--mute);font-size:13px}
+td .rng{display:block;color:var(--mute);font-size:13px}
+tr.hi td{font-weight:700}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 8px;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:5px;border-radius:50%}
+.key i.sq{border-radius:2px;width:16px;height:10px}
+.key i.ring{background:none;border:1.5px solid var(--mute)}
+.key i.site{background:var(--ink);border:2px solid var(--bg);outline:1px solid var(--ink);border-radius:1px;transform:rotate(45deg);width:9px;height:9px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.chip{display:inline-block;font:600 11px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:4px 6px;margin:0 0 10px;vertical-align:middle}
+.chip + .chip{margin-left:6px}
+.map,.chart{position:relative}
+.map svg,.chart svg{display:block;width:100%;height:auto}
+.map .ol{fill:none;stroke:var(--soft);stroke-width:1.5}
+.map .tg{fill:var(--k-streets);fill-opacity:.16;stroke:var(--k-streets);stroke-width:2.5}
+.map .tg:hover,.map .tg.on{fill-opacity:.32}
+.map .hb{stroke:var(--bg);stroke-width:1}
+.map .hb:hover{stroke:var(--ink);stroke-width:2}
+.map .st{fill:var(--ink);stroke:var(--bg);stroke-width:2.5}
+.map .pl,.chart .pl{font:700 12px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.chart .grid{stroke:var(--rule);stroke-width:1}.chart .zero{stroke:var(--mute);stroke-width:1.2}
+.chart .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .ql{font:600 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .ln{fill:none;stroke:var(--s1);stroke-width:2.5;stroke-linejoin:round}
+.chart .hit{fill:transparent}
+.chart .wh{stroke-width:2;stroke-linecap:round}
+.chart .dt{stroke:var(--bg);stroke-width:2}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:290px;display:none;z-index:2}
+.tip b{display:block}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch}ul.plain li{margin-bottom:6px}
+ol.sum{padding-left:1.2em;margin:0;max-width:74ch}ol.sum li{margin-bottom:12px}
+.reading{font-size:14px;color:var(--mute);font-style:italic}
+.src{font-size:13px;color:var(--mute)}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note">Upcycle the Suburbs · What permission would buy · Norfolk · draft, 6 December 2026 · <a href="../city/">The rest of the city</a> · <a href="../study-1/">Study 1</a> · <a href="../study-2/">Study 2</a> · <a href="../study-3/">Study 3</a> · <a href="../study-4/">Study 4</a></p>
+<h1>Shops on the corners would put most of 22,000 homes within a five-minute walk of one. What they'd do to rents is small, and Norfolk's own sales can't tell it from zero.</h1>
+<p class="lede">Norfolk's code keeps convenience stores and other shops out of every single-family district. The synthesis found 19 civic leagues where the streets connect like the walkable ones and the shops never came: 22,361 homes, with 77% of the parcel land zoned single-family. This page asks what lifting the ban there would bring: how many shops, how many homes within a walk, and what it would do to home values, rents, taxes and spending. Every number is marked by what it rests on: <b>measured</b> here, <b>modelled</b> from what's measured, or <b>borrowed</b> from studies elsewhere.</p>
+<div class="figs">
+<div class="fig1"><b>8,046</b><span>homes brought within a five-minute walk of a shop if 25 corner shops opened where they'd reach the most (modelled; the best case)</span></div>
+<div class="fig1"><b>70–150</b><span>more small shops the 19 leagues could carry in the long run, at the rate of the gridded leagues that have them (modelled; a ceiling, not a forecast)</span></div>
+<div class="fig1"><b>+$14</b><span>a month in rent, on average, for each renter household whose walk gets shorter, if rents follow values; the 90% range is −$3 to +$35 (modelled)</span></div>
+<div class="fig1"><b>≈ 0</b><span>new corner stores from Washington, DC's 2016 corner-store rules in ten years, on 6,237 eligible addresses (borrowed)</span></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">Measured</span>
+<h2>What's missing there isn't money</h2>
+<p>The 19 leagues aren't short of customers. Their median household earns $72,500 a year, more than in the 28 gridded leagues that have shops ($68,654). What they have less of is neighbours close by: 4.3 homes per acre of land against 5.9, and the median home has 258 homes within a five-minute walk against 406. And they have a third as many shops: one small shop for every 324 homes, against one for every 104.</p>
+<div class="scroll"><table id="ktab"></table></div>
+<p class="note">Households, renters, income and rent: ACS 2019–2023 block groups, shared to 2020 census blocks by housing units; income is the median weighted by households, rent the median gross rent weighted by renter households. Homes within a five-minute walk: housing units within 1,320 ft along the walk graph, for the median home. Small shops: the assessor's 2025 classes for small retail, retail with apartments over, convenience markets, other retail buildings, restaurants, bars, other food service, and laundries and dry cleaners. A building is counted once however many shops it holds.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<span class="chip">Measured</span>
+<h2>The corner shops that are left</h2>
+<p>The assessor counts 673 small shops in Norfolk, 477 of them 150 ft or more from a fast road. Fifteen stand on lots zoned for homes: six in SF-T, a single-family district, where a new one isn't allowed, and nine in MF-NS. Twelve of the fifteen were built before 1960. Five are in Fairmount Park. Four are in the 19 leagues: three in Olde Huntersville and one in Estabrook and Coleman Place.</p>
+<p>They're the size a corner shop would be again: a median of 2,324 sq ft of shop, the largest 5,256 and the smallest 540.</p>
+<p class="note">Lots in SF- and MF- districts holding a building of one of the small-shop classes. Whether MF-NS allows a new shop wasn't checked.</p>
+</div>
+<div class="scroll"><table id="legtab"></table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">Measured</span><span class="chip">A cross-section</span>
+<h2>What a short walk to a shop is worth here: a little, or nothing</h2>
+<p class="lede">Study 4's 15,175 home sales since 2020 can say what Norfolk's buyers pay for a shop nearby. Compare homes in the same civic league, of the same size, lot, decade and distance from a fast road, by how far they walk to the nearest small shop that isn't on a fast road.</p>
+<div class="two">
+<div>
+<h3>Price against homes 2,640 ft or more from the shop</h3>
+<div class="key"><span><i style="background:var(--s1)"></i>small shop, 150 ft or more from a fast road</span><span><i style="background:var(--s2)"></i>Study 1's shop clusters, mostly on fast roads</span></div>
+<div class="chart" id="pc"></div>
+<p class="note" style="margin-top:8px">Dots: the estimate. Bars: 90% intervals from resampling civic leagues (200 draws). Walk along the streets from the home's lot. Hover or tap a dot.</p>
+</div>
+<div>
+<p>It's a hump. Right beside a shop, under 300 ft or about a minute's walk, homes sold for 4.5% less than homes 2,640 ft or more away. One to five minutes' walk away they sold for a little more: 1.0% at 300–660 ft and 2.0% at 660–1,320 ft. Past that the difference is gone (0.2%). None of these is clear of zero at 90%. The honest reading: in Norfolk, a small shop a short walk away is worth between nothing and a few percent, and living next door can cost a few percent.</p>
+<p>Seattle's gridded neighbourhoods showed the same shape. Retail lowered nearby values inside about 235 ft, raised them beyond, peaking at about 560 ft, and the effect was gone by about 1,260 ft. It held only where the streets were a grid (Matthews 2007, also a cross-section).</p>
+<p>Measured against Study 1's shop clusters instead, every band reads below the reference, even with the distance to a fast road held fixed, and the 300–660 ft band is clear of zero (−3.0%; −5.2% to −0.3%). <span class="reading">Reading: what buyers avoid there is the strip, with its parking and traffic, more than the shop. Study 4 also found a cost for parking behind a home.</span></p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Where the first shops would go</h2>
+<p class="lede">Suppose a shop could open on any corner. Put each one where it reaches the most people: at every step, the street corner that brings the most homes newly within a five-minute walk of any shop. A corner qualifies if three or more streets meet there, it's inside the 19 leagues, and it's 150 ft or more from a fast road.</p>
+<div class="two">
+<div>
+<h3>The 19 leagues, and when each home is reached</h3>
+<div class="key" id="mkey"></div>
+<div class="map" id="m1"></div>
+<p class="note" style="margin-top:8px">Circles: census blocks with homes, sized by homes. Diamonds: the first 25 corners; dots: the next 95. Hover or tap a block or a league.</p>
+</div>
+<div>
+<h3>Homes newly within a five-minute walk, by shops opened</h3>
+<div class="chart" id="cc"></div>
+<p style="margin-top:14px">Of the 1,297 corners that qualify, the first 10 reach 3,909 homes, 25 reach 8,046 and 75 reach 15,202. Of those, 14,162 are in the 19 leagues, where 15,356 homes are now more than a five-minute walk from any shop; the rest are just outside. After that each new shop reaches fewer: the 50th adds 140 homes and the 75th adds 62. At 120 shops no home is left to reach: 253 homes in the leagues have no qualifying corner within five minutes.</p>
+<p class="note">The best case. Real shops open where an owner finds a building, a lender and trade, not where a model puts them. "Any shop" is a Study 1 cluster or a small shop of any kind; five minutes is 1,320 ft at Study 3's 1.4 m/s.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Values, rents and taxes: about a percent, give or take more than that</h2>
+<div class="two">
+<div>
+<p>Apply the price bands to every home whose walk to a small shop gets shorter. With 25 shops, 7,148 residential parcels move to a nearer band. Their taxable value, $2.73 billion together, would rise by $21.8 million, or 0.8%. The 90% range runs from −$18.0 million to +$69.0 million. At $1.23 per $100, that's $268,000 a year in city tax (−$221,000 to +$849,000).</p>
+<p>If rents follow values, the 5,396 renter households whose walk gets shorter would pay $14 a month more on average (−$3 to +$35): $0.89 million a year together. With 75 shops the totals roughly double (+$41.9 million in value, +$1.52 million a year in rent across 8,570 renter households), but each household pays about the same, $15 a month. Some homes would end up within 300 ft of a shop, where the model reads a small loss: 294 with 25 shops, 906 with 75.</p>
+<p>Studies elsewhere that watched prices before and after a store opened find more. Homes within half a mile of a new Walmart gained 2–3% in 2000–06 (Pope &amp; Pope, 2015), though later openings brought nothing or a loss (Wang, 2023). Homes within 400 m of a new inner-city grocery in Worcester gained 7%, and 4% at 400–800 m (Cerrato Caceres &amp; Geoghegan, 2017). Home prices in London neighbourhoods rose 3.4–3.7% in the four to five years after a café or restaurant opened (Liu &amp; Zhao, a 2026 preprint). None of them measures a corner shop inside a single-family neighbourhood, and none measures rents.</p>
+<p>At 3%, about the middle of those, the 25-shop figures would be about $82 million in value, $1.0 million a year in tax, and $38 a month for a renter household paying the $1,257 average of those reached. Norfolk's own sales don't show an effect that large.</p>
+</div>
+<div class="scroll"><table id="stab"></table></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<span class="chip">Modelled</span>
+<h2>How many the streets could carry</h2>
+<p>If the 19 leagues had small shops at the rate of the gridded leagues that have them, one for every 104 homes, they'd have 216, against the 69 they have now: 147 more. Their walksheds are thinner (258 homes within five minutes against 406). Scaled down for that, the number is 137, which is 68 more. Counting only shops off fast roads gives 75 to 135 more. So the streets could carry roughly 70 to 150 more small shops in the long run. That's a ceiling, not a forecast.</p>
+<p>A practitioner's rule puts a corner store's market at 800 to 1,000 households (Robert Gibbs, 2020, who gives no data for it). By that rule the 19 leagues' 21,899 households would carry 22 to 27 corner stores, about the 25 in the model.</p>
+</div>
+<div>
+<span class="chip">Borrowed</span>
+<h2>How many would open</h2>
+<p>Where cities have legalised corner shops, few opened. Washington, DC let groceries open by right on corner lots in 2016, on tight terms. A store had to be at least 500 ft from a mixed-use commercial zone and under 1,200 sq ft, with no cooking and no more than one home in the building. About 6,237 of DC's 142,900 addresses qualified. In ten years, seven addresses applied and six succeeded, but five of those six already had a grocery. The writer who counted them calls the number of new stores <q>essentially zero</q> (Colin Blais, 2026, from zoning-board records).</p>
+<p>Spokane's 2012 pilot let old commercial buildings in one residential neighbourhood reopen, and by 2017 not one had been reviewed under it. New York's 2024 corner-store proposal was dropped by the City Council. Seattle adopted wider permissions in December 2025, and Toronto's planners proposed them that autumn; both are too new to count. No city we found publishes how many shops opened per eligible lot.</p>
+<p class="reading">Reading: DC's rules screened out most lots and most kinds of shop, so a rule's terms (size, cooking, homes above, which corners) count as much as whether shops are legal at all. Permission is necessary, not sufficient.</p>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<span class="chip">Modelled from borrowed figures</span>
+<h2>Spending: mostly a move, not new money</h2>
+<p>The 19 leagues' 21,899 households spend about $160 million a year on what a corner shop sells: food at home, alcohol, household supplies and personal care, at the 2025 averages for the South in the BLS Consumer Expenditure Survey. They spend about $79 million more eating out. The metro's average convenience store sold $1.40 million in 2022 (Economic Census). Twenty-five stores that size would need 22% of the households' spending on those goods, and 75 would need 65%. Most of a larger number would have to be smaller shops, cafés and services, or wouldn't open.</p>
+<p>Little of the money would be new. When a supercenter opens within a mile of a grocer, the grocer loses 16% of its revenue (Arcidiacono and others, 2020). When a dollar store opens within two miles, households shift purchases into it from grocery and convenience stores without spending more in total. About one independent grocery closes for every three dollar stores (Caoui, Hollenbeck &amp; Osborne, a 2025 working paper). Those are big stores, not corner shops, and no study we found splits a small shop's sales into new and diverted. Claims that local shops keep more of each dollar in town (48% against under 14% for chains) come from advocacy surveys of businesses. They measure where a firm spends its revenue, not new spending.</p>
+<p class="reading">Reading: a corner shop mostly moves spending from a till on the arterial to a till on the corner. The gain is in the walk, not the total.</p>
+</div>
+<div>
+<h3>And for whoever owns the corner</h3>
+<p>At Norfolk's average asking rent for retail space, $14.75 a square foot a year plus taxes, insurance and upkeep (triple net, all retail space; Cushman &amp; Wakefield | Thalhimer, third quarter of 2026), the median surviving shop's 2,324 sq ft would rent for about $34,000 a year. That's an asking rent across all of Norfolk's retail space, not a storefront's on a residential corner.</p>
+<h3 style="margin-top:22px">What it adds up to</h3>
+<ol class="sum">
+<li><b>The walk is the big number.</b> Twenty-five corner shops, well placed, would put 8,046 homes within five minutes of a shop; 75 would reach 94% of the homes in the 19 leagues that any corner can reach.</li>
+<li><b>Rents and values move a little.</b> About 1% on the homes reached, $14 a month for a renter, with a range that includes zero. Studies of bigger stores elsewhere find a few percent.</li>
+<li><b>Few shops would open on legality alone.</b> The ceiling is 70 to 150, but where cities have counted, uptake has been near zero, and the rule's terms decide much of it.</li>
+<li><b>Spending mostly moves rather than grows.</b> The city's gain is the shorter trip and a small rise in assessments, not new money.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>What it can't say</h2>
+<ul class="plain">
+<li>The price model is a cross-section. Shops locate where they expect trade, and a shop's neighbour is also a neighbour of its deliveries and late hours. Comparing within leagues, with the fast road held fixed, takes out some of that, not all.</li>
+<li>It's estimated on single-family sales and applied to every residential parcel. That rents follow values is an assumption, and no study we found measures a shop's effect on rents.</li>
+<li>The siting is the best case for coverage. The ceiling assumes the shop-rich leagues' rate carries over, scaled only for walkshed size.</li>
+<li>The assessor and LODES see buildings and jobs, not storefronts: a class-429 building can hold several shops, or none if it's empty.</li>
+<li>The spending figures are regional averages, not Norfolk's. Store sales are 2022 metro means that include chains, and a corner shop is likely smaller.</li>
+<li>The borrowed price studies are of Walmarts, groceries and London cafés, not corner shops on residential corners. The DC count is a writer's analysis of zoning-board records, not a city report.</li>
+</ul>
+</div>
+<div>
+<h2>Sources</h2>
+<ul class="plain src">
+<li>Blais, C. (2026, Nov 24). DC legalized new corner stores in 2016. Here's what happened next. <i>Food and Politics</i>. <a href="https://foodandpolitics.substack.com/p/dc-legalized-new-corner-stores-in">foodandpolitics.substack.com</a></li>
+<li>City of Spokane (2017). Application for text amendment to SMC 17C.370. <a href="https://static.spokanecity.org/documents/projects/activate-existing-neighborhood-commercial-structures/application-land-use-code-amendment.pdf">static.spokanecity.org</a></li>
+<li>NYC Department of City Planning. City of Yes for Economic Opportunity: adopted details. <a href="https://www.nyc.gov/assets/planning/download/pdf/plans-studies/city-of-yes/economic-opportunity/economic-opportunity-adopted-details.pdf">nyc.gov</a></li>
+<li>City of Toronto (2025). EHON Neighbourhood Retail and Services Study, Phase 3 final report. <a href="https://www.toronto.ca/legdocs/mmis/2025/ph/bgrd/backgroundfile-259446.pdf">toronto.ca</a>. Seattle OPCD (2025). One Seattle Plan permanent zoning compliance summary. <a href="https://seattle.gov/documents/Departments/OPCD/SeattlePlan/OneSeattlePlanPermanentStateZoningComplianceSummaryAmendedSept2025.pdf">seattle.gov</a></li>
+<li>Pope, D. &amp; Pope, J. (2015). When Walmart comes to town. <i>J. Urban Economics</i> 87. <a href="https://www.nber.org/papers/w18111">NBER w18111</a>. Wang, B. (2023). <i>Regional Science and Urban Economics</i> 99. <a href="https://ideas.repec.org/a/eee/regeco/v99y2023ics0166046222001016.html">RePEc</a></li>
+<li>Cerrato Caceres, C. &amp; Geoghegan, J. (2017). Effects of new grocery store development on inner-city neighborhood residential prices. <i>Agricultural and Resource Economics Review</i> 46(1). <a href="https://doi.org/10.1017/age.2016.29">doi:10.1017/age.2016.29</a></li>
+<li>Liu &amp; Zhao (2026). Does entry of food-and-drink establishments raise local house prices? Preprint. <a href="https://arxiv.org/abs/2603.03260">arXiv:2603.03260</a></li>
+<li>Matthews, J. W. (2007). Retail proximity and residential values. Andrew Young School working paper 07-21. <a href="https://www.issuelab.org/resources/4941/4941.pdf">issuelab.org</a></li>
+<li>Arcidiacono, P., Ellickson, P., Mela, C. &amp; Singleton, J. (2020). <i>AEJ: Applied</i> 12(3). <a href="https://ideas.repec.org/a/aea/aejapp/v12y2020i3p175-206.html">RePEc</a>. Caoui, E., Hollenbeck, B. &amp; Osborne, M. (2025). The impact of dollar store expansion on local market structure and food access. Working paper. <a href="https://www.anderson.ucla.edu/sites/default/files/document/2025-08/caoui_hollenbeck_osborne_dollarstores_foodaccess%20(1).pdf">anderson.ucla.edu</a></li>
+<li>AMIBA. The local multiplier effect (restating Civic Economics). <a href="https://amiba.net/wp-content/uploads/2021/02/The-Local-Multiplier-Effect.pdf">amiba.net</a></li>
+<li>BLS, Consumer Expenditure Surveys 2025, Table 1800 (region of residence). <a href="https://www.bls.gov/cex/tables/calendar-year/mean-item-share-average-standard-error/cu-region-1-year-average-2025.xlsx">bls.gov</a>. Census Bureau, 2022 Economic Census, EC2244BASIC (NAICS 445131, Virginia Beach–Chesapeake–Norfolk metro: 317 stores, $442.6 million in sales). <a href="https://www2.census.gov/programs-surveys/economic-census/data/2022/sector44/EC2244BASIC.zip">census.gov</a></li>
+<li>Gibbs, R. (2020, Feb 10). Corner stores can anchor a neighborhood. CNU Public Square. <a href="https://www.cnu.org/publicsquare/2020/02/10/corner-stores-can-anchor-neighborhood">cnu.org</a></li>
+<li>Cushman &amp; Wakefield | Thalhimer. Hampton Roads Retail MarketBeat, Q3 2026. <a href="https://thalhimer.com/wp-content/uploads/2026/10/Hampton_Roads_Americas_Alliance_MarketBeat_Retail_Q32026.pdf">thalhimer.com</a></li>
+</ul>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Data and method</h2>
+<p class="note">Leagues and kinds: the synthesis (<a href="../city/">the rest of the city</a>). Parcels, classes, zoning and values: the city assessor and zoning layer (2025). Sales: Study 4's sample, single-family homes last sold in 2020 or later for $50,000 or more; log price on bands of the walk to the nearest small shop off a fast road, with log living area, log lot, log distance to a fast road (a street posted 35 mph or more), decade built, year sold and civic league fixed effects. Households, renters, income and rent: ACS 2019–2023 five-year block groups (B25003, B19013, B25064). Siting: the walk graph's corners of degree three or more inside the 19 leagues and 150 ft or more from a fast road, chosen greedily by homes (2020 census blocks) newly within 1,320 ft of a shop; for each count of shops, every residential parcel's walk is recomputed and its value moved by the band coefficients under each of the 200 draws, which gives the ranges. Rent moves by the same share at each block group's median gross rent. Tax at Norfolk's FY2026 rate. Borrowed figures were each checked against the source named. Code: <code>data/scripts/analyze_permission.py</code> and <code>build_permission.py</code>, with <code>fetch_behavior.py money</code> for the ACS tables.</p>
+</div></section>
+
+<div class="tip" id="tip"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pct=v=>v==null?'–':Math.round(v*100)+'%';
+const pc1=v=>(v<0?'−':'+')+Math.abs(v*100).toFixed(1)+'%';
+const num=v=>v==null?'–':Math.round(v).toLocaleString();
+const usd=v=>v==null?'–':(v<0?'−':'')+'$'+Math.round(Math.abs(v)).toLocaleString();
+const usdM=v=>(v<0?'−':'+')+'$'+(Math.abs(v)/1e6).toFixed(Math.abs(v)>=1e7?1:2)+'M';
+const usdS=v=>(v<0?'−':'+')+'$'+Math.round(Math.abs(v)).toLocaleString();
+const usdK=v=>(v<0?'−':'+')+'$'+(Math.round(Math.abs(v)/1e3)).toLocaleString()+'k';
+const tip=document.getElementById('tip');
+function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.pageX+14,y=ev.pageY+14;if(x+w>window.scrollX+innerWidth-8)x=ev.pageX-w-14;if(y+h>window.scrollY+innerHeight-8)y=ev.pageY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.display='none'}
+function hover(node,html,peers){const on=ev=>{showTip(ev,html);(peers?peers():[node]).forEach(n=>n.classList.add('on'))},off=()=>{hideTip();(peers?peers():[node]).forEach(n=>n.classList.remove('on'))};node.addEventListener('pointerenter',on);node.addEventListener('pointermove',ev=>showTip(ev,html));node.addEventListener('pointerleave',off);node.addEventListener('click',on)}
+const KINDS=[['both','Both'],['streets, no shops','Streets, no shops'],['shops, few streets','Shops, few streets'],['neither','Neither']];
+const KC={'both':'#257de0','streets, no shops':'var(--k-streets)','shops, few streets':'#f2a600','neither':'#a7adb5'};
+const WHEN=[[0,0,'var(--soft)','already within a five-minute walk'],[1,25,'var(--q5)','reached by the first 25 shops'],[26,75,'var(--q3)','by shops 26 to 75'],[76,1e9,'var(--q2)','by shops 76 to 120']];
+const whenOf=w=>w<0?null:WHEN.find(r=>w>=r[0]&&w<=r[1]);
+
+fetch('permission.json').then(r=>r.json()).then(D=>{
+  // kinds table
+  {const K=Object.fromEntries(D.kinds.map(k=>[k.kind,k]));
+   const rows=[['Leagues',k=>num(k.leagues)],['Homes',k=>num(k.homes)],['Households',k=>num(k.households)],['Renting',k=>pct(k.renter_share)],['Median household income',k=>usd(k.median_income)],['Median gross rent, a month',k=>usd(k.median_rent)],['Homes per acre of land',k=>k.homes_per_land_acre.toFixed(1)],['Homes within a five-minute walk (median home)',k=>num(k.median_homes_within_5min)],['Small shops',k=>num(k.small_shops)],['of them off a fast road',k=>num(k.small_shops_off_fast)],['Homes per small shop',k=>num(k.homes_per_small_shop)]];
+   document.getElementById('ktab').innerHTML='<tr><th></th>'+KINDS.map(k=>`<th><span class="sw" style="background:${KC[k[0]]}"></span>${k[1]}</th>`).join('')+'</tr>'+rows.map(([lab,f])=>`<tr${lab.startsWith('Homes per small')?' class="hi"':''}><td class="lab">${lab}</td>${KINDS.map(k=>`<td>${f(K[k[0]])}</td>`).join('')}</tr>`).join('')}
+  // legacy shops
+  {const CL={'418':'retail, apartment over','420':'small retail','428':'convenience market','429':'other retail building','430':'restaurant or bar','431':'bar or tavern','439':'other food service','440':'laundry or dry cleaner'};
+   document.getElementById('legtab').innerHTML='<tr><th>League</th><th>Zoned</th><th>Assessor’s class</th><th>Built</th><th>Shop, sq ft</th></tr>'+D.legacy_small_shops_on_residential_lots.map(r=>`<tr${r.kind==='streets, no shops'?' class="hi"':''}><td class="lab">${r.league}</td><td>${r.zone}</td><td style="text-align:left">${CL[r.cls]||r.cls}</td><td>${r.year_built??'–'}</td><td>${num(r.commercial_sf)}</td></tr>`).join('')+'<tr><td colspan="5" class="note" style="text-align:left;white-space:normal">Bold: in the 19 leagues with streets and no shops.</td></tr>'}
+  // price chart
+  {const W=600,H=380,m={l:52,r:14,t:16,b:44};const S=[['small_shop_off_fast','var(--s1)','small shop off a fast road',-9],['study1_cluster','var(--s2)','Study 1 cluster',9]];
+   const bands=D.price.small_shop_off_fast.slice(0,4).map(b=>b.band);
+   const y0=-.11,y1=.06,X=i=>m.l+(i+.5)*(W-m.l-m.r)/4,Y=v=>m.t+(y1-v)/(y1-y0)*(H-m.t-m.b);
+   const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Price difference by walk to the nearest shop, for small shops off fast roads and for Study 1 clusters, with 90% intervals'},document.getElementById('pc'));
+   for(let v=-.10;v<=.0501;v+=.05){el('line',{class:Math.abs(v)<1e-9?'zero':'grid',x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},s);el('text',{class:'tick',x:m.l-8,y:Y(v)+4,'text-anchor':'end'},s).textContent=Math.abs(v)<1e-9?'0':(v>0?'+':'−')+Math.round(Math.abs(v)*100)+'%'}
+   bands.forEach((b,i)=>{el('text',{class:'tick',x:X(i),y:H-m.b+18,'text-anchor':'middle'},s).textContent=b.replace(' ft','')+' ft'});
+   el('text',{class:'ql',x:m.l,y:H-6},s).textContent='walk to the nearest shop →';
+   S.forEach(([k,c,lab,dx])=>{D.price[k].slice(0,4).forEach((b,i)=>{const [e,lo,hi]=b.effect,g=el('g',{},s);
+     el('line',{class:'wh',x1:X(i)+dx,x2:X(i)+dx,y1:Y(lo),y2:Y(hi),stroke:c},g);const d=el('circle',{class:'dt',cx:X(i)+dx,cy:Y(e),r:6,fill:c},g);
+     const hit=el('rect',{class:'hit',x:X(i)+dx-9,y:Y(hi)-6,width:18,height:Y(lo)-Y(hi)+12},g);
+     hover(hit,`<b>${lab}</b>${b.band}: ${pc1(e)}<br>90% interval ${pc1(lo)} to ${pc1(hi)}<br>${num(b.sales)} sales in this band`)})});
+   const f=D.price.small_shop_off_fast[2].effect,c=D.price.study1_cluster[1].effect;
+   el('text',{class:'pl',x:X(2)-18,y:Y(f[0])+4,'text-anchor':'end'},s).textContent='small shop';
+   el('text',{class:'pl',x:X(1)+20,y:Y(c[1])+18,'text-anchor':'middle'},s).textContent='cluster'}
+  // map
+  {const hb=D.siting.home_blocks,st=D.siting.sites,T=new Set(D.target_leagues);
+   const xs=hb.map(b=>b[0]),ys=hb.map(b=>b[1]);const pad=40,x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,yy0=Math.min(...ys)-pad,yy1=Math.max(...ys)+pad;
+   const s=el('svg',{viewBox:`${x0} ${yy0} ${x1-x0} ${yy1-yy0}`,role:'img','aria-label':'Map of the 19 leagues with homes coloured by how many shops it takes to reach them'},document.getElementById('m1'));
+   const cp=el('clipPath',{id:'cp'},el('defs',{},s));el('rect',{x:x0,y:yy0,width:x1-x0,height:yy1-yy0},cp);const g=el('g',{'clip-path':'url(#cp)'},s);
+   const byL={};
+   D.leagues.forEach(r=>{if(T.has(r.n)){const p=el('path',{class:'tg',d:r.d},g);(byL[r.n]=byL[r.n]||[]).push(p);hover(p,`<b>${r.n}</b>${num(r.homes)} homes`,()=>byL[r.n])}else el('path',{class:'ol',d:r.d},g)});
+   const k=(x1-x0)/600;
+   [...hb].sort((a,b)=>b[2]-a[2]).forEach(([x,y,h,w])=>{const c=whenOf(w),r=Math.max(1.6,Math.sqrt(h)*.55)*k;
+     const n=c?el('circle',{class:'hb',cx:x,cy:y,r,fill:c[2],'stroke-width':k*.8},g):el('circle',{class:'hb',cx:x,cy:y,r,fill:'none',stroke:'var(--mute)','stroke-width':k*1.2},g);
+     hover(n,`<b>${num(h)} home${h>1?'s':''}</b>${w===0?'already within a five-minute walk of a shop':w<0?'no qualifying corner within five minutes':'reached by shop no. '+w}`)});
+   st.forEach(([x,y],i)=>{if(i<25){const a=4.2*k;el('rect',{class:'st',x:x-a,y:y-a,width:2*a,height:2*a,transform:`rotate(45 ${x} ${y})`,'stroke-width':1.6*k},g)}else el('circle',{class:'st',cx:x,cy:y,r:2.2*k,'stroke-width':1.2*k},g)});
+   document.getElementById('mkey').innerHTML=WHEN.map(r=>`<span><i style="background:${r[2]}"></i>${r[3]}</span>`).join('')+'<span><i class="ring"></i>not reached</span><span><i class="site"></i>one of the first 25 corners</span><span><i style="background:var(--ink);width:6px;height:6px"></i>a later corner</span>'}
+  // coverage curve
+  {const cum=D.siting.cumulative,W=600,H=320,m={l:56,r:16,t:14,b:40},n=cum.length,ymax=18000;
+   const X=v=>m.l+v/n*(W-m.l-m.r),Y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+   const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Homes newly within a five-minute walk of a shop by number of corner shops opened'},document.getElementById('cc'));
+   for(let v=0;v<=ymax;v+=3000){el('line',{class:v?'grid':'zero',x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},s);el('text',{class:'tick',x:m.l-8,y:Y(v)+4,'text-anchor':'end'},s).textContent=v.toLocaleString()}
+   for(let v=0;v<=120;v+=20)el('text',{class:'tick',x:X(v),y:H-m.b+18,'text-anchor':'middle'},s).textContent=v;
+   el('text',{class:'ql',x:W-m.r,y:H-6,'text-anchor':'end'},s).textContent='corner shops opened →';
+   el('path',{class:'ln',d:'M'+X(0)+','+Y(0)+cum.map((v,i)=>'L'+X(i+1).toFixed(1)+','+Y(v).toFixed(1)).join('')},s);
+   [25,75].forEach(N=>{const v=cum[N-1];el('line',{class:'grid',x1:X(N),x2:X(N),y1:Y(v),y2:H-m.b,'stroke-dasharray':'3 3'},s);el('circle',{cx:X(N),cy:Y(v),r:5,fill:'var(--s1)',stroke:'var(--bg)','stroke-width':2},s);el('text',{class:'pl',x:X(N)+8,y:Y(v)+16},s).textContent=`${N} shops: ${num(v)} homes`});
+   const ov=el('rect',{class:'hit',x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b},s),cross=el('line',{class:'grid',y1:m.t,y2:H-m.b,stroke:'var(--mute)',visibility:'hidden'},s);
+   const mv=ev=>{const b=s.getBoundingClientRect(),vx=(ev.clientX-b.left)/b.width*W,i=Math.max(1,Math.min(n,Math.round((vx-m.l)/(W-m.l-m.r)*n)));cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));cross.setAttribute('visibility','visible');showTip(ev,`<b>${i} shop${i>1?'s':''}</b>${num(cum[i-1])} homes newly within five minutes<br>the last one adds ${num(cum[i-1]-(i>1?cum[i-2]:0))}`)};
+   ov.addEventListener('pointermove',mv);ov.addEventListener('pointerenter',mv);ov.addEventListener('pointerleave',()=>{cross.setAttribute('visibility','hidden');hideTip()})}
+  // scenario table
+  {const S=D.scenarios,rg=(a,f)=>`${f(a[0])}<span class="rng">${f(a[1])} to ${f(a[2])}</span>`;
+   const rows=[['Residential parcels whose walk band changes',s=>num(s.parcels_moved)],['their taxable value',s=>'$'+(s.value_of_parcels_moved/1e9).toFixed(2)+'B'],['Homes newly within 300 ft of a shop',s=>num(s.parcels_newly_within_300ft)],['Change in taxable value',s=>rg(s.value_change,usdM)],['as a share of those parcels’ value',s=>rg(s.share_of_value_moved,pc1)],['City tax a year, at $1.23 per $100',s=>rg(s.tax_per_year,usdK)],['Renter households whose walk band changes',s=>num(s.renter_households_moved)],['Rent a year, all of them',s=>rg(s.rent_per_year,usdM)],['Rent a month, per household',s=>rg(s.rent_per_renter_household_per_month,usdS)]];
+   document.getElementById('stab').innerHTML='<tr><th></th>'+S.map(s=>`<th>${s.shops} shops</th>`).join('')+'</tr>'+rows.map(([lab,f])=>`<tr><td class="lab">${lab}</td>${S.map(s=>`<td>${f(s)}</td>`).join('')}</tr>`).join('')+`<tr><td colspan="${S.length+1}" class="note" style="text-align:left;white-space:normal">First figure: the estimate. Below it: the 90% range across 200 resampled price models. Rents assume they move with values.</td></tr>`}
+});
+</script>
+</body>
+</html>

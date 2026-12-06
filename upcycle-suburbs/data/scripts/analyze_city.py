@@ -29,7 +29,7 @@ node that holds each, to read the rest against.
 
 Limits: LODES places jobs at the block of the employer's establishment as reported, so a chain's jobs can sit at
 its office; footprints carry no heights; parking is the city's planimetric layer (Study 4's surfaces page found
-unmapped parking and gravel yards it misses); a node's ground is a fixed radius, not its real edge. It's a
+unmapped parking and gravel yards it misses); a node's ground is its blocks plus a fixed 330 ft, not its real edge. It's a
 cross-section: it says where the city's shops are seas and how many homes are a walk from them, not why, nor what a
 change would bring.
 
