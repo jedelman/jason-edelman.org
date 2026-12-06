@@ -18,11 +18,17 @@ lawns in winter. Intensity here is the sensor's recorded value (0-65535), not a 
             parking lots, building footprints (roofs), water, and what's left of each parcel (yards). These are uses,
             not materials: a road is mostly asphalt, a sidewalk mostly concrete, a yard mostly grass.
   report    intensity by label and by place, and how well intensity alone sorts them.
+  naip      a second witness: NAIP's photograph of 20 June 2025 (fetch_naip.py), red and near-infrared, on the same
+            grid. How well NDVI and the photo's brightness sort the city's surfaces, alone and with intensity (each
+            window scored by a fit on the other two); where the laser and the photo agree on grass or not, and how often
+            the city's map agrees with them there; yards by the parcel's use; and the maps. Only open ground (10 ft or
+            more from any crown) is compared: under a crown, the summer photo sees leaves.
 
   python3 data/scripts/analyze_intensity.py reduce
   python3 data/scripts/analyze_intensity.py lines
   python3 data/scripts/analyze_intensity.py labels
   python3 data/scripts/analyze_intensity.py report
+  python3 data/scripts/analyze_intensity.py naip
 """
 import glob
 import json
@@ -447,7 +453,7 @@ def report():
         im.save(os.path.join(STUDY, f"surfaces-{name}-classes.png"), optimize=True)
         print(name, json.dumps(places[name])[:400], flush=True)
     out = {
-        "source": "USGS 3DEP lidar, VA_HamptonRoads_B23 (flown June to August 2025); intensity of single returns, 2.5-ft cells",
+        "source": "USGS 3DEP lidar, VA_HamptonRoads_B23 (flown 19 and 25 February 2024); intensity of single returns, 2.5-ft cells",
         "labels": "City of Norfolk layers: Road (curb-to-curb pavement), Sidewalk, Driveway, Parking, Buildings, water; "
                   "yards are parcels at least a cell from every other layer. Uses, not materials.",
         "intensity_by_label": stats, "auc": aucs,
@@ -466,5 +472,213 @@ def report():
     print("auc", aucs)
 
 
+# ── A second witness: NAIP's summer photograph ──
+NAIP = os.path.join(RAW, "naip")
+PAVED = ("road", "parking", "driveway", "sidewalk")
+USE = {"Single Family - Detached": "houses", "Single Family - Attached": "houses", "Duplex": "houses", "Triplex": "houses",
+       "Fourplex": "houses", "Residential": "houses", "Residential Outbuilding": "houses", "Condominium": "apartments",
+       "Apartment": "apartments", "Co-op": "apartments", "Commercial": "commercial and industrial",
+       "Industrial": "commercial and industrial", "Non-Taxable": "public, church and other untaxed",
+       "Vacant Land": "vacant land"}
+USES = ["houses", "apartments", "commercial and industrial", "public, church and other untaxed", "vacant land"]
+BOTH = CLASSES[:6] + [("sensors disagree", "#d95f8e"), CLASSES[6]]   # the disagree colour passes the validator's
+#   colour-vision and normal-vision checks against the other six on every pair, as they do
+
+
+def use_raster(x0, y0, w):
+    """Each cell's parcel use, from the assessor's property use joined to the parcels by GPIN (255: none)."""
+    import csv
+    from pyproj import Transformer
+    from shapely import contains_xy
+    from shapely.geometry import box, shape
+    from shapely.ops import transform
+    to_ft = Transformer.from_crs(4326, 2284, always_xy=True).transform
+    to_ll = Transformer.from_crs(2284, 4326, always_xy=True).transform
+    use = {r["gpin"]: USE.get(r["property_use"]) for r in csv.DictReader(open(os.path.join(RAW, "assessments.csv")))}
+    lo, hi = to_ll(x0, y0), to_ll(x0 + w, y0 + w)
+    area = box(lo[0], lo[1], hi[0], hi[1])
+    n = int(w / CELL)
+    cx, cy = x0 + (np.arange(n) + .5) * CELL, y0 + (np.arange(n) + .5) * CELL
+    out = np.full((n, n), 255, np.uint8)
+    for f in json.load(open(os.path.join(RAW, "parcels.geojson")))["features"]:
+        if not f.get("geometry"):
+            continue
+        u = use.get(str(f["properties"].get("GPIN")))
+        g = shape(f["geometry"])
+        if u is None or not g.intersects(area):
+            continue
+        g = transform(to_ft, g)
+        b = g.bounds
+        c0, c1 = max(int((b[0] - x0) // CELL), 0), min(int((b[2] - x0) // CELL) + 1, n)
+        r0, r1 = max(int((b[1] - y0) // CELL), 0), min(int((b[3] - y0) // CELL) + 1, n)
+        if c0 < c1 and r0 < r1:
+            GX, GY = np.meshgrid(cx[c0:c1], cy[r0:r1])
+            out[r0:r1, c0:c1][contains_xy(g, GX, GY)] = USES.index(u)
+    return out
+
+
+def logit(X, y, iters=300, lr=0.5):
+    """A plain logistic regression (standardised features, gradient descent): returns a scoring function."""
+    mu, sd = X.mean(0), X.std(0) + 1e-9
+    Z = np.c_[(X - mu) / sd, np.ones(len(X))]
+    w = np.zeros(Z.shape[1])
+    for _ in range(iters):
+        w -= lr * Z.T @ (1 / (1 + np.exp(-Z @ w)) - y) / len(y)
+    return lambda X2: np.c_[(X2 - mu) / sd, np.ones(len(X2))] @ w
+
+
+def naip():
+    """The LiDAR's surfaces beside NAIP's photograph (fetch_naip.py): how well each, and both, sort the city's surfaces,
+    where the two agree, and the maps. Run after report; adds "naip" to its output."""
+    from PIL import Image
+    from scipy.ndimage import binary_dilation
+    rng = np.random.default_rng(0)
+    out = json.load(open(OUTPUT))
+    cut_ac, cut_cg = out["cuts"]["asphalt|concrete"], out["cuts"]["concrete|grass"]
+    index = tiles_index()
+    D = {}
+    for name, (cx, cy) in CORNERS.items():
+        x0, y0 = np.floor((cx - WINDOW / 2) / CELL) * CELL, np.floor((cy - WINDOW / 2) / CELL) * CELL
+        W = window(index, x0, y0, WINDOW)
+        cls, gi = classify(W, cut_ac, cut_cg, 52000)
+        n = np.load(os.path.join(NAIP, name + ".npz"))
+        assert float(n["x0"]) == x0 and float(n["y0"]) == y0, "NAIP window off the LiDAR's grid: fetch it again"
+        D[name] = dict(W=W, cls=cls, gi=gi, lab=W["label"], naip={k: n[k].astype(np.float32) for k in ("r", "g", "b", "nir")},
+                       open=~binary_dilation(np.nan_to_num(W["high_n"]) > 0, iterations=4),   # 10 ft from any crown
+                       date=[str(s) for s in n["dates"]], quads=[str(s) for s in n["quads"]])
+    # Registration: the shift (in cells) that best sorts sidewalks from yards by NDVI, over all three windows.
+    def ndvi_of(nb, dy, dx):
+        r, nir = (np.roll(np.roll(nb[k], dy, 0), dx, 1) for k in ("r", "nir"))
+        return (nir - r) / np.maximum(nir + r, 1)
+    best = None
+    for dy in range(-3, 4):
+        for dx in range(-3, 4):
+            a = np.mean([auc(ndvi_of(d["naip"], dy, dx)[(d["lab"] == LABELS.index("sidewalk")) & d["open"]],
+                             ndvi_of(d["naip"], dy, dx)[(d["lab"] == LABELS.index("yard")) & d["open"]], rng) for d in D.values()])
+            if best is None or a > best[0]:
+                best = (a, dy, dx)
+    _, dy, dx = best
+    for d in D.values():
+        nb = {k: np.roll(np.roll(v, dy, 0), dx, 1) for k, v in d["naip"].items()}
+        d["ndvi"] = nanmean3((nb["nir"] - nb["r"]) / np.maximum(nb["nir"] + nb["r"], 1))
+        d["bright"] = (nb["r"] + nb["g"] + nb["b"]) / 3
+        d["rgb"] = np.stack([nb["r"], nb["g"], nb["b"]], -1)
+        d["ok"] = d["open"] & np.isfinite(d["gi"]) & np.isfinite(d["ndvi"])
+
+    def cells(p, lab, key):
+        d = D[p]
+        return d[key][(d["lab"] == LABELS.index(lab)) & d["ok"]]
+    places = list(D)
+    # 1. Each pair of surfaces, sorted by intensity, NDVI, the photo's brightness, and all three (fitted on the other
+    #    two windows, scored on this one).
+    pairs = {}
+    for a_lab, b_lab in [("road", "sidewalk"), ("sidewalk", "yard"), ("road", "yard"), ("driveway", "yard"),
+                         ("parking", "yard"), ("road", "driveway")]:
+        row = {}
+        for test in places:
+            o = {}
+            for key, k2 in (("gi", "laser"), ("ndvi", "ndvi"), ("bright", "photo brightness")):
+                v = auc(cells(test, a_lab, key), cells(test, b_lab, key), rng)
+                o[k2] = round(max(v, 1 - v), 3)
+
+            def xy(ps):
+                Xs, ys = [], []
+                for p in ps:
+                    for lab, yv in ((a_lab, 0), (b_lab, 1)):
+                        X = np.c_[cells(p, lab, "gi"), cells(p, lab, "ndvi"), cells(p, lab, "bright")]
+                        k = rng.choice(len(X), min(len(X), 60000), replace=False)
+                        Xs.append(X[k])
+                        ys.append(np.full(len(k), yv))
+                return np.concatenate(Xs), np.concatenate(ys)
+            f = logit(*xy([p for p in places if p != test]))
+            Xt, yt = xy([test])
+            s = f(Xt)
+            o["both"] = round(auc(s[yt == 0], s[yt == 1], rng), 3)
+            row[test] = o
+        pairs[f"{a_lab} | {b_lab}"] = row
+
+    # 2. Grass or not, by each sensor on its own: the laser's cut, and an NDVI cut fitted (on the other two windows)
+    #    to sort paved surfaces from yards as evenly well as possible. Where they agree, and how often the city agrees.
+    def ndvi_cut(ps):
+        pv = np.concatenate([cells(p, lab, "ndvi") for p in ps for lab in PAVED])
+        yd = np.concatenate([cells(p, "yard", "ndvi") for p in ps])
+        ts = np.arange(-0.15, 0.3, 0.005)
+        return float(ts[int(np.argmax([((pv < t).mean() + (yd >= t).mean()) / 2 for t in ts]))])
+    agree = {}
+    for test in places:
+        d, t = D[test], ndvi_cut([p for p in places if p != test])
+        ground = d["ok"] & np.isin(d["lab"], [LABELS.index(lab) for lab in PAVED + ("yard",)])
+        lg, ng = d["gi"] >= cut_cg, d["ndvi"] >= t
+        same, dis = ground & (lg == ng), ground & (lg != ng)
+        truth = d["lab"] == LABELS.index("yard")
+        by = {}
+        for lab in PAVED + ("yard",):
+            m = ground & (d["lab"] == LABELS.index(lab))
+            by[lab] = {"cells": int(m.sum()), "both grass": round(float((m & lg & ng).sum() / m.sum()), 3),
+                       "both not grass": round(float((m & ~lg & ~ng).sum() / m.sum()), 3)}
+        agree[test] = {"ndvi_cut": round(t, 3), "agree": round(float(same.sum() / ground.sum()), 3),
+                       "city_matches_where_agree": round(float((same & (lg == truth)).sum() / same.sum()), 3),
+                       "where_disagree_laser_matches": round(float((dis & (lg == truth)).sum() / dis.sum()), 3),
+                       "by_city_label": by}
+    # 3. Asphalt against concrete without grass near: inside parking lots (10 ft in from their edges), the cells the
+    #    laser calls asphalt against those it calls concrete, by the photo's NDVI.
+    from scipy.ndimage import binary_erosion
+    lots = {}
+    for test in places:
+        d = D[test]
+        inner = binary_erosion(d["lab"] == LABELS.index("parking"), iterations=4) & d["ok"]
+        asph, conc = inner & (d["gi"] < cut_ac), inner & (d["gi"] >= cut_ac) & (d["gi"] < cut_cg)
+        lots[test] = {"asphalt_cells": int(asph.sum()), "concrete_cells": int(conc.sum()),
+                      "ndvi_median_asphalt": round(float(np.median(d["ndvi"][asph])), 3),
+                      "ndvi_median_concrete": round(float(np.median(d["ndvi"][conc])), 3),
+                      "auc": round(auc(d["ndvi"][asph], d["ndvi"][conc], rng), 3)}
+    # 4. Yards by the parcel's use, and the roofs' brightness in the photo against the laser's split.
+    yards, roofs = {}, {}
+    for test in places:
+        d, t = D[test], agree[test]["ndvi_cut"]
+        cx, cy = CORNERS[test]
+        x0, y0 = np.floor((cx - WINDOW / 2) / CELL) * CELL, np.floor((cy - WINDOW / 2) / CELL) * CELL
+        u = use_raster(x0, y0, WINDOW)
+        yd = d["ok"] & (d["lab"] == LABELS.index("yard"))
+        lg, ng = d["gi"] >= cut_cg, d["ndvi"] >= t
+        yards[test] = {use: {"cells": int((yd & (u == k)).sum()),
+                             "both grass": round(float((yd & (u == k) & lg & ng).sum() / max((yd & (u == k)).sum(), 1)), 3),
+                             "both not grass": round(float((yd & (u == k) & ~lg & ~ng).sum() / max((yd & (u == k)).sum(), 1)), 3)}
+                       for k, use in enumerate(USES) if (yd & (u == k)).sum() >= 300}
+        dark, bright = d["bright"][d["cls"] == 4], d["bright"][d["cls"] == 5]
+        roofs[test] = {"auc": round(auc(dark, bright, rng), 3), "median_darker": int(np.median(dark)),
+                       "median_bright": int(np.median(bright))}
+    # 5. The maps: the photo (north up, on the LiDAR's grid), and the surfaces by both: the laser's classes, except
+    #    open ground where the photo disagrees on grass or not. Near a crown the photo sees leaves: the laser stands.
+    t_all = ndvi_cut(places)
+    shares = {}
+    for name, d in D.items():
+        b = d["cls"].copy()
+        ground = d["ok"] & (b <= 2)
+        lg, ng = b == 2, d["ndvi"] >= t_all
+        b[ground & (lg != ng)] = 6
+        b[d["cls"] == 6] = 7
+        shares[name] = {BOTH[k][0]: round(float((b == k).mean()), 4) for k in range(len(BOTH))}
+        pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for _, h in BOTH], np.uint8)
+        im = Image.fromarray(np.ascontiguousarray(b[::-1]).astype(np.uint8), "P")
+        im.putpalette(pal.ravel().tolist())
+        im.save(os.path.join(STUDY, f"surfaces-{name}-both.png"), optimize=True)
+        Image.fromarray(np.clip(d["rgb"][::-1], 0, 255).astype(np.uint8), "RGB").save(
+            os.path.join(STUDY, f"surfaces-{name}-photo.jpg"), quality=80, optimize=True, progressive=True)
+        print(name, shares[name], flush=True)
+    dates = sorted({s for d in D.values() for s in d["date"]})
+    out["naip"] = {
+        "source": "USDA FPAC NAIP (conus_naip image service), Virginia 2025, quarter-quads " +
+                  ", ".join(sorted({q for d in D.values() for q in d["quads"]})) + "; 30 cm, averaged to 2.5-ft cells",
+        "dates": dates, "shift_cells": {"north": dy, "east": dx}, "ndvi_cut": round(t_all, 3), "pairs": pairs,
+        "agree": agree, "lots": lots, "yards_by_use": yards, "roofs": roofs, "classes": [{"name": c, "colour": h} for c, h in BOTH],
+        "shares": shares}
+    json.dump(out, open(OUTPUT, "w"), indent=1)
+    json.dump(out, open(os.path.join(STUDY, "surfaces.json"), "w"), separators=(",", ":"))
+    print("shift", dy, dx, "ndvi cut", round(t_all, 3))
+    for k, v in pairs.items():
+        print(k, {p: (o["laser"], o["both"]) for p, o in v.items()})
+
+
 if __name__ == "__main__":
-    {"reduce": reduce, "lines": lines, "labels": label_tiles, "report": report}[sys.argv[1]]()
+    {"reduce": reduce, "lines": lines, "labels": label_tiles, "report": report, "naip": naip}[sys.argv[1]]()

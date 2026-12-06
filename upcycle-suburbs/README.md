@@ -197,6 +197,19 @@ the question"), then what each home is turned toward, priced (his "exposure in t
   than residential streets (class 3) at all three corners, a reading on paving age the city's open data can't check.
   Flight lines agree (r 0.79–0.98) and scan angle barely matters, so no correction is applied. Winter flight; the
   labels are uses, not materials.
+- **A second witness: the summer photograph** (same page, `surfaces-*-photo.jpg`/`-both.png`; Jason: "I'll get USDA's
+  NAIP for you", with its image service). USDA NAIP, flown 20 June 2025 at 30 cm, red, green, blue and near-infrared,
+  averaged to the same 2½-ft cells; it sat 2½ ft south and 2½ ft east of the city's map in all three windows and is
+  shifted back. Open ground only (10 ft from any crown: the summer photo sees leaves). Out of sample (fitted on two
+  windows, scored on the third), concrete against grass goes from 72–80% by intensity to 83–91% with the photo; NDVI
+  also tells asphalt from concrete (inside parking lots, away from grass, 88–93% agreement with the laser's split),
+  the photo's plain brightness doesn't (65–67%). The two agree on grass or not for 91–92% of open ground; where they
+  agree the city's map matches 91–99%, where they disagree it's a coin toss (edges; the tennis courts' green paint).
+  Open yards on house lots are grass to both (82–93%); the yards that aren't are on vacant, commercial and industrial
+  land (Ghent window: 62% of open yard on vacant parcels, 47% on commercial and industrial), which a sample of the
+  photo shows as gravel and dirt storage yards, car lots and unmapped parking. 38% of Wards Corner's sidewalk cells
+  read as grass to both: drawn over the planting strip, a sample shows. The laser's bright/darker roof split holds
+  up in the photo (91–95%). Gravel and bare dirt fall in with concrete on both maps.
 - Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
   Colonial Place's enclosure goes from 39% to 57%; Ghent's largest room holds.
 
@@ -236,6 +249,8 @@ python3 data/scripts/analyze_intensity.py reduce   # per 2½-ft cell: single-ret
 python3 data/scripts/analyze_intensity.py lines    # flight-line overlaps
 python3 data/scripts/analyze_intensity.py labels   # the city's layers on the same grid
 python3 data/scripts/analyze_intensity.py report   # (~30 s) norfolk_surfaces.json, study-4/surfaces.json, surfaces-*.png
+python3 data/scripts/fetch_naip.py                 # USDA NAIP (20 June 2025) over the three windows, ~1 min: raw/naip/
+python3 data/scripts/analyze_intensity.py naip     # (~3 min) adds "naip" to the surfaces outputs; surfaces-*-photo.jpg, -both.png
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
