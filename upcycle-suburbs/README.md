@@ -185,6 +185,18 @@ the question"), then what each home is turned toward, priced (his "exposure in t
   Circle's and the most canopy of the three. (Before cells under a crown were left out, oaks over its houses read as
   roofs and put its walls with Ghent's.) The windows' largest rooms are the window's, not the league's: at Military
   Circle that's 11.3 acres of Poplar Hall's houses.
+- **What the laser saw** (`study-4/surfaces.html`, reads `surfaces.json` and `surfaces-*-intensity.png`/`-classes.png`;
+  Jason: "I'm wondering if we can infer surface from it - asphalt vs grass vs pavement vs roof"). The LiDAR's
+  intensity (single returns, the sensor's recorded value, not a calibrated reflectance) against the city's own layers
+  (Road, Sidewalk, Driveway, Parking, Buildings, the rest of each parcel as yard), in 2½-ft cells over all 20 tiles.
+  Asphalt against the rest is clear: a sidewalk cell reads brighter than a road cell 95% of the time, a yard cell
+  96%; roads against parking lots 53%. Concrete against grass is rough: 83%. Two cuts (43,800 and
+  49,600) sort road cells 88% asphalt, sidewalks 80% concrete, yards 72% grass. A map from the LiDAR alone (crowns
+  and roofs by height and returns, ground by intensity) calls footprints roofs 91–96% of the time. Paved share of the
+  ground the laser reached: Military Circle 87%, Ghent 78%, Wards Corner 64%. Main roads (class 2) read darker
+  than residential streets (class 3) at all three corners, a reading on paving age the city's open data can't check.
+  Flight lines agree (r 0.79–0.98) and scan angle barely matters, so no correction is applied. Winter flight; the
+  labels are uses, not materials.
 - Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
   Colonial Place's enclosure goes from 39% to 57%; Ghent's largest room holds.
 
@@ -215,9 +227,15 @@ python3 data/scripts/fetch_street_life.py water  # Census TIGER area hydrography
 python3 data/scripts/analyze_spaces.py    # parking seas, rooms, faces (~7 min): norfolk_spaces.json, *_parking_leagues.csv, study-4/
 python3 data/scripts/analyze_exposure.py  # distance, facing, exposure, terrain (~2 min): norfolk_exposure.json, study-4/exposure.json
 pip install laspy[lazrs]
-python3 data/scripts/fetch_lidar.py       # USGS LiDAR (Feb 2024) under the three windows, 18 tiles (~9 min each; rockyweb
+python3 data/scripts/fetch_lidar.py       # USGS LiDAR (Feb 2024) under the three windows, 18 tiles, and HC-G2, 2 more (~9 min each; rockyweb
                                           #   rate-limits, so one at a time), reduced to 5-ft rasters in raw/lidar/
 python3 data/scripts/analyze_rooms3d.py   # roofs, crowns, wall angle, open sky (~3 min): norfolk_rooms3d.json, study-4/rooms3d-*
+# the intensity pass needs the point clouds: run the fetch above with --keep (LAZ kept in raw/lidar/laz/, ~1.6 GB;
+#   a tile already reduced is skipped, so delete its .npz to fetch it again)
+python3 data/scripts/analyze_intensity.py reduce   # per 2½-ft cell: single-return and single-ground-return intensity
+python3 data/scripts/analyze_intensity.py lines    # flight-line overlaps
+python3 data/scripts/analyze_intensity.py labels   # the city's layers on the same grid
+python3 data/scripts/analyze_intensity.py report   # (~30 s) norfolk_surfaces.json, study-4/surfaces.json, surfaces-*.png
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
