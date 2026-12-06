@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rest of the City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk (as Studies 1 to 4)
+   IDEA put the four studies together into one claim (a walk needs connected streets, shops a walk away, and rooms
+     rather than seas between them), then read the whole city with it: every civic league on the first two, every
+     cluster of shops on the third, and a repair for each kind of gap
+   PICTURE the leagues on a two-axis plane and the same leagues on the map in the same four colours; the city's shop
+     nodes on the map, shaded by how much of their ground is a room
+   COLOUR white ground, ink; four validated kind colours (blue both, aqua streets only, yellow shops only, grey
+     neither); Study 3's blue ramp for rooms; orange for fast streets, as in Studies 2 and 3
+   TYPE Public Sans 800 + Public Sans
+   LAYOUT the claim across the top; the chain of findings; the two axes; four kinds, four repairs; who walks; the
+     shop nodes; money; what follows; limits */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--soft:light-dark(#c9ced5,#3a4047);--fast:light-dark(#d9561a,#f07a3c);--none:light-dark(#eef0f3,#22262b);
+--k-both:light-dark(#257de0,#338ced);--k-streets:light-dark(#00b894,#00a888);--k-shops:light-dark(#f2a600,#d28e05);--k-neither:light-dark(#a7adb5,#5d636b);
+--q2:light-dark(#a9c8ec,#2a4f86);--q3:light-dark(#6f9fd8,#4a7fc4);--q4:light-dark(#2763ab,#76aae8);--q5:light-dark(#123d73,#c4e0fb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:28ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal;min-width:11em}
+td.lab small{display:block;color:var(--mute);font-size:13px}
+tr.hi td{font-weight:700}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 8px;align-items:center}
+.key i{display:inline-block;width:16px;height:10px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.key i.dot{width:10px;height:10px;border-radius:50%}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.chain{counter-reset:c;list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr));gap:18px 32px}
+.chain li{counter-increment:c;border-top:2px solid var(--ink);padding-top:10px}
+.chain li::before{content:counter(c);font-weight:800;font-size:13px;color:var(--mute);display:block;margin-bottom:2px}
+.chain h3{font-size:18px;line-height:1.25;margin-bottom:6px}
+.chain p{font-size:15px;margin:0 0 6px}
+.chain a{font-size:14px}
+.kinds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px;background:var(--rule);border:2px solid var(--rule);border-radius:6px;overflow:hidden;margin-top:14px}
+.kinds > div{background:var(--bg);padding:18px 20px}
+.kinds h3{display:flex;align-items:center;gap:8px;font-size:18px}
+.kinds h3 .sw{width:14px;height:14px;margin:0}
+.kinds .n{color:var(--mute);font-size:14px;margin:0 0 8px}
+.kinds p{font-size:15px}
+.kinds .fix{border-left:3px solid var(--ink);padding-left:10px;margin-top:10px}
+.axislab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:2px}
+.map,.chart{position:relative}
+.map svg,.chart svg{display:block;width:100%;height:auto}
+.map .lg{stroke:var(--bg);stroke-width:1.2}
+.map .lg:hover,.map .lg.on{stroke:var(--ink);stroke-width:2.6}
+.map .ol{fill:var(--none);stroke:var(--bg);stroke-width:1.2}
+.map .nd{stroke:var(--ink);stroke-width:1.6;stroke-opacity:.55}
+.map .nd:hover,.map .nd.on{stroke:var(--ink);stroke-width:3}
+.map .pl,.chart .pl{font:700 12px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.map .pl{font-size:40px;stroke-width:9px}
+.chart .grid{stroke:var(--rule);stroke-width:1}.chart .zero{stroke:var(--mute);stroke-width:1.2;stroke-dasharray:4 4}
+.chart .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .pt{stroke:var(--bg);stroke-width:1.2}
+.chart .pt:hover,.chart .pt.on{stroke:var(--ink);stroke-width:2}
+.chart .ql{font:600 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:290px;display:none;z-index:2}
+.tip b{display:block}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
+ol.next{padding-left:1.2em;margin:0;max-width:74ch}ol.next li{margin-bottom:12px}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch}ul.plain li{margin-bottom:6px}
+.reading{font-size:14px;color:var(--mute);font-style:italic}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+@media(max-width:900px){.two,.kinds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note">Upcycle the Suburbs · The rest of the city · Norfolk · draft, 6 December 2026 · <a href="../study-1/">Study 1: what's a walk away</a> · <a href="../study-2/">Study 2: the walk itself</a> · <a href="../study-3/">Study 3: two maps</a> · <a href="../study-4/">Study 4: human spaces</a></p>
+<h1>A walk needs streets that connect and shops at the end of them. Most of Norfolk's homes have one or neither, and each gap has its own repair.</h1>
+<p class="lede">Four studies measured Norfolk from the shop counter down to the laser's return off the asphalt. This page puts them together, then reads the whole city with what they found: every civic league scored on its streets and on its shops, and every cluster of shops measured as a place to arrive on foot.</p>
+<div class="figs">
+<div class="fig1"><b>0.25</b><span>how closely connected streets and nearby shops go together across 91 civic leagues (1 is lockstep)</span></div>
+<div class="fig1"><b>22,361</b><span>homes in leagues whose streets connect like the walkable ones but have no shops a walk away</span></div>
+<div class="fig1"><b>31 of 48</b><span>shop clusters walling in half as much of their shops' ground as Ghent's corner does, or less</span></div>
+<div class="fig1"><b>44%</b><span>of Norfolk's homes within a ten-minute walk of one of the 48</span></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>What four studies found</h2>
+<p class="lede">Each study set out to measure one thing, and each came back to the same place: how the land between a home and a shop is built, more than where the two sit on the map.</p>
+<ol class="chain">
+<li><h3>The gap is form, not distance.</h3><p>Homes in leagues built 1946–70 walk a median 1,877 ft to the nearest shops, against 983 ft before 1930, and the gap holds at the same distance from downtown (within 2 miles: 2,321 ft against 932). At 2–3 miles out the jobs within a half-mile walk are about even (543 and 597). The shops gap comes from how the land was built; the jobs gap is mostly location.</p><a href="../study-1/">Study 1</a></li>
+<li><h3>Military Circle isn't empty. The walk is.</h3><p>More retail and food jobs are within ten minutes of a point on North Military Highway (931) than of one on Colley Avenue (692). On foot there, 46 seconds of every minute pass beside parking, against 13, and a building meets the sidewalk 0.2 times a minute, against 1.7. Seven pedestrians were killed within 100 ft of that mile in ten years.</p><a href="../study-2/">Study 2</a></li>
+<li><h3>Who walks follows what a walk reaches.</h3><p>Postwar streets keep half the nearness that a straight line would give (50%, against 65% before 1930). Walking to work by choice and short scooter trips follow the jobs a walk away. Streets posted 35 mph or more are 11% of the walk network and carry 34% of the pedestrian crashes, and 31 of 59 deaths.</p><a href="../study-3/">Study 3</a></li>
+<li><h3>The houses are rooms. The shops are seas.</h3><p>Around all three corners Study 4 measured, the houses' ground is walled in (72%, 45% and 54% of it enclosed). The shops' ground is enclosed 33% near Ghent's corner and 8% near both Wards Corner's and Military Circle's. In the Military Circle civic league, the lot a parked car sits in averages 19.9 acres; in Ghent's, 1.3.</p><a href="../study-4/">Study 4</a></li>
+<li><h3>The ground says the same from the air.</h3><p>The winter laser and the summer photograph agree. Military Circle's ground is 87% paved, Ghent's 78% and Wards Corner's 64%. The city's map leaves out gravel yards and parking it never drew.</p><a href="../study-4/surfaces.html">What the laser saw</a></li>
+</ol>
+<p style="margin-top:22px;max-width:74ch">Put together, it comes to three things. A place is walkable when its streets connect, when there are shops at the end of the walk, and when the ground between is a room rather than a sea of parking. Each study found one of the three missing somewhere. The question for the rest of the city is whether the three come apart, because if they do, the repair differs from place to place.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Streets and shops come apart</h2>
+<p class="lede">Each civic league with 200 or more homes gets two scores. <b>Connected streets</b> is built from Studies 1 and 2: intersections per square mile, reach (the share of lots within ten minutes as the crow flies that ten minutes on the streets actually gets to), loops, and fewer dead ends. <b>Shops within a walk</b> is built from Study 1: the walk to the nearest shops, the share of homes within a quarter-mile walk of them, and the jobs within a half-mile walk. Each measure is ranked across the leagues and the ranks are averaged, so zero is the city's middle league. It's not a passing grade.</p>
+<div class="two">
+<div>
+<h3>Every league, on both</h3>
+<div class="key" id="kkey"></div>
+<div class="chart" id="sc"></div>
+<div class="axislab"><span>← fewer connected streets</span><span>more →</span></div>
+<p class="note" style="margin-top:8px">Dot size: homes. Dashed lines: the city's middle league on each axis. Hover or tap a dot.</p>
+</div>
+<div>
+<h3>The same leagues, on the map</h3>
+<div class="key"><span><i style="background:var(--none)"></i>not scored (fewer than 200 homes, or no homes)</span></div>
+<div class="map" id="m1"></div>
+</div>
+</div>
+<p style="margin-top:18px">The measures within each score agree: across leagues, the street measures rank together at 0.40 and the shop measures at 0.66 (Spearman; 1 is the same order). The two scores barely do: 0.25. A league can have connected streets and no shops, or shops and no connected streets, and Norfolk has plenty of each. Era, the stand-in the studies used, doesn't sort them either. Of the 53 scored leagues built 1946–70, 9 have both, 10 have streets without shops, 14 have shops without the streets, and 20 have neither.</p>
+<div class="scroll"><table id="ktab"></table></div>
+<p class="note">Medians across each kind's leagues, except homes, within a quarter-mile, and no car, which are pooled over homes. Value per acre leaves out tax-exempt public housing. Zoned single-family is the share of parcel land; parking is the share of the league's ground in lots (Study 4). Sewer main per home is Study 1's.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Four kinds, four repairs</h2>
+<p class="lede">What each kind lacks says what would mend it. The repairs below are readings of the measures, not results: no study here has watched a repair happen.</p>
+<div class="kinds" id="kinds"></div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Shops matter more for who walks, but streets aren't nothing</h2>
+<p>If both halves count, which counts more? Study 3's tracts can say. Each tract is scored on reach and on the share of its residents' jobs within a 20-minute walk, and each is checked against two kinds of behaviour: walking to work from a household that has a car, and scooter or e-bike trips of a mile or less per resident. Then each measure is checked again with the other one held fixed.</p>
+<p>The jobs a walk away carry more of the behaviour, and they still do with reach held fixed (0.48 for the scooter trips; 0.22 for walking to work, at the edge of chance). Reach adds to the short scooter trips once the jobs are held fixed (0.33) but barely to walking to work (0.10, which with 77 tracts could be chance). So shops and jobs at the end of the walk are the stronger lever, and the streets add most to the shortest trips.</p>
+<p class="note">Spearman rank correlations, and rank partial correlations with the other measure held fixed, across the <span id="bn"></span> tracts with at least 200 homes. With that many, anything nearer zero than about ±0.23 could be chance. Census walking counts are estimates with wide margins (Study 3 gives them); the scooter counts are complete, but scooters sit where the operator puts them.</p>
+</div>
+<div class="scroll"><table id="btab"></table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Where the shops are: 48 nodes, most of them seas</h2>
+<p class="lede">The leagues are where people live. Shops cluster somewhere else. Take every census block with five or more retail and food jobs (Study 1's shop clusters, 392 blocks), link any two within an eighth of a mile (block centre to block centre), and keep each linked group with 100 or more shop jobs. That gives 48 nodes, which together hold <span id="nshare"></span> of the city's retail and food jobs. Each node's ground is its blocks plus 330 ft around them (across the street and the lots facing it), less water. On that ground each node gets Study 4's measures: parking, rooms, and fast streets.</p>
+<div class="two">
+<div>
+<h3>The nodes on the map</h3>
+<div class="key" id="nkey"></div>
+<div class="map" id="m2"></div>
+<p class="note" style="margin-top:8px">Circle area: shop jobs. Shade: share of the commercially zoned ground that's a room (half the view meets a building within 100 ft; Study 4). Hover or tap a node.</p>
+</div>
+<div>
+<h3>Rooms against parking</h3>
+<div class="key"><span><i class="dot" style="background:var(--fast)"></i>a third or more of its streets posted 35 mph or more</span><span><i class="dot" style="background:var(--k-neither)"></i>less</span></div>
+<div class="chart" id="sc2"></div>
+<div class="axislab"><span>← less of the ground in parking</span><span>more →</span></div>
+<p id="np" style="margin-top:14px"></p>
+</div>
+</div>
+<div class="two" style="margin-top:24px">
+<div>
+<h3>The seas nearest the most homes</h3>
+<p>Repair reaches the most people where a node is the nearest shops for many homes. Among the nodes walling in under 15% of their shops' ground, these are the nearest shops, within a ten-minute walk, for the most homes:</p>
+<div class="scroll"><table id="seatab"></table></div>
+<p class="note">Homes: housing units in 2020 census blocks for which this node is the nearest within a ten-minute walk (840 m at 1.4 m/s, Study 3's pace) along the walk graph, starting from any street corner on the edge of or inside the node's blocks. Starting from each block's centre point instead, 33% of Norfolk's homes are within ten minutes of a node, not 44%.</p>
+</div>
+<div>
+<h3>The fast streets run through the seas</h3>
+<p id="nfast"></p>
+<p>Ten pedestrians were killed in 2016–2025 on the ground of the three nodes along North Military Highway around Military Circle: the mall's own (Ring Road), Poplar Hall's and Glenrock's. Their grounds overlap, and the ten are counted once. No other node saw more than two. Ghent's corner, with nine times the shop jobs of the mall's node, saw two pedestrians killed and 37 hurt: busy places have crashes too, which is why a count isn't a risk.</p>
+<p class="note">Crashes: City of Norfolk records, 2016–2025, inside each node's ground. Neighbouring nodes' grounds overlap, so a crash can count for two nodes: don't add them up. As in Study 3, crashes per place aren't risk per person on foot.</p>
+</div>
+</div>
+<details><summary>All 48 nodes, as a table</summary><div class="scroll"><table id="ntab"></table></div></details>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>What it's worth</h2>
+<p>Value follows the form. Across leagues, taxable value per acre ranks with connected streets at <span id="v1"></span> and with shops within a walk at <span id="v2"></span>. The median league that has both is worth <span id="v3"></span> an acre; the one with neither, <span id="v4"></span>. Sewer main per home runs <span id="v5"></span>. Among the shop nodes, value per acre ranks with how much of the shops' ground is a room at <span id="v6"></span>.</p>
+<p>Two cautions from the studies hold here. First, of each dollar Norfolk raises itself, schools take about 26¢, police 11¢ and fire 9¢; streets take about 1.9¢ (Study 1). Street upkeep isn't where a denser league pays its way. It's in value per acre and in pipes per home. Second, Study 4's price for fronting a fast road, −8.6%, holds within neighbourhoods but not across the city, so it doesn't scale up into dollars for a repair.</p>
+</div>
+<div>
+<h2>What it can't say</h2>
+<ul class="plain">
+<li>This is a cross-section. It says where the city has each half and how many homes a node serves. It doesn't say why, or what a repair would bring. No study here has measured a before and after.</li>
+<li>The two scores are relative: zero is the city's middle league. Ghent sits far above the middle on both, and a league just past the line isn't Ghent.</li>
+<li>LODES places jobs where the employer reports them, so a chain's jobs can sit at its office. A node's ground is its census blocks plus a fixed margin, not the edge a walker feels. Military Circle's corner node holds 381 shop jobs and is the nearest shops for no homes: the mall's own node (Ring Road) is a separate one beside it.</li>
+<li>Parking is the city's planimetric layer, which misses the gravel and unmapped lots that Study 4's surfaces page found. Footprints carry no heights outside the three LiDAR windows.</li>
+<li>Behaviour is tract-level, and the census leaves out the Navy's barracks walkers (Study 3).</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>What follows for the rest of the city</h2>
+<ol class="next" id="next">
+<li><b>Diagnose by league, not by decade.</b> Era was the studies' way in, but the two scores are the diagnosis: postwar leagues fall into all four kinds, and 3 of the 10 pre-1930 leagues lack at least one half.</li>
+<li><b>Where the streets connect and the shops don't, the measures point to permission.</b> In those 19 leagues (22,361 homes) the grid is as connected as the walkable leagues' (227 intersections a square mile against 225), and 77% of the parcel land is zoned single-family, against 46%. Shops on corners by right is the repair that needs no new streets. <span class="reading">Reading: that's the shape of the Ghent Streets argument, and whether it carries to these leagues is a question for the campaign, not a finding here.</span></li>
+<li><b>Where the shops are near but the streets don't connect, they point to connections.</b> In those 19 leagues (19,306 homes) the shops are close as the crow flies (59% of homes within a quarter-mile walk), but reach is 44% against 62%. Paths and crossings through the superblocks and across the arterials would put them within a walk.</li>
+<li><b>Most of the shops are seas. Start where the most homes have them as their nearest shops.</b> <span id="next4"></span></li>
+<li><b>Slow the streets through the seas.</b> The nodes with the fewest rooms have the most fast streets, and fast streets are where Study 3 found a third of the city's pedestrian crashes. Ten people on foot were killed on the ground of three nodes along North Military Highway by Military Circle in ten years. A crossing or a slower posting at a node serves both the walk and the room.</li>
+<li><b>Leave the money claim at the form.</b> Places with both halves are worth more per acre and need less pipe per home. That's a cross-section, not a forecast for a repair.</li>
+<li><b>Next to measure:</b> walkers counted at the crossings into the seas (Study 3's barrier test needs counts, not commuter samples), the hours shops are open, and a before and after wherever a by-right change or a new crossing goes in.</li>
+</ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Data and method</h2>
+<p class="note">Leagues: the 91 civic leagues with 200 or more homes and a measurable street network (Braywood Manor has no intersection of its own), from Studies 1 to 4's league tables. Tracts: Study 3's 77 with 200 or more homes. Nodes: LEHD LODES 2023 workplace jobs in retail and accommodation and food (Study 1's shop blocks), 2020 census block outlines from TIGERweb, the city's parking, building, street and zoning layers, the assessor's 2025 values, and the city's crash file. Study 4's isovists are used on each node's ground: rays every degree to 300 ft from open ground on a 10-ft grid, enclosed when half of them meet a building within 100 ft. Corners are found where the named streets cross: Colley Avenue and 21st Street, Granby Street and Little Creek Road, Military Highway and Virginia Beach Boulevard, and Granby Street and City Hall Avenue. Code: <code>data/scripts/analyze_city.py</code> and <code>build_city.py</code>, with <code>fetch_blocks.py</code> for the block outlines.</p>
+</div></section>
+
+<div class="tip" id="tip"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pct=v=>v==null?'–':Math.round(v*100)+'%';
+const ft=v=>v==null?'–':Math.round(v).toLocaleString()+' ft';
+const usd=v=>v==null||v<=0?'–':'$'+(v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1e3)+'k');
+const num=v=>v==null?'–':Math.round(v).toLocaleString();
+const r2=v=>(v<0?'−':'')+Math.abs(v).toFixed(2);
+const KINDS=[['both','Both','var(--k-both)'],['streets, no shops','Streets, no shops','var(--k-streets)'],['shops, few streets','Shops, few streets','var(--k-shops)'],['neither','Neither','var(--k-neither)']];
+const KC=Object.fromEntries(KINDS.map(k=>[k[0],k[2]]));
+const KL=Object.fromEntries(KINDS.map(k=>[k[0],k[1]]));
+const tip=document.getElementById('tip');
+function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';const b=document.body.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.pageX+14,y=ev.pageY+14;if(x+w>window.scrollX+innerWidth-8)x=ev.pageX-w-14;if(y+h>window.scrollY+innerHeight-8)y=ev.pageY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.display='none'}
+function hover(node,html,peers){const on=ev=>{showTip(ev,html);(peers?peers():[node]).forEach(n=>n.classList.add('on'))},off=()=>{hideTip();(peers?peers():[node]).forEach(n=>n.classList.remove('on'))};node.addEventListener('pointerenter',on);node.addEventListener('pointermove',ev=>showTip(ev,html));node.addEventListener('pointerleave',off);node.addEventListener('click',on)}
+const leagueTip=r=>`<b>${r.n}</b>${KL[r.kind]} · ${r.era||'era not set'}<br>${num(r.homes)} homes<br>streets ${r2(r.streets)} · shops ${r2(r.shops)}<br>walk to shops ${ft(r.walk)} · within ¼ mile ${pct(r.q)}<br>reach ${pct(r.reach)} · ${num(r.ints)} intersections/sq mi<br>parking ${pct(r.park)} · ${usd(r.vpa)}/acre`;
+const encl=n=>n.commercial_enclosed??n.enclosed;
+const ROOM=[[0.08,'var(--q2)','under 8%'],[0.15,'var(--q3)','8–15%'],[0.25,'var(--q4)','15–25%'],[9,'var(--q5)','25% or more']];
+const roomC=v=>ROOM.find(r=>v<r[0])[1];
+const nodeName=n=>n.name+(n.street?' · '+n.street:'');
+const nodeTip=n=>`<b>${n.name}</b>${n.street||''}${n.reference?'<br><i>Study 4’s corner</i>':''}<br>${num(n.shop_jobs)} shop jobs · ${n.blocks} block${n.blocks>1?'s':''}<br>parking ${pct(n.parking_share)} of the ground · lot a car sits in ${n.lot_a_car_sits_in_acres.toFixed(1)} acres<br>shops' ground a room ${pct(encl(n))} · all ground ${pct(n.enclosed)}<br>fast streets ${pct(n.fast_share)} · ${usd(n.value_per_acre)}/acre<br>pedestrians killed ${n.ped_killed}, hurt ${n.ped_injured} (2016–25)<br>homes within 10 min ${num(n.homes_10min)} · nearest for ${num(n.homes_nearest)}`;
+
+fetch('city.json').then(r=>r.json()).then(D=>{
+  const L=D.leagues.filter(r=>r.kind), A=D.axes, N=D.nodes;
+  const byName={};
+  // key
+  document.getElementById('kkey').innerHTML=KINDS.map(k=>`<span><i style="background:${k[2]}"></i>${k[1]}</span>`).join('');
+  // scatter of leagues
+  {const W=600,H=520,m={l:34,r:12,t:12,b:28};const xs=L.map(r=>r.streets),ys=L.map(r=>r.shops);
+   const x0=Math.min(...xs)-.15,x1=Math.max(...xs)+.15,y0=Math.min(...ys)-.15,y1=Math.max(...ys)+.15;
+   const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+   const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Civic leagues by connected streets (across) and shops within a walk (up)'},document.getElementById('sc'));
+   for(let v=-1.5;v<=1.5;v+=.5){el('line',{class:'grid',x1:X(v),x2:X(v),y1:m.t,y2:H-m.b},s);el('line',{class:'grid',x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},s);
+     el('text',{class:'tick',x:X(v),y:H-8,'text-anchor':'middle'},s).textContent=v.toFixed(1);el('text',{class:'tick',x:m.l-6,y:Y(v)+4,'text-anchor':'end'},s).textContent=v.toFixed(1)}
+   el('line',{class:'zero',x1:X(0),x2:X(0),y1:m.t,y2:H-m.b},s);el('line',{class:'zero',x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0)},s);
+   [['both',W-m.r-6,m.t+14,'end'],['streets, no shops',W-m.r-6,H-m.b-8,'end'],['shops, few streets',m.l+6,m.t+14,'start'],['neither',m.l+6,H-m.b-8,'start']].forEach(([k,x,y,a])=>{el('text',{class:'ql',x,y,'text-anchor':a},s).textContent=KL[k]});
+   [...L].sort((a,b)=>b.homes-a.homes).forEach(r=>{const c=el('circle',{class:'pt',cx:X(r.streets),cy:Y(r.shops),r:Math.max(3,Math.sqrt(r.homes)/7),fill:KC[r.kind],'fill-opacity':.85},s);(byName[r.n]=byName[r.n]||[]).push(c);hover(c,leagueTip(r),()=>byName[r.n])});
+   const lab={'Ghent Neighborhood League':['Ghent',-9,18,'end'],'Downtown Norfolk Civic League':['Downtown',-9,-6,'end'],'Wards Corner':['Wards Corner',8,4,'start'],'Northside':['Northside',8,4,'start'],'Bayview':['Bayview',8,12,'start'],'East Ocean View':['East Ocean View',-8,-6,'end'],'Poplar Hall':['Poplar Hall',8,4,'start'],'Willoughby':['Willoughby',-8,-6,'end'],'Talbot Park':['Talbot Park',8,4,'start']};
+   L.forEach(r=>{const l=lab[r.n];if(l)el('text',{class:'pl',x:X(r.streets)+l[1],y:Y(r.shops)+l[2],'text-anchor':l[3]},s).textContent=l[0]})}
+  // league map
+  {const s=el('svg',{viewBox:`0 0 ${D.w} ${D.h}`,role:'img','aria-label':'Map of Norfolk civic leagues coloured by kind'},document.getElementById('m1'));
+   D.leagues.forEach(r=>{if(!r.kind){el('path',{class:'ol',d:r.d},s);return}const p=el('path',{class:'lg',d:r.d,fill:KC[r.kind]},s);(byName[r.n]=byName[r.n]||[]).push(p);hover(p,leagueTip(r),()=>byName[r.n])});
+   const cl={"Ghent's corner":'Ghent',"Wards Corner":'Wards Corner',"Military Circle":'Military Circle',"Granby Street downtown":'Downtown'};
+   Object.entries(D.corners).forEach(([k,[x,y]])=>{el('circle',{cx:x,cy:y,r:10,fill:'var(--ink)',stroke:'var(--bg)','stroke-width':4,'pointer-events':'none'},s);el('text',{class:'pl',x:x+16,y:y+13},s).textContent=cl[k]||k})}
+  // kinds table
+  {const K=Object.fromEntries(A.kinds.map(k=>[k.kind,k]));const rows=[['Leagues',k=>k.leagues,num],['Homes',k=>k.homes,num],['Median walk to shops',k=>k.median_walk_to_shops_ft,ft],['Homes within ¼-mile walk of shops',k=>k.homes_within_quarter_mile,pct],['Reach',k=>k.reach,pct],['Intersections per sq mi',k=>k.intersections_per_sq_mi,num],['Parcel land zoned single-family',k=>k.sf_zoned_share,pct],['Ground in parking',k=>k.parking_share,v=>(v*100).toFixed(1)+'%'],['Taxable value per acre',k=>k.value_per_acre,usd],['Sewer main per home',k=>k.sewer_ft_per_home,ft],['Households without a car',k=>k.no_car_share,pct],['Built 1946–70 (leagues)',k=>(k.eras['1946–70']||0),num]];
+   document.getElementById('ktab').innerHTML='<tr><th></th>'+KINDS.map(k=>`<th><span class="sw" style="background:${k[2]}"></span>${k[1]}</th>`).join('')+'</tr>'+rows.map(([lab,f,fmt])=>`<tr><td class="lab">${lab}</td>${KINDS.map(k=>`<td>${fmt(f(K[k[0]]))}</td>`).join('')}</tr>`).join('')}
+  // kinds cards
+  {const K=Object.fromEntries(A.kinds.map(k=>[k.kind,k]));
+   const top=k=>L.filter(r=>r.kind===k).sort((a,b)=>b.homes-a.homes).slice(0,5).map(r=>r.n).join(', ');
+   const txt={
+    'both':[`The walkable kind, and the most valuable per acre. It isn't only old Norfolk: of these ${K['both'].leagues} leagues, ${K['both'].eras['pre-1930']||0} were built before 1930 and ${K['both'].eras['1946–70']||0} in 1946–70.`,`Keep what works: the corner shops, the short blocks, the rooms. Several sit just past the middle line on one score (Wards Corner's shops score is 0.01, Ocean View's 0.09), so "both" means above the city's middle, not Ghent.`],
+    'streets, no shops':[`The grid is there (${num(K['streets, no shops'].intersections_per_sq_mi)} intersections a square mile, reach ${pct(K['streets, no shops'].reach)}), but the median home walks ${ft(K['streets, no shops'].median_walk_to_shops_ft)} to the nearest shops, and ${pct(K['streets, no shops'].sf_zoned_share)} of the parcel land is zoned single-family. The least parking of any kind (${(K['streets, no shops'].parking_share*100).toFixed(1)}% of the ground).`,`Permission: shops and work on the corners of streets that already connect.`],
+    'shops, few streets':[`The shops are close as the crow flies (median walk ${ft(K['shops, few streets'].median_walk_to_shops_ft)}, ${pct(K['shops, few streets'].homes_within_quarter_mile)} within a quarter-mile walk) but the streets don't connect (${num(K['shops, few streets'].intersections_per_sq_mi)} intersections, reach ${pct(K['shops, few streets'].reach)}). This kind and the walkable one have the most ground in parking (${(K['shops, few streets'].parking_share*100).toFixed(1)}% and ${(K['both'].parking_share*100).toFixed(1)}%): across leagues, parking rides with shops (${r2(A.parking_vs_shops)}), not with streets.`,`Connections: paths and crossings through the superblocks and across the arterials, and rooms where the parking is.`],
+    'neither':[`The median home walks ${ft(K['neither'].median_walk_to_shops_ft)} to the nearest shops along streets that keep ${pct(K['neither'].reach)} of what a straight line would. ${K['neither'].eras['1946–70']||0} of the ${K['neither'].leagues} were built in 1946–70; ${pct(K['neither'].sf_zoned_share)} of the land is zoned single-family, and each home takes ${ft(K['neither'].sewer_ft_per_home)} of sewer main, the most of any kind.`,`Both repairs, and the longest wait. Start at the edge nearest a shop node, where one connection or one corner gets the most homes within a walk.`]};
+   document.getElementById('kinds').innerHTML=['shops, few streets','both','neither','streets, no shops'].map(k=>`<div><h3><span class="sw" style="background:${KC[k]}"></span>${KL[k]}</h3><p class="n">${K[k].leagues} leagues · ${num(K[k].homes)} homes · largest: ${top(k)}</p><p>${txt[k][0]}</p><p class="fix"><b>Repair:</b> ${txt[k][1]}</p></div>`).join('')}
+  // behaviour
+  {const B=A.behaviour;document.getElementById('bn').textContent=A.tracts;
+   const row=(lab,b)=>`<tr><td class="lab">${lab}</td><td>${r2(b.reach)}</td><td>${r2(b.jobs)}</td><td>${r2(b.reach_with_jobs_fixed)}</td><td>${r2(b.jobs_with_reach_fixed)}</td></tr>`;
+   document.getElementById('btab').innerHTML='<tr><th>Behaviour, by tract</th><th>Reach</th><th>Jobs within a 20-minute walk</th><th>Reach, jobs held fixed</th><th>Jobs, reach held fixed</th></tr>'+row('Walking to work, from a household with a car',B.choice_walk)+row('Scooter and e-bike trips of a mile or less, per resident',B.lime_1mi_per_res)}
+  // nodes
+  const M=D.nodes_meta;document.getElementById('nshare').textContent=pct(M.shop_jobs_in_nodes/M.shop_jobs_city)+` (${num(M.shop_jobs_in_nodes)} of ${num(M.shop_jobs_city)})`;
+  document.getElementById('nkey').innerHTML=ROOM.map(r=>`<span><i style="background:${r[1]}"></i>${r[2]}</span>`).join('');
+  const byNode={};
+  {const s=el('svg',{viewBox:`0 0 ${D.w} ${D.h}`,role:'img','aria-label':'Map of Norfolk shop nodes'},document.getElementById('m2'));
+   D.leagues.forEach(r=>el('path',{d:r.d,fill:'var(--none)',stroke:'var(--soft)','stroke-width':1.5},s));
+   [...N].sort((a,b)=>b.shop_jobs-a.shop_jobs).forEach(n=>{const c=el('circle',{class:'nd',cx:n.xy[0],cy:n.xy[1],r:Math.sqrt(n.shop_jobs)*1.15,fill:roomC(encl(n))},s);(byNode[n.node]=byNode[n.node]||[]).push(c);hover(c,nodeTip(n),()=>byNode[n.node])});
+   const lab={"Ghent's corner":['Ghent’s corner',-1],"Granby Street downtown":['Downtown',1],"Wards Corner":['Wards Corner',1],"Military Circle":['Military Circle',1]};
+   N.filter(n=>n.reference).forEach(n=>{const l=lab[n.reference]||[n.reference,1];const rr=Math.sqrt(n.shop_jobs)*1.15+10;el('text',{class:'pl',x:n.xy[0]+l[1]*rr,y:n.xy[1]+13,'text-anchor':l[1]>0?'start':'end'},s).textContent=l[0]})}
+  {const W=600,H=440,m={l:40,r:12,t:12,b:28};const X=v=>m.l+v/.6*(W-m.l-m.r),Y=v=>H-m.b-v/.55*(H-m.t-m.b);
+   const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Shop nodes by share of ground in parking (across) and share of shops’ ground that is a room (up)'},document.getElementById('sc2'));
+   for(let v=0;v<=.6001;v+=.1){el('line',{class:'grid',x1:X(v),x2:X(v),y1:m.t,y2:H-m.b},s);el('text',{class:'tick',x:X(v),y:H-8,'text-anchor':'middle'},s).textContent=Math.round(v*100)+'%'}
+   for(let v=0;v<=.5001;v+=.1){el('line',{class:'grid',x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},s);el('text',{class:'tick',x:m.l-6,y:Y(v)+4,'text-anchor':'end'},s).textContent=Math.round(v*100)+'%'}
+   el('text',{class:'ql',x:m.l+6,y:m.t+14},s).textContent='more of the shops’ ground a room ↑';
+   [...N].sort((a,b)=>b.shop_jobs-a.shop_jobs).forEach(n=>{const c=el('circle',{class:'pt',cx:X(n.parking_share),cy:Y(encl(n)),r:Math.max(3.5,Math.sqrt(n.shop_jobs)/3.2),fill:(n.fast_share??0)>=1/3?'var(--fast)':'var(--k-neither)','fill-opacity':.85},s);(byNode[n.node]=byNode[n.node]||[]).push(c);hover(c,nodeTip(n),()=>byNode[n.node])});
+   const lab={"Ghent's corner":['Ghent’s corner',10,4,'start'],"Granby Street downtown":['Downtown',-10,4,'end'],"Wards Corner":['Wards Corner',8,-6,'start'],"Military Circle":['Military Circle',-8,-8,'end']};
+   N.filter(n=>n.reference).forEach(n=>{const l=lab[n.reference];el('text',{class:'pl',x:X(n.parking_share)+l[1],y:Y(encl(n))+l[2],'text-anchor':l[3]},s).textContent=l[0]})}
+  // node prose (computed, so it follows the table)
+  {const g=N.find(n=>n.reference==="Ghent's corner"),wc=N.find(n=>n.reference==='Wards Corner'),mc=N.find(n=>n.reference==='Military Circle'),dt=N.find(n=>n.reference==='Granby Street downtown');
+   const sea=N.filter(n=>encl(n)<.15),jobs=N.reduce((a,n)=>a+n.shop_jobs,0),sj=sea.reduce((a,n)=>a+n.shop_jobs,0),sh=sea.reduce((a,n)=>a+n.homes_nearest,0);
+   const med=a=>{const s=[...a].sort((x,y)=>x-y),k=s.length;return k%2?s[(k-1)/2]:(s[k/2-1]+s[k/2])/2};
+   const rk=(a,b)=>{const rank=v=>{const o=v.map((x,i)=>[x,i]).sort((p,q)=>p[0]-q[0]),r=Array(v.length);let i=0;while(i<o.length){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2;i=j+1}return r};const x=rank(a),y=rank(b),mx=x.reduce((p,q)=>p+q,0)/x.length,my=y.reduce((p,q)=>p+q,0)/y.length;let sxy=0,sxx=0,syy=0;x.forEach((v,i)=>{sxy+=(v-mx)*(y[i]-my);sxx+=(v-mx)**2;syy+=(y[i]-my)**2});return sxy/Math.sqrt(sxx*syy)};
+   const F=N.filter(n=>n.fast_share!=null);
+   document.getElementById('np').textContent=`Ghent's corner walls in ${pct(encl(g))} of its shops' ground and downtown ${pct(encl(dt))}; Wards Corner's node ${pct(encl(wc))} and Military Circle's ${pct(encl(mc))}. ${sea.length} of the 48 nodes wall in under 15%, half of Ghent's corner or less. They hold ${pct(sj/jobs)} of the shop jobs in nodes and are the nearest shops within a walk for ${num(sh)} homes. Parking and rooms rank against each other (${r2(rk(N.map(n=>n.parking_share),N.map(encl)))}) but not in lockstep: some nodes, such as the outlet stores off Northampton Boulevard and the airport, have little parking and no rooms either.`;
+   document.getElementById('nfast').textContent=`Across the nodes, the share of the street length posted 35 mph or more ranks against how much of the shops' ground is a room at ${r2(rk(F.map(n=>n.fast_share),F.map(encl)))}: the fewer the rooms, the faster the streets. In the nodes walling in under 15%, the median node has ${pct(med(sea.filter(n=>n.fast_share!=null).map(n=>n.fast_share)))} of its streets fast; in the rest, ${pct(med(N.filter(n=>encl(n)>=.15&&n.fast_share!=null).map(n=>n.fast_share)))}. Ghent's corner has ${pct(g.fast_share)}, Military Circle's corner ${pct(mc.fast_share)}.`;
+   const st=sea.sort((a,b)=>b.homes_nearest-a.homes_nearest).slice(0,10);
+   document.getElementById('seatab').innerHTML='<tr><th>Node</th><th>Nearest shops for, homes</th><th>Shop jobs</th><th>Parking</th><th>Shops’ ground a room</th><th>Fast streets</th></tr>'+st.map(n=>`<tr><td class="lab">${n.name}<small>${n.street||''}</small></td><td>${num(n.homes_nearest)}</td><td>${num(n.shop_jobs)}</td><td>${pct(n.parking_share)}</td><td>${pct(encl(n))}</td><td>${pct(n.fast_share)}</td></tr>`).join('');
+   document.getElementById('next4').textContent=`${sea.length} of the 48 nodes wall in under half as much of their shops' ground as Ghent's corner. The ones that are the nearest shops for the most homes are ${st.slice(0,5).map(n=>n.name+' ('+n.street+')').join(', ')}. Turning parking edges into fronts and lots into rooms there reaches the most people per node.`;
+   // money
+   const T=L.filter(r=>r.vpa>0),K=Object.fromEntries(A.kinds.map(k=>[k.kind,k]));
+   document.getElementById('v1').textContent=r2(A.value_vs_streets);document.getElementById('v2').textContent=r2(A.value_vs_shops);
+   document.getElementById('v3').textContent=usd(K['both'].value_per_acre);document.getElementById('v4').textContent=usd(K['neither'].value_per_acre);
+   document.getElementById('v5').textContent=`from ${ft(K['both'].sewer_ft_per_home)} in the median league with both to ${ft(K['neither'].sewer_ft_per_home)} in the one with neither (${ft(K['streets, no shops'].sewer_ft_per_home)} and ${ft(K['shops, few streets'].sewer_ft_per_home)} between)`;
+   const V=N.filter(n=>n.value_per_acre>1e5);document.getElementById('v6').textContent=r2(rk(V.map(n=>n.value_per_acre),V.map(encl)))+` (${V.length} nodes; the airport and public housing left out)`}
+  // all nodes table
+  document.getElementById('ntab').innerHTML='<tr><th>Node</th><th>Shop jobs</th><th>Ground, acres</th><th>Parking</th><th>Lot a car sits in, acres</th><th>Shops’ ground a room</th><th>All ground a room</th><th>Parking to building</th><th>Fast streets</th><th>Value per acre</th><th>Pedestrians killed / hurt</th><th>Homes within 10 min</th><th>Nearest for, homes</th></tr>'+N.map(n=>`<tr${n.reference?' class="hi"':''}><td class="lab">${n.name}<small>${n.street||''}${n.reference?' · Study 4’s corner':''}</small></td><td>${num(n.shop_jobs)}</td><td>${num(n.land_acres)}</td><td>${pct(n.parking_share)}</td><td>${n.lot_a_car_sits_in_acres.toFixed(1)}</td><td>${pct(n.commercial_enclosed)}</td><td>${pct(n.enclosed)}</td><td>${ft(n.parking_to_building_ft)}</td><td>${pct(n.fast_share)}</td><td>${usd(n.value_per_acre)}</td><td>${n.ped_killed} / ${n.ped_injured}</td><td>${num(n.homes_10min)}</td><td>${num(n.homes_nearest)}</td></tr>`).join('');
+});
+</script>
+</body>
+</html>
