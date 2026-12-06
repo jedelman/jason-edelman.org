@@ -5,7 +5,7 @@ streets was a warmup." It grew out of the Hampton Roads transit model's finding,
 faster transit."
 
 Not yet published on jason-edelman.org: this folder isn't in `scripts/build.mjs`, and nothing here is public copy
-until Jason has read it. `walkgraph.py` builds the walk graph all three studies share.
+until Jason has read it. `walkgraph.py` builds the walk graph all the studies share; `city/` puts them together.
 
 ## The direction (Jason, 2026-12-03)
 
@@ -213,6 +213,46 @@ the question"), then what each home is turned toward, priced (his "exposure in t
 - Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
   Colonial Place's enclosure goes from 39% to 57%; Ghent's largest room holds.
 
+## The rest of the city: what the four add up to (draft)
+
+Jason, 2026-12-06: "can we put all this research together? What conclusions can we draw for the rest of the city?"
+Page: `city/index.html` (reads `city.json`). The claim: a walk needs streets that connect, shops at the end of them,
+and rooms rather than seas between; the studies each found one missing somewhere, and across the city they come
+apart.
+
+- **Two scores per civic league** (91 with 200+ homes and a street network): connected streets (intersections per sq
+  mi, reach, meshedness, minus dead-end share) and shops within a walk (walk to shops, share within a quarter-mile,
+  jobs within a half-mile), each the mean of rank scores, so zero is the middle league, not a grade. Within each
+  score the measures agree (Spearman 0.40, 0.66); the two scores, 0.25. Parking rides with shops (0.64), not streets
+  (0.04). Value per acre with streets 0.44, shops 0.40 (tax-exempt public housing out).
+
+| Kind | Leagues | Homes | Walk to shops | Within ¼ mile | Reach | Intersections/sq mi | Zoned single-family | Value/acre |
+|---|---|---|---|---|---|---|---|---|
+| both | 28 | 31,057 | 1,202 ft | 60% | 62% | 225 | 46% | $1.42M |
+| streets, no shops | 19 | 22,361 | 2,458 ft | 19% | 57% | 227 | 77% | $1.01M |
+| shops, few streets | 19 | 19,306 | 1,230 ft | 59% | 44% | 129 | 54% | $0.92M |
+| neither | 25 | 15,241 | 2,909 ft | 13% | 39% | 120 | 78% | $0.82M |
+
+- **Era doesn't sort them.** Of 53 leagues built 1946–70: 9 both, 10 streets only, 14 shops only, 20 neither; 3 of
+  10 pre-1930 leagues lack at least one half. Wards Corner's league is "both" by a hair (shops score 0.01).
+- **Repairs, as readings:** streets without shops point to permission (corner shops by right; the shape of the Ghent
+  Streets argument, Jason's call whether it carries); shops without streets to connections; neither to both.
+- **Behaviour** (Study 3's 77 tracts, rank partial correlations): jobs within a walk with reach held fixed 0.22
+  (walking to work by choice, at the edge of chance) and 0.48 (scooter trips of a mile or less); reach with jobs held
+  fixed 0.10 and 0.33. Shops are the stronger lever; streets add most to the shortest trips.
+- **48 commercial nodes**: blocks with 5+ retail and food jobs linked within 660 ft (centre to centre), groups of 100+
+  shop jobs; ground = the census blocks (TIGERweb outlines) plus 330 ft, less water. They hold 16,271 of the city's
+  22,015 retail and food jobs. 31 of 48 enclose under 15% of their commercial ground (Ghent's corner 31%, downtown 29%,
+  Wards Corner's node 7%, Military Circle's 4%), hold 55% of the nodes' shop jobs, and are the nearest shops within a
+  ten-minute walk for 18,647 homes. Fast-street share against commercial enclosure: −0.70; median fast share 40% in
+  those 31 against 14%. Ten pedestrians killed 2016–2025 on the overlapping ground of three North Military Highway
+  nodes by Military Circle (counted once); no other node more than two. 44% of homes are within a ten-minute walk of a
+  node starting from any corner on the blocks' edges, 33% starting from block centres.
+- First pass used 660-ft circles round block centres for a node's ground: superblocks (Janaf, the malls) lost their
+  arterial edges and read 0% fast. Replaced with block outlines (`fetch_blocks.py`).
+- Limits: cross-section; relative scores; LODES places jobs at the reporting establishment; the planimetric parking
+  layer misses gravel and unmapped lots; crash counts aren't risk.
+
 ## Data
 
 ```
@@ -251,6 +291,9 @@ python3 data/scripts/analyze_intensity.py labels   # the city's layers on the sa
 python3 data/scripts/analyze_intensity.py report   # (~30 s) norfolk_surfaces.json, study-4/surfaces.json, surfaces-*.png
 python3 data/scripts/fetch_naip.py                 # USDA NAIP (20 June 2025) over the three windows, ~1 min: raw/naip/
 python3 data/scripts/analyze_intensity.py naip     # (~3 min) adds "naip" to the surfaces outputs; surfaces-*-photo.jpg, -both.png
+python3 data/scripts/fetch_blocks.py      # 2020 census block outlines (TIGERweb): raw/census_blocks_2020.geojson
+python3 data/scripts/analyze_city.py      # league scores and the 48 shop nodes (~15 min): norfolk_city.json, norfolk_city_nodes.csv
+python3 data/scripts/build_city.py        # city/city.json (league outlines from study-1/leagues.json, nodes in the same frame)
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
@@ -281,3 +324,6 @@ it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postw
 7. After Study 4: ground elevation from the LiDAR (the heights are in, for the three windows), and the flood it
    faces; faces per 100 ft along Study 2's walks; hours of business (a Times Square is defined by time); variety as
    a weight on rooms.
+8. After the synthesis: walkers counted at the crossings into the seas nearest the most homes (Wards Corner, Sewells
+   Point, Meadowbrook, Lamberts Point, Chesapeake Manor), and a before and after wherever a by-right change or a new
+   crossing goes in.
