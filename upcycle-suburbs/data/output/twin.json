@@ -1,0 +1,223 @@
+{
+ "hr": {
+  "name": "Hampton Roads",
+  "people": 1138816,
+  "land_km2": 940.1,
+  "built_km2": 150.0,
+  "homes_built_km2": 119.5,
+  "people_per_land_km2": 1211,
+  "homes_footprint_per_resident_m2": 105.0,
+  "classes": {
+   "water": {
+    "km2": 632.1,
+    "people": 2577
+   },
+   "open": {
+    "km2": 246.0,
+    "people": 11482
+   },
+   "residential": {
+    "km2": 524.8,
+    "people": 1047722
+   },
+   "mixed": {
+    "km2": 4.0,
+    "people": 7108
+   },
+   "commercial": {
+    "km2": 26.3,
+    "people": 13427
+   },
+   "industrial": {
+    "km2": 88.0,
+    "people": 29000
+   },
+   "military": {
+    "km2": 62.9,
+    "people": 27500
+   }
+  },
+  "people_per_lived_km2": 1995,
+  "weighted_density": 2057,
+  "within_500m": {
+   "any_stop": 0.575,
+   "frequent_stop": 0.085,
+   "frequent_rail": 0.011,
+   "food_shop": 0.375,
+   "both": 0.059,
+   "any_stop_and_food": 0.312
+  },
+  "within_500m_people": {
+   "any_stop": 654381,
+   "frequent_stop": 96847,
+   "frequent_rail": 12893,
+   "food_shop": 427164,
+   "both": 67153,
+   "any_stop_and_food": 355141
+  },
+  "land_open_share": 0.253,
+  "pois": {
+   "shop": 2556,
+   "eat": 2021,
+   "food": 594,
+   "service": 562,
+   "office": 553
+  },
+  "stops": {
+   "with_am_service": 2317,
+   "frequent": 261
+  },
+  "census_check": {
+   "units": 849,
+   "units_inside": 789,
+   "ghs": 1026915,
+   "official": 1031583,
+   "corr": 0.509,
+   "ratio_q": [
+    0.68,
+    0.86,
+    1.0,
+    1.21,
+    1.48
+   ],
+   "worst": [
+    {
+     "unit": "517100038001",
+     "ghs": 15029.0,
+     "official": 199.0
+    },
+    {
+     "unit": "517100038002",
+     "ghs": 4009.0,
+     "official": 1409.0
+    },
+    {
+     "unit": "517109801001",
+     "ghs": 2050.0,
+     "official": 0.0
+    }
+   ],
+   "people_moved": 133270,
+   "people_before": 1125925,
+   "people_after": 1138816,
+   "uncovered": 21235
+  },
+  "poi_check": {
+   "retail": {
+    "jobs": 53797,
+    "share_within_150m": 0.705,
+    "share_within_300m": 0.887
+   },
+   "food_and_lodging": {
+    "jobs": 48881,
+    "share_within_150m": 0.694,
+    "share_within_300m": 0.856
+   },
+   "matched_blocks": 5729
+  }
+ },
+ "bcn": {
+  "name": "Barcelona",
+  "people": 4304923,
+  "land_km2": 1176.3,
+  "built_km2": 148.7,
+  "homes_built_km2": 99.8,
+  "people_per_land_km2": 3660,
+  "homes_footprint_per_resident_m2": 23.2,
+  "classes": {
+   "water": {
+    "km2": 402.9,
+    "people": 574
+   },
+   "open": {
+    "km2": 645.0,
+    "people": 24074
+   },
+   "residential": {
+    "km2": 385.8,
+    "people": 2955652
+   },
+   "mixed": {
+    "km2": 42.4,
+    "people": 1127331
+   },
+   "commercial": {
+    "km2": 7.3,
+    "people": 17706
+   },
+   "industrial": {
+    "km2": 100.2,
+    "people": 178350
+   },
+   "military": {
+    "km2": 0.3,
+    "people": 1237
+   }
+  },
+  "people_per_lived_km2": 9534,
+  "weighted_density": 17721,
+  "within_500m": {
+   "any_stop": 0.768,
+   "frequent_stop": 0.698,
+   "frequent_rail": 0.544,
+   "food_shop": 0.839,
+   "both": 0.656,
+   "any_stop_and_food": 0.695
+  },
+  "within_500m_people": {
+   "any_stop": 3307650,
+   "frequent_stop": 3003084,
+   "frequent_rail": 2340502,
+   "food_shop": 3611099,
+   "both": 2825096,
+   "any_stop_and_food": 2991878
+  },
+  "land_open_share": 0.546,
+  "pois": {
+   "eat": 11906,
+   "shop": 11591,
+   "food": 5394,
+   "service": 3849,
+   "office": 3802
+  },
+  "stops": {
+   "with_am_service": 5706,
+   "frequent": 3354
+  },
+  "census_check": {
+   "units": 88,
+   "units_inside": 62,
+   "ghs": 4267562,
+   "official": 3875819,
+   "corr": 1.0,
+   "ratio_q": [
+    1.05,
+    1.08,
+    1.1,
+    1.12,
+    1.14
+   ],
+   "worst": [
+    {
+     "unit": "Barcelona",
+     "ghs": 1838327.0,
+     "official": 1664182.0
+    },
+    {
+     "unit": "Badalona",
+     "ghs": 254312.0,
+     "official": 223166.0
+    },
+    {
+     "unit": "Sabadell",
+     "ghs": 237570.0,
+     "official": 216520.0
+    }
+   ],
+   "people_moved": 214148,
+   "people_before": 4732960,
+   "people_after": 4304923,
+   "uncovered": 8923
+  }
+ }
+}

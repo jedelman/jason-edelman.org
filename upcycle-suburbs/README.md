@@ -525,6 +525,39 @@ without public funding. Let's hit it with that lens, and see where it moves." Pa
   civilians, and no uniformed military, so bases are places here, not payrolls; Mapping Inequality's spatial data is
   CC BY-NC, the scans and descriptions public domain.
 
+## Side by side: Hampton Roads and Barcelona (draft)
+
+Jason, 2026-12-07: "What I'm trying to figure out is what it's going to take for this region to be car free. It's a
+similar geography to Barcelona but with more coast and water, which should point to MORE density, not less!!" Then:
+"It would be amazing to see a side by side dot map with people AND transit, with the ground color being classed into
+industrial, retail/commercial, residential, and mixed. Car free means no household needing one." Page:
+`side-by-side/`.
+
+- **The frames.** 44 × 36 km each, on one 100 m grid at the same scale: Hampton Roads centred on Norfolk, Barcelona
+  from Castelldefels to Badalona and inland to Terrassa and Sabadell.
+- **Modelled, the people** (GHS-POP 2020, rescaled to the ACS 2019–23 by block group and the INE's 2020 counts by
+  municipality). 1,138,816 against 4,304,923. On 940 km² of land against 1,176: Hampton Roads has less land in its
+  frame, because more of it is water. Residents per km² of lived-in ground (residential and mixed): 1,995 against
+  9,534. Around the average resident: 2,057 against 17,721 per km².
+- **Modelled, the ground** (GHS-BUILT-S and -NRES 2020, OSM shops, industrial and military land). Building footprint
+  150 km² against 149, under homes 120 against 100, so 105 m² of ground under homes per resident against 23. Mixed
+  ground (homes with two or more shops or places to eat in the same 100 m square): 4 km² holding 7,108 people, against
+  42 km² holding 1,127,331. Hampton Roads leaves 25% of its land open; Barcelona 55%.
+- **Measured, the car-free test** (straight lines, 500 m; GTFS 7:00–9:00, a stop is frequent if one route leaves it
+  8+ times each way; OSM food shops). Within 500 m of any stop: 57.5% against 76.8%. A frequent stop: 8.5% against
+  69.8%. Frequent rail, metro or tram: 1.1% against 54.4%. A food shop: 37.5% against 83.9%. Both a frequent stop and
+  a food shop: 5.9% (67,153 people) against 65.6% (2,825,096). If every HRT route ran every 15 minutes on the stops it
+  has, the frequent-stop share would be 57.5% and both 31.2%: frequency first, then shops, then the people a shop
+  needs.
+- **Checked.** GHS-POP's block-group pattern in Hampton Roads correlates with the ACS at only 0.51 (one Norfolk block
+  group 15,029 against 199), hence the rescale; 133,270 people moved. In Catalonia it runs 8–12% high in the middle
+  half of municipalities. OSM in Hampton Roads: 70% of retail jobs and 69% of food and lodging jobs (LODES 2024) are
+  within 150 m of a mapped shop or place to eat; Barcelona's map isn't checked.
+- Limits: straight lines; the test is a floor (work, school and doctors aren't in it); the ground is read from
+  buildings and mapped shops, not zoning; Barcelona's buses are undercounted (Sabadell's and Terrassa's town buses
+  and the Generalitat's interurban buses are left out); one weekday's timetables (Rodalies and the trams from June,
+  their feeds ending before November); the frames are mine.
+
 ## Data
 
 ```
@@ -584,6 +617,13 @@ python3 data/scripts/fetch_public_work.py # HOLC map and area descriptions, bloc
 python3 data/scripts/analyze_redlining.py # the 1940 map over today's block groups (~10 s): redlining.json
 python3 data/scripts/analyze_public_work.py # BEA, work vs errands, anchors' reach, who works there (~20 s): public_work.json
 python3 data/scripts/build_public_work_page.py # public-work/public-work.json
+pip install rasterio
+python3 data/scripts/fetch_twin.py        # GHSL people, built surface, land; Barcelona's six GTFS feeds; OSM shops,
+                                          #   industrial and military land, place names (tiled; ~1 h on a busy
+                                          #   mirror); Barcelona's municipal boundaries and the INE's 2020 counts
+python3 data/scripts/twin_grid.py         # both frames onto one 100 m grid: raw/twin/grid_*.npz
+python3 data/scripts/twin_transit.py      # morning-peak frequency by route and stop (~15 s): raw/twin/transit_*.json
+python3 data/scripts/analyze_twin.py      # rescale, classify, the car-free test (~2 min): twin.json, side-by-side/twin.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
