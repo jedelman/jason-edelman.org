@@ -29,7 +29,7 @@ Inputs: the 100 m grids (twin_grid.py), the OSM tiles (fetch_twin.py) and the ti
    (any one route every 15 minutes or better each way in the morning peak), within 500 m of a food shop, and both.
    Straight-line 500 m is about a 7 to 9 minute walk on a street grid; more where streets don't connect.
 
-Writes data/output/twin.json (stats) and car-free-hr/twin.json at the repo root (what the page at /car-free-hr/ draws).
+Writes data/output/twin.json (stats) and car-free-hr/twin.json (what the page at /upcycle-suburbs/car-free-hr/ draws).
 
     python3 data/scripts/analyze_twin.py
 """
@@ -53,7 +53,7 @@ HERE = os.path.dirname(__file__)
 RAW = os.path.join(HERE, "../raw")
 TW = os.path.join(RAW, "twin")
 OUT = os.path.join(HERE, "../output")
-PAGE = os.path.join(HERE, "../../../car-free-hr/twin.json")       # the page is served at /car-free-hr/
+PAGE = os.path.join(HERE, "../../car-free-hr/twin.json")          # served at /upcycle-suburbs/car-free-hr/
 CLASSES = ["water", "open", "residential", "mixed", "commercial", "industrial", "military"]
 LIVED, BUILT, DENSE = 5, 500, 50
 FOOD_SHOP = {"supermarket", "convenience", "greengrocer", "grocery", "bakery", "butcher", "deli", "seafood",

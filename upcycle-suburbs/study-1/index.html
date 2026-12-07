@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's a Walk Away</title>
+<meta name="description" content="In Norfolk's postwar subdivisions, the shops are twice as far on foot">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +88,7 @@ q{quotes:"\201C" "\201D"}
 </head>
 <body>
 <section class="band"><div class="wrap">
-<p class="note">Upcycle the Suburbs · Norfolk · draft, 3 December 2026</p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 1 of 11 · Norfolk · <a href="/">Jason Edelman</a> with Claude · 3 December 2026</p>
 <h1>In Norfolk's postwar subdivisions, the shops are twice as far on foot</h1>
 <p class="lede">Jane Jacobs judged a city neighborhood by the mixture of its uses: homes, shops and work close enough together to keep the street in use. Public data can't watch a street, but it can measure the walk. This is every home in Norfolk, the walk along its streets to the nearest cluster of shops, and the jobs within ten minutes on foot. Then what the streets and the pipes under them cost, and who pays.</p>
 <div class="figs" id="figs"></div>
@@ -325,5 +326,7 @@ Promise.all([fetch('leagues.json').then(r=>r.json()),fetch('mixture.json').then(
 }).catch(err=>{$('map').innerHTML='<p class="note">The data files did not load.</p>';console.error(err)});
 }
 </script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><span></span><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../study-2/"><span class="lab">Next →</span>The Walk Itself</a></nav>
 </body>
 </html>

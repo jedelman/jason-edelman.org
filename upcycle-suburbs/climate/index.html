@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drive Less, Walk More</title>
+<meta name="description" content="Where more people live near a shop, households walk more of their shopping: about 99 fewer miles of driving a year for a household a Norfolk corner shop would reach. A car fewer is about 6,100 miles, and the shops don't shed it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +74,7 @@ q{quotes:"\201C" "\201D"}
 </head>
 <body>
 <section class="band"><div class="wrap">
-<p class="note">Upcycle the Suburbs · Drive less, walk more · Norfolk · draft, 7 December 2026 · <a href="/car-free-hr/">Side by side: Hampton Roads and Barcelona</a> · <a href="../cars/">A car fewer</a> · <a href="../public-work/">Redlined, and the work that's public</a> · <a href="../permission/">What permission would buy</a> · <a href="../city/">The rest of the city</a> · <a href="../study-1/">Study 1</a> · <a href="../study-2/">Study 2</a> · <a href="../study-3/">Study 3</a> · <a href="../study-4/">Study 4</a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 7 of 11 · Norfolk · <a href="/">Jason Edelman</a> with Claude · 7 December 2026</p>
 <h1>Where more people live near a shop, households walk more of their shopping: about 99 fewer miles of driving a year for a household a Norfolk corner shop would reach. A car fewer is about 6,100 miles, and the shops don't shed it.</h1>
 <p class="lede">The guess was that households would spend the same but drive less and walk more. Norfolk has no travel diary big enough to test it, so this compares cities: the 52 metros of a million people or more in the 2017 National Household Travel Survey, each measured for how many of its residents live within a five-minute walk of a shop. Then it sizes what the corner shops of <a href="../permission/">what permission would buy</a> would do to driving, walking and carbon dioxide, and holds that against the IPCC's milestones. Every number is marked by what it rests on: <b>measured</b>, <b>modelled</b> from what's measured, or <b>borrowed</b> from a source named. The bigger lever is the car itself, and the shops alone don't move it: <a href="../cars/">A car fewer</a> asks what does.</p>
 <div class="figs">
@@ -310,5 +311,7 @@ fetch('climate.json').then(r=>r.json()).then(D=>{
    document.getElementById('stab').innerHTML='<tr><th></th>'+S.map(s=>`<th>${s.shops} shops</th>`).join('')+'</tr>'+rows.map(([lab,f,hi])=>`<tr${hi?' class="hi"':''}><td class="lab">${lab}</td>${S.map(s=>`<td>${f(s)}</td>`).join('')}</tr>`).join('')+`<tr><td colspan="${S.length+1}" class="note" style="text-align:left;white-space:normal">First figure: the estimate. Below it: the 90% range across 1,000 resampled sets of metros, from the slope alone (the borrowed factors carry no range here). Their driving now: the households reached, at the metro's 25,262 miles a household. CO₂ at 400 g a mile (EPA).</td></tr>`}
 });
 </script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../permission/"><span class="lab">← Before</span>What Permission Would Buy</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../cars/"><span class="lab">Next →</span>A Car Fewer</a></nav>
 </body>
 </html>

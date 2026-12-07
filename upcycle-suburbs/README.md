@@ -4,8 +4,11 @@ Jason, 2026-12-02: "getting econometrics on turning subdevelopments into high de
 streets was a warmup." It grew out of the Hampton Roads transit model's finding, in his words: "Shorter trips not
 faster transit."
 
-Not yet published on jason-edelman.org: this folder isn't in `scripts/build.mjs`, and nothing here is public copy
-until Jason has read it. `walkgraph.py` builds the walk graph all the studies share; `city/` puts them together.
+Served at `/upcycle-suburbs/` as one sub-site (Jason, 2026-12-07: "All these artifacts, all these studies - one
+project. "Upcycle the suburbs". Unsprawl is the capstone. Let's get em all on jason-edelman-org as a sub site.").
+`index.html` is the front door; each study is a folder beside it. `scripts/build.mjs` copies this folder but not
+`data/`, `research/` or this README, so the pipeline and the notes stay in the repo and off the site.
+`walkgraph.py` builds the walk graph all the studies share; `city/` puts them together.
 
 ## The direction (Jason, 2026-12-03)
 
@@ -531,7 +534,7 @@ Jason, 2026-12-07: "What I'm trying to figure out is what it's going to take for
 similar geography to Barcelona but with more coast and water, which should point to MORE density, not less!!" Then:
 "It would be amazing to see a side by side dot map with people AND transit, with the ground color being classed into
 industrial, retail/commercial, residential, and mixed. Car free means no household needing one." Page:
-`car-free-hr/` at the repo root, served at `/car-free-hr/` (Jason, 12-07: "This deserves its own page").
+`car-free-hr/`, served at `/upcycle-suburbs/car-free-hr/` (Jason, 12-07: "This deserves its own page").
 
 - **The frames.** 44 × 36 km each, on one 100 m grid at the same scale: Hampton Roads centred on Norfolk, Barcelona
   from Castelldefels to Badalona and inland to Terrassa and Sabadell.
@@ -561,8 +564,8 @@ industrial, retail/commercial, residential, and mixed. Car free means no househo
 ## Unsprawled: the same people at Barcelona's density (draft)
 
 Jason, 2026-12-07, after part one: "I want to one-two this with a followup that transforms Hampton Roads into
-Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/` at the repo root, served at
-`/unsprawl-hr/`. Script: `data/scripts/unsprawl.py`, whose docstring holds the six rules.
+Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/`, served at
+`/upcycle-suburbs/unsprawl-hr/`. Script: `data/scripts/unsprawl.py`, whose docstring holds the six rules.
 
 - **The rules.** Everyone in the frame moves (1,111,317) except the 27,500 on military land; spread with the
   distribution of residents per square of Barcelona's lived-in ground; only on squares built on today (homes, mixed,
@@ -654,11 +657,11 @@ python3 data/scripts/fetch_twin.py        # GHSL people, built surface, land; Ba
                                           #   mirror); Barcelona's municipal boundaries and the INE's 2020 counts
 python3 data/scripts/twin_grid.py         # both frames onto one 100 m grid: raw/twin/grid_*.npz
 python3 data/scripts/twin_transit.py      # morning-peak frequency by route and stop (~15 s): raw/twin/transit_*.json
-python3 data/scripts/analyze_twin.py      # rescale, classify, the car-free test (~2 min): twin.json, ../car-free-hr/twin.json
+python3 data/scripts/analyze_twin.py      # rescale, classify, the car-free test (~2 min): twin.json, car-free-hr/twin.json
 curl -O https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n37w076/USGS_1_n37w076.tif  # and
                                           #   n37w077, n38w076, n38w077, into raw/twin/dem/ (USGS 3DEP 1")
 python3 data/scripts/unsprawl.py          # the same people at Barcelona's density, the test in steps (~30 s):
-                                          #   unsprawl.json, ../unsprawl-hr/unsprawl.json
+                                          #   unsprawl.json, unsprawl-hr/unsprawl.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redlined, and the Work That's Public</title>
+<meta name="description" content="The blocks graded hazardous in 1940 are the blocks without cars today. Going without a car goes with a fast bus to work, not a shorter trip or a nearby shop. And in no other big metro is so much of the work the public's.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -124,7 +125,7 @@ th .rng{display:block;font-weight:400;font-size:12px}
 </head>
 <body>
 <section class="band"><div class="wrap">
-<p class="note">Upcycle the Suburbs · Redlined, and the work that's public · Hampton Roads · draft, 7 December 2026 · <a href="/car-free-hr/">Side by side: Hampton Roads and Barcelona</a> · <a href="../cars/">A car fewer</a> · <a href="../climate/">Drive less, walk more</a> · <a href="../permission/">What permission would buy</a> · <a href="../city/">The rest of the city</a> · <a href="../study-1/">Study 1</a> · <a href="../study-2/">Study 2</a> · <a href="../study-3/">Study 3</a> · <a href="../study-4/">Study 4</a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 9 of 11 · Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 7 December 2026</p>
 <h1>The blocks graded hazardous in 1940 are the blocks without cars today. Going without a car goes with a fast bus to work, not a shorter trip or a nearby shop. And in no other big metro is so much of the work the public's.</h1>
 <p class="lede">In 1939 and 1940 the Home Owners' Loan Corporation graded the Norfolk harbour, from Newport News to South Norfolk, for lenders, A (best) to D (hazardous). That map is here, with its field reports, laid over today's block groups. Then the transit question, split two ways: the trip to work against the errand, and a shorter trip against a faster bus. Then the region's work, read as a public good: how much of it is government's, where it sits, and who can reach it by bus. Every number is marked by what it rests on: <b>from the forms</b> of 1939–40, <b>measured</b> today, <b>modelled</b> by the bus router, or <b>borrowed</b> from a source named.</p>
 <div class="figs">
@@ -383,5 +384,7 @@ fetch('public-work.json').then(r=>r.json()).then(D=>{
      `<tr><td class="lab">All the region's workers</td><td>–</td>${R.map(r=>`<td>${pct(all[r].all_workers_share)}</td>`).join('')}</tr>`}
 });
 </script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../cars/"><span class="lab">← Before</span>A Car Fewer</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../car-free-hr/"><span class="lab">Next →</span>Side by Side: Hampton Roads and Barcelona</a></nav>
 </body>
 </html>

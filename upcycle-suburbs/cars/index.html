@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A Car Fewer</title>
+<meta name="description" content="In Norfolk, a shop within a walk doesn't go with fewer cars. More homes to the acre and more jobs within reach do. A car a household can drop is worth about 6,100 miles, 2.5 tonnes of CO₂ and $6,500 a year.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -82,7 +83,7 @@ q{quotes:"\201C" "\201D"}
 </head>
 <body>
 <section class="band"><div class="wrap">
-<p class="note">Upcycle the Suburbs · A car fewer · Norfolk · draft, 7 December 2026 · <a href="/car-free-hr/">Side by side: Hampton Roads and Barcelona</a> · <a href="../public-work/">Redlined, and the work that's public</a> · <a href="../climate/">Drive less, walk more</a> · <a href="../permission/">What permission would buy</a> · <a href="../city/">The rest of the city</a> · <a href="../study-1/">Study 1</a> · <a href="../study-2/">Study 2</a> · <a href="../study-3/">Study 3</a> · <a href="../study-4/">Study 4</a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 8 of 11 · Norfolk · <a href="/">Jason Edelman</a> with Claude · 7 December 2026</p>
 <h1>In Norfolk, a shop within a walk doesn't go with fewer cars. More homes to the acre and more jobs within reach do. A car a household can drop is worth about 6,100 miles, 2.5 tonnes of CO₂ and $6,500 a year.</h1>
 <p class="lede">The <a href="../climate/">climate page</a> counted trips. A corner shop within five minutes takes about 99 miles a year off a household's driving in its central case. A car the household no longer owns takes off its miles and its costs together. So this asks two things. What goes with Norfolk's households owning fewer cars, in the city's block groups and across America's 52 largest metros? And what is one car fewer worth? Every number is marked by what it rests on: <b>measured</b>, <b>modelled</b> from what's measured, or <b>borrowed</b> from a source named.</p>
 <div class="figs">
@@ -276,5 +277,7 @@ fetch('cars.json').then(r=>r.json()).then(D=>{
      `<tr><td colspan="5" class="note" style="text-align:left;white-space:normal">Cars fewer: from the block-group slopes with the others held fixed. Each car at the least-driven car's ${num(D.car["Norfolk's metro"].miles)} miles, 400 g of CO₂ a mile (EPA) and $${num(D.worth.one_car.dollars_cex)} a year (CEX 2025). The miles and tonnes are upper bounds, and the cars come from places compared, not from a change watched over time.</td></tr>`}
 });
 </script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../climate/"><span class="lab">← Before</span>Drive Less, Walk More</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../public-work/"><span class="lab">Next →</span>Redlined, and the Work That's Public</a></nav>
 </body>
 </html>

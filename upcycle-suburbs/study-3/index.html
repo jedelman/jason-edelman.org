@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two Maps of Norfolk</title>
+<meta name="description" content="Postwar streets put half the nearby jobs out of a walk. Who walks to work follows the jobs a walk away, except downtown.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -86,7 +87,7 @@ q{quotes:"\201C" "\201D"}
 </head>
 <body>
 <section class="band"><div class="wrap">
-<p class="note">Upcycle the Suburbs · Study 3 · Norfolk · draft, 3 December 2026 · <a href="../study-1/">Study 1: what's a walk away</a> · <a href="../study-2/">Study 2: the walk itself</a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 3 of 11 · Norfolk · <a href="/">Jason Edelman</a> with Claude · 3 December 2026</p>
 <h1>Postwar streets put half the nearby jobs out of a walk. Who walks to work follows the jobs a walk away, except downtown.</h1>
 <p class="lede">Study 2 walked eight streets. This one reads the whole network twice. Once as built: what the streets connect, how far a walk can get, and which streets most walks would have to use. Once as used: where Norfolk's workers go each day (the job records' home-to-work flows, block to block), how they get there (the census asks whether they walk, and whether their household has a car), and where people on foot are hit. And a second witness, counted rather than sampled: 3.4 million trips of a mile or less on the city's shared scooters and e-bikes. Where the two readings agree, the streets explain the walking. Where they don't, something else does.</p>
 <div class="figs" id="figs"></div>
@@ -378,5 +379,7 @@ Promise.all(['topology.json','walkflows.json'].map(u=>fetch(u).then(r=>r.json())
   $('gsize').textContent=`${f0(S.graph.nodes)} corners and ends, ${f0(S.graph.edges)} links`;
 });
 </script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../study-2/"><span class="lab">← Before</span>The Walk Itself</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../study-4/"><span class="lab">Next →</span>The Connectedness of Human Spaces</a></nav>
 </body>
 </html>

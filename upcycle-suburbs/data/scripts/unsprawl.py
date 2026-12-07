@@ -26,7 +26,7 @@ Then the car-free test (a frequent stop and a food shop within 500 m), in steps:
 Each step is run on today's map and on the unsprawled one. Five variants (the dry line on NOAA's Intermediate and High
 curves, sigma 0.4 and 1.5 km, ranking by residents alone) are run too, to see how much the rules move the answer.
 
-Writes data/output/unsprawl.json (stats) and unsprawl-hr/unsprawl.json at the repo root (what the page draws).
+Writes data/output/unsprawl.json (stats) and unsprawl-hr/unsprawl.json (what the page at /upcycle-suburbs/unsprawl-hr/ draws).
 The elevation tiles go in raw/twin/dem/ (USGS 3DEP 1 arc-second; n37w076, n37w077, n38w076, n38w077):
     https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/<tile>/USGS_1_<tile>.tif
 
@@ -48,7 +48,7 @@ import twin
 
 HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, "../output")
-PAGE = os.path.join(HERE, "../../../unsprawl-hr/unsprawl.json")      # the page is served at /unsprawl-hr/
+PAGE = os.path.join(HERE, "../../unsprawl-hr/unsprawl.json")         # served at /upcycle-suburbs/unsprawl-hr/
 DRY_M = round(0.349 + 0.063 + 1.69, 2)                                 # 2.10 m NAVD88
 SIGMA_KM = 0.6
 CLASSES = A.CLASSES + ["given back"]

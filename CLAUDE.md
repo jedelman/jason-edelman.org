@@ -97,6 +97,9 @@ pass to make.
 - ghent-streets: https://jason-edelman.org/ghent-streets/ — source: `ghent-streets/` in this repo (was jedelman/ghent-zoning-reform)
 - qri (ORI): https://jason-edelman.org/qri/ — source: `qri/` in this repo (was jedelman/quantum-resonator-inference)
 - abolish-lawns: https://jason-edelman.org/abolish-lawns/ — source: `abolish-lawns/` in this repo (was jedelman/abolish-lawns)
+- upcycle-suburbs: https://jason-edelman.org/upcycle-suburbs/ — source: `upcycle-suburbs/` in this repo. Eleven studies and a
+  front door (Jason, 12-07: "one project. "Upcycle the suburbs". Unsprawl is the capstone"). Its `data/` pipeline,
+  `research/` notes and README stay off the site (`exclude` in `PROJECTS`); its README holds Jason's direction and how to rerun each study.
 
 ## Monorepo and the incremental build
 Set 2026-11-17 (Jason: "Separate repos are now more of a liability since our context management is tight...
