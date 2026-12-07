@@ -58,6 +58,7 @@ const STATIC = [
   'greenstone',
   'talks',
   'car-free-hr',                       // Hampton Roads and Barcelona, side by side (data from upcycle-suburbs/)
+  'unsprawl-hr',                       // part two: Hampton Roads at Barcelona's density (data from upcycle-suburbs/)
 ];
 
 // Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, after }
