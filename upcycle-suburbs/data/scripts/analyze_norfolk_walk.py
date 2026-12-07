@@ -12,6 +12,10 @@ Jason, next (12-07): "I think it's a question of concentration." Three readings 
     2023 tract gazetteer's land area)?
   - walking: is it concentrated in a few people (the person file's past-week walks)?
 
+And next (12-07): "one armed forces member can change the mood of the whole bar. Two can take over." A mood works on a
+room, not on the people who carry it, so it is tested at the level of a place: do civilian tracts walk to work less
+when the armed forces live within three miles (ACS 2019-23 B08301 and B23025, all tracts in the 52 metros)?
+
 Reads data/raw/nhts17/, data/raw/lodes17/, data/raw/acs/ (fetch_metros.py) and data/output/metros.json
 (analyze_metros.py). Writes data/output/norfolk_walk.json. About 40 s.
 
@@ -23,6 +27,7 @@ import os
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from scipy.spatial import cKDTree
 
 import analyze_metros as am
 
@@ -38,6 +43,10 @@ Z90 = 1.645
 BIG_BLOCK, SMALL_BLOCK = 100, (5, 20)   # shop jobs in a block: a big box or mall block; a corner-shop block
 DENSE = 4000                            # homes per square mile of land: a concentrated tract
 SEED = 2026
+RING_MI = 3                             # the armed forces within this many miles of a tract, its own excluded
+ARMED_BINS = [-1, 0.005, 0.02, 0.05, 1]
+ARMED_LABELS = ["under 0.5%", "0.5-2%", "2-5%", "5% or more"]
+BASE_TRACT = 0.20                       # tracts with more of their adults in the armed forces are bases; dropped
 
 
 def wmean(x, w):
@@ -244,6 +253,68 @@ def concentration(R, P, M):
         spearman_with_walk_share=rho, fits=fits)
 
 
+def acs_tracts(cols_by_table):
+    out = None
+    for t, cols in cols_by_table.items():
+        d = pd.read_csv(os.path.join(RAW, "acs", f"acsdt5y2023-{t}.dat"), sep="|", dtype=str, usecols=["GEO_ID"] + cols)
+        d = d[d.GEO_ID.str.startswith("1400000US")]
+        d = d.set_index(d.GEO_ID.str[-11:]).drop(columns="GEO_ID").apply(pd.to_numeric, errors="coerce")
+        out = d if out is None else out.join(d)
+    gz = pd.read_csv(os.path.join(RAW, "acs", "2023_Gaz_tracts_national.txt"), sep="\t", dtype={"GEOID": str})
+    gz.columns = [c.strip() for c in gz.columns]
+    return out.join(gz.set_index("GEOID")[["ALAND_SQMI", "INTPTLAT", "INTPTLONG"]], how="inner")
+
+
+def military_nearby(M):
+    """Walking to work by civilian tracts, against the armed forces share of the adults within RING_MI miles."""
+    D = am.metro_names()
+    T = acs_tracts({"b08301": ["B08301_E001", "B08301_E019", "B08301_E021"], "b23025": ["B23025_E001", "B23025_E006"],
+                    "b19013": ["B19013_E001"], "b25001": ["B25001_E001"]})
+    T["cbsa"] = T.index.str[:5].map(dict(zip(D.cty, D["CBSA Code"])))
+    T = T[T.cbsa.isin(M.index) & (T.ALAND_SQMI > 0)].copy()
+    T["commuters"] = T.B08301_E001 - T.B08301_E021
+    T["walk"] = T.B08301_E019 / T.commuters
+    T["own_armed"] = T.B23025_E006 / T.B23025_E001
+    T["log_density"] = np.log((T.B25001_E001 / T.ALAND_SQMI).clip(lower=1))
+    T["log_income"] = np.log(T.B19013_E001.where(T.B19013_E001 > 0))
+    T["near_armed"] = np.nan
+    for _, d in T.groupby("cbsa"):
+        lat0 = np.deg2rad(d.INTPTLAT.mean())
+        X = np.c_[d.INTPTLONG * np.cos(lat0) * 69.17, d.INTPTLAT * 69.0]
+        arm, pop = d.B23025_E006.to_numpy(), d.B23025_E001.to_numpy()
+        nb = cKDTree(X).query_ball_point(X, RING_MI)
+        T.loc[d.index, "near_armed"] = [(arm[n].sum() - arm[k]) / max(pop[n].sum() - pop[k], 1) for k, n in enumerate(nb)]
+    S = T[(T.commuters >= 100) & (T.own_armed <= BASE_TRACT) & T.log_income.notna() & T.walk.notna()].copy()
+    S["bin"] = pd.cut(S.near_armed, ARMED_BINS, labels=ARMED_LABELS)
+    bins = pd.get_dummies(S.bin, prefix="near", drop_first=True, dtype=float)
+    S = S.join(bins)
+    ctl = ["own_armed", "log_density", "log_income"]
+
+    def fit(d, label):
+        Z = sm.add_constant(d[list(bins.columns) + ctl].join(pd.get_dummies(d.cbsa, prefix="m", drop_first=True, dtype=float)))
+        f = sm.WLS(d.walk, Z, weights=d.commuters).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(d.cbsa)[0]})
+        return dict(sample=label, tracts=int(len(d)), steps={b.replace("near_", ""): dict(
+            points=round(100 * float(f.params[b]), 2), ci90=[round(100 * float(f.params[b] - Z90 * f.bse[b]), 2),
+                                                             round(100 * float(f.params[b] + Z90 * f.bse[b]), 2)],
+            p=round(float(f.pvalues[b]), 3)) for b in bins.columns})
+
+    base = S[S.bin == ARMED_LABELS[0]]
+    within = {}
+    for c in (NOR, "41740"):
+        d = S[S.cbsa == c]
+        within[M.loc[c, "name"]] = {str(b): dict(tracts=int(len(z)), walk=round(float(np.average(z.walk, weights=z.commuters)), 4))
+                                    for b, z in d.groupby("bin", observed=True)}
+    return dict(ring_miles=RING_MI, base_tract_cutoff=BASE_TRACT, outcome="walked to work, of commuters (B08301)",
+                controls="own tract's armed share, log homes per sq mi, log median household income, metro",
+                walk_under_half_percent=round(float(np.average(base.walk, weights=base.commuters)), 4),
+                fits=[fit(S, "all 52 metros"), fit(S[~S.cbsa.isin([NOR, "41740"])], "without Norfolk and San Diego"),
+                      fit(S[S.log_density < np.log(DENSE)], "tracts under 4,000 homes a square mile")],
+                norfolk_tracts_by_ring=S[S.cbsa == NOR].bin.value_counts().reindex(ARMED_LABELS).astype(int).to_dict(),
+                norfolk_median_near_armed=round(float(S[S.cbsa == NOR].near_armed.median()), 4),
+                all_median_near_armed=round(float(S.near_armed.median()), 4),
+                within_metro=within)
+
+
 def main():
     T, H, V, P = load()
     J = json.load(open(os.path.join(OUTD, "metros.json")))
@@ -281,6 +352,7 @@ def main():
         barriers=dict(cite_no_sidewalks=rank(R.cite_no_sidewalks),
                       cite_traffic_or_crossings=rank(R.cite_traffic_or_crossings)),
         concentration=concentration(R, P, M),
+        military_nearby=military_nearby(M),
         source_paper="Daggett, C. (2018). Petro-masculinity: Fossil Fuels and Authoritarian Desire. Millennium 47(1) "
                      "25-44. doi:10.1177/0305829818775817")
     with open(os.path.join(OUTD, "norfolk_walk.json"), "w") as f:

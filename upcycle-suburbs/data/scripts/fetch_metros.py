@@ -7,9 +7,10 @@
   - LEHD LODES 8, 2017 (the survey's year), all jobs (JT00): workplace area characteristics (WAC, jobs by industry per
     block) and residence area characteristics (RAC, workers by home block), with the block crosswalk's coordinates,
     for every state that touches one of the survey's metros.
-  - ACS 2019-2023 5-year, tables B23025 (employment status, population 16 and over) and B25001 (housing units), all
-    geographies, with the 2023 tract gazetteer's land areas: each metro's armed forces share, and how concentrated its
-    homes are, for the suspects test in analyze_norfolk_walk.py.
+  - ACS 2019-2023 5-year, tables B23025 (employment status, population 16 and over), B25001 (housing units), B08301
+    (means of transportation to work) and B19013 (median household income), all geographies, with the 2023 tract
+    gazetteer's land areas and centroids: the armed forces near each tract, how concentrated each metro's homes are, and
+    who walks to work, for the suspects test in analyze_norfolk_walk.py.
 
 Writes data/raw/nhts17/, data/raw/lodes17/ and data/raw/acs/ (gitignored); about 1.5 GB.
 
@@ -57,7 +58,7 @@ def main():
                     f.write(z.read(n))
     fetch(os.path.join(nd, "cbsa_2013_list1.xls"), DELIN)
     os.makedirs(os.path.join(RAW, "acs"), exist_ok=True)
-    for t in ("b23025", "b25001"):
+    for t in ("b23025", "b25001", "b08301", "b19013"):
         fetch(os.path.join(RAW, "acs", f"acsdt5y2023-{t}.dat"), ACS_SF.format(t))
     gaz = os.path.join(RAW, "acs", "2023_Gaz_tracts_national.txt")
     if not os.path.exists(gaz):

@@ -512,5 +512,150 @@
    }
   ]
  },
+ "military_nearby": {
+  "ring_miles": 3,
+  "base_tract_cutoff": 0.2,
+  "outcome": "walked to work, of commuters (B08301)",
+  "controls": "own tract's armed share, log homes per sq mi, log median household income, metro",
+  "walk_under_half_percent": 0.0289,
+  "fits": [
+   {
+    "sample": "all 52 metros",
+    "tracts": 43600,
+    "steps": {
+     "0.5-2%": {
+      "points": -0.73,
+      "ci90": [
+       -1.21,
+       -0.25
+      ],
+      "p": 0.012
+     },
+     "2-5%": {
+      "points": -1.18,
+      "ci90": [
+       -1.6,
+       -0.77
+      ],
+      "p": 0.0
+     },
+     "5% or more": {
+      "points": -0.92,
+      "ci90": [
+       -2.09,
+       0.24
+      ],
+      "p": 0.193
+     }
+    }
+   },
+   {
+    "sample": "without Norfolk and San Diego",
+    "tracts": 42427,
+    "steps": {
+     "0.5-2%": {
+      "points": -0.68,
+      "ci90": [
+       -1.16,
+       -0.19
+      ],
+      "p": 0.021
+     },
+     "2-5%": {
+      "points": -1.13,
+      "ci90": [
+       -1.63,
+       -0.63
+      ],
+      "p": 0.0
+     },
+     "5% or more": {
+      "points": -1.07,
+      "ci90": [
+       -1.86,
+       -0.27
+      ],
+      "p": 0.027
+     }
+    }
+   },
+   {
+    "sample": "tracts under 4,000 homes a square mile",
+    "tracts": 34437,
+    "steps": {
+     "0.5-2%": {
+      "points": -0.3,
+      "ci90": [
+       -0.46,
+       -0.13
+      ],
+      "p": 0.003
+     },
+     "2-5%": {
+      "points": -0.3,
+      "ci90": [
+       -0.5,
+       -0.11
+      ],
+      "p": 0.011
+     },
+     "5% or more": {
+      "points": -0.36,
+      "ci90": [
+       -0.74,
+       0.02
+      ],
+      "p": 0.123
+     }
+    }
+   }
+  ],
+  "norfolk_tracts_by_ring": {
+   "under 0.5%": 49,
+   "0.5-2%": 24,
+   "2-5%": 181,
+   "5% or more": 199
+  },
+  "norfolk_median_near_armed": 0.0462,
+  "all_median_near_armed": 0.0007,
+  "within_metro": {
+   "Virginia Beach-Norfolk-Newport News, VA-NC": {
+    "under 0.5%": {
+     "tracts": 49,
+     "walk": 0.0111
+    },
+    "0.5-2%": {
+     "tracts": 24,
+     "walk": 0.0446
+    },
+    "2-5%": {
+     "tracts": 181,
+     "walk": 0.0159
+    },
+    "5% or more": {
+     "tracts": 199,
+     "walk": 0.0205
+    }
+   },
+   "San Diego-Carlsbad, CA": {
+    "under 0.5%": {
+     "tracts": 121,
+     "walk": 0.0246
+    },
+    "0.5-2%": {
+     "tracts": 323,
+     "walk": 0.019
+    },
+    "2-5%": {
+     "tracts": 199,
+     "walk": 0.025
+    },
+    "5% or more": {
+     "tracts": 77,
+     "walk": 0.0549
+    }
+   }
+  }
+ },
  "source_paper": "Daggett, C. (2018). Petro-masculinity: Fossil Fuels and Authoritarian Desire. Millennium 47(1) 25-44. doi:10.1177/0305829818775817"
 }

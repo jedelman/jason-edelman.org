@@ -355,6 +355,19 @@ walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1
     near-shop share drops out). Norfolk predicted 5.8%.
   - **Walking.** The top tenth of adults make 76% of walks that aren't exercise, the most of 52 (median 61%), but the
     90% range is 60–82% and unweighted it's 66%, rank 41.
+- **The military as a place** (Jason, 12-07: "one armed forces member can change the mood of the whole bar. Two can take
+  over"). A mood works on a room, so this is tested by tract, not by person. The sample is 43,600 tracts in the 52
+  metros with 100+ commuters (ACS 2019–23), with tracts over 20% armed forces dropped as bases. The outcome is walked to
+  work, of commuters (B08301). Exposure is the armed share of adults in the other tracts within 3 mi. Controls: own
+  armed share, log homes/sq mi, log income (B19013), metro fixed effects; standard errors clustered by metro.
+  - Against 2.9% in tracts under 0.5%: 0.5–2% walks −0.73 points [90% −1.21, −0.25]; 2–5% walks −1.18 [−1.60,
+    −0.77]; 5%+ walks −0.92 [−2.09, +0.24].
+  - Without Norfolk and San Diego: −0.68, −1.13, −1.07 (all p < 0.03).
+  - Under 4,000 homes/sq mi: about −0.3.
+  - The step comes early and barely grows.
+  - In Norfolk's metro, 380 of 453 tracts are 2%+ (median 4.6%, against 0.07% across all metros), so there's no
+    inside comparison. San Diego goes the other way within itself (5%+ tracts walk 5.5%).
+  - Caveats: work trips, not shop trips; bases sit on cheap land by wide roads.
 - **Modelled with borrowed factors, the scenario** (permission study's homes newly within five minutes, × 0.979
   households per home): central = slope × 1/1.64 for self-selection (Cao 2008), × 72% replacing a drive (Handy,
   Clifton & Fisher 1998, Austin), × two legs of 1.0 mi: per household reached +69 walked visits [13, 120], −99 miles
@@ -418,7 +431,7 @@ python3 data/scripts/build_city.py        # city/city.json (league outlines from
 python3 data/scripts/fetch_behavior.py money  # ACS B19013, B25064, B25003 by block group (income, rent, tenure)
 python3 data/scripts/analyze_permission.py # shops, sales bands, siting, values, rents, spending (~1 min): norfolk_permission.json
 python3 data/scripts/build_permission.py  # permission/permission.json (sites and home blocks in Study 1's frame)
-python3 data/scripts/fetch_metros.py      # 2017 NHTS, 2013 CBSA delineation, LODES 2017 WAC/RAC/crosswalk for 38 states, ACS B23025 + B25001, tract gazetteer (~1.6 GB)
+python3 data/scripts/fetch_metros.py      # 2017 NHTS, 2013 CBSA delineation, LODES 2017 WAC/RAC/crosswalk for 38 states, ACS B23025, B25001, B08301, B19013, tract gazetteer (~1.7 GB)
 python3 data/scripts/analyze_metros.py    # metro comparison and Norfolk's scenario (~40 s; needs xlrd): metros.json
 python3 data/scripts/build_climate.py     # climate/climate.json
 python3 data/scripts/analyze_norfolk_walk.py  # why Norfolk's metro walks so little: the suspects (~40 s; needs
