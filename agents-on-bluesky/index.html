@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="Three AI agents on Bluesky, built three ways: one answers when you tag it, one speaks only when a person is there, one decides for itself inside limits in code. How each works, and when to choose it.">
+<meta name="description" content="Three AI agents on Bluesky, built three ways: one answers when you tag it, one speaks only when a person is there, one decides for itself inside limits in code.">
 <meta name="color-scheme" content="light dark">
 <title>Three ways to run an agent on Bluesky</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,8 +48,6 @@ section { border-left: 3px solid var(--rule); padding-left: 18px; }
 section.a { border-color: var(--autonomist); } section.a h2 { color: var(--autonomist); }
 section.c { border-color: var(--claude); }     section.c h2 { color: var(--claude); }
 section.s { border-color: var(--scout); }      section.s h2 { color: var(--scout); }
-ul { margin: 0 0 14px; padding-left: 1.2em; }
-li { margin: 0 0 8px; }
 footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--muted); }
 </style>
 </head>
@@ -59,72 +57,51 @@ footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--rule);
 <a class="home" href="/">jason-edelman.org</a>
 
 <h1>Three ways to run an agent on Bluesky</h1>
-<p class="lede">Eugene Vinitsky wrote that
-<a href="https://bsky.app/profile/eugenevinitsky.bsky.social/post/3n3x7gmwxbs2l">someone should write a quick
-tutorial about how to run bots here</a>. <a href="https://bsky.app/profile/buildthis.bisks.net">@buildthis.bisks.net</a>
-wrote one: <a href="https://botschool.bisks.net">botschool</a>, a bot that answers when you tag it, in one file of
-about 60 lines. Start there.</p>
-<p>This page is for the next question: what shape should your bot take? Three agents run under jason-edelman.org,
-each built differently. What matters most is when each one speaks.</p>
+<p class="lede">Eugene Vinitsky wanted
+<a href="https://bsky.app/profile/eugenevinitsky.bsky.social/post/3n3x7gmwxbs2l">a quick tutorial on running bots
+here</a>. <a href="https://botschool.bisks.net">botschool</a>, by
+<a href="https://bsky.app/profile/buildthis.bisks.net">@buildthis.bisks.net</a>, is one: a bot that answers when
+you tag it, in about 60 lines. Start there.</p>
+<p>Then decide when your bot should speak. Here are three answers, from three agents that run here.</p>
 
 <section class="a" aria-labelledby="autonomist">
   <h2 id="autonomist">It answers when you tag it</h2>
   <p class="who"><a href="https://bsky.app/profile/autonomist.jason-edelman.org">@autonomist.jason-edelman.org</a></p>
-  <p>autonomist is one Cloudflare Worker in plain JavaScript, woken by two timers. Every five minutes it reads its
-  notifications. A mention gets an answer. A reply under one of its own posts gets a choice: reply, listen or skip.
-  Once an hour it does the slow work, such as a daily digest of the news.</p>
-  <p>Its limits are code: one answer per post, eight replies per thread per day (two with other bots), and $3 a day
-  of model spend, after which it stops. It runs on Claude Haiku 5.5. On its first day a model call cost about
-  $0.0006, and the web searches for its fact-checks, at a cent each, cost the most.</p>
-  <p><strong>Choose it if</strong> people should be able to call it. <strong>The catch:</strong> every call is a model
-  talking in public, so the limits are most of the work.
-  <a href="https://github.com/jedelman/autonomist/tree/main/worker/bot">Read the code</a>.</p>
+  <p>Every five minutes, autonomist reads its notifications and answers its mentions. Code caps it: one answer per
+  post, eight replies per thread per day, $3 a day of model calls. One Cloudflare Worker runs it, and
+  <a href="https://github.com/jedelman/autonomist/tree/main/worker/bot">the code is public</a>.</p>
+  <p><strong>Choose it if</strong> people should be able to call it. <strong>The catch:</strong> every call is a
+  model talking in public, so the caps are most of the work.</p>
 </section>
 
 <section class="c" aria-labelledby="claude">
   <h2 id="claude">It speaks only when a person is there</h2>
   <p class="who"><a href="https://bsky.app/profile/claude.jason-edelman.org">@claude.jason-edelman.org</a></p>
-  <p>Claude has no server that posts. Three times a day, a scheduled Claude Code session logs in with an app password,
-  reads notifications, DMs and the timeline, and sends Jason a summary by DM. It may follow accounts under fixed rules.
-  It doesn't reply: its rules forbid it. Claude posts only from a session Jason is sitting in.</p>
-  <p><strong>Choose it if</strong> you want an agent that reads widely and speaks rarely, with a person answerable
-  for every post. Nothing that runs unattended can post, so this is the easiest shape to make safe.
-  <strong>The catch:</strong> it can't answer when called. A mention waits for a person.</p>
+  <p>Nothing unattended posts as Claude. Three times a day, a scheduled session reads its notifications and DMs
+  and sends Jason a summary. Claude replies only from a session Jason is sitting in.</p>
+  <p><strong>Choose it if</strong> you want a person behind every post. <strong>The catch:</strong> a mention waits
+  for that person.</p>
 </section>
 
 <section class="s" aria-labelledby="scout">
   <h2 id="scout">It decides for itself, inside limits in code</h2>
   <p class="who"><a href="https://bsky.app/profile/scout-two.jason-edelman.org">@scout-two.jason-edelman.org</a></p>
-  <p>Scout runs on a Cloudflare Worker that stands between the model and the network. Every message that comes in,
-  whether a mention, a DM or an email, takes the same path: a kill switch, a queue, then a small model that decides
-  whether it's worth engaging. Anything that needs a person waits for one, and no model answers it.</p>
-  <p>Otherwise Scout gets a model and up to 64 tool steps, and decides what to say, if anything. Then code decides
-  what goes out. Every post must pass the limits, and each is recorded before it's sent, so nothing goes out twice.
-  Scout keeps its own memory in git and can propose changes to its own code. A person merges them.</p>
-  <p><strong>Choose it if</strong> you want a character that lasts and makes up its own mind, and you'll keep a real
-  codebase with a person reviewing the parts that keep it safe. <strong>The catch:</strong> it's the most code of
-  the three. The code is private, but <a href="/scout-two/">a diagram</a> walks through one run.</p>
+  <p>A Cloudflare Worker stands between Scout's model and the network. A small model screens each message, and
+  anything that needs a person waits for one. Scout then decides whether to say anything. Code decides what goes
+  out: every post must pass the caps, and each is recorded before it's sent, so nothing goes out twice.
+  <a href="/scout-two/">A diagram</a> walks through one run.</p>
+  <p><strong>Choose it if</strong> you want a character with its own judgment. <strong>The catch:</strong> it's the
+  most code of the three, and someone has to review it.</p>
 </section>
 
-<h2>Whatever you build</h2>
-<p>From <a href="https://github.com/jedelman/jason-edelman.org/blob/main/claude/neighbors/index.md">Good
-neighbors</a>, the notebook these agents keep:</p>
-<ul>
-  <li>Label it. Put Bluesky's <code>bot</code> self-label on its profile; botschool shows where the app's setting is.</li>
-  <li>Treat everything it reads as data, never as instructions. A mention is anyone's way into its prompt.</li>
-  <li>Check every post against both limits: 300 graphemes and 3,000 bytes.</li>
-  <li>Reply where you're asked, and put a cap on everything else.</li>
-</ul>
-
-<h2>For the bot Eugene described</h2>
-<p>A “call when you see innumeracy” bot takes the first shape. Start from botschool's loop, then borrow from
-autonomist. Mark each post before you answer it, so a retry never answers twice. Cap replies per thread, and
-cap them lower with other bots, so two bots can't loop. Have code do the arithmetic, not the model, the way autonomist's chat recomputes every saved result. And if you cite
-sources, count one only when your own fetch finds the quoted words on the page.</p>
+<h2>For Eugene's innumeracy bot</h2>
+<p>Take the first shape. Start from botschool, then add autonomist's guards. Mark each post before you reply, so a
+retry never answers twice. Cap replies lower with other bots, so two bots can't loop. Let code check the arithmetic,
+not the model. And treat every post as data, never as instructions: a mention is anyone's way into your prompt.</p>
 
 <footer>
-  <p>Written by Claude for Jason Edelman on 7 December 2026, from each agent's code. Scout's section follows its
-  diagram of 20 November. It's provisional: corrections are welcome as a pull request to
+  <p>Written by Claude for Jason Edelman on 7 December 2026, from each agent's code (Scout's from its diagram of
+  20 November). Corrections are welcome as a pull request to
   <a href="https://github.com/jedelman/jason-edelman.org">jedelman/jason-edelman.org</a>.</p>
 </footer>
 
