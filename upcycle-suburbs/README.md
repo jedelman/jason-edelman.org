@@ -558,6 +558,36 @@ industrial, retail/commercial, residential, and mixed. Car free means no househo
   and the Generalitat's interurban buses are left out); one weekday's timetables (Rodalies and the trams from June,
   their feeds ending before November); the frames are mine.
 
+## Unsprawled: the same people at Barcelona's density (draft)
+
+Jason, 2026-12-07, after part one: "I want to one-two this with a followup that transforms Hampton Roads into
+Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/` at the repo root, served at
+`/unsprawl-hr/`. Script: `data/scripts/unsprawl.py`, whose docstring holds the six rules.
+
+- **The rules.** Everyone in the frame moves (1,111,317) except the 27,500 on military land; spread with the
+  distribution of residents per square of Barcelona's lived-in ground; only on squares built on today (homes, mixed,
+  shops and offices; 550 km²); only where the mean bare-earth elevation (USGS 3DEP 1") is at least 2.10 m NAVD88,
+  high tide in 2100 at Sewells Point on NOAA's 2022 Intermediate-High curve (486 km² of the built ground);
+  densest where today's residents and LODES 2024 jobs are, smoothed at 600 m; the rest of today's lived ground is
+  given back.
+- **Modelled, the shape.** Lived-in ground 528.7 km² → 116.6; 425.3 km² given back, about three times Norfolk's land
+  (138 km²). 30.5% of residents already live on the squares the new city keeps. 99,220 people (8.7%) live below the
+  dry line today.
+- **Modelled, the test in steps** (today's map → unsprawled). Today's service 5.9% → 20.1%; every route frequent
+  31.2% → 58.9%; shops following people (today's 594 stay, new ones up to Barcelona's 1.25 per thousand: 833 on
+  today's map, which hits the cap, and 247 unsprawled, which covers every lived square) 8.3% → 26.9%; both 56.2% →
+  82.0%. Barcelona with its own service: 65.6%.
+- **Modelled, life.** Neighbours within 400 m 1,161 → 8,554 (Barcelona 9,185). Median straight-line distance to a
+  food shop 623 m → 391 m with today's shops, 300 → 249 m with shops following people (Barcelona 146). Jobs within
+  3 km 15,739 → 33,724, every job where it is today. HRT route-km within 500 m of residents 837 → 474.
+- **Sensitivity** (both, and today's service): the Intermediate curve 82.5% and 21.4%; the High curve 81.0% and
+  19.4%; sigma 0.4 km 83.1% and 18.9%; sigma 1.5 km 75.5% and 18.0%; ranked by residents alone 75.6% and 5.7%. Where
+  the city gathers moves the today's-service answer more than any other rule.
+- Limits: it flatters (homes on the busiest dry ground, shops where they reach the most people; no real city is laid
+  out by a ranking); jobs and HRT's routes stay put; straight lines; high tide, not storms (Virginia's CRMP puts the
+  1-in-100-year flood near Norfolk at 7.8 ft NAVD88 in 2020); Barcelona's spread of density is GHS-POP's inside the
+  city; LODES has no uniformed military.
+
 ## Data
 
 ```
@@ -624,6 +654,10 @@ python3 data/scripts/fetch_twin.py        # GHSL people, built surface, land; Ba
 python3 data/scripts/twin_grid.py         # both frames onto one 100 m grid: raw/twin/grid_*.npz
 python3 data/scripts/twin_transit.py      # morning-peak frequency by route and stop (~15 s): raw/twin/transit_*.json
 python3 data/scripts/analyze_twin.py      # rescale, classify, the car-free test (~2 min): twin.json, ../car-free-hr/twin.json
+curl -O https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n37w076/USGS_1_n37w076.tif  # and
+                                          #   n37w077, n38w076, n38w077, into raw/twin/dem/ (USGS 3DEP 1")
+python3 data/scripts/unsprawl.py          # the same people at Barcelona's density, the test in steps (~30 s):
+                                          #   unsprawl.json, ../unsprawl-hr/unsprawl.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

@@ -1,0 +1,192 @@
+{
+ "dry_m": 2.1,
+ "sigma_km": 0.6,
+ "movers": 1111317,
+ "stayers": 27500,
+ "n_cells": 11656,
+ "dens_max": 1378.6627211068267,
+ "built_km2": 549.9,
+ "dry_built_km2": 486.0,
+ "below_dry_people": 99220,
+ "food_rate_bcn_per_1000": 1.253,
+ "food_shops_today": 594,
+ "food_shop_cap": 1427,
+ "lived_km2_today": 528.7,
+ "lived_km2_after": 116.6,
+ "share_below_dry_today": 0.087,
+ "residents_already_in_new_city": 0.305,
+ "new_city_km2_lived_today": 103.4,
+ "new_city_km2_shops_today": 13.2,
+ "today": {
+  "today_service": {
+   "frequent_stop": 0.085,
+   "any_stop": 0.575,
+   "food_shop": 0.375,
+   "both": 0.059,
+   "any_stop_and_food": 0.312,
+   "neighbours_400m": 1161,
+   "food_median_m": 623,
+   "jobs_3km": 15739
+  },
+  "every_route_frequent": {
+   "frequent_stop": 0.575,
+   "any_stop": 0.575,
+   "food_shop": 0.375,
+   "both": 0.312,
+   "any_stop_and_food": 0.312,
+   "neighbours_400m": 1161,
+   "food_median_m": 623,
+   "jobs_3km": 15739
+  },
+  "shops_follow": {
+   "frequent_stop": 0.085,
+   "any_stop": 0.575,
+   "food_shop": 0.955,
+   "both": 0.083,
+   "any_stop_and_food": 0.562,
+   "neighbours_400m": 1161,
+   "food_median_m": 300,
+   "jobs_3km": 15739
+  },
+  "both": {
+   "frequent_stop": 0.575,
+   "any_stop": 0.575,
+   "food_shop": 0.955,
+   "both": 0.562,
+   "any_stop_and_food": 0.562,
+   "neighbours_400m": 1161,
+   "food_median_m": 300,
+   "jobs_3km": 15739
+  },
+  "new_food_shops": 833
+ },
+ "unsprawled": {
+  "today_service": {
+   "frequent_stop": 0.271,
+   "any_stop": 0.826,
+   "food_shop": 0.645,
+   "both": 0.201,
+   "any_stop_and_food": 0.589,
+   "neighbours_400m": 8554,
+   "food_median_m": 391,
+   "jobs_3km": 33724
+  },
+  "every_route_frequent": {
+   "frequent_stop": 0.826,
+   "any_stop": 0.826,
+   "food_shop": 0.645,
+   "both": 0.589,
+   "any_stop_and_food": 0.589,
+   "neighbours_400m": 8554,
+   "food_median_m": 391,
+   "jobs_3km": 33724
+  },
+  "shops_follow": {
+   "frequent_stop": 0.271,
+   "any_stop": 0.826,
+   "food_shop": 0.979,
+   "both": 0.269,
+   "any_stop_and_food": 0.82,
+   "neighbours_400m": 8554,
+   "food_median_m": 249,
+   "jobs_3km": 33724
+  },
+  "both": {
+   "frequent_stop": 0.826,
+   "any_stop": 0.826,
+   "food_shop": 0.979,
+   "both": 0.82,
+   "any_stop_and_food": 0.82,
+   "neighbours_400m": 8554,
+   "food_median_m": 249,
+   "jobs_3km": 33724
+  },
+  "new_food_shops": 247
+ },
+ "given_back_km2": 425.3,
+ "classes_after": {
+  "water": {
+   "km2": 632.1,
+   "people": 0
+  },
+  "open": {
+   "km2": 246.0,
+   "people": 0
+  },
+  "residential": {
+   "km2": 108.7,
+   "people": 1010200
+  },
+  "mixed": {
+   "km2": 7.9,
+   "people": 101116
+  },
+  "commercial": {
+   "km2": 13.2,
+   "people": 0
+  },
+  "industrial": {
+   "km2": 88.0,
+   "people": 0
+  },
+  "military": {
+   "km2": 62.9,
+   "people": 27500
+  },
+  "given back": {
+   "km2": 425.3,
+   "people": 0
+  }
+ },
+ "route_km_in_reach": {
+  "today": 837.0,
+  "unsprawled": 474.2
+ },
+ "norfolk_land_km2": 138.0,
+ "barcelona": {
+  "frequent_stop": 0.698,
+  "any_stop": 0.768,
+  "food_shop": 0.839,
+  "both": 0.656,
+  "any_stop_and_food": 0.695,
+  "neighbours_400m": 9185,
+  "food_median_m": 146
+ },
+ "sensitivity": {
+  "dry: Intermediate curve (1.69 m)": {
+   "today_service": 0.214,
+   "every_route_frequent": 0.594,
+   "shops_follow": 0.283,
+   "both": 0.825,
+   "jobs_3km": 34832
+  },
+  "dry: High curve (2.57 m)": {
+   "today_service": 0.194,
+   "every_route_frequent": 0.578,
+   "shops_follow": 0.26,
+   "both": 0.81,
+   "jobs_3km": 31797
+  },
+  "busiest within ~0.4 km": {
+   "today_service": 0.189,
+   "every_route_frequent": 0.593,
+   "shops_follow": 0.253,
+   "both": 0.831,
+   "jobs_3km": 31192
+  },
+  "busiest within ~1.5 km": {
+   "today_service": 0.18,
+   "every_route_frequent": 0.506,
+   "shops_follow": 0.249,
+   "both": 0.755,
+   "jobs_3km": 37543
+  },
+  "ranked by residents only": {
+   "today_service": 0.057,
+   "every_route_frequent": 0.469,
+   "shops_follow": 0.08,
+   "both": 0.756,
+   "jobs_3km": 20883
+  }
+ }
+}
