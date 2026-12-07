@@ -8,11 +8,12 @@
     block) and residence area characteristics (RAC, workers by home block), with the block crosswalk's coordinates,
     for every state that touches one of the survey's metros.
   - ACS 2019-2023 5-year, tables B23025 (employment status, population 16 and over), B25001 (housing units), B08301
-    (means of transportation to work) and B19013 (median household income), all geographies, with the 2023 tract
-    gazetteer's land areas and centroids: the armed forces near each tract, how concentrated each metro's homes are, and
-    who walks to work, for the suspects test in analyze_norfolk_walk.py.
+    (means of transportation to work), B19013 (median household income), B03002 (Hispanic or Latino origin by race)
+    and B19001 (household income in 16 brackets), all geographies, with the 2023 tract gazetteer's land areas and
+    centroids: the armed forces near each tract, how concentrated each metro's homes are, and who walks to work, for
+    the suspects test in analyze_norfolk_walk.py; race and income by tract for analyze_segregation.py.
 
-Writes data/raw/nhts17/, data/raw/lodes17/ and data/raw/acs/ (gitignored); about 1.5 GB.
+Writes data/raw/nhts17/, data/raw/lodes17/ and data/raw/acs/ (gitignored); about 1.7 GB.
 
     python3 data/scripts/fetch_metros.py
 """
@@ -58,7 +59,7 @@ def main():
                     f.write(z.read(n))
     fetch(os.path.join(nd, "cbsa_2013_list1.xls"), DELIN)
     os.makedirs(os.path.join(RAW, "acs"), exist_ok=True)
-    for t in ("b23025", "b25001", "b08301", "b19013"):
+    for t in ("b23025", "b25001", "b08301", "b19013", "b03002", "b19001"):
         fetch(os.path.join(RAW, "acs", f"acsdt5y2023-{t}.dat"), ACS_SF.format(t))
     gaz = os.path.join(RAW, "acs", "2023_Gaz_tracts_national.txt")
     if not os.path.exists(gaz):

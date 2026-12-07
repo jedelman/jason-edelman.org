@@ -455,6 +455,39 @@ and more jobs within reach do; a car a household can drop is worth about 6,100 m
   carried; transit is today's schedule against 2019–23 cars; the least-driven car's miles are an upper bound; doubling
   a subdivision's homes doubles its households, so the saving is regional; parking freed not measured.
 
+## Segregation (draft, no page)
+
+Jason, 2026-12-07: "do you know about Segregation by Design and Arbitrary Lines? I'm wondering how much segregation has
+an impact, and how it compares to other metros". `data/scripts/analyze_segregation.py` → `data/output/segregation.json`.
+
+- **The books, from their publishers' pages.** Trounstine, *Segregation by Design* (Cambridge, 2018): local
+  governments "generate race and class segregation", using "their power of land use control", "to enhance the wealth
+  and resources of white property owners at the expense of people of color and the poor"; chapter 8 is "Locking in
+  Segregation through Suburban Control". Gray, *Arbitrary Lines* (Island Press, 2022): zoning forced cities "into a
+  pattern of growth that is segregated and sprawling", and its abolition is "a necessary—if not sufficient—condition".
+- **Measured, 51 metros** (ACS 2019–23 tracts in the 2013 metro counties; Hartford out, because Connecticut's tracts
+  now carry planning-region codes). Virginia Beach–Norfolk: Black–white dissimilarity 0.488, 4th-lowest (median
+  0.590); five-group Theil H 0.165, 13th (0.211); poor–rich dissimilarity 0.404, the median. Its Black share, 29%,
+  is 48th, so Black isolation is high anyway: 0.470, 37th (0.354). 29% of its H lies between its cities and counties,
+  42nd (0.217); in Virginia counties are mostly cities, so this compares fairly only with Richmond (26%) and parts of
+  Washington (43%).
+- **Measured, Hampton Roads city by city.** Black–white dissimilarity inside Norfolk is 0.525, more than the metro's
+  0.488 and the most of the seven cities with 15+ tracts (Portsmouth 0.500, Virginia Beach 0.411, Hampton 0.380). If every tract
+  matched its own city, the metro's would still be 0.302. Households at $100k+: Virginia Beach 45%, Chesapeake 48%;
+  Norfolk 30%, Portsmouth 27%. Under $35k: 15% and 16% against 26% and 30%.
+- **Measured, across metros.** More segregated metros have fewer vehicles a household (−0.057 per SD of Black–white
+  dissimilarity, p 0.03, with shop access, density, income and Black share) and more carless households (+2.0
+  points, p < 0.001). Add whether the metro is in the Census Northeast or Midwest and both go: +0.002 (p 0.97) and
+  +1.2 points (p 0.18). Walking: +0.9 points of shop visits walked (p 0.13), then −0.4 (p 0.65). So the link is
+  region: the old industrial metros are the most segregated and the least car-owning. Norfolk's predicted vehicles
+  move from 1.81 to 1.90 with segregation added (actual 2.18).
+- **Borrowed, history (Wikipedia, paragraphs without inline citations):** Chesapeake (Norfolk County with South
+  Norfolk) and Virginia Beach (with Princess Anne County) were both formed in 1963; the Princess Anne merger "became
+  seen as a way to prevent the independent City of Norfolk from annexing more"; "In Virginia, cities are immune from
+  annexation by each other." Not checked: any later moratorium on annexation.
+- Limits: indices depend on tract size and where a metro's edge falls; 2019–23 segregation against 2017 travel;
+  a cross-section of 51; Trounstine's own measures (city-level, over a century) are hers and aren't reproduced here.
+
 ## Data
 
 ```
@@ -507,6 +540,8 @@ python3 data/scripts/analyze_norfolk_walk.py  # why Norfolk's metro walks so lit
 python3 data/scripts/analyze_grab_and_go.py   # the street test's predictions (~10 s): norfolk_grab_and_go.json
 python3 data/scripts/analyze_cars.py      # what goes with fewer cars, the metros, a car fewer (~10 s): norfolk_cars.json
 python3 data/scripts/build_cars.py        # cars/cars.json
+python3 data/scripts/analyze_segregation.py # 51 metros' segregation, against walking and cars; Hampton
+                                          #   Roads city by city (~10 s): segregation.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
