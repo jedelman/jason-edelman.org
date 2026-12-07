@@ -57,6 +57,7 @@ const STATIC = [
   'folded-arms',
   'greenstone',
   'talks',
+  'car-free',                         // Hampton Roads and Barcelona, side by side (data from upcycle-suburbs/)
 ];
 
 // Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, after }
