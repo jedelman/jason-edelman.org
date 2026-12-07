@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redlined, and the Work That's Public</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk (as the cars page)
+   IDEA the 1940 HOLC map of the harbour against today's cars; work trips against errands, nearer against faster;
+     the region's work read as a public good, and who can reach it by bus
+   PICTURE two maps side by side (1940 grades in HOLC's own four colours; today's carless share); dot-and-whisker
+     rows; a strip of metros; bars of reach
+   COLOUR white ground, ink; blue for estimates and metros, orange for Hampton Roads and the D outlines
+   TYPE Public Sans 800 + Public Sans
+   LAYOUT the claim; the map; the grade today; work not errands; public work; reach; where it moves; limits; method */
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--soft:light-dark(#c9ced5,#4a5058);
+--s1:light-dark(#1757ac,#5596e6);--s2:light-dark(#d9561a,#e2672a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:30ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal;min-width:11em}
+td .rng{display:block;color:var(--mute);font-size:13px}
+tr.hi td{font-weight:700}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 8px;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:5px;border-radius:50%}
+.chip{display:inline-block;font:600 11px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:4px 6px;margin:0 0 10px;vertical-align:middle}
+.chip + .chip{margin-left:6px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.chart .grid{stroke:var(--rule);stroke-width:1}.chart .zero{stroke:var(--mute);stroke-width:1.2}
+.chart .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .ql{font:600 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .pl{font:700 12px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round}
+.chart .fit{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .dt{stroke:var(--bg);stroke-width:2}
+.chart .dt.on{stroke:var(--ink)}
+.chart .hit{fill:transparent}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:290px;display:none;z-index:2}
+.tip b{display:block}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch}ul.plain li{margin-bottom:6px}
+ol.sum{padding-left:1.2em;margin:0;max-width:74ch}ol.sum li{margin-bottom:12px}
+.reading{font-size:14px;color:var(--mute);font-style:italic}
+.src{font-size:13px;color:var(--mute)}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+@media(max-width:900px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+.dw{display:grid;grid-template-columns:minmax(9em,19em) minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center;font-size:14px;max-width:1040px;margin-top:8px}
+.dw .g{grid-column:1/-1;font:600 12px/1.2 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:16px 0 5px;border-bottom:1px solid var(--rule)}
+.dw .hd{font-weight:600;font-size:13px;color:var(--mute);align-self:end}
+.dw .hd svg{display:block;width:100%;height:18px;overflow:visible}
+.dw .lab{padding:6px 0;line-height:1.25}
+.dw .st svg{display:block;width:100%;height:30px;overflow:visible}
+.dw .on{background:var(--bg)}
+.dw .grid{stroke:var(--rule);stroke-width:1}.dw .zero{stroke:var(--mute);stroke-width:1.2}
+.dw .wh{stroke:var(--s1);stroke-width:2;stroke-linecap:round}.dw .dot{fill:var(--s1);stroke:var(--panel);stroke-width:2}
+.dw .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+@media(max-width:640px){.dw{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}.dw .lab{grid-column:1/-1;padding:10px 0 0}.dw .hd0{display:none}}
+:root{--land:light-dark(#e3e7ec,#30353c);--gA:light-dark(#5f9a52,#5fa555);--gB:light-dark(#4a83bd,#4b8fd6);--gC:light-dark(#c9a12a,#b8931f);--gD:light-dark(#c63f5c,#e2587a);
+--q0:light-dark(#eef3fa,#2b3a4e);--q1:light-dark(#c3d6ee,#2c4d75);--q2:light-dark(#8db3de,#336898);--q3:light-dark(#4e83c5,#5b97d8);--q4:light-dark(#1b4a8c,#a6cdf7)}
+.map{margin:0}
+.map figcaption{margin-bottom:6px;font-size:15px}
+.map figcaption .key{margin:4px 0 0}
+.map svg{display:block;width:100%;height:auto}
+.map .land{fill:var(--land);stroke:var(--panel);stroke-width:.35}
+.map .bg{stroke:var(--panel);stroke-width:.35}
+.map .q0{fill:var(--q0)}.map .q1{fill:var(--q1)}.map .q2{fill:var(--q2)}.map .q3{fill:var(--q3)}.map .q4{fill:var(--q4)}
+.map .area{stroke:var(--panel);stroke-width:.7}
+.map .gA{fill:var(--gA)}.map .gB{fill:var(--gB)}.map .gC{fill:var(--gC)}.map .gD{fill:var(--gD)}
+.map .area.on,.map .bg.on{stroke:var(--ink);stroke-width:1.6}
+.map .dline{fill:none;stroke:var(--s2);stroke-width:1.5;stroke-linejoin:round;pointer-events:none}
+.map .anc{fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:3 2;pointer-events:none}
+.map .adot{fill:var(--ink);pointer-events:none}
+.key .sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.sw.gA{background:var(--gA)}.sw.gB{background:var(--gB)}.sw.gC{background:var(--gC)}.sw.gD{background:var(--gD)}
+.sw.q0{background:var(--q0);box-shadow:inset 0 0 0 1px var(--rule)}.sw.q1{background:var(--q1)}.sw.q2{background:var(--q2)}.sw.q3{background:var(--q3)}.sw.q4{background:var(--q4)}
+.sw.ancsw{border:1px dashed var(--ink)}.sw.dsw{border:2px solid var(--s2)}
+.sw.b45{background:var(--s1)}.sw.b60{background:var(--q2)}
+.quotes{margin:10px 0 8px}
+blockquote{margin:0;padding:14px 18px;border-left:3px solid var(--gD);background:var(--bg)}
+blockquote p{font-size:18px;line-height:1.45;margin:0 0 8px}
+.quotes.small blockquote{border-left-color:var(--rule)}
+.quotes.small blockquote p{font-size:16px}
+blockquote footer{font-size:13px;color:var(--mute);max-width:60ch}
+tr.sub td:first-child{padding-left:22px;color:var(--mute)}
+.chart .medt{stroke:var(--ink);stroke-width:2}
+.chart .dt{fill:var(--s1);fill-opacity:.6;stroke:var(--bg);stroke-width:1.5}
+.chart .dt.hr{fill:var(--s2);fill-opacity:1}
+.bars{display:grid;grid-template-columns:minmax(10em,17em) minmax(0,1fr) 7.5em;column-gap:14px;row-gap:5px;align-items:center;font-size:14px;max-width:1040px;margin-top:6px}
+.btrack{display:flex;height:16px;gap:2px}
+.b45{background:var(--s1)}.b60{background:var(--q2);border-radius:0 4px 4px 0}
+.bval{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;white-space:nowrap}
+.blab.on{font-weight:700}.bval.on{color:var(--ink)}
+code{font-size:14px}
+th .rng{display:block;font-weight:400;font-size:12px}
+#gdp{max-width:760px}
+.bars+.note,#reach+.note{margin-top:12px}
+@media(max-width:640px){.bars{grid-template-columns:minmax(0,1fr) 6.8em;column-gap:10px}.blab{grid-column:1/-1;padding-top:6px}.bhd:first-child{display:none}blockquote p{font-size:16px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note">Upcycle the Suburbs · Redlined, and the work that's public · Hampton Roads · draft, 7 December 2026 · <a href="../cars/">A car fewer</a> · <a href="../climate/">Drive less, walk more</a> · <a href="../permission/">What permission would buy</a> · <a href="../city/">The rest of the city</a> · <a href="../study-1/">Study 1</a> · <a href="../study-2/">Study 2</a> · <a href="../study-3/">Study 3</a> · <a href="../study-4/">Study 4</a></p>
+<h1>The blocks graded hazardous in 1940 are the blocks without cars today. Going without a car goes with a fast bus to work, not a shorter trip or a nearby shop. And in no other big metro is so much of the work the public's.</h1>
+<p class="lede">In 1939 and 1940 the Home Owners' Loan Corporation graded the Norfolk harbour, from Newport News to South Norfolk, for lenders, A (best) to D (hazardous). That map is here, with its field reports, laid over today's block groups. Then the transit question, split two ways: the trip to work against the errand, and a shorter trip against a faster bus. Then the region's work, read as a public good: how much of it is government's, where it sits, and who can reach it by bus. Every number is marked by what it rests on: <b>from the forms</b> of 1939–40, <b>measured</b> today, <b>modelled</b> by the bus router, or <b>borrowed</b> from a source named.</p>
+<div class="figs">
+<div class="fig1"><b>23% · 6%</b><span>of households with no car, where the 1940 map graded the ground D, and where it's been built since (measured; ACS 2019–2023)</span></div>
+<div class="fig1"><b>19 of 30</b><span>D areas recorded as majority Black in 1940. Of the 66 areas graded A to C, none (from the forms)</span></div>
+<div class="fig1"><b>+1.2 pts</b><span>of households with no car, from the lower to the upper quartile of the jobs nearby that the bus reaches. Nearness alone: no clear difference (measured, 920 block groups)</span></div>
+<div class="fig1"><b>20.2%</b><span>of Hampton Roads' jobs are government's, the most of the 45 metros with 900,000 jobs or more; the middle metro has 9.3% (borrowed; BEA, 2022)</span></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">From the forms</span><span class="chip">Measured</span>
+<h2>The map was there to find</h2>
+<p>Mapping Inequality, at the University of Richmond, holds the survey: 100 areas, 96 of them graded, between October 1939 and January 1940, across Norfolk, Portsmouth, South Norfolk, Norfolk County, Newport News, Warwick and Elizabeth City counties, Hampton and Phoebus. Each area has a field report: who lived there, their work, the share recorded as Black, and a paragraph of remarks. First the 1940 grades, then the same ground today, shaded by the share of households with no car, with the D areas outlined.</p>
+<div class="two maps">
+<figure class="chart map" id="m1"><figcaption><b>1940: the grades</b><span class="key" id="k1"></span></figcaption></figure>
+<figure class="chart map" id="m2"><figcaption><b>Today: households with no car</b><span class="key" id="k2"></span></figcaption></figure>
+</div>
+<p class="note" style="margin-top:8px">The 1940 map: HOLC's areas, in the four colours its maps used, and the anchors named on this page in outline. Today's map: 2023 block groups with 50 households or more, ACS 2019–2023; areas graded D in 1940 outlined. Hover or tap an area or a block group. Grey: land the 1940 map didn't grade, or block groups too small to show.</p>
+
+<h3 style="margin-top:28px">Near the same yard, two readings</h3>
+<div class="two quotes">
+<blockquote><p>“Its proximity to the Navy Yard affords opportunity for employment and results in a good rental demand.”</p><footer>C33, Cradock (Portsmouth side), Norfolk County, October 1939. Graded C; no Black residents recorded. Occupations: “Navy Yard workers - mechanics - merchants.”</footer></blockquote>
+<blockquote><p>“Opportunities for employment are afforded by the nearby Navy yard and manufacturing establishments, but this detracts from residential desirability and the neighborhood has a generally poor appearance.”</p><footer>D18, Piedmont Heights, Portsmouth, November 1939. Graded D; 100% Black recorded. Occupations: “Laborers - Factory & Navy Yard workers.”</footer></blockquote>
+</div>
+<p class="reading">A reading: the same nearness to the yard is an asset in the white neighbourhood's report and, joined with the factories, a drawback in the Black one's.</p>
+<div class="two quotes small">
+<blockquote><p>“It is restricted against colored people.”</p><footer>B3, Bay View Beach, Norfolk, December 1939. Occupations: “Navy - clerks - merchants - skilled mechanics.”</footer></blockquote>
+<blockquote><p>“The area is close to two of the best residential sections in Norfolk, thus affording opportunity for employment as domestics.”</p><footer>D1, Titustown, Norfolk, November 1939. 100% Black recorded.</footer></blockquote>
+</div>
+<p class="src">Quoted as Mapping Inequality transcribed the HOLC's area descriptions (City Survey Files, National Archives).</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">From the forms</span><span class="chip">Measured</span>
+<h2>The grade still sorts the ground, and race inside the grade sorts it more</h2>
+<p>A block group takes a grade when half or more of its land lies in areas of that grade. The worse the grade in 1940, the fewer cars today, the lower the income, the higher the Black share, and the more jobs the bus reaches. The D ground splits in two. Where the 1940 reports recorded a majority of Black residents, 29% of households have no car today. Where they recorded 10% or fewer, 10% do, about the C average, though those block groups are majority Black now too.</p>
+<div class="scroll"><table id="gtab"></table></div>
+<p class="note">Households-weighted means across block groups. Jobs within 45 minutes: by bus and on foot, 2024 LODES jobs, from the router used on the <a href="../cars/">cars page</a>. 1940 counts are of areas, from their reports. Navy, yard or government: the report's occupations name the Navy, a navy yard or shipyard, government or municipal work, or Langley. White areas: 10% or fewer recorded Black.</p>
+<p>In 1940, the reports for white areas named that public work among their residents' occupations more often: 27 of 73, against 4 of 19 Black areas.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">Measured</span>
+<h2>The trip to work, not the errand. A faster bus, not a shorter trip.</h2>
+<p>The study's working guess was shorter trips, not faster transit. Across the six cities HRT serves, the data say the opposite. Each row is one measure's difference from the lower to the upper quartile of block groups, holding income, renting and homes per acre fixed. Nearness by itself goes with no clear difference: neither more jobs within 8 km nor a shorter distance to work. What goes with going carless is the bus reaching work. The cleanest measure is the share of the jobs within 8 km that the bus reaches in 45 minutes, and it holds with nearness held. Errands don't add to it: shops within a walk go with no clear difference, and shops by bus, if anything, go the other way.</p>
+<div class="dw" id="dw"></div>
+<p class="note" style="margin-top:10px">Dots: the estimate. Lines: 90% range. 920 block groups with 100 households or more in Chesapeake, Hampton, Newport News, Norfolk, Portsmouth and Virginia Beach; weighted by households; errors clustered by tract. Counts enter as logs. Work and errands by bus together correlate at 0.74, so how that pair splits is fragile; that work holds is not. Hover or tap a row.</p>
+<details><summary>The estimates as a table</summary><div class="scroll"><table id="wtab"></table></div></details>
+<p style="margin-top:18px">The direction could run either way. HRT puts its service where riders without cars live, so a bus that reaches more could be the result of carless households as much as their cause. This shows where the difference sits, not that adding service would make it. In miles, work is the trip that counts: 36% of what Norfolk's metro households drive in a year, against 17% for shopping and errands (NHTS 2017, 190 households; the middle of 52 metros: 35% and 18%).</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">Borrowed</span>
+<h2>No big metro's work is more public</h2>
+<p>Government is a fifth of Hampton Roads' jobs, the most of the 45 metros with 900,000 jobs or more. Military and federal civilian work together is 11.2%, seven times the middle metro's share. Government is a quarter of the region's output too: 25.5% of $133 billion in 2024. Manufacturing adds at least 7.8%, most of it in Newport News, the shipyard's city, whose output is a third manufacturing. Government and manufacturing together are about a third. Whether the shipyards, bases, universities and ports produce <i>most</i> of the economy, as the lens has it, these tables can't settle: the rest would run through contractors, the private port trade, and what public payrolls spend. Federal contract data could test it.</p>
+<div class="chart" id="strip"></div>
+<p class="note">Each dot is a metropolitan statistical area with 900,000 jobs or more in 2022 (BEA, CAEMP25N; jobs include proprietors). Orange: Virginia Beach–Norfolk–Newport News. Tick: the middle metro. Manufacturing is suppressed for six of the 45. Hover or tap a dot.</p>
+<div class="scroll"><table id="gdp"></table></div>
+<p class="note">Share of 2024 GDP (BEA, CAGDP2), by city or county; the metro's are summed from them. Government includes the military's pay. Dashes: suppressed by BEA, so the metro's manufacturing share is a floor.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">Modelled</span><span class="chip">Measured</span>
+<h2>The public work is hard to reach by bus</h2>
+<p>The region's public work happens in a few big places that don't move. For each, the share of the six cities' households that the bus reaches it from, within 45 and within 60 minutes. Naval Station Norfolk is within 45 minutes for 5.9%. From the ground built after 1940, where 87% of households live, it's 3.8%; Old Dominion University, none.</p>
+<div class="chart" id="reach"></div>
+<p class="note">Minutes from each block group's population centre to the nearest block group the anchor's footprint touches, by bus and on foot, leaving 7:30 to 8:20 on a weekday morning, the median of six departures. Footprints: Census military areas and OpenStreetMap. A base's minutes are to its nearest block group, not its gate, so they flatter it. NASA Langley's block group, which it shares with Joint Base Langley–Eustis, is reached from no other within an hour. Hover or tap a bar.</p>
+<div class="scroll"><table id="ktab"></table></div>
+<p class="note">Share of each group's households within 45 minutes by bus. Groups as in the table above.</p>
+
+<h3 style="margin-top:28px">Who works there</h3>
+<p>The yards draw from Black neighbourhoods more than other work does. Of shipyard workers, 35% live in majority-Black block groups, against 24% of all the region's workers. The bases, the ports and the campuses sit close to the average. Part of it is nearness: the block groups within 2 km of Newport News Shipbuilding are 64% Black, weighted by households.</p>
+<div class="scroll"><table id="otab"></table></div>
+<p class="note">Workers' home block groups, LODES 2024 origin–destination, by the Black share of the home block group (ACS 2019–2023). The bases' civilians are mostly missing from LODES, and uniformed military are not in it at all.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">Reading</span>
+<h2>Where it moves</h2>
+<ol class="sum">
+<li><b>The ground the upcycle wants to change is the ground the 1940 map left out.</b> Of the six cities' households, 87% live in block groups built after the survey or outside it: 6% carless, about 9,800 jobs within 45 minutes by bus. The red ground already has what the upcycle is after, few cars and a bus that reaches work. Its bus reach most likely comes down from the streetcar lines the 1940 reports name in area after area. And its block groups' median incomes average $45,000 in the Black D areas, so going without a car there is as much about money as about the neighbourhood's form.</li>
+<li><b>The lever is the trip to work, on a bus fast enough to make it.</b> A shop in the subdivision doesn't show up in car ownership. Nor does a shorter trip, unless a bus makes it quick. For the upcycle the question turns from shops in the subdivision to how fast a bus gets from it to work.</li>
+<li><b>Here, the trip to work is a trip to the public.</b> A fifth of jobs and a quarter of output are government's, and the largest workplaces are bases, yards, terminals and campuses that won't move. Within 45 minutes by bus, none is reached by more than 7% of households. A commute to a thousand private offices is a thousand separate decisions. A commute to Naval Station Norfolk or a shipyard is a few, and the public makes them. That's a reading, not a finding.</li>
+<li><b>The yards built the neighbourhoods, and still draw on the redlined ones.</b> In 1940 the appraisers wrote the Navy Yard into the reports for the ground around it. Today a third of shipyard workers come from majority-Black block groups. A fast bus to the yards would serve them out of proportion.</li>
+</ol>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>What it can't say</h2>
+<ul class="plain">
+<li><b>A grade isn't an experiment.</b> The appraisers graded who already lived where. What's measured is that the ground still sorts the same way, not how much the map itself did. Many 1940 neighbourhoods were cleared since, by urban renewal, highways and the Navy's own growth, and a block group is coarser than a 1940 area.</li>
+<li><b>Cross-sections.</b> The bus measures are today's schedule against 2019–2023 cars. Service could follow carless riders as much as lead them.</li>
+<li><b>LODES misses the bases.</b> It counts 8,134 federal jobs in the metro against BEA's 59,722 federal civilians, and no uniformed military. So the bases are measured as places, by travel time, and their workers' homes are mostly unseen.</li>
+<li><b>The anchors undercount public money.</b> Private yards OpenStreetMap doesn't map, defence contractors in office parks, and the coal piers aren't in them.</li>
+<li><b>“Most of the economy” isn't tested.</b> Direct government is a quarter of output, a third with shipbuilding. The rest of the claim needs contract and spending data.</li>
+<li><b>The router.</b> Walking the whole way counts only up to 1.6 km. Minutes run to a block group's population centre. Route 2, from Ghent to Old Dominion University, runs hourly, so the median of six morning departures misses it.</li>
+<li><b>Small samples.</b> Norfolk's miles by purpose rest on 190 surveyed households. Four of the 100 areas in 1940 are commercial or industrial, with no grade, and one record (A3) repeats A2's in the source data.</li>
+</ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Sources</h2>
+<ul class="plain src">
+<li>Robert K. Nelson (director) and others, <a href="https://dsl.richmond.edu/panorama/redlining/">Mapping Inequality: Redlining in New Deal America</a>, Digital Scholarship Lab, University of Richmond. The Norfolk survey's polygons (spatial data CC BY-NC). The area descriptions as transcribed in <a href="https://github.com/americanpanorama/holc_area_description_data">HOLC_Area_Description_Data</a>. The scans are public domain, from the City Survey Files, 1935–1940, National Archives.</li>
+<li>US Census Bureau: <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/">ACS 2019–2023 5-year summary file</a> (B25044, B19013, B03002, B25001); <a href="https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_51_bg_500k.zip">2023 block groups</a>; <a href="https://www2.census.gov/geo/tiger/TIGER2023/MIL/tl_2023_us_mil.zip">military areas</a>; <a href="https://www2.census.gov/geo/docs/reference/cenpop2020/blkgrp/CenPop2020_Mean_BG51.txt">2020 population centres</a>; <a href="https://lehd.ces.census.gov/data/">LEHD LODES 8</a>, 2024.</li>
+<li>Bureau of Economic Analysis: <a href="https://apps.bea.gov/regional/zip/CAEMP25N.zip">CAEMP25N</a>, employment by industry, 2022; <a href="https://apps.bea.gov/regional/zip/CAGDP2.zip">CAGDP2</a>, GDP by industry, 2024.</li>
+<li>Hampton Roads Transit, <a href="https://gtfs.gohrt.com/gtfs/google_transit.zip">GTFS feed</a>. FHWA, <a href="https://nhts.ornl.gov/">2017 National Household Travel Survey</a>. <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), for the shipyards', terminals' and campuses' footprints.</li>
+</ul>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Data and method</h2>
+<p>Scripts in <code>upcycle-suburbs/data/scripts/</code>: <code>fetch_public_work.py</code> fetches; <code>analyze_redlining.py</code> lays the 1940 areas over the block groups; <code>public_work.py</code> sorts every 2024 LODES job into public or private and onto an anchor; <code>analyze_public_work.py</code> runs BEA, the regressions, the anchors' reach, who works there and the miles by purpose; <code>build_public_work_page.py</code> builds this page's <a href="public-work.json">data</a>. The router is <code>data/transit/access.py</code>, run over HRT's feed with its full matrix written out.</p>
+<p>Black D: D areas whose report recorded 50% or more Black. White D: 10% or fewer. Public work: every government job in LODES, plus the private jobs at the shipyards and the state's terminals. Anchors: Census military areas for the bases (Norfolk Naval Shipyard counted as a shipyard), OpenStreetMap footprints for the rest; a block belongs to one if its LODES point lies within 60 m. The regressions are weighted least squares with households as weights. Controls: log median income, the share renting, log homes per acre. Errors clustered by tract.</p>
+</div></section>
+<div class="tip" id="tip"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pct=v=>v==null?'–':Math.round(v*100)+'%';
+const pc1=v=>v==null?'–':(v*100).toFixed(1)+'%';
+const num=v=>v==null?'–':Math.round(v).toLocaleString();
+const sg=(v,d)=>{const r=Math.abs(v).toFixed(d);return(+r===0?'':v<0?'−':'+')+r};
+const tip=document.getElementById('tip');
+function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.pageX+14,y=ev.pageY+14;if(x+w>window.scrollX+innerWidth-8)x=ev.pageX-w-14;if(y+h>window.scrollY+innerHeight-8)y=ev.pageY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.display='none'}
+function hover(node,html,peers){const on=ev=>{showTip(ev,typeof html==='function'?html():html);(peers?peers():[node]).forEach(n=>n.classList.add('on'))},off=()=>{hideTip();(peers?peers():[node]).forEach(n=>n.classList.remove('on'))};node.addEventListener('pointerenter',on);node.addEventListener('pointermove',ev=>showTip(ev,typeof html==='function'?html():html));node.addEventListener('pointerleave',off);node.addEventListener('click',on)}
+const add=(box,cls,html,tag='div')=>{const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;box.appendChild(d);return d};
+const BINS=[0.05,0.10,0.20,0.35],BLAB=['under 5%','5–10%','10–20%','20–35%','35% or more'];
+const bin=v=>BINS.filter(b=>v>=b).length;
+const GRADE={A:'A (best)',B:'B',C:'C',D:'D (hazardous)'};
+const KIND={'Black D (50%+ Black in 1940)':'Black D','white D (10% or less Black in 1940)':'white D'};
+const SHORT={'Tidewater Community College - Norfolk Campus':'Tidewater CC, Norfolk campus','Joint Expeditionary Base Little Creek-Fort Story':'Little Creek–Fort Story','Joint Base Langley-Eustis':'Joint Base Langley–Eustis','Langley Research Center':'NASA Langley','Norfolk International Terminals':'Norfolk International Terminals','Virginia International Gateway':'Virginia International Gateway'};
+const short=n=>SHORT[n]||n;
+
+fetch('public-work.json').then(r=>r.json()).then(D=>{
+  // ---- two maps
+  const M=D.map;
+  function map(id,mode){
+    const fig=document.getElementById(id);
+    const s=el('svg',{viewBox:`0 0 ${M.w} ${M.h}`,role:'img','aria-label':mode==='1940'?'Map of the Norfolk harbour with the 1940 HOLC grades':'Map of the Norfolk harbour shaded by the share of households with no car, 2019–2023, with the 1940 D areas outlined'},fig);
+    const land=el('g',{},s);
+    M.bgs.forEach(b=>{
+      const on=mode==='today'&&b.carless!=null;
+      const p=el('path',{d:b.d,class:on?'bg q'+bin(b.carless):'land'},land);
+      if(on)hover(p,`<b>Block group ${b.id}</b>${b.city}<br>${pc1(b.carless)} of ${num(b.households)} households with no car<br>${b.cars_per_hh.toFixed(2)} cars a household<br>${pct(b.black)} Black; median income ${b.income==null?'–':'$'+num(b.income)}<br>1940: ${b.grade==='after 1940'?'not graded (built after, or outside the map)':b.grade==='mixed'?'mixed grades':'graded '+b.grade}${b.d_kind?' ('+KIND[b.d_kind]+')':''}`)});
+    if(mode==='1940'){
+      M.areas.forEach(a=>{const p=el('path',{d:a.d,class:'area g'+a.grade},s);
+        hover(p,`<b>${a.label}: ${a.location||''}</b>Graded ${a.grade}, ${a.date||''}<br>${a.black_pct==null?'Black share not recorded':a.black_pct+'% recorded Black'}<br>Occupations: ${a.occupation||'–'}`)});
+    }else{
+      M.areas.filter(a=>a.grade==='D').forEach(a=>el('path',{d:a.d,class:'dline'},s));
+    }
+    M.anchors.forEach(a=>el('path',{d:a.d,class:'anc'},s));
+    const OFF={'Naval Station Norfolk':[8,-6,'start'],'NIT':[-8,4,'end'],'ODU':[8,6,'start'],'NSU':[8,4,'start'],'Norfolk Naval Shipyard':[-8,10,'end'],'Newport News Shipbuilding':[8,4,'start']};
+    M.anchors.filter(a=>a.label).forEach(a=>{const o=OFF[a.label]||[8,4,'start'];
+      el('circle',{cx:a.x,cy:a.y,r:2.5,class:'adot'},s);
+      el('text',{x:a.x+o[0],y:a.y+o[1],'text-anchor':o[2],class:'pl'},s).textContent=a.label});
+    const key=document.getElementById(id==='m1'?'k1':'k2');
+    if(mode==='1940')key.innerHTML=['A','B','C','D'].map(g=>`<span><i class="sw g${g}"></i>${GRADE[g]}</span>`).join('')+'<span><i class="sw ancsw"></i>anchor</span>';
+    else key.innerHTML=BLAB.map((l,i)=>`<span><i class="sw q${i}"></i>${l}</span>`).join('')+'<span><i class="sw dsw"></i>graded D in 1940</span>';
+  }
+  map('m1','1940');map('m2','today');
+
+  // ---- grade table
+  {const A=M.areas,G=D.grades,K=D.d_kind;
+   const f40=sel=>{const a=A.filter(sel);return{n:a.length,blk:a.filter(x=>(x.black_pct||0)>=50).length,pw:a.filter(x=>x.public_work).length}};
+   const rows=[['A',G.A,f40(a=>a.grade==='A')],['B',G.B,f40(a=>a.grade==='B')],['C',G.C,f40(a=>a.grade==='C')],['D',G.D,f40(a=>a.grade==='D')],
+     ['… Black D: 50% or more recorded Black',K['Black D (50%+ Black in 1940)'],f40(a=>a.grade==='D'&&(a.black_pct||0)>=50),'sub'],
+     ['… white D: 10% or fewer recorded Black',K['white D (10% or less Black in 1940)'],f40(a=>a.grade==='D'&&a.black_pct!=null&&a.black_pct<=10),'sub'],
+     ['Mixed grades',G.mixed,null],['Built after 1940, or outside the map',G['after 1940'],null,'hi']];
+   document.getElementById('gtab').innerHTML='<tr><th>1940 grade</th><th>1940 areas</th><th>Recorded majority Black</th><th>Navy, yard or government</th><th>Block groups today</th><th>Households</th><th>Cars a household</th><th>No car</th><th>Median income</th><th>Black</th><th>Jobs within 45 min</th></tr>'+
+     rows.map(([lab,t,a,c])=>`<tr${c?` class="${c}"`:''}><td class="lab">${lab}</td><td>${a?a.n:'–'}</td><td>${a?a.blk:'–'}</td><td>${a?a.pw:'–'}</td><td>${t.block_groups}</td><td>${num(t.households)}</td><td>${t.cars_per_hh.toFixed(2)}</td><td>${pct(t.carless)}</td><td>$${num(t.income/1000)}k</td><td>${pct(t.black)}</td><td>${num(t.j45)}</td></tr>`).join('')}
+
+  // ---- work against errands: dot and whisker
+  {const box=document.getElementById('dw'),S=D.specs,Q=D.quartiles;
+   const fit=(spec,k,y)=>{const r=S.find(x=>x.measures.join()===spec.join()).fits[y][k];const flip=k==='commute_km'?-1:1;
+     const lo=r.ci90[0]*flip,hi=r.ci90[1]*flip;return{v:r.per_iqr*flip,lo:Math.min(lo,hi),hi:Math.max(lo,hi),p:r.p}};
+   const UNIT={lj45:'jobs',lshop30:'shop jobs',lshop800:'shop jobs',lprox8:'jobs',lpw45:'public-work jobs'};
+   const quart=k=>k==='service'?`${pct(Q[k][0])} to ${pct(Q[k][1])} of the jobs within 8 km`:k==='commute_km'?`${Q[k][1].toFixed(1)} km down to ${Q[k][0].toFixed(1)} km (right means shorter)`:`${num(Q[k][0])} to ${num(Q[k][1])} ${UNIT[k]}`;
+   const ROWS=[
+     ['One measure at a time',['lj45'],'lj45','Work: jobs within 45 minutes by bus'],
+     [null,['lshop30'],'lshop30','Errands: shop jobs within 30 minutes by bus'],
+     [null,['lshop800'],'lshop800','Errands: shop jobs within 800 m on foot'],
+     [null,['lprox8'],'lprox8','Shorter trips: jobs within 8 km, straight line'],
+     [null,['commute_km'],'commute_km','Shorter trips: workers’ median distance to work, shorter'],
+     [null,['service'],'service','Faster bus: share of the jobs within 8 km it reaches in 45 minutes'],
+     [null,['lpw45'],'lpw45','Public work within 45 minutes by bus'],
+     ['Work and errands, together',['lj45','lshop30'],'lj45','Work by bus'],[null,['lj45','lshop30'],'lshop30','Errands by bus'],
+     ['Work by bus and errands on foot, together',['lj45','lshop800'],'lj45','Work by bus'],[null,['lj45','lshop800'],'lshop800','Errands on foot'],
+     ['Nearness and the bus, together',['lprox8','service'],'lprox8','Jobs within 8 km'],[null,['lprox8','service'],'service','Share the bus reaches'],
+     ['Distance to work and the bus, together',['commute_km','service'],'commute_km','Distance to work, shorter'],[null,['commute_km','service'],'service','Share the bus reaches'],
+     ['All jobs and public work, together',['lj45','lpw45'],'lj45','All jobs within 45 minutes'],[null,['lj45','lpw45'],'lpw45','Public work within 45 minutes']];
+   const P=[{k:'carless',title:'Households with no car, points',dom:[-0.032,0.042],ticks:[-0.02,0,0.02,0.04],few:[-0.02,0,0.02,0.04],t:v=>v===0?'0':sg(v*100,0),f:o=>sg(o*100,1)},
+            {k:'cars_per_hh',title:'Cars a household',dom:[-0.135,0.095],ticks:[-0.1,-0.05,0,0.05],few:[-0.1,0,0.05],t:v=>v===0?'0':sg(v,2),f:o=>sg(o,3)}];
+   const X=(p,v)=>((Math.max(p.dom[0],Math.min(p.dom[1],v))-p.dom[0])/(p.dom[1]-p.dom[0])*100).toFixed(2)+'%';
+   add(box,'hd hd0','');
+   P.forEach(p=>{const h=add(box,'hd',`<div>${p.title}</div>`);const s=el('svg',{'aria-hidden':'true'},h);
+     (box.clientWidth<560?p.few:p.ticks).forEach(t=>{el('text',{x:X(p,t),y:13,'text-anchor':'middle',class:'tick'},s).textContent=p.t(t)})});
+   const tab=[];
+   ROWS.forEach(([g,spec,k,lab])=>{
+     if(g)add(box,'g',g);
+     const cells=[add(box,'lab',lab)],F={};
+     P.forEach(p=>{const o=F[p.k]=fit(spec,k,p.k),c=add(box,'st');
+       const s=el('svg',{role:'img','aria-label':`${lab}: ${p.title.toLowerCase()} ${p.f(o.v)}, 90% range ${p.f(o.lo)} to ${p.f(o.hi)}`},c);
+       p.ticks.forEach(t=>el('line',{x1:X(p,t),x2:X(p,t),y1:0,y2:'100%',class:t===0?'zero':'grid'},s));
+       el('line',{x1:X(p,o.lo),x2:X(p,o.hi),y1:'50%',y2:'50%',class:'wh'},s);
+       el('circle',{cx:X(p,o.v),cy:'50%',r:5,class:'dot'},s);cells.push(c)});
+     const html=`<b>${lab}</b>${spec.length>1?'With '+spec.filter(x=>x!==k).map(x=>D.measures[x]).join(', ')+' held too<br>':''}Lower to upper quartile: ${quart(k)}<br>${P[0].f(F.carless.v)} points of households with no car (${P[0].f(F.carless.lo)} to ${P[0].f(F.carless.hi)}), p ${F.carless.p.toFixed(3)}<br>${P[1].f(F.cars_per_hh.v)} cars a household (${P[1].f(F.cars_per_hh.lo)} to ${P[1].f(F.cars_per_hh.hi)})`;
+     cells.forEach(x=>hover(x,html,()=>cells));
+     tab.push(`<tr><td class="lab">${g?`<span class="rng">${g}</span>`:''}${lab}</td><td class="lab">${quart(k)}</td><td>${P[0].f(F.carless.v)}<span class="rng">${P[0].f(F.carless.lo)} to ${P[0].f(F.carless.hi)}</span></td><td>${F.carless.p.toFixed(3)}</td><td>${P[1].f(F.cars_per_hh.v)}<span class="rng">${P[1].f(F.cars_per_hh.lo)} to ${P[1].f(F.cars_per_hh.hi)}</span></td></tr>`)});
+   document.getElementById('wtab').innerHTML='<tr><th>Measure</th><th>Lower to upper quartile</th><th>No car, points</th><th>p</th><th>Cars a household</th></tr>'+tab.join('')}
+
+  // ---- government's share of jobs across the big metros
+  {const box=document.getElementById('strip'),Mt=D.bea.metros,HR='47260';
+   const R=[['government','Government, all'],['federal','Federal: military and civilian'],['military','Military'],['federal_civilian','Federal civilian'],['state_local','State and local'],['manufacturing','Manufacturing']];
+   const narrow=box.clientWidth<600,W=Math.max(box.clientWidth,300),L=narrow?0:190,rh=narrow?58:44,top=24,H=top+R.length*rh+6;
+   const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Each big metro’s share of jobs in government and its parts, with Virginia Beach–Norfolk–Newport News highest in government, federal and military'},box);
+   const x0=L+8,x1=W-16,X=v=>x0+(v/0.25)*(x1-x0);
+   [0,0.05,0.10,0.15,0.20,0.25].forEach(t=>{el('line',{x1:X(t),x2:X(t),y1:top-6,y2:H,class:t===0?'zero':'grid'},s);el('text',{x:X(t),y:12,'text-anchor':'middle',class:'tick'},s).textContent=Math.round(t*100)+'%'});
+   R.forEach(([k,lab],i)=>{const yb=top+i*rh,cy=yb+(narrow?36:rh/2);
+     el('text',{x:narrow?x0:L,y:narrow?yb+14:cy+4,'text-anchor':narrow?'start':'end',class:'ql'},s).textContent=lab;
+     const vals=Mt.map(m=>m[k]).filter(v=>v!=null).sort((a,b)=>a-b),med=vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2;
+     el('line',{x1:X(med),x2:X(med),y1:cy-11,y2:cy+11,class:'medt'},s);
+     [...Mt].filter(m=>m[k]!=null).sort((a,b)=>(a.fips===HR)-(b.fips===HR)).forEach(m=>{const hr=m.fips===HR;
+       const c=el('circle',{cx:X(m[k]),cy,r:hr?6:4,class:hr?'dt hr':'dt'},s);
+       const rank=vals.length-vals.filter(v=>v<=m[k]).length+1;
+       const hit=el('circle',{cx:X(m[k]),cy,r:8,class:'hit'},s);hover(hit,`<b>${m.name.replace(' *','')}</b>${lab}: ${pc1(m[k])} of jobs<br>${rank===1?'highest':'rank '+rank} of ${vals.length}; middle metro ${pc1(med)}`,()=>[c]);
+       if(hr)el('text',{x:X(m[k])+(m[k]>0.17?-10:10),y:cy-9,'text-anchor':m[k]>0.17?'end':'start',class:'pl'},s).textContent=`${pc1(m[k])} · ${rank===1?'1st':'#'+rank} of ${vals.length}`})})}
+
+  {const G=D.bea.gdp,P=G.places;
+   document.getElementById('gdp').innerHTML='<tr><th>City or county</th><th>GDP, 2024</th><th>Government</th><th>Manufacturing</th></tr>'+
+     P.map(p=>`<tr><td class="lab">${p.name.replace(' (Independent City)','').replace('*','')}</td><td>$${(p.gdp_thousands/1e6).toFixed(1)}bn</td><td>${pct(p.government)}</td><td>${p.manufacturing==null?'–':pct(p.manufacturing)}</td></tr>`).join('')+
+     `<tr class="hi"><td class="lab">The metro</td><td>$${(G.total_thousands/1e6).toFixed(1)}bn</td><td>${pc1(G.government)}</td><td>${pc1(G.manufacturing)} or more</td></tr>`}
+
+  // ---- anchors' reach by bus
+  {const box=document.getElementById('reach'),A=Object.entries(D.reach).sort((a,b)=>b[1].all.within60-a[1].all.within60||b[1].all.within45-a[1].all.within45);
+   const max=0.14,wrap=add(box,'bars');
+   add(wrap,'bhd','');add(wrap,'bhd',`<span class="key" style="margin:0"><span><i class="sw b45"></i>within 45 minutes</span><span><i class="sw b60"></i>45 to 60</span></span>`);add(wrap,'bhd','');
+   A.forEach(([n,r])=>{const l=add(wrap,'blab',short(n)),t=add(wrap,'btrack'),v=add(wrap,'bval',`${pc1(r.all.within45)} · ${pc1(r.all.within60)}`);
+     const a=add(t,'b45');a.style.width=(r.all.within45/max*100)+'%';const b=add(t,'b60');b.style.width=((r.all.within60-r.all.within45)/max*100)+'%';
+     const html=`<b>${n}</b>Six cities' households within 45 minutes: ${pc1(r.all.within45)}; within 60: ${pc1(r.all.within60)}<br>`+Object.entries(r.race).map(([k,x])=>`${k} block groups: ${pc1(x.within45)} · ${pc1(x.within60)}`).join('<br>');
+     [l,t,v].forEach(x=>hover(x,html,()=>[l,t,v]))})}
+
+  {const K=['A or B (1940)','C (1940)','Black D (50%+ Black in 1940)','white D (10% or less Black in 1940)','other','outside the 1940 map'];
+   const KL=['A or B','C','Black D','white D','Mixed or other D','Built after 1940, or outside the map'];
+   const N=['Naval Station Norfolk','Norfolk Naval Shipyard','Newport News Shipbuilding','Norfolk International Terminals','Old Dominion University','Norfolk State University','Tidewater Community College - Norfolk Campus'];
+   const h=D.reach[N[0]].kind;
+   document.getElementById('ktab').innerHTML='<tr><th>Anchor</th>'+K.map((k,i)=>`<th>${KL[i]}<span class="rng">${num(h[k].households)} households</span></th>`).join('')+'<th>All</th></tr>'+
+     N.map(n=>`<tr><td class="lab">${short(n)}</td>${K.map(k=>`<td>${pc1(D.reach[n].kind[k].within45)}</td>`).join('')}<td>${pc1(D.reach[n].all.within45)}</td></tr>`).join('')}
+
+  {const W=D.workers,O=[['shipyard','Shipyards'],['base','Bases (civilians LODES sees)'],['port','State port terminals'],['university_public','Public universities and colleges'],['university_private','Private universities'],['nasa','NASA Langley']];
+   const R=['under 20% Black','20-50% Black','majority Black'],all=W.shipyard.race;
+   document.getElementById('otab').innerHTML='<tr><th>Workplace</th><th>Workers matched</th><th>Home block group under 20% Black</th><th>20–50% Black</th><th>Majority Black</th></tr>'+
+     O.map(([k,lab])=>`<tr${k==='shipyard'?' class="hi"':''}><td class="lab">${lab}</td><td>${num(W[k].workers_matched)}</td>${R.map(r=>`<td>${pct(W[k].race[r].share)}</td>`).join('')}</tr>`).join('')+
+     `<tr><td class="lab">All the region's workers</td><td>–</td>${R.map(r=>`<td>${pct(all[r].all_workers_share)}</td>`).join('')}</tr>`}
+});
+</script>
+</body>
+</html>

@@ -46,6 +46,458 @@
     "median": 0.0524
    }
   },
+  "metros": [
+   {
+    "name": "Atlanta-Sandy Springs-Alpharetta, GA",
+    "fips": "12060",
+    "government": 0.0802,
+    "federal": 0.0156,
+    "military": 0.0038,
+    "federal_civilian": 0.0118,
+    "state_local": 0.0646,
+    "manufacturing": 0.0452
+   },
+   {
+    "name": "Austin-Round Rock-Georgetown, TX",
+    "fips": "12420",
+    "government": 0.1003,
+    "federal": 0.0106,
+    "military": 0.0028,
+    "federal_civilian": 0.0078,
+    "state_local": 0.0897,
+    "manufacturing": 0.0414
+   },
+   {
+    "name": "Baltimore-Columbia-Towson, MD",
+    "fips": "12580",
+    "government": 0.1398,
+    "federal": 0.0542,
+    "military": 0.0125,
+    "federal_civilian": 0.0418,
+    "state_local": 0.0855,
+    "manufacturing": 0.0339
+   },
+   {
+    "name": "Boston-Cambridge-Newton, MA-NH",
+    "fips": "14460",
+    "government": 0.0828,
+    "federal": 0.0128,
+    "military": 0.0033,
+    "federal_civilian": 0.0094,
+    "state_local": 0.07,
+    "manufacturing": 0.0472
+   },
+   {
+    "name": "Charlotte-Concord-Gastonia, NC-SC",
+    "fips": "16740",
+    "government": 0.0869,
+    "federal": 0.0095,
+    "military": 0.0035,
+    "federal_civilian": 0.006,
+    "state_local": 0.0775,
+    "manufacturing": 0.0641
+   },
+   {
+    "name": "Chicago-Naperville-Elgin, IL-IN-WI",
+    "fips": "16980",
+    "government": 0.0902,
+    "federal": 0.014,
+    "military": 0.0054,
+    "federal_civilian": 0.0086,
+    "state_local": 0.0762,
+    "manufacturing": 0.0666
+   },
+   {
+    "name": "Cincinnati, OH-KY-IN",
+    "fips": "17140",
+    "government": 0.09,
+    "federal": 0.0138,
+    "military": 0.0038,
+    "federal_civilian": 0.0099,
+    "state_local": 0.0762,
+    "manufacturing": null
+   },
+   {
+    "name": "Cleveland-Elyria, OH",
+    "fips": "17460",
+    "government": 0.0951,
+    "federal": 0.0169,
+    "military": 0.0038,
+    "federal_civilian": 0.0131,
+    "state_local": 0.0781,
+    "manufacturing": 0.0885
+   },
+   {
+    "name": "Columbus, OH",
+    "fips": "18140",
+    "government": 0.1219,
+    "federal": 0.0134,
+    "military": 0.0036,
+    "federal_civilian": 0.0098,
+    "state_local": 0.1084,
+    "manufacturing": 0.0524
+   },
+   {
+    "name": "Dallas-Fort Worth-Arlington, TX",
+    "fips": "19100",
+    "government": 0.0784,
+    "federal": 0.0112,
+    "military": 0.0029,
+    "federal_civilian": 0.0083,
+    "state_local": 0.0672,
+    "manufacturing": 0.0546
+   },
+   {
+    "name": "Denver-Aurora-Lakewood, CO *",
+    "fips": "19740",
+    "government": 0.0999,
+    "federal": 0.0168,
+    "military": 0.0043,
+    "federal_civilian": 0.0124,
+    "state_local": 0.0831,
+    "manufacturing": null
+   },
+   {
+    "name": "Detroit-Warren-Dearborn, MI",
+    "fips": "19820",
+    "government": 0.0735,
+    "federal": 0.0134,
+    "military": 0.0027,
+    "federal_civilian": 0.0107,
+    "state_local": 0.0601,
+    "manufacturing": 0.0969
+   },
+   {
+    "name": "Houston-The Woodlands-Sugar Land, TX",
+    "fips": "26420",
+    "government": 0.0905,
+    "federal": 0.01,
+    "military": 0.0033,
+    "federal_civilian": 0.0067,
+    "state_local": 0.0806,
+    "manufacturing": 0.0516
+   },
+   {
+    "name": "Indianapolis-Carmel-Anderson, IN",
+    "fips": "26900",
+    "government": 0.0962,
+    "federal": 0.0161,
+    "military": 0.0042,
+    "federal_civilian": 0.0119,
+    "state_local": 0.0802,
+    "manufacturing": 0.0672
+   },
+   {
+    "name": "Jacksonville, FL",
+    "fips": "27260",
+    "government": 0.0906,
+    "federal": 0.0349,
+    "military": 0.0165,
+    "federal_civilian": 0.0184,
+    "state_local": 0.0556,
+    "manufacturing": 0.0345
+   },
+   {
+    "name": "Kansas City, MO-KS",
+    "fips": "28140",
+    "government": 0.1072,
+    "federal": 0.0268,
+    "military": 0.0071,
+    "federal_civilian": 0.0196,
+    "state_local": 0.0804,
+    "manufacturing": 0.0596
+   },
+   {
+    "name": "Las Vegas-Henderson-Paradise, NV",
+    "fips": "29820",
+    "government": 0.0811,
+    "federal": 0.0212,
+    "military": 0.0114,
+    "federal_civilian": 0.0098,
+    "state_local": 0.0599,
+    "manufacturing": 0.0216
+   },
+   {
+    "name": "Los Angeles-Long Beach-Anaheim, CA",
+    "fips": "31080",
+    "government": 0.0839,
+    "federal": 0.0087,
+    "military": 0.0022,
+    "federal_civilian": 0.0065,
+    "state_local": 0.0752,
+    "manufacturing": 0.0553
+   },
+   {
+    "name": "Memphis, TN-MS-AR",
+    "fips": "32820",
+    "government": 0.0968,
+    "federal": 0.0229,
+    "military": 0.0062,
+    "federal_civilian": 0.0167,
+    "state_local": 0.0739,
+    "manufacturing": 0.0535
+   },
+   {
+    "name": "Miami-Fort Lauderdale-Pompano Beach, FL",
+    "fips": "33100",
+    "government": 0.0688,
+    "federal": 0.0107,
+    "military": 0.0029,
+    "federal_civilian": 0.0078,
+    "state_local": 0.0581,
+    "manufacturing": 0.0243
+   },
+   {
+    "name": "Milwaukee-Waukesha, WI",
+    "fips": "33340",
+    "government": 0.0802,
+    "federal": 0.0136,
+    "military": 0.0037,
+    "federal_civilian": 0.01,
+    "state_local": 0.0665,
+    "manufacturing": 0.1084
+   },
+   {
+    "name": "Minneapolis-St. Paul-Bloomington, MN-WI",
+    "fips": "33460",
+    "government": 0.1002,
+    "federal": 0.0126,
+    "military": 0.0046,
+    "federal_civilian": 0.008,
+    "state_local": 0.0876,
+    "manufacturing": 0.0814
+   },
+   {
+    "name": "Nashville-Davidson--Murfreesboro--Franklin, TN",
+    "fips": "34980",
+    "government": 0.0756,
+    "federal": 0.0126,
+    "military": 0.0036,
+    "federal_civilian": 0.009,
+    "state_local": 0.063,
+    "manufacturing": 0.0578
+   },
+   {
+    "name": "New York-Newark-Jersey City, NY-NJ-PA",
+    "fips": "35620",
+    "government": 0.095,
+    "federal": 0.0103,
+    "military": 0.0026,
+    "federal_civilian": 0.0077,
+    "state_local": 0.0847,
+    "manufacturing": null
+   },
+   {
+    "name": "Oklahoma City, OK",
+    "fips": "36420",
+    "government": 0.1394,
+    "federal": 0.0441,
+    "military": 0.0122,
+    "federal_civilian": 0.0319,
+    "state_local": 0.0953,
+    "manufacturing": 0.0404
+   },
+   {
+    "name": "Orlando-Kissimmee-Sanford, FL",
+    "fips": "36740",
+    "government": 0.0653,
+    "federal": 0.0107,
+    "military": 0.0025,
+    "federal_civilian": 0.0082,
+    "state_local": 0.0546,
+    "manufacturing": 0.0296
+   },
+   {
+    "name": "Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",
+    "fips": "37980",
+    "government": 0.0886,
+    "federal": 0.0181,
+    "military": 0.0052,
+    "federal_civilian": 0.0129,
+    "state_local": 0.0705,
+    "manufacturing": null
+   },
+   {
+    "name": "Phoenix-Mesa-Chandler, AZ",
+    "fips": "38060",
+    "government": 0.0805,
+    "federal": 0.0122,
+    "military": 0.0049,
+    "federal_civilian": 0.0073,
+    "state_local": 0.0683,
+    "manufacturing": 0.049
+   },
+   {
+    "name": "Pittsburgh, PA",
+    "fips": "38300",
+    "government": 0.0788,
+    "federal": 0.0162,
+    "military": 0.0036,
+    "federal_civilian": 0.0126,
+    "state_local": 0.0626,
+    "manufacturing": 0.0581
+   },
+   {
+    "name": "Portland-Vancouver-Hillsboro, OR-WA",
+    "fips": "38900",
+    "government": 0.0926,
+    "federal": 0.0144,
+    "military": 0.0035,
+    "federal_civilian": 0.0109,
+    "state_local": 0.0782,
+    "manufacturing": 0.0809
+   },
+   {
+    "name": "Providence-Warwick, RI-MA",
+    "fips": "39300",
+    "government": 0.1059,
+    "federal": 0.0216,
+    "military": 0.009,
+    "federal_civilian": 0.0127,
+    "state_local": 0.0843,
+    "manufacturing": null
+   },
+   {
+    "name": "Raleigh-Cary, NC",
+    "fips": "39580",
+    "government": 0.1011,
+    "federal": 0.0099,
+    "military": 0.0034,
+    "federal_civilian": 0.0065,
+    "state_local": 0.0912,
+    "manufacturing": 0.036
+   },
+   {
+    "name": "Richmond, VA *",
+    "fips": "40060",
+    "government": 0.1316,
+    "federal": 0.0313,
+    "military": 0.0124,
+    "federal_civilian": 0.0189,
+    "state_local": 0.1002,
+    "manufacturing": 0.0373
+   },
+   {
+    "name": "Riverside-San Bernardino-Ontario, CA",
+    "fips": "40140",
+    "government": 0.1176,
+    "federal": 0.0172,
+    "military": 0.0083,
+    "federal_civilian": 0.0089,
+    "state_local": 0.1004,
+    "manufacturing": 0.0464
+   },
+   {
+    "name": "Sacramento-Roseville-Folsom, CA",
+    "fips": "40900",
+    "government": 0.1763,
+    "federal": 0.0128,
+    "military": 0.0028,
+    "federal_civilian": 0.0099,
+    "state_local": 0.1636,
+    "manufacturing": 0.0305
+   },
+   {
+    "name": "St. Louis, MO-IL",
+    "fips": "41180",
+    "government": 0.0913,
+    "federal": 0.022,
+    "military": 0.007,
+    "federal_civilian": 0.015,
+    "state_local": 0.0693,
+    "manufacturing": null
+   },
+   {
+    "name": "Salt Lake City, UT",
+    "fips": "41620",
+    "government": 0.1129,
+    "federal": 0.0161,
+    "military": 0.0044,
+    "federal_civilian": 0.0117,
+    "state_local": 0.0968,
+    "manufacturing": 0.0618
+   },
+   {
+    "name": "San Antonio-New Braunfels, TX",
+    "fips": "41700",
+    "government": 0.1296,
+    "federal": 0.0468,
+    "military": 0.0238,
+    "federal_civilian": 0.023,
+    "state_local": 0.0827,
+    "manufacturing": 0.0377
+   },
+   {
+    "name": "San Diego-Chula Vista-Carlsbad, CA",
+    "fips": "41740",
+    "government": 0.1489,
+    "federal": 0.0612,
+    "military": 0.04,
+    "federal_civilian": 0.0212,
+    "state_local": 0.0878,
+    "manufacturing": 0.0555
+   },
+   {
+    "name": "San Francisco-Oakland-Berkeley, CA",
+    "fips": "41860",
+    "government": 0.0931,
+    "federal": 0.011,
+    "military": 0.0025,
+    "federal_civilian": 0.0086,
+    "state_local": 0.0821,
+    "manufacturing": 0.047
+   },
+   {
+    "name": "San Jose-Sunnyvale-Santa Clara, CA",
+    "fips": "41940",
+    "government": 0.0674,
+    "federal": 0.0088,
+    "military": 0.002,
+    "federal_civilian": 0.0069,
+    "state_local": 0.0586,
+    "manufacturing": 0.1233
+   },
+   {
+    "name": "Seattle-Tacoma-Bellevue, WA",
+    "fips": "42660",
+    "government": 0.1147,
+    "federal": 0.0268,
+    "military": 0.0152,
+    "federal_civilian": 0.0116,
+    "state_local": 0.0879,
+    "manufacturing": 0.0597
+   },
+   {
+    "name": "Tampa-St. Petersburg-Clearwater, FL",
+    "fips": "45300",
+    "government": 0.0757,
+    "federal": 0.0185,
+    "military": 0.0061,
+    "federal_civilian": 0.0125,
+    "state_local": 0.0572,
+    "manufacturing": 0.0376
+   },
+   {
+    "name": "Virginia Beach-Norfolk-Newport News, VA-NC *",
+    "fips": "47260",
+    "government": 0.2023,
+    "federal": 0.112,
+    "military": 0.0587,
+    "federal_civilian": 0.0533,
+    "state_local": 0.0903,
+    "manufacturing": 0.0544
+   },
+   {
+    "name": "Washington-Arlington-Alexandria, DC-VA-MD-WV *",
+    "fips": "47900",
+    "government": 0.172,
+    "federal": 0.0989,
+    "military": 0.0143,
+    "federal_civilian": 0.0846,
+    "state_local": 0.0732,
+    "manufacturing": 0.0143
+   }
+  ],
   "metros_with_most_government": [
    {
     "name": "Virginia Beach-Norfolk-Newport News, VA-NC *",
@@ -104,6 +556,11 @@
    "government": 0.2552,
    "manufacturing": 0.0784,
    "transportation": 0.0315,
+   "manufacturing_suppressed": [
+    "Gates, NC",
+    "Portsmouth (Independent City), VA",
+    "James City + Williamsburg, VA*"
+   ],
    "places": [
     {
      "fips": "51810",
@@ -145,14 +602,14 @@
      "name": "James City + Williamsburg, VA*",
      "gdp_thousands": 8051883,
      "government": 0.1285,
-     "manufacturing": 0.0
+     "manufacturing": null
     },
     {
      "fips": "51740",
      "name": "Portsmouth (Independent City), VA",
      "gdp_thousands": 7816746,
      "government": 0.5364,
-     "manufacturing": 0.0
+     "manufacturing": null
     },
     {
      "fips": "51800",
@@ -201,7 +658,7 @@
      "name": "Gates, NC",
      "gdp_thousands": 207535,
      "government": 0.19,
-     "manufacturing": 0.0
+     "manufacturing": null
     }
    ]
   }
@@ -725,6 +1182,36 @@
    "commute_km": 3.8842,
    "service": 0.1663,
    "lpw45": 5.9618
+  },
+  "quartiles": {
+   "lj45": [
+    1618.75,
+    14672.5
+   ],
+   "lshop30": [
+    158.75,
+    819.0
+   ],
+   "lshop800": [
+    12.0,
+    169.25
+   ],
+   "lprox8": [
+    52357.25,
+    124074.5
+   ],
+   "commute_km": [
+    9.457,
+    13.341
+   ],
+   "service": [
+    0.023,
+    0.19
+   ],
+   "lpw45": [
+    2.0,
+    1164.0
+   ]
   },
   "corr": {
    "lj45": {

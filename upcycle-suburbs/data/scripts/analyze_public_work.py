@@ -102,16 +102,22 @@ def bea():
     G["GeoFIPS"] = G.GeoFIPS.str.strip().str.strip('"')
     g = G[G.GeoFIPS.isin(HR_GDP) & G.LineCode.isin(["1", "12", "36", "83"])].copy()
     g["v"] = pd.to_numeric(g["2024"], errors="coerce")       # (D) = suppressed, left out
-    P = g.pivot_table(index=["GeoFIPS", "GeoName"], columns="LineCode", values="v", aggfunc="sum").reset_index()
-    tot = P[["1", "12", "36", "83"]].sum()
+    P = g.pivot_table(index=["GeoFIPS", "GeoName"], columns="LineCode", values="v",
+                      aggfunc=lambda s: s.sum(min_count=1)).reset_index()
+    tot = P[["1", "12", "36", "83"]].sum()                     # suppressed cells skipped: those shares are floors
     gdp = dict(year=2024, total_thousands=int(tot["1"]), government=round(float(tot["83"] / tot["1"]), 4),
                manufacturing=round(float(tot["12"] / tot["1"]), 4),
                transportation=round(float(tot["36"] / tot["1"]), 4),
+               manufacturing_suppressed=[r.GeoName for _, r in P.iterrows() if pd.isna(r["12"])],
                places=[dict(fips=r.GeoFIPS, name=r.GeoName, gdp_thousands=int(r["1"]),
                             government=round(float(r["83"] / r["1"]), 4),
                             manufacturing=None if pd.isna(r["12"]) else round(float(r["12"] / r["1"]), 4))
                        for _, r in P.sort_values("1", ascending=False).iterrows()])
-    return dict(jobs_2022=jobs, ranks_2022=ranks, metros_with_most_government=[
+    metros = [dict(name=r.GeoName.replace(" (Metropolitan Statistical Area)", ""), fips=r.GeoFIPS,
+                   **{c: None if pd.isna(r[c]) else round(float(r[c]), 4)
+                      for c in ("government", "federal", "military", "federal_civilian", "state_local",
+                                "manufacturing")}) for _, r in W.iterrows()]
+    return dict(jobs_2022=jobs, ranks_2022=ranks, metros=metros, metros_with_most_government=[
         dict(name=r.GeoName.replace(" (Metropolitan Statistical Area)", ""), government=round(float(r.government), 4),
              federal=round(float(r.federal), 4)) for _, r in top.iterrows()], gdp=gdp)
 
@@ -211,10 +217,13 @@ SPECS = [["lj45"], ["lshop30"], ["lshop800"], ["lprox8"], ["commute_km"], ["serv
 
 
 def part_c(D):
-    out = {"specs": [], "iqr": {}}
+    out = {"specs": [], "iqr": {}, "quartiles": {}}
     for k in MEASURES:
         q = D[k].quantile([0.25, 0.75])
         out["iqr"][k] = round(float(q[0.75] - q[0.25]), 4)
+        raw = k[1:] if k.startswith("l") and k[1:] in D else k            # the measure in its own units
+        r = D[raw].quantile([0.25, 0.75])
+        out["quartiles"][k] = [round(float(r[0.25]), 3), round(float(r[0.75]), 3)]
     for X in SPECS:
         row = {"measures": X, "fits": {}}
         for y in ("carless", "cars_per_hh"):

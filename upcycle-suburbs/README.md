@@ -488,6 +488,43 @@ an impact, and how it compares to other metros". `data/scripts/analyze_segregati
 - Limits: indices depend on tract size and where a metro's edge falls; 2019–23 segregation against 2017 travel;
   a cross-section of 51; Trounstine's own measures (city-level, over a century) are hers and aren't reproduced here.
 
+## Redlined, and the work that's public (draft)
+
+Jason, 2026-12-07: "There's definitely a HOLC map for Norfolk, I've seen it - find it. I think it'll be illuminating.
+The transit question - separating work and errands - let's do that as well. And in Hampton Roads, work is a public
+good. The shipyards, bases, universities, and ports produce most of the economic activity here, and none of those run
+without public funding. Let's hit it with that lens, and see where it moves." Page: `public-work/`.
+
+- **From the forms, the map.** Mapping Inequality (University of Richmond) holds the HOLC's "Norfolk" survey, October
+  1939 to January 1940: 100 areas, 96 graded, from Newport News and Hampton to Portsmouth and South Norfolk, with
+  their field reports. A and B areas: none with Black residents recorded. C: none majority Black (2 with some). D: 19
+  of 30 majority Black. The reports name the Navy, a yard or government work among white areas' occupations 27 times
+  in 73, Black areas' 4 in 19.
+- **Measured, the same ground today** (2023 block groups, half or more of their land in one grade; ACS 2019–23).
+  Households with no car: A 6%, B 6%, C 11%, D 23%, built after 1940 6%. Black D areas 29% (1.20 cars, $45k, 84%
+  Black, 32,300 jobs within 45 min by bus); white D areas 10% (1.76 cars, $65k, 52% Black, 10,100 jobs). 87% of the
+  six cities' households live on ground built after the map or outside it.
+- **Measured, work against errands; nearer against faster** (920 block groups, six HRT cities; WLS by households,
+  clustered by tract; income, renting and homes per acre held; per interquartile range). Work, jobs within 45 min by
+  bus: +0.9 points carless (p 0.05). Errands by bus: −0.6 (p 0.06); shops within 800 m on foot: −0.2 (p 0.63).
+  Shorter trips: jobs within 8 km +0.4 (p 0.29); median distance to work, shorter, +0.6 (p 0.11). Faster bus, the
+  share of jobs within 8 km reached in 45 min: +1.2 (p 0.01), −0.041 cars (p 0.001), and it holds with nearness held
+  (+1.2, p 0.01). So a faster bus, not a shorter trip, against the study's working guess; service may follow carless
+  riders. Public work within 45 min: +1.5 (p 0.006), and it takes all-jobs reach's place when both are in.
+- **Borrowed, how public the work is** (BEA). Government is 20.2% of 2022 jobs, the most of the 45 metros with
+  900,000+ jobs (median 9.3%); military and federal civilian 11.2% (median 1.6%). Government is 25.5% of 2024 GDP;
+  manufacturing at least 7.8% (suppressed in Portsmouth, James City + Williamsburg and Gates). "Most of the economic
+  activity" isn't settled by these tables: about a third is direct government and manufacturing.
+- **Modelled, who can reach it by bus** (the router, 7:30–8:20, median of six departures). Within 45 minutes:
+  Naval Station Norfolk 5.9% of the six cities' households, Newport News Shipbuilding 4.8%, Norfolk Naval Shipyard
+  2.5%, ODU 1.7%, at most 7% (Tidewater CC, Norfolk). From ground built after 1940: Naval Station Norfolk 3.8%, ODU
+  none.
+- **Measured, who works there** (LODES 2024 OD). 35% of shipyard workers live in majority-Black block groups, against
+  24% of all workers; bases 25%, ports 27%. The block groups within 2 km of Newport News Shipbuilding are 64% Black.
+- Limits: a grade isn't an experiment; cross-sections; LODES sees 8,134 federal jobs against BEA's 59,722 federal
+  civilians, and no uniformed military, so bases are places here, not payrolls; Mapping Inequality's spatial data is
+  CC BY-NC, the scans and descriptions public domain.
+
 ## Data
 
 ```
@@ -542,6 +579,11 @@ python3 data/scripts/analyze_cars.py      # what goes with fewer cars, the metro
 python3 data/scripts/build_cars.py        # cars/cars.json
 python3 data/scripts/analyze_segregation.py # 51 metros' segregation, against walking and cars; Hampton
                                           #   Roads city by city (~10 s): segregation.json
+python3 data/scripts/fetch_public_work.py # HOLC map and area descriptions, block groups, military areas, ACS B25044,
+                                          #   LODES 2024, HRT GTFS, BEA, OSM footprints; prints the router's command
+python3 data/scripts/analyze_redlining.py # the 1940 map over today's block groups (~10 s): redlining.json
+python3 data/scripts/analyze_public_work.py # BEA, work vs errands, anchors' reach, who works there (~20 s): public_work.json
+python3 data/scripts/build_public_work_page.py # public-work/public-work.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
