@@ -531,7 +531,7 @@ Jason, 2026-12-07: "What I'm trying to figure out is what it's going to take for
 similar geography to Barcelona but with more coast and water, which should point to MORE density, not less!!" Then:
 "It would be amazing to see a side by side dot map with people AND transit, with the ground color being classed into
 industrial, retail/commercial, residential, and mixed. Car free means no household needing one." Page:
-`side-by-side/`.
+`car-free/` at the repo root, served at `/car-free/` (Jason, 12-07: "This deserves its own page").
 
 - **The frames.** 44 × 36 km each, on one 100 m grid at the same scale: Hampton Roads centred on Norfolk, Barcelona
   from Castelldefels to Badalona and inland to Terrassa and Sabadell.
@@ -623,7 +623,7 @@ python3 data/scripts/fetch_twin.py        # GHSL people, built surface, land; Ba
                                           #   mirror); Barcelona's municipal boundaries and the INE's 2020 counts
 python3 data/scripts/twin_grid.py         # both frames onto one 100 m grid: raw/twin/grid_*.npz
 python3 data/scripts/twin_transit.py      # morning-peak frequency by route and stop (~15 s): raw/twin/transit_*.json
-python3 data/scripts/analyze_twin.py      # rescale, classify, the car-free test (~2 min): twin.json, side-by-side/twin.json
+python3 data/scripts/analyze_twin.py      # rescale, classify, the car-free test (~2 min): twin.json, ../car-free/twin.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
