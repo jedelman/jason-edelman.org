@@ -6,8 +6,14 @@ distance, density, the households, the military, heat, and the roads. The paper 
 tested by proxies only: pickups (the vehicle the paper names), whether men walk less than women, and whether men in
 pickup households walk less than the women in them.
 
-Reads data/raw/nhts17/, data/raw/acs/ (fetch_metros.py) and data/output/metros.json (analyze_metros.py).
-Writes data/output/norfolk_walk.json. About 30 s.
+Jason, next (12-07): "I think it's a question of concentration." Three readings are tested:
+  - shops: are a metro's shop jobs piled into a few big blocks (LODES 2017)?
+  - homes: how many of a metro's homes are in tracts dense enough to concentrate people (ACS 2019-23 B25001 over the
+    2023 tract gazetteer's land area)?
+  - walking: is it concentrated in a few people (the person file's past-week walks)?
+
+Reads data/raw/nhts17/, data/raw/lodes17/, data/raw/acs/ (fetch_metros.py) and data/output/metros.json
+(analyze_metros.py). Writes data/output/norfolk_walk.json. About 40 s.
 
     python3 data/scripts/analyze_norfolk_walk.py
 """
@@ -18,6 +24,8 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
+import analyze_metros as am
+
 HERE = os.path.dirname(__file__)
 RAW = os.path.join(HERE, "../raw")
 OUTD = os.path.join(HERE, "../output")
@@ -27,6 +35,9 @@ PICKUP = "04"
 INC = {"01": 5, "02": 12.5, "03": 20, "04": 30, "05": 42.5, "06": 62.5, "07": 87.5, "08": 112.5, "09": 137.5,
        "10": 175, "11": 225}
 Z90 = 1.645
+BIG_BLOCK, SMALL_BLOCK = 100, (5, 20)   # shop jobs in a block: a big box or mall block; a corner-shop block
+DENSE = 4000                            # homes per square mile of land: a concentrated tract
+SEED = 2026
 
 
 def wmean(x, w):
@@ -151,6 +162,88 @@ def leave_norfolk_out(R, M):
     return dict(norfolk_actual=round(float(R.loc[NOR, "walk_share"]), 4), fits=out)
 
 
+def top_share(x, w, top=0.10):
+    """Share of the total made by the top `top` of people, weighted."""
+    o = np.argsort(-x)
+    cw = np.cumsum(w[o]) / w.sum()
+    cx = np.cumsum((x * w)[o]) / (x * w).sum()
+    return float(cx[np.searchsorted(cw, top)])
+
+
+def concentration(R, P, M):
+    """The three readings of 'concentration', per metro, and what each does to the line's prediction for Norfolk."""
+    # shops: LODES 2017 shop jobs by block, in the same metros as analyze_metros.py
+    D = am.metro_names()
+    D = D[D["CBSA Code"].isin(set(M.index))]
+    B = am.shop_blocks(dict(zip(D.cty, D["CBSA Code"])))
+    for c, d in B.groupby("cbsa"):
+        s = d.shop.to_numpy()
+        pos = s[s > 0]
+        R.loc[c, "shop_typical_block"] = float((pos ** 2).sum() / pos.sum())   # the block the average shop worker is in
+        R.loc[c, "shop_big_share"] = float(s[s >= BIG_BLOCK].sum() / s.sum())
+        R.loc[c, "near_small_shop"] = am.near_share(d.assign(shop=np.where((s >= SMALL_BLOCK[0]) & (s < SMALL_BLOCK[1]),
+                                                                           s, 0)), SMALL_BLOCK[0], am.R_FT)
+    # homes: ACS housing units over tract land area. Connecticut's tracts now sit in planning regions, so Hartford's
+    # 2013 counties find none.
+    hu = pd.read_csv(os.path.join(RAW, "acs", "acsdt5y2023-b25001.dat"), sep="|", dtype=str)
+    hu = hu[hu.GEO_ID.str.startswith("1400000US")]
+    hu = pd.DataFrame({"tract": hu.GEO_ID.str[-11:], "units": hu.B25001_E001.astype(float)})
+    gz = pd.read_csv(os.path.join(RAW, "acs", "2023_Gaz_tracts_national.txt"), sep="\t", dtype={"GEOID": str})
+    gz.columns = [c.strip() for c in gz.columns]
+    t = hu.merge(gz[["GEOID", "ALAND_SQMI"]].rename(columns={"GEOID": "tract"}))
+    t["cbsa"] = t.tract.str[:5].map(dict(zip(D.cty, D["CBSA Code"])))
+    t = t[t.cbsa.notna() & (t.ALAND_SQMI > 0) & (t.units > 0)]
+    t["dens"] = t.units / t.ALAND_SQMI
+    for c, d in t.groupby("cbsa"):
+        u = d.units
+        R.loc[c, "homes_dense"] = float(u[d.dens >= DENSE].sum() / u.sum())
+        R.loc[c, "homes_half_dense"] = float(u[d.dens >= DENSE / 2].sum() / u.sum())
+        R.loc[c, "homes_mean_log_density"] = float(np.average(np.log(d.dens), weights=u))
+    R["dense_of_half_dense"] = R.homes_dense / R.homes_half_dense
+    # walking: past-week walks that weren't for exercise, adults 16+
+    W = P[(P.NWALKTRP == 0) | ((P.NWALKTRP > 0) & (P.WALK4EX >= 0))].copy()
+    W["other"] = (W.NWALKTRP - W.WALK4EX.clip(lower=0)).clip(lower=0)
+    for c, d in W.groupby("HH_CBSA"):
+        R.loc[c, "walks_by_top_tenth"] = top_share(d.other.to_numpy(), d.WTPERFIN.to_numpy())
+        R.loc[c, "walks_by_top_tenth_unweighted"] = top_share(d.other.to_numpy(), np.ones(len(d)))
+        R.loc[c, "walks_per_walker"] = float(d.other @ d.WTPERFIN / d.WTPERFIN[d.other > 0].sum())
+    N = W[W.HH_CBSA == NOR]
+    g = {h: d for h, d in N.groupby("HOUSEID")}
+    hh = list(g)
+    rng = np.random.default_rng(SEED)
+    boot = [top_share(d.other.to_numpy(), d.WTPERFIN.to_numpy())
+            for d in (pd.concat([g[h] for h in rng.choice(hh, len(hh))]) for _ in range(1000))]
+    # does each reading predict walking across metros, and move the line's prediction for Norfolk?
+    Z = R.join(M[["walk_share", "near", "ldens"]])
+    fits = []
+    for extra in [[], ["shop_big_share"], ["near_small_shop"], ["homes_dense"]]:
+        X = ["near", "homes_mean_log_density"] + extra
+        z = Z.dropna(subset=X + ["walk_share"])
+        tr = z.drop(NOR)
+        f = sm.OLS(tr.walk_share, sm.add_constant(tr[X])).fit(cov_type="HC1")
+        fa = sm.OLS(z.walk_share, sm.add_constant(z[X])).fit(cov_type="HC1")
+        pred = float(f.predict(sm.add_constant(z[X], has_constant="add").loc[[NOR]]).iloc[0])
+        fits.append(dict(added=extra[0] if extra else None, metros=int(len(z)), norfolk_predicted=round(pred, 4),
+                         r2_all=round(float(fa.rsquared), 2),
+                         coefs={k: dict(coef=round(float(fa.params[k]), 3), p=round(float(fa.pvalues[k]), 3)) for k in X}))
+    rho = Z[["walk_share", "near", "homes_mean_log_density", "homes_dense", "shop_big_share", "walks_by_top_tenth"]] \
+        .astype(float).corr(method="spearman")["walk_share"].round(2).drop("walk_share").to_dict()
+    return dict(
+        shops=dict(typical_block=rank(R.shop_typical_block), big_share=rank(R.shop_big_share),
+                   near_any_shop=rank(Z.near), near_small_shop=rank(R.near_small_shop),
+                   near_only_bigger_shops=rank(Z.near - R.near_small_shop),
+                   small_of_near=rank(R.near_small_shop / Z.near),
+                   big_block_jobs=BIG_BLOCK, small_block_jobs=list(SMALL_BLOCK)),
+        homes=dict(dense_homes_per_sq_mi=DENSE, homes_dense=rank(R.homes_dense), homes_half_dense=rank(R.homes_half_dense),
+                   dense_of_half_dense=rank(R.dense_of_half_dense), mean_log_density=rank(R.homes_mean_log_density),
+                   missing=[M.loc[c, "name"] for c in R.index[R.homes_dense.isna()]]),
+        walking=dict(walks_by_top_tenth=rank(R.walks_by_top_tenth),
+                     walks_by_top_tenth_ci90=[round(float(v), 3) for v in np.percentile(boot, [5, 95])],
+                     walks_by_top_tenth_unweighted=rank(R.walks_by_top_tenth_unweighted),
+                     walks_per_walker=rank(R.walks_per_walker)),
+        spearman_with_walk_share=rho, fits=fits)
+
+
 def main():
     T, H, V, P = load()
     J = json.load(open(os.path.join(OUTD, "metros.json")))
@@ -187,6 +280,7 @@ def main():
                        any_walk_not_exercise=rank(R.any_walk_not_exercise)),
         barriers=dict(cite_no_sidewalks=rank(R.cite_no_sidewalks),
                       cite_traffic_or_crossings=rank(R.cite_traffic_or_crossings)),
+        concentration=concentration(R, P, M),
         source_paper="Daggett, C. (2018). Petro-masculinity: Fossil Fuels and Authoritarian Desire. Millennium 47(1) "
                      "25-44. doi:10.1177/0305829818775817")
     with open(os.path.join(OUTD, "norfolk_walk.json"), "w") as f:

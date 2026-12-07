@@ -342,6 +342,19 @@ walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1
   - The military, untestable: 5.9% of adults 16+ in the armed forces (ACS 2019–23, B23025), the most of 51; San Diego
     is next at 3.3% and walks 11%; the survey doesn't ask.
   - Of the 190 households, 56 are in Currituck and Gates, NC (50 from NC's add-on sample).
+- **Concentration** (Jason, 12-07: "I think it's a question of concentration"). Three readings, each added to the line
+  (near a shop + homes' mean log density, 51 metros, HC1):
+  - **Shops.** Overall, not concentrated: 63% of its shop jobs are in blocks of 100+, against a median of 66%, and that
+    barely predicts walking (p 0.19). Near home, they are concentrated. 43% of residents live within five minutes of a
+    5+ shop-job block but only 23% of a small one (5–19 jobs); the 20% with only bigger blocks in reach is rank 50 of
+    52. Small-near predicts walking (p 0.001, R² 0.47 → 0.59), and with it the any-shop share turns negative. Norfolk
+    predicted 8.2% → 4.9%.
+  - **Homes** (ACS 2019–23 B25001 over the 2023 tract gazetteer's land area; Hartford missing, CT planning regions):
+    6.0% of homes are in tracts of 4,000+/sq mi (median 9.3%, rank 20 of 51). It has the median share at 2,000+
+    (34.8%), but only 17% of that reaches 4,000 (median 27%, rank 13). Predicts walking (p 0.005, R² 0.58; the
+    near-shop share drops out). Norfolk predicted 5.8%.
+  - **Walking.** The top tenth of adults make 76% of walks that aren't exercise, the most of 52 (median 61%), but the
+    90% range is 60–82% and unweighted it's 66%, rank 41.
 - **Modelled with borrowed factors, the scenario** (permission study's homes newly within five minutes, × 0.979
   households per home): central = slope × 1/1.64 for self-selection (Cao 2008), × 72% replacing a drive (Handy,
   Clifton & Fisher 1998, Austin), × two legs of 1.0 mi: per household reached +69 walked visits [13, 120], −99 miles
@@ -405,10 +418,10 @@ python3 data/scripts/build_city.py        # city/city.json (league outlines from
 python3 data/scripts/fetch_behavior.py money  # ACS B19013, B25064, B25003 by block group (income, rent, tenure)
 python3 data/scripts/analyze_permission.py # shops, sales bands, siting, values, rents, spending (~1 min): norfolk_permission.json
 python3 data/scripts/build_permission.py  # permission/permission.json (sites and home blocks in Study 1's frame)
-python3 data/scripts/fetch_metros.py      # 2017 NHTS, 2013 CBSA delineation, LODES 2017 WAC/RAC/crosswalk for 38 states, ACS B23025 (~1.5 GB)
+python3 data/scripts/fetch_metros.py      # 2017 NHTS, 2013 CBSA delineation, LODES 2017 WAC/RAC/crosswalk for 38 states, ACS B23025 + B25001, tract gazetteer (~1.6 GB)
 python3 data/scripts/analyze_metros.py    # metro comparison and Norfolk's scenario (~40 s; needs xlrd): metros.json
 python3 data/scripts/build_climate.py     # climate/climate.json
-python3 data/scripts/analyze_norfolk_walk.py  # why Norfolk's metro walks so little: the suspects (~30 s; needs
+python3 data/scripts/analyze_norfolk_walk.py  # why Norfolk's metro walks so little: the suspects (~40 s; needs
                                               #   statsmodels): norfolk_walk.json
 ```
 

@@ -7,8 +7,9 @@
   - LEHD LODES 8, 2017 (the survey's year), all jobs (JT00): workplace area characteristics (WAC, jobs by industry per
     block) and residence area characteristics (RAC, workers by home block), with the block crosswalk's coordinates,
     for every state that touches one of the survey's metros.
-  - ACS 2019-2023 5-year, table B23025 (employment status, population 16 and over), all geographies: the armed forces
-    share of each metro, for the suspects test in analyze_norfolk_walk.py.
+  - ACS 2019-2023 5-year, tables B23025 (employment status, population 16 and over) and B25001 (housing units), all
+    geographies, with the 2023 tract gazetteer's land areas: each metro's armed forces share, and how concentrated its
+    homes are, for the suspects test in analyze_norfolk_walk.py.
 
 Writes data/raw/nhts17/, data/raw/lodes17/ and data/raw/acs/ (gitignored); about 1.5 GB.
 
@@ -26,7 +27,8 @@ DELIN = "https://www2.census.gov/programs-surveys/metro-micro/geographies/refere
 LODES = "https://lehd.ces.census.gov/data/lodes/LODES8/{st}/{kind}/{st}_{kind}_S000_JT00_2017.csv.gz"
 XWALK = "https://lehd.ces.census.gov/data/lodes/LODES8/{st}/{st}_xwalk.csv.gz"
 YEAR = 2017
-ACS_B23025 = "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b23025.dat"
+ACS_SF = "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-{}.dat"
+GAZ = "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/2023_Gaz_tracts_national.zip"
 
 # States of the survey's 52 metros (from the CBSA names in the 2017 NHTS household codebook).
 STATES = sorted(set("""
@@ -55,7 +57,13 @@ def main():
                     f.write(z.read(n))
     fetch(os.path.join(nd, "cbsa_2013_list1.xls"), DELIN)
     os.makedirs(os.path.join(RAW, "acs"), exist_ok=True)
-    fetch(os.path.join(RAW, "acs", "acsdt5y2023-b23025.dat"), ACS_B23025)
+    for t in ("b23025", "b25001"):
+        fetch(os.path.join(RAW, "acs", f"acsdt5y2023-{t}.dat"), ACS_SF.format(t))
+    gaz = os.path.join(RAW, "acs", "2023_Gaz_tracts_national.txt")
+    if not os.path.exists(gaz):
+        with zipfile.ZipFile(io.BytesIO(get(GAZ))) as z:
+            with open(gaz, "wb") as f:
+                f.write(z.read("2023_Gaz_tracts_national.txt"))
     jobs = []
     for st in STATES:
         for kind in ("wac", "rac"):

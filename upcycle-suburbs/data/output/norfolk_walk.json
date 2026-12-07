@@ -328,5 +328,189 @@
    "median": 0.6511
   }
  },
+ "concentration": {
+  "shops": {
+   "typical_block": {
+    "value": 344.4594,
+    "rank": 17,
+    "of": 52,
+    "median": 406.7697
+   },
+   "big_share": {
+    "value": 0.6343,
+    "rank": 21,
+    "of": 52,
+    "median": 0.6585
+   },
+   "near_any_shop": {
+    "value": 0.4321,
+    "rank": 37,
+    "of": 52,
+    "median": 0.4057
+   },
+   "near_small_shop": {
+    "value": 0.2336,
+    "rank": 24,
+    "of": 52,
+    "median": 0.2381
+   },
+   "near_only_bigger_shops": {
+    "value": 0.1985,
+    "rank": 50,
+    "of": 52,
+    "median": 0.1436
+   },
+   "small_of_near": {
+    "value": 0.5406,
+    "rank": 8,
+    "of": 52,
+    "median": 0.6141
+   },
+   "big_block_jobs": 100,
+   "small_block_jobs": [
+    5,
+    20
+   ]
+  },
+  "homes": {
+   "dense_homes_per_sq_mi": 4000,
+   "homes_dense": {
+    "value": 0.06,
+    "rank": 20,
+    "of": 51,
+    "median": 0.0929
+   },
+   "homes_half_dense": {
+    "value": 0.3483,
+    "rank": 26,
+    "of": 51,
+    "median": 0.3483
+   },
+   "dense_of_half_dense": {
+    "value": 0.1723,
+    "rank": 13,
+    "of": 51,
+    "median": 0.2727
+   },
+   "mean_log_density": {
+    "value": 6.9198,
+    "rank": 24,
+    "of": 51,
+    "median": 7.0298
+   },
+   "missing": [
+    "Hartford-West Hartford-East Hartford, CT"
+   ]
+  },
+  "walking": {
+   "walks_by_top_tenth": {
+    "value": 0.7596,
+    "rank": 52,
+    "of": 52,
+    "median": 0.6058
+   },
+   "walks_by_top_tenth_ci90": [
+    0.601,
+    0.823
+   ],
+   "walks_by_top_tenth_unweighted": {
+    "value": 0.6575,
+    "rank": 41,
+    "of": 52,
+    "median": 0.6088
+   },
+   "walks_per_walker": {
+    "value": 10.3255,
+    "rank": 50,
+    "of": 52,
+    "median": 7.16
+   }
+  },
+  "spearman_with_walk_share": {
+   "near": 0.52,
+   "homes_mean_log_density": 0.49,
+   "homes_dense": 0.58,
+   "shop_big_share": -0.27,
+   "walks_by_top_tenth": -0.38
+  },
+  "fits": [
+   {
+    "added": null,
+    "metros": 51,
+    "norfolk_predicted": 0.0822,
+    "r2_all": 0.47,
+    "coefs": {
+     "near": {
+      "coef": 0.32,
+      "p": 0.01
+     },
+     "homes_mean_log_density": {
+      "coef": 0.004,
+      "p": 0.825
+     }
+    }
+   },
+   {
+    "added": "shop_big_share",
+    "metros": 51,
+    "norfolk_predicted": 0.0806,
+    "r2_all": 0.49,
+    "coefs": {
+     "near": {
+      "coef": 0.174,
+      "p": 0.227
+     },
+     "homes_mean_log_density": {
+      "coef": 0.029,
+      "p": 0.222
+     },
+     "shop_big_share": {
+      "coef": -0.156,
+      "p": 0.191
+     }
+    }
+   },
+   {
+    "added": "near_small_shop",
+    "metros": 51,
+    "norfolk_predicted": 0.0489,
+    "r2_all": 0.59,
+    "coefs": {
+     "near": {
+      "coef": -0.457,
+      "p": 0.064
+     },
+     "homes_mean_log_density": {
+      "coef": 0.025,
+      "p": 0.263
+     },
+     "near_small_shop": {
+      "coef": 0.696,
+      "p": 0.001
+     }
+    }
+   },
+   {
+    "added": "homes_dense",
+    "metros": 51,
+    "norfolk_predicted": 0.0583,
+    "r2_all": 0.58,
+    "coefs": {
+     "near": {
+      "coef": 0.095,
+      "p": 0.521
+     },
+     "homes_mean_log_density": {
+      "coef": -0.022,
+      "p": 0.348
+     },
+     "homes_dense": {
+      "coef": 0.308,
+      "p": 0.005
+     }
+    }
+   }
+  ]
+ },
  "source_paper": "Daggett, C. (2018). Petro-masculinity: Fossil Fuels and Authoritarian Desire. Millennium 47(1) 25-44. doi:10.1177/0305829818775817"
 }
