@@ -15,6 +15,7 @@
  "lived_km2_after": 116.6,
  "share_below_dry_today": 0.087,
  "residents_already_in_new_city": 0.305,
+ "below_dry_people_after": 1004,
  "new_city_km2_lived_today": 103.4,
  "new_city_km2_shops_today": 13.2,
  "today": {
@@ -158,35 +159,40 @@
    "every_route_frequent": 0.594,
    "shops_follow": 0.283,
    "both": 0.825,
-   "jobs_3km": 34832
+   "jobs_3km": 34832,
+   "frequent_stop_today_service": 0.285
   },
   "dry: High curve (2.57 m)": {
    "today_service": 0.194,
    "every_route_frequent": 0.578,
    "shops_follow": 0.26,
    "both": 0.81,
-   "jobs_3km": 31797
+   "jobs_3km": 31797,
+   "frequent_stop_today_service": 0.261
   },
   "busiest within ~0.4 km": {
    "today_service": 0.189,
    "every_route_frequent": 0.593,
    "shops_follow": 0.253,
    "both": 0.831,
-   "jobs_3km": 31192
+   "jobs_3km": 31192,
+   "frequent_stop_today_service": 0.254
   },
   "busiest within ~1.5 km": {
    "today_service": 0.18,
    "every_route_frequent": 0.506,
    "shops_follow": 0.249,
    "both": 0.755,
-   "jobs_3km": 37543
+   "jobs_3km": 37543,
+   "frequent_stop_today_service": 0.251
   },
   "ranked by residents only": {
    "today_service": 0.057,
    "every_route_frequent": 0.469,
    "shops_follow": 0.08,
    "both": 0.756,
-   "jobs_3km": 20883
+   "jobs_3km": 20883,
+   "frequent_stop_today_service": 0.081
   }
  }
 }

@@ -255,6 +255,7 @@ def main():
     S["lived_km2_after"] = round(info["n_cells"] * 0.01, 1)
     S["share_below_dry_today"] = round(info["below_dry_people"] / float(pop.sum()), 3)
     S["residents_already_in_new_city"] = round(float(pop[chosen].sum()) / info["movers"], 3)
+    S["below_dry_people_after"] = round(float(new[np.nan_to_num(H["elev"], nan=-9) < DRY_M].sum()))  # stayers on bases
     S["new_city_km2_lived_today"] = round(float((chosen & lived_today).sum()) * 0.01, 1)
     S["new_city_km2_shops_today"] = round(float((chosen & (c == C["commercial"])).sum()) * 0.01, 1)
     S["today"], bits_t, shops_t = steps(pop, H, lived_today, cap_today)
@@ -285,6 +286,7 @@ def main():
         st, _, _ = steps(n2, H, ch2, cap_today)
         S["sensitivity"][name] = {k: st[k]["both"] for k in ("today_service", "every_route_frequent", "shops_follow", "both")}
         S["sensitivity"][name]["jobs_3km"] = st["today_service"]["jobs_3km"]
+        S["sensitivity"][name]["frequent_stop_today_service"] = st["today_service"]["frequent_stop"]
         print(name, S["sensitivity"][name], flush=True)
 
     print(json.dumps({k: v for k, v in S.items() if k != "classes_after"}, indent=1))

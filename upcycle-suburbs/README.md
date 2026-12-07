@@ -572,7 +572,7 @@ Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/` at t
   given back.
 - **Modelled, the shape.** Lived-in ground 528.7 km² → 116.6; 425.3 km² given back, about three times Norfolk's land
   (138 km²). 30.5% of residents already live on the squares the new city keeps. 99,220 people (8.7%) live below the
-  dry line today.
+  dry line today; unsprawled, 1,004, all of them on military land, which stays as it is.
 - **Modelled, the test in steps** (today's map → unsprawled). Today's service 5.9% → 20.1%; every route frequent
   31.2% → 58.9%; shops following people (today's 594 stay, new ones up to Barcelona's 1.25 per thousand: 833 on
   today's map, which hits the cap, and 247 unsprawled, which covers every lived square) 8.3% → 26.9%; both 56.2% →
@@ -582,7 +582,8 @@ Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/` at t
   3 km 15,739 → 33,724, every job where it is today. HRT route-km within 500 m of residents 837 → 474.
 - **Sensitivity** (both, and today's service): the Intermediate curve 82.5% and 21.4%; the High curve 81.0% and
   19.4%; sigma 0.4 km 83.1% and 18.9%; sigma 1.5 km 75.5% and 18.0%; ranked by residents alone 75.6% and 5.7%. Where
-  the city gathers moves the today's-service answer more than any other rule.
+  the city gathers moves the today's-service answer more than any other rule: ranked by residents alone, 8.1% of the
+  new city is within 500 m of a frequent stop (8.5% today); ranked by residents and jobs, 27.1%.
 - Limits: it flatters (homes on the busiest dry ground, shops where they reach the most people; no real city is laid
   out by a ranking); jobs and HRT's routes stay put; straight lines; high tide, not storms (Virginia's CRMP puts the
   1-in-100-year flood near Norfolk at 7.8 ft NAVD88 in 2020); Barcelona's spread of density is GHS-POP's inside the
