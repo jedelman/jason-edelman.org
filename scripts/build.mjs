@@ -57,6 +57,7 @@ const STATIC = [
   'folded-arms',
   'greenstone',
   'talks',
+  'agents-on-bluesky',
 ];
 
 // Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, after }
