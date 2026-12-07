@@ -304,7 +304,8 @@ Jason, 2026-12-06: "Norfolk doesn't have the data but we can do city level comps
 climate goals? Maybe households spend the same but they drive less and walk more". Page: `climate/index.html` (reads
 `climate.json`). Every number is marked measured, modelled or borrowed. The claim: where more people live near a
 shop, households shop as often and walk more of it; for the homes Norfolk's corner shops would reach, that's more
-walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1.5 °C pathways.
+walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1.5 °C pathways. Since 12-07 it
+leads with the car: a car fewer is about 6,100 miles, and the shops don't shed it (`cars/`, below).
 
 - **Measured, distance decides** (2017 NHTS, 55,169 visits to buy goods in the 52 metros of 1M+): walked under 1/4 mi
   66%, 1/4–1/2 35%, 1/2–1 15%, 1–2 2.5%, past 2 almost none. Meals 80%, 53%, 24%, 4%. Only 7% of goods visits are
@@ -416,6 +417,44 @@ walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1
   shop blocks bigger than a corner shop; Norfolk's metro sampled thinly (its walking is four households); one travel day annualised; the central case's
   two factors come from single studies, neither of a corner shop opening; only shopping miles move.
 
+## A car fewer (draft)
+
+Jason, 2026-12-07, after the climate page found the corner shop worth about 99 miles a year: "Let's go full anti car
+then. That was my original goal anyway". Page: `cars/index.html` (reads `cars.json`). The climate page now leads with
+the car and links here. The claim: in Norfolk, a shop within a walk doesn't go with fewer cars; more homes to the acre
+and more jobs within reach do; a car a household can drop is worth about 6,100 miles, 2.5 t CO₂ and $6,500 a year.
+
+- **Measured, Norfolk's block groups** (ACS 2019–23 B25044; 175 of 200 with 100+ households, ≤ 4 people a home and
+  transit figures; 88,203 households, 1.61 cars each, 10.9% none). WLS by households, clustered by tract (75), on log
+  income, renting, log homes per acre, people per home. Across each measure's interquartile range:
+  - income ($47k to $86k) +0.22 cars, −10.7 points carless; renting (28% to 71%) −0.23 cars.
+  - homes per acre (3.1 to 6.1) −0.084 cars [−0.14, −0.03]; per log unit −0.122; doubling −0.085.
+  - jobs within 45 min by transit (6,276 to 41,684) −0.048 cars [−0.09, −0.004], +3.6 points carless [2.1, 5.2].
+    Jobs within a 10-min walk +3.2 points carless; with both, transit keeps 0.014 a log unit (p 0.03), the walk's
+    halves (p 0.22). Transit reach and density correlate −0.05: separate levers.
+  - shops within a walk: none of six measures (small shop 5 min, one off a fast road, convenience store or
+    supermarket 5 or 10 min, shop jobs 10 min) moves cars or carless distinguishably from zero. Convenience stores
+    and supermarkets within 5 min go with more 2+ car households (+14.5 points for all homes against none, [7, 22]);
+    31 of OSM's 62 convenience stores are 7-Elevens and Wawas.
+- **Measured, 52 metros** (2017 NHTS households): Virginia Beach–Norfolk 2.18 vehicles a household (49th of 52 from
+  lowest; middle 1.86), 3.4% none (5th-lowest; 7.3%). Drivers a household 1.97, the most of the 52 (1.70); vehicles
+  a driver 1.12, 39th (1.09). So the excess is drivers. The line on near-a-shop and density (fit without Norfolk)
+  predicts 1.81. Households (54,047): own block-group density −0.126 a log unit [−0.153, −0.099], agreeing with
+  Norfolk's −0.122; the metro's near-a-shop share −0.03 per ten points [−0.07, +0.01].
+- **Measured, the least-driven car** (vehicle file, BESTMILE, households with 2+): Norfolk's metro 6,136 mi a year
+  (median 5,684; 131 households; 62% of households have 2+); 52 metros 6,330. An average vehicle: 11,694.
+- **Borrowed, its worth:** 2.45 t CO₂ at 400 g/mi (EPA), 24% of the household's driving, 51% of the IPCC 1.5 °C 2030
+  cut for it, 62× the corner shop's central 99 mi. CEX 2025 Table 2500: $12,292 a household on vehicles (purchases
+  $5,023, fuel $2,503, other $4,765) over 1.9 vehicles = $6,470 per vehicle. AAA 2026: $12,863 a year for a new car
+  at 15,000 mi, $10,992 at 10,000, of which ownership $8,506. Per 1,000 households: density doubled 85 cars, up to
+  209 t, $550k; transit IQR 48 cars, 118 t, $311k; corner shop central 40 t.
+- Transit reach: `data/transit/access_bg.json` and `access.py`, a RAPTOR router over HRT's GTFS (winter 2026–27),
+  departures 7:30–8:20, jobs from LODES 2024 OD; see `data/transit/README.md`.
+- Limits: cross-sections, so self-selection (one controlled study in Cao, Mokhtarian & Handy 2008 still finds density
+  and transit job access associated with car ownership); density bundles parking and building type; ACS margins not
+  carried; transit is today's schedule against 2019–23 cars; the least-driven car's miles are an upper bound; doubling
+  a subdivision's homes doubles its households, so the saving is regional; parking freed not measured.
+
 ## Data
 
 ```
@@ -466,6 +505,8 @@ python3 data/scripts/build_climate.py     # climate/climate.json
 python3 data/scripts/analyze_norfolk_walk.py  # why Norfolk's metro walks so little: the suspects (~40 s; needs
                                               #   statsmodels): norfolk_walk.json
 python3 data/scripts/analyze_grab_and_go.py   # the street test's predictions (~10 s): norfolk_grab_and_go.json
+python3 data/scripts/analyze_cars.py      # what goes with fewer cars, the metros, a car fewer (~10 s): norfolk_cars.json
+python3 data/scripts/build_cars.py        # cars/cars.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

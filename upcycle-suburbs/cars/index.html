@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Car Fewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk (as the climate page)
+   IDEA what goes with Norfolk's households owning fewer cars (shops within a walk, homes per acre, jobs within reach),
+     across its block groups and the 52 metros, and what one car fewer is worth against the corner shop's miles
+   PICTURE dot-and-whisker rows on a common scale (a typical difference in each measure); two metro scatters
+   COLOUR white ground, ink; blue for the estimates and the metros, orange for Norfolk
+   TYPE Public Sans 800 + Public Sans
+   LAYOUT the claim; shops don't shed cars, homes and reach do; the metros; a car fewer; the upcycle; limits; method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--soft:light-dark(#c9ced5,#4a5058);
+--s1:light-dark(#1757ac,#5596e6);--s2:light-dark(#d9561a,#e2672a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:30ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal;min-width:11em}
+td .rng{display:block;color:var(--mute);font-size:13px}
+tr.hi td{font-weight:700}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 8px;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:5px;border-radius:50%}
+.chip{display:inline-block;font:600 11px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:4px 6px;margin:0 0 10px;vertical-align:middle}
+.chip + .chip{margin-left:6px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.chart .grid{stroke:var(--rule);stroke-width:1}.chart .zero{stroke:var(--mute);stroke-width:1.2}
+.chart .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .ql{font:600 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .pl{font:700 12px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round}
+.chart .fit{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .dt{stroke:var(--bg);stroke-width:2}
+.chart .dt.on{stroke:var(--ink)}
+.chart .hit{fill:transparent}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:290px;display:none;z-index:2}
+.tip b{display:block}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch}ul.plain li{margin-bottom:6px}
+ol.sum{padding-left:1.2em;margin:0;max-width:74ch}ol.sum li{margin-bottom:12px}
+.reading{font-size:14px;color:var(--mute);font-style:italic}
+.src{font-size:13px;color:var(--mute)}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+@media(max-width:900px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+.dw{display:grid;grid-template-columns:minmax(9em,19em) minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:center;font-size:14px;max-width:1040px;margin-top:8px}
+.dw .g{grid-column:1/-1;font:600 12px/1.2 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:16px 0 5px;border-bottom:1px solid var(--rule)}
+.dw .hd{font-weight:600;font-size:13px;color:var(--mute);align-self:end}
+.dw .hd svg{display:block;width:100%;height:18px;overflow:visible}
+.dw .lab{padding:6px 0;line-height:1.25}
+.dw .st svg{display:block;width:100%;height:30px;overflow:visible}
+.dw .on{background:var(--bg)}
+.dw .grid{stroke:var(--rule);stroke-width:1}.dw .zero{stroke:var(--mute);stroke-width:1.2}
+.dw .wh{stroke:var(--s1);stroke-width:2;stroke-linecap:round}.dw .dot{fill:var(--s1);stroke:var(--panel);stroke-width:2}
+.dw .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+@media(max-width:640px){.dw{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}.dw .lab{grid-column:1/-1;padding:10px 0 0}.dw .hd0{display:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note">Upcycle the Suburbs · A car fewer · Norfolk · draft, 7 December 2026 · <a href="../climate/">Drive less, walk more</a> · <a href="../permission/">What permission would buy</a> · <a href="../city/">The rest of the city</a> · <a href="../study-1/">Study 1</a> · <a href="../study-2/">Study 2</a> · <a href="../study-3/">Study 3</a> · <a href="../study-4/">Study 4</a></p>
+<h1>In Norfolk, a shop within a walk doesn't go with fewer cars. More homes to the acre and more jobs within reach do. A car a household can drop is worth about 6,100 miles, 2.5 tonnes of CO₂ and $6,500 a year.</h1>
+<p class="lede">The <a href="../climate/">climate page</a> counted trips. A corner shop within five minutes takes about 99 miles a year off a household's driving in its central case. A car the household no longer owns takes off its miles and its costs together. So this asks two things. What goes with Norfolk's households owning fewer cars, in the city's block groups and across America's 52 largest metros? And what is one car fewer worth? Every number is marked by what it rests on: <b>measured</b>, <b>modelled</b> from what's measured, or <b>borrowed</b> from a source named.</p>
+<div class="figs">
+<div class="fig1"><b>None</b><span>of six measures of shops within a walk goes with fewer cars, at the same income, renting, density and household size (measured, 175 block groups)</span></div>
+<div class="fig1"><b>−0.085</b><span>cars a household where homes per acre double (90% range −0.14 to −0.03); the national survey's households give the same slope (measured, two sources)</span></div>
+<div class="fig1"><b>+3.6 pts</b><span>of households with no car, from the lower to the upper quartile of jobs within 45 minutes by transit, 6,300 to 41,700 (measured; 2.1 to 5.2)</span></div>
+<div class="fig1"><b>6,136 mi</b><span>a year on the least-driven car in the metro's households with two or more: up to 2.45 tonnes of CO₂, and about $6,470 (measured; borrowed rates)</span></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">Measured</span>
+<h2>Shops within a walk don't shed cars. Homes and reach do.</h2>
+<p class="lede">Each row compares Norfolk's block groups at the lower and upper quartile of one measure, with the others held fixed. Dot: the estimate. Line: its 90% range.</p>
+<div class="dw" id="dw"></div>
+<p class="note" style="margin-top:10px">Held fixed in every row: log median household income, the share renting, log homes per acre, and people per home. The first four rows also hold jobs within 45 minutes by transit; the rest add their own measure alone. ACS 2019–2023 by block group, 175 block groups with 100 or more households, weighted by households, 90% ranges clustered by tract. Hover or tap a row.</p>
+<details id="wtabd"><summary>The rows as a table</summary><div class="scroll"><table id="wtab"></table></div></details>
+<div class="two" style="margin-top:22px">
+<div>
+<p>Norfolk's block groups with 100 or more households have 1.61 cars a household. 10.9% have none, and half have two or more.</p>
+<p>The household comes first. From the lower to the upper quartile of median income ($47,300 to $86,100), there are 0.22 more cars a household and 11 points fewer households without one. Where 43 more points of households rent, there are 0.23 fewer cars, at the same income. Part of that is who rents, and part may be what rentals come with: smaller homes, less parking. The data can't tell those apart.</p>
+<p>Then homes and reach. From the lower to the upper quartile of homes per acre (3.1 to 6.1), 0.08 fewer cars a household; doubling homes per acre goes with 0.085 fewer. Jobs within 45 minutes by transit, from 6,300 to 41,700, go with 0.05 fewer cars and 3.6 points more households with none. Jobs within a ten-minute walk go with 3.2 points more households with none. With both in, transit reach keeps most of its effect and the walk's halves, too blurred to tell from zero: the two overlap (they correlate at 0.52). Homes per acre and transit reach barely do (−0.05). They're separate levers.</p>
+</div>
+<div>
+<p>Then shops. No measure of shops within a walk moves cars a household, or households without one, distinguishably from zero. Not a small shop within five minutes, not one off a fast road, not a convenience store or supermarket within five or ten, not shop jobs within ten.</p>
+<p>If anything, the block groups whose homes are near a convenience store or supermarket have more households with two or more cars: 15 points more where all of a block group's homes are within five minutes of one than where none are (90% range 7 to 22). Half of the city's convenience stores in OpenStreetMap are 7-Elevens and Wawas.</p>
+<p class="reading">Reading: a shop shortens an errand. A household keeps a car for the trips a shop can't shorten, and jobs within reach shorten the one it makes every day.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">Measured</span><span class="chip">A comparison across cities</span>
+<h2>Norfolk's metro: more drivers a household, not more cars a driver</h2>
+<p class="lede">Across the 52 metros in the 2017 National Household Travel Survey, Virginia Beach–Norfolk's households have 2.18 vehicles each, the fourth-most (the middle metro: 1.86). Only 3.4% have none, the fifth-fewest (the middle metro: 7.3%).</p>
+<div class="two">
+<div><h3>Vehicles a household, against residents near a shop</h3><div class="chart" id="sc1"></div></div>
+<div><h3>Vehicles a driver, against drivers a household</h3><div class="chart" id="sc2"></div></div>
+</div>
+<p class="note" style="margin-top:8px">Each dot is a metro (2013 CBSAs), from the survey's household file with household weights. Near a shop: the share of residents within a five-minute walk of a shop, as on the <a href="../climate/">climate page</a> (LODES 2017). Dashed: a straight line through the metros. Hover or tap a dot.</p>
+<div class="two" style="margin-top:18px">
+<div>
+<p>Most of that is drivers. The metro's households have 1.97 drivers each, the most of the 52 (the middle metro: 1.70). Per driver they have 1.12 vehicles, a little above the middle (1.09, the 39th of 52). Outside New York, every metro has between 0.95 and 1.24 vehicles a driver. Norfolk's households have more drivers in them. Why, the survey's 190 households from the metro can't say.</p>
+<p>Across the metros, more residents near a shop goes with fewer vehicles: 0.11 fewer a household for every ten points (90% range 0.03 to 0.20). But shop share and density move together (they correlate at 0.87), and the line with both explains a fifth of the spread. Fit on the other 51 metros, it puts Norfolk at 1.81 vehicles a household, 0.37 fewer than it has.</p>
+</div>
+<div>
+<p>The households settle it better than the metros. Take the survey's 54,047 households in the 52 metros and hold income, drivers, workers, household size and owning fixed. Each log unit of homes per square mile in the household's own block group goes with 0.126 fewer vehicles (90% range 0.099 to 0.153). Norfolk's block groups give 0.122 (0.046 to 0.199).</p>
+<p>Two surveys, from different years, one national and one of a single city's block groups, agree on the slope. At the household level, the metro's share of residents near a shop adds nothing distinguishable: 0.03 fewer vehicles for every ten points (0.07 fewer to 0.01 more).</p>
+</div>
+</div>
+<details><summary>All 52 metros as a table</summary><div class="scroll"><table id="mtab"></table></div></details>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<span class="chip">Measured</span><span class="chip">Borrowed</span>
+<h2>What a car fewer is worth</h2>
+<p>In the metro's households with two or more vehicles, 62% of them, the least-driven one goes 6,136 miles a year (median 5,684; 131 vehicles sampled). That's about half the 11,694 an average vehicle in the metro goes. Across the 52 metros the least-driven car goes 6,330.</p>
+<p>If those miles went with the car, they would come to:</p>
+<ul class="plain">
+<li>2.45 tonnes of CO₂ a year at the EPA's 400 g a mile. That's 24% of what the household's driving emits, and about half of the 4.8 tonnes the IPCC's 1.5 °C pathways cut from that driving by 2030.</li>
+<li>62 times the 99 miles a corner shop takes off a household's driving in the climate page's central case, and 14 times its generous case.</li>
+</ul>
+<p>They wouldn't all go. Some of that car's trips move to the one that's kept, and some get walked, bused or dropped. The survey doesn't say how many, so 6,136 miles is the most a car fewer saves, not what it saves.</p>
+<p>The money depends less on the miles. American households spent about $6,470 a year per vehicle in 2025, counting purchases, fuel, insurance, finance, maintenance and licences (the Consumer Expenditure Surveys: $12,292 a household on vehicles, 1.9 vehicles). A new car driven 10,000 miles a year costs $10,992 (AAA, 2026). $8,506 of that is ownership: insurance, registration, depreciation and finance, most of which a car costs parked.</p>
+</div>
+<div>
+<h3>Per 1,000 households</h3>
+<div class="scroll"><table id="ptab"></table></div>
+<p style="margin-top:14px">Households at twice the homes per acre own about 85 fewer cars per thousand. At the least-driven car's miles, that's up to 209 tonnes of CO₂ a year, five times the corner shop's 40. Transit reach, across the middle half of the city's block groups: 48 cars and up to 118 tonnes.</p>
+<p>A caution about the homes. Doubling the homes in a subdivision doubles its households. The slope says each owns fewer cars than households at the old density do, not that the subdivision has fewer cars. The saving is regional. A household that lives at twice the density, instead of somewhere sparser, owns 0.085 fewer cars on average, if the slope holds for it.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>What it means for the upcycle</h2>
+<p>The upcycle's goal is to turn subdivisions into dense, walkable neighbourhoods. On cars, its two halves do different work. The homes are what go with fewer cars: more of them to the acre, at the same income and renting, means fewer cars a household, in Norfolk and nationally. The shops are what the walking needs. On the <a href="../climate/">climate page</a>, walked shop visits rise with shops near home. A corner shop alone doesn't take a car off the road. Homes and jobs within reach go with fewer cars.</p>
+<p class="reading">Reading: for the climate, the corner shop's case is the walk. The case against the car is the homes, and the jobs within reach of them.</p>
+</div>
+<div>
+<h2>What it can't say</h2>
+<ul class="plain">
+<li>These compare places, not changes over time. Households that want fewer cars choose dense places with transit, and income and renting take out some of that, not all. A review of such studies reports one that controlled for a household's propensity to use a car and still found that <q>population density and transit-based job accessibility at home had an association with car ownership</q> (Chen, Gong &amp; Paaswell 2008, in Cao, Mokhtarian &amp; Handy 2008).</li>
+<li>Homes per acre bundles parking, building type and the age of the housing. The slope is all of them together.</li>
+<li>175 block groups. The ACS estimates' own margins of error aren't carried into the ranges.</li>
+<li>Transit reach is HRT's winter 2026–27 schedule, with jobs from 2024, set against car ownership in 2019–2023. Service changes over time.</li>
+<li>The least-driven car's miles are an upper bound. The survey is from 2017, and it samples Norfolk's metro thinly: 190 households, 131 of them with two or more vehicles.</li>
+<li>The dollars are national and cover vehicles of every age; AAA's are a new car's. Norfolk's costs differ.</li>
+<li>The parking a car fewer frees isn't measured here.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Sources</h2>
+<ul class="plain src">
+<li>Census Bureau. American Community Survey 2019–2023 5-year estimates, tables B25044 (tenure by vehicles available), B19013 (median household income) and B25003 (tenure), by block group, table-based summary file. <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/">census.gov</a>. 2020 Census, housing units and population by block.</li>
+<li>Census Bureau. LEHD Origin-Destination Employment Statistics (LODES 8): 2023 workplace area characteristics (all jobs; retail, NAICS 44–45; accommodation and food, 72), and 2024 origin-destination files for transit reach. <a href="https://lehd.ces.census.gov/data/">lehd.ces.census.gov</a></li>
+<li>Hampton Roads Transit. GTFS feed, winter 2026–27. <a href="https://gtfs.gohrt.com/gtfs/google_transit.zip">gtfs.gohrt.com</a></li>
+<li>City of Norfolk open data: streets and parcels with the Real Estate Assessor's records. <a href="https://gisshare.norfolk.gov/pubserver/rest/services/OpenData">gisshare.norfolk.gov</a>. OpenStreetMap contributors: convenience stores and supermarkets. <a href="https://www.openstreetmap.org/copyright">openstreetmap.org</a></li>
+<li>Federal Highway Administration. 2017 National Household Travel Survey, public use files (household and vehicle files). <a href="https://nhts.ornl.gov/">nhts.ornl.gov</a></li>
+<li>US EPA. Greenhouse gas emissions from a typical passenger vehicle: <q>The average passenger vehicle emits about 400 grams of CO2 per mile.</q> <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle">epa.gov</a></li>
+<li>IPCC (2023). AR6 Synthesis Report, Summary for Policymakers, Table SPM.1: CO₂ falls 48% from 2019 by 2030 on pathways that limit warming to 1.5 °C with no or limited overshoot. <a href="https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf">ipcc.ch</a></li>
+<li>BLS. Consumer Expenditure Surveys 2025, Table 2500, all consumer units: vehicles 1.9; vehicle purchases (net outlay) $5,023; gasoline and other fuels $2,503; other vehicle expenses $4,765. <a href="https://www.bls.gov/cex/tables/calendar-year/mean/cu-all-detail-2025.xlsx">bls.gov</a></li>
+<li>AAA (2026). Your Driving Costs: <q>The overall average cost to own and operate a new car in 2026 is $12,863</q>; at 10,000 miles a year, $10,992, with ownership costs of $8,506. <a href="https://newsroom.aaa.com/wp-content/uploads/2026/09/8-YDC-Brochure_2026-1.pdf">brochure</a>, <a href="https://newsroom.aaa.com/wp-content/uploads/2026/09/AAA_YDC-Fact-Sheet_2026.pdf">fact sheet</a></li>
+<li>Cao, X., Mokhtarian, P. &amp; Handy, S. (2008). Examining the impacts of residential self-selection on travel behavior: methodologies and empirical findings. UC Davis ITS, reviewing Chen, C., Gong, H. &amp; Paaswell, R. (2008). Role of the built environment on mode choice decisions: additional evidence on the impact of density. <i>Transportation</i> 35, 285–299. <a href="https://itspubs.ucdavis.edu/download_pdf.php?id=1194">itspubs.ucdavis.edu</a></li>
+</ul>
+</div>
+<div>
+<h2>Data and method</h2>
+<p class="note">Cars: ACS B25044, owner and renter households by vehicles available; cars a household counts five or more as five. Block groups: Norfolk's 200 with homes; 175 have 100 or more households, no more than four people a home (more means group quarters) and transit figures. Walks: the walk graph from each 2020 census block's internal point, weighted by its homes. A small shop: the permission study's assessor classes. Off a fast road: 150 ft or more from a street posted 35 mph or more. Convenience stores and supermarkets: OpenStreetMap. Jobs and shop jobs within ten minutes: LODES 2023 by block, within 2,640 ft on the walk graph. Transit reach: a RAPTOR router over HRT's GTFS from each block group's 2020 population centre, departures 7:30 to 8:20 every ten minutes, the median of the six; jobs from LODES 2024 by workplace block group (<code>data/transit/</code>). Each measure is fit with weighted least squares, weighted by households, on log income, the share renting, log homes per acre and people per home; standard errors clustered by tract (75). Rows: the coefficient times the measure's interquartile range across the 175. Metros: the 2017 NHTS household file, household weights; the line is least squares across the 52 on the share near a shop and density (as on the climate page), with robust errors. Households: weighted least squares of vehicles on the metro's share near a shop, the household's block-group homes per square mile (log), log income (band midpoints), drivers, workers, size and owning, clustered by metro. The least-driven car: the vehicle with the fewest annual miles (BESTMILE) in each household with two or more, household weights. Per 1,000 households: cars fewer from the block-group slopes, each at 6,136 miles, 400 g a mile and $6,470. Code: <code>data/scripts/analyze_cars.py</code> and <code>build_cars.py</code>.</p>
+</div>
+</div></section>
+
+<div class="tip" id="tip"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pct=v=>v==null?'–':Math.round(v*100)+'%';
+const pc1=v=>(v*100).toFixed(1)+'%';
+const num=v=>v==null?'–':Math.round(v).toLocaleString();
+const kil=v=>v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1e3).toLocaleString()+'k';
+const sg=(v,d)=>{const r=Math.abs(v).toFixed(d);return(+r===0?'':v<0?'−':'+')+r};
+const tip=document.getElementById('tip');
+function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.pageX+14,y=ev.pageY+14;if(x+w>window.scrollX+innerWidth-8)x=ev.pageX-w-14;if(y+h>window.scrollY+innerHeight-8)y=ev.pageY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.display='none'}
+function hover(node,html,peers){const on=ev=>{showTip(ev,html);(peers?peers():[node]).forEach(n=>n.classList.add('on'))},off=()=>{hideTip();(peers?peers():[node]).forEach(n=>n.classList.remove('on'))};node.addEventListener('pointerenter',on);node.addEventListener('pointermove',ev=>showTip(ev,html));node.addEventListener('pointerleave',off);node.addEventListener('click',on)}
+const NOR='47260',NY='35620';
+const quart=r=>{const f={usd:v=>'$'+num(v),renting:v=>pct(v),homes:v=>v.toFixed(1),jobs:v=>num(v),'shop jobs':v=>num(v),'of homes':v=>pct(v)}[r.unit];
+  const tail={usd:'median income',renting:'of households renting',homes:'homes an acre',jobs:'jobs','shop jobs':'shop jobs','of homes':'of homes'}[r.unit];
+  return `${f(r.q25)} to ${f(r.q75)} ${tail}`};
+
+fetch('cars.json').then(r=>r.json()).then(D=>{
+  // what goes with fewer cars: dot and whisker, two panels
+  {const box=document.getElementById('dw');
+   const P=[{k:'cars_per_hh',title:'Cars a household',dom:[-0.34,0.32],ticks:[-0.3,-0.2,-0.1,0,0.1,0.2,0.3],few:[-0.2,0,0.2],t:v=>v===0?'0':sg(v,1)},
+            {k:'carless',title:'Households with no car, points',dom:[-0.14,0.07],ticks:[-0.12,-0.08,-0.04,0,0.04],few:[-0.08,0,0.04],t:v=>v===0?'0':sg(v*100,0)}];
+   const X=(p,v)=>((Math.max(p.dom[0],Math.min(p.dom[1],v))-p.dom[0])/(p.dom[1]-p.dom[0])*100).toFixed(2)+'%';
+   const add=(cls,html)=>{const d=document.createElement('div');d.className=cls;if(html!=null)d.innerHTML=html;box.appendChild(d);return d};
+   add('hd hd0','');
+   P.forEach(p=>{const h=add('hd',`<div>${p.title}</div>`);const s=el('svg',{'aria-hidden':'true'},h);
+     (box.clientWidth<560?p.few:p.ticks).forEach(t=>{el('text',{x:X(p,t),y:13,'text-anchor':'middle',class:'tick'},s).textContent=p.t(t)})});
+   let g=null;
+   D.rows.forEach(r=>{
+     if(r.group!==g){g=r.group;add('g',g)}
+     const cells=[add('lab',r.label)];
+     P.forEach(p=>{const c=add('st'),o=r[p.k];
+       const s=el('svg',{role:'img','aria-label':`${r.label}: ${p.title.toLowerCase()} ${p.k==='carless'?sg(o.v*100,1):sg(o.v,2)}, 90% range ${p.k==='carless'?sg(o.lo*100,1):sg(o.lo,2)} to ${p.k==='carless'?sg(o.hi*100,1):sg(o.hi,2)}`},c);
+       p.ticks.forEach(t=>el('line',{x1:X(p,t),x2:X(p,t),y1:0,y2:'100%',class:t===0?'zero':'grid'},s));
+       el('line',{x1:X(p,o.lo),x2:X(p,o.hi),y1:'50%',y2:'50%',class:'wh'},s);
+       el('circle',{cx:X(p,o.v),cy:'50%',r:5,class:'dot'},s);
+       cells.push(c)});
+     const c=r.cars_per_hh,n=r.carless,t=r.two_plus;
+     const html=`<b>${r.label}</b>Lower to upper quartile: ${quart(r)}<br>${sg(c.v,2)} cars a household (${sg(c.lo,2)} to ${sg(c.hi,2)})<br>${sg(n.v*100,1)} points of households with no car (${sg(n.lo*100,1)} to ${sg(n.hi*100,1)})<br>${sg(t.v*100,1)} points with two or more`;
+     cells.forEach(x=>hover(x,html,()=>cells))});
+   document.getElementById('wtab').innerHTML='<tr><th>Measure</th><th>Lower to upper quartile</th><th>Cars a household</th><th>No car, points</th><th>Two or more, points</th></tr>'+
+     D.rows.map(r=>{const f=(o,m,d)=>`${sg(o.v*m,d)}<span class="rng">${sg(o.lo*m,d)} to ${sg(o.hi*m,d)}</span>`;
+       return `<tr><td class="lab">${r.label}</td><td class="lab">${quart(r)}</td><td>${f(r.cars_per_hh,1,2)}</td><td>${f(r.carless,100,1)}</td><td>${f(r.two_plus,100,1)}</td></tr>`}).join('')}
+
+  // two scatters across the 52 metros
+  const Mt=D.metros,dots={};
+  const med=k=>{const v=Mt.map(m=>m[k]).sort((a,b)=>a-b);return(v[25]+v[26])/2};
+  function scatter(id,xk,yk,xd,yd,xt,yt,xf,yf,xl,ref){
+    const W=520,H=360,m={l:48,r:14,t:14,b:42},X=v=>m.l+(v-xd[0])/(xd[1]-xd[0])*(W-m.l-m.r),Y=v=>m.t+(yd[1]-v)/(yd[1]-yd[0])*(H-m.t-m.b);
+    const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${yk} against ${xk}, 52 metros, Virginia Beach–Norfolk marked`},document.getElementById(id));
+    yt.forEach(v=>{el('line',{class:'grid',x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},s);el('text',{class:'tick',x:m.l-6,y:Y(v)+4,'text-anchor':'end'},s).textContent=yf(v)});
+    xt.forEach(v=>el('text',{class:'tick',x:X(v),y:H-m.b+18,'text-anchor':'middle'},s).textContent=xf(v));
+    el('text',{class:'ql',x:W-m.r,y:H-6,'text-anchor':'end'},s).textContent=xl;
+    if(ref==='fit'){const xs=Mt.map(r=>r[xk]),ys=Mt.map(r=>r[yk]),mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2});const b=sxy/sxx,a=my-b*mx,x0=xd[0]+.02,x1=xd[1]-.02;
+      el('line',{class:'fit',x1:X(x0),x2:X(x1),y1:Y(a+b*x0),y2:Y(a+b*x1)},s)}
+    else{const mx=med(xk),my=med(yk);el('line',{class:'fit',x1:X(mx),x2:X(mx),y1:m.t,y2:H-m.b},s);el('line',{class:'fit',x1:m.l,x2:W-m.r,y1:Y(my),y2:Y(my)},s);
+      el('text',{class:'ql',x:X(mx)+5,y:m.t+12},s).textContent='middle metro'}
+    [...Mt].sort((p,q)=>(p.cbsa===NOR)-(q.cbsa===NOR)).forEach(r=>{const nor=r.cbsa===NOR,cx=X(r[xk]),cy=Y(r[yk]);
+      const c=el('circle',{class:'dt',cx,cy,r:nor?6:4.5,fill:nor?'var(--s2)':'var(--s1)'},s);(dots[r.cbsa]=dots[r.cbsa]||[]).push(c);
+      const hit=el('circle',{class:'hit',cx,cy,r:9},s);
+      hover(hit,`<b>${r.name}</b>${r.veh_hh.toFixed(2)} vehicles a household; ${r.drivers_hh.toFixed(2)} drivers; ${r.veh_per_driver.toFixed(2)} vehicles a driver<br>${pc1(r.carless)} with no vehicle<br>${pct(r.near)} of residents near a shop<br>${num(r.households)} households sampled`,()=>dots[r.cbsa]);
+      if(nor)el('text',{class:'pl',x:cx-9,y:cy-9,'text-anchor':'end'},s).textContent='Virginia Beach–Norfolk';
+      if(r.cbsa===NY)el('text',{class:'pl',x:cx+(xk==='near'?-9:9),y:cy+(xk==='near'?-8:4),'text-anchor':xk==='near'?'end':'start'},s).textContent='New York'})}
+  scatter('sc1','near','veh_hh',[0.2,0.75],[1.2,2.3],[.2,.3,.4,.5,.6,.7],[1.2,1.4,1.6,1.8,2,2.2],v=>Math.round(v*100)+'%',v=>v.toFixed(1),'residents near a shop →','fit');
+  scatter('sc2','drivers_hh','veh_per_driver',[1.3,2.05],[0.8,1.3],[1.4,1.6,1.8,2],[.8,.9,1,1.1,1.2,1.3],v=>v.toFixed(1),v=>v.toFixed(1),'drivers a household →','median');
+
+  {const R=[...Mt].sort((a,b)=>b.veh_hh-a.veh_hh);
+   document.getElementById('mtab').innerHTML='<tr><th>Metro</th><th>Households sampled</th><th>Vehicles a household</th><th>Drivers a household</th><th>Vehicles a driver</th><th>No vehicle</th><th>Residents near a shop</th></tr>'+
+     R.map(r=>`<tr${r.cbsa===NOR?' class="hi"':''}><td class="lab">${r.name}</td><td>${num(r.households)}</td><td>${r.veh_hh.toFixed(2)}</td><td>${r.drivers_hh.toFixed(2)}</td><td>${r.veh_per_driver.toFixed(2)}</td><td>${pc1(r.carless)}</td><td>${pct(r.near)}</td></tr>`).join('')}
+
+  {const P=D.worth.per_1000_households,L=[['density doubled','Homes per acre doubled'],['transit reach, interquartile range','Transit reach, lower to upper quartile'],['corner shop within 5 minutes, central','A corner shop within five minutes (climate page, central case)']];
+   document.getElementById('ptab').innerHTML='<tr><th></th><th>Cars fewer</th><th>Miles a year, at most</th><th>Tonnes of CO₂, at most</th><th>Spending a year</th></tr>'+
+     L.map(([k,lab])=>{const r=P[k];return `<tr><td class="lab">${lab}</td><td>${num(r.cars_fewer)}</td><td>${kil(r.miles)}</td><td>${num(r.tonnes_co2)}</td><td>${r.dollars_cex==null?'–':'$'+kil(r.dollars_cex)}</td></tr>`}).join('')+
+     `<tr><td colspan="5" class="note" style="text-align:left;white-space:normal">Cars fewer: from the block-group slopes with the others held fixed. Each car at the least-driven car's ${num(D.car["Norfolk's metro"].miles)} miles, 400 g of CO₂ a mile (EPA) and $${num(D.worth.one_car.dollars_cex)} a year (CEX 2025). The miles and tonnes are upper bounds, and the cars come from places compared, not from a change watched over time.</td></tr>`}
+});
+</script>
+</body>
+</html>
