@@ -152,6 +152,16 @@ q{quotes:"\201C" "\201D"}
 <h3>What it means for the scenario</h3>
 <p>The survey can't say what keeps the metro's households in the car. Suppose it's distance, concentration and the sample. A corner shop is a small shop near home, the kind that predicts walking, and the concentration of homes is something only more homes change. Then a corner shop people want, off a fast road, would close the shops' share of the gap, and the central and generous cases below apply. Suppose instead it's the households, their habits or the mood of the region. Then the third case applies: it scales the slope by the metro's one-eighth, a floor that rests on those 12 trips.</p>
 <p class="note">One-eighth: the metro's 4.0 walked shop visits per household a year, against the 32.9 that the line through the 52 metros predicts at its shop share and density. Resampling its households gives a 90% range of 0.003 to 0.28 for the ratio, but with four walking households that range is itself rough.</p>
+<h3>A test on the street: Ghent Grab and Go</h3>
+<p>In Ghent you see the same few people walking, and the survey agrees: the metro's adults who walk other than for exercise make 10.3 such walks a week, against 7.2 in the middle metro, and the top tenth of its adults make three-quarters of those walks. The survey can't say whether a shop near home would bring new walkers. A shop can. Ghent Grab and Go opened at 230 W Olney Rd in May 2025, in a convenience-store building from 1979, with apartments built in 2023 across the street.</p>
+<p>Most of Ghent's homes are within five minutes of a small shop, but only 22% are that near a convenience store or supermarket. 54% are five to ten minutes away. That distance is where this test sits. Written down before anyone counts:</p>
+<ul class="plain">
+<li>Few walkers, and the same ones. Most people who arrive on foot have been seen before.</li>
+<li>Within five minutes there were 113 homes in 2020, plus the new apartments. Ghent's 732 are five to ten minutes away. Across the 52 metros, a third of shop trips of a quarter to half a mile are walked. If Norfolk walks like that, walkers come from Ghent's side too. If it's culture, they come from the apartments and downtown, and hardly any from Ghent.</li>
+<li>More arrive by car than on foot.</li>
+</ul>
+<p>Norfolk's own survey can't settle the middle one. It has 23 shop trips under half a mile, from 11 households, and one household made 6 of the 10 walked ones.</p>
+<p class="note">The count: three one-hour sessions (a weekday morning, a weekday evening, a Saturday midday). Tally each arrival as on foot, by bike or scooter, or by car, and for each walker, the side they come from and whether they've been seen before. No names, photos or descriptions. Or ask the owner. A 7-Eleven about 700 ft's walk away splits the trade, there's no count from before it opened, and drivers include people passing by. Walks are on the walk graph; homes are 2020 census blocks; shops are OpenStreetMap's and the assessor's. Code: <code>analyze_grab_and_go.py</code>.</p>
 <p class="note">The suspects test (<code>analyze_norfolk_walk.py</code>) covers 53,315 shop trips in the 52 metros. It models whether each trip was walked, with these controls:</p>
 <ul class="plain note">
 <li>trip length;</li>

@@ -378,6 +378,25 @@ walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1
   - **Fixed (12-07):** the first version scored tracts with no neighbour inside the circle as zero armed forces. That
     made a false early step at 0.5–2% (−0.73), and it went to the page and to Jason before the dose curve exposed it.
   - Caveats: work trips, not shop trips; bases sit on cheap land by wide roads.
+- **A test on the street: Ghent Grab and Go** (`analyze_grab_and_go.py`; Jason, 12-06: "I see the same people walking
+  and it's not many, so I do think a few of us are carrying the walks. The corner shop to test is Ghent Grab n Go").
+  Predictions written down before any count:
+  - The shop: licensed 2025-05-14 at 230 W Olney Rd; the assessor's parcel is 226 Olney Rd (class 428, convenience
+    market, built 1979, zoned D-AD, where shops are already allowed). Apartments across the street at 225 W Olney Rd
+    (class 406, built 2023), 875 ft's walk. A 7-Eleven is 715 ft's walk away.
+  - Within a 5-minute walk: 113 homes in 2020, plus the apartments. Within 10: 2,087, of them 732 in the Ghent
+    Neighborhood League and Ghent Square, all but 6 beyond five minutes.
+  - Ghent's homes: 81% within five minutes of a small shop (assessor classes), but only 22% within five of a
+    convenience store or supermarket on OpenStreetMap; 54% are five to ten minutes away, 24% farther.
+  - Survey: adults who walk other than for exercise make 10.3 such walks a week (median 7.2, rank 50 of 52), and the top
+    tenth of adults make 76% of them. Shop trips walked by length, 52 metros: 66% at ¼ mile or less, 35% at ¼–½, 15% at ½–1, 2.5% at 1–2.
+    Norfolk's metro can't be read at those lengths: 23 trips under ½ mile from 11 households; one household made 6 of
+    the 10 walked trips under ¼ mile, and one carries 65% of the weight at ¼–½.
+  - Predictions: (1) few walkers, mostly seen before; (2) rivals for Ghent's side, 5–10 minutes away: distance says
+    some walk, as a third do across the 52 metros; culture says the walkers come from the apartments and downtown and
+    hardly any from Ghent; (3) more arrivals by car than on foot.
+  - Limits: one shop, a few hours; the 7-Eleven splits the trade; no count from before it opened; drivers include
+    people passing by.
 - **Modelled with borrowed factors, the scenario** (permission study's homes newly within five minutes, × 0.979
   households per home): central = slope × 1/1.64 for self-selection (Cao 2008), × 72% replacing a drive (Handy,
   Clifton & Fisher 1998, Austin), × two legs of 1.0 mi: per household reached +69 walked visits [13, 120], −99 miles
@@ -446,6 +465,7 @@ python3 data/scripts/analyze_metros.py    # metro comparison and Norfolk's scena
 python3 data/scripts/build_climate.py     # climate/climate.json
 python3 data/scripts/analyze_norfolk_walk.py  # why Norfolk's metro walks so little: the suspects (~40 s; needs
                                               #   statsmodels): norfolk_walk.json
+python3 data/scripts/analyze_grab_and_go.py   # the street test's predictions (~10 s): norfolk_grab_and_go.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
