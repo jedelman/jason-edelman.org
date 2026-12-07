@@ -95,6 +95,13 @@ const PROJECTS = [
     required: true,
   },
   {
+    name: 'road-commons',             // Hampton Roads transit research: money, trip times, reach, the model (2026-12-06)
+    dir: 'road-commons',
+    buildCmd: null,
+    outDir: '.',
+    required: true,
+  },
+  {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)
     dir: 'qri',
     buildCmd: null,

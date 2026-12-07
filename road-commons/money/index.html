@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Pays, Who Decides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE: an organizer's briefing, plain and exact; the finding first, then who can move it.
+   IDEA: the strip map posted above a bus window: one straight line, its stops, its terminus.
+   PICTURE: each money stream drawn as a route; stops are the bodies that vote on it; thickness is dollars a year.
+   COLOUR and TYPE: transit teal against asphalt grey, amber for warnings; Barlow Condensed like route signage, Public Sans to read.
+   LAYOUT: one reading column, the map wider; tables stack on phones; hanging dates for the calendar. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f6f5,#0e1513);--surface:light-dark(#fff,#16201d);--ink:light-dark(#142320,#e2eae7);
+  --muted:light-dark(#53625e,#9caca7);--rule:light-dark(#d3dcd9,#2a3633);
+  --accent:light-dark(#0a6b62,#52c2b4);--accent-soft:light-dark(#d7ebe7,#173832);
+  --road:light-dark(#3b4240,#b4bebb);--flag:light-dark(#a65800,#f0a54a);--flag-soft:light-dark(#f6e6d3,#3a2a17);
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Public Sans","Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+html{scroll-padding-top:72px}
+main{max-width:46rem;margin:0 auto;padding:clamp(28px,4vw,56px) max(4vw,16px) 4rem;display:grid;gap:3.25rem}
+section{display:grid;gap:1rem}
+p,li{max-width:66ch}p{margin:0}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:3px}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.3rem,7vw,3.25rem)}h2{font-size:clamp(1.7rem,4.5vw,2.15rem)}h3{font-size:1.3rem;font-weight:600}
+.kicker{font-family:var(--display);font-weight:600;font-size:1.1rem;color:var(--accent)}
+.deck{font-size:1.2rem;line-height:1.5}
+.meta,.note{color:var(--muted);font-size:.9rem}
+header{display:grid;gap:.9rem;padding-bottom:1.6rem;border-bottom:3px solid var(--ink)}
+nav.scroll{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;font-size:.92rem}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2;background:var(--bg);padding:.6rem 0;border-bottom:1px solid var(--rule)}}
+.mine{color:var(--muted);font-size:.85em;white-space:nowrap}
+
+/* strip maps */
+.map{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1.25rem clamp(12px,3vw,24px) 1rem;display:grid;gap:1.4rem;margin-inline:calc(-1 * min(4vw,40px))}
+#regional,#hrtmoney{display:grid;gap:1.75rem}
+.grp{font-family:var(--display);font-weight:600;font-size:1.05rem;color:var(--muted);border-bottom:1px solid var(--rule);padding-bottom:.3rem}
+.strip{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:.4rem 1.25rem;align-items:start}
+@media(max-width:700px){.strip{grid-template-columns:minmax(0,1fr)}}
+.sh{display:grid;gap:.05rem;line-height:1.3}
+.sh b{font-family:var(--display);font-size:1.75rem;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sh span{font-size:.92rem}.sh small{color:var(--muted);font-size:.8rem}
+.stops{--d:max(18px,calc(var(--w) + 10px));list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
+.stops::before{content:"";position:absolute;left:calc(50% / var(--n));right:calc(50% / var(--n));top:calc((var(--d) - var(--w)) / 2);height:var(--w);background:var(--c);border-radius:99px}
+.stops li{display:grid;justify-items:center;text-align:center;gap:.3rem;padding:0 .2rem;font-size:.84rem;line-height:1.3;position:relative}
+.stops i{display:block;width:var(--d);height:var(--d);border-radius:50%;background:var(--surface);border:3px solid var(--c)}
+.stops li:last-child i{background:var(--c)}
+.stops b{font-weight:700}.stops span{color:var(--muted);font-size:.78rem}
+figcaption{color:var(--muted);font-size:.85rem;line-height:1.45}
+.big{font-size:1.2rem;line-height:1.5;border-left:4px solid var(--road);padding-left:1rem}
+
+/* gap chart */
+.gaps{display:grid;gap:.4rem;background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem}
+.gr{display:grid;grid-template-columns:3.2rem minmax(0,1fr) 4.2rem;gap:.6rem;align-items:center;font-size:.9rem}
+.gr .yr{font-family:var(--display);font-weight:700;font-size:1.05rem}
+.gr .tr{height:.95rem;background:var(--bg);border-radius:3px;overflow:hidden}
+.gr .fl{height:100%;background:var(--flag);border-radius:3px}
+.gr .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+
+.flag{background:var(--flag-soft);padding:.9rem 1.1rem;border-radius:4px;border:1px solid color-mix(in srgb,var(--flag) 35%,transparent)}
+.flag strong{color:var(--flag)}
+blockquote{margin:0;padding:.1rem 0 .1rem 1rem;border-left:3px solid var(--rule);font-style:italic}
+blockquote cite{display:block;font-style:normal;color:var(--muted);font-size:.85rem;margin-top:.2rem}
+
+.tbl{border:1px solid var(--rule);border-radius:6px;background:var(--surface);overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:.65rem .75rem;border-bottom:1px solid var(--rule)}
+th{font-family:var(--display);font-weight:700;font-size:1rem;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding:10px .75rem;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--muted);font-weight:600;white-space:normal}.stack td:empty{display:none}}
+
+dl.seats{display:grid;gap:1rem;margin:0}
+dl.seats div{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:.9rem 1rem;display:grid;gap:.3rem}
+dl.seats dt{font-family:var(--display);font-weight:700;font-size:1.2rem}
+dl.seats dd{margin:0;font-size:.95rem}
+dl.who{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.4rem 1rem;margin:0;font-size:.95rem}
+dl.who dt{font-weight:600}dl.who dd{margin:0}
+@media(max-width:520px){dl.who{grid-template-columns:minmax(0,1fr);gap:0}dl.who dd{margin-bottom:.5rem}}
+
+ol.cal{list-style:none;margin:0;padding:0}
+ol.cal li{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:1rem;padding:.65rem 0;border-top:1px solid var(--rule)}
+ol.cal li:last-child{border-bottom:1px solid var(--rule)}
+ol.cal .when{font-family:var(--display);font-weight:700;font-size:1.15rem;white-space:nowrap}
+ol.cal li.soon .when{color:var(--accent)}
+@media(max-width:480px){ol.cal li{grid-template-columns:minmax(0,1fr);gap:.1rem}}
+
+.asks{display:grid;gap:1rem}
+.ask{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem 1.15rem;display:grid;gap:.5rem}
+.ask dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.25rem .9rem;margin:0;font-size:.92rem}
+.ask dt{color:var(--muted);font-weight:600}.ask dd{margin:0}
+@media(max-width:480px){.ask dl{grid-template-columns:minmax(0,1fr);gap:0}.ask dd{margin-bottom:.35rem}}
+.qs{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:1rem 1.15rem;display:grid;gap:.8rem}
+.qs ol{margin:0;padding-left:1.3rem;display:grid;gap:.55rem}
+.qs button{justify-self:start;font:600 .95rem var(--body);color:var(--surface);background:var(--accent);border:0;border-radius:4px;padding:.65rem 1.1rem;min-height:44px;cursor:pointer}
+.qs .status{font-size:.85rem;color:var(--muted);min-height:1.2em}
+ul.plain{margin:0;padding-left:1.2rem;display:grid;gap:.4rem}
+.sources{font-size:.88rem;padding-left:1.2rem;margin:0;display:grid;gap:.3rem;overflow-wrap:anywhere}
+footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--rule);padding-top:1rem}
+@media(prefers-reduced-motion:no-preference){.stops::before{transform-origin:left;animation:run .9s ease-out both}@keyframes run{from{transform:scaleX(0)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="kicker"><a href="../">The Road Commons</a> · Hampton Roads transit: money and power, December 2026</p>
+  <h1>Hampton Roads raises $7 for highways for every $1 for transit</h1>
+  <p class="deck">The transit dollar is already spoken for, and riders have no seat where the money is decided. Here is where the region's transportation money comes from, who can say yes or no to it, and where a campaign for more transit can land in 2027.</p>
+  <p class="meta">Researched December 2, 2026. Figures come from primary documents (listed at the bottom); arithmetic of my own is marked <span class="mine">(my calc)</span>.</p>
+  <p class="meta">Companion: <a href="../model/">The Road Commons Ledger</a>, a public cost-benefit model of the buses, with a ledger for each city.</p>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#money">The money</a><a href="#fund">Transit fund</a><a href="#hrt">HRT's budget</a><a href="#decides">Who decides</a><a href="#seats">The seats</a><a href="#calendar">Calendar</a><a href="#push">Where to push</a><a href="#unverified">Gaps</a><a href="#sources">Sources</a>
+</nav>
+
+<section id="money" aria-labelledby="h-money">
+  <h2 id="h-money">Follow the money</h2>
+  <figure class="map" role="img" aria-label="Strip maps of six money streams. The highway fund's line, $267.4 million a year, is about seven times thicker than the transit fund's, $36.1 million. Stops on each line are the bodies that vote on it.">
+    <div class="grp">The region's two dedicated transportation taxes, FY2025 (audited)</div>
+    <div id="regional"></div>
+    <div class="grp">HRT's other money, FY2027 operating budget</div>
+    <div id="hrtmoney"></div>
+    <figcaption>Line thickness is dollars a year, on one scale. Stops are where the money gets voted on; the filled stop is what it buys. The two regional lines are FY2025 taxes from HRTAC's audit; the rest is HRT's adopted FY2027 budget. VDOT's state and federal highway money isn't drawn. The fares line is drawn at a 2-pixel minimum.</figcaption>
+  </figure>
+  <p class="big">In FY2025 the highway fund earned $68.6M in interest alone, almost twice what the transit fund raised in taxes.</p>
+  <p>Both funds are fenced by state law. The highway fund may be used "solely for… new construction projects on new or existing highways, bridges, and tunnels." The transit fund may be used solely for "a core and connected regional network of transit routes," which is the 757 Express. Neither can pay for the other. The fences were built in Richmond, and only the General Assembly can move them.</p>
+  <p>Of the transit fund's $36.1M, $20.0M is a fixed transfer from the state. The region's own transit taxes, a fee on home sales and a 1% hotel tax in the six HRT cities, raised $16.1M. <span class="mine">(my calc)</span></p>
+</section>
+
+<section id="fund" aria-labelledby="h-fund">
+  <h2 id="h-fund">The transit fund is spoken for</h2>
+  <p>On May 31, 2026, HRTAC's books showed $126.6M in the transit fund. $80.6M of it was already committed through FY2030, leaving $45.98M. In June the six cities approved a further $52.1M for HRT's FY2027 application. The books don't say whether that sits inside the $80.6M.</p>
+  <p>HRT's own plan spends the fund down to $43.7M by FY2036, because running the regional network grows faster than the taxes do. Of the $41.4M the fund pays for regional service in FY2028, $18.0M runs buses. The rest is hiring, cleaning and signs, security, technology, planning and marketing.</p>
+  <p>The highway fund, for comparison, had $382.1M uncommitted after everything promised through FY2031, $1.49B on its balance sheet (June 30, 2025) and $2.82B borrowed against future taxes. Its program runs to $7.8B: the Hampton Roads Bridge-Tunnel expansion alone is $3.76B.</p>
+</section>
+
+<section id="hrt" aria-labelledby="h-hrt">
+  <h2 id="h-hrt">HRT is living on one-time money</h2>
+  <p>HRT's FY2027 budget is $154.7M, adopted 12–0 on May 28. It balances on money that won't come again: $14.5M of state aid held back in FY2025–26 and paid now, plus the last $1.65M of pandemic relief, down from $43.5M the year before. HRT's $17M credit line was drawn to $12.9M in May. By October it was down to $5.3M.</p>
+  <p>Riders took 9.4M trips in FY2025, 71% of FY2019. Fares now cover 6.6% of operating cost, down from 16.3%. <span class="mine">(my calc, from National Transit Database figures)</span></p>
+  <p>The draft 10-year plan goes to the Commission on December 10. It doesn't balance after FY2028, even after counting $14–20M a year of savings from HRT's own cost study. The yearly shortfall, sources minus uses:</p>
+  <div class="gaps" id="gaps" role="img" aria-label="Projected annual shortfall in HRT's draft operating plan: balanced in FY2028, $5.8 million in FY2029, rising to $38.4 million in FY2037."></div>
+  <p class="note">Millions of dollars, current-year dollars, from HRT's draft operating sources and uses (Commission work session, Nov 12, 2026). <span class="mine">(my calc: sources minus uses)</span> The FY2036 jump is the transit fund running low.</p>
+  <p>HRT's answer, given to the state study on November 18, is $22M a year in cost cuts plus a request for about $20M a year more from the state, starting FY2028. The state's own projection points the other way: DRPT expects statewide operating aid to fall from 21% of transit costs in FY2027 to 15% by FY2032.</p>
+  <p class="flag"><strong>What changed this year:</strong> from FY2027 the cities are billed for the service in their plans, and "Service variances to the TSP will no longer result in service credits." Until now, when buses didn't run for lack of drivers, cities got money back: $4.4M in credits for FY2023–24. Now, if a bus doesn't run, the city has still paid for it.</p>
+</section>
+
+<section id="decides" aria-labelledby="h-decides">
+  <h2 id="h-decides">Who decides what</h2>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Decision</th><th>Who decides</th><th>Rule</th><th>Next</th></tr></thead>
+    <tbody>
+      <tr><td>How much bus runs in each city</td><td>That city's council, through HRT's yearly service plan</td><td>Each city "has final determination on the service provided within its borders" and pays for it</td><td>Cities' changes due Feb 15; budgets in May</td></tr>
+      <tr><td>HRT's budget and 10-year plans</td><td>HRT Commission, 15 seats</td><td>One vote each; quorum needs commissioners from most cities. October's meeting fell short of one</td><td>Dec 10 (10-year plans); late May (FY2028 budget)</td></tr>
+      <tr><td>757 Express (transit fund)</td><td>HRTAC members from the six HRT cities</td><td>Two-thirds of the six</td><td>FY2028 application, about June 2027</td></tr>
+      <tr><td>Highway fund</td><td>HRTAC, 19 voting members</td><td>Two-thirds of members, plus local officials representing two-thirds of population</td><td>Finance plan in December</td></tr>
+      <tr><td>What each fund may buy</td><td>General Assembly and the Governor</td><td>State law</td><td>Session opens Jan 13, 2027</td></tr>
+      <tr><td>State aid to HRT</td><td>Commonwealth Transportation Board, on DRPT's formula</td><td>A new formula, with a 5% performance pool, starts with FY2028</td><td>Six-year program adopted about June</td></tr>
+      <tr><td>Federal transit money</td><td>Congress, then FTA formulas</td><td>The law expired Sept 30 and was extended to Dec 11</td><td>Dec 11, 2026</td></tr>
+      <tr><td>Federal flexible money</td><td>HRTPO board</td><td>Majority, plus 66% of population and 60% of localities</td><td>About 22% went to transit in the latest round <span class="mine">(my calc)</span></td></tr>
+      <tr><td>Driver pay</td><td>HRT and ATU Local 1177</td><td>Bargaining</td><td>Contract from July 1, 2024, three years; end date unseen</td></tr>
+      <tr><td>Bus lanes, signals, shelters</td><td>City councils and public works</td><td>Ordinary city decisions</td><td>Any time</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="seats" aria-labelledby="h-seats">
+  <h2 id="h-seats">Count the seats</h2>
+  <dl class="seats">
+    <div><dt>HRT Commission</dt><dd>One council member or city manager from each of the six cities. One citizen from each city appointed by the Governor. One delegate, one senator, and the transportation board chair's designee (DRPT's director). Riders and paratransit users sit on advisory committees only.</dd></div>
+    <div><dt>HRTAC</dt><dd>Ten mayors, four county officials, three delegates and two senators vote. A CTB member, DRPT's director, the Highways Commissioner and the Port Authority's director sit without votes.</dd></div>
+    <div><dt>HRTPO</dt><dd>Fifteen localities vote, and so do HRT, WATA, VDOT, DRPT and the Port Authority. The bylaws are unclear on whether its four legislators vote.</dd></div>
+    <div><dt>HJ 28, the state's transit funding study</dt><dd>Four delegates, three senators and two citizens, with HRT's CEO, WATA, Suffolk Transit and the Secretary of Transportation sitting ex officio.</dd></div>
+  </dl>
+  <p>The Port Authority has a vote at one table and a seat at another. Riders and drivers have a vote at none. Nobody has to oppose buses for the split to hold. The law sends the region's big money to highways, each city buys its own buses, and the people on the bus aren't in the room where the money is decided.</p>
+  <p>One door is easy to miss: six of the fifteen HRT commissioners are the Governor's appointees, on four-year terms. That door runs through Richmond, not city hall.</p>
+  <h3>Who holds the roles now</h3>
+  <dl class="who">
+    <dt>Governor</dt><dd>Abigail Spanberger (since January 2026); Senate 21–19 Democratic; House 64–36 Democratic (secondary sources)</dd>
+    <dt>Secretary of Transportation</dt><dd>Nick Donohue, also chair of the Commonwealth Transportation Board</dd>
+    <dt>DRPT</dt><dd>Director Mariia Zimmerman, who also holds the state's seat on the HRT Commission</dd>
+    <dt>CTB, Hampton Roads seat</dt><dd>Frederick T. Stant III</dd>
+    <dt>HJ 28</dt><dd>Del. Askew, chair; Sen. Lucas, vice chair</dd>
+    <dt>HRT</dt><dd>President and CEO Dr. Brian Smith (since October 2026); Commission chair Hope Harper of Hampton, per HRT's board page</dd>
+    <dt>HRTAC</dt><dd>Executive Director Todd Halacy; the chair's term ends December 31</dd>
+    <dt>ATU Local 1177</dt><dd>President Cheri Jordan</dd>
+  </dl>
+</section>
+
+<section id="calendar" aria-labelledby="h-cal">
+  <h2 id="h-cal">The next twelve months</h2>
+  <ol class="cal">
+    <li class="soon"><span class="when">Dec 7</span><span>HRT's committee of city budget staff, 1:30 pm, Norfolk. This is where the cities' money gets worked out before the Commission sees it.</span></li>
+    <li class="soon"><span class="when">Dec 10</span><span>HRT Commission, 1 pm, 509 E. 18th St., Norfolk, votes on the 10-year capital plan and Transit Strategic Plan. Public comment opens the meeting.</span></li>
+    <li class="soon"><span class="when">Dec 11</span><span>The federal transportation law's extension and the federal spending stopgap both run out.</span></li>
+    <li><span class="when">December</span><span>HRTAC votes on its $7.8B highway finance plan.</span></li>
+    <li><span class="when">Jan 13</span><span>The General Assembly opens, scheduled for 45 days. HRTAC is seeking Express Lanes tolling on the Bowers Hill stretch of I-664 and weighing a regional road fund. Northern Virginia's regional transit tax bills were carried over to this session.</span></li>
+    <li><span class="when">Jan 28</span><span>HRT Commission strategy retreat.</span></li>
+    <li><span class="when">Feb 15</span><span>Cities' last changes to next year's service.</span></li>
+    <li><span class="when">March</span><span>HJ 28 meets to set its 2027 work plan.</span></li>
+    <li><span class="when">May</span><span>The route overhaul (the System Optimization Plan) begins its phased rollout. HRT's FY2028 budget vote comes late in the month, as city budgets close.</span></li>
+    <li><span class="when">June</span><span>The six cities vote on HRT's transit-fund request, and the CTB adopts state aid.</span></li>
+    <li><span class="when">July 1</span><span>FY2028 begins with the pandemic money gone. HRT's $20M state ask would start, the new state formula takes effect, and the drivers' contract reaches three years.</span></li>
+    <li><span class="when">Nov 30</span><span>HJ 28 finishes meeting; its summary is due when the 2028 session opens.</span></li>
+  </ol>
+</section>
+
+<section id="push" aria-labelledby="h-push">
+  <h2 id="h-push">Where "more transit" can land</h2>
+  <p>My reading, not a plan. Each of these is a specific ask with a named decision-maker and a date, which is what turns awareness into a campaign.</p>
+  <p>Underneath all four sits one shared tool: a public cost-benefit model that any city, faction or group can check and argue from. In a field with no formal cooperative, open numbers are what can bring people together: <a href="../model/">The Road Commons Ledger</a>, v0.</p>
+  <div class="asks">
+    <article class="ask">
+      <h3>You're paying for buses that don't come</h3>
+      <p>Since July, a city whose buses don't run for lack of drivers has still paid for them. HRT's draft plan targets 15-minute rush-hour service on every regional route by FY2029, with improvements "based on ridership levels and bus operator availability." So the drivers are the service. An earlier rough estimate: $3 an hour more for 471 operators is about $2.9M a year in base pay. That's about 5% of what the cities pay HRT. <span class="mine">(my calc)</span></p>
+      <dl><dt>Ask</dt><dd>Cities fund driver hiring and retention in FY2028 and back a strong contract.</dd><dt>Decides</dt><dd>The six councils, through their HRT commissioners and budget staff</dd><dt>When</dt><dd>Feb 15, May budgets, the contract around July 2027</dd><dt>Allies</dt><dd>ATU Local 1177. In May its president raised concerns with the Commission about "the number of operators needed for implementation" and routes cut "in favor of non-union microtransit services" (the minutes' words)</dd></dl>
+    </article>
+    <article class="ask">
+      <h3>No new tolls without buses</h3>
+      <p>In June, HRTAC voted to ask Richmond to add the Bowers Hill stretch of I-664 to its Express Lanes tolling authority. Northern Virginia's toll deals fund four transit programs, worth $334M to $2.7B each; Hampton Roads has none. The state's rule up there is that toll-funded projects "must benefit the tollpaying users," and express buses in the lanes do. Whether Hampton Roads' toll law allows the same is my question, not a finding.</p>
+      <dl><dt>Ask</dt><dd>Any new tolling authority carries a transit share.</dd><dt>Decides</dt><dd>The General Assembly, then HRTAC</dd><dt>When</dt><dd>The 2027 session, if the ask becomes a bill</dd><dt>Allies</dt><dd>Hampton Roads members of HJ 28</dd></dl>
+    </article>
+    <article class="ask">
+      <h3>Put riders on the record at HJ 28</h3>
+      <p>The state's two-year study is deciding what dedicated money Hampton Roads transit gets. It is charged with examining regional revenue sources and HRT's governance. Its two meetings so far heard from agencies and consultants. One resident spoke in public comment, in November.</p>
+      <dl><dt>Ask</dt><dd>Testimony from riders and drivers; that the study weigh the 7-to-1 split itself.</dd><dt>Decides</dt><dd>Del. Askew's subcommittee</dd><dt>When</dt><dd>March work plan through November 2027</dd><dt>Allies</dt><dd>HRT's paratransit and student rider committees</dd></dl>
+    </article>
+    <article class="ask">
+      <h3>Show up December 10</h3>
+      <p>The Commission adopts ten years of plans in one meeting, and public comment comes first. It's the cheapest first visible act for any group, and it puts names in the minutes. HRT's rider and paratransit advisory committees are seats a group can fill.</p>
+      <dl><dt>Ask</dt><dd>A rider seat with a vote, or at least a standing report from the riders' committee.</dd><dt>Decides</dt><dd>The Commission; for a voting seat, the General Assembly</dd><dt>When</dt><dd>Dec 10, 1 pm</dd></dl>
+    </article>
+  </div>
+</section>
+
+<section id="unverified" aria-labelledby="h-gaps">
+  <h2 id="h-gaps">What I couldn't verify</h2>
+  <ul class="plain">
+    <li>Whether Congress acted after early September. Check the Dec 11 deadline.</li>
+    <li>The drivers' contract text and end date (three years from July 1, 2024 points to mid-2027).</li>
+    <li>Whether HRTAC's Bowers Hill tolling ask has been filed as a bill, whether it adopted the road-fund ask, and the 2027 regional legislative agendas (not posted yet).</li>
+    <li>Whether Hampton Roads' toll statute would let Express Lanes tolls fund buses.</li>
+    <li>Whether the June $52.1M approval is inside the transit fund's $80.6M of commitments.</li>
+    <li>FY2026 audited numbers for either fund (the regional figures here are FY2025, audited).</li>
+    <li>Current driver vacancies (about 40 short of 471 in June 2026, per WHRO).</li>
+    <li>Each city council's own FY2027 votes on its HRT share.</li>
+  </ul>
+  
+</section>
+
+<section id="sources" aria-labelledby="h-src">
+  <h2 id="h-src">Sources</h2>
+  <ol class="sources">
+    <li>HRTAC, FY2025 audited financial statements: <a href="https://hrtac.org/DocumentCenter/View/15130/FY-25-HRTAC-Audit">hrtac.org/DocumentCenter/View/15130</a></li>
+    <li>HRTAC, September 17, 2026 Commission packet (fund balances, FY2027 transit fund approval, finance plan, legislative priorities): <a href="https://www.hrtac.org/DocumentCenter/View/18985/September-17-2026-HRTAC-Regular-Commission-Meeting-Agenda">hrtac.org/DocumentCenter/View/18985</a></li>
+    <li>Code of Virginia §§ 33.2-2600 (highway fund), 33.2-2600.1 (transit fund), 33.2-1907 (HRT Commission), 33.2-2602 and -2604 (HRTAC), 33.2-2612 (tolls): <a href="https://law.lis.virginia.gov/vacode/title33.2/chapter26/section33.2-2600/">law.lis.virginia.gov</a></li>
+    <li>HRT, FY2027 Operating Budget book (posted Nov 18, 2026): <a href="https://gohrt.com/wp-content/uploads/2026/11/FY2027-Budget-Book-Final.pdf">gohrt.com</a></li>
+    <li>HRT, Audit &amp; Budget Review Committee packet, May 26, 2026 (final FY2027 budget, city shares, end of service credits): <a href="https://gohrt.com/wp-content/uploads/2026/04/ABRC-Meeting-Package-05.26.26.pdf">gohrt.com</a></li>
+    <li>HRT, Commission work session, Nov 12, 2026 (draft 10-year capital plan, operating sources and uses, transit fund program costs): <a href="https://gohrt.com/wp-content/uploads/2026/01/TDCHR-Work-Session-Agenda.pdf">gohrt.com</a></li>
+    <li>HRT, Transit Strategic Plan Chapter 6 (Dec 2025): <a href="https://gohrt.com/wp-content/uploads/2025/12/TSP-Chapter-6-120225.pdf">gohrt.com</a></li>
+    <li>HRT, Commission packets for June, October and November 2026 (budget vote, System Optimization Plan, ATU remarks, credit line, quorum): <a href="https://gohrt.com/wp-content/uploads/2026/01/JUNE-TDCHR-Packet.pdf">June</a>, <a href="https://gohrt.com/wp-content/uploads/2026/01/October-TDCHR-Packet.pdf">October</a>, <a href="https://gohrt.com/wp-content/uploads/2026/01/November-TDCHR-Packet.pdf">November</a></li>
+    <li>HRT governing board and committee pages: <a href="https://gohrt.com/about/governing-board/transportation-district-commission-of-hampton-roads">gohrt.com</a>; CEO: <a href="https://gohrt.com/agency/management/brian-smith">gohrt.com</a></li>
+    <li>National Transit Database time series (HRT, ID 30083): <a href="https://data.transportation.gov/resource/ectq-t3k3.json">data.transportation.gov</a></li>
+    <li>HJ 28 study page and meeting materials, including HRT's Regional Sustainability Study and DRPT's Nov 18 projections: <a href="https://studies.virginiageneralassembly.gov/studies/793">studies.virginiageneralassembly.gov/studies/793</a></li>
+    <li>DRPT, Final FY2027 Six-Year Improvement Program: <a href="https://drpt.virginia.gov/wp-content/uploads/2026/06/06.02.2026_Final-2027-SYIP.pdf">drpt.virginia.gov</a></li>
+    <li>HRTPO, approved FY2031 CMAQ/RSTP list and bylaws: <a href="https://www.hrtpo.org/DocumentCenter/View/15044">hrtpo.org/DocumentCenter/View/15044</a>, <a href="https://www.hrtpo.org/DocumentCenter/View/4184/HRTPO-Bylaws-PDF">bylaws</a></li>
+    <li>CTB, toll-funded transit service in Virginia (May 19, 2026): <a href="https://ctb.virginia.gov/media/ctb/agendas-and-meeting-minutes/2026/05/pres/3-toll-funded-transit-service-in-virginia.pdf">ctb.virginia.gov</a></li>
+    <li>Congressional Research Service R48644 (surface transportation extension to Dec 11, 2026): <a href="https://www.congress.gov/crs_external_products/R/PDF/R48644/R48644.8.pdf">congress.gov</a></li>
+    <li>CTB members; DRPT team; Senate of Virginia: <a href="https://ctb.virginia.gov/about-the-ctb/meet-your-ctb-members/">ctb.virginia.gov</a>, <a href="https://drpt.virginia.gov/about-us/our-team/">drpt.virginia.gov</a>, <a href="https://apps.senate.virginia.gov/Senator/index.php">senate.virginia.gov</a></li>
+    <li>DLS 2027 session calendar: <a href="https://dls.virginia.gov/pubs/calendar/cal2027_1.pdf">dls.virginia.gov</a></li>
+  </ol>
+</section>
+
+<footer>Prepared by Claude for Jason Edelman, December 2, 2026. Every figure was read in its source document today. Nothing here has been checked by a second person yet.</footer>
+</main>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PX=30/267.4;
+const regional=[
+ {amt:267.4,name:"Highways: the Hampton Roads Transportation Fund",yr:"0.7% sales tax $201.1M + regional gas tax $66.2M",c:"var(--road)",stops:[["Sales and gas taxes","14 localities"],["HRTAC","two-thirds vote, two-thirds of population"],["VDOT builds","highways, bridges, tunnels only"],["Bridge-tunnel, I-64, Express Lanes","$7.8B program"]]},
+ {amt:36.1,name:"Transit: the Hampton Roads Regional Transit Fund",yr:"home-sale fee $6.4M + hotel tax $9.7M + state $20.0M",c:"var(--accent)",stops:[["Home-sale fee, 1% hotel tax","six HRT cities, plus $20M state"],["HRTAC's six HRT cities","four of six must agree"],["HRT",""],["757 Express","the regional bus network"]]}
+];
+const hrt=[
+ {amt:57.6,name:"The six cities",yr:"billed for FY2027; Norfolk pays $24.9M",c:"var(--accent)",stops:[["Six city councils","general funds"],["HRT Commission","each city buys its own service"],["Local bus, The Tide, paratransit, ferry",""]]},
+ {amt:42.2,name:"The state",yr:"FY2027 operating aid; $14.5M of it one-time",c:"var(--accent)",stops:[["General Assembly and CTB","budget and formula"],["DRPT","performance formula"],["HRT operations",""]]},
+ {amt:29.0,name:"The federal government",yr:"FY2027 formula, paratransit and last relief (my calc)",c:"var(--accent)",stops:[["Congress","law extended to Dec 11"],["FTA","formulas"],["HRT operations",""]]},
+ {amt:9.5,name:"Riders' fares",yr:"FY2027; 6.6% of operating cost",c:"var(--accent)",stops:[["Riders",""],["HRT operations",""]]}
+];
+const strip=s=>{const w=Math.max(2,s.amt*PX).toFixed(1);return `<div class="strip"><div class="sh"><b>$${s.amt.toFixed(1)}M</b><span>${esc(s.name)}</span><small>${esc(s.yr)}</small></div><ol class="stops" style="--n:${s.stops.length};--w:${w}px;--c:${s.c}">${s.stops.map(([a,b])=>`<li><i></i><b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:''}</li>`).join('')}</ol></div>`};
+document.getElementById('regional').innerHTML=regional.map(strip).join('');
+document.getElementById('hrtmoney').innerHTML=hrt.map(strip).join('');
+const plan=[[28,170.8,170.8],[29,169.1,174.9],[30,178.6,190.4],[31,183.1,196.7],[32,190.6,204.1],[33,197.5,211.9],[34,204.5,220.5],[35,212.2,229.5],[36,209.7,241.3],[37,213.0,251.4]];
+const max=38.4;
+document.getElementById('gaps').innerHTML=plan.map(([y,s,u])=>{const g=Math.max(0,u-s);return `<div class="gr"><span class="yr">FY${y}</span><span class="tr"><span class="fl" style="display:block;width:${(g/max*100).toFixed(1)}%"></span></span><span class="v">${g<0.05?'balanced':'−$'+g.toFixed(1)+'M'}</span></div>`}).join('');
+}
+</script>
+</body>
+</html>

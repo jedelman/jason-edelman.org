@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Road Commons: Hampton Roads transit, from the money to the bus stop</title>
+<meta name="description" content="Hampton Roads raises $7 for highways for every $1 for transit. Where the money goes, how long the bus takes, who lives within reach of it, and a public model to argue from.">
+<meta property="og:title" content="The Road Commons">
+<meta property="og:description" content="Hampton Roads raises $7 for highways for every $1 for transit. Where the money goes, how long the bus takes, and who lives within reach of it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jason-edelman.org/road-commons/">
+<link rel="canonical" href="https://jason-edelman.org/road-commons/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<!--
+  DRAFT COPY, for Jason's prose pass. Sources for every figure on this page:
+  - $267.4M highways / $36.1M transit (7.4 to 1): HRTAC FY2025 audited financial statements, the two regional
+    dedicated taxes (see money/, "Follow the money").
+  - "Streets and roads are probably the biggest and best funded commons we have": Jason, 2026-12-02, in conversation.
+  - 72% of local bus riders have no car: the model's header and assumptions (model/).
+  - 82 min vs 18, 38% with no bus trip: model/ "How long does it take?" (400 LODES 2024 commute draws, RAPTOR over
+    HRT's winter 2026-27 GTFS, OSRM driving x 1.19).
+  - 61%, 1.37 million, 13x, five times the jobs within 3 km: model/ "Who lives within reach" (990 block groups,
+    2020 census, LODES 2024; tools/access.py, tools/access_stats.py).
+  - 0 seats for riders or drivers: money/ "Count the seats" (HRT Commission, HRTAC, HRTPO, HJ 28; riders sit on
+    advisory committees only).
+  - Power Explained quotes are verbatim from the live chapters: G-01-014 in "The Machine That Produces the Same
+    Outcomes" and G-14-005 in "I Became the Land" (checked 2026-12-06).
+-->
+<style>
+/* The road as the ledger: an asphalt band where the dollars are drawn as lane markings, line length to scale;
+   then the findings set like road signs, one number each; then Jason's book; then the model. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f6f5,#0e1513);--surface:light-dark(#fff,#16201d);--ink:light-dark(#142320,#e2eae7);
+  --muted:light-dark(#53625e,#9caca7);--rule:light-dark(#d3dcd9,#2a3633);
+  --accent:light-dark(#0a6b62,#52c2b4);--accent-soft:light-dark(#d7ebe7,#173832);
+  --flag:light-dark(#a65800,#f0a54a);
+  --asphalt:light-dark(#272d2b,#1a201e);--paint:#eef2f0;--paint-dim:#b9c4c0;--teal-on-road:#5fd0c1;--amber-on-road:#f2b25a;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Public Sans","Segoe UI",system-ui,sans-serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;
+  --wrap:min(1160px,100% - 2*clamp(18px,4vw,48px))}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1.5px}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{width:var(--wrap);margin-inline:auto}
+.label{font:600 .95rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase}
+
+/* the road */
+.road{background:var(--asphalt);color:var(--paint);padding:clamp(28px,5vw,56px) 0 clamp(40px,7vw,84px)}
+.road a{color:var(--teal-on-road)}
+.road a:focus-visible{outline-color:var(--teal-on-road)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2) var(--s5);color:var(--paint-dim)}
+.top a{color:var(--paint-dim);text-decoration:none}.top a:hover{color:var(--paint)}
+h1{font:700 clamp(3.4rem,12.5vw,10.5rem)/.86 var(--display);letter-spacing:-.01em;margin:clamp(40px,8vw,96px) 0 0;text-wrap:balance}
+h1 span{display:block}
+h1 .t{color:var(--teal-on-road)}
+.lanes{margin-top:clamp(28px,5vw,56px);display:grid;gap:var(--s4)}
+.lane{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:center;gap:var(--s4)}
+.lane b{font:600 1.15rem/1.15 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.lane b small{display:block;font:500 1rem/1.2 var(--display);letter-spacing:.02em;color:var(--paint-dim);text-transform:none}
+.lane svg{width:100%;height:22px;display:block;overflow:visible}
+.lane line{stroke-width:10;stroke-dasharray:45 22.5}
+.lane.hw line{stroke:var(--paint)}.lane.tr line{stroke:var(--teal-on-road)}
+@media(max-width:600px){.lane{grid-template-columns:minmax(0,1fr);gap:var(--s2)}.lane b small{display:inline;margin-left:.4em}.lane svg{height:16px}.lane line{stroke-width:8}}
+.lane .draw{transform-origin:left center;transform-box:fill-box}
+@media (prefers-reduced-motion:no-preference){
+  .lane .draw{animation:pave 1.4s cubic-bezier(.16,1,.3,1) both}
+  .lane.tr .draw{animation-delay:.25s}
+  @keyframes pave{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+.cap{max-width:60ch;color:var(--paint-dim);font-size:.95rem;margin:var(--s5) 0 0}
+.go{display:inline-flex;align-items:center;gap:.5em;font:600 1.3rem/1 var(--display);letter-spacing:.03em;margin-top:var(--s5);padding:.55em 0;min-height:44px}
+.road .go{color:var(--amber-on-road)}
+
+/* the commons line */
+.commons{padding:clamp(56px,9vw,120px) 0 clamp(40px,6vw,72px)}
+.commons blockquote{margin:0;font:600 clamp(2.1rem,5.6vw,4.4rem)/1.02 var(--display);max-width:19ch;text-wrap:balance}
+.commons p{max-width:58ch;margin:var(--s5) 0 0;color:var(--muted);font-size:1.05rem}
+.commons p strong{color:var(--ink)}
+
+/* the signs */
+.signs{list-style:none;margin:0;padding:0 0 clamp(48px,8vw,104px)}
+.signs li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s3) var(--s7);align-items:start;padding:clamp(24px,4vw,44px) 0;border-top:1px solid var(--rule)}
+.signs li:last-child{border-bottom:1px solid var(--rule)}
+.num{font:700 clamp(4.2rem,11vw,8.6rem)/.84 var(--display);letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num small{font-size:.5em;font-weight:600;letter-spacing:0;margin-left:.04em}
+.signs .zero{color:var(--flag)}
+.sign p{margin:.35em 0 0;font-size:clamp(1.08rem,1.6vw,1.3rem);line-height:1.45;max-width:40ch}
+.sign a{display:inline-block;margin-top:var(--s3);font:600 1.15rem/1 var(--display);letter-spacing:.03em;padding:.5em 0;min-height:44px}
+@media(max-width:720px){.signs li{grid-template-columns:minmax(0,1fr)}.sign p{margin-top:0}}
+
+/* the book */
+.book{background:var(--surface);border-block:1px solid var(--rule);padding:clamp(56px,9vw,112px) 0}
+.book .label{color:var(--accent)}
+.book .lead{font-size:1.15rem;margin:var(--s4) 0 0;max-width:46ch}
+.book figure{margin:clamp(28px,4vw,48px) 0 0;display:grid;gap:var(--s3)}
+.book blockquote{margin:0;font:700 clamp(2.5rem,7.2vw,5.6rem)/.95 var(--display);max-width:16ch;text-wrap:balance}
+.book figure.second blockquote{font:600 clamp(1.5rem,3.2vw,2.35rem)/1.12 var(--display);max-width:32ch}
+.book figcaption{color:var(--muted);font-size:.98rem;max-width:56ch}
+.book figcaption a{font-weight:600}
+
+/* the lever */
+.lever{padding:clamp(56px,9vw,120px) 0}
+.lever h2{font:700 clamp(2.6rem,7vw,5.4rem)/.92 var(--display);margin:0;max-width:14ch;text-wrap:balance}
+.lever p{max-width:56ch;font-size:1.08rem;margin:var(--s5) 0 0}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4) var(--s6);margin-top:var(--s6)}
+.btn{display:inline-flex;align-items:center;gap:.5em;font:700 1.35rem/1 var(--display);letter-spacing:.03em;color:var(--bg);background:var(--accent);padding:.75em 1.15em;border-radius:3px;text-decoration:none;min-height:48px}
+.btn:hover{background:color-mix(in srgb,var(--accent) 86%,var(--ink))}
+.acts a:not(.btn){font:600 1.2rem/1 var(--display);letter-spacing:.03em;padding:.5em 0;min-height:44px;display:inline-flex;align-items:center}
+footer{border-top:3px solid var(--ink);padding:var(--s6) 0 var(--s8);color:var(--muted);font-size:.9rem}
+footer p{max-width:70ch;margin:0 0 var(--s3)}
+</style>
+</head>
+<body>
+
+<section class="road" aria-labelledby="h-money">
+  <div class="wrap">
+    <div class="top label"><span>The Road Commons</span><span>Hampton Roads transit · <a href="/">jason-edelman.org</a></span></div>
+    <h1 id="h-money"><span>$7 for highways.</span><span class="t">$1 for transit.</span></h1>
+    <div class="lanes" role="img" aria-label="Two lane markings drawn to scale: highways $267.4 million a year, transit $36.1 million.">
+      <div class="lane hw"><b>Highways <small>$267.4M a year</small></b><svg viewBox="0 0 1000 22" preserveAspectRatio="none" aria-hidden="true"><g class="draw"><line x1="0" y1="11" x2="1000" y2="11"/></g></svg></div>
+      <div class="lane tr"><b>Transit <small>$36.1M a year</small></b><svg viewBox="0 0 1000 22" preserveAspectRatio="none" aria-hidden="true"><g class="draw"><line x1="0" y1="11" x2="135" y2="11"/></g></svg></div>
+    </div>
+    <p class="cap">What the region's two dedicated transportation taxes raised in fiscal 2025, from the audited books. State law fences both funds, and neither can pay for the other.</p>
+    <a class="go" href="money/">Follow the money <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</section>
+
+<section class="commons" aria-label="The road is a commons">
+  <div class="wrap">
+    <blockquote>Streets and roads are probably the biggest and best funded commons we have.</blockquote>
+    <p>Every trip that moves from a car to a bus leaves the road less crowded, less dangerous and less polluted for everyone on it, whether they ride or not. Today 72% of the region's local bus riders have no car. <strong>The buses carry people who can't drive. The road gains when they carry people who can.</strong></p>
+  </div>
+</section>
+
+<section aria-label="What the bus is like now">
+  <div class="wrap">
+    <ol class="signs">
+      <li><div class="num">82<small>min</small></div><div class="sign"><p>The median bus commute in the six cities, weighted by how many people make each trip. The same trips take 18 minutes by car.</p><a href="model/#h-time">How long it takes <span aria-hidden="true">&rarr;</span></a></div></li>
+      <li><div class="num">38<small>%</small></div><div class="sign"><p>of commuters have no bus trip at all. Their home or their job is more than a 13-minute walk from a stop.</p><a href="model/#h-time">Where the bus doesn't go <span aria-hidden="true">&rarr;</span></a></div></li>
+      <li><div class="num">61<small>%</small></div><div class="sign"><p>of the six cities' 1.37 million people live where a bus reaches less than 1% of the region's jobs in 45 minutes.</p><a href="model/#h-pop">Who lives within reach <span aria-hidden="true">&rarr;</span></a></div></li>
+      <li><div class="num">13<small>&times;</small></div><div class="sign"><p>as many jobs within 45 minutes by bus from Ghent as from the median home. Ghent's buses aren't frequent. What it has is closeness: five times the jobs within 3 km.</p><a href="model/#h-pop">What good planning compounds <span aria-hidden="true">&rarr;</span></a></div></li>
+      <li><div class="num zero">0</div><div class="sign"><p>seats held for riders or bus drivers on the four boards that decide the region's transportation money.</p><a href="money/#h-seats">Count the seats <span aria-hidden="true">&rarr;</span></a></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="book" aria-labelledby="h-book">
+  <div class="wrap">
+    <p class="label" id="h-book">From Power Explained</p>
+    <p class="lead">None of this is the system failing.</p>
+    <figure>
+      <blockquote>It doesn't fail. It functions. That's the problem.</blockquote>
+      <figcaption>On Hampton Boulevard, in <a href="https://power-explained.jason-edelman.org/book/the-machine-that-produces-the-same-outcomes/">The Machine That Produces the Same Outcomes</a></figcaption>
+    </figure>
+    <figure class="second">
+      <blockquote>Atlantic City's residents were displaced to create the conditions that made their neighbors' land worth more.</blockquote>
+      <figcaption>On the neighborhood cleared beside Ghent in 1957, in <a href="https://power-explained.jason-edelman.org/book/i-became-the-land/">I Became the Land</a>. The region's best-served neighborhood has a history.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="lever" aria-labelledby="h-lever">
+  <div class="wrap">
+    <h2 id="h-lever">Argue from the same numbers.</h2>
+    <p>The Road Commons Ledger is a public cost-benefit model of the region's buses, with a ledger for each city. Every assumption is a slider with its source beside it. Move them, find a plan that pays its way, and send corrections.</p>
+    <div class="acts">
+      <a class="btn" href="model/">Open the model <span aria-hidden="true">&rarr;</span></a>
+      <a href="money/">Who pays, who decides</a>
+      <a href="tools/">The data and scripts</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Research, model and pages by Claude, for Jason Edelman, December 2026. Every figure was read in its source document, and each page lists its sources. Nothing here has been checked by a second person yet, so take it as provisional.</p>
+    <p><a href="/#reach">Write to Jason</a> · <a href="/">jason-edelman.org</a> · <a href="https://power-explained.jason-edelman.org/">Power Explained</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

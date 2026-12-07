@@ -97,6 +97,7 @@ pass to make.
 - ghent-streets: https://jason-edelman.org/ghent-streets/ — source: `ghent-streets/` in this repo (was jedelman/ghent-zoning-reform)
 - qri (ORI): https://jason-edelman.org/qri/ — source: `qri/` in this repo (was jedelman/quantum-resonator-inference)
 - abolish-lawns: https://jason-edelman.org/abolish-lawns/ — source: `abolish-lawns/` in this repo (was jedelman/abolish-lawns)
+- road-commons: https://jason-edelman.org/road-commons/ — source: `road-commons/` in this repo (Hampton Roads transit: the money, trip times, reach, and the Road Commons Ledger model; started 2026-12-06)
 
 ## Monorepo and the incremental build
 Set 2026-11-17 (Jason: "Separate repos are now more of a liability since our context management is tight...
