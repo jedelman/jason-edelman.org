@@ -1,7 +1,8 @@
 """One-to-all RAPTOR from every six-city block group: jobs reachable by bus within 30/45/60 min, AM peak.
 Usage: python3 -I access.py FEED_DIR CENPOP_BG51 LODES_MAIN LODES_AUX OUT_JSON [NPROC]
 Same router rules as raptor.py (walk 1.34 m/s, 1.3 detour, 800 m to a stop, 400 m transfers, 60 s change, 3 transfers).
-Departures 7:30-8:20 every 10 min; travel time = median of the six. Jobs = LODES 2024 S000 at work block group."""
+Departures 7:30-8:20 every 10 min; travel time = median of the six. Jobs = LODES 2024 S000 at work block group.
+With MATRIX=path set, also writes the full origin-by-destination matrix of median minutes (analyze_public_work.py)."""
 import csv, json, math, sys, bisect, datetime, gzip, collections, statistics
 from multiprocessing import Pool
 FEED, CENPOP, LMAIN, LAUX, OUT = sys.argv[1:6]; NP=int(sys.argv[6]) if len(sys.argv)>6 else 4
@@ -107,10 +108,11 @@ def run(oi):
     # commute-weighted: this block group's own workers, by where they actually work in the six cities
     c=od.get(oi,{}); tot=sum(c.values())
     out['wk']=tot; out['w45']=sum(n for di,n in c.items() if med[di]<=45); out['w60']=sum(n for di,n in c.items() if med[di]<=60)
-    out['tt']=[round(min(m,99),1) for m in med] if oi in KEEP else None
+    out['tt']=[round(min(m,99),1) for m in med] if (oi in KEEP or MATRIX) else None
     return oi,out
 import os
 KEEP=set(int(x) for x in os.environ.get("KEEP","").split(",") if x)
+MATRIX=os.environ.get("MATRIX")   # path: also write every origin's travel times to every block group (minutes, 99 = none)
 if __name__=='__main__':
     import time; t=time.time()
     n=int(sys.argv[7]) if len(sys.argv)>7 else len(BG)
@@ -119,5 +121,8 @@ if __name__=='__main__':
     for oi,b in enumerate(BG):
         b['jobs']=jobs[oi]; b['stop_m']=round(min((dist((b['lat'],b['lon']),stops[s]) for s,_ in near((b['lat'],b['lon']),3000)),default=9999))
         if oi in R: b.update(R[oi])
+    if MATRIX:
+        json.dump(dict(ids=[b['id'] for b in BG],tt={BG[oi]['id']:R[oi]['tt'] for oi in R}),open(MATRIX,'w'),separators=(',',':'))
+        for b in BG: b.pop('tt',None)
     json.dump(dict(bg=BG,total_jobs=sum(jobs)),open(OUT,'w'))
     print('bgs',len(BG),'ran',len(R),'secs',round(time.time()-t),'jobs',sum(jobs),'pop',sum(b['pop'] for b in BG))
