@@ -356,17 +356,27 @@ walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1
   - **Walking.** The top tenth of adults make 76% of walks that aren't exercise, the most of 52 (median 61%), but the
     90% range is 60–82% and unweighted it's 66%, rank 41.
 - **The military as a place** (Jason, 12-07: "one armed forces member can change the mood of the whole bar. Two can take
-  over"). A mood works on a room, so this is tested by tract, not by person. The sample is 43,600 tracts in the 52
-  metros with 100+ commuters (ACS 2019–23), with tracts over 20% armed forces dropped as bases. The outcome is walked to
-  work, of commuters (B08301). Exposure is the armed share of adults in the other tracts within 3 mi. Controls: own
-  armed share, log homes/sq mi, log income (B19013), metro fixed effects; standard errors clustered by metro.
-  - Against 2.9% in tracts under 0.5%: 0.5–2% walks −0.73 points [90% −1.21, −0.25]; 2–5% walks −1.18 [−1.60,
-    −0.77]; 5%+ walks −0.92 [−2.09, +0.24].
-  - Without Norfolk and San Diego: −0.68, −1.13, −1.07 (all p < 0.03).
-  - Under 4,000 homes/sq mi: about −0.3.
-  - The step comes early and barely grows.
-  - In Norfolk's metro, 380 of 453 tracts are 2%+ (median 4.6%, against 0.07% across all metros), so there's no
-    inside comparison. San Diego goes the other way within itself (5%+ tracts walk 5.5%).
+  over", then "That's the concentration angle. Think like alcohol"). A mood works on a room, so this is tested by
+  tract, not by person.
+  - Sample: 29,533 tracts in the 52 metros with 100+ commuters and another tract within 1 mi (ACS 2019–23); tracts
+    over 20% armed forces dropped as bases.
+  - Outcome: walked to work, of commuters (B08301). Exposure: the armed share of adults in the other tracts within the
+    circle.
+  - Controls: own armed share, log homes/sq mi, log income (B19013), metro fixed effects; standard errors clustered by
+    metro.
+  - **Dose curve, 3 mi**, against 4.15% under 0.1%:
+    - 0.1–1%: nothing;
+    - 1–2%: −0.90 [−1.36, −0.43];
+    - 2–3.5%: −1.32 [−1.95, −0.68];
+    - 3.5–5%, 5–10% and 10%+: nothing.
+    - The shape holds for civilian-only tracts (own ≤2% armed) and without Norfolk and San Diego. A dip, not a
+      saturation.
+  - **Dilution**, the 1–5% band against under 1%: −0.33 at 1 mi, −0.61 at 2, −0.92 at 3, −0.79 at 5, −1.02 at 8,
+    −0.80 at 12, −1.11 at 20. It doesn't dilute, so it isn't room-sized: it's a district or region, or the land.
+  - **Norfolk:** median tract 5.3% within 3 mi, none under 0.5%. It lives above the dip. San Diego's 5%+ tracts walk
+    5.8%, its most.
+  - **Fixed (12-07):** the first version scored tracts with no neighbour inside the circle as zero armed forces. That
+    made a false early step at 0.5–2% (−0.73), and it went to the page and to Jason before the dose curve exposed it.
   - Caveats: work trips, not shop trips; bases sit on cheap land by wide roads.
 - **Modelled with borrowed factors, the scenario** (permission study's homes newly within five minutes, × 0.979
   households per home): central = slope × 1/1.64 for self-selection (Cao 2008), × 72% replacing a drive (Handy,

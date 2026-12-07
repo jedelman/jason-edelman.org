@@ -516,145 +516,540 @@
   "ring_miles": 3,
   "base_tract_cutoff": 0.2,
   "outcome": "walked to work, of commuters (B08301)",
+  "sample": "tracts with 100+ commuters and another tract within 1 mile, bases dropped",
   "controls": "own tract's armed share, log homes per sq mi, log median household income, metro",
-  "walk_under_half_percent": 0.0289,
+  "walk_under_half_percent": 0.0376,
   "fits": [
    {
     "sample": "all 52 metros",
-    "tracts": 43600,
+    "tracts": 29533,
     "steps": {
      "0.5-2%": {
-      "points": -0.73,
+      "points": -0.19,
       "ci90": [
-       -1.21,
-       -0.25
+       -0.85,
+       0.47
       ],
-      "p": 0.012
+      "p": 0.64
      },
      "2-5%": {
-      "points": -1.18,
+      "points": -0.75,
       "ci90": [
-       -1.6,
-       -0.77
+       -1.27,
+       -0.23
       ],
-      "p": 0.0
+      "p": 0.017
      },
      "5% or more": {
-      "points": -0.92,
+      "points": -0.12,
       "ci90": [
-       -2.09,
-       0.24
+       -1.15,
+       0.91
       ],
-      "p": 0.193
+      "p": 0.849
      }
     }
    },
    {
     "sample": "without Norfolk and San Diego",
-    "tracts": 42427,
+    "tracts": 28656,
     "steps": {
      "0.5-2%": {
-      "points": -0.68,
+      "points": -0.12,
       "ci90": [
-       -1.16,
-       -0.19
+       -0.83,
+       0.58
       ],
-      "p": 0.021
+      "p": 0.771
      },
      "2-5%": {
-      "points": -1.13,
+      "points": -1.15,
       "ci90": [
-       -1.63,
-       -0.63
+       -1.87,
+       -0.42
       ],
-      "p": 0.0
+      "p": 0.009
      },
      "5% or more": {
-      "points": -1.07,
+      "points": -0.12,
       "ci90": [
-       -1.86,
-       -0.27
+       -1.25,
+       1.0
       ],
-      "p": 0.027
+      "p": 0.859
      }
     }
    },
    {
     "sample": "tracts under 4,000 homes a square mile",
-    "tracts": 34437,
+    "tracts": 20396,
     "steps": {
      "0.5-2%": {
-      "points": -0.3,
+      "points": -0.38,
       "ci90": [
-       -0.46,
-       -0.13
+       -0.72,
+       -0.04
       ],
-      "p": 0.003
+      "p": 0.065
      },
      "2-5%": {
-      "points": -0.3,
+      "points": -0.39,
       "ci90": [
-       -0.5,
-       -0.11
+       -0.68,
+       -0.1
       ],
-      "p": 0.011
+      "p": 0.027
      },
      "5% or more": {
-      "points": -0.36,
+      "points": -0.28,
       "ci90": [
-       -0.74,
-       0.02
+       -0.81,
+       0.24
       ],
-      "p": 0.123
+      "p": 0.375
      }
     }
    }
   ],
   "norfolk_tracts_by_ring": {
-   "under 0.5%": 49,
-   "0.5-2%": 24,
-   "2-5%": 181,
-   "5% or more": 199
+   "under 0.5%": 0,
+   "0.5-2%": 4,
+   "2-5%": 122,
+   "5% or more": 170
   },
-  "norfolk_median_near_armed": 0.0462,
-  "all_median_near_armed": 0.0007,
+  "norfolk_median_near_armed": 0.0526,
+  "all_median_near_armed": 0.0008,
   "within_metro": {
    "Virginia Beach-Norfolk-Newport News, VA-NC": {
-    "under 0.5%": {
-     "tracts": 49,
-     "walk": 0.0111
-    },
     "0.5-2%": {
-     "tracts": 24,
-     "walk": 0.0446
+     "tracts": 4,
+     "walk": 0.1105
     },
     "2-5%": {
-     "tracts": 181,
-     "walk": 0.0159
+     "tracts": 122,
+     "walk": 0.0175
     },
     "5% or more": {
-     "tracts": 199,
-     "walk": 0.0205
+     "tracts": 170,
+     "walk": 0.0231
     }
    },
    "San Diego-Carlsbad, CA": {
     "under 0.5%": {
-     "tracts": 121,
-     "walk": 0.0246
+     "tracts": 57,
+     "walk": 0.0376
     },
     "0.5-2%": {
-     "tracts": 323,
-     "walk": 0.019
+     "tracts": 270,
+     "walk": 0.0189
     },
     "2-5%": {
-     "tracts": 199,
-     "walk": 0.025
+     "tracts": 182,
+     "walk": 0.0269
     },
     "5% or more": {
-     "tracts": 77,
-     "walk": 0.0549
+     "tracts": 72,
+     "walk": 0.0583
     }
    }
+  },
+  "dose_curve": {
+   "radius_mi": 3,
+   "walk_under_0_1_percent": 0.0415,
+   "curves": {
+    "all": {
+     "0.1-0.25%": {
+      "points": -0.22,
+      "ci90": [
+       -0.57,
+       0.14
+      ],
+      "p": 0.315,
+      "tracts": 6691,
+      "norfolk_tracts": 0
+     },
+     "0.25-0.5%": {
+      "points": 0.08,
+      "ci90": [
+       -0.39,
+       0.56
+      ],
+      "p": 0.775,
+      "tracts": 2302,
+      "norfolk_tracts": 0
+     },
+     "0.5-1%": {
+      "points": 0.14,
+      "ci90": [
+       -0.88,
+       1.16
+      ],
+      "p": 0.825,
+      "tracts": 1079,
+      "norfolk_tracts": 0
+     },
+     "1-2%": {
+      "points": -0.9,
+      "ci90": [
+       -1.36,
+       -0.43
+      ],
+      "p": 0.002,
+      "tracts": 704,
+      "norfolk_tracts": 4
+     },
+     "2-3.5%": {
+      "points": -1.32,
+      "ci90": [
+       -1.95,
+       -0.68
+      ],
+      "p": 0.001,
+      "tracts": 369,
+      "norfolk_tracts": 33
+     },
+     "3.5-5%": {
+      "points": 0.19,
+      "ci90": [
+       -0.46,
+       0.85
+      ],
+      "p": 0.629,
+      "tracts": 175,
+      "norfolk_tracts": 89
+     },
+     "5-10%": {
+      "points": -0.22,
+      "ci90": [
+       -1.13,
+       0.69
+      ],
+      "p": 0.688,
+      "tracts": 250,
+      "norfolk_tracts": 143
+     },
+     "10% or more": {
+      "points": 0.88,
+      "ci90": [
+       -0.32,
+       2.08
+      ],
+      "p": 0.228,
+      "tracts": 51,
+      "norfolk_tracts": 27
+     }
+    },
+    "own tract 2% or less armed": {
+     "0.1-0.25%": {
+      "points": -0.22,
+      "ci90": [
+       -0.57,
+       0.13
+      ],
+      "p": 0.297,
+      "tracts": 6602,
+      "norfolk_tracts": 0
+     },
+     "0.25-0.5%": {
+      "points": 0.09,
+      "ci90": [
+       -0.4,
+       0.57
+      ],
+      "p": 0.772,
+      "tracts": 2248,
+      "norfolk_tracts": 0
+     },
+     "0.5-1%": {
+      "points": 0.08,
+      "ci90": [
+       -0.84,
+       1.01
+      ],
+      "p": 0.883,
+      "tracts": 995,
+      "norfolk_tracts": 0
+     },
+     "1-2%": {
+      "points": -0.85,
+      "ci90": [
+       -1.29,
+       -0.42
+      ],
+      "p": 0.001,
+      "tracts": 549,
+      "norfolk_tracts": 2
+     },
+     "2-3.5%": {
+      "points": -1.2,
+      "ci90": [
+       -1.63,
+       -0.77
+      ],
+      "p": 0.0,
+      "tracts": 203,
+      "norfolk_tracts": 15
+     },
+     "3.5-5%": {
+      "points": 0.69,
+      "ci90": [
+       -0.57,
+       1.95
+      ],
+      "p": 0.369,
+      "tracts": 79,
+      "norfolk_tracts": 29
+     },
+     "5-10%": {
+      "points": 0.03,
+      "ci90": [
+       -0.75,
+       0.81
+      ],
+      "p": 0.945,
+      "tracts": 96,
+      "norfolk_tracts": 28
+     },
+     "10% or more": {
+      "points": 2.42,
+      "ci90": [
+       -1.64,
+       6.48
+      ],
+      "p": 0.326,
+      "tracts": 22,
+      "norfolk_tracts": 4
+     }
+    },
+    "without Norfolk and San Diego": {
+     "0.1-0.25%": {
+      "points": -0.21,
+      "ci90": [
+       -0.57,
+       0.14
+      ],
+      "p": 0.322,
+      "tracts": 6681,
+      "norfolk_tracts": 0
+     },
+     "0.25-0.5%": {
+      "points": 0.07,
+      "ci90": [
+       -0.41,
+       0.55
+      ],
+      "p": 0.799,
+      "tracts": 2255,
+      "norfolk_tracts": 0
+     },
+     "0.5-1%": {
+      "points": 0.18,
+      "ci90": [
+       -0.92,
+       1.28
+      ],
+      "p": 0.785,
+      "tracts": 979,
+      "norfolk_tracts": 0
+     },
+     "1-2%": {
+      "points": -0.88,
+      "ci90": [
+       -1.37,
+       -0.39
+      ],
+      "p": 0.003,
+      "tracts": 530,
+      "norfolk_tracts": 0
+     },
+     "2-3.5%": {
+      "points": -1.58,
+      "ci90": [
+       -2.46,
+       -0.7
+      ],
+      "p": 0.003,
+      "tracts": 190,
+      "norfolk_tracts": 0
+     },
+     "3.5-5%": {
+      "points": -0.15,
+      "ci90": [
+       -1.19,
+       0.89
+      ],
+      "p": 0.815,
+      "tracts": 50,
+      "norfolk_tracts": 0
+     },
+     "5-10%": {
+      "points": 0.04,
+      "ci90": [
+       -1.32,
+       1.4
+      ],
+      "p": 0.962,
+      "tracts": 44,
+      "norfolk_tracts": 0
+     }
+    }
+   }
+  },
+  "dilution": {
+   "band": [
+    0.01,
+    0.05
+   ],
+   "against": "under 1%",
+   "radii": [
+    {
+     "radius_mi": 1,
+     "band": {
+      "points": -0.33,
+      "ci90": [
+       -0.66,
+       0.01
+      ],
+      "p": 0.109
+     },
+     "above": {
+      "points": -0.2,
+      "ci90": [
+       -1.41,
+       1.0
+      ],
+      "p": 0.779
+     },
+     "band_tracts": 1439,
+     "above_tracts": 239
+    },
+    {
+     "radius_mi": 2,
+     "band": {
+      "points": -0.61,
+      "ci90": [
+       -1.06,
+       -0.16
+      ],
+      "p": 0.026
+     },
+     "above": {
+      "points": 0.05,
+      "ci90": [
+       -0.58,
+       0.68
+      ],
+      "p": 0.899
+     },
+     "band_tracts": 1311,
+     "above_tracts": 229
+    },
+    {
+     "radius_mi": 3,
+     "band": {
+      "points": -0.92,
+      "ci90": [
+       -1.59,
+       -0.26
+      ],
+      "p": 0.023
+     },
+     "above": {
+      "points": -0.34,
+      "ci90": [
+       -1.36,
+       0.69
+      ],
+      "p": 0.591
+     },
+     "band_tracts": 1248,
+     "above_tracts": 301
+    },
+    {
+     "radius_mi": 5,
+     "band": {
+      "points": -0.79,
+      "ci90": [
+       -1.3,
+       -0.29
+      ],
+      "p": 0.009
+     },
+     "above": {
+      "points": -0.26,
+      "ci90": [
+       -1.14,
+       0.62
+      ],
+      "p": 0.626
+     },
+     "band_tracts": 1361,
+     "above_tracts": 327
+    },
+    {
+     "radius_mi": 8,
+     "band": {
+      "points": -1.02,
+      "ci90": [
+       -1.97,
+       -0.08
+      ],
+      "p": 0.075
+     },
+     "above": {
+      "points": -0.66,
+      "ci90": [
+       -1.52,
+       0.2
+      ],
+      "p": 0.21
+     },
+     "band_tracts": 1596,
+     "above_tracts": 307
+    },
+    {
+     "radius_mi": 12,
+     "band": {
+      "points": -0.8,
+      "ci90": [
+       -1.97,
+       0.37
+      ],
+      "p": 0.261
+     },
+     "above": {
+      "points": -0.69,
+      "ci90": [
+       -2.03,
+       0.65
+      ],
+      "p": 0.398
+     },
+     "band_tracts": 1718,
+     "above_tracts": 300
+    },
+    {
+     "radius_mi": 20,
+     "band": {
+      "points": -1.11,
+      "ci90": [
+       -1.92,
+       -0.31
+      ],
+      "p": 0.022
+     },
+     "above": {
+      "points": 1.0,
+      "ci90": [
+       -1.06,
+       3.06
+      ],
+      "p": 0.424
+     },
+     "band_tracts": 1528,
+     "above_tracts": 289
+    }
+   ]
   }
  },
  "source_paper": "Daggett, C. (2018). Petro-masculinity: Fossil Fuels and Authoritarian Desire. Millennium 47(1) 25-44. doi:10.1177/0305829818775817"

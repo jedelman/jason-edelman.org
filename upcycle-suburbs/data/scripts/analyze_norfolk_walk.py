@@ -16,6 +16,10 @@ And next (12-07): "one armed forces member can change the mood of the whole bar.
 room, not on the people who carry it, so it is tested at the level of a place: do civilian tracts walk to work less
 when the armed forces live within three miles (ACS 2019-23 B08301 and B23025, all tracts in the 52 metros)?
 
+And next (12-07): "That's the concentration angle. Think like alcohol." Two things follow: a dose-response curve (fine
+steps of concentration, to see a threshold and whether it levels off), and dilution (the same scan at radii from 1 to
+20 miles, to see how big the room is).
+
 Reads data/raw/nhts17/, data/raw/lodes17/, data/raw/acs/ (fetch_metros.py) and data/output/metros.json
 (analyze_metros.py). Writes data/output/norfolk_walk.json. About 40 s.
 
@@ -47,6 +51,10 @@ RING_MI = 3                             # the armed forces within this many mile
 ARMED_BINS = [-1, 0.005, 0.02, 0.05, 1]
 ARMED_LABELS = ["under 0.5%", "0.5-2%", "2-5%", "5% or more"]
 BASE_TRACT = 0.20                       # tracts with more of their adults in the armed forces are bases; dropped
+DOSE_BINS = [-1, 0.001, 0.0025, 0.005, 0.01, 0.02, 0.035, 0.05, 0.1, 1]
+DOSE_LABELS = ["under 0.1%", "0.1-0.25%", "0.25-0.5%", "0.5-1%", "1-2%", "2-3.5%", "3.5-5%", "5-10%", "10% or more"]
+RADII_MI = [1, 2, 3, 5, 8, 12, 20]
+BAND = (0.01, 0.05)                     # the band where the dose curve dips
 
 
 def wmean(x, w):
@@ -277,14 +285,22 @@ def military_nearby(M):
     T["own_armed"] = T.B23025_E006 / T.B23025_E001
     T["log_density"] = np.log((T.B25001_E001 / T.ALAND_SQMI).clip(lower=1))
     T["log_income"] = np.log(T.B19013_E001.where(T.B19013_E001 > 0))
-    T["near_armed"] = np.nan
+    for r in RADII_MI:
+        T[f"armed_{r}mi"] = np.nan
     for _, d in T.groupby("cbsa"):
         lat0 = np.deg2rad(d.INTPTLAT.mean())
         X = np.c_[d.INTPTLONG * np.cos(lat0) * 69.17, d.INTPTLAT * 69.0]
         arm, pop = d.B23025_E006.to_numpy(), d.B23025_E001.to_numpy()
-        nb = cKDTree(X).query_ball_point(X, RING_MI)
-        T.loc[d.index, "near_armed"] = [(arm[n].sum() - arm[k]) / max(pop[n].sum() - pop[k], 1) for k, n in enumerate(nb)]
-    S = T[(T.commuters >= 100) & (T.own_armed <= BASE_TRACT) & T.log_income.notna() & T.walk.notna()].copy()
+        tree = cKDTree(X)
+        for r in RADII_MI:
+            nb = tree.query_ball_point(X, r)
+            # no other tract within the circle is no measurement, not zero armed forces
+            T.loc[d.index, f"armed_{r}mi"] = [(arm[n].sum() - arm[k]) / (pop[n].sum() - pop[k])
+                                              if pop[n].sum() - pop[k] > 0 else np.nan for k, n in enumerate(nb)]
+    T["near_armed"] = T[f"armed_{RING_MI}mi"]
+    # one sample for every radius: tracts with another tract within the smallest circle, so each exposure is measured
+    S = T[(T.commuters >= 100) & (T.own_armed <= BASE_TRACT) & T.log_income.notna() & T.walk.notna()].dropna(
+        subset=[f"armed_{r}mi" for r in RADII_MI]).copy()
     S["bin"] = pd.cut(S.near_armed, ARMED_BINS, labels=ARMED_LABELS)
     bins = pd.get_dummies(S.bin, prefix="near", drop_first=True, dtype=float)
     S = S.join(bins)
@@ -298,6 +314,34 @@ def military_nearby(M):
                                                              round(100 * float(f.params[b] + Z90 * f.bse[b]), 2)],
             p=round(float(f.pvalues[b]), 3)) for b in bins.columns})
 
+    def wls(d, extra):
+        Z = sm.add_constant(d[ctl].join(pd.get_dummies(d.cbsa, prefix="m", drop_first=True, dtype=float)).join(extra))
+        return sm.WLS(d.walk, Z, weights=d.commuters).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(d.cbsa)[0]})
+
+    def pts(f, c):
+        return dict(points=round(100 * float(f.params[c]), 2), ci90=[round(100 * float(f.params[c] - Z90 * f.bse[c]), 2),
+                    round(100 * float(f.params[c] + Z90 * f.bse[c]), 2)], p=round(float(f.pvalues[c]), 3))
+
+    # think like alcohol, 1: the dose-response curve
+    dose = pd.cut(S.near_armed, DOSE_BINS, labels=DOSE_LABELS)
+    DB = pd.get_dummies(dose, prefix="dose", drop_first=True, dtype=float)
+    curves = {}
+    for label, d in (("all", S), ("own tract 2% or less armed", S[S.own_armed <= 0.02]),
+                     ("without Norfolk and San Diego", S[~S.cbsa.isin([NOR, "41740"])])):
+        cols = [c for c in DB.columns if DB.loc[d.index, c].sum() >= 20]
+        f = wls(d, DB.loc[d.index, cols])
+        curves[label] = {c.replace("dose_", ""): dict(**pts(f, c), tracts=int(DB.loc[d.index, c].sum()),
+                                                      norfolk_tracts=int(DB.loc[d.index[d.cbsa == NOR], c].sum()))
+                         for c in cols}
+    ref = S[dose == DOSE_LABELS[0]]
+    # think like alcohol, 2: dilution. The band where the curve dips, and above it, at each radius
+    room = []
+    for r in RADII_MI:
+        e = S[f"armed_{r}mi"]
+        extra = pd.DataFrame({"band": ((e >= BAND[0]) & (e < BAND[1])).astype(float), "above": (e >= BAND[1]).astype(float)})
+        f = wls(S, extra)
+        room.append(dict(radius_mi=r, band=pts(f, "band"), above=pts(f, "above"), band_tracts=int(extra.band.sum()),
+                         above_tracts=int(extra.above.sum())))
     base = S[S.bin == ARMED_LABELS[0]]
     within = {}
     for c in (NOR, "41740"):
@@ -305,6 +349,7 @@ def military_nearby(M):
         within[M.loc[c, "name"]] = {str(b): dict(tracts=int(len(z)), walk=round(float(np.average(z.walk, weights=z.commuters)), 4))
                                     for b, z in d.groupby("bin", observed=True)}
     return dict(ring_miles=RING_MI, base_tract_cutoff=BASE_TRACT, outcome="walked to work, of commuters (B08301)",
+                sample="tracts with 100+ commuters and another tract within 1 mile, bases dropped",
                 controls="own tract's armed share, log homes per sq mi, log median household income, metro",
                 walk_under_half_percent=round(float(np.average(base.walk, weights=base.commuters)), 4),
                 fits=[fit(S, "all 52 metros"), fit(S[~S.cbsa.isin([NOR, "41740"])], "without Norfolk and San Diego"),
@@ -312,7 +357,10 @@ def military_nearby(M):
                 norfolk_tracts_by_ring=S[S.cbsa == NOR].bin.value_counts().reindex(ARMED_LABELS).astype(int).to_dict(),
                 norfolk_median_near_armed=round(float(S[S.cbsa == NOR].near_armed.median()), 4),
                 all_median_near_armed=round(float(S.near_armed.median()), 4),
-                within_metro=within)
+                within_metro=within,
+                dose_curve=dict(radius_mi=RING_MI, walk_under_0_1_percent=round(float(np.average(ref.walk, weights=ref.commuters)), 4),
+                                curves=curves),
+                dilution=dict(band=[BAND[0], BAND[1]], against="under 1%", radii=room))
 
 
 def main():
