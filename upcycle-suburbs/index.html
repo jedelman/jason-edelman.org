@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upcycle the Suburbs</title>
+<meta name="description" content="Eleven studies of Norfolk and Hampton Roads, from the walk to the nearest shop to the whole region unsprawled: the same 1.1 million people on a fifth of the ground, and the share with a frequent stop and a food shop a short walk away going from 6% to 82%.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE the front door of a series of research findings; the same graphics desk as its pages
+   IDEA eleven studies, one question, in the order they were made; the capstone shown first
+   LAYOUT the aim in Jason's words; the capstone with its two maps; the studies as a numbered path; where the code is */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00a37f,#14a383)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue);text-underline-offset:3px}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
+.band.alt{background:var(--panel)}
+.wrap{max-width:1120px;margin:0 auto}
+.note{font-size:14px;color:var(--mute);margin:0 0 14px}
+.note a{color:inherit}
+h1{font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0 0 18px}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 12px;text-wrap:balance}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.5;max-width:44em;margin:0}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.cap{display:block;color:inherit;text-decoration:none}
+.cap picture,.cap img{display:block;width:100%;height:auto;border-radius:6px}
+.cap .claim{font-size:clamp(22px,2.4vw,30px);line-height:1.18;font-weight:800;letter-spacing:-.015em;margin:18px 0 8px;max-width:30em;text-wrap:balance}
+.cap:hover .claim,.cap:focus-visible .claim{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.cap .go{color:var(--blue);font-weight:600}
+.pair{margin:14px 0 0;color:var(--mute);max-width:44em}
+ol.path{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+ol.path>li{counter-increment:s;display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:0 14px;padding:20px 0;border-top:1px solid var(--rule)}
+ol.path>li::before{content:counter(s);font-size:28px;font-weight:800;line-height:1.1;color:var(--mute);font-variant-numeric:tabular-nums}
+ol.path>li.top::before{color:var(--accent)}
+.path .t{font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+.path .m{display:block;font-size:13px;color:var(--mute);margin:2px 0 6px}
+.path p{margin:0;max-width:46em}
+.path .more{margin-top:6px;font-size:14px}
+.path .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-left:8px;vertical-align:2px}
+.foot p{max-width:46em}
+@media(max-width:600px){ol.path>li{grid-template-columns:2.2rem minmax(0,1fr);gap:0 10px}ol.path>li::before{font-size:22px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note"><a href="/">Jason Edelman</a> with Claude · December 2026</p>
+<h1>Upcycle the Suburbs</h1>
+<p class="lede">Jason set out to study <q>turning subdevelopments into high density walkable neighborhoods</q>, and by dense he meant <q>Jane Jacobs' <q>dense mixture of uses</q> not just to housing density</q>. These are the eleven studies that came of it, in Norfolk and across Hampton Roads. They start with the walk from a home to the nearest shop. They end with the whole region drawn again at Barcelona's density and put to his test of car-free living: <q>Car free means no household needing one.</q></p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<p class="kicker">The capstone</p>
+<a class="cap" href="unsprawl-hr/">
+<picture>
+<source srcset="unsprawled-dark.webp" media="(prefers-color-scheme: dark)">
+<img src="unsprawled-light.webp" width="2160" height="934" alt="Two maps of Hampton Roads at the same scale. Left, today: homes spread across most of the land. Right, unsprawled: the same people gathered in dense clusters, with the built ground they left shown in green.">
+</picture>
+<p class="claim">Hampton Roads, Unsprawled: the same people on a fifth of the ground, three Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away going from 6% to 82%.</p>
+<span class="go">Read it →</span>
+</a>
+<p class="pair">It answers <a href="car-free-hr/">Side by Side</a>, which draws Hampton Roads and Barcelona the same size: 5.9% of Hampton Roads residents live within 500 m of both a frequent stop and a food shop, against 65.6% in Barcelona.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>The studies, in the order they were made</h2>
+<ol class="path">
+<li><div><a class="t" href="study-1/">What's a Walk Away</a><span class="m">Norfolk · 3 December 2026</span><p>In Norfolk's postwar subdivisions, the shops are twice as far on foot.</p></div></li>
+<li><div><a class="t" href="study-2/">The Walk Itself</a><span class="m">Norfolk · 3 December 2026</span><p>Around Military Circle, the shops are close. The walk to them isn't a walk.</p></div></li>
+<li><div><a class="t" href="study-3/">Two Maps of Norfolk</a><span class="m">Norfolk · 3 December 2026</span><p>Postwar streets put half the nearby jobs out of a walk. Who walks to work follows the jobs a walk away, except downtown.</p></div></li>
+<li><div><a class="t" href="study-4/">The Connectedness of Human Spaces</a><span class="m">Norfolk · 4 December 2026</span><p>In Ghent you can walk 58 acres without leaving a room. At Military Circle the largest room is 0.9 of an acre, in a sea of parking.</p><p class="more">With it: <a href="study-4/rooms-3d.html">Walk Into a Room</a>, the same corners in three dimensions, and <a href="study-4/surfaces.html">What the Laser Saw</a>, their ground surfaces from LiDAR.</p></div></li>
+<li><div><a class="t" href="city/">The Rest of the City</a><span class="m">Norfolk · 6 December 2026</span><p>A walk needs streets that connect and shops at the end of them. Most of Norfolk's homes have one or neither, and each gap has its own repair.</p></div></li>
+<li><div><a class="t" href="permission/">What Permission Would Buy</a><span class="m">Norfolk · 6 December 2026</span><p>Shops on the corners would put most of 22,000 homes within a five-minute walk of one. What they'd do to rents is small, and Norfolk's own sales can't tell it from zero.</p></div></li>
+<li><div><a class="t" href="climate/">Drive Less, Walk More</a><span class="m">Norfolk · 7 December 2026</span><p>Where more people live near a shop, households walk more of their shopping: about 99 fewer miles of driving a year for a household a Norfolk corner shop would reach. A car fewer is about 6,100 miles, and the shops don't shed it.</p></div></li>
+<li><div><a class="t" href="cars/">A Car Fewer</a><span class="m">Norfolk · 7 December 2026</span><p>In Norfolk, a shop within a walk doesn't go with fewer cars. More homes to the acre and more jobs within reach do. A car a household can drop is worth about 6,100 miles, 2.5 tonnes of CO₂ and $6,500 a year.</p></div></li>
+<li><div><a class="t" href="public-work/">Redlined, and the Work That's Public</a><span class="m">Hampton Roads · 7 December 2026</span><p>The blocks graded hazardous in 1940 are the blocks without cars today. Going without a car goes with a fast bus to work, not a shorter trip or a nearby shop. And in no other big metro is so much of the work the public's.</p></div></li>
+<li><div><a class="t" href="car-free-hr/">Side by Side: Hampton Roads and Barcelona</a><span class="m">Hampton Roads and Barcelona · 7 December 2026</span><p>The same building footprint, nearly four times the people, and eleven times the share who can walk to a frequent stop and a food shop.</p></div></li>
+<li class="top"><div><a class="t" href="unsprawl-hr/">Hampton Roads, Unsprawled</a><span class="tag">Capstone</span><span class="m">Hampton Roads · 7 December 2026</span><p>The same people on a fifth of the ground: three Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 82%.</p></div></li>
+</ol>
+</div></section>
+
+<section class="band alt foot"><div class="wrap">
+<h2>How they were made</h2>
+<p>Each study gives its sources and its methods, and most say outright what their numbers can't show. The code that made every number, with the scripts that fetch its public data, is in this site's repository, in <a href="https://github.com/jedelman/jason-edelman.org/tree/main/upcycle-suburbs"><code>upcycle-suburbs/</code></a>.</p>
+</div></section>
+</body>
+</html>

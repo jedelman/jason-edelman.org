@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side by Side: Hampton Roads and Barcelona</title>
+<meta name="description" content="Hampton Roads and Barcelona drawn the same size: where people live, what the ground is used for, and where transit runs often. 5.9% of Hampton Roads residents live within 500 m of both a frequent stop and a food shop; in Barcelona, 65.6%.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk (as the cars page)
+   IDEA two harbours on the same frame at the same scale: where people live, what the ground is used for, where
+     transit runs often; then the car-free test, as far as straight lines can take it
+   PICTURE two dot maps side by side over land-use ground, transit lines by frequency on top; a table of the same
+     measures for both
+   COLOUR land-use convention, validated: yellow homes, deep orange mixed, rose shops and offices, violet industry
+     (hatched for military); people in ink; transit in blue
+   TYPE Public Sans 800 + Public Sans
+   LAYOUT the claim; the maps; the numbers; what it would take; limits; method */
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);
+--water:light-dark(#d5e1eb,#0f1d2b);--open:light-dark(#eef0ea,#272b30);
+--res:light-dark(#f2a600,#c09616);--mix:light-dark(#e2590f,#a8420f);--com:light-dark(#ee7fac,#d6559a);--ind:light-dark(#6a4ce2,#8c7cee);--hatch:light-dark(#ffffff,#121417);
+--cf3:light-dark(#00a37f,#14a383);--cf1:light-dark(#5b8fd0,#5f92d4);--cf2:light-dark(#e3b13d,#bf9318);--cf0:light-dark(#c9cdd3,#555b63);
+--dot:light-dark(#16191d,#f4f5f6);--line:light-dark(#0b3f86,#9cc8f6);--case:light-dark(#ffffff,#121417)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:26ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:32ch}
+.alt{background:var(--panel)}
+.note{font-size:14px;color:var(--mute)}
+.chip{display:inline-block;font:600 11px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:4px 6px;margin:0 0 10px;vertical-align:middle}
+.chip + .chip{margin-left:6px}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+code{font-size:14px}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:74ch}ul.plain li{margin-bottom:6px}
+.src{font-size:13px;color:var(--mute)}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
+
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 10px;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--bg)}
+.seg button{font:600 13px/1 "Public Sans",system-ui,sans-serif;color:var(--mute);background:none;border:0;padding:8px 11px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl label{display:inline-flex;gap:6px;align-items:center;color:var(--mute);cursor:pointer}
+.ctl .lab{color:var(--mute);font-size:13px;margin-right:2px}
+
+/* maps */
+.maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+.map{margin:0;position:relative}
+.map figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.map figcaption b{font-size:18px;font-weight:800}
+.map figcaption span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.map canvas{display:block;width:100%;height:auto;border-radius:4px;background:var(--water);touch-action:pan-y;cursor:crosshair}
+.map canvas.pan{touch-action:none;cursor:grab}
+.map canvas.pan:active{cursor:grabbing}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:10px 0 0;align-items:center}
+.key .sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.key svg{vertical-align:middle;margin-right:5px}
+.key .grp{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.key .grp+.grp{padding-left:16px;border-left:1px solid var(--rule)}
+.sw.res{background:var(--res)}.sw.mix{background:var(--mix)}.sw.com{background:var(--com)}.sw.ind{background:var(--ind)}
+.sw.mil{background:repeating-linear-gradient(135deg,var(--ind) 0 2px,var(--hatch) 2px 4px)}
+.sw.open{background:var(--open);box-shadow:inset 0 0 0 1px var(--rule)}.sw.water{background:var(--water)}
+.sw.cf3{background:var(--cf3)}.sw.cf1{background:var(--cf1)}.sw.cf2{background:var(--cf2)}.sw.cf0{background:var(--cf0)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:260px;display:none;z-index:2}
+.tip b{display:block}
+
+/* table */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+tr.g td{font:600 12px/1.2 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:18px;text-align:left}
+td .rng{display:block;color:var(--mute);font-size:13px;white-space:normal}
+tr.hi td{font-weight:700}
+.scroll{overflow-x:auto;max-width:900px}
+@media(max-width:820px){.maps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.key .grp+.grp{padding-left:0;border-left:0}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 10 of 11 · Hampton Roads and Barcelona · <a href="/">Jason Edelman</a> with Claude · 7 December 2026 · Part one of two</p>
+<h1 id="claim">The same building footprint, nearly four times the people, and eleven times the share who can walk to a frequent stop and a food shop.</h1>
+<p class="lede">In Hampton Roads, 5.9% of residents live within 500 m of both; in Barcelona, 65.6%. Jason: <q>Car free means no household needing one.</q> Here are Hampton Roads and Barcelona drawn the same size, 44 km by 36: where people live, what the ground is used for, and where transit runs often. Then the test, as far as straight lines can take it: how many residents have a frequent stop and a food shop both within 500 m. It's a floor. A household that passes may still need a car for work, school or the doctor. One that fails has to walk farther, wait longer, or drive. Every number is marked by what it rests on: <b>measured</b> from official counts, timetables and maps, or <b>modelled</b> where a satellite model fills in.</p>
+<div class="figs">
+<div class="fig1"><b>1.14 M · 4.30 M</b><span>residents in the same 44 × 36 km, Hampton Roads and Barcelona (modelled from GHSL, set to the ACS and the INE's counts)</span></div>
+<div class="fig1"><b>150 · 149 km²</b><span>of building footprint. Homes' share: 120 km² against 100, or 105 m² of ground under homes for each resident against 23 (modelled; GHSL)</span></div>
+<div class="fig1"><b>2,057 · 17,721</b><span>people in the km² around the average resident (modelled, as above)</span></div>
+<div class="fig1"><b>6% · 66%</b><span>of residents within 500 m of both a frequent stop and a food shop (measured: timetables and OpenStreetMap)</span></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">Measured</span><span class="chip">Modelled</span>
+<h2>The same 44 by 36 kilometres, twice</h2>
+<p>Each map is 44 km across and 36 km tall, drawn at the same scale. One dot is a number of residents (the key says how many at each zoom). The ground is what each 100 m square is used for. The lines are transit, drawn by how often they run in the morning peak. Zoom in and drag one map, and the other follows it, so the two always show the same distance from their centres.</p>
+<div class="ctl" role="group" aria-label="Map controls">
+<span><span class="lab">Ground</span> <span class="seg" id="mode"><button aria-pressed="true" data-v="use">Land use</button><button aria-pressed="false" data-v="car">Car-free test</button></span></span>
+<span><span class="lab">Zoom</span> <span class="seg" id="zoom"><button aria-pressed="true" data-v="1">Whole</button><button aria-pressed="false" data-v="2">2×</button><button aria-pressed="false" data-v="4">4×</button></span></span>
+<label><input type="checkbox" id="showPeople" checked> People</label>
+<label><input type="checkbox" id="showTransit" checked> Transit</label>
+</div>
+<div class="maps">
+<figure class="map" id="m-hr"><figcaption><b>Hampton Roads</b><span></span></figcaption><canvas aria-label="Map of Hampton Roads"></canvas><div class="tip"></div></figure>
+<figure class="map" id="m-bcn"><figcaption><b>Barcelona</b><span></span></figcaption><canvas aria-label="Map of Barcelona"></canvas><div class="tip"></div></figure>
+</div>
+<div class="key" id="key"></div>
+<p class="note" id="maphelp">Hover or tap a square for what it holds. The numbers under both maps are in the table below.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">Measured</span><span class="chip">Modelled</span>
+<h2>The numbers under the maps</h2>
+<div class="scroll"><table id="tbl"></table></div>
+</div></section>
+
+<section class="band alt" id="take"><div class="wrap">
+<span class="chip">Measured</span>
+<h2>What it would take, in the order the numbers point</h2>
+<p><b>Frequency first.</b> 57.5% of the frame's residents already live within 500 m of an HRT stop with a morning bus. Only 8.5% live within 500 m of one where some route comes every 15 minutes. Run every route HRT already runs that often, on the stops it already has, and the 8.5% becomes 57.5%. Barcelona's is 69.8%. That takes buses and drivers, not new stops or new buildings. What it would cost isn't measured here.</p>
+<p><b>Then the shops.</b> With every route frequent, the share with both a frequent stop and a food shop rises from 5.9% to 31.2%, and the shop becomes the missing half. 37.5% of Hampton Roads' residents live within 500 m of a supermarket, grocer, baker, butcher or market, against 83.9% in Barcelona. Hampton Roads' count includes the convenience shops at filling stations.</p>
+<p><b>Then the people a shop needs.</b> The lived-in ground, residential and mixed, holds 1,995 residents per km² in Hampton Roads and 9,534 in Barcelona. At Barcelona's density the frame's 1.14 million would live on 119 km², not 529. The ground under homes is the plainest sign: Hampton Roads has more of it, 120 km² against 100, under a quarter as many people. Barcelona's homes are stacked, or smaller, or both; footprint alone can't say which.</p>
+<p><b>And the water.</b> Jason's point was that more coast and water should mean more density, not less. The frame bears out the premise: Hampton Roads has less land in it than Barcelona, 940 km² against 1,176, because more of it is water. It goes the other way on the rest. Hampton Roads uses three quarters of its land and leaves 25% open. Barcelona leaves 55% open and puts nearly four times the people on the rest. Less land, spread thinner: the water hasn't pushed Hampton Roads together.</p>
+<p><a href="../unsprawl-hr/">Part two: the same people at Barcelona's density, on dry ground →</a></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What this can't tell you</h2>
+<ul class="plain">
+<li><b>Straight lines.</b> 500 m as the crow flies is a 7 to 9 minute walk on a connected grid, and longer where streets dead-end. So the straight line flatters whichever side has more dead ends; that isn't measured here.</li>
+<li><b>The test is a floor.</b> Food and a frequent stop are two of a household's trips. Work, school and the doctor aren't in it.</li>
+<li><b>People are modelled.</b> GHS-POP spreads census counts onto built-up ground from satellite imagery. Its total in the Hampton Roads frame is within 1% of the ACS, but it puts people in the wrong places: one Norfolk block group gets 15,029 against the ACS's 199. In Catalonia it runs about 10% high: the middle half of municipalities run 8% to 12% high, and Barcelona city gets 1.84 million against the INE's 1.66 million. Both sides are rescaled to the official counts, by block group in Hampton Roads and by municipality in Barcelona. Barcelona's units are coarser, so inside Barcelona city the pattern is GHS-POP's own.</li>
+<li><b>The ground is inferred, not zoned.</b> Whether a 100 m square is homes, work or both is read from GHSL's estimate of residential and non-residential footprint and from the shops mapped in OpenStreetMap. Offices and malls whose tenants aren't mapped read as industrial. The class is a reading of buildings, not of a zoning map.</li>
+<li><b>OpenStreetMap is uneven.</b> In Hampton Roads, 70% of retail jobs and 69% of food and lodging jobs (LODES 2024) are within 150 m of a mapped shop or place to eat, and 89% and 86% within 300 m. Barcelona's map isn't checked here. It has 1.5 times as many shops and places mapped per resident (8.5 per thousand against 5.5), which fits a fuller map, a city with more shops, or both.</li>
+<li><b>Barcelona's buses are undercounted.</b> The timetables are TMB's and a metropolitan bus feed of eleven agencies (Moventis, Monbus, Direxis, Avanza, Soler i Sauret and others). The town buses of Sabadell and Terrassa and the Generalitat's interurban buses are left out, so Barcelona's shares are, if anything, low.</li>
+<li><b>One day's timetables.</b> HRT, TMB, FGC and the metropolitan buses are for Wednesday 18 November 2026. Rodalies and the trams are for Wednesday 10 June 2026, because their published feeds end in June or early July. That day's Rodalies timetable has the R3 as replacement buses from Fabra i Puig; they're counted as buses.</li>
+<li><b>The frames are a choice.</b> Hampton Roads' is centred on Norfolk and reaches Hampton, Newport News, Portsmouth and east into Virginia Beach. Barcelona's runs from Castelldefels to Badalona and inland to Terrassa and Sabadell. Another frame would give other totals; the per-resident shares move less.</li>
+</ul>
+<details><summary>How it was made</summary>
+<p>Both frames are 44 × 36 km on a 100 m grid (local equirectangular projection; error under 0.1% over the frame). Hampton Roads is centred at 76.22° W, 36.90° N and Barcelona at 2.13° E, 41.43° N.</p>
+<p><b>People:</b> GHS-POP R2023A, epoch 2020, 3 arc-seconds (European Commission JRC), summed into the grid. Rescaled to the ACS 2019–2023 by block group (849 that touch the frame, in Norfolk, Virginia Beach, Chesapeake, Portsmouth, Newport News and Hampton), and to the INE's population on 1 January 2020 by municipality (88 that touch the frame; boundaries from OpenStreetMap). 21,235 people in the Hampton Roads frame and 8,923 in Barcelona's live outside those units and are left as GHS-POP has them.</p>
+<p><b>Ground:</b> GHS-BUILT-S and GHS-BUILT-S-NRES R2023A, epoch 2020, 100 m, read at each cell's centre; GHS-LAND R2022A for water. "Built over" means at least 500 m² of footprint. A cell is homes if residential footprint is at least half of it; where too little is built to say, if at least 5 people live there; and in any case if 50 or more do. Homes with two or more shops or places to eat mapped in the cell are mixed. Other built-over cells are shops, food and offices if any are mapped in or beside them, otherwise industrial. OpenStreetMap's industrial, port and railway land is industrial unless 50 or more live there, and its military land (bases, airfields, barracks, training areas) is military. OpenStreetMap was read on 7 December 2026.</p>
+<p><b>Transit:</b> each operator's GTFS feed, from the Mobility Database's mirror. Departures 7:00–9:00 are counted at each stop for each route and direction. Stop times between timepoints are interpolated, and TMB's metro, which runs on a headway (frequencies.txt), is expanded. A stop is frequent if one route leaves it at least 8 times each way in those two hours. A route's frequency is the median over its stops in the frame, taking the busier direction. Routes with no morning departure aren't drawn.</p>
+<p><b>Food shop:</b> OpenStreetMap shop=supermarket, convenience, greengrocer, grocery, bakery, butcher, deli, seafood, health_food, frozen_food, cheese, pastry, dairy, farm, food or general, and amenity=marketplace.</p>
+<p>Scripts: <a href="https://github.com/jedelman/jason-edelman.org/blob/c02fc85452e932744e543bbef42c4c4a35f7e203/upcycle-suburbs/data/scripts/twin.py"><code>twin.py</code></a>, <a href="https://github.com/jedelman/jason-edelman.org/blob/c02fc85452e932744e543bbef42c4c4a35f7e203/upcycle-suburbs/data/scripts/fetch_twin.py"><code>fetch_twin.py</code></a>, <a href="https://github.com/jedelman/jason-edelman.org/blob/c02fc85452e932744e543bbef42c4c4a35f7e203/upcycle-suburbs/data/scripts/twin_grid.py"><code>twin_grid.py</code></a>, <a href="https://github.com/jedelman/jason-edelman.org/blob/c02fc85452e932744e543bbef42c4c4a35f7e203/upcycle-suburbs/data/scripts/twin_transit.py"><code>twin_transit.py</code></a>, <a href="https://github.com/jedelman/jason-edelman.org/blob/c02fc85452e932744e543bbef42c4c4a35f7e203/upcycle-suburbs/data/scripts/analyze_twin.py"><code>analyze_twin.py</code></a>, in this site's repository. Sources: GHSL (JRC, CC BY 4.0), © OpenStreetMap contributors (ODbL), US Census Bureau ACS and LODES, INE, and the timetables of HRT, TMB, FGC, Renfe (Rodalies), TRAM and the metropolitan bus operators.</p>
+</details>
+</div></section>
+
+<script>
+const $ = s => document.querySelector(s);
+const KEYS = ["hr", "bcn"];
+const ZOOM_PPD = {1: 100, 2: 25, 4: 5};             // residents per dot at each zoom
+const S = {mode: "use", z: 1, cx: 0, cy: 0, people: true, transit: true};
+let D, F = {}, COL = {};
+const fmt = (n, d = 0) => n.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+const pct = x => fmt(100 * x, x < 0.1 ? 1 : 0) + "%";
+
+async function unpack(b64, T) {
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const s = new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new T(await new Response(s).arrayBuffer());
+}
+function colours() {
+  const probe = document.createElement("i");
+  document.body.appendChild(probe);
+  const get = n => { probe.style.color = `var(${n})`; const m = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); return m.slice(0, 3); };
+  for (const n of ["water", "open", "res", "mix", "com", "ind", "hatch", "cf3", "cf1", "cf2", "cf0", "dot", "line", "case", "ink", "bg", "mute"]) COL[n] = get("--" + n);
+  probe.remove();
+}
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+function hash(a) {                                   // deterministic 0..1 per integer, so dots don't move as you pan
+  a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+
+function groundImage(fr) {
+  const {nx, ny} = D, C = D.classes;
+  const img = new ImageData(nx, ny), px = img.data;
+  const use = {water: COL.water, open: COL.open, residential: COL.res, mixed: COL.mix, commercial: COL.com, industrial: COL.ind, military: COL.ind};
+  const car = [COL.cf0, COL.cf1, COL.cf2, COL.cf3];
+  for (let i = 0; i < nx * ny; i++) {
+    const cls = C[fr.cls[i]];
+    let c = use[cls];
+    if (S.mode === "car") {
+      if (cls === "residential" || cls === "mixed") c = car[fr.near[i] & 3];
+      else if (cls !== "water") c = COL.open;
+    }
+    px[4 * i] = c[0]; px[4 * i + 1] = c[1]; px[4 * i + 2] = c[2]; px[4 * i + 3] = 255;
+  }
+  const g = document.createElement("canvas"); g.width = nx; g.height = ny;
+  g.getContext("2d").putImageData(img, 0, 0);
+  const m = document.createElement("canvas"); m.width = nx; m.height = ny;  // military mask, for the hatch
+  const mi = new ImageData(nx, ny), mp = mi.data, mil = C.indexOf("military");
+  for (let i = 0; i < nx * ny; i++) if (fr.cls[i] === mil) mp[4 * i + 3] = 255;
+  m.getContext("2d").putImageData(mi, 0, 0);
+  fr.ground = g; fr.milmask = m;
+}
+
+function view(fr) {                                  // km window shown, and px per km
+  const w = D.w_km / S.z, h = D.h_km / S.z;
+  return {x0: S.cx - w / 2, x1: S.cx + w / 2, y0: S.cy - h / 2, y1: S.cy + h / 2, k: fr.W / w};
+}
+
+function draw(key) {
+  const fr = F[key], ctx = fr.ctx, dpr = fr.dpr, v = view(fr), W = fr.W, H = fr.H;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const c = D.cell_km, sx = (v.x0 + D.w_km / 2) / c, sy = (D.h_km / 2 - v.y1) / c, sw = (v.x1 - v.x0) / c, sh = (v.y1 - v.y0) / c;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(fr.ground, sx, sy, sw, sh, 0, 0, W, H);
+  if (S.mode === "use") {                            // hatch the military land
+    const t = fr.tmp; t.width = W * dpr; t.height = H * dpr;
+    const tc = t.getContext("2d"); tc.imageSmoothingEnabled = false;
+    tc.drawImage(fr.milmask, sx, sy, sw, sh, 0, 0, t.width, t.height);
+    tc.globalCompositeOperation = "source-in"; tc.strokeStyle = rgb(COL.hatch); tc.lineWidth = 1.2 * dpr;
+    tc.beginPath(); const step = 5 * dpr;
+    for (let d = -t.height; d < t.width; d += step) { tc.moveTo(d, t.height); tc.lineTo(d + t.height, 0); }
+    tc.stroke(); tc.globalCompositeOperation = "source-over";
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(t, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const X = x => (x - v.x0) * v.k, Y = y => (v.y1 - y) * v.k;
+  if (S.people) {
+    const ppd = ZOOM_PPD[S.z], P = fr.pop, nx = D.nx, ck = c * v.k, size = Math.max(1, 1.15);
+    ctx.fillStyle = rgb(S.mode === "car" ? COL.dot : COL.dot);
+    ctx.globalAlpha = 0.82;
+    const c0 = Math.max(0, Math.floor(sx)), c1 = Math.min(nx, Math.ceil(sx + sw)), r0 = Math.max(0, Math.floor(sy)), r1 = Math.min(D.ny, Math.ceil(sy + sh));
+    for (let r = r0; r < r1; r++) for (let q = c0; q < c1; q++) {
+      const i = r * nx + q, p = P[i] / D.frames[key].pop_scale;
+      if (!p) continue;
+      const e = p / ppd, n = Math.floor(e) + (hash(i * 7 + 1) < e % 1 ? 1 : 0);
+      const ox = (q - sx) * ck, oy = (r - sy) * ck;
+      for (let k = 0; k < n; k++) ctx.fillRect(ox + hash(i * 977 + 2 * k + 11) * ck - size / 2, oy + hash(i * 977 + 2 * k + 12) * ck - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (S.transit) {
+    const lineCol = rgb(COL.line), caseCol = rgb(COL.case), zw = Math.sqrt(S.z);
+    const order = fr.routes.filter(r => r.am > 0).sort((a, b) => (a.rail - b.rail) || (a.am - b.am));
+    for (const r of order) {
+      const busW = S.z === 1 ? [1.0, 0.6, 0.4] : [1.7, 0.9, 0.55];      // buses thinner on the whole frame
+      const w = (r.rail ? (r.am >= 8 ? 2.6 : r.am >= 4 ? 1.7 : 1.1) : (r.am >= 8 ? busW[0] : r.am >= 4 ? busW[1] : busW[2])) * zw;
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      for (const pass of r.rail ? [0, 1] : [1]) {     // rail cased and solid; buses translucent, so the ground shows
+        ctx.beginPath();
+        for (const l of r.l) { ctx.moveTo(X(l[0]), Y(l[1])); for (let j = 2; j < l.length; j += 2) ctx.lineTo(X(l[j]), Y(l[j + 1])); }
+        ctx.strokeStyle = pass ? lineCol : caseCol; ctx.lineWidth = pass ? w : w + 2;
+        ctx.globalAlpha = r.rail ? (pass ? 1 : 0.9) : (r.am >= 8 ? 0.7 : 0.55);
+        if (!r.rail && r.am < 4) ctx.setLineDash([2 * zw, 2 * zw]); else ctx.setLineDash([]);
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    for (const s of fr.stops) {                      // frequent rail, metro and tram stations
+      if (s[2] < 8 || s[3] === 0 || s[3] === 4) continue;
+      const x = X(s[0]), y = Y(s[1]);
+      if (x < -5 || y < -5 || x > W + 5 || y > H + 5) continue;
+      ctx.beginPath(); ctx.arc(x, y, 1.8 * zw, 0, 7);
+      ctx.fillStyle = caseCol; ctx.fill(); ctx.lineWidth = 1.1; ctx.strokeStyle = lineCol; ctx.stroke();
+    }
+  }
+  ctx.font = `600 ${S.z > 1 ? 12 : 11}px "Public Sans", system-ui, sans-serif`;   // place names
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  const placed = [];                                 // biggest places first; skip any label that would overlap one
+  for (const [name, x, y] of D.frames[key].places.slice(0, S.z > 1 ? 30 : 13)) {
+    const px = X(x), py = Y(y), tw = ctx.measureText(name).width / 2 + 3;
+    if (px - tw < 2 || py < 10 || px + tw > W - 2 || py > H - 10) continue;
+    if (placed.some(b => Math.abs(b[0] - px) < b[2] + tw && Math.abs(b[1] - py) < 13)) continue;
+    placed.push([px, py, tw]);
+    ctx.lineWidth = 3; ctx.strokeStyle = rgb(COL.bg); ctx.strokeText(name, px, py);
+    ctx.fillStyle = rgb(COL.ink); ctx.fillText(name, px, py);
+  }
+  const bar = S.z === 1 ? 5 : S.z === 2 ? 2 : 1, bx = 12, by = H - 14, bw = bar * v.k;   // scale bar
+  ctx.fillStyle = rgb(COL.bg); ctx.globalAlpha = 0.85; ctx.fillRect(bx - 6, by - 16, bw + 12, 24); ctx.globalAlpha = 1;
+  ctx.fillStyle = rgb(COL.ink); ctx.fillRect(bx, by, bw, 3);
+  ctx.font = '600 11px "Public Sans", system-ui, sans-serif'; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(bar + " km", bx, by - 4);
+}
+
+function size() {
+  for (const key of KEYS) {
+    const fr = F[key], cv = fr.cv, W = cv.clientWidth, H = W * D.h_km / D.w_km, dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px";
+    Object.assign(fr, {W, H, dpr});
+  }
+  drawAll();
+}
+function drawAll() { for (const k of KEYS) draw(k); legend(); }
+function rebuild() { colours(); for (const k of KEYS) groundImage(F[k]); drawAll(); }
+
+function legend() {
+  const ppd = ZOOM_PPD[S.z];
+  const g = S.mode === "use"
+    ? `<span class="grp"><span><i class="sw res"></i>Residential</span><span><i class="sw mix"></i>Mixed: homes and two or more shops or places to eat</span><span><i class="sw com"></i>Shops, food, offices</span><span><i class="sw ind"></i>Industrial, port, rail</span><span><i class="sw mil"></i>Military</span><span><i class="sw open"></i>Open</span></span>`
+    : `<span class="grp"><span><i class="sw cf3"></i>A frequent stop and a food shop within 500 m</span><span><i class="sw cf1"></i>Frequent stop only</span><span><i class="sw cf2"></i>Food shop only</span><span><i class="sw cf0"></i>Neither</span></span>`;
+  const L = (w, dash, cas) => `<svg width="26" height="10" aria-hidden="true">${cas ? `<line x1="2" y1="5" x2="24" y2="5" stroke="${rgb(COL.case)}" stroke-width="${w + 2}" stroke-linecap="round"/>` : ""}<line x1="2" y1="5" x2="24" y2="5" stroke="${rgb(COL.line)}" stroke-width="${w}" stroke-linecap="round" ${dash ? 'stroke-dasharray="2 2"' : ""}/></svg>`;
+  $("#key").innerHTML = g +
+    `<span class="grp"><span><svg width="10" height="10" aria-hidden="true"><rect x="3" y="3" width="3" height="3" fill="${rgb(COL.dot)}"/></svg>1 dot = ${ppd} residents</span></span>` +
+    `<span class="grp"><span>${L(2.6, 0, 1)}Rail, metro, tram: every 15 min or better</span><span>${L(1.7, 0, 1)}every 16–30 min</span><span>${L(1.1, 0, 1)}less often</span></span>` +
+    `<span class="grp"><span>${L(1.7, 0, 0)}Bus: every 15 min or better</span><span>${L(0.9, 0, 0)}every 16–30 min</span><span>${L(0.6, 1, 0)}less often</span></span>`;
+}
+
+function hover(key, ev) {
+  const fr = F[key], r = fr.cv.getBoundingClientRect(), v = view(fr);
+  const x = v.x0 + (ev.clientX - r.left) / v.k, y = v.y1 - (ev.clientY - r.top) / v.k;
+  const q = Math.floor((x + D.w_km / 2) / D.cell_km), row = Math.floor((D.h_km / 2 - y) / D.cell_km);
+  const tip = fr.tip;
+  if (q < 0 || row < 0 || q >= D.nx || row >= D.ny) { tip.style.display = "none"; return; }
+  const i = row * D.nx + q, cls = D.classes[fr.cls[i]], p = fr.pop[i] / D.frames[key].pop_scale, n = fr.near[i];
+  const name = {water: "Water", open: "Open ground", residential: "Residential", mixed: "Mixed", commercial: "Shops, food, offices", industrial: "Industrial, port, rail", military: "Military"}[cls];
+  let h = `<b>${name}</b>`;
+  if (p >= 1) h += `${fmt(Math.round(p))} residents in this 100 m square, ${fmt(Math.round(p) * 100)} per km²<br>`;
+  if (cls === "residential" || cls === "mixed") h += `Frequent stop within 500 m: ${n & 1 ? "yes" : "no"}<br>Food shop within 500 m: ${n & 2 ? "yes" : "no"}`;
+  tip.innerHTML = h; tip.style.display = "block";
+  const fx = ev.clientX - r.left, fy = ev.clientY - r.top;
+  tip.style.left = Math.max(0, Math.min(fx + 14, r.width - tip.offsetWidth - 4)) + "px";
+  tip.style.top = fr.cv.offsetTop + (fy + 24 + tip.offsetHeight > r.height ? fy - tip.offsetHeight - 10 : fy + 16) + "px";
+}
+
+function clamp() {
+  const w = D.w_km / S.z, h = D.h_km / S.z;
+  S.cx = Math.max(-D.w_km / 2 + w / 2, Math.min(D.w_km / 2 - w / 2, S.cx));
+  S.cy = Math.max(-D.h_km / 2 + h / 2, Math.min(D.h_km / 2 - h / 2, S.cy));
+}
+function seg(id, fn) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of $(id).children) x.setAttribute("aria-pressed", x === b);
+    fn(b.dataset.v);
+  });
+}
+
+async function main() {
+  D = await (await fetch("twin.json")).json();
+  for (const key of KEYS) {
+    const d = D.frames[key], fig = $("#m-" + key);
+    F[key] = {cv: fig.querySelector("canvas"), tip: fig.querySelector(".tip"), tmp: document.createElement("canvas"),
+      cls: await unpack(d.classes, Uint8Array), pop: await unpack(d.pop, Uint16Array), near: await unpack(d.near, Uint8Array),
+      routes: d.routes.map(r => ({...r, rail: r.m === "rail" || r.m === "metro" || r.m === "tram" ? 1 : 0})), stops: d.stops};
+    F[key].ctx = F[key].cv.getContext("2d");
+    fig.querySelector("figcaption span").textContent = `${fmt(d.stats.people / 1e6, 2)} million residents`;
+    const cv = F[key].cv;
+    cv.addEventListener("pointermove", ev => {
+      if (F.drag) { const v = view(F[key]); S.cx = F.drag.cx - (ev.clientX - F.drag.x) / v.k; S.cy = F.drag.cy + (ev.clientY - F.drag.y) / v.k; clamp(); drawAll(); return; }
+      hover(key, ev);
+    });
+    cv.addEventListener("pointerleave", () => { F[key].tip.style.display = "none"; });
+    cv.addEventListener("pointerdown", ev => { if (S.z > 1) { F.drag = {x: ev.clientX, y: ev.clientY, cx: S.cx, cy: S.cy}; cv.setPointerCapture(ev.pointerId); } });
+    cv.addEventListener("pointerup", () => { F.drag = null; });
+    cv.addEventListener("pointercancel", () => { F.drag = null; });
+  }
+  seg("#mode", v => { S.mode = v; rebuild(); });
+  seg("#zoom", v => { S.z = +v; clamp(); for (const k of KEYS) F[k].cv.classList.toggle("pan", S.z > 1); drawAll(); });
+  $("#showPeople").addEventListener("change", e => { S.people = e.target.checked; drawAll(); });
+  $("#showTransit").addEventListener("change", e => { S.transit = e.target.checked; drawAll(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rebuild);
+  new ResizeObserver(() => size()).observe($(".maps"));
+  colours(); for (const k of KEYS) groundImage(F[k]);
+  size();
+  table();
+}
+
+function table() {
+  const A = D.frames.hr.stats, B = D.frames.bcn.stats;
+  const row = (lab, a, b, cls = "") => `<tr class="${cls}"><td>${lab}</td><td>${a}</td><td>${b}</td></tr>`;
+  const g = lab => `<tr class="g"><td colspan="3">${lab}</td></tr>`;
+  const c = (S, k) => S.classes[k];
+  let h = `<thead><tr><th></th><th>Hampton Roads</th><th>Barcelona</th></tr></thead><tbody>`;
+  h += g("The frame, 44 × 36 km");
+  h += row("Residents", fmt(A.people), fmt(B.people), "hi");
+  h += row("Land (km²)", fmt(A.land_km2), fmt(B.land_km2));
+  h += row("Building footprint (km²)", fmt(A.built_km2, 1), fmt(B.built_km2, 1));
+  h += row("Of it, homes (km²)", fmt(A.homes_built_km2, 1), fmt(B.homes_built_km2, 1));
+  h += row("Ground under homes per resident (m²)", fmt(A.homes_footprint_per_resident_m2), fmt(B.homes_footprint_per_resident_m2));
+  h += row("Land left open", pct(A.land_open_share), pct(B.land_open_share));
+  h += row("Residents per km² of land", fmt(A.people_per_land_km2), fmt(B.people_per_land_km2));
+  h += row("Residents per km² of lived-in ground (residential and mixed)", fmt(A.people_per_lived_km2), fmt(B.people_per_lived_km2));
+  h += row("Density around the average resident (people in the km² around them)", fmt(A.weighted_density), fmt(B.weighted_density), "hi");
+  h += g("Ground (km² · residents)");
+  for (const [k, lab] of [["residential", "Residential"], ["mixed", "Mixed"], ["commercial", "Shops, food, offices"], ["industrial", "Industrial, port, rail"], ["military", "Military"], ["open", "Open"]])
+    h += row(lab, `${fmt(c(A, k).km2, c(A, k).km2 < 10 ? 1 : 0)} km² · ${fmt(c(A, k).people)}`, `${fmt(c(B, k).km2, c(B, k).km2 < 10 ? 1 : 0)} km² · ${fmt(c(B, k).people)}`);
+  h += g("Residents within 500 m (straight line) of");
+  const W = (S, k) => fmt(100 * S.within_500m[k], 1) + "%";
+  h += row("Any stop with a morning-peak departure", W(A, "any_stop"), W(B, "any_stop"));
+  h += row("A frequent stop (one route, every 15 min or better)", W(A, "frequent_stop"), W(B, "frequent_stop"));
+  h += row("A frequent rail, metro or tram station", W(A, "frequent_rail"), W(B, "frequent_rail"));
+  h += row("A food shop (supermarket, grocer, baker, butcher, market…)", W(A, "food_shop"), W(B, "food_shop"));
+  h += row("Both a frequent stop and a food shop", W(A, "both"), W(B, "both"), "hi");
+  h += row("Both, if every route already running came every 15 min", W(A, "any_stop_and_food"), W(B, "any_stop_and_food"));
+  h += g("Transit in the frame");
+  h += row("Stops with a morning-peak departure", fmt(A.stops.with_am_service), fmt(B.stops.with_am_service));
+  h += row("Of them, frequent", fmt(A.stops.frequent), fmt(B.stops.frequent));
+  $("#tbl").innerHTML = h + "</tbody>";
+}
+main();
+</script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../public-work/"><span class="lab">← Before</span>Redlined, and the Work That's Public</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../unsprawl-hr/"><span class="lab">Next →</span>Hampton Roads, Unsprawled</a></nav>
+</body>
+</html>

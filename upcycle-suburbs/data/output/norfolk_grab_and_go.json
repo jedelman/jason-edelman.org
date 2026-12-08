@@ -1,0 +1,200 @@
+{
+ "shop": {
+  "name": "Ghent Grab and Go",
+  "address": "230 W Olney Rd",
+  "licensed": "2025-05-14",
+  "gpin": "1427990010",
+  "parcel": "226 Olney Rd",
+  "assessor_class": "428",
+  "year_built": 1979,
+  "commercial_sf": 5140,
+  "zone": "D-AD"
+ },
+ "apartments": {
+  "address": "225 W Olney Rd",
+  "gpin": "1427980703",
+  "assessor_class": "406",
+  "year_built": 2023,
+  "walk_ft": 875
+ },
+ "walk_shed": {
+  "5 min": {
+   "homes_2020": 113,
+   "people_2020": 181,
+   "by_league": {
+    "Downtown Norfolk Civic League": 107,
+    "Ghent Square Community Association": 6
+   }
+  },
+  "10 min": {
+   "homes_2020": 2087,
+   "people_2020": 3526,
+   "by_league": {
+    "Downtown Norfolk Civic League": 697,
+    "Ghent Neighborhood League": 405,
+    "Ghent Square Community Association": 333,
+    "(no league)": 296,
+    "Young Terrace": 211,
+    "Freemason Street Area Association": 145
+   }
+  },
+  "ghent_homes_5_to_10min": 732
+ },
+ "shops_within_10min": [
+  {
+   "name": "Gent Grab & Go",
+   "kind": "convenience",
+   "walk_ft": 202
+  },
+  {
+   "name": "7-Eleven",
+   "kind": "convenience",
+   "walk_ft": 715
+  },
+  {
+   "name": "Ghent Food Mart",
+   "kind": "convenience",
+   "walk_ft": 2416
+  }
+ ],
+ "trip_length": {
+  "52 metros": [
+   {
+    "length": "a quarter mile or less",
+    "trips": 3252,
+    "households": 2411,
+    "walked_trips": 1714,
+    "walked_trips_by_one_household": 20,
+    "weight_of_largest_household": 0.009,
+    "walk_share": 0.655
+   },
+   {
+    "length": "a quarter to half a mile",
+    "trips": 3819,
+    "households": 2967,
+    "walked_trips": 939,
+    "walked_trips_by_one_household": 5,
+    "weight_of_largest_household": 0.011,
+    "walk_share": 0.351
+   },
+   {
+    "length": "half a mile to a mile",
+    "trips": 6230,
+    "households": 4716,
+    "walked_trips": 557,
+    "walked_trips_by_one_household": 4,
+    "weight_of_largest_household": 0.009,
+    "walk_share": 0.145
+   },
+   {
+    "length": "one to two miles",
+    "trips": 9887,
+    "households": 7241,
+    "walked_trips": 161,
+    "walked_trips_by_one_household": 4,
+    "weight_of_largest_household": 0.006,
+    "walk_share": 0.025
+   }
+  ],
+  "Norfolk's metro": [
+   {
+    "length": "a quarter mile or less",
+    "trips": 12,
+    "households": 6,
+    "walked_trips": 10,
+    "walked_trips_by_one_household": 6,
+    "weight_of_largest_household": 0.522,
+    "walk_share": 0.766
+   },
+   {
+    "length": "a quarter to half a mile",
+    "trips": 11,
+    "households": 9,
+    "walked_trips": 2,
+    "walked_trips_by_one_household": 2,
+    "weight_of_largest_household": 0.648,
+    "walk_share": 0.01
+   },
+   {
+    "length": "half a mile to a mile",
+    "trips": 20,
+    "households": 13,
+    "walked_trips": 0,
+    "walked_trips_by_one_household": 0,
+    "weight_of_largest_household": 0.738,
+    "walk_share": 0.0
+   },
+   {
+    "length": "one to two miles",
+    "trips": 30,
+    "households": 23,
+    "walked_trips": 0,
+    "walked_trips_by_one_household": 0,
+    "weight_of_largest_household": 0.15,
+    "walk_share": 0.0
+   }
+  ]
+ },
+ "ghent_homes_by_walk_to_shop": {
+  "small shop (assessor)": {
+   "under 660 ft": 0.367,
+   "660-1,320 ft (to 5 min)": 0.444,
+   "1,320-2,640 ft (5-10 min)": 0.189,
+   "over 2,640 ft": 0.0
+  },
+  "convenience store or supermarket (OpenStreetMap)": {
+   "under 660 ft": 0.112,
+   "660-1,320 ft (to 5 min)": 0.11,
+   "1,320-2,640 ft (5-10 min)": 0.536,
+   "over 2,640 ft": 0.242
+  },
+  "homes_2020": 3972
+ },
+ "walks_carried_by_few": {
+  "walks_by_top_tenth": {
+   "value": 0.7596,
+   "rank": 52,
+   "of": 52,
+   "median": 0.6058
+  },
+  "walks_by_top_tenth_ci90": [
+   0.601,
+   0.823
+  ],
+  "walks_by_top_tenth_unweighted": {
+   "value": 0.6575,
+   "rank": 41,
+   "of": 52,
+   "median": 0.6088
+  },
+  "walks_per_walker": {
+   "value": 10.3255,
+   "rank": 50,
+   "of": 52,
+   "median": 7.16
+  }
+ },
+ "predictions": [
+  {
+   "claim": "Few walkers, and the same ones.",
+   "source": "Jason's eye; the survey: the top tenth of the metro's adults make 76% of its walks that aren't exercise, the most of the 52 metros, and those who walk make 10.3 such walks a week (the middle metro: 7.2)",
+   "test": "Across the sessions, most people who arrive on foot have been seen before; few are new."
+  },
+  {
+   "claim": "Two rival predictions for Ghent, five to ten minutes away.",
+   "source": "Across the 52 metros, 66% of shop trips of a quarter mile or less are walked and 35% of those of a quarter to half a mile. Norfolk's metro has too few to say: 23 trips under half a mile from 11 households; one household made 6 of the 10 walked trips of a quarter mile or less, and one household carries 65% of the weight of those of a quarter to half a mile.",
+   "test": "Distance: people from Ghent's side walk to it often enough to be counted, as a third of such trips are walked across the 52 metros. Culture: walkers come from the apartments across the street and the downtown blocks within five minutes, and hardly any from Ghent's side, though 732 of Ghent's homes are five to ten minutes away, against 113 homes within five in 2020 and the apartments since."
+  },
+  {
+   "claim": "Most arrivals come by car.",
+   "source": "113 homes within five minutes in 2020 and one apartment building since; 2,087 within ten",
+   "test": "More arrivals by car than on foot at every session."
+  }
+ ],
+ "limits": [
+  "One shop, counted for a few hours. A 7-Eleven is about 700 ft's walk away and splits the trade.",
+  "No count from before it opened, so this sees who walks to it, not whether it added walkers.",
+  "Arrivals by car include passing drivers, who would never walk from anywhere.",
+  "OpenStreetMap may miss shops; the assessor sees buildings, not storefronts."
+ ]
+}

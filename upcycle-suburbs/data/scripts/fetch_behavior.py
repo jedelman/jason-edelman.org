@@ -11,6 +11,8 @@
     November 2026: `python3 data/scripts/fetch_behavior.py lime` fetches only these.
   - CTPP 2017-2021 flows, Norfolk home tract to work tract, by means of transportation and by vehicles available
     (`python3 data/scripts/fetch_behavior.py ctpp`; needs a free API key, see ctpp()).
+  - ACS 2019-2023 5-year, block groups: B19013 (median household income), B25064 (median gross rent) and B25003
+    (tenure), for the permission study (`python3 data/scripts/fetch_behavior.py money` fetches only these).
 
 Writes data/raw/ (gitignored).
 
@@ -100,6 +102,10 @@ def main():
         return lime()
     if sys.argv[1:] == ["ctpp"]:
         return ctpp()
+    if sys.argv[1:] == ["money"]:
+        for t in ("b19013", "b25064", "b25003"):
+            acs(t, {"bg": "1500000US"})
+        return
     acs("b08141", {"tract": "1400000US"})
     acs("b08301", {"tract": "1400000US", "bg": "1500000US"})
 

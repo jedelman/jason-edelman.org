@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What the Laser Saw</title>
+<meta name="description" content="Each pulse of the airborne LiDAR comes back with an intensity: how strongly the surface it hit sent it back.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +82,7 @@ ol.segs span{color:var(--mute);font-variant-numeric:tabular-nums}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <p class="crumb">Upcycle the Suburbs · Study 4, surfaces · Norfolk · draft, 6 December 2026 · <a href="./">Study 4: the connectedness of human spaces</a> · <a href="rooms-3d.html">in three dimensions</a></p>
+  <p class="crumb"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Study 4, surfaces · Norfolk · <a href="/">Jason Edelman</a> with Claude · 6 December 2026 · <a href="./">Study 4: the connectedness of human spaces</a> · <a href="rooms-3d.html">in three dimensions</a></p>
   <h1 id="h1">What the laser saw</h1>
   <p class="lede">Each pulse of the airborne LiDAR comes back with an intensity: how strongly the surface it hit sent it back. The survey has no colour, but intensity is a picture of its own, taken in the laser's light, with no sun and no shadows. Here it is for Study 4's three corner windows at 2½ ft, and what it can and can't tell about the ground. Jason asked: <q>I'm wondering if we can infer surface from it - asphalt vs grass vs pavement vs roof.</q></p>
   <p class="lede" id="lede2"></p>
@@ -300,7 +301,7 @@ function words() {
   $("#t2").textContent = `Asphalt against everything else is clear. A random sidewalk cell reads brighter than a random road cell ${pc(A["road < sidewalk"])} of the time, a driveway cell ${pc(A["road < driveway"])}, a yard cell ${pc(A["road < yard"])}. Roads against parking lots: ${pc(A["road < parking"])}, a coin toss, as two kinds of asphalt should be.`;
   $("#t3").textContent = `Concrete against grass is rougher: a yard cell reads brighter than a sidewalk cell ${pc(A["sidewalk < yard"])} of the time. With two cuts (asphalt below ${f0(D.cuts["asphalt|concrete"])}, grass above ${f0(D.cuts["concrete|grass"])}), ${pc(S.road.asphalt)} of road cells read as asphalt, ${pc(S.sidewalk.concrete)} of sidewalk cells as concrete, ${pc(S.yard.grass)} of yard cells as grass. Parking lots read ${pc(S.parking.asphalt)} asphalt and ${pc(S.parking.concrete)} concrete; driveways ${pc(S.driveway.concrete)} concrete.`;
   $("#t4").textContent = `Why concrete and grass overlap: mapping lasers work in the infrared, where plants send light back strongly, as concrete does. Neither the texture of a cell nor how many returns it gives helped tell them apart.`;
-  $("#t5").textContent = `That grass reads brighter than concrete here is what a near-infrared laser would show. RIEGL's sheets I could reach don't state this scanner's wavelength, so that part is a reading.`;
+  $("#t5").textContent = `That grass reads brighter than concrete here is what a near-infrared laser would show. The RIEGL sheets found for this page don't state this scanner's wavelength, so that part is a reading.`;
   const name = PLACES.map((p) => p.name);
   const paved = gp("ground_paved_share"), bright = gp("roof_bright_share"), yard = gp("yard_reading_asphalt");
   $("#c1").textContent = `Of the ground the laser reached, ${pc(paved[2])} is paved at Military Circle, ${pc(paved[0])} around Ghent's corner and ${pc(paved[1])} around Wards Corner's. Bright roofs, the big flat membranes, are ${pc(bright[2])} of Military Circle's roof area, ${pc(bright[0])} of Ghent's and ${pc(bright[1])} of Wards Corner's. Open yard that reads as asphalt (paving the city's layers don't show, or dark bare ground): ${pc(yard[0])} around Ghent, ${pc(yard[1])} and ${pc(yard[2])} at the other two.`;

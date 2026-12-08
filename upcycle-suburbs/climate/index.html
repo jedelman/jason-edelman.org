@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive Less, Walk More</title>
+<meta name="description" content="Where more people live near a shop, households walk more of their shopping: about 99 fewer miles of driving a year for a household a Norfolk corner shop would reach. A car fewer is about 6,100 miles, and the shops don't shed it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk (as the permission page)
+   IDEA test "households spend the same but drive less and walk more" by comparing America's large metros, then size
+     what Norfolk's corner shops would do to driving, walking and CO2, against the IPCC's milestones
+   PICTURE the walk-share-by-distance curve; three small multiples across 52 metros (walked, driven, all visits
+     against the share living near a shop), Norfolk marked
+   COLOUR white ground, ink; blue for visits to buy goods and for the metros, orange for meals and for Norfolk
+   TYPE Public Sans 800 + Public Sans
+   LAYOUT the claim; distance decides; 52 metros; Norfolk against the line; the miles; the IPCC yardstick, walking,
+     spending; limits; method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--soft:light-dark(#c9ced5,#4a5058);
+--s1:light-dark(#1757ac,#5596e6);--s2:light-dark(#d9561a,#e2672a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:30ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,28px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal;min-width:11em}
+td .rng{display:block;color:var(--mute);font-size:13px}
+tr.hi td{font-weight:700}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 8px;align-items:center}
+.key i{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:5px;border-radius:50%}
+.chip{display:inline-block;font:600 11px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:4px 6px;margin:0 0 10px;vertical-align:middle}
+.chip + .chip{margin-left:6px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto}
+.chart .grid{stroke:var(--rule);stroke-width:1}.chart .zero{stroke:var(--mute);stroke-width:1.2}
+.chart .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .ql{font:600 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.chart .pl{font:700 12px "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round}
+.chart .fit{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+.chart .dt{stroke:var(--bg);stroke-width:2}
+.chart .dt.on{stroke:var(--ink)}
+.chart .hit{fill:transparent}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:290px;display:none;z-index:2}
+.tip b{display:block}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch}ul.plain li{margin-bottom:6px}
+ol.sum{padding-left:1.2em;margin:0;max-width:74ch}ol.sum li{margin-bottom:12px}
+.reading{font-size:14px;color:var(--mute);font-style:italic}
+.src{font-size:13px;color:var(--mute)}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+@media(max-width:900px){.two,.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 7 of 11 · Norfolk · <a href="/">Jason Edelman</a> with Claude · 7 December 2026</p>
+<h1>Where more people live near a shop, households walk more of their shopping: about 99 fewer miles of driving a year for a household a Norfolk corner shop would reach. A car fewer is about 6,100 miles, and the shops don't shed it.</h1>
+<p class="lede">The guess was that households would spend the same but drive less and walk more. Norfolk has no travel diary big enough to test it, so this compares cities: the 52 metros of a million people or more in the 2017 National Household Travel Survey, each measured for how many of its residents live within a five-minute walk of a shop. Then it sizes what the corner shops of <a href="../permission/">what permission would buy</a> would do to driving, walking and carbon dioxide, and holds that against the IPCC's milestones. Every number is marked by what it rests on: <b>measured</b>, <b>modelled</b> from what's measured, or <b>borrowed</b> from a source named. The bigger lever is the car itself, and the shops alone don't move it: <a href="../cars/">A car fewer</a> asks what does.</p>
+<div class="figs">
+<div class="fig1"><b>66%</b><span>of visits to buy goods are walked when the shop is under a quarter mile away; at one to two miles, 2.5% (measured, 52 metros)</span></div>
+<div class="fig1"><b>+69</b><span>walked shop visits a year for a household that gains a shop within five minutes, about 18 minutes of walking a week (modelled, central case; 13 to 120)</span></div>
+<div class="fig1"><b>−99 mi</b><span>of driving a year for that household, 0.4% of what it drives; 444 miles at the generous end (modelled, with borrowed factors)</span></div>
+<div class="fig1"><b>0.8%</b><span>of the 2030 cut in that household's driving CO₂ on the IPCC's 1.5 °C pathways; 3.7% at the generous end (modelled against borrowed milestones)</span></div>
+<div class="fig1"><b>6,136 mi</b><span>a year on the least-driven car in the metro's households with two or more, 62 times the corner shop's miles; shops within a walk don't go with fewer cars (measured, <a href="../cars/">A car fewer</a>)</span></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<span class="chip">Measured</span>
+<h2>Distance decides</h2>
+<div class="key"><span><i style="background:var(--s1)"></i>visits to buy goods</span><span><i style="background:var(--s2)"></i>visits to buy a meal</span></div>
+<div class="chart" id="dc"></div>
+<p class="note" style="margin-top:8px">Share of visits walked, by the visit's routed length, pooled over the 52 metros (2017 NHTS, trip weights). Below each band: its share of all visits to buy goods. Hover or tap a dot.</p>
+</div>
+<div>
+<p>Of the survey's 55,169 visits to buy goods in large metros, two in three under a quarter mile were walked. From a quarter to a half mile, a third; from a half mile to a mile, one in seven; from one to two miles, one in forty. Past two miles almost nobody walks. Meals go the same way, a little further: 80% walked under a quarter mile, 53% to a half mile.</p>
+<p>And most visits are long. Only 7% of visits to buy goods are under a quarter mile, and more than half are over two miles. A corner shop doesn't change how far people will walk. It moves a visit from the long bands into the first one.</p>
+<p class="note">A visit here is a trip whose destination purpose is buying goods (groceries, clothes, appliances, gas) or buying a meal (going out, a snack, carry-out). The walk home is a separate trip and isn't counted. Walked: the trip's mode is walking. The length is the survey's routed distance.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">Measured</span><span class="chip">A comparison across cities</span>
+<h2>Across 52 metros: as many shopping trips, more of them walked, fewer driven</h2>
+<p class="lede">Each dot is a metro. Across: the share of its residents within a five-minute walk of a shop, from 25% in Birmingham to 70% in New York. Up: its households' visits to buy goods in a year, walked, driven and all of them.</p>
+<div class="three" id="sm"></div>
+<p class="note" style="margin-top:8px">Dashed: a straight line through the metros. Near a shop: the share of resident workers whose home block lies within 1,100 ft, straight line, of a block with five or more jobs in retail or in food and drink (LODES 2017). That measure gives Norfolk city the same share its walk graph does: 50.4% of homes within 1,320 ft on foot of a shop. Visits per household: 2017 NHTS, annualised by the trip weights. Hover or tap a dot.</p>
+<div class="two" style="margin-top:18px">
+<div>
+<p>Where more people live near a shop, households walk to shops more and drive to them less, and make about the same number of visits in all. A metro with ten more points of its residents near a shop has households that walk to a shop about 11 more times a year and drive about 20 fewer, holding the density of their block groups fixed. The total barely moves: about 6 fewer visits, with a range that runs from 24 fewer to 15 more. The share of visits walked rises about 3 points.</p>
+<p>So the guess holds in direction. Households in shop-rich metros don't shop more often. They shop on foot more often.</p>
+</div>
+<div>
+<p>The comparison is loose. Shop-rich metros are also denser (the two measures correlate at 0.87), older, better served by transit and harder to park in. Without the density control the slopes are larger: 15 more walked visits and 14 fewer driven per ten points. With it, the 90% range for walked visits is 2 to 20 more, and for driven visits from 39 fewer to 4 more.</p>
+<p>The same comparison for all the miles a household drives in a year gives 865 fewer per ten points, with a range from 1,840 fewer to 146 more. Almost all of that is commuting, transit and density, not shopping. It's shown here so no one mistakes it for what a corner shop does.</p>
+</div>
+</div>
+<details><summary>All 52 metros as a table</summary><div class="scroll"><table id="mtab"></table></div></details>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<span class="chip">Measured</span>
+<h2>Norfolk's metro shops far from home</h2>
+<p>Virginia Beach–Norfolk sits in the middle on shops: 43% of its residents live within a five-minute walk of one. It sits near the bottom on walking to them. Its households walked to a shop about 4 times a year, where the metros' line, at its share and density, puts 33. They walked 1.0% of their shop visits (90% range 0 to 2.5%), the third-lowest of the 52, and drove 25,262 miles a household (21,746 to 28,929), the third-highest.</p>
+<p>That 1.0% rests on 12 walked trips by 4 of the survey's 190 households, 8 of them by one couple. Without the survey's weights, the same households walked 6.1% of their shop visits, above the middle. Compare trips of the same length, with the same density at both ends, by the same kind of household, and the metro's odds of walking to a shop are 0.43 times the other metros' (90% range 0.13 to 1.39). That's too few walkers to tell it apart.</p>
+<p>What the survey can see is distance. Only 5% of the metro's shop trips end within half a mile, the fourth-lowest of the 52, where the middle metro's figure is 14%. Its residents live as near a shop as the middle metro's, and they shop farther away. They don't walk less: its adults report 5.8 walks a week, above the middle. But only 35% made a walk in that week that wasn't for exercise, the fifth-lowest.</p>
+<p>Suspects tested and not found:</p>
+<ul class="plain">
+<li>Heat. Walking doesn't drop from June to September, and the hotter Southern metros all walk more: Houston 3.5%, Miami 4.8%, New Orleans 7.1%, Tampa 7.5%.</li>
+<li>Petro-masculinity in individuals, the idea that burning fossil fuels can shore up a threatened masculine identity (Daggett 2018). The survey can test it only by proxy. Pickups are 14% of the metro's household vehicles, near the middle. A pickup in the household lowers the odds of walking everywhere, but adding it doesn't move Norfolk's. Its men don't walk less than its women: their walked trips split six and six.</li>
+</ul>
+<h3>The military, as a place: a dip, but not at Norfolk's dose</h3>
+<p>A mood works on a whole room, not only on the people who bring it in. The proxies above test individuals, so they can't see one.</p>
+<p>5.9% of the metro's adults are in the armed forces, the most of the 51 with figures. The travel survey doesn't ask about service, but the census counts the armed forces by tract, so places can be tested. Across the 52 metros, civilian tracts were compared with others of the same density, income and metro, by the armed forces share of the adults within three miles. Read it like a dose:</p>
+<ul class="plain">
+<li>Below 1%, there's no effect.</li>
+<li>Between 1% and 3.5%, about a point fewer commuters walk to work, from 4.2%: a quarter fewer.</li>
+<li>Above 3.5%, the effect is gone.</li>
+</ul>
+<p>Norfolk's metro sits above 3.5%: its median tract has 5.3% within three miles, and none has less than 0.5%. So it lives where the curve has come back. San Diego, the other Navy metro, walks most in its tracts nearest the armed forces.</p>
+<p>The effect doesn't dilute, either. The dip is about as deep whether the circle is 3 miles or 20, so it isn't the size of a room. It works at the size of a district or a region. Or it's the land: bases sit where land was cheap and roads are wide, and density and income don't fully capture that. This is walking to work, not to shops.</p>
+<h3>Found, in part: concentration</h3>
+<p>Across the metros, walking doesn't go with average density, or with how many people live near any shop. It goes with two kinds of concentration.</p>
+<p>The first is shops. What predicts walking is a small shop near home: a block with 5 to 19 shop jobs. In Norfolk's metro, 43% of residents live within a five-minute walk of a shop block, but only 23% live that near a small one. The other 20% have only bigger blocks in reach, the third-most of the 52. Its shops come in lumps. Overall, though, its shop jobs aren't piled into big blocks any more than other metros' are, and across the metros that overall measure barely predicts walking.</p>
+<p>The second is homes. In the middle metro, 9% of homes are in tracts of 4,000 or more a square mile; in Norfolk's, 6%. Norfolk has the middle metro's share of homes at 2,000 a square mile or more, but less of that density gathers into dense places. Only 17% of it reaches 4,000, against 27%.</p>
+<p>Fit on the other metros with either measure, the line predicts Norfolk at 5 to 6% rather than 8%, so concentration accounts for a third or more of the gap.</p>
+<p>Its walking may be concentrated too. The top tenth of its adults made 76% of the walks that weren't for exercise, the most of the 52 (the middle metro: 61%). The range runs from 60% to 82%, though.</p>
+<p class="reading">Reading: the shops near home aren't the ones people use. They're lumps on the strip, and Study 4 found that what buyers avoid is the strip and its road. A corner shop is the opposite of a lump.</p>
+</div>
+<div>
+<h3>What it means for the scenario</h3>
+<p>The survey can't say what keeps the metro's households in the car. Suppose it's distance, concentration and the sample. A corner shop is a small shop near home, the kind that predicts walking, and the concentration of homes is something only more homes change. Then a corner shop people want, off a fast road, would close the shops' share of the gap, and the central and generous cases below apply. Suppose instead it's the households, their habits or the mood of the region. Then the third case applies: it scales the slope by the metro's one-eighth, a floor that rests on those 12 trips.</p>
+<p class="note">One-eighth: the metro's 4.0 walked shop visits per household a year, against the 32.9 that the line through the 52 metros predicts at its shop share and density. Resampling its households gives a 90% range of 0.003 to 0.28 for the ratio, but with four walking households that range is itself rough.</p>
+<h3>A test on the street: Ghent Grab and Go</h3>
+<p>In Ghent you see the same few people walking, and the survey agrees: the metro's adults who walk other than for exercise make 10.3 such walks a week, against 7.2 in the middle metro, and the top tenth of its adults make three-quarters of those walks. The survey can't say whether a shop near home would bring new walkers. A shop can. Ghent Grab and Go opened at 230 W Olney Rd in May 2025, in a convenience-store building from 1979, with apartments built in 2023 across the street.</p>
+<p>Most of Ghent's homes are within five minutes of a small shop, but only 22% are that near a convenience store or supermarket. 54% are five to ten minutes away. That distance is where this test sits. Written down before anyone counts:</p>
+<ul class="plain">
+<li>Few walkers, and the same ones. Most people who arrive on foot have been seen before.</li>
+<li>Within five minutes there were 113 homes in 2020, plus the new apartments. Ghent's 732 are five to ten minutes away. Across the 52 metros, a third of shop trips of a quarter to half a mile are walked. If Norfolk walks like that, walkers come from Ghent's side too. If it's culture, they come from the apartments and downtown, and hardly any from Ghent.</li>
+<li>More arrive by car than on foot.</li>
+</ul>
+<p>Norfolk's own survey can't settle the middle one. It has 23 shop trips under half a mile, from 11 households, and one household made 6 of the 10 walked ones.</p>
+<p class="note">The count: three one-hour sessions (a weekday morning, a weekday evening, a Saturday midday). Tally each arrival as on foot, by bike or scooter, or by car, and for each walker, the side they come from and whether they've been seen before. No names, photos or descriptions. Or ask the owner. A 7-Eleven about 700 ft's walk away splits the trade, there's no count from before it opened, and drivers include people passing by. Walks are on the walk graph; homes are 2020 census blocks; shops are OpenStreetMap's and the assessor's. Code: <code>analyze_grab_and_go.py</code>.</p>
+<p class="note">The suspects test (<code>analyze_norfolk_walk.py</code>) covers 53,315 shop trips in the 52 metros. It models whether each trip was walked, with these controls:</p>
+<ul class="plain note">
+<li>trip length;</li>
+<li>density at both ends;</li>
+<li>the household: income, cars per driver, carless, renting, age, sex, and summer;</li>
+<li>then a pickup in the household, and men in pickup households and in Norfolk.</li>
+</ul>
+<p class="note">Its standard errors are clustered by household. Fit on the other 51 metros, the line predicts Norfolk at 8.2%. Add the share of shop trips within half a mile and it predicts 3.1%; add pickups and it predicts 7.8%. Past-week walks come from the person file (NWALKTRP, WALK4EX), for 370 adults in the metro. Armed forces come from the ACS 2019–2023 5-year estimates, table B23025; there's no match for Cleveland's 2013 code. 56 of the metro's 190 sampled households are in its two North Carolina counties, Currituck and Gates, 50 of them from North Carolina's add-on sample.</p>
+<p class="note">Concentration: shop jobs per block from LODES 2017, with a small block at 5 to 19 shop jobs and a big one at 100 or more. Homes are ACS 2019–2023 housing units (B25001) over each tract's land area in the 2023 gazetteer. There's no density figure for Hartford, whose 2013 counties are now Connecticut planning regions. Each measure is added in turn to the line with residents near a shop and their homes' mean log density. With small shops near home, R² goes from 0.47 to 0.59 and Norfolk's predicted share falls to 4.9%; with homes in dense tracts, R² is 0.58 and the prediction is 5.8%. The top tenth's share of walks is weighted. Unweighted, it's 66%, the 41st of 52, and resampling households gives the 90% range.</p>
+<p class="note">The military as a place: census tracts in the 52 metros with 100+ commuters and another tract within a mile, ACS 2019–2023, 29,533 of them. Tracts with more than 20% of their adults in the armed forces are bases, and are dropped. The outcome is walked to work (B08301) as a share of those who don't work from home, weighted by commuters. Exposure is the armed forces share of adults (B23025) in the other tracts within the circle. The controls are the tract's own armed share, log homes per square mile, log median household income (B19013) and the metro. Standard errors are clustered by metro.</p>
+<p class="note">Against tracts under 0.1%, the 90% ranges are −1.4 to −0.4 points at 1–2% and −2.0 to −0.7 at 2–3.5%. Every step below 1%, and every one above 3.5%, includes zero. With civilian tracts only (own tract 2% armed or less), or without Norfolk and San Diego, the curve keeps its shape. For the 1–5% band against under 1%, the dip is −0.3 points at 1 mile, −0.6 at 2, −0.9 at 3, −0.8 at 5, −1.0 at 8, −0.8 at 12 and −1.1 at 20. An earlier version of this test scored tracts with no neighbour inside the circle as having no armed forces near. That put a step at 0.5%, and it was wrong.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<span class="chip">Modelled</span><span class="chip">Borrowed factors</span>
+<h2>Norfolk's corner shops: the miles</h2>
+<p>From walked visits to miles takes three steps, and each can be generous or careful.</p>
+<ol class="sum">
+<li><b>How many more walks.</b> The slope across metros says 113 more walked visits a year for a household that gains a shop within five minutes. Part of that is who lives near shops: people who like to walk choose to. A Northern California study that matched residents on their attitudes found that ignoring this overstates errand walking by 64% (Cao 2008). The central case takes it out: 69.</li>
+<li><b>How many replace a drive.</b> Asked what they'd have done on their last walk to a store if they couldn't walk, 68% to 77% of residents in six Austin neighbourhoods said they'd have driven; the rest would have stayed home, taken the bus or didn't know (Handy, Clifton &amp; Fisher 1998). The central case takes 72%. The generous case takes all of them, as the metros' flat total of visits allows.</li>
+<li><b>How long a drive.</b> Most of the Austin walkers would have driven to the same nearby store. The central case takes the average driven shop visit under two miles, 1.0 mile each way; the generous case the average under five, 1.98.</li>
+</ol>
+<p>Central: about 99 fewer miles a year for each household reached, 0.4% of the 25,262 it drives. For 25 shops, 7,880 households, 0.8 million miles and 313 tonnes of CO₂ a year; for 75, 1.5 million miles and 591 tonnes. Generous: 444 miles a household, 1,401 and 2,647 tonnes. As Norfolk's metro walks now: 20 miles, 63 and 119 tonnes.</p>
+<p>Handy and Clifton's own estimate for Austin's walkable neighbourhoods, which they called optimistic, was 4.8 miles of driving saved per resident per month. For a household of two or three people that's 115 to 175 miles a year, close to the central case.</p>
+</div>
+<div>
+<div class="scroll"><table id="stab"></table></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<span class="chip">Borrowed</span><span class="chip">Modelled</span>
+<h2>Against the IPCC's milestones: real, and small</h2>
+<p>A household in Norfolk's metro drives about 25,000 miles a year. At the EPA's 400 grams of CO₂ a mile for the average passenger vehicle, that's about 10.1 tonnes. In the IPCC's pathways that limit warming to 1.5 °C with no or limited overshoot, global CO₂ falls 48% from 2019 by 2030, 65% by 2035 and 99% by 2050. Applied to that household's driving, 48% is about 4.8 tonnes by 2030.</p>
+<p>A corner shop within five minutes takes off 0.04 tonnes in the central case: 0.8% of the 2030 milestone, about one part in 120. At the generous end it's 0.18 tonnes, 3.7%. On the 2 °C pathways, where CO₂ falls 22% by 2030, it's 1.8% and 8%.</p>
+<p>The IPCC does count this kind of change. For established cities it lists <q>targeted infilling, and supporting non-motorised (e.g., walking, bicycling) and public transport</q> among the strategies for large savings, and it finds that changes in urban form, including <q>land-use mix</q> and <q>accessibility</q>, <q>could reduce transport-related greenhouse gas emissions in developed countries</q>. The low-carbon urban areas it describes are <q>highly accessible to shopping</q>. It gives no figure for a shop on a residential corner.</p>
+<p class="reading">Reading: the corner shop is a brick, not the wall. A car fewer is a bigger piece of it: up to 2.45 tonnes, about half of that household's 2030 milestone (<a href="../cars/">A car fewer</a>). The IPCC's milestones are global and across every sector, not a quota for one household's driving; they're a yardstick here. What a corner shop does that an electric car won't is the walking.</p>
+</div>
+<div>
+<h3>Walking more</h3>
+<p>The central case's 69 more walked visits come to about 18 minutes of walking a week for the household: two seven-minute legs a visit, the median walked shop leg in the survey. The WHO recommends at least 150 minutes of moderate-intensity physical activity a week for adults, so it's about an eighth of one adult's, if the walk is brisk. At the generous end, 30 minutes; as Norfolk's metro walks now, four.</p>
+<h3 style="margin-top:22px">Spending the same</h3>
+<p>The comparison measures visits, not dollars: shop-rich metros make about as many shop visits per household. The permission study found spending mostly moves rather than grows. When a dollar store opens within two miles, households shift purchases into it from grocery and convenience stores without spending more in total (Caoui, Hollenbeck &amp; Osborne, 2025). So the guess's first half also holds where it can be checked: the money moves to the corner, and the trip gets shorter.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>What it can't say</h2>
+<ul class="plain">
+<li>The comparison is across metros, not households. Metros where more people live near shops differ in much else; the density control takes out some of it, not all, and density and shops move together. It's an association across cities, not the effect of one shop.</li>
+<li>The access measure counts blocks with five or more retail or food jobs. Most are bigger than a corner shop, so the slope may be generous for one.</li>
+<li>The survey names only large metros, samples Norfolk's with 190 households, and records one travel day per household, annualised. Its intervals here come from resampling households or metros, not the survey's replicate weights.</li>
+<li>The central case borrows two factors from single studies: the self-selection discount from one Northern California study, and the share of walks that replace a drive from a 1995 Austin survey that asked people what they would have done. Neither measured a corner shop opening.</li>
+<li>If the drives a walk replaces were stops on the way home from work, fewer miles are saved; if residents used to drive past the nearest store to one farther off, more are.</li>
+<li>Only shopping miles move. The scenario holds everything else about the households fixed, including where they work and how many cars they own. Across Norfolk's block groups, shops within a walk don't go with fewer cars (<a href="../cars/">A car fewer</a>).</li>
+<li>CO₂ a mile will fall as cars electrify; the walking won't.</li>
+</ul>
+</div>
+<div>
+<h2>Sources</h2>
+<ul class="plain src">
+<li>Federal Highway Administration. 2017 National Household Travel Survey, public use files (household, person, vehicle and trip files, version 1.2 codebook). <a href="https://nhts.ornl.gov/">nhts.ornl.gov</a></li>
+<li>Census Bureau. LEHD Origin-Destination Employment Statistics (LODES 8), 2017, workplace and residence area characteristics and the block crosswalk. <a href="https://lehd.ces.census.gov/data/">lehd.ces.census.gov</a>. 2013 CBSA delineation, list 1. <a href="https://www2.census.gov/programs-surveys/metro-micro/geographies/reference-files/2013/delineation-files/list1.xls">census.gov</a></li>
+<li>US EPA. Greenhouse gas emissions from a typical passenger vehicle (updated 3 June 2026): <q>The average passenger vehicle emits about 400 grams of CO2 per mile.</q> <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle">epa.gov</a></li>
+<li>IPCC (2023). AR6 Synthesis Report, Summary for Policymakers, Table SPM.1: CO₂ reductions from 2019 of 48% [36–69] by 2030, 65% by 2035 and 99% by 2050 to limit warming to 1.5 °C (>50%) with no or limited overshoot; 22% [1–44], 37% and 73% to limit it to 2 °C (>67%). <a href="https://www.ipcc.ch/report/ar6/syr/downloads/report/IPCC_AR6_SYR_SPM.pdf">ipcc.ch</a></li>
+<li>IPCC (2022). AR6 Working Group III, Summary for Policymakers, C.6.2 and C.8.2. <a href="https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_SummaryForPolicymakers.pdf">ipcc.ch</a>. Lwasa, S., Seto, K.C. and others (2022). Urban systems and other settlements, AR6 WGIII Chapter 8, §8.4.2.1. <a href="https://www.ipcc.ch/report/ar6/wg3/downloads/report/IPCC_AR6_WGIII_Chapter08.pdf">ipcc.ch</a></li>
+<li>WHO. Physical activity, fact sheet: <q>at least 150 minutes of moderate-intensity physical activity per week.</q> <a href="https://www.who.int/news-room/fact-sheets/detail/physical-activity">who.int</a></li>
+<li>Handy, S., Clifton, K. &amp; Fisher, J. (1998). The effectiveness of land use policies as a strategy for reducing automobile dependence: a study of Austin neighborhoods. SWUTC/98/467501-1, Table 5-8. <a href="https://itspubs.ucdavis.edu/download_pdf.php?id=510">itspubs.ucdavis.edu</a> (the study behind Handy &amp; Clifton 2001, <i>Transportation</i> 28)</li>
+<li>Cao, X., Mokhtarian, P. &amp; Handy, S. (2008). Examining the impacts of residential self-selection on travel behavior: methodologies and empirical findings. UC Davis ITS, p. 18, reporting Cao (2008): <q>overstated by 29% for driving distance, by 64% for utilitarian walking</q>. <a href="https://itspubs.ucdavis.edu/download_pdf.php?id=1194">itspubs.ucdavis.edu</a></li>
+<li>Daggett, C. (2018). Petro-masculinity: fossil fuels and authoritarian desire. <i>Millennium: Journal of International Studies</i> 47(1), 25–44: <q>fossil fuel use can function as a violent compensatory practice in reaction to gender and climate trouble.</q> <a href="https://doi.org/10.1177/0305829818775817">doi.org</a></li>
+<li>Census Bureau. American Community Survey 2019–2023 5-year estimates, tables B23025 (employment status) and B25001 (housing units), table-based summary file. <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/">census.gov</a>. 2023 Gazetteer, census tracts (land area). <a href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/">census.gov</a></li>
+<li>Caoui, E., Hollenbeck, B. &amp; Osborne, M. (2025). The impact of dollar store expansion on local market structure and food access. Working paper. <a href="https://www.anderson.ucla.edu/sites/default/files/document/2025-08/caoui_hollenbeck_osborne_dollarstores_foodaccess%20(1).pdf">anderson.ucla.edu</a></li>
+</ul>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Data and method</h2>
+<p class="note">Travel: the 2017 NHTS's 55,950 households in the 52 metros it names (2013 CBSAs), with their trips annualised by the trip weight over the household weight. Miles driven: the survey's best estimate of each vehicle's annual miles (BESTMILE), summed over the household's vehicles. Visits to buy goods: trips whose destination purpose is buying goods; walked if the mode is walking, driven if car, SUV, van, pickup or rental car. Near a shop: LODES 2017 resident workers (all jobs) whose 2020 block's internal point lies within 1,100 ft of the internal point of a block with five or more jobs in NAICS 44–45 or 72; five jobs and 1,100 ft are the pair that gives Norfolk city its walk-graph share of homes within 1,320 ft of a shop (50.4%). Density: the mean log housing units per square mile of the sampled households' block groups, from the survey. Slopes: least squares across the 52 metros, 1,000 resampled sets of metros for the 90% ranges. Norfolk's metro: 1,000 resamples of its 190 households. Scenario: the permission study's homes newly within a five-minute walk for 25 and 75 shops, times households per home in the 19 leagues (0.979), times the slope for walked visits with the density control. Central: times 1/1.64 for self-selection, 72% replacing a drive, two driven legs of 1.00 mile (the mean driven shop visit under two miles, pooled over the 52 metros). Generous: the slope as it is, every visit replacing two legs of 1.98 miles (the mean under five). As Norfolk's metro walks now: the slope times 0.123, then as central. CO₂ at 400 g a mile. Code: <code>data/scripts/fetch_metros.py</code>, <code>analyze_metros.py</code> and <code>build_climate.py</code>.</p>
+</div></section>
+
+<div class="tip" id="tip"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pct=v=>v==null?'–':Math.round(v*100)+'%';
+const pc1=v=>(v*100).toFixed(1)+'%';
+const num=v=>v==null?'–':Math.round(v).toLocaleString();
+const mil=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+'M':Math.round(v/1e3).toLocaleString()+'k';
+const tip=document.getElementById('tip');
+function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=ev.pageX+14,y=ev.pageY+14;if(x+w>window.scrollX+innerWidth-8)x=ev.pageX-w-14;if(y+h>window.scrollY+innerHeight-8)y=ev.pageY-h-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.style.display='none'}
+function hover(node,html,peers){const on=ev=>{showTip(ev,html);(peers?peers():[node]).forEach(n=>n.classList.add('on'))},off=()=>{hideTip();(peers?peers():[node]).forEach(n=>n.classList.remove('on'))};node.addEventListener('pointerenter',on);node.addEventListener('pointermove',ev=>showTip(ev,html));node.addEventListener('pointerleave',off);node.addEventListener('click',on)}
+const NOR='47260';
+
+fetch('climate.json').then(r=>r.json()).then(D=>{
+  // distance curve
+  {const W=600,H=360,m={l:48,r:14,t:16,b:66},G=D.distance.goods,M=D.distance.meals,n=G.length;
+   const X=i=>m.l+(i+.5)*(W-m.l-m.r)/n,Y=v=>m.t+(1-v)*(H-m.t-m.b);
+   const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Share of shop visits walked by distance, for goods and for meals'},document.getElementById('dc'));
+   for(let v=0;v<=1.001;v+=.25){el('line',{class:v?'grid':'zero',x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},s);el('text',{class:'tick',x:m.l-8,y:Y(v)+4,'text-anchor':'end'},s).textContent=Math.round(v*100)+'%'}
+   G.forEach((b,i)=>{el('text',{class:'tick',x:X(i),y:H-m.b+18,'text-anchor':'middle'},s).textContent=b.band.replace(' mi','');
+     el('text',{class:'tick',x:X(i),y:H-m.b+36,'text-anchor':'middle'},s).textContent=pct(b.share_of_visits)});
+   el('text',{class:'ql',x:m.l,y:H-8},s).textContent='miles to the shop → (below: share of visits to buy goods)';
+   [[M,'var(--s2)','meals'],[G,'var(--s1)','goods']].forEach(([S,c,lab])=>{
+     el('path',{class:'ln',stroke:c,d:S.map((b,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(b.walked).toFixed(1)).join('')},s);
+     S.forEach((b,i)=>{const d=el('circle',{class:'dt',cx:X(i),cy:Y(b.walked),r:5,fill:c},s);const hit=el('circle',{class:'hit',cx:X(i),cy:Y(b.walked),r:14},s);
+       hover(hit,`<b>${lab==='goods'?'Visits to buy goods':'Visits to buy a meal'}, ${b.band}</b>${pc1(b.walked)} walked, ${pc1(b.driven)} driven<br>${pct(b.share_of_visits)} of all such visits<br>${num(b.trips)} trips sampled`,()=>[d])})});
+   el('text',{class:'pl',x:X(1)-8,y:Y(G[1].walked)+20,'text-anchor':'end'},s).textContent='goods';
+   el('text',{class:'pl',x:X(1)+10,y:Y(M[1].walked)-10},s).textContent='meals'}
+
+  // small multiples
+  {const P=[['walked','Walked visits a household, a year',[0,120,20]],['driven','Driven visits',[250,500,50]],['visits','All visits',[250,550,50]]];
+   const box=document.getElementById('sm'),Mt=D.metros;
+   const fit=(k)=>{const xs=Mt.map(r=>r.near),ys=Mt.map(r=>r[k]),mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2});const b=sxy/sxx;return[my-b*mx,b]};
+   const dots={};
+   P.forEach(([k,title,[y0,y1,dy]])=>{const div=document.createElement('div');div.innerHTML=`<h3>${title}</h3><div class="chart"></div>`;box.appendChild(div);
+     const W=400,H=320,m={l:44,r:12,t:12,b:40},x0=.2,x1=.75,X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(y1-v)/(y1-y0)*(H-m.t-m.b);
+     const s=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${title} against the share of residents near a shop, 52 metros`},div.querySelector('.chart'));
+     for(let v=y0;v<=y1+1e-9;v+=dy){el('line',{class:'grid',x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},s);el('text',{class:'tick',x:m.l-6,y:Y(v)+4,'text-anchor':'end'},s).textContent=v}
+     for(let v=.2;v<=.75;v+=.1)el('text',{class:'tick',x:X(v),y:H-m.b+18,'text-anchor':'middle'},s).textContent=Math.round(v*100)+'%';
+     el('text',{class:'ql',x:W-m.r,y:H-6,'text-anchor':'end'},s).textContent='residents near a shop →';
+     const [a,b]=fit(k);el('line',{class:'fit',x1:X(x0+.02),x2:X(x1-.02),y1:Y(a+b*(x0+.02)),y2:Y(a+b*(x1-.02))},s);
+     [...Mt].sort((p,q)=>(p.cbsa===NOR)-(q.cbsa===NOR)).forEach(r=>{const nor=r.cbsa===NOR,c=el('circle',{class:'dt',cx:X(r.near),cy:Y(Math.max(y0,Math.min(y1,r[k]))),r:nor?6:4.5,fill:nor?'var(--s2)':'var(--s1)'},s);
+       (dots[r.cbsa]=dots[r.cbsa]||[]).push(c);
+       const hit=el('circle',{class:'hit',cx:X(r.near),cy:Y(Math.max(y0,Math.min(y1,r[k]))),r:9},s);
+       hover(hit,`<b>${r.name}</b>${pct(r.near)} of residents near a shop<br>${num(r.walked)} walked, ${num(r.driven)} driven, ${num(r.visits)} all visits a household a year<br>${pc1(r.walk_share)} walked; ${num(r.miles)} miles driven a year<br>${num(r.n)} households sampled`,()=>dots[r.cbsa]);
+       if(nor)el('text',{class:'pl',x:X(r.near)+(k==='visits'?-9:9),y:Y(r[k])+(k==='walked'?-8:16),'text-anchor':k==='visits'?'end':'start'},s).textContent='Virginia Beach–Norfolk'});
+     const ny=Mt.find(r=>r.cbsa==='35620');el('text',{class:'pl',x:X(ny.near)-8,y:Y(ny[k])+(k==='walked'?4:-10),'text-anchor':'end'},s).textContent='New York'})}
+
+  // metro table
+  {const R=[...D.metros].sort((a,b)=>b.near-a.near);
+   document.getElementById('mtab').innerHTML='<tr><th>Metro</th><th>Households sampled</th><th>Residents near a shop</th><th>Visits walked</th><th>Walked visits a household, a year</th><th>Driven</th><th>All</th><th>Miles driven a household, a year</th></tr>'+R.map(r=>`<tr${r.cbsa===NOR?' class="hi"':''}><td class="lab">${r.name}</td><td>${num(r.n)}</td><td>${pct(r.near)}</td><td>${pc1(r.walk_share)}</td><td>${num(r.walked)}</td><td>${num(r.driven)}</td><td>${num(r.visits)}</td><td>${num(r.miles)}</td></tr>`).join('')}
+
+  // scenario table
+  {const S=D.scenarios,rg=(o,f)=>`${f(o.value)}<span class="rng">${f(o.ci90[0])} to ${f(o.ci90[1])}</span>`,C=['central','generous',"as Norfolk's metro walks now"];
+   const rows=[['Homes newly within a five-minute walk',s=>num(s.homes)],['Households',s=>num(s.households)],['Their driving now, miles a year',s=>mil(s.their_driving_now)],['and tonnes of CO₂',s=>num(s.tonnes_co2_their_driving_now)],
+     ['<b>Central</b>: walked shop visits a year',s=>rg(s.central.walked_visits,num)],['miles not driven',s=>rg(s.central.miles_avoided,mil)],['tonnes of CO₂',s=>rg(s.central.tonnes_co2,num),1],
+     ['<b>Generous</b>: walked shop visits a year',s=>rg(s.generous.walked_visits,num)],['miles not driven',s=>rg(s.generous.miles_avoided,mil)],['tonnes of CO₂',s=>rg(s.generous.tonnes_co2,num),1],
+     ['<b>As Norfolk’s metro walks now</b>: walked shop visits',s=>rg(s[C[2]].walked_visits,num)],['miles not driven',s=>rg(s[C[2]].miles_avoided,mil)],['tonnes of CO₂',s=>rg(s[C[2]].tonnes_co2,num),1]];
+   document.getElementById('stab').innerHTML='<tr><th></th>'+S.map(s=>`<th>${s.shops} shops</th>`).join('')+'</tr>'+rows.map(([lab,f,hi])=>`<tr${hi?' class="hi"':''}><td class="lab">${lab}</td>${S.map(s=>`<td>${f(s)}</td>`).join('')}</tr>`).join('')+`<tr><td colspan="${S.length+1}" class="note" style="text-align:left;white-space:normal">First figure: the estimate. Below it: the 90% range across 1,000 resampled sets of metros, from the slope alone (the borrowed factors carry no range here). Their driving now: the households reached, at the metro's 25,262 miles a household. CO₂ at 400 g a mile (EPA).</td></tr>`}
+});
+</script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../permission/"><span class="lab">← Before</span>What Permission Would Buy</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../cars/"><span class="lab">Next →</span>A Car Fewer</a></nav>
+</body>
+</html>

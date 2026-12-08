@@ -59,11 +59,13 @@ const STATIC = [
   'talks',
 ];
 
-// Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, after }
+// Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, exclude, after }
 //   buildCmd null: plain static HTML, copied whole (outDir '.').
 //   required: the build fails if the directory is missing (in-repo projects).
 //   ignore: paths, relative to dir, left out of the fingerprint: build outputs and
 //           files a build step writes back into its own source folder.
+//   exclude: paths, relative to dir, neither fingerprinted nor copied: what lives beside the pages
+//           but isn't for the site (a pipeline, its raw data, working notes).
 //   after(src, dest): runs once the project is copied, writing only into dest (public/).
 const PROJECTS = [
   {
@@ -93,6 +95,14 @@ const PROJECTS = [
     buildCmd: null,
     outDir: '.',
     required: true,
+  },
+  {
+    name: 'upcycle-suburbs',          // Upcycle the Suburbs: the studies, side by side, and unsprawled (2026-12)
+    dir: 'upcycle-suburbs',
+    buildCmd: null,
+    outDir: '.',
+    required: true,
+    exclude: ['data', 'research', 'README.md', '.gitignore'],  // the pipeline and notes stay off the site
   },
   {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)
@@ -201,7 +211,7 @@ for (const project of PROJECTS) {
     continue;
   }
 
-  unit(`project:${project.name}`, fingerprint(projectDir, project.ignore), destDir, () => {
+  unit(`project:${project.name}`, fingerprint(projectDir, [...(project.ignore || []), ...(project.exclude || [])]), destDir, () => {
     if (project.buildCmd) {
       console.log(`\n🔨 Building ${project.name}`);
       execSync(project.buildCmd, { cwd: projectDir, stdio: 'inherit' });
@@ -212,6 +222,7 @@ for (const project of PROJECTS) {
     cpSync(outDir, destDir, { recursive: true,
       filter: (src) => {
         const rel = src.replace(projectDir, '');
+        if ((project.exclude || []).some(x => rel === `/${x}` || rel.startsWith(`/${x}/`))) return false;
         return !rel.startsWith('/.git') &&
                !rel.startsWith('/node_modules') &&
                !rel.startsWith('/.wrangler');
