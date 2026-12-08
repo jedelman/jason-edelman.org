@@ -561,7 +561,43 @@ industrial, retail/commercial, residential, and mixed. Car free means no househo
   and the Generalitat's interurban buses are left out); one weekday's timetables (Rodalies and the trams from June,
   their feeds ending before November); the frames are mine.
 
-## Unsprawled: the same people at Barcelona's density (draft)
+## Unsprawled, redrawn: four floors, in fingers of city and country (2026-12-08)
+
+Jason, 2026-12-08: "If we increase FAR we can get density without too much height. I'm aiming for 4 stories max."
+Then, of the layout: "does the layout fit pattern 3, city country fingers? That would change a lot of people's lives".
+It didn't, and drawn strictly the fingers emptied downtown Norfolk. Jason: "We can break the rules a little. Alexander
+emphasized that the reality in the ground always supersedes any kind of rigid metric", and then "Loose 4 stories is the move". This is now the page. Script: `data/scripts/unsprawl.py`, whose docstring
+holds the seven rules; the first version is its `barcelona=True` variant, and reproduces the numbers below exactly.
+
+- **The rules that changed.** Four floors: every lived square holds 285 people (the downtown massing, street-smarts
+  `/downtown/`: 446 a hectare of city lots at 40 m² of floor, blocks 0.64 of the land), on 3,900 squares, 39 km².
+  Ten minutes from the country: every lived square within 805 m of country at least 700 m across (a 7-square disc
+  fits); country is land that isn't city, bases, yards, ports or industry, plus water bodies of 1 km² or more, with
+  smaller water closed into the country around it (disc of radius 200 m). Failing squares go back lowest first (5% a
+  round, at least 10); 49 rounds. Built ground off the city, shops and offices included, is given back (dry: orchard,
+  448.5 km²; below 2.10 m: marsh, 67.5 km²), and its food shops (470 of today's 594) and jobs (184,196) move to the
+  nearest square of the new city.
+- **Modelled, the shape.** Lived-in ground 528.7 → 39.0 km²; 516.0 km² given back. 10.7% of residents already live on
+  the squares the new city keeps. Within half a mile of country 700 m across: 19.3% today, 100%; of country a mile
+  across (a 15-square disc): 7.6% today, 23.3%. The layout keeps 79.9% of the four-floor squares placed with no
+  fingers.
+- **Modelled, the test in steps** (today's map → unsprawled). Today's service 5.9% → 18.6%; every route frequent
+  31.2% → 65.9%; shops following people (61 new) 8.3% → 21.1%; both 56.2% → 79.0%. Barcelona: 65.6%.
+- **Modelled, life.** Neighbours within 400 m 1,161 → 8,443. Food shop, median, 623 → 297 m with today's shops moved
+  in, 300 → 224 m with shops following people. Jobs within 3 km 15,739 → 31,652 with the moved jobs (28,158 with every
+  job left in place). HRT route-km within 500 m of residents 837 → 327.
+- **Sensitivity** (both, today's service, jobs within 3 km): Intermediate curve 79.5%, 19.1%, 33,517; High curve
+  77.9%, 17.5%, 30,239; sigma 0.4 km 81.2%, 19.3%, 28,394; sigma 1.5 km 69.8%, 12.8%, 45,125; residents alone 70.0%,
+  7.3%, 28,452; Alexander's mile 72.5%, 10.6%, 17,732 (keeps 12% of the four-floor city); four floors with no fingers
+  81.5%, 20.8%, 37,558 (79.5% within half a mile of country); the first version 82.0%, 20.2%, 33,724.
+- **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
+  floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
+  `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its
+  loose layout is this page's, and its job counts leave every job in place.
+- Limits, beyond the first version's: the fingers are measured, not designed (a disc fits, the rivers count however
+  they're used); every lived square holds the same 285; jobs move only to the nearest city square.
+
+## Unsprawled, first version: the same people at Barcelona's density (2026-12-07)
 
 Jason, 2026-12-07, after part one: "I want to one-two this with a followup that transforms Hampton Roads into
 Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/`, served at
@@ -660,7 +696,7 @@ python3 data/scripts/twin_transit.py      # morning-peak frequency by route and 
 python3 data/scripts/analyze_twin.py      # rescale, classify, the car-free test (~2 min): twin.json, car-free-hr/twin.json
 curl -O https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n37w076/USGS_1_n37w076.tif  # and
                                           #   n37w077, n38w076, n38w077, into raw/twin/dem/ (USGS 3DEP 1")
-python3 data/scripts/unsprawl.py          # the same people at Barcelona's density, the test in steps (~30 s):
+python3 data/scripts/unsprawl.py          # the same people at four floors, in fingers, the test in steps (~1 min):
                                           #   unsprawl.json, unsprawl-hr/unsprawl.json
 ```
 

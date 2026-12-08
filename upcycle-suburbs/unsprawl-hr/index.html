@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hampton Roads, Unsprawled</title>
-<meta name="description" content="Hampton Roads' 1.1 million residents moved onto ground that's already built on, at Barcelona's density, above the high tide of 2100: 425 km² given back, and the share within 500 m of a frequent stop and a food shop goes from 6% to 82% with every route frequent and shops where people live.">
+<meta name="description" content="Hampton Roads' 1.1 million residents moved onto dry ground that's already built on, at four floors, in fingers of city and country: everyone within half a mile of country, 516 km² given back, and the share within 500 m of a frequent stop and a food shop goes from 6% to 79% with every route frequent and shops where people live.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: part two of a research finding; the same graphics desk as part one (/car-free-hr/)
-   IDEA one region twice on one frame: as it is, and the same people gathered at Barcelona's density on dry, built ground
-   PICTURE two dot maps side by side; the ground given back in green; the test re-run a step at a time
-   COLOUR part one's land-use palette, plus sage for ground given back and a blue wash for ground below 2100's high tide
+   IDEA one region twice on one frame: as it is, and the same people at four floors, in fingers of city and country, on dry, built ground
+   PICTURE two dot maps side by side; the ground given back as orchard and marsh; the test re-run a step at a time
+   COLOUR part one's land-use palette, plus sage for orchard given back, tan for marsh, green for country and a blue wash for ground below 2100's high tide
    TYPE Public Sans 800 + Public Sans
    LAYOUT the claim; the maps; the steps; what life would be like; what it leaves out; the rules; limits; method */
 
@@ -19,7 +19,7 @@
 --water:light-dark(#d5e1eb,#0f1d2b);--open:light-dark(#eef0ea,#272b30);
 --res:light-dark(#f2a600,#c09616);--mix:light-dark(#e2590f,#a8420f);--com:light-dark(#ee7fac,#d6559a);--ind:light-dark(#6a4ce2,#8c7cee);--hatch:light-dark(#ffffff,#121417);
 --cf3:light-dark(#00a37f,#14a383);--cf1:light-dark(#5b8fd0,#5f92d4);--cf2:light-dark(#e3b13d,#bf9318);--cf0:light-dark(#c9cdd3,#555b63);
---back:light-dark(#a9cf96,#3f5e36);--tide:light-dark(#3d7fd6,#4f8fe0);--dot:light-dark(#16191d,#f4f5f6);--line:light-dark(#0b3f86,#9cc8f6);--case:light-dark(#ffffff,#121417)}
+--back:light-dark(#a9cf96,#3f5e36);--marsh:light-dark(#d6c793,#6b5f3a);--cty:light-dark(#6fb35a,#4f8f3f);--fail:light-dark(#c8324a,#e5607a);--tide:light-dark(#3d7fd6,#4f8fe0);--dot:light-dark(#16191d,#f4f5f6);--line:light-dark(#0b3f86,#9cc8f6);--case:light-dark(#ffffff,#121417)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
@@ -70,7 +70,7 @@ details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
 .sw.res{background:var(--res)}.sw.mix{background:var(--mix)}.sw.com{background:var(--com)}.sw.ind{background:var(--ind)}
 .sw.mil{background:repeating-linear-gradient(135deg,var(--ind) 0 2px,var(--hatch) 2px 4px)}
 .sw.open{background:var(--open);box-shadow:inset 0 0 0 1px var(--rule)}.sw.water{background:var(--water)}
-.sw.back{background:var(--back)}.sw.tide{background:repeating-linear-gradient(180deg,var(--tide) 0 2px,var(--open) 2px 4px)}
+.sw.back{background:var(--back)}.sw.marsh{background:var(--marsh)}.sw.cty{background:var(--cty)}.sw.fail{background:var(--fail)}.sw.tide{background:repeating-linear-gradient(180deg,var(--tide) 0 2px,var(--open) 2px 4px)}
 .sw.cf3{background:var(--cf3)}.sw.cf1{background:var(--cf1)}.sw.cf2{background:var(--cf2)}.sw.cf0{background:var(--cf0)}
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:260px;display:none;z-index:2}
 .tip b{display:block}
@@ -92,23 +92,23 @@ td.na{color:var(--mute)}
 </head>
 <body>
 <section class="band"><div class="wrap">
-<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 11 of 11 · Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 7 December 2026 · Part two of <a href="../car-free-hr/">Side by Side</a></p>
-<h1 id="claim">The same people on a fifth of the ground: three Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 82%.</h1>
-<p class="lede">Part one drew Hampton Roads beside Barcelona and found 5.9% of residents within 500 m of both a frequent stop and a food shop, against 65.6%. Jason asked the next question: <q>what would life be like if we unsprawled</q>. This page moves Hampton Roads' 1.1 million residents onto ground that's already built on, at Barcelona's density, and keeps them above the high tide of 2100. Then it runs the test again, a step at a time: with today's buses and shops, with every route running every 15 minutes, with food shops following people, and with both. It's a picture drawn under stated rules, not a plan, and every number on it is <b>modelled</b>.</p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 11 of 11 · Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 7 December 2026, redrawn 8 December at four floors · Part two of <a href="../car-free-hr/">Side by Side</a></p>
+<h1 id="claim">The same people at four floors, every one of them within ten minutes of the country: nearly four Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 79%.</h1>
+<p class="lede">Part one drew Hampton Roads beside Barcelona and found 5.9% of residents within 500 m of both a frequent stop and a food shop, against 65.6%. Jason asked the next question: <q>what would life be like if we unsprawled</q>. The first answer spread the region's 1.1 million residents at Barcelona's density and built two solid cities. Then Jason set the height, <q>4 stories max</q>, and asked whether the layout fits Christopher Alexander's City Country Fingers, which puts everyone within ten minutes' walk of the countryside. It didn't, and drawn strictly, the fingers emptied downtown Norfolk. So the rule bent to the ground, as Jason put it: <q>the reality in the ground always supersedes any kind of rigid metric</q>. In Tidewater the rivers, the bay and the marsh are country already. This page draws the result and runs the car-free test again, a step at a time: with today's buses and shops, with every route running every 15 minutes, with food shops following people, and with both. It's a picture drawn under stated rules, not a plan, and every number on it is <b>modelled</b>.</p>
 <div class="figs">
-<div class="fig1"><b>529 → 117 km²</b><span>of lived-in ground for the same residents. The 425 km² given back is three times Norfolk's land.</span></div>
-<div class="fig1"><b>1,161 → 8,554</b><span>neighbours within a five-minute walk (400 m) of the average resident. Barcelona: 9,185.</span></div>
-<div class="fig1"><b>15,700 → 33,700</b><span>jobs within 3 km of the average resident, with every job where it is today (LODES 2024, which has no uniformed military)</span></div>
-<div class="fig1"><b>6% → 82%</b><span>within 500 m of a frequent stop and a food shop, with every route frequent and shops where people live. With today's buses and shops: 20%.</span></div>
+<div class="fig1"><b>529 → 39 km²</b><span>of lived-in ground, at four floors. The 516 km² given back, orchard and marsh, is nearly four times Norfolk's land.</span></div>
+<div class="fig1"><b>19% → 100%</b><span>within half a mile of country at least 700 m across, with the rivers, the bay and the marsh counting as country</span></div>
+<div class="fig1"><b>1,161 → 8,443</b><span>neighbours within a five-minute walk (400 m) of the average resident. Barcelona: 9,185.</span></div>
+<div class="fig1"><b>6% → 79%</b><span>within 500 m of a frequent stop and a food shop, with every route frequent and shops where people live. With today's buses and shops: 19%.</span></div>
 </div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
 <span class="chip">Modelled</span>
 <h2>Today and unsprawled, the same 44 by 36 kilometres</h2>
-<p>Left, Hampton Roads as it is. Right, the same people under the rules further down. Green is ground that's built on today and that no one lives on in this picture: given back, to become farm, forest, marsh or park, or whatever the region decides. The service buttons change what the car-free test assumes, on both maps. Zoom in and drag one map, and the other follows.</p>
+<p>Left, Hampton Roads as it is. Right, the same people under the rules further down. Built ground that no one lives on in this picture is given back: on dry ground, sage, where Jason would plant oak and pecan; below the high tide of 2100, tan, as marsh. <b>Country</b> shows the ten-minute test: country wide enough to count, and whether each lived square is within half a mile of it. The service buttons change what the car-free test assumes, on both maps. Zoom in and drag one map, and the other follows. Or <a href="from-the-air/">fly over it in 3D</a>, beside the first version, four floors alone and Alexander's fingers drawn strictly.</p>
 <div class="ctl" role="group" aria-label="Map controls">
-<span><span class="lab">Ground</span> <span class="seg" id="mode"><button aria-pressed="true" data-v="use">Land use</button><button aria-pressed="false" data-v="car">Car-free test</button></span></span>
+<span><span class="lab">Ground</span> <span class="seg" id="mode"><button aria-pressed="true" data-v="use">Land use</button><button aria-pressed="false" data-v="car">Car-free test</button><button aria-pressed="false" data-v="country">Country</button></span></span>
 <span><span class="lab">Service</span> <span class="seg" id="step"><button aria-pressed="true" data-v="0">Today's</button><button aria-pressed="false" data-v="1">Every route frequent</button><button aria-pressed="false" data-v="2">Shops follow people</button><button aria-pressed="false" data-v="3">Both</button></span></span>
 <span><span class="lab">Zoom</span> <span class="seg" id="zoom"><button aria-pressed="true" data-v="1">Whole</button><button aria-pressed="false" data-v="2">2×</button><button aria-pressed="false" data-v="4">4×</button></span></span>
 <label><input type="checkbox" id="showPeople" checked> People</label>
@@ -127,45 +127,49 @@ td.na{color:var(--mute)}
 <span class="chip">Modelled</span>
 <h2>Shape alone, service alone, and both</h2>
 <p>Each step changes one thing. On today's map, service does most of the work. Run every route every 15 minutes, add food shops up to Barcelona's rate per resident (1,427 in all, each placed where it reaches the most people), and 56% pass. That is close to the ceiling of today's map, because only 57.5% of its residents live within 500 m of a stop at all.</p>
-<p>Unsprawled with nothing else changed, 20% pass. The new city gathers where the region is busiest now, which is where HRT already runs and the shops already are. With every route frequent, 59%; with both, 82%. The unsprawled city needs 247 new food shops to put every home in it within 500 m of one. Today's map needs 833, and that still leaves some residents out.</p>
-<p><b>Where the city gathers matters as much as how dense it is.</b> Ranked by today's residents alone, ignoring jobs, the new city is just as dense, but only 8.1% of it is within 500 m of a frequent stop, against 8.5% today, and with today's buses 5.7% pass, no better than today. Ranked by residents and jobs together, 27.1% are near a frequent stop and 20% pass. Counting jobs puts the new city where HRT's frequent routes already run.</p>
-<p><b>A frequent network is shorter on the smaller city.</b> HRT's routes run 837 km within 500 m of where people live today, and 474 km within reach of the unsprawled city: 57% of the length for the same frequency. What either would cost in buses and drivers isn't measured here.</p>
+<p>Unsprawled with nothing else changed, 19% pass. The new city gathers where the region is busiest now, which is where HRT already runs and the shops already are: 80% of its residents are within 500 m of a stop. With every route frequent, 66% pass; with both, 79%. Of today's 594 food shops, 470 stand on ground given back, and they move to the nearest square of the new city. After that, the new city needs 61 more to put almost every home within 500 m of one. Today's map needs 833, and that still leaves some residents out.</p>
+<p><b>The fingers cost a little, and the width costs a lot.</b> At four floors with no fingers, 81.5% pass with full service, and the average resident has 37,600 jobs within 3 km, but a fifth of them live more than half a mile from country wide enough to count. Bending the rule to the ground keeps 80% of that city where it was and costs 2.5 points of the test and 5,900 of those jobs. Held to Alexander's full mile, even with the rivers counting, only 12% of the four-floor city stays where it was: 72.5% pass, and the jobs within 3 km fall to 17,700.</p>
+<p><b>Where the city gathers matters as much as how dense it is.</b> Ranked by today's residents alone, ignoring jobs, the new city is just as dense, but only 8.8% of it is within 500 m of a frequent stop, against 8.5% today, and with today's buses 7.3% pass. Ranked by residents and jobs together, 21.1% are near a frequent stop and 19% pass. Counting jobs puts the new city where HRT's frequent routes already run.</p>
+<p><b>A frequent network is shorter on the smaller city.</b> HRT's routes run 837 km within 500 m of where people live today, and 327 km within reach of the unsprawled city: 39% of the length for the same frequency. What either would cost in buses and drivers isn't measured here.</p>
 <div class="scroll"><table id="tbl"></table></div>
 </div></section>
 
 <section class="band alt"><div class="wrap">
 <span class="chip">Modelled</span>
 <h2>What it would be like to live there</h2>
-<p>The average resident would have 8,554 people within a five-minute walk, against 1,161 today and 9,185 in Barcelona. With shops following people, the nearest food shop would be 249 m away for the median resident, as the crow flies, against 623 m today: about three minutes on foot instead of eight. With only today's shops it would be 391 m. Barcelona's is 146 m.</p>
-<p>Twice as many jobs would be within 3 km, 33,700 against 15,700, with every job left where it is. Today 99,220 people in the frame live below the high tide of 2100, 8.7% of its residents. In this picture no one who moves does; 1,004 still would, all of them on military land, which stays as it is. And 425 km² that's built on today, yards, roofs, streets and lots, would be free: three times the land of Norfolk.</p>
+<p>The average resident would have 8,443 people within a five-minute walk, against 1,161 today and 9,185 in Barcelona. With shops following people, the nearest food shop would be 224 m away for the median resident, as the crow flies, against 623 m today: about three minutes on foot instead of eight. With only today's shops, moved into the new city, it would be 297 m. Barcelona's is 146 m.</p>
+<p>Every home would be within half a mile of country at least 700 m across: an orchard, a field or a wood, a marsh, a river or the bay. Today 19% are. Downtown Norfolk stays, with orchards opening through it to the water, and elsewhere the city's clusters open into horseshoes and rings around new orchards.</p>
+<p>Twice as many jobs would be within 3 km, 31,700 against 15,700. That counts the 184,000 jobs on ground given back as moved to the nearest square of the new city. Left where they are, it's 28,200. Today 99,220 people in the frame live below the high tide of 2100, 8.7% of its residents. In this picture no one who moves does; 1,004 still would, all of them on military land, which stays as it is. And 516 km² that's built on today, yards, roofs, streets and lots, would be given back: 448 km² of dry ground for orchards and 68 km² below the 2100 line for marsh.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
 <h2>What this picture leaves out</h2>
-<p>Seven in ten residents would live somewhere else. 30.5% already live on squares the new city keeps; the rest would move, into buildings that don't exist yet. Who decides, who pays, and who gets to stay aren't on this page. Neither is how tall the buildings would be: Barcelona fits its density on less than a quarter of the ground under homes per resident with homes that are stacked, smaller, or both, and this picture moves people, not buildings. What it does show is that the shape fits on this ground. The dry ground that's built on today has room for the new city four times over: 486 km² against 117.</p>
+<p>Nine in ten residents would live somewhere else. 10.7% already live on squares the new city keeps; the rest would move, into buildings that don't exist yet. Who decides, who pays, and who gets to stay aren't on this page. The buildings are only sketched: every lived square holds the same 285 people, the density that downtown Norfolk reaches at four floors on its real streets in the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a>, where nearly every block came out at four floors. A real neighbourhood would vary. What this does show is that the shape fits on this ground. The dry ground that's built on today has room for the new city twelve times over: 486 km² against 39.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
 <h2>The rules</h2>
 <ol class="plain">
 <li><b>The same people.</b> Everyone in the frame moves, 1,111,317 residents, except the 27,500 who live on military land.</li>
-<li><b>Barcelona's density.</b> They are spread over 100 m squares with the same spread of residents per square as Barcelona's lived-in ground, so the new city holds Barcelona's density, about 9,530 residents per km² of lived-in ground, on 117 km².</li>
-<li><b>Only on ground that's already built on.</b> Squares that are homes, mixed, or shops and offices today. No field or forest is built over. Bases, yards, ports and industry keep their land, and every job stays where it is.</li>
+<li><b>Four floors.</b> Every lived 100 m square holds the same number of people, 285, on 3,900 squares, 39 km². That's the downtown massing's 446 people a hectare of building lot, at 40 m² of floor each, spread over a square's whole ground, streets included.</li>
+<li><b>Only on ground that's already built on.</b> Squares that are homes, mixed, or shops and offices today. No field or forest is built over. Bases, yards, ports and industry keep their land.</li>
 <li><b>Only on ground that stays dry at high tide in 2100.</b> A square's mean bare-earth elevation must be at least 2.10 m above NAVD88: high tide at Sewells Point plus NOAA's Intermediate-High rise to 2100, the curve Virginia plans by.</li>
-<li><b>Densest where the region is busiest now.</b> Squares are ranked by today's residents and jobs within about a kilometre, and the densest of Barcelona's squares go to the busiest.</li>
-<li><b>The rest is given back.</b> Built ground no one lives on any more is shown as given back, not as anything in particular.</li>
+<li><b>Where the region is busiest now.</b> Squares are ranked by today's residents and jobs within about a kilometre, and the city goes on the busiest.</li>
+<li><b>Ten minutes from the country.</b> Every lived square is within half a mile (805 m) of country at least 700 m across. Country is all the land that isn't city, bases, yards, ports or industry, plus the rivers and the bay; creeks and ponds narrower than about 400 m count as part of the country around them. Where squares fail, the lowest-lying of them go back first, as Alexander's Agricultural Valleys asks, and the city is placed again, until every square passes. It took 49 rounds.</li>
+<li><b>The rest is given back.</b> Built ground no one lives on any more, homes, shops and offices, is given back: dry ground to orchard, ground below the 2100 line to marsh. Its food shops and jobs move to the nearest square of the new city.</li>
 </ol>
 </div></section>
 
 <section class="band"><div class="wrap">
 <h2>What this can't tell you</h2>
 <ul class="plain">
-<li><b>The rules are choices.</b> With the Intermediate sea-level curve (dry above 1.69 m) or the High one (2.57 m), with "busiest" measured over 0.4 km or 1.5 km, or with squares ranked by residents alone, the share passing with full service stays between 75.5% and 83.1%. The share with today's service moves more, from 5.7% to 21.4%, and it's the ranking that moves it.</li>
-<li><b>It flatters.</b> Homes go on the busiest dry ground, and new shops where they reach the most people, and no real city is laid out by a ranking like this one, Barcelona included. So 82% against Barcelona's 65.6% says more about the rules than about the two cities.</li>
-<li><b>Jobs stay put, and so does HRT.</b> Every job stays where it is today, and the new city keeps HRT's routes and stops. In a real unsprawl, work would move too, and a network drawn for the new city would differ.</li>
+<li><b>The rules are choices.</b> With the Intermediate sea-level curve (dry above 1.69 m) or the High one (2.57 m), with "busiest" measured over 0.4 km or 1.5 km, or with squares ranked by residents alone, the share passing with full service stays between 69.8% and 81.2%. The share with today's service moves more, from 7.3% to 19.3%, and it's the ranking that moves it. This page's first version, Barcelona's spread of densities on 117 km² with no fingers, passed 82%.</li>
+<li><b>The fingers are measured, not designed.</b> A piece of country counts if a 700 m disc fits inside it, and the rivers count however they're used. Alexander sized his farmland fingers, a mile wide, to working farms; orchards, marsh and water are a different country, and whether half a mile of it is enough is a judgement, not a measurement.</li>
+<li><b>It flatters.</b> Homes go on the busiest dry ground, and new shops where they reach the most people, and no real city is laid out by a ranking like this one, Barcelona included. So 79% against Barcelona's 65.6% says more about the rules than about the two cities.</li>
+<li><b>Jobs move only as far as they must, and HRT stays.</b> Jobs on ground given back move to the nearest square of the new city, and every other job stays where it is today. The new city keeps HRT's routes and stops. In a real unsprawl, work would move further, and a network drawn for the new city would differ.</li>
 <li><b>Straight lines.</b> 500 m as the crow flies is a 7 to 9 minute walk on a connected grid, and longer where streets dead-end.</li>
 <li><b>High tide, not storms.</b> The dry line is an ordinary high tide in 2100. A storm surge goes higher: Virginia's master plan puts today's 1-in-100-year flood near Norfolk at 7.8 ft (2.4 m) above NAVD88, before any rise.</li>
-<li><b>Barcelona's density is modelled.</b> GHS-POP is rescaled to Barcelona's municipal counts, so inside Barcelona city the spread from dense to less dense is the model's, and so is the new city's.</li>
+<li><b>Barcelona's figures are modelled.</b> GHS-POP is rescaled to Barcelona's municipal counts, so inside Barcelona city the spread from dense to less dense is the model's.</li>
 <li><b>Military residents stay, and LODES has no uniformed military.</b> The bases' people aren't moved, and their jobs aren't in the ranking or the job counts.</li>
 </ul>
 <details><summary>How it was made</summary>
@@ -173,12 +177,14 @@ td.na{color:var(--mute)}
 <p><b>Elevation:</b> USGS 3DEP, 1 arc-second (about 30 m), bare earth, NAVD88, averaged over each 100 m square.</p>
 <p><b>The dry line:</b> mean higher high water at Sewells Point is 0.349 m above NAVD88 (NOAA, 1983–2001 epoch). The gauge's trend, 1.9 inches a decade from 1927 to 2025, carries it 0.063 m to 2005. NOAA's 2022 Intermediate-High scenario at Sewells Point then adds 1.69 m from 2005 to 2100 (Intermediate: 1.28 m; High: 2.16 m). Total: 2.10 m. Virginia's Coastal Resilience Master Plan adopted the Intermediate-High curve (from NOAA's 2017 report) for its planning.</p>
 <p><b>Mixed:</b> on today's map, as in part one, homes with two or more shops or places to eat mapped in the square. On the unsprawled map, also homes with a food shop, today's or one placed when shops follow people.</p>
-<p><b>Barcelona's density:</b> the residents of Barcelona's 42,825 lived-in squares, sorted, and read at evenly spaced points for the 11,660 squares Hampton Roads' movers need.</p>
+<p><b>Four floors:</b> the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a> houses 342,050 people under four floors on 7.67 km² of city lots, 446 a hectare of lot, at 40 m² of floor each. Blocks cover 0.64 of the land there, so a square of ground holds 285.</p>
+<p><b>Country:</b> land that isn't a square of the new city, a base, a yard, a port or industry, plus water bodies of 1 km² or more. Smaller water is closed into the country around it (a morphological closing with a disc of radius 200 m). The country is then opened with a disc of radius 355 m, so a piece survives only where a disc seven squares across fits, and distance to it is measured as the crow flies from the square's centre. Alexander's mile, for comparison, is a disc fifteen squares across.</p>
+<p><b>Low ground first:</b> each round, the lowest-lying 5% of the failing squares (at least 10) are taken out of the running, and the city is placed again on the busiest of what's left.</p>
 <p><b>Busiest:</b> today's residents plus LODES 2024 jobs (all, by workplace block), smoothed with a Gaussian of 600 m.</p>
 <p><b>Shops follow people:</b> today's food shops stay. New ones go one at a time on the lived-in square that brings the most residents not yet within 500 m of a shop, until there are as many as Barcelona has per resident (1.25 per thousand) or everyone is within 500 m.</p>
 <p><b>Every route frequent:</b> every stop with a departure between 7:00 and 9:00 counts as frequent. Route-km: the length of each HRT route, in its longer direction, that runs within 500 m of a square where five or more people live.</p>
-<p><b>Neighbours</b> are the residents of the squares within 400 m. <b>Jobs within 3 km</b> are LODES 2024 jobs in the squares within 3 km.</p>
-<p>Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/40377fcdd20c086012712fdab7ae4a89e168826e/upcycle-suburbs/data/scripts/unsprawl.py"><code>unsprawl.py</code></a>, on top of part one's, in this site's repository. Sources: GHSL (JRC, CC BY 4.0), © OpenStreetMap contributors (ODbL), US Census Bureau ACS and LODES, USGS 3DEP, NOAA CO-OPS (datums, trend and the 2022 scenarios for station 8638610), Virginia Coastal Resilience Master Plan (2022), and HRT's timetable.</p>
+<p><b>Neighbours</b> are the residents of the squares within 400 m. <b>Jobs within 3 km</b> are LODES 2024 jobs in the squares within 3 km, with the jobs on ground given back moved to the nearest square of the new city.</p>
+<p>Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/unsprawl.py"><code>unsprawl.py</code></a>, on top of part one's, in this site's repository. The pattern is CITY COUNTRY FINGERS (3) in Christopher Alexander and others, <i>A Pattern Language</i> (1977), with AGRICULTURAL VALLEYS (4). Sources: GHSL (JRC, CC BY 4.0), © OpenStreetMap contributors (ODbL), US Census Bureau ACS and LODES, USGS 3DEP, NOAA CO-OPS (datums, trend and the 2022 scenarios for station 8638610), Virginia Coastal Resilience Master Plan (2022), and HRT's timetable.</p>
 </details>
 </div></section>
 
@@ -203,7 +209,7 @@ function colours() {
   const probe = document.createElement("i");
   document.body.appendChild(probe);
   const get = n => { probe.style.color = `var(${n})`; const m = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); return m.slice(0, 3); };
-  for (const n of ["water", "open", "res", "mix", "com", "ind", "hatch", "back", "tide", "cf3", "cf1", "cf2", "cf0", "dot", "line", "case", "ink", "bg", "mute"]) COL[n] = get("--" + n);
+  for (const n of ["water", "open", "res", "mix", "com", "ind", "hatch", "back", "marsh", "cty", "fail", "tide", "cf3", "cf1", "cf2", "cf0", "dot", "line", "case", "ink", "bg", "mute"]) COL[n] = get("--" + n);
   probe.remove();
 }
 const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -218,14 +224,20 @@ const foodBit = () => (S.step >= 2) ? 8 : 4;
 function groundImage(fr) {
   const {nx, ny} = D, C = D.classes;
   const img = new ImageData(nx, ny), px = img.data;
-  const use = {water: COL.water, open: COL.open, residential: COL.res, mixed: COL.mix, commercial: COL.com, industrial: COL.ind, military: COL.ind, "given back": COL.back};
+  const use = {water: COL.water, open: COL.open, residential: COL.res, mixed: COL.mix, commercial: COL.com, industrial: COL.ind, military: COL.ind, "given back": COL.back, marsh: COL.marsh};
   const car = [COL.cf0, COL.cf1, COL.cf2, COL.cf3], sb = stopBit(), fb = foodBit();
   for (let i = 0; i < nx * ny; i++) {
     const cls = C[fr.cls[i]], b = fr.bits[i];
     let c = use[cls];
     if (S.mode === "car") {
       if (cls === "residential" || cls === "mixed") c = car[(b & sb ? 1 : 0) + (b & fb ? 2 : 0)];
-      else if (cls !== "water") c = cls === "given back" ? COL.back : COL.open;
+      else if (cls !== "water") c = cls === "given back" ? COL.back : cls === "marsh" ? COL.marsh : COL.open;
+    } else if (S.mode === "country") {                // the ten-minute walk to country at least 700 m across
+      if ((cls === "residential" || cls === "mixed") && fr.pop[i] > 0) c = b & 32 ? COL.res : COL.fail;
+      else if (cls === "water") c = COL.water;
+      else if (b & 64) c = COL.cty;
+      else if (cls === "industrial" || cls === "military") c = COL.ind;
+      else c = COL.open;
     }
     px[4 * i] = c[0]; px[4 * i + 1] = c[1]; px[4 * i + 2] = c[2]; px[4 * i + 3] = 255;
   }
@@ -344,9 +356,12 @@ function share() {
 
 function legend() {
   const ppd = ZOOM_PPD[S.z];
+  const back = `<span><i class="sw back"></i>Given back, dry: orchard</span><span><i class="sw marsh"></i>Given back, below the 2100 line: marsh</span>`;
   const g = S.mode === "use"
-    ? `<span class="grp"><span><i class="sw res"></i>Residential</span><span><i class="sw mix"></i>Mixed: homes with shops or places to eat</span><span><i class="sw com"></i>Shops, food, offices</span><span><i class="sw ind"></i>Industrial, port, rail</span><span><i class="sw mil"></i>Military</span><span><i class="sw back"></i>Given back</span><span><i class="sw open"></i>Open</span></span>`
-    : `<span class="grp"><span><i class="sw cf3"></i>A frequent stop and a food shop within 500 m</span><span><i class="sw cf1"></i>Frequent stop only</span><span><i class="sw cf2"></i>Food shop only</span><span><i class="sw cf0"></i>Neither</span><span><i class="sw back"></i>Given back</span></span>`;
+    ? `<span class="grp"><span><i class="sw res"></i>Residential</span><span><i class="sw mix"></i>Mixed: homes with shops or places to eat</span><span><i class="sw com"></i>Shops, food, offices</span><span><i class="sw ind"></i>Industrial, port, rail</span><span><i class="sw mil"></i>Military</span>${back}<span><i class="sw open"></i>Open</span></span>`
+    : S.mode === "car"
+    ? `<span class="grp"><span><i class="sw cf3"></i>A frequent stop and a food shop within 500 m</span><span><i class="sw cf1"></i>Frequent stop only</span><span><i class="sw cf2"></i>Food shop only</span><span><i class="sw cf0"></i>Neither</span>${back}</span>`
+    : `<span class="grp"><span><i class="sw cty"></i>Country at least 700 m across</span><span><i class="sw water"></i>The rivers and the bay count as country</span><span><i class="sw res"></i>Homes within half a mile of it</span><span><i class="sw fail"></i>Homes farther away</span><span><i class="sw ind"></i>Bases, ports, industry: not country</span></span>`;
   const L = (w, dash, cas) => `<svg width="26" height="10" aria-hidden="true">${cas ? `<line x1="2" y1="5" x2="24" y2="5" stroke="${rgb(COL.case)}" stroke-width="${w + 2}" stroke-linecap="round"/>` : ""}<line x1="2" y1="5" x2="24" y2="5" stroke="${rgb(COL.line)}" stroke-width="${w}" stroke-linecap="round" ${dash ? 'stroke-dasharray="2 2"' : ""}/></svg>`;
   $("#key").innerHTML = g +
     (S.tide ? `<span class="grp"><span><i class="sw tide"></i>Below high tide in 2100 (under ${D.dry_m.toFixed(2)} m)</span></span>` : "") +
@@ -361,10 +376,11 @@ function hover(key, ev) {
   const tip = fr.tip;
   if (q < 0 || row < 0 || q >= D.nx || row >= D.ny) { tip.style.display = "none"; return; }
   const i = row * D.nx + q, cls = D.classes[fr.cls[i]], p = fr.pop[i] / D.pop_scale, b = fr.bits[i];
-  const name = {water: "Water", open: "Open ground", residential: "Residential", mixed: "Mixed", commercial: "Shops, food, offices", industrial: "Industrial, port, rail", military: "Military", "given back": "Given back: built on today, no one lives here in this picture"}[cls];
+  const name = {water: "Water", open: "Open ground", residential: "Residential", mixed: "Mixed", commercial: "Shops, food, offices", industrial: "Industrial, port, rail", military: "Military", "given back": "Given back, dry ground: orchard. Built on today, no one lives here in this picture", marsh: "Given back, below the 2100 line: marsh. Built on today, no one lives here in this picture"}[cls];
   let h = `<b>${name}</b>`;
   if (p >= 1) h += `${fmt(Math.round(p))} residents in this 100 m square, ${fmt(Math.round(p) * 100)} per km²<br>`;
-  if (cls === "residential" || cls === "mixed") h += `Frequent stop within 500 m: ${b & stopBit() ? "yes" : "no"}<br>Food shop within 500 m: ${b & foodBit() ? "yes" : "no"}<br>`;
+  if (cls === "residential" || cls === "mixed") h += `Frequent stop within 500 m: ${b & stopBit() ? "yes" : "no"}<br>Food shop within 500 m: ${b & foodBit() ? "yes" : "no"}<br>Country 700 m across within half a mile: ${b & 32 ? "yes" : "no"}<br>`;
+  else if (b & 64 && cls !== "water") h += `Country at least 700 m across<br>`;
   if (cls !== "water" && b & 16) h += `Below high tide in 2100`;
   tip.innerHTML = h; tip.style.display = "block";
   const fx = ev.clientX - r.left, fy = ev.clientY - r.top;
@@ -398,6 +414,8 @@ function table() {
   h += row("Residents per km² of lived-in ground", "1,995", fmt(Math.round(s.movers / s.lived_km2_after)), "9,534");
   h += row("Built ground given back (km²)", na, fmt(s.given_back_km2, 1), na);
   h += row("Residents below high tide in 2100", fmt(s.below_dry_people), fmt(s.below_dry_people_after), na);
+  h += row("Within half a mile of country at least 700 m across", pct(s.country.today), pct(s.country.unsprawled), na, "hi");
+  h += row("… of country a mile across (Alexander's)", pct(s.country.today_mile), pct(s.country.unsprawled_mile), na);
   h += g("Around the average resident");
   h += row("Neighbours within 400 m", fmt(T.today_service.neighbours_400m), fmt(U.today_service.neighbours_400m), fmt(B.neighbours_400m), "hi");
   h += row("Nearest food shop, median, today's shops (m)", fmt(T.today_service.food_median_m), fmt(U.today_service.food_median_m), fmt(B.food_median_m));
