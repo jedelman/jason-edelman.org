@@ -1,20 +1,30 @@
-"""Hampton Roads unsprawled: the same people at Barcelona's density, and what it does to the car-free test.
+"""Hampton Roads unsprawled: the same people at four floors, in fingers of city and country, and what it does to the car-free test.
 
 The transform, rule by rule (each one a choice, written down so it can be changed):
 
 1. The same people. Everyone in the Hampton Roads frame moves, except those living on military land.
-2. Barcelona's density. They are spread over 100 m squares with the same distribution of residents per lived square
-   as Barcelona's frame (residential and mixed squares), so the lived ground holds Barcelona's density.
+2. Four floors. Every lived 100 m square holds the same number of people, at most FLOORS_K (285). That's the downtown
+   massing's density (street-smarts /downtown/: 446 people a hectare of city lots at 40 m² of floor each, nearly every
+   block at four floors) over a square's whole ground, streets included (blocks are 0.64 of the land there). Jason,
+   12-08: "I'm aiming for 4 stories max."
 3. Only on ground that's already built on: squares that are homes, mixed or shops today. No field or forest is built
-   over. Bases, yards, ports and industry keep their land, and every job stays where it is.
+   over. Bases, yards, ports and industry keep their land.
 4. Only on ground that stays dry at high tide in 2100: mean elevation (USGS 3DEP, 1 arc-second, NAVD88) at least
    DRY_M. DRY_M is mean higher high water at Sewells Point (NOAA, 1983-2001 epoch: 0.349 m above NAVD88), carried to
    2005 at the gauge's trend (1.9 in/decade, 1927-2025: +0.063 m), plus NOAA's 2022 Intermediate-High rise at Sewells
    Point from 2005 to 2100 (1.69 m), the curve Virginia's Coastal Resilience Master Plan plans by. Storms aren't in it.
-5. Densest where the region is busiest now: squares are ranked by today's residents and jobs (LODES 2024) within
-   about a kilometre (a Gaussian, sigma 600 m), and the densest of Barcelona's squares go to the busiest.
-6. Built ground no one lives on any more is given back: it's counted, and shown, as given back, not as anything in
-   particular (farm, forest, marsh or park would be later choices).
+5. Where the region is busiest now: squares are ranked by today's residents and jobs (LODES 2024) within about a
+   kilometre (a Gaussian, sigma 600 m), and the city goes on the busiest.
+6. Ten minutes from the country (A Pattern Language's CITY COUNTRY FINGERS, bent to the ground; Jason, 12-08: "the
+   reality in the ground always supersedes any kind of rigid metric"): every lived square is within half a mile
+   (HALF_MILE_M) of country at least WIDE_R_CELLS*2 squares across (about half a mile; Alexander asks for a mile, sized
+   to working farms). Country is all the land that isn't city, bases, yards, ports or industry, plus the rivers and
+   the bay (water bodies of 1 km² or more); creeks and ponds under about 400 m count as part of the country around
+   them. Where squares fail, the lowest-lying of them go back first (AGRICULTURAL VALLEYS) and the city is placed again
+   on what's left, until every square passes.
+7. Built ground that isn't city is given back: homes, shops and offices. Their food shops and jobs move to the nearest
+   square of the new city. What the ground becomes is shown in two kinds: dry ground, where Jason would plant oak and
+   pecan (12-08), and ground under the 2100 line, which goes to marsh.
 
 Then the car-free test (a frequent stop and a food shop within 500 m), in steps:
   a. today's service: today's HRT stops and frequencies, and today's mapped food shops;
@@ -24,23 +34,26 @@ Then the car-free test (a frequent stop and a food shop within 500 m), in steps:
      covered (a grocer's siting, which flatters);
   d. both b and c.
 Each step is run on today's map and on the unsprawled one. Five variants (the dry line on NOAA's Intermediate and High
-curves, sigma 0.4 and 1.5 km, ranking by residents alone) are run too, to see how much the rules move the answer.
+curves, sigma 0.4 and 1.5 km, ranking by residents alone, Alexander's full mile of country, no fingers at all, and
+the page's first version: Barcelona's spread of densities with no fingers) are run too, to see how much the rules move
+the answer.
 
 Writes data/output/unsprawl.json (stats) and unsprawl-hr/unsprawl.json (what the page at /upcycle-suburbs/unsprawl-hr/ draws).
 The elevation tiles go in raw/twin/dem/ (USGS 3DEP 1 arc-second; n37w076, n37w077, n38w076, n38w077):
     https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/<tile>/USGS_1_<tile>.tif
 
-    python3 data/scripts/unsprawl.py        # after analyze_twin.py's inputs exist (~30 s)
+    python3 data/scripts/unsprawl.py        # after analyze_twin.py's inputs exist (a few minutes)
 """
 import glob
 import json
+import math
 import os
 
 import numpy as np
 import pandas as pd
 import rasterio
 from rasterio.windows import from_bounds
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import binary_closing, binary_opening, distance_transform_edt, gaussian_filter, label
 from scipy.spatial import cKDTree
 
 import analyze_twin as A
@@ -51,7 +64,11 @@ OUT = os.path.join(HERE, "../output")
 PAGE = os.path.join(HERE, "../../unsprawl-hr/unsprawl.json")         # served at /upcycle-suburbs/unsprawl-hr/
 DRY_M = round(0.349 + 0.063 + 1.69, 2)                                 # 2.10 m NAVD88
 SIGMA_KM = 0.6
-CLASSES = A.CLASSES + ["given back"]
+FLOORS_K = 285.0                                                       # people a 100 m square at four floors
+HALF_MILE_M = 804.7                                                    # ten minutes' walk
+WIDE_R_CELLS = 3.55                                                    # country a 7-square disc fits: about half a mile
+MILE_R_CELLS = 7.55                                                    # Alexander's mile, for comparison
+CLASSES = A.CLASSES + ["given back", "marsh"]                          # given back: dry ground, oak and pecan
 C = {k: i for i, k in enumerate(CLASSES)}
 
 
@@ -185,47 +202,107 @@ def route_km_in_reach(T, pop, km=A.WALK_KM):
     return round(tot, 1)
 
 
-def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True):
-    """Rules 1-6 of the docstring. Returns the new population grid, the new classes and the chosen squares."""
+def disc(r):
+    k = int(math.ceil(r))
+    yy, xx = np.mgrid[-k:k + 1, -k:k + 1]
+    return (xx ** 2 + yy ** 2) <= r * r
+
+
+def country_wide(H, city, wide_r=WIDE_R_CELLS):
+    """Country wide enough to count (rule 6): land that isn't city or kept, plus big water and the creeks inside it,
+    opened with a disc so only pieces the disc fits survive."""
+    c, land = H["c"], H["g"]["land"] >= 0.5
+    keep = np.isin(c, [C["military"], C["industrial"]])
+    water = (c == C["water"]) | ~land
+    lab, _ = label(water)
+    km2 = np.bincount(lab.ravel()) * twin.CELL_KM ** 2
+    km2[0] = 0
+    big = np.isin(lab, np.flatnonzero(km2 >= 1.0))
+    cl = land & ~keep & ~city
+    cl = cl | (water & binary_closing(cl, structure=disc(2.02), border_value=1)) | big
+    return binary_opening(cl, structure=disc(wide_r))
+
+
+def near_country(H, city, wide_r=WIDE_R_CELLS):
+    """Metres from each square to the nearest wide-enough country."""
+    return distance_transform_edt(~country_wide(H, city, wide_r)) * twin.CELL_KM * 1000
+
+
+def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, wide_r=WIDE_R_CELLS, barcelona=False):
+    """Rules 1-7 of the docstring. k=None or barcelona=True: Barcelona's spread instead of four floors; wide_r=None: no
+    fingers. Returns the new population grid, the new classes, the chosen squares and a summary."""
     c, pop, g, elev, J = H["c"], H["pop"], H["g"], H["elev"], H["J"]
-    lived_b = np.isin(B["c"], [C["residential"], C["mixed"]])
-    vals_b = np.sort(B["pop"][lived_b])[::-1]
+    elev0 = np.nan_to_num(elev, nan=-9)
     stay = c == C["military"]
     movers = float(pop[~stay].sum())
-    n_cells = int(round(lived_b.sum() * movers / B["pop"][lived_b].sum()))
-    dens = np.quantile(vals_b, 1 - (np.arange(n_cells) + 0.5) / n_cells)    # Barcelona's curve, densest first
+    if barcelona:                                                       # the page's first version
+        lived_b = np.isin(B["c"], [C["residential"], C["mixed"]])
+        vals_b = np.sort(B["pop"][lived_b])[::-1]
+        n_cells = int(round(lived_b.sum() * movers / B["pop"][lived_b].sum()))
+        dens = np.quantile(vals_b, 1 - (np.arange(n_cells) + 0.5) / n_cells)    # Barcelona's curve, densest first
+    else:
+        n_cells = int(math.ceil(movers / k))
+        dens = np.ones(n_cells)
     dens *= movers / dens.sum()
     built = np.isin(c, [C["residential"], C["mixed"], C["commercial"]]) & (g["land"] >= 0.5)
-    dry = np.nan_to_num(elev, nan=-9) >= dry_m
+    dry = elev0 >= dry_m
     eligible = built & dry
     busy = gaussian_filter(pop + (J if use_jobs else 0), sigma_km / twin.CELL_KM, mode="constant")
-    order = np.argsort(np.where(eligible, busy, -1).ravel(), kind="stable")[::-1][:n_cells]
-    assert eligible.ravel()[order].all(), "not enough dry built ground"
+
+    def place(allowed):
+        order = np.argsort(np.where(allowed, busy, -1).ravel(), kind="stable")[::-1][:n_cells]
+        assert allowed.ravel()[order].all(), "not enough dry built ground"
+        ch = np.zeros(c.shape, bool)
+        ch.ravel()[order] = True
+        return order, ch
+
+    allowed, rounds = eligible.copy(), 0
+    order, chosen = place(allowed)
+    while wide_r:                                                       # rule 6, low ground back first
+        bad = chosen & (near_country(H, chosen, wide_r) > HALF_MILE_M)
+        if not bad.any():
+            break
+        e = np.where(bad, elev0, np.inf)
+        n = min(int(bad.sum()), max(10, int(0.05 * bad.sum())))
+        allowed &= ~(bad & (elev0 <= np.partition(e.ravel(), n - 1)[n - 1]))
+        order, chosen = place(allowed)
+        rounds += 1
     new = np.where(stay, pop, 0.0)
     new.ravel()[order] = dens
-    chosen = np.zeros(c.shape, bool)
-    chosen.ravel()[order] = True
     nc = c.copy()
-    nc[np.isin(c, [C["residential"], C["mixed"]]) & ~chosen] = C["given back"]
+    back = np.isin(c, [C["residential"], C["mixed"]] + ([] if barcelona else [C["commercial"]])) & ~chosen  # v1: shops stay
+    nc[back] = C["given back"]
+    nc[back & ~dry] = C["marsh"]
     nc[chosen] = C["residential"]
+    # rule 7: jobs on ground given back move to the nearest square of the new city
+    Jn = J.copy()
+    src = back & (J > 0) & (not barcelona)
+    if src.any():
+        cy, cx = np.nonzero(chosen)
+        _, i = cKDTree(np.c_[cy, cx]).query(np.c_[np.nonzero(src)])
+        Jn[src] = 0
+        np.add.at(Jn, (cy[i], cx[i]), J[src])
     info = dict(movers=round(movers), stayers=round(float(pop[stay].sum())), n_cells=n_cells, dens_max=float(dens[0]),
                 built_km2=round(float(built.sum()) * 0.01, 1), dry_built_km2=round(float(eligible.sum()) * 0.01, 1),
-                below_dry_people=round(float(pop[~dry].sum())))
-    return new, nc, chosen, info
+                below_dry_people=round(float(pop[~dry].sum())), finger_rounds=rounds,
+                jobs_moved=round(float(J[src].sum())))
+    return new, nc, chosen, info, Jn
 
 
-def steps(pop, H, lived, cap):
+def steps(pop, H, lived, cap, food_xy=None, J=None):
     """The test in four steps for one population grid: today's service; every route frequent; shops following people
-    (today's shops stay, new ones up to `cap` in all); both. Returns stats, near-bits and the new shops."""
-    pts, any_xy, freq_xy, food_xy = H["pts"], H["any_xy"], H["freq_xy"], H["food_xy"]
+    (the shops at food_xy stay, new ones up to `cap` in all); both. Returns stats, near-bits and the new shops."""
+    pts, any_xy, freq_xy = H["pts"], H["any_xy"], H["freq_xy"]
+    food_xy = H["food_xy"] if food_xy is None else food_xy
+    J = H["J"] if J is None else J
     cand = np.flatnonzero(lived.ravel())
     new_i = place_shops(pts[cand], pop.ravel()[cand], food_xy, max(0, cap - len(food_xy)))
     food2 = np.r_[food_xy, pts[cand[new_i]]] if len(new_i) else food_xy
     out = {}
-    out["today_service"], n1 = life(pop, H["X"], H["Y"], any_xy, freq_xy, food_xy, H["J"])
-    out["every_route_frequent"], _ = life(pop, H["X"], H["Y"], any_xy, any_xy, food_xy, H["J"])
-    out["shops_follow"], n3 = life(pop, H["X"], H["Y"], any_xy, freq_xy, food2, H["J"])
-    out["both"], _ = life(pop, H["X"], H["Y"], any_xy, any_xy, food2, H["J"])
+    out["today_service"], n1 = life(pop, H["X"], H["Y"], any_xy, freq_xy, food_xy, J)
+    out["every_route_frequent"], _ = life(pop, H["X"], H["Y"], any_xy, any_xy, food_xy, J)
+    out["shops_follow"], n3 = life(pop, H["X"], H["Y"], any_xy, freq_xy, food2, J)
+    out["both"], _ = life(pop, H["X"], H["Y"], any_xy, any_xy, food2, J)
     out["new_food_shops"] = int(len(new_i))
     bits = (n1["frequent_stop"] * 1 + n1["any_stop"] * 2 + n1["food_shop"] * 4 + n3["food_shop"] * 8).astype(np.uint8)
     return out, bits.reshape(pop.shape), cand[new_i]
@@ -242,14 +319,39 @@ def load_all():
     return H, B
 
 
+def food_after(H, nc, chosen):
+    """Rule 7: today's food shops on ground given back move to the nearest square of the new city."""
+    xy = H["food_xy"]
+    cx, cy = twin.cell_of(xy[:, 0], xy[:, 1])
+    ok = (cx >= 0) & (cx < twin.NX) & (cy >= 0) & (cy < twin.NY)
+    gone = np.zeros(len(xy), bool)
+    gone[ok] = np.isin(nc[cy[ok], cx[ok]], [C["given back"], C["marsh"]])
+    if not gone.any():
+        return xy, 0
+    city = np.flatnonzero(chosen.ravel())
+    _, i = cKDTree(H["pts"][city]).query(xy[gone])
+    out = xy.copy()
+    out[gone] = H["pts"][city[i]]
+    return out, int(gone.sum())
+
+
+def country_share(H, pop, city, wide_r=WIDE_R_CELLS):
+    """Share of residents (outside bases) within half a mile of wide-enough country, with `city` as the city."""
+    w = np.where(H["c"] == C["military"], 0, pop)
+    return round(float(w[near_country(H, city, wide_r) <= HALF_MILE_M].sum() / w.sum()), 3)
+
+
 def main():
     H, B = load_all()
     c, pop = H["c"], H["pop"]
     rate_b = float((B["P"].kind == "food").sum() / B["pop"].sum())
     cap_today = int(round(rate_b * pop.sum()))
     lived_today = np.isin(c, [C["residential"], C["mixed"]])
-    new, nc, chosen, info = transform(H, B)
-    S = dict(dry_m=DRY_M, sigma_km=SIGMA_KM, **info, food_rate_bcn_per_1000=round(rate_b * 1000, 3),
+    built_today = np.isin(c, [C["residential"], C["mixed"], C["commercial"]]) & (H["g"]["land"] >= 0.5)
+    new, nc, chosen, info, Jn = transform(H, B)
+    foodn, food_moved = food_after(H, nc, chosen)
+    S = dict(dry_m=DRY_M, sigma_km=SIGMA_KM, floors_k=FLOORS_K, half_mile_m=HALF_MILE_M, wide_r_cells=WIDE_R_CELLS,
+             **info, food_shops_moved=food_moved, food_rate_bcn_per_1000=round(rate_b * 1000, 3),
              food_shops_today=int(len(H["food_xy"])), food_shop_cap=cap_today)
     S["lived_km2_today"] = round(float(lived_today.sum()) * 0.01, 1)
     S["lived_km2_after"] = round(info["n_cells"] * 0.01, 1)
@@ -258,14 +360,30 @@ def main():
     S["below_dry_people_after"] = round(float(new[np.nan_to_num(H["elev"], nan=-9) < DRY_M].sum()))  # stayers on bases
     S["new_city_km2_lived_today"] = round(float((chosen & lived_today).sum()) * 0.01, 1)
     S["new_city_km2_shops_today"] = round(float((chosen & (c == C["commercial"])).sum()) * 0.01, 1)
+    S["country"] = dict(today=country_share(H, pop, built_today), unsprawled=country_share(H, new, chosen),
+                        today_mile=country_share(H, pop, built_today, MILE_R_CELLS),
+                        unsprawled_mile=country_share(H, new, chosen, MILE_R_CELLS))
     S["today"], bits_t, shops_t = steps(pop, H, lived_today, cap_today)
-    S["unsprawled"], bits_u, shops_u = steps(new, H, chosen, cap_today)
+    S["unsprawled"], bits_u, shops_u = steps(new, H, chosen, cap_today, foodn, Jn)
+    S["jobs_3km_jobs_left_in_place"] = life(new, H["X"], H["Y"], H["any_xy"], H["freq_xy"], foodn, H["J"])[0]["jobs_3km"]
+    for city, key in ((built_today, "t"), (chosen, "u")):               # the ten-minute walk to the country, for the maps
+        wide = country_wide(H, city)
+        near = distance_transform_edt(~wide) * twin.CELL_KM * 1000 <= HALF_MILE_M
+        add = (near * 32 + wide * 64).astype(np.uint8)
+        if key == "t":
+            bits_t = bits_t | add
+        else:
+            bits_u = bits_u | add
     shops_eat = A.grid_count(H["P"], ["food", "eat", "shop"])
     food_today = A.grid_count(H["P"], ["food"])
-    mixed = chosen & ((shops_eat >= 2) | (food_today >= 1))
+    fx, fy = twin.cell_of(foodn[:, 0], foodn[:, 1])
+    okf = (fx >= 0) & (fx < twin.NX) & (fy >= 0) & (fy < twin.NY)
+    food_now = np.zeros(c.shape)
+    np.add.at(food_now, (fy[okf], fx[okf]), 1)
+    mixed = chosen & ((shops_eat >= 2) | (food_now >= 1))
     mixed.ravel()[shops_u] = True
     nc[mixed] = C["mixed"]
-    S["given_back_km2"] = round(float((nc == C["given back"]).sum()) * 0.01, 1)
+    S["given_back_km2"] = round(float(np.isin(nc, [C["given back"], C["marsh"]]).sum()) * 0.01, 1)
     S["classes_after"] = {k: dict(km2=round(float((nc == i).sum()) * 0.01, 1), people=round(float(new[nc == i].sum())))
                           for i, k in enumerate(CLASSES)}
     S["route_km_in_reach"] = dict(today=route_km_in_reach(H["T"], pop), unsprawled=route_km_in_reach(H["T"], new))
@@ -278,16 +396,25 @@ def main():
 
     # how much the answer leans on my choices
     S["sensitivity"] = {}
+    _, _, ch4, _, _ = transform(H, B, wide_r=None)
+    S["four_floors_squares_kept"] = round(float((ch4 & chosen).sum()) / ch4.sum(), 3)
     for name, kw in [("dry: Intermediate curve (1.69 m)", dict(dry_m=round(0.349 + 0.063 + 1.28, 2))),
                      ("dry: High curve (2.57 m)", dict(dry_m=round(0.349 + 0.063 + 2.16, 2))),
                      ("busiest within ~0.4 km", dict(sigma_km=0.4)), ("busiest within ~1.5 km", dict(sigma_km=1.5)),
-                     ("ranked by residents only", dict(use_jobs=False))]:
-        n2, _, ch2, _ = transform(H, B, **kw)
-        st, _, _ = steps(n2, H, ch2, cap_today)
-        S["sensitivity"][name] = {k: st[k]["both"] for k in ("today_service", "every_route_frequent", "shops_follow", "both")}
-        S["sensitivity"][name]["jobs_3km"] = st["today_service"]["jobs_3km"]
-        S["sensitivity"][name]["frequent_stop_today_service"] = st["today_service"]["frequent_stop"]
-        print(name, S["sensitivity"][name], flush=True)
+                     ("ranked by residents only", dict(use_jobs=False)),
+                     ("country a mile wide (Alexander's)", dict(wide_r=MILE_R_CELLS)),
+                     ("four floors, no fingers", dict(wide_r=None)),
+                     ("first version: Barcelona's spread, no fingers", dict(barcelona=True, wide_r=None))]:
+        n2, nc2, ch2, i2, J2 = transform(H, B, **kw)
+        f2, _ = food_after(H, nc2, ch2)
+        st, _, _ = steps(n2, H, ch2, cap_today, f2, J2)
+        r = {k: st[k]["both"] for k in ("today_service", "every_route_frequent", "shops_follow", "both")}
+        r.update(jobs_3km=st["today_service"]["jobs_3km"], frequent_stop_today_service=st["today_service"]["frequent_stop"],
+                 neighbours_400m=st["today_service"]["neighbours_400m"], lived_km2=round(i2["n_cells"] * 0.01, 1),
+                 country=country_share(H, n2, ch2), already_there=round(float(pop[ch2].sum()) / i2["movers"], 3),
+                 kept_of_four_floors=round(float((ch2 & ch4).sum()) / ch4.sum(), 3))
+        S["sensitivity"][name] = r
+        print(name, r, flush=True)
 
     print(json.dumps({k: v for k, v in S.items() if k != "classes_after"}, indent=1))
     os.makedirs(OUT, exist_ok=True)
@@ -311,7 +438,7 @@ def main():
     with open(PAGE, "w") as fh:
         json.dump(page, fh, separators=(",", ":"))
     print(f"page data {os.path.getsize(PAGE) / 1e3:.0f} kB")
-    return dict(S=S, H=H, new=new, nc=nc, bits_t=bits_t, bits_u=bits_u)
+    return dict(S=S, H=H, new=new, nc=nc, chosen=chosen, bits_t=bits_t, bits_u=bits_u)
 
 
 if __name__ == "__main__":
