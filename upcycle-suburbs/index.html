@@ -10,7 +10,7 @@
 <style>
 /* VOICE the front door of a series of research findings; the same graphics desk as its pages
    IDEA eleven studies told as the questions that led from one to the next, including where the opening guess turned; the capstone shown first
-   LAYOUT the aim in Jason's words; the capstone with its two maps; the turn in one paragraph; each study headed by its question, its answer under it; where the code is */
+   LAYOUT the aim in Jason's words; the capstone with its two maps; what it found, ranked by how far each finding moves Jason's test; then the questions in the order they came, with the turn; where the code is */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00a37f,#14a383)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
@@ -39,6 +39,14 @@ ol.path>li.top::before{color:var(--accent)}
 .path .m{font-size:14px;color:var(--mute);margin-top:6px}
 .path p{margin:0;max-width:46em}
 .turn{max-width:44em;margin:0 0 8px}
+.rank-note{max-width:44em;margin:0 0 6px;color:var(--mute)}
+ol.finds{list-style:none;margin:8px 0 0;padding:0;counter-reset:f}
+ol.finds>li{counter-increment:f;display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:0 14px;padding:22px 0;border-top:1px solid var(--rule)}
+ol.finds>li::before{content:counter(f);font-size:28px;font-weight:800;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.finds h3{font-size:clamp(20px,2vw,24px);line-height:1.2;letter-spacing:-.012em;font-weight:800;margin:0 0 8px;max-width:32em;text-wrap:balance}
+.finds p{margin:0;max-width:46em}
+.finds .from{margin-top:8px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){ol.finds>li{grid-template-columns:2.2rem minmax(0,1fr);gap:0 10px}ol.finds>li::before{font-size:22px}}
 .path .more{margin-top:6px;font-size:14px}
 .path .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-left:8px;vertical-align:2px}
 .foot p{max-width:46em}
@@ -66,6 +74,18 @@ ol.path>li.top::before{color:var(--accent)}
 </div></section>
 
 <section class="band"><div class="wrap">
+<h2>What it found, most significant first</h2>
+<p class="rank-note">Ranked by how far each finding moves Jason's test: no household needing a car.</p>
+<ol class="finds">
+<li><div><h3>The first lever is the bus, and it already runs.</h3><p>Of the 1.1 million people in the 44 by 36 km around Norfolk, 57.5% live within 500 m of a stop with a morning bus, and 8.5% live that near one where a route comes every 15 minutes. Run every route Hampton Roads Transit already runs that often, on the stops it already has, and the share within reach of both a frequent stop and a food shop goes from 5.9% to 31.2%, with no new stops or buildings. What it would cost isn't measured.</p><p class="from">From <a href="car-free-hr/">Side by Side</a> and <a href="unsprawl-hr/">Unsprawled</a></p></div></li>
+<li><div><h3>The trip that counts is the trip to work, and here the work is the public's.</h3><p>Going without a car goes with a bus that reaches work, not with a shorter trip or a shop nearby. A fifth of Hampton Roads' jobs are government's, the most of any big metro, and its largest workplaces are bases, yards, terminals and campuses that won't move. None is within 45 minutes by bus for more than 7% of households. A reading: a commute to them is a few decisions, and the public makes them. A fast bus to the shipyards would also serve the neighbourhoods redlined in 1940 out of proportion, since 35% of shipyard workers live in majority-Black block groups.</p><p class="from">From <a href="public-work/">Redlined, and the Work That's Public</a></p></div></li>
+<li><div><h3>Homes closer together go with fewer cars, and the region fits at four floors on ground it has already built.</h3><p>Where homes to the acre double, households own 0.085 fewer cars, in Norfolk's block groups and in the national travel survey alike. Drawn at four floors on built ground that stays dry in 2100, the region's 1.1 million people fit on 39 km² instead of 529, every one of them within half a mile of country, and 516 km² goes back to orchard and marsh. Nine in ten would move, and who decides, who pays and who gets to stay aren't on the page.</p><p class="from">From <a href="cars/">A Car Fewer</a> and <a href="unsprawl-hr/">Unsprawled</a></p></div></li>
+<li><div><h3>The corner shop brings the walk, not the end of the car.</h3><p>Two in three shopping trips under a quarter mile are walked, and lifting Norfolk's ban on shops in single-family districts would put most of 22,000 homes within five minutes of one, with little effect on rents. But a shop near home doesn't go with fewer cars, and it takes about 99 miles a year off a household's driving. For the climate, the case is the homes and the bus. For the street, it's the shop.</p><p class="from">From <a href="climate/">Drive Less, Walk More</a>, <a href="permission/">What Permission Would Buy</a> and <a href="cars/">A Car Fewer</a></p></div></li>
+<li><div><h3>Where the shops are close and no one walks, the street and the ground are why.</h3><p>In Norfolk's postwar subdivisions the shops are twice as far on foot. Around Military Circle they're close, and the walk isn't a walk: seven pedestrians were killed on one mile of North Military Highway from 2016 through 2025. In Ghent you can walk 58 acres without leaving a room; at Military Circle the largest room is 0.9 of an acre, in a sea of parking. A walk needs streets that connect and shops at the end of them; most of Norfolk's homes have one or neither, and each gap has its own repair.</p><p class="from">From <a href="study-1/">What's a Walk Away</a>, <a href="study-2/">The Walk Itself</a>, <a href="study-4/">The Connectedness of Human Spaces</a> and <a href="city/">The Rest of the City</a></p></div></li>
+</ol>
+</div></section>
+
+<section class="band alt"><div class="wrap">
 <h2>The questions, in the order they came</h2>
 <p class="turn">The project grew out of an earlier model of the region's transit, and a line of Jason's about what it found: <q>Shorter trips not faster transit.</q> The first studies measured the short trip: from a home to the nearest shop, along the street, across the ground beside it. The corner shop came out half right. Where shops are near, people walk to them, but a shop near home doesn't go with fewer cars. Homes closer together do, and so does a bus that reaches work. By the ninth study the data pointed the other way from where the project began: a faster bus, not a shorter trip. The last two put the region beside Barcelona, then draw it again.</p>
 <ol class="path">
@@ -83,7 +103,7 @@ ol.path>li.top::before{color:var(--accent)}
 </ol>
 </div></section>
 
-<section class="band alt foot"><div class="wrap">
+<section class="band foot"><div class="wrap">
 <h2>How they were made</h2>
 <p>Each study gives its sources and its methods, and most say outright what their numbers can't show. The code that made every number, with the scripts that fetch its public data, is in this site's repository, in <a href="https://github.com/jedelman/jason-edelman.org/tree/main/upcycle-suburbs"><code>upcycle-suburbs/</code></a>.</p>
 </div></section>
