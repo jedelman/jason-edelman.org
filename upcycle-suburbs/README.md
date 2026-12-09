@@ -643,17 +643,19 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   mapped parking lots (0.47 sq mi) on the new city's squares; 37,478 LODES jobs on ground given back. The model doesn't
   turn offices into homes: offices on the new city's squares keep their jobs, and those on ground given back move.
   Data `unsprawl-hr/ledger.json`; the page draws it as an alluvial in square miles.
-- **Norfolk as one block** (2026-12-09; Jason: "two waffle charts connected by a Sankey diagram ... each waffle chart
-  would be a typical block ... It's an isometric view"). The ledger again, as a hundred lots of 0.55 sq mi each
-  (`lots` in `ledger.json`: each side's totals by largest remainder, then whole lots that keep both sides' totals, by a
-  small linear programme; industry and unmatched roofs as one row). Two waffles stacked, today above and Unsprawled
-  below (Jason: "these guys should be arranged vertically"), each filled column by column from the gap between them, so
-  a kind of ground is a band of columns and each waffle's facing edge is a Sankey axis; the ribbons lie on the ground
-  between them, and the lots that stay are the left columns of both. True isometric can't stack two plates with their
-  edges facing, so the view is axonometric, turned 24 degrees and looking down at 36. Lots: 61 yards, parks and woods, 11 parking, 10 road, 7 home
-  roofs, 3 sidewalk, 3 civic roofs, 2 driveway, 2 shop and office roofs, 1 industry; they become 45 orchard, 10 marsh,
-  6 new-city blocks, 1 new-city street, and 38 stay as they are. It is the whole city gathered by kind, not a typical
-  block: in this model most blocks don't grow denser, they become orchard and the city gathers on a few.
+- **Norfolk's ground, kind by kind** (2026-12-09). Jason first asked for "two waffle charts connected by a Sankey diagram
+  ... each waffle chart would be a typical block ... It's an isometric view"; then "these guys should be arranged
+  vertically"; then "show expansion and contraction per category - so not Sankey but something else. Connect the four
+  corners of the same category to show the change in area with a volume." So: the ledger's square miles on two plates,
+  today above and Unsprawled below. Each kind of ground is a square on each plate, its area in proportion to its square
+  miles, both centred in the kind's own slot, and a glass frustum joins the four corners of one to the four corners of
+  the other, flaring where that ground grows and narrowing where it shrinks. Nine kinds: orchard, yards/parks/woods,
+  marsh, new city blocks, house roofs, other roofs, roads and streets (new city streets join roads), parking,
+  sidewalks and driveways. In square miles, today to Unsprawled: 0 to 24.7, 33.5 to 13.4, 0 to 5.8, 0 to 3.4, 4.1 to
+  0.1, 3.1 to 1.8, 5.7 to 2.2, 5.8 to 3.4, 2.9 to 0.4. The new city's blocks and streets (4.0) take less ground than
+  house roofs do today (4.1). Drawn axonometric (turned 16 degrees, looking down at 36) from `ledger.json` alone. A
+  typical block couldn't show this: in this model most blocks don't grow denser, they become orchard and the city
+  gathers on a few.
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its
