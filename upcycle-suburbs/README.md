@@ -600,6 +600,22 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   15.2, 31.5). Short only of the trip out of town, unsprawled with both: 23.4%. 25,000 jobs within 45 minutes 28% →
   95%; median 13,692 → 68,398. Script `data/reach/unsprawled.py`; data `unsprawl-hr/needs.json`; the waffles are the
   page's section "Transit to what".
+- **Modelled, who moves where and what the ground becomes** (2026-12-09; Jason: "Can we get a Sankey on exactly how
+  many people need to move where to make this happen, and a chord diagram on land use changes?", then "We should also
+  do a waffle chart for land use before and after - the map is so radically different it's hard for people to see
+  what changed"). `data/scripts/unsprawl_moves.py` (needs `pip install pot`): nobody on military land moves; anyone on
+  a square the new city keeps stays, up to what it holds after; everyone else goes where the total distance moved is
+  least (optimal transport on 400 m cells by city, POT's network simplex; Peninsula to Southside by the shorter of the
+  HRBT and the Monitor-Merrimac, located from HRT's routes over the water). Movers 995,189 of 1,111,195 off the bases
+  (median 4.8 km, 90th percentile 13.3 km; 12% under 1 km, 21% over 10 km); two in three stay in their city; 73,391
+  cross the harbour; Virginia Beach +159,162, none of its own leave; the frame's slice of Suffolk is given back. Ties
+  in distance are broken by the solver, so the Peninsula's split between Norfolk and Virginia Beach isn't fixed.
+  Land (km², water left out, 952 of land): homes, shops and offices 555 → homes and shops 39; orchard 448.5, marsh
+  67.4; open land, industry and the bases unchanged (no open land is built on). Norfolk's parking (the City's base
+  map): 15.7 km² of lots, 5.1 given back, 1.3 under the new city, 8.5 on industrial ground and the bases; 3.75 km² of
+  driveways, 3.1 given back. Curb parking isn't counted. Data `unsprawl-hr/moves.json`; the page's waffles and chord
+  are under the maps, the Sankey is the section "Who moves where". Orchard and marsh were re-stepped (green and teal)
+  because the first sage and tan sat 6 apart in ΔE.
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its
@@ -772,6 +788,7 @@ cd data && python3 -I reach/unsprawled.py prep   # every need on both layouts: f
 for k in today unsprawled; do python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/$k.json 4; \
   FREQ=900 python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/${k}15.json 4; done   # ~15 min
 python3 -I reach/unsprawled.py score      # -> unsprawl-hr/needs.json
+pip install pot; python3 scripts/unsprawl_moves.py   # who moves where, what the ground becomes -> unsprawl-hr/moves.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
