@@ -109,11 +109,18 @@ td.na{color:var(--mute)}
 .chord .rib,.sankey .lk{transition:opacity .15s}
 .chord svg.hov .rib:not(.on),.sankey svg.hov .lk:not(.on){opacity:.18}
 .sankey{margin-top:18px;max-width:1040px}
+.ledger{margin-top:34px}
+.ledger figure{margin:14px 0 0;max-width:1040px;position:relative}
+.ledger svg{display:block;width:100%;height:auto;overflow:visible}
+.ledger .lk{transition:opacity .15s}
+.ledger svg.hov .lk:not(.on){opacity:.15}
+.ledger .tip{white-space:normal;width:max-content;max-width:260px}
+.sw.street{background:var(--street)}.sw.same{background:var(--same)}
 svg .lab{font:600 13px/1 "Public Sans",system-ui,sans-serif;fill:var(--ink)}
 svg .val{font:400 12px/1 "Public Sans",system-ui,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
 svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 .sankey .tip,.chord .tip{white-space:normal;width:max-content;max-width:260px}
-:root{--d1:light-dark(#6aabf1,#1b64be);--d2:light-dark(#257de0,#338ced);--d3:light-dark(#1757ac,#6aabf1);--d4:light-dark(#0e3d7e,#b6d5f8)}
+:root{--street:light-dark(#5b626b,#a2a9b1);--same:light-dark(#c9cdd3,#555b63);--d1:light-dark(#6aabf1,#1b64be);--d2:light-dark(#257de0,#338ced);--d3:light-dark(#1757ac,#6aabf1);--d4:light-dark(#0e3d7e,#b6d5f8)}
 .sw.d1{background:var(--d1)}.sw.d2{background:var(--d2)}.sw.d3{background:var(--d3)}.sw.d4{background:var(--d4)}
 .sw.stay{background:repeating-linear-gradient(135deg,var(--cf0) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--cf0)}
 @media(max-width:960px){.land{grid-template-columns:minmax(0,1fr)}}
@@ -165,6 +172,15 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <div class="key" id="land-key"></div>
 <p class="note" id="parking"></p>
 <details><summary>The tables</summary><div class="scroll"><table id="land-tbl"></table><table id="chord-tbl" style="margin-top:18px"></table></div></details>
+<div class="ledger" id="ledger">
+<h3>Norfolk, surface by surface</h3>
+<p>Norfolk's own maps draw every hard surface in the city: each building, the road from curb to curb, each parking lot, driveway and sidewalk. So in Norfolk the change can be counted, not estimated. Left, what Norfolk's ground is today; right, what the model makes of it. Each band is square miles of ground.</p>
+<div class="figs" id="ledger-figs"></div>
+<figure id="ledger-fig"><div class="lbox"></div><div class="tip"></div></figure>
+<div class="key" id="ledger-key"></div>
+<p class="note" id="ledger-note"></p>
+<details><summary>The table</summary><div class="scroll"><table id="ledger-tbl"></table></div></details>
+</div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -875,6 +891,100 @@ main();
   h += row("Nine in ten move less than (km)", na, fmt(M.p90_km, 1), fmt(M.ten.p90_km, 1));
   h += row("Cross the harbour", na, fmt(M.cross_harbour), fmt(M.ten.cross_harbour));
   document.querySelector("#ten-tbl").innerHTML = h + "</tbody>";
+})();
+</script>
+<script>
+// Norfolk, surface by surface: an alluvial of the City's own surfaces into what Unsprawled makes of them (ledger.json,
+// data/scripts/unsprawl_ledger.py). One unit throughout: square miles of ground.
+(async () => {
+  const L = await (await fetch("ledger.json")).json();
+  const $ = q => document.querySelector(q), MI = L.sq_mi;
+  const fmt = (n, d = 0) => n.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+  const mi = km => fmt(km / MI, km / MI < 10 ? 1 : 0);
+  const K = L.km2, I = Object.fromEntries(L.surfaces.map((k, i) => [k, i])), A = Object.fromEntries(L.after.map((k, i) => [k, i]));
+  const row = k => K[I[k]], sum = a => a.reduce((t, x) => t + x, 0);
+  // left: today's surfaces (industry and unmatched roofs folded together); right: what each becomes
+  const LEFT = [["homes", "Roofs: homes", "Home roofs", ["homes"]], ["work", "Roofs: businesses", "Shop roofs", ["work"]],
+    ["civic", "Roofs: schools, churches", "Civic roofs", ["civic"]], ["other", "Roofs: industry, other", "Other roofs", ["industry", "other"]],
+    ["road", "Roads, curb to curb", "Roads", ["road"]], ["parking", "Parking lots", "Parking", ["parking"]],
+    ["driveway", "Driveways", "Driveways", ["driveway"]], ["sidewalk", "Sidewalks", "Sidewalks", ["sidewalk"]],
+    ["unpaved", "Unpaved: yards, parks, woods", "Unpaved", ["unpaved"]]];
+  const RIGHT = [["orchard", "Orchard", "back"], ["marsh", "Marsh", "marsh"], ["blocks", "New city: blocks", "res"],
+    ["streets", "New city: streets", "street"], ["unchanged", "Unchanged: industry, port, bases, open land", "same"]];
+  const RS = {unchanged: "Unchanged"};
+  const V = LEFT.map(([, , , ks]) => RIGHT.map(([r]) => sum(ks.map(k => row(k)[A[r]]))));
+  const lt = V.map(sum), rt = RIGHT.map((_, j) => sum(V.map(r => r[j]))), tot = sum(lt);
+  const paved = ["road", "parking", "driveway", "sidewalk"], back = k => row(k)[A.orchard] + row(k)[A.marsh];
+  const pavedBack = sum(paved.map(back)), C = L.counts, cb = k => C[k][A.orchard] + C[k][A.marsh];
+  const jobsBack = L.jobs_on_squares.orchard + L.jobs_on_squares.marsh;
+
+  $("#ledger-figs").innerHTML = [
+    [`${mi(pavedBack)} sq mi`, `of pavement go back to orchard and marsh: ${mi(back("road"))} of road, ${mi(back("parking"))} of parking, ${mi(back("driveway"))} of driveway and ${mi(back("sidewalk"))} of sidewalk, of the ${fmt(L.paved_km2 / MI, 1)} square miles Norfolk has paved.`],
+    [`${fmt(Math.round(cb("houses") / 100) * 100)} houses`, `stand on ground given back. ${fmt(Math.round(C.houses[A.blocks] / 100) * 100)} stand on the new city's ground.`],
+    [`${fmt(C.parking_lots[A.blocks])} parking lots`, `stand on the new city's ground, ${fmt(row("parking")[A.blocks] / MI * 640)} acres: building sites for its homes and shops.`],
+    [`${fmt(Math.round(jobsBack / 100) * 100)} jobs`, `on ground given back move into the new city, among them those of ${fmt(cb("shops"))} shops and restaurants and ${fmt(cb("offices"))} offices.`],
+  ].map(([b, t]) => `<div class="fig1"><b>${b}</b><span>${t}</span></div>`).join("");
+
+  const fig = $("#ledger-fig"), box = fig.querySelector(".lbox"), tip = fig.querySelector(".tip");
+  function draw() {
+    const W = box.clientWidth || 800, narrow = W < 620;
+    const lw = narrow ? 112 : 228, rw = narrow ? 86 : 214, nw = 12, gap = narrow ? 5 : 7, Hh = narrow ? 470 : 540;
+    const kpx = (Hh - gap * (LEFT.length - 1)) / tot;
+    const x0 = lw, x1 = W - rw - nw;
+    let y = 0;
+    const ln = lt.map(v => { const n = {y, h: v * kpx}; y += v * kpx + gap; return n; });
+    const rgap = (Hh - tot * kpx) / (RIGHT.length - 1);
+    y = 0;
+    const rn = rt.map(v => { const n = {y, h: v * kpx}; y += v * kpx + rgap; return n; });
+    const lo = ln.map(n => n.y), ro = rn.map(n => n.y);
+    let paths = "";
+    LEFT.forEach((l, i) => RIGHT.forEach((r, j) => {
+      const v = V[i][j]; if (v < 0.005) return;
+      const h = v * kpx, ya = lo[i], yb = ro[j]; lo[i] += h; ro[j] += h;
+      const xa = x0 + nw, xb = x1, xm = (xa + xb) / 2;
+      paths += `<path class="lk" data-i="${i}" data-j="${j}" fill="var(--${r[2]})" fill-opacity=".72" d="M${xa},${ya}C${xm},${ya} ${xm},${yb} ${xb},${yb}L${xb},${yb + h}C${xm},${yb + h} ${xm},${ya + h} ${xa},${ya + h}Z"/>`;
+    }));
+    // labels, pushed apart where nodes are thin
+    const place = (ns, min) => { const c = ns.map(n => n.y + n.h / 2); for (let k = 1; k < c.length; k++) c[k] = Math.max(c[k], c[k - 1] + min); return c; };
+    const lc = place(ln, narrow ? 15 : 17), rc = place(rn, narrow ? 28 : 32);
+    let labs = "";
+    LEFT.forEach((l, i) => {
+      labs += `<rect x="${x0}" y="${ln[i].y}" width="${nw}" height="${Math.max(1, ln[i].h)}" fill="var(--ink)" opacity=".75"/>`;
+      labs += `<text class="lab" x="${x0 - 8}" y="${lc[i] + 4}" text-anchor="end">${narrow ? l[2] : l[1]} <tspan class="val">${mi(lt[i])}</tspan></text>`;
+    });
+    RIGHT.forEach((r, j) => {
+      labs += `<rect x="${x1}" y="${rn[j].y}" width="${nw}" height="${Math.max(1, rn[j].h)}" fill="var(--${r[2]})"/>`;
+      const name = narrow ? (RS[r[0]] || r[1].replace("New city: ", "City ")) : r[1];
+      const words = name.split(": ");
+      labs += `<text class="lab" x="${x1 + nw + 8}" y="${rc[j] - 2}">${words.length > 1 && !narrow ? words[0] + ":" : name}</text>`;
+      labs += `<text class="val" x="${x1 + nw + 8}" y="${rc[j] + 13}">${words.length > 1 && !narrow ? words[1] + " · " : ""}${mi(rt[j])} sq mi</text>`;
+    });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh + 4}" role="img" aria-label="Norfolk's ground today, by surface, and what Unsprawled makes of it, in square miles. ${LEFT.map((l, i) => `${l[1]} ${mi(lt[i])}`).join(", ")}. Becomes: ${RIGHT.map((r, j) => `${r[1]} ${mi(rt[j])}`).join(", ")}.">${paths}${labs}</svg>`;
+    const svg = box.querySelector("svg");
+    svg.querySelectorAll(".lk").forEach(p => {
+      p.addEventListener("pointermove", ev => {
+        const i = +p.dataset.i, j = +p.dataset.j, v = V[i][j];
+        svg.classList.add("hov"); svg.querySelectorAll(".lk.on").forEach(q => q.classList.remove("on")); p.classList.add("on");
+        tip.innerHTML = `<b>${LEFT[i][1]} → ${RIGHT[j][1]}</b>${mi(v)} sq mi (${fmt(v, 2)} km²), ${fmt(100 * v / lt[i])}% of the ${LEFT[i][1].toLowerCase()}`;
+        tip.style.display = "block";
+        const r = fig.getBoundingClientRect();
+        tip.style.left = Math.max(0, Math.min(ev.clientX - r.left + 12, r.width - tip.offsetWidth - 4)) + "px";
+        tip.style.top = (ev.clientY - r.top + 14) + "px";
+      });
+      p.addEventListener("pointerleave", () => { svg.classList.remove("hov"); p.classList.remove("on"); tip.style.display = "none"; });
+    });
+  }
+  new ResizeObserver(draw).observe(box);
+  $("#ledger-key").innerHTML = `<span class="grp">${RIGHT.map(r => `<span><i class="sw ${r[2]}"></i>${r[1]}</span>`).join("")}</span>`;
+  $("#ledger-note").innerHTML = `Norfolk here is the ${fmt(L.squares)} squares of the frame nearest a Norfolk census point, water left out: ${mi(L.land_km2)} sq mi. The City's layers: building footprints, road pavement, parking lots, driveways and sidewalk areas; where they overlap, a building counts first, then road, parking, driveway, sidewalk. A roof takes the assessor's use for the parcel under its centre. The model doesn't draw buildings, so this says what the new city stands on, not which buildings it keeps. Counts are properties, by the assessor's use at the parcel's centre; "houses" are single-family homes, attached or not, and buildings of two to four homes. Also on ground given back: ${fmt(cb("worship"))} of Norfolk's places of worship.`;
+  let h = `<thead><tr><th>Today</th>${RIGHT.map(r => `<th>${r[1]}</th>`).join("")}<th>All</th></tr></thead><tbody>`;
+  LEFT.forEach((l, i) => { h += `<tr><td>${l[1]}</td>${V[i].map(v => `<td>${fmt(v / MI, 2)}</td>`).join("")}<td>${fmt(lt[i] / MI, 2)}</td></tr>`; });
+  h += `<tr class="hi"><td>All (square miles)</td>${rt.map(v => `<td>${fmt(v / MI, 2)}</td>`).join("")}<td>${fmt(tot / MI, 2)}</td></tr>`;
+  h += `<tr class="g"><td colspan="${RIGHT.length + 2}">Counts</td></tr>`;
+  const cr = (lab, k) => `<tr><td>${lab}</td>${RIGHT.map(r => `<td>${r[0] === "streets" ? "" : fmt(C[k][A[r[0]]])}</td>`).join("")}<td>${fmt(sum(C[k]))}</td></tr>`;
+  h += cr("Houses", "houses") + cr("Shops and restaurants", "shops") + cr("Offices", "offices") + cr("Places of worship", "worship") + cr("Parking lots", "parking_lots");
+  h += `<tr><td>Jobs (LODES 2024)</td>${RIGHT.map(r => `<td>${r[0] === "streets" ? "" : fmt(L.jobs_on_squares[r[0]])}</td>`).join("")}<td>${fmt(sum(Object.values(L.jobs_on_squares)))}</td></tr>`;
+  $("#ledger-tbl").innerHTML = h + "</tbody>";
 })();
 </script>
 </body>

@@ -631,6 +631,18 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   include stations, offices, rivers and parks, so the comparison understates Tokyo's residential density by an
   unmeasured amount. `unsprawl.py` writes the `ten` grids and `stats.ten_floors`; `reach/unsprawled.py` scores the
   states `ten` and `ten15`; `unsprawl_moves.py` writes `ten` into moves.json.
+- **Modelled, Norfolk surface by surface: the ledger** (2026-12-09; Jason: "I'd love to show the change in a single
+  diagram - X square miles of pavement become park, X office buildings become residences, X parking lots become new
+  businesses"). `data/scripts/unsprawl_ledger.py` draws the City's layers (building footprints, curb-to-curb road
+  pavement, parking lots, driveways, sidewalk areas) onto a 5 m raster aligned with the model's squares, roofs by the
+  assessor's use for the parcel under their centre, and crosses them with each square's after class (four floors).
+  Norfolk's squares, water left out: 55.2 sq mi; 14.5 paved, 7.3 roofs. 7.6 sq mi of pavement go back to orchard and
+  marsh (road 3.5, parking 1.9, driveway 1.2, sidewalk 0.9); 0.6 sq mi of road stays street in the new city. Counts
+  (assessor, parcel centre): 45,696 houses (single-family, attached, 2-4 units) on ground given back, 6,078 on the new
+  city's; 541 shops and restaurants, 143 offices and 213 places of worship on ground given back; 1,284 of the City's
+  mapped parking lots (0.47 sq mi) on the new city's squares; 37,478 LODES jobs on ground given back. The model doesn't
+  turn offices into homes: offices on the new city's squares keep their jobs, and those on ground given back move.
+  Data `unsprawl-hr/ledger.json`; the page draws it as an alluvial in square miles.
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its
