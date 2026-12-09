@@ -160,6 +160,113 @@
   "today": 837.0,
   "unsprawled": 327.0
  },
+ "ten_floors": {
+  "movers": 1111317,
+  "stayers": 27500,
+  "n_cells": 1446,
+  "dens_max": 768.5453827528273,
+  "built_km2": 549.9,
+  "dry_built_km2": 486.0,
+  "below_dry_people": 99220,
+  "finger_rounds": 33,
+  "jobs_moved": 218154,
+  "food_shops_moved": 517,
+  "lived_km2_after": 14.5,
+  "residents_already_in_new_city": 0.036,
+  "below_dry_people_after": 1004,
+  "new_city_km2_lived_today": 11.0,
+  "new_city_km2_shops_today": 3.4,
+  "country": {
+   "unsprawled": 1.0,
+   "unsprawled_mile": 0.277
+  },
+  "unsprawled": {
+   "today_service": {
+    "frequent_stop": 0.318,
+    "any_stop": 0.861,
+    "food_shop": 0.86,
+    "both": 0.285,
+    "any_stop_and_food": 0.783,
+    "neighbours_400m": 20662,
+    "food_median_m": 224,
+    "jobs_3km": 48809
+   },
+   "every_route_frequent": {
+    "frequent_stop": 0.861,
+    "any_stop": 0.861,
+    "food_shop": 0.86,
+    "both": 0.783,
+    "any_stop_and_food": 0.783,
+    "neighbours_400m": 20662,
+    "food_median_m": 224,
+    "jobs_3km": 48809
+   },
+   "shops_follow": {
+    "frequent_stop": 0.318,
+    "any_stop": 0.861,
+    "food_shop": 0.979,
+    "both": 0.318,
+    "any_stop_and_food": 0.855,
+    "neighbours_400m": 20662,
+    "food_median_m": 200,
+    "jobs_3km": 48809
+   },
+   "both": {
+    "frequent_stop": 0.861,
+    "any_stop": 0.861,
+    "food_shop": 0.979,
+    "both": 0.855,
+    "any_stop_and_food": 0.855,
+    "neighbours_400m": 20662,
+    "food_median_m": 200,
+    "jobs_3km": 48809
+   },
+   "new_food_shops": 17
+  },
+  "given_back_km2": 540.6,
+  "classes_after": {
+   "water": {
+    "km2": 632.1,
+    "people": 0
+   },
+   "open": {
+    "km2": 246.0,
+    "people": 0
+   },
+   "residential": {
+    "km2": 11.7,
+    "people": 899198
+   },
+   "mixed": {
+    "km2": 2.8,
+    "people": 212119
+   },
+   "commercial": {
+    "km2": 0.0,
+    "people": 0
+   },
+   "industrial": {
+    "km2": 88.0,
+    "people": 0
+   },
+   "military": {
+    "km2": 62.9,
+    "people": 27500
+   },
+   "given back": {
+    "km2": 473.1,
+    "people": 0
+   },
+   "marsh": {
+    "km2": 67.5,
+    "people": 0
+   }
+  },
+  "route_km_in_reach": 221.1,
+  "floors_k": 769,
+  "squares_in_four_floor_city": 0.813,
+  "four_floor_squares_kept": 0.302
+ },
  "norfolk_land_km2": 138.0,
  "barcelona": {
   "frequent_stop": 0.698,

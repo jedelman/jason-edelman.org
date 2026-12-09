@@ -590,6 +590,59 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   77.9%, 17.5%, 30,239; sigma 0.4 km 81.2%, 19.3%, 28,394; sigma 1.5 km 69.8%, 12.8%, 45,125; residents alone 70.0%,
   7.3%, 28,452; Alexander's mile 72.5%, 10.6%, 17,732 (keeps 12% of the four-floor city); four floors with no fingers
   81.5%, 20.8%, 37,558 (79.5% within half a mile of country); the first version 82.0%, 20.2%, 33,724.
+- **Modelled, every need** (2026-12-09; Jason: "Unsprawl should incorporate needs - we should have a proportional
+  visualization (maybe a waffle chart) showing how the number of people whose needs are met by the layout changes").
+  The reach measure (`data/reach/reach.py`: the weakest of eight needs, each at its hour, door to door on foot and by
+  HRT) on both layouts inside the frame, people in 400 m cells, needs on ground given back moved to the nearest square
+  of the new city as the model moves its food shops and jobs; play is a park or the country (open land half a mile
+  across, less the water) within ten minutes' walk of the 100 m square. Every need: today 3.7%, every route every 15
+  minutes 12.3%, unsprawled with today's buses 26.6%, both 49.7% (without the country counting as play: 3.7, 12.3,
+  15.2, 31.5). Short only of the trip out of town, unsprawled with both: 23.4%. 25,000 jobs within 45 minutes 28% →
+  95%; median 13,692 → 68,398. Script `data/reach/unsprawled.py`; data `unsprawl-hr/needs.json`; the waffles are the
+  page's section "Transit to what".
+- **Modelled, who moves where and what the ground becomes** (2026-12-09; Jason: "Can we get a Sankey on exactly how
+  many people need to move where to make this happen, and a chord diagram on land use changes?", then "We should also
+  do a waffle chart for land use before and after - the map is so radically different it's hard for people to see
+  what changed"). `data/scripts/unsprawl_moves.py` (needs `pip install pot`): nobody on military land moves; anyone on
+  a square the new city keeps stays, up to what it holds after; everyone else goes where the total distance moved is
+  least (optimal transport on 400 m cells by city, POT's network simplex; Peninsula to Southside by the shorter of the
+  HRBT and the Monitor-Merrimac, located from HRT's routes over the water). Movers 995,189 of 1,111,195 off the bases
+  (median 4.8 km, 90th percentile 13.3 km; 12% under 1 km, 21% over 10 km); two in three stay in their city; 73,391
+  cross the harbour; Virginia Beach +159,162, none of its own leave; the frame's slice of Suffolk is given back. Ties
+  in distance are broken by the solver, so the Peninsula's split between Norfolk and Virginia Beach isn't fixed.
+  Land (km², water left out, 952 of land): homes, shops and offices 555 → homes and shops 39; orchard 448.5, marsh
+  67.4; open land, industry and the bases unchanged (no open land is built on). Norfolk's parking (the City's base
+  map): 15.7 km² of lots, 5.1 given back, 1.3 under the new city, 8.5 on industrial ground and the bases; 3.75 km² of
+  driveways, 3.1 given back. Curb parking isn't counted. Data `unsprawl-hr/moves.json`; the page's waffles and chord
+  are under the maps, the Sankey is the section "Who moves where". Orchard and marsh were re-stepped (green and teal)
+  because the first sage and tan sat 6 apart in ΔE.
+- **Modelled, ten floors** (2026-12-09; Jason: "Let's throw in a tokyo density simulation - up to 10 stories, same
+  parameters otherwise"). The whole layout again at FLOORS_K10 = 769 a square, every other rule unchanged: the first
+  downtown massing's rules (street-smarts 6cc8b09) hold 973,323 at ten floors against 360,805 at four on the same lots,
+  and 285 x 2.698 = 769. Four floors against ten: lived ground 39.0 → 14.5 km²; given back 516.0 → 540.6 km² (of 549.9
+  built); neighbours within 400 m 8,443 → 20,662; jobs within 3 km 31,652 → 48,809; every need, today's buses 26.6% →
+  53.6%, every route every 15 minutes 49.7% → 62.4% (all but the trip out of town 73.1% → 81.0%); car-free test with
+  today's buses 18.6% → 28.5%, both steps 79.0% → 85.5%; a park or the country within ten minutes' walk 91.8% → 88.0%;
+  HRT route-km within reach 327 → 221; movers 995,189 → 1,072,003 (already on the new city's squares 10.7% → 3.6%),
+  median 4.8 → 4.6 km, 90th percentile 13.3 → 10.5 km, across the harbour 73,391 → 54,305. 81% of the ten-floor
+  city's squares are in the four-floor city. Tokyo, 1 January 2025 (TMG resident register and ward areas, as tabled by
+  Toshima City, `city.toshima.lg.jp/documents/51117/1-4-r6.pdf`): 23 wards 9,730,015 on 627.51 km² (15,506 a km²),
+  Toshima 294,644 on 13.01 km² (22,648). Lived ground here: 28,495 a km² at four floors, 76,643 at ten. Ward areas
+  include stations, offices, rivers and parks, so the comparison understates Tokyo's residential density by an
+  unmeasured amount. `unsprawl.py` writes the `ten` grids and `stats.ten_floors`; `reach/unsprawled.py` scores the
+  states `ten` and `ten15`; `unsprawl_moves.py` writes `ten` into moves.json.
+- **Modelled, Norfolk surface by surface: the ledger** (2026-12-09; Jason: "I'd love to show the change in a single
+  diagram - X square miles of pavement become park, X office buildings become residences, X parking lots become new
+  businesses"). `data/scripts/unsprawl_ledger.py` draws the City's layers (building footprints, curb-to-curb road
+  pavement, parking lots, driveways, sidewalk areas) onto a 5 m raster aligned with the model's squares, roofs by the
+  assessor's use for the parcel under their centre, and crosses them with each square's after class (four floors).
+  Norfolk's squares, water left out: 55.2 sq mi; 14.5 paved, 7.3 roofs. 7.6 sq mi of pavement go back to orchard and
+  marsh (road 3.5, parking 1.9, driveway 1.2, sidewalk 0.9); 0.6 sq mi of road stays street in the new city. Counts
+  (assessor, parcel centre): 45,696 houses (single-family, attached, 2-4 units) on ground given back, 6,078 on the new
+  city's; 541 shops and restaurants, 143 offices and 213 places of worship on ground given back; 1,284 of the City's
+  mapped parking lots (0.47 sq mi) on the new city's squares; 37,478 LODES jobs on ground given back. The model doesn't
+  turn offices into homes: offices on the new city's squares keep their jobs, and those on ground given back move.
+  Data `unsprawl-hr/ledger.json`; the page draws it as an alluvial in square miles.
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its
@@ -627,6 +680,66 @@ Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/`, ser
   out by a ranking); jobs and HRT's routes stay put; straight lines; high tide, not storms (Virginia's CRMP puts the
   1-in-100-year flood near Norfolk at 7.8 ft NAVD88 in 2020); Barcelona's spread of density is GHS-POP's inside the
   city; LODES has no uniformed military.
+
+## Reach: transit to what? (2026-12-09, page: `reach/`)
+
+Jason, 2026-12-09: "transit _to what_? Food groceries school work play travel church.... Can we score these? Seems
+like we've gone beyond walk score". Then: "What if we built the measure and compared Norfolk to other cities?"
+
+Walk Score adds amenities up; this takes the minimum. A person (a block group's people) passes only if every need is
+in reach, on foot or by transit, at the hour it's used, so the weakest need decides. Script: `data/reach/reach.py`
+(router rules as `transit/access.py`: walk 1.34 m/s, x1.3 detour, 800 m to a stop, 400 m transfers, 60 s change,
+3 transfers; each window has three departures 20 minutes apart and a trip's time is their median). Scorer:
+`data/reach/score.py`; map coverage: `data/reach/coverage.py`; frequency: `data/reach/frequent.py`. The page's data is packed by
+`data/reach/page.py` into `reach/reach.json`. Jason, 2026-12-09: "Reach gets its own page. This is less of a series and
+more of a web of insights?"
+
+| Need | Counts as | Within | When |
+|---|---|---|---|
+| Work | jobs (LODES 2024, all jobs at the work block group) | 25,000 within 45 min (10,000 and 50,000 shown) | weekday 7:30 |
+| Groceries | a supermarket (OSM `shop=supermarket`) | 20 min | weekday 17:30 |
+| Pharmacy | OSM `amenity` or `healthcare=pharmacy` | 20 min | weekday 12:00 |
+| Clinic | OSM hospital or clinic | 45 min | weekday 12:00 |
+| Library | OSM `amenity=library` | 30 min | Saturday 11:00 |
+| Worship | OSM `amenity=place_of_worship` | 30 min | Sunday 9:00 |
+| Travel | an airport with airline service, Amtrak, or an intercity bus station | 60 min | weekday 12:00 |
+| Park | the edge of an OSM `leisure=park` | 10 min on foot | any |
+
+Child care is measured (20 min, weekday 7:30) but left out of the minimum: OSM holds 6 of Norfolk's 58 child-care
+establishments with payroll, 5 of Richmond's 27, 34 of Baltimore's 131, 107 of Philadelphia's 770. School is left out because the yellow bus
+already carries it, everywhere compared.
+
+- **Modelled, share of people passing every need** (work at 25,000; at 10,000 / 50,000 in brackets): Norfolk 12.8%
+  (16.0 / 7.9); Richmond 35.1% (37.6 / 32.3); Baltimore 73.2% (73.2 / 71.6); Philadelphia 81.5% (81.5 / 80.6);
+  Hampton Roads' six cities 3.4%.
+  Norfolk with every route every 15 minutes (`FREQ=900`): 21.4%.
+- **Modelled, medians** (minutes; jobs within 45 min): Norfolk grocery 19, pharmacy 22, library 22, worship 6,
+  travel 47, park 9; 23,580 jobs. Richmond 14, 17, 17, 6, 37, 8; 95,630 jobs. Baltimore 12, 12, 13, 4, 37, 4;
+  233,569 jobs. Philadelphia 10, 10, 11, 4, 33, 4; 473,753 jobs. Norfolk every 15 minutes: 59,107 jobs.
+- **What fails.** In Norfolk, 42% of people fail three needs or more (Richmond 30%, Baltimore 1%, Philadelphia 2%).
+  Worship fails one block group each in Richmond and Philadelphia, none in Norfolk or Baltimore. With every route frequent, work passes for 76% of Norfolk instead of 48%, and of the people
+  then one need short, 86% are short of a park or a pharmacy, which a bus can't bring closer.
+- **Measured, frequency.** People within 400 m of a stop served every 15 minutes at midday: Norfolk 10%, Richmond 43%,
+  Baltimore 76%, Philadelphia 83%.
+- **Checked, the churches.** 2020 US Religion Census (ARDA county reports): Norfolk 271 congregations, Richmond 300,
+  Baltimore 725, Philadelphia 1,312. County Business Patterns 2022, establishments with payroll, congregations to child care: Norfolk 168
+  to 58, Richmond 194 to 27, Baltimore 406 to 131, Philadelphia 661 to 770.
+- **Map coverage** (OSM inside the city / CBP establishments): pharmacies Norfolk 16/27, Richmond 16/24, Baltimore
+  64/106, Philadelphia 111/372, and none of the pharmacy counters inside supermarkets, which CBP counts as grocery; supermarkets 24/36,
+  37/55, 67/237, 148/670 (CBP's grocery code includes small grocers); worship against the Religion Census 190/271, 196/300,
+  793/725, 1,167/1,312. Coverage is similar enough across Norfolk, Richmond and Baltimore to compare them, not to read
+  any one share as exact; Philadelphia's pharmacies are mapped at half their rate, so its pharmacy share is if anything
+  low.
+- Limits: block-group centroids, not homes; straight-line walks with a 1.3 detour; one weekday in December 2026; fares
+  ignored (GRTC is fare-free); Arlington left out because WMATA's current feed needs a key and the open copy is from
+  2024, before its bus redesign; destinations are fetched within 0.25 degrees of the city, so the six-city row
+  undercounts what the far edges of Chesapeake and Virginia Beach reach.
+- Inputs, in `data/raw/reach/` (not committed): GTFS from GRTC (ridegrtc.com), MTA Maryland (bus, light rail, metro,
+  MARC), SEPTA and PATCO, each current for 9-13 December 2026; HRT's is `raw/gtfs/feed`. Census 2020 block-group
+  population centroids; LODES 2024 workplace files for VA, MD, PA and NJ; OSM through an Overpass mirror
+  (`fetch_dest.py`, resumable); CBP 2022 county file; 2022 county boundaries. To rerun from `data/`:
+  `python3 -I reach/reach.py reach/cities/<city>.json output/reach_<city>.json`, then
+  `python3 -I reach/score.py output/reach_*.json`; for the page, `python3 -I reach/page.py` (writes `../reach/reach.json`).
 
 ## Data
 
@@ -698,6 +811,11 @@ curl -O https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current
                                           #   n37w077, n38w076, n38w077, into raw/twin/dem/ (USGS 3DEP 1")
 python3 data/scripts/unsprawl.py          # the same people at four floors, in fingers, the test in steps (~1 min):
                                           #   unsprawl.json, unsprawl-hr/unsprawl.json
+cd data && python3 -I reach/unsprawled.py prep   # every need on both layouts: four configs in output/reach_u/
+for k in today unsprawled; do python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/$k.json 4; \
+  FREQ=900 python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/${k}15.json 4; done   # ~15 min
+python3 -I reach/unsprawled.py score      # -> unsprawl-hr/needs.json
+pip install pot; python3 scripts/unsprawl_moves.py   # who moves where, what the ground becomes -> unsprawl-hr/moves.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

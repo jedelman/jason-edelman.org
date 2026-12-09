@@ -1,0 +1,255 @@
+{
+ "rule": {
+  "grocery": 20,
+  "pharmacy": 20,
+  "clinic": 45,
+  "library": 30,
+  "worship": 30,
+  "travel": 60
+ },
+ "jobs": 25000,
+ "names": {
+  "grocery": "groceries",
+  "pharmacy": "a pharmacy",
+  "clinic": "a clinic or hospital",
+  "library": "a library",
+  "worship": "a congregation",
+  "travel": "an airport, station or intercity bus",
+  "park": "a park or the country",
+  "work": "25,000 jobs within 45 minutes"
+ },
+ "meta": {
+  "moved": {
+   "grocery": 119,
+   "pharmacy": 60,
+   "clinic": 65,
+   "library": 37,
+   "worship": 648,
+   "childcare": 51,
+   "school": 181
+  },
+  "jobs_moved": 184196,
+  "agg_m": 400,
+  "play_m": 618,
+  "ten_moved": {
+   "grocery": 132,
+   "pharmacy": 66,
+   "clinic": 71,
+   "library": 38,
+   "worship": 680,
+   "childcare": 56,
+   "school": 187
+  },
+  "ten_jobs_moved": 218154,
+  "today": {
+   "origins": 5341,
+   "people": 1138775,
+   "jobs_in_frame": 508433,
+   "play": 0.6073
+  },
+  "unsprawled": {
+   "origins": 743,
+   "people": 1138809,
+   "jobs_in_frame": 508433,
+   "play": 0.9182
+  },
+  "ten": {
+   "origins": 444,
+   "people": 1138806,
+   "jobs_in_frame": 508433,
+   "play": 0.8801
+  }
+ },
+ "states": {
+  "today": {
+   "layout": "today",
+   "every15": false,
+   "people": 1138775,
+   "all": 0.0371,
+   "cats": {
+    "met": 0.0371,
+    "travel": 0.0081,
+    "one": 0.0862,
+    "more": 0.8685
+   },
+   "all_park_only": 0.0371,
+   "need": {
+    "grocery": 0.5707,
+    "pharmacy": 0.3731,
+    "clinic": 0.8868,
+    "library": 0.5367,
+    "worship": 0.9825,
+    "travel": 0.3724,
+    "work": 0.282,
+    "park": 0.6073
+   },
+   "only": {
+    "park": 0.03,
+    "pharmacy": 0.024,
+    "work": 0.0148,
+    "grocery": 0.0121,
+    "travel": 0.0081,
+    "library": 0.0053
+   },
+   "jobs45_median": 13692
+  },
+  "today15": {
+   "layout": "today",
+   "every15": true,
+   "people": 1138775,
+   "all": 0.1234,
+   "cats": {
+    "met": 0.1234,
+    "travel": 0.0575,
+    "one": 0.2163,
+    "more": 0.6028
+   },
+   "all_park_only": 0.1233,
+   "need": {
+    "grocery": 0.6785,
+    "pharmacy": 0.4801,
+    "clinic": 0.9384,
+    "library": 0.728,
+    "worship": 0.9845,
+    "travel": 0.5509,
+    "work": 0.6168,
+    "park": 0.6073
+   },
+   "only": {
+    "park": 0.0943,
+    "pharmacy": 0.0871,
+    "travel": 0.0575,
+    "grocery": 0.0137,
+    "library": 0.0136,
+    "work": 0.0076
+   },
+   "jobs45_median": 37492
+  },
+  "unsprawled": {
+   "layout": "unsprawled",
+   "every15": false,
+   "people": 1138809,
+   "all": 0.2656,
+   "cats": {
+    "met": 0.2656,
+    "travel": 0.1892,
+    "one": 0.0929,
+    "more": 0.4524
+   },
+   "all_park_only": 0.1515,
+   "need": {
+    "grocery": 0.8771,
+    "pharmacy": 0.8187,
+    "clinic": 0.9651,
+    "library": 0.7986,
+    "worship": 0.9915,
+    "travel": 0.4367,
+    "work": 0.6848,
+    "park": 0.9182
+   },
+   "only": {
+    "travel": 0.1892,
+    "park": 0.0268,
+    "grocery": 0.0228,
+    "work": 0.0158,
+    "pharmacy": 0.0142,
+    "library": 0.0103,
+    "clinic": 0.003
+   },
+   "jobs45_median": 35994
+  },
+  "unsprawled15": {
+   "layout": "unsprawled",
+   "every15": true,
+   "people": 1138809,
+   "all": 0.4968,
+   "cats": {
+    "met": 0.4968,
+    "travel": 0.234,
+    "one": 0.1139,
+    "more": 0.1553
+   },
+   "all_park_only": 0.3151,
+   "need": {
+    "grocery": 0.9434,
+    "pharmacy": 0.8758,
+    "clinic": 0.9893,
+    "library": 0.916,
+    "worship": 0.992,
+    "travel": 0.6607,
+    "work": 0.9457,
+    "park": 0.9182
+   },
+   "only": {
+    "travel": 0.234,
+    "park": 0.0465,
+    "pharmacy": 0.045,
+    "grocery": 0.017,
+    "library": 0.0046,
+    "work": 0.0008
+   },
+   "jobs45_median": 68398
+  },
+  "ten": {
+   "layout": "ten",
+   "every15": false,
+   "people": 1138806,
+   "all": 0.5356,
+   "cats": {
+    "met": 0.5356,
+    "travel": 0.2538,
+    "one": 0.1275,
+    "more": 0.0831
+   },
+   "all_park_only": 0.3487,
+   "need": {
+    "grocery": 0.9511,
+    "pharmacy": 0.9352,
+    "clinic": 0.9897,
+    "library": 0.9776,
+    "worship": 0.9925,
+    "travel": 0.6746,
+    "work": 0.9622,
+    "park": 0.8801
+   },
+   "only": {
+    "travel": 0.2538,
+    "park": 0.0783,
+    "grocery": 0.025,
+    "pharmacy": 0.0209,
+    "work": 0.0034
+   },
+   "jobs45_median": 60220
+  },
+  "ten15": {
+   "layout": "ten",
+   "every15": true,
+   "people": 1138806,
+   "all": 0.6243,
+   "cats": {
+    "met": 0.6243,
+    "travel": 0.1856,
+    "one": 0.134,
+    "more": 0.0562
+   },
+   "all_park_only": 0.3867,
+   "need": {
+    "grocery": 0.9606,
+    "pharmacy": 0.9408,
+    "clinic": 0.9916,
+    "library": 0.9822,
+    "worship": 0.9928,
+    "travel": 0.7681,
+    "work": 0.9832,
+    "park": 0.8801
+   },
+   "only": {
+    "travel": 0.1856,
+    "park": 0.0871,
+    "pharmacy": 0.024,
+    "grocery": 0.0229
+   },
+   "jobs45_median": 90663
+  }
+ }
+}

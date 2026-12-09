@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE the front door of a series of research findings; the same graphics desk as its pages
-   IDEA eleven studies, one question, in the order they were made; the capstone shown first
-   LAYOUT the aim in Jason's words; the capstone with its two maps; the studies as a numbered path; where the code is */
+   IDEA eleven studies told as the questions that led from one to the next, including where the opening guess turned; the capstone shown first
+   LAYOUT the aim in Jason's words; the capstone with its two maps; what it found, ranked by how far each finding moves Jason's test; then the questions in the order they came, with the turn; where the code is */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00a37f,#14a383)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
@@ -34,9 +34,19 @@ ol.path{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
 ol.path>li{counter-increment:s;display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:0 14px;padding:20px 0;border-top:1px solid var(--rule)}
 ol.path>li::before{content:counter(s);font-size:28px;font-weight:800;line-height:1.1;color:var(--mute);font-variant-numeric:tabular-nums}
 ol.path>li.top::before{color:var(--accent)}
-.path .t{font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
-.path .m{display:block;font-size:13px;color:var(--mute);margin:2px 0 6px}
+.path .q{font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px;max-width:34em;text-wrap:balance}
+.path .t{font-weight:600}
+.path .m{font-size:14px;color:var(--mute);margin-top:6px}
 .path p{margin:0;max-width:46em}
+.turn{max-width:44em;margin:0 0 8px}
+.rank-note{max-width:44em;margin:0 0 6px;color:var(--mute)}
+ol.finds{list-style:none;margin:8px 0 0;padding:0;counter-reset:f}
+ol.finds>li{counter-increment:f;display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:0 14px;padding:22px 0;border-top:1px solid var(--rule)}
+ol.finds>li::before{content:counter(f);font-size:28px;font-weight:800;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.finds h3{font-size:clamp(20px,2vw,24px);line-height:1.2;letter-spacing:-.012em;font-weight:800;margin:0 0 8px;max-width:32em;text-wrap:balance}
+.finds p{margin:0;max-width:46em}
+.finds .from{margin-top:8px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){ol.finds>li{grid-template-columns:2.2rem minmax(0,1fr);gap:0 10px}ol.finds>li::before{font-size:22px}}
 .path .more{margin-top:6px;font-size:14px}
 .path .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-left:8px;vertical-align:2px}
 .foot p{max-width:46em}
@@ -47,7 +57,7 @@ ol.path>li.top::before{color:var(--accent)}
 <section class="band"><div class="wrap">
 <p class="note"><a href="/">Jason Edelman</a> with Claude · December 2026</p>
 <h1>Upcycle the Suburbs</h1>
-<p class="lede">Jason set out to study <q>turning subdevelopments into high density walkable neighborhoods</q>, and by dense he meant <q>Jane Jacobs' <q>dense mixture of uses</q> not just to housing density</q>. These are the eleven studies that came of it, in Norfolk and across Hampton Roads. They start with the walk from a home to the nearest shop. They end with the whole region drawn again at four floors, in fingers of city and country, and put to his test of car-free living: <q>Car free means no household needing one.</q></p>
+<p class="lede">Jason set out to study <q>turning subdevelopments into high density walkable neighborhoods</q>. By dense he meant Jane Jacobs' <q>dense mixture of uses</q>, not housing alone. These are the eleven studies that came of it, in Norfolk and across Hampton Roads. They start with the walk from a home to the nearest shop. They end with the whole region drawn again at four floors, in fingers of city and country, and put to his test of car-free living: <q>Car free means no household needing one.</q></p>
 </div></section>
 
 <section class="band alt"><div class="wrap">
@@ -61,26 +71,45 @@ ol.path>li.top::before{color:var(--accent)}
 <span class="go">Read it →</span>
 </a>
 <p class="pair">It answers <a href="car-free-hr/">Side by Side</a>, which draws Hampton Roads and Barcelona the same size: 5.9% of Hampton Roads residents live within 500 m of both a frequent stop and a food shop, against 65.6% in Barcelona.</p>
+<p class="kicker" style="margin-top:36px">The measure that joins them</p>
+<a class="cap" href="reach/">
+<p class="claim" style="margin-top:0">Transit to What?: eight things a week asks for, each at the hour it's used, and the weakest one decides. 13% of Norfolk reaches all eight without a car. Richmond, a city the same size, 35%.</p>
+<span class="go">Read it →</span>
+</a>
+<p class="pair">It's where the other studies meet: the work trip from <a href="public-work/">Redlined</a>, the walk to a shop from <a href="study-1/">What's a Walk Away</a>, the frequent stop from <a href="car-free-hr/">Side by Side</a>, set beside Richmond, Baltimore and Philadelphia.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
-<h2>The studies, in the order they were made</h2>
-<ol class="path">
-<li><div><a class="t" href="study-1/">What's a Walk Away</a><span class="m">Norfolk · 3 December 2026</span><p>In Norfolk's postwar subdivisions, the shops are twice as far on foot.</p></div></li>
-<li><div><a class="t" href="study-2/">The Walk Itself</a><span class="m">Norfolk · 3 December 2026</span><p>Around Military Circle, the shops are close. The walk to them isn't a walk.</p></div></li>
-<li><div><a class="t" href="study-3/">Two Maps of Norfolk</a><span class="m">Norfolk · 3 December 2026</span><p>Postwar streets put half the nearby jobs out of a walk. Who walks to work follows the jobs a walk away, except downtown.</p></div></li>
-<li><div><a class="t" href="study-4/">The Connectedness of Human Spaces</a><span class="m">Norfolk · 4 December 2026</span><p>In Ghent you can walk 58 acres without leaving a room. At Military Circle the largest room is 0.9 of an acre, in a sea of parking.</p><p class="more">With it: <a href="study-4/rooms-3d.html">Walk Into a Room</a>, the same corners in three dimensions, and <a href="study-4/surfaces.html">What the Laser Saw</a>, their ground surfaces from LiDAR.</p></div></li>
-<li><div><a class="t" href="city/">The Rest of the City</a><span class="m">Norfolk · 6 December 2026</span><p>A walk needs streets that connect and shops at the end of them. Most of Norfolk's homes have one or neither, and each gap has its own repair.</p></div></li>
-<li><div><a class="t" href="permission/">What Permission Would Buy</a><span class="m">Norfolk · 6 December 2026</span><p>Shops on the corners would put most of 22,000 homes within a five-minute walk of one. What they'd do to rents is small, and Norfolk's own sales can't tell it from zero.</p></div></li>
-<li><div><a class="t" href="climate/">Drive Less, Walk More</a><span class="m">Norfolk · 7 December 2026</span><p>Where more people live near a shop, households walk more of their shopping: about 99 fewer miles of driving a year for a household a Norfolk corner shop would reach. A car fewer is about 6,100 miles, and the shops don't shed it.</p></div></li>
-<li><div><a class="t" href="cars/">A Car Fewer</a><span class="m">Norfolk · 7 December 2026</span><p>In Norfolk, a shop within a walk doesn't go with fewer cars. More homes to the acre and more jobs within reach do. A car a household can drop is worth about 6,100 miles, 2.5 tonnes of CO₂ and $6,500 a year.</p></div></li>
-<li><div><a class="t" href="public-work/">Redlined, and the Work That's Public</a><span class="m">Hampton Roads · 7 December 2026</span><p>The blocks graded hazardous in 1940 are the blocks without cars today. Going without a car goes with a fast bus to work, not a shorter trip or a nearby shop. And in no other big metro is so much of the work the public's.</p></div></li>
-<li><div><a class="t" href="car-free-hr/">Side by Side: Hampton Roads and Barcelona</a><span class="m">Hampton Roads and Barcelona · 7 December 2026</span><p>The same building footprint, nearly four times the people, and eleven times the share who can walk to a frequent stop and a food shop.</p></div></li>
-<li class="top"><div><a class="t" href="unsprawl-hr/">Hampton Roads, Unsprawled</a><span class="tag">Capstone</span><span class="m">Hampton Roads · 7 December 2026, redrawn 8 December</span><p>The same people at four floors, every one of them within ten minutes of the country: nearly four Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 79%.</p></div></li>
+<h2>What it found, most significant first</h2>
+<p class="rank-note">Ranked by how far each finding moves Jason's test: no household needing a car.</p>
+<ol class="finds">
+<li><div><h3>The first lever is the bus, and it already runs.</h3><p>Of the 1.1 million people in the 44 by 36 km around Norfolk, 57.5% live within 500 m of a stop with a morning bus, and 8.5% live that near one where a route comes every 15 minutes. Run every route Hampton Roads Transit already runs that often, on the stops it already has, and the share within reach of both a frequent stop and a food shop goes from 5.9% to 31.2%, with no new stops or buildings. What it would cost isn't measured.</p><p class="from">From <a href="car-free-hr/">Side by Side</a>, <a href="unsprawl-hr/">Unsprawled</a> and <a href="reach/">Transit to What?</a></p></div></li>
+<li><div><h3>The trip that counts is the trip to work, and here the work is the public's.</h3><p>Going without a car goes with a bus that reaches work, not with a shorter trip or a shop nearby. A fifth of Hampton Roads' jobs are government's, the most of any big metro, and its largest workplaces are bases, yards, terminals and campuses that won't move. None is within 45 minutes by bus for more than 7% of households. A reading: a commute to them is a few decisions, and the public makes them. A fast bus to the shipyards would also serve the neighbourhoods redlined in 1940 out of proportion, since 35% of shipyard workers live in majority-Black block groups.</p><p class="from">From <a href="public-work/">Redlined, and the Work That's Public</a></p></div></li>
+<li><div><h3>Homes closer together go with fewer cars, and the region fits at four floors on ground it has already built.</h3><p>Where homes to the acre double, households own 0.085 fewer cars, in Norfolk's block groups and in the national travel survey alike. Drawn at four floors on built ground that stays dry in 2100, the region's 1.1 million people fit on 39 km² instead of 529, every one of them within half a mile of country, and 516 km² goes back to orchard and marsh. Nine in ten would move, and who decides, who pays and who gets to stay aren't on the page.</p><p class="from">From <a href="cars/">A Car Fewer</a> and <a href="unsprawl-hr/">Unsprawled</a></p></div></li>
+<li><div><h3>The corner shop brings the walk, not the end of the car.</h3><p>Two in three shopping trips under a quarter mile are walked, and lifting Norfolk's ban on shops in single-family districts would put most of 22,000 homes within five minutes of one, with little effect on rents. But a shop near home doesn't go with fewer cars, and it takes about 99 miles a year off a household's driving. For the climate, the case is the homes and the bus. For the street, it's the shop.</p><p class="from">From <a href="climate/">Drive Less, Walk More</a>, <a href="permission/">What Permission Would Buy</a> and <a href="cars/">A Car Fewer</a></p></div></li>
+<li><div><h3>Where the shops are close and no one walks, the street and the ground are why.</h3><p>In Norfolk's postwar subdivisions the shops are twice as far on foot. Around Military Circle they're close, and the walk isn't a walk: seven pedestrians were killed on one mile of North Military Highway from 2016 through 2025. In Ghent you can walk 58 acres without leaving a room; at Military Circle the largest room is 0.9 of an acre, in a sea of parking. A walk needs streets that connect and shops at the end of them; most of Norfolk's homes have one or neither, and each gap has its own repair.</p><p class="from">From <a href="study-1/">What's a Walk Away</a>, <a href="study-2/">The Walk Itself</a>, <a href="study-4/">The Connectedness of Human Spaces</a> and <a href="city/">The Rest of the City</a></p></div></li>
 </ol>
 </div></section>
 
-<section class="band alt foot"><div class="wrap">
+<section class="band alt"><div class="wrap">
+<h2>The questions, in the order they came</h2>
+<p class="turn">The project grew out of an earlier model of the region's transit, and a line of Jason's about what it found: <q>Shorter trips not faster transit.</q> The first studies measured the short trip: from a home to the nearest shop, along the street, across the ground beside it. The corner shop came out half right. Where shops are near, people walk to them, but a shop near home doesn't go with fewer cars. Homes closer together do, and so does a bus that reaches work. By the ninth study the data pointed the other way from where the project began: a faster bus, not a shorter trip. The last two put the region beside Barcelona, then draw it again.</p>
+<ol class="path">
+<li><div><p class="q">How far is the walk from a home to the nearest shop?</p><p>In Norfolk's postwar subdivisions, the shops are twice as far on foot.</p><p class="m"><a class="t" href="study-1/">What's a Walk Away</a> · Norfolk · 3 December 2026</p></div></li>
+<li><div><p class="q">And what is the walk itself like?</p><p>Around Military Circle, the shops are close. The walk to them isn't a walk.</p><p class="m"><a class="t" href="study-2/">The Walk Itself</a> · Norfolk · 3 December 2026</p></div></li>
+<li><div><p class="q">Do the streets explain who walks?</p><p>Postwar streets put half the nearby jobs out of a walk. Who walks to work follows the jobs a walk away, except downtown.</p><p class="m"><a class="t" href="study-3/">Two Maps of Norfolk</a> · Norfolk · 3 December 2026</p></div></li>
+<li><div><p class="q">What about the ground between the buildings, where people stand?</p><p>In Ghent you can walk 58 acres without leaving a room. At Military Circle the largest room is 0.9 of an acre, in a sea of parking.</p><p class="m"><a class="t" href="study-4/">The Connectedness of Human Spaces</a> · Norfolk · 4 December 2026</p><p class="more">With it: <a href="study-4/rooms-3d.html">Walk Into a Room</a>, the same corners in three dimensions, and <a href="study-4/surfaces.html">What the Laser Saw</a>, their ground surfaces from LiDAR.</p></div></li>
+<li><div><p class="q">What does it come to across the whole city?</p><p>A walk needs streets that connect and shops at the end of them. Most of Norfolk's homes have one or neither, and each gap has its own repair.</p><p class="m"><a class="t" href="city/">The Rest of the City</a> · Norfolk · 6 December 2026</p></div></li>
+<li><div><p class="q">What would allowing corner shops bring?</p><p>Shops on the corners would put most of 22,000 homes within a five-minute walk of one. What they'd do to rents is small, and Norfolk's own sales can't tell it from zero.</p><p class="m"><a class="t" href="permission/">What Permission Would Buy</a> · Norfolk · 6 December 2026</p></div></li>
+<li><div><p class="q">Would those shops mean less driving?</p><p>Where more people live near a shop, households walk more of their shopping: about 99 fewer miles of driving a year for a household a Norfolk corner shop would reach. A car fewer is about 6,100 miles, and the shops don't shed it.</p><p class="m"><a class="t" href="climate/">Drive Less, Walk More</a> · Norfolk · 7 December 2026</p></div></li>
+<li><div><p class="q">Then what does take a car off the road?</p><p>In Norfolk, a shop within a walk doesn't go with fewer cars. More homes to the acre and more jobs within reach do. A car a household can drop is worth about 6,100 miles, 2.5 tonnes of CO₂ and $6,500 a year.</p><p class="m"><a class="t" href="cars/">A Car Fewer</a> · Norfolk · 7 December 2026</p></div></li>
+<li><div><p class="q">Where do households already live without a car, and why there?</p><p>The blocks graded hazardous in 1940 are the blocks without cars today. Going without a car goes with a fast bus to work, not a shorter trip or a nearby shop. And in no other big metro is so much of the work the public's.</p><p class="m"><a class="t" href="public-work/">Redlined, and the Work That's Public</a> · Hampton Roads · 7 December 2026</p></div></li>
+<li><div><p class="q">How close does Hampton Roads come to car-free living, beside Barcelona?</p><p>Hampton Roads and Barcelona: the same building footprint, nearly four times the people, and eleven times the share who can walk to a frequent stop and a food shop.</p><p class="m"><a class="t" href="car-free-hr/">Side by Side: Hampton Roads and Barcelona</a> · Hampton Roads and Barcelona · 7 December 2026</p></div></li>
+<li class="top"><div><p class="q">Jason: <q>what would life be like if we unsprawled</q></p><p>The same people at four floors, every one of them within ten minutes of the country: nearly four Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 79%.</p><p class="m"><a class="t" href="unsprawl-hr/">Hampton Roads, Unsprawled</a><span class="tag">Capstone</span> · Hampton Roads · 7 December 2026, redrawn 8 December</p></div></li>
+</ol>
+</div></section>
+
+<section class="band foot"><div class="wrap">
 <h2>How they were made</h2>
 <p>Each study gives its sources and its methods, and most say outright what their numbers can't show. The code that made every number, with the scripts that fetch its public data, is in this site's repository, in <a href="https://github.com/jedelman/jason-edelman.org/tree/main/upcycle-suburbs"><code>upcycle-suburbs/</code></a>.</p>
 </div></section>
