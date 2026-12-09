@@ -894,6 +894,35 @@ Norfolk, measured:
   so with levelized charges a renter in the new city comes out ahead from the first year, and from mid-2054 pays no
   charge for the building at all. Straight-line, the first tenants pay more than they save.
 
+### The climate fund: equity swaps, bond-capitalized (2026-12-09)
+
+Jason: "Yes, exactly. Equity swaps are the move. I would consider this a climate fund, and it can be bond capitalized -
+a generational fund to transition to a sustainable city. The window can close by fund allocation - it's not going to
+last forever. Trustee charges should be amortized but only if it's an equity swap."
+
+How the model reads it (`climate_fund` in `flows.json`):
+- **Uses:** the new city's land first, then equity swaps on all ground given back, below the 2100 line too: the
+  building's balance and the land's location value, both falling to zero over the term, plus the land at farmland
+  value. A swap happens when a household moves, and moves are paced by new homes (2,645 a year in Norfolk), so the
+  order is a queue, not a race.
+- **Amortized trustee charges for swappers only.** An owner who swaps is paid back the building's balance like a
+  mortgage, 8.1% of its value a year over the term at the market's return. An owner who doesn't swap stays under
+  ordinary rules and carries their own depreciation and risk.
+- **Source:** a ground charge on the trust's ground, paid by every household there as they arrive. The car saving is
+  never charged. Bonds are issued as swaps come in, through mid-2054, each for 30 years, so the charge runs until about
+  2084 and then ends.
+
+Norfolk, present values at the public's real rate:
+- The fund needs $8.6B: $1.3B for the new city's land, $5.9B for swaps on the orchard ground and $1.4B below the 2100
+  line. Taking the ground below the 2100 line first (done by mid-2031) costs $0.24B more than first come.
+- Repaying it takes a level charge of $4,160 a year per household on the trust's ground. That is 11% more than the land
+  rent the market would charge there ($7.8B over the same years), but residents keep the car saving, which the market
+  would also take. Against the market's whole take ($12.4B), the fund charges 70%, and the charge ends when the last
+  bond is repaid.
+- If the fund were smaller than the need, the window would close early, because the land comes first and early swaps
+  cost the most: at half the need it closes in 2032, at three quarters in 2037, at 90% in 2043.
+- If everyone swapped at once at today's value, it would cost $20.3B. That is why a swap comes with a move.
+
 ## Data
 
 ```

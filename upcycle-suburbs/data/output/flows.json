@@ -28,6 +28,10 @@
   "term_start": {
    "value": 2027,
    "why": "First year of the term, for dates. Not chosen by Jason."
+  },
+  "fund_bond_years": {
+   "value": 30,
+   "why": "Jason, 2026-12-09: a climate fund, \"bond capitalized - a generational fund to transition to a sustainable city.\" Bonds are issued as swaps come in, through the end of the term, and each runs 30 years, so the fund's ground charges are counted until the last bond is repaid."
   }
  },
  "loop": {
@@ -1231,5 +1235,39 @@
    "land_share_of_value": 0.2655158248526806
   },
   "car_saving_share_of_value": 0.01581442437673993
+ },
+ "climate_fund": {
+  "uses": {
+   "new_city_land": 1297731000.0,
+   "swaps": {
+    "orchard": 5920594241.585053,
+    "marsh": 1372537994.238717
+   },
+   "total": 8590863235.82377
+  },
+  "horizon_years": 57.5,
+  "capacity_if_charging_market_land_rent": 7767708897.426305,
+  "market_land_take_with_car_saving": 12352543119.882576,
+  "fund_share_of_market_take": 0.695473244047695,
+  "charge_per_household_a_year": 4163.905121047412,
+  "market_land_rent_per_household_after": 3592.2939528241736,
+  "car_saving_per_household": 2222.2230960947777,
+  "households_on_trust_ground": {
+   "today": 14777,
+   "after": 119929.55096289338
+  },
+  "window_closes_if_fund_is_share_of_need": {
+   "50%": 2032.165,
+   "75%": 2037.735,
+   "90%": 2043.285
+  },
+  "queue": {
+   "first_come": 7293132235.8237705,
+   "below_2100_line_first": 7529563957.492693,
+   "below_2100_line_done_by": 2031.572433086345
+  },
+  "everyone_at_once_full_value": 20337095800.0,
+  "amortized_trustee_charge_share_of_building": 0.08059897013931672,
+  "note": "Present values at the public's real rate. Swaps come in evenly over the term. The charge is level in real terms and paid by every household on the trust's ground as they arrive."
  }
 }

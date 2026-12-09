@@ -70,6 +70,9 @@ ASSUME = {
     "term_years": (27.5, "Jason, 2026-12-09: \"Buildings are on a 27.5 year depreciation schedule so that should be our"
                    " transition period.\" The IRS recovery period for residential rental property (Publication 527)."),
     "term_start": (2027, "First year of the term, for dates. Not chosen by Jason."),
+    "fund_bond_years": (30, "Jason, 2026-12-09: a climate fund, \"bond capitalized - a generational fund to transition to a"
+                        " sustainable city.\" Bonds are issued as swaps come in, through the end of the term, and each"
+                        " runs 30 years, so the fund's ground charges are counted until the last bond is repaid."),
 }
 
 
@@ -565,6 +568,67 @@ def main():
         "car_saving_share_of_value": car_saving / v_unit,
     }
 
+    # ---- the climate fund (Jason, 2026-12-09): "Equity swaps are the move. I would consider this a climate fund, and it
+    # can be bond capitalized - a generational fund to transition to a sustainable city. The window can close by fund
+    # allocation - it's not going to last forever. Trustee charges should be amortized but only if it's an equity swap."
+    # Uses: the new city's land first, then equity swaps everywhere on ground given back, below the 2100 line too
+    # (building balance and location value on the same falling schedule, plus farmland). Source: a ground charge on the
+    # trust's ground, the land rent the market would charge there less the car saving, which residents keep.
+    swaps = {a: cost(g, True) for a, g in gr.items()}
+    need = city_land_all + sum(swaps.values())
+    H = T + ASSUME["fund_bond_years"][0]                              # last bond issued at the term's end, repaid 30 years on
+    tt = np.linspace(0, H, 6001)[:-1] + H / 12000
+    dt = H / len(tt)
+    ramp = np.minimum(tt / T, 1.0)
+    disc = np.exp(-d_real * tt)
+    rent_mkt = (city_land_all + gb_land * ramp) * y                   # market land rent on the trust's ground, no car saving
+    on_trust_today = city_units
+    on_trust_after = hh_after_n - ba["unchanged"]["units"]
+    hh_trust = on_trust_today + (on_trust_after - on_trust_today) * ramp
+    capacity = float((rent_mkt * disc).sum() * dt)                    # what charging market land rent would carry
+    hh_years_pv = float((hh_trust * disc).sum() * dt)
+    charge = need / hh_years_pv                                       # level real charge per household that repays the fund
+    mkt_rent_after_hh = (city_land_all + gb_land) * y / on_trust_after
+    # the window: swaps come in evenly over the term; if the fund were smaller than the need, when would it run out?
+    ts2 = np.linspace(0, T, 2751)[:-1] + T / 5500
+    per_year = sum(((g["value"] - g["farmland"]) * (1 - ts2 / T) + g["farmland"]) * np.exp(-d_real * ts2) / len(ts2)
+                   for g in gr.values())
+    cum = city_land_all + np.cumsum(per_year)
+    window = {f"{int(fr * 100)}%": float(t0 + ts2[min(np.searchsorted(cum, fr * need), len(ts2) - 1)])
+              for fr in (0.5, 0.75, 0.9)}
+    # the queue: a swap happens when a household moves, and moves are paced by new homes (even homes a year). Either
+    # first come, from both grounds alike, or the ground below the 2100 line first.
+    units = {a: g["units"] for a, g in gr.items()}
+    per_unit = {a: ((g["value"] - g["farmland"]) / g["units"], g["farmland"] / g["units"]) for a, g in gr.items()}
+    def queue_cost(order):
+        total_u = sum(units.values()); start = 0.0; c = 0.0
+        for a in order:
+            span = T * units[a] / total_u
+            tq = np.linspace(start, start + span, 1001)[:-1] + span / 2000
+            vf, f = per_unit[a]
+            c += float(((vf * (1 - tq / T) + f) * np.exp(-d_real * tq)).sum() * units[a] / len(tq))
+            start += span
+        return c
+    queue = {"first_come": sum(swaps.values()), "below_2100_line_first": queue_cost(["marsh", "orchard"]),
+             "below_2100_line_done_by": t0 + T * units["marsh"] / sum(units.values())}
+    fund = {
+        "uses": {"new_city_land": city_land_all, "swaps": swaps, "total": need},
+        "horizon_years": H,
+        "capacity_if_charging_market_land_rent": capacity,
+        "market_land_take_with_car_saving": capacity + car_saving * hh_years_pv,
+        "fund_share_of_market_take": need / (capacity + car_saving * hh_years_pv),
+        "charge_per_household_a_year": charge,
+        "market_land_rent_per_household_after": mkt_rent_after_hh,
+        "car_saving_per_household": car_saving,
+        "households_on_trust_ground": {"today": on_trust_today, "after": on_trust_after},
+        "window_closes_if_fund_is_share_of_need": window,  # years
+        "queue": queue,
+        "everyone_at_once_full_value": city_land_all + sum(g["value"] for g in gr.values()),
+        "amortized_trustee_charge_share_of_building": levelized(y),
+        "note": "Present values at the public's real rate. Swaps come in evenly over the term. The charge is level in"
+                " real terms and paid by every household on the trust's ground as they arrive.",
+    }
+
     # ---- government
     pw = lambda key: sum(A[c].get(key, 0) for c in A)
     streets_spend = pw("Exhibit C4 - City: Maintenance of Highways, Streets, Bridges, and Sidewalks")
@@ -608,7 +672,7 @@ def main():
         "farmland_acre": farmland_acre, "norfolk_given_back_km2": given_km2, "classes": classes,
         "buildings_left": buildings, "paths": paths, "paths_at_market_yield": paths_at_market_yield,
         "paths_note": paths_note, "homes_share_of_new_city_land": homes_share_city_land, "government": government,
-        "stewards": stewards, "trustee": trustee,
+        "stewards": stewards, "trustee": trustee, "climate_fund": fund,
     }
     json.dump(out, open(OUT, "w"), indent=1, default=float)
     report(out)
@@ -670,6 +734,7 @@ def report(o):
     print("GOV", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in g.items()})
     print("STEWARDS", o["stewards"])
     print("TRUSTEE", json.dumps(o["trustee"], indent=1, default=float))
+    print("CLIMATE FUND", json.dumps(o["climate_fund"], indent=1, default=float))
 
 
 if __name__ == "__main__":
