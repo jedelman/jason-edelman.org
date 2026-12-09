@@ -2,10 +2,10 @@
 (4+ departures, weekday 12:00-13:00, any route). Usage: python3 -I reach/frequent.py CITY_JSON [...]"""
 import csv, json, sys, os, datetime, collections, math
 def dist(a,b): return math.hypot((a[0]-b[0])*111195,(a[1]-b[1])*111195*math.cos(math.radians((a[0]+b[0])/2)))
-for cf in sys.argv[1:]:
+def share(cf):
     C=json.load(open(cf)); D=datetime.date.fromisoformat(C['dates']['weekday']); ymd=D.strftime('%Y%m%d'); wd=D.strftime('%A').lower()
     pts=[]
-    for name,d in C['feeds'].items():
+    for name,d in C["feeds"].items():
         rd=lambda f:list(csv.DictReader(open(f"{d}/{f}",encoding='utf-8-sig'))) if os.path.exists(f"{d}/{f}") else []
         act=set(r['service_id'] for r in rd('calendar.txt') if r[wd]=='1' and r['start_date']<=ymd<=r['end_date'])
         for r in rd('calendar_dates.txt'):
@@ -25,4 +25,7 @@ for cf in sys.argv[1:]:
                 o=(float(r['LATITUDE']),float(r['LONGITUDE'])); w=int(r['POPULATION']); tot+=w
                 gx,gy=int(o[0]*200),int(o[1]*200)
                 if any(dist(o,p)<=400 for dx in (-1,0,1) for dy in (-2,-1,0,1,2) for p in grid[(gx+dx,gy+dy)]): ok+=w
-    print(f"{C['name']}: {100*ok/tot:.0f}% of people within 400 m of a stop served every 15 min at midday ({len(pts)} such stops)")
+    return C['name'],ok/tot,len(pts)
+if __name__=='__main__':
+    for cf in sys.argv[1:]:
+        n,sh,k=share(cf); print(f"{n}: {100*sh:.0f}% of people within 400 m of a stop served every 15 min at midday ({k} such stops)")

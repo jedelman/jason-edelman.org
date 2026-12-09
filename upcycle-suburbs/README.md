@@ -628,7 +628,7 @@ Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/`, ser
   1-in-100-year flood near Norfolk at 7.8 ft NAVD88 in 2020); Barcelona's spread of density is GHS-POP's inside the
   city; LODES has no uniformed military.
 
-## Reach: transit to what? (draft, 2026-12-09, no page)
+## Reach: transit to what? (2026-12-09, page: `reach/`)
 
 Jason, 2026-12-09: "transit _to what_? Food groceries school work play travel church.... Can we score these? Seems
 like we've gone beyond walk score". Then: "What if we built the measure and compared Norfolk to other cities?"
@@ -637,7 +637,9 @@ Walk Score adds amenities up; this takes the minimum. A person (a block group's 
 in reach, on foot or by transit, at the hour it's used, so the weakest need decides. Script: `data/reach/reach.py`
 (router rules as `transit/access.py`: walk 1.34 m/s, x1.3 detour, 800 m to a stop, 400 m transfers, 60 s change,
 3 transfers; each window has three departures 20 minutes apart and a trip's time is their median). Scorer:
-`data/reach/score.py`; map coverage: `data/reach/coverage.py`; frequency: `data/reach/frequent.py`.
+`data/reach/score.py`; map coverage: `data/reach/coverage.py`; frequency: `data/reach/frequent.py`. The page's data is packed by
+`data/reach/page.py` into `reach/reach.json`. Jason, 2026-12-09: "Reach gets its own page. This is less of a series and
+more of a web of insights?"
 
 | Need | Counts as | Within | When |
 |---|---|---|---|
@@ -662,7 +664,7 @@ already carries it, everywhere compared.
   travel 47, park 9; 23,580 jobs. Richmond 14, 17, 17, 6, 37, 8; 95,630 jobs. Baltimore 12, 12, 13, 4, 37, 4;
   233,569 jobs. Philadelphia 10, 10, 11, 4, 33, 4; 473,753 jobs. Norfolk every 15 minutes: 59,107 jobs.
 - **What fails.** In Norfolk, 42% of people fail three needs or more (Richmond 30%, Baltimore 1%, Philadelphia 2%).
-  Worship fails no one in the four cities. With every route frequent, work passes for 76% of Norfolk instead of 48%, and of the people
+  Worship fails one block group each in Richmond and Philadelphia, none in Norfolk or Baltimore. With every route frequent, work passes for 76% of Norfolk instead of 48%, and of the people
   then one need short, 86% are short of a park or a pharmacy, which a bus can't bring closer.
 - **Measured, frequency.** People within 400 m of a stop served every 15 minutes at midday: Norfolk 10%, Richmond 43%,
   Baltimore 76%, Philadelphia 83%.
@@ -684,7 +686,7 @@ already carries it, everywhere compared.
   population centroids; LODES 2024 workplace files for VA, MD, PA and NJ; OSM through an Overpass mirror
   (`fetch_dest.py`, resumable); CBP 2022 county file; 2022 county boundaries. To rerun from `data/`:
   `python3 -I reach/reach.py reach/cities/<city>.json output/reach_<city>.json`, then
-  `python3 -I reach/score.py output/reach_*.json`.
+  `python3 -I reach/score.py output/reach_*.json`; for the page, `python3 -I reach/page.py` (writes `../reach/reach.json`).
 
 ## Data
 
