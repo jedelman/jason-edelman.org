@@ -70,6 +70,8 @@ ASSUME = {
     "term_years": (27.5, "Jason, 2026-12-09: \"Buildings are on a 27.5 year depreciation schedule so that should be our"
                    " transition period.\" The IRS recovery period for residential rental property (Publication 527)."),
     "term_start": (2027, "First year of the term, for dates. Not chosen by Jason."),
+    "queue": ("first come", "Jason, 2026-12-09: \"Let's go first come first served - we know that's how it will work"
+              " out anyway.\" Swaps come with moves, paced by new homes, from both grounds alike."),
     "fund_bond_years": (30, "Jason, 2026-12-09: a climate fund, \"bond capitalized - a generational fund to transition to a"
                         " sustainable city.\" Bonds are issued as swaps come in, through the end of the term, and each"
                         " runs 30 years, so the fund's ground charges are counted until the last bond is repaid."),
@@ -86,10 +88,10 @@ def fred(series):
     return d.dropna().set_index("date").v
 
 
-def bea(table):
+def bea(table, cities=None):
     d = pd.read_csv(os.path.join(RAW, "bea", f"{table}_VA.csv"), dtype=str, encoding="latin-1")
     d["GeoFIPS"] = d.GeoFIPS.str.strip().str.strip('"').str.strip()
-    d = d[d.GeoFIPS.isin(CITIES)]
+    d = d[d.GeoFIPS.isin(cities or CITIES)]
     d["v"] = pd.to_numeric(d[YEAR], errors="coerce") * 1000          # thousands of dollars
     d["LineCode"] = pd.to_numeric(d.LineCode, errors="coerce")
     return d
@@ -659,6 +661,97 @@ def main():
                                           government["street_spend_freed"]],
                     "given_back_frame_acres": given_frame_km2 / ACRE_KM2}
 
+    # ---- Norfolk's loop, for the figure: today, and a year after the move under the market and the climate fund.
+    # Pay goes to residents in proportion to how much of the pay earned in Norfolk Norfolk's residents earn (BEA's
+    # residence adjustment); the rest goes to people living outside the city. Flows the data doesn't measure (imports,
+    # business to business, saving) aren't drawn.
+    nor = {"51710": "Norfolk"}
+    c4n, c5n = bea("CAINC4", nor), bea("CAINC5N", nor)
+    earn_n = bea_sum(c4n, 35)[0]; resid_n = bea_sum(c4n, 42)[0]
+    r_res = (earn_n + resid_n) / earn_n
+    fed_pay_n = bea_sum(c5n, 2001)[0] + bea_sum(c5n, 2002)[0]
+    sl_pay_n = bea_sum(c5n, 2010)[0]
+    private_n = earn_n - fed_pay_n - sl_pay_n
+    pi_n = bea_sum(c4n, 10)[0]
+    irs_n = pd.read_csv(os.path.join(RAW, "irs22.csv"), dtype=str, encoding="latin-1")
+    irs_n = irs_n[(irs_n.STATEFIPS == "51") & (irs_n.COUNTYFIPS.str.zfill(3) == "710")]
+    usa_n = {k: sum(r.get("aggregated_amount") or 0 for r in
+                    json.load(open(os.path.join(RAW, f"usa_{k}.json")))["results"] if r.get("shape_code") == "51710")
+             for k in ("contracts",)}
+    An = A["Norfolk"]
+    cars_n = hh["Norfolk"]["cars_owner"] + hh["Norfolk"]["cars_renter"]
+    car_spend_n = cars_n * per_car
+    car_pay = dollar["cars"]["pay_per_dollar"]
+    land_rent_n = nf["all"]["land"] * y                                # homes' land, at the net yield (estimate)
+    consumption_n = pi_n * cons_ratio
+    prop_tax_n = An["Exhibit B - City: Real Property"] + An["Exhibit B - City: Personal Property - General"]
+    car_cut_n = car_saving * hh_after_n
+    unchanged_land_rent = ba["unchanged"]["land"] * y
+    windfall_rent = car_saving * hh_after_n * theta
+    fund_charge_n = charge * on_trust_after
+    streets_n = An["Exhibit C4 - City: Maintenance of Highways, Streets, Bridges, and Sidewalks"] * road_cut_all
+    car_tax_n = An["Exhibit B - City: Personal Property - General"] * car_share_cut
+    def F(a, b, v, kind, label, measured=True):
+        return {"from": a, "to": b, "value": float(v), "kind": kind, "label": label, "measured": measured}
+    today = [
+        F("firms", "households", private_n * r_res, "local", "private pay to Norfolk's residents"),
+        F("firms", "outside", private_n * (1 - r_res), "out", "private pay to people living outside Norfolk"),
+        F("federal", "households", fed_pay_n * r_res, "in", "federal civilian and military pay to Norfolk's residents"),
+        F("city", "households", sl_pay_n * r_res, "local", "state and local government pay to Norfolk's residents"),
+        F("federal", "households", bea_sum(c4n, 47)[0], "in", "benefits: Social Security, Medicare, Medicaid, veterans'"),
+        F("outside", "households", bea_sum(c4n, 46)[0], "in", "dividends, interest and rent from outside"),
+        F("households", "federal", float(pd.to_numeric(irs_n.A10300).sum()) * 1000 + bea_sum(c4n, 36)[0], "out",
+          "federal income tax and social insurance"),
+        F("households", "city", prop_tax_n, "local", "property tax, homes and businesses, the car tax included"),
+        F("federal", "firms", usa_n["contracts"], "in", "federal contracts performed in Norfolk"),
+        F("federal", "city", An["Exhibit B1 - City: Total from the Federal Government"]
+          + An["Exhibit B1 - City: Total from the Commonwealth"], "in", "federal and state aid to the city"),
+        F("households", "firms", consumption_n - land_rent_n - car_spend_n, "local",
+          "household spending, cars and land rent apart (estimated)", False),
+        F("households", "firms", car_spend_n * car_pay, "local", "car spending that pays car workers here: 13 cents a"
+          " dollar (estimated)", False),
+        F("households", "outside", car_spend_n * (1 - car_pay), "out", "car spending on vehicles, fuel and insurance"
+          " made elsewhere (estimated)", False),
+        F("households", "landholders", land_rent_n, "local", "land rent on Norfolk's homes (estimated)", False),
+    ]
+    def after(state):
+        fl = [dict(f) for f in today]
+        for f in fl:
+            if f["label"].startswith("car spending that pays"):
+                f["value"] -= car_cut_n * car_pay
+            if f["label"].startswith("car spending on vehicles"):
+                f["value"] -= car_cut_n * (1 - car_pay)
+            if f["label"].startswith("property tax"):
+                f["value"] -= car_tax_n
+        fl.append(F("city", "households", streets_n, "local", "stewards' pay, from street money freed", False))
+        land = next(f for f in fl if f["label"].startswith("land rent"))
+        spend = next(f for f in fl if f["label"].startswith("household spending"))
+        if state == "market":
+            land["value"] = land_rent_n - farmland_norfolk * y + windfall_rent
+            land["label"] = "land rent: today's, moved to the new city's ground, plus the car saving bid in (estimated)"
+        else:
+            land["value"] = unchanged_land_rent
+            land["label"] = "land rent on ground that keeps its owners (estimated)"
+            paying = state == "fund"
+            charge_n = fund_charge_n if paying else 0.0
+            if paying:
+                fl.append(F("households", "fund", charge_n, "fund", "the ground charge, $4,160 a household a year,"
+                            " until the last bond is repaid (about 2084)", False))
+                fl.append(F("fund", "outside", charge_n, "fund", "repaying the bonds that paid for the land and the"
+                            " swaps", False))
+            spend["label"] = "household spending, with what the trust leaves them (estimated)"
+        # household spending holds at today's share of income; what land and cars no longer take is spent here
+        paid = sum(f["value"] for f in fl if f["from"] == "households" and f["to"] in ("landholders", "fund"))
+        cars_after = car_spend_n - car_cut_n
+        spend["value"] = consumption_n - paid - cars_after
+        return fl
+    loop_norfolk = {
+        "scope": "Norfolk, 2022 dollars a year. Today is 2022; the after states are a year once the move is done.",
+        "residents_share_of_pay_earned_here": r_res, "personal_income": pi_n,
+        "states": {"today": today, "market": after("market"), "fund": after("fund"), "after_2084": after("after")},
+        "car_cut": car_cut_n, "fund_charge": fund_charge_n, "streets_freed": streets_n, "car_tax_cut": car_tax_n,
+    }
+
     out = {
         "scope": "The seven cities of South Hampton Roads and the Peninsula: Chesapeake, Hampton, Newport News, Norfolk,"
                  " Portsmouth, Suffolk, Virginia Beach. Money in 2022 dollars, a year, unless marked.",
@@ -672,7 +765,7 @@ def main():
         "farmland_acre": farmland_acre, "norfolk_given_back_km2": given_km2, "classes": classes,
         "buildings_left": buildings, "paths": paths, "paths_at_market_yield": paths_at_market_yield,
         "paths_note": paths_note, "homes_share_of_new_city_land": homes_share_city_land, "government": government,
-        "stewards": stewards, "trustee": trustee, "climate_fund": fund,
+        "stewards": stewards, "trustee": trustee, "climate_fund": fund, "loop_norfolk": loop_norfolk,
     }
     json.dump(out, open(OUT, "w"), indent=1, default=float)
     report(out)

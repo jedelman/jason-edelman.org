@@ -29,6 +29,10 @@
    "value": 2027,
    "why": "First year of the term, for dates. Not chosen by Jason."
   },
+  "queue": {
+   "value": "first come",
+   "why": "Jason, 2026-12-09: \"Let's go first come first served - we know that's how it will work out anyway.\" Swaps come with moves, paced by new homes, from both grounds alike."
+  },
   "fund_bond_years": {
    "value": 30,
    "why": "Jason, 2026-12-09: a climate fund, \"bond capitalized - a generational fund to transition to a sustainable city.\" Bonds are issued as swaps come in, through the end of the term, and each runs 30 years, so the fund's ground charges are counted until the last bond is repaid."
@@ -1269,5 +1273,512 @@
   "everyone_at_once_full_value": 20337095800.0,
   "amortized_trustee_charge_share_of_building": 0.08059897013931672,
   "note": "Present values at the public's real rate. Swaps come in evenly over the term. The charge is level in real terms and paid by every household on the trust's ground as they arrive."
+ },
+ "loop_norfolk": {
+  "scope": "Norfolk, 2022 dollars a year. Today is 2022; the after states are a year once the move is done.",
+  "residents_share_of_pay_earned_here": 0.5064375991743885,
+  "personal_income": 11130632000.0,
+  "states": {
+   "today": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 4374027604.179713,
+     "kind": "local",
+     "label": "private pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4262826395.8202863,
+     "kind": "out",
+     "label": "private pay to people living outside Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2649708360.073157,
+     "kind": "in",
+     "label": "federal civilian and military pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 690006035.7471291,
+     "kind": "local",
+     "label": "state and local government pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2964442000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 2260882000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 2577138000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 338963668.0,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 3262137792.97,
+     "kind": "in",
+     "label": "federal contracts performed in Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 629320787.0,
+     "kind": "in",
+     "label": "federal and state aid to the city",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 7487257022.556936,
+     "kind": "local",
+     "label": "household spending, cars and land rent apart (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 128100880.73892102,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 848914409.261079,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 412586600.1281167,
+     "kind": "local",
+     "label": "land rent on Norfolk's homes (estimated)",
+     "measured": false
+    }
+   ],
+   "market": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 4374027604.179713,
+     "kind": "local",
+     "label": "private pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4262826395.8202863,
+     "kind": "out",
+     "label": "private pay to people living outside Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2649708360.073157,
+     "kind": "in",
+     "label": "federal civilian and military pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 690006035.7471291,
+     "kind": "local",
+     "label": "state and local government pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2964442000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 2260882000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 2577138000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 327125548.6743994,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 3262137792.97,
+     "kind": "in",
+     "label": "federal contracts performed in Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 629320787.0,
+     "kind": "in",
+     "label": "federal and state aid to the city",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 7495237811.8455925,
+     "kind": "local",
+     "label": "household spending, cars and land rent apart (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 91750227.8718664,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 608021506.5199784,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 681849366.4476159,
+     "kind": "local",
+     "label": "land rent: today's, moved to the new city's ground, plus the car saving bid in (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 27175912.59675137,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    }
+   ],
+   "fund": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 4374027604.179713,
+     "kind": "local",
+     "label": "private pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4262826395.8202863,
+     "kind": "out",
+     "label": "private pay to people living outside Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2649708360.073157,
+     "kind": "in",
+     "label": "federal civilian and military pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 690006035.7471291,
+     "kind": "local",
+     "label": "state and local government pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2964442000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 2260882000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 2577138000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 327125548.6743994,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 3262137792.97,
+     "kind": "in",
+     "label": "federal contracts performed in Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 629320787.0,
+     "kind": "in",
+     "label": "federal and state aid to the city",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 7660544701.904076,
+     "kind": "local",
+     "label": "household spending, with what the trust leaves them (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 91750227.8718664,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 608021506.5199784,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 17167204.969824232,
+     "kind": "local",
+     "label": "land rent on ground that keeps its owners (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 27175912.59675137,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "fund",
+     "value": 499375271.4193083,
+     "kind": "fund",
+     "label": "the ground charge, $4,160 a household a year, until the last bond is repaid (about 2084)",
+     "measured": false
+    },
+    {
+     "from": "fund",
+     "to": "outside",
+     "value": 499375271.4193083,
+     "kind": "fund",
+     "label": "repaying the bonds that paid for the land and the swaps",
+     "measured": false
+    }
+   ],
+   "after_2084": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 4374027604.179713,
+     "kind": "local",
+     "label": "private pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4262826395.8202863,
+     "kind": "out",
+     "label": "private pay to people living outside Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2649708360.073157,
+     "kind": "in",
+     "label": "federal civilian and military pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 690006035.7471291,
+     "kind": "local",
+     "label": "state and local government pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2964442000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 2260882000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 2577138000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 327125548.6743994,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 3262137792.97,
+     "kind": "in",
+     "label": "federal contracts performed in Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 629320787.0,
+     "kind": "in",
+     "label": "federal and state aid to the city",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 8159919973.323384,
+     "kind": "local",
+     "label": "household spending, with what the trust leaves them (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 91750227.8718664,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 608021506.5199784,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 17167204.969824232,
+     "kind": "local",
+     "label": "land rent on ground that keeps its owners (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 27175912.59675137,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    }
+   ]
+  },
+  "car_cut": 277243555.60815513,
+  "fund_charge": 499375271.4193083,
+  "streets_freed": 27175912.59675137,
+  "car_tax_cut": 11838119.325600613
  }
 }

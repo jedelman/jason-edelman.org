@@ -923,6 +923,29 @@ Norfolk, present values at the public's real rate:
   cost the most: at half the need it closes in 2032, at three quarters in 2037, at 90% in 2043.
 - If everyone swapped at once at today's value, it would cost $20.3B. That is why a swap comes with a move.
 
+The queue is first come (Jason: "Let's go first come first served - we know that's how it will work out anyway").
+Swaps come with moves, paced by new homes, from both grounds alike.
+
+### The loop, drawn (2026-12-09)
+
+`data/scripts/loop_figure.py` draws Norfolk's money loop from `loop_norfolk` in `flows.json` into
+`data/figures/loop.html`, a standalone page that stays off the site. Four states: today; after the move under the
+market; after the move under the climate fund, while the bonds are repaid; and after they are. Blue comes into Norfolk
+from outside, orange leaves it, grey goes round inside, green is the fund; paler lines are estimates. It is Norfolk
+alone, so "outside" includes the rest of the region.
+
+What it shows, a year, 2022 dollars:
+- Norfolk's residents earn 51% of the pay earned in Norfolk; the rest goes to people who live outside the city.
+- Today $849M a year leaves with car spending (vehicles, fuel and insurance made elsewhere) and $413M goes to whoever
+  holds the land under Norfolk's homes (estimates).
+- After the move, $241M a year stops leaving with cars, under either holding.
+- Under the market, landholders get $682M a year, $269M more than today: the car saving bid into the new city's land.
+  Household spending in Norfolk moves by $8M.
+- Under the climate fund, households pay $499M a year in ground charges, which repay the bonds; landholders get $17M,
+  on the ground that keeps its owners; household spending in Norfolk is $173M a year more than today.
+- After the last bond is repaid (about 2084), household spending is $673M a year more than today, if the charge ends.
+- Pay is held at today's in every state; the stewards' pay from street money freed is $27M a year.
+
 ## Data
 
 ```
