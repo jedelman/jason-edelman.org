@@ -67,6 +67,9 @@ ASSUME = {
                                 " PCE / personal income), applied to the seven cities. Filled in below."),
     "steward_overhead": (1.30, "A steward's cost to the city as a multiple of pay (benefits, tools). Not measured."),
     "bond_years": (30, "Term of the buyout bonds."),
+    "term_years": (27.5, "Jason, 2026-12-09: \"Buildings are on a 27.5 year depreciation schedule so that should be our"
+                   " transition period.\" The IRS recovery period for residential rental property (Publication 527)."),
+    "term_start": (2027, "First year of the term, for dates. Not chosen by Jason."),
 }
 
 
@@ -497,6 +500,71 @@ def main():
                  "buyout_all_per_household": buyout_all_per_hh,
                  "buyout_all_a_year_per_household": given["value"] * annuity / hh_n}
 
+    # ---- trusteeship (Jason, 2026-12-09): owners keep their property for one 27.5-year term, then it passes to the
+    # trust. Land and buildings split on the line the tax code draws: buildings wear out and are recovered over the
+    # term; land doesn't (Publication 527: "land generally doesn't wear out, become obsolete, or get used up"). The best
+    # land goes into trust first, bought now. Leaving early is rewarded; nothing is paid for what the water takes.
+    T = ASSUME["term_years"][0]
+    t0 = ASSUME["term_start"][0]
+    rev = lambda r: (1 + r) ** -T                                    # what the years after the term are worth today
+    city_land_all = sum(lc.values())                                 # every use on the new city's ground
+    city_build_homes = ba["city"]["value"] - ba["city"]["land"]
+    after_market = city_land_all + gb_land + windfall_n               # the same land after the move, if private
+    land_bonds_year = city_land_all * annuity
+    acre_share = {a: float(km2[:, i].sum()) / given_km2 for a, i in (("orchard", 2), ("marsh", 3))}
+    def ground(a):
+        g = ba[a]; F = farmland_norfolk * acre_share[a]
+        return {"units": g["units"], "value": g["value"], "land": g["land"], "building": g["value"] - g["land"],
+                "farmland": F}
+    gr = {a: ground(a) for a in ("orchard", "marsh")}
+    # an owner on ground given back, rents holding: stay the whole term (then the land goes back at farmland value)
+    # against leaving in year one for trust shares. Two offers: what hasn't worn out (the building's balance) plus
+    # farmland; or that plus the land's location value on the same falling schedule (a swap: that value reappears
+    # on the new city's ground, which the trust holds).
+    stay = lambda g: (1 - rev(y)) * g["value"] + rev(y) * g["farmland"]
+    leave_balance = lambda g: g["building"] + g["farmland"]
+    leave_swap = lambda g: g["value"]
+    # what the offers cost the trust if owners leave evenly over the term, at the public's real rate
+    ts = np.linspace(0, T, 2751)[:-1] + T / 5500
+    w_even = np.exp(-d_real * ts) / len(ts)                           # 1/T of the stock a year, discounted
+    falling = float((w_even * (1 - ts / T)).sum())                    # PV factor of a balance falling to zero
+    flat = float(w_even.sum())
+    def cost(g, swap):
+        moving = (g["value"] - g["farmland"]) if swap else g["building"]
+        return moving * falling + g["farmland"] * flat
+    # trustees' buildings, paid like a regulated utility: depreciation plus a capped return on the balance left
+    def utility_pv(r_allowed, r_disc):
+        tt = np.linspace(0, T, 2751)[:-1] + T / 5500
+        flow = (1 / T + r_allowed * (1 - tt / T)) * (T / len(tt))
+        return float((flow * np.exp(-r_disc * tt)).sum())
+    levelized = lambda r: r / (1 - (1 + r) ** -T)                     # the same building paid off as an annuity
+    sh = nf["land_by_after_use"]
+    land_share_all = nf["placed"]["land"] / nf["placed"]["value"]
+    trustee = {
+        "term_years": T, "ends": t0 + T,
+        "reversion_value_share": {"market_net_yield": rev(y), "public_real_rate": rev(d_real)},
+        "new_city_land_today": city_land_all, "new_city_land_homes_today": lc.get("homes", 0),
+        "new_city_land_after_move_if_private": after_market,
+        "new_city_land_bonds_a_year": land_bonds_year,
+        "new_city_land_bonds_per_household_after": land_bonds_year / hh_after_n,
+        "new_city_home_buildings": city_build_homes,
+        "depreciation_given_back_a_year": gb_build / T,
+        "homes_moved_a_year": gb_units / T,
+        "depreciation_per_home_moved": gb_build / gb_units,
+        "ground": gr,
+        "stay_vs_leave_share_of_value": {a: {"stay": stay(g) / g["value"], "leave_balance": leave_balance(g) / g["value"],
+                                             "leave_swap": 1.0} for a, g in gr.items()},
+        "offer_cost_even_pace": {a: {"balance": cost(g, False), "swap": cost(g, True)} for a, g in gr.items()},
+        "location_value_captured": gb_land,
+        "utility_pv_share": {"cap_market": utility_pv(y, y), "cap_public": utility_pv(d_real, y)},
+        "rent_capital_charge_share_of_value": {
+            "market_perpetual": y,
+            "trustee_levelized_new_city": levelized(y) * (1 - land_share_all) + annuity * land_share_all,
+            "trustee_first_year_straight_line_new_city": (1 / T + y) * (1 - land_share_all) + annuity * land_share_all,
+            "land_share_of_value": land_share_all},
+        "car_saving_share_of_value": car_saving / v_unit,
+    }
+
     # ---- government
     pw = lambda key: sum(A[c].get(key, 0) for c in A)
     streets_spend = pw("Exhibit C4 - City: Maintenance of Highways, Streets, Bridges, and Sidewalks")
@@ -540,7 +608,7 @@ def main():
         "farmland_acre": farmland_acre, "norfolk_given_back_km2": given_km2, "classes": classes,
         "buildings_left": buildings, "paths": paths, "paths_at_market_yield": paths_at_market_yield,
         "paths_note": paths_note, "homes_share_of_new_city_land": homes_share_city_land, "government": government,
-        "stewards": stewards,
+        "stewards": stewards, "trustee": trustee,
     }
     json.dump(out, open(OUT, "w"), indent=1, default=float)
     report(out)
@@ -601,6 +669,7 @@ def report(o):
     g = o["government"]
     print("GOV", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in g.items()})
     print("STEWARDS", o["stewards"])
+    print("TRUSTEE", json.dumps(o["trustee"], indent=1, default=float))
 
 
 if __name__ == "__main__":

@@ -20,6 +20,14 @@
   "bond_years": {
    "value": 30,
    "why": "Term of the buyout bonds."
+  },
+  "term_years": {
+   "value": 27.5,
+   "why": "Jason, 2026-12-09: \"Buildings are on a 27.5 year depreciation schedule so that should be our transition period.\" The IRS recovery period for residential rental property (Publication 527)."
+  },
+  "term_start": {
+   "value": 2027,
+   "why": "First year of the term, for dates. Not chosen by Jason."
   }
  },
  "loop": {
@@ -1156,5 +1164,72 @@
    34.79747463550944
   ],
   "given_back_frame_acres": 127506.39014583174
+ },
+ "trustee": {
+  "term_years": 27.5,
+  "ends": 2054.5,
+  "reversion_value_share": {
+   "market_net_yield": 0.16771288739147777,
+   "public_real_rate": 0.4228260014583699
+  },
+  "new_city_land_today": 1297731000.0,
+  "new_city_land_homes_today": 645579200.0,
+  "new_city_land_after_move_if_private": 10555308449.296785,
+  "new_city_land_bonds_a_year": 88377426.37065183,
+  "new_city_land_bonds_per_household_after": 708.3820492183199,
+  "new_city_home_buildings": 2398344200.0,
+  "depreciation_given_back_a_year": 501663741.8181818,
+  "homes_moved_a_year": 2645.2,
+  "depreciation_per_home_moved": 189650.59043481847,
+  "ground": {
+   "orchard": {
+    "units": 60648,
+    "value": 15456465800.0,
+    "land": 4258642900.0,
+    "building": 11197822900.0,
+    "farmland": 96270981.72013037
+   },
+   "marsh": {
+    "units": 12095,
+    "value": 3582899000.0,
+    "land": 984969000.0,
+    "building": 2597930000.0,
+    "farmland": 22700585.34328872
+   }
+  },
+  "stay_vs_leave_share_of_value": {
+   "orchard": {
+    "stay": 0.8333317164995551,
+    "leave_balance": 0.7307035144942469,
+    "leave_swap": 1.0
+   },
+   "marsh": {
+    "stay": 0.8333497104415618,
+    "leave_balance": 0.7314274238105202,
+    "leave_swap": 1.0
+   }
+  },
+  "offer_cost_even_pace": {
+   "orchard": {
+    "balance": 4333596578.377746,
+    "swap": 5920594241.585053
+   },
+   "marsh": {
+    "balance": 1005651575.7685738,
+    "swap": 1372537994.238717
+   }
+  },
+  "location_value_captured": 5124640332.936581,
+  "utility_pv_share": {
+   "cap_market": 0.9999999641357161,
+   "cap_public": 0.7140650200522418
+  },
+  "rent_capital_charge_share_of_value": {
+   "market_perpetual": 0.06708148413647241,
+   "trustee_levelized_new_city": 0.0772806937754357,
+   "trustee_first_year_straight_line_new_city": 0.09406082967847369,
+   "land_share_of_value": 0.2655158248526806
+  },
+  "car_saving_share_of_value": 0.01581442437673993
  }
 }

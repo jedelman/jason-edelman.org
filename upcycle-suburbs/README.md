@@ -850,6 +850,50 @@ equity." The rest of the world is the fourth node, because the car dollar's prob
   The seven cities spent $153M on parks and recreation. Most of the street money is the state's, so it pays for
   stewards only if the state moves its money with the lanes. The car tax falls by up to $78M a year.
 
+### Landlords as trustees: one 27.5-year term (2026-12-09)
+
+Jason: "What we want to do is turn landlords into trustees. They can own the property, just not in perpetuity.
+Property depreciates, and we should move capital at the rate of depreciation. Choosing to relocate is something we want
+to reward, but we don't want to sign up to rescue a whole class of landlords from depreciation. It should be a voluntary
+exit, not a backstop for a capital class that doesn't survive climate change. We also want to insulate the community
+both from speculation and climate risk. That's why we should prioritize putting the best land in trust well in advance
+of a climate emergency." And: "Buildings are on a 27.5 year depreciation schedule so that should be our transition
+period."
+
+The rules as the model reads them (`trustee` in `flows.json`; the term and its start year are in `ASSUME`):
+- **Land and buildings split where the tax code splits them.** Buildings wear out and are recovered over 27.5 years
+  (IRS Publication 527); land isn't depreciated "because land generally doesn't wear out, become obsolete, or get used
+  up." Buildings stay with their owners, as trustees; land goes into trust.
+- **One term for everyone, 2027 to mid-2054.** Today the clock restarts with each sale, because each buyer depreciates
+  their own cost. Trustees are paid like a regulated utility: depreciation plus a capped return on the balance not yet
+  recovered. At the end the balance is zero and the building passes to the trust, owing nothing.
+- **The best land first:** the trust buys the new city's land now, before the plan is priced in.
+- **Leaving is rewarded; the water isn't insured.** An owner on ground given back can leave in any year for trust shares
+  worth what hasn't worn out: the building's balance, falling to zero over the term, plus the land at farmland value.
+  The swap variant adds the land's location value on the same falling schedule, because that value reappears on the
+  new city's ground, which the trust holds.
+
+Norfolk, measured:
+- The new city's land costs $1.30B today (every use; some of it is already public). If it stays private, the move
+  makes it worth $10.56B. On 30-year bonds it costs $88M a year, $708 per household after the move.
+- Depreciation on the buildings of the ground given back is $502M a year over the term: 2,645 homes a year, $190,000
+  per home moved. Whether that pays for a new home depends on construction cost, which isn't measured here.
+- The years after the term are worth 17% of a property's value at the market's net yield (6.7%) and 42% at the
+  public's real cost of capital (3.2%), if values hold in real terms. A landlord sells them cheap; the public values
+  them dear.
+- Trustees capped at the market's net yield keep exactly today's value. Capped at the public's cost of capital they
+  keep 71% of their buildings' value.
+- An owner on ground given back, if rents hold: staying the whole term is worth 83% of today's value. Leaving in the
+  first year with the building's balance and farmland is worth 73%, so staying wins; with the swap it is worth 100%,
+  so leaving wins. Rents on flood ground won't all hold, which makes staying worth less than 83% there.
+- If owners leave evenly over the term, the offers cost the trust (at the public's real rate) $5.3B with the building's
+  balance, or $7.3B with the swap: $1.9B more, against the $5.1B of location value that reappears on the trust's
+  ground. Ground below the 2100 line: 12,095 homes, $3.6B; the swap there costs $0.4B more than the balance.
+- Paying a building off in 27.5 years costs more a year than a market return forever. Straight-line, the first year's
+  capital charge is 9.4% of a home's value, against 6.7% at market; levelized, 7.7%. The car saving is 1.6% of value,
+  so with levelized charges a renter in the new city comes out ahead from the first year, and from mid-2054 pays no
+  charge for the building at all. Straight-line, the first tenants pay more than they save.
+
 ## Data
 
 ```
