@@ -643,6 +643,15 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   mapped parking lots (0.47 sq mi) on the new city's squares; 37,478 LODES jobs on ground given back. The model doesn't
   turn offices into homes: offices on the new city's squares keep their jobs, and those on ground given back move.
   Data `unsprawl-hr/ledger.json`; the page draws it as an alluvial in square miles.
+- **Norfolk as one block** (2026-12-09; Jason: "two waffle charts connected by a Sankey diagram ... each waffle chart
+  would be a typical block ... It's an isometric view"). The ledger again, as a hundred lots of 0.55 sq mi each
+  (`lots` in `ledger.json`: each side's totals by largest remainder, then whole lots that keep both sides' totals, by a
+  small linear programme; industry and unmatched roofs as one row). Two isometric waffles, today and Unsprawled, each
+  filled row by row from the gap between them, so a kind of ground is a band of rows and each waffle's inner edge is a
+  Sankey axis; the ribbons lie on the ground between them. Lots: 61 yards, parks and woods, 11 parking, 10 road, 7 home
+  roofs, 3 sidewalk, 3 civic roofs, 2 driveway, 2 shop and office roofs, 1 industry; they become 45 orchard, 10 marsh,
+  6 new-city blocks, 1 new-city street, and 38 stay as they are. It is the whole city gathered by kind, not a typical
+  block: in this model most blocks don't grow denser, they become orchard and the city gathers on a few.
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its

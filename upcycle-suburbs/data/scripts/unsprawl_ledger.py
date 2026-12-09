@@ -20,6 +20,11 @@ Counts. Properties by the assessor's use, at the parcel's centre: houses (single
 units), shops and restaurants, offices, places of worship; Norfolk's mapped parking lots at their centre; LODES 2024
 jobs on the squares given back (the model moves them to the nearest square of the new city).
 
+Lots. The same table as a hundred lots, for the page's "one block" figure: each lot is a hundredth of Norfolk's land.
+Each side's totals are rounded by largest remainder, then the table is rounded to whole lots that keep both sides'
+totals and stay as close to the square miles as whole lots can (a small linear programme; its answer is whole
+numbers because the table's totals are). Industry and unmatched roofs are one row, as in the diagram.
+
 Norfolk is the squares whose nearest census point (block group population centre or LODES workplace block) is in
 Norfolk, as in unsprawl_moves.py.
 
@@ -36,6 +41,7 @@ import pandas as pd
 import shapely
 from rasterio.features import rasterize
 from rasterio.transform import from_origin
+from scipy.optimize import linprog
 from scipy.spatial import cKDTree
 from shapely.geometry import shape
 
@@ -84,6 +90,32 @@ def geoms(layer, f):
     for ft in json.load(open(os.path.join(RAW, layer + ".geojson")))["features"]:
         if ft["geometry"]:
             yield ft, shapely.transform(shape(ft["geometry"]), lambda a: np.c_[twin.to_km(f, a[:, 0], a[:, 1])]).buffer(0)
+
+
+LOT_ROWS = [("unpaved", ["unpaved"]), ("sidewalk", ["sidewalk"]), ("driveway", ["driveway"]), ("parking", ["parking"]),
+            ("road", ["road"]), ("homes", ["homes"]), ("work", ["work"]), ("civic", ["civic"]),
+            ("industry", ["industry", "other"])]
+
+
+def lots(flow, n=100):
+    """The flow table (surfaces x after, km2) as n whole lots, keeping each side's rounded totals."""
+    S = {k: i for i, k in enumerate(SURF)}
+    C = np.array([flow[[S[k] for k in ks]].sum(0) for _, ks in LOT_ROWS], float)
+    C = C / C.sum() * n
+
+    def lrm(v):
+        f = np.floor(v).astype(int)
+        f[np.argsort(-(v - f))[: n - f.sum()]] += 1
+        return f
+
+    R, K, F = lrm(C.sum(1)), lrm(C.sum(0)), np.floor(C)
+    nr, nc = C.shape
+    A_eq = [np.kron(np.eye(nr)[i], np.ones(nc)) for i in range(nr)] + [np.tile(np.eye(nc)[j], nr) for j in range(nc)]
+    b_eq = list(R - F.sum(1)) + list(K - F.sum(0))
+    res = linprog(-(C - F).ravel(), A_eq=np.array(A_eq), b_eq=b_eq, bounds=[(0, 1)] * (nr * nc), method="highs")
+    X = (F + np.round(res.x).reshape(nr, nc)).astype(int)
+    assert X.sum() == n and (X.sum(1) == R).all() and (X.sum(0) == K).all()
+    return dict(rows=[k for k, _ in LOT_ROWS], after=AFTER, n=X.tolist(), km2_each=round(float(flow.sum()) / n, 4))
 
 
 def main():
@@ -187,7 +219,7 @@ def main():
         paved_km2=round(float(flow[[S[p] for p in paved]].sum()), 2),
         paved_given_back_km2=round(float(flow[[S[p] for p in paved]][:, 2:4].sum()), 2),
         roofs_km2=round(float(flow[[S[p] for p in ("homes", "work", "industry", "civic", "other")]].sum()), 2),
-        counts=cnt, jobs_on_squares=jobs, sq_mi=SQ_MI,
+        counts=cnt, jobs_on_squares=jobs, sq_mi=SQ_MI, lots=lots(flow),
         region=dict(built_km2=P["stats"]["built_km2"], given_back_km2=P["stats"]["given_back_km2"],
                     orchard_km2=P["stats"]["classes_after"]["given back"]["km2"],
                     marsh_km2=P["stats"]["classes_after"]["marsh"]["km2"], lived_km2_after=P["stats"]["lived_km2_after"]),

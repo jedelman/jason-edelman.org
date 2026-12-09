@@ -115,6 +115,14 @@ td.na{color:var(--mute)}
 .ledger .lk{transition:opacity .15s}
 .ledger svg.hov .lk:not(.on){opacity:.15}
 .ledger .tip{white-space:normal;width:max-content;max-width:260px}
+:root{--lawn:light-dark(#cfdcae,#3b4732);--conc:light-dark(#dedad2,#5c5954);--asph:light-dark(#5a5f66,#2b2f34);--asph2:light-dark(#777c83,#3a3e44);--paint:light-dark(#ffffff,#c9ccd0);--lane:light-dark(#e8b93a,#c99a22);--roof:light-dark(#b4573e,#a34f39);--wall:light-dark(#f1ece3,#8f897f);--stone:light-dark(#d9d2c3,#7f786c);--steel:light-dark(#a9b0b8,#626a73);--glass:light-dark(#6c8fb0,#3d5a75);--trunk:light-dark(#7a5a3a,#6b5440)}
+.iso-h{margin-top:40px}
+.iso svg .lot{transition:opacity .15s}.iso svg .lot.ghost{filter:grayscale(1);opacity:.42}
+.iso svg .rb{opacity:.85;transition:opacity .15s}
+.iso svg.hov .rb{opacity:.14}.iso svg.hov .rb.on{opacity:1}
+.iso svg .lab.sm{font-size:12px}
+.iso svg.hov .lot:not(.on){opacity:.35}.iso svg.hov .lot.ghost:not(.on){opacity:.18}
+#iso-key .grp b{color:var(--ink);font-weight:600;margin-right:4px}
 .sw.street{background:var(--street)}.sw.same{background:var(--same)}
 svg .lab{font:600 13px/1 "Public Sans",system-ui,sans-serif;fill:var(--ink)}
 svg .val{font:400 12px/1 "Public Sans",system-ui,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
@@ -180,6 +188,11 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <div class="key" id="ledger-key"></div>
 <p class="note" id="ledger-note"></p>
 <details><summary>The table</summary><div class="scroll"><table id="ledger-tbl"></table></div></details>
+<h3 class="iso-h">Norfolk as one block</h3>
+<p>The same ground as a hundred lots, each a hundredth of Norfolk's land, 0.55 square miles. Upper left, the city today; lower right, Unsprawled. Each kind of ground fills whole rows, and between the two a Sankey on the ground carries each band of rows to what it becomes, coloured by what it becomes. The back rows of both stay as they are. No one block looks like this: it's the whole city gathered by kind. A typical block wouldn't show the change, because in this model most blocks don't grow denser. They become orchard, and the city gathers on a few.</p>
+<figure class="iso" id="iso"><div class="ibox"></div><div class="tip"></div></figure>
+<div class="key" id="iso-key"></div>
+<details><summary>The hundred lots</summary><div class="scroll"><table id="iso-tbl"></table></div></details>
 </div>
 </div></section>
 
@@ -985,6 +998,199 @@ main();
   h += cr("Houses", "houses") + cr("Shops and restaurants", "shops") + cr("Offices", "offices") + cr("Places of worship", "worship") + cr("Parking lots", "parking_lots");
   h += `<tr><td>Jobs (LODES 2024)</td>${RIGHT.map(r => `<td>${r[0] === "streets" ? "" : fmt(L.jobs_on_squares[r[0]])}</td>`).join("")}<td>${fmt(sum(Object.values(L.jobs_on_squares)))}</td></tr>`;
   $("#ledger-tbl").innerHTML = h + "</tbody>";
+})();
+</script>
+<script>
+// Norfolk as one block: the ledger as a hundred lots (ledger.json "lots", data/scripts/unsprawl_ledger.py), today and
+// Unsprawled, as two isometric waffles with a Sankey on the ground between them. Each waffle fills row by row from the
+// gap, so a kind of ground is a band of rows, and the edge each waffle shows the gap is the Sankey's axis: a band of
+// rows meets the edge where its ribbon starts. The lots that stay are the back rows of both, joined by one grey band.
+(async () => {
+  const L = await (await fetch("ledger.json")).json();
+  const $ = q => document.querySelector(q), MI = L.sq_mi, T = L.lots;
+  const fmt = (n, d = 0) => n.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+  const KIND = {unpaved: "Yards, parks, woods", sidewalk: "Sidewalks", driveway: "Driveways", parking: "Parking lots",
+    road: "Roads", homes: "Home roofs", work: "Shop and office roofs", civic: "School and church roofs",
+    industry: "Industry and other roofs"};
+  const BECOMES = {orchard: ["Orchard", "back"], marsh: ["Marsh", "marsh"], blocks: ["New city: homes, shops, work", "res"],
+    streets: ["New city: streets", "street"], unchanged: ["Stays as it is", "same"]};
+  const ROWS = T.rows, AFT = T.after, N = T.n;
+  const ri = Object.fromEntries(ROWS.map((k, i) => [k, i])), ai = Object.fromEntries(AFT.map((k, j) => [k, j]));
+  const n = (r, a) => N[ri[r]][ai[a]];
+  const SI = Object.fromEntries(L.surfaces.map((k, i) => [k, i]));
+  const km = (r, a) => (r === "industry" ? ["industry", "other"] : [r]).reduce((t, k) => t + L.km2[SI[k]][ai[a]], 0);
+  const OUT = ["orchard", "marsh", "blocks", "streets"];
+  // today's kinds in the order that crosses least: by the mean place of what they become (the barycentre rule)
+  const bary = r => { let t = 0, c = 0; OUT.forEach((a, j) => { t += j * n(r, a); c += n(r, a); }); return c ? t / c : 9; };
+  const ORD = ROWS.filter(r => OUT.some(a => n(r, a))).sort((p, q) => bary(p) - bary(q) || ROWS.indexOf(p) - ROWS.indexOf(q));
+  const ORDS = ROWS.filter(r => n(r, "unchanged"));
+
+  // a hundred places in each: the lots that stay first (the back rows), then today's kinds / what they become
+  const before = [], after = [];
+  ORDS.forEach(r => { for (let q = 0; q < n(r, "unchanged"); q++) { before.push([r, "unchanged"]); after.push([r, "unchanged"]); } });
+  const stay = before.length;
+  ORD.forEach(r => OUT.forEach(a => { for (let q = 0; q < n(r, a); q++) before.push([r, a]); }));
+  OUT.forEach(a => ORD.forEach(r => { for (let q = 0; q < n(r, a); q++) after.push([r, a]); }));
+  const key = ([r, a]) => a === "unchanged" ? "stay" : r + "|" + a;
+  // each bundle's span of places on either side: where its ribbon meets the edge
+  const span = list => { const s = {}; list.forEach((c, k) => { (s[key(c)] ||= [k, k + 1])[1] = k + 1; }); return s; };
+  const SB = span(before), SA = span(after);
+
+  const fig = $("#iso"), box = fig.querySelector(".ibox"), tip = fig.querySelector(".tip");
+  const C30 = Math.cos(Math.PI / 6);
+  const mix = (c, k, w = "#000") => `color-mix(in oklab, ${c}, ${w} ${k}%)`;
+
+  function draw() {
+    const W = box.clientWidth || 900, narrow = W < 620, G = 7, D = 10 + G;
+    const u = (W - (narrow ? 8 : 300)) / ((20 + G + 10.4) * C30);
+    const ext = [1e9, 1e9, -1e9, -1e9];
+    const P = (x, y, z) => { const p = [(x - y) * C30 * u, (x + y) * 0.5 * u - z * u];
+      ext[0] = Math.min(ext[0], p[0]); ext[1] = Math.min(ext[1], p[1]); ext[2] = Math.max(ext[2], p[0]); ext[3] = Math.max(ext[3], p[1]); return p; };
+    const f1 = v => v.toFixed(1), pts = a => a.map(p => f1(p[0]) + "," + f1(p[1])).join(" ");
+    const pg = (a, fill) => `<polygon points="${pts(a)}" style="fill:${fill}"/>`;
+    const ln = (a, b, stroke, w = 1, dash = "") => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" style="stroke:${stroke};stroke-width:${w}${dash ? ";stroke-dasharray:" + dash : ""}"/>`;
+    const quad = (x0, y0, x1, y1, z, fill) => pg([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], fill);
+    // a box shows its top and its +y and +x sides; light from the upper left
+    const boxv = (x0, y0, x1, y1, z0, z1, top, side) =>
+      pg([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], mix(side, 10)) +
+      pg([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], mix(side, 26)) + quad(x0, y0, x1, y1, z1, top);
+    // a low-poly tree: a trunk and an octahedron crown
+    const tree = (x, y, r, zc, v, col) => {
+      const T_ = P(x, y, zc + v), B = P(x, y, zc - v), Xp = P(x + r, y, zc), Xm = P(x - r, y, zc), Yp = P(x, y + r, zc), Ym = P(x, y - r, zc);
+      return ln(P(x, y, 0), P(x, y, zc - v * 0.6), "var(--trunk)", Math.max(1, u * 0.05)) +
+        pg([B, Xp, Yp], mix(col, 34)) + pg([T_, Ym, Xp], mix(col, 22)) + pg([T_, Yp, Xm], mix(col, 8)) + pg([T_, Xp, Yp], col);
+    };
+    const M = 0.05, lw = Math.max(1, u * 0.04);
+    const dash = `${f1(u * 0.18)} ${f1(u * 0.14)}`;
+    const LOT = {
+      unpaved: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--lawn)") + tree(x + 0.7, y + 0.34, 0.11, 0.2, 0.11, mix("var(--lawn)", 30)),
+      sidewalk: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--conc)") +
+        [0.37, 0.68].map(t => ln(P(x + t, y + M, 0), P(x + t, y + 1 - M, 0), mix("var(--conc)", 18))).join("") + ln(P(x + M, y + 0.5, 0), P(x + 1 - M, y + 0.5, 0), mix("var(--conc)", 18)),
+      driveway: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, mix("var(--conc)", 9)) +
+        quad(x + M, y + 0.3, x + 1 - M, y + 0.38, 0, mix("var(--conc)", 22)) + quad(x + M, y + 0.62, x + 1 - M, y + 0.7, 0, mix("var(--conc)", 22)),
+      parking: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--asph2)") +
+        [0.25, 0.42, 0.59, 0.76].map(t => ln(P(x + 0.12, y + t, 0), P(x + 0.42, y + t, 0), "var(--paint)", lw) + ln(P(x + 0.58, y + t, 0), P(x + 0.88, y + t, 0), "var(--paint)", lw)).join(""),
+      road: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--asph)") + ln(P(x + 0.5, y + M + 0.04, 0), P(x + 0.5, y + 1 - M, 0), "var(--lane)", Math.max(1, u * 0.05), dash),
+      homes: (x, y) => {
+        const x0 = x + 0.2, x1 = x + 0.8, y0 = y + 0.22, y1 = y + 0.78, ym = y + 0.5, zw = 0.3, zr = 0.56;
+        return quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--lawn)") +
+          pg([P(x0, y0, zw), P(x1, y0, zw), P(x1, ym, zr), P(x0, ym, zr)], mix("var(--roof)", 18)) +
+          pg([P(x0, y1, 0), P(x1, y1, 0), P(x1, y1, zw), P(x0, y1, zw)], mix("var(--wall)", 8)) +
+          pg([P(x1, y0, 0), P(x1, y1, 0), P(x1, y1, zw), P(x1, ym, zr), P(x1, y0, zw)], mix("var(--wall)", 24)) +
+          pg([P(x0, ym, zr), P(x1, ym, zr), P(x1, y1, zw), P(x0, y1, zw)], "var(--roof)");
+      },
+      work: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--conc)") + boxv(x + 0.12, y + 0.12, x + 0.88, y + 0.88, 0, 0.42, mix("var(--wall)", 12), "var(--wall)") +
+        pg([P(x + 0.12, y + 0.88, 0.2), P(x + 0.88, y + 0.88, 0.2), P(x + 0.88, y + 0.88, 0.27), P(x + 0.12, y + 0.88, 0.27)], "var(--com)") +
+        pg([P(x + 0.88, y + 0.12, 0.2), P(x + 0.88, y + 0.88, 0.2), P(x + 0.88, y + 0.88, 0.27), P(x + 0.88, y + 0.12, 0.27)], mix("var(--com)", 18)),
+      civic: (x, y) => {
+        const cx = x + 0.32, cy = y + 0.32, r = 0.12, z0 = 0.46, z1 = 0.92;
+        return quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--lawn)") + boxv(x + 0.16, y + 0.16, x + 0.84, y + 0.84, 0, 0.4, mix("var(--stone)", 10), "var(--stone)") +
+          boxv(cx - r, cy - r, cx + r, cy + r, 0.4, z0, mix("var(--stone)", 6), "var(--stone)") +
+          pg([P(cx, cy, z1), P(cx - r, cy + r, z0), P(cx + r, cy + r, z0)], mix("var(--roof)", 8)) +
+          pg([P(cx, cy, z1), P(cx + r, cy + r, z0), P(cx + r, cy - r, z0)], mix("var(--roof)", 26));
+      },
+      industry: (x, y) => {
+        let s = quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--conc)") + boxv(x + 0.1, y + 0.18, x + 0.9, y + 0.82, 0, 0.26, mix("var(--steel)", 8), "var(--steel)");
+        for (const t of [0.1, 0.37, 0.64]) s += pg([P(x + t, y + 0.82, 0.26), P(x + t + 0.27, y + 0.82, 0.26), P(x + t, y + 0.82, 0.42)], mix("var(--steel)", 4)) +
+          pg([P(x + t, y + 0.18, 0.42), P(x + t, y + 0.82, 0.42), P(x + t + 0.27, y + 0.82, 0.26), P(x + t + 0.27, y + 0.18, 0.26)], mix("var(--steel)", 16));
+        return s;
+      },
+      orchard: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, mix("var(--lawn)", 30, "var(--back)")) +
+        [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]].map(([a, b]) => tree(x + a, y + b, 0.19, 0.44, 0.21, "var(--back)")).join(""),
+      marsh: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, mix("var(--marsh)", 45, "var(--bg)")) +
+        [[0.22, 0.3], [0.3, 0.24], [0.62, 0.66], [0.7, 0.6], [0.78, 0.7], [0.36, 0.74]].map(([a, b]) =>
+          ln(P(x + a, y + b, 0), P(x + a + 0.03, y + b - 0.02, 0.26), mix("var(--back)", 30), Math.max(1, u * 0.035))).join(""),
+      blocks: (x, y) => {
+        const x0 = x + 0.08, x1 = x + 0.92, y0 = y + 0.08, y1 = y + 0.92, F = 0.3, H = 4 * F, wall = mix("var(--res)", 40, "var(--wall)");
+        let s = quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--conc)") + boxv(x0, y0, x1, y1, 0, H, mix(wall, 6, "var(--bg)"), wall) +
+          pg([P(x0, y1, 0), P(x1, y1, 0), P(x1, y1, F * 0.8), P(x0, y1, F * 0.8)], mix("var(--com)", 10)) +
+          pg([P(x1, y0, 0), P(x1, y1, 0), P(x1, y1, F * 0.8), P(x1, y0, F * 0.8)], mix("var(--com)", 28));
+        for (let f = 1; f < 4; f++) for (const t of [0.22, 0.5, 0.78]) {
+          const z0 = f * F + 0.09, z1 = z0 + 0.13, a = x0 + (x1 - x0) * t - 0.06, b = y0 + (y1 - y0) * t - 0.06;
+          s += pg([P(a, y1, z0), P(a + 0.12, y1, z0), P(a + 0.12, y1, z1), P(a, y1, z1)], "var(--glass)") +
+            pg([P(x1, b, z0), P(x1, b + 0.12, z0), P(x1, b + 0.12, z1), P(x1, b, z1)], mix("var(--glass)", 16));
+        }
+        return s;
+      },
+      streets: (x, y) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, "var(--conc)") + quad(x + 0.24, y + M, x + 0.76, y + 1 - M, 0, "var(--asph)") +
+        ln(P(x + 0.5, y + M + 0.04, 0), P(x + 0.5, y + 1 - M, 0), "var(--lane)", Math.max(1, u * 0.05), dash),
+    };
+    const slab = x0 => boxv(x0 - 0.15, -0.15, x0 + 10.15, 10.15, -0.3, 0, "var(--panel)", "var(--rule)");
+    // row by row from the gap: today fills each row from its right edge, Unsprawled from its left
+    const at = (k, side) => [side === "b" ? 9 - (k % 10) : D + (k % 10), Math.floor(k / 10)];
+    const lots = (list, side) => {
+      const xy = list.map((_, k) => at(k, side));
+      return list.map((_, k) => k).sort((a, b) => (xy[a][0] + xy[a][1]) - (xy[b][0] + xy[b][1]) || xy[a][1] - xy[b][1]).map(k => {
+        const [r, a] = list[k], [x, y] = xy[k], ghost = side === "a" && a === "unchanged";
+        return `<g class="lot${ghost ? " ghost" : ""}" data-k="${key(list[k])}">${LOT[side === "a" && !ghost ? a : r](x, y)}</g>`;
+      }).join("");
+    };
+    // the Sankey on the ground: a ribbon from where a bundle's rows meet today's edge to where they meet Unsprawled's
+    const xa = 10.15, xb = D - 0.15, xm = (xa + xb) / 2, TH = 0.3;
+    const pt = (x, y, z, c) => { const p = P(x, y, z); return c + f1(p[0]) + "," + f1(p[1]); };
+    const sweep = (y0, y1, z, back) => back   // a curve across the gap at height z, there or back
+      ? pt(xm, y1, z, "C") + pt(xm, y0, z, " ") + pt(xa, y0, z, " ")
+      : pt(xm, y0, z, "C") + pt(xm, y1, z, " ") + pt(xb, y1, z, " ");
+    const rib = Object.keys(SB).map(k => {
+      const [s0, s1] = SB[k].map(v => v / 10), [t0, t1] = SA[k].map(v => v / 10);
+      const a = k === "stay" ? "unchanged" : k.split("|")[1], col = `var(--${BECOMES[a][1]})`;
+      const top = pt(xa, s0, 0, "M") + sweep(s0, t0, 0) + pt(xb, t1, 0, "L") + sweep(s1, t1, 0, true) + "Z";
+      const side = pt(xa, s1, 0, "M") + sweep(s1, t1, 0) + pt(xb, t1, -TH, "L") + sweep(s1, t1, -TH, true) + "Z";
+      return {y: (s1 + t1) / 2, svg: `<g class="rb" data-k="${k}"><path d="${side}" style="fill:${mix(col, 25)}"/><path d="${top}" style="fill:${col}"/></g>`};
+    }).sort((p, q) => p.y - q.y).map(r => r.svg).join("");
+    const body = slab(0) + slab(D) + `<g class="sk">${rib}</g>` + lots(before, "b") + lots(after, "a");
+
+    // labels: today's kinds along its outer edge, what they become along Unsprawled's, pushed apart where bands are thin
+    const labs = (list, side) => {
+      const groups = [];
+      list.forEach(([r, a], k) => { const g0 = side === "b" ? (a === "unchanged" ? "stay" : r) : a;
+        const m = groups.find(g => g.key === g0); if (m) m.e = k + 1; else groups.push({key: g0, s: k, e: k + 1}); });
+      const x = side === "b" ? -0.5 : D + 10.5, dy = 15, sgn = side === "b" ? -1 : 1;
+      const rows = groups.map(g => ({...g, p: P(x, (g.s + g.e) / 20, 0)}));
+      for (let i = 1; i < rows.length; i++) { const need = rows[i - 1].p[1] + dy; if (rows[i].p[1] < need) { const d = need - rows[i].p[1]; rows[i].p = [rows[i].p[0] + sgn * d * 1.732, need]; } }
+      return rows.map(g => {
+        const name = side === "b" ? (g.key === "stay" ? "Stays as it is" : KIND[g.key]) : BECOMES[g.key][0], tw = (name.length + 3) * 6.6;
+        if (side === "b") ext[0] = Math.min(ext[0], g.p[0] - 8 - tw); else ext[2] = Math.max(ext[2], g.p[0] + 8 + tw);
+        ext[3] = Math.max(ext[3], g.p[1] + 8);
+        return `<text class="lab sm" x="${f1(g.p[0] + sgn * 8)}" y="${f1(g.p[1] + 4)}" text-anchor="${side === "b" ? "end" : "start"}">${name} <tspan class="val">${g.e - g.s}</tspan></text>`;
+      }).join("");
+    };
+    const lb = narrow ? "" : labs(before, "b") + labs(after, "a");
+    const t1 = P(-0.4, -0.4, 0), t2 = P(D + 10.4, -0.4, 0);
+    const heads = `<text class="lab" x="${f1(t1[0])}" y="${f1(t1[1] - 14)}" text-anchor="middle">Today</text><text class="lab" x="${f1(t2[0])}" y="${f1(t2[1] - 14)}" text-anchor="middle">Unsprawled</text>`;
+    ext[1] = Math.min(ext[1], t1[1] - 30); ext[0] = Math.min(ext[0], t1[0] - 26); ext[2] = Math.max(ext[2], t2[0] + 46);
+    const pad = 6, vx = ext[0] - pad, vy = ext[1] - pad, vw = ext[2] - ext[0] + 2 * pad, vh = ext[3] - ext[1] + 2 * pad;
+    box.innerHTML = `<svg viewBox="${f1(vx)} ${f1(vy)} ${f1(vw)} ${f1(vh)}" style="max-width:${vw.toFixed(0)}px" role="img" aria-label="Norfolk drawn as one block of a hundred lots. Today: ${ROWS.map(r => `${KIND[r]} ${N[ri[r]].reduce((t, x) => t + x, 0)}`).join(", ")}. Unsprawled: ${OUT.concat("unchanged").map(a => `${BECOMES[a][0]} ${ROWS.reduce((t, r) => t + n(r, a), 0)}`).join(", ")}.">` + body + lb + heads + `</svg>`;
+
+    const svg = box.querySelector("svg");
+    const show = (ev, k) => {
+      svg.classList.add("hov");
+      svg.querySelectorAll(".on").forEach(q => q.classList.remove("on"));
+      svg.querySelectorAll(`[data-k="${k}"]`).forEach(q => q.classList.add("on"));
+      if (k === "stay") tip.innerHTML = `<b>Stays as it is</b>${stay} lots, ${fmt(ROWS.reduce((t, r) => t + km(r, "unchanged"), 0) / MI, 1)} sq mi of industry, port, bases and open land: ${ORDS.map(r => `${KIND[r].toLowerCase()} ${n(r, "unchanged")}`).join(", ")}`;
+      else { const [r, a] = k.split("|"), c = n(r, a), v = km(r, a);
+        tip.innerHTML = `<b>${KIND[r]} → ${BECOMES[a][0]}</b>${c} lot${c === 1 ? "" : "s"}, ${fmt(v / MI, 1)} sq mi (${fmt(v, 1)} km²)`; }
+      tip.style.display = "block";
+      const b = fig.getBoundingClientRect();
+      tip.style.left = Math.max(0, Math.min(ev.clientX - b.left + 12, b.width - tip.offsetWidth - 4)) + "px";
+      tip.style.top = (ev.clientY - b.top + 14) + "px";
+    };
+    svg.querySelectorAll(".lot,.rb").forEach(g => {
+      g.addEventListener("pointermove", ev => show(ev, g.dataset.k));
+      g.addEventListener("pointerleave", () => { svg.classList.remove("hov"); svg.querySelectorAll(".on").forEach(q => q.classList.remove("on")); tip.style.display = "none"; });
+    });
+  }
+  new ResizeObserver(draw).observe(box);
+
+  const count = a => ROWS.reduce((t, r) => t + n(r, a), 0), rowsum = r => N[ri[r]].reduce((t, x) => t + x, 0);
+  const SW = {unpaved: "var(--lawn)", sidewalk: "var(--conc)", driveway: mix("var(--conc)", 12), parking: "var(--asph2)", road: "var(--asph)",
+    homes: "var(--roof)", work: "var(--com)", civic: "var(--stone)", industry: "var(--steel)"};
+  $("#iso-key").innerHTML = `<span class="grp"><b>Today</b>${ROWS.map(r => `<span><i class="sw" style="background:${SW[r]}"></i>${KIND[r]} ${rowsum(r)}</span>`).join("")}</span>` +
+    `<span class="grp"><b>Unsprawled</b>${OUT.concat("unchanged").map(a => `<span><i class="sw ${BECOMES[a][1]}"></i>${BECOMES[a][0]} ${count(a)}</span>`).join("")}</span>`;
+  let h = `<thead><tr><th>Today (lots)</th>${OUT.concat("unchanged").map(a => `<th>${BECOMES[a][0]}</th>`).join("")}<th>All</th></tr></thead><tbody>`;
+  ROWS.forEach(r => { h += `<tr><td>${KIND[r]}</td>${OUT.concat("unchanged").map(a => `<td>${n(r, a) || ""}</td>`).join("")}<td>${rowsum(r)}</td></tr>`; });
+  h += `<tr class="hi"><td>All</td>${OUT.concat("unchanged").map(a => `<td>${count(a)}</td>`).join("")}<td>100</td></tr>`;
+  $("#iso-tbl").innerHTML = h + "</tbody>";
 })();
 </script>
 </body>
