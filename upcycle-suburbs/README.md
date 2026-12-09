@@ -651,27 +651,30 @@ in reach, on foot or by transit, at the hour it's used, so the weakest need deci
 | Park | the edge of an OSM `leisure=park` | 10 min on foot | any |
 
 Child care is measured (20 min, weekday 7:30) but left out of the minimum: OSM holds 6 of Norfolk's 58 child-care
-establishments with payroll, 5 of Richmond's 27, 34 of Baltimore's 131. School is left out because the yellow bus
+establishments with payroll, 5 of Richmond's 27, 34 of Baltimore's 131, 107 of Philadelphia's 770. School is left out because the yellow bus
 already carries it, everywhere compared.
 
 - **Modelled, share of people passing every need** (work at 25,000; at 10,000 / 50,000 in brackets): Norfolk 12.8%
-  (16.0 / 7.9); Richmond 35.1% (37.6 / 32.3); Baltimore 73.2% (73.2 / 71.6); Hampton Roads' six cities 3.4%.
+  (16.0 / 7.9); Richmond 35.1% (37.6 / 32.3); Baltimore 73.2% (73.2 / 71.6); Philadelphia 81.5% (81.5 / 80.6);
+  Hampton Roads' six cities 3.4%.
   Norfolk with every route every 15 minutes (`FREQ=900`): 21.4%.
 - **Modelled, medians** (minutes; jobs within 45 min): Norfolk grocery 19, pharmacy 22, library 22, worship 6,
   travel 47, park 9; 23,580 jobs. Richmond 14, 17, 17, 6, 37, 8; 95,630 jobs. Baltimore 12, 12, 13, 4, 37, 4;
-  233,569 jobs. Norfolk every 15 minutes: 59,107 jobs.
-- **What fails.** In Norfolk, 42% of people fail three needs or more (Richmond 30%, Baltimore 1%). Worship fails no
-  one in the three cities. With every route frequent, work passes for 76% of Norfolk instead of 48%, and of the people
+  233,569 jobs. Philadelphia 10, 10, 11, 4, 33, 4; 473,753 jobs. Norfolk every 15 minutes: 59,107 jobs.
+- **What fails.** In Norfolk, 42% of people fail three needs or more (Richmond 30%, Baltimore 1%, Philadelphia 2%).
+  Worship fails no one in the four cities. With every route frequent, work passes for 76% of Norfolk instead of 48%, and of the people
   then one need short, 86% are short of a park or a pharmacy, which a bus can't bring closer.
 - **Measured, frequency.** People within 400 m of a stop served every 15 minutes at midday: Norfolk 10%, Richmond 43%,
-  Baltimore 76%.
+  Baltimore 76%, Philadelphia 83%.
 - **Checked, the churches.** 2020 US Religion Census (ARDA county reports): Norfolk 271 congregations, Richmond 300,
-  Baltimore 725. County Business Patterns 2022, establishments with payroll, congregations to child care: Norfolk 168
+  Baltimore 725, Philadelphia 1,312. County Business Patterns 2022, establishments with payroll, congregations to child care: Norfolk 168
   to 58, Richmond 194 to 27, Baltimore 406 to 131, Philadelphia 661 to 770.
 - **Map coverage** (OSM inside the city / CBP establishments): pharmacies Norfolk 16/27, Richmond 16/24, Baltimore
-  64/106, and none of the pharmacy counters inside supermarkets, which CBP counts as grocery; supermarkets 24/36,
-  37/55, 67/237 (CBP's grocery code includes small grocers); worship against the Religion Census 190/271, 196/300,
-  793/725. Coverage is similar enough across the three to compare them, not to read any one share as exact.
+  64/106, Philadelphia 111/372, and none of the pharmacy counters inside supermarkets, which CBP counts as grocery; supermarkets 24/36,
+  37/55, 67/237, 148/670 (CBP's grocery code includes small grocers); worship against the Religion Census 190/271, 196/300,
+  793/725, 1,167/1,312. Coverage is similar enough across Norfolk, Richmond and Baltimore to compare them, not to read
+  any one share as exact; Philadelphia's pharmacies are mapped at half their rate, so its pharmacy share is if anything
+  low.
 - Limits: block-group centroids, not homes; straight-line walks with a 1.3 detour; one weekday in December 2026; fares
   ignored (GRTC is fare-free); Arlington left out because WMATA's current feed needs a key and the open copy is from
   2024, before its bus redesign; destinations are fetched within 0.25 degrees of the city, so the six-city row
