@@ -86,13 +86,24 @@ tr.hi td{font-weight:700}
 td.na{color:var(--mute)}
 .step{font-weight:700}
 .scroll{overflow-x:auto;max-width:900px}
+/* needs: four waffles, one square a hundredth of the frame's residents */
+.waffles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);margin:18px 0 6px;max-width:1100px}
+.waf{margin:0;position:relative;display:flex;flex-direction:column}
+.waf figcaption{font-size:14px;color:var(--mute);margin-bottom:8px;flex:1}
+.waf figcaption b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+.waf .g{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:240px}
+.waf .g i{aspect-ratio:1;border-radius:2px;background:var(--c);display:block}
+.waf .g i.on{outline:2px solid var(--ink);outline-offset:-1px}
+.waf .tip{white-space:normal;width:max-content;max-width:220px}
+:root{--n-met:light-dark(#00a37f,#14a383);--n-travel:light-dark(#257de0,#338ced);--n-one:light-dark(#f47230,#e76624);--n-more:light-dark(#c9cdd3,#555b63)}
+@media(max-width:820px){.waffles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){.maps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.key .grp+.grp{padding-left:0;border-left:0}}
 </style>
 </head>
 <body>
 <section class="band"><div class="wrap">
-<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 11 of 11 · Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 7 December 2026, redrawn 8 December at four floors · Part two of <a href="../car-free-hr/">Side by Side</a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 11 of 11 · Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 7 December 2026, redrawn 8 December at four floors, needs added 9 December · Part two of <a href="../car-free-hr/">Side by Side</a></p>
 <h1 id="claim">The same people at four floors, every one of them within ten minutes of the country: nearly four Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 79%.</h1>
 <p class="lede">Part one drew Hampton Roads beside Barcelona and found 5.9% of residents within 500 m of both a frequent stop and a food shop, against 65.6%. Jason asked the next question: <q>what would life be like if we unsprawled</q>. The first answer spread the region's 1.1 million residents at Barcelona's density and built two solid cities. Then Jason set the height, <q>4 stories max</q>, and asked whether the layout fits Christopher Alexander's City Country Fingers, which puts everyone within ten minutes' walk of the countryside. It didn't, and drawn strictly, the fingers emptied downtown Norfolk. So the rule bent to the ground, as Jason put it: <q>the reality in the ground always supersedes any kind of rigid metric</q>. In Tidewater the rivers, the bay and the marsh are country already. This page draws the result and runs the car-free test again, a step at a time: with today's buses and shops, with every route running every 15 minutes, with food shops following people, and with both. It's a picture drawn under stated rules, not a plan, and every number on it is <b>modelled</b>.</p>
 <div class="figs">
@@ -100,6 +111,7 @@ td.na{color:var(--mute)}
 <div class="fig1"><b>19% → 100%</b><span>within half a mile of country at least 700 m across, with the rivers, the bay and the marsh counting as country</span></div>
 <div class="fig1"><b>1,161 → 8,443</b><span>neighbours within a five-minute walk (400 m) of the average resident. Barcelona: 9,185.</span></div>
 <div class="fig1"><b>6% → 79%</b><span>within 500 m of a frequent stop and a food shop, with every route frequent and shops where people live. With today's buses and shops: 19%.</span></div>
+<div class="fig1"><b>3.7% → 50%</b><span>with <a href="#needs">every need</a> within reach without a car, from groceries to work, with every route every 15 minutes. The same service on today's map: 12%.</span></div>
 </div>
 </div></section>
 
@@ -134,7 +146,19 @@ td.na{color:var(--mute)}
 <div class="scroll"><table id="tbl"></table></div>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band alt" id="needs"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Transit to what: every need, on both maps</h2>
+<p>The car-free test above asks for two things within 500 m: a frequent stop and a food shop. The <a href="../reach/">reach measure</a> asks what the stop is for. For each need, at the hour it's used, it times the trip door to door, on foot and by HRT, and the weakest need decides: groceries within 20 minutes on a weekday evening; a pharmacy within 20 and a clinic or hospital within 45 at midday; a library within 30 on a Saturday; a congregation within 30 on a Sunday morning; an airport, an Amtrak station or an intercity bus within an hour; a park or the country within a ten-minute walk; and 25,000 jobs within 45 minutes at 7:30 in the morning. Each square is a hundredth of the frame's 1.14 million residents, about 11,400 people.</p>
+<div class="key" id="needs-key" aria-hidden="true"></div>
+<div class="waffles" id="waffles"></div>
+<p>Today, 3.7% of the frame's residents have every need within reach without a car. Running every route every 15 minutes brings that to 12%. Unsprawled with today's buses, it's 27%, and with every route every 15 minutes, 50%. The layout and the service each do part of the work, and together they do four times what the service does alone.</p>
+<p>What stops people changes too. Today, 87% are short of two or more needs at once. Unsprawled with every route frequent, 16% are, and the commonest gap is a single one: the trip out of town. The airports, the Amtrak stations and the intercity buses stay where they are, and an hour on HRT doesn't reach them from every finger of the new city, so 23% would have everything but that. Leave that trip out, since nobody makes it daily, and 73% would have every daily need within reach. Work, the need that stops the most people today, nearly drops out: 95% would have 25,000 jobs within 45 minutes, against 28% today, and the median resident would reach 68,400 jobs, against 13,700.</p>
+<details><summary>The table</summary><div class="scroll"><table id="needs-tbl"></table></div></details>
+<p class="note">Needs that stand on ground given back move to the nearest square of the new city, as the model moves its food shops and jobs; airports, stations and parks stay where they are. Counting the country as a place to play is ours: without it, the four figures are 3.7%, 12%, 15% and 32%. The country here is open land at least half a mile across, as in the ten-minute test above, less the water. People are counted in 400 m cells where the reach page counts block groups, so the two differ a little: the reach page has 3.4% for the six cities' residents today. The needs are OpenStreetMap's, which misses some pharmacies, so pharmacy is if anything understated. Child care is measured but left out of the weakest need, as on the reach page. Script: <code>data/reach/unsprawled.py</code>; data: <a href="needs.json">needs.json</a>.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
 <span class="chip">Modelled</span>
 <h2>What it would be like to live there</h2>
 <p>The average resident would have 8,443 people within a five-minute walk, against 1,161 today and 9,185 in Barcelona. With shops following people, the nearest food shop would be 224 m away for the median resident, as the crow flies, against 623 m today: about three minutes on foot instead of eight. With only today's shops, moved into the new city, it would be 297 m. Barcelona's is 146 m.</p>
@@ -142,12 +166,12 @@ td.na{color:var(--mute)}
 <p>Twice as many jobs would be within 3 km, 31,700 against 15,700. That counts the 184,000 jobs on ground given back as moved to the nearest square of the new city. Left where they are, it's 28,200. Today 99,220 people in the frame live below the high tide of 2100, 8.7% of its residents. In this picture no one who moves does; 1,004 still would, all of them on military land, which stays as it is. And 516 km² that's built on today, yards, roofs, streets and lots, would be given back: 448 km² of dry ground for orchards and 68 km² below the 2100 line for marsh.</p>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band alt"><div class="wrap">
 <h2>What this picture leaves out</h2>
 <p>Nine in ten residents would live somewhere else. 10.7% already live on squares the new city keeps; the rest would move, into buildings that don't exist yet. Who decides, who pays, and who gets to stay aren't on this page. The buildings are only sketched: every lived square holds the same 285 people, the density downtown Norfolk reached at four floors on its real streets in the first version of the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a>, where nearly every block came out at four floors. A real neighbourhood would vary. What this does show is that the shape fits on this ground. The dry ground that's built on today has room for the new city twelve times over: 486 km² against 39.</p>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band"><div class="wrap">
 <h2>The rules</h2>
 <ol class="plain">
 <li><b>The same people.</b> Everyone in the frame moves, 1,111,317 residents, except the 27,500 who live on military land.</li>
@@ -160,7 +184,7 @@ td.na{color:var(--mute)}
 </ol>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band alt"><div class="wrap">
 <h2>What this can't tell you</h2>
 <ul class="plain">
 <li><b>The rules are choices.</b> With the Intermediate sea-level curve (dry above 1.69 m) or the High one (2.57 m), with "busiest" measured over 0.4 km or 1.5 km, or with squares ranked by residents alone, the share passing with full service stays between 69.8% and 81.2%. The share with today's service moves more, from 7.3% to 19.3%, and it's the ranking that moves it. This page's first version, Barcelona's spread of densities on 117 km² with no fingers, passed 82%.</li>
@@ -471,5 +495,47 @@ main();
 </script>
 <style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
 <nav class="series" aria-label="Upcycle the Suburbs"><a href="../car-free-hr/"><span class="lab">← Before</span>Side by Side: Hampton Roads and Barcelona</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../study-1/"><span class="lab">Back to the first →</span>What's a Walk Away</a></nav>
+<script>
+// Transit to what: four waffles from needs.json (data/reach/unsprawled.py). One square, a hundredth of the residents.
+(async () => {
+  const N = await (await fetch("needs.json")).json();
+  const CATS = [["met", "every need within reach", "--n-met"], ["travel", "short only of the trip out of town", "--n-travel"],
+                ["one", "short of one other need", "--n-one"], ["more", "short of two or more", "--n-more"]];
+  const STATES = [["today", "Today", "today's map and buses"], ["today15", "Every route every 15 minutes", "on today's map"],
+                  ["unsprawled", "Unsprawled", "with today's buses"], ["unsprawled15", "Unsprawled", "with every route every 15 minutes"]];
+  const pc = x => (x * 100 >= 10 ? Math.round(x * 100) : (x * 100).toFixed(1)) + "%";
+  const ppl = x => (Math.round(x / 1000) * 1000).toLocaleString("en-US");
+  document.getElementById("needs-key").innerHTML = CATS.map(([, l, c]) => `<span><span class="sw" style="background:var(${c})"></span>${l}</span>`).join("");
+  const box = document.getElementById("waffles");
+  for (const [k, title, sub] of STATES) {
+    const st = N.states[k], c = st.cats;
+    // largest remainder, so the squares add to 100
+    const raw = CATS.map(([id]) => c[id] * 100), n = raw.map(Math.floor);
+    raw.map((r, i) => [r - n[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - n.reduce((a, b) => a + b, 0)).forEach(([, i]) => n[i]++);
+    const fig = document.createElement("figure");
+    fig.className = "waf";
+    fig.innerHTML = `<figcaption><b>${pc(c.met)}</b>${title}, ${sub}</figcaption><div class="g" role="img" aria-label="${title}, ${sub}: ${CATS.map(([id, l]) => `${pc(c[id])} ${l}`).join(", ")}"></div><div class="tip"></div>`;
+    const g = fig.querySelector(".g"), tip = fig.querySelector(".tip");
+    CATS.forEach(([id, l, col], i) => { for (let j = 0; j < n[i]; j++) { const sq = document.createElement("i"); sq.style.setProperty("--c", `var(${col})`); sq.dataset.cat = i; g.append(sq); } });
+    g.addEventListener("pointermove", ev => {
+      const t = ev.target.closest("i"); if (!t) return;
+      const [id, l] = CATS[+t.dataset.cat];
+      g.querySelectorAll("i").forEach(q => q.classList.toggle("on", q.dataset.cat === t.dataset.cat));
+      tip.innerHTML = `<b>${pc(c[id])}, about ${ppl(c[id] * st.people)} people</b>${l}`;
+      tip.style.display = "block";
+      const r = fig.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+      tip.style.left = Math.min(x + 12, r.width - tip.offsetWidth) + "px";
+      tip.style.top = (y - tip.offsetHeight - 10) + "px";
+    });
+    g.addEventListener("pointerleave", () => { tip.style.display = "none"; g.querySelectorAll("i").forEach(q => q.classList.remove("on")); });
+    box.append(fig);
+  }
+  const rows = [["Every need", s => s.all], ...Object.keys(N.names).map(k => [N.names[k][0].toUpperCase() + N.names[k].slice(1), s => s.need[k]]),
+                ["Median jobs within 45 minutes", s => s.jobs45_median, 1]];
+  let h = `<thead><tr><th>Share of residents within reach of</th>${STATES.map(([, t, sub]) => `<th>${t}, ${sub}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [l, f, raw] of rows) h += `<tr${l === "Every need" ? ' class="hi"' : ""}><td>${l}</td>${STATES.map(([k]) => `<td>${raw ? f(N.states[k]).toLocaleString("en-US") : pc(f(N.states[k]))}</td>`).join("")}</tr>`;
+  document.getElementById("needs-tbl").innerHTML = h + "</tbody>";
+})();
+</script>
 </body>
 </html>

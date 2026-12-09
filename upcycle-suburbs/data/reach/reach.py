@@ -1,6 +1,7 @@
 """Weakest-need reach. For every block group in a city: door-to-door minutes, on foot and by transit, to each need
 at the hour it's used, and jobs within 30/45/60 minutes at the morning peak.
-Usage: python3 -I reach.py CONFIG_JSON OUT_JSON [NPROC]
+Usage: python3 -I reach.py CONFIG_JSON OUT_JSON [NPROC]   (FREQ=900 in the environment: every route every 15 minutes)
+A config may name its own "origins" ([{id, lat, lon, pop}]) and "jobs" ([[lat, lon, n]]) instead of the census's.
 Router rules as transit/access.py: walk 1.34 m/s, x1.3 detour, 800 m to a stop, 400 m transfers, 60 s change,
 3 transfers. Each window has three departures 20 minutes apart; a trip's time is the median of the three."""
 import csv, json, math, sys, bisect, datetime, gzip, collections, os
@@ -44,7 +45,7 @@ for day,ds in CFG['dates'].items():
                 rows=sorted(st_cache[name][t['trip_id']]); key=tuple(x[1] for x in rows); ntrips[name]+=1
                 pat.setdefault(key,[]).append(([x[2] for x in rows],[x[3] for x in rows]))
     P=[]
-    FREQ=int(os.environ.get('FREQ',0))   # scenario: every pattern runs at least this often (seconds) across its own span
+    FREQ=int(os.environ.get('FREQ') or 0)   # scenario: every pattern runs at least this often (seconds) across its own span
     for key,ts in pat.items():
         ts.sort(key=lambda t:t[1][0])
         if FREQ and len(key)>1:
@@ -80,12 +81,14 @@ for f in CFG['cenpop']:
     for r in csv.DictReader(open(f,encoding='utf-8-sig')):
         BGALL[r['STATEFP']+r['COUNTYFP']+r['TRACTCE']+r['BLKGRPCE']]=(float(r['LATITUDE']),float(r['LONGITUDE']),int(r['POPULATION']))
 ORIG=[dict(id=k,lat=v[0],lon=v[1],pop=v[2]) for k,v in BGALL.items() if k[:5] in CFG['fips'] and v[2]>0]
+if 'origins' in CFG: ORIG=json.load(open(CFG['origins']))      # a layout's own origins (reach/unsprawled.py)
 cen=(sum(o['lat'] for o in ORIG)/len(ORIG),sum(o['lon'] for o in ORIG)/len(ORIG))
 jobs=collections.Counter()
 for f in CFG['lodes']:
     with gzip.open(f,'rt') as fh:
         for r in csv.DictReader(fh): jobs[r['w_geocode'][:12]]+=int(r['C000'])
 JB=[(BGALL[k][0],BGALL[k][1],n) for k,n in jobs.items() if k in BGALL and dist(cen,BGALL[k][:2])<60000]
+if 'jobs' in CFG: JB=[tuple(x) for x in json.load(open(CFG['jobs']))]   # [lat, lon, jobs]: a layout's own
 # ---- destinations
 DEST=json.load(open(CFG['dest']))
 # travel: airports with airline service only (OSM tags military fields with IATA codes too), Amtrak, intercity bus

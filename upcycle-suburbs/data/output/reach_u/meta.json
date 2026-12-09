@@ -1,0 +1,26 @@
+{
+ "moved": {
+  "grocery": 119,
+  "pharmacy": 60,
+  "clinic": 65,
+  "library": 37,
+  "worship": 648,
+  "childcare": 51,
+  "school": 181
+ },
+ "jobs_moved": 184196,
+ "agg_m": 400,
+ "play_m": 618,
+ "today": {
+  "origins": 5341,
+  "people": 1138775,
+  "jobs_in_frame": 508433,
+  "play": 0.6073
+ },
+ "unsprawled": {
+  "origins": 743,
+  "people": 1138809,
+  "jobs_in_frame": 508433,
+  "play": 0.9182
+ }
+}

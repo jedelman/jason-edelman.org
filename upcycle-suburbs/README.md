@@ -590,6 +590,16 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   77.9%, 17.5%, 30,239; sigma 0.4 km 81.2%, 19.3%, 28,394; sigma 1.5 km 69.8%, 12.8%, 45,125; residents alone 70.0%,
   7.3%, 28,452; Alexander's mile 72.5%, 10.6%, 17,732 (keeps 12% of the four-floor city); four floors with no fingers
   81.5%, 20.8%, 37,558 (79.5% within half a mile of country); the first version 82.0%, 20.2%, 33,724.
+- **Modelled, every need** (2026-12-09; Jason: "Unsprawl should incorporate needs - we should have a proportional
+  visualization (maybe a waffle chart) showing how the number of people whose needs are met by the layout changes").
+  The reach measure (`data/reach/reach.py`: the weakest of eight needs, each at its hour, door to door on foot and by
+  HRT) on both layouts inside the frame, people in 400 m cells, needs on ground given back moved to the nearest square
+  of the new city as the model moves its food shops and jobs; play is a park or the country (open land half a mile
+  across, less the water) within ten minutes' walk of the 100 m square. Every need: today 3.7%, every route every 15
+  minutes 12.3%, unsprawled with today's buses 26.6%, both 49.7% (without the country counting as play: 3.7, 12.3,
+  15.2, 31.5). Short only of the trip out of town, unsprawled with both: 23.4%. 25,000 jobs within 45 minutes 28% →
+  95%; median 13,692 → 68,398. Script `data/reach/unsprawled.py`; data `unsprawl-hr/needs.json`; the waffles are the
+  page's section "Transit to what".
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its
@@ -758,6 +768,10 @@ curl -O https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current
                                           #   n37w077, n38w076, n38w077, into raw/twin/dem/ (USGS 3DEP 1")
 python3 data/scripts/unsprawl.py          # the same people at four floors, in fingers, the test in steps (~1 min):
                                           #   unsprawl.json, unsprawl-hr/unsprawl.json
+cd data && python3 -I reach/unsprawled.py prep   # every need on both layouts: four configs in output/reach_u/
+for k in today unsprawled; do python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/$k.json 4; \
+  FREQ=900 python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/${k}15.json 4; done   # ~15 min
+python3 -I reach/unsprawled.py score      # -> unsprawl-hr/needs.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
