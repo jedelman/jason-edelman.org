@@ -23,6 +23,14 @@ including churches, nonprofits, HOA common land and utility companies. Ground in
 Federal land is counted separately too: it is public, but most of it is the bases, closed to the public. Unsprawled
 keeps today's owner on unchanged squares; who would hold the ground given back is a question the model doesn't answer.
 
+Buildings by use. Each building takes the use of the parcel its centre falls in: single family (the assessor's
+single-family detached and attached), other residential (two to four units, condominiums, apartments, co-ops, public
+and military housing, parsonages, retirement homes and mobile home parks), mixed use (the assessor's "retail,
+apartment over"), commercial (the rest of its commercial uses) and civic and industry (industrial, government,
+schools, churches and other untaxed uses, and buildings in no parcel). Unsprawled keeps those roofs on unchanged
+squares; the new city's blocks are split by the model's own class for the square: homes, or homes with shops (mixed).
+Those are whole blocks, roofs and courtyards together, because the model draws no buildings.
+
 Counts. Properties by the assessor's use, at the parcel's centre: houses (single-family, attached, two to four
 units), shops and restaurants, offices, places of worship; Norfolk's mapped parking lots at their centre; LODES 2024
 jobs on the squares given back (the model moves them to the nearest square of the new city).
@@ -66,6 +74,9 @@ HOUSES = {"Single Family - Detached", "Single Family - Attached", "Duplex", "Tri
 SHOPS = {"418", "423", "425", "426", "428", "429", "430", "436", "438"}   # retail, centres, restaurants, markets
 OFFICES = {"442", "447", "449"}                                           # offices, medical offices
 WORSHIP = {"671"}
+USES = ["single", "other_res", "mixed", "commercial", "civic_industry"]
+HOME_CODES = {"602", "622", "672", "408", "415"}                          # military and public housing, parsonages,
+                                                                          # retirement homes, mobile home parks
 PUBLIC = {str(c) for c in range(600, 623)} | {"627", "629"} | {str(c) for c in range(630, 644)} | \
     {str(c) for c in range(650, 668)}                                     # government owners (see "Who owns")
 FEDERAL = {"600", "601", "602"}
@@ -147,12 +158,27 @@ def main():
             return "civic"
         return "other"
 
+    def use_of(u):
+        pu, code = u
+        if pu.startswith("Single Family"):
+            return 0
+        if code == "418":
+            return 2
+        if pu in HOMES or code in HOME_CODES:
+            return 1
+        if pu == "Commercial":
+            return 3
+        return 4
+
     for layer, code in (("sidewalk_areas", "sidewalk"), ("driveways", "driveway"), ("parking", "parking"),
                         ("pavement", "road")):
         rasterize(((q, S[code]) for _, q in geoms(layer, f)), out=R, transform=tr)
     bld = [(q, S[kind(par_use[j[0]]) if len(j := tree.query(q.centroid, predicate="within")) else "other"])
            for _, q in geoms("buildings", f)]
     rasterize(bld, out=R, transform=tr)
+    USE = np.full((H, W), 255, np.uint8)
+    rasterize(((q, use_of(par_use[j[0]]) if len(j := tree.query(q.centroid, predicate="within")) else 4)
+               for _, q in geoms("buildings", f)), out=USE, transform=tr)
     # who owns it: 0 no parcel (the right of way), 1 public, 2 private, 3 federal
     OWN = np.zeros((H, W), np.uint8)
     rasterize(((q, 3 if code in FEDERAL else 1 if code in PUBLIC else 2) for q, (_, code) in zip(par, par_use)),
@@ -174,6 +200,12 @@ def main():
     unp = R == S["unpaved"]
     unpaved_public = by_after(unp & (OWN != 2))
     unpaved_federal = by_after(unp & (OWN == 3))
+    roofs_by_use = {u: by_after(USE == i) for i, u in enumerate(USES)}
+    # the new city's blocks (not road), by the model's class for the square
+    nr = (R != S["road"]).reshape(i1 - i0, k, j1 - j0, k).sum(axis=(1, 3)) * PX * PX
+    g = np.zeros((ny, nx)); g[i0:i1, j0:j1] = nr; g[~nor] = 0
+    blocks_by_class = {"homes": round(float(g[(after == 1) & (c1 == Ci["residential"])].sum()), 3),
+                       "mixed": round(float(g[(after == 1) & (c1 == Ci["mixed"])].sum()), 3)}
     flow[S["road"], 0] = flow[S["road"], 1]                                 # the new city's road pavement stays street
     flow[S["road"], 1] = 0
 
@@ -209,6 +241,7 @@ def main():
         paved_given_back_km2=round(float(flow[[S[p] for p in paved]][:, 2:4].sum()), 2),
         roofs_km2=round(float(flow[[S[p] for p in ("homes", "work", "industry", "civic", "other")]].sum()), 2),
         unpaved_public_km2=unpaved_public, unpaved_federal_km2=unpaved_federal,
+        roofs_by_use_km2=roofs_by_use, blocks_by_class_km2=blocks_by_class,
         counts=cnt, jobs_on_squares=jobs, sq_mi=SQ_MI,
         region=dict(built_km2=P["stats"]["built_km2"], given_back_km2=P["stats"]["given_back_km2"],
                     orchard_km2=P["stats"]["classes_after"]["given back"]["km2"],

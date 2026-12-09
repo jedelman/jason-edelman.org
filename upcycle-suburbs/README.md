@@ -649,11 +649,18 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   corners of the same category to show the change in area with a volume." So: the ledger's square miles on two plates,
   today above and Unsprawled below. Each kind of ground is a square on each plate, its area in proportion to its square
   miles, both centred in the kind's own slot, and a glass frustum joins the four corners of one to the four corners of
-  the other, flaring where that ground grows and narrowing where it shrinks. Nine kinds: public green, private green
+  the other, flaring where that ground grows and narrowing where it shrinks. Eleven kinds: public green, private green
   (Jason: "combine orchards with yards into a single 'green space' header. The only split that's relevant for this is
-  public vs private"), marsh, new city blocks, house roofs, other roofs, roads and streets (new city streets join
-  roads), parking, sidewalks and driveways. In square miles, today to Unsprawled: 18.2 to 35.8, 15.3 to 2.2, 0 to 5.8,
-  0 to 3.4, 4.1 to 0.1, 3.1 to 1.8, 5.7 to 2.2, 5.8 to 3.4, 2.9 to 0.4. Who owns the green is the ledger's
+  public vs private"), marsh, five kinds of building ground (Jason: "do the same with New City, Houses, and Other
+  Roofs - split by use. Single Family, Mixed Use, Commerical, and Other Residential"; the fifth, civic and industry,
+  holds the bases, port, schools and churches, which fit none of his four), roads and streets (new city streets join
+  roads), parking, sidewalks and driveways. In square miles, today to Unsprawled: 18.2 to 35.8, 15.3 to 2.2, 0 to 5.8;
+  single family 3.2 to 0.1, other residential 0.9 to 3.1, mixed use under 0.1 to 0.4, commercial 1.0 to 0.4, civic and
+  industry 2.2 to 1.4; 5.7 to 2.2, 5.8 to 3.4, 2.9 to 0.4. Building ground by use is the ledger's `roofs_by_use_km2`
+  (each building takes the assessor's use of its parcel) plus, Unsprawled, `blocks_by_class_km2`: the new city's blocks
+  split by the model's class for the square, homes or homes with shops. Those are whole blocks, courtyards included,
+  because the model draws no buildings, so they overstate the new city's roofs. The model marks a square mixed only
+  where shops land on it, so 88% of the new city's blocks are homes alone. Who owns the green is the ledger's
   `unpaved_public_km2` (the assessor's property class; see `unsprawl_ledger.py`); 4.4 sq mi of today's public green is
   federal, mostly the bases, closed to the public. The orchard is counted as public: the model gives that ground back
   without saying to whom, so that is an assumption, not a finding. The new city's blocks and streets (4.0) take less ground than
