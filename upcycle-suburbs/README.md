@@ -628,6 +628,61 @@ Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/`, ser
   1-in-100-year flood near Norfolk at 7.8 ft NAVD88 in 2020); Barcelona's spread of density is GHS-POP's inside the
   city; LODES has no uniformed military.
 
+## Reach: transit to what? (draft, 2026-12-09, no page)
+
+Jason, 2026-12-09: "transit _to what_? Food groceries school work play travel church.... Can we score these? Seems
+like we've gone beyond walk score". Then: "What if we built the measure and compared Norfolk to other cities?"
+
+Walk Score adds amenities up; this takes the minimum. A person (a block group's people) passes only if every need is
+in reach, on foot or by transit, at the hour it's used, so the weakest need decides. Script: `data/reach/reach.py`
+(router rules as `transit/access.py`: walk 1.34 m/s, x1.3 detour, 800 m to a stop, 400 m transfers, 60 s change,
+3 transfers; each window has three departures 20 minutes apart and a trip's time is their median). Scorer:
+`data/reach/score.py`; map coverage: `data/reach/coverage.py`; frequency: `data/reach/frequent.py`.
+
+| Need | Counts as | Within | When |
+|---|---|---|---|
+| Work | jobs (LODES 2024, all jobs at the work block group) | 25,000 within 45 min (10,000 and 50,000 shown) | weekday 7:30 |
+| Groceries | a supermarket (OSM `shop=supermarket`) | 20 min | weekday 17:30 |
+| Pharmacy | OSM `amenity` or `healthcare=pharmacy` | 20 min | weekday 12:00 |
+| Clinic | OSM hospital or clinic | 45 min | weekday 12:00 |
+| Library | OSM `amenity=library` | 30 min | Saturday 11:00 |
+| Worship | OSM `amenity=place_of_worship` | 30 min | Sunday 9:00 |
+| Travel | an airport with airline service, Amtrak, or an intercity bus station | 60 min | weekday 12:00 |
+| Park | the edge of an OSM `leisure=park` | 10 min on foot | any |
+
+Child care is measured (20 min, weekday 7:30) but left out of the minimum: OSM holds 6 of Norfolk's 58 child-care
+establishments with payroll, 5 of Richmond's 27, 34 of Baltimore's 131. School is left out because the yellow bus
+already carries it, everywhere compared.
+
+- **Modelled, share of people passing every need** (work at 25,000; at 10,000 / 50,000 in brackets): Norfolk 12.8%
+  (16.0 / 7.9); Richmond 35.1% (37.6 / 32.3); Baltimore 73.2% (73.2 / 71.6); Hampton Roads' six cities 3.4%.
+  Norfolk with every route every 15 minutes (`FREQ=900`): 21.4%.
+- **Modelled, medians** (minutes; jobs within 45 min): Norfolk grocery 19, pharmacy 22, library 22, worship 6,
+  travel 47, park 9; 23,580 jobs. Richmond 14, 17, 17, 6, 37, 8; 95,630 jobs. Baltimore 12, 12, 13, 4, 37, 4;
+  233,569 jobs. Norfolk every 15 minutes: 59,107 jobs.
+- **What fails.** In Norfolk, 42% of people fail three needs or more (Richmond 30%, Baltimore 1%). Worship fails no
+  one in the three cities. With every route frequent, work passes for 76% of Norfolk instead of 48%, and of the people
+  then one need short, 86% are short of a park or a pharmacy, which a bus can't bring closer.
+- **Measured, frequency.** People within 400 m of a stop served every 15 minutes at midday: Norfolk 10%, Richmond 43%,
+  Baltimore 76%.
+- **Checked, the churches.** 2020 US Religion Census (ARDA county reports): Norfolk 271 congregations, Richmond 300,
+  Baltimore 725. County Business Patterns 2022, establishments with payroll, congregations to child care: Norfolk 168
+  to 58, Richmond 194 to 27, Baltimore 406 to 131, Philadelphia 661 to 770.
+- **Map coverage** (OSM inside the city / CBP establishments): pharmacies Norfolk 16/27, Richmond 16/24, Baltimore
+  64/106, and none of the pharmacy counters inside supermarkets, which CBP counts as grocery; supermarkets 24/36,
+  37/55, 67/237 (CBP's grocery code includes small grocers); worship against the Religion Census 190/271, 196/300,
+  793/725. Coverage is similar enough across the three to compare them, not to read any one share as exact.
+- Limits: block-group centroids, not homes; straight-line walks with a 1.3 detour; one weekday in December 2026; fares
+  ignored (GRTC is fare-free); Arlington left out because WMATA's current feed needs a key and the open copy is from
+  2024, before its bus redesign; destinations are fetched within 0.25 degrees of the city, so the six-city row
+  undercounts what the far edges of Chesapeake and Virginia Beach reach.
+- Inputs, in `data/raw/reach/` (not committed): GTFS from GRTC (ridegrtc.com), MTA Maryland (bus, light rail, metro,
+  MARC), SEPTA and PATCO, each current for 9-13 December 2026; HRT's is `raw/gtfs/feed`. Census 2020 block-group
+  population centroids; LODES 2024 workplace files for VA, MD, PA and NJ; OSM through an Overpass mirror
+  (`fetch_dest.py`, resumable); CBP 2022 county file; 2022 county boundaries. To rerun from `data/`:
+  `python3 -I reach/reach.py reach/cities/<city>.json output/reach_<city>.json`, then
+  `python3 -I reach/score.py output/reach_*.json`.
+
 ## Data
 
 ```

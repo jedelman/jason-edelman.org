@@ -1,0 +1,1 @@
+{"name":"Hampton Roads (six cities)","fips":["51710","51810","51550","51740","51650","51700"],"cenpop":["raw/cenpop/CenPop2020_Mean_BG51.txt"],"feeds":{"hrt":"raw/gtfs/feed"},"lodes":["raw/lodes24/va_wac_S000_JT00_2024.csv.gz"],"dest":"raw/reach/dest/51710.json","dates":{"weekday":"2026-12-09","saturday":"2026-12-12","sunday":"2026-12-13"}}
