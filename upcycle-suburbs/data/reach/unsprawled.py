@@ -1,5 +1,6 @@
 """Reach on the Unsprawled layout: the weakest-need measure (reach.py) run on Hampton Roads as it is and as Unsprawled
-(scripts/unsprawl.py) would lay it out, each with today's service and with every route every 15 minutes.
+(scripts/unsprawl.py) would lay it out, at four floors and at ten, each with today's service and with every route
+every 15 minutes.
 
 Both layouts are measured the same way, inside Unsprawled's frame (44 by 36 km round the harbour):
   people: the model's 100 m squares (today's, or the unsprawled ones), summed into 400 m cells, each placed at its
@@ -18,7 +19,7 @@ Step 1 writes the two layouts' configs (inputs are regenerated, not committed); 
 today's service and with FREQ=900; step 3 scores the four. From data/:
     python3 -I reach/unsprawled.py prep         # under a minute (the model's transform)
     python3 -I reach/reach.py output/reach_u/today.cfg.json output/reach_u/today.json 4
-    FREQ=900 python3 -I reach/reach.py output/reach_u/today.cfg.json output/reach_u/today15.json 4   (and unsprawled)
+    FREQ=900 python3 -I reach/reach.py output/reach_u/today.cfg.json output/reach_u/today15.json 4   (and unsprawled, ten)
     python3 -I reach/unsprawled.py score        # -> ../unsprawl-hr/needs.json
 """
 import csv
@@ -42,7 +43,7 @@ NAMES = {'grocery': 'groceries', 'pharmacy': 'a pharmacy', 'clinic': 'a clinic o
          'worship': 'a congregation', 'travel': 'an airport, station or intercity bus', 'park': 'a park or the country',
          'work': '25,000 jobs within 45 minutes'}
 STATES = [("today", "today", ""), ("today15", "today", "900"), ("unsprawled", "unsprawled", ""),
-          ("unsprawled15", "unsprawled", "900")]
+          ("unsprawled15", "unsprawled", "900"), ("ten", "ten", ""), ("ten15", "ten", "900")]
 
 
 def cells(f, pop, X, Y):
@@ -69,7 +70,7 @@ def prep():
     from scipy.ndimage import binary_opening, distance_transform_edt
     from scipy.spatial import cKDTree
     H, B = U.load_all()
-    new, nc, chosen, info, Jn = U.transform(H, B)
+    L = {key: U.transform(H, B, k=k) for key, k in (("unsprawled", U.FLOORS_K), ("ten", U.FLOORS_K10))}
     f, X, Y, c = H["f"], H["X"], H["Y"], H["c"]
     built_today = np.isin(c, [U.C["residential"], U.C["mixed"], U.C["commercial"]]) & (H["g"]["land"] >= 0.5)
     os.makedirs(OUT, exist_ok=True)
@@ -98,28 +99,30 @@ def prep():
 
     # needs: move those on ground given back into the new city
     D = json.load(open(os.path.join(DATA, norfolk["dest"])))
-    city = np.flatnonzero(chosen.ravel())
-    tree = cKDTree(H["pts"][city])
     moved = {}
-    Du = dict(D)
-    for k, v in D.items():
-        if k in ("bbox", "fips", "park", "travel") or not isinstance(v, list):
-            continue
-        out = []
-        m = 0
-        for p in v:
-            x, y = twin.to_km(f, p["lon"], p["lat"])
-            cx, cy = twin.cell_of(np.array([x]), np.array([y]))
-            cx, cy = int(cx[0]), int(cy[0])
-            if 0 <= cx < twin.NX and 0 <= cy < twin.NY and nc[cy, cx] in (U.C["given back"], U.C["marsh"]):
-                _, i = tree.query([x, y])
-                lon, lat = twin.to_lonlat(f, *H["pts"][city[i]])
-                p = dict(p, lat=float(lat), lon=float(lon), moved=True)
-                m += 1
-            out.append(p)
-        Du[k] = out
-        moved[k] = m
-    json.dump(Du, open(os.path.join(OUT, "dest_unsprawled.json"), "w"))
+    for key, (new, nc, chosen, info, Jn) in L.items():
+        city = np.flatnonzero(chosen.ravel())
+        tree = cKDTree(H["pts"][city])
+        moved[key] = {}
+        Du = dict(D)
+        for k, v in D.items():
+            if k in ("bbox", "fips", "park", "travel") or not isinstance(v, list):
+                continue
+            out = []
+            m = 0
+            for p in v:
+                x, y = twin.to_km(f, p["lon"], p["lat"])
+                cx, cy = twin.cell_of(np.array([x]), np.array([y]))
+                cx, cy = int(cx[0]), int(cy[0])
+                if 0 <= cx < twin.NX and 0 <= cy < twin.NY and nc[cy, cx] in (U.C["given back"], U.C["marsh"]):
+                    _, i = tree.query([x, y])
+                    lon, lat = twin.to_lonlat(f, *H["pts"][city[i]])
+                    p = dict(p, lat=float(lat), lon=float(lon), moved=True)
+                    m += 1
+                out.append(p)
+            Du[k] = out
+            moved[key][k] = m
+        json.dump(Du, open(os.path.join(OUT, f"dest_{key}.json"), "w"))
 
     # play: a park or the country within ten minutes' walk of each square
     parks = np.array([[*twin.to_km(f, lo, la)] for p in D["park"] for la, lo in p["pts"]]) if D["park"] else np.zeros((0, 2))
@@ -128,8 +131,10 @@ def prep():
         d, _ = cKDTree(parks).query(H["pts"], distance_upper_bound=PLAY_M / 1000)
         near_park = (d <= PLAY_M / 1000).reshape(X.shape)
 
-    meta = dict(moved=moved, jobs_moved=info["jobs_moved"], agg_m=AGG * 100, play_m=round(PLAY_M))
-    for key, pop, J, city_mask in (("today", H["pop"], H["J"], built_today), ("unsprawled", new, Jn, chosen)):
+    meta = dict(moved=moved["unsprawled"], jobs_moved=L["unsprawled"][3]["jobs_moved"], agg_m=AGG * 100,
+                play_m=round(PLAY_M), ten_moved=moved["ten"], ten_jobs_moved=L["ten"][3]["jobs_moved"])
+    layouts = [("today", H["pop"], H["J"], built_today)] + [(key, l[0], l[4], l[2]) for key, l in L.items()]
+    for key, pop, J, city_mask in layouts:
         keep = np.isin(c, [U.C["military"], U.C["industrial"]])
         wide = binary_opening((H["g"]["land"] >= 0.5) & ~keep & ~city_mask, structure=U.disc(U.WIDE_R_CELLS))
         near_country = distance_transform_edt(~wide) * twin.CELL_KM * 1000 <= PLAY_M
@@ -147,7 +152,7 @@ def prep():
         rel = lambda q: os.path.relpath(q, DATA)          # reach.py runs from data/
         cfg = dict(norfolk, name=f"Hampton Roads, {key}", origins=rel(os.path.join(OUT, f"orig_{key}.json")),
                    jobs=rel(os.path.join(OUT, f"jobs_{key}.json")),
-                   dest=rel(os.path.join(OUT, "dest_unsprawled.json")) if key == "unsprawled" else norfolk["dest"])
+                   dest=rel(os.path.join(OUT, f"dest_{key}.json")) if key != "today" else norfolk["dest"])
         json.dump(cfg, open(os.path.join(OUT, f"{key}.cfg.json"), "w"))
         meta[key] = dict(origins=len(orig), people=round(sum(o["pop"] for o in orig)), jobs_in_frame=round(float(J.sum())),
                          play=round(sum(o["pop"] * o["play"] for o in orig) / sum(o["pop"] for o in orig), 4))
@@ -166,6 +171,8 @@ def score():
     meta = json.load(open(os.path.join(OUT, "meta.json")))
     res = {}
     for key, layout, freq in STATES:
+        if not os.path.exists(os.path.join(OUT, f"{key}.json")):
+            continue
         R = json.load(open(os.path.join(OUT, f"{key}.json")))["bg"]
         tot = sum(o["pop"] for o in R)
         allp = sum(o["pop"] * o["play"] for o in R if not fails(o))

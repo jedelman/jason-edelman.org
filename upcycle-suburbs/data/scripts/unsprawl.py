@@ -33,7 +33,16 @@ Then the car-free test (a frequent stop and a food shop within 500 m), in steps:
      most residents within 500 m, until there are as many as Barcelona has per resident or every lived square is
      covered (a grocer's siting, which flatters);
   d. both b and c.
-Each step is run on today's map and on the unsprawled one. Five variants (the dry line on NOAA's Intermediate and High
+Each step is run on today's map and on the unsprawled one.
+
+Ten floors (Jason, 12-09: "a tokyo density simulation - up to 10 stories, same parameters otherwise"): the whole
+layout is laid out again with FLOORS_K10 people a square and every other rule the same. FLOORS_K10 is FLOORS_K scaled
+by what the first downtown massing's own rules hold at ten floors against four (street-smarts commit 6cc8b09: a 15 m
+ring of homes round each block at every floor, mews behind it at one floor fewer, shops on the arterials' ground
+floors, 85% of floor usable, 40 m² a person): 973,323 people against 360,805, so 285 x 2.698 = 769. The page draws it
+as a second right-hand map and compares the two.
+
+Five variants (the dry line on NOAA's Intermediate and High
 curves, sigma 0.4 and 1.5 km, ranking by residents alone, Alexander's full mile of country, no fingers at all, and
 the page's first version: Barcelona's spread of densities with no fingers) are run too, to see how much the rules move
 the answer.
@@ -65,6 +74,7 @@ PAGE = os.path.join(HERE, "../../unsprawl-hr/unsprawl.json")         # served at
 DRY_M = round(0.349 + 0.063 + 1.69, 2)                                 # 2.10 m NAVD88
 SIGMA_KM = 0.6
 FLOORS_K = 285.0                                                       # people a 100 m square at four floors
+FLOORS_K10 = round(FLOORS_K * 973323 / 360805)                         # the same massing rules at ten floors: 769
 HALF_MILE_M = 804.7                                                    # ten minutes' walk
 WIDE_R_CELLS = 3.55                                                    # country a 7-square disc fits: about half a mile
 MILE_R_CELLS = 7.55                                                    # Alexander's mile, for comparison
@@ -341,6 +351,39 @@ def country_share(H, pop, city, wide_r=WIDE_R_CELLS):
     return round(float(w[near_country(H, city, wide_r) <= HALF_MILE_M].sum() / w.sum()), 3)
 
 
+def unsprawled(H, B, cap, k=FLOORS_K):
+    """The whole after-layout at k people a square: the grids, the map bits, and the stats the page shows for it."""
+    c, pop = H["c"], H["pop"]
+    lived_today = np.isin(c, [C["residential"], C["mixed"]])
+    new, nc, chosen, info, Jn = transform(H, B, k=k)
+    foodn, food_moved = food_after(H, nc, chosen)
+    R = dict(**info, food_shops_moved=food_moved)
+    R["lived_km2_after"] = round(info["n_cells"] * 0.01, 1)
+    R["residents_already_in_new_city"] = round(float(pop[chosen].sum()) / info["movers"], 3)
+    R["below_dry_people_after"] = round(float(new[np.nan_to_num(H["elev"], nan=-9) < DRY_M].sum()))  # stayers on bases
+    R["new_city_km2_lived_today"] = round(float((chosen & lived_today).sum()) * 0.01, 1)
+    R["new_city_km2_shops_today"] = round(float((chosen & (c == C["commercial"])).sum()) * 0.01, 1)
+    R["country"] = dict(unsprawled=country_share(H, new, chosen),
+                        unsprawled_mile=country_share(H, new, chosen, MILE_R_CELLS))
+    R["unsprawled"], bits, shops = steps(new, H, chosen, cap, foodn, Jn)
+    wide = country_wide(H, chosen)                                       # the ten-minute walk to the country, for the map
+    near = distance_transform_edt(~wide) * twin.CELL_KM * 1000 <= HALF_MILE_M
+    bits = bits | (near * 32 + wide * 64).astype(np.uint8)
+    shops_eat = A.grid_count(H["P"], ["food", "eat", "shop"])
+    fx, fy = twin.cell_of(foodn[:, 0], foodn[:, 1])
+    okf = (fx >= 0) & (fx < twin.NX) & (fy >= 0) & (fy < twin.NY)
+    food_now = np.zeros(c.shape)
+    np.add.at(food_now, (fy[okf], fx[okf]), 1)
+    mixed = chosen & ((shops_eat >= 2) | (food_now >= 1))
+    mixed.ravel()[shops] = True
+    nc[mixed] = C["mixed"]
+    R["given_back_km2"] = round(float(np.isin(nc, [C["given back"], C["marsh"]]).sum()) * 0.01, 1)
+    R["classes_after"] = {n: dict(km2=round(float((nc == i).sum()) * 0.01, 1), people=round(float(new[nc == i].sum())))
+                          for i, n in enumerate(CLASSES)}
+    R["route_km_in_reach"] = route_km_in_reach(H["T"], new)
+    return R, dict(new=new, nc=nc, chosen=chosen, Jn=Jn, foodn=foodn, bits=bits)
+
+
 def main():
     H, B = load_all()
     c, pop = H["c"], H["pop"]
@@ -348,45 +391,37 @@ def main():
     cap_today = int(round(rate_b * pop.sum()))
     lived_today = np.isin(c, [C["residential"], C["mixed"]])
     built_today = np.isin(c, [C["residential"], C["mixed"], C["commercial"]]) & (H["g"]["land"] >= 0.5)
-    new, nc, chosen, info, Jn = transform(H, B)
-    foodn, food_moved = food_after(H, nc, chosen)
+    R4, L4 = unsprawled(H, B, cap_today)
+    new, nc, chosen, Jn, foodn, bits_u = L4["new"], L4["nc"], L4["chosen"], L4["Jn"], L4["foodn"], L4["bits"]
+    info = {k: R4[k] for k in ("movers", "stayers", "n_cells", "dens_max", "built_km2", "dry_built_km2",
+                               "below_dry_people", "finger_rounds", "jobs_moved")}
     S = dict(dry_m=DRY_M, sigma_km=SIGMA_KM, floors_k=FLOORS_K, half_mile_m=HALF_MILE_M, wide_r_cells=WIDE_R_CELLS,
-             **info, food_shops_moved=food_moved, food_rate_bcn_per_1000=round(rate_b * 1000, 3),
+             **info, food_shops_moved=R4["food_shops_moved"], food_rate_bcn_per_1000=round(rate_b * 1000, 3),
              food_shops_today=int(len(H["food_xy"])), food_shop_cap=cap_today)
     S["lived_km2_today"] = round(float(lived_today.sum()) * 0.01, 1)
-    S["lived_km2_after"] = round(info["n_cells"] * 0.01, 1)
+    S["lived_km2_after"] = R4["lived_km2_after"]
     S["share_below_dry_today"] = round(info["below_dry_people"] / float(pop.sum()), 3)
-    S["residents_already_in_new_city"] = round(float(pop[chosen].sum()) / info["movers"], 3)
-    S["below_dry_people_after"] = round(float(new[np.nan_to_num(H["elev"], nan=-9) < DRY_M].sum()))  # stayers on bases
-    S["new_city_km2_lived_today"] = round(float((chosen & lived_today).sum()) * 0.01, 1)
-    S["new_city_km2_shops_today"] = round(float((chosen & (c == C["commercial"])).sum()) * 0.01, 1)
-    S["country"] = dict(today=country_share(H, pop, built_today), unsprawled=country_share(H, new, chosen),
+    for k in ("residents_already_in_new_city", "below_dry_people_after", "new_city_km2_lived_today",
+              "new_city_km2_shops_today"):
+        S[k] = R4[k]
+    S["country"] = dict(today=country_share(H, pop, built_today), unsprawled=R4["country"]["unsprawled"],
                         today_mile=country_share(H, pop, built_today, MILE_R_CELLS),
-                        unsprawled_mile=country_share(H, new, chosen, MILE_R_CELLS))
+                        unsprawled_mile=R4["country"]["unsprawled_mile"])
     S["today"], bits_t, shops_t = steps(pop, H, lived_today, cap_today)
-    S["unsprawled"], bits_u, shops_u = steps(new, H, chosen, cap_today, foodn, Jn)
+    S["unsprawled"] = R4["unsprawled"]
     S["jobs_3km_jobs_left_in_place"] = life(new, H["X"], H["Y"], H["any_xy"], H["freq_xy"], foodn, H["J"])[0]["jobs_3km"]
-    for city, key in ((built_today, "t"), (chosen, "u")):               # the ten-minute walk to the country, for the maps
-        wide = country_wide(H, city)
-        near = distance_transform_edt(~wide) * twin.CELL_KM * 1000 <= HALF_MILE_M
-        add = (near * 32 + wide * 64).astype(np.uint8)
-        if key == "t":
-            bits_t = bits_t | add
-        else:
-            bits_u = bits_u | add
-    shops_eat = A.grid_count(H["P"], ["food", "eat", "shop"])
-    food_today = A.grid_count(H["P"], ["food"])
-    fx, fy = twin.cell_of(foodn[:, 0], foodn[:, 1])
-    okf = (fx >= 0) & (fx < twin.NX) & (fy >= 0) & (fy < twin.NY)
-    food_now = np.zeros(c.shape)
-    np.add.at(food_now, (fy[okf], fx[okf]), 1)
-    mixed = chosen & ((shops_eat >= 2) | (food_now >= 1))
-    mixed.ravel()[shops_u] = True
-    nc[mixed] = C["mixed"]
-    S["given_back_km2"] = round(float(np.isin(nc, [C["given back"], C["marsh"]]).sum()) * 0.01, 1)
-    S["classes_after"] = {k: dict(km2=round(float((nc == i).sum()) * 0.01, 1), people=round(float(new[nc == i].sum())))
-                          for i, k in enumerate(CLASSES)}
-    S["route_km_in_reach"] = dict(today=route_km_in_reach(H["T"], pop), unsprawled=route_km_in_reach(H["T"], new))
+    wide = country_wide(H, built_today)                                  # the ten-minute walk to the country, for the maps
+    near = distance_transform_edt(~wide) * twin.CELL_KM * 1000 <= HALF_MILE_M
+    bits_t = bits_t | (near * 32 + wide * 64).astype(np.uint8)
+    S["given_back_km2"] = R4["given_back_km2"]
+    S["classes_after"] = R4["classes_after"]
+    S["route_km_in_reach"] = dict(today=route_km_in_reach(H["T"], pop), unsprawled=R4["route_km_in_reach"])
+    R10, L10 = unsprawled(H, B, cap_today, FLOORS_K10)                   # ten floors, every other rule the same
+    R10["floors_k"] = FLOORS_K10
+    R10["squares_in_four_floor_city"] = round(float((L10["chosen"] & chosen).sum()) / L10["chosen"].sum(), 3)
+    R10["four_floor_squares_kept"] = round(float((L10["chosen"] & chosen).sum()) / chosen.sum(), 3)
+    S["ten_floors"] = R10
+    print("ten floors", json.dumps({k: v for k, v in R10.items() if k != "classes_after"}), flush=True)
     S["norfolk_land_km2"] = 138.0                       # Census 2020 block groups (AREALAND), Norfolk city
     Tb = B["T"]
     sb = pd.DataFrame(Tb["stops"])
@@ -433,6 +468,9 @@ def main():
                            bits=A.pack(bits_t | (low * 16).astype(np.uint8), np.uint8)),
                 after=dict(classes=A.pack(nc, np.uint8), pop=A.pack(np.round(new * 4).clip(0, 65535), np.uint16),
                            bits=A.pack(bits_u | (low * 16).astype(np.uint8), np.uint8)),
+                ten=dict(classes=A.pack(L10["nc"], np.uint8),
+                         pop=A.pack(np.round(L10["new"] * 4).clip(0, 65535), np.uint16),
+                         bits=A.pack(L10["bits"] | (low * 16).astype(np.uint8), np.uint8)),
                 routes=routes, stops=stops, places=A.places("hr"), stats=S)
     os.makedirs(os.path.dirname(PAGE), exist_ok=True)
     with open(PAGE, "w") as fh:

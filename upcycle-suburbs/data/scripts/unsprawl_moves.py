@@ -106,15 +106,16 @@ def unpack(s, dtype, shape):
     return np.frombuffer(gzip.decompress(base64.b64decode(s)), dtype=dtype).reshape(shape)
 
 
-def main():
-    P = json.load(open(PAGE_IN))
+def solve(P, key="after"):
+    """Who moves where and what the ground becomes, for one of the page's after-layouts ("after": four floors;
+    "ten": ten floors)."""
     ny, nx = P["ny"], P["nx"]
     cls = P["classes"]
     C = {k: i for i, k in enumerate(cls)}
     c0 = unpack(P["today"]["classes"], np.uint8, (ny, nx))
-    c1 = unpack(P["after"]["classes"], np.uint8, (ny, nx))
+    c1 = unpack(P[key]["classes"], np.uint8, (ny, nx))
     p0 = unpack(P["today"]["pop"], np.uint16, (ny, nx)) / P["pop_scale"]
-    p1 = unpack(P["after"]["pop"], np.uint16, (ny, nx)) / P["pop_scale"]
+    p1 = unpack(P[key]["pop"], np.uint16, (ny, nx)) / P["pop_scale"]
     f = twin.FRAMES["hr"]
     xs = -twin.W_KM / 2 + twin.CELL_KM * (np.arange(nx) + 0.5)
     ys = twin.H_KM / 2 - twin.CELL_KM * (np.arange(ny) + 0.5)
@@ -217,6 +218,8 @@ def main():
         land=dict(classes=cls, names=LAND, km2=[[round(float(x), 2) for x in row] for row in land]),
         method="least total distance moved (optimal transport, straight line); people on kept squares stay; 400 m cells by city",
     )
+    if key != "after":
+        return out
     ew = {}
     for fp in np.unique(cfips[name == "Elsewhere"]):
         v = float(p0[(cfips == fp) & ~mil].sum())
@@ -224,6 +227,19 @@ def main():
     out["elsewhere"] = dict(sorted(ew.items(), key=lambda kv: -kv[1]))
     out["parking_norfolk"] = parking(c0, c1, cls)
     out["frame_share"] = frame_share(f)
+    return out
+
+
+def main():
+    P = json.load(open(PAGE_IN))
+    out = solve(P)
+    ten = solve(P, "ten")                                # the same, for the ten-floor layout
+    out["ten"] = {x: ten[x] for x in ("people_after", "stays", "flow", "link_median_km", "movers", "stayers", "km_moved",
+                                      "median_km", "p90_km", "bands_km", "cross_harbour", "same_city", "land")}
+    print("ten floors", json.dumps({x: ten[x] for x in ("movers", "stayers", "median_km", "p90_km", "cross_harbour",
+                                                         "same_city", "km_moved", "people_after", "stays")}))
+    cls = P["classes"]
+    land = np.array(out["land"]["km2"])
     json.dump(out, open(PAGE_OUT, "w"), indent=1)
     print(json.dumps({x: out[x] for x in ("movers", "stayers", "military", "median_km", "p90_km", "cross_harbour",
                                            "same_city", "km_moved", "people_today", "people_after", "stays")}, indent=1))

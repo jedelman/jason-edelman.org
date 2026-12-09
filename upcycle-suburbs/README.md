@@ -616,6 +616,21 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   driveways, 3.1 given back. Curb parking isn't counted. Data `unsprawl-hr/moves.json`; the page's waffles and chord
   are under the maps, the Sankey is the section "Who moves where". Orchard and marsh were re-stepped (green and teal)
   because the first sage and tan sat 6 apart in ΔE.
+- **Modelled, ten floors** (2026-12-09; Jason: "Let's throw in a tokyo density simulation - up to 10 stories, same
+  parameters otherwise"). The whole layout again at FLOORS_K10 = 769 a square, every other rule unchanged: the first
+  downtown massing's rules (street-smarts 6cc8b09) hold 973,323 at ten floors against 360,805 at four on the same lots,
+  and 285 x 2.698 = 769. Four floors against ten: lived ground 39.0 → 14.5 km²; given back 516.0 → 540.6 km² (of 549.9
+  built); neighbours within 400 m 8,443 → 20,662; jobs within 3 km 31,652 → 48,809; every need, today's buses 26.6% →
+  53.6%, every route every 15 minutes 49.7% → 62.4% (all but the trip out of town 73.1% → 81.0%); car-free test with
+  today's buses 18.6% → 28.5%, both steps 79.0% → 85.5%; a park or the country within ten minutes' walk 91.8% → 88.0%;
+  HRT route-km within reach 327 → 221; movers 995,189 → 1,072,003 (already on the new city's squares 10.7% → 3.6%),
+  median 4.8 → 4.6 km, 90th percentile 13.3 → 10.5 km, across the harbour 73,391 → 54,305. 81% of the ten-floor
+  city's squares are in the four-floor city. Tokyo, 1 January 2025 (TMG resident register and ward areas, as tabled by
+  Toshima City, `city.toshima.lg.jp/documents/51117/1-4-r6.pdf`): 23 wards 9,730,015 on 627.51 km² (15,506 a km²),
+  Toshima 294,644 on 13.01 km² (22,648). Lived ground here: 28,495 a km² at four floors, 76,643 at ten. Ward areas
+  include stations, offices, rivers and parks, so the comparison understates Tokyo's residential density by an
+  unmeasured amount. `unsprawl.py` writes the `ten` grids and `stats.ten_floors`; `reach/unsprawled.py` scores the
+  states `ten` and `ten15`; `unsprawl_moves.py` writes `ten` into moves.json.
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its

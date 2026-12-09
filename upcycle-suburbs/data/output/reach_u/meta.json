@@ -11,6 +11,16 @@
  "jobs_moved": 184196,
  "agg_m": 400,
  "play_m": 618,
+ "ten_moved": {
+  "grocery": 132,
+  "pharmacy": 66,
+  "clinic": 71,
+  "library": 38,
+  "worship": 680,
+  "childcare": 56,
+  "school": 187
+ },
+ "ten_jobs_moved": 218154,
  "today": {
   "origins": 5341,
   "people": 1138775,
@@ -22,5 +32,11 @@
   "people": 1138809,
   "jobs_in_frame": 508433,
   "play": 0.9182
+ },
+ "ten": {
+  "origins": 444,
+  "people": 1138806,
+  "jobs_in_frame": 508433,
+  "play": 0.8801
  }
 }
