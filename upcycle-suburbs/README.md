@@ -649,24 +649,43 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   corners of the same category to show the change in area with a volume." So: the ledger's square miles on two plates,
   today above and Unsprawled below. Each kind of ground is a square on each plate, its area in proportion to its square
   miles, both centred in the kind's own slot, and a glass frustum joins the four corners of one to the four corners of
-  the other, flaring where that ground grows and narrowing where it shrinks. Eleven kinds: public green, private green
+  the other, flaring where that ground grows and narrowing where it shrinks. Ten kinds: public green (the marsh is part of it, broken out only on the Unsprawled plate: Jason, "roll Marsh into
+  green space but break it out only on the bottom, rather than having a zero column on the first"), private green
   (Jason: "combine orchards with yards into a single 'green space' header. The only split that's relevant for this is
-  public vs private"), marsh, five kinds of building ground (Jason: "do the same with New City, Houses, and Other
+  public vs private"), five kinds of building ground (Jason: "do the same with New City, Houses, and Other
   Roofs - split by use. Single Family, Mixed Use, Commerical, and Other Residential"; the fifth, civic and industry,
   holds the bases, port, schools and churches, which fit none of his four), roads and streets (new city streets join
-  roads), parking, sidewalks and driveways. In square miles, today to Unsprawled: 18.2 to 35.8, 15.3 to 2.2, 0 to 5.8;
+  roads), parking, sidewalks and driveways. In square miles, today to Unsprawled: public green 18.2 to 41.6 (5.8 of it marsh), private green 15.3 to 2.2;
   single family 3.2 to 0.1, other residential 0.9 to 3.1, mixed use under 0.1 to 0.4, commercial 1.0 to 0.4, civic and
   industry 2.2 to 1.4; 5.7 to 2.2, 5.8 to 3.4, 2.9 to 0.4. Building ground by use is the ledger's `roofs_by_use_km2`
   (each building takes the assessor's use of its parcel) plus, Unsprawled, `blocks_by_class_km2`: the new city's blocks
   split by the model's class for the square, homes or homes with shops. Those are whole blocks, courtyards included,
   because the model draws no buildings, so they overstate the new city's roofs. The model marks a square mixed only
-  where shops land on it, so 88% of the new city's blocks are homes alone. Who owns the green is the ledger's
+  where shops land on it, so 88% of the new city's blocks are homes alone. Labels and the table add acres per 1,000
+  residents (Jason asked for "square miles and acres per capita"; per 1,000 is the park-standards unit and reads as 49
+  rather than 0.049), over the ledger's `people`: the model's residents on Norfolk's squares, 240,357 today and 312,644
+  Unsprawled. Labels sit in one row along each plate's edge, in the kinds' order, spread by measured text width just
+  enough not to overlap, so no leader crosses another. Who owns the green is the ledger's
   `unpaved_public_km2` (the assessor's property class; see `unsprawl_ledger.py`); 4.4 sq mi of today's public green is
   federal, mostly the bases, closed to the public. The orchard is counted as public: the model gives that ground back
   without saying to whom, so that is an assumption, not a finding. The new city's blocks and streets (4.0) take less ground than
   house roofs do today (4.1). Drawn axonometric (turned 16 degrees, looking down at 36) from `ledger.json` alone. A
   typical block couldn't show this: in this model most blocks don't grow denser, they become orchard and the city
   gathers on a few.
+- **Live, work and play by floor area** (2026-12-09, `data/scripts/unsprawl_mix.py` → `data/output/norfolk_mix.json`;
+  not on the page yet). Jason: "debug the model and figure out why we have so much less commercial - what distribution
+  do we have vs what distribution are we aiming for? ... I'm still using Cushman and Wakefield's Disrupting the Urban
+  Doom Loop as a model." The report's WalkUP optimum is 31.8% live, 42.0% work (90% band 23.8-61.7), 26.2% play, by
+  inventory square feet; downtowns 15.9 / 69.7 / 14.5; bedroom communities 80-90% residential. By the assessor's floor
+  area (civic left out; work/play mapping ours): Norfolk today 70 / 21 / 9; the ground the model gives back 88 / 7 / 5,
+  bedroom-community range; the ground it keeps (industry, port, bases) 21 / 67 / 12. The new city, if every resident
+  and job kept today's space, is 88% living (12% work and play): the model moves 72,000 more people into Norfolk but
+  only the work that stood on the ground it gives back, 0.22 jobs a resident against 0.29 on that ground today. Even
+  every LODES job in the region moved into the new city gives 77% living. Commercial ground falls in the figure for a
+  further reason: `unsprawl.py` marks a new-city square mixed only by its shops and never by the jobs rule 7 moves into
+  it, so moved work has no ground of its own. At the report's mix, a square at the model's density holds about 91
+  residents and 300 jobs; the new city's jobs would fill about 214 of Norfolk's 1,036 new-city squares that way.
+
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its

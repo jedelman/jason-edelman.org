@@ -1,0 +1,109 @@
+{
+ "walkup": {
+  "live": 31.8,
+  "work": 42.0,
+  "play": 26.2,
+  "work_band": [
+   23.8,
+   61.7
+  ]
+ },
+ "downtown": {
+  "live": 15.9,
+  "work": 69.7,
+  "play": 14.5
+ },
+ "bedroom_live": [
+  80,
+  90
+ ],
+ "norfolk_today": {
+  "sf_m": {
+   "civic": 41.81,
+   "live": 130.02,
+   "play": 16.33,
+   "work": 38.8
+  },
+  "mix": {
+   "live": 70.2,
+   "work": 21.0,
+   "play": 8.8
+  }
+ },
+ "ground_today": {
+  "new_city": {
+   "mix": {
+    "live": 66.4,
+    "work": 20.3,
+    "play": 13.4
+   },
+   "sf_m": {
+    "live": 14.61,
+    "work": 4.46,
+    "play": 2.95,
+    "civic": 7.98
+   }
+  },
+  "given_back": {
+   "mix": {
+    "live": 88.1,
+    "work": 6.6,
+    "play": 5.3
+   },
+   "sf_m": {
+    "live": 92.03,
+    "work": 6.91,
+    "play": 5.49,
+    "civic": 8.51
+   }
+  },
+  "kept": {
+   "mix": {
+    "live": 21.3,
+    "work": 66.7,
+    "play": 12.0
+   },
+   "sf_m": {
+    "live": 4.36,
+    "work": 13.7,
+    "play": 2.47,
+    "civic": 8.45
+   }
+  }
+ },
+ "people": {
+  "norfolk_today": 240357,
+  "norfolk_after": 312644,
+  "new_city_today": 35088,
+  "new_city_after": 295260
+ },
+ "jobs": {
+  "norfolk_today": 131859,
+  "new_city_today": 25038,
+  "new_city_after": 65127,
+  "given_back_today": 37478,
+  "kept": 69343,
+  "region": 508433,
+  "region_new_city_after": 282830
+ },
+ "sf_per_resident": 496,
+ "sf_per_job": 317,
+ "new_city_after": {
+  "live": 87.7,
+  "work_play": 12.3
+ },
+ "every_regional_job_in_new_city": {
+  "live": 77.4,
+  "work_play": 22.6
+ },
+ "walkup_square": {
+  "residents": 91,
+  "jobs": 304
+ },
+ "walkup_squares_for_new_city_jobs": 214,
+ "new_city_squares": 1036,
+ "jobs_per_resident": {
+  "new_city_after": 0.22,
+  "homes_shops_offices_today": 0.29
+ }
+}

@@ -31,6 +31,8 @@ schools, churches and other untaxed uses, and buildings in no parcel). Unsprawle
 squares; the new city's blocks are split by the model's own class for the square: homes, or homes with shops (mixed).
 Those are whole blocks, roofs and courtyards together, because the model draws no buildings.
 
+People. The model's residents on Norfolk's squares, today and Unsprawled, for land per resident.
+
 Counts. Properties by the assessor's use, at the parcel's centre: houses (single-family, attached, two to four
 units), shops and restaurants, offices, places of worship; Norfolk's mapped parking lots at their centre; LODES 2024
 jobs on the squares given back (the model moves them to the nearest square of the new city).
@@ -120,6 +122,7 @@ def main():
     ys = YT - C * (np.arange(ny) + 0.5)
     X, Y = np.meshgrid(xs, ys)
     nor = norfolk_mask(f, X, Y) & (c0 != Ci["water"])
+    people = {k: round(float((unpack(P[k]["pop"], np.uint16, (ny, nx)) / 4)[nor].sum())) for k in ("today", "after")}
     after = np.full((ny, nx), -1)
     after[np.isin(c1, [Ci["residential"], Ci["mixed"]])] = 1              # blocks (streets split off below)
     after[c1 == Ci["given back"]] = 2
@@ -242,7 +245,7 @@ def main():
         roofs_km2=round(float(flow[[S[p] for p in ("homes", "work", "industry", "civic", "other")]].sum()), 2),
         unpaved_public_km2=unpaved_public, unpaved_federal_km2=unpaved_federal,
         roofs_by_use_km2=roofs_by_use, blocks_by_class_km2=blocks_by_class,
-        counts=cnt, jobs_on_squares=jobs, sq_mi=SQ_MI,
+        counts=cnt, jobs_on_squares=jobs, sq_mi=SQ_MI, people=people,
         region=dict(built_km2=P["stats"]["built_km2"], given_back_km2=P["stats"]["given_back_km2"],
                     orchard_km2=P["stats"]["classes_after"]["given back"]["km2"],
                     marsh_km2=P["stats"]["classes_after"]["marsh"]["km2"], lived_km2_after=P["stats"]["lived_km2_after"]),

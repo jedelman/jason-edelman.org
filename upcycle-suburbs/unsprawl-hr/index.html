@@ -188,7 +188,7 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <p class="note" id="ledger-note"></p>
 <details><summary>The table</summary><div class="scroll"><table id="ledger-tbl"></table></div></details>
 <h3 class="iso-h">Norfolk's ground, kind by kind</h3>
-<p>The same ground, Norfolk's 55 square miles, kind by kind: above, the city today; below, Unsprawled. Each kind of ground is a square, its area in proportion to its square miles, and a volume joins the four corners of its square today to the four corners of its square Unsprawled. It flares where that ground grows and narrows where it shrinks, and the number on it is the change in square miles. Green space is split only by who owns it. Public green nearly doubles, from 18.2 square miles to 35.8, because the orchard is counted as public: the model gives that ground back without saying to whom, and 4.4 of today's public green is federal, mostly the bases, closed to the public. Private green, the yards and other private ground, falls from 15.3 to 2.2. Marsh grows from a point. Buildings are split by use: today by the assessor's use of each parcel, Unsprawled by the model's class for each square of the new city, homes or homes with shops. Single family narrows almost to nothing: 97% of its ground becomes orchard, marsh or new city. Other residential grows from 0.9 square miles to 3.1 and mixed use from under 0.1 to 0.4. The model marks a square mixed only where shops land on it, so most of the new city is homes. Those new-city figures are whole blocks, courtyards included, because the model draws no buildings; its roofs take less. Even so, the new city's blocks and streets take 4.0 square miles, less than the 4.1 that homes' roofs cover today. Commercial falls from 1.0 to 0.4 and civic and industry from 2.2 to 1.4, and their jobs move to the nearest square of the new city. A typical block couldn't show this, because in this model most blocks don't grow denser. They become orchard, and the city gathers on a few.</p>
+<p>The same ground, Norfolk's 55 square miles, kind by kind: above, the city today; below, Unsprawled. Each kind of ground is a square, its area in proportion to its square miles, and a volume joins the four corners of its square today to the four corners of its square Unsprawled. It flares where that ground grows and narrows where it shrinks, and the number on it is the change in square miles. Green space is split only by who owns it, and the marsh is part of it, broken out only below, since none exists today. Public green more than doubles, from 18.2 square miles to 41.6, 5.8 of it marsh, because the orchard and the marsh are counted as public: the model gives that ground back without saying to whom, and 4.4 of today's public green is federal, mostly the bases, closed to the public. Private green, the yards and other private ground, falls from 15.3 to 2.2. Each label also gives acres per 1,000 residents, the unit park standards use: today over the model's 240,000 people on this ground, Unsprawled over its 313,000. Public green goes from 49 acres per 1,000 residents to 85, with 72,000 more people. Buildings are split by use: today by the assessor's use of each parcel, Unsprawled by the model's class for each square of the new city, homes or homes with shops. Single family narrows almost to nothing: 97% of its ground becomes orchard, marsh or new city. Other residential grows from 0.9 square miles to 3.1 and mixed use from under 0.1 to 0.4. The model marks a square mixed only where shops land on it, so most of the new city is homes. Those new-city figures are whole blocks, courtyards included, because the model draws no buildings; its roofs take less. Even so, the new city's blocks and streets take 4.0 square miles, less than the 4.1 that homes' roofs cover today. Commercial falls from 1.0 to 0.4 and civic and industry from 2.2 to 1.4, and their jobs move to the nearest square of the new city. The model gives those jobs no ground of their own: it marks a new-city square by its shops, not its jobs, so the only commercial ground drawn here is what stands on ground the model doesn't change. A typical block couldn't show this, because in this model most blocks don't grow denser. They become orchard, and the city gathers on a few.</p>
 <figure class="iso" id="iso"><div class="ibox"></div><div class="tip"></div></figure>
 <div class="key" id="iso-key"></div>
 <details><summary>The square miles</summary><div class="scroll"><table id="iso-tbl"></table></div></details>
@@ -1017,6 +1017,11 @@ main();
   // gives that ground back without saying to whom
   const pub = a => L.unpaved_public_km2[AI[a]] / MI, fed = a => L.unpaved_federal_km2[AI[a]] / MI, prv = a => sq("unpaved", a) - pub(a);
   const all = f => L.after.reduce((t, a) => t + f(a), 0);
+  // land a person: square miles to acres over the model's residents on Norfolk's squares (ledger.json "people")
+  const PEOPLE0 = L.people.today, PEOPLE1 = L.people.after;
+  const small = v => v >= 0.05 ? fmt(v, 1) : v ? "<0.1" : "0";
+  // acres per 1,000 residents, the unit park standards use
+  const acs = (v, n) => { const x = v * 640 / n * 1000; return !x ? "0" : x < 0.1 ? "<0.1" : x < 10 ? fmt(x, 1) : fmt(x, 0); };
   // building ground split by use (the ledger's roofs_by_use_km2: roofs by the assessor's use of their parcel) and the new
   // city's blocks by the model's class for the square (blocks_by_class_km2: homes, or homes with shops)
   const use = (u, a) => L.roofs_by_use_km2[u][AI[a]] / MI, blk = c => L.blocks_by_class_km2[c] / MI;
@@ -1029,11 +1034,11 @@ main();
   // the kinds of ground, left to right on both plates: what each is today (surfaces) and Unsprawled ([surface, class])
   const own = ss => ss.map(s => [s, "unchanged"]);
   const CATS = [
-    {k: "public", name: "Green space, public", short: "Public green", t: all(pub), a: pub("unchanged") + sq("*", "orchard"), col: "var(--back)", lot: {t: "park", a: "orchard"},
-      more: () => `Today parks, schools, cemeteries and the green of the right of way; ${fmt(all(fed), 1)} is federal, mostly the bases, closed to the public. Of today's, ${fmt(pub("unchanged"), 1)} stays as it is, ${fmt(pub("orchard"), 1)} becomes orchard, ${fmt(pub("marsh"), 1)} marsh and ${fmt(pub("blocks"), 1)} new city. Unsprawled's is what stays plus all the orchard, ${fmt(sq("*", "orchard"), 1)}, counted as public: the model gives that ground back without saying to whom`},
+    {k: "public", name: "Green space, public", short: "Public green", t: all(pub), a: pub("unchanged") + sq("*", "orchard") + sq("*", "marsh"), marsh: sq("*", "marsh"), col: "var(--back)",
+      lot: (side, r, n2, c) => side === "t" ? "park" : r < Math.round(n2 * c.marsh / c.a) ? "marsh" : "orchard",
+      more: () => `Today parks, schools, cemeteries and the green of the right of way; ${fmt(all(fed), 1)} is federal, mostly the bases, closed to the public. Of today's, ${fmt(pub("unchanged"), 1)} stays as it is, ${fmt(pub("orchard"), 1)} becomes orchard, ${fmt(pub("marsh"), 1)} marsh and ${fmt(pub("blocks"), 1)} new city. Unsprawled's is what stays plus all the orchard, ${fmt(sq("*", "orchard"), 1)}, and all the marsh, ${fmt(sq("*", "marsh"), 1)} (drawn at the front of its square), counted as public: the model gives that ground back without saying to whom`},
     {k: "private", name: "Green space, private", short: "Private green", t: all(prv), a: prv("unchanged"), col: "light-dark(#7f8c5f,#a3b57f)", lot: "unpaved",
       more: () => `Yards, church grounds, HOA land and other private ground. Goes to orchard ${fmt(prv("orchard"), 1)}, marsh ${fmt(prv("marsh"), 1)}, new city blocks ${fmt(prv("blocks"), 1)}; ${fmt(prv("unchanged"), 1)} stays, on ground the model doesn't change`},
-    {k: "marsh", name: "Marsh", short: "Marsh", today: [], after: [["*", "marsh"]], col: "var(--marsh)", lot: "marsh"},
     B("single", "single", "Single family", "Single family", "var(--roof)", "homes", "", 0, "Detached and attached houses. "),
     B("other", "other_res", "Other residential", "Other residential", "var(--res)", {t: "apts", a: "homes4"},
       `Unsprawled adds the new city's blocks of homes, ${fmt(blk("homes"), 1)}: whole blocks, courtyards included, since the model draws no buildings`,
@@ -1172,13 +1177,13 @@ main();
         if (s <= 0) return;
         if (s < 0.3) { cells.push({c, x: x0, y: y0, s, thin: true, d: depth(c.xc, YC)}); return; }
         const n = Math.max(1, Math.round(s)), cs = s / n;
-        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) cells.push({c, x: x0 + i * cs, y: y0 + j * cs, cs, i: i * n + j, d: depth(x0 + (i + 0.5) * cs, y0 + (j + 0.5) * cs)});
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) cells.push({c, x: x0 + i * cs, y: y0 + j * cs, cs, i: i * n + j, r: j * n + i, n2: n * n, d: depth(x0 + (i + 0.5) * cs, y0 + (j + 0.5) * cs)});
       });
       return cells.sort((p, q) => q.d - p.d).map(e => {
         Z0 = z;
         let s;
         if (e.thin) s = quad(e.x, e.y, e.x + e.s, e.y + e.s, 0, e.c.col);
-        else { CX = e.x; CY = e.y; SC = e.cs; const lt = typeof e.c.lot === "object" && !Array.isArray(e.c.lot) ? e.c.lot[side] : e.c.lot, kind = Array.isArray(lt) ? lt[e.i % lt.length] : lt; s = LOT[kind](e.x, e.y); CX = CY = 0; SC = 1; }
+        else { CX = e.x; CY = e.y; SC = e.cs; const lt = typeof e.c.lot === "function" ? e.c.lot(side, e.r, e.n2, e.c) : typeof e.c.lot === "object" && !Array.isArray(e.c.lot) ? e.c.lot[side] : e.c.lot, kind = Array.isArray(lt) ? lt[e.i % lt.length] : lt; s = LOT[kind](e.x, e.y); CX = CY = 0; SC = 1; }
         Z0 = 0;
         return `<g class="lot" data-k="${e.c.k}">${s}</g>`;
       }).join("");
@@ -1213,30 +1218,49 @@ main();
     // today's plate is a pane you can see the volumes' tops through, so each still meets its square's four corners
     const body = slab(0) + plate("a", 0) + `<g class="vols">${vols}</g>` + `<g style="opacity:.55;pointer-events:none">${slab(H)}</g>` + plate("t", H);
 
-    // labels: each kind named above its slot with today's square miles, and Unsprawled's square miles below, on two
-    // lines where they crowd
-    const small = v => v >= 0.05 ? fmt(v, 1) : v ? "<0.1" : "0";
+    // labels: one row along each plate's edge, in the slots' order, spread just enough not to overlap, so leaders never
+    // cross. Above: each kind's name, today's square miles and acres per 1,000 residents; below, Unsprawled's.
+    const LH = 15;
+    const spread = (its, gap) => {                    // least movement that keeps neighbours gap apart (pooled clusters)
+      const cl = [];
+      for (const it of its) {
+        cl.push({m: [it]});
+        for (;;) {
+          const c = cl[cl.length - 1], o = [0];
+          for (let k = 1; k < c.m.length; k++) o.push(o[k - 1] + (c.m[k - 1].w + c.m[k].w) / 2 + gap);
+          const st = c.m.reduce((t, q, k) => t + q.d - o[k], 0) / c.m.length;
+          c.m.forEach((q, k) => q.x = st + o[k]);
+          const pv = cl[cl.length - 2];
+          if (!pv) break;
+          const a = pv.m[pv.m.length - 1], b = c.m[0];
+          if (b.x - a.x >= (a.w + b.w) / 2 + gap) break;
+          pv.m.push(...c.m); cl.pop();
+        }
+      }
+    };
+    // text widths measured in the page's own font, so labels spread only as far as they must
+    const cv = document.createElement("canvas").getContext("2d"), ff = `"Public Sans",system-ui,sans-serif`;   // svg .lab and .val
+    const tw = (t, bold) => { cv.font = `${bold ? 600 : 400} 12px ${ff}`; return cv.measureText(t).width; };
     const row = side => {
-      const shown = CATS.map(c => {
-        const v = side === "t" ? c.t : c.a, edge = side === "t" ? P(c.xc, DP + 0.4, H) : P(c.xc, -0.4, -0.3);
-        const txt = side === "t" ? `${c.short}<tspan class="val" dy="1.2em" x="@X">${small(v)}</tspan>` : `<tspan class="val">${small(v)}</tspan>`;
-        return {c, txt, edge, w: (side === "t" ? Math.max(c.short.length, 4) : 4) * 6.8 + 6, x: edge[0], tier: 0};
+      const T = side === "t", sgn = T ? -1 : 1;
+      const its = CATS.map(c => {
+        const v = T ? c.t : c.a, e = T ? P(c.xc, DP + 0.4, H) : P(c.xc, -0.4, -0.3);
+        const lines = [`${small(v)} sq mi`, `${acs(v, T ? PEOPLE0 : PEOPLE1)} ac/1,000`];
+        if (!T && c.marsh) lines.push(`${fmt(c.marsh, 1)} of it marsh`);
+        const L_ = T ? [c.short, ...lines] : lines;
+        return {L_, e, d: e[0], w: Math.max(...L_.map((l, q) => tw(l, q === 0 && T))) + 6};
       });
-      // each label just outside its own slot, following the plate's edge; one that would overlap a neighbour, cross a
-      // neighbour's leader, or send its own leader through a neighbour, moves out a line
-      const sgn = side === "t" ? -1 : 1, placed = [];
-      const T = side === "t", box = y => T ? [y - 12, y + 21] : [y - 12, y + 4], lead = (e, y) => T ? [y + 22, e] : [e, y - 13];
-      const ov = (p, q) => Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > -2;
-      return shown.map(g => {
-        let y = g.edge[1] + (T ? -39 : 26);
-        const clash = y => placed.some(b => (Math.abs(b.x - g.x) < (b.w + g.w) / 2 + 8 && ov(box(b.y), box(y))) ||
-          (Math.abs(b.x - g.x) < g.w / 2 + 4 && ov(lead(b.e, b.y), box(y))) || (Math.abs(g.x - b.x) < b.w / 2 + 4 && ov(lead(g.edge[1], y), box(b.y))));
-        for (let n = 0; n < 10 && clash(y); n++) y += sgn * 17;
-        placed.push({x: g.x, y, w: g.w, e: g.edge[1]});
+      spread(its, 10);
+      const e0 = its[0].e, e1 = its[its.length - 1].e, b = (e1[1] - e0[1]) / (e1[0] - e0[0]);
+      return its.map(g => {
+        const n = g.L_.length, rail = e0[1] + b * (g.x - e0[0]) + sgn * 26;
+        const y = T ? rail - (n - 1) * LH - 4 : rail + 12;          // first baseline
+        const top = y - 12, bot = y + (n - 1) * LH + 4;
         ext[0] = Math.min(ext[0], g.x - g.w / 2); ext[2] = Math.max(ext[2], g.x + g.w / 2);
-        ext[1] = Math.min(ext[1], y - 12); ext[3] = Math.max(ext[3], y + 4 + (side === "t" ? 17 : 0));
-        return `<path class="lead" d="M${f1(g.edge[0])},${f1(g.edge[1] + sgn * 2)}L${f1(g.x)},${f1(y + (side === "t" ? 22 : -13))}"/>` +
-          `<text class="lab sm" x="${f1(g.x)}" y="${f1(y)}" text-anchor="middle">${g.txt.replace("@X", f1(g.x))}</text>`;
+        ext[1] = Math.min(ext[1], top); ext[3] = Math.max(ext[3], bot);
+        const tl = g.L_.map((l, q) => q === 0 && T ? l : `<tspan class="val" x="${f1(g.x)}" ${q ? `dy="${LH}"` : ""}>${l}</tspan>`).join("");
+        return `<path class="lead" d="M${f1(g.e[0])},${f1(g.e[1] + sgn * 2)}L${f1(g.x)},${f1(T ? bot + 2 : top - 1)}"/>` +
+          `<text class="lab sm" x="${f1(g.x)}" y="${f1(y)}" text-anchor="middle">${tl}</text>`;
       }).join("");
     };
     const lb = narrow ? "" : row("t") + row("a");
@@ -1279,11 +1303,15 @@ main();
   }
   new ResizeObserver(draw).observe(box);
 
-  $("#iso-key").innerHTML = CATS.map(c => `<span><i class="sw" style="background:${c.col}"></i>${c.name}</span>`).join("");
-  let h = `<thead><tr><th>Ground</th><th>Today (sq mi)</th><th>Unsprawled (sq mi)</th><th>Change</th></tr></thead><tbody>`;
+  $("#iso-key").innerHTML = CATS.map(c => `<span><i class="sw" style="background:${c.col}"></i>${c.name}</span>` +
+    (c.marsh ? `<span><i class="sw" style="background:var(--marsh)"></i>Marsh (public green, Unsprawled only)</span>` : "")).join("");
+  const sqm = v => v >= 0.05 ? fmt(v, 1) : v ? "under 0.1" : "–";
+  let h = `<thead><tr><th>Ground</th><th>Today (sq mi)</th><th>Acres per 1,000 residents</th><th>Unsprawled (sq mi)</th><th>Acres per 1,000 residents</th><th>Change (sq mi)</th></tr></thead><tbody>`;
   CATS.forEach(c => { const dv = c.a - c.t;
-    h += `<tr><td>${c.name}</td><td>${c.t >= 0.05 ? fmt(c.t, 1) : c.t ? "under 0.1" : "–"}</td><td>${c.a >= 0.05 ? fmt(c.a, 1) : c.a ? "under 0.1" : "–"}</td><td>${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv), 1)}${c.t >= 0.1 ? ` (${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv / c.t) * 100, 0)}%)` : ""}</td></tr>`; });
-  h += `<tr class="hi"><td>All</td><td>${fmt(total, 1)}</td><td>${fmt(total, 1)}</td><td></td></tr>`;
+    h += `<tr><td>${c.name}${c.marsh ? ` (Unsprawled: ${fmt(c.marsh, 1)} of it marsh)` : ""}</td><td>${sqm(c.t)}</td><td>${c.t ? acs(c.t, PEOPLE0) : "–"}</td><td>${sqm(c.a)}</td><td>${c.a ? acs(c.a, PEOPLE1) : "–"}</td>` +
+      `<td>${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv), 1)}${c.t >= 0.1 ? ` (${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv / c.t) * 100, 0)}%)` : ""}</td></tr>`; });
+  h += `<tr class="hi"><td>All</td><td>${fmt(total, 1)}</td><td>${acs(total, PEOPLE0)}</td><td>${fmt(total, 1)}</td><td>${acs(total, PEOPLE1)}</td><td></td></tr>`;
+  h += `<tr><td>Residents on this ground</td><td>${fmt(PEOPLE0)}</td><td></td><td>${fmt(PEOPLE1)}</td><td></td><td>+${fmt(PEOPLE1 - PEOPLE0)}</td></tr>`;
   $("#iso-tbl").innerHTML = h + "</tbody>";
 })();
 </script>
