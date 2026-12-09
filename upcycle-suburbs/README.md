@@ -646,9 +646,11 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
 - **Norfolk as one block** (2026-12-09; Jason: "two waffle charts connected by a Sankey diagram ... each waffle chart
   would be a typical block ... It's an isometric view"). The ledger again, as a hundred lots of 0.55 sq mi each
   (`lots` in `ledger.json`: each side's totals by largest remainder, then whole lots that keep both sides' totals, by a
-  small linear programme; industry and unmatched roofs as one row). Two isometric waffles, today and Unsprawled, each
-  filled row by row from the gap between them, so a kind of ground is a band of rows and each waffle's inner edge is a
-  Sankey axis; the ribbons lie on the ground between them. Lots: 61 yards, parks and woods, 11 parking, 10 road, 7 home
+  small linear programme; industry and unmatched roofs as one row). Two waffles stacked, today above and Unsprawled
+  below (Jason: "these guys should be arranged vertically"), each filled column by column from the gap between them, so
+  a kind of ground is a band of columns and each waffle's facing edge is a Sankey axis; the ribbons lie on the ground
+  between them, and the lots that stay are the left columns of both. True isometric can't stack two plates with their
+  edges facing, so the view is axonometric, turned 24 degrees and looking down at 36. Lots: 61 yards, parks and woods, 11 parking, 10 road, 7 home
   roofs, 3 sidewalk, 3 civic roofs, 2 driveway, 2 shop and office roofs, 1 industry; they become 45 orchard, 10 marsh,
   6 new-city blocks, 1 new-city street, and 38 stay as they are. It is the whole city gathered by kind, not a typical
   block: in this model most blocks don't grow denser, they become orchard and the city gathers on a few.
