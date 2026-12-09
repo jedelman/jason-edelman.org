@@ -1,0 +1,1160 @@
+{
+ "scope": "The seven cities of South Hampton Roads and the Peninsula: Chesapeake, Hampton, Newport News, Norfolk, Portsmouth, Suffolk, Virginia Beach. Money in 2022 dollars, a year, unless marked.",
+ "assume": {
+  "capitalized": {
+   "value": 1.0,
+   "why": "Share of the car saving bid into the new city's rents and land when land is private. Spatial equilibrium (Alonso-Muth-Mills, Rosen-Roback) says all of it, if households can move and the new city's land is fixed; 0.5 is shown beside it."
+  },
+  "running_cost_share": {
+   "value": 0.4,
+   "why": "Running costs (management, upkeep, insurance, utilities the landlord pays) as a share of gross rent, for the net yield. Not measured here; 0.35 and 0.50 beside it."
+  },
+  "consumption_ratio": {
+   "value": 0.7975161619470532,
+   "why": "Household consumption as a share of personal income: the nation's 2022 ratio (BEA PCE / personal income), applied to the seven cities. Filled in below."
+  },
+  "steward_overhead": {
+   "value": 1.3,
+   "why": "A steward's cost to the city as a multiple of pay (benefits, tools). Not measured."
+  },
+  "bond_years": {
+   "value": 30,
+   "why": "Term of the buyout bonds."
+  }
+ },
+ "loop": {
+  "personal_income": 82795012000.0,
+  "flows": [
+   [
+    "firms",
+    "households",
+    35677041000.0,
+    "private pay to residents (earnings less those paid to people living outside the seven cities)",
+    true
+   ],
+   [
+    "firms",
+    "world",
+    6357546000.0,
+    "pay to people living outside the seven cities",
+    true
+   ],
+   [
+    "federal",
+    "households",
+    14836164000.0,
+    "federal civilian and military pay",
+    true
+   ],
+   [
+    "state_local",
+    "households",
+    6036297000.0,
+    "state and local government pay",
+    true
+   ],
+   [
+    "federal",
+    "households",
+    18270890000.0,
+    "transfers: Social Security, Medicare, Medicaid, veterans' and other benefits (BEA counts Medicaid here, though the state runs it)",
+    true
+   ],
+   [
+    "world",
+    "households",
+    15436937000.0,
+    "dividends, interest and rent received",
+    true
+   ],
+   [
+    "households",
+    "federal",
+    6292516000.0,
+    "federal income tax (IRS total tax liability)",
+    true
+   ],
+   [
+    "households",
+    "federal",
+    7462317000.0,
+    "social insurance contributions (employer and employee)",
+    true
+   ],
+   [
+    "households",
+    "state_local",
+    2223587685.0,
+    "local property taxes, homes and businesses, the car tax included",
+    true
+   ],
+   [
+    "federal",
+    "firms",
+    14001264264.949999,
+    "federal contracts performed here",
+    true
+   ],
+   [
+    "federal",
+    "state_local",
+    941979115.0,
+    "federal aid to the seven cities",
+    true
+   ],
+   [
+    "state",
+    "state_local",
+    2338678952.0,
+    "state aid to the seven cities",
+    true
+   ],
+   [
+    "households",
+    "firms",
+    66030360198.60021,
+    "household spending (estimated)",
+    false
+   ],
+   [
+    "households",
+    "landlords",
+    3999372000.0,
+    "rent, utilities included (ACS gross rent; part of household spending)",
+    true
+   ],
+   [
+    "households",
+    "lenders_etc",
+    7300172400.0,
+    "owners' costs: mortgage, tax, insurance, utilities (ACS; part of household spending, and the mortgage's principal is saving)",
+    true
+   ]
+  ],
+  "parts": {
+   "earnings_place_of_work": 62907048000.0,
+   "private_earnings": 42034587000.0,
+   "federal_civilian": 7556816000.0,
+   "military": 7279348000.0,
+   "state_local_pay": 6036297000.0,
+   "residence_adjustment": -6357546000.0,
+   "dividends_interest_rent": 15436937000.0,
+   "transfers": 18270890000.0,
+   "social_insurance": 7462317000.0,
+   "fed_income_tax": 6292516000.0,
+   "fed_contracts": 14001264264.949999,
+   "fed_direct": 8758335601.710001,
+   "fed_grants": 363713761.29,
+   "real_property_tax": 1809479103.0,
+   "personal_property_tax": 414108582.0,
+   "local_revenue": 3967806462.0,
+   "state_aid": 2338678952.0,
+   "federal_aid": 941979115.0,
+   "food_services_earnings": 1774027000.0,
+   "food_services_suppressed_cities": 0,
+   "rent": 3999372000.0,
+   "owner_costs": 7300172400.0,
+   "consumption_est": 66030360198.60021,
+   "govfin_taxes": 3420473000.0,
+   "govfin_property_T01": 2357467000.0
+  }
+ },
+ "dollar": {
+  "eating_out": {
+   "jobs_per_million": 11.60605124948942,
+   "pay_per_dollar": 0.27532382576644837,
+   "pay_per_job": 23722.437532624244
+  },
+  "cars": {
+   "jobs_per_million": 2.5737501386730908,
+   "pay_per_dollar": 0.1311145097216657,
+   "pay_per_job": 50942.9830625526
+  }
+ },
+ "households": {
+  "by_city": {
+   "Chesapeake": {
+    "households": 92361.0,
+    "owners": 68140.0,
+    "renters": 24221.0,
+    "owner_value": 26512821600.0,
+    "rent": 449212800.0,
+    "owner_costs": 1518822000.0,
+    "owners_with_mortgage": 50717.0,
+    "cars_owner": 152274.0,
+    "cars_renter": 35325.0,
+    "renters_burdened_30": 12860.0,
+    "renters_burdened_50": 6512.0,
+    "renters_rent_computed": 23121.0,
+    "frame_share": 0.652,
+    "move_share": 0.975904265539437
+   },
+   "Hampton": {
+    "households": 57740.0,
+    "owners": 32118.0,
+    "renters": 25622.0,
+    "owner_value": 8174072400.0,
+    "rent": 410677200.0,
+    "owner_costs": 551959200.0,
+    "owners_with_mortgage": 22576.0,
+    "cars_owner": 67986.0,
+    "cars_renter": 34032.0,
+    "renters_burdened_30": 13314.0,
+    "renters_burdened_50": 6945.0,
+    "renters_rent_computed": 24584.0,
+    "frame_share": 0.827,
+    "move_share": 0.9336202432792619
+   },
+   "Newport News": {
+    "households": 75798.0,
+    "owners": 36452.0,
+    "renters": 39346.0,
+    "owner_value": 9830792800.0,
+    "rent": 620191200.0,
+    "owner_costs": 639435600.0,
+    "owners_with_mortgage": 25792.0,
+    "cars_owner": 75193.0,
+    "cars_renter": 51525.0,
+    "renters_burdened_30": 19179.0,
+    "renters_burdened_50": 8857.0,
+    "renters_rent_computed": 37548.0,
+    "frame_share": 0.235,
+    "move_share": 0.9868475854358929
+   },
+   "Norfolk": {
+    "households": 94457.0,
+    "owners": 43159.0,
+    "renters": 51298.0,
+    "owner_value": 14799458600.0,
+    "rent": 805909200.0,
+    "owner_costs": 889500000.0,
+    "owners_with_mortgage": 31457.0,
+    "cars_owner": 87515.0,
+    "cars_renter": 63492.0,
+    "renters_burdened_30": 26249.0,
+    "renters_burdened_50": 13504.0,
+    "renters_rent_computed": 49261.0,
+    "frame_share": 1.0,
+    "move_share": 0.850231497014024
+   },
+   "Portsmouth": {
+    "households": 39678.0,
+    "owners": 22557.0,
+    "renters": 17121.0,
+    "owner_value": 5796919400.0,
+    "rent": 252618000.0,
+    "owner_costs": 391233600.0,
+    "owners_with_mortgage": 15861.0,
+    "cars_owner": 44068.0,
+    "cars_renter": 19855.0,
+    "renters_burdened_30": 9132.0,
+    "renters_burdened_50": 4691.0,
+    "renters_rent_computed": 16004.0,
+    "frame_share": 1.0,
+    "move_share": 0.9590883004017381
+   },
+   "Suffolk": {
+    "households": 37133.0,
+    "owners": 26127.0,
+    "renters": 11006.0,
+    "owner_value": 9620095400.0,
+    "rent": 197878800.0,
+    "owner_costs": 580167600.0,
+    "owners_with_mortgage": 19677.0,
+    "cars_owner": 61323.0,
+    "cars_renter": 15681.0,
+    "renters_burdened_30": 5813.0,
+    "renters_burdened_50": 2890.0,
+    "renters_rent_computed": 10132.0,
+    "frame_share": 0.22,
+    "move_share": 1.0
+   },
+   "Virginia Beach": {
+    "households": 179800.0,
+    "owners": 116729.0,
+    "renters": 63071.0,
+    "owner_value": 53017329000.0,
+    "rent": 1262884800.0,
+    "owner_costs": 2729054400.0,
+    "owners_with_mortgage": 87540.0,
+    "cars_owner": 253381.0,
+    "cars_renter": 95294.0,
+    "renters_burdened_30": 31198.0,
+    "renters_burdened_50": 14671.0,
+    "renters_rent_computed": 59806.0,
+    "frame_share": 0.968,
+    "move_share": 0.8500350528515325
+   }
+  },
+  "seven": {
+   "households": 576967.0,
+   "owners": 345282.0,
+   "renters": 231685.0,
+   "owner_value": 127751489200.0,
+   "rent": 3999372000.0,
+   "owner_costs": 7300172400.0,
+   "owners_with_mortgage": 253620.0,
+   "cars_owner": 741740.0,
+   "cars_renter": 315204.0,
+   "renters_burdened_30": 117745.0,
+   "renters_burdened_50": 58070.0,
+   "renters_rent_computed": 220456.0
+  },
+  "frame": {
+   "households": 442133.542,
+   "owners": 264012.698,
+   "renters": 178120.84399999998,
+   "owner_value": 100390127326.0,
+   "rent": 3102794744.3999996,
+   "owner_costs": 5647104699.599999,
+   "owners_with_mortgage": 194184.616,
+   "cars_owner": 563524.293,
+   "cars_renter": 242326.151,
+   "renters_burdened_30": 90761.98700000001,
+   "renters_burdened_50": 45103.062,
+   "renters_rent_computed": 169615.888
+  }
+ },
+ "cars": {
+  "fewer_per_household": -0.34346570264216036,
+  "ci90": [
+   -0.5644354842561141,
+   -0.12249592102820664
+  ],
+  "dollars_per_car": 6470,
+  "saving_per_household": 2222.2230960947777,
+  "log_density": 2.6068595171117583,
+  "log_jobs45": 0.9665405372310722,
+  "cars_today_seven": 1056944.0,
+  "car_spending_seven_est": 6838427680.0,
+  "saving_frame": 982519368.5905905,
+  "saving_seven": 1282149393.0845156,
+  "note": "Unsprawled's density is 13 times today's and far past anything in the Norfolk sample the slopes come from (2 to 8 homes an acre), so this is an extrapolation.",
+  "local_pay_lost": 128822545.30479582,
+  "jobs_lost": 2528.7593611590305,
+  "local_pay_if_spent_like_eating_out": 270510991.4499966,
+  "jobs_if_spent_like_eating_out": 11403.17014547838
+ },
+ "norfolk": {
+  "all": {
+   "accounts": 59548,
+   "units": 92643,
+   "value": 23185656000.0,
+   "land": 6150528800.0
+  },
+  "placed": {
+   "accounts": 59519,
+   "units": 92350,
+   "value": 23144032200.0,
+   "land": 6145106800.0
+  },
+  "by_after": {
+   "city": {
+    "accounts": 6932,
+    "units": 14777,
+    "value": 3043923400.0,
+    "land": 645579200.0
+   },
+   "marsh": {
+    "accounts": 6995,
+    "units": 12095,
+    "value": 3582899000.0,
+    "land": 984969000.0
+   },
+   "orchard": {
+    "accounts": 43703,
+    "units": 60648,
+    "value": 15456465800.0,
+    "land": 4258642900.0
+   },
+   "unchanged": {
+    "accounts": 1889,
+    "units": 4830,
+    "value": 1060744000.0,
+    "land": 255915700.0
+   }
+  },
+  "by_after_owner": {
+   "city": {
+    "bank": {
+     "accounts": 2,
+     "units": 3,
+     "value": 650700.0,
+     "land": 158600.0
+    },
+    "entity": {
+     "accounts": 859,
+     "units": 7871,
+     "value": 1125125400.0,
+     "land": 141448700.0
+    },
+    "individual": {
+     "accounts": 5775,
+     "units": 6496,
+     "value": 1803672900.0,
+     "land": 474407500.0
+    },
+    "nonprofit": {
+     "accounts": 13,
+     "units": 13,
+     "value": 4400000.0,
+     "land": 1413500.0
+    },
+    "trust": {
+     "accounts": 283,
+     "units": 394,
+     "value": 110074400.0,
+     "land": 28150900.0
+    }
+   },
+   "marsh": {
+    "bank": {
+     "accounts": 3,
+     "units": 3,
+     "value": 1053200.0,
+     "land": 202700.0
+    },
+    "entity": {
+     "accounts": 638,
+     "units": 4883,
+     "value": 747450900.0,
+     "land": 128288600.0
+    },
+    "individual": {
+     "accounts": 5770,
+     "units": 6567,
+     "value": 2513242800.0,
+     "land": 758033100.0
+    },
+    "nonprofit": {
+     "accounts": 10,
+     "units": 11,
+     "value": 5466400.0,
+     "land": 1612000.0
+    },
+    "trust": {
+     "accounts": 574,
+     "units": 631,
+     "value": 315685700.0,
+     "land": 96832600.0
+    }
+   },
+   "orchard": {
+    "bank": {
+     "accounts": 41,
+     "units": 45,
+     "value": 11624600.0,
+     "land": 3498200.0
+    },
+    "entity": {
+     "accounts": 3552,
+     "units": 17281,
+     "value": 2705055500.0,
+     "land": 523577600.0
+    },
+    "individual": {
+     "accounts": 38054,
+     "units": 40968,
+     "value": 11914419600.0,
+     "land": 3475146200.0
+    },
+    "nonprofit": {
+     "accounts": 58,
+     "units": 78,
+     "value": 16409600.0,
+     "land": 4614000.0
+    },
+    "sfr_operator": {
+     "accounts": 4,
+     "units": 4,
+     "value": 1451100.0,
+     "land": 296700.0
+    },
+    "trust": {
+     "accounts": 1994,
+     "units": 2272,
+     "value": 807505400.0,
+     "land": 251510200.0
+    }
+   },
+   "unchanged": {
+    "bank": {
+     "accounts": 2,
+     "units": 2,
+     "value": 469800.0,
+     "land": 168500.0
+    },
+    "entity": {
+     "accounts": 195,
+     "units": 2756,
+     "value": 371277600.0,
+     "land": 41556600.0
+    },
+    "individual": {
+     "accounts": 1564,
+     "units": 1858,
+     "value": 610717400.0,
+     "land": 187719100.0
+    },
+    "nonprofit": {
+     "accounts": 6,
+     "units": 65,
+     "value": 7226000.0,
+     "land": 510700.0
+    },
+    "trust": {
+     "accounts": 122,
+     "units": 149,
+     "value": 71053200.0,
+     "land": 25960800.0
+    }
+   }
+  },
+  "by_after_kind_owner": {
+   "city": {
+    "2-4|bank": {
+     "accounts": 1,
+     "units": 2,
+     "value": 198700.0,
+     "land": 51000.0
+    },
+    "2-4|entity": {
+     "accounts": 277,
+     "units": 708,
+     "value": 91645300.0,
+     "land": 22468300.0
+    },
+    "2-4|individual": {
+     "accounts": 404,
+     "units": 949,
+     "value": 133707900.0,
+     "land": 36259500.0
+    },
+    "2-4|trust": {
+     "accounts": 34,
+     "units": 81,
+     "value": 11497200.0,
+     "land": 3303400.0
+    },
+    "apartment|entity": {
+     "accounts": 140,
+     "units": 6721,
+     "value": 929113200.0,
+     "land": 91099700.0
+    },
+    "apartment|individual": {
+     "accounts": 17,
+     "units": 193,
+     "value": 16842800.0,
+     "land": 3397200.0
+    },
+    "apartment|trust": {
+     "accounts": 4,
+     "units": 68,
+     "value": 9608500.0,
+     "land": 1140600.0
+    },
+    "condo|entity": {
+     "accounts": 41,
+     "units": 41,
+     "value": 12217700.0,
+     "land": 1693600.0
+    },
+    "condo|individual": {
+     "accounts": 554,
+     "units": 554,
+     "value": 172255200.0,
+     "land": 21442100.0
+    },
+    "condo|nonprofit": {
+     "accounts": 1,
+     "units": 1,
+     "value": 741900.0,
+     "land": 55200.0
+    },
+    "condo|trust": {
+     "accounts": 55,
+     "units": 55,
+     "value": 22237000.0,
+     "land": 2626900.0
+    },
+    "house|bank": {
+     "accounts": 1,
+     "units": 1,
+     "value": 452000.0,
+     "land": 107600.0
+    },
+    "house|entity": {
+     "accounts": 401,
+     "units": 401,
+     "value": 92149200.0,
+     "land": 26187100.0
+    },
+    "house|individual": {
+     "accounts": 4800,
+     "units": 4800,
+     "value": 1480867000.0,
+     "land": 413308700.0
+    },
+    "house|nonprofit": {
+     "accounts": 12,
+     "units": 12,
+     "value": 3658100.0,
+     "land": 1358300.0
+    },
+    "house|trust": {
+     "accounts": 190,
+     "units": 190,
+     "value": 66731700.0,
+     "land": 21080000.0
+    }
+   },
+   "marsh": {
+    "2-4|entity": {
+     "accounts": 168,
+     "units": 435,
+     "value": 59668800.0,
+     "land": 20853500.0
+    },
+    "2-4|individual": {
+     "accounts": 342,
+     "units": 832,
+     "value": 128640000.0,
+     "land": 44261800.0
+    },
+    "2-4|nonprofit": {
+     "accounts": 1,
+     "units": 2,
+     "value": 280900.0,
+     "land": 51800.0
+    },
+    "2-4|trust": {
+     "accounts": 39,
+     "units": 85,
+     "value": 13651100.0,
+     "land": 5167300.0
+    },
+    "apartment|entity": {
+     "accounts": 162,
+     "units": 4140,
+     "value": 587533800.0,
+     "land": 76428200.0
+    },
+    "apartment|individual": {
+     "accounts": 16,
+     "units": 323,
+     "value": 48399200.0,
+     "land": 4765200.0
+    },
+    "apartment|trust": {
+     "accounts": 2,
+     "units": 13,
+     "value": 1646400.0,
+     "land": 417100.0
+    },
+    "condo|bank": {
+     "accounts": 2,
+     "units": 2,
+     "value": 681000.0,
+     "land": 111900.0
+    },
+    "condo|entity": {
+     "accounts": 117,
+     "units": 117,
+     "value": 27771000.0,
+     "land": 5474000.0
+    },
+    "condo|individual": {
+     "accounts": 1249,
+     "units": 1249,
+     "value": 394541400.0,
+     "land": 71672700.0
+    },
+    "condo|nonprofit": {
+     "accounts": 1,
+     "units": 1,
+     "value": 506200.0,
+     "land": 76900.0
+    },
+    "condo|trust": {
+     "accounts": 173,
+     "units": 173,
+     "value": 75763400.0,
+     "land": 12922300.0
+    },
+    "house|bank": {
+     "accounts": 1,
+     "units": 1,
+     "value": 372200.0,
+     "land": 90800.0
+    },
+    "house|entity": {
+     "accounts": 191,
+     "units": 191,
+     "value": 72477300.0,
+     "land": 25532900.0
+    },
+    "house|individual": {
+     "accounts": 4163,
+     "units": 4163,
+     "value": 1941662200.0,
+     "land": 637333400.0
+    },
+    "house|nonprofit": {
+     "accounts": 8,
+     "units": 8,
+     "value": 4679300.0,
+     "land": 1483300.0
+    },
+    "house|trust": {
+     "accounts": 360,
+     "units": 360,
+     "value": 224624800.0,
+     "land": 78325900.0
+    }
+   },
+   "orchard": {
+    "2-4|bank": {
+     "accounts": 3,
+     "units": 7,
+     "value": 1143500.0,
+     "land": 328500.0
+    },
+    "2-4|entity": {
+     "accounts": 905,
+     "units": 2196,
+     "value": 277466700.0,
+     "land": 80470100.0
+    },
+    "2-4|individual": {
+     "accounts": 1784,
+     "units": 3949,
+     "value": 545684400.0,
+     "land": 166246300.0
+    },
+    "2-4|nonprofit": {
+     "accounts": 4,
+     "units": 8,
+     "value": 1069600.0,
+     "land": 270100.0
+    },
+    "2-4|trust": {
+     "accounts": 159,
+     "units": 372,
+     "value": 50582800.0,
+     "land": 16415300.0
+    },
+    "apartment|entity": {
+     "accounts": 537,
+     "units": 12975,
+     "value": 1939261000.0,
+     "land": 299679600.0
+    },
+    "apartment|individual": {
+     "accounts": 61,
+     "units": 810,
+     "value": 92129000.0,
+     "land": 16238300.0
+    },
+    "apartment|nonprofit": {
+     "accounts": 2,
+     "units": 18,
+     "value": 2275700.0,
+     "land": 383600.0
+    },
+    "apartment|trust": {
+     "accounts": 14,
+     "units": 79,
+     "value": 10330600.0,
+     "land": 2432500.0
+    },
+    "condo|entity": {
+     "accounts": 194,
+     "units": 194,
+     "value": 41045400.0,
+     "land": 7077400.0
+    },
+    "condo|individual": {
+     "accounts": 2159,
+     "units": 2159,
+     "value": 641725700.0,
+     "land": 110948700.0
+    },
+    "condo|nonprofit": {
+     "accounts": 1,
+     "units": 1,
+     "value": 254800.0,
+     "land": 19700.0
+    },
+    "condo|trust": {
+     "accounts": 165,
+     "units": 165,
+     "value": 59844200.0,
+     "land": 11359600.0
+    },
+    "house|bank": {
+     "accounts": 38,
+     "units": 38,
+     "value": 10481100.0,
+     "land": 3169700.0
+    },
+    "house|entity": {
+     "accounts": 1916,
+     "units": 1916,
+     "value": 447282400.0,
+     "land": 136350500.0
+    },
+    "house|individual": {
+     "accounts": 34050,
+     "units": 34050,
+     "value": 10634880500.0,
+     "land": 3181712900.0
+    },
+    "house|nonprofit": {
+     "accounts": 51,
+     "units": 51,
+     "value": 12809500.0,
+     "land": 3940600.0
+    },
+    "house|sfr_operator": {
+     "accounts": 4,
+     "units": 4,
+     "value": 1451100.0,
+     "land": 296700.0
+    },
+    "house|trust": {
+     "accounts": 1656,
+     "units": 1656,
+     "value": 686747800.0,
+     "land": 221302800.0
+    }
+   },
+   "unchanged": {
+    "2-4|entity": {
+     "accounts": 42,
+     "units": 102,
+     "value": 12721800.0,
+     "land": 3967700.0
+    },
+    "2-4|individual": {
+     "accounts": 77,
+     "units": 169,
+     "value": 24377500.0,
+     "land": 8001000.0
+    },
+    "2-4|nonprofit": {
+     "accounts": 1,
+     "units": 2,
+     "value": 232400.0,
+     "land": 40400.0
+    },
+    "2-4|trust": {
+     "accounts": 11,
+     "units": 27,
+     "value": 3884900.0,
+     "land": 1402700.0
+    },
+    "apartment|entity": {
+     "accounts": 51,
+     "units": 2552,
+     "value": 333154700.0,
+     "land": 29810700.0
+    },
+    "apartment|individual": {
+     "accounts": 5,
+     "units": 207,
+     "value": 18852800.0,
+     "land": 1491200.0
+    },
+    "apartment|nonprofit": {
+     "accounts": 1,
+     "units": 59,
+     "value": 6296300.0,
+     "land": 314300.0
+    },
+    "apartment|trust": {
+     "accounts": 2,
+     "units": 13,
+     "value": 1445200.0,
+     "land": 692400.0
+    },
+    "condo|entity": {
+     "accounts": 2,
+     "units": 2,
+     "value": 303100.0,
+     "land": 35100.0
+    },
+    "condo|individual": {
+     "accounts": 60,
+     "units": 60,
+     "value": 18115300.0,
+     "land": 4181400.0
+    },
+    "condo|trust": {
+     "accounts": 13,
+     "units": 13,
+     "value": 4954700.0,
+     "land": 1113600.0
+    },
+    "house|bank": {
+     "accounts": 2,
+     "units": 2,
+     "value": 469800.0,
+     "land": 168500.0
+    },
+    "house|entity": {
+     "accounts": 100,
+     "units": 100,
+     "value": 25098000.0,
+     "land": 7743100.0
+    },
+    "house|individual": {
+     "accounts": 1422,
+     "units": 1422,
+     "value": 549371800.0,
+     "land": 174045500.0
+    },
+    "house|nonprofit": {
+     "accounts": 4,
+     "units": 4,
+     "value": 697300.0,
+     "land": 156000.0
+    },
+    "house|trust": {
+     "accounts": 96,
+     "units": 96,
+     "value": 60768400.0,
+     "land": 22752100.0
+    }
+   }
+  },
+  "rental_value_per_unit": {
+   "2-4": 136656.60890590367,
+   "apartment": 141879.5640907316,
+   "all": 140518.74688295665
+  },
+  "owners_top": {
+   "top_5": 0.0956,
+   "top_10": 0.1611,
+   "top_20": 0.2567,
+   "top_50": 0.4445,
+   "apartment_units": 28436,
+   "owners": 784,
+   "method": "units: the class minimum (5, 12 or 49) or building area / 1,000 sq ft, whichever is larger"
+  },
+  "land_by_after_use": {
+   "city": {
+    "commercial": 255367000.0,
+    "homes": 645579200.0,
+    "other": 351385100.0,
+    "vacant": 45399700.0
+   },
+   "marsh": {
+    "commercial": 90100800.0,
+    "homes": 984969000.0,
+    "other": 242185600.0,
+    "vacant": 46918500.0
+   },
+   "orchard": {
+    "commercial": 521111700.0,
+    "homes": 4258642900.0,
+    "other": 631834800.0,
+    "vacant": 166439100.0
+   },
+   "unchanged": {
+    "commercial": 391080800.0,
+    "homes": 255915700.0,
+    "other": 2751789400.0,
+    "vacant": 74622400.0
+   }
+  },
+  "given_back": {
+   "units": 72743,
+   "value": 19039364800.0,
+   "land": 5243611900.0
+  },
+  "given_back_share_value": 0.8226468333378831,
+  "given_back_share_units": 0.7876881429344884,
+  "entity_share_value": {
+   "city": 0.36962999791650475,
+   "given_back": 0.18133516723204968
+  },
+  "rental_units_given_back_share": {
+   "small_landlords_2_4": 0.8103341584158416,
+   "entity_apartments": 0.6485902683037744
+  }
+ },
+ "owner_value_moving_frame": 89344518432.52333,
+ "yields": {
+  "gross": 0.11180247356078736,
+  "net": {
+   "0.35": 0.07267160781451179,
+   "0.4": 0.06708148413647241,
+   "0.5": 0.05590123678039368
+  },
+  "trust_real": 0.031796666666666674,
+  "house_real_growth": 0.011282808009120737,
+  "norfolk_rent_per_renter": 15710.343483176732,
+  "rental_value_per_unit": 140518.74688295665
+ },
+ "risk": {
+  "nominal": {
+   "growth_a_year": 0.047600363176105276,
+   "since": "1976-07-01",
+   "to": "2026-07-01",
+   "worst_fall": -0.19345191248229177,
+   "peak": "2007-04-01",
+   "trough": "2013-10-01",
+   "back_to_peak": "2021-01-01",
+   "now_vs_peak": 0.5627262710530458
+  },
+  "real": {
+   "growth_a_year": 0.011282808009120737,
+   "since": "1976-07-01",
+   "to": "2026-07-01",
+   "worst_fall": -0.29157112077151437,
+   "peak": "2006-10-01",
+   "trough": "2013-10-01",
+   "back_to_peak": null,
+   "now_vs_peak": -0.0388700534495231
+  },
+  "equity_lost_in_worst_fall": {
+   "10% down": 1.0,
+   "20% down": 0.9672595624114588,
+   "35% down": 0.5527197499494051
+  }
+ },
+ "windfall_per_household": 33127.220196467715,
+ "windfall_frame": 14646655202.078207,
+ "farmland_acre": 6100.0,
+ "norfolk_given_back_km2": 78.92799999999998,
+ "classes": {
+  "norfolk": {
+   "households": 94457.0,
+   "households_after": 124759.55096289338,
+   "homes_given_back": 72743,
+   "homes_on_new_city_ground": 14777,
+   "land_given_back_less_farmland": 5124640332.936581,
+   "buildings_given_back": 13795752900.0,
+   "windfall": 4132937116.3602047,
+   "farmland": 118971567.06341909
+  },
+  "market": {
+   "to_new_city_ground": 9257577449.296785,
+   "from_ground_given_back": -5124640332.936581,
+   "how": "location rent and the car saving go to whoever holds the new city's ground"
+  },
+  "buyout": {
+   "to_new_city_ground": 9257577449.296785,
+   "taxpayers": -5124640332.936581,
+   "how": "the public pays for the ground given back; the new city's ground still takes the rent"
+  },
+  "trust": {
+   "to_new_city_ground": 0.0,
+   "to_residents": 4132937116.3602047,
+   "how": "the rent stays in the trust and is not charged; residents keep the car saving"
+  }
+ },
+ "buildings_left": {
+  "value": 13795752900.0,
+  "share_of_housing_value": 0.5960825140919048,
+  "median_year_built_by_home": 1957.0,
+  "quartiles_year_built": [
+   1944.0,
+   1984.0
+  ],
+  "share_before_1960": 0.5216771488469601,
+  "buyout_all_per_household": 201566.47786823634,
+  "buyout_all_a_year_per_household": 13726.979286609998
+ },
+ "paths": {
+  "renter": {
+   "market": 0.0,
+   "buyout": -54253.68509413363,
+   "trust": 107039.99059319755
+  },
+  "owner_given_back": {
+   "market": -70448.57007459935,
+   "buyout": -54253.68509413363,
+   "trust": 33127.220196467715
+  },
+  "owner_new_city": {
+   "market": 311656.314765898,
+   "buyout": 257402.62967176436,
+   "trust": 33127.220196467715
+  },
+  "landlord_given_back_unit": {
+   "market": -70448.57007459935,
+   "buyout": 0.0,
+   "trust": -73912.77039672983
+  },
+  "landlord_new_city_unit": {
+   "market": 311656.314765898,
+   "buyout": 311656.314765898,
+   "trust": -73912.77039672983
+  }
+ },
+ "paths_at_market_yield": {
+  "renter": {
+   "market": 0.0,
+   "buyout": -54253.68509413363,
+   "trust": 33127.220196467715
+  },
+  "owner_given_back": {
+   "market": -70448.57007459935,
+   "buyout": -54253.68509413363,
+   "trust": 33127.220196467715
+  },
+  "owner_new_city": {
+   "market": 311656.314765898,
+   "buyout": 257402.62967176436,
+   "trust": 33127.220196467715
+  },
+  "landlord_given_back_unit": {
+   "market": -70448.57007459935,
+   "buyout": 0.0,
+   "trust": 0.0
+  },
+  "landlord_new_city_unit": {
+   "market": 311656.314765898,
+   "buyout": 311656.314765898,
+   "trust": 0.0
+  }
+ },
+ "paths_note": "Wealth, per household or rental unit, Norfolk, after the move. A yearly sum counts as wealth at the net rental yield. Market: owners whose ground is given back lose its land value; the new city's ground takes it and the car saving, and renters and buyers pass their car saving on in rent and price. Buyout: the public buys the ground given back at its land value (the buildings are left in every path), paid by the city's households alike. Trust: everyone keeps the land's value as shares; residents keep the car saving; the charge at cost carries the public's cost of capital instead of the market's yield, a transfer from those who own rental homes to those who rent them.",
+ "homes_share_of_new_city_land": 0.4974676570105823,
+ "government": {
+  "street_maintenance": 244170139.0,
+  "state_public_works_aid": 197785243.0,
+  "sanitation": 158410951.0,
+  "parks_and_recreation": 152912707.0,
+  "road_pavement_given_back": [
+   0.6183190671968728,
+   0.8604389420371413
+  ],
+  "street_spend_freed": [
+   150975052.58381078,
+   210093496.07822174
+  ],
+  "car_tax_upper_bound_loss": 77641980.28082229,
+  "car_share_cut": 0.187491840680622,
+  "buyout_land_norfolk": 5124640332.936581,
+  "buyout_annuity_rate": 0.06810149897833359,
+  "treasury_30y": 0.05407166666666668,
+  "buyout_land_per_household": 54253.68509413363,
+  "buyout_land_a_year_per_household": 3694.757280008974
+ },
+ "stewards": {
+  "pay": 44104.71622701838,
+  "cost": 57336.1310951239,
+  "count": [
+   2633.1573076204704,
+   3664.2426348869735
+  ],
+  "acres_per_steward": [
+   48.42338502786095,
+   34.79747463550944
+  ],
+  "given_back_frame_acres": 127506.39014583174
+ }
+}

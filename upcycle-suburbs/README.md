@@ -784,6 +784,72 @@ already carries it, everywhere compared.
   `python3 -I reach/reach.py reach/cities/<city>.json output/reach_<city>.json`, then
   `python3 -I reach/score.py output/reach_*.json`; for the page, `python3 -I reach/page.py` (writes `../reach/reach.json`).
 
+## Who the rearrangement pays: households, firms, government, the world (2026-12-09, no page yet)
+
+Jason asked for a circular flow with "households as one node, firms as another, and government as the third", with
+households split into "renters, landlords, and homeowners", and tested against his hypothesis: "an urban land trust -
+housing as a limited equity cooperative public utility that you can buy shares in - would be a better and more secure
+payoff for MOST people, including landlords, than the current housing market. The biggest loser, I think, is private
+equity." The rest of the world is the fourth node, because the car dollar's problem is that it leaves.
+
+- **Scripts:** `data/scripts/fetch_flows.py` (sources into `data/raw/flows/`, not committed) and
+  `data/scripts/unsprawl_flows.py` (writes `data/output/flows.json`). Every assumption is in its `ASSUME` table.
+- **Owner names are never written.** The assessor's owner field is reduced to a type at fetch time (individual, trust,
+  business entity, nonprofit, public, bank, named single-family rental operator), and ownership concentration is
+  computed there, without names.
+- **The loop today, seven cities, 2022 (measured unless marked):** personal income $82.8B. Federal money in: pay $14.8B,
+  transfers $18.3B, contracts $14.0B, aid to the cities $0.9B, $48.1B in all, against $13.8B out in income tax and
+  social insurance. Read plainly, the federal government puts in about 41% of personal income more than it takes out
+  here, though contracts are revenue, not pay, and part of it leaves for suppliers elsewhere. Private pay to residents
+  $35.7B; $6.4B of the region's pay goes to people living outside it. Household spending is estimated at $66.0B (the
+  nation's 2022 ratio of consumption to personal income, 0.80); rent $4.0B and owners' costs $7.3B are part of it.
+  Cars: 1.06 million household vehicles, about $6.8B a year at what households spend per car (CEX).
+- **The household dollar** (CBP 2022 over BEA consumption 2022, the nation): eating out supports 11.6 local jobs and 27.5
+  cents of pay per dollar; cars 2.6 jobs and 13.1 cents.
+- **The car saving:** the car study's two slopes at Unsprawled's density and jobs reach give 0.343 fewer cars a
+  household (90% interval 0.12 to 0.56), $2,222 a year. Unsprawled's density is far outside the sample the slopes come
+  from, so this is an extrapolation. Over the frame's 442,000 households, $0.98B a year: about 2,500 car jobs lost, and
+  about 11,400 jobs if it were spent the way people eat out.
+- **The ground given back (Norfolk, measured):** 79% of Norfolk's homes and 82% of their assessed value ($19.0B of
+  $23.1B) stand on ground the model gives back. Of that, $13.8B is buildings, 60% of all housing value. Half those homes
+  were built by 1957 (a quarter by 1944, three quarters by 1984). Business entities hold 37% of home value on the new city's ground
+  and 18% on ground given back. 81% of small landlords' two-to-four-unit homes and 65% of entities' apartments are on
+  ground given back. Apartment ownership: the largest 20 owner names hold 26% of units. The assessor can't say which
+  entities are private equity. A single-asset LLC hides its owner.
+- **Buildings are left behind in every path.** If everyone moved at once, $13.8B of Norfolk's housing would be
+  abandoned, $201,600 per household, and no way of holding land changes that total; it only decides who bears it. If
+  the move follows the buildings' own lives, most of it is wear that happens anyway. So the paths below are after the
+  move, buildings left aside.
+- **Three ways to hold the land (Norfolk, wealth per household or rental unit; a yearly sum counts at the net rental
+  yield, 6.7%):**
+
+  | | market | buyout | trust (cap at the public's cost of capital) | trust (cap at the market's yield) |
+  |---|---|---|---|---|
+  | renter | $0 | -$54,000 | +$107,000 | +$33,000 |
+  | owner, home on ground given back | -$70,000 | -$54,000 | +$33,000 | +$33,000 |
+  | owner, home on the new city's ground | +$312,000 | +$257,000 | +$33,000 | +$33,000 |
+  | landlord, per unit on ground given back | -$70,000 | $0 | -$74,000 | $0 |
+  | landlord, per unit on the new city's ground | +$312,000 | +$312,000 | -$74,000 | $0 |
+
+  Market: what households save on cars is bid into the new city's rents and land (spatial equilibrium, all of it by
+  default), and the location rent of the ground given back moves there too. Homes hold half of the new city's land in
+  Norfolk; shops, offices, vacant lots and other uses hold the rest. Buyout: the public buys the ground given back at its
+  land value ($5.1B in Norfolk, 30-year bonds at the 30-year Treasury rate, $3,700 per household a year), paid by the
+  same households. Trust: every owner swaps property for shares at assessed value; homes are charged at cost; the car
+  saving stays with whoever lives there. The cap on the shares' return is a dial: at the public's cost of capital (the
+  real 30-year Treasury yield, 3.2%) renters gain what landlords give up; at the market's net yield nobody gives
+  anything up.
+- **House prices and their risk:** the FHFA index for the Virginia Beach-Norfolk metro rose 1.1% a year after inflation
+  from 1976 to 2026. Its worst fall was 29% after inflation, from 2006 to 2013, and in 2026 it is still 4% below the
+  2006 peak after inflation. In dollars it fell 19% and took until 2021 to come back. With 20% down, that fall took 97%
+  of an owner's equity; 73% of the seven cities' owners have a mortgage.
+- **Government:** the seven cities spent $244M maintaining streets in 2022, and the state's categorical aid for public
+  works was $198M of their funding (as I read it, mostly VDOT's street maintenance payments). In Norfolk 62% of road pavement goes (86%
+  outside industry, the port and the bases), which frees $151M to $210M a year. At local landscaping pay ($44,100) plus
+  30% for benefits and tools, that is 2,600 to 3,700 stewards for the 127,500 acres given back, 35 to 48 acres each.
+  The seven cities spent $153M on parks and recreation. Most of the street money is the state's, so it pays for
+  stewards only if the state moves its money with the lanes. The car tax falls by up to $78M a year.
+
 ## Data
 
 ```

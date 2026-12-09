@@ -1,0 +1,607 @@
+"""Who the rearrangement pays: the region's money as a loop, and Unsprawled under three ways of holding the land.
+
+Reads what fetch_flows.py writes to data/raw/flows/, the Unsprawled model's outputs (unsprawl-hr/unsprawl.json,
+moves.json, needs.json, ledger.json) and the car study's fit (data/output/norfolk_cars.json). Writes
+data/output/flows.json (off the site until there is a page for it).
+
+1. The loop today. The seven cities' money in 2022 between four nodes: households, firms, government (federal, state,
+   local) and the rest of the world. Measured: BEA personal income and earnings by industry, IRS income tax, USAspending
+   federal awards by place of performance, Virginia's Auditor of Public Accounts (local taxes, state and federal aid),
+   ACS rent and owner costs. Estimated, and marked so: household consumption (the nation's 2022 ratio of consumption to
+   personal income applied here) and car spending (cars per household times what a household spends per car).
+
+2. The ground given back. Norfolk's housing on each of the model's after-classes, from the assessor (one value per
+   account; a condominium unit placed by its GPIN when it has no parcel of its own), with each account's owner reduced
+   to a type. The frame's other cities are estimated from their owner-occupied value (ACS) and the share of their people
+   the model moves.
+
+3. Three ways to hold the land, Unsprawled, per household a year and in wealth once:
+   - market: land stays private and nobody buys anyone out. What households save on cars is bid into the new city's
+     rents and land (spatial equilibrium: households move until no place is better than another, so the saving goes to
+     whoever owns the land). The ground given back falls to farmland prices.
+   - buyout: land stays private; the public buys the ground given back at assessed value with 30-year bonds.
+   - trust: every owner swaps their property for shares, at assessed value, in a trust that holds the land. Homes are
+     charged at cost: running costs, a payment in lieu of tax, and a capped return on the value put in (the real
+     30-year Treasury yield, the public's cost of capital). Shares keep their value against inflation. The car saving
+     stays with the household because nobody can raise the charge.
+   And one overlay for all three: the streets that go stop costing money, and what they cost could pay stewards for the
+   green.
+
+Every assumption is in ASSUME with its reason; change one there and rerun.
+
+    python3 data/scripts/unsprawl_flows.py
+"""
+import io
+import json
+import math
+import os
+import re
+import sys
+import zipfile
+
+import numpy as np
+import openpyxl
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+DATA = os.path.normpath(os.path.join(HERE, ".."))
+RAW = os.path.join(DATA, "raw", "flows")
+SITE = os.path.join(DATA, "..", "unsprawl-hr")
+OUT = os.path.join(DATA, "output", "flows.json")
+YEAR = "2022"
+CITIES = {"51550": "Chesapeake", "51650": "Hampton", "51700": "Newport News", "51710": "Norfolk",
+          "51740": "Portsmouth", "51800": "Suffolk", "51810": "Virginia Beach"}
+GOV_IDS = {"512550114563": "Chesapeake", "512650136056": "Hampton", "512700176784": "Newport News",
+           "512710136057": "Norfolk", "512740194641": "Portsmouth", "512800176788": "Suffolk",
+           "512810202751": "Virginia Beach"}
+ACRE_KM2 = 0.004046856
+
+ASSUME = {
+    "capitalized": (1.0, "Share of the car saving bid into the new city's rents and land when land is private. Spatial"
+                         " equilibrium (Alonso-Muth-Mills, Rosen-Roback) says all of it, if households can move and"
+                         " the new city's land is fixed; 0.5 is shown beside it."),
+    "running_cost_share": (0.40, "Running costs (management, upkeep, insurance, utilities the landlord pays) as a"
+                                 " share of gross rent, for the net yield. Not measured here; 0.35 and 0.50 beside it."),
+    "consumption_ratio": (None, "Household consumption as a share of personal income: the nation's 2022 ratio (BEA"
+                                " PCE / personal income), applied to the seven cities. Filled in below."),
+    "steward_overhead": (1.30, "A steward's cost to the city as a multiple of pay (benefits, tools). Not measured."),
+    "bond_years": (30, "Term of the buyout bonds."),
+}
+
+
+# ---------------------------------------------------------------- readers
+
+def fred(series):
+    d = pd.read_csv(os.path.join(RAW, "fred", f"{series}.csv"))
+    d.columns = ["date", "v"]
+    d["date"] = pd.to_datetime(d.date)
+    d["v"] = pd.to_numeric(d.v, errors="coerce")
+    return d.dropna().set_index("date").v
+
+
+def bea(table):
+    d = pd.read_csv(os.path.join(RAW, "bea", f"{table}_VA.csv"), dtype=str, encoding="latin-1")
+    d["GeoFIPS"] = d.GeoFIPS.str.strip().str.strip('"').str.strip()
+    d = d[d.GeoFIPS.isin(CITIES)]
+    d["v"] = pd.to_numeric(d[YEAR], errors="coerce") * 1000          # thousands of dollars
+    d["LineCode"] = pd.to_numeric(d.LineCode, errors="coerce")
+    return d
+
+
+def bea_sum(d, line):
+    r = d[d.LineCode == line]
+    return float(r.v.sum()), int(r.v.isna().sum())
+
+
+def acs():
+    out = {}
+    for f in sorted(os.listdir(os.path.join(RAW, "acs"))):
+        d = pd.read_csv(os.path.join(RAW, "acs", f), sep="|", dtype=str)
+        for _, r in d.iterrows():
+            g = r.GEO_ID[-5:] if r.GEO_ID.startswith("0500000US") else ("US" if r.GEO_ID == "0100000US" else "metro")
+            for c, v in r.items():
+                if c != "GEO_ID" and "_E" in c:
+                    out.setdefault(g, {})[c] = float(v)
+    return out
+
+
+def apa():
+    wb = openpyxl.load_workbook(os.path.join(RAW, "apa22.xlsx"), read_only=True, data_only=True)
+    out = {}
+    for sheet in ("Exhibit B - City", "Exhibit B1 - City", "Exhibit C4 - City", "Exhibit C7 - City"):
+        rows = list(wb[sheet].iter_rows(values_only=True))
+        hi = next(i for i, r in enumerate(rows[:12]) if r and any(isinstance(c, str) and "Locality" in c for c in r))
+        hdr = [re.sub(r"\s+", " ", str(c or "")).strip() for c in rows[hi]]
+        for r in rows[hi + 1:]:
+            if r and any(isinstance(c, str) and c.strip() in CITIES.values() for c in r):
+                city = next(c.strip() for c in r if isinstance(c, str) and c.strip() in CITIES.values())
+                seen = {}
+                for h, c in zip(hdr, r):
+                    if h and isinstance(c, (int, float)):
+                        k = h if h not in seen else f"{h} ({sheet[8:10].strip()} {seen[h] + 1})"
+                        seen[h] = seen.get(h, 0) + 1
+                        out.setdefault(city, {})[f"{sheet}: {k}"] = float(c)
+    return out
+
+
+def govfin():
+    v = {}
+    for line in open(os.path.join(RAW, "govunit22.txt"), encoding="latin-1"):
+        if line[:12] in GOV_IDS:
+            v[line[12:15]] = v.get(line[12:15], 0.0) + float(line[15:27]) * 1000
+    return v
+
+
+def cbp():
+    with zipfile.ZipFile(os.path.join(RAW, "cbp22co.zip")) as z:
+        d = pd.read_csv(z.open(z.namelist()[0]), dtype=str, usecols=["fipstate", "fipscty", "naics", "emp", "ap"])
+    d["emp"] = pd.to_numeric(d.emp, errors="coerce").fillna(0)
+    d["ap"] = pd.to_numeric(d.ap, errors="coerce").fillna(0) * 1000
+    d["fips"] = d.fipstate + d.fipscty
+    return d
+
+
+# ---------------------------------------------------------------- 1. the loop today
+
+def loop_today(A, P, G, cons_ratio):
+    c4, c5 = bea("CAINC4"), bea("CAINC5N")
+    pi = bea_sum(c4, 10)[0]
+    earn_pow = bea_sum(c4, 35)[0]
+    social = bea_sum(c4, 36)[0]
+    resid = bea_sum(c4, 42)[0]
+    dir_ = bea_sum(c4, 46)[0]
+    transfers = bea_sum(c4, 47)[0]
+    fed_civ, fed_mil, sl = bea_sum(c5, 2001)[0], bea_sum(c5, 2002)[0], bea_sum(c5, 2010)[0]
+    food = bea_sum(c5, 1802)
+    private = earn_pow - fed_civ - fed_mil - sl
+    irs = pd.read_csv(os.path.join(RAW, "irs22.csv"), dtype=str, encoding="latin-1")
+    irs = irs[(irs.STATEFIPS == "51") & ((irs.STATEFIPS + irs.COUNTYFIPS.str.zfill(3)).isin(CITIES))]
+    fed_income_tax = float(pd.to_numeric(irs.A10300).sum()) * 1000
+    usa = {k: sum(r.get("aggregated_amount") or 0 for r in json.load(open(os.path.join(RAW, f"usa_{k}.json")))["results"])
+           for k in ("contracts", "grants", "direct", "loans")}
+    s = lambda key: sum(A[c].get(key, 0) for c in A)
+    real_prop = s("Exhibit B - City: Real Property")
+    pp_general = s("Exhibit B - City: Personal Property - General")
+    local_rev = s("Exhibit B - City: Total Local Revenue")
+    from_state = s("Exhibit B1 - City: Total from the Commonwealth")
+    from_fed = s("Exhibit B1 - City: Total from the Federal Government")
+    rent = sum(P[f].get("B25065_E001", 0) for f in CITIES) * 12
+    owner_costs = sum(P[f].get("B25089_E001", 0) for f in CITIES) * 12
+    consumption = pi * cons_ratio
+    return {
+        "personal_income": pi,
+        "flows": [
+            # [from, to, dollars a year, label, measured?]
+            ["firms", "households", private + resid, "private pay to residents (earnings less those paid to people"
+                                                     " living outside the seven cities)", True],
+            ["firms", "world", -resid, "pay to people living outside the seven cities", True],
+            ["federal", "households", fed_civ + fed_mil, "federal civilian and military pay", True],
+            ["state_local", "households", sl, "state and local government pay", True],
+            ["federal", "households", transfers, "transfers: Social Security, Medicare, Medicaid, veterans' and"
+                                                 " other benefits (BEA counts Medicaid here, though the state runs it)",
+             True],
+            ["world", "households", dir_, "dividends, interest and rent received", True],
+            ["households", "federal", fed_income_tax, "federal income tax (IRS total tax liability)", True],
+            ["households", "federal", social, "social insurance contributions (employer and employee)", True],
+            ["households", "state_local", real_prop + pp_general, "local property taxes, homes and businesses,"
+                                                                   " the car tax included", True],
+            ["federal", "firms", usa["contracts"], "federal contracts performed here", True],
+            ["federal", "state_local", from_fed, "federal aid to the seven cities", True],
+            ["state", "state_local", from_state, "state aid to the seven cities", True],
+            ["households", "firms", consumption, "household spending (estimated)", False],
+            ["households", "landlords", rent, "rent, utilities included (ACS gross rent; part of household spending)",
+             True],
+            ["households", "lenders_etc", owner_costs, "owners' costs: mortgage, tax, insurance, utilities (ACS; part"
+                                                       " of household spending, and the mortgage's principal is saving)",
+             True],
+        ],
+        "parts": {"earnings_place_of_work": earn_pow, "private_earnings": private, "federal_civilian": fed_civ,
+                  "military": fed_mil, "state_local_pay": sl, "residence_adjustment": resid,
+                  "dividends_interest_rent": dir_, "transfers": transfers, "social_insurance": social,
+                  "fed_income_tax": fed_income_tax, "fed_contracts": usa["contracts"], "fed_direct": usa["direct"],
+                  "fed_grants": usa["grants"], "real_property_tax": real_prop, "personal_property_tax": pp_general,
+                  "local_revenue": local_rev, "state_aid": from_state, "federal_aid": from_fed,
+                  "food_services_earnings": food[0], "food_services_suppressed_cities": food[1],
+                  "rent": rent, "owner_costs": owner_costs, "consumption_est": consumption,
+                  "govfin_taxes": sum(v for k, v in G.items() if k.startswith("T")),
+                  "govfin_property_T01": G.get("T01", 0.0)},
+    }
+
+
+# ---------------------------------------------------------------- 2. the ground given back (Norfolk, measured)
+
+HOME_KIND = {"Single Family - Detached": "house", "Single Family - Attached": "house", "Duplex": "2-4",
+             "Triplex": "2-4", "Fourplex": "2-4", "Condominium": "condo", "Apartment": "apartment"}
+
+
+def norfolk_ground():
+    import twin
+    import unsprawl_ledger as L
+    pg = json.load(open(L.PAGE_IN))
+    ny, nx, C, cls = pg["ny"], pg["nx"], pg["cell_km"], pg["classes"]
+    c1 = L.unpack(pg["after"]["classes"], np.uint8, (ny, nx))
+    X0, YT = -twin.W_KM / 2, twin.H_KM / 2
+    after = {"residential": "city", "mixed": "city", "given back": "orchard", "marsh": "marsh"}
+    a_all = pd.read_csv(os.path.join(RAW, "owners.csv"), dtype=str)
+    a = a_all[a_all.property_use.isin(HOME_KIND)].copy()
+    for c in ("current_total_value", "current_land_value", "commercial_building_area"):
+        a[c] = pd.to_numeric(a[c], errors="coerce").fillna(0)
+    # one value per account; building area summed over the account's cards
+    acct = a.groupby("lrsn").agg(gpin=("gpin", "first"), use=("property_use", "first"),
+                                 code=("property_class_description", "first"), own=("owner_type", "first"),
+                                 value=("current_total_value", "first"), land=("current_land_value", "first"),
+                                 area=("commercial_building_area", "sum")).reset_index()
+    acct["kind"] = acct.use.map(HOME_KIND)
+    lo = acct.code.str[:3].map({"401": 5, "402": 5, "403": 12, "404": 12}).fillna(49)
+    acct["units"] = np.select([acct.kind == "apartment", acct.use == "Duplex", acct.use == "Triplex",
+                               acct.use == "Fourplex"],
+                              [np.maximum(lo, (acct.area / 1000).round()), 2, 3, 4], 1)
+    where_l, where_g = {}, {}
+    for ft, q in L.geoms("parcels", twin.FRAMES["hr"]):
+        c = q.centroid
+        j, i = int((c.x - X0) // C), int((YT - c.y) // C)
+        if 0 <= i < ny and 0 <= j < nx:
+            k = after.get(cls[int(c1[i, j])], "unchanged")
+            where_l[str(ft["properties"].get("LRSN"))] = k
+            where_g.setdefault(str(ft["properties"].get("GPIN")), k)
+    acct["after"] = [where_l.get(l) or where_g.get(g) for l, g in zip(acct.lrsn, acct.gpin)]
+    placed = acct[acct.after.notna()]
+    tot = lambda d: {"accounts": int(len(d)), "units": int(d.units.sum()), "value": float(d.value.sum()),
+                     "land": float(d.land.sum())}
+    out = {"all": tot(acct), "placed": tot(placed), "by_after": {}, "by_after_owner": {}, "by_after_kind_owner": {}}
+    for k, d in placed.groupby("after"):
+        out["by_after"][k] = tot(d)
+        out["by_after_owner"][k] = {o: tot(e) for o, e in d.groupby("own")}
+        out["by_after_kind_owner"][k] = {f"{kk}|{o}": tot(e) for (kk, o), e in d.groupby(["kind", "own"])}
+    # value per rental unit, for the net yield: apartments and 2-4 unit buildings
+    rent_d = placed[placed.kind.isin(["apartment", "2-4"])]
+    out["rental_value_per_unit"] = {kk: float(e.value.sum() / e.units.sum()) for kk, e in rent_d.groupby("kind")}
+    out["rental_value_per_unit"]["all"] = float(rent_d.value.sum() / rent_d.units.sum())
+    out["owners_top"] = json.load(open(os.path.join(RAW, "owners_top.json")))
+    out["_accounts"] = placed[["lrsn", "after", "units", "kind", "own"]].copy()
+    # every account's land value (all uses) by after-class: who else holds the new city's ground
+    al = a_all.assign(land=pd.to_numeric(a_all.current_land_value, errors="coerce").fillna(0))
+    al = al.groupby("lrsn").agg(gpin=("gpin", "first"), use=("property_use", "first"), land=("land", "first"))
+    al["after"] = [where_l.get(l) or where_g.get(g) for l, g in zip(al.index, al.gpin)]
+    al["group"] = np.where(al.use.isin(HOME_KIND), "homes", np.where(al.use == "Commercial", "commercial",
+                           np.where(al.use == "Vacant Land", "vacant", "other")))
+    out["land_by_after_use"] = {k: {g: float(e.land.sum()) for g, e in d.groupby("group")}
+                                for k, d in al[al.after.notna()].groupby("after")}
+    return out
+
+
+# ---------------------------------------------------------------- house prices and their risk
+
+def house_risk():
+    h = fred("ATNHPIUS47260Q")
+    cpi = fred("CPIAUCSL").resample("QS").mean()
+    real = (h / cpi.reindex(h.index)).dropna()
+    out = {}
+    for lab, s in (("nominal", h), ("real", real)):
+        dd = s / s.cummax() - 1
+        trough = dd.idxmin()
+        peak = s[:trough].idxmax()
+        after = s[trough:]
+        rec = after[after >= s[peak]]
+        yrs = (s.index[-1] - s.index[0]).days / 365.25
+        out[lab] = {"growth_a_year": float((s.iloc[-1] / s.iloc[0]) ** (1 / yrs) - 1),
+                    "since": str(s.index[0].date()), "to": str(s.index[-1].date()),
+                    "worst_fall": float(dd.min()), "peak": str(peak.date()), "trough": str(trough.date()),
+                    "back_to_peak": str(rec.index[0].date()) if len(rec) else None,
+                    "now_vs_peak": float(s.iloc[-1] / s[peak] - 1)}
+    nom_fall = out["nominal"]["worst_fall"]
+    out["equity_lost_in_worst_fall"] = {f"{d}% down": float(min(1.0, -nom_fall / (d / 100))) for d in (10, 20, 35)}
+    return out
+
+
+# ---------------------------------------------------------------- main
+
+def main():
+    P, A, G = acs(), apa(), govfin()
+    nat = {s: float(fred(s).loc[YEAR].iloc[0]) for s in
+           ("DPMBRC1A027NBEA", "DMOTRC1A027NBEA", "DMFLRC1A027NBEA", "DMVSRC1A027NBEA", "DTINRC1A027NBEA")}
+    cons_ratio = consumption_ratio()
+    ASSUME["consumption_ratio"] = (cons_ratio, ASSUME["consumption_ratio"][1])
+
+    loop = loop_today(A, P, G, cons_ratio)
+
+    # ---- the household dollar: local jobs and pay per dollar, nation-wide (CBP 2022 / BEA PCE 2022)
+    cb = cbp()
+    nat_cbp = cb.groupby("naics")[["emp", "ap"]].sum()
+    car_naics = ["441///", "447///", "8111//", "5321//", "812930"]
+    car_pce = sum(nat[s] for s in ("DMOTRC1A027NBEA", "DMFLRC1A027NBEA", "DMVSRC1A027NBEA",
+                                   "DTINRC1A027NBEA")) * 1e9
+    meals_pce = nat["DPMBRC1A027NBEA"] * 1e9
+    dollar = {
+        "eating_out": {"jobs_per_million": float(nat_cbp.loc["722///", "emp"] / meals_pce * 1e6),
+                       "pay_per_dollar": float(nat_cbp.loc["722///", "ap"] / meals_pce),
+                       "pay_per_job": float(nat_cbp.loc["722///", "ap"] / nat_cbp.loc["722///", "emp"])},
+        "cars": {"jobs_per_million": float(nat_cbp.loc[car_naics, "emp"].sum() / car_pce * 1e6),
+                 "pay_per_dollar": float(nat_cbp.loc[car_naics, "ap"].sum() / car_pce),
+                 "pay_per_job": float(nat_cbp.loc[car_naics, "ap"].sum() / nat_cbp.loc[car_naics, "emp"].sum())},
+    }
+    loc = cb[cb.fips.isin(CITIES)].groupby("naics")[["emp", "ap"]].sum()
+    steward_pay = float(loc.loc["561730", "ap"] / loc.loc["561730", "emp"]) if "561730" in loc.index else None
+
+    # ---- households: seven cities and the model's frame
+    moves = json.load(open(os.path.join(SITE, "moves.json")))
+    share = {c: v["share"] for c, v in moves["frame_share"].items()}
+    stay = {c: s / p for c, s, p in zip(moves["cities"], moves["stays"], moves["people_today"]) if p}
+    hh = {}
+    for f, c in CITIES.items():
+        x = P[f]
+        hh[c] = {"households": x["B25003_E001"], "owners": x["B25003_E002"], "renters": x["B25003_E003"],
+                 "owner_value": x["B25082_E001"], "rent": x["B25065_E001"] * 12, "owner_costs": x["B25089_E001"] * 12,
+                 "owners_with_mortgage": x["B25081_E002"],
+                 "cars_owner": sum(k * x[f"B25044_E{i:03d}"] for k, i in zip(range(6), range(3, 9))),
+                 "cars_renter": sum(k * x[f"B25044_E{i:03d}"] for k, i in zip(range(6), range(10, 16))),
+                 "renters_burdened_30": sum(x[f"B25070_E{i:03d}"] for i in range(7, 11)),
+                 "renters_burdened_50": x["B25070_E010"], "renters_rent_computed": x["B25070_E001"] - x["B25070_E011"],
+                 "frame_share": share[c], "move_share": 1 - stay.get(c, 0.0)}
+    seven = {k: sum(h[k] for h in hh.values()) for k in hh["Norfolk"] if k not in ("frame_share", "move_share")}
+    frame = {k: sum(h[k] * h["frame_share"] for h in hh.values()) for k in seven}
+
+    # ---- cars: the car study's two slopes applied to Unsprawled's density and reach
+    lev = json.load(open(os.path.join(DATA, "output", "norfolk_cars.json")))["norfolk_block_groups"]["levers"]
+    acf = json.load(open(os.path.join(DATA, "output", "norfolk_cars.json")))["a_car_fewer"]["one_car"]
+    U = json.load(open(os.path.join(DATA, "output", "unsprawl.json")))
+    needs = json.load(open(os.path.join(SITE, "needs.json")))["states"]
+    b_d, b_t = lev["density"]["cars_per_hh_per_log"], lev["transit"]["cars_per_hh_per_log"]
+    ld = math.log(U["lived_km2_today"] / U["lived_km2_after"])
+    lt = math.log(needs["unsprawled"]["jobs45_median"] / needs["today"]["jobs45_median"])
+    cars_fewer = b_d["b"] * ld + b_t["b"] * lt
+    cars_fewer_ci = [b_d["ci90"][0] * ld + b_t["ci90"][0] * lt, b_d["ci90"][1] * ld + b_t["ci90"][1] * lt]
+    per_car = acf["dollars_cex"]
+    car_saving = -cars_fewer * per_car
+    cars = {"fewer_per_household": cars_fewer, "ci90": cars_fewer_ci, "dollars_per_car": per_car,
+            "saving_per_household": car_saving, "log_density": ld, "log_jobs45": lt,
+            "cars_today_seven": seven["cars_owner"] + seven["cars_renter"],
+            "car_spending_seven_est": (seven["cars_owner"] + seven["cars_renter"]) * per_car,
+            "saving_frame": car_saving * frame["households"],
+            "saving_seven": car_saving * seven["households"],
+            "note": "Unsprawled's density is 13 times today's and far past anything in the Norfolk sample the slopes"
+                    " come from (2 to 8 homes an acre), so this is an extrapolation."}
+    car_pay_lost = cars["saving_frame"] * dollar["cars"]["pay_per_dollar"]
+    eat_pay_gained = cars["saving_frame"] * dollar["eating_out"]["pay_per_dollar"]
+    cars["local_pay_lost"] = car_pay_lost
+    cars["jobs_lost"] = car_pay_lost / dollar["cars"]["pay_per_job"]
+    cars["local_pay_if_spent_like_eating_out"] = eat_pay_gained
+    cars["jobs_if_spent_like_eating_out"] = eat_pay_gained / dollar["eating_out"]["pay_per_job"]
+
+    # ---- Norfolk's ground and its value
+    nf = norfolk_ground()
+    ba = nf["by_after"]
+    given = {k: sum(ba.get(a, {}).get(k, 0) for a in ("orchard", "marsh")) for k in ("units", "value", "land")}
+    nf["given_back"] = given
+    nf["given_back_share_value"] = given["value"] / nf["placed"]["value"]
+    nf["given_back_share_units"] = given["units"] / nf["placed"]["units"]
+    def owner_share(after_keys, kinds=None):
+        tot, by = 0.0, {}
+        for a in after_keys:
+            for ko, t in nf["by_after_kind_owner"].get(a, {}).items():
+                kind, own = ko.split("|")
+                if kinds and kind not in kinds:
+                    continue
+                by[own] = by.get(own, 0) + t["value"]
+                tot += t["value"]
+        return {o: v / tot for o, v in by.items()}, tot
+    nf["entity_share_value"] = {"city": owner_share(["city"])[0].get("entity", 0),
+                                "given_back": owner_share(["orchard", "marsh"])[0].get("entity", 0)}
+    def units_of(after_keys, kinds, owners):
+        return sum(t["units"] for a in after_keys for ko, t in nf["by_after_kind_owner"].get(a, {}).items()
+                   if ko.split("|")[0] in kinds and ko.split("|")[1] in owners)
+    small = ["individual", "trust"]
+    nf["rental_units_given_back_share"] = {
+        "small_landlords_2_4": units_of(["orchard", "marsh"], ["2-4"], small)
+        / max(1, units_of(["orchard", "marsh", "city", "unchanged"], ["2-4"], small)),
+        "entity_apartments": units_of(["orchard", "marsh"], ["apartment"], ["entity"])
+        / max(1, units_of(["orchard", "marsh", "city", "unchanged"], ["apartment"], ["entity"])),
+    }
+    # the frame's owner-occupied value on ground given back (ACS, self-reported values, 2019-2023)
+    owner_value_moving = sum(h["owner_value"] * h["frame_share"] * h["move_share"] for h in hh.values())
+
+    # ---- yields: market and trust
+    norfolk_rent_per_renter = hh["Norfolk"]["rent"] / hh["Norfolk"]["renters"]
+    v_unit = nf["rental_value_per_unit"]["all"]
+    gross_yield = norfolk_rent_per_renter / v_unit
+    run = ASSUME["capitalized"][0], ASSUME["running_cost_share"][0]
+    net_yield = {s: gross_yield * (1 - s) for s in (0.35, run[1], 0.50)}
+    y = net_yield[run[1]]
+    tips = fred("DFII30")
+    d_real = float(tips.iloc[-60:].mean()) / 100           # the public's real cost of capital, recent average
+    t30 = fred("DGS30")
+    t30_now = float(t30.iloc[-60:].mean()) / 100
+    risk = house_risk()
+    g_real = risk["real"]["growth_a_year"]
+
+    # ---- the three ways to hold the land, Norfolk measured, after the move (steady state)
+    # Three things move when the city does. Buildings on ground given back are left (a loss in every path; how big
+    # depends on how fast the move goes, so it is reported apart, with the buildings' ages). Location rent moves: the
+    # land value of the ground given back reappears on the new city's ground. And the car saving is new rent the new
+    # city's land can charge, when land is private. Who holds the land decides who gets the last two.
+    theta = ASSUME["capitalized"][0]
+    farmland_acre = farmland_virginia()
+    ledger = json.load(open(os.path.join(SITE, "ledger.json")))
+    km2 = np.array(ledger["km2"])                                     # surfaces x [streets, blocks, orchard, marsh, unchanged]
+    given_km2 = float(km2[:, 2].sum() + km2[:, 3].sum())
+    farmland_norfolk = given_km2 / ACRE_KM2 * farmland_acre
+    hh_n = hh["Norfolk"]["households"]
+    hh_after_n = hh_n * moves["people_after"][moves["cities"].index("Norfolk")] \
+        / moves["people_today"][moves["cities"].index("Norfolk")]
+    windfall_per_hh = theta * car_saving / y                          # the car saving, capitalized at the net yield
+    windfall_n = windfall_per_hh * hh_after_n
+    gb_land = given["land"] - farmland_norfolk                        # location rent that moves to the new city
+    gb_build = given["value"] - given["land"]                         # buildings left behind
+    city_units = ba["city"]["units"]
+    gb_units = given["units"]
+    bonds = ASSUME["bond_years"][0]
+    t30 = fred("DGS30")
+    t30_now = float(t30.iloc[-60:].mean()) / 100
+    annuity = t30_now / (1 - (1 + t30_now) ** -bonds)
+    pv = lambda a_year: a_year / y                                    # a yearly sum as wealth, at the net yield
+    car_pv = pv(car_saving)
+    capped_pv = pv((y - d_real) * v_unit)                             # a renter's charge at cost vs market rent
+    # the cap is a dial: at the public's cost of capital (above) renters gain what landlords give up; at the market's
+    # net yield nobody gives anything up and renters keep only the car saving
+    buyout_land_per_hh = gb_land / hh_n                               # land only: buildings are gone either way
+    buyout_all_per_hh = given["value"] / hh_n                         # land and buildings, if bought at once
+    lc = nf["land_by_after_use"]["city"]
+    homes_share_city_land = lc.get("homes", 0) / sum(lc.values())
+    gain_city_per_unit = (gb_land + windfall_n) * homes_share_city_land / city_units
+    land_gb_per_unit = gb_land / gb_units
+    classes = {
+        "norfolk": {"households": hh_n, "households_after": hh_after_n, "homes_given_back": gb_units,
+                    "homes_on_new_city_ground": city_units, "land_given_back_less_farmland": gb_land,
+                    "buildings_given_back": gb_build, "windfall": windfall_n, "farmland": farmland_norfolk},
+        "market": {"to_new_city_ground": gb_land + windfall_n, "from_ground_given_back": -gb_land,
+                   "how": "location rent and the car saving go to whoever holds the new city's ground"},
+        "buyout": {"to_new_city_ground": gb_land + windfall_n, "taxpayers": -gb_land,
+                   "how": "the public pays for the ground given back; the new city's ground still takes the rent"},
+        "trust": {"to_new_city_ground": 0.0, "to_residents": windfall_n,
+                  "how": "the rent stays in the trust and is not charged; residents keep the car saving"},
+    }
+    paths = {
+        "renter": {"market": 0.0, "buyout": -buyout_land_per_hh, "trust": car_pv + capped_pv},
+        "owner_given_back": {"market": -land_gb_per_unit, "buyout": -buyout_land_per_hh, "trust": car_pv},
+        "owner_new_city": {"market": gain_city_per_unit, "buyout": gain_city_per_unit - buyout_land_per_hh,
+                           "trust": car_pv},
+        "landlord_given_back_unit": {"market": -land_gb_per_unit, "buyout": 0.0, "trust": -capped_pv},
+        "landlord_new_city_unit": {"market": gain_city_per_unit, "buyout": gain_city_per_unit, "trust": -capped_pv},
+    }
+    paths_at_market_yield = {k: {**v, "trust": (car_pv if k.startswith(("renter", "owner")) else 0.0)}
+                             for k, v in paths.items()}
+    paths_note = ("Wealth, per household or rental unit, Norfolk, after the move. A yearly sum counts as wealth at the"
+                  " net rental yield. Market: owners whose ground is given back lose its land value; the new city's"
+                  " ground takes it and the car saving, and renters and buyers pass their car saving on in rent and"
+                  " price. Buyout: the public buys the ground given back at its land value (the buildings are left in"
+                  " every path), paid by the city's households alike. Trust: everyone keeps the land's value as"
+                  " shares; residents keep the car saving; the charge at cost carries the public's cost of capital"
+                  " instead of the market's yield, a transfer from those who own rental homes to those who rent them.")
+    # the buildings left behind, and how old they are
+    yb = pd.read_csv(os.path.join(DATA, "raw", "assessments.csv"), dtype=str,
+                     usecols=["lrsn", "improvement_year_built"]).dropna()
+    yb["y"] = pd.to_numeric(yb.improvement_year_built, errors="coerce")
+    yb = yb[(yb.y > 1700) & (yb.y <= 2026)].groupby("lrsn").y.min()
+    nf_acct = nf.pop("_accounts")
+    nf_acct["year"] = nf_acct.lrsn.map(yb)
+    gbm = nf_acct[nf_acct.after.isin(["orchard", "marsh"]) & nf_acct.year.notna()]
+    w = gbm.units.values
+    order = np.argsort(gbm.year.values)
+    cum = np.cumsum(w[order]) / w.sum()
+    yr = gbm.year.values[order]
+    buildings = {"value": gb_build, "share_of_housing_value": gb_build / nf["placed"]["value"],
+                 "median_year_built_by_home": float(yr[np.searchsorted(cum, 0.5)]),
+                 "quartiles_year_built": [float(yr[np.searchsorted(cum, q)]) for q in (0.25, 0.75)],
+                 "share_before_1960": float(w[gbm.year.values < 1960].sum() / w.sum()),
+                 "buyout_all_per_household": buyout_all_per_hh,
+                 "buyout_all_a_year_per_household": given["value"] * annuity / hh_n}
+
+    # ---- government
+    pw = lambda key: sum(A[c].get(key, 0) for c in A)
+    streets_spend = pw("Exhibit C4 - City: Maintenance of Highways, Streets, Bridges, and Sidewalks")
+    state_pw_aid = pw("Exhibit C4 - City: Commonwealth Categorical Aid")
+    sanitation = pw("Exhibit C4 - City: Sanitation and Waste Removal")
+    parks = pw("Exhibit C7 - City: Parks and Recreation")
+    road = km2[4]                                                     # road pavement by after-class
+    road_cut_all = float((road[2] + road[3]) / road.sum())
+    road_cut_city = float((road[2] + road[3]) / (road[:4].sum()))
+    car_share_cut = -cars_fewer / ((seven["cars_owner"] + seven["cars_renter"]) / seven["households"])
+    government = {
+        "street_maintenance": streets_spend, "state_public_works_aid": state_pw_aid, "sanitation": sanitation,
+        "parks_and_recreation": parks, "road_pavement_given_back": [road_cut_all, road_cut_city],
+        "street_spend_freed": [streets_spend * road_cut_all, streets_spend * road_cut_city],
+        "car_tax_upper_bound_loss": loop["parts"]["personal_property_tax"] * car_share_cut,
+        "car_share_cut": car_share_cut,
+        "buyout_land_norfolk": gb_land, "buyout_annuity_rate": annuity, "treasury_30y": t30_now,
+        "buyout_land_per_household": buyout_land_per_hh,
+        "buyout_land_a_year_per_household": gb_land * annuity / hh_n,
+    }
+    stewards = None
+    if steward_pay:
+        cost = steward_pay * ASSUME["steward_overhead"][0]
+        given_frame_km2 = U["given_back_km2"] + 0.0
+        stewards = {"pay": steward_pay, "cost": cost,
+                    "count": [f / cost for f in government["street_spend_freed"]],
+                    "acres_per_steward": [given_frame_km2 / ACRE_KM2 / (f / cost) for f in
+                                          government["street_spend_freed"]],
+                    "given_back_frame_acres": given_frame_km2 / ACRE_KM2}
+
+    out = {
+        "scope": "The seven cities of South Hampton Roads and the Peninsula: Chesapeake, Hampton, Newport News, Norfolk,"
+                 " Portsmouth, Suffolk, Virginia Beach. Money in 2022 dollars, a year, unless marked.",
+        "assume": {k: {"value": v[0], "why": v[1]} for k, v in ASSUME.items()},
+        "loop": loop, "dollar": dollar, "households": {"by_city": hh, "seven": seven, "frame": frame},
+        "cars": cars, "norfolk": nf, "owner_value_moving_frame": owner_value_moving,
+        "yields": {"gross": gross_yield, "net": net_yield, "trust_real": d_real, "house_real_growth": g_real,
+                   "norfolk_rent_per_renter": norfolk_rent_per_renter, "rental_value_per_unit": v_unit},
+        "risk": risk, "windfall_per_household": windfall_per_hh,
+        "windfall_frame": windfall_per_hh * frame["households"],
+        "farmland_acre": farmland_acre, "norfolk_given_back_km2": given_km2, "classes": classes,
+        "buildings_left": buildings, "paths": paths, "paths_at_market_yield": paths_at_market_yield,
+        "paths_note": paths_note, "homes_share_of_new_city_land": homes_share_city_land, "government": government,
+        "stewards": stewards,
+    }
+    json.dump(out, open(OUT, "w"), indent=1, default=float)
+    report(out)
+
+
+def consumption_ratio():
+    """BEA 2022, the nation: personal consumption expenditures / personal income (FRED PCE and PI, monthly)."""
+    return float(fred("PCE").loc[YEAR].mean() / fred("PI").loc[YEAR].mean())
+
+
+def farmland_virginia():
+    for line in open(os.path.join(RAW, "land0825.txt")):
+        if line.strip().startswith("Virginia ..."):
+            return float(line.split(":")[1].split()[4].replace(",", ""))   # the first table: farm real estate, 2025
+    raise ValueError("Virginia not found")
+
+
+def report(o):
+    M = lambda v: f"${v / 1e9:,.2f}B"
+    K = lambda v: f"${v:,.0f}"
+    p = o["loop"]["parts"]
+    print("THE LOOP, seven cities, 2022")
+    for f in o["loop"]["flows"]:
+        print(f"  {f[0]:>11} -> {f[1]:<12} {M(f[2]):>10}  {'' if f[4] else '(est) '}{f[3]}")
+    print("  personal income", M(o["loop"]["personal_income"]))
+    c = o["cars"]
+    print("CARS", f"{c['fewer_per_household']:.3f} a household (ci90 {c['ci90'][0]:.3f} to {c['ci90'][1]:.3f}),",
+          K(c["saving_per_household"]), "a year; frame", M(c["saving_frame"]), "; car pay lost", M(c["local_pay_lost"]),
+          f"({c['jobs_lost']:,.0f} jobs); spent like eating out", M(c["local_pay_if_spent_like_eating_out"]),
+          f"({c['jobs_if_spent_like_eating_out']:,.0f} jobs)")
+    d = o["dollar"]
+    print("DOLLAR", {k: {kk: round(vv, 3) for kk, vv in v.items()} for k, v in d.items()})
+    n = o["norfolk"]
+    print("NORFOLK homes placed", n["placed"], "of", n["all"])
+    for k, v in n["by_after"].items():
+        print(f"  {k:>10}: units {v['units']:>7,}  value {M(v['value'])}  land {M(v['land'])}")
+    print("  given back share: value", round(n["given_back_share_value"], 3), "units", round(n["given_back_share_units"], 3))
+    print("  entity share of value:", {k: round(v, 3) for k, v in n["entity_share_value"].items()})
+    print("  rental units given back:", {k: round(v, 3) for k, v in n["rental_units_given_back_share"].items()})
+    print("  owners top:", n["owners_top"])
+    print("FRAME owner-occupied value on ground given back", M(o["owner_value_moving_frame"]))
+    y = o["yields"]
+    print("YIELDS gross", round(y["gross"], 4), "net", {k: round(v, 4) for k, v in y["net"].items()},
+          "trust real", round(y["trust_real"], 4), "house real growth", round(y["house_real_growth"], 4),
+          "value/unit", K(y["rental_value_per_unit"]), "rent/renter", K(y["norfolk_rent_per_renter"]))
+    print("RISK", json.dumps(o["risk"], indent=None))
+    print("WINDFALL per household", K(o["windfall_per_household"]), "frame", M(o["windfall_frame"]))
+    print("FARMLAND", K(o["farmland_acre"]), "an acre; Norfolk given back km2", round(o["norfolk_given_back_km2"], 1))
+    print("CLASSES", json.dumps(o["classes"], default=float))
+    print("BUILDINGS LEFT", json.dumps(o["buildings_left"], default=float))
+    print("homes' share of the new city's land", round(o["homes_share_of_new_city_land"], 3),
+          o["norfolk"]["land_by_after_use"])
+    for lab, key in (("trust cap at the public's cost of capital", "paths"), ("trust cap at the market's yield",
+                                                                          "paths_at_market_yield")):
+        print("PATHS (wealth per household or unit),", lab)
+        for who, ps in o[key].items():
+            print(f"  {who:>26}: " + "  ".join(f"{k} {K(v):>11}" for k, v in ps.items()))
+    g = o["government"]
+    print("GOV", {k: (round(v, 3) if isinstance(v, float) else v) for k, v in g.items()})
+    print("STEWARDS", o["stewards"])
+
+
+if __name__ == "__main__":
+    main()
