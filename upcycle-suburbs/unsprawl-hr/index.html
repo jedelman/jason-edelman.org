@@ -188,7 +188,7 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <p class="note" id="ledger-note"></p>
 <details><summary>The table</summary><div class="scroll"><table id="ledger-tbl"></table></div></details>
 <h3 class="iso-h">Norfolk's ground, kind by kind</h3>
-<p>The same ground, Norfolk's 55 square miles, kind by kind: above, the city today; below, Unsprawled. Each kind of ground is a square, its area in proportion to its square miles, and a volume joins the four corners of its square today to the four corners of its square Unsprawled. It flares where that ground grows and narrows where it shrinks, and the number on it is the change in square miles. Orchard, marsh and the new city grow from a point. House roofs narrow almost to one: 97% of their ground becomes orchard, marsh or new city, and the new city's blocks and streets take 4.0 square miles, less than the 4.1 that house roofs cover today. A typical block couldn't show this, because in this model most blocks don't grow denser. They become orchard, and the city gathers on a few.</p>
+<p>The same ground, Norfolk's 55 square miles, kind by kind: above, the city today; below, Unsprawled. Each kind of ground is a square, its area in proportion to its square miles, and a volume joins the four corners of its square today to the four corners of its square Unsprawled. It flares where that ground grows and narrows where it shrinks, and the number on it is the change in square miles. Green space is split only by who owns it. Public green nearly doubles, from 18.2 square miles to 35.8, because the orchard is counted as public: the model gives that ground back without saying to whom, and 4.4 of today's public green is federal, mostly the bases, closed to the public. Private green, the yards and other private ground, falls from 15.3 to 2.2. Marsh and the new city grow from a point. House roofs narrow almost to one: 97% of their ground becomes orchard, marsh or new city, and the new city's blocks and streets take 4.0 square miles, less than the 4.1 that house roofs cover today. A typical block couldn't show this, because in this model most blocks don't grow denser. They become orchard, and the city gathers on a few.</p>
 <figure class="iso" id="iso"><div class="ibox"></div><div class="tip"></div></figure>
 <div class="key" id="iso-key"></div>
 <details><summary>The square miles</summary><div class="scroll"><table id="iso-tbl"></table></div></details>
@@ -1013,11 +1013,17 @@ main();
   const SURF = {unpaved: "yards, parks, woods", sidewalk: "sidewalks", driveway: "driveways", parking: "parking lots", road: "roads",
     homes: "house roofs", work: "shop and office roofs", industry: "industry roofs", civic: "school and church roofs", other: "other roofs"};
   const AFT = {orchard: "orchard", marsh: "marsh", blocks: "new city blocks", streets: "new city streets"};
+  // green space split by who owns it (the ledger's unpaved_public_km2); the orchard is counted as public, since the model
+  // gives that ground back without saying to whom
+  const pub = a => L.unpaved_public_km2[AI[a]] / MI, fed = a => L.unpaved_federal_km2[AI[a]] / MI, prv = a => sq("unpaved", a) - pub(a);
+  const all = f => L.after.reduce((t, a) => t + f(a), 0);
   // the kinds of ground, left to right on both plates: what each is today (surfaces) and Unsprawled ([surface, class])
   const own = ss => ss.map(s => [s, "unchanged"]);
   const CATS = [
-    {k: "orchard", name: "Orchard", short: "Orchard", today: [], after: [["*", "orchard"]], col: "var(--back)", lot: "orchard"},
-    {k: "yards", name: "Yards, parks, woods", short: "Yards, parks, woods", today: ["unpaved"], after: own(["unpaved"]), col: "light-dark(#7f8c5f,#a3b57f)", lot: "unpaved"},
+    {k: "public", name: "Green space, public", short: "Public green", t: all(pub), a: pub("unchanged") + sq("*", "orchard"), col: "var(--back)", lot: {t: "park", a: "orchard"},
+      more: () => `Today parks, schools, cemeteries and the green of the right of way; ${fmt(all(fed), 1)} is federal, mostly the bases, closed to the public. Of today's, ${fmt(pub("unchanged"), 1)} stays as it is, ${fmt(pub("orchard"), 1)} becomes orchard, ${fmt(pub("marsh"), 1)} marsh and ${fmt(pub("blocks"), 1)} new city. Unsprawled's is what stays plus all the orchard, ${fmt(sq("*", "orchard"), 1)}, counted as public: the model gives that ground back without saying to whom`},
+    {k: "private", name: "Green space, private", short: "Private green", t: all(prv), a: prv("unchanged"), col: "light-dark(#7f8c5f,#a3b57f)", lot: "unpaved",
+      more: () => `Yards, church grounds, HOA land and other private ground. Goes to orchard ${fmt(prv("orchard"), 1)}, marsh ${fmt(prv("marsh"), 1)}, new city blocks ${fmt(prv("blocks"), 1)}; ${fmt(prv("unchanged"), 1)} stays, on ground the model doesn't change`},
     {k: "marsh", name: "Marsh", short: "Marsh", today: [], after: [["*", "marsh"]], col: "var(--marsh)", lot: "marsh"},
     {k: "city", name: "New city blocks: homes, shops, work", short: "New city", today: [], after: [["*", "blocks"]], col: "var(--res)", lot: "blocks"},
     {k: "homes", name: "House roofs", short: "Houses", today: ["homes"], after: own(["homes"]), col: "var(--roof)", lot: "homes"},
@@ -1030,8 +1036,7 @@ main();
   ];
   const total = L.surfaces.reduce((t, s) => t + L.after.reduce((u, a) => u + sq(s, a), 0), 0);
   CATS.forEach(c => {
-    c.t = c.today.reduce((t, s) => t + L.after.reduce((u, a) => u + sq(s, a), 0), 0);
-    c.a = c.after.reduce((t, [s, a]) => t + sq(s, a), 0);
+    if (c.today) { c.t = c.today.reduce((t, s) => t + L.after.reduce((u, a) => u + sq(s, a), 0), 0); c.a = c.after.reduce((t, [s, a]) => t + sq(s, a), 0); }
   });
   // a square's side goes with the root of its area; the largest is six units. Each kind has a slot as wide as its larger square.
   const K = 6 / Math.sqrt(Math.max(...CATS.flatMap(c => [c.t, c.a]))), G = 0.55, DP = 6, YC = DP / 2;
@@ -1121,6 +1126,8 @@ main();
         }
         return s;
       },
+      park: (x, y) => tile(x, y, mix("var(--lawn)", 12, "var(--back)")) +
+        [[0.3, 0.7], [0.7, 0.32]].sort((p, q) => depth(...q) - depth(...p)).map(([a, b]) => tree(x + a, y + b, 0.16, 0.36, 0.17, mix("var(--back)", 12))).join(""),
       orchard: (x, y) => tile(x, y, mix("var(--lawn)", 30, "var(--back)")) +
         [[0.28, 0.72], [0.72, 0.72], [0.28, 0.28], [0.72, 0.28]].sort((p, q) => depth(...q) - depth(...p)).map(([a, b]) => tree(x + a, y + b, 0.19, 0.44, 0.21, "var(--back)")).join(""),
       marsh: (x, y) => tile(x, y, mix("var(--marsh)", 45, "var(--bg)")) +
@@ -1155,7 +1162,7 @@ main();
         Z0 = z;
         let s;
         if (e.thin) s = quad(e.x, e.y, e.x + e.s, e.y + e.s, 0, e.c.col);
-        else { CX = e.x; CY = e.y; SC = e.cs; const kind = Array.isArray(e.c.lot) ? e.c.lot[e.i % e.c.lot.length] : e.c.lot; s = LOT[kind](e.x, e.y); CX = CY = 0; SC = 1; }
+        else { CX = e.x; CY = e.y; SC = e.cs; const lt = typeof e.c.lot === "object" && !Array.isArray(e.c.lot) ? e.c.lot[side] : e.c.lot, kind = Array.isArray(lt) ? lt[e.i % lt.length] : lt; s = LOT[kind](e.x, e.y); CX = CY = 0; SC = 1; }
         Z0 = 0;
         return `<g class="lot" data-k="${e.c.k}">${s}</g>`;
       }).join("");
@@ -1188,7 +1195,7 @@ main();
     const vols = back.sort((p, q) => q.d - p.d).map(f => f.svg).join("") + edgesB.join("") +
       front.sort((p, q) => q.d - p.d).map(f => f.svg).join("") + edgesF.join("") + marks.join("");
     // today's plate is a pane you can see the volumes' tops through, so each still meets its square's four corners
-    const body = slab(0) + plate("a", 0) + `<g class="vols">${vols}</g>` + `<g style="opacity:.55">${slab(H)}</g>` + plate("t", H);
+    const body = slab(0) + plate("a", 0) + `<g class="vols">${vols}</g>` + `<g style="opacity:.55;pointer-events:none">${slab(H)}</g>` + plate("t", H);
 
     // labels: each kind named above its slot with today's square miles, and Unsprawled's square miles below, on two
     // lines where they crowd
@@ -1226,7 +1233,8 @@ main();
       svg.querySelectorAll(`[data-k="${k}"]`).forEach(q => q.classList.add("on"));
       const dv = c.a - c.t, pc = c.t ? ` (${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv / c.t) * 100, 0)}%)` : "";
       let more;
-      if (!c.today.length) {
+      if (c.more) more = c.more();
+      else if (!c.today.length) {
         const from = L.surfaces.map(s => [s, c.after.reduce((t, [, a]) => t + sq(s, a), 0)]).filter(([, v]) => v >= 0.05).sort((p, q) => q[1] - p[1]);
         more = `From ${from.map(([s, v]) => `${SURF[s]} ${fmt(v, 1)}`).join(", ")}`;
       } else {

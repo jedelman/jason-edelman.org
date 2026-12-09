@@ -95,6 +95,20 @@
  "paved_km2": 37.48,
  "paved_given_back_km2": 19.69,
  "roofs_km2": 18.81,
+ "unpaved_public_km2": [
+  0.0,
+  1.66,
+  10.992,
+  5.66,
+  28.869
+ ],
+ "unpaved_federal_km2": [
+  0.0,
+  0.009,
+  0.406,
+  0.154,
+  10.768
+ ],
  "counts": {
   "houses": [
    0,

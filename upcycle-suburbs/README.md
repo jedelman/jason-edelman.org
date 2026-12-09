@@ -649,10 +649,14 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   corners of the same category to show the change in area with a volume." So: the ledger's square miles on two plates,
   today above and Unsprawled below. Each kind of ground is a square on each plate, its area in proportion to its square
   miles, both centred in the kind's own slot, and a glass frustum joins the four corners of one to the four corners of
-  the other, flaring where that ground grows and narrowing where it shrinks. Nine kinds: orchard, yards/parks/woods,
-  marsh, new city blocks, house roofs, other roofs, roads and streets (new city streets join roads), parking,
-  sidewalks and driveways. In square miles, today to Unsprawled: 0 to 24.7, 33.5 to 13.4, 0 to 5.8, 0 to 3.4, 4.1 to
-  0.1, 3.1 to 1.8, 5.7 to 2.2, 5.8 to 3.4, 2.9 to 0.4. The new city's blocks and streets (4.0) take less ground than
+  the other, flaring where that ground grows and narrowing where it shrinks. Nine kinds: public green, private green
+  (Jason: "combine orchards with yards into a single 'green space' header. The only split that's relevant for this is
+  public vs private"), marsh, new city blocks, house roofs, other roofs, roads and streets (new city streets join
+  roads), parking, sidewalks and driveways. In square miles, today to Unsprawled: 18.2 to 35.8, 15.3 to 2.2, 0 to 5.8,
+  0 to 3.4, 4.1 to 0.1, 3.1 to 1.8, 5.7 to 2.2, 5.8 to 3.4, 2.9 to 0.4. Who owns the green is the ledger's
+  `unpaved_public_km2` (the assessor's property class; see `unsprawl_ledger.py`); 4.4 sq mi of today's public green is
+  federal, mostly the bases, closed to the public. The orchard is counted as public: the model gives that ground back
+  without saying to whom, so that is an assumption, not a finding. The new city's blocks and streets (4.0) take less ground than
   house roofs do today (4.1). Drawn axonometric (turned 16 degrees, looking down at 36) from `ledger.json` alone. A
   typical block couldn't show this: in this model most blocks don't grow denser, they become orchard and the city
   gathers on a few.
