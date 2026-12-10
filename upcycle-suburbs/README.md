@@ -1294,6 +1294,22 @@ possible in part because 80% of Norfolk's population only stays for 3 years."
 - **No "blight" on the page.** Blight was urban renewal's legal word for land to be cleared, and Norfolk did a great
   deal of urban renewal. The page answers the feeling with the question "What would make this a place people choose
   to stay?" instead.
+- **The question opens it, and the headlines carry it** (Jason, 12-10: ""What would make this a place people choose to
+  stay?" Should be our opener." / "It also directly addresses city planners via the general public." / "Let's make
+  the headlines speak for themselves - people often just read the headlines"). The h1 is the question; every h2 and h3
+  is a sentence that stands alone, so the headlines read top to bottom are the whole argument. He sent
+  [WHRO, 18 July 2024](https://www.whro.org/business-growth/2024-07-18/regional-groups-studying-whos-leaving-hampton-roads-and-why-as-region-fights-to-hold-on-to-young-workers)
+  as the kind of story the region runs all the time.
+- **Who leaves, checked at source** (`data/scripts/young_adult_migration.py`, `output/young_adults.json`). WHRO
+  reported that "about a third of residents living here at age 16 don't live in the region by 26." The Census
+  Bureau's Migration Patterns data (people born 1984 to 1992) agrees: of 201,359 who lived in Hampton Roads' two
+  commuting zones at 16, 66.2% lived in either at 26, so 34 in 100 lived elsewhere. Nationwide, 68.7% live in their
+  own commuting zone at 26. By zone: the Southside (Virginia Beach CZ) keeps 64.9%, the Peninsula (Newport News CZ)
+  57.9%. Where they went: Washington, Richmond, New York, Raleigh, Atlanta, Charlotte. So the region loses its young
+  a little faster than the US, not at a rate unlike anywhere else; the page says "a bit more than in the US".
+- **The study's reasons** (Hampton Roads Executive Roundtable, as reported by WHRO): affordability, availability of
+  housing and healthcare, a lack of job opportunities and perceptions of safety. The page sets the car's $6,500 a
+  year beside "affordability" as a fact, and leaves the link to the reader.
 - **A web, not a series** (Jason, 12-09): the five pictures, each with the studies behind it; then the walk up close
   (studies 1 to 4, the city, permission, the climate); then every study in the order it came, as a short list. The
   ranked findings and the long list of questions came off the front door; each still lives on its study's page.
