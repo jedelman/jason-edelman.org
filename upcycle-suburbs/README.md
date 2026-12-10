@@ -1131,8 +1131,10 @@ if we could wheatpaste this all over town."
   needing one."), takes each picture as a reveal, and calls back at picture 3: "Shorter trips and faster transit. It
   took both." (that line is mine, not his). Paragraph by paragraph it takes Argon's flow, Carbon's "What if our homes
   did?", the live page's Barcelona line, and corrections where the drafts claimed what "most of us think" or turned the
-  median resident into "you". Briefs, runs and checks: claude-memory `experiments/ted-pass/`. The posters keep their
-  own text.
+  median resident into "you". Briefs, runs and checks: claude-memory `experiments/ted-pass/`. None had been printed,
+  so the posters follow the talk too: the combined sheet opens on "It began with five words" and carries the callback;
+  sheet 2 asks "What if our homes did?", sheet 3 ends on "Shorter trips and faster transit. It took both.", sheet 4
+  sets up the cost and carries Barcelona's promise, sheet 5 closes on who decides.
 
 Rerun: `python3 data/scripts/five_pictures.py` (maps, ink maps and the QR, from `unsprawl-hr/unsprawl.json`; needs
 `segno`). The single sheets' QR codes are `data/poster/qr-1.svg` to `qr-5.svg` (segno, error M, border 0, a viewBox

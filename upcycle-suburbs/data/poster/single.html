@@ -51,6 +51,7 @@ h1{font-size:132px;line-height:.92;font-weight:900;letter-spacing:-.04em;text-wr
 .boxes p{font-size:36px;line-height:1.25;font-weight:600;margin-top:.2in}
 .body{font-size:37px;line-height:1.28;font-weight:600;margin-top:.42in}
 .body+.body{margin-top:.2in}
+.say{font-size:60px;line-height:1.02;font-weight:900;letter-spacing:-.025em;margin-top:.42in;text-wrap:balance}
 .foot{margin-top:auto;display:grid;grid-template-columns:1fr 2in;gap:.4in;align-items:end;border-top:5px solid #000;padding-top:.24in}
 .foot h3{font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-.01em}
 .foot p{font-size:20px;font-weight:600;margin-top:10px;line-height:1.3}
@@ -67,22 +68,24 @@ const P = {
   1: `<div class="head"><div class="num">4 <small>in 100</small></div><p class="sub">of us can live here without a car.</p></div>|||
       <div class="pic wafrow">${waf(4, 12)}<div class="wk"><span><i class="y"></i>can, today</span><span><i class="z"></i>with buses every 15 minutes</span><span><i></i>need a car</span></div></div>
       <p class="body">Groceries, a pharmacy, a doctor, work, a park, a library, a place of worship and a way out of town, on foot or by bus.</p>
-      <p class="body">Run every bus every 15 minutes and it's still only 12 in 100. The homes are too spread out.</p>`,
+      <p class="body">Run every bus route every 15 minutes on today's stops, and it's still only 12 in 100. The homes are too spread out for buses to fix.</p>`,
   2: `<div class="head"><h1>Move closer together.</h1></div>|||
       <div class="pic maps two"><div><b>Today</b><img src="map-today-ink.png" alt=""></div><div><b>Closer together</b><img src="map-after-ink.png" alt=""></div></div>
       <div class="wk"><span><i class="y"></i>homes and shops</span><span><i class="h"></i>given back to orchard and marsh</span></div>
-      <p class="body">The same 1.1 million people, in buildings no taller than four floors, only on ground that's already built on and stays dry when the sea rises.</p>
-      <p class="body">Nearly four Norfolks of land go back to nature. Every home is within half a mile of woods, orchard, marsh or open water.</p>`,
+      <p class="body">Our largest workplaces are bases, shipyards, terminals and campuses that won't move. What if our homes did? The same 1.1 million people, four floors at most, on ground already built on that stays dry in 2100.</p>
+      <p class="body">Nearly four Norfolks of land go back to orchard and marsh. Every home is within half a mile of woods, orchard, marsh or open water. Nine in ten of us would move.</p>`,
   3: `<div class="head"><div class="num">98 <small>in 100</small></div><p class="sub">could live here without a car.</p></div>|||
       <div class="pic wafrow">${waf(50, 98)}<div class="wk"><span><i class="y"></i>closer together, today's buses</span><span><i class="z"></i>with buses built for it</span><span><i></i>need a car</span></div></div>
-      <p class="body">Closer together, add a bus every 7&frac12; minutes through every neighbourhood, rapid lines to downtown and the airport, and a grocery, a pharmacy and a small park near every home.</p>
-      <p class="body">Barcelona promises a frequent bus within 300 metres of 95 in 100 people. Hampton Roads today: none.</p>`,
+      <p class="body">Closer together, today's buses get half of us there. Add a grocery, a pharmacy and a small park near every home, and a bus every 7&frac12; minutes on every street.</p>
+      <p class="say" style="font-size:54px;margin-top:.26in">Shorter trips and faster transit. It took both.</p>`,
   4: `<div class="head"><h1>A quarter of a car.</h1></div>|||
-      <div class="pic"><div class="bar"><b>One car: $6,500 a year</b><i style="width:100%"></i></div><div class="bar"><b>All those buses: $1,660 a household</b><i style="width:25.6%"></i></div></div>
-      <p class="body">A bus every 7&frac12; minutes near every home costs about $640 a person a year, paid through taxes and fares. That's close to what Seattle and Washington spend on transit today.</p>`,
+      <p class="body" style="margin:0 0 .45in">A bus on every street every 7&frac12; minutes sounds expensive. Put it next to what we pay now.</p>
+      <div class="pic" style="margin-top:0"><div class="bar"><b>One car: $6,500 a year</b><i style="width:100%"></i></div><div class="bar"><b>All those buses: $1,660 a household</b><i style="width:25.6%"></i></div></div>
+      <p class="body">About $640 a resident a year, paid through taxes and fares: close to what Seattle and Washington spend on transit today. It would keep Barcelona's promise: a frequent bus within 300 metres of 95 in 100 people.</p>`,
   5: `<div class="head"><h1>Who keeps the $6,500?</h1></div>|||
-      <p class="body" style="margin-top:.3in">That's what a car costs a year. When a household needs one less, the money goes somewhere.</p>
-      <div class="pic boxes"><div><h2>Land sold to the highest bidder</h2><p>It goes into rent.</p></div><div><h2>Land held in a public trust</h2><p>Rent pays the land off once. Then the land is held for the people who live on it.</p></div></div>`,
+      <p class="body" style="margin-top:.3in">That's what a car costs a household a year. When a household needs one car less, that $6,500 goes somewhere.</p>
+      <div class="pic boxes"><div><h2>Land sold to the highest bidder</h2><p>It goes into rent.</p></div><div><h2>Land held in a public trust</h2><p>Rent pays the land off once. Then the land is held for the people who live on it.</p></div></div>
+      <p class="say" style="font-size:50px">Who keeps it, who decides, and who gets to stay is for the people who live here.</p>`,
 };
 document.getElementById("sheet").innerHTML = `<div class="kick"><span>Could we live here without a car?</span><span>${n} of 5</span></div>
   ${P[n].split("|||")[0]}<div class="mid">${P[n].split("|||")[1]}</div>
