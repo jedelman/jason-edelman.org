@@ -1323,6 +1323,11 @@ possible in part because 80% of Norfolk's population only stays for 3 years."
 - **A web, not a series** (Jason, 12-09): the five pictures, each with the studies behind it; then the walk up close
   (studies 1 to 4, the city, permission, the climate); then every study in the order it came, as a short list. The
   ranked findings and the long list of questions came off the front door; each still lives on its study's page.
+- **One way in** (Jason, 12-10: "link it from the front door and connect jason-edelman.org to the front door"): the
+  homepage card's button went to the fly-over, so people arriving from the homepage skipped the question. The button now
+  reads "Start here" and opens the front door (the card's picture and title already did). The front door links the
+  fly-over under the five-pictures link and in picture 2's "Behind it", and the fly-over's breadcrumb leads back to the
+  front door. Its last "ten minutes" labels became "half a mile", the model's test, as on the other pages since #138.
 - **Left out:** the earlier transit model is just "an earlier model of the region's transit". Jason, 12-10: "I did
   this on my own initiative. They didn't ask for this ... We can leave them out of it!"
 
