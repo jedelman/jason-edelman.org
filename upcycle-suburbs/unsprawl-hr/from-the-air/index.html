@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hampton Roads, Unsprawled, from the air</title>
-<meta name="description" content="Fly over Hampton Roads unsprawled: the same 1.1 million people at four floors on the dry ground of 2100, in fingers of city and country, beside three other layouts and the ten-minute walk to the country.">
+<meta name="description" content="Fly over Hampton Roads unsprawled: the same 1.1 million people at four floors on the dry ground of 2100, in fingers of city and country, beside three other layouts and the half-mile walk to the country.">
 <style>
 /* VOICE: a planning table: calm, exact, the ground speaks first.
    IDEA: an architect's relief model of the region, lit from the southwest, that you lean over and turn.
@@ -55,14 +55,14 @@ label.ck{display:flex;gap:6px;align-items:center;min-height:32px}
 <div id="view"></div>
 <div id="load">Unfolding the region…</div>
 <aside class="panel" id="panel">
-  <p class="crumb"><a href="../">← Hampton Roads, Unsprawled</a> · <a href="/">Jason Edelman</a> with Claude</p>
+  <p class="crumb"><a href="../../">← Upcycle the Suburbs</a> · <a href="../">Hampton Roads, Unsprawled</a> · <a href="/">Jason Edelman</a> with Claude</p>
   <h1>Unsprawled, from the air</h1>
   <p class="sub">The same 1.1 million people of Hampton Roads on the dry ground of 2100, four ways. Drag to pan, right-drag or two fingers to turn, scroll or pinch to zoom, click a square for its facts.</p>
   <div class="lab">Layout</div>
   <div class="seg" id="layouts"></div>
   <p class="desc" id="ldesc"></p>
   <div class="stats" id="stats"></div>
-  <div class="lab">Ten minutes' walk to the country</div>
+  <div class="lab">Half a mile to the country</div>
   <div class="seg three" id="tests">
     <button data-t="off" aria-pressed="true">Off</button>
     <button data-t="strict" aria-pressed="false">Strict mile</button>
@@ -195,7 +195,7 @@ async function main() {
   function panel() {
     const s = D.stats[LK];
     $('#ldesc').textContent = DESC[LK];
-    const rows = [['Within ten minutes of country, strict', pct(s.strict)], ['… loose', pct(s.loose)], ['Ground lived on', s.lived_km2 + ' km²'],
+    const rows = [['Within half a mile of country, strict', pct(s.strict)], ['… loose', pct(s.loose)], ['Ground lived on', s.lived_km2 + ' km²'],
       ['Tallest', s.max_floors + ' floors'], ['Jobs within 3 km, where they are today', fmt(s.jobs_3km)], ['Already living on that ground today', fmt(s.today_on_city)]];
     $('#stats').innerHTML = rows.map(([a, b]) => `<span>${esc(a)}</span><b>${esc(b)}</b>`).join('');
     $('#tdesc').textContent = TDESC[TEST];
@@ -235,7 +235,7 @@ async function main() {
     const rows = [['Here now', names[s]], ['People here', s === 'city' ? fmt(P) + ' (' + Math.max(1, Math.ceil(P / KF - 0.01)) + ' floors)' : '0'], ['People here today', fmt(today[k])],
       ['Ground', Number.isNaN(e2) ? 'under water' : e2.toFixed(1) + ' m above datum, ' + (e2 >= D.dry_m ? (e2 - D.dry_m).toFixed(1) + ' m above' : (D.dry_m - e2).toFixed(1) + ' m below') + ' the 2100 line'],
       ['Today it is', D.classes[cls[k]] || '—']];
-    if (s === 'city') rows.push(['Ten-minute test', 'strict ' + (bits & 1 ? 'passes' : 'fails') + ', loose ' + (bits & 2 ? 'passes' : 'fails')]);
+    if (s === 'city') rows.push(['Half-mile test', 'strict ' + (bits & 1 ? 'passes' : 'fails') + ', loose ' + (bits & 2 ? 'passes' : 'fails')]);
     $('#cbody').innerHTML = `<h2>A 100 m square</h2>` + rows.map(([a, b]) => `<div><span style="color:var(--mute)">${esc(a)}:</span> ${esc(b)}</div>`).join('');
     $('#card').style.display = 'block';
   });
