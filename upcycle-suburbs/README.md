@@ -1595,6 +1595,19 @@ hospitals, not because there are fewer doctors. Revenue elasticities are measure
 a factor of two and are not extrapolated in the model. Transit's elasticity across urban areas is too noisy to state;
 the bands are reported instead. Schools and libraries' use isn't measured here.
 
+**Where four cities' shops land** (`data/scripts/density_cities.py`, writes `data/output/density_cities.json`).
+Each city's own count per 100,000 residents for a kind is placed where it meets that kind's county curve: the density
+at which US counties keep that many per person. So a city is placed by its shops, not by where its people live. A
+city's overall place is the median of its marks that land on a steep enough part of the curve. Hampton Roads (the
+seven cities) has shops like a place of about 1,000 people per km² while its people live at about 1,600; 18 of its 28
+well-placed marks sit below its own density (private schools, cafés, dentists and bakeries lowest). San Diego (the
+county) has shops like about 2,700 against 2,900. New York's five boroughs are most of the densest band, so they land
+there by construction. Barcelona comes from OpenStreetMap for the twin map's frame, only for the 11 kinds OSM counts
+about as completely as the Census does in Hampton Roads; four land on the curve (about 11,800 against 16,600), and its
+pharmacies run off the top of the US curve. The city's own ground-floor census refused automated download. County
+Business Patterns leaves out government establishments, so military commissaries and federal hospitals are missing
+from Hampton Roads' counts.
+
 **Against the literature** (each read at source; see the links):
 
 - *Scaling.* [Bettencourt and colleagues (2007)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/) found that
