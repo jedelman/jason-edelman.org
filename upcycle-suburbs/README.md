@@ -1185,6 +1185,39 @@ pharmacy, a clinic, a library, a congregation and a park reach 100% (to four pla
   54.8, $5.36. Bigger systems sit in costlier cities, so this shows size doesn't bring the hour's cost down, not what
   scaling HRT would do. Jason's point holds for cost per trip, not per hour: at 21 riders an hour this run would match
   CTA's $5.96 a trip, about 123 million trips a year, 108 a resident.
+- **Coverage on other cities' own yardsticks** (`data/scripts/coverage_compare.py`, 2026-12-10). Jason: "What coverage
+  do other metros aim for on their transit systems? How does they compare to London, Paris, and Barcelona?" US agencies
+  mostly promise any stop within a quarter mile, whatever the frequency: LA Metro "virtually all residents" within a
+  quarter mile; Fayetteville, NC 60% within half a mile, 6 a.m. to 7 p.m. on weekdays; Kansas City reports 25% within a
+  quarter mile of service every hour or better at the weekday peak. London counts any stop too (TfL: 97% within 400 m in
+  2021, hail-and-ride included), but its buses are frequent. Barcelona promises frequency: the Nova Xarxa de Bus puts
+  "95% of the population" within 300 m of a high-frequency bus. Paris promises rail: once the Grand Paris Express
+  opens, 90% of the region within 2 km of a station. Each yardstick, measured the same way on every side (straight
+  lines from each 100 m cell's centre; a stop's frequency is its best single route-direction over 7–9 a.m. on a
+  weekday, from `twin_transit.py`; Aim for 100's own timetable, with HRT's routes at every 15 minutes):
+
+  | Yardstick (whose) | Their figure | Barcelona city | Barcelona, twin frame | Hampton Roads today | Aim for 100 |
+  |---|---|---|---|---|---|
+  | Any stop within 400 m (London) | 97% | 98% | 74% | 49% | 100% |
+  | A stop every 10 min or better within 300 m (Barcelona) | 95% | 88% | 53% | 0% | 95% |
+  | A stop every 15 min or better within 400 m (US frequent networks) | | 95% | 67% | 7% | 100% |
+  | A rail or rapid station within 2 km (Paris, target) | 90% | 100% | 93% | 7% | 90% |
+
+  The check on the method: on Barcelona city alone (OSM boundary 347950, 101 km², 1.83 million people on GHSL) it gives
+  88% where the city claims 95% (buses only: 86%; at every 8 minutes, 82%), so read it as a few points strict. Aim for
+  100 meets Barcelona's and Paris's own targets on it. The twin frame's Barcelona (4.73 million, Castelldefels to
+  Sabadell and Terrassa) is far lower than the city, as Hampton Roads today is far lower than Aim for 100.
+- **What they spend a resident** (operating; not measured identically, so rough; at 2025's average exchange rates,
+  FRED DEXUSUK 1.3192 and DEXUSEU 1.1306): London about $1,200 (TfL operating costs £8.3 bn in the 2025/26 budget, over
+  9.1 million; TfL also runs main roads); Paris about $1,070 (Île-de-France Mobilités' operator contracts €11.8 bn in
+  2025, over INSEE's 12.45 million); Barcelona about $410 (the integrated system's €2,068 m in 2025, €1,407 m from
+  governments and €661 m in fares, ATM via the Observatori de la Mobilitat de Catalunya, over the fare area's 5.7
+  million in TMB's 2024 presentation). Aim for 100's $643 sits between Barcelona and London. Barcelona reaches its
+  coverage with four times as many people in the same frame, so each hour of bus is shared by more of them.
+- **The pitch.** Jason: '"Spend 75% less and never have to drive" is a fantastic pitch.' What holds: $1,657 a household
+  is 74% less than one car ($6,470), and 84% less than Norfolk's 1.61 cars a household ($10,410). What doesn't, quite:
+  it's public spending, paid through taxes and fares, not a bill each household gets; it's operating cost, without the
+  buses' or rapid lines' capital; "never" is 98.5% of people; and it needs the layout as well as the buses.
 - **How it got there (versions, every need):** a grid and 2,000-person rapid squares every 10 minutes 88.2%; plus feeders
   and rapid every 5 minutes 91.5%; corridors as a shortest-path tree 97.5%; a minimum spanning tree with the three hubs
   merged 90.3% (nothing joined downtown to the airport, so 7.4% missed the trip out of town); plus detour shortcuts
