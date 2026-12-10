@@ -3,6 +3,8 @@
     python3 data/scripts/loop_figure.py           # the seven cities -> data/figures/loop.html
     python3 data/scripts/loop_figure.py norfolk   # Norfolk alone   -> data/figures/loop-norfolk.html
 
+The region's run also writes unsprawl-hr/loop.json, the flows and the story the Unsprawled page draws its loop from.
+
 Standalone pages with the numbers inside them (they stay off the site, like the rest of data/). Rerun after
 unsprawl_flows.py. Norfolk alone holds pay at today's while its households grow by a third, so the region is the honest
 loop; Norfolk's is kept for comparison.
@@ -16,6 +18,7 @@ DATA = os.path.normpath(os.path.join(HERE, ".."))
 SRC = os.path.join(DATA, "output", "flows.json")
 OUT = {"region": os.path.join(DATA, "figures", "loop.html"),
        "norfolk": os.path.join(DATA, "figures", "loop-norfolk.html")}
+PAGE_JSON = os.path.normpath(os.path.join(DATA, "..", "unsprawl-hr", "loop.json"))
 
 PAGE = r"""<!DOCTYPE html>
 <html lang="en">
@@ -367,6 +370,12 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, "w").write(html)
     print("wrote", out)
+    if region:
+        page = {"states": st, "story": story, "place": place, "where": where,
+                "fund_need": fund["uses"]["total"], "charge_per_household": charge,
+                "frame_households": L["frame_households"], "households": L["households"]}
+        json.dump(page, open(PAGE_JSON, "w"), separators=(",", ":"))
+        print("wrote", PAGE_JSON, os.path.getsize(PAGE_JSON), "bytes")
 
 
 if __name__ == "__main__":
