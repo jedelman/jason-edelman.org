@@ -1331,6 +1331,328 @@ possible in part because 80% of Norfolk's population only stays for 3 years."
 - **Left out:** the earlier transit model is just "an earlier model of the region's transit". Jason, 12-10: "I did
   this on my own initiative. They didn't ask for this ... We can leave them out of it!"
 
+## The 15-minute city (2026-12-10)
+
+Jason, 12-10: "let's connect this to the 15-minute cities literature - I believe we've designed one, or several". On
+the Unsprawled page, after the yardsticks in "Aim for 100" (`#fifteen`). Script `data/reach/fifteen.py`, output
+`data/output/fifteen.json`.
+
+- **The literature, read at source.**
+  - Moreno, Allam, Chabaud, Gall and Pratlong, "Introducing the '15-Minute City'", *Smart Cities* 4(1):93-111 (2021):
+    "six essential urban social functions ... (a) living, (b) working, (c) commerce, (d) healthcare, (e) education and
+    (f) entertainment", and "basic essential services within a 15-min walking or cycling distance". Four dimensions:
+    density, proximity, diversity, digitalization. No radius, no density threshold, no test for work; transit isn't in
+    the definition.
+  - Bruno, Monteiro Melo, Campanelli and Loreto, "A universal framework for inclusive 15-minute cities", *Nature
+    Cities* 1:633-641 (2024; read in the arXiv preprint 2408.03794). OpenStreetMap places in nine categories, 200 m
+    hexagons, walking and cycling by OSRM; the target is 90% of a city's people within 15 minutes. They move services,
+    not people. "As for more sprawl cities, for instance, US cities, the low densities doom them far from the idea of a
+    proximity-based city. Since a substantial increase in the population density in already inhabited areas is not an
+    option in many concrete cases ..." Their appendix: "most cities would be close to the 15-minute city if they were
+    free from car traffic and therefore more suitable for bikes".
+  - Abbiasov, Heine, Glaeser, Ratti, Sabouri, Salazar Miranda and Santi, "The 15-minute city quantified using human
+    mobility data", *Nature Human Behaviour* 8:445-455 (2024; read in the arXiv preprint 2211.14872, the published
+    version's figures may differ slightly): the median US neighbourhood makes 12.1% of trips to basic amenities within a
+    15-minute walk, about 32% in the Northeast and 16% or fewer in the South; access explains 74% of the variation within
+    urban areas; and local living goes with more "experienced segregation for poorer, but not richer, urbanites".
+  - Melbourne's 20-minute neighbourhood (800 m, a 20-minute return walk) wasn't read at source: the Victorian
+    Government's pages refused automated access (403), so it isn't cited on the page.
+- **The test** (ours; Moreno gives no thresholds): a grocery; a pharmacy or clinic; a school (every OpenStreetMap
+  school, private included); a park, or orchard and marsh given back. A function passes when its nearest place is within
+  15 minutes, walking 1.34 m/s or cycling 15 km/h, streets 1.3 times the straight line (928 m and 2,885 m). Living
+  always passes; working is reported, not tested.
+- **Results, walking** (share of people reaching all four; all but a school in brackets): today 13.2% (17.4%);
+  unsprawled 59.0% (66.8%); aim for 100 77.7% (88.1%); ten floors 82.0% (84.9%). The other cities, from block group
+  centres and without schools (their destination files hold none): Richmond 30.0%, Baltimore 49.8%, Philadelphia 63.3%;
+  Hampton Roads' six cities by the same method 17.0%, matching the 100 m grid's 17.4%. Median minutes to the farthest of
+  the four: 24.8, 13.4, 11.4, 8.3. Jobs within a 15-minute walk, median resident: 797, 5,743, 5,743, 14,036.
+- **"Or several."** The new city's lived-in squares form separate places (touching squares, 8 ways). Aim for 100 has
+  51 places of 1,000 people or more, holding 98% of residents; 25 of them pass for 9 in 10 of their people (30% of
+  residents live in them), 34 without the school test. Unsprawled: 15 of 51. Ten floors: 19 of 40, holding 62% of
+  residents. The biggest places fail mostly on schools: in aim for 100, 10.4% of residents miss only a school. Aim for
+  100 never added schools, because the needs test counts school as met by the yellow bus. A school within a 15-minute
+  walk of every home is the next move.
+- **By bike** the test barely discriminates: today 91.6% pass, aim for 100 99.7%. On paper Hampton Roads is already a
+  15-minute city by bike; whether anyone would ride its streets is outside the test (Bruno's appendix makes the same
+  point about car traffic).
+- **The connection, my reading.** Bruno rules out the move this study makes: raising density on ground already lived
+  on. Unsprawled does it by moving people onto ground already built and letting services follow, where Bruno moves
+  services to people. Abbiasov's warning is the risk: local living can deepen segregation for poorer residents, so who
+  lives in which of the 25 places, and whether the rapid lines join them, decides which kind of 15-minute city this is.
+  Also renamed on the way: the Unsprawled page's map caption and method note now say "half-mile test", matching the
+  fly-over (#141).
+
+## What moves, and what changes with density (2026-12-10)
+
+We asked: "what would the practical consequences of this transition be? What would move? Schools obviously, but
+what else? Let's look at different spectra of distributions that are population density driven and see what else
+changes." Script: `data/scripts/unsprawl_spectra.py` (writes `data/output/spectra.json`), with public services and
+car services from `data/scripts/fetch_services.py` (OpenStreetMap, both twin frames). Everything here is the
+frame's 1.14 million people on the model's 100 m grid; a 15-minute walk is the 928 m disc of the 15-minute section.
+
+**The density spectrum.** People within a 15-minute walk of each resident, people-weighted:
+
+| | 25th percentile | median | 75th | lived-in ground |
+|---|---|---|---|---|
+| Today | 3,400 | 4,700 | 6,300 | 609 km² |
+| Unsprawled | 23,100 | 29,900 | 37,300 | 49 km² |
+| Ten floors | 51,500 | 66,900 | 86,800 | 24.5 km² |
+| Barcelona (same-size frame) | 19,900 | 44,400 | 79,900 | 616 km² |
+
+Unsprawled puts the median resident between Barcelona's quarter and its median; ten floors between its median and
+its three quarters. Barcelona's spread is wider: it has towns and a dense core, where the model has 25 places of
+much the same density.
+
+**What stands on ground given back.** 83% of today's people live on squares the model turns to orchard or marsh,
+on 480 of 609 km² of lived-in ground. Most kinds of place sit there in about the same share (70–86%): supermarkets
+82%, pharmacies 83%, filling stations 81%, self storage 86%, places of worship 73%, fire stations 61% (51 of 84).
+The kinds that already sit in the cores mostly stay: hospitals 27% (4 of 15), police 45%, parking lots 46%, schools
+50% (182 of 365), bakeries and clothes shops 53%.
+
+Work is the other way round: 184,000 of 508,000 jobs (36%; LODES 2024, which leaves out uniformed military) stand
+on ground given back. The jobs that follow people move: food and lodging 60%, retail 53%, other services 53%, real
+estate 51%. The jobs tied to a place stay: manufacturing 11%, wholesale 19%, education 24%, public administration
+29%. Our reading: the work that moves is the work that serves households, and it moves with them.
+
+**The threshold spectrum.** A shop or school needs some number of people to keep its doors open (central place
+theory calls it the threshold). Divide each kind's count by the people it serves and set that against the people
+within a walk. Per 100,000 people, Hampton Roads against Barcelona:
+
+| Band | Kinds (Hampton Roads / Barcelona, per 100,000) |
+|---|---|
+| About the same | schools 32 / 30, banks 16 / 16, doctors and clinics 13 / 13, libraries 4.0 / 4.1, child care 5.6 / 7.1, dentists 5.6 / 6.8, hospitals 1.3 / 1.7 |
+| More here: the car and the lot | parking lots 480 / 95, filling stations 31 / 10, car parts and tyres 8.3 / 1.1, car repair 15 / 8.7, car dealers 10 / 4.7, self storage 13 / 1.1, fast food 61 / 24, convenience stores 33 / 18, places of worship 78 / 12, fire stations 7.4 / 0.8 |
+| More there: the walk | bakeries 2.6 / 23, bars 7 / 53, cafés 10 / 48, supermarkets 13 / 42, pharmacies 10.5 / 41.5, community centres 4.2 / 13, clothes shops 14 / 32 |
+
+The first band is institutions sized to people, and they would move with them: the same number of schools,
+libraries and doctors, in fewer and denser places. The second band shrinks with the car. The third grows with the
+walk. OpenStreetMap undercounts small shops here more than in Barcelona (Norfolk's map held 16 of the Census's 27
+drugstores), so the third band's gaps are partly the map's; the first band's match suggests the map is fair for
+institutions.
+
+What the median resident has within a 15-minute walk, today (counted) against Unsprawled (if places follow people,
+at this region's own rates and at Barcelona's):
+
+| | Today | Unsprawled, our rates | Unsprawled, Barcelona's rates |
+|---|---|---|---|
+| Supermarkets | 0 | 3.9 | 12.5 |
+| Pharmacies | 0 | 3.2 | 12.4 |
+| Cafés | 0 | 3.0 | 14.3 |
+| Schools | 1 | 9.6 | 8.9 |
+| Restaurants | 2 | 27 | 36 |
+| Filling stations | 1 | 9.3 | 3.0 |
+| Parking lots | 7 | 144 | 29 |
+
+So density decides how much is within a walk, and the mix decides what. Unsprawled at this region's rates would
+put nine filling stations and 144 parking lots within a walk of the median resident, which is the car economy kept
+at walking density. The rates fall as cars do; this table holds them fixed.
+
+**Fewer per person, closer to everyone.** Barcelona has a third as many filling stations per person as Hampton
+Roads, and 86% of its people live within a 15-minute walk of one, against 62% here. The same holds for car repair
+(75% against 28%), police (66% against 11%) and post offices (67% against 18%). Density does what count can't.
+
+**Area against people.** Some services scale with people (schools, doctors); others with the ground they cover.
+Fire is the clearest. ISO grades a fire department on having an engine company within 1.5 road miles of each
+property; at the model's 1.3 detour that's 1.86 km in a straight line. Today 84 stations put 72% of residents
+within that reach, and a greedy placement on a 300 m lattice needs about 117 to reach 99%. Unsprawled needs about
+32, and ten floors about 16. 51 of the 84 stand on ground given back, and the 33 that stay cover 49% of Unsprawled's
+residents, because they stand where the city was, not where it lands. Barcelona's same-size frame has 36 stations
+for 4.7 million (OpenStreetMap). Everything else that passes every door (mail, trash, school buses, street
+sweeping, patrol, water and sewer mains) scales with lived-in ground, which falls from 609 km² to 49.
+
+**What this adds to the list of things that move**, beyond schools: about 650 congregations' buildings, four in five
+filling stations, car washes, repair shops, dealers and storage yards, 51 fire stations (replaced by about 32), and
+the jobs that serve households. What stays: hospitals, the bases, the port, factories, universities and government.
+
+**Limits.** OpenStreetMap's completeness differs by kind and by place. Places-follow-people is an assumption: it
+ignores rents, ownership and how long it takes a shop to find its customers. The fire count is a greedy estimate,
+not an optimised plan, and ISO's grade has other parts (water, staffing, dispatch).
+
+## Density selects: a viability model (2026-12-10)
+
+We asked: "Look at success rate and margins for all businesses and public service utilization as a function of
+density, and then let's construct a viability model that selects as density increases." Scripts:
+`data/scripts/density_measure.py` (measures, writes `data/output/density_measure.json`) and
+`data/scripts/density_viability.py` (the model, writes `data/output/density_viability.json`). Inputs are Census and
+IRS bulk files in `data/raw/density/` (gitignored; the Census API now wants a key, the bulk files don't).
+
+Density here is population-weighted density (PWD): the density of the tract the average resident lives in. Hampton
+Roads' metro is 1,406 people per km²; the 393 US metros' quartiles are 513 / 765 / 1,127.
+
+**1. What survives, per person, at each density** (County Business Patterns 2022 by county, which counts every
+establishment, banded by county PWD; per 100,000 residents):
+
+| Kind | under 250 | 1,000–2,000 (Hampton Roads) | 8,000–16,000 (Philadelphia, San Francisco, Boston) | 16,000+ (Brooklyn, Queens, Manhattan, Bronx) |
+|---|---|---|---|---|
+| Supermarkets | 16 | 17 | 37 | 65 |
+| Pharmacies | 12 | 11 | 20 | 32 |
+| Laundromats | 0.6 | 2.7 | 6.7 | 19 |
+| Theater companies | 0.2 | 0.7 | 2.3 | 7.7 |
+| Child care | 19 | 24 | 44 | 35 |
+| Gas stations | 54 | 27 | 14 | 7.9 |
+| Auto parts stores | 15 | 11 | 4.3 | 3.0 |
+| New car dealers | 5.6 | 6.4 | 2.0 | 1.4 |
+| Congregations | 94 | 45 | 36 | 34 |
+
+The curves bend. Gas stations fall steadily, sevenfold from the countryside to New York. Supermarkets stay flat until about
+2,000 people per km² and pharmacies until about 4,000, then both climb steeply. Laundromats rise thirtyfold. The ZIP-level file
+looked like it showed the same and more, but it drops small cells, and drops more of them where places are thin
+(it holds 43% of rural counties' supermarkets and 100% of the densest), so it exaggerates the gradient; the county
+file is used instead.
+
+**2. Across metros, holding size fixed** (Poisson fits across 393 metros: establishments = a · people^b · PWD^g).
+Per-person counts rise with density for theater companies (g = 0.70), laundromats (0.67), supermarkets (0.43),
+bakeries (0.42), barbers (0.33), cafés (0.30) and bars (0.29). They fall for dollar stores (−0.46), used car dealers
+(−0.38), gas stations (−0.37), congregations (−0.31), auto parts (−0.28), department stores (−0.27), tire dealers
+(−0.25), self storage (−0.24), home centers and warehouse clubs (−0.20). Restaurants barely move (0.12), fast food
+and doctors' offices not at all. The median kind scales one-for-one with metro size (b = 1.0); artists, musicians and parking grow faster than
+size, bars and museums slower. For the mix, density matters more than size.
+
+**3. Revenue per shop** (2022 Economic Census by metro; elasticities with density, size held fixed). Density splits
+into how many shops there are and how much each takes in, and their sum is how much residents spend there:
+
+| Kind | shops per person | receipts per shop | spending per resident |
+|---|---|---|---|
+| Supermarkets | +0.43 | −0.42 | +0.03 |
+| Barbers | +0.33 | −0.35 | +0.12 |
+| Laundromats | +0.67 | −0.25 | +0.49 |
+| Bakeries | +0.42 | +0.18 | +0.67 |
+| Bookstores | +0.14 | +0.40 | +0.68 |
+| Cafés | +0.30 | +0.10 | +0.43 |
+| Bars | +0.29 | +0.03 | +0.33 |
+| Gas stations | −0.37 | +0.07 | −0.30 |
+| Used car dealers | −0.38 | −0.22 | −0.54 |
+| Dollar stores | −0.46 | +0.02 | −0.24 |
+
+Two kinds of selection show. Format: the same grocery money goes to more, smaller, closer supermarkets (and the same
+haircut money to more, smaller barbers). Market: money moves from the car (gas, used cars, parts, tyres, warehouse
+clubs, dollar stores) to the walk (bakeries, books, cafés, bars, florists, laundromats). True profit margins aren't
+published by place; payroll's share of receipts is (supermarkets 10%, cafés 27%, barbers 48%, nationally), and for most
+kinds it barely moves with density.
+
+**4. Success rate** (Business Dynamics Statistics 2023, county by sector, 2016–2019 and 2022–2023). Denser counties
+open and close more businesses. Retail's yearly exit rate is 7.6% where Hampton Roads sits (county PWD 1,000–2,000)
+and 10.7% in counties over 8,000; food and lodging 8.4% and 10.3%. Entry rises with it. 44.8% of establishments are
+over ten years old in Hampton Roads' band, 39.4% in the densest. So density lowers each shop's odds and raises the
+number and variety of shops: it selects harder and offers more to select from. IRS returns by ZIP agree from another
+side: 16–17% of returns carry a sole proprietor's business in thin places, 22–23% in dense ones, and their net income
+tracks local incomes (between 14% and 18% of the average return's income across the range).
+
+**5. Public services.** City spending per resident (2022 Census of Governments, 3,087 cities of 10,000+, state fixed
+effects; elasticity with city density): networks get cheaper per person, sewerage −0.31, highways and streets −0.15,
+water −0.10; services sized to people don't move, police +0.03, fire +0.02, solid waste +0.02, parks −0.02,
+libraries +0.04 (none distinguishable from zero); parking rises, +0.29. So fire stations follow ground (as in "What
+moves") but fire budgets follow people: staffing is most of the cost. Transit (National Transit Database 2024, 457
+urban areas by urban-area density): trips per resident run 6.8 a year below 800 people per km², 21–27 between 1,000
+and 2,000, and 102 in the nine urban areas above 2,000; riders per vehicle hour 10.8, about 20, and 47.8; cost per
+trip $12.80, about $10–11, and $6.50. The jump is at the top: transit, like the supermarket, pays off past a
+threshold.
+
+**6. The model.** Each layout's residents are put on the county curves: a resident whose 15-minute walk holds W
+people sits at walk density W / 2.705 km², which matches the tract PWD scale almost exactly (on Hampton Roads today,
+1,817 against 1,838 people per km²). The expected number of a kind within the walk is the curve's rate at that
+density times W. A kind's threshold is the walk density at which that reaches one. Ordered by threshold, kinds come
+within the median resident's walk like this:
+
+- **Already there today** (median walk density 1,767): fast food, restaurants, congregations, doctors, dentists,
+  hair salons, gas stations, cafés, auto repair, child care, banks.
+- **Picked up by Unsprawled** (11,189): supermarkets, therapists, gyms, artists and performers, pharmacies, liquor
+  and convenience stores, bars, massage and personal care, clothing, private schools, jewelers, dry cleaners,
+  furniture, arts schools, gift shops, bakeries, laundromats, vets, electronics, florists, food trucks, barbers.
+- **Picked up by ten floors** (24,999; Barcelona's frame sits at 16,614): car washes, hardware, theater companies,
+  self storage, musicians, sporting goods, bookstores, pet stores, museums, tyre dealers. (A car business can come
+  within a walk at high density even as the region keeps fewer of them: few per person, many people per walk.)
+- **Out of walking reach in every layout:** hospitals, department stores and bowling alleys never reach one per walk on
+  US rates; warehouse clubs, home centers and movie theaters would need walk densities of 47,000–59,000, beyond any US
+  county. They serve a region, so they need the rapid lines of Aim for 100, not a walk.
+
+The median resident has 11 of 55 kinds within a walk today, 37 Unsprawled and 48 at ten floors (47 at Barcelona's
+density on US curves). Region-wide, the same 1.14 million people sustain about:
+
+| | Today | Unsprawled | Ten floors |
+|---|---|---|---|
+| Supermarkets | 197 | 443 | 659 |
+| Pharmacies | 131 | 233 | 327 |
+| Cafés | 288 | 424 | 450 |
+| Child care centres | 280 | 438 | 412 |
+| Bars | 130 | 232 | 220 |
+| Laundromats | 34 | 92 | 181 |
+| Theater companies | 9 | 33 | 71 |
+| Gas stations | 307 | 158 | 110 |
+| Car dealers, new and used | 155 | 68 | 49 |
+| Auto parts stores | 117 | 55 | 40 |
+| Self storage | 68 | 37 | 33 |
+| Congregations | 515 | 413 | 394 |
+
+The model's totals today are near what OpenStreetMap shows (307 gas stations against 352 filling stations mapped in the frame).
+
+**Limits.** The curves are cross-sections: they show what US places of each density sustain, not what Hampton Roads
+would become, and the densest bands are New York, Philadelphia, San Francisco and Boston, richer and more visited
+than this region. The "chance of one within a walk" assumes places spread like people; they gather on main streets,
+so for kinds OpenStreetMap maps well the model runs high today (supermarkets 55% against 38% mapped, gas stations
+69% against 62%). Physicians' offices dip in the 8,000–16,000 band because doctors there work in large practices and
+hospitals, not because there are fewer doctors. Revenue elasticities are measured across metros whose densities span
+a factor of two and are not extrapolated in the model. Transit's elasticity across urban areas is too noisy to state;
+the bands are reported instead. Schools and libraries' use isn't measured here.
+
+**Where four cities' shops land** (`data/scripts/density_cities.py`, writes `data/output/density_cities.json`).
+Each city's own count per 100,000 residents for a kind is placed where it meets that kind's county curve: the density
+at which US counties keep that many per person. So a city is placed by its shops, not by where its people live. A
+city's overall place is the median of its marks that land on a steep enough part of the curve. Hampton Roads (the
+seven cities) has shops like a place of about 1,000 people per km² while its people live at about 1,600; 18 of its 28
+well-placed marks sit below its own density (private schools, cafés, dentists and bakeries lowest). San Diego (the
+county) has shops like about 2,700 against 2,900. New York's five boroughs are most of the densest band, so they land
+there by construction. Barcelona comes from OpenStreetMap for the twin map's frame, only for the 11 kinds OSM counts
+about as completely as the Census does in Hampton Roads; four land on the curve (about 11,800 against 16,600), and its
+pharmacies run off the top of the US curve. The city's own ground-floor census refused automated download. County
+Business Patterns leaves out government establishments, so military commissaries and federal hospitals are missing
+from Hampton Roads' counts.
+
+**The page** (`density/`, "What a Walk Keeps Open", 10 December). One ladder carries the model and the four cities:
+rows are the 55 kinds in threshold order on a log axis of walk density; each row's thickness is its county rate
+per person against the 1,000–2,000 band (Hampton Roads'), linear and cut at 5×, pale before its threshold and dark
+after; each city's emoji at the top marks where its people live, and on every row the same emoji marks where its
+own count lands (faded where the curve is too flat or the count runs off it). We asked for "the average density of
+the city on the axis, then mark where each city falls on each series", with "a memorable emoji for each city":
+Hampton Roads 🧜‍♀️ (Norfolk's mermaid, standing for all seven cities), New York 🗽, San Diego 🦭 (La Jolla's sea
+lions), Barcelona 🦎 (Gaudí's lizard). Rerun: `python3 upcycle-suburbs/data/scripts/density_page.py` writes
+`density/density.json` from the two outputs above.
+
+**Against the literature** (each read at source; see the links):
+
+- *Scaling.* [Bettencourt and colleagues (2007)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/) found that
+  "Quantities reflecting wealth creation and innovation have beta approximately 1.2 >1 (increasing returns), whereas
+  those accounting for infrastructure display beta approximately 0.8 <1 (economies of scale)"; their table puts
+  gasoline stations at 0.77 with city population (read from the PMC page, not the PDF). With density held apart, we
+  find gas stations scale one-for-one with metro size (b = 1.02) and fall with density (g = −0.37). Our reading: in
+  their fit, size stands in for density. [Youn and colleagues (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4759798/)
+  find establishments overall scale with "α = 0.98 ± 0.02"; ours is 1.02.
+- *Thresholds.* The ladder is central-place theory's threshold population (Berry and Garrison, 1958) measured
+  per walk instead of per town. We couldn't read their paper, so none of its numbers are used.
+- *Variety.* [Schiff (2015)](https://doi.org/10.1093/jeg/lbu040), 127,000 restaurants in 726 US cities: "The
+  elasticity with respect to population density, independent of population size, is between 0.16 and 0.21", with
+  "the rarest cuisines found only in the biggest, densest cities."
+- *Survival.* [Renski (2011)](https://doi.org/10.1111/j.1435-5957.2010.00325.x): "Industrial localization has a
+  positive influence on new businesses survival in five of the eight industries examined", while "The benefits of
+  city size are limited to two study industries, with diseconomies of size found for an additional three." A working
+  paper on New York restaurants ([Schiff, Cosman and Dai, 2022](https://www.nathanschiff.com/webdocs/my_papers/SchiffCosmanDai_final.pdf))
+  finds "restaurants in locations with an entrant count in the top decile ... are 22% more likely to exit after a year".
+  Both fit what the county data show: dense places churn harder.
+- *Public cost.* [Carruthers and Ulfarsson (2003)](https://doi.org/10.1068/b12847), 283 metropolitan counties: per
+  person costs fall with density for total spending, capital, roads, police and education, and "density is
+  insignificant and/or negative except in two logical instances: other transportation and sewerage." Our city-level
+  fit agrees on roads and disagrees on sewerage (−0.31 here). [Ladd (1992)](https://doi.org/10.1080/00420989220080321),
+  247 large counties in 1985, found "a U-shaped relationship between spending and density; except in sparsely
+  populated areas, higher density typically increases public sector spending." We see no upturn, for any function
+  except parking, in cities of 10,000 or more. [Hortas-Rico and Solé-Ollé](https://ieb.ub.edu/wp-content/uploads/2018/04/2008-IEB-WorkingPaper-06.pdf)
+  (Spain, working-paper version): "a 1% increase in urbanized land increases local public spending by around 0.11%"
+  (the cost effect).
+- *Transit.* [Ewing and Cervero (2010)](https://doi.org/10.1080/01944361003766766) put transit use's elasticity with
+  respect to population density at 0.07 and write that "mass transit needs 'mass'" "is not supported by the low
+  elasticity of population density"; "the elasticity of transit riding with respect to retail density is three times
+  greater than that of population density." That fits the bands here: little change across most US urban areas, a
+  jump only in the few densest, where the shops are dense too.
+
 ## Data
 
 ```
