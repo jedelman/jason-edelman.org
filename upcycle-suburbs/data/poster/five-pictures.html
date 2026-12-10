@@ -5,7 +5,7 @@
 <title>Could we live here without a car? (poster, 11 x 17 in)</title>
 <!-- The wheatpaste poster for /upcycle-suburbs/in-five-pictures/. Black only, so it photocopies on any machine.
      Render: node data/scripts/poster_pdf.mjs  ->  in-five-pictures/poster-11x17.pdf (and a PNG preview here).
-     Numbers are the page's: needs.json (3.7%, 12.3%, 49.7%), unsprawl.json (516 km2 given back), $6,470 a car. -->
+     Numbers are the page's: needs.json (3.7%, 12.3%, 49.7%, and 98.5% for hundred15, data/reach/hundred.py), unsprawl.json (516 km2 given back), $6,470 a car, $1,657 a household for the buses (NTD 2024 cost per hour). -->
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 @page{size:11in 17in;margin:0}
@@ -13,13 +13,18 @@
 html,body{width:11in;height:17in;background:#fff;color:#000;font-family:"Public Sans",system-ui,sans-serif}
 .sheet{width:11in;height:17in;padding:.55in .6in .5in;display:flex;flex-direction:column}
 h1{font-size:86px;line-height:.98;font-weight:900;letter-spacing:-.035em}
-.row{display:grid;grid-template-columns:3.1in 1fr;gap:.35in;align-items:center;margin-top:.3in}
+.row{display:grid;grid-template-columns:3.1in 1fr;gap:.35in;align-items:center;margin-top:.24in}
 .num{font-size:110px;font-weight:900;letter-spacing:-.04em;line-height:.9}
 .num small{display:block;font-size:30px;font-weight:800;letter-spacing:-.01em;margin-top:6px}
 .row p{font-size:21px;line-height:1.28;font-weight:600;margin-top:10px}
 .waf{display:grid;grid-template-columns:repeat(20,1fr);gap:4px}
 .waf i{aspect-ratio:1;border:2.5px solid #000;display:block}
 .waf i.y{background:#000}
+.waf i.z{background:#000;box-shadow:inset 0 0 0 7px #fff}
+.wk{display:flex;gap:.25in;font-size:17px;font-weight:600;margin-top:8px}
+.wk span{display:inline-flex;align-items:center;gap:7px}
+.wk i{display:inline-block;width:18px;height:18px;border:2px solid #000}
+.wk i.y{background:#000}.wk i.z{background:#000;box-shadow:inset 0 0 0 4px #fff}
 .mid{font-size:21px;font-weight:600;margin-top:.14in;padding-left:3.45in}
 .maps{display:grid;grid-template-columns:1fr 1fr;gap:.22in;margin-top:.3in}
 .maps b{display:block;font-size:24px;font-weight:800;margin-bottom:6px}
@@ -48,8 +53,8 @@ h1{font-size:86px;line-height:.98;font-weight:900;letter-spacing:-.035em}
 <p class="mid">Buses every 15 minutes alone: 12 in 100. The homes are too spread out.</p>
 
 <div class="row">
-<div class="num">50<small>in 100 could.</small></div>
-<div><div class="waf" data-n="50"></div><p>The same 1.1 million people, closer together, in buildings up to four floors on ground that's already built on and stays dry, with buses every 15 minutes.</p></div>
+<div class="num">98<small>in 100 could.</small></div>
+<div><div class="waf" data-n="50" data-m="98"></div><div class="wk"><span><i class="y"></i>on today's buses, every 15 minutes</span><span><i class="z"></i>with buses built for it</span></div><p>The same 1.1 million people, closer together, in buildings up to four floors on ground that's already built on and stays dry. Add buses built for them, a line to the airport, and a grocery, a pharmacy and a small park near every home.</p></div>
 </div>
 
 <div class="maps">
@@ -57,7 +62,7 @@ h1{font-size:86px;line-height:.98;font-weight:900;letter-spacing:-.035em}
 <div><b>Closer together</b><img src="map-after-ink.png" alt=""></div>
 </div>
 <div class="key"><span><i class="k"></i>homes and shops</span><span><i class="h"></i>given back to orchard and marsh</span></div>
-<p class="land">Nearly four Norfolks of land go back to nature. Every home is a ten-minute walk from woods, orchard, marsh or open water.</p>
+<p class="land">Nearly four Norfolks of land go back to nature. All those buses cost about $1,660 a household a year: a quarter of one car.</p>
 
 <div class="foot">
 <div>
@@ -70,8 +75,8 @@ h1{font-size:86px;line-height:.98;font-weight:900;letter-spacing:-.035em}
 </div>
 <script>
 document.querySelectorAll(".waf").forEach(w => {
-  const n = +w.dataset.n;
-  w.innerHTML = Array.from({length: 100}, (_, i) => `<i${i < n ? ' class="y"' : ""}></i>`).join("");
+  const n = +w.dataset.n, m = +(w.dataset.m || n);
+  w.innerHTML = Array.from({length: 100}, (_, i) => `<i${i < n ? ' class="y"' : i < m ? ' class="z"' : ""}></i>`).join("");
 });
 </script>
 </body>

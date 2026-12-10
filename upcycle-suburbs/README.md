@@ -1112,10 +1112,148 @@ if we could wheatpaste this all over town."
 - **Not settled:** where a poster may legally go in Norfolk (not checked), and whether a street poster should carry
   Jason's name in its URL.
 
+- **Reworked for 100, and a poster series (2026-12-10).** Jason, after the coverage comparison: "We should be distilling
+  these insights down to poster form so I can link them to local activists without melting their brains." The page is
+  still five pictures (about 340 words): (1) 4 in 100 today, 12 with buses every 15 minutes, in one waffle; (2) the two
+  maps; (3) 98 in 100 with buses built for the new city, against Barcelona's promise; (4) a quarter of what a car costs,
+  $1,660 a household a year against $6,500 for one car; (5) who keeps the money. Each picture has an anchor (`#1` to
+  `#5`). Every picture also has its own 11 by 17 black-only poster (`poster-1.pdf` to `poster-5.pdf`) whose QR code opens
+  the page at that picture, plus PNGs of all six sheets for sharing online. The combined sheet (`poster-11x17`) keeps
+  all five. The copy says "a quarter of a car", not "never have to drive": "never" would be 98.5%.
+
 Rerun: `python3 data/scripts/five_pictures.py` (maps, ink maps and the QR, from `unsprawl-hr/unsprawl.json`; needs
-`segno`), then `NODE_PATH=$(npm root -g) node data/scripts/poster_pdf.mjs` (the PDF and a preview PNG, from
-`data/poster/five-pictures.html`). The waffle numbers come from `unsprawl-hr/needs.json` and are typed into both pages,
-so a model rerun means checking them by hand.
+`segno`). The single sheets' QR codes are `data/poster/qr-1.svg` to `qr-5.svg` (segno, error M, border 0, a viewBox
+added). Then `NODE_PATH=$(npm root -g) node data/scripts/poster_pdf.mjs` renders every sheet to PDF and PNG, from
+`data/poster/five-pictures.html` (combined) and `data/poster/single.html#1` to `#5` (one picture each), and warns if a
+sheet overflows. The waffle numbers come from `unsprawl-hr/needs.json` and are typed into the pages and posters, so a
+model rerun means checking them by hand.
+
+## Aim for 100: buses and places built for the new city (2026-12-10, `data/reach/hundred.py`)
+
+Jason, on seeing 50 in 100 on the five-picture page: "Wait, this whole thing only gets us to 50%? I thought we were
+aiming at 100", then "Let's do 100. We can run an airport BRT or LR easily with the new layout".
+
+The 50% (`unsprawled15` in `needs.json`) changes only where people live: today's HRT routes every 15 minutes, needs on
+ground given back moved to the nearest square of the new city. `hundred.py` keeps that layout and today's routes, and
+adds four things, each a stated rule (its docstring has them in full): a local bus grid through every piece of the new
+city, every 7.5 minutes, 5:30 to 23:30, every day; rapid lines every 5 minutes on a minimum spanning tree of
+people-weighted nodes, with detour shortcuts and an airport line from Norfolk International to Norfolk's Amtrak station
+(8.9 km, about 17 minutes); neighbourhood places put one at a time where each reaches the most people still short; and
+one-hectare pocket parks where homes are more than a ten-minute walk (618 m) from a park or the country.
+
+**Result (`hundred15` in `needs.json`): 98.5% of the frame's 1.14 million residents pass every need.** Groceries, a
+pharmacy, a clinic, a library, a congregation and a park reach 100% (to four places). Median jobs within 45 minutes:
+124,637, against 68,398 with today's routes alone on the same map.
+
+- **Added:** 188 local lines (about 308 km of street), 17 rapid lines (about 136 km, counted once where lines share
+  a corridor), 21 feeders; 43 groceries and 52 pharmacies (first run), then 20 libraries, 5 clinics and 9 congregations
+  where the first run left people short; 72 pocket parks of a hectare, on squares where 7,306 people live (93,148
+  people were short of a park before them).
+- **Who's left:** 17,081 people. 16,226 of them live on military land (Naval Station Norfolk, Fort Story, Dam Neck):
+  the model doesn't move bases, and LODES leaves out military jobs, so base residents look short of work they can walk
+  to. 27,500 people live on base in the frame. **Off the bases, 99.92% pass.** The other 855 are two 400 m cells in
+  western Portsmouth (block groups in county 740 tract 213101), 61 to 80 minutes from the airport and within 45 minutes
+  of 18,000 to 19,600 jobs.
+- **Today's routes still matter:** the new network alone (`hundred_newonly.cfg.json`) passes 90.7%, short mostly of work
+  and the trip out of town, which today's routes reach where they stay put (bases, shipyards, port, the Peninsula's
+  airport and stations).
+- **What it costs** (Jason, 12-10: "Today's bus network is an underfunded joke, let's not even compare. Just assume the
+  new bus service - how does that cost per person compare to other major metros? And expandion will lower unit costs
+  significantly since the existing network is basically a specialized service for people that can't drive"). Weekday
+  timetable hours: HRT's routes at every 15 minutes 5,820, the new network 7,066. A year (255 weekdays, 52 Saturdays, 58
+  Sundays and holidays): 4.53 million timetable hours. Timetables leave out layovers, so they're scaled by 1.288, HRT's
+  2024 NTD bus revenue hours (769,031) over its own timetable year (597,099): **5.83 million revenue hours, $732 million
+  a year at HRT's NTD 2024 bus cost of $125.58 an hour, $643 a resident, $1,657 a household.** The new network alone
+  (90.7%): 3.32 million hours, $417 million, $366 a resident. Rapid lines run as light rail at the Tide's $492.71 an hour
+  would add about $347 million. At New York City Transit's bus cost per hour ($293) it would be about $1,500 a resident.
+  An earlier draft of this section used unscaled timetable hours and HRT's FY23 scorecard rate ($126.98): $575 million.
+  That understated it.
+- **Against other metros** (NTD report year 2024, dataset `ekg5-frzt` on data.transportation.gov, summed by each
+  agency's primary urbanized area; fixed routes: every mode but demand response, demand taxi, vanpool and publicos):
+
+  | Urbanized area | Fixed-route $ a resident | Revenue hours a resident | Trips a resident |
+  |---|---|---|---|
+  | New York–Jersey City–Newark | 1,013 | 2.85 | 184 |
+  | San Francisco–Oakland | 889 | 2.45 | 80 |
+  | Washington | 652 | 2.20 | 59 |
+  | **Aim for 100 (this run)** | **643** | **5.12** | not modelled |
+  | Seattle–Tacoma | 604 | 1.63 | 47 |
+  | Boston | 474 | 1.33 | 59 |
+  | Baltimore | 409 | 1.27 | 29 |
+  | Chicago | 372 | 1.49 | 42 |
+  | **New network alone** | **366** | **2.92** | not modelled |
+  | Portland | 357 | 1.36 | 35 |
+  | Denver | 303 | 1.09 | 24 |
+  | Los Angeles | 296 | 1.14 | 34 |
+  | Philadelphia | 292 | 1.20 | 38 |
+  | Virginia Beach–Norfolk, today | 79 | 0.57 | 5.7 |
+
+  The run's residents are the frame's 1.14 million; the urbanized areas use their 2020 populations.
+- **Unit costs and scale.** Across the 589 bus systems (mode MB) running over 20,000 revenue hours in 2024, cost per
+  hour rises with size: an elasticity of +0.15, medians of $114 (20,000–100,000 hours), $141, $163, $178 and $255 (the
+  eight over 3 million). Riders per hour rise faster: medians of 9.5, 13.8, 16.1, 19.7 and 33.2. HRT: $125.58 an hour,
+  9.3 riders an hour, $13.58 a trip; Chicago Transit Authority's buses: $198, 33.2, $5.96; New York City Transit's: $293,
+  54.8, $5.36. Bigger systems sit in costlier cities, so this shows size doesn't bring the hour's cost down, not what
+  scaling HRT would do. Jason's point holds for cost per trip, not per hour: at 21 riders an hour this run would match
+  CTA's $5.96 a trip, about 123 million trips a year, 108 a resident.
+- **Coverage on other cities' own yardsticks** (`data/scripts/coverage_compare.py`, 2026-12-10). Jason: "What coverage
+  do other metros aim for on their transit systems? How does they compare to London, Paris, and Barcelona?" US agencies
+  mostly promise any stop within a quarter mile, whatever the frequency: LA Metro "virtually all residents" within a
+  quarter mile; Fayetteville, NC 60% within half a mile, 6 a.m. to 7 p.m. on weekdays; Kansas City reports 25% within a
+  quarter mile of service every hour or better at the weekday peak. London counts any stop too (TfL: 97% within 400 m in
+  2021, hail-and-ride included), but its buses are frequent. Barcelona promises frequency: the Nova Xarxa de Bus puts
+  "95% of the population" within 300 m of a high-frequency bus. Paris promises rail: once the Grand Paris Express
+  opens, 90% of the region within 2 km of a station. Each yardstick, measured the same way on every side (straight
+  lines from each 100 m cell's centre; a stop's frequency is its best single route-direction over 7–9 a.m. on a
+  weekday, from `twin_transit.py`; Aim for 100's own timetable, with HRT's routes at every 15 minutes):
+
+  | Yardstick (whose) | Their figure | Barcelona city | Barcelona, twin frame | Hampton Roads today | Aim for 100 |
+  |---|---|---|---|---|---|
+  | Any stop within 400 m (London) | 97% | 98% | 74% | 49% | 100% |
+  | A stop every 10 min or better within 300 m (Barcelona) | 95% | 88% | 53% | 0% | 95% |
+  | A stop every 15 min or better within 400 m (US frequent networks) | | 95% | 67% | 7% | 100% |
+  | A rail or rapid station within 2 km (Paris, target) | 90% | 100% | 93% | 7% | 90% |
+
+  The check on the method: on Barcelona city alone (OSM boundary 347950, 101 km², 1.83 million people on GHSL) it gives
+  88% where the city claims 95% (buses only: 86%; at every 8 minutes, 82%), so read it as a few points strict. Aim for
+  100 meets Barcelona's and Paris's own targets on it. The twin frame's Barcelona (4.73 million, Castelldefels to
+  Sabadell and Terrassa) is far lower than the city, as Hampton Roads today is far lower than Aim for 100.
+- **What they spend a resident** (operating; not measured identically, so rough; at 2025's average exchange rates,
+  FRED DEXUSUK 1.3192 and DEXUSEU 1.1306): London about $1,200 (TfL operating costs £8.3 bn in the 2025/26 budget, over
+  9.1 million; TfL also runs main roads); Paris about $1,070 (Île-de-France Mobilités' operator contracts €11.8 bn in
+  2025, over INSEE's 12.45 million); Barcelona about $410 (the integrated system's €2,068 m in 2025, €1,407 m from
+  governments and €661 m in fares, ATM via the Observatori de la Mobilitat de Catalunya, over the fare area's 5.7
+  million in TMB's 2024 presentation). Aim for 100's $643 sits between Barcelona and London. Barcelona reaches its
+  coverage with four times as many people in the same frame, so each hour of bus is shared by more of them.
+- **The pitch.** Jason: '"Spend 75% less and never have to drive" is a fantastic pitch.' What holds: $1,657 a household
+  is 74% less than one car ($6,470), and 84% less than Norfolk's 1.61 cars a household ($10,410). What doesn't, quite:
+  it's public spending, paid through taxes and fares, not a bill each household gets; it's operating cost, without the
+  buses' or rapid lines' capital; "never" is 98.5% of people; and it needs the layout as well as the buses.
+- **How it got there (versions, every need):** a grid and 2,000-person rapid squares every 10 minutes 88.2%; plus feeders
+  and rapid every 5 minutes 91.5%; corridors as a shortest-path tree 97.5%; a minimum spanning tree with the three hubs
+  merged 90.3% (nothing joined downtown to the airport, so 7.4% missed the trip out of town); plus detour shortcuts
+  96.9%; plus the airport line, first run 97.0%; second run (more places) 98.45%; local every 7.5 minutes 98.5%, which
+  also reaches south Virginia Beach's airport trip under an hour.
+
+Pages: the Unsprawled page's needs section has a fifth waffle, "Built for it", and a new section, "Aim for 100", with the
+network map (`unsprawl-hr/hundred-{light,dark}.webp`, `data/scripts/hundred_map.py`). The five-picture page's step 4 and
+the poster now read 98 in 100, the 50 on today's routes and the 48 more with buses built for it shown apart. Also
+changed: "a ten-minute walk" from the country is "half a mile" on the five-picture page, the poster, the Unsprawled
+headline and the front door, because the model's test is 804.7 m as the crow flies, about 13 minutes at the needs
+measure's pace.
+
+Rerun:
+```
+cd upcycle-suburbs/data
+python3 -I reach/hundred.py prep 1
+FREQ=900 python3 -I reach/reach.py output/reach_u/hundred.cfg.json output/reach_u/hundred15_p1.json 4
+python3 -I reach/hundred.py prep 2
+FREQ=900 python3 -I reach/reach.py output/reach_u/hundred.cfg.json output/reach_u/hundred15.json 4
+python3 -I reach/hundred.py score
+python3 -I reach/unsprawled.py score        # -> ../unsprawl-hr/needs.json, state hundred15
+cd .. && python3 data/scripts/hundred_map.py
+```
+The new-network-only run is the same config with `feeds` cut to `new`, saved as `hundred_newonly.cfg.json`, run to `hundred15_newonly.json` and scored with `hundred.py score output/reach_u/hundred15_newonly.json`. Each reach run takes about 30 seconds on 4 cores; the synthetic feed (`gtfs_hundred/`, 14 MB) is rebuilt by `prep` and not committed. The five-picture page's and poster's waffle numbers are typed by hand.
 
 ## Data
 

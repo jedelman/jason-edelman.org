@@ -5,5 +5,6 @@ data/capex/text/
 data/capex/work/
 data/output/reach_u/*.cfg.json
 data/output/reach_u/orig_*.json
+data/output/reach_u/gtfs_hundred/
 data/output/reach_u/jobs_*.json
 data/output/reach_u/dest_*.json

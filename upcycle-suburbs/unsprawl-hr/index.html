@@ -87,7 +87,7 @@ td.na{color:var(--mute)}
 .step{font-weight:700}
 .scroll{overflow-x:auto;max-width:900px}
 /* needs: four waffles, one square a hundredth of the frame's residents */
-.waffles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);margin:18px 0 6px;max-width:1100px}
+.waffles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);margin:18px 0 6px;max-width:1100px}
 .waf{margin:0;position:relative;display:flex;flex-direction:column}
 .waf figcaption{font-size:14px;color:var(--mute);margin-bottom:8px;flex:1}
 .waf figcaption b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
@@ -96,7 +96,11 @@ td.na{color:var(--mute)}
 .waf .g i.on{outline:2px solid var(--ink);outline-offset:-1px}
 .waf .tip{white-space:normal;width:max-content;max-width:220px}
 :root{--n-met:light-dark(#00a37f,#14a383);--n-travel:light-dark(#257de0,#338ced);--n-one:light-dark(#f47230,#e76624);--n-more:light-dark(#c9cdd3,#555b63)}
-@media(max-width:820px){.waffles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.waffles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.waffles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.netmap{margin:18px 0 0;max-width:1100px}.netmap img{display:block;width:100%;height:auto;border-radius:4px}.netmap .dk{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .netmap .lt{display:none}:root:not([data-theme=light]) .netmap .dk{display:block}}
+:root[data-theme=dark] .netmap .lt{display:none}:root[data-theme=dark] .netmap .dk{display:block}
+.sw.loc{background:light-dark(#1f5fbf,#6ea8f5)}.sw.rap{background:light-dark(#cd480a,#f5803c)}.sw.city{background:light-dark(#96989c,#70747a)}.sw.gb{background:light-dark(#c4deb6,#304a2c)}
 /* land: two waffles (a square a hundredth of the frame's land) and a chord of built ground; moves: a Sankey */
 .land{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:start;margin:34px 0 4px}
 .land h3{font-size:clamp(19px,2vw,23px);font-weight:800;letter-spacing:-.01em;margin:0 0 8px}
@@ -161,7 +165,7 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <body>
 <section class="band"><div class="wrap">
 <p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 11 of 11 · Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 7 December 2026, redrawn 8 December at four floors, needs, moves, land and ten floors added 9 December · Part two of <a href="../car-free-hr/">Side by Side</a></p>
-<h1 id="claim">The same people at four floors, every one of them within ten minutes of the country: nearly four Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 79%.</h1>
+<h1 id="claim">The same people at four floors, every one of them within half a mile of the country: nearly four Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 79%.</h1>
 <p class="lede">Part one drew Hampton Roads beside Barcelona and found 5.9% of residents within 500 m of both a frequent stop and a food shop, against 65.6%. Jason asked the next question: <q>what would life be like if we unsprawled</q>. The first answer spread the region's 1.1 million residents at Barcelona's density and built two solid cities. Then Jason set the height, <q>4 stories max</q>, and asked whether the layout fits Christopher Alexander's City Country Fingers, which puts everyone within ten minutes' walk of the countryside. It didn't, and drawn strictly, the fingers emptied downtown Norfolk. So the rule bent to the ground, as Jason put it: <q>the reality in the ground always supersedes any kind of rigid metric</q>. In Tidewater the rivers, the bay and the marsh are country already. This page draws the result and runs the car-free test again, a step at a time: with today's buses and shops, with every route running every 15 minutes, with food shops following people, and with both. It's a picture drawn under stated rules, not a plan, and every number on it is <b>modelled</b>.</p>
 <div class="figs">
 <div class="fig1"><b>529&nbsp;→ 39&nbsp;km²</b><span>of lived-in ground, at four floors. The 516 km² given back, orchard and marsh, is nearly four times Norfolk's land.</span></div>
@@ -235,10 +239,43 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <p>The car-free test above asks for two things within 500 m: a frequent stop and a food shop. The <a href="../reach/">reach measure</a> asks what the stop is for. For each need, at the hour it's used, it times the trip door to door, on foot and by HRT, and the weakest need decides: groceries within 20 minutes on a weekday evening; a pharmacy within 20 and a clinic or hospital within 45 at midday; a library within 30 on a Saturday; a congregation within 30 on a Sunday morning; an airport, an Amtrak station or an intercity bus within an hour; a park or the country within a ten-minute walk; and 25,000 jobs within 45 minutes at 7:30 in the morning. Each square is a hundredth of the frame's 1.14 million residents, about 11,400 people.</p>
 <div class="key" id="needs-key" aria-hidden="true"></div>
 <div class="waffles" id="waffles"></div>
-<p>Today, 3.7% of the frame's residents have every need within reach without a car. Running every route every 15 minutes brings that to 12%. Unsprawled with today's buses, it's 27%, and with every route every 15 minutes, 50%. The layout and the service each do part of the work, and together they do four times what the service does alone.</p>
+<p>Today, 3.7% of the frame's residents have every need within reach without a car. Running every route every 15 minutes brings that to 12%. Unsprawled with today's buses, it's 27%, and with every route every 15 minutes, 50%. The layout and the service each do part of the work, and together they do four times what the service does alone. Build buses and neighbourhood places for the new city, and it's 98.5%: <a href="#hundred">Aim for 100</a>, below.</p>
 <p>What stops people changes too. Today, 87% are short of two or more needs at once. Unsprawled with every route frequent, 16% are, and the commonest gap is a single one: the trip out of town. The airports, the Amtrak stations and the intercity buses stay where they are, and an hour on HRT doesn't reach them from every finger of the new city, so 23% would have everything but that. Leave that trip out, since nobody makes it daily, and 73% would have every daily need within reach. Work, the need that stops the most people today, nearly drops out: 95% would have 25,000 jobs within 45 minutes, against 28% today, and the median resident would reach 68,400 jobs, against 13,700.</p>
 <details><summary>The table</summary><div class="scroll"><table id="needs-tbl"></table></div></details>
 <p class="note">Needs that stand on ground given back move to the nearest square of the new city, as the model moves its food shops and jobs; airports, stations and parks stay where they are. Counting the country as a place to play is ours: without it, the four figures are 3.7%, 12%, 15% and 32%. The country here is open land at least half a mile across, as in the ten-minute test above, less the water. People are counted in 400 m cells where the reach page counts block groups, so the two differ a little: the reach page has 3.4% for the six cities' residents today. The needs are OpenStreetMap's, which misses some pharmacies, so pharmacy is if anything understated. Child care is measured but left out of the weakest need, as on the reach page. Script: <code>data/reach/unsprawled.py</code>; data: <a href="needs.json">needs.json</a>.</p>
+</div></section>
+
+<section class="band" id="hundred"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Aim for 100: buses and places built for the new city</h2>
+<p>The 50% above changes only where people live. This run builds for the new city in four moves and keeps today's routes, every 15 minutes:</p>
+<ul style="max-width:46em">
+<li><b>Local buses</b> on a grid through every piece of the new city, every 7&frac12; minutes from 5:30 in the morning to 11:30 at night, every day: 188 lines over 308 km of street.</li>
+<li><b>Rapid lines</b> every 5 minutes joining the pieces to each other and to downtown, one of them from Norfolk International Airport to Norfolk's Amtrak station (8.9 km, about 17 minutes): 17 lines over about 136 km. Bus or light rail; the model only asks how fast and how often.</li>
+<li><b>Neighbourhood places</b> where they reach the most people still short: 43 groceries, 52 pharmacies, 20 libraries, 5 clinics and 9 congregations.</li>
+<li><b>72 pocket parks</b> of a hectare each, where homes were more than a ten-minute walk from a park.</li>
+</ul>
+<div class="netmap"><img class="lt" src="hundred-light.webp" width="1760" height="1440" loading="lazy" alt="The unsprawled map with the new network drawn over it: a fine grid of local bus lines through each grey cluster of the new city, and thick rapid lines joining the clusters to downtown Norfolk and to the airport, whose line runs from Norfolk International to Norfolk's Amtrak station."><img class="dk" src="hundred-dark.webp" width="1760" height="1440" loading="lazy" alt="The unsprawled map with the new network drawn over it: a fine grid of local bus lines through each grey cluster of the new city, and thick rapid lines joining the clusters to downtown Norfolk and to the airport, whose line runs from Norfolk International to Norfolk's Amtrak station."></div>
+<div class="key" style="margin-bottom:16px" aria-hidden="true"><span><span class="sw loc"></span>local buses, every 7&frac12; minutes</span><span><span class="sw rap"></span>rapid lines, every 5 minutes</span><span><span class="sw city"></span>the new city</span><span><span class="sw gb"></span>given back</span><span>rings: the airport and Amtrak</span></div>
+<p><b>Then 98.5% of residents have every need within reach without a car</b> (the fifth waffle above), and 99.9% of those who don't live on a military base. The median resident reaches 125,000 jobs within 45 minutes. Without today's routes, the new network alone gets 91%: today's routes still reach the bases, the shipyards, the port and the Peninsula's stations.</p>
+<p><b>On other cities' own yardsticks</b>, measured the same way everywhere, it meets Barcelona's and Paris's targets:</p>
+<div class="scroll"><table id="yard-tbl" style="max-width:760px">
+<thead><tr><th>Share of people with&hellip;</th><th>Their target</th><th>Hampton Roads today</th><th>Aim for 100</th></tr></thead>
+<tbody>
+<tr><td>a bus every 10 minutes or better within 300 m (Barcelona)</td><td>95%</td><td>0%</td><td>95%</td></tr>
+<tr><td>a rail or rapid station within 2 km (Paris, once the Grand Paris Express opens)</td><td>90%</td><td>7%</td><td>90%</td></tr>
+<tr><td>any stop within 400 m (London)</td><td>97%</td><td>49%</td><td>100%</td></tr>
+<tr><td>a bus every 15 minutes or better within 400 m (US "frequent networks")</td><td>&mdash;</td><td>7%</td><td>100%</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px"><b>What it costs.</b> About $730 million a year to run: $640 a resident, close to what the Seattle and Washington areas spend ($604 and $652), below London (about $1,200) and Paris (about $1,070), above Barcelona (about $410), which shares each hour of bus among four times as many people in the same 44 by 36 km. Per household it's about $1,660 a year, a quarter of what one car costs. Rapid lines run as light rail would add about $350 million.</p>
+<details><summary>How this was measured, and what a bigger network does to costs</summary>
+<p style="margin-top:10px"><b>Who's still short.</b> Of the 17,100 people short of something, 16,200 live on Naval Station Norfolk, Fort Story or Dam Neck. The model leaves the bases where they are, and the job counts the work test uses (the Census Bureau's LODES) leave out military jobs. The other 855 are in one spot in western Portsmouth, an hour or more from the airport and within 45 minutes of about 19,000 jobs, short of the 25,000.</p>
+<p><b>The yardsticks.</b> Straight lines from each 100 m square's centre to the nearest stop; a stop's frequency is its most frequent single route in one direction, 7 to 9 a.m. on a weekday. The targets are each city's own: TfL's 97% within 400 m (2021), the Nova Xarxa de Bus's "95% of the population" within 300 m of a high-frequency bus, the Grand Paris Express's 90% within 2 km of a station. On Barcelona city alone this measure gives 88% where the city claims 95%, so read it as a few points strict. US agencies mostly promise any stop within a quarter mile, however often the bus comes.</p>
+<p><b>Cost per hour and size.</b> Across America's bus systems, the biggest pay the most per hour of service: a median of $114 for the smallest, $255 for the eight biggest. What falls with size is the cost of a trip, because each hour carries more people: HRT's buses carry 9 riders an hour at $13.58 a trip, Chicago's 33 at $5.96. At 21 riders an hour, this service would match Chicago's cost per trip, about 108 trips per resident a year. The model doesn't estimate riders.</p>
+<p><b>Spending elsewhere</b> is operating cost, counted differently in each place, at 2025's average exchange rates: TfL's £8.3 billion over 9.1 million Londoners (TfL also runs main roads); Île-de-France Mobilités' €11.8 billion of operator contracts over 12.45 million; the Barcelona fare area's €2,068 million (fares and public money) over 5.7 million.</p>
+<p class="note" style="margin-top:6px">The network is drawn, not planned: straight lines between stops, buses at 25 km/h between stops and rapid lines at 40, with no traffic, no layovers and no garages. Hours of service are counted from the timetables (a year of 255 weekdays, 52 Saturdays and 58 Sundays and holidays), then scaled by 1.29, the ratio of HRT's bus revenue hours in the federal National Transit Database (769,031 in 2024) to its own timetable hours for a year (597,099), which leave out layovers. Costs, hours and trips for HRT and the other metros are the National Transit Database's for report year 2024, by urban area: fixed routes (buses, trains and ferries), without paratransit or vanpools. The comparison of cost per hour with system size is across the 589 bus systems running more than 20,000 hours a year, and bigger systems sit in costlier cities, so it shows that size doesn't bring the hour's cost down, not what scaling up HRT would do to it. Paratransit, which a car-free region still needs, isn't counted. The places are put where they reach the most people, not where a business would choose, and nothing here says who would run them. The trip out of town is still timed to the airports, stations and bus terminals that exist. Script: <code>data/reach/hundred.py</code>; data: <a href="needs.json">needs.json</a> (the state <code>hundred15</code>).</p>
+
+</details>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -650,14 +687,15 @@ main();
 <style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
 <nav class="series" aria-label="Upcycle the Suburbs"><a href="../car-free-hr/"><span class="lab">← Before</span>Side by Side: Hampton Roads and Barcelona</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../study-1/"><span class="lab">Back to the first →</span>What's a Walk Away</a></nav>
 <script>
-// Transit to what: four waffles from needs.json (data/reach/unsprawled.py). One square, a hundredth of the residents.
+// Transit to what: five waffles from needs.json (data/reach/unsprawled.py). One square, a hundredth of the residents.
 (async () => {
   const N = await (await fetch("needs.json")).json();
   const CATS = [["met", "every need within reach", "--n-met"], ["travel", "short only of the trip out of town", "--n-travel"],
                 ["one", "short of one other need", "--n-one"], ["more", "short of two or more", "--n-more"]];
   const STATES = [["today", "Today", "today's map and buses"], ["today15", "Every route every 15 minutes", "on today's map"],
-                  ["unsprawled", "Unsprawled", "with today's buses"], ["unsprawled15", "Unsprawled", "with every route every 15 minutes"]];
-  const pc = x => (x * 100 >= 10 ? Math.round(x * 100) : (x * 100).toFixed(1)) + "%";
+                  ["unsprawled", "Unsprawled", "with today's buses"], ["unsprawled15", "Unsprawled", "with every route every 15 minutes"],
+                  ["hundred15", "Built for it", "a bus network and neighbourhood places for the new city"]];
+  const pc = x => (x * 100 >= 10 && x * 100 < 95 ? Math.round(x * 100) : (x * 100).toFixed(1)) + "%";
   const ppl = x => (Math.round(x / 1000) * 1000).toLocaleString("en-US");
   document.getElementById("needs-key").innerHTML = CATS.map(([, l, c]) => `<span><span class="sw" style="background:var(${c})"></span>${l}</span>`).join("");
   const box = document.getElementById("waffles");
