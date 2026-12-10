@@ -1608,6 +1608,16 @@ pharmacies run off the top of the US curve. The city's own ground-floor census r
 Business Patterns leaves out government establishments, so military commissaries and federal hospitals are missing
 from Hampton Roads' counts.
 
+**The page** (`density/`, "What a Walk Keeps Open", 10 December). One ladder carries the model and the four cities:
+rows are the 55 kinds in threshold order on a log axis of walk density; each row's thickness is its county rate
+per person against the 1,000–2,000 band (Hampton Roads'), linear and cut at 5×, pale before its threshold and dark
+after; each city's emoji at the top marks where its people live, and on every row the same emoji marks where its
+own count lands (faded where the curve is too flat or the count runs off it). We asked for "the average density of
+the city on the axis, then mark where each city falls on each series", with "a memorable emoji for each city":
+Hampton Roads 🧜‍♀️ (Norfolk's mermaid, standing for all seven cities), New York 🗽, San Diego 🦭 (La Jolla's sea
+lions), Barcelona 🦎 (Gaudí's lizard). Rerun: `python3 upcycle-suburbs/data/scripts/density_page.py` writes
+`density/density.json` from the two outputs above.
+
 **Against the literature** (each read at source; see the links):
 
 - *Scaling.* [Bettencourt and colleagues (2007)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/) found that
