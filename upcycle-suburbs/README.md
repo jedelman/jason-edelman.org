@@ -1112,10 +1112,21 @@ if we could wheatpaste this all over town."
 - **Not settled:** where a poster may legally go in Norfolk (not checked), and whether a street poster should carry
   Jason's name in its URL.
 
+- **Reworked for 100, and a poster series (2026-12-10).** Jason, after the coverage comparison: "We should be distilling
+  these insights down to poster form so I can link them to local activists without melting their brains." The page is
+  still five pictures (about 340 words): (1) 4 in 100 today, 12 with buses every 15 minutes, in one waffle; (2) the two
+  maps; (3) 98 in 100 with buses built for the new city, against Barcelona's promise; (4) a quarter of what a car costs,
+  $1,660 a household a year against $6,500 for one car; (5) who keeps the money. Each picture has an anchor (`#1` to
+  `#5`). Every picture also has its own 11 by 17 black-only poster (`poster-1.pdf` to `poster-5.pdf`) whose QR code opens
+  the page at that picture, plus PNGs of all six sheets for sharing online. The combined sheet (`poster-11x17`) keeps
+  all five. The copy says "a quarter of a car", not "never have to drive": "never" would be 98.5%.
+
 Rerun: `python3 data/scripts/five_pictures.py` (maps, ink maps and the QR, from `unsprawl-hr/unsprawl.json`; needs
-`segno`), then `NODE_PATH=$(npm root -g) node data/scripts/poster_pdf.mjs` (the PDF and a preview PNG, from
-`data/poster/five-pictures.html`). The waffle numbers come from `unsprawl-hr/needs.json` and are typed into both pages,
-so a model rerun means checking them by hand.
+`segno`). The single sheets' QR codes are `data/poster/qr-1.svg` to `qr-5.svg` (segno, error M, border 0, a viewBox
+added). Then `NODE_PATH=$(npm root -g) node data/scripts/poster_pdf.mjs` renders every sheet to PDF and PNG, from
+`data/poster/five-pictures.html` (combined) and `data/poster/single.html#1` to `#5` (one picture each), and warns if a
+sheet overflows. The waffle numbers come from `unsprawl-hr/needs.json` and are typed into the pages and posters, so a
+model rerun means checking them by hand.
 
 ## Aim for 100: buses and places built for the new city (2026-12-10, `data/reach/hundred.py`)
 
