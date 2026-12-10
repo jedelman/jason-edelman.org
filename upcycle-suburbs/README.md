@@ -1018,6 +1018,68 @@ Jason: "Yes" to drawing the loop region-wide. `loop_region` and `climate_fund_re
 - Still assumed: Norfolk's assessed values are 2025's and the flows 2022's; renter homes are valued as Norfolk's are;
   the car saving is stretched past its data; pay is held at today's.
 
+### Against the resilience money already in play (2026-12-10)
+
+Jason: "let's compare this to existing Federal resilience budgets i.e. the sea wall." Sources below; the starred ones
+I re-read at the source on 2026-12-10, the rest come from a research pass with the URLs given.
+
+**Norfolk's Coastal Storm Risk Management project (the floodwall), with the Army Corps:**
+- Cost: $1.36B in the 2019 Chief's Report (October 2018 prices)*; $2.6B when Norfolk signed in 2023*; **$6.134B now,
+  "including a 43.5% contingency"** (Corps spokesman, Virginia Mercury, March 2026)*. The cost now exceeds what Congress
+  authorized (council minutes, 14 April 2026)*.
+- Shares: 65% federal, 35% Norfolk*, so Norfolk's share is "more than $2 billion"*. Norfolk is asking Congress to cut its
+  share of the increase to 10% (city presentation, April 2026); "so far without success" (Mercury, August 2026)*.
+- Federal money appropriated so far: $399,331,000 from the Bipartisan Infrastructure Law (city's project page)*.
+- What it protects: the waterfront "from the Campostella Bridge area to Lambert's Point, including Ghent, Freemason and
+  downtown" (WHRO, 2023)*, then barriers at Pretty Lake, the Lafayette River and Broad Creek (city page)*. It "leaves out
+  five historically Black neighborhoods across the river" (WHRO, 2025)*: Berkley, Campostella, Campostella Heights,
+  Diggs Town and Oakwood, which got a $1.5M study in November 2026 (WHRO)*. It doesn't cover Naval Station Norfolk.
+- Built for "approximately 1.4 feet of sea level rise during the 50 year analysis period of 2026 - 2075" (Chief's
+  Report)*, with "a limited effect on tidal flooding" (Mercury)*. Completion: 2037 (Corps, 2025)*, 2040 in the
+  city's April 2026 presentation.
+- Buyouts: the 2019 plan had 76 acquisitions among about 1,020 nonstructural properties (Chief's Report)*. "Congress
+  authorized the project to include voluntary home buyouts, but the city says there are no plans to do so" (WHRO, 2025)*.
+
+**Other money:** Ohio Creek Watershed, $112M from HUD's National Disaster Resilience Competition, finished 2023 (city
+page)*. Hampton and Poquoson's draft Corps plan, $4.2B, mostly raising nearly 4,000 structures (Mercury, August 2026)*.
+Virginia Beach's flood bonds, $567.5M, approved 2021 (Ballotpedia; WTKR). Virginia's Community Flood Preparedness Fund
+to Norfolk: $63.1M summed from the six rounds of DCR's award pages, against $50M to $86.5M in the news, not reconciled.
+
+**Beside the model (Norfolk's federal flows are BEA and USAspending, 2022; the funds are present values):**
+
+| | Norfolk | Seven cities |
+|---|---|---|
+| Federal pay earned there plus federal contracts, a year | $8.49B | $28.8B |
+| The climate fund's need | $8.59B | $48.0B |
+| Resilience plans priced so far | $6.13B (the floodwall) | $10.9B (Norfolk's wall, Hampton's plan, Virginia Beach's bonds) |
+| Federal resilience money appropriated | $0.40B (the floodwall) plus $0.11B (Ohio Creek) | |
+
+- One year of federal pay and contracts in Norfolk is more than the whole floodwall at its latest estimate.
+- Federal money appropriated for the wall so far is 6.5% of its cost, and under 5% of one year's federal pay and
+  contracts in the city.
+- Norfolk's share of the wall, more than $2B, is about six years of all its property tax, homes, businesses and cars
+  ($339M in fiscal 2022, Auditor of Public Accounts).
+- The two aren't the same kind of money. The wall is a cost, 65% federal, that defends ground. The fund pays itself back
+  from the land rent the market would otherwise take, and moves people off ground.
+- Reading: they fit together. The wall's first phase wraps downtown and Ghent, the core the model keeps as the city;
+  the fund pays for leaving the rest. The fund's swaps are, in effect, the voluntary buyouts the wall's authorization
+  allows and the city doesn't plan to use, at the scale of a region.
+- Still to check against the map: whether the model gives back the ground behind Pretty Lake and Broad Creek, and
+  whether it keeps or gives back the five Southside neighborhoods the wall leaves out.
+
+Sources: [Chief's Report, 2019](https://planning.erdc.dren.mil/toolbox/library/ChiefReports/NorfolkCoastal-2019.pdf) ·
+[Mercury via WHRO, March 2026](https://www.whro.org/environment/2026-03-23/cost-of-norfolk-floodwall-project-balloons-to-6-billion-completion-slated-for-2037) ·
+[Norfolk council minutes, 14 April 2026](https://www.norfolk.gov/AgendaCenter/ViewFile/Minutes/_04142026-1295) ·
+[City CSRM page](https://norfolk.gov/5282/Norfolk-Coastal-Storm-Risk-Management-CS) ·
+[City CSRM update, April 2026](https://www.norfolk.gov/DocumentCenter/View/110629/CSRM-Update) ·
+[WHRO, April 2023](https://whro.org/news/37846-norfolk-oks-2-6-billion-federal-floodwall-agreement-with-new-funding-and-equity-stipulations) ·
+[WHRO, May 2025](https://www.whro.org/environment/2025-05-22/norfolk-floodwall-project-will-take-more-time-and-money-than-originally-planned-officials-say) ·
+[WHRO, November 2026](https://www.whro.org/local-government/2026-11-12/norfolk-council-approves-1-5-million-to-study-southside-flood-protections-major-flood-fixes-remain-years-away) ·
+[Mercury via WHRO, August 2026](https://www.whro.org/environment/2026-08-17/hampton-leaders-cool-to-limited-army-corps-flood-solutions) ·
+[Ohio Creek](https://www.norfolk.gov/3867/Ohio-Creek-Watershed-Project) ·
+[WTKR on Virginia Beach's bonds](https://www.wtkr.com/news/majority-of-virginia-beach-voters-ok-tax-hike-to-pay-for-flooding-protection-program) ·
+DCR award pages, rounds 1-6 (https://www.dcr.virginia.gov/dam-safety-and-floodplains/dsfpm-cfpf-awards-round1 and on).
+
 ## Data
 
 ```
