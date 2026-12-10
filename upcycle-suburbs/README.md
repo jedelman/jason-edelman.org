@@ -1098,6 +1098,25 @@ Sources: [Chief's Report, 2019](https://planning.erdc.dren.mil/toolbox/library/C
 [WTKR on Virginia Beach's bonds](https://www.wtkr.com/news/majority-of-virginia-beach-voters-ok-tax-hike-to-pay-for-flooding-protection-program) ·
 DCR award pages, rounds 1-6 (https://www.dcr.virginia.gov/dam-safety-and-floodplains/dsfpm-cfpf-awards-round1 and on).
 
+## Unsprawled in five pictures, and a poster (2026-12-10, page: `in-five-pictures/`)
+
+Jason, sharing the work: "I shared this with my transit friend and I think her brain melted." The Unsprawled page had
+grown by accretion to about 4,650 words, 333 numbers and a dozen figures. Jason: "See how tight you can get it. I wonder
+if we could wheatpaste this all over town."
+
+- **The page** is five pictures in about 290 words and 23 numbers, every one already on the Unsprawled or reach pages:
+  4 in 100 people in the frame pass every need today; 12 in 100 with every route every 15 minutes; the two maps; 50 in
+  100 unsprawled with the same buses; and who keeps the $6,500 a car costs. It is linked first from the front door.
+- **The poster** (`in-five-pictures/poster-11x17.pdf`) is 11 by 17 inches, black only, for any copier, with a QR code to
+  the page. Homes and shops are solid black, ground given back is hatched, and only the main shoreline is drawn.
+- **Not settled:** where a poster may legally go in Norfolk (not checked), and whether a street poster should carry
+  Jason's name in its URL.
+
+Rerun: `python3 data/scripts/five_pictures.py` (maps, ink maps and the QR, from `unsprawl-hr/unsprawl.json`; needs
+`segno`), then `NODE_PATH=$(npm root -g) node data/scripts/poster_pdf.mjs` (the PDF and a preview PNG, from
+`data/poster/five-pictures.html`). The waffle numbers come from `unsprawl-hr/needs.json` and are typed into both pages,
+so a model rerun means checking them by hand.
+
 ## Data
 
 ```
