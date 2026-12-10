@@ -1121,6 +1121,21 @@ if we could wheatpaste this all over town."
   the page at that picture, plus PNGs of all six sheets for sharing online. The combined sheet (`poster-11x17`) keeps
   all five. The copy says "a quarter of a car", not "never have to drive": "never" would be 98.5%.
 
+- **Told as a talk (2026-12-10).** Jason: "Next up is a Gemini pass (Carbon?) for flow. I want this to feel like a TED
+  talk", then "You have my words! Let's tell the story of why we were looking for this model in the first place. And I'll
+  trust you to choose the best of each generation for each paragraph." Gemini Carbon (twice) and Argon (once) drafted
+  the words around the five fixed pictures from a fact sheet of published lines; every draft was checked for numbers,
+  names and places outside the sheet, first person outside Jason's quotes, and invented causal joins. The page now opens
+  with the origin in Jason's words (an earlier model of the region's transit; "Shorter trips
+  not faster transit."; eleven studies; the ninth pointing to a faster bus; his test, "Car free means no household
+  needing one."), takes each picture as a reveal, and calls back at picture 3: "Shorter trips and faster transit. It
+  took both." (that line is mine, not his). Paragraph by paragraph it takes Argon's flow, Carbon's "What if our homes
+  did?", the live page's Barcelona line, and corrections where the drafts claimed what "most of us think" or turned the
+  median resident into "you". Briefs, runs and checks: claude-memory `experiments/ted-pass/`. None had been printed,
+  so the posters follow the talk too: the combined sheet opens on "It began with five words" and carries the callback;
+  sheet 2 asks "What if our homes did?", sheet 3 ends on "Shorter trips and faster transit. It took both.", sheet 4
+  sets up the cost and carries Barcelona's promise, sheet 5 closes on who decides.
+
 Rerun: `python3 data/scripts/five_pictures.py` (maps, ink maps and the QR, from `unsprawl-hr/unsprawl.json`; needs
 `segno`). The single sheets' QR codes are `data/poster/qr-1.svg` to `qr-5.svg` (segno, error M, border 0, a viewBox
 added). Then `NODE_PATH=$(npm root -g) node data/scripts/poster_pdf.mjs` renders every sheet to PDF and PNG, from
@@ -1254,6 +1269,58 @@ python3 -I reach/unsprawled.py score        # -> ../unsprawl-hr/needs.json, stat
 cd .. && python3 data/scripts/hundred_map.py
 ```
 The new-network-only run is the same config with `feeds` cut to `new`, saved as `hundred_newonly.cfg.json`, run to `hundred15_newonly.json` and scored with `hundred.py score output/reach_u/hundred15_newonly.json`. Each reach run takes about 30 seconds on 4 cores; the synthetic feed (`gtfs_hundred/`, 14 MB) is rebuilt by `prep` and not committed. The five-picture page's and poster's waffle numbers are typed by hand.
+
+## The front door, in the posters' words (2026-12-10, `index.html`, `data/scripts/acs_turnover.py`)
+
+Jason, once the poster phrasing was set: "why don't we redesign the landing page like this? I feel like we should be
+activating and addressing the sense that this area is blighted and people don't choose to stay. This redesign is
+possible in part because 80% of Norfolk's population only stays for 3 years."
+
+- **The 80% figure doesn't hold as stated**, so the page uses what the Census measures (ACS 2024 1-year, tables
+  B07003, B25038, B23025; `acs_turnover.py` writes `output/turnover.json`). In Norfolk:
+  - 13.3% of residents (±2.1, about 30,000 people) arrived in the city in the past year, from elsewhere in Virginia,
+    another state or abroad. Counties nationwide: 5.8%. The highest of the six cities measured (Hampton 11.3%,
+    Newport News 9.6%, Virginia Beach 8.6%, Chesapeake 8.0%, Portsmouth 7.0%).
+  - 53.2% of households (±4.4) moved into their home in 2020 or later; renters 68.6%, owners 33.7%. US: 38.6%.
+  - 12.3% of households (±1.6) have been in their home since 1999 or earlier, so 88 in 100 moved in during 2000 or
+    later. US: 17.0%.
+  - 11.0% of residents over 16 are in the armed forces. US: 0.5%.
+  - Born in Virginia: 45.0%, close to Virginia's own 48.4%, so "not from here" isn't the story. Arrival is.
+- **The front door opens on arrival:** "13 in 100 of us arrived in Norfolk in the past year", then "We already move.
+  The question is where to." (mine), then the question the studies put to the place, in Jason's words. The 88 in 100
+  sits beside the model's "Nine in ten of us would move": over a generation, Norfolk already re-sorts nearly that many
+  households. Those are a cross-section, not a cohort: they say how long today's households have stayed, not how long
+  any one household will.
+- **No "blight" on the page.** Blight was urban renewal's legal word for land to be cleared, and Norfolk did a great
+  deal of urban renewal. The page answers the feeling with the question "What would make this a place people choose
+  to stay?" instead.
+- **The question opens it, and the headlines carry it** (Jason, 12-10: ""What would make this a place people choose to
+  stay?" Should be our opener." / "It also directly addresses city planners via the general public." / "Let's make
+  the headlines speak for themselves - people often just read the headlines"). The h1 is the question; every h2 and h3
+  is a sentence that stands alone, so the headlines read top to bottom are the whole argument. He sent
+  [WHRO, 18 July 2024](https://www.whro.org/business-growth/2024-07-18/regional-groups-studying-whos-leaving-hampton-roads-and-why-as-region-fights-to-hold-on-to-young-workers)
+  as the kind of story the region runs all the time.
+- **Who leaves, checked at source** (`data/scripts/young_adult_migration.py`, `output/young_adults.json`). WHRO
+  reported that "about a third of residents living here at age 16 don't live in the region by 26." The Census
+  Bureau's Migration Patterns data (people born 1984 to 1992) agrees: of 201,359 who lived in Hampton Roads' two
+  commuting zones at 16, 66.2% lived in either at 26, so 34 in 100 lived elsewhere. Nationwide, 68.7% live in their
+  own commuting zone at 26. By zone: the Southside (Virginia Beach CZ) keeps 64.9%, the Peninsula (Newport News CZ)
+  57.9%. Where they went: Washington, Richmond, New York, Raleigh, Atlanta, Charlotte. So the region loses its young
+  a little faster than the US, not at a rate unlike anywhere else; the page says "a bit more than in the US".
+- **The study's reasons** (Hampton Roads Executive Roundtable, as reported by WHRO): affordability, availability of
+  housing and healthcare, a lack of job opportunities and perceptions of safety. The page sets the car's $6,500 a
+  year beside "affordability" as a fact, and leaves the link to the reader.
+- **The talk page and posters follow** (Jason: "Talk page and posters should get an update. Then merge!"). The talk's
+  five h2s are now the front door's sentences. Each poster's headline gains a subhead that finishes the thought on
+  its own: "Move closer together. / Nearly four Norfolks of land go back to nature."; "98 in 100 / could, closer
+  together with buses built for it."; "A quarter of a car. / That's what a bus every 7½ minutes on every street would
+  cost a household."; "Who keeps the $6,500? / A car costs a household that much a year. Landowners, or the people
+  who live here?" All six sheets still fit 11×17, and the QR codes are unchanged.
+- **A web, not a series** (Jason, 12-09): the five pictures, each with the studies behind it; then the walk up close
+  (studies 1 to 4, the city, permission, the climate); then every study in the order it came, as a short list. The
+  ranked findings and the long list of questions came off the front door; each still lives on its study's page.
+- **Left out:** the earlier transit model is just "an earlier model of the region's transit". Jason, 12-10: "I did
+  this on my own initiative. They didn't ask for this ... We can leave them out of it!"
 
 ## Data
 

@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* The short version of Unsprawled, for someone who has never seen the studies. One idea per picture; every number is
+/* The short version of Unsprawled, for someone who has never seen the studies. One idea per picture, told as a talk: the
+   origin in Jason's words, then each picture as a reveal (drafted from Gemini Carbon and Argon runs, 2026-12-10,
+   claude-memory experiments/ted-pass/, every number checked against the site); every number is
    people out of 100, minutes of walking or dollars a year. Waffles from needs.json, maps from five_pictures.py. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--blue:light-dark(#1757ac,#84b9f3);--yes:light-dark(#3f8f2f,#6aa34a);--yes2:light-dark(#93c86e,#2f6e24);--no:light-dark(#dfe3e8,#2c3138)}
 *{box-sizing:border-box}
@@ -38,6 +40,8 @@ p{margin:0 0 12px;max-width:36em}
 .key{font-size:14px;color:var(--mute);display:flex;gap:6px 18px;flex-wrap:wrap}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .key b{display:inline-block;width:12px;height:12px;border-radius:2px}
+.say{font-size:clamp(24px,3.6vw,32px);font-weight:800;letter-spacing:-.015em;line-height:1.15;margin:18px 0 18px;text-wrap:balance}
+.open{padding-top:clamp(28px,5vw,48px)}
 .big{font-size:clamp(56px,11vw,96px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:14px 0 6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 0}
 .two div{border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
@@ -60,51 +64,61 @@ p{margin:0 0 12px;max-width:36em}
 <p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · <a href="/">Jason Edelman</a> with Claude · December 2026</p>
 <h1>Could we live here without a car?</h1>
 <p class="lede">Hampton Roads, in five pictures.</p>
+<section class="open">
+<p>This began with a model of the region's transit. Its finding, in Jason Edelman's five words:</p>
+<p class="say">"Shorter trips not faster transit."</p>
+<p>He set out to measure what it would take to turn subdivisions into walkable neighborhoods: eleven studies, starting with the walk from a home to the nearest shop. By the ninth, the data pointed the other way: a faster bus, not a shorter trip.</p>
+<p>The question became his test: "Car free means no household needing one." Think of everything a week asks you to reach: groceries, a pharmacy, a doctor, work, a park, a library, a place of worship and a way out of town. Can you reach all eight on foot or by bus, at the hour each is used?</p>
+</section>
 
 <section id="1">
 <p class="n">1</p>
-<h2>Today, 4 in 100 of us can.</h2>
-<p>That's how many people in Hampton Roads can reach groceries, a pharmacy, a doctor, work, a park, a library, a place of worship and a way out of town, on foot or by bus. Buses every 15 minutes make it 12. The homes are too spread out for buses to fix.</p>
+<h2>Today 4 in 100 of us can live here without a car. Better buses alone make it 12.</h2>
+<p>Take the stops that exist today and run every bus route every 15 minutes.</p>
 <div class="waf" data-n="4" data-m="12" role="img" aria-label="12 of 100 squares filled: 4 who can today, 8 more with buses every 15 minutes"></div>
 <p class="cap"><span><b class="y"></b>can, today</span><span><b class="z"></b>with buses every 15 minutes</span><span><b></b>needs one</span></p>
+<p style="margin-top:16px">The homes are too spread out for buses to fix.</p>
 </section>
 
 <section id="2">
 <p class="n">2</p>
-<h2>So move closer together.</h2>
-<p>The same 1.1 million people, in buildings no taller than four floors, only on ground that's already built on and stays dry when the sea rises. The rest, nearly four Norfolks of land, goes back to orchard and marsh.</p>
+<h2>Living closer together gives nearly four Norfolks of land back to orchard and marsh.</h2>
+<p>Our largest workplaces are bases, shipyards, terminals and campuses that won't move. What if our homes did? Take the same 1.1 million people, in buildings no taller than four floors, only on ground that's already built on and stays dry in 2100.</p>
 <div class="maps">
 <figure><figcaption>Today</figcaption><picture><source srcset="map-today-dark.webp" media="(prefers-color-scheme: dark)"><img src="map-today-light.webp" width="1320" height="1080" alt="Map of Hampton Roads today: homes and shops spread across nearly all the land"></picture></figure>
 <figure><figcaption>Closer together</figcaption><picture><source srcset="map-after-dark.webp" media="(prefers-color-scheme: dark)"><img src="map-after-light.webp" width="1320" height="1080" alt="The same map with everyone in a few dense clusters and the rest of the built land turned to orchard and marsh"></picture></figure>
 </div>
 <p class="key"><span><b style="background:var(--ink)"></b>homes and shops</span><span><b style="background:var(--yes)"></b>given back</span><span><b style="background:var(--no)"></b>fields, woods, bases and port, as they are</span></p>
-<p style="margin-top:12px">Every home would be within half a mile of woods, orchard, marsh or open water.</p>
+<p style="margin-top:12px">We fit on 39 km² of today's 529 km² of built ground, and the other 516 km² goes back. Every home would be within half a mile of woods, orchard, marsh or open water. Nine in ten of us would move.</p>
 </section>
 
 <section id="3">
 <p class="n">3</p>
-<h2>Then 98 in 100 can.</h2>
-<p>Closer together, today's buses reach half of us. Add buses built for the new city, every 7&frac12; minutes, with rapid lines and one to the airport, and a grocery, a pharmacy and a small park near every home. Then it's 98.</p>
+<h2>Closer together, with buses built for it, 98 in 100 could live without a car.</h2>
+<p>Once we live closer together, run those same buses every 15 minutes. Half of us, 50 in 100, pass the test before laying a single new route.</p>
+<p>Then add a grocery, a pharmacy and a small park near every home, local buses every 7&frac12; minutes on every street, and rapid lines every 5 minutes, one of them from Norfolk International Airport to Norfolk's Amtrak station.</p>
 <div class="waf" data-n="50" data-m="98" role="img" aria-label="98 of 100 squares filled: 50 with today's routes, 48 more with buses built for the new city"></div>
 <p class="cap"><span><b class="y"></b>with today's buses</span><span><b class="z"></b>with buses built for it</span><span><b></b>needs one</span></p>
-<p style="margin-top:16px">That's Barcelona's promise: a frequent bus within 300 metres of 95 in 100 people. Hampton Roads today: none.</p>
+<p style="margin-top:16px">The median resident reaches 125,000 jobs within 45 minutes by bus. Barcelona promises a frequent bus within 300 metres of 95 in 100 people. Hampton Roads today: none.</p>
+<p class="say">Shorter trips and faster transit. It took both.</p>
 </section>
 
 <section id="4">
 <p class="n">4</p>
-<h2>For a quarter of what a car costs.</h2>
+<h2>Those buses would cost a household a quarter of what a car does.</h2>
+<p>A bus on every street every 7&frac12; minutes sounds expensive. Put the price next to what we pay now: one car.</p>
 <div class="bars" role="img" aria-label="Two bars: one car, $6,500 a year; all those buses, $1,660 a household a year, a quarter as long">
 <div class="bar"><span>One car: $6,500 a year</span><i style="width:100%"></i></div>
 <div class="bar"><span>All those buses: $1,660 a household a year</span><i class="q" style="width:25.6%"></i></div>
 </div>
-<p>About $640 a person, paid through taxes and fares: close to what Seattle and Washington spend on transit today.</p>
+<p>About $640 a resident, paid through taxes and fares: close to what the Seattle area and Washington spend on transit today.</p>
 </section>
 
 <section id="5">
 <p class="n">5</p>
-<h2>Who keeps the money?</h2>
+<h2>Who keeps the $6,500 a car costs: landowners, or the people who live here?</h2>
 <p class="big">$6,500</p>
-<p>That's what a car costs a year. When a household needs one less, the money goes somewhere.</p>
+<p>When a household needs one car less, that $6,500 a year goes somewhere.</p>
 <div class="two">
 <div><h3>Land sold to the highest bidder</h3><p>It goes into rent.</p></div>
 <div><h3>Land held in a public trust</h3><p>Rent pays the land off once. Then the land is held for the people who live on it.</p></div>
@@ -112,7 +126,7 @@ p{margin:0 0 12px;max-width:36em}
 </section>
 
 <div class="end">
-<p>This is a model, not a plan. Who decides, and who gets to stay, is for the people who live here.</p>
+<p>This is a model, not a plan. Who keeps the $6,500, who decides, and who gets to stay is for the people who live here.</p>
 <p><a href="/upcycle-suburbs/unsprawl-hr/">The whole study, with every number and where it comes from</a> · <a href="/upcycle-suburbs/">All eleven studies</a></p>
 <p><b>Posters</b>, 11 by 17 inches, black only, for any copier: <a href="poster-11x17.pdf">all five on one sheet</a>, or one picture to a sheet: <a href="poster-1.pdf">1</a> · <a href="poster-2.pdf">2</a> · <a href="poster-3.pdf">3</a> · <a href="poster-4.pdf">4</a> · <a href="poster-5.pdf">5</a>. As images for sharing: <a href="poster-11x17.png">all five</a> · <a href="poster-1.png">1</a> · <a href="poster-2.png">2</a> · <a href="poster-3.png">3</a> · <a href="poster-4.png">4</a> · <a href="poster-5.png">5</a>.</p>
 <p class="src">Hampton Roads here is the 44 by 36 km around Norfolk, 1.14 million people. "Can live without a car": every one of those eight things within reach on foot or by bus at the hour it's used, as the whole study defines them. Buses: Hampton Roads Transit's timetable for November 2026, on the stops it has today; the buses built for the new city are drawn by the model and priced at Hampton Roads Transit's own cost per hour (2024): about $640 a resident and $1,660 a household a year, to run them, against $604 a resident in the Seattle area and $652 in Washington's (National Transit Database, 2024). 98 in 100 is 98.5%; off the bases, 99.9%. Barcelona's promise is the Nova Xarxa de Bus's, measured here as a bus every 10 minutes or better within 300 m, straight-line; on that measure Barcelona city itself scores 88%. Sea rise: NOAA's Intermediate-High curve for 2100, the one Virginia plans by. Car cost: what American households spent per vehicle in 2025 (Consumer Expenditure Surveys), $6,470.</p>
