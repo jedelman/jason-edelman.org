@@ -43,7 +43,8 @@ NAMES = {'grocery': 'groceries', 'pharmacy': 'a pharmacy', 'clinic': 'a clinic o
          'worship': 'a congregation', 'travel': 'an airport, station or intercity bus', 'park': 'a park or the country',
          'work': '25,000 jobs within 45 minutes'}
 STATES = [("today", "today", ""), ("today15", "today", "900"), ("unsprawled", "unsprawled", ""),
-          ("unsprawled15", "unsprawled", "900"), ("ten", "ten", ""), ("ten15", "ten", "900")]
+          ("unsprawled15", "unsprawled", "900"), ("ten", "ten", ""), ("ten15", "ten", "900"),
+          ("hundred15", "unsprawled", "900")]   # aim for 100: reach/hundred.py (a network and neighbourhood places built for it)
 
 
 def cells(f, pop, X, Y):

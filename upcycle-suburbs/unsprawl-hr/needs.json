@@ -250,6 +250,35 @@
     "grocery": 0.0229
    },
    "jobs45_median": 90663
+  },
+  "hundred15": {
+   "layout": "unsprawled",
+   "every15": true,
+   "people": 1138809,
+   "all": 0.985,
+   "cats": {
+    "met": 0.985,
+    "travel": 0.0002,
+    "one": 0.0109,
+    "more": 0.004
+   },
+   "all_park_only": 0.6058,
+   "need": {
+    "grocery": 1.0,
+    "pharmacy": 1.0,
+    "clinic": 1.0,
+    "library": 1.0,
+    "worship": 1.0,
+    "travel": 0.9959,
+    "work": 0.9852,
+    "park": 1.0
+   },
+   "only": {
+    "work": 0.0109,
+    "travel": 0.0002,
+    "park": 0.0
+   },
+   "jobs45_median": 124637
   }
  }
 }

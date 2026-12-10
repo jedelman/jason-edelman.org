@@ -10,7 +10,7 @@
 <style>
 /* The short version of Unsprawled, for someone who has never seen the studies. One idea per picture; every number is
    people out of 100, minutes of walking or dollars a year. Waffles from needs.json, maps from five_pictures.py. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--blue:light-dark(#1757ac,#84b9f3);--yes:light-dark(#3f8f2f,#6aa34a);--no:light-dark(#dfe3e8,#2c3138)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--blue:light-dark(#1757ac,#84b9f3);--yes:light-dark(#3f8f2f,#6aa34a);--yes2:light-dark(#93c86e,#2f6e24);--no:light-dark(#dfe3e8,#2c3138)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Public Sans",system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) 20px 64px}
@@ -25,10 +25,12 @@ p{margin:0 0 12px;max-width:36em}
 .waf{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;max-width:520px;margin:18px 0 6px}
 .waf i{aspect-ratio:1;border-radius:2px;background:var(--no);display:block}
 .waf i.y{background:var(--yes)}
+.waf i.z{background:var(--yes2)}
 .cap{font-size:14px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap;margin:0}
 .cap span{display:inline-flex;align-items:center;gap:6px}
 .cap b{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--no)}
 .cap b.y{background:var(--yes)}
+.cap b.z{background:var(--yes2)}
 .maps{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 8px}
 .maps figure{margin:0}
 .maps figcaption{font-weight:800;font-size:17px;margin:0 0 6px}
@@ -82,10 +84,11 @@ p{margin:0 0 12px;max-width:36em}
 
 <section>
 <p class="n">4</p>
-<h2>Then 50 in 100 can.</h2>
-<p>With the same buses every 15 minutes, half of us could live without a car. Every home would be a ten-minute walk from woods, orchard, marsh or open water. Nearly four Norfolks of land would go back to nature.</p>
-<div class="waf" data-n="50" role="img" aria-label="50 of 100 squares filled"></div>
-<p class="cap"><span><b class="y"></b>can live without a car</span><span><b></b>needs one</span></p>
+<h2>Then 98 in 100 can.</h2>
+<p>With the same buses every 15 minutes, half of us could live without a car. Build buses for the new city as well: a grid every 7&frac12; minutes, rapid lines every 5, one of them to the airport. Put a grocery, a pharmacy and a small park near every home. Then it's 98. Nearly all the rest live on the bases. It takes about seven times the bus service we run today.</p>
+<div class="waf" data-n="50" data-m="98" role="img" aria-label="98 of 100 squares filled: 50 with today's routes, 48 more with buses built for the new city"></div>
+<p class="cap"><span><b class="y"></b>can, on today's routes</span><span><b class="z"></b>can, with buses built for it</span><span><b></b>needs one</span></p>
+<p style="margin-top:16px">Every home would be within half a mile of woods, orchard, marsh or open water. Nearly four Norfolks of land would go back to nature.</p>
 </section>
 
 <section>
@@ -102,13 +105,13 @@ p{margin:0 0 12px;max-width:36em}
 <div class="end">
 <p>This is a model, not a plan. Who decides, and who gets to stay, is for the people who live here.</p>
 <p><a href="/upcycle-suburbs/unsprawl-hr/">The whole study, with every number and where it comes from</a> · <a href="/upcycle-suburbs/">All eleven studies</a> · <a href="poster-11x17.pdf">This as a poster</a> (11 by 17 inches, black only, for any copier)</p>
-<p class="src">Hampton Roads here is the 44 by 36 km around Norfolk, 1.14 million people. "Can live without a car": every one of those eight things within reach on foot or by bus at the hour it's used, as the whole study defines them. Buses: Hampton Roads Transit's timetable for November 2026, on the stops it has today. Sea rise: NOAA's Intermediate-High curve for 2100, the one Virginia plans by. Car cost: what American households spent per vehicle in 2025 (Consumer Expenditure Surveys), $6,470.</p>
+<p class="src">Hampton Roads here is the 44 by 36 km around Norfolk, 1.14 million people. "Can live without a car": every one of those eight things within reach on foot or by bus at the hour it's used, as the whole study defines them. Buses: Hampton Roads Transit's timetable for November 2026, on the stops it has today; the buses built for the new city are drawn by the model, and about seven times is in hours of service. 98 in 100 is 98.5%; off the bases, 99.9%. Sea rise: NOAA's Intermediate-High curve for 2100, the one Virginia plans by. Car cost: what American households spent per vehicle in 2025 (Consumer Expenditure Surveys), $6,470.</p>
 </div>
 </main>
 <script>
 document.querySelectorAll(".waf").forEach(w => {
-  const n = +w.dataset.n;
-  w.innerHTML = Array.from({length: 100}, (_, i) => `<i${i < n ? ' class="y"' : ""}></i>`).join("");
+  const n = +w.dataset.n, m = +(w.dataset.m || n);
+  w.innerHTML = Array.from({length: 100}, (_, i) => `<i${i < n ? ' class="y"' : i < m ? ' class="z"' : ""}></i>`).join("");
 });
 </script>
 </body>

@@ -1117,6 +1117,68 @@ Rerun: `python3 data/scripts/five_pictures.py` (maps, ink maps and the QR, from 
 `data/poster/five-pictures.html`). The waffle numbers come from `unsprawl-hr/needs.json` and are typed into both pages,
 so a model rerun means checking them by hand.
 
+## Aim for 100: buses and places built for the new city (2026-12-10, `data/reach/hundred.py`)
+
+Jason, on seeing 50 in 100 on the five-picture page: "Wait, this whole thing only gets us to 50%? I thought we were
+aiming at 100", then "Let's do 100. We can run an airport BRT or LR easily with the new layout".
+
+The 50% (`unsprawled15` in `needs.json`) changes only where people live: today's HRT routes every 15 minutes, needs on
+ground given back moved to the nearest square of the new city. `hundred.py` keeps that layout and today's routes, and
+adds four things, each a stated rule (its docstring has them in full): a local bus grid through every piece of the new
+city, every 7.5 minutes, 5:30 to 23:30, every day; rapid lines every 5 minutes on a minimum spanning tree of
+people-weighted nodes, with detour shortcuts and an airport line from Norfolk International to Norfolk's Amtrak station
+(8.9 km, about 17 minutes); neighbourhood places put one at a time where each reaches the most people still short; and
+one-hectare pocket parks where homes are more than a ten-minute walk (618 m) from a park or the country.
+
+**Result (`hundred15` in `needs.json`): 98.5% of the frame's 1.14 million residents pass every need.** Groceries, a
+pharmacy, a clinic, a library, a congregation and a park reach 100% (to four places). Median jobs within 45 minutes:
+124,637, against 68,398 with today's routes alone on the same map.
+
+- **Added:** 188 local lines (about 308 km of street), 17 rapid lines (about 136 km, counted once where lines share
+  a corridor), 21 feeders; 43 groceries and 52 pharmacies (first run), then 20 libraries, 5 clinics and 9 congregations
+  where the first run left people short; 72 pocket parks of a hectare, on squares where 7,306 people live (93,148
+  people were short of a park before them).
+- **Who's left:** 17,081 people. 16,226 of them live on military land (Naval Station Norfolk, Fort Story, Dam Neck):
+  the model doesn't move bases, and LODES leaves out military jobs, so base residents look short of work they can walk
+  to. 27,500 people live on base in the frame. **Off the bases, 99.92% pass.** The other 855 are two 400 m cells in
+  western Portsmouth (block groups in county 740 tract 213101), 61 to 80 minutes from the airport and within 45 minutes
+  of 18,000 to 19,600 jobs.
+- **Today's routes still matter:** the new network alone (`hundred_newonly.cfg.json`) passes 90.7%, short mostly of work
+  and the trip out of town, which today's routes reach where they stay put (bases, shipyards, port, the Peninsula's
+  airport and stations).
+- **What it costs:** weekday hours of service counted from the timetables: HRT today 1,829; HRT with every route every
+  15 minutes 5,820; the new network 7,066. Together 12,886, seven times today. A year (255 weekdays, 52 Saturdays, 58
+  Sundays and holidays; Saturday and Sunday from the same feed): 597,099 hours today, 4.53 million in this run. At HRT's
+  $126.98 per bus vehicle revenue hour (its balanced scorecard, FY23, gohrt.com, January 2024; the NTD profile refused
+  automated fetches), that's $75.8 million a year today and $575.0 million here: $499 million more, $438 a resident, the
+  yearly cost of 77,000 cars at $6,470, about one for every six of the frame's 442,000 households. Timetable hours leave
+  out deadhead and layover, so the cost is if anything low; rail costs more an hour than bus.
+- **How it got there (versions, every need):** a grid and 2,000-person rapid squares every 10 minutes 88.2%; plus feeders
+  and rapid every 5 minutes 91.5%; corridors as a shortest-path tree 97.5%; a minimum spanning tree with the three hubs
+  merged 90.3% (nothing joined downtown to the airport, so 7.4% missed the trip out of town); plus detour shortcuts
+  96.9%; plus the airport line, first run 97.0%; second run (more places) 98.45%; local every 7.5 minutes 98.5%, which
+  also reaches south Virginia Beach's airport trip under an hour.
+
+Pages: the Unsprawled page's needs section has a fifth waffle, "Built for it", and a new section, "Aim for 100", with the
+network map (`unsprawl-hr/hundred-{light,dark}.webp`, `data/scripts/hundred_map.py`). The five-picture page's step 4 and
+the poster now read 98 in 100, the 50 on today's routes and the 48 more with buses built for it shown apart. Also
+changed: "a ten-minute walk" from the country is "half a mile" on the five-picture page, the poster, the Unsprawled
+headline and the front door, because the model's test is 804.7 m as the crow flies, about 13 minutes at the needs
+measure's pace.
+
+Rerun:
+```
+cd upcycle-suburbs/data
+python3 -I reach/hundred.py prep 1
+FREQ=900 python3 -I reach/reach.py output/reach_u/hundred.cfg.json output/reach_u/hundred15_p1.json 4
+python3 -I reach/hundred.py prep 2
+FREQ=900 python3 -I reach/reach.py output/reach_u/hundred.cfg.json output/reach_u/hundred15.json 4
+python3 -I reach/hundred.py score
+python3 -I reach/unsprawled.py score        # -> ../unsprawl-hr/needs.json, state hundred15
+cd .. && python3 data/scripts/hundred_map.py
+```
+The new-network-only run is the same config with `feeds` cut to `new`, saved as `hundred_newonly.cfg.json`, run to `hundred15_newonly.json` and scored with `hundred.py score output/reach_u/hundred15_newonly.json`. Each reach run takes about 30 seconds on 4 cores; the synthetic feed (`gtfs_hundred/`, 14 MB) is rebuilt by `prep` and not committed. The five-picture page's and poster's waffle numbers are typed by hand.
+
 ## Data
 
 ```
