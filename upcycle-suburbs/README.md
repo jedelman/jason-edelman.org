@@ -1146,13 +1146,45 @@ pharmacy, a clinic, a library, a congregation and a park reach 100% (to four pla
 - **Today's routes still matter:** the new network alone (`hundred_newonly.cfg.json`) passes 90.7%, short mostly of work
   and the trip out of town, which today's routes reach where they stay put (bases, shipyards, port, the Peninsula's
   airport and stations).
-- **What it costs:** weekday hours of service counted from the timetables: HRT today 1,829; HRT with every route every
-  15 minutes 5,820; the new network 7,066. Together 12,886, seven times today. A year (255 weekdays, 52 Saturdays, 58
-  Sundays and holidays; Saturday and Sunday from the same feed): 597,099 hours today, 4.53 million in this run. At HRT's
-  $126.98 per bus vehicle revenue hour (its balanced scorecard, FY23, gohrt.com, January 2024; the NTD profile refused
-  automated fetches), that's $75.8 million a year today and $575.0 million here: $499 million more, $438 a resident, the
-  yearly cost of 77,000 cars at $6,470, about one for every six of the frame's 442,000 households. Timetable hours leave
-  out deadhead and layover, so the cost is if anything low; rail costs more an hour than bus.
+- **What it costs** (Jason, 12-10: "Today's bus network is an underfunded joke, let's not even compare. Just assume the
+  new bus service - how does that cost per person compare to other major metros? And expandion will lower unit costs
+  significantly since the existing network is basically a specialized service for people that can't drive"). Weekday
+  timetable hours: HRT's routes at every 15 minutes 5,820, the new network 7,066. A year (255 weekdays, 52 Saturdays, 58
+  Sundays and holidays): 4.53 million timetable hours. Timetables leave out layovers, so they're scaled by 1.288, HRT's
+  2024 NTD bus revenue hours (769,031) over its own timetable year (597,099): **5.83 million revenue hours, $732 million
+  a year at HRT's NTD 2024 bus cost of $125.58 an hour, $643 a resident, $1,657 a household.** The new network alone
+  (90.7%): 3.32 million hours, $417 million, $366 a resident. Rapid lines run as light rail at the Tide's $492.71 an hour
+  would add about $347 million. At New York City Transit's bus cost per hour ($293) it would be about $1,500 a resident.
+  An earlier draft of this section used unscaled timetable hours and HRT's FY23 scorecard rate ($126.98): $575 million.
+  That understated it.
+- **Against other metros** (NTD report year 2024, dataset `ekg5-frzt` on data.transportation.gov, summed by each
+  agency's primary urbanized area; fixed routes: every mode but demand response, demand taxi, vanpool and publicos):
+
+  | Urbanized area | Fixed-route $ a resident | Revenue hours a resident | Trips a resident |
+  |---|---|---|---|
+  | New York–Jersey City–Newark | 1,013 | 2.85 | 184 |
+  | San Francisco–Oakland | 889 | 2.45 | 80 |
+  | Washington | 652 | 2.20 | 59 |
+  | **Aim for 100 (this run)** | **643** | **5.12** | not modelled |
+  | Seattle–Tacoma | 604 | 1.63 | 47 |
+  | Boston | 474 | 1.33 | 59 |
+  | Baltimore | 409 | 1.27 | 29 |
+  | Chicago | 372 | 1.49 | 42 |
+  | **New network alone** | **366** | **2.92** | not modelled |
+  | Portland | 357 | 1.36 | 35 |
+  | Denver | 303 | 1.09 | 24 |
+  | Los Angeles | 296 | 1.14 | 34 |
+  | Philadelphia | 292 | 1.20 | 38 |
+  | Virginia Beach–Norfolk, today | 79 | 0.57 | 5.7 |
+
+  The run's residents are the frame's 1.14 million; the urbanized areas use their 2020 populations.
+- **Unit costs and scale.** Across the 589 bus systems (mode MB) running over 20,000 revenue hours in 2024, cost per
+  hour rises with size: an elasticity of +0.15, medians of $114 (20,000–100,000 hours), $141, $163, $178 and $255 (the
+  eight over 3 million). Riders per hour rise faster: medians of 9.5, 13.8, 16.1, 19.7 and 33.2. HRT: $125.58 an hour,
+  9.3 riders an hour, $13.58 a trip; Chicago Transit Authority's buses: $198, 33.2, $5.96; New York City Transit's: $293,
+  54.8, $5.36. Bigger systems sit in costlier cities, so this shows size doesn't bring the hour's cost down, not what
+  scaling HRT would do. Jason's point holds for cost per trip, not per hour: at 21 riders an hour this run would match
+  CTA's $5.96 a trip, about 123 million trips a year, 108 a resident.
 - **How it got there (versions, every need):** a grid and 2,000-person rapid squares every 10 minutes 88.2%; plus feeders
   and rapid every 5 minutes 91.5%; corridors as a shortest-path tree 97.5%; a minimum spanning tree with the three hubs
   merged 90.3% (nothing joined downtown to the airport, so 7.4% missed the trip out of town); plus detour shortcuts
