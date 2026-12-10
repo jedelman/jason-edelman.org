@@ -1121,6 +1121,19 @@ if we could wheatpaste this all over town."
   the page at that picture, plus PNGs of all six sheets for sharing online. The combined sheet (`poster-11x17`) keeps
   all five. The copy says "a quarter of a car", not "never have to drive": "never" would be 98.5%.
 
+- **Told as a talk (2026-12-10).** Jason: "Next up is a Gemini pass (Carbon?) for flow. I want this to feel like a TED
+  talk", then "You have my words! Let's tell the story of why we were looking for this model in the first place. And I'll
+  trust you to choose the best of each generation for each paragraph." Gemini Carbon (twice) and Argon (once) drafted
+  the words around the five fixed pictures from a fact sheet of published lines; every draft was checked for numbers,
+  names and places outside the sheet, first person outside Jason's quotes, and invented causal joins. The page now opens
+  with the origin in Jason's words (a transit model built for a meeting with local transit advocates; "Shorter trips
+  not faster transit."; eleven studies; the ninth pointing to a faster bus; his test, "Car free means no household
+  needing one."), takes each picture as a reveal, and calls back at picture 3: "Shorter trips and faster transit. It
+  took both." (that line is mine, not his). Paragraph by paragraph it takes Argon's flow, Carbon's "What if our homes
+  did?", the live page's Barcelona line, and corrections where the drafts claimed what "most of us think" or turned the
+  median resident into "you". Briefs, runs and checks: claude-memory `experiments/ted-pass/`. The posters keep their
+  own text.
+
 Rerun: `python3 data/scripts/five_pictures.py` (maps, ink maps and the QR, from `unsprawl-hr/unsprawl.json`; needs
 `segno`). The single sheets' QR codes are `data/poster/qr-1.svg` to `qr-5.svg` (segno, error M, border 0, a viewBox
 added). Then `NODE_PATH=$(npm root -g) node data/scripts/poster_pdf.mjs` renders every sheet to PDF and PNG, from
