@@ -946,6 +946,37 @@ What it shows, a year, 2022 dollars:
 - After the last bond is repaid (about 2084), household spending is $673M a year more than today, if the charge ends.
 - Pay is held at today's in every state; the stewards' pay from street money freed is $27M a year.
 
+Why the shift is small next to the federal money (2026-12-10, after Jason: "Flabbergasted. How?"). BEA CAINC4 and
+CAINC5N, 2022, pay by place of work:
+
+| | Federal share of pay earned there | Government share | Transfers, share of personal income |
+|---|---|---|---|
+| Norfolk | 34.4% | 43.3% | 26.6% |
+| Portsmouth | 52.4% | 59.5% | 32.6% |
+| Hampton | 39.3% | 49.0% | 28.9% |
+| Arlington | 22.2% | 26.4% | 5.9% |
+| Richmond | 5.6% | 23.2% | 18.0% |
+| Chesapeake | 3.1% | 16.0% | 19.8% |
+| Virginia | 11.1% | 21.3% | 16.8% |
+
+- $15.23B of pay is earned in Norfolk, more than its residents' whole personal income ($11.13B). $5.23B of it is
+  federal civilian and military pay; $3.26B more comes as federal contracts performed in the city (USAspending).
+- The move touches two lines of the household budget: car spending, about $977M a year (8.8% of personal income),
+  and the land rent under homes, about $413M (3.7%). Both are estimates. Pay, jobs and federal money are held fixed,
+  so by construction the shift can't be large against the whole.
+- Personal income is a broad measure: it counts Medicare and Medicaid paid to providers, employers' insurance and
+  pension contributions, and the rent owners would pay themselves. Shares of it run small.
+- Per household the shift isn't small: about $2,200 a year from cars, and about $4,400 of land rent a year (estimated)
+  that nobody collects once the bonds are repaid. Together that's about a third of a restaurant job's $20,800.
+- **A flaw in the loop.** The after states count the car saving for Norfolk's households after the move (124,760, up
+  32% from 94,457), but hold personal income at today's. The people moving in bring their pay with them: at the city's
+  average that's a few billion dollars more on Norfolk's books, larger than the car and land effects, and lost from
+  Chesapeake, Suffolk and Newport News. Regionally it nets out. Against today's income the shifts are 2.5% (cars),
+  1.6% (the fund's spending gain) and 6.0% (after the bonds); against income scaled to the new population, about 1.9%,
+  1.2% and 4.6%. The fix is to draw the loop for the whole region, where the same people stay.
+- The climate fund's whole need for Norfolk ($8.59B, present value) is about one year of federal pay earned in Norfolk
+  plus federal contracts there ($8.49B).
+
 ## Data
 
 ```
