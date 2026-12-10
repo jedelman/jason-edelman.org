@@ -643,6 +643,49 @@ holds the seven rules; the first version is its `barcelona=True` variant, and re
   mapped parking lots (0.47 sq mi) on the new city's squares; 37,478 LODES jobs on ground given back. The model doesn't
   turn offices into homes: offices on the new city's squares keep their jobs, and those on ground given back move.
   Data `unsprawl-hr/ledger.json`; the page draws it as an alluvial in square miles.
+- **Norfolk's ground, kind by kind** (2026-12-09). Jason first asked for "two waffle charts connected by a Sankey diagram
+  ... each waffle chart would be a typical block ... It's an isometric view"; then "these guys should be arranged
+  vertically"; then "show expansion and contraction per category - so not Sankey but something else. Connect the four
+  corners of the same category to show the change in area with a volume." So: the ledger's square miles on two plates,
+  today above and Unsprawled below. Each kind of ground is a square on each plate, its area in proportion to its square
+  miles, both centred in the kind's own slot, and a glass frustum joins the four corners of one to the four corners of
+  the other, flaring where that ground grows and narrowing where it shrinks. Ten kinds: public green (the marsh is part of it, broken out only on the Unsprawled plate: Jason, "roll Marsh into
+  green space but break it out only on the bottom, rather than having a zero column on the first"), private green
+  (Jason: "combine orchards with yards into a single 'green space' header. The only split that's relevant for this is
+  public vs private"), five kinds of building ground (Jason: "do the same with New City, Houses, and Other
+  Roofs - split by use. Single Family, Mixed Use, Commerical, and Other Residential"; the fifth, civic and industry,
+  holds the bases, port, schools and churches, which fit none of his four), roads and streets (new city streets join
+  roads), parking, sidewalks and driveways. In square miles, today to Unsprawled: public green 18.2 to 41.6 (5.8 of it marsh), private green 15.3 to 2.2;
+  single family 3.2 to 0.1, other residential 0.9 to 3.1, mixed use under 0.1 to 0.4, commercial 1.0 to 0.4, civic and
+  industry 2.2 to 1.4; 5.7 to 2.2, 5.8 to 3.4, 2.9 to 0.4. Building ground by use is the ledger's `roofs_by_use_km2`
+  (each building takes the assessor's use of its parcel) plus, Unsprawled, `blocks_by_class_km2`: the new city's blocks
+  split by the model's class for the square, homes or homes with shops. Those are whole blocks, courtyards included,
+  because the model draws no buildings, so they overstate the new city's roofs. The model marks a square mixed only
+  where shops land on it, so 88% of the new city's blocks are homes alone. Labels and the table add acres per 1,000
+  residents (Jason asked for "square miles and acres per capita"; per 1,000 is the park-standards unit and reads as 49
+  rather than 0.049), over the ledger's `people`: the model's residents on Norfolk's squares, 240,357 today and 312,644
+  Unsprawled. Labels sit in one row along each plate's edge, in the kinds' order, spread by measured text width just
+  enough not to overlap, so no leader crosses another. Who owns the green is the ledger's
+  `unpaved_public_km2` (the assessor's property class; see `unsprawl_ledger.py`); 4.4 sq mi of today's public green is
+  federal, mostly the bases, closed to the public. The orchard is counted as public: the model gives that ground back
+  without saying to whom, so that is an assumption, not a finding. The new city's blocks and streets (4.0) take less ground than
+  house roofs do today (4.1). Drawn axonometric (turned 16 degrees, looking down at 36) from `ledger.json` alone. A
+  typical block couldn't show this: in this model most blocks don't grow denser, they become orchard and the city
+  gathers on a few.
+- **Live, work and play by floor area** (2026-12-09, `data/scripts/unsprawl_mix.py` → `data/output/norfolk_mix.json`;
+  not on the page yet). Jason: "debug the model and figure out why we have so much less commercial - what distribution
+  do we have vs what distribution are we aiming for? ... I'm still using Cushman and Wakefield's Disrupting the Urban
+  Doom Loop as a model." The report's WalkUP optimum is 31.8% live, 42.0% work (90% band 23.8-61.7), 26.2% play, by
+  inventory square feet; downtowns 15.9 / 69.7 / 14.5; bedroom communities 80-90% residential. By the assessor's floor
+  area (civic left out; work/play mapping ours): Norfolk today 70 / 21 / 9; the ground the model gives back 88 / 7 / 5,
+  bedroom-community range; the ground it keeps (industry, port, bases) 21 / 67 / 12. The new city, if every resident
+  and job kept today's space, is 88% living (12% work and play): the model moves 72,000 more people into Norfolk but
+  only the work that stood on the ground it gives back, 0.22 jobs a resident against 0.29 on that ground today. Even
+  every LODES job in the region moved into the new city gives 77% living. Commercial ground falls in the figure for a
+  further reason: `unsprawl.py` marks a new-city square mixed only by its shops and never by the jobs rule 7 moves into
+  it, so moved work has no ground of its own. At the report's mix, a square at the model's density holds about 91
+  residents and 300 jobs; the new city's jobs would fill about 214 of Norfolk's 1,036 new-city squares that way.
+
 - **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
   floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
   `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its
@@ -740,6 +783,320 @@ already carries it, everywhere compared.
   (`fetch_dest.py`, resumable); CBP 2022 county file; 2022 county boundaries. To rerun from `data/`:
   `python3 -I reach/reach.py reach/cities/<city>.json output/reach_<city>.json`, then
   `python3 -I reach/score.py output/reach_*.json`; for the page, `python3 -I reach/page.py` (writes `../reach/reach.json`).
+
+## Who the rearrangement pays: households, firms, government, the world (2026-12-09, no page yet)
+
+Jason asked for a circular flow with "households as one node, firms as another, and government as the third", with
+households split into "renters, landlords, and homeowners", and tested against his hypothesis: "an urban land trust -
+housing as a limited equity cooperative public utility that you can buy shares in - would be a better and more secure
+payoff for MOST people, including landlords, than the current housing market. The biggest loser, I think, is private
+equity." The rest of the world is the fourth node, because the car dollar's problem is that it leaves.
+
+- **Scripts:** `data/scripts/fetch_flows.py` (sources into `data/raw/flows/`, not committed) and
+  `data/scripts/unsprawl_flows.py` (writes `data/output/flows.json`). Every assumption is in its `ASSUME` table.
+- **Owner names are never written.** The assessor's owner field is reduced to a type at fetch time (individual, trust,
+  business entity, nonprofit, public, bank, named single-family rental operator), and ownership concentration is
+  computed there, without names.
+- **The loop today, seven cities, 2022 (measured unless marked):** personal income $82.8B. Federal money in: pay $14.8B,
+  transfers $18.3B, contracts $14.0B, aid to the cities $0.9B, $48.1B in all, against $13.8B out in income tax and
+  social insurance. Read plainly, the federal government puts in about 41% of personal income more than it takes out
+  here, though contracts are revenue, not pay, and part of it leaves for suppliers elsewhere. Private pay to residents
+  $35.7B; $6.4B of the region's pay goes to people living outside it. Household spending is estimated at $66.0B (the
+  nation's 2022 ratio of consumption to personal income, 0.80); rent $4.0B and owners' costs $7.3B are part of it.
+  Cars: 1.06 million household vehicles, about $6.8B a year at what households spend per car (CEX).
+- **The household dollar** (CBP 2022 over BEA consumption 2022, the nation): eating out supports 11.6 local jobs and 27.5
+  cents of pay per dollar; cars 2.6 jobs and 13.1 cents.
+- **The car saving:** the car study's two slopes at Unsprawled's density and jobs reach give 0.343 fewer cars a
+  household (90% interval 0.12 to 0.56), $2,222 a year. Unsprawled's density is far outside the sample the slopes come
+  from, so this is an extrapolation. Over the frame's 442,000 households, $0.98B a year: about 2,500 car jobs lost, and
+  about 11,400 jobs if it were spent the way people eat out.
+- **The ground given back (Norfolk, measured):** 79% of Norfolk's homes and 82% of their assessed value ($19.0B of
+  $23.1B) stand on ground the model gives back. Of that, $13.8B is buildings, 60% of all housing value. Half those homes
+  were built by 1957 (a quarter by 1944, three quarters by 1984). Business entities hold 37% of home value on the new city's ground
+  and 18% on ground given back. 81% of small landlords' two-to-four-unit homes and 65% of entities' apartments are on
+  ground given back. Apartment ownership: the largest 20 owner names hold 26% of units. The assessor can't say which
+  entities are private equity. A single-asset LLC hides its owner.
+- **Buildings are left behind in every path.** If everyone moved at once, $13.8B of Norfolk's housing would be
+  abandoned, $201,600 per household, and no way of holding land changes that total; it only decides who bears it. If
+  the move follows the buildings' own lives, most of it is wear that happens anyway. So the paths below are after the
+  move, buildings left aside.
+- **Three ways to hold the land (Norfolk, wealth per household or rental unit; a yearly sum counts at the net rental
+  yield, 6.7%):**
+
+  | | market | buyout | trust (cap at the public's cost of capital) | trust (cap at the market's yield) |
+  |---|---|---|---|---|
+  | renter | $0 | -$54,000 | +$107,000 | +$33,000 |
+  | owner, home on ground given back | -$70,000 | -$54,000 | +$33,000 | +$33,000 |
+  | owner, home on the new city's ground | +$312,000 | +$257,000 | +$33,000 | +$33,000 |
+  | landlord, per unit on ground given back | -$70,000 | $0 | -$74,000 | $0 |
+  | landlord, per unit on the new city's ground | +$312,000 | +$312,000 | -$74,000 | $0 |
+
+  Market: what households save on cars is bid into the new city's rents and land (spatial equilibrium, all of it by
+  default), and the location rent of the ground given back moves there too. Homes hold half of the new city's land in
+  Norfolk; shops, offices, vacant lots and other uses hold the rest. Buyout: the public buys the ground given back at its
+  land value ($5.1B in Norfolk, 30-year bonds at the 30-year Treasury rate, $3,700 per household a year), paid by the
+  same households. Trust: every owner swaps property for shares at assessed value; homes are charged at cost; the car
+  saving stays with whoever lives there. The cap on the shares' return is a dial: at the public's cost of capital (the
+  real 30-year Treasury yield, 3.2%) renters gain what landlords give up; at the market's net yield nobody gives
+  anything up.
+- **House prices and their risk:** the FHFA index for the Virginia Beach-Norfolk metro rose 1.1% a year after inflation
+  from 1976 to 2026. Its worst fall was 29% after inflation, from 2006 to 2013, and in 2026 it is still 4% below the
+  2006 peak after inflation. In dollars it fell 19% and took until 2021 to come back. With 20% down, that fall took 97%
+  of an owner's equity; 73% of the seven cities' owners have a mortgage.
+- **Government:** the seven cities spent $244M maintaining streets in 2022, and the state's categorical aid for public
+  works was $198M of their funding (as I read it, mostly VDOT's street maintenance payments). In Norfolk 62% of road pavement goes (86%
+  outside industry, the port and the bases), which frees $151M to $210M a year. At local landscaping pay ($44,100) plus
+  30% for benefits and tools, that is 2,600 to 3,700 stewards for the 127,500 acres given back, 35 to 48 acres each.
+  The seven cities spent $153M on parks and recreation. Most of the street money is the state's, so it pays for
+  stewards only if the state moves its money with the lanes. The car tax falls by up to $78M a year.
+
+### Landlords as trustees: one 27.5-year term (2026-12-09)
+
+Jason: "What we want to do is turn landlords into trustees. They can own the property, just not in perpetuity.
+Property depreciates, and we should move capital at the rate of depreciation. Choosing to relocate is something we want
+to reward, but we don't want to sign up to rescue a whole class of landlords from depreciation. It should be a voluntary
+exit, not a backstop for a capital class that doesn't survive climate change. We also want to insulate the community
+both from speculation and climate risk. That's why we should prioritize putting the best land in trust well in advance
+of a climate emergency." And: "Buildings are on a 27.5 year depreciation schedule so that should be our transition
+period."
+
+The rules as the model reads them (`trustee` in `flows.json`; the term and its start year are in `ASSUME`):
+- **Land and buildings split where the tax code splits them.** Buildings wear out and are recovered over 27.5 years
+  (IRS Publication 527); land isn't depreciated "because land generally doesn't wear out, become obsolete, or get used
+  up." Buildings stay with their owners, as trustees; land goes into trust.
+- **One term for everyone, 2027 to mid-2054.** Today the clock restarts with each sale, because each buyer depreciates
+  their own cost. Trustees are paid like a regulated utility: depreciation plus a capped return on the balance not yet
+  recovered. At the end the balance is zero and the building passes to the trust, owing nothing.
+- **The best land first:** the trust buys the new city's land now, before the plan is priced in.
+- **Leaving is rewarded; the water isn't insured.** An owner on ground given back can leave in any year for trust shares
+  worth what hasn't worn out: the building's balance, falling to zero over the term, plus the land at farmland value.
+  The swap variant adds the land's location value on the same falling schedule, because that value reappears on the
+  new city's ground, which the trust holds.
+
+Norfolk, measured:
+- The new city's land costs $1.30B today (every use; some of it is already public). If it stays private, the move
+  makes it worth $10.56B. On 30-year bonds it costs $88M a year, $708 per household after the move.
+- Depreciation on the buildings of the ground given back is $502M a year over the term: 2,645 homes a year, $190,000
+  per home moved. Whether that pays for a new home depends on construction cost, which isn't measured here.
+- The years after the term are worth 17% of a property's value at the market's net yield (6.7%) and 42% at the
+  public's real cost of capital (3.2%), if values hold in real terms. A landlord sells them cheap; the public values
+  them dear.
+- Trustees capped at the market's net yield keep exactly today's value. Capped at the public's cost of capital they
+  keep 71% of their buildings' value.
+- An owner on ground given back, if rents hold: staying the whole term is worth 83% of today's value. Leaving in the
+  first year with the building's balance and farmland is worth 73%, so staying wins; with the swap it is worth 100%,
+  so leaving wins. Rents on flood ground won't all hold, which makes staying worth less than 83% there.
+- If owners leave evenly over the term, the offers cost the trust (at the public's real rate) $5.3B with the building's
+  balance, or $7.3B with the swap: $1.9B more, against the $5.1B of location value that reappears on the trust's
+  ground. Ground below the 2100 line: 12,095 homes, $3.6B; the swap there costs $0.4B more than the balance.
+- Paying a building off in 27.5 years costs more a year than a market return forever. Straight-line, the first year's
+  capital charge is 9.4% of a home's value, against 6.7% at market; levelized, 7.7%. The car saving is 1.6% of value,
+  so with levelized charges a renter in the new city comes out ahead from the first year, and from mid-2054 pays no
+  charge for the building at all. Straight-line, the first tenants pay more than they save.
+
+### The climate fund: equity swaps, bond-capitalized (2026-12-09)
+
+Jason: "Yes, exactly. Equity swaps are the move. I would consider this a climate fund, and it can be bond capitalized -
+a generational fund to transition to a sustainable city. The window can close by fund allocation - it's not going to
+last forever. Trustee charges should be amortized but only if it's an equity swap."
+
+How the model reads it (`climate_fund` in `flows.json`):
+- **Uses:** the new city's land first, then equity swaps on all ground given back, below the 2100 line too: the
+  building's balance and the land's location value, both falling to zero over the term, plus the land at farmland
+  value. A swap happens when a household moves, and moves are paced by new homes (2,645 a year in Norfolk), so the
+  order is a queue, not a race.
+- **Amortized trustee charges for swappers only.** An owner who swaps is paid back the building's balance like a
+  mortgage, 8.1% of its value a year over the term at the market's return. An owner who doesn't swap stays under
+  ordinary rules and carries their own depreciation and risk.
+- **Source:** a ground charge on the trust's ground, paid by every household there as they arrive. The car saving is
+  never charged. Bonds are issued as swaps come in, through mid-2054, each for 30 years, so the charge runs until about
+  2084 and then ends.
+
+Norfolk, present values at the public's real rate:
+- The fund needs $8.6B: $1.3B for the new city's land, $5.9B for swaps on the orchard ground and $1.4B below the 2100
+  line. Taking the ground below the 2100 line first (done by mid-2031) costs $0.24B more than first come.
+- Repaying it takes a level charge of $4,160 a year per household on the trust's ground. That is 11% more than the land
+  rent the market would charge there ($7.8B over the same years), but residents keep the car saving, which the market
+  would also take. Against the market's whole take ($12.4B), the fund charges 70%, and the charge ends when the last
+  bond is repaid.
+- If the fund were smaller than the need, the window would close early, because the land comes first and early swaps
+  cost the most: at half the need it closes in 2032, at three quarters in 2037, at 90% in 2043.
+- If everyone swapped at once at today's value, it would cost $20.3B. That is why a swap comes with a move.
+
+The queue is first come (Jason: "Let's go first come first served - we know that's how it will work out anyway").
+Swaps come with moves, paced by new homes, from both grounds alike.
+
+### The loop, drawn (2026-12-09)
+
+`data/scripts/loop_figure.py` draws Norfolk's money loop from `loop_norfolk` in `flows.json` into
+`data/figures/loop.html`, a standalone page that stays off the site. Four states: today; after the move under the
+market; after the move under the climate fund, while the bonds are repaid; and after they are. Blue comes into Norfolk
+from outside, orange leaves it, grey goes round inside, green is the fund; paler lines are estimates. It is Norfolk
+alone, so "outside" includes the rest of the region.
+
+What it shows, a year, 2022 dollars:
+- Norfolk's residents earn 51% of the pay earned in Norfolk; the rest goes to people who live outside the city.
+- Today $849M a year leaves with car spending (vehicles, fuel and insurance made elsewhere) and $413M goes to whoever
+  holds the land under Norfolk's homes (estimates).
+- After the move, $241M a year stops leaving with cars, under either holding.
+- Under the market, landholders get $682M a year, $269M more than today: the car saving bid into the new city's land.
+  Household spending in Norfolk moves by $8M.
+- Under the climate fund, households pay $499M a year in ground charges, which repay the bonds; landholders get $17M,
+  on the ground that keeps its owners; household spending in Norfolk is $173M a year more than today.
+- After the last bond is repaid (about 2084), household spending is $673M a year more than today, if the charge ends.
+- Pay is held at today's in every state; the stewards' pay from street money freed is $27M a year.
+
+Why the shift is small next to the federal money (2026-12-10, after Jason: "Flabbergasted. How?"). BEA CAINC4 and
+CAINC5N, 2022, pay by place of work:
+
+| | Federal share of pay earned there | Government share | Transfers, share of personal income |
+|---|---|---|---|
+| Norfolk | 34.4% | 43.3% | 26.6% |
+| Portsmouth | 52.4% | 59.5% | 32.6% |
+| Hampton | 39.3% | 49.0% | 28.9% |
+| Arlington | 22.2% | 26.4% | 5.9% |
+| Richmond | 5.6% | 23.2% | 18.0% |
+| Chesapeake | 3.1% | 16.0% | 19.8% |
+| Virginia | 11.1% | 21.3% | 16.8% |
+
+- $15.23B of pay is earned in Norfolk, more than its residents' whole personal income ($11.13B). $5.23B of it is
+  federal civilian and military pay; $3.26B more comes as federal contracts performed in the city (USAspending).
+- The move touches two lines of the household budget: car spending, about $977M a year (8.8% of personal income),
+  and the land rent under homes, about $413M (3.7%). Both are estimates. Pay, jobs and federal money are held fixed,
+  so by construction the shift can't be large against the whole.
+- Personal income is a broad measure: it counts Medicare and Medicaid paid to providers, employers' insurance and
+  pension contributions, and the rent owners would pay themselves. Shares of it run small.
+- Per household the shift isn't small: about $2,200 a year from cars, and about $4,400 of land rent a year (estimated)
+  that nobody collects once the bonds are repaid. Together that's about a third of a restaurant job's $20,800.
+- **A flaw in the loop.** The after states count the car saving for Norfolk's households after the move (124,760, up
+  32% from 94,457), but hold personal income at today's. The people moving in bring their pay with them: at the city's
+  average that's a few billion dollars more on Norfolk's books, larger than the car and land effects, and lost from
+  Chesapeake, Suffolk and Newport News. Regionally it nets out. Against today's income the shifts are 2.5% (cars),
+  1.6% (the fund's spending gain) and 6.0% (after the bonds); against income scaled to the new population, about 1.9%,
+  1.2% and 4.6%. The fix is to draw the loop for the whole region, where the same people stay.
+- The climate fund's whole need for Norfolk ($8.59B, present value) is about one year of federal pay earned in Norfolk
+  plus federal contracts there ($8.49B).
+
+### The loop for the region (2026-12-10)
+
+Jason: "Yes" to drawing the loop region-wide. `loop_region` and `climate_fund_region` in `flows.json`;
+`python3 data/scripts/loop_figure.py` now draws the region into `data/figures/loop.html`, and
+`loop_figure.py norfolk` draws Norfolk alone into `loop-norfolk.html`, with its flaw stated on the page.
+
+- **Why the region:** the move happens inside the seven cities, so the same people stay and pay held at today's is
+  honest. The move reaches the model's frame, 442,000 of the seven cities' 577,000 households.
+- **Today is measured** as in the seven-city loop: BEA, IRS, USAspending, the Auditor of Public Accounts. The region's
+  residents earn 90% of the $62.9B of pay earned in the seven cities. Federal civilian and military pay is 24% of it
+  ($14.8B), and federal contracts add $14.0B.
+- **Land under homes is estimated** outside Norfolk: each city's homes valued at Norfolk's assessed value per household
+  scaled by its ACS owner values, and its land share at Norfolk's assessed share (26.6%) scaled by FHFA's county land
+  shares for 2022 (working paper 19-01, version 4.0: Norfolk 0.321, Virginia Beach 0.431, Chesapeake 0.385). Each city's
+  ground given back is the share of its frame residents who move; for Norfolk that's 85.0% of residents against 85.3%
+  of land measured. The new city's ground carries non-home land at Norfolk's ratio (2.0 times the homes' land). Region:
+  $44.8B of land under homes, $36.7B of it in the frame.
+- **A year, 2022 dollars, against today:** car spending leaving falls from $5.94B to $5.09B ($983M less spent on cars).
+  Under the market, landholders get $3.94B, $931M more, and household spending moves by +$52M. Under the climate fund,
+  households pay $2.82B in ground charges ($6,439 a household), landholders get $561M on ground the move doesn't reach,
+  and household spending is $612M higher. After the bonds, +$3.43B: about $7,840 a household on the trust's ground.
+  Against the region's $82.8B of personal income, those are 0.06%, 0.7% and 4.1%.
+- **The region's climate fund:** $48.0B present value: $8.1B for the new city's land and $39.9B of swaps. The fund is
+  74% of what the market would take. By city (frame households, ground given back, land under frame homes, new city's
+  land, swaps):
+
+| City | Households in frame | Given back | Land, frame | New city's land | Swaps |
+|---|---|---|---|---|---|
+| Virginia Beach | 174k | 85% | $20.1B | $6.07B | $18.4B |
+| Norfolk | 94k | 85% | $6.1B | $1.30B | $7.3B |
+| Chesapeake | 60k | 98% | $5.3B | $0.26B | $6.3B |
+| Hampton | 48k | 93% | $2.1B | $0.28B | $3.1B |
+| Portsmouth | 40k | 96% | $1.8B | $0.14B | $2.7B |
+| Newport News | 18k | 99% | $0.8B | $0.02B | $1.3B |
+| Suffolk | 8k | 100% | $0.5B | $0.00B | $0.8B |
+
+- The fund's need is about 1.7 years of federal pay earned in the seven cities plus federal contracts there ($28.8B a
+  year).
+- Still assumed: Norfolk's assessed values are 2025's and the flows 2022's; renter homes are valued as Norfolk's are;
+  the car saving is stretched past its data; pay is held at today's.
+
+### Against the resilience money already in play (2026-12-10)
+
+Jason: "let's compare this to existing Federal resilience budgets i.e. the sea wall." Sources below; the starred ones
+I re-read at the source on 2026-12-10, the rest come from a research pass with the URLs given.
+
+**Norfolk's Coastal Storm Risk Management project (the floodwall), with the Army Corps:**
+- Cost: $1.36B in the 2019 Chief's Report (October 2018 prices)*; $2.6B when Norfolk signed in 2023*; **$6.134B now,
+  "including a 43.5% contingency"** (Corps spokesman, Virginia Mercury, March 2026)*. The cost now exceeds what Congress
+  authorized (council minutes, 14 April 2026)*.
+- Shares: 65% federal, 35% Norfolk*, so Norfolk's share is "more than $2 billion"*. Norfolk is asking Congress to cut its
+  share of the increase to 10% (city presentation, April 2026); "so far without success" (Mercury, August 2026)*.
+- Federal money appropriated so far: $399,331,000 from the Bipartisan Infrastructure Law (city's project page)*.
+- What it protects: the waterfront "from the Campostella Bridge area to Lambert's Point, including Ghent, Freemason and
+  downtown" (WHRO, 2023)*, then barriers at Pretty Lake, the Lafayette River and Broad Creek (city page)*. It "leaves out
+  five historically Black neighborhoods across the river" (WHRO, 2025)*: Berkley, Campostella, Campostella Heights,
+  Diggs Town and Oakwood, which got a $1.5M study in November 2026 (WHRO)*. It doesn't cover Naval Station Norfolk.
+- Built for "approximately 1.4 feet of sea level rise during the 50 year analysis period of 2026 - 2075" (Chief's
+  Report)*, with "a limited effect on tidal flooding" (Mercury)*. Completion: 2037 (Corps, 2025)*, 2040 in the
+  city's April 2026 presentation.
+- Buyouts: the 2019 plan had 76 acquisitions among about 1,020 nonstructural properties (Chief's Report)*. "Congress
+  authorized the project to include voluntary home buyouts, but the city says there are no plans to do so" (WHRO, 2025)*.
+
+**Other money:** Ohio Creek Watershed, $112M from HUD's National Disaster Resilience Competition, finished 2023 (city
+page)*. Hampton and Poquoson's draft Corps plan, $4.2B, mostly raising nearly 4,000 structures (Mercury, August 2026)*.
+Virginia Beach's flood bonds, $567.5M, approved 2021 (Ballotpedia; WTKR). Virginia's Community Flood Preparedness Fund
+to Norfolk: $63.1M summed from the six rounds of DCR's award pages, against $50M to $86.5M in the news, not reconciled.
+
+**Beside the model (Norfolk's federal flows are BEA and USAspending, 2022; the funds are present values):**
+
+| | Norfolk | Seven cities |
+|---|---|---|
+| Federal pay earned there plus federal contracts, a year | $8.49B | $28.8B |
+| The climate fund's need | $8.59B | $48.0B |
+| Resilience plans priced so far | $6.13B (the floodwall) | $10.9B (Norfolk's wall, Hampton's plan, Virginia Beach's bonds) |
+| Federal resilience money appropriated | $0.40B (the floodwall) plus $0.11B (Ohio Creek) | |
+
+- One year of federal pay and contracts in Norfolk is more than the whole floodwall at its latest estimate.
+- Federal money appropriated for the wall so far is 6.5% of its cost, and under 5% of one year's federal pay and
+  contracts in the city.
+- Norfolk's share of the wall, more than $2B, is about six years of all its property tax, homes, businesses and cars
+  ($339M in fiscal 2022, Auditor of Public Accounts).
+- The two aren't the same kind of money. The wall is a cost, 65% federal, that defends ground. The fund pays itself back
+  from the land rent the market would otherwise take, and moves people off ground.
+- Reading: they fit together. The wall's first phase wraps downtown and Ghent, the core the model keeps as the city;
+  the fund pays for leaving the rest. The fund's swaps are, in effect, the voluntary buyouts the wall's authorization
+  allows and the city doesn't plan to use, at the scale of a region.
+- **The wall and the model plan for different seas.** The wall is built for about 1.4 feet of rise by 2075. The
+  model's marsh line is the high tide of 2100 under NOAA's Intermediate-High scenario, 1.69 m (5.5 feet) of rise.
+- **Checked against the map** (`data/scripts/leagues_after.py`, civic league boundaries and the model's 100 m squares;
+  residents as the model counts them):
+  - The five Southside neighborhoods the wall leaves out are all given back in the model: Berkley (3,107 residents),
+    Campostella (1,464), Campostella Heights (783), Diggs Town (1,192) and Oakwood (913), 7,459 people, 82-100% of them
+    on ground that becomes orchard, the rest marsh. The wall offers them a study; the fund would offer them swaps.
+  - Phase 1 wraps ground where the model gathers people, but the model concedes its lowest parts to the 2100 tide: in
+    Freemason 62% of residents live on ground the model makes marsh, in Ghent 25%, downtown 18%. Behind a wall built
+    for that tide, those squares could stay city.
+  - Phase 2, Pretty Lake: the model gives the ground back (East Ocean View 50% orchard and 49% marsh, Bayview 89%
+    orchard). Willoughby and Ingleside, which the wall gives only raised houses, are given back too.
+  - Phase 3, the Lafayette River: mixed. The model gathers people in Larchmont and Edgewater (6,981 to 16,833),
+    Highland Park and Colonial Place, and gives back Lafayette and Winona, Lochhaven, Talbot Park and Wards Corner.
+  - Phase 4, Broad Creek: mixed. The Broad Creek neighborhood grows (2,546 to 10,260); Waverly on Broad Creek is given
+    back.
+- **The risk in that first finding, plainly:** a plan that walls in downtown and Ghent and pays the Southside's
+  historically Black neighborhoods to leave repeats the shape of Norfolk's urban renewal, whatever the money says.
+  Swaps that are voluntary and paid at full value on day one are different from clearance, but only if the people who
+  live there decide whether, when and where they go, including whether their neighborhood moves together.
+
+Sources: [Chief's Report, 2019](https://planning.erdc.dren.mil/toolbox/library/ChiefReports/NorfolkCoastal-2019.pdf) ·
+[Mercury via WHRO, March 2026](https://www.whro.org/environment/2026-03-23/cost-of-norfolk-floodwall-project-balloons-to-6-billion-completion-slated-for-2037) ·
+[Norfolk council minutes, 14 April 2026](https://www.norfolk.gov/AgendaCenter/ViewFile/Minutes/_04142026-1295) ·
+[City CSRM page](https://norfolk.gov/5282/Norfolk-Coastal-Storm-Risk-Management-CS) ·
+[City CSRM update, April 2026](https://www.norfolk.gov/DocumentCenter/View/110629/CSRM-Update) ·
+[WHRO, April 2023](https://whro.org/news/37846-norfolk-oks-2-6-billion-federal-floodwall-agreement-with-new-funding-and-equity-stipulations) ·
+[WHRO, May 2025](https://www.whro.org/environment/2025-05-22/norfolk-floodwall-project-will-take-more-time-and-money-than-originally-planned-officials-say) ·
+[WHRO, November 2026](https://www.whro.org/local-government/2026-11-12/norfolk-council-approves-1-5-million-to-study-southside-flood-protections-major-flood-fixes-remain-years-away) ·
+[Mercury via WHRO, August 2026](https://www.whro.org/environment/2026-08-17/hampton-leaders-cool-to-limited-army-corps-flood-solutions) ·
+[Ohio Creek](https://www.norfolk.gov/3867/Ohio-Creek-Watershed-Project) ·
+[WTKR on Virginia Beach's bonds](https://www.wtkr.com/news/majority-of-virginia-beach-voters-ok-tax-hike-to-pay-for-flooding-protection-program) ·
+DCR award pages, rounds 1-6 (https://www.dcr.virginia.gov/dam-safety-and-floodplains/dsfpm-cfpf-awards-round1 and on).
 
 ## Data
 

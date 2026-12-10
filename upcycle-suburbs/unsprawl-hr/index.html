@@ -115,6 +115,13 @@ td.na{color:var(--mute)}
 .ledger .lk{transition:opacity .15s}
 .ledger svg.hov .lk:not(.on){opacity:.15}
 .ledger .tip{white-space:normal;width:max-content;max-width:260px}
+:root{--lawn:light-dark(#cfdcae,#3b4732);--conc:light-dark(#dedad2,#5c5954);--asph:light-dark(#5a5f66,#2b2f34);--asph2:light-dark(#777c83,#3a3e44);--paint:light-dark(#ffffff,#c9ccd0);--lane:light-dark(#e8b93a,#c99a22);--roof:light-dark(#b4573e,#a34f39);--wall:light-dark(#f1ece3,#8f897f);--stone:light-dark(#d9d2c3,#7f786c);--steel:light-dark(#a9b0b8,#626a73);--glass:light-dark(#6c8fb0,#3d5a75);--trunk:light-dark(#7a5a3a,#6b5440)}
+.iso-h{margin-top:40px}
+.iso svg .lot,.iso svg .vf{transition:opacity .15s}
+.iso svg .lab.sm{font-size:12px}
+.iso svg .dv{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.iso svg{margin-inline:auto}
+.iso svg.hov .lot:not(.on){opacity:.35}.iso svg.hov .vf:not(.on){opacity:.12}.iso svg.hov .dv:not(.on){opacity:.2}
 .sw.street{background:var(--street)}.sw.same{background:var(--same)}
 svg .lab{font:600 13px/1 "Public Sans",system-ui,sans-serif;fill:var(--ink)}
 svg .val{font:400 12px/1 "Public Sans",system-ui,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
@@ -123,6 +130,29 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 :root{--street:light-dark(#5b626b,#a2a9b1);--same:light-dark(#c9cdd3,#555b63);--d1:light-dark(#6aabf1,#1b64be);--d2:light-dark(#257de0,#338ced);--d3:light-dark(#1757ac,#6aabf1);--d4:light-dark(#0e3d7e,#b6d5f8)}
 .sw.d1{background:var(--d1)}.sw.d2{background:var(--d2)}.sw.d3{background:var(--d3)}.sw.d4{background:var(--d4)}
 .sw.stay{background:repeating-linear-gradient(135deg,var(--cf0) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--cf0)}
+/* money: the region's loop (loop.json, data/scripts/loop_figure.py) */
+#money{--l-in:light-dark(#257de0,#338ced);--l-out:light-dark(#f47230,#e76624);--l-fund:light-dark(#00b894,#00a888);--l-local:light-dark(#8d97a3,#6f7a87)}
+.lstage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:clamp(16px,2.4vw,28px);align-items:start;margin-top:8px;max-width:1180px}
+.lstage svg{width:100%;height:auto;display:block}
+.lstage .node rect{fill:var(--bg);stroke:var(--rule)}
+.alt .lstage .node rect{fill:var(--bg)}
+.lstage .node text{fill:var(--ink);font:600 15px/1 "Public Sans",system-ui,sans-serif;text-anchor:middle}
+.lstage .node .sub{fill:var(--mute);font-weight:400;font-size:12px}
+.lstage .flow{fill:none;stroke-linecap:butt;transition:stroke-width .5s ease,opacity .4s ease}
+.lstage .flow.est{stroke-opacity:.5}.lstage .flow.est.thin{stroke-dasharray:6 4;stroke-opacity:.8}
+.lstage .hit{fill:none;stroke:transparent;cursor:pointer}
+.lstage .vlabel{font:400 12px/1 "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;transition:opacity .4s ease;pointer-events:none;font-variant-numeric:tabular-nums}
+.lstage .k-in{stroke:var(--l-in)}.lstage .k-out{stroke:var(--l-out)}.lstage .k-fund{stroke:var(--l-fund)}.lstage .k-local{stroke:var(--l-local)}
+.lstage svg.dim .flow{opacity:.18}.lstage svg.dim .flow.on{opacity:1}
+.lstory{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+.lstory h2{font-size:17px;margin:0 0 8px;letter-spacing:0}
+.lstory p{font-size:15px;margin:0 0 10px}
+.lstory .big{display:block;font-size:clamp(24px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.key i.ln{width:22px;height:0;border-top:5px solid;display:inline-block;margin-right:5px;vertical-align:middle}
+.key i.ln.est{border-top-style:dashed;opacity:.6}
+.ltip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:300px;opacity:0;z-index:5}
+#lp-rows td:nth-child(3){white-space:normal;text-align:left}
+@media(max-width:860px){.lstage{grid-template-columns:minmax(0,1fr)}.lstage .vlabel{display:none}}
 @media(max-width:960px){.land{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.maps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.key .grp+.grp{padding-left:0;border-left:0}}
@@ -180,6 +210,11 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <div class="key" id="ledger-key"></div>
 <p class="note" id="ledger-note"></p>
 <details><summary>The table</summary><div class="scroll"><table id="ledger-tbl"></table></div></details>
+<h3 class="iso-h">Norfolk's ground, kind by kind</h3>
+<p>The same ground, Norfolk's 55 square miles, kind by kind: above, the city today; below, Unsprawled. Each kind of ground is a square, its area in proportion to its square miles, and a volume joins the four corners of its square today to the four corners of its square Unsprawled. It flares where that ground grows and narrows where it shrinks, and the number on it is the change in square miles. Green space is split only by who owns it, and the marsh is part of it, broken out only below, since none exists today. Public green more than doubles, from 18.2 square miles to 41.6, 5.8 of it marsh, because the orchard and the marsh are counted as public: the model gives that ground back without saying to whom, and 4.4 of today's public green is federal, mostly the bases, closed to the public. Private green, the yards and other private ground, falls from 15.3 to 2.2. Each label also gives acres per 1,000 residents, the unit park standards use: today over the model's 240,000 people on this ground, Unsprawled over its 313,000. Public green goes from 49 acres per 1,000 residents to 85, with 72,000 more people. Buildings are split by use: today by the assessor's use of each parcel, Unsprawled by the model's class for each square of the new city, homes or homes with shops. Single family narrows almost to nothing: 97% of its ground becomes orchard, marsh or new city. Other residential grows from 0.9 square miles to 3.1 and mixed use from under 0.1 to 0.4. The model marks a square mixed only where shops land on it, so most of the new city is homes. Those new-city figures are whole blocks, courtyards included, because the model draws no buildings; its roofs take less. Even so, the new city's blocks and streets take 4.0 square miles, less than the 4.1 that homes' roofs cover today. Commercial falls from 1.0 to 0.4 and civic and industry from 2.2 to 1.4, and their jobs move to the nearest square of the new city. The model gives those jobs no ground of their own: it marks a new-city square by its shops, not its jobs, so the only commercial ground drawn here is what stands on ground the model doesn't change. A typical block couldn't show this, because in this model most blocks don't grow denser. They become orchard, and the city gathers on a few.</p>
+<figure class="iso" id="iso"><div class="ibox"></div><div class="tip"></div></figure>
+<div class="key" id="iso-key"></div>
+<details><summary>The square miles</summary><div class="scroll"><table id="iso-tbl"></table></div></details>
 </div>
 </div></section>
 
@@ -226,7 +261,39 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <details><summary>The table</summary><div class="scroll"><table id="moves-tbl"></table></div></details>
 </div></section>
 
-<section class="band" id="ten"><div class="wrap">
+<section class="band" id="money"><div class="wrap">
+<span class="chip">Modelled</span><span class="chip">Estimates</span>
+<h2>Who pays for the move, and who keeps the land</h2>
+<p>A household that can drop a car keeps what the car cost: about $2,200 a year, on average across the households the move reaches. Who ends up with that money depends on who holds the land. In a market, people bid it into the rent of the new city's ground, and landholders keep it.</p>
+<p>Jason's answer is a climate fund: <q>a generational fund to transition to a sustainable city</q>, raised with bonds. A public trust buys the new city's land first, before the plan raises its price. Owners on ground given back can trade their property for shares in the trust when they move, worth less the later they leave, on one clock that runs 27.5 years from 2027, the tax life of a rental building. Landlords become trustees: <q>They can own the property, just not in perpetuity.</q> And leaving is rewarded, not rescued: <q>It should be a voluntary exit, not a backstop for a capital class that doesn't survive climate change.</q> Households on the trust's ground pay a ground charge until the last bond is repaid, about 2084.</p>
+<p>The loop below is the region's money in a year, in 2022 dollars: the seven cities, the same people before and after. Pick a state to see how the lines change.</p>
+<div class="ctl"><span class="lab">State</span><div class="seg" role="group" aria-label="State" id="lp-ctl">
+<button data-s="today" aria-pressed="true">Today</button><button data-s="market" aria-pressed="false">The market</button><button data-s="fund" aria-pressed="false">The climate fund</button><button data-s="after_2084" aria-pressed="false">After the bonds</button></div></div>
+<div class="lstage">
+<svg id="lp-svg" viewBox="0 0 1000 650" role="img" aria-labelledby="lp-title"><title id="lp-title">Money flows a year between households, firms, the seven cities' governments, federal and state government, landholders, the climate fund and the world outside the region</title><g id="lp-flows"></g><g id="lp-labels"></g><g id="lp-nodes"></g></svg>
+<aside class="lstory" id="lp-story" aria-live="polite"></aside>
+</div>
+<div class="key"><span><i class="ln" style="border-color:var(--l-in)"></i>comes in from outside the region</span><span><i class="ln" style="border-color:var(--l-out)"></i>leaves the region</span><span><i class="ln" style="border-color:var(--l-local)"></i>goes round inside</span><span><i class="ln" style="border-color:var(--l-fund)"></i>the climate fund</span><span><i class="ln est" style="border-color:var(--mute)"></i>estimated</span></div>
+<details><summary>Every flow, as a table</summary><div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>What</th><th>A year</th><th>Against today</th></tr></thead><tbody id="lp-rows"></tbody></table></div></details>
+<p class="note">Pay, benefits and dividends are BEA's county figures for 2022; taxes the IRS's and BEA's; federal contracts USAspending's; the cities' revenue and aid the Auditor of Public Accounts' for fiscal 2022. Household spending, car spending and land rent are estimates and are drawn paler. Land rent outside Norfolk is scaled from Norfolk's assessor by each city's home values and the Federal Housing Finance Agency's county land shares. Pay is held at today's, so the loop doesn't show what the extra spending does to local jobs. The fund's need, $48.0B for the seven cities, is a present value at the public's real cost of borrowing. Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/unsprawl_flows.py"><code>unsprawl_flows.py</code></a>; the rules and the numbers are in the project's README.</p>
+
+<h3 style="margin-top:34px;font-size:clamp(19px,2vw,23px);font-weight:800;letter-spacing:-.01em">Beside the floodwall</h3>
+<p>Norfolk is already paying for a defence: a floodwall with the Army Corps of Engineers, first around downtown, Ghent and Freemason, then barriers at Pretty Lake, the Lafayette River and Broad Creek. It cost $1.36B in the 2019 plan and $6.13B now, <q>including a 43.5% contingency</q>. The federal government pays 65% and Norfolk 35%, so Norfolk's share is <q>more than $2 billion</q>, about six years of all its property tax. $399M has been appropriated so far.</p>
+<div class="scroll" style="max-width:760px"><table>
+<thead><tr><th>A year, or once</th><th>Norfolk</th><th>Seven cities</th></tr></thead>
+<tbody>
+<tr><td>Federal pay earned there, plus federal contracts, a year</td><td>$8.49B</td><td>$28.8B</td></tr>
+<tr><td>The climate fund's need, once</td><td>$8.59B</td><td>$48.0B</td></tr>
+<tr><td>Resilience plans priced so far, once</td><td>$6.13B<span class="rng">the floodwall</span></td><td>$10.9B<span class="rng">Norfolk's wall, Hampton's draft plan, Virginia Beach's flood bonds</span></td></tr>
+<tr><td>Federal resilience money appropriated so far</td><td>$0.51B<span class="rng">the wall, $0.40B; Ohio Creek, $0.11B</span></td><td class="na">not totalled</td></tr>
+</tbody></table></div>
+<p>One year of federal pay and contracts in Norfolk is more than the whole wall. But they're different kinds of money. The wall is a cost that defends ground. The fund pays itself back from the land rent the market would take, and moves people off ground. They plan for different seas, too: the wall is built for about 1.4 feet of rise by 2075, and this map for 5.5 feet by 2100.</p>
+<p>Laid over this map, they fit together. The wall's first phase wraps the core this map keeps as city, and this map gives some of that core's lowest ground to the 2100 tide: 62% of Freemason's residents live on squares it turns to marsh, which a wall built for 2100 could keep dry. The wall leaves out five historically Black neighbourhoods across the river: Berkley, Campostella, Campostella Heights, Diggs Town and Oakwood, which got a $1.5M study in November 2026. This map gives back all five, 7,459 people. Congress authorized voluntary buyouts as part of the wall, but <q>the city says there are no plans to do so.</q> In effect, the fund's swaps would be those buyouts, across the region.</p>
+<p><b>That is also the danger.</b> A plan that walls in downtown and Ghent and pays the Southside's Black neighbourhoods to leave has the shape of Norfolk's urban renewal, whatever the money says. Swaps that are voluntary and paid at full value are different from clearance only if the people who live there decide whether, when and where they go, including whether a neighbourhood moves together.</p>
+<p class="note">The wall: the Corps' <a href="https://planning.erdc.dren.mil/toolbox/library/ChiefReports/NorfolkCoastal-2019.pdf">2019 Chief's Report</a> (cost, 1.4 feet over 2026–2075, buyouts in the plan); <a href="https://www.whro.org/environment/2026-03-23/cost-of-norfolk-floodwall-project-balloons-to-6-billion-completion-slated-for-2037">Virginia Mercury via WHRO, March 2026</a> ($6.134B, Norfolk's share); the <a href="https://norfolk.gov/5282/Norfolk-Coastal-Storm-Risk-Management-CS">city's project page</a> ($399,331,000 appropriated, the phases); <a href="https://www.whro.org/environment/2025-05-22/norfolk-floodwall-project-will-take-more-time-and-money-than-originally-planned-officials-say">WHRO, May 2025</a> (the five neighbourhoods, buyouts); <a href="https://www.whro.org/local-government/2026-11-12/norfolk-council-approves-1-5-million-to-study-southside-flood-protections-major-flood-fixes-remain-years-away">WHRO, November 2026</a> (the study). Ohio Creek: <a href="https://www.norfolk.gov/3867/Ohio-Creek-Watershed-Project">city page</a>. Hampton and Poquoson's $4.2B draft plan: <a href="https://www.whro.org/environment/2026-08-17/hampton-leaders-cool-to-limited-army-corps-flood-solutions">Mercury via WHRO, August 2026</a>. Virginia Beach's $567.5M bonds: <a href="https://www.wtkr.com/news/majority-of-virginia-beach-voters-ok-tax-hike-to-pay-for-flooding-protection-program">WTKR</a>. Norfolk's property tax, $339M in fiscal 2022: Auditor of Public Accounts. Residents by neighbourhood: Norfolk's civic league boundaries over this map's 100 m squares (<a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/leagues_after.py"><code>leagues_after.py</code></a>).</p>
+</div></section>
+
+<section class="band alt" id="ten"><div class="wrap">
 <span class="chip">Modelled</span>
 <h2>Ten floors</h2>
 <p>Jason asked for Tokyo's density: <q>up to 10 stories, same parameters otherwise</q>. So the whole layout is drawn again with ten floors in place of four, and every other rule as it was. The first downtown massing's own rules, a ring of homes round each block and mews behind it, hold 2.7 times as many people at ten floors as at four, so each lived square holds 769 people instead of 285. Switch the map above to <b>Ten floors</b> to see it.</p>
@@ -238,16 +305,16 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <p class="note">Tokyo: population and area on 1 January 2025, from the Tokyo Metropolitan Government's resident register and its table of ward areas, as tabled by <a href="https://www.city.toshima.lg.jp/documents/51117/1-4-r6.pdf">Toshima City</a> (9,730,015 people on 627.51 km² for the 23 wards; 294,644 on 13.01 km² for Toshima). The new city's figure is its 1,111,317 residents who don't live on a base, over the 100 m squares they live on, streets included.</p>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band"><div class="wrap">
 <h2>What this picture leaves out</h2>
-<p>Nine in ten residents would live somewhere else. 10.7% already live on squares the new city keeps; the rest would move, into buildings that don't exist yet. Who decides, who pays, and who gets to stay aren't on this page. The buildings are only sketched: every lived square holds the same 285 people, the density downtown Norfolk reached at four floors on its real streets in the first version of the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a>, where nearly every block came out at four floors. A real neighbourhood would vary. What this does show is that the shape fits on this ground. The dry ground that's built on today has room for the new city twelve times over: 486 km² against 39.</p>
+<p>Nine in ten residents would live somewhere else. 10.7% already live on squares the new city keeps; the rest would move, into buildings that don't exist yet. Downtown, where the massing keeps what stands wherever it can, three in ten would live in rooms that stand today. Who decides and who gets to stay aren't on this page, and who pays is only sketched, in <a href="#money">the money loop</a>. The buildings are only sketched: every lived square holds the same 285 people, the density downtown Norfolk reached at four floors on its real streets in the first version of the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a>, where nearly every block came out at four floors. A real neighbourhood would vary. What this does show is that the shape fits on this ground. The dry ground that's built on today has room for the new city twelve times over: 486 km² against 39.</p>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band alt"><div class="wrap">
 <h2>The rules</h2>
 <ol class="plain">
 <li><b>The same people.</b> Everyone in the frame moves, 1,111,317 residents, except the 27,500 who live on military land.</li>
-<li><b>Four floors.</b> Every lived 100 m square holds the same number of people, 285, on 3,900 squares, 39 km². That's the first downtown massing's 446 people a hectare of building lot, at 40 m² of floor each, spread over a square's whole ground, streets included. Redrawn on this plan, downtown comes to 440.</li>
+<li><b>Four floors.</b> Every lived 100 m square holds the same number of people, 285, on 3,900 squares, 39 km². That's the first downtown massing's 446 people a hectare of building lot, at 40 m² of floor each, spread over a square's whole ground, streets included. Redrawn on this plan, keeping what stands wherever it can, downtown comes to 269 on more of its ground.</li>
 <li><b>Only on ground that's already built on.</b> Squares that are homes, mixed, or shops and offices today. No field or forest is built over. Bases, yards, ports and industry keep their land.</li>
 <li><b>Only on ground that stays dry at high tide in 2100.</b> A square's mean bare-earth elevation must be at least 2.10 m above NAVD88: high tide at Sewells Point plus NOAA's Intermediate-High rise to 2100, the curve Virginia plans by.</li>
 <li><b>Where the region is busiest now.</b> Squares are ranked by today's residents and jobs within about a kilometre, and the city goes on the busiest.</li>
@@ -256,7 +323,7 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 </ol>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band"><div class="wrap">
 <h2>What this can't tell you</h2>
 <ul class="plain">
 <li><b>The rules are choices.</b> With the Intermediate sea-level curve (dry above 1.69 m) or the High one (2.57 m), with "busiest" measured over 0.4 km or 1.5 km, or with squares ranked by residents alone, the share passing with full service stays between 69.8% and 81.2%. The share with today's service moves more, from 7.3% to 19.3%, and it's the ranking that moves it. This page's first version, Barcelona's spread of densities on 117 km² with no fingers, passed 82%.</li>
@@ -273,7 +340,7 @@ svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
 <p><b>Elevation:</b> USGS 3DEP, 1 arc-second (about 30 m), bare earth, NAVD88, averaged over each 100 m square.</p>
 <p><b>The dry line:</b> mean higher high water at Sewells Point is 0.349 m above NAVD88 (NOAA, 1983–2001 epoch). The gauge's trend, 1.9 inches a decade from 1927 to 2025, carries it 0.063 m to 2005. NOAA's 2022 Intermediate-High scenario at Sewells Point then adds 1.69 m from 2005 to 2100 (Intermediate: 1.28 m; High: 2.16 m). Total: 2.10 m. Virginia's Coastal Resilience Master Plan adopted the Intermediate-High curve (from NOAA's 2017 report) for its planning.</p>
 <p><b>Mixed:</b> on today's map, as in part one, homes with two or more shops or places to eat mapped in the square. On the unsprawled map, also homes with a food shop, today's or one placed when shops follow people.</p>
-<p><b>Four floors:</b> the first version of the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a> housed 342,050 people under four floors on 7.67 km² of city lots, 446 a hectare of lot, at 40 m² of floor each. Blocks covered 0.64 of the land there, so a square of ground holds 285. Redrawn on this page's plan, the massing houses 183,750 on 4.18 km² of lots, 440 a hectare, with a fifth floor on four blocks downtown.</p>
+<p><b>Four floors:</b> the first version of the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a> housed 342,050 people under four floors on 7.67 km² of city lots, 446 a hectare of lot, at 40 m² of floor each. Blocks covered 0.64 of the land there, so a square of ground holds 285. Redrawn on this page's plan and keeping what stands wherever it can, the massing houses 183,750 on 6.84 km² of lots, 269 a hectare, with no fifth floor: three in ten in rooms that stand today, and three in ten more in floors added to standing buildings.</p>
 <p><b>Country:</b> land that isn't a square of the new city, a base, a yard, a port or industry, plus water bodies of 1 km² or more. Smaller water is closed into the country around it (a morphological closing with a disc of radius 200 m). The country is then opened with a disc of radius 355 m, so a piece survives only where a disc seven squares across fits, and distance to it is measured as the crow flies from the square's centre. Alexander's mile, for comparison, is a disc fifteen squares across.</p>
 <p><b>Low ground first:</b> each round, the lowest-lying 5% of the failing squares (at least 10) are taken out of the running, and the city is placed again on the busiest of what's left.</p>
 <p><b>Busiest:</b> today's residents plus LODES 2024 jobs (all, by workplace block), smoothed with a Gaussian of 600 m.</p>
@@ -987,5 +1054,458 @@ main();
   $("#ledger-tbl").innerHTML = h + "</tbody>";
 })();
 </script>
+<script>
+// Norfolk's ground, kind by kind: the ledger's square miles (ledger.json "km2", data/scripts/unsprawl_ledger.py) on two
+// plates, today above and Unsprawled below. Each kind of ground is a square on each plate, its area in proportion to
+// the square miles, both centred on the same spot, and a volume joins the four corners of the square today to the four
+// corners of the square Unsprawled: it flares where that ground grows and narrows where it shrinks.
+(async () => {
+  const L = await (await fetch("ledger.json")).json();
+  const $ = q => document.querySelector(q), MI = L.sq_mi;
+  const fmt = (n, d = 0) => n.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+  const SI = Object.fromEntries(L.surfaces.map((k, i) => [k, i])), AI = Object.fromEntries(L.after.map((k, j) => [k, j]));
+  const sq = (s, a) => (s === "*" ? L.surfaces : [s]).reduce((t, k) => t + L.km2[SI[k]][AI[a]], 0) / MI;
+  const SURF = {unpaved: "yards, parks, woods", sidewalk: "sidewalks", driveway: "driveways", parking: "parking lots", road: "roads",
+    homes: "house roofs", work: "shop and office roofs", industry: "industry roofs", civic: "school and church roofs", other: "other roofs"};
+  const AFT = {orchard: "orchard", marsh: "marsh", blocks: "new city blocks", streets: "new city streets"};
+  // green space split by who owns it (the ledger's unpaved_public_km2); the orchard is counted as public, since the model
+  // gives that ground back without saying to whom
+  const pub = a => L.unpaved_public_km2[AI[a]] / MI, fed = a => L.unpaved_federal_km2[AI[a]] / MI, prv = a => sq("unpaved", a) - pub(a);
+  const all = f => L.after.reduce((t, a) => t + f(a), 0);
+  // land a person: square miles to acres over the model's residents on Norfolk's squares (ledger.json "people")
+  const PEOPLE0 = L.people.today, PEOPLE1 = L.people.after;
+  const small = v => v >= 0.05 ? fmt(v, 1) : v ? "<0.1" : "0";
+  // acres per 1,000 residents, the unit park standards use
+  const acs = (v, n) => { const x = v * 640 / n * 1000; return !x ? "0" : x < 0.1 ? "<0.1" : x < 10 ? fmt(x, 1) : fmt(x, 0); };
+  // building ground split by use (the ledger's roofs_by_use_km2: roofs by the assessor's use of their parcel) and the new
+  // city's blocks by the model's class for the square (blocks_by_class_km2: homes, or homes with shops)
+  const use = (u, a) => L.roofs_by_use_km2[u][AI[a]] / MI, blk = c => L.blocks_by_class_km2[c] / MI;
+  const goes = u => {
+    const g = [["new city blocks", use(u, "blocks")], ["orchard", use(u, "orchard")], ["marsh", use(u, "marsh")]].filter(([, v]) => v >= 0.05).sort((p, q) => q[1] - p[1]);
+    return (g.length ? `Goes to ${g.map(([a, v]) => `${a} ${fmt(v, 1)}`).join(", ")}; ` : "") + (use(u, "unchanged") < 0.005 ? "none stays" : `${fmt(use(u, "unchanged"), 2)} stays, on ground the model doesn't change`);
+  };
+  const B = (k, u, name, short, col, lot, extra, plus = 0, why = "") => ({k, name, short, t: all(a => use(u, a)), a: use(u, "unchanged") + plus, col, lot,
+    more: () => `${why}${goes(u)}${extra ? `. ${extra}` : ""}`});
+  // the kinds of ground, left to right on both plates: what each is today (surfaces) and Unsprawled ([surface, class])
+  const own = ss => ss.map(s => [s, "unchanged"]);
+  const CATS = [
+    {k: "public", name: "Green space, public", short: "Public green", t: all(pub), a: pub("unchanged") + sq("*", "orchard") + sq("*", "marsh"), marsh: sq("*", "marsh"), col: "var(--back)",
+      lot: (side, r, n2, c) => side === "t" ? "park" : r < Math.round(n2 * c.marsh / c.a) ? "marsh" : "orchard",
+      more: () => `Today parks, schools, cemeteries and the green of the right of way; ${fmt(all(fed), 1)} is federal, mostly the bases, closed to the public. Of today's, ${fmt(pub("unchanged"), 1)} stays as it is, ${fmt(pub("orchard"), 1)} becomes orchard, ${fmt(pub("marsh"), 1)} marsh and ${fmt(pub("blocks"), 1)} new city. Unsprawled's is what stays plus all the orchard, ${fmt(sq("*", "orchard"), 1)}, and all the marsh, ${fmt(sq("*", "marsh"), 1)} (drawn at the front of its square), counted as public: the model gives that ground back without saying to whom`},
+    {k: "private", name: "Green space, private", short: "Private green", t: all(prv), a: prv("unchanged"), col: "light-dark(#7f8c5f,#a3b57f)", lot: "unpaved",
+      more: () => `Yards, church grounds, HOA land and other private ground. Goes to orchard ${fmt(prv("orchard"), 1)}, marsh ${fmt(prv("marsh"), 1)}, new city blocks ${fmt(prv("blocks"), 1)}; ${fmt(prv("unchanged"), 1)} stays, on ground the model doesn't change`},
+    B("single", "single", "Single family", "Single family", "var(--roof)", "homes", "", 0, "Detached and attached houses. "),
+    B("other", "other_res", "Other residential", "Other residential", "var(--res)", {t: "apts", a: "homes4"},
+      `Unsprawled adds the new city's blocks of homes, ${fmt(blk("homes"), 1)}: whole blocks, courtyards included, since the model draws no buildings`,
+      blk("homes"), "Today two to four units, condominiums, apartments, public and military housing. "),
+    B("mixed", "mixed", "Mixed use", "Mixed use", "var(--mix)", "blocks",
+      `Unsprawled adds the new city's blocks of homes with shops, ${fmt(blk("mixed"), 1)}: whole blocks, courtyards included`,
+      blk("mixed"), "Today the assessor's shops with apartments over, under 0.1. "),
+    B("commercial", "commercial", "Commercial", "Commercial", "var(--com)", "work", "", 0, "Shops, offices, hotels, warehouses and other commercial uses. "),
+    B("civic", "civic_industry", "Civic and industry", "Civic, industry", "var(--ind)", ["civic", "industry"], "", 0,
+      "Industry, the bases, government, schools, churches, and buildings in no parcel. "),
+    {k: "roads", name: "Roads and streets", short: "Roads", today: ["road"], after: [["road", "unchanged"], ["*", "streets"]], col: "light-dark(#5a5f66,#a7aeb6)", lot: "road"},
+    {k: "parking", name: "Parking lots", short: "Parking", today: ["parking"], after: own(["parking"]), col: "light-dark(#80858c,#c7ccd2)", lot: "parking"},
+    {k: "walks", name: "Sidewalks and driveways", short: "Walks, drives", today: ["sidewalk", "driveway"], after: own(["sidewalk", "driveway"]),
+      col: "light-dark(#a19d95,#e2ddd4)", lot: ["sidewalk", "driveway"]},
+  ];
+  const total = L.surfaces.reduce((t, s) => t + L.after.reduce((u, a) => u + sq(s, a), 0), 0);
+  CATS.forEach(c => {
+    if (c.today) { c.t = c.today.reduce((t, s) => t + L.after.reduce((u, a) => u + sq(s, a), 0), 0); c.a = c.after.reduce((t, [s, a]) => t + sq(s, a), 0); }
+  });
+  // a square's side goes with the root of its area; the largest is six units. Each kind has a slot as wide as its larger square.
+  const K = 6 / Math.sqrt(Math.max(...CATS.flatMap(c => [c.t, c.a]))), G = 0.55, DP = 6, YC = DP / 2;
+  let x = 0;
+  CATS.forEach(c => { c.st = K * Math.sqrt(c.t); c.sb = K * Math.sqrt(c.a); const w = Math.max(c.st, c.sb); c.xc = x + w / 2; x += w + G; });
+  const TW = x - G;
+
+  const fig = $("#iso"), box = fig.querySelector(".ibox"), tip = fig.querySelector(".tip");
+  const mix = (c, k, w = "#000") => k ? `color-mix(in oklab, ${c}, ${w} ${k}%)` : c;
+  // the view: turned 16° from square-on, looking down at 36°
+  const AZ = 16 * Math.PI / 180, EL = 36 * Math.PI / 180;
+  const ca = Math.cos(AZ), sa = Math.sin(AZ), ce = Math.cos(EL), se = Math.sin(EL);
+  const TOV = [sa * ce, -ca * ce, se];                                   // toward the viewer
+  const LIT = (v => v.map(x => x / Math.hypot(...v)))([-0.45, -0.5, 0.74]); // light from the upper left, in front
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const depth = (x, y) => -x * sa + y * ca;                               // larger is further away
+  const normal = p => { const n = [0, 0, 0];
+    p.forEach((a, i) => { const b = p[(i + 1) % p.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); });
+    const l = Math.hypot(...n); return l < 1e-9 ? null : n.map(v => v / l); };
+  const H = 8, HT = H - 0.3;                                              // today's plate stands H above Unsprawled's
+
+  function draw() {
+    const W = box.clientWidth || 900, narrow = W < 620;
+    const u = Math.min((W - (narrow ? 10 : 100)) / (TW * ca + DP * sa + 1), 31);
+    const ext = [1e9, 1e9, -1e9, -1e9];
+    let Z0 = 0, CX = 0, CY = 0, SC = 1;                                   // lift, and a lot drawn smaller or larger
+    const P = (x, y, z) => { const X = CX + (x - CX) * SC, Y = CY + (y - CY) * SC, p = [(X * ca + Y * sa) * u, (-depth(X, Y) * se - (z * SC + Z0) * ce) * u];
+      ext[0] = Math.min(ext[0], p[0]); ext[1] = Math.min(ext[1], p[1]); ext[2] = Math.max(ext[2], p[0]); ext[3] = Math.max(ext[3], p[1]); return p; };
+    const f1 = v => v.toFixed(1), pts = a => a.map(p => f1(p[0]) + "," + f1(p[1])).join(" ");
+    const pg = (a, fill, extra = "") => `<polygon points="${pts(a)}" style="fill:${fill}${extra}"/>`;
+    const ln = (a, b, stroke, w = 1, dash = "") => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" style="stroke:${stroke};stroke-width:${w}${dash ? ";stroke-dasharray:" + dash : ""}"/>`;
+    const quad = (x0, y0, x1, y1, z, fill) => pg([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], fill);
+    // a convex solid from its faces ([points], colour): faces turned away are dropped, the rest shaded by the light
+    const solid = faces => {
+      const all = faces.flatMap(f => f[0]), c = [0, 1, 2].map(i => all.reduce((t, p) => t + p[i], 0) / all.length);
+      return faces.map(([p, col]) => {
+        let nn = normal(p); if (!nn) return "";
+        const fc = [0, 1, 2].map(i => p.reduce((t, q) => t + q[i], 0) / p.length);
+        if (dot(nn, fc.map((v, i) => v - c[i])) < 0) nn = nn.map(v => -v);
+        if (dot(nn, TOV) <= 1e-6) return "";
+        const k = Math.round(32 * (1 - Math.max(0, Math.min(1, (dot(nn, LIT) + 0.3) / 1.04))));
+        return pg(p.map(q => P(...q)), mix(col, k));
+      }).join("");
+    };
+    const boxF = (x0, y0, x1, y1, z0, z1, side, top = side) => [
+      [[[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], side], [[[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], side],
+      [[[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], side], [[[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], side],
+      [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], top], [[[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], side]];
+    const tree = (x, y, r, zc, v, col) => {
+      const Tp = [x, y, zc + v], B = [x, y, zc - v], E = [[x + r, y, zc], [x, y + r, zc], [x - r, y, zc], [x, y - r, zc]];
+      const faces = []; for (let i = 0; i < 4; i++) { const a = E[i], b = E[(i + 1) % 4]; faces.push([[Tp, a, b], col], [[B, a, b], col]); }
+      return ln(P(x, y, 0), P(x, y, zc - v * 0.6), "var(--trunk)", Math.max(1, u * 0.05)) + solid(faces);
+    };
+    const M = 0.05, lw = Math.max(1, u * 0.04), dash = `${f1(u * 0.18)} ${f1(u * 0.14)}`;
+    const tile = (x, y, col) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, col);
+    const LOT = {
+      unpaved: (x, y) => tile(x, y, "var(--lawn)") + tree(x + 0.68, y + 0.62, 0.11, 0.2, 0.11, mix("var(--lawn)", 30)),
+      sidewalk: (x, y) => tile(x, y, "var(--conc)") + [0.37, 0.68].map(t => ln(P(x + t, y + M, 0), P(x + t, y + 1 - M, 0), mix("var(--conc)", 18))).join("") +
+        ln(P(x + M, y + 0.5, 0), P(x + 1 - M, y + 0.5, 0), mix("var(--conc)", 18)),
+      driveway: (x, y) => tile(x, y, mix("var(--conc)", 9)) + quad(x + 0.3, y + M, x + 0.38, y + 1 - M, 0, mix("var(--conc)", 22)) + quad(x + 0.62, y + M, x + 0.7, y + 1 - M, 0, mix("var(--conc)", 22)),
+      parking: (x, y) => tile(x, y, "var(--asph2)") + [0.25, 0.42, 0.59, 0.76].map(t => ln(P(x + t, y + 0.12, 0), P(x + t, y + 0.42, 0), "var(--paint)", lw) +
+        ln(P(x + t, y + 0.58, 0), P(x + t, y + 0.88, 0), "var(--paint)", lw)).join(""),
+      road: (x, y) => tile(x, y, "var(--asph)") + ln(P(x + 0.5, y + M + 0.04, 0), P(x + 0.5, y + 1 - M, 0), "var(--lane)", Math.max(1, u * 0.05), dash),
+      homes: (x, y) => {
+        const x0 = x + 0.2, x1 = x + 0.8, y0 = y + 0.24, y1 = y + 0.76, ym = y + 0.5, zw = 0.3, zr = 0.56, rf = "var(--roof)", wl = "var(--wall)";
+        const A0 = [x0, y0, zw], A1 = [x1, y0, zw], B0 = [x0, y1, zw], B1 = [x1, y1, zw], R0 = [x0, ym, zr], R1 = [x1, ym, zr];
+        return tile(x, y, "var(--lawn)") + solid(boxF(x0, y0, x1, y1, 0, zw, wl)) +
+          solid([[[A0, A1, R1, R0], rf], [[B0, B1, R1, R0], rf], [[A0, B0, R0], wl], [[A1, B1, R1], wl], [[A0, A1, B1, B0], wl]]);
+      },
+      work: (x, y) => tile(x, y, "var(--conc)") + solid(boxF(x + 0.12, y + 0.12, x + 0.88, y + 0.88, 0, 0.42, "var(--wall)", mix("var(--wall)", 10))) +
+        pg([P(x + 0.12, y + 0.115, 0.2), P(x + 0.88, y + 0.115, 0.2), P(x + 0.88, y + 0.115, 0.27), P(x + 0.12, y + 0.115, 0.27)], "var(--com)") +
+        pg([P(x + 0.885, y + 0.12, 0.2), P(x + 0.885, y + 0.88, 0.2), P(x + 0.885, y + 0.88, 0.27), P(x + 0.885, y + 0.12, 0.27)], mix("var(--com)", 22)),
+      civic: (x, y) => {
+        const cx = x + 0.66, cy = y + 0.34, r = 0.12, z0 = 0.47, z1 = 0.95, st = "var(--stone)";
+        return tile(x, y, "var(--lawn)") + solid(boxF(x + 0.16, y + 0.16, x + 0.84, y + 0.84, 0, 0.4, st)) + solid(boxF(cx - r, cy - r, cx + r, cy + r, 0.4, z0, st)) +
+          solid([[[[cx - r, cy - r, z0], [cx + r, cy - r, z0], [cx, cy, z1]], "var(--roof)"], [[[cx + r, cy - r, z0], [cx + r, cy + r, z0], [cx, cy, z1]], "var(--roof)"],
+            [[[cx + r, cy + r, z0], [cx - r, cy + r, z0], [cx, cy, z1]], "var(--roof)"], [[[cx - r, cy + r, z0], [cx - r, cy - r, z0], [cx, cy, z1]], "var(--roof)"],
+            [[[cx - r, cy - r, z0], [cx + r, cy - r, z0], [cx + r, cy + r, z0], [cx - r, cy + r, z0]], "var(--roof)"]]);
+      },
+      industry: (x, y) => {
+        const st = "var(--steel)", y0 = y + 0.18, y1 = y + 0.82;
+        let s = tile(x, y, "var(--conc)") + solid(boxF(x + 0.1, y0, x + 0.9, y1, 0, 0.26, st));
+        for (const t of [0.1, 0.37, 0.64]) {
+          const a = x + t, b = a + 0.27;
+          s += solid([[[[a, y0, 0.26], [a, y1, 0.26], [a, y1, 0.42], [a, y0, 0.42]], st], [[[a, y0, 0.42], [a, y1, 0.42], [b, y1, 0.26], [b, y0, 0.26]], st],
+            [[[a, y0, 0.26], [b, y0, 0.26], [a, y0, 0.42]], st], [[[a, y1, 0.26], [b, y1, 0.26], [a, y1, 0.42]], st], [[[a, y0, 0.26], [b, y0, 0.26], [b, y1, 0.26], [a, y1, 0.26]], st]]);
+        }
+        return s;
+      },
+      park: (x, y) => tile(x, y, mix("var(--lawn)", 12, "var(--back)")) +
+        [[0.3, 0.7], [0.7, 0.32]].sort((p, q) => depth(...q) - depth(...p)).map(([a, b]) => tree(x + a, y + b, 0.16, 0.36, 0.17, mix("var(--back)", 12))).join(""),
+      orchard: (x, y) => tile(x, y, mix("var(--lawn)", 30, "var(--back)")) +
+        [[0.28, 0.72], [0.72, 0.72], [0.28, 0.28], [0.72, 0.28]].sort((p, q) => depth(...q) - depth(...p)).map(([a, b]) => tree(x + a, y + b, 0.19, 0.44, 0.21, "var(--back)")).join(""),
+      marsh: (x, y) => tile(x, y, mix("var(--marsh)", 45, "var(--bg)")) +
+        [[0.22, 0.7], [0.3, 0.76], [0.62, 0.34], [0.7, 0.4], [0.78, 0.3], [0.36, 0.26]].map(([a, b]) =>
+          ln(P(x + a, y + b, 0), P(x + a + 0.03, y + b - 0.02, 0.26), mix("var(--back)", 30), Math.max(1, u * 0.035))).join(""),
+      blocks: (x, y) => bk(x, y, 4, true), homes4: (x, y) => bk(x, y, 4, false), apts: (x, y) => bk(x, y, 3, false),
+    };
+    function bk(x, y, nf, shops) {
+        const x0 = x + 0.08, x1 = x + 0.92, y0 = y + 0.08, y1 = y + 0.92, F = 0.3, Hb = nf * F, wall = mix(shops ? "var(--mix)" : "var(--res)", 40, "var(--wall)");
+        let s = tile(x, y, "var(--conc)") + solid(boxF(x0, y0, x1, y1, 0, Hb, wall, mix(wall, 6, "var(--bg)")));
+        const fy = y0 - 0.004, fx = x1 + 0.004;   // the faces we see: the front (y0) and the right (x1)
+        if (shops) s += pg([P(x0, fy, 0), P(x1, fy, 0), P(x1, fy, F * 0.8), P(x0, fy, F * 0.8)], mix("var(--com)", 8)) +
+          pg([P(fx, y0, 0), P(fx, y1, 0), P(fx, y1, F * 0.8), P(fx, y0, F * 0.8)], mix("var(--com)", 28));
+        for (let f = shops ? 1 : 0; f < nf; f++) for (const t of [0.22, 0.5, 0.78]) {
+          const z0 = f * F + 0.09, z1 = z0 + 0.13, a = x0 + (x1 - x0) * t - 0.06, b = y0 + (y1 - y0) * t - 0.06;
+          s += pg([P(a, fy, z0), P(a + 0.12, fy, z0), P(a + 0.12, fy, z1), P(a, fy, z1)], "var(--glass)") +
+            pg([P(fx, b, z0), P(fx, b + 0.12, z0), P(fx, b + 0.12, z1), P(fx, b, z1)], mix("var(--glass)", 22));
+        }
+        return s;
+    }
+    const slab = z => { Z0 = z; const s = solid(boxF(-0.4, -0.4, TW + 0.4, DP + 0.4, -0.3, 0, "var(--rule)", mix("var(--panel)", 5, "var(--ink)"))); Z0 = 0; return s; };
+    // one plate: each kind's square cut into lots of about a lot's size, drawn back to front
+    const plate = (side, z) => {
+      const cells = [];
+      CATS.forEach(c => {
+        const s = side === "t" ? c.st : c.sb, x0 = c.xc - s / 2, y0 = YC - s / 2;
+        if (s <= 0) return;
+        if (s < 0.3) { cells.push({c, x: x0, y: y0, s, thin: true, d: depth(c.xc, YC)}); return; }
+        const n = Math.max(1, Math.round(s)), cs = s / n;
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) cells.push({c, x: x0 + i * cs, y: y0 + j * cs, cs, i: i * n + j, r: j * n + i, n2: n * n, d: depth(x0 + (i + 0.5) * cs, y0 + (j + 0.5) * cs)});
+      });
+      return cells.sort((p, q) => q.d - p.d).map(e => {
+        Z0 = z;
+        let s;
+        if (e.thin) s = quad(e.x, e.y, e.x + e.s, e.y + e.s, 0, e.c.col);
+        else { CX = e.x; CY = e.y; SC = e.cs; const lt = typeof e.c.lot === "function" ? e.c.lot(side, e.r, e.n2, e.c) : typeof e.c.lot === "object" && !Array.isArray(e.c.lot) ? e.c.lot[side] : e.c.lot, kind = Array.isArray(lt) ? lt[e.i % lt.length] : lt; s = LOT[kind](e.x, e.y); CX = CY = 0; SC = 1; }
+        Z0 = 0;
+        return `<g class="lot" data-k="${e.c.k}">${s}</g>`;
+      }).join("");
+    };
+    // the volumes: each square today joined corner to corner with its square Unsprawled, glass you can see the ground through
+    const back = [], front = [], edgesB = [], edgesF = [], marks = [];
+    CATS.forEach(c => {
+      const ht = c.st / 2, hb = c.sb / 2, a0 = c.xc - ht, a1 = c.xc + ht, b0 = c.xc - hb, b1 = c.xc + hb;
+      const T = (x, f) => [x, YC + f * ht, HT], B = (x, f) => [x, YC + f * hb, 0];   // f: -1 the front edge, 1 the back
+      const faces = [[B(b0, -1), B(b1, -1), T(a1, -1), T(a0, -1)], [B(b0, 1), B(b1, 1), T(a1, 1), T(a0, 1)],
+        [B(b0, -1), B(b0, 1), T(a0, 1), T(a0, -1)], [B(b1, -1), B(b1, 1), T(a1, 1), T(a1, -1)]];
+      const cen = [c.xc, YC, HT / 2];
+      faces.forEach(p => {
+        const q = p.filter((v, i) => i === 0 || Math.hypot(v[0] - p[i - 1][0], v[1] - p[i - 1][1], v[2] - p[i - 1][2]) > 1e-9);
+        let nn = normal(q); if (!nn) return;
+        const fc = [0, 1, 2].map(i => q.reduce((t, v) => t + v[i], 0) / q.length);
+        if (dot(nn, fc.map((v, i) => v - cen[i])) < 0) nn = nn.map(v => -v);
+        const toward = dot(nn, TOV) > 0, d = depth(fc[0], fc[1]) - fc[2] * 0.01;
+        (toward ? front : back).push({d, svg: `<polygon class="vf" data-k="${c.k}" points="${pts(q.map(v => P(...v)))}" style="fill:${c.col};fill-opacity:${toward ? 0.24 : 0.1}"/>`});
+      });
+      const e = (p, q, w, op) => `<line class="vf" data-k="${c.k}" x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" style="stroke:${mix(c.col, 20)};stroke-width:${w};stroke-opacity:${op}"/>`;
+      edgesB.push(e(P(...B(b0, 1)), P(...T(a0, 1)), 1, 0.45), e(P(...B(b1, 1)), P(...T(a1, 1)), 1, 0.45));
+      edgesF.push(e(P(...B(b0, -1)), P(...T(a0, -1)), 1.5, 0.9), e(P(...B(b1, -1)), P(...T(a1, -1)), 1.5, 0.9));
+      // the change, on the front face
+      const dv = c.a - c.t;
+      const label = `${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv), 1)}`, room = (Math.max(c.st, c.sb) + G) * ca * u;
+      if (Math.abs(dv) >= 0.05 && room > label.length * 8 + 6) { const m = P(c.xc, YC - (ht + hb) / 2, HT / 2);
+        marks.push(`<text class="dv" data-k="${c.k}" x="${f1(m[0])}" y="${f1(m[1] + 4)}" text-anchor="middle">${label}</text>`); }
+    });
+    const vols = back.sort((p, q) => q.d - p.d).map(f => f.svg).join("") + edgesB.join("") +
+      front.sort((p, q) => q.d - p.d).map(f => f.svg).join("") + edgesF.join("") + marks.join("");
+    // today's plate is a pane you can see the volumes' tops through, so each still meets its square's four corners
+    const body = slab(0) + plate("a", 0) + `<g class="vols">${vols}</g>` + `<g style="opacity:.55;pointer-events:none">${slab(H)}</g>` + plate("t", H);
+
+    // labels: one row along each plate's edge, in the slots' order, spread just enough not to overlap, so leaders never
+    // cross. Above: each kind's name, today's square miles and acres per 1,000 residents; below, Unsprawled's.
+    const LH = 15;
+    const spread = (its, gap) => {                    // least movement that keeps neighbours gap apart (pooled clusters)
+      const cl = [];
+      for (const it of its) {
+        cl.push({m: [it]});
+        for (;;) {
+          const c = cl[cl.length - 1], o = [0];
+          for (let k = 1; k < c.m.length; k++) o.push(o[k - 1] + (c.m[k - 1].w + c.m[k].w) / 2 + gap);
+          const st = c.m.reduce((t, q, k) => t + q.d - o[k], 0) / c.m.length;
+          c.m.forEach((q, k) => q.x = st + o[k]);
+          const pv = cl[cl.length - 2];
+          if (!pv) break;
+          const a = pv.m[pv.m.length - 1], b = c.m[0];
+          if (b.x - a.x >= (a.w + b.w) / 2 + gap) break;
+          pv.m.push(...c.m); cl.pop();
+        }
+      }
+    };
+    // text widths measured in the page's own font, so labels spread only as far as they must
+    const cv = document.createElement("canvas").getContext("2d"), ff = `"Public Sans",system-ui,sans-serif`;   // svg .lab and .val
+    const tw = (t, bold) => { cv.font = `${bold ? 600 : 400} 12px ${ff}`; return cv.measureText(t).width; };
+    const row = side => {
+      const T = side === "t", sgn = T ? -1 : 1;
+      const its = CATS.map(c => {
+        const v = T ? c.t : c.a, e = T ? P(c.xc, DP + 0.4, H) : P(c.xc, -0.4, -0.3);
+        const lines = [`${small(v)} sq mi`, `${acs(v, T ? PEOPLE0 : PEOPLE1)} ac/1,000`];
+        if (!T && c.marsh) lines.push(`${fmt(c.marsh, 1)} of it marsh`);
+        const L_ = T ? [c.short, ...lines] : lines;
+        return {L_, e, d: e[0], w: Math.max(...L_.map((l, q) => tw(l, q === 0 && T))) + 6};
+      });
+      spread(its, 10);
+      const e0 = its[0].e, e1 = its[its.length - 1].e, b = (e1[1] - e0[1]) / (e1[0] - e0[0]);
+      return its.map(g => {
+        const n = g.L_.length, rail = e0[1] + b * (g.x - e0[0]) + sgn * 26;
+        const y = T ? rail - (n - 1) * LH - 4 : rail + 12;          // first baseline
+        const top = y - 12, bot = y + (n - 1) * LH + 4;
+        ext[0] = Math.min(ext[0], g.x - g.w / 2); ext[2] = Math.max(ext[2], g.x + g.w / 2);
+        ext[1] = Math.min(ext[1], top); ext[3] = Math.max(ext[3], bot);
+        const tl = g.L_.map((l, q) => q === 0 && T ? l : `<tspan class="val" x="${f1(g.x)}" ${q ? `dy="${LH}"` : ""}>${l}</tspan>`).join("");
+        return `<path class="lead" d="M${f1(g.e[0])},${f1(g.e[1] + sgn * 2)}L${f1(g.x)},${f1(T ? bot + 2 : top - 1)}"/>` +
+          `<text class="lab sm" x="${f1(g.x)}" y="${f1(y)}" text-anchor="middle">${tl}</text>`;
+      }).join("");
+    };
+    const lb = narrow ? "" : row("t") + row("a");
+    const tl = P(-0.7, YC, H), bl = P(-0.7, YC, 0);
+    const heads = `<text class="lab" x="${f1(tl[0] - 6)}" y="${f1(tl[1])}" text-anchor="end">Today</text>` +
+      `<text class="lab" x="${f1(bl[0] - 6)}" y="${f1(bl[1])}" text-anchor="end">Unsprawled</text>`;
+    ext[0] = Math.min(ext[0], bl[0] - 92);
+    const pad = 6, vx = ext[0] - pad, vy = ext[1] - pad, vw = ext[2] - ext[0] + 2 * pad, vh = ext[3] - ext[1] + 2 * pad;
+    box.innerHTML = `<svg viewBox="${f1(vx)} ${f1(vy)} ${f1(vw)} ${f1(vh)}" style="max-width:${vw.toFixed(0)}px" role="img" aria-label="Norfolk's ${fmt(total, 0)} square miles drawn as one block, today above and Unsprawled below, each kind of ground a band joined to itself by a volume. In square miles, today then Unsprawled: ${CATS.map(c => `${c.name} ${fmt(c.t, 1)} to ${fmt(c.a, 1)}`).join("; ")}.">` + body + lb + heads + `</svg>`;
+
+    const svg = box.querySelector("svg");
+    const show = (ev, k) => {
+      const c = CATS.find(q => q.k === k);
+      svg.classList.add("hov");
+      svg.querySelectorAll(".on").forEach(q => q.classList.remove("on"));
+      svg.querySelectorAll(`[data-k="${k}"]`).forEach(q => q.classList.add("on"));
+      const dv = c.a - c.t, pc = c.t >= 0.1 ? ` (${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv / c.t) * 100, 0)}%)` : "";
+      let more;
+      if (c.more) more = c.more();
+      else if (!c.today.length) {
+        const from = L.surfaces.map(s => [s, c.after.reduce((t, [, a]) => t + sq(s, a), 0)]).filter(([, v]) => v >= 0.05).sort((p, q) => q[1] - p[1]);
+        more = `From ${from.map(([s, v]) => `${SURF[s]} ${fmt(v, 1)}`).join(", ")}`;
+      } else {
+        const goes = Object.keys(AFT).map(a => [a, c.today.reduce((t, s) => t + sq(s, a), 0)]).filter(([, v]) => v >= 0.05).sort((p, q) => q[1] - p[1]);
+        const stays = c.today.reduce((t, s) => t + sq(s, "unchanged"), 0);
+        more = (goes.length ? `Goes to ${goes.map(([a, v]) => `${AFT[a]} ${fmt(v, 1)}`).join(", ")}. ` : "") + `${fmt(stays, 1)} stays, on ground the model doesn't change` +
+          (c.k === "roads" ? `. New city streets add ${fmt(sq("*", "streets"), 1)}` : "");
+      }
+      const v1 = v => v && v < 0.05 ? "under 0.1" : fmt(v, 1);
+      tip.innerHTML = `<b>${c.name}</b>${v1(c.t)} → ${v1(c.a)} sq mi${pc}<br>${more}`;
+      tip.style.display = "block";
+      const b = fig.getBoundingClientRect();
+      tip.style.left = Math.max(0, Math.min(ev.clientX - b.left + 12, b.width - tip.offsetWidth - 4)) + "px";
+      tip.style.top = (ev.clientY - b.top + 14) + "px";
+    };
+    svg.querySelectorAll("[data-k]").forEach(g => {
+      g.addEventListener("pointermove", ev => show(ev, g.dataset.k));
+      g.addEventListener("pointerleave", () => { svg.classList.remove("hov"); svg.querySelectorAll(".on").forEach(q => q.classList.remove("on")); tip.style.display = "none"; });
+    });
+  }
+  new ResizeObserver(draw).observe(box);
+
+  $("#iso-key").innerHTML = CATS.map(c => `<span><i class="sw" style="background:${c.col}"></i>${c.name}</span>` +
+    (c.marsh ? `<span><i class="sw" style="background:var(--marsh)"></i>Marsh (public green, Unsprawled only)</span>` : "")).join("");
+  const sqm = v => v >= 0.05 ? fmt(v, 1) : v ? "under 0.1" : "–";
+  let h = `<thead><tr><th>Ground</th><th>Today (sq mi)</th><th>Acres per 1,000 residents</th><th>Unsprawled (sq mi)</th><th>Acres per 1,000 residents</th><th>Change (sq mi)</th></tr></thead><tbody>`;
+  CATS.forEach(c => { const dv = c.a - c.t;
+    h += `<tr><td>${c.name}${c.marsh ? ` (Unsprawled: ${fmt(c.marsh, 1)} of it marsh)` : ""}</td><td>${sqm(c.t)}</td><td>${c.t ? acs(c.t, PEOPLE0) : "–"}</td><td>${sqm(c.a)}</td><td>${c.a ? acs(c.a, PEOPLE1) : "–"}</td>` +
+      `<td>${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv), 1)}${c.t >= 0.1 ? ` (${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv / c.t) * 100, 0)}%)` : ""}</td></tr>`; });
+  h += `<tr class="hi"><td>All</td><td>${fmt(total, 1)}</td><td>${acs(total, PEOPLE0)}</td><td>${fmt(total, 1)}</td><td>${acs(total, PEOPLE1)}</td><td></td></tr>`;
+  h += `<tr><td>Residents on this ground</td><td>${fmt(PEOPLE0)}</td><td></td><td>${fmt(PEOPLE1)}</td><td></td><td>+${fmt(PEOPLE1 - PEOPLE0)}</td></tr>`;
+  $("#iso-tbl").innerHTML = h + "</tbody>";
+})();
+</script>
+<script>
+// Who pays for the move: the region's money loop (loop.json, data/scripts/loop_figure.py, from unsprawl_flows.py).
+(async () => {
+  const D = await (await fetch("loop.json")).json();
+  const P = D.place, $ = id => document.getElementById(id);
+  const NODES = {
+    federal:     { x: 300, y: 62,  label: "Federal and state", sub: P.gov },
+    outside:     { x: 800, y: 62,  label: P.outside, sub: "the rest of the world" },
+    households:  { x: 190, y: 330, label: "Households", sub: P.residents },
+    firms:       { x: 680, y: 330, label: "Firms", sub: P.firms },
+    city:        { x: 440, y: 590, label: P.city, sub: "local government" },
+    landholders: { x: 90,  y: 590, label: "Landholders", sub: "whoever holds the land" },
+    fund:        { x: 880, y: 590, label: "Climate fund", sub: "the trust and its bonds" },
+  };
+  const W = 150, H = 50;
+  const MAXV = Math.max(...Object.values(D.states).flat().map(f => f.value));
+  const SCALE = 46 / MAXV;
+  const svg = $("lp-svg");
+  const fmt = v => Math.abs(v) >= 1e9 ? "$" + (v / 1e9).toFixed(2) + "B" : "$" + Math.round(v / 1e6).toLocaleString() + "M";
+  const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v));
+  const ALL = new Map();
+  for (const st of Object.keys(D.states)) for (const f of D.states[st]) {
+    const k = f.from + ">" + f.to + ">" + (f.label.startsWith("land rent") ? "land" : f.label.startsWith("household spending") ? "spend"
+            : f.label.startsWith("car spending that") ? "carpay" : f.label.startsWith("car spending on") ? "carleak"
+            : f.label.startsWith("property tax") ? "tax" : f.label.slice(0, 18));
+    f._k = k; if (!ALL.has(k)) ALL.set(k, f);
+  }
+  const pairs = {};
+  for (const [k, f] of ALL) { const p = [f.from, f.to].sort().join("|"); (pairs[p] = pairs[p] || []).push(k); }
+  const geom = {};
+  for (const ks of Object.values(pairs)) {
+    ks.sort();
+    const byDir = {};
+    ks.forEach(k => { const f = ALL.get(k); const d = f.from < f.to ? 1 : -1; (byDir[d] = byDir[d] || []).push(k); });
+    for (const list of Object.values(byDir)) list.forEach((k, i) => { geom[k] = { rank: i }; });
+  }
+  function pathFor(f, w) {
+    const a = NODES[f.from], b = NODES[f.to], g = geom[f._k];
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    const nx = -dy / len, ny = dx / len, bend = 32 + g.rank * 50;
+    const cx = (a.x + b.x) / 2 + nx * bend, cy = (a.y + b.y) / 2 + ny * bend;
+    const q = t => [(1 - t) ** 2 * a.x + 2 * (1 - t) * t * cx + t * t * b.x, (1 - t) ** 2 * a.y + 2 * (1 - t) * t * cy + t * t * b.y];
+    const inside = (pt, n) => Math.abs(pt[0] - n.x) < W / 2 + 4 && Math.abs(pt[1] - n.y) < H / 2 + 4;
+    let t0 = 0, t1 = 1;
+    while (t0 < .5 && inside(q(t0), a)) t0 += .005;
+    while (t1 > .5 && inside(q(t1), b)) t1 -= .005;
+    const head = Math.max(10, w * 0.9 + 6);
+    const tEnd = (() => { let L = 0, p = q(t1); for (let t = t1; t > t0; t -= .005) { const r = q(t); L += Math.hypot(r[0] - p[0], r[1] - p[1]); p = r; if (L > head) return t; } return t0; })();
+    const P0 = q(t0), P2 = q(tEnd), M = q((t0 + tEnd) / 2);
+    const C = [2 * M[0] - (P0[0] + P2[0]) / 2, 2 * M[1] - (P0[1] + P2[1]) / 2];
+    const tip = q(t1), back = q(tEnd);
+    return { d: "M" + P0[0].toFixed(1) + "," + P0[1].toFixed(1) + " Q" + C[0].toFixed(1) + "," + C[1].toFixed(1) + " " + P2[0].toFixed(1) + "," + P2[1].toFixed(1),
+             at: t => q(t0 + (t1 - t0) * t), tip, ang: Math.atan2(tip[1] - back[1], tip[0] - back[0]), head };
+  }
+  const ns = "http://www.w3.org/2000/svg";
+  const el = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const lines = {};
+  for (const [k, f] of ALL) {
+    const g = el("g", {});
+    const path = el("path", { class: "flow k-" + f.kind + (f.measured ? "" : " est") });
+    const arrow = el("path", { class: "flow k-" + f.kind, style: "stroke-width:0" });
+    const hit = el("path", { class: "hit", "stroke-width": 18, tabindex: 0, role: "img" });
+    g.append(path, arrow, hit); $("lp-flows").append(g);
+    const lab = el("text", { class: "vlabel", "text-anchor": "middle" }); $("lp-labels").append(lab);
+    lines[k] = { path, arrow, hit, lab };
+  }
+  for (const n of Object.values(NODES)) {
+    const g = el("g", { class: "node" });
+    g.append(el("rect", { x: n.x - W / 2, y: n.y - H / 2, width: W, height: H, rx: 10 }));
+    const t = el("text", { x: n.x, y: n.y - 3 }); t.textContent = n.label;
+    const s = el("text", { x: n.x, y: n.y + 15, class: "sub" }); s.textContent = n.sub;
+    g.append(t, s); $("lp-nodes").append(g);
+  }
+  const today = Object.fromEntries(D.states.today.map(f => [f._k, f.value]));
+  let state = "today";
+  function show(st) {
+    state = st;
+    const cur = Object.fromEntries(D.states[st].map(f => [f._k, f]));
+    for (const [k, L] of Object.entries(lines)) {
+      const f = cur[k], v = f ? f.value : 0, base = ALL.get(k);
+      const w = v > 0 ? Math.max(1.5, v * SCALE) : 0;
+      const p = pathFor(f || base, w);
+      L.path.setAttribute("d", p.d); L.hit.setAttribute("d", p.d);
+      L.path.style.strokeWidth = w; L.path.style.opacity = v > 0 ? 1 : 0;
+      L.path.classList.toggle("thin", w < 5);
+      const h = p.head, a = p.ang, x = p.tip[0], y = p.tip[1], hw = Math.max(5, w / 2 + 4);
+      const bx = x - Math.cos(a) * h, by = y - Math.sin(a) * h;
+      L.arrow.setAttribute("d", "M" + x + "," + y + " L" + (bx - Math.sin(a) * hw) + "," + (by + Math.cos(a) * hw) + " L" + (bx + Math.sin(a) * hw) + "," + (by - Math.cos(a) * hw) + " Z");
+      L.arrow.style.fill = getComputedStyle(L.path).stroke;
+      L.arrow.style.opacity = v > 0 ? ((f || base).measured ? 1 : .6) : 0;
+      L.lab.textContent = v >= MAXV * 0.03 || (f && (k.includes("land") || f.kind === "fund")) ? fmt(v) : "";
+      L.lab.style.opacity = v > 0 ? 1 : 0;
+      L.hit.setAttribute("aria-label", f ? f.label + ": " + fmt(v) + " a year" : "");
+      L.f = f; L.v = v; L.p = p;
+    }
+    const boxes = Object.values(NODES).map(n => [n.x - W / 2 - 4, n.y - H / 2 - 4, n.x + W / 2 + 4, n.y + H / 2 + 4]);
+    const hits = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    for (const L of Object.values(lines).filter(L => L.lab.textContent).sort((a, b) => b.v - a.v)) {
+      const w = L.lab.textContent.length * 7 + 10, h = 20;
+      let best = null;
+      for (const t of [.5, .4, .6, .32, .68, .25, .75, .45, .55]) {
+        const pt = L.p.at(t), b = [pt[0] - w / 2, pt[1] - h / 2, pt[0] + w / 2, pt[1] + h / 2];
+        if (!hits(b)) { best = [pt[0], pt[1], b]; break; }
+      }
+      if (!best) { const pt = L.p.at(.5); best = [pt[0], pt[1], [pt[0] - w / 2, pt[1] - h / 2, pt[0] + w / 2, pt[1] + h / 2]]; }
+      boxes.push(best[2]);
+      L.lab.setAttribute("x", best[0]); L.lab.setAttribute("y", best[1] + 4);
+    }
+    document.querySelectorAll("#lp-ctl button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === st));
+    $("lp-story").innerHTML = D.story[st];
+    $("lp-rows").innerHTML = D.states[st].slice().sort((a, b) => b.value - a.value).map(f => {
+      const d = f.value - (today[f._k] || 0);
+      return "<tr><td>" + NODES[f.from].label + "</td><td>" + NODES[f.to].label + "</td><td>" + f.label + "</td>" +
+             "<td>" + fmt(f.value) + "</td><td>" + (st === "today" || Math.abs(d) < 5e5 ? "" : sgn(d)) + "</td></tr>";
+    }).join("");
+  }
+  const tip = document.createElement("div"); tip.className = "ltip"; tip.setAttribute("role", "tooltip"); document.body.append(tip);
+  for (const [k, L] of Object.entries(lines)) {
+    const on = e => {
+      if (!L.v) return;
+      const d = L.v - (today[k] || 0);
+      tip.innerHTML = "<b>" + fmt(L.v) + "</b> a year · " + (L.f.measured ? "measured" : "estimated") + "<br>" + L.f.label +
+        (Math.abs(d) >= 5e5 && state !== "today" ? "<br>" + sgn(d) + " against today" : "");
+      tip.style.opacity = 1; svg.classList.add("dim"); L.path.classList.add("on"); L.arrow.classList.add("on");
+      const r = e.clientX ? null : L.hit.getBoundingClientRect();
+      tip.style.left = Math.min((e.clientX || r.left) + 14, innerWidth - 320) + "px";
+      tip.style.top = ((e.clientY || r.top) + 14) + "px";
+    };
+    const off = () => { tip.style.opacity = 0; svg.classList.remove("dim"); L.path.classList.remove("on"); L.arrow.classList.remove("on"); };
+    L.hit.addEventListener("pointermove", on); L.hit.addEventListener("pointerleave", off);
+    L.hit.addEventListener("focus", on); L.hit.addEventListener("blur", off);
+  }
+  document.querySelectorAll("#lp-ctl button").forEach(b => b.addEventListener("click", () => show(b.dataset.s)));
+  show("today");
+})();
+</script>
+
 </body>
 </html>
