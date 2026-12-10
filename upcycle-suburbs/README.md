@@ -1316,6 +1316,10 @@ possible in part because 80% of Norfolk's population only stays for 3 years."
   together with buses built for it."; "A quarter of a car. / That's what a bus every 7½ minutes on every street would
   cost a household."; "Who keeps the $6,500? / A car costs a household that much a year. Landowners, or the people
   who live here?" All six sheets still fit 11×17, and the QR codes are unchanged.
+- **The royal we** (Jason, 12-10: "You can drop my name, and just say, "We asked:" royal We"). Across the
+  sub-site's pages, every attribution of a quote to Jason is now "we": "We asked: …", "our test", "as we put it", "We
+  set out to study …". His words inside the quotes are unchanged. The bylines ("Jason Edelman with Claude") and the
+  site's address stay.
 - **A web, not a series** (Jason, 12-09): the five pictures, each with the studies behind it; then the walk up close
   (studies 1 to 4, the city, permission, the climate); then every study in the order it came, as a short list. The
   ranked findings and the long list of questions came off the front door; each still lives on its study's page.
