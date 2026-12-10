@@ -1382,6 +1382,92 @@ the Unsprawled page, after the yardsticks in "Aim for 100" (`#fifteen`). Script 
   Also renamed on the way: the Unsprawled page's map caption and method note now say "half-mile test", matching the
   fly-over (#141).
 
+## What moves, and what changes with density (2026-12-10)
+
+We asked: "what would the practical consequences of this transition be? What would move? Schools obviously, but
+what else? Let's look at different spectra of distributions that are population density driven and see what else
+changes." Script: `data/scripts/unsprawl_spectra.py` (writes `data/output/spectra.json`), with public services and
+car services from `data/scripts/fetch_services.py` (OpenStreetMap, both twin frames). Everything here is the
+frame's 1.14 million people on the model's 100 m grid; a 15-minute walk is the 928 m disc of the 15-minute section.
+
+**The density spectrum.** People within a 15-minute walk of each resident, people-weighted:
+
+| | 25th percentile | median | 75th | lived-in ground |
+|---|---|---|---|---|
+| Today | 3,400 | 4,700 | 6,300 | 609 km² |
+| Unsprawled | 23,100 | 29,900 | 37,300 | 49 km² |
+| Ten floors | 51,500 | 66,900 | 86,800 | 24.5 km² |
+| Barcelona (same-size frame) | 19,900 | 44,400 | 79,900 | 616 km² |
+
+Unsprawled puts the median resident between Barcelona's quarter and its median; ten floors between its median and
+its three quarters. Barcelona's spread is wider: it has towns and a dense core, where the model has 25 places of
+much the same density.
+
+**What stands on ground given back.** 83% of today's people live on squares the model turns to orchard or marsh,
+on 480 of 609 km² of lived-in ground. Most kinds of place sit there in about the same share (70–86%): supermarkets
+82%, pharmacies 83%, filling stations 81%, self storage 86%, places of worship 73%, fire stations 61% (51 of 84).
+The kinds that already sit in the cores mostly stay: hospitals 27% (4 of 15), police 45%, parking lots 46%, schools
+50% (182 of 365), bakeries and clothes shops 53%.
+
+Work is the other way round: 184,000 of 508,000 jobs (36%; LODES 2024, which leaves out uniformed military) stand
+on ground given back. The jobs that follow people move: food and lodging 60%, retail 53%, other services 53%, real
+estate 51%. The jobs tied to a place stay: manufacturing 11%, wholesale 19%, education 24%, public administration
+29%. Our reading: the work that moves is the work that serves households, and it moves with them.
+
+**The threshold spectrum.** A shop or school needs some number of people to keep its doors open (central place
+theory calls it the threshold). Divide each kind's count by the people it serves and set that against the people
+within a walk. Per 100,000 people, Hampton Roads against Barcelona:
+
+| Band | Kinds (Hampton Roads / Barcelona, per 100,000) |
+|---|---|
+| About the same | schools 32 / 30, banks 16 / 16, doctors and clinics 13 / 13, libraries 4.0 / 4.1, child care 5.6 / 7.1, dentists 5.6 / 6.8, hospitals 1.3 / 1.7 |
+| More here: the car and the lot | parking lots 480 / 95, filling stations 31 / 10, car parts and tyres 8.3 / 1.1, car repair 15 / 8.7, car dealers 10 / 4.7, self storage 13 / 1.1, fast food 61 / 24, convenience stores 33 / 18, places of worship 78 / 12, fire stations 7.4 / 0.8 |
+| More there: the walk | bakeries 2.6 / 23, bars 7 / 53, cafés 10 / 48, supermarkets 13 / 42, pharmacies 10.5 / 41.5, community centres 4.2 / 13, clothes shops 14 / 32 |
+
+The first band is institutions sized to people, and they would move with them: the same number of schools,
+libraries and doctors, in fewer and denser places. The second band shrinks with the car. The third grows with the
+walk. OpenStreetMap undercounts small shops here more than in Barcelona (Norfolk's map held 16 of the Census's 27
+drugstores), so the third band's gaps are partly the map's; the first band's match suggests the map is fair for
+institutions.
+
+What the median resident has within a 15-minute walk, today (counted) against Unsprawled (if places follow people,
+at this region's own rates and at Barcelona's):
+
+| | Today | Unsprawled, our rates | Unsprawled, Barcelona's rates |
+|---|---|---|---|
+| Supermarkets | 0 | 3.9 | 12.5 |
+| Pharmacies | 0 | 3.2 | 12.4 |
+| Cafés | 0 | 3.0 | 14.3 |
+| Schools | 1 | 9.6 | 8.9 |
+| Restaurants | 2 | 27 | 36 |
+| Filling stations | 1 | 9.3 | 3.0 |
+| Parking lots | 7 | 144 | 29 |
+
+So density decides how much is within a walk, and the mix decides what. Unsprawled at this region's rates would
+put nine filling stations and 144 parking lots within a walk of the median resident, which is the car economy kept
+at walking density. The rates fall as cars do; this table holds them fixed.
+
+**Fewer per person, closer to everyone.** Barcelona has a third as many filling stations per person as Hampton
+Roads, and 86% of its people live within a 15-minute walk of one, against 62% here. The same holds for car repair
+(75% against 28%), police (66% against 11%) and post offices (67% against 18%). Density does what count can't.
+
+**Area against people.** Some services scale with people (schools, doctors); others with the ground they cover.
+Fire is the clearest. ISO grades a fire department on having an engine company within 1.5 road miles of each
+property; at the model's 1.3 detour that's 1.86 km in a straight line. Today 84 stations put 72% of residents
+within that reach, and a greedy placement on a 300 m lattice needs about 117 to reach 99%. Unsprawled needs about
+32, and ten floors about 16. 51 of the 84 stand on ground given back, and the 33 that stay cover 49% of Unsprawled's
+residents, because they stand where the city was, not where it lands. Barcelona's same-size frame has 36 stations
+for 4.7 million (OpenStreetMap). Everything else that passes every door (mail, trash, school buses, street
+sweeping, patrol, water and sewer mains) scales with lived-in ground, which falls from 609 km² to 49.
+
+**What this adds to the list of things that move**, beyond schools: about 650 congregations' buildings, four in five
+filling stations, car washes, repair shops, dealers and storage yards, 51 fire stations (replaced by about 32), and
+the jobs that serve households. What stays: hospitals, the bases, the port, factories, universities and government.
+
+**Limits.** OpenStreetMap's completeness differs by kind and by place. Places-follow-people is an assumption: it
+ignores rents, ownership and how long it takes a shop to find its customers. The fire count is a greedy estimate,
+not an optimised plan, and ISO's grade has other parts (water, staffing, dispatch).
+
 ## Data
 
 ```
