@@ -1331,6 +1331,57 @@ possible in part because 80% of Norfolk's population only stays for 3 years."
 - **Left out:** the earlier transit model is just "an earlier model of the region's transit". Jason, 12-10: "I did
   this on my own initiative. They didn't ask for this ... We can leave them out of it!"
 
+## The 15-minute city (2026-12-10)
+
+Jason, 12-10: "let's connect this to the 15-minute cities literature - I believe we've designed one, or several". On
+the Unsprawled page, after the yardsticks in "Aim for 100" (`#fifteen`). Script `data/reach/fifteen.py`, output
+`data/output/fifteen.json`.
+
+- **The literature, read at source.**
+  - Moreno, Allam, Chabaud, Gall and Pratlong, "Introducing the '15-Minute City'", *Smart Cities* 4(1):93-111 (2021):
+    "six essential urban social functions ... (a) living, (b) working, (c) commerce, (d) healthcare, (e) education and
+    (f) entertainment", and "basic essential services within a 15-min walking or cycling distance". Four dimensions:
+    density, proximity, diversity, digitalization. No radius, no density threshold, no test for work; transit isn't in
+    the definition.
+  - Bruno, Monteiro Melo, Campanelli and Loreto, "A universal framework for inclusive 15-minute cities", *Nature
+    Cities* 1:633-641 (2024; read in the arXiv preprint 2408.03794). OpenStreetMap places in nine categories, 200 m
+    hexagons, walking and cycling by OSRM; the target is 90% of a city's people within 15 minutes. They move services,
+    not people. "As for more sprawl cities, for instance, US cities, the low densities doom them far from the idea of a
+    proximity-based city. Since a substantial increase in the population density in already inhabited areas is not an
+    option in many concrete cases ..." Their appendix: "most cities would be close to the 15-minute city if they were
+    free from car traffic and therefore more suitable for bikes".
+  - Abbiasov, Heine, Glaeser, Ratti, Sabouri, Salazar Miranda and Santi, "The 15-minute city quantified using human
+    mobility data", *Nature Human Behaviour* 8:445-455 (2024; read in the arXiv preprint 2211.14872, the published
+    version's figures may differ slightly): the median US neighbourhood makes 12.1% of trips to basic amenities within a
+    15-minute walk, about 32% in the Northeast and 16% or fewer in the South; access explains 74% of the variation within
+    urban areas; and local living goes with more "experienced segregation for poorer, but not richer, urbanites".
+  - Melbourne's 20-minute neighbourhood (800 m, a 20-minute return walk) wasn't read at source: the Victorian
+    Government's pages refused automated access (403), so it isn't cited on the page.
+- **The test** (ours; Moreno gives no thresholds): a grocery; a pharmacy or clinic; a school (every OpenStreetMap
+  school, private included); a park, or orchard and marsh given back. A function passes when its nearest place is within
+  15 minutes, walking 1.34 m/s or cycling 15 km/h, streets 1.3 times the straight line (928 m and 2,885 m). Living
+  always passes; working is reported, not tested.
+- **Results, walking** (share of people reaching all four; all but a school in brackets): today 13.2% (17.4%);
+  unsprawled 59.0% (66.8%); aim for 100 77.7% (88.1%); ten floors 82.0% (84.9%). The other cities, from block group
+  centres and without schools (their destination files hold none): Richmond 30.0%, Baltimore 49.8%, Philadelphia 63.3%;
+  Hampton Roads' six cities by the same method 17.0%, matching the 100 m grid's 17.4%. Median minutes to the farthest of
+  the four: 24.8, 13.4, 11.4, 8.3. Jobs within a 15-minute walk, median resident: 797, 5,743, 5,743, 14,036.
+- **"Or several."** The new city's lived-in squares form separate places (touching squares, 8 ways). Aim for 100 has
+  51 places of 1,000 people or more, holding 98% of residents; 25 of them pass for 9 in 10 of their people (30% of
+  residents live in them), 34 without the school test. Unsprawled: 15 of 51. Ten floors: 19 of 40, holding 62% of
+  residents. The biggest places fail mostly on schools: in aim for 100, 10.4% of residents miss only a school. Aim for
+  100 never added schools, because the needs test counts school as met by the yellow bus. A school within a 15-minute
+  walk of every home is the next move.
+- **By bike** the test barely discriminates: today 91.6% pass, aim for 100 99.7%. On paper Hampton Roads is already a
+  15-minute city by bike; whether anyone would ride its streets is outside the test (Bruno's appendix makes the same
+  point about car traffic).
+- **The connection, my reading.** Bruno rules out the move this study makes: raising density on ground already lived
+  on. Unsprawled does it by moving people onto ground already built and letting services follow, where Bruno moves
+  services to people. Abbiasov's warning is the risk: local living can deepen segregation for poorer residents, so who
+  lives in which of the 25 places, and whether the rapid lines join them, decides which kind of 15-minute city this is.
+  Also renamed on the way: the Unsprawled page's map caption and method note now say "half-mile test", matching the
+  fly-over (#141).
+
 ## Data
 
 ```
