@@ -1,22 +1,28 @@
-"""Draw Norfolk's money loop from flows.json: today, and a year after the move under the market and the climate fund.
+"""Draw the money loop from flows.json: today, and a year after the move under the market and the climate fund.
 
-Writes data/figures/loop.html, a standalone page with the numbers inside it (it stays off the site, like the rest of
-data/). Rerun after unsprawl_flows.py.
+    python3 data/scripts/loop_figure.py           # the seven cities -> data/figures/loop.html
+    python3 data/scripts/loop_figure.py norfolk   # Norfolk alone   -> data/figures/loop-norfolk.html
+
+Standalone pages with the numbers inside them (they stay off the site, like the rest of data/). Rerun after
+unsprawl_flows.py. Norfolk alone holds pay at today's while its households grow by a third, so the region is the honest
+loop; Norfolk's is kept for comparison.
 """
+import sys
 import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.normpath(os.path.join(HERE, ".."))
 SRC = os.path.join(DATA, "output", "flows.json")
-OUT = os.path.join(DATA, "figures", "loop.html")
+OUT = {"region": os.path.join(DATA, "figures", "loop.html"),
+       "norfolk": os.path.join(DATA, "figures", "loop-norfolk.html")}
 
 PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Norfolk's money loop, today and after the move</title>
+<title>__TITLE__</title>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -74,8 +80,8 @@ PAGE = r"""<!DOCTYPE html>
 </head>
 <body>
 <main>
-  <h1>Norfolk's money loop, today and after the move</h1>
-  <p class="lede">Money a year, in 2022 dollars. Blue comes into Norfolk from outside, orange leaves it, grey goes round
+  <h1>__TITLE__</h1>
+  <p class="lede">Money a year, in 2022 dollars. Blue comes into __WHERE__ from outside, orange leaves, grey goes round
   inside, and green is the climate fund. Paler lines are estimates; full-strength ones are measured. Line width is the money.</p>
   <div class="controls" role="group" aria-label="State">
     <button data-s="today" aria-pressed="true">Today</button>
@@ -85,8 +91,8 @@ PAGE = r"""<!DOCTYPE html>
   </div>
   <div class="stage">
     <svg id="loop" viewBox="0 0 1000 650" role="img" aria-labelledby="loop-title">
-      <title id="loop-title">Norfolk's money flows between households, firms, the city, federal and state government,
-      landholders, the climate fund and the world outside Norfolk</title>
+      <title id="loop-title">Money flows between households, firms, local government, federal and state government,
+      landholders, the climate fund and the world outside __WHERE__</title>
       <defs id="defs"></defs>
       <g id="flows"></g>
       <g id="labels"></g>
@@ -95,8 +101,8 @@ PAGE = r"""<!DOCTYPE html>
     <aside id="story" aria-live="polite"></aside>
   </div>
   <div class="key">
-    <span><i style="border-color:var(--in)"></i>comes in from outside Norfolk</span>
-    <span><i style="border-color:var(--out)"></i>leaves Norfolk</span>
+    <span><i style="border-color:var(--in)"></i>comes in from outside __WHERE__</span>
+    <span><i style="border-color:var(--out)"></i>leaves __WHERE__</span>
     <span><i style="border-color:var(--local)"></i>goes round inside</span>
     <span><i style="border-color:var(--fund)"></i>the climate fund</span>
     <span><i style="border-color:var(--muted);opacity:.5"></i>estimated (thin ones dashed)</span>
@@ -108,41 +114,26 @@ PAGE = r"""<!DOCTYPE html>
   </details>
   <details>
     <summary>How the numbers were made</summary>
-    <div class="notes">
-      <p>Pay is BEA's county earnings for 2022. Norfolk's residents earn __RES__ of the pay earned in Norfolk, so each kind
-      of pay is split in that proportion between residents and people living outside the city. Benefits and dividends
-      are BEA's too, taxes are the IRS's and BEA's, contracts are USAspending's, and the city's revenue and aid are the
-      Auditor of Public Accounts' figures for fiscal 2022.</p>
-      <p>Household spending is personal income times the nation's ratio of spending to income. Car spending is the city's
-      cars (ACS) at $6,470 each; 13 cents of each car dollar pays the people who sell, fuel, fix and insure cars, from the
-      Census Bureau's business counts. Land rent is the assessed land under Norfolk's homes at the net rental yield.
-      These are estimates, and they're drawn dashed.</p>
-      <p>After the move: households have 0.34 fewer cars each, from the car study's two slopes stretched to the new
-      density. Under the market, that saving is bid into land rent, and the land rent of the ground given back moves
-      to the new city's ground. Under the climate fund, the trust holds the new city's ground and charges $4,160 a
-      household a year until the last bond is repaid, about 2084, and households spend what the land and the cars no
-      longer take. The street money freed pays stewards. Pay held at today's: what the extra spending does to local
-      pay is in the household-dollar study. Flows the data doesn't measure (imports, business to business, saving)
-      aren't drawn.</p>
-      <p>Source: <code>upcycle-suburbs/data/scripts/unsprawl_flows.py</code>, <code>loop_norfolk</code> in
-      <code>flows.json</code>.</p>
+    <div class="notes">__NOTES__
     </div>
   </details>
 </main>
 <div class="tip" id="tip" role="tooltip"></div>
 <script>
 const D = __DATA__;
+const P = __PLACE__;
 const NODES = {
-  federal:     { x: 300, y: 62,  label: "Federal and state", sub: "government, outside Norfolk" },
-  outside:     { x: 800, y: 62,  label: "Outside Norfolk", sub: "the rest of the world" },
-  households:  { x: 190, y: 330, label: "Households", sub: "Norfolk's residents" },
-  firms:       { x: 680, y: 330, label: "Firms", sub: "in Norfolk" },
-  city:        { x: 440, y: 590, label: "City of Norfolk", sub: "local government" },
+  federal:     { x: 300, y: 62,  label: "Federal and state", sub: P.gov },
+  outside:     { x: 800, y: 62,  label: P.outside, sub: "the rest of the world" },
+  households:  { x: 190, y: 330, label: "Households", sub: P.residents },
+  firms:       { x: 680, y: 330, label: "Firms", sub: P.firms },
+  city:        { x: 440, y: 590, label: P.city, sub: "local government" },
   landholders: { x: 90,  y: 590, label: "Landholders", sub: "whoever holds the land" },
   fund:        { x: 880, y: 590, label: "Climate fund", sub: "the trust and its bonds" },
 };
 const W = 150, H = 50;
-const SCALE = 46 / 8.2e9;                     // px of line per dollar a year: the widest flow is about 46 px
+const MAXV = Math.max(...Object.values(D.states).flat().map(f => f.value));
+const SCALE = 46 / MAXV;                      // px of line per dollar a year: the widest flow is 46 px
 const svg = document.getElementById("loop");
 const $ = id => document.getElementById(id);
 const fmt = v => Math.abs(v) >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : `$${Math.round(v / 1e6).toLocaleString()}M`;
@@ -225,7 +216,7 @@ function show(state) {
     L.arrow.setAttribute("d", `M${x},${y} L${bx - Math.sin(a) * hw},${by + Math.cos(a) * hw} L${bx + Math.sin(a) * hw},${by - Math.cos(a) * hw} Z`);
     L.arrow.style.fill = getComputedStyle(L.path).stroke;
     L.arrow.style.opacity = v > 0 ? ((f || base).measured ? 1 : .6) : 0;
-    L.lab.textContent = v >= 2.5e8 || (f && ["land", "fund"].some(s => k.includes(s))) || (f && f.kind === "fund") ? fmt(v) : "";
+    L.lab.textContent = v >= MAXV * 0.03 || (f && ["land", "fund"].some(s => k.includes(s))) || (f && f.kind === "fund") ? fmt(v) : "";
     L.lab.style.opacity = v > 0 ? 1 : 0;
     L.f = f; L.v = v; L.p = p;
   }
@@ -277,48 +268,105 @@ show(new URLSearchParams(location.search).get("s") || "today");
 
 
 def main():
+    scope = (sys.argv[1:] or ["region"])[0]
     o = json.load(open(SRC))
-    L = o["loop_norfolk"]
+    region = scope == "region"
+    L = o["loop_region" if region else "loop_norfolk"]
+    fund = o["climate_fund_region" if region else "climate_fund"]
     st = L["states"]
     get = lambda s, pre: next((f["value"] for f in st[s] if f["label"].startswith(pre)), 0.0)
-    M = lambda v: f"${v / 1e6:,.0f}M"
+    M = lambda v: f"${v / 1e9:,.2f}B" if abs(v) >= 1e9 else f"${v / 1e6:,.0f}M"
     spend_today = get("today", "household spending")
     leak_today = get("today", "car spending on")
-    fund = o["climate_fund"]
+    charge = fund["charge_per_household_a_year"]
+    res = f"{L['residents_share_of_pay_earned_here'] * 100:.0f}%"
+    if region:
+        place = {"gov": "government, outside the region", "outside": "Outside the region",
+                 "residents": "the region's residents", "firms": "in the region", "city": "The seven cities"}
+        where, here, title = "the seven cities", "in the region", "The region's money loop, today and after the move"
+        notes = f"""
+      <p>The seven cities are Chesapeake, Hampton, Newport News, Norfolk, Portsmouth, Suffolk and Virginia Beach. Pay is
+      BEA's county earnings for 2022. The region's residents earn {res} of the pay earned in the seven cities, so each kind
+      of pay is split in that proportion between residents and people living outside them. Benefits and dividends are
+      BEA's too, taxes are the IRS's and BEA's, contracts are USAspending's, and the cities' revenue and aid are the
+      Auditor of Public Accounts' figures for fiscal 2022.</p>
+      <p>Household spending is personal income times the nation's ratio of spending to income. Car spending is the
+      cities' cars (ACS) at $6,470 each; 13 cents of each car dollar pays the people who sell, fuel, fix and insure cars,
+      from the Census Bureau's business counts. Land rent is the land under the region's homes at the net rental yield:
+      Norfolk's from its assessor; the other six cities' estimated from Norfolk's assessor, their ACS home values and the
+      Federal Housing Finance Agency's county land shares for 2022. These are estimates, and they're drawn paler.</p>
+      <p>The move reaches the model's frame, {L['frame_households'] / 1e3:,.0f} thousand of the seven cities'
+      {L['households'] / 1e3:,.0f} thousand households; the rest stay as they are. The same people stay in the region,
+      so pay is held at today's. After the move households have 0.34 fewer cars each, from the car study's two slopes
+      stretched to the new density. Under the market, that saving is bid into land rent, and the land rent of the ground
+      given back moves to the new city's ground. Under the climate fund, the trust holds the new city's ground and
+      charges ${charge:,.0f} a household a year until the last bond is repaid, about 2084, built on Norfolk's rules. The
+      street money freed pays stewards. Flows the data doesn't measure (imports, business to business, saving) aren't
+      drawn.</p>
+      <p>Source: <code>upcycle-suburbs/data/scripts/unsprawl_flows.py</code>, <code>loop_region</code> and
+      <code>climate_fund_region</code> in <code>flows.json</code>.</p>"""
+    else:
+        place = {"gov": "government, outside Norfolk", "outside": "Outside Norfolk", "residents": "Norfolk's residents",
+                 "firms": "in Norfolk", "city": "City of Norfolk"}
+        where, here, title = "Norfolk", "in Norfolk", "Norfolk's money loop, today and after the move"
+        notes = f"""
+      <p>Pay is BEA's county earnings for 2022. Norfolk's residents earn {res} of the pay earned in Norfolk, so each kind
+      of pay is split in that proportion between residents and people living outside the city. Benefits and dividends
+      are BEA's too, taxes are the IRS's and BEA's, contracts are USAspending's, and the city's revenue and aid are the
+      Auditor of Public Accounts' figures for fiscal 2022.</p>
+      <p>Household spending is personal income times the nation's ratio of spending to income. Car spending is the city's
+      cars (ACS) at $6,470 each; 13 cents of each car dollar pays the people who sell, fuel, fix and insure cars, from the
+      Census Bureau's business counts. Land rent is the assessed land under Norfolk's homes at the net rental yield.
+      These are estimates, and they're drawn paler.</p>
+      <p><b>A flaw, kept in view:</b> the after states count the car saving of Norfolk's households after the move, a third
+      more than today, but hold Norfolk's income at today's. The people moving in bring their pay with them. The region's
+      loop doesn't have this problem, because the same people stay in it.</p>
+      <p>Source: <code>upcycle-suburbs/data/scripts/unsprawl_flows.py</code>, <code>loop_norfolk</code> in
+      <code>flows.json</code>.</p>"""
+    first = f"""<p><span class="big">{res}</span>of the pay earned {here} goes to people who live here. The rest leaves
+          with the commuters.</p>"""
+    if region:
+        first += f"""
+          <p><span class="big">{L['federal_pay_earned_here'] / L['earnings_place_of_work'] * 100:.0f}%</span>of the pay
+          earned in the region is federal civilian and military pay, and federal contracts add
+          {M(get('today', 'federal contracts'))} a year.</p>"""
     story = {
         "today": f"""<h2>Today</h2>
-          <p><span class="big">{L['residents_share_of_pay_earned_here'] * 100:.0f}%</span>of the pay earned in Norfolk goes
-          to people who live here. The rest leaves with the commuters.</p>
+          {first}
           <p><span class="big">{M(leak_today)}</span>a year leaves with car spending: vehicles, fuel and insurance made
           elsewhere.</p>
-          <p><span class="big">{M(get('today', 'land rent'))}</span>a year goes to whoever holds the land under Norfolk's
+          <p><span class="big">{M(get('today', 'land rent'))}</span>a year goes to whoever holds the land under the
           homes.</p>""",
         "market": f"""<h2>After the move: the market</h2>
           <p>Each household keeps 0.34 fewer cars, and {M(leak_today - get('market', 'car spending on'))} a year stops
           leaving.</p>
           <p><span class="big">{M(get('market', 'land rent'))}</span>a year goes to landholders, {M(get('market', 'land rent') - get('today', 'land rent'))}
           more than today: the car saving, bid into the land of the new city.</p>
-          <p>Household spending in Norfolk barely moves: {"+" if get('market', 'household spending') >= spend_today else ""}{M(get('market', 'household spending') - spend_today).replace('$-', '−$')} a year.</p>""",
+          <p>Household spending {here} barely moves: {"+" if get('market', 'household spending') >= spend_today else ""}{M(get('market', 'household spending') - spend_today).replace('$-', '−$')} a year.</p>""",
         "fund": f"""<h2>After the move: the climate fund</h2>
-          <p><span class="big">{M(get('fund', 'the ground charge'))}</span>a year in ground charges, $4,160 a household,
-          repays the bonds that bought the new city's land and paid the swaps (${fund['uses']['total'] / 1e9:.1f}B, in
-          today's money).</p>
-          <p>Landholders get {M(get('fund', 'land rent'))}, on the ground that keeps its owners.</p>
-          <p><span class="big">+{M(get('fund', 'household spending') - spend_today)}</span>a year more household spending in
-          Norfolk than today.</p>""",
+          <p><span class="big">{M(get('fund', 'the ground charge'))}</span>a year in ground charges, ${charge:,.0f} a
+          household, repays the bonds that bought the new city's land and paid the swaps (${fund['uses']['total'] / 1e9:.1f}B,
+          in today's money).</p>
+          <p>Landholders get {M(get('fund', 'land rent'))}, on the ground the move doesn't reach.</p>
+          <p><span class="big">+{M(get('fund', 'household spending') - spend_today)}</span>a year more household spending
+          {here} than today.</p>""",
         "after_2084": f"""<h2>After the bonds are repaid</h2>
           <p>About 2084 the last bond is repaid and the charge can end. One generation pays off the land; the next
           inherits it.</p>
           <p><span class="big">+{M(get('after_2084', 'household spending') - spend_today)}</span>a year more household
-          spending in Norfolk than today: what land rent and cars took, kept.</p>
+          spending {here} than today: what land rent and cars took, kept.</p>
           <p>Or the charge carries on and pays for the next thing. That's a choice for later.</p>""",
     }
     html = (PAGE.replace("__DATA__", json.dumps({"states": st}))
                 .replace("__STORY__", json.dumps(story))
-                .replace("__RES__", f"{L['residents_share_of_pay_earned_here'] * 100:.0f}%"))
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w").write(html)
-    print("wrote", OUT)
+                .replace("__PLACE__", json.dumps(place))
+                .replace("__NOTES__", notes)
+                .replace("__TITLE__", title)
+                .replace("__WHERE__", where))
+    out = OUT[scope]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, "w").write(html)
+    print("wrote", out)
 
 
 if __name__ == "__main__":

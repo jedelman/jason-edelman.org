@@ -977,6 +977,47 @@ CAINC5N, 2022, pay by place of work:
 - The climate fund's whole need for Norfolk ($8.59B, present value) is about one year of federal pay earned in Norfolk
   plus federal contracts there ($8.49B).
 
+### The loop for the region (2026-12-10)
+
+Jason: "Yes" to drawing the loop region-wide. `loop_region` and `climate_fund_region` in `flows.json`;
+`python3 data/scripts/loop_figure.py` now draws the region into `data/figures/loop.html`, and
+`loop_figure.py norfolk` draws Norfolk alone into `loop-norfolk.html`, with its flaw stated on the page.
+
+- **Why the region:** the move happens inside the seven cities, so the same people stay and pay held at today's is
+  honest. The move reaches the model's frame, 442,000 of the seven cities' 577,000 households.
+- **Today is measured** as in the seven-city loop: BEA, IRS, USAspending, the Auditor of Public Accounts. The region's
+  residents earn 90% of the $62.9B of pay earned in the seven cities. Federal civilian and military pay is 24% of it
+  ($14.8B), and federal contracts add $14.0B.
+- **Land under homes is estimated** outside Norfolk: each city's homes valued at Norfolk's assessed value per household
+  scaled by its ACS owner values, and its land share at Norfolk's assessed share (26.6%) scaled by FHFA's county land
+  shares for 2022 (working paper 19-01, version 4.0: Norfolk 0.321, Virginia Beach 0.431, Chesapeake 0.385). Each city's
+  ground given back is the share of its frame residents who move; for Norfolk that's 85.0% of residents against 85.3%
+  of land measured. The new city's ground carries non-home land at Norfolk's ratio (2.0 times the homes' land). Region:
+  $44.8B of land under homes, $36.7B of it in the frame.
+- **A year, 2022 dollars, against today:** car spending leaving falls from $5.94B to $5.09B ($983M less spent on cars).
+  Under the market, landholders get $3.94B, $931M more, and household spending moves by +$52M. Under the climate fund,
+  households pay $2.82B in ground charges ($6,439 a household), landholders get $561M on ground the move doesn't reach,
+  and household spending is $612M higher. After the bonds, +$3.43B: about $7,840 a household on the trust's ground.
+  Against the region's $82.8B of personal income, those are 0.06%, 0.7% and 4.1%.
+- **The region's climate fund:** $48.0B present value: $8.1B for the new city's land and $39.9B of swaps. The fund is
+  74% of what the market would take. By city (frame households, ground given back, land under frame homes, new city's
+  land, swaps):
+
+| City | Households in frame | Given back | Land, frame | New city's land | Swaps |
+|---|---|---|---|---|---|
+| Virginia Beach | 174k | 85% | $20.1B | $6.07B | $18.4B |
+| Norfolk | 94k | 85% | $6.1B | $1.30B | $7.3B |
+| Chesapeake | 60k | 98% | $5.3B | $0.26B | $6.3B |
+| Hampton | 48k | 93% | $2.1B | $0.28B | $3.1B |
+| Portsmouth | 40k | 96% | $1.8B | $0.14B | $2.7B |
+| Newport News | 18k | 99% | $0.8B | $0.02B | $1.3B |
+| Suffolk | 8k | 100% | $0.5B | $0.00B | $0.8B |
+
+- The fund's need is about 1.7 years of federal pay earned in the seven cities plus federal contracts there ($28.8B a
+  year).
+- Still assumed: Norfolk's assessed values are 2025's and the flows 2022's; renter homes are valued as Norfolk's are;
+  the car saving is stretched past its data; pay is held at today's.
+
 ## Data
 
 ```

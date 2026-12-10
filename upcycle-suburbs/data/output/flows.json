@@ -1780,5 +1780,650 @@
   "fund_charge": 499375271.4193083,
   "streets_freed": 27175912.59675137,
   "car_tax_cut": 11838119.325600613
+ },
+ "climate_fund_region": {
+  "by_city": {
+   "Chesapeake": {
+    "value": 25678690263.24264,
+    "land": 8177470315.1303005,
+    "land_share": 0.3184535594027477,
+    "fhfa_land_share": 0.385,
+    "frame_share": 0.652,
+    "households": 92361.0,
+    "frame_households": 60219.372,
+    "given_back_share": 0.975904265539437,
+    "given_back_value": 16339083071.609655,
+    "given_back_land": 5203239161.531276,
+    "homes_given_back": 58768.34200290614,
+    "farmland": 117856135.8609206,
+    "new_city_land": 258250927.72000596,
+    "swaps": 6263270977.901253
+   },
+   "Hampton": {
+    "value": 10500190732.773518,
+    "land": 2544779668.0130534,
+    "land_share": 0.2423555659870262,
+    "fhfa_land_share": 0.293,
+    "frame_share": 0.827,
+    "households": 57740.0,
+    "frame_households": 47750.979999999996,
+    "given_back_share": 0.9336202432792619,
+    "given_back_value": 8107238648.041617,
+    "given_back_land": 1964834411.1380193,
+    "homes_given_back": 44581.28156442317,
+    "farmland": 89404897.22597224,
+    "new_city_land": 280819008.7135734,
+    "swaps": 3116577366.790751
+   },
+   "Newport News": {
+    "value": 14606808978.529753,
+    "land": 3237990138.3774605,
+    "land_share": 0.22167676342840625,
+    "fhfa_land_share": 0.268,
+    "frame_share": 0.235,
+    "households": 75798.0,
+    "frame_households": 17812.53,
+    "given_back_share": 0.9868475854358929,
+    "given_back_value": 3387453130.2755704,
+    "given_back_land": 750919646.184912,
+    "homes_given_back": 17578.252221004404,
+    "farmland": 35252055.976902954,
+    "new_city_land": 20117963.836950224,
+    "swaps": 1301601305.913299
+   },
+   "Norfolk": {
+    "value": 23144032200.0,
+    "land": 6145106800.0,
+    "land_share": 0.2655158248526806,
+    "fhfa_land_share": 0.321,
+    "frame_share": 1.0,
+    "households": 94457.0,
+    "frame_households": 94457.0,
+    "given_back_share": 0.850231497014024,
+    "given_back_share_measured": 0.8532987416915195,
+    "given_back_value": 19039364800.0,
+    "given_back_land": 5243611900.0,
+    "homes_given_back": 72743,
+    "farmland": 145881415.03986952,
+    "new_city_land": 1297731000.0,
+    "swaps": 7300810685.569832
+   },
+   "Portsmouth": {
+    "value": 7286116611.625061,
+    "land": 1759804188.5846303,
+    "land_share": 0.2415284138846814,
+    "fhfa_land_share": 0.292,
+    "frame_share": 1.0,
+    "households": 39678.0,
+    "frame_households": 39678.0,
+    "given_back_share": 0.9590883004017381,
+    "given_back_value": 6988029197.5723505,
+    "given_back_land": 1687807608.2694929,
+    "homes_given_back": 38054.70558334016,
+    "farmland": 76316268.22406672,
+    "new_city_land": 144726153.1488989,
+    "swaps": 2686118951.6050377
+   },
+   "Suffolk": {
+    "value": 9769678974.140514,
+    "land": 2149548793.716633,
+    "land_share": 0.2200224592237166,
+    "fhfa_land_share": 0.266,
+    "frame_share": 0.22,
+    "households": 37133.0,
+    "frame_households": 8169.26,
+    "given_back_share": 1.0,
+    "given_back_value": 2149329374.310913,
+    "given_back_land": 472900734.6176592,
+    "homes_given_back": 8169.26,
+    "farmland": 16382926.310828594,
+    "new_city_land": 0.0,
+    "swaps": 824154737.5878347
+   },
+   "Virginia Beach": {
+    "value": 58352462585.60548,
+    "land": 20802802067.117,
+    "land_share": 0.3565025561106085,
+    "fhfa_land_share": 0.431,
+    "frame_share": 0.968,
+    "households": 179800.0,
+    "frame_households": 174046.4,
+    "given_back_share": 0.8500350528515325,
+    "given_back_value": 48014386182.197105,
+    "given_back_land": 17117251404.035152,
+    "homes_given_back": 147945.54082261896,
+    "farmland": 296695281.2510129,
+    "new_city_land": 6070467002.983201,
+    "swaps": 18391220741.91717
+   }
+  },
+  "uses": {
+   "new_city_land": 8072112056.40263,
+   "swaps": 39883754767.28518,
+   "total": 47955866823.687805
+  },
+  "charge_per_household_a_year": 6438.759233701547,
+  "households_on_trust_ground": {
+   "today": 46725.8432922535,
+   "after": 437303.542
+  },
+  "market_land_take_with_car_saving": 64639862579.49376,
+  "fund_share_of_market_take": 0.741893081296575,
+  "nonhome_land_ratio_new_city": 2.0101809351974165,
+  "farmland": 777788979.8895736,
+  "note": "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's county land shares. Present values at the public's real rate, swaps evenly over the term."
+ },
+ "loop_region": {
+  "scope": "The seven cities, 2022 dollars a year. The move reaches the model's frame; the same people stay in the region, so pay is held at today's.",
+  "residents_share_of_pay_earned_here": 0.8989374608708391,
+  "personal_income": 82795012000.0,
+  "earnings_place_of_work": 62907048000.0,
+  "federal_pay_earned_here": 14836164000.0,
+  "states": {
+   "today": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 37786464906.534386,
+     "kind": "local",
+     "label": "private pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4248122093.465616,
+     "kind": "out",
+     "label": "private pay to people living outside the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 13336783595.223352,
+     "kind": "in",
+     "label": "federal civilian and military pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 5426253498.242264,
+     "kind": "local",
+     "label": "state and local government pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 18270890000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 15436937000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 13754833000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 2223587685.0,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 14001264264.949999,
+     "kind": "in",
+     "label": "federal contracts performed in the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 3280658067.0,
+     "kind": "in",
+     "label": "federal and state aid to the seven cities",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 56185507971.10034,
+     "kind": "local",
+     "label": "household spending, cars and land rent apart (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 896617092.5302677,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 5941810587.469732,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 3006424547.499871,
+     "kind": "local",
+     "label": "land rent on the region's homes (estimated)",
+     "measured": false
+    }
+   ],
+   "market": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 37786464906.534386,
+     "kind": "local",
+     "label": "private pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4248122093.465616,
+     "kind": "out",
+     "label": "private pay to people living outside the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 13336783595.223352,
+     "kind": "in",
+     "label": "federal civilian and military pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 5426253498.242264,
+     "kind": "local",
+     "label": "state and local government pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 18270890000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 15436937000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 13754833000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 2164090133.5811944,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 14001264264.949999,
+     "kind": "in",
+     "label": "federal contracts performed in the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 3280658067.0,
+     "kind": "in",
+     "label": "federal and state aid to the seven cities",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 56237683210.216324,
+     "kind": "local",
+     "label": "household spending, cars and land rent apart (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 767794547.2254719,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 5088113764.183938,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 3936768676.974476,
+     "kind": "local",
+     "label": "land rent: today's, moved to the new city's ground, plus the car saving bid in (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 150975052.58381078,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    }
+   ],
+   "fund": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 37786464906.534386,
+     "kind": "local",
+     "label": "private pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4248122093.465616,
+     "kind": "out",
+     "label": "private pay to people living outside the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 13336783595.223352,
+     "kind": "in",
+     "label": "federal civilian and military pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 5426253498.242264,
+     "kind": "local",
+     "label": "state and local government pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 18270890000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 15436937000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 13754833000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 2164090133.5811944,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 14001264264.949999,
+     "kind": "in",
+     "label": "federal contracts performed in the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 3280658067.0,
+     "kind": "in",
+     "label": "federal and state aid to the seven cities",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 56797869750.03608,
+     "kind": "local",
+     "label": "household spending, with what the trust leaves them (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 767794547.2254719,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 5088113764.183938,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 560889918.1718318,
+     "kind": "local",
+     "label": "land rent on ground the move doesn't reach (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 150975052.58381078,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "fund",
+     "value": 2815692218.982892,
+     "kind": "fund",
+     "label": "the ground charge, $6,439 a household a year, until the last bond is repaid (about 2084)",
+     "measured": false
+    },
+    {
+     "from": "fund",
+     "to": "outside",
+     "value": 2815692218.982892,
+     "kind": "fund",
+     "label": "repaying the bonds that paid for the land and the swaps",
+     "measured": false
+    }
+   ],
+   "after_2084": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 37786464906.534386,
+     "kind": "local",
+     "label": "private pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4248122093.465616,
+     "kind": "out",
+     "label": "private pay to people living outside the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 13336783595.223352,
+     "kind": "in",
+     "label": "federal civilian and military pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 5426253498.242264,
+     "kind": "local",
+     "label": "state and local government pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 18270890000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 15436937000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 13754833000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 2164090133.5811944,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 14001264264.949999,
+     "kind": "in",
+     "label": "federal contracts performed in the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 3280658067.0,
+     "kind": "in",
+     "label": "federal and state aid to the seven cities",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 59613561969.018974,
+     "kind": "local",
+     "label": "household spending, with what the trust leaves them (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 767794547.2254719,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 5088113764.183938,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 560889918.1718318,
+     "kind": "local",
+     "label": "land rent on ground the move doesn't reach (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 150975052.58381078,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    }
+   ]
+  },
+  "car_cut": 982519368.5905905,
+  "fund_charge": 2815692218.982892,
+  "streets_freed": 150975052.58381078,
+  "car_tax_cut": 59497551.418805785,
+  "frame_households": 442133.542,
+  "households": 576967.0,
+  "land_under_homes": 44817501970.93908,
+  "land_under_frame_homes": 36712095237.602005
  }
 }

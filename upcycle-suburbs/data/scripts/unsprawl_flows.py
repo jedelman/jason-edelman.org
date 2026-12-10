@@ -752,6 +752,146 @@ def main():
         "car_cut": car_cut_n, "fund_charge": fund_charge_n, "streets_freed": streets_n, "car_tax_cut": car_tax_n,
     }
 
+    # ---- the region's loop: the seven cities, where the same people stay, so pay held at today's is honest. Today is
+    # measured as in loop_today. Land under each city's homes is estimated: Norfolk's assessor gives its value and land
+    # share; the other cities' homes are valued at Norfolk's assessed value per household scaled by their ACS owner
+    # values, and their land shares at Norfolk's scaled by FHFA's county land shares (working paper 19-01, 2022). The
+    # move reaches the model's frame only; each city's ground given back is the share of its frame residents who move
+    # (Norfolk: 85.0% of residents against 85.3% of land measured). The new city's ground carries non-home land at
+    # Norfolk's ratio. The climate fund is built on the same rules as Norfolk's.
+    fl_x = openpyxl.load_workbook(os.path.join(RAW, "fhfa_land.xlsx"), read_only=True, data_only=True)
+    fhfa = {str(r[2]): float(r[6]) for r in fl_x["Panel Counties"].iter_rows(values_only=True)
+            if r and str(r[3]) == "2022" and str(r[2]) in CITIES}
+    ls_n = nf["placed"]["land"] / nf["placed"]["value"]               # Norfolk's assessed land share, homes
+    v_hh_n = nf["placed"]["value"] / hh_n
+    own_avg = {c: hh[c]["owner_value"] / hh[c]["owners"] for c in hh}
+    people_today = dict(zip(moves["cities"], moves["people_today"]))
+    stays_c = dict(zip(moves["cities"], moves["stays"]))
+    reg = {}
+    for f, c in CITIES.items():
+        V = v_hh_n * own_avg[c] / own_avg["Norfolk"] * hh[c]["households"]
+        Lc = V * ls_n * fhfa[f] / fhfa["51710"]
+        fs = moves["frame_share"][c]["share"]
+        g = 1 - stays_c[c] / people_today[c] if people_today.get(c) else 0.0
+        reg[c] = {"value": V, "land": Lc, "land_share": Lc / V, "fhfa_land_share": fhfa[f], "frame_share": fs,
+                  "households": hh[c]["households"], "frame_households": hh[c]["households"] * fs,
+                  "given_back_share": g}
+    # Norfolk measured where it can be
+    reg["Norfolk"].update(value=nf["placed"]["value"], land=nf["placed"]["land"],
+                          given_back_share_measured=given["land"] / nf["placed"]["land"])
+    frame_hh = sum(r["frame_households"] for r in reg.values())
+    land_all = sum(r["land"] for r in reg.values())
+    land_frame = sum(r["land"] * r["frame_share"] for r in reg.values())
+    gb_value_r = {c: r["value"] * r["frame_share"] * r["given_back_share"] for c, r in reg.items()}
+    gb_land_r = {c: r["land"] * r["frame_share"] * r["given_back_share"] for c, r in reg.items()}
+    gb_units_r = {c: r["frame_households"] * r["given_back_share"] for c, r in reg.items()}
+    gb_value_r["Norfolk"], gb_land_r["Norfolk"], gb_units_r["Norfolk"] = given["value"], given["land"], given["units"]
+    farm_r_total = float(U["given_back_km2"]) / ACRE_KM2 * farmland_acre
+    farm_r = {c: farm_r_total * u / sum(gb_units_r.values()) for c, u in gb_units_r.items()}
+    nonhome_ratio = city_land_all / lc.get("homes", 1)                # all uses / homes on the new city's ground
+    city_land_r = {c: r["land"] * r["frame_share"] * (1 - r["given_back_share"]) * nonhome_ratio for c, r in reg.items()}
+    city_land_r["Norfolk"] = city_land_all
+    unchanged_r = {c: 0.0 for c in reg}; unchanged_r["Norfolk"] = ba["unchanged"]["land"]
+    unchanged_units_r = ba["unchanged"]["units"]
+    swaps_r = {c: (gb_value_r[c] - farm_r[c]) * falling + farm_r[c] * flat for c in reg}
+    need_r = sum(city_land_r.values()) + sum(swaps_r.values())
+    on_trust_today_r = sum(r["frame_households"] * (1 - r["given_back_share"]) for r in reg.values())
+    on_trust_after_r = frame_hh - unchanged_units_r
+    hh_trust_r = on_trust_today_r + (on_trust_after_r - on_trust_today_r) * ramp
+    hh_years_pv_r = float((hh_trust_r * disc).sum() * dt)
+    charge_r = need_r / hh_years_pv_r
+    gb_land_less_farm_r = sum(gb_land_r.values()) - farm_r_total
+    rent_mkt_r = (sum(city_land_r.values()) + gb_land_less_farm_r * ramp) * y
+    capacity_r = float((rent_mkt_r * disc).sum() * dt)
+    take_r = capacity_r + car_saving * hh_years_pv_r
+    fund_region = {
+        "by_city": {c: {**reg[c], "given_back_value": gb_value_r[c], "given_back_land": gb_land_r[c],
+                        "homes_given_back": gb_units_r[c], "farmland": farm_r[c], "new_city_land": city_land_r[c],
+                        "swaps": swaps_r[c]} for c in reg},
+        "uses": {"new_city_land": sum(city_land_r.values()), "swaps": sum(swaps_r.values()), "total": need_r},
+        "charge_per_household_a_year": charge_r, "households_on_trust_ground": {"today": on_trust_today_r,
+                                                                                "after": on_trust_after_r},
+        "market_land_take_with_car_saving": take_r, "fund_share_of_market_take": need_r / take_r,
+        "nonhome_land_ratio_new_city": nonhome_ratio, "farmland": farm_r_total,
+        "note": "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's"
+                " county land shares. Present values at the public's real rate, swaps evenly over the term.",
+    }
+    # the loop itself
+    lp = loop["parts"]
+    r_res_r = (lp["earnings_place_of_work"] + lp["residence_adjustment"]) / lp["earnings_place_of_work"]
+    fed_pay_r = lp["federal_civilian"] + lp["military"]
+    cars_r = seven["cars_owner"] + seven["cars_renter"]
+    car_spend_r = cars_r * per_car
+    car_cut_r = car_saving * frame_hh
+    car_tax_r = lp["personal_property_tax"] * car_share_cut * frame_hh / seven["households"]
+    streets_r = government["street_spend_freed"][0]
+    land_rent_r = land_all * y
+    windfall_rent_r = car_saving * frame_hh * theta
+    consumption_r = loop["personal_income"] * cons_ratio
+    fund_charge_r = charge_r * on_trust_after_r
+    today_r = [
+        F("firms", "households", lp["private_earnings"] * r_res_r, "local", "private pay to the region's residents"),
+        F("firms", "outside", lp["private_earnings"] * (1 - r_res_r), "out", "private pay to people living outside"
+          " the seven cities"),
+        F("federal", "households", fed_pay_r * r_res_r, "in", "federal civilian and military pay to the region's"
+          " residents"),
+        F("city", "households", lp["state_local_pay"] * r_res_r, "local", "state and local government pay to the"
+          " region's residents"),
+        F("federal", "households", lp["transfers"], "in", "benefits: Social Security, Medicare, Medicaid, veterans'"),
+        F("outside", "households", lp["dividends_interest_rent"], "in", "dividends, interest and rent from outside"),
+        F("households", "federal", lp["fed_income_tax"] + lp["social_insurance"], "out",
+          "federal income tax and social insurance"),
+        F("households", "city", lp["real_property_tax"] + lp["personal_property_tax"], "local",
+          "property tax, homes and businesses, the car tax included"),
+        F("federal", "firms", lp["fed_contracts"], "in", "federal contracts performed in the seven cities"),
+        F("federal", "city", lp["federal_aid"] + lp["state_aid"], "in", "federal and state aid to the seven cities"),
+        F("households", "firms", consumption_r - land_rent_r - car_spend_r, "local",
+          "household spending, cars and land rent apart (estimated)", False),
+        F("households", "firms", car_spend_r * car_pay, "local", "car spending that pays car workers here: 13 cents a"
+          " dollar (estimated)", False),
+        F("households", "outside", car_spend_r * (1 - car_pay), "out", "car spending on vehicles, fuel and insurance"
+          " made elsewhere (estimated)", False),
+        F("households", "landholders", land_rent_r, "local", "land rent on the region's homes (estimated)", False),
+    ]
+    def after_r(state):
+        fl = [dict(f) for f in today_r]
+        for f in fl:
+            if f["label"].startswith("car spending that pays"):
+                f["value"] -= car_cut_r * car_pay
+            if f["label"].startswith("car spending on vehicles"):
+                f["value"] -= car_cut_r * (1 - car_pay)
+            if f["label"].startswith("property tax"):
+                f["value"] -= car_tax_r
+        fl.append(F("city", "households", streets_r, "local", "stewards' pay, from street money freed", False))
+        land = next(f for f in fl if f["label"].startswith("land rent"))
+        spend = next(f for f in fl if f["label"].startswith("household spending"))
+        if state == "market":
+            land["value"] = land_rent_r - farm_r_total * y + windfall_rent_r
+            land["label"] = "land rent: today's, moved to the new city's ground, plus the car saving bid in (estimated)"
+        else:
+            land["value"] = (land_all - land_frame + sum(unchanged_r.values())) * y
+            land["label"] = "land rent on ground the move doesn't reach (estimated)"
+            if state == "fund":
+                fl.append(F("households", "fund", fund_charge_r, "fund", f"the ground charge, ${charge_r:,.0f} a"
+                            " household a year, until the last bond is repaid (about 2084)", False))
+                fl.append(F("fund", "outside", fund_charge_r, "fund", "repaying the bonds that paid for the land and"
+                            " the swaps", False))
+            spend["label"] = "household spending, with what the trust leaves them (estimated)"
+        paid = sum(f["value"] for f in fl if f["from"] == "households" and f["to"] in ("landholders", "fund"))
+        spend["value"] = consumption_r - paid - (car_spend_r - car_cut_r)
+        return fl
+    loop_region = {
+        "scope": "The seven cities, 2022 dollars a year. The move reaches the model's frame; the same people stay in the"
+                 " region, so pay is held at today's.",
+        "residents_share_of_pay_earned_here": r_res_r, "personal_income": loop["personal_income"],
+        "earnings_place_of_work": lp["earnings_place_of_work"], "federal_pay_earned_here": fed_pay_r,
+        "states": {"today": today_r, "market": after_r("market"), "fund": after_r("fund"),
+                   "after_2084": after_r("after")},
+        "car_cut": car_cut_r, "fund_charge": fund_charge_r, "streets_freed": streets_r, "car_tax_cut": car_tax_r,
+        "frame_households": frame_hh, "households": seven["households"], "land_under_homes": land_all,
+        "land_under_frame_homes": land_frame,
+    }
+
     out = {
         "scope": "The seven cities of South Hampton Roads and the Peninsula: Chesapeake, Hampton, Newport News, Norfolk,"
                  " Portsmouth, Suffolk, Virginia Beach. Money in 2022 dollars, a year, unless marked.",
@@ -766,6 +906,7 @@ def main():
         "buildings_left": buildings, "paths": paths, "paths_at_market_yield": paths_at_market_yield,
         "paths_note": paths_note, "homes_share_of_new_city_land": homes_share_city_land, "government": government,
         "stewards": stewards, "trustee": trustee, "climate_fund": fund, "loop_norfolk": loop_norfolk,
+        "climate_fund_region": fund_region, "loop_region": loop_region,
     }
     json.dump(out, open(OUT, "w"), indent=1, default=float)
     report(out)

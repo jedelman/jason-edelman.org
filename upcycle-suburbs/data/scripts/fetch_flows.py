@@ -21,6 +21,8 @@ The seven cities are Chesapeake, Hampton, Newport News, Norfolk, Portsmouth, Suf
   owners.csv      Norfolk's assessor (data.norfolk.gov m5ya-5grb, effective 1 July 2025): each account's use, value and
                   building area, with its owner reduced to a type at fetch time (individual, trust, entity, nonprofit,
                   public, bank, single-family rental operator). Owner names are never written.
+  fhfa_land.xlsx  FHFA, The Price of Residential Land for Counties, ZIP Codes, and Census Tracts (working paper 19-01),
+                  version 4.0, June 2024: land share of single-family property value by county, 2012-2023
   owners_top.json How concentrated apartment ownership is (shares held by the largest owners), computed at fetch time,
                   without names.
 
@@ -49,6 +51,7 @@ ACS_URL = "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-
 ACS_GEO = {"0500000US" + f for f in FIPS} | {"310M700US47260", "0100000US"}
 APA = "https://dlasprodpublic.blob.core.windows.net/apa/BE3585AC-EEBD-4418-8FC1-3E78DA858C35.xlsx"
 NASS = "https://esmis.nal.usda.gov/sites/default/release-files/pn89d6567/2n49w148w/1g05hb655/land0825.txt"
+FHFA_LAND = "https://www.fhfa.gov/document/land-prices_2024_20_june.xlsx"
 CBP = "https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22co.zip"
 IRS = "https://www.irs.gov/pub/irs-soi/22incyallnoagi.csv"
 GOVFIN = "https://www2.census.gov/programs-surveys/gov-finances/tables/2022/2022_Individual_Unit_File.zip"
@@ -154,6 +157,7 @@ def main():
     steps = {"bea": bea, "usaspending": usaspending, "govfin": govfin, "acs": acs, "owners": owners,
              "irs": lambda: save("irs22.csv", get(IRS)), "apa": lambda: save("apa22.xlsx", get(APA)),
              "nass": lambda: save("land0825.txt", get(NASS)), "cbp": lambda: save("cbp22co.zip", get(CBP)),
+             "fhfa_land": lambda: save("fhfa_land.xlsx", get(FHFA_LAND)),
              "fred": lambda: [save(f"fred/{s}.csv", get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}"))
                               for s in FRED]}
     for name in sys.argv[1:] or steps:
