@@ -1064,8 +1064,26 @@ to Norfolk: $63.1M summed from the six rounds of DCR's award pages, against $50M
 - Reading: they fit together. The wall's first phase wraps downtown and Ghent, the core the model keeps as the city;
   the fund pays for leaving the rest. The fund's swaps are, in effect, the voluntary buyouts the wall's authorization
   allows and the city doesn't plan to use, at the scale of a region.
-- Still to check against the map: whether the model gives back the ground behind Pretty Lake and Broad Creek, and
-  whether it keeps or gives back the five Southside neighborhoods the wall leaves out.
+- **The wall and the model plan for different seas.** The wall is built for about 1.4 feet of rise by 2075. The
+  model's marsh line is the high tide of 2100 under NOAA's Intermediate-High scenario, 1.69 m (5.5 feet) of rise.
+- **Checked against the map** (`data/scripts/leagues_after.py`, civic league boundaries and the model's 100 m squares;
+  residents as the model counts them):
+  - The five Southside neighborhoods the wall leaves out are all given back in the model: Berkley (3,107 residents),
+    Campostella (1,464), Campostella Heights (783), Diggs Town (1,192) and Oakwood (913), 7,459 people, 82-100% of them
+    on ground that becomes orchard, the rest marsh. The wall offers them a study; the fund would offer them swaps.
+  - Phase 1 wraps ground where the model gathers people, but the model concedes its lowest parts to the 2100 tide: in
+    Freemason 62% of residents live on ground the model makes marsh, in Ghent 25%, downtown 18%. Behind a wall built
+    for that tide, those squares could stay city.
+  - Phase 2, Pretty Lake: the model gives the ground back (East Ocean View 50% orchard and 49% marsh, Bayview 89%
+    orchard). Willoughby and Ingleside, which the wall gives only raised houses, are given back too.
+  - Phase 3, the Lafayette River: mixed. The model gathers people in Larchmont and Edgewater (6,981 to 16,833),
+    Highland Park and Colonial Place, and gives back Lafayette and Winona, Lochhaven, Talbot Park and Wards Corner.
+  - Phase 4, Broad Creek: mixed. The Broad Creek neighborhood grows (2,546 to 10,260); Waverly on Broad Creek is given
+    back.
+- **The risk in that first finding, plainly:** a plan that walls in downtown and Ghent and pays the Southside's
+  historically Black neighborhoods to leave repeats the shape of Norfolk's urban renewal, whatever the money says.
+  Swaps that are voluntary and paid at full value on day one are different from clearance, but only if the people who
+  live there decide whether, when and where they go, including whether their neighborhood moves together.
 
 Sources: [Chief's Report, 2019](https://planning.erdc.dren.mil/toolbox/library/ChiefReports/NorfolkCoastal-2019.pdf) ·
 [Mercury via WHRO, March 2026](https://www.whro.org/environment/2026-03-23/cost-of-norfolk-floodwall-project-balloons-to-6-billion-completion-slated-for-2037) ·
