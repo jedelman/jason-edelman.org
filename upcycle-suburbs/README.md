@@ -1468,6 +1468,168 @@ the jobs that serve households. What stays: hospitals, the bases, the port, fact
 ignores rents, ownership and how long it takes a shop to find its customers. The fire count is a greedy estimate,
 not an optimised plan, and ISO's grade has other parts (water, staffing, dispatch).
 
+## Density selects: a viability model (2026-12-10)
+
+We asked: "Look at success rate and margins for all businesses and public service utilization as a function of
+density, and then let's construct a viability model that selects as density increases." Scripts:
+`data/scripts/density_measure.py` (measures, writes `data/output/density_measure.json`) and
+`data/scripts/density_viability.py` (the model, writes `data/output/density_viability.json`). Inputs are Census and
+IRS bulk files in `data/raw/density/` (gitignored; the Census API now wants a key, the bulk files don't).
+
+Density here is population-weighted density (PWD): the density of the tract the average resident lives in. Hampton
+Roads' metro is 1,406 people per km²; the 393 US metros' quartiles are 513 / 765 / 1,127.
+
+**1. What survives, per person, at each density** (County Business Patterns 2022 by county, which counts every
+establishment, banded by county PWD; per 100,000 residents):
+
+| Kind | under 250 | 1,000–2,000 (Hampton Roads) | 8,000–16,000 (Philadelphia, San Francisco, Boston) | 16,000+ (Brooklyn, Queens, Manhattan, Bronx) |
+|---|---|---|---|---|
+| Supermarkets | 16 | 17 | 37 | 65 |
+| Pharmacies | 12 | 11 | 20 | 32 |
+| Laundromats | 0.6 | 2.7 | 6.7 | 19 |
+| Theater companies | 0.2 | 0.7 | 2.3 | 7.7 |
+| Child care | 19 | 24 | 44 | 35 |
+| Gas stations | 54 | 27 | 14 | 7.9 |
+| Auto parts stores | 15 | 11 | 4.3 | 3.0 |
+| New car dealers | 5.6 | 6.4 | 2.0 | 1.4 |
+| Congregations | 94 | 45 | 36 | 34 |
+
+The curves bend. Gas stations fall steadily, sevenfold from the countryside to New York. Supermarkets stay flat until about
+2,000 people per km² and pharmacies until about 4,000, then both climb steeply. Laundromats rise thirtyfold. The ZIP-level file
+looked like it showed the same and more, but it drops small cells, and drops more of them where places are thin
+(it holds 43% of rural counties' supermarkets and 100% of the densest), so it exaggerates the gradient; the county
+file is used instead.
+
+**2. Across metros, holding size fixed** (Poisson fits across 393 metros: establishments = a · people^b · PWD^g).
+Per-person counts rise with density for theater companies (g = 0.70), laundromats (0.67), supermarkets (0.43),
+bakeries (0.42), barbers (0.33), cafés (0.30) and bars (0.29). They fall for dollar stores (−0.46), used car dealers
+(−0.38), gas stations (−0.37), congregations (−0.31), auto parts (−0.28), department stores (−0.27), tire dealers
+(−0.25), self storage (−0.24), home centers and warehouse clubs (−0.20). Restaurants barely move (0.12), fast food
+and doctors' offices not at all. The median kind scales one-for-one with metro size (b = 1.0); artists, musicians and parking grow faster than
+size, bars and museums slower. For the mix, density matters more than size.
+
+**3. Revenue per shop** (2022 Economic Census by metro; elasticities with density, size held fixed). Density splits
+into how many shops there are and how much each takes in, and their sum is how much residents spend there:
+
+| Kind | shops per person | receipts per shop | spending per resident |
+|---|---|---|---|
+| Supermarkets | +0.43 | −0.42 | +0.03 |
+| Barbers | +0.33 | −0.35 | +0.12 |
+| Laundromats | +0.67 | −0.25 | +0.49 |
+| Bakeries | +0.42 | +0.18 | +0.67 |
+| Bookstores | +0.14 | +0.40 | +0.68 |
+| Cafés | +0.30 | +0.10 | +0.43 |
+| Bars | +0.29 | +0.03 | +0.33 |
+| Gas stations | −0.37 | +0.07 | −0.30 |
+| Used car dealers | −0.38 | −0.22 | −0.54 |
+| Dollar stores | −0.46 | +0.02 | −0.24 |
+
+Two kinds of selection show. Format: the same grocery money goes to more, smaller, closer supermarkets (and the same
+haircut money to more, smaller barbers). Market: money moves from the car (gas, used cars, parts, tyres, warehouse
+clubs, dollar stores) to the walk (bakeries, books, cafés, bars, florists, laundromats). True profit margins aren't
+published by place; payroll's share of receipts is (supermarkets 10%, cafés 27%, barbers 48%, nationally), and for most
+kinds it barely moves with density.
+
+**4. Success rate** (Business Dynamics Statistics 2023, county by sector, 2016–2019 and 2022–2023). Denser counties
+open and close more businesses. Retail's yearly exit rate is 7.6% where Hampton Roads sits (county PWD 1,000–2,000)
+and 10.7% in counties over 8,000; food and lodging 8.4% and 10.3%. Entry rises with it. 44.8% of establishments are
+over ten years old in Hampton Roads' band, 39.4% in the densest. So density lowers each shop's odds and raises the
+number and variety of shops: it selects harder and offers more to select from. IRS returns by ZIP agree from another
+side: 16–17% of returns carry a sole proprietor's business in thin places, 22–23% in dense ones, and their net income
+tracks local incomes (between 14% and 18% of the average return's income across the range).
+
+**5. Public services.** City spending per resident (2022 Census of Governments, 3,087 cities of 10,000+, state fixed
+effects; elasticity with city density): networks get cheaper per person, sewerage −0.31, highways and streets −0.15,
+water −0.10; services sized to people don't move, police +0.03, fire +0.02, solid waste +0.02, parks −0.02,
+libraries +0.04 (none distinguishable from zero); parking rises, +0.29. So fire stations follow ground (as in "What
+moves") but fire budgets follow people: staffing is most of the cost. Transit (National Transit Database 2024, 457
+urban areas by urban-area density): trips per resident run 6.8 a year below 800 people per km², 21–27 between 1,000
+and 2,000, and 102 in the nine urban areas above 2,000; riders per vehicle hour 10.8, about 20, and 47.8; cost per
+trip $12.80, about $10–11, and $6.50. The jump is at the top: transit, like the supermarket, pays off past a
+threshold.
+
+**6. The model.** Each layout's residents are put on the county curves: a resident whose 15-minute walk holds W
+people sits at walk density W / 2.705 km², which matches the tract PWD scale almost exactly (on Hampton Roads today,
+1,817 against 1,838 people per km²). The expected number of a kind within the walk is the curve's rate at that
+density times W. A kind's threshold is the walk density at which that reaches one. Ordered by threshold, kinds come
+within the median resident's walk like this:
+
+- **Already there today** (median walk density 1,767): fast food, restaurants, congregations, doctors, dentists,
+  hair salons, gas stations, cafés, auto repair, child care, banks.
+- **Picked up by Unsprawled** (11,189): supermarkets, therapists, gyms, artists and performers, pharmacies, liquor
+  and convenience stores, bars, massage and personal care, clothing, private schools, jewelers, dry cleaners,
+  furniture, arts schools, gift shops, bakeries, laundromats, vets, electronics, florists, food trucks, barbers.
+- **Picked up by ten floors** (24,999; Barcelona's frame sits at 16,614): car washes, hardware, theater companies,
+  self storage, musicians, sporting goods, bookstores, pet stores, museums, tyre dealers. (A car business can come
+  within a walk at high density even as the region keeps fewer of them: few per person, many people per walk.)
+- **Out of walking reach in every layout:** hospitals, department stores and bowling alleys never reach one per walk on
+  US rates; warehouse clubs, home centers and movie theaters would need walk densities of 47,000–59,000, beyond any US
+  county. They serve a region, so they need the rapid lines of Aim for 100, not a walk.
+
+The median resident has 11 of 55 kinds within a walk today, 37 Unsprawled and 48 at ten floors (47 at Barcelona's
+density on US curves). Region-wide, the same 1.14 million people sustain about:
+
+| | Today | Unsprawled | Ten floors |
+|---|---|---|---|
+| Supermarkets | 197 | 443 | 659 |
+| Pharmacies | 131 | 233 | 327 |
+| Cafés | 288 | 424 | 450 |
+| Child care centres | 280 | 438 | 412 |
+| Bars | 130 | 232 | 220 |
+| Laundromats | 34 | 92 | 181 |
+| Theater companies | 9 | 33 | 71 |
+| Gas stations | 307 | 158 | 110 |
+| Car dealers, new and used | 155 | 68 | 49 |
+| Auto parts stores | 117 | 55 | 40 |
+| Self storage | 68 | 37 | 33 |
+| Congregations | 515 | 413 | 394 |
+
+The model's totals today are near what OpenStreetMap shows (307 gas stations against 352 filling stations mapped in the frame).
+
+**Limits.** The curves are cross-sections: they show what US places of each density sustain, not what Hampton Roads
+would become, and the densest bands are New York, Philadelphia, San Francisco and Boston, richer and more visited
+than this region. The "chance of one within a walk" assumes places spread like people; they gather on main streets,
+so for kinds OpenStreetMap maps well the model runs high today (supermarkets 55% against 38% mapped, gas stations
+69% against 62%). Physicians' offices dip in the 8,000–16,000 band because doctors there work in large practices and
+hospitals, not because there are fewer doctors. Revenue elasticities are measured across metros whose densities span
+a factor of two and are not extrapolated in the model. Transit's elasticity across urban areas is too noisy to state;
+the bands are reported instead. Schools and libraries' use isn't measured here.
+
+**Against the literature** (each read at source; see the links):
+
+- *Scaling.* [Bettencourt and colleagues (2007)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/) found that
+  "Quantities reflecting wealth creation and innovation have beta approximately 1.2 >1 (increasing returns), whereas
+  those accounting for infrastructure display beta approximately 0.8 <1 (economies of scale)"; their table puts
+  gasoline stations at 0.77 with city population (read from the PMC page, not the PDF). With density held apart, we
+  find gas stations scale one-for-one with metro size (b = 1.02) and fall with density (g = −0.37). Our reading: in
+  their fit, size stands in for density. [Youn and colleagues (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4759798/)
+  find establishments overall scale with "α = 0.98 ± 0.02"; ours is 1.02.
+- *Thresholds.* The ladder is central-place theory's threshold population (Berry and Garrison, 1958) measured
+  per walk instead of per town. We couldn't read their paper, so none of its numbers are used.
+- *Variety.* [Schiff (2015)](https://doi.org/10.1093/jeg/lbu040), 127,000 restaurants in 726 US cities: "The
+  elasticity with respect to population density, independent of population size, is between 0.16 and 0.21", with
+  "the rarest cuisines found only in the biggest, densest cities."
+- *Survival.* [Renski (2011)](https://doi.org/10.1111/j.1435-5957.2010.00325.x): "Industrial localization has a
+  positive influence on new businesses survival in five of the eight industries examined", while "The benefits of
+  city size are limited to two study industries, with diseconomies of size found for an additional three." A working
+  paper on New York restaurants ([Schiff, Cosman and Dai, 2022](https://www.nathanschiff.com/webdocs/my_papers/SchiffCosmanDai_final.pdf))
+  finds "restaurants in locations with an entrant count in the top decile ... are 22% more likely to exit after a year".
+  Both fit what the county data show: dense places churn harder.
+- *Public cost.* [Carruthers and Ulfarsson (2003)](https://doi.org/10.1068/b12847), 283 metropolitan counties: per
+  person costs fall with density for total spending, capital, roads, police and education, and "density is
+  insignificant and/or negative except in two logical instances: other transportation and sewerage." Our city-level
+  fit agrees on roads and disagrees on sewerage (−0.31 here). [Ladd (1992)](https://doi.org/10.1080/00420989220080321),
+  247 large counties in 1985, found "a U-shaped relationship between spending and density; except in sparsely
+  populated areas, higher density typically increases public sector spending." We see no upturn, for any function
+  except parking, in cities of 10,000 or more. [Hortas-Rico and Solé-Ollé](https://ieb.ub.edu/wp-content/uploads/2018/04/2008-IEB-WorkingPaper-06.pdf)
+  (Spain, working-paper version): "a 1% increase in urbanized land increases local public spending by around 0.11%"
+  (the cost effect).
+- *Transit.* [Ewing and Cervero (2010)](https://doi.org/10.1080/01944361003766766) put transit use's elasticity with
+  respect to population density at 0.07 and write that "mass transit needs 'mass'" "is not supported by the low
+  elasticity of population density"; "the elasticity of transit riding with respect to retail density is three times
+  greater than that of population density." That fits the bands here: little change across most US urban areas, a
+  jump only in the few densest, where the shops are dense too.
+
 ## Data
 
 ```
