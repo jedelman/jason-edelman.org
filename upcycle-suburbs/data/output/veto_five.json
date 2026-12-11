@@ -1,88 +1,88 @@
 {
  "layout": "five floors, rules 8 to 12",
  "fund": {
-  "present_value": 48688942273,
-  "pooled_charge": 6537,
+  "present_value": 48836202121,
+  "pooled_charge": 6557,
   "by_city": {
    "Virginia Beach": {
     "households_on_trust_ground": 172145,
     "share_of_households": 0.3937,
-    "uses": 25152172441,
-    "share_of_uses": 0.5166,
-    "charge_if_it_carried_its_own": 8579,
-    "pooled_charge": 6537,
-    "pays_in_less_takes_out_a_household_a_year": -2042,
-    "pays_in_less_takes_out_a_year": -351446513,
-    "pooled_charge_of_the_other_six_if_it_is_out": 5212
+    "uses": 22421712339,
+    "share_of_uses": 0.4591,
+    "charge_if_it_carried_its_own": 7647,
+    "pooled_charge": 6557,
+    "pays_in_less_takes_out_a_household_a_year": -1091,
+    "pays_in_less_takes_out_a_year": -187726020,
+    "pooled_charge_of_the_other_six_if_it_is_out": 5849
    },
    "Norfolk": {
     "households_on_trust_ground": 93425,
     "share_of_households": 0.2136,
     "uses": 8561486211,
-    "share_of_uses": 0.1758,
+    "share_of_uses": 0.1753,
     "charge_if_it_carried_its_own": 5381,
-    "pooled_charge": 6537,
-    "pays_in_less_takes_out_a_household_a_year": 1157,
-    "pays_in_less_takes_out_a_year": 108056175,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6851
+    "pooled_charge": 6557,
+    "pays_in_less_takes_out_a_household_a_year": 1176,
+    "pays_in_less_takes_out_a_year": 109903352,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6877
    },
    "Chesapeake": {
     "households_on_trust_ground": 59562,
     "share_of_households": 0.1362,
-    "uses": 6550749558,
-    "share_of_uses": 0.1345,
-    "charge_if_it_carried_its_own": 6458,
-    "pooled_charge": 6537,
-    "pays_in_less_takes_out_a_household_a_year": 80,
-    "pays_in_less_takes_out_a_year": 4742388,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6550
+    "uses": 7267305851,
+    "share_of_uses": 0.1488,
+    "charge_if_it_carried_its_own": 7164,
+    "pooled_charge": 6557,
+    "pays_in_less_takes_out_a_household_a_year": -607,
+    "pays_in_less_takes_out_a_year": -36152034,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6461
    },
    "Hampton": {
     "households_on_trust_ground": 47229,
     "share_of_households": 0.108,
-    "uses": 3429232337,
-    "share_of_uses": 0.0704,
-    "charge_if_it_carried_its_own": 4263,
-    "pooled_charge": 6537,
-    "pays_in_less_takes_out_a_household_a_year": 2274,
-    "pays_in_less_takes_out_a_year": 107402130,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6813
+    "uses": 4129700324,
+    "share_of_uses": 0.0846,
+    "charge_if_it_carried_its_own": 5134,
+    "pooled_charge": 6557,
+    "pays_in_less_takes_out_a_household_a_year": 1423,
+    "pays_in_less_takes_out_a_year": 67208491,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6729
    },
    "Portsmouth": {
     "households_on_trust_ground": 39245,
     "share_of_households": 0.0897,
-    "uses": 2847210194,
-    "share_of_uses": 0.0585,
-    "charge_if_it_carried_its_own": 4260,
-    "pooled_charge": 6537,
-    "pays_in_less_takes_out_a_household_a_year": 2277,
-    "pays_in_less_takes_out_a_year": 89377078,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6762
+    "uses": 3695465207,
+    "share_of_uses": 0.0757,
+    "charge_if_it_carried_its_own": 5529,
+    "pooled_charge": 6557,
+    "pays_in_less_takes_out_a_household_a_year": 1028,
+    "pays_in_less_takes_out_a_year": 40348363,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6658
    },
    "Newport News": {
     "households_on_trust_ground": 17618,
     "share_of_households": 0.0403,
-    "uses": 1323959692,
-    "share_of_uses": 0.0272,
-    "charge_if_it_carried_its_own": 4412,
-    "pooled_charge": 6537,
-    "pays_in_less_takes_out_a_household_a_year": 2125,
-    "pays_in_less_takes_out_a_year": 37436452,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6626
+    "uses": 1709557325,
+    "share_of_uses": 0.035,
+    "charge_if_it_carried_its_own": 5697,
+    "pooled_charge": 6557,
+    "pays_in_less_takes_out_a_household_a_year": 860,
+    "pays_in_less_takes_out_a_year": 15144718,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6593
    },
    "Suffolk": {
     "households_on_trust_ground": 8080,
     "share_of_households": 0.0185,
-    "uses": 824131841,
-    "share_of_uses": 0.0169,
-    "charge_if_it_carried_its_own": 5989,
-    "pooled_charge": 6537,
-    "pays_in_less_takes_out_a_household_a_year": 549,
-    "pays_in_less_takes_out_a_year": 4432290,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6548
+    "uses": 1050974864,
+    "share_of_uses": 0.0215,
+    "charge_if_it_carried_its_own": 7637,
+    "pooled_charge": 6557,
+    "pays_in_less_takes_out_a_household_a_year": -1080,
+    "pays_in_less_takes_out_a_year": -8726870,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6537
    }
   },
-  "note": "Land values outside Norfolk are estimates (README, the regional fund)."
+  "note": "Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels; Norfolk by use; Hampton and Suffolk guessed (README, the fund on the cities' own parcels)."
  },
  "jobs": {
   "frame": 508433,

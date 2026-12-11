@@ -146,6 +146,16 @@
     "tot": 6675739400.0,
     "land_per_m2": 195.31567594712823
    },
+   "given_back_marsh_homes": {
+    "parcels": 10596,
+    "valued": 10541,
+    "km2": 16.547,
+    "valued_km2": 15.47,
+    "land": 3016741300.0,
+    "imp": 3582796300.0,
+    "tot": 6598872600.0,
+    "land_per_m2": 194.96861692322534
+   },
    "given_back_orchard": {
     "parcels": 105544,
     "valued": 105189,
@@ -772,19 +782,6 @@
      }
     }
    },
-   "fund_estimate": {
-    "value": 58352462585.60548,
-    "land": 20802802067.117,
-    "land_share": 0.3565025561106085,
-    "frame_share": 0.968,
-    "given_back_share": 0.8500350528515325,
-    "given_back_value": 48014386182.197105,
-    "given_back_land": 17117251404.035152,
-    "new_city_land": 6761366360.612789,
-    "swaps": 18390806080.684776,
-    "households": 179800.0
-   },
-   "fund_measured": false,
    "concentration": {
     "owners": 118365,
     "value": 76994453400,
@@ -933,6 +930,16 @@
     "imp": 803976800.0,
     "tot": 1292979400.0,
     "land_per_m2": 74.72303991391708
+   },
+   "given_back_marsh_homes": {
+    "parcels": 3589,
+    "valued": 3565,
+    "km2": 6.952,
+    "valued_km2": 6.491,
+    "land": 486085900.0,
+    "imp": 798048400.0,
+    "tot": 1284134300.0,
+    "land_per_m2": 74.89148239132466
    },
    "given_back_orchard": {
     "parcels": 45857,
@@ -1137,20 +1144,7 @@
      "share_quarter_acre_or_more": 0.16227180527383367,
      "share_under_an_eighth": 0.39418526031102097
     }
-   },
-   "fund_estimate": {
-    "value": 25678690263.24264,
-    "land": 8177470315.1303005,
-    "land_share": 0.3184535594027477,
-    "frame_share": 0.652,
-    "given_back_share": 0.975904265539437,
-    "given_back_value": 16339083071.609655,
-    "given_back_land": 5203239161.531276,
-    "new_city_land": 287643295.7176104,
-    "swaps": 6263106262.202588,
-    "households": 92361.0
-   },
-   "fund_measured": false
+   }
   },
   "Norfolk": {
    "shares": {
@@ -1289,6 +1283,16 @@
     "imp": 2758049800.0,
     "tot": 4024139800.0,
     "land_per_m2": 134.95920971969812
+   },
+   "given_back_marsh_homes": {
+    "parcels": 6934,
+    "valued": 6848,
+    "km2": 9.462,
+    "valued_km2": 9.28,
+    "land": 1215427500.0,
+    "imp": 2497155500.0,
+    "tot": 3712583000.0,
+    "land_per_m2": 130.97379301070083
    },
    "given_back_orchard": {
     "parcels": 49676,
@@ -1647,19 +1651,6 @@
      "share_under_an_eighth": 0.5683623095084782
     }
    },
-   "fund_estimate": {
-    "value": 23144032200.0,
-    "land": 6145106800.0,
-    "land_share": 0.2655158248526806,
-    "frame_share": 1.0,
-    "given_back_share": 0.850231497014024,
-    "given_back_value": 19532187400.0,
-    "given_back_land": 5410446600.0,
-    "new_city_land": 1071892700.0,
-    "swaps": 7489593510.517532,
-    "households": 94457.0
-   },
-   "fund_measured": true,
    "concentration": {
     "owners": 54112,
     "value": 28948744600,
@@ -1800,6 +1791,16 @@
     "land_per_m2": 62.458933345371186
    },
    "given_back_marsh": {
+    "parcels": 422,
+    "valued": 421,
+    "km2": 0.579,
+    "valued_km2": 0.578,
+    "land": 25805300.0,
+    "imp": 46441900.0,
+    "tot": 72247200.0,
+    "land_per_m2": 44.63681227156441
+   },
+   "given_back_marsh_homes": {
     "parcels": 422,
     "valued": 421,
     "km2": 0.579,
@@ -2294,19 +2295,6 @@
      "share_under_an_eighth": 0.7803797468354431
     }
    },
-   "fund_estimate": {
-    "value": 14606808978.529753,
-    "land": 3237990138.3774605,
-    "land_share": 0.22167676342840625,
-    "frame_share": 0.235,
-    "given_back_share": 0.9868475854358929,
-    "given_back_value": 3387453130.2755704,
-    "given_back_land": 750919646.184912,
-    "new_city_land": 22407653.95221377,
-    "swaps": 1301552037.6508775,
-    "households": 75798.0
-   },
-   "fund_measured": false,
    "concentration": {
     "owners": 46921,
     "value": 32658291415,
@@ -2455,6 +2443,16 @@
     "imp": 558174980.0,
     "tot": 799350620.0,
     "land_per_m2": 71.08445364797491
+   },
+   "given_back_marsh_homes": {
+    "parcels": 2083,
+    "valued": 2056,
+    "km2": 3.541,
+    "valued_km2": 3.365,
+    "land": 237969220.0,
+    "imp": 551913779.0,
+    "tot": 789882999.0,
+    "land_per_m2": 70.72253843776768
    },
    "given_back_orchard": {
     "parcels": 29719,
@@ -2961,19 +2959,6 @@
      "share_under_an_eighth": 0.5288862418106015
     }
    },
-   "fund_estimate": {
-    "value": 7286116611.625061,
-    "land": 1759804188.5846303,
-    "land_share": 0.2415284138846814,
-    "frame_share": 1.0,
-    "given_back_share": 0.9590883004017381,
-    "given_back_value": 6988029197.5723505,
-    "given_back_land": 1687807608.2694929,
-    "new_city_land": 161197901.72996145,
-    "swaps": 2686012292.0124063,
-    "households": 39678.0
-   },
-   "fund_measured": false,
    "concentration": {
     "owners": 31291,
     "value": 11410648085,
@@ -3123,6 +3108,16 @@
     "tot": 0.0,
     "land_per_m2": null
    },
+   "given_back_marsh_homes": {
+    "parcels": 4783,
+    "valued": 0,
+    "km2": 8.22,
+    "valued_km2": 0.0,
+    "land": 0.0,
+    "imp": 0.0,
+    "tot": 0.0,
+    "land_per_m2": null
+   },
    "given_back_orchard": {
     "parcels": 34432,
     "valued": 0,
@@ -3168,20 +3163,7 @@
      "share_quarter_acre_or_more": 0.1728110599078341,
      "share_under_an_eighth": 0.298963133640553
     }
-   },
-   "fund_estimate": {
-    "value": 10500190732.773518,
-    "land": 2544779668.0130534,
-    "land_share": 0.2423555659870262,
-    "frame_share": 0.827,
-    "given_back_share": 0.9336202432792619,
-    "given_back_value": 8107238648.041617,
-    "given_back_land": 1964834411.1380193,
-    "new_city_land": 312779922.5337193,
-    "swaps": 3116452414.534315,
-    "households": 57740.0
-   },
-   "fund_measured": false
+   }
   },
   "Suffolk": {
    "shares": {
@@ -3312,6 +3294,16 @@
     "land_per_m2": null
    },
    "given_back_marsh": {
+    "parcels": 97,
+    "valued": 0,
+    "km2": 0.494,
+    "valued_km2": 0.0,
+    "land": 0.0,
+    "imp": 0.0,
+    "tot": 0.0,
+    "land_per_m2": null
+   },
+   "given_back_marsh_homes": {
     "parcels": 97,
     "valued": 0,
     "km2": 0.494,
@@ -3804,180 +3796,6 @@
      "mean_acres": 0.2886082338358386,
      "share_quarter_acre_or_more": 0.5714285714285714,
      "share_under_an_eighth": 0.08465608465608465
-    }
-   },
-   "fund_estimate": {
-    "value": 9769678974.140514,
-    "land": 2149548793.716633,
-    "land_share": 0.2200224592237166,
-    "frame_share": 0.22,
-    "given_back_share": 1.0,
-    "given_back_value": 2149329374.310913,
-    "given_back_land": 472900734.6176592,
-    "new_city_land": 0.0,
-    "swaps": 824131840.8151402,
-    "households": 37133.0
-   },
-   "fund_measured": false
-  }
- },
- "fund": {
-  "falling": 0.38127243176845804,
-  "flat": 0.6666121985624243,
-  "homes_by_use_over_homes_ground_norfolk": 0.901124055200193,
-  "estimate": {
-   "new_city_land": 8617287834.546293,
-   "swaps": 40071654438.41763,
-   "total": 48688942272.96393
-  },
-  "by_city": {
-   "Virginia Beach": {
-    "how": "measured",
-    "new_city_land": 1819930900.0,
-    "homes_given_back": 53813324616.30942,
-    "swaps": 20601781439.134354,
-    "uses": 22421712339.134354,
-    "estimate_uses": 25152172441.297565,
-    "shops_ground_given_back": {
-     "tot": 3608137600.0,
-     "land": 1433651700.0
-    }
-   },
-   "Chesapeake": {
-    "how": "measured",
-    "new_city_land": 603690200.0,
-    "homes_given_back": 17389537695.27482,
-    "swaps": 6663615651.029826,
-    "uses": 7267305851.029826,
-    "estimate_uses": 6550749557.920198,
-    "shops_ground_given_back": {
-     "tot": 1006355900.0,
-     "land": 307592500.0
-    }
-   },
-   "Norfolk": {
-    "how": "measured by use (unsprawl_flows.py)",
-    "new_city_land": 1071892700.0,
-    "homes_given_back": 19532187400.0,
-    "swaps": 7489593510.517532,
-    "uses": 8561486210.517532,
-    "estimate_uses": 8561486210.517532,
-    "shops_ground_given_back": {
-     "tot": 1306365700.0,
-     "land": 376690500.0
-    }
-   },
-   "Newport News": {
-    "how": "measured",
-    "new_city_land": 66519100.0,
-    "homes_given_back": 4283101907.603496,
-    "swaps": 1643038224.9931421,
-    "uses": 1709557324.9931421,
-    "estimate_uses": 1323959691.6030912,
-    "shops_ground_given_back": {
-     "tot": 437248878.0,
-     "land": 59844100.0
-    }
-   },
-   "Portsmouth": {
-    "how": "measured",
-    "new_city_land": 248752280.0,
-    "homes_given_back": 8983192161.055273,
-    "swaps": 3446712926.8739033,
-    "uses": 3695465206.8739033,
-    "estimate_uses": 2847210193.7423677,
-    "shops_ground_given_back": {
-     "tot": 359037529.0,
-     "land": 140791630.0
-    }
-   },
-   "Hampton": {
-    "how": "estimate stands",
-    "new_city_land": 312779922.5337193,
-    "homes_given_back": 8107238648.041617,
-    "swaps": 3116452414.534315,
-    "uses": 3429232337.068034,
-    "estimate_uses": 3429232337.068034,
-    "shops_ground_given_back": {
-     "tot": 0.0,
-     "land": 0.0
-    }
-   },
-   "Suffolk": {
-    "how": "estimate stands",
-    "new_city_land": 0.0,
-    "homes_given_back": 2149329374.310913,
-    "swaps": 824131840.8151402,
-    "uses": 824131840.8151402,
-    "estimate_uses": 824131840.8151402,
-    "shops_ground_given_back": {
-     "tot": 0.0,
-     "land": 0.0
-    }
-   }
-  },
-  "uses_total": 47908891110.43193,
-  "charge_per_household_a_year": 6432.452074066668,
-  "estimate_charge": 6537.185070427222,
-  "shops_ground_given_back_total": 6717145607.0,
-  "pool": {
-   "pooled_charge": 6432.2699686693495,
-   "by_city": {
-    "Virginia Beach": {
-     "households_on_trust_ground": 172145,
-     "own_charge": 7647.261799895274,
-     "pays_in_less_takes_out_a_household_a_year": -1214.9918312259242,
-     "pays_in_less_takes_out_a_year": -209154768.78638673,
-     "estimate_pays_in_less_takes_out_a_year": -351446513,
-     "pooled_charge_of_the_other_six_if_it_is_out": 5643.479964232817
-    },
-    "Norfolk": {
-     "households_on_trust_ground": 93425,
-     "own_charge": 5380.43822987794,
-     "pays_in_less_takes_out_a_household_a_year": 1051.8317387914094,
-     "pays_in_less_takes_out_a_year": 98267380.19658743,
-     "estimate_pays_in_less_takes_out_a_year": 108056175,
-     "pooled_charge_of_the_other_six_if_it_is_out": 6718.031472560508
-    },
-    "Chesapeake": {
-     "households_on_trust_ground": 59562,
-     "own_charge": 7163.673122476224,
-     "pays_in_less_takes_out_a_household_a_year": -731.4031538068748,
-     "pays_in_less_takes_out_a_year": -43563834.647045076,
-     "estimate_pays_in_less_takes_out_a_year": 4742388,
-     "pooled_charge_of_the_other_six_if_it_is_out": 6316.943013639078
-    },
-    "Hampton": {
-     "households_on_trust_ground": 47229,
-     "own_charge": 4263.043410345553,
-     "pays_in_less_takes_out_a_household_a_year": 2169.226558323797,
-     "pays_in_less_takes_out_a_year": 102450401.12307459,
-     "estimate_pays_in_less_takes_out_a_year": 107402130,
-     "pooled_charge_of_the_other_six_if_it_is_out": 6694.912796646213
-    },
-    "Portsmouth": {
-     "households_on_trust_ground": 39245,
-     "own_charge": 5528.615399850015,
-     "pays_in_less_takes_out_a_household_a_year": 903.6545688193346,
-     "pays_in_less_takes_out_a_year": 35463923.55331478,
-     "estimate_pays_in_less_takes_out_a_year": 89377078,
-     "pooled_charge_of_the_other_six_if_it_is_out": 6521.362097105875
-    },
-    "Newport News": {
-     "households_on_trust_ground": 17618,
-     "own_charge": 5697.163160602592,
-     "pays_in_less_takes_out_a_household_a_year": 735.1068080667574,
-     "pays_in_less_takes_out_a_year": 12951111.744520131,
-     "estimate_pays_in_less_takes_out_a_year": 37436452,
-     "pooled_charge_of_the_other_six_if_it_is_out": 6463.129019827884
-    },
-    "Suffolk": {
-     "households_on_trust_ground": 8080,
-     "own_charge": 5988.484471647758,
-     "pays_in_less_takes_out_a_household_a_year": 443.78549702159125,
-     "pays_in_less_takes_out_a_year": 3585786.8159344574,
-     "estimate_pays_in_less_takes_out_a_year": 4432290,
-     "pooled_charge_of_the_other_six_if_it_is_out": 6440.624084040192
     }
    }
   }

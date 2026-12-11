@@ -15,15 +15,15 @@ on the square its centroid falls in, as Norfolk's are in unsprawl_flows.py, so a
 counts on one.
 
 What it measures, city by city:
-  1. Assessed land and total value on each kind of ground, against what the regional climate fund assumed
-     (flows_five.json: Norfolk's assessor scaled by ACS owner values and FHFA county land shares).
+  1. Assessed land and total value on each kind of ground. unsprawl_flows.py (LAYOUT=five) reads these for the
+     regional climate fund, so this script runs first and reads nothing from the money model.
   2. What sits on ground given back that is not homes ground: the fund swaps homes only.
   3. Who owns it (owner types) and where the owner's mail goes, where a city shares those fields.
   4. What is already public on the new city's ground.
   5. House lots: the size of a lot on homes ground (and, in Virginia Beach, on residentially zoned ground).
 
-The check that it reads true: Norfolk's homes given back, measured here from the regional layer on homes ground,
-against the same measured from Norfolk's own assessor by use (unsprawl_flows.py).
+The check that it reads true is made in unsprawl_flows.py: Norfolk's homes given back, measured here from the
+regional layer on homes ground, against the same measured from Norfolk's own assessor by use.
 
     python3 scripts/parcels_region.py
 """
@@ -41,8 +41,6 @@ import unsprawl_ledger as L                                      # noqa: E402
 
 RAW = os.path.join(HERE, "..", "raw", "parcels_region")
 OUT = os.path.join(HERE, "..", "output", "parcels_region.json")
-FLOWS = os.path.join(HERE, "..", "output", "flows_five.json")
-VETO = os.path.join(HERE, "..", "output", "veto_five.json")
 CITY = {"810": "Virginia Beach", "550": "Chesapeake", "710": "Norfolk", "700": "Newport News", "740": "Portsmouth",
         "650": "Hampton", "800": "Suffolk"}
 AFTER = {"residential": "new city", "mixed": "new city", "park": "new city", "given back": "given back",
@@ -134,6 +132,7 @@ def city(fips, G):
         out["ground_today"][g] = {k: tot(e[e.today == k]) for k in ("homes", "shops", "other") if (e.today == k).any()}
     out["new_city_parks"] = tot(d[d.park])
     out["given_back_marsh"] = tot(d[d.marsh])
+    out["given_back_marsh_homes"] = tot(d[d.marsh & (d.today == "homes")])
     out["given_back_orchard"] = tot(d[(d.ground == "given back") & ~d.marsh])
     if has_own:
         out["owners"] = {g: {k: tot(e) for k, e in d[d.ground == g].groupby("owner_type")} for g in GROUNDS[:2]}
@@ -163,63 +162,8 @@ def city(fips, G):
     return out
 
 
-def fund_check(cities, F):
-    """The regional fund's uses with what is measured here put through its own formula (unsprawl_flows.py):
-    uses = the new city's land (every use) + swaps on homes given back, where a city's swaps are
-    (homes' value given back - farmland) * falling + farmland * flat. Homes given back are measured here on homes
-    ground, which also holds the churches, schools and corner shops on those squares; Norfolk, where homes are known
-    by use, gives the ratio of one to the other, and it is applied to the other cities. Hampton and Suffolk share no
-    values, so their estimates stand."""
-    by = F["by_city"]
-    A = np.array([[r["given_back_value"] - r["farmland"], r["farmland"]] for r in by.values()])
-    falling, flat = np.linalg.lstsq(A, np.array([r["swaps"] for r in by.values()]), rcond=None)[0]
-    nf = cities["Norfolk"]
-    ratio = by["Norfolk"]["given_back_value"] / nf["ground_today"]["given back"]["homes"]["tot"]
-    out = {"falling": float(falling), "flat": float(flat), "homes_by_use_over_homes_ground_norfolk": ratio,
-           "estimate": dict(F["uses"]), "by_city": {}}
-    need = 0.0
-    for n, c in cities.items():
-        e = by[n]
-        if c["shares"]["values"] and n != "Norfolk":
-            land = c["ground"]["new city"]["land"]
-            gb = c["ground_today"]["given back"].get("homes", {}).get("tot", 0.0) * ratio
-            how = "measured"
-        else:
-            land, gb = e["new_city_land"], e["given_back_value"]
-            how = "measured by use (unsprawl_flows.py)" if n == "Norfolk" else "estimate stands"
-        sw = (gb - e["farmland"]) * falling + e["farmland"] * flat
-        shops = c["ground_today"]["given back"].get("shops", {})
-        out["by_city"][n] = {"how": how, "new_city_land": land, "homes_given_back": gb, "swaps": sw, "uses": land + sw,
-                             "estimate_uses": e["new_city_land"] + e["swaps"],
-                             "shops_ground_given_back": {"tot": shops.get("tot", 0.0), "land": shops.get("land", 0.0)}}
-        need += land + sw
-    pv_years = F["uses"]["total"] / F["charge_per_household_a_year"]
-    out["uses_total"] = need
-    out["charge_per_household_a_year"] = need / pv_years
-    out["estimate_charge"] = F["charge_per_household_a_year"]
-    out["shops_ground_given_back_total"] = sum(v["shops_ground_given_back"]["tot"] for v in out["by_city"].values())
-    # who the pooled fund pays for, by veto.py's arithmetic: a city's own charge against the pooled one
-    if os.path.exists(VETO):
-        V = json.load(open(VETO))["fund"]
-        hh = {n: r["households_on_trust_ground"] for n, r in V["by_city"].items()}
-        H = sum(hh.values())
-        years = V["present_value"] / (V["pooled_charge"] * H)          # present value of a dollar a year, a household
-        pooled = need / (H * years)
-        out["pool"] = {"pooled_charge": pooled, "by_city": {}}
-        for n in hh:
-            own = out["by_city"][n]["uses"] / (hh[n] * years)
-            out["pool"]["by_city"][n] = {
-                "households_on_trust_ground": hh[n], "own_charge": own,
-                "pays_in_less_takes_out_a_household_a_year": pooled - own,
-                "pays_in_less_takes_out_a_year": (pooled - own) * hh[n],
-                "estimate_pays_in_less_takes_out_a_year": V["by_city"][n]["pays_in_less_takes_out_a_year"],
-                "pooled_charge_of_the_other_six_if_it_is_out": (need - out["by_city"][n]["uses"]) / ((H - hh[n]) * years)}
-    return out
-
-
 def main():
     G = grids()
-    F = json.load(open(FLOWS))["climate_fund_region"]
     conc = json.load(open(os.path.join(RAW, "concentration.json")))
     out = {"layout": "five floors, rule 12", "source": "Hampton Roads Planning District Commission, Hampton Roads"
            " Regional Parcels (HRGeo_Parcels_Public), fetched 2026-12-11; layer last updated 2026-02-27 to 03-02",
@@ -228,16 +172,10 @@ def main():
         if not os.path.exists(os.path.join(RAW, f"{fips}.csv")):
             continue
         c = city(fips, G)
-        f = F["by_city"][name]
-        c["fund_estimate"] = {k: f[k] for k in ("value", "land", "land_share", "frame_share", "given_back_share",
-                                                "given_back_value", "given_back_land", "new_city_land", "swaps",
-                                                "households")}
-        c["fund_measured"] = name == "Norfolk"
         if name in conc and conc[name].get("top_share"):
             c["concentration"] = {"owners": conc[name]["owners"], "value": conc[name]["value"],
                                   "top_share": conc[name]["top_share"]}
         out["cities"][name] = c
-    out["fund"] = fund_check(out["cities"], F)
     json.dump(out, open(OUT, "w"), indent=1)
 
     B = 1e9
@@ -247,34 +185,20 @@ def main():
         inf = sum(c["ground"][g]["parcels"] for g in GROUNDS[:3])
         print(f"{n:15}{a['parcels']:9,}{inf:9,}{a['valued']:8,}{a['land'] / B:9.2f}{a['tot'] / B:9.2f}"
               f"{(a['land'] / a['tot'] if a['tot'] else 0):11.3f}")
-    print("\nnew city's ground: assessed land, every use, $B (measured here | the fund's estimate)")
+    print("\nnew city's ground: assessed land, every use, $B")
     for n, c in out["cities"].items():
         g = c["ground"]["new city"]
-        print(f"{n:15}{g['land'] / B:8.2f} |{c['fund_estimate']['new_city_land'] / B:6.2f}   km2 {g['km2']:7.2f}"
+        print(f"{n:15}{g['land'] / B:8.2f}   km2 {g['km2']:7.2f}"
               f"   $/m2 {g['land_per_m2'] or 0:7.0f}   parks' part {c['new_city_parks']['land'] / B:5.2f}")
-    print("\nground given back: total value $B (homes ground | shops ground | other) against the fund's homes")
+    print("\nground given back: total value $B (homes ground | shops ground | other), then land")
     for n, c in out["cities"].items():
         t = c["ground_today"]["given back"]
         v = lambda k: t.get(k, {}).get("tot", 0) / B
         l = lambda k: t.get(k, {}).get("land", 0) / B
-        print(f"{n:15}{v('homes'):7.2f} |{v('shops'):6.2f} |{v('other'):6.2f}   fund {c['fund_estimate']['given_back_value'] / B:6.2f}"
-              f"   land {l('homes'):6.2f} |{l('shops'):5.2f} |{l('other'):5.2f}   fund {c['fund_estimate']['given_back_land'] / B:5.2f}"
-              f"   $/m2 {c['ground']['given back']['land_per_m2'] or 0:5.0f}")
-    fc = out["fund"]
-    print(f"\nthe fund's uses with these put through its formula, $B (measured | estimate); homes by use are"
-          f" {fc['homes_by_use_over_homes_ground_norfolk']:.3f} of homes ground in Norfolk")
-    for n, v in fc["by_city"].items():
-        print(f"{n:15}{v['uses'] / B:7.2f} |{v['estimate_uses'] / B:6.2f}   new city's land {v['new_city_land'] / B:5.2f}"
-              f"  swaps {v['swaps'] / B:6.2f}   shops ground given back, outside the fund: {v['shops_ground_given_back']['tot'] / B:5.2f}"
-              f"   ({v['how']})")
-    print(f"{'all seven':15}{fc['uses_total'] / B:7.2f} |{fc['estimate']['total'] / B:6.2f}   charge a household a year"
-          f" ${fc['charge_per_household_a_year']:,.0f} | ${fc['estimate_charge']:,.0f}   shops ground given back"
-          f" ${fc['shops_ground_given_back_total'] / B:.2f}B")
-    if "pool" in fc:
-        print(f"\nwho the pooled fund pays for (a year, $M: measured | estimate); pooled charge ${fc['pool']['pooled_charge']:,.0f}")
-        for n, v in sorted(fc["pool"]["by_city"].items(), key=lambda kv: kv[1]["pays_in_less_takes_out_a_year"]):
-            print(f"{n:15}{v['pays_in_less_takes_out_a_year'] / 1e6:8,.0f} |{v['estimate_pays_in_less_takes_out_a_year'] / 1e6:6,.0f}"
-                  f"   own charge ${v['own_charge']:,.0f}   the six's charge if it is out ${v['pooled_charge_of_the_other_six_if_it_is_out']:,.0f}")
+        print(f"{n:15}{v('homes'):7.2f} |{v('shops'):6.2f} |{v('other'):6.2f}"
+              f"   land {l('homes'):6.2f} |{l('shops'):5.2f} |{l('other'):5.2f}"
+              f"   $/m2 {c['ground']['given back']['land_per_m2'] or 0:5.0f}"
+              f"   homes ground below the 2100 line {c['given_back_marsh_homes']['tot'] / B:6.2f}")
     print("\nbelow the 2100 line against the rest of the ground given back: assessed land a square metre")
     for n, c in out["cities"].items():
         m, o = c["given_back_marsh"], c["given_back_orchard"]

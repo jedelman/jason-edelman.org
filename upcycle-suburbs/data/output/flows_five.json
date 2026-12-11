@@ -1931,12 +1931,39 @@
     "households": 92361.0,
     "frame_households": 60219.372,
     "given_back_share": 0.975904265539437,
-    "given_back_value": 16339083071.609655,
-    "given_back_land": 5203239161.531276,
+    "given_back_value": 17389537695.27482,
+    "given_back_land": 5568045268.197652,
     "homes_given_back": 58768.34200290614,
     "farmland": 117278874.2316864,
-    "new_city_land": 287643295.7176104,
-    "swaps": 6263106262.202588
+    "new_city_land": 603690200.0,
+    "swaps": 6663615651.029826,
+    "how": "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground",
+    "estimate": {
+     "given_back_value": 16339083071.609655,
+     "given_back_land": 5203239161.531276,
+     "new_city_land": 287643295.7176104,
+     "swaps": 6263106262.202588
+    },
+    "shops_ground_given_back": 1006355900.0,
+    "homes_given_back_below_the_2100_line": 1157164307.8376613,
+    "ledger": {
+     "households_on_trust_ground_after": 59561.51743994041,
+     "household_years_pv": 1014430.5470994718,
+     "uses": 7267305851.029826,
+     "market_land_rent": 6788.8929833686025,
+     "market_with_car_saving": 9004.594638507679,
+     "market_with_car_saving_fhfa_land": 10190.315147177671,
+     "own_fund": 7163.92647264911,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 438219334.3160705,
+     "own_fund_without_the_sea": 6731.940926108682,
+     "sea_pooled_rest_own": 7411.58478001326,
+     "pooled_in_proportion": 6987.573447139619,
+     "pooled_in_proportion_fhfa_land": 7144.831510520248,
+     "pooled_fund_pays_in_less_takes_out_a_year": -36152034.397539675,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -10503853.80446981,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -1137324.9198532086
+    }
    },
    "Hampton": {
     "value": 10500190732.773518,
@@ -1947,12 +1974,39 @@
     "households": 57740.0,
     "frame_households": 47750.979999999996,
     "given_back_share": 0.9336202432792619,
-    "given_back_value": 8107238648.041617,
-    "given_back_land": 1964834411.1380193,
+    "given_back_value": 9668598933.774715,
+    "given_back_land": 2235722060.8605065,
     "homes_given_back": 44581.28156442317,
     "farmland": 88966990.31296192,
-    "new_city_land": 312779922.5337193,
-    "swaps": 3116452414.534315
+    "new_city_land": 417944276.8875151,
+    "swaps": 3711756047.542468,
+    "how": "estimated: no values shared; homes raised by what the estimate missed by where it can be checked, new-city land at its parcels' area times the measured cities' middle price",
+    "estimate": {
+     "given_back_value": 8107238648.041617,
+     "given_back_land": 1964834411.1380193,
+     "new_city_land": 312779922.5337193,
+     "swaps": 3116452414.534315
+    },
+    "shops_ground_given_back": 624466804.8816818,
+    "homes_given_back_below_the_2100_line": 1723577524.573923,
+    "ledger": {
+     "households_on_trust_ground_after": 47229.33391009533,
+     "household_years_pv": 804393.1903829207,
+     "uses": 4129700324.429983,
+     "market_land_rent": 3768.562181921982,
+     "market_with_car_saving": 5984.2638370610575,
+     "market_with_car_saving_fhfa_land": 6776.662915850995,
+     "own_fund": 5133.932477056518,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 651105710.9340594,
+     "own_fund_without_the_sea": 4324.495352627221,
+     "sea_pooled_rest_own": 5004.139206531799,
+     "pooled_in_proportion": 4643.794059279911,
+     "pooled_in_proportion_fhfa_land": 4751.385412330077,
+     "pooled_fund_pays_in_less_takes_out_a_year": 67208491.18442185,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -23148910.995337166,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -18067443.056291934
+    }
    },
    "Newport News": {
     "value": 14606808978.529753,
@@ -1963,12 +2017,39 @@
     "households": 75798.0,
     "frame_households": 17812.53,
     "given_back_share": 0.9868475854358929,
-    "given_back_value": 3387453130.2755704,
-    "given_back_land": 750919646.184912,
+    "given_back_value": 4283101907.603496,
+    "given_back_land": 642653429.4615935,
     "homes_given_back": 17578.252221004404,
     "farmland": 35079390.72601524,
-    "new_city_land": 22407653.95221377,
-    "swaps": 1301552037.6508775
+    "new_city_land": 66519100.0,
+    "swaps": 1643038224.993142,
+    "how": "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground",
+    "estimate": {
+     "given_back_value": 3387453130.2755704,
+     "given_back_land": 750919646.184912,
+     "new_city_land": 22407653.95221377,
+     "swaps": 1301552037.6508775
+    },
+    "shops_ground_given_back": 437248878.0,
+    "homes_given_back_below_the_2100_line": 65103689.84085938,
+    "ledger": {
+     "households_on_trust_ground_after": 17617.940556478432,
+     "household_years_pv": 300062.4874189281,
+     "uses": 1709557324.993142,
+     "market_land_rent": 2553.74453301933,
+     "market_with_car_saving": 4769.446188158406,
+     "market_with_car_saving_fhfa_land": 6566.561617418551,
+     "own_fund": 5697.3377102162285,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 24618943.423803736,
+     "own_fund_without_the_sea": 5615.291654957638,
+     "sea_pooled_rest_own": 6294.935508862215,
+     "pooled_in_proportion": 3701.0944834114343,
+     "pooled_in_proportion_fhfa_land": 4604.0751127210315,
+     "pooled_fund_pays_in_less_takes_out_a_year": 15144718.12721113,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -35169694.50611956,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -19261035.455291588
+    }
    },
    "Norfolk": {
     "value": 23144032200.0,
@@ -1985,7 +2066,34 @@
     "homes_given_back": 74652,
     "farmland": 148976510.49456027,
     "new_city_land": 1071892700.0,
-    "swaps": 7489593510.517532
+    "swaps": 7489593510.517532,
+    "how": "measured: homes by use, Norfolk's assessor",
+    "estimate": {
+     "given_back_value": 19532187400.0,
+     "given_back_land": 5410446600.0,
+     "new_city_land": 1071892700.0,
+     "swaps": 7489593510.517532
+    },
+    "shops_ground_given_back": 1306365700.0,
+    "homes_given_back_below_the_2100_line": 3582899000.0,
+    "ledger": {
+     "households_on_trust_ground_after": 93425.12327801179,
+     "household_years_pv": 1591183.4183088923,
+     "uses": 8561486210.517532,
+     "market_land_rent": 4722.184747144698,
+     "market_with_car_saving": 6937.886402283773,
+     "market_with_car_saving_fhfa_land": 7514.356480013475,
+     "own_fund": 5380.577821516434,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 1372537994.238717,
+     "own_fund_without_the_sea": 4517.988393769978,
+     "sea_pooled_rest_own": 5197.632247674555,
+     "pooled_in_proportion": 5383.8060179356935,
+     "pooled_in_proportion_fhfa_land": 5268.611439809302,
+     "pooled_fund_pays_in_less_takes_out_a_year": 109903351.62836768,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": 301594.6484349833,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -10460473.013981676
+    }
    },
    "Portsmouth": {
     "value": 7286116611.625061,
@@ -1996,12 +2104,39 @@
     "households": 39678.0,
     "frame_households": 39678.0,
     "given_back_share": 0.9590883004017381,
-    "given_back_value": 6988029197.5723505,
-    "given_back_land": 1687807608.2694929,
+    "given_back_value": 8983192161.055273,
+    "given_back_land": 2116674210.1877515,
     "homes_given_back": 38054.70558334016,
     "farmland": 75942469.66864754,
-    "new_city_land": 161197901.72996145,
-    "swaps": 2686012292.0124063
+    "new_city_land": 248752280.0,
+    "swaps": 3446712926.8739033,
+    "how": "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground",
+    "estimate": {
+     "given_back_value": 6988029197.5723505,
+     "given_back_land": 1687807608.2694929,
+     "new_city_land": 161197901.72996145,
+     "swaps": 2686012292.0124063
+    },
+    "shops_ground_given_back": 359037529.0,
+    "homes_given_back_below_the_2100_line": 711782571.19257,
+    "ledger": {
+     "households_on_trust_ground_after": 39244.54557549945,
+     "household_years_pv": 668399.1199345759,
+     "uses": 3695465206.8739033,
+     "market_land_rent": 3917.7972903858467,
+     "market_with_car_saving": 6133.498945524922,
+     "market_with_car_saving_fhfa_land": 6942.189077412695,
+     "own_fund": 5528.830150517885,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 269088842.72762555,
+     "own_fund_without_the_sea": 5126.2430813518395,
+     "sea_pooled_rest_own": 5805.886935256417,
+     "pooled_in_proportion": 4759.600636160525,
+     "pooled_in_proportion_fhfa_land": 4867.442326945624,
+     "pooled_fund_pays_in_less_takes_out_a_year": 40348363.38061032,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -30188062.734216727,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -25955864.585262
+    }
    },
    "Suffolk": {
     "value": 9769678974.140514,
@@ -2012,12 +2147,39 @@
     "households": 37133.0,
     "frame_households": 8169.26,
     "given_back_share": 1.0,
-    "given_back_value": 2149329374.310913,
-    "given_back_land": 472900734.6176592,
+    "given_back_value": 2563265323.614598,
+    "given_back_land": 538098579.1924695,
     "homes_given_back": 8169.26,
     "farmland": 16302682.421405876,
-    "new_city_land": 0.0,
-    "swaps": 824131840.8151402
+    "new_city_land": 69020657.5481515,
+    "swaps": 981954206.8025414,
+    "how": "estimated: no values shared; homes raised by what the estimate missed by where it can be checked, new-city land at its parcels' area times the measured cities' middle price",
+    "estimate": {
+     "given_back_value": 2149329374.310913,
+     "given_back_land": 472900734.6176592,
+     "new_city_land": 0.0,
+     "swaps": 824131840.8151402
+    },
+    "shops_ground_given_back": 165553884.03898752,
+    "homes_given_back_below_the_2100_line": 136346836.423561,
+    "ledger": {
+     "households_on_trust_ground_after": 8080.016542872741,
+     "household_years_pv": 137615.963368031,
+     "uses": 1050974864.3506929,
+     "market_land_rent": 4935.159363114356,
+     "market_with_car_saving": 7150.861018253432,
+     "market_with_car_saving_fhfa_land": 8265.636904174478,
+     "own_fund": 7637.012731873522,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 51654657.05573216,
+     "own_fund_without_the_sea": 7261.659060747517,
+     "sea_pooled_rest_own": 7941.302914652095,
+     "pooled_in_proportion": 5549.074509323438,
+     "pooled_in_proportion_fhfa_land": 5795.363750238997,
+     "pooled_fund_pays_in_less_takes_out_a_year": -8726869.749900656,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -16870575.378700987,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -14880554.237771697
+    }
    },
    "Virginia Beach": {
     "value": 58352462585.60548,
@@ -2028,29 +2190,91 @@
     "households": 179800.0,
     "frame_households": 174046.4,
     "given_back_share": 0.8500350528515325,
-    "given_back_value": 48014386182.197105,
-    "given_back_land": 17117251404.035152,
+    "given_back_value": 53813324616.30942,
+    "given_back_land": 20636977828.851902,
     "homes_given_back": 147945.54082261896,
     "farmland": 295242062.0342963,
-    "new_city_land": 6761366360.612789,
-    "swaps": 18390806080.684776
+    "new_city_land": 1819930900.0,
+    "swaps": 20601781439.134354,
+    "how": "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground",
+    "estimate": {
+     "given_back_value": 48014386182.197105,
+     "given_back_land": 17117251404.035152,
+     "new_city_land": 6761366360.612789,
+     "swaps": 18390806080.684776
+    },
+    "shops_ground_given_back": 3608137600.0,
+    "homes_given_back_below_the_2100_line": 5946402837.061441,
+    "ledger": {
+     "households_on_trust_ground_after": 172145.06469710186,
+     "household_years_pv": 2931913.417707071,
+     "uses": 22421712339.134354,
+     "market_land_rent": 8504.485812506195,
+     "market_with_car_saving": 10720.18746764527,
+     "market_with_car_saving_fhfa_land": 11650.898101650277,
+     "own_fund": 7647.467419644831,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 2254760679.91574,
+     "own_fund_without_the_sea": 6878.426742557205,
+     "sea_pooled_rest_own": 7558.070596461783,
+     "pooled_in_proportion": 8318.875008202638,
+     "pooled_in_proportion_fhfa_land": 8168.903775815685,
+     "pooled_fund_pays_in_less_takes_out_a_year": -187726020.17317042,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": 115579502.7704088,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": 89762695.26845258
+    }
    }
   },
   "uses": {
-   "new_city_land": 8617287834.546293,
-   "swaps": 40071654438.41763,
-   "total": 48688942272.96393
+   "new_city_land": 4297750114.435667,
+   "swaps": 44538452006.89377,
+   "total": 48836202121.32944
   },
-  "charge_per_household_a_year": 6537.185070427222,
+  "estimate": {
+   "uses_total": 48688942272.96393,
+   "charge_per_household_a_year": 6537.185070427222
+  },
+  "parcels": {
+   "homes_by_use_over_homes_ground": {
+    "value": 0.901124055200193,
+    "land": 0.8312543089910847
+   },
+   "measured": [
+    "Chesapeake",
+    "Newport News",
+    "Portsmouth",
+    "Virginia Beach"
+   ],
+   "estimate_missed_by": {
+    "homes_value": 1.1925884204864574,
+    "homes_land": 1.1378679283032258,
+    "range_value": [
+     1.0642909163911654,
+     1.2855115379563733
+    ]
+   },
+   "new_city_land_price_m2": 127.34438662020571,
+   "shops_over_homes_ground_given_back": 0.058200993071205666
+  },
+  "with_shops": {
+   "shops_ground_given_back": 7507166295.92067,
+   "swaps_for_shops": 2862275549.3358817,
+   "uses_total": 51698477670.66532,
+   "charge_per_household_a_year": 6941.2581299830945,
+   "note": "Shops ground given back is NOT in the fund above, which swaps homes only. This is the fund if it were swapped on the same falling schedule."
+  },
+  "swaps_below_the_2100_line": 5061986162.611749,
+  "fund_share_of_market_take_fhfa_land": 0.7011394061251476,
+  "charge_per_household_a_year": 6556.956805800141,
   "households_on_trust_ground": {
    "today": 46725.8432922535,
    "after": 437303.542
   },
-  "market_land_take_with_car_saving": 65734707709.21686,
-  "fund_share_of_market_take": 0.7406885033754719,
+  "market_land_take_with_car_saving": 62933178035.76193,
+  "fund_share_of_market_take": 0.776000889285746,
   "nonhome_land_ratio_new_city": 2.2389660873388624,
   "farmland": 777788979.8895736,
-  "note": "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's county land shares. Present values at the public's real rate, swaps evenly over the term."
+  "note": "Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels (parcels_region.py); Hampton and Suffolk estimated. Present values at the public's real rate, swaps evenly over the term."
  },
  "loop_region": {
   "scope": "The seven cities, 2022 dollars a year. The move reaches the model's frame; the same people stay in the region, so pay is held at today's.",
@@ -2379,7 +2603,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 56751944435.22294,
+     "value": 56743298185.312874,
      "kind": "local",
      "label": "household spending, with what the trust leaves them (estimated)",
      "measured": false
@@ -2419,15 +2643,15 @@
     {
      "from": "households",
      "to": "fund",
-     "value": 2858734186.007344,
+     "value": 2867380435.917408,
      "kind": "fund",
-     "label": "the ground charge, $6,537 a household a year, until the last bond is repaid (about 2084)",
+     "label": "the ground charge, $6,557 a household a year, until the last bond is repaid (about 2084)",
      "measured": false
     },
     {
      "from": "fund",
      "to": "outside",
-     "value": 2858734186.007344,
+     "value": 2867380435.917408,
      "kind": "fund",
      "label": "repaying the bonds that paid for the land and the swaps",
      "measured": false
@@ -2557,7 +2781,7 @@
    ]
   },
   "car_cut": 979636020.801902,
-  "fund_charge": 2858734186.007344,
+  "fund_charge": 2867380435.917408,
   "streets_freed": 156488094.07231918,
   "car_tax_cut": 59322947.0916037,
   "frame_households": 442133.542,

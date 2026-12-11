@@ -482,19 +482,19 @@
    "running_as_bus_rapid_transit_adds_a_year": 24228045
   },
   "regional_fund": {
-   "present_value": 48688942273,
-   "charge_a_household_a_year": 6537,
+   "present_value": 48836202121,
+   "charge_a_household_a_year": 6557,
    "pv_per_dollar_of_yearly_charge": 17.03,
-   "share_of_market_take": 0.741,
+   "share_of_market_take": 0.776,
    "virginia_beach_share_of_households": 0.394,
-   "virginia_beach_share_of_the_funds_uses": 0.517,
+   "virginia_beach_share_of_the_funds_uses": 0.459,
    "with_the_funds_rail_at_the_tides_price": {
-    "present_value": 51900554855,
-    "share_of_market_take": 0.79
+    "present_value": 52047814703,
+    "share_of_market_take": 0.827
    },
    "with_the_funds_rail_at_the_vb_extensions_price": {
-    "present_value": 55094185846,
-    "share_of_market_take": 0.838
+    "present_value": 55241445694,
+    "share_of_market_take": 0.878
    }
   }
  },

@@ -59,7 +59,8 @@ def fund():
                       pays_in_less_takes_out_a_year=round((charge - own) * hh),
                       pooled_charge_of_the_other_six_if_it_is_out=round((pv - uses) / factor / (on - hh)))
     return dict(present_value=round(pv), pooled_charge=round(charge), by_city=out,
-                note="Land values outside Norfolk are estimates (README, the regional fund).")
+                note="Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels; Norfolk by use;"
+                     " Hampton and Suffolk guessed (README, the fund on the cities' own parcels).")
 
 
 def jobs():

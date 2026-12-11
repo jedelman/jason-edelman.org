@@ -2527,7 +2527,8 @@ power mapping and analysis into our modeling". This section is the part of that 
 - **The fund is the region's.** The regional fund in "The loop for the region" above is the plan's fund: $48.0B in
   present value ($8.1B for the new city's land, $39.9B of swaps), $6,439 a household a year on the trust's ground,
   $2.82B a year in all, 74% of what the market would take. (With rule 12: $48.7B, $6,537 a household, $2.86B a year,
-  still 74%. The next section has it by city.) Norfolk's own fund ($8.7B, $4,319 a household) stays as the
+  still 74%. The next section has it by city. On the cities' own parcels, 12-11: $48.8B, $6,557 a household, $2.87B a
+  year, 78%; see "The fund on the cities' own parcels".) Norfolk's own fund ($8.7B, $4,319 a household) stays as the
   measured case and reads low: it spreads Norfolk's cost over the households who move in from other cities, and their
   old homes are swapped by nobody. Not yet in the regional figure: swaps for homes on park squares (Norfolk: 2,381
   homes, $155M), making the parks (about $1.1 billion for the region at Phoenix's price, "Commons first" above) and taking houses down. Outside
@@ -2695,7 +2696,9 @@ What moved and why:
   split by city moves with Norfolk's own layout: Virginia Beach $6.76 billion of new-city land, Norfolk $1.07
   billion, Hampton $0.31 billion, Chesapeake $0.29 billion, Portsmouth $0.16 billion, Newport News $0.02 billion.
   Norfolk's own fund now reads $5,706 a household a year, because Norfolk no longer takes in 66,000 people from other
-  cities to share it. That is one more reason the fund is the region's.
+  cities to share it. That is one more reason the fund is the region's. (These by-city figures were estimates. Four
+  of the cities' own parcels have since been measured and the split is different: Virginia Beach's new-city land is
+  $1.82 billion, not $6.76 billion. See "The fund on the cities' own parcels".)
 - **Still short on the new network:** about 2,900 people at Virginia Beach's Oceanfront and Cape Henry, whose pieces
   of city the network's rules don't join to the rest. They were cut off before rule 12 as well. It is a gap in rule 2's
   feeders, not in the layout, and it isn't fixed here.
@@ -2758,7 +2761,9 @@ it lies, and stays a rapid bus unless Virginia Beach builds it.
 
 - **The fund can carry it.** Six cities' rail adds 6% to 12% to the regional fund: $51.5 billion or $54.3 billion in
   present value against $48.7 billion. The fund would then take 78% or 83% of what the market would take from the
-  same households, against 74%.
+  same households, against 74%. (Rerun 12-11 on the cities' own parcels and rule 2c's 70.3 miles: $52.0 billion or
+  $55.2 billion against $48.8 billion, 83% or 88% against 78%. Virginia Beach is then 46% of the fund's uses, not
+  52%.)
 - **Keep it a separate account.** Virginia Beach is 39% of the frame's households and 52% of the fund's uses (its
   land and its swaps), so its households pay into the fund like everyone's. If the rail were spread over the whole
   fund, Virginia Beach would pay two fifths of a network it has no track on. The table's charge is spread over the
@@ -2819,6 +2824,28 @@ charge its own households would carry alone:
 - A fund kept as seven accounts, each city's charge covering its own ground, would not move at all when a city
   stays out. The pooled fund is a transfer between cities; the test says which way it runs.
 - Land values outside Norfolk are estimates (see the regional fund above), so the split is as rough as they are.
+
+**The same table on the cities' own parcels (rerun 12-11; `output/veto_five.json` holds these).** Virginia Beach,
+Chesapeake, Newport News and Portsmouth are measured from their parcels; Hampton and Suffolk are still guesses
+("The fund on the cities' own parcels" below says how). The pooled charge is $6,557.
+
+| City | Households on trust ground | Share of the fund's uses | Charge if it carried its own | Pooled, pays in less takes out (a household a year) | The other six's charge if it is out |
+|---|---|---|---|---|---|
+| Virginia Beach | 172,145 (39.4%) | $22.42B (45.9%) | $7,647 | −$1,091 | $5,849 |
+| Norfolk | 93,425 (21.4%) | $8.56B (17.5%) | $5,381 | +$1,176 | $6,877 |
+| Chesapeake | 59,562 (13.6%) | $7.27B (14.9%) | $7,164 | −$607 | $6,461 |
+| Hampton | 47,229 (10.8%) | $4.13B (8.5%) | $5,134 | +$1,423 | $6,729 |
+| Portsmouth | 39,245 (9.0%) | $3.70B (7.6%) | $5,529 | +$1,028 | $6,658 |
+| Newport News | 17,618 (4.0%) | $1.71B (3.5%) | $5,697 | +$860 | $6,593 |
+| Suffolk | 8,080 (1.8%) | $1.05B (2.1%) | $7,637 | −$1,080 | $6,537 |
+
+- Virginia Beach still takes out more than it pays in, by $188 million a year, not $351 million. Chesapeake now
+  takes out $36 million a year more than it pays in, and Suffolk $9 million; on the estimates both paid in. Suffolk's
+  sign rests on a guess. Chesapeake's rests on its own parcels.
+- Norfolk pays in the most, $110 million a year more than it takes out, then Hampton ($67 million), Portsmouth
+  ($40 million) and Newport News ($15 million).
+- No city's no raises the others' charge by more than 5% (Norfolk's, $6,557 to $6,877). Virginia Beach's lowers
+  it by 11% (to $5,849), where the estimate said 20%.
 
 **The rapid network.** One city's ground is barred: no rapid stop, no hub, no shore of a crossing, and no stretch of
 line whose land leg passes over it. The question is whether the other six are still joined to each other, to the
@@ -2980,21 +3007,18 @@ schools and corner shops on those squares, so homes by use are 0.901 of it; that
 | Norfolk (by use) | $1.07B | $1.07B | $7.49B | $7.49B | $8.56B | $8.56B |
 | Newport News | $0.07B | $0.02B | $1.64B | $1.30B | $1.71B | $1.32B |
 | Portsmouth | $0.25B | $0.16B | $3.45B | $2.69B | $3.70B | $2.85B |
-| Hampton (estimate stands) | $0.31B | $0.31B | $3.12B | $3.12B | $3.43B | $3.43B |
-| Suffolk (estimate stands) | $0.00B | $0.00B | $0.82B | $0.82B | $0.82B | $0.82B |
-| All seven | | | | | $47.91B | $48.69B |
+| Hampton (no values; a guess, below) | $0.42B | $0.31B | $3.71B | $3.12B | $4.13B | $3.43B |
+| Suffolk (no values; a guess, below) | $0.07B | $0.00B | $0.98B | $0.82B | $1.05B | $0.82B |
+| All seven | $4.30B | $8.62B | $44.54B | $40.07B | $48.84B | $48.69B |
 
-The charge a household a year would be $6,432 against $6,537. Two errors in the estimate nearly
+The charge a household a year is $6,557 against $6,537. Two errors in the estimate nearly
 cancel. It put Virginia Beach's new-city land at $6.76B; it is $1.82B. The formula assumed land stays in
 proportion to the people who stay, and the people who stay are on the ground that holds the least land value a
 person (in Norfolk, where both are measured, the same formula would have doubled the figure). And it put homes'
 values too low in every city measured: Portsmouth's swaps are $3.45B against $2.69B.
-`unsprawl_flows.py` still runs on the estimates; wiring these in is the next step, and it moves the fund's split by
-city, not its size. By the "No one city" arithmetic on these figures (not yet rerun in the model): pooled, Virginia
-Beach takes out $209M a year more than it pays in, where the estimate said $351M; its own charge
-would be $7,647 a household against the pooled $6,432; and the six's charge without it would be
-$5,643. Chesapeake changes sides: it takes out $44M a year more than it pays in, where the
-estimate had it paying in $5M more. The other five still pay in more than they take out.
+These are wired into the money model now (`LAYOUT=five python3 scripts/unsprawl_flows.py` reads
+`output/parcels_region.json`); "The fund on the cities' own parcels" below has what that changes, city by city and
+household by household.
 
 **2. The fund swaps homes only, and there are shops on the ground given back.**
 
@@ -3108,6 +3132,90 @@ figures, which use homes only, move by under 1%; it still uses the old typing.
 - The regional transport body's 2023 land-use layer could give every parcel a use; not yet used.
 
     python3 scripts/fetch_parcels_region.py && python3 scripts/parcels_region.py
+
+
+## The fund on the cities' own parcels, and a household's ledger (2026-12-11, no page yet, `data/scripts/unsprawl_flows.py`)
+
+Jason, 12-11, on the parcels: "Let's wire them in." And on the two cities that share no values: "No need to push on
+Hampton and Suffolk!" So the money model's regional fund (five-floor layout only; the four-floor `flows.json` the
+page reads is untouched) now takes its land and homes from the cities' own parcels where they are shared.
+
+**What the fund reads now.**
+- **Norfolk:** as before, homes by use from Norfolk's own roll.
+- **Virginia Beach, Chesapeake, Newport News, Portsmouth:** the new city's land is what their parcels on that ground
+  are assessed at, every use. Homes given back are their parcels on homes ground given back, times 0.901 for value
+  and 0.831 for land: Norfolk's ratio of homes by use to homes ground, since homes ground also holds the churches,
+  schools and corner shops on those squares.
+- **Hampton and Suffolk: guesses.** They share no values and we have not fetched their own services. The old estimate
+  missed homes' value low by 6% to 29% in the four cities where it can now be checked, so their homes are raised by
+  the middle of that, 19% (land by 14%). Their new-city land is their parcels' area on that ground (3.28 and 0.54
+  km²) at $127 a square metre, the middle price of the five measured cities.
+
+**The fund.** $48.84 billion in present value, where the estimates said $48.69 billion: $4.30 billion for the new
+city's land (not $8.62 billion) and $44.54 billion of swaps (not $40.07 billion). $6,557 a household a year on the
+trust's ground (was $6,537), $2.87 billion a year in all. It is now 78% of what the market would take from the same
+households (was 74%), because the land the market would charge rent on is worth less than the estimate had it.
+$5.05 billion of the swaps are for homes below the 2100 line.
+
+**With the shops swapped too (not the plan; shown for the choice).** Shops ground given back is assessed at $6.72
+billion in the five measured cities, and about $7.5 billion with Hampton and Suffolk guessed at the same share of
+homes ground. Swapped on the homes' falling schedule that is $2.86 billion more: a fund of $51.70 billion, $6,941 a
+household a year, $384 more. The fund in every figure here swaps homes only.
+
+**A household's ledger, city by city.** What a household on the trust's ground pays for that ground a year:
+- **The market:** the land rent there plus the car saving ($2,216 a household, Norfolk's figure used everywhere),
+  which the market bids into rent. It is shown twice, because it depends on how much of a home's value an assessor
+  puts in the land, and assessors differ: Newport News's puts 16% of a home there, Virginia Beach's 42%. The second
+  column applies FHFA's county land shares to the same homes.
+- **Its own city's fund:** that city's land and swaps, paid by that city's households.
+- **The pooled fund, flat:** one charge across the seven cities. This is the fund as modelled.
+- **The pooled fund, in proportion:** every household pays the same share of what the market would take from it
+  (78% on assessors' land).
+
+| City | Market, assessors' land | Market, FHFA land shares | Own city's fund | Pooled, flat | Pooled, in proportion |
+|---|---|---|---|---|---|
+| Virginia Beach | $10,720 | $11,651 | $7,647 | $6,557 | $8,319 |
+| Chesapeake | $9,005 | $10,190 | $7,164 | $6,557 | $6,988 |
+| Suffolk (guess) | $7,151 | $8,266 | $7,637 | $6,557 | $5,549 |
+| Norfolk | $6,938 | $7,514 | $5,381 | $6,557 | $5,384 |
+| Portsmouth | $6,133 | $6,942 | $5,529 | $6,557 | $4,760 |
+| Hampton (guess) | $5,984 | $6,777 | $5,134 | $6,557 | $4,644 |
+| Newport News | $4,769 | $6,567 | $5,697 | $6,557 | $3,701 |
+
+1. **The flat pooled charge does not beat the market everywhere.** A Virginia Beach household pays 61% of what the
+   market would take (56% on FHFA's shares). A Newport News household pays 137% (100%), Hampton's 110% (97%) and
+   Portsmouth's 107% (94%). One charge for every household prices cheap ground like dear ground.
+2. **A fund of its own beats the market in every city on FHFA's land shares** (66% of the market's take in Virginia
+   Beach to 92% in Suffolk). On assessors' land it does not in Newport News (119%) or Suffolk (107%): Newport News
+   because its assessor puts little of a home's value in land, Suffolk on a guess.
+3. **A charge in proportion beats the market by the same margin for every household,** by construction: 22% under
+   it on assessors' land, 30% on FHFA's.
+4. **Between cities a pool only moves money; which way depends on the rule.** A year, pays in less takes out:
+
+| City | Pooled, flat | Pooled, in proportion |
+|---|---|---|
+| Virginia Beach | −$188M | +$116M |
+| Chesapeake | −$36M | −$11M |
+| Suffolk (guess) | −$9M | −$17M |
+| Newport News | +$15M | −$35M |
+| Portsmouth | +$40M | −$30M |
+| Hampton (guess) | +$67M | −$23M |
+| Norfolk | +$110M | $0M |
+
+   Each column adds to nothing. Flat, four cities pay for Virginia Beach, Chesapeake and Suffolk. In proportion,
+   Virginia Beach pays for the other six. What is not zero-sum is the fund against the market: every rule here
+   leaves the seven cities' households paying 70% to 78% of what the market would take, and which households get
+   that margin is what the rule decides.
+
+**Limits.**
+- The car saving is Norfolk's, used in every city.
+- Households on the trust's ground are split among cities by their households in the frame.
+- The market side is each assessor's land, or FHFA's county share; neither is a rent anyone has been charged.
+- Hampton's and Suffolk's rows are guesses, and Suffolk's side of the flat pool turns on one.
+- Pooling only the swaps below the 2100 line and leaving the rest city by city changes little: they are $5.05
+  billion of $48.84 billion.
+
+    python3 scripts/parcels_region.py && LAYOUT=five python3 scripts/unsprawl_flows.py && python3 scripts/unsprawl_power.py && python3 reach/rail_cost.py && python3 scripts/veto.py
 
 
 ## Data
@@ -3224,6 +3332,8 @@ python3 reach/rail_cost.py                                   # the rapid lines r
 python3 scripts/veto.py                                      # no one city: what each holds, one city out at a time: output/veto_five.json
 python3 scripts/fetch_parcels_region.py                     # the seven cities' parcels (raw/parcels_region/, not committed)
 python3 scripts/parcels_region.py                           # ...placed on the model's ground: output/parcels_region.json
+# the fund reads the parcels, so after parcels_region.py rerun, in this order:
+#   LAYOUT=five python3 scripts/unsprawl_flows.py; python3 scripts/unsprawl_power.py; python3 reach/rail_cost.py; python3 scripts/veto.py
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

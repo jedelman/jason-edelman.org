@@ -823,6 +823,57 @@ def main():
     unchanged_r = {c: 0.0 for c in reg}; unchanged_r["Norfolk"] = ba["unchanged"]["land"]
     unchanged_units_r = ba["unchanged"]["units"]
     swaps_r = {c: (gb_value_r[c] - farm_r[c]) * falling + farm_r[c] * flat for c in reg}
+    # ---- the other cities' own parcels (parcels_region.py; Jason, 12-11: "we should also pull real estate data from
+    # the other cities", then "Let's wire them in"). Five-floor layout only. Where a city shares assessed values
+    # (Virginia Beach, Chesapeake, Newport News, Portsmouth) the new city's land is what its parcels on that ground
+    # are assessed at, every use, and homes given back are its parcels on homes ground there, scaled by Norfolk's
+    # ratio of homes by use to homes ground (homes ground also holds the churches, schools and corner shops on those
+    # squares). Hampton and Suffolk share no values (Jason: "No need to push on Hampton and Suffolk!"): their homes
+    # are the estimate raised by the middle of what the estimate missed by in the four cities where it can be checked,
+    # and their new-city land is their parcels' area on that ground at the middle price a square metre of the five
+    # measured cities. Those two are guesses. Shops ground given back is measured the same way and is NOT in the
+    # fund, which swaps homes only; the fund is also shown with it swapped, for Jason to choose.
+    estimate_r = {c: {"given_back_value": gb_value_r[c], "given_back_land": gb_land_r[c],
+                      "new_city_land": city_land_r[c], "swaps": swaps_r[c]} for c in reg}
+    estimate_need_r = sum(city_land_r.values()) + sum(swaps_r.values())
+    how_r = {c: "estimated: Norfolk's assessor scaled by ACS owner values and FHFA land shares" for c in reg}
+    how_r["Norfolk"] = "measured: homes by use, Norfolk's assessor"
+    shops_r, marsh_r, parcels_r = {c: 0.0 for c in reg}, {c: 0.0 for c in reg}, None
+    ppath = os.path.join(DATA, "output", "parcels_region.json")
+    if FIVE and os.path.exists(ppath):
+        PC = json.load(open(ppath))["cities"]
+        gbh = lambda c, k: PC[c]["ground_today"]["given back"].get("homes", {}).get(k, 0.0)
+        k_val, k_land = given["value"] / gbh("Norfolk", "tot"), given["land"] / gbh("Norfolk", "land")
+        meas = [c for c in reg if c != "Norfolk" and PC[c]["shares"]["values"]]
+        for c in meas:
+            gb_value_r[c], gb_land_r[c] = gbh(c, "tot") * k_val, gbh(c, "land") * k_land
+            city_land_r[c] = PC[c]["ground"]["new city"]["land"]
+            how_r[c] = "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground"
+        miss_v = float(np.median([gb_value_r[c] / estimate_r[c]["given_back_value"] for c in meas]))
+        miss_l = float(np.median([gb_land_r[c] / estimate_r[c]["given_back_land"] for c in meas]))
+        price = float(np.median([PC[c]["ground"]["new city"]["land_per_m2"] for c in meas + ["Norfolk"]]))
+        shop_share = (sum(PC[c]["ground_today"]["given back"].get("shops", {}).get("tot", 0.0) for c in meas + ["Norfolk"])
+                      / sum(gbh(c, "tot") for c in meas + ["Norfolk"]))
+        for c in reg:
+            if c in meas or c == "Norfolk":
+                shops_r[c] = PC[c]["ground_today"]["given back"].get("shops", {}).get("tot", 0.0)
+                marsh_r[c] = PC[c]["given_back_marsh_homes"]["tot"] * k_val
+            else:
+                gb_value_r[c] *= miss_v
+                gb_land_r[c] *= miss_l
+                city_land_r[c] = PC[c]["ground"]["new city"]["km2"] * 1e6 * price
+                shops_r[c] = gb_value_r[c] / k_val * shop_share
+                g = PC[c]["ground_today"]["given back"].get("homes", {}).get("km2", 0.0)
+                marsh_r[c] = gb_value_r[c] * (PC[c]["given_back_marsh_homes"]["km2"] / g if g else 0.0)
+                how_r[c] = ("estimated: no values shared; homes raised by what the estimate missed by where it can be"
+                            " checked, new-city land at its parcels' area times the measured cities' middle price")
+        marsh_r["Norfolk"] = gr["marsh"]["value"]
+        swaps_r = {c: (gb_value_r[c] - farm_r[c]) * falling + farm_r[c] * flat for c in reg}
+        parcels_r = {"homes_by_use_over_homes_ground": {"value": k_val, "land": k_land}, "measured": meas,
+                     "estimate_missed_by": {"homes_value": miss_v, "homes_land": miss_l,
+                                            "range_value": [float(min(gb_value_r[c] / estimate_r[c]["given_back_value"] for c in meas)),
+                                                            float(max(gb_value_r[c] / estimate_r[c]["given_back_value"] for c in meas))]},
+                     "new_city_land_price_m2": price, "shops_over_homes_ground_given_back": shop_share}
     need_r = sum(city_land_r.values()) + sum(swaps_r.values())
     on_trust_today_r = sum(r["frame_households"] * (1 - r["given_back_share"]) for r in reg.values())
     on_trust_after_r = frame_hh - unchanged_units_r
@@ -833,17 +884,63 @@ def main():
     rent_mkt_r = (sum(city_land_r.values()) + gb_land_less_farm_r * ramp) * y
     capacity_r = float((rent_mkt_r * disc).sum() * dt)
     take_r = capacity_r + car_saving * hh_years_pv_r
+    # a household's ledger by city: what it pays for the ground a year under the market (the land rent on the trust's
+    # ground there, plus the car saving bid into rent), under a fund of its own city's, and under the pooled fund, flat
+    # (one charge for every household in the seven cities) or in proportion (the same share of what the market would
+    # take, everywhere). Households on trust ground are split among cities in proportion to their households in the
+    # frame (rule 12: each city keeps its own), as in veto.py. The market side depends on how much of a home's value
+    # an assessor puts in the land, and assessors differ (Newport News 16%, Virginia Beach 42%), so it is also shown
+    # with FHFA's county land shares applied to the same homes.
+    A_pv, B_pv = float((disc).sum() * dt), float((ramp * disc).sum() * dt)
+    hh_frame_all = sum(r["frame_households"] for r in reg.values())
+    ledger_r = {}
+    for c in reg:
+        share = reg[c]["frame_households"] / hh_frame_all
+        years = hh_years_pv_r * share
+        cap = (city_land_r[c] * A_pv + (gb_land_r[c] - farm_r[c]) * B_pv) * y
+        cap_f = (city_land_r[c] * A_pv + (gb_value_r[c] * reg[c]["fhfa_land_share"] - farm_r[c]) * B_pv) * y
+        uses = city_land_r[c] + swaps_r[c]
+        sea = swaps["marsh"] if c == "Norfolk" else (
+            marsh_r[c] - farm_r[c] * (marsh_r[c] / gb_value_r[c] if gb_value_r[c] else 0)) * falling
+        ledger_r[c] = {"households_on_trust_ground_after": on_trust_after_r * share, "household_years_pv": years,
+                       "uses": uses, "market_land_rent": cap / years, "market_with_car_saving": cap / years + car_saving,
+                       "market_with_car_saving_fhfa_land": cap_f / years + car_saving,
+                       "own_fund": uses / years, "pooled_fund": charge_r, "swaps_below_the_2100_line": sea,
+                       "own_fund_without_the_sea": (uses - sea) / years}
+    sea_total = sum(v["swaps_below_the_2100_line"] for v in ledger_r.values())
+    take_f = sum(v["market_with_car_saving_fhfa_land"] * v["household_years_pv"] for v in ledger_r.values())
+    for c, v in ledger_r.items():
+        hh_c = v["households_on_trust_ground_after"]
+        v["sea_pooled_rest_own"] = v["own_fund_without_the_sea"] + sea_total / hh_years_pv_r
+        v["pooled_in_proportion"] = v["market_with_car_saving"] * need_r / take_r
+        v["pooled_in_proportion_fhfa_land"] = v["market_with_car_saving_fhfa_land"] * need_r / take_f
+        for k in ("pooled_fund", "pooled_in_proportion", "pooled_in_proportion_fhfa_land"):
+            v[k + "_pays_in_less_takes_out_a_year"] = (v[k] - v["own_fund"]) * hh_c
+    shops_swaps_r = {c: shops_r[c] * falling for c in reg}
     fund_region = {
         "by_city": {c: {**reg[c], "given_back_value": gb_value_r[c], "given_back_land": gb_land_r[c],
                         "homes_given_back": gb_units_r[c], "farmland": farm_r[c], "new_city_land": city_land_r[c],
-                        "swaps": swaps_r[c]} for c in reg},
+                        "swaps": swaps_r[c], "how": how_r[c], "estimate": estimate_r[c],
+                        "shops_ground_given_back": shops_r[c], "homes_given_back_below_the_2100_line": marsh_r[c],
+                        "ledger": ledger_r[c]} for c in reg},
         "uses": {"new_city_land": sum(city_land_r.values()), "swaps": sum(swaps_r.values()), "total": need_r},
+        "estimate": {"uses_total": estimate_need_r, "charge_per_household_a_year": estimate_need_r / hh_years_pv_r},
+        "parcels": parcels_r,
+        "with_shops": {"shops_ground_given_back": sum(shops_r.values()), "swaps_for_shops": sum(shops_swaps_r.values()),
+                       "uses_total": need_r + sum(shops_swaps_r.values()),
+                       "charge_per_household_a_year": (need_r + sum(shops_swaps_r.values())) / hh_years_pv_r,
+                       "note": "Shops ground given back is NOT in the fund above, which swaps homes only. This is the"
+                               " fund if it were swapped on the same falling schedule."},
+        "swaps_below_the_2100_line": sea_total,
+        "fund_share_of_market_take_fhfa_land": need_r / take_f,
         "charge_per_household_a_year": charge_r, "households_on_trust_ground": {"today": on_trust_today_r,
                                                                                 "after": on_trust_after_r},
         "market_land_take_with_car_saving": take_r, "fund_share_of_market_take": need_r / take_r,
         "nonhome_land_ratio_new_city": nonhome_ratio, "farmland": farm_r_total,
-        "note": "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's"
-                " county land shares. Present values at the public's real rate, swaps evenly over the term.",
+        "note": ("Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own"
+                 " parcels (parcels_region.py); Hampton and Suffolk estimated." if parcels_r else
+                 "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's"
+                 " county land shares.") + " Present values at the public's real rate, swaps evenly over the term.",
     }
     # the loop itself
     lp = loop["parts"]

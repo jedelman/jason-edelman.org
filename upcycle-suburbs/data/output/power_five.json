@@ -411,25 +411,25 @@
    "Chesapeake": {
     "frame_households": 60219,
     "homes_given_back": 58768,
-    "given_back_value": 16339083072,
-    "swaps": 6263106262,
-    "new_city_land": 287643296,
+    "given_back_value": 17389537695,
+    "swaps": 6663615651,
+    "new_city_land": 603690200,
     "given_back_share": 0.976
    },
    "Hampton": {
     "frame_households": 47751,
     "homes_given_back": 44581,
-    "given_back_value": 8107238648,
-    "swaps": 3116452415,
-    "new_city_land": 312779923,
+    "given_back_value": 9668598934,
+    "swaps": 3711756048,
+    "new_city_land": 417944277,
     "given_back_share": 0.934
    },
    "Newport News": {
     "frame_households": 17813,
     "homes_given_back": 17578,
-    "given_back_value": 3387453130,
-    "swaps": 1301552038,
-    "new_city_land": 22407654,
+    "given_back_value": 4283101908,
+    "swaps": 1643038225,
+    "new_city_land": 66519100,
     "given_back_share": 0.987
    },
    "Norfolk": {
@@ -443,37 +443,37 @@
    "Portsmouth": {
     "frame_households": 39678,
     "homes_given_back": 38055,
-    "given_back_value": 6988029198,
-    "swaps": 2686012292,
-    "new_city_land": 161197902,
+    "given_back_value": 8983192161,
+    "swaps": 3446712927,
+    "new_city_land": 248752280,
     "given_back_share": 0.959
    },
    "Suffolk": {
     "frame_households": 8169,
     "homes_given_back": 8169,
-    "given_back_value": 2149329374,
-    "swaps": 824131841,
-    "new_city_land": 0,
+    "given_back_value": 2563265324,
+    "swaps": 981954207,
+    "new_city_land": 69020658,
     "given_back_share": 1.0
    },
    "Virginia Beach": {
     "frame_households": 174046,
     "homes_given_back": 147946,
-    "given_back_value": 48014386182,
-    "swaps": 18390806081,
-    "new_city_land": 6761366361,
+    "given_back_value": 53813324616,
+    "swaps": 20601781439,
+    "new_city_land": 1819930900,
     "given_back_share": 0.85
    }
   },
   "fund": {
-   "new_city_land": 8617287835,
-   "swaps": 40071654438,
-   "total": 48688942273,
-   "charge_a_household_a_year": 6537,
+   "new_city_land": 4297750114,
+   "swaps": 44538452007,
+   "total": 48836202121,
+   "charge_a_household_a_year": 6557,
    "households_on_trust_ground_after": 437304,
-   "share_of_what_the_market_would_take": 0.741
+   "share_of_what_the_market_would_take": 0.776
   },
-  "note": "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's county land shares. Present values at the public's real rate, swaps evenly over the term."
+  "note": "Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels (parcels_region.py); Hampton and Suffolk estimated. Present values at the public's real rate, swaps evenly over the term."
  },
  "actors_norfolk": {
   "present_value_a_household_or_unit": {
