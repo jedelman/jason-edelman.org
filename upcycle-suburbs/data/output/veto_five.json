@@ -1,0 +1,1756 @@
+{
+ "layout": "five floors, rules 8 to 12, network rule 2b",
+ "fund": {
+  "present_value": 48688942273,
+  "pooled_charge": 6537,
+  "by_city": {
+   "Virginia Beach": {
+    "households_on_trust_ground": 172145,
+    "share_of_households": 0.3937,
+    "uses": 25152172441,
+    "share_of_uses": 0.5166,
+    "charge_if_it_carried_its_own": 8579,
+    "pooled_charge": 6537,
+    "pays_in_less_takes_out_a_household_a_year": -2042,
+    "pays_in_less_takes_out_a_year": -351446513,
+    "pooled_charge_of_the_other_six_if_it_is_out": 5212
+   },
+   "Norfolk": {
+    "households_on_trust_ground": 93425,
+    "share_of_households": 0.2136,
+    "uses": 8561486211,
+    "share_of_uses": 0.1758,
+    "charge_if_it_carried_its_own": 5381,
+    "pooled_charge": 6537,
+    "pays_in_less_takes_out_a_household_a_year": 1157,
+    "pays_in_less_takes_out_a_year": 108056175,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6851
+   },
+   "Chesapeake": {
+    "households_on_trust_ground": 59562,
+    "share_of_households": 0.1362,
+    "uses": 6550749558,
+    "share_of_uses": 0.1345,
+    "charge_if_it_carried_its_own": 6458,
+    "pooled_charge": 6537,
+    "pays_in_less_takes_out_a_household_a_year": 80,
+    "pays_in_less_takes_out_a_year": 4742388,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6550
+   },
+   "Hampton": {
+    "households_on_trust_ground": 47229,
+    "share_of_households": 0.108,
+    "uses": 3429232337,
+    "share_of_uses": 0.0704,
+    "charge_if_it_carried_its_own": 4263,
+    "pooled_charge": 6537,
+    "pays_in_less_takes_out_a_household_a_year": 2274,
+    "pays_in_less_takes_out_a_year": 107402130,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6813
+   },
+   "Portsmouth": {
+    "households_on_trust_ground": 39245,
+    "share_of_households": 0.0897,
+    "uses": 2847210194,
+    "share_of_uses": 0.0585,
+    "charge_if_it_carried_its_own": 4260,
+    "pooled_charge": 6537,
+    "pays_in_less_takes_out_a_household_a_year": 2277,
+    "pays_in_less_takes_out_a_year": 89377078,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6762
+   },
+   "Newport News": {
+    "households_on_trust_ground": 17618,
+    "share_of_households": 0.0403,
+    "uses": 1323959692,
+    "share_of_uses": 0.0272,
+    "charge_if_it_carried_its_own": 4412,
+    "pooled_charge": 6537,
+    "pays_in_less_takes_out_a_household_a_year": 2125,
+    "pays_in_less_takes_out_a_year": 37436452,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6626
+   },
+   "Suffolk": {
+    "households_on_trust_ground": 8080,
+    "share_of_households": 0.0185,
+    "uses": 824131841,
+    "share_of_uses": 0.0169,
+    "charge_if_it_carried_its_own": 5989,
+    "pooled_charge": 6537,
+    "pays_in_less_takes_out_a_household_a_year": 549,
+    "pays_in_less_takes_out_a_year": 4432290,
+    "pooled_charge_of_the_other_six_if_it_is_out": 6548
+   }
+  },
+  "note": "Land values outside Norfolk are estimates (README, the regional fund)."
+ },
+ "jobs": {
+  "frame": 508433,
+  "need_within_45_minutes": 25000,
+  "by_city": {
+   "Virginia Beach": {
+    "jobs_after": 168124,
+    "share": 0.3307,
+    "jobs_in_the_other_six": 340309
+   },
+   "Norfolk": {
+    "jobs_after": 131852,
+    "share": 0.2593,
+    "jobs_in_the_other_six": 376581
+   },
+   "Chesapeake": {
+    "jobs_after": 90248,
+    "share": 0.1775,
+    "jobs_in_the_other_six": 418185
+   },
+   "Hampton": {
+    "jobs_after": 39903,
+    "share": 0.0785,
+    "jobs_in_the_other_six": 468530
+   },
+   "Portsmouth": {
+    "jobs_after": 33524,
+    "share": 0.0659,
+    "jobs_in_the_other_six": 474909
+   },
+   "Newport News": {
+    "jobs_after": 34486,
+    "share": 0.0678,
+    "jobs_in_the_other_six": 473947
+   },
+   "Suffolk": {
+    "jobs_after": 10296,
+    "share": 0.0203,
+    "jobs_in_the_other_six": 498137
+   }
+  }
+ },
+ "network": {
+  "land_legs_to_a_crossing_km": 10.0,
+  "rule": "One city's ground is barred: no rapid stop, no hub, no shore of a crossing, and no link whose land leg passes over it. The other six keep rule 2b's link rules.",
+  "stops": 41,
+  "hubs": [
+   "ORF",
+   "Norfolk Amtrak",
+   "Norfolk bus station",
+   "Hampton Greyhound Station",
+   "Newport News"
+  ],
+  "crossings": [
+   {
+    "km": 0.15,
+    "shores": [
+     "Norfolk",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.17,
+    "shores": [
+     "Norfolk",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.17,
+    "shores": [
+     "Chesapeake",
+     "Portsmouth"
+    ]
+   },
+   {
+    "km": 0.17,
+    "shores": [
+     "Norfolk",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.31,
+    "shores": [
+     "Virginia Beach",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.34,
+    "shores": [
+     "Virginia Beach",
+     "Virginia Beach"
+    ]
+   },
+   {
+    "km": 0.37,
+    "shores": [
+     "Norfolk",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.5,
+    "shores": [
+     "Chesapeake",
+     "Chesapeake"
+    ]
+   },
+   {
+    "km": 0.66,
+    "shores": [
+     "Portsmouth",
+     "Portsmouth"
+    ]
+   },
+   {
+    "km": 0.9,
+    "shores": [
+     "Portsmouth",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 1.52,
+    "shores": [
+     "Chesapeake",
+     "Chesapeake"
+    ]
+   },
+   {
+    "km": 7.19,
+    "shores": [
+     "Newport News",
+     "Suffolk"
+    ]
+   },
+   {
+    "km": 7.92,
+    "shores": [
+     "Norfolk",
+     "Hampton"
+    ]
+   }
+  ],
+  "holds": {
+   "Virginia Beach": {
+    "hubs": [],
+    "rapid_stops": 12,
+    "people_at_rapid_stops": 405164,
+    "rapid_corridor_km": 65.1,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 0.31,
+      "shores": [
+       "Norfolk",
+       "Virginia Beach"
+      ]
+     },
+     {
+      "km": 0.34,
+      "shores": [
+       "Virginia Beach"
+      ]
+     }
+    ]
+   },
+   "Norfolk": {
+    "hubs": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station"
+    ],
+    "rapid_stops": 11,
+    "people_at_rapid_stops": 266315,
+    "rapid_corridor_km": 40.8,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 0.15,
+      "shores": [
+       "Norfolk"
+      ]
+     },
+     {
+      "km": 0.17,
+      "shores": [
+       "Norfolk"
+      ]
+     },
+     {
+      "km": 0.17,
+      "shores": [
+       "Norfolk"
+      ]
+     },
+     {
+      "km": 0.31,
+      "shores": [
+       "Norfolk",
+       "Virginia Beach"
+      ]
+     },
+     {
+      "km": 0.37,
+      "shores": [
+       "Norfolk"
+      ]
+     },
+     {
+      "km": 0.9,
+      "shores": [
+       "Norfolk",
+       "Portsmouth"
+      ]
+     },
+     {
+      "km": 7.92,
+      "shores": [
+       "Hampton",
+       "Norfolk"
+      ]
+     }
+    ]
+   },
+   "Chesapeake": {
+    "hubs": [],
+    "rapid_stops": 7,
+    "people_at_rapid_stops": 157437,
+    "rapid_corridor_km": 25.3,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 0.17,
+      "shores": [
+       "Chesapeake",
+       "Portsmouth"
+      ]
+     },
+     {
+      "km": 0.5,
+      "shores": [
+       "Chesapeake"
+      ]
+     },
+     {
+      "km": 1.52,
+      "shores": [
+       "Chesapeake"
+      ]
+     }
+    ]
+   },
+   "Hampton": {
+    "hubs": [
+     "Hampton Greyhound Station"
+    ],
+    "rapid_stops": 5,
+    "people_at_rapid_stops": 118255,
+    "rapid_corridor_km": 17.6,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 7.92,
+      "shores": [
+       "Hampton",
+       "Norfolk"
+      ]
+     }
+    ]
+   },
+   "Portsmouth": {
+    "hubs": [],
+    "rapid_stops": 3,
+    "people_at_rapid_stops": 104007,
+    "rapid_corridor_km": 12.9,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 0.17,
+      "shores": [
+       "Chesapeake",
+       "Portsmouth"
+      ]
+     },
+     {
+      "km": 0.66,
+      "shores": [
+       "Portsmouth"
+      ]
+     },
+     {
+      "km": 0.9,
+      "shores": [
+       "Norfolk",
+       "Portsmouth"
+      ]
+     }
+    ]
+   },
+   "Newport News": {
+    "hubs": [
+     "Newport News"
+    ],
+    "rapid_stops": 2,
+    "people_at_rapid_stops": 43812,
+    "rapid_corridor_km": 10.6,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 7.19,
+      "shores": [
+       "Newport News",
+       "Suffolk"
+      ]
+     }
+    ]
+   },
+   "Suffolk": {
+    "hubs": [],
+    "rapid_stops": 1,
+    "people_at_rapid_stops": 17453,
+    "rapid_corridor_km": 3.6,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 7.19,
+      "shores": [
+       "Newport News",
+       "Suffolk"
+      ]
+     }
+    ]
+   }
+  },
+  "nobody_out": {
+   "hubs_left": [
+    "ORF",
+    "Norfolk Amtrak",
+    "Norfolk bus station",
+    "Hampton Greyhound Station",
+    "Newport News"
+   ],
+   "people_at_rapid_stops": 1112442,
+   "pieces": 1,
+   "largest_piece_share": 1.0,
+   "joined_to_a_hub": 1.0,
+   "joined_to_the_airport": 1.0,
+   "joined_to_a_train": 1.0,
+   "by_city": {
+    "Virginia Beach": {
+     "people_at_rapid_stops": 405164,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 11.2
+    },
+    "Norfolk": {
+     "people_at_rapid_stops": 266315,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 3.3
+    },
+    "Chesapeake": {
+     "people_at_rapid_stops": 157437,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 8.3
+    },
+    "Hampton": {
+     "people_at_rapid_stops": 118255,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 3.0
+    },
+    "Portsmouth": {
+     "people_at_rapid_stops": 104007,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 6.8
+    },
+    "Newport News": {
+     "people_at_rapid_stops": 43812,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 4.6
+    },
+    "Suffolk": {
+     "people_at_rapid_stops": 17453,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 13.4
+    }
+   }
+  },
+  "out": {
+   "Virginia Beach": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 707278,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 1.0,
+    "joined_to_a_train": 1.0,
+    "by_city": {
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.8
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 6.8
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 13.4
+     }
+    }
+   },
+   "Norfolk": {
+    "hubs_left": [
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 846128,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 0.0,
+    "joined_to_a_train": 0.0,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 48.8
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 37.2
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 24.3
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 17.7
+     }
+    }
+   },
+   "Chesapeake": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 955006,
+    "pieces": 2,
+    "largest_piece_share": 0.7714,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 0.7714,
+    "joined_to_a_train": 0.7714,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.6267,
+      "joined_to_a_train": 0.6267,
+      "in_the_largest_piece": 0.6267,
+      "km_to_the_nearest_hub": 9.2
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 17.7
+     }
+    }
+   },
+   "Hampton": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 994187,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 1.0,
+    "joined_to_a_train": 1.0,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 6.8
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 13.4
+     }
+    }
+   },
+   "Portsmouth": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 1008436,
+    "pieces": 2,
+    "largest_piece_share": 0.822,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 0.822,
+    "joined_to_a_train": 0.822,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 17.7
+     }
+    }
+   },
+   "Newport News": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station"
+    ],
+    "people_at_rapid_stops": 1068631,
+    "pieces": 2,
+    "largest_piece_share": 0.8893,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 0.8893,
+    "joined_to_a_train": 0.8893,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 6.8
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 13.4
+     }
+    }
+   },
+   "Suffolk": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 1094989,
+    "pieces": 2,
+    "largest_piece_share": 0.852,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 0.852,
+    "joined_to_a_train": 0.852,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 6.8
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 0.0,
+      "km_to_the_nearest_hub": 4.6
+     }
+    }
+   }
+  }
+ },
+ "network_with_interstate_64": {
+  "land_legs_to_a_crossing_km": 12.0,
+  "rule": "One city's ground is barred: no rapid stop, no hub, no shore of a crossing, and no link whose land leg passes over it. The other six keep rule 2b's link rules.",
+  "stops": 41,
+  "hubs": [
+   "ORF",
+   "Norfolk Amtrak",
+   "Norfolk bus station",
+   "Hampton Greyhound Station",
+   "Newport News"
+  ],
+  "crossings": [
+   {
+    "km": 0.15,
+    "shores": [
+     "Norfolk",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.17,
+    "shores": [
+     "Norfolk",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.17,
+    "shores": [
+     "Chesapeake",
+     "Portsmouth"
+    ]
+   },
+   {
+    "km": 0.17,
+    "shores": [
+     "Norfolk",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.31,
+    "shores": [
+     "Virginia Beach",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.34,
+    "shores": [
+     "Virginia Beach",
+     "Virginia Beach"
+    ]
+   },
+   {
+    "km": 0.37,
+    "shores": [
+     "Norfolk",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 0.5,
+    "shores": [
+     "Chesapeake",
+     "Chesapeake"
+    ]
+   },
+   {
+    "km": 0.66,
+    "shores": [
+     "Portsmouth",
+     "Portsmouth"
+    ]
+   },
+   {
+    "km": 0.9,
+    "shores": [
+     "Portsmouth",
+     "Norfolk"
+    ]
+   },
+   {
+    "km": 1.52,
+    "shores": [
+     "Chesapeake",
+     "Chesapeake"
+    ]
+   },
+   {
+    "km": 7.19,
+    "shores": [
+     "Newport News",
+     "Suffolk"
+    ]
+   },
+   {
+    "km": 7.92,
+    "shores": [
+     "Norfolk",
+     "Hampton"
+    ]
+   }
+  ],
+  "holds": {
+   "Virginia Beach": {
+    "hubs": [],
+    "rapid_stops": 12,
+    "people_at_rapid_stops": 405164,
+    "rapid_corridor_km": 65.1,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 0.31,
+      "shores": [
+       "Norfolk",
+       "Virginia Beach"
+      ]
+     },
+     {
+      "km": 0.34,
+      "shores": [
+       "Virginia Beach"
+      ]
+     }
+    ]
+   },
+   "Norfolk": {
+    "hubs": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station"
+    ],
+    "rapid_stops": 11,
+    "people_at_rapid_stops": 266315,
+    "rapid_corridor_km": 40.8,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 0.15,
+      "shores": [
+       "Norfolk"
+      ]
+     },
+     {
+      "km": 0.17,
+      "shores": [
+       "Norfolk"
+      ]
+     },
+     {
+      "km": 0.17,
+      "shores": [
+       "Norfolk"
+      ]
+     },
+     {
+      "km": 0.31,
+      "shores": [
+       "Norfolk",
+       "Virginia Beach"
+      ]
+     },
+     {
+      "km": 0.37,
+      "shores": [
+       "Norfolk"
+      ]
+     },
+     {
+      "km": 0.9,
+      "shores": [
+       "Norfolk",
+       "Portsmouth"
+      ]
+     },
+     {
+      "km": 7.92,
+      "shores": [
+       "Hampton",
+       "Norfolk"
+      ]
+     }
+    ]
+   },
+   "Chesapeake": {
+    "hubs": [],
+    "rapid_stops": 7,
+    "people_at_rapid_stops": 157437,
+    "rapid_corridor_km": 25.3,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 0.17,
+      "shores": [
+       "Chesapeake",
+       "Portsmouth"
+      ]
+     },
+     {
+      "km": 0.5,
+      "shores": [
+       "Chesapeake"
+      ]
+     },
+     {
+      "km": 1.52,
+      "shores": [
+       "Chesapeake"
+      ]
+     }
+    ]
+   },
+   "Hampton": {
+    "hubs": [
+     "Hampton Greyhound Station"
+    ],
+    "rapid_stops": 5,
+    "people_at_rapid_stops": 118255,
+    "rapid_corridor_km": 17.6,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 7.92,
+      "shores": [
+       "Hampton",
+       "Norfolk"
+      ]
+     }
+    ]
+   },
+   "Portsmouth": {
+    "hubs": [],
+    "rapid_stops": 3,
+    "people_at_rapid_stops": 104007,
+    "rapid_corridor_km": 12.9,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 0.17,
+      "shores": [
+       "Chesapeake",
+       "Portsmouth"
+      ]
+     },
+     {
+      "km": 0.66,
+      "shores": [
+       "Portsmouth"
+      ]
+     },
+     {
+      "km": 0.9,
+      "shores": [
+       "Norfolk",
+       "Portsmouth"
+      ]
+     }
+    ]
+   },
+   "Newport News": {
+    "hubs": [
+     "Newport News"
+    ],
+    "rapid_stops": 2,
+    "people_at_rapid_stops": 43812,
+    "rapid_corridor_km": 10.6,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 7.19,
+      "shores": [
+       "Newport News",
+       "Suffolk"
+      ]
+     }
+    ]
+   },
+   "Suffolk": {
+    "hubs": [],
+    "rapid_stops": 1,
+    "people_at_rapid_stops": 17453,
+    "rapid_corridor_km": 3.6,
+    "crossings_with_a_shore_here": [
+     {
+      "km": 7.19,
+      "shores": [
+       "Newport News",
+       "Suffolk"
+      ]
+     }
+    ]
+   }
+  },
+  "nobody_out": {
+   "hubs_left": [
+    "ORF",
+    "Norfolk Amtrak",
+    "Norfolk bus station",
+    "Hampton Greyhound Station",
+    "Newport News"
+   ],
+   "people_at_rapid_stops": 1112442,
+   "pieces": 1,
+   "largest_piece_share": 1.0,
+   "joined_to_a_hub": 1.0,
+   "joined_to_the_airport": 1.0,
+   "joined_to_a_train": 1.0,
+   "by_city": {
+    "Virginia Beach": {
+     "people_at_rapid_stops": 405164,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 11.2
+    },
+    "Norfolk": {
+     "people_at_rapid_stops": 266315,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 3.3
+    },
+    "Chesapeake": {
+     "people_at_rapid_stops": 157437,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 8.3
+    },
+    "Hampton": {
+     "people_at_rapid_stops": 118255,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 3.0
+    },
+    "Portsmouth": {
+     "people_at_rapid_stops": 104007,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 6.7
+    },
+    "Newport News": {
+     "people_at_rapid_stops": 43812,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 4.6
+    },
+    "Suffolk": {
+     "people_at_rapid_stops": 17453,
+     "joined_to_a_hub": 1.0,
+     "joined_to_the_airport": 1.0,
+     "joined_to_a_train": 1.0,
+     "in_the_largest_piece": 1.0,
+     "km_to_the_nearest_hub": 13.1
+    }
+   }
+  },
+  "out": {
+   "Virginia Beach": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 707278,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 1.0,
+    "joined_to_a_train": 1.0,
+    "by_city": {
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.8
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 6.7
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 13.1
+     }
+    }
+   },
+   "Norfolk": {
+    "hubs_left": [
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 846128,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 0.0,
+    "joined_to_a_train": 0.0,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 48.8
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 37.2
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 24.2
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 0.0,
+      "joined_to_a_train": 0.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 17.6
+     }
+    }
+   },
+   "Chesapeake": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 955006,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 1.0,
+    "joined_to_a_train": 1.0,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 9.2
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 17.6
+     }
+    }
+   },
+   "Hampton": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 994187,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 1.0,
+    "joined_to_a_train": 1.0,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 6.7
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 13.1
+     }
+    }
+   },
+   "Portsmouth": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 1008436,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 1.0,
+    "joined_to_a_train": 1.0,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 17.6
+     }
+    }
+   },
+   "Newport News": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station"
+    ],
+    "people_at_rapid_stops": 1068631,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 1.0,
+    "joined_to_a_train": 1.0,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 6.7
+     },
+     "Suffolk": {
+      "people_at_rapid_stops": 17453,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 13.1
+     }
+    }
+   },
+   "Suffolk": {
+    "hubs_left": [
+     "ORF",
+     "Norfolk Amtrak",
+     "Norfolk bus station",
+     "Hampton Greyhound Station",
+     "Newport News"
+    ],
+    "people_at_rapid_stops": 1094989,
+    "pieces": 1,
+    "largest_piece_share": 1.0,
+    "joined_to_a_hub": 1.0,
+    "joined_to_the_airport": 1.0,
+    "joined_to_a_train": 1.0,
+    "by_city": {
+     "Virginia Beach": {
+      "people_at_rapid_stops": 405164,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 11.2
+     },
+     "Norfolk": {
+      "people_at_rapid_stops": 266315,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.3
+     },
+     "Chesapeake": {
+      "people_at_rapid_stops": 157437,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 8.3
+     },
+     "Hampton": {
+      "people_at_rapid_stops": 118255,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 3.0
+     },
+     "Portsmouth": {
+      "people_at_rapid_stops": 104007,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 6.7
+     },
+     "Newport News": {
+      "people_at_rapid_stops": 43812,
+      "joined_to_a_hub": 1.0,
+      "joined_to_the_airport": 1.0,
+      "joined_to_a_train": 1.0,
+      "in_the_largest_piece": 1.0,
+      "km_to_the_nearest_hub": 4.6
+     }
+    }
+   }
+  }
+ }
+}

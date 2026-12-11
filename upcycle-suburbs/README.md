@@ -2786,6 +2786,99 @@ LAYOUT=five python3 -I data/reach/hundred.py prep 1    # rule 2b is on with LAYO
 python3 data/reach/rail_cost.py                 # from data/: output/rail_five.json
 ```
 
+## No one city: what each of the seven holds (2026-12-11, no page yet, `data/scripts/veto.py`)
+
+Jason, 12-11: "no one city should be able to keep us all car dependent".
+
+We read that as a rule the plan has to pass: for each of the seven cities in turn, if that city says no, the plan
+still has to work for the other six. `scripts/veto.py` tests it on the five-floor layout with rules 12 and 2b.
+
+**The layout passes by design.** Rule 12 gives each city its own people on its own ground. One city's no leaves the
+other six layouts exactly as they are. This is rule 12 coming back out, not a finding.
+
+That leaves three things one city could still hold over the others: money, the rapid network, and work.
+
+**Money: the regional fund, city by city.** The fund pools one charge across the region ($6,537 a household a year
+on trust ground). Split by city, each city's share of what the fund buys (new-city land and swaps) against the
+charge its own households would carry alone:
+
+| City | Households on trust ground | Share of the fund's uses | Charge if it carried its own | Pooled, pays in less takes out (a household a year) | The other six's charge if it is out |
+|---|---|---|---|---|---|
+| Virginia Beach | 172,145 (39.4%) | $25.15B (51.7%) | $8,579 | −$2,042 | $5,212 |
+| Norfolk | 93,425 (21.4%) | $8.56B (17.6%) | $5,381 | +$1,157 | $6,851 |
+| Chesapeake | 59,562 (13.6%) | $6.55B (13.5%) | $6,458 | +$80 | $6,550 |
+| Hampton | 47,229 (10.8%) | $3.43B (7.0%) | $4,263 | +$2,274 | $6,813 |
+| Portsmouth | 39,245 (9.0%) | $2.85B (5.9%) | $4,260 | +$2,277 | $6,762 |
+| Newport News | 17,618 (4.0%) | $1.32B (2.7%) | $4,412 | +$2,125 | $6,626 |
+| Suffolk | 8,080 (1.8%) | $0.82B (1.7%) | $5,989 | +$549 | $6,548 |
+
+- Pooled, six cities pay in more than they take out and one takes out more than it pays in: Virginia Beach, by
+  about $351 million a year. Its land is the dearest and it has the most ground to swap.
+- So no city's no raises the others' charge by more than 5% (Norfolk's, $6,537 to $6,851), and Virginia Beach's
+  lowers it by 20% (to $5,212).
+- A fund kept as seven accounts, each city's charge covering its own ground, would not move at all when a city
+  stays out. The pooled fund is a transfer between cities; the test says which way it runs.
+- Land values outside Norfolk are estimates (see the regional fund above), so the split is as rough as they are.
+
+**The rapid network.** One city's ground is barred: no rapid stop, no hub, no shore of a crossing, and no link whose
+land leg passes over it. The other six keep rule 2b's link rules. The question is whether a network can still be
+drawn that joins them to each other, to the airport and to a train. It is run twice, because rule 2b as written
+uses one harbour crossing (Interstate 664's): a link over a crossing may have 10 km of land legs in all, and
+Interstate 64's bridge-tunnel needs 11.5 (1.7 km in Hampton, 9.8 km from its Norfolk shore to the airport).
+
+| City that says no | Hubs on its ground | Rule 2b as written: people at the six's rapid stops cut from the airport and the train | With Interstate 64's bridge-tunnel (12 km) |
+|---|---|---|---|
+| Virginia Beach | none | none | none |
+| Norfolk | the airport, the Amtrak station, the bus station | all 846,128 | all 846,128 |
+| Chesapeake | none | 218,346 (Hampton, Newport News, Suffolk, 37% of Portsmouth) | none |
+| Portsmouth | none | 179,520 (Hampton, Newport News, Suffolk) | none |
+| Suffolk | none | 162,067 (Hampton, Newport News) | none |
+| Newport News | the old station (not checked as served) | 118,255 (Hampton) | none |
+| Hampton | the Greyhound station | none | none |
+
+- **Virginia Beach holds nothing the other six need.** No hub is on its ground and no line of theirs has to cross
+  it. With it out, every stop in the six keeps its way to the airport and the train, at the same distance.
+- **Norfolk holds the airport and the train.** With it out, the six still join to each other, but none reaches
+  Norfolk International or the Amtrak station, and the nearest hub goes from 11 km to 49 km for Virginia Beach's
+  stops and from 8 to 37 for Chesapeake's. No network rule fixes this: the hubs are where they are.
+- **Four cities each hold the Peninsula's one way across, and that is our rule's doing.** With one harbour
+  crossing in use, Chesapeake, Portsmouth, Suffolk or Newport News can each cut Hampton (and more) from the
+  airport. With Interstate 64's bridge-tunnel in use as well, none of them can. Two ways across the harbour is what
+  the rule asks of the network.
+- The frame matters here. Newport News/Williamsburg Airport and Newport News's Amtrak station (the Transportation
+  Center) are in the model's own list of destinations, 7 km north of the frame's edge. The Peninsula has its own
+  airport and train; the model doesn't see them.
+
+**Work.** After the move the frame's 508,433 jobs sit 33.1% in Virginia Beach, 25.9% in Norfolk, 17.8% in
+Chesapeake, 7.8% in Hampton, 6.8% in Newport News, 6.6% in Portsmouth and 2.0% in Suffolk. With any one city out,
+the other six hold at least 340,000. The need is 25,000 jobs within 45 minutes, and this test does not route a
+trip, so it cannot say who still passes.
+
+**The rule exists already, in one place.** The Hampton Roads Transportation Accountability Commission holds the
+regional transit fund. Its decisions need two thirds of its members, and two thirds of its local officials whose
+cities and counties hold two thirds of the population; "however, no motion to fund a specific facility or service
+shall fail because of this population criterion if such facility or service is not located or to be located or
+provided or to be provided within the county or city whose chief elected officer's or elected official's, or its
+respective designee's, sole negative vote caused the facility or service to fail to meet the population criterion."
+([Code of Virginia § 33.2-2604](https://law.lis.virginia.gov/vacode/title33.2/chapter26/section33.2-2604/), read
+12-11.) One city's lone no does not stop what is built on another's ground.
+
+**What it asks of the model.**
+1. Layout: rule 12, done.
+2. Money: keep the fund's accounts by city, or pool it knowing which way the pooling runs. The rail account
+   already works this way (who pays, above).
+3. Network: use both bridge-tunnels. Not done: it changes the lines, the hours and every score after them.
+4. Hubs: nothing to do inside the frame. Norfolk's are Norfolk's.
+
+**Limits.** A strict test and a rough one. A city that says no is a hole in the map, where in fact its streets,
+today's buses and the state's highways are still there. Links are straight lines, so a link that clips a corner of
+a city counts as crossing it. It tests whether a network can be drawn, not the one that was drawn, and it routes no
+trips. The fuller test keeps the city as it is today, reroutes the six, and scores them; it is not run.
+
+```
+python3 scripts/veto.py        # output/veto_five.json
+```
+
 ## Data
 
 ```
@@ -2897,6 +2990,7 @@ git show a87192b:upcycle-suburbs/data/output/reach_u/hundred_lines_five.json > o
 python3 scripts/height_gradient.py                           # output/height_gradient.json (--grids also writes the maps' grids)
 python3 scripts/unsprawl_power.py                            # by city, and each city keeping its own people: output/power_five.json
 python3 reach/rail_cost.py                                   # the rapid lines read as light rail: output/rail_five.json
+python3 scripts/veto.py                                      # no one city: what each holds, one city out at a time: output/veto_five.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
