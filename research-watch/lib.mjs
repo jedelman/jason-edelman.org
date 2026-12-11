@@ -147,7 +147,7 @@ export function frontMatter(src) {
     const kv = line.match(/^(\w+):\s*(.*)$/);
     if (kv) meta[kv[1]] = kv[2].replace(/^"(.*)"$/, '$1');
   }
-  return { title: meta.title || '', summary: meta.summary || '', body: m[2] };
+  return { title: meta.title || '', summary: meta.summary || '', date: meta.date || '', body: m[2] };
 }
 
 /**
