@@ -1769,8 +1769,8 @@ muggings is people on the street, and nobody counts them.
 **On roads built for cars.** We asked: "I'm curious how many robberies are car-dependent?" The records don't say where
 a robbery happened (a lot, a pump, a sidewalk), so the proxy is the posted speed limit of the street each one is placed
 on (the city's street layer; 847 of 858 matched). Roads posted 35 mph or more are 19% of Norfolk's street length and
-carry 28% of its robberies; with carjackings added, 33%, a third. Business robberies: 47% on roads posted 35 or more,
-which are 7% of street length if the interstates (45+, where nobody is robbed on foot) are left out. Muggings: 23%.
+carry 28% of its robberies; with carjackings added, 33%, a third. Business robberies: 47% on roads posted 35 or more;
+the 35 and 40 mph arterials alone are 7% of street length and carry 35% of them. Muggings: 23% on roads posted 35+.
 Carjackings are 7% of all robberies and need a car by definition. The rest is a proxy: a robbery on a 35 mph road
 isn't necessarily caused by the car, and a car-free city wouldn't simply delete it. Nationally, the FBI's 2020 NIBRS
 counts put about 10% of robberies at convenience stores and 5% at gas stations (as reported by CSP Daily News; not
