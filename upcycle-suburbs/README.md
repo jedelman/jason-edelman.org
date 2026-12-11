@@ -3162,6 +3162,17 @@ billion in the five measured cities, and about $7.5 billion with Hampton and Suf
 homes ground. Swapped on the homes' falling schedule that is $2.86 billion more: a fund of $51.70 billion, $6,941 a
 household a year, $384 more. The fund in every figure here swaps homes only.
 
+Jason, 12-11, on that choice: "Shops too, but we should let the market handle that - it falls under Commerical
+property." So the fund stays as it is: it swaps homes, and commercial property on ground given back moves by the
+market, without a swap.
+
+**Commercial ground as its own class (our reading of that; shown for the choice, not in the charge).** The fund
+buys the new city's land under every use, so the ground under its shops is the trust's too. Let at the market's rent,
+what would it bring? In the five cities with values, $0.72 billion of land is already on the new city's commercial
+ground and $2.32 billion stands on shops ground given back and would follow the shops in, as homes' land does. At
+the model's land yield (6.7%) that is $204 million a year after the move, $3.75 billion in present value, 7.7% of
+the fund's uses. Counted against the fund, a household's charge would be $6,053 a year, not $6,557.
+
 **A household's ledger, city by city.** What a household on the trust's ground pays for that ground a year:
 - **The market:** the land rent there plus the car saving ($2,216 a household, Norfolk's figure used everywhere),
   which the market bids into rent. It is shown twice, because it depends on how much of a home's value an assessor

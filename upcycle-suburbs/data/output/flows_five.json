@@ -2279,6 +2279,16 @@
   },
   "swaps_below_the_2100_line": 5061986162.611749,
   "fund_share_of_market_take_fhfa_land": 0.7011394061251476,
+  "commercial_ground_at_market": {
+   "land_on_new_city_ground": 720877240.0,
+   "land_on_shops_ground_given_back": 2318570430.0,
+   "yield": 0.06708148413647241,
+   "rent_a_year_after_the_move": 203890660.65874305,
+   "present_value": 3751198379.1695113,
+   "share_of_the_funds_uses": 0.07681183663401946,
+   "household_charge_with_it": 6053.304910816699,
+   "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Not in the fund's charge: shown for the choice."
+  },
   "charge_per_household_a_year": 6556.956805800141,
   "households_on_trust_ground": {
    "today": 46725.8432922535,

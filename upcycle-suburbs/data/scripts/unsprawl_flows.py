@@ -839,6 +839,7 @@ def main():
     how_r = {c: "estimated: Norfolk's assessor scaled by ACS owner values and FHFA land shares" for c in reg}
     how_r["Norfolk"] = "measured: homes by use, Norfolk's assessor"
     shops_r, marsh_r, parcels_r = {c: 0.0 for c in reg}, {c: 0.0 for c in reg}, None
+    com_new_r = com_gb_r = 0.0
     ppath = os.path.join(DATA, "output", "parcels_region.json")
     if FIVE and os.path.exists(ppath):
         PC = json.load(open(ppath))["cities"]
@@ -869,6 +870,8 @@ def main():
                             " checked, new-city land at its parcels' area times the measured cities' middle price")
         marsh_r["Norfolk"] = gr["marsh"]["value"]
         swaps_r = {c: (gb_value_r[c] - farm_r[c]) * falling + farm_r[c] * flat for c in reg}
+        com_new_r = sum(PC[c]["ground_today"]["new city"].get("shops", {}).get("land", 0.0) for c in meas + ["Norfolk"])
+        com_gb_r = sum(PC[c]["ground_today"]["given back"].get("shops", {}).get("land", 0.0) for c in meas + ["Norfolk"])
         parcels_r = {"homes_by_use_over_homes_ground": {"value": k_val, "land": k_land}, "measured": meas,
                      "estimate_missed_by": {"homes_value": miss_v, "homes_land": miss_l,
                                             "range_value": [float(min(gb_value_r[c] / estimate_r[c]["given_back_value"] for c in meas)),
@@ -921,6 +924,18 @@ def main():
         v["in_proportion_the_six_pay_if_it_is_out"] = (need_r - v["uses"]) / (take_r - tk)
         v["in_proportion_the_six_pay_if_it_is_out_fhfa_land"] = (need_r - v["uses"]) / (take_f - tk_f)
     shops_swaps_r = {c: shops_r[c] * falling for c in reg}
+    # Commercial ground as its own class (Jason, 12-11, on shops: "we should let the market handle that - it falls
+    # under Commerical property"). The fund buys the new city's land under every use, so the ground under its shops is
+    # the trust's too. If that ground is let at the market's rent (our reading, shown for the choice; not in the charge
+    # above), what would it bring? Commercial land in the five cities with values: what is already on the new city's
+    # ground, plus what stands on shops ground given back and follows the shops in, as homes' land does.
+    com_pv_r = (com_new_r * A_pv + com_gb_r * B_pv) * y
+    commercial_r = {"land_on_new_city_ground": com_new_r, "land_on_shops_ground_given_back": com_gb_r,
+                    "yield": y, "rent_a_year_after_the_move": (com_new_r + com_gb_r) * y, "present_value": com_pv_r,
+                    "share_of_the_funds_uses": com_pv_r / need_r,
+                    "household_charge_with_it": (need_r - com_pv_r) / hh_years_pv_r,
+                    "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Not in the"
+                            " fund's charge: shown for the choice."}
     fund_region = {
         "by_city": {c: {**reg[c], "given_back_value": gb_value_r[c], "given_back_land": gb_land_r[c],
                         "homes_given_back": gb_units_r[c], "farmland": farm_r[c], "new_city_land": city_land_r[c],
@@ -937,6 +952,7 @@ def main():
                                " fund if it were swapped on the same falling schedule."},
         "swaps_below_the_2100_line": sea_total,
         "fund_share_of_market_take_fhfa_land": need_r / take_f,
+        "commercial_ground_at_market": commercial_r,
         "charge_per_household_a_year": charge_r, "households_on_trust_ground": {"today": on_trust_today_r,
                                                                                 "after": on_trust_after_r},
         "market_land_take_with_car_saving": take_r, "fund_share_of_market_take": need_r / take_r,
