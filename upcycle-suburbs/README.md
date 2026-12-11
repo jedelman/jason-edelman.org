@@ -1949,6 +1949,21 @@ And: "Barcelona and Paris would be the prototypes here".
   resident 7,353 and 14. Unsprawled's median walk is a third less dense. In walk terms, four floors here is Barcelona
   with a third of its ground turned to park.
 
+**Five floors, a fifth of it park** (Jason, 12-11: "Holy crap we get 20% parkland if we bump up to 5 floors. SOLD."
+And the pitch: "suburbanites still get "trees 0ft from your front door" AND "no car needed""). Five floors on four
+fifths of the ground and park on the rest is the same 285 people a square as four floors on all of it, so nothing
+else in the model moves: the same squares, the same 98 in 100, the same network at the same cost, the same 37 kinds.
+- **What a resident stands on then** (`five_floors_a_fifth_park` in `weave.json`): 7.0 m2 of park, 10.1 of street
+  (3.4 to 5.1 planted, at a third to a half), 8.6 open inside the block, 9.4 under buildings. About 20 m2 of green at
+  the door, and 453 m2 of orchard and marsh a resident within half a mile (127,506 acres over the frame's people). A
+  quarter-acre lot is 1,012 m2, about 400 a person.
+- **How near the park is depends on its grain, not decided.** A two-acre park in every 4 hectares puts every home
+  within about 140 m of its centre, two minutes on foot.
+- **What "trees 0 ft from your front door" needs to be true:** a rule that every street is planted, which the model
+  doesn't have yet. And it's a tree held in common, on the street and in the block's court, not a private yard.
+- **Not done:** the pages and posters still say four floors; street-smarts' downtown massing is at four (five on a
+  few blocks); a fifth floor's building cost isn't worked (nor is any building cost).
+
 Limits. First order: every walk is scaled alike and the city keeps its shape. The thresholds are what US counties
 sustain per person at each density, not a forecast for one street. Barcelona's and Paris's own numbers (green a
 resident, street share, what the superblocks and green axes measured) are being read at source and aren't here yet.

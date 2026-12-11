@@ -47,7 +47,19 @@ for n in ("Supermarket", "Pharmacy", "Child care", "Cafe or snack bar", "Bar", "
     out["needs"][n] = {"needs": round(t), "edge_resident_keeps_until": round(1 - t / U["p10"], 2), "median_keeps_until": round(1 - t / U["p50"], 2)}
 out["barcelona"] = {"walk_people": {k: round(v) for k, v in B.items()}, "kinds_median": kinds(B["p50"]),
                     "unsprawled_is_barcelona_less": round(1 - U["p50"] / B["p50"], 2)}
+# Five floors, a fifth of the ground park (Jason, 12-11: "we get 20% parkland if we bump up to 5 floors. SOLD."):
+# the same 285 people a square, so the layout, the needs and the network don't move. What a resident stands on then.
+G5, F5 = 0.2, 5
+fabric = ground * (1 - G5)                                            # city fabric a resident, at 5/4 the people a hectare
+cover5 = far * (F5 / FLOORS) / F5                                     # floor space a hectare of block is 5/4 as much, on five floors
+out["five_floors_a_fifth_park"] = {
+    "people_a_square": round(FLOORS_K / (1 - G5) * (1 - G5)), "people_a_hectare_of_fabric": round(FLOORS_K / (1 - G5)),
+    "m2_a_resident": {"park": round(ground * G5, 1), "street": round(fabric * (1 - BLOCK_SHARE), 1),
+                      "open_inside_blocks": round(fabric * BLOCK_SHARE * (1 - cover5), 1), "under_buildings": round(fabric * BLOCK_SHARE * cover5, 1)},
+    "street_planted_a_third_to_a_half_m2": [round(fabric * (1 - BLOCK_SHARE) / 3, 1), round(fabric * (1 - BLOCK_SHARE) / 2, 1)],
+    "pocket_park_every_4_ha": {"park_m2": round(40000 * G5), "side_m": round((40000 * G5) ** 0.5), "farthest_home_m": round((100 ** 2 + 100 ** 2) ** 0.5)}}
 json.dump(out, open(os.path.join(HERE, "..", "output", "weave.json"), "w"), indent=1)
+print(json.dumps(out["five_floors_a_fifth_park"], indent=1))
 print(json.dumps({k: v for k, v in out.items() if k not in ("weave", "kinds_lost_in_order", "next_kinds_up")}, indent=1))
 for w in out["weave"]: print(w)
 print([(k["kind"], k["lost_at_park_share"]) for k in out["kinds_lost_in_order"]])

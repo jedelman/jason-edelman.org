@@ -277,5 +277,24 @@
   },
   "kinds_median": 47,
   "unsprawled_is_barcelona_less": 0.33
+ },
+ "five_floors_a_fifth_park": {
+  "people_a_square": 285,
+  "people_a_hectare_of_fabric": 356,
+  "m2_a_resident": {
+   "park": 7.0,
+   "street": 10.1,
+   "open_inside_blocks": 8.6,
+   "under_buildings": 9.4
+  },
+  "street_planted_a_third_to_a_half_m2": [
+   3.4,
+   5.1
+  ],
+  "pocket_park_every_4_ha": {
+   "park_m2": 8000,
+   "side_m": 89,
+   "farthest_home_m": 141
+  }
  }
 }
