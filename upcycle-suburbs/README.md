@@ -1781,6 +1781,27 @@ one city. Lone shops sit mostly on highways and stay open late; that's part of w
 means this doesn't separate the crowd from the kind of shop or its hours. Browning and others (2010) found violence
 falls past a density threshold while robbery keeps rising; we have read only the press release.
 
+## Hours a week for the car (2026-12-11, no page yet)
+
+We asked: "Could this arrangement mean that people need to work less? How many hours a week do we spend just paying for
+our cars?"
+
+- **What a household spends.** Households in the Virginia Beach–Chesapeake–Norfolk metro have 1.86 vehicles each
+  (ACS 2024 1-year: 1,335,197 vehicles, B25046, over 717,911 households, B11001). At what American households spend per
+  vehicle ($6,470 in 2025, the Consumer Expenditure Surveys; national, see the cars study) that's about $12,000 a year,
+  15% of the metro's median household income ($82,402, B19013).
+- **In hours.** Median earnings for a full-time, year-round worker here are $65,068 for men and $53,422 for women
+  (B20017), $31.28 and $25.68 an hour over 2,080 hours, before tax. Paying for the household's cars takes 7.4 to 9.0
+  hours of that work a week, about one working day. One car takes 4 to 5 hours a week. Cars are paid for after tax, so
+  these are low.
+- **Against the car-free city.** Aim for 100's buses cost $1,657 a household a year (operating, through taxes and fares).
+  The difference, about $10,400, is 6.4 to 7.8 hours a week at those wages.
+- **Who keeps it.** The money loop already showed that when households stop paying for cars, the money goes to whoever
+  owns the land unless the land is held in common (the climate fund). A shorter week is on offer only if the land is.
+- **Prior work.** Ivan Illich's *Energy and Equity* (1974): "The model American puts in 1,600 hours to get 7,500 miles:
+  less than five miles per hour", counting the hours driving and the hours working to pay for the car. Read in
+  secondary sources only; check the book before quoting it.
+
 ## Data
 
 ```

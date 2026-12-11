@@ -13,6 +13,8 @@ WIN={'am':('weekday',[hm(7,30),hm(7,50),hm(8,10)]),'mid':('weekday',[hm(12,0),hm
      'eve':('weekday',[hm(17,30),hm(17,50),hm(18,10)]),'sat':('saturday',[hm(11,0),hm(11,20),hm(11,40)]),
      'sun':('sunday',[hm(9,0),hm(9,20),hm(9,40)])}
 NEED_WIN={'grocery':'eve','childcare':'am','pharmacy':'mid','clinic':'mid','travel':'mid','library':'sat','worship':'sun','school':'am'}
+NEED_WIN.update(CFG.get('extra_needs',{}))            # e.g. {"beach":"sat","wild":"sat"} with "extra_dest" files
+ONLY=set(CFG.get('only_windows') or WIN)              # run only these windows (a Saturday-only pass)
 def dist(a,b): return math.hypot((a[0]-b[0])*111195,(a[1]-b[1])*111195*math.cos(math.radians((a[0]+b[0])/2)))
 def hms(t): h,m,s=map(int,t.split(':')); return h*3600+m*60+s
 # ---- network per day type
@@ -91,6 +93,8 @@ JB=[(BGALL[k][0],BGALL[k][1],n) for k,n in jobs.items() if k in BGALL and dist(c
 if 'jobs' in CFG: JB=[tuple(x) for x in json.load(open(CFG['jobs']))]   # [lat, lon, jobs]: a layout's own
 # ---- destinations
 DEST=json.load(open(CFG['dest']))
+for k,f in CFG.get('extra_dest',{}).items():          # places given as boundary points: a trip ends at the nearest edge
+    DEST[k]=[{'lat':a,'lon':b} for pl in json.load(open(f))[k] for a,b in pl['pts']]
 # travel: airports with airline service only (OSM tags military fields with IATA codes too), Amtrak, intercity bus
 AIRLINE={'ORF','PHF','RIC','BWI','DCA','IAD','PHL'}
 DEST['travel']=[p for p in DEST['travel'] if p['t'].get('aeroway')!='aerodrome' or p['t'].get('iata') in AIRLINE]
@@ -143,6 +147,7 @@ def med(xs): xs=sorted(xs); return xs[len(xs)//2]
 def run(oi):
     o=ORIG[oi]; orig=(o['lat'],o['lon']); res={}
     for w,(day,t0s) in WIN.items():
+        if w not in ONLY: continue
         kinds=[k for k,v in NEED_WIN.items() if v==w and k in DP]+(['jobs'] if w=='am' else [])
         per={k:[] for k in kinds}
         for t0 in t0s:
