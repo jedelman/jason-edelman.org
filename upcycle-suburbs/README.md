@@ -2710,8 +2710,8 @@ regional network, and he wants it as rail.
 
 **What rule 2b draws.** 24 rapid lines, 69 stops, 243 km of line. Counting each stretch of corridor once, however
 many lines share it: 185 km, of which 176 km (109 miles) is on land and 9 km is on today's water crossings. Eleven of
-the 24 lines begin and end in one city. By city, the land corridor: Virginia Beach 42 km, Norfolk 33, Chesapeake 16,
-Hampton 13, Portsmouth 11, Newport News 10, Suffolk 3, and 48 km on stretches that cross a city line. The longest
+the 24 lines begin and end in one city. By city, the land corridor, each stretch split where it crosses a city
+line: Virginia Beach 65 km, Norfolk 41, Chesapeake 25, Hampton 18, Portsmouth 13, Newport News 11, Suffolk 4. The longest
 line runs from Norfolk's Amtrak station through Portsmouth and Churchland, over Interstate 664's bridge-tunnel, to
 Newport News: 37 km, 15 stops. By the rule the rapid network crosses the harbour there and not at Interstate 64's
 bridge-tunnel: no centre of 3,000 people or more lies within the rule's reach of its Norfolk shore, so that crossing
@@ -2720,8 +2720,10 @@ stays with today's buses, run every 15 minutes. That is the rule's doing and a c
 **What it costs to run.** The rapid lines are 1.39 million revenue hours a year. As buses (HRT's $125.58 an hour)
 that is $175 million, already inside the $472 million above. At the Tide's $492.71 an hour it is $687 million. Rail
 on land with buses kept on the crossings adds $491 million a year, $431 a resident, which would take the new network
-from $472 million to $964 million. The Tide's figure is one 7.4-mile line's cost for an hour of train; we have no
-figure for what an hour costs on a network fifteen times its length, and haven't assumed it falls.
+from $472 million to $964 million. The Tide's figure isn't a small system's oddity: across the 23 light rail systems
+in the 2024 National Transit Database the median is $464.84 a vehicle hour (the middle half run from $372 to $560),
+which would add $454 million. The lowest is San Diego's, $212.29, which would add $116 million. The median of 20 bus
+rapid transit systems is $173.65. A light rail vehicle hour is one car for an hour, and we count a train as one car.
 
 **What it costs to build.** Two local prices, neither adjusted for inflation:
 - The Tide as built: $338.3 million for a 7.4-mile route with 11 stations (state transportation board presentation,
@@ -2737,10 +2739,43 @@ project.
 
 **Where it has been tried.** Virginia Beach's voters turned the 3.4-mile extension down in November 2016, 57 to 42
 in a vote the council had promised to follow, and the state stopped the project (WTKR, 9 November 2016; we read the
-result in search results, not on the state's election page). The model puts more of the rail corridor in Virginia
-Beach than in any other city: 42 km of the 128 km that lies inside one city.
+result in search results, not on the state's election page). The state had offered $155 million of the $310 million.
+The model puts more of the rail corridor in Virginia Beach than in any other city: 65 km of 176.
 
-Limits. The lines are straight between stops, lengthened by 15%: no street, right of way or grade is in them.
+**Who pays for it** (Jason, 12-11: "If Virginia Beach wants light rail they can very well pay for it. Everyone else
+can dip into the regional fund"). As a rule in `rail_cost.py`: a stretch of corridor is the fund's if any line that
+stays out of Virginia Beach runs on it. A stretch that only Virginia Beach's lines use is Virginia Beach's, wherever
+it lies, and stays a rapid bus unless Virginia Beach builds it.
+
+| | The regional fund's rail | Virginia Beach's own |
+|---|---|---|
+| Lines | 19 | 5 |
+| Corridor on land | 100 km (62 miles) | 76 km (47 miles) |
+| Where it lies | Norfolk 34 km, Chesapeake 21, Hampton 18, Portsmouth 13, Newport News 11, Suffolk 4 | Virginia Beach 65 km, Norfolk 7, Chesapeake 4 |
+| To build, at the Tide's price / the 2016 extension's | $2.8 billion / $5.7 billion | $2.2 billion / $4.3 billion |
+| A household a year, on the fund's terms | $628 / $1,253 | $737 / $1,470 |
+| To run as rail, more than as buses, a year: San Diego's cost / the US median / the Tide's | $72 million / $283 million / $306 million | $44 million / $171 million / $185 million |
+
+- **The fund can carry it.** Six cities' rail adds 6% to 12% to the regional fund: $51.5 billion or $54.3 billion in
+  present value against $48.7 billion. The fund would then take 78% or 83% of what the market would take from the
+  same households, against 74%.
+- **Keep it a separate account.** Virginia Beach is 39% of the frame's households and 52% of the fund's uses (its
+  land and its swaps), so its households pay into the fund like everyone's. If the rail were spread over the whole
+  fund, Virginia Beach would pay two fifths of a network it has no track on. The table's charge is spread over the
+  265,000 households outside Virginia Beach on the trust's ground only. That separation is our choice, to make the
+  rule mean what it says.
+- **Virginia Beach's own bill** is 47 miles, fourteen times the extension it turned down, and its five lines are how
+  it reaches Norfolk's airport and station: all five end at one or the other. 11 km of what it would have to build
+  lies in Norfolk and Chesapeake.
+- **What it does to the cost of the network.** With the six cities' lines as rail and Virginia Beach's as buses, the
+  new network is $545 million, $755 million or $779 million a year (San Diego's cost, the US median, the Tide's),
+  against $472 million as buses. With today's routes every 15 minutes: $755, $940 or $961 a resident a year against
+  $692; a household's share goes from 27% of a car to 30%, 37% or 38%.
+- **Not in any of this:** the running cost comes out of fares and taxes, not the fund, and we haven't said whose. A
+  train every five minutes carries more than a bus every five minutes, and we haven't thinned the timetable for it.
+
+Limits. "On the fund's terms" uses the regional fund's own ratio of present value to a year's charge (17.0), as if
+the track were paid for as the land is. The lines are straight between stops, lengthened by 15%: no street, right of way or grade is in them.
 Stops are where the rule's arithmetic puts them (one per 50,000 people in a piece, and every 1.2 km along a corridor
 inside the city). Federal Transit Administration documents on the Tide's final cost refused our request, so the
 Tide's cost is the state board's figure, not the federal one.
