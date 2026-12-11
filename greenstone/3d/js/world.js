@@ -8,9 +8,15 @@
 // A game begins from a log too:
 // - from the deployed world itself (?from=start), the story's first moment, the page holding nothing; or
 // - from data/spine-start.json (the default): the spine trail's firings up to the hedge folk plaiting the rope, as
-//   dmml-hs fired them. The page is at the Library with the rope, the lantern and the hazel pole; Mercy is three of
-//   eight; the Burning is ash; it is autumn.
+//   dmml-hs fired them. The page is at the Library with the rope, the lantern, the hazel pole and the coracle; Mercy
+//   is three of eight; the Burning is ash; it is autumn.
+//
+// After every firing of the page's, the world takes its turn with the planner the harness holds to run.py (planner.js):
+// the Burning's phase, Hollowhorn's feasts, the crises that move the crews' beasts, Tally's crews walking and burning,
+// and what each beast now puts together. Those firings join the log too, so the save replays the world's turns as
+// well as the page's.
 import { World } from './dmml.js';
+import { Walk } from './planner.js';
 
 const KEY = 'greenstone.slice.log.1';
 const PAGE = 'player/page';
@@ -35,6 +41,8 @@ export class GameWorld {
         this.log.push(f);
       }
     }
+    this.planner = new Walk('game', { world: worldJson, machines: machinesJson }, null, { world: this.w });
+    this.told = []; // the world's own lines, newest last, for the chronicle
     this.ways = [];
     for (const [k, alts] of this.w.facts) {
       const [s, p] = k.split('\u0000');
@@ -50,9 +58,30 @@ export class GameWorld {
       this.version++;
       this._may.clear();
       this.heard.push({ f, at: performance.now() });
+      this.turn();
       save({ from: this.from, log: this.log });
     }
     return r;
+  }
+
+  /** The world's turn: everything that follows from what the page just did. */
+  turn() {
+    const n = this.planner.firings.length, l = this.planner.log.length;
+    try { this.planner.ambient(); this.planner.think(); } catch (e) { console.warn(`the world's turn stopped: ${e.message}`); }
+    const at = performance.now();
+    for (const pf of this.planner.firings.slice(n)) if (pf.fired) this.log.push({ machine: pf.machine, transition: pf.transition, params: pf.params });
+    for (const line of this.planner.log.slice(l)) this.told.push({ line: line.trim(), at });
+    if (this.planner.firings.slice(n).some((pf) => pf.fired)) { this.version++; this._may.clear(); }
+  }
+
+  /** Beasts of a crew still loyal to Tally. */
+  loyal(crew) {
+    const out = [];
+    for (const [k, alts] of this.w.facts) {
+      const [s, p] = k.split('\u0000');
+      if (p === 'memberOf' && alts.some((v) => v.node === crew) && this.one(s, 'leans') === 'pole/tally') out.push(s);
+    }
+    return out.sort();
   }
 
   /** Would this firing go through? Asked of a copy of the world, so asking changes nothing. */
