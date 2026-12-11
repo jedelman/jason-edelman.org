@@ -47,6 +47,13 @@ hops between a bridge-tunnel's islands chained into one crossing), with a stop a
 over land come to LINK_KM or less; (c) the hubs are joined to each other along the network's shortest corridors
 (the minimum spanning tree over the hubs), which is the airport line's rule made general. MANY=0 or 1 overrides.
 
+Rule 2c, two ways across (TWO_WAYS, on with MANY; Jason, 12-11: "no one city should be able to keep us all car
+dependent"). Rule 2b joins the Peninsula to the Southside over one crossing, so each city on that one way holds it
+(scripts/veto.py). So: every bridge-tunnel among today's crossings (TUNNEL_KM of water or more: Interstate 664's and
+Interstate 64's) is linked between the nearest stop or hub on each shore, whatever its land legs come to, the link is
+kept in the network, and if no line runs on it a line is drawn over it from the nearest hub on one side to the
+nearest on the other. TWO_WAYS=0 or 1 overrides.
+
 LAYOUT=five runs the same four rules on the five-floor layout (unsprawl.py rules 8-10: a fifth of the city park, on
 each neighbourhood's low ground). Its parks count as parks, so rule 4 only fills what they leave. Every file it reads
 and writes carries "_five" (orig_five.json from reach/unsprawled.py prep; gtfs_hundred_five/, hundred_five.cfg.json,
@@ -88,6 +95,8 @@ MANY = (os.environ.get("MANY") or ("1" if LAYOUT == "five" else "0")) == "1"    
 AIRLINE = {"ORF", "PHF", "RIC", "BWI", "DCA", "IAD", "PHL"}                        # as reach.py
 GTFS_TODAY = os.path.join(DATA, "raw", "gtfs", "feed")
 ISLAND_KM = 1.5                                  # dry ground shorter than this between two wet hops is an island
+TUNNEL_KM = 5.0                                  # rule 2c: a crossing this long is a bridge-tunnel
+TWO_WAYS = (os.environ.get("TWO_WAYS") or ("1" if MANY else "0")) == "1"           # rule 2c
 
 
 def frame_hubs(G):
@@ -165,6 +174,27 @@ def crossings(G):
         if not any((math.dist(a, u) < 0.5 and math.dist(b, v) < 0.5) or (math.dist(a, v) < 0.5 and math.dist(b, u) < 0.5)
                    for u, v, _ in out):
             out.append((a, b, km))
+    return out
+
+
+def tunnel_ends(G, P, XS):
+    """Rule 2c: for each bridge-tunnel among today's crossings, the nearest stop or hub to each shore that can be
+    reached over land: [(a, b, km in all, shore by a, shore by b)] with a < b."""
+    out = []
+    for u, v, km in XS:
+        if km < TUNNEL_KM:
+            continue
+        ends = []
+        for s in (u, v):
+            near = sorted((math.dist(P[i], s), i) for i in range(len(P)))
+            ends.append(next(((d, i) for d, i in near if G.crossable(P[i], s)), None))
+        if None in ends or ends[0][1] == ends[1][1]:
+            continue
+        (d1, a), (d2, b) = ends
+        s, t = u, v
+        if a > b:
+            a, b, d1, d2, s, t = b, a, d2, d1, v, u
+        out.append((a, b, d1 + km + d2, s, t))
     return out
 
 
@@ -387,6 +417,14 @@ def rapid_tree(G, X, Y, pop):
         if not joined:
             break
 
+    # rule 2c, two ways across: every bridge-tunnel carries a rapid line, whatever the land legs
+    FORCED = []
+    if TWO_WAYS:
+        for a, b, km, s, t in tunnel_ends(G, P, XS):
+            if (a, b) not in VIA:
+                link(a, b, (km, s, t))
+            FORCED.append((a, b))
+
     if TREE == "mst":
         # the minimum spanning tree's links, then a shortcut wherever a node's way to its nearest hub runs more than
         # DETOUR times the straight line (plus 1 km): the link that shortens it most
@@ -405,6 +443,8 @@ def rapid_tree(G, X, Y, pop):
             if fr(a) != fr(b):
                 root[fr(a)] = fr(b)
                 keep[a][b] = keep[b][a] = w
+        for a, b in FORCED:
+            keep[a][b] = keep[b][a] = full[a][b]
 
         def sp(g):
             dd = {h: 0.0 for h in hubs}
@@ -479,6 +519,7 @@ def rapid_tree(G, X, Y, pop):
         return pts if a == key[0] else pts[::-1]
 
     covered = set()
+    on_a_line = set()
     lines = []
     for leaf in leaves:
         path, u = [], leaf
@@ -497,6 +538,7 @@ def rapid_tree(G, X, Y, pop):
             continue
         for k in range(len(use) - 1):
             covered.add((use[k], use[k + 1]))
+            on_a_line.add(frozenset((use[k], use[k + 1])))
         ln = [(*P[use[0]], nodes[use[0]][2])]
         for k in range(len(use) - 1):
             ln += edge_stops(use[k], use[k + 1]) + [(*P[use[k + 1]], nodes[use[k + 1]][2])]
@@ -542,7 +584,39 @@ def rapid_tree(G, X, Y, pop):
             ln = [(*P[use[0]], nodes[use[0]][2])]
             for k in range(len(use) - 1):
                 ln += edge_stops(use[k], use[k + 1]) + [(*P[use[k + 1]], nodes[use[k + 1]][2])]
+                on_a_line.add(frozenset((use[k], use[k + 1])))
             lines.append(ln)
+
+    # rule 2c: a bridge-tunnel no line runs on yet gets its own, from the nearest hub on one side to the nearest on
+    # the other, each found along the network without the tunnel itself
+    def to_hub(x, ban):
+        dd, pr = {x: 0.0}, {x: None}
+        q = [(0.0, x)]
+        while q:
+            d0, u = heapq.heappop(q)
+            if d0 > dd.get(u, 1e9):
+                continue
+            if u in hubs:
+                out = []
+                while u is not None:
+                    out.append(u)
+                    u = pr[u]
+                return out[::-1]
+            for v, w in adj[u].items():
+                if {u, v} != ban and d0 + w < dd.get(v, 1e9):
+                    dd[v], pr[v] = d0 + w, u
+                    heapq.heappush(q, (d0 + w, v))
+        return [x]
+
+    for a, b in FORCED:
+        if frozenset((a, b)) in on_a_line:
+            continue
+        use = to_hub(a, {a, b})[::-1] + to_hub(b, {a, b})
+        ln = [(*P[use[0]], nodes[use[0]][2])]
+        for k in range(len(use) - 1):
+            ln += edge_stops(use[k], use[k + 1]) + [(*P[use[k + 1]], nodes[use[k + 1]][2])]
+            on_a_line.add(frozenset((use[k], use[k + 1])))
+        lines.append(ln)
     unreached = [nodes[v][2] for v in range(n) if v not in dist]
     return lines, nodes, unreached
 

@@ -40,7 +40,7 @@ import zipfile
 import pandas as pd
 
 RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "raw", "flows")
-UA = {"User-Agent": "upcycle-suburbs/0.1 (+https://github.com/jedelman/jason-edelman.org)"}
+UA = {"User-Agent": "research-fetch/0.1"}
 FIPS = ["51550", "51650", "51700", "51710", "51740", "51800", "51810"]
 GOV_IDS = ["512550114563", "512650136056", "512700176784", "512710136057", "512740194641", "512800176788",
            "512810202751"]

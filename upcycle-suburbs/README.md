@@ -2791,7 +2791,7 @@ python3 data/reach/rail_cost.py                 # from data/: output/rail_five.j
 Jason, 12-11: "no one city should be able to keep us all car dependent".
 
 We read that as a rule the plan has to pass: for each of the seven cities in turn, if that city says no, the plan
-still has to work for the other six. `scripts/veto.py` tests it on the five-floor layout with rules 12 and 2b.
+still has to work for the other six. `scripts/veto.py` tests it on the five-floor layout with rule 12.
 
 **The layout passes by design.** Rule 12 gives each city its own people on its own ground. One city's no leaves the
 other six layouts exactly as they are. This is rule 12 coming back out, not a finding.
@@ -2820,34 +2820,78 @@ charge its own households would carry alone:
   stays out. The pooled fund is a transfer between cities; the test says which way it runs.
 - Land values outside Norfolk are estimates (see the regional fund above), so the split is as rough as they are.
 
-**The rapid network.** One city's ground is barred: no rapid stop, no hub, no shore of a crossing, and no link whose
-land leg passes over it. The other six keep rule 2b's link rules. The question is whether a network can still be
-drawn that joins them to each other, to the airport and to a train. It is run twice, because rule 2b as written
-uses one harbour crossing (Interstate 664's): a link over a crossing may have 10 km of land legs in all, and
-Interstate 64's bridge-tunnel needs 11.5 (1.7 km in Hampton, 9.8 km from its Norfolk shore to the airport).
+**The rapid network.** One city's ground is barred: no rapid stop, no hub, no shore of a crossing, and no stretch of
+line whose land leg passes over it. The question is whether the other six are still joined to each other, to the
+airport and to a train. It is asked two ways: of the lines as drawn (what is left of them), and of the rules (could
+lines be drawn?). And it is run on rule 2b alone, which is the network this section started from, and on rule 2c,
+which the test led to.
 
-| City that says no | Hubs on its ground | Rule 2b as written: people at the six's rapid stops cut from the airport and the train | With Interstate 64's bridge-tunnel (12 km) |
+People at the other six's rapid stops cut from the airport and the train:
+
+| City that says no | Hubs on its ground | Rule 2b alone | With rule 2c (two ways across) |
 |---|---|---|---|
 | Virginia Beach | none | none | none |
 | Norfolk | the airport, the Amtrak station, the bus station | all 846,128 | all 846,128 |
-| Chesapeake | none | 218,346 (Hampton, Newport News, Suffolk, 37% of Portsmouth) | none |
+| Chesapeake | none | none by the rules; 6,037 as drawn | none by the rules; 6,037 as drawn |
 | Portsmouth | none | 179,520 (Hampton, Newport News, Suffolk) | none |
 | Suffolk | none | 162,067 (Hampton, Newport News) | none |
 | Newport News | the old station (not checked as served) | 118,255 (Hampton) | none |
 | Hampton | the Greyhound station | none | none |
 
 - **Virginia Beach holds nothing the other six need.** No hub is on its ground and no line of theirs has to cross
-  it. With it out, every stop in the six keeps its way to the airport and the train, at the same distance.
-- **Norfolk holds the airport and the train.** With it out, the six still join to each other, but none reaches
-  Norfolk International or the Amtrak station, and the nearest hub goes from 11 km to 49 km for Virginia Beach's
-  stops and from 8 to 37 for Chesapeake's. No network rule fixes this: the hubs are where they are.
-- **Four cities each hold the Peninsula's one way across, and that is our rule's doing.** With one harbour
-  crossing in use, Chesapeake, Portsmouth, Suffolk or Newport News can each cut Hampton (and more) from the
-  airport. With Interstate 64's bridge-tunnel in use as well, none of them can. Two ways across the harbour is what
-  the rule asks of the network.
+  it. With it out, every stop in the six keeps its way to the airport and the train, as drawn and by the rules.
+- **Norfolk holds the airport and the train.** With it out the rules can still join the six to each other, but none
+  reaches Norfolk International or the Amtrak station, and the nearest hub goes from 11 km to 49 km for Virginia
+  Beach's stops and from 8 to 37 for Chesapeake's. As drawn, the lines fall into six pieces and a third of the
+  six's people are left on one with a hub. No network rule fixes this: the hubs are where they are.
+- **Three cities each held the Peninsula's one way across, and that was our rule's doing.** Rule 2b used one
+  harbour crossing, Interstate 664's, which lands in Newport News and Suffolk and runs on through Portsmouth. Any
+  of the three could cut Hampton (and more) from the airport. Interstate 64's bridge-tunnel missed rule 2b's limit
+  (10 km of land legs in all) by 1.5 km.
+- Chesapeake, as drawn: one Virginia Beach stop (6,037 people) reaches the airport on a line through a Chesapeake
+  stop. By the rules it can be drawn another way.
 - The frame matters here. Newport News/Williamsburg Airport and Newport News's Amtrak station (the Transportation
   Center) are in the model's own list of destinations, 7 km north of the frame's edge. The Peninsula has its own
   airport and train; the model doesn't see them.
+- A correction. The first run of this test said Chesapeake too could cut the Peninsula off. That was the straight
+  line: a link between two Portsmouth stops clipped a corner of Chesapeake. A clip of under half a kilometre of a
+  city the link neither starts nor ends in is now taken as the line's to bend (`CLIP_KM`).
+
+### Rule 2c: two ways across
+
+Jason, 12-11, asked whether to add Interstate 64's bridge-tunnel and rerun: "Yes".
+
+Rule 2c in `reach/hundred.py` (`TWO_WAYS`, on with rule 2b): every bridge-tunnel among today's crossings (5 km of
+water or more, which is Interstate 664's and Interstate 64's and nothing else) is linked between the nearest stop
+or hub on each shore, whatever its land legs come to; the link is kept in the network; and if no line runs on it, a
+line is drawn over it from the nearest hub on one side to the nearest on the other. It draws one new line: Norfolk
+International to Hampton's Greyhound station through Interstate 64's tunnel, 22.9 km, six stops, none between the
+airport and the tunnel's Norfolk shore. The Interstate 664 line stays as it was.
+
+| | Rule 2b | With rule 2c |
+|---|---|---|
+| Rapid lines; km of rapid line | 24; 243 | 25; 266 |
+| Trips a day; timetable hours a day | 68,706; 8,002 | 69,140; 8,268 |
+| New network, a year; a resident | $472.4M; $415 | $488.1M; $429 |
+| Whole network, a year; a resident | $787.9M; $692 | $803.7M; $706 |
+| A household's share, against a $6,500 car | 27% | 28% |
+| Aim for 100, every need | 98.75% | 98.75% |
+| Short of a need, off the bases; on them | 1,391; 12,807 | 1,391; 12,801 |
+| Saturday, a wild place within the hour (network alone; with the Saturday lines) | 78.8%; 88.3% | 83.0%; 89.1% |
+| Saturday, a beach within 45 minutes | 64.3% | 66.0% |
+
+- The line costs about $15.7 million a year as a bus and moves no score. Hampton already passed the travel need
+  on its own bus station. What the line buys is the second way, and Fort Monroe: 24.0% of residents now reach it
+  within the hour on a Saturday, against 3.8%.
+- As rail (`reach/rail_cost.py`, rerun): 25 lines and 117.5 miles of corridor on land (was 109.3), $5.37 billion
+  to build at the Tide's price and $10.72 billion at the Virginia Beach extension's (was $5.00 and $9.97). The
+  fund's rail becomes 20 lines and 70.3 miles (was 19 and 62.0), $3.21 to $6.41 billion, $711 to $1,418 a
+  household a year outside Virginia Beach (was $628 to $1,253). Virginia Beach's own is unchanged. The new line
+  would more sensibly stay a bus end to end: it has no stop between the airport and the tunnel, and the reading
+  keeps crossings as buses, so rail on its land legs would be 8 miles of track to a tunnel mouth. Left a bus, the
+  fund's rail stays at 62.0 miles.
+- The numbers in "Each city keeps its own" above are rule 2b's and are left as measured then. The outputs in
+  `data/output/` are rule 2c's.
 
 **Work.** After the move the frame's 508,433 jobs sit 33.1% in Virginia Beach, 25.9% in Norfolk, 17.8% in
 Chesapeake, 7.8% in Hampton, 6.8% in Newport News, 6.6% in Portsmouth and 2.0% in Suffolk. With any one city out,
@@ -2867,13 +2911,13 @@ respective designee's, sole negative vote caused the facility or service to fail
 1. Layout: rule 12, done.
 2. Money: keep the fund's accounts by city, or pool it knowing which way the pooling runs. The rail account
    already works this way (who pays, above).
-3. Network: use both bridge-tunnels. Not done: it changes the lines, the hours and every score after them.
+3. Network: use both bridge-tunnels. Done: rule 2c, above.
 4. Hubs: nothing to do inside the frame. Norfolk's are Norfolk's.
 
 **Limits.** A strict test and a rough one. A city that says no is a hole in the map, where in fact its streets,
-today's buses and the state's highways are still there. Links are straight lines, so a link that clips a corner of
-a city counts as crossing it. It tests whether a network can be drawn, not the one that was drawn, and it routes no
-trips. The fuller test keeps the city as it is today, reroutes the six, and scores them; it is not run.
+today's buses and the state's highways are still there. Links are straight lines; a clip of under half a kilometre
+is forgiven, and anything longer counts as crossing the city. It routes no trips. The fuller test keeps the city as
+it is today, reroutes the six, and scores them; it is not run.
 
 ```
 python3 scripts/veto.py        # output/veto_five.json

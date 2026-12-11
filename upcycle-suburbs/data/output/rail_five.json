@@ -1,14 +1,14 @@
 {
  "lines": [
   {
-   "route": "rapid23",
+   "route": "rapid24",
    "ends": [
-    "HNorfolk_Amtrak",
-    "HNewport_News"
+    "HNewport_News",
+    "HNorfolk_Amtrak"
    ],
    "cities": [
-    "Norfolk",
-    "Newport News"
+    "Newport News",
+    "Norfolk"
    ],
    "km": 36.8,
    "on_crossings_km": 8.5,
@@ -32,6 +32,23 @@
    "on_crossings_km": 0.0,
    "stops": 12,
    "crossings": []
+  },
+  {
+   "route": "rapid23",
+   "ends": [
+    "HORF",
+    "HHampton_Greyhound_Station"
+   ],
+   "cities": [
+    "Norfolk",
+    "Hampton"
+   ],
+   "km": 22.9,
+   "on_crossings_km": 8.1,
+   "stops": 6,
+   "crossings": [
+    "X4_41"
+   ]
   },
   {
    "route": "rapid1",
@@ -368,29 +385,29 @@
    "crossings": []
   }
  ],
- "rapid_lines": 24,
- "rapid_stops": 69,
- "line_km": 243.3,
+ "rapid_lines": 25,
+ "rapid_stops": 71,
+ "line_km": 266.2,
  "corridor_km": {
-  "land": 175.9,
-  "crossings": 8.9,
-  "all": 184.9
+  "land": 189.2,
+  "crossings": 17.1,
+  "all": 206.2
  },
  "land_corridor_by_city_km": {
   "across a city line": 48.2,
+  "Norfolk": 44.6,
   "Virginia Beach": 42.2,
-  "Norfolk": 33.3,
   "Chesapeake": 16.1,
-  "Hampton": 12.6,
+  "Hampton": 14.5,
   "Portsmouth": 10.8,
   "Newport News": 9.5,
   "Suffolk": 3.3
  },
  "land_corridor_by_city_km_split_at_the_line": {
   "Virginia Beach": 65.1,
-  "Norfolk": 40.8,
+  "Norfolk": 52.1,
   "Chesapeake": 25.3,
-  "Hampton": 17.6,
+  "Hampton": 19.5,
   "Portsmouth": 12.9,
   "Newport News": 10.6,
   "Suffolk": 3.6
@@ -398,41 +415,41 @@
  "who_pays": {
   "rule": "A stretch is the fund's if a line that stays out of Virginia Beach runs on it; otherwise it is Virginia Beach's.",
   "lines": {
-   "fund": 19,
+   "fund": 20,
    "virginia_beach": 5
   },
   "fund": {
-   "land_corridor_km": 99.9,
-   "miles": 62.0,
+   "land_corridor_km": 113.1,
+   "miles": 70.3,
    "by_city_km": {
-    "Norfolk": 33.7,
+    "Norfolk": 45.0,
     "Chesapeake": 21.4,
-    "Hampton": 17.6,
+    "Hampton": 19.5,
     "Portsmouth": 12.9,
     "Newport News": 10.6,
     "Suffolk": 3.6
    },
    "households_outside_virginia_beach_on_trust_ground": 265158,
    "at_the_tides_price": {
-    "build": 2836505097,
-    "a_household_a_year_on_the_funds_terms": 628
+    "build": 3211612582,
+    "a_household_a_year_on_the_funds_terms": 711
    },
    "at_the_vb_extensions_price": {
-    "build": 5657128804,
-    "a_household_a_year_on_the_funds_terms": 1253
+    "build": 6405243573,
+    "a_household_a_year_on_the_funds_terms": 1418
    },
-   "revenue_hours_a_year_on_land": 833868,
+   "revenue_hours_a_year_on_land": 915934,
    "running_as_rail_adds_a_year": {
-    "san_diego_the_lowest": 72304675,
-    "us_median_of_23_systems": 282897982,
-    "the_tide": 306137877
+    "san_diego_the_lowest": 79420638,
+    "us_median_of_23_systems": 310739773,
+    "the_tide": 336266854
    },
    "running_adds_a_household_a_year": {
-    "san_diego_the_lowest": 273,
-    "us_median_of_23_systems": 1067,
-    "the_tide": 1155
+    "san_diego_the_lowest": 300,
+    "us_median_of_23_systems": 1172,
+    "the_tide": 1268
    },
-   "running_as_bus_rapid_transit_adds_a_year": 40084024
+   "running_as_bus_rapid_transit_adds_a_year": 44028948
   },
   "virginia_beach": {
    "land_corridor_km": 76.1,
@@ -472,25 +489,25 @@
    "virginia_beach_share_of_households": 0.394,
    "virginia_beach_share_of_the_funds_uses": 0.517,
    "with_the_funds_rail_at_the_tides_price": {
-    "present_value": 51525447370,
-    "share_of_market_take": 0.784
+    "present_value": 51900554855,
+    "share_of_market_take": 0.79
    },
    "with_the_funds_rail_at_the_vb_extensions_price": {
-    "present_value": 54346071077,
-    "share_of_market_take": 0.827
+    "present_value": 55094185846,
+    "share_of_market_take": 0.838
    }
   }
  },
  "lines_within_one_city": 11,
  "running": {
-  "timetable_hours_a_day": 2966,
-  "revenue_hours_a_year": 1394163,
-  "share_of_hours_on_crossings": 0.04,
-  "as_bus": 175078931,
-  "as_rail": 686917824,
-  "rail_adds": 511838892,
-  "rail_on_land_bus_on_crossings_adds": 491177239,
-  "rail_adds_a_resident": 431,
+  "timetable_hours_a_day": 3232,
+  "revenue_hours_a_year": 1519302,
+  "share_of_hours_on_crossings": 0.065,
+  "as_bus": 190793972,
+  "as_rail": 748575394,
+  "rail_adds": 557781422,
+  "rail_on_land_bus_on_crossings_adds": 521306216,
+  "rail_adds_a_resident": 458,
   "cost_per_vehicle_hour": {
    "bus_hrt": 125.58,
    "bus_rapid_transit_us_median": 173.65,
@@ -501,19 +518,19 @@
    }
   },
   "rail_on_land_adds_at": {
-   "san_diego_the_lowest": 116007895,
-   "us_median_of_23_systems": 453890420,
-   "the_tide": 491177239
+   "san_diego_the_lowest": 123123858,
+   "us_median_of_23_systems": 481732212,
+   "the_tide": 521306216
   }
  },
  "building": {
-  "land_corridor_miles": 109.3,
+  "land_corridor_miles": 117.5,
   "per_mile": {
    "tide_2011": 45716216,
    "vb_extension_2016": 91176471
   },
-  "at_the_tides_price": 4998108631,
-  "at_the_vb_extensions_price": 9968233207,
+  "at_the_tides_price": 5373216115,
+  "at_the_vb_extensions_price": 10716347975,
   "note": "Neither price is adjusted for inflation. Crossings stay buses and aren't priced."
  }
 }

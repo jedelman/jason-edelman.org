@@ -503,35 +503,40 @@
    "people": 1138808,
    "saturday_trips": {
     "hrt": 2150,
-    "new": 68706
+    "new": 69140
    },
    "beach": {
-    "within_30": 21.1,
-    "within_45": 64.3,
+    "within_30": 21.8,
+    "within_45": 66.0,
     "within_60": 99.7,
-    "median_min": 40.6
+    "median_min": 40.0
    },
    "wild": {
-    "within_30": 2.9,
-    "within_45": 25.8,
-    "within_60": 78.8,
+    "within_30": 6.6,
+    "within_45": 27.7,
+    "within_60": 83.0,
     "median_min": 52.7
    },
    "wild_acres_45": {
     "median": 0,
-    "mean": 295,
-    "share_1000_acres": 13.1
+    "mean": 323,
+    "share_1000_acres": 17.7
    },
    "wild_acres_60": {
     "median": 1413,
-    "mean": 1206,
-    "share_1000_acres": 64.3
+    "mean": 1267,
+    "share_1000_acres": 73.4
    },
    "wild_reached_by_most": [
     {
      "name": "Stumpy Lake Natural Area",
      "acres": 1413,
      "share": 57.4
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 24.0
     },
     {
      "name": "Mariners Museum Park",
@@ -549,11 +554,6 @@
      "share": 8.2
     },
     {
-     "name": "Fort Monroe",
-     "acres": 305,
-     "share": 3.8
-    },
-    {
      "name": "Back Bay National Wildlife Refuge",
      "acres": 3481,
      "share": 0.0
@@ -565,30 +565,30 @@
    "people": 1138808,
    "saturday_trips": {
     "hrt": 2150,
-    "new": 68706,
+    "new": 69140,
     "nature": 540
    },
    "beach": {
-    "within_30": 21.1,
-    "within_45": 64.3,
+    "within_30": 21.8,
+    "within_45": 66.0,
     "within_60": 99.7,
-    "median_min": 40.6
+    "median_min": 40.0
    },
    "wild": {
-    "within_30": 9.4,
-    "within_45": 43.4,
-    "within_60": 88.3,
+    "within_30": 12.2,
+    "within_45": 43.6,
+    "within_60": 89.1,
     "median_min": 48.0
    },
    "wild_acres_45": {
     "median": 0,
-    "mean": 7918,
-    "share_1000_acres": 36.7
+    "mean": 7947,
+    "share_1000_acres": 36.9
    },
    "wild_acres_60": {
-    "median": 7062,
-    "mean": 30948,
-    "share_1000_acres": 86.9
+    "median": 7367,
+    "mean": 31007,
+    "share_1000_acres": 87.6
    },
    "wild_reached_by_most": [
     {
@@ -599,7 +599,12 @@
     {
      "name": "First Landing State Park",
      "acres": 2916,
-     "share": 35.3
+     "share": 35.2
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 24.0
     },
     {
      "name": "Back Bay National Wildlife Refuge",
@@ -625,11 +630,6 @@
      "name": "Sandy Bottom Nature Park",
      "acres": 458,
      "share": 12.8
-    },
-    {
-     "name": "Newport News Park",
-     "acres": 2681,
-     "share": 11.7
     }
    ]
   }

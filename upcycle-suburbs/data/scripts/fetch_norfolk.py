@@ -16,7 +16,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 RAW = os.path.join(os.path.dirname(__file__), "../raw")
-UA = {"User-Agent": "upcycle-suburbs/0.1 (+https://github.com/jedelman/jason-edelman.org)"}
+UA = {"User-Agent": "research-fetch/0.1"}
 GIS = "https://gisshare.norfolk.gov/pubserver/rest/services/OpenData"
 SEWER = "https://gisshare.norfolk.gov/pubserver/rest/services/CONUtilities/Utilities_SewerCollection_UN_test/MapServer"
 SEWER_FIELDS = "OBJECTID,ownership,lifecyclestatus,diameter,material,date_installed,relined,calc_length"
