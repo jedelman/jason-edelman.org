@@ -3919,6 +3919,67 @@
   "uses_total": 47908891110.43193,
   "charge_per_household_a_year": 6432.452074066668,
   "estimate_charge": 6537.185070427222,
-  "shops_ground_given_back_total": 6717145607.0
+  "shops_ground_given_back_total": 6717145607.0,
+  "pool": {
+   "pooled_charge": 6432.2699686693495,
+   "by_city": {
+    "Virginia Beach": {
+     "households_on_trust_ground": 172145,
+     "own_charge": 7647.261799895274,
+     "pays_in_less_takes_out_a_household_a_year": -1214.9918312259242,
+     "pays_in_less_takes_out_a_year": -209154768.78638673,
+     "estimate_pays_in_less_takes_out_a_year": -351446513,
+     "pooled_charge_of_the_other_six_if_it_is_out": 5643.479964232817
+    },
+    "Norfolk": {
+     "households_on_trust_ground": 93425,
+     "own_charge": 5380.43822987794,
+     "pays_in_less_takes_out_a_household_a_year": 1051.8317387914094,
+     "pays_in_less_takes_out_a_year": 98267380.19658743,
+     "estimate_pays_in_less_takes_out_a_year": 108056175,
+     "pooled_charge_of_the_other_six_if_it_is_out": 6718.031472560508
+    },
+    "Chesapeake": {
+     "households_on_trust_ground": 59562,
+     "own_charge": 7163.673122476224,
+     "pays_in_less_takes_out_a_household_a_year": -731.4031538068748,
+     "pays_in_less_takes_out_a_year": -43563834.647045076,
+     "estimate_pays_in_less_takes_out_a_year": 4742388,
+     "pooled_charge_of_the_other_six_if_it_is_out": 6316.943013639078
+    },
+    "Hampton": {
+     "households_on_trust_ground": 47229,
+     "own_charge": 4263.043410345553,
+     "pays_in_less_takes_out_a_household_a_year": 2169.226558323797,
+     "pays_in_less_takes_out_a_year": 102450401.12307459,
+     "estimate_pays_in_less_takes_out_a_year": 107402130,
+     "pooled_charge_of_the_other_six_if_it_is_out": 6694.912796646213
+    },
+    "Portsmouth": {
+     "households_on_trust_ground": 39245,
+     "own_charge": 5528.615399850015,
+     "pays_in_less_takes_out_a_household_a_year": 903.6545688193346,
+     "pays_in_less_takes_out_a_year": 35463923.55331478,
+     "estimate_pays_in_less_takes_out_a_year": 89377078,
+     "pooled_charge_of_the_other_six_if_it_is_out": 6521.362097105875
+    },
+    "Newport News": {
+     "households_on_trust_ground": 17618,
+     "own_charge": 5697.163160602592,
+     "pays_in_less_takes_out_a_household_a_year": 735.1068080667574,
+     "pays_in_less_takes_out_a_year": 12951111.744520131,
+     "estimate_pays_in_less_takes_out_a_year": 37436452,
+     "pooled_charge_of_the_other_six_if_it_is_out": 6463.129019827884
+    },
+    "Suffolk": {
+     "households_on_trust_ground": 8080,
+     "own_charge": 5988.484471647758,
+     "pays_in_less_takes_out_a_household_a_year": 443.78549702159125,
+     "pays_in_less_takes_out_a_year": 3585786.8159344574,
+     "estimate_pays_in_less_takes_out_a_year": 4432290,
+     "pooled_charge_of_the_other_six_if_it_is_out": 6440.624084040192
+    }
+   }
+  }
  }
 }

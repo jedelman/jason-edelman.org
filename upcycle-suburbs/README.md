@@ -2990,7 +2990,11 @@ proportion to the people who stay, and the people who stay are on the ground tha
 person (in Norfolk, where both are measured, the same formula would have doubled the figure). And it put homes'
 values too low in every city measured: Portsmouth's swaps are $3.45B against $2.69B.
 `unsprawl_flows.py` still runs on the estimates; wiring these in is the next step, and it moves the fund's split by
-city (and so the "No one city" table), not its size.
+city, not its size. By the "No one city" arithmetic on these figures (not yet rerun in the model): pooled, Virginia
+Beach takes out $209M a year more than it pays in, where the estimate said $351M; its own charge
+would be $7,647 a household against the pooled $6,432; and the six's charge without it would be
+$5,643. Chesapeake changes sides: it takes out $44M a year more than it pays in, where the
+estimate had it paying in $5M more. The other five still pay in more than they take out.
 
 **2. The fund swaps homes only, and there are shops on the ground given back.**
 

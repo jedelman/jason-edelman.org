@@ -42,6 +42,7 @@ import unsprawl_ledger as L                                      # noqa: E402
 RAW = os.path.join(HERE, "..", "raw", "parcels_region")
 OUT = os.path.join(HERE, "..", "output", "parcels_region.json")
 FLOWS = os.path.join(HERE, "..", "output", "flows_five.json")
+VETO = os.path.join(HERE, "..", "output", "veto_five.json")
 CITY = {"810": "Virginia Beach", "550": "Chesapeake", "710": "Norfolk", "700": "Newport News", "740": "Portsmouth",
         "650": "Hampton", "800": "Suffolk"}
 AFTER = {"residential": "new city", "mixed": "new city", "park": "new city", "given back": "given back",
@@ -197,6 +198,22 @@ def fund_check(cities, F):
     out["charge_per_household_a_year"] = need / pv_years
     out["estimate_charge"] = F["charge_per_household_a_year"]
     out["shops_ground_given_back_total"] = sum(v["shops_ground_given_back"]["tot"] for v in out["by_city"].values())
+    # who the pooled fund pays for, by veto.py's arithmetic: a city's own charge against the pooled one
+    if os.path.exists(VETO):
+        V = json.load(open(VETO))["fund"]
+        hh = {n: r["households_on_trust_ground"] for n, r in V["by_city"].items()}
+        H = sum(hh.values())
+        years = V["present_value"] / (V["pooled_charge"] * H)          # present value of a dollar a year, a household
+        pooled = need / (H * years)
+        out["pool"] = {"pooled_charge": pooled, "by_city": {}}
+        for n in hh:
+            own = out["by_city"][n]["uses"] / (hh[n] * years)
+            out["pool"]["by_city"][n] = {
+                "households_on_trust_ground": hh[n], "own_charge": own,
+                "pays_in_less_takes_out_a_household_a_year": pooled - own,
+                "pays_in_less_takes_out_a_year": (pooled - own) * hh[n],
+                "estimate_pays_in_less_takes_out_a_year": V["by_city"][n]["pays_in_less_takes_out_a_year"],
+                "pooled_charge_of_the_other_six_if_it_is_out": (need - out["by_city"][n]["uses"]) / ((H - hh[n]) * years)}
     return out
 
 
@@ -253,6 +270,11 @@ def main():
     print(f"{'all seven':15}{fc['uses_total'] / B:7.2f} |{fc['estimate']['total'] / B:6.2f}   charge a household a year"
           f" ${fc['charge_per_household_a_year']:,.0f} | ${fc['estimate_charge']:,.0f}   shops ground given back"
           f" ${fc['shops_ground_given_back_total'] / B:.2f}B")
+    if "pool" in fc:
+        print(f"\nwho the pooled fund pays for (a year, $M: measured | estimate); pooled charge ${fc['pool']['pooled_charge']:,.0f}")
+        for n, v in sorted(fc["pool"]["by_city"].items(), key=lambda kv: kv[1]["pays_in_less_takes_out_a_year"]):
+            print(f"{n:15}{v['pays_in_less_takes_out_a_year'] / 1e6:8,.0f} |{v['estimate_pays_in_less_takes_out_a_year'] / 1e6:6,.0f}"
+                  f"   own charge ${v['own_charge']:,.0f}   the six's charge if it is out ${v['pooled_charge_of_the_other_six_if_it_is_out']:,.0f}")
     print("\nbelow the 2100 line against the rest of the ground given back: assessed land a square metre")
     for n, c in out["cities"].items():
         m, o = c["given_back_marsh"], c["given_back_orchard"]
