@@ -1962,7 +1962,9 @@
      "pooled_in_proportion_fhfa_land": 7144.831510520248,
      "pooled_fund_pays_in_less_takes_out_a_year": -36152034.397539675,
      "pooled_in_proportion_pays_in_less_takes_out_a_year": -10503853.80446981,
-     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -1137324.9198532086
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -1137324.9198532086,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7726755656542642,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.700812837336713
     }
    },
    "Hampton": {
@@ -2005,7 +2007,9 @@
      "pooled_in_proportion_fhfa_land": 4751.385412330077,
      "pooled_fund_pays_in_less_takes_out_a_year": 67208491.18442185,
      "pooled_in_proportion_pays_in_less_takes_out_a_year": -23148910.995337166,
-     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -18067443.056291934
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -18067443.056291934,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7692172080440072,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6963464008586606
     }
    },
    "Newport News": {
@@ -2048,7 +2052,9 @@
      "pooled_in_proportion_fhfa_land": 4604.0751127210315,
      "pooled_fund_pays_in_less_takes_out_a_year": 15144718.12721113,
      "pooled_in_proportion_pays_in_less_takes_out_a_year": -35169694.50611956,
-     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -19261035.455291588
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -19261035.455291588,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7662614131929066,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6962925356516695
     }
    },
    "Norfolk": {
@@ -2092,7 +2098,9 @@
      "pooled_in_proportion_fhfa_land": 5268.611439809302,
      "pooled_fund_pays_in_less_takes_out_a_year": 109903351.62836768,
      "pooled_in_proportion_pays_in_less_takes_out_a_year": 301594.6484349833,
-     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -10460473.013981676
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -10460473.013981676,
+     "in_proportion_the_six_pay_if_it_is_out": 0.776099873359316,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6980515086488824
     }
    },
    "Portsmouth": {
@@ -2135,7 +2143,9 @@
      "pooled_in_proportion_fhfa_land": 4867.442326945624,
      "pooled_fund_pays_in_less_takes_out_a_year": 40348363.38061032,
      "pooled_in_proportion_pays_in_less_takes_out_a_year": -30188062.734216727,
-     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -25955864.585262
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -25955864.585262,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7672617887811438,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6943396182267653
     }
    },
    "Suffolk": {
@@ -2178,7 +2188,9 @@
      "pooled_in_proportion_fhfa_land": 5795.363750238997,
      "pooled_fund_pays_in_less_takes_out_a_year": -8726869.749900656,
      "pooled_in_proportion_pays_in_less_takes_out_a_year": -16870575.378700987,
-     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -14880554.237771697
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -14880554.237771697,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7713626684743624,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6974403655475155
     }
    },
    "Virginia Beach": {
@@ -2221,7 +2233,9 @@
      "pooled_in_proportion_fhfa_land": 8168.903775815685,
      "pooled_fund_pays_in_less_takes_out_a_year": -187726020.17317042,
      "pooled_in_proportion_pays_in_less_takes_out_a_year": 115579502.7704088,
-     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": 89762695.26845258
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": 89762695.26845258,
+     "in_proportion_the_six_pay_if_it_is_out": 0.8384882437151574,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.7442126174426854
     }
    }
   },

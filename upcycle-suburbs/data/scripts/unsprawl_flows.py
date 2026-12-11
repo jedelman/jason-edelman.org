@@ -916,6 +916,10 @@ def main():
         v["pooled_in_proportion_fhfa_land"] = v["market_with_car_saving_fhfa_land"] * need_r / take_f
         for k in ("pooled_fund", "pooled_in_proportion", "pooled_in_proportion_fhfa_land"):
             v[k + "_pays_in_less_takes_out_a_year"] = (v[k] - v["own_fund"]) * hh_c
+        # one city out of a pool in proportion: the share of the market's take the other six would then pay
+        tk, tk_f = (v[m] * v["household_years_pv"] for m in ("market_with_car_saving", "market_with_car_saving_fhfa_land"))
+        v["in_proportion_the_six_pay_if_it_is_out"] = (need_r - v["uses"]) / (take_r - tk)
+        v["in_proportion_the_six_pay_if_it_is_out_fhfa_land"] = (need_r - v["uses"]) / (take_f - tk_f)
     shops_swaps_r = {c: shops_r[c] * falling for c in reg}
     fund_region = {
         "by_city": {c: {**reg[c], "given_back_value": gb_value_r[c], "given_back_land": gb_land_r[c],

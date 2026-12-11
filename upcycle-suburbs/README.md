@@ -3207,6 +3207,11 @@ household a year, $384 more. The fund in every figure here swaps homes only.
    leaves the seven cities' households paying 70% to 78% of what the market would take, and which households get
    that margin is what the rule decides.
 
+5. **One city out, under each rule.** Out of the flat pool, Virginia Beach's no lowers the other six's charge by 11%
+   (the table in "No one city"). Out of a pool in proportion, it raises what the six pay from 78% of the market's
+   take to 84% (70% to 74% on FHFA's shares), still under the market; no other city's no moves it by more than a
+   point. With seven accounts, each city's fund on its own ground, one city's no moves nobody else's charge.
+
 **Limits.**
 - The car saving is Norfolk's, used in every city.
 - Households on the trust's ground are split among cities by their households in the frame.
