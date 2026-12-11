@@ -1719,7 +1719,9 @@ emoji sits in the right margin with the factor over the densest band. Rerun: `py
 
 ## Safer in a crowd: robberies per shop (2026-12-11, no page yet, `data/scripts/robbery_per_shop.py`)
 
-We asked: "our measure should be robberies per shop - so shopkeepers can rest assured they're safer in a crowd."
+We asked: "our measure should be robberies per shop - so shopkeepers can rest assured they're safer in a crowd." And
+the slogan: "The slogan is, as usual, "we keep us safe." the novel finding is that that applies to shopkeepers as well
+as people on the street."
 
 **What robbery is.** It's a violent crime, not a property crime: taking something by force or the threat of force,
 from a person. Burglary and larceny are the property crimes. Norfolk's police split robbery four ways. From January
