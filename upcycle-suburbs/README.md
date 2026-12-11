@@ -1602,11 +1602,42 @@ city's overall place is the median of its marks that land on a steep enough part
 seven cities) has shops like a place of about 1,000 people per km² while its people live at about 1,600; 18 of its 28
 well-placed marks sit below its own density (private schools, cafés, dentists and bakeries lowest). San Diego (the
 county) has shops like about 2,700 against 2,900. New York's five boroughs are most of the densest band, so they land
-there by construction. Barcelona comes from OpenStreetMap for the twin map's frame, only for the 11 kinds OSM counts
-about as completely as the Census does in Hampton Roads; four land on the curve (about 11,800 against 16,600), and its
-pharmacies run off the top of the US curve. The city's own ground-floor census refused automated download. County
-Business Patterns leaves out government establishments, so military commissaries and federal hospitals are missing
-from Hampton Roads' counts.
+there by construction. County Business Patterns leaves out government establishments, so military commissaries and
+federal hospitals are missing from Hampton Roads' counts.
+
+**Barcelona by its own census** (11 December). The Ajuntament's *Cens de locals en planta baixa* for 2024
+(`data/raw/density/bcn/2024_CensComercial_BCN.csv`, downloaded by hand from Open Data BCN because the portal refuses
+automated downloads) lists 68,024 ground-floor premises in the municipality, 61,875 of them active. Against the INE
+padrón's 1,702,547 residents (1 January 2024). Its activity codes match 19 of the 55 kinds cleanly; the rest are left
+out rather than forced (bars and cafés are one code; clothing isn't split the US way; barbers sit with salons; banks,
+health, car dealers and repair, pets, toys, parking and department stores don't line up). The city's walk density is
+GHSL inside the OSM boundary (100.7 km², 1.83 million people on GHSL, 7% over the padrón): 28,300 per km², a little
+denser than New York's 24,300.
+
+Barcelona runs past the end of the US curves: in 15 of the 19 kinds it keeps more per person than the densest US
+counties (the Bronx, Brooklyn, Manhattan, Queens). The census counts every active premises, one-person shops included,
+and County Business Patterns counts only employers, so the census is bracketed with Census Nonemployer Statistics 2022
+(`data/raw/density/nes/nonemp22co.txt`, county file, NAICS 2022): adding every sole proprietor in those four counties,
+Barcelona still keeps clearly more (1.7× or more) in 7 kinds, and about the same (1.1–1.2×) in 4 more.
+
+| Kind (per 100,000) | Barcelona | Densest counties, employers | + every sole proprietor |
+|---|---|---|---|
+| Bakery | 106 | 8 (12.9×) | 39 (2.7×) |
+| Bookstore | 23 | 2 (10.9×) | 6 (3.6×) |
+| Electronics | 45 | 7 (6.6×) | 25 (1.8×) |
+| Furniture | 31 | 7 (4.2×) | 13 (2.4×) |
+| Hardware | 16 | 5 (3.4×) | 7 (2.4×) |
+| Full-service restaurant | 260 | 110 (2.4×) | 149 (1.7×) |
+| Pharmacy | 63 | 32 (2.0×) | 38 (1.7×) |
+| Supermarket | 152 | 65 (2.3×) | 135 (1.1×) |
+| Beauty salon | 165 | 41 (4.0×) | 277 (0.6×) |
+| Fast food | 46 | 100 (0.5×) | 124 (0.4×) |
+| Gas station | 4 | 8 (0.5×) | 10 (0.4×) |
+
+The other eight kinds are in `density_cities.json` and on the page. Barcelona keeps fewer fast-food places, gas
+stations, congregations and liquor stores per person than the densest US counties. Because its counts run off the
+curves, Barcelona has no overall place on the ladder; on the page its marks sit in the right margin with the factor.
+Without the census file the script falls back to the OpenStreetMap counts for the twin frame (11 kinds).
 
 **The page** (`density/`, "What a Walk Keeps Open", 10 December). One ladder carries the model and the four cities:
 rows are the 55 kinds in threshold order on a log axis of walk density; each row's thickness is its county rate
@@ -1615,7 +1646,8 @@ after; each city's emoji at the top marks where its people live, and on every ro
 own count lands (faded where the curve is too flat or the count runs off it). We asked for "the average density of
 the city on the axis, then mark where each city falls on each series", with "a memorable emoji for each city":
 Hampton Roads 🧜‍♀️ (Norfolk's mermaid, standing for all seven cities), New York 🗽, San Diego 🦭 (La Jolla's sea
-lions), Barcelona 🦎 (Gaudí's lizard). Rerun: `python3 upcycle-suburbs/data/scripts/density_page.py` writes
+lions), Barcelona 🦎 (Gaudí's lizard). Where a city's count runs past the end of a curve that is still rising, its
+emoji sits in the right margin with the factor over the densest band. Rerun: `python3 upcycle-suburbs/data/scripts/density_page.py` writes
 `density/density.json` from the two outputs above.
 
 **Against the literature** (each read at source; see the links):

@@ -110,7 +110,8 @@ q{quotes:"\201C" "\201D"}
 <div class="key">
 <span><svg width="40" height="12" aria-hidden="true"><polygon points="0,4.7 40,1 40,11 0,7.3" fill="var(--r1)"/></svg>thickness: places per person, linear; 1× is counties as dense as Hampton Roads, cut at 5×</span>
 <span><svg width="30" height="8" aria-hidden="true"><line x1="0" x2="30" y1="4" y2="4" stroke="var(--mute)" stroke-dasharray="2 3"/></svg>the model's Unsprawled and ten-floor layouts</span>
-<span><i class="e" style="opacity:.3">🗽</i>&nbsp;faded: too flat to place, or past the end of the US curve</span>
+<span><i class="e" style="opacity:.3">🗽</i>&nbsp;faded: too flat to place, or below the US curve</span>
+<span><i class="e">🦎</i>&nbsp;2.3× at the right: more per person than the densest US counties keep, by that factor</span>
 </div>
 <div class="scroll" id="ladder" aria-label="Ladder chart of 55 kinds of place by the density at which each comes within a walk"></div>
 <p class="note" style="margin-top:8px"><span class="swipe">On a phone, swipe sideways to see the whole ladder. </span>Hover a row or an emoji for its numbers. Pick a city above to see only its marks. The axis is people per km² within a 15-minute walk, on a log scale; it matches the density of the tract the average resident lives in.</p>
@@ -124,7 +125,7 @@ q{quotes:"\201C" "\201D"}
 <h2>Hampton Roads keeps fewer places than its density would</h2>
 <p>A city's shops can be read as a density of their own: put each count per person where US counties keep that many, and take the middle. Hampton Roads' seven cities have shops like a place of about 1,000 people per km², while their people live at about 1,600. Of the 28 kinds that place clearly, 18 land below its own density. Private schools, cafés, hospitals, dentists and bakeries land lowest; for hospitals that's partly because federal ones aren't counted.</p>
 <p>San Diego County lands about where its people live: shops like 2,700, people at 2,900. New York's five boroughs make up most of the densest band, so they land at the top by construction.</p>
-<p>Barcelona comes from OpenStreetMap, used only for the 11 kinds the map counts about as completely as the Census does in Hampton Roads. Four of them place clearly, at about 11,800 against its 16,600. Its pharmacies run off the top of the US curve: it keeps more per person than any US county band.</p>
+<p>Barcelona mostly runs past the end of the US curves: <a href="#barcelona">it keeps more shops per person than any US county</a>.</p>
 </div>
 <div>
 <h2>Density selects</h2>
@@ -138,7 +139,19 @@ q{quotes:"\201C" "\201D"}
 </div>
 </div></section>
 
-<section class="band alt"><div class="wrap">
+<section class="band alt" id="barcelona"><div class="wrap">
+<span class="chip">Measured</span>
+<h2>Barcelona keeps more shops per person than the densest US counties</h2>
+<p>Barcelona's census of ground-floor premises found <span id="b-active"></span> in use in 2024, in a city of 1.70 million. Its people live at about 28,300 per km², a little denser than New York's. In 15 of the 19 kinds the census matches cleanly to a US industry, Barcelona keeps more per person than the Bronx, Brooklyn, Manhattan and Queens, the densest counties in the US: 13 times the bakeries, 11 times the bookstores, twice the pharmacies.</p>
+<p>The census counts one-person shops, and the US counts on the ladder leave them out. Add every US sole proprietor, home-based ones included, and Barcelona still keeps more bakeries, restaurants, pharmacies, bookstores, electronics shops, hardware stores and furniture stores than those four boroughs. It keeps fewer fast-food places, gas stations, congregations and liquor stores.</p>
+<p class="reading">A reading, which one city can't prove: past New York the US has nowhere denser to measure, and Barcelona suggests the curve keeps rising. Part of the gap is how Spain shops, in small stores, which density alone doesn't explain.</p>
+<details><summary>All 19 kinds, per 100,000 residents</summary>
+<div class="scroll"><table id="btbl" style="max-width:860px"></table></div>
+<p class="note" style="margin-top:8px">US storefronts lie between the two US columns: sole proprietors include people who work from home. Where the nonemployer count isn't published for a kind, the second column is blank.</p>
+</details>
+</div></section>
+
+<section class="band"><div class="wrap">
 <span class="chip">Modelled</span>
 <h2>The same 1.14 million people would keep more than twice the supermarkets and under half the car dealers</h2>
 <p class="lede">Places the region would sustain on US rates, for each layout of the same people.</p>
@@ -161,7 +174,7 @@ q{quotes:"\201C" "\201D"}
 <p style="margin-top:12px">Some places never fit in a walk: hospitals, department stores and bowling alleys don't reach one per walk at any US density, and warehouse clubs, home centers and cinemas would need walks denser than any US county. They serve a region, so they need the rapid lines of <a href="../unsprawl-hr/#hundred">Aim for 100</a>, not a walk. A car business can still come within a walk at high density while the region keeps fewer of them: few per person, many people per walk.</p>
 </div></section>
 
-<section class="band"><div class="wrap two">
+<section class="band alt"><div class="wrap two">
 <div>
 <h2>What it can't say</h2>
 <ul class="plain">
@@ -169,7 +182,7 @@ q{quotes:"\201C" "\201D"}
 <li>The chance of a place within a walk assumes places spread like people. They gather on main streets, so for kinds the map counts well the model runs high today: supermarkets 55% of residents against 38% mapped.</li>
 <li>County Business Patterns leaves out government establishments, so military commissaries and federal hospitals are missing from Hampton Roads' counts, and its supermarkets and hospitals land too far left.</li>
 <li>Where a curve is flat, as for fast food and restaurants, a count can't place a city. The bulge in the artists row is Los Angeles. Thickness is cut at 5×: theater companies and artists reach 11×, paid parking 9×, laundromats 7×.</li>
-<li>Barcelona's own census of ground-floor shops refused automated download, so it rests on 11 kinds from OpenStreetMap.</li>
+<li>Barcelona's census and the US counts define a shop differently: every ground-floor premises there, establishments with employees here. The table brackets the difference with US sole proprietors. Its categories match 19 of the 55 kinds; the rest (bars and cafés, clothing, banks, doctors, car dealers and others) are counted together with something else. Barcelona is the municipality; its density is measured on the satellite population grid, which puts 1.83 million people inside the city line against the official 1.70 million.</li>
 </ul>
 </div>
 <div>
@@ -178,7 +191,8 @@ q{quotes:"\201C" "\201D"}
 <li>Census Bureau. <a href="https://www.census.gov/programs-surveys/cbp.html">County Business Patterns 2022</a>, every county, by NAICS; <a href="https://www.census.gov/programs-surveys/economic-census.html">2022 Economic Census</a> receipts by metro; <a href="https://www.census.gov/programs-surveys/bds.html">Business Dynamics Statistics</a>, county by sector; <a href="https://www.census.gov/programs-surveys/gov-finances.html">2022 Census of Governments</a>, city finances; American Community Survey 2019–2023 tract populations and the 2023 Gazetteer's land areas, for density.</li>
 <li>IRS. <a href="https://www.irs.gov/statistics/soi-tax-stats-individual-income-tax-statistics-zip-code-data-soi">Individual income tax statistics by ZIP code, 2022</a>.</li>
 <li>Federal Transit Administration. <a href="https://data.transportation.gov/d/ekg5-frzt">National Transit Database, 2024 annual metrics</a>.</li>
-<li>OpenStreetMap contributors, for Barcelona's frame and the map check. <a href="https://www.openstreetmap.org/copyright">openstreetmap.org/copyright</a></li>
+<li>Ajuntament de Barcelona. Cens de locals en planta baixa destinats a activitat econòmica, 2024, at <a href="https://opendata-ajuntament.barcelona.cat/">Open Data BCN</a>. INE, <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=2861">Padrón municipal</a>, Barcelona, 1 January 2024. Census Bureau, <a href="https://www.census.gov/programs-surveys/nonemployer-statistics.html">Nonemployer Statistics 2022</a>, by county.</li>
+<li>European Commission JRC, GHSL population grid, and OpenStreetMap contributors for the city boundary and the map check. <a href="https://www.openstreetmap.org/copyright">openstreetmap.org/copyright</a></li>
 <li>Read against <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/">Bettencourt et al. 2007</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4759798/">Youn et al. 2016</a>, <a href="https://doi.org/10.1093/jeg/lbu040">Schiff 2015</a>, <a href="https://doi.org/10.1111/j.1435-5957.2010.00325.x">Renski 2011</a>, <a href="https://doi.org/10.1068/b12847">Carruthers and Ulfarsson 2003</a>, <a href="https://doi.org/10.1080/00420989220080321">Ladd 1992</a> and <a href="https://doi.org/10.1080/01944361003766766">Ewing and Cervero 2010</a>; what each found is in the project README.</li>
 </ul>
 <h2 style="margin-top:20px">Data and method</h2>
@@ -211,12 +225,14 @@ fetch('density.json').then(r=>r.json()).then(D=>{
   el('text',{class:'tick',x:x1,y:H-3,'text-anchor':'end'},svg).textContent='people per km² within a 15-minute walk →';
   for(const [L,lab] of [['unsprawled','Unsprawled'],['ten','ten floors']]){const xv=X(D.layouts[L]);el('line',{class:'model',x1:xv,x2:xv,y1:top-6,y2:H-46},svg);el('text',{class:'mlab',x:xv,y:H-33,'text-anchor':'middle'},svg).textContent=lab}
   // cities at the top
-  C.forEach((c,ci)=>{const xv=X(c.resident_pwd);
+  const xs0=C.map(c=>X(c.resident_pwd)), nudge=C.map(()=>0);
+  C.map((c,i)=>i).sort((a,b)=>xs0[a]-xs0[b]).forEach((i,j,o)=>{if(j>0&&xs0[i]-xs0[o[j-1]]<46){nudge[o[j-1]]-=12;nudge[i]+=12}});
+  C.forEach((c,ci)=>{const xv=X(c.resident_pwd), xl=xv+nudge[ci];
     el('line',{class:`guide c${ci}`,x1:xv,x2:xv,y1:top-24,y2:H-46,stroke:`var(${c.color})`},svg);
     const g=el('g',{class:`top c${ci}`},svg);
-    const t=el('text',{class:'em m',x:xv,y:top-40+8,'font-size':22,'text-anchor':'middle'},g);t.textContent=c.emoji;
-    el('text',{class:'pwd',x:xv,y:top-14,'text-anchor':'middle'},g).textContent=rnd(c.resident_pwd);
-    hover(g,()=>`<b>${c.emoji} ${c.name}</b>${c.where}. Its people live at about ${rnd(c.resident_pwd)} per km²; its shops are like a place of about ${rnd(c.shops_like)} (${c.shops_n} kinds placed clearly).`)});
+    const t=el('text',{class:'em m',x:xl,y:top-40+8,'font-size':22,'text-anchor':'middle'},g);t.textContent=c.emoji;
+    el('text',{class:'pwd',x:xl,y:top-14,'text-anchor':'middle'},g).textContent=rnd(c.resident_pwd);
+    hover(g,()=>`<b>${c.emoji} ${c.name}</b>${c.where}. Its people live at about ${rnd(c.resident_pwd)} per km²; ${c.shops_like?`its shops are like a place of about ${rnd(c.shops_like)} (${c.shops_n} kinds placed clearly).`:`in ${c.beyond} of the ${c.kinds_n} kinds its census matches, it keeps more per person than any US county.`}`)});
   const N=90, xs=[...Array(N+1)].map((_,j)=>Math.exp(lb[0]+(lb[lb.length-1]-lb[0])*j/N));
   ks.forEach((k,i)=>{
     const y=top+i*P+P/2, b=k.rate[base], car=k.group==='car', t=k.threshold;
@@ -230,14 +246,18 @@ fetch('density.json').then(r=>r.json()).then(D=>{
     else poly(B[0],B[B.length-1],'r0');
     const mx=Math.max(...k.rate)/b;if(mx>CAP)el('text',{class:'over',x:x1+8,y:y+3.5},g).textContent=Math.round(mx)+'×';
     hover(g,()=>`<b>${k.kind}</b>${t&&t<B[B.length-1]?`One within a 15-minute walk at about ${rnd(t)} people per km².`:t?`One within a walk only at about ${rnd(t)} people per km², past every US county.`:'Never one within a walk at any US density.'}<br>Per 100,000 residents, US counties keep ${fmt(k.rate[0])} in the thinnest band, ${fmt(k.rate[base])} at Hampton Roads' density and ${fmt(k.rate[B.length-1])} in the densest.`);
+    let mx0=x1+(mx>CAP?40:16);
     C.forEach((c,ci)=>{const m=c.marks[k.kind];if(!m)return;
+      if(m.over){const g2=el('g',{class:`m c${ci}`},svg);const e2=el('text',{class:'em',x:mx0,y:y+5,'font-size':13,'text-anchor':'middle'},g2);e2.textContent=c.emoji;
+        el('text',{class:'over',x:mx0+9,y:y+3.5},g2).textContent=(m.over>=10?Math.round(m.over):m.over.toFixed(1))+'×';mx0+=38;
+        hover(g2,()=>`<b>${c.emoji} ${c.name} · ${k.short}</b>${fmt(m.rate)} per 100,000 residents: ${m.over.toFixed(1)} times what the densest US counties keep, past the end of the curve.`);return}
       const e=el('text',{class:`em m c${ci}`,x:X(m.x),y:y+(m.precise?5.4:4.3),'font-size':m.precise?15:12,'text-anchor':'middle',opacity:m.precise?1:.3},svg);e.textContent=c.emoji;
       hover(e,()=>`<b>${c.emoji} ${c.name} · ${k.short}</b>${fmt(m.rate)} per 100,000 residents. `+(m.side==='off_low'?'Fewer than US counties keep at any density.':m.side==='off_high'?'More than US counties keep at any density.':m.precise?`US counties keep that many at about ${rnd(m.x)} people per km².`:`The curve is too flat here to place it well (about ${rnd(m.x)}).`))});
   });
   // city buttons
   const box=document.getElementById('cities');let on=null;
   C.forEach((c,ci)=>{const bt=document.createElement('button');bt.style.setProperty('--c',`var(${c.color})`);bt.setAttribute('aria-pressed','false');
-    bt.innerHTML=`<i class="e">${c.emoji}</i><b>${c.name}</b><span class="sub">people at ${rnd(c.resident_pwd)} · shops like ${rnd(c.shops_like)}</span>`;
+    bt.innerHTML=`<i class="e">${c.emoji}</i><b>${c.name}</b><span class="sub">people at ${rnd(c.resident_pwd)} · ${c.shops_like?'shops like '+rnd(c.shops_like):'shops past every US county'}</span>`;
     bt.addEventListener('click',()=>{on=on===ci?null:ci;[...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===on)));
       svg.classList.toggle('focus',on!==null);svg.querySelectorAll('.m,.guide,.top').forEach(n=>n.classList.toggle('on',on!==null&&n.classList.contains('c'+on)))});
     box.appendChild(bt)});
@@ -245,7 +265,11 @@ fetch('density.json').then(r=>r.json()).then(D=>{
   const tb=document.getElementById('tbl');
   tb.innerHTML=`<thead><tr><th>Kind of place</th><th>One within a walk at (people per km²)</th>${C.map(c=>`<th><span class="e">${c.emoji}</span> ${c.name}</th>`).join('')}</tr></thead>`+
    '<tbody>'+ks.map(k=>`<tr><td>${k.kind}</td><td>${k.threshold&&k.threshold<B[B.length-1]?rnd(k.threshold):k.threshold?'past every county':'never'}</td>${C.map(c=>{const m=c.marks[k.kind];if(!m)return '<td class="dim">–</td>';
-     return m.side==='off_low'?'<td class="dim">below the curve</td>':m.side==='off_high'?'<td class="dim">above the curve</td>':m.precise?`<td>${rnd(m.x)}</td>`:`<td class="dim">~${rnd(m.x)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+     return m.side==='off_low'?'<td class="dim">below the curve</td>':m.side==='off_high'?(m.over?`<td>past the curve (${m.over.toFixed(1)}×)</td>`:'<td class="dim">above the curve</td>'):m.precise?`<td>${rnd(m.x)}</td>`:`<td class="dim">~${rnd(m.x)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+  if(D.bracket){const B2=D.bracket;document.getElementById('b-active').textContent=B2.census.active.toLocaleString('en-US')+' premises';
+    const f1=v=>v==null?'':v>=10?Math.round(v).toString():v.toFixed(1);
+    document.getElementById('btbl').innerHTML='<thead><tr><th>Kind of place</th><th>Barcelona (premises)</th><th>Barcelona</th><th>Densest US counties, with employees</th><th>…with sole proprietors added</th></tr></thead><tbody>'+
+      B2.rows.slice().sort((a,b)=>b.barcelona/b.employer-a.barcelona/a.employer).map(r=>`<tr><td>${r.kind}${r.note?`<span class="sub" style="display:block;color:var(--mute);font-size:13px">${r.note}</span>`:''}</td><td>${r.count.toLocaleString('en-US')}</td><td><b>${f1(r.barcelona)}</b></td><td>${f1(r.employer)}</td><td>${f1(r.with_nonemployers)}</td></tr>`).join('')+'</tbody>'}
 });
 </script>
 </body>
