@@ -1904,6 +1904,55 @@ OpenStreetMap misses many small parks, so park acres are a floor; an outline's i
 Saturday lines run the straight line times 1.3, not a real road. The frame's households are an estimate. The model
 has no rapid stop on the Peninsula, so the rule gives Newport News Park no line.
 
+## Weaving green into the city (2026-12-11, no page yet, `data/scripts/weave.py`)
+
+We asked: "How much can we weave parks into the city (greenbelts, green streets, etc) without losing critical density?"
+And: "Barcelona and Paris would be the prototypes here".
+
+- **The total doesn't change. Only where it is.** The same people on the same floors need the same ground under
+  buildings. Every acre of park inside the city is an acre the city spreads over at its edge, which would have been
+  orchard. Weaving trades green at the door against shops at the door. Only height buys both.
+- **What a resident stands on.** The model's city square holds 285 people (rule 2), so 35 m2 of city ground each: 12.6
+  of street (0.36 of the ground: a 20 m street every 100 m, downtown Norfolk's grid), 10.7 open inside the blocks and
+  11.8 under buildings (floor space 2.1 times the block's ground, so four floors cover 52% of a block). Two thirds of
+  the new city's ground is open before any park is added. The split inside the block follows from the rules; the model
+  doesn't draw it.
+- **Green in the street costs no homes.** How much of a 20 m street has to stay hard for buses, bikes, deliveries and
+  fire engines is a design choice not made yet. A third to a half planted (our guess, to be set against Barcelona's
+  green axes) is 4 to 6 m2 a resident, 12 to 18% of the city's ground.
+- **Park on ground buildings would take costs about one kind of place for each tenth of the city.** With a share g of
+  the city's ground as park, everyone's walk holds (1-g) as many people. Kinds of place a 15-minute walk keeps
+  (`density_viability.py`'s 55), four floors:
+
+  | Park woven in | People within the median walk | Kinds, edge resident (10th pct) | 25th pct | Median | Floors that hold the walk as it is | New network a resident |
+  |---|---|---|---|---|---|---|
+  | none | 29,925 | 27 | 35 | 37 | 4 | $366 |
+  | a tenth | 26,932 | 26 | 34 | 36 | 4.4 | $407 |
+  | a fifth | 23,940 | 23 | 32 | 35 | 5 | $458 |
+  | 30% | 20,948 | 21 | 29 | 34 | 5.7 | $523 |
+  | 40% | 17,955 | 18 | 27 | 31 | 6.7 | $610 |
+  | half | 14,962 | 14 | 23 | 27 | 8 | $732 |
+
+- **There's no cliff. Critical density is a ladder.** From the median resident's walk, the first to go are the barber
+  (at the threshold now), the food truck (16% woven in), the florist (23%), the electronics store and the vet (a
+  third), the laundromat (40%), the bakery (43%). The daily needs hold far longer. The edge resident keeps a
+  supermarket until 63% is park, child care and a cafe until 73%, a pharmacy until 46%, a bar until 40%. The edge
+  resident has no bakery within a walk as it is.
+- **A fifth floor buys a fifth of the city as park** (4 / 0.8 = 5), with nothing lost. Spent on shops instead, it brings
+  the hardware store and the theater company (4.5 floors' worth); the bookstore needs 5.8. At ten floors with a fifth
+  woven in, the median walk keeps 47 kinds.
+- **What the ladder doesn't show.** Lines and streets grow by the same 1/(1-g), so the new network's $366 a resident
+  becomes about $458 with a fifth woven in.
+- **Between the pieces, the model is at its limit.** Country half a mile wide within half a mile of every home is rule
+  6 already, and it's in every number above. Alexander's full mile leaves room for 12% of the four-floor city.
+- **Barcelona, by the same measure.** Its median resident has 44,432 people within a walk and keeps 47 kinds; its edge
+  resident 7,353 and 14. Unsprawled's median walk is a third less dense. In walk terms, four floors here is Barcelona
+  with a third of its ground turned to park.
+
+Limits. First order: every walk is scaled alike and the city keeps its shape. The thresholds are what US counties
+sustain per person at each density, not a forecast for one street. Barcelona's and Paris's own numbers (green a
+resident, street share, what the superblocks and green axes measured) are being read at source and aren't here yet.
+
 ## Data
 
 ```
@@ -1994,6 +2043,8 @@ FREQ=900 python3 -I reach/reach.py output/reach_u/sat_hundred.cfg.json output/re
 python3 -I reach/nature_lines.py                             # four Saturday lines: gtfs_nature/, sat_nature.cfg.json
 FREQ=900 python3 -I reach/reach.py output/reach_u/sat_nature.cfg.json output/reach_u/sat_nature15.json 4
 python3 -I reach/saturday.py                                 # data/output/saturday.json
+
+python3 -I data/scripts/weave.py   # park woven into the city against kinds a walk keeps: data/output/weave.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

@@ -1,0 +1,281 @@
+{
+ "ground_m2_a_resident": 35.1,
+ "of_which": {
+  "street": 12.6,
+  "open_inside_blocks": 10.7,
+  "under_buildings": 11.8
+ },
+ "shares_of_city_ground": {
+  "street": 0.36,
+  "open_inside_blocks": 0.3,
+  "under_buildings": 0.34
+ },
+ "far_on_blocks": 2.1,
+ "block_cover_at_four_floors": 0.52,
+ "weave": [
+  {
+   "park_share": 0,
+   "walk_people_median": 29925,
+   "kinds_four_floors": {
+    "p10": 27,
+    "p25": 35,
+    "p50": 37
+   },
+   "kinds_ten_floors": {
+    "p10": 39,
+    "p25": 47,
+    "p50": 48
+   },
+   "floors_to_hold_the_walk": 4.0,
+   "new_network_per_resident": 366
+  },
+  {
+   "park_share": 0.1,
+   "walk_people_median": 26932,
+   "kinds_four_floors": {
+    "p10": 26,
+    "p25": 34,
+    "p50": 36
+   },
+   "kinds_ten_floors": {
+    "p10": 36,
+    "p25": 47,
+    "p50": 47
+   },
+   "floors_to_hold_the_walk": 4.4,
+   "new_network_per_resident": 407
+  },
+  {
+   "park_share": 0.2,
+   "walk_people_median": 23940,
+   "kinds_four_floors": {
+    "p10": 23,
+    "p25": 32,
+    "p50": 35
+   },
+   "kinds_ten_floors": {
+    "p10": 36,
+    "p25": 44,
+    "p50": 47
+   },
+   "floors_to_hold_the_walk": 5.0,
+   "new_network_per_resident": 458
+  },
+  {
+   "park_share": 0.3,
+   "walk_people_median": 20948,
+   "kinds_four_floors": {
+    "p10": 21,
+    "p25": 29,
+    "p50": 34
+   },
+   "kinds_ten_floors": {
+    "p10": 34,
+    "p25": 43,
+    "p50": 47
+   },
+   "floors_to_hold_the_walk": 5.7,
+   "new_network_per_resident": 523
+  },
+  {
+   "park_share": 0.4,
+   "walk_people_median": 17955,
+   "kinds_four_floors": {
+    "p10": 18,
+    "p25": 27,
+    "p50": 31
+   },
+   "kinds_ten_floors": {
+    "p10": 32,
+    "p25": 38,
+    "p50": 44
+   },
+   "floors_to_hold_the_walk": 6.7,
+   "new_network_per_resident": 610
+  },
+  {
+   "park_share": 0.5,
+   "walk_people_median": 14962,
+   "kinds_four_floors": {
+    "p10": 14,
+    "p25": 23,
+    "p50": 27
+   },
+   "kinds_ten_floors": {
+    "p10": 27,
+    "p25": 36,
+    "p50": 39
+   },
+   "floors_to_hold_the_walk": 8.0,
+   "new_network_per_resident": 732
+  },
+  {
+   "park_share": 0.6,
+   "walk_people_median": 11970,
+   "kinds_four_floors": {
+    "p10": 12,
+    "p25": 18,
+    "p50": 23
+   },
+   "kinds_ten_floors": {
+    "p10": 26,
+    "p25": 34,
+    "p50": 36
+   },
+   "floors_to_hold_the_walk": 10.0,
+   "new_network_per_resident": 915
+  }
+ ],
+ "kinds_lost_in_order": [
+  {
+   "kind": "Barber",
+   "needs": 29874,
+   "lost_at_park_share": 0.0
+  },
+  {
+   "kind": "Food truck",
+   "needs": 25015,
+   "lost_at_park_share": 0.16
+  },
+  {
+   "kind": "Florist",
+   "needs": 23025,
+   "lost_at_park_share": 0.23
+  },
+  {
+   "kind": "Electronics store",
+   "needs": 19977,
+   "lost_at_park_share": 0.33
+  },
+  {
+   "kind": "Vet",
+   "needs": 19509,
+   "lost_at_park_share": 0.35
+  },
+  {
+   "kind": "Laundromat",
+   "needs": 17958,
+   "lost_at_park_share": 0.4
+  },
+  {
+   "kind": "Bakery",
+   "needs": 16926,
+   "lost_at_park_share": 0.43
+  },
+  {
+   "kind": "Gift shop",
+   "needs": 16727,
+   "lost_at_park_share": 0.44
+  },
+  {
+   "kind": "Furniture store",
+   "needs": 16143,
+   "lost_at_park_share": 0.46
+  },
+  {
+   "kind": "Arts school",
+   "needs": 16143,
+   "lost_at_park_share": 0.46
+  },
+  {
+   "kind": "Dry cleaner",
+   "needs": 13841,
+   "lost_at_park_share": 0.54
+  },
+  {
+   "kind": "Dollar store",
+   "needs": 12892,
+   "lost_at_park_share": 0.57
+  }
+ ],
+ "needs": {
+  "Supermarket": {
+   "needs": 5630,
+   "edge_resident_keeps_until": 0.63,
+   "median_keeps_until": 0.81
+  },
+  "Pharmacy": {
+   "needs": 8320,
+   "edge_resident_keeps_until": 0.46,
+   "median_keeps_until": 0.72
+  },
+  "Child care": {
+   "needs": 4188,
+   "edge_resident_keeps_until": 0.73,
+   "median_keeps_until": 0.86
+  },
+  "Cafe or snack bar": {
+   "needs": 4090,
+   "edge_resident_keeps_until": 0.73,
+   "median_keeps_until": 0.86
+  },
+  "Bar": {
+   "needs": 9255,
+   "edge_resident_keeps_until": 0.4,
+   "median_keeps_until": 0.69
+  },
+  "Bakery": {
+   "needs": 16926,
+   "edge_resident_keeps_until": -0.11,
+   "median_keeps_until": 0.43
+  },
+  "Physician's office": {
+   "needs": 1807,
+   "edge_resident_keeps_until": 0.88,
+   "median_keeps_until": 0.94
+  }
+ },
+ "next_kinds_up": [
+  {
+   "kind": "Car wash",
+   "needs": 30590,
+   "floors": 4.1
+  },
+  {
+   "kind": "Used car dealer",
+   "needs": 32073,
+   "floors": 4.3
+  },
+  {
+   "kind": "Hardware store",
+   "needs": 34029,
+   "floors": 4.5
+  },
+  {
+   "kind": "Theater company",
+   "needs": 34029,
+   "floors": 4.5
+  },
+  {
+   "kind": "Self storage",
+   "needs": 34434,
+   "floors": 4.6
+  },
+  {
+   "kind": "Musical group or artist",
+   "needs": 34844,
+   "floors": 4.7
+  },
+  {
+   "kind": "Sporting goods",
+   "needs": 36103,
+   "floors": 4.8
+  },
+  {
+   "kind": "Bookstore",
+   "needs": 43118,
+   "floors": 5.8
+  }
+ ],
+ "barcelona": {
+  "walk_people": {
+   "p10": 7353,
+   "p25": 19939,
+   "p50": 44432,
+   "p75": 79930,
+   "p90": 99839
+  },
+  "kinds_median": 47,
+  "unsprawled_is_barcelona_less": 0.33
+ }
+}
