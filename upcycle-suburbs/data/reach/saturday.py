@@ -10,7 +10,9 @@ Wild places are named parks and reserves of 1 km2 (247 acres) or more, open to t
 import json, os, sys
 R = "output/reach_u"; ACRES = 247.105
 if sys.argv[1:] == ["prep"]:
-    for k, label in (("today", "today"), ("unsprawled", "unsprawled"), ("hundred", "aim for 100")):
+    for k, label in (("today", "today"), ("unsprawled", "unsprawled"), ("hundred", "aim for 100"),
+                     ("five", "five floors, a fifth park"), ("hundred_five", "aim for 100, five floors")):   # unsprawl.py rules 8-10
+        if not os.path.exists(f"{R}/{k}.cfg.json"): continue
         c = json.load(open(f"{R}/{k}.cfg.json")); c["name"] = f"Hampton Roads, {label}, Saturday"
         c["extra_dest"] = {"beach": "raw/reach/nature/hr.json", "wild": "raw/reach/nature/hr.json"}
         c["extra_needs"] = {"beach": "sat", "wild": "sat"}; c["only_windows"] = ["sat"]
@@ -22,7 +24,11 @@ LAYOUTS = [("today", "Today, today's Saturday buses", f"{R}/sat_today.json"),
            ("unsprawled", "Unsprawled, today's Saturday buses", f"{R}/sat_unsprawled.json"),
            ("unsprawled15", "Unsprawled, every route every 15 minutes", f"{R}/sat_unsprawled15.json"),
            ("hundred15", "Aim for 100 (its own network)", f"{R}/sat_hundred15.json"),
-           ("nature15", "Aim for 100 plus the Saturday lines", f"{R}/sat_nature15.json")]   # reach/nature_lines.py
+           ("nature15", "Aim for 100 plus the Saturday lines", f"{R}/sat_nature15.json"),   # reach/nature_lines.py
+           # five floors, a fifth of the city park (unsprawl.py rules 8-10; LAYOUT=five in hundred.py and nature_lines.py)
+           ("five15", "Five floors, every route every 15 minutes", f"{R}/sat_five15.json"),
+           ("hundred15_five", "Five floors, Aim for 100 (its own network)", f"{R}/sat_hundred15_five.json"),
+           ("nature15_five", "Five floors, Aim for 100 plus the Saturday lines", f"{R}/sat_nature15_five.json")]
 def wq(pairs, q):
     """Weighted quantile of (value, weight) pairs."""
     pairs = sorted(pairs); tot = sum(w for _, w in pairs); acc = 0

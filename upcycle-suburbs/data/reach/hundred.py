@@ -36,6 +36,11 @@ From data/:
     python3 -I reach/hundred.py prep 2          # plus libraries, clinics, congregations where pass 1 left people short
     FREQ=900 python3 -I reach/reach.py output/reach_u/hundred.cfg.json output/reach_u/hundred15.json 4
     python3 -I reach/hundred.py score           # who's still short, and why
+
+LAYOUT=five runs the same four rules on the five-floor layout (unsprawl.py rules 8-10: a fifth of the city park, on
+each neighbourhood's low ground). Its parks count as parks, so rule 4 only fills what they leave. Every file it reads
+and writes carries "_five" (orig_five.json from reach/unsprawled.py prep; gtfs_hundred_five/, hundred_five.cfg.json,
+hundred15_p1_five.json, hundred15_five.json).
 """
 import csv
 import json
@@ -50,7 +55,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.normpath(os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(DATA, "scripts"))
 OUT = os.path.join(DATA, "output", "reach_u")
-FEED = os.path.join(OUT, "gtfs_hundred")
+LAYOUT = os.environ.get("LAYOUT") or "unsprawled"            # "unsprawled" (four floors) or "five"
+SUF = "" if LAYOUT == "unsprawled" else "_" + LAYOUT
+FEED = os.path.join(OUT, "gtfs_hundred" + SUF)
 AGG = 4
 WALK, CIRC = 1.34, 1.3
 PLAY_M = 10 * 60 * WALK / CIRC
@@ -78,7 +85,7 @@ def load():
     import twin
     from scipy.ndimage import label
     H, B = U.load_all()
-    new, nc, chosen, info, Jn = U.transform(H, B, k=U.FLOORS_K)
+    new, nc, chosen, info, Jn = U.transform(H, B, k=U.FLOORS_K, park_share=U.PARK_SHARE if LAYOUT == "five" else 0.0)
     f = H["f"]
     land = H["g"]["land"] >= 0.5
     water = (H["c"] == U.C["water"]) | ~land
@@ -520,8 +527,9 @@ def prep(pass_no=1):
     U, twin, H, new, nc, chosen, f, W = load()
     G = Geo(twin, f, W)
     X, Y = H["X"], H["Y"]
-    orig = json.load(open(os.path.join(OUT, "orig_unsprawled.json")))
-    D = json.load(open(os.path.join(OUT, "dest_unsprawled.json")))
+    orig = json.load(open(os.path.join(OUT, f"orig_{LAYOUT}.json")))
+    D = json.load(open(os.path.join(OUT, f"dest_{LAYOUT}.json")))
+    own = nc == U.C["park"]                                   # the city's own parks (five floors); none at four
     report = {}
 
     local, cells = local_grid(G, X, Y, orig)
@@ -533,7 +541,7 @@ def prep(pass_no=1):
     report["network"]["feeders"] = len(feed)
     report["network"]["rapid_head_s"] = RAPID["head"]
     json.dump(dict(local=[[G.ll(x, y) for x, y, _ in ln] for ln in local],
-                   rapid=[[G.ll(x, y) for x, y, _ in ln] for ln in rapid]), open(os.path.join(OUT, "hundred_lines.json"), "w"))
+                   rapid=[[G.ll(x, y) for x, y, _ in ln] for ln in rapid]), open(os.path.join(OUT, f"hundred_lines{SUF}.json"), "w"))
 
     # complete neighbourhoods: grocery and pharmacy within a 20-minute walk of every cell
     O = np.array([G.km(o["lat"], o["lon"]) for o in orig])
@@ -541,7 +549,7 @@ def prep(pass_no=1):
     kinds = ["grocery", "pharmacy"]
     short = {}
     if pass_no >= 2:
-        R = json.load(open(os.path.join(OUT, "hundred15_p1.json")))["bg"]
+        R = json.load(open(os.path.join(OUT, f"hundred15_p1{SUF}.json")))["bg"]
         byid = {o["id"]: o for o in R}
         for k in ("library", "clinic", "worship"):
             s = [byid[o["id"]][k] > RULE[k] for o in orig]
@@ -561,11 +569,13 @@ def prep(pass_no=1):
 
     # pocket parks: the 100 m squares with people more than ten minutes' walk from a park or the country
     keep = np.isin(H["c"], [U.C["military"], U.C["industrial"]])
-    wide = binary_opening((H["g"]["land"] >= 0.5) & ~keep & ~chosen, structure=U.disc(U.WIDE_R_CELLS))
+    wide = binary_opening((H["g"]["land"] >= 0.5) & ~keep & ~(chosen | own), structure=U.disc(U.WIDE_R_CELLS))
     near_country = distance_transform_edt(~wide) * twin.CELL_KM * 1000 <= PLAY_M
     parks = np.array([G.km(la, lo) for p in D["park"] for la, lo in p["pts"]])
     d, _ = cKDTree(parks).query(H["pts"])
     near_park = (d * 1000 <= PLAY_M).reshape(X.shape)
+    if own.any():
+        near_park = near_park | (np.maximum(distance_transform_edt(~own) * 100 - 50, 0) <= PLAY_M)
     lived = new > 0
     need = lived & ~(near_park | near_country)
     ii = np.flatnonzero(need.ravel())
@@ -587,14 +597,14 @@ def prep(pass_no=1):
         pp = new[sl]
         o["play"] = round(float((pp * play[sl]).sum() / pp.sum()), 4) if pp.sum() > 0 else 1.0
 
-    json.dump(orig, open(os.path.join(OUT, "orig_hundred.json"), "w"))
-    json.dump(D, open(os.path.join(OUT, "dest_hundred.json"), "w"))
-    cfg = json.load(open(os.path.join(OUT, "unsprawled.cfg.json")))
+    json.dump(orig, open(os.path.join(OUT, f"orig_hundred{SUF}.json"), "w"))
+    json.dump(D, open(os.path.join(OUT, f"dest_hundred{SUF}.json"), "w"))
+    cfg = json.load(open(os.path.join(OUT, f"{LAYOUT}.cfg.json")))
     rel = lambda q: os.path.relpath(q, DATA)
-    cfg.update(name="Hampton Roads, aim for 100", feeds={"hrt": cfg["feeds"]["hrt"], "new": rel(FEED)},
-               origins=rel(os.path.join(OUT, "orig_hundred.json")), dest=rel(os.path.join(OUT, "dest_hundred.json")))
-    json.dump(cfg, open(os.path.join(OUT, "hundred.cfg.json"), "w"))
-    json.dump(report, open(os.path.join(OUT, f"hundred_prep{pass_no}.json"), "w"), indent=1)
+    cfg.update(name="Hampton Roads, aim for 100" + SUF.replace("_", ", "), feeds={"hrt": cfg["feeds"]["hrt"], "new": rel(FEED)},
+               origins=rel(os.path.join(OUT, f"orig_hundred{SUF}.json")), dest=rel(os.path.join(OUT, f"dest_hundred{SUF}.json")))
+    json.dump(cfg, open(os.path.join(OUT, f"hundred{SUF}.cfg.json"), "w"))
+    json.dump(report, open(os.path.join(OUT, f"hundred_prep{pass_no}{SUF}.json"), "w"), indent=1)
     print(json.dumps(report, indent=1))
 
 
@@ -605,7 +615,7 @@ def fails(o):
     return f
 
 
-def score(path=os.path.join(OUT, "hundred15.json")):
+def score(path=os.path.join(OUT, f"hundred15{SUF}.json")):
     R = json.load(open(path))["bg"]
     tot = sum(o["pop"] for o in R)
     met = sum(o["pop"] * o["play"] for o in R if not fails(o)) / tot

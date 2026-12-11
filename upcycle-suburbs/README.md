@@ -1957,16 +1957,112 @@ else in the model moves: the same squares, the same 98 in 100, the same network 
   (3.4 to 5.1 planted, at a third to a half), 8.6 open inside the block, 9.4 under buildings. About 20 m2 of green at
   the door, and 453 m2 of orchard and marsh a resident within half a mile (127,506 acres over the frame's people). A
   quarter-acre lot is 1,012 m2, about 400 a person.
-- **How near the park is depends on its grain, not decided.** A two-acre park in every 4 hectares puts every home
-  within about 140 m of its centre, two minutes on foot.
-- **What "trees 0 ft from your front door" needs to be true:** a rule that every street is planted, which the model
-  doesn't have yet. And it's a tree held in common, on the street and in the block's court, not a private yard.
+- **How near the park is depends on how the parks are grouped.** Worked in the next section.
+- **What "trees 0 ft from your front door" needs to be true:** a rule that every street is planted. It's rule 10 of
+  the model now (next section). And it's a tree held in common, on the street and in the block's court, not a private
+  yard (Jason, 12-11: "Of course it's not private - we're commoning the city.").
 - **Not done:** the pages and posters still say four floors; street-smarts' downtown massing is at four (five on a
   few blocks); a fifth floor's building cost isn't worked (nor is any building cost).
 
 Limits. First order: every walk is scaled alike and the city keeps its shape. The thresholds are what US counties
 sustain per person at each density, not a forecast for one street. Barcelona's and Paris's own numbers (green a
 resident, street share, what the superblocks and green axes measured) are being read at source and aren't here yet.
+
+## Five floors, a fifth of it park: the model (2026-12-11, no page yet)
+
+Jason, 12-11: "Let's add it. Of course it's not private - we're commoning the city. Parks should be clustered,
+honestly, so should buildings." And: "we still need to do a prose pass! But after we have a rock solid model". So the
+five-floor layout is a third layout of the model now, with three rules added to `data/scripts/unsprawl.py` (rules 8 to
+10 in its docstring), and the measures are rerun on it. The pages, the posters and every file they load are unchanged:
+the new layout is written to `data/output/` only.
+
+**The rules.**
+- **8. Five floors, a fifth of the city park.** The four-floor city's 3,900 squares stay the city's ground. 780 become
+  park (7.8 km2, 1,927 acres) and their people move onto the other 3,120, at 356 a built square: the same building
+  footprints, one floor taller.
+- **9. Parks are clustered, and so are buildings.** Each kilometre square of the city gives up the fifth of its squares
+  that lie lowest against the ground around them (elevation less its mean within about 500 m), so every neighbourhood
+  has a park, the parks follow the old creek beds and swales, and the built squares stay together between them. Chosen
+  from six groupings (below) because of two earlier lines of Jason's: "the reality in the ground always supersedes any
+  kind of rigid metric" (12-08) and "hydrology should include surface water, since we're uncovering old streambeds"
+  (12-09). It's a switch (`PARK_TILE_KM`, `park_squares`), his to change. Our reading of "so should buildings", not
+  confirmed: at the model's grain it means built squares contiguous between the parks. It may also mean shops and work
+  grouped into centres, which the model still doesn't do.
+- **10. Every street is planted.** A street is 20 m wide every 100 m. A third to a half of it is trees and planting, in
+  common, and the rest stays hard for buses, bikes, deliveries and fire engines. The share is a range (`PLANTED`) until
+  it's set against a built example (Barcelona's green axes are being read at source).
+
+**How the parks were grouped** (`data/scripts/park_clusters.py`, `data/output/park_clusters.json`): the same 780
+squares of park, six ways, on the model's grid. Kinds of place a 15-minute walk keeps, for the edge resident (10th
+percentile), the lower quarter and the median:
+
+| Grouping | Kinds: edge / quarter / median | Homes within 250 m of a park | Median home to a park | The park nearest the median home |
+|---|---|---|---|---|
+| Four floors, no park | 27 / 35 / 37 | | | |
+| A hectare beside every home (every fifth square) | 27 / 35 / 37 | 98% | 50 m | 2 acres |
+| A round park every 500 m | 27 / 35 / 37 | 95% | 91 m | 10 acres |
+| A round park every kilometre | 27 / 34 / 36 | 65% | 174 m | 25 acres |
+| Each neighbourhood's lowest ground (rule 9) | 27 / 34 / 36 | 75% | 174 m | 20 acres |
+| The lowest ground anywhere | 25 / 34 / 38 | 44% | 311 m | 22 acres |
+| A few large parks, two kilometres apart | 23 / 34 / 38 | 29% | 450 m | 54 acres |
+
+Clustering is nearly free up to parks of about 25 acres. Past that the edge resident pays for it (27 kinds to 23)
+while the median gains one, and most homes are no longer near a park.
+
+**The layout** (`data/output/unsprawl_five.json`, `stats`). 164 parks, half the park ground in parks of 25 acres or
+more, the largest 62 acres (25 hectares). A quarter of homes are within 50 m of a park's edge, half within 150 m,
+three quarters within 250 m, 95% within 400 m. 25,055 people live today on squares that become park. 10,357 jobs and
+19 more food shops move off park squares to the nearest built square. A resident's 35.1 m2 of city: 7.0 park, 10.1
+street (3.4 to 5.1 planted), 8.6 open inside the block, 9.4 under buildings (52% of the block, as at four floors).
+
+**The measures rerun, four floors against five with parks.**
+
+| Measure | Four floors | Five floors, a fifth park |
+|---|---|---|
+| Kinds of place within a walk: edge / quarter / median (`density_viability.py`) | 27 / 35 / 37 | 27 / 34 / 36 |
+| A park or the country within a ten-minute walk | 91.8% | 98.9% |
+| Every need, today's buses (`reach/unsprawled.py`, `data/output/needs_five.json`) | 26.6 in 100 | 29.6 |
+| Every need, every route every 15 minutes | 49.7 in 100 | 54.9 |
+| Every need, Aim for 100 (`LAYOUT=five reach/hundred.py`) | 98.50 in 100 | 98.51 |
+| Short of a need off the bases, Aim for 100 | 855 people | 712 |
+| Pocket parks Aim for 100 has to add | 72 | 48 |
+| Jobs within 45 minutes, median resident, Aim for 100 | 124,637 | 117,930 |
+| The new network: local km / rapid km / stops | 352 / 164 / 633 | 340 / 174 / 604 |
+| The new network a year (`reach/network_cost.py`) | $417 million, $366 a resident | $411 million, $361 |
+| With today's routes every 15 minutes | $732 million, $643 a resident | $727 million, $638 |
+| Saturday, a beach within the hour, Aim for 100 (`reach/saturday.py`) | 98.1% | 97.6% |
+| Saturday, a wild place within the hour, with the four Saturday lines | 81.8% | 82.1% |
+| Wild acres within the hour with the lines, median / mean resident | 4,328 / 13,792 | 1,413 / 12,872 |
+| People who move (`unsprawl_moves.py five`, `data/output/moves_five.json`) | 995,189 | 1,018,687 |
+| Median move | 4.8 km | 4.6 km |
+| Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 65.9% | 67.1% |
+
+What moved and why:
+- **The park need is nearly closed by the layout itself:** 92 in 100 had a park or the country within ten minutes'
+  walk, now 99. That lifts "every need" on today's routes run every 15 minutes from 50 in 100 to 55 before any new
+  network, and Aim for 100 adds 48 pocket parks, not 72.
+- **Kinds within a walk:** the median resident loses one kind, the barber, which sat on the threshold (51% of
+  residents had one within a walk, now 50%). The edge resident loses none.
+- **The network costs the same** (1% less), because the city's ground is the same. `weave.py`'s rise of 1/(1-g) is for
+  park woven in at fixed floors, where the city spreads.
+- **The median resident's wild acres on a Saturday fall from 4,328 to 1,413** though the mean barely moves. The rapid
+  lines are drawn from the people's own centres, they came out a little differently, and fewer people are within the
+  hour of Back Bay (24% and 20% of residents for its two pieces, against 29% and 24%). That median sits on a knife
+  edge: it's the acreage of whichever big place half the people can just reach. Quote the shares, not the median.
+- **23,500 more people move,** the ones living on squares that become park. Moves are no longer.
+
+**Checked that four floors didn't move:** `data/output/unsprawl.json` came out byte-identical; the served
+`unsprawl-hr/unsprawl.json` decodes to the same grids and stats (its gzip timestamps differ, so the committed file was
+kept); `unsprawl-hr/needs.json`, `density/density.json` and the four-floor router inputs came out identical.
+
+**Not rerun on five floors yet:**
+- **Norfolk's ground, kind by kind** (`unsprawl_ledger.py`): it needs a park kind in the ledger and in the figure.
+- **The money loop and the climate fund** (`unsprawl_flows.py`): homes on park squares need a rule. Ours would be the
+  same swap as on ground given back. Jason's to confirm.
+- **Ten floors** has no park rule; **the downtown massing** (street-smarts) is at four floors.
+- **Building cost.** A fifth floor usually means an elevator, which is why Jason held four ("that's why I was trying to
+  hold 4 floors. But building costs are a different game."). No building cost is worked anywhere in the model.
+- **Centres.** Shops and work still land square by square, not in centres.
 
 ## Data
 
@@ -2060,6 +2156,17 @@ FREQ=900 python3 -I reach/reach.py output/reach_u/sat_nature.cfg.json output/rea
 python3 -I reach/saturday.py                                 # data/output/saturday.json
 
 python3 -I data/scripts/weave.py   # park woven into the city against kinds a walk keeps: data/output/weave.json
+# five floors, a fifth of it park (unsprawl.py rules 8-10). unsprawl.py writes data/output/unsprawl_five.json; then, from data/:
+python3 scripts/park_clusters.py                             # six ways to group the parks: output/park_clusters.json
+python3 -I scripts/density_viability.py                      # kinds a walk keeps, now with the "five" layout
+python3 -I reach/unsprawled.py prep                          # also writes five.cfg.json and its inputs
+python3 -I reach/reach.py output/reach_u/five.cfg.json output/reach_u/five.json 4      # and FREQ=900 ... five15.json
+LAYOUT=five python3 -I reach/hundred.py prep 1               # Aim for 100 on it; then the router, prep 2, the router, as above,
+                                                             #   with hundred_five.cfg.json -> hundred15_p1_five.json, hundred15_five.json
+python3 -I reach/unsprawled.py score                         # also writes output/needs_five.json
+python3 -I reach/network_cost.py                             # the network's yearly cost, both layouts: output/network_cost.json
+LAYOUT=five python3 -I reach/nature_lines.py                 # Saturday lines on it; saturday.py prep and the sat_*_five router runs
+python3 scripts/unsprawl_moves.py five                       # who moves where: output/moves_five.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
