@@ -2923,6 +2923,189 @@ it is today, reroutes the six, and scores them; it is not run.
 python3 scripts/veto.py        # output/veto_five.json
 ```
 
+## The seven cities' parcels on the model's ground (2026-12-11, no page yet, `data/scripts/fetch_parcels_region.py`, `data/scripts/parcels_region.py`)
+
+Jason, 12-11: "we should also pull real estate data from the other cities. It might reveal some things." Until now only
+Norfolk's assessor was in the model; the regional fund's land and home values for the other six cities were Norfolk's,
+scaled by ACS owner values and FHFA county land shares.
+
+**Source.** The Hampton Roads Planning District Commission's "Hampton Roads Regional Parcels"
+(`geo.hrsd.com/hrgeo/rest/services/regionalgis/HRGeo_Parcels_Public/MapServer/0`), which it assembles from each
+locality's own map service. Its catalogue entry, read 12-11: "For planning and research purposes only", and "not all
+localities share all fields publicly and so more detailed assessment data must still be obtained from the locality";
+last update February 2026. It carries assessed land, improvement and total values for Virginia Beach, Chesapeake,
+Norfolk, Newport News and Portsmouth, and parcels without values for Hampton and Suffolk. Virginia Beach's
+28,226 condominium units come with a land value and no building value, so their values are taken from the
+city's catalogued Property Sales table (data.virginiabeach.gov), which repeats the current assessment on every sale row
+(28,206 units found; $12.02B). That table's terms ask for this notice: "The data made available
+here has been modified for use from its original source, which is the City of Virginia Beach. Neither the City of
+Virginia Beach nor the Office of the Chief Data Officer (CDO) makes any claims as to the completeness, timeliness,
+accuracy or content of any data contained in this application; makes any representation of any kind, including, but
+not limited to, warranty of the accuracy or fitness for a particular use; nor are any such warranties to be implied or
+inferred with respect to the information or data furnished herein. The data is subject to change as modifications and
+updates are complete. It is understood that the information contained in the web feed is being used at one's own risk."
+
+**What is kept.** Per parcel: a centroid, its area, its assessed values, year built, zoning, and two things reduced
+from personal fields as they are read: the owner's name to a type (public, institution, bank, nonprofit, company,
+trust, individual) and the owner's mailing address to where it is (the parcel itself, the same city, another of the
+seven, elsewhere in Virginia, another state). Owner names and addresses are never written. The raw files stay out of
+the repository (`data/raw/` is ignored).
+
+**Method.** Each parcel is placed whole, by its centroid, on the five-floor layout (rule 12): the new city (with its
+parks), ground given back (orchard and marsh), ground the model leaves alone, or outside the frame; and by what its
+square is today (homes ground = residential or mixed squares, shops ground = commercial squares).
+
+| | Parcels | In the frame | Assessed land | Assessed total | Land's share |
+|---|---|---|---|---|---|
+| Virginia Beach | 156,742 | 142,171 | $37.51B | $98.18B | 38% |
+| Chesapeake | 92,498 | 58,461 | $16.73B | $47.74B | 35% |
+| Norfolk | 67,349 | 67,348 | $11.23B | $35.39B | 32% |
+| Newport News | 54,440 | 15,146 | $6.71B | $39.73B | 17% |
+| Portsmouth | 36,616 | 36,615 | $4.09B | $15.61B | 26% |
+| Hampton | 51,802 | 44,053 | not shared | not shared | |
+| Suffolk | 45,301 | 7,876 | not shared | not shared | |
+
+**The check.** Norfolk is in both sources. The new city's land, every use: $0.98B here against $1.07B from Norfolk's own roll.
+Homes given back: $21.68B on homes ground here against $19.53B for homes by use. Homes ground also holds the churches,
+schools and corner shops on those squares, so homes by use are 0.901 of it; that ratio is applied to the other cities below.
+
+### What it shows
+
+**1. The fund's total held; its parts did not.** The measured values put through the fund's own formula:
+
+| | New city's land, measured | Estimate | Swaps for homes given back, measured | Estimate | Uses, measured | Estimate |
+|---|---|---|---|---|---|---|
+| Virginia Beach | $1.82B | $6.76B | $20.60B | $18.39B | $22.42B | $25.15B |
+| Chesapeake | $0.60B | $0.29B | $6.66B | $6.26B | $7.27B | $6.55B |
+| Norfolk (by use) | $1.07B | $1.07B | $7.49B | $7.49B | $8.56B | $8.56B |
+| Newport News | $0.07B | $0.02B | $1.64B | $1.30B | $1.71B | $1.32B |
+| Portsmouth | $0.25B | $0.16B | $3.45B | $2.69B | $3.70B | $2.85B |
+| Hampton (estimate stands) | $0.31B | $0.31B | $3.12B | $3.12B | $3.43B | $3.43B |
+| Suffolk (estimate stands) | $0.00B | $0.00B | $0.82B | $0.82B | $0.82B | $0.82B |
+| All seven | | | | | $47.91B | $48.69B |
+
+The charge a household a year would be $6,432 against $6,537. Two errors in the estimate nearly
+cancel. It put Virginia Beach's new-city land at $6.76B; it is $1.82B. The formula assumed land stays in
+proportion to the people who stay, and the people who stay are on the ground that holds the least land value a
+person (in Norfolk, where both are measured, the same formula would have doubled the figure). And it put homes'
+values too low in every city measured: Portsmouth's swaps are $3.45B against $2.69B.
+`unsprawl_flows.py` still runs on the estimates; wiring these in is the next step, and it moves the fund's split by
+city (and so the "No one city" table), not its size.
+
+**2. The fund swaps homes only, and there are shops on the ground given back.**
+
+| Ground given back, assessed total | On homes ground | On shops ground |
+|---|---|---|
+| Virginia Beach | $59.72B | $3.61B |
+| Chesapeake | $19.30B | $1.01B |
+| Norfolk | $21.68B | $1.31B |
+| Newport News | $4.75B | $0.44B |
+| Portsmouth | $9.97B | $0.36B |
+
+$6.72B of shopping centres, offices and the like sits on squares the model gives back, in the five
+cities that share values. Nothing in the fund buys or swaps it. Whether it should is Jason's call.
+
+**3. The ground below the 2100 line is not priced as if the sea were coming.** Assessed land a square metre:
+
+| | Below the 2100 line | The rest of the ground given back | The new city's ground | Assessed total below the line |
+|---|---|---|---|---|
+| Virginia Beach | $195 | $181 | $169 | $6.68B |
+| Chesapeake | $75 | $106 | $127 | $1.29B |
+| Norfolk | $135 | $116 | $180 | $4.02B |
+| Newport News | $45 | $62 | $62 | $0.07B |
+| Portsmouth | $71 | $75 | $109 | $0.80B |
+
+$12.86B of assessed property stands on squares the model turns to marsh. In Virginia Beach and Norfolk that
+ground is assessed above the rest of the ground given back, by the median parcel as well as by the totals (medians:
+$207 against $194 a square metre in Virginia Beach, $155 against $122 in Norfolk): the water is still a premium, not a
+risk. In Chesapeake, Newport News and Portsmouth it is assessed below. How the new city's ground compares depends on
+the measure: by totals (all the land value over all the area, which large lots dominate) it is the dearest of the
+three in Norfolk and the cheapest in Virginia Beach; by the median parcel it is the dearest in Virginia Beach ($262)
+and second in Norfolk ($147).
+
+**4. Households hold the ground given back; companies and public bodies hold the new city's.** Share of assessed
+value by owner type (Suffolk by area; Chesapeake and Hampton share no owner field):
+
+| | Given back: individuals and trusts | Companies | Public | New city: individuals and trusts | Companies | Public |
+|---|---|---|---|---|---|---|
+| Virginia Beach | 78% | 19% | 2% | 45% | 49% | 5% |
+| Norfolk | 67% | 24% | 7% | 29% | 44% | 21% |
+| Newport News | 42% | 47% | 10% | 68% | 19% | 10% |
+| Portsmouth | 66% | 16% | 16% | 39% | 49% | 8% |
+| Suffolk | 62% | 34% | 2% | 54% | 46% | 0% |
+
+So the swaps go mostly to households and the land purchase mostly to companies. Newport News runs the other way;
+the frame holds only its southern end. The rest of each row is nonprofits and institutions.
+
+**5. The public's head start on the new city's ground is small.** Public bodies already hold this share of the new
+city's parcel ground: Virginia Beach 5%, Norfolk 16%, Newport News 10%, Portsmouth 8%.
+
+**6. Most house lots' owners get their mail at the house.** Parcels on homes ground, by where the owner's mail goes:
+
+| | The parcel itself | Elsewhere in the same city | Another of the seven | Elsewhere in Virginia | Another state |
+|---|---|---|---|---|---|
+| Virginia Beach | 81% | 12% | 2% | 2% | 4% |
+| Chesapeake | 73% | 14% | 7% | 1% | 4% |
+| Newport News | 58% | 20% | 11% | 6% | 4% |
+| Portsmouth | 72% | 15% | 13% | 0% | 0% |
+| Suffolk | 57% | 28% | 9% | 2% | 4% |
+
+Portsmouth leaves the mailing state blank on most parcels, so its last two columns read low. A post-office box in
+the same city counts as "elsewhere in the same city". Norfolk and Hampton share no mailing field.
+
+**7. How concentrated.** Share of privately held assessed value held by the largest owners (counted by name as
+read, never written):
+
+| | Owners | Largest owner | Largest 10 | Largest 100 | Largest 1,000 |
+|---|---|---|---|---|---|
+| Virginia Beach | 118,365 | 0.3% | 1.9% | 8.5% | 21.5% |
+| Norfolk | 54,112 | 0.9% | 5.0% | 16.6% | 33.2% |
+| Newport News | 46,921 | 21.2% | 31.1% | 42.2% | 56.4% |
+| Portsmouth | 31,291 | 4.6% | 9.3% | 18.4% | 31.7% |
+
+Virginia Beach's property is the most widely held of the four and Newport News's the least: one owner holds a fifth
+of it.
+
+**8. House lots.** Built-on parcels of house-lot size (150 square metres to 2 acres) on homes ground:
+
+| | Lots | Median, acres | Mean | A quarter acre or more | Under an eighth |
+|---|---|---|---|---|---|
+| Virginia Beach | 110,975 | 0.19 | 0.25 | 32% | 25% |
+| Chesapeake | 43,281 | 0.23 | 0.27 | 45% | 20% |
+| Norfolk | 54,199 | 0.17 | 0.20 | 18% | 29% |
+| Newport News | 11,909 | 0.16 | 0.19 | 20% | 40% |
+| Portsmouth | 29,592 | 0.19 | 0.23 | 31% | 22% |
+| Hampton (every parcel; no values to tell built from vacant) | 37,187 | 0.20 | 0.24 | 30% | 15% |
+| Suffolk (every parcel; no values to tell built from vacant) | 4,871 | 0.24 | 0.29 | 45% | 20% |
+| Virginia Beach, R zones only | 90,086 | 0.23 | 0.30 | 42% | 10% |
+
+The fight poster's quarter acre is the lot in Chesapeake, Suffolk and Virginia Beach's single-family zones, and a
+sixth of an acre in Norfolk and Newport News. It is the lot, not the lawn: the house and drive come out of it.
+
+**Owner types, corrected.** `fetch_flows.owner_type` was built on Norfolk's roll and types an owner written "US
+...", a housing authority's initials or a hospital as an individual. `fetch_parcels_region.kind_of` looks for public
+bodies and institutions first; it was checked on each city's largest holdings by type, by generic probe and by the
+shape of the name with its letters masked, never by reading a name. On Norfolk's own roll the correction moves 1,294
+of 72,471 accounts and $9.51B of $43.13B, nearly all of it public property; among homes it moves 43 accounts and
+$0.17B of $23.19B, and 1,004 of 28,436 apartment units (individuals 5.4% to 2.7%). So the money model's Norfolk
+figures, which use homes only, move by under 1%; it still uses the old typing.
+
+**Limits.**
+- A parcel counts whole on the square its centroid falls in.
+- The regional layer is a February to March 2026 snapshot; Virginia Beach's condominium values are the city's current
+  ones, which are later.
+- No use code: homes are told by the ground they stand on, calibrated on Norfolk.
+- Assessed values are the assessors', not sale prices.
+- Hampton and Suffolk share no values with the regional layer. Each has a city service that does, with terms that
+  are not clear, so neither has been fetched. These two are a research agent's reading, not re-read here: Hampton's
+  viewer calls its data proprietary (seen only in a search result), and Suffolk's is an undocumented feed for its
+  assessor's site, whose vendor forbids automated collection on the site itself. Chesapeake publishes land-book
+  spreadsheets (contents not yet read); its server was down for an upgrade on 12-11.
+- The regional transport body's 2023 land-use layer could give every parcel a use; not yet used.
+
+    python3 scripts/fetch_parcels_region.py && python3 scripts/parcels_region.py
+
+
 ## Data
 
 ```
@@ -3035,6 +3218,8 @@ python3 scripts/height_gradient.py                           # output/height_gra
 python3 scripts/unsprawl_power.py                            # by city, and each city keeping its own people: output/power_five.json
 python3 reach/rail_cost.py                                   # the rapid lines read as light rail: output/rail_five.json
 python3 scripts/veto.py                                      # no one city: what each holds, one city out at a time: output/veto_five.json
+python3 scripts/fetch_parcels_region.py                     # the seven cities' parcels (raw/parcels_region/, not committed)
+python3 scripts/parcels_region.py                           # ...placed on the model's ground: output/parcels_region.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
