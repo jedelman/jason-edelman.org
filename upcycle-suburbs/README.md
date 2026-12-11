@@ -1717,6 +1717,58 @@ emoji sits in the right margin with the factor over the densest band. Rerun: `py
   greater than that of population density." That fits the bands here: little change across most US urban areas, a
   jump only in the few densest, where the shops are dense too.
 
+## Safer in a crowd: robberies per shop (2026-12-11, no page yet, `data/scripts/robbery_per_shop.py`)
+
+We asked: "our measure should be robberies per shop - so shopkeepers can rest assured they're safer in a crowd."
+
+**What robbery is.** It's a violent crime, not a property crime: taking something by force or the threat of force,
+from a person. Burglary and larceny are the property crimes. Norfolk's police split robbery four ways. From January
+2022 to December 2026 (4.9 years) there were 1,035: 684 of individuals (muggings), 245 of businesses, 77 carjackings
+and 29 home invasions. The business robberies are the ones to count per shop.
+
+**Method.** Each incident is placed at its hundred block: the mean of the assessor's parcels on that block face.
+858 of 1,035 place (217 of the 245 business robberies). The rest have no street, or a block number that's used on
+both sides of a split street with no direction given (Little Creek, Ocean View, Military). Each business robbery
+goes to the nearest storefront within 250 m. A storefront's crowd is the number of storefronts within 400 m. Two
+storefront counts that fail in different ways:
+- **The assessor's storefront parcels** (1,250: retail, restaurants, banks, pharmacies, gas, convenience). A shopping
+  centre is one parcel, so the crowd undercounts strip malls.
+- **OpenStreetMap's shops** (953 in Norfolk). Better mapped where people walk, so the crowd may be overcounted there.
+
+**Business robberies per 100 storefronts a year:**
+
+| Storefronts within 400 m | Assessor | OpenStreetMap | Leaving out convenience and gas (assessor / OSM) |
+|---|---|---|---|
+| 1–4, a shop on its own | 4.8 | 9.7 | 5.3 / 9.0 |
+| 5–14 | 3.2 | 4.4 | 2.8 / 3.4 |
+| 15–39 | 3.6 | 3.8 | 2.8 / 3.8 |
+| 40 or more | 2.8 | 1.5 | 2.4 / 1.4 |
+
+- **A shop on its own is robbed most, and a shop in a crowd least,** by both counts: 1.7 times as often by the
+  assessor's count, 6.7 times by OpenStreetMap's. It holds with convenience stores and gas stations left out. The
+  middle is flat; the difference is at the ends.
+- **The size of the gap isn't settled.** The lone-shop band is small (about 100 storefronts, 24 to 57 robberies),
+  and the two counts disagree by a factor of four on how big the gap is. Both agree on its direction.
+- **Convenience stores and gas stations** are 8% of storefront parcels and take 23% of the business robberies placed
+  (49 of 215): 9.5 per 100 a year against 2.9 for every other storefront (OpenStreetMap: 10.3 against 3.7).
+- **A few addresses carry it.** The 217 business robberies fall on 102 block faces; the 10 most robbed hold 30%.
+  60% are on a block face with a convenience store or gas station, and those are 20% of storefront block faces.
+  Criminologists call these risky facilities (Eck and Clarke; not yet read at source).
+- **Ghent:** 12 business robberies since 2022. Five are on the block faces of its two 7-Elevens (1100 Colonial Av,
+  1200 Redgate Av), four more on 1700 Colley Av, whose block has a convenience market by the assessor's class. Nine of
+  twelve, on blocks with a convenience store.
+
+**Muggings per resident** (robberies of individuals within 800 m, per 10,000 residents a year, by residents per km²
+within 800 m, bases left out): 4.8 below 1,500; 4.6 at 1,500–2,500; 5.7 at 2,500–3,500; 4.8 at 3,500–5,000; 0.2
+above 5,000. No rise with density. The densest band is Ghent and West Ghent, which are also among Norfolk's richest
+neighbourhoods, so the 0.2 says nothing about density on its own. Residents are a stand-in: the right denominator for
+muggings is people on the street, and nobody counts them.
+
+**Limits.** Placement is to the block, up to about 100 m off. Robberies reported to the police only. Five years in
+one city. Lone shops sit mostly on highways and stay open late; that's part of what car-built sprawl builds, but it
+means this doesn't separate the crowd from the kind of shop or its hours. Browning and others (2010) found violence
+falls past a density threshold while robbery keeps rising; we have read only the press release.
+
 ## Data
 
 ```
@@ -1792,6 +1844,9 @@ for k in today unsprawled; do python3 -I reach/reach.py output/reach_u/$k.cfg.js
   FREQ=900 python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/${k}15.json 4; done   # ~15 min
 python3 -I reach/unsprawled.py score      # -> unsprawl-hr/needs.json
 pip install pot; python3 scripts/unsprawl_moves.py   # who moves where, what the ground becomes -> unsprawl-hr/moves.json
+curl -G https://data.norfolk.gov/resource/r7bn-2egr.json --data-urlencode "\$where=starts_with(offense, 'ROBBERY')" \
+     --data-urlencode '$limit=50000' -o data/raw/norfolk_police/robberies.json   # Norfolk police robbery reports
+(cd data/scripts && python3 robbery_per_shop.py)  # robberies per storefront by crowd: data/output/robbery_per_shop.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
