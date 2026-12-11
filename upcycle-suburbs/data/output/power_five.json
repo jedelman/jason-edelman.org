@@ -406,53 +406,53 @@
    "city_km2_its_own_people_need": 0.0
   }
  },
- "money_region_layout": {
+ "money_model_layout": {
   "by_city": {
    "Chesapeake": {
     "frame_households": 60219,
     "homes_given_back": 58768,
     "given_back_value": 16339083072,
-    "swaps": 6263270978,
-    "new_city_land": 258250928,
+    "swaps": 6263106262,
+    "new_city_land": 287643296,
     "given_back_share": 0.976
    },
    "Hampton": {
     "frame_households": 47751,
     "homes_given_back": 44581,
     "given_back_value": 8107238648,
-    "swaps": 3116577367,
-    "new_city_land": 280819009,
+    "swaps": 3116452415,
+    "new_city_land": 312779923,
     "given_back_share": 0.934
    },
    "Newport News": {
     "frame_households": 17813,
     "homes_given_back": 17578,
     "given_back_value": 3387453130,
-    "swaps": 1301601306,
-    "new_city_land": 20117964,
+    "swaps": 1301552038,
+    "new_city_land": 22407654,
     "given_back_share": 0.987
    },
    "Norfolk": {
     "frame_households": 94457,
-    "homes_given_back": 72743,
-    "given_back_value": 19039364800,
-    "swaps": 7300810686,
-    "new_city_land": 1297731000,
+    "homes_given_back": 74652,
+    "given_back_value": 19532187400,
+    "swaps": 7489593511,
+    "new_city_land": 1071892700,
     "given_back_share": 0.85
    },
    "Portsmouth": {
     "frame_households": 39678,
     "homes_given_back": 38055,
     "given_back_value": 6988029198,
-    "swaps": 2686118952,
-    "new_city_land": 144726153,
+    "swaps": 2686012292,
+    "new_city_land": 161197902,
     "given_back_share": 0.959
    },
    "Suffolk": {
     "frame_households": 8169,
     "homes_given_back": 8169,
     "given_back_value": 2149329374,
-    "swaps": 824154738,
+    "swaps": 824131841,
     "new_city_land": 0,
     "given_back_share": 1.0
    },
@@ -460,18 +460,18 @@
     "frame_households": 174046,
     "homes_given_back": 147946,
     "given_back_value": 48014386182,
-    "swaps": 18391220742,
-    "new_city_land": 6070467003,
+    "swaps": 18390806081,
+    "new_city_land": 6761366361,
     "given_back_share": 0.85
    }
   },
   "fund": {
-   "new_city_land": 8072112056,
-   "swaps": 39883754767,
-   "total": 47955866824,
-   "charge_a_household_a_year": 6439,
+   "new_city_land": 8617287835,
+   "swaps": 40071654438,
+   "total": 48688942273,
+   "charge_a_household_a_year": 6537,
    "households_on_trust_ground_after": 437304,
-   "share_of_what_the_market_would_take": 0.742
+   "share_of_what_the_market_would_take": 0.741
   },
   "note": "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's county land shares. Present values at the public's real rate, swaps evenly over the term."
  },
@@ -479,41 +479,41 @@
   "present_value_a_household_or_unit": {
    "renter": {
     "market": 0.0,
-    "buyout": -54253.68509413363,
-    "trust": 107021.47193822343
+    "buyout": -55979.84889801777,
+    "trust": 106942.77388668529
    },
    "owner_given_back": {
-    "market": -70448.57007459935,
-    "buyout": -54253.68509413363,
-    "trust": 33108.701541493596
+    "market": -70831.17113218755,
+    "buyout": -55979.84889801777,
+    "trust": 33030.00348995546
    },
    "owner_new_city": {
-    "market": 308903.44677834405,
-    "buyout": 254649.76168421042,
-    "trust": 33108.701541493596
+    "market": 289237.60725173913,
+    "buyout": 233257.75835372135,
+    "trust": 33030.00348995546
    },
    "landlord_given_back_unit": {
-    "market": -70448.57007459935,
+    "market": -70831.17113218755,
     "buyout": 0.0,
     "trust": -73912.77039672983
    },
    "landlord_new_city_unit": {
-    "market": 308903.44677834405,
-    "buyout": 308903.44677834405,
+    "market": 289237.60725173913,
+    "buyout": 289237.60725173913,
     "trust": -73912.77039672983
    }
   },
   "entities_share_of_rental_value": {
-   "city": 0.3829921065555459,
-   "given_back": 0.18133516723204968
+   "city": 0.4511730514570063,
+   "given_back": 0.1752332204226138
   },
   "rental_units_on_ground_given_back": {
-   "small_landlords_2_4": 0.8355399585260808,
-   "entity_apartments": 0.671334431630972
+   "small_landlords_2_4": 0.8673000791765637,
+   "entity_apartments": 0.6745032185838231
   },
-  "homes_on_new_city_ground": 14777,
-  "homes_given_back": 72743,
-  "to_new_city_ground_under_the_market": 9175805037,
-  "note": "unsprawl_flows.py, LAYOUT=five: Norfolk's assessor, the region layout"
+  "homes_on_new_city_ground": 12868,
+  "homes_given_back": 74652,
+  "to_new_city_ground_under_the_market": 8333229218,
+  "note": "unsprawl_flows.py, LAYOUT=five: Norfolk's assessor, the model's layout"
  }
 }

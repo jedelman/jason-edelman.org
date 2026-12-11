@@ -1,0 +1,410 @@
+{
+ "lines": [
+  {
+   "route": "rapid23",
+   "ends": [
+    "HNorfolk_Amtrak",
+    "HNewport_News"
+   ],
+   "cities": [
+    "Norfolk",
+    "Newport News"
+   ],
+   "km": 36.8,
+   "on_crossings_km": 8.5,
+   "stops": 15,
+   "crossings": [
+    "X12_26",
+    "X6_11"
+   ]
+  },
+  {
+   "route": "rapid0",
+   "ends": [
+    "R39",
+    "HORF"
+   ],
+   "cities": [
+    "Virginia Beach",
+    "Norfolk"
+   ],
+   "km": 24.8,
+   "on_crossings_km": 0.0,
+   "stops": 12,
+   "crossings": []
+  },
+  {
+   "route": "rapid1",
+   "ends": [
+    "R18",
+    "HORF"
+   ],
+   "cities": [
+    "Virginia Beach",
+    "Norfolk"
+   ],
+   "km": 20.6,
+   "on_crossings_km": 0.0,
+   "stops": 5,
+   "crossings": []
+  },
+  {
+   "route": "rapid2",
+   "ends": [
+    "R28",
+    "HORF"
+   ],
+   "cities": [
+    "Virginia Beach",
+    "Norfolk"
+   ],
+   "km": 19.4,
+   "on_crossings_km": 0.0,
+   "stops": 7,
+   "crossings": []
+  },
+  {
+   "route": "rapid3",
+   "ends": [
+    "R11",
+    "HNorfolk_Amtrak"
+   ],
+   "cities": [
+    "Suffolk",
+    "Norfolk"
+   ],
+   "km": 16.4,
+   "on_crossings_km": 0.8,
+   "stops": 8,
+   "crossings": [
+    "X12_26"
+   ]
+  },
+  {
+   "route": "rapid4",
+   "ends": [
+    "R36",
+    "HNorfolk_Amtrak"
+   ],
+   "cities": [
+    "Virginia Beach",
+    "Norfolk"
+   ],
+   "km": 14.9,
+   "on_crossings_km": 0.0,
+   "stops": 4,
+   "crossings": []
+  },
+  {
+   "route": "rapid5",
+   "ends": [
+    "R40",
+    "HNorfolk_Amtrak"
+   ],
+   "cities": [
+    "Chesapeake",
+    "Norfolk"
+   ],
+   "km": 13.6,
+   "on_crossings_km": 0.0,
+   "stops": 5,
+   "crossings": []
+  },
+  {
+   "route": "rapid22",
+   "ends": [
+    "HHampton_Greyhound_Station",
+    "HNewport_News"
+   ],
+   "cities": [
+    "Hampton",
+    "Newport News"
+   ],
+   "km": 13.1,
+   "on_crossings_km": 0.0,
+   "stops": 5,
+   "crossings": []
+  },
+  {
+   "route": "rapid6",
+   "ends": [
+    "R7",
+    "HNorfolk_bus_station"
+   ],
+   "cities": [
+    "Norfolk",
+    "Norfolk"
+   ],
+   "km": 11.3,
+   "on_crossings_km": 0.4,
+   "stops": 9,
+   "crossings": [
+    "X7_8"
+   ]
+  },
+  {
+   "route": "rapid21",
+   "ends": [
+    "HORF",
+    "HNorfolk_Amtrak"
+   ],
+   "cities": [
+    "Norfolk",
+    "Norfolk"
+   ],
+   "km": 10.5,
+   "on_crossings_km": 0.0,
+   "stops": 4,
+   "crossings": []
+  },
+  {
+   "route": "rapid7",
+   "ends": [
+    "R21",
+    "HORF"
+   ],
+   "cities": [
+    "Virginia Beach",
+    "Norfolk"
+   ],
+   "km": 9.8,
+   "on_crossings_km": 0.0,
+   "stops": 5,
+   "crossings": []
+  },
+  {
+   "route": "rapid8",
+   "ends": [
+    "R38",
+    "HNorfolk_Amtrak"
+   ],
+   "cities": [
+    "Chesapeake",
+    "Norfolk"
+   ],
+   "km": 9.8,
+   "on_crossings_km": 0.0,
+   "stops": 2,
+   "crossings": []
+  },
+  {
+   "route": "rapid10",
+   "ends": [
+    "R33",
+    "HNorfolk_Amtrak"
+   ],
+   "cities": [
+    "Chesapeake",
+    "Norfolk"
+   ],
+   "km": 7.2,
+   "on_crossings_km": 0.0,
+   "stops": 3,
+   "crossings": []
+  },
+  {
+   "route": "rapid11",
+   "ends": [
+    "R6",
+    "HNewport_News"
+   ],
+   "cities": [
+    "Newport News",
+    "Newport News"
+   ],
+   "km": 6.5,
+   "on_crossings_km": 0.0,
+   "stops": 4,
+   "crossings": []
+  },
+  {
+   "route": "rapid13",
+   "ends": [
+    "R0",
+    "HNewport_News"
+   ],
+   "cities": [
+    "Hampton",
+    "Newport News"
+   ],
+   "km": 6.1,
+   "on_crossings_km": 0.0,
+   "stops": 2,
+   "crossings": []
+  },
+  {
+   "route": "rapid12",
+   "ends": [
+    "R2",
+    "HHampton_Greyhound_Station"
+   ],
+   "cities": [
+    "Hampton",
+    "Hampton"
+   ],
+   "km": 5.6,
+   "on_crossings_km": 0.0,
+   "stops": 4,
+   "crossings": []
+  },
+  {
+   "route": "rapid14",
+   "ends": [
+    "R1",
+    "HHampton_Greyhound_Station"
+   ],
+   "cities": [
+    "Hampton",
+    "Hampton"
+   ],
+   "km": 5.4,
+   "on_crossings_km": 0.0,
+   "stops": 3,
+   "crossings": []
+  },
+  {
+   "route": "rapid15",
+   "ends": [
+    "R10",
+    "HORF"
+   ],
+   "cities": [
+    "Norfolk",
+    "Norfolk"
+   ],
+   "km": 3.3,
+   "on_crossings_km": 0.0,
+   "stops": 2,
+   "crossings": []
+  },
+  {
+   "route": "rapid20",
+   "ends": [
+    "HNorfolk_Amtrak",
+    "HNorfolk_bus_station"
+   ],
+   "cities": [
+    "Norfolk",
+    "Norfolk"
+   ],
+   "km": 2.5,
+   "on_crossings_km": 0.0,
+   "stops": 4,
+   "crossings": []
+  },
+  {
+   "route": "rapid16",
+   "ends": [
+    "R16",
+    "HNorfolk_bus_station"
+   ],
+   "cities": [
+    "Norfolk",
+    "Norfolk"
+   ],
+   "km": 1.8,
+   "on_crossings_km": 0.0,
+   "stops": 3,
+   "crossings": []
+  },
+  {
+   "route": "rapid17",
+   "ends": [
+    "R15",
+    "HNorfolk_Amtrak"
+   ],
+   "cities": [
+    "Norfolk",
+    "Norfolk"
+   ],
+   "km": 1.7,
+   "on_crossings_km": 0.0,
+   "stops": 2,
+   "crossings": []
+  },
+  {
+   "route": "rapid18",
+   "ends": [
+    "R17",
+    "HNorfolk_bus_station"
+   ],
+   "cities": [
+    "Norfolk",
+    "Norfolk"
+   ],
+   "km": 1.0,
+   "on_crossings_km": 0.0,
+   "stops": 2,
+   "crossings": []
+  },
+  {
+   "route": "rapid9",
+   "ends": [
+    "R34",
+    "R35"
+   ],
+   "cities": [
+    "Chesapeake",
+    "Chesapeake"
+   ],
+   "km": 0.8,
+   "on_crossings_km": 0.0,
+   "stops": 2,
+   "crossings": []
+  },
+  {
+   "route": "rapid19",
+   "ends": [
+    "R19",
+    "HNorfolk_bus_station"
+   ],
+   "cities": [
+    "Norfolk",
+    "Norfolk"
+   ],
+   "km": 0.4,
+   "on_crossings_km": 0.0,
+   "stops": 2,
+   "crossings": []
+  }
+ ],
+ "rapid_lines": 24,
+ "rapid_stops": 69,
+ "line_km": 243.3,
+ "corridor_km": {
+  "land": 175.9,
+  "crossings": 8.9,
+  "all": 184.9
+ },
+ "land_corridor_by_city_km": {
+  "across a city line": 48.2,
+  "Virginia Beach": 42.2,
+  "Norfolk": 33.3,
+  "Chesapeake": 16.1,
+  "Hampton": 12.6,
+  "Portsmouth": 10.8,
+  "Newport News": 9.5,
+  "Suffolk": 3.3
+ },
+ "lines_within_one_city": 11,
+ "running": {
+  "timetable_hours_a_day": 2966,
+  "revenue_hours_a_year": 1394163,
+  "share_of_hours_on_crossings": 0.04,
+  "as_bus": 175078931,
+  "as_rail": 686917824,
+  "rail_adds": 511838892,
+  "rail_on_land_bus_on_crossings_adds": 491177239,
+  "rail_adds_a_resident": 431
+ },
+ "building": {
+  "land_corridor_miles": 109.3,
+  "per_mile": {
+   "tide_2011": 45716216,
+   "vb_extension_2016": 91176471
+  },
+  "at_the_tides_price": 4998108631,
+  "at_the_vb_extensions_price": 9968233207,
+  "note": "Neither price is adjusted for inflation. Crossings stay buses and aren't priced."
+ }
+}

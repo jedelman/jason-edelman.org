@@ -23,14 +23,14 @@
  "ten_jobs_moved": 218154,
  "five_moved": {
   "grocery": 123,
-  "pharmacy": 62,
-  "clinic": 68,
+  "pharmacy": 59,
+  "clinic": 64,
   "library": 38,
-  "worship": 670,
-  "childcare": 52,
-  "school": 184
+  "worship": 650,
+  "childcare": 51,
+  "school": 183
  },
- "five_jobs_moved": 194553,
+ "five_jobs_moved": 205670,
  "today": {
   "origins": 5341,
   "people": 1138775,
@@ -50,9 +50,9 @@
   "play": 0.8801
  },
  "five": {
-  "origins": 711,
-  "people": 1138810,
+  "origins": 737,
+  "people": 1138808,
   "jobs_in_frame": 508433,
-  "play": 0.9888
+  "play": 0.9899
  }
 }

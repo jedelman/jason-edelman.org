@@ -15,28 +15,28 @@
   {
    "name": "Great Dismal Swamp National Wildlife Refuge",
    "acres": 112315,
-   "crow_km": 10.2,
-   "km": 13.2,
-   "run_min": 20.3,
+   "crow_km": 9.4,
+   "km": 12.2,
+   "run_min": 18.8,
    "city_stop": [
-    36.74709493437235,
-    -76.24246509110658
+    36.834869329899476,
+    -76.34219209845217
    ],
    "edge": [
-    36.71977,
-    -76.35138
+    36.75894,
+    -76.38869
    ],
    "trips_a_day": 90
   },
   {
    "name": "Back Bay National Wildlife Refuge",
    "acres": 9340,
-   "crow_km": 9.9,
+   "crow_km": 9.8,
    "km": 12.8,
    "run_min": 19.7,
    "city_stop": [
-    36.752888108212936,
-    -76.0584619639511
+    36.75255621456483,
+    -76.05858256843119
    ],
    "edge": [
     36.68973,
@@ -51,8 +51,8 @@
    "km": 8.4,
    "run_min": 13.0,
    "city_stop": [
-    36.752888108212936,
-    -76.0584619639511
+    36.75255621456483,
+    -76.05858256843119
    ],
    "edge": [
     36.73338,
@@ -61,24 +61,56 @@
    "trips_a_day": 90
   },
   {
-   "name": "First Landing State Park",
-   "acres": 2916,
-   "crow_km": 3.9,
-   "km": 5.1,
-   "run_min": 8.1,
+   "name": "Plum Tree Island National Wildlife Refuge",
+   "acres": 3448,
+   "crow_km": 7.0,
+   "km": 9.1,
+   "run_min": 14.1,
    "city_stop": [
-    36.854706876977964,
-    -76.02752790399126
+    37.04727524868269,
+    -76.31166286938927
    ],
    "edge": [
-    36.88653,
-    -76.00882
+    37.11007,
+    -76.31567
+   ],
+   "trips_a_day": 90
+  },
+  {
+   "name": "First Landing State Park",
+   "acres": 2916,
+   "crow_km": 4.1,
+   "km": 5.4,
+   "run_min": 8.6,
+   "city_stop": [
+    36.85212809638511,
+    -76.02666139075289
+   ],
+   "edge": [
+    36.88649,
+    -76.00871
+   ],
+   "trips_a_day": 90
+  },
+  {
+   "name": "Newport News Park",
+   "acres": 2681,
+   "crow_km": 10.3,
+   "km": 13.4,
+   "run_min": 20.6,
+   "city_stop": [
+    37.04890523615412,
+    -76.40191200387675
+   ],
+   "edge": [
+    37.12922,
+    -76.46033
    ],
    "trips_a_day": 90
   }
  ],
- "timetable_hours_a_day": 91.8,
- "revenue_hours_a_year": 13010,
- "cost_a_year": 1633766,
- "acres_served": 128052
+ "timetable_hours_a_day": 142.3,
+ "revenue_hours_a_year": 20165,
+ "cost_a_year": 2532271,
+ "acres_served": 134181
 }

@@ -37,6 +37,16 @@ From data/:
     FREQ=900 python3 -I reach/reach.py output/reach_u/hundred.cfg.json output/reach_u/hundred15.json 4
     python3 -I reach/hundred.py score           # who's still short, and why
 
+Rule 2b, many centres (MANY, on with LAYOUT=five, where unsprawl.py's rule 12 keeps each city's people in their own
+city). Rule 2 was drawn for a layout that emptied the Peninsula: its hubs are the Southside's, and a line may not cross
+more than 600 m of water. With every city keeping its own people that leaves Hampton, Newport News and Churchland with
+rapid stops and no line. So: (a) the hubs are every airport with airline service, Amtrak station and intercity bus
+station in the frame (the same list the travel need uses), not only the Southside's three; (b) a link between two
+nodes may use one crossing where a bus or the Tide crosses water today (read from HRT's own route shapes, with the
+hops between a bridge-tunnel's islands chained into one crossing), with a stop at each shore, as long as its two legs
+over land come to LINK_KM or less; (c) the hubs are joined to each other along the network's shortest corridors
+(the minimum spanning tree over the hubs), which is the airport line's rule made general. MANY=0 or 1 overrides.
+
 LAYOUT=five runs the same four rules on the five-floor layout (unsprawl.py rules 8-10: a fifth of the city park, on
 each neighbourhood's low ground). Its parks count as parks, so rule 4 only fills what they leave. Every file it reads
 and writes carries "_five" (orig_five.json from reach/unsprawled.py prep; gtfs_hundred_five/, hundred_five.cfg.json,
@@ -74,6 +84,88 @@ TREE = os.environ.get("TREE") or "mst"
 DETOUR = float(os.environ.get("DETOUR") or 1.4)               # "mst": the shortest network that joins every node; "spt": shortest paths
 HUB_NAMES = {"ORF": (36.894653, -76.199877), "Norfolk Amtrak": (36.84349, -76.276101),
              "Norfolk bus station": (36.854478, -76.287871)}
+MANY = (os.environ.get("MANY") or ("1" if LAYOUT == "five" else "0")) == "1"      # rule 2b
+AIRLINE = {"ORF", "PHF", "RIC", "BWI", "DCA", "IAD", "PHL"}                        # as reach.py
+GTFS_TODAY = os.path.join(DATA, "raw", "gtfs", "feed")
+ISLAND_KM = 1.5                                  # dry ground shorter than this between two wet hops is an island
+
+
+def frame_hubs(G):
+    """Rule 2b (a): every travel destination in the frame that isn't within 1 km of a hub already listed."""
+    D = json.load(open(os.path.join(OUT, f"dest_{LAYOUT}.json")))["travel"]
+    out = dict(HUB_NAMES)
+    for p in D:
+        t = p.get("t", {})
+        if t.get("aeroway") == "aerodrome" and t.get("iata") not in AIRLINE:
+            continue
+        x, y = G.km(p["lat"], p["lon"])
+        cx, cy = G.twin.cell_of(np.array([x]), np.array([y]))
+        if not (0 <= cx[0] < G.twin.NX and 0 <= cy[0] < G.twin.NY):
+            continue                                            # off the frame
+        if all(math.dist((x, y), G.km(*ll)) > 1.0 for ll in out.values()):
+            out[p.get("name") or f"hub{len(out)}"] = (p["lat"], p["lon"])
+    return out
+
+
+def crossings(G):
+    """Rule 2b (b): where a bus or the Tide crosses water today: [(shore a, shore b, km along the route)].
+
+    Each HRT shape is walked at 50 m; a run of open water opens a crossing at the last dry point and closes it at the
+    first dry point after, unless the dry ground that follows is shorter than ISLAND_KM and more water comes after it
+    (a bridge-tunnel's island), in which case the crossing carries on. Crossings whose ends match within 500 m are one.
+    """
+    rt = {r["route_id"]: r["route_type"] for r in csv.DictReader(open(os.path.join(GTFS_TODAY, "routes.txt")))}
+    use = set()
+    for t in csv.DictReader(open(os.path.join(GTFS_TODAY, "trips.txt"))):
+        if rt.get(t["route_id"]) in ("0", "3"):
+            use.add(t["shape_id"])
+    pts = defaultdict(list)
+    for r in csv.DictReader(open(os.path.join(GTFS_TODAY, "shapes.txt"))):
+        if r["shape_id"] in use:
+            pts[r["shape_id"]].append((int(r["shape_pt_sequence"]), float(r["shape_pt_lat"]), float(r["shape_pt_lon"])))
+    found = []
+    for sid, ps in pts.items():
+        ps.sort()
+        xy = [G.km(la, lo) for _, la, lo in ps]
+        walk = [(xy[0], 0.0)]                                   # (point, km from the start), every 50 m
+        for a, b in zip(xy, xy[1:]):
+            L = math.dist(a, b)
+            n = max(1, int(L / 0.05))
+            for i in range(1, n + 1):
+                walk.append(((a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n), walk[-1][1] + L / n))
+        q = np.array([w[0] for w in walk])
+        cx, cy = G.twin.cell_of(q[:, 0], q[:, 1])
+        ok = (cx >= 0) & (cx < G.twin.NX) & (cy >= 0) & (cy < G.twin.NY)
+        wet = np.zeros(len(walk), bool)
+        wet[ok] = G.W[cy[ok], cx[ok]]
+        runs, i = [], 0                                         # wet runs as (first wet index, last wet index)
+        while i < len(walk):
+            if wet[i]:
+                j = i
+                while j + 1 < len(walk) and wet[j + 1]:
+                    j += 1
+                runs.append((i, j))
+                i = j + 1
+            else:
+                i += 1
+        k = 0
+        while k < len(runs):
+            i0, j0 = runs[k]
+            while k + 1 < len(runs) and walk[runs[k + 1][0]][1] - walk[j0][1] < ISLAND_KM:
+                k += 1
+                j0 = runs[k][1]
+            k += 1
+            if i0 == 0 or j0 + 1 >= len(walk) or not (ok[i0 - 1] and ok[j0 + 1]):
+                continue                                        # starts or ends in water, or off the frame
+            km = walk[j0 + 1][1] - walk[i0 - 1][1]
+            if km >= 0.15:
+                found.append((walk[i0 - 1][0], walk[j0 + 1][0], km))
+    out = []
+    for a, b, km in sorted(found, key=lambda c: c[2]):
+        if not any((math.dist(a, u) < 0.5 and math.dist(b, v) < 0.5) or (math.dist(a, v) < 0.5 and math.dist(b, u) < 0.5)
+                   for u, v, _ in out):
+            out.append((a, b, km))
+    return out
 
 
 def walk_r(minutes):
@@ -212,7 +304,7 @@ def rapid_tree(G, X, Y, pop):
         for c in cs:
             nodes.append((c[0], c[1], f"R{len(nodes)}", n / len(cs)))
     hubs = []
-    for name, (la, lo) in HUB_NAMES.items():
+    for name, (la, lo) in (frame_hubs(G) if MANY else HUB_NAMES).items():
         x, y = G.km(la, lo)
         hubs.append(len(nodes))
         nodes.append((x, y, "H" + name.replace(" ", "_"), 0.0))
@@ -220,14 +312,40 @@ def rapid_tree(G, X, Y, pop):
     n = len(nodes)
     adj = defaultdict(dict)
 
-    def link(a, b):
-        d = math.dist(P[a], P[b]) + 0.5
-        adj[a][b] = adj[b][a] = d
+    XS = crossings(G) if MANY else []
+    VIA, ELEN = {}, {}                              # (a, b) with a < b: the two shore points in order, and the km
+
+    def elen(a, b):
+        return ELEN.get((min(a, b), max(a, b)), math.dist(P[a], P[b]))
+
+    def via(a, b, cap):
+        """The shortest way from a to b over one of today's crossings, its land legs within cap: (km, shore, shore)."""
+        best = None
+        for u, v, km in XS:
+            for s, t in ((u, v), (v, u)):
+                d1, d2 = math.dist(P[a], s), math.dist(t, P[b])
+                if d1 + d2 <= cap and (best is None or d1 + km + d2 < best[0]) \
+                        and G.crossable(P[a], s) and G.crossable(t, P[b]):
+                    best = (d1 + km + d2, s, t)
+        return best
+
+    def link(a, b, v=None):
+        if v is not None:
+            VIA[(a, b)] = (v[1], v[2])
+            ELEN[(a, b)] = v[0]
+        adj[a][b] = adj[b][a] = elen(a, b) + 0.5
+
+    def allowed(a, b, cap):
+        """True, a crossing, or None: may a and b (a < b) be joined, with at most cap km over land?"""
+        if math.dist(P[a], P[b]) <= cap and G.crossable(P[a], P[b]):
+            return True
+        return via(a, b, cap) if XS else None
 
     for a in range(n):
         for b in range(a + 1, n):
-            if math.dist(P[a], P[b]) <= LINK_KM and G.crossable(P[a], P[b]):
-                link(a, b)
+            ok = allowed(a, b, LINK_KM)
+            if ok:
+                link(a, b, None if ok is True else ok)
 
     # join pieces that would be cut off: shortest feasible link up to 5 km, Kruskal-style
     def comps():
@@ -256,13 +374,14 @@ def rapid_tree(G, X, Y, pop):
             for b in range(a + 1, n):
                 if which[a] != which[b]:
                     d = math.dist(P[a], P[b])
-                    if d <= 10.0:
+                    if d <= 10.0 or XS:
                         cand.append((d, a, b))
         cand.sort()
         joined = False
         for d, a, b in cand:
-            if G.crossable(P[a], P[b]):
-                link(a, b)
+            ok = allowed(a, b, 10.0)
+            if ok:
+                link(a, b, None if ok is True else ok)
                 joined = True
                 break
         if not joined:
@@ -300,6 +419,9 @@ def rapid_tree(G, X, Y, pop):
                         hq.heappush(q, (d0 + w, v))
             return dd
         straight = {v: min(math.dist(P[v], P[h]) for h in hubs) for v in range(n)}
+        if XS:                                      # across water the straight line is no yardstick: use the full graph's way
+            dfull = sp(full)
+            straight = {v: max(straight[v], dfull.get(v, straight[v]) / DETOUR - 1.0) for v in range(n)}
         for _ in range(n):
             dd = sp(keep)
             worst = max((v for v in range(n) if v in dd and v not in hubs),
@@ -338,14 +460,20 @@ def rapid_tree(G, X, Y, pop):
         """Stops every 1.2 km along a-b where the corridor runs within 200 m of the city."""
         key = (min(a, b), max(a, b))
         if key not in mids:
-            L = math.dist(P[a], P[b])
-            k = int(L // 1.2)
-            pts = []
-            for i in range(1, k + 1):
-                t = i / (k + 1)
-                q = (P[key[0]][0] + t * (P[key[1]][0] - P[key[0]][0]), P[key[0]][1] + t * (P[key[1]][1] - P[key[0]][1]))
-                if city.query(q)[0] <= 0.2:
-                    pts.append((q[0], q[1], f"R{key[0]}_{key[1]}_{i}"))
+            legs = [(tuple(P[key[0]]), tuple(P[key[1]]))]
+            if key in VIA:                           # over one of today's crossings: a stop at each shore
+                s, t = VIA[key]
+                legs = [(tuple(P[key[0]]), s), (t, tuple(P[key[1]]))]
+            pts, i = [], 0
+            for li, (u, v) in enumerate(legs):
+                k = int(math.dist(u, v) // 1.2)
+                for j in range(1, k + 1):
+                    i += 1
+                    q = (u[0] + j / (k + 1) * (v[0] - u[0]), u[1] + j / (k + 1) * (v[1] - u[1]))
+                    if city.query(q)[0] <= 0.2:
+                        pts.append((q[0], q[1], f"R{key[0]}_{key[1]}_{i}"))
+                if li == 0 and key in VIA:
+                    pts += [(s[0], s[1], f"X{key[0]}_{key[1]}_a"), (t[0], t[1], f"X{key[0]}_{key[1]}_b")]
             mids[key] = pts
         pts = mids[key]
         return pts if a == key[0] else pts[::-1]
@@ -363,7 +491,7 @@ def rapid_tree(G, X, Y, pop):
             if (path[k], path[k + 1]) in covered:
                 cut = k + 1
                 break
-        branch = sum(math.dist(P[path[k]], P[path[k + 1]]) for k in range(cut - 1))
+        branch = sum(elen(path[k], path[k + 1]) for k in range(cut - 1))
         use = path if branch >= THROUGH_KM else path[:cut]
         if len(use) < 2:
             continue
@@ -373,28 +501,48 @@ def rapid_tree(G, X, Y, pop):
         for k in range(len(use) - 1):
             ln += edge_stops(use[k], use[k + 1]) + [(*P[use[k + 1]], nodes[use[k + 1]][2])]
         lines.append(ln)
-    # the airport line: the airport to the Amtrak station, along the network's shortest corridor
-    a, b = hubs[0], hubs[1]
-    dd, pr = {a: 0.0}, {a: None}
-    q = [(0.0, a)]
-    while q:
-        d0, u = heapq.heappop(q)
-        if d0 > dd.get(u, 1e9):
-            continue
-        for v, w in adj[u].items():
-            if d0 + w < dd.get(v, 1e9):
-                dd[v], pr[v] = d0 + w, u
-                heapq.heappush(q, (d0 + w, v))
-    if b in pr:
-        use, u = [], b
-        while u is not None:
-            use.append(u)
-            u = pr[u]
-        use = use[::-1]
-        ln = [(*P[use[0]], nodes[use[0]][2])]
-        for k in range(len(use) - 1):
-            ln += edge_stops(use[k], use[k + 1]) + [(*P[use[k + 1]], nodes[use[k + 1]][2])]
-        lines.append(ln)
+    # the airport line: the airport to the Amtrak station, along the network's shortest corridor. With many centres
+    # (rule 2b c) every hub is joined to the others the same way: the minimum spanning tree over the hubs.
+    def from_hub(a):
+        dd, pr = {a: 0.0}, {a: None}
+        q = [(0.0, a)]
+        while q:
+            d0, u = heapq.heappop(q)
+            if d0 > dd.get(u, 1e9):
+                continue
+            for v, w in adj[u].items():
+                if d0 + w < dd.get(v, 1e9):
+                    dd[v], pr[v] = d0 + w, u
+                    heapq.heappush(q, (d0 + w, v))
+        return dd, pr
+
+    pairs = [(hubs[0], hubs[1])]
+    if MANY:
+        way = {h: from_hub(h) for h in hubs}
+        cand = sorted((way[a][0][b], a, b) for i, a in enumerate(hubs) for b in hubs[i + 1:] if b in way[a][0])
+        seen = {h: h for h in hubs}
+
+        def top(h):
+            while seen[h] != h:
+                h = seen[h]
+            return h
+        pairs = []
+        for _, a, b in cand:
+            if top(a) != top(b):
+                seen[top(a)] = top(b)
+                pairs.append((a, b))
+    for a, b in pairs:
+        dd, pr = from_hub(a)
+        if b in pr:
+            use, u = [], b
+            while u is not None:
+                use.append(u)
+                u = pr[u]
+            use = use[::-1]
+            ln = [(*P[use[0]], nodes[use[0]][2])]
+            for k in range(len(use) - 1):
+                ln += edge_stops(use[k], use[k + 1]) + [(*P[use[k + 1]], nodes[use[k + 1]][2])]
+            lines.append(ln)
     unreached = [nodes[v][2] for v in range(n) if v not in dist]
     return lines, nodes, unreached
 

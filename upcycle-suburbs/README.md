@@ -2514,7 +2514,8 @@ power mapping and analysis into our modeling". This section is the part of that 
 
 **The three calls.**
 - **Many centres.** Rule 11 stands as written: every separate piece of city has its own middle. The five-floor layout
-  comes in 80 pieces, 13 of them a hundred squares or more; the largest is 802 squares (8 km²).
+  came in 80 pieces, 13 of them a hundred squares or more, the largest 802 squares (8 km²). With rule 12 (below, and
+  the next section) it is 95 pieces, 14 of a hundred or more, the largest 536.
 - **No cap on the gradient, and no new towers.** The gradient stays 2 to 10 floors. Ten is the most the model builds.
   A taller building that already stands on the new city's ground is kept and reused. This is a rule in words only: the
   region model has no building heights in it. A first count, from the European Commission's GHSL layer of average
@@ -2525,7 +2526,8 @@ power mapping and analysis into our modeling". This section is the part of that 
   are, not how tall or how many buildings. The downtown massing, on LiDAR heights, is where reuse is actually modelled.
 - **The fund is the region's.** The regional fund in "The loop for the region" above is the plan's fund: $48.0B in
   present value ($8.1B for the new city's land, $39.9B of swaps), $6,439 a household a year on the trust's ground,
-  $2.82B a year in all, 74% of what the market would take. Norfolk's own fund ($8.7B, $4,319 a household) stays as the
+  $2.82B a year in all, 74% of what the market would take. (With rule 12: $48.7B, $6,537 a household, $2.86B a year,
+  still 74%. The next section has it by city.) Norfolk's own fund ($8.7B, $4,319 a household) stays as the
   measured case and reads low: it spreads Norfolk's cost over the households who move in from other cities, and their
   old homes are swapped by nobody. Not yet in the regional figure: swaps for homes on park squares (Norfolk: 2,381
   homes, $155M), making the parks (about $1.1 billion for the region at Phoenix's price, "Commons first" above) and taking houses down. Outside
@@ -2553,8 +2555,9 @@ rebuilt in someone else's city. Anything that follows residents (state aid by he
 moves the same way.
 
 **It doesn't have to.** Nothing in rules 1 to 11 asks for people to cross a city line. That came from ranking the
-busiest ground across the whole frame. `unsprawl.transform` now has a switch, off by default (`home`), where each
-city houses its own people on its own busiest dry built ground. Every city has the ground: Portsmouth needs 3.4 km²
+busiest ground across the whole frame. `unsprawl.transform` has a switch (`home`) where each
+city houses its own people on its own busiest dry built ground. It was written off by default; since Jason's call
+(the next section) it is rule 12 and on, and `home=None` gives the first column back. Every city has the ground: Portsmouth needs 3.4 km²
 of city and has 48.1 km² of dry built ground, Norfolk 7.9 of 74.0, Hampton 4.1 of 53.4, Chesapeake 5.9 of 86.4. Same
 people, same rules:
 
@@ -2585,20 +2588,167 @@ the distance moved: the people who would move more than 10 km fall from 211,100 
 own. Our reading: that is what regional consolidation of people is worth in this model, and it is small. The regional
 parts of the plan are the money, the buses and the land held in trust, not where each city's people sleep.
 
-Not measured for the second layout: the routed needs, Aim for 100, the Saturday trip, the building cost and the fund
-(where each city buys its own new city's ground, at its own land prices). Those need the whole chain rerun on it.
-Which layout is the model's is Jason's call.
+When this table was made the second layout's routed needs, Aim for 100, Saturday trip and fund weren't measured.
+They are now: Jason chose the second layout, and the next section reruns the whole chain on it.
 
 **Who gains and who loses among households and owners** is the three-ways-to-hold-the-land table above (Norfolk,
 measured; that table is the four-floor layout's). On the five-floor layout the figures move a little: against the
 market, the trust's largest loser is whoever holds the new city's ground (+$309,000 a home or unit under the market;
 under the trust at the public's cost of capital, +$33,000 for an owner who lives there and -$74,000 a unit for a
 landlord), and business entities hold 38% of home value on that ground against 18% on ground given back. A renter
-gains $107,000 under the trust and nothing under the market. `power_five.json` copies those figures beside the city
+gains $107,000 under the trust and nothing under the market. With rule 12 Norfolk's new city sits on Norfolk's own
+busiest ground, which is less of it and more of it business-held: +$289,000 a home or unit under the market, 12,900
+homes on that ground, and entities hold 45% of home value there against 18% on ground given back. The trust's
+figures don't move (+$33,000, -$74,000, +$107,000). `power_five.json` copies the rule-12 figures beside the city
 tables.
 
 ```
 python3 data/scripts/unsprawl_power.py     # after unsprawl.py and LAYOUT=five unsprawl_flows.py: output/power_five.json
+```
+
+## Each city keeps its own: rule 12, and the rapid lines it needs (2026-12-11, no page yet, `data/reach/rail_cost.py`)
+
+Jason, 12-11, on the two layouts in the section above: "Letting people stay in their city is worth the added cost.
+We're well below target at this point. And it gives us a light rail network!"
+
+**Rule 12 (`unsprawl.py`, `home`, on with the five-floor layout).** Each city houses its own people on its own
+busiest dry built ground. A city's share of the new city's squares is its share of the frame's movers today (the
+largest-remainder rule, so the squares still sum to 3,900); inside a city the ground is ranked as before. No city
+runs out. `home=None` ranks the whole frame, the model as it stood this morning. The four-floor layout on the pages
+doesn't have rule 12, and nothing on the site has changed.
+
+**Rule 2b: the rapid lines, for many centres (`reach/hundred.py`, `MANY`, on with the five-floor layout).** The first
+rerun with rule 12 put Aim for 100 at 97.1 in 100, down from 98.4, with 19,100 people off the bases short of a need,
+nearly all of them short of work. The cause was our own rule, not the layout. Aim for 100's rapid lines were drawn
+for a layout that emptied the Peninsula: every line ran to one of the Southside's three hubs, and no line could cross
+more than 600 m of water. With each city keeping its own, Hampton and Newport News hold 162,000 people at seven
+rapid stops and got no line at all, and Churchland and the Suffolk side (56,000 people, two stops) were cut off the
+same way. Rule 2b:
+- **Hubs are every airline airport, Amtrak station and intercity bus station in the frame,** the same list the travel
+  need already uses, not only the Southside's three. That adds two on the Peninsula: Hampton's intercity bus station
+  and a station in Newport News. The Newport News one is in OpenStreetMap as a railway station with no operator given,
+  and we haven't checked that trains still call there.
+- **A line may cross water where a bus or the Tide crosses it today.** The crossings are read from HRT's own route
+  shapes: 13 of them, from 150 m creek bridges to the two bridge-tunnels (7.9 km shore to shore on Interstate 64,
+  7.2 km on Interstate 664, each chained across its islands). A link between two rapid stops may use one crossing,
+  with a stop at each shore, as long as its legs over land come to 10 km or less.
+- **The hubs are joined to each other** along the network's shortest corridors (the minimum spanning tree over the
+  hubs). The airport line of rule 2 was this rule for two hubs.
+
+The four-floor network on the pages is drawn by rule 2 as it was (`MANY=0`), and its outputs are unchanged.
+
+**The whole chain, rerun** (12-11). "The gradient" is the column the density-gradient section reports; the last
+column adds rule 12 and rule 2b.
+
+| Measure | Four floors | The gradient (rule 11) | The gradient, each city its own (rules 11, 12, 2b) |
+|---|---|---|---|
+| People who must leave their own city, at least | not measured | 230,400 | 9,200 |
+| People who move | 995,189 | 1,019,398 | 1,020,188 |
+| Median move / nine in ten within | 4.8 km / 13.3 km | 4.6 km / 13.2 km | 2.8 km / 7.9 km |
+| People who cross the harbour | 73,391 | 72,963 | 1,114 |
+| Kinds of place within a walk: edge / quarter / median | 27 / 35 / 37 | 27 / 35 / 39 | 25 / 32 / 37 |
+| A park or the country within a ten-minute walk | 91.8% | 98.9% | 99.0% |
+| Homes within 150 m of a park | no parks of its own | 49% | 51% |
+| Every need, today's buses | 26.6 in 100 | 31.1 | 27.8 |
+| Every need, every route every 15 minutes | 49.7 in 100 | 56.7 | 48.8 |
+| Every need, Aim for 100 | 98.50 in 100 | 98.40 | 98.75 |
+| Short of a need off the bases, Aim for 100 | 855 people | 982 | 1,391 |
+| Jobs within 45 minutes, median resident: today's buses / every 15 minutes / Aim for 100 | 35,994 / 68,398 / 124,637 | 35,724 / 71,411 / 129,058 | 34,599 / 68,367 / 124,279 |
+| The new network: local km / rapid km / stops | 352 / 164 / 633 | 340 / 187 / 610 | 352 / 243 / 644 |
+| The new network a year | $417 million, $366 a resident | $421 million, $370 | $472 million, $415 |
+| With today's routes every 15 minutes | $732 million, $643 a resident | $737 million, $647 | $788 million, $692 |
+| Saturday, a beach within the hour, Aim for 100 | 98.1% | 98.9% | 99.7% |
+| Saturday, a wild place within the hour, with the Saturday lines | 81.8% (four lines) | 82.1% (four) | 88.3% (six) |
+| Wild acres within the hour with the lines, median / mean resident | 4,328 / 13,792 | 4,328 / 13,688 | 7,062 / 30,948 |
+| The Saturday lines a year | $1.6 million | $1.6 million | $2.5 million |
+| Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 65.9% | 67.7% | 69.2% |
+| Norfolk's people after (`ledger_five.json`) | 312,644 | 306,964 | 235,600 |
+| The regional climate fund | not run at four floors | $48.0 billion, $6,439 a household a year | $48.7 billion, $6,537 |
+| Norfolk's own fund | $8.591 billion, $4,164 a household | $8.745 billion, $4,319 | $8.702 billion, $5,706 |
+
+What moved and why:
+- **The move itself is much smaller.** The median mover goes 2.8 km, not 4.6. People moving more than 10 km fall from
+  211,100 to 24,400, and people crossing the harbour from 73,000 to 1,100. Every city ends within 4% of its residents
+  today except the frame's edge of Suffolk (-8%): Virginia Beach 445,400 off the bases (440,800 today), Norfolk
+  218,200 (223,600), Chesapeake 164,200 (166,600), Hampton 118,300 (117,800), Portsmouth 101,100 (97,600), Newport
+  News 46,300 in the frame (45,600), Suffolk 17,800 in the frame (19,300).
+- **The cost in variety is two kinds of place.** More, smaller pieces of city: 95 against 80, the largest 536 squares
+  against 802. The median resident keeps 37 kinds of place within a walk, not 39, the edge resident 25, not 27, and
+  the lower quarter 32, not 35. That is where four floors without parks stood at the median (37), and below it at the
+  edge.
+- **On today's bus routes it costs eight in a hundred.** Every need on today's routes run every 15 minutes falls from
+  56.7 in 100 to 48.8. Most of that is the pharmacy (91 in 100 within a 20-minute walk, down to 84): this test only
+  moves today's pharmacies to the nearest square of the new city, and smaller pieces leave more people without one.
+  Aim for 100 places a pharmacy and a grocery in every piece, so it doesn't carry over.
+- **Aim for 100 is the best it has been: 98.75 in 100.** 1,391 people off the bases are short of a need, against 982
+  before, and 12,800 on the bases. The rapid lines that do it are 243 km, not 187, and the new network costs $472
+  million a year, $51 million more: $415 a resident, $692 with today's routes every 15 minutes. That $45 a resident a
+  year is the price of running rapid lines to seven cities' centres and across the harbour.
+- **Saturday got better.** With people left in Suffolk, Chesapeake and on the Peninsula, the Saturday-lines rule
+  draws six lines, not four (it adds Plum Tree Island and Newport News Park), 88 in 100 are within the hour of a wild
+  place, and the median resident has 7,062 wild acres within the hour, not 4,328. The Great Dismal Swamp is within
+  the hour for 23 in 100, up from 8. The nearer rings got worse: 43 in 100 are within 45 minutes of a wild place,
+  down from 54, and the median trip is 48 minutes, not 43. Fewer people live beside Stumpy Lake and First Landing.
+- **The fund costs 1.5% more.** $48.7 billion in present value against $48.0 billion ($8.6 billion for the new city's
+  land, up from $8.1 billion; $40.1 billion of swaps), $6,537 a household a year against $6,439, and still 74% of what
+  the market would take. Outside Norfolk the new city's land is an estimate scaled from Norfolk's assessor, so the
+  split by city moves with Norfolk's own layout: Virginia Beach $6.76 billion of new-city land, Norfolk $1.07
+  billion, Hampton $0.31 billion, Chesapeake $0.29 billion, Portsmouth $0.16 billion, Newport News $0.02 billion.
+  Norfolk's own fund now reads $5,706 a household a year, because Norfolk no longer takes in 66,000 people from other
+  cities to share it. That is one more reason the fund is the region's.
+- **Still short on the new network:** about 2,900 people at Virginia Beach's Oceanfront and Cape Henry, whose pieces
+  of city the network's rules don't join to the rest. They were cut off before rule 12 as well. It is a gap in rule 2's
+  feeders, not in the layout, and it isn't fixed here.
+- **Not rerun with rule 12:** the gradient's test table (`height_gradient.py`; its rapid-stop column reads lines
+  drawn for the earlier layout), `weave.py`, ten floors, and the downtown massing.
+
+### The rapid lines, read as light rail (`data/reach/rail_cost.py`, `output/rail_five.json`)
+
+Rule 2 always called the rapid lines "light rail or bus rapid transit" and priced them as buses. Our reading of
+Jason's "it gives us a light rail network": with every city keeping its own centres, the lines that join them are a
+regional network, and he wants it as rail.
+
+**What rule 2b draws.** 24 rapid lines, 69 stops, 243 km of line. Counting each stretch of corridor once, however
+many lines share it: 185 km, of which 176 km (109 miles) is on land and 9 km is on today's water crossings. Eleven of
+the 24 lines begin and end in one city. By city, the land corridor: Virginia Beach 42 km, Norfolk 33, Chesapeake 16,
+Hampton 13, Portsmouth 11, Newport News 10, Suffolk 3, and 48 km on stretches that cross a city line. The longest
+line runs from Norfolk's Amtrak station through Portsmouth and Churchland, over Interstate 664's bridge-tunnel, to
+Newport News: 37 km, 15 stops. By the rule the rapid network crosses the harbour there and not at Interstate 64's
+bridge-tunnel: no centre of 3,000 people or more lies within the rule's reach of its Norfolk shore, so that crossing
+stays with today's buses, run every 15 minutes. That is the rule's doing and a call Jason can change.
+
+**What it costs to run.** The rapid lines are 1.39 million revenue hours a year. As buses (HRT's $125.58 an hour)
+that is $175 million, already inside the $472 million above. At the Tide's $492.71 an hour it is $687 million. Rail
+on land with buses kept on the crossings adds $491 million a year, $431 a resident, which would take the new network
+from $472 million to $964 million. The Tide's figure is one 7.4-mile line's cost for an hour of train; we have no
+figure for what an hour costs on a network fifteen times its length, and haven't assumed it falls.
+
+**What it costs to build.** Two local prices, neither adjusted for inflation:
+- The Tide as built: $338.3 million for a 7.4-mile route with 11 stations (state transportation board presentation,
+  13 July 2011), $45.7 million a mile. 109 miles at that price is **$5.0 billion**.
+- The Virginia Beach extension as estimated at 15% design: $310 million for 3.4 miles and three stations, with $155
+  million from the state and no federal money (state transportation board presentation, 16 March 2016), $91.2 million
+  a mile. 109 miles at that price is **$10.0 billion**.
+
+Both are low for building today. Set beside the plan's other numbers: the harbour's new highway lanes are $3.9
+billion for about 10 miles, the floodwall is $6.1 billion, and the regional fund is $48.7 billion. The crossings
+aren't priced as rail: a line across the harbour runs as a bus in today's tunnels, and a rail tube is a different
+project.
+
+**Where it has been tried.** Virginia Beach's voters turned the 3.4-mile extension down in November 2016, 57 to 42
+in a vote the council had promised to follow, and the state stopped the project (WTKR, 9 November 2016; we read the
+result in search results, not on the state's election page). The model puts more of the rail corridor in Virginia
+Beach than in any other city: 42 km of the 128 km that lies inside one city.
+
+Limits. The lines are straight between stops, lengthened by 15%: no street, right of way or grade is in them.
+Stops are where the rule's arithmetic puts them (one per 50,000 people in a piece, and every 1.2 km along a corridor
+inside the city). Federal Transit Administration documents on the Tide's final cost refused our request, so the
+Tide's cost is the state board's figure, not the federal one.
+
+```
+python3 data/scripts/unsprawl.py                # rule 12 is on with the five-floor layout (home="rule")
+LAYOUT=five python3 -I data/reach/hundred.py prep 1    # rule 2b is on with LAYOUT=five (MANY=0 turns it off)
+python3 data/reach/rail_cost.py                 # from data/: output/rail_five.json
 ```
 
 ## Data
@@ -2711,6 +2861,7 @@ LAYOUT=five python3 scripts/unsprawl_flows.py                # the money loop an
 git show a87192b:upcycle-suburbs/data/output/reach_u/hundred_lines_five.json > output/reach_u/hundred_lines_five_flat.json
 python3 scripts/height_gradient.py                           # output/height_gradient.json (--grids also writes the maps' grids)
 python3 scripts/unsprawl_power.py                            # by city, and each city keeping its own people: output/power_five.json
+python3 reach/rail_cost.py                                   # the rapid lines read as light rail: output/rail_five.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

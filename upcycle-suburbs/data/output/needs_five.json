@@ -21,19 +21,19 @@
  "meta": {
   "five_moved": {
    "grocery": 123,
-   "pharmacy": 62,
-   "clinic": 68,
+   "pharmacy": 59,
+   "clinic": 64,
    "library": 38,
-   "worship": 670,
-   "childcare": 52,
-   "school": 184
+   "worship": 650,
+   "childcare": 51,
+   "school": 183
   },
-  "five_jobs_moved": 194553,
+  "five_jobs_moved": 205670,
   "five": {
-   "origins": 711,
-   "people": 1138810,
+   "origins": 737,
+   "people": 1138808,
    "jobs_in_frame": 508433,
-   "play": 0.9888
+   "play": 0.9899
   }
  },
  "states": {
@@ -134,96 +134,95 @@
   "five": {
    "layout": "five",
    "every15": false,
-   "people": 1138810,
-   "all": 0.3113,
+   "people": 1138808,
+   "all": 0.2782,
    "cats": {
-    "met": 0.3113,
-    "travel": 0.2196,
-    "one": 0.0679,
-    "more": 0.4012
+    "met": 0.2782,
+    "travel": 0.2057,
+    "one": 0.1673,
+    "more": 0.3488
    },
-   "all_park_only": 0.3113,
+   "all_park_only": 0.2782,
    "need": {
-    "grocery": 0.9044,
-    "pharmacy": 0.8448,
-    "clinic": 0.9527,
-    "library": 0.7899,
-    "worship": 0.9917,
-    "travel": 0.4365,
-    "work": 0.6998,
-    "park": 0.9888
+    "grocery": 0.951,
+    "pharmacy": 0.8284,
+    "clinic": 0.9592,
+    "library": 0.877,
+    "worship": 0.9903,
+    "travel": 0.4872,
+    "work": 0.6826,
+    "park": 0.9899
    },
    "only": {
-    "travel": 0.2196,
-    "pharmacy": 0.0208,
-    "grocery": 0.018,
-    "library": 0.0138,
-    "work": 0.0103,
-    "clinic": 0.0049,
+    "travel": 0.2057,
+    "pharmacy": 0.0832,
+    "work": 0.0439,
+    "library": 0.0295,
+    "grocery": 0.0107,
     "park": 0.0
    },
-   "jobs45_median": 35724
+   "jobs45_median": 34599
   },
   "five15": {
    "layout": "five",
    "every15": true,
-   "people": 1138810,
-   "all": 0.5671,
+   "people": 1138808,
+   "all": 0.4882,
    "cats": {
-    "met": 0.5671,
-    "travel": 0.2498,
-    "one": 0.0622,
-    "more": 0.1209
+    "met": 0.4882,
+    "travel": 0.2906,
+    "one": 0.1432,
+    "more": 0.078
    },
-   "all_park_only": 0.5671,
+   "all_park_only": 0.4882,
    "need": {
-    "grocery": 0.9548,
-    "pharmacy": 0.9059,
-    "clinic": 0.9926,
-    "library": 0.9115,
-    "worship": 0.9922,
-    "travel": 0.6606,
-    "work": 0.9543,
-    "park": 0.9888
+    "grocery": 0.9666,
+    "pharmacy": 0.8434,
+    "clinic": 0.9914,
+    "library": 0.9506,
+    "worship": 0.9907,
+    "travel": 0.6483,
+    "work": 0.957,
+    "park": 0.9899
    },
    "only": {
-    "travel": 0.2498,
-    "pharmacy": 0.0352,
-    "grocery": 0.0174,
-    "library": 0.0086,
-    "work": 0.0011,
+    "travel": 0.2906,
+    "pharmacy": 0.1099,
+    "work": 0.0153,
+    "library": 0.0105,
+    "grocery": 0.0076,
     "park": 0.0
    },
-   "jobs45_median": 71411
+   "jobs45_median": 68367
   },
   "hundred15_five": {
    "layout": "five",
    "every15": true,
-   "people": 1138810,
-   "all": 0.984,
+   "people": 1138808,
+   "all": 0.9875,
    "cats": {
-    "met": 0.984,
-    "travel": 0.0019,
-    "one": 0.0109,
-    "more": 0.0032
+    "met": 0.9875,
+    "travel": 0.0023,
+    "one": 0.0073,
+    "more": 0.0029
    },
-   "all_park_only": 0.9795,
+   "all_park_only": 0.9814,
    "need": {
     "grocery": 1.0,
     "pharmacy": 1.0,
     "clinic": 1.0,
     "library": 1.0,
     "worship": 1.0,
-    "travel": 0.9949,
-    "work": 0.9859,
+    "travel": 0.9948,
+    "work": 0.9898,
     "park": 1.0
    },
    "only": {
-    "work": 0.0109,
-    "travel": 0.0019,
+    "work": 0.0073,
+    "travel": 0.0023,
     "park": 0.0
    },
-   "jobs45_median": 129058
+   "jobs45_median": 124279
   }
  }
 }

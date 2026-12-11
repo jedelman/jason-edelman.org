@@ -1,27 +1,23 @@
 {
  "network": {
-  "stops": 610,
-  "trips": 64070,
-  "local_lines": 191,
-  "rapid_lines": 20,
-  "local_km": 340.0,
-  "rapid_km": 186.5,
-  "unreached_rapid_stops": [
-   "R0",
-   "R1",
-   "R2"
-  ],
-  "feeders": 22,
+  "stops": 644,
+  "trips": 68706,
+  "local_lines": 201,
+  "rapid_lines": 24,
+  "local_km": 351.7,
+  "rapid_km": 243.3,
+  "unreached_rapid_stops": [],
+  "feeders": 21,
   "rapid_head_s": 300
  },
  "places_added": {
-  "grocery": 43,
-  "pharmacy": 53
+  "grocery": 42,
+  "pharmacy": 52
  },
  "pocket_parks": {
-  "n": 48,
-  "hectares": 48,
-  "people_on_them": 456,
-  "people_short_before": 12740
+  "n": 49,
+  "hectares": 49,
+  "people_on_them": 507,
+  "people_short_before": 11525
  }
 }
