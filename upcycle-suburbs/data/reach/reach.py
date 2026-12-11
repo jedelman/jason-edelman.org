@@ -93,8 +93,11 @@ JB=[(BGALL[k][0],BGALL[k][1],n) for k,n in jobs.items() if k in BGALL and dist(c
 if 'jobs' in CFG: JB=[tuple(x) for x in json.load(open(CFG['jobs']))]   # [lat, lon, jobs]: a layout's own
 # ---- destinations
 DEST=json.load(open(CFG['dest']))
+PLACE={}
 for k,f in CFG.get('extra_dest',{}).items():          # places given as boundary points: a trip ends at the nearest edge
-    DEST[k]=[{'lat':a,'lon':b} for pl in json.load(open(f))[k] for a,b in pl['pts']]
+    pls=json.load(open(f))[k]
+    DEST[k]=[{'lat':a,'lon':b} for pl in pls for a,b in pl['pts']]
+    PLACE[k]=[i for i,pl in enumerate(pls) for _ in pl['pts']]   # which place each point belongs to
 # travel: airports with airline service only (OSM tags military fields with IATA codes too), Amtrak, intercity bus
 AIRLINE={'ORF','PHF','RIC','BWI','DCA','IAD','PHL'}
 DEST['travel']=[p for p in DEST['travel'] if p['t'].get('aeroway')!='aerodrome' or p['t'].get('iata') in AIRLINE]
@@ -159,6 +162,14 @@ def run(oi):
                 for c in (30,45,60): res[f'j{c}']=sum(n for n,x in zip(JN,m) if x<=c)
             else:
                 res[k]=round(med([min(r) if r else 1e9 for r in per[k]])/60,1)
+                if k in PLACE:                        # minutes to each place within the hour: {place index: minutes}
+                    pl={}
+                    for r in per[k]:
+                        m={}
+                        for i,x in zip(PLACE[k],r):
+                            if x<m.get(i,1e9): m[i]=x
+                        for i,x in m.items(): pl.setdefault(i,[]).append(x)
+                    res[k+'_pl']={i:round(med(v)/60,1) for i,v in pl.items() if med(v)<=3600}
     res['park']=round(min((dist(orig,p) for p in PARK),default=1e9)*CIRC/WALK/60,1)
     res['stop_m']=round(min((dist(orig,stops[s]) for s,_ in near(orig,3000)),default=9999))
     return oi,res

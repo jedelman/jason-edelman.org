@@ -1827,11 +1827,14 @@ holds.
   for the whole move: the climate fund is $8.6 billion for Norfolk alone (lent and repaid from ground charges, where the
   HRBT is spent), and building the new city isn't costed here at all.
 - **A quarter acre each.** "We should be measuring acres of park per family regionally - that's what the transit
-  network is for." The ground the model gives back, 127,506 acres, is 0.22 acres for each of the seven cities' 583,382
-  households (ACS 2024, B11001), and 0.74 for each of the 172,102 with someone under 18 (B11005). The quarter acre
-  doesn't go away: it's joined up. It counts as park only under a rule the model doesn't have yet, ours to set: working
-  orchards "required to have public right of way for recreation". Today's park acres a household, and the acres within
-  reach on a Saturday, are the measures still running.
+  network is for." The ground the model gives back, 127,506 acres, is in the model's frame, where 1.14 million people
+  live in about 455,000 households (the frame's people at the seven cities' 2.5 a household, ACS 2024 B11001 over the
+  Census 2024 estimates): **0.28 acres a household, 0.95 for each of the about 134,000 with someone under 18** (B11005
+  share). An earlier version of this line divided by all seven cities' 583,382 households and got 0.22: wrong
+  denominator, since the frame leaves out most of Suffolk and the south of Chesapeake and Virginia Beach. The quarter
+  acre doesn't go away: it's joined up. It counts as park only under a rule the model doesn't have yet, ours to set:
+  working orchards "required to have public right of way for recreation". Today's park acres and the acres within
+  reach are in "Saturday, out of town" below.
 - **Power, in Ostrom's shape.** "Power is Ostrom's argument and should take her shape". Her eight design principles
   (as Power Explained gives them) against the plan, our reading: boundaries (1) partly, the standing line says who
   decides but not who holds a share; rules that fit the place (2) and collective choice (3) in intent, through block
@@ -1841,6 +1844,65 @@ holds.
   remain independent", and the polycentric metropolis is Vincent Ostrom, Tiebout and Warren (1961).
 - **Ours to say, not to measure.** "Who decides: WE DO - if we have the courage!" "Schools! Will they be better?
   Maybe! The bar is very very low!"
+
+## Saturday, out of town: the beach, the woods and acres within reach (2026-12-11, no page yet)
+
+"Let's get to Saturday." And: "We should be measuring acres of park per family regionally - that's what the transit
+network is for." Three scripts: `data/reach/fetch_nature.py` (the places), `data/reach/nature_lines.py` (four Saturday
+lines), `data/reach/saturday.py` (the scores, `data/output/saturday.json`). The router is `data/reach/reach.py` with three
+new config keys (`extra_dest`, `extra_needs`, `only_windows`), and it now records the minutes to each place.
+
+**The places** (OpenStreetMap, 2026-12-11). Beaches: `natural=beach` of half a hectare or more, or named: 60. Wild
+places: named parks, reserves and protected areas of 1 km2 (247 acres) or more, not tagged private: 46, 203,417 acres
+in the download box, the Great Dismal Swamp refuge alone 112,315. Ground on a military installation (Census TIGER
+2023) is left out, since OpenStreetMap rarely tags a base's beach as closed. Outlines that overlap are merged, so no
+acre counts twice.
+
+**The trip.** Door to door on Saturday 2026-12-12, leaving at 11:00, 11:20 and 11:40 (the median of the three), on
+foot and by transit, to the nearest edge of a beach and of a wild place. Share of the frame's 1.14 million residents:
+
+| Layout | Beach in 30 min | 45 | 60 | Wild place in 30 | 45 | 60 | Wild acres within the hour, median resident | mean |
+|---|---|---|---|---|---|---|---|---|
+| Today, today's Saturday buses | 12.5% | 26.8% | 45.9% | 8.8% | 17.2% | 27.4% | 0 | 1,965 |
+| Today, every route every 15 minutes | 18.1% | 41.8% | 66.8% | 12.1% | 25.5% | 43.7% | 0 | 2,260 |
+| Unsprawled, today's Saturday buses | 7.0% | 16.8% | 42.0% | 2.7% | 4.9% | 18.1% | 0 | 202 |
+| Unsprawled, every route every 15 minutes | 10.9% | 36.4% | 79.3% | 7.5% | 16.3% | 47.2% | 0 | 741 |
+| Aim for 100 | 15.2% | 52.4% | 98.1% | 8.0% | 35.7% | 75.6% | 1,413 | 1,223 |
+| Aim for 100 plus four Saturday lines | 15.2% | 53.1% | 98.1% | 14.2% | 48.5% | 81.8% | 4,328 | 13,792 |
+
+- **A beach within the hour: 46 in 100 today, 98 in 100 on the Aim for 100 network.** Within 45 minutes, 27 and 52.
+- **The move takes people off the shore, by design.** The model gives back the low ground, and the shore is the lowest.
+  Within a 10-minute walk of a beach: 4.6% today, 1.7% unsprawled (within 20 minutes: 7.9% and 4.6%). Closer together
+  with today's buses is worse than today on every Saturday column. The layout needs its network.
+- **Today a quarter of us have no bus stop within 800 m** (25.0%). Unsprawled 4.7%, Aim for 100 none.
+- **The network built for daily needs doesn't reach the big wild places.** On Aim for 100, 76 in 100 reach a wild
+  place within the hour, but for 62 in 100 that place is Stumpy Lake (1,413 acres). The swamp, Back Bay and False Cape:
+  nobody. First Landing: 9 in 100. Today's mean of 1,965 acres is the 1.4% who live along the swamp's edge.
+- **Four Saturday lines fix most of that for 0.2% of the network's cost** (`nature_lines.py`). One rule, nothing
+  picked by hand: every wild place of 2,500 acres or more whose nearest edge is within 12 km of a rapid stop gets an
+  express line from that stop, every 15 minutes, 8:00 to 19:00. That makes one line to the Great Dismal Swamp (13.2 km,
+  20 minutes), two to Back Bay (12.8 and 8.4 km) and one to First Landing (5.1 km, 8 minutes). Cost as the network's:
+  13,045 revenue hours on 110 weekend days and holidays, **$1.6 million a year** against $732 million. Within the hour:
+  Back Bay 0 to 29 in 100, First Landing 9 to 29, the swamp 0 to 8. The median resident's wild acres within the hour
+  go from 1,413 to 4,328, the mean from 1,223 to 13,792. "We can run an airport BRT or LR easily with the new layout"
+  holds for the woods too.
+
+**Acres of park a household, today and unsprawled** (`green` in `hr.json`: every open park and reserve of any size,
+merged).
+- **The seven cities already hold a quarter acre of public nature a household, and two thirds of it is the swamp.**
+  129,977 acres in the seven cities, 0.22 a household (583,382) and 0.76 for each with someone under 18 (172,102). The
+  Great Dismal Swamp refuge's share inside the seven cities is 84,930 acres. No layout's daily network reaches it.
+- **Where the model's 1.14 million people live, it's a twentieth of that.** In the frame: 13,591 acres of park, 0.03
+  acres a household (1,300 square feet), 0.10 for a household with children. Unsprawled gives back 127,506 acres:
+  0.28 a household, 0.95 for each with children, and with today's parks 0.31, ten times today's. It counts as park
+  only under the public-right-of-way rule above.
+
+Limits. The Saturday is in December, so the summer oceanfront trolleys aren't running. A trip ends at the edge of a
+place, not at a gate or a trailhead, so times read low, most of all at the swamp. "Open" is OpenStreetMap's tagging:
+we haven't checked each place's rules (wildlife management areas ask for a permit; some refuges are closed in part).
+OpenStreetMap misses many small parks, so park acres are a floor; an outline's inner waters count as its area. The
+Saturday lines run the straight line times 1.3, not a real road. The frame's households are an estimate. The model
+has no rapid stop on the Peninsula, so the rule gives Newport News Park no line.
 
 ## Data
 
@@ -1920,6 +1982,18 @@ pip install pot; python3 scripts/unsprawl_moves.py   # who moves where, what the
 curl -G https://data.norfolk.gov/resource/r7bn-2egr.json --data-urlencode "\$where=starts_with(offense, 'ROBBERY')" \
      --data-urlencode '$limit=50000' -o data/raw/norfolk_police/robberies.json   # Norfolk police robbery reports
 (cd data/scripts && python3 robbery_per_shop.py)  # robberies per storefront by crowd: data/output/robbery_per_shop.json
+
+# Saturday, out of town (run from data/; needs shapely and pyshp; the Overpass mirror can be set with OVERPASS=...)
+python3 -I reach/fetch_nature.py raw/reach/nature/hr.json    # beaches, wild places, park totals (caches each query)
+python3 -I reach/saturday.py prep                            # sat_{today,unsprawled,hundred}.cfg.json
+python3 -I reach/reach.py output/reach_u/sat_today.cfg.json output/reach_u/sat_today.json 4
+FREQ=900 python3 -I reach/reach.py output/reach_u/sat_today.cfg.json output/reach_u/sat_today15.json 4
+python3 -I reach/reach.py output/reach_u/sat_unsprawled.cfg.json output/reach_u/sat_unsprawled.json 4
+FREQ=900 python3 -I reach/reach.py output/reach_u/sat_unsprawled.cfg.json output/reach_u/sat_unsprawled15.json 4
+FREQ=900 python3 -I reach/reach.py output/reach_u/sat_hundred.cfg.json output/reach_u/sat_hundred15.json 4
+python3 -I reach/nature_lines.py                             # four Saturday lines: gtfs_nature/, sat_nature.cfg.json
+FREQ=900 python3 -I reach/reach.py output/reach_u/sat_nature.cfg.json output/reach_u/sat_nature15.json 4
+python3 -I reach/saturday.py                                 # data/output/saturday.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
