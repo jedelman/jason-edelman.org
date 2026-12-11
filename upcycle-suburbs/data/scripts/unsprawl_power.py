@@ -5,8 +5,8 @@ their lines. It puts people on the busiest dry built ground in the frame, wherev
 does to each city, and then asks what it would cost to respect the lines.
 
 Two layouts, same people, same rules 1 to 11:
-  region   the model as it stands: the busiest dry built ground anywhere.
-  home     each city houses its own people on its own busiest dry built ground (unsprawl.transform's home switch).
+  region   the model before rule 12: the busiest dry built ground anywhere (home=None).
+  home     the model since 12-11, rule 12: each city houses its own people on its own busiest dry built ground.
            Nobody crosses a city line unless their city runs out of dry built ground the rules allow.
 
 For each, by city: residents and jobs before and after, the ground kept as city and the ground given back. For each
@@ -14,32 +14,32 @@ layout as a whole: the kinds of place a 15-minute walk keeps open (density_viabi
 half a mile, the first simple test (a frequent stop and a food shop within 500 m, every route frequent), the pieces
 the city comes in, and how many people have to leave their own city at the least (the sum of each city's net loss).
 
-Cities. Each 100 m square takes the city of the nearest census point (block groups' population centres, Census 2020,
-and LODES workplace blocks), as in unsprawl_moves.py. Good away from the lines, approximate along them. Squares
-outside the seven (York County, Poquoson, Isle of Wight) are "Elsewhere" and keep their own people in the home layout.
+Cities. unsprawl.city_grid: each 100 m square takes the city of the nearest census point (block groups' population
+centres, Census 2020, and LODES workplace blocks), as in unsprawl_moves.py. Good away from the lines, approximate
+along them. Squares outside the seven (York County, Poquoson, Isle of Wight) are "Elsewhere" and keep their own
+people in the home layout.
 
 The frame is 44 x 36 km and holds only part of some cities (Newport News 23.5% of its residents, Suffolk 22%,
 Chesapeake 65%): a city's row is the part of it inside the frame, so read Newport News and Suffolk as their edges.
 
-Money by city is read from data/output/flows_five.json (unsprawl_flows.py, LAYOUT=five) and is for the region layout
-only: Norfolk measured, the other six estimated there. By actor, Norfolk's measured paths are copied in the same way.
+Money by city is read from data/output/flows_five.json (unsprawl_flows.py, LAYOUT=five), which follows the model's
+own layout: the home layout since rule 12. Norfolk measured, the other six estimated there. By actor, Norfolk's
+measured paths are copied in the same way. The region layout's money is the same file before rule 12 (git b870f6d).
 
 How far people move, for both layouts, is unsprawl_moves.py's own solve (the least total distance, the harbour by its
-two crossings); the region column reproduces data/output/moves_five.json.
+two crossings); the home column reproduces data/output/moves_five.json, and the region column the same file before
+rule 12.
 
-Not measured for the home layout: the routed needs, Aim for 100, the Saturday trip and the money. Those take the
-reach chain and the flows on a second layout.
+The routed needs, Aim for 100 and the Saturday trip are measured for the model's layout only, by the reach chain.
 
     python3 data/scripts/unsprawl_power.py        # after unsprawl.py and unsprawl_flows.py; writes data/output/power_five.json
 """
-import csv
 import json
 import os
 import sys
 
 import numpy as np
 from scipy.ndimage import label
-from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -51,39 +51,8 @@ from unsprawl_spectra import walkshed, wpct
 
 DATA = os.path.normpath(os.path.join(HERE, ".."))
 OUT = os.path.join(DATA, "output", "power_five.json")
-CITIES = {"51700": "Newport News", "51650": "Hampton", "51740": "Portsmouth", "51710": "Norfolk",
-          "51550": "Chesapeake", "51810": "Virginia Beach", "51800": "Suffolk"}
-ORDER = ["Newport News", "Hampton", "Suffolk", "Portsmouth", "Norfolk", "Chesapeake", "Virginia Beach", "Elsewhere"]
+ORDER = U.CITY_ORDER
 C = U.C
-
-
-def city_grid(H):
-    """Each square's city (index into ORDER), by the nearest census point."""
-    f = H["f"]
-    s, w, n, e = twin.bbox(f, pad_km=3)
-    ref, fips = [], []
-    for r in csv.DictReader(open(os.path.join(DATA, "raw", "cenpop", "CenPop2020_Mean_BG51.txt"), encoding="utf-8-sig")):
-        la, lo = float(r["LATITUDE"]), float(r["LONGITUDE"])
-        if s <= la <= n and w <= lo <= e:
-            ref.append(twin.to_km(f, lo, la)); fips.append(r["STATEFP"] + r["COUNTYFP"])
-    for r in csv.DictReader(open(os.path.join(DATA, "raw", "lodes_blocks.csv"))):
-        la, lo = float(r["lat"]), float(r["lon"])
-        if s <= la <= n and w <= lo <= e:
-            ref.append(twin.to_km(f, lo, la)); fips.append(r["block"][:5])
-    _, i = cKDTree(np.array(ref)).query(H["pts"])
-    return np.array([ORDER.index(CITIES.get(fips[j], "Elsewhere")) for j in i]).reshape(H["c"].shape)
-
-
-def quotas(H, lab, k):
-    """Squares each city needs for its own movers, summing to the model's n_cells exactly (largest remainder)."""
-    mov = np.where(H["c"] == C["military"], 0.0, H["pop"])
-    people = np.array([mov[lab == q].sum() for q in range(len(ORDER))])
-    n_cells = int(np.ceil(people.sum() / k))
-    want = people / people.sum() * n_cells
-    q = np.floor(want).astype(int)
-    for j in np.argsort(want - q)[::-1][:n_cells - q.sum()]:
-        q[j] += 1
-    return {i: int(v) for i, v in enumerate(q) if v > 0}
 
 
 def by_city(H, lab, new, nc, chosen, Jn):
@@ -138,7 +107,7 @@ def whole(H, new, nc, chosen, Jn, cap, thr, lab):
 
 def main():
     H, B = U.load_all()
-    lab = city_grid(H)
+    lab, quota = U.city_quotas(H, U.FLOORS_K)
     rate_b = float((B["P"].kind == "food").sum() / B["pop"].sum())
     cap = int(round(rate_b * H["pop"].sum()))
     V = json.load(open(os.path.join(DATA, "output", "density_viability.json")))
@@ -147,12 +116,11 @@ def main():
     PAGE = json.load(open(M.PAGE_IN))
     elev0 = np.nan_to_num(H["elev"], nan=-9)
     built0 = np.isin(H["c"], [C["residential"], C["mixed"], C["commercial"]]) & (H["g"]["land"] >= 0.5)
-    quota = quotas(H, lab, U.FLOORS_K)
     out["dry_built_ground"] = {ORDER[q]: dict(
         built_km2=round(float((built0 & (lab == q)).sum()) * 0.01, 1),
         dry_built_km2=round(float((built0 & (elev0 >= U.DRY_M) & (lab == q)).sum()) * 0.01, 1),
         city_km2_its_own_people_need=round(quota.get(q, 0) * 0.01, 2)) for q in range(len(ORDER))}
-    for name, home in (("region", None), ("home", (lab, quota))):
+    for name, home in (("region", None), ("home", "rule")):
         new, nc, chosen, info, Jn = U.transform(H, B, k=U.FLOORS_K, park_share=U.PARK_SHARE, home=home)
         L = dict(by_city=by_city(H, lab, new, nc, chosen, Jn), whole=whole(H, new, nc, chosen, Jn, cap, thr, lab),
                  finger_rounds=info["finger_rounds"], jobs_moved=info["jobs_moved"],
@@ -171,7 +139,7 @@ def main():
                   f"  city {v['city_km2_after']:5.2f} km2 of {v['built_km2_today']:5.1f} built; orchard {v['orchard_km2']}, marsh {v['marsh_km2']}", flush=True)
     F = json.load(open(os.path.join(DATA, "output", "flows_five.json")))
     R = F["climate_fund_region"]
-    out["money_region_layout"] = dict(
+    out["money_model_layout"] = dict(
         by_city={c_: {k: round(v[k]) for k in ("frame_households", "homes_given_back", "given_back_value", "swaps", "new_city_land")}
                  | dict(given_back_share=round(v["given_back_share"], 3)) for c_, v in R["by_city"].items()},
         fund=dict(new_city_land=round(R["uses"]["new_city_land"]), swaps=round(R["uses"]["swaps"]), total=round(R["uses"]["total"]),
@@ -187,7 +155,7 @@ def main():
         homes_on_new_city_ground=F["classes"]["norfolk"]["homes_on_new_city_ground"],
         homes_given_back=F["classes"]["norfolk"]["homes_given_back"],
         to_new_city_ground_under_the_market=round(F["classes"]["market"]["to_new_city_ground"]),
-        note="unsprawl_flows.py, LAYOUT=five: Norfolk's assessor, the region layout")
+        note="unsprawl_flows.py, LAYOUT=five: Norfolk's assessor, the model's layout")
     with open(OUT, "w") as fh:
         json.dump(out, fh, indent=1)
     print("wrote", OUT)
