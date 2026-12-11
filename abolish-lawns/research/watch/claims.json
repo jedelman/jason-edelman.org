@@ -125,6 +125,114 @@
           "verified": "2026-12-11T16:33:57.573Z"
         }
       ]
+    },
+    {
+      "id": "maharashtra-drinking-water-gardening-ban",
+      "statement": "The Maharashtra government says it has banned the use of drinking water for gardening, construction and vehicle washing until the next monsoon.",
+      "topic": "watering",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://www.thehansindia.com/mumbai/maha-govt-bans-use-of-potable-water-for-construction-gardening-and-vehicle-washing-amid-drought-1147257",
+          "publisher": "The Hans India",
+          "origin": "Maharashtra government, Water Supply and Sanitation Department (its circular, as reported by The Hans India)",
+          "date": "2026-11-30",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "In a major step to tackle worsening water scarcity across Maharashtra, the state government on Monday imposed a strict ban on the use of drinking water for non-essential activities—including construction, gardening, and washing vehicles—until the onset of the next monsoon.",
+          "verified": "2026-12-11T18:17:08.831Z"
+        }
+      ]
+    },
+    {
+      "id": "anglian-water-hosepipe-ban-continues-dec-2026",
+      "statement": "Anglian Water says temporary hosepipe restrictions in Norfolk will remain in place for as long as they are needed.",
+      "topic": "watering",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://www.northnorfolknews.co.uk/news/26781893.anglian-water-hosepipe-ban-remain-despite-weeks-rain/",
+          "publisher": "North Norfolk News",
+          "origin": "Anglian Water (its statement, as reported by North Norfolk News)",
+          "date": "2026-12-02",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "Temporary hosepipe restrictions will remain in place for as long as they're needed to help protect water supplies and the environment, and we'd like to thank customers for their continued support.",
+          "verified": "2026-12-11T18:17:08.831Z"
+        }
+      ]
+    },
+    {
+      "id": "greensboro-lifts-mandatory-watering-limits",
+      "statement": "The City of Greensboro says it has returned to voluntary conservation and asks residents to water lawns only enough to keep the grass alive.",
+      "topic": "watering",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://www.rhinotimes.com/news/greensboro-lifts-mandatory-watering-restrictions-after-a-month/",
+          "publisher": "The Rhino Times of Greensboro",
+          "origin": "City of Greensboro (its announcement, as reported by the Rhino Times)",
+          "date": "2026-12-02",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "City Manager Trey Davis announced the change Wednesday, Dec. 2. Greensboro is returning to Stage 1, which makes conservation voluntary again. The city is still asking people to water their lawns only enough to keep the grass alive.",
+          "verified": "2026-12-11T18:17:08.831Z"
+        }
+      ]
+    },
+    {
+      "id": "diamond-bar-shutting-off-nonfunctional-turf-irrigation",
+      "statement": "The City of Diamond Bar says it has begun shutting off irrigation to nonfunctional turf ahead of AB 1572.",
+      "topic": "turf law",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://patch.com/california/diamondbar-walnut/diamond-bar-shut-irrigation-non-functional-turf-ahead-new-water-law",
+          "publisher": "Patch (Diamond Bar–Walnut)",
+          "origin": "City of Diamond Bar (its statement, as reported by Patch)",
+          "date": "2026-11-30",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "The City of Diamond Bar has begun shutting off irrigation to nonfunctional turf at multiple locations throughout the city in preparation for a state law prohibiting the use of drinking water to maintain decorative grass, the city said.",
+          "verified": "2026-12-11T18:17:08.831Z"
+        }
+      ]
+    },
+    {
+      "id": "pine-grove-former-golf-course-restoration",
+      "statement": "Good News Network reports that the 105-acre former Pine Grove golf course in Massachusetts is being restored as a naturally restored park.",
+      "topic": "golf courses",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://www.goodnewsnetwork.org/massachusetts-golf-course-is-becoming-a-wetland-wonderland-with-2-8-million-for-rewilding/",
+          "publisher": "Good News Network",
+          "origin": "Good News Network (Andy Corbley)",
+          "date": "2026-12-03",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "It used to be a diverse natural wetland before it became a golf course, but now the 105-acre Pine Grove property in Massachusetts is getting a third life as a naturally restored park.",
+          "verified": "2026-12-11T18:17:08.831Z"
+        }
+      ]
+    },
+    {
+      "id": "villa-la-angostura-watering-hours",
+      "statement": "The Villa La Angostura municipality says watering outside two daily time slots is strictly prohibited across the town.",
+      "topic": "watering",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://www.laangosturadigital.com.ar/2026/12/02/entro-en-vigencia-la-restriccion-para-el-riego-en-todo-villa-la-angostura/",
+          "publisher": "La Angostura Digital",
+          "origin": "Municipalidad de Villa La Angostura (its Decreto N° 2937/2026, as reported by La Angostura Digital)",
+          "date": "2026-12-02",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "Fuera de estas franjas horarias, el riego queda estrictamente prohibido en toda la localidad.",
+          "verified": "2026-12-11T18:17:08.831Z"
+        }
+      ]
     }
   ]
 }
