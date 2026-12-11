@@ -2220,6 +2220,93 @@ What moved and why:
   everywhere put them), `park_clusters.py` (parks don't depend on height), `weave.py`, the regional money loop
   (it carries no heights), ten floors, and the downtown massing.
 
+## What a floor costs: the building code's steps (2026-12-11, no page yet, `data/scripts/height_gradient.py`)
+
+Jason, 12-11, on holding four floors: "You're right on the elevator - that's why I was trying to hold 4 floors. But
+building costs are a different game." A reader went to the code and the cost tables (report in claude-memory,
+`experiments/play-in-the-street/nature-literature/building-height-cost.md`). **Its quotes are its own checks, graded
+there; we have not re-read them. Re-read anything here before it goes on a page.**
+
+**What the reader found.**
+- **No law puts an elevator in an apartment building at any height.** The Fair Housing Act (42 U.S.C. 3604(f)(7)),
+  Virginia's fair housing law (Va. Code 36-96.3) and the code Virginia builds to (the 2021 Virginia Construction
+  Code, which is the 2021 IBC with amendments, in force since January 18, 2024; section 1108.7.1) work the other way
+  round: if a building of four or more homes has an elevator, every home must be adaptable; if it has none, only the
+  ground-floor homes must be. So a new three- or four-storey walk-up is legal in Virginia. That is the reader's
+  reading of the code text (from UpCodes' copy; the ICC's own site refused), not an official interpretation, and
+  funding rules and zoning were not checked.
+- **What steps with height is the construction type.** Three storeys: the last with one stair (four homes a floor)
+  and the last in light wood frame (Type V-B). Four: the last in rated wood frame (V-A) and on the lighter
+  sprinkler standard; an elevator, if there is one, must fit a stretcher. Five: the last in ordinary wood (Type III).
+  Six and seven: five wood floors on a concrete podium, the whole within 85 feet. Eight: the top of the lowest
+  mass-timber type (IV-C), also 85 feet; above 75 feet the stair rules tighten. Mass timber runs on to 12 and 18
+  storeys; concrete and steel have no limit. Virginia's code board approved a four-storey single-stair proposal in
+  May 2026 for the next code, which is not in force; six storeys was sent to a 2027 workgroup.
+- **The price of each type** (ICC Building Valuation Data, apartments, dollars a square foot, as carried in two 2026
+  city fee schedules): V-B 158.18, V-A 165.63, III-A 188.69, IV 208.85, I-B 229.09, I-A 239.24. The ICC calls it a
+  national average, "not intended to be used as an estimating guide". A check on the level: HUD's 2024 cost limits
+  for Norfolk put a two-bedroom of 900 square feet at $164,165 in a walk-up and $189,770 in an elevator building,
+  $182 and $211 a square foot (our division).
+- **Inside a type, height is nearly free.** RSMeans prices three and six storeys of the same frame within 1%.
+  Eriksen and Orlando (2022) find the cost curve bends "at the fourth and eighth stories" (abstract only).
+- **An elevator** costs about $158,000 installed for four stops in New York and $170,000 for six in North America,
+  three to four times Western Europe's (through outlets quoting the Center for Building in North America; the
+  report itself was blocked), and $12,000 a year to maintain on New York's 2026 affordable-housing standard. No
+  Virginia figure was found.
+
+**How we priced a shape** (ours; `storey_cost` and `build_cost` in the script). Each building gets the cheapest type
+the code allows at its height: three storeys or fewer V-B, four V-A, five III-A, six and seven as five III-A floors
+on one or two of I-A, eight and up priced twice, in mass timber (the table's one Type IV column) and in concrete
+(I-B). A square averaging 5.3 floors is buildings of five and six. Floor area is the model's: 40 m2 of rooms a
+person, 47 m2 gross, 507 square feet; a household of two and a half people is 1,267. Read the shapes against each
+other, not the dollars. Kinds are for everyone, as in the gradient table above; each stepped shape is "each piece
+its own" (pieces under 100 squares stay at five floors).
+
+| Shape (average five floors unless said) | Kinds within a walk: edge / quarter / median | Dollars a square foot | Against four floors | A home for 2.5 people | Floor area in buildings of 3 or fewer / 4 / 5 / 6-7 / 8 or more storeys |
+|---|---|---|---|---|---|
+| Four floors everywhere, no park (the four-floor model) | 27 / 35 / 37 | $166 |  | $210,000 | 0% / 100% / 0% / 0% / 0% |
+| Five floors everywhere, a fifth park | 27 / 34 / 36 | $189 | +14% | $239,000 | 0% / 0% / 100% / 0% / 0% |
+| **The gradient, 2 to 10 (rule 11)** | 27 / 35 / 39 | $188 to $192 | +14% to +16% | $238,000 to $243,000 | 10% / 17% / 27% / 29% / 17% |
+| The gradient, 3 to 8 | 27 / 35 / 38 | $187 to $188 | +13% | $237,000 to $238,000 | 5% / 20% / 38% / 33% / 4% |
+| Four floors, and seven in each centre | 27 / 34 / 38 | $184 | +11% | $234,000 | 0% / 41% / 22% / 36% / 0% |
+| Four floors, and eight in each centre | 27 / 34 / 38 | $184 to $190 | +11% to +15% | $233,000 to $241,000 | 0% / 46% / 23% / 0% / 31% |
+| Four floors, and six in each centre | 27 / 34 / 38 | $186 | +12% | $235,000 | 0% / 31% / 22% / 46% / 0% |
+| Four, five and eight | 27 / 34 / 38 | $186 to $190 | +12% to +15% | $236,000 to $240,000 | 0% / 28% / 54% / 0% / 19% |
+| Three floors (one stair), and seven in each centre | 26 / 35 / 39 | $189 to $190 | +14% | $240,000 | 23% / 0% / 22% / 54% / 0% |
+| One middle for the whole region, 2 to 10 | 26 / 35 / 47 | $191 to $198 | +15% to +19% | $241,000 to $251,000 | 18% / 11% / 11% / 25% / 35% |
+
+What it shows:
+- **The fifth floor is the cost, not the gradient.** Four floors everywhere is all rated wood frame, $166 a square
+  foot on the national table. Every shape that averages five floors lands between $184 and $192 where each piece
+  keeps its people: 11 to 16% more, about $9,400 to $13,200 a resident. That is the construction price of a fifth
+  of the city as park. The other way to buy the park, four floors on a city a quarter wider, was priced in the
+  weaving section: two kinds of place at the median, four at the edge, and about $92 a resident a year more for
+  the bus network.
+- **The shape is nearly a wash.** Against five floors everywhere the shapes run from 2.4% cheaper to 1.6% dearer.
+  The cheapest keep most floor area at four floors and put the centres at seven (wood on a podium) or eight in mass
+  timber. The dearest put the tall end in concrete. So the shape can be chosen for the city it makes.
+- **The code's one hard line is 85 feet.** At seven or eight storeys and under, everything is wood, wood on a
+  podium or the lightest mass timber, and no high-rise stair rules apply. Rule 11 as it stands runs to ten floors
+  and puts 17% of its floor area in buildings of eight or more. The 3-to-8 gradient keeps 96% at seven or fewer and
+  costs the median resident one kind (38 against 39). **Our suggestion, his call: cap the gradient at eight.**
+- **Four floors with a taller centre is the walk-up city.** Four floors and seven in each centre puts 41% of the
+  floor area in four-storey wood buildings, which need no elevator in law, and keeps 38 kinds at the median.
+- **The elevator is the plan's choice, and the law prices it.** In a walk-up only the ground-floor homes have to be
+  adaptable, and the floors above are closed to anyone who can't climb stairs. A plan that promises freedom to
+  people who can't drive has to decide this for itself. The reader's arithmetic: one elevator is about 6% of the
+  cost of a four-storey, 16,000-square-foot wood building and under 2% of a five-storey, 50,000-square-foot one;
+  maintenance at New York's figure is $750 a home a year across 16 homes and $240 across 50.
+- **Scale, first order.** Homes for the 1,019,398 people who move are 516 million gross square feet: $86 billion
+  at four floors' price, $95 to $99 billion for the shapes above, construction only. Over the 27.5-year transition
+  that is $3.1 to $3.6 billion a year; the frame's households pay $8.7 billion a year in rent and owner costs today
+  (`flows.json`, ACS). Not in it: land (held in trust), site work, fees and finance (HUD's rule multiplies
+  construction by 1.6 to 1.75 for total development cost), anything for shops and workplaces, and whatever is saved
+  by keeping buildings that stand. No parking is built.
+
+Not found by the reader: any Virginia or Hampton Roads elevator price; a public location factor for Norfolk or
+Virginia Beach; a US study of cost by storey from real projects; the final conditions of Virginia's four-storey
+single-stair proposal; whether the ICC's Type IV column covers the newer mass-timber types.
+
 ## Nature and wellbeing, and green woven into a dense city: what the sources support (2026-12-11, no page yet)
 
 Jason, 12-11: "We should bring in the nature-and-wellbeing literature as well, with Japanese, Swiss, and Scandinavian

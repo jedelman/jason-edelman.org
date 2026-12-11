@@ -41,6 +41,15 @@ many people live in squares averaging four floors or fewer (no elevator needed, 
 six or more; how far a home is from a park; jobs within a walk; and people within 400 m of a rapid stop.
 First order: jobs, shops, parks and the bus network are left where the five-floor layout put them.
 
+What it costs to build (added after the building-code reading, README "What a floor costs"). No law puts an elevator
+in an apartment building at any height; what steps is the construction type: light wood frame to three storeys, rated
+wood frame to four, ordinary wood (Type III) to five, five wood floors on a concrete podium to six or seven, then mass
+timber or concrete. Each shape is priced on the ICC's national valuation table for apartments (BUILD, dollars a
+square foot; the ICC says it is a national average and not an estimating guide, so read the shapes against each
+other, not the dollars). A square averaging 5.3 floors is taken as buildings of five and six storeys. Eight storeys
+and up are priced twice: mass timber (the table's one Type IV column) and concrete (Type I-B, I-A above twelve).
+And four shapes stepped at the code's own lines: "4 and 7", "4 and 6", "3 and 7", "4, 5 and 8", each piece its own.
+
     python3 data/scripts/height_gradient.py [--grids]     # after unsprawl.py; writes data/output/height_gradient.json
 """
 import json, os, sys
@@ -73,6 +82,44 @@ thr = np.array(sorted(KIND.values()))
 MARK = ["Supermarket", "Pharmacy", "Bakery", "Hardware store", "Bookstore"]
 SHAPES = {"3 to 8": (3, 8), "2 to 10": (2, 10), "2 to 16": (2, 16), "4 to 12": (4, 12),
           "4 and 8": [(0.75, 4.0), (1.0, 8.0)], "3, 4 and 9": [(0.2, 3.0), (0.8, 4.0), (1.0, 9.5)]}
+# stepped at the building code's own lines (each averages five): rated wood frame to four storeys, five wood floors on
+# a one- or two-storey concrete podium for six or seven, light frame and one stair to three, mass timber to eight
+CODE_SHAPES = {"4 and 7": [(2 / 3, 4.0), (1.0, 7.0)], "4 and 6": [(0.5, 4.0), (1.0, 6.0)],
+               "3 and 7": [(0.5, 3.0), (1.0, 7.0)], "4, 5 and 8": [(0.45, 4.0), (0.85, 5.0), (1.0, 8.0)]}
+# ICC Building Valuation Data, Group R-2, dollars a square foot, as carried in two 2026 city fee schedules (Hermiston,
+# Oregon, effective 4/1/2026; Irvine, California). A national average; "not intended to be used as an estimating guide".
+BUILD = {"V-B": 158.18, "V-A": 165.63, "III-A": 188.69, "IV": 208.85, "I-B": 229.09, "I-A": 239.24}
+SQFT = 10.7639
+
+
+def storey_cost(s, concrete):
+    """Dollars a square foot for a building of s storeys, by the cheapest construction type the Virginia code (2021
+    IBC, Table 504.4, sprinklered R-2) allows at that height. Six and seven: Type III-A on a Type I-A podium (510.2)."""
+    if s <= 3: return BUILD["V-B"]
+    if s == 4: return BUILD["V-A"]
+    if s == 5: return BUILD["III-A"]
+    if s in (6, 7): return ((s - 5) * BUILD["I-A"] + 5 * BUILD["III-A"]) / s
+    if concrete: return BUILD["I-B"] if s <= 12 else BUILD["I-A"]
+    return BUILD["IV"]                                                    # IV-C to 8, IV-B to 12, IV-A to 18
+
+
+def build_cost(fl):
+    """Floor area by storeys for built squares of mean height fl (a square of 5.3 is buildings of five and six), and
+    what it costs a square foot with the tall end in mass timber and in concrete."""
+    lo = np.floor(fl + 1e-9); a = fl - lo                                 # share of the square's ground at lo + 1 storeys
+    area = {}
+    for s_, w_ in ((lo, lo * (1 - a)), (lo + 1, (lo + 1) * a)):
+        for k_ in np.unique(s_):
+            area[int(k_)] = area.get(int(k_), 0.0) + float(w_[s_ == k_].sum())
+    tot = sum(area.values())
+    band = lambda f_: round(sum(v for k_, v in area.items() if f_(k_)) / tot, 3)
+    usd = [sum(v * storey_cost(k_, c) for k_, v in area.items()) / tot for c in (False, True)]
+    return dict(dollars_a_sq_ft=dict(mass_timber_above_seven=round(usd[0], 1), concrete_above_seven=round(usd[1], 1)),
+                against_five_everywhere=[round(u / BUILD["III-A"] - 1, 3) for u in usd],
+                against_four_everywhere=[round(u / BUILD["V-A"] - 1, 3) for u in usd],
+                floor_area_in_buildings_of=dict(three_or_fewer=band(lambda k_: k_ <= 3), four=band(lambda k_: k_ == 4),
+                                                five=band(lambda k_: k_ == 5), six_or_seven=band(lambda k_: k_ in (6, 7)),
+                                                eight_or_more=band(lambda k_: k_ >= 8)))
 
 
 def rapid_stops():
@@ -182,6 +229,7 @@ def measure(f):
         m_to_a_park=wpct(D_PARK[m], pw), within_150_m_of_a_park=share(D_PARK[m] <= 150),
         jobs_within_a_walk=wpct(JW, pw), within_400_m_of_a_rapid_stop=share(D_STOP[m] <= 400),
         floors_by_distance_to_a_rapid_stop={str(c): round(float(fl[(D_STOP[m] <= c)].mean()), 2) for c in (200, 400, 800)},
+        build=build_cost(fl),
     )
 
 
@@ -212,17 +260,27 @@ def main():
         f, it, mv = settled(SHAPES[shname])
         G[f"the walk, settled, {shname}"] = f
         out.setdefault("settled", {})[shname] = dict(rounds=it, last_move_floors=mv)
+    for shname, shp in CODE_SHAPES.items():                               # stepped at the code's lines, each piece its own
+        G[f"the middle, each piece its own, {shname}"] = floors(r_own, shp)
+    G["four floors everywhere, no park (the four-floor model)"] = None
     for name, f in G.items():
+        if f is None:                                                     # priced only: every square of the four-floor city at four
+            out["rules"][name] = dict(build=build_cost(np.full(10, 4.0)))
+            continue
         out["rules"][name] = measure(f)
+    out["build_table"] = dict(BUILD, source="ICC Building Valuation Data, R-2, as carried in two 2026 city fee schedules",
+                              six="five Type III-A floors on one Type I-A", seven="five Type III-A floors on two Type I-A")
     json.dump(out, open(os.path.join(DATA, "output", "height_gradient.json"), "w"), indent=1)
     if "--grids" in sys.argv:
         np.savez_compressed(os.path.join(DATA, "output", "height_gradient_grids.npz"), built=built, park=park, cls=cls5,
-                            **{k.replace(" ", "_").replace(",", "").replace("'", ""): v.astype(np.float32) for k, v in G.items()})
+                            **{k.replace(" ", "_").replace(",", "").replace("'", ""): v.astype(np.float32) for k, v in G.items() if v is not None})
     print("built squares", n, "movers", round(movers), "people a floor a square", round(A_FLOOR, 1), "rapid stops", len(STOPS))
     print("pieces", out["pieces"], "settled", out["settled"])
     print(f"{'rule':44}{'all p10/25/50':>14}{'kinds p10/25/50/75/90':>24}{'mean':>6}{'supermkt':>9}{'bakery':>7}{'hardw':>6}{'books':>6}"
           f"{'<=4 fl':>7}{'>=6':>5}{'>=8':>5}{'park m':>7}{'<=150':>6}{'jobs walk':>10}{'rapid400':>9}{'fl@200':>7}")
     for name, R in out["rules"].items():
+        if "kinds" not in R:
+            continue
         k, h, s = R["kinds"], R["has"], R["people_in_squares_of"]
         ke = R["kinds_everyone"]
         print(f"{name[:76]:78}{ke['p10']:6.0f}{ke['p25']:4.0f}{ke['p50']:4.0f}{k['p10']:6.0f}{k['p25']:4.0f}{k['p50']:4.0f}{k['p75']:4.0f}{k['p90']:4.0f}{R['kinds_mean']:8.1f}"

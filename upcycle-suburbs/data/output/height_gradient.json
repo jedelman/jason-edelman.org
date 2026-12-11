@@ -82,6 +82,27 @@
     "200": 5.0,
     "400": 5.0,
     "800": 5.0
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.7,
+     "concrete_above_seven": 188.7
+    },
+    "against_five_everywhere": [
+     0.0,
+     0.0
+    ],
+    "against_four_everywhere": [
+     0.139,
+     0.139
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.0,
+     "five": 1.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.0
+    }
    }
   },
   "the middle, 3 to 8": {
@@ -162,6 +183,27 @@
     "200": 5.0,
     "400": 5.3,
     "800": 5.18
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 187.2,
+     "concrete_above_seven": 189.4
+    },
+    "against_five_everywhere": [
+     -0.008,
+     0.004
+    ],
+    "against_four_everywhere": [
+     0.13,
+     0.144
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.123,
+     "four": 0.193,
+     "five": 0.183,
+     "six_or_seven": 0.392,
+     "eight_or_more": 0.109
+    }
    }
   },
   "the middle, 2 to 10": {
@@ -242,6 +284,27 @@
     "200": 5.04,
     "400": 5.51,
     "800": 5.28
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 190.6,
+     "concrete_above_seven": 197.8
+    },
+    "against_five_everywhere": [
+     0.01,
+     0.048
+    ],
+    "against_four_everywhere": [
+     0.151,
+     0.194
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.183,
+     "four": 0.106,
+     "five": 0.112,
+     "six_or_seven": 0.246,
+     "eight_or_more": 0.354
+    }
    }
   },
   "the middle, 2 to 16": {
@@ -322,6 +385,27 @@
     "200": 5.45,
     "400": 5.92,
     "800": 5.37
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 191.2,
+     "concrete_above_seven": 203.6
+    },
+    "against_five_everywhere": [
+     0.013,
+     0.079
+    ],
+    "against_four_everywhere": [
+     0.154,
+     0.229
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.249,
+     "four": 0.066,
+     "five": 0.06,
+     "six_or_seven": 0.116,
+     "eight_or_more": 0.509
+    }
    }
   },
   "the middle, 4 to 12": {
@@ -402,6 +486,27 @@
     "200": 5.27,
     "400": 5.42,
     "800": 5.15
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.5,
+     "concrete_above_seven": 186.8
+    },
+    "against_five_everywhere": [
+     -0.033,
+     -0.01
+    ],
+    "against_four_everywhere": [
+     0.102,
+     0.128
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.52,
+     "five": 0.135,
+     "six_or_seven": 0.132,
+     "eight_or_more": 0.213
+    }
    }
   },
   "the middle, 4 and 8": {
@@ -482,6 +587,27 @@
     "200": 5.18,
     "400": 5.35,
     "800": 5.12
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.9,
+     "concrete_above_seven": 191.0
+    },
+    "against_five_everywhere": [
+     -0.031,
+     0.012
+    ],
+    "against_four_everywhere": [
+     0.104,
+     0.153
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.6,
+     "five": 0.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.4
+    }
    }
   },
   "the middle, 3, 4 and 9": {
@@ -562,6 +688,27 @@
     "200": 5.12,
     "400": 5.44,
     "800": 5.2
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.7,
+     "concrete_above_seven": 190.5
+    },
+    "against_five_everywhere": [
+     -0.032,
+     0.01
+    ],
+    "against_four_everywhere": [
+     0.103,
+     0.15
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.113,
+     "four": 0.451,
+     "five": 0.049,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.388
+    }
    }
   },
   "today's centres, 3 to 8": {
@@ -642,6 +789,27 @@
     "200": 5.33,
     "400": 5.22,
     "800": 5.05
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 187.2,
+     "concrete_above_seven": 189.4
+    },
+    "against_five_everywhere": [
+     -0.008,
+     0.004
+    ],
+    "against_four_everywhere": [
+     0.13,
+     0.144
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.123,
+     "four": 0.193,
+     "five": 0.183,
+     "six_or_seven": 0.392,
+     "eight_or_more": 0.109
+    }
    }
   },
   "today's centres, 2 to 10": {
@@ -722,6 +890,27 @@
     "200": 5.55,
     "400": 5.35,
     "800": 5.08
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 190.6,
+     "concrete_above_seven": 197.8
+    },
+    "against_five_everywhere": [
+     0.01,
+     0.048
+    ],
+    "against_four_everywhere": [
+     0.151,
+     0.194
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.183,
+     "four": 0.106,
+     "five": 0.112,
+     "six_or_seven": 0.246,
+     "eight_or_more": 0.354
+    }
    }
   },
   "today's centres, 2 to 16": {
@@ -802,6 +991,27 @@
     "200": 6.11,
     "400": 5.64,
     "800": 5.13
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 191.2,
+     "concrete_above_seven": 203.6
+    },
+    "against_five_everywhere": [
+     0.013,
+     0.079
+    ],
+    "against_four_everywhere": [
+     0.154,
+     0.229
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.249,
+     "four": 0.066,
+     "five": 0.06,
+     "six_or_seven": 0.116,
+     "eight_or_more": 0.509
+    }
    }
   },
   "today's centres, 4 to 12": {
@@ -882,6 +1092,27 @@
     "200": 5.63,
     "400": 5.34,
     "800": 5.07
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.5,
+     "concrete_above_seven": 186.8
+    },
+    "against_five_everywhere": [
+     -0.033,
+     -0.01
+    ],
+    "against_four_everywhere": [
+     0.102,
+     0.128
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.52,
+     "five": 0.135,
+     "six_or_seven": 0.132,
+     "eight_or_more": 0.213
+    }
    }
   },
   "today's centres, 4 and 8": {
@@ -962,6 +1193,27 @@
     "200": 5.33,
     "400": 5.17,
     "800": 5.04
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.9,
+     "concrete_above_seven": 191.0
+    },
+    "against_five_everywhere": [
+     -0.031,
+     0.012
+    ],
+    "against_four_everywhere": [
+     0.104,
+     0.153
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.6,
+     "five": 0.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.4
+    }
    }
   },
   "today's centres, 3, 4 and 9": {
@@ -1042,6 +1294,27 @@
     "200": 5.54,
     "400": 5.31,
     "800": 5.07
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.7,
+     "concrete_above_seven": 190.5
+    },
+    "against_five_everywhere": [
+     -0.032,
+     0.01
+    ],
+    "against_four_everywhere": [
+     0.103,
+     0.15
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.113,
+     "four": 0.451,
+     "five": 0.049,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.388
+    }
    }
   },
   "the work, 3 to 8": {
@@ -1122,6 +1395,27 @@
     "200": 5.19,
     "400": 4.99,
     "800": 5.01
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 187.2,
+     "concrete_above_seven": 189.4
+    },
+    "against_five_everywhere": [
+     -0.008,
+     0.004
+    ],
+    "against_four_everywhere": [
+     0.13,
+     0.144
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.123,
+     "four": 0.193,
+     "five": 0.183,
+     "six_or_seven": 0.392,
+     "eight_or_more": 0.109
+    }
    }
   },
   "the work, 2 to 10": {
@@ -1202,6 +1496,27 @@
     "200": 5.33,
     "400": 4.99,
     "800": 5.03
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 190.6,
+     "concrete_above_seven": 197.8
+    },
+    "against_five_everywhere": [
+     0.01,
+     0.048
+    ],
+    "against_four_everywhere": [
+     0.151,
+     0.194
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.183,
+     "four": 0.106,
+     "five": 0.112,
+     "six_or_seven": 0.246,
+     "eight_or_more": 0.354
+    }
    }
   },
   "the work, 2 to 16": {
@@ -1282,6 +1597,27 @@
     "200": 5.75,
     "400": 5.13,
     "800": 5.1
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 191.2,
+     "concrete_above_seven": 203.6
+    },
+    "against_five_everywhere": [
+     0.013,
+     0.079
+    ],
+    "against_four_everywhere": [
+     0.154,
+     0.229
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.249,
+     "four": 0.066,
+     "five": 0.06,
+     "six_or_seven": 0.116,
+     "eight_or_more": 0.509
+    }
    }
   },
   "the work, 4 to 12": {
@@ -1362,6 +1698,27 @@
     "200": 5.43,
     "400": 5.12,
     "800": 5.05
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.5,
+     "concrete_above_seven": 186.8
+    },
+    "against_five_everywhere": [
+     -0.033,
+     -0.01
+    ],
+    "against_four_everywhere": [
+     0.102,
+     0.128
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.52,
+     "five": 0.135,
+     "six_or_seven": 0.132,
+     "eight_or_more": 0.213
+    }
    }
   },
   "the work, 4 and 8": {
@@ -1442,6 +1799,27 @@
     "200": 5.27,
     "400": 5.03,
     "800": 5.04
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.9,
+     "concrete_above_seven": 191.0
+    },
+    "against_five_everywhere": [
+     -0.031,
+     0.012
+    ],
+    "against_four_everywhere": [
+     0.104,
+     0.153
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.6,
+     "five": 0.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.4
+    }
    }
   },
   "the work, 3, 4 and 9": {
@@ -1522,6 +1900,27 @@
     "200": 5.38,
     "400": 5.08,
     "800": 5.0
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.7,
+     "concrete_above_seven": 190.5
+    },
+    "against_five_everywhere": [
+     -0.032,
+     0.01
+    ],
+    "against_four_everywhere": [
+     0.103,
+     0.15
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.113,
+     "four": 0.451,
+     "five": 0.049,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.388
+    }
    }
   },
   "the rapid line, 3 to 8": {
@@ -1602,6 +2001,27 @@
     "200": 7.6,
     "400": 6.83,
     "800": 5.54
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 187.2,
+     "concrete_above_seven": 189.4
+    },
+    "against_five_everywhere": [
+     -0.008,
+     0.004
+    ],
+    "against_four_everywhere": [
+     0.13,
+     0.144
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.123,
+     "four": 0.193,
+     "five": 0.183,
+     "six_or_seven": 0.392,
+     "eight_or_more": 0.109
+    }
    }
   },
   "the rapid line, 2 to 10": {
@@ -1682,6 +2102,27 @@
     "200": 9.3,
     "400": 7.96,
     "800": 5.83
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 190.6,
+     "concrete_above_seven": 197.8
+    },
+    "against_five_everywhere": [
+     0.01,
+     0.048
+    ],
+    "against_four_everywhere": [
+     0.151,
+     0.194
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.183,
+     "four": 0.106,
+     "five": 0.112,
+     "six_or_seven": 0.246,
+     "eight_or_more": 0.354
+    }
    }
   },
   "the rapid line, 2 to 16": {
@@ -1762,6 +2203,27 @@
     "200": 13.48,
     "400": 9.67,
     "800": 5.9
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 191.2,
+     "concrete_above_seven": 203.6
+    },
+    "against_five_everywhere": [
+     0.013,
+     0.079
+    ],
+    "against_four_everywhere": [
+     0.154,
+     0.229
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.249,
+     "four": 0.066,
+     "five": 0.06,
+     "six_or_seven": 0.116,
+     "eight_or_more": 0.509
+    }
    }
   },
   "the rapid line, 4 to 12": {
@@ -1842,6 +2304,27 @@
     "200": 9.54,
     "400": 6.9,
     "800": 5.3
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.5,
+     "concrete_above_seven": 186.8
+    },
+    "against_five_everywhere": [
+     -0.033,
+     -0.01
+    ],
+    "against_four_everywhere": [
+     0.102,
+     0.128
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.52,
+     "five": 0.135,
+     "six_or_seven": 0.132,
+     "eight_or_more": 0.213
+    }
    }
   },
   "the rapid line, 4 and 8": {
@@ -1922,6 +2405,27 @@
     "200": 8.0,
     "400": 7.02,
     "800": 5.3
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.9,
+     "concrete_above_seven": 191.0
+    },
+    "against_five_everywhere": [
+     -0.031,
+     0.012
+    ],
+    "against_four_everywhere": [
+     0.104,
+     0.153
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.6,
+     "five": 0.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.4
+    }
    }
   },
   "the rapid line, 3, 4 and 9": {
@@ -2002,6 +2506,27 @@
     "200": 9.69,
     "400": 7.47,
     "800": 5.54
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.7,
+     "concrete_above_seven": 190.5
+    },
+    "against_five_everywhere": [
+     -0.032,
+     0.01
+    ],
+    "against_four_everywhere": [
+     0.103,
+     0.15
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.113,
+     "four": 0.451,
+     "five": 0.049,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.388
+    }
    }
   },
   "the park front, 3 to 8": {
@@ -2082,6 +2607,27 @@
     "200": 5.3,
     "400": 5.11,
     "800": 5.06
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 187.2,
+     "concrete_above_seven": 189.4
+    },
+    "against_five_everywhere": [
+     -0.008,
+     0.004
+    ],
+    "against_four_everywhere": [
+     0.13,
+     0.144
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.123,
+     "four": 0.193,
+     "five": 0.183,
+     "six_or_seven": 0.392,
+     "eight_or_more": 0.109
+    }
    }
   },
   "the park front, 2 to 10": {
@@ -2162,6 +2708,27 @@
     "200": 5.48,
     "400": 5.18,
     "800": 5.1
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 190.6,
+     "concrete_above_seven": 197.8
+    },
+    "against_five_everywhere": [
+     0.01,
+     0.048
+    ],
+    "against_four_everywhere": [
+     0.151,
+     0.194
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.183,
+     "four": 0.106,
+     "five": 0.112,
+     "six_or_seven": 0.246,
+     "eight_or_more": 0.354
+    }
    }
   },
   "the park front, 2 to 16": {
@@ -2242,6 +2809,27 @@
     "200": 5.58,
     "400": 5.25,
     "800": 5.14
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 191.2,
+     "concrete_above_seven": 203.6
+    },
+    "against_five_everywhere": [
+     0.013,
+     0.079
+    ],
+    "against_four_everywhere": [
+     0.154,
+     0.229
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.249,
+     "four": 0.066,
+     "five": 0.06,
+     "six_or_seven": 0.116,
+     "eight_or_more": 0.509
+    }
    }
   },
   "the park front, 4 to 12": {
@@ -2322,6 +2910,27 @@
     "200": 5.2,
     "400": 5.12,
     "800": 5.06
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.5,
+     "concrete_above_seven": 186.8
+    },
+    "against_five_everywhere": [
+     -0.033,
+     -0.01
+    ],
+    "against_four_everywhere": [
+     0.102,
+     0.128
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.52,
+     "five": 0.135,
+     "six_or_seven": 0.132,
+     "eight_or_more": 0.213
+    }
    }
   },
   "the park front, 4 and 8": {
@@ -2402,6 +3011,27 @@
     "200": 5.21,
     "400": 5.06,
     "800": 5.01
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.9,
+     "concrete_above_seven": 191.0
+    },
+    "against_five_everywhere": [
+     -0.031,
+     0.012
+    ],
+    "against_four_everywhere": [
+     0.104,
+     0.153
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.6,
+     "five": 0.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.4
+    }
    }
   },
   "the park front, 3, 4 and 9": {
@@ -2482,6 +3112,27 @@
     "200": 5.31,
     "400": 5.14,
     "800": 5.1
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.7,
+     "concrete_above_seven": 190.5
+    },
+    "against_five_everywhere": [
+     -0.032,
+     0.01
+    ],
+    "against_four_everywhere": [
+     0.103,
+     0.15
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.113,
+     "four": 0.451,
+     "five": 0.049,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.388
+    }
    }
   },
   "each piece its own, scaled, 3 to 8": {
@@ -2562,6 +3213,27 @@
     "200": 5.6,
     "400": 5.56,
     "800": 5.15
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 186.8,
+     "concrete_above_seven": 187.7
+    },
+    "against_five_everywhere": [
+     -0.01,
+     -0.005
+    ],
+    "against_four_everywhere": [
+     0.128,
+     0.133
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.052,
+     "four": 0.198,
+     "five": 0.377,
+     "six_or_seven": 0.331,
+     "eight_or_more": 0.042
+    }
    }
   },
   "each piece its own, scaled, 2 to 10": {
@@ -2642,6 +3314,27 @@
     "200": 5.97,
     "400": 5.9,
     "800": 5.24
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.2,
+     "concrete_above_seven": 191.6
+    },
+    "against_five_everywhere": [
+     -0.002,
+     0.016
+    ],
+    "against_four_everywhere": [
+     0.137,
+     0.157
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.104,
+     "four": 0.169,
+     "five": 0.267,
+     "six_or_seven": 0.293,
+     "eight_or_more": 0.168
+    }
    }
   },
   "each piece its own, scaled, 2 to 12": {
@@ -2722,6 +3415,27 @@
     "200": 6.25,
     "400": 6.1,
     "800": 5.27
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.3,
+     "concrete_above_seven": 193.2
+    },
+    "against_five_everywhere": [
+     -0.002,
+     0.024
+    ],
+    "against_four_everywhere": [
+     0.137,
+     0.167
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.128,
+     "four": 0.171,
+     "five": 0.228,
+     "six_or_seven": 0.229,
+     "eight_or_more": 0.243
+    }
    }
   },
   "each piece its own, scaled, following today's centres, 2 to 10": {
@@ -2802,6 +3516,27 @@
     "200": 5.57,
     "400": 5.5,
     "800": 5.11
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.2,
+     "concrete_above_seven": 191.6
+    },
+    "against_five_everywhere": [
+     -0.002,
+     0.016
+    ],
+    "against_four_everywhere": [
+     0.137,
+     0.157
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.104,
+     "four": 0.169,
+     "five": 0.267,
+     "six_or_seven": 0.293,
+     "eight_or_more": 0.168
+    }
    }
   },
   "each piece its own, scaled, following the work, 2 to 10": {
@@ -2882,6 +3617,27 @@
     "200": 5.14,
     "400": 5.08,
     "800": 4.99
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.2,
+     "concrete_above_seven": 191.6
+    },
+    "against_five_everywhere": [
+     -0.002,
+     0.016
+    ],
+    "against_four_everywhere": [
+     0.137,
+     0.157
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.104,
+     "four": 0.169,
+     "five": 0.267,
+     "six_or_seven": 0.293,
+     "eight_or_more": 0.168
+    }
    }
   },
   "each piece its own, scaled, following the rapid line, 2 to 10": {
@@ -2962,6 +3718,27 @@
     "200": 7.12,
     "400": 6.68,
     "800": 5.36
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.2,
+     "concrete_above_seven": 191.6
+    },
+    "against_five_everywhere": [
+     -0.002,
+     0.016
+    ],
+    "against_four_everywhere": [
+     0.137,
+     0.157
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.104,
+     "four": 0.169,
+     "five": 0.267,
+     "six_or_seven": 0.293,
+     "eight_or_more": 0.168
+    }
    }
   },
   "each piece its own, scaled, following the park front, 2 to 10": {
@@ -3042,6 +3819,27 @@
     "200": 5.07,
     "400": 4.9,
     "800": 4.98
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.2,
+     "concrete_above_seven": 191.6
+    },
+    "against_five_everywhere": [
+     -0.002,
+     0.016
+    ],
+    "against_four_everywhere": [
+     0.137,
+     0.157
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.104,
+     "four": 0.169,
+     "five": 0.267,
+     "six_or_seven": 0.293,
+     "eight_or_more": 0.168
+    }
    }
   },
   "each piece its own, scaled, following the middle and today's centres, 2 to 10": {
@@ -3122,6 +3920,27 @@
     "200": 5.91,
     "400": 5.81,
     "800": 5.21
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.2,
+     "concrete_above_seven": 191.6
+    },
+    "against_five_everywhere": [
+     -0.002,
+     0.016
+    ],
+    "against_four_everywhere": [
+     0.137,
+     0.157
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.104,
+     "four": 0.169,
+     "five": 0.267,
+     "six_or_seven": 0.293,
+     "eight_or_more": 0.168
+    }
    }
   },
   "each piece its own, scaled, following the middle and the work, 2 to 10": {
@@ -3202,6 +4021,27 @@
     "200": 5.81,
     "400": 5.72,
     "800": 5.19
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 188.2,
+     "concrete_above_seven": 191.6
+    },
+    "against_five_everywhere": [
+     -0.002,
+     0.016
+    ],
+    "against_four_everywhere": [
+     0.137,
+     0.157
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.104,
+     "four": 0.169,
+     "five": 0.267,
+     "six_or_seven": 0.293,
+     "eight_or_more": 0.168
+    }
    }
   },
   "the middle, each piece its own, 3 to 8": {
@@ -3282,6 +4122,27 @@
     "200": 5.78,
     "400": 5.72,
     "800": 5.19
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 187.5,
+     "concrete_above_seven": 189.3
+    },
+    "against_five_everywhere": [
+     -0.006,
+     0.003
+    ],
+    "against_four_everywhere": [
+     0.132,
+     0.143
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.095,
+     "four": 0.149,
+     "five": 0.367,
+     "six_or_seven": 0.304,
+     "eight_or_more": 0.085
+    }
    }
   },
   "the middle, half and half, 3 to 8": {
@@ -3362,6 +4223,27 @@
     "200": 5.58,
     "400": 5.69,
     "800": 5.22
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 187.2,
+     "concrete_above_seven": 189.4
+    },
+    "against_five_everywhere": [
+     -0.008,
+     0.004
+    ],
+    "against_four_everywhere": [
+     0.13,
+     0.144
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.123,
+     "four": 0.193,
+     "five": 0.183,
+     "six_or_seven": 0.392,
+     "eight_or_more": 0.109
+    }
    }
   },
   "the walk, settled, 3 to 8": {
@@ -3442,6 +4324,27 @@
     "200": 4.79,
     "400": 5.12,
     "800": 5.14
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 187.2,
+     "concrete_above_seven": 189.4
+    },
+    "against_five_everywhere": [
+     -0.008,
+     0.004
+    ],
+    "against_four_everywhere": [
+     0.13,
+     0.144
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.123,
+     "four": 0.193,
+     "five": 0.183,
+     "six_or_seven": 0.392,
+     "eight_or_more": 0.109
+    }
    }
   },
   "the middle, each piece its own, 2 to 10": {
@@ -3522,6 +4425,27 @@
     "200": 6.28,
     "400": 6.15,
     "800": 5.29
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 190.2,
+     "concrete_above_seven": 195.7
+    },
+    "against_five_everywhere": [
+     0.008,
+     0.037
+    ],
+    "against_four_everywhere": [
+     0.148,
+     0.182
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.142,
+     "four": 0.082,
+     "five": 0.312,
+     "six_or_seven": 0.191,
+     "eight_or_more": 0.274
+    }
    }
   },
   "the middle, half and half, 2 to 10": {
@@ -3602,6 +4526,27 @@
     "200": 5.92,
     "400": 6.09,
     "800": 5.35
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 190.6,
+     "concrete_above_seven": 197.8
+    },
+    "against_five_everywhere": [
+     0.01,
+     0.048
+    ],
+    "against_four_everywhere": [
+     0.151,
+     0.194
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.183,
+     "four": 0.106,
+     "five": 0.112,
+     "six_or_seven": 0.246,
+     "eight_or_more": 0.354
+    }
    }
   },
   "the walk, settled, 2 to 10": {
@@ -3682,6 +4627,27 @@
     "200": 4.62,
     "400": 5.14,
     "800": 5.19
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 190.6,
+     "concrete_above_seven": 197.8
+    },
+    "against_five_everywhere": [
+     0.01,
+     0.048
+    ],
+    "against_four_everywhere": [
+     0.151,
+     0.194
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.183,
+     "four": 0.106,
+     "five": 0.112,
+     "six_or_seven": 0.246,
+     "eight_or_more": 0.354
+    }
    }
   },
   "the middle, each piece its own, 4 and 8": {
@@ -3762,6 +4728,27 @@
     "200": 5.87,
     "400": 5.74,
     "800": 5.12
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 184.2,
+     "concrete_above_seven": 190.5
+    },
+    "against_five_everywhere": [
+     -0.024,
+     0.009
+    ],
+    "against_four_everywhere": [
+     0.112,
+     0.15
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.464,
+     "five": 0.226,
+     "six_or_seven": 0.001,
+     "eight_or_more": 0.308
+    }
    }
   },
   "the middle, half and half, 4 and 8": {
@@ -3842,6 +4829,27 @@
     "200": 5.75,
     "400": 5.65,
     "800": 5.18
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.9,
+     "concrete_above_seven": 191.0
+    },
+    "against_five_everywhere": [
+     -0.031,
+     0.012
+    ],
+    "against_four_everywhere": [
+     0.104,
+     0.153
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.6,
+     "five": 0.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.4
+    }
    }
   },
   "the walk, settled, 4 and 8": {
@@ -3922,6 +4930,27 @@
     "200": 4.83,
     "400": 5.09,
     "800": 5.07
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.9,
+     "concrete_above_seven": 191.0
+    },
+    "against_five_everywhere": [
+     -0.031,
+     0.012
+    ],
+    "against_four_everywhere": [
+     0.104,
+     0.153
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.6,
+     "five": 0.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.4
+    }
    }
   },
   "the middle, each piece its own, 3, 4 and 9": {
@@ -4002,6 +5031,27 @@
     "200": 6.19,
     "400": 6.02,
     "800": 5.19
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 184.0,
+     "concrete_above_seven": 190.1
+    },
+    "against_five_everywhere": [
+     -0.025,
+     0.007
+    ],
+    "against_four_everywhere": [
+     0.111,
+     0.147
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.088,
+     "four": 0.354,
+     "five": 0.237,
+     "six_or_seven": 0.022,
+     "eight_or_more": 0.298
+    }
    }
   },
   "the middle, half and half, 3, 4 and 9": {
@@ -4082,6 +5132,27 @@
     "200": 6.17,
     "400": 5.94,
     "800": 5.24
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.7,
+     "concrete_above_seven": 190.5
+    },
+    "against_five_everywhere": [
+     -0.032,
+     0.01
+    ],
+    "against_four_everywhere": [
+     0.103,
+     0.15
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.113,
+     "four": 0.451,
+     "five": 0.049,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.388
+    }
    }
   },
   "the walk, settled, 3, 4 and 9": {
@@ -4162,6 +5233,454 @@
     "200": 4.78,
     "400": 5.23,
     "800": 5.26
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 182.7,
+     "concrete_above_seven": 190.5
+    },
+    "against_five_everywhere": [
+     -0.032,
+     0.01
+    ],
+    "against_four_everywhere": [
+     0.103,
+     0.15
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.113,
+     "four": 0.451,
+     "five": 0.049,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.388
+    }
+   }
+  },
+  "the middle, each piece its own, 4 and 7": {
+   "kinds_everyone": {
+    "p10": 27.0,
+    "p25": 34.0,
+    "p50": 38.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "floors": {
+    "low": 4.0,
+    "high": 7.0,
+    "squares": {
+     "p10": 3.9997436061790914,
+     "p25": 3.9997436061790914,
+     "p50": 3.9997436061790914,
+     "p75": 6.99955131081341,
+     "p90": 6.99955131081341
+    },
+    "people": {
+     "p10": 3.9997436061790914,
+     "p25": 3.9997436061790914,
+     "p50": 4.999679507723864,
+     "p75": 6.99955131081341,
+     "p90": 6.99955131081341
+    }
+   },
+   "people_in_squares_of": {
+    "four_floors_or_fewer": 0.413,
+    "three_or_fewer": 0.0,
+    "six_or_more": 0.362,
+    "eight_or_more": 0.0
+   },
+   "squares_of": {
+    "four_floors_or_fewer": 0.516,
+    "six_or_more": 0.258
+   },
+   "walk_people": {
+    "p10": 16170.03966091917,
+    "p25": 23578.33976988655,
+    "p50": 32197.612012050515,
+    "p75": 42882.66024613806,
+    "p90": 54992.381578103974
+   },
+   "kinds": {
+    "p10": 29.0,
+    "p25": 35.0,
+    "p50": 39.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "kinds_mean": 38.34,
+   "has": {
+    "Supermarket": 0.992,
+    "Pharmacy": 0.964,
+    "Bakery": 0.891,
+    "Hardware store": 0.443,
+    "Bookstore": 0.244
+   },
+   "m_to_a_park": {
+    "p10": 50.0,
+    "p25": 91.42135623730951,
+    "p50": 173.60679774997897,
+    "p75": 250.0,
+    "p90": 362.31056256176606
+   },
+   "within_150_m_of_a_park": 0.492,
+   "jobs_within_a_walk": {
+    "p10": 1278.0000000000027,
+    "p25": 2554.9999999999995,
+    "p50": 5745.999999999999,
+    "p75": 9606.0,
+    "p90": 13532.999999999998
+   },
+   "within_400_m_of_a_rapid_stop": 0.371,
+   "floors_by_distance_to_a_rapid_stop": {
+    "200": 5.68,
+    "400": 5.59,
+    "800": 5.12
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 184.4,
+     "concrete_above_seven": 184.4
+    },
+    "against_five_everywhere": [
+     -0.023,
+     -0.023
+    ],
+    "against_four_everywhere": [
+     0.113,
+     0.113
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.413,
+     "five": 0.225,
+     "six_or_seven": 0.362,
+     "eight_or_more": 0.0
+    }
+   }
+  },
+  "the middle, each piece its own, 4 and 6": {
+   "kinds_everyone": {
+    "p10": 27.0,
+    "p25": 34.0,
+    "p50": 38.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "floors": {
+    "low": 4.0,
+    "high": 6.0,
+    "squares": {
+     "p10": 4.001282462327669,
+     "p25": 4.001282462327669,
+     "p50": 5.001603077909587,
+     "p75": 6.001923693491504,
+     "p90": 6.001923693491504
+    },
+    "people": {
+     "p10": 4.001282462327669,
+     "p25": 4.001282462327669,
+     "p50": 5.001603077909587,
+     "p75": 6.001923693491504,
+     "p90": 6.001923693491504
+    }
+   },
+   "people_in_squares_of": {
+    "four_floors_or_fewer": 0.311,
+    "three_or_fewer": 0.0,
+    "six_or_more": 0.464,
+    "eight_or_more": 0.0
+   },
+   "squares_of": {
+    "four_floors_or_fewer": 0.388,
+    "six_or_more": 0.387
+   },
+   "walk_people": {
+    "p10": 16103.977717217052,
+    "p25": 23658.672330875277,
+    "p50": 31782.433311958954,
+    "p75": 41901.50400769478,
+    "p90": 52020.5747034306
+   },
+   "kinds": {
+    "p10": 27.0,
+    "p25": 35.0,
+    "p50": 38.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "kinds_mean": 38.17,
+   "has": {
+    "Supermarket": 0.992,
+    "Pharmacy": 0.964,
+    "Bakery": 0.891,
+    "Hardware store": 0.431,
+    "Bookstore": 0.223
+   },
+   "m_to_a_park": {
+    "p10": 50.0,
+    "p25": 91.42135623730951,
+    "p50": 173.60679774997897,
+    "p75": 250.0,
+    "p90": 362.31056256176606
+   },
+   "within_150_m_of_a_park": 0.493,
+   "jobs_within_a_walk": {
+    "p10": 1281.9999999999986,
+    "p25": 2561.9999999999977,
+    "p50": 5767.999999999997,
+    "p75": 9595.0,
+    "p90": 13418.999999999995
+   },
+   "within_400_m_of_a_rapid_stop": 0.357,
+   "floors_by_distance_to_a_rapid_stop": {
+    "200": 5.38,
+    "400": 5.38,
+    "800": 5.11
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 185.5,
+     "concrete_above_seven": 185.5
+    },
+    "against_five_everywhere": [
+     -0.017,
+     -0.017
+    ],
+    "against_four_everywhere": [
+     0.12,
+     0.12
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.31,
+     "five": 0.225,
+     "six_or_seven": 0.464,
+     "eight_or_more": 0.0
+    }
+   }
+  },
+  "the middle, each piece its own, 3 and 7": {
+   "kinds_everyone": {
+    "p10": 26.0,
+    "p25": 35.0,
+    "p50": 39.0,
+    "p75": 47.0,
+    "p90": 47.0
+   },
+   "floors": {
+    "low": 3.0,
+    "high": 7.0,
+    "squares": {
+     "p10": 3.0019243104554203,
+     "p25": 3.0019243104554203,
+     "p50": 5.003207184092368,
+     "p75": 7.004490057729314,
+     "p90": 7.004490057729314
+    },
+    "people": {
+     "p10": 3.0019243104554203,
+     "p25": 5.003207184092368,
+     "p50": 7.004490057729314,
+     "p75": 7.004490057729314,
+     "p90": 7.004490057729314
+    }
+   },
+   "people_in_squares_of": {
+    "four_floors_or_fewer": 0.233,
+    "three_or_fewer": 0.233,
+    "six_or_more": 0.542,
+    "eight_or_more": 0.0
+   },
+   "squares_of": {
+    "four_floors_or_fewer": 0.388,
+    "six_or_more": 0.387
+   },
+   "walk_people": {
+    "p10": 16038.88109364978,
+    "p25": 24450.383178319433,
+    "p50": 34216.27966645285,
+    "p75": 45621.706221937144,
+    "p90": 57383.5523572803
+   },
+   "kinds": {
+    "p10": 27.0,
+    "p25": 35.0,
+    "p50": 41.0,
+    "p75": 47.0,
+    "p90": 47.0
+   },
+   "kinds_mean": 38.96,
+   "has": {
+    "Supermarket": 0.991,
+    "Pharmacy": 0.962,
+    "Bakery": 0.889,
+    "Hardware store": 0.502,
+    "Bookstore": 0.299
+   },
+   "m_to_a_park": {
+    "p10": 50.0,
+    "p25": 91.42135623730951,
+    "p50": 173.60679774997897,
+    "p75": 250.0,
+    "p90": 350.0
+   },
+   "within_150_m_of_a_park": 0.496,
+   "jobs_within_a_walk": {
+    "p10": 1259.9999999999998,
+    "p25": 2503.9999999999995,
+    "p50": 5704.999999999999,
+    "p75": 9587.999999999998,
+    "p90": 13500.0
+   },
+   "within_400_m_of_a_rapid_stop": 0.382,
+   "floors_by_distance_to_a_rapid_stop": {
+    "200": 5.76,
+    "400": 5.76,
+    "800": 5.23
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 189.4,
+     "concrete_above_seven": 189.5
+    },
+    "against_five_everywhere": [
+     0.004,
+     0.004
+    ],
+    "against_four_everywhere": [
+     0.144,
+     0.144
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.232,
+     "four": 0.001,
+     "five": 0.225,
+     "six_or_seven": 0.54,
+     "eight_or_more": 0.003
+    }
+   }
+  },
+  "the middle, each piece its own, 4, 5 and 8": {
+   "kinds_everyone": {
+    "p10": 27.0,
+    "p25": 34.0,
+    "p50": 38.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "floors": {
+    "low": 4.0,
+    "high": 8.0,
+    "squares": {
+     "p10": 4.000512886267471,
+     "p25": 4.000512886267471,
+     "p50": 5.000641107834339,
+     "p75": 5.000641107834339,
+     "p90": 8.001025772534941
+    },
+    "people": {
+     "p10": 4.000512886267471,
+     "p25": 4.000512886267471,
+     "p50": 5.000641107834339,
+     "p75": 5.000641107834339,
+     "p90": 8.001025772534941
+    }
+   },
+   "people_in_squares_of": {
+    "four_floors_or_fewer": 0.279,
+    "three_or_fewer": 0.0,
+    "six_or_more": 0.186,
+    "eight_or_more": 0.186
+   },
+   "squares_of": {
+    "four_floors_or_fewer": 0.349,
+    "six_or_more": 0.116
+   },
+   "walk_people": {
+    "p10": 16173.149682651621,
+    "p25": 23725.369358251053,
+    "p50": 31990.062588152323,
+    "p75": 42392.1764809591,
+    "p90": 54383.990126939345
+   },
+   "kinds": {
+    "p10": 29.0,
+    "p25": 35.0,
+    "p50": 38.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "kinds_mean": 38.28,
+   "has": {
+    "Supermarket": 0.992,
+    "Pharmacy": 0.964,
+    "Bakery": 0.892,
+    "Hardware store": 0.438,
+    "Bookstore": 0.234
+   },
+   "m_to_a_park": {
+    "p10": 50.0,
+    "p25": 91.42135623730951,
+    "p50": 173.60679774997897,
+    "p75": 250.0,
+    "p90": 362.31056256176606
+   },
+   "within_150_m_of_a_park": 0.491,
+   "jobs_within_a_walk": {
+    "p10": 1280.9999999999998,
+    "p25": 2554.9999999999995,
+    "p50": 5752.000000000002,
+    "p75": 9605.999999999998,
+    "p90": 13532.999999999998
+   },
+   "within_400_m_of_a_rapid_stop": 0.37,
+   "floors_by_distance_to_a_rapid_stop": {
+    "200": 5.7,
+    "400": 5.58,
+    "800": 5.12
+   },
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 186.0,
+     "concrete_above_seven": 189.8
+    },
+    "against_five_everywhere": [
+     -0.014,
+     0.006
+    ],
+    "against_four_everywhere": [
+     0.123,
+     0.146
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 0.279,
+     "five": 0.535,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.186
+    }
+   }
+  },
+  "four floors everywhere, no park (the four-floor model)": {
+   "build": {
+    "dollars_a_sq_ft": {
+     "mass_timber_above_seven": 165.6,
+     "concrete_above_seven": 165.6
+    },
+    "against_five_everywhere": [
+     -0.122,
+     -0.122
+    ],
+    "against_four_everywhere": [
+     0.0,
+     0.0
+    ],
+    "floor_area_in_buildings_of": {
+     "three_or_fewer": 0.0,
+     "four": 1.0,
+     "five": 0.0,
+     "six_or_seven": 0.0,
+     "eight_or_more": 0.0
+    }
    }
   }
  },
@@ -4197,5 +5716,16 @@
    "rounds": 5,
    "last_move_floors": 0.01
   }
+ },
+ "build_table": {
+  "V-B": 158.18,
+  "V-A": 165.63,
+  "III-A": 188.69,
+  "IV": 208.85,
+  "I-B": 229.09,
+  "I-A": 239.24,
+  "source": "ICC Building Valuation Data, R-2, as carried in two 2026 city fee schedules",
+  "six": "five Type III-A floors on one Type I-A",
+  "seven": "five Type III-A floors on two Type I-A"
  }
 }
