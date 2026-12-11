@@ -936,6 +936,23 @@ def main():
                     "household_charge_with_it": (need_r - com_pv_r) / hh_years_pv_r,
                     "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Not in the"
                             " fund's charge: shown for the choice."}
+    # Who the fund pays: the part of its spending that would go to company owners (Jason, 12-11: "the opportunity for
+    # investors is to move from landlords to bondholders"). Owner types are known for four cities. The share on ground
+    # given back is of every use there, shops included, so it reads a little high for homes: on Norfolk's own roll
+    # companies hold 17.5% of homes given back, against 24% of all the ground given back here.
+    companies_r = {}
+    if parcels_r:
+        INV = ("entity", "sfr_operator", "bank")
+        for c in reg:
+            o = PC[c].get("owners")
+            if not o or not PC[c]["shares"]["values"]:
+                continue
+            part = lambda g, key: (sum(x[key] for k, x in o[g].items() if k in INV)
+                                   / (sum(x[key] for x in o[g].values()) or 1.0))
+            gbs, ncs = part("given back", "tot"), part("new city", "land")
+            companies_r[c] = {"share_of_value_on_ground_given_back": gbs, "share_of_land_on_new_city_ground": ncs,
+                              "of_swaps": swaps_r[c] * gbs, "of_new_city_land": city_land_r[c] * ncs,
+                              "uses": swaps_r[c] + city_land_r[c]}
     fund_region = {
         "by_city": {c: {**reg[c], "given_back_value": gb_value_r[c], "given_back_land": gb_land_r[c],
                         "homes_given_back": gb_units_r[c], "farmland": farm_r[c], "new_city_land": city_land_r[c],
@@ -953,6 +970,9 @@ def main():
         "swaps_below_the_2100_line": sea_total,
         "fund_share_of_market_take_fhfa_land": need_r / take_f,
         "commercial_ground_at_market": commercial_r,
+        "paid_to_company_owners": {"by_city": companies_r,
+                                   "total": sum(v["of_swaps"] + v["of_new_city_land"] for v in companies_r.values()),
+                                   "of_uses_in_those_cities": sum(v["uses"] for v in companies_r.values())},
         "charge_per_household_a_year": charge_r, "households_on_trust_ground": {"today": on_trust_today_r,
                                                                                 "after": on_trust_after_r},
         "market_land_take_with_car_saving": take_r, "fund_share_of_market_take": need_r / take_r,

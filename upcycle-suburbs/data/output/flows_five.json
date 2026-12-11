@@ -2289,6 +2289,40 @@
    "household_charge_with_it": 6053.304910816699,
    "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Not in the fund's charge: shown for the choice."
   },
+  "paid_to_company_owners": {
+   "by_city": {
+    "Newport News": {
+     "share_of_value_on_ground_given_back": 0.4693637702009417,
+     "share_of_land_on_new_city_ground": 0.2564000414918422,
+     "of_swaps": 771182615.8670442,
+     "of_new_city_land": 17055500.0,
+     "uses": 1709557324.993142
+    },
+    "Norfolk": {
+     "share_of_value_on_ground_given_back": 0.24401309184597447,
+     "share_of_land_on_new_city_ground": 0.36062627208893355,
+     "of_swaps": 1827558869.170929,
+     "of_new_city_land": 386552668.4803416,
+     "uses": 8561486210.517532
+    },
+    "Portsmouth": {
+     "share_of_value_on_ground_given_back": 0.1639138446240708,
+     "share_of_land_on_new_city_ground": 0.4470709172997329,
+     "of_swaps": 564963967.1593853,
+     "of_new_city_land": 111209910.0,
+     "uses": 3695465206.8739033
+    },
+    "Virginia Beach": {
+     "share_of_value_on_ground_given_back": 0.19272043312126497,
+     "share_of_land_on_new_city_ground": 0.4051600530547616,
+     "of_swaps": 3970384242.01961,
+     "of_new_city_land": 737363300.0,
+     "uses": 22421712339.134354
+    }
+   },
+   "total": 8386271072.6973095,
+   "of_uses_in_those_cities": 36388221081.51893
+  },
   "charge_per_household_a_year": 6556.956805800141,
   "households_on_trust_ground": {
    "today": 46725.8432922535,

@@ -3234,6 +3234,73 @@ the fund's uses. Counted against the fund, a household's charge would be $6,053 
     python3 scripts/parcels_region.py && LAYOUT=five python3 scripts/unsprawl_flows.py && python3 scripts/unsprawl_power.py && python3 reach/rail_cost.py && python3 scripts/veto.py
 
 
+## Smaller shops, and landlords into bondholders (2026-12-11, no page yet, `data/scripts/density_shop_size.py`)
+
+We asked Jason whether market rent on the trust's commercial ground is what he meant by letting the market handle
+shops. Jason, 12-11: "Yes, and deciding where to locate them. The opportunity for shopkeepers is smaller shops in
+denser neighborhoods, and the opportunity for investors is to move from landlords to bondholders".
+
+So the trust lets its commercial ground at the market's rent, and the market places the shops, not the plan. The
+rent ($204 million a year after the move, in "The fund on the cities' own parcels" above) is the fund's income; it
+is not yet carried into the household charge or the by-city tables, which still read $6,557.
+
+**Smaller shops: true for the staples.** Paid employees per establishment, County Business Patterns 2022 by county,
+by the county's population-weighted density. The seven cities today sit in the 1,000 to 2,000 band (median resident
+1,767 people per km²). The five-floor city's median resident lives at 11,400, in the 8,000 to 16,000 band
+(Philadelphia, San Francisco and Boston's counties); a quarter live below 7,200 and a quarter above 16,500.
+
+| Employees per establishment | 1,000–2,000 (today) | 4,000–8,000 | 8,000–16,000 | 16,000 and over |
+|---|---|---|---|---|
+| All retail | 17.0 | 14.3 | 14.7 | 9.2 |
+| Supermarkets | 53.8 | 34.3 | 21.4 | 11.6 |
+| Pharmacies | 17.8 | 15.4 | 14.0 | 10.0 |
+| Hardware stores | 11.4 | 9.5 | 7.2 | 4.3 |
+| Limited-service restaurants | 18.3 | 14.8 | 10.7 | 9.0 |
+| Full-service restaurants | 22.3 | 19.2 | 17.8 | 15.6 |
+| Cafés and snack bars | 12.3 | 11.4 | 10.1 | 8.8 |
+| Book stores | 9.9 | 9.8 | 7.8 | 6.4 |
+| Florists | 5.9 | 4.3 | 4.1 | 3.4 |
+| Bakeries | 8.2 | 7.6 | 8.5 | 7.1 |
+| Bars | 11.4 | 13.1 | 11.7 | 11.3 |
+| Barbers and salons | 4.8 | 4.1 | 4.5 | 3.8 |
+| Clothing stores | 15.1 | 15.6 | 15.0 | 14.2 |
+| Home centers | 161.7 | 153.7 | 147.4 | 114.3 |
+| Warehouse clubs and supercenters | 241.2 | 243.6 | 207.5 | 221.2 |
+
+- A supermarket at the new city's density has 21 workers, not 54; a hardware store 7, not 11; a pharmacy 14, not 18;
+  a quick-service restaurant 11, not 18. This is the format selection the density study found in receipts (a
+  supermarket's takings fall as their number rises, elasticities −0.42 and +0.43), seen in staff.
+- Bars, bakeries, barbers and clothing stores don't get smaller. There are more of them at the same size.
+- 65% of retail establishments have fewer than ten employees at today's density, 76% at the new city's, 83% in the
+  densest band.
+- Limits: employees, not floor area. The two densest bands are four counties each (the densest is New York's
+  boroughs), and they differ from Hampton Roads in more than density. Owner-operators with no employees are not
+  counted here.
+
+**Landlords into bondholders: what the model holds.**
+- **Who the fund pays.** In the four cities whose parcels name an owner type (Virginia Beach, Norfolk, Newport News,
+  Portsmouth), companies (entities, single-family rental operators, banks) hold 16% to 47% of the value on ground
+  given back and 26% to 45% of the land on the new city's ground. That is $8.4 billion of the fund's $36.4 billion
+  there, 23%. It reads a little high for homes, because the ground given back includes shops: on Norfolk's own roll
+  companies hold 17.5% of homes given back.
+- **Owners who live elsewhere.** The owner's mail goes somewhere other than the parcel for 19% of parcels on homes
+  ground in Virginia Beach, 27% in Chesapeake, 28% in Portsmouth, 42% in Newport News and 43% in Suffolk. That counts
+  small landlords and second homes, and also owner-occupiers who use another address.
+- **What a landlord holds now.** Norfolk's rental housing takes in 11.2% of its assessed value a year in rent and
+  nets about 6.7% after running costs (the 40% is an assumption). The building wears out over 27.5 years. House
+  prices here have grown 1.1% a year above inflation since 1976, fell 29% in real terms from 2006 to 2013, and are
+  still 4% under that peak.
+- **What a bond pays.** The fund borrows at the public's real rate, 3.2% (30-year inflation-protected Treasuries,
+  recent average). So a bondholder earns about half what a landlord nets, with no building, vacancy or water to
+  carry.
+- **The swap.** An owner on ground given back who swaps in the first year gets 100% of today's value; staying on as
+  a trustee is worth 83% ("Landlords as trustees").
+- **Not modelled:** whether a company's swap is paid in the fund's bonds, not cash (the fund would then sell that
+  much less on the market), what such bonds would yield, and how they would be taxed.
+
+    python3 scripts/density_shop_size.py
+
+
 ## Data
 
 ```
@@ -3346,6 +3413,7 @@ python3 scripts/height_gradient.py                           # output/height_gra
 python3 scripts/unsprawl_power.py                            # by city, and each city keeping its own people: output/power_five.json
 python3 reach/rail_cost.py                                   # the rapid lines read as light rail: output/rail_five.json
 python3 scripts/veto.py                                      # no one city: what each holds, one city out at a time: output/veto_five.json
+python3 scripts/density_shop_size.py                         # employees per shop by county density: output/density_shop_size.json
 python3 scripts/fetch_parcels_region.py                     # the seven cities' parcels (raw/parcels_region/, not committed)
 python3 scripts/parcels_region.py                           # ...placed on the model's ground: output/parcels_region.json
 # the fund reads the parcels, so after parcels_region.py rerun, in this order:
