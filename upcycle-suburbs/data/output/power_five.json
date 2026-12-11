@@ -148,11 +148,43 @@
     "largest_piece_squares": 802,
     "residents_already_on_city_ground": 0.084,
     "must_leave_their_city_at_least": 230397,
-    "park_within_150_m": null
+    "homes_within_150_m_of_a_park": 0.494
    },
    "finger_rounds": 49,
    "jobs_moved": 194553,
-   "given_back_km2": 516.0
+   "given_back_km2": 516.0,
+   "moves": {
+    "movers": 1019398,
+    "stayers": 91796,
+    "median_km": 4.6,
+    "p90_km": 13.2,
+    "km_moved": 6611090,
+    "cross_harbour": 72963,
+    "same_city": 692814,
+    "bands_km": [
+     {
+      "lo": 0,
+      "hi": 1,
+      "people": 124063
+     },
+     {
+      "lo": 1,
+      "hi": 3,
+      "people": 244037
+     },
+     {
+      "lo": 3,
+      "hi": 10,
+      "people": 440171
+     },
+     {
+      "lo": 10,
+      "hi": 99,
+      "people": 211127
+     }
+    ],
+    "cross_a_city_line": 326584
+   }
   },
   "home": {
    "by_city": {
@@ -292,12 +324,44 @@
     "largest_piece_squares": 536,
     "residents_already_on_city_ground": 0.083,
     "must_leave_their_city_at_least": 9231,
-    "park_within_150_m": null
+    "homes_within_150_m_of_a_park": 0.506
    },
    "finger_rounds": 53,
    "jobs_moved": 205670,
    "given_back_km2": 516.0,
-   "ran_out_of_ground_squares": {}
+   "ran_out_of_ground_squares": {},
+   "moves": {
+    "movers": 1020188,
+    "stayers": 91007,
+    "median_km": 2.8,
+    "p90_km": 7.9,
+    "km_moved": 3627933,
+    "cross_harbour": 1114,
+    "same_city": 863462,
+    "bands_km": [
+     {
+      "lo": 0,
+      "hi": 1,
+      "people": 190397
+     },
+     {
+      "lo": 1,
+      "hi": 3,
+      "people": 347079
+     },
+     {
+      "lo": 3,
+      "hi": 10,
+      "people": 458320
+     },
+     {
+      "lo": 10,
+      "hi": 99,
+      "people": 24392
+     }
+    ],
+    "cross_a_city_line": 156726
+   }
   }
  },
  "dry_built_ground": {

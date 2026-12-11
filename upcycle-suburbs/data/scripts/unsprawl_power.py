@@ -24,6 +24,9 @@ Chesapeake 65%): a city's row is the part of it inside the frame, so read Newpor
 Money by city is read from data/output/flows_five.json (unsprawl_flows.py, LAYOUT=five) and is for the region layout
 only: Norfolk measured, the other six estimated there. By actor, Norfolk's measured paths are copied in the same way.
 
+How far people move, for both layouts, is unsprawl_moves.py's own solve (the least total distance, the harbour by its
+two crossings); the region column reproduces data/output/moves_five.json.
+
 Not measured for the home layout: the routed needs, Aim for 100, the Saturday trip and the money. Those take the
 reach chain and the flows on a second layout.
 
@@ -40,8 +43,10 @@ from scipy.spatial import cKDTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import analyze_twin as A
 import twin
 import unsprawl as U
+import unsprawl_moves as M
 from unsprawl_spectra import walkshed, wpct
 
 DATA = os.path.normpath(os.path.join(HERE, ".."))
@@ -128,7 +133,7 @@ def whole(H, new, nc, chosen, Jn, cap, thr, lab):
         pieces=int(n), pieces_of_100_squares_or_more=int((sizes >= 100).sum()), largest_piece_squares=int(sizes.max()),
         residents_already_on_city_ground=round(float(H["pop"][chosen].sum() / mov0.sum()), 3),
         must_leave_their_city_at_least=round(-sum(x for x in net if x < 0)),
-        park_within_150_m=U.park_stats(new, chosen, park).get("within_150_m") if hasattr(U, "park_stats") else None)
+        homes_within_150_m_of_a_park=U.park_stats(new, chosen, park)["homes_within_m"]["150"])
 
 
 def main():
@@ -139,6 +144,7 @@ def main():
     V = json.load(open(os.path.join(DATA, "output", "density_viability.json")))
     thr = np.array(sorted(k["threshold_walk_people"] for k in V["kinds"] if k["threshold_walk_people"]))
     out = dict(cities=ORDER, layouts={})
+    PAGE = json.load(open(M.PAGE_IN))
     elev0 = np.nan_to_num(H["elev"], nan=-9)
     built0 = np.isin(H["c"], [C["residential"], C["mixed"], C["commercial"]]) & (H["g"]["land"] >= 0.5)
     quota = quotas(H, lab, U.FLOORS_K)
@@ -153,6 +159,11 @@ def main():
                  given_back_km2=round(float(np.isin(nc, [C["given back"], C["marsh"]]).sum()) * 0.01, 1))
         if home:
             L["ran_out_of_ground_squares"] = {ORDER[q]: n for q, n in info["home_short"].items()}
+        mv = M.solve(dict(PAGE, classes=U.CLASSES5, lay=dict(classes=A.pack(nc, np.uint8),
+                                                             pop=A.pack(np.round(new * 4).clip(0, 65535), np.uint16))), "lay")
+        L["moves"] = {k: mv[k] for k in ("movers", "stayers", "median_km", "p90_km", "km_moved", "cross_harbour", "same_city", "bands_km")}
+        L["moves"]["cross_a_city_line"] = mv["movers"] - mv["same_city"]
+        print("  moves", json.dumps(L["moves"]), flush=True)
         out["layouts"][name] = L
         print(name, json.dumps(L["whole"]), flush=True)
         for c_, v in L["by_city"].items():

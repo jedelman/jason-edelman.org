@@ -2561,6 +2561,10 @@ people, same rules:
 | | The model as it stands | Each city keeps its own people |
 |---|---|---|
 | People who must leave their own city, at least | 230,400 | 9,200 |
+| How far a mover goes, median / nine in ten within | 4.6 km / 13.2 km | 2.8 km / 7.9 km |
+| People who move more than 10 km | 211,100 | 24,400 |
+| People who cross the harbour | 73,000 | 1,100 |
+| Kilometres moved in all | 6.61 million | 3.63 million |
 | Kinds of place a 15-minute walk keeps, edge / quarter / median resident | 27 / 35 / 39 | 25 / 32 / 37 |
 | Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 67.7% | 69.2% |
 | The same, on today's buses | 18.3% | 16.7% |
@@ -2570,15 +2574,20 @@ people, same rules:
 | Ground given back | 516 km² | 516 km² |
 | Jobs that move with the ground | 194,600 | 205,700 |
 
-The first column reproduces the gradient section's numbers (27 / 35 / 39 and 67.7%). In the second, each city ends
-within 4% of its residents today, except the frame's edge of Suffolk (-8%); the 9,200 are parks and rule 11's pieces
-that straddle a line. Crossing the lines buys two kinds of place at the edge and the median, three at the quarter.
-Our reading: that is what regional consolidation of people is worth in this model, and it is small. The regional
+The first column reproduces the gradient section's numbers (27 / 35 / 39 and 67.7%) and `moves_five.json` (4.6 km,
+73,000 across the harbour). In the second, each city ends within 4% of its residents today, except the frame's edge
+of Suffolk (-8%); the 9,200 are parks and rule 11's pieces that straddle a line. The moves are the least total
+distance and take no notice of city lines, so even in the second layout 156,700 people end up over a line (326,600
+in the first): someone near a line moves across it while someone else comes the other way. Nobody has to.
+
+Crossing the lines buys two kinds of place at the edge and the median, three at the quarter. It costs nearly twice
+the distance moved: the people who would move more than 10 km fall from 211,100 to 24,400 when each city keeps its
+own. Our reading: that is what regional consolidation of people is worth in this model, and it is small. The regional
 parts of the plan are the money, the buses and the land held in trust, not where each city's people sleep.
 
-Not measured for the second layout: the routed needs, Aim for 100, the Saturday trip, how far people move, the
-building cost and the fund (where each city buys its own new city's ground, at its own land prices). Those need the
-whole chain rerun on it. Which layout is the model's is Jason's call.
+Not measured for the second layout: the routed needs, Aim for 100, the Saturday trip, the building cost and the fund
+(where each city buys its own new city's ground, at its own land prices). Those need the whole chain rerun on it.
+Which layout is the model's is Jason's call.
 
 **Who gains and who loses among households and owners** is the three-ways-to-hold-the-land table above (Norfolk,
 measured; that table is the four-floor layout's). On the five-floor layout the figures move a little: against the
