@@ -1664,8 +1664,12 @@ counted. The yearly closing rate is close to US retail's (7.6% where Hampton Roa
 Over the longer run 2016–2024, 8.1% close a year, and of 60,253 premises active in 2016, 9,737 (16%) have left the
 census, merged, rebuilt or turned to other uses. The steadiest kinds are congregations (2.5% a year), gas stations,
 dry cleaners, schools and pharmacies (5–6%); the most changeable are electronics (12%), fast food (11%), clothing and
-leisure shops (11%) and restaurants (10%). A renamed business counts as closed and a new owner under the old name as
-surviving; 13,023 premises of unknown status in 2016 are left out.
+leisure shops (11%) and restaurants (10%). What it counts is what the street sees: a new sign over the door is a
+change, and a new owner under the old sign is not. We noticed: "These caveats actually strengthen the data because
+they depict more of the street level change than worrying about legal details." Counting the premises that left the
+census as change too, about a tenth of the ground floor changes each year (10.2% for 2022–2024, 10.4% for 2016–2024,
+taking the median interval for premises with no second date). The 13,023 premises whose status the 2016 census
+couldn't record are left out; that one is a gap, not a view of the street.
 
 **The page** (`density/`, "What a Walk Keeps Open", 10 December). One ladder carries the model and the four cities:
 rows are the 55 kinds in threshold order on a log axis of walk density; each row's thickness is its county rate
