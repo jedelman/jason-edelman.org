@@ -2,7 +2,7 @@
   "date": "2026-12-11",
   "project": "abolish-lawns",
   "run": "https://claude.ai/code/session_01Sqvwr77h6dFhzTTwnj7qrv",
-  "summary": "Pasadena Now reports that the West Pasadena Residents' Association has asked city officials how California's new turf-watering rules apply to landmark lawns and parkways. The Columbia Missourian, carried by KBIA, reports that Columbia, Missouri's water utility is proposing limits on lawn-watering times and days. The California Post, carried by Yahoo News, says California will ban drinking-water irrigation of ornamental turf from 1 January 2027. No dated lawn-related items were found for Europe, Asia or South America in this window.",
+  "summary": "Pasadena Now reports that the West Pasadena Residents' Association has asked city officials how California's new turf-watering rules apply to landmark lawns and parkways. The Columbia Missourian, carried by KBIA, reports that Columbia, Missouri's water utility is proposing limits on lawn-watering times and days. The California Post, carried by Yahoo News, says California will ban drinking-water irrigation of ornamental turf from 1 January 2027. No dated lawn-related items were found for Europe, Asia or South America in this window. WWSB (Mysuncoast) reports that the Southwest Florida Water Management District has extended once-a-week lawn watering restrictions in Sarasota and Manatee counties through 31 March 2027. A second pass searched each of the 35 queries separately and opened the seeds again for 30 November to 6 December; it found no further dated items in scope, including none for Europe, Asia or South America.",
   "checked": [
     "crossref-new-papers",
     "xerces-blog",
@@ -61,6 +61,20 @@
         "ca-ab1572-turf-ban-jan-2027"
       ],
       "verified": "2026-12-11T16:27:21.530Z"
+    },
+    {
+      "title": "Southwest Florida Water Management District: once-a-week lawn watering limits continue in Sarasota and Manatee counties through 31 March 2027 (WWSB / Mysuncoast)",
+      "url": "https://www.mysuncoast.com/2026/12/04/once-a-week-lawn-watering-limits-extended-through-march-31-2027-sarasota-manatee-counties/",
+      "publisher": "Mysuncoast (WWSB)",
+      "origin": "Southwest Florida Water Management District (its restrictions, as reported by WWSB)",
+      "kind": "news",
+      "published": "2026-12-04",
+      "quote": "Residents in Sarasota and Manatee counties will continue to face once-a-week lawn watering restrictions through March 31, 2027, according to the Southwest Florida Water Management District.",
+      "note": "The station reports the district's extension of an existing rule; the quote gives the end date and the counties named, not the district's reasons.",
+      "claims": [
+        "swfwmd-once-weekly-watering-through-mar-2027"
+      ],
+      "verified": "2026-12-11T16:33:57.573Z"
     }
   ],
   "unreachable": [
