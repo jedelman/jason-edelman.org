@@ -2307,6 +2307,106 @@ Not found by the reader: any Virginia or Hampton Roads elevator price; a public 
 Virginia Beach; a US study of cost by storey from real projects; the final conditions of Virginia's four-storey
 single-stair proposal; whether the ICC's Type IV column covers the newer mass-timber types.
 
+## Commons first, then greens: precedents, leases, the cost of the parks, allotments (2026-12-11, no page yet)
+
+Jason, 12-11: "It makes sense for the trust to use the ground lease as a way to create multiple uses. We're doing it
+the other way , against gentrification - commons first THEN greens, and the green comes from depaving. Some of these
+could also contain allotments!" A reader went to the sources (report in claude-memory,
+`experiments/play-in-the-street/nature-literature/commons-first-depaving-allotments.md`). **Its quotes are its own
+checks, graded there; we have not re-read them. Re-read anything here before it goes on a page.** The arithmetic on
+the model's own quantities is ours.
+
+**Commons first: what holds.**
+- **Do it early.** The 2019 national survey of park projects (Rigolon and Christensen, UCLA, 27 projects in 19
+  cities): "starting early, before developers and investors recognize the potential of park projects to increase
+  surrounding property values, is considered best for success." The late starts are the cautionary cases: Atlanta's
+  land trust had three homes a decade into the BeltLine, and Chicago's was founded four years after the 606 opened.
+- **Homes held in trust stay held.** Trust homeowners' foreclosure rate was a tenth of the market's at the end of
+  2010 (0.46% against 4.63%, Thaden 2011, an unmatched survey); Champlain Housing Trust lost 7 of 683 homeowners to
+  foreclosure in 26 years and its homes stayed affordable across resales (Urban Institute 2010); one national study
+  finds neighbourhoods with a trust had 70% lower odds of gentrifying (Choi and others 2018, 272 neighbourhoods).
+- **The legal form is ordinary.** The US model ground lease runs 99 years, renews for 99 more, sets use, occupancy
+  and resale terms, and makes the leaseholder a voting member of the trust.
+
+**Where it is thin, or cuts the other way.**
+- **Nobody has tested the claim.** No study measures whether residents stayed because land went into trust before a
+  park was built. The flagship, Washington's 11th Street Bridge Park and the Douglass Community Land Trust, is
+  unfinished on both sides: the park is unbuilt, and the trust held 219 homes at the end of 2020, 65 of them newly
+  preserved, spread over the city. Its evaluators call displacement "the question moving forward". The 2024 review
+  for the Trust for Public Land: "No systematic evidence."
+- **The evidence is at another scale.** Every trust studied holds a small share of a neighbourhood's homes. The
+  model puts all the new city's ground in trust, which nothing tests. The nearest real case is Letchworth, where
+  (from search results only) residents can buy their freeholds under English law. Our reading: a whole-city trust
+  needs a tenure the leaseholder cannot convert, and that has to be checked in Virginia law before it is promised.
+- **Who is protected depends on the lease.** The same review: trusts "more often serve moderate-income than
+  low-income people". Holding the land caps the land's price; renters are protected only if the lease says so about
+  rents, and none of the model leases the reader saw does.
+- **Small parks are not shown to be safe.** "Just green enough" meant keeping industry and jobs by a cleaned-up
+  creek, not small parks. The 2024 review says studies of park size "do not lend support" to the small-park reading,
+  and lists community gardens as a modest risk factor themselves. So the parks' design won't save the plan if the
+  commons-first step leaks. The order is the defence, as he says, and it is an argument, not a measured result.
+
+**Leases that carry more than one use.**
+- **An orchard with a footpath is not a standard lease.** The model farm ground lease (Equity Trust) requires
+  farming, residence and stewardship and says nothing of the public. Where a working farm carries a public path it
+  is by statute (England: a cross-field path kept at least a metre wide and restored within 14 days of ploughing)
+  or because the owner kept the right. The trust would have to write it: reserve the path in the lease, or let the
+  orchard and keep the path. Either way nothing is taken from an owner, because the trust is the owner.
+- **A public owner can make opening a term.** New York's community garden licence requires 20 open hours a week
+  from April to October. It is a licence the city can end on 60 days' notice, not a lease.
+- **A park that contains allotments is Germany's norm.** 90% of German allotment associations say their sites are
+  open to the public, 95% in big cities, sometimes the main paths only (federal study, BBSR 2019).
+
+**What making the parks costs** (the reader's unit prices on Norfolk's park squares, `data/output/ledger_five.json`).
+Norfolk's 504 acres of park hold today 183 acres of pavement (road 0.29 km2, parking 0.28, sidewalks and driveways
+0.17), 91 acres of roofs and 1,137 houses.
+
+| Step | Unit price (source) | Norfolk's 504 acres |
+|---|---|---|
+| Pull up the pavement | $0.75 to $1.48 a square foot for asphalt, $1.13 to $2.96 for walks and drives (Nebraska 2025 and Tennessee 2024 state highway bid averages) | $7 to $15 million |
+| Take down the houses | $15,000 to $17,600 a house (federally funded programmes in Michigan, Ohio and Detroit, 2016) | $17 to $20 million |
+| Build the park | $565,000 an acre (Phoenix 2024 fee study, a neighbourhood park with courts, a playground, a restroom, irrigation and parking; land excluded). San Diego's 2020 samples run $555,000 to $2.0 million. | $285 million at Phoenix's price |
+
+- **Removal is the cheap part.** Pulling up pavement and taking down houses is under a tenth of building the park,
+  and about $0.3 billion all told is 3% on top of Norfolk's $8.7 billion fund. Across the region's 1,927 acres of
+  park the Phoenix price is $1.1 billion, about $960 a resident, against roughly $93,000 a resident to build the
+  homes. Norfolk's mix scaled to the region puts removal at $25 to $56 million and houses at $65 to $77 million.
+- **What the prices leave out.** Highway removal prices cover no breaking up of compacted ground, no soil and no
+  testing for contamination. The park prices are greenfield parks with courts and parking; a depaved meadow or
+  grove would cost less and no source says how much less. Depave, in Portland, has depaved 8.4 acres in fifteen
+  years and publishes no unit cost, so volunteer depaving is no evidence about a fifth of a city. The 41 shops, 28
+  offices and 17 places of worship on the park squares are not priced.
+- **A cost the fund doesn't carry.** The same price on the 45,696 houses on Norfolk's ground given back is $0.7 to
+  $0.8 billion. Neither the fund nor this table has it.
+
+**Allotments.** The word has to be defined before it is counted.
+
+| Kind of plot | Size | To the acre | Source |
+|---|---|---|---|
+| UK standard allotment | 250 m2 ("10 poles") | 12 to 15, paths included | National Allotment Society |
+| German Kleingarten | 458 m2 gross on average | 8.8 | BBSR 2019 (44,000 hectares, 960,000 gardens) |
+| US community garden plot | 100 to 500 square feet (10 by 20 feet typical) | 140 | NC State Extension |
+
+- **In the parks:** a tenth of the region's park ground is 193 acres. That is 2,300 to 2,900 UK plots, about 0.6 to
+  every 100 households, or 27,000 US-size plots, 6 to every 100 households.
+- **At the rates other countries reach, the parks are too small.** The UK society's recommended 20 plots to 1,000
+  households (search result only) would be 8,800 plots here and take 31 to 38% of the park ground. Germany's one
+  garden to 100 residents would be 11,400 gardens and, at German size, two thirds of it. Eastern German cities,
+  the only places where supply isn't the limit, have 4.6 to 7.5 gardens to 100 residents, built up under conditions
+  (flats without gardens, shortages) that coastal Virginia doesn't share, with some now standing empty.
+- **The orchard has the room.** One garden to 100 residents at German size is 5.2 km2, 1.2% of the orchard, and
+  every home is within half a mile of the country (rule 6). The eastern German rates would take 5 to 9% of it. Our
+  reading, his to confirm: small plots in the parks by the door, full-size gardens on the orchard's edge, both let
+  by the trust.
+- **What a plot grows.** Leicester's measured plots average 264 m2, half of it cropped, at 2.3 kg a square metre:
+  300 to 450 kg of produce a plot a year (our arithmetic from Edmondson and others 2020).
+- **Demand is real and its ceiling here is unmeasured.** UK councils report 78,827 people waiting against 152,432
+  plots; 69% say the wait is over 18 months. No source measures what a US city would take up.
+
+Not found by the reader: any outcome evaluation of commons-first greening; a land-trust farm lease with a public
+path; a published cost for depaving and restoring soil at scale; Virginia law on whether a ground leaseholder can
+force a sale of the freehold; a measured ceiling on allotment demand in a US city.
+
 ## Nature and wellbeing, and green woven into a dense city: what the sources support (2026-12-11, no page yet)
 
 Jason, 12-11: "We should bring in the nature-and-wellbeing literature as well, with Japanese, Swiss, and Scandinavian
