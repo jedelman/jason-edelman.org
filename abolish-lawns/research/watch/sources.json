@@ -1,6 +1,6 @@
 {
   "project": "abolish-lawns",
-  "scope": "From the manifesto: \"The American lawn is not a neutral aesthetic choice. It is an enforced land use regime—backed by HOA covenants, municipal weed ordinances, chemical industry lobbying, and a century of suburban ideology—that converts potentially productive, biodiverse, community-serving land into sterile, performative monoculture. It is an enclosure. It should be abolished.\" In scope: the rules that enforce lawns (HOA covenants, weed and grass-height ordinances, state laws preempting or protecting them, enforcement cases); what lawns cost (water, pesticides and fertilizer, fuel and emissions from equipment, the lawn care industry); what they displace or could become (native plantings, food, habitat, pollinators, stormwater); changes that loosen the regime (turf-removal rebates, nonfunctional-turf bans, gas equipment rules, native-landscaping laws); and new research on any of it. National and international, with US state and local law at the center.",
+  "scope": "From the manifesto: \"The American lawn is not a neutral aesthetic choice. It is an enforced land use regime—backed by HOA covenants, municipal weed ordinances, chemical industry lobbying, and a century of suburban ideology—that converts potentially productive, biodiverse, community-serving land into sterile, performative monoculture. It is an enclosure. It should be abolished.\" In scope: the rules that enforce lawns (HOA covenants, weed and grass-height ordinances, state laws preempting or protecting them, enforcement cases); what lawns cost (water, pesticides and fertilizer, fuel and emissions from equipment, the lawn care industry); what they displace or could become (native plantings, food, habitat, pollinators, stormwater); changes that loosen the regime (turf-removal rebates, nonfunctional-turf bans, gas equipment rules, native-landscaping laws); and new research on any of it. Jason, 2026-12-11: \"Let's widen the search for Abolish Lawns. Cover all of the US, Europe, Asia (particularly India and Indonesia), and South America\". Those four regions are the scope. In the US, state and local law in every state, not only Virginia and the Chesapeake. Abroad, the same questions in their local form: national and municipal rules on lawns, verges and gardens; covenants in gated communities and housing estates; drought bans on watering turf; golf courses and other ornamental turf as users of water and pesticides; and the movements replacing turf. A source in another language is quoted in its own language (research-watch/README.md, \"Other languages\").",
   "open_questions": [
     "research-backlog.md: \"Survey after survey finds homeowners describe lawn maintenance as a chore\"",
     "research-backlog.md: \"Hundreds of municipalities have weed ordinances\"",
@@ -23,7 +23,7 @@
       "publisher": "Crossref",
       "kind": "academic",
       "url": "https://api.crossref.org/works?query=lawn+turfgrass&filter=from-pub-date:{SINCE}&sort=published&order=desc&rows=40&select=DOI,title,published,container-title,author",
-      "how": "New papers since {SINCE} (the last digest's date). Also try query=residential+lawn, query=turfgrass+irrigation, query=lawn+pollinators, query=homeowners+association+landscaping. Crossref is an index, not a source: open each paper's DOI page and quote the paper (its abstract), with its authors as origin.",
+      "how": "New papers since {SINCE} (the last digest's date). Also try query=residential+lawn, query=turfgrass+irrigation, query=lawn+pollinators, query=homeowners+association+landscaping, and for work outside the US, query=urban+grassland+mowing, query=urban+lawn+biodiversity, query=turfgrass+irrigation+India. Crossref is an index, not a source: open each paper's DOI page and quote the paper (its abstract), with its authors as origin.",
       "access": "fetch",
       "added": "2026-11-18"
     },
@@ -98,6 +98,78 @@
       "how": "Blocked to automated access (HTTP 419). Small off-road engine (gas lawn equipment) rules.",
       "access": "blocked",
       "added": "2026-11-18"
+    },
+    {
+      "id": "plantlife-press",
+      "publisher": "Plantlife",
+      "kind": "advocacy",
+      "url": "https://www.plantlife.org.uk/press-and-media/",
+      "how": "UK and Europe: No Mow May, road verges and council mowing, grassland and meadow restoration.",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "down-to-earth",
+      "publisher": "Down To Earth (Centre for Science and Environment)",
+      "kind": "news",
+      "url": "https://www.downtoearth.org.in/",
+      "how": "India: urban water shortages and watering rules, pesticides, urban green space, golf courses and turf.",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mongabay-india",
+      "publisher": "Mongabay India",
+      "kind": "news",
+      "url": "https://india.mongabay.com/",
+      "how": "India: urban biodiversity, water, pesticides, native planting.",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mongabay-indonesia",
+      "publisher": "Mongabay Indonesia",
+      "kind": "news",
+      "url": "https://www.mongabay.co.id/",
+      "how": "Indonesia, in Indonesian: golf courses and water (Bali, Java), urban green space, pesticides. Quote in Indonesian.",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mongabay-latam",
+      "publisher": "Mongabay Latam",
+      "kind": "news",
+      "url": "https://es.mongabay.com/",
+      "how": "Spanish-speaking South America: drought and watering restrictions, urban green space, native planting, pesticides. Quote in Spanish.",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mongabay-brasil",
+      "publisher": "Mongabay Brasil",
+      "kind": "news",
+      "url": "https://brasil.mongabay.com/",
+      "how": "Brazil, in Portuguese: urban green space, pesticides (agrotóxicos) in towns and gardens, water. Quote in Portuguese.",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "dialogue-earth",
+      "publisher": "Dialogue Earth",
+      "kind": "news",
+      "url": "https://dialogue.earth/en/",
+      "how": "Asia and Latin America: water scarcity, urban environment, pesticide rules.",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mwd-newsroom",
+      "publisher": "Metropolitan Water District of Southern California",
+      "kind": "government",
+      "url": "https://www.mwdh2o.com/newsroom/",
+      "how": "US West: turf replacement rebates and outdoor watering rules.",
+      "access": "fetch",
+      "added": "2026-12-11"
     }
   ],
   "queries": [
@@ -116,6 +188,23 @@
     "No Mow May",
     "lawn to meadow conversion",
     "artificial turf ban",
-    "lawn care industry"
+    "lawn care industry",
+    "state law HOA drought-tolerant landscaping",
+    "Lawns to Legumes",
+    "water district turf replacement program",
+    "council grass verges mowing",
+    "garden pesticide ban Europe",
+    "drought lawn watering ban Europe",
+    "Mähroboter Verbot",
+    "interdiction arrosage pelouse",
+    "India lawn grass water",
+    "India golf course groundwater",
+    "Indonesia golf course water",
+    "Bali golf course water",
+    "dampak lapangan golf terhadap air tanah",
+    "decreto prohíbe regar jardines césped sequía",
+    "paisajismo nativo ordenanza municipal",
+    "decreto proíbe regar jardim gramado seca",
+    "substituição de gramado plantas nativas"
   ]
 }
