@@ -107,6 +107,24 @@
           "verified": "2026-12-11T16:27:21.530Z"
         }
       ]
+    },
+    {
+      "id": "swfwmd-once-weekly-watering-through-mar-2027",
+      "statement": "The Southwest Florida Water Management District has extended once-a-week lawn watering restrictions in Sarasota and Manatee counties through March 31, 2027.",
+      "topic": "watering",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://www.mysuncoast.com/2026/12/04/once-a-week-lawn-watering-limits-extended-through-march-31-2027-sarasota-manatee-counties/",
+          "publisher": "Mysuncoast (WWSB)",
+          "origin": "Southwest Florida Water Management District (its restrictions, as reported by WWSB)",
+          "date": "2026-12-04",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "Residents in Sarasota and Manatee counties will continue to face once-a-week lawn watering restrictions through March 31, 2027, according to the Southwest Florida Water Management District.",
+          "verified": "2026-12-11T16:33:57.573Z"
+        }
+      ]
     }
   ]
 }
