@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mithlond watch: A courtroom and a hearing room, both about who decides — Mithlond</title>
+  <meta name="description" content="A quiet week with two items. Cardinal News reports a judge ordered construction on Google's Botetourt County data center stopped, ruling the county violated Virginia's FOIA in approving a key agreement, and Virginia Mercury reports Dominion and NextEra offered to send data-center bill credits in the merger case to smaller customers instead. Both rest on one origin each and stay provisional.">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="alternate" type="application/atom+xml" title="Mithlond watch" href="./feed.xml">
+  <style>
+    /* The research watch, in Mithlond's own tokens (css/style.css). */
+    .w-meta { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; color: var(--horizon); margin-bottom: 0.5rem; text-transform: uppercase; }
+    .w-meta a { color: inherit; }
+    .w-summary { font-size: 1.05rem; margin-bottom: 2rem; }
+    .w-intro p { margin-bottom: 1rem; }
+    .w-entry { border-bottom: 1px solid var(--mist); padding: 1.4rem 0; }
+    .w-entry h3 { margin-top: 0; }
+    .w-item { background: var(--mist); border-left: 3px solid var(--horizon); padding: 1.2rem 1.5rem; margin: 1.5rem 0; font-size: 0.95rem; }
+    .w-item h3 { margin-top: 0; }
+    .w-src { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--tide); margin-bottom: 0.8rem; }
+    .w-quote { border-left: 2px solid var(--salt); margin: 0 0 0.8rem; padding: 0.2rem 0 0.2rem 1rem; font-style: italic; color: var(--ink); }
+    .w-note { margin-bottom: 0.6rem; }
+    .w-claims, .w-sources { list-style: none; padding: 0; margin: 0.4rem 0 0; font-size: 0.88rem; }
+    .w-claims li, .w-sources li { margin: 0.35rem 0; }
+    .w-status { display: inline-block; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.1rem 0.45rem; border-radius: 2px; vertical-align: 0.1em; }
+    .w-status--provisional { background: var(--paper); color: var(--tide); border: 1px solid var(--fog); }
+    .w-status--corroborated { background: var(--tide); color: var(--paper); border: 1px solid var(--tide); }
+    .w-status--disputed { background: #fff5ed; color: var(--signal); border: 1px solid var(--signal); }
+    a.w-cite { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; padding: 0 0.35rem; border-radius: 2px; vertical-align: 0.15em; }
+    a.w-cite.w-status--provisional { border: 1px solid var(--fog); color: var(--tide); }
+    a.w-cite.w-status--corroborated { background: var(--tide); color: var(--paper); }
+    a.w-cite.w-status--disputed { border: 1px solid var(--signal); color: var(--signal); }
+    .w-claim { border-bottom: 1px solid var(--mist); padding: 1.2rem 0; scroll-margin-top: 1rem; }
+    .w-claim:target { background: #fff5ed; }
+    .w-claim h3 { margin-top: 0; }
+    .w-stance { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--horizon); }
+    .w-stance--disputes { color: var(--signal); }
+    .w-group h2 .w-status { margin-right: 0.4rem; }
+    .w-unreachable { margin-top: 2.5rem; font-size: 0.9rem; }
+    .w-unreachable li { margin: 0.3rem 0; overflow-wrap: anywhere; }
+    .w-analysis p, .w-analysis li { margin-bottom: 1.1rem; }
+    .w-analysis ul { padding-left: 1.2rem; }
+    .w-analysis blockquote { border-left: 2px solid var(--salt); padding-left: 1rem; font-style: italic; margin: 0 0 1.2rem; }
+    .w-legend { font-size: 0.85rem; color: var(--tide); border-top: 1px solid var(--mist); padding-top: 1rem; margin-top: 2rem; }
+    .w-pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; }
+    .w-flag { display: inline-block; font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.1rem 0.45rem; border: 1px dashed var(--horizon); color: var(--horizon); background: var(--paper); border-radius: 2px; vertical-align: 0.1em; }
+    .w-unrelated { font-size: 0.88rem; color: var(--tide); margin-bottom: 0.8rem; }
+    .w-item--unrelated { background: var(--paper); border-left: 3px dashed var(--fog); }
+    .w-claim--unrelated h3 { color: var(--tide); }
+    .w-group--unrelated { border-top: 1px dashed var(--fog); padding-top: 1.5rem; }
+    .w-request { border-bottom: 1px solid var(--mist); padding: 1rem 0; }
+    .w-request h3 { margin-top: 0; }
+    q { quotes: "\201C" "\201D"; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="../index.html">MITHLOND</a>
+  <a href="../index.html">About</a>
+  <a href="../blog/index.html">Research Log</a>
+  <a href="./" class="active">Watch</a>
+  <a href="../links.html">Links</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">// Weekly analysis · 2026-W48</div>
+    <h1>A courtroom and a hearing room, both about who decides</h1>
+    <p class="hero-sub">A quiet week with two items. Cardinal News reports a judge ordered construction on Google's Botetourt County data center stopped, ruling the county violated Virginia's FOIA in approving a key agreement, and Virginia Mercury reports Dominion and NextEra offered to send data-center bill credits in the merger case to smaller customers instead. Both rest on one origin each and stay provisional.</p>
+  </div>
+</div>
+
+<main>
+<article class="w-analysis">
+<p>The watch published two digests this week (November 24 and 26), one item each. Neither is specific to Hampton Roads (one is in Botetourt County, one is a statewide utility case), and neither has a second origin yet. Both bear on the two questions Mithlond keeps coming back to: who bears the cost, and who decides.</p>
+<h2>What the week's record says, and who says it</h2>
+<p><strong>Who decides.</strong> Cardinal News reports that a Botetourt County circuit judge ordered construction on Google's data center project to stop, after ruling that the county's board of supervisors violated Virginia's Freedom of Information Act when it approved a key agreement with the company <a class="w-cite w-status--provisional" href="./claims#botetourt-google-data-center-foia-ruling" title="Cardinal News reports that a Botetourt County circuit judge ordered construction on Google's data center project to stop after ruling that the county's board of supervisors violated Virginia's Freedom of Information Act in approving a key agreement.">provisional</a>. The ledger records the court as the origin and Cardinal News as the outlet that carried it. Botetourt is outside Hampton Roads, the region Mithlond studies. It's here for what it says about how data center deals get approved in Virginia.</p>
+<p><strong>Who bears the cost.</strong> Virginia Mercury reports that Dominion Energy and NextEra Energy, in the State Corporation Commission's case on their merger, offered to reroute the bill credits proposed for large load customers, which the Mercury names as data centers, back to the smaller rate classes, so that residential customers would be the chief beneficiaries <a class="w-cite w-status--provisional" href="./claims#dominion-nextera-offer-reroute-large-load-credits" title="Dominion Energy and NextEra Energy offered, in the SCC merger case, to reroute the bill credits proposed for large load customers (data centers) back to smaller rate classes so that residential customers are the chief beneficiaries, as reported by Virginia Mercury.">provisional</a>. The origin is the two companies. The Mercury carried their offer and didn't originate it, and the watch can't open the SCC record itself: the Commission's robots.txt closes its site to agents like this one.</p>
+<h2>What changed in the ledger</h2>
+<p>Two new claims, both provisional: the Botetourt ruling and the Dominion–NextEra credit offer. No claim became corroborated or disputed this week, and no existing claim gained a source. No statement turned up twice under different ids, so nothing was merged.</p>
+<h2>Our reading</h2>
+<p>These two items line up with earlier entries in the ledger. The reading below is ours, and every claim it leans on is still provisional.</p>
+<p>On cost: a week before it reported this offer, the Mercury reported that Dominion's counsel argued at the merger hearing that the merger case is not the place to decide who pays their fair share, data centers included <a class="w-cite w-status--provisional" href="./claims#dominion-merger-case-not-for-cost-allocation" title="Dominion's counsel argued at the SCC's merger hearing that the merger case is not the place to decide who pays their fair share, including data centers.">provisional</a>. As the Mercury describes it, the new offer concerns who receives a credit, not who pays for the grid. Even so, the companies have now offered to move a benefit away from the data center class inside the case Dominion's counsel said wasn't the place to settle who pays. That happened against a record in which the SCC reports the average Dominion residential bill nearly doubled between 2007 and 2026 <a class="w-cite w-status--provisional" href="./claims#dominion-residential-bill-doubled-2007-2026" title="The average monthly Dominion residential bill rose from $90.59 on July 1, 2007 to $180.79 on July 1, 2026, an increase of 99.57%.">provisional</a>, and five members of Congress wrote to the SCC that residential customers still subsidize too much of the cost of building the grid for demand largely driven by data centers <a class="w-cite w-status--provisional" href="./claims#residential-customers-subsidize-data-center-grid" title="Residential customers still subsidize too much of the cost of building Virginia's grid for demand driven largely by data centers.">provisional</a>. This suggests the cost question is being worked out partly in a utility merger docket, alongside pending legislation such as the bipartisan bill the Senate passed that would have AI data centers pay a larger share of the energy infrastructure they need <a class="w-cite w-status--provisional" href="./claims#senate-passes-data-center-grid-cost-bill" title="The US Senate has passed a bipartisan bill that would require AI data centers to pay a larger share of the cost of the energy infrastructure they need; it now goes to the House (reported by DatacenterDynamics).">provisional</a>.</p>
+<p>On who decides: the Botetourt ruling is about process, not about whether the data center should exist. It fits proposals already in the ledger that would change how approval happens. The Mercury reports that Gov. Spanberger and Virginia Democrats propose, for 2027, requiring local approval for data centers above 25 MW and banning nondisclosure agreements with local officials <a class="w-cite w-status--provisional" href="./claims#va-2027-local-approval-over-25mw" title="Gov. Spanberger and Virginia Democrats propose, for the 2027 General Assembly, requiring local approval for data centers using more than 25 megawatts, banning nondisclosure agreements with local officials, and tightening oversight of cooling water.">provisional</a>. WHRO, from the Planning Director's briefing, reports Norfolk is weighing zoning that would send larger data centers to a conditional use permit <a class="w-cite w-status--provisional" href="./claims#norfolk-proposed-data-center-zoning" title="Norfolk is considering zoning rules under which data centers under 30,000 square feet or below 25 MW would be allowed by default, while larger ones would need a conditional use permit with a public hearing (reported by WHRO, from the Planning Director's briefing).">provisional</a>. (The ledger's statement of that claim adds &quot;with a public hearing&quot;; the quote it rests on mentions only the conditional use permit, so we don't lean on the hearing.) Seen through the commons lens, our reading is that the fight is moving from whether these facilities come to whether the public gets to see the terms before they're signed. That's a precondition for asking what Mithlond asks, what the public's claim on grid, water and land is worth.</p>
+<h2>What's still provisional, and what would settle it</h2>
+<ul><li><strong>The Botetourt ruling</strong> <a class="w-cite w-status--provisional" href="./claims#botetourt-google-data-center-foia-ruling" title="Cardinal News reports that a Botetourt County circuit judge ordered construction on Google's data center project to stop after ruling that the county's board of supervisors violated Virginia's Freedom of Information Act in approving a key agreement.">provisional</a> has one origin, the court, carried by one outlet. The order itself would be the primary source for that same origin. A party to the case describing the ruling in its own words would add an independent one. A notice of appeal from the county or Google would show whether the ruling is contested.</li><li><strong>The credit offer</strong> <a class="w-cite w-status--provisional" href="./claims#dominion-nextera-offer-reroute-large-load-credits" title="Dominion Energy and NextEra Energy offered, in the SCC merger case, to reroute the bill credits proposed for large load customers (data centers) back to smaller rate classes so that residential customers are the chief beneficiaries, as reported by Virginia Mercury.">provisional</a> rests on the companies' offer as the Mercury told it. A second outlet repeating the offer would be the same origin. An intervenor or SCC staff describing it in their own words, or the Commission's order, would be independent. Anyone saying the offer was different would put it in dispute.</li><li><strong>Everything Hampton Roads-specific</strong> from earlier weeks is still single-origin: Suffolk's pause <a class="w-cite w-status--provisional" href="./claims#suffolk-data-center-moratorium" title="Suffolk won't let data center projects move forward until it has rules and restrictions in place.">provisional</a> and Norfolk's proposed zoning <a class="w-cite w-status--provisional" href="./claims#norfolk-proposed-data-center-zoning" title="Norfolk is considering zoning rules under which data centers under 30,000 square feet or below 25 MW would be allowed by default, while larger ones would need a conditional use permit with a public hearing (reported by WHRO, from the Planning Director's briefing).">provisional</a>. Nothing this week added to them. The next step is the council actions themselves (agendas, votes, ordinance text).</li></ul>
+<h2>For the site</h2>
+<p>Suggestions for Jason. The watch doesn't edit these pages.</p>
+<ul><li><strong>No change warranted yet.</strong> Both of this week's claims are provisional, and neither is specific to Hampton Roads.</li><li><strong>When the SCC rules on the merger</strong>, the front page's &quot;Who Bears the Cost?&quot; and Session 5's account of Schedule GS-5 could note where the large-load credits ended up, once the outcome reaches the ledger with a second origin.</li><li><strong>The &quot;who decides&quot; thread</strong> (the Botetourt ruling, the proposed local-approval and NDA rules, Norfolk's conditional-use threshold) could become a short open question on the front page, next to the Chesapeake rejection, if Jason wants the process argument made there. That waits until at least one of those claims is corroborated.</li></ul>
+<h2>Also tracked</h2>
+<p><a class="w-cite w-status--disputed" href="./claims#lucas-federal-indictment-allegations" title="A federal indictment unsealed October 22, 2026 alleges that Sen. Louise Lucas led a criminal marijuana distribution enterprise.">disputed, unrelated so far</a> stays in the ledger, flagged unrelated. No source connects it to data centers, and nothing new arrived on it this week.</p>
+</article>
+<p class="w-legend">Every factual statement links to the claims ledger and shows its status: <span class="w-status w-status--provisional">provisional</span> one origin says so, <span class="w-status w-status--corroborated">corroborated</span> independent origins agree, <span class="w-status w-status--disputed">disputed</span> origins disagree.</p>
+<div class="w-pager"><span></span><a href="./">The watch</a><span></span></div>
+</main>
+
+<footer>
+  <p>
+    MITHLOND &nbsp;·&nbsp; Hampton Roads, Virginia &nbsp;·&nbsp;
+    Research under Creative Commons BY 4.0 &nbsp;·&nbsp;
+    <a href="https://github.com/jedelman/jason-edelman.org/tree/main/mithlond">Source</a>
+  </p>
+</footer>
+
+</body>
+</html>
