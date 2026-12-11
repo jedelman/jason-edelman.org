@@ -53,6 +53,60 @@
           "verified": "2026-11-28T10:26:09.182Z"
         }
       ]
+    },
+    {
+      "id": "wpra-asks-pasadena-clarify-turf-rules",
+      "statement": "The West Pasadena Residents' Association has asked Pasadena city officials to clarify how new restrictions on watering decorative grass apply to landmarks, residential communities and South Orange Grove Boulevard.",
+      "topic": "enforcement",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://pasadenanow.com/main/west-pasadena-residents-seek-answers-on-turf-watering-ban-landmark-lawns",
+          "publisher": "Pasadena Now",
+          "origin": "West Pasadena Residents' Association (its 2 December letter, as reported by Pasadena Now)",
+          "date": "2026-12-02",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "The West Pasadena Residents’ Association is asking city officials to clarify how new restrictions on watering decorative grass will affect some of Pasadena’s best-known landmarks, residential communities and the landscaping along South Orange Grove Boulevard.",
+          "verified": "2026-12-11T16:27:21.530Z"
+        }
+      ]
+    },
+    {
+      "id": "columbia-mo-lawn-watering-proposal",
+      "statement": "Columbia, Missouri's water utility has proposed limiting residents' lawn watering to certain times and days, according to the Columbia Missourian, carried by KBIA.",
+      "topic": "watering rules",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://www.kbia.org/missouri-news-network/2026-12-07/city-council-to-vote-on-new-fund-for-public-safety-lawn-watering-restrictions",
+          "publisher": "Columbia Missourian (via KBIA)",
+          "origin": "City of Columbia water utility (its proposal, as reported by the Columbia Missourian)",
+          "date": "2026-12-07",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "The city’s water utility is proposing the restrictions. Residents would be limited to watering during certain times and on certain days, possibly based upon whether they had an even or odd street address.",
+          "verified": "2026-12-11T16:27:21.530Z"
+        }
+      ]
+    },
+    {
+      "id": "ca-ab1572-turf-ban-jan-2027",
+      "statement": "The California Post, carried by Yahoo News, reports that from 1 January 2027 California will ban watering ornamental turf with drinking water, under AB 1572.",
+      "topic": "watering rules",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://yahoo.com/news/us/articles/strict-california-water-law-rolls-211108477.html",
+          "publisher": "California Post (via Yahoo News)",
+          "origin": "California Post (Christopher Edwards' report, carried by Yahoo News)",
+          "date": "2026-12-10",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "Beginning January 1, 2027, California will ban the watering of \"ornamental turf\" using drinking water in a bid to conserve water for future droughts and cut costs for businesses, HOAs, and public institutions.",
+          "verified": "2026-12-11T16:27:21.530Z"
+        }
+      ]
     }
   ]
 }

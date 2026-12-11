@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-11",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr77h6dFhzTTwnj7qrv",
+  "summary": "Pasadena Now reports that the West Pasadena Residents' Association has asked city officials how California's new turf-watering rules apply to landmark lawns and parkways. The Columbia Missourian, carried by KBIA, reports that Columbia, Missouri's water utility is proposing limits on lawn-watering times and days. The California Post, carried by Yahoo News, says California will ban drinking-water irrigation of ornamental turf from 1 January 2027. No dated lawn-related items were found for Europe, Asia or South America in this window.",
+  "checked": [
+    "crossref-new-papers",
+    "xerces-blog",
+    "audubon-news",
+    "wild-ones",
+    "epa-watersense",
+    "chesapeake-bay-program",
+    "plantlife-press",
+    "down-to-earth",
+    "mongabay-india",
+    "mongabay-indonesia",
+    "mongabay-latam",
+    "mongabay-brasil",
+    "dialogue-earth",
+    "mwd-newsroom"
+  ],
+  "items": [
+    {
+      "title": "West Pasadena Residents' Association asks city to clarify how new turf-watering rules apply to landmarks and parkways (Pasadena Now)",
+      "url": "https://pasadenanow.com/main/west-pasadena-residents-seek-answers-on-turf-watering-ban-landmark-lawns",
+      "publisher": "Pasadena Now",
+      "origin": "West Pasadena Residents' Association (its 2 December letter, as reported by Pasadena Now)",
+      "kind": "news",
+      "published": "2026-12-02",
+      "quote": "The West Pasadena Residents’ Association is asking city officials to clarify how new restrictions on watering decorative grass will affect some of Pasadena’s best-known landmarks, residential communities and the landscaping along South Orange Grove Boulevard.",
+      "note": "A local enforcement question under California's nonfunctional-turf law; the quote reports the association's request and says nothing about the city's answer.",
+      "claims": [
+        "wpra-asks-pasadena-clarify-turf-rules"
+      ],
+      "verified": "2026-12-11T16:27:21.530Z"
+    },
+    {
+      "title": "Columbia Missourian (via KBIA): Columbia, Missouri's water utility proposes limits on lawn-watering times and days",
+      "url": "https://www.kbia.org/missouri-news-network/2026-12-07/city-council-to-vote-on-new-fund-for-public-safety-lawn-watering-restrictions",
+      "publisher": "Columbia Missourian (via KBIA)",
+      "origin": "City of Columbia water utility (its proposal, as reported by the Columbia Missourian)",
+      "kind": "news",
+      "published": "2026-12-07",
+      "quote": "The city’s water utility is proposing the restrictions. Residents would be limited to watering during certain times and on certain days, possibly based upon whether they had an even or odd street address.",
+      "note": "A proposal the council was to consider, not an adopted rule; the quote gives no outcome.",
+      "claims": [
+        "columbia-mo-lawn-watering-proposal"
+      ],
+      "verified": "2026-12-11T16:27:21.530Z"
+    },
+    {
+      "title": "California Post (Christopher Edwards, via Yahoo News): California will ban drinking-water irrigation of ornamental turf from 1 January 2027",
+      "url": "https://yahoo.com/news/us/articles/strict-california-water-law-rolls-211108477.html",
+      "publisher": "California Post (via Yahoo News)",
+      "origin": "California Post (Christopher Edwards' report, carried by Yahoo News)",
+      "kind": "news",
+      "published": "2026-12-10",
+      "quote": "Beginning January 1, 2027, California will ban the watering of \"ornamental turf\" using drinking water in a bid to conserve water for future droughts and cut costs for businesses, HOAs, and public institutions.",
+      "note": "The article's account of AB 1572's start date; the quote does not give the later phases or who is exempt.",
+      "claims": [
+        "ca-ab1572-turf-ban-jan-2027"
+      ],
+      "verified": "2026-12-11T16:27:21.530Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://homegrownnationalpark.org/",
+      "why": "a security challenge refuses automated access"
+    },
+    {
+      "url": "https://legiscan.com/",
+      "why": "a security challenge refuses automated access"
+    },
+    {
+      "url": "https://ww2.arb.ca.gov/our-work/programs/small-off-road-engines-sore",
+      "why": "HTTP 419 to automated access"
+    },
+    {
+      "url": "https://doi.org/10.1094/php-07-26-0139-rs",
+      "why": "403, a security challenge refuses automated access"
+    }
+  ]
+}
