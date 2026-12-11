@@ -170,6 +170,96 @@
       "how": "US West: turf replacement rebates and outdoor watering rules.",
       "access": "fetch",
       "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-us",
+      "publisher": "Google News (United States, English)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=%22lawn%20watering%22%20OR%20%22nonfunctional%20turf%22%20OR%20%22turf%20replacement%22%20OR%20%22lawn%20ordinance%22%20OR%20%22No%20Mow%22%20OR%20%22leaf%20blower%20ban%22%20OR%20%22watering%20restrictions%22%20after%3A{SINCE}&hl=en-US&gl=US&ceid=US%3Aen",
+      "how": "US local news on watering limits, turf bans and rebates, lawn ordinances, leaf blower bans. Canadian items turn up; they are out of scope. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-golf",
+      "publisher": "Google News (golf, English)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=(%22golf%20course%22%20OR%20%22golf%20courses%22)%20(drought%20OR%20groundwater%20OR%20rewilding%20OR%20%22nature%20preserve%22%20OR%20%22nature%20reserve%22%20OR%20pesticides)%20after%3A{SINCE}&hl=en-US&gl=US&ceid=US%3Aen",
+      "how": "Golf courses anywhere in the four regions: water, drought rules, pesticides, and courses closed, rewilded or built over. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-uk",
+      "publisher": "Google News (United Kingdom, English)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=%22hosepipe%20ban%22%20OR%20%22grass%20verges%22%20OR%20%22no%20mow%22%20OR%20%22artificial%20grass%22%20after%3A{SINCE}&hl=en-GB&gl=GB&ceid=GB%3Aen",
+      "how": "UK: hosepipe bans, council verge mowing, No Mow, artificial grass rules. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-de",
+      "publisher": "Google News (Germany, German)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=Gie%C3%9Fverbot%20OR%20Schottergarten%20OR%20Schotterg%C3%A4rten%20OR%20M%C3%A4hroboter%20OR%20%22Rasen%20sprengen%22%20OR%20Bew%C3%A4sserungsverbot%20after%3A{SINCE}&hl=de&gl=DE&ceid=DE%3Ade",
+      "how": "Germany, in German: watering bans, gravel-garden bans, night bans on robot mowers. Product reviews of mowers are noise. Quote in German. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-fr",
+      "publisher": "Google News (France, French)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=%22arrosage%20des%20pelouses%22%20OR%20%22restrictions%20d'eau%22%20OR%20%22arr%C3%AAt%C3%A9%20s%C3%A9cheresse%22%20OR%20%22arrosage%20des%20golfs%22%20OR%20%22tonte%20diff%C3%A9renci%C3%A9e%22%20after%3A{SINCE}&hl=fr&gl=FR&ceid=FR%3Afr",
+      "how": "France, in French: drought orders restricting watering of lawns, gardens and golf courses; differentiated mowing. A restriction story is in scope only where it names lawns, gardens or golf. Quote in French. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-es",
+      "publisher": "Google News (Spain, Spanish)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=(regar%20OR%20riego)%20(jardines%20OR%20c%C3%A9sped%20OR%20%22zonas%20verdes%22)%20(prohibici%C3%B3n%20OR%20restricciones%20OR%20multa%20OR%20sequ%C3%ADa)%20after%3A{SINCE}&hl=es&gl=ES&ceid=ES%3Aes",
+      "how": "Spain, in Spanish: drought limits on watering gardens, lawns and green space. Lawn-care tips are noise. Quote in Spanish. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-in",
+      "publisher": "Google News (India, English)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=(gardening%20OR%20lawns%20OR%20%22golf%20course%22%20OR%20%22car%20washing%22)%20(%22drinking%20water%22%20OR%20%22water%20shortage%22%20OR%20%22water%20crisis%22)%20after%3A{SINCE}&hl=en-IN&gl=IN&ceid=IN%3Aen",
+      "how": "India: city bans and fines on using drinking water for gardens and lawns, housing societies, golf courses, in Bengaluru, Mumbai, Hyderabad and elsewhere. A ban that names only cars or construction is out of scope unless the page names gardens, lawns or golf. US items turn up; they belong to the US seeds. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-id",
+      "publisher": "Google News (Indonesia, Indonesian)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=(%22lapangan%20golf%22%20OR%20%22padang%20golf%22)%20(air%20OR%20subak%20OR%20%22alih%20fungsi%22%20OR%20warga%20OR%20izin)%20after%3A{SINCE}&hl=id&gl=ID&ceid=ID%3Aid",
+      "how": "Indonesia, in Indonesian: golf courses and water, land conversion, residents, permits; former courses turned to green space. Golf tourism and Vietnamese golf promotions are noise. Quote in Indonesian. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-ar",
+      "publisher": "Google News (Spanish-speaking South America)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=multa%20(regar%20OR%20manguera%20OR%20riego)%20agua%20after%3A{SINCE}&hl=es-419&gl=AR&ceid=AR%3Aes-419",
+      "how": "Argentina, Chile and neighbors, in Spanish: municipal watering hours, hose bans and fines in the southern summer. Spain, Mexico and South Africa turn up; only South America is in scope here. Quote in Spanish. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gnews-br",
+      "publisher": "Google News (Brazil, Portuguese)",
+      "kind": "news-search",
+      "url": "https://news.google.com/rss/search?q=multa%20(regar%20OR%20mangueira%20OR%20%22lavar%20cal%C3%A7ada%22)%20%C3%A1gua%20after%3A{SINCE}&hl=pt-BR&gl=BR&ceid=BR%3Apt-419",
+      "how": "Brazil, in Portuguese: municipal bans and fines on watering gardens and washing sidewalks with treated water. In scope where the page names gardens, lawns or golf. Quote in Portuguese. See the README rule \"News-search feeds\".",
+      "access": "fetch",
+      "added": "2026-12-11"
     }
   ],
   "queries": [

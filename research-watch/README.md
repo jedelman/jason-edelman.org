@@ -36,6 +36,16 @@ So nothing here is believed. Everything is said as *who says what*:
   and summary say in English what the quote says and no more, and the note names the language ("quote in
   Portuguese"). The self-check reads the original against the English. A story its publisher runs in two languages
   is one origin.
+- **News-search feeds.** A seed of kind "news-search" is a Google News RSS search for items since {SINCE}, the newest
+  digest's date. Fetch these feeds at least 10 seconds apart. On a 429, wait a minute and try once more; if it fails
+  again, list the feed under unreachable. Its items are leads, never sources. Each link goes through news.google.com
+  and doesn't reach the article without a browser, so never quote, cite or count a news.google.com page. Instead,
+  take the item's headline and its publisher (`<source url>`), and find the article on the publisher's own site:
+  search the exact headline, restricted to that site. Check that URL with `--can`, then open it and quote from it. If
+  you can't find the article, try the same story from another publisher in the feed, or let it go. The origin is the
+  publisher, or whoever it reports; it is never Google News. The feeds pad their results with near matches, so most
+  items fall outside the scope: keep only the ones inside it. They don't always honor the date either, so skip any item
+  dated before {SINCE}, and take the published date from the article itself.
 - **No private people.** Name officials, agencies, companies, and authors of published work. Don't name private
   residents, even if a source does.
 - **Unrelated so far.** A story about a person, place or organization the project tracks, with no stated connection to
