@@ -337,11 +337,15 @@ def height_floors(chosen, park, lo_hi=GRADIENT, mean=FLOORS_5, score=None):
 
 
 def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, wide_r=WIDE_R_CELLS, barcelona=False,
-              park_share=0.0, gradient="rule"):
+              park_share=0.0, gradient="rule", home=None):
     """Rules 1-7 of the docstring, and rules 8, 9 and 11 when park_share is set (gradient=None: no rule 11). k=None or barcelona=True: Barcelona's spread
     instead of four floors; wide_r=None: no fingers. Returns the new population grid, the new classes, the squares
     people live on and a summary. With parks, the squares people live on are the built ones, and the park squares are
-    the ones of class "park"."""
+    the ones of class "park".
+
+    home, off by default, is the test in unsprawl_power.py: (labels, quota), a grid of city numbers and the squares each
+    city needs for its own people. Each city then takes its own busiest dry built ground and nobody crosses a city
+    line, unless a city runs out, when the rest go to the busiest ground left anywhere (info["home_short"])."""
     c, pop, g, elev, J = H["c"], H["pop"], H["g"], H["elev"], H["J"]
     elev0 = np.nan_to_num(elev, nan=-9)
     stay = c == C["military"]
@@ -360,12 +364,31 @@ def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, w
     eligible = built & dry
     busy = gaussian_filter(pop + (J if use_jobs else 0), sigma_km / twin.CELL_KM, mode="constant")
 
+    short = {}
+
     def place(allowed):
-        order = np.argsort(np.where(allowed, busy, -1).ravel(), kind="stable")[::-1][:n_cells]
-        assert allowed.ravel()[order].all(), "not enough dry built ground"
-        ch = np.zeros(c.shape, bool)
-        ch.ravel()[order] = True
-        return order, ch
+        if home is None:
+            order = np.argsort(np.where(allowed, busy, -1).ravel(), kind="stable")[::-1][:n_cells]
+            assert allowed.ravel()[order].all(), "not enough dry built ground"
+            ch = np.zeros(c.shape, bool)
+            ch.ravel()[order] = True
+            return order, ch
+        lab, quota = home
+        assert sum(quota.values()) == n_cells and not barcelona
+        b_, ch = busy.ravel(), np.zeros(c.shape, bool)
+        short.clear()
+        for q, n in quota.items():
+            idx = np.flatnonzero((allowed & (lab == q)).ravel())
+            take = idx[np.argsort(b_[idx], kind="stable")[::-1][:n]]
+            ch.ravel()[take] = True
+            if len(take) < n:
+                short[q] = n - len(take)
+        if short:
+            idx = np.flatnonzero((allowed & ~ch).ravel())
+            take = idx[np.argsort(b_[idx], kind="stable")[::-1][:sum(short.values())]]
+            assert len(take) == sum(short.values()), "not enough dry built ground"
+            ch.ravel()[take] = True
+        return np.flatnonzero(ch.ravel()), ch
 
     allowed, rounds = eligible.copy(), 0
     order, chosen = place(allowed)
@@ -408,6 +431,8 @@ def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, w
                 built_km2=round(float(built.sum()) * 0.01, 1), dry_built_km2=round(float(eligible.sum()) * 0.01, 1),
                 below_dry_people=round(float(pop[~dry].sum())), finger_rounds=rounds,
                 jobs_moved=round(float(J[src].sum())))
+    if home is not None:
+        info["home_short"] = {int(q): int(n) for q, n in short.items()}
     if park_share:
         info.update(park_squares=int(park.sum()), built_squares=int(chosen.sum()),
                     people_a_built_square=round(movers / chosen.sum(), 1),

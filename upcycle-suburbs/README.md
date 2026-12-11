@@ -2506,6 +2506,92 @@ ten-minute walk for 99 in 100, a tree every ten feet of street, 0.31 acres of or
 wellbeing literature for safety as a feeling (Philadelphia) and for children with care. Don't use forest-bathing
 physiology. Say plainly that green raises land prices, and that this plan holds the land in common for that reason.
 
+## Whose city grows: the plan against the seven cities' lines (2026-12-11, no page yet, `data/scripts/unsprawl_power.py`)
+
+Jason, 12-11, on three open forks: "Many centers! And the fund should be regional. No need to cap the gradient - we can
+reuse existing skyscrapers if it makes sense. Just as long as we don't build any new ones." And: "we should factor
+power mapping and analysis into our modeling". This section is the part of that the model itself can answer.
+
+**The three calls.**
+- **Many centres.** Rule 11 stands as written: every separate piece of city has its own middle. The five-floor layout
+  comes in 80 pieces, 13 of them a hundred squares or more; the largest is 802 squares (8 km²).
+- **No cap on the gradient, and no new towers.** The gradient stays 2 to 10 floors. Ten is the most the model builds.
+  A taller building that already stands on the new city's ground is kept and reused. This is a rule in words only: the
+  region model has no building heights in it. A first count, from the European Commission's GHSL layer of average
+  building height on 100 m squares (GHS-BUILT-H, 2018): 80 squares in the frame average 24 m or more, about eight
+  storeys. 32 are industry (the shipyards' halls), 27 are on the new city's ground and 21 are on ground the model gives
+  back (18 orchard, 3 marsh). The layer is a satellite estimate of a square's average: it reads Norfolk's Main Street
+  tower squares at 35 m where the towers pass 100 m, and it reads low buildings high. It says where the tall squares
+  are, not how tall or how many buildings. The downtown massing, on LiDAR heights, is where reuse is actually modelled.
+- **The fund is the region's.** The regional fund in "The loop for the region" above is the plan's fund: $48.0B in
+  present value ($8.1B for the new city's land, $39.9B of swaps), $6,439 a household a year on the trust's ground,
+  $2.82B a year in all, 74% of what the market would take. Norfolk's own fund ($8.7B, $4,319 a household) stays as the
+  measured case and reads low: it spreads Norfolk's cost over the households who move in from other cities, and their
+  old homes are swapped by nobody. Not yet in the regional figure: swaps for homes on park squares (Norfolk: 2,381
+  homes, $155M), making the parks (about $1.1 billion for the region at Phoenix's price, "Commons first" above) and taking houses down. Outside
+  Norfolk the land values are estimates (FHFA's county land shares on Norfolk's assessor).
+
+**What the model does to each city.** The seven cities are independent: each has its own council, tax roll and zoning.
+The model ignores their lines and puts people on the busiest dry built ground in the frame. Residents off the bases,
+in the model's frame, five-floor layout with rule 11:
+
+| City | Residents today | After | Change | Share of the frame's residents | Ground kept as city, of built today |
+|---|---|---|---|---|---|
+| Virginia Beach | 440,796 | 605,172 | +164,377 (+37%) | 39.7% → 54.5% | 21.1 of 218.6 km² |
+| Norfolk | 223,560 | 289,580 | +66,020 (+30%) | 20.1% → 26.1% | 10.4 of 87.8 km² |
+| Chesapeake | 166,591 | 89,048 | -77,543 (-47%) | 15.0% → 8.0% | 3.1 of 95.3 km² |
+| Hampton | 117,812 | 80,855 | -36,956 (-31%) | 10.6% → 7.3% | 2.8 of 63.8 km² |
+| Portsmouth | 97,590 | 37,044 | -60,546 (-62%) | 8.8% → 3.3% | 1.3 of 52.8 km² |
+| Newport News (23.5% of it is in the frame) | 45,622 | 9,617 | -36,004 (-79%) | 4.1% → 0.9% | 0.3 of 19.3 km² |
+| Suffolk (22% of it is in the frame) | 19,347 | 0 | -19,347 (-100%) | 1.7% → 0% | 0 of 12.4 km² |
+
+Two cities grow and five shrink. At the least, 230,400 people have to leave their own city (the sum of the five
+cities' net losses); the least-distance assignment in `moves_five.json` sends 326,600 across a city line. In every
+city, 85% to 100% of today's housing value stands on ground given back (the by-city table in "The loop for the
+region"), so every council's residential tax roll is rebuilt. Under this layout, five of the seven would see it
+rebuilt in someone else's city. Anything that follows residents (state aid by head, any vote weighted by population)
+moves the same way.
+
+**It doesn't have to.** Nothing in rules 1 to 11 asks for people to cross a city line. That came from ranking the
+busiest ground across the whole frame. `unsprawl.transform` now has a switch, off by default (`home`), where each
+city houses its own people on its own busiest dry built ground. Every city has the ground: Portsmouth needs 3.4 km²
+of city and has 48.1 km² of dry built ground, Norfolk 7.9 of 74.0, Hampton 4.1 of 53.4, Chesapeake 5.9 of 86.4. Same
+people, same rules:
+
+| | The model as it stands | Each city keeps its own people |
+|---|---|---|
+| People who must leave their own city, at least | 230,400 | 9,200 |
+| Kinds of place a 15-minute walk keeps, edge / quarter / median resident | 27 / 35 / 39 | 25 / 32 / 37 |
+| Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 67.7% | 69.2% |
+| The same, on today's buses | 18.3% | 16.7% |
+| Jobs within 3 km, average resident | 31,900 | 31,400 |
+| Wide country within half a mile | 100% | 100% |
+| Pieces of city (of 100 squares or more; the largest) | 80 (13; 802 squares) | 95 (14; 536 squares) |
+| Ground given back | 516 km² | 516 km² |
+| Jobs that move with the ground | 194,600 | 205,700 |
+
+The first column reproduces the gradient section's numbers (27 / 35 / 39 and 67.7%). In the second, each city ends
+within 4% of its residents today, except the frame's edge of Suffolk (-8%); the 9,200 are parks and rule 11's pieces
+that straddle a line. Crossing the lines buys two kinds of place at the edge and the median, three at the quarter.
+Our reading: that is what regional consolidation of people is worth in this model, and it is small. The regional
+parts of the plan are the money, the buses and the land held in trust, not where each city's people sleep.
+
+Not measured for the second layout: the routed needs, Aim for 100, the Saturday trip, how far people move, the
+building cost and the fund (where each city buys its own new city's ground, at its own land prices). Those need the
+whole chain rerun on it. Which layout is the model's is Jason's call.
+
+**Who gains and who loses among households and owners** is the three-ways-to-hold-the-land table above (Norfolk,
+measured; that table is the four-floor layout's). On the five-floor layout the figures move a little: against the
+market, the trust's largest loser is whoever holds the new city's ground (+$309,000 a home or unit under the market;
+under the trust at the public's cost of capital, +$33,000 for an owner who lives there and -$74,000 a unit for a
+landlord), and business entities hold 38% of home value on that ground against 18% on ground given back. A renter
+gains $107,000 under the trust and nothing under the market. `power_five.json` copies those figures beside the city
+tables.
+
+```
+python3 data/scripts/unsprawl_power.py     # after unsprawl.py and LAYOUT=five unsprawl_flows.py: output/power_five.json
+```
+
 ## Data
 
 ```
@@ -2615,6 +2701,7 @@ LAYOUT=five python3 scripts/unsprawl_flows.py                # the money loop an
 # rerun it. The test of what height should follow, and how steep, on five floors everywhere:
 git show a87192b:upcycle-suburbs/data/output/reach_u/hundred_lines_five.json > output/reach_u/hundred_lines_five_flat.json
 python3 scripts/height_gradient.py                           # output/height_gradient.json (--grids also writes the maps' grids)
+python3 scripts/unsprawl_power.py                            # by city, and each city keeping its own people: output/power_five.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account
