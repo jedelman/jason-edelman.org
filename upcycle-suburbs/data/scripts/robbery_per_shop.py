@@ -185,6 +185,41 @@ for lo, hi in ((0, 1500), (1500, 2500), (2500, 3500), (3500, 5000), (5000, 1e9))
     print(f"  {int(lo):>5}-{(str(int(hi)) if hi < 1e8 else '+'):<6} {int(civ[b].sum()):>7} residents -> {rate:5.1f}")
     OUT.setdefault("individual_per_10k_residents", []).append(dict(residents_per_km2=[lo, None if hi > 1e8 else hi], residents=int(civ[b].sum()), per_10k_a_year=round(float(rate), 1)))
 
+# robberies on roads built for cars: the posted speed limit of the street each robbery is placed on (city street layer)
+from shapely.geometry import shape, Point
+gs = json.load(open("../raw/streets.geojson"))
+segs = collections.defaultdict(list)
+for ft in gs["features"]:
+    pp = ft["properties"]
+    if ft.get("geometry") and pp.get("SPEEDLIMIT"): segs[norm(pp.get("FULLNAME"))].append((shape(ft["geometry"]), pp["SPEEDLIMIT"]))
+def km_len(geom):
+    c = np.asarray(geom.coords if geom.geom_type == "LineString" else [q for l in geom.geoms for q in l.coords])
+    return float(np.sum(np.hypot(np.diff(c[:, 0]) * 89.0, np.diff(c[:, 1]) * 111.0)))
+def sband(v): return "25 or less" if v <= 25 else ("30" if v <= 30 else ("35" if v <= 35 else ("40" if v <= 40 else "45+")))
+BANDS = ["25 or less", "30", "35", "40", "45+"]
+Lkm = collections.Counter()
+for v in segs.values():
+    for geom, sp in v: Lkm[sband(sp)] += km_len(geom)
+def speed_of(r):
+    v = segs.get(r.street)
+    if not v: return None
+    q = Point(r.lon, r.lat); geom, sp = min(v, key=lambda t: t[0].distance(q))
+    return sp if geom.distance(q) < 0.003 else None
+G["speed"] = [speed_of(r) for r in G.itertuples()]
+H = G.dropna(subset=["speed"])
+tot = sum(Lkm.values())
+print(f"\nby posted speed limit ({len(H)} of {len(G)} placed robberies matched to a street segment)")
+spd = dict(matched=int(len(H)), street_km_share={b: round(Lkm[b] / tot, 3) for b in BANDS}, by_kind={})
+for k in ["ALL"] + sorted(H.kind.unique()):
+    z = H if k == "ALL" else H[H.kind == k]
+    spd["by_kind"][k.replace("ROBBERY - ", "")] = {b: round(float((z.speed.map(sband) == b).mean()), 3) for b in BANDS}
+    print(f"  {k.replace('ROBBERY - ', ''):>14}: " + "  ".join(f"{b} {(z.speed.map(sband) == b).mean():.0%}" for b in BANDS))
+fast = H.speed >= 35; carj = H.kind == "ROBBERY - CARJACKING"
+spd.update(on_35_plus=int(fast.sum()), carjacking_or_35_plus=int((fast | carj).sum()))
+print(f"  street km by band: " + "  ".join(f"{b} {Lkm[b]/tot:.0%}" for b in BANDS))
+print(f"  on roads posted 35+: {fast.mean():.0%}; carjackings or on roads posted 35+: {(fast | carj).mean():.0%}")
+OUT["by_posted_speed"] = spd
+
 OUT.update(window=[str(dates.min().date()), str(dates.max().date())], years=round(YEARS, 2),
            incidents=int(len(D)), placed=int(len(G)), by_kind=D.kind.value_counts().to_dict(), placed_by_kind=G.kind.value_counts().to_dict(),
            business_concentration=dict(robberies=int(len(BR)), block_faces=int(BR.blk.nunique()), top10_faces=int(bb.head(10).sum()),

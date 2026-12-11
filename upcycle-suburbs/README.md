@@ -1766,6 +1766,16 @@ above 5,000. No rise with density. The densest band is Ghent and West Ghent, whi
 neighbourhoods, so the 0.2 says nothing about density on its own. Residents are a stand-in: the right denominator for
 muggings is people on the street, and nobody counts them.
 
+**On roads built for cars.** We asked: "I'm curious how many robberies are car-dependent?" The records don't say where
+a robbery happened (a lot, a pump, a sidewalk), so the proxy is the posted speed limit of the street each one is placed
+on (the city's street layer; 847 of 858 matched). Roads posted 35 mph or more are 19% of Norfolk's street length and
+carry 28% of its robberies; with carjackings added, 33%, a third. Business robberies: 47% on roads posted 35 or more,
+which are 7% of street length if the interstates (45+, where nobody is robbed on foot) are left out. Muggings: 23%.
+Carjackings are 7% of all robberies and need a car by definition. The rest is a proxy: a robbery on a 35 mph road
+isn't necessarily caused by the car, and a car-free city wouldn't simply delete it. Nationally, the FBI's 2020 NIBRS
+counts put about 10% of robberies at convenience stores and 5% at gas stations (as reported by CSP Daily News; not
+read at the FBI's tables).
+
 **Limits.** Placement is to the block, up to about 100 m off. Robberies reported to the police only. Five years in
 one city. Lone shops sit mostly on highways and stay open late; that's part of what car-built sprawl builds, but it
 means this doesn't separate the crowd from the kind of shop or its hours. Browning and others (2010) found violence
