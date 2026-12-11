@@ -2060,13 +2060,51 @@ What moved and why:
 `unsprawl-hr/unsprawl.json` decodes to the same grids and stats (its gzip timestamps differ, so the committed file was
 kept); `unsprawl-hr/needs.json`, `density/density.json` and the four-floor router inputs came out identical.
 
-**Not rerun on five floors yet:**
-- **Norfolk's ground, kind by kind** (`unsprawl_ledger.py`): it needs a park kind in the ledger and in the figure.
-- **The money loop and the climate fund** (`unsprawl_flows.py`): homes on park squares need a rule. Ours would be the
-  same swap as on ground given back. Jason's to confirm.
+**Norfolk's ground on five floors** (`python3 data/scripts/unsprawl_ledger.py five`, `data/output/ledger_five.json`;
+the page's `ledger.json` came out identical). The new city in Norfolk is the same 10.4 km2 (4.0 square miles). It was
+1.49 km2 of street and 8.87 of blocks. It is now 1.20 of street, 7.12 of blocks and **2.04 km2 of park (0.79 square
+miles, 504 acres)**. Orchard, marsh and unchanged ground are the same to the hectare.
+
+| What Norfolk's park squares are today | km2 |
+|---|---|
+| Unpaved (yards, lawns, lots) | 0.93 |
+| Paved: road 0.29, parking 0.28, sidewalks and driveways 0.17 | 0.74 |
+| Roofs (homes 0.23) | 0.37 |
+
+So more than half of Norfolk's new parkland is made by taking up pavement and roofs: these are parks that have to be
+built, not kept. On those squares today: 1,137 houses, 41 shops and restaurants, 28 offices, 17 places of worship, 259
+parking lots and 2,736 jobs. The model moves the jobs to the nearest built square; the ledger only counts the rest.
+
+**The climate fund on five floors** (`LAYOUT=five python3 data/scripts/unsprawl_flows.py`,
+`data/output/flows_five.json`; `flows.json`, which the loop figure reads, came out identical). One rule added, ours,
+Jason's to confirm: **a home on a square that becomes park gets the same swap as a home on ground given back, for its
+building's balance on the same falling schedule.** Its land is already bought in the fund's first step (the new
+city's land, parks included, is the same ground as at four floors), and nothing is left as farmland under a park.
+
+| Norfolk, present values | Four floors | Five floors, a fifth park |
+|---|---|---|
+| The new city's land, bought first | $1.30 billion | $1.30 billion |
+| Swaps on ground going to orchard | $5.92 billion | $5.92 billion |
+| Swaps on ground below the 2100 line | $1.37 billion | $1.37 billion |
+| Swaps for homes on park squares | | $0.155 billion |
+| The fund | $8.59 billion | $8.75 billion |
+| The charge a household a year | $4,164 | $4,223 |
+| The fund's share of what the market would take | 70% | 71% |
+| Homes that move a year over the term | 2,645 | 2,732 |
+
+2,381 homes in Norfolk stand on squares that become park (1,258 accounts, assessed at $525 million: $405 million of
+buildings, $119 million of land already counted in the new city's land). The parks cost the fund 1.8% more, $59 a
+household a year. The window closes in the same years. The regional fund is not measured for this: outside Norfolk
+there is no assessor record square by square, so the seven-city figure carries no park swaps. By Norfolk's ratio it
+would be about 2% more.
+
+**Still not rerun on five floors:**
+- **The ledger's figure** on the Unsprawled page (it has no park kind; the page stays at four floors until the prose
+  pass). `unsprawl_spectra.py` and `unsprawl_mix.py` are at four floors too.
 - **Ten floors** has no park rule; **the downtown massing** (street-smarts) is at four floors.
 - **Building cost.** A fifth floor usually means an elevator, which is why Jason held four ("that's why I was trying to
-  hold 4 floors. But building costs are a different game."). No building cost is worked anywhere in the model.
+  hold 4 floors. But building costs are a different game."). No building cost is worked anywhere in the model, and
+  neither is the cost of making the parks (taking up 0.74 km2 of pavement and 0.37 km2 of roofs in Norfolk alone).
 - **Centres.** Shops and work still land square by square, not in centres.
 
 ## Nature and wellbeing, and green woven into a dense city: what the sources support (2026-12-11, no page yet)
@@ -2271,6 +2309,8 @@ python3 -I reach/unsprawled.py score                         # also writes outpu
 python3 -I reach/network_cost.py                             # the network's yearly cost, both layouts: output/network_cost.json
 LAYOUT=five python3 -I reach/nature_lines.py                 # Saturday lines on it; saturday.py prep and the sat_*_five router runs
 python3 scripts/unsprawl_moves.py five                       # who moves where: output/moves_five.json
+python3 scripts/unsprawl_ledger.py five                      # Norfolk's ground with a park kind: output/ledger_five.json
+LAYOUT=five python3 scripts/unsprawl_flows.py                # the money loop and the climate fund: output/flows_five.json
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

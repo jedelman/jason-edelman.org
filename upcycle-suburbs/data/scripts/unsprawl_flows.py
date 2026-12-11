@@ -48,7 +48,14 @@ sys.path.insert(0, HERE)
 DATA = os.path.normpath(os.path.join(HERE, ".."))
 RAW = os.path.join(DATA, "raw", "flows")
 SITE = os.path.join(DATA, "..", "unsprawl-hr")
-OUT = os.path.join(DATA, "output", "flows.json")
+# LAYOUT=five reruns everything on the five-floor layout (unsprawl.py rules 8 to 10: a fifth of the city's squares
+# park) and writes data/output/flows_five.json; flows.json, which the loop figure reads, is not touched. What changes:
+# the trust's ground is the built squares and the park squares together (the same ground as at four floors), and homes
+# on squares that become park get the swap for their building's balance on the same falling schedule as ground given
+# back. Their land is already bought in the fund's first step, and no farmland is left under a park. That rule is ours
+# (Jason, 12-09, on ground given back: "Equity swaps are the move"); his to confirm for the parks.
+FIVE = os.environ.get("LAYOUT") == "five"
+OUT = os.path.join(DATA, "output", "flows_five.json" if FIVE else "flows.json")
 YEAR = "2022"
 CITIES = {"51550": "Chesapeake", "51650": "Hampton", "51700": "Newport News", "51710": "Norfolk",
           "51740": "Portsmouth", "51800": "Suffolk", "51810": "Virginia Beach"}
@@ -226,11 +233,11 @@ HOME_KIND = {"Single Family - Detached": "house", "Single Family - Attached": "h
 def norfolk_ground():
     import twin
     import unsprawl_ledger as L
-    pg = json.load(open(L.PAGE_IN))
+    pg = json.load(open(L.FIVE_IN if FIVE else L.PAGE_IN))
     ny, nx, C, cls = pg["ny"], pg["nx"], pg["cell_km"], pg["classes"]
-    c1 = L.unpack(pg["after"]["classes"], np.uint8, (ny, nx))
+    c1 = L.unpack(pg["five" if FIVE else "after"]["classes"], np.uint8, (ny, nx))
     X0, YT = -twin.W_KM / 2, twin.H_KM / 2
-    after = {"residential": "city", "mixed": "city", "given back": "orchard", "marsh": "marsh"}
+    after = {"residential": "city", "mixed": "city", "given back": "orchard", "marsh": "marsh", "park": "park"}
     a_all = pd.read_csv(os.path.join(RAW, "owners.csv"), dtype=str)
     a = a_all[a_all.property_use.isin(HOME_KIND)].copy()
     for c in ("current_total_value", "current_land_value", "commercial_building_area"):
@@ -334,6 +341,11 @@ def main():
 
     # ---- households: seven cities and the model's frame
     moves = json.load(open(os.path.join(SITE, "moves.json")))
+    if FIVE:    # where people end up. Who stays is left as at four floors: the region loop uses it for the ground
+                # given back, which is the same ground
+        m5 = json.load(open(os.path.join(DATA, "output", "moves_five.json")))
+        assert m5["cities"] == moves["cities"]
+        moves["people_after"] = m5["people_after"]
     share = {c: v["share"] for c, v in moves["frame_share"].items()}
     stay = {c: s / p for c, s, p in zip(moves["cities"], moves["stays"], moves["people_today"]) if p}
     hh = {}
@@ -355,6 +367,11 @@ def main():
     acf = json.load(open(os.path.join(DATA, "output", "norfolk_cars.json")))["a_car_fewer"]["one_car"]
     U = json.load(open(os.path.join(DATA, "output", "unsprawl.json")))
     needs = json.load(open(os.path.join(SITE, "needs.json")))["states"]
+    if FIVE:
+        s5 = json.load(open(os.path.join(DATA, "output", "unsprawl_five.json")))["stats"]
+        assert s5["given_back_km2"] == U["given_back_km2"]
+        U = dict(U, lived_km2_after=s5["lived_km2_after"])          # the city's ground, parks included
+        needs = dict(needs, unsprawled=json.load(open(os.path.join(DATA, "output", "needs_five.json")))["states"]["five"])
     b_d, b_t = lev["density"]["cars_per_hh_per_log"], lev["transit"]["cars_per_hh_per_log"]
     ld = math.log(U["lived_km2_today"] / U["lived_km2_after"])
     lt = math.log(needs["unsprawled"]["jobs45_median"] / needs["today"]["jobs45_median"])
@@ -380,6 +397,7 @@ def main():
     # ---- Norfolk's ground and its value
     nf = norfolk_ground()
     ba = nf["by_after"]
+    park = ba.get("park", {"accounts": 0, "units": 0, "value": 0.0, "land": 0.0})   # homes on squares that become park
     given = {k: sum(ba.get(a, {}).get(k, 0) for a in ("orchard", "marsh")) for k in ("units", "value", "land")}
     nf["given_back"] = given
     nf["given_back_share_value"] = given["value"] / nf["placed"]["value"]
@@ -430,7 +448,8 @@ def main():
     # city's land can charge, when land is private. Who holds the land decides who gets the last two.
     theta = ASSUME["capitalized"][0]
     farmland_acre = farmland_virginia()
-    ledger = json.load(open(os.path.join(SITE, "ledger.json")))
+    ledger = json.load(open(os.path.join(DATA, "output", "ledger_five.json") if FIVE
+                            else os.path.join(SITE, "ledger.json")))
     km2 = np.array(ledger["km2"])                                     # surfaces x [streets, blocks, orchard, marsh, unchanged]
     given_km2 = float(km2[:, 2].sum() + km2[:, 3].sum())
     farmland_norfolk = given_km2 / ACRE_KM2 * farmland_acre
@@ -441,7 +460,7 @@ def main():
     windfall_n = windfall_per_hh * hh_after_n
     gb_land = given["land"] - farmland_norfolk                        # location rent that moves to the new city
     gb_build = given["value"] - given["land"]                         # buildings left behind
-    city_units = ba["city"]["units"]
+    city_units = ba["city"]["units"] + park["units"]                  # homes on the new city's ground, parks included
     gb_units = given["units"]
     bonds = ASSUME["bond_years"][0]
     t30 = fred("DGS30")
@@ -454,7 +473,9 @@ def main():
     # net yield nobody gives anything up and renters keep only the car saving
     buyout_land_per_hh = gb_land / hh_n                               # land only: buildings are gone either way
     buyout_all_per_hh = given["value"] / hh_n                         # land and buildings, if bought at once
-    lc = nf["land_by_after_use"]["city"]
+    lc = dict(nf["land_by_after_use"]["city"])
+    for g_, v_ in nf["land_by_after_use"].get("park", {}).items():   # the trust buys the park squares' land too
+        lc[g_] = lc.get(g_, 0) + v_
     homes_share_city_land = lc.get("homes", 0) / sum(lc.values())
     gain_city_per_unit = (gb_land + windfall_n) * homes_share_city_land / city_units
     land_gb_per_unit = gb_land / gb_units
@@ -522,6 +543,11 @@ def main():
         return {"units": g["units"], "value": g["value"], "land": g["land"], "building": g["value"] - g["land"],
                 "farmland": F}
     gr = {a: ground(a) for a in ("orchard", "marsh")}
+    if FIVE:    # a home on a square that becomes park: its land is bought with the new city's, so the swap is for the
+                # building's balance alone, and nothing is left as farmland
+        pb = park["value"] - park["land"]
+        gr["park"] = {"units": park["units"], "value": pb, "land": 0.0, "building": pb, "farmland": 0.0,
+                      "assessed_value": park["value"], "assessed_land": park["land"]}
     # an owner on ground given back, rents holding: stay the whole term (then the land goes back at farmland value)
     # against leaving in year one for trust shares. Two offers: what hasn't worn out (the building's balance) plus
     # farmland; or that plus the land's location value on the same falling schedule (a swap: that value reappears
@@ -554,7 +580,7 @@ def main():
         "new_city_land_bonds_per_household_after": land_bonds_year / hh_after_n,
         "new_city_home_buildings": city_build_homes,
         "depreciation_given_back_a_year": gb_build / T,
-        "homes_moved_a_year": gb_units / T,
+        "homes_moved_a_year": (gb_units + park["units"]) / T,          # park squares' homes move too (five floors)
         "depreciation_per_home_moved": gb_build / gb_units,
         "ground": gr,
         "stay_vs_leave_share_of_value": {a: {"stay": stay(g) / g["value"], "leave_balance": leave_balance(g) / g["value"],
@@ -611,10 +637,13 @@ def main():
             c += float(((vf * (1 - tq / T) + f) * np.exp(-d_real * tq)).sum() * units[a] / len(tq))
             start += span
         return c
-    queue = {"first_come": sum(swaps.values()), "below_2100_line_first": queue_cost(["marsh", "orchard"]),
+    queue = {"first_come": sum(swaps.values()),
+             "below_2100_line_first": queue_cost(["marsh", "orchard"] + (["park"] if FIVE else [])),
              "below_2100_line_done_by": t0 + T * units["marsh"] / sum(units.values())}
     fund = {
         "uses": {"new_city_land": city_land_all, "swaps": swaps, "total": need},
+        **({"homes_on_park_squares": park["units"], "park_squares_assessed_land_in_new_city_land": park["land"]}
+           if FIVE else {}),
         "horizon_years": H,
         "capacity_if_charging_market_land_rent": capacity,
         "market_land_take_with_car_saving": capacity + car_saving * hh_years_pv,
