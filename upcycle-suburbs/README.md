@@ -1802,6 +1802,46 @@ our cars?"
   less than five miles per hour", counting the hours driving and the hours working to pay for the car. Read in
   secondary sources only; check the book before quoting it.
 
+## The argument in one sentence, checked (2026-12-11, no page yet)
+
+We asked: "Using land held in common to gather together gives us more time, money, power, nature, culture.... here's
+how? Am I missing anything?" Added since: safety, freedom, opportunity, the future. Each claim below is marked for what
+holds.
+
+- **Time, spent twice.** "You work to earn the money to pay for your commute and the car you commute in, so you're
+  spending the time twice." Nearly literally: a car commuter here spends 25.5 minutes each way (ACS 2024, B08136 over
+  B08301: 19.2 million minutes a day over 752,036 car commuters; 94% of those who travel to work), 4.3 hours a week,
+  and 4.0 to 4.8 hours a week earning for the one car (above). A household: 12 to 13 hours a week at the wheel (2017
+  NHTS: 12.6 in the 52 metros, 12.2 nationally; Hampton Roads' 190 sampled households 14.5) plus 7.4 to 9.0 earning for
+  its cars, about 20 to 22 hours a week. Illich's count, redone: 17,000 miles a year over those hours is about 16 miles
+  an hour, a bicycle's pace (26 mph counting the driving alone). Mixed years (2017 travel, 2024 pay, 2025 costs). The
+  model hasn't measured travel time in the car-free city, so only the earning half is a measured saving.
+- **Culture, as dice rolls.** "we're just giving the city more dice rolls on independent artists (doesn't NYC have
+  something like 47x the artists per capita?)" Not 47: independent artists, writers and performers with no employees
+  (Census Nonemployer Statistics 2022, NAICS 7115) are 24.6 per 10,000 people in the seven cities, 31.9 in the US, 83.2
+  in New York City (3.4 times Hampton Roads), 100.6 in Brooklyn, 172.8 in Manhattan (7 times). In count, New York has
+  19 times as many (69,529 against 3,588). Counted where they file taxes; side work counts.
+- **What it costs.** "LESS THAN ONE NEW LANE ON I-64." Holds for a year of the buses: the HRBT expansion is $3.9
+  billion for about 10 miles of I-64, taking the harbor crossing from four lanes to eight (VDOT; WHRO, 10 April 2026),
+  about $975 million a new lane (our division), and Aim for 100's whole network is $732 million a year. Doesn't hold
+  for the whole move: the climate fund is $8.6 billion for Norfolk alone (lent and repaid from ground charges, where the
+  HRBT is spent), and building the new city isn't costed here at all.
+- **A quarter acre each.** "We should be measuring acres of park per family regionally - that's what the transit
+  network is for." The ground the model gives back, 127,506 acres, is 0.22 acres for each of the seven cities' 583,382
+  households (ACS 2024, B11001), and 0.74 for each of the 172,102 with someone under 18 (B11005). The quarter acre
+  doesn't go away: it's joined up. It counts as park only under a rule the model doesn't have yet, ours to set: working
+  orchards "required to have public right of way for recreation". Today's park acres a household, and the acres within
+  reach on a Saturday, are the measures still running.
+- **Power, in Ostrom's shape.** "Power is Ostrom's argument and should take her shape". Her eight design principles
+  (as Power Explained gives them) against the plan, our reading: boundaries (1) partly, the standing line says who
+  decides but not who holds a share; rules that fit the place (2) and collective choice (3) in intent, through block
+  assemblies, with no mechanism designed; monitoring (4) partly, every number comes with its code but nobody audits
+  the fund yet; graduated sanctions (5) and fast, local conflict resolution (6) not designed, and the Southside needs
+  (6) most; recognition by outside authority (7) is the state's to give; nested enterprises (8) is "the cities can
+  remain independent", and the polycentric metropolis is Vincent Ostrom, Tiebout and Warren (1961).
+- **Ours to say, not to measure.** "Who decides: WE DO - if we have the courage!" "Schools! Will they be better?
+  Maybe! The bar is very very low!"
+
 ## Data
 
 ```

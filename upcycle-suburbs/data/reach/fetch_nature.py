@@ -1,4 +1,5 @@
 """Saturday destinations for Hampton Roads: the beaches and the big wild places, from OpenStreetMap (Overpass mirror).
+Needs shapely.
 Usage: python3 -I fetch_nature.py OUT_JSON
 beach: natural=beach. wild: nature reserves, protected areas, national and state parks, and parks of 1 km2 (247 acres)
 or more, open to the public. Each place is its boundary, densified to points ~100 m apart (a trip ends at the edge)."""
@@ -6,7 +7,7 @@ import json, sys, os, time, math, urllib.request, urllib.parse
 OUT = sys.argv[1]
 URL = os.environ.get("OVERPASS", "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
 BB = "36.50,-76.80,37.30,-75.85"          # the six cities with room to the Outer Banks line, the Dismal Swamp and the York
-def q(sel): return f'[out:json][timeout:300];({"".join(f"{t}[{sel}]({BB});" for t in ("way", "relation"))});out geom tags;'
+def q(sel): return f'[out:json][timeout:300];({"".join(f"{t}[{sel}]({BB});" for t in ("way", "relation"))});out geom;'
 Q = {"beach": [q('"natural"="beach"')],
      "wild": [q('"leisure"="nature_reserve"'), q('"boundary"~"^(protected_area|national_park)$"'), q('"leisure"="park"')]}
 def run(q):
@@ -20,11 +21,13 @@ def run(q):
 def rings(e):
     if e["type"] == "way": return [e.get("geometry", [])]
     return [m["geometry"] for m in e.get("members", []) if m.get("type") == "way" and "geometry" in m and m.get("role") != "inner"]
-def area_km2(g):   # shoelace on a local projection; rings may be open member ways, so this is approximate for relations
-    if len(g) < 3: return 0.0
-    la0 = g[0]["lat"]; k = 111.195 * math.cos(math.radians(la0))
-    xs = [p["lon"] * k for p in g]; ys = [p["lat"] * 111.195 for p in g]
-    return abs(sum(xs[i] * ys[i - 1] - xs[i - 1] * ys[i] for i in range(len(g)))) / 2
+def area_km2(rs):
+    """Area of the polygons the rings close into (a relation's member ways are stitched first), on a local projection."""
+    from shapely.geometry import LineString
+    from shapely.ops import polygonize, unary_union
+    la0 = rs[0][0]["lat"]; k = 111.195 * math.cos(math.radians(la0))
+    lines = [LineString([(p["lon"] * k, p["lat"] * 111.195) for p in g]) for g in rs if len(g) > 1]
+    return sum(pg.area for pg in polygonize(unary_union(lines))) if lines else 0.0
 def densify(rs, step=100):
     pts = set()
     for g in rs:
@@ -38,7 +41,7 @@ out = {"bbox": BB}
 for k, q in Q.items():
     elems, seen = [], set()
     for i, qq in enumerate(q):
-        cache = f"{OUT}.{k}{i}.raw.json"
+        cache = f"{OUT}.{k}{i}.v2.raw.json"
         j = json.load(open(cache)) if os.path.exists(cache) else run(qq)
         json.dump(j, open(cache, "w"))
         for e in j["elements"]:
@@ -49,12 +52,12 @@ for k, q in Q.items():
         if t.get("access") in CLOSED or t.get("landuse") == "military" or "military" in t.get("protect_class", ""): continue
         rs = [g for g in rings(e) if g]
         if not rs: continue
-        a = sum(area_km2(g) for g in rs)
+        a = area_km2(rs)
         if k == "wild":
-            big = a >= 1.0
-            named_wild = t.get("leisure") == "nature_reserve" or t.get("boundary") in ("protected_area", "national_park") \
-                         or "state park" in t.get("name", "").lower() or "wildlife refuge" in t.get("name", "").lower()
-            if not (big and (named_wild or t.get("leisure") == "park")): continue
+            # a named place of 1 km2 or more; not a historic district or other cultural designation (protect_class 22+)
+            nm = t.get("name", "")
+            cultural = t.get("protect_class", "").isdigit() and int(t["protect_class"]) >= 22
+            if a < 1.0 or not nm or cultural or "historic" in nm.lower() or "golf" in nm.lower(): continue
         pts = densify(rs)
         if pts: places.append({"name": t.get("name", ""), "km2": round(a, 2), "tags": {x: t[x] for x in ("leisure", "natural", "boundary", "protect_class", "access", "operator") if x in t}, "pts": pts})
     out[k] = places
