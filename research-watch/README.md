@@ -32,6 +32,10 @@ So nothing here is believed. Everything is said as *who says what*:
 - **Short quotes, linked out.** One to three sentences (20–600 characters), attributed, with the link. Never reproduce
   an article. A paywalled page that can't be opened and quoted is listed as unreachable, not summarized from memory or
   from someone else's summary of it.
+- **Other languages.** Quote a page in its own language, exactly: never translate inside a quote. The headline, note
+  and summary say in English what the quote says and no more, and the note names the language ("quote in
+  Portuguese"). The self-check reads the original against the English. A story its publisher runs in two languages
+  is one origin.
 - **No private people.** Name officials, agencies, companies, and authors of published work. Don't name private
   residents, even if a source does.
 - **Unrelated so far.** A story about a person, place or organization the project tracks, with no stated connection to
