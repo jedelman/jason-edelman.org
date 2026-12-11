@@ -55,17 +55,31 @@ def main():
             "rate": [r(v) for v in k["per_100k_by_band"]],
             "threshold": r(k["threshold_walk_density"], 4),
         })
+    top = {k["kind"]: k["per_100k_by_band"][-1] for k in kinds}
+    peak = {k["kind"]: max(k["per_100k_by_band"]) for k in kinds}
     for name, emoji, var, label in CITIES:
         c = C["cities"][name]
         marks = {}
         for kind, m in c["marks"].items():
             precise = (not m["side"]) and bool(m["lo"]) and bool(m["hi"]) and m["hi"] / m["lo"] < 3
             marks[kind] = {"x": r(m["x"], 4), "rate": r(m["rate"]), "precise": precise, "side": m["side"]}
+            # past the dense end of a curve that rises or holds there: how many times the densest counties' rate
+            if m["side"] == "off_high" and top[kind] >= 0.75 * peak[kind] and m["rate"] >= 1.15 * top[kind]:
+                marks[kind]["over"] = r(m["rate"] / top[kind], 2)
         out["cities"].append({
             "name": label, "emoji": emoji, "color": var, "where": c["note"], "source": c["source"],
             "people": c["people"] and round(c["people"]), "resident_pwd": r(c["resident_pwd"], 4),
             "shops_like": r(c["by_its_shops"], 4), "shops_n": c["by_its_shops_n"], "marks": marks,
         })
+        if c.get("bracket"):
+            out["cities"][-1]["beyond"] = sum(1 for m in marks.values() if m["side"] == "off_high")
+            out["cities"][-1]["kinds_n"] = len(marks)
+            out["bracket"] = {"counties": c["bracket"]["counties"], "people": c["city"] and round(c["people"]),
+                              "census": c["census"], "rows": [
+                {"kind": k, "short": SHORT.get(k, k), "count": c["counts"].get(k, 0), "note": c["kind_notes"].get(k),
+                 "barcelona": r(v["barcelona"]), "employer": r(v["employer"]),
+                 "with_nonemployers": r(v["employer"] + v["nonemployer"]) if v["nonemployer"] is not None else None}
+                for k, v in c["bracket"]["kinds"].items()]}
     json.dump(out, open(PAGE, "w"), ensure_ascii=False, separators=(",", ":"))
     print("wrote", os.path.relpath(PAGE), len(out["kinds"]), "kinds", os.path.getsize(PAGE), "bytes")
     print("variety", out["variety"])
