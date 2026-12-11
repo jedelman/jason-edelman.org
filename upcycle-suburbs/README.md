@@ -1639,6 +1639,34 @@ stations, congregations and liquor stores per person than the densest US countie
 curves, Barcelona has no overall place on the ladder; on the page its marks sit in the right margin with the factor.
 Without the census file the script falls back to the OpenStreetMap counts for the twin frame (11 kinds).
 
+**Barcelona's shops, one by one, 2016 to 2024** (`data/scripts/bcn_panel.py`, writes `data/output/bcn_panel.json`;
+11 December). The 2016 and 2022 censuses (downloaded by hand into `data/raw/density/bcn/`; 2019 was too large to
+pass along) link to 2024 by the city's own premise IDs. A business survives if its premise is active at both ends under
+the same name; a new name or an empty premise counts as a closure. The censuses are rolling, so each premise's yearly
+rate is fitted to its own interval between revisions (median 2.1 years for 2022–2024).
+
+| Walk density at the shop | Businesses closing a year (2022–2024) | Of which the premise goes empty | Empty premises filling a year |
+|---|---|---|---|
+| under 15,000 | 6.9% | 2.1% | 24% |
+| 15,000–20,000 | 7.2% | 1.7% | 30% |
+| 20,000–25,000 | 8.7% | 2.0% | 35% |
+| 25,000–30,000 | 8.4% | 2.3% | 30% |
+| 30,000–35,000 | 8.9% | 2.5% | 32% |
+| 35,000–40,000 | 9.7% | 2.9% | 36% |
+| over 40,000 | 10.0% | 2.6% | 39% |
+| all | 9.0% | 2.5% | 34% |
+
+Density raises the odds a shop closes and shortens the time its premise stands empty: half of empty premises are taken
+within about 2.5 years in the thinnest band and 1.4 years in the densest. The flows square with the stock: about 2.5%
+of shops emptying a year against a third of empty premises filling gives a steady vacancy of about 7%, near the 9%
+counted. The yearly closing rate is close to US retail's (7.6% where Hampton Roads sits, 10.7% in counties over
+8,000; County Business Patterns' employer establishments, so not the same count) and rises with density the same way.
+Over the longer run 2016–2024, 8.1% close a year, and of 60,253 premises active in 2016, 9,737 (16%) have left the
+census, merged, rebuilt or turned to other uses. The steadiest kinds are congregations (2.5% a year), gas stations,
+dry cleaners, schools and pharmacies (5–6%); the most changeable are electronics (12%), fast food (11%), clothing and
+leisure shops (11%) and restaurants (10%). A renamed business counts as closed and a new owner under the old name as
+surviving; 13,023 premises of unknown status in 2016 are left out.
+
 **The page** (`density/`, "What a Walk Keeps Open", 10 December). One ladder carries the model and the four cities:
 rows are the 55 kinds in threshold order on a log axis of walk density; each row's thickness is its county rate
 per person against the 1,000–2,000 band (Hampton Roads'), linear and cut at 5×, pale before its threshold and dark
