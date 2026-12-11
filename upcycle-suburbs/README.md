@@ -1953,10 +1953,11 @@ And: "Barcelona and Paris would be the prototypes here".
 And the pitch: "suburbanites still get "trees 0ft from your front door" AND "no car needed""). Five floors on four
 fifths of the ground and park on the rest is the same 285 people a square as four floors on all of it, so nothing
 else in the model moves: the same squares, the same 98 in 100, the same network at the same cost, the same 37 kinds.
-- **What a resident stands on then** (`five_floors_a_fifth_park` in `weave.json`): 7.0 m2 of park, 10.1 of street
-  (3.4 to 5.1 planted, at a third to a half), 8.6 open inside the block, 9.4 under buildings. About 20 m2 of green at
-  the door, and 453 m2 of orchard and marsh a resident within half a mile (127,506 acres over the frame's people). A
-  quarter-acre lot is 1,012 m2, about 400 a person.
+- **What a resident stands on then** (`five_floors_a_fifth_park` in `weave.json`): 7.0 m2 of park, 10.1 of street,
+  8.6 open inside the block, 9.4 under buildings. `weave.json` plants a third to a half of the street (3.4 to 5.1 m2),
+  our first guess. Set against Barcelona's built green axes it's 12% to a third (1.2 to 3.4 m2; next sections), so 17
+  to 19 m2 of green at the door, and 453 m2 of orchard and marsh a resident within half a mile (127,506 acres over
+  the frame's people). A quarter-acre lot is 1,012 m2, about 400 a person.
 - **How near the park is depends on how the parks are grouped.** Worked in the next section.
 - **What "trees 0 ft from your front door" needs to be true:** a rule that every street is planted. It's rule 10 of
   the model now (next section). And it's a tree held in common, on the street and in the block's court, not a private
@@ -1965,8 +1966,8 @@ else in the model moves: the same squares, the same 98 in 100, the same network 
   few blocks); a fifth floor's building cost isn't worked (nor is any building cost).
 
 Limits. First order: every walk is scaled alike and the city keeps its shape. The thresholds are what US counties
-sustain per person at each density, not a forecast for one street. Barcelona's and Paris's own numbers (green a
-resident, street share, what the superblocks and green axes measured) are being read at source and aren't here yet.
+sustain per person at each density, not a forecast for one street. Barcelona's and Paris's own numbers are two
+sections down.
 
 ## Five floors, a fifth of it park: the model (2026-12-11, no page yet)
 
@@ -1988,9 +1989,12 @@ the new layout is written to `data/output/` only.
   (12-09). It's a switch (`PARK_TILE_KM`, `park_squares`), his to change. Our reading of "so should buildings", not
   confirmed: at the model's grain it means built squares contiguous between the parks. It may also mean shops and work
   grouped into centres, which the model still doesn't do.
-- **10. Every street is planted.** A street is 20 m wide every 100 m. A third to a half of it is trees and planting, in
-  common, and the rest stays hard for buses, bikes, deliveries and fire engines. The share is a range (`PLANTED`) until
-  it's set against a built example (Barcelona's green axes are being read at source).
+- **10. Every street is planted.** A street is 20 m wide every 100 m. Between 12% and a third of it is trees and
+  planting, in common, and the rest stays hard for buses, bikes, deliveries and fire engines. 12% is the built example:
+  Barcelona's four green axes, on streets of the same 20 m, plant 12% on average with a tree for every 3.2 m of street
+  (next section, re-read at source). A third is ours, with no built example behind it. **Our first guess, a third to a
+  half, was three to four times what Barcelona built.** At Barcelona's rate the city's 562 km of street carries about
+  177,000 street trees, one for every 6.3 residents.
 
 **How the parks were grouped** (`data/scripts/park_clusters.py`, `data/output/park_clusters.json`): the same 780
 squares of park, six ways, on the model's grid. Kinds of place a 15-minute walk keeps, for the edge resident (10th
@@ -2013,7 +2017,8 @@ while the median gains one, and most homes are no longer near a park.
 more, the largest 62 acres (25 hectares). A quarter of homes are within 50 m of a park's edge, half within 150 m,
 three quarters within 250 m, 95% within 400 m. 25,055 people live today on squares that become park. 10,357 jobs and
 19 more food shops move off park squares to the nearest built square. A resident's 35.1 m2 of city: 7.0 park, 10.1
-street (3.4 to 5.1 planted), 8.6 open inside the block, 9.4 under buildings (52% of the block, as at four floors).
+street (1.2 to 3.4 planted), 8.6 open inside the block, 9.4 under buildings (52% of the block, as at four floors). So
+17 to 19 m2 of green at the door, in common, before the orchards.
 
 **The measures rerun, four floors against five with parks.**
 
@@ -2063,6 +2068,105 @@ kept); `unsprawl-hr/needs.json`, `density/density.json` and the four-floor route
 - **Building cost.** A fifth floor usually means an elevator, which is why Jason held four ("that's why I was trying to
   hold 4 floors. But building costs are a different game."). No building cost is worked anywhere in the model.
 - **Centres.** Shops and work still land square by square, not in centres.
+
+## Nature and wellbeing, and green woven into a dense city: what the sources support (2026-12-11, no page yet)
+
+Jason, 12-11: "We should bring in the nature-and-wellbeing literature as well, with Japanese, Swiss, and Scandinavian
+models, focusing on any studies that have demonstrated transfer to Americans", and for weaving green into the city,
+"Barcelona and Paris would be the prototypes here". Four readers went to the sources. **Their quotes are their own
+checks, not ours,** except the Barcelona figures marked "re-read", which we read again in the city's own documents.
+Nothing here is on a page. Anything that goes on one gets re-read first.
+
+**Japan, forest bathing, and Americans: the transfer is thin.**
+- The one blinded US trial found nothing on its main measure: Levy et al. 2025, Tacoma and Seattle, 31 people breathing
+  forest terpenes or not, in a double-blind crossover ([PMC12103269](https://pmc.ncbi.nlm.nih.gov/articles/PMC12103269/)).
+  A randomized trial of one guided forest-bathing walk in Albuquerque found no effect on burnout (Kavanaugh et al.
+  2022, [PMC9658142](https://pmc.ncbi.nlm.nih.gov/articles/PMC9658142/)). A Portland crossover found no significant
+  cortisol difference between natural and built settings (Beil and Hanes 2013,
+  [PMC3709315](https://pmc.ncbi.nlm.nih.gov/articles/PMC3709315/)).
+- The US positives are small or uncontrolled: 36 self-selected Michigan adults whose cortisol fell 21.3% an hour on
+  nature visits, with no comparison group (Hunter et al. 2019,
+  [PMC6458297](https://pmc.ncbi.nlm.nih.gov/articles/PMC6458297/)); mood and self-reported distress better after
+  20 to 90 minute walks in samples of 12 to 38.
+- The Japanese base is small too: the immune-cell findings rest on groups of 12 or 13 adults on three-day trips (Li
+  et al. 2007 and 2008, [abstract](https://pubmed.ncbi.nlm.nih.gov/17903349/)). A 2024 scoping review by US authors
+  found no US forest-bathing research in 2017 to 2022 (Vermeesch et al.,
+  [PMC10901062](https://pmc.ncbi.nlm.nih.gov/articles/PMC10901062/)).
+- So: don't claim the physiology. What does hold in small US samples is that people feel better after a walk among
+  trees.
+
+**The Nordic and Swiss right of access: solid law, and it stops at the orchard.**
+- Sweden's allemansrätt, Norway's Friluftsloven, and the Swiss and Finnish rights open private uncultivated land to
+  anyone on foot. None of them reaches a working orchard in the growing season, and none gives a right to pick
+  cultivated fruit. The models that cross farmland are paths: England's public footpaths, Norway's § 3a (since 2012, a
+  road or path through cultivated land), and Scotland's access code, which keeps orchards inside access land.
+- Use is high where access is general: in Switzerland's 2020 forest survey 4.9% never visit the forest and most reach
+  it on foot in under ten minutes (WaMos 3, BAFU/WSL 2022). Sweden's planning guidance is a green area within 300 m.
+- The largest study: Danish children with the least green round the home had up to 55% higher risk of later
+  psychiatric disorder, after adjustment (Engemann et al. 2019, PNAS, 943,027 people). The authors call it
+  correlational. Trials are small and modest.
+- **Transfer to the US is a legal question first.** In Cedar Point Nursery v. Hassid (2021) the Supreme Court held
+  that a rule giving outsiders a right to enter private farmland is a taking that must be paid for. So Jason's "working
+  orchards ... required to have public right of way for recreation" works in the US as an easement that is bought, or
+  as a condition of a benefit (Wisconsin's forest tax law opens enrolled land to the public; railbanking keeps rail
+  corridors as trails). Our reading, his to confirm: if the climate fund holds the given-back ground in trust, the
+  public is the owner and there is nothing to take. The right of way then goes into the lease the orchard is worked
+  under.
+
+**The US causal evidence: real, narrow, and not about suburbs.**
+- Nearly all of it is from poor inner-city settings. The strongest is Philadelphia's randomized trial of 541 vacant
+  lots: near greened lots, residents' safety concerns about going outside fell 57.8% and use of outside space rose
+  75.7%; gun assaults fell 2.7% citywide (Branas et al. 2018,
+  [PMC5866574](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866574/)). Feeling depressed fell 41.5% (South et al. 2018,
+  [PMC6324526](https://pmc.ncbi.nlm.nih.gov/articles/PMC6324526/)). The often-quoted "29% drop in gun violence" is a
+  subgroup, adjusted estimate; don't use it.
+- For shootings, mowing and trash cleanup did as well as greening (Moyer et al. 2019,
+  [abstract](https://pubmed.ncbi.nlm.nih.gov/30496003/)). The safety effect may come from visible care. That fits "we
+  keep us safe" better than "trees make us safe".
+- 108,630 US nurses: those in the greenest surroundings had a 12% lower death rate, adjusted (James et al. 2016,
+  [PMC5010419](https://pmc.ncbi.nlm.nih.gov/articles/PMC5010419/)). The paper flags strong confounding by income.
+- Children: weak. Seventeen children here, girls only there, and reviews in which about half the findings are null.
+  "120 minutes a week" is a cross-section of English adults.
+- **Not found:** any US causal study of low-density suburbs, or of families who move for nature. The claim Jason's
+  29-to-38-year-old friends act on has not been tested either way.
+- **Green gentrification is the risk to plan for.** New greenways near downtown raise prices: homes within a fifth of
+  a mile of Chicago's 606 sold for 22.3% more on its lower-cost west side; values near Atlanta's BeltLine rose 17.9 to
+  26.6% more than elsewhere; near New York's High Line, 35.3%. Across ten US cities a new greenway park within half a
+  mile raised the odds of gentrification by about 220%, and park size didn't matter (Rigolon and Németh 2020,
+  [full text](https://jeremynemeth.com/wp-content/uploads/2020/01/urbanstudies2020.pdf)). Nobody has counted the
+  displaced. This is the question the land trust answers, and the reason the park rule and the land rule belong
+  together.
+
+**Barcelona and Paris: what a dense city actually plants.**
+- Both stay near 20,000 residents per km2 (Barcelona 16,944 with Collserola's hills in the area; Paris 19,960) with
+  little public green per resident: Barcelona 6.6 m2 of urban parks and gardens (**re-read**: "Barcelona 6,6 m2/h.
+  Eixample 1,85 m2/h"), Paris 2.6 m2 without its two woods. Their larger figures (17.6 and 8.6) count Collserola and
+  the woods.
+- **Barcelona's green axes are the built example for rule 10** (**re-read**, Ajuntament de Barcelona, Superilla
+  Barcelona, [5 July 2021](https://ajuntament.barcelona.cat/superilles/sites/default/files/20210706_Presentacio_EixVerd_GrupImpulsor.pdf)
+  and [14 September 2022](https://ajuntament.barcelona.cat/superilles/sites/default/files/20220914_sessio_inici_obres_DretaEixample.pdf)).
+  The plan: streets that give 1% of their space to green go to "el 10% com a mínim" (Sant Antoni reached 7%). The
+  four axes built in 2022-23, on the Eixample's 20 m streets: 4.8 km, "una mitja del 12%" planted, trees from 1,074 to
+  1,512. That is a tree for every 3.2 m of street. Cars and motorbikes make about 25% of trips there and take "el
+  50-75% del carrer".
+- **Our guess of a third to a half planted was three to four times what the best built example does.** The model's
+  rule 10 now runs from 12% (Barcelona, built) to a third (ours, no built example).
+- The scale point: the four axes add 1.2 hectares of green, about 0.007 m2 a resident; the full 21-axis plan, 6.6
+  hectares. Street planting puts a tree at the door. It doesn't make parkland. The parkland in this model comes from
+  rule 8, a fifth of the city's ground, which is 7.0 m2 a resident inside the city: more than Barcelona's 6.6 and
+  nearly three times Paris's 2.6, before the orchards.
+- Measured effects are local and small: NO2 down 25% at one junction in the Sant Antoni superblock, nothing
+  significant in Horta (Barcelona's public health agency, 2021); traffic down about 15% on calmed streets with almost
+  no spill onto neighbours (Nello-Deakin 2022). Paris: car traffic down 60% since 2002 on its counted streets.
+- Shops: thin evidence, mostly the city's own. Rents: one research team finds 12 to 15% more near the Consell de Cent
+  axis than elsewhere in the city. Courts annulled most of that axis's approvals on procedure (upheld March 2025), and
+  Barcelona's government has stopped extending the model, citing "costs and dynamics of coexistence".
+- Paris, March 2025: 66% voted to plant and pedestrianize 500 more streets, on a 4% turnout.
+
+**What this changes in the argument.** Lead with what is measured here and what people can see: a park within a
+ten-minute walk for 99 in 100, a tree every ten feet of street, 0.31 acres of orchard and park a household. Use the
+wellbeing literature for safety as a feeling (Philadelphia) and for children with care. Don't use forest-bathing
+physiology. Say plainly that green raises land prices, and that this plan holds the land in common for that reason.
 
 ## Data
 

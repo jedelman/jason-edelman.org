@@ -56,7 +56,11 @@ third layout beside the other two. Three more rules, on top of rules 1 to 7 at f
    park squares move to the nearest built square. data/scripts/park_clusters.py tries the other groupings.
 10. Every street is planted (Jason, 12-11: "Let's add it"; "we're commoning the city"). A street is 20 m wide every
    100 m (STREET_SHARE of a built square). PLANTED of it is trees and planting, in common, and the rest stays hard for
-   buses, bikes, deliveries and fire engines. PLANTED is a range until it is set against a built example.
+   buses, bikes, deliveries and fire engines. The low end of PLANTED is the built example: Barcelona's four green
+   axes, on the Eixample's 20 m streets, plant 12% of the street on average, with 1,512 trees on 4.8 km of axis
+   (STREET_TREES_KM; Ajuntament de Barcelona, Superilla Barcelona, presentation of 14.09.2022: "carrers amb una mitja
+   del 12%", "Arbres proposta: 1.512", "4 EIXOS VERDS (4,8 km d'Eix Verd)"). The high end, a third, is ours and has no
+   built example behind it.
 The park rule is switched on with park_share; at 0 the transform is rules 1 to 7 exactly.
 
 Five variants (the dry line on NOAA's Intermediate and High
@@ -100,7 +104,9 @@ MILE_R_CELLS = 7.55                                                    # Alexand
 PARK_SHARE = 0.2                                                       # rule 8: a fifth of the city's ground is park
 FLOORS_5 = 5                                                           # so FLOORS_K / (1 - PARK_SHARE) a built square
 PARK_TILE_KM = 1.0                                                     # rule 9: each kilometre square gives up its own low ground
-PLANTED = (1 / 3, 1 / 2)                                               # rule 10: share of a street that is planted (a range for now)
+PLANTED = (0.12, 1 / 3)                                                # rule 10: share of a street planted: Barcelona's green axes as built; ours
+STREET_TREES_KM = 1512 / 4.8                                           # rule 10: street trees a km, Barcelona's four green axes (315)
+STREET_M = 20.0                                                        # a street's width, as the Eixample's
 ROOM_M2, USABLE, BLOCK_SHARE = 40.0, 0.85, 0.64                        # the massing: rooms a person, rooms per floor area, blocks per square
 STREET_SHARE = round(1 - BLOCK_SHARE, 2)                               # a 20 m street every 100 m
 CLASSES = A.CLASSES + ["given back", "marsh"]                          # given back: dry ground, oak and pecan
@@ -441,8 +447,12 @@ def ground_a_resident(info, floors, park_share):
     built = city * (1 - park_share)
     under = ROOM_M2 / USABLE / floors
     street = built * STREET_SHARE
+    street_km = info["n_cells"] * (1 - park_share) * 1e4 * STREET_SHARE / STREET_M / 1000    # street area over its width
     return dict(city=round(city, 1), park=round(city * park_share, 1), street=round(street, 1),
                 street_planted=[round(street * q, 1) for q in PLANTED],
+                street_km=round(street_km), street_trees=round(street_km * STREET_TREES_KM),
+                residents_a_street_tree=round(info["movers"] / (street_km * STREET_TREES_KM), 1),
+                metres_of_street_a_tree=round(1000 / STREET_TREES_KM, 1),
                 open_inside_blocks=round(built * BLOCK_SHARE - under, 1), under_buildings=round(under, 1),
                 block_cover=round(under / (built * BLOCK_SHARE), 3))
 
