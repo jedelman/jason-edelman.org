@@ -1,0 +1,1833 @@
+# Upcycle the Suburbs
+
+Jason, 2026-12-02: "getting econometrics on turning subdevelopments into high density walkable neighborhoods. Ghent
+streets was a warmup." It grew out of the Hampton Roads transit model's finding, in his words: "Shorter trips not
+faster transit."
+
+Served at `/upcycle-suburbs/` as one sub-site (Jason, 2026-12-07: "All these artifacts, all these studies - one
+project. "Upcycle the suburbs". Unsprawl is the capstone. Let's get em all on jason-edelman-org as a sub site.").
+`index.html` is the front door; each study is a folder beside it. `scripts/build.mjs` copies this folder but not
+`data/`, `research/` or this README, so the pipeline and the notes stay in the repo and off the site.
+`walkgraph.py` builds the walk graph all the studies share; `city/` puts them together.
+
+## The direction (Jason, 2026-12-03)
+
+"It's _mostly_ about shops and jobs. When I say "dense" I'm referring to Jane Jacobs' "dense mixture of uses" not
+just to housing density. We should ask about what proportion of the tax bill streets cost compared to other items -
+schools, police, fire, libraries. And Marohn - the guy who advanced the linear street feet argument - makes the
+argument from utilities upkeep per linear street foot, not just road surface. Tax base and housing matter because
+they affect equity, but keep in mind this is a qualitative as well as a quantitative argument."
+
+Jason, 2026-12-03, later: "I think this has to do with geometry - with the connectome of each neighborhood. Compare
+downtown and Ghent with the area around Military Circle, particularly looking at transects where you're walking along
+high speed roads. What's your frontage frequency, what's the walking speed rate of change on your viewsheds, and
+what's your shop variety and job choice like? There are a lot of concrete deserts in Norfolk - people generally don't
+walk or even bike by choice unless they're downtown or in East Beach. That's not even getting into the Chesapeake
+Boulevard corridor. We need to consider compounding measures at human scale and connect them to the infrastructure
+choices we're making . We should also be looking at historical capex at the city - I know that's in the budget data
+but not always tagged by neighborhood"
+
+Jason, 2026-12-03, third: "For the qualitative, we can use behavioral indicators as a proxy. If there are any mobility
+datasets that show walk preference that would be a strong correlator. For study, let's keep pushing the connectome;
+I'd like to show the contrast or symmetry between physical and behavioral topologies"
+
+## Study 1: what's a walk away (Norfolk, draft)
+
+Every home in Norfolk, the walk along its streets to the nearest cluster of shops, the jobs within a half-mile walk,
+Jacobs's four conditions, the tax bill by function, the sewer mains per home, and value per acre, by civic league,
+grouped by the median year built of each league's single-family houses. Page: `study-1/index.html` (reads
+`leagues.json`, `mixture.json` and four map rasters).
+
+| Era | Homes | Median walk to shops | Within ¼-mile walk | Jobs within ½-mile walk | Sewer main per home | Value per acre |
+|---|---|---|---|---|---|---|
+| before 1930 | 12,943 | 983 ft | 67% | 1,426 | 29 ft | $2.44M |
+| 1946–70 | 51,891 | 1,877 ft | 33% | 164 | 41 ft | $1.26M |
+
+- **Shops.** Postwar homes walk about twice as far to shops, and the gap holds within rings of distance from downtown
+  (0–2 mi: 932 vs 2,321 ft; 2–3 mi: 1,228 vs 1,941 ft). It holds with 1, 5 or 20 shop jobs as the cluster threshold.
+- **Jobs.** At 2–3 miles out, jobs within a half-mile walk are about equal (543 vs 597): the jobs gap is mostly
+  location; the shops gap is form.
+- **Jacobs's conditions.** Postwar leagues are last or next to last on all four (jobs per 100 residents 23 vs 75;
+  intersections per sq mi 148 vs 237; middle half of building years 12 vs 42 years; residents and jobs per acre 10.7
+  vs 21.4). The walk bends about the same (1.69 vs 1.64 times the straight line); 68% of postwar parcel land is
+  zoned single-family against 45%.
+- **Tax bill.** Of each dollar Norfolk raises itself ($726.9M, FY2026), schools take ~26¢, police 11¢, fire 9¢,
+  streets ~1.9¢, libraries 1.6¢. Virginia pays street upkeep per lane-mile ($34.6M, 97% of street operating). The
+  city keeps 2,186 lane-miles, says asphalt lasts 8–12 years and costs $120,000 a lane-mile to resurface, and aims
+  for 50 lane-miles a year (35 in FY2024): a 44-year cycle; the asphalt's life would take $22–33M a year against $6M.
+- **Pipes.** 41 vs 29 ft of city sewer main per home; at HRSD's 2013 unit costs, $10,974 vs $8,373 per home. Rates,
+  not taxes, pay for it. Marohn's ratio (taxable value per dollar of public works, here only sewer mains plus one
+  resurfacing, so a floor): $27 vs $19, against his "Somewhere between 20:1 and 40:1".
+- **Equity.** About 9% of households in both have no car; 63% of postwar ones live beyond a quarter-mile walk of
+  shops, against 29%, and there are four times as many.
+- It's a cross-section: era stands in for form and also carries location, house size and Norfolk's history of who
+  could buy where. It counts what's near, not who walks it: the qualitative side isn't here yet.
+
+## Study 2: the walk itself (Norfolk, draft)
+
+Eight walks, measured every five feet at 1.4 m/s: Granby Street (downtown), Colley Avenue and 21st Street (Ghent),
+Pleasant Avenue (East Beach), Brambleton Avenue, and North Military Highway, Virginia Beach Boulevard and Chesapeake
+Boulevard. What fronts each side (curb, sidewalk, parcels, parking, curb cuts, building faces), what the eye gets
+(sight lines against building footprints), what's within a ten-minute walk, pedestrian crashes, the network's reach
+and loops by neighborhood, and the city's street capital FY2010–FY2027. Page: `study-2/index.html` (reads
+`transects.json` and `study2.json`).
+
+| Per minute on foot | Granby | Colley | Pleasant | N Military Hwy | VB Blvd |
+|---|---|---|---|---|---|
+| Posted speed, curb to curb | 17 mph, 34 ft | 25, 68 | 24, 35 | 45, 149 | 39, 111 |
+| Buildings at the sidewalk | 2.4 | 1.7 | 2.4 | 0.2 | 0.5 |
+| Seconds beside parking | 5 | 13 | 7 | 46 | 44 |
+| Seconds without a sidewalk | 1 | 3 | 8 | 16 | 25 |
+| Seconds between new buildings in view | 7.6 | 4.0 | 2.8 | 14.6 | 10.4 |
+
+- **Military Circle isn't empty.** Within ten minutes of a point on North Military Highway: 931 retail and food jobs
+  and 63 storefronts opened since 2019, more than on Colley (692, 40), fewer than 21st Street or Granby. The
+  difference is the walk.
+- **Deaths.** Seven pedestrians killed within 100 ft of that mile, 2016–2025; five on the 500 block, mid-block, four
+  of them between 9 p.m. and 1:30 a.m. No other walk had more than one. Crashes per mile aren't risk per walker.
+- **Connectome.** Reach (parcels reachable in ten minutes on streets ÷ within the same circle) is 63% for leagues built
+  before 1930, 52% for 1946–70; Military Circle 46%. Meshedness 0.22 vs 0.15.
+- **Capital.** $293.8M of general capital on streets FY2010–FY2027; walking and biking $37.3M (13%). 77% is in
+  citywide programs the plans don't place. The strip roads appear only for a bridge repair (Military over VB Blvd)
+  and drainage (Chesapeake, excluded as not streets).
+- Data flaws found: the crash file's yes/no flags read "Yes" for nearly every crash from mid-2024 (injury and death
+  counts used instead); the city's sidewalk line layer is missing most of downtown Granby (the polygon layer is
+  used); driveway polygons are house driveways only (OpenStreetMap service roads added for commercial entrances).
+
+## Study 3: two maps of Norfolk (draft)
+
+The network read twice, tract by tract. As built: reach, the streets most walks would use (walk-scale betweenness,
+paths up to 840 m, the top tenth by length) and whether they're posted 35 mph or more, and how much of straight-line
+nearness to jobs the streets keep. As used: walking to work by choice (ACS B08141: walkers from households with a
+car), LODES home-to-work flows walked block to block, pedestrian crashes, and 3.4 million Lime scooter and e-bike trips
+of a mile or less, by start tract, per resident. Page: `study-3/index.html` (reads `topology.json` and
+`walkflows.json`).
+
+| Era | The streets keep | Busiest walking streets fast | Jobs within a 20-min walk | Walk to work by choice | Short scooter trips a year per 100 residents |
+|---|---|---|---|---|---|
+| before 1930 | 65% | 4% | 6.4% (6.2%) | 6.6% (4.7%) | 426 (298) |
+| 1946–70 | 50% | 25% | 1.7% (1.7%) | 1.7% (1.4%) | 92 (42) |
+
+In brackets: without the five tracts beside Old Dominion and Norfolk State.
+
+- **Symmetry.** Spearman across 77 tracts: reach against walking to work by choice 0.22, against short scooter trips
+  per resident 0.51; jobs within a walk against them 0.29 and 0.60; fast share of the busiest walking streets
+  against choice walking −0.31. All walking to work and scooter trips agree at 0.50. The streets line up best with
+  the behavior counted most fully; scooter placement and riders-aren't-walkers keep that a suggestion.
+- **Funnel.** Fast streets are 11% of the walk network and 15% of its busiest tenth, and carry 34% of pedestrian
+  crashes (0.26 a mile a year against 0.06) and 31 of 59 deaths. The tract holding the Military Circle, Janaf and Lake
+  Taylor civic leagues: 62% of its busiest walking streets are fast.
+- **Nearness kept.** 5.0% of residents' jobs are within 20 minutes as the crow flies, 2.9% on streets (59% kept).
+  Hubs: Ghent with the medical center keeps 74%, downtown 64%, the Military Circle tract 22% (28 of 130).
+- **Exceptions.** Downtown: 16% of residents' jobs a walk away, 4.6% walk (±3.9 points). Highland Park: 289 choice
+  walkers (±166) against 82 residents with a recorded job within a walk (students working for their university are
+  generally outside unemployment insurance, so outside LODES; Virginia's rule not checked). Berkley: the third-most
+  short scooter trips per resident, 97% within the tract, and no choice walkers. East Beach is invisible to both the
+  commute census and the scooters.
+- **Where the walkers go** (CTPP 2017–2021, B303202, workers in households). Of 2,814 who walk to work from Norfolk
+  households, 42% work in their own tract, 33% in a tract next door, 20% farther in Norfolk, 5% in another city. The
+  barrier test: of commuters to the tract next door, the share who walk, by what runs along at least half the border
+  (within 100 ft): slower street 19.7% (90% interval 10.2–28.9%), no street 7.2%, fast street 9.9% (3.0–14.7%),
+  interstate 4.4%. Inconclusive: a few routes carry most walkers and the intervals overlap. At 0.75–1.5 mi it's 24.3%
+  against 3.5%; without the five university tracts, 10.5% against 3.5%, overlapping again. What it shows: walks cross
+  barriers when the job is close (Ghent to downtown, 140 of 250 ±101, no street along the border; West Ghent to
+  Ghent, 60 of 165 ±47, across the Midtown Tunnel's approach). Telling road from place needs counts at crossings.
+- **The Navy.** B302103 counts 11,473 walkers from Norfolk tracts, all workers; 7,405 of them live and work in the
+  naval station's tract (barracks). The household tables leave them out, so every Study 3 walking figure does too.
+- Behavioral data inventory (checked 2026-12-03, on the page): HRT stop boardings and VDOT counter files need a
+  request; Strava Metro is licensed to agencies only.
+
+## Study 4: the connectedness of human spaces (draft)
+
+The ground between the buildings, measured the way it's felt (Jason: "the connectedness of human spaces I think is
+the question"), then what each home is turned toward, priced (his "exposure in the winemaking sense"). Page:
+`study-4/index.html` (reads `spaces.json`, `exposure.json`, `rooms-*.png`).
+
+- **Puddles or a sea.** Parking lots, gaps of 10 ft or less closed, in the 101 civic leagues of 50+ acres. Ghent
+  Neighborhood League has 10.5% of its ground in parking, Military Circle 50.6%; buildings cover 24.9% and 20.3%. The
+  lot a parked car sits in (area-weighted mean lot): 1.3 acres against 19.9. Military Circle's largest lot (34.8
+  acres) is about every lot in Ghent put together (35.5). Share and lot size rank together (Spearman 0.58), and not in
+  step.
+- **Rooms** (isovists: rays every degree to 300 ft from open ground on a 10-ft grid, footprints as walls, water
+  excluded; enclosed when half the view meets a building within 100 ft; rooms join at 8 neighbours). Ghent: 44% of open
+  ground enclosed, largest room 57.5 acres, 705 parcels facing into it. Military Circle: 6%, 0.9 acre, 3 parcels. From
+  a parking space to the nearest building, median 36 ft against 103. The contrast holds at 75/100/150 ft and
+  40/50/60%; Ghent's largest room swings widely (it sits near where its rooms join up).
+- **Variety** (effective number of faces within 100 ft at enclosed spots, Hill order 1). By parcel: Ghent 3.2,
+  Wards Corner 3.1, Military Circle 1.0. By decade, Wards Corner drops to Military Circle's 1.0. Jason's eye puts Wards
+  Corner's neighbourhoods with Ghent, so age isn't the felt measure. Gating rooms on variety fragments them: weight,
+  don't gate.
+- **Wards Corner has both** (4,000-ft windows on three corners; streets take their nearest frontage's zoning). Around
+  all three corners the houses are rooms (residential ground 72% enclosed near Ghent's, 45% near Wards Corner's, 54%
+  near Military Circle's, which is Poplar Hall). The shops part: commercial ground 33% enclosed near Ghent's corner, 8%
+  near both Wards Corner's and Military Circle's. By civic league, Wards Corner's residential ground is 49% enclosed
+  with 3.1 parcels' faces; Ghent's 58% and 3.6.
+- **Terrain and exposure** (single-family sales since 2020, n = 15,175, of which 15,128 have a front to face; within
+  civic leagues; 90% intervals from resampling leagues). Per doubling of distance, citywide: water about −5%, fast
+  road about +3%. Facing (front = toward the addressed street): fronting a fast road −8.6% [−11.6, −5.8]; backing onto
+  water within 400 ft +6.7% [+3.5, +9.6], facing it +1.4% [−0.6, +3.5]. The signed exposure sum (six sources, in front
+  and behind) gets the directions right but predicts no better than two distances: out of sample, within leagues,
+  74.0% → 74.3–74.4%; across leagues, distance 61.3%, exposure 60.5%, house alone 59.0%. The neighbourhood itself is
+  the big step.
+- **Three corners.** Ghent's corner is a peak (shops $2.5M/acre near it), Military Circle's a pit ($1.0M at the
+  corner, $1.5M 2,000–3,000 ft out), Wards Corner between. Within 2,000 ft of Granby and Little Creek no home is
+  assessed at $600k+; 4,000–8,000 ft out, 6–8% are.
+- **In three dimensions** (`study-4/rooms-3d.html`, reads `rooms3d-*.json` and `rooms3d-*-5ft.png`/`-10ft.png`; Jason:
+  "Similar to Descent 2's 3d wireframe maps ... wireframe+color to get a sense of how the topology is human or not").
+  The footprints raised to their LiDAR roofs (USGS 3DEP, VA_HamptonRoads_B23, flown 19 and 25 February 2024, the trees bare; 18 tiles), as a wireframe coloured
+  by the room each wall makes, with a stand-in-it view and the isovist drawn around you. The survey classifies only
+  ground, water and noise, so the footprints split roofs from trees: a roof is the median of each cell's highest
+  return, less the ground, with cells under a crown left out (half or more of their high returns are ones a pulse went
+  on past; a bare roof's median is 0%, a crown's 93%). A footprint wholly under a crown takes the median of standing
+  buildings measured within 300 ft (106, 108 and 26 of them), drawn violet. A crown is a cell outside the footprints
+  with 8+ returns 8 ft or more over the ground.
+  Buildings walling rooms: median 25 ft around Ghent's corner, 18 around Wards Corner's, 17 around Military Circle's.
+  From open ground at eye height (5.5 ft, 120 rays to 300 ft): in a room, wall tops rise 17°, 13°, 12°; out of a
+  room 5°, 0°, 0° (more than half the view meets no wall within 300 ft). Sky view factor past the walls in a room
+  81%, 85%, 85%; with every crown counted solid, as in leaf, 46%, 35%, 66%. Wards Corner's rooms have walls nearer Military
+  Circle's and the most canopy of the three. (Before cells under a crown were left out, oaks over its houses read as
+  roofs and put its walls with Ghent's.) The windows' largest rooms are the window's, not the league's: at Military
+  Circle that's 11.3 acres of Poplar Hall's houses.
+- **What the laser saw** (`study-4/surfaces.html`, reads `surfaces.json` and `surfaces-*-intensity.png`/`-classes.png`;
+  Jason: "I'm wondering if we can infer surface from it - asphalt vs grass vs pavement vs roof"). The LiDAR's
+  intensity (single returns, the sensor's recorded value, not a calibrated reflectance) against the city's own layers
+  (Road, Sidewalk, Driveway, Parking, Buildings, the rest of each parcel as yard), in 2½-ft cells over all 20 tiles.
+  Asphalt against the rest is clear: a sidewalk cell reads brighter than a road cell 95% of the time, a yard cell
+  96%; roads against parking lots 53%. Concrete against grass is rough: 83%. Two cuts (43,800 and
+  49,600) sort road cells 88% asphalt, sidewalks 80% concrete, yards 72% grass. A map from the LiDAR alone (crowns
+  and roofs by height and returns, ground by intensity) calls footprints roofs 91–96% of the time. Paved share of the
+  ground the laser reached: Military Circle 87%, Ghent 78%, Wards Corner 64%. Main roads (class 2) read darker
+  than residential streets (class 3) at all three corners, a reading on paving age the city's open data can't check.
+  Flight lines agree (r 0.79–0.98) and scan angle barely matters, so no correction is applied. Winter flight; the
+  labels are uses, not materials.
+- **A second witness: the summer photograph** (same page, `surfaces-*-photo.jpg`/`-both.png`; Jason: "I'll get USDA's
+  NAIP for you", with its image service). USDA NAIP, flown 20 June 2025 at 30 cm, red, green, blue and near-infrared,
+  averaged to the same 2½-ft cells; it sat 2½ ft south and 2½ ft east of the city's map in all three windows and is
+  shifted back. Open ground only (10 ft from any crown: the summer photo sees leaves). Out of sample (fitted on two
+  windows, scored on the third), concrete against grass goes from 72–80% by intensity to 83–91% with the photo; NDVI
+  also tells asphalt from concrete (inside parking lots, away from grass, 88–93% agreement with the laser's split),
+  the photo's plain brightness doesn't (65–67%). The two agree on grass or not for 91–92% of open ground; where they
+  agree the city's map matches 91–99%, where they disagree it's a coin toss (edges; the tennis courts' green paint).
+  Open yards on house lots are grass to both (82–93%); the yards that aren't are on vacant, commercial and industrial
+  land (Ghent window: 62% of open yard on vacant parcels, 47% on commercial and industrial), which a sample of the
+  photo shows as gravel and dirt storage yards, car lots and unmapped parking. 38% of Wards Corner's sidewalk cells
+  read as grass to both: drawn over the planting strip, a sample shows. The laser's bright/darker roof split holds
+  up in the photo (91–95%). Gravel and bare dirt fall in with concrete on both maps.
+- Fixed 2026-12-04, against the exploratory runs: water inside civic-league lines had been counted as open ground.
+  Colonial Place's enclosure goes from 39% to 57%; Ghent's largest room holds.
+
+## The rest of the city: what the four add up to (draft)
+
+Jason, 2026-12-06: "can we put all this research together? What conclusions can we draw for the rest of the city?"
+Page: `city/index.html` (reads `city.json`). The claim: a walk needs streets that connect, shops at the end of them,
+and rooms rather than seas between; the studies each found one missing somewhere, and across the city they come
+apart.
+
+- **Two scores per civic league** (91 with 200+ homes and a street network): connected streets (intersections per sq
+  mi, reach, meshedness, minus dead-end share) and shops within a walk (walk to shops, share within a quarter-mile,
+  jobs within a half-mile), each the mean of rank scores, so zero is the middle league, not a grade. Within each
+  score the measures agree (Spearman 0.40, 0.66); the two scores, 0.25. Parking rides with shops (0.64), not streets
+  (0.04). Value per acre with streets 0.44, shops 0.40 (tax-exempt public housing out).
+
+| Kind | Leagues | Homes | Walk to shops | Within ¼ mile | Reach | Intersections/sq mi | Zoned single-family | Value/acre |
+|---|---|---|---|---|---|---|---|---|
+| both | 28 | 31,057 | 1,202 ft | 60% | 62% | 225 | 46% | $1.42M |
+| streets, no shops | 19 | 22,361 | 2,458 ft | 19% | 57% | 227 | 77% | $1.01M |
+| shops, few streets | 19 | 19,306 | 1,230 ft | 59% | 44% | 129 | 54% | $0.92M |
+| neither | 25 | 15,241 | 2,909 ft | 13% | 39% | 120 | 78% | $0.82M |
+
+- **Era doesn't sort them.** Of 53 leagues built 1946–70: 9 both, 10 streets only, 14 shops only, 20 neither; 3 of
+  10 pre-1930 leagues lack at least one half. Wards Corner's league is "both" by a hair (shops score 0.01).
+- **Repairs, as readings:** streets without shops point to permission (corner shops by right; the shape of the Ghent
+  Streets argument, Jason's call whether it carries); shops without streets to connections; neither to both.
+- **Behaviour** (Study 3's 77 tracts, rank partial correlations): jobs within a walk with reach held fixed 0.22
+  (walking to work by choice, at the edge of chance) and 0.48 (scooter trips of a mile or less); reach with jobs held
+  fixed 0.10 and 0.33. Shops are the stronger lever; streets add most to the shortest trips.
+- **48 commercial nodes**: blocks with 5+ retail and food jobs linked within 660 ft (centre to centre), groups of 100+
+  shop jobs; ground = the census blocks (TIGERweb outlines) plus 330 ft, less water. They hold 16,271 of the city's
+  22,015 retail and food jobs. 31 of 48 enclose under 15% of their commercial ground (Ghent's corner 31%, downtown 29%,
+  Wards Corner's node 7%, Military Circle's 4%), hold 55% of the nodes' shop jobs, and are the nearest shops within a
+  ten-minute walk for 18,647 homes. Fast-street share against commercial enclosure: −0.70; median fast share 40% in
+  those 31 against 14%. Ten pedestrians killed 2016–2025 on the overlapping ground of three North Military Highway
+  nodes by Military Circle (counted once); no other node more than two. 44% of homes are within a ten-minute walk of a
+  node starting from any corner on the blocks' edges, 33% starting from block centres.
+- First pass used 660-ft circles round block centres for a node's ground: superblocks (Janaf, the malls) lost their
+  arterial edges and read 0% fast. Replaced with block outlines (`fetch_blocks.py`).
+- Limits: cross-section; relative scores; LODES places jobs at the reporting establishment; the planimetric parking
+  layer misses gravel and unmapped lots; crash counts aren't risk.
+
+## What permission would buy (draft)
+
+Jason, 2026-12-06: "Can we quantify the effect of restrictive zoning? How many more shops would open if they were
+allowed to? What would the impact in rent and spending look like?" Page: `permission/index.html` (reads
+`permission.json`). Every number is marked measured, modelled or borrowed. The claim: shops on the corners of the 19
+streets-no-shops leagues (22,361 homes) would put most of them within a five-minute walk of one; the effect on rents
+and values is small, and Norfolk's own sales can't tell it from zero.
+
+- **Measured, who lives there:** median household income $72,500 in the 19 leagues against $68,654 in the 28 "both"
+  leagues (ACS 2019–2023 block groups); 4.3 homes per land acre against 5.9; 258 homes within a five-minute walk of
+  the median home against 406; one small shop (assessor classes 418, 420, 428–431, 439, 440) per 324 homes against
+  one per 104. Money isn't what's missing; neighbours close by and shops are.
+- **Measured, the shops that are left:** 673 small shops citywide, 477 of them 150 ft or more from a fast road; 15 on
+  SF-/MF- lots (6 SF-T, 9 MF-NS), 12 built before 1960, 5 in Fairmount Park, 4 in the 19 leagues; median 2,324 sq ft.
+- **Measured, the price of a short walk** (Study 4's 15,175 sales, within league, fast-road distance held fixed, 90%
+  league-bootstrap intervals), walk to the nearest small shop off a fast road against 2,640 ft or more: under 300 ft
+  −4.5% [−9.2, +1.7]; 300–660 ft +1.0% [−2.6, +4.5]; 660–1,320 ft +2.0% [−0.3, +4.8]; 1,320–2,640 ft +0.2%. A hump,
+  the shape Matthews (2007) found in Seattle's gridded neighbourhoods, and none of it clear of zero. Against Study 1's
+  clusters (mostly on fast roads) every band reads lower; 300–660 ft −3.0% [−5.2, −0.3].
+- **Modelled, siting:** greedy over 1,297 qualifying corners (3+ ways, in the 19 leagues, 150 ft+ from a fast road),
+  each the one bringing the most homes newly within 1,320 ft of any shop: 10 shops 3,909 homes, 25 8,046, 75 15,202
+  (14,162 in the leagues, of 15,356 there now beyond five minutes); saturates at 120 shops; 253 homes in the leagues
+  have no qualifying corner within reach. Best case.
+- **Modelled, values, rents, tax** (every residential parcel's band moved, all 200 draws): 25 shops, 7,148 parcels
+  ($2.73B) move band, value +$21.8M [−18.0, +69.0] (+0.8%), tax +$268k a year [−221k, +849k]; 5,396 renter households,
+  +$14 a month [−3, +35] if rents follow values. 75 shops: +$41.9M [−22.8, +124.6], +$1.52M a year in rent across
+  8,570 renter households, +$15 a month each. At 3% (about the middle of the before-and-after studies), 25 shops would
+  be ~$82M in value and ~$38 a month per renter household.
+- **Modelled, the ceiling:** at the "both" leagues' rate per home the 19 would have 216 small shops (69 now); scaled
+  for thinner walksheds, 137. Off fast roads only, 75–135 more. Roughly 70–150 more in the long run. Gibbs's rule
+  (800–1,000 households per corner store, no data given) says 22–27.
+- **Borrowed, uptake:** DC's 2016 corner-store rules: ~6,237 eligible addresses, 7 applied in ten years, 5 of the 6
+  approved already had a grocery, "essentially zero" new stores (Blais 2026). Spokane's 2012 pilot: none reviewed by
+  2017. NYC dropped its 2024 proposal; Seattle (Dec 2025) and Toronto are too new. Nobody publishes uptake per lot.
+- **Modelled from borrowed, spending:** 21,899 households × BLS CE 2025 South means = ~$160M a year on what a corner
+  shop sells, ~$79M eating out. The metro's mean convenience store sold $1.40M (2022 Economic Census): 25 would need
+  22% of that pool, 75 would need 65%. Entry studies (supercenters, dollar stores) find diversion within 1–2 miles and
+  no rise in total household spending: mostly a move, not new money. Norfolk's asking retail rent ($14.75/sq ft NNN,
+  Q3 2026) puts the median surviving shop at ~$34,000 a year.
+- Sources and grades: `research/permission-sources.md` (compiled by a research agent; the uptake, price, diversion
+  and benchmark figures used on the page were re-checked against their pages or files).
+- Limits: cross-section; SF sales applied to all residential parcels; rents following values is an assumption;
+  siting is a best case; buildings, not storefronts; regional spending means; borrowed price studies are of big
+  stores elsewhere.
+
+## Drive less, walk more (draft)
+
+Jason, 2026-12-06: "Norfolk doesn't have the data but we can do city level comps! Can we link this to the IPCC's
+climate goals? Maybe households spend the same but they drive less and walk more". Page: `climate/index.html` (reads
+`climate.json`). Every number is marked measured, modelled or borrowed. The claim: where more people live near a
+shop, households shop as often and walk more of it; for the homes Norfolk's corner shops would reach, that's more
+walking and a little less driving, well under 1% of the 2030 cut on the IPCC's 1.5 °C pathways. Since 12-07 it
+leads with the car: a car fewer is about 6,100 miles, and the shops don't shed it (`cars/`, below).
+
+- **Measured, distance decides** (2017 NHTS, 55,169 visits to buy goods in the 52 metros of 1M+): walked under 1/4 mi
+  66%, 1/4–1/2 35%, 1/2–1 15%, 1–2 2.5%, past 2 almost none. Meals 80%, 53%, 24%, 4%. Only 7% of goods visits are
+  under 1/4 mi; 55% are over 2 mi.
+- **Measured, near a shop per metro** (LODES 2017): share of resident workers within 1,100 ft straight line of a block
+  with 5+ retail or food jobs. That pair reproduces Norfolk city's walk-graph share (50.4% of homes within 1,320 ft
+  of a shop, now written by `analyze_permission.py` as `homes_within_5min_now`). Range 25% (Birmingham) to 70% (New
+  York); Virginia Beach–Norfolk 43%.
+- **Modelled, across 52 metros** (OLS, 1,000 metro resamples, 90%), per ten points of residents near a shop with the
+  block-group density control: walked shop visits per household +11 [2, 20], driven −20 [−39, +4], all visits −6
+  [−24, +15], walk share +2.9 points. Without the control +15 and −14. Same visits, more walked, fewer driven: the
+  guess holds in direction. Near-shop share and density correlate 0.87. All miles driven: −865 [−1,840, +146] per ten
+  points, mostly commuting and density, not shopping.
+- **Measured, Norfolk's metro against the line:** 190 households sampled; 4.0 walked shop visits per household a year
+  against 32.9 predicted (ratio 0.12 [0.003, 0.28]); walks 1.0% of shop visits [0, 2.5%], third-lowest of 52; drives
+  25,262 miles a household [21,746, 28,929], third-highest.
+- **Why so little? The suspects** (`analyze_norfolk_walk.py`; Jason, 12-06: "why does Norfolk walk so little? There's a
+  hidden variable here (I think it's petromasculinity, look it up, great paper)"):
+  - The sample: the 1.0% is 12 walked shop trips by 4 of 190 households (8 by one couple, every walker 57–68).
+    Unweighted, 6.1%, rank 35 of 52.
+  - Pooled logit over 53,315 shop trips. Norfolk's odds of walking are 0.09 alone, 0.14 at the same trip length and
+    0.27 with density at both ends. With the household held (income, cars per driver, carless, renting, age, sex,
+    summer) they are 0.43 [90% 0.13, 1.39]: not separable.
+  - Distance: 5.0% of its shop trips are within half a mile, rank 4 (median 13.5%). Fit on the other 51 metros, the
+    line predicts it at 8.2%; with that share added, 3.1% (but the share is partly a choice too).
+  - Adults' past-week walks: 5.8, rank 39 (median 5.1); any walk not for exercise: 35%, rank 5 (median 43%).
+  - Petro-masculinity (Daggett 2018, a theory of politics and identity with no travel claim), by proxy:
+    - pickups are 13.9% of household vehicles, rank 35 (median 11.9%; top San Antonio 20.7%);
+    - a pickup household has odds 0.68 [0.48, 0.97] everywhere, which leaves Norfolk's at 0.41;
+    - pickup × male 1.07 (p 0.82);
+    - Norfolk's men walk no less than its women (6 and 6 walked trips; Norfolk × male goes the other way, on four
+      households).
+  - Summer: 1.07 (p 0.61). The hotter Gulf metros walk more.
+  - Barriers cited (asked of some): no sidewalks 57%, rank 16; traffic or crossings 61%, rank 14.
+  - The military, untestable: 5.9% of adults 16+ in the armed forces (ACS 2019–23, B23025), the most of 51; San Diego
+    is next at 3.3% and walks 11%; the survey doesn't ask.
+  - Of the 190 households, 56 are in Currituck and Gates, NC (50 from NC's add-on sample).
+- **Concentration** (Jason, 12-07: "I think it's a question of concentration"). Three readings, each added to the line
+  (near a shop + homes' mean log density, 51 metros, HC1):
+  - **Shops.** Overall, not concentrated: 63% of its shop jobs are in blocks of 100+, against a median of 66%, and that
+    barely predicts walking (p 0.19). Near home, they are concentrated. 43% of residents live within five minutes of a
+    5+ shop-job block but only 23% of a small one (5–19 jobs); the 20% with only bigger blocks in reach is rank 50 of
+    52. Small-near predicts walking (p 0.001, R² 0.47 → 0.59), and with it the any-shop share turns negative. Norfolk
+    predicted 8.2% → 4.9%.
+  - **Homes** (ACS 2019–23 B25001 over the 2023 tract gazetteer's land area; Hartford missing, CT planning regions):
+    6.0% of homes are in tracts of 4,000+/sq mi (median 9.3%, rank 20 of 51). It has the median share at 2,000+
+    (34.8%), but only 17% of that reaches 4,000 (median 27%, rank 13). Predicts walking (p 0.005, R² 0.58; the
+    near-shop share drops out). Norfolk predicted 5.8%.
+  - **Walking.** The top tenth of adults make 76% of walks that aren't exercise, the most of 52 (median 61%), but the
+    90% range is 60–82% and unweighted it's 66%, rank 41.
+- **The military as a place** (Jason, 12-07: "one armed forces member can change the mood of the whole bar. Two can take
+  over", then "That's the concentration angle. Think like alcohol"). A mood works on a room, so this is tested by
+  tract, not by person.
+  - Sample: 29,533 tracts in the 52 metros with 100+ commuters and another tract within 1 mi (ACS 2019–23); tracts
+    over 20% armed forces dropped as bases.
+  - Outcome: walked to work, of commuters (B08301). Exposure: the armed share of adults in the other tracts within the
+    circle.
+  - Controls: own armed share, log homes/sq mi, log income (B19013), metro fixed effects; standard errors clustered by
+    metro.
+  - **Dose curve, 3 mi**, against 4.15% under 0.1%:
+    - 0.1–1%: nothing;
+    - 1–2%: −0.90 [−1.36, −0.43];
+    - 2–3.5%: −1.32 [−1.95, −0.68];
+    - 3.5–5%, 5–10% and 10%+: nothing.
+    - The shape holds for civilian-only tracts (own ≤2% armed) and without Norfolk and San Diego. A dip, not a
+      saturation.
+  - **Dilution**, the 1–5% band against under 1%: −0.33 at 1 mi, −0.61 at 2, −0.92 at 3, −0.79 at 5, −1.02 at 8,
+    −0.80 at 12, −1.11 at 20. It doesn't dilute, so it isn't room-sized: it's a district or region, or the land.
+  - **Norfolk:** median tract 5.3% within 3 mi, none under 0.5%. It lives above the dip. San Diego's 5%+ tracts walk
+    5.8%, its most.
+  - **Fixed (12-07):** the first version scored tracts with no neighbour inside the circle as zero armed forces. That
+    made a false early step at 0.5–2% (−0.73), and it went to the page and to Jason before the dose curve exposed it.
+  - Caveats: work trips, not shop trips; bases sit on cheap land by wide roads.
+- **A test on the street: Ghent Grab and Go** (`analyze_grab_and_go.py`; Jason, 12-06: "I see the same people walking
+  and it's not many, so I do think a few of us are carrying the walks. The corner shop to test is Ghent Grab n Go").
+  Predictions written down before any count:
+  - The shop: licensed 2025-05-14 at 230 W Olney Rd; the assessor's parcel is 226 Olney Rd (class 428, convenience
+    market, built 1979, zoned D-AD, where shops are already allowed). Apartments across the street at 225 W Olney Rd
+    (class 406, built 2023), 875 ft's walk. A 7-Eleven is 715 ft's walk away.
+  - Within a 5-minute walk: 113 homes in 2020, plus the apartments. Within 10: 2,087, of them 732 in the Ghent
+    Neighborhood League and Ghent Square, all but 6 beyond five minutes.
+  - Ghent's homes: 81% within five minutes of a small shop (assessor classes), but only 22% within five of a
+    convenience store or supermarket on OpenStreetMap; 54% are five to ten minutes away, 24% farther.
+  - Survey: adults who walk other than for exercise make 10.3 such walks a week (median 7.2, rank 50 of 52), and the top
+    tenth of adults make 76% of them. Shop trips walked by length, 52 metros: 66% at ¼ mile or less, 35% at ¼–½, 15% at ½–1, 2.5% at 1–2.
+    Norfolk's metro can't be read at those lengths: 23 trips under ½ mile from 11 households; one household made 6 of
+    the 10 walked trips under ¼ mile, and one carries 65% of the weight at ¼–½.
+  - Predictions: (1) few walkers, mostly seen before; (2) rivals for Ghent's side, 5–10 minutes away: distance says
+    some walk, as a third do across the 52 metros; culture says the walkers come from the apartments and downtown and
+    hardly any from Ghent; (3) more arrivals by car than on foot.
+  - Limits: one shop, a few hours; the 7-Eleven splits the trade; no count from before it opened; drivers include
+    people passing by.
+- **Modelled with borrowed factors, the scenario** (permission study's homes newly within five minutes, × 0.979
+  households per home): central = slope × 1/1.64 for self-selection (Cao 2008), × 72% replacing a drive (Handy,
+  Clifton & Fisher 1998, Austin), × two legs of 1.0 mi: per household reached +69 walked visits [13, 120], −99 miles
+  (0.4% of its driving), 0.04 t CO₂, 18 min walking a week. Generous (slope as is, all replace a drive, 1.98 mi): +113,
+  −444 mi (1.8%), 0.18 t, 30 min. As Norfolk's metro walks now (× 0.123): +14, −20 mi, 4 min. 25 shops, 7,880
+  households: central 313 t CO₂ a year [60, 547], generous 1,401, Norfolk-walks 63; 75 shops: 591, 2,647, 119. Handy &
+  Clifton's own optimistic figure, 4.8 mi saved per resident per month, is 115–175 mi a household a year: near central.
+- **Borrowed, the yardstick:** EPA 400 g CO₂/mi; a metro household's driving ≈ 10.1 t a year. IPCC AR6 SYR Table
+  SPM.1, CO₂ from 2019: 1.5 °C −48% by 2030, −65% 2035, −99% 2050; 2 °C −22%, −37%, −73%. A corner shop is 0.8% of the
+  1.5 °C 2030 cut for a household reached (3.7% generous); 1.8% (8%) for 2 °C. WGIII SPM C.6.2 lists "targeted
+  infilling" and walking for established cities; C.8.2 says urban form "could reduce transport-related greenhouse gas
+  emissions in developed countries"; Ch 8 §8.4.2.1: low-carbon urban areas are "highly accessible to shopping". No
+  figure for a corner shop. WHO: 150 min a week of moderate activity.
+- Sources and grades: `research/climate-sources.md` (compiled by a research agent; the figures used on the page were
+  re-checked against their pages or downloaded files).
+- Limits: across metros, not households, and confounded with transit, density and age; the access measure counts
+  shop blocks bigger than a corner shop; Norfolk's metro sampled thinly (its walking is four households); one travel day annualised; the central case's
+  two factors come from single studies, neither of a corner shop opening; only shopping miles move.
+
+## A car fewer (draft)
+
+Jason, 2026-12-07, after the climate page found the corner shop worth about 99 miles a year: "Let's go full anti car
+then. That was my original goal anyway". Page: `cars/index.html` (reads `cars.json`). The climate page now leads with
+the car and links here. The claim: in Norfolk, a shop within a walk doesn't go with fewer cars; more homes to the acre
+and more jobs within reach do; a car a household can drop is worth about 6,100 miles, 2.5 t CO₂ and $6,500 a year.
+
+- **Measured, Norfolk's block groups** (ACS 2019–23 B25044; 175 of 200 with 100+ households, ≤ 4 people a home and
+  transit figures; 88,203 households, 1.61 cars each, 10.9% none). WLS by households, clustered by tract (75), on log
+  income, renting, log homes per acre, people per home. Across each measure's interquartile range:
+  - income ($47k to $86k) +0.22 cars, −10.7 points carless; renting (28% to 71%) −0.23 cars.
+  - homes per acre (3.1 to 6.1) −0.084 cars [−0.14, −0.03]; per log unit −0.122; doubling −0.085.
+  - jobs within 45 min by transit (6,276 to 41,684) −0.048 cars [−0.09, −0.004], +3.6 points carless [2.1, 5.2].
+    Jobs within a 10-min walk +3.2 points carless; with both, transit keeps 0.014 a log unit (p 0.03), the walk's
+    halves (p 0.22). Transit reach and density correlate −0.05: separate levers.
+  - shops within a walk: none of six measures (small shop 5 min, one off a fast road, convenience store or
+    supermarket 5 or 10 min, shop jobs 10 min) moves cars or carless distinguishably from zero. Convenience stores
+    and supermarkets within 5 min go with more 2+ car households (+14.5 points for all homes against none, [7, 22]);
+    31 of OSM's 62 convenience stores are 7-Elevens and Wawas.
+- **Measured, 52 metros** (2017 NHTS households): Virginia Beach–Norfolk 2.18 vehicles a household (49th of 52 from
+  lowest; middle 1.86), 3.4% none (5th-lowest; 7.3%). Drivers a household 1.97, the most of the 52 (1.70); vehicles
+  a driver 1.12, 39th (1.09). So the excess is drivers. The line on near-a-shop and density (fit without Norfolk)
+  predicts 1.81. Households (54,047): own block-group density −0.126 a log unit [−0.153, −0.099], agreeing with
+  Norfolk's −0.122; the metro's near-a-shop share −0.03 per ten points [−0.07, +0.01].
+- **Measured, the least-driven car** (vehicle file, BESTMILE, households with 2+): Norfolk's metro 6,136 mi a year
+  (median 5,684; 131 households; 62% of households have 2+); 52 metros 6,330. An average vehicle: 11,694.
+- **Borrowed, its worth:** 2.45 t CO₂ at 400 g/mi (EPA), 24% of the household's driving, 51% of the IPCC 1.5 °C 2030
+  cut for it, 62× the corner shop's central 99 mi. CEX 2025 Table 2500: $12,292 a household on vehicles (purchases
+  $5,023, fuel $2,503, other $4,765) over 1.9 vehicles = $6,470 per vehicle. AAA 2026: $12,863 a year for a new car
+  at 15,000 mi, $10,992 at 10,000, of which ownership $8,506. Per 1,000 households: density doubled 85 cars, up to
+  209 t, $550k; transit IQR 48 cars, 118 t, $311k; corner shop central 40 t.
+- Transit reach: `data/transit/access_bg.json` and `access.py`, a RAPTOR router over HRT's GTFS (winter 2026–27),
+  departures 7:30–8:20, jobs from LODES 2024 OD; see `data/transit/README.md`.
+- Limits: cross-sections, so self-selection (one controlled study in Cao, Mokhtarian & Handy 2008 still finds density
+  and transit job access associated with car ownership); density bundles parking and building type; ACS margins not
+  carried; transit is today's schedule against 2019–23 cars; the least-driven car's miles are an upper bound; doubling
+  a subdivision's homes doubles its households, so the saving is regional; parking freed not measured.
+
+## Segregation (draft, no page)
+
+Jason, 2026-12-07: "do you know about Segregation by Design and Arbitrary Lines? I'm wondering how much segregation has
+an impact, and how it compares to other metros". `data/scripts/analyze_segregation.py` → `data/output/segregation.json`.
+
+- **The books, from their publishers' pages.** Trounstine, *Segregation by Design* (Cambridge, 2018): local
+  governments "generate race and class segregation", using "their power of land use control", "to enhance the wealth
+  and resources of white property owners at the expense of people of color and the poor"; chapter 8 is "Locking in
+  Segregation through Suburban Control". Gray, *Arbitrary Lines* (Island Press, 2022): zoning forced cities "into a
+  pattern of growth that is segregated and sprawling", and its abolition is "a necessary—if not sufficient—condition".
+- **Measured, 51 metros** (ACS 2019–23 tracts in the 2013 metro counties; Hartford out, because Connecticut's tracts
+  now carry planning-region codes). Virginia Beach–Norfolk: Black–white dissimilarity 0.488, 4th-lowest (median
+  0.590); five-group Theil H 0.165, 13th (0.211); poor–rich dissimilarity 0.404, the median. Its Black share, 29%,
+  is 48th, so Black isolation is high anyway: 0.470, 37th (0.354). 29% of its H lies between its cities and counties,
+  42nd (0.217); in Virginia counties are mostly cities, so this compares fairly only with Richmond (26%) and parts of
+  Washington (43%).
+- **Measured, Hampton Roads city by city.** Black–white dissimilarity inside Norfolk is 0.525, more than the metro's
+  0.488 and the most of the seven cities with 15+ tracts (Portsmouth 0.500, Virginia Beach 0.411, Hampton 0.380). If every tract
+  matched its own city, the metro's would still be 0.302. Households at $100k+: Virginia Beach 45%, Chesapeake 48%;
+  Norfolk 30%, Portsmouth 27%. Under $35k: 15% and 16% against 26% and 30%.
+- **Measured, across metros.** More segregated metros have fewer vehicles a household (−0.057 per SD of Black–white
+  dissimilarity, p 0.03, with shop access, density, income and Black share) and more carless households (+2.0
+  points, p < 0.001). Add whether the metro is in the Census Northeast or Midwest and both go: +0.002 (p 0.97) and
+  +1.2 points (p 0.18). Walking: +0.9 points of shop visits walked (p 0.13), then −0.4 (p 0.65). So the link is
+  region: the old industrial metros are the most segregated and the least car-owning. Norfolk's predicted vehicles
+  move from 1.81 to 1.90 with segregation added (actual 2.18).
+- **Borrowed, history (Wikipedia, paragraphs without inline citations):** Chesapeake (Norfolk County with South
+  Norfolk) and Virginia Beach (with Princess Anne County) were both formed in 1963; the Princess Anne merger "became
+  seen as a way to prevent the independent City of Norfolk from annexing more"; "In Virginia, cities are immune from
+  annexation by each other." Not checked: any later moratorium on annexation.
+- Limits: indices depend on tract size and where a metro's edge falls; 2019–23 segregation against 2017 travel;
+  a cross-section of 51; Trounstine's own measures (city-level, over a century) are hers and aren't reproduced here.
+
+## Redlined, and the work that's public (draft)
+
+Jason, 2026-12-07: "There's definitely a HOLC map for Norfolk, I've seen it - find it. I think it'll be illuminating.
+The transit question - separating work and errands - let's do that as well. And in Hampton Roads, work is a public
+good. The shipyards, bases, universities, and ports produce most of the economic activity here, and none of those run
+without public funding. Let's hit it with that lens, and see where it moves." Page: `public-work/`.
+
+- **From the forms, the map.** Mapping Inequality (University of Richmond) holds the HOLC's "Norfolk" survey, October
+  1939 to January 1940: 100 areas, 96 graded, from Newport News and Hampton to Portsmouth and South Norfolk, with
+  their field reports. A and B areas: none with Black residents recorded. C: none majority Black (2 with some). D: 19
+  of 30 majority Black. The reports name the Navy, a yard or government work among white areas' occupations 27 times
+  in 73, Black areas' 4 in 19.
+- **Measured, the same ground today** (2023 block groups, half or more of their land in one grade; ACS 2019–23).
+  Households with no car: A 6%, B 6%, C 11%, D 23%, built after 1940 6%. Black D areas 29% (1.20 cars, $45k, 84%
+  Black, 32,300 jobs within 45 min by bus); white D areas 10% (1.76 cars, $65k, 52% Black, 10,100 jobs). 87% of the
+  six cities' households live on ground built after the map or outside it.
+- **Measured, work against errands; nearer against faster** (920 block groups, six HRT cities; WLS by households,
+  clustered by tract; income, renting and homes per acre held; per interquartile range). Work, jobs within 45 min by
+  bus: +0.9 points carless (p 0.05). Errands by bus: −0.6 (p 0.06); shops within 800 m on foot: −0.2 (p 0.63).
+  Shorter trips: jobs within 8 km +0.4 (p 0.29); median distance to work, shorter, +0.6 (p 0.11). Faster bus, the
+  share of jobs within 8 km reached in 45 min: +1.2 (p 0.01), −0.041 cars (p 0.001), and it holds with nearness held
+  (+1.2, p 0.01). So a faster bus, not a shorter trip, against the study's working guess; service may follow carless
+  riders. Public work within 45 min: +1.5 (p 0.006), and it takes all-jobs reach's place when both are in.
+- **Borrowed, how public the work is** (BEA). Government is 20.2% of 2022 jobs, the most of the 45 metros with
+  900,000+ jobs (median 9.3%); military and federal civilian 11.2% (median 1.6%). Government is 25.5% of 2024 GDP;
+  manufacturing at least 7.8% (suppressed in Portsmouth, James City + Williamsburg and Gates). "Most of the economic
+  activity" isn't settled by these tables: about a third is direct government and manufacturing.
+- **Modelled, who can reach it by bus** (the router, 7:30–8:20, median of six departures). Within 45 minutes:
+  Naval Station Norfolk 5.9% of the six cities' households, Newport News Shipbuilding 4.8%, Norfolk Naval Shipyard
+  2.5%, ODU 1.7%, at most 7% (Tidewater CC, Norfolk). From ground built after 1940: Naval Station Norfolk 3.8%, ODU
+  none.
+- **Measured, who works there** (LODES 2024 OD). 35% of shipyard workers live in majority-Black block groups, against
+  24% of all workers; bases 25%, ports 27%. The block groups within 2 km of Newport News Shipbuilding are 64% Black.
+- Limits: a grade isn't an experiment; cross-sections; LODES sees 8,134 federal jobs against BEA's 59,722 federal
+  civilians, and no uniformed military, so bases are places here, not payrolls; Mapping Inequality's spatial data is
+  CC BY-NC, the scans and descriptions public domain.
+
+## Side by side: Hampton Roads and Barcelona (draft)
+
+Jason, 2026-12-07: "What I'm trying to figure out is what it's going to take for this region to be car free. It's a
+similar geography to Barcelona but with more coast and water, which should point to MORE density, not less!!" Then:
+"It would be amazing to see a side by side dot map with people AND transit, with the ground color being classed into
+industrial, retail/commercial, residential, and mixed. Car free means no household needing one." Page:
+`car-free-hr/`, served at `/upcycle-suburbs/car-free-hr/` (Jason, 12-07: "This deserves its own page").
+
+- **The frames.** 44 × 36 km each, on one 100 m grid at the same scale: Hampton Roads centred on Norfolk, Barcelona
+  from Castelldefels to Badalona and inland to Terrassa and Sabadell.
+- **Modelled, the people** (GHS-POP 2020, rescaled to the ACS 2019–23 by block group and the INE's 2020 counts by
+  municipality). 1,138,816 against 4,304,923. On 940 km² of land against 1,176: Hampton Roads has less land in its
+  frame, because more of it is water. Residents per km² of lived-in ground (residential and mixed): 1,995 against
+  9,534. Around the average resident: 2,057 against 17,721 per km².
+- **Modelled, the ground** (GHS-BUILT-S and -NRES 2020, OSM shops, industrial and military land). Building footprint
+  150 km² against 149, under homes 120 against 100, so 105 m² of ground under homes per resident against 23. Mixed
+  ground (homes with two or more shops or places to eat in the same 100 m square): 4 km² holding 7,108 people, against
+  42 km² holding 1,127,331. Hampton Roads leaves 25% of its land open; Barcelona 55%.
+- **Measured, the car-free test** (straight lines, 500 m; GTFS 7:00–9:00, a stop is frequent if one route leaves it
+  8+ times each way; OSM food shops). Within 500 m of any stop: 57.5% against 76.8%. A frequent stop: 8.5% against
+  69.8%. Frequent rail, metro or tram: 1.1% against 54.4%. A food shop: 37.5% against 83.9%. Both a frequent stop and
+  a food shop: 5.9% (67,153 people) against 65.6% (2,825,096). If every HRT route ran every 15 minutes on the stops it
+  has, the frequent-stop share would be 57.5% and both 31.2%: frequency first, then shops, then the people a shop
+  needs.
+- **Checked.** GHS-POP's block-group pattern in Hampton Roads correlates with the ACS at only 0.51 (one Norfolk block
+  group 15,029 against 199), hence the rescale; 133,270 people moved. In Catalonia it runs 8–12% high in the middle
+  half of municipalities. OSM in Hampton Roads: 70% of retail jobs and 69% of food and lodging jobs (LODES 2024) are
+  within 150 m of a mapped shop or place to eat; Barcelona's map isn't checked.
+- Limits: straight lines; the test is a floor (work, school and doctors aren't in it); the ground is read from
+  buildings and mapped shops, not zoning; Barcelona's buses are undercounted (Sabadell's and Terrassa's town buses
+  and the Generalitat's interurban buses are left out); one weekday's timetables (Rodalies and the trams from June,
+  their feeds ending before November); the frames are mine.
+
+## Unsprawled, redrawn: four floors, in fingers of city and country (2026-12-08)
+
+Jason, 2026-12-08: "If we increase FAR we can get density without too much height. I'm aiming for 4 stories max."
+Then, of the layout: "does the layout fit pattern 3, city country fingers? That would change a lot of people's lives".
+It didn't, and drawn strictly the fingers emptied downtown Norfolk. Jason: "We can break the rules a little. Alexander
+emphasized that the reality in the ground always supersedes any kind of rigid metric", and then "Loose 4 stories is the move". This is now the page. Script: `data/scripts/unsprawl.py`, whose docstring
+holds the seven rules; the first version is its `barcelona=True` variant, and reproduces the numbers below exactly.
+
+- **The rules that changed.** Four floors: every lived square holds 285 people (the downtown massing, street-smarts
+  `/downtown/`: 446 a hectare of city lots at 40 m² of floor, blocks 0.64 of the land), on 3,900 squares, 39 km².
+  Ten minutes from the country: every lived square within 805 m of country at least 700 m across (a 7-square disc
+  fits); country is land that isn't city, bases, yards, ports or industry, plus water bodies of 1 km² or more, with
+  smaller water closed into the country around it (disc of radius 200 m). Failing squares go back lowest first (5% a
+  round, at least 10); 49 rounds. Built ground off the city, shops and offices included, is given back (dry: orchard,
+  448.5 km²; below 2.10 m: marsh, 67.5 km²), and its food shops (470 of today's 594) and jobs (184,196) move to the
+  nearest square of the new city.
+- **Modelled, the shape.** Lived-in ground 528.7 → 39.0 km²; 516.0 km² given back. 10.7% of residents already live on
+  the squares the new city keeps. Within half a mile of country 700 m across: 19.3% today, 100%; of country a mile
+  across (a 15-square disc): 7.6% today, 23.3%. The layout keeps 79.9% of the four-floor squares placed with no
+  fingers.
+- **Modelled, the test in steps** (today's map → unsprawled). Today's service 5.9% → 18.6%; every route frequent
+  31.2% → 65.9%; shops following people (61 new) 8.3% → 21.1%; both 56.2% → 79.0%. Barcelona: 65.6%.
+- **Modelled, life.** Neighbours within 400 m 1,161 → 8,443. Food shop, median, 623 → 297 m with today's shops moved
+  in, 300 → 224 m with shops following people. Jobs within 3 km 15,739 → 31,652 with the moved jobs (28,158 with every
+  job left in place). HRT route-km within 500 m of residents 837 → 327.
+- **Sensitivity** (both, today's service, jobs within 3 km): Intermediate curve 79.5%, 19.1%, 33,517; High curve
+  77.9%, 17.5%, 30,239; sigma 0.4 km 81.2%, 19.3%, 28,394; sigma 1.5 km 69.8%, 12.8%, 45,125; residents alone 70.0%,
+  7.3%, 28,452; Alexander's mile 72.5%, 10.6%, 17,732 (keeps 12% of the four-floor city); four floors with no fingers
+  81.5%, 20.8%, 37,558 (79.5% within half a mile of country); the first version 82.0%, 20.2%, 33,724.
+- **Modelled, every need** (2026-12-09; Jason: "Unsprawl should incorporate needs - we should have a proportional
+  visualization (maybe a waffle chart) showing how the number of people whose needs are met by the layout changes").
+  The reach measure (`data/reach/reach.py`: the weakest of eight needs, each at its hour, door to door on foot and by
+  HRT) on both layouts inside the frame, people in 400 m cells, needs on ground given back moved to the nearest square
+  of the new city as the model moves its food shops and jobs; play is a park or the country (open land half a mile
+  across, less the water) within ten minutes' walk of the 100 m square. Every need: today 3.7%, every route every 15
+  minutes 12.3%, unsprawled with today's buses 26.6%, both 49.7% (without the country counting as play: 3.7, 12.3,
+  15.2, 31.5). Short only of the trip out of town, unsprawled with both: 23.4%. 25,000 jobs within 45 minutes 28% →
+  95%; median 13,692 → 68,398. Script `data/reach/unsprawled.py`; data `unsprawl-hr/needs.json`; the waffles are the
+  page's section "Transit to what".
+- **Modelled, who moves where and what the ground becomes** (2026-12-09; Jason: "Can we get a Sankey on exactly how
+  many people need to move where to make this happen, and a chord diagram on land use changes?", then "We should also
+  do a waffle chart for land use before and after - the map is so radically different it's hard for people to see
+  what changed"). `data/scripts/unsprawl_moves.py` (needs `pip install pot`): nobody on military land moves; anyone on
+  a square the new city keeps stays, up to what it holds after; everyone else goes where the total distance moved is
+  least (optimal transport on 400 m cells by city, POT's network simplex; Peninsula to Southside by the shorter of the
+  HRBT and the Monitor-Merrimac, located from HRT's routes over the water). Movers 995,189 of 1,111,195 off the bases
+  (median 4.8 km, 90th percentile 13.3 km; 12% under 1 km, 21% over 10 km); two in three stay in their city; 73,391
+  cross the harbour; Virginia Beach +159,162, none of its own leave; the frame's slice of Suffolk is given back. Ties
+  in distance are broken by the solver, so the Peninsula's split between Norfolk and Virginia Beach isn't fixed.
+  Land (km², water left out, 952 of land): homes, shops and offices 555 → homes and shops 39; orchard 448.5, marsh
+  67.4; open land, industry and the bases unchanged (no open land is built on). Norfolk's parking (the City's base
+  map): 15.7 km² of lots, 5.1 given back, 1.3 under the new city, 8.5 on industrial ground and the bases; 3.75 km² of
+  driveways, 3.1 given back. Curb parking isn't counted. Data `unsprawl-hr/moves.json`; the page's waffles and chord
+  are under the maps, the Sankey is the section "Who moves where". Orchard and marsh were re-stepped (green and teal)
+  because the first sage and tan sat 6 apart in ΔE.
+- **Modelled, ten floors** (2026-12-09; Jason: "Let's throw in a tokyo density simulation - up to 10 stories, same
+  parameters otherwise"). The whole layout again at FLOORS_K10 = 769 a square, every other rule unchanged: the first
+  downtown massing's rules (street-smarts 6cc8b09) hold 973,323 at ten floors against 360,805 at four on the same lots,
+  and 285 x 2.698 = 769. Four floors against ten: lived ground 39.0 → 14.5 km²; given back 516.0 → 540.6 km² (of 549.9
+  built); neighbours within 400 m 8,443 → 20,662; jobs within 3 km 31,652 → 48,809; every need, today's buses 26.6% →
+  53.6%, every route every 15 minutes 49.7% → 62.4% (all but the trip out of town 73.1% → 81.0%); car-free test with
+  today's buses 18.6% → 28.5%, both steps 79.0% → 85.5%; a park or the country within ten minutes' walk 91.8% → 88.0%;
+  HRT route-km within reach 327 → 221; movers 995,189 → 1,072,003 (already on the new city's squares 10.7% → 3.6%),
+  median 4.8 → 4.6 km, 90th percentile 13.3 → 10.5 km, across the harbour 73,391 → 54,305. 81% of the ten-floor
+  city's squares are in the four-floor city. Tokyo, 1 January 2025 (TMG resident register and ward areas, as tabled by
+  Toshima City, `city.toshima.lg.jp/documents/51117/1-4-r6.pdf`): 23 wards 9,730,015 on 627.51 km² (15,506 a km²),
+  Toshima 294,644 on 13.01 km² (22,648). Lived ground here: 28,495 a km² at four floors, 76,643 at ten. Ward areas
+  include stations, offices, rivers and parks, so the comparison understates Tokyo's residential density by an
+  unmeasured amount. `unsprawl.py` writes the `ten` grids and `stats.ten_floors`; `reach/unsprawled.py` scores the
+  states `ten` and `ten15`; `unsprawl_moves.py` writes `ten` into moves.json.
+- **Modelled, Norfolk surface by surface: the ledger** (2026-12-09; Jason: "I'd love to show the change in a single
+  diagram - X square miles of pavement become park, X office buildings become residences, X parking lots become new
+  businesses"). `data/scripts/unsprawl_ledger.py` draws the City's layers (building footprints, curb-to-curb road
+  pavement, parking lots, driveways, sidewalk areas) onto a 5 m raster aligned with the model's squares, roofs by the
+  assessor's use for the parcel under their centre, and crosses them with each square's after class (four floors).
+  Norfolk's squares, water left out: 55.2 sq mi; 14.5 paved, 7.3 roofs. 7.6 sq mi of pavement go back to orchard and
+  marsh (road 3.5, parking 1.9, driveway 1.2, sidewalk 0.9); 0.6 sq mi of road stays street in the new city. Counts
+  (assessor, parcel centre): 45,696 houses (single-family, attached, 2-4 units) on ground given back, 6,078 on the new
+  city's; 541 shops and restaurants, 143 offices and 213 places of worship on ground given back; 1,284 of the City's
+  mapped parking lots (0.47 sq mi) on the new city's squares; 37,478 LODES jobs on ground given back. The model doesn't
+  turn offices into homes: offices on the new city's squares keep their jobs, and those on ground given back move.
+  Data `unsprawl-hr/ledger.json`; the page draws it as an alluvial in square miles.
+- **Norfolk's ground, kind by kind** (2026-12-09). Jason first asked for "two waffle charts connected by a Sankey diagram
+  ... each waffle chart would be a typical block ... It's an isometric view"; then "these guys should be arranged
+  vertically"; then "show expansion and contraction per category - so not Sankey but something else. Connect the four
+  corners of the same category to show the change in area with a volume." So: the ledger's square miles on two plates,
+  today above and Unsprawled below. Each kind of ground is a square on each plate, its area in proportion to its square
+  miles, both centred in the kind's own slot, and a glass frustum joins the four corners of one to the four corners of
+  the other, flaring where that ground grows and narrowing where it shrinks. Ten kinds: public green (the marsh is part of it, broken out only on the Unsprawled plate: Jason, "roll Marsh into
+  green space but break it out only on the bottom, rather than having a zero column on the first"), private green
+  (Jason: "combine orchards with yards into a single 'green space' header. The only split that's relevant for this is
+  public vs private"), five kinds of building ground (Jason: "do the same with New City, Houses, and Other
+  Roofs - split by use. Single Family, Mixed Use, Commerical, and Other Residential"; the fifth, civic and industry,
+  holds the bases, port, schools and churches, which fit none of his four), roads and streets (new city streets join
+  roads), parking, sidewalks and driveways. In square miles, today to Unsprawled: public green 18.2 to 41.6 (5.8 of it marsh), private green 15.3 to 2.2;
+  single family 3.2 to 0.1, other residential 0.9 to 3.1, mixed use under 0.1 to 0.4, commercial 1.0 to 0.4, civic and
+  industry 2.2 to 1.4; 5.7 to 2.2, 5.8 to 3.4, 2.9 to 0.4. Building ground by use is the ledger's `roofs_by_use_km2`
+  (each building takes the assessor's use of its parcel) plus, Unsprawled, `blocks_by_class_km2`: the new city's blocks
+  split by the model's class for the square, homes or homes with shops. Those are whole blocks, courtyards included,
+  because the model draws no buildings, so they overstate the new city's roofs. The model marks a square mixed only
+  where shops land on it, so 88% of the new city's blocks are homes alone. Labels and the table add acres per 1,000
+  residents (Jason asked for "square miles and acres per capita"; per 1,000 is the park-standards unit and reads as 49
+  rather than 0.049), over the ledger's `people`: the model's residents on Norfolk's squares, 240,357 today and 312,644
+  Unsprawled. Labels sit in one row along each plate's edge, in the kinds' order, spread by measured text width just
+  enough not to overlap, so no leader crosses another. Who owns the green is the ledger's
+  `unpaved_public_km2` (the assessor's property class; see `unsprawl_ledger.py`); 4.4 sq mi of today's public green is
+  federal, mostly the bases, closed to the public. The orchard is counted as public: the model gives that ground back
+  without saying to whom, so that is an assumption, not a finding. The new city's blocks and streets (4.0) take less ground than
+  house roofs do today (4.1). Drawn axonometric (turned 16 degrees, looking down at 36) from `ledger.json` alone. A
+  typical block couldn't show this: in this model most blocks don't grow denser, they become orchard and the city
+  gathers on a few.
+- **Live, work and play by floor area** (2026-12-09, `data/scripts/unsprawl_mix.py` → `data/output/norfolk_mix.json`;
+  not on the page yet). Jason: "debug the model and figure out why we have so much less commercial - what distribution
+  do we have vs what distribution are we aiming for? ... I'm still using Cushman and Wakefield's Disrupting the Urban
+  Doom Loop as a model." The report's WalkUP optimum is 31.8% live, 42.0% work (90% band 23.8-61.7), 26.2% play, by
+  inventory square feet; downtowns 15.9 / 69.7 / 14.5; bedroom communities 80-90% residential. By the assessor's floor
+  area (civic left out; work/play mapping ours): Norfolk today 70 / 21 / 9; the ground the model gives back 88 / 7 / 5,
+  bedroom-community range; the ground it keeps (industry, port, bases) 21 / 67 / 12. The new city, if every resident
+  and job kept today's space, is 88% living (12% work and play): the model moves 72,000 more people into Norfolk but
+  only the work that stood on the ground it gives back, 0.22 jobs a resident against 0.29 on that ground today. Even
+  every LODES job in the region moved into the new city gives 77% living. Commercial ground falls in the figure for a
+  further reason: `unsprawl.py` marks a new-city square mixed only by its shops and never by the jobs rule 7 moves into
+  it, so moved work has no ground of its own. At the report's mix, a square at the model's density holds about 91
+  residents and 300 jobs; the new city's jobs would fill about 214 of Norfolk's 1,036 new-city squares that way.
+
+- **The fly-over** (`unsprawl-hr/from-the-air/`): a three.js relief model of the four layouts (first version, four
+  floors, strict fingers, loose fingers) with both country tests. Its data is packed from the runs in
+  `claude-memory/research/integral-orchard/` (`pattern3_spines.py`, `pattern3_loose.py`, `flymap_data.py`); its
+  loose layout is this page's, and its job counts leave every job in place.
+- Limits, beyond the first version's: the fingers are measured, not designed (a disc fits, the rivers count however
+  they're used); every lived square holds the same 285; jobs move only to the nearest city square.
+
+## Unsprawled, first version: the same people at Barcelona's density (2026-12-07)
+
+Jason, 2026-12-07, after part one: "I want to one-two this with a followup that transforms Hampton Roads into
+Barcelona - what would life be like if we unsprawled". Page: `unsprawl-hr/`, served at
+`/upcycle-suburbs/unsprawl-hr/`. Script: `data/scripts/unsprawl.py`, whose docstring holds the six rules.
+
+- **The rules.** Everyone in the frame moves (1,111,317) except the 27,500 on military land; spread with the
+  distribution of residents per square of Barcelona's lived-in ground; only on squares built on today (homes, mixed,
+  shops and offices; 550 km²); only where the mean bare-earth elevation (USGS 3DEP 1") is at least 2.10 m NAVD88,
+  high tide in 2100 at Sewells Point on NOAA's 2022 Intermediate-High curve (486 km² of the built ground);
+  densest where today's residents and LODES 2024 jobs are, smoothed at 600 m; the rest of today's lived ground is
+  given back.
+- **Modelled, the shape.** Lived-in ground 528.7 km² → 116.6; 425.3 km² given back, about three times Norfolk's land
+  (138 km²). 30.5% of residents already live on the squares the new city keeps. 99,220 people (8.7%) live below the
+  dry line today; unsprawled, 1,004, all of them on military land, which stays as it is.
+- **Modelled, the test in steps** (today's map → unsprawled). Today's service 5.9% → 20.1%; every route frequent
+  31.2% → 58.9%; shops following people (today's 594 stay, new ones up to Barcelona's 1.25 per thousand: 833 on
+  today's map, which hits the cap, and 247 unsprawled, which covers every lived square) 8.3% → 26.9%; both 56.2% →
+  82.0%. Barcelona with its own service: 65.6%.
+- **Modelled, life.** Neighbours within 400 m 1,161 → 8,554 (Barcelona 9,185). Median straight-line distance to a
+  food shop 623 m → 391 m with today's shops, 300 → 249 m with shops following people (Barcelona 146). Jobs within
+  3 km 15,739 → 33,724, every job where it is today. HRT route-km within 500 m of residents 837 → 474.
+- **Sensitivity** (both, and today's service): the Intermediate curve 82.5% and 21.4%; the High curve 81.0% and
+  19.4%; sigma 0.4 km 83.1% and 18.9%; sigma 1.5 km 75.5% and 18.0%; ranked by residents alone 75.6% and 5.7%. Where
+  the city gathers moves the today's-service answer more than any other rule: ranked by residents alone, 8.1% of the
+  new city is within 500 m of a frequent stop (8.5% today); ranked by residents and jobs, 27.1%.
+- Limits: it flatters (homes on the busiest dry ground, shops where they reach the most people; no real city is laid
+  out by a ranking); jobs and HRT's routes stay put; straight lines; high tide, not storms (Virginia's CRMP puts the
+  1-in-100-year flood near Norfolk at 7.8 ft NAVD88 in 2020); Barcelona's spread of density is GHS-POP's inside the
+  city; LODES has no uniformed military.
+
+## Reach: transit to what? (2026-12-09, page: `reach/`)
+
+Jason, 2026-12-09: "transit _to what_? Food groceries school work play travel church.... Can we score these? Seems
+like we've gone beyond walk score". Then: "What if we built the measure and compared Norfolk to other cities?"
+
+Walk Score adds amenities up; this takes the minimum. A person (a block group's people) passes only if every need is
+in reach, on foot or by transit, at the hour it's used, so the weakest need decides. Script: `data/reach/reach.py`
+(router rules as `transit/access.py`: walk 1.34 m/s, x1.3 detour, 800 m to a stop, 400 m transfers, 60 s change,
+3 transfers; each window has three departures 20 minutes apart and a trip's time is their median). Scorer:
+`data/reach/score.py`; map coverage: `data/reach/coverage.py`; frequency: `data/reach/frequent.py`. The page's data is packed by
+`data/reach/page.py` into `reach/reach.json`. Jason, 2026-12-09: "Reach gets its own page. This is less of a series and
+more of a web of insights?"
+
+| Need | Counts as | Within | When |
+|---|---|---|---|
+| Work | jobs (LODES 2024, all jobs at the work block group) | 25,000 within 45 min (10,000 and 50,000 shown) | weekday 7:30 |
+| Groceries | a supermarket (OSM `shop=supermarket`) | 20 min | weekday 17:30 |
+| Pharmacy | OSM `amenity` or `healthcare=pharmacy` | 20 min | weekday 12:00 |
+| Clinic | OSM hospital or clinic | 45 min | weekday 12:00 |
+| Library | OSM `amenity=library` | 30 min | Saturday 11:00 |
+| Worship | OSM `amenity=place_of_worship` | 30 min | Sunday 9:00 |
+| Travel | an airport with airline service, Amtrak, or an intercity bus station | 60 min | weekday 12:00 |
+| Park | the edge of an OSM `leisure=park` | 10 min on foot | any |
+
+Child care is measured (20 min, weekday 7:30) but left out of the minimum: OSM holds 6 of Norfolk's 58 child-care
+establishments with payroll, 5 of Richmond's 27, 34 of Baltimore's 131, 107 of Philadelphia's 770. School is left out because the yellow bus
+already carries it, everywhere compared.
+
+- **Modelled, share of people passing every need** (work at 25,000; at 10,000 / 50,000 in brackets): Norfolk 12.8%
+  (16.0 / 7.9); Richmond 35.1% (37.6 / 32.3); Baltimore 73.2% (73.2 / 71.6); Philadelphia 81.5% (81.5 / 80.6);
+  Hampton Roads' six cities 3.4%.
+  Norfolk with every route every 15 minutes (`FREQ=900`): 21.4%.
+- **Modelled, medians** (minutes; jobs within 45 min): Norfolk grocery 19, pharmacy 22, library 22, worship 6,
+  travel 47, park 9; 23,580 jobs. Richmond 14, 17, 17, 6, 37, 8; 95,630 jobs. Baltimore 12, 12, 13, 4, 37, 4;
+  233,569 jobs. Philadelphia 10, 10, 11, 4, 33, 4; 473,753 jobs. Norfolk every 15 minutes: 59,107 jobs.
+- **What fails.** In Norfolk, 42% of people fail three needs or more (Richmond 30%, Baltimore 1%, Philadelphia 2%).
+  Worship fails one block group each in Richmond and Philadelphia, none in Norfolk or Baltimore. With every route frequent, work passes for 76% of Norfolk instead of 48%, and of the people
+  then one need short, 86% are short of a park or a pharmacy, which a bus can't bring closer.
+- **Measured, frequency.** People within 400 m of a stop served every 15 minutes at midday: Norfolk 10%, Richmond 43%,
+  Baltimore 76%, Philadelphia 83%.
+- **Checked, the churches.** 2020 US Religion Census (ARDA county reports): Norfolk 271 congregations, Richmond 300,
+  Baltimore 725, Philadelphia 1,312. County Business Patterns 2022, establishments with payroll, congregations to child care: Norfolk 168
+  to 58, Richmond 194 to 27, Baltimore 406 to 131, Philadelphia 661 to 770.
+- **Map coverage** (OSM inside the city / CBP establishments): pharmacies Norfolk 16/27, Richmond 16/24, Baltimore
+  64/106, Philadelphia 111/372, and none of the pharmacy counters inside supermarkets, which CBP counts as grocery; supermarkets 24/36,
+  37/55, 67/237, 148/670 (CBP's grocery code includes small grocers); worship against the Religion Census 190/271, 196/300,
+  793/725, 1,167/1,312. Coverage is similar enough across Norfolk, Richmond and Baltimore to compare them, not to read
+  any one share as exact; Philadelphia's pharmacies are mapped at half their rate, so its pharmacy share is if anything
+  low.
+- Limits: block-group centroids, not homes; straight-line walks with a 1.3 detour; one weekday in December 2026; fares
+  ignored (GRTC is fare-free); Arlington left out because WMATA's current feed needs a key and the open copy is from
+  2024, before its bus redesign; destinations are fetched within 0.25 degrees of the city, so the six-city row
+  undercounts what the far edges of Chesapeake and Virginia Beach reach.
+- Inputs, in `data/raw/reach/` (not committed): GTFS from GRTC (ridegrtc.com), MTA Maryland (bus, light rail, metro,
+  MARC), SEPTA and PATCO, each current for 9-13 December 2026; HRT's is `raw/gtfs/feed`. Census 2020 block-group
+  population centroids; LODES 2024 workplace files for VA, MD, PA and NJ; OSM through an Overpass mirror
+  (`fetch_dest.py`, resumable); CBP 2022 county file; 2022 county boundaries. To rerun from `data/`:
+  `python3 -I reach/reach.py reach/cities/<city>.json output/reach_<city>.json`, then
+  `python3 -I reach/score.py output/reach_*.json`; for the page, `python3 -I reach/page.py` (writes `../reach/reach.json`).
+
+## Who the rearrangement pays: households, firms, government, the world (2026-12-09, no page yet)
+
+Jason asked for a circular flow with "households as one node, firms as another, and government as the third", with
+households split into "renters, landlords, and homeowners", and tested against his hypothesis: "an urban land trust -
+housing as a limited equity cooperative public utility that you can buy shares in - would be a better and more secure
+payoff for MOST people, including landlords, than the current housing market. The biggest loser, I think, is private
+equity." The rest of the world is the fourth node, because the car dollar's problem is that it leaves.
+
+- **Scripts:** `data/scripts/fetch_flows.py` (sources into `data/raw/flows/`, not committed) and
+  `data/scripts/unsprawl_flows.py` (writes `data/output/flows.json`). Every assumption is in its `ASSUME` table.
+- **Owner names are never written.** The assessor's owner field is reduced to a type at fetch time (individual, trust,
+  business entity, nonprofit, public, bank, named single-family rental operator), and ownership concentration is
+  computed there, without names.
+- **The loop today, seven cities, 2022 (measured unless marked):** personal income $82.8B. Federal money in: pay $14.8B,
+  transfers $18.3B, contracts $14.0B, aid to the cities $0.9B, $48.1B in all, against $13.8B out in income tax and
+  social insurance. Read plainly, the federal government puts in about 41% of personal income more than it takes out
+  here, though contracts are revenue, not pay, and part of it leaves for suppliers elsewhere. Private pay to residents
+  $35.7B; $6.4B of the region's pay goes to people living outside it. Household spending is estimated at $66.0B (the
+  nation's 2022 ratio of consumption to personal income, 0.80); rent $4.0B and owners' costs $7.3B are part of it.
+  Cars: 1.06 million household vehicles, about $6.8B a year at what households spend per car (CEX).
+- **The household dollar** (CBP 2022 over BEA consumption 2022, the nation): eating out supports 11.6 local jobs and 27.5
+  cents of pay per dollar; cars 2.6 jobs and 13.1 cents.
+- **The car saving:** the car study's two slopes at Unsprawled's density and jobs reach give 0.343 fewer cars a
+  household (90% interval 0.12 to 0.56), $2,222 a year. Unsprawled's density is far outside the sample the slopes come
+  from, so this is an extrapolation. Over the frame's 442,000 households, $0.98B a year: about 2,500 car jobs lost, and
+  about 11,400 jobs if it were spent the way people eat out.
+- **The ground given back (Norfolk, measured):** 79% of Norfolk's homes and 82% of their assessed value ($19.0B of
+  $23.1B) stand on ground the model gives back. Of that, $13.8B is buildings, 60% of all housing value. Half those homes
+  were built by 1957 (a quarter by 1944, three quarters by 1984). Business entities hold 37% of home value on the new city's ground
+  and 18% on ground given back. 81% of small landlords' two-to-four-unit homes and 65% of entities' apartments are on
+  ground given back. Apartment ownership: the largest 20 owner names hold 26% of units. The assessor can't say which
+  entities are private equity. A single-asset LLC hides its owner.
+- **Buildings are left behind in every path.** If everyone moved at once, $13.8B of Norfolk's housing would be
+  abandoned, $201,600 per household, and no way of holding land changes that total; it only decides who bears it. If
+  the move follows the buildings' own lives, most of it is wear that happens anyway. So the paths below are after the
+  move, buildings left aside.
+- **Three ways to hold the land (Norfolk, wealth per household or rental unit; a yearly sum counts at the net rental
+  yield, 6.7%):**
+
+  | | market | buyout | trust (cap at the public's cost of capital) | trust (cap at the market's yield) |
+  |---|---|---|---|---|
+  | renter | $0 | -$54,000 | +$107,000 | +$33,000 |
+  | owner, home on ground given back | -$70,000 | -$54,000 | +$33,000 | +$33,000 |
+  | owner, home on the new city's ground | +$312,000 | +$257,000 | +$33,000 | +$33,000 |
+  | landlord, per unit on ground given back | -$70,000 | $0 | -$74,000 | $0 |
+  | landlord, per unit on the new city's ground | +$312,000 | +$312,000 | -$74,000 | $0 |
+
+  Market: what households save on cars is bid into the new city's rents and land (spatial equilibrium, all of it by
+  default), and the location rent of the ground given back moves there too. Homes hold half of the new city's land in
+  Norfolk; shops, offices, vacant lots and other uses hold the rest. Buyout: the public buys the ground given back at its
+  land value ($5.1B in Norfolk, 30-year bonds at the 30-year Treasury rate, $3,700 per household a year), paid by the
+  same households. Trust: every owner swaps property for shares at assessed value; homes are charged at cost; the car
+  saving stays with whoever lives there. The cap on the shares' return is a dial: at the public's cost of capital (the
+  real 30-year Treasury yield, 3.2%) renters gain what landlords give up; at the market's net yield nobody gives
+  anything up.
+- **House prices and their risk:** the FHFA index for the Virginia Beach-Norfolk metro rose 1.1% a year after inflation
+  from 1976 to 2026. Its worst fall was 29% after inflation, from 2006 to 2013, and in 2026 it is still 4% below the
+  2006 peak after inflation. In dollars it fell 19% and took until 2021 to come back. With 20% down, that fall took 97%
+  of an owner's equity; 73% of the seven cities' owners have a mortgage.
+- **Government:** the seven cities spent $244M maintaining streets in 2022, and the state's categorical aid for public
+  works was $198M of their funding (as I read it, mostly VDOT's street maintenance payments). In Norfolk 62% of road pavement goes (86%
+  outside industry, the port and the bases), which frees $151M to $210M a year. At local landscaping pay ($44,100) plus
+  30% for benefits and tools, that is 2,600 to 3,700 stewards for the 127,500 acres given back, 35 to 48 acres each.
+  The seven cities spent $153M on parks and recreation. Most of the street money is the state's, so it pays for
+  stewards only if the state moves its money with the lanes. The car tax falls by up to $78M a year.
+
+### Landlords as trustees: one 27.5-year term (2026-12-09)
+
+Jason: "What we want to do is turn landlords into trustees. They can own the property, just not in perpetuity.
+Property depreciates, and we should move capital at the rate of depreciation. Choosing to relocate is something we want
+to reward, but we don't want to sign up to rescue a whole class of landlords from depreciation. It should be a voluntary
+exit, not a backstop for a capital class that doesn't survive climate change. We also want to insulate the community
+both from speculation and climate risk. That's why we should prioritize putting the best land in trust well in advance
+of a climate emergency." And: "Buildings are on a 27.5 year depreciation schedule so that should be our transition
+period."
+
+The rules as the model reads them (`trustee` in `flows.json`; the term and its start year are in `ASSUME`):
+- **Land and buildings split where the tax code splits them.** Buildings wear out and are recovered over 27.5 years
+  (IRS Publication 527); land isn't depreciated "because land generally doesn't wear out, become obsolete, or get used
+  up." Buildings stay with their owners, as trustees; land goes into trust.
+- **One term for everyone, 2027 to mid-2054.** Today the clock restarts with each sale, because each buyer depreciates
+  their own cost. Trustees are paid like a regulated utility: depreciation plus a capped return on the balance not yet
+  recovered. At the end the balance is zero and the building passes to the trust, owing nothing.
+- **The best land first:** the trust buys the new city's land now, before the plan is priced in.
+- **Leaving is rewarded; the water isn't insured.** An owner on ground given back can leave in any year for trust shares
+  worth what hasn't worn out: the building's balance, falling to zero over the term, plus the land at farmland value.
+  The swap variant adds the land's location value on the same falling schedule, because that value reappears on the
+  new city's ground, which the trust holds.
+
+Norfolk, measured:
+- The new city's land costs $1.30B today (every use; some of it is already public). If it stays private, the move
+  makes it worth $10.56B. On 30-year bonds it costs $88M a year, $708 per household after the move.
+- Depreciation on the buildings of the ground given back is $502M a year over the term: 2,645 homes a year, $190,000
+  per home moved. Whether that pays for a new home depends on construction cost, which isn't measured here.
+- The years after the term are worth 17% of a property's value at the market's net yield (6.7%) and 42% at the
+  public's real cost of capital (3.2%), if values hold in real terms. A landlord sells them cheap; the public values
+  them dear.
+- Trustees capped at the market's net yield keep exactly today's value. Capped at the public's cost of capital they
+  keep 71% of their buildings' value.
+- An owner on ground given back, if rents hold: staying the whole term is worth 83% of today's value. Leaving in the
+  first year with the building's balance and farmland is worth 73%, so staying wins; with the swap it is worth 100%,
+  so leaving wins. Rents on flood ground won't all hold, which makes staying worth less than 83% there.
+- If owners leave evenly over the term, the offers cost the trust (at the public's real rate) $5.3B with the building's
+  balance, or $7.3B with the swap: $1.9B more, against the $5.1B of location value that reappears on the trust's
+  ground. Ground below the 2100 line: 12,095 homes, $3.6B; the swap there costs $0.4B more than the balance.
+- Paying a building off in 27.5 years costs more a year than a market return forever. Straight-line, the first year's
+  capital charge is 9.4% of a home's value, against 6.7% at market; levelized, 7.7%. The car saving is 1.6% of value,
+  so with levelized charges a renter in the new city comes out ahead from the first year, and from mid-2054 pays no
+  charge for the building at all. Straight-line, the first tenants pay more than they save.
+
+### The climate fund: equity swaps, bond-capitalized (2026-12-09)
+
+Jason: "Yes, exactly. Equity swaps are the move. I would consider this a climate fund, and it can be bond capitalized -
+a generational fund to transition to a sustainable city. The window can close by fund allocation - it's not going to
+last forever. Trustee charges should be amortized but only if it's an equity swap."
+
+How the model reads it (`climate_fund` in `flows.json`):
+- **Uses:** the new city's land first, then equity swaps on all ground given back, below the 2100 line too: the
+  building's balance and the land's location value, both falling to zero over the term, plus the land at farmland
+  value. A swap happens when a household moves, and moves are paced by new homes (2,645 a year in Norfolk), so the
+  order is a queue, not a race.
+- **Amortized trustee charges for swappers only.** An owner who swaps is paid back the building's balance like a
+  mortgage, 8.1% of its value a year over the term at the market's return. An owner who doesn't swap stays under
+  ordinary rules and carries their own depreciation and risk.
+- **Source:** a ground charge on the trust's ground, paid by every household there as they arrive. The car saving is
+  never charged. Bonds are issued as swaps come in, through mid-2054, each for 30 years, so the charge runs until about
+  2084 and then ends.
+
+Norfolk, present values at the public's real rate:
+- The fund needs $8.6B: $1.3B for the new city's land, $5.9B for swaps on the orchard ground and $1.4B below the 2100
+  line. Taking the ground below the 2100 line first (done by mid-2031) costs $0.24B more than first come.
+- Repaying it takes a level charge of $4,160 a year per household on the trust's ground. That is 11% more than the land
+  rent the market would charge there ($7.8B over the same years), but residents keep the car saving, which the market
+  would also take. Against the market's whole take ($12.4B), the fund charges 70%, and the charge ends when the last
+  bond is repaid.
+- If the fund were smaller than the need, the window would close early, because the land comes first and early swaps
+  cost the most: at half the need it closes in 2032, at three quarters in 2037, at 90% in 2043.
+- If everyone swapped at once at today's value, it would cost $20.3B. That is why a swap comes with a move.
+
+The queue is first come (Jason: "Let's go first come first served - we know that's how it will work out anyway").
+Swaps come with moves, paced by new homes, from both grounds alike.
+
+### The loop, drawn (2026-12-09)
+
+`data/scripts/loop_figure.py` draws Norfolk's money loop from `loop_norfolk` in `flows.json` into
+`data/figures/loop.html`, a standalone page that stays off the site. Four states: today; after the move under the
+market; after the move under the climate fund, while the bonds are repaid; and after they are. Blue comes into Norfolk
+from outside, orange leaves it, grey goes round inside, green is the fund; paler lines are estimates. It is Norfolk
+alone, so "outside" includes the rest of the region.
+
+What it shows, a year, 2022 dollars:
+- Norfolk's residents earn 51% of the pay earned in Norfolk; the rest goes to people who live outside the city.
+- Today $849M a year leaves with car spending (vehicles, fuel and insurance made elsewhere) and $413M goes to whoever
+  holds the land under Norfolk's homes (estimates).
+- After the move, $241M a year stops leaving with cars, under either holding.
+- Under the market, landholders get $682M a year, $269M more than today: the car saving bid into the new city's land.
+  Household spending in Norfolk moves by $8M.
+- Under the climate fund, households pay $499M a year in ground charges, which repay the bonds; landholders get $17M,
+  on the ground that keeps its owners; household spending in Norfolk is $173M a year more than today.
+- After the last bond is repaid (about 2084), household spending is $673M a year more than today, if the charge ends.
+- Pay is held at today's in every state; the stewards' pay from street money freed is $27M a year.
+
+Why the shift is small next to the federal money (2026-12-10, after Jason: "Flabbergasted. How?"). BEA CAINC4 and
+CAINC5N, 2022, pay by place of work:
+
+| | Federal share of pay earned there | Government share | Transfers, share of personal income |
+|---|---|---|---|
+| Norfolk | 34.4% | 43.3% | 26.6% |
+| Portsmouth | 52.4% | 59.5% | 32.6% |
+| Hampton | 39.3% | 49.0% | 28.9% |
+| Arlington | 22.2% | 26.4% | 5.9% |
+| Richmond | 5.6% | 23.2% | 18.0% |
+| Chesapeake | 3.1% | 16.0% | 19.8% |
+| Virginia | 11.1% | 21.3% | 16.8% |
+
+- $15.23B of pay is earned in Norfolk, more than its residents' whole personal income ($11.13B). $5.23B of it is
+  federal civilian and military pay; $3.26B more comes as federal contracts performed in the city (USAspending).
+- The move touches two lines of the household budget: car spending, about $977M a year (8.8% of personal income),
+  and the land rent under homes, about $413M (3.7%). Both are estimates. Pay, jobs and federal money are held fixed,
+  so by construction the shift can't be large against the whole.
+- Personal income is a broad measure: it counts Medicare and Medicaid paid to providers, employers' insurance and
+  pension contributions, and the rent owners would pay themselves. Shares of it run small.
+- Per household the shift isn't small: about $2,200 a year from cars, and about $4,400 of land rent a year (estimated)
+  that nobody collects once the bonds are repaid. Together that's about a third of a restaurant job's $20,800.
+- **A flaw in the loop.** The after states count the car saving for Norfolk's households after the move (124,760, up
+  32% from 94,457), but hold personal income at today's. The people moving in bring their pay with them: at the city's
+  average that's a few billion dollars more on Norfolk's books, larger than the car and land effects, and lost from
+  Chesapeake, Suffolk and Newport News. Regionally it nets out. Against today's income the shifts are 2.5% (cars),
+  1.6% (the fund's spending gain) and 6.0% (after the bonds); against income scaled to the new population, about 1.9%,
+  1.2% and 4.6%. The fix is to draw the loop for the whole region, where the same people stay.
+- The climate fund's whole need for Norfolk ($8.59B, present value) is about one year of federal pay earned in Norfolk
+  plus federal contracts there ($8.49B).
+
+### The loop for the region (2026-12-10)
+
+Jason: "Yes" to drawing the loop region-wide. `loop_region` and `climate_fund_region` in `flows.json`;
+`python3 data/scripts/loop_figure.py` now draws the region into `data/figures/loop.html`, and
+`loop_figure.py norfolk` draws Norfolk alone into `loop-norfolk.html`, with its flaw stated on the page.
+
+- **Why the region:** the move happens inside the seven cities, so the same people stay and pay held at today's is
+  honest. The move reaches the model's frame, 442,000 of the seven cities' 577,000 households.
+- **Today is measured** as in the seven-city loop: BEA, IRS, USAspending, the Auditor of Public Accounts. The region's
+  residents earn 90% of the $62.9B of pay earned in the seven cities. Federal civilian and military pay is 24% of it
+  ($14.8B), and federal contracts add $14.0B.
+- **Land under homes is estimated** outside Norfolk: each city's homes valued at Norfolk's assessed value per household
+  scaled by its ACS owner values, and its land share at Norfolk's assessed share (26.6%) scaled by FHFA's county land
+  shares for 2022 (working paper 19-01, version 4.0: Norfolk 0.321, Virginia Beach 0.431, Chesapeake 0.385). Each city's
+  ground given back is the share of its frame residents who move; for Norfolk that's 85.0% of residents against 85.3%
+  of land measured. The new city's ground carries non-home land at Norfolk's ratio (2.0 times the homes' land). Region:
+  $44.8B of land under homes, $36.7B of it in the frame.
+- **A year, 2022 dollars, against today:** car spending leaving falls from $5.94B to $5.09B ($983M less spent on cars).
+  Under the market, landholders get $3.94B, $931M more, and household spending moves by +$52M. Under the climate fund,
+  households pay $2.82B in ground charges ($6,439 a household), landholders get $561M on ground the move doesn't reach,
+  and household spending is $612M higher. After the bonds, +$3.43B: about $7,840 a household on the trust's ground.
+  Against the region's $82.8B of personal income, those are 0.06%, 0.7% and 4.1%.
+- **The region's climate fund:** $48.0B present value: $8.1B for the new city's land and $39.9B of swaps. The fund is
+  74% of what the market would take. By city (frame households, ground given back, land under frame homes, new city's
+  land, swaps):
+
+| City | Households in frame | Given back | Land, frame | New city's land | Swaps |
+|---|---|---|---|---|---|
+| Virginia Beach | 174k | 85% | $20.1B | $6.07B | $18.4B |
+| Norfolk | 94k | 85% | $6.1B | $1.30B | $7.3B |
+| Chesapeake | 60k | 98% | $5.3B | $0.26B | $6.3B |
+| Hampton | 48k | 93% | $2.1B | $0.28B | $3.1B |
+| Portsmouth | 40k | 96% | $1.8B | $0.14B | $2.7B |
+| Newport News | 18k | 99% | $0.8B | $0.02B | $1.3B |
+| Suffolk | 8k | 100% | $0.5B | $0.00B | $0.8B |
+
+- The fund's need is about 1.7 years of federal pay earned in the seven cities plus federal contracts there ($28.8B a
+  year).
+- Still assumed: Norfolk's assessed values are 2025's and the flows 2022's; renter homes are valued as Norfolk's are;
+  the car saving is stretched past its data; pay is held at today's.
+
+### Against the resilience money already in play (2026-12-10)
+
+Jason: "let's compare this to existing Federal resilience budgets i.e. the sea wall." Sources below; the starred ones
+I re-read at the source on 2026-12-10, the rest come from a research pass with the URLs given.
+
+**Norfolk's Coastal Storm Risk Management project (the floodwall), with the Army Corps:**
+- Cost: $1.36B in the 2019 Chief's Report (October 2018 prices)*; $2.6B when Norfolk signed in 2023*; **$6.134B now,
+  "including a 43.5% contingency"** (Corps spokesman, Virginia Mercury, March 2026)*. The cost now exceeds what Congress
+  authorized (council minutes, 14 April 2026)*.
+- Shares: 65% federal, 35% Norfolk*, so Norfolk's share is "more than $2 billion"*. Norfolk is asking Congress to cut its
+  share of the increase to 10% (city presentation, April 2026); "so far without success" (Mercury, August 2026)*.
+- Federal money appropriated so far: $399,331,000 from the Bipartisan Infrastructure Law (city's project page)*.
+- What it protects: the waterfront "from the Campostella Bridge area to Lambert's Point, including Ghent, Freemason and
+  downtown" (WHRO, 2023)*, then barriers at Pretty Lake, the Lafayette River and Broad Creek (city page)*. It "leaves out
+  five historically Black neighborhoods across the river" (WHRO, 2025)*: Berkley, Campostella, Campostella Heights,
+  Diggs Town and Oakwood, which got a $1.5M study in November 2026 (WHRO)*. It doesn't cover Naval Station Norfolk.
+- Built for "approximately 1.4 feet of sea level rise during the 50 year analysis period of 2026 - 2075" (Chief's
+  Report)*, with "a limited effect on tidal flooding" (Mercury)*. Completion: 2037 (Corps, 2025)*, 2040 in the
+  city's April 2026 presentation.
+- Buyouts: the 2019 plan had 76 acquisitions among about 1,020 nonstructural properties (Chief's Report)*. "Congress
+  authorized the project to include voluntary home buyouts, but the city says there are no plans to do so" (WHRO, 2025)*.
+
+**Other money:** Ohio Creek Watershed, $112M from HUD's National Disaster Resilience Competition, finished 2023 (city
+page)*. Hampton and Poquoson's draft Corps plan, $4.2B, mostly raising nearly 4,000 structures (Mercury, August 2026)*.
+Virginia Beach's flood bonds, $567.5M, approved 2021 (Ballotpedia; WTKR). Virginia's Community Flood Preparedness Fund
+to Norfolk: $63.1M summed from the six rounds of DCR's award pages, against $50M to $86.5M in the news, not reconciled.
+
+**Beside the model (Norfolk's federal flows are BEA and USAspending, 2022; the funds are present values):**
+
+| | Norfolk | Seven cities |
+|---|---|---|
+| Federal pay earned there plus federal contracts, a year | $8.49B | $28.8B |
+| The climate fund's need | $8.59B | $48.0B |
+| Resilience plans priced so far | $6.13B (the floodwall) | $10.9B (Norfolk's wall, Hampton's plan, Virginia Beach's bonds) |
+| Federal resilience money appropriated | $0.40B (the floodwall) plus $0.11B (Ohio Creek) | |
+
+- One year of federal pay and contracts in Norfolk is more than the whole floodwall at its latest estimate.
+- Federal money appropriated for the wall so far is 6.5% of its cost, and under 5% of one year's federal pay and
+  contracts in the city.
+- Norfolk's share of the wall, more than $2B, is about six years of all its property tax, homes, businesses and cars
+  ($339M in fiscal 2022, Auditor of Public Accounts).
+- The two aren't the same kind of money. The wall is a cost, 65% federal, that defends ground. The fund pays itself back
+  from the land rent the market would otherwise take, and moves people off ground.
+- Reading: they fit together. The wall's first phase wraps downtown and Ghent, the core the model keeps as the city;
+  the fund pays for leaving the rest. The fund's swaps are, in effect, the voluntary buyouts the wall's authorization
+  allows and the city doesn't plan to use, at the scale of a region.
+- **The wall and the model plan for different seas.** The wall is built for about 1.4 feet of rise by 2075. The
+  model's marsh line is the high tide of 2100 under NOAA's Intermediate-High scenario, 1.69 m (5.5 feet) of rise.
+- **Checked against the map** (`data/scripts/leagues_after.py`, civic league boundaries and the model's 100 m squares;
+  residents as the model counts them):
+  - The five Southside neighborhoods the wall leaves out are all given back in the model: Berkley (3,107 residents),
+    Campostella (1,464), Campostella Heights (783), Diggs Town (1,192) and Oakwood (913), 7,459 people, 82-100% of them
+    on ground that becomes orchard, the rest marsh. The wall offers them a study; the fund would offer them swaps.
+  - Phase 1 wraps ground where the model gathers people, but the model concedes its lowest parts to the 2100 tide: in
+    Freemason 62% of residents live on ground the model makes marsh, in Ghent 25%, downtown 18%. Behind a wall built
+    for that tide, those squares could stay city.
+  - Phase 2, Pretty Lake: the model gives the ground back (East Ocean View 50% orchard and 49% marsh, Bayview 89%
+    orchard). Willoughby and Ingleside, which the wall gives only raised houses, are given back too.
+  - Phase 3, the Lafayette River: mixed. The model gathers people in Larchmont and Edgewater (6,981 to 16,833),
+    Highland Park and Colonial Place, and gives back Lafayette and Winona, Lochhaven, Talbot Park and Wards Corner.
+  - Phase 4, Broad Creek: mixed. The Broad Creek neighborhood grows (2,546 to 10,260); Waverly on Broad Creek is given
+    back.
+- **The risk in that first finding, plainly:** a plan that walls in downtown and Ghent and pays the Southside's
+  historically Black neighborhoods to leave repeats the shape of Norfolk's urban renewal, whatever the money says.
+  Swaps that are voluntary and paid at full value on day one are different from clearance, but only if the people who
+  live there decide whether, when and where they go, including whether their neighborhood moves together.
+
+Sources: [Chief's Report, 2019](https://planning.erdc.dren.mil/toolbox/library/ChiefReports/NorfolkCoastal-2019.pdf) ·
+[Mercury via WHRO, March 2026](https://www.whro.org/environment/2026-03-23/cost-of-norfolk-floodwall-project-balloons-to-6-billion-completion-slated-for-2037) ·
+[Norfolk council minutes, 14 April 2026](https://www.norfolk.gov/AgendaCenter/ViewFile/Minutes/_04142026-1295) ·
+[City CSRM page](https://norfolk.gov/5282/Norfolk-Coastal-Storm-Risk-Management-CS) ·
+[City CSRM update, April 2026](https://www.norfolk.gov/DocumentCenter/View/110629/CSRM-Update) ·
+[WHRO, April 2023](https://whro.org/news/37846-norfolk-oks-2-6-billion-federal-floodwall-agreement-with-new-funding-and-equity-stipulations) ·
+[WHRO, May 2025](https://www.whro.org/environment/2025-05-22/norfolk-floodwall-project-will-take-more-time-and-money-than-originally-planned-officials-say) ·
+[WHRO, November 2026](https://www.whro.org/local-government/2026-11-12/norfolk-council-approves-1-5-million-to-study-southside-flood-protections-major-flood-fixes-remain-years-away) ·
+[Mercury via WHRO, August 2026](https://www.whro.org/environment/2026-08-17/hampton-leaders-cool-to-limited-army-corps-flood-solutions) ·
+[Ohio Creek](https://www.norfolk.gov/3867/Ohio-Creek-Watershed-Project) ·
+[WTKR on Virginia Beach's bonds](https://www.wtkr.com/news/majority-of-virginia-beach-voters-ok-tax-hike-to-pay-for-flooding-protection-program) ·
+DCR award pages, rounds 1-6 (https://www.dcr.virginia.gov/dam-safety-and-floodplains/dsfpm-cfpf-awards-round1 and on).
+
+## Unsprawled in five pictures, and a poster (2026-12-10, page: `in-five-pictures/`)
+
+Jason, sharing the work: "I shared this with my transit friend and I think her brain melted." The Unsprawled page had
+grown by accretion to about 4,650 words, 333 numbers and a dozen figures. Jason: "See how tight you can get it. I wonder
+if we could wheatpaste this all over town."
+
+- **The page** is five pictures in about 290 words and 23 numbers, every one already on the Unsprawled or reach pages:
+  4 in 100 people in the frame pass every need today; 12 in 100 with every route every 15 minutes; the two maps; 50 in
+  100 unsprawled with the same buses; and who keeps the $6,500 a car costs. It is linked first from the front door.
+- **The poster** (`in-five-pictures/poster-11x17.pdf`) is 11 by 17 inches, black only, for any copier, with a QR code to
+  the page. Homes and shops are solid black, ground given back is hatched, and only the main shoreline is drawn.
+- **Not settled:** where a poster may legally go in Norfolk (not checked), and whether a street poster should carry
+  Jason's name in its URL.
+
+- **Reworked for 100, and a poster series (2026-12-10).** Jason, after the coverage comparison: "We should be distilling
+  these insights down to poster form so I can link them to local activists without melting their brains." The page is
+  still five pictures (about 340 words): (1) 4 in 100 today, 12 with buses every 15 minutes, in one waffle; (2) the two
+  maps; (3) 98 in 100 with buses built for the new city, against Barcelona's promise; (4) a quarter of what a car costs,
+  $1,660 a household a year against $6,500 for one car; (5) who keeps the money. Each picture has an anchor (`#1` to
+  `#5`). Every picture also has its own 11 by 17 black-only poster (`poster-1.pdf` to `poster-5.pdf`) whose QR code opens
+  the page at that picture, plus PNGs of all six sheets for sharing online. The combined sheet (`poster-11x17`) keeps
+  all five. The copy says "a quarter of a car", not "never have to drive": "never" would be 98.5%.
+
+- **Told as a talk (2026-12-10).** Jason: "Next up is a Gemini pass (Carbon?) for flow. I want this to feel like a TED
+  talk", then "You have my words! Let's tell the story of why we were looking for this model in the first place. And I'll
+  trust you to choose the best of each generation for each paragraph." Gemini Carbon (twice) and Argon (once) drafted
+  the words around the five fixed pictures from a fact sheet of published lines; every draft was checked for numbers,
+  names and places outside the sheet, first person outside Jason's quotes, and invented causal joins. The page now opens
+  with the origin in Jason's words (an earlier model of the region's transit; "Shorter trips
+  not faster transit."; eleven studies; the ninth pointing to a faster bus; his test, "Car free means no household
+  needing one."), takes each picture as a reveal, and calls back at picture 3: "Shorter trips and faster transit. It
+  took both." (that line is mine, not his). Paragraph by paragraph it takes Argon's flow, Carbon's "What if our homes
+  did?", the live page's Barcelona line, and corrections where the drafts claimed what "most of us think" or turned the
+  median resident into "you". Briefs, runs and checks: claude-memory `experiments/ted-pass/`. None had been printed,
+  so the posters follow the talk too: the combined sheet opens on "It began with five words" and carries the callback;
+  sheet 2 asks "What if our homes did?", sheet 3 ends on "Shorter trips and faster transit. It took both.", sheet 4
+  sets up the cost and carries Barcelona's promise, sheet 5 closes on who decides.
+
+Rerun: `python3 data/scripts/five_pictures.py` (maps, ink maps and the QR, from `unsprawl-hr/unsprawl.json`; needs
+`segno`). The single sheets' QR codes are `data/poster/qr-1.svg` to `qr-5.svg` (segno, error M, border 0, a viewBox
+added). Then `NODE_PATH=$(npm root -g) node data/scripts/poster_pdf.mjs` renders every sheet to PDF and PNG, from
+`data/poster/five-pictures.html` (combined) and `data/poster/single.html#1` to `#5` (one picture each), and warns if a
+sheet overflows. The waffle numbers come from `unsprawl-hr/needs.json` and are typed into the pages and posters, so a
+model rerun means checking them by hand.
+
+## Aim for 100: buses and places built for the new city (2026-12-10, `data/reach/hundred.py`)
+
+Jason, on seeing 50 in 100 on the five-picture page: "Wait, this whole thing only gets us to 50%? I thought we were
+aiming at 100", then "Let's do 100. We can run an airport BRT or LR easily with the new layout".
+
+The 50% (`unsprawled15` in `needs.json`) changes only where people live: today's HRT routes every 15 minutes, needs on
+ground given back moved to the nearest square of the new city. `hundred.py` keeps that layout and today's routes, and
+adds four things, each a stated rule (its docstring has them in full): a local bus grid through every piece of the new
+city, every 7.5 minutes, 5:30 to 23:30, every day; rapid lines every 5 minutes on a minimum spanning tree of
+people-weighted nodes, with detour shortcuts and an airport line from Norfolk International to Norfolk's Amtrak station
+(8.9 km, about 17 minutes); neighbourhood places put one at a time where each reaches the most people still short; and
+one-hectare pocket parks where homes are more than a ten-minute walk (618 m) from a park or the country.
+
+**Result (`hundred15` in `needs.json`): 98.5% of the frame's 1.14 million residents pass every need.** Groceries, a
+pharmacy, a clinic, a library, a congregation and a park reach 100% (to four places). Median jobs within 45 minutes:
+124,637, against 68,398 with today's routes alone on the same map.
+
+- **Added:** 188 local lines (about 308 km of street), 17 rapid lines (about 136 km, counted once where lines share
+  a corridor), 21 feeders; 43 groceries and 52 pharmacies (first run), then 20 libraries, 5 clinics and 9 congregations
+  where the first run left people short; 72 pocket parks of a hectare, on squares where 7,306 people live (93,148
+  people were short of a park before them).
+- **Who's left:** 17,081 people. 16,226 of them live on military land (Naval Station Norfolk, Fort Story, Dam Neck):
+  the model doesn't move bases, and LODES leaves out military jobs, so base residents look short of work they can walk
+  to. 27,500 people live on base in the frame. **Off the bases, 99.92% pass.** The other 855 are two 400 m cells in
+  western Portsmouth (block groups in county 740 tract 213101), 61 to 80 minutes from the airport and within 45 minutes
+  of 18,000 to 19,600 jobs.
+- **Today's routes still matter:** the new network alone (`hundred_newonly.cfg.json`) passes 90.7%, short mostly of work
+  and the trip out of town, which today's routes reach where they stay put (bases, shipyards, port, the Peninsula's
+  airport and stations).
+- **What it costs** (Jason, 12-10: "Today's bus network is an underfunded joke, let's not even compare. Just assume the
+  new bus service - how does that cost per person compare to other major metros? And expandion will lower unit costs
+  significantly since the existing network is basically a specialized service for people that can't drive"). Weekday
+  timetable hours: HRT's routes at every 15 minutes 5,820, the new network 7,066. A year (255 weekdays, 52 Saturdays, 58
+  Sundays and holidays): 4.53 million timetable hours. Timetables leave out layovers, so they're scaled by 1.288, HRT's
+  2024 NTD bus revenue hours (769,031) over its own timetable year (597,099): **5.83 million revenue hours, $732 million
+  a year at HRT's NTD 2024 bus cost of $125.58 an hour, $643 a resident, $1,657 a household.** The new network alone
+  (90.7%): 3.32 million hours, $417 million, $366 a resident. Rapid lines run as light rail at the Tide's $492.71 an hour
+  would add about $347 million. At New York City Transit's bus cost per hour ($293) it would be about $1,500 a resident.
+  An earlier draft of this section used unscaled timetable hours and HRT's FY23 scorecard rate ($126.98): $575 million.
+  That understated it.
+- **Against other metros** (NTD report year 2024, dataset `ekg5-frzt` on data.transportation.gov, summed by each
+  agency's primary urbanized area; fixed routes: every mode but demand response, demand taxi, vanpool and publicos):
+
+  | Urbanized area | Fixed-route $ a resident | Revenue hours a resident | Trips a resident |
+  |---|---|---|---|
+  | New York–Jersey City–Newark | 1,013 | 2.85 | 184 |
+  | San Francisco–Oakland | 889 | 2.45 | 80 |
+  | Washington | 652 | 2.20 | 59 |
+  | **Aim for 100 (this run)** | **643** | **5.12** | not modelled |
+  | Seattle–Tacoma | 604 | 1.63 | 47 |
+  | Boston | 474 | 1.33 | 59 |
+  | Baltimore | 409 | 1.27 | 29 |
+  | Chicago | 372 | 1.49 | 42 |
+  | **New network alone** | **366** | **2.92** | not modelled |
+  | Portland | 357 | 1.36 | 35 |
+  | Denver | 303 | 1.09 | 24 |
+  | Los Angeles | 296 | 1.14 | 34 |
+  | Philadelphia | 292 | 1.20 | 38 |
+  | Virginia Beach–Norfolk, today | 79 | 0.57 | 5.7 |
+
+  The run's residents are the frame's 1.14 million; the urbanized areas use their 2020 populations.
+- **Unit costs and scale.** Across the 589 bus systems (mode MB) running over 20,000 revenue hours in 2024, cost per
+  hour rises with size: an elasticity of +0.15, medians of $114 (20,000–100,000 hours), $141, $163, $178 and $255 (the
+  eight over 3 million). Riders per hour rise faster: medians of 9.5, 13.8, 16.1, 19.7 and 33.2. HRT: $125.58 an hour,
+  9.3 riders an hour, $13.58 a trip; Chicago Transit Authority's buses: $198, 33.2, $5.96; New York City Transit's: $293,
+  54.8, $5.36. Bigger systems sit in costlier cities, so this shows size doesn't bring the hour's cost down, not what
+  scaling HRT would do. Jason's point holds for cost per trip, not per hour: at 21 riders an hour this run would match
+  CTA's $5.96 a trip, about 123 million trips a year, 108 a resident.
+- **Coverage on other cities' own yardsticks** (`data/scripts/coverage_compare.py`, 2026-12-10). Jason: "What coverage
+  do other metros aim for on their transit systems? How does they compare to London, Paris, and Barcelona?" US agencies
+  mostly promise any stop within a quarter mile, whatever the frequency: LA Metro "virtually all residents" within a
+  quarter mile; Fayetteville, NC 60% within half a mile, 6 a.m. to 7 p.m. on weekdays; Kansas City reports 25% within a
+  quarter mile of service every hour or better at the weekday peak. London counts any stop too (TfL: 97% within 400 m in
+  2021, hail-and-ride included), but its buses are frequent. Barcelona promises frequency: the Nova Xarxa de Bus puts
+  "95% of the population" within 300 m of a high-frequency bus. Paris promises rail: once the Grand Paris Express
+  opens, 90% of the region within 2 km of a station. Each yardstick, measured the same way on every side (straight
+  lines from each 100 m cell's centre; a stop's frequency is its best single route-direction over 7–9 a.m. on a
+  weekday, from `twin_transit.py`; Aim for 100's own timetable, with HRT's routes at every 15 minutes):
+
+  | Yardstick (whose) | Their figure | Barcelona city | Barcelona, twin frame | Hampton Roads today | Aim for 100 |
+  |---|---|---|---|---|---|
+  | Any stop within 400 m (London) | 97% | 98% | 74% | 49% | 100% |
+  | A stop every 10 min or better within 300 m (Barcelona) | 95% | 88% | 53% | 0% | 95% |
+  | A stop every 15 min or better within 400 m (US frequent networks) | | 95% | 67% | 7% | 100% |
+  | A rail or rapid station within 2 km (Paris, target) | 90% | 100% | 93% | 7% | 90% |
+
+  The check on the method: on Barcelona city alone (OSM boundary 347950, 101 km², 1.83 million people on GHSL) it gives
+  88% where the city claims 95% (buses only: 86%; at every 8 minutes, 82%), so read it as a few points strict. Aim for
+  100 meets Barcelona's and Paris's own targets on it. The twin frame's Barcelona (4.73 million, Castelldefels to
+  Sabadell and Terrassa) is far lower than the city, as Hampton Roads today is far lower than Aim for 100.
+- **What they spend a resident** (operating; not measured identically, so rough; at 2025's average exchange rates,
+  FRED DEXUSUK 1.3192 and DEXUSEU 1.1306): London about $1,200 (TfL operating costs £8.3 bn in the 2025/26 budget, over
+  9.1 million; TfL also runs main roads); Paris about $1,070 (Île-de-France Mobilités' operator contracts €11.8 bn in
+  2025, over INSEE's 12.45 million); Barcelona about $410 (the integrated system's €2,068 m in 2025, €1,407 m from
+  governments and €661 m in fares, ATM via the Observatori de la Mobilitat de Catalunya, over the fare area's 5.7
+  million in TMB's 2024 presentation). Aim for 100's $643 sits between Barcelona and London. Barcelona reaches its
+  coverage with four times as many people in the same frame, so each hour of bus is shared by more of them.
+- **The pitch.** Jason: '"Spend 75% less and never have to drive" is a fantastic pitch.' What holds: $1,657 a household
+  is 74% less than one car ($6,470), and 84% less than Norfolk's 1.61 cars a household ($10,410). What doesn't, quite:
+  it's public spending, paid through taxes and fares, not a bill each household gets; it's operating cost, without the
+  buses' or rapid lines' capital; "never" is 98.5% of people; and it needs the layout as well as the buses.
+- **How it got there (versions, every need):** a grid and 2,000-person rapid squares every 10 minutes 88.2%; plus feeders
+  and rapid every 5 minutes 91.5%; corridors as a shortest-path tree 97.5%; a minimum spanning tree with the three hubs
+  merged 90.3% (nothing joined downtown to the airport, so 7.4% missed the trip out of town); plus detour shortcuts
+  96.9%; plus the airport line, first run 97.0%; second run (more places) 98.45%; local every 7.5 minutes 98.5%, which
+  also reaches south Virginia Beach's airport trip under an hour.
+
+Pages: the Unsprawled page's needs section has a fifth waffle, "Built for it", and a new section, "Aim for 100", with the
+network map (`unsprawl-hr/hundred-{light,dark}.webp`, `data/scripts/hundred_map.py`). The five-picture page's step 4 and
+the poster now read 98 in 100, the 50 on today's routes and the 48 more with buses built for it shown apart. Also
+changed: "a ten-minute walk" from the country is "half a mile" on the five-picture page, the poster, the Unsprawled
+headline and the front door, because the model's test is 804.7 m as the crow flies, about 13 minutes at the needs
+measure's pace.
+
+Rerun:
+```
+cd upcycle-suburbs/data
+python3 -I reach/hundred.py prep 1
+FREQ=900 python3 -I reach/reach.py output/reach_u/hundred.cfg.json output/reach_u/hundred15_p1.json 4
+python3 -I reach/hundred.py prep 2
+FREQ=900 python3 -I reach/reach.py output/reach_u/hundred.cfg.json output/reach_u/hundred15.json 4
+python3 -I reach/hundred.py score
+python3 -I reach/unsprawled.py score        # -> ../unsprawl-hr/needs.json, state hundred15
+cd .. && python3 data/scripts/hundred_map.py
+```
+The new-network-only run is the same config with `feeds` cut to `new`, saved as `hundred_newonly.cfg.json`, run to `hundred15_newonly.json` and scored with `hundred.py score output/reach_u/hundred15_newonly.json`. Each reach run takes about 30 seconds on 4 cores; the synthetic feed (`gtfs_hundred/`, 14 MB) is rebuilt by `prep` and not committed. The five-picture page's and poster's waffle numbers are typed by hand.
+
+## The front door, in the posters' words (2026-12-10, `index.html`, `data/scripts/acs_turnover.py`)
+
+Jason, once the poster phrasing was set: "why don't we redesign the landing page like this? I feel like we should be
+activating and addressing the sense that this area is blighted and people don't choose to stay. This redesign is
+possible in part because 80% of Norfolk's population only stays for 3 years."
+
+- **The 80% figure doesn't hold as stated**, so the page uses what the Census measures (ACS 2024 1-year, tables
+  B07003, B25038, B23025; `acs_turnover.py` writes `output/turnover.json`). In Norfolk:
+  - 13.3% of residents (±2.1, about 30,000 people) arrived in the city in the past year, from elsewhere in Virginia,
+    another state or abroad. Counties nationwide: 5.8%. The highest of the six cities measured (Hampton 11.3%,
+    Newport News 9.6%, Virginia Beach 8.6%, Chesapeake 8.0%, Portsmouth 7.0%).
+  - 53.2% of households (±4.4) moved into their home in 2020 or later; renters 68.6%, owners 33.7%. US: 38.6%.
+  - 12.3% of households (±1.6) have been in their home since 1999 or earlier, so 88 in 100 moved in during 2000 or
+    later. US: 17.0%.
+  - 11.0% of residents over 16 are in the armed forces. US: 0.5%.
+  - Born in Virginia: 45.0%, close to Virginia's own 48.4%, so "not from here" isn't the story. Arrival is.
+- **The front door opens on arrival:** "13 in 100 of us arrived in Norfolk in the past year", then "We already move.
+  The question is where to." (mine), then the question the studies put to the place, in Jason's words. The 88 in 100
+  sits beside the model's "Nine in ten of us would move": over a generation, Norfolk already re-sorts nearly that many
+  households. Those are a cross-section, not a cohort: they say how long today's households have stayed, not how long
+  any one household will.
+- **No "blight" on the page.** Blight was urban renewal's legal word for land to be cleared, and Norfolk did a great
+  deal of urban renewal. The page answers the feeling with the question "What would make this a place people choose
+  to stay?" instead.
+- **The question opens it, and the headlines carry it** (Jason, 12-10: ""What would make this a place people choose to
+  stay?" Should be our opener." / "It also directly addresses city planners via the general public." / "Let's make
+  the headlines speak for themselves - people often just read the headlines"). The h1 is the question; every h2 and h3
+  is a sentence that stands alone, so the headlines read top to bottom are the whole argument. He sent
+  [WHRO, 18 July 2024](https://www.whro.org/business-growth/2024-07-18/regional-groups-studying-whos-leaving-hampton-roads-and-why-as-region-fights-to-hold-on-to-young-workers)
+  as the kind of story the region runs all the time.
+- **Who leaves, checked at source** (`data/scripts/young_adult_migration.py`, `output/young_adults.json`). WHRO
+  reported that "about a third of residents living here at age 16 don't live in the region by 26." The Census
+  Bureau's Migration Patterns data (people born 1984 to 1992) agrees: of 201,359 who lived in Hampton Roads' two
+  commuting zones at 16, 66.2% lived in either at 26, so 34 in 100 lived elsewhere. Nationwide, 68.7% live in their
+  own commuting zone at 26. By zone: the Southside (Virginia Beach CZ) keeps 64.9%, the Peninsula (Newport News CZ)
+  57.9%. Where they went: Washington, Richmond, New York, Raleigh, Atlanta, Charlotte. So the region loses its young
+  a little faster than the US, not at a rate unlike anywhere else; the page says "a bit more than in the US".
+- **The study's reasons** (Hampton Roads Executive Roundtable, as reported by WHRO): affordability, availability of
+  housing and healthcare, a lack of job opportunities and perceptions of safety. The page sets the car's $6,500 a
+  year beside "affordability" as a fact, and leaves the link to the reader.
+- **The talk page and posters follow** (Jason: "Talk page and posters should get an update. Then merge!"). The talk's
+  five h2s are now the front door's sentences. Each poster's headline gains a subhead that finishes the thought on
+  its own: "Move closer together. / Nearly four Norfolks of land go back to nature."; "98 in 100 / could, closer
+  together with buses built for it."; "A quarter of a car. / That's what a bus every 7½ minutes on every street would
+  cost a household."; "Who keeps the $6,500? / A car costs a household that much a year. Landowners, or the people
+  who live here?" All six sheets still fit 11×17, and the QR codes are unchanged.
+- **The royal we** (Jason, 12-10: "You can drop my name, and just say, "We asked:" royal We"). Across the
+  sub-site's pages, every attribution of a quote to Jason is now "we": "We asked: …", "our test", "as we put it", "We
+  set out to study …". His words inside the quotes are unchanged. The bylines ("Jason Edelman with Claude") and the
+  site's address stay.
+- **A web, not a series** (Jason, 12-09): the five pictures, each with the studies behind it; then the walk up close
+  (studies 1 to 4, the city, permission, the climate); then every study in the order it came, as a short list. The
+  ranked findings and the long list of questions came off the front door; each still lives on its study's page.
+- **One way in** (Jason, 12-10: "link it from the front door and connect jason-edelman.org to the front door"): the
+  homepage card's button went to the fly-over, so people arriving from the homepage skipped the question. The button now
+  reads "Start here" and opens the front door (the card's picture and title already did). The front door links the
+  fly-over under the five-pictures link and in picture 2's "Behind it", and the fly-over's breadcrumb leads back to the
+  front door. Its last "ten minutes" labels became "half a mile", the model's test, as on the other pages since #138.
+- **Left out:** the earlier transit model is just "an earlier model of the region's transit". Jason, 12-10: "I did
+  this on my own initiative. They didn't ask for this ... We can leave them out of it!"
+
+## The 15-minute city (2026-12-10)
+
+Jason, 12-10: "let's connect this to the 15-minute cities literature - I believe we've designed one, or several". On
+the Unsprawled page, after the yardsticks in "Aim for 100" (`#fifteen`). Script `data/reach/fifteen.py`, output
+`data/output/fifteen.json`.
+
+- **The literature, read at source.**
+  - Moreno, Allam, Chabaud, Gall and Pratlong, "Introducing the '15-Minute City'", *Smart Cities* 4(1):93-111 (2021):
+    "six essential urban social functions ... (a) living, (b) working, (c) commerce, (d) healthcare, (e) education and
+    (f) entertainment", and "basic essential services within a 15-min walking or cycling distance". Four dimensions:
+    density, proximity, diversity, digitalization. No radius, no density threshold, no test for work; transit isn't in
+    the definition.
+  - Bruno, Monteiro Melo, Campanelli and Loreto, "A universal framework for inclusive 15-minute cities", *Nature
+    Cities* 1:633-641 (2024; read in the arXiv preprint 2408.03794). OpenStreetMap places in nine categories, 200 m
+    hexagons, walking and cycling by OSRM; the target is 90% of a city's people within 15 minutes. They move services,
+    not people. "As for more sprawl cities, for instance, US cities, the low densities doom them far from the idea of a
+    proximity-based city. Since a substantial increase in the population density in already inhabited areas is not an
+    option in many concrete cases ..." Their appendix: "most cities would be close to the 15-minute city if they were
+    free from car traffic and therefore more suitable for bikes".
+  - Abbiasov, Heine, Glaeser, Ratti, Sabouri, Salazar Miranda and Santi, "The 15-minute city quantified using human
+    mobility data", *Nature Human Behaviour* 8:445-455 (2024; read in the arXiv preprint 2211.14872, the published
+    version's figures may differ slightly): the median US neighbourhood makes 12.1% of trips to basic amenities within a
+    15-minute walk, about 32% in the Northeast and 16% or fewer in the South; access explains 74% of the variation within
+    urban areas; and local living goes with more "experienced segregation for poorer, but not richer, urbanites".
+  - Melbourne's 20-minute neighbourhood (800 m, a 20-minute return walk) wasn't read at source: the Victorian
+    Government's pages refused automated access (403), so it isn't cited on the page.
+- **The test** (ours; Moreno gives no thresholds): a grocery; a pharmacy or clinic; a school (every OpenStreetMap
+  school, private included); a park, or orchard and marsh given back. A function passes when its nearest place is within
+  15 minutes, walking 1.34 m/s or cycling 15 km/h, streets 1.3 times the straight line (928 m and 2,885 m). Living
+  always passes; working is reported, not tested.
+- **Results, walking** (share of people reaching all four; all but a school in brackets): today 13.2% (17.4%);
+  unsprawled 59.0% (66.8%); aim for 100 77.7% (88.1%); ten floors 82.0% (84.9%). The other cities, from block group
+  centres and without schools (their destination files hold none): Richmond 30.0%, Baltimore 49.8%, Philadelphia 63.3%;
+  Hampton Roads' six cities by the same method 17.0%, matching the 100 m grid's 17.4%. Median minutes to the farthest of
+  the four: 24.8, 13.4, 11.4, 8.3. Jobs within a 15-minute walk, median resident: 797, 5,743, 5,743, 14,036.
+- **"Or several."** The new city's lived-in squares form separate places (touching squares, 8 ways). Aim for 100 has
+  51 places of 1,000 people or more, holding 98% of residents; 25 of them pass for 9 in 10 of their people (30% of
+  residents live in them), 34 without the school test. Unsprawled: 15 of 51. Ten floors: 19 of 40, holding 62% of
+  residents. The biggest places fail mostly on schools: in aim for 100, 10.4% of residents miss only a school. Aim for
+  100 never added schools, because the needs test counts school as met by the yellow bus. A school within a 15-minute
+  walk of every home is the next move.
+- **By bike** the test barely discriminates: today 91.6% pass, aim for 100 99.7%. On paper Hampton Roads is already a
+  15-minute city by bike; whether anyone would ride its streets is outside the test (Bruno's appendix makes the same
+  point about car traffic).
+- **The connection, my reading.** Bruno rules out the move this study makes: raising density on ground already lived
+  on. Unsprawled does it by moving people onto ground already built and letting services follow, where Bruno moves
+  services to people. Abbiasov's warning is the risk: local living can deepen segregation for poorer residents, so who
+  lives in which of the 25 places, and whether the rapid lines join them, decides which kind of 15-minute city this is.
+  Also renamed on the way: the Unsprawled page's map caption and method note now say "half-mile test", matching the
+  fly-over (#141).
+
+## What moves, and what changes with density (2026-12-10)
+
+We asked: "what would the practical consequences of this transition be? What would move? Schools obviously, but
+what else? Let's look at different spectra of distributions that are population density driven and see what else
+changes." Script: `data/scripts/unsprawl_spectra.py` (writes `data/output/spectra.json`), with public services and
+car services from `data/scripts/fetch_services.py` (OpenStreetMap, both twin frames). Everything here is the
+frame's 1.14 million people on the model's 100 m grid; a 15-minute walk is the 928 m disc of the 15-minute section.
+
+**The density spectrum.** People within a 15-minute walk of each resident, people-weighted:
+
+| | 25th percentile | median | 75th | lived-in ground |
+|---|---|---|---|---|
+| Today | 3,400 | 4,700 | 6,300 | 609 km² |
+| Unsprawled | 23,100 | 29,900 | 37,300 | 49 km² |
+| Ten floors | 51,500 | 66,900 | 86,800 | 24.5 km² |
+| Barcelona (same-size frame) | 19,900 | 44,400 | 79,900 | 616 km² |
+
+Unsprawled puts the median resident between Barcelona's quarter and its median; ten floors between its median and
+its three quarters. Barcelona's spread is wider: it has towns and a dense core, where the model has 25 places of
+much the same density.
+
+**What stands on ground given back.** 83% of today's people live on squares the model turns to orchard or marsh,
+on 480 of 609 km² of lived-in ground. Most kinds of place sit there in about the same share (70–86%): supermarkets
+82%, pharmacies 83%, filling stations 81%, self storage 86%, places of worship 73%, fire stations 61% (51 of 84).
+The kinds that already sit in the cores mostly stay: hospitals 27% (4 of 15), police 45%, parking lots 46%, schools
+50% (182 of 365), bakeries and clothes shops 53%.
+
+Work is the other way round: 184,000 of 508,000 jobs (36%; LODES 2024, which leaves out uniformed military) stand
+on ground given back. The jobs that follow people move: food and lodging 60%, retail 53%, other services 53%, real
+estate 51%. The jobs tied to a place stay: manufacturing 11%, wholesale 19%, education 24%, public administration
+29%. Our reading: the work that moves is the work that serves households, and it moves with them.
+
+**The threshold spectrum.** A shop or school needs some number of people to keep its doors open (central place
+theory calls it the threshold). Divide each kind's count by the people it serves and set that against the people
+within a walk. Per 100,000 people, Hampton Roads against Barcelona:
+
+| Band | Kinds (Hampton Roads / Barcelona, per 100,000) |
+|---|---|
+| About the same | schools 32 / 30, banks 16 / 16, doctors and clinics 13 / 13, libraries 4.0 / 4.1, child care 5.6 / 7.1, dentists 5.6 / 6.8, hospitals 1.3 / 1.7 |
+| More here: the car and the lot | parking lots 480 / 95, filling stations 31 / 10, car parts and tyres 8.3 / 1.1, car repair 15 / 8.7, car dealers 10 / 4.7, self storage 13 / 1.1, fast food 61 / 24, convenience stores 33 / 18, places of worship 78 / 12, fire stations 7.4 / 0.8 |
+| More there: the walk | bakeries 2.6 / 23, bars 7 / 53, cafés 10 / 48, supermarkets 13 / 42, pharmacies 10.5 / 41.5, community centres 4.2 / 13, clothes shops 14 / 32 |
+
+The first band is institutions sized to people, and they would move with them: the same number of schools,
+libraries and doctors, in fewer and denser places. The second band shrinks with the car. The third grows with the
+walk. OpenStreetMap undercounts small shops here more than in Barcelona (Norfolk's map held 16 of the Census's 27
+drugstores), so the third band's gaps are partly the map's; the first band's match suggests the map is fair for
+institutions.
+
+What the median resident has within a 15-minute walk, today (counted) against Unsprawled (if places follow people,
+at this region's own rates and at Barcelona's):
+
+| | Today | Unsprawled, our rates | Unsprawled, Barcelona's rates |
+|---|---|---|---|
+| Supermarkets | 0 | 3.9 | 12.5 |
+| Pharmacies | 0 | 3.2 | 12.4 |
+| Cafés | 0 | 3.0 | 14.3 |
+| Schools | 1 | 9.6 | 8.9 |
+| Restaurants | 2 | 27 | 36 |
+| Filling stations | 1 | 9.3 | 3.0 |
+| Parking lots | 7 | 144 | 29 |
+
+So density decides how much is within a walk, and the mix decides what. Unsprawled at this region's rates would
+put nine filling stations and 144 parking lots within a walk of the median resident, which is the car economy kept
+at walking density. The rates fall as cars do; this table holds them fixed.
+
+**Fewer per person, closer to everyone.** Barcelona has a third as many filling stations per person as Hampton
+Roads, and 86% of its people live within a 15-minute walk of one, against 62% here. The same holds for car repair
+(75% against 28%), police (66% against 11%) and post offices (67% against 18%). Density does what count can't.
+
+**Area against people.** Some services scale with people (schools, doctors); others with the ground they cover.
+Fire is the clearest. ISO grades a fire department on having an engine company within 1.5 road miles of each
+property; at the model's 1.3 detour that's 1.86 km in a straight line. Today 84 stations put 72% of residents
+within that reach, and a greedy placement on a 300 m lattice needs about 117 to reach 99%. Unsprawled needs about
+32, and ten floors about 16. 51 of the 84 stand on ground given back, and the 33 that stay cover 49% of Unsprawled's
+residents, because they stand where the city was, not where it lands. Barcelona's same-size frame has 36 stations
+for 4.7 million (OpenStreetMap). Everything else that passes every door (mail, trash, school buses, street
+sweeping, patrol, water and sewer mains) scales with lived-in ground, which falls from 609 km² to 49.
+
+**What this adds to the list of things that move**, beyond schools: about 650 congregations' buildings, four in five
+filling stations, car washes, repair shops, dealers and storage yards, 51 fire stations (replaced by about 32), and
+the jobs that serve households. What stays: hospitals, the bases, the port, factories, universities and government.
+
+**Limits.** OpenStreetMap's completeness differs by kind and by place. Places-follow-people is an assumption: it
+ignores rents, ownership and how long it takes a shop to find its customers. The fire count is a greedy estimate,
+not an optimised plan, and ISO's grade has other parts (water, staffing, dispatch).
+
+## Density selects: a viability model (2026-12-10)
+
+We asked: "Look at success rate and margins for all businesses and public service utilization as a function of
+density, and then let's construct a viability model that selects as density increases." Scripts:
+`data/scripts/density_measure.py` (measures, writes `data/output/density_measure.json`) and
+`data/scripts/density_viability.py` (the model, writes `data/output/density_viability.json`). Inputs are Census and
+IRS bulk files in `data/raw/density/` (gitignored; the Census API now wants a key, the bulk files don't).
+
+Density here is population-weighted density (PWD): the density of the tract the average resident lives in. Hampton
+Roads' metro is 1,406 people per km²; the 393 US metros' quartiles are 513 / 765 / 1,127.
+
+**1. What survives, per person, at each density** (County Business Patterns 2022 by county, which counts every
+establishment, banded by county PWD; per 100,000 residents):
+
+| Kind | under 250 | 1,000–2,000 (Hampton Roads) | 8,000–16,000 (Philadelphia, San Francisco, Boston) | 16,000+ (Brooklyn, Queens, Manhattan, Bronx) |
+|---|---|---|---|---|
+| Supermarkets | 16 | 17 | 37 | 65 |
+| Pharmacies | 12 | 11 | 20 | 32 |
+| Laundromats | 0.6 | 2.7 | 6.7 | 19 |
+| Theater companies | 0.2 | 0.7 | 2.3 | 7.7 |
+| Child care | 19 | 24 | 44 | 35 |
+| Gas stations | 54 | 27 | 14 | 7.9 |
+| Auto parts stores | 15 | 11 | 4.3 | 3.0 |
+| New car dealers | 5.6 | 6.4 | 2.0 | 1.4 |
+| Congregations | 94 | 45 | 36 | 34 |
+
+The curves bend. Gas stations fall steadily, sevenfold from the countryside to New York. Supermarkets stay flat until about
+2,000 people per km² and pharmacies until about 4,000, then both climb steeply. Laundromats rise thirtyfold. The ZIP-level file
+looked like it showed the same and more, but it drops small cells, and drops more of them where places are thin
+(it holds 43% of rural counties' supermarkets and 100% of the densest), so it exaggerates the gradient; the county
+file is used instead.
+
+**2. Across metros, holding size fixed** (Poisson fits across 393 metros: establishments = a · people^b · PWD^g).
+Per-person counts rise with density for theater companies (g = 0.70), laundromats (0.67), supermarkets (0.43),
+bakeries (0.42), barbers (0.33), cafés (0.30) and bars (0.29). They fall for dollar stores (−0.46), used car dealers
+(−0.38), gas stations (−0.37), congregations (−0.31), auto parts (−0.28), department stores (−0.27), tire dealers
+(−0.25), self storage (−0.24), home centers and warehouse clubs (−0.20). Restaurants barely move (0.12), fast food
+and doctors' offices not at all. The median kind scales one-for-one with metro size (b = 1.0); artists, musicians and parking grow faster than
+size, bars and museums slower. For the mix, density matters more than size.
+
+**3. Revenue per shop** (2022 Economic Census by metro; elasticities with density, size held fixed). Density splits
+into how many shops there are and how much each takes in, and their sum is how much residents spend there:
+
+| Kind | shops per person | receipts per shop | spending per resident |
+|---|---|---|---|
+| Supermarkets | +0.43 | −0.42 | +0.03 |
+| Barbers | +0.33 | −0.35 | +0.12 |
+| Laundromats | +0.67 | −0.25 | +0.49 |
+| Bakeries | +0.42 | +0.18 | +0.67 |
+| Bookstores | +0.14 | +0.40 | +0.68 |
+| Cafés | +0.30 | +0.10 | +0.43 |
+| Bars | +0.29 | +0.03 | +0.33 |
+| Gas stations | −0.37 | +0.07 | −0.30 |
+| Used car dealers | −0.38 | −0.22 | −0.54 |
+| Dollar stores | −0.46 | +0.02 | −0.24 |
+
+Two kinds of selection show. Format: the same grocery money goes to more, smaller, closer supermarkets (and the same
+haircut money to more, smaller barbers). Market: money moves from the car (gas, used cars, parts, tyres, warehouse
+clubs, dollar stores) to the walk (bakeries, books, cafés, bars, florists, laundromats). True profit margins aren't
+published by place; payroll's share of receipts is (supermarkets 10%, cafés 27%, barbers 48%, nationally), and for most
+kinds it barely moves with density.
+
+**4. Success rate** (Business Dynamics Statistics 2023, county by sector, 2016–2019 and 2022–2023). Denser counties
+open and close more businesses. Retail's yearly exit rate is 7.6% where Hampton Roads sits (county PWD 1,000–2,000)
+and 10.7% in counties over 8,000; food and lodging 8.4% and 10.3%. Entry rises with it. 44.8% of establishments are
+over ten years old in Hampton Roads' band, 39.4% in the densest. So density lowers each shop's odds and raises the
+number and variety of shops: it selects harder and offers more to select from. IRS returns by ZIP agree from another
+side: 16–17% of returns carry a sole proprietor's business in thin places, 22–23% in dense ones, and their net income
+tracks local incomes (between 14% and 18% of the average return's income across the range).
+
+**5. Public services.** City spending per resident (2022 Census of Governments, 3,087 cities of 10,000+, state fixed
+effects; elasticity with city density): networks get cheaper per person, sewerage −0.31, highways and streets −0.15,
+water −0.10; services sized to people don't move, police +0.03, fire +0.02, solid waste +0.02, parks −0.02,
+libraries +0.04 (none distinguishable from zero); parking rises, +0.29. So fire stations follow ground (as in "What
+moves") but fire budgets follow people: staffing is most of the cost. Transit (National Transit Database 2024, 457
+urban areas by urban-area density): trips per resident run 6.8 a year below 800 people per km², 21–27 between 1,000
+and 2,000, and 102 in the nine urban areas above 2,000; riders per vehicle hour 10.8, about 20, and 47.8; cost per
+trip $12.80, about $10–11, and $6.50. The jump is at the top: transit, like the supermarket, pays off past a
+threshold.
+
+**6. The model.** Each layout's residents are put on the county curves: a resident whose 15-minute walk holds W
+people sits at walk density W / 2.705 km², which matches the tract PWD scale almost exactly (on Hampton Roads today,
+1,817 against 1,838 people per km²). The expected number of a kind within the walk is the curve's rate at that
+density times W. A kind's threshold is the walk density at which that reaches one. Ordered by threshold, kinds come
+within the median resident's walk like this:
+
+- **Already there today** (median walk density 1,767): fast food, restaurants, congregations, doctors, dentists,
+  hair salons, gas stations, cafés, auto repair, child care, banks.
+- **Picked up by Unsprawled** (11,189): supermarkets, therapists, gyms, artists and performers, pharmacies, liquor
+  and convenience stores, bars, massage and personal care, clothing, private schools, jewelers, dry cleaners,
+  furniture, arts schools, gift shops, bakeries, laundromats, vets, electronics, florists, food trucks, barbers.
+- **Picked up by ten floors** (24,999; Barcelona's frame sits at 16,614): car washes, hardware, theater companies,
+  self storage, musicians, sporting goods, bookstores, pet stores, museums, tyre dealers. (A car business can come
+  within a walk at high density even as the region keeps fewer of them: few per person, many people per walk.)
+- **Out of walking reach in every layout:** hospitals, department stores and bowling alleys never reach one per walk on
+  US rates; warehouse clubs, home centers and movie theaters would need walk densities of 47,000–59,000, beyond any US
+  county. They serve a region, so they need the rapid lines of Aim for 100, not a walk.
+
+The median resident has 11 of 55 kinds within a walk today, 37 Unsprawled and 48 at ten floors (47 at Barcelona's
+density on US curves). Region-wide, the same 1.14 million people sustain about:
+
+| | Today | Unsprawled | Ten floors |
+|---|---|---|---|
+| Supermarkets | 197 | 443 | 659 |
+| Pharmacies | 131 | 233 | 327 |
+| Cafés | 288 | 424 | 450 |
+| Child care centres | 280 | 438 | 412 |
+| Bars | 130 | 232 | 220 |
+| Laundromats | 34 | 92 | 181 |
+| Theater companies | 9 | 33 | 71 |
+| Gas stations | 307 | 158 | 110 |
+| Car dealers, new and used | 155 | 68 | 49 |
+| Auto parts stores | 117 | 55 | 40 |
+| Self storage | 68 | 37 | 33 |
+| Congregations | 515 | 413 | 394 |
+
+The model's totals today are near what OpenStreetMap shows (307 gas stations against 352 filling stations mapped in the frame).
+
+**Limits.** The curves are cross-sections: they show what US places of each density sustain, not what Hampton Roads
+would become, and the densest bands are New York, Philadelphia, San Francisco and Boston, richer and more visited
+than this region. The "chance of one within a walk" assumes places spread like people; they gather on main streets,
+so for kinds OpenStreetMap maps well the model runs high today (supermarkets 55% against 38% mapped, gas stations
+69% against 62%). Physicians' offices dip in the 8,000–16,000 band because doctors there work in large practices and
+hospitals, not because there are fewer doctors. Revenue elasticities are measured across metros whose densities span
+a factor of two and are not extrapolated in the model. Transit's elasticity across urban areas is too noisy to state;
+the bands are reported instead. Schools and libraries' use isn't measured here.
+
+**Where four cities' shops land** (`data/scripts/density_cities.py`, writes `data/output/density_cities.json`).
+Each city's own count per 100,000 residents for a kind is placed where it meets that kind's county curve: the density
+at which US counties keep that many per person. So a city is placed by its shops, not by where its people live. A
+city's overall place is the median of its marks that land on a steep enough part of the curve. Hampton Roads (the
+seven cities) has shops like a place of about 1,000 people per km² while its people live at about 1,600; 18 of its 28
+well-placed marks sit below its own density (private schools, cafés, dentists and bakeries lowest). San Diego (the
+county) has shops like about 2,700 against 2,900. New York's five boroughs are most of the densest band, so they land
+there by construction. County Business Patterns leaves out government establishments, so military commissaries and
+federal hospitals are missing from Hampton Roads' counts.
+
+**Barcelona by its own census** (11 December). The Ajuntament's *Cens de locals en planta baixa* for 2024
+(`data/raw/density/bcn/2024_CensComercial_BCN.csv`, downloaded by hand from Open Data BCN because the portal refuses
+automated downloads) lists 68,024 ground-floor premises in the municipality, 61,875 of them active. Against the INE
+padrón's 1,702,547 residents (1 January 2024). Its activity codes match 19 of the 55 kinds cleanly; the rest are left
+out rather than forced (bars and cafés are one code; clothing isn't split the US way; barbers sit with salons; banks,
+health, car dealers and repair, pets, toys, parking and department stores don't line up). The city's walk density is
+GHSL inside the OSM boundary (100.7 km², 1.83 million people on GHSL, 7% over the padrón): 28,300 per km², a little
+denser than New York's 24,300.
+
+Barcelona runs past the end of the US curves: in 15 of the 19 kinds it keeps more per person than the densest US
+counties (the Bronx, Brooklyn, Manhattan, Queens). The census counts every active premises, one-person shops included,
+and County Business Patterns counts only employers, so the census is bracketed with Census Nonemployer Statistics 2022
+(`data/raw/density/nes/nonemp22co.txt`, county file, NAICS 2022): adding every sole proprietor in those four counties,
+Barcelona still keeps clearly more (1.7× or more) in 7 kinds, and about the same (1.1–1.2×) in 4 more.
+
+| Kind (per 100,000) | Barcelona | Densest counties, employers | + every sole proprietor |
+|---|---|---|---|
+| Bakery | 106 | 8 (12.9×) | 39 (2.7×) |
+| Bookstore | 23 | 2 (10.9×) | 6 (3.6×) |
+| Electronics | 45 | 7 (6.6×) | 25 (1.8×) |
+| Furniture | 31 | 7 (4.2×) | 13 (2.4×) |
+| Hardware | 16 | 5 (3.4×) | 7 (2.4×) |
+| Full-service restaurant | 260 | 110 (2.4×) | 149 (1.7×) |
+| Pharmacy | 63 | 32 (2.0×) | 38 (1.7×) |
+| Supermarket | 152 | 65 (2.3×) | 135 (1.1×) |
+| Beauty salon | 165 | 41 (4.0×) | 277 (0.6×) |
+| Fast food | 46 | 100 (0.5×) | 124 (0.4×) |
+| Gas station | 4 | 8 (0.5×) | 10 (0.4×) |
+
+The other eight kinds are in `density_cities.json` and on the page. Barcelona keeps fewer fast-food places, gas
+stations, congregations and liquor stores per person than the densest US counties. Because its counts run off the
+curves, Barcelona has no overall place on the ladder; on the page its marks sit in the right margin with the factor.
+Without the census file the script falls back to the OpenStreetMap counts for the twin frame (11 kinds).
+
+**Barcelona's shops, one by one, 2016 to 2024** (`data/scripts/bcn_panel.py`, writes `data/output/bcn_panel.json`;
+11 December). The 2016 and 2022 censuses (downloaded by hand into `data/raw/density/bcn/`; 2019 was too large to
+pass along) link to 2024 by the city's own premise IDs. A business survives if its premise is active at both ends under
+the same name; a new name or an empty premise counts as a closure. The censuses are rolling, so each premise's yearly
+rate is fitted to its own interval between revisions (median 2.1 years for 2022–2024).
+
+| Walk density at the shop | Businesses closing a year (2022–2024) | Of which the premise goes empty | Empty premises filling a year |
+|---|---|---|---|
+| under 15,000 | 6.9% | 2.1% | 24% |
+| 15,000–20,000 | 7.2% | 1.7% | 30% |
+| 20,000–25,000 | 8.7% | 2.0% | 35% |
+| 25,000–30,000 | 8.4% | 2.3% | 30% |
+| 30,000–35,000 | 8.9% | 2.5% | 32% |
+| 35,000–40,000 | 9.7% | 2.9% | 36% |
+| over 40,000 | 10.0% | 2.6% | 39% |
+| all | 9.0% | 2.5% | 34% |
+
+Density raises the odds a shop closes and shortens the time its premise stands empty: half of empty premises are taken
+within about 2.5 years in the thinnest band and 1.4 years in the densest. The flows square with the stock: about 2.5%
+of shops emptying a year against a third of empty premises filling gives a steady vacancy of about 7%, near the 9%
+counted. The yearly closing rate is close to US retail's (7.6% where Hampton Roads sits, 10.7% in counties over
+8,000; County Business Patterns' employer establishments, so not the same count) and rises with density the same way.
+Over the longer run 2016–2024, 8.1% close a year, and of 60,253 premises active in 2016, 9,737 (16%) have left the
+census, merged, rebuilt or turned to other uses. The steadiest kinds are congregations (2.5% a year), gas stations,
+dry cleaners, schools and pharmacies (5–6%); the most changeable are electronics (12%), fast food (11%), clothing and
+leisure shops (11%) and restaurants (10%). What it counts is what the street sees: a new sign over the door is a
+change, and a new owner under the old sign is not. We noticed: "These caveats actually strengthen the data because
+they depict more of the street level change than worrying about legal details." Counting the premises that left the
+census as change too, about a tenth of the ground floor changes each year (10.2% for 2022–2024, 10.4% for 2016–2024,
+taking the median interval for premises with no second date). The 13,023 premises whose status the 2016 census
+couldn't record are left out; that one is a gap, not a view of the street.
+
+**The page** (`density/`, "What a Walk Keeps Open", 10 December). One ladder carries the model and the four cities:
+rows are the 55 kinds in threshold order on a log axis of walk density; each row's thickness is its county rate
+per person against the 1,000–2,000 band (Hampton Roads'), linear and cut at 5×, pale before its threshold and dark
+after; each city's emoji at the top marks where its people live, and on every row the same emoji marks where its
+own count lands (faded where the curve is too flat or the count runs off it). We asked for "the average density of
+the city on the axis, then mark where each city falls on each series", with "a memorable emoji for each city":
+Hampton Roads 🧜‍♀️ (Norfolk's mermaid, standing for all seven cities), New York 🗽, San Diego 🦭 (La Jolla's sea
+lions), Barcelona 🦎 (Gaudí's lizard). Where a city's count runs past the end of a curve that is still rising, its
+emoji sits in the right margin with the factor over the densest band. Rerun: `python3 upcycle-suburbs/data/scripts/density_page.py` writes
+`density/density.json` from the two outputs above.
+
+**Against the literature** (each read at source; see the links):
+
+- *Scaling.* [Bettencourt and colleagues (2007)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/) found that
+  "Quantities reflecting wealth creation and innovation have beta approximately 1.2 >1 (increasing returns), whereas
+  those accounting for infrastructure display beta approximately 0.8 <1 (economies of scale)"; their table puts
+  gasoline stations at 0.77 with city population (read from the PMC page, not the PDF). With density held apart, we
+  find gas stations scale one-for-one with metro size (b = 1.02) and fall with density (g = −0.37). Our reading: in
+  their fit, size stands in for density. [Youn and colleagues (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4759798/)
+  find establishments overall scale with "α = 0.98 ± 0.02"; ours is 1.02.
+- *Thresholds.* The ladder is central-place theory's threshold population (Berry and Garrison, 1958) measured
+  per walk instead of per town. We couldn't read their paper, so none of its numbers are used.
+- *Variety.* [Schiff (2015)](https://doi.org/10.1093/jeg/lbu040), 127,000 restaurants in 726 US cities: "The
+  elasticity with respect to population density, independent of population size, is between 0.16 and 0.21", with
+  "the rarest cuisines found only in the biggest, densest cities."
+- *Survival.* [Renski (2011)](https://doi.org/10.1111/j.1435-5957.2010.00325.x): "Industrial localization has a
+  positive influence on new businesses survival in five of the eight industries examined", while "The benefits of
+  city size are limited to two study industries, with diseconomies of size found for an additional three." A working
+  paper on New York restaurants ([Schiff, Cosman and Dai, 2022](https://www.nathanschiff.com/webdocs/my_papers/SchiffCosmanDai_final.pdf))
+  finds "restaurants in locations with an entrant count in the top decile ... are 22% more likely to exit after a year".
+  Both fit what the county data show: dense places churn harder.
+- *Public cost.* [Carruthers and Ulfarsson (2003)](https://doi.org/10.1068/b12847), 283 metropolitan counties: per
+  person costs fall with density for total spending, capital, roads, police and education, and "density is
+  insignificant and/or negative except in two logical instances: other transportation and sewerage." Our city-level
+  fit agrees on roads and disagrees on sewerage (−0.31 here). [Ladd (1992)](https://doi.org/10.1080/00420989220080321),
+  247 large counties in 1985, found "a U-shaped relationship between spending and density; except in sparsely
+  populated areas, higher density typically increases public sector spending." We see no upturn, for any function
+  except parking, in cities of 10,000 or more. [Hortas-Rico and Solé-Ollé](https://ieb.ub.edu/wp-content/uploads/2018/04/2008-IEB-WorkingPaper-06.pdf)
+  (Spain, working-paper version): "a 1% increase in urbanized land increases local public spending by around 0.11%"
+  (the cost effect).
+- *Transit.* [Ewing and Cervero (2010)](https://doi.org/10.1080/01944361003766766) put transit use's elasticity with
+  respect to population density at 0.07 and write that "mass transit needs 'mass'" "is not supported by the low
+  elasticity of population density"; "the elasticity of transit riding with respect to retail density is three times
+  greater than that of population density." That fits the bands here: little change across most US urban areas, a
+  jump only in the few densest, where the shops are dense too.
+
+## Data
+
+```
+pip install shapely pandas numpy pyproj pillow scipy python-igraph
+python3 data/scripts/fetch_norfolk.py     # raw layers into data/raw/ (gitignored); no owner names kept
+python3 data/scripts/analyze_norfolk.py   # data/output/norfolk_leagues.csv, norfolk_city_checks.json
+python3 data/scripts/build_study1.py      # study-1/leagues.json, map-light.png, map-dark.png
+python3 data/scripts/tax_bill.py          # data/output/norfolk_tax_bill.json (figures typed from the FY2026 budget)
+python3 data/scripts/analyze_mixture.py   # walk graph, LODES jobs, ACS cars: norfolk_mixture.csv, *_eras.json
+python3 data/scripts/analyze_pipes.py     # sewer mains per home, priced: norfolk_pipes.csv, *_eras.json
+python3 data/scripts/build_walk.py        # study-1/walk-light.png, walk-dark.png, mixture.json
+python3 data/scripts/fetch_street_life.py # Study 2 layers: buildings, parking, driveways, sidewalks, pavement,
+                                          #   signals, crashes, speed studies, licenses (no owner fields), OSM
+python3 data/scripts/analyze_transects.py # the eight walks (~2 min): data/output/norfolk_transects.json, study-2/transects.json
+python3 data/scripts/analyze_network.py   # reach and meshedness by league: norfolk_network.csv, *_eras.json
+python3 data/capex/scripts/fetch.py       # the adopted CIPs into data/capex/raw/ (then parse_old, parse_new, build;
+                                          #   needs pdftotext; see data/capex/README.md)
+python3 data/scripts/analyze_capex.py     # street capital by kind and place: norfolk_capex.csv, norfolk_capex.json
+python3 data/scripts/build_study2.py      # study-2/study2.json
+python3 data/scripts/fetch_behavior.py    # ACS B08141/B08301, LODES OD 2023, tract outlines; `... lime` for scooter trips
+python3 data/scripts/analyze_topology.py  # norfolk_topology_tracts.csv, norfolk_topology.json, study-3/topology.json
+python3 data/scripts/fetch_behavior.py ctpp  # CTPP 2017-2021 tract flows, B302103 and B303202 (free key: CTPP_API_KEY)
+python3 data/scripts/analyze_walkflows.py # borders by kind, walk shares: norfolk_walkflows.json, *_pairs.csv, study-3/walkflows.json
+python3 data/scripts/fetch_street_life.py water  # Census TIGER area hydrography around the city: raw/hydro_area.geojson
+python3 data/scripts/analyze_spaces.py    # parking seas, rooms, faces (~7 min): norfolk_spaces.json, *_parking_leagues.csv, study-4/
+python3 data/scripts/analyze_exposure.py  # distance, facing, exposure, terrain (~2 min): norfolk_exposure.json, study-4/exposure.json
+pip install laspy[lazrs]
+python3 data/scripts/fetch_lidar.py       # USGS LiDAR (Feb 2024) under the three windows, 18 tiles, and HC-G2, 2 more (~9 min each; rockyweb
+                                          #   rate-limits, so one at a time), reduced to 5-ft rasters in raw/lidar/
+python3 data/scripts/analyze_rooms3d.py   # roofs, crowns, wall angle, open sky (~3 min): norfolk_rooms3d.json, study-4/rooms3d-*
+# the intensity pass needs the point clouds: run the fetch above with --keep (LAZ kept in raw/lidar/laz/, ~1.6 GB;
+#   a tile already reduced is skipped, so delete its .npz to fetch it again)
+python3 data/scripts/analyze_intensity.py reduce   # per 2½-ft cell: single-return and single-ground-return intensity
+python3 data/scripts/analyze_intensity.py lines    # flight-line overlaps
+python3 data/scripts/analyze_intensity.py labels   # the city's layers on the same grid
+python3 data/scripts/analyze_intensity.py report   # (~30 s) norfolk_surfaces.json, study-4/surfaces.json, surfaces-*.png
+python3 data/scripts/fetch_naip.py                 # USDA NAIP (20 June 2025) over the three windows, ~1 min: raw/naip/
+python3 data/scripts/analyze_intensity.py naip     # (~3 min) adds "naip" to the surfaces outputs; surfaces-*-photo.jpg, -both.png
+python3 data/scripts/fetch_blocks.py      # 2020 census block outlines (TIGERweb): raw/census_blocks_2020.geojson
+python3 data/scripts/analyze_city.py      # league scores and the 48 shop nodes (~15 min): norfolk_city.json, norfolk_city_nodes.csv
+python3 data/scripts/build_city.py        # city/city.json (league outlines from study-1/leagues.json, nodes in the same frame)
+python3 data/scripts/fetch_behavior.py money  # ACS B19013, B25064, B25003 by block group (income, rent, tenure)
+python3 data/scripts/analyze_permission.py # shops, sales bands, siting, values, rents, spending (~1 min): norfolk_permission.json
+python3 data/scripts/build_permission.py  # permission/permission.json (sites and home blocks in Study 1's frame)
+python3 data/scripts/fetch_metros.py      # 2017 NHTS, 2013 CBSA delineation, LODES 2017 WAC/RAC/crosswalk for 38 states, ACS B23025, B25001, B08301, B19013, tract gazetteer (~1.7 GB)
+python3 data/scripts/analyze_metros.py    # metro comparison and Norfolk's scenario (~40 s; needs xlrd): metros.json
+python3 data/scripts/build_climate.py     # climate/climate.json
+python3 data/scripts/analyze_norfolk_walk.py  # why Norfolk's metro walks so little: the suspects (~40 s; needs
+                                              #   statsmodels): norfolk_walk.json
+python3 data/scripts/analyze_grab_and_go.py   # the street test's predictions (~10 s): norfolk_grab_and_go.json
+python3 data/scripts/analyze_cars.py      # what goes with fewer cars, the metros, a car fewer (~10 s): norfolk_cars.json
+python3 data/scripts/build_cars.py        # cars/cars.json
+python3 data/scripts/analyze_segregation.py # 51 metros' segregation, against walking and cars; Hampton
+                                          #   Roads city by city (~10 s): segregation.json
+python3 data/scripts/fetch_public_work.py # HOLC map and area descriptions, block groups, military areas, ACS B25044,
+                                          #   LODES 2024, HRT GTFS, BEA, OSM footprints; prints the router's command
+python3 data/scripts/analyze_redlining.py # the 1940 map over today's block groups (~10 s): redlining.json
+python3 data/scripts/analyze_public_work.py # BEA, work vs errands, anchors' reach, who works there (~20 s): public_work.json
+python3 data/scripts/build_public_work_page.py # public-work/public-work.json
+pip install rasterio
+python3 data/scripts/fetch_twin.py        # GHSL people, built surface, land; Barcelona's six GTFS feeds; OSM shops,
+                                          #   industrial and military land, place names (tiled; ~1 h on a busy
+                                          #   mirror); Barcelona's municipal boundaries and the INE's 2020 counts
+python3 data/scripts/twin_grid.py         # both frames onto one 100 m grid: raw/twin/grid_*.npz
+python3 data/scripts/twin_transit.py      # morning-peak frequency by route and stop (~15 s): raw/twin/transit_*.json
+python3 data/scripts/analyze_twin.py      # rescale, classify, the car-free test (~2 min): twin.json, car-free-hr/twin.json
+curl -O https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/n37w076/USGS_1_n37w076.tif  # and
+                                          #   n37w077, n38w076, n38w077, into raw/twin/dem/ (USGS 3DEP 1")
+python3 data/scripts/unsprawl.py          # the same people at four floors, in fingers, the test in steps (~1 min):
+                                          #   unsprawl.json, unsprawl-hr/unsprawl.json
+cd data && python3 -I reach/unsprawled.py prep   # every need on both layouts: four configs in output/reach_u/
+for k in today unsprawled; do python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/$k.json 4; \
+  FREQ=900 python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/${k}15.json 4; done   # ~15 min
+python3 -I reach/unsprawled.py score      # -> unsprawl-hr/needs.json
+pip install pot; python3 scripts/unsprawl_moves.py   # who moves where, what the ground becomes -> unsprawl-hr/moves.json
+```
+
+Checks: the assessor repeats an account's value on every building card, so values are taken once per account
+(1,036 multi-card accounts). Taxable total $28.99B, 98.7% of the assessor's certified 2025 land book of
+$29,366,711,600. Tax at $1.23 per $100 (FY2026 ordinance). Street upkeep at $16,907 per lane-mile, collectors and
+local streets, proposed FY2027 (CTB, May 2026), two moving lanes per local street: that is the state's payment to
+the city, not the full cost. Walk graph: 5 unsplit T-junctions joined; homes snapped to the main network (median snap
+224 ft). Fixed 2026-12-03: where two segments join the same two nodes (97 pairs), the graph now keeps the shorter;
+it had summed them. Studies 1 and 2 moved by a few feet and a few percent (postwar walk to shops 1,881 to 1,877 ft). LODES 2023 total 130,869 jobs, 22,015 in retail or accommodation and food service.
+
+## Research notes
+
+- `research/literature.md`: the causal literature (upzoning, walkability premiums, fiscal productivity, density and
+  driving), with what's been re-checked at source.
+- `research/virginia-law.md`: state law 2023–2026, HOAs, local single-family zoning, street connectivity.
+- `research/marohn-and-costs.md`: Marohn's per-foot argument in his own words, and Hampton Roads unit costs.
+- `research/permission-sources.md`: uptake after legalising corner shops, shop openings and home prices, spending
+  diversion, spending and sales benchmarks, catchment rules of thumb; each with URL, quote and grade.
+- `research/climate-sources.md`: the IPCC's milestones and what AR6 says on urban form and shopping, whether nearby
+  retail cuts driving or only adds walking (meta-analyses, Austin, self-selection), NHTS benchmarks, EPA rates, WHO
+  HEAT, Norfolk/Hampton Roads/Virginia targets, cross-city studies; each with URL, quote and grade.
+
+## Possible next studies (Jason's call)
+
+1. The zoning: what each district allows by right; where a corner shop, accessory unit or lot split is legal.
+2. Prices: hedonic model on Norfolk's 19,620 recorded sales since 2020, pricing a shorter walk to shops. (A first
+   cut, within leagues, is on the permission page.)
+3. The whole pipe: water mains and storm drains (not on the public map server), and current unit costs.
+4. The conversion: a per-lot pro forma for corner shops, ADUs and lot splits (§ 15.2-2286.2).
+5. Virginia Beach and Chesapeake, where the subdivision is the city.
+6. The qualitative side: Study 3 began it with behavioral proxies and CTPP walk flows (the barrier test came out
+   inconclusive). Next: counts of people at crossings, HRT stop boardings (by request), and asking the city whether it
+   still has Strava Metro.
+7. After Study 4: ground elevation from the LiDAR (the heights are in, for the three windows), and the flood it
+   faces; faces per 100 ft along Study 2's walks; hours of business (a Times Square is defined by time); variety as
+   a weight on rooms.
+8. After the synthesis: walkers counted at the crossings into the seas nearest the most homes (Wards Corner, Sewells
+   Point, Meadowbrook, Lamberts Point, Chesapeake Manor), and a before and after wherever a by-right change or a new
+   crossing goes in.

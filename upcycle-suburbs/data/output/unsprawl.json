@@ -1,0 +1,387 @@
+{
+ "dry_m": 2.1,
+ "sigma_km": 0.6,
+ "floors_k": 285.0,
+ "half_mile_m": 804.7,
+ "wide_r_cells": 3.55,
+ "movers": 1111317,
+ "stayers": 27500,
+ "n_cells": 3900,
+ "dens_max": 284.9529803745098,
+ "built_km2": 549.9,
+ "dry_built_km2": 486.0,
+ "below_dry_people": 99220,
+ "finger_rounds": 49,
+ "jobs_moved": 184196,
+ "food_shops_moved": 470,
+ "food_rate_bcn_per_1000": 1.253,
+ "food_shops_today": 594,
+ "food_shop_cap": 1427,
+ "lived_km2_today": 528.7,
+ "lived_km2_after": 39.0,
+ "share_below_dry_today": 0.087,
+ "residents_already_in_new_city": 0.107,
+ "below_dry_people_after": 1004,
+ "new_city_km2_lived_today": 32.5,
+ "new_city_km2_shops_today": 6.5,
+ "country": {
+  "today": 0.193,
+  "unsprawled": 1.0,
+  "today_mile": 0.076,
+  "unsprawled_mile": 0.233
+ },
+ "today": {
+  "today_service": {
+   "frequent_stop": 0.085,
+   "any_stop": 0.575,
+   "food_shop": 0.375,
+   "both": 0.059,
+   "any_stop_and_food": 0.312,
+   "neighbours_400m": 1161,
+   "food_median_m": 623,
+   "jobs_3km": 15739
+  },
+  "every_route_frequent": {
+   "frequent_stop": 0.575,
+   "any_stop": 0.575,
+   "food_shop": 0.375,
+   "both": 0.312,
+   "any_stop_and_food": 0.312,
+   "neighbours_400m": 1161,
+   "food_median_m": 623,
+   "jobs_3km": 15739
+  },
+  "shops_follow": {
+   "frequent_stop": 0.085,
+   "any_stop": 0.575,
+   "food_shop": 0.955,
+   "both": 0.083,
+   "any_stop_and_food": 0.562,
+   "neighbours_400m": 1161,
+   "food_median_m": 300,
+   "jobs_3km": 15739
+  },
+  "both": {
+   "frequent_stop": 0.575,
+   "any_stop": 0.575,
+   "food_shop": 0.955,
+   "both": 0.562,
+   "any_stop_and_food": 0.562,
+   "neighbours_400m": 1161,
+   "food_median_m": 300,
+   "jobs_3km": 15739
+  },
+  "new_food_shops": 833
+ },
+ "unsprawled": {
+  "today_service": {
+   "frequent_stop": 0.211,
+   "any_stop": 0.797,
+   "food_shop": 0.786,
+   "both": 0.186,
+   "any_stop_and_food": 0.659,
+   "neighbours_400m": 8443,
+   "food_median_m": 297,
+   "jobs_3km": 31652
+  },
+  "every_route_frequent": {
+   "frequent_stop": 0.797,
+   "any_stop": 0.797,
+   "food_shop": 0.786,
+   "both": 0.659,
+   "any_stop_and_food": 0.659,
+   "neighbours_400m": 8443,
+   "food_median_m": 297,
+   "jobs_3km": 31652
+  },
+  "shops_follow": {
+   "frequent_stop": 0.211,
+   "any_stop": 0.797,
+   "food_shop": 0.977,
+   "both": 0.211,
+   "any_stop_and_food": 0.79,
+   "neighbours_400m": 8443,
+   "food_median_m": 224,
+   "jobs_3km": 31652
+  },
+  "both": {
+   "frequent_stop": 0.797,
+   "any_stop": 0.797,
+   "food_shop": 0.977,
+   "both": 0.79,
+   "any_stop_and_food": 0.79,
+   "neighbours_400m": 8443,
+   "food_median_m": 224,
+   "jobs_3km": 31652
+  },
+  "new_food_shops": 61
+ },
+ "jobs_3km_jobs_left_in_place": 28158,
+ "given_back_km2": 516.0,
+ "classes_after": {
+  "water": {
+   "km2": 632.1,
+   "people": 0
+  },
+  "open": {
+   "km2": 246.0,
+   "people": 0
+  },
+  "residential": {
+   "km2": 34.0,
+   "people": 969410
+  },
+  "mixed": {
+   "km2": 5.0,
+   "people": 141907
+  },
+  "commercial": {
+   "km2": 0.0,
+   "people": 0
+  },
+  "industrial": {
+   "km2": 88.0,
+   "people": 0
+  },
+  "military": {
+   "km2": 62.9,
+   "people": 27500
+  },
+  "given back": {
+   "km2": 448.5,
+   "people": 0
+  },
+  "marsh": {
+   "km2": 67.5,
+   "people": 0
+  }
+ },
+ "route_km_in_reach": {
+  "today": 837.0,
+  "unsprawled": 327.0
+ },
+ "ten_floors": {
+  "movers": 1111317,
+  "stayers": 27500,
+  "n_cells": 1446,
+  "dens_max": 768.5453827528273,
+  "built_km2": 549.9,
+  "dry_built_km2": 486.0,
+  "below_dry_people": 99220,
+  "finger_rounds": 33,
+  "jobs_moved": 218154,
+  "food_shops_moved": 517,
+  "lived_km2_after": 14.5,
+  "residents_already_in_new_city": 0.036,
+  "below_dry_people_after": 1004,
+  "new_city_km2_lived_today": 11.0,
+  "new_city_km2_shops_today": 3.4,
+  "country": {
+   "unsprawled": 1.0,
+   "unsprawled_mile": 0.277
+  },
+  "unsprawled": {
+   "today_service": {
+    "frequent_stop": 0.318,
+    "any_stop": 0.861,
+    "food_shop": 0.86,
+    "both": 0.285,
+    "any_stop_and_food": 0.783,
+    "neighbours_400m": 20662,
+    "food_median_m": 224,
+    "jobs_3km": 48809
+   },
+   "every_route_frequent": {
+    "frequent_stop": 0.861,
+    "any_stop": 0.861,
+    "food_shop": 0.86,
+    "both": 0.783,
+    "any_stop_and_food": 0.783,
+    "neighbours_400m": 20662,
+    "food_median_m": 224,
+    "jobs_3km": 48809
+   },
+   "shops_follow": {
+    "frequent_stop": 0.318,
+    "any_stop": 0.861,
+    "food_shop": 0.979,
+    "both": 0.318,
+    "any_stop_and_food": 0.855,
+    "neighbours_400m": 20662,
+    "food_median_m": 200,
+    "jobs_3km": 48809
+   },
+   "both": {
+    "frequent_stop": 0.861,
+    "any_stop": 0.861,
+    "food_shop": 0.979,
+    "both": 0.855,
+    "any_stop_and_food": 0.855,
+    "neighbours_400m": 20662,
+    "food_median_m": 200,
+    "jobs_3km": 48809
+   },
+   "new_food_shops": 17
+  },
+  "given_back_km2": 540.6,
+  "classes_after": {
+   "water": {
+    "km2": 632.1,
+    "people": 0
+   },
+   "open": {
+    "km2": 246.0,
+    "people": 0
+   },
+   "residential": {
+    "km2": 11.7,
+    "people": 899198
+   },
+   "mixed": {
+    "km2": 2.8,
+    "people": 212119
+   },
+   "commercial": {
+    "km2": 0.0,
+    "people": 0
+   },
+   "industrial": {
+    "km2": 88.0,
+    "people": 0
+   },
+   "military": {
+    "km2": 62.9,
+    "people": 27500
+   },
+   "given back": {
+    "km2": 473.1,
+    "people": 0
+   },
+   "marsh": {
+    "km2": 67.5,
+    "people": 0
+   }
+  },
+  "route_km_in_reach": 221.1,
+  "floors_k": 769,
+  "squares_in_four_floor_city": 0.813,
+  "four_floor_squares_kept": 0.302
+ },
+ "norfolk_land_km2": 138.0,
+ "barcelona": {
+  "frequent_stop": 0.698,
+  "any_stop": 0.768,
+  "food_shop": 0.839,
+  "both": 0.656,
+  "any_stop_and_food": 0.695,
+  "neighbours_400m": 9185,
+  "food_median_m": 146
+ },
+ "sensitivity": {
+  "dry: Intermediate curve (1.69 m)": {
+   "today_service": 0.191,
+   "every_route_frequent": 0.663,
+   "shops_follow": 0.216,
+   "both": 0.795,
+   "jobs_3km": 33521,
+   "frequent_stop_today_service": 0.217,
+   "neighbours_400m": 8527,
+   "lived_km2": 39.0,
+   "country": 1.0,
+   "already_there": 0.107,
+   "kept_of_four_floors": 0.803
+  },
+  "dry: High curve (2.57 m)": {
+   "today_service": 0.175,
+   "every_route_frequent": 0.644,
+   "shops_follow": 0.203,
+   "both": 0.779,
+   "jobs_3km": 30242,
+   "frequent_stop_today_service": 0.203,
+   "neighbours_400m": 8219,
+   "lived_km2": 39.0,
+   "country": 1.0,
+   "already_there": 0.107,
+   "kept_of_four_floors": 0.719
+  },
+  "busiest within ~0.4 km": {
+   "today_service": 0.193,
+   "every_route_frequent": 0.702,
+   "shops_follow": 0.208,
+   "both": 0.812,
+   "jobs_3km": 28397,
+   "frequent_stop_today_service": 0.208,
+   "neighbours_400m": 8050,
+   "lived_km2": 39.0,
+   "country": 1.0,
+   "already_there": 0.122,
+   "kept_of_four_floors": 0.707
+  },
+  "busiest within ~1.5 km": {
+   "today_service": 0.128,
+   "every_route_frequent": 0.552,
+   "shops_follow": 0.158,
+   "both": 0.698,
+   "jobs_3km": 45146,
+   "frequent_stop_today_service": 0.159,
+   "neighbours_400m": 8342,
+   "lived_km2": 39.0,
+   "country": 1.0,
+   "already_there": 0.096,
+   "kept_of_four_floors": 0.394
+  },
+  "ranked by residents only": {
+   "today_service": 0.073,
+   "every_route_frequent": 0.507,
+   "shops_follow": 0.088,
+   "both": 0.7,
+   "jobs_3km": 28458,
+   "frequent_stop_today_service": 0.088,
+   "neighbours_400m": 9115,
+   "lived_km2": 39.0,
+   "country": 1.0,
+   "already_there": 0.134,
+   "kept_of_four_floors": 0.301
+  },
+  "country a mile wide (Alexander's)": {
+   "today_service": 0.106,
+   "every_route_frequent": 0.579,
+   "shops_follow": 0.119,
+   "both": 0.725,
+   "jobs_3km": 17739,
+   "frequent_stop_today_service": 0.12,
+   "neighbours_400m": 8074,
+   "lived_km2": 39.0,
+   "country": 1.0,
+   "already_there": 0.104,
+   "kept_of_four_floors": 0.12
+  },
+  "four floors, no fingers": {
+   "today_service": 0.208,
+   "every_route_frequent": 0.697,
+   "shops_follow": 0.249,
+   "both": 0.815,
+   "jobs_3km": 37562,
+   "frequent_stop_today_service": 0.25,
+   "neighbours_400m": 9219,
+   "lived_km2": 39.0,
+   "country": 0.795,
+   "already_there": 0.108,
+   "kept_of_four_floors": 1.0
+  },
+  "first version: Barcelona's spread, no fingers": {
+   "today_service": 0.202,
+   "every_route_frequent": 0.599,
+   "shops_follow": 0.27,
+   "both": 0.82,
+   "jobs_3km": 33724,
+   "frequent_stop_today_service": 0.271,
+   "neighbours_400m": 8554,
+   "lived_km2": 116.6,
+   "country": 0.46,
+   "already_there": 0.305,
+   "kept_of_four_floors": 1.0
+  }
+ },
+ "four_floors_squares_kept": 0.799
+}

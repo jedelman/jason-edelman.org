@@ -1,0 +1,1281 @@
+{
+ "method": "Driving and walking: what corner shops would change in how Norfolk's households travel, read against America's\nlarge metros.\n\nNorfolk has no travel diary of its own big enough to say how its households would travel with a shop around the corner,\nso this compares cities. Each part says what it rests on:\n\n  1. Measured: how households in the 52 metros of a million people or more travel (2017 National Household Travel\n     Survey; metros as the survey drew them, 2013 CBSAs). Per metro: the households sampled; annual miles driven per\n     household (the survey's best estimate per vehicle, BESTMILE, summed over the household's vehicles); shop visits\n     per household per year (trips whose destination purpose is buying goods, annualised by the trip weights), and how\n     many were walked and how many driven; the share walked. Norfolk's metro (Virginia Beach-Norfolk-Newport News,\n     47260) with 90% intervals from resampling its households.\n  2. Measured: the share of shop visits walked, by how far the shop is (the trip's routed length), pooled over the 52\n     metros, for visits to buy goods and for visits to buy meals.\n  3. Measured: how many of each metro's residents live near a shop. LODES 2017 (the survey's year): the share of\n     resident workers (RAC, all jobs) whose home block lies within R_FT, straight line, of a block with K or more jobs\n     in retail (NAICS 44-45) or accommodation and food (72), from the blocks' internal points. K and R_FT are set so\n     that the measure gives Norfolk city the share the walk graph gives it (analyze_permission.py: the share of homes\n     within a 5-minute walk, 1,320 ft, of any shop), so a metro's figure reads as \"within a 5-minute walk of a shop\".\n  4. Modelled (a comparison across cities): least squares across the 52 metros of each travel measure on the shop\n     share, alone and with the mean log housing density of the sampled households' block groups (the survey's own\n     density measure), the control that matters most; 90% intervals from resampling metros.\n  5. Modelled, with borrowed factors: Norfolk's corner shops. The homes the permission study's greedy siting brings\n     newly within a 5-minute walk of a shop (25 and 75 shops), times households per home, times the cross-city slope\n     for walked visits (per point of share, times 100: a household going from no shop within the walk to one). Three\n     cases. Central: the slope discounted for self-selection (people who like to walk choose to live near shops; a\n     propensity-score study found ignoring it overstates errand walking by 64%), 72% of walked visits replacing a drive\n     (Austin store-walkers asked what they'd have done if they couldn't walk), each a round trip of the mean driven shop\n     visit under 2 miles. Generous: the slope as it stands, every walked visit replacing a drive (part 4 finds shop\n     visits per household flat across metros), of the mean driven shop visit under 5 miles. As Norfolk's metro walks\n     now: the slope scaled by the metro's walked visits against the line's prediction for it, then as central.\n     Minutes walked: two legs per visit at the median walked shop leg. Carbon dioxide at a borrowed rate per mile, set\n     against the driving of the same households and the IPCC's 2030 milestones. The borrowed constants and their\n     sources are below.\n\nLimits: part 4 compares metros, not households, and metros where more people live near shops differ in much else\n(transit, density, age of the housing, congestion, parking): the density control takes out some of that, not all, and\nshop share and density move together (r about 0.9), so the controlled slope is loose. It's an association across\ncities, not the effect of one shop. The survey identifies only large metros, and samples Norfolk's thinly (190\nhouseholds). Its trips are one travel day per household, annualised. LODES sees jobs, not storefronts. A corner shop is\nsmaller than the average \"shop block\" the access measure counts, so if anything the per-household slope is generous for\na corner shop. Miles avoided are only those of shopping; the scenario holds everything else about the households fixed.\nCO2 per mile will fall as the fleet electrifies; the walking doesn't.",
+ "calibration": {
+  "walk_graph_share": 0.504,
+  "lodes_share": 0.504,
+  "grid": {
+   "1 jobs, 800 ft": 0.459,
+   "1 jobs, 1100 ft": 0.602,
+   "1 jobs, 1320 ft": 0.707,
+   "3 jobs, 800 ft": 0.427,
+   "3 jobs, 1100 ft": 0.564,
+   "3 jobs, 1320 ft": 0.668,
+   "5 jobs, 800 ft": 0.366,
+   "5 jobs, 1100 ft": 0.504,
+   "5 jobs, 1320 ft": 0.608
+  }
+ },
+ "k_jobs": 5,
+ "r_ft": 1100,
+ "norfolk_metro": {
+  "miles": {
+   "value": 25262.177,
+   "ci90": [
+    21746.018,
+    28928.95
+   ]
+  },
+  "visits": {
+   "value": 411.367,
+   "ci90": [
+    284.039,
+    555.215
+   ]
+  },
+  "walked": {
+   "value": 4.048,
+   "ci90": [
+    0.085,
+    9.172
+   ]
+  },
+  "driven": {
+   "value": 406.972,
+   "ci90": [
+    278.594,
+    552.51
+   ]
+  },
+  "walk_share": {
+   "value": 0.01,
+   "ci90": [
+    0.0,
+    0.025
+   ]
+  }
+ },
+ "distance": {
+  "goods": [
+   {
+    "band": "under 1/4 mi",
+    "trips": 3255,
+    "share_of_visits": 0.073,
+    "walked": 0.658,
+    "driven": 0.331
+   },
+   {
+    "band": "1/4-1/2",
+    "trips": 3815,
+    "share_of_visits": 0.08,
+    "walked": 0.35,
+    "driven": 0.625
+   },
+   {
+    "band": "1/2-1",
+    "trips": 6218,
+    "share_of_visits": 0.125,
+    "walked": 0.146,
+    "driven": 0.814
+   },
+   {
+    "band": "1-2",
+    "trips": 9898,
+    "share_of_visits": 0.174,
+    "walked": 0.025,
+    "driven": 0.928
+   },
+   {
+    "band": "2-5",
+    "trips": 15881,
+    "share_of_visits": 0.274,
+    "walked": 0.003,
+    "driven": 0.96
+   },
+   {
+    "band": "5+",
+    "trips": 16102,
+    "share_of_visits": 0.275,
+    "walked": 0.001,
+    "driven": 0.954
+   }
+  ],
+  "meals": [
+   {
+    "band": "under 1/4 mi",
+    "trips": 2582,
+    "share_of_visits": 0.099,
+    "walked": 0.796,
+    "driven": 0.2
+   },
+   {
+    "band": "1/4-1/2",
+    "trips": 2367,
+    "share_of_visits": 0.079,
+    "walked": 0.525,
+    "driven": 0.46
+   },
+   {
+    "band": "1/2-1",
+    "trips": 3512,
+    "share_of_visits": 0.109,
+    "walked": 0.236,
+    "driven": 0.736
+   },
+   {
+    "band": "1-2",
+    "trips": 5465,
+    "share_of_visits": 0.171,
+    "walked": 0.041,
+    "driven": 0.913
+   },
+   {
+    "band": "2-5",
+    "trips": 8811,
+    "share_of_visits": 0.245,
+    "walked": 0.009,
+    "driven": 0.951
+   },
+   {
+    "band": "5+",
+    "trips": 10110,
+    "share_of_visits": 0.296,
+    "walked": 0.004,
+    "driven": 0.941
+   }
+  ]
+ },
+ "replaced_trip_miles": {
+  "low": 1.0,
+  "central": 1.98,
+  "high": 2.96
+ },
+ "walked_leg_minutes": 7.0,
+ "slopes": {
+  "visits": {
+   "alone": {
+    "per_household": 56.736,
+    "ci90": [
+     -28.292,
+     152.861
+    ]
+   },
+   "with density": {
+    "per_household": -63.677,
+    "ci90": [
+     -240.49,
+     154.865
+    ]
+   }
+  },
+  "walked": {
+   "alone": {
+    "per_household": 146.857,
+    "ci90": [
+     94.027,
+     187.251
+    ]
+   },
+   "with density": {
+    "per_household": 112.51,
+    "ci90": [
+     21.589,
+     196.766
+    ]
+   }
+  },
+  "driven": {
+   "alone": {
+    "per_household": -138.252,
+    "ci90": [
+     -244.913,
+     -22.204
+    ]
+   },
+   "with density": {
+    "per_household": -202.969,
+    "ci90": [
+     -389.73,
+     36.738
+    ]
+   }
+  },
+  "walk_share": {
+   "alone": {
+    "per_household": 0.347,
+    "ci90": [
+     0.228,
+     0.446
+    ]
+   },
+   "with density": {
+    "per_household": 0.29,
+    "ci90": [
+     0.065,
+     0.499
+    ]
+   }
+  },
+  "miles": {
+   "alone": {
+    "per_household": -15408.308,
+    "ci90": [
+     -21012.462,
+     -9559.459
+    ]
+   },
+   "with density": {
+    "per_household": -8653.807,
+    "ci90": [
+     -18397.485,
+     1457.088
+    ]
+   }
+  }
+ },
+ "near_density_corr": 0.87,
+ "norfolk_against_the_line": {
+  "walked": 4.0,
+  "predicted": 32.9,
+  "ratio": 0.123,
+  "ratio_ci90": [
+   0.003,
+   0.279
+  ]
+ },
+ "households_per_home": 0.979,
+ "per_household": {
+  "central": {
+   "walk": 0.61,
+   "replaces": 0.72,
+   "each_way": 1.005,
+   "walked_visits": {
+    "value": 68.6,
+    "ci90": [
+     13.2,
+     120.0
+    ]
+   },
+   "miles_avoided": {
+    "value": 99.0,
+    "ci90": [
+     19.0,
+     174.0
+    ]
+   },
+   "share_of_driving": 0.0039,
+   "tonnes_co2": 0.04,
+   "minutes_walked_week": 18.5,
+   "share_of_ipcc_2030_cut": {
+    "1.5C": 0.008,
+    "2C": 0.018
+   }
+  },
+  "generous": {
+   "walk": 1.0,
+   "replaces": 1.0,
+   "each_way": 1.975,
+   "walked_visits": {
+    "value": 112.5,
+    "ci90": [
+     21.6,
+     196.8
+    ]
+   },
+   "miles_avoided": {
+    "value": 444.0,
+    "ci90": [
+     85.0,
+     777.0
+    ]
+   },
+   "share_of_driving": 0.0176,
+   "tonnes_co2": 0.178,
+   "minutes_walked_week": 30.3,
+   "share_of_ipcc_2030_cut": {
+    "1.5C": 0.037,
+    "2C": 0.08
+   }
+  },
+  "as Norfolk's metro walks now": {
+   "walk": 0.123,
+   "replaces": 0.72,
+   "each_way": 1.005,
+   "walked_visits": {
+    "value": 13.9,
+    "ci90": [
+     2.7,
+     24.2
+    ]
+   },
+   "miles_avoided": {
+    "value": 20.0,
+    "ci90": [
+     4.0,
+     35.0
+    ]
+   },
+   "share_of_driving": 0.0008,
+   "tonnes_co2": 0.008,
+   "minutes_walked_week": 3.7,
+   "share_of_ipcc_2030_cut": {
+    "1.5C": 0.002,
+    "2C": 0.004
+   }
+  },
+  "tonnes_co2_driving_now": 10.1,
+  "miles_driven_now": 25262
+ },
+ "scenarios": [
+  {
+   "shops": 25,
+   "homes": 8046,
+   "households": 7880,
+   "their_driving_now": 199059941,
+   "tonnes_co2_their_driving_now": 79624,
+   "central": {
+    "walked_visits": {
+     "value": 540580.0,
+     "ci90": [
+      103727.0,
+      945409.0
+     ]
+    },
+    "miles_avoided": {
+     "value": 782124.0,
+     "ci90": [
+      150075.0,
+      1367839.0
+     ]
+    },
+    "tonnes_co2": {
+     "value": 313.0,
+     "ci90": [
+      60.0,
+      547.0
+     ]
+    }
+   },
+   "generous": {
+    "walked_visits": {
+     "value": 886552.0,
+     "ci90": [
+      170113.0,
+      1550471.0
+     ]
+    },
+    "miles_avoided": {
+     "value": 3502233.0,
+     "ci90": [
+      672012.0,
+      6124977.0
+     ]
+    },
+    "tonnes_co2": {
+     "value": 1401.0,
+     "ci90": [
+      269.0,
+      2450.0
+     ]
+    }
+   },
+   "as Norfolk's metro walks now": {
+    "walked_visits": {
+     "value": 109169.0,
+     "ci90": [
+      20947.0,
+      190923.0
+     ]
+    },
+    "miles_avoided": {
+     "value": 157948.0,
+     "ci90": [
+      30307.0,
+      276231.0
+     ]
+    },
+    "tonnes_co2": {
+     "value": 63.0,
+     "ci90": [
+      12.0,
+      110.0
+     ]
+    }
+   }
+  },
+  {
+   "shops": 75,
+   "homes": 15202,
+   "households": 14888,
+   "their_driving_now": 376101073,
+   "tonnes_co2_their_driving_now": 150440,
+   "central": {
+    "walked_visits": {
+     "value": 1021365.0,
+     "ci90": [
+      195981.0,
+      1786243.0
+     ]
+    },
+    "miles_avoided": {
+     "value": 1477733.0,
+     "ci90": [
+      283549.0,
+      2584375.0
+     ]
+    },
+    "tonnes_co2": {
+     "value": 591.0,
+     "ci90": [
+      113.0,
+      1034.0
+     ]
+    }
+   },
+   "generous": {
+    "walked_visits": {
+     "value": 1675039.0,
+     "ci90": [
+      321408.0,
+      2929438.0
+     ]
+    },
+    "miles_avoided": {
+     "value": 6617070.0,
+     "ci90": [
+      1269691.0,
+      11572446.0
+     ]
+    },
+    "tonnes_co2": {
+     "value": 2647.0,
+     "ci90": [
+      508.0,
+      4629.0
+     ]
+    }
+   },
+   "as Norfolk's metro walks now": {
+    "walked_visits": {
+     "value": 206262.0,
+     "ci90": [
+      39578.0,
+      360727.0
+     ]
+    },
+    "miles_avoided": {
+     "value": 298424.0,
+     "ci90": [
+      57262.0,
+      521907.0
+     ]
+    },
+    "tonnes_co2": {
+     "value": 119.0,
+     "ci90": [
+      23.0,
+      209.0
+     ]
+    }
+   }
+  }
+ ],
+ "borrowed": {
+  "g_co2_per_mile": 400,
+  "ipcc_co2_cut": {
+   "1.5C": {
+    "2030": 0.48,
+    "2035": 0.65,
+    "2050": 0.99
+   },
+   "2C": {
+    "2030": 0.22,
+    "2035": 0.37,
+    "2050": 0.73
+   }
+  },
+  "substitution": 0.72,
+  "self_selection": 0.61
+ },
+ "metros": [
+  {
+   "cbsa": "12060",
+   "name": "Atlanta-Sandy Springs-Roswell, GA",
+   "households": 2791,
+   "miles": 22498.8302,
+   "visits": 422.6662,
+   "walked": 16.9587,
+   "driven": 396.3943,
+   "ldens": 6.7314,
+   "inc": 78.1762,
+   "rail": true,
+   "near": 0.3267,
+   "near_alt": 0.4991,
+   "walk_share": 0.0401
+  },
+  {
+   "cbsa": "12420",
+   "name": "Austin-Round Rock, TX",
+   "households": 2168,
+   "miles": 22232.7923,
+   "visits": 402.9275,
+   "walked": 11.5639,
+   "driven": 383.1163,
+   "ldens": 6.9805,
+   "inc": 88.3548,
+   "rail": false,
+   "near": 0.3983,
+   "near_alt": 0.5866,
+   "walk_share": 0.0287
+  },
+  {
+   "cbsa": "12580",
+   "name": "Baltimore-Columbia-Towson, MD",
+   "households": 411,
+   "miles": 19883.5762,
+   "visits": 378.1155,
+   "walked": 31.2303,
+   "driven": 339.6698,
+   "ldens": 7.382,
+   "inc": 85.2433,
+   "rail": true,
+   "near": 0.4299,
+   "near_alt": 0.6161,
+   "walk_share": 0.0826
+  },
+  {
+   "cbsa": "13820",
+   "name": "Birmingham-Hoover, AL",
+   "households": 80,
+   "miles": 25843.0681,
+   "visits": 396.7172,
+   "walked": 0.0,
+   "driven": 388.7746,
+   "ldens": 6.0667,
+   "inc": 66.8152,
+   "rail": false,
+   "near": 0.2512,
+   "near_alt": 0.3773,
+   "walk_share": 0.0
+  },
+  {
+   "cbsa": "14460",
+   "name": "Boston-Cambridge-Newton, MA-NH",
+   "households": 398,
+   "miles": 18010.8795,
+   "visits": 404.3577,
+   "walked": 52.449,
+   "driven": 315.5096,
+   "ldens": 7.7382,
+   "inc": 100.7448,
+   "rail": true,
+   "near": 0.5325,
+   "near_alt": 0.6676,
+   "walk_share": 0.1297
+  },
+  {
+   "cbsa": "15380",
+   "name": "Buffalo-Cheektowaga-Niagara Falls, NY",
+   "households": 845,
+   "miles": 18168.8035,
+   "visits": 385.7819,
+   "walked": 63.7821,
+   "driven": 306.8341,
+   "ldens": 7.4489,
+   "inc": 60.1461,
+   "rail": false,
+   "near": 0.5207,
+   "near_alt": 0.6702,
+   "walk_share": 0.1653
+  },
+  {
+   "cbsa": "16740",
+   "name": "Charlotte-Concord-Gastonia, NC-SC",
+   "households": 845,
+   "miles": 22556.8799,
+   "visits": 416.7899,
+   "walked": 14.234,
+   "driven": 393.588,
+   "ldens": 6.4056,
+   "inc": 78.6033,
+   "rail": false,
+   "near": 0.2944,
+   "near_alt": 0.4572,
+   "walk_share": 0.0342
+  },
+  {
+   "cbsa": "16980",
+   "name": "Chicago-Naperville-Elgin, IL-IN-WI",
+   "households": 909,
+   "miles": 17696.2075,
+   "visits": 447.8947,
+   "walked": 61.2352,
+   "driven": 360.9234,
+   "ldens": 7.8395,
+   "inc": 82.4837,
+   "rail": true,
+   "near": 0.4961,
+   "near_alt": 0.682,
+   "walk_share": 0.1367
+  },
+  {
+   "cbsa": "17140",
+   "name": "Cincinnati, OH-KY-IN",
+   "households": 172,
+   "miles": 21419.5789,
+   "visits": 476.2371,
+   "walked": 37.6956,
+   "driven": 436.5711,
+   "ldens": 6.8644,
+   "inc": 74.2976,
+   "rail": false,
+   "near": 0.3708,
+   "near_alt": 0.5218,
+   "walk_share": 0.0792
+  },
+  {
+   "cbsa": "17460",
+   "name": "Cleveland-Elyria, OH",
+   "households": 187,
+   "miles": 20492.3344,
+   "visits": 374.561,
+   "walked": 20.5164,
+   "driven": 345.9134,
+   "ldens": 7.1937,
+   "inc": 79.0278,
+   "rail": true,
+   "near": 0.4044,
+   "near_alt": 0.574,
+   "walk_share": 0.0548
+  },
+  {
+   "cbsa": "18140",
+   "name": "Columbus, OH",
+   "households": 188,
+   "miles": 18745.3926,
+   "visits": 408.6015,
+   "walked": 14.1979,
+   "driven": 388.3385,
+   "ldens": 7.06,
+   "inc": 67.5709,
+   "rail": false,
+   "near": 0.3717,
+   "near_alt": 0.5366,
+   "walk_share": 0.0347
+  },
+  {
+   "cbsa": "19100",
+   "name": "Dallas-Fort Worth-Arlington, TX",
+   "households": 8988,
+   "miles": 23615.8333,
+   "visits": 413.1498,
+   "walked": 16.0062,
+   "driven": 389.2045,
+   "ldens": 7.2832,
+   "inc": 79.9367,
+   "rail": false,
+   "near": 0.3691,
+   "near_alt": 0.5704,
+   "walk_share": 0.0387
+  },
+  {
+   "cbsa": "19740",
+   "name": "Denver-Aurora-Lakewood, CO",
+   "households": 256,
+   "miles": 19776.168,
+   "visits": 421.3084,
+   "walked": 17.6549,
+   "driven": 381.076,
+   "ldens": 7.8403,
+   "inc": 77.6568,
+   "rail": false,
+   "near": 0.3852,
+   "near_alt": 0.5919,
+   "walk_share": 0.0419
+  },
+  {
+   "cbsa": "19820",
+   "name": "Detroit-Warren-Dearborn, MI",
+   "households": 308,
+   "miles": 22239.9803,
+   "visits": 389.5769,
+   "walked": 45.211,
+   "driven": 336.4022,
+   "ldens": 7.2546,
+   "inc": 71.9052,
+   "rail": false,
+   "near": 0.4174,
+   "near_alt": 0.6131,
+   "walk_share": 0.1161
+  },
+  {
+   "cbsa": "24340",
+   "name": "Grand Rapids-Wyoming, MI",
+   "households": 87,
+   "miles": 23676.0456,
+   "visits": 343.9664,
+   "walked": 26.123,
+   "driven": 313.6071,
+   "ldens": 6.4809,
+   "inc": 79.6307,
+   "rail": false,
+   "near": 0.3115,
+   "near_alt": 0.4492,
+   "walk_share": 0.0759
+  },
+  {
+   "cbsa": "25540",
+   "name": "Hartford-West Hartford-East Hartford, CT",
+   "households": 94,
+   "miles": 18211.1929,
+   "visits": 458.8046,
+   "walked": 11.5025,
+   "driven": 443.679,
+   "ldens": 6.7601,
+   "inc": 79.5371,
+   "rail": false,
+   "near": 0.3586,
+   "near_alt": 0.4875,
+   "walk_share": 0.0251
+  },
+  {
+   "cbsa": "26420",
+   "name": "Houston-The Woodlands-Sugar Land, TX",
+   "households": 4803,
+   "miles": 22887.345,
+   "visits": 412.6682,
+   "walked": 14.4859,
+   "driven": 389.6565,
+   "ldens": 7.2891,
+   "inc": 84.012,
+   "rail": false,
+   "near": 0.4198,
+   "near_alt": 0.643,
+   "walk_share": 0.0351
+  },
+  {
+   "cbsa": "26900",
+   "name": "Indianapolis-Carmel-Anderson, IN",
+   "households": 152,
+   "miles": 16889.3074,
+   "visits": 419.5163,
+   "walked": 5.6329,
+   "driven": 406.4961,
+   "ldens": 6.7577,
+   "inc": 62.225,
+   "rail": false,
+   "near": 0.3213,
+   "near_alt": 0.4567,
+   "walk_share": 0.0134
+  },
+  {
+   "cbsa": "27260",
+   "name": "Jacksonville, FL",
+   "households": 111,
+   "miles": 22274.3592,
+   "visits": 384.7559,
+   "walked": 25.6545,
+   "driven": 359.1014,
+   "ldens": 6.8541,
+   "inc": 74.3143,
+   "rail": false,
+   "near": 0.4022,
+   "near_alt": 0.5993,
+   "walk_share": 0.0667
+  },
+  {
+   "cbsa": "28140",
+   "name": "Kansas City, MO-KS",
+   "households": 163,
+   "miles": 24204.4918,
+   "visits": 374.1551,
+   "walked": 20.1738,
+   "driven": 344.0424,
+   "ldens": 6.8364,
+   "inc": 75.2015,
+   "rail": false,
+   "near": 0.3084,
+   "near_alt": 0.4736,
+   "walk_share": 0.0539
+  },
+  {
+   "cbsa": "29820",
+   "name": "Las Vegas-Henderson-Paradise, NV",
+   "households": 158,
+   "miles": 19654.1788,
+   "visits": 465.7721,
+   "walked": 56.3139,
+   "driven": 403.9041,
+   "ldens": 7.9209,
+   "inc": 65.3142,
+   "rail": false,
+   "near": 0.4122,
+   "near_alt": 0.6109,
+   "walk_share": 0.1209
+  },
+  {
+   "cbsa": "31080",
+   "name": "Los Angeles-Long Beach-Anaheim, CA",
+   "households": 3178,
+   "miles": 20194.4474,
+   "visits": 417.8623,
+   "walked": 48.4099,
+   "driven": 351.6367,
+   "ldens": 8.3148,
+   "inc": 85.9413,
+   "rail": true,
+   "near": 0.6584,
+   "near_alt": 0.846,
+   "walk_share": 0.1159
+  },
+  {
+   "cbsa": "31140",
+   "name": "Louisville/Jefferson County, KY-IN",
+   "households": 102,
+   "miles": 17257.2025,
+   "visits": 424.1201,
+   "walked": 19.2132,
+   "driven": 404.9069,
+   "ldens": 6.6948,
+   "inc": 65.9597,
+   "rail": false,
+   "near": 0.3432,
+   "near_alt": 0.5059,
+   "walk_share": 0.0453
+  },
+  {
+   "cbsa": "32820",
+   "name": "Memphis, TN-MS-AR",
+   "households": 74,
+   "miles": 20863.3348,
+   "visits": 357.6564,
+   "walked": 24.3344,
+   "driven": 319.9119,
+   "ldens": 6.7582,
+   "inc": 65.7586,
+   "rail": false,
+   "near": 0.2854,
+   "near_alt": 0.4523,
+   "walk_share": 0.068
+  },
+  {
+   "cbsa": "33100",
+   "name": "Miami-Fort Lauderdale-West Palm Beach, FL",
+   "households": 305,
+   "miles": 18318.3661,
+   "visits": 373.3371,
+   "walked": 17.8094,
+   "driven": 342.2781,
+   "ldens": 8.1281,
+   "inc": 76.7227,
+   "rail": true,
+   "near": 0.5178,
+   "near_alt": 0.7935,
+   "walk_share": 0.0477
+  },
+  {
+   "cbsa": "33340",
+   "name": "Milwaukee-Waukesha-West Allis, WI",
+   "households": 2913,
+   "miles": 19233.8656,
+   "visits": 413.5634,
+   "walked": 30.8459,
+   "driven": 366.1409,
+   "ldens": 7.3772,
+   "inc": 67.6341,
+   "rail": false,
+   "near": 0.4524,
+   "near_alt": 0.6311,
+   "walk_share": 0.0746
+  },
+  {
+   "cbsa": "33460",
+   "name": "Minneapolis-St. Paul-Bloomington, MN-WI",
+   "households": 656,
+   "miles": 24164.4805,
+   "visits": 369.0309,
+   "walked": 17.281,
+   "driven": 345.4518,
+   "ldens": 7.0913,
+   "inc": 87.3041,
+   "rail": false,
+   "near": 0.3483,
+   "near_alt": 0.5022,
+   "walk_share": 0.0468
+  },
+  {
+   "cbsa": "34980",
+   "name": "Nashville-Davidson--Murfreesboro--Franklin, TN",
+   "households": 126,
+   "miles": 22273.0975,
+   "visits": 306.4727,
+   "walked": 9.6357,
+   "driven": 269.853,
+   "ldens": 6.136,
+   "inc": 72.3787,
+   "rail": false,
+   "near": 0.2917,
+   "near_alt": 0.4499,
+   "walk_share": 0.0314
+  },
+  {
+   "cbsa": "35380",
+   "name": "New Orleans-Metairie, LA",
+   "households": 76,
+   "miles": 16511.4943,
+   "visits": 520.6659,
+   "walked": 37.2233,
+   "driven": 483.4426,
+   "ldens": 7.6274,
+   "inc": 69.4006,
+   "rail": false,
+   "near": 0.4843,
+   "near_alt": 0.6613,
+   "walk_share": 0.0715
+  },
+  {
+   "cbsa": "35620",
+   "name": "New York-Newark-Jersey City, NY-NJ-PA",
+   "households": 5537,
+   "miles": 13906.7019,
+   "visits": 416.3115,
+   "walked": 106.2138,
+   "driven": 271.0138,
+   "ldens": 8.5857,
+   "inc": 96.4627,
+   "rail": true,
+   "near": 0.7043,
+   "near_alt": 0.8392,
+   "walk_share": 0.2551
+  },
+  {
+   "cbsa": "36420",
+   "name": "Oklahoma City, OK",
+   "households": 105,
+   "miles": 27481.7206,
+   "visits": 469.9028,
+   "walked": 40.0126,
+   "driven": 428.384,
+   "ldens": 6.7089,
+   "inc": 74.776,
+   "rail": false,
+   "near": 0.3538,
+   "near_alt": 0.5397,
+   "walk_share": 0.0852
+  },
+  {
+   "cbsa": "36740",
+   "name": "Orlando-Kissimmee-Sanford, FL",
+   "households": 153,
+   "miles": 23667.0983,
+   "visits": 453.959,
+   "walked": 3.6035,
+   "driven": 445.4356,
+   "ldens": 6.9523,
+   "inc": 69.6707,
+   "rail": false,
+   "near": 0.4222,
+   "near_alt": 0.6494,
+   "walk_share": 0.0079
+  },
+  {
+   "cbsa": "37980",
+   "name": "Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",
+   "households": 651,
+   "miles": 18617.7495,
+   "visits": 444.8711,
+   "walked": 59.4724,
+   "driven": 372.8226,
+   "ldens": 7.6679,
+   "inc": 80.6235,
+   "rail": true,
+   "near": 0.4927,
+   "near_alt": 0.671,
+   "walk_share": 0.1337
+  },
+  {
+   "cbsa": "38060",
+   "name": "Phoenix-Mesa-Scottsdale, AZ",
+   "households": 735,
+   "miles": 19194.123,
+   "visits": 423.6421,
+   "walked": 14.0184,
+   "driven": 395.2396,
+   "ldens": 7.4611,
+   "inc": 74.1366,
+   "rail": false,
+   "near": 0.3756,
+   "near_alt": 0.5807,
+   "walk_share": 0.0331
+  },
+  {
+   "cbsa": "38300",
+   "name": "Pittsburgh, PA",
+   "households": 223,
+   "miles": 16468.1041,
+   "visits": 353.6541,
+   "walked": 26.7686,
+   "driven": 326.237,
+   "ldens": 7.0791,
+   "inc": 71.8053,
+   "rail": false,
+   "near": 0.4071,
+   "near_alt": 0.5587,
+   "walk_share": 0.0757
+  },
+  {
+   "cbsa": "38900",
+   "name": "Portland-Vancouver-Hillsboro, OR-WA",
+   "households": 228,
+   "miles": 18748.4249,
+   "visits": 441.9455,
+   "walked": 29.7321,
+   "driven": 380.8563,
+   "ldens": 7.4982,
+   "inc": 75.1312,
+   "rail": false,
+   "near": 0.4605,
+   "near_alt": 0.6329,
+   "walk_share": 0.0673
+  },
+  {
+   "cbsa": "39300",
+   "name": "Providence-Warwick, RI-MA",
+   "households": 275,
+   "miles": 17067.4277,
+   "visits": 316.4849,
+   "walked": 27.4463,
+   "driven": 285.8867,
+   "ldens": 7.3014,
+   "inc": 66.766,
+   "rail": true,
+   "near": 0.5067,
+   "near_alt": 0.672,
+   "walk_share": 0.0867
+  },
+  {
+   "cbsa": "39580",
+   "name": "Raleigh, NC",
+   "households": 561,
+   "miles": 22221.107,
+   "visits": 450.5561,
+   "walked": 18.9519,
+   "driven": 421.9937,
+   "ldens": 6.6433,
+   "inc": 83.334,
+   "rail": false,
+   "near": 0.2953,
+   "near_alt": 0.4797,
+   "walk_share": 0.0421
+  },
+  {
+   "cbsa": "40060",
+   "name": "Richmond, VA",
+   "households": 111,
+   "miles": 21280.1622,
+   "visits": 369.3854,
+   "walked": 43.9905,
+   "driven": 316.3359,
+   "ldens": 6.7816,
+   "inc": 70.5548,
+   "rail": false,
+   "near": 0.2963,
+   "near_alt": 0.4379,
+   "walk_share": 0.1191
+  },
+  {
+   "cbsa": "40140",
+   "name": "Riverside-San Bernardino-Ontario, CA",
+   "households": 968,
+   "miles": 23625.2981,
+   "visits": 430.5977,
+   "walked": 20.0444,
+   "driven": 403.6267,
+   "ldens": 7.1357,
+   "inc": 67.2631,
+   "rail": true,
+   "near": 0.3256,
+   "near_alt": 0.526,
+   "walk_share": 0.0466
+  },
+  {
+   "cbsa": "40380",
+   "name": "Rochester, NY",
+   "households": 963,
+   "miles": 19789.4617,
+   "visits": 323.4732,
+   "walked": 22.8926,
+   "driven": 289.6997,
+   "ldens": 6.7534,
+   "inc": 64.1097,
+   "rail": false,
+   "near": 0.3639,
+   "near_alt": 0.5148,
+   "walk_share": 0.0708
+  },
+  {
+   "cbsa": "40900",
+   "name": "Sacramento--Roseville--Arden-Arcade, CA",
+   "households": 3984,
+   "miles": 21637.2089,
+   "visits": 413.1972,
+   "walked": 31.6899,
+   "driven": 370.1693,
+   "ldens": 7.4741,
+   "inc": 73.4907,
+   "rail": false,
+   "near": 0.3977,
+   "near_alt": 0.6085,
+   "walk_share": 0.0767
+  },
+  {
+   "cbsa": "41180",
+   "name": "St. Louis, MO-IL",
+   "households": 240,
+   "miles": 23865.5981,
+   "visits": 451.6968,
+   "walked": 39.995,
+   "driven": 410.805,
+   "ldens": 6.9313,
+   "inc": 79.3949,
+   "rail": false,
+   "near": 0.3687,
+   "near_alt": 0.5348,
+   "walk_share": 0.0885
+  },
+  {
+   "cbsa": "41620",
+   "name": "Salt Lake City, UT",
+   "households": 124,
+   "miles": 21065.9639,
+   "visits": 367.4051,
+   "walked": 7.9758,
+   "driven": 342.1408,
+   "ldens": 7.6236,
+   "inc": 79.1166,
+   "rail": false,
+   "near": 0.4385,
+   "near_alt": 0.6568,
+   "walk_share": 0.0217
+  },
+  {
+   "cbsa": "41700",
+   "name": "San Antonio-New Braunfels, TX",
+   "households": 1897,
+   "miles": 21259.7595,
+   "visits": 414.7931,
+   "walked": 18.2291,
+   "driven": 380.0019,
+   "ldens": 6.9968,
+   "inc": 68.8659,
+   "rail": false,
+   "near": 0.4146,
+   "near_alt": 0.5854,
+   "walk_share": 0.0439
+  },
+  {
+   "cbsa": "41740",
+   "name": "San Diego-Carlsbad, CA",
+   "households": 2775,
+   "miles": 21332.7167,
+   "visits": 407.7639,
+   "walked": 45.4931,
+   "driven": 350.4687,
+   "ldens": 7.8893,
+   "inc": 81.0507,
+   "rail": false,
+   "near": 0.5183,
+   "near_alt": 0.7116,
+   "walk_share": 0.1116
+  },
+  {
+   "cbsa": "41860",
+   "name": "San Francisco-Oakland-Hayward, CA",
+   "households": 2309,
+   "miles": 17971.9488,
+   "visits": 397.9703,
+   "walked": 71.4998,
+   "driven": 303.2854,
+   "ldens": 8.3459,
+   "inc": 117.4725,
+   "rail": true,
+   "near": 0.6203,
+   "near_alt": 0.7952,
+   "walk_share": 0.1797
+  },
+  {
+   "cbsa": "41940",
+   "name": "San Jose-Sunnyvale-Santa Clara, CA",
+   "households": 939,
+   "miles": 20502.3666,
+   "visits": 442.2037,
+   "walked": 49.1628,
+   "driven": 370.2237,
+   "ldens": 8.0397,
+   "inc": 124.3519,
+   "rail": true,
+   "near": 0.5788,
+   "near_alt": 0.7937,
+   "walk_share": 0.1112
+  },
+  {
+   "cbsa": "42660",
+   "name": "Seattle-Tacoma-Bellevue, WA",
+   "households": 343,
+   "miles": 17463.2545,
+   "visits": 378.3833,
+   "walked": 44.5952,
+   "driven": 317.9995,
+   "ldens": 7.8169,
+   "inc": 105.9726,
+   "rail": false,
+   "near": 0.4237,
+   "near_alt": 0.5963,
+   "walk_share": 0.1179
+  },
+  {
+   "cbsa": "45300",
+   "name": "Tampa-St. Petersburg-Clearwater, FL",
+   "households": 252,
+   "miles": 19916.4444,
+   "visits": 370.2687,
+   "walked": 27.7309,
+   "driven": 338.1783,
+   "ldens": 7.4982,
+   "inc": 60.4362,
+   "rail": false,
+   "near": 0.4205,
+   "near_alt": 0.6535,
+   "walk_share": 0.0749
+  },
+  {
+   "cbsa": "47260",
+   "name": "Virginia Beach-Norfolk-Newport News, VA-NC",
+   "households": 190,
+   "miles": 25262.1775,
+   "visits": 411.3669,
+   "walked": 4.0477,
+   "driven": 406.9724,
+   "ldens": 7.3573,
+   "inc": 68.3688,
+   "rail": false,
+   "near": 0.4321,
+   "near_alt": 0.5948,
+   "walk_share": 0.0098
+  },
+  {
+   "cbsa": "47900",
+   "name": "Washington-Arlington-Alexandria, DC-VA-MD-WV",
+   "households": 843,
+   "miles": 18558.092,
+   "visits": 407.3812,
+   "walked": 46.5108,
+   "driven": 342.1193,
+   "ldens": 7.747,
+   "inc": 109.2462,
+   "rail": true,
+   "near": 0.4178,
+   "near_alt": 0.5871,
+   "walk_share": 0.1142
+  }
+ ]
+}

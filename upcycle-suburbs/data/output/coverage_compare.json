@@ -1,0 +1,46 @@
+{
+ "hr_today": {
+  "london_400m_any_stop": 0.4912542392827135,
+  "london_600m_any_stop": 0.6446787849354548,
+  "barcelona_300m_every_8min": 0.0,
+  "barcelona_300m_every_10min": 0.0,
+  "us_400m_every_15min": 0.06619373612565951,
+  "paris_2km_rail_or_rapid": 0.06623149914122073,
+  "paris_800m_rail_or_rapid": 0.021552143369484102,
+  "people": 1138680.25
+ },
+ "hr_hundred": {
+  "london_400m_any_stop": 0.9997036837379221,
+  "london_600m_any_stop": 0.9999991220258901,
+  "barcelona_300m_every_8min": 0.9522603772698649,
+  "barcelona_300m_every_10min": 0.9522603772698649,
+  "us_400m_every_15min": 0.9997036837379221,
+  "paris_2km_rail_or_rapid": 0.9043383554184062,
+  "paris_800m_rail_or_rapid": 0.77079849330863,
+  "people": 1138985.75
+ },
+ "bcn_today": {
+  "london_400m_any_stop": 0.7413315722377927,
+  "london_600m_any_stop": 0.7952615538455323,
+  "barcelona_300m_every_8min": 0.42684113137262747,
+  "barcelona_300m_every_10min": 0.5312940028979323,
+  "us_400m_every_15min": 0.6687132224488628,
+  "paris_2km_rail_or_rapid": 0.9291572112696738,
+  "paris_800m_rail_or_rapid": 0.7185739408085375,
+  "people": 4732959.935571421
+ },
+ "bcn_city": {
+  "london_400m_any_stop": 0.9821387111970452,
+  "london_600m_any_stop": 0.990885173122425,
+  "barcelona_300m_every_8min": 0.8182912540367195,
+  "barcelona_300m_every_10min": 0.8806275801993974,
+  "us_400m_every_15min": 0.9532787294414609,
+  "paris_2km_rail_or_rapid": 0.9992193952856256,
+  "paris_800m_rail_or_rapid": 0.9502849480057438,
+  "people": 1829154.2012543238,
+  "city_km2": 100.69149698616188,
+  "barcelona_300m_bus_every_8min": 0.7446325981148126,
+  "barcelona_300m_bus_every_10min": 0.86050790327457,
+  "barcelona_300m_bus_every_15min": 0.9199332250583494
+ }
+}

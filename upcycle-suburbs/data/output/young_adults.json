@@ -1,0 +1,29 @@
+{
+ "source": "Census Bureau, Migration Patterns, od_pooled.csv (born 1984-92; location at 16 and 26)",
+ "hampton_roads": {
+  "at_16": 201359,
+  "here_at_26": 133370,
+  "elsewhere_share": 0.3377
+ },
+ "by_commuting_zone": {
+  "Virginia Beach": {
+   "at_16": 134029,
+   "same_cz_at_26": 0.6494
+  },
+  "Newport News": {
+   "at_16": 67330,
+   "same_cz_at_26": 0.5791
+  }
+ },
+ "us_same_cz_at_26": 0.6866,
+ "top_destinations": {
+  "Washington DC, DC": 6966,
+  "Richmond, Virginia": 6361,
+  "New York, New York": 2315,
+  "Raleigh, North Carolina": 2273,
+  "Atlanta, Georgia": 2063,
+  "Charlotte, North Carolina": 1398,
+  "Los Angeles, California": 1282,
+  "Baltimore, Maryland": 1259
+ }
+}

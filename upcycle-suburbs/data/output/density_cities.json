@@ -1,0 +1,2110 @@
+{
+ "meta": {
+  "flat_factor": 1.15,
+  "osm_ok": [
+   0.67,
+   1.5
+  ],
+  "band_pwd": [
+   106.61731529594506,
+   371.26666744536016,
+   745.2051886899808,
+   1470.6443778676796,
+   2643.300163318916,
+   5092.534446857386,
+   10373.311215169824,
+   25463.631690910814
+  ],
+  "method": "Each city's rate per 100,000 for a kind is placed where it meets the county curve; the range is where the curve stays within 15% of that rate."
+ },
+ "osm_check": {
+  "Supermarket": {
+   "osm_kind": "Supermarket",
+   "osm_hr_per_100k": 12.909682063950788,
+   "census_hr_per_100k": 15.212762822748699,
+   "ratio": 0.8486086461984437,
+   "used": true
+  },
+  "Convenience store": {
+   "osm_kind": "Convenience store",
+   "osm_hr_per_100k": 33.02068337445916,
+   "census_hr_per_100k": 21.174521226258324,
+   "ratio": 1.559453600939535,
+   "used": false
+  },
+  "Bakery": {
+   "osm_kind": "Bakery",
+   "osm_hr_per_100k": 2.634628992643018,
+   "census_hr_per_100k": 1.576097049203694,
+   "ratio": 1.6716159667795432,
+   "used": false
+  },
+  "Pharmacy": {
+   "osm_kind": "Pharmacy",
+   "osm_hr_per_100k": 10.538515970572073,
+   "census_hr_per_100k": 10.895627427103799,
+   "ratio": 0.9672243329793583,
+   "used": true
+  },
+  "Cafe or snack bar": {
+   "osm_kind": "Cafe",
+   "osm_hr_per_100k": 10.187232104886336,
+   "census_hr_per_100k": 16.720333913291363,
+   "ratio": 0.6092720490939646,
+   "used": false
+  },
+  "Full-service restaurant": {
+   "osm_kind": "Restaurant",
+   "osm_hr_per_100k": 91.68508894397704,
+   "census_hr_per_100k": 92.16741439908559,
+   "ratio": 0.994766854877581,
+   "used": true
+  },
+  "Fast food": {
+   "osm_kind": "Fast food",
+   "osm_hr_per_100k": 61.38685552858232,
+   "census_hr_per_100k": 96.0733940427643,
+   "ratio": 0.638957914833921,
+   "used": false
+  },
+  "Bar": {
+   "osm_kind": "Bar or pub",
+   "osm_hr_per_100k": 7.025677313714715,
+   "census_hr_per_100k": 4.659765188950052,
+   "ratio": 1.507732048467823,
+   "used": false
+  },
+  "Beauty salon": {
+   "osm_kind": "Hairdresser",
+   "osm_hr_per_100k": 18.793686814186863,
+   "census_hr_per_100k": 30.56257756281946,
+   "ratio": 0.6149247973459575,
+   "used": false
+  },
+  "Bank branch": {
+   "osm_kind": "Bank",
+   "osm_hr_per_100k": 15.983415888700975,
+   "census_hr_per_100k": 17.062963706596513,
+   "ratio": 0.9367315176625391,
+   "used": true
+  },
+  "Clothing store": {
+   "osm_kind": "Clothes shop",
+   "osm_hr_per_100k": 14.31481752669373,
+   "census_hr_per_100k": 8.291640997984652,
+   "ratio": 1.7264154984728666,
+   "used": false
+  },
+  "Child care": {
+   "osm_kind": "Child care",
+   "osm_hr_per_100k": 5.620541850971772,
+   "census_hr_per_100k": 21.996832730190686,
+   "ratio": 0.2555159608618367,
+   "used": false
+  },
+  "Physician's office": {
+   "osm_kind": "Doctor or clinic",
+   "osm_hr_per_100k": 13.085323996793656,
+   "census_hr_per_100k": 50.16100173987409,
+   "ratio": 0.26086648079023195,
+   "used": false
+  },
+  "Dentist": {
+   "osm_kind": "Dentist",
+   "osm_hr_per_100k": 5.620541850971772,
+   "census_hr_per_100k": 31.796044818718002,
+   "ratio": 0.17676858499277928,
+   "used": false
+  },
+  "Gas station": {
+   "osm_kind": "Filling station",
+   "osm_hr_per_100k": 30.912980180344746,
+   "census_hr_per_100k": 27.958591133700313,
+   "ratio": 1.1056701688764037,
+   "used": true
+  },
+  "General auto repair": {
+   "osm_kind": "Car repair",
+   "osm_hr_per_100k": 15.368669123750939,
+   "census_hr_per_100k": 23.641455738055413,
+   "ratio": 0.6500728759698222,
+   "used": false
+  },
+  "Car wash": {
+   "osm_kind": "Car wash",
+   "osm_hr_per_100k": 7.464782145821885,
+   "census_hr_per_100k": 6.441440114136837,
+   "ratio": 1.1588685159765981,
+   "used": true
+  },
+  "New car dealer": {
+   "osm_kind": "Car dealer",
+   "osm_hr_per_100k": 10.099411138464902,
+   "census_hr_per_100k": 6.715543948780958,
+   "ratio": 1.5038857932421397,
+   "used": false
+  },
+  "Self storage": {
+   "osm_kind": "Self storage",
+   "osm_hr_per_100k": 12.909682063950788,
+   "census_hr_per_100k": 8.908374625933924,
+   "ratio": 1.4491624573542652,
+   "used": true
+  },
+  "Hardware store": {
+   "osm_kind": "Hardware or DIY",
+   "osm_hr_per_100k": 3.3371967240144893,
+   "census_hr_per_100k": 2.4669345117970862,
+   "ratio": 1.3527706990419635,
+   "used": true
+  },
+  "Furniture store": {
+   "osm_kind": "Furniture",
+   "osm_hr_per_100k": 4.039764455385961,
+   "census_hr_per_100k": 5.687654568865504,
+   "ratio": 0.7102689529529143,
+   "used": true
+  },
+  "Department store": {
+   "osm_kind": "Department store",
+   "osm_hr_per_100k": 5.181437018864602,
+   "census_hr_per_100k": 0.9593634212544224,
+   "ratio": 5.400911587904381,
+   "used": false
+  },
+  "Congregation": {
+   "osm_kind": "Place of worship",
+   "osm_hr_per_100k": 77.8971972158119,
+   "census_hr_per_100k": 64.07177134806322,
+   "ratio": 1.2157802972645082,
+   "used": true
+  },
+  "Hospital": {
+   "osm_kind": "Hospital",
+   "osm_hr_per_100k": 1.317314496321509,
+   "census_hr_per_100k": 0.8908374625933924,
+   "ratio": 1.4787372013819033,
+   "used": true
+  }
+ },
+ "cities": {
+  "Hampton Roads": {
+   "note": "the seven cities: Norfolk, Virginia Beach, Chesapeake, Portsmouth, Suffolk, Hampton, Newport News",
+   "source": "County Business Patterns 2022",
+   "people": 1459301.0,
+   "resident_pwd": 1634.653235151128,
+   "rates": {
+    "Supermarket": 15.212762822748699,
+    "Convenience store": 21.174521226258324,
+    "Bakery": 1.576097049203694,
+    "Liquor store": 5.413550734221384,
+    "Full-service restaurant": 92.16741439908559,
+    "Fast food": 96.0733940427643,
+    "Cafe or snack bar": 16.720333913291363,
+    "Bar": 4.659765188950052,
+    "Food truck": 3.4262979330515093,
+    "Pharmacy": 10.895627427103799,
+    "Clothing store": 8.291640997984652,
+    "Bookstore": 1.6446230078647244,
+    "Florist": 2.329882594475026,
+    "Gift shop": 5.413550734221384,
+    "Jewelry store": 6.647017990119927,
+    "Sporting goods": 4.728291147611082,
+    "Pet store": 2.9466162224242978,
+    "Electronics store": 6.030284362170655,
+    "Dollar store": 13.705191732206037,
+    "Warehouse club or supercenter": 2.398408553136056,
+    "Department store": 0.9593634212544224,
+    "Home center": 1.4390451318816337,
+    "Hardware store": 2.4669345117970862,
+    "Furniture store": 5.687654568865504,
+    "Beauty salon": 30.56257756281946,
+    "Barber": 2.809564305102237,
+    "Other personal care (incl. massage)": 10.210367840493497,
+    "Dry cleaner": 5.139446899577264,
+    "Laundromat": 4.111557519661811,
+    "Gym": 11.992042765680281,
+    "Vet": 8.771322708611864,
+    "Bank branch": 17.062963706596513,
+    "Physician's office": 50.16100173987409,
+    "Dentist": 31.796044818718002,
+    "Physical, occupational or speech therapist": 16.377704119986213,
+    "Hospital": 0.8908374625933924,
+    "Child care": 21.996832730190686,
+    "Private school": 3.7004017676956296,
+    "Congregation": 64.07177134806322,
+    "Arts school": 3.8374536850176897,
+    "Independent artist, writer or performer": 3.6318758090345993,
+    "Musical group or artist": 0.6852595866103018,
+    "Theater company": 0.4796817106272112,
+    "Museum": 0.4796817106272112,
+    "Movie theater": 0.8223115039323622,
+    "Bowling alley": 0.20557787598309055,
+    "Gas station": 27.958591133700313,
+    "Car wash": 6.441440114136837,
+    "General auto repair": 23.641455738055413,
+    "New car dealer": 6.715543948780958,
+    "Used car dealer": 11.16973126174792,
+    "Auto parts store": 11.16973126174792,
+    "Tire dealer": 7.058173742086109,
+    "Parking lot or garage": 0.4796817106272112,
+    "Self storage": 8.908374625933924,
+    "All establishments": 2234.425934060211
+   },
+   "marks": {
+    "Supermarket": {
+     "rate": 15.212762822748699,
+     "x": 985.2057512556019,
+     "lo": 106.61731529594506,
+     "hi": 1886.9538506303554,
+     "side": null,
+     "informative": true
+    },
+    "Convenience store": {
+     "rate": 21.174521226258324,
+     "x": 9379.415392235933,
+     "lo": 8259.958077455276,
+     "hi": 15594.612339060117,
+     "side": null,
+     "informative": true
+    },
+    "Bakery": {
+     "rate": 1.576097049203694,
+     "x": 463.28374228222253,
+     "lo": 388.4528854187159,
+     "hi": 553.0979596403404,
+     "side": null,
+     "informative": true
+    },
+    "Liquor store": {
+     "rate": 5.413550734221384,
+     "x": 106.61731529594506,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": false
+    },
+    "Full-service restaurant": {
+     "rate": 92.16741439908559,
+     "x": 6150.330309251197,
+     "lo": 2317.3112115092404,
+     "hi": 8606.418489095364,
+     "side": null,
+     "informative": false
+    },
+    "Fast food": {
+     "rate": 96.0733940427643,
+     "x": 10180.63512606007,
+     "lo": 1766.8915420191422,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Cafe or snack bar": {
+     "rate": 16.720333913291363,
+     "x": 219.405584189028,
+     "lo": 136.0522731280844,
+     "hi": 353.90814157815265,
+     "side": null,
+     "informative": true
+    },
+    "Bar": {
+     "rate": 4.659765188950052,
+     "x": 5086.410002732178,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": false
+    },
+    "Food truck": {
+     "rate": 3.4262979330515093,
+     "x": 3020.9136818147404,
+     "lo": 560.7254420433088,
+     "hi": 4935.433587517058,
+     "side": null,
+     "informative": true
+    },
+    "Pharmacy": {
+     "rate": 10.895627427103799,
+     "x": 745.5434148891028,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    },
+    "Clothing store": {
+     "rate": 8.291640997984652,
+     "x": 970.8895679392958,
+     "lo": 571.5809551362566,
+     "hi": 4040.931703784611,
+     "side": null,
+     "informative": true
+    },
+    "Bookstore": {
+     "rate": 1.6446230078647244,
+     "x": 2935.544528868157,
+     "lo": 620.536002267272,
+     "hi": 6280.782162897077,
+     "side": null,
+     "informative": true
+    },
+    "Florist": {
+     "rate": 2.329882594475026,
+     "x": 107.60622438318623,
+     "lo": 106.61731529594506,
+     "hi": 199.09755104816256,
+     "side": null,
+     "informative": false
+    },
+    "Gift shop": {
+     "rate": 5.413550734221384,
+     "x": 2112.201889846699,
+     "lo": 172.19278041802923,
+     "hi": 6689.219956633213,
+     "side": null,
+     "informative": false
+    },
+    "Jewelry store": {
+     "rate": 6.647017990119927,
+     "x": 2700.440470348692,
+     "lo": 1318.0087450462654,
+     "hi": 3794.1960245226987,
+     "side": null,
+     "informative": true
+    },
+    "Sporting goods": {
+     "rate": 4.728291147611082,
+     "x": 4268.16856946613,
+     "lo": 3064.2751354938737,
+     "hi": 5644.399272940447,
+     "side": null,
+     "informative": true
+    },
+    "Pet store": {
+     "rate": 2.9466162224242978,
+     "x": 3526.433399224384,
+     "lo": 1806.0385693942492,
+     "hi": 6263.601073302658,
+     "side": null,
+     "informative": true
+    },
+    "Electronics store": {
+     "rate": 6.030284362170655,
+     "x": 18662.93411641147,
+     "lo": 12908.90325094822,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Dollar store": {
+     "rate": 13.705191732206037,
+     "x": 881.4998385717954,
+     "lo": 675.5318939539284,
+     "hi": 1115.1933818580908,
+     "side": null,
+     "informative": true
+    },
+    "Warehouse club or supercenter": {
+     "rate": 2.398408553136056,
+     "x": 1697.5858682853502,
+     "lo": 783.2248870784588,
+     "hi": 2468.005417116313,
+     "side": null,
+     "informative": true
+    },
+    "Department store": {
+     "rate": 0.9593634212544224,
+     "x": 1521.6369066331029,
+     "lo": 620.536002267272,
+     "hi": 2105.4596536790386,
+     "side": null,
+     "informative": true
+    },
+    "Home center": {
+     "rate": 1.4390451318816337,
+     "x": 1933.8371637826845,
+     "lo": 1204.0932861211297,
+     "hi": 3006.078166972039,
+     "side": null,
+     "informative": true
+    },
+    "Hardware store": {
+     "rate": 2.4669345117970862,
+     "x": 5100.3620512340185,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": false
+    },
+    "Furniture store": {
+     "rate": 5.687654568865504,
+     "x": 262.7208029811058,
+     "lo": 185.9194774581817,
+     "hi": 372.8153067028465,
+     "side": null,
+     "informative": false
+    },
+    "Beauty salon": {
+     "rate": 30.56257756281946,
+     "x": 7514.526592791742,
+     "lo": 1139.901466542365,
+     "hi": 14168.932913103223,
+     "side": null,
+     "informative": true
+    },
+    "Barber": {
+     "rate": 2.809564305102237,
+     "x": 3371.0896235011196,
+     "lo": 1403.7185451937237,
+     "hi": 10511.53793060323,
+     "side": null,
+     "informative": true
+    },
+    "Other personal care (incl. massage)": {
+     "rate": 10.210367840493497,
+     "x": 1313.0997839554482,
+     "lo": 895.7336584076236,
+     "hi": 14130.173774587734,
+     "side": null,
+     "informative": true
+    },
+    "Dry cleaner": {
+     "rate": 5.139446899577264,
+     "x": 1458.8756716411067,
+     "lo": 1139.901466542365,
+     "hi": 2031.802961470387,
+     "side": null,
+     "informative": true
+    },
+    "Laundromat": {
+     "rate": 4.111557519661811,
+     "x": 3406.8785015743288,
+     "lo": 2614.138372958913,
+     "hi": 4435.364422856779,
+     "side": null,
+     "informative": true
+    },
+    "Gym": {
+     "rate": 11.992042765680281,
+     "x": 795.9876133548742,
+     "lo": 482.3030410890397,
+     "hi": 1380.836285556989,
+     "side": null,
+     "informative": true
+    },
+    "Vet": {
+     "rate": 8.771322708611864,
+     "x": 2474.9778572980836,
+     "lo": 1553.448138840945,
+     "hi": 3552.780510372469,
+     "side": null,
+     "informative": true
+    },
+    "Bank branch": {
+     "rate": 17.062963706596513,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": false
+    },
+    "Physician's office": {
+     "rate": 50.16100173987409,
+     "x": 421.36687516752676,
+     "lo": 268.37175136394836,
+     "hi": 768.349814807418,
+     "side": null,
+     "informative": false
+    },
+    "Dentist": {
+     "rate": 31.796044818718002,
+     "x": 393.9963764895442,
+     "lo": 258.9831242994636,
+     "hi": 757.8980424205411,
+     "side": null,
+     "informative": true
+    },
+    "Physical, occupational or speech therapist": {
+     "rate": 16.377704119986213,
+     "x": 3650.7069206456126,
+     "lo": 495.69713810257264,
+     "hi": 7671.098032567131,
+     "side": null,
+     "informative": false
+    },
+    "Hospital": {
+     "rate": 0.8908374625933924,
+     "x": 382.93336169865574,
+     "lo": 251.9852120157395,
+     "hi": 515.0760863984227,
+     "side": null,
+     "informative": true
+    },
+    "Child care": {
+     "rate": 21.996832730190686,
+     "x": 803.5712341374661,
+     "lo": 106.61731529594506,
+     "hi": 1987.7623482180454,
+     "side": null,
+     "informative": false
+    },
+    "Private school": {
+     "rate": 3.7004017676956296,
+     "x": 187.46052592407685,
+     "lo": 127.39559612556812,
+     "hi": 275.8247362452874,
+     "side": null,
+     "informative": true
+    },
+    "Congregation": {
+     "rate": 64.07177134806322,
+     "x": 582.4712728827402,
+     "lo": 332.2988266702018,
+     "hi": 888.4029057727494,
+     "side": null,
+     "informative": true
+    },
+    "Arts school": {
+     "rate": 3.8374536850176897,
+     "x": 644.6024192436521,
+     "lo": 467.9871711234132,
+     "hi": 918.090859994518,
+     "side": null,
+     "informative": true
+    },
+    "Independent artist, writer or performer": {
+     "rate": 3.6318758090345993,
+     "x": 486.2349568055092,
+     "lo": 339.66119779203535,
+     "hi": 762.0615812722191,
+     "side": null,
+     "informative": true
+    },
+    "Musical group or artist": {
+     "rate": 0.6852595866103018,
+     "x": 587.2950912836698,
+     "lo": 505.29371847745307,
+     "hi": 682.9743959645022,
+     "side": null,
+     "informative": true
+    },
+    "Theater company": {
+     "rate": 0.4796817106272112,
+     "x": 877.115959007519,
+     "lo": 725.3982898535832,
+     "hi": 1058.636837537977,
+     "side": null,
+     "informative": true
+    },
+    "Museum": {
+     "rate": 0.4796817106272112,
+     "x": 106.61731529594506,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    },
+    "Movie theater": {
+     "rate": 0.8223115039323622,
+     "x": 798.0907791223091,
+     "lo": 673.6839753837737,
+     "hi": 1076.179831758893,
+     "side": null,
+     "informative": true
+    },
+    "Bowling alley": {
+     "rate": 0.20557787598309055,
+     "x": 21422.219433203372,
+     "lo": 18531.986446099167,
+     "hi": 24775.58585209389,
+     "side": null,
+     "informative": true
+    },
+    "Gas station": {
+     "rate": 27.958591133700313,
+     "x": 1323.6825923264375,
+     "lo": 900.6544019361668,
+     "hi": 2388.1984665898,
+     "side": null,
+     "informative": true
+    },
+    "Car wash": {
+     "rate": 6.441440114136837,
+     "x": 1510.5459348235152,
+     "lo": 454.09622929510454,
+     "hi": 3192.804846524649,
+     "side": null,
+     "informative": true
+    },
+    "General auto repair": {
+     "rate": 23.641455738055413,
+     "x": 3694.1860288931425,
+     "lo": 134.93881093946086,
+     "hi": 7862.565980094995,
+     "side": null,
+     "informative": false
+    },
+    "New car dealer": {
+     "rate": 6.715543948780958,
+     "x": 1139.6799691459094,
+     "lo": 404.7463756910548,
+     "hi": 2054.1878373899012,
+     "side": null,
+     "informative": true
+    },
+    "Used car dealer": {
+     "rate": 11.16973126174792,
+     "x": 743.5039796920963,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Auto parts store": {
+     "rate": 11.16973126174792,
+     "x": 1192.8733969702237,
+     "lo": 595.5556740325469,
+     "hi": 1976.9021684529228,
+     "side": null,
+     "informative": true
+    },
+    "Tire dealer": {
+     "rate": 7.058173742086109,
+     "x": 371.79546983850287,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Parking lot or garage": {
+     "rate": 0.4796817106272112,
+     "x": 622.7690370331841,
+     "lo": 577.8782039351378,
+     "hi": 671.8411117978069,
+     "side": null,
+     "informative": true
+    },
+    "Self storage": {
+     "rate": 8.908374625933924,
+     "x": 1470.631745956073,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    }
+   },
+   "by_its_shops": 1025.435374300029,
+   "by_its_shops_n": 28
+  },
+  "New York": {
+   "note": "the five boroughs",
+   "source": "County Business Patterns 2022",
+   "people": 8516202.0,
+   "resident_pwd": 24317.24540908858,
+   "rates": {
+    "Supermarket": 63.678621056663516,
+    "Convenience store": 25.363419045250456,
+    "Bakery": 8.078718658857552,
+    "Liquor store": 17.038111590119634,
+    "Full-service restaurant": 107.48923052788085,
+    "Fast food": 98.30673344760963,
+    "Cafe or snack bar": 39.52466134551529,
+    "Bar": 17.81310494983562,
+    "Food truck": 2.4071763445723806,
+    "Pharmacy": 31.128899948592107,
+    "Clothing store": 9.147270109375047,
+    "Bookstore": 2.019679664714388,
+    "Florist": 4.532536921975312,
+    "Gift shop": 6.340854761312614,
+    "Jewelry store": 13.092690849747342,
+    "Sporting goods": 2.6889921117418303,
+    "Pet store": 2.278010784619717,
+    "Electronics store": 6.587443557585882,
+    "Dollar store": 12.258985871871053,
+    "Warehouse club or supercenter": 0.6458277997633217,
+    "Department store": 0.24658879627326827,
+    "Home center": 0.8102203306121672,
+    "Hardware store": 4.403371362022648,
+    "Furniture store": 7.15107509192478,
+    "Beauty salon": 40.72237835598545,
+    "Barber": 6.4347933503690955,
+    "Other personal care (incl. massage)": 15.265020721678512,
+    "Dry cleaner": 13.785487944038902,
+    "Laundromat": 18.70552154587221,
+    "Gym": 10.779453094231442,
+    "Vet": 3.4522431478257563,
+    "Bank branch": 17.437350593609686,
+    "Physician's office": 67.71798038609231,
+    "Dentist": 41.192071301267866,
+    "Physical, occupational or speech therapist": 20.87785141780338,
+    "Hospital": 0.6106008288671406,
+    "Child care": 34.5106891546255,
+    "Private school": 10.72074147607114,
+    "Congregation": 32.784567580712626,
+    "Arts school": 6.657897499378245,
+    "Independent artist, writer or performer": 40.4992742069763,
+    "Musical group or artist": 4.403371362022648,
+    "Theater company": 7.303725299141566,
+    "Museum": 2.0666489592426296,
+    "Movie theater": 0.7749933597159862,
+    "Bowling alley": 0.1996195017450267,
+    "Gas station": 8.102203306121673,
+    "Car wash": 3.1939120279204274,
+    "General auto repair": 15.476382547055602,
+    "New car dealer": 1.5265020721678513,
+    "Used car dealer": 2.2427838137235354,
+    "Auto parts store": 3.111715762496005,
+    "Tire dealer": 1.5499867194319723,
+    "Parking lot or garage": 15.13585516172585,
+    "Self storage": 2.7477037299021325,
+    "All establishments": 2761.172175108106
+   },
+   "marks": {
+    "Supermarket": {
+     "rate": 63.678621056663516,
+     "x": 24527.071074932093,
+     "lo": 19575.587112736135,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Convenience store": {
+     "rate": 25.363419045250456,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Bakery": {
+     "rate": 8.078718658857552,
+     "x": 24199.534092881622,
+     "lo": 15766.422041498088,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Liquor store": {
+     "rate": 17.038111590119634,
+     "x": 15695.298802977271,
+     "lo": 6781.4674629194105,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Full-service restaurant": {
+     "rate": 107.48923052788085,
+     "x": 8924.107110715031,
+     "lo": 6367.397118872545,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Fast food": {
+     "rate": 98.30673344760963,
+     "x": 17379.808193798566,
+     "lo": 2621.308967808807,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Cafe or snack bar": {
+     "rate": 39.52466134551529,
+     "x": 13007.195402837413,
+     "lo": 7504.822134716978,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Bar": {
+     "rate": 17.81310494983562,
+     "x": 7969.186423952016,
+     "lo": 7124.218364481636,
+     "hi": 8918.417403208261,
+     "side": null,
+     "informative": false
+    },
+    "Food truck": {
+     "rate": 2.4071763445723806,
+     "x": 350.4283656632174,
+     "lo": 254.0644952383973,
+     "hi": 477.0472930343237,
+     "side": null,
+     "informative": true
+    },
+    "Pharmacy": {
+     "rate": 31.128899948592107,
+     "x": 24333.727933778784,
+     "lo": 18839.0856510372,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Clothing store": {
+     "rate": 9.147270109375047,
+     "x": 22792.25062856325,
+     "lo": 783.2248870784588,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Bookstore": {
+     "rate": 2.019679664714388,
+     "x": 6985.402585970232,
+     "lo": 5582.891179539642,
+     "hi": 8725.105069716335,
+     "side": null,
+     "informative": true
+    },
+    "Florist": {
+     "rate": 4.532536921975312,
+     "x": 9172.047386607594,
+     "lo": 6856.180567776699,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Gift shop": {
+     "rate": 6.340854761312614,
+     "x": 6994.470087734758,
+     "lo": 4762.774039262703,
+     "hi": 9655.780553837445,
+     "side": null,
+     "informative": false
+    },
+    "Jewelry store": {
+     "rate": 13.092690849747342,
+     "x": 23320.200892709818,
+     "lo": 16115.74091058987,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Sporting goods": {
+     "rate": 2.6889921117418303,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    },
+    "Pet store": {
+     "rate": 2.278010784619717,
+     "x": 371.5403564768932,
+     "lo": 329.5792677072074,
+     "hi": 516.4889427225709,
+     "side": null,
+     "informative": true
+    },
+    "Electronics store": {
+     "rate": 6.587443557585882,
+     "x": 23590.02489841024,
+     "lo": 16293.292015434019,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Dollar store": {
+     "rate": 12.258985871871053,
+     "x": 23935.346605227827,
+     "lo": 16608.72632880532,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Warehouse club or supercenter": {
+     "rate": 0.6458277997633217,
+     "x": 24933.08863172286,
+     "lo": 20734.676305692963,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Department store": {
+     "rate": 0.24658879627326827,
+     "x": 17488.582215462873,
+     "lo": 10311.901926976274,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Home center": {
+     "rate": 0.8102203306121672,
+     "x": 19302.523771659227,
+     "lo": 8773.036733224435,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Hardware store": {
+     "rate": 4.403371362022648,
+     "x": 24035.783196814635,
+     "lo": 19151.27389065301,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Furniture store": {
+     "rate": 7.15107509192478,
+     "x": 22535.050674530532,
+     "lo": 5156.55400184466,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Beauty salon": {
+     "rate": 40.72237835598545,
+     "x": 24358.195062962153,
+     "lo": 14602.364882293197,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Barber": {
+     "rate": 6.4347933503690955,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Other personal care (incl. massage)": {
+     "rate": 15.265020721678512,
+     "x": 24601.856390770674,
+     "lo": 18380.319254413313,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Dry cleaner": {
+     "rate": 13.785487944038902,
+     "x": 24855.00191140607,
+     "lo": 20791.551628235142,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Laundromat": {
+     "rate": 18.70552154587221,
+     "x": 24832.196310055035,
+     "lo": 22083.047451910814,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Gym": {
+     "rate": 10.779453094231442,
+     "x": 541.4222095471598,
+     "lo": 351.0117303324374,
+     "hi": 905.6021777378033,
+     "side": null,
+     "informative": true
+    },
+    "Vet": {
+     "rate": 3.4522431478257563,
+     "x": 23118.016188195026,
+     "lo": 11012.607500624785,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Bank branch": {
+     "rate": 17.437350593609686,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": false
+    },
+    "Physician's office": {
+     "rate": 67.71798038609231,
+     "x": 24905.217175922557,
+     "lo": 18684.905136016114,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Dentist": {
+     "rate": 41.192071301267866,
+     "x": 19053.21649846675,
+     "lo": 7302.036385082676,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Physical, occupational or speech therapist": {
+     "rate": 20.87785141780338,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": false
+    },
+    "Hospital": {
+     "rate": 0.6106008288671406,
+     "x": 25056.05549944052,
+     "lo": 22448.99237286224,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Child care": {
+     "rate": 34.5106891546255,
+     "x": 7378.249414742438,
+     "lo": 6094.3540190408075,
+     "hi": 8942.880667495327,
+     "side": null,
+     "informative": false
+    },
+    "Private school": {
+     "rate": 10.72074147607114,
+     "x": 13458.562624854434,
+     "lo": 5387.5811927027025,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Congregation": {
+     "rate": 32.784567580712626,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    },
+    "Arts school": {
+     "rate": 6.657897499378245,
+     "x": 23110.92173109089,
+     "lo": 2048.568603294114,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Independent artist, writer or performer": {
+     "rate": 40.4992742069763,
+     "x": 24719.81377390797,
+     "lo": 22821.001478816255,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Musical group or artist": {
+     "rate": 4.403371362022648,
+     "x": 23433.267949205165,
+     "lo": 19309.30269787875,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Theater company": {
+     "rate": 7.303725299141566,
+     "x": 24458.37821280581,
+     "lo": 22083.047451910814,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Museum": {
+     "rate": 2.0666489592426296,
+     "x": 8185.543514478678,
+     "lo": 7008.085244432002,
+     "hi": 9550.559674972557,
+     "side": null,
+     "informative": true
+    },
+    "Movie theater": {
+     "rate": 0.7749933597159862,
+     "x": 25173.56339342152,
+     "lo": 14562.420089936737,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Bowling alley": {
+     "rate": 0.1996195017450267,
+     "x": 22096.711436963393,
+     "lo": 19098.885550470422,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Gas station": {
+     "rate": 8.102203306121673,
+     "x": 24559.25443072421,
+     "lo": 19522.038063059787,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Car wash": {
+     "rate": 3.1939120279204274,
+     "x": 16156.486107653538,
+     "lo": 8992.00868870796,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "General auto repair": {
+     "rate": 15.476382547055602,
+     "x": 23075.711130630134,
+     "lo": 13340.282894437854,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "New car dealer": {
+     "rate": 1.5265020721678513,
+     "x": 21740.058844013132,
+     "lo": 14482.858013447212,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Used car dealer": {
+     "rate": 2.2427838137235354,
+     "x": 23498.673957491323,
+     "lo": 17688.78791390183,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Auto parts store": {
+     "rate": 3.111715762496005,
+     "x": 23122.656739451286,
+     "lo": 16472.7992447285,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Tire dealer": {
+     "rate": 1.5499867194319723,
+     "x": 24604.61809077815,
+     "lo": 15940.124613935646,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Parking lot or garage": {
+     "rate": 15.13585516172585,
+     "x": 6146.109260184898,
+     "lo": 5285.259802091015,
+     "hi": 7143.760131681989,
+     "side": null,
+     "informative": true
+    },
+    "Self storage": {
+     "rate": 2.7477037299021325,
+     "x": 177.7157939237734,
+     "lo": 146.8979562648539,
+     "hi": 214.96901649543437,
+     "side": null,
+     "informative": true
+    }
+   },
+   "by_its_shops": 23433.267949205165,
+   "by_its_shops_n": 35
+  },
+  "San Diego": {
+   "note": "San Diego County",
+   "source": "County Business Patterns 2022",
+   "people": 3282782.0,
+   "resident_pwd": 2883.9134432935007,
+   "rates": {
+    "Supermarket": 17.972561077768795,
+    "Convenience store": 8.773046763385445,
+    "Bakery": 3.594512215553759,
+    "Liquor store": 13.068184241292903,
+    "Full-service restaurant": 79.74943203660797,
+    "Fast food": 92.96992611754298,
+    "Cafe or snack bar": 32.746615523053315,
+    "Bar": 10.082911384307579,
+    "Food truck": 4.69114306097694,
+    "Pharmacy": 9.229976282311771,
+    "Clothing store": 9.565057929524409,
+    "Bookstore": 1.5230983964210845,
+    "Florist": 3.594512215553759,
+    "Gift shop": 6.214241457398024,
+    "Jewelry store": 6.8844047518233005,
+    "Sporting goods": 7.95057362931806,
+    "Pet store": 4.1428276382653495,
+    "Electronics store": 4.8739148685474705,
+    "Dollar store": 4.508371253406409,
+    "Warehouse club or supercenter": 2.0104898832758313,
+    "Department store": 0.8224731340673855,
+    "Home center": 1.248940685065289,
+    "Hardware store": 2.34557153048847,
+    "Furniture store": 5.7268499705432765,
+    "Beauty salon": 25.923134707086852,
+    "Barber": 2.1627997229179394,
+    "Other personal care (incl. massage)": 12.12386323551183,
+    "Dry cleaner": 5.696388002614856,
+    "Laundromat": 3.564050247625337,
+    "Gym": 17.607017462627734,
+    "Vet": 11.179542229730759,
+    "Bank branch": 18.551338468408808,
+    "Physician's office": 74.63182142463313,
+    "Dentist": 59.18760368492334,
+    "Physical, occupational or speech therapist": 16.205766937920338,
+    "Hospital": 1.1270928133516023,
+    "Child care": 26.227754386371075,
+    "Private school": 6.793018848038036,
+    "Congregation": 31.924142388985924,
+    "Arts school": 6.4579372008253975,
+    "Independent artist, writer or performer": 9.808753672951783,
+    "Musical group or artist": 1.370788556778976,
+    "Theater company": 1.0357069095663374,
+    "Museum": 1.370788556778976,
+    "Movie theater": 1.0661688774947589,
+    "Bowling alley": 0.1827718075705301,
+    "Gas station": 16.60177252098982,
+    "Car wash": 5.909621778113807,
+    "General auto repair": 25.953596675015277,
+    "New car dealer": 5.940083746042228,
+    "Used car dealer": 4.508371253406409,
+    "Auto parts store": 8.773046763385445,
+    "Tire dealer": 5.78777390640012,
+    "Parking lot or garage": 9.04720447474124,
+    "Self storage": 5.848697842256963,
+    "All establishments": 2826.8401617896043
+   },
+   "marks": {
+    "Supermarket": {
+     "rate": 17.972561077768795,
+     "x": 2115.56057675583,
+     "lo": 1130.5724259275378,
+     "hi": 3345.001162817543,
+     "side": null,
+     "informative": true
+    },
+    "Convenience store": {
+     "rate": 8.773046763385445,
+     "x": 616.9077293629696,
+     "lo": 106.61731529594506,
+     "hi": 1143.0282220614795,
+     "side": null,
+     "informative": true
+    },
+    "Bakery": {
+     "rate": 3.594512215553759,
+     "x": 1721.5810030270568,
+     "lo": 1303.6461528423386,
+     "hi": 2336.432755528528,
+     "side": null,
+     "informative": true
+    },
+    "Liquor store": {
+     "rate": 13.068184241292903,
+     "x": 4404.038088248733,
+     "lo": 2723.787289852505,
+     "hi": 7085.295053456248,
+     "side": null,
+     "informative": false
+    },
+    "Full-service restaurant": {
+     "rate": 79.74943203660797,
+     "x": 2232.4117029867107,
+     "lo": 106.61731529594506,
+     "hi": 6061.057392681814,
+     "side": null,
+     "informative": false
+    },
+    "Fast food": {
+     "rate": 92.96992611754298,
+     "x": 7670.949561354448,
+     "lo": 1230.7710259331036,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Cafe or snack bar": {
+     "rate": 32.746615523053315,
+     "x": 6659.371785415187,
+     "lo": 2599.855975122627,
+     "hi": 9369.174650392919,
+     "side": null,
+     "informative": true
+    },
+    "Bar": {
+     "rate": 10.082911384307579,
+     "x": 5086.410002732178,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": false
+    },
+    "Food truck": {
+     "rate": 4.69114306097694,
+     "x": 10368.550713362552,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Pharmacy": {
+     "rate": 9.229976282311771,
+     "x": 745.5434148891028,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    },
+    "Clothing store": {
+     "rate": 9.565057929524409,
+     "x": 4127.693389913674,
+     "lo": 988.5666931454663,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Bookstore": {
+     "rate": 1.5230983964210845,
+     "x": 699.1736531219956,
+     "lo": 535.2126417252332,
+     "hi": 5552.388940741697,
+     "side": null,
+     "informative": true
+    },
+    "Florist": {
+     "rate": 3.594512215553759,
+     "x": 5639.632422039852,
+     "lo": 3022.592160331088,
+     "hi": 7546.050132130765,
+     "side": null,
+     "informative": false
+    },
+    "Gift shop": {
+     "rate": 6.214241457398024,
+     "x": 6675.089784065069,
+     "lo": 2940.9195229162588,
+     "hi": 9216.44610828862,
+     "side": null,
+     "informative": false
+    },
+    "Jewelry store": {
+     "rate": 6.8844047518233005,
+     "x": 2941.509131551287,
+     "lo": 1523.9449224393725,
+     "hi": 4130.4620797397865,
+     "side": null,
+     "informative": true
+    },
+    "Sporting goods": {
+     "rate": 7.95057362931806,
+     "x": 745.5434148891028,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Pet store": {
+     "rate": 4.1428276382653495,
+     "x": 1470.631745956073,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Electronics store": {
+     "rate": 4.8739148685474705,
+     "x": 1084.8637126381166,
+     "lo": 560.7254420433088,
+     "hi": 15340.401856696366,
+     "side": null,
+     "informative": true
+    },
+    "Dollar store": {
+     "rate": 4.508371253406409,
+     "x": 2642.9389821837276,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    },
+    "Warehouse club or supercenter": {
+     "rate": 2.0104898832758313,
+     "x": 2707.2182941469205,
+     "lo": 1876.6444401292945,
+     "hi": 3631.4954697176026,
+     "side": null,
+     "informative": true
+    },
+    "Department store": {
+     "rate": 0.8224731340673855,
+     "x": 2181.1749748712678,
+     "lo": 1574.8709232436179,
+     "hi": 3299.499504440271,
+     "side": null,
+     "informative": true
+    },
+    "Home center": {
+     "rate": 1.248940685065289,
+     "x": 3048.673610524726,
+     "lo": 1944.6763430908156,
+     "hi": 6011.453236318515,
+     "side": null,
+     "informative": true
+    },
+    "Hardware store": {
+     "rate": 2.34557153048847,
+     "x": 5100.3620512340185,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": false
+    },
+    "Furniture store": {
+     "rate": 5.7268499705432765,
+     "x": 267.2530388349386,
+     "lo": 189.00040587759122,
+     "hi": 388.4528854187159,
+     "side": null,
+     "informative": false
+    },
+    "Beauty salon": {
+     "rate": 25.923134707086852,
+     "x": 1036.1210534254235,
+     "lo": 634.2845200966318,
+     "hi": 6490.668434224382,
+     "side": null,
+     "informative": true
+    },
+    "Barber": {
+     "rate": 2.1627997229179394,
+     "x": 1047.133029723567,
+     "lo": 749.6390831713302,
+     "hi": 1462.596919688387,
+     "side": null,
+     "informative": true
+    },
+    "Other personal care (incl. massage)": {
+     "rate": 12.12386323551183,
+     "x": 15154.525980719365,
+     "lo": 11318.439976618021,
+     "hi": 20285.239092829273,
+     "side": null,
+     "informative": true
+    },
+    "Dry cleaner": {
+     "rate": 5.696388002614856,
+     "x": 1864.0345521902948,
+     "lo": 1369.535415991952,
+     "hi": 2606.987393282633,
+     "side": null,
+     "informative": true
+    },
+    "Laundromat": {
+     "rate": 3.564050247625337,
+     "x": 2595.0227192214215,
+     "lo": 1950.010600188574,
+     "hi": 3381.8538682226576,
+     "side": null,
+     "informative": true
+    },
+    "Gym": {
+     "rate": 17.607017462627734,
+     "x": 2642.9389821837276,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Vet": {
+     "rate": 11.179542229730759,
+     "x": 550.0743626732286,
+     "lo": 106.61731529594506,
+     "hi": 1752.431166766278,
+     "side": null,
+     "informative": true
+    },
+    "Bank branch": {
+     "rate": 18.551338468408808,
+     "x": 22606.53427451302,
+     "lo": 15637.38844000461,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Physician's office": {
+     "rate": 74.63182142463313,
+     "x": 4374.192149568824,
+     "lo": 1442.7013853839221,
+     "hi": 6298.01038030762,
+     "side": null,
+     "informative": false
+    },
+    "Dentist": {
+     "rate": 59.18760368492334,
+     "x": 5086.410002732178,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Physical, occupational or speech therapist": {
+     "rate": 16.205766937920338,
+     "x": 3501.591840204237,
+     "lo": 465.4303137552636,
+     "hi": 7819.6086919486015,
+     "side": null,
+     "informative": false
+    },
+    "Hospital": {
+     "rate": 1.1270928133516023,
+     "x": 631.1771526945882,
+     "lo": 469.2708623135149,
+     "hi": 5849.019399908297,
+     "side": null,
+     "informative": true
+    },
+    "Child care": {
+     "rate": 26.227754386371075,
+     "x": 2341.190944496705,
+     "lo": 1091.020860524409,
+     "hi": 6111.070863104777,
+     "side": null,
+     "informative": false
+    },
+    "Private school": {
+     "rate": 6.793018848038036,
+     "x": 1638.4262221941644,
+     "lo": 915.5794209870375,
+     "hi": 2799.42992134439,
+     "side": null,
+     "informative": true
+    },
+    "Congregation": {
+     "rate": 31.924142388985924,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    },
+    "Arts school": {
+     "rate": 6.4579372008253975,
+     "x": 18850.062954184767,
+     "lo": 1851.1166659809455,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Independent artist, writer or performer": {
+     "rate": 9.808753672951783,
+     "x": 2749.8524306855484,
+     "lo": 2578.5785553661726,
+     "hi": 2869.3027216934856,
+     "side": null,
+     "informative": true
+    },
+    "Musical group or artist": {
+     "rate": 1.370788556778976,
+     "x": 1252.7194131395904,
+     "lo": 1076.179831758893,
+     "hi": 1458.5959834887299,
+     "side": null,
+     "informative": true
+    },
+    "Theater company": {
+     "rate": 1.0357069095663374,
+     "x": 2544.5355325502014,
+     "lo": 2093.9564323066943,
+     "hi": 3081.1088358925676,
+     "side": null,
+     "informative": true
+    },
+    "Museum": {
+     "rate": 1.370788556778976,
+     "x": 5182.62756213066,
+     "lo": 2292.0590300911826,
+     "hi": 6044.4773605457285,
+     "side": null,
+     "informative": true
+    },
+    "Movie theater": {
+     "rate": 1.0661688774947589,
+     "x": 1392.4258722596924,
+     "lo": 1032.8570828149093,
+     "hi": 12457.3025224114,
+     "side": null,
+     "informative": true
+    },
+    "Bowling alley": {
+     "rate": 0.1827718075705301,
+     "x": 24248.746608135298,
+     "lo": 20963.115364566256,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": true
+    },
+    "Gas station": {
+     "rate": 16.60177252098982,
+     "x": 6469.855088451959,
+     "lo": 4608.762030421761,
+     "hi": 9041.406596387606,
+     "side": null,
+     "informative": true
+    },
+    "Car wash": {
+     "rate": 5.909621778113807,
+     "x": 2205.6911151369077,
+     "lo": 352.9400252940744,
+     "hi": 5506.947765817498,
+     "side": null,
+     "informative": true
+    },
+    "General auto repair": {
+     "rate": 25.953596675015277,
+     "x": 524.221595304876,
+     "lo": 106.61731529594506,
+     "hi": 5722.238207941539,
+     "side": null,
+     "informative": false
+    },
+    "New car dealer": {
+     "rate": 5.940083746042228,
+     "x": 1928.2704493899323,
+     "lo": 1049.9728728501336,
+     "hi": 3354.17651801645,
+     "side": null,
+     "informative": true
+    },
+    "Used car dealer": {
+     "rate": 4.508371253406409,
+     "x": 5718.794365873094,
+     "lo": 4399.065061853319,
+     "hi": 7566.748986014803,
+     "side": null,
+     "informative": true
+    },
+    "Auto parts store": {
+     "rate": 8.773046763385445,
+     "x": 2783.0606950723577,
+     "lo": 1762.0582073962057,
+     "hi": 5432.037401442424,
+     "side": null,
+     "informative": true
+    },
+    "Tire dealer": {
+     "rate": 5.78777390640012,
+     "x": 1783.618890160058,
+     "lo": 657.2785311082415,
+     "hi": 2571.5248496274658,
+     "side": null,
+     "informative": true
+    },
+    "Parking lot or garage": {
+     "rate": 9.04720447474124,
+     "x": 3951.8910449359064,
+     "lo": 3562.525805378275,
+     "hi": 4375.03068097624,
+     "side": null,
+     "informative": true
+    },
+    "Self storage": {
+     "rate": 5.848697842256963,
+     "x": 2750.880626296956,
+     "lo": 494.3411577930264,
+     "hi": 3846.519781835566,
+     "side": null,
+     "informative": true
+    }
+   },
+   "by_its_shops": 2707.2182941469205,
+   "by_its_shops_n": 23
+  },
+  "Barcelona": {
+   "note": "the municipality of Barcelona",
+   "source": "Cens de locals en planta baixa 2024 (Ajuntament de Barcelona)",
+   "people": 1702547,
+   "resident_pwd": 28336.710735381617,
+   "rates": {
+    "Supermarket": 152.35996421831527,
+    "Bakery": 105.95889570155772,
+    "Liquor store": 15.976064096908924,
+    "Full-service restaurant": 260.19839687245053,
+    "Fast food": 45.69624215954097,
+    "Pharmacy": 62.84701685181084,
+    "Bookstore": 22.730650020234393,
+    "Florist": 16.034799626676975,
+    "Gift shop": 20.08755118067225,
+    "Jewelry store": 39.82268918273622,
+    "Electronics store": 44.87394474278831,
+    "Dollar store": 36.12235080734922,
+    "Hardware store": 15.623650918300642,
+    "Furniture store": 30.894888657992993,
+    "Beauty salon": 164.8706320589094,
+    "Dry cleaner": 24.786393562116054,
+    "Gym": 28.545467467271095,
+    "Congregation": 23.846625085827295,
+    "Gas station": 3.759073905155041
+   },
+   "counts": {
+    "Full-service restaurant": 4430,
+    "Congregation": 406,
+    "Supermarket": 2594,
+    "Pharmacy": 1070,
+    "Jewelry store": 678,
+    "Fast food": 778,
+    "Bakery": 1804,
+    "Gym": 486,
+    "Electronics store": 764,
+    "Beauty salon": 2807,
+    "Hardware store": 266,
+    "Liquor store": 272,
+    "Florist": 273,
+    "Dollar store": 615,
+    "Dry cleaner": 422,
+    "Gift shop": 342,
+    "Furniture store": 526,
+    "Bookstore": 387,
+    "Gas station": 64
+   },
+   "census": {
+    "premises": 68024,
+    "active": 61875
+   },
+   "city": {
+    "area_km2": 100.69149698616188,
+    "ghsl_people": 1829154.201254324,
+    "pwd_mean": 28336.710735381617,
+    "pwd_pct": {
+     "p10": 11060.282421459126,
+     "p25": 21216.30264727329,
+     "p50": 30092.92860432824,
+     "p75": 36839.076910920616,
+     "p90": 40829.84751434634
+    }
+   },
+   "kind_notes": {
+    "Supermarket": "self-service grocers of every size",
+    "Bakery": "bread, pastry and dairy shops",
+    "Bookstore": "books, newspapers and magazines",
+    "Gift shop": "souvenir shops",
+    "Electronics store": "computer shops",
+    "Dollar store": "basars (variety stores)",
+    "Beauty salon": "hairdressers, barbers included",
+    "Congregation": "religious premises on the ground floor",
+    "Gas station": "fuel sellers"
+   },
+   "bracket": {
+    "counties": [
+     "36005",
+     "36047",
+     "36061",
+     "36081"
+    ],
+    "people": 8023468.0,
+    "kinds": {
+     "Supermarket": {
+      "employer": 65.17131993297662,
+      "nonemployer": 69.54598684758261,
+      "code": "4451",
+      "barcelona": 152.35996421831527,
+      "over_employer": 2.3378376312618045,
+      "over_all": 1.1309605859809395
+     },
+     "Bakery": {
+      "employer": 8.213405973576513,
+      "nonemployer": 30.423253386191607,
+      "code": "44529",
+      "barcelona": 105.95889570155772,
+      "over_employer": 12.900725477644702,
+      "over_all": 2.7424445450864066
+     },
+     "Liquor store": {
+      "employer": 17.3241795193799,
+      "nonemployer": 4.33727659909655,
+      "code": "44532",
+      "barcelona": 15.976064096908924,
+      "over_employer": 0.9221830147301989,
+      "over_all": 0.737534171734739
+     },
+     "Full-service restaurant": {
+      "employer": 110.01477166731394,
+      "nonemployer": 38.59926904425867,
+      "code": "722511",
+      "barcelona": 260.19839687245053,
+      "over_employer": 2.365122364288441,
+      "over_all": 1.75083320274858
+     },
+     "Fast food": {
+      "employer": 99.83214241023957,
+      "nonemployer": 23.69299659449006,
+      "code": "722513",
+      "barcelona": 45.69624215954097,
+      "over_employer": 0.45773075741239433,
+      "over_all": 0.3699347560158691
+     },
+     "Pharmacy": {
+      "employer": 31.906402568066575,
+      "nonemployer": 5.932596727499879,
+      "code": "45611",
+      "barcelona": 62.84701685181084,
+      "over_employer": 1.969730580492051,
+      "over_all": 1.6609058913239956
+     },
+     "Bookstore": {
+      "employer": 2.093857668529369,
+      "nonemployer": 4.237569091071342,
+      "code": "45921",
+      "barcelona": 22.730650020234393,
+      "over_employer": 10.85587161050893,
+      "over_all": 3.590130768829724
+     },
+     "Florist": {
+      "employer": 4.611472246165873,
+      "nonemployer": 8.512528497652138,
+      "code": "45931",
+      "barcelona": 16.034799626676975,
+      "over_employer": 3.4771540997582338,
+      "over_all": 1.2217920388514212
+     },
+     "Gift shop": {
+      "employer": 6.406207390619617,
+      "nonemployer": 23.01997091531991,
+      "code": "45942",
+      "barcelona": 20.08755118067225,
+      "over_employer": 3.13563860109895,
+      "over_all": 0.6826422028652521
+     },
+     "Jewelry store": {
+      "employer": 13.535294214421993,
+      "nonemployer": 23.618215963471158,
+      "code": "45831",
+      "barcelona": 39.82268918273622,
+      "over_employer": 2.942136945963446,
+      "over_all": 1.0718419065133518
+     },
+     "Electronics store": {
+      "employer": 6.780110545714147,
+      "nonemployer": 18.5455964926887,
+      "code": "44921",
+      "barcelona": 44.87394474278831,
+      "over_employer": 6.618468008778129,
+      "over_all": 1.7718733251846959
+     },
+     "Dollar store": {
+      "employer": 12.550682572673065,
+      "nonemployer": null,
+      "code": null,
+      "barcelona": 36.12235080734922,
+      "over_employer": 2.878118428873293,
+      "over_all": null
+     },
+     "Hardware store": {
+      "employer": 4.5616184921532685,
+      "nonemployer": 2.056467353019916,
+      "code": "44414",
+      "barcelona": 15.623650918300642,
+      "over_employer": 3.425023584321197,
+      "over_all": 2.3607507191366444
+     },
+     "Furniture store": {
+      "employer": 7.278648085840188,
+      "nonemployer": 5.533766695399047,
+      "code": "44911",
+      "barcelona": 30.894888657992993,
+      "over_employer": 4.244591618338522,
+      "over_all": 2.4113244213129352
+     },
+     "Beauty salon": {
+      "employer": 41.216591129920374,
+      "nonemployer": 235.3844995705099,
+      "code": "812112",
+      "barcelona": 164.8706320589094,
+      "over_employer": 4.0001035393542,
+      "over_all": 0.5960592260913052
+     },
+     "Dry cleaner": {
+      "employer": 14.046295193051185,
+      "nonemployer": 8.40035755112378,
+      "code": "81232",
+      "barcelona": 24.786393562116054,
+      "over_employer": 1.7646214337271,
+      "over_all": 1.1042356223267307
+     },
+     "Gym": {
+      "employer": 10.90550869025713,
+      "nonemployer": 26.48480681919589,
+      "code": "7139",
+      "barcelona": 28.545467467271095,
+      "over_employer": 2.6175273687850362,
+      "over_all": 0.7634454825623023
+     },
+     "Congregation": {
+      "employer": 33.4518689424573,
+      "nonemployer": null,
+      "code": null,
+      "barcelona": 23.846625085827295,
+      "over_employer": 0.7128637603730721,
+      "over_all": null
+     },
+     "Gas station": {
+      "employer": 7.92674688800404,
+      "nonemployer": 1.5454663743907247,
+      "code": "4571",
+      "barcelona": 3.759073905155041,
+      "over_employer": 0.4742265595541904,
+      "over_all": 0.396852752469033
+     }
+    }
+   },
+   "marks": {
+    "Supermarket": {
+     "rate": 152.35996421831527,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Bakery": {
+     "rate": 105.95889570155772,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Liquor store": {
+     "rate": 15.976064096908924,
+     "x": 8746.314588714407,
+     "lo": 5446.937507656437,
+     "hi": 25463.63169091081,
+     "side": null,
+     "informative": false
+    },
+    "Full-service restaurant": {
+     "rate": 260.19839687245053,
+     "x": 10396.991700693303,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": false
+    },
+    "Fast food": {
+     "rate": 45.69624215954097,
+     "x": 106.61731529594506,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": false
+    },
+    "Pharmacy": {
+     "rate": 62.84701685181084,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Bookstore": {
+     "rate": 22.730650020234393,
+     "x": 10368.550713362552,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Florist": {
+     "rate": 16.034799626676975,
+     "x": 10396.991700693303,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": false
+    },
+    "Gift shop": {
+     "rate": 20.08755118067225,
+     "x": 10368.550713362552,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": false
+    },
+    "Jewelry store": {
+     "rate": 39.82268918273622,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Electronics store": {
+     "rate": 44.87394474278831,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Dollar store": {
+     "rate": 36.12235080734922,
+     "x": 106.61731529594506,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Hardware store": {
+     "rate": 15.623650918300642,
+     "x": 370.7784227395237,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": false
+    },
+    "Furniture store": {
+     "rate": 30.894888657992993,
+     "x": 745.5434148891028,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": false
+    },
+    "Beauty salon": {
+     "rate": 164.8706320589094,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Dry cleaner": {
+     "rate": 24.786393562116054,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Gym": {
+     "rate": 28.545467467271095,
+     "x": 2642.9389821837276,
+     "lo": null,
+     "hi": null,
+     "side": "off_high",
+     "informative": true
+    },
+    "Congregation": {
+     "rate": 23.846625085827295,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    },
+    "Gas station": {
+     "rate": 3.759073905155041,
+     "x": 25463.63169091081,
+     "lo": null,
+     "hi": null,
+     "side": "off_low",
+     "informative": true
+    }
+   },
+   "by_its_shops": null,
+   "by_its_shops_n": 0
+  }
+ }
+}

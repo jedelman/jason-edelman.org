@@ -1,0 +1,428 @@
+{
+ "universe": "workers 16 and over in households, CTPP 2017-2021 (B303202)",
+ "all_workers": {
+  "walk": 11473,
+  "walk_naval_tract": 7405
+ },
+ "band_check": {
+  "all": {
+   "local street": {
+    "pairs": 83,
+    "commuters": 1273,
+    "walk": 309,
+    "walk_share": 0.24273369992144542,
+    "interval": [
+     0.09391401933701657,
+     0.35869365183012425
+    ],
+    "without_biggest": 0.17371323529411764
+   },
+   "no street": {
+    "pairs": 57,
+    "commuters": 989,
+    "walk": 195,
+    "walk_share": 0.19716885743174925,
+    "interval": [
+     0.0337963655777421,
+     0.355651278421979
+    ],
+    "without_biggest": 0.07442489851150202
+   },
+   "fast street": {
+    "pairs": 61,
+    "commuters": 840,
+    "walk": 29,
+    "walk_share": 0.034523809523809526,
+    "interval": [
+     0.003612639361220767,
+     0.08898391062519394
+    ],
+    "without_biggest": 0.01707317073170732
+   },
+   "interstate": {
+    "pairs": 5,
+    "commuters": 165,
+    "walk": 60,
+    "walk_share": 0.36363636363636365,
+    "interval": [
+     0.0,
+     0.36363636363636365
+    ],
+    "without_biggest": null
+   }
+  },
+  "without_universities": {
+   "local street": {
+    "pairs": 65,
+    "commuters": 609,
+    "walk": 64,
+    "walk_share": 0.10509031198686371,
+    "interval": [
+     0.005896690566931507,
+     0.22988505747126436
+    ],
+    "without_biggest": 0.04293381037567084
+   },
+   "no street": {
+    "pairs": 51,
+    "commuters": 844,
+    "walk": 175,
+    "walk_share": 0.20734597156398105,
+    "interval": [
+     0.0,
+     0.38002469986788434
+    ],
+    "without_biggest": 0.058922558922558925
+   },
+   "fast street": {
+    "pairs": 61,
+    "commuters": 840,
+    "walk": 29,
+    "walk_share": 0.034523809523809526,
+    "interval": [
+     0.0034805338980622136,
+     0.08811966762142671
+    ],
+    "without_biggest": 0.01707317073170732
+   },
+   "interstate": {
+    "pairs": 5,
+    "commuters": 165,
+    "walk": 60,
+    "walk_share": 0.36363636363636365,
+    "interval": [
+     0.0,
+     0.36363636363636365
+    ],
+    "without_biggest": null
+   }
+  }
+ },
+ "top_cells": [
+  {
+   "home": "51710004002",
+   "work": "51710004900",
+   "kind": "no street",
+   "commuters": 250,
+   "walk": 140,
+   "moe": 101
+  },
+  {
+   "home": "51710002600",
+   "work": "51710002500",
+   "kind": "local street",
+   "commuters": 185,
+   "walk": 120,
+   "moe": 59
+  },
+  {
+   "home": "51710006100",
+   "work": "51710980200",
+   "kind": "fast street",
+   "commuters": 580,
+   "walk": 110,
+   "moe": 155
+  },
+  {
+   "home": "51710002300",
+   "work": "51710002500",
+   "kind": "local street",
+   "commuters": 150,
+   "walk": 65,
+   "moe": 48
+  },
+  {
+   "home": "51710004800",
+   "work": "51710004900",
+   "kind": "local street",
+   "commuters": 65,
+   "walk": 65,
+   "moe": 43
+  },
+  {
+   "home": "51710003800",
+   "work": "51710004002",
+   "kind": "interstate",
+   "commuters": 165,
+   "walk": 60,
+   "moe": 47
+  }
+ ],
+ "walkers": 2814,
+ "walk_car": 2274,
+ "where": {
+  "same tract": {
+   "walk": 1170,
+   "walk_car": 1022
+  },
+  "next door": {
+   "walk": 942,
+   "walk_car": 830
+  },
+  "farther in Norfolk": {
+   "walk": 573,
+   "walk_car": 347
+  },
+  "another city": {
+   "walk": 129,
+   "walk_car": 75
+  }
+ },
+ "pairs": 199,
+ "by_kind": [
+  {
+   "kind": "local street",
+   "pairs": 122,
+   "commuters": 2306,
+   "walk": 454,
+   "walk_share": 0.19687771032090198,
+   "interval": [
+    0.1023758798888713,
+    0.28926369540858543
+   ],
+   "walk_car": 384,
+   "choice_walk": 0.18062088428974601,
+   "median_walk_mi": 0.9298845873222887,
+   "crossings_per_mi": 11.440668570537017,
+   "without_biggest": 0.15747289014615748,
+   "biggest": {
+    "home": "51710002600",
+    "work": "51710002500",
+    "walk": 120
+   },
+   "bands": [
+    {
+     "lo": 0,
+     "hi": 0.75,
+     "pairs": 30,
+     "commuters": 653,
+     "walk": 120,
+     "walk_share": 0.18376722817764166,
+     "interval": [
+      0.042880421465327126,
+      0.34741091236413313
+     ]
+    },
+    {
+     "lo": 0.75,
+     "hi": 1.5,
+     "pairs": 83,
+     "commuters": 1273,
+     "walk": 309,
+     "walk_share": 0.24273369992144542,
+     "interval": [
+      0.09309095536662604,
+      0.3651267144126242
+     ]
+    },
+    {
+     "lo": 1.5,
+     "hi": 99,
+     "pairs": 9,
+     "commuters": 380,
+     "walk": 25,
+     "walk_share": 0.06578947368421052,
+     "interval": [
+      0.0,
+      0.09803921568627451
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "no street",
+   "pairs": 151,
+   "commuters": 3145,
+   "walk": 225,
+   "walk_share": 0.07154213036565978,
+   "interval": [
+    0.01745868534470835,
+    0.16360225948294127
+   ],
+   "walk_car": 189,
+   "choice_walk": 0.06260351109638954,
+   "median_walk_mi": 1.5852293007064668,
+   "crossings_per_mi": 1.203007087760795,
+   "without_biggest": 0.02936096718480138,
+   "biggest": {
+    "home": "51710004002",
+    "work": "51710004900",
+    "walk": 140
+   },
+   "bands": [
+    {
+     "lo": 0,
+     "hi": 0.75,
+     "pairs": 11,
+     "commuters": 14,
+     "walk": 10,
+     "walk_share": 0.7142857142857143,
+     "interval": [
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "lo": 0.75,
+     "hi": 1.5,
+     "pairs": 57,
+     "commuters": 989,
+     "walk": 195,
+     "walk_share": 0.19716885743174925,
+     "interval": [
+      0.031103393258608048,
+      0.3461306113117562
+     ]
+    },
+    {
+     "lo": 1.5,
+     "hi": 99,
+     "pairs": 83,
+     "commuters": 2142,
+     "walk": 20,
+     "walk_share": 0.009337068160597572,
+     "interval": [
+      0.0,
+      0.016454543802238934
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "fast street",
+   "pairs": 93,
+   "commuters": 1913,
+   "walk": 189,
+   "walk_share": 0.09879769994772608,
+   "interval": [
+    0.029672124417963665,
+    0.14689787560181
+   ],
+   "walk_car": 189,
+   "choice_walk": 0.10026525198938992,
+   "median_walk_mi": 1.109871283487955,
+   "crossings_per_mi": 11.134310232210186,
+   "without_biggest": 0.05926481620405101,
+   "biggest": {
+    "home": "51710006100",
+    "work": "51710980200",
+    "walk": 110
+   },
+   "bands": [
+    {
+     "lo": 0,
+     "hi": 0.75,
+     "pairs": 12,
+     "commuters": 49,
+     "walk": 10,
+     "walk_share": 0.20408163265306123,
+     "interval": [
+      0.0,
+      0.7142857142857143
+     ]
+    },
+    {
+     "lo": 0.75,
+     "hi": 1.5,
+     "pairs": 61,
+     "commuters": 840,
+     "walk": 29,
+     "walk_share": 0.034523809523809526,
+     "interval": [
+      0.0037379690333379833,
+      0.09092601997629929
+     ]
+    },
+    {
+     "lo": 1.5,
+     "hi": 99,
+     "pairs": 20,
+     "commuters": 1024,
+     "walk": 150,
+     "walk_share": 0.146484375,
+     "interval": [
+      0.019057414777153055,
+      0.19047955103000974
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "interstate",
+   "pairs": 20,
+   "commuters": 1690,
+   "walk": 74,
+   "walk_share": 0.04378698224852071,
+   "interval": [
+    0.001617826617826618,
+    0.1680787053539602
+   ],
+   "walk_car": 68,
+   "choice_walk": 0.04002354326074161,
+   "median_walk_mi": 1.771442623265168,
+   "crossings_per_mi": 3.7126449001258304,
+   "without_biggest": 0.009180327868852459,
+   "biggest": {
+    "home": "51710003800",
+    "work": "51710004002",
+    "walk": 60
+   },
+   "bands": [
+    {
+     "lo": 0,
+     "hi": 0.75,
+     "pairs": 1,
+     "commuters": 25,
+     "walk": 4,
+     "walk_share": 0.16,
+     "interval": null
+    },
+    {
+     "lo": 0.75,
+     "hi": 1.5,
+     "pairs": 5,
+     "commuters": 165,
+     "walk": 60,
+     "walk_share": 0.36363636363636365,
+     "interval": [
+      0.0,
+      0.36363636363636365
+     ]
+    },
+    {
+     "lo": 1.5,
+     "hi": 99,
+     "pairs": 14,
+     "commuters": 1500,
+     "walk": 10,
+     "walk_share": 0.006666666666666667,
+     "interval": [
+      0.0,
+      0.041237113402061855
+     ]
+    }
+   ]
+  }
+ ],
+ "diff_local_minus_fast": [
+  -0.003946996514106769,
+  0.10202235078924815,
+  0.2093793335503832
+ ],
+ "near_ft": 100,
+ "fast_mph": 35,
+ "bands_mi": [
+  [
+   0,
+   0.75
+  ],
+  [
+   0.75,
+   1.5
+  ],
+  [
+   1.5,
+   99
+  ]
+ ]
+}

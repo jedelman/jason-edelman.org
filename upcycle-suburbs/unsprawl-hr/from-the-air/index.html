@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hampton Roads, Unsprawled, from the air</title>
+<meta name="description" content="Fly over Hampton Roads unsprawled: the same 1.1 million people at four floors on the dry ground of 2100, in fingers of city and country, beside three other layouts and the half-mile walk to the country.">
+<style>
+/* VOICE: a planning table: calm, exact, the ground speaks first.
+   IDEA: an architect's relief model of the region, lit from the southwest, that you lean over and turn.
+   PICTURE: the 3D model fills the screen; city as brick blocks, groves as trees, marsh and river in their own colours.
+   COLOUR and TYPE: the land's own colours (marsh tan, oak green, brick, slate water); Public Sans, the survey's lettering.
+   LAYOUT: full-bleed model; one compact panel (layouts, test, stats, legend) top left; a fact card on click. */
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;750&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#e8ece9,#10161a);--ink:light-dark(#18211d,#e6ebe7);--mute:light-dark(#4d5a53,#a9b5ae);
+--panel:light-dark(rgba(250,251,249,.92),rgba(18,25,29,.9));--line:light-dark(#c9d1cb,#2c3a40);--acc:#9a3a22;--sel:light-dark(#18211d,#e6ebe7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Public Sans",system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+.panel{position:fixed;top:12px;left:12px;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);
+border:1px solid var(--line);border-radius:10px;padding:14px 16px;backdrop-filter:blur(6px);z-index:3}
+h1{font-size:22px;line-height:1.1;margin:0 0 4px;font-weight:750;text-wrap:balance}
+.crumb{font-size:12px;color:var(--mute);margin:0 0 6px}.crumb a{color:inherit}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;min-height:40px;padding:6px 8px;cursor:pointer;text-align:left;line-height:1.2}
+button[aria-pressed=true]{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel);font-weight:600}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.lab{font-size:12px;color:var(--mute);margin:10px 0 6px;font-weight:600}
+.desc{font-size:13px;margin:0 0 10px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin:0 0 6px}
+.stats b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:12px;margin:4px 0 8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.15)}
+.row{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+label.ck{display:flex;gap:6px;align-items:center;min-height:32px}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+#card{position:fixed;right:12px;bottom:12px;width:min(300px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;display:none;z-index:3}
+#card h2{font-size:15px;margin:0 0 6px}
+#card .x{position:absolute;top:6px;right:6px;min-height:32px;width:32px;text-align:center;padding:0}
+.tag{position:fixed;transform:translate(-50%,-100%);font-size:12px;font-weight:600;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px;pointer-events:none;white-space:nowrap;z-index:1}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:15px;color:var(--mute)}
+@media(max-width:600px){.panel{top:auto;bottom:0;left:0;width:100vw;max-height:46vh;border-radius:12px 12px 0 0}#card{bottom:auto;top:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="load">Unfolding the region…</div>
+<aside class="panel" id="panel">
+  <p class="crumb"><a href="../../">← Upcycle the Suburbs</a> · <a href="../">Hampton Roads, Unsprawled</a> · <a href="/">Jason Edelman</a> with Claude</p>
+  <h1>Unsprawled, from the air</h1>
+  <p class="sub">The same 1.1 million people of Hampton Roads on the dry ground of 2100, four ways. Drag to pan, right-drag or two fingers to turn, scroll or pinch to zoom, click a square for its facts.</p>
+  <div class="lab">Layout</div>
+  <div class="seg" id="layouts"></div>
+  <p class="desc" id="ldesc"></p>
+  <div class="stats" id="stats"></div>
+  <div class="lab">Half a mile to the country</div>
+  <div class="seg three" id="tests">
+    <button data-t="off" aria-pressed="true">Off</button>
+    <button data-t="strict" aria-pressed="false">Strict mile</button>
+    <button data-t="loose" aria-pressed="false">Loose</button>
+  </div>
+  <p class="desc" id="tdesc">Off: the ground as it would be.</p>
+  <div class="lab">Fly to</div>
+  <div class="seg" id="views"></div>
+  <div class="row"><span>Height ×<b id="exv">10</b></span><input type="range" id="ex" min="3" max="30" step="1" value="10" aria-label="Vertical exaggeration"></div>
+  <div class="row"><label class="ck"><input type="checkbox" id="trees" checked> Trees</label><label class="ck"><input type="checkbox" id="tide"> 2100 high tide</label><label class="ck"><input type="checkbox" id="lines" checked> Bus lines</label></div>
+  <div class="legend" id="legend"></div>
+  <p class="note">A sketch on 100 m squares, rules written down so they can be changed. Every layout gives back the built ground no one lives on: dry ground to oak and pecan, ground under the 2100 line to marsh. Bases, the port and industry keep their land. Heights are exaggerated; a block's floors come from its people at 40 m² each.</p>
+</aside>
+<div id="card" role="dialog" aria-live="polite"><button class="x" id="cx" aria-label="Close">×</button><div id="cbody"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { MapControls } from 'three/addons/controls/MapControls.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const pct = x => Math.round(x * 100) + '%';
+const DESC = {
+  model: "The page's first version: Barcelona's spread of densities, densest where Hampton Roads is busiest today. Two solid cities.",
+  four: 'Four floors at most, densest where busiest: the downtown massing’s rule over the whole region. Still solid cores.',
+  strict: 'Alexander’s rule kept strictly: city fingers a mile wide on eight bus lines, a mile of farmland between. Everyone passes, but downtown Norfolk empties.',
+  loose: 'The model: four floors, and the rule bent to the ground. The rivers, the bay and the marsh count as country, 700 m across is wide enough, and low ground goes back first. Downtown stays, opened by orchards.'
+};
+const TDESC = {
+  off: 'Off: the ground as it would be.',
+  strict: 'Strict: within half a mile of country about a mile (1.5 km) across, on land only (creeks under ~400 m don’t break it). Bright green is country that counts; pale blocks fail.',
+  loose: 'Loose: within half a mile of country at least 700 m across, where the rivers, the bay and the marsh count. Bright green counts; pale blocks fail.'
+};
+const COL = { water:[123,149,168], kept:[154,150,142], cityg:[96,66,54], grove:[118,116,72], marsh:[163,148,98], open:[136,160,104], low:[150,138,92] };
+const LEG = [['City (blocks)','#9a3a22'],['Fails the test','#e3cf7a'],['Oak and pecan, given back','#55663a'],['Woods and fields today','#88a068'],['Marsh (under the 2100 line)','#a39462'],['Bases, port, industry','#9a968e'],['Water','#7b95a8'],['Country that counts','#b9cf63']];
+$('#legend').innerHTML = LEG.map(([t, c]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
+
+async function main() {
+  const res = await fetch('data.json');
+  const reader = res.body.getReader(); const chunks = []; let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; $('#load').textContent = `Unfolding the region… ${Math.round(got / 1024)} KB`; }
+  const D = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+  const bin = Uint8Array.from(atob(D.blob), ch => ch.charCodeAt(0));
+  const raw = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const NX = D.nx, NY = D.ny, N = NX * NY;
+  const elevQ = raw.subarray(0, N), cls = raw.subarray(N, 2 * N), flags = raw.subarray(2 * N, 3 * N);
+  const today = new Uint16Array(raw.buffer, 3 * N, N);
+  const L = {};
+  D.layout_keys.forEach((k, i) => { const o = 5 * N + i * 3 * N; L[k] = { people: new Uint16Array(raw.buffer, o, N), bits: raw.subarray(o + 2 * N, o + 3 * N) }; });
+  const elevM = i => elevQ[i] ? (elevQ[i] - 1) * 0.25 - 2 : NaN;
+  const isLand = i => (flags[i] & 2) && cls[i] !== 0, isKept = i => (flags[i] & 1) === 1;
+  const KF = D.k_per_ha / 4;
+
+  const view = $('#view');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+  view.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 4000);
+  const controls = new MapControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 4; controls.maxDistance = 900;
+  scene.add(new THREE.HemisphereLight(0xf4f1e8, 0x55604f, 1.6));
+  const sun = new THREE.DirectionalLight(0xfff3dc, 1.9); sun.position.set(-300, 400, 250); scene.add(sun);
+  const sky = () => { const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const c = new THREE.Color(dark ? 0x10161a : 0xe8ece9); scene.background = c; scene.fog = new THREE.Fog(c, 420, 1500); };
+  sky(); new MutationObserver(sky).observe(document.documentElement, { attributes: true }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sky);
+
+  const sx = j => j - (NX - 1) / 2, sz = i => i - (NY - 1) / 2;
+  let EX = 10; const vs = () => EX / 100;              // scene units (100 m) per metre of height
+  const groundM = i => { const e = elevM(i); return Number.isNaN(e) ? -1.5 : e; };
+
+  // terrain: one vertex per square centre, coloured by a texture of the squares
+  const pos = new Float32Array(N * 3), uv = new Float32Array(N * 2);
+  for (let i = 0; i < NY; i++) for (let j = 0; j < NX; j++) { const k = i * NX + j; pos[3 * k] = sx(j); pos[3 * k + 2] = sz(i); uv[2 * k] = (j + 0.5) / NX; uv[2 * k + 1] = (i + 0.5) / NY; }
+  const idx = new Uint32Array((NX - 1) * (NY - 1) * 6); let q = 0;
+  for (let i = 0; i < NY - 1; i++) for (let j = 0; j < NX - 1; j++) { const a = i * NX + j, b = a + 1, c = a + NX, d = c + 1; idx.set([a, c, b, b, c, d], q); q += 6; }
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); tg.setIndex(new THREE.BufferAttribute(idx, 1));
+  const texData = new Uint8Array(N * 4); const tex = new THREE.DataTexture(texData, NX, NY); tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  const terrain = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ map: tex })); scene.add(terrain);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(NX * 3, NY * 3), new THREE.MeshLambertMaterial({ color: 0x7b95a8, transparent: true, opacity: 0.85 })); sea.rotation.x = -Math.PI / 2; scene.add(sea);
+  const tide = new THREE.Mesh(new THREE.PlaneGeometry(NX, NY), new THREE.MeshLambertMaterial({ color: 0x5f86a3, transparent: true, opacity: 0.55 })); tide.rotation.x = -Math.PI / 2; tide.visible = false; scene.add(tide);
+  function heights() { for (let k = 0; k < N; k++) pos[3 * k + 1] = groundM(k) * vs(); tg.attributes.position.needsUpdate = true; tg.computeVertexNormals(); sea.position.y = 0.3 * vs(); tide.position.y = D.dry_m * vs(); }
+
+  const boxGeo = new THREE.BoxGeometry(0.84, 1, 0.84); boxGeo.translate(0, 0.5, 0);
+  const treeGeo = new THREE.ConeGeometry(0.34, 1, 6); treeGeo.translate(0, 0.5, 0);
+  let boxes = null, trees = null, boxCell = [], lines = null;
+  const boxMat = new THREE.MeshLambertMaterial(), treeMat = new THREE.MeshLambertMaterial(), lineMat = new THREE.LineBasicMaterial({ color: 0x1f3d8a });
+  const m4 = new THREE.Matrix4(), col = new THREE.Color();
+  const hash = k => { let h = k * 2654435761 >>> 0; h ^= h >>> 15; return (h % 1000) / 1000; };
+  let LK = 'loose', TEST = 'off';
+  const state = k => { const P = L[LK].people[k]; if (!isLand(k)) return 'water'; if (P > 0) return 'city'; if (isKept(k)) return 'kept'; const e = elevM(k);
+    if (e < D.dry_m) return 'marsh'; const c = cls[k]; return (c === 2 || c === 3 || c === 4) ? 'grove' : 'open'; };
+  function paint() {
+    const bits = L[LK].bits, tb = TEST === 'strict' ? 4 : 8;
+    for (let k = 0; k < N; k++) {
+      const s = state(k); let c = s === 'city' ? COL.cityg : COL[s] || COL.open;
+      if (TEST !== 'off' && s !== 'water' && s !== 'kept' && s !== 'city') c = (bits[k] & tb) ? [185, 207, 99] : c.map(v => v * 0.8 + 40);
+      const r = Math.min(255, c[0] + (hash(k) - 0.5) * 8);
+      texData.set([r, c[1], c[2], 255], 4 * k);
+    }
+    tex.needsUpdate = true;
+  }
+  function build() {
+    if (boxes) { scene.remove(boxes); boxes.dispose(); boxes = null; } if (trees) { scene.remove(trees); trees.dispose(); trees = null; }
+    const P = L[LK].people, bits = L[LK].bits, pb = TEST === 'strict' ? 1 : 2;
+    boxCell = []; for (let k = 0; k < N; k++) if (P[k] > 0) boxCell.push(k);
+    boxes = new THREE.InstancedMesh(boxGeo, boxMat, boxCell.length);
+    boxCell.forEach((k, n) => { const i = (k / NX) | 0, j = k % NX, fl = Math.max(1, Math.ceil(P[k] / KF - 0.01)), h = (1 + fl * 3.2) * vs();
+      m4.makeScale(1, h, 1).setPosition(sx(j), groundM(k) * vs(), sz(i)); boxes.setMatrixAt(n, m4);
+      const fail = TEST !== 'off' && !(bits[k] & pb); col.set(fail ? 0xe3cf7a : 0x9a3a22); col.offsetHSL(0, 0, (hash(k) - 0.5) * 0.06); boxes.setColorAt(n, col); });
+    scene.add(boxes);
+    if ($('#trees').checked) {
+      const tc = []; for (let k = 0; k < N; k++) if (state(k) === 'grove') tc.push(k);
+      trees = new THREE.InstancedMesh(treeGeo, treeMat, tc.length);
+      tc.forEach((k, n) => { const i = (k / NX) | 0, j = k % NX, r = hash(k), h = (11 + r * 7) * vs();
+        m4.makeScale(0.8 + r * 0.4, h, 0.8 + r * 0.4).setPosition(sx(j) + (r - 0.5) * 0.4, groundM(k) * vs(), sz(i) + (hash(k + 7) - 0.5) * 0.4); trees.setMatrixAt(n, m4);
+        col.set(r < 0.4 ? 0x6b7a3e : 0x55663a); trees.setColorAt(n, col); });
+      scene.add(trees);
+    }
+    if (lines) { scene.remove(lines); lines.geometry.dispose(); lines = null; }
+    if (LK === 'strict' && $('#lines').checked) {
+      const pts = [];
+      for (const line of D.lines) for (const flat of line) for (let p = 0; p + 3 < flat.length; p += 2) {
+        for (const [x, y] of [[flat[p], flat[p + 1]], [flat[p + 2], flat[p + 3]]]) { const j = (x - D.x0) / D.cell_km, i = (D.y0 - y) / D.cell_km;
+          const k = Math.min(NY - 1, Math.max(0, Math.round(i))) * NX + Math.min(NX - 1, Math.max(0, Math.round(j)));
+          pts.push(sx(j), (Math.max(groundM(k), 0) + 18) * vs(), sz(i)); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      lines = new THREE.LineSegments(g, lineMat); scene.add(lines);
+    }
+  }
+  function panel() {
+    const s = D.stats[LK];
+    $('#ldesc').textContent = DESC[LK];
+    const rows = [['Within half a mile of country, strict', pct(s.strict)], ['… loose', pct(s.loose)], ['Ground lived on', s.lived_km2 + ' km²'],
+      ['Tallest', s.max_floors + ' floors'], ['Jobs within 3 km, where they are today', fmt(s.jobs_3km)], ['Already living on that ground today', fmt(s.today_on_city)]];
+    $('#stats').innerHTML = rows.map(([a, b]) => `<span>${esc(a)}</span><b>${esc(b)}</b>`).join('');
+    $('#tdesc').textContent = TDESC[TEST];
+    document.querySelectorAll('#layouts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === LK));
+    document.querySelectorAll('#tests button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === TEST));
+  }
+  const refresh = () => { paint(); build(); panel(); };
+  $('#layouts').innerHTML = D.layout_keys.map(k => `<button data-k="${esc(k)}" aria-pressed="false">${esc(D.stats[k].name)}</button>`).join('');
+  $('#layouts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { LK = b.dataset.k; refresh(); } });
+  $('#tests').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { TEST = b.dataset.t; refresh(); } });
+  $('#trees').addEventListener('change', build); $('#lines').addEventListener('change', build);
+  $('#tide').addEventListener('change', e => { tide.visible = e.target.checked; });
+  $('#ex').addEventListener('input', e => { EX = +e.target.value; $('#exv').textContent = EX; heights(); build(); });
+
+  // places and fly-to views
+  const place = p => ({ name: p[0], x: sx((p[1] - D.x0) / D.cell_km), z: sz((D.y0 - p[2]) / D.cell_km) });
+  const P5 = D.places.map(place);
+  const tags = P5.map(p => { const d = document.createElement('div'); d.className = 'tag'; d.textContent = p.name; document.body.appendChild(d); return d; });
+  const VIEWS = [['Whole region', 0, 40, 260, 230]].concat(P5.slice(0, 4).map(p => [p.name, p.x, p.z, 55, 45]));
+  $('#views').innerHTML = VIEWS.map((v, n) => `<button data-v="${n}">${esc(v[0])}</button>`).join('');
+  let fly = null; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function flyTo(v) { const [, x, z, h, back] = v; const to = new THREE.Vector3(x, 0, z), cam = new THREE.Vector3(x - back * 0.25, h, z + back);
+    if (still) { controls.target.copy(to); camera.position.copy(cam); return; }
+    fly = { t0: performance.now(), a: controls.target.clone(), b: to, ca: camera.position.clone(), cb: cam }; }
+  $('#views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) flyTo(VIEWS[+b.dataset.v]); });
+
+  // facts on click
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    ptr.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects([boxes, terrain].filter(Boolean))[0]; if (!hit) return;
+    let k; if (hit.object === boxes) k = boxCell[hit.instanceId]; else { const j = Math.round(hit.point.x + (NX - 1) / 2), i = Math.round(hit.point.z + (NY - 1) / 2); if (i < 0 || j < 0 || i >= NY || j >= NX) return; k = i * NX + j; }
+    const s = state(k), P = L[LK].people[k], bits = L[LK].bits[k], e2 = elevM(k);
+    const names = { city: 'City', grove: 'Oak and pecan, given back', open: 'Woods and fields today', marsh: 'Marsh, under the 2100 line', kept: 'Base, port or industry', water: 'Water' };
+    const rows = [['Here now', names[s]], ['People here', s === 'city' ? fmt(P) + ' (' + Math.max(1, Math.ceil(P / KF - 0.01)) + ' floors)' : '0'], ['People here today', fmt(today[k])],
+      ['Ground', Number.isNaN(e2) ? 'under water' : e2.toFixed(1) + ' m above datum, ' + (e2 >= D.dry_m ? (e2 - D.dry_m).toFixed(1) + ' m above' : (D.dry_m - e2).toFixed(1) + ' m below') + ' the 2100 line'],
+      ['Today it is', D.classes[cls[k]] || '—']];
+    if (s === 'city') rows.push(['Half-mile test', 'strict ' + (bits & 1 ? 'passes' : 'fails') + ', loose ' + (bits & 2 ? 'passes' : 'fails')]);
+    $('#cbody').innerHTML = `<h2>A 100 m square</h2>` + rows.map(([a, b]) => `<div><span style="color:var(--mute)">${esc(a)}:</span> ${esc(b)}</div>`).join('');
+    $('#card').style.display = 'block';
+  });
+  $('#cx').addEventListener('click', () => { $('#card').style.display = 'none'; });
+  const keys = new Set(); addEventListener('keydown', e => { if (!(e.target instanceof HTMLInputElement)) keys.add(e.key.toLowerCase()); }); addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+  // Centre the view in the ground the panel leaves free: right of it on a wide screen, above it on a phone.
+  const frame = () => { const W = innerWidth, H = innerHeight, r = $('#panel').getBoundingClientRect(), side = W > 600;
+    camera.aspect = W / H; camera.setViewOffset(W, H, side ? -r.right / 2 : 0, side ? 0 : (H - r.top) / 2, W, H); renderer.setSize(W, H); };
+  addEventListener('resize', frame); frame();
+
+  heights(); refresh(); flyTo(VIEWS[0]); if (!still) { controls.target.copy(fly.b); camera.position.copy(fly.cb); fly = null; }
+  $('#load').remove();
+  const v3 = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3();
+  renderer.setAnimationLoop(now => {
+    if (fly) { const t = Math.min(1, (now - fly.t0) / 1400), s = t * t * (3 - 2 * t); controls.target.lerpVectors(fly.a, fly.b, s); camera.position.lerpVectors(fly.ca, fly.cb, s); if (t >= 1) fly = null; }
+    if (keys.size) { camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); right.crossVectors(fwd, camera.up); const sp = camera.position.distanceTo(controls.target) * 0.012;
+      v3.set(0, 0, 0); if (keys.has('w') || keys.has('arrowup')) v3.add(fwd); if (keys.has('s') || keys.has('arrowdown')) v3.sub(fwd); if (keys.has('d') || keys.has('arrowright')) v3.add(right); if (keys.has('a') || keys.has('arrowleft')) v3.sub(right);
+      v3.multiplyScalar(sp); camera.position.add(v3); controls.target.add(v3); }
+    controls.update(); renderer.render(scene, camera);
+    P5.forEach((p, n) => { v3.set(p.x, 30 * vs() + 2, p.z).project(camera); const t = tags[n]; const on = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+      t.style.display = on ? 'block' : 'none'; if (on) { t.style.left = (v3.x + 1) / 2 * innerWidth + 'px'; t.style.top = (1 - v3.y) / 2 * innerHeight + 'px'; } });
+  });
+}
+main().catch(err => { const l = $('#load') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'load' })); l.textContent = 'The map could not load: ' + err.message; console.error(err); });
+</script>
+</body>
+</html>

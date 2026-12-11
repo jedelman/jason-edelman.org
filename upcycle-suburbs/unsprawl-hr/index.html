@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hampton Roads, Unsprawled</title>
+<meta name="description" content="Hampton Roads' 1.1 million residents moved onto dry ground that's already built on, at four floors, in fingers of city and country: everyone within half a mile of country, 516 km² given back, and the share within 500 m of a frequent stop and a food shop goes from 6% to 79% with every route frequent and shops where people live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: part two of a research finding; the same graphics desk as part one (/car-free-hr/)
+   IDEA one region twice on one frame: as it is, and the same people at four floors, in fingers of city and country, on dry, built ground
+   PICTURE two dot maps side by side; the ground given back as orchard and marsh; the test re-run a step at a time
+   COLOUR part one's land-use palette, plus green for orchard given back, teal for marsh (re-stepped 12-09: the first sage and tan sat 6 apart in ΔE), green for country and a blue wash for ground below 2100's high tide
+   TYPE Public Sans 800 + Public Sans
+   LAYOUT the claim; the maps; the steps; what life would be like; what it leaves out; the rules; limits; method */
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);
+--water:light-dark(#d5e1eb,#0f1d2b);--open:light-dark(#eef0ea,#272b30);
+--res:light-dark(#f2a600,#c09616);--mix:light-dark(#e2590f,#a8420f);--com:light-dark(#ee7fac,#d6559a);--ind:light-dark(#6a4ce2,#8c7cee);--hatch:light-dark(#ffffff,#121417);
+--cf3:light-dark(#00a37f,#14a383);--cf1:light-dark(#5b8fd0,#5f92d4);--cf2:light-dark(#e3b13d,#bf9318);--cf0:light-dark(#c9cdd3,#555b63);
+--back:light-dark(#86bd5c,#6aa34a);--marsh:light-dark(#1d9fb0,#1f93b0);--cty:light-dark(#6fb35a,#4f8f3f);--fail:light-dark(#c8324a,#e5607a);--tide:light-dark(#3d7fd6,#4f8fe0);--dot:light-dark(#16191d,#f4f5f6);--line:light-dark(#0b3f86,#9cc8f6);--case:light-dark(#ffffff,#121417)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:26ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:32ch}
+.alt{background:var(--panel)}
+.note{font-size:14px;color:var(--mute)}
+.chip{display:inline-block;font:600 11px/1 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--rule);border-radius:3px;padding:4px 6px;margin:0 0 10px;vertical-align:middle}
+.chip + .chip{margin-left:6px}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+code{font-size:14px}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:74ch}ul.plain li{margin-bottom:6px}
+.src{font-size:13px;color:var(--mute)}
+details{margin-top:14px}summary{cursor:pointer;font-size:14px;color:var(--blue)}
+
+/* controls */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 10px;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--bg)}
+.seg button{font:600 13px/1 "Public Sans",system-ui,sans-serif;color:var(--mute);background:none;border:0;padding:8px 11px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl label{display:inline-flex;gap:6px;align-items:center;color:var(--mute);cursor:pointer}
+.ctl .lab{color:var(--mute);font-size:13px;margin-right:2px}
+
+/* maps */
+.maps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+.map{margin:0;position:relative}
+.map figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.map figcaption b{font-size:18px;font-weight:800}
+.map figcaption span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.map canvas{display:block;width:100%;height:auto;border-radius:4px;background:var(--water);touch-action:pan-y;cursor:crosshair}
+.map canvas.pan{touch-action:none;cursor:grab}
+.map canvas.pan:active{cursor:grabbing}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:10px 0 0;align-items:center}
+.key .sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.key svg{vertical-align:middle;margin-right:5px}
+.key .grp{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.key .grp+.grp{padding-left:16px;border-left:1px solid var(--rule)}
+.sw.res{background:var(--res)}.sw.mix{background:var(--mix)}.sw.com{background:var(--com)}.sw.ind{background:var(--ind)}
+.sw.mil{background:repeating-linear-gradient(135deg,var(--ind) 0 2px,var(--hatch) 2px 4px)}
+.sw.open{background:var(--open);box-shadow:inset 0 0 0 1px var(--rule)}.sw.water{background:var(--water)}
+.sw.back{background:var(--back)}.sw.marsh{background:var(--marsh)}.sw.cty{background:var(--cty)}.sw.fail{background:var(--fail)}.sw.tide{background:repeating-linear-gradient(180deg,var(--tide) 0 2px,var(--open) 2px 4px)}
+.sw.cf3{background:var(--cf3)}.sw.cf1{background:var(--cf1)}.sw.cf2{background:var(--cf2)}.sw.cf0{background:var(--cf0)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:260px;display:none;z-index:2}
+.tip b{display:block}
+
+/* table */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+tr.g td{font:600 12px/1.2 "Public Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:18px;text-align:left}
+td .rng{display:block;color:var(--mute);font-size:13px;white-space:normal}
+tr.hi td{font-weight:700}
+td.na{color:var(--mute)}
+.step{font-weight:700}
+.scroll{overflow-x:auto;max-width:900px}
+/* needs: four waffles, one square a hundredth of the frame's residents */
+.waffles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);margin:18px 0 6px;max-width:1100px}
+.waf{margin:0;position:relative;display:flex;flex-direction:column}
+.waf figcaption{font-size:14px;color:var(--mute);margin-bottom:8px;flex:1}
+.waf figcaption b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+.waf .g{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:240px}
+.waf .g i{aspect-ratio:1;border-radius:2px;background:var(--c);display:block}
+.waf .g i.on{outline:2px solid var(--ink);outline-offset:-1px}
+.waf .tip{white-space:normal;width:max-content;max-width:220px}
+:root{--n-met:light-dark(#00a37f,#14a383);--n-travel:light-dark(#257de0,#338ced);--n-one:light-dark(#f47230,#e76624);--n-more:light-dark(#c9cdd3,#555b63)}
+@media(max-width:1000px){.waffles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.waffles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.netmap{margin:18px 0 0;max-width:1100px}.netmap img{display:block;width:100%;height:auto;border-radius:4px}.netmap .dk{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .netmap .lt{display:none}:root:not([data-theme=light]) .netmap .dk{display:block}}
+:root[data-theme=dark] .netmap .lt{display:none}:root[data-theme=dark] .netmap .dk{display:block}
+.sw.loc{background:light-dark(#1f5fbf,#6ea8f5)}.sw.rap{background:light-dark(#cd480a,#f5803c)}.sw.city{background:light-dark(#96989c,#70747a)}.sw.gb{background:light-dark(#c4deb6,#304a2c)}
+/* land: two waffles (a square a hundredth of the frame's land) and a chord of built ground; moves: a Sankey */
+.land{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:start;margin:34px 0 4px}
+.land h3{font-size:clamp(19px,2vw,23px);font-weight:800;letter-spacing:-.01em;margin:0 0 8px}
+.lwafs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,28px);margin-top:14px}
+.waf .g i.open{box-shadow:inset 0 0 0 1px var(--rule)}
+.chord,.sankey{margin:0;position:relative}
+.chord figcaption{font-size:14px;color:var(--mute);margin-bottom:6px;max-width:52ch}
+.chord figcaption b{display:block;font-size:clamp(24px,2.6vw,32px);font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+.chord svg,.sankey svg{display:block;width:100%;height:auto;overflow:visible}
+.chord .rib,.sankey .lk{transition:opacity .15s}
+.chord svg.hov .rib:not(.on),.sankey svg.hov .lk:not(.on){opacity:.18}
+.sankey{margin-top:18px;max-width:1040px}
+.ledger{margin-top:34px}
+.ledger figure{margin:14px 0 0;max-width:1040px;position:relative}
+.ledger svg{display:block;width:100%;height:auto;overflow:visible}
+.ledger .lk{transition:opacity .15s}
+.ledger svg.hov .lk:not(.on){opacity:.15}
+.ledger .tip{white-space:normal;width:max-content;max-width:260px}
+:root{--lawn:light-dark(#cfdcae,#3b4732);--conc:light-dark(#dedad2,#5c5954);--asph:light-dark(#5a5f66,#2b2f34);--asph2:light-dark(#777c83,#3a3e44);--paint:light-dark(#ffffff,#c9ccd0);--lane:light-dark(#e8b93a,#c99a22);--roof:light-dark(#b4573e,#a34f39);--wall:light-dark(#f1ece3,#8f897f);--stone:light-dark(#d9d2c3,#7f786c);--steel:light-dark(#a9b0b8,#626a73);--glass:light-dark(#6c8fb0,#3d5a75);--trunk:light-dark(#7a5a3a,#6b5440)}
+.iso-h{margin-top:40px}
+.iso svg .lot,.iso svg .vf{transition:opacity .15s}
+.iso svg .lab.sm{font-size:12px}
+.iso svg .dv{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.iso svg{margin-inline:auto}
+.iso svg.hov .lot:not(.on){opacity:.35}.iso svg.hov .vf:not(.on){opacity:.12}.iso svg.hov .dv:not(.on){opacity:.2}
+.sw.street{background:var(--street)}.sw.same{background:var(--same)}
+svg .lab{font:600 13px/1 "Public Sans",system-ui,sans-serif;fill:var(--ink)}
+svg .val{font:400 12px/1 "Public Sans",system-ui,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
+svg .lead{stroke:var(--mute);stroke-width:1;fill:none}
+.sankey .tip,.chord .tip{white-space:normal;width:max-content;max-width:260px}
+:root{--street:light-dark(#5b626b,#a2a9b1);--same:light-dark(#c9cdd3,#555b63);--d1:light-dark(#6aabf1,#1b64be);--d2:light-dark(#257de0,#338ced);--d3:light-dark(#1757ac,#6aabf1);--d4:light-dark(#0e3d7e,#b6d5f8)}
+.sw.d1{background:var(--d1)}.sw.d2{background:var(--d2)}.sw.d3{background:var(--d3)}.sw.d4{background:var(--d4)}
+.sw.stay{background:repeating-linear-gradient(135deg,var(--cf0) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--cf0)}
+/* money: the region's loop (loop.json, data/scripts/loop_figure.py) */
+#money{--l-in:light-dark(#257de0,#338ced);--l-out:light-dark(#f47230,#e76624);--l-fund:light-dark(#00b894,#00a888);--l-local:light-dark(#8d97a3,#6f7a87)}
+.lstage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:clamp(16px,2.4vw,28px);align-items:start;margin-top:8px;max-width:1180px}
+.lstage svg{width:100%;height:auto;display:block}
+.lstage .node rect{fill:var(--bg);stroke:var(--rule)}
+.alt .lstage .node rect{fill:var(--bg)}
+.lstage .node text{fill:var(--ink);font:600 15px/1 "Public Sans",system-ui,sans-serif;text-anchor:middle}
+.lstage .node .sub{fill:var(--mute);font-weight:400;font-size:12px}
+.lstage .flow{fill:none;stroke-linecap:butt;transition:stroke-width .5s ease,opacity .4s ease}
+.lstage .flow.est{stroke-opacity:.5}.lstage .flow.est.thin{stroke-dasharray:6 4;stroke-opacity:.8}
+.lstage .hit{fill:none;stroke:transparent;cursor:pointer}
+.lstage .vlabel{font:400 12px/1 "Public Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;transition:opacity .4s ease;pointer-events:none;font-variant-numeric:tabular-nums}
+.lstage .k-in{stroke:var(--l-in)}.lstage .k-out{stroke:var(--l-out)}.lstage .k-fund{stroke:var(--l-fund)}.lstage .k-local{stroke:var(--l-local)}
+.lstage svg.dim .flow{opacity:.18}.lstage svg.dim .flow.on{opacity:1}
+.lstory{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+.lstory h2{font-size:17px;margin:0 0 8px;letter-spacing:0}
+.lstory p{font-size:15px;margin:0 0 10px}
+.lstory .big{display:block;font-size:clamp(24px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.key i.ln{width:22px;height:0;border-top:5px solid;display:inline-block;margin-right:5px;vertical-align:middle}
+.key i.ln.est{border-top-style:dashed;opacity:.6}
+.ltip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:300px;opacity:0;z-index:5}
+#lp-rows td:nth-child(3){white-space:normal;text-align:left}
+@media(max-width:860px){.lstage{grid-template-columns:minmax(0,1fr)}.lstage .vlabel{display:none}}
+@media(max-width:960px){.land{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.maps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.key .grp+.grp{padding-left:0;border-left:0}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 11 of 11 · Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 7 December 2026, redrawn 8 December at four floors, needs, moves, land and ten floors added 9 December · Part two of <a href="../car-free-hr/">Side by Side</a></p>
+<h1 id="claim">The same people at four floors, every one of them within half a mile of the country: nearly four Norfolks of land given back, and the share with a frequent stop and a food shop a short walk away goes from 6% to 79%.</h1>
+<p class="lede">Part one drew Hampton Roads beside Barcelona and found 5.9% of residents within 500 m of both a frequent stop and a food shop, against 65.6%. We asked the next question: <q>what would life be like if we unsprawled</q>. The first answer spread the region's 1.1 million residents at Barcelona's density and built two solid cities. Then we set the height, <q>4 stories max</q>, and asked whether the layout fits Christopher Alexander's City Country Fingers, which puts everyone within ten minutes' walk of the countryside. It didn't, and drawn strictly, the fingers emptied downtown Norfolk. So the rule bent to the ground, as we put it: <q>the reality in the ground always supersedes any kind of rigid metric</q>. In Tidewater the rivers, the bay and the marsh are country already. This page draws the result and runs the car-free test again, a step at a time: with today's buses and shops, with every route running every 15 minutes, with food shops following people, and with both. It's a picture drawn under stated rules, not a plan, and every number on it is <b>modelled</b>.</p>
+<div class="figs">
+<div class="fig1"><b>529&nbsp;→ 39&nbsp;km²</b><span>of lived-in ground, at four floors. The 516 km² given back, orchard and marsh, is nearly four times Norfolk's land.</span></div>
+<div class="fig1"><b>19%&nbsp;→ 100%</b><span>within half a mile of country at least 700 m across, with the rivers, the bay and the marsh counting as country</span></div>
+<div class="fig1"><b>1,161&nbsp;→ 8,443</b><span>neighbours within a five-minute walk (400 m) of the average resident. Barcelona: 9,185.</span></div>
+<div class="fig1"><b>6%&nbsp;→ 79%</b><span>within 500 m of a frequent stop and a food shop, with every route frequent and shops where people live. With today's buses and shops: 19%.</span></div>
+<div class="fig1"><b>3.7%&nbsp;→ 50%</b><span>with <a href="#needs">every need</a> within reach without a car, from groceries to work, with every route every 15 minutes. The same service on today's map: 12%.</span></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Today and unsprawled, the same 44 by 36 kilometres</h2>
+<p>Left, Hampton Roads as it is. Right, the same people under the rules further down. Built ground that no one lives on in this picture is given back: on dry ground, green, where we would plant oak and pecan; below the high tide of 2100, teal, as marsh. <b>Country</b> shows the half-mile test: country wide enough to count, and whether each lived square is within half a mile of it. The service buttons change what the car-free test assumes, on both maps. <b>Height</b> switches the right-hand map between four floors and <a href="#ten">ten</a>. Zoom in and drag one map, and the other follows. Or <a href="from-the-air/">fly over it in 3D</a>, beside the first version, four floors alone and Alexander's fingers drawn strictly.</p>
+<div class="ctl" role="group" aria-label="Map controls">
+<span><span class="lab">Ground</span> <span class="seg" id="mode"><button aria-pressed="true" data-v="use">Land use</button><button aria-pressed="false" data-v="car">Car-free test</button><button aria-pressed="false" data-v="country">Country</button></span></span>
+<span><span class="lab">Service</span> <span class="seg" id="step"><button aria-pressed="true" data-v="0">Today's</button><button aria-pressed="false" data-v="1">Every route frequent</button><button aria-pressed="false" data-v="2">Shops follow people</button><button aria-pressed="false" data-v="3">Both</button></span></span>
+<span><span class="lab">Height</span> <span class="seg" id="height"><button aria-pressed="true" data-v="after">Four floors</button><button aria-pressed="false" data-v="ten">Ten floors</button></span></span>
+<span><span class="lab">Zoom</span> <span class="seg" id="zoom"><button aria-pressed="true" data-v="1">Whole</button><button aria-pressed="false" data-v="2">2×</button><button aria-pressed="false" data-v="4">4×</button></span></span>
+<label><input type="checkbox" id="showPeople" checked> People</label>
+<label><input type="checkbox" id="showTransit" checked> Transit</label>
+<label><input type="checkbox" id="showTide"> 2100 high tide</label>
+</div>
+<div class="maps">
+<figure class="map" id="m-today"><figcaption><b>Today</b><span></span></figcaption><canvas aria-label="Map of Hampton Roads today"></canvas><div class="tip"></div></figure>
+<figure class="map" id="m-after"><figcaption><b>Unsprawled</b><span></span></figcaption><canvas aria-label="Map of Hampton Roads unsprawled"></canvas><div class="tip"></div></figure>
+</div>
+<div class="key" id="key"></div>
+<p class="note" id="share"></p>
+<div class="land" id="land">
+<div>
+<h3>What the ground is, before and after</h3>
+<p>The two maps look like different places because they are. Each square below is a hundredth of the frame's land, water left out. Industry, the bases and open land keep the same squares in both, so only the top rows change. No open land is built on.</p>
+<div class="lwafs" id="lwafs"></div>
+</div>
+<figure class="chord" id="chord"><figcaption></figcaption><div class="cbox"></div><div class="tip"></div></figure>
+</div>
+<div class="key" id="land-key"></div>
+<p class="note" id="parking"></p>
+<details><summary>The tables</summary><div class="scroll"><table id="land-tbl"></table><table id="chord-tbl" style="margin-top:18px"></table></div></details>
+<div class="ledger" id="ledger">
+<h3>Norfolk, surface by surface</h3>
+<p>Norfolk's own maps draw every hard surface in the city: each building, the road from curb to curb, each parking lot, driveway and sidewalk. So in Norfolk the change can be counted, not estimated. Left, what Norfolk's ground is today; right, what the model makes of it. Each band is square miles of ground.</p>
+<div class="figs" id="ledger-figs"></div>
+<figure id="ledger-fig"><div class="lbox"></div><div class="tip"></div></figure>
+<div class="key" id="ledger-key"></div>
+<p class="note" id="ledger-note"></p>
+<details><summary>The table</summary><div class="scroll"><table id="ledger-tbl"></table></div></details>
+<h3 class="iso-h">Norfolk's ground, kind by kind</h3>
+<p>The same ground, Norfolk's 55 square miles, kind by kind: above, the city today; below, Unsprawled. Each kind of ground is a square, its area in proportion to its square miles, and a volume joins the four corners of its square today to the four corners of its square Unsprawled. It flares where that ground grows and narrows where it shrinks, and the number on it is the change in square miles. Green space is split only by who owns it, and the marsh is part of it, broken out only below, since none exists today. Public green more than doubles, from 18.2 square miles to 41.6, 5.8 of it marsh, because the orchard and the marsh are counted as public: the model gives that ground back without saying to whom, and 4.4 of today's public green is federal, mostly the bases, closed to the public. Private green, the yards and other private ground, falls from 15.3 to 2.2. Each label also gives acres per 1,000 residents, the unit park standards use: today over the model's 240,000 people on this ground, Unsprawled over its 313,000. Public green goes from 49 acres per 1,000 residents to 85, with 72,000 more people. Buildings are split by use: today by the assessor's use of each parcel, Unsprawled by the model's class for each square of the new city, homes or homes with shops. Single family narrows almost to nothing: 97% of its ground becomes orchard, marsh or new city. Other residential grows from 0.9 square miles to 3.1 and mixed use from under 0.1 to 0.4. The model marks a square mixed only where shops land on it, so most of the new city is homes. Those new-city figures are whole blocks, courtyards included, because the model draws no buildings; its roofs take less. Even so, the new city's blocks and streets take 4.0 square miles, less than the 4.1 that homes' roofs cover today. Commercial falls from 1.0 to 0.4 and civic and industry from 2.2 to 1.4, and their jobs move to the nearest square of the new city. The model gives those jobs no ground of their own: it marks a new-city square by its shops, not its jobs, so the only commercial ground drawn here is what stands on ground the model doesn't change. A typical block couldn't show this, because in this model most blocks don't grow denser. They become orchard, and the city gathers on a few.</p>
+<figure class="iso" id="iso"><div class="ibox"></div><div class="tip"></div></figure>
+<div class="key" id="iso-key"></div>
+<details><summary>The square miles</summary><div class="scroll"><table id="iso-tbl"></table></div></details>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Shape alone, service alone, and both</h2>
+<p>Each step changes one thing. On today's map, service does most of the work. Run every route every 15 minutes, add food shops up to Barcelona's rate per resident (1,427 in all, each placed where it reaches the most people), and 56% pass. That is close to the ceiling of today's map, because only 57.5% of its residents live within 500 m of a stop at all.</p>
+<p>Unsprawled with nothing else changed, 19% pass. The new city gathers where the region is busiest now, which is where HRT already runs and the shops already are: 80% of its residents are within 500 m of a stop. With every route frequent, 66% pass; with both, 79%. Of today's 594 food shops, 470 stand on ground given back, and they move to the nearest square of the new city. After that, the new city needs 61 more to put almost every home within 500 m of one. Today's map needs 833, and that still leaves some residents out.</p>
+<p><b>The fingers cost a little, and the width costs a lot.</b> At four floors with no fingers, 81.5% pass with full service, and the average resident has 37,600 jobs within 3 km, but a fifth of them live more than half a mile from country wide enough to count. Bending the rule to the ground keeps 80% of that city where it was and costs 2.5 points of the test and 5,900 of those jobs. Held to Alexander's full mile, even with the rivers counting, only 12% of the four-floor city stays where it was: 72.5% pass, and the jobs within 3 km fall to 17,700.</p>
+<p><b>Where the city gathers matters as much as how dense it is.</b> Ranked by today's residents alone, ignoring jobs, the new city is just as dense, but only 8.8% of it is within 500 m of a frequent stop, against 8.5% today, and with today's buses 7.3% pass. Ranked by residents and jobs together, 21.1% are near a frequent stop and 19% pass. Counting jobs puts the new city where HRT's frequent routes already run.</p>
+<p><b>A frequent network is shorter on the smaller city.</b> HRT's routes run 837 km within 500 m of where people live today, and 327 km within reach of the unsprawled city: 39% of the length for the same frequency. What either would cost in buses and drivers isn't measured here.</p>
+<div class="scroll"><table id="tbl"></table></div>
+</div></section>
+
+<section class="band alt" id="needs"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Transit to what: every need, on both maps</h2>
+<p>The car-free test above asks for two things within 500 m: a frequent stop and a food shop. The <a href="../reach/">reach measure</a> asks what the stop is for. For each need, at the hour it's used, it times the trip door to door, on foot and by HRT, and the weakest need decides: groceries within 20 minutes on a weekday evening; a pharmacy within 20 and a clinic or hospital within 45 at midday; a library within 30 on a Saturday; a congregation within 30 on a Sunday morning; an airport, an Amtrak station or an intercity bus within an hour; a park or the country within a ten-minute walk; and 25,000 jobs within 45 minutes at 7:30 in the morning. Each square is a hundredth of the frame's 1.14 million residents, about 11,400 people.</p>
+<div class="key" id="needs-key" aria-hidden="true"></div>
+<div class="waffles" id="waffles"></div>
+<p>Today, 3.7% of the frame's residents have every need within reach without a car. Running every route every 15 minutes brings that to 12%. Unsprawled with today's buses, it's 27%, and with every route every 15 minutes, 50%. The layout and the service each do part of the work, and together they do four times what the service does alone. Build buses and neighbourhood places for the new city, and it's 98.5%: <a href="#hundred">Aim for 100</a>, below.</p>
+<p>What stops people changes too. Today, 87% are short of two or more needs at once. Unsprawled with every route frequent, 16% are, and the commonest gap is a single one: the trip out of town. The airports, the Amtrak stations and the intercity buses stay where they are, and an hour on HRT doesn't reach them from every finger of the new city, so 23% would have everything but that. Leave that trip out, since nobody makes it daily, and 73% would have every daily need within reach. Work, the need that stops the most people today, nearly drops out: 95% would have 25,000 jobs within 45 minutes, against 28% today, and the median resident would reach 68,400 jobs, against 13,700.</p>
+<details><summary>The table</summary><div class="scroll"><table id="needs-tbl"></table></div></details>
+<p class="note">Needs that stand on ground given back move to the nearest square of the new city, as the model moves its food shops and jobs; airports, stations and parks stay where they are. Counting the country as a place to play is ours: without it, the four figures are 3.7%, 12%, 15% and 32%. The country here is open land at least half a mile across, as in the half-mile test above, less the water. People are counted in 400 m cells where the reach page counts block groups, so the two differ a little: the reach page has 3.4% for the six cities' residents today. The needs are OpenStreetMap's, which misses some pharmacies, so pharmacy is if anything understated. Child care is measured but left out of the weakest need, as on the reach page. Script: <code>data/reach/unsprawled.py</code>; data: <a href="needs.json">needs.json</a>.</p>
+</div></section>
+
+<section class="band" id="hundred"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Aim for 100: buses and places built for the new city</h2>
+<p>The 50% above changes only where people live. This run builds for the new city in four moves and keeps today's routes, every 15 minutes:</p>
+<ul style="max-width:46em">
+<li><b>Local buses</b> on a grid through every piece of the new city, every 7&frac12; minutes from 5:30 in the morning to 11:30 at night, every day: 188 lines over 308 km of street.</li>
+<li><b>Rapid lines</b> every 5 minutes joining the pieces to each other and to downtown, one of them from Norfolk International Airport to Norfolk's Amtrak station (8.9 km, about 17 minutes): 17 lines over about 136 km. Bus or light rail; the model only asks how fast and how often.</li>
+<li><b>Neighbourhood places</b> where they reach the most people still short: 43 groceries, 52 pharmacies, 20 libraries, 5 clinics and 9 congregations.</li>
+<li><b>72 pocket parks</b> of a hectare each, where homes were more than a ten-minute walk from a park.</li>
+</ul>
+<div class="netmap"><img class="lt" src="hundred-light.webp" width="1760" height="1440" loading="lazy" alt="The unsprawled map with the new network drawn over it: a fine grid of local bus lines through each grey cluster of the new city, and thick rapid lines joining the clusters to downtown Norfolk and to the airport, whose line runs from Norfolk International to Norfolk's Amtrak station."><img class="dk" src="hundred-dark.webp" width="1760" height="1440" loading="lazy" alt="The unsprawled map with the new network drawn over it: a fine grid of local bus lines through each grey cluster of the new city, and thick rapid lines joining the clusters to downtown Norfolk and to the airport, whose line runs from Norfolk International to Norfolk's Amtrak station."></div>
+<div class="key" style="margin-bottom:16px" aria-hidden="true"><span><span class="sw loc"></span>local buses, every 7&frac12; minutes</span><span><span class="sw rap"></span>rapid lines, every 5 minutes</span><span><span class="sw city"></span>the new city</span><span><span class="sw gb"></span>given back</span><span>rings: the airport and Amtrak</span></div>
+<p><b>Then 98.5% of residents have every need within reach without a car</b> (the fifth waffle above), and 99.9% of those who don't live on a military base. The median resident reaches 125,000 jobs within 45 minutes. Without today's routes, the new network alone gets 91%: today's routes still reach the bases, the shipyards, the port and the Peninsula's stations.</p>
+<p><b>On other cities' own yardsticks</b>, measured the same way everywhere, it meets Barcelona's and Paris's targets:</p>
+<div class="scroll"><table id="yard-tbl" style="max-width:760px">
+<thead><tr><th>Share of people with&hellip;</th><th>Their target</th><th>Hampton Roads today</th><th>Aim for 100</th></tr></thead>
+<tbody>
+<tr><td>a bus every 10 minutes or better within 300 m (Barcelona)</td><td>95%</td><td>0%</td><td>95%</td></tr>
+<tr><td>a rail or rapid station within 2 km (Paris, once the Grand Paris Express opens)</td><td>90%</td><td>7%</td><td>90%</td></tr>
+<tr><td>any stop within 400 m (London)</td><td>97%</td><td>49%</td><td>100%</td></tr>
+<tr><td>a bus every 15 minutes or better within 400 m (US "frequent networks")</td><td>&mdash;</td><td>7%</td><td>100%</td></tr>
+</tbody></table></div>
+<h3 id="fifteen" style="margin-top:22px">By the 15-minute city's own test, the new city holds 25 of them</h3>
+<p>Carlos Moreno's 15-minute city puts six functions, <q>living, working, commerce, healthcare, education and entertainment</q>, within <q>a 15-min walking or cycling distance</q> of home. On foot, counting a grocery, a pharmacy or clinic, a school, and a park or the green given back:</p>
+<div class="scroll"><table id="fifteen-tbl" style="max-width:760px">
+<thead><tr><th>Within a 15-minute walk</th><th>Today</th><th>Unsprawled</th><th>Aim for 100</th><th>Ten floors</th></tr></thead>
+<tbody>
+<tr><td>People who reach all four</td><td>13%</td><td>59%</td><td>78%</td><td>82%</td></tr>
+<tr><td>People who reach all but a school (Richmond 30%, Baltimore 50%, Philadelphia 63%)</td><td>17%</td><td>67%</td><td>88%</td><td>85%</td></tr>
+<tr><td>Places of 1,000 people or more where 9 in 10 reach all four</td><td>&mdash;</td><td>15 of 51</td><td>25 of 51</td><td>19 of 40</td></tr>
+<tr><td>Minutes to the farthest of the four, median resident</td><td>25</td><td>13</td><td>11</td><td>8</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">Aim for 100 builds a region of 51 places, and 25 of them pass on their own. The biggest fall short mostly on schools, which it never added: the needs test counts school as met because the yellow bus carries children there, and a 15-minute walk is a stricter bar. A school within that walk of every home is the next move. By bike, at 15 km/h, today's Hampton Roads already passes for 92 in 100, so the cycling test barely tells sprawl from city. What it can't see is whether anyone would ride these streets.</p>
+<p>Bruno and colleagues, scoring about ten thousand cities, write that US cities' <q>low densities doom them far from the idea of a proximity-based city</q>, and that raising density <q>in already inhabited areas is not an option in many concrete cases</q>. They move services to people. This study moves people, onto ground already built, and the services follow.</p>
+<p>Which kinds of place come within the walk as people live closer together, from supermarkets to theater companies, and which fall away, is its own study: <a href="../density/">What a Walk Keeps Open</a>.</p>
+<details><summary>How the 15-minute test was measured, and a warning from the literature</summary>
+<p style="margin-top:10px"><b>The test.</b> Moreno and colleagues give no radius and no thresholds, so ours stays close to their words: a function passes when its nearest place is within 15 minutes, walking at 1.34 m/s or cycling at 15 km/h along streets taken as 1.3 times the straight line, the reach measure's walking rule. Bruno and colleagues set 90% of a city's people within 15 minutes as the target; by that bar the region as a whole falls short at 78%, and 25 of its places clear it. Living always passes. Working is named but given no test, so it's reported beside: the median resident has 800 jobs within a 15-minute walk today, 5,700 unsprawled and 14,000 at ten floors. Hampton Roads is measured from every lived-in 100 m square; the other three cities from census block group centres, which give Hampton Roads 17% too. Their destination files hold no schools, hence the row without one. Schools here are every school mapped in OpenStreetMap, private ones included. Script: <code>upcycle-suburbs/data/reach/fifteen.py</code>.</p>
+<p><b>A warning.</b> Abbiasov and colleagues, following 40 million phones across US cities, find the median resident makes about 12% of trips within a 15-minute walk, 16% or fewer in the South, and that more local living goes with more <q>experienced segregation for poorer, but not richer, urbanites</q>. A 15-minute place can wall its people in. Who lives in which of the 25 places, and whether the rapid lines join them, decides which kind this would be.</p>
+</details>
+<p style="margin-top:12px"><b>What it costs.</b> About $730 million a year to run: $640 a resident, close to what the Seattle and Washington areas spend ($604 and $652), below London (about $1,200) and Paris (about $1,070), above Barcelona (about $410), which shares each hour of bus among four times as many people in the same 44 by 36 km. Per household it's about $1,660 a year, a quarter of what one car costs. Rapid lines run as light rail would add about $350 million.</p>
+<details><summary>How this was measured, and what a bigger network does to costs</summary>
+<p style="margin-top:10px"><b>Who's still short.</b> Of the 17,100 people short of something, 16,200 live on Naval Station Norfolk, Fort Story or Dam Neck. The model leaves the bases where they are, and the job counts the work test uses (the Census Bureau's LODES) leave out military jobs. The other 855 are in one spot in western Portsmouth, an hour or more from the airport and within 45 minutes of about 19,000 jobs, short of the 25,000.</p>
+<p><b>The yardsticks.</b> Straight lines from each 100 m square's centre to the nearest stop; a stop's frequency is its most frequent single route in one direction, 7 to 9 a.m. on a weekday. The targets are each city's own: TfL's 97% within 400 m (2021), the Nova Xarxa de Bus's "95% of the population" within 300 m of a high-frequency bus, the Grand Paris Express's 90% within 2 km of a station. On Barcelona city alone this measure gives 88% where the city claims 95%, so read it as a few points strict. US agencies mostly promise any stop within a quarter mile, however often the bus comes.</p>
+<p><b>Cost per hour and size.</b> Across America's bus systems, the biggest pay the most per hour of service: a median of $114 for the smallest, $255 for the eight biggest. What falls with size is the cost of a trip, because each hour carries more people: HRT's buses carry 9 riders an hour at $13.58 a trip, Chicago's 33 at $5.96. At 21 riders an hour, this service would match Chicago's cost per trip, about 108 trips per resident a year. The model doesn't estimate riders.</p>
+<p><b>Spending elsewhere</b> is operating cost, counted differently in each place, at 2025's average exchange rates: TfL's £8.3 billion over 9.1 million Londoners (TfL also runs main roads); Île-de-France Mobilités' €11.8 billion of operator contracts over 12.45 million; the Barcelona fare area's €2,068 million (fares and public money) over 5.7 million.</p>
+<p class="note" style="margin-top:6px">The network is drawn, not planned: straight lines between stops, buses at 25 km/h between stops and rapid lines at 40, with no traffic, no layovers and no garages. Hours of service are counted from the timetables (a year of 255 weekdays, 52 Saturdays and 58 Sundays and holidays), then scaled by 1.29, the ratio of HRT's bus revenue hours in the federal National Transit Database (769,031 in 2024) to its own timetable hours for a year (597,099), which leave out layovers. Costs, hours and trips for HRT and the other metros are the National Transit Database's for report year 2024, by urban area: fixed routes (buses, trains and ferries), without paratransit or vanpools. The comparison of cost per hour with system size is across the 589 bus systems running more than 20,000 hours a year, and bigger systems sit in costlier cities, so it shows that size doesn't bring the hour's cost down, not what scaling up HRT would do to it. Paratransit, which a car-free region still needs, isn't counted. The places are put where they reach the most people, not where a business would choose, and nothing here says who would run them. The trip out of town is still timed to the airports, stations and bus terminals that exist. Script: <code>data/reach/hundred.py</code>; data: <a href="needs.json">needs.json</a> (the state <code>hundred15</code>).</p>
+
+</details>
+</div></section>
+
+<section class="band"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>What it would be like to live there</h2>
+<p>The average resident would have 8,443 people within a five-minute walk, against 1,161 today and 9,185 in Barcelona. With shops following people, the nearest food shop would be 224 m away for the median resident, as the crow flies, against 623 m today: about three minutes on foot instead of eight. With only today's shops, moved into the new city, it would be 297 m. Barcelona's is 146 m.</p>
+<p>Every home would be within half a mile of country at least 700 m across: an orchard, a field or a wood, a marsh, a river or the bay. Today 19% are. Downtown Norfolk stays, with orchards opening through it to the water, and elsewhere the city's clusters open into horseshoes and rings around new orchards.</p>
+<p>Twice as many jobs would be within 3 km, 31,700 against 15,700. That counts the 184,000 jobs on ground given back as moved to the nearest square of the new city. Left where they are, it's 28,200. Today 99,220 people in the frame live below the high tide of 2100, 8.7% of its residents. In this picture no one who moves does; 1,004 still would, all of them on military land, which stays as it is. And 516 km² that's built on today, yards, roofs, streets and lots, would be given back: 448 km² of dry ground for orchards and 68 km² below the 2100 line for marsh.</p>
+</div></section>
+
+<section class="band alt" id="moves"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Who moves where</h2>
+<p>To get from the left map to the right, 995,000 of the 1.11 million people who don't live on a base would move: nine in ten. The model says where people live afterwards, not who goes where, so this picks the arrangement that moves people least in all. Anyone whose square the new city keeps stays, and everyone else takes the nearest free home. It's the gentlest version of the move; a real one would be messier.</p>
+<p>Two in three moves stay inside a city. The median move is 4.8 km; one in eight is under a kilometre, and one in five is over ten. 73,000 people cross the harbour, from Newport News and Hampton to the Southside, because the new city has fewer homes on the Peninsula than the Peninsula has people. Virginia Beach takes in 159,000 more people than it has, and none of its own leave it. The frame's slice of Suffolk is given back entirely.</p>
+<div class="figs" id="moves-figs"></div>
+<figure class="sankey" id="sankey"><div class="sbox"></div><div class="tip"></div></figure>
+<div class="key" id="moves-key"></div>
+<p class="note" id="moves-note"></p>
+<details><summary>The table</summary><div class="scroll"><table id="moves-tbl"></table></div></details>
+</div></section>
+
+<section class="band" id="money"><div class="wrap">
+<span class="chip">Modelled</span><span class="chip">Estimates</span>
+<h2>Who pays for the move, and who keeps the land</h2>
+<p>A household that can drop a car keeps what the car cost: about $2,200 a year, on average across the households the move reaches. Who ends up with that money depends on who holds the land. In a market, people bid it into the rent of the new city's ground, and landholders keep it.</p>
+<p>Our answer is a climate fund: <q>a generational fund to transition to a sustainable city</q>, raised with bonds. A public trust buys the new city's land first, before the plan raises its price. Owners on ground given back can trade their property for shares in the trust when they move, worth less the later they leave, on one clock that runs 27.5 years from 2027, the tax life of a rental building. Landlords become trustees: <q>They can own the property, just not in perpetuity.</q> And leaving is rewarded, not rescued: <q>It should be a voluntary exit, not a backstop for a capital class that doesn't survive climate change.</q> Households on the trust's ground pay a ground charge until the last bond is repaid, about 2084.</p>
+<p>The loop below is the region's money in a year, in 2022 dollars: the seven cities, the same people before and after. Pick a state to see how the lines change.</p>
+<div class="ctl"><span class="lab">State</span><div class="seg" role="group" aria-label="State" id="lp-ctl">
+<button data-s="today" aria-pressed="true">Today</button><button data-s="market" aria-pressed="false">The market</button><button data-s="fund" aria-pressed="false">The climate fund</button><button data-s="after_2084" aria-pressed="false">After the bonds</button></div></div>
+<div class="lstage">
+<svg id="lp-svg" viewBox="0 0 1000 650" role="img" aria-labelledby="lp-title"><title id="lp-title">Money flows a year between households, firms, the seven cities' governments, federal and state government, landholders, the climate fund and the world outside the region</title><g id="lp-flows"></g><g id="lp-labels"></g><g id="lp-nodes"></g></svg>
+<aside class="lstory" id="lp-story" aria-live="polite"></aside>
+</div>
+<div class="key"><span><i class="ln" style="border-color:var(--l-in)"></i>comes in from outside the region</span><span><i class="ln" style="border-color:var(--l-out)"></i>leaves the region</span><span><i class="ln" style="border-color:var(--l-local)"></i>goes round inside</span><span><i class="ln" style="border-color:var(--l-fund)"></i>the climate fund</span><span><i class="ln est" style="border-color:var(--mute)"></i>estimated</span></div>
+<details><summary>Every flow, as a table</summary><div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>What</th><th>A year</th><th>Against today</th></tr></thead><tbody id="lp-rows"></tbody></table></div></details>
+<p class="note">Pay, benefits and dividends are BEA's county figures for 2022; taxes the IRS's and BEA's; federal contracts USAspending's; the cities' revenue and aid the Auditor of Public Accounts' for fiscal 2022. Household spending, car spending and land rent are estimates and are drawn paler. Land rent outside Norfolk is scaled from Norfolk's assessor by each city's home values and the Federal Housing Finance Agency's county land shares. Pay is held at today's, so the loop doesn't show what the extra spending does to local jobs. The fund's need, $48.0B for the seven cities, is a present value at the public's real cost of borrowing. Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/unsprawl_flows.py"><code>unsprawl_flows.py</code></a>; the rules and the numbers are in the project's README.</p>
+
+<h3 style="margin-top:34px;font-size:clamp(19px,2vw,23px);font-weight:800;letter-spacing:-.01em">Beside the floodwall</h3>
+<p>Norfolk is already paying for a defence: a floodwall with the Army Corps of Engineers, first around downtown, Ghent and Freemason, then barriers at Pretty Lake, the Lafayette River and Broad Creek. It cost $1.36B in the 2019 plan and $6.13B now, <q>including a 43.5% contingency</q>. The federal government pays 65% and Norfolk 35%, so Norfolk's share is <q>more than $2 billion</q>, about six years of all its property tax. $399M has been appropriated so far.</p>
+<div class="scroll" style="max-width:760px"><table>
+<thead><tr><th>A year, or once</th><th>Norfolk</th><th>Seven cities</th></tr></thead>
+<tbody>
+<tr><td>Federal pay earned there, plus federal contracts, a year</td><td>$8.49B</td><td>$28.8B</td></tr>
+<tr><td>The climate fund's need, once</td><td>$8.59B</td><td>$48.0B</td></tr>
+<tr><td>Resilience plans priced so far, once</td><td>$6.13B<span class="rng">the floodwall</span></td><td>$10.9B<span class="rng">Norfolk's wall, Hampton's draft plan, Virginia Beach's flood bonds</span></td></tr>
+<tr><td>Federal resilience money appropriated so far</td><td>$0.51B<span class="rng">the wall, $0.40B; Ohio Creek, $0.11B</span></td><td class="na">not totalled</td></tr>
+</tbody></table></div>
+<p>One year of federal pay and contracts in Norfolk is more than the whole wall. But they're different kinds of money. The wall is a cost that defends ground. The fund pays itself back from the land rent the market would take, and moves people off ground. They plan for different seas, too: the wall is built for about 1.4 feet of rise by 2075, and this map for 5.5 feet by 2100.</p>
+<p>Laid over this map, they fit together. The wall's first phase wraps the core this map keeps as city, and this map gives some of that core's lowest ground to the 2100 tide: 62% of Freemason's residents live on squares it turns to marsh, which a wall built for 2100 could keep dry. The wall leaves out five historically Black neighbourhoods across the river: Berkley, Campostella, Campostella Heights, Diggs Town and Oakwood, which got a $1.5M study in November 2026. This map gives back all five, 7,459 people. Congress authorized voluntary buyouts as part of the wall, but <q>the city says there are no plans to do so.</q> In effect, the fund's swaps would be those buyouts, across the region.</p>
+<p><b>That is also the danger.</b> A plan that walls in downtown and Ghent and pays the Southside's Black neighbourhoods to leave has the shape of Norfolk's urban renewal, whatever the money says. Swaps that are voluntary and paid at full value are different from clearance only if the people who live there decide whether, when and where they go, including whether a neighbourhood moves together.</p>
+<p class="note">The wall: the Corps' <a href="https://planning.erdc.dren.mil/toolbox/library/ChiefReports/NorfolkCoastal-2019.pdf">2019 Chief's Report</a> (cost, 1.4 feet over 2026–2075, buyouts in the plan); <a href="https://www.whro.org/environment/2026-03-23/cost-of-norfolk-floodwall-project-balloons-to-6-billion-completion-slated-for-2037">Virginia Mercury via WHRO, March 2026</a> ($6.134B, Norfolk's share); the <a href="https://norfolk.gov/5282/Norfolk-Coastal-Storm-Risk-Management-CS">city's project page</a> ($399,331,000 appropriated, the phases); <a href="https://www.whro.org/environment/2025-05-22/norfolk-floodwall-project-will-take-more-time-and-money-than-originally-planned-officials-say">WHRO, May 2025</a> (the five neighbourhoods, buyouts); <a href="https://www.whro.org/local-government/2026-11-12/norfolk-council-approves-1-5-million-to-study-southside-flood-protections-major-flood-fixes-remain-years-away">WHRO, November 2026</a> (the study). Ohio Creek: <a href="https://www.norfolk.gov/3867/Ohio-Creek-Watershed-Project">city page</a>. Hampton and Poquoson's $4.2B draft plan: <a href="https://www.whro.org/environment/2026-08-17/hampton-leaders-cool-to-limited-army-corps-flood-solutions">Mercury via WHRO, August 2026</a>. Virginia Beach's $567.5M bonds: <a href="https://www.wtkr.com/news/majority-of-virginia-beach-voters-ok-tax-hike-to-pay-for-flooding-protection-program">WTKR</a>. Norfolk's property tax, $339M in fiscal 2022: Auditor of Public Accounts. Residents by neighbourhood: Norfolk's civic league boundaries over this map's 100 m squares (<a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/leagues_after.py"><code>leagues_after.py</code></a>).</p>
+</div></section>
+
+<section class="band alt" id="ten"><div class="wrap">
+<span class="chip">Modelled</span>
+<h2>Ten floors</h2>
+<p>We asked for Tokyo's density: <q>up to 10 stories, same parameters otherwise</q>. So the whole layout is drawn again with ten floors in place of four, and every other rule as it was. The first downtown massing's own rules, a ring of homes round each block and mews behind it, hold 2.7 times as many people at ten floors as at four, so each lived square holds 769 people instead of 285. Switch the map above to <b>Ten floors</b> to see it.</p>
+<p><b>Ten floors isn't Tokyo's density. It's more than three times its densest ward's.</b> At four floors, the new city already puts 28,500 people on each square kilometre where people live. Tokyo's 23 wards hold 15,506 a km², and Toshima, the densest of them, 22,648. At ten floors the new city holds 76,600. A ward's area includes its stations, offices, rivers and parks, which the squares here leave out, so Toshima is denser than that on the ground where its people live; how much denser isn't measured here. Even so, four floors is already in the range of Tokyo's densest ward.</p>
+<p><b>Six more floors give back little more land.</b> The city shrinks from 39 km² to 14.5, but four floors had already given back 516 of the 550 km² built on today. Ten floors gives back 541: 25 km² more country, about 5%. The ten-floor city is mostly the core of the four-floor one: 81% of its squares are in it, and Norfolk holds 414,000 of its people, against 295,000.</p>
+<p><b>They do more for reaching things.</b> The average resident would have 20,700 neighbours within a five-minute walk instead of 8,400, and 48,800 jobs within 3 km instead of 31,700. With today's buses, 54% would have <a href="#needs">every need</a> within reach without a car, against 27% at four floors. That's more than four floors reaches with every route every 15 minutes (50%). With every route frequent as well, it's 62%. The network that reaches everyone gets shorter too: 221 km of HRT's routes run within 500 m of a home, against 327 at four floors and 837 today.</p>
+<p><b>They cost in other ways.</b> More people move, 1.07 million, because only 3.6% of residents already live on the ten-floor city's squares, against 10.7% at four floors. The moves are shorter: the median is 4.6 km, nine in ten are under 10.5 km (13.3 at four floors), and 54,000 cross the harbour instead of 73,000. A few more people live more than ten minutes' walk from a park or the country, 12% against 8%, though every home still passes the half-mile test. And the same massing rules at ten floors leave 9 m mews lanes between walls nine floors high. A real ten-floor plan would likely space its buildings further apart and hold fewer people than this.</p>
+<div class="scroll"><table id="ten-tbl"></table></div>
+<p class="note">Tokyo: population and area on 1 January 2025, from the Tokyo Metropolitan Government's resident register and its table of ward areas, as tabled by <a href="https://www.city.toshima.lg.jp/documents/51117/1-4-r6.pdf">Toshima City</a> (9,730,015 people on 627.51 km² for the 23 wards; 294,644 on 13.01 km² for Toshima). The new city's figure is its 1,111,317 residents who don't live on a base, over the 100 m squares they live on, streets included.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What this picture leaves out</h2>
+<p>Nine in ten residents would live somewhere else. 10.7% already live on squares the new city keeps; the rest would move, into buildings that don't exist yet. Downtown, where the massing keeps what stands wherever it can, three in ten would live in rooms that stand today. Who decides and who gets to stay aren't on this page, and who pays is only sketched, in <a href="#money">the money loop</a>. The buildings are only sketched: every lived square holds the same 285 people, the density downtown Norfolk reached at four floors on its real streets in the first version of the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a>, where nearly every block came out at four floors. A real neighbourhood would vary. What this does show is that the shape fits on this ground. The dry ground that's built on today has room for the new city twelve times over: 486 km² against 39.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>The rules</h2>
+<ol class="plain">
+<li><b>The same people.</b> Everyone in the frame moves, 1,111,317 residents, except the 27,500 who live on military land.</li>
+<li><b>Four floors.</b> Every lived 100 m square holds the same number of people, 285, on 3,900 squares, 39 km². That's the first downtown massing's 446 people a hectare of building lot, at 40 m² of floor each, spread over a square's whole ground, streets included. Redrawn on this plan, keeping what stands wherever it can, downtown comes to 269 on more of its ground.</li>
+<li><b>Only on ground that's already built on.</b> Squares that are homes, mixed, or shops and offices today. No field or forest is built over. Bases, yards, ports and industry keep their land.</li>
+<li><b>Only on ground that stays dry at high tide in 2100.</b> A square's mean bare-earth elevation must be at least 2.10 m above NAVD88: high tide at Sewells Point plus NOAA's Intermediate-High rise to 2100, the curve Virginia plans by.</li>
+<li><b>Where the region is busiest now.</b> Squares are ranked by today's residents and jobs within about a kilometre, and the city goes on the busiest.</li>
+<li><b>Ten minutes from the country.</b> Every lived square is within half a mile (805 m) of country at least 700 m across. Country is all the land that isn't city, bases, yards, ports or industry, plus the rivers and the bay; creeks and ponds narrower than about 400 m count as part of the country around them. Where squares fail, the lowest-lying of them go back first, as Alexander's Agricultural Valleys asks, and the city is placed again, until every square passes. It took 49 rounds.</li>
+<li><b>The rest is given back.</b> Built ground no one lives on any more, homes, shops and offices, is given back: dry ground to orchard, ground below the 2100 line to marsh. Its food shops and jobs move to the nearest square of the new city.</li>
+</ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What this can't tell you</h2>
+<ul class="plain">
+<li><b>The rules are choices.</b> With the Intermediate sea-level curve (dry above 1.69 m) or the High one (2.57 m), with "busiest" measured over 0.4 km or 1.5 km, or with squares ranked by residents alone, the share passing with full service stays between 69.8% and 81.2%. The share with today's service moves more, from 7.3% to 19.3%, and it's the ranking that moves it. This page's first version, Barcelona's spread of densities on 117 km² with no fingers, passed 82%.</li>
+<li><b>The fingers are measured, not designed.</b> A piece of country counts if a 700 m disc fits inside it, and the rivers count however they're used. Alexander sized his farmland fingers, a mile wide, to working farms; orchards, marsh and water are a different country, and whether half a mile of it is enough is a judgement, not a measurement.</li>
+<li><b>It flatters.</b> Homes go on the busiest dry ground, and new shops where they reach the most people, and no real city is laid out by a ranking like this one, Barcelona included. So 79% against Barcelona's 65.6% says more about the rules than about the two cities.</li>
+<li><b>Jobs move only as far as they must, and HRT stays.</b> Jobs on ground given back move to the nearest square of the new city, and every other job stays where it is today. The new city keeps HRT's routes and stops. In a real unsprawl, work would move further, and a network drawn for the new city would differ.</li>
+<li><b>Straight lines.</b> 500 m as the crow flies is a 7 to 9 minute walk on a connected grid, and longer where streets dead-end.</li>
+<li><b>High tide, not storms.</b> The dry line is an ordinary high tide in 2100. A storm surge goes higher: Virginia's master plan puts today's 1-in-100-year flood near Norfolk at 7.8 ft (2.4 m) above NAVD88, before any rise.</li>
+<li><b>Barcelona's figures are modelled.</b> GHS-POP is rescaled to Barcelona's municipal counts, so inside Barcelona city the spread from dense to less dense is the model's.</li>
+<li><b>Military residents stay, and LODES has no uniformed military.</b> The bases' people aren't moved, and their jobs aren't in the ranking or the job counts.</li>
+</ul>
+<details><summary>How it was made</summary>
+<p>The frame, people, ground, shops and transit are part one's: 44 × 36 km on a 100 m grid, GHS-POP rescaled to the ACS by block group, ground from GHSL and OpenStreetMap, HRT's timetable for Wednesday 18 November 2026, and food shops from OpenStreetMap.</p>
+<p><b>Elevation:</b> USGS 3DEP, 1 arc-second (about 30 m), bare earth, NAVD88, averaged over each 100 m square.</p>
+<p><b>The dry line:</b> mean higher high water at Sewells Point is 0.349 m above NAVD88 (NOAA, 1983–2001 epoch). The gauge's trend, 1.9 inches a decade from 1927 to 2025, carries it 0.063 m to 2005. NOAA's 2022 Intermediate-High scenario at Sewells Point then adds 1.69 m from 2005 to 2100 (Intermediate: 1.28 m; High: 2.16 m). Total: 2.10 m. Virginia's Coastal Resilience Master Plan adopted the Intermediate-High curve (from NOAA's 2017 report) for its planning.</p>
+<p><b>Mixed:</b> on today's map, as in part one, homes with two or more shops or places to eat mapped in the square. On the unsprawled map, also homes with a food shop, today's or one placed when shops follow people.</p>
+<p><b>Four floors:</b> the first version of the <a href="https://street-smarts.jason-edelman.org/downtown/">downtown massing</a> housed 342,050 people under four floors on 7.67 km² of city lots, 446 a hectare of lot, at 40 m² of floor each. Blocks covered 0.64 of the land there, so a square of ground holds 285. Redrawn on this page's plan and keeping what stands wherever it can, the massing houses 183,750 on 6.84 km² of lots, 269 a hectare, with no fifth floor: three in ten in rooms that stand today, and three in ten more in floors added to standing buildings.</p>
+<p><b>Country:</b> land that isn't a square of the new city, a base, a yard, a port or industry, plus water bodies of 1 km² or more. Smaller water is closed into the country around it (a morphological closing with a disc of radius 200 m). The country is then opened with a disc of radius 355 m, so a piece survives only where a disc seven squares across fits, and distance to it is measured as the crow flies from the square's centre. Alexander's mile, for comparison, is a disc fifteen squares across.</p>
+<p><b>Low ground first:</b> each round, the lowest-lying 5% of the failing squares (at least 10) are taken out of the running, and the city is placed again on the busiest of what's left.</p>
+<p><b>Busiest:</b> today's residents plus LODES 2024 jobs (all, by workplace block), smoothed with a Gaussian of 600 m.</p>
+<p><b>Shops follow people:</b> today's food shops stay. New ones go one at a time on the lived-in square that brings the most residents not yet within 500 m of a shop, until there are as many as Barcelona has per resident (1.25 per thousand) or everyone is within 500 m.</p>
+<p><b>Every route frequent:</b> every stop with a departure between 7:00 and 9:00 counts as frequent. Route-km: the length of each HRT route, in its longer direction, that runs within 500 m of a square where five or more people live.</p>
+<p><b>Neighbours</b> are the residents of the squares within 400 m. <b>Jobs within 3 km</b> are LODES 2024 jobs in the squares within 3 km, with the jobs on ground given back moved to the nearest square of the new city.</p>
+<p><b>Ten floors:</b> the first massing's rules (a 15 m ring of homes round each block at every floor, mews behind it at one floor fewer across a 9 m lane, shops on the arterials' ground floors, 85% of floor usable, 40 m² a person) hold 360,805 people at four floors and 973,323 at ten on the same lots. Each lived square's 285 is scaled by that ratio to 769, and the model, the needs and the moves are run again with nothing else changed.</p>
+<p><b>Who moves where:</b> the model says where people live afterwards, not who goes. <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/unsprawl_moves.py"><code>unsprawl_moves.py</code></a> keeps everyone on military land and everyone whose square the new city keeps (up to what it holds after), then sends the rest wherever the total distance moved is least: an optimal transport between today's squares and the new city's, summed into 400 m cells by city and solved exactly with POT's network simplex. Each 100 m square takes the city of the nearest census point (Census 2020 block group population centres and LODES blocks). Peninsula to Southside goes by the shorter of the two crossings, located from HRT's routes over the water. The same script counts what each square of land becomes, and Norfolk's parking lots and driveways from the City's base map.</p>
+<p><b>Prior work:</b> <a href="https://www.serenbe.com/about">Serenbe</a>, outside Atlanta, plans the same split from the other side. Its plan puts "70% of the total land" into conservation and builds "on the remaining 30% in dense walkable clusters", hamlets with "buildings clustered along serpentine-like omega forms fitted to the undulations of the land". It's a community of over 1,000 residents on rural land; this is 1.14 million people on land already built.</p>
+<p>Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/unsprawl.py"><code>unsprawl.py</code></a>, on top of part one's, in this site's repository. The pattern is CITY COUNTRY FINGERS (3) in Christopher Alexander and others, <i>A Pattern Language</i> (1977), with AGRICULTURAL VALLEYS (4). Sources: GHSL (JRC, CC BY 4.0), © OpenStreetMap contributors (ODbL), US Census Bureau ACS and LODES, USGS 3DEP, NOAA CO-OPS (datums, trend and the 2022 scenarios for station 8638610), Virginia Coastal Resilience Master Plan (2022), and HRT's timetable.</p>
+</details>
+</div></section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const KEYS = ["today", "after"];
+const ZOOM_PPD = {1: 100, 2: 25, 4: 5};             // residents per dot at each zoom
+const STEPS = ["today_service", "every_route_frequent", "shops_follow", "both"];
+const STEP_NAMES = ["today's buses and shops", "every route every 15 minutes", "food shops following people", "every route frequent and shops following people"];
+const S = {mode: "use", step: 0, z: 1, cx: 0, cy: 0, people: true, transit: true, tide: false, h: "after"};
+let D, F = {}, COL = {};
+const fmt = (n, d = 0) => n.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+const pct = x => fmt(100 * x, 1) + "%";
+
+async function unpack(b64, T) {
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const s = new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new T(await new Response(s).arrayBuffer());
+}
+function colours() {
+  const probe = document.createElement("i");
+  document.body.appendChild(probe);
+  const get = n => { probe.style.color = `var(${n})`; const m = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); return m.slice(0, 3); };
+  for (const n of ["water", "open", "res", "mix", "com", "ind", "hatch", "back", "marsh", "cty", "fail", "tide", "cf3", "cf1", "cf2", "cf0", "dot", "line", "case", "ink", "bg", "mute"]) COL[n] = get("--" + n);
+  probe.remove();
+}
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+const mixc = (a, b, t) => [0, 1, 2].map(j => Math.round(a[j] * (1 - t) + b[j] * t));
+function hash(a) {                                   // deterministic 0..1 per integer, so dots don't move as you pan
+  a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+const stopBit = () => (S.step === 1 || S.step === 3) ? 2 : 1;
+const foodBit = () => (S.step >= 2) ? 8 : 4;
+
+function groundImage(fr) {
+  const {nx, ny} = D, C = D.classes;
+  const img = new ImageData(nx, ny), px = img.data;
+  const use = {water: COL.water, open: COL.open, residential: COL.res, mixed: COL.mix, commercial: COL.com, industrial: COL.ind, military: COL.ind, "given back": COL.back, marsh: COL.marsh};
+  const car = [COL.cf0, COL.cf1, COL.cf2, COL.cf3], sb = stopBit(), fb = foodBit();
+  for (let i = 0; i < nx * ny; i++) {
+    const cls = C[fr.cls[i]], b = fr.bits[i];
+    let c = use[cls];
+    if (S.mode === "car") {
+      if (cls === "residential" || cls === "mixed") c = car[(b & sb ? 1 : 0) + (b & fb ? 2 : 0)];
+      else if (cls !== "water") c = cls === "given back" ? COL.back : cls === "marsh" ? COL.marsh : COL.open;
+    } else if (S.mode === "country") {                // the ten-minute walk to country at least 700 m across
+      if ((cls === "residential" || cls === "mixed") && fr.pop[i] > 0) c = b & 32 ? COL.res : COL.fail;
+      else if (cls === "water") c = COL.water;
+      else if (b & 64) c = COL.cty;
+      else if (cls === "industrial" || cls === "military") c = COL.ind;
+      else c = COL.open;
+    }
+    px[4 * i] = c[0]; px[4 * i + 1] = c[1]; px[4 * i + 2] = c[2]; px[4 * i + 3] = 255;
+  }
+  const g = document.createElement("canvas"); g.width = nx; g.height = ny;
+  g.getContext("2d").putImageData(img, 0, 0);
+  const m = document.createElement("canvas"); m.width = nx; m.height = ny;  // military mask, for the hatch
+  const mi = new ImageData(nx, ny), mp = mi.data, mil = C.indexOf("military");
+  for (let i = 0; i < nx * ny; i++) if (fr.cls[i] === mil) mp[4 * i + 3] = 255;
+  m.getContext("2d").putImageData(mi, 0, 0);
+  const t = document.createElement("canvas"); t.width = nx; t.height = ny;  // land below 2100's high tide, for its stripes
+  const ti = new ImageData(nx, ny), tp = ti.data, wat = C.indexOf("water");
+  for (let i = 0; i < nx * ny; i++) if (fr.bits[i] & 16 && fr.cls[i] !== wat) tp[4 * i + 3] = 255;
+  t.getContext("2d").putImageData(ti, 0, 0);
+  fr.ground = g; fr.milmask = m; fr.tidemask = t;
+}
+
+function view(fr) {                                  // km window shown, and px per km
+  const w = D.w_km / S.z, h = D.h_km / S.z;
+  return {x0: S.cx - w / 2, x1: S.cx + w / 2, y0: S.cy - h / 2, y1: S.cy + h / 2, k: fr.W / w};
+}
+
+function draw(key) {
+  const fr = F[key], ctx = fr.ctx, dpr = fr.dpr, v = view(fr), W = fr.W, H = fr.H;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const c = D.cell_km, sx = (v.x0 + D.w_km / 2) / c, sy = (D.h_km / 2 - v.y1) / c, sw = (v.x1 - v.x0) / c, sh = (v.y1 - v.y0) / c;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(fr.ground, sx, sy, sw, sh, 0, 0, W, H);
+  const hatch = (mask, colour, lw, step, diagonal) => {   // stripes over the squares of a mask
+    const t = fr.tmp; t.width = W * dpr; t.height = H * dpr;
+    const tc = t.getContext("2d"); tc.imageSmoothingEnabled = false;
+    tc.drawImage(mask, sx, sy, sw, sh, 0, 0, t.width, t.height);
+    tc.globalCompositeOperation = "source-in"; tc.strokeStyle = colour; tc.lineWidth = lw * dpr;
+    tc.beginPath(); const st = step * dpr;
+    if (diagonal) for (let d = -t.height; d < t.width; d += st) { tc.moveTo(d, t.height); tc.lineTo(d + t.height, 0); }
+    else for (let y = st / 2; y < t.height; y += st) { tc.moveTo(0, y); tc.lineTo(t.width, y); }
+    tc.stroke(); tc.globalCompositeOperation = "source-over";
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(t, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  if (S.mode === "use") hatch(fr.milmask, rgb(COL.hatch), 1.2, 5, true);   // military land
+  if (S.tide) hatch(fr.tidemask, rgb(COL.tide), 1.6, 4, false);            // below 2100's high tide
+  const X = x => (x - v.x0) * v.k, Y = y => (v.y1 - y) * v.k;
+  if (S.people) {
+    const ppd = ZOOM_PPD[S.z], P = fr.pop, nx = D.nx, ck = c * v.k, size = 1.15;
+    ctx.fillStyle = rgb(COL.dot);
+    ctx.globalAlpha = 0.82;
+    const c0 = Math.max(0, Math.floor(sx)), c1 = Math.min(nx, Math.ceil(sx + sw)), r0 = Math.max(0, Math.floor(sy)), r1 = Math.min(D.ny, Math.ceil(sy + sh));
+    for (let r = r0; r < r1; r++) for (let q = c0; q < c1; q++) {
+      const i = r * nx + q, p = P[i] / D.pop_scale;
+      if (!p) continue;
+      const e = p / ppd, n = Math.floor(e) + (hash(i * 7 + 1) < e % 1 ? 1 : 0);
+      const ox = (q - sx) * ck, oy = (r - sy) * ck;
+      for (let k = 0; k < n; k++) ctx.fillRect(ox + hash(i * 977 + 2 * k + 11) * ck - size / 2, oy + hash(i * 977 + 2 * k + 12) * ck - size / 2, size, size);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (S.transit) {
+    const lineCol = rgb(COL.line), caseCol = rgb(COL.case), zw = Math.sqrt(S.z), allFreq = S.step === 1 || S.step === 3;
+    const order = fr.routes.filter(r => r.am > 0).sort((a, b) => (a.rail - b.rail) || (a.am - b.am));
+    for (const r of order) {
+      const am = allFreq ? Math.max(r.am, 8) : r.am;
+      const busW = S.z === 1 ? [1.0, 0.6, 0.4] : [1.7, 0.9, 0.55];
+      const w = (r.rail ? (am >= 8 ? 2.6 : am >= 4 ? 1.7 : 1.1) : (am >= 8 ? busW[0] : am >= 4 ? busW[1] : busW[2])) * zw;
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      for (const pass of r.rail ? [0, 1] : [1]) {
+        ctx.beginPath();
+        for (const l of r.l) { ctx.moveTo(X(l[0]), Y(l[1])); for (let j = 2; j < l.length; j += 2) ctx.lineTo(X(l[j]), Y(l[j + 1])); }
+        ctx.strokeStyle = pass ? lineCol : caseCol; ctx.lineWidth = pass ? w : w + 2;
+        ctx.globalAlpha = r.rail ? (pass ? 1 : 0.9) : (am >= 8 ? 0.7 : 0.55);
+        if (!r.rail && am < 4) ctx.setLineDash([2 * zw, 2 * zw]); else ctx.setLineDash([]);
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    for (const s of fr.stops) {                      // frequent light rail stations
+      if (s[2] < 8 || s[3] === 0 || s[3] === 4) continue;
+      const x = X(s[0]), y = Y(s[1]);
+      if (x < -5 || y < -5 || x > W + 5 || y > H + 5) continue;
+      ctx.beginPath(); ctx.arc(x, y, 1.8 * zw, 0, 7);
+      ctx.fillStyle = caseCol; ctx.fill(); ctx.lineWidth = 1.1; ctx.strokeStyle = lineCol; ctx.stroke();
+    }
+  }
+  ctx.font = `600 ${S.z > 1 ? 12 : 11}px "Public Sans", system-ui, sans-serif`;   // place names
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  const placed = [];
+  for (const [name, x, y] of D.places.slice(0, S.z > 1 ? 30 : 13)) {
+    const px = X(x), py = Y(y), tw = ctx.measureText(name).width / 2 + 3;
+    if (px - tw < 2 || py < 10 || px + tw > W - 2 || py > H - 10) continue;
+    if (placed.some(b => Math.abs(b[0] - px) < b[2] + tw && Math.abs(b[1] - py) < 13)) continue;
+    placed.push([px, py, tw]);
+    ctx.lineWidth = 3; ctx.strokeStyle = rgb(COL.bg); ctx.strokeText(name, px, py);
+    ctx.fillStyle = rgb(COL.ink); ctx.fillText(name, px, py);
+  }
+  const bar = S.z === 1 ? 5 : S.z === 2 ? 2 : 1, bx = 12, by = H - 14, bw = bar * v.k;   // scale bar
+  ctx.fillStyle = rgb(COL.bg); ctx.globalAlpha = 0.85; ctx.fillRect(bx - 6, by - 16, bw + 12, 24); ctx.globalAlpha = 1;
+  ctx.fillStyle = rgb(COL.ink); ctx.fillRect(bx, by, bw, 3);
+  ctx.font = '600 11px "Public Sans", system-ui, sans-serif'; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.fillText(bar + " km", bx, by - 4);
+}
+
+function size() {
+  for (const key of KEYS) {
+    const fr = F[key], cv = fr.cv, W = cv.clientWidth, H = W * D.h_km / D.w_km, dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + "px";
+    Object.assign(fr, {W, H, dpr});
+  }
+  drawAll();
+}
+function drawAll() { for (const k of KEYS) draw(k); legend(); share(); }
+function rebuild() { colours(); for (const k of KEYS) groundImage(F[k]); drawAll(); }
+
+function share() {
+  const s = D.stats, k = STEPS[S.step], u = S.h === "ten" ? s.ten_floors.unsprawled : s.unsprawled;
+  $("#share").innerHTML = `With ${STEP_NAMES[S.step]}: <span class="step">${pct(s.today[k].both)}</span> of residents pass the test today, <span class="step">${pct(u[k].both)}</span> unsprawled at ${S.h === "ten" ? "ten" : "four"} floors. Barcelona, with its own service: ${pct(s.barcelona.both)}. Hover or tap a square for what it holds.`;
+}
+
+function legend() {
+  const ppd = ZOOM_PPD[S.z];
+  const back = `<span><i class="sw back"></i>Given back, dry: orchard</span><span><i class="sw marsh"></i>Given back, below the 2100 line: marsh</span>`;
+  const g = S.mode === "use"
+    ? `<span class="grp"><span><i class="sw res"></i>Residential</span><span><i class="sw mix"></i>Mixed: homes with shops or places to eat</span><span><i class="sw com"></i>Shops, food, offices</span><span><i class="sw ind"></i>Industrial, port, rail</span><span><i class="sw mil"></i>Military</span>${back}<span><i class="sw open"></i>Open</span></span>`
+    : S.mode === "car"
+    ? `<span class="grp"><span><i class="sw cf3"></i>A frequent stop and a food shop within 500 m</span><span><i class="sw cf1"></i>Frequent stop only</span><span><i class="sw cf2"></i>Food shop only</span><span><i class="sw cf0"></i>Neither</span>${back}</span>`
+    : `<span class="grp"><span><i class="sw cty"></i>Country at least 700 m across</span><span><i class="sw water"></i>The rivers and the bay count as country</span><span><i class="sw res"></i>Homes within half a mile of it</span><span><i class="sw fail"></i>Homes farther away</span><span><i class="sw ind"></i>Bases, ports, industry: not country</span></span>`;
+  const L = (w, dash, cas) => `<svg width="26" height="10" aria-hidden="true">${cas ? `<line x1="2" y1="5" x2="24" y2="5" stroke="${rgb(COL.case)}" stroke-width="${w + 2}" stroke-linecap="round"/>` : ""}<line x1="2" y1="5" x2="24" y2="5" stroke="${rgb(COL.line)}" stroke-width="${w}" stroke-linecap="round" ${dash ? 'stroke-dasharray="2 2"' : ""}/></svg>`;
+  $("#key").innerHTML = g +
+    (S.tide ? `<span class="grp"><span><i class="sw tide"></i>Below high tide in 2100 (under ${D.dry_m.toFixed(2)} m)</span></span>` : "") +
+    `<span class="grp"><span><svg width="10" height="10" aria-hidden="true"><rect x="3" y="3" width="3" height="3" fill="${rgb(COL.dot)}"/></svg>1 dot = ${ppd} residents</span></span>` +
+    `<span class="grp"><span>${L(2.6, 0, 1)}Light rail: every 15 min or better</span><span>${L(1.7, 0, 0)}Bus: every 15 min or better</span><span>${L(0.9, 0, 0)}every 16–30 min</span><span>${L(0.6, 1, 0)}less often</span></span>`;
+}
+
+function hover(key, ev) {
+  const fr = F[key], r = fr.cv.getBoundingClientRect(), v = view(fr);
+  const x = v.x0 + (ev.clientX - r.left) / v.k, y = v.y1 - (ev.clientY - r.top) / v.k;
+  const q = Math.floor((x + D.w_km / 2) / D.cell_km), row = Math.floor((D.h_km / 2 - y) / D.cell_km);
+  const tip = fr.tip;
+  if (q < 0 || row < 0 || q >= D.nx || row >= D.ny) { tip.style.display = "none"; return; }
+  const i = row * D.nx + q, cls = D.classes[fr.cls[i]], p = fr.pop[i] / D.pop_scale, b = fr.bits[i];
+  const name = {water: "Water", open: "Open ground", residential: "Residential", mixed: "Mixed", commercial: "Shops, food, offices", industrial: "Industrial, port, rail", military: "Military", "given back": "Given back, dry ground: orchard. Built on today, no one lives here in this picture", marsh: "Given back, below the 2100 line: marsh. Built on today, no one lives here in this picture"}[cls];
+  let h = `<b>${name}</b>`;
+  if (p >= 1) h += `${fmt(Math.round(p))} residents in this 100 m square, ${fmt(Math.round(p) * 100)} per km²<br>`;
+  if (cls === "residential" || cls === "mixed") h += `Frequent stop within 500 m: ${b & stopBit() ? "yes" : "no"}<br>Food shop within 500 m: ${b & foodBit() ? "yes" : "no"}<br>Country 700 m across within half a mile: ${b & 32 ? "yes" : "no"}<br>`;
+  else if (b & 64 && cls !== "water") h += `Country at least 700 m across<br>`;
+  if (cls !== "water" && b & 16) h += `Below high tide in 2100`;
+  tip.innerHTML = h; tip.style.display = "block";
+  const fx = ev.clientX - r.left, fy = ev.clientY - r.top;
+  tip.style.left = Math.max(0, Math.min(fx + 14, r.width - tip.offsetWidth - 4)) + "px";
+  tip.style.top = fr.cv.offsetTop + (fy + 24 + tip.offsetHeight > r.height ? fy - tip.offsetHeight - 10 : fy + 16) + "px";
+}
+
+function clamp() {
+  const w = D.w_km / S.z, h = D.h_km / S.z;
+  S.cx = Math.max(-D.w_km / 2 + w / 2, Math.min(D.w_km / 2 - w / 2, S.cx));
+  S.cy = Math.max(-D.h_km / 2 + h / 2, Math.min(D.h_km / 2 - h / 2, S.cy));
+}
+function seg(id, fn) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const x of $(id).children) x.setAttribute("aria-pressed", x === b);
+    fn(b.dataset.v);
+  });
+}
+
+function table() {
+  const s = D.stats, T = s.today, U = s.unsprawled, B = s.barcelona, na = `<span title="not measured for this column">–</span>`;
+  const row = (lab, a, b, c, cls = "") => `<tr class="${cls}"><td>${lab}</td><td>${a}</td><td>${b}</td><td${c === na ? ' class="na"' : ""}>${c}</td></tr>`;
+  const g = lab => `<tr class="g"><td colspan="4">${lab}</td></tr>`;
+  const ca = s.classes_after;
+  let h = `<thead><tr><th></th><th>Today</th><th>Unsprawled</th><th>Barcelona</th></tr></thead><tbody>`;
+  h += g("The ground");
+  const ppl = fmt(Object.values(ca).reduce((t, c) => t + c.people, 0));
+  h += row("Residents", ppl, ppl, "4,304,923");
+  h += row("Lived-in ground, residential and mixed (km²)", fmt(s.lived_km2_today, 1), fmt(s.lived_km2_after, 1), "428.2");
+  h += row("Residents per km² of lived-in ground", "1,995", fmt(Math.round(s.movers / s.lived_km2_after)), "9,534");
+  h += row("Built ground given back (km²)", na, fmt(s.given_back_km2, 1), na);
+  h += row("Residents below high tide in 2100", fmt(s.below_dry_people), fmt(s.below_dry_people_after), na);
+  h += row("Within half a mile of country at least 700 m across", pct(s.country.today), pct(s.country.unsprawled), na, "hi");
+  h += row("… of country a mile across (Alexander's)", pct(s.country.today_mile), pct(s.country.unsprawled_mile), na);
+  h += g("Around the average resident");
+  h += row("Neighbours within 400 m", fmt(T.today_service.neighbours_400m), fmt(U.today_service.neighbours_400m), fmt(B.neighbours_400m), "hi");
+  h += row("Nearest food shop, median, today's shops (m)", fmt(T.today_service.food_median_m), fmt(U.today_service.food_median_m), fmt(B.food_median_m));
+  h += row("Nearest food shop, median, shops following people (m)", fmt(T.shops_follow.food_median_m), fmt(U.shops_follow.food_median_m), na);
+  h += row("Jobs within 3 km (LODES 2024)", fmt(T.today_service.jobs_3km), fmt(U.today_service.jobs_3km), na);
+  h += g("Within 500 m of a frequent stop and a food shop");
+  h += row("Today's buses and shops", pct(T.today_service.both), pct(U.today_service.both), pct(B.both));
+  h += row("Every route every 15 minutes", pct(T.every_route_frequent.both), pct(U.every_route_frequent.both), na);
+  h += row("Food shops following people", pct(T.shops_follow.both), pct(U.shops_follow.both), na);
+  h += row("Both", pct(T.both.both), pct(U.both.both), na, "hi");
+  h += g("Service");
+  h += row("Within 500 m of any stop with morning service", pct(T.today_service.any_stop), pct(U.today_service.any_stop), pct(B.any_stop));
+  h += row("HRT route-km within 500 m of residents", fmt(s.route_km_in_reach.today), fmt(s.route_km_in_reach.unsprawled), na);
+  h += row("New food shops placed (cap: Barcelona's rate, 1.25 per thousand)", fmt(T.new_food_shops), fmt(U.new_food_shops), na);
+  $("#tbl").innerHTML = h + "</tbody>";
+}
+
+async function main() {
+  D = await (await fetch("unsprawl.json")).json();
+  for (const key of KEYS) {
+    const d = D[key], fig = $("#m-" + key);
+    F[key] = {cv: fig.querySelector("canvas"), tip: fig.querySelector(".tip"), tmp: document.createElement("canvas"),
+      cls: await unpack(d.classes, Uint8Array), pop: await unpack(d.pop, Uint16Array), bits: await unpack(d.bits, Uint8Array),
+      routes: D.routes.map(r => ({...r, rail: r.m === "rail" || r.m === "metro" || r.m === "tram" ? 1 : 0})), stops: D.stops};
+    F[key].ctx = F[key].cv.getContext("2d");
+    const s = D.stats;
+    fig.querySelector("figcaption span").textContent = key === "today"
+      ? `1.14 million residents on ${fmt(s.lived_km2_today)} km²` : `1.14 million on ${fmt(s.lived_km2_after)} km²`;
+    if (key === "after") {                              // both heights, swapped by the Height buttons
+      F.H = {after: {cls: F.after.cls, pop: F.after.pop, bits: F.after.bits},
+             ten: {cls: await unpack(D.ten.classes, Uint8Array), pop: await unpack(D.ten.pop, Uint16Array), bits: await unpack(D.ten.bits, Uint8Array)}};
+    }
+    const cv = F[key].cv;
+    cv.addEventListener("pointermove", ev => {
+      if (F.drag) { const v = view(F[key]); S.cx = F.drag.cx - (ev.clientX - F.drag.x) / v.k; S.cy = F.drag.cy + (ev.clientY - F.drag.y) / v.k; clamp(); drawAll(); return; }
+      hover(key, ev);
+    });
+    cv.addEventListener("pointerleave", () => { F[key].tip.style.display = "none"; });
+    cv.addEventListener("pointerdown", ev => { if (S.z > 1) { F.drag = {x: ev.clientX, y: ev.clientY, cx: S.cx, cy: S.cy}; cv.setPointerCapture(ev.pointerId); } });
+    cv.addEventListener("pointerup", () => { F.drag = null; });
+    cv.addEventListener("pointercancel", () => { F.drag = null; });
+  }
+  seg("#mode", v => { S.mode = v; rebuild(); });
+  seg("#step", v => { S.step = +v; rebuild(); });
+  seg("#height", v => {
+    S.h = v; Object.assign(F.after, F.H[v]);
+    const fig = $("#m-after"), km = v === "ten" ? D.stats.ten_floors.lived_km2_after : D.stats.lived_km2_after;
+    fig.querySelector("figcaption b").textContent = v === "ten" ? "Unsprawled, ten floors" : "Unsprawled";
+    fig.querySelector("figcaption span").textContent = `1.14 million on ${fmt(km, v === "ten" ? 1 : 0)} km²`;
+    F.after.cv.setAttribute("aria-label", `Map of Hampton Roads unsprawled at ${v === "ten" ? "ten" : "four"} floors`);
+    groundImage(F.after); drawAll();
+  });
+  seg("#zoom", v => { S.z = +v; clamp(); for (const k of KEYS) F[k].cv.classList.toggle("pan", S.z > 1); drawAll(); });
+  $("#showPeople").addEventListener("change", e => { S.people = e.target.checked; drawAll(); });
+  $("#showTransit").addEventListener("change", e => { S.transit = e.target.checked; drawAll(); });
+  $("#showTide").addEventListener("change", e => { S.tide = e.target.checked; drawAll(); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rebuild);
+  new ResizeObserver(() => size()).observe($(".maps"));
+  colours(); for (const k of KEYS) groundImage(F[k]);
+  size();
+  table();
+}
+main();
+}
+</script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../car-free-hr/"><span class="lab">← Before</span>Side by Side: Hampton Roads and Barcelona</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../study-1/"><span class="lab">Back to the first →</span>What's a Walk Away</a></nav>
+<script>
+// Transit to what: five waffles from needs.json (data/reach/unsprawled.py). One square, a hundredth of the residents.
+(async () => {
+  const N = await (await fetch("needs.json")).json();
+  const CATS = [["met", "every need within reach", "--n-met"], ["travel", "short only of the trip out of town", "--n-travel"],
+                ["one", "short of one other need", "--n-one"], ["more", "short of two or more", "--n-more"]];
+  const STATES = [["today", "Today", "today's map and buses"], ["today15", "Every route every 15 minutes", "on today's map"],
+                  ["unsprawled", "Unsprawled", "with today's buses"], ["unsprawled15", "Unsprawled", "with every route every 15 minutes"],
+                  ["hundred15", "Built for it", "a bus network and neighbourhood places for the new city"]];
+  const pc = x => (x * 100 >= 10 && x * 100 < 95 ? Math.round(x * 100) : (x * 100).toFixed(1)) + "%";
+  const ppl = x => (Math.round(x / 1000) * 1000).toLocaleString("en-US");
+  document.getElementById("needs-key").innerHTML = CATS.map(([, l, c]) => `<span><span class="sw" style="background:var(${c})"></span>${l}</span>`).join("");
+  const box = document.getElementById("waffles");
+  for (const [k, title, sub] of STATES) {
+    const st = N.states[k], c = st.cats;
+    // largest remainder, so the squares add to 100
+    const raw = CATS.map(([id]) => c[id] * 100), n = raw.map(Math.floor);
+    raw.map((r, i) => [r - n[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - n.reduce((a, b) => a + b, 0)).forEach(([, i]) => n[i]++);
+    const fig = document.createElement("figure");
+    fig.className = "waf";
+    fig.innerHTML = `<figcaption><b>${pc(c.met)}</b>${title}, ${sub}</figcaption><div class="g" role="img" aria-label="${title}, ${sub}: ${CATS.map(([id, l]) => `${pc(c[id])} ${l}`).join(", ")}"></div><div class="tip"></div>`;
+    const g = fig.querySelector(".g"), tip = fig.querySelector(".tip");
+    CATS.forEach(([id, l, col], i) => { for (let j = 0; j < n[i]; j++) { const sq = document.createElement("i"); sq.style.setProperty("--c", `var(${col})`); sq.dataset.cat = i; g.append(sq); } });
+    g.addEventListener("pointermove", ev => {
+      const t = ev.target.closest("i"); if (!t) return;
+      const [id, l] = CATS[+t.dataset.cat];
+      g.querySelectorAll("i").forEach(q => q.classList.toggle("on", q.dataset.cat === t.dataset.cat));
+      tip.innerHTML = `<b>${pc(c[id])}, about ${ppl(c[id] * st.people)} people</b>${l}`;
+      tip.style.display = "block";
+      const r = fig.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+      tip.style.left = Math.min(x + 12, r.width - tip.offsetWidth) + "px";
+      tip.style.top = (y - tip.offsetHeight - 10) + "px";
+    });
+    g.addEventListener("pointerleave", () => { tip.style.display = "none"; g.querySelectorAll("i").forEach(q => q.classList.remove("on")); });
+    box.append(fig);
+  }
+  const rows = [["Every need", s => s.all], ...Object.keys(N.names).map(k => [N.names[k][0].toUpperCase() + N.names[k].slice(1), s => s.need[k]]),
+                ["Median jobs within 45 minutes", s => s.jobs45_median, 1]];
+  let h = `<thead><tr><th>Share of residents within reach of</th>${STATES.map(([, t, sub]) => `<th>${t}, ${sub}</th>`).join("")}</tr></thead><tbody>`;
+  for (const [l, f, raw] of rows) h += `<tr${l === "Every need" ? ' class="hi"' : ""}><td>${l}</td>${STATES.map(([k]) => `<td>${raw ? f(N.states[k]).toLocaleString("en-US") : pc(f(N.states[k]))}</td>`).join("")}</tr>`;
+  document.getElementById("needs-tbl").innerHTML = h + "</tbody>";
+})();
+</script>
+<script>
+// What the ground becomes and who moves where: moves.json (data/scripts/unsprawl_moves.py).
+(async () => {
+  const M = await (await fetch("moves.json")).json();
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; };
+  const fmt = x => Math.round(x).toLocaleString("en-US");
+  const thou = x => (Math.round(x / 1000) * 1000).toLocaleString("en-US");
+  const km = x => (x >= 100 ? Math.round(x) : x.toFixed(1));
+  const pc = x => Math.round(x * 100) + "%";
+  const tipAt = (fig, tip, ev, html) => {
+    tip.innerHTML = html; tip.style.display = "block";
+    const r = fig.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    tip.style.left = Math.max(0, Math.min(x + 12, r.width - tip.offsetWidth)) + "px";
+    tip.style.top = Math.max(0, y - tip.offsetHeight - 12) + "px";
+  };
+  const redraw = (box, fn) => { let w = 0; new ResizeObserver(() => { const n = Math.round(box.clientWidth); if (n && n !== w) { w = n; fn(n); } }).observe(box); };
+
+  // ---- the ground: two waffles ----
+  const CL = M.land.classes, K = M.land.km2, I = Object.fromEntries(CL.map((c, i) => [c, i]));
+  const MIL = "repeating-linear-gradient(135deg,var(--ind) 0 2px,var(--hatch) 2px 4px)";
+  const LN = {residential: ["Residential", "var(--res)"], mixed: ["Mixed: homes with shops or places to eat", "var(--mix)"],
+              commercial: ["Shops, food, offices", "var(--com)"], industrial: ["Industrial, port, rail", "var(--ind)"],
+              military: ["Military", MIL], open: ["Open", "var(--open)"], "given back": ["Orchard: given back, dry", "var(--back)"],
+              marsh: ["Marsh: given back, below the 2100 line", "var(--marsh)"]};
+  const SHORT = {residential: "Residential", mixed: "Mixed", commercial: "Shops, food, offices", "given back": "Orchard", marsh: "Marsh"};
+  const LAND = Object.keys(LN);
+  const row = c => K[I[c]].reduce((a, b) => a + b, 0), col = c => K.reduce((a, r) => a + r[I[c]], 0);
+  const T0 = Object.fromEntries(LAND.map(c => [c, row(c)])), T1 = Object.fromEntries(LAND.map(c => [c, col(c)]));
+  const TOT = LAND.reduce((a, c) => a + T0[c], 0);
+  const lr = (vals, n) => { const t = vals.reduce((a, b) => a + b, 0), raw = vals.map(v => v / t * n), f = raw.map(Math.floor);
+    raw.map((r, i) => [r - f[i], i]).sort((a, b) => b[0] - a[0]).slice(0, n - f.reduce((a, b) => a + b, 0)).forEach(([, i]) => f[i]++); return f; };
+  const SAME = ["open", "industrial", "military"], TOP0 = ["residential", "commercial", "mixed"], TOP1 = ["mixed", "residential", "marsh", "given back"];
+  // today's squares by largest remainder; the unchanged ground keeps its count (and its squares) on the right
+  const n0 = Object.fromEntries([...TOP0, ...SAME].map((c, i, a) => [c, lr(a.map(x => T0[x]), 100)[i]]));
+  const left = 100 - SAME.reduce((a, c) => a + n0[c], 0);
+  const n1 = Object.assign(Object.fromEntries(TOP1.map((c, i) => [c, lr(TOP1.map(x => T1[x]), left)[i]])), Object.fromEntries(SAME.map(c => [c, n0[c]])));
+  const built0 = TOP0.reduce((a, c) => a + T0[c], 0), city1 = T1.residential + T1.mixed, back1 = T1["given back"] + T1.marsh;
+  const wafs = document.getElementById("lwafs");
+  const figs = [["today", "Today", `<b>${pc(built0 / TOT)}</b>of the land is homes, shops and offices today`, T0, n0, [...TOP0, ...SAME]],
+                ["after", "Unsprawled", `<b>${pc(city1 / TOT)}</b>is homes and shops unsprawled, and ${pc(back1 / TOT)} is given back`, T1, n1, [...["residential", "mixed", "given back", "marsh"], ...SAME]]];
+  const allSq = [];
+  for (const [id, title, cap, T, n, order] of figs) {
+    const fig = document.createElement("figure");
+    fig.className = "waf";
+    fig.innerHTML = `<figcaption>${cap}</figcaption><div class="g" role="img" aria-label="${title}: ${order.filter(c => T[c] > 0.05).map(c => `${LN[c][0]} ${km(T[c])} km²`).join(", ")}"></div><div class="tip"></div>`;
+    const g = fig.querySelector(".g"), tip = fig.querySelector(".tip");
+    for (const c of order) for (let j = 0; j < n[c]; j++) { const q = document.createElement("i"); q.style.setProperty("--c", LN[c][1]); q.dataset.c = c; if (c === "open") q.className = "open"; g.append(q); allSq.push(q); }
+    g.addEventListener("pointermove", ev => {
+      const t = ev.target.closest("i"); if (!t) return;
+      const c = t.dataset.c;
+      allSq.forEach(q => q.classList.toggle("on", q.dataset.c === c));
+      tipAt(fig, tip, ev, `<b>${LN[c][0]}</b>${title}: ${km(T[c])} km², ${pc(T[c] / TOT)} of the land` + (SAME.includes(c) ? ", the same on both maps" : ""));
+    });
+    g.addEventListener("pointerleave", () => { tip.style.display = "none"; allSq.forEach(q => q.classList.remove("on")); });
+    wafs.append(fig);
+  }
+  document.getElementById("land-key").innerHTML = LAND.map(c => `<span><span class="sw${c === "open" ? " open" : ""}" style="background:${LN[c][1]}"></span>${LN[c][0]}</span>`).join("") +
+    `<span>Under a square: ${["mixed"].map(c => `mixed, ${km(T0[c])} km² today and ${km(T1[c])} unsprawled`).join("")}</span>`;
+  let h = `<thead><tr><th>Ground</th><th>Today, km²</th><th>Share of land</th><th>Unsprawled, km²</th><th>Share of land</th></tr></thead><tbody>`;
+  for (const c of LAND) h += `<tr><td>${LN[c][0]}</td><td>${km(T0[c])}</td><td>${pc(T0[c] / TOT)}</td><td>${km(T1[c])}</td><td>${pc(T1[c] / TOT)}</td></tr>`;
+  h += `<tr class="hi"><td>All land</td><td>${km(TOT)}</td><td>100%</td><td>${km(TOT)}</td><td>100%</td></tr><tr><td>Water, not counted</td><td>${km(row("water"))}</td><td></td><td>${km(col("water"))}</td><td></td></tr></tbody>`;
+  document.getElementById("land-tbl").innerHTML = h;
+
+  // ---- the chord: built ground and what it becomes ----
+  const F = TOP0.map(a => TOP1.map(b => K[I[a]][I[b]]));          // km², today's built ground (rows) to what it becomes
+  const BUILT = F.flat().reduce((a, b) => a + b, 0);
+  const cfig = document.getElementById("chord"), cbox = cfig.querySelector(".cbox"), ctip = cfig.querySelector(".tip");
+  cfig.querySelector("figcaption").innerHTML = `<b>${pc(K[I.residential][I["given back"]] / BUILT)}</b>of today's built ground, ${km(BUILT)} km², is homes that become orchard. Today's ground is on top, what it becomes below.`;
+  let ch = `<thead><tr><th>Built ground today</th><th>Becomes</th><th>km²</th><th>Share of built ground</th></tr></thead><tbody>`;
+  TOP0.forEach((a, i) => TOP1.forEach((b, j) => { if (F[i][j] > 0.05) ch += `<tr><td>${SHORT[a]}</td><td>${SHORT[b]}${a === b ? ", kept" : ""}</td><td>${km(F[i][j])}</td><td>${(F[i][j] / BUILT * 100).toFixed(1)}%</td></tr>`; }));
+  document.getElementById("chord-tbl").innerHTML = ch + `<tr class="hi"><td>All built ground</td><td></td><td>${km(BUILT)}</td><td>100%</td></tr></tbody>`;
+  const drawChord = W => {
+    cbox.innerHTML = "";
+    const wide = W >= 520, H = Math.min(W, 560) * (wide ? 0.92 : 1.04);
+    const mx = wide ? 150 : 16, my = 46, ro = Math.max(60, Math.min((W - 2 * mx) / 2, (H - 2 * my) / 2)), ri = ro - 12;
+    const cx = W / 2, cy = H / 2, gap = 0.035, end = 0.07;
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Chord: today's built ground and what it becomes. ${TOP0.map((a, i) => TOP1.map((b, j) => F[i][j] > 0.05 ? `${SHORT[a]} to ${SHORT[b]} ${km(F[i][j])} km²` : "").filter(Boolean).join(", ")).join("; ")}`}, cbox);
+    const P = (t, r) => [cx + r * Math.sin(t), cy - r * Math.cos(t)];
+    const k = Math.min(Math.PI - 2 * end - gap * (TOP0.length - 1), Math.PI - 2 * end - gap * (TOP1.length - 1)) / BUILT;
+    const v0 = TOP0.map((_, i) => F[i].reduce((a, b) => a + b, 0)), v1 = TOP1.map((_, j) => F.reduce((a, r) => a + r[j], 0));
+    const arcs = [], src = TOP0.map(() => []), dst = TOP1.map(() => []);
+    // today, clockwise across the top
+    let t = -Math.PI / 2 + (Math.PI - (BUILT * k + gap * (TOP0.length - 1))) / 2;
+    TOP0.forEach((a, i) => { arcs.push({c: a, side: 0, t0: t, t1: t + v0[i] * k, v: v0[i]}); let s = t; TOP1.forEach((b, j) => { src[i][j] = [s, s + F[i][j] * k]; s += F[i][j] * k; }); t += v0[i] * k + gap; });
+    // what it becomes, left to right across the bottom (angles fall); within each, today's ground right to left
+    t = 3 * Math.PI / 2 - (Math.PI - (BUILT * k + gap * (TOP1.length - 1))) / 2;
+    TOP1.forEach((b, j) => { const t0 = t - v1[j] * k; arcs.push({c: b, side: 1, t0, t1: t, v: v1[j]}); let s = t0; [...TOP0.keys()].reverse().forEach(i => { dst[j][i] = [s, s + F[i][j] * k]; s += F[i][j] * k; }); t = t0 - gap; });
+    const f2 = p => p.map(x => x.toFixed(1)).join(" ");
+    const ribs = [];
+    TOP0.forEach((a, i) => TOP1.forEach((b, j) => {
+      if (F[i][j] <= 0.05) return;
+      const [a0, a1] = src[i][j], [b0, b1] = dst[j][i];
+      const d = `M${f2(P(a0, ri))}A${ri} ${ri} 0 0 1 ${f2(P(a1, ri))}Q${cx} ${cy} ${f2(P(b0, ri))}A${ri} ${ri} 0 0 1 ${f2(P(b1, ri))}Q${cx} ${cy} ${f2(P(a0, ri))}Z`;
+      const p = el("path", {d, class: "rib", style: `fill:${LN[b][1]};fill-opacity:.82;stroke:var(--panel);stroke-width:1`}, svg);
+      p.dataset.a = a; p.dataset.b = b; p.dataset.v = F[i][j]; ribs.push(p);
+    }));
+    const labels = [[], []];
+    for (const A of arcs) {
+      const large = A.t1 - A.t0 > Math.PI ? 1 : 0;
+      const p = el("path", {d: `M${f2(P(A.t0, ro))}A${ro} ${ro} 0 ${large} 1 ${f2(P(A.t1, ro))}L${f2(P(A.t1, ri + 1))}A${ri + 1} ${ri + 1} 0 ${large} 0 ${f2(P(A.t0, ri + 1))}Z`,
+        class: "arc", style: `fill:${LN[A.c][1]};stroke:var(--panel);stroke-width:1`}, svg);
+      p.dataset.arc = A.side + ":" + A.c;
+      const m = (A.t0 + A.t1) / 2, [x, y] = P(m, ro + 6), sideways = Math.abs(Math.sin(m)) > 0.55;
+      if (!sideways) {
+        const top = A.side === 0, g = el("g", {}, svg);
+        el("text", {x, y: top ? y - 22 : y + 16, "text-anchor": "middle", class: "lab"}, g).textContent = SHORT[A.c];
+        el("text", {x, y: top ? y - 8 : y + 30, "text-anchor": "middle", class: "val"}, g).textContent = `${km(A.v)} km²`;
+      } else if (wide) labels[Math.sin(m) > 0 ? 1 : 0].push({A, x, y, ty: y});
+    }
+    for (const [s, L] of labels.entries()) {     // side labels in two columns, spaced 30 px apart
+      L.sort((a, b) => a.y - b.y);
+      for (let q = 1; q < L.length; q++) L[q].ty = Math.max(L[q].ty, L[q - 1].ty + 30);
+      const over = L.length ? L[L.length - 1].ty - (H - 20) : 0; if (over > 0) L.forEach(o => o.ty -= over);
+      const lx = s ? cx + ro + 26 : cx - ro - 26, anch = s ? "start" : "end";
+      for (const o of L) {
+        el("path", {d: `M${o.x.toFixed(1)} ${o.y.toFixed(1)}L${(lx + (s ? -6 : 6)).toFixed(1)} ${(o.ty - 4).toFixed(1)}`, class: "lead"}, svg);
+        el("text", {x: lx, y: o.ty - 4, "text-anchor": anch, class: "lab"}, svg).textContent = (o.A.c === "commercial" ? "Shops" : SHORT[o.A.c]) + (o.A.side ? ", after" : ", today");
+        el("text", {x: lx, y: o.ty + 10, "text-anchor": anch, class: "val"}, svg).textContent = `${km(o.A.v)} km²`;
+      }
+    }
+    svg.addEventListener("pointermove", ev => {
+      const r = ev.target.closest(".rib"), a = ev.target.closest(".arc");
+      if (r) {
+        svg.classList.add("hov"); ribs.forEach(q => q.classList.toggle("on", q === r));
+        tipAt(cfig, ctip, ev, `<b>${SHORT[r.dataset.a]} → ${SHORT[r.dataset.b]}${r.dataset.a === r.dataset.b ? ", kept" : ""}</b>${km(+r.dataset.v)} km², ${(r.dataset.v / BUILT * 100).toFixed(1)}% of today's built ground`);
+      } else if (a) {
+        const [side, c] = a.dataset.arc.split(":");
+        svg.classList.add("hov"); ribs.forEach(q => q.classList.toggle("on", side === "0" ? q.dataset.a === c : q.dataset.b === c));
+        const v = side === "0" ? v0[TOP0.indexOf(c)] : v1[TOP1.indexOf(c)];
+        tipAt(cfig, ctip, ev, `<b>${SHORT[c]}, ${side === "0" ? "today" : "unsprawled"}</b>${km(v)} km² of the built ground${side === "0" ? "" : " becomes this"}`);
+      } else { svg.classList.remove("hov"); ctip.style.display = "none"; }
+    });
+    svg.addEventListener("pointerleave", () => { svg.classList.remove("hov"); ctip.style.display = "none"; });
+  };
+  redraw(cbox, drawChord);
+
+  // parking, Norfolk only
+  const pk = M.parking_norfolk, by = (L, cs) => cs.reduce((a, c) => a + pk[L].by.reduce((s, r) => s + r[I[c]], 0), 0);
+  const lotsBack = by("parking", ["given back", "marsh"]), lotsCity = by("parking", ["residential", "mixed"]), lotsWork = by("parking", ["industrial", "military"]);
+  document.getElementById("parking").innerHTML = `<b>Parking isn't on these maps.</b> No home in the model comes with a parking space, and neither map counts the lots. In Norfolk, whose base map draws every one, there are ${km(pk.parking.km2)} km² of parking lots and ${km(pk.driveways.km2)} km² of driveways. ${km(lotsBack)} km² of the lots goes back as orchard and marsh, and ${km(by("driveways", ["given back", "marsh"]))} km² of the driveways, with the houses they served. ${km(lotsCity)} km² of lots is on squares of the new city. More than half, ${km(lotsWork)} km², is on industrial ground and the bases, which the model leaves alone. Curb parking isn't counted.`;
+
+  // ---- the Sankey: who moves where ----
+  const C = M.cities, n = C.length, FL = M.flow, ST = M.stays, P0 = M.people_today, P1 = M.people_after, MED = M.link_median_km;
+  const live = [...C.keys()].filter(i => P0[i] || P1[i]);
+  const band = d => d < 3 ? 1 : d < 10 ? 2 : d < 20 ? 3 : 4;
+  const BANDS = [[1, "under 3 km"], [2, "3 to 10 km"], [3, "10 to 20 km"], [4, "20 km or more"]];
+  const movers = M.movers, inCity = M.same_city;
+  document.getElementById("moves-figs").innerHTML = [
+    [thou(movers), `move, ${pc(movers / (movers + M.stayers))} of the people who don't live on a base`],
+    [`${M.median_km} km`, `the median move; ${pc(M.bands_km[0].people / movers)} are under a kilometre, ${pc(M.bands_km[3].people / movers)} over ten`],
+    [thou(M.cross_harbour), "cross the harbour from the Peninsula"],
+    [`+${thou(P1[C.indexOf("Virginia Beach")] - P0[C.indexOf("Virginia Beach")])}`, "Virginia Beach; none of its own leave it"]].map(([b, s]) => `<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join("");
+  document.getElementById("moves-key").innerHTML = `<span class="lab">Median move</span>` + BANDS.map(([b, l]) => `<span><span class="sw d${b}"></span>${l}</span>`).join("") + `<span><span class="sw stay"></span>Stay where they live</span>`;
+  const fs = M.frame_share, share = c => fs[c] ? pc(fs[c].share) : "";
+  document.getElementById("moves-note").innerHTML = `Only the part of each city inside the frame is counted: all of Norfolk and Portsmouth, ${share("Virginia Beach")} of Virginia Beach's residents, ${share("Hampton")} of Hampton's, ${share("Chesapeake")} of Chesapeake's, and under a quarter of Newport News's and Suffolk's. City lines are approximate: each 100 m square takes the city of the nearest census point. Distances are straight lines, except across the harbour, which goes by the Hampton Roads Bridge-Tunnel or the Monitor-Merrimac, whichever is shorter. The ${fmt(M.military)} people who live on the bases stay where they are and aren't drawn. Where two arrangements move people the same distance, the solver picks one, so how the Peninsula's movers split between Norfolk and Virginia Beach isn't fixed.`;
+  let mt = `<thead><tr><th>From, today</th><th>To, unsprawled</th><th>People</th><th>Median move, km</th></tr></thead><tbody>`;
+  for (const i of live) {
+    if (ST[i]) mt += `<tr><td>${C[i]}</td><td>stay where they live</td><td>${fmt(ST[i])}</td><td>0</td></tr>`;
+    for (const j of live) if (FL[i][j]) mt += `<tr><td>${C[i]}</td><td>${C[j]}</td><td>${fmt(FL[i][j])}</td><td>${MED[`${i},${j}`] ?? ""}</td></tr>`;
+  }
+  document.getElementById("moves-tbl").innerHTML = mt + `<tr class="hi"><td>Everyone</td><td></td><td>${fmt(movers + M.stayers)}</td><td>${M.median_km} (movers)</td></tr></tbody>`;
+  const sfig = document.getElementById("sankey"), sbox = sfig.querySelector(".sbox"), stip = sfig.querySelector(".tip");
+  const drawSankey = W => {
+    sbox.innerHTML = "";
+    const narrow = W < 640, H = narrow ? 580 : 620, LW = narrow ? 96 : 150, NW = 12, pad = 30, gp = narrow ? 12 : 16;
+    const x0 = LW, x1 = W - LW - NW, tot = Math.max(P0.reduce((a, b) => a + b, 0), P1.reduce((a, b) => a + b, 0));
+    const sc = (H - pad - 10 - gp * (live.length - 1)) / tot;
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Sankey: today's city on the left, unsprawled city on the right; the table below has every flow"}, sbox);
+    const defs = el("defs", {}, svg), pat = el("pattern", {id: "sk-stay", patternUnits: "userSpaceOnUse", width: 6, height: 6, patternTransform: "rotate(45)"}, defs);
+    el("rect", {width: 6, height: 6, style: "fill:var(--cf0);fill-opacity:.25"}, pat); el("rect", {width: 2.5, height: 6, style: "fill:var(--cf0)"}, pat);
+    const y0 = {}, y1 = {}; let y = pad;
+    for (const i of live) { y0[i] = y; y += P0[i] * sc + gp; }
+    y = pad; for (const j of live) { y1[j] = y; y += P1[j] * sc + gp; }
+    const o0 = {...y0}, o1 = {...y1}, links = [];
+    const order = i => live.flatMap(j => j === i ? [["stay", j], ["move", j]] : [["move", j]]);
+    // place each band: at its source in the order of the targets, at its target in the order of the sources
+    const bands = [];
+    for (const i of live) for (const [kind, j] of order(i)) { const v = kind === "stay" ? ST[i] : FL[i][j]; if (v > 0) bands.push({i, j, kind, v}); }
+    for (const b of bands) { b.s = o0[b.i]; o0[b.i] += b.v * sc; }
+    for (const j of live) for (const i of live) for (const kind of (i === j ? ["stay", "move"] : ["move"])) { const b = bands.find(q => q.i === i && q.j === j && q.kind === kind); if (b) { b.t = o1[j]; o1[j] += b.v * sc; } }
+    const xm = (x0 + NW + x1) / 2;
+    for (const b of bands) {
+      const w = Math.max(1, b.v * sc), sx = x0 + NW, tx = x1;
+      const d = `M${sx} ${b.s.toFixed(1)}C${xm} ${b.s.toFixed(1)} ${xm} ${b.t.toFixed(1)} ${tx} ${b.t.toFixed(1)}L${tx} ${(b.t + w).toFixed(1)}C${xm} ${(b.t + w).toFixed(1)} ${xm} ${(b.s + w).toFixed(1)} ${sx} ${(b.s + w).toFixed(1)}Z`;
+      const med = b.kind === "stay" ? 0 : MED[`${b.i},${b.j}`];
+      const p = el("path", {d, class: "lk", style: b.kind === "stay" ? "fill:url(#sk-stay)" : `fill:var(--d${band(med)});fill-opacity:.88`}, svg);
+      Object.assign(p.dataset, {i: b.i, j: b.j, kind: b.kind, v: b.v, med}); links.push(p);
+    }
+    const nodes = [];
+    const lab = (side, list, ys, vals) => {
+      const L = list.map(i => ({i, y: ys[i] + vals[i] * sc / 2})).map(o => ({...o, ty: o.y}));
+      for (let q = 1; q < L.length; q++) L[q].ty = Math.max(L[q].ty, L[q - 1].ty + 30);
+      const over = L[L.length - 1].ty - (H - 14); if (over > 0) for (let q = L.length - 1; q >= 0; q--) { L[q].ty -= over; if (q && L[q - 1].ty > L[q].ty - 30) L[q - 1].ty = L[q].ty - 30; else break; }
+      for (const o of L) {
+        const nx = side ? x1 : x0, r = el("rect", {x: nx, y: ys[o.i], width: NW, height: Math.max(vals[o.i] * sc, 1.5), rx: 2, style: "fill:var(--ink)", class: "nd"}, svg);
+        r.dataset.side = side; r.dataset.i = o.i; nodes.push(r);
+        const tx = side ? x1 + NW + 8 : x0 - 8, anch = side ? "start" : "end";
+        if (Math.abs(o.ty - o.y) > 3) el("path", {d: `M${side ? x1 + NW + 2 : x0 - 2} ${o.y.toFixed(1)}L${tx + (side ? -3 : 3)} ${(o.ty - 4).toFixed(1)}`, class: "lead"}, svg);
+        el("text", {x: tx, y: o.ty - 3, "text-anchor": anch, class: "lab"}, svg).textContent = C[o.i];
+        el("text", {x: tx, y: o.ty + 11, "text-anchor": anch, class: "val"}, svg).textContent = vals[o.i] ? fmt(vals[o.i]) : "none";
+      }
+    };
+    lab(0, live, y0, P0); lab(1, live, y1, P1);
+    el("text", {x: x0, y: 14, class: "lab"}, svg).textContent = "Today";
+    el("text", {x: x1 + NW, y: 14, "text-anchor": "end", class: "lab"}, svg).textContent = "Unsprawled";
+    svg.addEventListener("pointermove", ev => {
+      const p = ev.target.closest(".lk"), nd = ev.target.closest(".nd");
+      if (p) {
+        svg.classList.add("hov"); links.forEach(q => q.classList.toggle("on", q === p));
+        const i = +p.dataset.i, j = +p.dataset.j;
+        tipAt(sfig, stip, ev, p.dataset.kind === "stay" ? `<b>${C[i]}</b>${fmt(+p.dataset.v)} stay where they live` :
+          `<b>${C[i]} → ${C[j]}</b>${fmt(+p.dataset.v)} move${i === j ? " within the city" : ""}; the median move is ${p.dataset.med} km`);
+      } else if (nd) {
+        const s = +nd.dataset.side, i = +nd.dataset.i;
+        svg.classList.add("hov"); links.forEach(q => q.classList.toggle("on", +(s ? q.dataset.j : q.dataset.i) === i));
+        const stay = ST[i], out = live.reduce((a, j) => a + FL[i][j], 0), inn = live.reduce((a, k2) => a + FL[k2][i], 0);
+        tipAt(sfig, stip, ev, s ? `<b>${C[i]}, unsprawled</b>${fmt(P1[i])} people: ${fmt(stay)} who stayed, ${fmt(inn)} who arrive, ${fmt(FL[i][i])} of them from elsewhere in ${C[i]}` :
+          `<b>${C[i]}, today</b>${fmt(P0[i])} people, not counting the bases: ${fmt(stay)} stay, ${fmt(out)} move`);
+      } else { svg.classList.remove("hov"); stip.style.display = "none"; }
+    });
+    svg.addEventListener("pointerleave", () => { svg.classList.remove("hov"); stip.style.display = "none"; });
+  };
+  redraw(sbox, drawSankey);
+})();
+</script>
+<script>
+// Ten floors against four: the model's stats (unsprawl.json), the needs (needs.json) and the moves (moves.json).
+(async () => {
+  const [U, N, M] = await Promise.all(["unsprawl.json", "needs.json", "moves.json"].map(f => fetch(f).then(r => r.json())));
+  const s = U.stats, t = s.ten_floors, St = N.states, T = s.today, A = s.unsprawled, X = t.unsprawled;
+  const fmt = (n, d = 0) => n.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+  const pct = x => fmt(100 * x, 1) + "%", na = `<span title="not measured for this column">–</span>`;
+  const row = (lab, a, b, c, cls = "") => `<tr class="${cls}"><td>${lab}</td><td${a === na ? ' class="na"' : ""}>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  const g = lab => `<tr class="g"><td colspan="4">${lab}</td></tr>`;
+  const daily = k => St[k].cats.met + St[k].cats.travel;
+  let h = `<thead><tr><th></th><th>Today</th><th>Four floors</th><th>Ten floors</th></tr></thead><tbody>`;
+  h += g("The ground");
+  h += row("Residents per lived square (100 m)", na, fmt(s.floors_k), fmt(t.floors_k));
+  h += row("Residents per km² of lived-in ground", "1,995", fmt(Math.round(s.movers / s.lived_km2_after)), fmt(Math.round(t.movers / t.lived_km2_after)), "hi");
+  h += row("Lived-in ground (km²)", fmt(s.lived_km2_today, 1), fmt(s.lived_km2_after, 1), fmt(t.lived_km2_after, 1));
+  h += row("Built ground given back (km²)", na, fmt(s.given_back_km2, 1), fmt(t.given_back_km2, 1), "hi");
+  h += row("Within half a mile of country at least 700 m across", pct(s.country.today), pct(s.country.unsprawled), pct(t.country.unsprawled));
+  h += row("… of country a mile across", pct(s.country.today_mile), pct(s.country.unsprawled_mile), pct(t.country.unsprawled_mile));
+  h += row("A park or the country within ten minutes' walk", pct(St.today.need.park), pct(St.unsprawled.need.park), pct(St.ten.need.park));
+  h += g("Around the average resident");
+  h += row("Neighbours within 400 m", fmt(T.today_service.neighbours_400m), fmt(A.today_service.neighbours_400m), fmt(X.today_service.neighbours_400m), "hi");
+  h += row("Jobs within 3 km", fmt(T.today_service.jobs_3km), fmt(A.today_service.jobs_3km), fmt(X.today_service.jobs_3km));
+  h += row("Nearest food shop, median, shops following people (m)", fmt(T.shops_follow.food_median_m), fmt(A.shops_follow.food_median_m), fmt(X.shops_follow.food_median_m));
+  h += g("Every need within reach without a car");
+  h += row("Today's buses", pct(St.today.all), pct(St.unsprawled.all), pct(St.ten.all), "hi");
+  h += row("Every route every 15 minutes", pct(St.today15.all), pct(St.unsprawled15.all), pct(St.ten15.all), "hi");
+  h += row("… every need but the trip out of town, every 15 minutes", pct(daily("today15")), pct(daily("unsprawled15")), pct(daily("ten15")));
+  h += row("Jobs within 45 minutes, median, today's buses", fmt(St.today.jobs45_median), fmt(St.unsprawled.jobs45_median), fmt(St.ten.jobs45_median));
+  h += g("Within 500 m of a frequent stop and a food shop");
+  h += row("Today's buses and shops", pct(T.today_service.both), pct(A.today_service.both), pct(X.today_service.both));
+  h += row("Every route every 15 minutes", pct(T.every_route_frequent.both), pct(A.every_route_frequent.both), pct(X.every_route_frequent.both));
+  h += row("Every route frequent and shops following people", pct(T.both.both), pct(A.both.both), pct(X.both.both));
+  h += g("Service and moves");
+  h += row("Within 500 m of any stop with morning service", pct(T.today_service.any_stop), pct(A.today_service.any_stop), pct(X.today_service.any_stop));
+  h += row("HRT route-km within 500 m of residents", fmt(s.route_km_in_reach.today), fmt(s.route_km_in_reach.unsprawled), fmt(t.route_km_in_reach));
+  h += row("Residents already on the new city's squares", na, pct(s.residents_already_in_new_city), pct(t.residents_already_in_new_city));
+  h += row("People who move", na, fmt(M.movers), fmt(M.ten.movers));
+  h += row("Median move (km, straight line)", na, fmt(M.median_km, 1), fmt(M.ten.median_km, 1));
+  h += row("Nine in ten move less than (km)", na, fmt(M.p90_km, 1), fmt(M.ten.p90_km, 1));
+  h += row("Cross the harbour", na, fmt(M.cross_harbour), fmt(M.ten.cross_harbour));
+  document.querySelector("#ten-tbl").innerHTML = h + "</tbody>";
+})();
+</script>
+<script>
+// Norfolk, surface by surface: an alluvial of the City's own surfaces into what Unsprawled makes of them (ledger.json,
+// data/scripts/unsprawl_ledger.py). One unit throughout: square miles of ground.
+(async () => {
+  const L = await (await fetch("ledger.json")).json();
+  const $ = q => document.querySelector(q), MI = L.sq_mi;
+  const fmt = (n, d = 0) => n.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+  const mi = km => fmt(km / MI, km / MI < 10 ? 1 : 0);
+  const K = L.km2, I = Object.fromEntries(L.surfaces.map((k, i) => [k, i])), A = Object.fromEntries(L.after.map((k, i) => [k, i]));
+  const row = k => K[I[k]], sum = a => a.reduce((t, x) => t + x, 0);
+  // left: today's surfaces (industry and unmatched roofs folded together); right: what each becomes
+  const LEFT = [["homes", "Roofs: homes", "Home roofs", ["homes"]], ["work", "Roofs: businesses", "Shop roofs", ["work"]],
+    ["civic", "Roofs: schools, churches", "Civic roofs", ["civic"]], ["other", "Roofs: industry, other", "Other roofs", ["industry", "other"]],
+    ["road", "Roads, curb to curb", "Roads", ["road"]], ["parking", "Parking lots", "Parking", ["parking"]],
+    ["driveway", "Driveways", "Driveways", ["driveway"]], ["sidewalk", "Sidewalks", "Sidewalks", ["sidewalk"]],
+    ["unpaved", "Unpaved: yards, parks, woods", "Unpaved", ["unpaved"]]];
+  const RIGHT = [["orchard", "Orchard", "back"], ["marsh", "Marsh", "marsh"], ["blocks", "New city: blocks", "res"],
+    ["streets", "New city: streets", "street"], ["unchanged", "Unchanged: industry, port, bases, open land", "same"]];
+  const RS = {unchanged: "Unchanged"};
+  const V = LEFT.map(([, , , ks]) => RIGHT.map(([r]) => sum(ks.map(k => row(k)[A[r]]))));
+  const lt = V.map(sum), rt = RIGHT.map((_, j) => sum(V.map(r => r[j]))), tot = sum(lt);
+  const paved = ["road", "parking", "driveway", "sidewalk"], back = k => row(k)[A.orchard] + row(k)[A.marsh];
+  const pavedBack = sum(paved.map(back)), C = L.counts, cb = k => C[k][A.orchard] + C[k][A.marsh];
+  const jobsBack = L.jobs_on_squares.orchard + L.jobs_on_squares.marsh;
+
+  $("#ledger-figs").innerHTML = [
+    [`${mi(pavedBack)} sq mi`, `of pavement go back to orchard and marsh: ${mi(back("road"))} of road, ${mi(back("parking"))} of parking, ${mi(back("driveway"))} of driveway and ${mi(back("sidewalk"))} of sidewalk, of the ${fmt(L.paved_km2 / MI, 1)} square miles Norfolk has paved.`],
+    [`${fmt(Math.round(cb("houses") / 100) * 100)} houses`, `stand on ground given back. ${fmt(Math.round(C.houses[A.blocks] / 100) * 100)} stand on the new city's ground.`],
+    [`${fmt(C.parking_lots[A.blocks])} parking lots`, `stand on the new city's ground, ${fmt(row("parking")[A.blocks] / MI * 640)} acres: building sites for its homes and shops.`],
+    [`${fmt(Math.round(jobsBack / 100) * 100)} jobs`, `on ground given back move into the new city, among them those of ${fmt(cb("shops"))} shops and restaurants and ${fmt(cb("offices"))} offices.`],
+  ].map(([b, t]) => `<div class="fig1"><b>${b}</b><span>${t}</span></div>`).join("");
+
+  const fig = $("#ledger-fig"), box = fig.querySelector(".lbox"), tip = fig.querySelector(".tip");
+  function draw() {
+    const W = box.clientWidth || 800, narrow = W < 620;
+    const lw = narrow ? 112 : 228, rw = narrow ? 86 : 214, nw = 12, gap = narrow ? 5 : 7, Hh = narrow ? 470 : 540;
+    const kpx = (Hh - gap * (LEFT.length - 1)) / tot;
+    const x0 = lw, x1 = W - rw - nw;
+    let y = 0;
+    const ln = lt.map(v => { const n = {y, h: v * kpx}; y += v * kpx + gap; return n; });
+    const rgap = (Hh - tot * kpx) / (RIGHT.length - 1);
+    y = 0;
+    const rn = rt.map(v => { const n = {y, h: v * kpx}; y += v * kpx + rgap; return n; });
+    const lo = ln.map(n => n.y), ro = rn.map(n => n.y);
+    let paths = "";
+    LEFT.forEach((l, i) => RIGHT.forEach((r, j) => {
+      const v = V[i][j]; if (v < 0.005) return;
+      const h = v * kpx, ya = lo[i], yb = ro[j]; lo[i] += h; ro[j] += h;
+      const xa = x0 + nw, xb = x1, xm = (xa + xb) / 2;
+      paths += `<path class="lk" data-i="${i}" data-j="${j}" fill="var(--${r[2]})" fill-opacity=".72" d="M${xa},${ya}C${xm},${ya} ${xm},${yb} ${xb},${yb}L${xb},${yb + h}C${xm},${yb + h} ${xm},${ya + h} ${xa},${ya + h}Z"/>`;
+    }));
+    // labels, pushed apart where nodes are thin
+    const place = (ns, min) => { const c = ns.map(n => n.y + n.h / 2); for (let k = 1; k < c.length; k++) c[k] = Math.max(c[k], c[k - 1] + min); return c; };
+    const lc = place(ln, narrow ? 15 : 17), rc = place(rn, narrow ? 28 : 32);
+    let labs = "";
+    LEFT.forEach((l, i) => {
+      labs += `<rect x="${x0}" y="${ln[i].y}" width="${nw}" height="${Math.max(1, ln[i].h)}" fill="var(--ink)" opacity=".75"/>`;
+      labs += `<text class="lab" x="${x0 - 8}" y="${lc[i] + 4}" text-anchor="end">${narrow ? l[2] : l[1]} <tspan class="val">${mi(lt[i])}</tspan></text>`;
+    });
+    RIGHT.forEach((r, j) => {
+      labs += `<rect x="${x1}" y="${rn[j].y}" width="${nw}" height="${Math.max(1, rn[j].h)}" fill="var(--${r[2]})"/>`;
+      const name = narrow ? (RS[r[0]] || r[1].replace("New city: ", "City ")) : r[1];
+      const words = name.split(": ");
+      labs += `<text class="lab" x="${x1 + nw + 8}" y="${rc[j] - 2}">${words.length > 1 && !narrow ? words[0] + ":" : name}</text>`;
+      labs += `<text class="val" x="${x1 + nw + 8}" y="${rc[j] + 13}">${words.length > 1 && !narrow ? words[1] + " · " : ""}${mi(rt[j])} sq mi</text>`;
+    });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh + 4}" role="img" aria-label="Norfolk's ground today, by surface, and what Unsprawled makes of it, in square miles. ${LEFT.map((l, i) => `${l[1]} ${mi(lt[i])}`).join(", ")}. Becomes: ${RIGHT.map((r, j) => `${r[1]} ${mi(rt[j])}`).join(", ")}.">${paths}${labs}</svg>`;
+    const svg = box.querySelector("svg");
+    svg.querySelectorAll(".lk").forEach(p => {
+      p.addEventListener("pointermove", ev => {
+        const i = +p.dataset.i, j = +p.dataset.j, v = V[i][j];
+        svg.classList.add("hov"); svg.querySelectorAll(".lk.on").forEach(q => q.classList.remove("on")); p.classList.add("on");
+        tip.innerHTML = `<b>${LEFT[i][1]} → ${RIGHT[j][1]}</b>${mi(v)} sq mi (${fmt(v, 2)} km²), ${fmt(100 * v / lt[i])}% of the ${LEFT[i][1].toLowerCase()}`;
+        tip.style.display = "block";
+        const r = fig.getBoundingClientRect();
+        tip.style.left = Math.max(0, Math.min(ev.clientX - r.left + 12, r.width - tip.offsetWidth - 4)) + "px";
+        tip.style.top = (ev.clientY - r.top + 14) + "px";
+      });
+      p.addEventListener("pointerleave", () => { svg.classList.remove("hov"); p.classList.remove("on"); tip.style.display = "none"; });
+    });
+  }
+  new ResizeObserver(draw).observe(box);
+  $("#ledger-key").innerHTML = `<span class="grp">${RIGHT.map(r => `<span><i class="sw ${r[2]}"></i>${r[1]}</span>`).join("")}</span>`;
+  $("#ledger-note").innerHTML = `Norfolk here is the ${fmt(L.squares)} squares of the frame nearest a Norfolk census point, water left out: ${mi(L.land_km2)} sq mi. The City's layers: building footprints, road pavement, parking lots, driveways and sidewalk areas; where they overlap, a building counts first, then road, parking, driveway, sidewalk. A roof takes the assessor's use for the parcel under its centre. The model doesn't draw buildings, so this says what the new city stands on, not which buildings it keeps. Counts are properties, by the assessor's use at the parcel's centre; "houses" are single-family homes, attached or not, and buildings of two to four homes. Also on ground given back: ${fmt(cb("worship"))} of Norfolk's places of worship.`;
+  let h = `<thead><tr><th>Today</th>${RIGHT.map(r => `<th>${r[1]}</th>`).join("")}<th>All</th></tr></thead><tbody>`;
+  LEFT.forEach((l, i) => { h += `<tr><td>${l[1]}</td>${V[i].map(v => `<td>${fmt(v / MI, 2)}</td>`).join("")}<td>${fmt(lt[i] / MI, 2)}</td></tr>`; });
+  h += `<tr class="hi"><td>All (square miles)</td>${rt.map(v => `<td>${fmt(v / MI, 2)}</td>`).join("")}<td>${fmt(tot / MI, 2)}</td></tr>`;
+  h += `<tr class="g"><td colspan="${RIGHT.length + 2}">Counts</td></tr>`;
+  const cr = (lab, k) => `<tr><td>${lab}</td>${RIGHT.map(r => `<td>${r[0] === "streets" ? "" : fmt(C[k][A[r[0]]])}</td>`).join("")}<td>${fmt(sum(C[k]))}</td></tr>`;
+  h += cr("Houses", "houses") + cr("Shops and restaurants", "shops") + cr("Offices", "offices") + cr("Places of worship", "worship") + cr("Parking lots", "parking_lots");
+  h += `<tr><td>Jobs (LODES 2024)</td>${RIGHT.map(r => `<td>${r[0] === "streets" ? "" : fmt(L.jobs_on_squares[r[0]])}</td>`).join("")}<td>${fmt(sum(Object.values(L.jobs_on_squares)))}</td></tr>`;
+  $("#ledger-tbl").innerHTML = h + "</tbody>";
+})();
+</script>
+<script>
+// Norfolk's ground, kind by kind: the ledger's square miles (ledger.json "km2", data/scripts/unsprawl_ledger.py) on two
+// plates, today above and Unsprawled below. Each kind of ground is a square on each plate, its area in proportion to
+// the square miles, both centred on the same spot, and a volume joins the four corners of the square today to the four
+// corners of the square Unsprawled: it flares where that ground grows and narrows where it shrinks.
+(async () => {
+  const L = await (await fetch("ledger.json")).json();
+  const $ = q => document.querySelector(q), MI = L.sq_mi;
+  const fmt = (n, d = 0) => n.toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d});
+  const SI = Object.fromEntries(L.surfaces.map((k, i) => [k, i])), AI = Object.fromEntries(L.after.map((k, j) => [k, j]));
+  const sq = (s, a) => (s === "*" ? L.surfaces : [s]).reduce((t, k) => t + L.km2[SI[k]][AI[a]], 0) / MI;
+  const SURF = {unpaved: "yards, parks, woods", sidewalk: "sidewalks", driveway: "driveways", parking: "parking lots", road: "roads",
+    homes: "house roofs", work: "shop and office roofs", industry: "industry roofs", civic: "school and church roofs", other: "other roofs"};
+  const AFT = {orchard: "orchard", marsh: "marsh", blocks: "new city blocks", streets: "new city streets"};
+  // green space split by who owns it (the ledger's unpaved_public_km2); the orchard is counted as public, since the model
+  // gives that ground back without saying to whom
+  const pub = a => L.unpaved_public_km2[AI[a]] / MI, fed = a => L.unpaved_federal_km2[AI[a]] / MI, prv = a => sq("unpaved", a) - pub(a);
+  const all = f => L.after.reduce((t, a) => t + f(a), 0);
+  // land a person: square miles to acres over the model's residents on Norfolk's squares (ledger.json "people")
+  const PEOPLE0 = L.people.today, PEOPLE1 = L.people.after;
+  const small = v => v >= 0.05 ? fmt(v, 1) : v ? "<0.1" : "0";
+  // acres per 1,000 residents, the unit park standards use
+  const acs = (v, n) => { const x = v * 640 / n * 1000; return !x ? "0" : x < 0.1 ? "<0.1" : x < 10 ? fmt(x, 1) : fmt(x, 0); };
+  // building ground split by use (the ledger's roofs_by_use_km2: roofs by the assessor's use of their parcel) and the new
+  // city's blocks by the model's class for the square (blocks_by_class_km2: homes, or homes with shops)
+  const use = (u, a) => L.roofs_by_use_km2[u][AI[a]] / MI, blk = c => L.blocks_by_class_km2[c] / MI;
+  const goes = u => {
+    const g = [["new city blocks", use(u, "blocks")], ["orchard", use(u, "orchard")], ["marsh", use(u, "marsh")]].filter(([, v]) => v >= 0.05).sort((p, q) => q[1] - p[1]);
+    return (g.length ? `Goes to ${g.map(([a, v]) => `${a} ${fmt(v, 1)}`).join(", ")}; ` : "") + (use(u, "unchanged") < 0.005 ? "none stays" : `${fmt(use(u, "unchanged"), 2)} stays, on ground the model doesn't change`);
+  };
+  const B = (k, u, name, short, col, lot, extra, plus = 0, why = "") => ({k, name, short, t: all(a => use(u, a)), a: use(u, "unchanged") + plus, col, lot,
+    more: () => `${why}${goes(u)}${extra ? `. ${extra}` : ""}`});
+  // the kinds of ground, left to right on both plates: what each is today (surfaces) and Unsprawled ([surface, class])
+  const own = ss => ss.map(s => [s, "unchanged"]);
+  const CATS = [
+    {k: "public", name: "Green space, public", short: "Public green", t: all(pub), a: pub("unchanged") + sq("*", "orchard") + sq("*", "marsh"), marsh: sq("*", "marsh"), col: "var(--back)",
+      lot: (side, r, n2, c) => side === "t" ? "park" : r < Math.round(n2 * c.marsh / c.a) ? "marsh" : "orchard",
+      more: () => `Today parks, schools, cemeteries and the green of the right of way; ${fmt(all(fed), 1)} is federal, mostly the bases, closed to the public. Of today's, ${fmt(pub("unchanged"), 1)} stays as it is, ${fmt(pub("orchard"), 1)} becomes orchard, ${fmt(pub("marsh"), 1)} marsh and ${fmt(pub("blocks"), 1)} new city. Unsprawled's is what stays plus all the orchard, ${fmt(sq("*", "orchard"), 1)}, and all the marsh, ${fmt(sq("*", "marsh"), 1)} (drawn at the front of its square), counted as public: the model gives that ground back without saying to whom`},
+    {k: "private", name: "Green space, private", short: "Private green", t: all(prv), a: prv("unchanged"), col: "light-dark(#7f8c5f,#a3b57f)", lot: "unpaved",
+      more: () => `Yards, church grounds, HOA land and other private ground. Goes to orchard ${fmt(prv("orchard"), 1)}, marsh ${fmt(prv("marsh"), 1)}, new city blocks ${fmt(prv("blocks"), 1)}; ${fmt(prv("unchanged"), 1)} stays, on ground the model doesn't change`},
+    B("single", "single", "Single family", "Single family", "var(--roof)", "homes", "", 0, "Detached and attached houses. "),
+    B("other", "other_res", "Other residential", "Other residential", "var(--res)", {t: "apts", a: "homes4"},
+      `Unsprawled adds the new city's blocks of homes, ${fmt(blk("homes"), 1)}: whole blocks, courtyards included, since the model draws no buildings`,
+      blk("homes"), "Today two to four units, condominiums, apartments, public and military housing. "),
+    B("mixed", "mixed", "Mixed use", "Mixed use", "var(--mix)", "blocks",
+      `Unsprawled adds the new city's blocks of homes with shops, ${fmt(blk("mixed"), 1)}: whole blocks, courtyards included`,
+      blk("mixed"), "Today the assessor's shops with apartments over, under 0.1. "),
+    B("commercial", "commercial", "Commercial", "Commercial", "var(--com)", "work", "", 0, "Shops, offices, hotels, warehouses and other commercial uses. "),
+    B("civic", "civic_industry", "Civic and industry", "Civic, industry", "var(--ind)", ["civic", "industry"], "", 0,
+      "Industry, the bases, government, schools, churches, and buildings in no parcel. "),
+    {k: "roads", name: "Roads and streets", short: "Roads", today: ["road"], after: [["road", "unchanged"], ["*", "streets"]], col: "light-dark(#5a5f66,#a7aeb6)", lot: "road"},
+    {k: "parking", name: "Parking lots", short: "Parking", today: ["parking"], after: own(["parking"]), col: "light-dark(#80858c,#c7ccd2)", lot: "parking"},
+    {k: "walks", name: "Sidewalks and driveways", short: "Walks, drives", today: ["sidewalk", "driveway"], after: own(["sidewalk", "driveway"]),
+      col: "light-dark(#a19d95,#e2ddd4)", lot: ["sidewalk", "driveway"]},
+  ];
+  const total = L.surfaces.reduce((t, s) => t + L.after.reduce((u, a) => u + sq(s, a), 0), 0);
+  CATS.forEach(c => {
+    if (c.today) { c.t = c.today.reduce((t, s) => t + L.after.reduce((u, a) => u + sq(s, a), 0), 0); c.a = c.after.reduce((t, [s, a]) => t + sq(s, a), 0); }
+  });
+  // a square's side goes with the root of its area; the largest is six units. Each kind has a slot as wide as its larger square.
+  const K = 6 / Math.sqrt(Math.max(...CATS.flatMap(c => [c.t, c.a]))), G = 0.55, DP = 6, YC = DP / 2;
+  let x = 0;
+  CATS.forEach(c => { c.st = K * Math.sqrt(c.t); c.sb = K * Math.sqrt(c.a); const w = Math.max(c.st, c.sb); c.xc = x + w / 2; x += w + G; });
+  const TW = x - G;
+
+  const fig = $("#iso"), box = fig.querySelector(".ibox"), tip = fig.querySelector(".tip");
+  const mix = (c, k, w = "#000") => k ? `color-mix(in oklab, ${c}, ${w} ${k}%)` : c;
+  // the view: turned 16° from square-on, looking down at 36°
+  const AZ = 16 * Math.PI / 180, EL = 36 * Math.PI / 180;
+  const ca = Math.cos(AZ), sa = Math.sin(AZ), ce = Math.cos(EL), se = Math.sin(EL);
+  const TOV = [sa * ce, -ca * ce, se];                                   // toward the viewer
+  const LIT = (v => v.map(x => x / Math.hypot(...v)))([-0.45, -0.5, 0.74]); // light from the upper left, in front
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const depth = (x, y) => -x * sa + y * ca;                               // larger is further away
+  const normal = p => { const n = [0, 0, 0];
+    p.forEach((a, i) => { const b = p[(i + 1) % p.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); });
+    const l = Math.hypot(...n); return l < 1e-9 ? null : n.map(v => v / l); };
+  const H = 8, HT = H - 0.3;                                              // today's plate stands H above Unsprawled's
+
+  function draw() {
+    const W = box.clientWidth || 900, narrow = W < 620;
+    const u = Math.min((W - (narrow ? 10 : 100)) / (TW * ca + DP * sa + 1), 31);
+    const ext = [1e9, 1e9, -1e9, -1e9];
+    let Z0 = 0, CX = 0, CY = 0, SC = 1;                                   // lift, and a lot drawn smaller or larger
+    const P = (x, y, z) => { const X = CX + (x - CX) * SC, Y = CY + (y - CY) * SC, p = [(X * ca + Y * sa) * u, (-depth(X, Y) * se - (z * SC + Z0) * ce) * u];
+      ext[0] = Math.min(ext[0], p[0]); ext[1] = Math.min(ext[1], p[1]); ext[2] = Math.max(ext[2], p[0]); ext[3] = Math.max(ext[3], p[1]); return p; };
+    const f1 = v => v.toFixed(1), pts = a => a.map(p => f1(p[0]) + "," + f1(p[1])).join(" ");
+    const pg = (a, fill, extra = "") => `<polygon points="${pts(a)}" style="fill:${fill}${extra}"/>`;
+    const ln = (a, b, stroke, w = 1, dash = "") => `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" style="stroke:${stroke};stroke-width:${w}${dash ? ";stroke-dasharray:" + dash : ""}"/>`;
+    const quad = (x0, y0, x1, y1, z, fill) => pg([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], fill);
+    // a convex solid from its faces ([points], colour): faces turned away are dropped, the rest shaded by the light
+    const solid = faces => {
+      const all = faces.flatMap(f => f[0]), c = [0, 1, 2].map(i => all.reduce((t, p) => t + p[i], 0) / all.length);
+      return faces.map(([p, col]) => {
+        let nn = normal(p); if (!nn) return "";
+        const fc = [0, 1, 2].map(i => p.reduce((t, q) => t + q[i], 0) / p.length);
+        if (dot(nn, fc.map((v, i) => v - c[i])) < 0) nn = nn.map(v => -v);
+        if (dot(nn, TOV) <= 1e-6) return "";
+        const k = Math.round(32 * (1 - Math.max(0, Math.min(1, (dot(nn, LIT) + 0.3) / 1.04))));
+        return pg(p.map(q => P(...q)), mix(col, k));
+      }).join("");
+    };
+    const boxF = (x0, y0, x1, y1, z0, z1, side, top = side) => [
+      [[[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], side], [[[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], side],
+      [[[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], side], [[[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], side],
+      [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], top], [[[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], side]];
+    const tree = (x, y, r, zc, v, col) => {
+      const Tp = [x, y, zc + v], B = [x, y, zc - v], E = [[x + r, y, zc], [x, y + r, zc], [x - r, y, zc], [x, y - r, zc]];
+      const faces = []; for (let i = 0; i < 4; i++) { const a = E[i], b = E[(i + 1) % 4]; faces.push([[Tp, a, b], col], [[B, a, b], col]); }
+      return ln(P(x, y, 0), P(x, y, zc - v * 0.6), "var(--trunk)", Math.max(1, u * 0.05)) + solid(faces);
+    };
+    const M = 0.05, lw = Math.max(1, u * 0.04), dash = `${f1(u * 0.18)} ${f1(u * 0.14)}`;
+    const tile = (x, y, col) => quad(x + M, y + M, x + 1 - M, y + 1 - M, 0, col);
+    const LOT = {
+      unpaved: (x, y) => tile(x, y, "var(--lawn)") + tree(x + 0.68, y + 0.62, 0.11, 0.2, 0.11, mix("var(--lawn)", 30)),
+      sidewalk: (x, y) => tile(x, y, "var(--conc)") + [0.37, 0.68].map(t => ln(P(x + t, y + M, 0), P(x + t, y + 1 - M, 0), mix("var(--conc)", 18))).join("") +
+        ln(P(x + M, y + 0.5, 0), P(x + 1 - M, y + 0.5, 0), mix("var(--conc)", 18)),
+      driveway: (x, y) => tile(x, y, mix("var(--conc)", 9)) + quad(x + 0.3, y + M, x + 0.38, y + 1 - M, 0, mix("var(--conc)", 22)) + quad(x + 0.62, y + M, x + 0.7, y + 1 - M, 0, mix("var(--conc)", 22)),
+      parking: (x, y) => tile(x, y, "var(--asph2)") + [0.25, 0.42, 0.59, 0.76].map(t => ln(P(x + t, y + 0.12, 0), P(x + t, y + 0.42, 0), "var(--paint)", lw) +
+        ln(P(x + t, y + 0.58, 0), P(x + t, y + 0.88, 0), "var(--paint)", lw)).join(""),
+      road: (x, y) => tile(x, y, "var(--asph)") + ln(P(x + 0.5, y + M + 0.04, 0), P(x + 0.5, y + 1 - M, 0), "var(--lane)", Math.max(1, u * 0.05), dash),
+      homes: (x, y) => {
+        const x0 = x + 0.2, x1 = x + 0.8, y0 = y + 0.24, y1 = y + 0.76, ym = y + 0.5, zw = 0.3, zr = 0.56, rf = "var(--roof)", wl = "var(--wall)";
+        const A0 = [x0, y0, zw], A1 = [x1, y0, zw], B0 = [x0, y1, zw], B1 = [x1, y1, zw], R0 = [x0, ym, zr], R1 = [x1, ym, zr];
+        return tile(x, y, "var(--lawn)") + solid(boxF(x0, y0, x1, y1, 0, zw, wl)) +
+          solid([[[A0, A1, R1, R0], rf], [[B0, B1, R1, R0], rf], [[A0, B0, R0], wl], [[A1, B1, R1], wl], [[A0, A1, B1, B0], wl]]);
+      },
+      work: (x, y) => tile(x, y, "var(--conc)") + solid(boxF(x + 0.12, y + 0.12, x + 0.88, y + 0.88, 0, 0.42, "var(--wall)", mix("var(--wall)", 10))) +
+        pg([P(x + 0.12, y + 0.115, 0.2), P(x + 0.88, y + 0.115, 0.2), P(x + 0.88, y + 0.115, 0.27), P(x + 0.12, y + 0.115, 0.27)], "var(--com)") +
+        pg([P(x + 0.885, y + 0.12, 0.2), P(x + 0.885, y + 0.88, 0.2), P(x + 0.885, y + 0.88, 0.27), P(x + 0.885, y + 0.12, 0.27)], mix("var(--com)", 22)),
+      civic: (x, y) => {
+        const cx = x + 0.66, cy = y + 0.34, r = 0.12, z0 = 0.47, z1 = 0.95, st = "var(--stone)";
+        return tile(x, y, "var(--lawn)") + solid(boxF(x + 0.16, y + 0.16, x + 0.84, y + 0.84, 0, 0.4, st)) + solid(boxF(cx - r, cy - r, cx + r, cy + r, 0.4, z0, st)) +
+          solid([[[[cx - r, cy - r, z0], [cx + r, cy - r, z0], [cx, cy, z1]], "var(--roof)"], [[[cx + r, cy - r, z0], [cx + r, cy + r, z0], [cx, cy, z1]], "var(--roof)"],
+            [[[cx + r, cy + r, z0], [cx - r, cy + r, z0], [cx, cy, z1]], "var(--roof)"], [[[cx - r, cy + r, z0], [cx - r, cy - r, z0], [cx, cy, z1]], "var(--roof)"],
+            [[[cx - r, cy - r, z0], [cx + r, cy - r, z0], [cx + r, cy + r, z0], [cx - r, cy + r, z0]], "var(--roof)"]]);
+      },
+      industry: (x, y) => {
+        const st = "var(--steel)", y0 = y + 0.18, y1 = y + 0.82;
+        let s = tile(x, y, "var(--conc)") + solid(boxF(x + 0.1, y0, x + 0.9, y1, 0, 0.26, st));
+        for (const t of [0.1, 0.37, 0.64]) {
+          const a = x + t, b = a + 0.27;
+          s += solid([[[[a, y0, 0.26], [a, y1, 0.26], [a, y1, 0.42], [a, y0, 0.42]], st], [[[a, y0, 0.42], [a, y1, 0.42], [b, y1, 0.26], [b, y0, 0.26]], st],
+            [[[a, y0, 0.26], [b, y0, 0.26], [a, y0, 0.42]], st], [[[a, y1, 0.26], [b, y1, 0.26], [a, y1, 0.42]], st], [[[a, y0, 0.26], [b, y0, 0.26], [b, y1, 0.26], [a, y1, 0.26]], st]]);
+        }
+        return s;
+      },
+      park: (x, y) => tile(x, y, mix("var(--lawn)", 12, "var(--back)")) +
+        [[0.3, 0.7], [0.7, 0.32]].sort((p, q) => depth(...q) - depth(...p)).map(([a, b]) => tree(x + a, y + b, 0.16, 0.36, 0.17, mix("var(--back)", 12))).join(""),
+      orchard: (x, y) => tile(x, y, mix("var(--lawn)", 30, "var(--back)")) +
+        [[0.28, 0.72], [0.72, 0.72], [0.28, 0.28], [0.72, 0.28]].sort((p, q) => depth(...q) - depth(...p)).map(([a, b]) => tree(x + a, y + b, 0.19, 0.44, 0.21, "var(--back)")).join(""),
+      marsh: (x, y) => tile(x, y, mix("var(--marsh)", 45, "var(--bg)")) +
+        [[0.22, 0.7], [0.3, 0.76], [0.62, 0.34], [0.7, 0.4], [0.78, 0.3], [0.36, 0.26]].map(([a, b]) =>
+          ln(P(x + a, y + b, 0), P(x + a + 0.03, y + b - 0.02, 0.26), mix("var(--back)", 30), Math.max(1, u * 0.035))).join(""),
+      blocks: (x, y) => bk(x, y, 4, true), homes4: (x, y) => bk(x, y, 4, false), apts: (x, y) => bk(x, y, 3, false),
+    };
+    function bk(x, y, nf, shops) {
+        const x0 = x + 0.08, x1 = x + 0.92, y0 = y + 0.08, y1 = y + 0.92, F = 0.3, Hb = nf * F, wall = mix(shops ? "var(--mix)" : "var(--res)", 40, "var(--wall)");
+        let s = tile(x, y, "var(--conc)") + solid(boxF(x0, y0, x1, y1, 0, Hb, wall, mix(wall, 6, "var(--bg)")));
+        const fy = y0 - 0.004, fx = x1 + 0.004;   // the faces we see: the front (y0) and the right (x1)
+        if (shops) s += pg([P(x0, fy, 0), P(x1, fy, 0), P(x1, fy, F * 0.8), P(x0, fy, F * 0.8)], mix("var(--com)", 8)) +
+          pg([P(fx, y0, 0), P(fx, y1, 0), P(fx, y1, F * 0.8), P(fx, y0, F * 0.8)], mix("var(--com)", 28));
+        for (let f = shops ? 1 : 0; f < nf; f++) for (const t of [0.22, 0.5, 0.78]) {
+          const z0 = f * F + 0.09, z1 = z0 + 0.13, a = x0 + (x1 - x0) * t - 0.06, b = y0 + (y1 - y0) * t - 0.06;
+          s += pg([P(a, fy, z0), P(a + 0.12, fy, z0), P(a + 0.12, fy, z1), P(a, fy, z1)], "var(--glass)") +
+            pg([P(fx, b, z0), P(fx, b + 0.12, z0), P(fx, b + 0.12, z1), P(fx, b, z1)], mix("var(--glass)", 22));
+        }
+        return s;
+    }
+    const slab = z => { Z0 = z; const s = solid(boxF(-0.4, -0.4, TW + 0.4, DP + 0.4, -0.3, 0, "var(--rule)", mix("var(--panel)", 5, "var(--ink)"))); Z0 = 0; return s; };
+    // one plate: each kind's square cut into lots of about a lot's size, drawn back to front
+    const plate = (side, z) => {
+      const cells = [];
+      CATS.forEach(c => {
+        const s = side === "t" ? c.st : c.sb, x0 = c.xc - s / 2, y0 = YC - s / 2;
+        if (s <= 0) return;
+        if (s < 0.3) { cells.push({c, x: x0, y: y0, s, thin: true, d: depth(c.xc, YC)}); return; }
+        const n = Math.max(1, Math.round(s)), cs = s / n;
+        for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) cells.push({c, x: x0 + i * cs, y: y0 + j * cs, cs, i: i * n + j, r: j * n + i, n2: n * n, d: depth(x0 + (i + 0.5) * cs, y0 + (j + 0.5) * cs)});
+      });
+      return cells.sort((p, q) => q.d - p.d).map(e => {
+        Z0 = z;
+        let s;
+        if (e.thin) s = quad(e.x, e.y, e.x + e.s, e.y + e.s, 0, e.c.col);
+        else { CX = e.x; CY = e.y; SC = e.cs; const lt = typeof e.c.lot === "function" ? e.c.lot(side, e.r, e.n2, e.c) : typeof e.c.lot === "object" && !Array.isArray(e.c.lot) ? e.c.lot[side] : e.c.lot, kind = Array.isArray(lt) ? lt[e.i % lt.length] : lt; s = LOT[kind](e.x, e.y); CX = CY = 0; SC = 1; }
+        Z0 = 0;
+        return `<g class="lot" data-k="${e.c.k}">${s}</g>`;
+      }).join("");
+    };
+    // the volumes: each square today joined corner to corner with its square Unsprawled, glass you can see the ground through
+    const back = [], front = [], edgesB = [], edgesF = [], marks = [];
+    CATS.forEach(c => {
+      const ht = c.st / 2, hb = c.sb / 2, a0 = c.xc - ht, a1 = c.xc + ht, b0 = c.xc - hb, b1 = c.xc + hb;
+      const T = (x, f) => [x, YC + f * ht, HT], B = (x, f) => [x, YC + f * hb, 0];   // f: -1 the front edge, 1 the back
+      const faces = [[B(b0, -1), B(b1, -1), T(a1, -1), T(a0, -1)], [B(b0, 1), B(b1, 1), T(a1, 1), T(a0, 1)],
+        [B(b0, -1), B(b0, 1), T(a0, 1), T(a0, -1)], [B(b1, -1), B(b1, 1), T(a1, 1), T(a1, -1)]];
+      const cen = [c.xc, YC, HT / 2];
+      faces.forEach(p => {
+        const q = p.filter((v, i) => i === 0 || Math.hypot(v[0] - p[i - 1][0], v[1] - p[i - 1][1], v[2] - p[i - 1][2]) > 1e-9);
+        let nn = normal(q); if (!nn) return;
+        const fc = [0, 1, 2].map(i => q.reduce((t, v) => t + v[i], 0) / q.length);
+        if (dot(nn, fc.map((v, i) => v - cen[i])) < 0) nn = nn.map(v => -v);
+        const toward = dot(nn, TOV) > 0, d = depth(fc[0], fc[1]) - fc[2] * 0.01;
+        (toward ? front : back).push({d, svg: `<polygon class="vf" data-k="${c.k}" points="${pts(q.map(v => P(...v)))}" style="fill:${c.col};fill-opacity:${toward ? 0.24 : 0.1}"/>`});
+      });
+      const e = (p, q, w, op) => `<line class="vf" data-k="${c.k}" x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" style="stroke:${mix(c.col, 20)};stroke-width:${w};stroke-opacity:${op}"/>`;
+      edgesB.push(e(P(...B(b0, 1)), P(...T(a0, 1)), 1, 0.45), e(P(...B(b1, 1)), P(...T(a1, 1)), 1, 0.45));
+      edgesF.push(e(P(...B(b0, -1)), P(...T(a0, -1)), 1.5, 0.9), e(P(...B(b1, -1)), P(...T(a1, -1)), 1.5, 0.9));
+      // the change, on the front face
+      const dv = c.a - c.t;
+      const label = `${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv), 1)}`, room = (Math.max(c.st, c.sb) + G) * ca * u;
+      if (Math.abs(dv) >= 0.05 && room > label.length * 8 + 6) { const m = P(c.xc, YC - (ht + hb) / 2, HT / 2);
+        marks.push(`<text class="dv" data-k="${c.k}" x="${f1(m[0])}" y="${f1(m[1] + 4)}" text-anchor="middle">${label}</text>`); }
+    });
+    const vols = back.sort((p, q) => q.d - p.d).map(f => f.svg).join("") + edgesB.join("") +
+      front.sort((p, q) => q.d - p.d).map(f => f.svg).join("") + edgesF.join("") + marks.join("");
+    // today's plate is a pane you can see the volumes' tops through, so each still meets its square's four corners
+    const body = slab(0) + plate("a", 0) + `<g class="vols">${vols}</g>` + `<g style="opacity:.55;pointer-events:none">${slab(H)}</g>` + plate("t", H);
+
+    // labels: one row along each plate's edge, in the slots' order, spread just enough not to overlap, so leaders never
+    // cross. Above: each kind's name, today's square miles and acres per 1,000 residents; below, Unsprawled's.
+    const LH = 15;
+    const spread = (its, gap) => {                    // least movement that keeps neighbours gap apart (pooled clusters)
+      const cl = [];
+      for (const it of its) {
+        cl.push({m: [it]});
+        for (;;) {
+          const c = cl[cl.length - 1], o = [0];
+          for (let k = 1; k < c.m.length; k++) o.push(o[k - 1] + (c.m[k - 1].w + c.m[k].w) / 2 + gap);
+          const st = c.m.reduce((t, q, k) => t + q.d - o[k], 0) / c.m.length;
+          c.m.forEach((q, k) => q.x = st + o[k]);
+          const pv = cl[cl.length - 2];
+          if (!pv) break;
+          const a = pv.m[pv.m.length - 1], b = c.m[0];
+          if (b.x - a.x >= (a.w + b.w) / 2 + gap) break;
+          pv.m.push(...c.m); cl.pop();
+        }
+      }
+    };
+    // text widths measured in the page's own font, so labels spread only as far as they must
+    const cv = document.createElement("canvas").getContext("2d"), ff = `"Public Sans",system-ui,sans-serif`;   // svg .lab and .val
+    const tw = (t, bold) => { cv.font = `${bold ? 600 : 400} 12px ${ff}`; return cv.measureText(t).width; };
+    const row = side => {
+      const T = side === "t", sgn = T ? -1 : 1;
+      const its = CATS.map(c => {
+        const v = T ? c.t : c.a, e = T ? P(c.xc, DP + 0.4, H) : P(c.xc, -0.4, -0.3);
+        const lines = [`${small(v)} sq mi`, `${acs(v, T ? PEOPLE0 : PEOPLE1)} ac/1,000`];
+        if (!T && c.marsh) lines.push(`${fmt(c.marsh, 1)} of it marsh`);
+        const L_ = T ? [c.short, ...lines] : lines;
+        return {L_, e, d: e[0], w: Math.max(...L_.map((l, q) => tw(l, q === 0 && T))) + 6};
+      });
+      spread(its, 10);
+      const e0 = its[0].e, e1 = its[its.length - 1].e, b = (e1[1] - e0[1]) / (e1[0] - e0[0]);
+      return its.map(g => {
+        const n = g.L_.length, rail = e0[1] + b * (g.x - e0[0]) + sgn * 26;
+        const y = T ? rail - (n - 1) * LH - 4 : rail + 12;          // first baseline
+        const top = y - 12, bot = y + (n - 1) * LH + 4;
+        ext[0] = Math.min(ext[0], g.x - g.w / 2); ext[2] = Math.max(ext[2], g.x + g.w / 2);
+        ext[1] = Math.min(ext[1], top); ext[3] = Math.max(ext[3], bot);
+        const tl = g.L_.map((l, q) => q === 0 && T ? l : `<tspan class="val" x="${f1(g.x)}" ${q ? `dy="${LH}"` : ""}>${l}</tspan>`).join("");
+        return `<path class="lead" d="M${f1(g.e[0])},${f1(g.e[1] + sgn * 2)}L${f1(g.x)},${f1(T ? bot + 2 : top - 1)}"/>` +
+          `<text class="lab sm" x="${f1(g.x)}" y="${f1(y)}" text-anchor="middle">${tl}</text>`;
+      }).join("");
+    };
+    const lb = narrow ? "" : row("t") + row("a");
+    const tl = P(-0.7, YC, H), bl = P(-0.7, YC, 0);
+    const heads = `<text class="lab" x="${f1(tl[0] - 6)}" y="${f1(tl[1])}" text-anchor="end">Today</text>` +
+      `<text class="lab" x="${f1(bl[0] - 6)}" y="${f1(bl[1])}" text-anchor="end">Unsprawled</text>`;
+    ext[0] = Math.min(ext[0], bl[0] - 92);
+    const pad = 6, vx = ext[0] - pad, vy = ext[1] - pad, vw = ext[2] - ext[0] + 2 * pad, vh = ext[3] - ext[1] + 2 * pad;
+    box.innerHTML = `<svg viewBox="${f1(vx)} ${f1(vy)} ${f1(vw)} ${f1(vh)}" style="max-width:${vw.toFixed(0)}px" role="img" aria-label="Norfolk's ${fmt(total, 0)} square miles drawn as one block, today above and Unsprawled below, each kind of ground a band joined to itself by a volume. In square miles, today then Unsprawled: ${CATS.map(c => `${c.name} ${fmt(c.t, 1)} to ${fmt(c.a, 1)}`).join("; ")}.">` + body + lb + heads + `</svg>`;
+
+    const svg = box.querySelector("svg");
+    const show = (ev, k) => {
+      const c = CATS.find(q => q.k === k);
+      svg.classList.add("hov");
+      svg.querySelectorAll(".on").forEach(q => q.classList.remove("on"));
+      svg.querySelectorAll(`[data-k="${k}"]`).forEach(q => q.classList.add("on"));
+      const dv = c.a - c.t, pc = c.t >= 0.1 ? ` (${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv / c.t) * 100, 0)}%)` : "";
+      let more;
+      if (c.more) more = c.more();
+      else if (!c.today.length) {
+        const from = L.surfaces.map(s => [s, c.after.reduce((t, [, a]) => t + sq(s, a), 0)]).filter(([, v]) => v >= 0.05).sort((p, q) => q[1] - p[1]);
+        more = `From ${from.map(([s, v]) => `${SURF[s]} ${fmt(v, 1)}`).join(", ")}`;
+      } else {
+        const goes = Object.keys(AFT).map(a => [a, c.today.reduce((t, s) => t + sq(s, a), 0)]).filter(([, v]) => v >= 0.05).sort((p, q) => q[1] - p[1]);
+        const stays = c.today.reduce((t, s) => t + sq(s, "unchanged"), 0);
+        more = (goes.length ? `Goes to ${goes.map(([a, v]) => `${AFT[a]} ${fmt(v, 1)}`).join(", ")}. ` : "") + `${fmt(stays, 1)} stays, on ground the model doesn't change` +
+          (c.k === "roads" ? `. New city streets add ${fmt(sq("*", "streets"), 1)}` : "");
+      }
+      const v1 = v => v && v < 0.05 ? "under 0.1" : fmt(v, 1);
+      tip.innerHTML = `<b>${c.name}</b>${v1(c.t)} → ${v1(c.a)} sq mi${pc}<br>${more}`;
+      tip.style.display = "block";
+      const b = fig.getBoundingClientRect();
+      tip.style.left = Math.max(0, Math.min(ev.clientX - b.left + 12, b.width - tip.offsetWidth - 4)) + "px";
+      tip.style.top = (ev.clientY - b.top + 14) + "px";
+    };
+    svg.querySelectorAll("[data-k]").forEach(g => {
+      g.addEventListener("pointermove", ev => show(ev, g.dataset.k));
+      g.addEventListener("pointerleave", () => { svg.classList.remove("hov"); svg.querySelectorAll(".on").forEach(q => q.classList.remove("on")); tip.style.display = "none"; });
+    });
+  }
+  new ResizeObserver(draw).observe(box);
+
+  $("#iso-key").innerHTML = CATS.map(c => `<span><i class="sw" style="background:${c.col}"></i>${c.name}</span>` +
+    (c.marsh ? `<span><i class="sw" style="background:var(--marsh)"></i>Marsh (public green, Unsprawled only)</span>` : "")).join("");
+  const sqm = v => v >= 0.05 ? fmt(v, 1) : v ? "under 0.1" : "–";
+  let h = `<thead><tr><th>Ground</th><th>Today (sq mi)</th><th>Acres per 1,000 residents</th><th>Unsprawled (sq mi)</th><th>Acres per 1,000 residents</th><th>Change (sq mi)</th></tr></thead><tbody>`;
+  CATS.forEach(c => { const dv = c.a - c.t;
+    h += `<tr><td>${c.name}${c.marsh ? ` (Unsprawled: ${fmt(c.marsh, 1)} of it marsh)` : ""}</td><td>${sqm(c.t)}</td><td>${c.t ? acs(c.t, PEOPLE0) : "–"}</td><td>${sqm(c.a)}</td><td>${c.a ? acs(c.a, PEOPLE1) : "–"}</td>` +
+      `<td>${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv), 1)}${c.t >= 0.1 ? ` (${dv > 0 ? "+" : "−"}${fmt(Math.abs(dv / c.t) * 100, 0)}%)` : ""}</td></tr>`; });
+  h += `<tr class="hi"><td>All</td><td>${fmt(total, 1)}</td><td>${acs(total, PEOPLE0)}</td><td>${fmt(total, 1)}</td><td>${acs(total, PEOPLE1)}</td><td></td></tr>`;
+  h += `<tr><td>Residents on this ground</td><td>${fmt(PEOPLE0)}</td><td></td><td>${fmt(PEOPLE1)}</td><td></td><td>+${fmt(PEOPLE1 - PEOPLE0)}</td></tr>`;
+  $("#iso-tbl").innerHTML = h + "</tbody>";
+})();
+</script>
+<script>
+// Who pays for the move: the region's money loop (loop.json, data/scripts/loop_figure.py, from unsprawl_flows.py).
+(async () => {
+  const D = await (await fetch("loop.json")).json();
+  const P = D.place, $ = id => document.getElementById(id);
+  const NODES = {
+    federal:     { x: 300, y: 62,  label: "Federal and state", sub: P.gov },
+    outside:     { x: 800, y: 62,  label: P.outside, sub: "the rest of the world" },
+    households:  { x: 190, y: 330, label: "Households", sub: P.residents },
+    firms:       { x: 680, y: 330, label: "Firms", sub: P.firms },
+    city:        { x: 440, y: 590, label: P.city, sub: "local government" },
+    landholders: { x: 90,  y: 590, label: "Landholders", sub: "whoever holds the land" },
+    fund:        { x: 880, y: 590, label: "Climate fund", sub: "the trust and its bonds" },
+  };
+  const W = 150, H = 50;
+  const MAXV = Math.max(...Object.values(D.states).flat().map(f => f.value));
+  const SCALE = 46 / MAXV;
+  const svg = $("lp-svg");
+  const fmt = v => Math.abs(v) >= 1e9 ? "$" + (v / 1e9).toFixed(2) + "B" : "$" + Math.round(v / 1e6).toLocaleString() + "M";
+  const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmt(Math.abs(v));
+  const ALL = new Map();
+  for (const st of Object.keys(D.states)) for (const f of D.states[st]) {
+    const k = f.from + ">" + f.to + ">" + (f.label.startsWith("land rent") ? "land" : f.label.startsWith("household spending") ? "spend"
+            : f.label.startsWith("car spending that") ? "carpay" : f.label.startsWith("car spending on") ? "carleak"
+            : f.label.startsWith("property tax") ? "tax" : f.label.slice(0, 18));
+    f._k = k; if (!ALL.has(k)) ALL.set(k, f);
+  }
+  const pairs = {};
+  for (const [k, f] of ALL) { const p = [f.from, f.to].sort().join("|"); (pairs[p] = pairs[p] || []).push(k); }
+  const geom = {};
+  for (const ks of Object.values(pairs)) {
+    ks.sort();
+    const byDir = {};
+    ks.forEach(k => { const f = ALL.get(k); const d = f.from < f.to ? 1 : -1; (byDir[d] = byDir[d] || []).push(k); });
+    for (const list of Object.values(byDir)) list.forEach((k, i) => { geom[k] = { rank: i }; });
+  }
+  function pathFor(f, w) {
+    const a = NODES[f.from], b = NODES[f.to], g = geom[f._k];
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    const nx = -dy / len, ny = dx / len, bend = 32 + g.rank * 50;
+    const cx = (a.x + b.x) / 2 + nx * bend, cy = (a.y + b.y) / 2 + ny * bend;
+    const q = t => [(1 - t) ** 2 * a.x + 2 * (1 - t) * t * cx + t * t * b.x, (1 - t) ** 2 * a.y + 2 * (1 - t) * t * cy + t * t * b.y];
+    const inside = (pt, n) => Math.abs(pt[0] - n.x) < W / 2 + 4 && Math.abs(pt[1] - n.y) < H / 2 + 4;
+    let t0 = 0, t1 = 1;
+    while (t0 < .5 && inside(q(t0), a)) t0 += .005;
+    while (t1 > .5 && inside(q(t1), b)) t1 -= .005;
+    const head = Math.max(10, w * 0.9 + 6);
+    const tEnd = (() => { let L = 0, p = q(t1); for (let t = t1; t > t0; t -= .005) { const r = q(t); L += Math.hypot(r[0] - p[0], r[1] - p[1]); p = r; if (L > head) return t; } return t0; })();
+    const P0 = q(t0), P2 = q(tEnd), M = q((t0 + tEnd) / 2);
+    const C = [2 * M[0] - (P0[0] + P2[0]) / 2, 2 * M[1] - (P0[1] + P2[1]) / 2];
+    const tip = q(t1), back = q(tEnd);
+    return { d: "M" + P0[0].toFixed(1) + "," + P0[1].toFixed(1) + " Q" + C[0].toFixed(1) + "," + C[1].toFixed(1) + " " + P2[0].toFixed(1) + "," + P2[1].toFixed(1),
+             at: t => q(t0 + (t1 - t0) * t), tip, ang: Math.atan2(tip[1] - back[1], tip[0] - back[0]), head };
+  }
+  const ns = "http://www.w3.org/2000/svg";
+  const el = (n, a) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const lines = {};
+  for (const [k, f] of ALL) {
+    const g = el("g", {});
+    const path = el("path", { class: "flow k-" + f.kind + (f.measured ? "" : " est") });
+    const arrow = el("path", { class: "flow k-" + f.kind, style: "stroke-width:0" });
+    const hit = el("path", { class: "hit", "stroke-width": 18, tabindex: 0, role: "img" });
+    g.append(path, arrow, hit); $("lp-flows").append(g);
+    const lab = el("text", { class: "vlabel", "text-anchor": "middle" }); $("lp-labels").append(lab);
+    lines[k] = { path, arrow, hit, lab };
+  }
+  for (const n of Object.values(NODES)) {
+    const g = el("g", { class: "node" });
+    g.append(el("rect", { x: n.x - W / 2, y: n.y - H / 2, width: W, height: H, rx: 10 }));
+    const t = el("text", { x: n.x, y: n.y - 3 }); t.textContent = n.label;
+    const s = el("text", { x: n.x, y: n.y + 15, class: "sub" }); s.textContent = n.sub;
+    g.append(t, s); $("lp-nodes").append(g);
+  }
+  const today = Object.fromEntries(D.states.today.map(f => [f._k, f.value]));
+  let state = "today";
+  function show(st) {
+    state = st;
+    const cur = Object.fromEntries(D.states[st].map(f => [f._k, f]));
+    for (const [k, L] of Object.entries(lines)) {
+      const f = cur[k], v = f ? f.value : 0, base = ALL.get(k);
+      const w = v > 0 ? Math.max(1.5, v * SCALE) : 0;
+      const p = pathFor(f || base, w);
+      L.path.setAttribute("d", p.d); L.hit.setAttribute("d", p.d);
+      L.path.style.strokeWidth = w; L.path.style.opacity = v > 0 ? 1 : 0;
+      L.path.classList.toggle("thin", w < 5);
+      const h = p.head, a = p.ang, x = p.tip[0], y = p.tip[1], hw = Math.max(5, w / 2 + 4);
+      const bx = x - Math.cos(a) * h, by = y - Math.sin(a) * h;
+      L.arrow.setAttribute("d", "M" + x + "," + y + " L" + (bx - Math.sin(a) * hw) + "," + (by + Math.cos(a) * hw) + " L" + (bx + Math.sin(a) * hw) + "," + (by - Math.cos(a) * hw) + " Z");
+      L.arrow.style.fill = getComputedStyle(L.path).stroke;
+      L.arrow.style.opacity = v > 0 ? ((f || base).measured ? 1 : .6) : 0;
+      L.lab.textContent = v >= MAXV * 0.03 || (f && (k.includes("land") || f.kind === "fund")) ? fmt(v) : "";
+      L.lab.style.opacity = v > 0 ? 1 : 0;
+      L.hit.setAttribute("aria-label", f ? f.label + ": " + fmt(v) + " a year" : "");
+      L.f = f; L.v = v; L.p = p;
+    }
+    const boxes = Object.values(NODES).map(n => [n.x - W / 2 - 4, n.y - H / 2 - 4, n.x + W / 2 + 4, n.y + H / 2 + 4]);
+    const hits = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    for (const L of Object.values(lines).filter(L => L.lab.textContent).sort((a, b) => b.v - a.v)) {
+      const w = L.lab.textContent.length * 7 + 10, h = 20;
+      let best = null;
+      for (const t of [.5, .4, .6, .32, .68, .25, .75, .45, .55]) {
+        const pt = L.p.at(t), b = [pt[0] - w / 2, pt[1] - h / 2, pt[0] + w / 2, pt[1] + h / 2];
+        if (!hits(b)) { best = [pt[0], pt[1], b]; break; }
+      }
+      if (!best) { const pt = L.p.at(.5); best = [pt[0], pt[1], [pt[0] - w / 2, pt[1] - h / 2, pt[0] + w / 2, pt[1] + h / 2]]; }
+      boxes.push(best[2]);
+      L.lab.setAttribute("x", best[0]); L.lab.setAttribute("y", best[1] + 4);
+    }
+    document.querySelectorAll("#lp-ctl button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === st));
+    $("lp-story").innerHTML = D.story[st];
+    $("lp-rows").innerHTML = D.states[st].slice().sort((a, b) => b.value - a.value).map(f => {
+      const d = f.value - (today[f._k] || 0);
+      return "<tr><td>" + NODES[f.from].label + "</td><td>" + NODES[f.to].label + "</td><td>" + f.label + "</td>" +
+             "<td>" + fmt(f.value) + "</td><td>" + (st === "today" || Math.abs(d) < 5e5 ? "" : sgn(d)) + "</td></tr>";
+    }).join("");
+  }
+  const tip = document.createElement("div"); tip.className = "ltip"; tip.setAttribute("role", "tooltip"); document.body.append(tip);
+  for (const [k, L] of Object.entries(lines)) {
+    const on = e => {
+      if (!L.v) return;
+      const d = L.v - (today[k] || 0);
+      tip.innerHTML = "<b>" + fmt(L.v) + "</b> a year · " + (L.f.measured ? "measured" : "estimated") + "<br>" + L.f.label +
+        (Math.abs(d) >= 5e5 && state !== "today" ? "<br>" + sgn(d) + " against today" : "");
+      tip.style.opacity = 1; svg.classList.add("dim"); L.path.classList.add("on"); L.arrow.classList.add("on");
+      const r = e.clientX ? null : L.hit.getBoundingClientRect();
+      tip.style.left = Math.min((e.clientX || r.left) + 14, innerWidth - 320) + "px";
+      tip.style.top = ((e.clientY || r.top) + 14) + "px";
+    };
+    const off = () => { tip.style.opacity = 0; svg.classList.remove("dim"); L.path.classList.remove("on"); L.arrow.classList.remove("on"); };
+    L.hit.addEventListener("pointermove", on); L.hit.addEventListener("pointerleave", off);
+    L.hit.addEventListener("focus", on); L.hit.addEventListener("blur", off);
+  }
+  document.querySelectorAll("#lp-ctl button").forEach(b => b.addEventListener("click", () => show(b.dataset.s)));
+  show("today");
+})();
+</script>
+
+</body>
+</html>

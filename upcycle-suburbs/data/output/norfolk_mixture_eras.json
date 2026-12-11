@@ -1,0 +1,173 @@
+{
+ "city": {
+  "jobs": 130869,
+  "shop_jobs": 22015,
+  "shop_blocks": 392,
+  "graph_nodes": 10290,
+  "graph_edges": 14341,
+  "tees_joined": 5,
+  "main_network_nodes": 10121,
+  "households": 94457,
+  "households_without_a_car": 10872,
+  "median_snap_ft": 223.9575130866934,
+  "homes_snapped_over_500ft": 3221
+ },
+ "eras": [
+  {
+   "era": "pre-1930",
+   "leagues": 10,
+   "homes": 12943,
+   "median_walk_to_shops_ft": 983,
+   "within_quarter_mile": 0.6732596770455073,
+   "within_half_mile": 0.981457158309511,
+   "walk_over_line": 1.6402477722561728,
+   "median_jobs_half": 1426.0,
+   "median_shop_half": 255.0,
+   "jobs_per_100_residents": 75.02307476222963,
+   "median_age_iqr": 41.5,
+   "households_without_a_car": 1111,
+   "share_without_a_car": 0.09384173496299761,
+   "carless_beyond_quarter_mile": 0.2876489900530847,
+   "median_walk_by_threshold": {
+    "1": 922,
+    "5": 983,
+    "20": 1352
+   }
+  },
+  {
+   "era": "1930–45",
+   "leagues": 10,
+   "homes": 8630,
+   "median_walk_to_shops_ft": 1817,
+   "within_quarter_mile": 0.326071842410197,
+   "within_half_mile": 0.7921205098493627,
+   "walk_over_line": 1.5667330780957598,
+   "median_jobs_half": 171.0,
+   "median_shop_half": 45.0,
+   "jobs_per_100_residents": 19.97654990473399,
+   "median_age_iqr": 25.5,
+   "households_without_a_car": 727,
+   "share_without_a_car": 0.09269293883160247,
+   "carless_beyond_quarter_mile": 0.5624638763895017,
+   "median_walk_by_threshold": {
+    "1": 1753,
+    "5": 1817,
+    "20": 2308
+   }
+  },
+  {
+   "era": "1946–70",
+   "leagues": 55,
+   "homes": 51891,
+   "median_walk_to_shops_ft": 1877,
+   "within_quarter_mile": 0.32795667842207704,
+   "within_half_mile": 0.6689599352488871,
+   "walk_over_line": 1.6850643115108244,
+   "median_jobs_half": 164.0,
+   "median_shop_half": 33.0,
+   "jobs_per_100_residents": 23.140786181843108,
+   "median_age_iqr": 12.0,
+   "households_without_a_car": 4565,
+   "share_without_a_car": 0.09490989305835283,
+   "carless_beyond_quarter_mile": 0.6273069879288868,
+   "median_walk_by_threshold": {
+    "1": 1531,
+    "5": 1877,
+    "20": 2837
+   }
+  },
+  {
+   "era": "1971+",
+   "leagues": 11,
+   "homes": 12077,
+   "median_walk_to_shops_ft": 1246,
+   "within_quarter_mile": 0.5205763020617703,
+   "within_half_mile": 0.8842427755237228,
+   "walk_over_line": 1.6452867262961806,
+   "median_jobs_half": 361.0,
+   "median_shop_half": 88.0,
+   "jobs_per_100_residents": 70.00549195217776,
+   "median_age_iqr": 44.0,
+   "households_without_a_car": 1537,
+   "share_without_a_car": 0.1372913227885344,
+   "carless_beyond_quarter_mile": 0.5623296073283472,
+   "median_walk_by_threshold": {
+    "1": 1025,
+    "5": 1246,
+    "20": 1619
+   }
+  }
+ ],
+ "bands": [
+  {
+   "band": "0–2 mi",
+   "pre-1930": {
+    "homes": 9584,
+    "median_walk_ft": 932,
+    "within_quarter_mile": 0.715,
+    "median_jobs_half": 1942.0
+   },
+   "1946–70": {
+    "homes": 3318,
+    "median_walk_ft": 2321,
+    "within_quarter_mile": 0.2,
+    "median_jobs_half": 382.0
+   }
+  },
+  {
+   "band": "2–3 mi",
+   "pre-1930": {
+    "homes": 3359,
+    "median_walk_ft": 1228,
+    "within_quarter_mile": 0.553,
+    "median_jobs_half": 543.0
+   },
+   "1946–70": {
+    "homes": 5976,
+    "median_walk_ft": 1941,
+    "within_quarter_mile": 0.31,
+    "median_jobs_half": 597.0
+   }
+  },
+  {
+   "band": "3–4 mi",
+   "pre-1930": null,
+   "1946–70": {
+    "homes": 9551,
+    "median_walk_ft": 2515,
+    "within_quarter_mile": 0.204,
+    "median_jobs_half": 208.0
+   }
+  },
+  {
+   "band": "4–5 mi",
+   "pre-1930": null,
+   "1946–70": {
+    "homes": 10944,
+    "median_walk_ft": 1660,
+    "within_quarter_mile": 0.391,
+    "median_jobs_half": 288.0
+   }
+  },
+  {
+   "band": "5–6 mi",
+   "pre-1930": null,
+   "1946–70": {
+    "homes": 7233,
+    "median_walk_ft": 1649,
+    "within_quarter_mile": 0.408,
+    "median_jobs_half": 154.0
+   }
+  },
+  {
+   "band": "6–9 mi",
+   "pre-1930": null,
+   "1946–70": {
+    "homes": 14869,
+    "median_walk_ft": 1866,
+    "within_quarter_mile": 0.358,
+    "median_jobs_half": 57.0
+   }
+  }
+ ]
+}

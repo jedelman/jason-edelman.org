@@ -1,0 +1,56 @@
+{
+ "own_money": 726893273,
+ "real_property_tax": 345124979,
+ "street_operating_gross": 35649505,
+ "street_aid": 34564537,
+ "street_aid_share_of_operating": 0.9695656924268654,
+ "street_share_of_cip": 0.12226351524409723,
+ "school_share_of_cip": 0.11635207079875409,
+ "functions": [
+  {
+   "name": "Schools (operating)",
+   "dollars": 174499361,
+   "per_dollar": 0.24006187356751066
+  },
+  {
+   "name": "Schools (capital, est.)",
+   "dollars": 12034843,
+   "per_dollar": 0.016556547886403334
+  },
+  {
+   "name": "Police",
+   "dollars": 81473408,
+   "per_dollar": 0.11208441600201739
+  },
+  {
+   "name": "Fire-Rescue",
+   "dollars": 68554899,
+   "per_dollar": 0.09431219347657933
+  },
+  {
+   "name": "Libraries",
+   "dollars": 11691361,
+   "per_dollar": 0.016084013202857086
+  },
+  {
+   "name": "Streets (operating)",
+   "dollars": 1084968,
+   "per_dollar": 0.0014926097685870317
+  },
+  {
+   "name": "Streets (capital, est.)",
+   "dollars": 12646292,
+   "per_dollar": 0.017397728557836514
+  },
+  {
+   "name": "Pension bonds, equipment",
+   "dollars": 15142892,
+   "per_dollar": 0.020832345768592633
+  },
+  {
+   "name": "Everything else",
+   "dollars": 349765249,
+   "per_dollar": 0.4811782717696161
+  }
+ ]
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upcycle the Suburbs: what would make this a place people choose to stay?</title>
+<meta name="description" content="What would make Hampton Roads a place people choose to stay? A third of those who grow up here are gone by 26, and we already move. Could we live here without a car? Today 4 in 100 of us can. Closer together, with buses built for it, 98 in 100 could, for a quarter of what a car costs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE the front door, in the posters' words: one idea a block, big lines, numbers out of 100
+   IDEA the region's own question, put by the public: what would make this a place people choose to stay? Read the
+        headlines alone and the argument is all there; the body only backs them
+   LAYOUT the question and who leaves; the five pictures, each with the studies behind it; the walk up close; every
+          study in the order it came; where the code is */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00a37f,#14a383)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue);text-underline-offset:3px}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
+.band.alt{background:var(--panel)}
+.wrap{max-width:1120px;margin:0 auto}
+.read{max-width:44em}
+.note{font-size:14px;color:var(--mute);margin:0 0 14px}
+.note a{color:inherit}
+h1{font-size:clamp(38px,6vw,72px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0 0 clamp(26px,3.4vw,42px);max-width:13em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.018em;font-weight:800;margin:0 0 12px;max-width:24em;text-wrap:balance}
+.brand{font-size:clamp(17px,1.8vw,20px);font-weight:800;letter-spacing:-.005em;margin:0 0 10px;color:var(--accent)}
+.big{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.025em;font-weight:800;margin:0 0 16px;max-width:16em;text-wrap:balance}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.5;max-width:40em;margin:0 0 14px}
+.say{font-size:clamp(24px,3.4vw,36px);line-height:1.12;letter-spacing:-.018em;font-weight:800;margin:clamp(22px,3vw,34px) 0 clamp(18px,2.6vw,28px);max-width:20em;text-wrap:balance;border-left:5px solid var(--accent);padding-left:clamp(14px,2vw,22px)}
+.start{font-size:clamp(18px,2vw,22px);font-weight:700;margin:18px 0 0}.start.fly{margin-top:6px}
+.src{font-size:13px;color:var(--mute);margin:26px 0 0;max-width:52em}
+ol.pics{list-style:none;margin:6px 0 0;padding:0;counter-reset:p}
+ol.pics>li{counter-increment:p;display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:0 16px;padding:clamp(22px,3vw,34px) 0;border-top:1px solid var(--rule)}
+ol.pics>li::before{content:counter(p);font-size:clamp(30px,3.4vw,40px);font-weight:800;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.pics h3{font-size:clamp(24px,3.1vw,34px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 10px;max-width:21em;text-wrap:balance}
+.pics h3 a{color:inherit;text-decoration:none}
+.pics h3 a:hover,.pics h3 a:focus-visible{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.pics p{margin:0 0 8px;max-width:42em;font-size:17px}
+.pics picture,.pics img{display:block;width:100%;height:auto;border-radius:6px;margin:14px 0 12px}
+.pics .by{font-size:14px;color:var(--mute);margin-top:10px}
+.pics .by a{font-weight:600}
+ul.list{list-style:none;margin:10px 0 0;padding:0}
+ul.list li{padding:14px 0;border-top:1px solid var(--rule)}
+ul.list h3{font-weight:800;font-size:19px;line-height:1.3;letter-spacing:-.005em;margin:0 0 4px;max-width:36em;text-wrap:balance}
+ul.list p{margin:0;max-width:46em}
+ul.list .t{font-weight:600}
+ol.all{margin:10px 0 0;padding-left:1.6em;max-width:46em}
+ol.all li{padding:4px 0}
+ol.all .d{color:var(--mute);font-size:14px}
+.foot p{max-width:46em}
+@media(max-width:600px){ol.pics>li{grid-template-columns:2.2rem minmax(0,1fr);gap:0 10px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note"><a href="/">Jason Edelman</a> with Claude · December 2026</p>
+<p class="brand">Upcycle the Suburbs</p>
+<h1>What would make this a place people choose to stay?</h1>
+<h2 class="big">A third of those who grow up in Hampton Roads live somewhere else by 26.</h2>
+<p class="lede">Of the people born from 1984 to 1992 who lived here at 16, 34 in 100 lived somewhere else at 26, a bit more than in the US as a whole. A 2024 study for the Hampton Roads Executive Roundtable found affordability, housing, healthcare, jobs and safety pushing people away. In Norfolk, 13 in 100 of us arrived in the past year, about twice the national rate, and half of households moved into their home in 2020 or later.</p>
+<h2 class="say">We already move. The question is where to.</h2>
+<p class="lede">Part of what it costs to live here is the car: about $6,500 a household a year. These studies ask whether we could live here without one, by our test: <q>Car free means no household needing one.</q></p>
+<p class="start"><a href="in-five-pictures/">The short version, in five pictures →</a></p>
+<p class="start fly"><a href="unsprawl-hr/from-the-air/">Or fly over it in 3D →</a></p>
+<p class="src">Who leaves: Census Bureau, <a href="https://www2.census.gov/ces/migration/">Migration Patterns</a>, people born 1984 to 1992, where they lived at 16 and at 26, for Hampton Roads' two commuting zones: 66.2% still here, against 68.7% staying in their own commuting zone nationwide. Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/young_adult_migration.py"><code>young_adult_migration.py</code></a>. Why: <a href="https://www.whro.org/business-growth/2024-07-18/regional-groups-studying-whos-leaving-hampton-roads-and-why-as-region-fights-to-hold-on-to-young-workers">WHRO, 18 July 2024</a>. Who arrives: Census Bureau, <a href="https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/">American Community Survey 2024, 1-year estimates</a>, tables B07003 and B25038: 13.3% of Norfolk's residents, give or take 2.1, moved into the city from elsewhere in the year before the survey, against 5.8% for counties nationwide. Script: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/acs_turnover.py"><code>acs_turnover.py</code></a>.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Could we live here without a car?</h2>
+<ol class="pics">
+<li><div>
+<h3><a href="in-five-pictures/#1">Today 4 in 100 of us can. Better buses alone make it 12.</a></h3>
+<p>That means reaching groceries, a pharmacy, a doctor, work, a park, a library, a place of worship and a way out of town, each on foot or by bus at the hour it's used. Run every bus route every 15 minutes on today's stops, and it's 12 in 100. The homes are too spread out for buses to fix.</p>
+<p class="by">Behind it: <a href="reach/">Transit to What?</a> · <a href="car-free-hr/">Side by Side: Hampton Roads and Barcelona</a> · <a href="public-work/">Redlined, and the Work That's Public</a></p>
+</div></li>
+<li><div>
+<h3><a href="in-five-pictures/#2">Living closer together gives nearly four Norfolks of land back to orchard and marsh.</a></h3>
+<p>Our largest workplaces are bases, shipyards, terminals and campuses that won't move. What if our homes did? The same 1.1 million people, four floors at most, on ground already built on that stays dry in 2100.</p>
+<a href="unsprawl-hr/"><picture>
+<source srcset="unsprawled-dark.webp" media="(prefers-color-scheme: dark)">
+<img src="unsprawled-light.webp" width="2160" height="934" alt="Two maps of Hampton Roads at the same scale. Left, today: homes spread across most of the land. Right, unsprawled: the same people at four floors, gathered in clusters and rings, with the built ground they left given back as orchard and marsh.">
+</picture></a>
+<p>Every home would be within half a mile of woods, orchard, marsh or open water. Nine in ten of us would move. In Norfolk, 88 in 100 households already moved into their home in 2000 or later.</p>
+<p class="by">Behind it: <a href="unsprawl-hr/">Hampton Roads, Unsprawled</a> · <a href="unsprawl-hr/from-the-air/">From the air, in 3D</a> · <a href="density/">What a Walk Keeps Open</a> · <a href="cars/">A Car Fewer</a></p>
+</div></li>
+<li><div>
+<h3><a href="in-five-pictures/#3">Closer together, with buses built for it, 98 in 100 could live without a car.</a></h3>
+<p>Closer together, today's buses get half of us there. Add a grocery, a pharmacy and a small park near every home, a bus every 7½ minutes on every street, and rapid lines every 5 minutes, one of them to the airport.</p>
+<p class="by">Behind it: <a href="unsprawl-hr/#hundred">Unsprawled: aim for 100</a> · <a href="reach/">Transit to What?</a></p>
+</div></li>
+<li><div>
+<h3><a href="in-five-pictures/#4">Those buses would cost a household a quarter of what a car does.</a></h3>
+<p>All those buses come to about $1,660 a household a year. One car costs a household $6,500.</p>
+<p class="by">Behind it: <a href="unsprawl-hr/#hundred">Unsprawled: what the buses cost</a> · <a href="cars/">A Car Fewer</a></p>
+</div></li>
+<li><div>
+<h3><a href="in-five-pictures/#5">Who keeps the $6,500 a car costs: landowners, or the people who live here?</a></h3>
+<p>When a household needs one car less, that money goes somewhere. On land sold to the highest bidder, it goes into rent. On land held in a public trust, rent pays the land off once, and then the land is held for the people who live on it.</p>
+<p class="by">Behind it: <a href="unsprawl-hr/#money">Unsprawled: where the money goes, and beside the floodwall</a></p>
+</div></li>
+</ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Where the shops are close and no one walks, the street is why.</h2>
+<p class="read">A walk needs streets that connect and shops at the end of them, and ground between the buildings worth standing on.</p>
+<ul class="list">
+<li><h3>In Norfolk's postwar subdivisions, the nearest shop is twice as far on foot.</h3><p><a class="t" href="study-1/">What's a Walk Away</a></p></li>
+<li><h3>Around Military Circle the shops are close, and the walk to them isn't a walk.</h3><p><a class="t" href="study-2/">The Walk Itself</a></p></li>
+<li><h3>Postwar streets put half the nearby jobs out of a walk.</h3><p><a class="t" href="study-3/">Two Maps of Norfolk</a></p></li>
+<li><h3>In Ghent you can walk 58 acres without leaving a room. At Military Circle the largest room is 0.9 of an acre.</h3><p><a class="t" href="study-4/">The Connectedness of Human Spaces</a>, with <a href="study-4/rooms-3d.html">Walk Into a Room</a></p></li>
+<li><h3>Most of Norfolk's homes have connected streets or shops nearby, not both.</h3><p><a class="t" href="city/">The Rest of the City</a></p></li>
+<li><h3>Allowing corner shops would put most of 22,000 homes within a five-minute walk of one.</h3><p>With little effect on rents. <a class="t" href="permission/">What Permission Would Buy</a></p></li>
+<li><h3>A corner shop takes about 99 miles a year off a household's driving. Dropping a car takes off 6,100.</h3><p><a class="t" href="climate/">Drive Less, Walk More</a></p></li>
+</ul>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Twelve studies, from the corner shop to the whole region.</h2>
+<p class="read">We set out to study <q>turning subdevelopments into high density walkable neighborhoods</q>, and by dense we meant Jane Jacobs' <q>dense mixture of uses</q>, not housing alone. It began with five words on an earlier model of the region's transit: <q>Shorter trips not faster transit.</q> By the ninth study the data pointed the other way, to a faster bus. By the last, it took both.</p>
+<ol class="all">
+<li><a href="study-1/">What's a Walk Away</a> <span class="d">· 3 December 2026</span></li>
+<li><a href="study-2/">The Walk Itself</a> <span class="d">· 3 December</span></li>
+<li><a href="study-3/">Two Maps of Norfolk</a> <span class="d">· 3 December</span></li>
+<li><a href="study-4/">The Connectedness of Human Spaces</a> <span class="d">· 4 December</span></li>
+<li><a href="city/">The Rest of the City</a> <span class="d">· 6 December</span></li>
+<li><a href="permission/">What Permission Would Buy</a> <span class="d">· 6 December</span></li>
+<li><a href="climate/">Drive Less, Walk More</a> <span class="d">· 7 December</span></li>
+<li><a href="cars/">A Car Fewer</a> <span class="d">· 7 December</span></li>
+<li><a href="public-work/">Redlined, and the Work That's Public</a> <span class="d">· 7 December</span></li>
+<li><a href="car-free-hr/">Side by Side: Hampton Roads and Barcelona</a> <span class="d">· 7 December</span></li>
+<li><a href="unsprawl-hr/">Hampton Roads, Unsprawled</a>, from what we asked: <q>what would life be like if we unsprawled</q> <span class="d">· 7 December, redrawn since</span></li>
+<li><a href="density/">What a Walk Keeps Open</a>, from what we asked: <q>construct a viability model that selects as density increases</q> <span class="d">· 10 December</span></li>
+</ol>
+<p class="read" style="margin-top:14px">And the measure that joins them: <a href="reach/">Transit to What?</a>, set beside Richmond, Baltimore and Philadelphia.</p>
+</div></section>
+
+<section class="band foot"><div class="wrap">
+<h2>Every number comes with the code that made it.</h2>
+<p>Each study gives its sources and its methods, and most say outright what their numbers can't show. The code that made every number, with the scripts that fetch its public data, is in this site's repository, in <a href="https://github.com/jedelman/jason-edelman.org/tree/main/upcycle-suburbs"><code>upcycle-suburbs/</code></a>.</p>
+</div></section>
+</body>
+</html>

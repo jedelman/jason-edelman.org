@@ -458,15 +458,21 @@ const TREE_FORMS = {
 const TREE_UNKNOWN_DBH = 7;   // the inventory's median, for the few trees it gives no size
 
 function buildTrees() {
-  const trees = (data.trees || []).map(([x, y, form, dbh, name]) => {
+  const trees = (data.trees || []).map(([x, y, form, dbh, name, measured]) => {
     const F = TREE_FORMS[form] || TREE_FORMS.round;
     const cm = (dbh || TREE_UNKNOWN_DBH) * 2.54;
     const rnd = rngFor(`${x},${y}`);
     const j = 0.9 + rnd() * 0.2;
-    return { x, y, form, F, rnd, dbh, name,
-      H: Math.min(F.h[0] + F.h[1] * cm, F.h[2]) * j,
-      R: Math.min(F.r[0] + F.r[1] * cm, F.r[2]) * (0.9 + rnd() * 0.2),
-      T: Math.max(0.07, (cm / 200) * 1.15) };
+    const drawn = Math.min(F.h[0] + F.h[1] * cm, F.h[2]);
+    // The LiDAR's height where a crown stands over the trunk (lidar_heights.py), else one drawn from the diameter. A
+    // LiDAR top more than 1.8 times the diameter's is most likely a neighbour's crown over a young tree (trunks under
+    // 8 in read a median 1.5 to 1.7 times taller; those over 8 in about as tall), so the diameter's height stays.
+    const lidar = measured && measured <= 1.8 * drawn;
+    const H = lidar ? measured : drawn * j;
+    let R = Math.min(F.r[0] + F.r[1] * cm, F.r[2]) * (0.9 + rnd() * 0.2);
+    // Under a measured top, a crown drawn from the diameter stays at least 1.5 m off the ground.
+    if (lidar && form !== 'cone' && form !== 'pine') R = Math.min(R, Math.max(0.6, (H - 1.5) / (2 * F.vs)));
+    return { x, y, form, F, rnd, dbh, name, H, R, T: Math.max(0.07, (cm / 200) * 1.15) };
   });
   three.trees = trees;
 

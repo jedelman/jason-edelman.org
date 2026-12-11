@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-01",
+  "project": "mithlond",
+  "run": "https://claude.ai/code/session_01Sqvwr4UUAyAyha91ddw5v6",
+  "summary": "Cardinal News reports that Del. Mitchell Cornett (R-Grayson County) plans to introduce a bill passing the proceeds of Virginia's new data center consumption tax to residential electric customers, and that Democratic leadership in the state Senate has indicated it may not advance. Nothing new in scope turned up from WHRO, Virginia Mercury or DatacenterDynamics in the window.",
+  "checked": [
+    "virginia-mercury",
+    "cardinal-news",
+    "whro-local-government",
+    "datacenterdynamics"
+  ],
+  "items": [
+    {
+      "title": "Cardinal News: Del. Cornett plans a bill to pass data center tax proceeds to residential customers; Senate Democratic leadership signals it may not advance",
+      "url": "https://cardinalnews.org/2026/12/01/cornett-says-hell-introduce-a-bill-to-pass-proceeds-of-the-states-data-center-consumption-tax-onto-ratepayers/",
+      "publisher": "Cardinal News",
+      "kind": "news",
+      "origin": "Del. Mitchell Cornett (his press release and interview, as reported by Cardinal News)",
+      "published": "2026-12-01",
+      "quote": "First-term Republican Del. Mitchell Cornett plans to introduce legislation that would pass the proceeds of the state’s new data center consumption tax directly to residential electric customers. But Democratic leadership in the state Senate has indicated that the bill, which has yet to be filed, may be dead on arrival.",
+      "note": "A proposal on where the revenue from the state's data center electricity tax goes; the article's reporting on the Senate's likely response is Cardinal's own.",
+      "claims": [
+        "cornett-bill-data-center-tax-to-residential-credits"
+      ],
+      "verified": "2026-12-01T10:25:05.063Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://virginiamercury.com/2026/11/30/valley-link-announces-route-tweaks-offers-last-chance-for-communities-to-weigh-in-before-scc-filing/",
+      "why": "403"
+    },
+    {
+      "url": "https://www.scc.virginia.gov/",
+      "why": "closed by robots.txt"
+    }
+  ]
+}

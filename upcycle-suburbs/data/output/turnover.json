@@ -1,0 +1,405 @@
+{
+ "source": "ACS 2024 1-year, tables B07003, B25038, B23025",
+ "places": {
+  "Norfolk": {
+   "arrived_past_year": {
+    "count": 30444,
+    "of": 228494,
+    "share": 0.1332,
+    "moe": 0.0214
+   },
+   "moved_past_year": {
+    "count": 45832,
+    "of": 228494,
+    "share": 0.2006,
+    "moe": 0.0268
+   },
+   "households_moved_in_2020_or_later": {
+    "count": 50351,
+    "of": 94592,
+    "share": 0.5323,
+    "moe": 0.0429
+   },
+   "renters_moved_in_2020_or_later": {
+    "count": 36357,
+    "of": 53013,
+    "share": 0.6858,
+    "moe": 0.0602
+   },
+   "owners_moved_in_2020_or_later": {
+    "count": 13994,
+    "of": 41579,
+    "share": 0.3366,
+    "moe": 0.0419
+   },
+   "households_moved_in_1999_or_earlier": {
+    "count": 11596,
+    "of": 94592,
+    "share": 0.1226,
+    "moe": 0.0162
+   },
+   "owner_occupied": {
+    "count": 41579,
+    "of": 94592,
+    "share": 0.4396,
+    "moe": 0.0257
+   },
+   "armed_forces_16_plus": {
+    "count": 20838,
+    "of": 189464,
+    "share": 0.11,
+    "moe": 0.0116
+   }
+  },
+  "Virginia Beach": {
+   "arrived_past_year": {
+    "count": 38446,
+    "of": 449581,
+    "share": 0.0855,
+    "moe": 0.0126
+   },
+   "moved_past_year": {
+    "count": 69405,
+    "of": 449581,
+    "share": 0.1544,
+    "moe": 0.018
+   },
+   "households_moved_in_2020_or_later": {
+    "count": 76826,
+    "of": 179761,
+    "share": 0.4274,
+    "moe": 0.027
+   },
+   "renters_moved_in_2020_or_later": {
+    "count": 45811,
+    "of": 66408,
+    "share": 0.6898,
+    "moe": 0.0466
+   },
+   "owners_moved_in_2020_or_later": {
+    "count": 31015,
+    "of": 113353,
+    "share": 0.2736,
+    "moe": 0.0234
+   },
+   "households_moved_in_1999_or_earlier": {
+    "count": 29842,
+    "of": 179761,
+    "share": 0.166,
+    "moe": 0.0126
+   },
+   "owner_occupied": {
+    "count": 113353,
+    "of": 179761,
+    "share": 0.6306,
+    "moe": 0.018
+   },
+   "armed_forces_16_plus": {
+    "count": 23321,
+    "of": 368717,
+    "share": 0.0632,
+    "moe": 0.008
+   }
+  },
+  "Chesapeake": {
+   "arrived_past_year": {
+    "count": 20285,
+    "of": 253588,
+    "share": 0.08,
+    "moe": 0.0161
+   },
+   "moved_past_year": {
+    "count": 27657,
+    "of": 253588,
+    "share": 0.1091,
+    "moe": 0.018
+   },
+   "households_moved_in_2020_or_later": {
+    "count": 35929,
+    "of": 95340,
+    "share": 0.3769,
+    "moe": 0.04
+   },
+   "renters_moved_in_2020_or_later": {
+    "count": 17882,
+    "of": 26496,
+    "share": 0.6749,
+    "moe": 0.0788
+   },
+   "owners_moved_in_2020_or_later": {
+    "count": 18047,
+    "of": 68844,
+    "share": 0.2621,
+    "moe": 0.0378
+   },
+   "households_moved_in_1999_or_earlier": {
+    "count": 18701,
+    "of": 95340,
+    "share": 0.1962,
+    "moe": 0.0198
+   },
+   "owner_occupied": {
+    "count": 68844,
+    "of": 95340,
+    "share": 0.7221,
+    "moe": 0.0278
+   },
+   "armed_forces_16_plus": {
+    "count": 7506,
+    "of": 201186,
+    "share": 0.0373,
+    "moe": 0.009
+   }
+  },
+  "Portsmouth": {
+   "arrived_past_year": {
+    "count": 6712,
+    "of": 95987,
+    "share": 0.0699,
+    "moe": 0.0182
+   },
+   "moved_past_year": {
+    "count": 8438,
+    "of": 95987,
+    "share": 0.0879,
+    "moe": 0.0196
+   },
+   "households_moved_in_2020_or_later": {
+    "count": 16933,
+    "of": 40288,
+    "share": 0.4203,
+    "moe": 0.0628
+   },
+   "renters_moved_in_2020_or_later": {
+    "count": 8967,
+    "of": 14656,
+    "share": 0.6118,
+    "moe": 0.1077
+   },
+   "owners_moved_in_2020_or_later": {
+    "count": 7966,
+    "of": 25632,
+    "share": 0.3108,
+    "moe": 0.0649
+   },
+   "households_moved_in_1999_or_earlier": {
+    "count": 8266,
+    "of": 40288,
+    "share": 0.2052,
+    "moe": 0.0292
+   },
+   "owner_occupied": {
+    "count": 25632,
+    "of": 40288,
+    "share": 0.6362,
+    "moe": 0.0348
+   },
+   "armed_forces_16_plus": {
+    "count": 3959,
+    "of": 76638,
+    "share": 0.0517,
+    "moe": 0.0129
+   }
+  },
+  "Newport News": {
+   "arrived_past_year": {
+    "count": 17271,
+    "of": 180816,
+    "share": 0.0955,
+    "moe": 0.0187
+   },
+   "moved_past_year": {
+    "count": 28533,
+    "of": 180816,
+    "share": 0.1578,
+    "moe": 0.0272
+   },
+   "households_moved_in_2020_or_later": {
+    "count": 33322,
+    "of": 76511,
+    "share": 0.4355,
+    "moe": 0.0401
+   },
+   "renters_moved_in_2020_or_later": {
+    "count": 24514,
+    "of": 38378,
+    "share": 0.6388,
+    "moe": 0.0544
+   },
+   "owners_moved_in_2020_or_later": {
+    "count": 8808,
+    "of": 38133,
+    "share": 0.231,
+    "moe": 0.0401
+   },
+   "households_moved_in_1999_or_earlier": {
+    "count": 11910,
+    "of": 76511,
+    "share": 0.1557,
+    "moe": 0.0199
+   },
+   "owner_occupied": {
+    "count": 38133,
+    "of": 76511,
+    "share": 0.4984,
+    "moe": 0.0278
+   },
+   "armed_forces_16_plus": {
+    "count": 6323,
+    "of": 145983,
+    "share": 0.0433,
+    "moe": 0.0089
+   }
+  },
+  "Hampton": {
+   "arrived_past_year": {
+    "count": 15295,
+    "of": 135847,
+    "share": 0.1126,
+    "moe": 0.0246
+   },
+   "moved_past_year": {
+    "count": 24333,
+    "of": 135847,
+    "share": 0.1791,
+    "moe": 0.031
+   },
+   "households_moved_in_2020_or_later": {
+    "count": 26778,
+    "of": 57961,
+    "share": 0.462,
+    "moe": 0.0448
+   },
+   "renters_moved_in_2020_or_later": {
+    "count": 18457,
+    "of": 25020,
+    "share": 0.7377,
+    "moe": 0.0634
+   },
+   "owners_moved_in_2020_or_later": {
+    "count": 8321,
+    "of": 32941,
+    "share": 0.2526,
+    "moe": 0.0432
+   },
+   "households_moved_in_1999_or_earlier": {
+    "count": 11047,
+    "of": 57961,
+    "share": 0.1906,
+    "moe": 0.0255
+   },
+   "owner_occupied": {
+    "count": 32941,
+    "of": 57961,
+    "share": 0.5683,
+    "moe": 0.0274
+   },
+   "armed_forces_16_plus": {
+    "count": 5901,
+    "of": 111135,
+    "share": 0.0531,
+    "moe": 0.013
+   }
+  },
+  "Virginia": {
+   "arrived_past_year": {
+    "count": 709790,
+    "of": 8721999,
+    "share": 0.0814,
+    "moe": 0.0025
+   },
+   "moved_past_year": {
+    "count": 1085848,
+    "of": 8721999,
+    "share": 0.1245,
+    "moe": 0.0033
+   },
+   "households_moved_in_2020_or_later": {
+    "count": 1370061,
+    "of": 3449307,
+    "share": 0.3972,
+    "moe": 0.0054
+   },
+   "renters_moved_in_2020_or_later": {
+    "count": 768415,
+    "of": 1134049,
+    "share": 0.6776,
+    "moe": 0.0082
+   },
+   "owners_moved_in_2020_or_later": {
+    "count": 601646,
+    "of": 2315258,
+    "share": 0.2599,
+    "moe": 0.0051
+   },
+   "households_moved_in_1999_or_earlier": {
+    "count": 593833,
+    "of": 3449307,
+    "share": 0.1722,
+    "moe": 0.0032
+   },
+   "owner_occupied": {
+    "count": 2315258,
+    "of": 3449307,
+    "share": 0.6712,
+    "moe": 0.0048
+   },
+   "armed_forces_16_plus": {
+    "count": 132715,
+    "of": 7173696,
+    "share": 0.0185,
+    "moe": 0.0008
+   }
+  },
+  "United States": {
+   "arrived_past_year": {
+    "count": 19673563,
+    "of": 336636468,
+    "share": 0.0584,
+    "moe": 0.0004
+   },
+   "moved_past_year": {
+    "count": 39597954,
+    "of": 336636468,
+    "share": 0.1176,
+    "moe": 0.0006
+   },
+   "households_moved_in_2020_or_later": {
+    "count": 51229722,
+    "of": 132737146,
+    "share": 0.3859,
+    "moe": 0.0012
+   },
+   "renters_moved_in_2020_or_later": {
+    "count": 29428662,
+    "of": 46101640,
+    "share": 0.6383,
+    "moe": 0.0017
+   },
+   "owners_moved_in_2020_or_later": {
+    "count": 21801060,
+    "of": 86635506,
+    "share": 0.2516,
+    "moe": 0.0009
+   },
+   "households_moved_in_1999_or_earlier": {
+    "count": 22550664,
+    "of": 132737146,
+    "share": 0.1699,
+    "moe": 0.0006
+   },
+   "owner_occupied": {
+    "count": 86635506,
+    "of": 132737146,
+    "share": 0.6527,
+    "moe": 0.0019
+   },
+   "armed_forces_16_plus": {
+    "count": 1272572,
+    "of": 276249478,
+    "share": 0.0046,
+    "moe": 0.0001
+   }
+  }
+ }
+}

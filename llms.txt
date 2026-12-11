@@ -11,4 +11,5 @@
 
 - [Home](https://jason-edelman.org/): projects
 - [CV](https://jason-edelman.org/cv/)
+- [Upcycle the Suburbs](https://jason-edelman.org/upcycle-suburbs/): twelve studies of Norfolk and Hampton Roads, from the walk to the nearest shop to the whole region unsprawled, each with its sources and methods
 - [Navigating GenAI in Higher Education](https://jason-edelman.org/talks/navigating-genai/): a talk, card by card

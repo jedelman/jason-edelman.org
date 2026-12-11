@@ -1,0 +1,2819 @@
+{
+ "bea": {
+  "jobs_2022": {
+   "total": 1120669,
+   "government": 226729,
+   "military": 65819,
+   "federal_civilian": 59722,
+   "state_local": 101188,
+   "manufacturing": 60970
+  },
+  "ranks_2022": {
+   "government": {
+    "value": 0.2023,
+    "rank_from_highest": 1,
+    "of": 45,
+    "median": 0.0931
+   },
+   "federal": {
+    "value": 0.112,
+    "rank_from_highest": 1,
+    "of": 45,
+    "median": 0.0156
+   },
+   "military": {
+    "value": 0.0587,
+    "rank_from_highest": 1,
+    "of": 45,
+    "median": 0.0042
+   },
+   "federal_civilian": {
+    "value": 0.0533,
+    "rank_from_highest": 2,
+    "of": 45,
+    "median": 0.0107
+   },
+   "state_local": {
+    "value": 0.0903,
+    "rank_from_highest": 8,
+    "of": 45,
+    "median": 0.0781
+   },
+   "manufacturing": {
+    "value": 0.0544,
+    "rank_from_highest": 18,
+    "of": 39,
+    "median": 0.0524
+   }
+  },
+  "metros": [
+   {
+    "name": "Atlanta-Sandy Springs-Alpharetta, GA",
+    "fips": "12060",
+    "government": 0.0802,
+    "federal": 0.0156,
+    "military": 0.0038,
+    "federal_civilian": 0.0118,
+    "state_local": 0.0646,
+    "manufacturing": 0.0452
+   },
+   {
+    "name": "Austin-Round Rock-Georgetown, TX",
+    "fips": "12420",
+    "government": 0.1003,
+    "federal": 0.0106,
+    "military": 0.0028,
+    "federal_civilian": 0.0078,
+    "state_local": 0.0897,
+    "manufacturing": 0.0414
+   },
+   {
+    "name": "Baltimore-Columbia-Towson, MD",
+    "fips": "12580",
+    "government": 0.1398,
+    "federal": 0.0542,
+    "military": 0.0125,
+    "federal_civilian": 0.0418,
+    "state_local": 0.0855,
+    "manufacturing": 0.0339
+   },
+   {
+    "name": "Boston-Cambridge-Newton, MA-NH",
+    "fips": "14460",
+    "government": 0.0828,
+    "federal": 0.0128,
+    "military": 0.0033,
+    "federal_civilian": 0.0094,
+    "state_local": 0.07,
+    "manufacturing": 0.0472
+   },
+   {
+    "name": "Charlotte-Concord-Gastonia, NC-SC",
+    "fips": "16740",
+    "government": 0.0869,
+    "federal": 0.0095,
+    "military": 0.0035,
+    "federal_civilian": 0.006,
+    "state_local": 0.0775,
+    "manufacturing": 0.0641
+   },
+   {
+    "name": "Chicago-Naperville-Elgin, IL-IN-WI",
+    "fips": "16980",
+    "government": 0.0902,
+    "federal": 0.014,
+    "military": 0.0054,
+    "federal_civilian": 0.0086,
+    "state_local": 0.0762,
+    "manufacturing": 0.0666
+   },
+   {
+    "name": "Cincinnati, OH-KY-IN",
+    "fips": "17140",
+    "government": 0.09,
+    "federal": 0.0138,
+    "military": 0.0038,
+    "federal_civilian": 0.0099,
+    "state_local": 0.0762,
+    "manufacturing": null
+   },
+   {
+    "name": "Cleveland-Elyria, OH",
+    "fips": "17460",
+    "government": 0.0951,
+    "federal": 0.0169,
+    "military": 0.0038,
+    "federal_civilian": 0.0131,
+    "state_local": 0.0781,
+    "manufacturing": 0.0885
+   },
+   {
+    "name": "Columbus, OH",
+    "fips": "18140",
+    "government": 0.1219,
+    "federal": 0.0134,
+    "military": 0.0036,
+    "federal_civilian": 0.0098,
+    "state_local": 0.1084,
+    "manufacturing": 0.0524
+   },
+   {
+    "name": "Dallas-Fort Worth-Arlington, TX",
+    "fips": "19100",
+    "government": 0.0784,
+    "federal": 0.0112,
+    "military": 0.0029,
+    "federal_civilian": 0.0083,
+    "state_local": 0.0672,
+    "manufacturing": 0.0546
+   },
+   {
+    "name": "Denver-Aurora-Lakewood, CO *",
+    "fips": "19740",
+    "government": 0.0999,
+    "federal": 0.0168,
+    "military": 0.0043,
+    "federal_civilian": 0.0124,
+    "state_local": 0.0831,
+    "manufacturing": null
+   },
+   {
+    "name": "Detroit-Warren-Dearborn, MI",
+    "fips": "19820",
+    "government": 0.0735,
+    "federal": 0.0134,
+    "military": 0.0027,
+    "federal_civilian": 0.0107,
+    "state_local": 0.0601,
+    "manufacturing": 0.0969
+   },
+   {
+    "name": "Houston-The Woodlands-Sugar Land, TX",
+    "fips": "26420",
+    "government": 0.0905,
+    "federal": 0.01,
+    "military": 0.0033,
+    "federal_civilian": 0.0067,
+    "state_local": 0.0806,
+    "manufacturing": 0.0516
+   },
+   {
+    "name": "Indianapolis-Carmel-Anderson, IN",
+    "fips": "26900",
+    "government": 0.0962,
+    "federal": 0.0161,
+    "military": 0.0042,
+    "federal_civilian": 0.0119,
+    "state_local": 0.0802,
+    "manufacturing": 0.0672
+   },
+   {
+    "name": "Jacksonville, FL",
+    "fips": "27260",
+    "government": 0.0906,
+    "federal": 0.0349,
+    "military": 0.0165,
+    "federal_civilian": 0.0184,
+    "state_local": 0.0556,
+    "manufacturing": 0.0345
+   },
+   {
+    "name": "Kansas City, MO-KS",
+    "fips": "28140",
+    "government": 0.1072,
+    "federal": 0.0268,
+    "military": 0.0071,
+    "federal_civilian": 0.0196,
+    "state_local": 0.0804,
+    "manufacturing": 0.0596
+   },
+   {
+    "name": "Las Vegas-Henderson-Paradise, NV",
+    "fips": "29820",
+    "government": 0.0811,
+    "federal": 0.0212,
+    "military": 0.0114,
+    "federal_civilian": 0.0098,
+    "state_local": 0.0599,
+    "manufacturing": 0.0216
+   },
+   {
+    "name": "Los Angeles-Long Beach-Anaheim, CA",
+    "fips": "31080",
+    "government": 0.0839,
+    "federal": 0.0087,
+    "military": 0.0022,
+    "federal_civilian": 0.0065,
+    "state_local": 0.0752,
+    "manufacturing": 0.0553
+   },
+   {
+    "name": "Memphis, TN-MS-AR",
+    "fips": "32820",
+    "government": 0.0968,
+    "federal": 0.0229,
+    "military": 0.0062,
+    "federal_civilian": 0.0167,
+    "state_local": 0.0739,
+    "manufacturing": 0.0535
+   },
+   {
+    "name": "Miami-Fort Lauderdale-Pompano Beach, FL",
+    "fips": "33100",
+    "government": 0.0688,
+    "federal": 0.0107,
+    "military": 0.0029,
+    "federal_civilian": 0.0078,
+    "state_local": 0.0581,
+    "manufacturing": 0.0243
+   },
+   {
+    "name": "Milwaukee-Waukesha, WI",
+    "fips": "33340",
+    "government": 0.0802,
+    "federal": 0.0136,
+    "military": 0.0037,
+    "federal_civilian": 0.01,
+    "state_local": 0.0665,
+    "manufacturing": 0.1084
+   },
+   {
+    "name": "Minneapolis-St. Paul-Bloomington, MN-WI",
+    "fips": "33460",
+    "government": 0.1002,
+    "federal": 0.0126,
+    "military": 0.0046,
+    "federal_civilian": 0.008,
+    "state_local": 0.0876,
+    "manufacturing": 0.0814
+   },
+   {
+    "name": "Nashville-Davidson--Murfreesboro--Franklin, TN",
+    "fips": "34980",
+    "government": 0.0756,
+    "federal": 0.0126,
+    "military": 0.0036,
+    "federal_civilian": 0.009,
+    "state_local": 0.063,
+    "manufacturing": 0.0578
+   },
+   {
+    "name": "New York-Newark-Jersey City, NY-NJ-PA",
+    "fips": "35620",
+    "government": 0.095,
+    "federal": 0.0103,
+    "military": 0.0026,
+    "federal_civilian": 0.0077,
+    "state_local": 0.0847,
+    "manufacturing": null
+   },
+   {
+    "name": "Oklahoma City, OK",
+    "fips": "36420",
+    "government": 0.1394,
+    "federal": 0.0441,
+    "military": 0.0122,
+    "federal_civilian": 0.0319,
+    "state_local": 0.0953,
+    "manufacturing": 0.0404
+   },
+   {
+    "name": "Orlando-Kissimmee-Sanford, FL",
+    "fips": "36740",
+    "government": 0.0653,
+    "federal": 0.0107,
+    "military": 0.0025,
+    "federal_civilian": 0.0082,
+    "state_local": 0.0546,
+    "manufacturing": 0.0296
+   },
+   {
+    "name": "Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",
+    "fips": "37980",
+    "government": 0.0886,
+    "federal": 0.0181,
+    "military": 0.0052,
+    "federal_civilian": 0.0129,
+    "state_local": 0.0705,
+    "manufacturing": null
+   },
+   {
+    "name": "Phoenix-Mesa-Chandler, AZ",
+    "fips": "38060",
+    "government": 0.0805,
+    "federal": 0.0122,
+    "military": 0.0049,
+    "federal_civilian": 0.0073,
+    "state_local": 0.0683,
+    "manufacturing": 0.049
+   },
+   {
+    "name": "Pittsburgh, PA",
+    "fips": "38300",
+    "government": 0.0788,
+    "federal": 0.0162,
+    "military": 0.0036,
+    "federal_civilian": 0.0126,
+    "state_local": 0.0626,
+    "manufacturing": 0.0581
+   },
+   {
+    "name": "Portland-Vancouver-Hillsboro, OR-WA",
+    "fips": "38900",
+    "government": 0.0926,
+    "federal": 0.0144,
+    "military": 0.0035,
+    "federal_civilian": 0.0109,
+    "state_local": 0.0782,
+    "manufacturing": 0.0809
+   },
+   {
+    "name": "Providence-Warwick, RI-MA",
+    "fips": "39300",
+    "government": 0.1059,
+    "federal": 0.0216,
+    "military": 0.009,
+    "federal_civilian": 0.0127,
+    "state_local": 0.0843,
+    "manufacturing": null
+   },
+   {
+    "name": "Raleigh-Cary, NC",
+    "fips": "39580",
+    "government": 0.1011,
+    "federal": 0.0099,
+    "military": 0.0034,
+    "federal_civilian": 0.0065,
+    "state_local": 0.0912,
+    "manufacturing": 0.036
+   },
+   {
+    "name": "Richmond, VA *",
+    "fips": "40060",
+    "government": 0.1316,
+    "federal": 0.0313,
+    "military": 0.0124,
+    "federal_civilian": 0.0189,
+    "state_local": 0.1002,
+    "manufacturing": 0.0373
+   },
+   {
+    "name": "Riverside-San Bernardino-Ontario, CA",
+    "fips": "40140",
+    "government": 0.1176,
+    "federal": 0.0172,
+    "military": 0.0083,
+    "federal_civilian": 0.0089,
+    "state_local": 0.1004,
+    "manufacturing": 0.0464
+   },
+   {
+    "name": "Sacramento-Roseville-Folsom, CA",
+    "fips": "40900",
+    "government": 0.1763,
+    "federal": 0.0128,
+    "military": 0.0028,
+    "federal_civilian": 0.0099,
+    "state_local": 0.1636,
+    "manufacturing": 0.0305
+   },
+   {
+    "name": "St. Louis, MO-IL",
+    "fips": "41180",
+    "government": 0.0913,
+    "federal": 0.022,
+    "military": 0.007,
+    "federal_civilian": 0.015,
+    "state_local": 0.0693,
+    "manufacturing": null
+   },
+   {
+    "name": "Salt Lake City, UT",
+    "fips": "41620",
+    "government": 0.1129,
+    "federal": 0.0161,
+    "military": 0.0044,
+    "federal_civilian": 0.0117,
+    "state_local": 0.0968,
+    "manufacturing": 0.0618
+   },
+   {
+    "name": "San Antonio-New Braunfels, TX",
+    "fips": "41700",
+    "government": 0.1296,
+    "federal": 0.0468,
+    "military": 0.0238,
+    "federal_civilian": 0.023,
+    "state_local": 0.0827,
+    "manufacturing": 0.0377
+   },
+   {
+    "name": "San Diego-Chula Vista-Carlsbad, CA",
+    "fips": "41740",
+    "government": 0.1489,
+    "federal": 0.0612,
+    "military": 0.04,
+    "federal_civilian": 0.0212,
+    "state_local": 0.0878,
+    "manufacturing": 0.0555
+   },
+   {
+    "name": "San Francisco-Oakland-Berkeley, CA",
+    "fips": "41860",
+    "government": 0.0931,
+    "federal": 0.011,
+    "military": 0.0025,
+    "federal_civilian": 0.0086,
+    "state_local": 0.0821,
+    "manufacturing": 0.047
+   },
+   {
+    "name": "San Jose-Sunnyvale-Santa Clara, CA",
+    "fips": "41940",
+    "government": 0.0674,
+    "federal": 0.0088,
+    "military": 0.002,
+    "federal_civilian": 0.0069,
+    "state_local": 0.0586,
+    "manufacturing": 0.1233
+   },
+   {
+    "name": "Seattle-Tacoma-Bellevue, WA",
+    "fips": "42660",
+    "government": 0.1147,
+    "federal": 0.0268,
+    "military": 0.0152,
+    "federal_civilian": 0.0116,
+    "state_local": 0.0879,
+    "manufacturing": 0.0597
+   },
+   {
+    "name": "Tampa-St. Petersburg-Clearwater, FL",
+    "fips": "45300",
+    "government": 0.0757,
+    "federal": 0.0185,
+    "military": 0.0061,
+    "federal_civilian": 0.0125,
+    "state_local": 0.0572,
+    "manufacturing": 0.0376
+   },
+   {
+    "name": "Virginia Beach-Norfolk-Newport News, VA-NC *",
+    "fips": "47260",
+    "government": 0.2023,
+    "federal": 0.112,
+    "military": 0.0587,
+    "federal_civilian": 0.0533,
+    "state_local": 0.0903,
+    "manufacturing": 0.0544
+   },
+   {
+    "name": "Washington-Arlington-Alexandria, DC-VA-MD-WV *",
+    "fips": "47900",
+    "government": 0.172,
+    "federal": 0.0989,
+    "military": 0.0143,
+    "federal_civilian": 0.0846,
+    "state_local": 0.0732,
+    "manufacturing": 0.0143
+   }
+  ],
+  "metros_with_most_government": [
+   {
+    "name": "Virginia Beach-Norfolk-Newport News, VA-NC *",
+    "government": 0.2023,
+    "federal": 0.112
+   },
+   {
+    "name": "Sacramento-Roseville-Folsom, CA",
+    "government": 0.1763,
+    "federal": 0.0128
+   },
+   {
+    "name": "Washington-Arlington-Alexandria, DC-VA-MD-WV *",
+    "government": 0.172,
+    "federal": 0.0989
+   },
+   {
+    "name": "San Diego-Chula Vista-Carlsbad, CA",
+    "government": 0.1489,
+    "federal": 0.0612
+   },
+   {
+    "name": "Baltimore-Columbia-Towson, MD",
+    "government": 0.1398,
+    "federal": 0.0542
+   },
+   {
+    "name": "Oklahoma City, OK",
+    "government": 0.1394,
+    "federal": 0.0441
+   },
+   {
+    "name": "Richmond, VA *",
+    "government": 0.1316,
+    "federal": 0.0313
+   },
+   {
+    "name": "San Antonio-New Braunfels, TX",
+    "government": 0.1296,
+    "federal": 0.0468
+   },
+   {
+    "name": "Columbus, OH",
+    "government": 0.1219,
+    "federal": 0.0134
+   },
+   {
+    "name": "Riverside-San Bernardino-Ontario, CA",
+    "government": 0.1176,
+    "federal": 0.0172
+   }
+  ],
+  "gdp": {
+   "year": 2024,
+   "total_thousands": 133252912,
+   "government": 0.2552,
+   "manufacturing": 0.0784,
+   "transportation": 0.0315,
+   "manufacturing_suppressed": [
+    "Gates, NC",
+    "Portsmouth (Independent City), VA",
+    "James City + Williamsburg, VA*"
+   ],
+   "places": [
+    {
+     "fips": "51810",
+     "name": "Virginia Beach (Independent City), VA",
+     "gdp_thousands": 32760786,
+     "government": 0.2145,
+     "manufacturing": 0.0307
+    },
+    {
+     "fips": "51710",
+     "name": "Norfolk (Independent City), VA",
+     "gdp_thousands": 27291960,
+     "government": 0.366,
+     "manufacturing": 0.0365
+    },
+    {
+     "fips": "51700",
+     "name": "Newport News (Independent City), VA",
+     "gdp_thousands": 18892507,
+     "government": 0.1751,
+     "manufacturing": 0.3322
+    },
+    {
+     "fips": "51550",
+     "name": "Chesapeake (Independent City), VA",
+     "gdp_thousands": 15020705,
+     "government": 0.1312,
+     "manufacturing": 0.0523
+    },
+    {
+     "fips": "51650",
+     "name": "Hampton (Independent City), VA",
+     "gdp_thousands": 9023200,
+     "government": 0.4233,
+     "manufacturing": 0.037
+    },
+    {
+     "fips": "51931",
+     "name": "James City + Williamsburg, VA*",
+     "gdp_thousands": 8051883,
+     "government": 0.1285,
+     "manufacturing": null
+    },
+    {
+     "fips": "51740",
+     "name": "Portsmouth (Independent City), VA",
+     "gdp_thousands": 7816746,
+     "government": 0.5364,
+     "manufacturing": null
+    },
+    {
+     "fips": "51800",
+     "name": "Suffolk (Independent City), VA",
+     "gdp_thousands": 5737441,
+     "government": 0.1974,
+     "manufacturing": 0.1006
+    },
+    {
+     "fips": "51958",
+     "name": "York + Poquoson, VA*",
+     "gdp_thousands": 4023174,
+     "government": 0.2358,
+     "manufacturing": 0.0153
+    },
+    {
+     "fips": "51093",
+     "name": "Isle of Wight, VA",
+     "gdp_thousands": 1695264,
+     "government": 0.0975,
+     "manufacturing": 0.1955
+    },
+    {
+     "fips": "51073",
+     "name": "Gloucester, VA",
+     "gdp_thousands": 1304141,
+     "government": 0.172,
+     "manufacturing": 0.0294
+    },
+    {
+     "fips": "37053",
+     "name": "Currituck, NC",
+     "gdp_thousands": 1181259,
+     "government": 0.1039,
+     "manufacturing": 0.0155
+    },
+    {
+     "fips": "51115",
+     "name": "Mathews, VA",
+     "gdp_thousands": 246311,
+     "government": 0.1528,
+     "manufacturing": 0.0748
+    },
+    {
+     "fips": "37073",
+     "name": "Gates, NC",
+     "gdp_thousands": 207535,
+     "government": 0.19,
+     "manufacturing": null
+    }
+   ]
+  }
+ },
+ "jobs_2024": {
+  "metro": 728852,
+  "public": 108078,
+  "federal": 8134,
+  "public_work": 133631,
+  "by_anchor": {
+   "base": 12312,
+   "shipyard": 23149,
+   "port": 2457,
+   "university_public": 10713,
+   "university_private": 3665,
+   "nasa": 950
+  },
+  "named": {
+   "Batten University": 136,
+   "Cheatham Annex": 104,
+   "Christopher Newport University": 1595,
+   "Coast Guard Station Portsmouth": 450,
+   "College of William and Mary": 875,
+   "Craney Island": 113,
+   "Eastern Virginia Medical School": 438,
+   "Hampton University": 845,
+   "Joint Base Langley-Eustis": 2652,
+   "Joint Expeditionary Base Little Creek-Fort Story": 566,
+   "Lafayette River Complex": 1,
+   "Langley Research Center": 950,
+   "Lyon Shipyard": 499,
+   "Marine Hydraulics International": 56,
+   "Naval Air Station Oceana": 646,
+   "Naval Air Station Oceana Dam Neck Annex": 376,
+   "Naval Medical Center Portsmouth": 3224,
+   "Naval Station Norfolk": 2709,
+   "Naval Support Activity Hampton Roads": 627,
+   "Naval Support Activity Northwest Chesapeake": 549,
+   "Naval Weapons Station Yorktown": 163,
+   "Newport News Marine Terminal": 153,
+   "Newport News Shipbuilding": 22274,
+   "Norfolk International Terminals": 759,
+   "Norfolk Naval Shipyard": 320,
+   "Norfolk State University": 1780,
+   "Old Dominion University": 4185,
+   "Portsmouth Marine Terminal": 716,
+   "Regent University": 2684,
+   "Tidewater Community College - Center for Workforce Solutions": 143,
+   "Tidewater Community College - Norfolk Campus": 947,
+   "Tidewater Community College - Portsmouth Campus": 216,
+   "Tidewater Community College - Virginia Beach Campus": 534,
+   "United States Coast Guard Training Center Yorktown": 132,
+   "Virginia International Gateway": 829
+  }
+ },
+ "work_vs_errands": {
+  "specs": [
+   {
+    "measures": [
+     "lj45"
+    ],
+    "fits": {
+     "carless": {
+      "lj45": {
+       "per_iqr": 0.0087,
+       "ci90": [
+        0.0014,
+        0.0159
+       ],
+       "p": 0.049
+      },
+      "n": 920,
+      "r2": 0.392
+     },
+     "cars_per_hh": {
+      "lj45": {
+       "per_iqr": -0.0389,
+       "ci90": [
+        -0.0659,
+        -0.012
+       ],
+       "p": 0.018
+      },
+      "n": 920,
+      "r2": 0.699
+     }
+    }
+   },
+   {
+    "measures": [
+     "lshop30"
+    ],
+    "fits": {
+     "carless": {
+      "lshop30": {
+       "per_iqr": -0.0059,
+       "ci90": [
+        -0.0111,
+        -0.0007
+       ],
+       "p": 0.06
+      },
+      "n": 920,
+      "r2": 0.392
+     },
+     "cars_per_hh": {
+      "lshop30": {
+       "per_iqr": 0.0104,
+       "ci90": [
+        -0.0092,
+        0.03
+       ],
+       "p": 0.383
+      },
+      "n": 920,
+      "r2": 0.696
+     }
+    }
+   },
+   {
+    "measures": [
+     "lshop800"
+    ],
+    "fits": {
+     "carless": {
+      "lshop800": {
+       "per_iqr": -0.0017,
+       "ci90": [
+        -0.0076,
+        0.0041
+       ],
+       "p": 0.63
+      },
+      "n": 920,
+      "r2": 0.39
+     },
+     "cars_per_hh": {
+      "lshop800": {
+       "per_iqr": -0.0246,
+       "ci90": [
+        -0.0462,
+        -0.0031
+       ],
+       "p": 0.06
+      },
+      "n": 920,
+      "r2": 0.697
+     }
+    }
+   },
+   {
+    "measures": [
+     "lprox8"
+    ],
+    "fits": {
+     "carless": {
+      "lprox8": {
+       "per_iqr": 0.0039,
+       "ci90": [
+        -0.0022,
+        0.0101
+       ],
+       "p": 0.288
+      },
+      "n": 920,
+      "r2": 0.39
+     },
+     "cars_per_hh": {
+      "lprox8": {
+       "per_iqr": -0.0076,
+       "ci90": [
+        -0.03,
+        0.0148
+       ],
+       "p": 0.576
+      },
+      "n": 920,
+      "r2": 0.696
+     }
+    }
+   },
+   {
+    "measures": [
+     "commute_km"
+    ],
+    "fits": {
+     "carless": {
+      "commute_km": {
+       "per_iqr": -0.0061,
+       "ci90": [
+        -0.0125,
+        0.0002
+       ],
+       "p": 0.112
+      },
+      "n": 920,
+      "r2": 0.392
+     },
+     "cars_per_hh": {
+      "commute_km": {
+       "per_iqr": 0.0171,
+       "ci90": [
+        -0.0045,
+        0.0386
+       ],
+       "p": 0.193
+      },
+      "n": 920,
+      "r2": 0.697
+     }
+    }
+   },
+   {
+    "measures": [
+     "service"
+    ],
+    "fits": {
+     "carless": {
+      "service": {
+       "per_iqr": 0.0121,
+       "ci90": [
+        0.0044,
+        0.0198
+       ],
+       "p": 0.01
+      },
+      "n": 920,
+      "r2": 0.399
+     },
+     "cars_per_hh": {
+      "service": {
+       "per_iqr": -0.0412,
+       "ci90": [
+        -0.0616,
+        -0.0207
+       ],
+       "p": 0.001
+      },
+      "n": 920,
+      "r2": 0.701
+     }
+    }
+   },
+   {
+    "measures": [
+     "lpw45"
+    ],
+    "fits": {
+     "carless": {
+      "lpw45": {
+       "per_iqr": 0.0153,
+       "ci90": [
+        0.0061,
+        0.0245
+       ],
+       "p": 0.006
+      },
+      "n": 920,
+      "r2": 0.396
+     },
+     "cars_per_hh": {
+      "lpw45": {
+       "per_iqr": -0.0478,
+       "ci90": [
+        -0.0804,
+        -0.0152
+       ],
+       "p": 0.016
+      },
+      "n": 920,
+      "r2": 0.699
+     }
+    }
+   },
+   {
+    "measures": [
+     "lj45",
+     "lshop30"
+    ],
+    "fits": {
+     "carless": {
+      "lj45": {
+       "per_iqr": 0.0262,
+       "ci90": [
+        0.0159,
+        0.0365
+       ],
+       "p": 0.0
+      },
+      "lshop30": {
+       "per_iqr": -0.0189,
+       "ci90": [
+        -0.0262,
+        -0.0116
+       ],
+       "p": 0.0
+      },
+      "n": 920,
+      "r2": 0.406
+     },
+     "cars_per_hh": {
+      "lj45": {
+       "per_iqr": -0.0899,
+       "ci90": [
+        -0.1239,
+        -0.0559
+       ],
+       "p": 0.0
+      },
+      "lshop30": {
+       "per_iqr": 0.055,
+       "ci90": [
+        0.0298,
+        0.0801
+       ],
+       "p": 0.0
+      },
+      "n": 920,
+      "r2": 0.704
+     }
+    }
+   },
+   {
+    "measures": [
+     "lj45",
+     "lshop800"
+    ],
+    "fits": {
+     "carless": {
+      "lj45": {
+       "per_iqr": 0.0111,
+       "ci90": [
+        0.003,
+        0.0193
+       ],
+       "p": 0.024
+      },
+      "lshop800": {
+       "per_iqr": -0.0054,
+       "ci90": [
+        -0.0121,
+        0.0013
+       ],
+       "p": 0.184
+      },
+      "n": 920,
+      "r2": 0.394
+     },
+     "cars_per_hh": {
+      "lj45": {
+       "per_iqr": -0.0327,
+       "ci90": [
+        -0.0611,
+        -0.0042
+       ],
+       "p": 0.059
+      },
+      "lshop800": {
+       "per_iqr": -0.0138,
+       "ci90": [
+        -0.0364,
+        0.0089
+       ],
+       "p": 0.317
+      },
+      "n": 920,
+      "r2": 0.699
+     }
+    }
+   },
+   {
+    "measures": [
+     "lprox8",
+     "service"
+    ],
+    "fits": {
+     "carless": {
+      "lprox8": {
+       "per_iqr": 0.0045,
+       "ci90": [
+        -0.0015,
+        0.0106
+       ],
+       "p": 0.219
+      },
+      "service": {
+       "per_iqr": 0.0123,
+       "ci90": [
+        0.0046,
+        0.02
+       ],
+       "p": 0.009
+      },
+      "n": 920,
+      "r2": 0.4
+     },
+     "cars_per_hh": {
+      "lprox8": {
+       "per_iqr": -0.0096,
+       "ci90": [
+        -0.0321,
+        0.0129
+       ],
+       "p": 0.484
+      },
+      "service": {
+       "per_iqr": -0.0416,
+       "ci90": [
+        -0.062,
+        -0.0212
+       ],
+       "p": 0.001
+      },
+      "n": 920,
+      "r2": 0.701
+     }
+    }
+   },
+   {
+    "measures": [
+     "commute_km",
+     "service"
+    ],
+    "fits": {
+     "carless": {
+      "commute_km": {
+       "per_iqr": -0.0047,
+       "ci90": [
+        -0.0111,
+        0.0018
+       ],
+       "p": 0.232
+      },
+      "service": {
+       "per_iqr": 0.0115,
+       "ci90": [
+        0.0038,
+        0.0193
+       ],
+       "p": 0.015
+      },
+      "n": 920,
+      "r2": 0.401
+     },
+     "cars_per_hh": {
+      "commute_km": {
+       "per_iqr": 0.0121,
+       "ci90": [
+        -0.0096,
+        0.0338
+       ],
+       "p": 0.359
+      },
+      "service": {
+       "per_iqr": -0.0397,
+       "ci90": [
+        -0.0602,
+        -0.0193
+       ],
+       "p": 0.001
+      },
+      "n": 920,
+      "r2": 0.701
+     }
+    }
+   },
+   {
+    "measures": [
+     "lj45",
+     "lpw45"
+    ],
+    "fits": {
+     "carless": {
+      "lj45": {
+       "per_iqr": -0.0017,
+       "ci90": [
+        -0.0115,
+        0.008
+       ],
+       "p": 0.772
+      },
+      "lpw45": {
+       "per_iqr": 0.0169,
+       "ci90": [
+        0.0042,
+        0.0295
+       ],
+       "p": 0.028
+      },
+      "n": 920,
+      "r2": 0.396
+     },
+     "cars_per_hh": {
+      "lj45": {
+       "per_iqr": -0.0213,
+       "ci90": [
+        -0.0647,
+        0.0222
+       ],
+       "p": 0.421
+      },
+      "lpw45": {
+       "per_iqr": -0.0287,
+       "ci90": [
+        -0.0816,
+        0.0242
+       ],
+       "p": 0.372
+      },
+      "n": 920,
+      "r2": 0.699
+     }
+    }
+   }
+  ],
+  "iqr": {
+   "lj45": 2.2038,
+   "lshop30": 1.6357,
+   "lshop800": 2.5723,
+   "lprox8": 0.8628,
+   "commute_km": 3.8842,
+   "service": 0.1663,
+   "lpw45": 5.9618
+  },
+  "quartiles": {
+   "lj45": [
+    1618.75,
+    14672.5
+   ],
+   "lshop30": [
+    158.75,
+    819.0
+   ],
+   "lshop800": [
+    12.0,
+    169.25
+   ],
+   "lprox8": [
+    52357.25,
+    124074.5
+   ],
+   "commute_km": [
+    9.457,
+    13.341
+   ],
+   "service": [
+    0.023,
+    0.19
+   ],
+   "lpw45": [
+    2.0,
+    1164.0
+   ]
+  },
+  "corr": {
+   "lj45": {
+    "lj45": 1.0,
+    "lshop30": 0.74,
+    "lshop800": 0.48,
+    "lprox8": 0.48,
+    "commute_km": -0.47,
+    "service": 0.76,
+    "lpw45": 0.79
+   },
+   "lshop30": {
+    "lj45": 0.74,
+    "lshop30": 1.0,
+    "lshop800": 0.59,
+    "lprox8": 0.46,
+    "commute_km": -0.4,
+    "service": 0.42,
+    "lpw45": 0.43
+   },
+   "lshop800": {
+    "lj45": 0.48,
+    "lshop30": 0.59,
+    "lshop800": 1.0,
+    "lprox8": 0.22,
+    "commute_km": -0.22,
+    "service": 0.3,
+    "lpw45": 0.29
+   },
+   "lprox8": {
+    "lj45": 0.48,
+    "lshop30": 0.46,
+    "lshop800": 0.22,
+    "lprox8": 1.0,
+    "commute_km": -0.79,
+    "service": 0.01,
+    "lpw45": 0.34
+   },
+   "commute_km": {
+    "lj45": -0.47,
+    "lshop30": -0.4,
+    "lshop800": -0.22,
+    "lprox8": -0.79,
+    "commute_km": 1.0,
+    "service": -0.14,
+    "lpw45": -0.38
+   },
+   "service": {
+    "lj45": 0.76,
+    "lshop30": 0.42,
+    "lshop800": 0.3,
+    "lprox8": 0.01,
+    "commute_km": -0.14,
+    "service": 1.0,
+    "lpw45": 0.69
+   },
+   "lpw45": {
+    "lj45": 0.79,
+    "lshop30": 0.43,
+    "lshop800": 0.29,
+    "lprox8": 0.34,
+    "commute_km": -0.38,
+    "service": 0.69,
+    "lpw45": 1.0
+   }
+  }
+ },
+ "measures": {
+  "lj45": "jobs within 45 min by bus (work)",
+  "lshop30": "shop jobs within 30 min by bus (errands)",
+  "lshop800": "shop jobs within 800 m on foot (errands)",
+  "lprox8": "jobs within 8 km, straight line",
+  "commute_km": "median distance from home to work, own workers (km)",
+  "service": "share of jobs within 8 km the bus reaches in 45 min",
+  "lpw45": "public work within 45 min by bus"
+ },
+ "reach": {
+  "Naval Station Norfolk": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.28,
+     "within60": 0.28,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.146,
+     "within60": 0.249,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.241,
+     "within60": 0.446,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.183,
+     "within60": 0.4,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.038,
+     "within60": 0.059,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.083,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.062,
+     "within60": 0.087,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.044,
+     "within60": 0.106,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.066,
+     "within60": 0.101,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.059,
+    "within60": 0.098
+   }
+  },
+  "Norfolk Naval Shipyard": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.119,
+     "within60": 0.4,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.086,
+     "within60": 0.109,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.103,
+     "within60": 0.103,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.016,
+     "within60": 0.035,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.086,
+     "within60": 0.105,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.02,
+     "within60": 0.04,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.05,
+     "within60": 0.098,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.014,
+     "within60": 0.027,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.025,
+    "within60": 0.049
+   }
+  },
+  "Newport News Shipbuilding": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.15,
+     "within60": 0.282,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.099,
+     "within60": 0.099,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.082,
+     "within60": 0.102,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.2,
+     "within60": 0.2,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.039,
+     "within60": 0.093,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.034,
+     "within60": 0.112,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.136,
+     "within60": 0.204,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.008,
+     "within60": 0.026,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.048,
+    "within60": 0.099
+   }
+  },
+  "Norfolk International Terminals": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.127,
+     "within60": 0.265,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.106,
+     "within60": 0.208,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.056,
+     "within60": 0.282,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.056,
+     "within60": 0.338,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.018,
+     "within60": 0.054,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.144,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.023,
+     "within60": 0.081,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.032,
+     "within60": 0.099,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.023,
+     "within60": 0.072,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.025,
+    "within60": 0.082
+   }
+  },
+  "Virginia International Gateway": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.005,
+     "within60": 0.005,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.008,
+     "within60": 0.008,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.006,
+     "within60": 0.006,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.004,
+    "within60": 0.004
+   }
+  },
+  "Portsmouth Marine Terminal": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.029,
+     "within60": 0.029,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.024,
+     "within60": 0.024,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.005,
+     "within60": 0.005,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.011,
+     "within60": 0.011,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.007,
+     "within60": 0.007,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.003,
+     "within60": 0.003,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.007,
+    "within60": 0.007
+   }
+  },
+  "Newport News Marine Terminal": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.054,
+     "within60": 0.282,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.099,
+     "within60": 0.099,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.082,
+     "within60": 0.102,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.2,
+     "within60": 0.2,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.028,
+     "within60": 0.07,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.014,
+     "within60": 0.077,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.128,
+     "within60": 0.191,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.001,
+     "within60": 0.015,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.037,
+    "within60": 0.079
+   }
+  },
+  "Old Dominion University": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.232,
+     "within60": 0.275,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.0,
+     "within60": 0.208,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.16,
+     "within60": 0.184,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.167,
+     "within60": 0.255,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.0,
+     "within60": 0.01,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.006,
+     "within60": 0.009,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.025,
+     "within60": 0.044,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.022,
+     "within60": 0.05,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.017,
+    "within60": 0.034
+   }
+  },
+  "Norfolk State University": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.037,
+     "within60": 0.155,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.399,
+     "within60": 0.545,
+     "median_min": 53.7
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.216,
+     "within60": 0.341,
+     "median_min": 69.7
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.085,
+     "within60": 0.505,
+     "median_min": 55.3
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.033,
+     "within60": 0.088,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.019,
+     "within60": 0.314,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.033,
+     "within60": 0.114,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.092,
+     "within60": 0.21,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.044,
+     "within60": 0.085,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.052,
+    "within60": 0.125
+   }
+  },
+  "Christopher Newport University": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.096,
+     "within60": 0.096,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.0,
+     "within60": 0.054,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.0,
+     "within60": 0.041,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.028,
+     "within60": 0.048,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.037,
+     "within60": 0.077,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.017,
+     "within60": 0.04,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.023,
+     "within60": 0.024,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.026,
+    "within60": 0.046
+   }
+  },
+  "Hampton University": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.054,
+     "within60": 0.054,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.0,
+     "within60": 0.099,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.036,
+     "within60": 0.063,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.051,
+     "within60": 0.2,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.022,
+     "within60": 0.075,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.024,
+     "within60": 0.072,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.06,
+     "within60": 0.184,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.0,
+     "within60": 0.017,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.023,
+    "within60": 0.077
+   }
+  },
+  "Langley Research Center": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.001,
+     "within60": 0.001,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.001,
+     "within60": 0.001,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.0,
+    "within60": 0.0
+   }
+  },
+  "Joint Base Langley-Eustis": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.0,
+     "within60": 0.054,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.01,
+     "within60": 0.019,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.051,
+     "within60": 0.051,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.03,
+     "within60": 0.044,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.038,
+     "within60": 0.042,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.057,
+     "within60": 0.105,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.002,
+     "within60": 0.003,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.028,
+    "within60": 0.041
+   }
+  },
+  "Naval Air Station Oceana": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.057,
+     "within60": 0.089,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.052,
+     "within60": 0.097,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.008,
+     "within60": 0.019,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.072,
+     "within60": 0.097,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.049,
+    "within60": 0.078
+   }
+  },
+  "Joint Expeditionary Base Little Creek-Fort Story": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.161,
+     "within60": 0.28,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.07,
+     "within60": 0.146,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.178,
+     "within60": 0.267,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.218,
+     "within60": 0.337,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.045,
+     "within60": 0.062,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.051,
+     "within60": 0.072,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.044,
+     "within60": 0.07,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.075,
+     "within60": 0.105,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.059,
+    "within60": 0.085
+   }
+  },
+  "Naval Medical Center Portsmouth": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.0,
+     "within60": 0.0,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.156,
+     "within60": 0.4,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.073,
+     "within60": 0.085,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.127,
+     "within60": 0.127,
+     "median_min": 99.0
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.012,
+     "within60": 0.018,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.086,
+     "within60": 0.105,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.021,
+     "within60": 0.03,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.04,
+     "within60": 0.074,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.013,
+     "within60": 0.013,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.022,
+    "within60": 0.034
+   }
+  },
+  "Eastern Virginia Medical School": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.037,
+     "within60": 0.129,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.115,
+     "within60": 0.399,
+     "median_min": 99.0
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.175,
+     "within60": 0.329,
+     "median_min": 99.0
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.16,
+     "within60": 0.283,
+     "median_min": 66.3
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.013,
+     "within60": 0.027,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.019,
+     "within60": 0.019,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.007,
+     "within60": 0.031,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.036,
+     "within60": 0.094,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.041,
+     "within60": 0.064,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.028,
+    "within60": 0.06
+   }
+  },
+  "Tidewater Community College - Norfolk Campus": {
+   "kind": {
+    "A or B (1940)": {
+     "households": 9415,
+     "within45": 0.155,
+     "within60": 0.204,
+     "median_min": 99.0
+    },
+    "Black D (50%+ Black in 1940)": {
+     "households": 11363,
+     "within45": 0.399,
+     "within60": 0.529,
+     "median_min": 53.6
+    },
+    "C (1940)": {
+     "households": 30266,
+     "within45": 0.299,
+     "within60": 0.407,
+     "median_min": 63.2
+    },
+    "other": {
+     "households": 13601,
+     "within45": 0.466,
+     "within60": 0.572,
+     "median_min": 51.8
+    },
+    "outside the 1940 map": {
+     "households": 469380,
+     "within45": 0.035,
+     "within60": 0.06,
+     "median_min": 99.0
+    },
+    "white D (10% or less Black in 1940)": {
+     "households": 5280,
+     "within45": 0.019,
+     "within60": 0.368,
+     "median_min": 99.0
+    }
+   },
+   "race": {
+    "20-50% Black": {
+     "households": 181940,
+     "within45": 0.051,
+     "within60": 0.087,
+     "median_min": 99.0
+    },
+    "majority Black": {
+     "households": 132861,
+     "within45": 0.1,
+     "within60": 0.18,
+     "median_min": 99.0
+    },
+    "under 20% Black": {
+     "households": 224504,
+     "within45": 0.068,
+     "within60": 0.082,
+     "median_min": 99.0
+    }
+   },
+   "all": {
+    "within45": 0.07,
+    "within60": 0.108
+   }
+  }
+ },
+ "workers": {
+  "base": {
+   "kind": {
+    "outside the 1940 map": {
+     "workers": 5861,
+     "share": 0.87,
+     "all_workers_share": 0.878
+    },
+    "C (1940)": {
+     "workers": 393,
+     "share": 0.058,
+     "all_workers_share": 0.054
+    },
+    "A or B (1940)": {
+     "workers": 110,
+     "share": 0.016,
+     "all_workers_share": 0.015
+    },
+    "Black D (50%+ Black in 1940)": {
+     "workers": 139,
+     "share": 0.021,
+     "all_workers_share": 0.021
+    },
+    "white D (10% or less Black in 1940)": {
+     "workers": 90,
+     "share": 0.013,
+     "all_workers_share": 0.01
+    },
+    "other": {
+     "workers": 143,
+     "share": 0.021,
+     "all_workers_share": 0.021
+    }
+   },
+   "race": {
+    "under 20% Black": {
+     "workers": 2804,
+     "share": 0.416,
+     "all_workers_share": 0.427
+    },
+    "20-50% Black": {
+     "workers": 2285,
+     "share": 0.339,
+     "all_workers_share": 0.336
+    },
+    "majority Black": {
+     "workers": 1647,
+     "share": 0.245,
+     "all_workers_share": 0.237
+    }
+   },
+   "workers_matched": 8266
+  },
+  "nasa": {
+   "kind": {
+    "outside the 1940 map": {
+     "workers": 386,
+     "share": 0.919,
+     "all_workers_share": 0.878
+    },
+    "C (1940)": {
+     "workers": 17,
+     "share": 0.04,
+     "all_workers_share": 0.054
+    },
+    "A or B (1940)": {
+     "workers": 6,
+     "share": 0.014,
+     "all_workers_share": 0.015
+    },
+    "Black D (50%+ Black in 1940)": {
+     "workers": 4,
+     "share": 0.01,
+     "all_workers_share": 0.021
+    },
+    "white D (10% or less Black in 1940)": {
+     "workers": 0,
+     "share": 0.0,
+     "all_workers_share": 0.01
+    },
+    "other": {
+     "workers": 7,
+     "share": 0.017,
+     "all_workers_share": 0.021
+    }
+   },
+   "race": {
+    "under 20% Black": {
+     "workers": 142,
+     "share": 0.338,
+     "all_workers_share": 0.427
+    },
+    "20-50% Black": {
+     "workers": 159,
+     "share": 0.379,
+     "all_workers_share": 0.336
+    },
+    "majority Black": {
+     "workers": 119,
+     "share": 0.283,
+     "all_workers_share": 0.237
+    }
+   },
+   "workers_matched": 693
+  },
+  "university_private": {
+   "kind": {
+    "outside the 1940 map": {
+     "workers": 2545,
+     "share": 0.901,
+     "all_workers_share": 0.878
+    },
+    "C (1940)": {
+     "workers": 121,
+     "share": 0.043,
+     "all_workers_share": 0.054
+    },
+    "A or B (1940)": {
+     "workers": 36,
+     "share": 0.013,
+     "all_workers_share": 0.015
+    },
+    "Black D (50%+ Black in 1940)": {
+     "workers": 39,
+     "share": 0.014,
+     "all_workers_share": 0.021
+    },
+    "white D (10% or less Black in 1940)": {
+     "workers": 24,
+     "share": 0.008,
+     "all_workers_share": 0.01
+    },
+    "other": {
+     "workers": 59,
+     "share": 0.021,
+     "all_workers_share": 0.021
+    }
+   },
+   "race": {
+    "under 20% Black": {
+     "workers": 1242,
+     "share": 0.44,
+     "all_workers_share": 0.427
+    },
+    "20-50% Black": {
+     "workers": 962,
+     "share": 0.341,
+     "all_workers_share": 0.336
+    },
+    "majority Black": {
+     "workers": 620,
+     "share": 0.22,
+     "all_workers_share": 0.237
+    }
+   },
+   "workers_matched": 3186
+  },
+  "port": {
+   "kind": {
+    "outside the 1940 map": {
+     "workers": 1494,
+     "share": 0.843,
+     "all_workers_share": 0.878
+    },
+    "C (1940)": {
+     "workers": 135,
+     "share": 0.076,
+     "all_workers_share": 0.054
+    },
+    "A or B (1940)": {
+     "workers": 36,
+     "share": 0.02,
+     "all_workers_share": 0.015
+    },
+    "Black D (50%+ Black in 1940)": {
+     "workers": 56,
+     "share": 0.032,
+     "all_workers_share": 0.021
+    },
+    "white D (10% or less Black in 1940)": {
+     "workers": 16,
+     "share": 0.009,
+     "all_workers_share": 0.01
+    },
+    "other": {
+     "workers": 36,
+     "share": 0.02,
+     "all_workers_share": 0.021
+    }
+   },
+   "race": {
+    "under 20% Black": {
+     "workers": 695,
+     "share": 0.392,
+     "all_workers_share": 0.427
+    },
+    "20-50% Black": {
+     "workers": 606,
+     "share": 0.342,
+     "all_workers_share": 0.336
+    },
+    "majority Black": {
+     "workers": 472,
+     "share": 0.266,
+     "all_workers_share": 0.237
+    }
+   },
+   "workers_matched": 2099
+  },
+  "shipyard": {
+   "kind": {
+    "outside the 1940 map": {
+     "workers": 13122,
+     "share": 0.902,
+     "all_workers_share": 0.878
+    },
+    "C (1940)": {
+     "workers": 635,
+     "share": 0.044,
+     "all_workers_share": 0.054
+    },
+    "A or B (1940)": {
+     "workers": 219,
+     "share": 0.015,
+     "all_workers_share": 0.015
+    },
+    "Black D (50%+ Black in 1940)": {
+     "workers": 208,
+     "share": 0.014,
+     "all_workers_share": 0.021
+    },
+    "white D (10% or less Black in 1940)": {
+     "workers": 61,
+     "share": 0.004,
+     "all_workers_share": 0.01
+    },
+    "other": {
+     "workers": 296,
+     "share": 0.02,
+     "all_workers_share": 0.021
+    }
+   },
+   "race": {
+    "under 20% Black": {
+     "workers": 3758,
+     "share": 0.258,
+     "all_workers_share": 0.427
+    },
+    "20-50% Black": {
+     "workers": 5671,
+     "share": 0.39,
+     "all_workers_share": 0.336
+    },
+    "majority Black": {
+     "workers": 5112,
+     "share": 0.352,
+     "all_workers_share": 0.237
+    }
+   },
+   "workers_matched": 20736
+  },
+  "university_public": {
+   "kind": {
+    "outside the 1940 map": {
+     "workers": 5880,
+     "share": 0.778,
+     "all_workers_share": 0.878
+    },
+    "C (1940)": {
+     "workers": 691,
+     "share": 0.091,
+     "all_workers_share": 0.054
+    },
+    "A or B (1940)": {
+     "workers": 337,
+     "share": 0.045,
+     "all_workers_share": 0.015
+    },
+    "Black D (50%+ Black in 1940)": {
+     "workers": 228,
+     "share": 0.03,
+     "all_workers_share": 0.021
+    },
+    "white D (10% or less Black in 1940)": {
+     "workers": 78,
+     "share": 0.01,
+     "all_workers_share": 0.01
+    },
+    "other": {
+     "workers": 347,
+     "share": 0.046,
+     "all_workers_share": 0.021
+    }
+   },
+   "race": {
+    "under 20% Black": {
+     "workers": 3533,
+     "share": 0.467,
+     "all_workers_share": 0.427
+    },
+    "20-50% Black": {
+     "workers": 2279,
+     "share": 0.301,
+     "all_workers_share": 0.336
+    },
+    "majority Black": {
+     "workers": 1749,
+     "share": 0.231,
+     "all_workers_share": 0.237
+    }
+   },
+   "workers_matched": 9252
+  }
+ },
+ "miles_by_purpose": {
+  "norfolk_miles": {
+   "dropping off or picking up": 1067,
+   "health care": 1126,
+   "meals out": 848,
+   "other": 1572,
+   "school and care": 210,
+   "shopping and errands": 2328,
+   "social and recreation": 1851,
+   "work": 5139
+  },
+  "norfolk_total": 14139,
+  "norfolk_share": {
+   "dropping off or picking up": 0.075,
+   "health care": 0.08,
+   "meals out": 0.06,
+   "other": 0.111,
+   "school and care": 0.015,
+   "shopping and errands": 0.165,
+   "social and recreation": 0.131,
+   "work": 0.363
+  },
+  "median_share": {
+   "dropping off or picking up": 0.092,
+   "health care": 0.018,
+   "meals out": 0.081,
+   "other": 0.028,
+   "school and care": 0.016,
+   "shopping and errands": 0.182,
+   "social and recreation": 0.193,
+   "work": 0.351
+  },
+  "median_total": 17343,
+  "metros": 52,
+  "norfolk_households": 190
+ },
+ "anchor_block_groups": {
+  "Naval Station Norfolk": 5,
+  "Norfolk Naval Shipyard": 4,
+  "Newport News Shipbuilding": 5,
+  "Norfolk International Terminals": 4,
+  "Virginia International Gateway": 2,
+  "Portsmouth Marine Terminal": 2,
+  "Newport News Marine Terminal": 2,
+  "Old Dominion University": 6,
+  "Norfolk State University": 2,
+  "Christopher Newport University": 3,
+  "Hampton University": 2,
+  "Langley Research Center": 1,
+  "Joint Base Langley-Eustis": 4,
+  "Naval Air Station Oceana": 9,
+  "Joint Expeditionary Base Little Creek-Fort Story": 7,
+  "Naval Medical Center Portsmouth": 2,
+  "Eastern Virginia Medical School": 1,
+  "Tidewater Community College - Norfolk Campus": 1
+ },
+ "sample": {
+  "block_groups": 964,
+  "households": 539305
+ }
+}

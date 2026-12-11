@@ -1,0 +1,27 @@
+{
+ "network": {
+  "stops": 633,
+  "trips": 61898,
+  "local_lines": 188,
+  "rapid_lines": 17,
+  "local_km": 352.1,
+  "rapid_km": 163.8,
+  "unreached_rapid_stops": [
+   "R0",
+   "R1",
+   "R2"
+  ],
+  "feeders": 21,
+  "rapid_head_s": 300
+ },
+ "places_added": {
+  "grocery": 43,
+  "pharmacy": 52
+ },
+ "pocket_parks": {
+  "n": 72,
+  "hectares": 72,
+  "people_on_them": 7306,
+  "people_short_before": 93148
+ }
+}

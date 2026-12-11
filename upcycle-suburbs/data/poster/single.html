@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Could we live here without a car? (one picture to a sheet, 11 x 17 in)</title>
+<!-- One picture of /upcycle-suburbs/in-five-pictures/ to a sheet, for wheatpasting or for sending one idea at a time.
+     Black only, so it photocopies on any machine. Which picture: the URL's hash, #1 to #5.
+     Render all five: node data/scripts/poster_pdf.mjs  ->  in-five-pictures/poster-1.pdf ... poster-5.pdf, and PNGs.
+     Each QR code opens the page at its own picture (qr-1.svg ... qr-5.svg). Numbers are the page's: needs.json
+     (3.7%, 12.3%, 49.7%, 98.5%), unsprawl.json (516 km2 given back), $6,470 a car, $1,657 a household for the buses
+     (NTD 2024 cost per hour), Barcelona's yardstick from data/scripts/coverage_compare.py. -->
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+@page{size:11in 17in;margin:0}
+*{box-sizing:border-box;margin:0}
+html,body{width:11in;height:17in;background:#fff;color:#000;font-family:"Public Sans",system-ui,sans-serif}
+.sheet{width:11in;height:17in;padding:.6in .65in .55in;display:flex;flex-direction:column}
+.kick{font-size:22px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;border-bottom:5px solid #000;padding-bottom:.14in}
+.head{margin-top:.4in}
+.num{font-size:250px;font-weight:900;letter-spacing:-.05em;line-height:.82}
+.num small{font-size:84px;letter-spacing:-.03em}
+h1{font-size:132px;line-height:.92;font-weight:900;letter-spacing:-.04em;text-wrap:balance}
+.sub{font-size:52px;line-height:1.02;font-weight:800;letter-spacing:-.02em;margin-top:.16in;text-wrap:balance}
+.pic{margin-top:.5in}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:.22in;margin-top:.32in}
+.mid>:first-child{margin-top:0}
+.wafrow{display:flex;gap:.45in;align-items:flex-end}
+.waf{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;width:5.7in;flex:none}
+.waf i{aspect-ratio:1;border:3.5px solid #000;display:block}
+.waf i.y{background:#000}
+.waf i.z{background:#000;box-shadow:inset 0 0 0 14px #fff}
+.wk{display:flex;flex-wrap:wrap;gap:.12in .4in;font-size:24px;font-weight:700;margin-top:.18in}
+.wafrow .wk{flex-direction:column;font-size:28px;line-height:1.15;gap:.22in;margin:0}
+.wafrow .wk span{align-items:flex-start}
+.wafrow .wk i{flex:none;width:34px;height:34px;margin-top:-2px}
+.wafrow .wk i.z{box-shadow:inset 0 0 0 8px #fff}
+.wk span{display:inline-flex;align-items:center;gap:10px}
+.wk i{display:inline-block;width:26px;height:26px;border:3px solid #000}
+.wk i.y{background:#000}.wk i.z{background:#000;box-shadow:inset 0 0 0 6px #fff}
+.wk i.h{background:repeating-linear-gradient(45deg,#000 0 3px,#fff 3px 8px)}
+.maps{display:grid;grid-template-columns:1fr;gap:.2in}
+.maps b{display:block;font-size:30px;font-weight:900;margin-bottom:6px}
+.maps img{display:block;width:100%;height:auto;border:3px solid #000}
+.maps.two{grid-template-columns:1fr 1fr}
+.bar{margin-bottom:.32in}
+.bar b{display:block;font-size:46px;font-weight:900;letter-spacing:-.01em;margin-bottom:12px}
+.bar i{display:block;height:1.4in;background:#000}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:.3in}
+.boxes div{border:6px solid #000;padding:.34in .34in .4in}
+.boxes h2{font-size:46px;line-height:1.04;font-weight:900;letter-spacing:-.015em}
+.boxes p{font-size:36px;line-height:1.25;font-weight:600;margin-top:.2in}
+.body{font-size:37px;line-height:1.28;font-weight:600;margin-top:.42in}
+.body+.body{margin-top:.2in}
+.say{font-size:60px;line-height:1.02;font-weight:900;letter-spacing:-.025em;margin-top:.42in;text-wrap:balance}
+.foot{margin-top:auto;display:grid;grid-template-columns:1fr 2in;gap:.4in;align-items:end;border-top:5px solid #000;padding-top:.24in}
+.foot h3{font-size:34px;line-height:1.1;font-weight:900;letter-spacing:-.01em}
+.foot p{font-size:20px;font-weight:600;margin-top:10px;line-height:1.3}
+.foot .url{font-size:21px;font-weight:800;margin-top:12px;word-break:break-all}
+.foot img{width:2in;height:2in;display:block}
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet"></div>
+<script>
+const n = +(location.hash.slice(1) || 1);
+const waf = (y, z) => `<div class="waf">${Array.from({length: 100}, (_, i) => `<i${i < y ? ' class="y"' : i < z ? ' class="z"' : ""}></i>`).join("")}</div>`;
+const P = {
+  1: `<div class="head"><div class="num">4 <small>in 100</small></div><p class="sub">of us can live here without a car.</p></div>|||
+      <div class="pic wafrow">${waf(4, 12)}<div class="wk"><span><i class="y"></i>can, today</span><span><i class="z"></i>with buses every 15 minutes</span><span><i></i>need a car</span></div></div>
+      <p class="body">Groceries, a pharmacy, a doctor, work, a park, a library, a place of worship and a way out of town, on foot or by bus.</p>
+      <p class="body">Run every bus route every 15 minutes on today's stops, and it's still only 12 in 100. The homes are too spread out for buses to fix.</p>`,
+  2: `<div class="head"><h1>Move closer together.</h1><p class="sub">Nearly four Norfolks of land go back to nature.</p></div>|||
+      <div class="pic maps two"><div><b>Today</b><img src="map-today-ink.png" alt=""></div><div><b>Closer together</b><img src="map-after-ink.png" alt=""></div></div>
+      <div class="wk"><span><i class="y"></i>homes and shops</span><span><i class="h"></i>given back to orchard and marsh</span></div>
+      <p class="body">Our largest workplaces are bases, shipyards, terminals and campuses that won't move. What if our homes did? The same 1.1 million people, four floors at most, on ground already built on that stays dry in 2100.</p>
+      <p class="body">Every home is within half a mile of woods, orchard, marsh or open water. Nine in ten of us would move.</p>`,
+  3: `<div class="head"><div class="num">98 <small>in 100</small></div><p class="sub">could, closer together with buses built for it.</p></div>|||
+      <div class="pic wafrow">${waf(50, 98)}<div class="wk"><span><i class="y"></i>closer together, today's buses</span><span><i class="z"></i>with buses built for it</span><span><i></i>need a car</span></div></div>
+      <p class="body">Closer together, today's buses get half of us there. Add a grocery, a pharmacy and a small park near every home, and a bus every 7&frac12; minutes on every street.</p>
+      <p class="say" style="font-size:48px;margin-top:.14in">Shorter trips and faster transit. It took both.</p>`,
+  4: `<div class="head"><h1>A quarter of a car.</h1><p class="sub">That's what a bus every 7&frac12; minutes on every street would cost a household.</p></div>|||
+      <div class="pic" style="margin-top:0"><div class="bar"><b>One car: $6,500 a year</b><i style="width:100%"></i></div><div class="bar"><b>All those buses: $1,660 a household</b><i style="width:25.6%"></i></div></div>
+      <p class="body">About $640 a resident a year, paid through taxes and fares: close to what Seattle and Washington spend on transit today. It would keep Barcelona's promise: a frequent bus within 300 metres of 95 in 100 people.</p>`,
+  5: `<div class="head"><h1>Who keeps the $6,500?</h1><p class="sub">A car costs a household that much a year. Landowners, or the people who live here?</p></div>|||
+      <p class="body" style="margin-top:.3in">When a household needs one car less, that money goes somewhere.</p>
+      <div class="pic boxes"><div><h2>Land sold to the highest bidder</h2><p>It goes into rent.</p></div><div><h2>Land held in a public trust</h2><p>Rent pays the land off once. Then the land is held for the people who live on it.</p></div></div>
+      <p class="say" style="font-size:50px">Who keeps it, who decides, and who gets to stay is for the people who live here.</p>`,
+};
+document.getElementById("sheet").innerHTML = `<div class="kick"><span>Could we live here without a car?</span><span>${n} of 5</span></div>
+  ${P[n].split("|||")[0]}<div class="mid">${P[n].split("|||")[1]}</div>
+  <div class="foot"><div><h3>Hampton Roads, in five pictures.</h3><p>A model, not a plan. Scan for every number and where it comes from.</p><p class="url">jason-edelman.org/upcycle-suburbs/in-five-pictures/#${n}</p></div><img src="qr-${n}.svg" alt=""></div>`;
+</script>
+</body>
+</html>

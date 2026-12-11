@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Walk Itself</title>
+<meta name="description" content="Around Military Circle, the shops are close. The walk to them isn't a walk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research finding for one reader who will act on it; newspaper graphics desk (same as Study 1)
+   IDEA walk eight Norfolk streets at a person's pace and measure what the walk passes, sees and crosses
+   PICTURE each street straightened and drawn to one scale, both sides: pavement, parking, building faces, the
+     sidewalk as a blue line that breaks where there is none
+   COLOUR white ground, ink; parking in orange, the sidewalk in blue (validated pair, light and dark); pavement grey
+   TYPE Public Sans 800 + Public Sans
+   LAYOUT finding across the top; the straightened streets full width; tables and notes below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--post:light-dark(#d9561a,#f07a3c);--blue:light-dark(#1757ac,#84b9f3);--soft:light-dark(#d5d9df,#33383f);--park:light-dark(#d9561a,#e0702f);--walk:light-dark(#1757ac,#5a9be0);--bldg:light-dark(#16191d,#aab2bb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:66ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px 28px;margin:22px 0 4px}
+.fig1 b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mute);font-size:14px;display:block;max-width:24ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+td.lab{white-space:normal;min-width:11em}
+td.lab small{display:block;color:var(--mute);font-size:13px}
+tr.hi td{font-weight:700}
+tr.gap td{border-top:2px solid var(--rule)}
+.scroll{overflow-x:auto}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:var(--panel)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin:8px 0 12px}
+.key i{display:inline-block;width:18px;height:10px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.key i.ln{height:0;border-top:2.5px solid var(--walk);border-radius:0}
+.key i.tk{width:2px;height:12px;background:var(--ink);border-radius:0}
+.key i.ci{width:9px;height:9px;border:2px solid var(--ink);border-radius:50%;background:var(--bg)}
+.strips{position:relative}
+.strips svg{display:block;width:100%;height:auto;min-width:860px}
+.strips .pv{fill:var(--soft)}.strips .pk{fill:var(--park);opacity:.6}.strips .bd{fill:var(--bldg)}
+.strips .sw{stroke:var(--walk);stroke-width:1.6;fill:none}.strips .cut{stroke:var(--ink);stroke-width:1}
+.strips .sig{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.strips .lab{font:700 13px "Public Sans",system-ui,sans-serif;fill:var(--ink)}
+.strips .sub{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.strips .axis{stroke:var(--rule);stroke-width:1}
+.strips .hair{stroke:var(--ink);stroke-width:1;opacity:.6;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .12);max-width:260px;display:none;z-index:2}
+.tip b{display:block}
+.dots svg{display:block;width:100%;height:auto}
+.dots .row-l{font:600 13px "Public Sans",system-ui,sans-serif;fill:var(--ink)}
+.dots .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.dots .grid{stroke:var(--rule);stroke-width:1}
+.dots .lnk{stroke:var(--soft);stroke-width:2}
+.dots .foot{fill:var(--ink)}.dots .car{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.rows{display:grid;gap:10px;margin-top:8px}
+.row .lab{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:4px}
+.row .lab b{white-space:nowrap}
+.bar{display:flex;height:16px;background:var(--panel);border-radius:3px;overflow:hidden}
+.alt .bar{background:var(--bg)}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:0 3px 3px 0}
+.bar i.w{background:var(--walk)}
+.cols svg{display:block;width:100%;height:auto}
+.cols .rest{fill:var(--soft)}.cols .wb{fill:var(--walk)}
+.cols .tick{font:400 12px "Public Sans",system-ui,sans-serif;fill:var(--mute)}
+.cols .grid{stroke:var(--rule);stroke-width:1}
+ol.next{padding-left:1.2em;margin:0;max-width:72ch}ol.next li{margin-bottom:10px}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:70ch}ul.plain li{margin-bottom:6px}
+.src{font-size:14px;color:var(--mute)}.src a{color:var(--blue)}
+a{color:var(--blue)}
+q{quotes:"\201C" "\201D"}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · 2 of 11 · Norfolk · <a href="/">Jason Edelman</a> with Claude · 3 December 2026</p>
+<h1>Around Military Circle, the shops are close. The walk to them isn't a walk.</h1>
+<p class="lede">Study 1 measured how far the shops are. This one walks the streets that lead to them. Eight walks: Granby Street downtown, Colley Avenue and 21st Street in Ghent, Pleasant Avenue in East Beach, Brambleton Avenue between them, and three strip roads: North Military Highway and Virginia Beach Boulevard at Military Circle, and Chesapeake Boulevard from Norview to Little Creek. Every five feet, at a walking pace of 1.4 meters a second: what you pass, what you see, what you cross. Then what lies within ten minutes, how the neighborhoods' streets connect, and what the city has spent on its streets since 2010.</p>
+<div class="figs" id="figs"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Eight streets, straightened and drawn to one scale</h2>
+<p class="lede">Each street is unrolled into a straight line, both sides, from the center of the pavement out. Grey is pavement, curb to curb. Orange is parking between the curb and the first building. Solid blocks are buildings, from the face back. The blue line is the sidewalk; where it breaks, there is none. Ticks are curb cuts, and circles on the center line are signals a person can cross at. Gaps are where no lot fronts the street: cross streets, water on Brambleton, and where Military Highway bridges Virginia Beach Boulevard and Chesapeake Boulevard crosses I-64.</p>
+<div class="key"><span><i style="background:var(--soft)"></i>pavement</span><span><i style="background:var(--park);opacity:.6"></i>parking in front</span><span><i style="background:var(--bldg)"></i>building</span><span><i class="ln"></i>sidewalk</span><span><i class="tk"></i>curb cut</span><span><i class="ci"></i>signal</span></div>
+<div class="scroll"><div class="strips" id="strips"><p class="note">Loading…</p></div></div>
+<p class="note" style="margin-top:8px">Drawn up to 200 feet past the curb. A scale bar marks one minute on foot (84 m, 276 ft). Hover or tap along a street for what's there. Divided roads are drawn from the middle of their full width, median included.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>A minute on foot</h2>
+<p class="lede">Each figure is per minute of walking, both sides averaged, so streets of different lengths compare. They compound: ten minutes along North Military Highway is about two buildings at the sidewalk, seven and a half minutes beside parking lots, more than two and a half without a sidewalk, and sixteen curb cuts, beside traffic posted at 45.</p>
+<div class="scroll"><table id="minute"></table></div>
+<p class="note" style="margin-top:10px">A building is <q>at the sidewalk</q> when its face is within 50 feet of the curb. Curb cuts are house driveways (the city's base map) and entrances, drive aisles and alleys (OpenStreetMap's service roads) where they cross the walker's line. Colley's crossing is a mix: about 70 feet across its southern half, a divided road through the hospital district, and about 40 feet further north.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>What the eye gets</h2>
+<p>From the sidewalk, every ten feet, 180 sight lines go out 300 feet and stop at the first building wall. How often a building you haven't seen comes into view is the rate the scene changes at walking speed.</p>
+<p>On Colley Avenue that happens every four seconds; in East Beach, about every three. On North Military Highway it happens every fifteen seconds on foot. At the posted 45, the same frontage gives a new building about every second. The road's rhythm is set for the driver.</p>
+<p class="note">Footprints undercount downtown: one block-long building on Granby holds many storefronts, so Granby's rate understates what a walker sees there. Trees, signs and parked cars don't block sight lines here.</p>
+</div>
+<div>
+<div class="key"><span><i style="background:var(--ink);border-radius:50%;width:10px;height:10px"></i>on foot, 1.4 m/s</span><span><i class="ci"></i>at the posted speed</span></div>
+<div class="dots" id="dots"></div>
+<p class="note" style="margin-top:6px">Seconds between new buildings coming into view, both sides averaged</p>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>What's within ten minutes</h2>
+<p class="lede">From a point every 100 meters along each street, a ten-minute walk on the street network (840 m). Military Circle isn't empty: a point on North Military Highway has more retail and food jobs within ten minutes than a point on Colley, though fewer than one on 21st Street or Granby. What it lacks is the walk.</p>
+<div class="scroll"><table id="shed"></table></div>
+<p class="note" style="margin-top:10px">Medians over the points along each street. Jobs: LEHD LODES 2023, which leaves out uniformed military and the self-employed. Sectors: of the twenty NAICS sectors, those with at least 50 jobs in reach. New storefronts: business licenses opened since January 2019 at addresses on parcels that aren't homes, leaving out contractors, special events, mail order and home health; the city's file has no closures. Kinds of place: distinct OpenStreetMap shop and amenity tags, which are volunteer-mapped and thin in Norfolk (about 1,300 places). Colley's walk starts in the hospital district, where health care is most of the jobs.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Seven deaths on one mile</h2>
+<p>From 2016 through 2025, seven pedestrians were killed within 100 feet of the mile of North Military Highway walked here, between Poplar Hall Drive and Lowery Road. Five of them died on the 500 block, within about 250 feet of each other, all mid-block, four of the five between 9 p.m. and half past one in the morning.</p>
+<p>The other seven walks had one death each or none. Crashes per mile can't say how risky each street is per person walking, because nobody counts the walkers: downtown's rate comes from far more people on foot.</p>
+<p class="note">City of Norfolk traffic crash records: crashes that injured or killed a pedestrian, by the injury and death counts. The yes/no flags in the city's file read <q>Yes</q> for nearly every crash from mid-2024 on, so they aren't used.</p>
+</div>
+<div class="scroll"><table id="crash"></table></div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>How the neighborhoods connect</h2>
+<p>The walk graph also measures each neighborhood's streets. <b>Reach</b> is the share of the parcels within ten minutes as the crow flies that a person can actually reach in ten minutes along streets. A grid reaches most of its circle; loops and cul-de-sacs make the walk go around.</p>
+<p>The postwar subdivisions reach about half their circle, against nearly two-thirds in those built before 1930, and their networks have fewer loops: fewer second routes, more dead ends. Military Circle's reach is lower than any of the walkable places here.</p>
+<p class="note">Meshedness: loops in the junction network, (E − V + 1)/(2V − 5); 0 is a tree, a square grid about 0.5. Medians over civic leagues with 150 or more homes, grouped by the median year their houses were built, as in Study 1. Water cuts reach too: a creek blocks a walk the way a cul-de-sac does. Janaf's streets split into pieces that don't join inside the league, so it has no meshedness.</p>
+</div>
+<div>
+<div class="scroll"><table id="eras"></table></div>
+<div class="scroll" style="margin-top:18px"><table id="leagues"></table></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>Where the street money has gone</h2>
+<p id="capex-p"></p>
+<p>The plans name a place for few of these projects. Most of the money is in citywide programs (streets, bridges, sidewalks, signals) whose list of streets isn't in the plan. What can be placed went largely to neighborhood plans and redevelopment: roads and a blue-greenway in the St. Paul's area, Broad Creek and Moton Circle, Wards Corner, the rebuilding of Westminster Avenue in Chesterfield Heights, and downtown.</p>
+<p>The strip roads walked here barely appear. North Military Highway shows up for repairs to its bridge over Virginia Beach Boulevard; Chesapeake Boulevard only for drainage. No project the plans name for them would change their width, their speed or what fronts them. Whether the citywide programs reached them, the plans don't say.</p>
+<p class="note">General capital only (water, sewer, storm water and parking have their own funds). Lane-miles: Norfolk Public Works, <a href="https://norfolk.gov/3456">Pavement Management</a>, as in Study 1. Adopted appropriations, not spending. Kinds are sorted by project name; one project, split between bridges and walking and biking, was read from its description page. State-built work on the arterials appears only where the city puts money in. See <code>data/capex/README.md</code> for the year-by-year checks against each plan's own totals.</p>
+</div>
+<div>
+<p class="note" style="margin-bottom:2px">Street capital by kind, FY2010–FY2027</p>
+<div class="rows" id="kinds"></div>
+<p class="note" style="margin:20px 0 2px">By year: walking and biking, and everything else on streets</p>
+<div class="key" style="margin:4px 0 6px"><span><i style="background:var(--walk)"></i>walking and biking</span><span><i style="background:var(--soft)"></i>all other street capital</span></div>
+<div class="cols" id="cols" style="position:relative"></div>
+<div class="scroll" style="margin-top:14px"><table id="capex-era"></table></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>The choices behind each number</h2>
+<p class="lede">None of these numbers is weather. Each is set by a decision about the street or the lot beside it, most of them renewed whenever a road is rebuilt or a site is redeveloped.</p>
+<div class="scroll"><table id="choices"></table></div>
+<p class="note" style="margin-top:10px">Which rules set these on Norfolk's strip roads (the zoning districts' setbacks and parking, the access standards, the design speeds) is the next study: this page measures the result, not the rule.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>What this can and can't say</h2>
+<ul class="plain">
+<li>Eight walks are eight walks. The code runs on any street, so every arterial mile in the city is the obvious next pass.</li>
+<li>The base map draws walls, not doors or windows: frontage here counts parcels and buildings, which undercounts storefronts where one building holds many.</li>
+<li>Sight lines stop only at buildings. Trees, fences, signs and parked cars, which shape a walk, aren't in the data.</li>
+<li>OpenStreetMap is thin in Norfolk; the business licenses are new openings since 2019 with no closures. Where both agree on which streets have more (they do here), that agreement is the finding, not either count.</li>
+<li>Crashes per mile aren't risk per walker. Without counts of people walking, the safest-looking street may simply be the emptiest.</li>
+<li>The capital plans are appropriations. Where the money went inside citywide programs needs the project lists behind them.</li>
+</ul>
+</div>
+<div>
+<h2>Studies that could come next</h2>
+<ol class="next">
+<li><b>Every arterial mile.</b> Run these measures on all of Norfolk's arterials and collectors, and map where the walk breaks.</li>
+<li><b>The rules.</b> Read the zoning districts along Military Highway, Virginia Beach Boulevard and Chesapeake Boulevard for setbacks, parking and access, and compare them with what's built.</li>
+<li><b>People walking.</b> Bus stops and their boardings along the strip roads (Hampton Roads Transit), as the nearest thing to a count of who walks there.</li>
+<li><b>The citywide programs.</b> The project descriptions name streets the summary tables don't; placing them would show whose streets the sidewalk and repaving money reaches.</li>
+<li><b>When the roads got wide.</b> The history of each corridor's widening, from state and city records.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap src">
+<h2 style="font-size:20px">Method and sources</h2>
+<p><b>Streets and what fronts them.</b> City of Norfolk GIS: street centerlines with posted speeds (<a href="https://gisshare.norfolk.gov/pubserver/rest/services/OpenData/Public_Works/FeatureServer/1">Public Works</a>); building footprints, parking lots, driveways, sidewalks and pavement from the <a href="https://gisshare.norfolk.gov/pubserver/rest/services/CONUtilities/Utilities_Landbase/MapServer">utilities base map</a>; <a href="https://gisshare.norfolk.gov/pubserver/rest/services/OpenData/Transportation_Group_OpenData/MapServer/0">traffic signals</a> (signalized intersections and pedestrian signals; not flashers, cameras or radar signs); parcels. Each walk runs along the named street between two cross streets; rays every 5 feet to each side find the curb (following the pavement across a median on a divided road), the sidewalk, the parcel line, parking, curb cuts and the first building face.</p>
+<p><b>Sight lines.</b> From the walker's place on the sidewalk every 10 feet, 180 rays to 300 feet against building footprints.</p>
+<p><b>Within ten minutes.</b> The walk graph from Study 1 (limited-access highways and ramps excluded). Jobs: <a href="https://lehd.ces.census.gov/data/">LEHD LODES 8</a>, workplace area characteristics, 2023. New storefronts: <a href="https://data.norfolk.gov/resource/dpi6-sct5">business licenses</a>, matched by address to the assessor's parcels; owners' names are never fetched. Places: OpenStreetMap, © OpenStreetMap contributors, ODbL, through an Overpass mirror.</p>
+<p><b>Crashes and speeds.</b> <a href="https://data.norfolk.gov/resource/w6gf-9gws">Traffic crashes</a>, 2016–2025; <a href="https://data.norfolk.gov/resource/t9wi-yikh">speed studies</a> (none fall on these streets but Colley and Pleasant, where measured 85th-percentile speeds were 24 and 23 mph).</p>
+<p><b>Capital.</b> Each adopted Capital Improvement Plan, FY2010–FY2027, from the city's budget documents (<a href="https://www.norfolk.gov/ArchiveCenter/ViewFile/Item/238">FY2010</a> … <a href="https://www.norfolk.gov/DocumentCenter/View/113999/14-Capital-Improvement-Plan">FY2027</a>): 1,457 project-years, each year's total checked against the plan's own.</p>
+<p><b>Frontage scale.</b> The <a href="https://people.utm.my/lylai/wp-content/uploads/sites/630/2017/05/Urban-Design-Compendium-1.90.pdf">Urban Design Compendium</a>, Table 5.3, <q>Active frontage guidelines</q>, adapted from Gehl, 1994: grade A is more than 15 premises every 100 m, grade E one or two. Parcels per 100 m are a floor on premises.</p>
+<p>Code: <code>upcycle-suburbs/data/scripts/</code> (<code>fetch_street_life.py</code>, <code>analyze_transects.py</code>, <code>analyze_network.py</code>, <code>analyze_capex.py</code>).</p>
+</div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=x=>x==null?'–':Math.round(x).toLocaleString('en-US');
+const f1=x=>x==null?'–':x.toFixed(1);
+const pct=x=>x==null?'–':Math.round(100*x)+'%';
+const usd=x=>'$'+(x/1e6).toFixed(x>=1e8?0:1)+'M';
+Promise.all([fetch('transects.json').then(r=>r.json()),fetch('study2.json').then(r=>r.json())]).then(([T,S])=>{
+  const R=T.transects, by=Object.fromEntries(R.map(t=>[t.key,t]));
+  const name=t=>`${t.street}<small>${esc(t.place)} · ${esc(t.from.replace(/^[EWNS] /,''))} to ${esc(t.to.replace(/^[EWNS] /,''))}</small>`;
+  const mil=by.military, gra=by.granby, col=by.colley, cx=S.capex;
+
+  $('figs').innerHTML=[
+    [f0(mil.crossing_ft)+' ft',`curb to curb on North Military Highway; ${f0(gra.crossing_ft)} on Granby Street`],
+    [pct(mil.parking_share),`of the frontage on that walk has parking in front; ${pct(gra.parking_share)} on Granby`],
+    [Math.round(mil.seconds_per_new_building)+' s',`between new buildings coming into view, on foot; ${Math.round(col.seconds_per_new_building)} on Colley`],
+    [String(mil.ped_deaths_2016_2025),'pedestrians killed on that mile, 2016–2025'],
+    [pct(cx.citywide/cx.total),`of ${usd(cx.total)} in street capital since 2010 isn't tied to any neighborhood in the plans`],
+  ].map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
+
+  // ---- the straightened streets
+  const W=1100, PADL=0, K=W/Math.max(...R.map(t=>t.length_ft)), KY=0.16, CAP=200, ROW=2*(150+CAP)*KY+34;
+  const tip=document.createElement('div'); tip.className='tip';
+  let svg=`<svg viewBox="0 0 ${W} ${ROW*R.length+30}" role="img" aria-label="Eight Norfolk streets drawn straight to one scale: pavement, parking, buildings, sidewalks, curb cuts and signals on each side">`;
+  R.forEach((t,ri)=>{
+    const st=T.strips[t.key], y0=ri*ROW+20+(150+CAP)*KY+8, L=st.sides.left, Rr=st.sides.right, n=L.bldg.length, dx=st.step*K;
+    let pv='',pk='',bd='',sw='',cut='';
+    for(let i=0;i<n;i++){
+      const x=PADL+i*dx, both=L.front[i]==='1'&&Rr.front[i]==='1';
+      const half=both&&L.curb[i]>=0&&Rr.curb[i]>=0?(L.curb[i]+Rr.curb[i])/2:null;
+      for(const [S_,dir] of [[L,-1],[Rr,1]]){
+        if(S_.front[i]!=='1'||S_.curb[i]<0) continue;
+        const c=Math.min(half??S_.curb[i],150), yc=y0+dir*c*KY, b=S_.bldg[i];
+        const rect=(a,z)=>{const ya=y0+dir*a*KY, yz=y0+dir*z*KY, top=Math.min(ya,yz), h=Math.abs(yz-ya); return h>0?`M${x.toFixed(1)} ${top.toFixed(1)}h${(dx+.05).toFixed(2)}v${h.toFixed(1)}h-${(dx+.05).toFixed(2)}Z`:''};
+        pv+=rect(0,c);
+        const face=b>=0&&b<CAP?c+b:c+CAP;
+        if(S_.park[i]==='1') pk+=rect(c,face);
+        if(b>=0&&b<CAP) bd+=rect(c+b,c+CAP);
+        if(S_.sw[i]==='1') sw+=`M${x.toFixed(1)} ${(yc+dir*4*KY*3).toFixed(1)}h${(dx+.05).toFixed(2)}`;
+        if(S_.dw[i]==='1') cut+=`M${(x+dx/2).toFixed(1)} ${yc.toFixed(1)}v${(dir*7).toFixed(1)}`;
+      }
+    }
+    const sig=st.signals.map(s=>`<circle class="sig" cx="${(PADL+s*K).toFixed(1)}" cy="${y0}" r="3.2"/>`).join('');
+    svg+=`<g data-k="${t.key}"><text class="lab" x="0" y="${ri*ROW+14}">${esc(t.street)}<tspan class="sub" dx="8">${esc(t.place)} · ${Math.round(t.posted_mph)} mph · ${f0(t.crossing_ft)} ft across · ${f1(t.minutes)} min on foot</tspan></text>
+      <path class="pv" d="${pv}"/><path class="pk" d="${pk}"/><path class="bd" d="${bd}"/><path class="sw" d="${sw}"/><path class="cut" d="${cut}"/>${sig}
+      <rect x="0" y="${ri*ROW+18}" width="${(t.length_ft*K).toFixed(1)}" height="${ROW-22}" fill="transparent" class="hit" data-i="${ri}"/></g>`;
+  });
+  const sb=276*K, yb=ROW*R.length+14;
+  svg+=`<path class="axis" d="M${W-sb} ${yb}h${sb.toFixed(1)}M${W-sb} ${yb-4}v8M${W} ${yb-4}v8"/><text class="sub" x="${W-sb-8}" y="${yb+4}" text-anchor="end">one minute on foot</text>
+    <line class="hair" id="hair" x1="0" x2="0" y1="0" y2="0" style="display:none"/></svg>`;
+  const box=$('strips'); box.innerHTML=svg; box.appendChild(tip);
+  const sv=box.querySelector('svg'), hair=sv.querySelector('#hair');
+  const what=(S_,i)=>{ if(S_.front[i]!=='1') return 'no lot fronts the street'; const b=S_.bldg[i];
+    let s=b>=0&&b<=50?`a building ${b} ft from the curb`:b>=0&&b<400?`a building ${b} ft back`:'no building within 400 ft';
+    if(S_.park[i]==='1') s+=', parking in front'; if(S_.sw[i]!=='1') s+=', no sidewalk'; if(S_.dw[i]==='1') s+=', a curb cut'; return s;};
+  const move=e=>{const h=e.target.closest('.hit'); if(!h){tip.style.display='none';hair.style.display='none';return}
+    const t=R[+h.dataset.i], st=T.strips[t.key], pt=sv.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+    const p=pt.matrixTransform(sv.getScreenCTM().inverse()), i=Math.max(0,Math.min(st.sides.left.bldg.length-1,Math.floor(p.x/(st.step*K))));
+    const ft=i*st.step, sec=ft/(1.4*3.28084), y=+h.getAttribute('y');
+    hair.setAttribute('x1',p.x);hair.setAttribute('x2',p.x);hair.setAttribute('y1',y);hair.setAttribute('y2',y+(+h.getAttribute('height')));hair.style.display='';
+    tip.innerHTML=`<b>${esc(t.street)}, ${Math.floor(sec/60)} min ${Math.round(sec%60)} s in</b>Left: ${what(st.sides.left,i)}<br>Right: ${what(st.sides.right,i)}`;
+    const bb=box.getBoundingClientRect(); tip.style.display='block';
+    let lx=e.clientX-bb.left+14; if(lx+260>bb.width) lx=e.clientX-bb.left-274; tip.style.left=Math.max(0,lx)+'px'; tip.style.top=(e.clientY-bb.top+14)+'px';};
+  sv.addEventListener('pointermove',move); sv.addEventListener('pointerdown',move); sv.addEventListener('pointerleave',()=>{tip.style.display='none';hair.style.display='none'});
+
+  // ---- a minute on foot
+  const pm=t=>t.per_minute;
+  $('minute').innerHTML=`<thead><tr><th>Street</th><th>Posted speed, mph</th><th>Curb to curb, ft</th><th>Buildings at the sidewalk</th><th>New buildings in view</th><th>Seconds beside parking</th><th>Seconds without a sidewalk</th><th>Curb cuts</th><th>A signal to cross at, every</th></tr></thead><tbody>`+
+    R.map((t,i)=>`<tr class="${i===4?'gap':''}${t.key==='military'?' hi':''}"><td class="lab">${name(t)}</td><td>${Math.round(t.posted_mph)}</td><td>${f0(t.crossing_ft)}</td><td>${f1(pm(t).buildings_at_walk)}</td><td>${f1(pm(t).new_buildings_in_view)}</td><td>${f0(pm(t).seconds_beside_parking)}</td><td>${f0(pm(t).seconds_without_sidewalk)}</td><td>${f1(pm(t).curb_cuts)}</td><td>${t.protected_crossings>1?f0(t.protected_spacing_ft)+' ft':t.protected_crossings===1?'one on this walk':'none on this walk'}</td></tr>`).join('')+'</tbody>';
+
+  // ---- what the eye gets: seconds per new building, on foot and at the limit
+  {const w=560,rh=30,top=8,left=170,right=16,h=top+rh*R.length+26, mx=16, X=v=>left+(w-left-right)*Math.min(v,mx)/mx;
+   let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Seconds between new buildings coming into view, on foot and at the posted speed">`;
+   for(let v=0;v<=mx;v+=4) s+=`<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${top+rh*R.length}"/><text class="tick" x="${X(v)}" y="${top+rh*R.length+16}" text-anchor="middle">${v} s</text>`;
+   R.forEach((t,i)=>{const y=top+rh*i+rh/2, a=t.seconds_per_new_building, b=t.seconds_per_new_building_at_limit;
+     s+=`<text class="row-l" x="0" y="${y+4}">${esc(t.street)}</text><line class="lnk" x1="${X(b)}" x2="${X(a)}" y1="${y}" y2="${y}"/>
+       <circle class="car" cx="${X(b)}" cy="${y}" r="5"><title>${esc(t.street)} at ${Math.round(t.posted_mph)} mph: ${b.toFixed(1)} s</title></circle>
+       <circle class="foot" cx="${X(a)}" cy="${y}" r="5.5"><title>${esc(t.street)} on foot: ${a.toFixed(1)} s</title></circle>`;});
+   $('dots').innerHTML=s+'</svg>';}
+
+  // ---- within ten minutes
+  $('shed').innerHTML=`<thead><tr><th>Street</th><th>Jobs</th><th>Sectors with 50+ jobs</th><th>Retail and food jobs</th><th>New storefronts since 2019</th><th>Kinds of new storefront</th><th>Kinds of place (OpenStreetMap)</th></tr></thead><tbody>`+
+    R.map((t,i)=>`<tr class="${i===4?'gap':''}${t.key==='military'?' hi':''}"><td class="lab">${name(t)}</td><td>${f0(t.shed_jobs)}</td><td>${f0(t.shed_sectors)}</td><td>${f0(t.shed_shop_jobs)}</td><td>${f0(t.shed_opened)}</td><td>${f0(t.shed_opened_kinds)}</td><td>${f0(t.shed_kinds)}</td></tr>`).join('')+'</tbody>';
+
+  // ---- crashes
+  $('crash').innerHTML=`<thead><tr><th>Street</th><th>Miles</th><th>Pedestrians hurt or killed (crashes)</th><th>Deaths</th><th>Per mile a year</th></tr></thead><tbody>`+
+    R.map(t=>`<tr class="${t.key==='military'?'hi':''}"><td class="lab">${esc(t.street)}</td><td>${t.miles.toFixed(2)}</td><td>${t.ped_crashes_2016_2025}</td><td>${t.ped_deaths_2016_2025}</td><td>${t.ped_crashes_per_mile_year.toFixed(1)}</td></tr>`).join('')+'</tbody>';
+
+  // ---- network
+  const eraName={'pre-1930':'Before 1930','1930–45':'1930–45','1946–70':'1946–70 (postwar subdivisions)','1971+':'1971 and later'};
+  $('eras').innerHTML=`<thead><tr><th>Neighborhoods built</th><th>Leagues</th><th>Reach in ten minutes</th><th>Meshedness</th><th>Junctions per sq mi</th><th>Dead ends</th></tr></thead><tbody>`+
+    S.network.eras.map(e=>`<tr class="${e.era==='1946–70'?'hi':''}"><td class="lab">${eraName[e.era]}</td><td>${e.leagues}</td><td>${pct(e.reach_median)}</td><td>${e.meshedness_median.toFixed(2)}</td><td>${f0(e.junctions_per_sq_mi)}</td><td>${pct(e.dead_end_share)}</td></tr>`).join('')+'</tbody>';
+  const short={'Downtown Norfolk Civic League':'Downtown','Ghent Neighborhood League':'Ghent','Greenwood and Elmhurst and Norview Heights':'Greenwood, Elmhurst and Norview Heights'};
+  $('leagues').innerHTML=`<thead><tr><th>Civic league</th><th>Reach in ten minutes</th><th>Meshedness</th><th>Dead ends</th></tr></thead><tbody>`+
+    S.leagues.map(l=>`<tr class="${l.league==='Military Circle'?'hi':''}"><td class="lab">${esc(short[l.league]||l.league)}</td><td>${pct(l.reach)}</td><td>${l.mesh==null?'–':l.mesh.toFixed(2)}</td><td>${pct(l.dead)}</td></tr>`).join('')+'</tbody>';
+
+  // ---- capital
+  const ys=cx.years, kinds=Object.keys(cx.by_kind).sort((a,b)=>cx.by_kind[b]-cx.by_kind[a]);
+  const wb=cx.by_kind['walking and biking'];
+  $('capex-p').innerHTML=`Norfolk's adopted capital plans from FY2010 through FY2027 put ${usd(cx.total)} of general capital into streets, bridges, signals, sidewalks, trails and transit. Walking and biking got ${usd(wb)} of it, ${pct(wb/cx.total)}, about ${usd(wb/ys.length)} a year, in a city that keeps over 2,186 lane-miles of street.`;
+  const mxk=Math.max(...kinds.map(k=>cx.by_kind[k]));
+  $('kinds').innerHTML=kinds.map(k=>`<div class="row"><div class="lab"><span>${k[0].toUpperCase()+k.slice(1)}</span><b>${usd(cx.by_kind[k])}</b></div><div class="bar"><i class="${k==='walking and biking'?'w':''}" style="width:${(100*cx.by_kind[k]/mxk).toFixed(1)}%"></i></div></div>`).join('');
+  {const w=560,h=210,left=40,bot=22,top=8, tot=ys.map((y,i)=>kinds.reduce((a,k)=>a+cx.by_year[k][i],0)), mx=Math.ceil(Math.max(...tot)/2e7)*2e7;
+   const bw=(w-left)/ys.length, Y=v=>top+(h-top-bot)*(1-v/mx);
+   let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Street capital by year, walking and biking against everything else">`;
+   for(let v=0;v<=mx;v+=mx/4) s+=`<line class="grid" x1="${left}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${left-6}" y="${Y(v)+4}" text-anchor="end">${v?'$'+v/1e6+'M':'0'}</text>`;
+   ys.forEach((y,i)=>{const x=left+i*bw+2, ww=bw-4, a=cx.by_year['walking and biking'][i], all=tot[i];
+     s+=`<g><title>FY${y}: ${usd(all)} on streets, ${usd(a)} of it walking and biking</title><rect class="rest" x="${x}" y="${Y(all)}" width="${ww}" height="${Math.max(0,Y(a)-Y(all)-(a>0?2:0))}" rx="2"/>${a>0?`<rect class="wb" x="${x}" y="${Y(a)}" width="${ww}" height="${Y(0)-Y(a)}" rx="2"/>`:''}</g>`;
+     if(i%3===0) s+=`<text class="tick" x="${x+ww/2}" y="${h-6}" text-anchor="middle">${String(y).slice(2)==='10'?'FY'+y:"'"+String(y).slice(2)}</text>`;});
+   $('cols').innerHTML=s+'</svg>';}
+  const E=cx.by_era;
+  $('capex-era').innerHTML=`<thead><tr><th>Placed street capital, by when the neighborhood was built</th><th>Dollars</th><th>Per home</th></tr></thead><tbody>`+
+    Object.entries(E).map(([e,v])=>`<tr><td class="lab">${eraName[e]}</td><td>${usd(v.dollars)}</td><td>$${f0(v.per_home)}</td></tr>`).join('')+
+    `<tr class="gap"><td class="lab">Not placed (citywide programs)</td><td>${usd(cx.citywide)}</td><td></td></tr></tbody>`;
+
+  // ---- the choices behind each number
+  const C=[['Curb to curb, posted speed','How many lanes, turn lanes and medians; the speed the road is designed and posted for','The road\'s design, at each rebuild',`${f0(gra.crossing_ft)} ft at ${Math.round(gra.posted_mph)} mph on Granby; ${f0(mil.crossing_ft)} ft at ${Math.round(mil.posted_mph)} on Military Highway`],
+    ['Setbacks and parking in front','Where a building may stand on its lot, and how much parking it must have and where','Zoning and site-plan rules',`Median building ${f0(gra.setback_median_ft)} ft from the curb on Granby; ${f0(mil.setback_median_ft)} ft on Military Highway`],
+    ['Curb cuts','How many entrances a site may cut across the sidewalk','Site-plan and access rules',`${f1(by.vbb.per_minute.curb_cuts)} a minute on Virginia Beach Boulevard; ${f1(gra.per_minute.curb_cuts)} on Granby`],
+    ['Signals to cross at','Where a signal goes, and whether it serves a person on foot','Traffic engineering',`One every ${f0(gra.protected_spacing_ft)} ft on Granby; mid-block deaths on Military Highway's 500 block`],
+    ['Sidewalk gaps','Whether a sidewalk was ever built, and whether a redevelopment must build one','The capital plan and development rules',`${pct(1-mil.sidewalk_share)} of Military Highway's frontage has none; ${pct(1-by.vbb.sidewalk_share)} of Virginia Beach Boulevard's`],
+    ['Parcels and buildings per 100 m',"How wide lots are, and whether they're assembled into big ones",'Subdivision and zoning',`${f1(by.pleasant.parcels_per_100m)} parcels per 100 m per side in East Beach; ${f1(mil.parcels_per_100m)} on Military Highway (grade E on the Compendium's scale)`],
+    ['Reach and second routes','Whether streets connect or end','The subdivision plat; mostly fixed once built',`Reach ${pct(S.network.eras[0].reach_median)} in neighborhoods built before 1930; ${pct(S.network.eras[2].reach_median)} in postwar subdivisions`]];
+  $('choices').innerHTML=`<thead><tr><th>Measure</th><th>The choice that sets it</th><th>Where it's made</th><th>Here</th></tr></thead><tbody>`+
+    C.map(r=>`<tr><td class="lab"><b>${r[0]}</b></td><td class="lab">${r[1]}</td><td class="lab">${r[2]}</td><td class="lab">${r[3]}</td></tr>`).join('')+'</tbody>';
+});
+</script>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../study-1/"><span class="lab">← Before</span>What's a Walk Away</a><a class="mid" href="/upcycle-suburbs/"><span class="lab">Upcycle the Suburbs</span>All 11 studies</a><a class="nx" href="../study-3/"><span class="lab">Next →</span>Two Maps of Norfolk</a></nav>
+</body>
+</html>
