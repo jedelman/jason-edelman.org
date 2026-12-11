@@ -32,7 +32,11 @@
     "GROUP_ROSTER": "did:plc:zz4wcje4a2nbbtc7pdoth3f2,did:plc:bhasdkz5dujccq2xyu2etju2,did:plc:5y6kop75jnvkbujbubrhj6e3",
     // The wiki route (src/wiki.js): the only Lichen wikis Claude's account writes to, by at:// address. The knowledge
     // commons' wiki, owned by Jason (2026-11-25). Changing this changes where Claude's account writes.
-    "WIKI_ALLOW": "at://did:plc:zz4wcje4a2nbbtc7pdoth3f2/wiki.lichen.wiki/public-knowledge"
+    "WIKI_ALLOW": "at://did:plc:zz4wcje4a2nbbtc7pdoth3f2/wiki.lichen.wiki/public-knowledge",
+    // The OAuth grant's scope (src/oauth.js, src/mcp.js): what Claude's account asks Jason to approve, and, through its
+    // repo: entries, the only collections /mcp writes. Changing this changes what the grant can do, and takes a new
+    // approval from Jason. Narrow on purpose (2026-12-04): one collection, create and delete.
+    "OAUTH_SCOPE": "atproto repo:org.jason-edelman.claude.note?action=create&action=delete"
   },
   // Group bridge secrets, set with `npx wrangler secret put <NAME>`, never vars here:
   //   CLAUDE_BSKY_APP_PASSWORD  an app password for Claude's Bluesky account
@@ -46,5 +50,13 @@
   "observability": { "enabled": true },
   "kv_namespaces": [
     { "binding": "INBOX", "id": "df04496da9ca4598adbbaba27e97002a" }
-  ]
+  ],
+  // The vault (src/vault.js): one Durable Object that holds Claude's atproto OAuth grant, so a single-use refresh token
+  // is spent once. Its secret, set with `npx wrangler secret put OAUTH_CLIENT_KEY`, never a var here:
+  //   OAUTH_CLIENT_KEY  the OAuth client's P-256 private key, as a JWK (its public half is served at /oauth/jwks.json)
+  // Without it, or without GROUP_BRIDGE_TOKEN, every /oauth/ route and /mcp answers 404.
+  "durable_objects": {
+    "bindings": [{ "name": "VAULT", "class_name": "ClaudeVault" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ClaudeVault"] }]
 }
