@@ -3301,6 +3301,157 @@ by the county's population-weighted density. The seven cities today sit in the 1
     python3 scripts/density_shop_size.py
 
 
+## Land as a utility: has it been done? (2026-12-11, no page yet; a reading, no script)
+
+Jason, 12-11: "This should really be a regional... Utility? Land as a utility ? Has that been done?"
+
+Not whole. Each part of it has been done, some for a century, and each somewhere different. We found nobody who has
+put the parts together: a body that holds a city's ground for good and sets the charge for it from what the ground
+cost, by a rule, the way a sewer rate is set.
+
+Two readers went through the cases. A quote marked † we re-read ourselves at the source linked beside it. Anything
+unmarked is a reader's reading that we have not re-read.
+
+**The parts, and where each has been done**
+
+| The part | Where | What it shows |
+|---|---|---|
+| A public body holds most of a city's ground and charges for it | Helsinki, Stockholm, Amsterdam, Singapore, Hong Kong, Canberra | It lasts, a century or more in most. Every charge is a share of land value, set by the landlord itself, one percentage across the city. None is set from cost and none has a regulator. |
+| A public authority that never sells, leases the ground, borrows on the rents and hands on its surplus | Battery Park City Authority, New York | The closest in form: 92 acres, about $1.04 billion of revenue bonds, about $240 million passed to the city in its 2025 financial year. Its charges are a tax equivalent and negotiated rent, not cost. |
+| Rent set from cost, with depreciation and a capped return | Austria's limited-profit housing associations | The closest in arithmetic, for buildings. No commission: the law and a yearly audit do the work. Each building is its own account. |
+| A ground charge set from what has to be paid | Arden, Delaware | Elected assessors set land rent to cover taxes, the village budget and a reserve, on a founding farm of 162 acres†. |
+| One rate across a region | Hampton Roads' own sanitation district | One treatment rate, $9.84 per 100 cubic feet†, for "All customers except those in the Small Communities"†. |
+
+**Public ground, charged for**
+
+- **Helsinki.** "The City owns 65 percent of the land within its area"†
+  ([housing and land use programme, 2024](https://www.hel.fi/static/kanslia/Julkaisut/2024/implementation-programme-on-housing-and-land-use-2024.pdf)).
+  Yearly rent is "lease principle x building floor area x 0.04"†, tied to the cost-of-living index†, with the unit
+  price at about 60% of the district's value† and set by the City Council†
+  ([the city's lease page](https://www.hel.fi/en/urban-environment-and-traffic/plots-and-building-permits/manage-plot-matters/renewal-of-lease-agreements-for-residential-plots)).
+  Land rents from outside the city's own bodies were €231 million in 2019 and €316 million in 2024†
+  ([2024 accounts](https://www.hel.fi/static/helsinki/tilinpaatos/helsinki-tilinpaatos-2024.pdf)).
+- **Stockholm.** About 10,000 site leaseholds† bringing in about SEK 3 billion a year†, about 0.5% of assessed
+  value† ([city executive board, 2024](https://meetingspublic.stockholm.se/welcome-sv/namnder-styrelser/kommunstyrelsen/mote-2024-06-19/agenda/r1-utl-motion-om-frikop-av-tomtratterpdf?downloadMode=open)).
+- **Amsterdam.** "Ruim 80%"† (a good 80%) of the ground inside the city limits is the city's. The yearly charge is
+  2.39% of land value†, indexed to consumer prices†
+  ([municipal bulletin, 2022](https://zoek.officielebekendmakingen.nl/gmb-2022-32578.pdf)).
+- **Singapore.** Public land went from 44% to "over 85%"†
+  ([Singapore government study of land acquisition](https://isomer-user-content.by.gov.sg/50/aac3af3c-1e66-411c-93eb-41c12cd6730f/uss-land-acquisition-and-resettlement.pdf)).
+  Homes are sold on 99-year leases for a price paid up front.
+- **Hong Kong.** Yearly government rent is "assessed at 3% of the rateable value"†
+  ([gov.hk](https://www.gov.hk/en/residents/housing/private/rate/governmentrent.htm)), on top of a premium paid up
+  front.
+- **Canberra.** Leases were let at "5 per cent of the sum bid"† and revalued every twenty years†, until "In 1970
+  land rent was effectively abolished when it was reduced to five cents payable on demand"†
+  ([House of Representatives committee report, 1988](https://aphref.aph.gov.au/house/committee/reports/1988/1988_pp409.pdf)).
+
+**What undid them was the rent, not the title**
+
+- **A charge that follows land value and is reset rarely.** The reset comes as a shock, lessees organise, and the
+  rent is paid off in a lump or the ground is sold. Canberra in 1970 is the plain case. Amsterdam moved to
+  perpetual leases from 2016 and offered a switch at a discount in 2017, which about 166,000 lessees applied for.
+- **A charge the lessees themselves set.** It falls toward a pass-through of taxes, and the gap becomes the price
+  of the lease. In Fairhope, Alabama, "as early as 1905 the colony was not collecting anywhere near the full rental
+  value of its lands"†, and the corporation "is now an unpaid tax collection agency"†
+  ([Harris, Lincoln Institute working paper, 2004](https://www.lincolninst.edu/app/uploads/2024/04/998_harris_complete_web.pdf)).
+  It still holds "about 4,500 acres"†, "about 25% of Fairhope"†
+  ([the corporation's own questions page](https://www.fairhopesingletax.com/f-a-q-s)). In Arden the deed was
+  changed in 1908, "allowing the leaseholder to elect assessors"†, and the rent now "is just enough to cover state
+  and county property taxes and to cover a few modest services"† (Harris).
+- **A protection that lives only in a company's own rules.** Letchworth's company carried "a limitation of dividend
+  of 5 per cent."† "In 1956, there was a takeover bid. This was repelled by the (as we now see) rather
+  short-sighted device of altering the memorandum of association of the company to do away with the 5 per cent.
+  limit upon the dividend."† By the end of 1960 a buyer held "50.3 per cent. of the voting power"†, freeholds were
+  sold, and "one occupier who had been paying a ground rent of £70 a year was asked to pay £5,000 a year"†
+  ([Lords, 28 June 1962](https://api.parliament.uk/historic-hansard/lords/1962/jun/28/letchworth-garden-city-corporation-bill);
+  [Commons, 20 March 1962](https://api.parliament.uk/historic-hansard/commons/1962/mar/20/letchworth-garden-city-corporation-bill)).
+  Parliament put the estate into a public corporation to run it "as an undivided whole"†. A 1967 law then gave
+  leaseholders of houses the right to buy their freeholds. Its successor today has an income of £15.2 million a
+  year†, £11.6 million of it from property†, on a portfolio of £216.8 million†
+  ([2025 report and accounts](https://www.letchworth.com/documents/344/2025_Annual_Report_Final.pdf)).
+- **The title itself held** wherever it sat in a statute or a trust deed: Fairhope's and Arden's survived every
+  suit against them.
+
+**The parts that look most like a utility**
+
+- **Austria, for buildings.** The law lets an association charge a rent "nicht höher, aber auch nicht niedriger"†
+  (not higher, but also not lower) than its costs, counting depreciation† and a return on its own money that as a
+  rule may not go over 3.5% ("3,5 vH nicht übersteigen"†)
+  ([the limited-profit housing law, §§ 13 and 14](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10011509)).
+  The associations house "almost a quarter of all households"†; their shares "may only be sold off at the nominal
+  value of the initial investment"†; and "cross-subsidisation between them is not possible"† from one building to
+  the next ([Koessl, CIRIEC working paper, 2022](https://www.ciriec.uliege.be/repec/WP22-04.pdf); the author works
+  for the associations' federation).
+- **Howard's design, 1898.** One charge, the "rate-rent"†, to cover interest, a sinking fund and the town's rates.
+  It was a market rent all the same: "raised by competition among the tenants"†
+  ([Garden Cities of To-morrow](https://www.gutenberg.org/cache/epub/46134/pg46134.txt)).
+- **The Common Ground Trust, proposed in Britain in 2019 and not enacted.** A "publicly-backed but independent
+  non-profit"† buys the land under a house and charges a land rent "at, say, 4.5%"† of its value, paid for by
+  "government-backed borrowing"† and bonds and held under "a statutory asset lock"†
+  ([Land for the Many, chapter 4](https://landforthemany.uk/4-stabilising-the-system-the-common-ground-trust/)).
+- **Bonds.** Battery Park City and the Common Ground Trust both raise their money by bonds and repay them from
+  what the ground brings in, which is the form "landlords into bondholders" above assumes.
+
+**What it means for the model** (our reading)
+
+1. **The model's charge is the part with no precedent at this scale.** Every public landlord above charges a share
+   of land value. The fund charges what it spent: enough to repay its bonds for the land and the swaps, and no
+   more. That steps round the commonest undoing, because there is no revaluation to come as a shock.
+2. **It does not step round the other one.** The charge is 78% of what the market would take (70% on federal
+   land shares). Fairhope and Arden show where such a gap goes when a lease can be sold freely: into the price of
+   the lease. So the limit on what a share can be sold for (Jason, 12-09: "housing as a limited equity cooperative
+   public utility that you can buy shares in") is what keeps the charge low for the next household, not an extra.
+   Austria writes that limit into its law.
+3. **Where the title sits matters.** A statute or a trust deed held. A company's articles did not.
+4. **Utility practice has a test for the flat rate.** A group of customers should not be charged more than it
+   would cost them to supply themselves: the stand-alone cost, "the highest price that a profit-constrained,
+   multiproduct monopolist may charge a particular group of customers without giving that group the incentive to
+   break away"† ([Pittman, US Department of Justice, 2010](https://www.justice.gov/atr/public/eag/257888.pdf)). In
+   the model a city's stand-alone cost is its own fund ("The fund on the cities' own parcels", above):
+
+   | | Its own fund, a household a year | One flat rate ($6,557) | In proportion to ground rent |
+   |---|---|---|---|
+   | Virginia Beach | $7,647 | 14% under | 9% over |
+   | Suffolk (a guess) | $7,637 | 14% under | 27% under |
+   | Chesapeake | $7,164 | 8% under | 2% under |
+   | Newport News | $5,697 | 15% over | 35% under |
+   | Portsmouth | $5,529 | 19% over | 14% under |
+   | Norfolk | $5,381 | 22% over | the same |
+   | Hampton (a guess) | $5,134 | 28% over | 10% under |
+
+   - The flat rate asks four cities to pay 15% to 28% more than they would alone. The charge in proportion asks
+     one, Virginia Beach, to pay 9% more. Seven accounts ask none, by construction.
+   - California's water regulator's staff would merge districts under one rate only with "no more than 25% rate
+     differences"†, and never "for the express purpose of having one district subsidize another"†. The same
+     decision found one rate across districts "generally accepted in eight states"† and allowed one, on "the
+     compelling need for rate relief in some of the smaller districts"† and "the demonstrated minimal impact"† on
+     the others
+     ([California Public Utilities Commission, D.00-06-075, 2000](https://files.cpuc.ca.gov/LegacyCPUCDecisionsAndResolutions/Decisions/Decisions_D9901001_to_D0006092/D0006075_20000622_A9809040.pdf)).
+     The cities' own funds are 42% apart among the five with measured values and 49% apart with the two guesses.
+   - In a utility's words, then: seven accounts are stand-alone rates, the charge in proportion prices by the
+     value of the service, and the flat charge is "postage stamp pricing (one rate regardless of distance)"†
+     ([Lazar, Electricity Regulation in the US, 2016](https://sites.duke.edu/nclf/files/2018/07/rap-lazar-electricity-regulation-US-june-20162.pdf)).
+   - The sanitation district's one rate
+     ([FY2027 rate schedule](https://www.hrsd.com/sites/default/files/assets/HRSDBondsPDFs/RateSchedule/FY27RateSchedule.pdf))
+     shows the region already prices one utility flat. Whether that carries over is not shown: we have not
+     compared what treating sewage costs from city to city, and ground differs from city to city by the table
+     above.
+
+**Not read, or refused**
+
+- Battery Park City's figures are a reader's reading of the authority's finance presentation of April 2026. The
+  authority's site refused the reader's next request, so we sent it nothing.
+- Arden's assessors' page refused our request. The method in the table is the reader's reading; Arden's history is
+  from Harris.
+- Not re-read by us: Stockholm's share of its own land and its tariff, Amsterdam's switch of 2016 and 2017, Hong
+  Kong's income from premiums, Singapore's housing counts, the Letchworth acts of 1967 and 1995, the laws that cap
+  private ground rent (Hawaii, Delaware, Maryland, England), and the law-review literature.
+- Not examined: Israel, mainland China, and what has threatened the Austrian system.
+- Neither reader found a proposal for a commission to regulate ground rent as it would a utility's rates. Not
+  found is not the same as not there.
+
+
 ## Data
 
 ```
