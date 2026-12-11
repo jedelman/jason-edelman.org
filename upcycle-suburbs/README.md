@@ -2020,7 +2020,9 @@ three quarters within 250 m, 95% within 400 m. 25,055 people live today on squar
 street (1.2 to 3.4 planted), 8.6 open inside the block, 9.4 under buildings (52% of the block, as at four floors). So
 17 to 19 m2 of green at the door, in common, before the orchards.
 
-**The measures rerun, four floors against five with parks.**
+**The measures rerun, four floors against five with parks.** This table is five floors on every built square, as first run. Since
+rule 11 the model's five-floor layout carries a height gradient; the three-column table in the next section sets the
+gradient beside it.
 
 | Measure | Four floors | Five floors, a fifth park |
 |---|---|---|
@@ -2106,6 +2108,117 @@ would be about 2% more.
   hold 4 floors. But building costs are a different game."). No building cost is worked anywhere in the model, and
   neither is the cost of making the parks (taking up 0.74 km2 of pavement and 0.37 km2 of roofs in Norfolk alone).
 - **Centres.** Shops and work still land square by square, not in centres.
+
+## Four floors is an average: the density gradient (2026-12-11, no page yet, `data/scripts/height_gradient.py`)
+
+Jason, 12-11, asked whether "so should buildings" meant centres: "So should buildings - 4 floors is an average. We
+should be running a gradient of density and height should follow density." Until now every built square carried the
+same height. Now height is a gradient, and five floors is its average over the built squares, which is four over the
+city's ground with its parks counted.
+
+**The test.** The five-floor layout stays exactly as it is: the same city squares, the same fifth of them park, the
+same people, 71.2 people a floor on a built square. Only the height moves. Two questions: what
+height follows, and whether a piece of city may gain people at another piece's cost. The city is 80 separate
+pieces; the largest is 802 squares, and 13 are 100 squares or more.
+First order: jobs, shops, parks and the bus network are left where five floors everywhere put them.
+
+| What height follows | Kinds within a walk: edge / quarter / median | Kinds, average | A hardware store within a walk | A bookstore | Living in squares of four floors or fewer | Of eight or more | Jobs within a walk, median resident | Within 400 m of a rapid stop |
+|---|---|---|---|---|---|---|---|---|
+| Five floors on every built square | 27 / 34 / 36 | 37.5 | 37% | 16% | 0% | 0% | 5,814 | 33% |
+| **Each piece its own centre, 2 to 10 floors (rule 11)** | 27 / 35 / 39 | 39.0 | 49% | 31% | 19% | 12% | 5,688 | 39% |
+| The same, 3 to 8 floors | 27 / 35 / 38 | 38.4 | 44% | 26% | 13% | 0% | 5,746 | 37% |
+| The same, 2 to 12 floors | 26 / 35 / 39 | 39.2 | 50% | 33% | 22% | 20% | 5,652 | 40% |
+| Each piece, height following today's centres | 27 / 35 / 38 | 38.5 | 44% | 26% | 19% | 12% | 6,132 | 36% |
+| Each piece, following the work | 26 / 34 / 38 | 38.0 | 41% | 24% | 19% | 12% | 6,012 | 34% |
+| Each piece, following the rapid line | 27 / 35 / 39 | 38.5 | 46% | 24% | 19% | 12% | 5,925 | 44% |
+| Each piece, following the park front | 27 / 34 / 36 | 37.3 | 34% | 16% | 19% | 12% | 5,824 | 32% |
+| One middle for the whole region, 2 to 10 | 26 / 35 / 47 | 41.0 | 64% | 55% | 24% | 28% | 4,344 | 36% |
+| One middle for the whole region, 2 to 16 | 21 / 34 / 47 | 41.6 | 70% | 65% | 29% | 48% | 3,468 | 39% |
+| The whole region, settled (people follow height, height follows people) | 23 / 34 / 47 | 40.6 | 63% | 55% | 24% | 28% | 4,091 | 34% |
+| Each piece of 100 squares or more, four floors and eight | 27 / 34 / 38 | 38.4 | 44% | 25% | 47% | 31% | 5,743 | 38% |
+| The whole region, four floors and eight (three squares in four at four floors) | 26 / 33 / 41 | 39.0 | 51% | 44% | 60% | 40% | 4,773 | 36% |
+
+What it shows:
+- **A gradient buys variety without one more person.** With every piece keeping its own people, the median resident
+  goes from 36 kinds of place to 39, a bookstore within a walk from 16 in 100 to 31, a hardware store from 37 to 49,
+  and nobody loses: the edge resident keeps 27 kinds and the lower quarter gains one.
+- **Inside a piece, what height follows hardly matters.** The middle, today's centres, the work and the rapid line
+  all land within one kind of each other on average. The middle keeps the most kinds; the rapid line puts the most
+  people by a rapid stop (44 in 100 against 39); today's centres and the work put more jobs within a walk. The park
+  front puts 62 in 100 within 150 m of a park (49 otherwise) and buys no kinds at all.
+- **The big lever is whether people may concentrate across pieces.** One middle for the whole region takes the median
+  resident to 47 kinds and puts a bookstore within a walk of 55 in 100. It does it by thinning the small pieces into
+  the big one: the edge resident loses a kind, and the median resident's jobs within a walk fall by a quarter (5,814
+  to 4,344). Our reading of that fall: the work is at the edges, on the bases and the waterfront. Left to feed
+  itself (people follow height, height follows people) the edge resident falls to 23 kinds. Steeper does the same:
+  at 2 to 16 floors the edge resident is down to 21.
+- **Four floors for most is possible and costs variety.** Three squares in four at four floors and the top quarter
+  at eight puts 60 in 100 residents at four floors or fewer, with the region's middle taking the height. Kept inside
+  each piece it is 47 in 100, and the median resident keeps 38 kinds. Whether four floors can go without an elevator
+  is a question for the building code, read below.
+
+**The rule in the model (unsprawl.py rule 11, `height_floors`, `GRADIENT = (2, 10)`).** Each piece of city has its own
+centre and keeps its own people. Inside a piece a square's height rises with how much built city lies within a
+15-minute walk of it: two floors at the edge, by the orchard, ten in the middle, averaging five. A piece smaller than
+one walk's circle has no middle to speak of, so its range is narrowed in proportion. Chosen because nobody loses by
+it, because it moves nobody from one piece of city to another, and because it is rule 9's logic again (each
+neighbourhood its own park, each piece its own centre). It's a switch, his to change, and the fork it sits on is a
+real one: **many centres, or one.** One middle for the region is the bigger city and the harder move.
+
+**The heights in the model** (`data/output/unsprawl_five.json`, `stats.heights`; the `floors` grid is in tenths of a
+floor). By square: a tenth of built squares are under 2.8 floors, a quarter under 3.8, the median 4.9, a quarter over
+6.0, a tenth over 7.4. By resident the median is 5.3 floors. 6 in 100 residents live in squares of three floors or
+fewer, 19 in 100 in four or fewer, 37 in 100 in six or more, 12 in 100 in eight or more. A built square holds 142
+people at two floors and 712 at ten. The median resident has 10,528 neighbours within 400 m, against 8,863 with five
+floors everywhere. The parks don't move: 24%, 49%, 76% and 95% of homes within 50, 150, 250 and 400 m of one.
+`unsprawl.py` keeps five floors everywhere beside it (`stats.five_floors_everywhere`, and `gradient=None` in
+`transform`), so the two can always be set side by side.
+
+**The measures rerun on the gradient** (the whole chain, 12-11; "five floors everywhere" is the layout the section
+above reports, as committed at a87192b). The bus network, the shops and the pocket parks are redrawn for each layout,
+so the two five-floor columns differ by the redraw as well as by the heights, and we haven't separated the two.
+
+| Measure | Four floors | Five floors everywhere, a fifth park | The gradient (rule 11) |
+|---|---|---|---|
+| Kinds of place within a walk: edge / quarter / median | 27 / 35 / 37 | 27 / 34 / 36 | 27 / 35 / 39 |
+| A park or the country within a ten-minute walk | 91.8% | 98.9% | 98.9% |
+| Every need, today's buses | 26.6 in 100 | 29.6 | 31.1 |
+| Every need, every route every 15 minutes | 49.7 in 100 | 54.9 | 56.7 |
+| Every need, Aim for 100 | 98.50 in 100 | 98.51 | 98.40 |
+| Short of a need off the bases, Aim for 100 | 855 people | 712 | 982 |
+| Pocket parks Aim for 100 has to add | 72 | 48 | 48 |
+| Jobs within 45 minutes, median resident: today's buses / every 15 minutes / Aim for 100 | 35,994 / 68,398 / 124,637 | 35,062 / 68,777 / 117,930 | 35,724 / 71,411 / 129,058 |
+| The new network: local km / rapid km / stops | 352 / 164 / 633 | 340 / 174 / 604 | 340 / 187 / 610 |
+| The new network a year | $417 million, $366 a resident | $411 million, $361 | $421 million, $370 |
+| With today's routes every 15 minutes | $732 million, $643 a resident | $727 million, $638 | $737 million, $647 |
+| Saturday, a beach within the hour, Aim for 100 | 98.1% | 97.6% | 98.9% |
+| Saturday, a wild place within the hour, with the four Saturday lines | 81.8% | 82.1% | 82.1% |
+| Wild acres within the hour with the lines, median / mean resident | 4,328 / 13,792 | 1,413 / 12,872 | 4,328 / 13,688 |
+| People who move | 995,189 | 1,018,687 | 1,019,398 |
+| Median move | 4.8 km | 4.6 km | 4.6 km |
+| Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 65.9% | 67.1% | 67.7% |
+| Norfolk's people after (`ledger_five.json`) | 312,644 | 313,784 | 306,964 |
+| The climate fund, Norfolk | $8.591 billion | $8.745 billion | $8.745 billion |
+| The fund's charge, a household a year | $4,164 | $4,223 | $4,319 |
+
+What moved and why:
+- **The gradient takes back the kind the parks cost, and adds two.** Five floors everywhere with a fifth park left the
+  median resident at 36 kinds against four floors' 37. The gradient is at 39, and the lower quarter is back to 35.
+- **More people live where the service is.** Every need on today's routes run every 15 minutes goes from 54.9 in 100
+  to 56.7, and the median resident's jobs within 45 minutes on the new network from 117,930 to 129,058, past four
+  floors' 124,637. The network that does it is two rapid lines longer (20 against 18, 187 km against 174) and costs
+  $9 a resident a year more than five floors everywhere, $4 more than four floors.
+- **Aim for 100 is where it was:** 98.40 in 100 against 98.51, with 982 people short of a need off the bases against
+  712. Those are differences of a few hundred people on a redrawn network. Who is still short is the same as before:
+  of the 18,200 people short of a need, 17,200 live on the bases.
+- **The pieces of city don't stop at city lines.** Nobody moves between pieces, but a piece that crosses a city line
+  shifts its people toward its own middle. In the model Norfolk ends with 306,964 people, 6,820 fewer than with five
+  floors everywhere, and Virginia Beach with about as many more. That is why the Norfolk fund's charge rises to
+  $4,319 a household a year: the same $8.745 billion (the trust's ground is the same) over 117,500 households, not
+  120,400. A regional fund would see no change. Our reading: one more reason the fund is the region's, not a city's.
+- **Not rerun on the gradient:** the test table above (it holds jobs, shops, parks and buses where five floors
+  everywhere put them), `park_clusters.py` (parks don't depend on height), `weave.py`, the regional money loop
+  (it carries no heights), ten floors, and the downtown massing.
 
 ## Nature and wellbeing, and green woven into a dense city: what the sources support (2026-12-11, no page yet)
 
@@ -2311,6 +2424,10 @@ LAYOUT=five python3 -I reach/nature_lines.py                 # Saturday lines on
 python3 scripts/unsprawl_moves.py five                       # who moves where: output/moves_five.json
 python3 scripts/unsprawl_ledger.py five                      # Norfolk's ground with a park kind: output/ledger_five.json
 LAYOUT=five python3 scripts/unsprawl_flows.py                # the money loop and the climate fund: output/flows_five.json
+# the height gradient (unsprawl.py rule 11): the five-floor layout above carries it since 12-11, so the commands above
+# rerun it. The test of what height should follow, and how steep, on five floors everywhere:
+git show a87192b:upcycle-suburbs/data/output/reach_u/hundred_lines_five.json > output/reach_u/hundred_lines_five_flat.json
+python3 scripts/height_gradient.py                           # output/height_gradient.json (--grids also writes the maps' grids)
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

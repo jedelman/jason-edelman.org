@@ -332,24 +332,24 @@
   }
  },
  "cars": {
-  "fewer_per_household": -0.34279672710049347,
+  "fewer_per_household": -0.3432736997271874,
   "ci90": [
-   -0.563160495576702,
-   -0.12243295862428505
+   -0.5640695492887539,
+   -0.12247785016562095
   ],
   "dollars_per_car": 6470,
-  "saving_per_household": 2217.894824340193,
+  "saving_per_household": 2220.9808372349025,
   "log_density": 2.6068595171117583,
-  "log_jobs45": 0.9403062022637435,
+  "log_jobs45": 0.9590110111537007,
   "cars_today_seven": 1056944.0,
   "car_spending_seven_est": 6838427680.0,
-  "saving_frame": 980605694.4689974,
-  "saving_seven": 1279652123.115088,
+  "saving_frame": 981970124.280793,
+  "saving_seven": 1281432650.7169101,
   "note": "Unsprawled's density is 13 times today's and far past anything in the Norfolk sample the slopes come from (2 to 8 homes an acre), so this is an extrapolation.",
-  "local_pay_lost": 128571634.8605761,
-  "jobs_lost": 2523.8340421232047,
-  "local_pay_if_spent_like_eating_out": 269984111.36956936,
-  "jobs_if_spent_like_eating_out": 11380.95994554835
+  "local_pay_lost": 128750531.4063993,
+  "jobs_lost": 2527.3457435405235,
+  "local_pay_if_spent_like_eating_out": 270359771.4053427,
+  "jobs_if_spent_like_eating_out": 11396.79558787038
  },
  "norfolk": {
   "all": {
@@ -1158,34 +1158,34 @@
    "35% down": 0.5527197499494051
   }
  },
- "windfall_per_household": 33062.69759667283,
- "windfall_frame": 14618127596.491846,
+ "windfall_per_household": 33108.701541493596,
+ "windfall_frame": 14638467483.561424,
  "farmland_acre": 6100.0,
  "norfolk_given_back_km2": 78.92799999999998,
  "classes": {
   "norfolk": {
    "households": 94457.0,
-   "households_after": 125241.24807085822,
+   "households_after": 122359.5162495247,
    "homes_given_back": 72743,
    "homes_on_new_city_ground": 14777,
    "land_given_back_less_farmland": 5124640332.936581,
    "buildings_given_back": 13795752900.0,
-   "windfall": 4140813511.596669,
+   "windfall": 4051164704.2670493,
    "farmland": 118971567.06341909
   },
   "market": {
-   "to_new_city_ground": 9265453844.533249,
+   "to_new_city_ground": 9175805037.20363,
    "from_ground_given_back": -5124640332.936581,
    "how": "location rent and the car saving go to whoever holds the new city's ground"
   },
   "buyout": {
-   "to_new_city_ground": 9265453844.533249,
+   "to_new_city_ground": 9175805037.20363,
    "taxpayers": -5124640332.936581,
    "how": "the public pays for the ground given back; the new city's ground still takes the rent"
   },
   "trust": {
    "to_new_city_ground": 0.0,
-   "to_residents": 4140813511.596669,
+   "to_residents": 4051164704.2670493,
    "how": "the rent stays in the trust and is not charged; residents keep the car saving"
   }
  },
@@ -1205,17 +1205,17 @@
   "renter": {
    "market": 0.0,
    "buyout": -54253.68509413363,
-   "trust": 106975.46799340265
+   "trust": 107021.47193822343
   },
   "owner_given_back": {
    "market": -70448.57007459935,
    "buyout": -54253.68509413363,
-   "trust": 33062.69759667283
+   "trust": 33108.701541493596
   },
   "owner_new_city": {
-   "market": 311921.47358595434,
-   "buyout": 257667.7884918207,
-   "trust": 33062.69759667283
+   "market": 308903.44677834405,
+   "buyout": 254649.76168421042,
+   "trust": 33108.701541493596
   },
   "landlord_given_back_unit": {
    "market": -70448.57007459935,
@@ -1223,8 +1223,8 @@
    "trust": -73912.77039672983
   },
   "landlord_new_city_unit": {
-   "market": 311921.47358595434,
-   "buyout": 311921.47358595434,
+   "market": 308903.44677834405,
+   "buyout": 308903.44677834405,
    "trust": -73912.77039672983
   }
  },
@@ -1232,17 +1232,17 @@
   "renter": {
    "market": 0.0,
    "buyout": -54253.68509413363,
-   "trust": 33062.69759667283
+   "trust": 33108.701541493596
   },
   "owner_given_back": {
    "market": -70448.57007459935,
    "buyout": -54253.68509413363,
-   "trust": 33062.69759667283
+   "trust": 33108.701541493596
   },
   "owner_new_city": {
-   "market": 311921.47358595434,
-   "buyout": 257667.7884918207,
-   "trust": 33062.69759667283
+   "market": 308903.44677834405,
+   "buyout": 254649.76168421042,
+   "trust": 33108.701541493596
   },
   "landlord_given_back_unit": {
    "market": -70448.57007459935,
@@ -1250,8 +1250,8 @@
    "trust": 0.0
   },
   "landlord_new_city_unit": {
-   "market": 311921.47358595434,
-   "buyout": 311921.47358595434,
+   "market": 308903.44677834405,
+   "buyout": 308903.44677834405,
    "trust": 0.0
   }
  },
@@ -1270,8 +1270,8 @@
    150975052.58381078,
    215967687.54203624
   ],
-  "car_tax_upper_bound_loss": 77490755.32469161,
-  "car_share_cut": 0.18712665878702223,
+  "car_tax_upper_bound_loss": 77598577.15083432,
+  "car_share_cut": 0.18738702969173027,
   "buyout_land_norfolk": 5124640332.936581,
   "buyout_annuity_rate": 0.06810149897833359,
   "treasury_30y": 0.05407166666666668,
@@ -1300,9 +1300,9 @@
   },
   "new_city_land_today": 1297731000.0,
   "new_city_land_homes_today": 645579200.0,
-  "new_city_land_after_move_if_private": 10563184844.533249,
+  "new_city_land_after_move_if_private": 10473536037.20363,
   "new_city_land_bonds_a_year": 88377426.37065183,
-  "new_city_land_bonds_per_household_after": 705.6575028751726,
+  "new_city_land_bonds_per_household_after": 722.2766898687794,
   "new_city_home_buildings": 1993069000.0,
   "depreciation_given_back_a_year": 501663741.8181818,
   "homes_moved_a_year": 2731.7818181818184,
@@ -1374,7 +1374,7 @@
    "trustee_first_year_straight_line_new_city": 0.09406082967847369,
    "land_share_of_value": 0.2655158248526806
   },
-  "car_saving_share_of_value": 0.01578362228199744
+  "car_saving_share_of_value": 0.015805583856258274
  },
  "climate_fund": {
   "uses": {
@@ -1390,14 +1390,14 @@
   "park_squares_assessed_land_in_new_city_land": 119443800.0,
   "horizon_years": 57.5,
   "capacity_if_charging_market_land_rent": 7767708897.426305,
-  "market_land_take_with_car_saving": 12360612057.944721,
-  "fund_share_of_market_take": 0.7075202632253285,
-  "charge_per_household_a_year": 4223.111203671392,
-  "market_land_rent_per_household_after": 3577.9232222175388,
-  "car_saving_per_household": 2217.894824340193,
+  "market_land_take_with_car_saving": 12265165909.988209,
+  "fund_share_of_market_take": 0.7130261067028343,
+  "charge_per_household_a_year": 4318.735922667414,
+  "market_land_rent_per_household_after": 3665.651101415664,
+  "car_saving_per_household": 2220.9808372349025,
   "households_on_trust_ground": {
    "today": 14777,
-   "after": 120411.24807085822
+   "after": 117529.5162495247
   },
   "window_closes_if_fund_is_share_of_need": {
    "50%": 2032.195,
@@ -1592,7 +1592,7 @@
     {
      "from": "households",
      "to": "city",
-     "value": 327148606.03420925,
+     "value": 327132166.3756744,
      "kind": "local",
      "label": "property tax, homes and businesses, the car tax included",
      "measured": true
@@ -1624,7 +1624,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 91680952.17252147,
+     "value": 92469445.3393506,
      "kind": "local",
      "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
      "measured": false
@@ -1632,7 +1632,7 @@
     {
      "from": "households",
      "to": "outside",
-     "value": 607562421.9372159,
+     "value": 612787703.8171223,
      "kind": "out",
      "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
      "measured": false
@@ -1640,7 +1640,7 @@
     {
      "from": "households",
      "to": "landholders",
-     "value": 682377726.7297233,
+     "value": 676363951.6829877,
      "kind": "local",
      "label": "land rent: today's, moved to the new city's ground, plus the car saving bid in (estimated)",
      "measured": false
@@ -1714,7 +1714,7 @@
     {
      "from": "households",
      "to": "city",
-     "value": 327148606.03420925,
+     "value": 327132166.3756744,
      "kind": "local",
      "label": "property tax, homes and businesses, the car tax included",
      "measured": true
@@ -1738,7 +1738,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 7651938242.829394,
+     "value": 7646855614.758209,
      "kind": "local",
      "label": "household spending, with what the trust leaves them (estimated)",
      "measured": false
@@ -1746,7 +1746,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 91680952.17252147,
+     "value": 92469445.3393506,
      "kind": "local",
      "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
      "measured": false
@@ -1754,7 +1754,7 @@
     {
      "from": "households",
      "to": "outside",
-     "value": 607562421.9372159,
+     "value": 612787703.8171223,
      "kind": "out",
      "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
      "measured": false
@@ -1778,7 +1778,7 @@
     {
      "from": "households",
      "to": "fund",
-     "value": 508510090.77609664,
+     "value": 507578943.80054593,
      "kind": "fund",
      "label": "the ground charge, $4,160 a household a year, until the last bond is repaid (about 2084)",
      "measured": false
@@ -1786,7 +1786,7 @@
     {
      "from": "fund",
      "to": "outside",
-     "value": 508510090.77609664,
+     "value": 507578943.80054593,
      "kind": "fund",
      "label": "repaying the bonds that paid for the land and the swaps",
      "measured": false
@@ -1852,7 +1852,7 @@
     {
      "from": "households",
      "to": "city",
-     "value": 327148606.03420925,
+     "value": 327132166.3756744,
      "kind": "local",
      "label": "property tax, homes and businesses, the car tax included",
      "measured": true
@@ -1876,7 +1876,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 8160448333.605492,
+     "value": 8154434558.558756,
      "kind": "local",
      "label": "household spending, with what the trust leaves them (estimated)",
      "measured": false
@@ -1884,7 +1884,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 91680952.17252147,
+     "value": 92469445.3393506,
      "kind": "local",
      "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
      "measured": false
@@ -1892,7 +1892,7 @@
     {
      "from": "households",
      "to": "outside",
-     "value": 607562421.9372159,
+     "value": 612787703.8171223,
      "kind": "out",
      "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
      "measured": false
@@ -1915,10 +1915,10 @@
     }
    ]
   },
-  "car_cut": 277771915.8902626,
-  "fund_charge": 508510090.77609664,
+  "car_cut": 271758140.843527,
+  "fund_charge": 507578943.80054593,
   "streets_freed": 27175912.59675137,
-  "car_tax_cut": 11815061.965790771
+  "car_tax_cut": 11831501.624325559
  },
  "climate_fund_region": {
   "by_city": {
@@ -2046,8 +2046,8 @@
    "today": 46725.8432922535,
    "after": 437303.542
   },
-  "market_land_take_with_car_saving": 64607625619.49793,
-  "fund_share_of_market_take": 0.7422632601625156,
+  "market_land_take_with_car_saving": 64630610237.81077,
+  "fund_share_of_market_take": 0.7419992886842997,
   "nonhome_land_ratio_new_city": 2.0101809351974165,
   "farmland": 777788979.8895736,
   "note": "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's county land shares. Present values at the public's real rate, swaps evenly over the term."
@@ -2233,7 +2233,7 @@
     {
      "from": "households",
      "to": "city",
-     "value": 2164206018.2426963,
+     "value": 2164123393.6802907,
      "kind": "local",
      "label": "property tax, homes and businesses, the car tax included",
      "measured": true
@@ -2265,7 +2265,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 768045457.6696916,
+     "value": 767866561.1238685,
      "kind": "local",
      "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
      "measured": false
@@ -2273,7 +2273,7 @@
     {
      "from": "households",
      "to": "outside",
-     "value": 5089776527.861311,
+     "value": 5088590994.595339,
      "kind": "out",
      "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
      "measured": false
@@ -2281,7 +2281,7 @@
     {
      "from": "households",
      "to": "landholders",
-     "value": 3934855002.852883,
+     "value": 3936219432.6646786,
      "kind": "local",
      "label": "land rent: today's, moved to the new city's ground, plus the car saving bid in (estimated)",
      "measured": false
@@ -2355,7 +2355,7 @@
     {
      "from": "households",
      "to": "city",
-     "value": 2164206018.2426963,
+     "value": 2164123393.6802907,
      "kind": "local",
      "label": "property tax, homes and businesses, the car tax included",
      "measured": true
@@ -2379,7 +2379,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 56795956075.91448,
+     "value": 56797320505.72628,
      "kind": "local",
      "label": "household spending, with what the trust leaves them (estimated)",
      "measured": false
@@ -2387,7 +2387,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 768045457.6696916,
+     "value": 767866561.1238685,
      "kind": "local",
      "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
      "measured": false
@@ -2395,7 +2395,7 @@
     {
      "from": "households",
      "to": "outside",
-     "value": 5089776527.861311,
+     "value": 5088590994.595339,
      "kind": "out",
      "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
      "measured": false
@@ -2493,7 +2493,7 @@
     {
      "from": "households",
      "to": "city",
-     "value": 2164206018.2426963,
+     "value": 2164123393.6802907,
      "kind": "local",
      "label": "property tax, homes and businesses, the car tax included",
      "measured": true
@@ -2517,7 +2517,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 59611648294.89738,
+     "value": 59613012724.709175,
      "kind": "local",
      "label": "household spending, with what the trust leaves them (estimated)",
      "measured": false
@@ -2525,7 +2525,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 768045457.6696916,
+     "value": 767866561.1238685,
      "kind": "local",
      "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
      "measured": false
@@ -2533,7 +2533,7 @@
     {
      "from": "households",
      "to": "outside",
-     "value": 5089776527.861311,
+     "value": 5088590994.595339,
      "kind": "out",
      "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
      "measured": false
@@ -2556,10 +2556,10 @@
     }
    ]
   },
-  "car_cut": 980605694.4689974,
+  "car_cut": 981970124.280793,
   "fund_charge": 2815692218.982892,
   "streets_freed": 150975052.58381078,
-  "car_tax_cut": 59381666.75730373,
+  "car_tax_cut": 59464291.31970918,
   "frame_households": 442133.542,
   "households": 576967.0,
   "land_under_homes": 44817501970.93908,

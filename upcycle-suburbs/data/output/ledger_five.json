@@ -165,8 +165,8 @@
   ]
  },
  "blocks_by_class_km2": {
-  "homes": 6.167,
-  "mixed": 0.955
+  "homes": 6.185,
+  "mixed": 0.937
  },
  "counts": {
   "houses": [
@@ -220,7 +220,7 @@
  "sq_mi": 2.589988,
  "people": {
   "today": 240357,
-  "after": 313784
+  "after": 306964
  },
  "region": {
   "built_km2": 549.9,

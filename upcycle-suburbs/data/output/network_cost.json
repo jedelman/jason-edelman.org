@@ -14,17 +14,17 @@
   }
  },
  "five floors, a fifth park": {
-  "trips_a_day": 63202,
-  "timetable_hours_a_day": 6967,
+  "trips_a_day": 64070,
+  "timetable_hours_a_day": 7136,
   "new_network": {
-   "revenue_hours": 3275096,
-   "dollars": 411286516,
-   "a_resident": 361
+   "revenue_hours": 3354840,
+   "dollars": 421300748,
+   "a_resident": 370
   },
   "whole_network": {
-   "revenue_hours": 5787868,
-   "dollars": 726840433,
-   "a_resident": 638
+   "revenue_hours": 5867612,
+   "dollars": 736854665,
+   "a_resident": 647
   }
  }
 }

@@ -61,7 +61,18 @@ third layout beside the other two. Three more rules, on top of rules 1 to 7 at f
    (STREET_TREES_KM; Ajuntament de Barcelona, Superilla Barcelona, presentation of 14.09.2022: "carrers amb una mitja
    del 12%", "Arbres proposta: 1.512", "4 EIXOS VERDS (4,8 km d'Eix Verd)"). The high end, a third, is ours and has no
    built example behind it.
-The park rule is switched on with park_share; at 0 the transform is rules 1 to 7 exactly.
+11. A gradient of density, and height follows it (Jason, 12-11: "4 floors is an average. We should be running a
+   gradient of density and height should follow density"). Five floors is the average over the built squares, which
+   is four over the city's ground with its parks counted. Inside each separate piece of city, a square's height
+   rises with how much built city lies within a 15-minute walk of it: GRADIENT's low at the piece's edge, by the
+   orchard, and its high in the piece's middle. Every piece keeps its own average of five, so the gradient moves
+   nobody from one piece of city to another. A piece smaller than one walk's circle has no middle to speak of, and
+   its range is narrowed in proportion. A square's height is the average of its buildings and needn't be whole;
+   a square's people are its floors times the same people a floor as before. data/scripts/height_gradient.py tries
+   the other things height could follow (the whole region's middle, today's centres, the work, the rapid line, the
+   park front) and other shapes.
+The park rule is switched on with park_share; at 0 the transform is rules 1 to 7 exactly. The gradient comes with the
+parks; gradient=None gives five floors on every built square.
 
 Five variants (the dry line on NOAA's Intermediate and High
 curves, sigma 0.4 and 1.5 km, ranking by residents alone, Alexander's full mile of country, no fingers at all, and
@@ -86,6 +97,7 @@ import pandas as pd
 import rasterio
 from rasterio.windows import from_bounds
 from scipy.ndimage import binary_closing, binary_opening, distance_transform_edt, gaussian_filter, label
+from scipy.signal import fftconvolve
 from scipy.spatial import cKDTree
 
 import analyze_twin as A
@@ -109,6 +121,8 @@ STREET_TREES_KM = 1512 / 4.8                                           # rule 10
 STREET_M = 20.0                                                        # a street's width, as the Eixample's
 ROOM_M2, USABLE, BLOCK_SHARE = 40.0, 0.85, 0.64                        # the massing: rooms a person, rooms per floor area, blocks per square
 STREET_SHARE = round(1 - BLOCK_SHARE, 2)                               # a 20 m street every 100 m
+GRADIENT = (2.0, 10.0)                                                 # rule 11: floors at a piece's edge and at its middle
+WALK_M = 928.0                                                         # a 15-minute walk (density_viability.py's)
 CLASSES = A.CLASSES + ["given back", "marsh"]                          # given back: dry ground, oak and pecan
 CLASSES5 = CLASSES + ["park"]                                          # park: a park inside the city (rule 8)
 C = {k: i for i, k in enumerate(CLASSES5)}
@@ -295,9 +309,36 @@ def park_squares(H, city, share=PARK_SHARE, tile_km=PARK_TILE_KM):
     return park
 
 
+def height_floors(chosen, park, lo_hi=GRADIENT, mean=FLOORS_5, score=None):
+    """Rule 11: a gradient of density, and height follows it. Each built square's floors, averaging `mean` over the
+    built squares of every separate piece of city, so the gradient moves nobody from one piece to another.
+
+    Inside a piece (built and park squares that touch, corners too), height rises with how much built city lies
+    within a 15-minute walk of the square: lo floors at the piece's edge, hi at its middle, along the rank, bent so the
+    piece averages `mean`. A piece smaller than one walk's circle has no middle to speak of, so its range is narrowed
+    in proportion to its size."""
+    lo, hi = lo_hi
+    g = (hi - lo) / (mean - lo) - 1                                     # lo + (hi - lo) r^g averages lo + (hi - lo) / (g + 1)
+    k = disc(WALK_M / 1000 / twin.CELL_KM).astype(float)
+    mid = fftconvolve(chosen.astype(float), k, mode="same") if score is None else score   # score: for height_gradient.py's trials
+    lab, n_lab = label(chosen | park, structure=np.ones((3, 3)))
+    size = np.bincount(lab.ravel())
+    f = np.zeros(chosen.shape)
+    for t in range(1, n_lab + 1):
+        m = chosen & (lab == t)
+        nb = int(m.sum())
+        if not nb:
+            continue
+        r = (np.argsort(np.argsort(mid[m], kind="stable"), kind="stable") + 0.5) / nb
+        a = min(1.0, size[t] / k.sum())
+        v = mean + a * (lo + (hi - lo) * r ** g - mean)
+        f[m] = v * mean / v.mean()
+    return f
+
+
 def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, wide_r=WIDE_R_CELLS, barcelona=False,
-              park_share=0.0):
-    """Rules 1-7 of the docstring, and rules 8-9 when park_share is set. k=None or barcelona=True: Barcelona's spread
+              park_share=0.0, gradient="rule"):
+    """Rules 1-7 of the docstring, and rules 8, 9 and 11 when park_share is set (gradient=None: no rule 11). k=None or barcelona=True: Barcelona's spread
     instead of four floors; wide_r=None: no fingers. Returns the new population grid, the new classes, the squares
     people live on and a summary. With parks, the squares people live on are the built ones, and the park squares are
     the ones of class "park"."""
@@ -351,6 +392,10 @@ def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, w
         new[park] = 0.0
         new[chosen] = movers / chosen.sum()
         nc[park] = C["park"]
+        gradient = GRADIENT if gradient == "rule" else gradient
+        if gradient:                                                    # rule 11
+            fl = height_floors(chosen, park, gradient)
+            new[chosen] = movers / chosen.sum() * fl[chosen] / FLOORS_5
     # rule 7: jobs on ground given back (and on park squares) move to the nearest square of the new city
     Jn = J.copy()
     src = (back | park) & (J > 0) & (not barcelona)
@@ -368,6 +413,19 @@ def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, w
                     people_a_built_square=round(movers / chosen.sum(), 1),
                     jobs_moved_off_park=round(float(J[park].sum())),
                     residents_on_park_squares_today=round(float(pop[park].sum())))
+        if gradient:
+            f_, w_ = fl[chosen], new[chosen]
+            pct = lambda v, w: {f"p{q}": round(float(v[np.argsort(v)][np.searchsorted(np.cumsum(w[np.argsort(v)]) / w.sum(), q / 100)]), 1)
+                                for q in (10, 25, 50, 75, 90)}
+            sh = lambda m: round(float(w_[m].sum() / w_.sum()), 3)
+            info["heights"] = dict(
+                gradient=list(gradient), low=round(float(f_.min()), 1), high=round(float(f_.max()), 1),
+                by_square=pct(f_, np.ones_like(f_)), by_resident=pct(f_, w_),
+                residents_in_squares_of=dict(three_floors_or_fewer=sh(f_ <= 3.05), four_or_fewer=sh(f_ <= 4.05),
+                                             six_or_more=sh(f_ >= 6.0), eight_or_more=sh(f_ >= 8.0)),
+                squares_of=dict(four_or_fewer=round(float((f_ <= 4.05).mean()), 3), six_or_more=round(float((f_ >= 6.0).mean()), 3),
+                                eight_or_more=round(float((f_ >= 8.0).mean()), 3)),
+                people_a_square=dict(low=round(float(w_.min())), high=round(float(w_.max()))))
     return new, nc, chosen, info, Jn
 
 
@@ -457,12 +515,12 @@ def ground_a_resident(info, floors, park_share):
                 block_cover=round(under / (built * BLOCK_SHARE), 3))
 
 
-def unsprawled(H, B, cap, k=FLOORS_K, park_share=0.0):
-    """The whole after-layout at k people a square (and, with park_share, rules 8-10): the grids, the map bits, and
+def unsprawled(H, B, cap, k=FLOORS_K, park_share=0.0, gradient="rule"):
+    """The whole after-layout at k people a square (and, with park_share, rules 8-11): the grids, the map bits, and
     the stats the page shows for it."""
     c, pop = H["c"], H["pop"]
     lived_today = np.isin(c, [C["residential"], C["mixed"]])
-    new, nc, chosen, info, Jn = transform(H, B, k=k, park_share=park_share)
+    new, nc, chosen, info, Jn = transform(H, B, k=k, park_share=park_share, gradient=gradient)
     park = nc == C["park"]
     foot = chosen | park                                                 # the city's ground, parks included
     foodn, food_moved = food_after(H, nc, chosen)
@@ -493,7 +551,8 @@ def unsprawled(H, B, cap, k=FLOORS_K, park_share=0.0):
     if park_share:
         R["parks"] = park_stats(new, chosen, park)
         R["ground_a_resident_m2"] = ground_a_resident(info, FLOORS_5, park_share)
-    return R, dict(new=new, nc=nc, chosen=chosen, Jn=Jn, foodn=foodn, bits=bits)
+    floors = np.where(chosen, new / max(1e-9, info["movers"] / chosen.sum()) * (FLOORS_5 if park_share else k / FLOORS_K * 4), 0.0)
+    return R, dict(new=new, nc=nc, chosen=chosen, Jn=Jn, foodn=foodn, bits=bits, floors=floors)
 
 
 def main():
@@ -534,7 +593,9 @@ def main():
     R10["four_floor_squares_kept"] = round(float((L10["chosen"] & chosen).sum()) / chosen.sum(), 3)
     S["ten_floors"] = R10
     print("ten floors", json.dumps({k: v for k, v in R10.items() if k != "classes_after"}), flush=True)
-    R5, L5 = unsprawled(H, B, cap_today, FLOORS_K, PARK_SHARE)           # rules 8-10: five floors, a fifth of it park
+    R5, L5 = unsprawled(H, B, cap_today, FLOORS_K, PARK_SHARE)           # rules 8-11: five floors on average, a fifth park
+    R5flat, _ = unsprawled(H, B, cap_today, FLOORS_K, PARK_SHARE, gradient=None)   # five floors on every built square
+    R5["five_floors_everywhere"] = {k_: R5flat[k_] for k_ in ("unsprawled", "country", "route_km_in_reach", "parks")}
     R5.update(floors=FLOORS_5, park_share=PARK_SHARE, park_tile_km=PARK_TILE_KM, planted_street=list(PLANTED),
               ground_a_resident_m2_four_floors=ground_a_resident(info, 4, 0.0))
     print("five floors", json.dumps({k: v for k, v in R5.items() if k != "classes_after"}), flush=True)
@@ -597,6 +658,7 @@ def main():
                 five=dict(classes=A.pack(L5["nc"], np.uint8),
                           pop=A.pack(np.round(L5["new"] * 4).clip(0, 65535), np.uint16),
                           jobs=A.pack(np.round(L5["Jn"]), np.uint32),
+                          floors=A.pack(np.round(L5["floors"] * 10).clip(0, 255), np.uint8),   # tenths of a floor
                           bits=A.pack(L5["bits"] | (low * 16).astype(np.uint8), np.uint8)),
                 stats=R5)
     with open(os.path.join(OUT, "unsprawl_five.json"), "w") as fh:      # off the page until the pages are rewritten for it

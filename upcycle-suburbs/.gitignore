@@ -11,3 +11,4 @@ data/output/reach_u/gtfs_nature/
 data/output/reach_u/gtfs_nature_five/
 data/output/reach_u/jobs_*.json
 data/output/reach_u/dest_*.json
+data/output/height_gradient_grids.npz

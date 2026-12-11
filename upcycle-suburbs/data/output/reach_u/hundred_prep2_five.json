@@ -1,11 +1,11 @@
 {
  "network": {
-  "stops": 604,
-  "trips": 63202,
+  "stops": 610,
+  "trips": 64070,
   "local_lines": 191,
-  "rapid_lines": 18,
-  "local_km": 339.9,
-  "rapid_km": 174.3,
+  "rapid_lines": 20,
+  "local_km": 340.0,
+  "rapid_km": 186.5,
   "unreached_rapid_stops": [
    "R0",
    "R1",
@@ -24,7 +24,7 @@
  "pocket_parks": {
   "n": 48,
   "hectares": 48,
-  "people_on_them": 539,
-  "people_short_before": 13005
+  "people_on_them": 456,
+  "people_short_before": 12740
  }
 }

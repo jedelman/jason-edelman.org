@@ -439,31 +439,31 @@
   },
   "five15": {
    "label": "Five floors, every route every 15 minutes",
-   "people": 1138811,
+   "people": 1138810,
    "saturday_trips": {
     "hrt": 2150
    },
    "beach": {
-    "within_30": 11.1,
-    "within_45": 36.4,
-    "within_60": 79.6,
-    "median_min": 49.7
+    "within_30": 10.7,
+    "within_45": 38.8,
+    "within_60": 80.1,
+    "median_min": 48.3
    },
    "wild": {
     "within_30": 7.0,
-    "within_45": 16.3,
-    "within_60": 47.3,
+    "within_45": 15.8,
+    "within_60": 47.2,
     "median_min": 62.7
    },
    "wild_acres_45": {
     "median": 0,
-    "mean": 176,
-    "share_1000_acres": 9.5
+    "mean": 169,
+    "share_1000_acres": 9.0
    },
    "wild_acres_60": {
     "median": 0,
-    "mean": 746,
-    "share_1000_acres": 41.9
+    "mean": 753,
+    "share_1000_acres": 41.7
    },
    "wild_reached_by_most": [
     {
@@ -479,12 +479,12 @@
     {
      "name": "Mariners Museum Park",
      "acres": 476,
-     "share": 6.7
+     "share": 6.9
     },
     {
      "name": "First Landing State Park",
      "acres": 2916,
-     "share": 5.0
+     "share": 5.3
     },
     {
      "name": "Fort Monroe",
@@ -500,43 +500,43 @@
   },
   "hundred15_five": {
    "label": "Five floors, Aim for 100 (its own network)",
-   "people": 1138811,
+   "people": 1138810,
    "saturday_trips": {
     "hrt": 2150,
-    "new": 63202
+    "new": 64070
    },
    "beach": {
-    "within_30": 14.5,
-    "within_45": 53.4,
-    "within_60": 97.6,
-    "median_min": 44.2
+    "within_30": 14.7,
+    "within_45": 54.7,
+    "within_60": 98.9,
+    "median_min": 42.0
    },
    "wild": {
-    "within_30": 8.4,
-    "within_45": 34.9,
-    "within_60": 76.1,
-    "median_min": 50.3
+    "within_30": 7.2,
+    "within_45": 36.7,
+    "within_60": 75.2,
+    "median_min": 47.7
    },
    "wild_acres_45": {
     "median": 0,
-    "mean": 444,
-    "share_1000_acres": 28.1
+    "mean": 478,
+    "share_1000_acres": 29.9
    },
    "wild_acres_60": {
     "median": 1413,
-    "mean": 1224,
-    "share_1000_acres": 70.6
+    "mean": 1196,
+    "share_1000_acres": 69.7
    },
    "wild_reached_by_most": [
     {
      "name": "Stumpy Lake Natural Area",
      "acres": 1413,
-     "share": 64.1
+     "share": 63.2
     },
     {
      "name": "First Landing State Park",
      "acres": 2916,
-     "share": 8.4
+     "share": 7.8
     },
     {
      "name": "Sandy Bottom Nature Park",
@@ -546,7 +546,7 @@
     {
      "name": "Mariners Museum Park",
      "acres": 476,
-     "share": 6.7
+     "share": 6.9
     },
     {
      "name": "Fort Monroe",
@@ -562,54 +562,54 @@
   },
   "nature15_five": {
    "label": "Five floors, Aim for 100 plus the Saturday lines",
-   "people": 1138811,
+   "people": 1138810,
    "saturday_trips": {
     "hrt": 2150,
-    "new": 63202,
+    "new": 64070,
     "nature": 360
    },
    "beach": {
-    "within_30": 14.5,
-    "within_45": 54.6,
-    "within_60": 97.8,
-    "median_min": 44.2
+    "within_30": 14.7,
+    "within_45": 54.7,
+    "within_60": 98.9,
+    "median_min": 42.0
    },
    "wild": {
-    "within_30": 14.8,
-    "within_45": 46.4,
+    "within_30": 13.3,
+    "within_45": 54.2,
     "within_60": 82.1,
-    "median_min": 45.3
+    "median_min": 43.1
    },
    "wild_acres_45": {
-    "median": 0,
-    "mean": 3906,
-    "share_1000_acres": 39.6
+    "median": 458,
+    "mean": 4306,
+    "share_1000_acres": 44.4
    },
    "wild_acres_60": {
-    "median": 1413,
-    "mean": 12872,
-    "share_1000_acres": 75.9
+    "median": 4328,
+    "mean": 13688,
+    "share_1000_acres": 75.8
    },
    "wild_reached_by_most": [
     {
      "name": "Stumpy Lake Natural Area",
      "acres": 1413,
-     "share": 64.1
+     "share": 63.2
     },
     {
      "name": "First Landing State Park",
      "acres": 2916,
-     "share": 28.3
+     "share": 40.9
     },
     {
      "name": "Back Bay National Wildlife Refuge",
      "acres": 3481,
-     "share": 23.6
+     "share": 28.8
     },
     {
      "name": "Back Bay National Wildlife Refuge",
      "acres": 9340,
-     "share": 19.8
+     "share": 22.6
     },
     {
      "name": "Sandy Bottom Nature Park",
@@ -624,7 +624,7 @@
     {
      "name": "Mariners Museum Park",
      "acres": 476,
-     "share": 6.7
+     "share": 6.9
     },
     {
      "name": "Fort Monroe",
