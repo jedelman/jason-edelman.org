@@ -298,6 +298,42 @@
           "verified": "2026-12-01T10:25:05.063Z"
         }
       ]
+    },
+    {
+      "id": "marion-honeycomb-power-option-on-eda-land",
+      "statement": "Cardinal News reports, from records it obtained, that Honeycomb Power LLC holds a five-year option agreement, executed Sept. 8, on property in Marion, Smyth County that the town's economic development authority owns; Cardinal reports that neither the town nor Plus Power has said what the development would be.",
+      "topic": "public land",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/11/behind-our-backs-tensions-boil-over-data-center-speculations-about-government-owned-property-in-smyth-county/",
+          "publisher": "Cardinal News",
+          "origin": "Cardinal News (records it obtained)",
+          "date": "2026-12-11",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "Honeycomb Power LLC currently has an option agreement on the property for five years, according to records obtained by Cardinal News. The agreement was executed on Sept. 8.",
+          "verified": "2026-12-11T10:25:16.279Z"
+        }
+      ]
+    },
+    {
+      "id": "helio-says-not-bound-by-botetourt-stop-order",
+      "statement": "Helio Capital LLC, the Google-owned developer of the Botetourt County data center site, says through its lawyer (Dec. 3 letter to the judge) that it is not bound by the circuit judge's order to stop construction.",
+      "topic": "process",
+      "first_seen": "2026-12-11",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/10/botetourt-resident-who-sued-over-google-data-center-disagrees-with-the-companys-assertion-that-construction-work-can-continue-at-the-site/",
+          "publisher": "Cardinal News",
+          "origin": "Helio Capital LLC (its lawyer's Dec. 3 letter, as reported by Cardinal News)",
+          "date": "2026-12-10",
+          "seen": "2026-12-11",
+          "stance": "asserts",
+          "quote": "Helio Capital LLC, the Google-owned developer in charge of the project, has continued “minimal” work at the site, according to the county, and a Dec. 3 letter from Helio’s lawyer asserted that his client is not bound by the order to stop construction work.",
+          "verified": "2026-12-11T10:25:16.279Z"
+        }
+      ]
     }
   ]
 }
