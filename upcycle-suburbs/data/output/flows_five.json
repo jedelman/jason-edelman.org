@@ -2287,8 +2287,212 @@
    "present_value": 3751198379.1695113,
    "share_of_the_funds_uses": 0.07681183663401946,
    "household_charge_with_it": 6053.304910816699,
-   "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Not in the fund's charge: shown for the choice."
+   "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Carried in 'rate' below; the flat charge at the top level leaves it out."
   },
+  "rate": {
+   "design": "Households in proportion to the market's ground rent on the trust's residential ground in their city; commercial ground at the market's rent.",
+   "revenue_requirement": 48836202121.32944,
+   "commercial_rent_present_value": 3751198379.1695113,
+   "households_repay": 45085003742.15992,
+   "share_of_market_ground_rent": 0.9984680869821553,
+   "share_of_market_ground_rent_fhfa_land": 0.8691315293546894,
+   "average_charge_a_household_a_year": 6053.304910816698,
+   "share_of_market_take": 0.7312261393488318,
+   "share_of_market_take_fhfa_land": 0.6593672225442845,
+   "by_city": {
+    "Chesapeake": {
+     "ground_rent_a_household_a_year": 6491.095862470343,
+     "charge": 6481.152068218546,
+     "market_take": 8706.797517609419,
+     "share_of_market_take": 0.7443784072284299,
+     "own_fund": 6542.48920624135,
+     "against_own_fund": -0.00937519896315453,
+     "pays_in_less_takes_out_a_year": -3653333.0160612506,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9968548326869873,
+     "ground_rent_fhfa_land": 7676.816371140336,
+     "charge_fhfa_land": 6672.163153224317,
+     "share_of_market_take_fhfa_land": 0.6744656047630905,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 6366.637934893528,
+      "against_own_fund": -0.026878343365100976,
+      "pays_in_less_takes_out_a_year": -10473968.565219004
+     }
+    },
+    "Hampton": {
+     "ground_rent_a_household_a_year": 3768.5621819219814,
+     "charge": 3762.789072456938,
+     "market_take": 5984.263837061057,
+     "share_of_market_take": 0.628780611101012,
+     "own_fund": 5133.932477056517,
+     "against_own_fund": -0.26707468606710405,
+     "pays_in_less_takes_out_a_year": -64758189.69445846,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.972284186659181,
+     "ground_rent_fhfa_land": 4560.961260711919,
+     "charge_fhfa_land": 3964.075235850042,
+     "share_of_market_take_fhfa_land": 0.5849597781494853,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 4375.8501424189835,
+      "against_own_fund": -0.14766114241381134,
+      "pays_in_less_takes_out_a_year": -35803723.7139407
+     }
+    },
+    "Newport News": {
+     "ground_rent_a_household_a_year": 2550.193240511358,
+     "charge": 2546.286566288199,
+     "market_take": 4765.894895650434,
+     "share_of_market_take": 0.5342724969894013,
+     "own_fund": 5480.9143889469315,
+     "against_own_fund": -0.5354266851124039,
+     "pays_in_less_takes_out_a_year": -51702098.53498927,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9786304573057417,
+     "ground_rent_fhfa_land": 4347.308669771504,
+     "charge_fhfa_land": 3778.383032735408,
+     "share_of_market_take_fhfa_land": 0.575708835683858,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 3484.9469250887705,
+      "against_own_fund": -0.3641668747615038,
+      "pays_in_less_takes_out_a_year": -35164836.130918086
+     }
+    },
+    "Norfolk": {
+     "ground_rent_a_household_a_year": 4514.044180104175,
+     "charge": 4507.129057061547,
+     "market_take": 6729.745835243251,
+     "share_of_market_take": 0.6697324337953446,
+     "own_fund": 4919.755788688453,
+     "against_own_fund": -0.08387138495281021,
+     "pays_in_less_takes_out_a_year": -38549703.27004677,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9811770990505639,
+     "ground_rent_fhfa_land": 5090.514257833877,
+     "charge_fhfa_land": 4424.32644211301,
+     "share_of_market_take_fhfa_land": 0.6055564870806999,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 4920.966065903803,
+      "against_own_fund": 0.0002460035146727435,
+      "pays_in_less_takes_out_a_year": 113070.29804458453
+     }
+    },
+    "Portsmouth": {
+     "ground_rent_a_household_a_year": 3849.4898831417177,
+     "charge": 3843.592799477671,
+     "market_take": 6065.191538280793,
+     "share_of_market_take": 0.6337133419808133,
+     "own_fund": 5235.694984135598,
+     "against_own_fund": -0.2658867999140634,
+     "pays_in_less_takes_out_a_year": -54632417.63156037,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9766161827565919,
+     "ground_rent_fhfa_land": 4658.18001502949,
+     "charge_fhfa_land": 4048.571120472031,
+     "share_of_market_take_fhfa_land": 0.5889788789996364,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 4435.026592948267,
+      "against_own_fund": -0.15292494952692892,
+      "pays_in_less_takes_out_a_year": -31421867.168813057
+     }
+    },
+    "Suffolk": {
+     "ground_rent_a_household_a_year": 4935.159363114357,
+     "charge": 4927.599128240864,
+     "market_take": 7150.861018253432,
+     "share_of_market_take": 0.689091721355313,
+     "own_fund": 7637.012731873523,
+     "against_own_fund": -0.3547740063761792,
+     "pays_in_less_takes_out_a_year": -21892106.738836337,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9900845366413693,
+     "ground_rent_fhfa_land": 6049.935249035403,
+     "charge_fhfa_land": 5258.189475490984,
+     "share_of_market_take_fhfa_land": 0.6361505515485911,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 5228.896495397514,
+      "against_own_fund": -0.3153217522377034,
+      "pays_in_less_takes_out_a_year": -19457619.027886603
+     }
+    },
+    "Virginia Beach": {
+     "ground_rent_a_household_a_year": 8301.050858201064,
+     "charge": 8288.334370329596,
+     "market_take": 10516.75251334014,
+     "share_of_market_take": 0.7881077699428725,
+     "own_fund": 6922.115424118286,
+     "against_own_fund": 0.19737014806934305,
+     "pays_in_less_takes_out_a_year": 235187848.8859523,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 1.1908967261693932,
+     "ground_rent_fhfa_land": 9231.761492206073,
+     "charge_fhfa_land": 8023.614984358794,
+     "share_of_market_take_fhfa_land": 0.7009076929170635,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 7690.124338816834,
+      "against_own_fund": 0.1109500301053381,
+      "pays_in_less_takes_out_a_year": 132208944.30873258
+     }
+    }
+   },
+   "bonds": {
+    "expected_inflation": 0.022275,
+    "bond_years": 30,
+    "priced_against": {
+     "the public's rate (30-year inflation-protected Treasuries)": {
+      "real_rate": 0.031796666666666674,
+      "uses": 48836202121.32943,
+      "commercial_rent_present_value": 3751198379.169511,
+      "households_repay": 45085003742.15992,
+      "share_of_market_ground_rent": 0.9984680869821553,
+      "average_charge_a_household_a_year": 6053.304910816698,
+      "share_of_market_take": 0.7312261393488318,
+      "share_of_market_take_fhfa_land": 0.6593672225442845,
+      "a_bond_paying_the_public_rate_is_worth": 1.0
+     },
+     "Aaa corporate bonds": {
+      "real_rate": 0.03859666666666667,
+      "uses": 46525949107.37725,
+      "commercial_rent_present_value": 3161831514.725921,
+      "households_repay": 43364117592.65133,
+      "share_of_market_ground_rent": 1.1526239382802779,
+      "average_charge_a_household_a_year": 6977.606147362254,
+      "share_of_market_take": 0.8437890527277222,
+      "share_of_market_take_fhfa_land": 0.761508229368319,
+      "a_bond_paying_the_public_rate_is_worth": 0.8803844501865992
+     },
+     "Baa corporate bonds": {
+      "real_rate": 0.04320499999999999,
+      "uses": 45067473165.53714,
+      "commercial_rent_present_value": 2832144015.138349,
+      "households_repay": 42235329150.39879,
+      "share_of_market_ground_rent": 1.2636176444304383,
+      "average_charge_a_household_a_year": 7641.479699265038,
+      "share_of_market_take": 0.9247821270321466,
+      "share_of_market_take_fhfa_land": 0.8351055500840904,
+      "a_bond_paying_the_public_rate_is_worth": 0.81018200766386
+     },
+     "a 30-year mortgage": {
+      "real_rate": 0.04954807692307692,
+      "uses": 43189297294.75697,
+      "commercial_rent_present_value": 2451698920.083484,
+      "households_repay": 40737598374.67349,
+      "share_of_market_ground_rent": 1.4244893452286778,
+      "average_charge_a_household_a_year": 8601.289292106032,
+      "share_of_market_take": 1.042093207200836,
+      "share_of_market_take_fhfa_land": 0.9418565806036386,
+      "a_bond_paying_the_public_rate_is_worth": 0.7257058972494258
+     },
+     "what a landlord nets": {
+      "real_rate": 0.06708148413647241,
+      "uses": 38674820279.95049,
+      "commercial_rent_present_value": 1714849695.3026612,
+      "households_repay": 36959970584.647835,
+      "share_of_market_ground_rent": 1.9118138144863397,
+      "average_charge_a_household_a_year": 11491.936453505972,
+      "share_of_market_take": 1.3969048205156098,
+      "share_of_market_take_fhfa_land": 1.2658097111043451,
+      "a_bond_paying_the_public_rate_is_worth": 0.5490000263692607
+     }
+    },
+    "households_pay_the_markets_ground_rent_at": 0.03186691395638987,
+    "households_pay_all_the_market_would_take_at": 0.047312207238489126,
+    "note": "Real rates: each yield averaged over the same 60 trading days as the public's rate, less the inflation the market expects (30-year Treasuries less the inflation-protected ones). 'Worth' is what a dollar of a bond paying the public's rate would sell for if buyers asked the row's rate."
+   }
+  },
+  "household_years_present_value": 7447998.144219891,
   "paid_to_company_owners": {
    "by_city": {
     "Newport News": {
@@ -2332,7 +2536,7 @@
   "fund_share_of_market_take": 0.776000889285746,
   "nonhome_land_ratio_new_city": 2.2389660873388624,
   "farmland": 777788979.8895736,
-  "note": "Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels (parcels_region.py); Hampton and Suffolk estimated. Present values at the public's real rate, swaps evenly over the term."
+  "note": "Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels (parcels_region.py); Hampton and Suffolk estimated. Present values at the public's real rate, swaps evenly over the term. The top-level charge is the flat one with households carrying the whole fund; the rate the fund carries is under 'rate'."
  },
  "loop_region": {
   "scope": "The seven cities, 2022 dollars a year. The move reaches the model's frame; the same people stay in the region, so pay is held at today's.",
@@ -2661,7 +2865,7 @@
     {
      "from": "households",
      "to": "firms",
-     "value": 56743298185.312874,
+     "value": 56963546942.92415,
      "kind": "local",
      "label": "household spending, with what the trust leaves them (estimated)",
      "measured": false
@@ -2701,17 +2905,17 @@
     {
      "from": "households",
      "to": "fund",
-     "value": 2867380435.917408,
+     "value": 2647131678.306136,
      "kind": "fund",
-     "label": "the ground charge, $6,557 a household a year, until the last bond is repaid (about 2084)",
+     "label": "the ground charge, $6,053 a household a year on average, in proportion to ground rent, until the last bond is repaid (about 2084)",
      "measured": false
     },
     {
      "from": "fund",
      "to": "outside",
-     "value": 2867380435.917408,
+     "value": 2647131678.306136,
      "kind": "fund",
-     "label": "repaying the bonds that paid for the land and the swaps",
+     "label": "repaying the bonds that paid for the land and the swaps (the trust's commercial ground rent, which this loop does not draw, repays the rest)",
      "measured": false
     }
    ],
@@ -2839,7 +3043,7 @@
    ]
   },
   "car_cut": 979636020.801902,
-  "fund_charge": 2867380435.917408,
+  "fund_charge": 2647131678.306136,
   "streets_freed": 156488094.07231918,
   "car_tax_cut": 59322947.0916037,
   "frame_households": 442133.542,

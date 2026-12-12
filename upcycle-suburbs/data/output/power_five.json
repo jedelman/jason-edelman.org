@@ -471,9 +471,24 @@
    "total": 48836202121,
    "charge_a_household_a_year": 6557,
    "households_on_trust_ground_after": 437304,
-   "share_of_what_the_market_would_take": 0.776
+   "share_of_what_the_market_would_take": 0.776,
+   "carried_rate": {
+    "design": "Households in proportion to the market's ground rent on the trust's residential ground in their city; commercial ground at the market's rent.",
+    "share_of_market_ground_rent": 0.9985,
+    "average_charge_a_household_a_year": 6053,
+    "share_of_what_the_market_would_take": 0.731,
+    "by_city": {
+     "Chesapeake": 6481,
+     "Hampton": 3763,
+     "Newport News": 2546,
+     "Norfolk": 4507,
+     "Portsmouth": 3844,
+     "Suffolk": 4928,
+     "Virginia Beach": 8288
+    }
+   }
   },
-  "note": "Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels (parcels_region.py); Hampton and Suffolk estimated. Present values at the public's real rate, swaps evenly over the term."
+  "note": "Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels (parcels_region.py); Hampton and Suffolk estimated. Present values at the public's real rate, swaps evenly over the term. The top-level charge is the flat one with households carrying the whole fund; the rate the fund carries is under 'rate'."
  },
  "actors_norfolk": {
   "present_value_a_household_or_unit": {

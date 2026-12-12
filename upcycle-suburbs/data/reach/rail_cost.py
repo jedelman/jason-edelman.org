@@ -177,6 +177,13 @@ def main():
         cost = fund_km / MILE * dollars / miles
         who_pays["regional_fund"]["with_the_funds_rail_" + name] = dict(
             present_value=round(pv + cost), share_of_market_take=round((pv + cost) / F["market_land_take_with_car_saving"], 3))
+        if F.get("rate"):     # the rate the fund carries: households repay the fund less the commercial ground rent
+            rr, sh = F["rate"]["households_repay"], F["rate"]["share_of_market_take"]
+            who_pays["regional_fund"]["with_the_funds_rail_" + name]["carried_share_of_market_take"] = round((rr + cost) / (rr / sh), 3)
+    if F.get("rate"):
+        who_pays["regional_fund"]["carried_rate"] = dict(
+            average_charge_a_household_a_year=round(F["rate"]["average_charge_a_household_a_year"]),
+            share_of_market_take=round(F["rate"]["share_of_market_take"], 3))
     land = sum(d for d, x, _, _ in seg.values() if not x)
     water = sum(d for d, x, _, _ in seg.values() if x)
     by_city = defaultdict(float)

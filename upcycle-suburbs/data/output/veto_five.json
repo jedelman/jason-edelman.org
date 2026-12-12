@@ -3,6 +3,12 @@
  "fund": {
   "present_value": 48836202121,
   "pooled_charge": 6557,
+  "carried_rate": {
+   "design": "Households in proportion to the market's ground rent on the trust's residential ground in their city; commercial ground at the market's rent.",
+   "share_of_market_ground_rent": 0.9985,
+   "average_charge": 6053,
+   "share_of_market_take": 0.731
+  },
   "by_city": {
    "Virginia Beach": {
     "households_on_trust_ground": 172145,
@@ -13,7 +19,16 @@
     "pooled_charge": 6557,
     "pays_in_less_takes_out_a_household_a_year": -1091,
     "pays_in_less_takes_out_a_year": -187726020,
-    "pooled_charge_of_the_other_six_if_it_is_out": 5849
+    "pooled_charge_of_the_other_six_if_it_is_out": 5849,
+    "carried": {
+     "ground_rent_a_household_a_year": 8301,
+     "charge": 8288,
+     "market_take": 10517,
+     "own_fund": 6922,
+     "against_own_fund": 0.197,
+     "pays_in_less_takes_out_a_year": 235187849,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 1.1909
+    }
    },
    "Norfolk": {
     "households_on_trust_ground": 93425,
@@ -24,7 +39,16 @@
     "pooled_charge": 6557,
     "pays_in_less_takes_out_a_household_a_year": 1176,
     "pays_in_less_takes_out_a_year": 109903352,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6877
+    "pooled_charge_of_the_other_six_if_it_is_out": 6877,
+    "carried": {
+     "ground_rent_a_household_a_year": 4514,
+     "charge": 4507,
+     "market_take": 6730,
+     "own_fund": 4920,
+     "against_own_fund": -0.084,
+     "pays_in_less_takes_out_a_year": -38549703,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9812
+    }
    },
    "Chesapeake": {
     "households_on_trust_ground": 59562,
@@ -35,7 +59,16 @@
     "pooled_charge": 6557,
     "pays_in_less_takes_out_a_household_a_year": -607,
     "pays_in_less_takes_out_a_year": -36152034,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6461
+    "pooled_charge_of_the_other_six_if_it_is_out": 6461,
+    "carried": {
+     "ground_rent_a_household_a_year": 6491,
+     "charge": 6481,
+     "market_take": 8707,
+     "own_fund": 6542,
+     "against_own_fund": -0.009,
+     "pays_in_less_takes_out_a_year": -3653333,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9969
+    }
    },
    "Hampton": {
     "households_on_trust_ground": 47229,
@@ -46,7 +79,16 @@
     "pooled_charge": 6557,
     "pays_in_less_takes_out_a_household_a_year": 1423,
     "pays_in_less_takes_out_a_year": 67208491,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6729
+    "pooled_charge_of_the_other_six_if_it_is_out": 6729,
+    "carried": {
+     "ground_rent_a_household_a_year": 3769,
+     "charge": 3763,
+     "market_take": 5984,
+     "own_fund": 5134,
+     "against_own_fund": -0.267,
+     "pays_in_less_takes_out_a_year": -64758190,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9723
+    }
    },
    "Portsmouth": {
     "households_on_trust_ground": 39245,
@@ -57,7 +99,16 @@
     "pooled_charge": 6557,
     "pays_in_less_takes_out_a_household_a_year": 1028,
     "pays_in_less_takes_out_a_year": 40348363,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6658
+    "pooled_charge_of_the_other_six_if_it_is_out": 6658,
+    "carried": {
+     "ground_rent_a_household_a_year": 3849,
+     "charge": 3844,
+     "market_take": 6065,
+     "own_fund": 5236,
+     "against_own_fund": -0.266,
+     "pays_in_less_takes_out_a_year": -54632418,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9766
+    }
    },
    "Newport News": {
     "households_on_trust_ground": 17618,
@@ -68,7 +119,16 @@
     "pooled_charge": 6557,
     "pays_in_less_takes_out_a_household_a_year": 860,
     "pays_in_less_takes_out_a_year": 15144718,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6593
+    "pooled_charge_of_the_other_six_if_it_is_out": 6593,
+    "carried": {
+     "ground_rent_a_household_a_year": 2550,
+     "charge": 2546,
+     "market_take": 4766,
+     "own_fund": 5481,
+     "against_own_fund": -0.535,
+     "pays_in_less_takes_out_a_year": -51702099,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9786
+    }
    },
    "Suffolk": {
     "households_on_trust_ground": 8080,
@@ -79,7 +139,16 @@
     "pooled_charge": 6557,
     "pays_in_less_takes_out_a_household_a_year": -1080,
     "pays_in_less_takes_out_a_year": -8726870,
-    "pooled_charge_of_the_other_six_if_it_is_out": 6537
+    "pooled_charge_of_the_other_six_if_it_is_out": 6537,
+    "carried": {
+     "ground_rent_a_household_a_year": 4935,
+     "charge": 4928,
+     "market_take": 7151,
+     "own_fund": 7637,
+     "against_own_fund": -0.355,
+     "pays_in_less_takes_out_a_year": -21892107,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9901
+    }
    }
   },
   "note": "Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels; Norfolk by use; Hampton and Suffolk guessed (README, the fund on the cities' own parcels)."

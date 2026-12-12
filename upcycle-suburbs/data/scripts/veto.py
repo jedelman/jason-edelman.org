@@ -58,7 +58,23 @@ def fund():
                       pays_in_less_takes_out_a_household_a_year=round(charge - own),
                       pays_in_less_takes_out_a_year=round((charge - own) * hh),
                       pooled_charge_of_the_other_six_if_it_is_out=round((pv - uses) / factor / (on - hh)))
-    return dict(present_value=round(pv), pooled_charge=round(charge), by_city=out,
+    # the rate the fund carries (Jason, 12-11: "Ground rent."): households in proportion to the market's ground rent,
+    # commercial ground at the market's rent. One city out: the share of their ground rent the other six would pay.
+    rate = F.get("rate")
+    carried = None
+    if rate:
+        for c in SEVEN:
+            v = rate["by_city"][c]
+            out[c]["carried"] = dict(
+                ground_rent_a_household_a_year=round(v["ground_rent_a_household_a_year"]), charge=round(v["charge"]),
+                market_take=round(v["market_take"]), own_fund=round(v["own_fund"]),
+                against_own_fund=round(v["against_own_fund"], 3),
+                pays_in_less_takes_out_a_year=round(v["pays_in_less_takes_out_a_year"]),
+                share_of_ground_rent_the_six_pay_if_it_is_out=round(v["share_of_ground_rent_the_six_pay_if_it_is_out"], 4))
+        carried = dict(design=rate["design"], share_of_market_ground_rent=round(rate["share_of_market_ground_rent"], 4),
+                       average_charge=round(rate["average_charge_a_household_a_year"]),
+                       share_of_market_take=round(rate["share_of_market_take"], 3))
+    return dict(present_value=round(pv), pooled_charge=round(charge), carried_rate=carried, by_city=out,
                 note="Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels; Norfolk by use;"
                      " Hampton and Suffolk guessed (README, the fund on the cities' own parcels).")
 

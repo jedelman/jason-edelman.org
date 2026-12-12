@@ -2846,6 +2846,8 @@ Chesapeake, Newport News and Portsmouth are measured from their parcels; Hampton
   ($40 million) and Newport News ($15 million).
 - No city's no raises the others' charge by more than 5% (Norfolk's, $6,557 to $6,877). Virginia Beach's lowers
   it by 11% (to $5,849), where the estimate said 20%.
+- That is the flat charge. Under the rate the fund now carries, in proportion to ground rent, it runs the other
+  way: Virginia Beach's no raises the six's charge by 19% ("The fund's rate", below).
 
 **The rapid network.** One city's ground is barred: no rapid stop, no hub, no shore of a crossing, and no stretch of
 line whose land leg passes over it. The question is whether the other six are still joined to each other, to the
@@ -3166,8 +3168,9 @@ Jason, 12-11, on that choice: "Shops too, but we should let the market handle th
 property." So the fund stays as it is: it swaps homes, and commercial property on ground given back moves by the
 market, without a swap.
 
-**Commercial ground as its own class (our reading of that; shown for the choice, not in the charge).** The fund
-buys the new city's land under every use, so the ground under its shops is the trust's too. Let at the market's rent,
+**Commercial ground as its own class (our reading of that; carried into the charge in "The fund's rate", below).**
+The fund buys the new city's land under every use, so the ground under its shops is the trust's too. Let at the
+market's rent,
 what would it bring? In the five cities with values, $0.72 billion of land is already on the new city's commercial
 ground and $2.32 billion stands on shops ground given back and would follow the shops in, as homes' land does. At
 the model's land yield (6.7%) that is $204 million a year after the move, $3.75 billion in present value, 7.7% of
@@ -3222,6 +3225,8 @@ the fund's uses. Counted against the fund, a household's charge would be $6,053 
    (the table in "No one city"). Out of a pool in proportion, it raises what the six pay from 78% of the market's
    take to 84% (70% to 74% on FHFA's shares), still under the market; no other city's no moves it by more than a
    point. With seven accounts, each city's fund on its own ground, one city's no moves nobody else's charge.
+   (The pool "in proportion" here is to all the market would take. On ground rent alone, the rate Jason chose,
+   Virginia Beach's no raises the six's charge by 19%: "The fund's rate", below.)
 
 **Limits.**
 - The car saving is Norfolk's, used in every city.
@@ -3242,7 +3247,8 @@ denser neighborhoods, and the opportunity for investors is to move from landlord
 
 So the trust lets its commercial ground at the market's rent, and the market places the shops, not the plan. The
 rent ($204 million a year after the move, in "The fund on the cities' own parcels" above) is the fund's income; it
-is not yet carried into the household charge or the by-city tables, which still read $6,557.
+is carried into the household charge in "The fund's rate", below; the tables in this section and the one above
+still read $6,557.
 
 **Smaller shops: true for the staples.** Paid employees per establishment, County Business Patterns 2022 by county,
 by the county's population-weighted density. The seven cities today sit in the 1,000 to 2,000 band (median resident
@@ -3410,7 +3416,7 @@ unmarked is a reader's reading that we have not re-read.
    break away"† ([Pittman, US Department of Justice, 2010](https://www.justice.gov/atr/public/eag/257888.pdf)). In
    the model a city's stand-alone cost is its own fund ("The fund on the cities' own parcels", above):
 
-   | | Its own fund, a household a year | One flat rate ($6,557) | In proportion to ground rent |
+   | | Its own fund, a household a year | One flat rate ($6,557) | In proportion to all the market would take |
    |---|---|---|---|
    | Virginia Beach | $7,647 | 14% under | 9% over |
    | Suffolk (a guess) | $7,637 | 14% under | 27% under |
@@ -3421,7 +3427,9 @@ unmarked is a reader's reading that we have not re-read.
    | Hampton (a guess) | $5,134 | 28% over | 10% under |
 
    - The flat rate asks four cities to pay 15% to 28% more than they would alone. The charge in proportion asks
-     one, Virginia Beach, to pay 9% more. Seven accounts ask none, by construction.
+     one, Virginia Beach, to pay 9% more. Seven accounts ask none, by construction. (Corrected 12-11: this column
+     is in proportion to all the market would take, the car saving included. In proportion to ground rent alone,
+     the rate Jason chose, Virginia Beach pays 20% more: "The fund's rate", below.)
    - California's water regulator's staff would merge districts under one rate only with "no more than 25% rate
      differences"†, and never "for the express purpose of having one district subsidize another"†. The same
      decision found one rate across districts "generally accepted in eight states"† and allowed one, on "the
@@ -3450,6 +3458,114 @@ unmarked is a reader's reading that we have not re-read.
 - Not examined: Israel, mainland China, and what has threatened the Austrian system.
 - Neither reader found a proposal for a commission to regulate ground rent as it would a utility's rates. Not
   found is not the same as not there.
+
+
+## The fund's rate: ground rent, and bonds priced against the market (2026-12-11, no page yet, `data/scripts/unsprawl_flows.py`)
+
+We asked Jason which rate the fund should carry. Jason, 12-11: "Ground rent. Bonds should be priced against market
+returns so liquidation is less attractive".
+
+Five-floor run only; every page and served file is unchanged. The figures are under `rate` in
+`data/output/flows_five.json`. The flat charge of $6,557 stays at the top level of that file for comparison.
+
+**The rate the fund now carries**
+
+- **Shops and offices** pay the market's rent on the trust's commercial ground. That is worth $3.75 billion today,
+  7.7% of the fund ("Smaller shops, and landlords into bondholders", above).
+- **Households** repay the rest, $45.09 billion, each in proportion to the market's ground rent on the trust's
+  residential ground in its city.
+- **It comes to 99.85% of that ground rent** (87% on federal land shares). In round terms every household pays the
+  market's ground rent for its city's ground and keeps the car saving: about $2,220 a year less than the market
+  would take, in every city. That the figure lands so near 100% is a coincidence of this run's numbers.
+- **On average** $6,053 a household a year, 73% of what the market would take (66% on federal land shares). The
+  flat charge with households carrying the whole fund was $6,557 and 78%.
+
+| | Charge a year | The market's take | Its own fund | Against its own fund | Pays in, less takes out, a year |
+|---|---|---|---|---|---|
+| Virginia Beach | $8,288 | $10,517 | $6,922 | 20% over | +$235M |
+| Chesapeake | $6,481 | $8,707 | $6,542 | 1% under | −$4M |
+| Suffolk (a guess) | $4,928 | $7,151 | $7,637 | 35% under | −$22M |
+| Norfolk | $4,507 | $6,730 | $4,920 | 8% under | −$38M |
+| Portsmouth | $3,844 | $6,065 | $5,236 | 27% under | −$55M |
+| Hampton (a guess) | $3,763 | $5,984 | $5,134 | 27% under | −$65M |
+| Newport News | $2,546 | $4,766 | $5,481 | 54% under | −$52M |
+
+"Its own fund" is what a household would pay if its city carried its own land, swaps and commercial rent alone.
+
+- **A correction to "Land as a utility", above.** The column there headed "In proportion to ground rent" was in
+  proportion to everything the market would take, the car saving included, and left the commercial rent out. On
+  ground rent alone, with the commercial rent carried, Virginia Beach pays 20% more than its own fund would cost,
+  not 9%, and pays in $235 million a year more than it takes out, not $116 million. The heading there is now fixed.
+- **The other reading, for comparison.** The same share of all the market would take, commercial rent carried:
+  Virginia Beach $7,690 (11% over its own fund, +$132 million a year), Norfolk $4,921 (the same as its own fund),
+  Newport News $3,485.
+- **One city out, under this rate.** Without Virginia Beach the other six would pay 119% of their ground rent, not
+  99.85%: 19% more each (a Norfolk household $5,376, not $4,507), and still less than the market would take. Without
+  any other city the six that remain pay a little less, 97% to 100%. Under the flat charge it ran the other way:
+  Virginia Beach's no lowered the six's charge by 11% ("No one city", above).
+- **With the fund's rail in** (the rail account of households outside Virginia Beach, "Each city keeps its own",
+  above), the fund and its rail together come to 78% of the market's take at the Tide's price and 84% at the
+  Virginia Beach extension's, against 73% without rail.
+
+**Bonds priced against the market**
+
+Until now every figure assumed the fund borrows at the public's own real rate, 3.18% (30-year inflation-protected
+Treasuries, the last 60 trading days). That is the Treasury's rate. The same fund, with every present value taken
+at what the bonds would have to pay:
+
+| Bonds priced against | Real rate | Households pay, of the market's ground rent | Average charge a year | Of the market's take | A household keeps a year | A bond paying only 3.18% would sell for |
+|---|---|---|---|---|---|---|
+| The public's rate | 3.18% | 100% | $6,053 | 73% | $2,225 | 100 cents on the dollar |
+| Aaa corporate bonds | 3.86% | 115% | $6,978 | 84% | $1,292 | 88 cents |
+| Baa corporate bonds | 4.32% | 126% | $7,641 | 92% | $622 | 81 cents |
+| A 30-year mortgage | 4.95% | 142% | $8,601 | 104% | −$347 | 73 cents |
+| What a Norfolk landlord nets | 6.71% | 191% | $11,492 | 140% | −$3,265 | 55 cents |
+
+- **What pricing at the market does.** A bond that pays less than buyers ask sells for less than its face: 88
+  cents on the dollar if they ask the Aaa rate, 81 if they ask the Baa rate. A swap paid in such bonds is worth
+  that much, not 100%, to an owner who sells. A bond that pays what buyers ask sells at its face, so the swap is
+  worth what it says and selling it gains nothing.
+- **What it costs.** Each point of real yield adds about $1,390 a year to a household's charge.
+- **The ceiling.** At 4.73% real, households pay all that the market would take. Above it the fund costs them more
+  than the market does.
+- **The fund cannot match what a landlord nets.** At 6.7%, households would pay 40% more than the market takes. A
+  landlord's 6.7% comes with vacancies, repairs, a building that wears out and the water. A bond carries none.
+- **Our reading of "market returns"**, for Jason to confirm: what the market asks for this bond's own risk, not
+  what the property earned. If the bonds rate with the best corporate bonds, that is 3.86%: $6,978 a household a
+  year, 84% of the market's take. What they would rate is not established.
+- **Rates:** each yield is averaged over the same 60 trading days, less the inflation the market expects (2.23%,
+  30-year Treasuries less the inflation-protected ones). Series from the Federal Reserve Bank of St. Louis:
+  [DFII30](https://fred.stlouisfed.org/series/DFII30), [DGS30](https://fred.stlouisfed.org/series/DGS30),
+  [DAAA](https://fred.stlouisfed.org/series/DAAA), [DBAA](https://fred.stlouisfed.org/series/DBAA),
+  [MORTGAGE30US](https://fred.stlouisfed.org/series/MORTGAGE30US).
+
+**A second way to make selling unattractive, which costs households nothing: tax**
+
+Quotes marked † we re-read at the source. Federal law taxes a sale as the payments come in when "at least 1 payment
+is to be received after the close of the taxable year"†. But "Receipt of a bond or other evidence of indebtedness which— (A) is payable on demand, or (B) is
+readily tradable, shall be treated as receipt of payment"†
+([26 U.S.C. § 453](https://www.law.cornell.edu/uscode/text/26/453)). And if such an obligation is "sold, or
+otherwise disposed of, gain or loss shall result"†
+([§ 453B](https://www.law.cornell.edu/uscode/text/26/453B)). So an owner paid in a bond that does not trade on a
+market is taxed on the gain as the bond pays down, and selling it brings the tax due. An owner paid in a traded
+bond is taxed at once, as if paid in cash. We have not read how this applies to companies or to very large sales,
+and none of it is in the model.
+
+**Limits**
+
+- The rate is by city. A real one would follow each plot's ground rent, which the model does not resolve.
+- How much of a home's value is land depends on the assessor (Newport News 16%, Virginia Beach 42%), so the charges
+  are also in the file on federal land shares: Virginia Beach $8,024, Newport News $3,778.
+- Hampton and Suffolk are guesses, and no commercial rent is counted for them.
+- The commercial rent assumes a shop's land value follows it onto the trust's ground. Shops in denser places are
+  smaller ("Smaller shops", above), so that may read high.
+- Not modelled: tax-exempt bonds, which usually pay less than taxable ones; a state or federal guarantee, which
+  would bring the rate toward the public's; a fund where only the swapped owners' bonds are priced at the market;
+  and whether a company's swap is paid in bonds at all.
+
+    python3 scripts/fetch_flows.py fred_bonds
+    LAYOUT=five python3 scripts/unsprawl_flows.py
+    python3 scripts/unsprawl_power.py && python3 reach/rail_cost.py && python3 scripts/veto.py
 
 
 ## Data

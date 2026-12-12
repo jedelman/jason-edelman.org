@@ -839,7 +839,7 @@ def main():
     how_r = {c: "estimated: Norfolk's assessor scaled by ACS owner values and FHFA land shares" for c in reg}
     how_r["Norfolk"] = "measured: homes by use, Norfolk's assessor"
     shops_r, marsh_r, parcels_r = {c: 0.0 for c in reg}, {c: 0.0 for c in reg}, None
-    com_new_r = com_gb_r = 0.0
+    com_new_c, com_gb_c = {c: 0.0 for c in reg}, {c: 0.0 for c in reg}
     ppath = os.path.join(DATA, "output", "parcels_region.json")
     if FIVE and os.path.exists(ppath):
         PC = json.load(open(ppath))["cities"]
@@ -870,13 +870,15 @@ def main():
                             " checked, new-city land at its parcels' area times the measured cities' middle price")
         marsh_r["Norfolk"] = gr["marsh"]["value"]
         swaps_r = {c: (gb_value_r[c] - farm_r[c]) * falling + farm_r[c] * flat for c in reg}
-        com_new_r = sum(PC[c]["ground_today"]["new city"].get("shops", {}).get("land", 0.0) for c in meas + ["Norfolk"])
-        com_gb_r = sum(PC[c]["ground_today"]["given back"].get("shops", {}).get("land", 0.0) for c in meas + ["Norfolk"])
+        for c in meas + ["Norfolk"]:
+            com_new_c[c] = PC[c]["ground_today"]["new city"].get("shops", {}).get("land", 0.0)
+            com_gb_c[c] = PC[c]["ground_today"]["given back"].get("shops", {}).get("land", 0.0)
         parcels_r = {"homes_by_use_over_homes_ground": {"value": k_val, "land": k_land}, "measured": meas,
                      "estimate_missed_by": {"homes_value": miss_v, "homes_land": miss_l,
                                             "range_value": [float(min(gb_value_r[c] / estimate_r[c]["given_back_value"] for c in meas)),
                                                             float(max(gb_value_r[c] / estimate_r[c]["given_back_value"] for c in meas))]},
                      "new_city_land_price_m2": price, "shops_over_homes_ground_given_back": shop_share}
+    com_new_r, com_gb_r = sum(com_new_c.values()), sum(com_gb_c.values())
     need_r = sum(city_land_r.values()) + sum(swaps_r.values())
     on_trust_today_r = sum(r["frame_households"] * (1 - r["given_back_share"]) for r in reg.values())
     on_trust_after_r = frame_hh - unchanged_units_r
@@ -934,8 +936,99 @@ def main():
                     "yield": y, "rent_a_year_after_the_move": (com_new_r + com_gb_r) * y, "present_value": com_pv_r,
                     "share_of_the_funds_uses": com_pv_r / need_r,
                     "household_charge_with_it": (need_r - com_pv_r) / hh_years_pv_r,
-                    "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Not in the"
-                            " fund's charge: shown for the choice."}
+                    "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Carried in"
+                            " 'rate' below; the flat charge at the top level leaves it out."}
+    # ---- the rate the fund carries (Jason, 12-11, asked which: "Ground rent."). Each household's charge is in
+    # proportion to the market's ground rent on the trust's residential ground in its city. Commercial ground pays the
+    # market's rent, and the market places the shops (Jason: "Yes, and deciding where to locate them"), so that rent
+    # comes off what households have to repay. Residential ground is the new city's land less the commercial land on
+    # it, plus homes' land given back as it moves in. Hampton and Suffolk share no values, so no commercial rent is
+    # counted for them and all their new-city land reads as residential.
+    # The bonds (Jason, 12-11: "Bonds should be priced against market returns so liquidation is less attractive"):
+    # the same fund at other real rates. Every present value, uses and charges alike, is taken at the bond's rate, so
+    # the level charge repays bonds that pay that rate.
+    rate_r = None
+    if parcels_r:
+        def fund_at(r):
+            d = np.exp(-r * tt)
+            A, B, hhy = float(d.sum() * dt), float((ramp * d).sum() * dt), float((hh_trust_r * d).sum() * dt)
+            w = np.exp(-r * ts) / len(ts)
+            fall, flt = float((w * (1 - ts / T)).sum()), float(w.sum())
+            by = {}
+            for c in reg:
+                moved = (gb_land_r[c] - farm_r[c]) * B
+                by[c] = {"uses": city_land_r[c] + (gb_value_r[c] - farm_r[c]) * fall + farm_r[c] * flt,
+                         "com": (com_new_c[c] * A + com_gb_c[c] * B) * y,
+                         "res": ((city_land_r[c] - com_new_c[c]) * A + moved) * y,
+                         "res_f": ((city_land_r[c] - com_new_c[c]) * A
+                                   + (gb_value_r[c] * reg[c]["fhfa_land_share"] - farm_r[c]) * B) * y,
+                         "years": hhy * reg[c]["frame_households"] / hh_frame_all}
+            tot = lambda k: sum(v[k] for v in by.values())
+            return {"by": by, "uses": tot("uses"), "com": tot("com"), "res": tot("res"), "res_f": tot("res_f"),
+                    "hhy": hhy}
+        def carried(f):
+            rr = f["uses"] - f["com"]                                   # what households have to repay
+            k, k_f = rr / f["res"], rr / f["res_f"]
+            s_take = rr / (f["res"] + car_saving * f["hhy"])            # the other reading: a share of the whole take
+            by = {}
+            for c, v in f["by"].items():
+                g, g_f = v["res"] / v["years"], v["res_f"] / v["years"]
+                own = (v["uses"] - v["com"]) / v["years"]
+                hh_c = on_trust_after_r * reg[c]["frame_households"] / hh_frame_all
+                by[c] = {"ground_rent_a_household_a_year": g, "charge": k * g, "market_take": g + car_saving,
+                         "share_of_market_take": k * g / (g + car_saving),
+                         "own_fund": own, "against_own_fund": k * g / own - 1,
+                         "pays_in_less_takes_out_a_year": (k * g - own) * hh_c,
+                         "share_of_ground_rent_the_six_pay_if_it_is_out":
+                             (rr - (v["uses"] - v["com"])) / (f["res"] - v["res"]),
+                         "ground_rent_fhfa_land": g_f, "charge_fhfa_land": k_f * g_f,
+                         "share_of_market_take_fhfa_land": k_f * g_f / (g_f + car_saving),
+                         "if_in_proportion_to_all_the_market_would_take": {
+                             "charge": s_take * (g + car_saving), "against_own_fund": s_take * (g + car_saving) / own - 1,
+                             "pays_in_less_takes_out_a_year": (s_take * (g + car_saving) - own) * hh_c}}
+            return {"households_repay": rr, "share_of_market_ground_rent": k,
+                    "share_of_market_ground_rent_fhfa_land": k_f,
+                    "average_charge_a_household_a_year": rr / f["hhy"],
+                    "share_of_market_take": rr / (f["res"] + car_saving * f["hhy"]),
+                    "share_of_market_take_fhfa_land": rr / (f["res_f"] + car_saving * f["hhy"]), "by_city": by}
+        base = fund_at(d_real)                                          # the known fund, reproduced before anything is read off
+        assert abs(base["uses"] / need_r - 1) < 1e-9 and abs(base["hhy"] / hh_years_pv_r - 1) < 1e-9
+        assert abs(base["com"] / com_pv_r - 1) < 1e-9 and abs((base["res"] + com_new_r * A_pv * y) / capacity_r - 1) < 1e-9
+        rate_r = {"design": "Households in proportion to the market's ground rent on the trust's residential ground in"
+                            " their city; commercial ground at the market's rent.",
+                  "revenue_requirement": need_r, "commercial_rent_present_value": com_pv_r, **carried(base)}
+        # corporate yields and the mortgage rate over the same days as the public's real rate, less expected inflation
+        win = tips.index[-60:]
+        expected = float((t30.reindex(win) - tips.reindex(win)).mean()) / 100
+        real = lambda series: float(fred(series).reindex(win).mean()) / 100 - expected
+        mort = fred("MORTGAGE30US")
+        mort_real = float(mort[(mort.index >= win[0]) & (mort.index <= win[-1])].mean()) / 100 - expected
+        n_b = ASSUME["fund_bond_years"][0]
+        worth = lambda coupon, r: coupon * (1 - (1 + r) ** -n_b) / r + (1 + r) ** -n_b    # of a dollar's bond, interest only
+        def at(r):
+            f = fund_at(r); cr = carried(f)
+            return {"real_rate": r, "uses": f["uses"], "commercial_rent_present_value": f["com"],
+                    **{k: cr[k] for k in ("households_repay", "share_of_market_ground_rent",
+                                          "average_charge_a_household_a_year", "share_of_market_take",
+                                          "share_of_market_take_fhfa_land")},
+                    "a_bond_paying_the_public_rate_is_worth": worth(d_real, r)}
+        def solve(fn, lo=0.0005, hi=0.20):
+            for _ in range(60):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if fn(mid) < 0 else (lo, mid)
+            return (lo + hi) / 2
+        rate_r["bonds"] = {
+            "expected_inflation": expected, "bond_years": n_b,
+            "priced_against": {"the public's rate (30-year inflation-protected Treasuries)": at(d_real),
+                               "Aaa corporate bonds": at(real("DAAA")), "Baa corporate bonds": at(real("DBAA")),
+                               "a 30-year mortgage": at(mort_real), "what a landlord nets": at(y)},
+            "households_pay_the_markets_ground_rent_at": solve(
+                lambda r: carried(fund_at(r))["share_of_market_ground_rent"] - 1),
+            "households_pay_all_the_market_would_take_at": solve(
+                lambda r: carried(fund_at(r))["share_of_market_take"] - 1),
+            "note": "Real rates: each yield averaged over the same 60 trading days as the public's rate, less the"
+                    " inflation the market expects (30-year Treasuries less the inflation-protected ones). 'Worth' is"
+                    " what a dollar of a bond paying the public's rate would sell for if buyers asked the row's rate."}
     # Who the fund pays: the part of its spending that would go to company owners (Jason, 12-11: "the opportunity for
     # investors is to move from landlords to bondholders"). Owner types are known for four cities. The share on ground
     # given back is of every use there, shops included, so it reads a little high for homes: on Norfolk's own roll
@@ -970,6 +1063,7 @@ def main():
         "swaps_below_the_2100_line": sea_total,
         "fund_share_of_market_take_fhfa_land": need_r / take_f,
         "commercial_ground_at_market": commercial_r,
+        **({"rate": rate_r, "household_years_present_value": hh_years_pv_r} if rate_r else {}),
         "paid_to_company_owners": {"by_city": companies_r,
                                    "total": sum(v["of_swaps"] + v["of_new_city_land"] for v in companies_r.values()),
                                    "of_uses_in_those_cities": sum(v["uses"] for v in companies_r.values())},
@@ -980,7 +1074,9 @@ def main():
         "note": ("Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own"
                  " parcels (parcels_region.py); Hampton and Suffolk estimated." if parcels_r else
                  "Norfolk measured; the other six cities estimated from Norfolk's assessor, ACS owner values and FHFA's"
-                 " county land shares.") + " Present values at the public's real rate, swaps evenly over the term.",
+                 " county land shares.") + " Present values at the public's real rate, swaps evenly over the term."
+                + (" The top-level charge is the flat one with households carrying the whole fund; the rate the fund"
+                   " carries is under 'rate'." if rate_r else ""),
     }
     # the loop itself
     lp = loop["parts"]
@@ -994,7 +1090,8 @@ def main():
     land_rent_r = land_all * y
     windfall_rent_r = car_saving * frame_hh * theta
     consumption_r = loop["personal_income"] * cons_ratio
-    fund_charge_r = charge_r * on_trust_after_r
+    charge_drawn_r = rate_r["average_charge_a_household_a_year"] if rate_r else charge_r
+    fund_charge_r = charge_drawn_r * on_trust_after_r
     today_r = [
         F("firms", "households", lp["private_earnings"] * r_res_r, "local", "private pay to the region's residents"),
         F("firms", "outside", lp["private_earnings"] * (1 - r_res_r), "out", "private pay to people living outside"
@@ -1038,10 +1135,12 @@ def main():
             land["value"] = (land_all - land_frame + sum(unchanged_r.values())) * y
             land["label"] = "land rent on ground the move doesn't reach (estimated)"
             if state == "fund":
-                fl.append(F("households", "fund", fund_charge_r, "fund", f"the ground charge, ${charge_r:,.0f} a"
-                            " household a year, until the last bond is repaid (about 2084)", False))
+                fl.append(F("households", "fund", fund_charge_r, "fund", f"the ground charge, ${charge_drawn_r:,.0f} a"
+                            " household a year" + (" on average, in proportion to ground rent" if rate_r else "")
+                            + ", until the last bond is repaid (about 2084)", False))
                 fl.append(F("fund", "outside", fund_charge_r, "fund", "repaying the bonds that paid for the land and"
-                            " the swaps", False))
+                            " the swaps" + (" (the trust's commercial ground rent, which this loop does not draw,"
+                                            " repays the rest)" if rate_r else ""), False))
             spend["label"] = "household spending, with what the trust leaves them (estimated)"
         paid = sum(f["value"] for f in fl if f["from"] == "households" and f["to"] in ("landholders", "fund"))
         spend["value"] = consumption_r - paid - (car_spend_r - car_cut_r)

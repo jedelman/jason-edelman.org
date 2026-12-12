@@ -490,11 +490,17 @@
    "virginia_beach_share_of_the_funds_uses": 0.459,
    "with_the_funds_rail_at_the_tides_price": {
     "present_value": 52047814703,
-    "share_of_market_take": 0.827
+    "share_of_market_take": 0.827,
+    "carried_share_of_market_take": 0.783
    },
    "with_the_funds_rail_at_the_vb_extensions_price": {
     "present_value": 55241445694,
-    "share_of_market_take": 0.878
+    "share_of_market_take": 0.878,
+    "carried_share_of_market_take": 0.835
+   },
+   "carried_rate": {
+    "average_charge_a_household_a_year": 6053,
+    "share_of_market_take": 0.731
    }
   }
  },

@@ -145,7 +145,14 @@ def main():
         fund=dict(new_city_land=round(R["uses"]["new_city_land"]), swaps=round(R["uses"]["swaps"]), total=round(R["uses"]["total"]),
                   charge_a_household_a_year=round(R["charge_per_household_a_year"]),
                   households_on_trust_ground_after=round(R["households_on_trust_ground"]["after"]),
-                  share_of_what_the_market_would_take=round(R["fund_share_of_market_take"], 3)),
+                  share_of_what_the_market_would_take=round(R["fund_share_of_market_take"], 3),
+                  **({"carried_rate": dict(
+                      design=R["rate"]["design"],
+                      share_of_market_ground_rent=round(R["rate"]["share_of_market_ground_rent"], 4),
+                      average_charge_a_household_a_year=round(R["rate"]["average_charge_a_household_a_year"]),
+                      share_of_what_the_market_would_take=round(R["rate"]["share_of_market_take"], 3),
+                      by_city={c_: round(v["charge"]) for c_, v in R["rate"]["by_city"].items()})}
+                     if R.get("rate") else {})),
         note=R["note"])
     N = F["norfolk"]
     out["actors_norfolk"] = dict(
