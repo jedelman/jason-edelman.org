@@ -4066,8 +4066,9 @@ same name or the same company mailing address count as one owner (16,914 company
 - **Mostly one parcel each.** 251,164 private owners hold a single parcel, and between them 77% of the value on ground
   given back and 60% of the land on the new city's ground. 551 hold ten or more. Those hold 7% of the value on ground
   given back and 14% of the new city's land, their parcels sit in a median of 8 separate one-kilometre squares (21 for
-  the twenty with a hundred or more), and 200 of them hold in more than one city. So by assessed value the ground is
-  not held by a few. What differs is the view: most owners hold one lot and a few hundred hold many places at once.
+  the twenty with a hundred or more), and 200 of them hold in more than one city. Most owners hold one lot and a few
+  hundred hold many places at once. The 7% is a floor, not a finding: this count cannot see through an LLC for each
+  building, and it looks at buildings when the long-held asset here is land (both in "The other holding", below).
 - **Who can go first.** Where a city shares mailing addresses, 28% of the value on homes ground given back ($18.5B of
   $67.0B) belongs to owners whose mail goes somewhere else. They can swap without moving house. On the model's
   schedule a swap at the start pays the whole of today's value, and a landlord who waits for the tenant to leave gets
@@ -4094,6 +4095,86 @@ same name or the same company mailing address count as one owner (16,914 company
 Limits of this count: people who share a name count as one owner, and a company's separate LLCs count apart where no
 mailing address is shared (all of Norfolk). Condominium and homeowners' associations count as companies. The two
 factors are the rented home's and the new city's, applied to all of a company's value.
+
+**The other holding: open ground at the edge** (`data/scripts/held_ground.py`, `data/output/held_ground.json`).
+Jason's correction to the count above: it looks at buildings, an LLC for each building hides most of what there is to
+see of those, and the asset held longest here is land.
+
+- **On buildings, our count is a floor.** CityWork's Landlord Atlas (Alex Fella, January 2025) traced the owners
+  behind the LLCs through "housing data and SEC records, sales archives, LEIs and LLCs" † and reports: "we can finally
+  say: at least 45%" † of Hampton Roads' apartments are owned by real estate investors, 62,350 of 138,509 multifamily
+  units. Grouping by name and mailing address cannot do that work.
+  [CityWork](https://www.citywork.io/housing/liquid-cities-landlord-atlas)
+
+Open private ground here is a parcel of five acres or more, not public, where the land is assessed above whatever is
+built on it. Five acres is the least Virginia's use-value taxation takes for farm land. Three cities hold nearly all
+of it.
+
+| | Virginia Beach | Chesapeake | Suffolk |
+|---|---|---|---|
+| Open private ground, acres | 17,017 | 82,106 | 159,372 |
+| Share of the city's parcel acres | 15% | 39% | 62% |
+| Parcels | 586 | 1,776 | 3,601 |
+| Assessed land value an acre | $28,792 | $18,171 | not shared |
+| Land under a house lot, an acre | $780,884 | $483,490 | not shared |
+| A lot's acre as a multiple of open ground's | 27 | 27 | |
+| Owners | 519 | not shared | 2,736 |
+| Owners who hold half the acres | 55 | | 161 |
+| Owners with 100 acres or more | 36, with 6,823 acres | | 360, with 105,666 acres |
+
+- **It is 27 times the new city's ground, and the model does not see it.** The three cities hold 258,495 acres of it.
+  The whole new city stands on 9,637. Of the open ground, 93% lies outside the frame the model draws, 202 acres are on
+  the new city's ground and 1,705 on ground given back. The plan sends no one there and pays nothing for it. The one
+  thing it changes there is the chance of a subdivision, which it ends.
+- **Held by few, unlike the houses.** In Suffolk 2,736 owners hold it, 161 of them hold half, and 17 owners with a
+  thousand acres or more hold 32,985 acres, a fifth. In Virginia Beach 519 hold it and 55 hold half. The built city's
+  ground given back has 251,164 owners of one parcel each. People hold 51 to 53% of the acres, companies 34 to 35%
+  and family trusts 12 to 13%.
+- **Mostly owned from elsewhere in the same city.** The owner's mail goes to the parcel for 22% of the acres in
+  Virginia Beach, 14% in Suffolk and 5% in Chesapeake. It goes elsewhere in the same city for 60%, 42% and 46%, and
+  outside Virginia for 9%, 18% and 11%.
+- **A lot's acre is assessed at 27 times an acre of open ground,** in both cities that share values. The lot's
+  figure includes the streets and pipes that serve it, and the open ground's may be a use value (below), so the gain
+  from turning one into the other is smaller than 27 times and we cannot say by how much.
+- **Virginia Beach's run is mostly over.** Its house lots by the decade they were built on: 3,137 acres in the 1950s,
+  6,117 in the 1960s, 6,094 in the 1970s, 7,160 in the 1980s, 3,734 in the 1990s, 2,352 in the 2000s and 810 in the
+  2010s. Lots built on since 2000 cover 3,408 acres, and the land under them is assessed today at $2.82B, $828,790 an
+  acre. Chesapeake and Suffolk share no year built, so theirs cannot be dated.
+- **The assessor already prices the wait.** In Virginia Beach, open ground with ten or more house lots built since
+  2000 within half a kilometre (1,040 acres) is assessed at $105,003 an acre. The rest is assessed at $23,830.
+- **What it costs to hold.** Where a city adopts the ordinance, Virginia has such land taxed on its use: the assessor
+  "shall consider only those indicia of value which such real estate has for agricultural, horticultural, forest or
+  open space use" †. Farm land qualifies from "a minimum of five acres" † and forest from twenty. When the use changes
+  the owner owes back "the deferred tax for each of the five most recent complete tax years" †, however long the land
+  was held. Virginia Tech publishes use-value estimates for "all counties and three cities (Chesapeake, Suffolk, and
+  Virginia Beach)" †. We did not read each city's ordinance, and the parcel layer does not say which parcels are in a
+  programme.
+  [§ 58.1-3236](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3236/) ·
+  [§ 58.1-3233](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3233/) ·
+  [§ 58.1-3237](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3237/) ·
+  [Virginia Tech](https://spes.vt.edu/content/dam/pubs_ext_vt_edu/446/446-011/Appendix%20B.%20What%20Is%20Reported.pdf)
+- **A city here already buys the right to develop, and pays in 25-year paper.** Virginia Beach's Agricultural Reserve
+  Program dates from 1995: "992 development rights have been purchased by the City to protect 11,358 acres in southern
+  Virginia Beach" †. The owner keeps the land. In fiscal year 2025 its six closings carried "an easement value of
+  $4,643,899" † on 467.32 acres, $9,937 an acre. "The City uses a 25-year Installment Purchase Agreement (IPA) to
+  compensate landowners for their easement value" †, with interest twice a year that the report calls tax-free, and
+  funds the principal with Treasury STRIPS bought at about 30 cents on the dollar. At that price an acre, the rights
+  on all 258,495 acres would come to $2.57B, about a twentieth of the fund. That is a yardstick and not an estimate:
+  the programme buys in the rural south, where little may be built anyway, and ground nearer the edge would ask more.
+  [flyer](https://s3.us-east-1.amazonaws.com/virginia-beach-departments-docs/agriculture/ARP/Agricultural-Reserve-Program-Flyer.pdf) ·
+  [FY25 annual report](https://s3.us-east-1.amazonaws.com/virginia-beach-departments-docs/agriculture/ARP/Agricultural-Reserve-Program-FY25-Annual-Report.pdf)
+
+Our reading: the model had no column for this ground. The swap pays for homes on ground given back. Nothing in the
+plan pays for the chance of a subdivision or charges for it, and the plan ends that chance on all of this ground at
+once. Its holders belong in the cast, ahead of step 1. Virginia Beach's programme is also a working case of the move
+step 1 found for the new city's owners: land rights exchanged for a long bond.
+
+Limits: values are assessed, and may be use values. Chesapeake shares no owner, so its public land is set apart only
+by protected-area outlines from OpenStreetMap, which miss some. Suffolk shares no values, so "open" there means
+agricultural, rural or conservation zoning. Owners are grouped by name, so a family that holds through several names
+or trusts counts as several owners. Nothing here dates a purchase, so we cannot say how long anyone has held. Timber
+land counts the same as a farm. Hampton, Newport News, Norfolk and Portsmouth hold little such ground and are left
+out.
 
 **What the path does to the destination (our reading).**
 
@@ -4122,7 +4203,8 @@ provisions are quoted, not interpreted by a lawyer.
 **Run:** `python3 scripts/actors.py` from `data/`, after `LAYOUT=five python3 scripts/unsprawl_flows.py`. Permits:
 the Census Bureau's Building Permits Survey county files (`https://www2.census.gov/econ/bps/County/co<year>a.txt`,
 2019 to 2024) in `data/raw/bps/`. Writes `data/output/actors_five.json`. Then `python3 scripts/fetch_parcels_region.py owners`
-(the keys, no names, into `data/raw/parcels_region/owner_keys.csv`) and `python3 scripts/owner_positions.py`.
+(the keys, no names, into `data/raw/parcels_region/owner_keys.csv`), `python3 scripts/owner_positions.py` and
+`python3 scripts/held_ground.py`.
 
 ## Data
 
