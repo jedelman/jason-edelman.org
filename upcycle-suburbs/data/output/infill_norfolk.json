@@ -60,6 +60,10 @@
    "median_acres": 0.2293067501971719,
    "room_for_people": 410508.9142686374,
    "room_for_homes": 164203.56570745498,
+   "assessed_land": 1033705872.9483819,
+   "assessed_land_an_acre": 433092.95359963784,
+   "assessed_land_a_home_of_room": 6295.270559410579,
+   "assessed_land_on_taxable_parcels": 714616104.4445313,
    "by_size": {
     "under a quarter acre": {
      "lots": 2127,
@@ -83,43 +87,57 @@
      "lots": 1438,
      "paved_acres": 956.9675684080498,
      "vacant_acres": 103.36095686308494,
-     "room_for_people": 182367.3853497648
+     "room_for_people": 182367.3853497648,
+     "assessed_land": 510328423.65788704,
+     "assessed_land_an_acre": 481292.74229172745
     },
     "the city, its schools and housing authority": {
      "lots": 557,
      "paved_acres": 197.76643591114464,
      "vacant_acres": 347.3411485741772,
-     "room_for_people": 93753.81548986853
+     "room_for_people": 93753.81548986853,
+     "assessed_land": 166151333.85178912,
+     "assessed_land_an_acre": 304804.6634843015
     },
     "the state, universities, hospitals and nonprofits": {
      "lots": 301,
      "paved_acres": 118.96082720861276,
      "vacant_acres": 149.27843522394912,
-     "room_for_people": 46134.84573138964
+     "room_for_people": 46134.84573138964,
+     "assessed_land": 113551921.2597417,
+     "assessed_land_an_acre": 423323.26830152236
     },
     "apartment buildings": {
      "lots": 358,
      "paved_acres": 181.99726743250872,
      "vacant_acres": 0.0,
-     "room_for_people": 31301.964449161176
+     "room_for_people": 31301.964449161176,
+     "assessed_land": 79053561.96372187,
+     "assessed_land_an_acre": 434366.75219883636
     },
     "houses and small buildings": {
      "lots": 856,
      "paved_acres": 22.070795682516014,
      "vacant_acres": 146.62375865941374,
-     "room_for_people": 29014.012228158124
+     "room_for_people": 29014.012228158124,
+     "assessed_land": 88193478.25288886,
+     "assessed_land_an_acre": 522799.7939644694
     },
     "religious": {
      "lots": 312,
      "paved_acres": 94.41575161026617,
      "vacant_acres": 24.633438345718037,
-     "room_for_people": 20475.436605582923
+     "room_for_people": 20475.436605582923,
+     "assessed_land": 51399408.17302389,
+     "assessed_land_an_acre": 431749.33144885465
     },
     "parking lots and garages": {
      "lots": 118,
      "paved_acres": 43.38271857523,
      "vacant_acres": 0.0,
-     "room_for_people": 7461.454414712005
+     "room_for_people": 7461.454414712005,
+     "assessed_land": 25027745.789329235,
+     "assessed_land_an_acre": 576905.8881344332
     }
    }
   },
@@ -152,6 +170,43 @@
   },
   "nobody_moves_shops_and_parks_come_to_them": {
    "newcomers_by_civic_league_top_12": {},
+   "the_ground_the_homes_stand_on": {
+    "acres": 0.0,
+    "assessed_land": 0.0,
+    "assessed_land_an_acre": null,
+    "assessed_land_a_home": null,
+    "on_taxable_parcels": 0.0,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "the city, its schools and housing authority": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "apartment buildings": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "houses and small buildings": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "religious": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "parking lots and garages": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     }
+    }
+   },
    "pass": 0.3990356750583375,
    "pass_off_the_base": 0.4294425719058902,
    "moved": {
@@ -224,6 +279,43 @@
     "ODU Village": 2506.270944857926,
     "Wards Corner": 2493.259868745947
    },
+   "the_ground_the_homes_stand_on": {
+    "acres": 787.5512401634184,
+    "assessed_land": 408218702.8845237,
+    "assessed_land_an_acre": 518339.22933042113,
+    "assessed_land_a_home": 7534.377234887661,
+    "on_taxable_parcels": 238043016.19315615,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 280.2850439787808,
+      "assessed_land": 162353535.79034856
+     },
+     "the city, its schools and housing authority": {
+      "acres": 197.76275005958428,
+      "assessed_land": 91281773.67675042
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 153.8305111528846,
+      "assessed_land": 66361180.766800016
+     },
+     "apartment buildings": {
+      "acres": 59.621557582369064,
+      "assessed_land": 30944255.72261273
+     },
+     "houses and small buildings": {
+      "acres": 41.59088947231286,
+      "assessed_land": 22299533.61279156
+     },
+     "religious": {
+      "acres": 32.8332408286078,
+      "assessed_land": 20062729.046596922
+     },
+     "parking lots and garages": {
+      "acres": 21.627247088878864,
+      "assessed_land": 14915694.268623445
+     }
+    }
+   },
    "pass": 0.8742749615697911,
    "pass_off_the_base": 0.9416492871220729,
    "moved": {
@@ -279,6 +371,43 @@
     "ODU Village": 2621.563832400971,
     "Park Place": 2415.7765436099726,
     "Attucks and Barberton and Church": 1911.30382585369
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 694.7258631740921,
+    "assessed_land": 385576342.2068602,
+    "assessed_land_an_acre": 555005.0208944621,
+    "assessed_land_a_home": 8067.336906136362,
+    "on_taxable_parcels": 233109246.34551224,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 328.5220810878387,
+      "assessed_land": 175571484.53371787
+     },
+     "the city, its schools and housing authority": {
+      "acres": 143.51140546922898,
+      "assessed_land": 86751763.37771922
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 118.31286927406776,
+      "assessed_land": 56647536.31939922
+     },
+     "apartment buildings": {
+      "acres": 39.837204541938235,
+      "assessed_land": 23949061.5495329
+     },
+     "houses and small buildings": {
+      "acres": 20.27615671570241,
+      "assessed_land": 14319081.744041717
+     },
+     "religious": {
+      "acres": 31.995709108250818,
+      "assessed_land": 18659225.989327576
+     },
+     "parking lots and garages": {
+      "acres": 12.27043697706515,
+      "assessed_land": 9678188.69312163
+     }
+    }
    },
    "pass": 0.9270531396476656,
    "pass_off_the_base": 0.9985329318427092,
@@ -336,6 +465,43 @@
     "ODU Village": 2621.563832400971,
     "Park Place": 2415.7765436099726,
     "Attucks and Barberton and Church": 1911.30382585369
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 694.7258631740921,
+    "assessed_land": 385576342.2068602,
+    "assessed_land_an_acre": 555005.0208944621,
+    "assessed_land_a_home": 8067.336906136362,
+    "on_taxable_parcels": 233109246.34551224,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 328.5220810878387,
+      "assessed_land": 175571484.53371787
+     },
+     "the city, its schools and housing authority": {
+      "acres": 143.51140546922898,
+      "assessed_land": 86751763.37771922
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 118.31286927406776,
+      "assessed_land": 56647536.31939922
+     },
+     "apartment buildings": {
+      "acres": 39.837204541938235,
+      "assessed_land": 23949061.5495329
+     },
+     "houses and small buildings": {
+      "acres": 20.27615671570241,
+      "assessed_land": 14319081.744041717
+     },
+     "religious": {
+      "acres": 31.995709108250818,
+      "assessed_land": 18659225.989327576
+     },
+     "parking lots and garages": {
+      "acres": 12.27043697706515,
+      "assessed_land": 9678188.69312163
+     }
+    }
    },
    "pass": 0.8908417787719323,
    "pass_off_the_base": 0.9595047977816498,
@@ -406,6 +572,43 @@
   },
   "nobody_moves_shops_and_parks_come_to_them": {
    "newcomers_by_civic_league_top_12": {},
+   "the_ground_the_homes_stand_on": {
+    "acres": 0.0,
+    "assessed_land": 0.0,
+    "assessed_land_an_acre": null,
+    "assessed_land_a_home": null,
+    "on_taxable_parcels": 0.0,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "the city, its schools and housing authority": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "apartment buildings": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "houses and small buildings": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "religious": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "parking lots and garages": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     }
+    }
+   },
    "pass": 0.5800256847283858,
    "pass_off_the_base": 0.6244326727745795,
    "moved": {
@@ -478,6 +681,43 @@
     "Suburban Acres": 2664.4890690071065,
     "Larchmont and Edgewater": 2522.74290444723
    },
+   "the_ground_the_homes_stand_on": {
+    "acres": 750.8186145130737,
+    "assessed_land": 411045885.1220126,
+    "assessed_land_an_acre": 547463.6312641064,
+    "assessed_land_a_home": 7957.718202524502,
+    "on_taxable_parcels": 230037305.93672964,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 248.73235670727743,
+      "assessed_land": 150639878.42985117
+     },
+     "the city, its schools and housing authority": {
+      "acres": 182.0338844202991,
+      "assessed_land": 91914437.19364683
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 158.3859805524525,
+      "assessed_land": 74683186.54810874
+     },
+     "apartment buildings": {
+      "acres": 63.568799331236576,
+      "assessed_land": 33727214.73980009
+     },
+     "houses and small buildings": {
+      "acres": 44.28199551633728,
+      "assessed_land": 24554173.12726938
+     },
+     "religious": {
+      "acres": 33.68960876681556,
+      "assessed_land": 21338082.420813445
+     },
+     "parking lots and garages": {
+      "acres": 20.1259892186554,
+      "assessed_land": 14188912.66252292
+     }
+    }
+   },
    "pass": 0.9284872329545286,
    "pass_off_the_base": 0.9999999999999996,
    "moved": {
@@ -533,6 +773,43 @@
     "Newtown South": 2361.9199754833294,
     "Attucks and Barberton and Church": 1783.122411102021,
     "Larchmont and Edgewater": 1747.5854744277572
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 477.62888128839694,
+    "assessed_land": 308429467.54404855,
+    "assessed_land_an_acre": 645751.2927444098,
+    "assessed_land_a_home": 9386.38938391309,
+    "on_taxable_parcels": 174221085.2145942,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 217.20816428589484,
+      "assessed_land": 126788404.96162337
+     },
+     "the city, its schools and housing authority": {
+      "acres": 86.77110040525403,
+      "assessed_land": 66750506.00011457
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 102.05789060117284,
+      "assessed_land": 58856175.46220059
+     },
+     "apartment buildings": {
+      "acres": 28.6710117390741,
+      "assessed_land": 20750488.48865012
+     },
+     "houses and small buildings": {
+      "acres": 13.740426732264247,
+      "assessed_land": 12629383.948984593
+     },
+     "religious": {
+      "acres": 19.359438386979868,
+      "assessed_land": 14024786.146314634
+     },
+     "parking lots and garages": {
+      "acres": 9.820849137757026,
+      "assessed_land": 8629722.536160735
+     }
+    }
    },
    "pass": 0.9269680441260165,
    "pass_off_the_base": 0.9983626380276976,
@@ -590,6 +867,43 @@
     "Newtown South": 2361.9199754833294,
     "Attucks and Barberton and Church": 1783.122411102021,
     "Larchmont and Edgewater": 1747.5854744277572
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 477.62888128839694,
+    "assessed_land": 308429467.54404855,
+    "assessed_land_an_acre": 645751.2927444098,
+    "assessed_land_a_home": 9386.38938391309,
+    "on_taxable_parcels": 174221085.2145942,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 217.20816428589484,
+      "assessed_land": 126788404.96162337
+     },
+     "the city, its schools and housing authority": {
+      "acres": 86.77110040525403,
+      "assessed_land": 66750506.00011457
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 102.05789060117284,
+      "assessed_land": 58856175.46220059
+     },
+     "apartment buildings": {
+      "acres": 28.6710117390741,
+      "assessed_land": 20750488.48865012
+     },
+     "houses and small buildings": {
+      "acres": 13.740426732264247,
+      "assessed_land": 12629383.948984593
+     },
+     "religious": {
+      "acres": 19.359438386979868,
+      "assessed_land": 14024786.146314634
+     },
+     "parking lots and garages": {
+      "acres": 9.820849137757026,
+      "assessed_land": 8629722.536160735
+     }
+    }
    },
    "pass": 0.8574764032832175,
    "pass_off_the_base": 0.9234654508094929,

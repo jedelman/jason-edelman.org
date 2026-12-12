@@ -4510,6 +4510,74 @@ Run: `python3 scripts/infill_norfolk.py prep`, then `reach/reach.py` on `output/
 the second with `FREQ=900`), then `python3 scripts/infill_norfolk.py score`, from `data/`; after `density_viability.py`,
 `reach/unsprawled.py` (for today's timed cells) and `builders_ledger.py` (for Norfolk's permits).
 
+**Norfolk alone: the money** (`data/scripts/infill_norfolk_money.py`, `data/output/infill_norfolk_money.json`). Jason,
+12-12, on why he asked for Norfolk alone: "Because if we can pull this off with Norfolk only we're in the money". The
+section above shows the room. This one adds up what the same path costs and brings, from numbers the project already
+holds. `infill_norfolk.py` now carries the roll's land value under each lot, by share of the parcel's ground.
+
+| | Today's buses | Every route every 15 minutes |
+|---|---|---|
+| Homes built | 47,795 | 32,859 |
+| The building, at the model's $240,000 a home | $11.5 billion | $7.9 billion |
+| The ground the homes stand on, as assessed today | $386 million on 695 acres | $308 million on 478 acres |
+| That ground, a home | $8,067 | $9,386 |
+| Of it, held by the city, its schools or its housing authority | 144 acres | 87 acres |
+| Of it, held by the state, universities, hospitals, nonprofits or religious organisations | 150 acres | 121 acres |
+| Pocket parks, to build | $6.6 million (47 parks) | $8.1 million (57 parks) |
+| Buses added in Norfolk, a year | none | $64.5 million |
+| Homes a year to finish in 27.5 years | 1,738 | 1,195 |
+| That pace, against the 1,094 homes a year Norfolk permits | 1.59 times | 1.09 times |
+
+- **The ground is a small part of the cost at this density.** All 3,940 lots are assessed at $1.0 billion of land:
+  $433,093 an acre, $6,295 for each home of room. The busiest ground fills first, so the ground the homes stand on is
+  dearer, $555,005 an acre, and still 3.3% of a home's cost. In the regional plan the land under a home after the move is
+  $98,300, 29%. With today's buses, 294 of the 695 acres are public, institutional or religious.
+- **The public money is small.** The pocket parks cost $6.6 million to build at the Phoenix price used above (land excluded)
+  and $0.4 to $0.8 million to pull up the asphalt. The 37 parks of the step where nobody moves cost $5.2 million.
+- **Frequent buses cost a tenth of a car.** Today's HRT timetable is 597,067 hours a year, 34% of it in Norfolk
+  ($33.0 million a year at HRT's cost an hour). Every route every 15 minutes is $97.5 million in Norfolk: $64.5 million more,
+  $683 a Norfolk household, 11% of what one car costs a year. It is what 9,975 cars cost; Norfolk's households
+  own 151,007.
+- **What those buses buy.** 37,339 fewer people would move, 14,936 fewer homes are needed ($3.6 billion of building),
+  and the pace to finish in 27.5 years falls from 1.59 times what Norfolk permits to 1.09 times.
+- **The building is the money, and it is private.** $11.5 billion at the model's home, $12.1 to $18.2 billion at Pederson's
+  range for a small building. Norfolk permits 1,094 homes a year, $263 million a year at the model's price (the permits
+  themselves report $143 million, $130,222 a home). The lots hold 164,204 homes: 38 years of everything the
+  seven cities permit (4,319 homes a year).
+- **The city's tax, by the acre.** An acre of lot is assessed at $433,093 of land and pays $5,327 a year at $1.23
+  per $100, if it is taxable. As courtyard buildings it holds 69 homes and $16.5 million of building, which would pay
+  $203,087 a year: $2,952 a home. On all the homes that is $141 million a year (today's buses) or $97 million, against
+  the $726.9 million Norfolk raises itself. That is gross: with the same people, each home filled is a home emptied
+  elsewhere in the city, so it is a gain only where the home left behind keeps its value.
+- **The household is where it is tight.** A new home (building and ground, $248,067) would have to rent for $27,735 a
+  year to earn what Norfolk's rentals earn today (11.2% of assessed value in rent, before running costs). The average
+  renter pays $15,710. That is $12,024 more a year. A car costs $6,470 and Norfolk's households own 1.6:
+  less one car the new home costs $5,554 more a year, and less every car the average household owns, $1,681
+  more. It takes 1.86 cars to close the gap.
+- **The car money as a pool.** Norfolk's households spend $977 million a year on cars. 74,725 households would
+  newly pass the test (today's buses; 66,723 with frequent ones). If each gave up one car that is $483 million a year
+  ($432 million). That is an if, not an estimate of what households would do.
+
+Our reading: the public side is cheap. Four tenths of the ground is already public, institutional or religious, the
+parks are a few million dollars once, and frequent buses cost a Norfolk household a tenth of a car a year. The building is the money,
+and its pace is close to Norfolk's own: with frequent buses, finishing in 27.5 years takes 9% more homes a year
+than Norfolk permits now. Of those, 784 a year are in buildings of five or more homes; the permit counts don't say
+how many of those are small. Where it is tight is the household: a new home costs about two cars a year more than the
+average old rental. So what decides Norfolk alone looks to us like who finances the building and what return they ask, the
+question the fund sections above work through for the region ("Paying a building off in 27.5 years costs more a year
+than a market return forever").
+
+Limits: gross and partial. Assessed land is the roll's value for the parcel, by share of its ground. It is not
+what the ground would sell for once four floors are allowed on it. The average rent is for Norfolk's existing homes;
+we have no figure for what new apartments here rent for, and no rent, price, vacancy or finance cost is modelled.
+The homes left behind are not priced. A trip's bus hours count as Norfolk's by where its stops are, every mode in
+HRT's feed is priced as a bus, and the 15-minute rule is reach.py's (a run every 15 minutes across each pattern's own
+span). The check on the bus arithmetic: it gives the 5,820 weekday hours used above, and 597,067 hours a year against
+the 597,099 used above, which rounded each day's hours first.
+
+Run: `python3 scripts/infill_norfolk_money.py`, from `data/`, after `infill_norfolk.py score` and `LAYOUT=five python3
+scripts/unsprawl_flows.py`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule

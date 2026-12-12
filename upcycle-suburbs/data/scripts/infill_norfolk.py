@@ -38,6 +38,9 @@ the country within ten minutes' walk, and 25,000 jobs within 45 minutes, door to
 People living on military land do not move (the model's rule 1).
 Each is run with today's buses and with every route every 15 minutes (reach.py's FREQ=900).
 
+Each lot also carries the roll's assessed land value, by share of its parcel's ground, so the ground a step builds on
+can be priced (infill_norfolk_money.py).
+
 From data/:
     python3 scripts/infill_norfolk.py prep
     python3 -I reach/reach.py output/reach_u/norfolk_infill.cfg.json output/reach_u/norfolk_infill.json 4
@@ -116,10 +119,12 @@ def inventory(H):
     with open(os.path.join(RAW, "assessments.csv"), newline="") as fh:
         for r in csv.DictReader(fh):
             roll.setdefault(r["gpin"], r["property_class_description"])
-    zone, league = {}, {}
+    zone, league, landv, taxed = {}, {}, {}, {}
     with open(os.path.join(RAW, "norfolk_parcels_joined.csv"), newline="") as fh:
         for r in csv.DictReader(fh):
             zone[r["gpin"]], league[r["gpin"]] = r["zone"], r["league"]
+            landv[r["gpin"]] = float(r["land_value"] or 0)                 # assessed land value, once per account
+            taxed[r["gpin"]] = float(r["taxable_value"] or 0) > 0
     gp, geom = [], []
     for ft in json.load(open(os.path.join(RAW, "parcels.geojson")))["features"]:
         if ft["geometry"]:
@@ -144,6 +149,9 @@ def inventory(H):
 
     grid = np.zeros((ny, nx))
     held = collections.defaultdict(lambda: np.zeros((ny, nx)))            # the same ground, by who holds it
+    val = np.zeros((ny, nx)); val_taxed = np.zeros((ny, nx))              # assessed land value under that ground, $ a square
+    held_val = collections.defaultdict(lambda: np.zeros((ny, nx)))
+    lot_val = collections.Counter(); lot_val_taxed = 0.0
     where = collections.defaultdict(collections.Counter)                  # square -> civic league -> m2
     out = collections.Counter()                 # paved m2 left out, by reason
     paved_by, vacant_by = collections.Counter(), collections.Counter()      # eligible m2 before the lot and dry tests
@@ -201,6 +209,13 @@ def inventory(H):
             dry[ok] = elev[cy[ok], cx[ok]] >= U.DRY_M
             np.add.at(grid, (cy[dry], cx[dry]), w)
             np.add.at(held[grp], (cy[dry], cx[dry]), w)
+            v = landv.get(g, 0.0) * w / s.area if s.area > 0 else 0.0     # the parcel's land value, by share of its ground
+            np.add.at(val, (cy[dry], cx[dry]), v)
+            np.add.at(held_val[grp], (cy[dry], cx[dry]), v)
+            lot_val[grp] += v * dry.sum()
+            if taxed.get(g):
+                np.add.at(val_taxed, (cy[dry], cx[dry]), v)
+                lot_val_taxed += v * dry.sum()
             for a, b in zip(cy[dry].tolist(), cx[dry].tolist()):
                 where[(a, b)][lname] += w
             dry_m2[k] += w * dry.sum()
@@ -217,7 +232,8 @@ def inventory(H):
     for grp in sorted(set(g for g, _, _ in lots), key=lambda k: -sum(p + v for g, p, v in lots if g == k)):
         rows = [(p, v) for g, p, v in lots if g == grp]
         by_group[grp] = {"lots": len(rows), "paved_acres": ac(sum(p for p, _ in rows)), "vacant_acres": ac(sum(v for _, v in rows)),
-                         "room_for_people": sum(p + v for p, v in rows) * PEOPLE_M2}
+                         "room_for_people": sum(p + v for p, v in rows) * PEOPLE_M2, "assessed_land": lot_val[grp],
+                         "assessed_land_an_acre": lot_val[grp] / ac(sum(p + v for p, v in rows))}
     tables = {
         "mapped_parking_acres": ac(sum(p.area for p in park)), "mapped_parking_on_parcels_acres": ac(all_paved),
         "parking_left_out_acres": {k: ac(v) for k, v in sorted(out.items(), key=lambda kv: -kv[1])},
@@ -227,6 +243,9 @@ def inventory(H):
         "lots": {"count": len(lots), "acres": ac(size.sum()), "paved_acres": ac(L[:, 0].sum()), "vacant_acres": ac(L[:, 1].sum()),
                  "median_acres": ac(float(np.median(size))), "room_for_people": size.sum() * PEOPLE_M2,
                  "room_for_homes": size.sum() * PEOPLE_M2 / HOME_PEOPLE,
+                 "assessed_land": sum(lot_val.values()), "assessed_land_an_acre": sum(lot_val.values()) / ac(size.sum()),
+                 "assessed_land_a_home_of_room": sum(lot_val.values()) / (size.sum() * PEOPLE_M2 / HOME_PEOPLE),
+                 "assessed_land_on_taxable_parcels": lot_val_taxed,
                  "by_size": {name: {"lots": int(((ac(size) >= lo) & (ac(size) < hi)).sum()),
                                     "acres": ac(size[(ac(size) >= lo) & (ac(size) < hi)].sum())} for name, lo, hi in bands},
                  "by_who_holds_it": by_group},
@@ -235,7 +254,7 @@ def inventory(H):
     lg = np.full((ny, nx), -1)
     for (a, b), v in where.items():
         lg[a, b] = names.index(v.most_common(1)[0][0])
-    return grid, tables, dict(held), (names, lg)
+    return grid, tables, dict(held), (names, lg), (val, val_taxed, dict(held_val))
 
 
 def blocks(a):
@@ -259,12 +278,12 @@ def setup():
     H, _ = U.load_all()
     lab = U.city_grid(H)
     nf = lab == U.CITY_ORDER.index("Norfolk")
-    grid, tables, held, leagues = inventory(H)
-    return H, nf, grid, tables, held, leagues
+    grid, tables, held, leagues, values = inventory(H)
+    return H, nf, grid, tables, held, leagues, values
 
 
 def prep():
-    H, nf, grid, tables, _, _ = setup()
+    H, nf, grid, tables, _, _, _ = setup()
     f, X, Y = H["f"], H["X"], H["Y"]
     cap = grid * PEOPLE_M2
     capb = blocks(cap)
@@ -287,7 +306,7 @@ def prep():
 
 
 def score():
-    H, nf, grid, tables, held, (lnames, lgrid) = setup()
+    H, nf, grid, tables, held, (lnames, lgrid), (val, val_taxed, held_val) = setup()
     f, pop, c, J = H["f"], H["pop"], H["c"], H["J"]
     ny, nx = pop.shape
     D = json.load(open(os.path.join(RAW, "reach", "dest", "51710.json")))
@@ -453,7 +472,15 @@ def score():
             by_league = collections.Counter()
             for a, b in zip(*np.nonzero(new_g > 0)):
                 by_league[lnames[lgrid[a, b]] if lgrid[a, b] >= 0 else "(no civic league)"] += float(new_g[a, b])
-            return {"newcomers_by_civic_league_top_12": {k: v for k, v in by_league.most_common(12)},
+            used = res_cell_g(np.divide(moved, room, out=np.zeros(len(I)), where=room > 0)) * (capg > 0)   # share of each square's lot ground built on
+            m2 = float((grid * used).sum())
+            ground = {"acres": m2 / ACRE, "assessed_land": float((val * used).sum()),
+                      "assessed_land_an_acre": float((val * used).sum()) / (m2 / ACRE) if m2 else None,
+                      "assessed_land_a_home": float((val * used).sum()) / (float(moved.sum()) / HOME_PEOPLE) if moved.sum() else None,
+                      "on_taxable_parcels": float((val_taxed * used).sum()),
+                      "by_who_holds_it": {g: {"acres": float((held[g] * used).sum()) / ACRE, "assessed_land": float((held_val[g] * used).sum())}
+                                          for g in tables["lots"]["by_who_holds_it"]}}
+            return {"newcomers_by_civic_league_top_12": {k: v for k, v in by_league.most_common(12)}, "the_ground_the_homes_stand_on": ground,
                     "pass": passing / tot, "pass_off_the_base": passing_off / off_base, "moved": homes(float(moved.sum())),
                     "cells_in_play": int(S.sum()), "room_in_play": float(room[S].sum()),
                     "room_in_play_by_who_holds_it": {g: float((held[g] * inS * (capg > 0)).sum() * PEOPLE_M2) for g in tables["lots"]["by_who_holds_it"]},
