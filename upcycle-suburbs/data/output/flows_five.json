@@ -2532,6 +2532,8 @@
       "debt_when_the_move_is_done": 55587182759.15157,
       "land_held_covers_the_debt_from": 2063.65,
       "rent_kept_a_year_after": 2883641790.026747,
+      "paid_in_until_it_is_cleared": 129705317775.82188,
+      "of_which_interest": 66902069152.62527,
       "holds": {
        "25_years_after_it_is_cleared": 110120998873.9208,
        "in_2100": 60843174080.52873,
@@ -2561,6 +2563,8 @@
       "debt_when_the_move_is_done": 67838712892.510765,
       "land_held_covers_the_debt_from": 2093.63,
       "rent_kept_a_year_after": 2883641790.026747,
+      "paid_in_until_it_is_cleared": 221880927594.0269,
+      "of_which_interest": 159077678970.83026,
       "holds": {
        "25_years_after_it_is_cleared": 110120998873.92085,
        "in_2100": 0.0,
@@ -2646,6 +2650,8 @@
       "debt_when_the_move_is_done": 67838712892.510765,
       "land_held_covers_the_debt_from": 2093.63,
       "rent_kept_a_year_after": 2883641790.026747,
+      "paid_in_until_it_is_cleared": 221880927594.0269,
+      "of_which_interest": 159077678970.83026,
       "holds": {
        "25_years_after_it_is_cleared": 110120998873.92085,
        "in_2100": 0.0,
@@ -2675,6 +2681,8 @@
       "debt_when_the_move_is_done": 64782427209.64121,
       "land_held_covers_the_debt_from": 2079.02,
       "rent_kept_a_year_after": 3017629346.4951477,
+      "paid_in_until_it_is_cleared": 183527142255.269,
+      "of_which_interest": 120723893632.07239,
       "holds": {
        "25_years_after_it_is_cleared": 115237738271.306,
        "in_2100": 909620340.7870435,
@@ -2704,6 +2712,8 @@
       "debt_when_the_move_is_done": 61726141526.772224,
       "land_held_covers_the_debt_from": 2071.175,
       "rent_kept_a_year_after": 3151616902.9635477,
+      "paid_in_until_it_is_cleared": 162804609825.11102,
+      "of_which_interest": 100001361201.9144,
       "holds": {
        "25_years_after_it_is_cleared": 120354477668.69115,
        "in_2100": 34762568464.2745,
@@ -2733,6 +2743,8 @@
       "debt_when_the_move_is_done": 58509463558.887,
       "land_held_covers_the_debt_from": 2065.84,
       "rent_kept_a_year_after": 3292636056.7941113,
+      "paid_in_until_it_is_cleared": 148536945459.55313,
+      "of_which_interest": 85733696836.3565,
       "holds": {
        "25_years_after_it_is_cleared": 125739740891.70497,
        "in_2100": 68649435925.70722,
@@ -2741,7 +2753,160 @@
       }
      }
     },
-    "note": "'Holds' is rent kept after the debt is cleared, earning the public's real rate; the land is besides. A row that is never cleared has no peak: its debt grows without end unless households pay more than ground rent."
+    "note": "'Holds' is rent kept after the debt is cleared, earning the public's real rate; the land is besides. A row that is never cleared has no peak: its debt grows without end unless households pay more than ground rent.",
+    "a_household": {
+     "what": "A household on the trust's ground, a year, once the move is done (2054). Real 2022 dollars.",
+     "the_2084_share_of_ground_rent": 1.1526239740269544,
+     "average": {
+      "ground_rent": 6127.897151512219,
+      "the_market_takes": 8343.598806651295,
+      "the_trust_at_ground_rent": 6127.897151512219,
+      "keeps_at_ground_rent": 2215.7016551390757,
+      "the_trust_at_the_2084_share": 7063.161167204468,
+      "keeps_at_the_2084_share": 1280.437639446827,
+      "the_2084_share_costs_more_a_year": 935.2640156922487,
+      "over_a_30_year_stay": {
+       "the_market": 250307.96419953884,
+       "ground_rent": 183836.91454536657,
+       "the_2084_share": 211894.83501613402
+      }
+     },
+     "by_city": {
+      "Chesapeake": {
+       "ground_rent": 6626.717722512954,
+       "the_market_takes": 8842.41937765203,
+       "the_trust_at_ground_rent": 6626.717722512954,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 7638.11371607773,
+       "keeps_at_the_2084_share": 1204.3056615743003,
+       "the_2084_share_costs_more_a_year": 1011.3959935647754,
+       "over_a_30_year_stay": {
+        "the_market": 265272.5813295609,
+        "ground_rent": 198801.53167538863,
+        "the_2084_share": 229143.4114823319
+       },
+       "against_the_carried_table": 0.020893522899074535
+      },
+      "Hampton": {
+       "ground_rent": 3642.7326906046324,
+       "the_market_takes": 5858.434345743708,
+       "the_trust_at_ground_rent": 3642.7326906046324,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 4198.7010301626115,
+       "keeps_at_the_2084_share": 1659.7333155810966,
+       "the_2084_share_costs_more_a_year": 555.968339557979,
+       "over_a_30_year_stay": {
+        "the_market": 175753.03037231124,
+        "ground_rent": 109281.98071813898,
+        "the_2084_share": 125961.03090487834
+       },
+       "against_the_carried_table": -0.033389257027775954
+      },
+      "Newport News": {
+       "ground_rent": 2564.3632075276373,
+       "the_market_takes": 4780.064862666713,
+       "the_trust_at_ground_rent": 2564.3632075276373,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 2955.7465111090128,
+       "keeps_at_the_2084_share": 1824.3183515577002,
+       "the_2084_share_costs_more_a_year": 391.3833035813755,
+       "over_a_30_year_stay": {
+        "the_market": 143401.9458800014,
+        "ground_rent": 76930.89622582911,
+        "the_2084_share": 88672.39533327038
+       },
+       "against_the_carried_table": 0.005556428740842501
+      },
+      "Norfolk": {
+       "ground_rent": 4413.208576638965,
+       "the_market_takes": 6628.91023177804,
+       "the_trust_at_ground_rent": 4413.208576638965,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 5086.770007815442,
+       "keeps_at_the_2084_share": 1542.1402239625982,
+       "the_2084_share_costs_more_a_year": 673.5614311764776,
+       "over_a_30_year_stay": {
+        "the_market": 198867.3069533412,
+        "ground_rent": 132396.25729916894,
+        "the_2084_share": 152603.10023446326
+       },
+       "against_the_carried_table": -0.022338195959545004
+      },
+      "Portsmouth": {
+       "ground_rent": 3869.3868223851623,
+       "the_market_takes": 6085.0884775242375,
+       "the_trust_at_ground_rent": 3869.3868223851623,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 4459.948016265115,
+       "keeps_at_the_2084_share": 1625.1404612591232,
+       "the_2084_share_costs_more_a_year": 590.5611938799525,
+       "over_a_30_year_stay": {
+        "the_market": 182552.65432572714,
+        "ground_rent": 116081.60467155487,
+        "the_2084_share": 133798.44048795343
+       },
+       "against_the_carried_table": 0.005168721011732158
+      },
+      "Suffolk": {
+       "ground_rent": 4905.045813438246,
+       "the_market_takes": 7120.747468577321,
+       "the_trust_at_ground_rent": 4905.045813438246,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 5653.673398269466,
+       "keeps_at_the_2084_share": 1467.0740703078554,
+       "the_2084_share_costs_more_a_year": 748.6275848312201,
+       "over_a_30_year_stay": {
+        "the_market": 213622.42405731964,
+        "ground_rent": 147151.37440314738,
+        "the_2084_share": 169610.20194808397
+       },
+       "against_the_carried_table": -0.006101839365346695
+      },
+      "Virginia Beach": {
+       "ground_rent": 8504.69571962042,
+       "the_market_takes": 10720.397374759496,
+       "the_trust_at_ground_rent": 8504.69571962042,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 9802.716178238918,
+       "keeps_at_the_2084_share": 917.6811965205786,
+       "the_2084_share_costs_more_a_year": 1298.020458618497,
+       "over_a_30_year_stay": {
+        "the_market": 321611.9212427849,
+        "ground_rent": 255140.87158861262,
+        "the_2084_share": 294081.48534716753
+       },
+       "against_the_carried_table": 0.02453241943677087
+      }
+     },
+     "the_two_roads_at_the_aaa_price": {
+      "ground_rent": {
+       "cleared_in": 2115.82,
+       "paid_in_until_it_is_cleared": 221880927594.0269,
+       "of_which_interest": 159077678970.83026,
+       "interest_a_household_on_trust_ground": 363769.47290042817
+      },
+      "the_2084_share": {
+       "cleared_in": 2084.005,
+       "paid_in_until_it_is_cleared": 148536945459.55313,
+       "of_which_interest": 85733696836.3565,
+       "interest_a_household_on_trust_ground": 196050.77160878907
+      },
+      "a_household_from_2054_to_the_slow_roads_end": {
+       "years": 61.820000000000164,
+       "ground_rent_all_the_way": 378826.6019064864,
+       "the_2084_share_then_nothing": 211930.1508219708,
+       "the_2084_share_then_ground_rent_to_the_region": 406889.1986973324,
+       "of_which_to_the_region_not_bondholders": 194959.0478753616
+      }
+     },
+     "after_the_debt_is_cleared": {
+      "stop_charging_keeps_a_year": 8343.598806651295,
+      "of_which_ground_rent": 6127.897151512219,
+      "spend_it_a_household_on_trust_ground_a_year": 6594.142313228158,
+      "keep_it_25_years_a_household_on_trust_ground": 251818.2184628197
+     },
+     "note": "By city the ground rent is the year's once the move is done, so it reads a little off the carried table's, which averages over the years of the move ('against_the_carried_table')."
+    }
    }
   },
   "household_years_present_value": 7447998.144219891,

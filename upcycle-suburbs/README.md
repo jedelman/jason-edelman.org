@@ -3647,6 +3647,44 @@ new bus network costs to run ($472 million). What becomes of it is a choice the 
 - **Keep it.** Kept at the Treasury's real rate it is $110 billion 25 years after the debt is cleared: $61 billion by
   2100 if the bonds priced at the Treasury's rate, and $35 billion by 2126 at the Aaa price. The land is besides.
 
+**A household's numbers** (Jason, 12-12: "Show me the numbers comparison for a household!"; `rate.permanent_fund.a_household`).
+A household on the trust's ground, a year, once the move is done in 2054. Bonds at the Aaa price.
+
+| | Pays for its ground | Keeps of the $2,216 car saving | Until |
+|---|---|---|---|
+| Today (the model's premise) | $6,128 to a landowner, and $2,216 on the car | nothing: it is spent on the car | |
+| The market, after the move | $8,344 to a landowner | nothing: it is bid into the rent | for ever |
+| The trust, at ground rent | $6,128 | $2,216 | 2116 |
+| The trust, at 115% of ground rent | $7,063 | $1,280 | 2084 |
+
+- **The faster road costs a household $935 a year more and ends 32 years sooner.** Over a 30-year stay: $250,308 to
+  the market, $183,837 to the trust at ground rent, $211,895 at 115%.
+- **The difference is interest.** Until the debt is cleared the fund takes in $221.9 billion at ground rent, of which
+  $159.1 billion is interest. At 115% it takes in $148.5 billion, of which $85.7 billion is interest. The slower road
+  pays bondholders $73 billion more.
+- **For the same ground from 2054 to 2116:** $378,827 at ground rent all the way. At 115% and then nothing, $211,930.
+  At 115% and then ground rent to the region, $406,889, of which $194,959 goes to the region and not to bondholders.
+- **Once the debt is cleared:** stop charging, and the household keeps $8,344 a year against the market ($6,128 of it
+  ground rent). Spend it, and the region has $6,594 a year for each household on trust ground (the shops' rent is in
+  it). Keep it, and after 25 years the fund holds $251,818 for each.
+
+By city, a year, once the move is done:
+
+| | The market takes | The trust, at ground rent | The trust, at 115% | Kept at ground rent / at 115% |
+|---|---|---|---|---|
+| Virginia Beach | $10,720 | $8,505 | $9,803 | $2,216 / $918 |
+| Chesapeake | $8,842 | $6,627 | $7,638 | $2,216 / $1,204 |
+| Suffolk (a guess) | $7,121 | $4,905 | $5,654 | $2,216 / $1,467 |
+| Norfolk | $6,629 | $4,413 | $5,087 | $2,216 / $1,542 |
+| Portsmouth | $6,085 | $3,869 | $4,460 | $2,216 / $1,625 |
+| Hampton (a guess) | $5,858 | $3,643 | $4,199 | $2,216 / $1,660 |
+| Newport News | $4,780 | $2,564 | $2,956 | $2,216 / $1,824 |
+
+These are the year's figures once the move is done, so they sit within 3.3% of the carried table's above, which
+averages over the years of the move (Virginia Beach $8,505 here, $8,301 there before its 0.9985). The car saving is one
+figure for the region; a household that drops no car keeps none of it and pays the same ground rent. "Today" is the
+premise, not a measurement: the ground rent a household pays moves with it.
+
 **Land-fed permanent funds, read at source.** A † marks a quote re-read by us at the linked source.
 
 - **Virginia has one in its constitution.** "The General Assembly shall set apart as a permanent and perpetual school

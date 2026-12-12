@@ -1079,6 +1079,8 @@ def main():
                             "debt_when_the_move_is_done": float(D[at(START + T)]),
                             "land_held_covers_the_debt_from": float(START + te[worth[0]]) if len(worth) else None,
                             "rent_kept_a_year_after": inc_ss,
+                            "paid_in_until_it_is_cleared": float(inc[:c + 1].sum() * dtp),
+                            "of_which_interest": float(inc[:c + 1].sum() * dtp - (L0 + swap_p.sum() * dtp)),
                             "holds": {"25_years_after_it_is_cleared": float(held(tc + 25)),
                                       "in_2100": float(held(2100 - START)), "in_2126": float(held(2126 - START)),
                                       "at_a_real_return_of": keep}})
@@ -1119,6 +1121,49 @@ def main():
             "note": "'Holds' is rent kept after the debt is cleared, earning the public's real rate; the land is"
                     " besides. A row that is never cleared has no peak: its debt grows without end unless households"
                     " pay more than ground rent.",
+        }
+        # A household's numbers, a year, once the move is done (Jason, 12-12: "Show me the numbers comparison for a
+        # household!"). The market takes the ground rent and the car saving bid into it; the trust takes ground rent,
+        # or the share of it that clears the debt by 2084 at the Aaa price, and the household keeps the rest.
+        PF = rate_r["permanent_fund"]
+        k84 = k_2084(aaa)
+        slow, fast = PF["at_the_aaa_rate_if_households_pay"]["1.00"], path(aaa, k84)
+        def hh_row(g):
+            return {"ground_rent": g, "the_market_takes": g + car_saving,
+                    "the_trust_at_ground_rent": g, "keeps_at_ground_rent": car_saving,
+                    "the_trust_at_the_2084_share": k84 * g, "keeps_at_the_2084_share": car_saving - (k84 - 1) * g,
+                    "the_2084_share_costs_more_a_year": (k84 - 1) * g,
+                    "over_a_30_year_stay": {"the_market": 30 * (g + car_saving), "ground_rent": 30 * g,
+                                            "the_2084_share": 30 * k84 * g}}
+        by_hh = {}
+        for c in reg:
+            hh_c = on_trust_after_r * reg[c]["frame_households"] / hh_frame_all
+            g_c = ((city_land_r[c] - com_new_c[c]) + (gb_land_r[c] - farm_r[c])) * y / hh_c
+            by_hh[c] = {**hh_row(g_c), "against_the_carried_table": g_c / rate_r["by_city"][c]["ground_rent_a_household_a_year"] - 1}
+        g_all = res_ss / on_trust_after_r
+        span = slow["cleared_in"] - PF["the_move_is_done"]              # the move done to the slow road's last year
+        fast_yrs = fast["cleared_in"] - PF["the_move_is_done"]
+        PF["a_household"] = {
+            "what": "A household on the trust's ground, a year, once the move is done (2054). Real 2022 dollars.",
+            "the_2084_share_of_ground_rent": k84, "average": hh_row(g_all), "by_city": by_hh,
+            "the_two_roads_at_the_aaa_price": {
+                "ground_rent": {"cleared_in": slow["cleared_in"], "paid_in_until_it_is_cleared": slow["paid_in_until_it_is_cleared"],
+                                "of_which_interest": slow["of_which_interest"],
+                                "interest_a_household_on_trust_ground": slow["of_which_interest"] / on_trust_after_r},
+                "the_2084_share": {"cleared_in": fast["cleared_in"], "paid_in_until_it_is_cleared": fast["paid_in_until_it_is_cleared"],
+                                   "of_which_interest": fast["of_which_interest"],
+                                   "interest_a_household_on_trust_ground": fast["of_which_interest"] / on_trust_after_r},
+                "a_household_from_2054_to_the_slow_roads_end": {
+                    "years": span, "ground_rent_all_the_way": span * g_all,
+                    "the_2084_share_then_nothing": fast_yrs * k84 * g_all,
+                    "the_2084_share_then_ground_rent_to_the_region": fast_yrs * k84 * g_all + (span - fast_yrs) * g_all,
+                    "of_which_to_the_region_not_bondholders": (span - fast_yrs) * g_all}},
+            "after_the_debt_is_cleared": {
+                "stop_charging_keeps_a_year": g_all + car_saving, "of_which_ground_rent": g_all,
+                "spend_it_a_household_on_trust_ground_a_year": rent_ss / on_trust_after_r,
+                "keep_it_25_years_a_household_on_trust_ground": slow["holds"]["25_years_after_it_is_cleared"] / on_trust_after_r},
+            "note": "By city the ground rent is the year's once the move is done, so it reads a little off the carried"
+                    " table's, which averages over the years of the move ('against_the_carried_table').",
         }
     # Who the fund pays: the part of its spending that would go to company owners (Jason, 12-11: "the opportunity for
     # investors is to move from landlords to bondholders"). Owner types are known for four cities. The share on ground
