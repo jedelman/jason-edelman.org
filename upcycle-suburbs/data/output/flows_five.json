@@ -2490,6 +2490,258 @@
     "households_pay_the_markets_ground_rent_at": 0.03186691395638987,
     "households_pay_all_the_market_would_take_at": 0.047312207238489126,
     "note": "Real rates: each yield averaged over the same 60 trading days as the public's rate, less the inflation the market expects (30-year Treasuries less the inflation-protected ones). 'Worth' is what a dollar of a bond paying the public's rate would sell for if buyers asked the row's rate."
+   },
+   "permanent_fund": {
+    "what": "The fund if households pay the market's ground rent on the trust's residential ground (no more), commercial ground pays the market's rent, the bonds cost what the bond market asks, and the rent goes on after the debt is cleared. Real 2022 dollars; ground rent held level.",
+    "starts": 2026.5,
+    "the_move_is_done": 2054.0,
+    "spends": {
+     "land_at_the_start": 4297750114.435667,
+     "swaps_over_the_term": 58505498508.76095,
+     "total": 62803248623.19662
+    },
+    "ground_rent_a_year": {
+     "at_the_start": 288535396.3362117,
+     "after_the_move": 2883641790.026747,
+     "of_which_commercial": 203890660.65874305,
+     "from_households": 2679751129.3680043,
+     "a_household_on_trust_ground": 6127.897151512219,
+     "moved_in_with_the_people": 2595106393.6905355
+    },
+    "land_the_trust_holds_after_the_move": 42987149541.29797,
+    "priced_against": {
+     "the public's rate (30-year inflation-protected Treasuries)": {
+      "real_rate": 0.031796666666666674,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 46894563379.353424,
+       "2050": 57778146824.54777,
+       "2060": 48208796169.92775,
+       "2070": 32306763477.71711,
+       "2084": 0.0,
+       "2100": 0.0,
+       "2126": 0.0
+      },
+      "cleared_in": 2083.855,
+      "years_to_clear": 57.355,
+      "peak_debt": 57779966914.68008,
+      "peak_year": 2049.88,
+      "interest_a_year_at_the_peak": 1837210347.9971113,
+      "rent_over_interest_at_the_peak": 1.3578066239791482,
+      "rent_over_interest_when_the_move_is_done": 1.6314923914015205,
+      "debt_when_the_move_is_done": 55587182759.15157,
+      "land_held_covers_the_debt_from": 2063.65,
+      "rent_kept_a_year_after": 2883641790.026747,
+      "holds": {
+       "25_years_after_it_is_cleared": 110120998873.9208,
+       "in_2100": 60843174080.52873,
+       "in_2126": 255683665059.9737,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "Aaa corporate bonds": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 50021817690.762726,
+       "2050": 66838742040.49566,
+       "2060": 66047550353.52115,
+       "2070": 61966192745.624596,
+       "2084": 52832236271.74794,
+       "2100": 34138586752.888603,
+       "2126": 0.0
+      },
+      "cleared_in": 2115.82,
+      "years_to_clear": 89.32,
+      "peak_debt": 67949673428.36122,
+      "peak_year": 2053.06,
+      "interest_a_year_at_the_peak": 2622630895.4233155,
+      "rent_over_interest_at_the_peak": 1.0656064240356813,
+      "rent_over_interest_when_the_move_is_done": 1.1013209788419513,
+      "debt_when_the_move_is_done": 67838712892.510765,
+      "land_held_covers_the_debt_from": 2093.63,
+      "rent_kept_a_year_after": 2883641790.026747,
+      "holds": {
+       "25_years_after_it_is_cleared": 110120998873.92085,
+       "in_2100": 0.0,
+       "in_2126": 34663452179.53709,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "Baa corporate bonds": {
+      "real_rate": 0.04320499999999999,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 52276142912.50516,
+       "2050": 73731306759.19588,
+       "2060": 80544131734.84485,
+       "2070": 88002299832.64285,
+       "2084": 105668877687.63007,
+       "2100": 144449286300.82333,
+       "2126": 305695324883.0903
+      },
+      "cleared_in": null,
+      "years_to_clear": null
+     },
+     "a 30-year mortgage": {
+      "real_rate": 0.04954807692307692,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 55570058562.9391,
+       "2050": 84342001034.45364,
+       "2060": 104315379639.11783,
+       "2070": 133889307686.73334,
+       "2084": 209659383123.39658,
+       "2100": 392851880188.2073,
+       "2126": 1271796187735.2163
+      },
+      "cleared_in": null,
+      "years_to_clear": null
+     },
+     "what a landlord nets": {
+      "real_rate": 0.06708148413647241,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 65961657908.34577,
+       "2050": 121958329345.73509,
+       "2060": 201177136018.14255,
+       "2070": 352379928406.53,
+       "2084": 834346668936.75,
+       "2100": 2357735191358.8936,
+       "2126": 13285329267713.045
+      },
+      "cleared_in": null,
+      "years_to_clear": null
+     }
+    },
+    "the_venture_returns_for_ever": {
+     "on_ground_rent": 0.04038135870178011,
+     "if_households_paid_all_the_market_would_take": 0.05247949756113306,
+     "if_ground_rent_rose_half_a_point_a_year": 0.04664176324046297,
+     "if_ground_rent_rose_a_point_a_year": 0.05288728925548111,
+     "note": "The real rate at which rent for ever just repays the land and the swaps. Bonds cheaper than this, the debt is cleared in the end; dearer, the interest outruns the rent."
+    },
+    "ground_rent_clears_the_debt_by_2084_at_or_below": 0.03186691272769568,
+    "at_the_aaa_rate_if_households_pay": {
+     "share_of_ground_rent_that_clears_it_by_2084": 1.1526239740269544,
+     "1.00": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 50021817690.762726,
+       "2050": 66838742040.49566,
+       "2060": 66047550353.52115,
+       "2070": 61966192745.624596,
+       "2084": 52832236271.74794,
+       "2100": 34138586752.888603,
+       "2126": 0.0
+      },
+      "cleared_in": 2115.82,
+      "years_to_clear": 89.32,
+      "peak_debt": 67949673428.36122,
+      "peak_year": 2053.06,
+      "interest_a_year_at_the_peak": 2622630895.4233155,
+      "rent_over_interest_at_the_peak": 1.0656064240356813,
+      "rent_over_interest_when_the_move_is_done": 1.1013209788419513,
+      "debt_when_the_move_is_done": 67838712892.510765,
+      "land_held_covers_the_debt_from": 2093.63,
+      "rent_kept_a_year_after": 2883641790.026747,
+      "holds": {
+       "25_years_after_it_is_cleared": 110120998873.92085,
+       "in_2100": 0.0,
+       "in_2126": 34663452179.53709,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "1.05": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.05,
+      "debt_by_year": {
+       "2040": 49324640284.03023,
+       "2050": 64682584354.76818,
+       "2060": 61290193104.1581,
+       "2070": 53332759914.979324,
+       "2084": 35524262013.90982,
+       "2100": 0.0,
+       "2126": 0.0
+      },
+      "cleared_in": 2099.7,
+      "years_to_clear": 73.2,
+      "peak_debt": 65235258099.76874,
+      "peak_year": 2052.125,
+      "interest_a_year_at_the_peak": 2517863511.790741,
+      "rent_over_interest_at_the_peak": 1.124806651561985,
+      "rent_over_interest_when_the_move_is_done": 1.2068655197947662,
+      "debt_when_the_move_is_done": 64782427209.64121,
+      "land_held_covers_the_debt_from": 2079.02,
+      "rent_kept_a_year_after": 3017629346.4951477,
+      "holds": {
+       "25_years_after_it_is_cleared": 115237738271.306,
+       "in_2100": 909620340.7870435,
+       "in_2126": 124106112539.33603,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "1.10": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.1,
+      "debt_by_year": {
+       "2040": 48627462877.29777,
+       "2050": 62526426669.04108,
+       "2060": 56532835854.79559,
+       "2070": 44699327084.335075,
+       "2084": 18216287756.073406,
+       "2100": 0.0,
+       "2126": 0.0
+      },
+      "cleared_in": 2090.545,
+      "years_to_clear": 64.045,
+      "peak_debt": 62724907405.41249,
+      "peak_year": 2051.255,
+      "interest_a_year_at_the_peak": 2420972342.8242373,
+      "rent_over_interest_at_the_peak": 1.1846243128244442,
+      "rent_over_interest_when_the_move_is_done": 1.3228618486429524,
+      "debt_when_the_move_is_done": 61726141526.772224,
+      "land_held_covers_the_debt_from": 2071.175,
+      "rent_kept_a_year_after": 3151616902.9635477,
+      "holds": {
+       "25_years_after_it_is_cleared": 120354477668.69115,
+       "in_2100": 34762568464.2745,
+       "in_2126": 206905158767.62576,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "1.15": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.1526239740269544,
+      "debt_by_year": {
+       "2040": 47893697962.416664,
+       "2050": 60257114948.006615,
+       "2060": 51525814968.24746,
+       "2070": 35612816183.46888,
+       "2084": 0.0007019778948922722,
+       "2100": 0.0,
+       "2126": 0.0
+      },
+      "cleared_in": 2084.005,
+      "years_to_clear": 57.504999999999995,
+      "peak_debt": 60277967107.606735,
+      "peak_year": 2050.4,
+      "interest_a_year_at_the_peak": 2326528603.7965946,
+      "rent_over_interest_at_the_peak": 1.2481537060383066,
+      "rent_over_interest_when_the_move_is_done": 1.458034546374026,
+      "debt_when_the_move_is_done": 58509463558.887,
+      "land_held_covers_the_debt_from": 2065.84,
+      "rent_kept_a_year_after": 3292636056.7941113,
+      "holds": {
+       "25_years_after_it_is_cleared": 125739740891.70497,
+       "in_2100": 68649435925.70722,
+       "in_2126": 290066081369.58295,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     }
+    },
+    "note": "'Holds' is rent kept after the debt is cleared, earning the public's real rate; the land is besides. A row that is never cleared has no peak: its debt grows without end unless households pay more than ground rent."
    }
   },
   "household_years_present_value": 7447998.144219891,

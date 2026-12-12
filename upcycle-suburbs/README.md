@@ -3562,11 +3562,159 @@ and none of it is in the model.
 - Not modelled: tax-exempt bonds, which usually pay less than taxable ones; a state or federal guarantee, which
   would bring the rate toward the public's; a fund where only the swapped owners' bonds are priced at the market;
   and whether a company's swap is paid in bonds at all.
+- What happens on ground rent alone, with the date left free and the rent going on after the debt is cleared, is in
+  "The fund as a permanent fund", below.
 
     python3 scripts/fetch_flows.py fred_bonds
     LAYOUT=five python3 scripts/unsprawl_flows.py
     python3 scripts/unsprawl_power.py && python3 reach/rail_cost.py && python3 scripts/veto.py
 
+
+## The fund as a permanent fund: ground rent after the bonds (2026-12-12, no page yet, `data/scripts/unsprawl_flows.py`)
+
+Jason, 12-12, on pricing the bonds against the market: "Yep, I wanted to price against the bond markets. HOWEVER.
+Ground rent would allow the fund to self-capitalize over time. If this is something like a SWF we could grow it with
+strategic management, similar to how union pension funds used to carry local weight before the S&L crash".
+
+The section above fixed the date (the last bond repaid about 2084) and let the charge move: at the Aaa price households
+paid 115% of the market's ground rent. This one fixes the charge and lets the date move. Households pay the market's
+ground rent on the trust's residential ground and no more, commercial ground pays the market's rent, the bonds cost what
+the bond market asks, and the rent goes on after the debt is cleared. The debt is followed year by year from mid-2026:
+interest at the bond's real rate, plus the swaps as they are paid, less the rent as it comes in. Five-floor layout,
+real 2022 dollars, `rate.permanent_fund` in `data/output/flows_five.json`. The run first reproduces the known fund
+(the same $48.84 billion of uses and the same rent to 2084 at the Treasury's rate) before anything is read off.
+
+**What goes out and what comes in.**
+
+- The fund spends $62.8 billion over 27.5 years: $4.3 billion for the new city's land at the start and $58.5 billion in
+  swaps for homes on ground given back (their sum before discounting; $48.84 billion in present value).
+- Ground rent is $289 million a year at the start and $2.88 billion a year once the move is done in 2054: $2.68 billion
+  from households ($6,128 a household on trust ground) and $204 million from commercial ground.
+- $2.60 billion of that $2.88 billion is ground rent that moves in with the people. This is the model's premise, not a
+  finding: households pay for ground in the new city what the market takes for the ground they leave, at the landlord's
+  net yield of 6.71% of land value.
+
+**What the venture returns.** On ground rent alone, held level for ever, the rent just repays the land and the swaps at
+a real rate of **4.04%** a year (about 6.3% before inflation, at the 2.23% the market expects). Bonds cheaper than that,
+the debt is cleared in the end. Dearer, the interest outruns the rent and the debt grows without end.
+
+| Bonds priced against | Real rate | Debt at its peak | Rent over interest then | Owed in 2084 | Cleared |
+|---|---|---|---|---|---|
+| The Treasury's rate | 3.18% | $57.8 billion in 2050 | 1.36 | nothing | 2084 |
+| Aaa corporate bonds | 3.86% | $68.0 billion in 2053 | 1.07 | $52.8 billion | 2116 |
+| Baa corporate bonds | 4.32% | none: it keeps growing | under 1 | $105.7 billion | never |
+| A 30-year mortgage | 4.95% | none | under 1 | $209.7 billion | never |
+| What a landlord nets | 6.71% | none | under 1 | $834 billion | never |
+
+- **So ground rent does capitalize the fund, late and on a thin margin.** At the Aaa price the venture's 4.04% sits 0.18
+  of a point above the bonds' 3.86%. The debt peaks above what the fund spent, the rent covers the interest 1.07 times
+  at the peak, and the bonds issued to 2054 fall due by 2084 with $52.8 billion still owed, so the fund would have to
+  borrow again to repay them. It is clear in 2116, ninety years on. At the Baa price it is never clear.
+- **Before the debt is cleared there is nothing to manage but the debt.** Every dollar of rent that does not go to
+  interest retires bonds, which earns the fund the bond's own rate with no risk. A portfolio held beside the debt would
+  be a bet with borrowed money. (Our reading.)
+- **The land covers the debt long before the rent clears it.** The trust's ground after the move is worth $43.0 billion
+  at today's values. That exceeds the debt from 2064 at the Treasury's rate and from 2094 at the Aaa price.
+
+**Three dials, at the Aaa price.**
+
+| Households pay, of the market's ground rent | Cleared | Rent over interest at the peak |
+|---|---|---|
+| 100% | 2116 | 1.07 |
+| 105% | 2100 | 1.12 |
+| 110% | 2091 | 1.18 |
+| 115% (the rate carried above) | 2084 | 1.25 |
+
+- **The charge.** Each 5% of ground rent is about $300 a household a year out of the $2,216 car saving. The first 5%
+  brings the date in by 16 years, the second by 9, the third by 7. If households paid all the market would take, the
+  venture would return 5.25%.
+- **The rent's own growth.** The model holds ground rent level. If it rose half a point a year faster than prices the
+  venture would return 4.66%; at a point, 5.29%. This is the assumption the result leans on most, and we have no
+  measured figure for it here.
+- **The bonds' price.** Each tenth of a point matters at this margin. Whether the fund's bonds could be tax-exempt, as
+  the sanitation district's are, and who stands behind them, is not settled, and we have no current series for long
+  tax-exempt yields, so that case is not in the table. A rent that covers interest 1.07 times is thin for a bond
+  secured on rent alone (our reading; we have not read a rating agency's criteria).
+
+**After the debt is cleared.** The rent is $2.88 billion a year, for as long as the trust holds the ground. For scale:
+it is more than the seven cities collect in real estate tax ($1.81 billion in the model's year) and six times what the
+new bus network costs to run ($472 million). What becomes of it is a choice the model does not make:
+
+- **Stop charging.** Every household on trust ground keeps $6,128 a year. Canberra did this in 1970 ("Land as a
+  utility", above). Our reading: a rent no longer charged becomes part of what a lease sells for, so the gain goes to
+  whoever holds a lease that day and the next household pays it in the price.
+- **Spend it each year**, on what the region decides.
+- **Keep it.** Kept at the Treasury's real rate it is $110 billion 25 years after the debt is cleared: $61 billion by
+  2100 if the bonds priced at the Treasury's rate, and $35 billion by 2126 at the Aaa price. The land is besides.
+
+**Land-fed permanent funds, read at source.** A † marks a quote re-read by us at the linked source.
+
+- **Virginia has one in its constitution.** "The General Assembly shall set apart as a permanent and perpetual school
+  fund the present Literary Fund; the proceeds of all public lands donated by Congress for free public school purposes,
+  of all escheated property, of all waste and unappropriated lands"† and more
+  ([Article VIII, Section 8](https://law.lis.virginia.gov/constitution/article8/section8/)). The same section shows how
+  such a fund stops growing: "so long as the principal of the Fund totals as much as eighty million dollars, the General
+  Assembly may set aside all or any part of additional moneys received into its principal for public school purposes,
+  including the teachers retirement fund."† And how it may borrow: "against assets of the Literary Fund as collateral,
+  such borrowing not to involve the full faith and credit of the Commonwealth."†
+- **New Mexico's is the large one**: the Land Grant Permanent Fund stood at $38.0 billion at the end of 2025† ([Legislative
+  Finance Committee, quarterly investment report](https://www.nmlegis.gov/Entity/LFC/Documents/Agency_Report_Cards/LFC%20Quarterly%20Investment%20Report%20-%20pd%20end%20December%2031,%202025.pdf)).
+  Its rule is to save what runs out and spend what renews: "Revenues from nonrenewable use of the trust lands, such as
+  the royalties from oil and natural gas extraction and income from other activities that deplete the resource, are
+  deposited into the land grant permanent fund"†, while "Revenue from renewable resource uses, such as grazing,
+  commercial leases, and bonuses paid to acquire oil and gas leases, are distributed"† to the beneficiaries ([Finance
+  Facts: State Trust Land](https://www.nmlegis.gov/Entity/LFC/Documents/Finance_Facts/finance%20facts%20state%20trust%20land.pdf)).
+- **What that means here (our reading).** Ground rent renews. By New Mexico's rule it would be spent each year, and the
+  land itself is the endowment. The reasons to keep some anyway are the ones Jason gives, and one more: part of this
+  ground can be lost to the sea, which makes it a resource that runs out.
+
+**Jason's comparison, checked at source.**
+
+- **Union pension money did build at home.** "In 1964, then AFL-CIO President George Meany started a pension investment
+  program that put money into the construction of affordable housing in America's inner cities"† ([Christian Science
+  Monitor, 9 April 1993](https://www.csmonitor.com/1993/0409/09083.html), which gives the federation's own count of
+  20,000 jobs and 30,000 housing units over 30 years). Its successor still makes the local benefit a condition of the
+  loan, not a discount on it: "union labor is required for all on-site construction work"† ([AFL-CIO Housing Investment
+  Trust](https://www.aflcio-hit.com/?p=13)).
+- **Public funds did too, on a small share of their money.** By 1992, 50 of 119 large public plans answering a survey
+  "had invested a total of $19.8 billion (or 2.4 percent of all respondents' assets)"† in such investments
+  ([GAO/PEMD-95-13, 1995](https://www.govinfo.gov/content/pkg/GAOREPORTS-PEMD-95-13/html/GAOREPORTS-PEMD-95-13.htm)).
+- **The savings-and-loan crash did burn a fund that lent at home.** Kansas's public employees' fund had, by 1991,
+  "losses of about $122 million" on private placements, "including a fiscal year 1991 loss of about $65 million invested
+  in a savings and loan"† (GAO, the same report; the state's auditors name it as Home Savings Association†,
+  [Legislative Post Audit, December 1991](https://www.kslpa.gov/wp-content/uploads/2019/08/r-92-40.pdf)). The thrifts were
+  themselves the local lenders: "Over the 1986–1995 period, 1,043 thrifts with total assets of over $500 billion
+  failed"† ([Curry and Shibut, FDIC Banking Review, 2000](https://www.fdic.gov/analysis/archived-research/banking-review/br2000v13n2.pdf)).
+- **What we could not confirm** is that the crash is what ended union funds' local investing. The one union fund we read
+  about lost control of its investments earlier and for another reason: the Labor Department's investigation of the
+  Teamsters' Central States fund "narrowly focused on the Fund's real estate and collateral loans"†, and "Even after
+  appointing independent investment managers, the Fund's trustees tried to reassert control"† ([GAO HRD-82-13, 1982, as
+  summarized here](https://gao.justia.com/department-of-justice/1982/4/investigation-to-reform-teamsters-central-states-pension-fund-found-inadequate-hrd-82-13)).
+  We did not read the 1974 pension law's prudence rule for this, or a history that weighs the causes.
+- **What the cases have in common (our reading).** The losses came from one fund putting a great deal into one borrower
+  at home, or lending to its own trustees' circle. The fund that lasted bought insured, market-rate paper and attached
+  its condition to the work. For the trust that points to local weight through what it buys, whom it hires and whose
+  bonds it retires, and to rules on concentration and self-dealing written before there is a balance to invest.
+
+**Where the local weight is already (our reading).** The fund pays $58.5 billion to the region's owners over 27.5 years,
+about $2.1 billion a year, before it has a dollar to invest. And if a swap is paid in the fund's own bonds ("Smaller
+shops, and landlords into bondholders", above), the interest, $2.6 billion a year at the peak at the Aaa price, is paid
+to people here. Who holds the bonds decides whether the interest leaves the region.
+
+**Limits.**
+
+- Ground rent is the model's 6.71% of today's land values, held level, and collected in full every year for ever. No
+  vacancy, no arrears, no running cost for the trust, no land lost to the sea after the move.
+- The Aaa case is a price, not a rating. Nothing here says the fund's bonds would earn it.
+- Hampton's and Suffolk's values are estimates, and no commercial rent is counted for them.
+- "Holds" is rent kept at the Treasury's real rate (3.18%). A fund that took more risk could earn more or lose.
+- No building cost is in the fund. The trust buys ground and swaps homes; it does not build.
+- Not read: Alaska's permanent fund (its state site did not answer), Texas's school fund, and Singapore's and Hong
+  Kong's treatment of land proceeds as reserves.
+
+Run: `LAYOUT=five python3 scripts/unsprawl_flows.py` (from `data/`). It adds `climate_fund_region.rate.permanent_fund`
+to `data/output/flows_five.json` and changes no other value. The four-floor `flows.json` and every served file are
+unchanged.
 
 ## Data
 

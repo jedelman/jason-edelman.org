@@ -1029,6 +1029,97 @@ def main():
             "note": "Real rates: each yield averaged over the same 60 trading days as the public's rate, less the"
                     " inflation the market expects (30-year Treasuries less the inflation-protected ones). 'Worth' is"
                     " what a dollar of a bond paying the public's rate would sell for if buyers asked the row's rate."}
+    # The fund as a permanent fund (Jason, 12-12: "Ground rent would allow the fund to self-capitalize over time. If this
+    # is something like a SWF we could grow it with strategic management"). Households pay the market's ground rent on
+    # the trust's residential ground and no more, commercial ground pays the market's rent, and the bonds cost what the
+    # bond market asks. What moves is the date the debt is cleared; the rent goes on after it. The debt is followed
+    # year by year: D' = r D + swaps - rent, from the land bought at the start.
+    if rate_r:
+        L0 = sum(city_land_r.values())
+        gbv, frm, gbl = sum(gb_value_r.values()), sum(farm_r.values()), sum(gb_land_r.values())
+        YEARS, NP = 400.0, 80000
+        tp = (np.arange(NP) + 0.5) * YEARS / NP
+        dtp = YEARS / NP
+        te = tp + dtp / 2                                               # cell ends
+        ramp_p = np.minimum(tp / T, 1.0)
+        res_p = ((L0 - com_new_r) + (gbl - frm) * ramp_p) * y           # the market's ground rent, residential ground
+        com_p = (com_new_r + com_gb_r * ramp_p) * y                     # and commercial ground
+        car_p = car_saving * (on_trust_today_r + (on_trust_after_r - on_trust_today_r) * ramp_p)
+        swap_p = np.where(tp < T, ((gbv - frm) * (1 - tp / T) + frm) / T, 0.0)
+        START = 2084 - H                                                # the model's last bond is repaid about 2084
+        def pv(x, r, upto=None):
+            m = tp < upto if upto else slice(None)
+            return float((x[m] * np.exp(-r * tp[m])).sum() * dtp)
+        # the known fund first: the same uses and the same rent to 2084 at the public's rate, before anything is read off
+        assert abs((L0 + pv(swap_p, d_real)) / need_r - 1) < 1e-4
+        assert abs(pv(res_p, d_real, H) / base["res"] - 1) < 1e-4 and abs(pv(com_p, d_real, H) / base["com"] - 1) < 1e-4
+        rent_ss, res_ss, com_ss = float(res_p[-1] + com_p[-1]), float(res_p[-1]), float(com_p[-1])
+        land_p = (res_p + com_p) / y                                    # the land the trust holds, at today's values
+        MARKS = (2040, 2050, 2060, 2070, 2084, 2100, 2126)
+        def path(r, k=1.0, keep=d_real):
+            """Debt at rate r, households paying k times ground rent, until it is cleared; after that the rent is kept
+            and the balance earns `keep`."""
+            inc = k * res_p + com_p
+            D = np.exp(r * te) * (L0 + np.cumsum((swap_p - inc) * np.exp(-r * tp)) * dtp)
+            hit = np.nonzero(D <= 0)[0]
+            at = lambda yr: int(np.searchsorted(te, yr - START))
+            out = {"real_rate": r, "households_pay_of_ground_rent": k,
+                   "debt_by_year": {str(m): float(max(D[at(m)], 0.0)) for m in MARKS},
+                   "cleared_in": None, "years_to_clear": None}
+            if len(hit):
+                c = int(hit[0]); tc = float(te[c]); peak = int(np.argmax(D[:c + 1]))
+                inc_ss = k * res_ss + com_ss
+                held = lambda t: inc_ss * (np.exp(keep * (t - tc)) - 1) / keep if t > tc else 0.0
+                worth = np.nonzero(land_p[:c + 1] >= D[:c + 1])[0]
+                out.update({"cleared_in": START + tc, "years_to_clear": tc,
+                            "peak_debt": float(D[peak]), "peak_year": float(START + te[peak]),
+                            "interest_a_year_at_the_peak": float(D[peak] * r),
+                            "rent_over_interest_at_the_peak": float(inc[peak] / (D[peak] * r)),
+                            "rent_over_interest_when_the_move_is_done": float(inc_ss / (D[at(START + T)] * r)),
+                            "debt_when_the_move_is_done": float(D[at(START + T)]),
+                            "land_held_covers_the_debt_from": float(START + te[worth[0]]) if len(worth) else None,
+                            "rent_kept_a_year_after": inc_ss,
+                            "holds": {"25_years_after_it_is_cleared": float(held(tc + 25)),
+                                      "in_2100": float(held(2100 - START)), "in_2126": float(held(2126 - START)),
+                                      "at_a_real_return_of": keep}})
+            return out
+        # what the venture returns for ever: the rate at which rent for ever just repays the uses
+        npv = lambda r, k=1.0, g=0.0, take=False: (pv((k * res_p + com_p + (car_p if take else 0.0)) * np.exp(g * tp), r)
+                                                   - L0 - pv(swap_p, r))
+        r_star = solve(lambda r: -npv(r))
+        by_2084 = solve(lambda r: (L0 + pv(swap_p, r)) - pv(res_p + com_p, r, H))
+        aaa = real("DAAA")
+        k_2084 = lambda r: (L0 + pv(swap_p, r) - pv(com_p, r, H)) / pv(res_p, r, H)
+        rate_r["permanent_fund"] = {
+            "what": "The fund if households pay the market's ground rent on the trust's residential ground (no more),"
+                    " commercial ground pays the market's rent, the bonds cost what the bond market asks, and the rent"
+                    " goes on after the debt is cleared. Real 2022 dollars; ground rent held level.",
+            "starts": float(START), "the_move_is_done": float(START + T),
+            "spends": {"land_at_the_start": L0, "swaps_over_the_term": float(swap_p.sum() * dtp),
+                       "total": L0 + float(swap_p.sum() * dtp)},
+            "ground_rent_a_year": {"at_the_start": float(res_p[0] + com_p[0]), "after_the_move": rent_ss,
+                                   "of_which_commercial": com_ss, "from_households": res_ss,
+                                   "a_household_on_trust_ground": res_ss / on_trust_after_r,
+                                   "moved_in_with_the_people": float(rent_ss - (res_p[0] + com_p[0]))},
+            "land_the_trust_holds_after_the_move": rent_ss / y,
+            "priced_against": {"the public's rate (30-year inflation-protected Treasuries)": path(d_real),
+                               "Aaa corporate bonds": path(aaa), "Baa corporate bonds": path(real("DBAA")),
+                               "a 30-year mortgage": path(mort_real), "what a landlord nets": path(y)},
+            "the_venture_returns_for_ever": {
+                "on_ground_rent": r_star,
+                "if_households_paid_all_the_market_would_take": solve(lambda r: -npv(r, take=True)),
+                "if_ground_rent_rose_half_a_point_a_year": solve(lambda r: -npv(r, g=0.005)),
+                "if_ground_rent_rose_a_point_a_year": solve(lambda r: -npv(r, g=0.01)),
+                "note": "The real rate at which rent for ever just repays the land and the swaps. Bonds cheaper than"
+                        " this, the debt is cleared in the end; dearer, the interest outruns the rent."},
+            "ground_rent_clears_the_debt_by_2084_at_or_below": by_2084,
+            "at_the_aaa_rate_if_households_pay": {
+                "share_of_ground_rent_that_clears_it_by_2084": k_2084(aaa),
+                **{f"{k:.2f}": path(aaa, k) for k in (1.0, 1.05, 1.10, k_2084(aaa))}},
+            "note": "'Holds' is rent kept after the debt is cleared, earning the public's real rate; the land is"
+                    " besides. A row that is never cleared has no peak: its debt grows without end unless households"
+                    " pay more than ground rent.",
+        }
     # Who the fund pays: the part of its spending that would go to company owners (Jason, 12-11: "the opportunity for
     # investors is to move from landlords to bondholders"). Owner types are known for four cities. The share on ground
     # given back is of every use there, shops included, so it reads a little high for homes: on Norfolk's own roll
