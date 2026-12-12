@@ -4124,8 +4124,8 @@ of it.
 
 - **It is 27 times the new city's ground, and the model does not see it.** The three cities hold 258,495 acres of it.
   The whole new city stands on 9,637. Of the open ground, 93% lies outside the frame the model draws, 202 acres are on
-  the new city's ground and 1,705 on ground given back. The plan sends no one there and pays nothing for it. The one
-  thing it changes there is the chance of a subdivision, which it ends.
+  the new city's ground and 1,705 on ground given back. The plan sends no one there and pays nothing for it. No rule
+  in it stops a subdivision there. What it changes is who is left to buy the lots.
 - **Held by few, unlike the houses.** In Suffolk 2,736 owners hold it, 161 of them hold half, and 17 owners with a
   thousand acres or more hold 32,985 acres, a fifth. In Virginia Beach 519 hold it and 55 hold half. The built city's
   ground given back has 251,164 owners of one parcel each. People hold 51 to 53% of the acres, companies 34 to 35%
@@ -4256,10 +4256,10 @@ cities, so read them for the order of size.
   road from land into either is an exchange for other real property, and whether a building on leased ground counts
   as that is unread.
 
-Our reading: the model had no column for this ground, and it still pays nothing there. The plan ends the chance of a
-subdivision on all of it at once. What it puts in front of the holders is a larger place for the same money: building
-and lending in the city, where the return comes from what is built and not from waiting. They belong in the cast,
-ahead of step 1, as the holders the plan asks most of and pays least.
+Our reading: the model had no column for this ground, and it still pays nothing there. What the plan puts in front
+of the holders is a larger place for the same money: building and lending in the city, where the return comes from
+what is built and not from waiting. They belong in the cast, ahead of step 1, as the holders the plan asks most of
+and pays least.
 
 Limits: values are assessed, and may be use values. Chesapeake shares no owner, so its public land is set apart only
 by protected-area outlines from OpenStreetMap, which miss some. Suffolk shares no values, so "open" there means
@@ -4268,6 +4268,80 @@ Virginia Beach's roll types no estates, which more likely means it writes them a
 Chesapeake shares no owner, so none of the holding types or surname groups cover it. Nothing here dates a purchase, so we cannot say how long anyone has held. Timber
 land counts the same as a farm. Hampton, Newport News, Norfolk and Portsmouth hold little such ground and are left
 out.
+
+**Competition, not prohibition: the builder's and the lender's ledger** (`data/scripts/builders_ledger.py`,
+`data/output/builders_ledger.json`). Jason: "We don't have the power to run an anti sprawl measure yet. We can
+measure its impact but keeping in mind it's purely an illustrative exercise." And the goal: "urban building has to
+beat rural land speculation for the people actually doing the building and the people financing it." So the two
+readings of Virginia law above show what a city could do and are no part of the plan. Nothing in the plan stops a
+subdivision. The edge closes only if building in the city is the better business, and this section asks whether it
+is.
+
+| The work, a year | Homes | Declared building value |
+|---|---|---|
+| Permitted in the seven cities, 2019 to 2024 | 4,319 | $801M |
+| of them houses | 2,581 | $612M |
+| of them houses in Virginia Beach, Chesapeake and Suffolk | 1,863 | $514M |
+| The plan | 14,203 | $3,409M |
+
+- **The plan is 3.3 times the home building the region does now**, and 4.3 times its declared value (permit values
+  leave out land and read low, so the second multiple reads high). Every house permitted in the three cities with
+  open ground is 13% of the homes the plan builds a year.
+  [Building Permits Survey](https://www.census.gov/construction/bps/)
+- **Who builds now.** The seven cities have 810 residential building firms, 635 of them with fewer than five
+  workers, and 2,008 trade firms. Construction of every kind employs 31,179 people on a payroll of $2.0B (County
+  Business Patterns 2022).
+- **What a house pays its builder.** Of a $665,298 house in the home builders' 2024 survey, the finished lot is
+  $91,057 (13.7%), construction $428,215 (64.4%) and financing $10,220, "leaving 11.0% for profit (prior to taxes)" †,
+  which is 17% of the construction cost. "Since 1998, the long-run average in the pre-tax profit share stands at
+  9.8%" †. The lot is what each house pays the land game. These are national averages. A Virginia Beach lot built
+  on since 2000 is assessed at $273,290 today, three times the survey's lot.
+  [NAHB, Cost of Constructing a Home 2024](https://www.nahb.org/-/media/AB4EFC742624475A97A0A62189986FF8.ashx)
+- **The city's handicap is time.** The Census counts the months from start to completion by size of building.
+
+| Building (South, 2025) | Months, start to completion | Times the house's | Margin on building cost that pays capital as well as the house does, on leased ground | The same if the builder bought the land |
+|---|---|---|---|---|
+| A house built for sale | 5.5 | | 19.4% (what the house pays: profit and financing over construction) | |
+| 2 to 4 homes | 7.8 | 1.4 | 17.8% | 36.1% |
+| 5 to 9 homes | 13.2 | 2.4 | 30.1% | 61.7% |
+| 10 to 19 homes | 15.3 | 2.8 | 34.9% | 67.8% |
+| 20 homes or more | 18.4 | 3.3 | 42.0% | 82.7% |
+
+  The last two columns are ours, by one rough rule on both sides: capital at work is the lot from permit to
+  completion plus half the building cost from start to completion, and what it is paid is the builder's profit plus
+  financing. Read the columns against each other, not as forecasts.
+  [Survey of Construction, length of time](https://www.census.gov/construction/nrc/data/time.html)
+- **On leased ground a small building pays capital as well as a house. A large one does not.** A building of two
+  to four homes turns its money in 7.8 months and carries no lot, so it matches the house at a slightly lower margin.
+  A building of twenty or more ties money up 3.3 times as long and would need more than twice the house's margin.
+- **The lease is worth half the margin.** If the builder had to buy the land under a home ($98,300 against $240,000
+  of building), every size would need about twice the margin. Leasing takes 18 points off the smallest building's
+  requirement and 41 off the largest's.
+- **What Virginia lets tax-credit housing pay its builders.** A contractor's overhead, profit and general
+  requirements together "must not exceed 14% of total structures" † and land. A developer's fee is capped on a
+  sliding scale: 13% of cost for a building of 12 homes at the plan's price, under 10% for one of 100.
+  [Virginia Housing, Federal Housing Credit Manual 2025](https://s-www.virginiahousing.com/-/media/docs/partners/rental-housing/rental-financing-tax-credits/how-does-it-work/2025-federal-housing-credit-manual.pdf)
+- **The lender gets a larger book with no land in it.** The plan's building would keep $1.1B out on loan at a time
+  if it came as small buildings and $2.6B as large ones, if every dollar were borrowed. That is 1.5 to 3.4 times the
+  whole construction and land book the region's largest community bank holds in Virginia and north-east North
+  Carolina ($760M), and at most 4% of the fund's peak debt. Today's house building keeps about $140M out at declared
+  values. Of that bank's construction and land book here, 45% ($339M) is lent on raw land, land being developed and
+  finished lots, which a lease ends. It reserves 1.33% against construction and land loans and 0.72% against loans
+  on standing apartment buildings. (TowneBank's quarterly report for 30 September 2026.)
+- **The illustration.** If no house at all were built in the three cities with open ground, builders would lose
+  1,863 houses a year and $514M of declared work, 15% of the plan's building.
+
+Our reading: by the size of the work the city beats the edge outright, for builders and lenders both. By the speed
+of money it beats the edge only as small buildings on leased ground, which is also the work the 635 small builders
+already here can take on. The model's floors say how high the city is, not how large each building is, and that
+choice now matters more than any other for who builds it.
+
+Limits: the house ledger is a national average, and the survey says its sample "is not large enough for a
+geographic breakdown" †. The months are regional averages with wide errors for buildings of five to nineteen homes
+(21 to 23%), and "20 homes or more" includes far larger buildings than five floors need. The capital rule leaves out
+the months between finishing and being paid, land held before the permit, tax and risk, on both sides. What a builder
+or lender would in fact be paid in the new city is not set. The bank's reserves are its own estimate for its own
+book. No builder or lender has been asked.
 
 **What the path does to the destination (our reading).**
 
@@ -4293,7 +4367,8 @@ alike; nothing else about the plan changes with pace. Lenders, building cost, th
 and what a belief in the plan does to prices on ground given back before any swap are not measured. The legal
 provisions are quoted, not interpreted by a lawyer.
 
-**Run:** `python3 scripts/actors.py` from `data/`, after `LAYOUT=five python3 scripts/unsprawl_flows.py`. Permits:
+**Run:** `python3 scripts/actors.py` from `data/`, after `LAYOUT=five python3 scripts/unsprawl_flows.py`; then
+`python3 scripts/builders_ledger.py` (after `held_ground.py`). Permits:
 the Census Bureau's Building Permits Survey county files (`https://www2.census.gov/econ/bps/County/co<year>a.txt`,
 2019 to 2024) in `data/raw/bps/`. Writes `data/output/actors_five.json`. Then `python3 scripts/fetch_parcels_region.py owners`
 (the keys, no names, into `data/raw/parcels_region/owner_keys.csv`), `python3 scripts/owner_positions.py`,
