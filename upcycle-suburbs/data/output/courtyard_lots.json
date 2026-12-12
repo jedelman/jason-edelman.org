@@ -117,103 +117,21 @@
    "share_where_the_neighbours_set_it_above_20": 1.0
   }
  },
- "a_block_in_ghent": {
-  "parcels": {
-   "the church's own parcel": {
-    "acres": 0.6756890677465107,
-    "about_feet": [
-     125,
-     260
-    ],
-    "paved_parking_acres": 0.17364952970726538,
-    "roll_class": "671 Religious Churches Gen Mun",
-    "zone": "HC-G2",
-    "last_transfer_year": "1911",
-    "assessed_land": 476300.0,
-    "densest_housing_within_500_feet_homes_an_acre_at_least": 72.90227898634684,
-    "by_right_density_under_the_law": 72.90227898634684
-   },
-   "a religious parcel beside it, classed vacant land": {
-    "acres": 0.27462903799381616,
-    "about_feet": [
-     96,
-     125
-    ],
-    "paved_parking_acres": 0.24769765942355523,
-    "roll_class": "670 Religious Vacant Land",
-    "zone": "HC-G2",
-    "last_transfer_year": "1911",
-    "assessed_land": 179500.0,
-    "densest_housing_within_500_feet_homes_an_acre_at_least": 70.05514785161998,
-    "by_right_density_under_the_law": 70.05514785161998
-   },
-   "a second religious parcel, classed vacant land": {
-    "acres": 0.13742926889363224,
-    "about_feet": [
-     50,
-     120
-    ],
-    "paved_parking_acres": 0.0,
-    "roll_class": "670 Religious Vacant Land",
-    "zone": "HC-G2",
-    "last_transfer_year": "1982",
-    "assessed_land": 209600.0,
-    "densest_housing_within_500_feet_homes_an_acre_at_least": 70.05514785161998,
-    "by_right_density_under_the_law": 70.05514785161998
-   },
-   "a third, classed vacant land": {
-    "acres": 0.2760401168986897,
-    "about_feet": [
-     101,
-     120
-    ],
-    "paved_parking_acres": 0.04821654155376428,
-    "roll_class": "670 Religious Vacant Land",
-    "zone": "HC-G2",
-    "last_transfer_year": "2008",
-    "assessed_land": 422300.0,
-    "densest_housing_within_500_feet_homes_an_acre_at_least": 70.05514785161998,
-    "by_right_density_under_the_law": 70.05514785161998
-   },
-   "a commercial parking lot touching both, not classed religious": {
-    "acres": 0.24610568680099904,
-    "about_feet": [
-     85,
-     126
-    ],
-    "paved_parking_acres": 0.202282358881751,
-    "roll_class": "456 Commercial Parking Lot",
-    "zone": "HC-G2",
-    "last_transfer_year": "2025",
-    "assessed_land": 159400.0,
-    "densest_housing_within_500_feet_homes_an_acre_at_least": 70.05514785161998,
-    "by_right_density_under_the_law": null
-   }
-  },
-  "paved_parking_on_the_religious_parcels_acres": 0.4695637306845849,
-  "paved_parking_with_the_commercial_lot_acres": 0.6718460895663358,
-  "the_paved_lot_beside_the_church": {
-   "acres": 0.27462903799381616,
-   "square_feet": 11962.840895010631,
-   "homes_todays_zoning_allows": 7.250206603036746,
-   "todays_zoning_homes_an_acre": 26.4,
-   "homes_the_law_allows_at_least": 19.23917786100495,
-   "homes_that_fit_in_three_floors_on_55_percent": 15.579074567298772,
-   "homes": 15.579074567298772,
-   "share_of_the_lot": {
-    "the_building": 0.55,
-    "parking_at_one_space_a_home": 0.3906866614048935,
-    "left_open_with_that_parking": 0.05931333859510646,
-    "parking_at_the_citys_half_space": 0.19534333070244675,
-    "left_open_with_no_parking": 0.44999999999999996
-   },
-   "homes_as_four_floor_courtyard_buildings": 18.883726748240935
-  },
-  "all_the_religious_paving_here": {
-   "acres": 0.4695637306845849,
-   "homes_by_right_at_least": 34.232266096237446,
-   "homes_in_three_floors_on_55_percent": 26.637271964659718,
-   "homes_as_courtyard_buildings": 32.28760238140571
+ "a_lot_in_ghents_historic_districts": {
+  "square_feet": 12000.0,
+  "acres": 0.27548209366391185,
+  "homes_todays_zoning_allows": 7.2727272727272725,
+  "todays_zoning_homes_an_acre": 26.4,
+  "by_right_density_at_ghents_median_religious_parcel": 71.14851234965421,
+  "homes_the_law_would_allow_there_at_least": 19.60014114315543,
+  "homes_that_fit_in_three_floors_on_55_percent": 15.62746645619574,
+  "homes": 15.62746645619574,
+  "share_of_the_lot": {
+   "the_building": 0.55,
+   "parking_at_one_space_a_home": 0.3906866614048935,
+   "left_open_with_that_parking": 0.05931333859510646,
+   "parking_at_the_citys_half_space": 0.19534333070244675,
+   "left_open_with_no_parking": 0.44999999999999996
   },
   "norfolks_rules_here": {
    "lot_square_feet_a_home": 1650.0,
@@ -223,7 +141,7 @@
    "spaces_a_home": 1.0,
    "spaces_a_home_elsewhere_in_the_city": 0.5
   },
-  "note": "The historic district keeps its own height under the law. A parking space with its share of the aisle is taken as 300 square feet."
+  "note": "A plain lot, not a real parcel. The historic district keeps its own height under the law. A parking space with its share of the aisle is taken as 300 square feet."
  },
  "all_mapped_parking": {
   "mapped_parking_acres": 3897.6226454128832,

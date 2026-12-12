@@ -4345,8 +4345,8 @@ book. No builder or lender has been asked.
 
 **Step zero: courtyard buildings on parking lots** (`data/scripts/courtyard_lots.py`,
 `data/output/courtyard_lots.json`). Jason, 12-12, on what size of building the model's floors should come in: a
-courtyard block. "This would be the model to pursue, and we could start by infilling parking lots", like the one
-behind a church in Ghent. That start needs no fund, no trust and no move.
+courtyard block. "This would be the model to pursue, and we could start by infilling parking lots". That start needs no
+fund, no trust and no move.
 
 - **The model, at source.** Alicia Pederson, "Courtyard Block Essentials" (28 July 2025): "A courtyard block is framed
   with multiple, small-lot buildings; a courtyard block is not a mega-development." † She sets an apartment complex in
@@ -4381,27 +4381,23 @@ behind a church in Ghent. That start needs no fund, no trust and no move.
   500 feet is counted (it sets the density above 20 for 69% of parcels; the median is 32 an acre). As courtyard buildings of four
   floors on half the ground (68.8 homes an acre) it would hold 4,309, more than the law gives by right on most of
   it. The unpaved part of the vacant religious land (27 acres on 288 parcels) holds another 907 by right.
-- **A block in Ghent** (by parcel number in the script). A church's own parcel (0.68 acre, 0.17 paved) and three
-  religious parcels beside it that the roll classes as vacant land: one of 0.27 acre that is nearly all parking
-  (0.25 paved), one of 0.14, and one of 0.28 (0.05 paved). A commercial parking lot of 0.25 acre touches them. The
-  roll does not class it religious and it last sold in 2025, so the five-year test keeps the law off it. All five are zoned HC-G2, a
-  historic district, and the densest housing within 500 feet is at least 70 homes an acre.
+- **A lot in Ghent's historic districts** (a plain lot of 12,000 square feet, 100 feet by 120; no real parcel).
 
-  | The paved lot beside the church (11,963 square feet) | Homes |
+  | | Homes |
   |---|---|
-  | Today's zoning: 1,650 square feet of lot a home | 7.3 (26.4 an acre) |
-  | The law allows, at least | 19.2 |
+  | Today's zoning (HC-G2): 1,650 square feet of lot a home | 7.3 (26.4 an acre) |
+  | The law, on a religious lot with Ghent's median neighbours (71 homes an acre within 500 feet), at least | 19.6 |
   | What fits in the district's 3 floors on 55% of the lot | 15.6 |
 
   The law leaves a historic district its own height, so it is 25 to 35 feet here and not 45. We have assumed the
-  district's 55% lot coverage stays too. On all the religious
-  paving on the block (0.47 acre) the law allows at least 34 homes and 27 fit in three floors.
+  district's 55% lot coverage stays too.
 - **The parking space decides whether there is a courtyard.** In Ghent's historic districts "1 parking space per
   dwelling unit shall be required" †, where the city's table asks "0.5 per DU" † of an apartment building elsewhere. At
   300 square feet a space with its aisle (ours), one space a home takes 39% of the lot. The building takes 55%, so
   6% is left open. At half a space parking takes 20%; with none, 45% of the lot is open. The ordinance has a way
   through: with the zoning administrator's approval a property in a historic district may put "100 percent of the
-  required minimum number of spaces" † on another lot within 500 feet.
+  required minimum number of spaces" † on another lot within 500 feet. Jason, 12-12: "Eliminating parking minimums
+  in Ghent is something I can do."
 - **Ghent as a whole** (its civic leagues): 37 religious parcels, 14.8 acres, 4.2 paved. 11 lots of a tenth of an acre
   or more hold 175 homes by right (3 of the lots are in a historic district and keep its height).
 - **For scale.** The city maps 3,898 acres of parking in 9,918 pieces. Religious parcels hold 106 acres of

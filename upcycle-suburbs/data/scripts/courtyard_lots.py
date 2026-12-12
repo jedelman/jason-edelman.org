@@ -13,7 +13,7 @@ What this measures, from Norfolk's assessor roll, parcel map, zoning and the cit
      as 49 homes), which sets the by-right density.
   3. Homes that fit on the paved parking and on the vacant religious parcels: at the law's density, and as courtyard
      buildings (four floors on half the ground, the model's home of 1,267 square feet).
-  4. One worked block in Ghent (EXAMPLE, by parcel number).
+  4. One plain lot under the rules of Ghent's historic districts (no real parcel).
   5. For scale: all mapped parking in the city.
 
 The roll here carries no owner names. Which parcels are in the airfield noise zones the law excludes is not tested.
@@ -60,10 +60,7 @@ SPACE_SQFT = 300.0                                         # ours: a space with 
 # Alicia Pederson, "Courtyard Block Essentials", 28 July 2025, read at source: "A 20,000 sqft, 4 story building might
 # cost between $4-6M"
 HER_BUILDING = {"square_feet": 20_000.0, "floors": 4, "cost_low": 4e6, "cost_high": 6e6}
-# the worked block, by parcel number: a church, the religious lots that touch it, and the commercial lot between
-EXAMPLE = {"1428703387": "the church's own parcel", "1428705310": "a religious parcel beside it, classed vacant land",
-           "1428702386": "a second religious parcel, classed vacant land", "1428702248": "a third, classed vacant land",
-           "1428704230": "a commercial parking lot touching both, not classed religious"}
+LOT_SQFT = 12_000.0                                        # ours: a plain 100 by 120 foot lot, for the worked case
 
 
 def main():
@@ -146,51 +143,27 @@ def main():
                     "paved_parking_acres": sum(r["paved"] for r in rows if r["class"] == k) / ACRE} for k in RELIGIOUS.values()}
     ghent = tally([r for r in rows if "ghent" in r["league"].lower()])
 
-    # 4. the worked block
-    ix = {g: i for i, g in enumerate(gp)}
-    ex = {}
-    for g, what in EXAMPLE.items():
-        s = geom[ix[g]]
-        rr = s.minimum_rotated_rectangle.exterior.coords
-        e = sorted(((rr[k + 1][0] - rr[k][0]) ** 2 + (rr[k + 1][1] - rr[k][1]) ** 2) ** 0.5 for k in range(2))
-        near = densest_near(s)
-        t = (roll[g][0].get("transfer_date") or "")[:4]
-        ex[what] = {"acres": s.area / ACRE, "about_feet": [round(e[0] / FT), round(e[1] / FT)], "paved_parking_acres": paved(s) / ACRE,
-                    "roll_class": roll[g][0]["property_class_description"], "zone": zone.get(g, ""), "last_transfer_year": t,
-                    "assessed_land": float(roll[g][0].get("current_land_value") or 0),
-                    "densest_housing_within_500_feet_homes_an_acre_at_least": near,
-                    "by_right_density_under_the_law": max(LAW_FLOOR, near) if code(g) in RELIGIOUS else None}
-    rel = [w for g, w in EXAMPLE.items() if code(g) in RELIGIOUS]
-    pav_rel = sum(ex[w]["paved_parking_acres"] for w in rel)
-    dens = max(ex[w]["by_right_density_under_the_law"] for w in rel)
-    side = EXAMPLE["1428705310"]
-    sqft = ex[side]["acres"] * 43_560.0
+    # 4. a plain lot in Ghent's historic districts (no real parcel): what the district's own rules do to it
+    sqft = LOT_SQFT
+    gdens = ghent["meeting_the_laws_tests_we_can_check"]["median_by_right_density_homes_an_acre"]
     fits = sqft * HC_G2["coverage_max"] * HC_G2["floors"] / HOME_SQFT          # the district's height and coverage
-    allowed = ex[side]["acres"] * ex[side]["by_right_density_under_the_law"]
+    allowed = sqft / 43_560.0 * gdens
     homes = min(fits, allowed)
     park_share = lambda per: homes * per * SPACE_SQFT / sqft
-    example = {"parcels": ex,
-               "paved_parking_on_the_religious_parcels_acres": pav_rel,
-               "paved_parking_with_the_commercial_lot_acres": sum(v["paved_parking_acres"] for v in ex.values()),
-               "the_paved_lot_beside_the_church": {
-                   "acres": ex[side]["acres"], "square_feet": sqft,
-                   "homes_todays_zoning_allows": sqft / HC_G2["lot_square_feet_a_home"],
-                   "todays_zoning_homes_an_acre": 43_560.0 / HC_G2["lot_square_feet_a_home"],
-                   "homes_the_law_allows_at_least": allowed,
-                   "homes_that_fit_in_three_floors_on_55_percent": fits, "homes": homes,
-                   "share_of_the_lot": {"the_building": HC_G2["coverage_max"],
-                                        "parking_at_one_space_a_home": park_share(HC_G2["spaces_a_home"]),
-                                        "left_open_with_that_parking": 1 - HC_G2["coverage_max"] - park_share(HC_G2["spaces_a_home"]),
-                                        "parking_at_the_citys_half_space": park_share(CITY_SPACES_A_HOME),
-                                        "left_open_with_no_parking": 1 - HC_G2["coverage_max"]},
-                   "homes_as_four_floor_courtyard_buildings": ex[side]["acres"] * COURTYARD},
-               "all_the_religious_paving_here": {"acres": pav_rel, "homes_by_right_at_least": pav_rel * dens,
-                                                 "homes_in_three_floors_on_55_percent":
-                                                     pav_rel * 43_560.0 * HC_G2["coverage_max"] * HC_G2["floors"] / HOME_SQFT,
-                                                 "homes_as_courtyard_buildings": pav_rel * COURTYARD},
+    example = {"square_feet": sqft, "acres": sqft / 43_560.0,
+               "homes_todays_zoning_allows": sqft / HC_G2["lot_square_feet_a_home"],
+               "todays_zoning_homes_an_acre": 43_560.0 / HC_G2["lot_square_feet_a_home"],
+               "by_right_density_at_ghents_median_religious_parcel": gdens,
+               "homes_the_law_would_allow_there_at_least": allowed,
+               "homes_that_fit_in_three_floors_on_55_percent": fits, "homes": homes,
+               "share_of_the_lot": {"the_building": HC_G2["coverage_max"],
+                                    "parking_at_one_space_a_home": park_share(HC_G2["spaces_a_home"]),
+                                    "left_open_with_that_parking": 1 - HC_G2["coverage_max"] - park_share(HC_G2["spaces_a_home"]),
+                                    "parking_at_the_citys_half_space": park_share(CITY_SPACES_A_HOME),
+                                    "left_open_with_no_parking": 1 - HC_G2["coverage_max"]},
                "norfolks_rules_here": {**HC_G2, "spaces_a_home_elsewhere_in_the_city": CITY_SPACES_A_HOME},
-               "note": "The historic district keeps its own height under the law. A parking space with its share of the "
-                       "aisle is taken as 300 square feet."}
+               "note": "A plain lot, not a real parcel. The historic district keeps its own height under the law. A parking "
+                       "space with its share of the aisle is taken as 300 square feet."}
 
     # 5. all mapped parking
     cls = collections.defaultdict(float)
@@ -230,7 +203,7 @@ def main():
            "the_law": {"section": "Code of Virginia 15.2-2288.9", "in_force": "1 January 2027 to 1 January 2031", "floor_homes_an_acre": LAW_FLOOR,
                        "held_before": HELD_BEFORE, "affordable_share": 0.6, "affordable_years": 30},
            "courtyard_buildings": {"floors": FLOORS, "share_of_ground_built_on": COVER, "home_square_feet": HOME_SQFT, "homes_an_acre": COURTYARD},
-           "norfolk": city, "by_roll_class": by_class, "ghent_civic_leagues": ghent, "a_block_in_ghent": example, "all_mapped_parking": scale,
+           "norfolk": city, "by_roll_class": by_class, "ghent_civic_leagues": ghent, "a_lot_in_ghents_historic_districts": example, "all_mapped_parking": scale,
            "the_building_in_the_builders_ledger": ledger,
            "note": "Homes near a parcel are a floor read from roll classes, so the by-right density is a floor too. Not tested: who the "
                    "owner is and whether it is tax-exempt, the airfield noise zones the law excludes, flood and historic rules."}
@@ -252,15 +225,10 @@ def main():
     g = ghent["meeting_the_laws_tests_we_can_check"]
     print(f"Ghent leagues: {ghent['parcels']} parcels, {ghent['acres']:.1f} acres, paved {ghent['paved_parking_acres']:.1f}; lots {g['paved_parking']['parcels_with_a_tenth_of_an_acre']}, "
           f"{g['paved_parking']['homes_at_the_laws_density']:.0f} homes at the law's density, {g['paved_parking']['homes_as_courtyard_buildings']:.0f} as courtyard buildings")
-    for w, v in ex.items():
-        print(f"   {w}: {v['acres']:.2f} ac, {v['about_feet']} ft, paved {v['paved_parking_acres']:.2f}, {v['roll_class']}, {v['zone']}, last transfer {v['last_transfer_year']}, "
-              f"densest near {v['densest_housing_within_500_feet_homes_an_acre_at_least']:.0f}/ac")
-    b = example["the_paved_lot_beside_the_church"]; a = example["all_the_religious_paving_here"]
-    sh = b["share_of_the_lot"]
-    print(f"   the paved lot: {b['acres']:.2f} ac ({b['square_feet']:,.0f} sq ft): today's zoning {b['homes_todays_zoning_allows']:.1f} homes ({b['todays_zoning_homes_an_acre']:.1f} an acre); "
-          f"the law at least {b['homes_the_law_allows_at_least']:.1f}; three floors on 55% hold {b['homes_that_fit_in_three_floors_on_55_percent']:.1f}; "
+    b = example; sh = b["share_of_the_lot"]
+    print(f"   a plain lot of {b['square_feet']:,.0f} sq ft in HC-G2: today's zoning {b['homes_todays_zoning_allows']:.1f} homes ({b['todays_zoning_homes_an_acre']:.1f} an acre); "
+          f"the law at Ghent's median at least {b['homes_the_law_would_allow_there_at_least']:.1f}; three floors on 55% hold {b['homes_that_fit_in_three_floors_on_55_percent']:.1f}; "
           f"parking at one a home {sh['parking_at_one_space_a_home']:.0%} of the lot, leaving {sh['left_open_with_that_parking']:.0%} open; at half a space {sh['parking_at_the_citys_half_space']:.0%}; none {sh['left_open_with_no_parking']:.0%} open")
-    print(f"   all religious paving here: {a['acres']:.2f} ac: {a['homes_by_right_at_least']:.0f} by right, {a['homes_as_courtyard_buildings']:.0f} as courtyard buildings")
     print(f"all mapped parking: {scale['mapped_parking_acres']:,.0f} acres in {scale['polygons']:,} pieces; religious {scale['on_religious_parcels_acres']:,.0f}; "
           f"commercial parking lots {scale['on_commercial_parking_lot_parcels_acres']:,.0f}; {scale['homes_if_all_of_it_were_courtyard_buildings']:,.0f} homes if all courtyard buildings")
 
