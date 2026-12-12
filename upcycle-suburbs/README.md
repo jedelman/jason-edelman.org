@@ -4991,22 +4991,23 @@ moving** (`data/scripts/infill_norfolk_sweep.py`, `data/scripts/infill_norfolk_c
 `data/output/infill_norfolk_sweep_runs.json`, `data/output/infill_norfolk_carbon.json`). Jason, 12-12: "You said
 frequent buses preserve neighborhoods. How frequent? And what's the relative carbon impact tradeoff between running more
 buses and moving people if we're going to stay car free? How many people have to move for car free to also be carbon
-neutral?"
+neutral?" Then: "We should assume battery buses!" So the buses below are battery buses on today's Virginia grid, with
+diesel, what HRT runs now, in brackets for comparison.
 
 We ran the infill path again with every route at least every 60, 30, 20, 10 and 7.5 minutes (reach.py's FREQ rule,
 timed for origins in Norfolk's blocks only; the 15-minute run on those origins gives exactly the full run's 82,148
 movers). Bus hours are Norfolk's part of HRT's timetable at each frequency, as the money section counts them. Carbon, in
 tonnes of CO2 (sources below):
 
-| Buses | People who move | Bus revenue hours a year in Norfolk | Cost a year | Buses, t a year, diesel (electric) | Building, t once | Homes, t saved a year | Movers whose home savings equal the buses |
+| Buses | People who move | Bus revenue hours a year in Norfolk | Cost a year | Buses, t a year, battery (diesel) | Building, t once | Homes, t saved a year | Movers whose home savings equal the buses, battery (diesel) |
 |---|---|---|---|---|---|---|---|
-| today's buses | 119,487 | 262,855 | $33M | 7,858 (2,152) | 1.86M | 104,650 | 8,972 |
-| every 60 minutes | 118,685 | 305,494 | $38M | 9,133 (2,501) | 1.84M | 103,948 | 10,428 |
-| every 30 minutes | 107,372 | 418,533 | $53M | 12,512 (3,427) | 1.67M | 94,039 | 14,286 |
-| every 20 minutes | 93,973 | 618,570 | $78M | 18,493 (5,064) | 1.46M | 82,304 | 21,115 |
-| every 15 minutes | 82,148 | 776,755 | $98M | 23,222 (6,359) | 1.28M | 71,948 | 26,514 |
-| every 10 minutes | 58,527 | 1,167,818 | $147M | 34,913 (9,561) | 0.91M | 51,260 | 39,863 |
-| every 7.5 minutes | 59,039 | 1,539,602 | $193M | 46,028 (12,605) | 0.92M | 51,709 | 52,553 |
+| today's buses | 119,487 | 262,855 | $33M | 2,152 (7,858) | 1.86M | 104,650 | 2,457 (8,972) |
+| every 60 minutes | 118,685 | 305,494 | $38M | 2,501 (9,133) | 1.84M | 103,948 | 2,856 (10,428) |
+| every 30 minutes | 107,372 | 418,533 | $53M | 3,427 (12,512) | 1.67M | 94,039 | 3,912 (14,286) |
+| every 20 minutes | 93,973 | 618,570 | $78M | 5,064 (18,493) | 1.46M | 82,304 | 5,782 (21,115) |
+| every 15 minutes | 82,148 | 776,755 | $98M | 6,359 (23,222) | 1.28M | 71,948 | 7,261 (26,514) |
+| every 10 minutes | 58,527 | 1,167,818 | $147M | 9,561 (34,913) | 0.91M | 51,260 | 10,916 (39,863) |
+| every 7.5 minutes | 59,039 | 1,539,602 | $193M | 12,605 (46,028) | 0.92M | 51,709 | 14,392 (52,553) |
 
 *How frequent.* Each step up keeps more people home: every 30 minutes spares 12,115 moves, every 15
 spares 37,339, every 10 spares 60,960, half of them. Past every 10 minutes it stops: every 7.5 minutes keeps no more. Of
@@ -5014,35 +5015,36 @@ the 58,527 who still move at every 10 minutes, 37,847 already reach work and the
 they move because no pharmacy (44,900 short) or grocery (24,449 short) is within 20 minutes, and their own
 blocks are too thin to keep one open. Past that point the limit on keeping a neighbourhood is its shops, not its buses.
 
-*The carbon trade.* A bus revenue hour burns 29.9 kg of CO2 at HRT's 2024 diesel rate (8.2 kg as a battery
-bus on today's Virginia grid). Each mover's new floor carries 15.5 t once (14.1 to 19.3). A person who
+*The carbon trade.* A battery bus's revenue hour emits 8.2 kg of CO2 on today's Virginia grid (29.9 kg at HRT's
+2024 diesel rate). Each mover's new floor carries 15.5 t once (14.1 to 19.3). A person who
 leaves a detached house for an apartment in a building of five or more saves 0.88 t a year at home on today's
 grid (2.16 t against 1.28 t), so a mover's building is repaid in 18 years. Against today's buses, every 15
-minutes avoids 0.58M t of building but adds 15,364 t a year of buses and gives up 32,703 t a
-year of home savings; moving more comes out lower in carbon after 12 years with diesel buses, 16 with battery
-buses, and 34 on a clean grid with homes still burning gas. Every 10 minutes: 12, 16 and 34. If the grid is clean
+minutes avoids 0.58M t of building but adds 4,207 t a year of battery buses (15,364 t if diesel) and gives up
+32,703 t a year of home savings; moving more comes out lower in carbon after 16 years with battery buses on today's
+grid (12 with diesel), and 34 on a clean grid with homes still burning gas. Every 10 minutes: 16 (12) and 34. If the grid is clean
 and homes are electric too, the yearly terms go to zero, only the building counts, and frequent buses win outright.
 
-*Carbon neutral.* No number of movers makes a diesel bus or a gas furnace neutral. On today's grid the home savings
-of the last column's movers cancel the buses' yearly CO2, and every frequency needs more movers than that, so each
-year the car-free city's buses are more than paid for by its homes; its building, 0.9M to 1.9M t,
-is the carbon debt. Truly neutral takes battery buses on clean power and electric homes, and then the fewer people move,
-the less carbon. For scale, Norfolk's 94,457 households' driving emits 0.64M to 0.95M t a year at the project's
+*Carbon neutral.* No number of movers makes a gas furnace neutral. On today's grid the home savings of the last
+column's movers cancel the battery buses' yearly CO2: 2,457 to 14,392 movers (8,972 to 52,553 if the buses burned
+diesel). Every frequency moves far more people than that, so each year the car-free city's buses are more than paid for
+by its homes; its building, 0.9M to 1.9M t, is the carbon debt. Truly neutral takes clean power for the buses and
+electric homes, and then the fewer people move, the less carbon. For scale, Norfolk's 94,457 households' driving emits 0.64M to 0.95M t a year at the project's
 two yardsticks (17,000 miles a household at 400 g a mile; the climate study's 10.1 t a metro household). Giving up the
 car saves more in a year than the busiest bus schedule here emits in a decade, and repays the most building in two to
 three years.
 
 Our reading. The choice between buses and moving is small beside the choice to give up the car; on carbon it comes
 down to the grid. While Virginia's grid and homes burn gas, moving into apartments is the lower-carbon path after about
-a dozen years. Once they don't, frequent buses that keep people home are. Either way the pharmacy, not the bus, sets the
+16 years. Once they don't, frequent buses that keep people home are. Either way the pharmacy, not the bus, sets the
 floor on who has to move.
 
 Limits. The home figures are the South's averages by housing type from one survey year: apartments' lower use partly
 reflects smaller and different households, new buildings built to today's code would use less than the average
 apartment, and old houses can be retrofitted; we take the movers as all leaving detached houses, which overstates the
 saving where they don't. The building figure is nine California buildings over a 60-year life, so it counts
-replacements; nothing is counted for the houses left behind. Bus carbon is tailpipe CO2 (and the grid's for battery
-buses), not fuel's upstream. Diesel per hour is HRT's 2024 average and the battery figure the national median; frequency
+replacements; nothing is counted for the houses left behind. Bus carbon is the grid's CO2 for battery buses (and tailpipe CO2 for
+diesel), not fuel's upstream. The battery figure is the national median and diesel per hour HRT's 2024 average; buying
+battery buses and chargers is not costed here, so the cost column is still HRT's hourly cost today; frequency
 adds runs to today's patterns, not a redesigned network. The cars are context at two yardsticks, not measured.
 
 Sources: EPA, [GHG Emission Factors Hub 2025](https://www.epa.gov/system/files/documents/2025-01/ghg-emission-factors-hub-2025.pdf)
@@ -5058,6 +5060,86 @@ Forum, [The California Carbon Report](https://digital.lib.washington.edu/researc
 
 Run, from `data/`: `python3 scripts/infill_norfolk_sweep.py prep`, the reach.py runs in that script's docstring, then
 `SWEEP=f60,f30,f20,f15,f10,f7 python3 scripts/infill_norfolk.py score` and `python3 scripts/infill_norfolk_carbon.py`.
+
+**Are the density curves measuring cars? Shops per person at the same density, with fewer cars**
+(`data/scripts/density_cars.py`, `data/output/density_cars.json`, `data/output/infill_norfolk_cars_*.json`). Jason,
+12-12: "I'm wondering if some of these shop density figures are confounded by driving cost and behavior".
+
+The viability model reads, for each kind of place, how many US counties keep per 100,000 residents at each density.
+Dense counties are also the ones with few cars: the counties in the curve's two densest bands (Philadelphia, San
+Francisco and Boston; then New York's boroughs) average 1.03 and 0.58 vehicles a household, against 1.6 to 2.0
+everywhere else (Hampton Roads 1.89, Norfolk 1.60). So the curve could be measuring cars as much as density.
+
+The test, for each kind: a Poisson fit of its establishments (County Business Patterns 2022) on people, a quartic in
+log density, vehicles per household, log median household income and people per household (ACS 2019-2023), in five
+ways: all 3,220 counties; counties with a fixed effect for each state, which takes out what differs by state,
+including the price of gasoline and insurance; 393 metro areas, so shoppers who drive across a county line stay inside;
+the 1,013 counties of 50,000 people or more; and 13,376 ZIP codes compared only with others in their own metro. The
+figure is how many times as many of the kind a place keeps per person with half a vehicle fewer per household, at
+the same density and income:
+
+| Kind | Counties | Within a state | Metros | Counties 50k+ | ZIPs within a metro | Size (staff a place) |
+|---|---|---|---|---|---|---|
+| Supermarket | 1.52 | 1.45 | 1.50 | 1.71 | 1.37 | 0.87 |
+| Pharmacy | 1.50 | 0.96 | 1.56 | 1.53 | 1.00 | 1.04 |
+| Child care | 1.34 | 1.48 | 1.25 | 1.41 | 1.01 | 1.32 |
+| Physician's office | 1.03 | 0.87 | 1.05 | 1.00 | 0.89 | 1.42 |
+| Convenience store | 2.32 | 1.02 | 3.30 | 2.59 | 1.47 | 0.65 |
+| Cafe or snack bar | 0.77 | 0.99 | 0.64 | 0.76 | 0.97 | 0.83 |
+| Dentist | 0.72 | 0.81 | 0.67 | 0.70 | 0.63 | 1.03 |
+| Car wash | 0.80 | 0.67 | 0.77 | 0.83 | 0.71 | 0.91 |
+| General auto repair | 0.87 | 0.74 | 0.87 | 0.95 | 0.89 | 0.93 |
+| Self storage | 0.70 | 0.84 | 0.65 | 0.68 | 0.82 | 0.91 |
+| Gas station | 1.10 | 0.97 | 1.26 | 1.24 | 0.98 | 0.86 |
+
+(Above 1, more where there are fewer cars. Every kind and its confidence intervals are in the output.)
+
+*The test can see cars.* Car washes, auto repair and self storage are fewer per person where cars are fewer, in every
+fit. Gas stations are not, which says the car measure carries more than cars.
+
+*Supermarkets are confounded, in the plan's favour.* At the same density and income, a place with half a car fewer
+per household keeps 1.37 to 1.71 times as many supermarkets per person, in all five fits, and they are smaller (0.87
+times the staff). So the curve, drawn mostly from car-owning counties, understates what a car-light place keeps. The
+same holds for convenience stores in four fits of five, at two thirds the size.
+
+*Pharmacies are the open question.* Car-light counties and metros keep half again as many pharmacies per person
+(1.50 to 1.56), but within a state (0.96) and within a metro (1.00) they don't: the difference lies between places,
+not between neighbourhoods. It is not the New York area alone; without New York, New Jersey, Connecticut, Massachusetts
+and Rhode Island the counties still show 1.39. A state's fixed effect takes out the price of driving and its pharmacy
+law and market together, so this test cannot say which one it is. Child care is the same pattern, weaker (1.25 to
+1.48, then 1.01 within a metro). Doctors' offices show nothing.
+
+*What it does to Norfolk.* We shifted each kind's curve from the cars its counties have to fewer, using the fit
+nearest no effect when all five agree on the direction and no shift when they don't, then ran the infill path again
+with the new thresholds (`VIAB=` in `infill_norfolk.py`):
+
+| Thresholds (people within a 15-minute walk) | Supermarket | Pharmacy | Movers, every 15 minutes | Movers, every 10 minutes |
+|---|---|---|---|---|
+| as now (all US counties) | 5,630 | 8,320 | 82,148 | 58,527 |
+| cars as in Philadelphia, San Francisco and Boston (1.03 a household) | 3,720 | 8,320 | 81,051 | 58,289 |
+| cars as in New York's boroughs (0.58) | 2,867 | 8,320 | 80,828 | 58,137 |
+| the same two, with the all-counties fit, so pharmacies shift too | 3,228 / 2,290 | 4,658 / 3,190 | 51,001 / 43,409 | 26,876 / 23,688 |
+
+Supermarkets alone change little, because the pharmacy is what sets the floor. If the between-places pharmacy figure
+is cars and not state law, the people who have to move at every 10 minutes fall by more than half, from 58,527 to
+about 24,000 to 27,000.
+
+Our reading. Jason's suspicion holds for groceries: the curves are confounded by cars, and the bias runs against the
+plan, so the model's grocery thresholds are cautious. For pharmacies it is the swing question in the whole Norfolk
+path, about 30,000 movers, and the next test is the one this can't do: put the price of driving by state (insurance
+and fuel) in place of the state's fixed effect, and see whether the pharmacy figure survives. Cafes go the other way,
+probably because drive-through coffee is counted with them.
+
+Limits. A car-free Norfolk has no cars at all, which no county has; the shifts above stop at what New York's boroughs
+have. Counts are establishments with employees, so one-person shops are missed. The fits compare places as they are,
+with all the ways car-light places differ beyond cars, and ZIP-level counts include the whole metro's trips to a
+downtown, which is why museums, theaters and hospitals come out high there and are not read. Income and household size
+are the only other controls; age is not one.
+
+Run: `python3 -I scripts/density_cars.py` (writes the alternative threshold files), then
+`VIAB=density_viability_cars_<name>.json SWEEP=f15,f10 SWEEP_OUT=infill_norfolk_cars_<name>.json python3
+scripts/infill_norfolk.py score` from `data/`. Sources: ACS 2019-2023 5-year tables B25044, B19013 and B01003, and
+County Business Patterns and ZIP Business Patterns 2022, from the Census Bureau's bulk files.
 
 **What the path does to the destination (our reading).**
 

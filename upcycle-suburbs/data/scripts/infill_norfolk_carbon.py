@@ -2,7 +2,8 @@
 
 Jason, 12-12: "You said frequent buses preserve neighborhoods. How frequent? And what's the relative carbon impact
 tradeoff between running more buses and moving people if we're going to stay car free? How many people have to move
-for car free to also be carbon neutral?"
+for car free to also be carbon neutral?" Then: "We should assume battery buses!" So the buses are battery-electric on
+today's Virginia grid; diesel, what HRT runs now, is kept beside them for comparison.
 
 For each bus frequency (every pattern at least every 60, 30, 20, 15, 10 or 7.5 minutes across its own span, reach.py's
 FREQ rule), the infill path's movers (infill_norfolk_sweep.py, the Aim for 100 park rule as the layout uses) and the bus
@@ -88,7 +89,9 @@ def main():
                       "bus_t_co2_a_year": bus,
                       "building_t_co2_once": {k: moved * v for k, v in embodied.items()},
                       "homes_t_co2_saved_a_year": {k: moved * v for k, v in save.items()},
-                      "movers_whose_home_savings_equal_the_buses": {k: bus["diesel"] / v for k, v in save.items() if v > 0},
+                      # battery buses (Jason, 12-12); the diesel figure is kept for comparison
+                      "movers_whose_home_savings_equal_the_buses": {k: bus["electric_todays_grid"] / v for k, v in save.items() if v > 0},
+                      "movers_whose_home_savings_equal_the_buses_if_diesel": {k: bus["diesel"] / v for k, v in save.items() if v > 0},
                       "movers_who_already_reach_work_and_travel": short.get("of_them_with_work_and_travel"),
                       "movers_short_of": short.get("of_them_short_of_each")}
     base = rows["today's buses"]
@@ -105,7 +108,8 @@ def main():
                 "electric_todays_grid": (d_mov * embodied["median"]) / (d_bus_e + d_mov * save["todays_grid"]) if d_mov > 0 else None,
                 "electric_clean_grid_gas_still_burned": (d_mov * embodied["median"]) / (d_mov * save["clean_grid_gas_still_burned"]) if d_mov > 0 else None}}
     hh = MN["norfolk"]["households"]
-    out = {"rules": {"diesel_t_co2_a_revenue_hour": diesel_vrh, "electric_t_co2_a_revenue_hour_todays_grid": elec_vrh,
+    out = {"rules": {"buses": "battery-electric on today's grid (Jason, 12-12: \"We should assume battery buses!\"); diesel for comparison",
+                     "diesel_t_co2_a_revenue_hour": diesel_vrh, "electric_t_co2_a_revenue_hour_todays_grid": elec_vrh,
                      "bus_miles_a_revenue_hour": miles_vrh, "gross_m2_a_mover": M2_GROSS, "building_t_co2_a_mover": embodied,
                      "home_t_co2_a_person_a_year": {"detached": per_person("detached"), "apartment_5_plus": per_person("apartment_5_plus"),
                                                     "detached_clean_grid": per_person("detached", True),
@@ -122,8 +126,8 @@ def main():
           "| building a mover", {k: round(v, 1) for k, v in embodied.items()}, "| payback", {k: round(v, 1) for k, v in R["years_for_a_movers_home_savings_to_repay_their_building"].items()})
     for name, r in rows.items():
         a = r["against_todays_buses"]
-        print(f"{name:18s} movers {r['movers']:>8,.0f}  rev h {r['revenue_hours_a_year_in_norfolk']:>9,.0f}  ${r['bus_cost_a_year'] / 1e6:5.0f}M  buses {r['bus_t_co2_a_year']['diesel']:>7,.0f} t"
-              f" (elec {r['bus_t_co2_a_year']['electric_todays_grid']:>6,.0f})  building {r['building_t_co2_once']['median']:>9,.0f} t once  homes -{r['homes_t_co2_saved_a_year']['todays_grid']:>7,.0f} t/yr"
+        print(f"{name:18s} movers {r['movers']:>8,.0f}  rev h {r['revenue_hours_a_year_in_norfolk']:>9,.0f}  ${r['bus_cost_a_year'] / 1e6:5.0f}M  battery buses {r['bus_t_co2_a_year']['electric_todays_grid']:>6,.0f} t"
+              f" (diesel {r['bus_t_co2_a_year']['diesel']:>7,.0f})  building {r['building_t_co2_once']['median']:>9,.0f} t once  homes -{r['homes_t_co2_saved_a_year']['todays_grid']:>7,.0f} t/yr"
               f"  balance movers {r['movers_whose_home_savings_equal_the_buses']['todays_grid']:>7,.0f}  | vs today: fewer movers {a['fewer_movers']:>7,.0f},"
               f" years {({k: (round(v, 1) if v else None) for k, v in a['years_until_moving_more_is_lower_carbon'].items()})}")
     print("cars", {k: (round(v) if not isinstance(v, list) else [round(x) for x in v]) for k, v in out["the_cars"].items()})

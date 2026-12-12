@@ -310,7 +310,8 @@ def score():
     f, pop, c, J = H["f"], H["pop"], H["c"], H["J"]
     ny, nx = pop.shape
     D = json.load(open(os.path.join(RAW, "reach", "dest", "51710.json")))
-    V = {k["kind"]: k["threshold_walk_people"] for k in json.load(open(os.path.join(OUT, "density_viability.json")))["kinds"]}
+    viab = os.environ.get("VIAB", "density_viability.json")     # density_cars.py's car-light thresholds, as a sensitivity
+    V = {k["kind"]: k["threshold_walk_people"] for k in json.load(open(os.path.join(OUT, viab)))["kinds"]}
     play = play_grid(H, D)
     mil_g = np.where(nf & (c == U.C["military"]), pop, 0.0)
     res_g = np.where(nf & (c != U.C["military"]), pop, 0.0)
@@ -532,7 +533,7 @@ def score():
     if os.environ.get("SWEEP"):                  # infill_norfolk_sweep.py: the same steps at other bus frequencies
         keys = os.environ["SWEEP"].split(",")
         sw = {k: run(k) for k in keys}
-        json.dump(sw, open(os.path.join(OUT, "infill_norfolk_sweep_runs.json"), "w"), indent=1)
+        json.dump(sw, open(os.path.join(OUT, os.environ.get("SWEEP_OUT", "infill_norfolk_sweep_runs.json")), "w"), indent=1)
         for k in keys:
             b = sw[k]["plus_public_things_parks_until_none_are_short"]
             print(f"== {k}: pass off the base {b['pass_off_the_base']:.2%}; moved {b['moved']['people']:,.0f}")

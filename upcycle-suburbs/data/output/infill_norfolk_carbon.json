@@ -1,5 +1,6 @@
 {
  "rules": {
+  "buses": "battery-electric on today's grid (Jason, 12-12: \"We should assume battery buses!\"); diesel for comparison",
   "diesel_t_co2_a_revenue_hour": 0.029895998301758972,
   "electric_t_co2_a_revenue_hour_todays_grid": 0.00818693363023052,
   "bus_miles_a_revenue_hour": 11.496739403223017,
@@ -43,6 +44,10 @@
     "clean_grid_gas_still_burned": 53978.7226451602
    },
    "movers_whose_home_savings_equal_the_buses": {
+    "todays_grid": 2457.06330506097,
+    "clean_grid_gas_still_burned": 4763.592092597154
+   },
+   "movers_whose_home_savings_equal_the_buses_if_diesel": {
     "todays_grid": 8972.38987307495,
     "clean_grid_gas_still_burned": 17395.077026726438
    },
@@ -81,6 +86,10 @@
     "clean_grid_gas_still_burned": 53616.67697634299
    },
    "movers_whose_home_savings_equal_the_buses": {
+    "todays_grid": 2855.639044832281,
+    "clean_grid_gas_still_burned": 5536.324418363813
+   },
+   "movers_whose_home_savings_equal_the_buses_if_diesel": {
     "todays_grid": 10427.857839167391,
     "clean_grid_gas_still_burned": 20216.842212843356
    },
@@ -127,6 +136,10 @@
     "clean_grid_gas_still_burned": 48505.60403757545
    },
    "movers_whose_home_savings_equal_the_buses": {
+    "todays_grid": 3912.288197308725,
+    "clean_grid_gas_still_burned": 7584.886023194493
+   },
+   "movers_whose_home_savings_equal_the_buses_if_diesel": {
     "todays_grid": 14286.394221011906,
     "clean_grid_gas_still_burned": 27697.51776552183
    },
@@ -173,6 +186,10 @@
     "clean_grid_gas_still_burned": 42452.68331499952
    },
    "movers_whose_home_savings_equal_the_buses": {
+    "todays_grid": 5782.148315148185,
+    "clean_grid_gas_still_burned": 11210.047350237228
+   },
+   "movers_whose_home_savings_equal_the_buses_if_diesel": {
     "todays_grid": 21114.51051366607,
     "clean_grid_gas_still_burned": 40935.418763849615
    },
@@ -219,6 +236,10 @@
     "clean_grid_gas_still_burned": 37110.74868091363
    },
    "movers_whose_home_savings_equal_the_buses": {
+    "todays_grid": 7260.805117403811,
+    "clean_grid_gas_still_burned": 14076.769520716716
+   },
+   "movers_whose_home_savings_equal_the_buses_if_diesel": {
     "todays_grid": 26514.080517004895,
     "clean_grid_gas_still_burned": 51403.748545320734
    },
@@ -265,6 +286,10 @@
     "clean_grid_gas_still_burned": 26439.818289227107
    },
    "movers_whose_home_savings_equal_the_buses": {
+    "todays_grid": 10916.304178180846,
+    "clean_grid_gas_still_burned": 21163.809722141934
+   },
+   "movers_whose_home_savings_equal_the_buses_if_diesel": {
     "todays_grid": 39862.76497555897,
     "clean_grid_gas_still_burned": 77283.29654164914
    },
@@ -311,6 +336,10 @@
     "clean_grid_gas_still_burned": 26671.292524870732
    },
    "movers_whose_home_savings_equal_the_buses": {
+    "todays_grid": 14391.605504056606,
+    "clean_grid_gas_still_burned": 27901.49445384378
+   },
+   "movers_whose_home_savings_equal_the_buses_if_diesel": {
     "todays_grid": 52553.4263671253,
     "clean_grid_gas_still_burned": 101887.11286586602
    },
