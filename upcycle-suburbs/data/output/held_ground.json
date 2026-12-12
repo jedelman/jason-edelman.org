@@ -1,0 +1,829 @@
+{
+ "cities": {
+  "Virginia Beach": {
+   "what_is_shared": {
+    "values": true,
+    "owner_type": true,
+    "zoning": true,
+    "year_built": true
+   },
+   "all_parcels": {
+    "parcels": 156742,
+    "acres": 112204.91285201274
+   },
+   "public_or_protected_in_parcels_of_five_acres_or_more": {
+    "parcels": 261,
+    "acres": 36640.431664255324
+   },
+   "open_private_ground": {
+    "parcels": 586,
+    "acres": 17016.701560951333,
+    "land_value": 489946300.0,
+    "land_value_an_acre": 28792.08395617001,
+    "buildings_value": 224541300.0,
+    "share_of_all_parcel_acres": 0.1516573662277577
+   },
+   "by_size": {
+    "5 to 20 acres": {
+     "parcels": 362,
+     "acres": 3437.0424221156572,
+     "land_value": 307183500.0,
+     "land_value_an_acre": 89374.36966835994,
+     "buildings_value": 163597500.0
+    },
+    "20 to 100": {
+     "parcels": 195,
+     "acres": 8719.327007671207,
+     "land_value": 168242600.0,
+     "land_value_an_acre": 19295.365324867533,
+     "buildings_value": 56154600.0
+    },
+    "100 to 500": {
+     "parcels": 29,
+     "acres": 4860.332131164466,
+     "land_value": 14520200.0,
+     "land_value_an_acre": 2987.491308854477,
+     "buildings_value": 4789200.0
+    },
+    "500 or more": {
+     "parcels": 0,
+     "acres": 0.0,
+     "land_value": 0.0,
+     "land_value_an_acre": null,
+     "buildings_value": 0.0
+    }
+   },
+   "on_the_models_ground": {
+    "outside the model's frame": {
+     "parcels": 404,
+     "acres": 14200.072698877668,
+     "land_value": 112526900.0,
+     "land_value_an_acre": 7924.389007451617,
+     "buildings_value": 48878100.0
+    },
+    "unchanged": {
+     "parcels": 102,
+     "acres": 1875.6902661494337,
+     "land_value": 115416700.0,
+     "land_value_an_acre": 61532.92048422077,
+     "buildings_value": 44308900.0
+    },
+    "given back": {
+     "parcels": 71,
+     "acres": 804.8500515045108,
+     "land_value": 202824600.0,
+     "land_value_an_acre": 252002.9657957514,
+     "buildings_value": 100576900.0
+    },
+    "new city": {
+     "parcels": 9,
+     "acres": 136.08854441971712,
+     "land_value": 59178100.0,
+     "land_value_an_acre": 434849.9739808078,
+     "buildings_value": 30777400.0
+    }
+   },
+   "owners_mail_goes": {
+    "here": {
+     "parcels": 188,
+     "acres": 3794.648264514619,
+     "land_value": 98434200.0,
+     "land_value_an_acre": 25940.269858605963,
+     "buildings_value": 57453400.0
+    },
+    "city": {
+     "parcels": 289,
+     "acres": 10172.26904125908,
+     "land_value": 212494400.0,
+     "land_value_an_acre": 20889.577255390635,
+     "buildings_value": 69257600.0
+    },
+    "region": {
+     "parcels": 35,
+     "acres": 915.4595847516866,
+     "land_value": 60976900.0,
+     "land_value_an_acre": 66607.96502178701,
+     "buildings_value": 30547000.0
+    },
+    "virginia": {
+     "parcels": 24,
+     "acres": 602.5888851657818,
+     "land_value": 35666500.0,
+     "land_value_an_acre": 59188.778415963614,
+     "buildings_value": 18005200.0
+    },
+    "away": {
+     "parcels": 50,
+     "acres": 1531.7357852601638,
+     "land_value": 82374300.0,
+     "land_value_an_acre": 53778.400160579135,
+     "buildings_value": 49278100.0
+    },
+    "not shared": {
+     "parcels": 0,
+     "acres": 0.0,
+     "land_value": 0.0,
+     "land_value_an_acre": null,
+     "buildings_value": 0.0
+    }
+   },
+   "by_zoning": {
+    "AG1": {
+     "parcels": 293,
+     "acres": 12597.621753470983
+    },
+    "AG2": {
+     "parcels": 145,
+     "acres": 2184.796512932991
+    },
+    "I1": {
+     "parcels": 21,
+     "acres": 289.70919094399153
+    },
+    "A12": {
+     "parcels": 8,
+     "acres": 276.38662785488003
+    },
+    "B2": {
+     "parcels": 27,
+     "acres": 266.20173476802415
+    },
+    "R10": {
+     "parcels": 15,
+     "acres": 234.1762101453496
+    },
+    "R40": {
+     "parcels": 20,
+     "acres": 196.1747631088875
+    },
+    "R20": {
+     "parcels": 8,
+     "acres": 160.8959478759688
+    }
+   },
+   "by_owner_type": {
+    "individual": {
+     "parcels": 332,
+     "acres": 8745.890366678703,
+     "land_value": 150796900.0,
+     "land_value_an_acre": 17242.029533611214,
+     "buildings_value": 68668100.0
+    },
+    "trust": {
+     "parcels": 67,
+     "acres": 2262.2929860631175,
+     "land_value": 25483600.0,
+     "land_value_an_acre": 11264.500291072825,
+     "buildings_value": 10506600.0
+    },
+    "entity": {
+     "parcels": 175,
+     "acres": 5814.433561259226,
+     "land_value": 296779500.0,
+     "land_value_an_acre": 51041.85934420184,
+     "buildings_value": 135888900.0
+    },
+    "nonprofit": {
+     "parcels": 12,
+     "acres": 194.0846469502856,
+     "land_value": 16886300.0,
+     "land_value_an_acre": 87004.82117127685,
+     "buildings_value": 9477700.0
+    }
+   },
+   "owners": {
+    "owners": 519,
+    "acres_counted": 17016.70156095133,
+    "share_of_acres_held_by_the_largest": {
+     "1": 0.028715749158764008,
+     "10": 0.17901076333653326,
+     "50": 0.4779879088898334,
+     "100": 0.6560445139029383
+    },
+    "owners_who_hold_half_the_acres": 55,
+    "owners_with_100_acres_or_more": {
+     "owners": 36,
+     "acres": 6822.504412851393,
+     "of_which_companies": 16
+    },
+    "owners_with_1000_acres_or_more": {
+     "owners": 0,
+     "acres": 0.0
+    },
+    "median_acres_an_owner": 13.097672481438218,
+    "note": "Grouped by the salted keys of fetch_parcels_region.py: same owner name, or for companies the same mailing address. A family that holds through several names or trusts counts as several owners.",
+    "owners_with_no_building_anywhere_in_the_city": {
+     "owners": 76,
+     "acres": 2774.4135269670387
+    }
+   },
+   "how_it_is_held": {
+    "one name": {
+     "parcels": 144,
+     "acres": 4064.393144505348,
+     "land_value": 76608500.0,
+     "land_value_an_acre": 18848.693341481252,
+     "buildings_value": 33619200.0,
+     "share_of_acres": 0.23884729540253657
+    },
+    "couple": {
+     "parcels": 169,
+     "acres": 4001.0093292110364,
+     "land_value": 69776200.0,
+     "land_value_an_acre": 17439.64941310428,
+     "buildings_value": 33434100.0,
+     "share_of_acres": 0.23512249508989783
+    },
+    "and others": {
+     "parcels": 22,
+     "acres": 710.8417002582908,
+     "land_value": 5625200.0,
+     "land_value_an_acre": 7913.435576382242,
+     "buildings_value": 1642000.0,
+     "share_of_acres": 0.04177317782251513
+    },
+    "trust": {
+     "parcels": 64,
+     "acres": 2231.9391787671443,
+     "land_value": 24270600.0,
+     "land_value_an_acre": 10874.221049968908,
+     "buildings_value": 10479400.0,
+     "share_of_acres": 0.13116168082120175
+    },
+    "family or farm company": {
+     "parcels": 24,
+     "acres": 1710.6075623741901,
+     "land_value": 6355300.0,
+     "land_value_an_acre": 3715.22968785391,
+     "buildings_value": 2692300.0,
+     "share_of_acres": 0.10052521378758653
+    },
+    "other company": {
+     "parcels": 151,
+     "acres": 4103.825998885035,
+     "land_value": 290424200.0,
+     "land_value_an_acre": 70769.1310691304,
+     "buildings_value": 133196600.0,
+     "share_of_acres": 0.24116459844968963
+    }
+   },
+   "by_surname": {
+    "groups": 461,
+    "groups_that_hold_half_the_acres": 49,
+    "share_of_acres_held_by_the_largest": {
+     "10": 0.20048677433720666,
+     "50": 0.5064730561975442,
+     "100": 0.6945292810418566
+    },
+    "groups_with_100_acres_or_more": {
+     "groups": 40,
+     "acres": 7663.539019654052
+    },
+    "groups_with_1000_acres_or_more": {
+     "groups": 0,
+     "acres": 0.0
+    },
+    "groups_holding_under_more_than_one_name": {
+     "groups": 44,
+     "acres": 4711.899635097862,
+     "share_of_acres": 0.2768985292608282,
+     "median_names": 2.0
+    },
+    "note": "People, trusts and estates who share the first word of the owner name (the surname on these rolls), with any family or farm company of that name. Unrelated people who share a surname are joined, so this is the most concentrated the ground could be, as the count by name is the least."
+   },
+   "house_lots": {
+    "lots": 113965,
+    "acres": 30609.2608362265,
+    "land_value": 23902294300.0,
+    "land_value_an_acre": 780884.4005704082,
+    "times_open_ground_an_acre": 27.121496372375933,
+    "note": "Built parcels between 150 square metres and two acres, people's or family trusts'. The land under a finished lot includes the streets and pipes that serve it, so the multiple is before those costs.",
+    "by_decade_built": {
+     "1940s": {
+      "lots": 1163,
+      "acres": 488.63339679031156,
+      "land_value": 597468800.0
+     },
+     "1950s": {
+      "lots": 9205,
+      "acres": 3136.639202156835,
+      "land_value": 2207935900.0
+     },
+     "1960s": {
+      "lots": 18558,
+      "acres": 6117.151145510331,
+      "land_value": 4011941700.0
+     },
+     "1970s": {
+      "lots": 24138,
+      "acres": 6094.466599675726,
+      "land_value": 4611455000.0
+     },
+     "1980s": {
+      "lots": 36433,
+      "acres": 7160.097313958019,
+      "land_value": 6071049500.0
+     },
+     "1990s": {
+      "lots": 12976,
+      "acres": 3733.7078025217165,
+      "land_value": 2982474900.0
+     },
+     "2000s": {
+      "lots": 7101,
+      "acres": 2352.215696932159,
+      "land_value": 1889306000.0
+     },
+     "2010s": {
+      "lots": 2551,
+      "acres": 810.2961058488181,
+      "land_value": 713394400.0
+     },
+     "2020s": {
+      "lots": 683,
+      "acres": 245.41122697182644,
+      "land_value": 221752900.0
+     }
+    }
+   },
+   "at_the_edge": {
+    "parcels": 66,
+    "acres": 1040.2100694008552,
+    "land_value": 109224900.0,
+    "land_value_an_acre": 105002.7328257953,
+    "buildings_value": 52220600.0,
+    "share_of_open_private_acres": 0.06112877196999519,
+    "land_value_an_acre_away_from_the_edge": 23830.1006326297,
+    "times_the_rest": 4.406306731328647,
+    "their_land_value_an_acre": 828790.226581166,
+    "house_lots_built_since": 2000,
+    "their_acres": 3407.923029752804,
+    "their_land_value": 2824453300.0,
+    "rule": "Open ground with ten or more house lots built since 2000 within 0.5 km of its centre."
+   },
+   "the_wait": {
+    "one_unit_homes_permitted_a_year": 374.3333333333333,
+    "years": "2019 to 2024",
+    "acres_a_house_lot": 0.26858474826680556,
+    "acres_of_lots_a_year": 100.54022410120754,
+    "years_to_use_up_the_open_ground": 169.25267188405792,
+    "share_reached_in_a_generation": 0.1772497867599438,
+    "a_generation_is_years": 30,
+    "note": "Every permitted house counted as built on open ground, at the city's mean house lot and with no streets, so the wait reads short."
+   }
+  },
+  "Chesapeake": {
+   "what_is_shared": {
+    "values": true,
+    "owner_type": false,
+    "zoning": false,
+    "year_built": false
+   },
+   "all_parcels": {
+    "parcels": 92498,
+    "acres": 210946.98607906804
+   },
+   "public_or_protected_in_parcels_of_five_acres_or_more": {
+    "parcels": 114,
+    "acres": 70071.49144960976
+   },
+   "open_private_ground": {
+    "parcels": 1776,
+    "acres": 82106.33687442383,
+    "land_value": 1491942200.0,
+    "land_value_an_acre": 18170.85327143295,
+    "buildings_value": 266616700.0,
+    "share_of_all_parcel_acres": 0.389227352334147
+   },
+   "by_size": {
+    "5 to 20 acres": {
+     "parcels": 989,
+     "acres": 10144.285567624294,
+     "land_value": 602847600.0,
+     "land_value_an_acre": 59427.30968891502,
+     "buildings_value": 138543300.0
+    },
+    "20 to 100": {
+     "parcels": 614,
+     "acres": 26824.394534763713,
+     "land_value": 590274200.0,
+     "land_value_an_acre": 22005.12668552575,
+     "buildings_value": 83926100.0
+    },
+    "100 to 500": {
+     "parcels": 154,
+     "acres": 25600.10323730728,
+     "land_value": 187597800.0,
+     "land_value_an_acre": 7328.009510782436,
+     "buildings_value": 11936600.0
+    },
+    "500 or more": {
+     "parcels": 19,
+     "acres": 19537.553534728533,
+     "land_value": 111222600.0,
+     "land_value_an_acre": 5692.759833123364,
+     "buildings_value": 32210700.0
+    }
+   },
+   "on_the_models_ground": {
+    "outside the model's frame": {
+     "parcels": 1262,
+     "acres": 68641.66508661554,
+     "land_value": 785171100.0,
+     "land_value_an_acre": 11438.69541930883,
+     "buildings_value": 144430200.0
+    },
+    "unchanged": {
+     "parcels": 441,
+     "acres": 12590.910964363251,
+     "land_value": 562929400.0,
+     "land_value_an_acre": 44709.18757135922,
+     "buildings_value": 95674000.0
+    },
+    "given back": {
+     "parcels": 65,
+     "acres": 807.6246495697767,
+     "land_value": 119305300.0,
+     "land_value_an_acre": 147723.69820999666,
+     "buildings_value": 20611200.0
+    },
+    "new city": {
+     "parcels": 8,
+     "acres": 66.13617387524542,
+     "land_value": 24536400.0,
+     "land_value_an_acre": 370998.177884976,
+     "buildings_value": 5901300.0
+    }
+   },
+   "owners_mail_goes": {
+    "here": {
+     "parcels": 248,
+     "acres": 4274.810196933167,
+     "land_value": 125190800.0,
+     "land_value_an_acre": 29285.69789831004,
+     "buildings_value": 75313500.0
+    },
+    "city": {
+     "parcels": 840,
+     "acres": 37407.59433966322,
+     "land_value": 512960000.0,
+     "land_value_an_acre": 13712.723554000617,
+     "buildings_value": 54375500.0
+    },
+    "region": {
+     "parcels": 426,
+     "acres": 28546.557214275534,
+     "land_value": 555612300.0,
+     "land_value_an_acre": 19463.373317821664,
+     "buildings_value": 81872200.0
+    },
+    "virginia": {
+     "parcels": 64,
+     "acres": 2940.0084307769876,
+     "land_value": 53568600.0,
+     "land_value_an_acre": 18220.55999541568,
+     "buildings_value": 10802700.0
+    },
+    "away": {
+     "parcels": 197,
+     "acres": 8922.079221823988,
+     "land_value": 244595000.0,
+     "land_value_an_acre": 27414.57388113128,
+     "buildings_value": 44252800.0
+    },
+    "not shared": {
+     "parcels": 1,
+     "acres": 15.287470950923943,
+     "land_value": 15500.0,
+     "land_value_an_acre": 1013.9021719000036,
+     "buildings_value": 0.0
+    }
+   },
+   "house_lots": {
+    "lots": 71357,
+    "acres": 22588.11412088312,
+    "land_value": 10921124800.0,
+    "land_value_an_acre": 483489.88948587,
+    "times_open_ground_an_acre": 26.607990404390193,
+    "note": "Built parcels between 150 square metres and two acres, people's or family trusts'. The land under a finished lot includes the streets and pipes that serve it, so the multiple is before those costs."
+   },
+   "the_wait": {
+    "one_unit_homes_permitted_a_year": 832.8333333333334,
+    "years": "2019 to 2024",
+    "acres_a_house_lot": 0.31655078157550237,
+    "acres_of_lots_a_year": 263.63404258879757,
+    "years_to_use_up_the_open_ground": 311.4405714382226,
+    "share_reached_in_a_generation": 0.09632656356062076,
+    "a_generation_is_years": 30,
+    "note": "Every permitted house counted as built on open ground, at the city's mean house lot and with no streets, so the wait reads short."
+   }
+  },
+  "Suffolk": {
+   "what_is_shared": {
+    "values": false,
+    "owner_type": true,
+    "zoning": true,
+    "year_built": false
+   },
+   "all_parcels": {
+    "parcels": 45301,
+    "acres": 255469.00052531995
+   },
+   "public_or_protected_in_parcels_of_five_acres_or_more": {
+    "parcels": 200,
+    "acres": 52497.12901205594
+   },
+   "open_private_ground": {
+    "parcels": 3601,
+    "acres": 159371.78300422817,
+    "share_of_all_parcel_acres": 0.623840006719064
+   },
+   "by_size": {
+    "5 to 20 acres": {
+     "parcels": 1915,
+     "acres": 19135.75825704095
+    },
+    "20 to 100": {
+     "parcels": 1279,
+     "acres": 58827.89549494643
+    },
+    "100 to 500": {
+     "parcels": 391,
+     "acres": 64899.31763979944
+    },
+    "500 or more": {
+     "parcels": 16,
+     "acres": 16508.811612441354
+    }
+   },
+   "on_the_models_ground": {
+    "outside the model's frame": {
+     "parcels": 3586,
+     "acres": 158371.6993398812
+    },
+    "unchanged": {
+     "parcels": 11,
+     "acres": 907.154521143804
+    },
+    "given back": {
+     "parcels": 4,
+     "acres": 92.9291432032002
+    },
+    "new city": {
+     "parcels": 0,
+     "acres": 0.0
+    }
+   },
+   "owners_mail_goes": {
+    "here": {
+     "parcels": 1159,
+     "acres": 22078.82622309857
+    },
+    "city": {
+     "parcels": 1429,
+     "acres": 67018.84606006228
+    },
+    "region": {
+     "parcels": 443,
+     "acres": 25073.639118588562
+    },
+    "virginia": {
+     "parcels": 238,
+     "acres": 15714.95579827962
+    },
+    "away": {
+     "parcels": 311,
+     "acres": 28974.949976223797
+    },
+    "not shared": {
+     "parcels": 21,
+     "acres": 510.56582797534537
+    }
+   },
+   "by_zoning": {
+    "A": {
+     "parcels": 3011,
+     "acres": 139496.1515005292
+    },
+    "RE": {
+     "parcels": 415,
+     "acres": 11639.498732713922
+    },
+    "RR": {
+     "parcels": 125,
+     "acres": 3615.752740573433
+    },
+    "SPLIT A, RE": {
+     "parcels": 11,
+     "acres": 1656.8149941982977
+    },
+    "C": {
+     "parcels": 12,
+     "acres": 1615.4697171398218
+    },
+    "SPLIT A, RM": {
+     "parcels": 5,
+     "acres": 343.2120774811899
+    },
+    "SPLIT A, VC": {
+     "parcels": 11,
+     "acres": 300.338157111882
+    },
+    "SPLIT A, M-2": {
+     "parcels": 6,
+     "acres": 274.96021204036083
+    }
+   },
+   "by_owner_type": {
+    "individual": {
+     "parcels": 2607,
+     "acres": 84566.31124981717
+    },
+    "trust": {
+     "parcels": 338,
+     "acres": 18356.736895534297
+    },
+    "entity": {
+     "parcels": 617,
+     "acres": 55832.478080851215
+    },
+    "nonprofit": {
+     "parcels": 21,
+     "acres": 308.59454095961553
+    },
+    "bank": {
+     "parcels": 2,
+     "acres": 20.976504016828052
+    }
+   },
+   "owners": {
+    "owners": 2736,
+    "acres_counted": 159085.0972711791,
+    "share_of_acres_held_by_the_largest": {
+     "1": 0.035150397412281535,
+     "10": 0.157386206015144,
+     "50": 0.3261068292402544,
+     "100": 0.41993355676564925,
+     "1000": 0.8755151565064296
+    },
+    "owners_who_hold_half_the_acres": 161,
+    "owners_with_100_acres_or_more": {
+     "owners": 360,
+     "acres": 105666.47020958565,
+     "of_which_companies": 104
+    },
+    "owners_with_1000_acres_or_more": {
+     "owners": 17,
+     "acres": 32984.93755823345
+    },
+    "median_acres_an_owner": 16.840244102256392,
+    "note": "Grouped by the salted keys of fetch_parcels_region.py: same owner name, or for companies the same mailing address. A family that holds through several names or trusts counts as several owners."
+   },
+   "how_it_is_held": {
+    "one name": {
+     "parcels": 1066,
+     "acres": 38449.5541375597,
+     "share_of_acres": 0.2412569741818075
+    },
+    "couple": {
+     "parcels": 1274,
+     "acres": 34086.37018513069,
+     "share_of_acres": 0.21387958108134092
+    },
+    "and others": {
+     "parcels": 236,
+     "acres": 13087.953381995429,
+     "share_of_acres": 0.08212214945005793
+    },
+    "estate or heirs": {
+     "parcels": 49,
+     "acres": 1546.9991881469323,
+     "share_of_acres": 0.009706857506299531
+    },
+    "life estate": {
+     "parcels": 17,
+     "acres": 767.9165445056734,
+     "share_of_acres": 0.004818397146785391
+    },
+    "trust": {
+     "parcels": 303,
+     "acres": 14984.254708013037,
+     "share_of_acres": 0.09402075088546573
+    },
+    "family or farm company": {
+     "parcels": 130,
+     "acres": 11971.200048473456,
+     "share_of_acres": 0.0751149282690516
+    },
+    "other company": {
+     "parcels": 489,
+     "acres": 43882.2545363946,
+     "share_of_acres": 0.27534519416922376
+    }
+   },
+   "by_surname": {
+    "groups": 1698,
+    "groups_that_hold_half_the_acres": 81,
+    "share_of_acres_held_by_the_largest": {
+     "10": 0.1732858305741886,
+     "50": 0.4067061157571071,
+     "100": 0.5434550266141458
+    },
+    "groups_with_100_acres_or_more": {
+     "groups": 333,
+     "acres": 126377.15622159254
+    },
+    "groups_with_1000_acres_or_more": {
+     "groups": 27,
+     "acres": 48169.189675475056
+    },
+    "groups_holding_under_more_than_one_name": {
+     "groups": 371,
+     "acres": 73150.4462973853,
+     "share_of_acres": 0.4598196031693139,
+     "median_names": 3.0
+    },
+    "note": "People, trusts and estates who share the first word of the owner name (the surname on these rolls), with any family or farm company of that name. Unrelated people who share a surname are joined, so this is the most concentrated the ground could be, as the count by name is the least."
+   },
+   "the_wait": {
+    "one_unit_homes_permitted_a_year": 656.1666666666666,
+    "years": "2019 to 2024",
+    "acres_a_house_lot": 0.31655078157550237,
+    "acres_of_lots_a_year": 207.71007117712546,
+    "years_to_use_up_the_open_ground": 767.2799980330436,
+    "share_reached_in_a_generation": 0.03909915555847453,
+    "a_generation_is_years": 30,
+    "note": "Every permitted house counted as built on open ground, at the city's mean house lot and with no streets, so the wait reads short; Chesapeake's lot, since Suffolk shares no values."
+   }
+  }
+ },
+ "three_cities": {
+  "open_private_acres": 258494.82143960334,
+  "outside_the_models_frame": 241213.4371253744,
+  "share_outside": 0.9331461101696897,
+  "on_the_new_citys_ground": 202.22471829496254,
+  "on_ground_given_back": 1705.4038442774877,
+  "times_the_new_citys_ground": 26.82285713589744
+ },
+ "the_new_citys_ground_acres": 9637.109877219447,
+ "what_a_city_here_pays_for_the_right_to_develop": {
+  "virginia_beach_fy2025_easement_value": 4643899.0,
+  "acres": 467.32,
+  "an_acre": 9937.299922964992,
+  "acres_enrolled_since_1997": 11358.0,
+  "the_same_price_on_all_the_open_private_ground": 2568740569.17862,
+  "note": "A yardstick, not an estimate: the programme buys rights in Virginia Beach's rural south, where little may be built anyway, and pays over 25 years. Ground nearer the edge would ask more."
+ },
+ "the_land_game_and_the_city": {
+  "cities": {
+   "Virginia Beach": {
+    "farm_value_an_acre": 2030.0,
+    "assessed_an_acre": 28792.08395617001,
+    "share_farming_explains": 0.07050549043585226,
+    "assessed_land": 489946300.0,
+    "as_farm_land": 34543904.168731205,
+    "assessed_above_farm_value": 455402395.8312688,
+    "paid_out_a_year_before_costs": 75615530.05719185
+   },
+   "Chesapeake": {
+    "farm_value_an_acre": 2520.0,
+    "assessed_an_acre": 18170.85327143295,
+    "share_farming_explains": 0.13868363595020508,
+    "assessed_land": 1491942200.0,
+    "as_farm_land": 206907968.92354804,
+    "assessed_above_farm_value": 1285034231.076452,
+    "paid_out_a_year_before_costs": 122673938.61073515
+   },
+   "Suffolk": {
+    "farm_value_an_acre": 2380.0
+   }
+  },
+  "assessed_above_farm_value_two_cities": 1740436626.9077208,
+  "paid_out_a_year_before_costs_two_cities": 198289468.667927,
+  "the_plans_building_a_year": {
+   "land_under_a_home_after_the_move": 98300.48333177684,
+   "a_homes_building_cost": 240000.0,
+   "land_share_of_a_homes_cost_if_the_builder_had_to_buy_it": 0.29057151312246854,
+   "land_the_builders_need_not_finance_a_year": 1396144602.2394397,
+   "building_a_year": 3408678097.8130608,
+   "note": "Land at ground rent over the landlord's yield, after the move. Building cost is the README's national-average figure."
+  },
+  "note": "Two cities share values (Virginia Beach, Chesapeake). Assessed above farm value is the part of the open ground's assessed land value that farming does not explain; some of it is house sites and amenity, and where a parcel is taxed on use the roll may already show less than the market. The yearly figure is acres of house lots a year times the gap between a lot's acre and open ground's."
+ },
+ "a_generation_of_building": {
+  "acres_reached": 17156.530136013916,
+  "share_of_the_open_private_ground": 0.066370885267512,
+  "years": 30,
+  "virginia_beachs_edge_premium_an_acre": 81172.6321931656,
+  "at_virginia_beachs_two_prices": 3790891694.021281,
+  "note": "The acres a generation's house building would reach, priced at what Virginia Beach's assessor adds at the edge, and the rest at what its programme paid in fiscal year 2025. Two Virginia Beach prices stretched over three cities: a yardstick for the order of size."
+ },
+ "a_couple_can_pass_untaxed": {
+  "basic_exclusion_amount_2026": 15000000.0,
+  "acres_at_assessed_value": {
+   "Virginia Beach": 1041.9530606283586,
+   "Chesapeake": 1650.9956660738699
+  }
+ },
+ "note": "Open private ground: parcels of five acres or more, not public, where the land is assessed above the buildings (Suffolk: rural zoning, since it shares no values). Assessed values may be use values where the land is in a city's use-value programme, so the land value an acre here can sit below the market's."
+}

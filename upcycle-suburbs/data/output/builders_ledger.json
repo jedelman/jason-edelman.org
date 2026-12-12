@@ -1,0 +1,290 @@
+{
+ "what": "A house at the edge against a home in the new city, for the builder and the lender.",
+ "a_home_in_the_plan": {
+  "building_cost": 240000.0,
+  "land_under_it_after_the_move": 98300.48333177684,
+  "land_share_if_bought": 0.29057151312246854
+ },
+ "the_work": {
+  "today_a_year": {
+   "by_city": {
+    "Chesapeake": {
+     "houses": 832.8333333333333,
+     "houses_value": 261004987.16666666,
+     "in_buildings_of_2_to_4": 1.3333333333333333,
+     "in_buildings_of_2_to_4_value": 172800.0,
+     "in_buildings_of_5_or_more": 72.16666666666667,
+     "in_buildings_of_5_or_more_value": 4514216.666666667,
+     "homes": 906.3333333333333,
+     "value": 265692003.8333333
+    },
+    "Hampton": {
+     "houses": 152.0,
+     "houses_value": 12704877.5,
+     "in_buildings_of_2_to_4": 0.0,
+     "in_buildings_of_2_to_4_value": 0.0,
+     "in_buildings_of_5_or_more": 3.3333333333333335,
+     "in_buildings_of_5_or_more_value": 388370.0,
+     "homes": 155.33333333333334,
+     "value": 13093247.5
+    },
+    "Newport News": {
+     "houses": 106.16666666666667,
+     "houses_value": 19683326.0,
+     "in_buildings_of_2_to_4": 1.1666666666666665,
+     "in_buildings_of_2_to_4_value": 159975.0,
+     "in_buildings_of_5_or_more": 147.66666666666669,
+     "in_buildings_of_5_or_more_value": 17001041.333333332,
+     "homes": 255.00000000000003,
+     "value": 36844342.33333333
+    },
+    "Norfolk": {
+     "houses": 303.1666666666667,
+     "houses_value": 45997606.50000001,
+     "in_buildings_of_2_to_4": 7.666666666666666,
+     "in_buildings_of_2_to_4_value": 1922555.5,
+     "in_buildings_of_5_or_more": 783.6666666666667,
+     "in_buildings_of_5_or_more_value": 94607664.49999999,
+     "homes": 1094.5,
+     "value": 142527826.5
+    },
+    "Portsmouth": {
+     "houses": 156.0,
+     "houses_value": 19640253.666666668,
+     "in_buildings_of_2_to_4": 0.0,
+     "in_buildings_of_2_to_4_value": 0.0,
+     "in_buildings_of_5_or_more": 18.666666666666668,
+     "in_buildings_of_5_or_more_value": 649425.0,
+     "homes": 174.66666666666666,
+     "value": 20289678.666666668
+    },
+    "Suffolk": {
+     "houses": 656.1666666666667,
+     "houses_value": 161497592.66666666,
+     "in_buildings_of_2_to_4": 0.3333333333333333,
+     "in_buildings_of_2_to_4_value": 33333.333333333336,
+     "in_buildings_of_5_or_more": 217.16666666666666,
+     "in_buildings_of_5_or_more_value": 19735395.833333332,
+     "homes": 873.6666666666667,
+     "value": 181266321.83333334
+    },
+    "Virginia Beach": {
+     "houses": 374.33333333333337,
+     "houses_value": 91610163.66666667,
+     "in_buildings_of_2_to_4": 2.3333333333333335,
+     "in_buildings_of_2_to_4_value": 306674.8333333333,
+     "in_buildings_of_5_or_more": 482.6666666666667,
+     "in_buildings_of_5_or_more_value": 49032652.166666664,
+     "homes": 859.3333333333334,
+     "value": 140949490.66666666
+    }
+   },
+   "seven_cities": {
+    "houses": 2580.6666666666665,
+    "houses_value": 612138807.1666666,
+    "in_buildings_of_2_to_4": 12.833333333333332,
+    "in_buildings_of_2_to_4_value": 2595338.6666666665,
+    "in_buildings_of_5_or_more": 1725.3333333333335,
+    "in_buildings_of_5_or_more_value": 185928765.49999997,
+    "homes": 4318.833333333333,
+    "value": 800662911.3333333
+   },
+   "years": "2019 to 2024",
+   "houses_in_the_three_cities_with_open_ground": {
+    "houses": 1863.3333333333335,
+    "houses_value": 514112743.5
+   }
+  },
+  "the_plan_a_year": {
+   "homes": 14202.82540755442,
+   "building": 3408678097.8130608
+  },
+  "the_plan_over_today": {
+   "homes": 3.2885791859424427,
+   "declared_value": 4.2573198403016255
+  },
+  "note": "Permit values are what applicants declare and leave out land; they read low against what a home costs to build, so the value multiple reads high."
+ },
+ "who_builds_today_2022": {
+  "all construction": {
+   "firms": 3179.0,
+   "with_fewer_than_five": 1938.0,
+   "workers": 31179.0,
+   "payroll": 1995580000.0
+  },
+  "residential building": {
+   "firms": 810.0,
+   "with_fewer_than_five": 635.0,
+   "workers": 3121.0,
+   "payroll": 179574000.0
+  },
+  "other building": {
+   "firms": 188.0,
+   "with_fewer_than_five": 85.0,
+   "workers": 2557.0,
+   "payroll": 208999000.0
+  },
+  "specialty trades": {
+   "firms": 2008.0,
+   "with_fewer_than_five": 1148.0,
+   "workers": 19908.0,
+   "payroll": 1180019000.0
+  }
+ },
+ "a_house_builders_ledger": {
+  "finished_lot": 91057.0,
+  "construction": 428215.0,
+  "financing": 10220.0,
+  "overhead": 38248.0,
+  "marketing": 5633.0,
+  "commission": 18955.0,
+  "profit": 72971.0,
+  "price": 665298.0,
+  "share_of_price": {
+   "finished_lot": 0.13686648689760078,
+   "construction": 0.6436439009286065,
+   "financing": 0.015361537235945397,
+   "overhead": 0.057490027025483316,
+   "marketing": 0.008466882509792604,
+   "commission": 0.028490992006589527,
+   "profit": 0.10968167648181718
+  },
+  "profit_over_construction": 0.17040738881169507,
+  "profit_and_financing_over_construction": 0.19427390446387913,
+  "lot_over_construction": 0.21264318157934683,
+  "lot_acres": 0.4799586776859504,
+  "profit_share_long_run_since_1998": 0.098,
+  "a_virginia_beach_lot_built_on_since_2000": {
+   "lots": 10335,
+   "assessed_land_a_lot": 273290.11127237545,
+   "acres_a_lot": 0.32974581806993747,
+   "times_the_surveys_lot": 3.0013080957243865,
+   "note": "Today's assessed land value, not what the builder paid."
+  }
+ },
+ "capital_at_work": {
+  "rule": "Capital at work is the lot from permit to completion plus half the building cost from start to completion. Paid to capital is the builder's profit plus financing cost. Sale and lease-up time, land held before the permit, tax and risk are left out on both sides, so read the ratios and not the rate.",
+  "the_house": {
+   "months_start_to_completion": 5.5,
+   "months_permit_to_start": 1.6,
+   "capital_at_work_dollar_years": 152007.99583333335,
+   "paid_to_capital": 83191.0,
+   "a_year_on_capital_at_work": 0.5472804212958204,
+   "at_the_long_run_profit": 0.4961528739757357,
+   "profit_and_financing_over_construction": 0.19427390446387913
+  },
+  "a_city_building_on_leased_ground": {
+   "2 to 4 homes": {
+    "months_start_to_completion": 7.8,
+    "relative_standard_error_percent": 12,
+    "months_united_states": 12.7,
+    "times_the_houses_months": 1.4181818181818182,
+    "margin_on_building_cost_to_match_the_house": 0.17786613692114164,
+    "margin_to_match_at_the_long_run_profit": 0.16124968404211412,
+    "dollars_a_home": 42687.87286107399,
+    "margin_to_match_if_the_builder_bought_the_land": 0.36092853738214736,
+    "the_lease_saves_of_building_cost": 0.18306240046100572
+   },
+   "5 to 9 homes": {
+    "months_start_to_completion": 13.2,
+    "relative_standard_error_percent": 21,
+    "months_united_states": 19.0,
+    "times_the_houses_months": 2.4,
+    "margin_on_building_cost_to_match_the_house": 0.3010042317127012,
+    "margin_to_match_at_the_long_run_profit": 0.2728840806866546,
+    "dollars_a_home": 72241.01561104828,
+    "margin_to_match_if_the_builder_bought_the_land": 0.6166934733240274,
+    "the_lease_saves_of_building_cost": 0.31568924161132617
+   },
+   "10 to 19 homes": {
+    "months_start_to_completion": 15.3,
+    "relative_standard_error_percent": 23,
+    "months_united_states": 16.3,
+    "times_the_houses_months": 2.7818181818181817,
+    "margin_on_building_cost_to_match_the_house": 0.34889126857608554,
+    "margin_to_match_at_the_long_run_profit": 0.31629745715953156,
+    "dollars_a_home": 83733.90445826053,
+    "margin_to_match_if_the_builder_bought_the_land": 0.6776563959346266,
+    "the_lease_saves_of_building_cost": 0.32876512735854097
+   },
+   "20 homes or more": {
+    "months_start_to_completion": 18.4,
+    "relative_standard_error_percent": 3,
+    "months_united_states": 19.1,
+    "times_the_houses_months": 3.3454545454545452,
+    "margin_on_building_cost_to_match_the_house": 0.4195816563267956,
+    "margin_to_match_at_the_long_run_profit": 0.380383870048064,
+    "dollars_a_home": 100699.59751843095,
+    "margin_to_match_if_the_builder_bought_the_land": 0.8268020981686247,
+    "the_lease_saves_of_building_cost": 0.40722044184182904
+   }
+  }
+ },
+ "what_virginia_caps_for_tax_credit_housing": {
+  "contractors_overhead_profit_and_general_requirements_cap": 0.14,
+  "developers_fee_cap": {
+   "a building of 4 homes": 0.15,
+   "a building of 12 homes": 0.13041666666666665,
+   "a building of 30 homes": 0.12416666666666666,
+   "a building of 100 homes": 0.09791666666666667
+  },
+  "note": "Caps for tax-credit housing. General requirements are site costs, not profit. The developer's fee is on total development cost; here the building cost stands in for it."
+ },
+ "the_lender": {
+  "the_bank": {
+   "construction_and_land_book": {
+    "whole_company": 1424249000.0,
+    "virginia_and_ne_north_carolina": 759514000.0
+   },
+   "of_it_lent_on_land": {
+    "whole_company": 495301000.0,
+    "share": 0.34776292628606376,
+    "virginia_and_ne_north_carolina": 338907000.0,
+    "share_there": 0.4462156062956048,
+    "kinds": [
+     "improved lots",
+     "raw land",
+     "land development"
+    ]
+   },
+   "reserve_against_loans": {
+    "construction and land development": 0.013302549554505863,
+    "multi-family": 0.0071768678436160615,
+    "residential 1-4 family": 0.01576876095477589,
+    "commercial real estate, not owner occupied": 0.007774841641927392
+   },
+   "note": "TowneBank's quarterly report for 30 September 2026. Multi-family is loans on standing apartment buildings, not on building them."
+  },
+  "the_plans_building_balance": {
+   "2 to 4 homes": {
+    "average_balance": 1107820381.7892447,
+    "times_the_banks_book_here": 1.45859112773332
+   },
+   "5 to 9 homes": {
+    "average_balance": 1874772953.7971833,
+    "times_the_banks_book_here": 2.4683849853948487
+   },
+   "10 to 19 homes": {
+    "average_balance": 2173032287.3558264,
+    "times_the_banks_book_here": 2.861082596707666
+   },
+   "20 homes or more": {
+    "average_balance": 2613319874.990013,
+    "times_the_banks_book_here": 3.4407790705503953
+   }
+  },
+  "todays_house_building_balance_seven_cities": 140281809.97569445,
+  "land_the_builders_need_not_finance_a_year": 1396144602.2394397,
+  "note": "Balances assume every building dollar is borrowed and drawn evenly, so they are the most a lender could have out, at the building's declared or modelled cost."
+ },
+ "illustration_only": {
+  "if_no_house_were_built_in_the_three_cities_with_open_ground": {
+   "houses_a_year": 1863.3333333333335,
+   "declared_value_a_year": 514112743.5,
+   "share_of_the_plans_homes_a_year": 0.1311945531867367,
+   "share_of_the_plans_building_a_year": 0.15082466831639058
+  },
+  "assessed_above_farm_value_two_cities": 1740436626.9077208,
+  "note": "Not a rule in the model and not in anyone's power to set here. Every permitted house is counted as built on open ground, so the first two lines are ceilings."
+ }
+}

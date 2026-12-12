@@ -1,0 +1,30 @@
+{
+ "four floors": {
+  "trips_a_day": 61898,
+  "timetable_hours_a_day": 7066,
+  "new_network": {
+   "revenue_hours": 3321894,
+   "dollars": 417163388,
+   "a_resident": 366
+  },
+  "whole_network": {
+   "revenue_hours": 5834666,
+   "dollars": 732717305,
+   "a_resident": 643
+  }
+ },
+ "five floors, a fifth park": {
+  "trips_a_day": 69140,
+  "timetable_hours_a_day": 8268,
+  "new_network": {
+   "revenue_hours": 3886832,
+   "dollars": 488108332,
+   "a_resident": 429
+  },
+  "whole_network": {
+   "revenue_hours": 6399604,
+   "dollars": 803662250,
+   "a_resident": 706
+  }
+ }
+}

@@ -1717,6 +1717,2664 @@ emoji sits in the right margin with the factor over the densest band. Rerun: `py
   greater than that of population density." That fits the bands here: little change across most US urban areas, a
   jump only in the few densest, where the shops are dense too.
 
+## Safer in a crowd: robberies per shop (2026-12-11, no page yet, `data/scripts/robbery_per_shop.py`)
+
+We asked: "our measure should be robberies per shop - so shopkeepers can rest assured they're safer in a crowd." And
+the slogan: "The slogan is, as usual, "we keep us safe." the novel finding is that that applies to shopkeepers as well
+as people on the street."
+
+**What robbery is.** It's a violent crime, not a property crime: taking something by force or the threat of force,
+from a person. Burglary and larceny are the property crimes. Norfolk's police split robbery four ways. From January
+2022 to December 2026 (4.9 years) there were 1,035: 684 of individuals (muggings), 245 of businesses, 77 carjackings
+and 29 home invasions. The business robberies are the ones to count per shop.
+
+**Method.** Each incident is placed at its hundred block: the mean of the assessor's parcels on that block face.
+858 of 1,035 place (217 of the 245 business robberies). The rest have no street, or a block number that's used on
+both sides of a split street with no direction given (Little Creek, Ocean View, Military). Each business robbery
+goes to the nearest storefront within 250 m. A storefront's crowd is the number of storefronts within 400 m. Two
+storefront counts that fail in different ways:
+- **The assessor's storefront parcels** (1,250: retail, restaurants, banks, pharmacies, gas, convenience). A shopping
+  centre is one parcel, so the crowd undercounts strip malls.
+- **OpenStreetMap's shops** (953 in Norfolk). Better mapped where people walk, so the crowd may be overcounted there.
+
+**Business robberies per 100 storefronts a year:**
+
+| Storefronts within 400 m | Assessor | OpenStreetMap | Leaving out convenience and gas (assessor / OSM) |
+|---|---|---|---|
+| 1–4, a shop on its own | 4.8 | 9.7 | 5.3 / 9.0 |
+| 5–14 | 3.2 | 4.4 | 2.8 / 3.4 |
+| 15–39 | 3.6 | 3.8 | 2.8 / 3.8 |
+| 40 or more | 2.8 | 1.5 | 2.4 / 1.4 |
+
+- **A shop on its own is robbed most, and a shop in a crowd least,** by both counts: 1.7 times as often by the
+  assessor's count, 6.7 times by OpenStreetMap's. It holds with convenience stores and gas stations left out. The
+  middle is flat; the difference is at the ends.
+- **The size of the gap isn't settled.** The lone-shop band is small (about 100 storefronts, 24 to 57 robberies),
+  and the two counts disagree by a factor of four on how big the gap is. Both agree on its direction.
+- **Convenience stores and gas stations** are 8% of storefront parcels and take 23% of the business robberies placed
+  (49 of 215): 9.5 per 100 a year against 2.9 for every other storefront (OpenStreetMap: 10.3 against 3.7).
+- **A few addresses carry it.** The 217 business robberies fall on 102 block faces; the 10 most robbed hold 30%.
+  60% are on a block face with a convenience store or gas station, and those are 20% of storefront block faces.
+  Criminologists call these risky facilities (Eck and Clarke; not yet read at source).
+- **Ghent:** 12 business robberies since 2022. Five are on the block faces of its two 7-Elevens (1100 Colonial Av,
+  1200 Redgate Av), four more on 1700 Colley Av, whose block has a convenience market by the assessor's class. Nine of
+  twelve, on blocks with a convenience store.
+
+**Muggings per resident** (robberies of individuals within 800 m, per 10,000 residents a year, by residents per km²
+within 800 m, bases left out): 4.8 below 1,500; 4.6 at 1,500–2,500; 5.7 at 2,500–3,500; 4.8 at 3,500–5,000; 0.2
+above 5,000. No rise with density. The densest band is Ghent and West Ghent, which are also among Norfolk's richest
+neighbourhoods, so the 0.2 says nothing about density on its own. Residents are a stand-in: the right denominator for
+muggings is people on the street, and nobody counts them.
+
+**On roads built for cars.** We asked: "I'm curious how many robberies are car-dependent?" The records don't say where
+a robbery happened (a lot, a pump, a sidewalk), so the proxy is the posted speed limit of the street each one is placed
+on (the city's street layer; 847 of 858 matched). Roads posted 35 mph or more are 19% of Norfolk's street length and
+carry 28% of its robberies; with carjackings added, 33%, a third. Business robberies: 47% on roads posted 35 or more;
+the 35 and 40 mph arterials alone are 7% of street length and carry 35% of them. Muggings: 23% on roads posted 35+.
+Carjackings are 7% of all robberies and need a car by definition. The rest is a proxy: a robbery on a 35 mph road
+isn't necessarily caused by the car, and a car-free city wouldn't simply delete it. Nationally, the FBI's 2020 NIBRS
+counts put about 10% of robberies at convenience stores and 5% at gas stations (as reported by CSP Daily News; not
+read at the FBI's tables).
+
+**Limits.** Placement is to the block, up to about 100 m off. Robberies reported to the police only. Five years in
+one city. Lone shops sit mostly on highways and stay open late; that's part of what car-built sprawl builds, but it
+means this doesn't separate the crowd from the kind of shop or its hours. Browning and others (2010) found violence
+falls past a density threshold while robbery keeps rising; we have read only the press release.
+
+## Hours a week for the car (2026-12-11, no page yet)
+
+We asked: "Could this arrangement mean that people need to work less? How many hours a week do we spend just paying for
+our cars?"
+
+- **What a household spends.** Households in the Virginia Beach–Chesapeake–Norfolk metro have 1.86 vehicles each
+  (ACS 2024 1-year: 1,335,197 vehicles, B25046, over 717,911 households, B11001). At what American households spend per
+  vehicle ($6,470 in 2025, the Consumer Expenditure Surveys; national, see the cars study) that's about $12,000 a year,
+  15% of the metro's median household income ($82,402, B19013).
+- **In hours.** Median earnings for a full-time, year-round worker here are $65,068 for men and $53,422 for women
+  (B20017), $31.28 and $25.68 an hour over 2,080 hours, before tax. Paying for the household's cars takes 7.4 to 9.0
+  hours of that work a week, about one working day. One car takes 4 to 5 hours a week. Cars are paid for after tax, so
+  these are low.
+- **Against the car-free city.** Aim for 100's buses cost $1,657 a household a year (operating, through taxes and fares).
+  The difference, about $10,400, is 6.4 to 7.8 hours a week at those wages.
+- **Who keeps it.** The money loop already showed that when households stop paying for cars, the money goes to whoever
+  owns the land unless the land is held in common (the climate fund). A shorter week is on offer only if the land is.
+- **Prior work.** Ivan Illich's *Energy and Equity* (1974): "The model American puts in 1,600 hours to get 7,500 miles:
+  less than five miles per hour", counting the hours driving and the hours working to pay for the car. Read in
+  secondary sources only; check the book before quoting it.
+
+## The argument in one sentence, checked (2026-12-11, no page yet)
+
+We asked: "Using land held in common to gather together gives us more time, money, power, nature, culture.... here's
+how? Am I missing anything?" Added since: safety, freedom, opportunity, the future. Each claim below is marked for what
+holds.
+
+- **Time, spent twice.** "You work to earn the money to pay for your commute and the car you commute in, so you're
+  spending the time twice." Nearly literally: a car commuter here spends 25.5 minutes each way (ACS 2024, B08136 over
+  B08301: 19.2 million minutes a day over 752,036 car commuters; 94% of those who travel to work), 4.3 hours a week,
+  and 4.0 to 4.8 hours a week earning for the one car (above). A household: 12 to 13 hours a week at the wheel (2017
+  NHTS: 12.6 in the 52 metros, 12.2 nationally; Hampton Roads' 190 sampled households 14.5) plus 7.4 to 9.0 earning for
+  its cars, about 20 to 22 hours a week. Illich's count, redone: 17,000 miles a year over those hours is about 16 miles
+  an hour, a bicycle's pace (26 mph counting the driving alone). Mixed years (2017 travel, 2024 pay, 2025 costs). The
+  model hasn't measured travel time in the car-free city, so only the earning half is a measured saving.
+- **Culture, as dice rolls.** "we're just giving the city more dice rolls on independent artists (doesn't NYC have
+  something like 47x the artists per capita?)" Not 47: independent artists, writers and performers with no employees
+  (Census Nonemployer Statistics 2022, NAICS 7115) are 24.6 per 10,000 people in the seven cities, 31.9 in the US, 83.2
+  in New York City (3.4 times Hampton Roads), 100.6 in Brooklyn, 172.8 in Manhattan (7 times). In count, New York has
+  19 times as many (69,529 against 3,588). Counted where they file taxes; side work counts.
+- **What it costs.** "LESS THAN ONE NEW LANE ON I-64." Holds for a year of the buses: the HRBT expansion is $3.9
+  billion for about 10 miles of I-64, taking the harbor crossing from four lanes to eight (VDOT; WHRO, 10 April 2026),
+  about $975 million a new lane (our division), and Aim for 100's whole network is $732 million a year. Doesn't hold
+  for the whole move: the climate fund is $8.6 billion for Norfolk alone (lent and repaid from ground charges, where the
+  HRBT is spent), and building the new city isn't costed here at all.
+- **A quarter acre each.** "We should be measuring acres of park per family regionally - that's what the transit
+  network is for." The ground the model gives back, 127,506 acres, is in the model's frame, where 1.14 million people
+  live in about 455,000 households (the frame's people at the seven cities' 2.5 a household, ACS 2024 B11001 over the
+  Census 2024 estimates): **0.28 acres a household, 0.95 for each of the about 134,000 with someone under 18** (B11005
+  share). An earlier version of this line divided by all seven cities' 583,382 households and got 0.22: wrong
+  denominator, since the frame leaves out most of Suffolk and the south of Chesapeake and Virginia Beach. The quarter
+  acre doesn't go away: it's joined up. It counts as park only under a rule the model doesn't have yet, ours to set:
+  working orchards "required to have public right of way for recreation". Today's park acres and the acres within
+  reach are in "Saturday, out of town" below.
+- **Power, in Ostrom's shape.** "Power is Ostrom's argument and should take her shape". Her eight design principles
+  (as Power Explained gives them) against the plan, our reading: boundaries (1) partly, the standing line says who
+  decides but not who holds a share; rules that fit the place (2) and collective choice (3) in intent, through block
+  assemblies, with no mechanism designed; monitoring (4) partly, every number comes with its code but nobody audits
+  the fund yet; graduated sanctions (5) and fast, local conflict resolution (6) not designed, and the Southside needs
+  (6) most; recognition by outside authority (7) is the state's to give; nested enterprises (8) is "the cities can
+  remain independent", and the polycentric metropolis is Vincent Ostrom, Tiebout and Warren (1961).
+- **Ours to say, not to measure.** "Who decides: WE DO - if we have the courage!" "Schools! Will they be better?
+  Maybe! The bar is very very low!"
+
+## Saturday, out of town: the beach, the woods and acres within reach (2026-12-11, no page yet)
+
+"Let's get to Saturday." And: "We should be measuring acres of park per family regionally - that's what the transit
+network is for." Three scripts: `data/reach/fetch_nature.py` (the places), `data/reach/nature_lines.py` (four Saturday
+lines), `data/reach/saturday.py` (the scores, `data/output/saturday.json`). The router is `data/reach/reach.py` with three
+new config keys (`extra_dest`, `extra_needs`, `only_windows`), and it now records the minutes to each place.
+
+**The places** (OpenStreetMap, 2026-12-11). Beaches: `natural=beach` of half a hectare or more, or named: 60. Wild
+places: named parks, reserves and protected areas of 1 km2 (247 acres) or more, not tagged private: 46, 203,417 acres
+in the download box, the Great Dismal Swamp refuge alone 112,315. Ground on a military installation (Census TIGER
+2023) is left out, since OpenStreetMap rarely tags a base's beach as closed. Outlines that overlap are merged, so no
+acre counts twice.
+
+**The trip.** Door to door on Saturday 2026-12-12, leaving at 11:00, 11:20 and 11:40 (the median of the three), on
+foot and by transit, to the nearest edge of a beach and of a wild place. Share of the frame's 1.14 million residents:
+
+| Layout | Beach in 30 min | 45 | 60 | Wild place in 30 | 45 | 60 | Wild acres within the hour, median resident | mean |
+|---|---|---|---|---|---|---|---|---|
+| Today, today's Saturday buses | 12.5% | 26.8% | 45.9% | 8.8% | 17.2% | 27.4% | 0 | 1,965 |
+| Today, every route every 15 minutes | 18.1% | 41.8% | 66.8% | 12.1% | 25.5% | 43.7% | 0 | 2,260 |
+| Unsprawled, today's Saturday buses | 7.0% | 16.8% | 42.0% | 2.7% | 4.9% | 18.1% | 0 | 202 |
+| Unsprawled, every route every 15 minutes | 10.9% | 36.4% | 79.3% | 7.5% | 16.3% | 47.2% | 0 | 741 |
+| Aim for 100 | 15.2% | 52.4% | 98.1% | 8.0% | 35.7% | 75.6% | 1,413 | 1,223 |
+| Aim for 100 plus four Saturday lines | 15.2% | 53.1% | 98.1% | 14.2% | 48.5% | 81.8% | 4,328 | 13,792 |
+
+- **A beach within the hour: 46 in 100 today, 98 in 100 on the Aim for 100 network.** Within 45 minutes, 27 and 52.
+- **The move takes people off the shore, by design.** The model gives back the low ground, and the shore is the lowest.
+  Within a 10-minute walk of a beach: 4.6% today, 1.7% unsprawled (within 20 minutes: 7.9% and 4.6%). Closer together
+  with today's buses is worse than today on every Saturday column. The layout needs its network.
+- **Today a quarter of us have no bus stop within 800 m** (25.0%). Unsprawled 4.7%, Aim for 100 none.
+- **The network built for daily needs doesn't reach the big wild places.** On Aim for 100, 76 in 100 reach a wild
+  place within the hour, but for 62 in 100 that place is Stumpy Lake (1,413 acres). The swamp, Back Bay and False Cape:
+  nobody. First Landing: 9 in 100. Today's mean of 1,965 acres is the 1.4% who live along the swamp's edge.
+- **Four Saturday lines fix most of that for 0.2% of the network's cost** (`nature_lines.py`). One rule, nothing
+  picked by hand: every wild place of 2,500 acres or more whose nearest edge is within 12 km of a rapid stop gets an
+  express line from that stop, every 15 minutes, 8:00 to 19:00. That makes one line to the Great Dismal Swamp (13.2 km,
+  20 minutes), two to Back Bay (12.8 and 8.4 km) and one to First Landing (5.1 km, 8 minutes). Cost as the network's:
+  13,045 revenue hours on 110 weekend days and holidays, **$1.6 million a year** against $732 million. Within the hour:
+  Back Bay 0 to 29 in 100, First Landing 9 to 29, the swamp 0 to 8. The median resident's wild acres within the hour
+  go from 1,413 to 4,328, the mean from 1,223 to 13,792. "We can run an airport BRT or LR easily with the new layout"
+  holds for the woods too.
+
+**Acres of park a household, today and unsprawled** (`green` in `hr.json`: every open park and reserve of any size,
+merged).
+- **The seven cities already hold a quarter acre of public nature a household, and two thirds of it is the swamp.**
+  129,977 acres in the seven cities, 0.22 a household (583,382) and 0.76 for each with someone under 18 (172,102). The
+  Great Dismal Swamp refuge's share inside the seven cities is 84,930 acres. No layout's daily network reaches it.
+- **Where the model's 1.14 million people live, it's a twentieth of that.** In the frame: 13,591 acres of park, 0.03
+  acres a household (1,300 square feet), 0.10 for a household with children. Unsprawled gives back 127,506 acres:
+  0.28 a household, 0.95 for each with children, and with today's parks 0.31, ten times today's. It counts as park
+  only under the public-right-of-way rule above.
+
+Limits. The Saturday is in December, so the summer oceanfront trolleys aren't running. A trip ends at the edge of a
+place, not at a gate or a trailhead, so times read low, most of all at the swamp. "Open" is OpenStreetMap's tagging:
+we haven't checked each place's rules (wildlife management areas ask for a permit; some refuges are closed in part).
+OpenStreetMap misses many small parks, so park acres are a floor; an outline's inner waters count as its area. The
+Saturday lines run the straight line times 1.3, not a real road. The frame's households are an estimate. The model
+has no rapid stop on the Peninsula, so the rule gives Newport News Park no line.
+
+## Weaving green into the city (2026-12-11, no page yet, `data/scripts/weave.py`)
+
+We asked: "How much can we weave parks into the city (greenbelts, green streets, etc) without losing critical density?"
+And: "Barcelona and Paris would be the prototypes here".
+
+- **The total doesn't change. Only where it is.** The same people on the same floors need the same ground under
+  buildings. Every acre of park inside the city is an acre the city spreads over at its edge, which would have been
+  orchard. Weaving trades green at the door against shops at the door. Only height buys both.
+- **What a resident stands on.** The model's city square holds 285 people (rule 2), so 35 m2 of city ground each: 12.6
+  of street (0.36 of the ground: a 20 m street every 100 m, downtown Norfolk's grid), 10.7 open inside the blocks and
+  11.8 under buildings (floor space 2.1 times the block's ground, so four floors cover 52% of a block). Two thirds of
+  the new city's ground is open before any park is added. The split inside the block follows from the rules; the model
+  doesn't draw it.
+- **Green in the street costs no homes.** How much of a 20 m street has to stay hard for buses, bikes, deliveries and
+  fire engines is a design choice not made yet. A third to a half planted (our guess, to be set against Barcelona's
+  green axes) is 4 to 6 m2 a resident, 12 to 18% of the city's ground.
+- **Park on ground buildings would take costs about one kind of place for each tenth of the city.** With a share g of
+  the city's ground as park, everyone's walk holds (1-g) as many people. Kinds of place a 15-minute walk keeps
+  (`density_viability.py`'s 55), four floors:
+
+  | Park woven in | People within the median walk | Kinds, edge resident (10th pct) | 25th pct | Median | Floors that hold the walk as it is | New network a resident |
+  |---|---|---|---|---|---|---|
+  | none | 29,925 | 27 | 35 | 37 | 4 | $366 |
+  | a tenth | 26,932 | 26 | 34 | 36 | 4.4 | $407 |
+  | a fifth | 23,940 | 23 | 32 | 35 | 5 | $458 |
+  | 30% | 20,948 | 21 | 29 | 34 | 5.7 | $523 |
+  | 40% | 17,955 | 18 | 27 | 31 | 6.7 | $610 |
+  | half | 14,962 | 14 | 23 | 27 | 8 | $732 |
+
+- **There's no cliff. Critical density is a ladder.** From the median resident's walk, the first to go are the barber
+  (at the threshold now), the food truck (16% woven in), the florist (23%), the electronics store and the vet (a
+  third), the laundromat (40%), the bakery (43%). The daily needs hold far longer. The edge resident keeps a
+  supermarket until 63% is park, child care and a cafe until 73%, a pharmacy until 46%, a bar until 40%. The edge
+  resident has no bakery within a walk as it is.
+- **A fifth floor buys a fifth of the city as park** (4 / 0.8 = 5), with nothing lost. Spent on shops instead, it brings
+  the hardware store and the theater company (4.5 floors' worth); the bookstore needs 5.8. At ten floors with a fifth
+  woven in, the median walk keeps 47 kinds.
+- **What the ladder doesn't show.** Lines and streets grow by the same 1/(1-g), so the new network's $366 a resident
+  becomes about $458 with a fifth woven in.
+- **Between the pieces, the model is at its limit.** Country half a mile wide within half a mile of every home is rule
+  6 already, and it's in every number above. Alexander's full mile leaves room for 12% of the four-floor city.
+- **Barcelona, by the same measure.** Its median resident has 44,432 people within a walk and keeps 47 kinds; its edge
+  resident 7,353 and 14. Unsprawled's median walk is a third less dense. In walk terms, four floors here is Barcelona
+  with a third of its ground turned to park.
+
+**Five floors, a fifth of it park** (Jason, 12-11: "Holy crap we get 20% parkland if we bump up to 5 floors. SOLD."
+And the pitch: "suburbanites still get "trees 0ft from your front door" AND "no car needed""). Five floors on four
+fifths of the ground and park on the rest is the same 285 people a square as four floors on all of it, so nothing
+else in the model moves: the same squares, the same 98 in 100, the same network at the same cost, the same 37 kinds.
+- **What a resident stands on then** (`five_floors_a_fifth_park` in `weave.json`): 7.0 m2 of park, 10.1 of street,
+  8.6 open inside the block, 9.4 under buildings. `weave.json` plants a third to a half of the street (3.4 to 5.1 m2),
+  our first guess. Set against Barcelona's built green axes it's 12% to a third (1.2 to 3.4 m2; next sections), so 17
+  to 19 m2 of green at the door, and 453 m2 of orchard and marsh a resident within half a mile (127,506 acres over
+  the frame's people). A quarter-acre lot is 1,012 m2, about 400 a person.
+- **How near the park is depends on how the parks are grouped.** Worked in the next section.
+- **What "trees 0 ft from your front door" needs to be true:** a rule that every street is planted. It's rule 10 of
+  the model now (next section). And it's a tree held in common, on the street and in the block's court, not a private
+  yard (Jason, 12-11: "Of course it's not private - we're commoning the city.").
+- **Not done:** the pages and posters still say four floors; street-smarts' downtown massing is at four (five on a
+  few blocks); a fifth floor's building cost isn't worked (nor is any building cost).
+
+Limits. First order: every walk is scaled alike and the city keeps its shape. The thresholds are what US counties
+sustain per person at each density, not a forecast for one street. Barcelona's and Paris's own numbers are two
+sections down.
+
+## Five floors, a fifth of it park: the model (2026-12-11, no page yet)
+
+Jason, 12-11: "Let's add it. Of course it's not private - we're commoning the city. Parks should be clustered,
+honestly, so should buildings." And: "we still need to do a prose pass! But after we have a rock solid model". So the
+five-floor layout is a third layout of the model now, with three rules added to `data/scripts/unsprawl.py` (rules 8 to
+10 in its docstring), and the measures are rerun on it. The pages, the posters and every file they load are unchanged:
+the new layout is written to `data/output/` only.
+
+**The rules.**
+- **8. Five floors, a fifth of the city park.** The four-floor city's 3,900 squares stay the city's ground. 780 become
+  park (7.8 km2, 1,927 acres) and their people move onto the other 3,120, at 356 a built square: the same building
+  footprints, one floor taller.
+- **9. Parks are clustered, and so are buildings.** Each kilometre square of the city gives up the fifth of its squares
+  that lie lowest against the ground around them (elevation less its mean within about 500 m), so every neighbourhood
+  has a park, the parks follow the old creek beds and swales, and the built squares stay together between them. Chosen
+  from six groupings (below) because of two earlier lines of Jason's: "the reality in the ground always supersedes any
+  kind of rigid metric" (12-08) and "hydrology should include surface water, since we're uncovering old streambeds"
+  (12-09). It's a switch (`PARK_TILE_KM`, `park_squares`), his to change. Our reading of "so should buildings", not
+  confirmed: at the model's grain it means built squares contiguous between the parks. It may also mean shops and work
+  grouped into centres, which the model still doesn't do.
+- **10. Every street is planted.** A street is 20 m wide every 100 m. Between 12% and a third of it is trees and
+  planting, in common, and the rest stays hard for buses, bikes, deliveries and fire engines. 12% is the built example:
+  Barcelona's four green axes, on streets of the same 20 m, plant 12% on average with a tree for every 3.2 m of street
+  (next section, re-read at source). A third is ours, with no built example behind it. **Our first guess, a third to a
+  half, was three to four times what Barcelona built.** At Barcelona's rate the city's 562 km of street carries about
+  177,000 street trees, one for every 6.3 residents.
+
+**How the parks were grouped** (`data/scripts/park_clusters.py`, `data/output/park_clusters.json`): the same 780
+squares of park, six ways, on the model's grid. Kinds of place a 15-minute walk keeps, for the edge resident (10th
+percentile), the lower quarter and the median:
+
+| Grouping | Kinds: edge / quarter / median | Homes within 250 m of a park | Median home to a park | The park nearest the median home |
+|---|---|---|---|---|
+| Four floors, no park | 27 / 35 / 37 | | | |
+| A hectare beside every home (every fifth square) | 27 / 35 / 37 | 98% | 50 m | 2 acres |
+| A round park every 500 m | 27 / 35 / 37 | 95% | 91 m | 10 acres |
+| A round park every kilometre | 27 / 34 / 36 | 65% | 174 m | 25 acres |
+| Each neighbourhood's lowest ground (rule 9) | 27 / 34 / 36 | 75% | 174 m | 20 acres |
+| The lowest ground anywhere | 25 / 34 / 38 | 44% | 311 m | 22 acres |
+| A few large parks, two kilometres apart | 23 / 34 / 38 | 29% | 450 m | 54 acres |
+
+Clustering is nearly free up to parks of about 25 acres. Past that the edge resident pays for it (27 kinds to 23)
+while the median gains one, and most homes are no longer near a park.
+
+**The layout** (`data/output/unsprawl_five.json`, `stats`). 164 parks, half the park ground in parks of 25 acres or
+more, the largest 62 acres (25 hectares). A quarter of homes are within 50 m of a park's edge, half within 150 m,
+three quarters within 250 m, 95% within 400 m. 25,055 people live today on squares that become park. 10,357 jobs and
+19 more food shops move off park squares to the nearest built square. A resident's 35.1 m2 of city: 7.0 park, 10.1
+street (1.2 to 3.4 planted), 8.6 open inside the block, 9.4 under buildings (52% of the block, as at four floors). So
+17 to 19 m2 of green at the door, in common, before the orchards.
+
+**The measures rerun, four floors against five with parks.** This table is five floors on every built square, as first run. Since
+rule 11 the model's five-floor layout carries a height gradient; the three-column table in the next section sets the
+gradient beside it.
+
+| Measure | Four floors | Five floors, a fifth park |
+|---|---|---|
+| Kinds of place within a walk: edge / quarter / median (`density_viability.py`) | 27 / 35 / 37 | 27 / 34 / 36 |
+| A park or the country within a ten-minute walk | 91.8% | 98.9% |
+| Every need, today's buses (`reach/unsprawled.py`, `data/output/needs_five.json`) | 26.6 in 100 | 29.6 |
+| Every need, every route every 15 minutes | 49.7 in 100 | 54.9 |
+| Every need, Aim for 100 (`LAYOUT=five reach/hundred.py`) | 98.50 in 100 | 98.51 |
+| Short of a need off the bases, Aim for 100 | 855 people | 712 |
+| Pocket parks Aim for 100 has to add | 72 | 48 |
+| Jobs within 45 minutes, median resident, Aim for 100 | 124,637 | 117,930 |
+| The new network: local km / rapid km / stops | 352 / 164 / 633 | 340 / 174 / 604 |
+| The new network a year (`reach/network_cost.py`) | $417 million, $366 a resident | $411 million, $361 |
+| With today's routes every 15 minutes | $732 million, $643 a resident | $727 million, $638 |
+| Saturday, a beach within the hour, Aim for 100 (`reach/saturday.py`) | 98.1% | 97.6% |
+| Saturday, a wild place within the hour, with the four Saturday lines | 81.8% | 82.1% |
+| Wild acres within the hour with the lines, median / mean resident | 4,328 / 13,792 | 1,413 / 12,872 |
+| People who move (`unsprawl_moves.py five`, `data/output/moves_five.json`) | 995,189 | 1,018,687 |
+| Median move | 4.8 km | 4.6 km |
+| Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 65.9% | 67.1% |
+
+What moved and why:
+- **The park need is nearly closed by the layout itself:** 92 in 100 had a park or the country within ten minutes'
+  walk, now 99. That lifts "every need" on today's routes run every 15 minutes from 50 in 100 to 55 before any new
+  network, and Aim for 100 adds 48 pocket parks, not 72.
+- **Kinds within a walk:** the median resident loses one kind, the barber, which sat on the threshold (51% of
+  residents had one within a walk, now 50%). The edge resident loses none.
+- **The network costs the same** (1% less), because the city's ground is the same. `weave.py`'s rise of 1/(1-g) is for
+  park woven in at fixed floors, where the city spreads.
+- **The median resident's wild acres on a Saturday fall from 4,328 to 1,413** though the mean barely moves. The rapid
+  lines are drawn from the people's own centres, they came out a little differently, and fewer people are within the
+  hour of Back Bay (24% and 20% of residents for its two pieces, against 29% and 24%). That median sits on a knife
+  edge: it's the acreage of whichever big place half the people can just reach. Quote the shares, not the median.
+- **23,500 more people move,** the ones living on squares that become park. Moves are no longer.
+
+**Checked that four floors didn't move:** `data/output/unsprawl.json` came out byte-identical; the served
+`unsprawl-hr/unsprawl.json` decodes to the same grids and stats (its gzip timestamps differ, so the committed file was
+kept); `unsprawl-hr/needs.json`, `density/density.json` and the four-floor router inputs came out identical.
+
+**Norfolk's ground on five floors** (`python3 data/scripts/unsprawl_ledger.py five`, `data/output/ledger_five.json`;
+the page's `ledger.json` came out identical). The new city in Norfolk is the same 10.4 km2 (4.0 square miles). It was
+1.49 km2 of street and 8.87 of blocks. It is now 1.20 of street, 7.12 of blocks and **2.04 km2 of park (0.79 square
+miles, 504 acres)**. Orchard, marsh and unchanged ground are the same to the hectare.
+
+| What Norfolk's park squares are today | km2 |
+|---|---|
+| Unpaved (yards, lawns, lots) | 0.93 |
+| Paved: road 0.29, parking 0.28, sidewalks and driveways 0.17 | 0.74 |
+| Roofs (homes 0.23) | 0.37 |
+
+So more than half of Norfolk's new parkland is made by taking up pavement and roofs: these are parks that have to be
+built, not kept. On those squares today: 1,137 houses, 41 shops and restaurants, 28 offices, 17 places of worship, 259
+parking lots and 2,736 jobs. The model moves the jobs to the nearest built square; the ledger only counts the rest.
+
+**The climate fund on five floors** (`LAYOUT=five python3 data/scripts/unsprawl_flows.py`,
+`data/output/flows_five.json`; `flows.json`, which the loop figure reads, came out identical). One rule added, ours,
+Jason's to confirm: **a home on a square that becomes park gets the same swap as a home on ground given back, for its
+building's balance on the same falling schedule.** Its land is already bought in the fund's first step (the new
+city's land, parks included, is the same ground as at four floors), and nothing is left as farmland under a park.
+
+| Norfolk, present values | Four floors | Five floors, a fifth park |
+|---|---|---|
+| The new city's land, bought first | $1.30 billion | $1.30 billion |
+| Swaps on ground going to orchard | $5.92 billion | $5.92 billion |
+| Swaps on ground below the 2100 line | $1.37 billion | $1.37 billion |
+| Swaps for homes on park squares | | $0.155 billion |
+| The fund | $8.59 billion | $8.75 billion |
+| The charge a household a year | $4,164 | $4,223 |
+| The fund's share of what the market would take | 70% | 71% |
+| Homes that move a year over the term | 2,645 | 2,732 |
+
+2,381 homes in Norfolk stand on squares that become park (1,258 accounts, assessed at $525 million: $405 million of
+buildings, $119 million of land already counted in the new city's land). The parks cost the fund 1.8% more, $59 a
+household a year. The window closes in the same years. The regional fund is not measured for this: outside Norfolk
+there is no assessor record square by square, so the seven-city figure carries no park swaps. By Norfolk's ratio it
+would be about 2% more.
+
+**Still not rerun on five floors:**
+- **The ledger's figure** on the Unsprawled page (it has no park kind; the page stays at four floors until the prose
+  pass). `unsprawl_spectra.py` and `unsprawl_mix.py` are at four floors too.
+- **Ten floors** has no park rule; **the downtown massing** (street-smarts) is at four floors.
+- **Building cost.** A fifth floor usually means an elevator, which is why Jason held four ("that's why I was trying to
+  hold 4 floors. But building costs are a different game."). No building cost is worked anywhere in the model, and
+  neither is the cost of making the parks (taking up 0.74 km2 of pavement and 0.37 km2 of roofs in Norfolk alone).
+- **Centres.** Shops and work still land square by square, not in centres.
+
+## Four floors is an average: the density gradient (2026-12-11, no page yet, `data/scripts/height_gradient.py`)
+
+Jason, 12-11, asked whether "so should buildings" meant centres: "So should buildings - 4 floors is an average. We
+should be running a gradient of density and height should follow density." Until now every built square carried the
+same height. Now height is a gradient, and five floors is its average over the built squares, which is four over the
+city's ground with its parks counted.
+
+**The test.** The five-floor layout stays exactly as it is: the same city squares, the same fifth of them park, the
+same people, 71.2 people a floor on a built square. Only the height moves. Two questions: what
+height follows, and whether a piece of city may gain people at another piece's cost. The city is 80 separate
+pieces; the largest is 802 squares, and 13 are 100 squares or more.
+First order: jobs, shops, parks and the bus network are left where five floors everywhere put them.
+
+| What height follows | Kinds within a walk: edge / quarter / median | Kinds, average | A hardware store within a walk | A bookstore | Living in squares of four floors or fewer | Of eight or more | Jobs within a walk, median resident | Within 400 m of a rapid stop |
+|---|---|---|---|---|---|---|---|---|
+| Five floors on every built square | 27 / 34 / 36 | 37.5 | 37% | 16% | 0% | 0% | 5,814 | 33% |
+| **Each piece its own centre, 2 to 10 floors (rule 11)** | 27 / 35 / 39 | 39.0 | 49% | 31% | 19% | 12% | 5,688 | 39% |
+| The same, 3 to 8 floors | 27 / 35 / 38 | 38.4 | 44% | 26% | 13% | 0% | 5,746 | 37% |
+| The same, 2 to 12 floors | 26 / 35 / 39 | 39.2 | 50% | 33% | 22% | 20% | 5,652 | 40% |
+| Each piece, height following today's centres | 27 / 35 / 38 | 38.5 | 44% | 26% | 19% | 12% | 6,132 | 36% |
+| Each piece, following the work | 26 / 34 / 38 | 38.0 | 41% | 24% | 19% | 12% | 6,012 | 34% |
+| Each piece, following the rapid line | 27 / 35 / 39 | 38.5 | 46% | 24% | 19% | 12% | 5,925 | 44% |
+| Each piece, following the park front | 27 / 34 / 36 | 37.3 | 34% | 16% | 19% | 12% | 5,824 | 32% |
+| One middle for the whole region, 2 to 10 | 26 / 35 / 47 | 41.0 | 64% | 55% | 24% | 28% | 4,344 | 36% |
+| One middle for the whole region, 2 to 16 | 21 / 34 / 47 | 41.6 | 70% | 65% | 29% | 48% | 3,468 | 39% |
+| The whole region, settled (people follow height, height follows people) | 23 / 34 / 47 | 40.6 | 63% | 55% | 24% | 28% | 4,091 | 34% |
+| Each piece of 100 squares or more, four floors and eight | 27 / 34 / 38 | 38.4 | 44% | 25% | 47% | 31% | 5,743 | 38% |
+| The whole region, four floors and eight (three squares in four at four floors) | 26 / 33 / 41 | 39.0 | 51% | 44% | 60% | 40% | 4,773 | 36% |
+
+What it shows:
+- **A gradient buys variety without one more person.** With every piece keeping its own people, the median resident
+  goes from 36 kinds of place to 39, a bookstore within a walk from 16 in 100 to 31, a hardware store from 37 to 49,
+  and nobody loses: the edge resident keeps 27 kinds and the lower quarter gains one.
+- **Inside a piece, what height follows hardly matters.** The middle, today's centres, the work and the rapid line
+  all land within one kind of each other on average. The middle keeps the most kinds; the rapid line puts the most
+  people by a rapid stop (44 in 100 against 39); today's centres and the work put more jobs within a walk. The park
+  front puts 62 in 100 within 150 m of a park (49 otherwise) and buys no kinds at all.
+- **The big lever is whether people may concentrate across pieces.** One middle for the whole region takes the median
+  resident to 47 kinds and puts a bookstore within a walk of 55 in 100. It does it by thinning the small pieces into
+  the big one: the edge resident loses a kind, and the median resident's jobs within a walk fall by a quarter (5,814
+  to 4,344). Our reading of that fall: the work is at the edges, on the bases and the waterfront. Left to feed
+  itself (people follow height, height follows people) the edge resident falls to 23 kinds. Steeper does the same:
+  at 2 to 16 floors the edge resident is down to 21.
+- **Four floors for most is possible and costs variety.** Three squares in four at four floors and the top quarter
+  at eight puts 60 in 100 residents at four floors or fewer, with the region's middle taking the height. Kept inside
+  each piece it is 47 in 100, and the median resident keeps 38 kinds. Whether four floors can go without an elevator
+  is a question for the building code, read below.
+
+**The rule in the model (unsprawl.py rule 11, `height_floors`, `GRADIENT = (2, 10)`).** Each piece of city has its own
+centre and keeps its own people. Inside a piece a square's height rises with how much built city lies within a
+15-minute walk of it: two floors at the edge, by the orchard, ten in the middle, averaging five. A piece smaller than
+one walk's circle has no middle to speak of, so its range is narrowed in proportion. Chosen because nobody loses by
+it, because it moves nobody from one piece of city to another, and because it is rule 9's logic again (each
+neighbourhood its own park, each piece its own centre). It's a switch, his to change, and the fork it sits on is a
+real one: **many centres, or one.** One middle for the region is the bigger city and the harder move.
+
+**The heights in the model** (`data/output/unsprawl_five.json`, `stats.heights`; the `floors` grid is in tenths of a
+floor). By square: a tenth of built squares are under 2.8 floors, a quarter under 3.8, the median 4.9, a quarter over
+6.0, a tenth over 7.4. By resident the median is 5.3 floors. 6 in 100 residents live in squares of three floors or
+fewer, 19 in 100 in four or fewer, 37 in 100 in six or more, 12 in 100 in eight or more. A built square holds 142
+people at two floors and 712 at ten. The median resident has 10,528 neighbours within 400 m, against 8,863 with five
+floors everywhere. The parks don't move: 24%, 49%, 76% and 95% of homes within 50, 150, 250 and 400 m of one.
+`unsprawl.py` keeps five floors everywhere beside it (`stats.five_floors_everywhere`, and `gradient=None` in
+`transform`), so the two can always be set side by side.
+
+**The measures rerun on the gradient** (the whole chain, 12-11; "five floors everywhere" is the layout the section
+above reports, as committed at a87192b). The bus network, the shops and the pocket parks are redrawn for each layout,
+so the two five-floor columns differ by the redraw as well as by the heights, and we haven't separated the two.
+
+| Measure | Four floors | Five floors everywhere, a fifth park | The gradient (rule 11) |
+|---|---|---|---|
+| Kinds of place within a walk: edge / quarter / median | 27 / 35 / 37 | 27 / 34 / 36 | 27 / 35 / 39 |
+| A park or the country within a ten-minute walk | 91.8% | 98.9% | 98.9% |
+| Every need, today's buses | 26.6 in 100 | 29.6 | 31.1 |
+| Every need, every route every 15 minutes | 49.7 in 100 | 54.9 | 56.7 |
+| Every need, Aim for 100 | 98.50 in 100 | 98.51 | 98.40 |
+| Short of a need off the bases, Aim for 100 | 855 people | 712 | 982 |
+| Pocket parks Aim for 100 has to add | 72 | 48 | 48 |
+| Jobs within 45 minutes, median resident: today's buses / every 15 minutes / Aim for 100 | 35,994 / 68,398 / 124,637 | 35,062 / 68,777 / 117,930 | 35,724 / 71,411 / 129,058 |
+| The new network: local km / rapid km / stops | 352 / 164 / 633 | 340 / 174 / 604 | 340 / 187 / 610 |
+| The new network a year | $417 million, $366 a resident | $411 million, $361 | $421 million, $370 |
+| With today's routes every 15 minutes | $732 million, $643 a resident | $727 million, $638 | $737 million, $647 |
+| Saturday, a beach within the hour, Aim for 100 | 98.1% | 97.6% | 98.9% |
+| Saturday, a wild place within the hour, with the four Saturday lines | 81.8% | 82.1% | 82.1% |
+| Wild acres within the hour with the lines, median / mean resident | 4,328 / 13,792 | 1,413 / 12,872 | 4,328 / 13,688 |
+| People who move | 995,189 | 1,018,687 | 1,019,398 |
+| Median move | 4.8 km | 4.6 km | 4.6 km |
+| Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 65.9% | 67.1% | 67.7% |
+| Norfolk's people after (`ledger_five.json`) | 312,644 | 313,784 | 306,964 |
+| The climate fund, Norfolk | $8.591 billion | $8.745 billion | $8.745 billion |
+| The fund's charge, a household a year | $4,164 | $4,223 | $4,319 |
+
+What moved and why:
+- **The gradient takes back the kind the parks cost, and adds two.** Five floors everywhere with a fifth park left the
+  median resident at 36 kinds against four floors' 37. The gradient is at 39, and the lower quarter is back to 35.
+- **More people live where the service is.** Every need on today's routes run every 15 minutes goes from 54.9 in 100
+  to 56.7, and the median resident's jobs within 45 minutes on the new network from 117,930 to 129,058, past four
+  floors' 124,637. The network that does it is two rapid lines longer (20 against 18, 187 km against 174) and costs
+  $9 a resident a year more than five floors everywhere, $4 more than four floors.
+- **Aim for 100 is where it was:** 98.40 in 100 against 98.51, with 982 people short of a need off the bases against
+  712. Those are differences of a few hundred people on a redrawn network. Who is still short is the same as before:
+  of the 18,200 people short of a need, 17,200 live on the bases.
+- **The pieces of city don't stop at city lines.** Nobody moves between pieces, but a piece that crosses a city line
+  shifts its people toward its own middle. In the model Norfolk ends with 306,964 people, 6,820 fewer than with five
+  floors everywhere, and Virginia Beach with about as many more. That is why the Norfolk fund's charge rises to
+  $4,319 a household a year: the same $8.745 billion (the trust's ground is the same) over 117,500 households, not
+  120,400. A regional fund would see no change. Our reading: one more reason the fund is the region's, not a city's.
+- **Not rerun on the gradient:** the test table above (it holds jobs, shops, parks and buses where five floors
+  everywhere put them), `park_clusters.py` (parks don't depend on height), `weave.py`, the regional money loop
+  (it carries no heights), ten floors, and the downtown massing.
+
+## What a floor costs: the building code's steps (2026-12-11, no page yet, `data/scripts/height_gradient.py`)
+
+Jason, 12-11, on holding four floors: "You're right on the elevator - that's why I was trying to hold 4 floors. But
+building costs are a different game." A reader went to the code and the cost tables (report in claude-memory,
+`experiments/play-in-the-street/nature-literature/building-height-cost.md`). **Its quotes are its own checks, graded
+there; we have not re-read them. Re-read anything here before it goes on a page.**
+
+**What the reader found.**
+- **No law puts an elevator in an apartment building at any height.** The Fair Housing Act (42 U.S.C. 3604(f)(7)),
+  Virginia's fair housing law (Va. Code 36-96.3) and the code Virginia builds to (the 2021 Virginia Construction
+  Code, which is the 2021 IBC with amendments, in force since January 18, 2024; section 1108.7.1) work the other way
+  round: if a building of four or more homes has an elevator, every home must be adaptable; if it has none, only the
+  ground-floor homes must be. So a new three- or four-storey walk-up is legal in Virginia. That is the reader's
+  reading of the code text (from UpCodes' copy; the ICC's own site refused), not an official interpretation, and
+  funding rules and zoning were not checked.
+- **What steps with height is the construction type.** Three storeys: the last with one stair (four homes a floor)
+  and the last in light wood frame (Type V-B). Four: the last in rated wood frame (V-A) and on the lighter
+  sprinkler standard; an elevator, if there is one, must fit a stretcher. Five: the last in ordinary wood (Type III).
+  Six and seven: five wood floors on a concrete podium, the whole within 85 feet. Eight: the top of the lowest
+  mass-timber type (IV-C), also 85 feet; above 75 feet the stair rules tighten. Mass timber runs on to 12 and 18
+  storeys; concrete and steel have no limit. Virginia's code board approved a four-storey single-stair proposal in
+  May 2026 for the next code, which is not in force; six storeys was sent to a 2027 workgroup.
+- **The price of each type** (ICC Building Valuation Data, apartments, dollars a square foot, as carried in two 2026
+  city fee schedules): V-B 158.18, V-A 165.63, III-A 188.69, IV 208.85, I-B 229.09, I-A 239.24. The ICC calls it a
+  national average, "not intended to be used as an estimating guide". A check on the level: HUD's 2024 cost limits
+  for Norfolk put a two-bedroom of 900 square feet at $164,165 in a walk-up and $189,770 in an elevator building,
+  $182 and $211 a square foot (our division).
+- **Inside a type, height is nearly free.** RSMeans prices three and six storeys of the same frame within 1%.
+  Eriksen and Orlando (2022) find the cost curve bends "at the fourth and eighth stories" (abstract only).
+- **An elevator** costs about $158,000 installed for four stops in New York and $170,000 for six in North America,
+  three to four times Western Europe's (through outlets quoting the Center for Building in North America; the
+  report itself was blocked), and $12,000 a year to maintain on New York's 2026 affordable-housing standard. No
+  Virginia figure was found.
+
+**How we priced a shape** (ours; `storey_cost` and `build_cost` in the script). Each building gets the cheapest type
+the code allows at its height: three storeys or fewer V-B, four V-A, five III-A, six and seven as five III-A floors
+on one or two of I-A, eight and up priced twice, in mass timber (the table's one Type IV column) and in concrete
+(I-B). A square averaging 5.3 floors is buildings of five and six. Floor area is the model's: 40 m2 of rooms a
+person, 47 m2 gross, 507 square feet; a household of two and a half people is 1,267. Read the shapes against each
+other, not the dollars. Kinds are for everyone, as in the gradient table above; each stepped shape is "each piece
+its own" (pieces under 100 squares stay at five floors).
+
+| Shape (average five floors unless said) | Kinds within a walk: edge / quarter / median | Dollars a square foot | Against four floors | A home for 2.5 people | Floor area in buildings of 3 or fewer / 4 / 5 / 6-7 / 8 or more storeys |
+|---|---|---|---|---|---|
+| Four floors everywhere, no park (the four-floor model) | 27 / 35 / 37 | $166 |  | $210,000 | 0% / 100% / 0% / 0% / 0% |
+| Five floors everywhere, a fifth park | 27 / 34 / 36 | $189 | +14% | $239,000 | 0% / 0% / 100% / 0% / 0% |
+| **The gradient, 2 to 10 (rule 11)** | 27 / 35 / 39 | $188 to $192 | +14% to +16% | $238,000 to $243,000 | 10% / 17% / 27% / 29% / 17% |
+| The gradient, 3 to 8 | 27 / 35 / 38 | $187 to $188 | +13% | $237,000 to $238,000 | 5% / 20% / 38% / 33% / 4% |
+| Four floors, and seven in each centre | 27 / 34 / 38 | $184 | +11% | $234,000 | 0% / 41% / 22% / 36% / 0% |
+| Four floors, and eight in each centre | 27 / 34 / 38 | $184 to $190 | +11% to +15% | $233,000 to $241,000 | 0% / 46% / 23% / 0% / 31% |
+| Four floors, and six in each centre | 27 / 34 / 38 | $186 | +12% | $235,000 | 0% / 31% / 22% / 46% / 0% |
+| Four, five and eight | 27 / 34 / 38 | $186 to $190 | +12% to +15% | $236,000 to $240,000 | 0% / 28% / 54% / 0% / 19% |
+| Three floors (one stair), and seven in each centre | 26 / 35 / 39 | $189 to $190 | +14% | $240,000 | 23% / 0% / 22% / 54% / 0% |
+| One middle for the whole region, 2 to 10 | 26 / 35 / 47 | $191 to $198 | +15% to +19% | $241,000 to $251,000 | 18% / 11% / 11% / 25% / 35% |
+
+What it shows:
+- **The fifth floor is the cost, not the gradient.** Four floors everywhere is all rated wood frame, $166 a square
+  foot on the national table. Every shape that averages five floors lands between $184 and $192 where each piece
+  keeps its people: 11 to 16% more, about $9,400 to $13,200 a resident. That is the construction price of a fifth
+  of the city as park. The other way to buy the park, four floors on a city a quarter wider, was priced in the
+  weaving section: two kinds of place at the median, four at the edge, and about $92 a resident a year more for
+  the bus network.
+- **The shape is nearly a wash.** Against five floors everywhere the shapes run from 2.4% cheaper to 1.6% dearer.
+  The cheapest keep most floor area at four floors and put the centres at seven (wood on a podium) or eight in mass
+  timber. The dearest put the tall end in concrete. So the shape can be chosen for the city it makes.
+- **The code's one hard line is 85 feet.** At seven or eight storeys and under, everything is wood, wood on a
+  podium or the lightest mass timber, and no high-rise stair rules apply. Rule 11 as it stands runs to ten floors
+  and puts 17% of its floor area in buildings of eight or more. The 3-to-8 gradient keeps 96% at seven or fewer and
+  costs the median resident one kind (38 against 39). **Our suggestion, his call: cap the gradient at eight.**
+- **Four floors with a taller centre is the walk-up city.** Four floors and seven in each centre puts 41% of the
+  floor area in four-storey wood buildings, which need no elevator in law, and keeps 38 kinds at the median.
+- **The elevator is the plan's choice, and the law prices it.** In a walk-up only the ground-floor homes have to be
+  adaptable, and the floors above are closed to anyone who can't climb stairs. A plan that promises freedom to
+  people who can't drive has to decide this for itself. The reader's arithmetic: one elevator is about 6% of the
+  cost of a four-storey, 16,000-square-foot wood building and under 2% of a five-storey, 50,000-square-foot one;
+  maintenance at New York's figure is $750 a home a year across 16 homes and $240 across 50.
+- **Scale, first order.** Homes for the 1,019,398 people who move are 516 million gross square feet: $86 billion
+  at four floors' price, $95 to $99 billion for the shapes above, construction only. Over the 27.5-year transition
+  that is $3.1 to $3.6 billion a year; the frame's households pay $8.7 billion a year in rent and owner costs today
+  (`flows.json`, ACS). Not in it: land (held in trust), site work, fees and finance (HUD's rule multiplies
+  construction by 1.6 to 1.75 for total development cost), anything for shops and workplaces, and whatever is saved
+  by keeping buildings that stand. No parking is built.
+
+Not found by the reader: any Virginia or Hampton Roads elevator price; a public location factor for Norfolk or
+Virginia Beach; a US study of cost by storey from real projects; the final conditions of Virginia's four-storey
+single-stair proposal; whether the ICC's Type IV column covers the newer mass-timber types.
+
+## Commons first, then greens: precedents, leases, the cost of the parks, allotments (2026-12-11, no page yet)
+
+Jason, 12-11: "It makes sense for the trust to use the ground lease as a way to create multiple uses. We're doing it
+the other way , against gentrification - commons first THEN greens, and the green comes from depaving. Some of these
+could also contain allotments!" A reader went to the sources (report in claude-memory,
+`experiments/play-in-the-street/nature-literature/commons-first-depaving-allotments.md`). **Its quotes are its own
+checks, graded there; we have not re-read them. Re-read anything here before it goes on a page.** The arithmetic on
+the model's own quantities is ours.
+
+**Commons first: what holds.**
+- **Do it early.** The 2019 national survey of park projects (Rigolon and Christensen, UCLA, 27 projects in 19
+  cities): "starting early, before developers and investors recognize the potential of park projects to increase
+  surrounding property values, is considered best for success." The late starts are the cautionary cases: Atlanta's
+  land trust had three homes a decade into the BeltLine, and Chicago's was founded four years after the 606 opened.
+- **Homes held in trust stay held.** Trust homeowners' foreclosure rate was a tenth of the market's at the end of
+  2010 (0.46% against 4.63%, Thaden 2011, an unmatched survey); Champlain Housing Trust lost 7 of 683 homeowners to
+  foreclosure in 26 years and its homes stayed affordable across resales (Urban Institute 2010); one national study
+  finds neighbourhoods with a trust had 70% lower odds of gentrifying (Choi and others 2018, 272 neighbourhoods).
+- **The legal form is ordinary.** The US model ground lease runs 99 years, renews for 99 more, sets use, occupancy
+  and resale terms, and makes the leaseholder a voting member of the trust.
+
+**Where it is thin, or cuts the other way.**
+- **Nobody has tested the claim.** No study measures whether residents stayed because land went into trust before a
+  park was built. The flagship, Washington's 11th Street Bridge Park and the Douglass Community Land Trust, is
+  unfinished on both sides: the park is unbuilt, and the trust held 219 homes at the end of 2020, 65 of them newly
+  preserved, spread over the city. Its evaluators call displacement "the question moving forward". The 2024 review
+  for the Trust for Public Land: "No systematic evidence."
+- **The evidence is at another scale.** Every trust studied holds a small share of a neighbourhood's homes. The
+  model puts all the new city's ground in trust, which nothing tests. The nearest real case is Letchworth, where
+  (from search results only) residents can buy their freeholds under English law. Our reading: a whole-city trust
+  needs a tenure the leaseholder cannot convert, and that has to be checked in Virginia law before it is promised.
+- **Who is protected depends on the lease.** The same review: trusts "more often serve moderate-income than
+  low-income people". Holding the land caps the land's price; renters are protected only if the lease says so about
+  rents, and none of the model leases the reader saw does.
+- **Small parks are not shown to be safe.** "Just green enough" meant keeping industry and jobs by a cleaned-up
+  creek, not small parks. The 2024 review says studies of park size "do not lend support" to the small-park reading,
+  and lists community gardens as a modest risk factor themselves. So the parks' design won't save the plan if the
+  commons-first step leaks. The order is the defence, as he says, and it is an argument, not a measured result.
+
+**Leases that carry more than one use.**
+- **An orchard with a footpath is not a standard lease.** The model farm ground lease (Equity Trust) requires
+  farming, residence and stewardship and says nothing of the public. Where a working farm carries a public path it
+  is by statute (England: a cross-field path kept at least a metre wide and restored within 14 days of ploughing)
+  or because the owner kept the right. The trust would have to write it: reserve the path in the lease, or let the
+  orchard and keep the path. Either way nothing is taken from an owner, because the trust is the owner.
+- **A public owner can make opening a term.** New York's community garden licence requires 20 open hours a week
+  from April to October. It is a licence the city can end on 60 days' notice, not a lease.
+- **A park that contains allotments is Germany's norm.** 90% of German allotment associations say their sites are
+  open to the public, 95% in big cities, sometimes the main paths only (federal study, BBSR 2019).
+
+**What making the parks costs** (the reader's unit prices on Norfolk's park squares, `data/output/ledger_five.json`).
+Norfolk's 504 acres of park hold today 183 acres of pavement (road 0.29 km2, parking 0.28, sidewalks and driveways
+0.17), 91 acres of roofs and 1,137 houses.
+
+| Step | Unit price (source) | Norfolk's 504 acres |
+|---|---|---|
+| Pull up the pavement | $0.75 to $1.48 a square foot for asphalt, $1.13 to $2.96 for walks and drives (Nebraska 2025 and Tennessee 2024 state highway bid averages) | $7 to $15 million |
+| Take down the houses | $15,000 to $17,600 a house (federally funded programmes in Michigan, Ohio and Detroit, 2016) | $17 to $20 million |
+| Build the park | $565,000 an acre (Phoenix 2024 fee study, a neighbourhood park with courts, a playground, a restroom, irrigation and parking; land excluded). San Diego's 2020 samples run $555,000 to $2.0 million. | $285 million at Phoenix's price |
+
+- **Removal is the cheap part.** Pulling up pavement and taking down houses is under a tenth of building the park,
+  and about $0.3 billion all told is 3% on top of Norfolk's $8.7 billion fund. Across the region's 1,927 acres of
+  park the Phoenix price is $1.1 billion, about $960 a resident, against roughly $93,000 a resident to build the
+  homes. Norfolk's mix scaled to the region puts removal at $25 to $56 million and houses at $65 to $77 million.
+- **What the prices leave out.** Highway removal prices cover no breaking up of compacted ground, no soil and no
+  testing for contamination. The park prices are greenfield parks with courts and parking; a depaved meadow or
+  grove would cost less and no source says how much less. Depave, in Portland, has depaved 8.4 acres in fifteen
+  years and publishes no unit cost, so volunteer depaving is no evidence about a fifth of a city. The 41 shops, 28
+  offices and 17 places of worship on the park squares are not priced.
+- **A cost the fund doesn't carry.** The same price on the 45,696 houses on Norfolk's ground given back is $0.7 to
+  $0.8 billion. Neither the fund nor this table has it.
+
+**Allotments.** The word has to be defined before it is counted.
+
+| Kind of plot | Size | To the acre | Source |
+|---|---|---|---|
+| UK standard allotment | 250 m2 ("10 poles") | 12 to 15, paths included | National Allotment Society |
+| German Kleingarten | 458 m2 gross on average | 8.8 | BBSR 2019 (44,000 hectares, 960,000 gardens) |
+| US community garden plot | 100 to 500 square feet (10 by 20 feet typical) | 140 | NC State Extension |
+
+- **In the parks:** a tenth of the region's park ground is 193 acres. That is 2,300 to 2,900 UK plots, about 0.6 to
+  every 100 households, or 27,000 US-size plots, 6 to every 100 households.
+- **At the rates other countries reach, the parks are too small.** The UK society's recommended 20 plots to 1,000
+  households (search result only) would be 8,800 plots here and take 31 to 38% of the park ground. Germany's one
+  garden to 100 residents would be 11,400 gardens and, at German size, two thirds of it. Eastern German cities,
+  the only places where supply isn't the limit, have 4.6 to 7.5 gardens to 100 residents, built up under conditions
+  (flats without gardens, shortages) that coastal Virginia doesn't share, with some now standing empty.
+- **The orchard has the room.** One garden to 100 residents at German size is 5.2 km2, 1.2% of the orchard, and
+  every home is within half a mile of the country (rule 6). The eastern German rates would take 5 to 9% of it. Our
+  reading, his to confirm: small plots in the parks by the door, full-size gardens on the orchard's edge, both let
+  by the trust.
+- **What a plot grows.** Leicester's measured plots average 264 m2, half of it cropped, at 2.3 kg a square metre:
+  300 to 450 kg of produce a plot a year (our arithmetic from Edmondson and others 2020).
+- **Demand is real and its ceiling here is unmeasured.** UK councils report 78,827 people waiting against 152,432
+  plots; 69% say the wait is over 18 months. No source measures what a US city would take up.
+
+Not found by the reader: any outcome evaluation of commons-first greening; a land-trust farm lease with a public
+path; a published cost for depaving and restoring soil at scale; Virginia law on whether a ground leaseholder can
+force a sale of the freehold; a measured ceiling on allotment demand in a US city.
+
+## Nature and wellbeing, and green woven into a dense city: what the sources support (2026-12-11, no page yet)
+
+Jason, 12-11: "We should bring in the nature-and-wellbeing literature as well, with Japanese, Swiss, and Scandinavian
+models, focusing on any studies that have demonstrated transfer to Americans", and for weaving green into the city,
+"Barcelona and Paris would be the prototypes here". Four readers went to the sources. **Their quotes are their own
+checks, not ours,** except the Barcelona figures marked "re-read", which we read again in the city's own documents.
+Nothing here is on a page. Anything that goes on one gets re-read first.
+
+**Japan, forest bathing, and Americans: the transfer is thin.**
+- The one blinded US trial found nothing on its main measure: Levy et al. 2025, Tacoma and Seattle, 31 people breathing
+  forest terpenes or not, in a double-blind crossover ([PMC12103269](https://pmc.ncbi.nlm.nih.gov/articles/PMC12103269/)).
+  A randomized trial of one guided forest-bathing walk in Albuquerque found no effect on burnout (Kavanaugh et al.
+  2022, [PMC9658142](https://pmc.ncbi.nlm.nih.gov/articles/PMC9658142/)). A Portland crossover found no significant
+  cortisol difference between natural and built settings (Beil and Hanes 2013,
+  [PMC3709315](https://pmc.ncbi.nlm.nih.gov/articles/PMC3709315/)).
+- The US positives are small or uncontrolled: 36 self-selected Michigan adults whose cortisol fell 21.3% an hour on
+  nature visits, with no comparison group (Hunter et al. 2019,
+  [PMC6458297](https://pmc.ncbi.nlm.nih.gov/articles/PMC6458297/)); mood and self-reported distress better after
+  20 to 90 minute walks in samples of 12 to 38.
+- The Japanese base is small too: the immune-cell findings rest on groups of 12 or 13 adults on three-day trips (Li
+  et al. 2007 and 2008, [abstract](https://pubmed.ncbi.nlm.nih.gov/17903349/)). A 2024 scoping review by US authors
+  found no US forest-bathing research in 2017 to 2022 (Vermeesch et al.,
+  [PMC10901062](https://pmc.ncbi.nlm.nih.gov/articles/PMC10901062/)).
+- So: don't claim the physiology. What does hold in small US samples is that people feel better after a walk among
+  trees.
+
+**The Nordic and Swiss right of access: solid law, and it stops at the orchard.**
+- Sweden's allemansrätt, Norway's Friluftsloven, and the Swiss and Finnish rights open private uncultivated land to
+  anyone on foot. None of them reaches a working orchard in the growing season, and none gives a right to pick
+  cultivated fruit. The models that cross farmland are paths: England's public footpaths, Norway's § 3a (since 2012, a
+  road or path through cultivated land), and Scotland's access code, which keeps orchards inside access land.
+- Use is high where access is general: in Switzerland's 2020 forest survey 4.9% never visit the forest and most reach
+  it on foot in under ten minutes (WaMos 3, BAFU/WSL 2022). Sweden's planning guidance is a green area within 300 m.
+- The largest study: Danish children with the least green round the home had up to 55% higher risk of later
+  psychiatric disorder, after adjustment (Engemann et al. 2019, PNAS, 943,027 people). The authors call it
+  correlational. Trials are small and modest.
+- **Transfer to the US is a legal question first.** In Cedar Point Nursery v. Hassid (2021) the Supreme Court held
+  that a rule giving outsiders a right to enter private farmland is a taking that must be paid for. So Jason's "working
+  orchards ... required to have public right of way for recreation" works in the US as an easement that is bought, or
+  as a condition of a benefit (Wisconsin's forest tax law opens enrolled land to the public; railbanking keeps rail
+  corridors as trails). Our reading, his to confirm: if the climate fund holds the given-back ground in trust, the
+  public is the owner and there is nothing to take. The right of way then goes into the lease the orchard is worked
+  under.
+
+**The US causal evidence: real, narrow, and not about suburbs.**
+- Nearly all of it is from poor inner-city settings. The strongest is Philadelphia's randomized trial of 541 vacant
+  lots: near greened lots, residents' safety concerns about going outside fell 57.8% and use of outside space rose
+  75.7%; gun assaults fell 2.7% citywide (Branas et al. 2018,
+  [PMC5866574](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866574/)). Feeling depressed fell 41.5% (South et al. 2018,
+  [PMC6324526](https://pmc.ncbi.nlm.nih.gov/articles/PMC6324526/)). The often-quoted "29% drop in gun violence" is a
+  subgroup, adjusted estimate; don't use it.
+- For shootings, mowing and trash cleanup did as well as greening (Moyer et al. 2019,
+  [abstract](https://pubmed.ncbi.nlm.nih.gov/30496003/)). The safety effect may come from visible care. That fits "we
+  keep us safe" better than "trees make us safe".
+- 108,630 US nurses: those in the greenest surroundings had a 12% lower death rate, adjusted (James et al. 2016,
+  [PMC5010419](https://pmc.ncbi.nlm.nih.gov/articles/PMC5010419/)). The paper flags strong confounding by income.
+- Children: weak. Seventeen children here, girls only there, and reviews in which about half the findings are null.
+  "120 minutes a week" is a cross-section of English adults.
+- **Not found:** any US causal study of low-density suburbs, or of families who move for nature. The claim Jason's
+  29-to-38-year-old friends act on has not been tested either way.
+- **Green gentrification is the risk to plan for.** New greenways near downtown raise prices: homes within a fifth of
+  a mile of Chicago's 606 sold for 22.3% more on its lower-cost west side; values near Atlanta's BeltLine rose 17.9 to
+  26.6% more than elsewhere; near New York's High Line, 35.3%. Across ten US cities a new greenway park within half a
+  mile raised the odds of gentrification by about 220%, and park size didn't matter (Rigolon and Németh 2020,
+  [full text](https://jeremynemeth.com/wp-content/uploads/2020/01/urbanstudies2020.pdf)). Nobody has counted the
+  displaced. This is the question the land trust answers, and the reason the park rule and the land rule belong
+  together.
+
+**Barcelona and Paris: what a dense city actually plants.**
+- Both stay near 20,000 residents per km2 (Barcelona 16,944 with Collserola's hills in the area; Paris 19,960) with
+  little public green per resident: Barcelona 6.6 m2 of urban parks and gardens (**re-read**: "Barcelona 6,6 m2/h.
+  Eixample 1,85 m2/h"), Paris 2.6 m2 without its two woods. Their larger figures (17.6 and 8.6) count Collserola and
+  the woods.
+- **Barcelona's green axes are the built example for rule 10** (**re-read**, Ajuntament de Barcelona, Superilla
+  Barcelona, [5 July 2021](https://ajuntament.barcelona.cat/superilles/sites/default/files/20210706_Presentacio_EixVerd_GrupImpulsor.pdf)
+  and [14 September 2022](https://ajuntament.barcelona.cat/superilles/sites/default/files/20220914_sessio_inici_obres_DretaEixample.pdf)).
+  The plan: streets that give 1% of their space to green go to "el 10% com a mínim" (Sant Antoni reached 7%). The
+  four axes built in 2022-23, on the Eixample's 20 m streets: 4.8 km, "una mitja del 12%" planted, trees from 1,074 to
+  1,512. That is a tree for every 3.2 m of street. Cars and motorbikes make about 25% of trips there and take "el
+  50-75% del carrer".
+- **Our guess of a third to a half planted was three to four times what the best built example does.** The model's
+  rule 10 now runs from 12% (Barcelona, built) to a third (ours, no built example).
+- The scale point: the four axes add 1.2 hectares of green, about 0.007 m2 a resident; the full 21-axis plan, 6.6
+  hectares. Street planting puts a tree at the door. It doesn't make parkland. The parkland in this model comes from
+  rule 8, a fifth of the city's ground, which is 7.0 m2 a resident inside the city: more than Barcelona's 6.6 and
+  nearly three times Paris's 2.6, before the orchards.
+- Measured effects are local and small: NO2 down 25% at one junction in the Sant Antoni superblock, nothing
+  significant in Horta (Barcelona's public health agency, 2021); traffic down about 15% on calmed streets with almost
+  no spill onto neighbours (Nello-Deakin 2022). Paris: car traffic down 60% since 2002 on its counted streets.
+- Shops: thin evidence, mostly the city's own. Rents: one research team finds 12 to 15% more near the Consell de Cent
+  axis than elsewhere in the city. Courts annulled most of that axis's approvals on procedure (upheld March 2025), and
+  Barcelona's government has stopped extending the model, citing "costs and dynamics of coexistence".
+- Paris, March 2025: 66% voted to plant and pedestrianize 500 more streets, on a 4% turnout.
+
+**What this changes in the argument.** Lead with what is measured here and what people can see: a park within a
+ten-minute walk for 99 in 100, a tree every ten feet of street, 0.31 acres of orchard and park a household. Use the
+wellbeing literature for safety as a feeling (Philadelphia) and for children with care. Don't use forest-bathing
+physiology. Say plainly that green raises land prices, and that this plan holds the land in common for that reason.
+
+## Whose city grows: the plan against the seven cities' lines (2026-12-11, no page yet, `data/scripts/unsprawl_power.py`)
+
+Jason, 12-11, on three open forks: "Many centers! And the fund should be regional. No need to cap the gradient - we can
+reuse existing skyscrapers if it makes sense. Just as long as we don't build any new ones." And: "we should factor
+power mapping and analysis into our modeling". This section is the part of that the model itself can answer.
+
+**The three calls.**
+- **Many centres.** Rule 11 stands as written: every separate piece of city has its own middle. The five-floor layout
+  came in 80 pieces, 13 of them a hundred squares or more, the largest 802 squares (8 km²). With rule 12 (below, and
+  the next section) it is 95 pieces, 14 of a hundred or more, the largest 536.
+- **No cap on the gradient, and no new towers.** The gradient stays 2 to 10 floors. Ten is the most the model builds.
+  A taller building that already stands on the new city's ground is kept and reused. This is a rule in words only: the
+  region model has no building heights in it. A first count, from the European Commission's GHSL layer of average
+  building height on 100 m squares (GHS-BUILT-H, 2018): 80 squares in the frame average 24 m or more, about eight
+  storeys. 32 are industry (the shipyards' halls), 27 are on the new city's ground and 21 are on ground the model gives
+  back (18 orchard, 3 marsh). The layer is a satellite estimate of a square's average: it reads Norfolk's Main Street
+  tower squares at 35 m where the towers pass 100 m, and it reads low buildings high. It says where the tall squares
+  are, not how tall or how many buildings. The downtown massing, on LiDAR heights, is where reuse is actually modelled.
+- **The fund is the region's.** The regional fund in "The loop for the region" above is the plan's fund: $48.0B in
+  present value ($8.1B for the new city's land, $39.9B of swaps), $6,439 a household a year on the trust's ground,
+  $2.82B a year in all, 74% of what the market would take. (With rule 12: $48.7B, $6,537 a household, $2.86B a year,
+  still 74%. The next section has it by city. On the cities' own parcels, 12-11: $48.8B, $6,557 a household, $2.87B a
+  year, 78%; see "The fund on the cities' own parcels".) Norfolk's own fund ($8.7B, $4,319 a household) stays as the
+  measured case and reads low: it spreads Norfolk's cost over the households who move in from other cities, and their
+  old homes are swapped by nobody. Not yet in the regional figure: swaps for homes on park squares (Norfolk: 2,381
+  homes, $155M), making the parks (about $1.1 billion for the region at Phoenix's price, "Commons first" above) and taking houses down. Outside
+  Norfolk the land values are estimates (FHFA's county land shares on Norfolk's assessor).
+
+**What the model does to each city.** The seven cities are independent: each has its own council, tax roll and zoning.
+The model ignores their lines and puts people on the busiest dry built ground in the frame. Residents off the bases,
+in the model's frame, five-floor layout with rule 11:
+
+| City | Residents today | After | Change | Share of the frame's residents | Ground kept as city, of built today |
+|---|---|---|---|---|---|
+| Virginia Beach | 440,796 | 605,172 | +164,377 (+37%) | 39.7% → 54.5% | 21.1 of 218.6 km² |
+| Norfolk | 223,560 | 289,580 | +66,020 (+30%) | 20.1% → 26.1% | 10.4 of 87.8 km² |
+| Chesapeake | 166,591 | 89,048 | -77,543 (-47%) | 15.0% → 8.0% | 3.1 of 95.3 km² |
+| Hampton | 117,812 | 80,855 | -36,956 (-31%) | 10.6% → 7.3% | 2.8 of 63.8 km² |
+| Portsmouth | 97,590 | 37,044 | -60,546 (-62%) | 8.8% → 3.3% | 1.3 of 52.8 km² |
+| Newport News (23.5% of it is in the frame) | 45,622 | 9,617 | -36,004 (-79%) | 4.1% → 0.9% | 0.3 of 19.3 km² |
+| Suffolk (22% of it is in the frame) | 19,347 | 0 | -19,347 (-100%) | 1.7% → 0% | 0 of 12.4 km² |
+
+Two cities grow and five shrink. At the least, 230,400 people have to leave their own city (the sum of the five
+cities' net losses); the least-distance assignment in `moves_five.json` sends 326,600 across a city line. In every
+city, 85% to 100% of today's housing value stands on ground given back (the by-city table in "The loop for the
+region"), so every council's residential tax roll is rebuilt. Under this layout, five of the seven would see it
+rebuilt in someone else's city. Anything that follows residents (state aid by head, any vote weighted by population)
+moves the same way.
+
+**It doesn't have to.** Nothing in rules 1 to 11 asks for people to cross a city line. That came from ranking the
+busiest ground across the whole frame. `unsprawl.transform` has a switch (`home`) where each
+city houses its own people on its own busiest dry built ground. It was written off by default; since Jason's call
+(the next section) it is rule 12 and on, and `home=None` gives the first column back. Every city has the ground: Portsmouth needs 3.4 km²
+of city and has 48.1 km² of dry built ground, Norfolk 7.9 of 74.0, Hampton 4.1 of 53.4, Chesapeake 5.9 of 86.4. Same
+people, same rules:
+
+| | The model as it stands | Each city keeps its own people |
+|---|---|---|
+| People who must leave their own city, at least | 230,400 | 9,200 |
+| How far a mover goes, median / nine in ten within | 4.6 km / 13.2 km | 2.8 km / 7.9 km |
+| People who move more than 10 km | 211,100 | 24,400 |
+| People who cross the harbour | 73,000 | 1,100 |
+| Kilometres moved in all | 6.61 million | 3.63 million |
+| Kinds of place a 15-minute walk keeps, edge / quarter / median resident | 27 / 35 / 39 | 25 / 32 / 37 |
+| Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 67.7% | 69.2% |
+| The same, on today's buses | 18.3% | 16.7% |
+| Jobs within 3 km, average resident | 31,900 | 31,400 |
+| Wide country within half a mile | 100% | 100% |
+| Pieces of city (of 100 squares or more; the largest) | 80 (13; 802 squares) | 95 (14; 536 squares) |
+| Ground given back | 516 km² | 516 km² |
+| Jobs that move with the ground | 194,600 | 205,700 |
+
+The first column reproduces the gradient section's numbers (27 / 35 / 39 and 67.7%) and `moves_five.json` (4.6 km,
+73,000 across the harbour). In the second, each city ends within 4% of its residents today, except the frame's edge
+of Suffolk (-8%); the 9,200 are parks and rule 11's pieces that straddle a line. The moves are the least total
+distance and take no notice of city lines, so even in the second layout 156,700 people end up over a line (326,600
+in the first): someone near a line moves across it while someone else comes the other way. Nobody has to.
+
+Crossing the lines buys two kinds of place at the edge and the median, three at the quarter. It costs nearly twice
+the distance moved: the people who would move more than 10 km fall from 211,100 to 24,400 when each city keeps its
+own. Our reading: that is what regional consolidation of people is worth in this model, and it is small. The regional
+parts of the plan are the money, the buses and the land held in trust, not where each city's people sleep.
+
+When this table was made the second layout's routed needs, Aim for 100, Saturday trip and fund weren't measured.
+They are now: Jason chose the second layout, and the next section reruns the whole chain on it.
+
+**Who gains and who loses among households and owners** is the three-ways-to-hold-the-land table above (Norfolk,
+measured; that table is the four-floor layout's). On the five-floor layout the figures move a little: against the
+market, the trust's largest loser is whoever holds the new city's ground (+$309,000 a home or unit under the market;
+under the trust at the public's cost of capital, +$33,000 for an owner who lives there and -$74,000 a unit for a
+landlord), and business entities hold 38% of home value on that ground against 18% on ground given back. A renter
+gains $107,000 under the trust and nothing under the market. With rule 12 Norfolk's new city sits on Norfolk's own
+busiest ground, which is less of it and more of it business-held: +$289,000 a home or unit under the market, 12,900
+homes on that ground, and entities hold 45% of home value there against 18% on ground given back. The trust's
+figures don't move (+$33,000, -$74,000, +$107,000). `power_five.json` copies the rule-12 figures beside the city
+tables.
+
+```
+python3 data/scripts/unsprawl_power.py     # after unsprawl.py and LAYOUT=five unsprawl_flows.py: output/power_five.json
+```
+
+## Each city keeps its own: rule 12, and the rapid lines it needs (2026-12-11, no page yet, `data/reach/rail_cost.py`)
+
+Jason, 12-11, on the two layouts in the section above: "Letting people stay in their city is worth the added cost.
+We're well below target at this point. And it gives us a light rail network!"
+
+**Rule 12 (`unsprawl.py`, `home`, on with the five-floor layout).** Each city houses its own people on its own
+busiest dry built ground. A city's share of the new city's squares is its share of the frame's movers today (the
+largest-remainder rule, so the squares still sum to 3,900); inside a city the ground is ranked as before. No city
+runs out. `home=None` ranks the whole frame, the model as it stood this morning. The four-floor layout on the pages
+doesn't have rule 12, and nothing on the site has changed.
+
+**Rule 2b: the rapid lines, for many centres (`reach/hundred.py`, `MANY`, on with the five-floor layout).** The first
+rerun with rule 12 put Aim for 100 at 97.1 in 100, down from 98.4, with 19,100 people off the bases short of a need,
+nearly all of them short of work. The cause was our own rule, not the layout. Aim for 100's rapid lines were drawn
+for a layout that emptied the Peninsula: every line ran to one of the Southside's three hubs, and no line could cross
+more than 600 m of water. With each city keeping its own, Hampton and Newport News hold 162,000 people at seven
+rapid stops and got no line at all, and Churchland and the Suffolk side (56,000 people, two stops) were cut off the
+same way. Rule 2b:
+- **Hubs are every airline airport, Amtrak station and intercity bus station in the frame,** the same list the travel
+  need already uses, not only the Southside's three. That adds two on the Peninsula: Hampton's intercity bus station
+  and a station in Newport News. The Newport News one is in OpenStreetMap as a railway station with no operator given,
+  and we haven't checked that trains still call there.
+- **A line may cross water where a bus or the Tide crosses it today.** The crossings are read from HRT's own route
+  shapes: 13 of them, from 150 m creek bridges to the two bridge-tunnels (7.9 km shore to shore on Interstate 64,
+  7.2 km on Interstate 664, each chained across its islands). A link between two rapid stops may use one crossing,
+  with a stop at each shore, as long as its legs over land come to 10 km or less.
+- **The hubs are joined to each other** along the network's shortest corridors (the minimum spanning tree over the
+  hubs). The airport line of rule 2 was this rule for two hubs.
+
+The four-floor network on the pages is drawn by rule 2 as it was (`MANY=0`), and its outputs are unchanged.
+
+**The whole chain, rerun** (12-11). "The gradient" is the column the density-gradient section reports; the last
+column adds rule 12 and rule 2b.
+
+| Measure | Four floors | The gradient (rule 11) | The gradient, each city its own (rules 11, 12, 2b) |
+|---|---|---|---|
+| People who must leave their own city, at least | not measured | 230,400 | 9,200 |
+| People who move | 995,189 | 1,019,398 | 1,020,188 |
+| Median move / nine in ten within | 4.8 km / 13.3 km | 4.6 km / 13.2 km | 2.8 km / 7.9 km |
+| People who cross the harbour | 73,391 | 72,963 | 1,114 |
+| Kinds of place within a walk: edge / quarter / median | 27 / 35 / 37 | 27 / 35 / 39 | 25 / 32 / 37 |
+| A park or the country within a ten-minute walk | 91.8% | 98.9% | 99.0% |
+| Homes within 150 m of a park | no parks of its own | 49% | 51% |
+| Every need, today's buses | 26.6 in 100 | 31.1 | 27.8 |
+| Every need, every route every 15 minutes | 49.7 in 100 | 56.7 | 48.8 |
+| Every need, Aim for 100 | 98.50 in 100 | 98.40 | 98.75 |
+| Short of a need off the bases, Aim for 100 | 855 people | 982 | 1,391 |
+| Jobs within 45 minutes, median resident: today's buses / every 15 minutes / Aim for 100 | 35,994 / 68,398 / 124,637 | 35,724 / 71,411 / 129,058 | 34,599 / 68,367 / 124,279 |
+| The new network: local km / rapid km / stops | 352 / 164 / 633 | 340 / 187 / 610 | 352 / 243 / 644 |
+| The new network a year | $417 million, $366 a resident | $421 million, $370 | $472 million, $415 |
+| With today's routes every 15 minutes | $732 million, $643 a resident | $737 million, $647 | $788 million, $692 |
+| Saturday, a beach within the hour, Aim for 100 | 98.1% | 98.9% | 99.7% |
+| Saturday, a wild place within the hour, with the Saturday lines | 81.8% (four lines) | 82.1% (four) | 88.3% (six) |
+| Wild acres within the hour with the lines, median / mean resident | 4,328 / 13,792 | 4,328 / 13,688 | 7,062 / 30,948 |
+| The Saturday lines a year | $1.6 million | $1.6 million | $2.5 million |
+| Frequent stop and food shop within 500 m, every route frequent (the first, simple test) | 65.9% | 67.7% | 69.2% |
+| Norfolk's people after (`ledger_five.json`) | 312,644 | 306,964 | 235,600 |
+| The regional climate fund | not run at four floors | $48.0 billion, $6,439 a household a year | $48.7 billion, $6,537 |
+| Norfolk's own fund | $8.591 billion, $4,164 a household | $8.745 billion, $4,319 | $8.702 billion, $5,706 |
+
+What moved and why:
+- **The move itself is much smaller.** The median mover goes 2.8 km, not 4.6. People moving more than 10 km fall from
+  211,100 to 24,400, and people crossing the harbour from 73,000 to 1,100. Every city ends within 4% of its residents
+  today except the frame's edge of Suffolk (-8%): Virginia Beach 445,400 off the bases (440,800 today), Norfolk
+  218,200 (223,600), Chesapeake 164,200 (166,600), Hampton 118,300 (117,800), Portsmouth 101,100 (97,600), Newport
+  News 46,300 in the frame (45,600), Suffolk 17,800 in the frame (19,300).
+- **The cost in variety is two kinds of place.** More, smaller pieces of city: 95 against 80, the largest 536 squares
+  against 802. The median resident keeps 37 kinds of place within a walk, not 39, the edge resident 25, not 27, and
+  the lower quarter 32, not 35. That is where four floors without parks stood at the median (37), and below it at the
+  edge.
+- **On today's bus routes it costs eight in a hundred.** Every need on today's routes run every 15 minutes falls from
+  56.7 in 100 to 48.8. Most of that is the pharmacy (91 in 100 within a 20-minute walk, down to 84): this test only
+  moves today's pharmacies to the nearest square of the new city, and smaller pieces leave more people without one.
+  Aim for 100 places a pharmacy and a grocery in every piece, so it doesn't carry over.
+- **Aim for 100 is the best it has been: 98.75 in 100.** 1,391 people off the bases are short of a need, against 982
+  before, and 12,800 on the bases. The rapid lines that do it are 243 km, not 187, and the new network costs $472
+  million a year, $51 million more: $415 a resident, $692 with today's routes every 15 minutes. That $45 a resident a
+  year is the price of running rapid lines to seven cities' centres and across the harbour.
+- **Saturday got better.** With people left in Suffolk, Chesapeake and on the Peninsula, the Saturday-lines rule
+  draws six lines, not four (it adds Plum Tree Island and Newport News Park), 88 in 100 are within the hour of a wild
+  place, and the median resident has 7,062 wild acres within the hour, not 4,328. The Great Dismal Swamp is within
+  the hour for 23 in 100, up from 8. The nearer rings got worse: 43 in 100 are within 45 minutes of a wild place,
+  down from 54, and the median trip is 48 minutes, not 43. Fewer people live beside Stumpy Lake and First Landing.
+- **The fund costs 1.5% more.** $48.7 billion in present value against $48.0 billion ($8.6 billion for the new city's
+  land, up from $8.1 billion; $40.1 billion of swaps), $6,537 a household a year against $6,439, and still 74% of what
+  the market would take. Outside Norfolk the new city's land is an estimate scaled from Norfolk's assessor, so the
+  split by city moves with Norfolk's own layout: Virginia Beach $6.76 billion of new-city land, Norfolk $1.07
+  billion, Hampton $0.31 billion, Chesapeake $0.29 billion, Portsmouth $0.16 billion, Newport News $0.02 billion.
+  Norfolk's own fund now reads $5,706 a household a year, because Norfolk no longer takes in 66,000 people from other
+  cities to share it. That is one more reason the fund is the region's. (These by-city figures were estimates. Four
+  of the cities' own parcels have since been measured and the split is different: Virginia Beach's new-city land is
+  $1.82 billion, not $6.76 billion. See "The fund on the cities' own parcels".)
+- **Still short on the new network:** about 2,900 people at Virginia Beach's Oceanfront and Cape Henry, whose pieces
+  of city the network's rules don't join to the rest. They were cut off before rule 12 as well. It is a gap in rule 2's
+  feeders, not in the layout, and it isn't fixed here.
+- **Not rerun with rule 12:** the gradient's test table (`height_gradient.py`; its rapid-stop column reads lines
+  drawn for the earlier layout), `weave.py`, ten floors, and the downtown massing.
+
+### The rapid lines, read as light rail (`data/reach/rail_cost.py`, `output/rail_five.json`)
+
+Rule 2 always called the rapid lines "light rail or bus rapid transit" and priced them as buses. Our reading of
+Jason's "it gives us a light rail network": with every city keeping its own centres, the lines that join them are a
+regional network, and he wants it as rail.
+
+**What rule 2b draws.** 24 rapid lines, 69 stops, 243 km of line. Counting each stretch of corridor once, however
+many lines share it: 185 km, of which 176 km (109 miles) is on land and 9 km is on today's water crossings. Eleven of
+the 24 lines begin and end in one city. By city, the land corridor, each stretch split where it crosses a city
+line: Virginia Beach 65 km, Norfolk 41, Chesapeake 25, Hampton 18, Portsmouth 13, Newport News 11, Suffolk 4. The longest
+line runs from Norfolk's Amtrak station through Portsmouth and Churchland, over Interstate 664's bridge-tunnel, to
+Newport News: 37 km, 15 stops. By the rule the rapid network crosses the harbour there and not at Interstate 64's
+bridge-tunnel: no centre of 3,000 people or more lies within the rule's reach of its Norfolk shore, so that crossing
+stays with today's buses, run every 15 minutes. That is the rule's doing and a call Jason can change.
+
+**What it costs to run.** The rapid lines are 1.39 million revenue hours a year. As buses (HRT's $125.58 an hour)
+that is $175 million, already inside the $472 million above. At the Tide's $492.71 an hour it is $687 million. Rail
+on land with buses kept on the crossings adds $491 million a year, $431 a resident, which would take the new network
+from $472 million to $964 million. The Tide's figure isn't a small system's oddity: across the 23 light rail systems
+in the 2024 National Transit Database the median is $464.84 a vehicle hour (the middle half run from $372 to $560),
+which would add $454 million. The lowest is San Diego's, $212.29, which would add $116 million. The median of 20 bus
+rapid transit systems is $173.65. A light rail vehicle hour is one car for an hour, and we count a train as one car.
+
+**What it costs to build.** Two local prices, neither adjusted for inflation:
+- The Tide as built: $338.3 million for a 7.4-mile route with 11 stations (state transportation board presentation,
+  13 July 2011), $45.7 million a mile. 109 miles at that price is **$5.0 billion**.
+- The Virginia Beach extension as estimated at 15% design: $310 million for 3.4 miles and three stations, with $155
+  million from the state and no federal money (state transportation board presentation, 16 March 2016), $91.2 million
+  a mile. 109 miles at that price is **$10.0 billion**.
+
+Both are low for building today. Set beside the plan's other numbers: the harbour's new highway lanes are $3.9
+billion for about 10 miles, the floodwall is $6.1 billion, and the regional fund is $48.7 billion. The crossings
+aren't priced as rail: a line across the harbour runs as a bus in today's tunnels, and a rail tube is a different
+project.
+
+**Where it has been tried.** Virginia Beach's voters turned the 3.4-mile extension down in November 2016, 57 to 42
+in a vote the council had promised to follow, and the state stopped the project (WTKR, 9 November 2016; we read the
+result in search results, not on the state's election page). The state had offered $155 million of the $310 million.
+The model puts more of the rail corridor in Virginia Beach than in any other city: 65 km of 176.
+
+**Who pays for it** (Jason, 12-11: "If Virginia Beach wants light rail they can very well pay for it. Everyone else
+can dip into the regional fund"). As a rule in `rail_cost.py`: a stretch of corridor is the fund's if any line that
+stays out of Virginia Beach runs on it. A stretch that only Virginia Beach's lines use is Virginia Beach's, wherever
+it lies, and stays a rapid bus unless Virginia Beach builds it.
+
+| | The regional fund's rail | Virginia Beach's own |
+|---|---|---|
+| Lines | 19 | 5 |
+| Corridor on land | 100 km (62 miles) | 76 km (47 miles) |
+| Where it lies | Norfolk 34 km, Chesapeake 21, Hampton 18, Portsmouth 13, Newport News 11, Suffolk 4 | Virginia Beach 65 km, Norfolk 7, Chesapeake 4 |
+| To build, at the Tide's price / the 2016 extension's | $2.8 billion / $5.7 billion | $2.2 billion / $4.3 billion |
+| A household a year, on the fund's terms | $628 / $1,253 | $737 / $1,470 |
+| To run as rail, more than as buses, a year: San Diego's cost / the US median / the Tide's | $72 million / $283 million / $306 million | $44 million / $171 million / $185 million |
+
+- **The fund can carry it.** Six cities' rail adds 6% to 12% to the regional fund: $51.5 billion or $54.3 billion in
+  present value against $48.7 billion. The fund would then take 78% or 83% of what the market would take from the
+  same households, against 74%. (Rerun 12-11 on the cities' own parcels and rule 2c's 70.3 miles: $52.0 billion or
+  $55.2 billion against $48.8 billion, 83% or 88% against 78%. Virginia Beach is then 46% of the fund's uses, not
+  52%.)
+- **Keep it a separate account.** Virginia Beach is 39% of the frame's households and 52% of the fund's uses (its
+  land and its swaps), so its households pay into the fund like everyone's. If the rail were spread over the whole
+  fund, Virginia Beach would pay two fifths of a network it has no track on. The table's charge is spread over the
+  265,000 households outside Virginia Beach on the trust's ground only. That separation is our choice, to make the
+  rule mean what it says.
+- **Virginia Beach's own bill** is 47 miles, fourteen times the extension it turned down, and its five lines are how
+  it reaches Norfolk's airport and station: all five end at one or the other. 11 km of what it would have to build
+  lies in Norfolk and Chesapeake.
+- **What it does to the cost of the network.** With the six cities' lines as rail and Virginia Beach's as buses, the
+  new network is $545 million, $755 million or $779 million a year (San Diego's cost, the US median, the Tide's),
+  against $472 million as buses. With today's routes every 15 minutes: $755, $940 or $961 a resident a year against
+  $692; a household's share goes from 27% of a car to 30%, 37% or 38%.
+- **Not in any of this:** the running cost comes out of fares and taxes, not the fund, and we haven't said whose. A
+  train every five minutes carries more than a bus every five minutes, and we haven't thinned the timetable for it.
+
+Limits. "On the fund's terms" uses the regional fund's own ratio of present value to a year's charge (17.0), as if
+the track were paid for as the land is. The lines are straight between stops, lengthened by 15%: no street, right of way or grade is in them.
+Stops are where the rule's arithmetic puts them (one per 50,000 people in a piece, and every 1.2 km along a corridor
+inside the city). Federal Transit Administration documents on the Tide's final cost refused our request, so the
+Tide's cost is the state board's figure, not the federal one.
+
+```
+python3 data/scripts/unsprawl.py                # rule 12 is on with the five-floor layout (home="rule")
+LAYOUT=five python3 -I data/reach/hundred.py prep 1    # rule 2b is on with LAYOUT=five (MANY=0 turns it off)
+python3 data/reach/rail_cost.py                 # from data/: output/rail_five.json
+```
+
+## No one city: what each of the seven holds (2026-12-11, no page yet, `data/scripts/veto.py`)
+
+Jason, 12-11: "no one city should be able to keep us all car dependent".
+
+We read that as a rule the plan has to pass: for each of the seven cities in turn, if that city says no, the plan
+still has to work for the other six. `scripts/veto.py` tests it on the five-floor layout with rule 12.
+
+**The layout passes by design.** Rule 12 gives each city its own people on its own ground. One city's no leaves the
+other six layouts exactly as they are. This is rule 12 coming back out, not a finding.
+
+That leaves three things one city could still hold over the others: money, the rapid network, and work.
+
+**Money: the regional fund, city by city.** The fund pools one charge across the region ($6,537 a household a year
+on trust ground). Split by city, each city's share of what the fund buys (new-city land and swaps) against the
+charge its own households would carry alone:
+
+| City | Households on trust ground | Share of the fund's uses | Charge if it carried its own | Pooled, pays in less takes out (a household a year) | The other six's charge if it is out |
+|---|---|---|---|---|---|
+| Virginia Beach | 172,145 (39.4%) | $25.15B (51.7%) | $8,579 | −$2,042 | $5,212 |
+| Norfolk | 93,425 (21.4%) | $8.56B (17.6%) | $5,381 | +$1,157 | $6,851 |
+| Chesapeake | 59,562 (13.6%) | $6.55B (13.5%) | $6,458 | +$80 | $6,550 |
+| Hampton | 47,229 (10.8%) | $3.43B (7.0%) | $4,263 | +$2,274 | $6,813 |
+| Portsmouth | 39,245 (9.0%) | $2.85B (5.9%) | $4,260 | +$2,277 | $6,762 |
+| Newport News | 17,618 (4.0%) | $1.32B (2.7%) | $4,412 | +$2,125 | $6,626 |
+| Suffolk | 8,080 (1.8%) | $0.82B (1.7%) | $5,989 | +$549 | $6,548 |
+
+- Pooled, six cities pay in more than they take out and one takes out more than it pays in: Virginia Beach, by
+  about $351 million a year. Its land is the dearest and it has the most ground to swap.
+- So no city's no raises the others' charge by more than 5% (Norfolk's, $6,537 to $6,851), and Virginia Beach's
+  lowers it by 20% (to $5,212).
+- A fund kept as seven accounts, each city's charge covering its own ground, would not move at all when a city
+  stays out. The pooled fund is a transfer between cities; the test says which way it runs.
+- Land values outside Norfolk are estimates (see the regional fund above), so the split is as rough as they are.
+
+**The same table on the cities' own parcels (rerun 12-11; `output/veto_five.json` holds these).** Virginia Beach,
+Chesapeake, Newport News and Portsmouth are measured from their parcels; Hampton and Suffolk are still guesses
+("The fund on the cities' own parcels" below says how). The pooled charge is $6,557.
+
+| City | Households on trust ground | Share of the fund's uses | Charge if it carried its own | Pooled, pays in less takes out (a household a year) | The other six's charge if it is out |
+|---|---|---|---|---|---|
+| Virginia Beach | 172,145 (39.4%) | $22.42B (45.9%) | $7,647 | −$1,091 | $5,849 |
+| Norfolk | 93,425 (21.4%) | $8.56B (17.5%) | $5,381 | +$1,176 | $6,877 |
+| Chesapeake | 59,562 (13.6%) | $7.27B (14.9%) | $7,164 | −$607 | $6,461 |
+| Hampton | 47,229 (10.8%) | $4.13B (8.5%) | $5,134 | +$1,423 | $6,729 |
+| Portsmouth | 39,245 (9.0%) | $3.70B (7.6%) | $5,529 | +$1,028 | $6,658 |
+| Newport News | 17,618 (4.0%) | $1.71B (3.5%) | $5,697 | +$860 | $6,593 |
+| Suffolk | 8,080 (1.8%) | $1.05B (2.1%) | $7,637 | −$1,080 | $6,537 |
+
+- Virginia Beach still takes out more than it pays in, by $188 million a year, not $351 million. Chesapeake now
+  takes out $36 million a year more than it pays in, and Suffolk $9 million; on the estimates both paid in. Suffolk's
+  sign rests on a guess. Chesapeake's rests on its own parcels.
+- Norfolk pays in the most, $110 million a year more than it takes out, then Hampton ($67 million), Portsmouth
+  ($40 million) and Newport News ($15 million).
+- No city's no raises the others' charge by more than 5% (Norfolk's, $6,557 to $6,877). Virginia Beach's lowers
+  it by 11% (to $5,849), where the estimate said 20%.
+- That is the flat charge. Under the rate the fund now carries, in proportion to ground rent, it runs the other
+  way: Virginia Beach's no raises the six's charge by 19% ("The fund's rate", below).
+
+**The rapid network.** One city's ground is barred: no rapid stop, no hub, no shore of a crossing, and no stretch of
+line whose land leg passes over it. The question is whether the other six are still joined to each other, to the
+airport and to a train. It is asked two ways: of the lines as drawn (what is left of them), and of the rules (could
+lines be drawn?). And it is run on rule 2b alone, which is the network this section started from, and on rule 2c,
+which the test led to.
+
+People at the other six's rapid stops cut from the airport and the train:
+
+| City that says no | Hubs on its ground | Rule 2b alone | With rule 2c (two ways across) |
+|---|---|---|---|
+| Virginia Beach | none | none | none |
+| Norfolk | the airport, the Amtrak station, the bus station | all 846,128 | all 846,128 |
+| Chesapeake | none | none by the rules; 6,037 as drawn | none by the rules; 6,037 as drawn |
+| Portsmouth | none | 179,520 (Hampton, Newport News, Suffolk) | none |
+| Suffolk | none | 162,067 (Hampton, Newport News) | none |
+| Newport News | the old station (not checked as served) | 118,255 (Hampton) | none |
+| Hampton | the Greyhound station | none | none |
+
+- **Virginia Beach holds nothing the other six need.** No hub is on its ground and no line of theirs has to cross
+  it. With it out, every stop in the six keeps its way to the airport and the train, as drawn and by the rules.
+- **Norfolk holds the airport and the train.** With it out the rules can still join the six to each other, but none
+  reaches Norfolk International or the Amtrak station, and the nearest hub goes from 11 km to 49 km for Virginia
+  Beach's stops and from 8 to 37 for Chesapeake's. As drawn, the lines fall into six pieces and a third of the
+  six's people are left on one with a hub. No network rule fixes this: the hubs are where they are.
+- **Three cities each held the Peninsula's one way across, and that was our rule's doing.** Rule 2b used one
+  harbour crossing, Interstate 664's, which lands in Newport News and Suffolk and runs on through Portsmouth. Any
+  of the three could cut Hampton (and more) from the airport. Interstate 64's bridge-tunnel missed rule 2b's limit
+  (10 km of land legs in all) by 1.5 km.
+- Chesapeake, as drawn: one Virginia Beach stop (6,037 people) reaches the airport on a line through a Chesapeake
+  stop. By the rules it can be drawn another way.
+- The frame matters here. Newport News/Williamsburg Airport and Newport News's Amtrak station (the Transportation
+  Center) are in the model's own list of destinations, 7 km north of the frame's edge. The Peninsula has its own
+  airport and train; the model doesn't see them.
+- A correction. The first run of this test said Chesapeake too could cut the Peninsula off. That was the straight
+  line: a link between two Portsmouth stops clipped a corner of Chesapeake. A clip of under half a kilometre of a
+  city the link neither starts nor ends in is now taken as the line's to bend (`CLIP_KM`).
+
+### Rule 2c: two ways across
+
+Jason, 12-11, asked whether to add Interstate 64's bridge-tunnel and rerun: "Yes".
+
+Rule 2c in `reach/hundred.py` (`TWO_WAYS`, on with rule 2b): every bridge-tunnel among today's crossings (5 km of
+water or more, which is Interstate 664's and Interstate 64's and nothing else) is linked between the nearest stop
+or hub on each shore, whatever its land legs come to; the link is kept in the network; and if no line runs on it, a
+line is drawn over it from the nearest hub on one side to the nearest on the other. It draws one new line: Norfolk
+International to Hampton's Greyhound station through Interstate 64's tunnel, 22.9 km, six stops, none between the
+airport and the tunnel's Norfolk shore. The Interstate 664 line stays as it was.
+
+| | Rule 2b | With rule 2c |
+|---|---|---|
+| Rapid lines; km of rapid line | 24; 243 | 25; 266 |
+| Trips a day; timetable hours a day | 68,706; 8,002 | 69,140; 8,268 |
+| New network, a year; a resident | $472.4M; $415 | $488.1M; $429 |
+| Whole network, a year; a resident | $787.9M; $692 | $803.7M; $706 |
+| A household's share, against a $6,500 car | 27% | 28% |
+| Aim for 100, every need | 98.75% | 98.75% |
+| Short of a need, off the bases; on them | 1,391; 12,807 | 1,391; 12,801 |
+| Saturday, a wild place within the hour (network alone; with the Saturday lines) | 78.8%; 88.3% | 83.0%; 89.1% |
+| Saturday, a beach within 45 minutes | 64.3% | 66.0% |
+
+- The line costs about $15.7 million a year as a bus and moves no score. Hampton already passed the travel need
+  on its own bus station. What the line buys is the second way, and Fort Monroe: 24.0% of residents now reach it
+  within the hour on a Saturday, against 3.8%.
+- As rail (`reach/rail_cost.py`, rerun): 25 lines and 117.5 miles of corridor on land (was 109.3), $5.37 billion
+  to build at the Tide's price and $10.72 billion at the Virginia Beach extension's (was $5.00 and $9.97). The
+  fund's rail becomes 20 lines and 70.3 miles (was 19 and 62.0), $3.21 to $6.41 billion, $711 to $1,418 a
+  household a year outside Virginia Beach (was $628 to $1,253). Virginia Beach's own is unchanged. The new line
+  would more sensibly stay a bus end to end: it has no stop between the airport and the tunnel, and the reading
+  keeps crossings as buses, so rail on its land legs would be 8 miles of track to a tunnel mouth. Left a bus, the
+  fund's rail stays at 62.0 miles.
+- The numbers in "Each city keeps its own" above are rule 2b's and are left as measured then. The outputs in
+  `data/output/` are rule 2c's.
+
+**Work.** After the move the frame's 508,433 jobs sit 33.1% in Virginia Beach, 25.9% in Norfolk, 17.8% in
+Chesapeake, 7.8% in Hampton, 6.8% in Newport News, 6.6% in Portsmouth and 2.0% in Suffolk. With any one city out,
+the other six hold at least 340,000. The need is 25,000 jobs within 45 minutes, and this test does not route a
+trip, so it cannot say who still passes.
+
+**The rule exists already, in one place.** The Hampton Roads Transportation Accountability Commission holds the
+regional transit fund. Its decisions need two thirds of its members, and two thirds of its local officials whose
+cities and counties hold two thirds of the population; "however, no motion to fund a specific facility or service
+shall fail because of this population criterion if such facility or service is not located or to be located or
+provided or to be provided within the county or city whose chief elected officer's or elected official's, or its
+respective designee's, sole negative vote caused the facility or service to fail to meet the population criterion."
+([Code of Virginia § 33.2-2604](https://law.lis.virginia.gov/vacode/title33.2/chapter26/section33.2-2604/), read
+12-11.) One city's lone no does not stop what is built on another's ground.
+
+**What it asks of the model.**
+1. Layout: rule 12, done.
+2. Money: keep the fund's accounts by city, or pool it knowing which way the pooling runs. The rail account
+   already works this way (who pays, above).
+3. Network: use both bridge-tunnels. Done: rule 2c, above.
+4. Hubs: nothing to do inside the frame. Norfolk's are Norfolk's.
+
+**Limits.** A strict test and a rough one. A city that says no is a hole in the map, where in fact its streets,
+today's buses and the state's highways are still there. Links are straight lines; a clip of under half a kilometre
+is forgiven, and anything longer counts as crossing the city. It routes no trips. The fuller test keeps the city as
+it is today, reroutes the six, and scores them; it is not run.
+
+```
+python3 scripts/veto.py        # output/veto_five.json
+```
+
+## The seven cities' parcels on the model's ground (2026-12-11, no page yet, `data/scripts/fetch_parcels_region.py`, `data/scripts/parcels_region.py`)
+
+Jason, 12-11: "we should also pull real estate data from the other cities. It might reveal some things." Until now only
+Norfolk's assessor was in the model; the regional fund's land and home values for the other six cities were Norfolk's,
+scaled by ACS owner values and FHFA county land shares.
+
+**Source.** The Hampton Roads Planning District Commission's "Hampton Roads Regional Parcels"
+(`geo.hrsd.com/hrgeo/rest/services/regionalgis/HRGeo_Parcels_Public/MapServer/0`), which it assembles from each
+locality's own map service. Its catalogue entry, read 12-11: "For planning and research purposes only", and "not all
+localities share all fields publicly and so more detailed assessment data must still be obtained from the locality";
+last update February 2026. It carries assessed land, improvement and total values for Virginia Beach, Chesapeake,
+Norfolk, Newport News and Portsmouth, and parcels without values for Hampton and Suffolk. Virginia Beach's
+28,226 condominium units come with a land value and no building value, so their values are taken from the
+city's catalogued Property Sales table (data.virginiabeach.gov), which repeats the current assessment on every sale row
+(28,206 units found; $12.02B). That table's terms ask for this notice: "The data made available
+here has been modified for use from its original source, which is the City of Virginia Beach. Neither the City of
+Virginia Beach nor the Office of the Chief Data Officer (CDO) makes any claims as to the completeness, timeliness,
+accuracy or content of any data contained in this application; makes any representation of any kind, including, but
+not limited to, warranty of the accuracy or fitness for a particular use; nor are any such warranties to be implied or
+inferred with respect to the information or data furnished herein. The data is subject to change as modifications and
+updates are complete. It is understood that the information contained in the web feed is being used at one's own risk."
+
+**What is kept.** Per parcel: a centroid, its area, its assessed values, year built, zoning, and two things reduced
+from personal fields as they are read: the owner's name to a type (public, institution, bank, nonprofit, company,
+trust, individual) and the owner's mailing address to where it is (the parcel itself, the same city, another of the
+seven, elsewhere in Virginia, another state). Owner names and addresses are never written. The raw files stay out of
+the repository (`data/raw/` is ignored).
+
+**Method.** Each parcel is placed whole, by its centroid, on the five-floor layout (rule 12): the new city (with its
+parks), ground given back (orchard and marsh), ground the model leaves alone, or outside the frame; and by what its
+square is today (homes ground = residential or mixed squares, shops ground = commercial squares).
+
+| | Parcels | In the frame | Assessed land | Assessed total | Land's share |
+|---|---|---|---|---|---|
+| Virginia Beach | 156,742 | 142,171 | $37.51B | $98.18B | 38% |
+| Chesapeake | 92,498 | 58,461 | $16.73B | $47.74B | 35% |
+| Norfolk | 67,349 | 67,348 | $11.23B | $35.39B | 32% |
+| Newport News | 54,440 | 15,146 | $6.71B | $39.73B | 17% |
+| Portsmouth | 36,616 | 36,615 | $4.09B | $15.61B | 26% |
+| Hampton | 51,802 | 44,053 | not shared | not shared | |
+| Suffolk | 45,301 | 7,876 | not shared | not shared | |
+
+**The check.** Norfolk is in both sources. The new city's land, every use: $0.98B here against $1.07B from Norfolk's own roll.
+Homes given back: $21.68B on homes ground here against $19.53B for homes by use. Homes ground also holds the churches,
+schools and corner shops on those squares, so homes by use are 0.901 of it; that ratio is applied to the other cities below.
+
+### What it shows
+
+**1. The fund's total held; its parts did not.** The measured values put through the fund's own formula:
+
+| | New city's land, measured | Estimate | Swaps for homes given back, measured | Estimate | Uses, measured | Estimate |
+|---|---|---|---|---|---|---|
+| Virginia Beach | $1.82B | $6.76B | $20.60B | $18.39B | $22.42B | $25.15B |
+| Chesapeake | $0.60B | $0.29B | $6.66B | $6.26B | $7.27B | $6.55B |
+| Norfolk (by use) | $1.07B | $1.07B | $7.49B | $7.49B | $8.56B | $8.56B |
+| Newport News | $0.07B | $0.02B | $1.64B | $1.30B | $1.71B | $1.32B |
+| Portsmouth | $0.25B | $0.16B | $3.45B | $2.69B | $3.70B | $2.85B |
+| Hampton (no values; a guess, below) | $0.42B | $0.31B | $3.71B | $3.12B | $4.13B | $3.43B |
+| Suffolk (no values; a guess, below) | $0.07B | $0.00B | $0.98B | $0.82B | $1.05B | $0.82B |
+| All seven | $4.30B | $8.62B | $44.54B | $40.07B | $48.84B | $48.69B |
+
+The charge a household a year is $6,557 against $6,537. Two errors in the estimate nearly
+cancel. It put Virginia Beach's new-city land at $6.76B; it is $1.82B. The formula assumed land stays in
+proportion to the people who stay, and the people who stay are on the ground that holds the least land value a
+person (in Norfolk, where both are measured, the same formula would have doubled the figure). And it put homes'
+values too low in every city measured: Portsmouth's swaps are $3.45B against $2.69B.
+These are wired into the money model now (`LAYOUT=five python3 scripts/unsprawl_flows.py` reads
+`output/parcels_region.json`); "The fund on the cities' own parcels" below has what that changes, city by city and
+household by household.
+
+**2. The fund swaps homes only, and there are shops on the ground given back.**
+
+| Ground given back, assessed total | On homes ground | On shops ground |
+|---|---|---|
+| Virginia Beach | $59.72B | $3.61B |
+| Chesapeake | $19.30B | $1.01B |
+| Norfolk | $21.68B | $1.31B |
+| Newport News | $4.75B | $0.44B |
+| Portsmouth | $9.97B | $0.36B |
+
+$6.72B of shopping centres, offices and the like sits on squares the model gives back, in the five
+cities that share values. Nothing in the fund buys or swaps it. Whether it should is Jason's call.
+
+**3. The ground below the 2100 line is not priced as if the sea were coming.** Assessed land a square metre:
+
+| | Below the 2100 line | The rest of the ground given back | The new city's ground | Assessed total below the line |
+|---|---|---|---|---|
+| Virginia Beach | $195 | $181 | $169 | $6.68B |
+| Chesapeake | $75 | $106 | $127 | $1.29B |
+| Norfolk | $135 | $116 | $180 | $4.02B |
+| Newport News | $45 | $62 | $62 | $0.07B |
+| Portsmouth | $71 | $75 | $109 | $0.80B |
+
+$12.86B of assessed property stands on squares the model turns to marsh. In Virginia Beach and Norfolk that
+ground is assessed above the rest of the ground given back, by the median parcel as well as by the totals (medians:
+$207 against $194 a square metre in Virginia Beach, $155 against $122 in Norfolk): the water is still a premium, not a
+risk. In Chesapeake, Newport News and Portsmouth it is assessed below. How the new city's ground compares depends on
+the measure: by totals (all the land value over all the area, which large lots dominate) it is the dearest of the
+three in Norfolk and the cheapest in Virginia Beach; by the median parcel it is the dearest in Virginia Beach ($262)
+and second in Norfolk ($147).
+
+**4. Households hold the ground given back; companies and public bodies hold the new city's.** Share of assessed
+value by owner type (Suffolk by area; Chesapeake and Hampton share no owner field):
+
+| | Given back: individuals and trusts | Companies | Public | New city: individuals and trusts | Companies | Public |
+|---|---|---|---|---|---|---|
+| Virginia Beach | 78% | 19% | 2% | 45% | 49% | 5% |
+| Norfolk | 67% | 24% | 7% | 29% | 44% | 21% |
+| Newport News | 42% | 47% | 10% | 68% | 19% | 10% |
+| Portsmouth | 66% | 16% | 16% | 39% | 49% | 8% |
+| Suffolk | 62% | 34% | 2% | 54% | 46% | 0% |
+
+So the swaps go mostly to households and the land purchase mostly to companies. Newport News runs the other way;
+the frame holds only its southern end. The rest of each row is nonprofits and institutions.
+
+**5. The public's head start on the new city's ground is small.** Public bodies already hold this share of the new
+city's parcel ground: Virginia Beach 5%, Norfolk 16%, Newport News 10%, Portsmouth 8%.
+
+**6. Most house lots' owners get their mail at the house.** Parcels on homes ground, by where the owner's mail goes:
+
+| | The parcel itself | Elsewhere in the same city | Another of the seven | Elsewhere in Virginia | Another state |
+|---|---|---|---|---|---|
+| Virginia Beach | 81% | 12% | 2% | 2% | 4% |
+| Chesapeake | 73% | 14% | 7% | 1% | 4% |
+| Newport News | 58% | 20% | 11% | 6% | 4% |
+| Portsmouth | 72% | 15% | 13% | 0% | 0% |
+| Suffolk | 57% | 28% | 9% | 2% | 4% |
+
+Portsmouth leaves the mailing state blank on most parcels, so its last two columns read low. A post-office box in
+the same city counts as "elsewhere in the same city". Norfolk and Hampton share no mailing field.
+
+**7. How concentrated.** Share of privately held assessed value held by the largest owners (counted by name as
+read, never written):
+
+| | Owners | Largest owner | Largest 10 | Largest 100 | Largest 1,000 |
+|---|---|---|---|---|---|
+| Virginia Beach | 118,365 | 0.3% | 1.9% | 8.5% | 21.5% |
+| Norfolk | 54,112 | 0.9% | 5.0% | 16.6% | 33.2% |
+| Newport News | 46,921 | 21.2% | 31.1% | 42.2% | 56.4% |
+| Portsmouth | 31,291 | 4.6% | 9.3% | 18.4% | 31.7% |
+
+Virginia Beach's property is the most widely held of the four and Newport News's the least: one owner holds a fifth
+of it.
+
+**8. House lots.** Built-on parcels of house-lot size (150 square metres to 2 acres) on homes ground:
+
+| | Lots | Median, acres | Mean | A quarter acre or more | Under an eighth |
+|---|---|---|---|---|---|
+| Virginia Beach | 110,975 | 0.19 | 0.25 | 32% | 25% |
+| Chesapeake | 43,281 | 0.23 | 0.27 | 45% | 20% |
+| Norfolk | 54,199 | 0.17 | 0.20 | 18% | 29% |
+| Newport News | 11,909 | 0.16 | 0.19 | 20% | 40% |
+| Portsmouth | 29,592 | 0.19 | 0.23 | 31% | 22% |
+| Hampton (every parcel; no values to tell built from vacant) | 37,187 | 0.20 | 0.24 | 30% | 15% |
+| Suffolk (every parcel; no values to tell built from vacant) | 4,871 | 0.24 | 0.29 | 45% | 20% |
+| Virginia Beach, R zones only | 90,086 | 0.23 | 0.30 | 42% | 10% |
+
+The fight poster's quarter acre is the lot in Chesapeake, Suffolk and Virginia Beach's single-family zones, and a
+sixth of an acre in Norfolk and Newport News. It is the lot, not the lawn: the house and drive come out of it.
+
+**Owner types, corrected.** `fetch_flows.owner_type` was built on Norfolk's roll and types an owner written "US
+...", a housing authority's initials or a hospital as an individual. `fetch_parcels_region.kind_of` looks for public
+bodies and institutions first; it was checked on each city's largest holdings by type, by generic probe and by the
+shape of the name with its letters masked, never by reading a name. On Norfolk's own roll the correction moves 1,294
+of 72,471 accounts and $9.51B of $43.13B, nearly all of it public property; among homes it moves 43 accounts and
+$0.17B of $23.19B, and 1,004 of 28,436 apartment units (individuals 5.4% to 2.7%). So the money model's Norfolk
+figures, which use homes only, move by under 1%; it still uses the old typing.
+
+**Limits.**
+- A parcel counts whole on the square its centroid falls in.
+- The regional layer is a February to March 2026 snapshot; Virginia Beach's condominium values are the city's current
+  ones, which are later.
+- No use code: homes are told by the ground they stand on, calibrated on Norfolk.
+- Assessed values are the assessors', not sale prices.
+- Hampton and Suffolk share no values with the regional layer. Each has a city service that does, with terms that
+  are not clear, so neither has been fetched. These two are a research agent's reading, not re-read here: Hampton's
+  viewer calls its data proprietary (seen only in a search result), and Suffolk's is an undocumented feed for its
+  assessor's site, whose vendor forbids automated collection on the site itself. Chesapeake publishes land-book
+  spreadsheets (contents not yet read); its server was down for an upgrade on 12-11.
+- The regional transport body's 2023 land-use layer could give every parcel a use; not yet used.
+
+    python3 scripts/fetch_parcels_region.py && python3 scripts/parcels_region.py
+
+
+## The fund on the cities' own parcels, and a household's ledger (2026-12-11, no page yet, `data/scripts/unsprawl_flows.py`)
+
+Jason, 12-11, on the parcels: "Let's wire them in." And on the two cities that share no values: "No need to push on
+Hampton and Suffolk!" So the money model's regional fund (five-floor layout only; the four-floor `flows.json` the
+page reads is untouched) now takes its land and homes from the cities' own parcels where they are shared.
+
+**What the fund reads now.**
+- **Norfolk:** as before, homes by use from Norfolk's own roll.
+- **Virginia Beach, Chesapeake, Newport News, Portsmouth:** the new city's land is what their parcels on that ground
+  are assessed at, every use. Homes given back are their parcels on homes ground given back, times 0.901 for value
+  and 0.831 for land: Norfolk's ratio of homes by use to homes ground, since homes ground also holds the churches,
+  schools and corner shops on those squares.
+- **Hampton and Suffolk: guesses.** They share no values and we have not fetched their own services. The old estimate
+  missed homes' value low by 6% to 29% in the four cities where it can now be checked, so their homes are raised by
+  the middle of that, 19% (land by 14%). Their new-city land is their parcels' area on that ground (3.28 and 0.54
+  km²) at $127 a square metre, the middle price of the five measured cities.
+
+**The fund.** $48.84 billion in present value, where the estimates said $48.69 billion: $4.30 billion for the new
+city's land (not $8.62 billion) and $44.54 billion of swaps (not $40.07 billion). $6,557 a household a year on the
+trust's ground (was $6,537), $2.87 billion a year in all. It is now 78% of what the market would take from the same
+households (was 74%), because the land the market would charge rent on is worth less than the estimate had it.
+$5.05 billion of the swaps are for homes below the 2100 line.
+
+**With the shops swapped too (not the plan; shown for the choice).** Shops ground given back is assessed at $6.72
+billion in the five measured cities, and about $7.5 billion with Hampton and Suffolk guessed at the same share of
+homes ground. Swapped on the homes' falling schedule that is $2.86 billion more: a fund of $51.70 billion, $6,941 a
+household a year, $384 more. The fund in every figure here swaps homes only.
+
+Jason, 12-11, on that choice: "Shops too, but we should let the market handle that - it falls under Commerical
+property." So the fund stays as it is: it swaps homes, and commercial property on ground given back moves by the
+market, without a swap.
+
+**Commercial ground as its own class (our reading of that; carried into the charge in "The fund's rate", below).**
+The fund buys the new city's land under every use, so the ground under its shops is the trust's too. Let at the
+market's rent,
+what would it bring? In the five cities with values, $0.72 billion of land is already on the new city's commercial
+ground and $2.32 billion stands on shops ground given back and would follow the shops in, as homes' land does. At
+the model's land yield (6.7%) that is $204 million a year after the move, $3.75 billion in present value, 7.7% of
+the fund's uses. Counted against the fund, a household's charge would be $6,053 a year, not $6,557.
+
+**A household's ledger, city by city.** What a household on the trust's ground pays for that ground a year:
+- **The market:** the land rent there plus the car saving ($2,216 a household, Norfolk's figure used everywhere),
+  which the market bids into rent. It is shown twice, because it depends on how much of a home's value an assessor
+  puts in the land, and assessors differ: Newport News's puts 16% of a home there, Virginia Beach's 42%. The second
+  column applies FHFA's county land shares to the same homes.
+- **Its own city's fund:** that city's land and swaps, paid by that city's households.
+- **The pooled fund, flat:** one charge across the seven cities. This is the fund as modelled.
+- **The pooled fund, in proportion:** every household pays the same share of what the market would take from it
+  (78% on assessors' land).
+
+| City | Market, assessors' land | Market, FHFA land shares | Own city's fund | Pooled, flat | Pooled, in proportion |
+|---|---|---|---|---|---|
+| Virginia Beach | $10,720 | $11,651 | $7,647 | $6,557 | $8,319 |
+| Chesapeake | $9,005 | $10,190 | $7,164 | $6,557 | $6,988 |
+| Suffolk (guess) | $7,151 | $8,266 | $7,637 | $6,557 | $5,549 |
+| Norfolk | $6,938 | $7,514 | $5,381 | $6,557 | $5,384 |
+| Portsmouth | $6,133 | $6,942 | $5,529 | $6,557 | $4,760 |
+| Hampton (guess) | $5,984 | $6,777 | $5,134 | $6,557 | $4,644 |
+| Newport News | $4,769 | $6,567 | $5,697 | $6,557 | $3,701 |
+
+1. **The flat pooled charge does not beat the market everywhere.** A Virginia Beach household pays 61% of what the
+   market would take (56% on FHFA's shares). A Newport News household pays 137% (100%), Hampton's 110% (97%) and
+   Portsmouth's 107% (94%). One charge for every household prices cheap ground like dear ground.
+2. **A fund of its own beats the market in every city on FHFA's land shares** (66% of the market's take in Virginia
+   Beach to 92% in Suffolk). On assessors' land it does not in Newport News (119%) or Suffolk (107%): Newport News
+   because its assessor puts little of a home's value in land, Suffolk on a guess.
+3. **A charge in proportion beats the market by the same margin for every household,** by construction: 22% under
+   it on assessors' land, 30% on FHFA's.
+4. **Between cities a pool only moves money; which way depends on the rule.** A year, pays in less takes out:
+
+| City | Pooled, flat | Pooled, in proportion |
+|---|---|---|
+| Virginia Beach | −$188M | +$116M |
+| Chesapeake | −$36M | −$11M |
+| Suffolk (guess) | −$9M | −$17M |
+| Newport News | +$15M | −$35M |
+| Portsmouth | +$40M | −$30M |
+| Hampton (guess) | +$67M | −$23M |
+| Norfolk | +$110M | $0M |
+
+   Each column adds to nothing. Flat, four cities pay for Virginia Beach, Chesapeake and Suffolk. In proportion,
+   Virginia Beach pays for the other six. What is not zero-sum is the fund against the market: every rule here
+   leaves the seven cities' households paying 70% to 78% of what the market would take, and which households get
+   that margin is what the rule decides.
+
+5. **One city out, under each rule.** Out of the flat pool, Virginia Beach's no lowers the other six's charge by 11%
+   (the table in "No one city"). Out of a pool in proportion, it raises what the six pay from 78% of the market's
+   take to 84% (70% to 74% on FHFA's shares), still under the market; no other city's no moves it by more than a
+   point. With seven accounts, each city's fund on its own ground, one city's no moves nobody else's charge.
+   (The pool "in proportion" here is to all the market would take. On ground rent alone, the rate Jason chose,
+   Virginia Beach's no raises the six's charge by 19%: "The fund's rate", below.)
+
+**Limits.**
+- The car saving is Norfolk's, used in every city.
+- Households on the trust's ground are split among cities by their households in the frame.
+- The market side is each assessor's land, or FHFA's county share; neither is a rent anyone has been charged.
+- Hampton's and Suffolk's rows are guesses, and Suffolk's side of the flat pool turns on one.
+- Pooling only the swaps below the 2100 line and leaving the rest city by city changes little: they are $5.05
+  billion of $48.84 billion.
+
+    python3 scripts/parcels_region.py && LAYOUT=five python3 scripts/unsprawl_flows.py && python3 scripts/unsprawl_power.py && python3 reach/rail_cost.py && python3 scripts/veto.py
+
+
+## Smaller shops, and landlords into bondholders (2026-12-11, no page yet, `data/scripts/density_shop_size.py`)
+
+We asked Jason whether market rent on the trust's commercial ground is what he meant by letting the market handle
+shops. Jason, 12-11: "Yes, and deciding where to locate them. The opportunity for shopkeepers is smaller shops in
+denser neighborhoods, and the opportunity for investors is to move from landlords to bondholders".
+
+So the trust lets its commercial ground at the market's rent, and the market places the shops, not the plan. The
+rent ($204 million a year after the move, in "The fund on the cities' own parcels" above) is the fund's income; it
+is carried into the household charge in "The fund's rate", below; the tables in this section and the one above
+still read $6,557.
+
+**Smaller shops: true for the staples.** Paid employees per establishment, County Business Patterns 2022 by county,
+by the county's population-weighted density. The seven cities today sit in the 1,000 to 2,000 band (median resident
+1,767 people per km²). The five-floor city's median resident lives at 11,400, in the 8,000 to 16,000 band
+(Philadelphia, San Francisco and Boston's counties); a quarter live below 7,200 and a quarter above 16,500.
+
+| Employees per establishment | 1,000–2,000 (today) | 4,000–8,000 | 8,000–16,000 | 16,000 and over |
+|---|---|---|---|---|
+| All retail | 17.0 | 14.3 | 14.7 | 9.2 |
+| Supermarkets | 53.8 | 34.3 | 21.4 | 11.6 |
+| Pharmacies | 17.8 | 15.4 | 14.0 | 10.0 |
+| Hardware stores | 11.4 | 9.5 | 7.2 | 4.3 |
+| Limited-service restaurants | 18.3 | 14.8 | 10.7 | 9.0 |
+| Full-service restaurants | 22.3 | 19.2 | 17.8 | 15.6 |
+| Cafés and snack bars | 12.3 | 11.4 | 10.1 | 8.8 |
+| Book stores | 9.9 | 9.8 | 7.8 | 6.4 |
+| Florists | 5.9 | 4.3 | 4.1 | 3.4 |
+| Bakeries | 8.2 | 7.6 | 8.5 | 7.1 |
+| Bars | 11.4 | 13.1 | 11.7 | 11.3 |
+| Barbers and salons | 4.8 | 4.1 | 4.5 | 3.8 |
+| Clothing stores | 15.1 | 15.6 | 15.0 | 14.2 |
+| Home centers | 161.7 | 153.7 | 147.4 | 114.3 |
+| Warehouse clubs and supercenters | 241.2 | 243.6 | 207.5 | 221.2 |
+
+- A supermarket at the new city's density has 21 workers, not 54; a hardware store 7, not 11; a pharmacy 14, not 18;
+  a quick-service restaurant 11, not 18. This is the format selection the density study found in receipts (a
+  supermarket's takings fall as their number rises, elasticities −0.42 and +0.43), seen in staff.
+- Bars, bakeries, barbers and clothing stores don't get smaller. There are more of them at the same size.
+- 65% of retail establishments have fewer than ten employees at today's density, 76% at the new city's, 83% in the
+  densest band.
+- Limits: employees, not floor area. The two densest bands are four counties each (the densest is New York's
+  boroughs), and they differ from Hampton Roads in more than density. Owner-operators with no employees are not
+  counted here.
+
+**Landlords into bondholders: what the model holds.**
+- **Who the fund pays.** In the four cities whose parcels name an owner type (Virginia Beach, Norfolk, Newport News,
+  Portsmouth), companies (entities, single-family rental operators, banks) hold 16% to 47% of the value on ground
+  given back and 26% to 45% of the land on the new city's ground. That is $8.4 billion of the fund's $36.4 billion
+  there, 23%. It reads a little high for homes, because the ground given back includes shops: on Norfolk's own roll
+  companies hold 17.5% of homes given back.
+- **Owners who live elsewhere.** The owner's mail goes somewhere other than the parcel for 19% of parcels on homes
+  ground in Virginia Beach, 27% in Chesapeake, 28% in Portsmouth, 42% in Newport News and 43% in Suffolk. That counts
+  small landlords and second homes, and also owner-occupiers who use another address.
+- **What a landlord holds now.** Norfolk's rental housing takes in 11.2% of its assessed value a year in rent and
+  nets about 6.7% after running costs (the 40% is an assumption). The building wears out over 27.5 years. House
+  prices here have grown 1.1% a year above inflation since 1976, fell 29% in real terms from 2006 to 2013, and are
+  still 4% under that peak.
+- **What a bond pays.** The fund borrows at the public's real rate, 3.2% (30-year inflation-protected Treasuries,
+  recent average). So a bondholder earns about half what a landlord nets, with no building, vacancy or water to
+  carry.
+- **The swap.** An owner on ground given back who swaps in the first year gets 100% of today's value; staying on as
+  a trustee is worth 83% ("Landlords as trustees").
+- **Not modelled:** whether a company's swap is paid in the fund's bonds, not cash (the fund would then sell that
+  much less on the market), what such bonds would yield, and how they would be taxed.
+
+    python3 scripts/density_shop_size.py
+
+
+## Land as a utility: has it been done? (2026-12-11, no page yet; a reading, no script)
+
+Jason, 12-11: "This should really be a regional... Utility? Land as a utility ? Has that been done?"
+
+Not whole. Each part of it has been done, some for a century, and each somewhere different. We found nobody who has
+put the parts together: a body that holds a city's ground for good and sets the charge for it from what the ground
+cost, by a rule, the way a sewer rate is set.
+
+Two readers went through the cases. A quote marked † we re-read ourselves at the source linked beside it. Anything
+unmarked is a reader's reading that we have not re-read.
+
+**The parts, and where each has been done**
+
+| The part | Where | What it shows |
+|---|---|---|
+| A public body holds most of a city's ground and charges for it | Helsinki, Stockholm, Amsterdam, Singapore, Hong Kong, Canberra | It lasts, a century or more in most. Every charge is a share of land value, set by the landlord itself, one percentage across the city. None is set from cost and none has a regulator. |
+| A public authority that never sells, leases the ground, borrows on the rents and hands on its surplus | Battery Park City Authority, New York | The closest in form: 92 acres, about $1.04 billion of revenue bonds, about $240 million passed to the city in its 2025 financial year. Its charges are a tax equivalent and negotiated rent, not cost. |
+| Rent set from cost, with depreciation and a capped return | Austria's limited-profit housing associations | The closest in arithmetic, for buildings. No commission: the law and a yearly audit do the work. Each building is its own account. |
+| A ground charge set from what has to be paid | Arden, Delaware | Elected assessors set land rent to cover taxes, the village budget and a reserve, on a founding farm of 162 acres†. |
+| One rate across a region | Hampton Roads' own sanitation district | One treatment rate, $9.84 per 100 cubic feet†, for "All customers except those in the Small Communities"†. |
+
+**Public ground, charged for**
+
+- **Helsinki.** "The City owns 65 percent of the land within its area"†
+  ([housing and land use programme, 2024](https://www.hel.fi/static/kanslia/Julkaisut/2024/implementation-programme-on-housing-and-land-use-2024.pdf)).
+  Yearly rent is "lease principle x building floor area x 0.04"†, tied to the cost-of-living index†, with the unit
+  price at about 60% of the district's value† and set by the City Council†
+  ([the city's lease page](https://www.hel.fi/en/urban-environment-and-traffic/plots-and-building-permits/manage-plot-matters/renewal-of-lease-agreements-for-residential-plots)).
+  Land rents from outside the city's own bodies were €231 million in 2019 and €316 million in 2024†
+  ([2024 accounts](https://www.hel.fi/static/helsinki/tilinpaatos/helsinki-tilinpaatos-2024.pdf)).
+- **Stockholm.** About 10,000 site leaseholds† bringing in about SEK 3 billion a year†, about 0.5% of assessed
+  value† ([city executive board, 2024](https://meetingspublic.stockholm.se/welcome-sv/namnder-styrelser/kommunstyrelsen/mote-2024-06-19/agenda/r1-utl-motion-om-frikop-av-tomtratterpdf?downloadMode=open)).
+- **Amsterdam.** "Ruim 80%"† (a good 80%) of the ground inside the city limits is the city's. The yearly charge is
+  2.39% of land value†, indexed to consumer prices†
+  ([municipal bulletin, 2022](https://zoek.officielebekendmakingen.nl/gmb-2022-32578.pdf)).
+- **Singapore.** Public land went from 44% to "over 85%"†
+  ([Singapore government study of land acquisition](https://isomer-user-content.by.gov.sg/50/aac3af3c-1e66-411c-93eb-41c12cd6730f/uss-land-acquisition-and-resettlement.pdf)).
+  Homes are sold on 99-year leases for a price paid up front.
+- **Hong Kong.** Yearly government rent is "assessed at 3% of the rateable value"†
+  ([gov.hk](https://www.gov.hk/en/residents/housing/private/rate/governmentrent.htm)), on top of a premium paid up
+  front.
+- **Canberra.** Leases were let at "5 per cent of the sum bid"† and revalued every twenty years†, until "In 1970
+  land rent was effectively abolished when it was reduced to five cents payable on demand"†
+  ([House of Representatives committee report, 1988](https://aphref.aph.gov.au/house/committee/reports/1988/1988_pp409.pdf)).
+
+**What undid them was the rent, not the title**
+
+- **A charge that follows land value and is reset rarely.** The reset comes as a shock, lessees organise, and the
+  rent is paid off in a lump or the ground is sold. Canberra in 1970 is the plain case. Amsterdam moved to
+  perpetual leases from 2016 and offered a switch at a discount in 2017, which about 166,000 lessees applied for.
+- **A charge the lessees themselves set.** It falls toward a pass-through of taxes, and the gap becomes the price
+  of the lease. In Fairhope, Alabama, "as early as 1905 the colony was not collecting anywhere near the full rental
+  value of its lands"†, and the corporation "is now an unpaid tax collection agency"†
+  ([Harris, Lincoln Institute working paper, 2004](https://www.lincolninst.edu/app/uploads/2024/04/998_harris_complete_web.pdf)).
+  It still holds "about 4,500 acres"†, "about 25% of Fairhope"†
+  ([the corporation's own questions page](https://www.fairhopesingletax.com/f-a-q-s)). In Arden the deed was
+  changed in 1908, "allowing the leaseholder to elect assessors"†, and the rent now "is just enough to cover state
+  and county property taxes and to cover a few modest services"† (Harris).
+- **A protection that lives only in a company's own rules.** Letchworth's company carried "a limitation of dividend
+  of 5 per cent."† "In 1956, there was a takeover bid. This was repelled by the (as we now see) rather
+  short-sighted device of altering the memorandum of association of the company to do away with the 5 per cent.
+  limit upon the dividend."† By the end of 1960 a buyer held "50.3 per cent. of the voting power"†, freeholds were
+  sold, and "one occupier who had been paying a ground rent of £70 a year was asked to pay £5,000 a year"†
+  ([Lords, 28 June 1962](https://api.parliament.uk/historic-hansard/lords/1962/jun/28/letchworth-garden-city-corporation-bill);
+  [Commons, 20 March 1962](https://api.parliament.uk/historic-hansard/commons/1962/mar/20/letchworth-garden-city-corporation-bill)).
+  Parliament put the estate into a public corporation to run it "as an undivided whole"†. A 1967 law then gave
+  leaseholders of houses the right to buy their freeholds. Its successor today has an income of £15.2 million a
+  year†, £11.6 million of it from property†, on a portfolio of £216.8 million†
+  ([2025 report and accounts](https://www.letchworth.com/documents/344/2025_Annual_Report_Final.pdf)).
+- **The title itself held** wherever it sat in a statute or a trust deed: Fairhope's and Arden's survived every
+  suit against them.
+
+**The parts that look most like a utility**
+
+- **Austria, for buildings.** The law lets an association charge a rent "nicht höher, aber auch nicht niedriger"†
+  (not higher, but also not lower) than its costs, counting depreciation† and a return on its own money that as a
+  rule may not go over 3.5% ("3,5 vH nicht übersteigen"†)
+  ([the limited-profit housing law, §§ 13 and 14](https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10011509)).
+  The associations house "almost a quarter of all households"†; their shares "may only be sold off at the nominal
+  value of the initial investment"†; and "cross-subsidisation between them is not possible"† from one building to
+  the next ([Koessl, CIRIEC working paper, 2022](https://www.ciriec.uliege.be/repec/WP22-04.pdf); the author works
+  for the associations' federation).
+- **Howard's design, 1898.** One charge, the "rate-rent"†, to cover interest, a sinking fund and the town's rates.
+  It was a market rent all the same: "raised by competition among the tenants"†
+  ([Garden Cities of To-morrow](https://www.gutenberg.org/cache/epub/46134/pg46134.txt)).
+- **The Common Ground Trust, proposed in Britain in 2019 and not enacted.** A "publicly-backed but independent
+  non-profit"† buys the land under a house and charges a land rent "at, say, 4.5%"† of its value, paid for by
+  "government-backed borrowing"† and bonds and held under "a statutory asset lock"†
+  ([Land for the Many, chapter 4](https://landforthemany.uk/4-stabilising-the-system-the-common-ground-trust/)).
+- **Bonds.** Battery Park City and the Common Ground Trust both raise their money by bonds and repay them from
+  what the ground brings in, which is the form "landlords into bondholders" above assumes.
+
+**What it means for the model** (our reading)
+
+1. **The model's charge is the part with no precedent at this scale.** Every public landlord above charges a share
+   of land value. The fund charges what it spent: enough to repay its bonds for the land and the swaps, and no
+   more. That steps round the commonest undoing, because there is no revaluation to come as a shock.
+2. **It does not step round the other one.** The charge is 78% of what the market would take (70% on federal
+   land shares). Fairhope and Arden show where such a gap goes when a lease can be sold freely: into the price of
+   the lease. So the limit on what a share can be sold for (Jason, 12-09: "housing as a limited equity cooperative
+   public utility that you can buy shares in") is what keeps the charge low for the next household, not an extra.
+   Austria writes that limit into its law.
+3. **Where the title sits matters.** A statute or a trust deed held. A company's articles did not.
+4. **Utility practice has a test for the flat rate.** A group of customers should not be charged more than it
+   would cost them to supply themselves: the stand-alone cost, "the highest price that a profit-constrained,
+   multiproduct monopolist may charge a particular group of customers without giving that group the incentive to
+   break away"† ([Pittman, US Department of Justice, 2010](https://www.justice.gov/atr/public/eag/257888.pdf)). In
+   the model a city's stand-alone cost is its own fund ("The fund on the cities' own parcels", above):
+
+   | | Its own fund, a household a year | One flat rate ($6,557) | In proportion to all the market would take |
+   |---|---|---|---|
+   | Virginia Beach | $7,647 | 14% under | 9% over |
+   | Suffolk (a guess) | $7,637 | 14% under | 27% under |
+   | Chesapeake | $7,164 | 8% under | 2% under |
+   | Newport News | $5,697 | 15% over | 35% under |
+   | Portsmouth | $5,529 | 19% over | 14% under |
+   | Norfolk | $5,381 | 22% over | the same |
+   | Hampton (a guess) | $5,134 | 28% over | 10% under |
+
+   - The flat rate asks four cities to pay 15% to 28% more than they would alone. The charge in proportion asks
+     one, Virginia Beach, to pay 9% more. Seven accounts ask none, by construction. (Corrected 12-11: this column
+     is in proportion to all the market would take, the car saving included. In proportion to ground rent alone,
+     the rate Jason chose, Virginia Beach pays 20% more: "The fund's rate", below.)
+   - California's water regulator's staff would merge districts under one rate only with "no more than 25% rate
+     differences"†, and never "for the express purpose of having one district subsidize another"†. The same
+     decision found one rate across districts "generally accepted in eight states"† and allowed one, on "the
+     compelling need for rate relief in some of the smaller districts"† and "the demonstrated minimal impact"† on
+     the others
+     ([California Public Utilities Commission, D.00-06-075, 2000](https://files.cpuc.ca.gov/LegacyCPUCDecisionsAndResolutions/Decisions/Decisions_D9901001_to_D0006092/D0006075_20000622_A9809040.pdf)).
+     The cities' own funds are 42% apart among the five with measured values and 49% apart with the two guesses.
+   - In a utility's words, then: seven accounts are stand-alone rates, the charge in proportion prices by the
+     value of the service, and the flat charge is "postage stamp pricing (one rate regardless of distance)"†
+     ([Lazar, Electricity Regulation in the US, 2016](https://sites.duke.edu/nclf/files/2018/07/rap-lazar-electricity-regulation-US-june-20162.pdf)).
+   - The sanitation district's one rate
+     ([FY2027 rate schedule](https://www.hrsd.com/sites/default/files/assets/HRSDBondsPDFs/RateSchedule/FY27RateSchedule.pdf))
+     shows the region already prices one utility flat. Whether that carries over is not shown: we have not
+     compared what treating sewage costs from city to city, and ground differs from city to city by the table
+     above.
+
+**Not read, or refused**
+
+- Battery Park City's figures are a reader's reading of the authority's finance presentation of April 2026. The
+  authority's site refused the reader's next request, so we sent it nothing.
+- Arden's assessors' page refused our request. The method in the table is the reader's reading; Arden's history is
+  from Harris.
+- Not re-read by us: Stockholm's share of its own land and its tariff, Amsterdam's switch of 2016 and 2017, Hong
+  Kong's income from premiums, Singapore's housing counts, the Letchworth acts of 1967 and 1995, the laws that cap
+  private ground rent (Hawaii, Delaware, Maryland, England), and the law-review literature.
+- Not examined: Israel, mainland China, and what has threatened the Austrian system.
+- Neither reader found a proposal for a commission to regulate ground rent as it would a utility's rates. Not
+  found is not the same as not there.
+
+
+## The fund's rate: ground rent, and bonds priced against the market (2026-12-11, no page yet, `data/scripts/unsprawl_flows.py`)
+
+We asked Jason which rate the fund should carry. Jason, 12-11: "Ground rent. Bonds should be priced against market
+returns so liquidation is less attractive".
+
+Five-floor run only; every page and served file is unchanged. The figures are under `rate` in
+`data/output/flows_five.json`. The flat charge of $6,557 stays at the top level of that file for comparison.
+
+**The rate the fund now carries**
+
+- **Shops and offices** pay the market's rent on the trust's commercial ground. That is worth $3.75 billion today,
+  7.7% of the fund ("Smaller shops, and landlords into bondholders", above).
+- **Households** repay the rest, $45.09 billion, each in proportion to the market's ground rent on the trust's
+  residential ground in its city.
+- **It comes to 99.85% of that ground rent** (87% on federal land shares). In round terms every household pays the
+  market's ground rent for its city's ground and keeps the car saving: about $2,220 a year less than the market
+  would take, in every city. That the figure lands so near 100% is a coincidence of this run's numbers.
+- **On average** $6,053 a household a year, 73% of what the market would take (66% on federal land shares). The
+  flat charge with households carrying the whole fund was $6,557 and 78%.
+
+| | Charge a year | The market's take | Its own fund | Against its own fund | Pays in, less takes out, a year |
+|---|---|---|---|---|---|
+| Virginia Beach | $8,288 | $10,517 | $6,922 | 20% over | +$235M |
+| Chesapeake | $6,481 | $8,707 | $6,542 | 1% under | −$4M |
+| Suffolk (a guess) | $4,928 | $7,151 | $7,637 | 35% under | −$22M |
+| Norfolk | $4,507 | $6,730 | $4,920 | 8% under | −$38M |
+| Portsmouth | $3,844 | $6,065 | $5,236 | 27% under | −$55M |
+| Hampton (a guess) | $3,763 | $5,984 | $5,134 | 27% under | −$65M |
+| Newport News | $2,546 | $4,766 | $5,481 | 54% under | −$52M |
+
+"Its own fund" is what a household would pay if its city carried its own land, swaps and commercial rent alone.
+
+- **A correction to "Land as a utility", above.** The column there headed "In proportion to ground rent" was in
+  proportion to everything the market would take, the car saving included, and left the commercial rent out. On
+  ground rent alone, with the commercial rent carried, Virginia Beach pays 20% more than its own fund would cost,
+  not 9%, and pays in $235 million a year more than it takes out, not $116 million. The heading there is now fixed.
+- **The other reading, for comparison.** The same share of all the market would take, commercial rent carried:
+  Virginia Beach $7,690 (11% over its own fund, +$132 million a year), Norfolk $4,921 (the same as its own fund),
+  Newport News $3,485.
+- **One city out, under this rate.** Without Virginia Beach the other six would pay 119% of their ground rent, not
+  99.85%: 19% more each (a Norfolk household $5,376, not $4,507), and still less than the market would take. Without
+  any other city the six that remain pay a little less, 97% to 100%. Under the flat charge it ran the other way:
+  Virginia Beach's no lowered the six's charge by 11% ("No one city", above).
+- **With the fund's rail in** (the rail account of households outside Virginia Beach, "Each city keeps its own",
+  above), the fund and its rail together come to 78% of the market's take at the Tide's price and 84% at the
+  Virginia Beach extension's, against 73% without rail.
+
+**Bonds priced against the market**
+
+Until now every figure assumed the fund borrows at the public's own real rate, 3.18% (30-year inflation-protected
+Treasuries, the last 60 trading days). That is the Treasury's rate. The same fund, with every present value taken
+at what the bonds would have to pay:
+
+| Bonds priced against | Real rate | Households pay, of the market's ground rent | Average charge a year | Of the market's take | A household keeps a year | A bond paying only 3.18% would sell for |
+|---|---|---|---|---|---|---|
+| The public's rate | 3.18% | 100% | $6,053 | 73% | $2,225 | 100 cents on the dollar |
+| Aaa corporate bonds | 3.86% | 115% | $6,978 | 84% | $1,292 | 88 cents |
+| Baa corporate bonds | 4.32% | 126% | $7,641 | 92% | $622 | 81 cents |
+| A 30-year mortgage | 4.95% | 142% | $8,601 | 104% | −$347 | 73 cents |
+| What a Norfolk landlord nets | 6.71% | 191% | $11,492 | 140% | −$3,265 | 55 cents |
+
+- **What pricing at the market does.** A bond that pays less than buyers ask sells for less than its face: 88
+  cents on the dollar if they ask the Aaa rate, 81 if they ask the Baa rate. A swap paid in such bonds is worth
+  that much, not 100%, to an owner who sells. A bond that pays what buyers ask sells at its face, so the swap is
+  worth what it says and selling it gains nothing.
+- **What it costs.** Each point of real yield adds about $1,390 a year to a household's charge.
+- **The ceiling.** At 4.73% real, households pay all that the market would take. Above it the fund costs them more
+  than the market does.
+- **The fund cannot match what a landlord nets.** At 6.7%, households would pay 40% more than the market takes. A
+  landlord's 6.7% comes with vacancies, repairs, a building that wears out and the water. A bond carries none.
+- **Our reading of "market returns"**, for Jason to confirm: what the market asks for this bond's own risk, not
+  what the property earned. If the bonds rate with the best corporate bonds, that is 3.86%: $6,978 a household a
+  year, 84% of the market's take. What they would rate is not established.
+- **Rates:** each yield is averaged over the same 60 trading days, less the inflation the market expects (2.23%,
+  30-year Treasuries less the inflation-protected ones). Series from the Federal Reserve Bank of St. Louis:
+  [DFII30](https://fred.stlouisfed.org/series/DFII30), [DGS30](https://fred.stlouisfed.org/series/DGS30),
+  [DAAA](https://fred.stlouisfed.org/series/DAAA), [DBAA](https://fred.stlouisfed.org/series/DBAA),
+  [MORTGAGE30US](https://fred.stlouisfed.org/series/MORTGAGE30US).
+
+**A second way to make selling unattractive, which costs households nothing: tax**
+
+Quotes marked † we re-read at the source. Federal law taxes a sale as the payments come in when "at least 1 payment
+is to be received after the close of the taxable year"†. But "Receipt of a bond or other evidence of indebtedness which— (A) is payable on demand, or (B) is
+readily tradable, shall be treated as receipt of payment"†
+([26 U.S.C. § 453](https://www.law.cornell.edu/uscode/text/26/453)). And if such an obligation is "sold, or
+otherwise disposed of, gain or loss shall result"†
+([§ 453B](https://www.law.cornell.edu/uscode/text/26/453B)). So an owner paid in a bond that does not trade on a
+market is taxed on the gain as the bond pays down, and selling it brings the tax due. An owner paid in a traded
+bond is taxed at once, as if paid in cash. We have not read how this applies to companies or to very large sales,
+and none of it is in the model.
+
+**Limits**
+
+- The rate is by city. A real one would follow each plot's ground rent, which the model does not resolve.
+- How much of a home's value is land depends on the assessor (Newport News 16%, Virginia Beach 42%), so the charges
+  are also in the file on federal land shares: Virginia Beach $8,024, Newport News $3,778.
+- Hampton and Suffolk are guesses, and no commercial rent is counted for them.
+- The commercial rent assumes a shop's land value follows it onto the trust's ground. Shops in denser places are
+  smaller ("Smaller shops", above), so that may read high.
+- Not modelled: tax-exempt bonds, which usually pay less than taxable ones; a state or federal guarantee, which
+  would bring the rate toward the public's; a fund where only the swapped owners' bonds are priced at the market;
+  and whether a company's swap is paid in bonds at all.
+- What happens on ground rent alone, with the date left free and the rent going on after the debt is cleared, is in
+  "The fund as a permanent fund", below.
+
+    python3 scripts/fetch_flows.py fred_bonds
+    LAYOUT=five python3 scripts/unsprawl_flows.py
+    python3 scripts/unsprawl_power.py && python3 reach/rail_cost.py && python3 scripts/veto.py
+
+
+## The fund as a permanent fund: ground rent after the bonds (2026-12-12, no page yet, `data/scripts/unsprawl_flows.py`)
+
+Jason, 12-12, on pricing the bonds against the market: "Yep, I wanted to price against the bond markets. HOWEVER.
+Ground rent would allow the fund to self-capitalize over time. If this is something like a SWF we could grow it with
+strategic management, similar to how union pension funds used to carry local weight before the S&L crash".
+
+The section above fixed the date (the last bond repaid about 2084) and let the charge move: at the Aaa price households
+paid 115% of the market's ground rent. This one fixes the charge and lets the date move. Households pay the market's
+ground rent on the trust's residential ground and no more, commercial ground pays the market's rent, the bonds cost what
+the bond market asks, and the rent goes on after the debt is cleared. The debt is followed year by year from mid-2026:
+interest at the bond's real rate, plus the swaps as they are paid, less the rent as it comes in. Five-floor layout,
+real 2022 dollars, `rate.permanent_fund` in `data/output/flows_five.json`. The run first reproduces the known fund
+(the same $48.84 billion of uses and the same rent to 2084 at the Treasury's rate) before anything is read off.
+
+**What goes out and what comes in.**
+
+- The fund spends $62.8 billion over 27.5 years: $4.3 billion for the new city's land at the start and $58.5 billion in
+  swaps for homes on ground given back (their sum before discounting; $48.84 billion in present value).
+- Ground rent is $289 million a year at the start and $2.88 billion a year once the move is done in 2054: $2.68 billion
+  from households ($6,128 a household on trust ground) and $204 million from commercial ground.
+- $2.60 billion of that $2.88 billion is ground rent that moves in with the people. This is the model's premise, not a
+  finding: households pay for ground in the new city what the market takes for the ground they leave, at the landlord's
+  net yield of 6.71% of land value.
+
+**What the venture returns.** On ground rent alone, held level for ever, the rent just repays the land and the swaps at
+a real rate of **4.04%** a year (about 6.3% before inflation, at the 2.23% the market expects). Bonds cheaper than that,
+the debt is cleared in the end. Dearer, the interest outruns the rent and the debt grows without end.
+
+| Bonds priced against | Real rate | Debt at its peak | Rent over interest then | Owed in 2084 | Cleared |
+|---|---|---|---|---|---|
+| The Treasury's rate | 3.18% | $57.8 billion in 2050 | 1.36 | nothing | 2084 |
+| Aaa corporate bonds | 3.86% | $68.0 billion in 2053 | 1.07 | $52.8 billion | 2116 |
+| Baa corporate bonds | 4.32% | none: it keeps growing | under 1 | $105.7 billion | never |
+| A 30-year mortgage | 4.95% | none | under 1 | $209.7 billion | never |
+| What a landlord nets | 6.71% | none | under 1 | $834 billion | never |
+
+- **So ground rent does capitalize the fund, late and on a thin margin.** At the Aaa price the venture's 4.04% sits 0.18
+  of a point above the bonds' 3.86%. The debt peaks above what the fund spent, the rent covers the interest 1.07 times
+  at the peak, and the bonds issued to 2054 fall due by 2084 with $52.8 billion still owed, so the fund would have to
+  borrow again to repay them. It is clear in 2116, ninety years on. At the Baa price it is never clear.
+- **Before the debt is cleared there is nothing to manage but the debt.** Every dollar of rent that does not go to
+  interest retires bonds, which earns the fund the bond's own rate with no risk. A portfolio held beside the debt would
+  be a bet with borrowed money. (Our reading.)
+- **The land covers the debt long before the rent clears it.** The trust's ground after the move is worth $43.0 billion
+  at today's values. That exceeds the debt from 2064 at the Treasury's rate and from 2094 at the Aaa price.
+
+**Three dials, at the Aaa price.**
+
+| Households pay, of the market's ground rent | Cleared | Rent over interest at the peak |
+|---|---|---|
+| 100% | 2116 | 1.07 |
+| 105% | 2100 | 1.12 |
+| 110% | 2091 | 1.18 |
+| 115% (the rate carried above) | 2084 | 1.25 |
+
+- **The charge.** Each 5% of ground rent is about $300 a household a year out of the $2,216 car saving. The first 5%
+  brings the date in by 16 years, the second by 9, the third by 7. If households paid all the market would take, the
+  venture would return 5.25%.
+- **The rent's own growth.** The model holds ground rent level. If it rose half a point a year faster than prices the
+  venture would return 4.66%; at a point, 5.29%. This is the assumption the result leans on most, and we have no
+  measured figure for it here.
+- **The bonds' price.** Each tenth of a point matters at this margin. Whether the fund's bonds could be tax-exempt, as
+  the sanitation district's are, and who stands behind them, is not settled, and we have no current series for long
+  tax-exempt yields, so that case is not in the table. A rent that covers interest 1.07 times is thin for a bond
+  secured on rent alone (our reading; we have not read a rating agency's criteria).
+- **Coverage before the peak** is lower than at it: on ground rent the rent falls below the interest from 2028 to
+  2051. The year-by-year figures, and what the region's utilities promise their own bondholders, are in "Actors and the
+  path", below.
+
+**After the debt is cleared.** The rent is $2.88 billion a year, for as long as the trust holds the ground. For scale:
+it is more than the seven cities collect in real estate tax ($1.81 billion in the model's year) and six times what the
+new bus network costs to run ($472 million). What becomes of it is a choice the model does not make:
+
+- **Stop charging.** Every household on trust ground keeps $6,128 a year. Canberra did this in 1970 ("Land as a
+  utility", above). Our reading: a rent no longer charged becomes part of what a lease sells for, so the gain goes to
+  whoever holds a lease that day and the next household pays it in the price.
+- **Spend it each year**, on what the region decides.
+- **Keep it.** Kept at the Treasury's real rate it is $110 billion 25 years after the debt is cleared: $61 billion by
+  2100 if the bonds priced at the Treasury's rate, and $35 billion by 2126 at the Aaa price. The land is besides.
+
+**A household's numbers** (Jason, 12-12: "Show me the numbers comparison for a household!"; `rate.permanent_fund.a_household`).
+A household on the trust's ground, a year, once the move is done in 2054. Bonds at the Aaa price.
+
+| | Pays for its ground | Keeps of the $2,216 car saving | Until |
+|---|---|---|---|
+| Today (the model's premise) | $6,128 to a landowner, and $2,216 on the car | nothing: it is spent on the car | |
+| The market, after the move | $8,344 to a landowner | nothing: it is bid into the rent | for ever |
+| The trust, at ground rent | $6,128 | $2,216 | 2116 |
+| The trust, at 115% of ground rent | $7,063 | $1,280 | 2084 |
+
+- **The faster road costs a household $935 a year more and ends 32 years sooner.** Over a 30-year stay: $250,308 to
+  the market, $183,837 to the trust at ground rent, $211,895 at 115%.
+- **The difference is interest.** Until the debt is cleared the fund takes in $221.9 billion at ground rent, of which
+  $159.1 billion is interest. At 115% it takes in $148.5 billion, of which $85.7 billion is interest. The slower road
+  pays bondholders $73 billion more.
+- **For the same ground from 2054 to 2116:** $378,827 at ground rent all the way. At 115% and then nothing, $211,930.
+  At 115% and then ground rent to the region, $406,889, of which $194,959 goes to the region and not to bondholders.
+- **Once the debt is cleared:** stop charging, and the household keeps $8,344 a year against the market ($6,128 of it
+  ground rent). Spend it, and the region has $6,594 a year for each household on trust ground (the shops' rent is in
+  it). Keep it, and after 25 years the fund holds $251,818 for each.
+
+By city, a year, once the move is done:
+
+| | The market takes | The trust, at ground rent | The trust, at 115% | Kept at ground rent / at 115% |
+|---|---|---|---|---|
+| Virginia Beach | $10,720 | $8,505 | $9,803 | $2,216 / $918 |
+| Chesapeake | $8,842 | $6,627 | $7,638 | $2,216 / $1,204 |
+| Suffolk (a guess) | $7,121 | $4,905 | $5,654 | $2,216 / $1,467 |
+| Norfolk | $6,629 | $4,413 | $5,087 | $2,216 / $1,542 |
+| Portsmouth | $6,085 | $3,869 | $4,460 | $2,216 / $1,625 |
+| Hampton (a guess) | $5,858 | $3,643 | $4,199 | $2,216 / $1,660 |
+| Newport News | $4,780 | $2,564 | $2,956 | $2,216 / $1,824 |
+
+These are the year's figures once the move is done, so they sit within 3.3% of the carried table's above, which
+averages over the years of the move (Virginia Beach $8,505 here, $8,301 there before its 0.9985). The car saving is one
+figure for the region; a household that drops no car keeps none of it and pays the same ground rent. "Today" is the
+premise, not a measurement: the ground rent a household pays moves with it.
+
+**Land-fed permanent funds, read at source.** A † marks a quote re-read by us at the linked source.
+
+- **Virginia has one in its constitution.** "The General Assembly shall set apart as a permanent and perpetual school
+  fund the present Literary Fund; the proceeds of all public lands donated by Congress for free public school purposes,
+  of all escheated property, of all waste and unappropriated lands"† and more
+  ([Article VIII, Section 8](https://law.lis.virginia.gov/constitution/article8/section8/)). The same section shows how
+  such a fund stops growing: "so long as the principal of the Fund totals as much as eighty million dollars, the General
+  Assembly may set aside all or any part of additional moneys received into its principal for public school purposes,
+  including the teachers retirement fund."† And how it may borrow: "against assets of the Literary Fund as collateral,
+  such borrowing not to involve the full faith and credit of the Commonwealth."†
+- **New Mexico's is the large one**: the Land Grant Permanent Fund stood at $38.0 billion at the end of 2025† ([Legislative
+  Finance Committee, quarterly investment report](https://www.nmlegis.gov/Entity/LFC/Documents/Agency_Report_Cards/LFC%20Quarterly%20Investment%20Report%20-%20pd%20end%20December%2031,%202025.pdf)).
+  Its rule is to save what runs out and spend what renews: "Revenues from nonrenewable use of the trust lands, such as
+  the royalties from oil and natural gas extraction and income from other activities that deplete the resource, are
+  deposited into the land grant permanent fund"†, while "Revenue from renewable resource uses, such as grazing,
+  commercial leases, and bonuses paid to acquire oil and gas leases, are distributed"† to the beneficiaries ([Finance
+  Facts: State Trust Land](https://www.nmlegis.gov/Entity/LFC/Documents/Finance_Facts/finance%20facts%20state%20trust%20land.pdf)).
+- **What that means here (our reading).** Ground rent renews. By New Mexico's rule it would be spent each year, and the
+  land itself is the endowment. The reasons to keep some anyway are the ones Jason gives, and one more: part of this
+  ground can be lost to the sea, which makes it a resource that runs out.
+
+**Jason's comparison, checked at source.**
+
+- **Union pension money did build at home.** "In 1964, then AFL-CIO President George Meany started a pension investment
+  program that put money into the construction of affordable housing in America's inner cities"† ([Christian Science
+  Monitor, 9 April 1993](https://www.csmonitor.com/1993/0409/09083.html), which gives the federation's own count of
+  20,000 jobs and 30,000 housing units over 30 years). Its successor still makes the local benefit a condition of the
+  loan, not a discount on it: "union labor is required for all on-site construction work"† ([AFL-CIO Housing Investment
+  Trust](https://www.aflcio-hit.com/?p=13)).
+- **Public funds did too, on a small share of their money.** By 1992, 50 of 119 large public plans answering a survey
+  "had invested a total of $19.8 billion (or 2.4 percent of all respondents' assets)"† in such investments
+  ([GAO/PEMD-95-13, 1995](https://www.govinfo.gov/content/pkg/GAOREPORTS-PEMD-95-13/html/GAOREPORTS-PEMD-95-13.htm)).
+- **The savings-and-loan crash did burn a fund that lent at home.** Kansas's public employees' fund had, by 1991,
+  "losses of about $122 million" on private placements, "including a fiscal year 1991 loss of about $65 million invested
+  in a savings and loan"† (GAO, the same report; the state's auditors name it as Home Savings Association†,
+  [Legislative Post Audit, December 1991](https://www.kslpa.gov/wp-content/uploads/2019/08/r-92-40.pdf)). The thrifts were
+  themselves the local lenders: "Over the 1986–1995 period, 1,043 thrifts with total assets of over $500 billion
+  failed"† ([Curry and Shibut, FDIC Banking Review, 2000](https://www.fdic.gov/analysis/archived-research/banking-review/br2000v13n2.pdf)).
+- **What we could not confirm** is that the crash is what ended union funds' local investing. The one union fund we read
+  about lost control of its investments earlier and for another reason: the Labor Department's investigation of the
+  Teamsters' Central States fund "narrowly focused on the Fund's real estate and collateral loans"†, and "Even after
+  appointing independent investment managers, the Fund's trustees tried to reassert control"† ([GAO HRD-82-13, 1982, as
+  summarized here](https://gao.justia.com/department-of-justice/1982/4/investigation-to-reform-teamsters-central-states-pension-fund-found-inadequate-hrd-82-13)).
+  We did not read the 1974 pension law's prudence rule for this, or a history that weighs the causes.
+- **What the cases have in common (our reading).** The losses came from one fund putting a great deal into one borrower
+  at home, or lending to its own trustees' circle. The fund that lasted bought insured, market-rate paper and attached
+  its condition to the work. For the trust that points to local weight through what it buys, whom it hires and whose
+  bonds it retires, and to rules on concentration and self-dealing written before there is a balance to invest.
+
+**Where the local weight is already (our reading).** The fund pays $58.5 billion to the region's owners over 27.5 years,
+about $2.1 billion a year, before it has a dollar to invest. And if a swap is paid in the fund's own bonds ("Smaller
+shops, and landlords into bondholders", above), the interest, $2.6 billion a year at the peak at the Aaa price, is paid
+to people here. Who holds the bonds decides whether the interest leaves the region.
+
+**Limits.**
+
+- Ground rent is the model's 6.71% of today's land values, held level, and collected in full every year for ever. No
+  vacancy, no arrears, no running cost for the trust, no land lost to the sea after the move.
+- The Aaa case is a price, not a rating. Nothing here says the fund's bonds would earn it.
+- Hampton's and Suffolk's values are estimates, and no commercial rent is counted for them.
+- "Holds" is rent kept at the Treasury's real rate (3.18%). A fund that took more risk could earn more or lose.
+- No building cost is in the fund. The trust buys ground and swaps homes; it does not build.
+- Not read: Alaska's permanent fund (its state site did not answer), Texas's school fund, and Singapore's and Hong
+  Kong's treatment of land proceeds as reserves.
+
+Run: `LAYOUT=five python3 scripts/unsprawl_flows.py` (from `data/`). It adds `climate_fund_region.rate.permanent_fund`
+to `data/output/flows_five.json` and changes no other value. The four-floor `flows.json` and every served file are
+unchanged.
+
+## Actors and the path: whose yes each step needs (2026-12-12, no page yet, `data/scripts/actors.py`)
+
+Jason: "All of these options that we've framed as policy are actually going to be complex negotiations. Let's set up an
+actor model for the current economy and consider what it would take to get here, step by step; the process will inform
+the destination".
+
+A first version. It makes no new layout and moves no number above. It reads the five-floor money model, the cities'
+parcels by owner type, how long households have stayed, and six years of building permits. Of each step it asks who can
+say no, what they hold today, and what they could hold out for. Owner shares cover the four cities whose rolls we could
+type by owner (Virginia Beach, Norfolk, Newport News, Portsmouth). A quote marked † was re-read by us at the linked
+source.
+
+**The cast.**
+
+| Actor | How many, and what they hold |
+|---|---|
+| Households in the model's frame | 442,134 |
+| Owners | 264,013 households, in homes worth $100.4 billion; 194,185 of them carry a mortgage |
+| Renters | 178,121 households, paying $3.10 billion a year |
+| Homes on ground given back | 389,749, worth $116.2 billion today, $37.1 billion of it land |
+| The new city's ground | 46,726 households on it today, 437,304 after; 390,578 move onto it |
+| The seven cities | $1.81 billion a year in real estate tax |
+| Builders | 4,319 homes permitted a year, 2019 to 2024; 1,725 of them in buildings of five homes or more |
+| Bond buyers | $62.8 billion to lend over the move ("The fund as a permanent fund", above) |
+
+**Step 1. The new city's ground.** The fund's sums assume it buys this ground at today's value.
+
+- **What it is worth.** $4.30 billion today. Once the people have moved it earns $2.88 billion a year, which makes it
+  worth $43.0 billion at the landlord's yield, ten times today's, and $57.4 billion if the car saving is bid into rent as
+  well. That gain is the model's premise (ground rent moves in with the people), not a finding. The finding is who is
+  placed to keep it.
+- **Who holds it.** Of $3.11 billion of it in the four cities: individuals and family trusts 50%, companies 39%, public
+  bodies 8%, nonprofits and institutions 3%.
+- **The most the fund can pay** and still clear its debt on ground rent: $6.68 billion at the Aaa price, 1.55 times
+  today's, which is 6% of the gain. At the Treasury's rate, $18.9 billion, 4.4 times today's, 38% of the gain. If it pays
+  twice today's price the venture returns 3.73% in place of 4.04%; at three times, 3.47%; at five, 3.07%; at ten, 2.42%.
+- **What it is worth to an owner who believes the plan.** If the people come and the owner keeps the rent, $22.0
+  billion at the owner's own yield, 5.1 times today's. An owner who puts odds *b* on the plan asks today's price plus
+  *b* of the difference. The fund can pay that while *b* is under 13% at the Aaa price, or under 83% at the
+  Treasury's rate.
+- **Whether it can be taken.** Virginia's constitution: "a taking or damaging of private property is not for public use
+  if the primary use is for private gain, private benefit, private enterprise, increasing jobs, increasing tax revenue,
+  or economic development, except for the elimination of a public nuisance existing on the property. The condemnor
+  bears the burden of proving that the use is public, without a presumption that it is."† And: "Just compensation shall
+  be no less than the value of the property taken, lost profits and lost access, and damages to the residue caused by
+  the taking."† ([Article I, Section 11](https://law.lis.virginia.gov/constitution/article1/section11/)). Whether a
+  trust that leases ground to households and shops is a public use under this section is a lawyer's question, and we
+  have not asked one.
+
+**Step 2. The builders.** The move needs 14,203 homes a year for 27.5 years. That is 3.3 times what the seven cities
+permitted a year from 2019 to 2024, and 8.2 times what they permitted in buildings of five homes or more.
+
+| If the region builds at | Homes a year | The move is done in | The venture returns | Cleared at the Aaa price | At the Treasury's rate |
+|---|---|---|---|---|---|
+| today's pace | 4,319 | 2117 | 3.58% | never | 2122 |
+| twice today's | 8,638 | 2072 | 3.84% | never | 2096 |
+| 3.3 times (the model) | 14,203 | 2054 | 4.04% | 2116 | 2084 |
+| five times | 21,594 | 2045 | 4.18% | 2098 | 2077 |
+
+The fund holds no building cost. Who builds and finances the new city's buildings is not in the model.
+
+For scale: at the five-floor price in "What a floor costs", above ($238,000 to $243,000 a home, on a national-average
+basis), the move is about $3.4 billion of building a year. The region's largest bank by deposits ("TowneBank had a
+31.73% share of deposits in Hampton Roads and was the only community bank with a share greater than 5%"†,
+[annual report for 2025](https://s201.q4cdn.com/520199522/files/doc_financials/2025/q4/TOWN-2025-12-31-10K-FINAL.pdf)) held $1.41 billion of construction and land development loans and $0.87 billion of
+multi-family loans at 30 September 2026, across Virginia and North Carolina ([quarterly report](https://s201.q4cdn.com/520199522/files/content_files/TOWN-09-30-2026-10Q.pdf)). A year of the
+move's building is 2.4 times that bank's whole construction book.
+
+**Step 3. A rented home on ground given back.** Per dollar of its value today, at the landlord's own yield:
+
+| | Worth to its owner |
+|---|---|
+| No plan | 1.00 |
+| The plan is believed, and there is no swap (the tenant leaves and nobody follows) | 0.54 |
+| Under the model's swap (today's value, falling over the term, paid when the tenant leaves) | 0.84 |
+
+- **What the swap is.** It is worth 0.29 of the home's value to its owner. On our estimate of $24.5 billion of rented
+  homes on ground given back, that is about $7.2 billion. It costs the fund 0.38 in present value at the Treasury's
+  rate, 0.36 at the Aaa price.
+- **There is room for an earlier deal.** If the fund bought the home at the start and collected the rent until the
+  tenant left, the rent would be worth 0.70 to it at the Treasury's rate (0.67 at the Aaa price), because its money is
+  cheaper than the landlord's. Bought at today's full value, the home would cost the fund 0.30 net (0.33), less than the
+  rule costs it, and the owner would get 1.00 in place of 0.84. Any price between 0.84 and about 1.03 leaves both better
+  off than the rule. The fund would hold and let those homes until the move reaches them.
+- **Who holds the ground given back.** Of $101.8 billion of value in the four cities: individuals and family trusts
+  72%, companies 22%, public bodies 5%, nonprofits and institutions 1%.
+
+**Step 4. Owners who live in their homes, and their lenders.** The swap happens when a household moves, and moves are
+paced by new homes ("the order is a queue, not a race", above). Between 79% and 88% of households in the six cities
+with a count moved into their present home in the last 25 years; 23% to 34% of owners moved in since 2020
+(`data/scripts/acs_turnover.py`). What the trust is worth to an owner, a landlord and a renter in Norfolk is in "Whose
+city grows", above (+$33,000, -$74,000 a unit and +$107,000). Of the frame's owners, 194,185 carry a mortgage. We have no balances, so what lenders hold on ground given back is not
+measured. The region's largest bank sells most of the mortgages it makes: "Mortgage loans are originated and sold
+principally in the secondary market through purchase commitments from investors."† ([annual report for 2025](https://s201.q4cdn.com/520199522/files/doc_financials/2025/q4/TOWN-2025-12-31-10K-FINAL.pdf))
+It held $2.29 billion of one-to-four-family loans and $0.70 billion of home equity lines at 30 September 2026, in two
+states, against $100.4 billion of owner-occupied homes in the model's frame. Our reading: most of the lenders on
+ground given back are investors outside the region.
+
+**Step 5. The cities.**
+
+- **Acting together.** "Any power, privilege or authority exercised or capable of exercise by any political
+  subdivision of this Commonwealth may be exercised and enjoyed jointly with any other political subdivision"†, and
+  "Localities shall approve such agreements by ordinance."†
+  ([Code of Virginia § 15.2-1300](https://law.lis.virginia.gov/vacode/title15.2/chapter13/section15.2-1300/))
+- **The tax base.** The cities collect $1.81 billion a year in real estate tax. Ground the trust holds would be exempt
+  to the trust, and the code taxes the leaseholder: "All leasehold interests in real property that is exempt from
+  assessment for taxation from the owner shall be assessed for local taxation to the lessee. If the remaining term of
+  the lease is 50 years or more, or the lease permits the lessee to acquire the real property for a nominal sum at the
+  completion of the term, such leasehold interest shall be assessed as if the lessee were the owner."†
+  ([§ 58.1-3203](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3203/)) Our reading: with leases of
+  fifty years or more, the cities' base need not leave with the title.
+- **What each city could hold out for** is the stand-alone test in "The fund's rate", above.
+
+**Step 6. The bond buyers.** This corrects how the section above reads. Its "rent over interest" (1.07 on ground rent,
+1.25 at 115%) is at the debt's peak. The lowest comes two decades earlier, while the fund is still borrowing to pay
+swaps and the rent has not yet moved in.
+
+| Households pay, of ground rent | Rent over interest at the start | Lowest | Rent is below the interest | Interest borrowed meanwhile | Above 1.2 for good from | Cleared |
+|---|---|---|---|---|---|---|
+| 100% | 1.73 | 0.79 in 2036 | 2028 to 2051 | $5.5 billion | 2069 | 2116 |
+| 105% | 1.80 | 0.84 in 2036 | 2029 to 2048 | $3.5 billion | 2054 | 2100 |
+| 110% | 1.88 | 0.88 in 2035 | 2029 to 2045 | $1.9 billion | 2052 | 2091 |
+| 115% | 1.95 | 0.93 in 2035 | 2030 to 2042 | $0.8 billion | 2049 | 2084 |
+| 125% | 2.09 | 1.02 in 2035 | never | none | 2045 | 2076 |
+| 136% (all the market would take) | 2.25 | 1.12 in 2034 | never | none | 2040 | 2070 |
+| 100%, at the Treasury's rate | 2.10 | 1.00 in 2035 | never | none | 2046 | 2084 |
+
+- **What the region's utilities promise their bondholders.** The sanitation district: "HRSD’s Trust Agreement requires
+  Debt Service Coverage, which is determined by dividing the Income Available for Debt Service by the Maximum Annual
+  Debt Service, to not be less than 1.2 times."† Its own policy asks 1.4 times.
+  ([FY2026 budget](https://prd-hrsd.virginiainteractive.org/sites/default/files/assets/Documents/pdfs/finance/Budget/FY2026AnnualBudget.pdf))
+  Virginia Beach's water and sewer bonds: "The rate covenant requires 1.15x coverage, which the system has
+  historically well exceeded."†
+  ([Moody's, 18 May 2026](https://s3.us-east-1.amazonaws.com/virginia-beach-departments-docs/finance/DebtMgmt/Moodys/Moodys-Credit-Opinion-VB-2026-WS-May-18-2026.pdf))
+  Those are income over debt service, principal included. Ours is rent over interest alone, so the same number here is
+  the easier test.
+- **In cash it is harder still.** The model's rates are real, so its bonds behave like inflation-indexed ones:
+  interest at the real rate on a balance that keeps pace with prices. An ordinary fixed-rate bond at the Aaa price pays
+  6.09% in cash, and cash coverage is ours times 0.63. On ground rent that is 0.50 at the lowest and 0.68 at the peak.
+  For cash to cover the interest every year, households would pay 182% of ground rent. The market itself would take
+  136%.
+- **The money is not in the region's banks.** The largest held $22.2 billion of assets at 30 September 2026, $0.59
+  billion of it in municipal securities ([quarterly report](https://s201.q4cdn.com/520199522/files/content_files/TOWN-09-30-2026-10Q.pdf)). The fund's debt at its peak is $68.0 billion, three
+  times that bank's whole balance sheet.
+- **So these are not ordinary revenue bonds** (our reading). During the move the fund needs debt that accrues, or is
+  indexed, and a holder willing to wait about twenty years for rent to catch up with interest. The owners taking swaps
+  are owed $58.5 billion over the same years.
+
+**What others have done at these steps.** A reader's report, with the quotes marked † re-read by us at the linked
+source. Where we could not reach the source we say so.
+
+- **Owners paid in land, not money (Japan's land readjustment).** Owners pool their lots and each gets back a smaller,
+  serviced one; the land given up makes the streets and is sold to pay for the works. An owners' association can bind
+  the rest: "agreement of two-thirds of the land owners and two-thirds of the land lease holders is required"†, though
+  "local governments as approvers generally suggest to collect the agreement of 80–90 percent"†, and "Public
+  implementers are not required to collect agreement from land right holders."† It has made "approximately 3,700 km2,
+  occupying 30 percent of the total urban area in the whole country"†. In subsidised projects "more than 50 percent of
+  the total of land value increase must be recouped into the project revenue through the sales of reserve lands."†
+  ([World Bank case study](https://documents1.worldbank.org/curated/en/481571569562840686/pdf/Land-Readjustment-in-Japan-Case-Study.pdf),
+  which describes the law; the statute's own site refused the reader, so we have not read it.)
+- **The same, ordered by the town (Germany).** The reader read the building code's sections 46, 55 and 58: the
+  municipality orders a readjustment on its own responsibility with no owners' vote, land for streets and green comes
+  off the top, the land contribution is capped at 30% on ground serviced for the first time and 10% elsewhere, and gain
+  beyond that is settled in money. The statute's site did not answer us, so this is the reader's reading.
+- **The price fixed at a date before the plan (France).** A zone d'aménagement différé gives a public body first
+  refusal on every sale inside it, so as "d'éviter que l'annonce de ce projet ne provoque une envolée des prix"† (to
+  keep the project's announcement from sending prices up;
+  [Cerema](https://outil2amenagement.cerema.fr/outils/la-zone-damenagement-differe-zad-et-droit-preemption-associe)).
+  It lasts "six ans renouvelables"†, and land in it is valued as at the zone's publication or, "dans tous les cas"† (in
+  every case), the date of its last renewal, whether it comes by "l'exercice du
+  droit de préemption, de délaissement ou une expropriation"† (first refusal, the owner's own demand to be bought, or
+  expropriation). So the price is held for six years at a time, not for good.
+  ([Ministerial answer, 15 May 2012](https://questions.assemblee-nationale.fr/dyn/13/questions/QANR5L13QE123350.pdf).
+  The code's own site refused the reader, and we have not checked for changes since 2020.) First refusal is used on
+  few sales: "de l'ordre de 1 % des déclarations d'intention d'aliéner"† (about 1% of notified sales;
+  [Conseil d'État, 2008](https://conseil-etat.fr/content/download/161688/file/droit_preemption_%202008.pdf)).
+- **Virginia has that rule already, for takings.** Whoever sets compensation "may not consider any increase or decrease
+  in the fair market value of the property caused by the public use for which the property is being acquired, or by
+  the likelihood that the property would be acquired for such public use"†
+  ([Code of Virginia § 25.1-230](https://law.lis.virginia.gov/vacode/title25.1/chapter2/section25.1-230/)). It applies
+  only where the ground can be taken at all, which is Step 1's open question, and we read no court's ruling on how far
+  "the public use" reaches for a plan of many parcels over decades.
+- **Voluntary buyouts are slow with federal money and fast with local.** A federally funded purchase "typically takes
+  at least 2 to 3 years, and can take longer"†; Charlotte-Mecklenburg's own programme "can fund and conduct
+  acquisitions in 2 to 4 months"†. Owners drop out: "the average project acquired 21 percent fewer properties than were
+  initially proposed"†, and that is of owners who had volunteered.
+  ([GAO-22-106037](https://www.gao.gov/assets/d22106037.pdf)) A study of 43,633 federal buyouts puts the median at 5.3
+  years from the disaster to the project's close (Mach and others, *Science Advances*, 2019; the reader's reading, since
+  the journal's host put a challenge page in front of us).
+- **Where neighbours asked together, nearly all came.** After the 2012 storm, on Staten Island, "one organizer asked if
+  residents would support a buyout program"†, and "In Oakwood Beach, 99 percent of residents have submitted
+  applications for the buyout program"†. The same report calls it "a rather unique case"†.
+  ([Lincoln Institute, 2016](https://www.lincolninst.edu/sites/default/files/pubfiles/buy-in-for-buyouts-full.pdf))
+- **Not found:** any study of what houses sell for between an area's being named for buyout and its being bought, and
+  any count of how often Washington's or Montgomery County's first-refusal rights on rental buildings are used. Both
+  places match the outside buyer's price, by the reader's reading of their rules.
+
+**Step 1, played four ways** (`step_1_played` in the output). Jason, asked who was missing from the cast:
+"Developers!" A developer is the landowner's other buyer, so step 1 is an auction and the fund is one bidder in it.
+Four ways to hold the new city's ground, each put to the same two tests: does rent still clear the fund's debt, and is
+the owner no worse off than today?
+
+*What a rival buyer is bidding for.* Someone who buys this ground at today's price, keeps the rent and pays no swaps
+earns 18.5% a year above inflation if the move happens. At 1.5 times today's price it is 14.4%, at twice 12.1%, at
+three times 9.4%. Only at 5.1 times does it fall to a landlord's ordinary 6.7%.
+
+*The fund's room is thinner than the ceiling showed.* Today's rent on this ground, $289M a year, is worth $7.48B to a
+fund borrowing at the Aaa price, against the $4.30B the ground costs. That $3.18B is more than the fund's whole room
+($2.38B). So at the Aaa price the rent that moves in with the people does not by itself pay for the swaps. It falls
+$0.80B short, and the fund clears only because it also borrows at 3.9% to buy rent that yields 6.7%. At the
+Treasury's rate the gain alone leaves $9.87B.
+
+| Households pay (bonds at the Aaa price) | Buy: the most the fund can pay | Odds a seller or rival can put on the plan | Ground the fund must hold, at today's price | Shares: rent the fund can give up | Share that keeps an owner whole | A charge: part of the gain it must take |
+|---|---|---|---|---|---|---|
+| Ground rent | 1.55 times today's | 13.5% | 95% | 13.7% | 19.6% | 102% |
+| 115% of it | 3.16 times | 45% | 82% | 24.3% | 17.2% | 89% |
+| 125% of it | 4.18 times | 60% | 76% | 29.9% | 15.9% | 83% |
+| All the market would take (136%) | 5.35 times | 75% | 69% | 35.3% | 14.7% | 76% |
+| Ground rent, at the Treasury's rate | 4.41 times | 83% | 75% | 29.8% | 19.6% | 82% |
+
+- **Buy.** On ground rent at the Aaa price the fund has to hold 95% of the ground, bought at today's price, for rent
+  to clear the debt. Individuals and family trusts hold 50% of it and companies 39%, so neither can be left out. At
+  125% the fund still needs three quarters.
+- **Land for a bond that pays today's rent.** Jason, earlier: "the opportunity for investors is to move from landlords
+  to bondholders". A bond with a face of 1.74 times today's price, indexed and at the Aaa rate, pays an owner exactly
+  what the land nets today. The fund can afford that for all of the ground if households pay 101.8% of ground rent.
+  At its ceiling on ground rent alone (1.55 times) the bond pays 89% of today's net rent. The owner's income stays and
+  the rise goes to the trust.
+- **Shares.** Owners put their land in and keep a share of the rent. The same rent is worth 2.2 times as much to the
+  fund as to a landlord ($48.9B at the Aaa price, $22.0B at 6.7%), so a share that leaves owners no worse off costs
+  the fund 2.23 times today's price. On ground rent at the Aaa price there is no deal: the fund can give up 13.7% of
+  the rent and owners need 19.6%. At 115% there is one. What shares buy is a price that does not rise with belief: if
+  land put in comes back when the plan does not go ahead, the least share is the same at any odds. Shares cost the
+  fund less than cash once owners put the plan's odds above about 30% (23% at 125%). They are harder on the bond
+  buyers. With owners keeping 19.6% and households paying 125%, rent is below interest from 2032 to 2045 (lowest 0.92)
+  and the debt clears in 2091. Bought at today's price at the same rate, rent never falls below interest and the debt
+  clears in 2076.
+- **A charge on the gain.** Owners keep the ground and a charge takes part of the rent above today's. To pay for the
+  swaps it would have to take 102% of that gain on ground rent at the Aaa price, so it cannot; 82% at the Treasury's
+  rate; 76% with the market's full take as the base. Virginia has a body of this kind. "The owner or owners of at
+  least 51 percent of the land area or assessed value of land in any tract" may petition for a community development
+  authority († [§ 15.2-5153](https://law.lis.virginia.gov/vacode/title15.2/chapter51/section15.2-5153/)). Its special
+  tax is capped: "Unless requested by every property owner within the proposed district, the rate of the special tax
+  shall not be more than $.25 per $100 of the assessed fair market value" (†
+  [§ 15.2-5158](https://law.lis.virginia.gov/vacode/title15.2/chapter51/section15.2-5158/)). On land that is 3.7% of
+  ground rent: $107M a year on the new city's ground after the move, $370M with the buildings, against $2.60B a year
+  of rent that moves in.
+- **The zoning.** The $38.7B gain exists only where a city allows the new city's height. Under Virginia's conditional
+  zoning an owner may proffer conditions, but "the conditions shall not include a cash contribution to the locality"
+  and "no condition shall be proffered that is not related to the physical development or physical operation of the
+  property" († [§ 15.2-2297](https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2297/)). For new
+  housing a proffer "shall be deemed unreasonable unless" it "addresses an impact that is specifically attributable
+  to a proposed new residential development" (†
+  [§ 15.2-2303.4](https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2303.4/)), with an exception
+  for small-area plans around mass transit that allow a floor area ratio of 3.0. Our reading, not a lawyer's: a city
+  cannot make the height depend on the ground going into the trust. § 15.2-2298 allows more in fast-growing
+  localities, and we have not checked which section each of the seven cities uses.
+- **Lease to builders.** Under a home in the new city the land is worth $98,300 after the move, against about
+  $240,000 of building: 29% of the two. On leased ground the builders finance $3.41B of building a year and not the
+  $1.40B of land under it.
+- **The public's head start** is 8.0% of the ground by value in the four cities with owner types (20% in Norfolk),
+  $0.34B at that share of all of it.
+
+Our reading. Every play opens as households pay more than ground rent, up to the 136% the market would take. So the
+room for owners and rival buyers comes out of the household's discount, and the bond buyers' rate sets how much there
+is to divide. A rival who wins the ground takes the rent the swaps were to be paid from, and the model has no other
+payer for them. The bond that pays today's rent is the one offer that fits on about ground rent.
+
+**Landholders by position** (`data/scripts/owner_positions.py`, `data/output/owner_positions.json`). Jason, on
+matching a short list of named companies against the owner records: "Use these as examples to build the model not as
+ground truth". That matching was done privately and none of it is in this repo. What the examples showed is that
+companies differ by where they sit. One that reuses old buildings holds the new city's ground. A suburban apartment
+owner holds ground the plan gives back. A tract builder holds almost nothing. So position is measured here for every
+owner in the four cities that share both owners and values (Virginia Beach, Norfolk, Newport News, Portsmouth),
+without names: `fetch_parcels_region.py owners` writes a one-way key for each parcel's owner name and, for companies,
+for where the owner's mail goes, salted with random bytes that are thrown away when the run ends. Parcels with the
+same name or the same company mailing address count as one owner (16,914 company names become 13,895 owners).
+
+| | Owners | Land on the new city's ground | Value on ground given back |
+|---|---|---|---|
+| Companies on the new city's ground only | 1,199 | $0.64B | |
+| Companies on both | 816 | $0.58B | $5.08B |
+| Companies on ground given back only | 8,008 | | $16.86B |
+| Companies on neither | 3,872 | | |
+| People and family trusts, new city only | 14,385 | $1.41B | |
+| People and family trusts, both | 1,267 | $0.16B | $0.85B |
+| People and family trusts, given back only | 179,572 | | $72.62B |
+
+- **Companies are mostly on the swap's side.** They hold $21.9B on ground given back and $1.22B of land on the new
+  city's ground. If the plan is believed and there is no swap, at the factors above (5.1 times for new-city land, 0.54
+  for value on ground given back), 1,676 company owners gain $3.69B and 8,347 lose $8.70B.
+- **The largest most of all.** Of the 45 company owners with $100M or more here, 35 hold ground given back (17 of
+  them nothing else on the plan's ground) and 2 hold only the new city's.
+- **816 companies stand on both sides.** They hold 48% of the companies' land on the new city's ground and 23% of
+  their value on ground given back, and what they hold on ground given back is 8.8 times their new-city land. For 477
+  of them the rise covers the fall with no swap; for 686 it does under the model's swap.
+- **Builders who hold lots and not buildings** (five or more parcels, four fifths of them bare) are 101 owners with
+  1,162 parcels worth $0.42B, $0.01B of it on the new city's ground. Their stake in the plan is their trade, not land.
+- **Owners from away.** Where a city shares mailing addresses, 35% of the companies' land on the new city's ground
+  belongs to owners whose mail goes out of state, against 24% of their value on ground given back.
+- **How concentrated.** The ten largest company owners hold 16% of the companies' land on the new city's ground and
+  the hundred largest 54%.
+- **The yeses step 1 takes.** 17,854 owners hold the new city's ground in these four cities. Half its value is held
+  by 930 of them and three quarters by 6,375. The 95% the fund must hold on ground rent at the Aaa price takes
+  13,923.
+- **And the swaps.** 190,451 owners hold ground given back; half its value is held by 29,504 of them.
+- **Mostly one parcel each.** 251,164 private owners hold a single parcel, and between them 77% of the value on ground
+  given back and 60% of the land on the new city's ground. 551 hold ten or more. Those hold 7% of the value on ground
+  given back and 14% of the new city's land, their parcels sit in a median of 8 separate one-kilometre squares (21 for
+  the twenty with a hundred or more), and 200 of them hold in more than one city. Most owners hold one lot and a few
+  hundred hold many places at once. The 7% is a floor, not a finding: this count cannot see through an LLC for each
+  building, and it looks at buildings when the long-held asset here is land (both in "The other holding", below).
+- **Who can go first.** Where a city shares mailing addresses, 28% of the value on homes ground given back ($18.5B of
+  $67.0B) belongs to owners whose mail goes somewhere else. They can swap without moving house. On the model's
+  schedule a swap at the start pays the whole of today's value, and a landlord who waits for the tenant to leave gets
+  0.84 of it. So first come, first served gives the first places in the queue to owners who do not live there.
+- **Asked place by place, the people who live there are the majority.** The same ground cut into one-kilometre
+  squares (448 of them with ten or more owners, $66.5B). In 427 the owners who live there are at least half the
+  owners, and in 380 they hold at least half the value. In the median square they are 84% of the owners with 81% of
+  the value, and the largest single owner holds 4%. Owners of ten or more parcels hold more than a quarter of the
+  value in 20 squares and more than half in 7. Cut into quarter-kilometre squares (3,725 with ten or more owners,
+  $56.5B) it reads the same: at least half the value in 3,444, and no owner of ten or more parcels at all in 2,486.
+
+  | Owners who live there hold at least | One-km squares | Their share of the value | Quarter-km squares | Their share of the value |
+  |---|---|---|---|---|
+  | half the value | 380 of 448 | 82% | 3,444 of 3,725 | 89% |
+  | two thirds | 326 | 73% | 3,153 | 81% |
+  | three quarters | 275 | 63% | 2,848 | 74% |
+  | nine tenths | 114 | 25% | 1,442 | 38% |
+
+  What it leaves out: squares with fewer than ten owners. At a kilometre they are $0.5B. At a quarter kilometre they
+  are $10.5B, 16% of the value, and the owners who live there hold 40% of it. Those are mostly rented buildings with
+  one owner, and their tenants are not owners, so this count does not see them. Norfolk is left out because its roll
+  has no mailing address.
+
+Limits of this count: people who share a name count as one owner, and a company's separate LLCs count apart where no
+mailing address is shared (all of Norfolk). Condominium and homeowners' associations count as companies. The two
+factors are the rented home's and the new city's, applied to all of a company's value.
+
+**The other holding: open ground at the edge** (`data/scripts/held_ground.py`, `data/output/held_ground.json`).
+Jason's correction to the count above: it looks at buildings, an LLC for each building hides most of what there is to
+see of those, and the asset held longest here is land.
+
+- **On buildings, our count is a floor.** CityWork's Landlord Atlas (Alex Fella, January 2025) traced the owners
+  behind the LLCs through "housing data and SEC records, sales archives, LEIs and LLCs" † and reports: "we can finally
+  say: at least 45%" † of Hampton Roads' apartments are owned by real estate investors, 62,350 of 138,509 multifamily
+  units. Grouping by name and mailing address cannot do that work.
+  [CityWork](https://www.citywork.io/housing/liquid-cities-landlord-atlas)
+
+Open private ground here is a parcel of five acres or more, not public, where the land is assessed above whatever is
+built on it. Five acres is the least Virginia's use-value taxation takes for farm land. Three cities hold nearly all
+of it.
+
+| | Virginia Beach | Chesapeake | Suffolk |
+|---|---|---|---|
+| Open private ground, acres | 17,017 | 82,106 | 159,372 |
+| Share of the city's parcel acres | 15% | 39% | 62% |
+| Parcels | 586 | 1,776 | 3,601 |
+| Assessed land value an acre | $28,792 | $18,171 | not shared |
+| Land under a house lot, an acre | $780,884 | $483,490 | not shared |
+| A lot's acre as a multiple of open ground's | 27 | 27 | |
+| Owners | 519 | not shared | 2,736 |
+| Owners who hold half the acres | 55 | | 161 |
+| Owners with 100 acres or more | 36, with 6,823 acres | | 360, with 105,666 acres |
+
+- **It is 27 times the new city's ground, and the model does not see it.** The three cities hold 258,495 acres of it.
+  The whole new city stands on 9,637. Of the open ground, 93% lies outside the frame the model draws, 202 acres are on
+  the new city's ground and 1,705 on ground given back. The plan sends no one there and pays nothing for it. No rule
+  in it stops a subdivision there. What it changes is who is left to buy the lots.
+- **Held by few, unlike the houses.** In Suffolk 2,736 owners hold it, 161 of them hold half, and 17 owners with a
+  thousand acres or more hold 32,985 acres, a fifth. In Virginia Beach 519 hold it and 55 hold half. The built city's
+  ground given back has 251,164 owners of one parcel each. People hold 51 to 53% of the acres, companies 34 to 35%
+  and family trusts 12 to 13%.
+- **Mostly owned from elsewhere in the same city.** The owner's mail goes to the parcel for 22% of the acres in
+  Virginia Beach, 14% in Suffolk and 5% in Chesapeake. It goes elsewhere in the same city for 60%, 42% and 46%, and
+  outside Virginia for 9%, 18% and 11%.
+- **A lot's acre is assessed at 27 times an acre of open ground,** in both cities that share values. The lot's
+  figure includes the streets and pipes that serve it, and the open ground's may be a use value (below), so the gain
+  from turning one into the other is smaller than 27 times and we cannot say by how much.
+- **Virginia Beach's run is mostly over.** Its house lots by the decade they were built on: 3,137 acres in the 1950s,
+  6,117 in the 1960s, 6,094 in the 1970s, 7,160 in the 1980s, 3,734 in the 1990s, 2,352 in the 2000s and 810 in the
+  2010s. Lots built on since 2000 cover 3,408 acres, and the land under them is assessed today at $2.82B, $828,790 an
+  acre. Chesapeake and Suffolk share no year built, so theirs cannot be dated.
+- **The assessor already prices the wait.** In Virginia Beach, open ground with ten or more house lots built since
+  2000 within half a kilometre (1,040 acres) is assessed at $105,003 an acre. The rest is assessed at $23,830.
+- **What it costs to hold.** Where a city adopts the ordinance, Virginia has such land taxed on its use: the assessor
+  "shall consider only those indicia of value which such real estate has for agricultural, horticultural, forest or
+  open space use" †. Farm land qualifies from "a minimum of five acres" † and forest from twenty. When the use changes
+  the owner owes back "the deferred tax for each of the five most recent complete tax years" †, however long the land
+  was held. Virginia Tech publishes use-value estimates for "all counties and three cities (Chesapeake, Suffolk, and
+  Virginia Beach)" †. We did not read each city's ordinance, and the parcel layer does not say which parcels are in a
+  programme.
+  [§ 58.1-3236](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3236/) ·
+  [§ 58.1-3233](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3233/) ·
+  [§ 58.1-3237](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3237/) ·
+  [Virginia Tech](https://spes.vt.edu/content/dam/pubs_ext_vt_edu/446/446-011/Appendix%20B.%20What%20Is%20Reported.pdf)
+- **A city here already buys the right to develop, and pays in 25-year paper.** Virginia Beach's Agricultural Reserve
+  Program dates from 1995: "992 development rights have been purchased by the City to protect 11,358 acres in southern
+  Virginia Beach" †. The owner keeps the land. In fiscal year 2025 its six closings carried "an easement value of
+  $4,643,899" † on 467.32 acres, $9,937 an acre. "The City uses a 25-year Installment Purchase Agreement (IPA) to
+  compensate landowners for their easement value" †, with interest twice a year that the report calls tax-free, and
+  funds the principal with Treasury STRIPS bought at about 30 cents on the dollar. At that price an acre, the rights
+  on all 258,495 acres would come to $2.57B, about a twentieth of the fund. That is a yardstick and not an estimate:
+  the programme buys in the rural south, where little may be built anyway, and ground nearer the edge would ask more.
+  [flyer](https://s3.us-east-1.amazonaws.com/virginia-beach-departments-docs/agriculture/ARP/Agricultural-Reserve-Program-Flyer.pdf) ·
+  [FY25 annual report](https://s3.us-east-1.amazonaws.com/virginia-beach-departments-docs/agriculture/ARP/Agricultural-Reserve-Program-FY25-Annual-Report.pdf)
+
+**Who holds it, and what a death does to the holding.** Jason: "These are also unincorporated family enterprises, to
+make it even more complex - estate law and inheritance play a large role". The fetch types how each holding of five
+acres or more is held, from the owner field, and writes the type and no name.
+
+| Share of the open private acres | Virginia Beach | Suffolk |
+|---|---|---|
+| One person's name | 24% | 24% |
+| A couple | 24% | 21% |
+| A name "and others" | 4% | 8% |
+| An estate, heirs or a life estate | none typed | 1% |
+| A trust | 13% | 9% |
+| A family or farm company | 10% | 8% |
+| Another company | 24% | 28% |
+
+- **Two thirds of it is held without a company,** by people and their trusts.
+- **The family is the unit, and it holds under several names.** Grouping by surname (the first word of the owner
+  name on these rolls, hashed), Suffolk's 2,736 owners become 1,698 groups. Half the acres sit with 81 of them, where
+  by name it took 161. Groups that hold under more than one name, 371 of them with a median of three names, hold 46%
+  of the acres. In Virginia Beach 44 such groups hold 28%. Unrelated people who share a surname are joined in this
+  count, so the truth lies between the two: half of Suffolk's open ground is held by somewhere between 81 and 161
+  families.
+- **Waiting is the best trade the law offers.** Land that passes at a death takes a new basis, "the fair market
+  value of the property at the date of the decedent's death" †, so the gain of a lifetime's waiting is never taxed
+  if the land is held to the end. A sale in life is taxed on all of it.
+  [26 U.S.C. § 1014](https://www.govinfo.gov/link/uscode/26/1014?type=usc&year=mostrecent&link-type=html)
+- **The estate tax hardly touches it.** The Internal Revenue Service gives the 2026 exclusion as "$15,000,000" † a
+  person. At assessed values a couple can pass 1,042 acres of Virginia Beach's open ground or 1,651 of Chesapeake's
+  untaxed. A farm can also be valued for the estate at "its value for the use under which it qualifies" †, on the
+  condition that the heirs keep it in that use for ten years.
+  [IRS](https://www.irs.gov/businesses/small-businesses-self-employed/whats-new-estate-and-gift-tax) ·
+  [26 U.S.C. § 2032A](https://www.govinfo.gov/link/uscode/26/2032A?type=usc&year=mostrecent&link-type=html)
+- **What a death does is divide.** Each death adds owners, and in Virginia co-owners "shall be compellable to make
+  partition and may compel partition" †. One heir can take the holding to court, which must first consider allotting
+  it "to any one or more of the parties who will accept it" † at an appraised price before it orders a sale. Land does
+  not divide well. Paper does.
+  [§ 8.01-81](https://law.lis.virginia.gov/vacode/title8.01/chapter3/section8.01-81/) ·
+  [§ 8.01-83](https://law.lis.virginia.gov/vacode/title8.01/chapter3/section8.01-83/)
+- **Two ways of being paid without a taxed sale already exist.** An exchange of land for other real property held for
+  investment is not taxed: "No gain or loss shall be recognized on the exchange of real property" † of like kind. And
+  Virginia gives a credit of "40 percent of the fair market value of the land or interest in land so conveyed" † for a
+  donated conservation interest, which the holder "may transfer" † to another taxpayer, up to $75 million of credits a
+  year across the state.
+  [26 U.S.C. § 1031](https://www.govinfo.gov/link/uscode/26/1031?type=usc&year=mostrecent&link-type=html) ·
+  [§ 58.1-512](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-512/) ·
+  [§ 58.1-513](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-513/)
+- **For most of this ground the payday is centuries off.** At the pace the three cities permitted one-unit houses in
+  2019 to 2024 (374, 833 and 656 a year), with every house on open ground at the city's mean lot and no streets, using
+  it up would take 169 years in Virginia Beach, 311 in Chesapeake and 767 in Suffolk. A generation of thirty years
+  reaches 18%, 10% and 4% of it: 17,157 acres of the 258,495, about 7%. So what the plan ends is worth a great deal on
+  a small part of this ground and little on the rest.
+- **Farming explains a seventh of its price, or less.** Virginia Tech's use-value estimates put an acre's worth as a
+  farm at $2,030 in Virginia Beach and $2,520 in Chesapeake (income approach, average of land classes I to VII, in the
+  brochures that "apply to 2027" †). The rolls assess the open private ground at $28,792 and $18,171 an acre. Farming
+  explains 7% and 14% of that. The other $1.74B of assessed land value in the two cities rests on something else,
+  mostly the chance of building.
+  [Virginia Beach](https://luva.aaec.vt.edu/wp-content/uploads/2026/09/Brochure_Virginia_Beach_C.pdf) ·
+  [Chesapeake](https://luva.aaec.vt.edu/wp-content/uploads/2026/09/Brochure_Chesapeake_C.pdf) ·
+  [Suffolk](https://luva.aaec.vt.edu/wp-content/uploads/2026/09/Brochure_Suffolk_C.pdf)
+- **What turning it into lots pays.** Acres of house lots a year times the gap between a lot's acre and open
+  ground's: $198M a year in the two cities, before streets, pipes and the builder's share. The plan's building is
+  $3.41B a year.
+
+Our reading: holding until the next death costs little and taxes nothing, so no price short of the full payday
+moves this ground, and a full payday is what the plan exists to end. Virginia Beach's programme shows these holders
+will take long paper for the right to build. We are not lawyers or tax advisers, and none of this has been read by
+one.
+
+**The right to develop is not bought.** Jason: "we don't want to incentivize or reward sprawl. The whole game is
+moving investment dollars from land speculation to urban capital." So the fund pays nothing for the chance of a
+subdivision, and the model carries no such line. What buying it would cost stays here only as a measure of what the
+plan ends: $2.57B at Virginia Beach's price for every acre, or $3.79B with the acres a generation would reach priced
+at what Virginia Beach's assessor adds at the edge ($81,173 an acre). Both stretch Virginia Beach's prices over three
+cities, so read them for the order of size.
+
+- **A chance is not a vested right.** Virginia protects a landowner's rights in a use when the owner "obtains or is
+  the beneficiary of a significant affirmative governmental act that remains in effect allowing development of a
+  specific project" †, relies on it in good faith and has spent substantially in pursuit of it. Open ground with no
+  approved project meets none of the three, on our reading.
+  [§ 15.2-2307](https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2307/)
+- **The farm tax rate is the city's to give.** A city "may provide in the ordinance that property located in
+  specified zoning districts shall not be eligible" † for use-value taxation. The law's open-space class already
+  ties the lower tax to a promise: a "recorded perpetual easement" † or a recorded commitment "not to change the use
+  to a nonqualifying use" †. So a city could keep the farm rate for ground that has given up building and tax the
+  rest on what the roll says it is worth. Waiting would then cost something every year.
+  [§ 58.1-3231](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3231/) ·
+  [§ 58.1-3233](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3233/)
+- **Where the money can go.** The plan's outlets for capital are building, $3.41B a year on leased ground with no
+  land to finance, and the fund's bonds, whose debt peaks at $68.0B on ground rent at the Aaa price. The building
+  alone is seventeen times what turning open ground into lots pays out in a year in the two cities. The one untaxed
+  road from land into either is an exchange for other real property, and whether a building on leased ground counts
+  as that is unread.
+
+Our reading: the model had no column for this ground, and it still pays nothing there. What the plan puts in front
+of the holders is a larger place for the same money: building and lending in the city, where the return comes from
+what is built and not from waiting. They belong in the cast, ahead of step 1, as the holders the plan asks most of
+and pays least.
+
+Limits: values are assessed, and may be use values. Chesapeake shares no owner, so its public land is set apart only
+by protected-area outlines from OpenStreetMap, which miss some. Suffolk shares no values, so "open" there means
+agricultural, rural or conservation zoning. How a holding is held is read from the words in the owner field, and
+Virginia Beach's roll types no estates, which more likely means it writes them another way than that it has none.
+Chesapeake shares no owner, so none of the holding types or surname groups cover it. Nothing here dates a purchase, so we cannot say how long anyone has held. Timber
+land counts the same as a farm. Hampton, Newport News, Norfolk and Portsmouth hold little such ground and are left
+out.
+
+**Competition, not prohibition: the builder's and the lender's ledger** (`data/scripts/builders_ledger.py`,
+`data/output/builders_ledger.json`). Jason: "We don't have the power to run an anti sprawl measure yet. We can
+measure its impact but keeping in mind it's purely an illustrative exercise." And the goal: "urban building has to
+beat rural land speculation for the people actually doing the building and the people financing it." So the two
+readings of Virginia law above show what a city could do and are no part of the plan. Nothing in the plan stops a
+subdivision. The edge closes only if building in the city is the better business, and this section asks whether it
+is.
+
+| The work, a year | Homes | Declared building value |
+|---|---|---|
+| Permitted in the seven cities, 2019 to 2024 | 4,319 | $801M |
+| of them houses | 2,581 | $612M |
+| of them houses in Virginia Beach, Chesapeake and Suffolk | 1,863 | $514M |
+| The plan | 14,203 | $3,409M |
+
+- **The plan is 3.3 times the home building the region does now**, and 4.3 times its declared value (permit values
+  leave out land and read low, so the second multiple reads high). Every house permitted in the three cities with
+  open ground is 13% of the homes the plan builds a year.
+  [Building Permits Survey](https://www.census.gov/construction/bps/)
+- **Who builds now.** The seven cities have 810 residential building firms, 635 of them with fewer than five
+  workers, and 2,008 trade firms. Construction of every kind employs 31,179 people on a payroll of $2.0B (County
+  Business Patterns 2022).
+- **What a house pays its builder.** Of a $665,298 house in the home builders' 2024 survey, the finished lot is
+  $91,057 (13.7%), construction $428,215 (64.4%) and financing $10,220, "leaving 11.0% for profit (prior to taxes)" †,
+  which is 17% of the construction cost. "Since 1998, the long-run average in the pre-tax profit share stands at
+  9.8%" †. The lot is what each house pays the land game. These are national averages. A Virginia Beach lot built
+  on since 2000 is assessed at $273,290 today, three times the survey's lot.
+  [NAHB, Cost of Constructing a Home 2024](https://www.nahb.org/-/media/AB4EFC742624475A97A0A62189986FF8.ashx)
+- **The city's handicap is time.** The Census counts the months from start to completion by size of building.
+
+| Building (South, 2025) | Months, start to completion | Times the house's | Margin on building cost that pays capital as well as the house does, on leased ground | The same if the builder bought the land |
+|---|---|---|---|---|
+| A house built for sale | 5.5 | | 19.4% (what the house pays: profit and financing over construction) | |
+| 2 to 4 homes | 7.8 | 1.4 | 17.8% | 36.1% |
+| 5 to 9 homes | 13.2 | 2.4 | 30.1% | 61.7% |
+| 10 to 19 homes | 15.3 | 2.8 | 34.9% | 67.8% |
+| 20 homes or more | 18.4 | 3.3 | 42.0% | 82.7% |
+
+  The last two columns are ours, by one rough rule on both sides: capital at work is the lot from permit to
+  completion plus half the building cost from start to completion, and what it is paid is the builder's profit plus
+  financing. Read the columns against each other, not as forecasts.
+  [Survey of Construction, length of time](https://www.census.gov/construction/nrc/data/time.html)
+- **On leased ground a small building pays capital as well as a house. A large one does not.** A building of two
+  to four homes turns its money in 7.8 months and carries no lot, so it matches the house at a slightly lower margin.
+  A building of twenty or more ties money up 3.3 times as long and would need more than twice the house's margin.
+- **The lease is worth half the margin.** If the builder had to buy the land under a home ($98,300 against $240,000
+  of building), every size would need about twice the margin. Leasing takes 18 points off the smallest building's
+  requirement and 41 off the largest's.
+- **What Virginia lets tax-credit housing pay its builders.** A contractor's overhead, profit and general
+  requirements together "must not exceed 14% of total structures" † and land. A developer's fee is capped on a
+  sliding scale: 13% of cost for a building of 12 homes at the plan's price, under 10% for one of 100.
+  [Virginia Housing, Federal Housing Credit Manual 2025](https://s-www.virginiahousing.com/-/media/docs/partners/rental-housing/rental-financing-tax-credits/how-does-it-work/2025-federal-housing-credit-manual.pdf)
+- **The lender gets a larger book with no land in it.** The plan's building would keep $1.1B out on loan at a time
+  if it came as small buildings and $2.6B as large ones, if every dollar were borrowed. That is 1.5 to 3.4 times the
+  whole construction and land book the region's largest community bank holds in Virginia and north-east North
+  Carolina ($760M), and at most 4% of the fund's peak debt. Today's house building keeps about $140M out at declared
+  values. Of that bank's construction and land book here, 45% ($339M) is lent on raw land, land being developed and
+  finished lots, which a lease ends. It reserves 1.33% against construction and land loans and 0.72% against loans
+  on standing apartment buildings. (TowneBank's quarterly report for 30 September 2026.)
+- **The illustration.** If no house at all were built in the three cities with open ground, builders would lose
+  1,863 houses a year and $514M of declared work, 15% of the plan's building.
+
+Our reading: by the size of the work the city beats the edge outright, for builders and lenders both. By the speed
+of money it beats the edge only as small buildings on leased ground, which is also the work the 635 small builders
+already here can take on. The model's floors say how high the city is, not how large each building is, and that
+choice now matters more than any other for who builds it.
+
+Limits: the house ledger is a national average, and the survey says its sample "is not large enough for a
+geographic breakdown" †. The months are regional averages with wide errors for buildings of five to nineteen homes
+(21 to 23%), and "20 homes or more" includes far larger buildings than five floors need. The capital rule leaves out
+the months between finishing and being paid, land held before the permit, tax and risk, on both sides. What a builder
+or lender would in fact be paid in the new city is not set. The bank's reserves are its own estimate for its own
+book. No builder or lender has been asked.
+
+**What the path does to the destination (our reading).**
+
+- **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
+  that lets some owners' yes bind the rest, or over a charge high enough that the fund can leave a quarter of them out.
+- **The ground comes first, or its owners come in.** The sums hold only if the new city's ground is bought near
+  today's price, and a plan argued in public raises the odds its owners put on it. The ground would have to be secured
+  before the plan is believed, or its owners would have to come in as holders of the trust's shares in place of
+  sellers, or the gain would have to be charged in place of bought.
+- **Buying rented homes early is the cheaper swap for both sides,** and it is paid most naturally in the fund's own
+  bonds.
+- **The builders set the term.** Below about twice today's pace, ground rent never clears the debt at the Aaa price.
+  A building programme is part of the plan.
+- **The lender has to be patient.** The first twenty-five years are not coverable from rent in cash.
+
+**Limits.** A first version: it sets out each bargain's range and plays only step 1, and that one without a rule for
+how beliefs form. In the plays the fund's share of the ground brings the same share of the rent, a share of rent is
+for ever, the bond is indexed and never repaid, and the charge's base is the rent above today's. Owner types cover four cities.
+The rented-home value on ground given back is an estimate (the frame's rent over the gross yield, times the share of
+households that move). The believed value assumes owners keep all the rent and discount at the landlord's net yield,
+and the odds are a plain expected value with no risk premium. A slower build stretches the swaps and the rent ramp
+alike; nothing else about the plan changes with pace. Lenders, building cost, the cities' tax on leaseholds in dollars,
+and what a belief in the plan does to prices on ground given back before any swap are not measured. The legal
+provisions are quoted, not interpreted by a lawyer.
+
+**Run:** `python3 scripts/actors.py` from `data/`, after `LAYOUT=five python3 scripts/unsprawl_flows.py`; then
+`python3 scripts/builders_ledger.py` (after `held_ground.py`). Permits:
+the Census Bureau's Building Permits Survey county files (`https://www2.census.gov/econ/bps/County/co<year>a.txt`,
+2019 to 2024) in `data/raw/bps/`. Writes `data/output/actors_five.json`. Then `python3 scripts/fetch_parcels_region.py owners`
+(the keys, no names, into `data/raw/parcels_region/owner_keys.csv`), `python3 scripts/owner_positions.py`,
+`python3 scripts/fetch_parcels_region.py holdings` (how each holding of five acres or more is held, and a hashed
+surname, no names, into `data/raw/parcels_region/holdings.csv`) and `python3 scripts/held_ground.py`.
+
 ## Data
 
 ```
@@ -1792,6 +4450,48 @@ for k in today unsprawled; do python3 -I reach/reach.py output/reach_u/$k.cfg.js
   FREQ=900 python3 -I reach/reach.py output/reach_u/$k.cfg.json output/reach_u/${k}15.json 4; done   # ~15 min
 python3 -I reach/unsprawled.py score      # -> unsprawl-hr/needs.json
 pip install pot; python3 scripts/unsprawl_moves.py   # who moves where, what the ground becomes -> unsprawl-hr/moves.json
+curl -G https://data.norfolk.gov/resource/r7bn-2egr.json --data-urlencode "\$where=starts_with(offense, 'ROBBERY')" \
+     --data-urlencode '$limit=50000' -o data/raw/norfolk_police/robberies.json   # Norfolk police robbery reports
+(cd data/scripts && python3 robbery_per_shop.py)  # robberies per storefront by crowd: data/output/robbery_per_shop.json
+
+# Saturday, out of town (run from data/; needs shapely and pyshp; the Overpass mirror can be set with OVERPASS=...)
+python3 -I reach/fetch_nature.py raw/reach/nature/hr.json    # beaches, wild places, park totals (caches each query)
+python3 -I reach/saturday.py prep                            # sat_{today,unsprawled,hundred}.cfg.json
+python3 -I reach/reach.py output/reach_u/sat_today.cfg.json output/reach_u/sat_today.json 4
+FREQ=900 python3 -I reach/reach.py output/reach_u/sat_today.cfg.json output/reach_u/sat_today15.json 4
+python3 -I reach/reach.py output/reach_u/sat_unsprawled.cfg.json output/reach_u/sat_unsprawled.json 4
+FREQ=900 python3 -I reach/reach.py output/reach_u/sat_unsprawled.cfg.json output/reach_u/sat_unsprawled15.json 4
+FREQ=900 python3 -I reach/reach.py output/reach_u/sat_hundred.cfg.json output/reach_u/sat_hundred15.json 4
+python3 -I reach/nature_lines.py                             # four Saturday lines: gtfs_nature/, sat_nature.cfg.json
+FREQ=900 python3 -I reach/reach.py output/reach_u/sat_nature.cfg.json output/reach_u/sat_nature15.json 4
+python3 -I reach/saturday.py                                 # data/output/saturday.json
+
+python3 -I data/scripts/weave.py   # park woven into the city against kinds a walk keeps: data/output/weave.json
+# five floors, a fifth of it park (unsprawl.py rules 8-10). unsprawl.py writes data/output/unsprawl_five.json; then, from data/:
+python3 scripts/park_clusters.py                             # six ways to group the parks: output/park_clusters.json
+python3 -I scripts/density_viability.py                      # kinds a walk keeps, now with the "five" layout
+python3 -I reach/unsprawled.py prep                          # also writes five.cfg.json and its inputs
+python3 -I reach/reach.py output/reach_u/five.cfg.json output/reach_u/five.json 4      # and FREQ=900 ... five15.json
+LAYOUT=five python3 -I reach/hundred.py prep 1               # Aim for 100 on it; then the router, prep 2, the router, as above,
+                                                             #   with hundred_five.cfg.json -> hundred15_p1_five.json, hundred15_five.json
+python3 -I reach/unsprawled.py score                         # also writes output/needs_five.json
+python3 -I reach/network_cost.py                             # the network's yearly cost, both layouts: output/network_cost.json
+LAYOUT=five python3 -I reach/nature_lines.py                 # Saturday lines on it; saturday.py prep and the sat_*_five router runs
+python3 scripts/unsprawl_moves.py five                       # who moves where: output/moves_five.json
+python3 scripts/unsprawl_ledger.py five                      # Norfolk's ground with a park kind: output/ledger_five.json
+LAYOUT=five python3 scripts/unsprawl_flows.py                # the money loop and the climate fund: output/flows_five.json
+# the height gradient (unsprawl.py rule 11): the five-floor layout above carries it since 12-11, so the commands above
+# rerun it. The test of what height should follow, and how steep, on five floors everywhere:
+git show a87192b:upcycle-suburbs/data/output/reach_u/hundred_lines_five.json > output/reach_u/hundred_lines_five_flat.json
+python3 scripts/height_gradient.py                           # output/height_gradient.json (--grids also writes the maps' grids)
+python3 scripts/unsprawl_power.py                            # by city, and each city keeping its own people: output/power_five.json
+python3 reach/rail_cost.py                                   # the rapid lines read as light rail: output/rail_five.json
+python3 scripts/veto.py                                      # no one city: what each holds, one city out at a time: output/veto_five.json
+python3 scripts/density_shop_size.py                         # employees per shop by county density: output/density_shop_size.json
+python3 scripts/fetch_parcels_region.py                     # the seven cities' parcels (raw/parcels_region/, not committed)
+python3 scripts/parcels_region.py                           # ...placed on the model's ground: output/parcels_region.json
+# the fund reads the parcels, so after parcels_region.py rerun, in this order:
+#   LAYOUT=five python3 scripts/unsprawl_flows.py; python3 scripts/unsprawl_power.py; python3 reach/rail_cost.py; python3 scripts/veto.py
 ```
 
 Checks: the assessor repeats an account's value on every building card, so values are taken once per account

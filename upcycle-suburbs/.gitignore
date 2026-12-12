@@ -6,5 +6,9 @@ data/capex/work/
 data/output/reach_u/*.cfg.json
 data/output/reach_u/orig_*.json
 data/output/reach_u/gtfs_hundred/
+data/output/reach_u/gtfs_hundred_five/
+data/output/reach_u/gtfs_nature/
+data/output/reach_u/gtfs_nature_five/
 data/output/reach_u/jobs_*.json
 data/output/reach_u/dest_*.json
+data/output/height_gradient_grids.npz

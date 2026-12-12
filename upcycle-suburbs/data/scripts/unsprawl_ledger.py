@@ -41,12 +41,19 @@ Norfolk is the squares whose nearest census point (block group population centre
 Norfolk, as in unsprawl_moves.py.
 
     python3 data/scripts/unsprawl_ledger.py       (about a minute)
+
+Five floors, a fifth of it park (unsprawl.py rules 8 to 10). `python3 data/scripts/unsprawl_ledger.py five` counts the
+same ground against the five-floor layout (data/output/unsprawl_five.json) and writes data/output/ledger_five.json; the
+page's ledger.json is not touched. One more thing the ground can become: park, the fifth of the city's squares rule 9
+picks. A park square is all park (rule 10's streets are on the built squares), so its road pavement, parking, roofs
+and yards all go to the park column, and the new city's "streets" and "blocks" are the built squares only.
 """
 import base64
 import csv
 import gzip
 import json
 import os
+import sys
 
 import numpy as np
 import pandas as pd
@@ -64,12 +71,15 @@ DATA = os.path.normpath(os.path.join(HERE, ".."))
 RAW = os.path.join(DATA, "raw")
 PAGE_IN = os.path.join(DATA, "..", "unsprawl-hr", "unsprawl.json")
 PAGE_OUT = os.path.join(DATA, "..", "unsprawl-hr", "ledger.json")
+FIVE_IN = os.path.join(DATA, "output", "unsprawl_five.json")
+FIVE_OUT = os.path.join(DATA, "output", "ledger_five.json")
 PX = 0.005                                          # 5 m, in km
 SQ_MI = 2.589988                                    # km² in a square mile
 
 SURF = ["unpaved", "sidewalk", "driveway", "parking", "road", "homes", "work", "industry", "civic", "other"]
 S = {k: i for i, k in enumerate(SURF)}
-AFTER = ["streets", "blocks", "orchard", "marsh", "unchanged"]
+AFTER4 = ["streets", "blocks", "orchard", "marsh", "unchanged"]
+AFTER5 = AFTER4 + ["park"]                          # five floors: appended, so the first five columns line up
 HOMES = {"Single Family - Detached", "Single Family - Attached", "Duplex", "Triplex", "Fourplex", "Condominium",
          "Apartment", "Co-op", "Residential", "Residential Outbuilding"}
 HOUSES = {"Single Family - Detached", "Single Family - Attached", "Duplex", "Triplex", "Fourplex"}
@@ -109,25 +119,31 @@ def geoms(layer, f):
             yield ft, shapely.transform(shape(ft["geometry"]), lambda a: np.c_[twin.to_km(f, a[:, 0], a[:, 1])]).buffer(0)
 
 
-def main():
+def main(five=False):
     P = json.load(open(PAGE_IN))
     ny, nx, C = P["ny"], P["nx"], P["cell_km"]
-    cls = P["classes"]
-    Ci = {k: i for i, k in enumerate(cls)}
     c0 = unpack(P["today"]["classes"], np.uint8, (ny, nx))
-    c1 = unpack(P["after"]["classes"], np.uint8, (ny, nx))
+    Q = json.load(open(FIVE_IN)) if five else P       # the layout the ground becomes
+    key = "five" if five else "after"
+    AFTER = AFTER5 if five else AFTER4
+    cls = Q["classes"]
+    Ci = {k: i for i, k in enumerate(cls)}
+    c1 = unpack(Q[key]["classes"], np.uint8, (ny, nx))
     f = twin.FRAMES["hr"]
     X0, YT = -twin.W_KM / 2, twin.H_KM / 2
     xs = X0 + C * (np.arange(nx) + 0.5)
     ys = YT - C * (np.arange(ny) + 0.5)
     X, Y = np.meshgrid(xs, ys)
     nor = norfolk_mask(f, X, Y) & (c0 != Ci["water"])
-    people = {k: round(float((unpack(P[k]["pop"], np.uint16, (ny, nx)) / 4)[nor].sum())) for k in ("today", "after")}
+    people = {"today": round(float((unpack(P["today"]["pop"], np.uint16, (ny, nx)) / 4)[nor].sum())),
+              "after": round(float((unpack(Q[key]["pop"], np.uint16, (ny, nx)) / 4)[nor].sum()))}
     after = np.full((ny, nx), -1)
     after[np.isin(c1, [Ci["residential"], Ci["mixed"]])] = 1              # blocks (streets split off below)
     after[c1 == Ci["given back"]] = 2
     after[c1 == Ci["marsh"]] = 3
     after[np.isin(c1, [Ci["industrial"], Ci["military"], Ci["open"]])] = 4
+    if five:
+        after[c1 == Ci["park"]] = 5
     after[~nor] = -1
 
     # the raster: Norfolk's squares, 20 x 20 pixels each
@@ -194,7 +210,7 @@ def main():
         A[s_, i0:i1, j0:j1] = m
     A[:, ~nor] = 0
     flow = np.zeros((len(SURF), len(AFTER)))
-    for t in range(1, 5):
+    for t in range(1, len(AFTER)):
         flow[:, t] = A[:, after == t].sum(axis=1)
     def by_after(mask):
         m = mask.reshape(i1 - i0, k, j1 - j0, k).sum(axis=(1, 3)) * PX * PX
@@ -233,7 +249,7 @@ def main():
         if t >= 0:
             cnt["parking_lots"][t] += 1
     J = U.jobs_grid(f)
-    jobs = {AFTER[t]: round(float(J[after == t].sum())) for t in range(1, 5)}
+    jobs = {AFTER[t]: round(float(J[after == t].sum())) for t in range(1, len(AFTER))}
 
     land = float(A.sum())
     paved = ["sidewalk", "driveway", "parking", "road"]
@@ -250,11 +266,20 @@ def main():
                     orchard_km2=P["stats"]["classes_after"]["given back"]["km2"],
                     marsh_km2=P["stats"]["classes_after"]["marsh"]["km2"], lived_km2_after=P["stats"]["lived_km2_after"]),
     )
-    json.dump(out, open(PAGE_OUT, "w"), indent=1)
+    if five:
+        St = Q["stats"]
+        out["region"] = dict(built_km2=St["built_km2"], given_back_km2=St["given_back_km2"],
+                             orchard_km2=St["classes_after"]["given back"]["km2"],
+                             marsh_km2=St["classes_after"]["marsh"]["km2"],
+                             park_km2=St["classes_after"]["park"]["km2"], lived_km2_after=St["lived_km2_after"])
+        out["paved_to_park_km2"] = round(float(flow[[S[p] for p in paved]][:, 5].sum()), 2)
+        out["roofs_to_park_km2"] = round(float(flow[[S[p] for p in ("homes", "work", "industry", "civic", "other")]][:, 5].sum()), 2)
+        out["layout"] = "five floors, a fifth of the city park (unsprawl.py rules 8 to 10)"
+    json.dump(out, open(FIVE_OUT if five else PAGE_OUT, "w"), indent=1)
     print(json.dumps({x: out[x] for x in out if x not in ("km2",)}, indent=1))
     for s_, row in zip(SURF, flow):
         print(f"{s_:10s}", " ".join(f"{v:7.2f}" for v in row), f"  {row.sum():7.2f}")
 
 
 if __name__ == "__main__":
-    main()
+    main(five=len(sys.argv) > 1 and sys.argv[1] == "five")

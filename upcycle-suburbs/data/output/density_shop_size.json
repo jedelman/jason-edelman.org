@@ -1,0 +1,1257 @@
+{
+ "edges": [
+  0,
+  250,
+  500,
+  1000,
+  2000,
+  4000,
+  8000,
+  16000
+ ],
+ "missing_codes": [],
+ "kinds": [
+  {
+   "kind": "All retail",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 167020.0,
+     "employees_per_establishment": 11.626164531193869,
+     "share_under_5": 0.43986444174310235,
+     "share_under_10": 0.7325855527314252,
+     "size_class_coverage": 0.9752245240091008
+    },
+    {
+     "band": 1,
+     "establishments": 109382.0,
+     "employees_per_establishment": 14.562450860287798,
+     "share_under_5": 0.4160168656730158,
+     "share_under_10": 0.6816328033657697,
+     "size_class_coverage": 0.993061015523578
+    },
+    {
+     "band": 2,
+     "establishments": 190033.0,
+     "employees_per_establishment": 16.312030015839355,
+     "share_under_5": 0.40794419869986764,
+     "share_under_10": 0.6571625903528705,
+     "size_class_coverage": 0.9981055921866202
+    },
+    {
+     "band": 3,
+     "establishments": 315960.0,
+     "employees_per_establishment": 17.014046081782503,
+     "share_under_5": 0.4250525702414431,
+     "share_under_10": 0.6529572344252742,
+     "size_class_coverage": 0.9993923281428029
+    },
+    {
+     "band": 4,
+     "establishments": 144850.0,
+     "employees_per_establishment": 16.21676907145323,
+     "share_under_5": 0.4634030122853177,
+     "share_under_10": 0.6781440123750924,
+     "size_class_coverage": 0.9997031411805316
+    },
+    {
+     "band": 5,
+     "establishments": 75534.0,
+     "employees_per_establishment": 14.347049011041385,
+     "share_under_5": 0.5211012089992981,
+     "share_under_10": 0.7195995603638916,
+     "size_class_coverage": 0.9997749357905049
+    },
+    {
+     "band": 6,
+     "establishments": 11663.0,
+     "employees_per_establishment": 14.685586898739604,
+     "share_under_5": 0.566049065019729,
+     "share_under_10": 0.7559615714530794,
+     "size_class_coverage": 0.9995712938352054
+    },
+    {
+     "band": 7,
+     "establishments": 30965.0,
+     "employees_per_establishment": 9.155433554012594,
+     "share_under_5": 0.6709837865770945,
+     "share_under_10": 0.8279503908016278,
+     "size_class_coverage": 0.9999031164217665
+    }
+   ]
+  },
+  {
+   "kind": "Food and drink places",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 83674.0,
+     "employees_per_establishment": 14.100150584410928,
+     "share_under_5": 0.3340667810347828,
+     "share_under_10": 0.5270754083687625,
+     "size_class_coverage": 0.9613739034825632
+    },
+    {
+     "band": 1,
+     "establishments": 63793.0,
+     "employees_per_establishment": 17.099383944946936,
+     "share_under_5": 0.2823381124940917,
+     "share_under_10": 0.45665668819914923,
+     "size_class_coverage": 0.9949367485460787
+    },
+    {
+     "band": 2,
+     "establishments": 118611.0,
+     "employees_per_establishment": 18.913001323654637,
+     "share_under_5": 0.2638046654617321,
+     "share_under_10": 0.4290130234286583,
+     "size_class_coverage": 0.9982379374594262
+    },
+    {
+     "band": 3,
+     "establishments": 223326.0,
+     "employees_per_establishment": 18.257860705873924,
+     "share_under_5": 0.28008512544802866,
+     "share_under_10": 0.4522625448028674,
+     "size_class_coverage": 0.99943580236963
+    },
+    {
+     "band": 4,
+     "establishments": 115078.0,
+     "employees_per_establishment": 17.16189888597299,
+     "share_under_5": 0.2971570161711007,
+     "share_under_10": 0.4835419926969223,
+     "size_class_coverage": 0.9994959940214463
+    },
+    {
+     "band": 5,
+     "establishments": 60575.0,
+     "employees_per_establishment": 15.978357408171687,
+     "share_under_5": 0.3391294296377027,
+     "share_under_10": 0.531573037418673,
+     "size_class_coverage": 0.9997193561700372
+    },
+    {
+     "band": 6,
+     "establishments": 12006.0,
+     "employees_per_establishment": 14.133016824920873,
+     "share_under_5": 0.3944166666666667,
+     "share_under_10": 0.5973333333333334,
+     "size_class_coverage": 0.9995002498750625
+    },
+    {
+     "band": 7,
+     "establishments": 23235.0,
+     "employees_per_establishment": 12.23684097267054,
+     "share_under_5": 0.46542965386602375,
+     "share_under_10": 0.6621749612536594,
+     "size_class_coverage": 0.9996987303636755
+    }
+   ]
+  },
+  {
+   "kind": "Supermarkets",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 7893.0,
+     "employees_per_establishment": 37.398074243000124,
+     "share_under_5": 0.22424042272126815,
+     "share_under_10": 0.30317040951122853,
+     "size_class_coverage": 0.3836310655010769
+    },
+    {
+     "band": 1,
+     "establishments": 4953.0,
+     "employees_per_establishment": 53.568746214415505,
+     "share_under_5": 0.22353619844245745,
+     "share_under_10": 0.29650995096625327,
+     "size_class_coverage": 0.6999798102160307
+    },
+    {
+     "band": 2,
+     "establishments": 8657.0,
+     "employees_per_establishment": 58.708097493357975,
+     "share_under_5": 0.25901553040273756,
+     "share_under_10": 0.34298499605159255,
+     "size_class_coverage": 0.8776712487004736
+    },
+    {
+     "band": 3,
+     "establishments": 17393.0,
+     "employees_per_establishment": 53.77732421088944,
+     "share_under_5": 0.3179604529718946,
+     "share_under_10": 0.4198791292612803,
+     "size_class_coverage": 0.9798769619962053
+    },
+    {
+     "band": 4,
+     "establishments": 9585.0,
+     "employees_per_establishment": 46.08690662493479,
+     "share_under_5": 0.3437204910292729,
+     "share_under_10": 0.4527331864442346,
+     "size_class_coverage": 0.9943661971830986
+    },
+    {
+     "band": 5,
+     "establishments": 6217.0,
+     "employees_per_establishment": 34.27054849605919,
+     "share_under_5": 0.4612903225806452,
+     "share_under_10": 0.5733870967741935,
+     "size_class_coverage": 0.9972655621682484
+    },
+    {
+     "band": 6,
+     "establishments": 1463.0,
+     "employees_per_establishment": 21.415584415584416,
+     "share_under_5": 0.6488340192043895,
+     "share_under_10": 0.7441700960219478,
+     "size_class_coverage": 0.9965823650034177
+    },
+    {
+     "band": 7,
+     "establishments": 5229.0,
+     "employees_per_establishment": 11.568559954102122,
+     "share_under_5": 0.710868733256793,
+     "share_under_10": 0.8141982395713739,
+     "size_class_coverage": 0.9994262765347103
+    }
+   ]
+  },
+  {
+   "kind": "Restaurants, full service",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 33584.0,
+     "employees_per_establishment": 14.380002382086708,
+     "share_under_5": 0.310855543800976,
+     "share_under_10": 0.505477254888578,
+     "size_class_coverage": 0.8725285850404955
+    },
+    {
+     "band": 1,
+     "establishments": 24032.0,
+     "employees_per_establishment": 19.359229360852197,
+     "share_under_5": 0.24683329082716993,
+     "share_under_10": 0.4177505738332058,
+     "size_class_coverage": 0.978944740346205
+    },
+    {
+     "band": 2,
+     "establishments": 43419.0,
+     "employees_per_establishment": 22.864621479075982,
+     "share_under_5": 0.2276910949852781,
+     "share_under_10": 0.3785500660746992,
+     "size_class_coverage": 0.9934130219489163
+    },
+    {
+     "band": 3,
+     "establishments": 79338.0,
+     "employees_per_establishment": 22.291827371499156,
+     "share_under_5": 0.24807551550945206,
+     "share_under_10": 0.41129703944877716,
+     "size_class_coverage": 0.9987899871436134
+    },
+    {
+     "band": 4,
+     "establishments": 41303.0,
+     "employees_per_establishment": 20.76088903953708,
+     "share_under_5": 0.26477358079131635,
+     "share_under_10": 0.4429287912194413,
+     "size_class_coverage": 0.9992736605089219
+    },
+    {
+     "band": 5,
+     "establishments": 21987.0,
+     "employees_per_establishment": 19.18701960249238,
+     "share_under_5": 0.30416780416780415,
+     "share_under_10": 0.4873054873054873,
+     "size_class_coverage": 0.9995906672124437
+    },
+    {
+     "band": 6,
+     "establishments": 4474.0,
+     "employees_per_establishment": 17.755029056772464,
+     "share_under_5": 0.32281879194630875,
+     "share_under_10": 0.5062639821029082,
+     "size_class_coverage": 0.9991059454626732
+    },
+    {
+     "band": 7,
+     "establishments": 8827.0,
+     "employees_per_establishment": 15.58536309051773,
+     "share_under_5": 0.40043069250821717,
+     "share_under_10": 0.5838150289017341,
+     "size_class_coverage": 0.9995468449076697
+    }
+   ]
+  },
+  {
+   "kind": "Limited-service restaurants",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 29416.0,
+     "employees_per_establishment": 18.577474843622518,
+     "share_under_5": 0.2058196160502274,
+     "share_under_10": 0.35090755423189923,
+     "size_class_coverage": 0.8446763666032091
+    },
+    {
+     "band": 1,
+     "establishments": 24438.0,
+     "employees_per_establishment": 19.469228251084377,
+     "share_under_5": 0.20931596364093327,
+     "share_under_10": 0.3557994386964353,
+     "size_class_coverage": 0.9768802684344055
+    },
+    {
+     "band": 2,
+     "establishments": 45709.0,
+     "employees_per_establishment": 19.947975234636505,
+     "share_under_5": 0.20148908518184022,
+     "share_under_10": 0.34859131660682424,
+     "size_class_coverage": 0.9931742107681201
+    },
+    {
+     "band": 3,
+     "establishments": 87297.0,
+     "employees_per_establishment": 18.2875700195883,
+     "share_under_5": 0.2384537691672023,
+     "share_under_10": 0.3986778073638784,
+     "size_class_coverage": 0.9980640800943904
+    },
+    {
+     "band": 4,
+     "establishments": 43238.0,
+     "employees_per_establishment": 16.622646745917944,
+     "share_under_5": 0.27185185185185184,
+     "share_under_10": 0.44877314814814817,
+     "size_class_coverage": 0.9991211434386419
+    },
+    {
+     "band": 5,
+     "establishments": 22864.0,
+     "employees_per_establishment": 14.757172848145556,
+     "share_under_5": 0.32914605856348755,
+     "share_under_10": 0.5229132927736683,
+     "size_class_coverage": 0.9992564730580826
+    },
+    {
+     "band": 6,
+     "establishments": 3766.0,
+     "employees_per_establishment": 10.66542750929368,
+     "share_under_5": 0.4570821153335105,
+     "share_under_10": 0.6675524847196386,
+     "size_class_coverage": 0.9992033988316517
+    },
+    {
+     "band": 7,
+     "establishments": 8010.0,
+     "employees_per_establishment": 9.040699126092385,
+     "share_under_5": 0.5584707646176912,
+     "share_under_10": 0.7427536231884058,
+     "size_class_coverage": 0.9992509363295881
+    }
+   ]
+  },
+  {
+   "kind": "Cafes and snack bars",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 6556.0,
+     "employees_per_establishment": 7.167632702867603,
+     "share_under_5": 0.624063464081093,
+     "share_under_10": 0.7994711326575584,
+     "size_class_coverage": 0.6921903599755949
+    },
+    {
+     "band": 1,
+     "establishments": 6460.0,
+     "employees_per_establishment": 9.559597523219814,
+     "share_under_5": 0.4407020031909236,
+     "share_under_10": 0.6410210955504343,
+     "size_class_coverage": 0.8732198142414861
+    },
+    {
+     "band": 2,
+     "establishments": 12321.0,
+     "employees_per_establishment": 11.58712766820875,
+     "share_under_5": 0.34829095807374977,
+     "share_under_10": 0.5476511197171241,
+     "size_class_coverage": 0.9640451262072883
+    },
+    {
+     "band": 3,
+     "establishments": 25632.0,
+     "employees_per_establishment": 12.262484394506867,
+     "share_under_5": 0.30902013211701795,
+     "share_under_10": 0.504207297892419,
+     "size_class_coverage": 0.9921972534332085
+    },
+    {
+     "band": 4,
+     "establishments": 14466.0,
+     "employees_per_establishment": 12.014032904742153,
+     "share_under_5": 0.30978298550925604,
+     "share_under_10": 0.5155654163488872,
+     "size_class_coverage": 0.9970275127886078
+    },
+    {
+     "band": 5,
+     "establishments": 7569.0,
+     "employees_per_establishment": 11.36755185625578,
+     "share_under_5": 0.32614448266737234,
+     "share_under_10": 0.542339243186028,
+     "size_class_coverage": 0.9985467036596645
+    },
+    {
+     "band": 6,
+     "establishments": 1535.0,
+     "employees_per_establishment": 10.119218241042345,
+     "share_under_5": 0.3350751143043762,
+     "share_under_10": 0.5904637491835402,
+     "size_class_coverage": 0.9973941368078176
+    },
+    {
+     "band": 7,
+     "establishments": 3239.0,
+     "employees_per_establishment": 8.781414016671812,
+     "share_under_5": 0.4259201979585524,
+     "share_under_10": 0.6718218373028148,
+     "size_class_coverage": 0.998147576412473
+    }
+   ]
+  },
+  {
+   "kind": "Bars",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 5249.0,
+     "employees_per_establishment": 5.92246142122309,
+     "share_under_5": 0.6561338289962825,
+     "share_under_10": 0.9118428040361126,
+     "size_class_coverage": 0.7174699942846257
+    },
+    {
+     "band": 1,
+     "establishments": 3759.0,
+     "employees_per_establishment": 7.123969140728917,
+     "share_under_5": 0.5238555770470664,
+     "share_under_10": 0.8339780786589297,
+     "size_class_coverage": 0.825219473264166
+    },
+    {
+     "band": 2,
+     "establishments": 7468.0,
+     "employees_per_establishment": 8.923674343867166,
+     "share_under_5": 0.4345459753652249,
+     "share_under_10": 0.7391864795187625,
+     "size_class_coverage": 0.9349223352972683
+    },
+    {
+     "band": 3,
+     "establishments": 11972.0,
+     "employees_per_establishment": 11.446792515870364,
+     "share_under_5": 0.36079035155247624,
+     "share_under_10": 0.6398939355059448,
+     "size_class_coverage": 0.9765285666555296
+    },
+    {
+     "band": 4,
+     "establishments": 5750.0,
+     "employees_per_establishment": 12.411826086956522,
+     "share_under_5": 0.33110720562390156,
+     "share_under_10": 0.6089630931458699,
+     "size_class_coverage": 0.9895652173913043
+    },
+    {
+     "band": 5,
+     "establishments": 2642.0,
+     "employees_per_establishment": 13.08781226343679,
+     "share_under_5": 0.3898628048780488,
+     "share_under_10": 0.6211890243902439,
+     "size_class_coverage": 0.9931869795609387
+    },
+    {
+     "band": 6,
+     "establishments": 965.0,
+     "employees_per_establishment": 11.659067357512953,
+     "share_under_5": 0.4584199584199584,
+     "share_under_10": 0.6517671517671517,
+     "size_class_coverage": 0.9968911917098445
+    },
+    {
+     "band": 7,
+     "establishments": 1496.0,
+     "employees_per_establishment": 11.297459893048128,
+     "share_under_5": 0.3744139316811788,
+     "share_under_10": 0.6342933690555927,
+     "size_class_coverage": 0.9979946524064172
+    }
+   ]
+  },
+  {
+   "kind": "Bakeries",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 3.0,
+     "employees_per_establishment": 5.666666666666667,
+     "share_under_5": null,
+     "share_under_10": null,
+     "size_class_coverage": 0.0
+    },
+    {
+     "band": 1,
+     "establishments": 48.0,
+     "employees_per_establishment": 4.9375,
+     "share_under_5": 0.85,
+     "share_under_10": 1.0,
+     "size_class_coverage": 0.4166666666666667
+    },
+    {
+     "band": 2,
+     "establishments": 212.0,
+     "employees_per_establishment": 7.669811320754717,
+     "share_under_5": 0.9325842696629213,
+     "share_under_10": 0.9662921348314607,
+     "size_class_coverage": 0.419811320754717
+    },
+    {
+     "band": 3,
+     "establishments": 764.0,
+     "employees_per_establishment": 8.174083769633508,
+     "share_under_5": 0.6745689655172413,
+     "share_under_10": 0.8836206896551724,
+     "size_class_coverage": 0.6073298429319371
+    },
+    {
+     "band": 4,
+     "establishments": 536.0,
+     "employees_per_establishment": 7.509328358208955,
+     "share_under_5": 0.5679287305122495,
+     "share_under_10": 0.8129175946547884,
+     "size_class_coverage": 0.8376865671641791
+    },
+    {
+     "band": 5,
+     "establishments": 360.0,
+     "employees_per_establishment": 7.616666666666666,
+     "share_under_5": 0.5432835820895522,
+     "share_under_10": 0.764179104477612,
+     "size_class_coverage": 0.9305555555555556
+    },
+    {
+     "band": 6,
+     "establishments": 53.0,
+     "employees_per_establishment": 8.528301886792454,
+     "share_under_5": 0.5111111111111111,
+     "share_under_10": 0.8666666666666667,
+     "size_class_coverage": 0.8490566037735849
+    },
+    {
+     "band": 7,
+     "establishments": 213.0,
+     "employees_per_establishment": 7.070422535211268,
+     "share_under_5": 0.5829383886255924,
+     "share_under_10": 0.8104265402843602,
+     "size_class_coverage": 0.9906103286384976
+    }
+   ]
+  },
+  {
+   "kind": "Clothing stores",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 6584.0,
+     "employees_per_establishment": 7.690157958687728,
+     "share_under_5": 0.5759556347791642,
+     "share_under_10": 0.8342245989304813,
+     "size_class_coverage": 0.7668590522478737
+    },
+    {
+     "band": 1,
+     "establishments": 6891.0,
+     "employees_per_establishment": 10.884341895225656,
+     "share_under_5": 0.41767735504236586,
+     "share_under_10": 0.7109154344575511,
+     "size_class_coverage": 0.8734581337977072
+    },
+    {
+     "band": 2,
+     "establishments": 14651.0,
+     "employees_per_establishment": 12.806566104702751,
+     "share_under_5": 0.3156396755372136,
+     "share_under_10": 0.6105023480859542,
+     "size_class_coverage": 0.9592519281960276
+    },
+    {
+     "band": 3,
+     "establishments": 27783.0,
+     "employees_per_establishment": 15.059640787531944,
+     "share_under_5": 0.28528899215800174,
+     "share_under_10": 0.5454908510020331,
+     "size_class_coverage": 0.9913976172479574
+    },
+    {
+     "band": 4,
+     "establishments": 13500.0,
+     "employees_per_establishment": 16.315925925925924,
+     "share_under_5": 0.3080470028261193,
+     "share_under_10": 0.559199762011007,
+     "size_class_coverage": 0.996
+    },
+    {
+     "band": 5,
+     "establishments": 7955.0,
+     "employees_per_establishment": 15.594846008799497,
+     "share_under_5": 0.39283913262733233,
+     "share_under_10": 0.6075390821986889,
+     "size_class_coverage": 0.9971087366436203
+    },
+    {
+     "band": 6,
+     "establishments": 1104.0,
+     "employees_per_establishment": 15.022644927536232,
+     "share_under_5": 0.40417801998183467,
+     "share_under_10": 0.6385104450499546,
+     "size_class_coverage": 0.9972826086956522
+    },
+    {
+     "band": 7,
+     "establishments": 2922.0,
+     "employees_per_establishment": 14.20362765229295,
+     "share_under_5": 0.5248713550600344,
+     "share_under_10": 0.7090909090909091,
+     "size_class_coverage": 0.9976043805612594
+    }
+   ]
+  },
+  {
+   "kind": "Hardware stores",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 2691.0,
+     "employees_per_establishment": 8.43403939056113,
+     "share_under_5": 0.6172022684310019,
+     "share_under_10": 0.7731568998109641,
+     "size_class_coverage": 0.39316239316239315
+    },
+    {
+     "band": 1,
+     "establishments": 1918.0,
+     "employees_per_establishment": 9.162148070907195,
+     "share_under_5": 0.5545977011494253,
+     "share_under_10": 0.7011494252873564,
+     "size_class_coverage": 0.5443169968717414
+    },
+    {
+     "band": 2,
+     "establishments": 2728.0,
+     "employees_per_establishment": 10.529325513196481,
+     "share_under_5": 0.4297606659729448,
+     "share_under_10": 0.5967741935483871,
+     "size_class_coverage": 0.7045454545454546
+    },
+    {
+     "band": 3,
+     "establishments": 3557.0,
+     "employees_per_establishment": 11.398931684003374,
+     "share_under_5": 0.37579013906447534,
+     "share_under_10": 0.5603666245259166,
+     "size_class_coverage": 0.8895136350857464
+    },
+    {
+     "band": 4,
+     "establishments": 1345.0,
+     "employees_per_establishment": 11.251301115241636,
+     "share_under_5": 0.38413685847589424,
+     "share_under_10": 0.5544323483670296,
+     "size_class_coverage": 0.9561338289962825
+    },
+    {
+     "band": 5,
+     "establishments": 647.0,
+     "employees_per_establishment": 9.451313755795981,
+     "share_under_5": 0.45741324921135645,
+     "share_under_10": 0.6561514195583596,
+     "size_class_coverage": 0.9799072642967542
+    },
+    {
+     "band": 6,
+     "establishments": 103.0,
+     "employees_per_establishment": 7.213592233009709,
+     "share_under_5": 0.5392156862745098,
+     "share_under_10": 0.7843137254901961,
+     "size_class_coverage": 0.9902912621359223
+    },
+    {
+     "band": 7,
+     "establishments": 366.0,
+     "employees_per_establishment": 4.270491803278689,
+     "share_under_5": 0.7815126050420168,
+     "share_under_10": 0.9439775910364145,
+     "size_class_coverage": 0.9754098360655737
+    }
+   ]
+  },
+  {
+   "kind": "Pharmacies",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 5868.0,
+     "employees_per_establishment": 13.125255623721882,
+     "share_under_5": 0.09500523925951798,
+     "share_under_10": 0.4257771568285016,
+     "size_class_coverage": 0.48790047716428087
+    },
+    {
+     "band": 1,
+     "establishments": 3958.0,
+     "employees_per_establishment": 15.657908034360789,
+     "share_under_5": 0.10284605433376455,
+     "share_under_10": 0.31338939197930143,
+     "size_class_coverage": 0.7812026275896917
+    },
+    {
+     "band": 2,
+     "establishments": 6727.0,
+     "employees_per_establishment": 17.42485506169169,
+     "share_under_5": 0.12889471958019022,
+     "share_under_10": 0.3027222040013119,
+     "size_class_coverage": 0.9064962093057827
+    },
+    {
+     "band": 3,
+     "establishments": 11917.0,
+     "employees_per_establishment": 17.796005706134093,
+     "share_under_5": 0.16152918890993628,
+     "share_under_10": 0.31289822627862923,
+     "size_class_coverage": 0.9745741377863556
+    },
+    {
+     "band": 4,
+     "establishments": 5849.0,
+     "employees_per_establishment": 16.339887160198323,
+     "share_under_5": 0.22920262340352088,
+     "share_under_10": 0.38954090438384537,
+     "size_class_coverage": 0.9905966831937083
+    },
+    {
+     "band": 5,
+     "establishments": 3676.0,
+     "employees_per_establishment": 15.353645266594125,
+     "share_under_5": 0.2504790583082398,
+     "share_under_10": 0.44018614837120174,
+     "size_class_coverage": 0.9937431991294886
+    },
+    {
+     "band": 6,
+     "establishments": 766.0,
+     "employees_per_establishment": 13.98041775456919,
+     "share_under_5": 0.2791005291005291,
+     "share_under_10": 0.5185185185185185,
+     "size_class_coverage": 0.9869451697127938
+    },
+    {
+     "band": 7,
+     "establishments": 2560.0,
+     "employees_per_establishment": 9.99140625,
+     "share_under_5": 0.38819390148553556,
+     "share_under_10": 0.6696637998436278,
+     "size_class_coverage": 0.99921875
+    }
+   ]
+  },
+  {
+   "kind": "Barbers and salons",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 6552.0,
+     "employees_per_establishment": 3.4903846153846154,
+     "share_under_5": 0.8356091505586097,
+     "share_under_10": 0.9749955665898209,
+     "size_class_coverage": 0.8606532356532357
+    },
+    {
+     "band": 1,
+     "establishments": 8662.0,
+     "employees_per_establishment": 4.254444700992842,
+     "share_under_5": 0.7112201103617413,
+     "share_under_10": 0.9287553648068669,
+     "size_class_coverage": 0.9414684830293235
+    },
+    {
+     "band": 2,
+     "establishments": 20082.0,
+     "employees_per_establishment": 4.643760581615377,
+     "share_under_5": 0.6770457662416823,
+     "share_under_10": 0.8885558998323767,
+     "size_class_coverage": 0.9803306443581317
+    },
+    {
+     "band": 3,
+     "establishments": 44724.0,
+     "employees_per_establishment": 4.812539128879349,
+     "share_under_5": 0.658977584115718,
+     "share_under_10": 0.8719284847940344,
+     "size_class_coverage": 0.9954834093551561
+    },
+    {
+     "band": 4,
+     "establishments": 23221.0,
+     "employees_per_establishment": 4.657551354377503,
+     "share_under_5": 0.6635900974726128,
+     "share_under_10": 0.8750107823686708,
+     "size_class_coverage": 0.998492743637225
+    },
+    {
+     "band": 5,
+     "establishments": 12120.0,
+     "employees_per_establishment": 4.143481848184819,
+     "share_under_5": 0.7067470476505079,
+     "share_under_10": 0.8942109174993806,
+     "size_class_coverage": 0.9990924092409241
+    },
+    {
+     "band": 6,
+     "establishments": 2174.0,
+     "employees_per_establishment": 4.521619135234591,
+     "share_under_5": 0.6688132474701012,
+     "share_under_10": 0.8822447102115916,
+     "size_class_coverage": 1.0
+    },
+    {
+     "band": 7,
+     "establishments": 5727.0,
+     "employees_per_establishment": 3.8039112973633666,
+     "share_under_5": 0.7703600139811255,
+     "share_under_10": 0.9197832925550506,
+     "size_class_coverage": 0.99912694255282
+    }
+   ]
+  },
+  {
+   "kind": "Personal and laundry services",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 20698.0,
+     "employees_per_establishment": 4.270557541791478,
+     "share_under_5": 0.7710019006244909,
+     "share_under_10": 0.9516155308172686,
+     "size_class_coverage": 0.8896994878732245
+    },
+    {
+     "band": 1,
+     "establishments": 19917.0,
+     "employees_per_establishment": 5.020485012803133,
+     "share_under_5": 0.669953027409281,
+     "share_under_10": 0.8878335828214525,
+     "size_class_coverage": 0.9726866495958226
+    },
+    {
+     "band": 2,
+     "establishments": 42579.0,
+     "employees_per_establishment": 5.629794029920853,
+     "share_under_5": 0.6459939737597571,
+     "share_under_10": 0.8514080998362951,
+     "size_class_coverage": 0.9899011249677071
+    },
+    {
+     "band": 3,
+     "establishments": 90882.0,
+     "employees_per_establishment": 5.993232983429062,
+     "share_under_5": 0.6467038119931594,
+     "share_under_10": 0.8428311358746621,
+     "size_class_coverage": 0.9972821900926476
+    },
+    {
+     "band": 4,
+     "establishments": 47324.0,
+     "employees_per_establishment": 6.017137181979545,
+     "share_under_5": 0.6577432598298557,
+     "share_under_10": 0.8486265712955517,
+     "size_class_coverage": 0.9985208350942439
+    },
+    {
+     "band": 5,
+     "establishments": 26740.0,
+     "employees_per_establishment": 5.563126402393418,
+     "share_under_5": 0.7019874985963993,
+     "share_under_10": 0.872029045177228,
+     "size_class_coverage": 0.9991398653702319
+    },
+    {
+     "band": 6,
+     "establishments": 4870.0,
+     "employees_per_establishment": 5.8720739219712526,
+     "share_under_5": 0.6571428571428571,
+     "share_under_10": 0.8565262076053443,
+     "size_class_coverage": 0.9989733059548255
+    },
+    {
+     "band": 7,
+     "establishments": 12235.0,
+     "employees_per_establishment": 4.177932161830813,
+     "share_under_5": 0.7656198887798495,
+     "share_under_10": 0.9149492966961073,
+     "size_class_coverage": 0.9994278708622804
+    }
+   ]
+  },
+  {
+   "kind": "Book stores",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 221.0,
+     "employees_per_establishment": 5.416289592760181,
+     "share_under_5": 0.8295454545454546,
+     "share_under_10": 0.9659090909090909,
+     "size_class_coverage": 0.39819004524886875
+    },
+    {
+     "band": 1,
+     "establishments": 363.0,
+     "employees_per_establishment": 7.0550964187327825,
+     "share_under_5": 0.8043478260869565,
+     "share_under_10": 0.9347826086956522,
+     "size_class_coverage": 0.38016528925619836
+    },
+    {
+     "band": 2,
+     "establishments": 947.0,
+     "employees_per_establishment": 9.391763463569166,
+     "share_under_5": 0.6619385342789598,
+     "share_under_10": 0.8203309692671394,
+     "size_class_coverage": 0.44667370644139387
+    },
+    {
+     "band": 3,
+     "establishments": 1648.0,
+     "employees_per_establishment": 9.916868932038835,
+     "share_under_5": 0.5033670033670034,
+     "share_under_10": 0.7281144781144782,
+     "size_class_coverage": 0.720873786407767
+    },
+    {
+     "band": 4,
+     "establishments": 830.0,
+     "employees_per_establishment": 9.442168674698795,
+     "share_under_5": 0.46837146702557203,
+     "share_under_10": 0.702557200538358,
+     "size_class_coverage": 0.8951807228915662
+    },
+    {
+     "band": 5,
+     "establishments": 428.0,
+     "employees_per_establishment": 9.848130841121495,
+     "share_under_5": 0.565989847715736,
+     "share_under_10": 0.751269035532995,
+     "size_class_coverage": 0.9205607476635514
+    },
+    {
+     "band": 6,
+     "establishments": 101.0,
+     "employees_per_establishment": 7.821782178217822,
+     "share_under_5": 0.42105263157894735,
+     "share_under_10": 0.7894736842105263,
+     "size_class_coverage": 0.9405940594059405
+    },
+    {
+     "band": 7,
+     "establishments": 168.0,
+     "employees_per_establishment": 6.363095238095238,
+     "share_under_5": 0.6280487804878049,
+     "share_under_10": 0.823170731707317,
+     "size_class_coverage": 0.9761904761904762
+    }
+   ]
+  },
+  {
+   "kind": "Florists",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 1125.0,
+     "employees_per_establishment": 3.312,
+     "share_under_5": 0.96,
+     "share_under_10": 1.0,
+     "size_class_coverage": 0.6
+    },
+    {
+     "band": 1,
+     "establishments": 1022.0,
+     "employees_per_establishment": 4.193737769080235,
+     "share_under_5": 0.8642745709828393,
+     "share_under_10": 0.9906396255850234,
+     "size_class_coverage": 0.62720156555773
+    },
+    {
+     "band": 2,
+     "establishments": 1913.0,
+     "employees_per_establishment": 5.45321484579195,
+     "share_under_5": 0.6950037285607755,
+     "share_under_10": 0.941834451901566,
+     "size_class_coverage": 0.7009932043910089
+    },
+    {
+     "band": 3,
+     "establishments": 3115.0,
+     "employees_per_establishment": 5.886356340288924,
+     "share_under_5": 0.6135386819484241,
+     "share_under_10": 0.8957736389684814,
+     "size_class_coverage": 0.8963081861958266
+    },
+    {
+     "band": 4,
+     "establishments": 1544.0,
+     "employees_per_establishment": 5.072538860103627,
+     "share_under_5": 0.6621438263229308,
+     "share_under_10": 0.8968792401628223,
+     "size_class_coverage": 0.9546632124352331
+    },
+    {
+     "band": 5,
+     "establishments": 883.0,
+     "employees_per_establishment": 4.329558323895809,
+     "share_under_5": 0.7485380116959064,
+     "share_under_10": 0.9157894736842105,
+     "size_class_coverage": 0.9682899207248018
+    },
+    {
+     "band": 6,
+     "establishments": 188.0,
+     "employees_per_establishment": 4.117021276595745,
+     "share_under_5": 0.7087912087912088,
+     "share_under_10": 0.9615384615384616,
+     "size_class_coverage": 0.9680851063829787
+    },
+    {
+     "band": 7,
+     "establishments": 370.0,
+     "employees_per_establishment": 3.424324324324324,
+     "share_under_5": 0.8005464480874317,
+     "share_under_10": 0.9207650273224044,
+     "size_class_coverage": 0.9891891891891892
+    }
+   ]
+  },
+  {
+   "kind": "Home centers",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 301.0,
+     "employees_per_establishment": 76.55481727574751,
+     "share_under_5": 0.058823529411764705,
+     "share_under_10": 0.17647058823529413,
+     "size_class_coverage": 0.16943521594684385
+    },
+    {
+     "band": 1,
+     "establishments": 465.0,
+     "employees_per_establishment": 120.27096774193548,
+     "share_under_5": 0.0,
+     "share_under_10": 0.0,
+     "size_class_coverage": 0.4344086021505376
+    },
+    {
+     "band": 2,
+     "establishments": 1076.0,
+     "employees_per_establishment": 145.6728624535316,
+     "share_under_5": 0.021534320323014805,
+     "share_under_10": 0.02826379542395693,
+     "size_class_coverage": 0.6905204460966543
+    },
+    {
+     "band": 3,
+     "establishments": 1691.0,
+     "employees_per_establishment": 161.7498521584861,
+     "share_under_5": 0.020664206642066422,
+     "share_under_10": 0.028044280442804426,
+     "size_class_coverage": 0.8013010053222945
+    },
+    {
+     "band": 4,
+     "establishments": 644.0,
+     "employees_per_establishment": 164.3167701863354,
+     "share_under_5": 0.09266409266409266,
+     "share_under_10": 0.11196911196911197,
+     "size_class_coverage": 0.8043478260869565
+    },
+    {
+     "band": 5,
+     "establishments": 300.0,
+     "employees_per_establishment": 153.66333333333333,
+     "share_under_5": 0.14232209737827714,
+     "share_under_10": 0.20224719101123595,
+     "size_class_coverage": 0.89
+    },
+    {
+     "band": 6,
+     "establishments": 34.0,
+     "employees_per_establishment": 147.35294117647058,
+     "share_under_5": 0.25,
+     "share_under_10": 0.25,
+     "size_class_coverage": 0.7058823529411765
+    },
+    {
+     "band": 7,
+     "establishments": 63.0,
+     "employees_per_establishment": 114.34920634920636,
+     "share_under_5": 0.40384615384615385,
+     "share_under_10": 0.5384615384615384,
+     "size_class_coverage": 0.8253968253968254
+    }
+   ]
+  },
+  {
+   "kind": "Warehouse clubs and supercenters",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 181.0,
+     "employees_per_establishment": 226.31491712707182,
+     "share_under_5": 0.0,
+     "share_under_10": 0.0,
+     "size_class_coverage": 0.32044198895027626
+    },
+    {
+     "band": 1,
+     "establishments": 594.0,
+     "employees_per_establishment": 243.85521885521885,
+     "share_under_5": 0.0,
+     "share_under_10": 0.0,
+     "size_class_coverage": 0.43434343434343436
+    },
+    {
+     "band": 2,
+     "establishments": 1670.0,
+     "employees_per_establishment": 240.17305389221556,
+     "share_under_5": 0.007159904534606206,
+     "share_under_10": 0.012728719172633254,
+     "size_class_coverage": 0.7526946107784431
+    },
+    {
+     "band": 3,
+     "establishments": 2672.0,
+     "employees_per_establishment": 241.23540419161677,
+     "share_under_5": 0.0070247933884297524,
+     "share_under_10": 0.0070247933884297524,
+     "size_class_coverage": 0.905688622754491
+    },
+    {
+     "band": 4,
+     "establishments": 1028.0,
+     "employees_per_establishment": 234.03696498054475,
+     "share_under_5": 0.03722854188210962,
+     "share_under_10": 0.04033092037228542,
+     "size_class_coverage": 0.9406614785992218
+    },
+    {
+     "band": 5,
+     "establishments": 384.0,
+     "employees_per_establishment": 243.63020833333334,
+     "share_under_5": 0.033426183844011144,
+     "share_under_10": 0.033426183844011144,
+     "size_class_coverage": 0.9348958333333334
+    },
+    {
+     "band": 6,
+     "establishments": 49.0,
+     "employees_per_establishment": 207.51020408163265,
+     "share_under_5": 0.10256410256410256,
+     "share_under_10": 0.10256410256410256,
+     "size_class_coverage": 0.7959183673469388
+    },
+    {
+     "band": 7,
+     "establishments": 51.0,
+     "employees_per_establishment": 221.23529411764707,
+     "share_under_5": 0.0,
+     "share_under_10": 0.0,
+     "size_class_coverage": 0.6078431372549019
+    }
+   ]
+  },
+  {
+   "kind": "Gas stations with convenience",
+   "bands": [
+    {
+     "band": 0,
+     "establishments": 24140.0,
+     "employees_per_establishment": 8.454598177299088,
+     "share_under_5": 0.3763372264206497,
+     "share_under_10": 0.7109628030228679,
+     "size_class_coverage": 0.844159072079536
+    },
+    {
+     "band": 1,
+     "establishments": 12862.0,
+     "employees_per_establishment": 8.639247395428393,
+     "share_under_5": 0.3541092559572054,
+     "share_under_10": 0.6869833036148484,
+     "size_class_coverage": 0.959259835173379
+    },
+    {
+     "band": 2,
+     "establishments": 18814.0,
+     "employees_per_establishment": 9.10773891782715,
+     "share_under_5": 0.3639120545868082,
+     "share_under_10": 0.6745911404743854,
+     "size_class_coverage": 0.9815031359625811
+    },
+    {
+     "band": 3,
+     "establishments": 25568.0,
+     "employees_per_establishment": 9.032345118898624,
+     "share_under_5": 0.3655913978494624,
+     "share_under_10": 0.6803733900508094,
+     "size_class_coverage": 0.9929990613266583
+    },
+    {
+     "band": 4,
+     "establishments": 10212.0,
+     "employees_per_establishment": 7.574618096357227,
+     "share_under_5": 0.407003049080358,
+     "share_under_10": 0.7622700895052621,
+     "size_class_coverage": 0.995593419506463
+    },
+    {
+     "band": 5,
+     "establishments": 3712.0,
+     "employees_per_establishment": 7.233566810344827,
+     "share_under_5": 0.3656030286641428,
+     "share_under_10": 0.7836668469442942,
+     "size_class_coverage": 0.9962284482758621
+    },
+    {
+     "band": 6,
+     "establishments": 387.0,
+     "employees_per_establishment": 9.493540051679586,
+     "share_under_5": 0.42077922077922075,
+     "share_under_10": 0.7792207792207793,
+     "size_class_coverage": 0.9948320413436692
+    },
+    {
+     "band": 7,
+     "establishments": 398.0,
+     "employees_per_establishment": 5.165829145728643,
+     "share_under_5": 0.549618320610687,
+     "share_under_10": 0.8727735368956743,
+     "size_class_coverage": 0.9874371859296482
+    }
+   ]
+  }
+ ]
+}

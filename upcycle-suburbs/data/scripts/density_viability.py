@@ -80,6 +80,10 @@ def main():
     pops = {k: unpack(U[g]["pop"], np.uint16, shape).astype(float) / U["pop_scale"]
             for k, g in (("today", "today"), ("unsprawled", "after"), ("ten", "ten"))}
     pops["barcelona"] = np.load(os.path.join(DATA, "raw", "twin", "grid_bcn.npz"))["pop"]
+    five = os.path.join(DATA, "output", "unsprawl_five.json")           # five floors, a fifth of it park (unsprawl.py rules 8-10)
+    if os.path.exists(five):
+        F = json.load(open(five))
+        pops["five"] = unpack(F["five"]["pop"], np.uint16, shape).astype(float) / F["pop_scale"]
 
     # calibrate walk density to the tract PWD scale on Hampton Roads today
     tract_pwd, tract_people = frame_tract_pwd()
