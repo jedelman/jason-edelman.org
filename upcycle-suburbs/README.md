@@ -4072,6 +4072,24 @@ same name or the same company mailing address count as one owner (16,914 company
   $67.0B) belongs to owners whose mail goes somewhere else. They can swap without moving house. On the model's
   schedule a swap at the start pays the whole of today's value, and a landlord who waits for the tenant to leave gets
   0.84 of it. So first come, first served gives the first places in the queue to owners who do not live there.
+- **Asked place by place, the people who live there are the majority.** The same ground cut into one-kilometre
+  squares (448 of them with ten or more owners, $66.5B). In 427 the owners who live there are at least half the
+  owners, and in 380 they hold at least half the value. In the median square they are 84% of the owners with 81% of
+  the value, and the largest single owner holds 4%. Owners of ten or more parcels hold more than a quarter of the
+  value in 20 squares and more than half in 7. Cut into quarter-kilometre squares (3,725 with ten or more owners,
+  $56.5B) it reads the same: at least half the value in 3,444, and no owner of ten or more parcels at all in 2,486.
+
+  | Owners who live there hold at least | One-km squares | Their share of the value | Quarter-km squares | Their share of the value |
+  |---|---|---|---|---|
+  | half the value | 380 of 448 | 82% | 3,444 of 3,725 | 89% |
+  | two thirds | 326 | 73% | 3,153 | 81% |
+  | three quarters | 275 | 63% | 2,848 | 74% |
+  | nine tenths | 114 | 25% | 1,442 | 38% |
+
+  What it leaves out: squares with fewer than ten owners. At a kilometre they are $0.5B. At a quarter kilometre they
+  are $10.5B, 16% of the value, and the owners who live there hold 40% of it. Those are mostly rented buildings with
+  one owner, and their tenants are not owners, so this count does not see them. Norfolk is left out because its roll
+  has no mailing address.
 
 Limits of this count: people who share a name count as one owner, and a company's separate LLCs count apart where no
 mailing address is shared (all of Norfolk). Condominium and homeowners' associations count as companies. The two

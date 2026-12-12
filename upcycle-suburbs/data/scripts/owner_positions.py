@@ -190,8 +190,47 @@ def main():
                     " and can swap without moving house."},
         "note": "Public owners left out. A square is one kilometre on a side.",
     }
+    # By place: if a swap were offered to a whole place at once, who holds it? Homes ground given back, private owners,
+    # cities that share a mailing address. "Lives there" means the owner's mail goes to the parcel.
+    big = set(P.index[P.parcels >= 10])
+    hm = hm.assign(lives=hm.mail == "here", ten=hm.g.isin(big))
+    def by_place(size_km, least_owners=10):
+        cell = [f"{int(np.floor(a / size_km))}_{int(np.floor(b / size_km))}" for a, b in zip(np.nan_to_num(xk), np.nan_to_num(yk))]
+        e = hm.assign(cell=pd.Series(cell, index=d.index).loc[hm.index].to_numpy())
+        o = e.groupby(["cell", "g"]).agg(v=("gb_homes", "sum"), lives=("lives", "max"), ten=("ten", "max")).reset_index()
+        c = o.groupby("cell").agg(owners=("g", "size"), v=("v", "sum"), top=("v", "max")).join(
+            o[o.lives].groupby("cell").agg(v_lives=("v", "sum"), n_lives=("g", "size"))).join(
+            o[o.ten].groupby("cell").agg(v_ten=("v", "sum"), n_ten=("g", "size"))).fillna(0.0)
+        few = c[c.owners < least_owners]
+        few = {"places": int(len(few)), "value": float(few.v.sum()), "share_of_all_value": float(few.v.sum() / c.v.sum()),
+               "share_of_it_held_by_owners_who_live_there": float(few.v_lives.sum() / few.v.sum()) if few.v.sum() else None,
+               "share_of_it_held_by_owners_of_ten_or_more": float(few.v_ten.sum() / few.v.sum()) if few.v.sum() else None}
+        c = c[c.owners >= least_owners]
+        rs, ro, ts, tp = c.v_lives / c.v, c.n_lives / c.owners, c.v_ten / c.v, c.top / c.v
+        share = lambda m: {"places": int(m.sum()), "share_of_places": float(m.mean()), "share_of_value": float(c.v[m].sum() / c.v.sum())}
+        return {"places": int(len(c)), "owners": int(c.owners.sum()), "value": float(c.v.sum()),
+                "median_owners_in_a_place": float(c.owners.median()),
+                "median_share_of_value_held_by_owners_who_live_there": float(rs.median()),
+                "median_share_of_owners_who_live_there": float(ro.median()),
+                "median_share_held_by_the_largest_single_owner": float(tp.median()),
+                "owners_who_live_there_hold_at_least": {f"{int(q * 100)}%": share(rs >= q) for q in (0.5, 2 / 3, 0.75, 0.9)},
+                "owners_who_live_there_are_at_least": {f"{int(q * 100)}% of the owners": share(ro >= q) for q in (0.5, 2 / 3, 0.75, 0.9)},
+                "owners_of_ten_or_more_parcels_hold_more_than": {f"{int(q * 100)}%": share(ts > q) for q in (0.1, 0.25, 1 / 3, 0.5)},
+                "the_largest_single_owner_holds_more_than": {f"{int(q * 100)}%": share(tp > q) for q in (0.1, 0.25, 1 / 3, 0.5)},
+                "places_with_no_owner_of_ten_or_more": share(c.v_ten == 0),
+                "left_out_places_with_fewer_than_ten_owners": few}
+    out["by_place"] = {"one_km_squares": by_place(1.0), "quarter_km_squares": by_place(0.25),
+                       "note": "Homes ground given back; private owners; Virginia Beach, Newport News and Portsmouth (a mailing address is"
+                               " needed to tell who lives there). Places with fewer than ten owners are left out. An owner counts once"
+                               " in each place, however many parcels they hold there."}
     json.dump(out, open(OUT, "w"), indent=1)
     B = lambda v: f"${v / 1e9:,.2f}B"
+    for k, v in out["by_place"].items():
+        if isinstance(v, dict):
+            print("by place,", k, {x: (round(y, 3) if isinstance(y, float) and y < 2 else y) for x, y in v.items() if not isinstance(y, dict)})
+            print("     left out:", v["left_out_places_with_fewer_than_ten_owners"])
+            for x, y in v.items():
+                if isinstance(y, dict) and x != "left_out_places_with_fewer_than_ten_owners": print("    ", x, {q: ((z["places"], round(z["share_of_places"], 3), round(z["share_of_value"], 3)) if isinstance(z, dict) else round(z, 3)) for q, z in y.items()})
     for name, v in out["portfolios"]["private_owners_by_parcels_held"].items():
         print(f"  holds {name}: {v['owners']:,} owners ({v['of_which_companies']:,} companies), {v['parcels']:,} parcels | given back {B(v['value_on_ground_given_back'])} ({v['share_of_it']:.1%}) | new-city land {B(v['land_on_the_new_citys_ground'])} ({v['share_of_that']:.1%}) | median squares {v['median_one_km_squares_they_sit_in']} | in 2+ cities {v['in_more_than_one_city']:,}")
     print("  in more than one city:", out["portfolios"]["owners_in_more_than_one_city"], "| absentee on homes ground given back:", {k: v for k, v in out["portfolios"]["homes_ground_given_back_whose_owner_gets_mail_elsewhere"].items() if k != "note"})
