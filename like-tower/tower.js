@@ -1,5 +1,5 @@
-// Like tower: the parts with no network and no page. TIDs, at-uris, the feed's cards,
-// the walk down a tower of likes to its root, and the tree's layout. Tested by tower.test.mjs.
+// Like tower: the parts with no network and no page. TIDs, at-uris, the walk down a tower of
+// likes to its root, the ring a tree is drawn as, and which things fill the grid. Tested by tower.test.mjs.
 
 export const LIKE = 'app.bsky.feed.like'
 export const POST = 'app.bsky.feed.post'
@@ -48,50 +48,6 @@ export async function walkTower(uri, getLike, maxHeight = 64) {
   }
   return { root: at, path }
 }
-
-// ── The feed ─────────────────────────────────────────────────────────────
-
-// One card per root. A like joins the card of its tower's root, and a card rises to the top of
-// the feed when someone the viewer follows likes anything in its tree.
-// like: { uri, did, rkey, subject: { uri, cid }, t }; path: the tower under it, bottom first.
-export class Feed {
-  constructor() {
-    this.cards = new Map() // root uri -> { root, likes: [{ like, path }], latest }
-    this.where = new Map() // like uri -> root uri
-  }
-  add(like, root, path = []) {
-    if (this.where.has(like.uri)) return null
-    let card = this.cards.get(root)
-    if (!card) this.cards.set(root, (card = { root, likes: [], latest: 0 }))
-    card.likes.push({ like, path })
-    card.likes.sort((a, b) => a.like.t - b.like.t)
-    card.latest = Math.max(card.latest, like.t)
-    this.where.set(like.uri, root)
-    return card
-  }
-  remove(uri) {
-    const root = this.where.get(uri)
-    if (!root) return null
-    this.where.delete(uri)
-    const card = this.cards.get(root)
-    card.likes = card.likes.filter((x) => x.like.uri !== uri)
-    if (!card.likes.length) {
-      this.cards.delete(root)
-      return null
-    }
-    card.latest = Math.max(...card.likes.map((x) => x.like.t))
-    return card
-  }
-  ordered() {
-    return [...this.cards.values()].sort((a, b) => b.latest - a.latest)
-  }
-  get size() {
-    return this.where.size
-  }
-}
-
-// The newest like on a card: the one the card is about.
-export const lead = (card) => card.likes[card.likes.length - 1]
 
 // ── The tree ─────────────────────────────────────────────────────────────
 
@@ -146,124 +102,122 @@ export function likesOnLikes(root) {
   return k
 }
 
-function hash(s) {
-  let h = 2166136261
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
-  return h >>> 0
-}
-export function rng(seed) {
-  let a = typeof seed === 'number' ? seed : hash(String(seed))
-  return () => {
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 
-const UP = -Math.PI / 2
+const byTime = (a, b) => a.t - b.t || (a.uri < b.uri ? -1 : 1)
 
-// Lay the tree out as a branching drawing, in abstract units, trunk base at (0, 0), growing up
-// (negative y). The likes on a thing are split in two by time, and again, so each like ends at its
-// own twig; a like that has likes grows its own small tree from its twig. That makes the
-// drawing fractal: every like is the root of a tree drawn the same way as the whole.
-// -> { segs, leaves, dots, bounds, depth }
-//   segs:   { x1, y1, x2, y2, weight, depth, parent }   (parent: index into segs, or -1)
-//   leaves: { node, x, y, angle, seg, len }             (one per like node)
-//   dots:   [x, y] foliage for likes on the root we know of only by count
-export function layoutTree(root, { seed = root.uri, maxDots = 900 } = {}) {
-  const r = rng(seed)
-  // Each tree is its own species: how wide it spreads, how lopsided its forks, how fast its
-  // stems shorten, how hard it reaches up. Seeded by its root, so a tree keeps its shape.
-  const sp = rng(seed + '#species')
-  const SPREAD = 0.42 + sp() * 0.62
-  const LOPSIDED = 0.12 + sp() * 0.34
-  const DECAY = 0.5 + sp() * 0.12
-  const REACH = 0.04 + sp() * 0.16
-  const segs = []
-  const leaves = []
-  const weightOf = new Map()
-  const weight = (n) => {
-    if (!weightOf.has(n)) weightOf.set(n, 1 + n.children.reduce((s, c) => s + weight(c), 0))
-    return weightOf.get(n)
-  }
-  const sum = (items) => items.reduce((s, n) => s + weight(n), 0)
-  const byTime = (a, b) => a.t - b.t || (a.uri < b.uri ? -1 : 1)
-  let depthMax = 0
+// ── The ring ─────────────────────────────────────────────────────────────
 
-  // A stem from (x, y) along `angle` carrying `items`, splitting until each like has its own twig.
-  function grow(items, x, y, angle, len, depth, parent) {
-    const W = sum(items)
-    const x2 = x + Math.cos(angle) * len
-    const y2 = y + Math.sin(angle) * len
-    const seg = segs.push({ x1: x, y1: y, x2, y2, weight: W, depth, parent }) - 1
-    depthMax = Math.max(depthMax, depth)
-    if (items.length === 1) {
-      const n = items[0]
-      leaves.push({ node: n, x: x2, y: y2, angle, seg, len })
-      if (n.children.length) sprout(n.children, x2, y2, angle, len, depth + 1, seg)
-      return
-    }
-    // Split by time at a weighted point near the middle.
-    const target = W * (0.5 + (r() - 0.5) * LOPSIDED)
-    let acc = 0
+// Every like gets the same slice of a turn: a thirty-sixth, until a thing has more likes than
+// that and they share the whole turn. So a thing with a few likes wears a small fan at the top and
+// a popular one a full ring.
+export const FAN = 36
+
+// Lay a tree out as a phylogeny wrapped round the liked thing. Positions are fractions of a turn,
+// clockwise from the top, oldest first. Depth counts likes out from the root: the root's own likes
+// are depth 1, a like on one of them depth 2. A like sits midway between its first and last likes,
+// and those share its slice, so a tower of likes on likes runs straight out.
+// Likes known only by count are older than every like we know, so they take the start of the turn.
+// -> { pos: Map(node -> { f, d, parent }), depth, reserve, end, unknown }
+//   reserve: the slice [0, reserve) for the likes known only by count; known likes fill [reserve, end).
+export function layoutRing(root) {
+  const leaves = new Map()
+  const count = (n) => {
     let k = 0
-    while (k < items.length - 1 && acc + weight(items[k]) <= target) acc += weight(items[k++])
-    if (k === 0) k = 1
-    let a = items.slice(0, k)
-    let b = items.slice(k)
-    if (depth % 2) [a, b] = [b, a] // alternate sides so the old likes don't all lean one way
-    const wa = sum(a)
-    const wb = sum(b)
-    const spread = SPREAD * (0.8 + r() * 0.4) * (depth < 2 ? 0.85 : 1)
-    // The heavier side bends less, the way a trunk carries on and a side branch leaves it.
-    let aa = angle - spread * (wb / W)
-    let ab = angle + spread * (wa / W)
-    aa += (UP - aa) * REACH
-    ab += (UP - ab) * REACH
-    const la = len * (DECAY + 0.32 * Math.sqrt(wa / W)) * (0.9 + r() * 0.2)
-    const lb = len * (DECAY + 0.32 * Math.sqrt(wb / W)) * (0.9 + r() * 0.2)
-    grow(a, x2, y2, aa, la, depth + 1, seg)
-    grow(b, x2, y2, ab, lb, depth + 1, seg)
+    for (const c of n.children) k += count(c)
+    leaves.set(n, n.children.length ? k : 1)
+    return leaves.get(n)
   }
-  // Likes on a like: a small tree of their own, leaning out from the twig they grow on.
-  function sprout(children, x, y, angle, len, depth, parent) {
-    const items = [...children].sort(byTime)
-    const lean = angle + (UP - angle) * 0.35 + (r() - 0.5) * 0.5
-    grow(items, x, y, lean, Math.max(len * 0.9, 0.55), depth, parent)
+  let known = 0
+  for (const c of root.children) known += count(c)
+  const unknown = Math.max(0, (root.count || 0) - root.children.length)
+  const total = known + unknown
+  let reserve
+  let end
+  if (total >= FAN) {
+    reserve = unknown ? Math.min(0.5, Math.max(0.12, unknown / total)) : 0
+    end = 1
+  } else {
+    reserve = unknown / FAN
+    end = total / FAN
   }
-
-  const items = [...root.children].sort(byTime)
-  if (items.length) grow(items, 0, 0, UP, 1, 0, -1)
-  else segs.push({ x1: 0, y1: 0, x2: 0, y2: -0.45, weight: 1, depth: 0, parent: -1 })
-
-  // Likes we know only by count become foliage, scattered round the twigs the root's likes end on.
-  const dots = []
-  const unknown = Math.max(0, root.count - root.children.length)
-  const firsts = leaves.filter((l) => root.children.includes(l.node))
-  const anchors = firsts.length ? firsts : [{ x: 0, y: -0.45, len: 0.3 }]
-  for (let i = 0; i < Math.min(unknown, maxDots); i++) {
-    const at = anchors[Math.floor(r() * anchors.length)]
-    const rad = Math.max(at.len, 0.05) * 1.1 * Math.sqrt(-2 * Math.log(1 - r() * 0.999))
-    const th = r() * Math.PI * 2
-    dots.push([at.x + Math.cos(th) * rad, at.y + Math.sin(th) * rad * 0.8])
+  const pos = new Map()
+  let depth = 0
+  const place = (n, f0, f1, d, parent) => {
+    depth = Math.max(depth, d)
+    const kids = [...n.children].sort(byTime)
+    const at = { f: (f0 + f1) / 2, d, parent }
+    pos.set(n, at)
+    if (!kids.length) return
+    const L = kids.reduce((s, k) => s + leaves.get(k), 0)
+    let f = f0
+    for (const k of kids) {
+      const span = ((f1 - f0) * leaves.get(k)) / L
+      place(k, f, f + span, d + 1, n)
+      f += span
+    }
+    at.f = (pos.get(kids[0]).f + pos.get(kids[kids.length - 1]).f) / 2
   }
-
-  const bounds = { minX: 0, maxX: 0, minY: 0, maxY: 0 }
-  const fit = (x, y) => {
-    bounds.minX = Math.min(bounds.minX, x)
-    bounds.maxX = Math.max(bounds.maxX, x)
-    bounds.minY = Math.min(bounds.minY, y)
-    bounds.maxY = Math.max(bounds.maxY, y)
-  }
-  segs.forEach((s) => fit(s.x2, s.y2))
-  dots.forEach(([x, y]) => fit(x, y))
-  return { segs, leaves, dots, bounds, depth: depthMax }
+  place(root, reserve, end, 0, null)
+  return { pos, depth, reserve, end, unknown }
 }
 
-// The stems from the trunk to a leaf, as indexes into segs, trunk first.
-export function pathTo(layout, leaf) {
-  const out = []
-  for (let s = leaf.seg; s >= 0; s = layout.segs[s].parent) out.unshift(s)
-  return out
+// The newest like in a tree made by `until`, leaving out `notBy`'s (yours: liking your own like
+// isn't the point) and any still being saved. A like only counts if the like it's on is there too.
+export function newestLike(root, until = Infinity, notBy = null) {
+  let best = null
+  const walk = (n) => {
+    for (const c of n.children) {
+      if (c.t > until) continue
+      if (c.did !== notBy && !c.pending && (!best || byTime(best, c) < 0)) best = c
+      walk(c)
+    }
+  }
+  walk(root)
+  return best
+}
+
+// ── The grid ─────────────────────────────────────────────────────────────
+
+// Cell indexes from the middle of a cols × rows grid outwards, so the grid fills from its heart.
+export function centerOut(cols, rows) {
+  const cx = (cols - 1) / 2
+  const cy = (rows - 1) / 2
+  return Array.from({ length: cols * rows }, (_, i) => i).sort((a, b) => {
+    const da = (Math.floor(a / cols) - cy) ** 2 + ((a % cols) - cx) ** 2
+    const db = (Math.floor(b / cols) - cy) ** 2 + ((b % cols) - cx) ** 2
+    return da - db || a - b
+  })
+}
+
+// What fills each cell of the grid at time `until`, replaying `events` (likes made by the people
+// followed, oldest first: { root, t, tower }) up to it. A like on something already on the grid
+// keeps it there. Anything else takes the first empty cell in `order`, or else the cell whose
+// thing has gone longest without a like, holding on longest to towers (likes on likes).
+// The same events and time always give the same grid, which is what lets the page rewind.
+// -> Array of { root, since, last, tower } | null, one per cell
+export function assignCells(events, until, order) {
+  const cells = order.map(() => null)
+  const where = new Map() // root -> cell
+  for (const e of events) {
+    if (e.t > until) break
+    let i = where.get(e.root)
+    if (i === undefined) {
+      i = order.find((j) => !cells[j])
+      if (i === undefined) {
+        i = 0
+        for (let j = 1; j < cells.length; j++) {
+          const a = cells[j]
+          const b = cells[i]
+          if (a.tower - b.tower < 0 || (a.tower === b.tower && a.last < b.last)) i = j
+        }
+        where.delete(cells[i].root)
+      }
+      cells[i] = { root: e.root, since: e.t, last: e.t, tower: false }
+      where.set(e.root, i)
+    }
+    const c = cells[i]
+    c.last = Math.max(c.last, e.t)
+    c.tower = c.tower || !!e.tower
+  }
+  return cells
 }
