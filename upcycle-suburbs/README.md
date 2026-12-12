@@ -4164,6 +4164,66 @@ of it.
   [flyer](https://s3.us-east-1.amazonaws.com/virginia-beach-departments-docs/agriculture/ARP/Agricultural-Reserve-Program-Flyer.pdf) ·
   [FY25 annual report](https://s3.us-east-1.amazonaws.com/virginia-beach-departments-docs/agriculture/ARP/Agricultural-Reserve-Program-FY25-Annual-Report.pdf)
 
+**Who holds it, and what a death does to the holding.** Jason: "These are also unincorporated family enterprises, to
+make it even more complex - estate law and inheritance play a large role". The fetch types how each holding of five
+acres or more is held, from the owner field, and writes the type and no name.
+
+| Share of the open private acres | Virginia Beach | Suffolk |
+|---|---|---|
+| One person's name | 24% | 24% |
+| A couple | 24% | 21% |
+| A name "and others" | 4% | 8% |
+| An estate, heirs or a life estate | none typed | 1% |
+| A trust | 13% | 9% |
+| A family or farm company | 10% | 8% |
+| Another company | 24% | 28% |
+
+- **Two thirds of it is held without a company,** by people and their trusts.
+- **The family is the unit, and it holds under several names.** Grouping by surname (the first word of the owner
+  name on these rolls, hashed), Suffolk's 2,736 owners become 1,698 groups. Half the acres sit with 81 of them, where
+  by name it took 161. Groups that hold under more than one name, 371 of them with a median of three names, hold 46%
+  of the acres. In Virginia Beach 44 such groups hold 28%. Unrelated people who share a surname are joined in this
+  count, so the truth lies between the two: half of Suffolk's open ground is held by somewhere between 81 and 161
+  families.
+- **Waiting is the best trade the law offers.** Land that passes at a death takes a new basis, "the fair market
+  value of the property at the date of the decedent's death" †, so the gain of a lifetime's waiting is never taxed
+  if the land is held to the end. A sale in life is taxed on all of it.
+  [26 U.S.C. § 1014](https://www.govinfo.gov/link/uscode/26/1014?type=usc&year=mostrecent&link-type=html)
+- **The estate tax hardly touches it.** The Internal Revenue Service gives the 2026 exclusion as "$15,000,000" † a
+  person. At assessed values a couple can pass 1,042 acres of Virginia Beach's open ground or 1,651 of Chesapeake's
+  untaxed. A farm can also be valued for the estate at "its value for the use under which it qualifies" †, on the
+  condition that the heirs keep it in that use for ten years.
+  [IRS](https://www.irs.gov/businesses/small-businesses-self-employed/whats-new-estate-and-gift-tax) ·
+  [26 U.S.C. § 2032A](https://www.govinfo.gov/link/uscode/26/2032A?type=usc&year=mostrecent&link-type=html)
+- **What a death does is divide.** Each death adds owners, and in Virginia co-owners "shall be compellable to make
+  partition and may compel partition" †. One heir can take the holding to court, which must first consider allotting
+  it "to any one or more of the parties who will accept it" † at an appraised price before it orders a sale. Land does
+  not divide well. Paper does.
+  [§ 8.01-81](https://law.lis.virginia.gov/vacode/title8.01/chapter3/section8.01-81/) ·
+  [§ 8.01-83](https://law.lis.virginia.gov/vacode/title8.01/chapter3/section8.01-83/)
+- **Two ways of being paid without a taxed sale already exist.** An exchange of land for other real property held for
+  investment is not taxed: "No gain or loss shall be recognized on the exchange of real property" † of like kind. And
+  Virginia gives a credit of "40 percent of the fair market value of the land or interest in land so conveyed" † for a
+  donated conservation interest, which the holder "may transfer" † to another taxpayer, up to $75 million of credits a
+  year across the state.
+  [26 U.S.C. § 1031](https://www.govinfo.gov/link/uscode/26/1031?type=usc&year=mostrecent&link-type=html) ·
+  [§ 58.1-512](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-512/) ·
+  [§ 58.1-513](https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-513/)
+- **For most of this ground the payday is centuries off.** At the pace the three cities permitted one-unit houses in
+  2019 to 2024 (374, 833 and 656 a year), with every house on open ground at the city's mean lot and no streets, using
+  it up would take 169 years in Virginia Beach, 311 in Chesapeake and 767 in Suffolk. A generation of thirty years
+  reaches 18%, 10% and 4% of it: 17,157 acres of the 258,495, about 7%. So what the plan ends is worth a great deal on
+  a small part of this ground and little on the rest.
+- **A yardstick for buying the right.** Price the acres a generation would reach at what Virginia Beach's assessor
+  adds at the edge ($81,173 an acre) and the rest at what its programme paid in fiscal year 2025, and the whole comes
+  to $3.79B, about 8% of the fund. Those are two Virginia Beach prices stretched over three cities, so read it for the
+  order of size only.
+
+Our reading of what an offer to these holders has to beat: holding until the next death, which costs little and
+taxes nothing. An offer in cash loses to that. One that buys the right and leaves the land and the name on it, pays
+in long paper that heirs can divide, or exchanges for other ground untaxed, competes with it, and Virginia Beach has
+closed such bargains since 1997. We are not lawyers or tax advisers, and none of this has been read by one.
+
 Our reading: the model had no column for this ground. The swap pays for homes on ground given back. Nothing in the
 plan pays for the chance of a subdivision or charges for it, and the plan ends that chance on all of this ground at
 once. Its holders belong in the cast, ahead of step 1. Virginia Beach's programme is also a working case of the move
@@ -4171,8 +4231,9 @@ step 1 found for the new city's owners: land rights exchanged for a long bond.
 
 Limits: values are assessed, and may be use values. Chesapeake shares no owner, so its public land is set apart only
 by protected-area outlines from OpenStreetMap, which miss some. Suffolk shares no values, so "open" there means
-agricultural, rural or conservation zoning. Owners are grouped by name, so a family that holds through several names
-or trusts counts as several owners. Nothing here dates a purchase, so we cannot say how long anyone has held. Timber
+agricultural, rural or conservation zoning. How a holding is held is read from the words in the owner field, and
+Virginia Beach's roll types no estates, which more likely means it writes them another way than that it has none.
+Chesapeake shares no owner, so none of the holding types or surname groups cover it. Nothing here dates a purchase, so we cannot say how long anyone has held. Timber
 land counts the same as a farm. Hampton, Newport News, Norfolk and Portsmouth hold little such ground and are left
 out.
 
@@ -4203,8 +4264,9 @@ provisions are quoted, not interpreted by a lawyer.
 **Run:** `python3 scripts/actors.py` from `data/`, after `LAYOUT=five python3 scripts/unsprawl_flows.py`. Permits:
 the Census Bureau's Building Permits Survey county files (`https://www2.census.gov/econ/bps/County/co<year>a.txt`,
 2019 to 2024) in `data/raw/bps/`. Writes `data/output/actors_five.json`. Then `python3 scripts/fetch_parcels_region.py owners`
-(the keys, no names, into `data/raw/parcels_region/owner_keys.csv`), `python3 scripts/owner_positions.py` and
-`python3 scripts/held_ground.py`.
+(the keys, no names, into `data/raw/parcels_region/owner_keys.csv`), `python3 scripts/owner_positions.py`,
+`python3 scripts/fetch_parcels_region.py holdings` (how each holding of five acres or more is held, and a hashed
+surname, no names, into `data/raw/parcels_region/holdings.csv`) and `python3 scripts/held_ground.py`.
 
 ## Data
 

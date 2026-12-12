@@ -20,6 +20,7 @@ largest owners hold, computed here and written without names.
     python3 scripts/fetch_parcels_region.py 740 700    # some, by FIPS
     python3 scripts/fetch_parcels_region.py units      # only Virginia Beach's condominium units (see vb_units)
     python3 scripts/fetch_parcels_region.py owners     # owner_keys.csv: who holds parcels together, without names (see owner_keys)
+    python3 scripts/fetch_parcels_region.py holdings          # how each holding of five acres or more is held (no names)
 """
 import collections
 import csv
@@ -270,8 +271,77 @@ def owner_keys():
     os.replace(path + ".part", path)
 
 
+# How a holding of five acres or more is held, and a salted key for the first word of its owner's name, which these
+# rolls give as the surname. Names are read in memory and never written; the salt is thrown away when the run ends.
+HOLD_CITIES = ("810", "800")                                    # the cities that share an owner and hold open ground
+HOLD_ACRES = 5.0
+ESTATE = re.compile(r"\b(ESTATE|EST OF|EST|HEIRS?|HRS|DEVISEES?)\b")
+LIFE = re.compile(r"\b(LIFE ESTATE|LIFE EST|LIFE TENANT|LF EST|L E)\b")
+ETAL = re.compile(r"\b(ET ?ALS?|ETALS?)\b")
+COUPLE = re.compile(r"\b(ET ?UX|ETUX|ET ?VIR|ETVIR|AND)\b|&")
+TRUSTS = re.compile(r"\b(TRUST|TRUSTEES?|TRS?|TTEE)\b")
+FAMILY_CO = re.compile(r"\b(FAMILY|FARMS?|FARMING)\b")
+FIRST_NAMES = {"JOHN", "JAMES", "WILLIAM", "ROBERT", "CHARLES", "GEORGE", "THOMAS", "MARY", "JOSEPH", "RICHARD", "DAVID",
+               "MICHAEL", "EDWARD", "ELIZABETH", "MARGARET", "HENRY", "FRANK", "PAUL", "DONALD", "LINDA", "PATRICIA"}
+
+
+def how_held(name, kind):
+    n = re.sub(r"[^A-Z0-9& ]", " ", str(name or "").upper())
+    if kind in COMPANY_TYPES:
+        return "family or farm company" if FAMILY_CO.search(n) else "other company"
+    if kind not in ("individual", "trust"):
+        return kind or ""
+    if ESTATE.search(n) and "REAL EST" not in n:
+        return "estate or heirs"
+    if LIFE.search(n):
+        return "life estate"
+    if ETAL.search(n):
+        return "and others"
+    if kind == "trust" or TRUSTS.search(n):
+        return "trust"
+    if COUPLE.search(n):
+        return "couple"
+    return "one name"
+
+
+def holdings():
+    salt = os.urandom(16)
+    key = lambda text: hashlib.sha256(salt + text.encode()).hexdigest()[:14] if text else ""
+    path = os.path.join(RAW, "holdings.csv")
+    acre = 4046.8564224
+    with open(path + ".part", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["fips", "parcelid", "held", "family_key"])
+        for fips in HOLD_CITIES:
+            with open(os.path.join(RAW, f"{fips}.csv")) as g:
+                ids = sorted({r["parcelid"] for r in csv.DictReader(g) if r["parcelid"] and float(r["area_m2"] or 0) >= HOLD_ACRES * acre})
+            got, first, second, words = 0, 0, 0, 0
+            for i in range(0, len(ids), 80):
+                part = ",".join("'" + x.replace("'", "''") + "'" for x in ids[i:i + 80])
+                d = get({"where": f"FIPS='{fips}' AND PARCELID IN ({part})", "outFields": "PARCELID,OWNERNME1,TOTVALUE",
+                         "returnGeometry": "false"})
+                for ft in d.get("features", []):
+                    a = ft["attributes"]
+                    kind = kind_of(a.get("OWNERNME1"), num(a.get("TOTVALUE")) or 0.0)
+                    held = how_held(a.get("OWNERNME1"), kind)
+                    toks = re.sub(r"[^A-Z ]", " ", str(a.get("OWNERNME1") or "").upper()).split()
+                    fam = toks[0] if toks and (kind in ("individual", "trust") or held == "family or farm company") and len(toks[0]) > 1 else ""
+                    if kind in ("individual", "trust") and len(toks) >= 2:
+                        words += 1
+                        first += toks[0] in FIRST_NAMES
+                        second += toks[1] in FIRST_NAMES
+                    w.writerow([fips, a.get("PARCELID") or "", held, key(fips + fam) if fam else ""])
+                    got += 1
+                time.sleep(0.3)
+            print(f"{CITY[fips]}: {got:,} of {len(ids):,} holdings of {HOLD_ACRES:g} acres or more typed | people's names of two words"
+                  f" or more: {words:,}; first word a common given name: {first:,}; second word: {second:,}", flush=True)
+    os.replace(path + ".part", path)
+
+
 def main():
     os.makedirs(RAW, exist_ok=True)
+    if sys.argv[1:] == ["holdings"]:
+        return holdings()
     if sys.argv[1:] == ["units"]:
         return vb_units()
     if sys.argv[1:] == ["owners"]:

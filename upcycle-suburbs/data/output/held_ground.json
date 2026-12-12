@@ -217,6 +217,80 @@
      "acres": 2774.4135269670387
     }
    },
+   "how_it_is_held": {
+    "one name": {
+     "parcels": 144,
+     "acres": 4064.393144505348,
+     "land_value": 76608500.0,
+     "land_value_an_acre": 18848.693341481252,
+     "buildings_value": 33619200.0,
+     "share_of_acres": 0.23884729540253657
+    },
+    "couple": {
+     "parcels": 169,
+     "acres": 4001.0093292110364,
+     "land_value": 69776200.0,
+     "land_value_an_acre": 17439.64941310428,
+     "buildings_value": 33434100.0,
+     "share_of_acres": 0.23512249508989783
+    },
+    "and others": {
+     "parcels": 22,
+     "acres": 710.8417002582908,
+     "land_value": 5625200.0,
+     "land_value_an_acre": 7913.435576382242,
+     "buildings_value": 1642000.0,
+     "share_of_acres": 0.04177317782251513
+    },
+    "trust": {
+     "parcels": 64,
+     "acres": 2231.9391787671443,
+     "land_value": 24270600.0,
+     "land_value_an_acre": 10874.221049968908,
+     "buildings_value": 10479400.0,
+     "share_of_acres": 0.13116168082120175
+    },
+    "family or farm company": {
+     "parcels": 24,
+     "acres": 1710.6075623741901,
+     "land_value": 6355300.0,
+     "land_value_an_acre": 3715.22968785391,
+     "buildings_value": 2692300.0,
+     "share_of_acres": 0.10052521378758653
+    },
+    "other company": {
+     "parcels": 151,
+     "acres": 4103.825998885035,
+     "land_value": 290424200.0,
+     "land_value_an_acre": 70769.1310691304,
+     "buildings_value": 133196600.0,
+     "share_of_acres": 0.24116459844968963
+    }
+   },
+   "by_surname": {
+    "groups": 461,
+    "groups_that_hold_half_the_acres": 49,
+    "share_of_acres_held_by_the_largest": {
+     "10": 0.20048677433720666,
+     "50": 0.5064730561975442,
+     "100": 0.6945292810418566
+    },
+    "groups_with_100_acres_or_more": {
+     "groups": 40,
+     "acres": 7663.539019654052
+    },
+    "groups_with_1000_acres_or_more": {
+     "groups": 0,
+     "acres": 0.0
+    },
+    "groups_holding_under_more_than_one_name": {
+     "groups": 44,
+     "acres": 4711.899635097862,
+     "share_of_acres": 0.2768985292608282,
+     "median_names": 2.0
+    },
+    "note": "People, trusts and estates who share the first word of the owner name (the surname on these rolls), with any family or farm company of that name. Unrelated people who share a surname are joined, so this is the most concentrated the ground could be, as the count by name is the least."
+   },
    "house_lots": {
     "lots": 113965,
     "acres": 30609.2608362265,
@@ -286,6 +360,16 @@
     "their_acres": 3407.923029752804,
     "their_land_value": 2824453300.0,
     "rule": "Open ground with ten or more house lots built since 2000 within 0.5 km of its centre."
+   },
+   "the_wait": {
+    "one_unit_homes_permitted_a_year": 374.3333333333333,
+    "years": "2019 to 2024",
+    "acres_a_house_lot": 0.26858474826680556,
+    "acres_of_lots_a_year": 100.54022410120754,
+    "years_to_use_up_the_open_ground": 169.25267188405792,
+    "share_reached_in_a_generation": 0.1772497867599438,
+    "a_generation_is_years": 30,
+    "note": "Every permitted house counted as built on open ground, at the city's mean house lot and with no streets, so the wait reads short."
    }
   },
   "Chesapeake": {
@@ -422,6 +506,16 @@
     "land_value_an_acre": 483489.88948587,
     "times_open_ground_an_acre": 26.607990404390193,
     "note": "Built parcels between 150 square metres and two acres, people's or family trusts'. The land under a finished lot includes the streets and pipes that serve it, so the multiple is before those costs."
+   },
+   "the_wait": {
+    "one_unit_homes_permitted_a_year": 832.8333333333334,
+    "years": "2019 to 2024",
+    "acres_a_house_lot": 0.31655078157550237,
+    "acres_of_lots_a_year": 263.63404258879757,
+    "years_to_use_up_the_open_ground": 311.4405714382226,
+    "share_reached_in_a_generation": 0.09632656356062076,
+    "a_generation_is_years": 30,
+    "note": "Every permitted house counted as built on open ground, at the city's mean house lot and with no streets, so the wait reads short."
    }
   },
   "Suffolk": {
@@ -584,6 +678,82 @@
     },
     "median_acres_an_owner": 16.840244102256392,
     "note": "Grouped by the salted keys of fetch_parcels_region.py: same owner name, or for companies the same mailing address. A family that holds through several names or trusts counts as several owners."
+   },
+   "how_it_is_held": {
+    "one name": {
+     "parcels": 1066,
+     "acres": 38449.5541375597,
+     "share_of_acres": 0.2412569741818075
+    },
+    "couple": {
+     "parcels": 1274,
+     "acres": 34086.37018513069,
+     "share_of_acres": 0.21387958108134092
+    },
+    "and others": {
+     "parcels": 236,
+     "acres": 13087.953381995429,
+     "share_of_acres": 0.08212214945005793
+    },
+    "estate or heirs": {
+     "parcels": 49,
+     "acres": 1546.9991881469323,
+     "share_of_acres": 0.009706857506299531
+    },
+    "life estate": {
+     "parcels": 17,
+     "acres": 767.9165445056734,
+     "share_of_acres": 0.004818397146785391
+    },
+    "trust": {
+     "parcels": 303,
+     "acres": 14984.254708013037,
+     "share_of_acres": 0.09402075088546573
+    },
+    "family or farm company": {
+     "parcels": 130,
+     "acres": 11971.200048473456,
+     "share_of_acres": 0.0751149282690516
+    },
+    "other company": {
+     "parcels": 489,
+     "acres": 43882.2545363946,
+     "share_of_acres": 0.27534519416922376
+    }
+   },
+   "by_surname": {
+    "groups": 1698,
+    "groups_that_hold_half_the_acres": 81,
+    "share_of_acres_held_by_the_largest": {
+     "10": 0.1732858305741886,
+     "50": 0.4067061157571071,
+     "100": 0.5434550266141458
+    },
+    "groups_with_100_acres_or_more": {
+     "groups": 333,
+     "acres": 126377.15622159254
+    },
+    "groups_with_1000_acres_or_more": {
+     "groups": 27,
+     "acres": 48169.189675475056
+    },
+    "groups_holding_under_more_than_one_name": {
+     "groups": 371,
+     "acres": 73150.4462973853,
+     "share_of_acres": 0.4598196031693139,
+     "median_names": 3.0
+    },
+    "note": "People, trusts and estates who share the first word of the owner name (the surname on these rolls), with any family or farm company of that name. Unrelated people who share a surname are joined, so this is the most concentrated the ground could be, as the count by name is the least."
+   },
+   "the_wait": {
+    "one_unit_homes_permitted_a_year": 656.1666666666666,
+    "years": "2019 to 2024",
+    "acres_a_house_lot": 0.31655078157550237,
+    "acres_of_lots_a_year": 207.71007117712546,
+    "years_to_use_up_the_open_ground": 767.2799980330436,
+    "share_reached_in_a_generation": 0.03909915555847453,
+    "a_generation_is_years": 30,
+    "note": "Every permitted house counted as built on open ground, at the city's mean house lot and with no streets, so the wait reads short; Chesapeake's lot, since Suffolk shares no values."
    }
   }
  },
@@ -603,6 +773,21 @@
   "acres_enrolled_since_1997": 11358.0,
   "the_same_price_on_all_the_open_private_ground": 2568740569.17862,
   "note": "A yardstick, not an estimate: the programme buys rights in Virginia Beach's rural south, where little may be built anyway, and pays over 25 years. Ground nearer the edge would ask more."
+ },
+ "a_generation_of_building": {
+  "acres_reached": 17156.530136013916,
+  "share_of_the_open_private_ground": 0.066370885267512,
+  "years": 30,
+  "virginia_beachs_edge_premium_an_acre": 81172.6321931656,
+  "at_virginia_beachs_two_prices": 3790891694.021281,
+  "note": "The acres a generation's house building would reach, priced at what Virginia Beach's assessor adds at the edge, and the rest at what its programme paid in fiscal year 2025. Two Virginia Beach prices stretched over three cities: a yardstick for the order of size."
+ },
+ "a_couple_can_pass_untaxed": {
+  "basic_exclusion_amount_2026": 15000000.0,
+  "acres_at_assessed_value": {
+   "Virginia Beach": 1041.9530606283586,
+   "Chesapeake": 1650.9956660738699
+  }
  },
  "note": "Open private ground: parcels of five acres or more, not public, where the land is assessed above the buildings (Suffolk: rural zoning, since it shares no values). Assessed values may be use values where the land is in a city's use-value programme, so the land value an acre here can sit below the market's."
 }
