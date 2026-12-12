@@ -4251,9 +4251,10 @@ cities, so read them for the order of size.
   [§ 58.1-3231](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3231/) ·
   [§ 58.1-3233](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3233/)
 - **Where the money can go.** The plan's outlets for capital are building, $3.41B a year on leased ground with no
-  land to finance, and the fund's bonds, whose debt peaks at $68.0B. That is seventeen times what turning open ground
-  into lots pays out in a year. The one untaxed road from land into them is an exchange for other real property, and
-  whether a building on leased ground counts as that is unread.
+  land to finance, and the fund's bonds, whose debt peaks at $68.0B on ground rent at the Aaa price. The building
+  alone is seventeen times what turning open ground into lots pays out in a year in the two cities. The one untaxed
+  road from land into either is an exchange for other real property, and whether a building on leased ground counts
+  as that is unread.
 
 Our reading: the model had no column for this ground, and it still pays nothing there. The plan ends the chance of a
 subdivision on all of it at once. What it puts in front of the holders is a larger place for the same money: building
