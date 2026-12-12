@@ -19,9 +19,11 @@ largest owners hold, computed here and written without names.
     python3 scripts/fetch_parcels_region.py            # all seven
     python3 scripts/fetch_parcels_region.py 740 700    # some, by FIPS
     python3 scripts/fetch_parcels_region.py units      # only Virginia Beach's condominium units (see vb_units)
+    python3 scripts/fetch_parcels_region.py owners     # owner_keys.csv: who holds parcels together, without names (see owner_keys)
 """
 import collections
 import csv
+import hashlib
 import json
 import os
 import re
@@ -226,10 +228,54 @@ def vb_units():
     print(f"Virginia Beach condominium units with values, from the city's sales table: {rows:,}")
 
 
+# Which parcels are held together, without saying by whom. For each parcel in the cities that share an owner field, a
+# one-way key of the owner's name and, for company-type owners, a second of where the owner's mail goes (a company
+# often holds each building through its own LLC, and the LLCs share an office). Both are salted with random bytes made
+# for the run and thrown away when it ends, so a key matches across cities within one run and cannot be turned back
+# into a name or looked up from one. Norfolk and Chesapeake share no mailing address; Chesapeake and Hampton no owner.
+OWNER_CITIES = ("810", "710", "700", "740", "800")
+COMPANY_TYPES = ("entity", "sfr_operator", "bank")
+
+
+def owner_keys():
+    salt = os.urandom(16)
+    key = lambda text: hashlib.sha256(salt + text.encode()).hexdigest()[:14] if text else ""
+    path = os.path.join(RAW, "owner_keys.csv")
+    with open(path + ".part", "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["fips", "parcelid", "owner_key", "mail_key"])
+        for fips in OWNER_CITIES:
+            where = f"FIPS='{fips}'"
+            n = get({"where": where, "returnCountOnly": "true"})["count"]
+            off = 0
+            while off < n:
+                d = get({"where": where, "outFields": "PARCELID,OWNERNME1,MLADDRESS,MLCITY,MLSTATE,TOTVALUE",
+                         "returnGeometry": "false", "orderByFields": "OBJECTID", "resultOffset": off,
+                         "resultRecordCount": PAGE})
+                feats = d.get("features", [])
+                if not feats:
+                    break
+                for ft in feats:
+                    a = ft["attributes"]
+                    name = norm(a.get("OWNERNME1"))
+                    kind = kind_of(a.get("OWNERNME1"), num(a.get("TOTVALUE")) or 0.0)
+                    mail = norm(a.get("MLADDRESS")) + "|" + norm(a.get("MLCITY")) + "|" + norm(a.get("MLSTATE"))
+                    w.writerow([fips, a.get("PARCELID") or "", key(name),
+                                key(mail) if kind in COMPANY_TYPES and norm(a.get("MLADDRESS")) else ""])
+                off += len(feats)
+                time.sleep(0.3)
+            if off != n:
+                raise SystemExit(f"{CITY[fips]}: got {off} of {n}")
+            print(f"{CITY[fips]}: {off:,} parcels keyed", flush=True)
+    os.replace(path + ".part", path)
+
+
 def main():
     os.makedirs(RAW, exist_ok=True)
     if sys.argv[1:] == ["units"]:
         return vb_units()
+    if sys.argv[1:] == ["owners"]:
+        return owner_keys()
     want = sys.argv[1:] or list(CITY)
     cpath = os.path.join(RAW, "concentration.json")
     conc = json.load(open(cpath)) if os.path.exists(cpath) else {}

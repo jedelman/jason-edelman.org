@@ -4025,8 +4025,53 @@ room for owners and rival buyers comes out of the household's discount, and the 
 is to divide. A rival who wins the ground takes the rent the swaps were to be paid from, and the model has no other
 payer for them. The bond that pays today's rent is the one offer that fits on about ground rent.
 
+**Landholders by position** (`data/scripts/owner_positions.py`, `data/output/owner_positions.json`). Jason, on
+matching a short list of named companies against the owner records: "Use these as examples to build the model not as
+ground truth". That matching was done privately and none of it is in this repo. What the examples showed is that
+companies differ by where they sit. One that reuses old buildings holds the new city's ground. A suburban apartment
+owner holds ground the plan gives back. A tract builder holds almost nothing. So position is measured here for every
+owner in the four cities that share both owners and values (Virginia Beach, Norfolk, Newport News, Portsmouth),
+without names: `fetch_parcels_region.py owners` writes a one-way key for each parcel's owner name and, for companies,
+for where the owner's mail goes, salted with random bytes that are thrown away when the run ends. Parcels with the
+same name or the same company mailing address count as one owner (16,914 company names become 13,895 owners).
+
+| | Owners | Land on the new city's ground | Value on ground given back |
+|---|---|---|---|
+| Companies on the new city's ground only | 1,199 | $0.64B | |
+| Companies on both | 816 | $0.58B | $5.08B |
+| Companies on ground given back only | 8,008 | | $16.86B |
+| Companies on neither | 3,872 | | |
+| People and family trusts, new city only | 14,385 | $1.41B | |
+| People and family trusts, both | 1,267 | $0.16B | $0.85B |
+| People and family trusts, given back only | 179,572 | | $72.62B |
+
+- **Companies are mostly on the swap's side.** They hold $21.9B on ground given back and $1.22B of land on the new
+  city's ground. If the plan is believed and there is no swap, at the factors above (5.1 times for new-city land, 0.54
+  for value on ground given back), 1,676 company owners gain $3.69B and 8,347 lose $8.70B.
+- **The largest most of all.** Of the 45 company owners with $100M or more here, 35 hold ground given back (17 of
+  them nothing else on the plan's ground) and 2 hold only the new city's.
+- **816 companies stand on both sides.** They hold 48% of the companies' land on the new city's ground and 23% of
+  their value on ground given back, and what they hold on ground given back is 8.8 times their new-city land. For 477
+  of them the rise covers the fall with no swap; for 686 it does under the model's swap.
+- **Builders who hold lots and not buildings** (five or more parcels, four fifths of them bare) are 101 owners with
+  1,162 parcels worth $0.42B, $0.01B of it on the new city's ground. Their stake in the plan is their trade, not land.
+- **Owners from away.** Where a city shares mailing addresses, 35% of the companies' land on the new city's ground
+  belongs to owners whose mail goes out of state, against 24% of their value on ground given back.
+- **How concentrated.** The ten largest company owners hold 16% of the companies' land on the new city's ground and
+  the hundred largest 54%.
+- **The yeses step 1 takes.** 17,854 owners hold the new city's ground in these four cities. Half its value is held
+  by 930 of them and three quarters by 6,375. The 95% the fund must hold on ground rent at the Aaa price takes
+  13,923.
+- **And the swaps.** 190,451 owners hold ground given back; half its value is held by 29,504 of them.
+
+Limits of this count: people who share a name count as one owner, and a company's separate LLCs count apart where no
+mailing address is shared (all of Norfolk). Condominium and homeowners' associations count as companies. The two
+factors are the rented home's and the new city's, applied to all of a company's value.
+
 **What the path does to the destination (our reading).**
 
+- **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
+  that lets some owners' yes bind the rest, or over a charge high enough that the fund can leave a quarter of them out.
 - **The ground comes first, or its owners come in.** The sums hold only if the new city's ground is bought near
   today's price, and a plan argued in public raises the odds its owners put on it. The ground would have to be secured
   before the plan is believed, or its owners would have to come in as holders of the trust's shares in place of
@@ -4049,7 +4094,8 @@ provisions are quoted, not interpreted by a lawyer.
 
 **Run:** `python3 scripts/actors.py` from `data/`, after `LAYOUT=five python3 scripts/unsprawl_flows.py`. Permits:
 the Census Bureau's Building Permits Survey county files (`https://www2.census.gov/econ/bps/County/co<year>a.txt`,
-2019 to 2024) in `data/raw/bps/`. Writes `data/output/actors_five.json`.
+2019 to 2024) in `data/raw/bps/`. Writes `data/output/actors_five.json`. Then `python3 scripts/fetch_parcels_region.py owners`
+(the keys, no names, into `data/raw/parcels_region/owner_keys.csv`) and `python3 scripts/owner_positions.py`.
 
 ## Data
 

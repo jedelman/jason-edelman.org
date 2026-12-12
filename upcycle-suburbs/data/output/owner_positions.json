@@ -1,0 +1,330 @@
+{
+ "what": "Landholders by where they sit on the plan's ground, without names (2026-12-12).",
+ "cities": [
+  "Virginia Beach",
+  "Norfolk",
+  "Newport News",
+  "Portsmouth"
+ ],
+ "grouping": {
+  "addresses_that_link": 9587,
+  "shared_addresses_that_link_nothing": 0,
+  "company_parcels": 33373,
+  "company_owner_names": 16914,
+  "company_groups": 13895,
+  "note": "Norfolk shares no mailing address: its companies are grouped by name alone."
+ },
+ "factors": {
+  "the_rise_per_dollar_of_new_city_land_if_the_plan_is_believed": 4.1090402656115925,
+  "the_fall_per_dollar_on_ground_given_back_believed_no_swap": 0.45639675191056184,
+  "under_the_models_swap": 0.16171944908369074
+ },
+ "companies_by_position": {
+  "new city only": {
+   "owners": 1199,
+   "parcels": 1817,
+   "land_on_the_new_citys_ground": 636518870.0,
+   "value_on_ground_given_back": 0.0,
+   "of_which_on_homes_ground": 0.0,
+   "value_elsewhere": 453351566.0
+  },
+  "both": {
+   "owners": 816,
+   "parcels": 8438,
+   "land_on_the_new_citys_ground": 581188440.0,
+   "value_on_ground_given_back": 5080096348.0,
+   "of_which_on_homes_ground": 3684837689.0,
+   "value_elsewhere": 3647382930.0
+  },
+  "given back only": {
+   "owners": 8008,
+   "parcels": 16986,
+   "land_on_the_new_citys_ground": 0.0,
+   "value_on_ground_given_back": 16861018992.0,
+   "of_which_on_homes_ground": 13779251484.0,
+   "value_elsewhere": 9000468448.0
+  },
+  "neither": {
+   "owners": 3872,
+   "parcels": 6132,
+   "land_on_the_new_citys_ground": 0.0,
+   "value_on_ground_given_back": 0.0,
+   "of_which_on_homes_ground": 0.0,
+   "value_elsewhere": 12324611015.0
+  }
+ },
+ "companies_on_both": {
+  "owners": 816,
+  "their_land_on_the_new_citys_ground": 581188440.0,
+  "their_value_on_ground_given_back": 5080096348.0,
+  "share_of_company_value_on_ground_given_back": 0.23153318640728682,
+  "share_of_company_land_on_the_new_citys_ground": 0.47728089929919204,
+  "whose_rise_covers_their_fall_with_no_swap": 477,
+  "whose_rise_covers_their_fall_under_the_swap": 686
+ },
+ "companies_net_if_the_plan_is_believed_and_there_is_no_swap": {
+  "gainers": 1676,
+  "their_gain": 3690530657.9207697,
+  "losers": 8347,
+  "their_loss": 8700776063.872194,
+  "share_of_company_value_on_ground_given_back_held_by_gainers": 0.06124503509400903
+ },
+ "companies_by_size": {
+  "$100M or more": {
+   "new city only": {
+    "owners": 2,
+    "parcels": 15,
+    "land_on_the_new_citys_ground": 4262700.0,
+    "value_on_ground_given_back": 0.0,
+    "of_which_on_homes_ground": 0.0,
+    "value_elsewhere": 88675900.0
+   },
+   "both": {
+    "owners": 18,
+    "parcels": 535,
+    "land_on_the_new_citys_ground": 198774070.0,
+    "value_on_ground_given_back": 2218147916.0,
+    "of_which_on_homes_ground": 1357878874.0,
+    "value_elsewhere": 2696063311.0
+   },
+   "given back only": {
+    "owners": 17,
+    "parcels": 608,
+    "land_on_the_new_citys_ground": 0.0,
+    "value_on_ground_given_back": 2928836824.0,
+    "of_which_on_homes_ground": 2550581246.0,
+    "value_elsewhere": 6543848080.0
+   },
+   "neither": {
+    "owners": 8,
+    "parcels": 37,
+    "land_on_the_new_citys_ground": 0.0,
+    "value_on_ground_given_back": 0.0,
+    "of_which_on_homes_ground": 0.0,
+    "value_elsewhere": 1491121830.0
+   },
+   "owners": 45
+  },
+  "$10M to $100M": {
+   "new city only": {
+    "owners": 72,
+    "parcels": 188,
+    "land_on_the_new_citys_ground": 269945140.0,
+    "value_on_ground_given_back": 0.0,
+    "of_which_on_homes_ground": 0.0,
+    "value_elsewhere": 278292300.0
+   },
+   "both": {
+    "owners": 116,
+    "parcels": 3237,
+    "land_on_the_new_citys_ground": 257331250.0,
+    "value_on_ground_given_back": 2040601058.0,
+    "of_which_on_homes_ground": 1578964208.0,
+    "value_elsewhere": 785858250.0
+   },
+   "given back only": {
+    "owners": 329,
+    "parcels": 1783,
+    "land_on_the_new_citys_ground": 0.0,
+    "value_on_ground_given_back": 7045398960.0,
+    "of_which_on_homes_ground": 5530315720.0,
+    "value_elsewhere": 1615981353.0
+   },
+   "neither": {
+    "owners": 252,
+    "parcels": 801,
+    "land_on_the_new_citys_ground": 0.0,
+    "value_on_ground_given_back": 0.0,
+    "of_which_on_homes_ground": 0.0,
+    "value_elsewhere": 6569383434.0
+   },
+   "owners": 769
+  },
+  "$1M to $10M": {
+   "new city only": {
+    "owners": 293,
+    "parcels": 512,
+    "land_on_the_new_citys_ground": 250140420.0,
+    "value_on_ground_given_back": 0.0,
+    "of_which_on_homes_ground": 0.0,
+    "value_elsewhere": 73432076.0
+   },
+   "both": {
+    "owners": 383,
+    "parcels": 3681,
+    "land_on_the_new_citys_ground": 100554390.0,
+    "value_on_ground_given_back": 722514520.0,
+    "of_which_on_homes_ground": 651021743.0,
+    "value_elsewhere": 160405769.0
+   },
+   "given back only": {
+    "owners": 2012,
+    "parcels": 6609,
+    "land_on_the_new_citys_ground": 0.0,
+    "value_on_ground_given_back": 4835545736.0,
+    "of_which_on_homes_ground": 3788085466.0,
+    "value_elsewhere": 741971608.0
+   },
+   "neither": {
+    "owners": 1215,
+    "parcels": 2210,
+    "land_on_the_new_citys_ground": 0.0,
+    "value_on_ground_given_back": 0.0,
+    "of_which_on_homes_ground": 0.0,
+    "value_elsewhere": 3360036061.0
+   },
+   "owners": 3903
+  },
+  "under $1M": {
+   "new city only": {
+    "owners": 832,
+    "parcels": 1102,
+    "land_on_the_new_citys_ground": 112170610.0,
+    "value_on_ground_given_back": 0.0,
+    "of_which_on_homes_ground": 0.0,
+    "value_elsewhere": 12951290.0
+   },
+   "both": {
+    "owners": 299,
+    "parcels": 985,
+    "land_on_the_new_citys_ground": 24528730.0,
+    "value_on_ground_given_back": 98832854.0,
+    "of_which_on_homes_ground": 96972864.0,
+    "value_elsewhere": 5055600.0
+   },
+   "given back only": {
+    "owners": 5650,
+    "parcels": 7986,
+    "land_on_the_new_citys_ground": 0.0,
+    "value_on_ground_given_back": 2051237472.0,
+    "of_which_on_homes_ground": 1910269052.0,
+    "value_elsewhere": 98667407.0
+   },
+   "neither": {
+    "owners": 2397,
+    "parcels": 3084,
+    "land_on_the_new_citys_ground": 0.0,
+    "value_on_ground_given_back": 0.0,
+    "of_which_on_homes_ground": 0.0,
+    "value_elsewhere": 904069690.0
+   },
+   "owners": 9178
+  }
+ },
+ "companies_holding_lots_not_buildings": {
+  "owners": 101,
+  "parcels": 1162,
+  "land_on_the_new_citys_ground": 7192330.0,
+  "value_on_ground_given_back": 108559960.0,
+  "value_elsewhere": 306092020.0,
+  "note": "Five or more parcels, four fifths of them with no building."
+ },
+ "company_concentration": {
+  "of_company_land_on_the_new_citys_ground": {
+   "1": 0.02697060264834905,
+   "10": 0.1623786425327446,
+   "100": 0.5368817733384552,
+   "1000": 0.9446816000472231
+  },
+  "of_company_value_on_ground_given_back": {
+   "1": 0.050593839501688706,
+   "10": 0.14688760876820586,
+   "100": 0.4055915566323257,
+   "1000": 0.7758394703375184
+  }
+ },
+ "company_owners_whose_mail_goes_out_of_state": {
+  "share_of_company_land_on_the_new_citys_ground": 0.34877350164537535,
+  "share_of_company_value_on_ground_given_back": 0.23871147770927986,
+  "note": "Cities that share a mailing address only (not Norfolk)."
+ },
+ "people_by_position": {
+  "new city only": {
+   "owners": 14385,
+   "parcels": 15112,
+   "land_on_the_new_citys_ground": 1406116670.0,
+   "value_on_ground_given_back": 0.0,
+   "of_which_on_homes_ground": 0.0,
+   "value_elsewhere": 75168700.0
+  },
+  "both": {
+   "owners": 1267,
+   "parcels": 5093,
+   "land_on_the_new_citys_ground": 157302530.0,
+   "value_on_ground_given_back": 848264980.0,
+   "of_which_on_homes_ground": 830061459.0,
+   "value_elsewhere": 146082003.0
+  },
+  "given back only": {
+   "owners": 179572,
+   "parcels": 192863,
+   "land_on_the_new_citys_ground": 0.0,
+   "value_on_ground_given_back": 72616684653.0,
+   "of_which_on_homes_ground": 72017827600.0,
+   "value_elsewhere": 1266122520.0
+  },
+  "neither": {
+   "owners": 57832,
+   "parcels": 59910,
+   "land_on_the_new_citys_ground": 0.0,
+   "value_on_ground_given_back": 0.0,
+   "of_which_on_homes_ground": 0.0,
+   "value_elsewhere": 25168788778.0
+  }
+ },
+ "the_yeses_the_new_citys_ground_takes": {
+  "all_owners": {
+   "owners_with_any": 17854,
+   "owners_for_50_percent": 930,
+   "owners_for_75_percent": 6375,
+   "owners_for_90_percent": 11660,
+   "owners_for_95_percent": 13923,
+   "owners_for_99_percent": 16489
+  },
+  "companies": {
+   "owners_with_any": 2015,
+   "owners_for_50_percent": 84,
+   "owners_for_75_percent": 293,
+   "owners_for_90_percent": 698,
+   "owners_for_95_percent": 1051,
+   "owners_for_99_percent": 1639
+  },
+  "individuals_and_family_trusts": {
+   "owners_with_any": 15652,
+   "owners_for_50_percent": 4596,
+   "owners_for_75_percent": 8729,
+   "owners_for_90_percent": 11915,
+   "owners_for_95_percent": 13218,
+   "owners_for_99_percent": 14839
+  },
+  "land_value_counted": 3111499980.0,
+  "note": "The fewest owners who together hold that share of the new city's land value in these four cities. Public bodies count as owners here."
+ },
+ "the_swaps_on_ground_given_back": {
+  "all_owners": {
+   "owners_with_any": 190451,
+   "owners_for_50_percent": 29504,
+   "owners_for_75_percent": 88677,
+   "owners_for_90_percent": 139919,
+   "owners_for_95_percent": 161167,
+   "owners_for_99_percent": 181735
+  },
+  "companies": {
+   "owners_with_any": 8824,
+   "owners_for_50_percent": 177,
+   "owners_for_75_percent": 834,
+   "owners_for_90_percent": 2668,
+   "owners_for_95_percent": 4376,
+   "owners_for_99_percent": 7203
+  },
+  "individuals_and_family_trusts": {
+   "owners_with_any": 180839,
+   "owners_for_50_percent": 51301,
+   "owners_for_75_percent": 102346,
+   "owners_for_90_percent": 142613,
+   "owners_for_95_percent": 158823,
+   "owners_for_99_percent": 174321
+  },
+  "value_counted": 101825857450.0
+ }
+}
