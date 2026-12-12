@@ -330,6 +330,7 @@ def score():
     lp = os.path.join(OUT, "builders_ledger.json")
     PERMITS = json.load(open(lp))["the_work"]["today_a_year"]["by_city"]["Norfolk"]["homes"] if os.path.exists(lp) else None
     cell_of_sq = (np.arange(ny)[:, None] // AGG) * (nx // AGG) + (np.arange(nx)[None, :] // AGG)      # block number of each square
+    STATE = {}                                                     # the last step's ground, for infill_norfolk_city.py
 
     def run(key):
         R = {o["id"]: o for o in json.load(open(os.path.join(RU, f"norfolk_infill{key}.json")))["bg"]}
@@ -466,7 +467,7 @@ def score():
                                              "median_jobs_in_45_minutes": float(np.median(np.repeat(j45[mil > 0], np.maximum(1, (mil[mil > 0] / 10).astype(int)))))},
                         "median_jobs_in_45_minutes": float(j45[order][np.searchsorted(cum, tot / 2)])}
 
-        def finish(S, moved, room, capg, opened, f_out, park_m2=None, parkless=False, until_none=False):
+        def finish(S, moved, room, capg, opened, f_out, park_m2=None, parkless=False, until_none=False, keep=False):
             play_now, n_parks, lost = (pocket_parks(S, moved, room, capg, park_m2, until_none) if park_m2 else (play, 0, 0.0))
             pr = share((res_g + mil_g) * play_now, res_g + mil_g)
             pc = share(capg * play_now, capg)
@@ -476,6 +477,9 @@ def score():
             passing_off = float((S * (res * pr + moved * pc)).sum()) - lost
             inS = res_cell_g(S.astype(float)) > 0
             new_g = capg * res_cell_g(np.divide(moved, room, out=np.zeros(len(I)), where=room > 0))     # newcomers on each square
+            if keep:
+                STATE[key or "today"] = {"in_play": inS, "timed": np.isin(cell_of_sq, I),
+                                         "leave": res_g * res_cell_g(np.where(S, 0.0, f_out)), "new": new_g}
             by_league = collections.Counter()
             for a, b in zip(*np.nonzero(new_g > 0)):
                 by_league[lnames[lgrid[a, b]] if lgrid[a, b] >= 0 else "(no civic league)"] += float(new_g[a, b])
@@ -519,7 +523,8 @@ def score():
         out["plus_public_things"] = finish(S, moved, room, cap_g, opened, fo, PARK_M2)
         out["plus_public_things_with_one_acre_parks"] = finish(S, moved, room, cap_g, opened, fo, ACRE)
         # Aim for 100's park rule: pocket parks until no one is short
-        out["plus_public_things_parks_until_none_are_short"] = finish(S, moved, room, cap_g, opened, fo, PARK_M2, until_none=True)
+        out["plus_public_things_parks_until_none_are_short"] = finish(S, moved, room, cap_g, opened, fo, PARK_M2, until_none=True,
+                                                                      keep=True)
         return out
 
     res = {"what": "Norfolk alone: courtyard buildings on parking and vacant lots, and the car-free test.",
@@ -532,6 +537,10 @@ def score():
                        "below_the_2100_line": float(((res_g + mil_g) * (np.nan_to_num(H["elev"], nan=-9) < U.DRY_M)).sum())},
            "inventory": tables, "todays_buses": run(""), "every_15_minutes": run("15")}
     json.dump(res, open(os.path.join(OUT, "infill_norfolk.json"), "w"), indent=1)
+    np.savez_compressed(os.path.join(OUT, "infill_norfolk_state.npz"), norfolk=nf, residents=res_g.astype(np.float32),
+                        on_base=mil_g.astype(np.float32), lots_m2=grid.astype(np.float32),
+                        **{f"{k}_{a}": (v if v.dtype == bool else v.astype(np.float32))
+                           for k, st in (("todays_buses", STATE["today"]), ("every_15_minutes", STATE["15"])) for a, v in st.items()})
     for key in ("todays_buses", "every_15_minutes"):
         r = res[key]
         print(f"== {key}: {r['cells']} cells, {r['people']:,.0f} people ({r['people_off_the_base']:,.0f} off the base); today {r['today']['pass']:.1%}; "
