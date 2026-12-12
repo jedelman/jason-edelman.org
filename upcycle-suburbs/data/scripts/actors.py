@@ -17,7 +17,9 @@ stayed (output/turnover.json) and the Census's building permits (raw/bps/co<year
   4. the clocks: how fast homes change hands on their own and how fast the region builds, and what the builders' pace
      does to the fund;
   5. the bond buyers: how many times ground rent covers the interest, year by year, against the coverage the region's
-     own utilities promise their bondholders.
+     own utilities promise their bondholders;
+  6. step 1, played: the new city's ground held four ways (bought, for shares, charged, leased to builders), with a
+     developer as the owner's other buyer.
 
 Run from data/:  python3 scripts/actors.py        (after LAYOUT=five python3 scripts/unsprawl_flows.py)
 Writes output/actors_five.json.
@@ -202,9 +204,9 @@ com_t = (CM["land_on_new_city_ground"] + CM["land_on_shops_ground_given_back"] *
 res_t = RENT0 + (RENT1 - RENT0) * ramp0 - com_t
 assert abs(com_t[-1] / PF["ground_rent_a_year"]["of_which_commercial"] - 1) < 1e-6
 swap0 = np.where(tp < T, ((GBV - FARM) * (1 - tp / T) + FARM) / T, 0.0)
-def cover(k, r=AAA):
-    inc = k * res_t + com_t
-    D = np.exp(r * te) * (L0 + np.cumsum((swap0 - inc) * np.exp(-r * tp)) * dtp)
+def cover(k, r=AAA, land=L0, keep=1.0):
+    inc = (k * res_t + com_t) * keep
+    D = np.exp(r * te) * (land + np.cumsum((swap0 - inc) * np.exp(-r * tp)) * dtp)
     hit = np.nonzero(D <= 0)[0]
     n = hit[0] if len(hit) else NP
     cov = inc[:n] / (D[:n] * r)
@@ -255,9 +257,85 @@ for k in ("1.00", "1.05", "1.10", "1.15"):                 # the same path the f
     assert abs(v["at_the_debts_peak"] - pf["rent_over_interest_at_the_peak"]) < 5e-3, (k, v["at_the_debts_peak"], pf["rent_over_interest_at_the_peak"])
     assert abs(v["cleared_in"] - pf["cleared_in"]) < 0.2, k
 
+# ---- 6. step 1, played: four ways to hold the new city's ground ---------------------------------------------------------
+# Jason, 2026-12-12, on who was missing from the cast: "Developers!" A developer is the landowner's other buyer.
+# The plays differ in who pays whom and when, not in the layout. Each is tested the same way: does rent still clear
+# the fund's debt, and is the owner no worse off than today?
+pv = lambda x, r: float((x * np.exp(-r * tp)).sum() * dtp)
+rent_k = lambda k: k * res_t + com_t                      # what the ground brings in if households pay k of ground rent
+TAKE = take                                                # all the market would take, as a multiple of ground rent
+PAYS = {"ground rent": 1.0, "115% of ground rent": PFK["1.15"], "125% of ground rent": 1.25, "all the market would take": TAKE}
+PRICED = {"the Treasury's rate": TRE, "Aaa corporate bonds": AAA}
+BUILD = 240000.0                                           # a home's building cost on the gradient, README "What a floor costs"
+
+def play(r, k):
+    rk, sw = pv(rent_k(k), r), pv(swap0, r)
+    room_k = rk - sw - L0
+    own = pv(rent_k(k), y)                                  # the same rent, to an owner, at the landlord's yield
+    s_max, s_min = 1 - sw / rk, L0 / own
+    up = pv(rent_k(k) - rent_k(k)[0], r)                    # the rent above today's, to the fund
+    d = {
+        "the_ground_brings_in_to_the_fund": rk, "the_swaps_cost_the_fund": sw,
+        "buy": {"the_most_the_fund_can_pay": L0 + room_k, "times_todays": (L0 + room_k) / L0,
+                "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": room_k / (own - L0),
+                "the_least_of_the_ground_the_fund_must_hold_at_todays_price": sw / (rk - L0)},
+        "shares": {"the_most_of_the_rent_the_fund_can_give_up": s_max,
+                   "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": s_min,
+                   "a_deal_exists": bool(s_max >= s_min),
+                   "that_least_share_costs_the_fund": s_min * rk, "times_todays_price": s_min * rk / L0,
+                   "cheaper_than_cash_once_owners_put_the_plans_odds_above": (s_min * rk - L0) / (own - L0),
+                   "the_yield_at_which_owners_would_have_to_value_the_share": solve(lambda x: L0 - s_max * pv(rent_k(k), x))
+                   if s_max > 0 else None},
+        "a_charge_on_the_gain": {"the_rent_above_todays_to_the_fund": up, "the_share_of_it_the_charge_must_take": sw / up,
+                                 "possible": bool(sw / up <= 1)},
+    }
+    return d
+
+today_to_fund = {name: RENT0 / r for name, r in PRICED.items()}
+# A bond that pays the owner what the land nets today: face y / r times today's price, at the fund's rate r.
+def k_for_price(mult, r):                                  # the share of ground rent at which the fund can pay mult times today's
+    return solve(lambda k: pv(rent_k(k) - swap0, r) - mult * L0, 0.5, 3.0)
+income_bond = {name: {"face_times_todays_price": y / r, "households_pay_of_ground_rent_for_the_fund_to_afford_it": k_for_price(y / r, r)}
+               for name, r in PRICED.items()}
+CDA_CAP = 0.0025                                           # Code of Virginia 15.2-5158(A)(3): $.25 per $100 unless every owner asks
+prize = {f"{m:g} times today's": solve(lambda x: m * L0 - pv(rent_ramp, x)) for m in (1, 1.5, 2, 3, believed / L0)}
+s_keep = L0 / believed
+land_home = worth_after / HH1
+step1 = {
+    "what": "The new city's ground, held four ways. A developer or any other buyer is the owner's alternative to the fund.",
+    "todays_rent_on_this_ground_is_worth_to_the_fund": {
+        name: {"value": v, "above_todays_price": v - L0, "the_funds_whole_room": room[name],
+               "so_the_gain_alone_net_of_swaps": room[name] - (v - L0)} for name, v in today_to_fund.items()},
+    "if_households_pay": {pn: {rn: play(r, k) for rn, r in PRICED.items()} for pn, k in PAYS.items()},
+    "what_a_buyer_earns_holding_it_through_the_move": {
+        "real_return_a_year_if_it_pays": prize,
+        "note": "The plan certain, the rent kept, no swaps paid. At the believed value the return is the landlord's own yield."},
+    "shares_and_the_bond_buyers": {
+        "owners_keep_of_the_rent": s_keep,
+        "on_ground_rent_at_the_aaa_price": {"cleared_in": cleared(AAA, land=0.0, rent_scale=1 - s_keep)},      # never
+        "at_125_percent_at_the_aaa_price": cover(1.25, AAA, land=0.0, keep=1 - s_keep),
+        "note": "The fund borrows nothing for land and keeps the rest of the rent."},
+    "lease_to_builders": {
+        "land_under_a_home_after_the_move": land_home, "a_homes_building_cost": BUILD,
+        "land_share_of_a_homes_cost_if_the_builder_had_to_buy_it": land_home / (land_home + BUILD),
+        "land_the_builders_need_not_finance_a_year": land_home * need, "building_a_year": BUILD * need,
+        "note": "Land at ground rent over the landlord's yield, after the move. Building cost is the README's national-average figure."},
+    "land_for_a_bond_that_pays_todays_rent": dict(income_bond, note="The owner's income is unchanged and indexed; the rise goes to the trust."),
+    "at_the_funds_ceiling_a_bond_pays_of_todays_net_rent": {name: (L0 + room[name]) / L0 * r / y for name, r in PRICED.items()},
+    "virginias_special_tax_cap": {"rate_on_assessed_value": CDA_CAP, "as_a_share_of_ground_rent_on_land": CDA_CAP / y,
+                                  "a_year_on_the_new_citys_land_after_the_move": CDA_CAP * worth_after,
+                                  "a_year_with_the_buildings": CDA_CAP * (worth_after + BUILD * HH1)},
+    "public_head_start": {"share_of_land_value_four_cities": new_city["held_today_by_land_value"]["share"]["public"],
+                          "at_that_share_of_all_the_new_citys_ground": new_city["held_today_by_land_value"]["share"]["public"] * L0},
+    "the_gain_the_zoning_decides": worth_after - L0,
+}
+b1 = step1["if_households_pay"]["ground rent"]["Aaa corporate bonds"]["buy"]
+assert abs(b1["the_most_the_fund_can_pay"] - (L0 + room["Aaa corporate bonds"])) < 1e6 * 5          # the same ceiling as block 2
+assert abs(prize[f"{believed / L0:g} times today's"] - y) < 1e-4
+
 out = {"what": __doc__.split("\n")[0], "layout": "five", "yield": y, "term_years": T,
        "cast": cast, "new_city_ground": new_city, "a_rented_home_on_ground_given_back": swap, "clocks": clocks,
-       "bond_buyers": bonds,
+       "bond_buyers": bonds, "step_1_played": step1,
        "checks": {"the_venture_returns": base_r, "cleared_at_the_aaa_price": base_c}}
 json.dump(out, open(os.path.join(DATA, "output", "actors_five.json"), "w"), indent=1)
 
@@ -290,3 +368,25 @@ for k, v in list(bonds["rent_over_interest_at_the_aaa_price_if_households_pay"].
 c = bonds["with_ordinary_fixed_rate_bonds"]
 print(f"ordinary bonds: nominal {c['nominal_rate']:.2%}; cash coverage = ours x {c['cash_coverage_is_ours_times']:.3f}; on ground rent lowest {c['on_ground_rent']['lowest']:.2f}, at the peak {c['on_ground_rent']['at_the_debts_peak']:.2f};"
       f" households would pay {c['households_would_pay_of_ground_rent_for_cash_to_cover_interest_every_year']:.2f} of ground rent; the market takes {c['all_the_market_would_take_is_of_ground_rent']:.3f}")
+print("step 1, played. Today's rent on the ground is worth to the fund:", {k: (B(v["value"]), "room", B(v["the_funds_whole_room"]), "gain alone net of swaps", B(v["so_the_gain_alone_net_of_swaps"])) for k, v in step1["todays_rent_on_this_ground_is_worth_to_the_fund"].items()})
+for pn, by in step1["if_households_pay"].items():
+    for rn, d in by.items():
+        print(f"  {pn} @ {rn}: buy up to {d['buy']['times_todays']:.2f}x (odds {d['buy']['the_odds_an_owner_or_rival_buyer_can_put_on_the_plan']:.1%}); must hold {d['buy']['the_least_of_the_ground_the_fund_must_hold_at_todays_price']:.1%} |"
+              f" shares: fund can give {d['shares']['the_most_of_the_rent_the_fund_can_give_up']:.1%}, owners need {d['shares']['the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield']:.1%}, deal {d['shares']['a_deal_exists']},"
+              f" owners' yield needed {d['shares']['the_yield_at_which_owners_would_have_to_value_the_share'] and round(d['shares']['the_yield_at_which_owners_would_have_to_value_the_share'], 4)} |"
+              f" charge must take {d['a_charge_on_the_gain']['the_share_of_it_the_charge_must_take']:.1%} of the gain")
+for pn, by in step1["if_households_pay"].items():
+    d = by["Aaa corporate bonds"]["shares"]
+    print(f"  {pn} @ Aaa: the least share costs the fund {B(d['that_least_share_costs_the_fund'])} = {d['times_todays_price']:.2f}x today's; cheaper than cash above odds {d['cheaper_than_cash_once_owners_put_the_plans_odds_above']:.1%}")
+print("  a bond that pays today's rent:", {k: (round(v["face_times_todays_price"], 3), round(v["households_pay_of_ground_rent_for_the_fund_to_afford_it"], 4)) for k, v in income_bond.items()},
+      "| at the ceiling a bond pays of today's net rent:", {k: round(v, 3) for k, v in step1["at_the_funds_ceiling_a_bond_pays_of_todays_net_rent"].items()})
+c = step1["virginias_special_tax_cap"]
+print(f"  Virginia's special tax cap: {c['as_a_share_of_ground_rent_on_land']:.1%} of ground rent on land; {B(c['a_year_on_the_new_citys_land_after_the_move'])}/y on land, {B(c['a_year_with_the_buildings'])}/y with buildings; rent moved in {B(RENT1 - RENT0)}/y")
+print("  a buyer holding it through the move earns:", {k: f"{v:.2%}" for k, v in prize.items()})
+print("  shares on ground rent at the Aaa price: cleared", step1["shares_and_the_bond_buyers"]["on_ground_rent_at_the_aaa_price"]["cleared_in"])
+for k in ("at_125_percent_at_the_aaa_price",):
+    v = step1["shares_and_the_bond_buyers"][k]
+    print(f"  shares ({s_keep:.1%} kept by owners), {k}: lowest {v['lowest']:.3f} in {v['in']:.0f}; below 1 from", rnd(v["below_1_from"]), "to", rnd(v["below_1_until"]), "| interest borrowed", B(v["interest_borrowed_because_rent_fell_short"]), "| cleared", rnd(v["cleared_in"]))
+lb = step1["lease_to_builders"]
+print(f"  lease to builders: land under a home ${lb['land_under_a_home_after_the_move']:,.0f} = {lb['land_share_of_a_homes_cost_if_the_builder_had_to_buy_it']:.1%} of land plus building; land builders need not finance {B(lb['land_the_builders_need_not_finance_a_year'])}/y; building {B(lb['building_a_year'])}/y")
+print("  public head start:", f"{step1['public_head_start']['share_of_land_value_four_cities']:.1%}", B(step1["public_head_start"]["at_that_share_of_all_the_new_citys_ground"]), "| the gain the zoning decides", B(step1["the_gain_the_zoning_decides"]))

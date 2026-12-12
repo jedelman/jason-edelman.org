@@ -3954,6 +3954,77 @@ source. Where we could not reach the source we say so.
   any count of how often Washington's or Montgomery County's first-refusal rights on rental buildings are used. Both
   places match the outside buyer's price, by the reader's reading of their rules.
 
+**Step 1, played four ways** (`step_1_played` in the output). Jason, asked who was missing from the cast:
+"Developers!" A developer is the landowner's other buyer, so step 1 is an auction and the fund is one bidder in it.
+Four ways to hold the new city's ground, each put to the same two tests: does rent still clear the fund's debt, and is
+the owner no worse off than today?
+
+*What a rival buyer is bidding for.* Someone who buys this ground at today's price, keeps the rent and pays no swaps
+earns 18.5% a year above inflation if the move happens. At 1.5 times today's price it is 14.4%, at twice 12.1%, at
+three times 9.4%. Only at 5.1 times does it fall to a landlord's ordinary 6.7%.
+
+*The fund's room is thinner than the ceiling showed.* Today's rent on this ground, $289M a year, is worth $7.48B to a
+fund borrowing at the Aaa price, against the $4.30B the ground costs. That $3.18B is more than the fund's whole room
+($2.38B). So at the Aaa price the rent that moves in with the people does not by itself pay for the swaps. It falls
+$0.80B short, and the fund clears only because it also borrows at 3.9% to buy rent that yields 6.7%. At the
+Treasury's rate the gain alone leaves $9.87B.
+
+| Households pay (bonds at the Aaa price) | Buy: the most the fund can pay | Odds a seller or rival can put on the plan | Ground the fund must hold, at today's price | Shares: rent the fund can give up | Share that keeps an owner whole | A charge: part of the gain it must take |
+|---|---|---|---|---|---|---|
+| Ground rent | 1.55 times today's | 13.5% | 95% | 13.7% | 19.6% | 102% |
+| 115% of it | 3.16 times | 45% | 82% | 24.3% | 17.2% | 89% |
+| 125% of it | 4.18 times | 60% | 76% | 29.9% | 15.9% | 83% |
+| All the market would take (136%) | 5.35 times | 75% | 69% | 35.3% | 14.7% | 76% |
+| Ground rent, at the Treasury's rate | 4.41 times | 83% | 75% | 29.8% | 19.6% | 82% |
+
+- **Buy.** On ground rent at the Aaa price the fund has to hold 95% of the ground, bought at today's price, for rent
+  to clear the debt. Individuals and family trusts hold 50% of it and companies 39%, so neither can be left out. At
+  125% the fund still needs three quarters.
+- **Land for a bond that pays today's rent.** Jason, earlier: "the opportunity for investors is to move from landlords
+  to bondholders". A bond with a face of 1.74 times today's price, indexed and at the Aaa rate, pays an owner exactly
+  what the land nets today. The fund can afford that for all of the ground if households pay 101.8% of ground rent.
+  At its ceiling on ground rent alone (1.55 times) the bond pays 89% of today's net rent. The owner's income stays and
+  the rise goes to the trust.
+- **Shares.** Owners put their land in and keep a share of the rent. The same rent is worth 2.2 times as much to the
+  fund as to a landlord ($48.9B at the Aaa price, $22.0B at 6.7%), so a share that leaves owners no worse off costs
+  the fund 2.23 times today's price. On ground rent at the Aaa price there is no deal: the fund can give up 13.7% of
+  the rent and owners need 19.6%. At 115% there is one. What shares buy is a price that does not rise with belief: if
+  land put in comes back when the plan does not go ahead, the least share is the same at any odds. Shares cost the
+  fund less than cash once owners put the plan's odds above about 30% (23% at 125%). They are harder on the bond
+  buyers. With owners keeping 19.6% and households paying 125%, rent is below interest from 2032 to 2045 (lowest 0.92)
+  and the debt clears in 2091. Bought at today's price at the same rate, rent never falls below interest and the debt
+  clears in 2076.
+- **A charge on the gain.** Owners keep the ground and a charge takes part of the rent above today's. To pay for the
+  swaps it would have to take 102% of that gain on ground rent at the Aaa price, so it cannot; 82% at the Treasury's
+  rate; 76% with the market's full take as the base. Virginia has a body of this kind. "The owner or owners of at
+  least 51 percent of the land area or assessed value of land in any tract" may petition for a community development
+  authority († [§ 15.2-5153](https://law.lis.virginia.gov/vacode/title15.2/chapter51/section15.2-5153/)). Its special
+  tax is capped: "Unless requested by every property owner within the proposed district, the rate of the special tax
+  shall not be more than $.25 per $100 of the assessed fair market value" (†
+  [§ 15.2-5158](https://law.lis.virginia.gov/vacode/title15.2/chapter51/section15.2-5158/)). On land that is 3.7% of
+  ground rent: $107M a year on the new city's ground after the move, $370M with the buildings, against $2.60B a year
+  of rent that moves in.
+- **The zoning.** The $38.7B gain exists only where a city allows the new city's height. Under Virginia's conditional
+  zoning an owner may proffer conditions, but "the conditions shall not include a cash contribution to the locality"
+  and "no condition shall be proffered that is not related to the physical development or physical operation of the
+  property" († [§ 15.2-2297](https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2297/)). For new
+  housing a proffer "shall be deemed unreasonable unless" it "addresses an impact that is specifically attributable
+  to a proposed new residential development" (†
+  [§ 15.2-2303.4](https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2303.4/)), with an exception
+  for small-area plans around mass transit that allow a floor area ratio of 3.0. Our reading, not a lawyer's: a city
+  cannot make the height depend on the ground going into the trust. § 15.2-2298 allows more in fast-growing
+  localities, and we have not checked which section each of the seven cities uses.
+- **Lease to builders.** Under a home in the new city the land is worth $98,300 after the move, against about
+  $240,000 of building: 29% of the two. On leased ground the builders finance $3.41B of building a year and not the
+  $1.40B of land under it.
+- **The public's head start** is 8.0% of the ground by value in the four cities with owner types (20% in Norfolk),
+  $0.34B at that share of all of it.
+
+Our reading. Every play opens as households pay more than ground rent, up to the 136% the market would take. So the
+room for owners and rival buyers comes out of the household's discount, and the bond buyers' rate sets how much there
+is to divide. A rival who wins the ground takes the rent the swaps were to be paid from, and the model has no other
+payer for them. The bond that pays today's rent is the one offer that fits on about ground rent.
+
 **What the path does to the destination (our reading).**
 
 - **The ground comes first, or its owners come in.** The sums hold only if the new city's ground is bought near
@@ -3966,7 +4037,9 @@ source. Where we could not reach the source we say so.
   A building programme is part of the plan.
 - **The lender has to be patient.** The first twenty-five years are not coverable from rent in cash.
 
-**Limits.** A first version: it sets out each bargain's range and plays none of them. Owner types cover four cities.
+**Limits.** A first version: it sets out each bargain's range and plays only step 1, and that one without a rule for
+how beliefs form. In the plays the fund's share of the ground brings the same share of the rent, a share of rent is
+for ever, the bond is indexed and never repaid, and the charge's base is the rent above today's. Owner types cover four cities.
 The rented-home value on ground given back is an estimate (the frame's rent over the gross yield, times the share of
 households that move). The believed value assumes owners keep all the rent and discount at the landlord's net yield,
 and the odds are a plain expected value with no risk premium. A slower build stretches the swaps and the rent ramp

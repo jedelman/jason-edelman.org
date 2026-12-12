@@ -343,6 +343,291 @@
    "note": "In real terms the two are the same debt: inflation repays the fixed-rate bond's principal for the borrower. But covenants are tested in cash."
   }
  },
+ "step_1_played": {
+  "what": "The new city's ground, held four ways. A developer or any other buyer is the owner's alternative to the fund.",
+  "todays_rent_on_this_ground_is_worth_to_the_fund": {
+   "the Treasury's rate": {
+    "value": 9074391330.418648,
+    "above_todays_price": 4776641215.982981,
+    "the_funds_whole_room": 14643921348.95598,
+    "so_the_gain_alone_net_of_swaps": 9867280132.973
+   },
+   "Aaa corporate bonds": {
+    "value": 7475655833.911694,
+    "above_todays_price": 3177905719.4760265,
+    "the_funds_whole_room": 2380338782.265051,
+    "so_the_gain_alone_net_of_swaps": -797566937.2109756
+   }
+  },
+  "if_households_pay": {
+   "ground rent": {
+    "the Treasury's rate": {
+     "the_ground_brings_in_to_the_fund": 63480124167.18443,
+     "the_swaps_cost_the_fund": 44538452703.79279,
+     "buy": {
+      "the_most_the_fund_can_pay": 18941671463.39164,
+      "times_todays": 4.407345927295461,
+      "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": 0.8292315740518327,
+      "the_least_of_the_ground_the_fund_must_hold_at_todays_price": 0.752562792835854
+     },
+     "shares": {
+      "the_most_of_the_rent_the_fund_can_give_up": 0.29838743562482495,
+      "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": 0.1957314775400957,
+      "a_deal_exists": true,
+      "that_least_share_costs_the_fund": 12425058497.671747,
+      "times_todays_price": 2.891061175459539,
+      "cheaper_than_cash_once_owners_put_the_plans_odds_above": 0.46021967496540755,
+      "the_yield_at_which_owners_would_have_to_value_the_share": 0.08791485769821286
+     },
+     "a_charge_on_the_gain": {
+      "the_rent_above_todays_to_the_fund": 54398340436.86125,
+      "the_share_of_it_the_charge_must_take": 0.8187465342897257,
+      "possible": true
+     }
+    },
+    "Aaa corporate bonds": {
+     "the_ground_brings_in_to_the_fund": 48906288710.29021,
+     "the_swaps_cost_the_fund": 42228199813.589485,
+     "buy": {
+      "the_most_the_fund_can_pay": 6678088896.700722,
+      "times_todays": 1.5538569527971764,
+      "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": 0.1347898577272131,
+      "the_least_of_the_ground_the_fund_must_hold_at_todays_price": 0.9466393910854041
+     },
+     "shares": {
+      "the_most_of_the_rent_the_fund_can_give_up": 0.1365486744712977,
+      "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": 0.1957314775400957,
+      "a_deal_exists": false,
+      "that_least_share_costs_the_fund": 9572500150.267603,
+      "times_todays_price": 2.2273282288131724,
+      "cheaper_than_cash_once_owners_put_the_plans_odds_above": 0.2986897546574653,
+      "the_yield_at_which_owners_would_have_to_value_the_share": 0.052703358050428556
+     },
+     "a_charge_on_the_gain": {
+      "the_rent_above_todays_to_the_fund": 41424521951.05939,
+      "the_share_of_it_the_charge_must_take": 1.0194010171916914,
+      "possible": false
+     }
+    }
+   },
+   "115% of ground rent": {
+    "the Treasury's rate": {
+     "the_ground_brings_in_to_the_fund": 72438934567.28561,
+     "the_swaps_cost_the_fund": 44538452703.79279,
+     "buy": {
+      "the_most_the_fund_can_pay": 27900481863.49282,
+      "times_todays": 6.491880895954884,
+      "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": 1.1380666664875527,
+      "the_least_of_the_ground_the_fund_must_hold_at_todays_price": 0.6536201720210928
+     },
+     "shares": {
+      "the_most_of_the_rent_the_fund_can_give_up": 0.38515864472823225,
+      "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": 0.1716554551554093,
+      "a_deal_exists": true,
+      "that_least_share_costs_the_fund": 12434538284.120325,
+      "times_todays_price": 2.8932669310749564,
+      "cheaper_than_cash_once_owners_put_the_plans_odds_above": 0.3923362552539406,
+      "the_yield_at_which_owners_would_have_to_value_the_share": 0.11170424541459836
+     },
+     "a_charge_on_the_gain": {
+      "the_rent_above_todays_to_the_fund": 62203236119.38742,
+      "the_share_of_it_the_charge_must_take": 0.7160150416983065,
+      "possible": true
+     }
+    },
+    "Aaa corporate bonds": {
+     "the_ground_brings_in_to_the_fund": 55800362924.86508,
+     "the_swaps_cost_the_fund": 42228199813.589485,
+     "buy": {
+      "the_most_the_fund_can_pay": 13572163111.275597,
+      "times_todays": 3.1579693443991084,
+      "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": 0.4471897742668742,
+      "the_least_of_the_ground_the_fund_must_hold_at_todays_price": 0.8199234467777946
+     },
+     "shares": {
+      "the_most_of_the_rent_the_fund_can_give_up": 0.2432271476361264,
+      "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": 0.1716554551554093,
+      "a_deal_exists": true,
+      "that_least_share_costs_the_fund": 9578436695.704742,
+      "times_todays_price": 2.228709543519488,
+      "cheaper_than_cash_once_owners_put_the_plans_odds_above": 0.25462194114672837,
+      "the_yield_at_which_owners_would_have_to_value_the_share": 0.08392963027055611
+     },
+     "a_charge_on_the_gain": {
+      "the_rent_above_todays_to_the_fund": 47367976658.134445,
+      "the_share_of_it_the_charge_must_take": 0.8914925819686176,
+      "possible": true
+     }
+    }
+   },
+   "125% of ground rent": {
+    "the Treasury's rate": {
+     "the_ground_brings_in_to_the_fund": 78154768922.73082,
+     "the_swaps_cost_the_fund": 44538452703.79279,
+     "buy": {
+      "the_most_the_fund_can_pay": 33616316218.938026,
+      "times_todays": 7.821840573286134,
+      "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": 1.2913274918526572,
+      "the_least_of_the_ground_the_fund_must_hold_at_todays_price": 0.6030361558377783
+     },
+     "shares": {
+      "the_most_of_the_rent_the_fund_can_give_up": 0.43012495183977106,
+      "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": 0.1591643956448185,
+      "a_deal_exists": true,
+      "that_least_share_costs_the_fund": 12439456562.346893,
+      "times_todays_price": 2.894411315484382,
+      "cheaper_than_cash_once_owners_put_the_plans_odds_above": 0.35859903002443455,
+      "the_yield_at_which_owners_would_have_to_value_the_share": 0.12512145190801904
+     },
+     "a_charge_on_the_gain": {
+      "the_rent_above_todays_to_the_fund": 67182858289.12831,
+      "the_share_of_it_the_charge_must_take": 0.6629437007892252,
+      "possible": true
+     }
+    },
+    "Aaa corporate bonds": {
+     "the_ground_brings_in_to_the_fund": 60198869477.05319,
+     "the_swaps_cost_the_fund": 42228199813.589485,
+     "buy": {
+      "the_most_the_fund_can_pay": 17970669663.463707,
+      "times_todays": 4.181413340692428,
+      "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": 0.6022196598775046,
+      "the_least_of_the_ground_the_fund_must_hold_at_todays_price": 0.7554088414520826
+     },
+     "shares": {
+      "the_most_of_the_rent_the_fund_can_give_up": 0.2985217134403799,
+      "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": 0.1591643956448185,
+      "a_deal_exists": true,
+      "that_least_share_costs_the_fund": 9581516678.816483,
+      "times_todays_price": 2.22942619363402,
+      "cheaper_than_cash_once_owners_put_the_plans_odds_above": 0.23272192101062586,
+      "the_yield_at_which_owners_would_have_to_value_the_share": 0.09999362557643385
+     },
+     "a_charge_on_the_gain": {
+      "the_rent_above_todays_to_the_fund": 51159975940.13158,
+      "the_share_of_it_the_charge_must_take": 0.8254147707771748,
+      "possible": true
+     }
+    }
+   },
+   "all the market would take": {
+    "the Treasury's rate": {
+     "the_ground_brings_in_to_the_fund": 84704132253.16756,
+     "the_swaps_cost_the_fund": 44538452703.79279,
+     "buy": {
+      "the_most_the_fund_can_pay": 40165679549.37476,
+      "times_todays": 9.3457456761999,
+      "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": 1.4372682888914707,
+      "the_least_of_the_ground_the_fund_must_hold_at_todays_price": 0.5539168846938898
+     },
+     "shares": {
+      "the_most_of_the_rent_the_fund_can_give_up": 0.47418795849682704,
+      "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": 0.146914672106169,
+      "a_deal_exists": true,
+      "that_least_share_costs_the_fund": 12444279816.011684,
+      "times_todays_price": 2.8955335895897543,
+      "cheaper_than_cash_once_owners_put_the_plans_odds_above": 0.3264406111266118,
+      "the_yield_at_which_owners_would_have_to_value_the_share": 0.13935797431558938
+     },
+     "a_charge_on_the_gain": {
+      "the_rent_above_todays_to_the_fund": 72888649046.84361,
+      "the_share_of_it_the_charge_must_take": 0.6110478556842109,
+      "possible": true
+     }
+    },
+    "Aaa corporate bonds": {
+     "the_ground_brings_in_to_the_fund": 65238801660.207375,
+     "the_swaps_cost_the_fund": 42228199813.589485,
+     "buy": {
+      "the_most_the_fund_can_pay": 23010601846.61789,
+      "times_todays": 5.354104178678938,
+      "the_odds_an_owner_or_rival_buyer_can_put_on_the_plan": 0.7498450234820198,
+      "the_least_of_the_ground_the_fund_must_hold_at_todays_price": 0.692935201189836
+     },
+     "shares": {
+      "the_most_of_the_rent_the_fund_can_give_up": 0.35271343527226806,
+      "the_least_that_leaves_an_owner_no_worse_off_at_the_landlords_yield": 0.146914672106169,
+      "a_deal_exists": true,
+      "that_least_share_costs_the_fund": 9584537154.508759,
+      "times_todays_price": 2.2301289975690675,
+      "cheaper_than_cash_once_owners_put_the_plans_odds_above": 0.21184750507002212,
+      "the_yield_at_which_owners_would_have_to_value_the_share": 0.11635555976347356
+     },
+     "a_charge_on_the_gain": {
+      "the_rent_above_todays_to_the_fund": 55504955080.91007,
+      "the_share_of_it_the_charge_must_take": 0.7608005402766844,
+      "possible": true
+     }
+    }
+   }
+  },
+  "what_a_buyer_earns_holding_it_through_the_move": {
+   "real_return_a_year_if_it_pays": {
+    "1 times today's": 0.1850571486693539,
+    "1.5 times today's": 0.1442896360237953,
+    "2 times today's": 0.12102790865881663,
+    "3 times today's": 0.09423162820202519,
+    "5.10904 times today's": 0.06708148413647241
+   },
+   "note": "The plan certain, the rent kept, no swaps paid. At the believed value the return is the landlord's own yield."
+  },
+  "shares_and_the_bond_buyers": {
+   "owners_keep_of_the_rent": 0.1957314775400957,
+   "on_ground_rent_at_the_aaa_price": {
+    "cleared_in": null
+   },
+   "at_125_percent_at_the_aaa_price": {
+    "at_the_start": 368.45214189497,
+    "lowest": 0.9226308427580838,
+    "in": 2037.67,
+    "below_1_from": 2032.485,
+    "below_1_until": 2045.09,
+    "interest_borrowed_because_rent_fell_short": 980632004.5395598,
+    "the_most_in_one_year": 116730145.56801152,
+    "at_the_debts_peak": 1.1902316743587595,
+    "peak_year": 2051.445,
+    "stays_above_1.15_from": 2050.44,
+    "stays_above_1.2_from": 2051.67,
+    "stays_above_1.4_from": 2058.35,
+    "cleared_in": 2090.81
+   },
+   "note": "The fund borrows nothing for land and keeps the rest of the rent."
+  },
+  "lease_to_builders": {
+   "land_under_a_home_after_the_move": 98300.48333177684,
+   "a_homes_building_cost": 240000.0,
+   "land_share_of_a_homes_cost_if_the_builder_had_to_buy_it": 0.29057151312246854,
+   "land_the_builders_need_not_finance_a_year": 1396144602.2394397,
+   "building_a_year": 3408678097.8130608,
+   "note": "Land at ground rent over the landlord's yield, after the move. Building cost is the README's national-average figure."
+  },
+  "land_for_a_bond_that_pays_todays_rent": {
+   "the Treasury's rate": {
+    "face_times_todays_price": 2.109701775966214,
+    "households_pay_of_ground_rent_for_the_fund_to_afford_it": 0.8317727519336453
+   },
+   "Aaa corporate bonds": {
+    "face_times_todays_price": 1.7380123707523727,
+    "households_pay_of_ground_rent_for_the_fund_to_afford_it": 1.0175215476634079
+   },
+   "note": "The owner's income is unchanged and indexed; the rise goes to the trust."
+  },
+  "at_the_funds_ceiling_a_bond_pays_of_todays_net_rent": {
+   "the Treasury's rate": 2.0890848069163517,
+   "Aaa corporate bonds": 0.8940425160060985
+  },
+  "virginias_special_tax_cap": {
+   "rate_on_assessed_value": 0.0025,
+   "as_a_share_of_ground_rent_on_land": 0.03726810806561661,
+   "a_year_on_the_new_citys_land_after_the_move": 107467873.85324493,
+   "a_year_with_the_buildings": 369849999.05324495
+  },
+  "public_head_start": {
+   "share_of_land_value_four_cities": 0.0800321554236359,
+   "at_that_share_of_all_the_new_citys_ground": 343958205.13046426
+  },
+  "the_gain_the_zoning_decides": 38689399426.862305
+ },
  "checks": {
   "the_venture_returns": 0.04038320100991692,
   "cleared_at_the_aaa_price": 2115.795
