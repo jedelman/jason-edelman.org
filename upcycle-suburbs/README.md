@@ -4600,16 +4600,174 @@ goals. If we can do this just for Norfolk we'll have revolutionized the whole re
 
 Limits: gross and partial. Assessed land is the roll's value for the parcel, by share of its ground. It is not
 what the ground would sell for once four floors are allowed on it. The average rent is for Norfolk's existing homes;
-we have no figure for what new apartments here rent for, and no rent, price or vacancy is modelled. The bond rates
+for what new homes here rent for, see the city's books below; no rent, price or vacancy is modelled. The bond rates
 are prices, not rates anyone has offered. Bus fares, and the taxes that would pay for the buses, are not in a
 household's column.
-The homes left behind are not priced. A trip's bus hours count as Norfolk's by where its stops are, every mode in
+The homes left behind are not priced here; the city's books, below, count them. A trip's bus hours count as Norfolk's by where its stops are, every mode in
 HRT's feed is priced as a bus, and the 15-minute rule is reach.py's (a run every 15 minutes across each pattern's own
 span). The check on the bus arithmetic: it gives the 5,820 weekday hours used above, and 597,067 hours a year against
 the 597,099 used above, which rounded each day's hours first.
 
 Run: `python3 scripts/infill_norfolk_money.py`, from `data/`, after `infill_norfolk.py score` and `LAYOUT=five python3
 scripts/unsprawl_flows.py`.
+
+**Norfolk alone: the city's books, and a renter's first year** (`data/scripts/infill_norfolk_city.py`,
+`data/scripts/infill_norfolk_books.py`; `data/output/infill_norfolk_city.json`, `data/output/infill_norfolk_books.json`).
+Jason, 12-12, on the renter who came out behind: "Renters live year to year so it has to be a clear win for them,
+otherwise this is just gentrification." So the renter's test is year one, not the building's life. And: "Let's look
+at second order effects and how it changes the city's budget and capital allocation - we might be able to capitalize
+or subsidize there. For example, do we need fewer fire stations and police precincts, if so, can we use the old ones
+for something; can we reduce local road expenditures and use that for building; can we reduce stormwater costs and if
+so use that for parks". And: "We can ignore the bases", so the bases are out of every figure here; and "If this is
+just resilient social housing that's great too." Where two figures are given, they are today's buses | every route
+every 15 minutes.
+
+*What the path leaves.* The infill model moves residents. It moves no workplace, shop or school, and it draws no
+demolition. A block is the model's 400 m cell; a block is "left" when it had residents and is not in play at the last
+step, and every resident on it moves. Counted on the City's own layers (streets, pavement, sewers, parcels):
+
+| | All of Norfolk | On blocks left, today's buses | On blocks left, every 15 minutes |
+|---|---|---|---|
+| Residents off the base | 223,560 | 119,487 | 82,148 |
+| Lived-in 100 m squares | 11,666 today | 5,745 after | 7,173 after |
+| Jobs (they stay) | 132,482 | 24,349 (18%) | 14,227 (11%) |
+| Local streets, lane-miles (two a street) | 1,132 | 624 (55%) | 436 (39%) |
+| ...of them on blocks with fewer than ten jobs | | 345 | 251 |
+| Arterials and collectors, miles | 257 | 116 | 75 |
+| The City's gravity sewers, miles | 764 | 405 (53%) | 282 (37%) |
+| Residential parcels | 55,352 | 33,106 | 22,832 |
+| Their assessed value (of it land) | | $13.58B ($4.10B) | $9.89B ($2.92B) |
+| Their taxable value (share of the whole roll) | $23.15B of $28.91B | $13.49B (47%) | $9.78B (34%) |
+| Roofs of homes, acres | 2,689 | 1,647 | 1,187 |
+| Driveways, acres | 914 | 589 | 423 |
+| Local street pavement, acres | 2,118 | 1,054 | 769 |
+| People living below the 2100 line | 28,026 | 17,139 leave it | 14,404 leave it |
+
+*The city's year, line by line*, at the end state:
+
+- **The tax moves. It does not grow.** The earlier section gave the tax on the new buildings gross,
+  $141.1M | $97.0M a year. The homes on blocks left pay $165.9M | $120.3M
+  today: they are 47% | 34% of everything the city taxes. Net, the city is
+  between -$24.8M | -$23.3M a year (the homes left worth nothing) and
+  +$25.3M | +$12.3M (their land keeps its assessed value), against $345.1M of real
+  property tax (FY2026). Owners carry the other side of it: the buildings on the homes left are assessed at
+  $9.48B | $6.96B, and nothing in an infill-only path pays for them. In the regional plan the
+  fund's swap does.
+- **Streets: the state's money, not the city's.** Blocks left hold 624 | 436 lane-miles of local
+  street. The state pays the city $16,907 a lane-mile for them, $10.6M | $7.4M a year, and state
+  aid is 97% of what the city spends running its streets; the city's own money in it is $1.1M.
+  Close a street and the payment goes with it, so there is nothing to move to building. What closing ends is a need
+  the city does not meet: resurfacing those lane-miles at the asphalt's life would take
+  $6.2M to $9.4M | $4.4M to $6.5M a year,
+  and the city spends about $6M a year resurfacing all 2,186 of its lane-miles. And the jobs stay: only
+  345 | 251 of those lane-miles are on blocks with fewer than ten jobs.
+- **Fire: about half the sites, in different places.** The City lists 14 fire stations; Fire-Rescue is
+  $68.6M (FY2026), $4.9M a station. By the rule used above (1.5 road miles), the stations on
+  the map reach 88% of residents. That reach takes 13 well-placed sites for today's
+  city and 7 | 8 after, because the lived-in ground roughly halves. But
+  8 | 7 of the stations on the map stand on blocks left, and without them reach falls to
+  83% | 82%. So the denser city wants fewer stations in different places, and a new
+  one is not cheap: replacing Fire Station 9 is $11.0M in the capital plan. On spending, the
+  density study above found fire budgets follow people, not ground. The saving is somewhere between nothing and
+  $31.6M | $26.4M a year; the top of that range assumes spending follows sites, which the evidence
+  we have says it does not. We have not looked at what the stations left could be used for.
+- **Police: nothing to close.** The City's facility listing shows two precincts, an operations center and a training
+  center. The $96.4M (FY2026) follows people and calls, not ground.
+- **Storm water: no money for parks, a lot of ground for water.** The fund is $25.9M (FY2027), all of it fees:
+  $15.12 a month a home, and the same for each 2,000 square feet at a business. 36% of it is debt service;
+  operations and maintenance are $6.7M and street sweeping $4.3M. Sweeping is the part that
+  follows streets: $0.7M to $1.2M | $0.5M to $0.9M of it is on the local streets left. The
+  pipes and the debt stay. The homes left pay $8.7M | $6.0M of the fees; if the new buildings were billed
+  by their roofs (317 square feet a home) they would pay $1.4M | $0.9M. We have not read how
+  the city bills apartment buildings. The gain is on the ground: the roofs and driveways of the homes left are
+  2,236 | 1,610 acres, 16% | 11% of Norfolk's mapped hard ground, against
+  15.5 | 19.0 acres of pocket parks. Taking them up is not priced, and nothing in the path makes it happen.
+- **The sea.** 17,139 | 14,404 of the 28,026 people living below the 2100 line move to dry
+  ground, as a side effect of moving to where the test passes. For scale, the city has appropriated $184.2M to
+  the floodwall from FY2023 to FY2027, $74.6M of it the state's, and says: "Our ability to pay the required
+  non-federal match is dependent on the state’s support."†
+- **Buses.** Norfolk pays HRT $10.0M for regular bus service (FY2027), 30% of what the bus
+  hours in Norfolk cost to run. Every route every 15 minutes adds $64.5M; at today's share the city's part is
+  $19.6M.
+- **Cars.** If each household that newly passes gave up one car, 49% | 44% of Norfolk's cars go, and the
+  car tax ($63.1M in FY2022, a figure that includes business property) falls by at most
+  $31.2M | $27.9M. The parking fund ($25.1M; 14 garages, 10 lots, over 18,000 spaces) carries
+  $9.5M a year of debt service, which does not fall with the cars.
+- **School buses.** Pupil transportation was $13.2M (FY2022). Residents within a mile's walk of a school on
+  the map go from 91% to 96% | 96%. We don't know who is bused today, so no
+  saving is claimed.
+
+Added up at its worst (the homes left worth nothing, the car tax at its most, the city paying for all the added
+buses, no saving on fire) the general fund is -$56.0M | -$115.7M a year. At its best (the land
+keeps its value, fire spending follows sites, today's share of the buses, no car tax lost) it is
++$56.9M | +$19.0M. There is no dependable surplus to spend.
+
+*Capital.* The building is $11.47B | $7.89B, or $417.1M | $286.8M a year at the pace that
+finishes in 27.5 years. The city's five-year general capital plan is $439.1M, $87.8M a year, and
+every fund in it together is $1.17B. Its bonded debt, revenue bonds included, is $1.45B, and
+the budget says the plan "maintains a tight alignment with these ratios throughout the entire five-year period".† So
+the building is 26 | 18 times the five-year general plan. A tenth of that plan, put into homes, is
+$5,053 | $7,350 a home built, worth $264 to $287 | $384 to $418 a year to the household in
+it. The capital plan can seed. It cannot carry.
+
+*A renter's first year.* A renting household pays $23,718 a year today: $15,710 of rent and
+$8,008 for its 1.24 cars. 25,957 | 17,845 renting households move. In a new home with no car
+(the first two columns are today's buses; with frequent buses each differs by under $150):
+
+| The new home | A year | Against today | Across every renting household that moves |
+|---|---|---|---|
+| At a landlord's return | $27,735 | $4,016 more | $104.2M more | $74.3M more |
+| Held in common, the public's rate, the state housing agency's floor for running it | $19,754 | $3,964 less | $102.9M less | $69.5M less |
+| ...with that agency's vacancy and coverage cushions | $23,175 | $543 less | $14.1M less | $8.2M less |
+| Held in common, Aaa bonds, the same floor | $20,904 | $2,814 less | $73.0M less | $48.9M less |
+| ...with the cushions | $24,598 | $880 more | $22.8M more | $17.4M more |
+| Held in common, the public's rate, running costs at 40% of a new home's market rent | $24,046 | $327 more | $8.5M more | $8.1M more |
+
+The floor is Virginia Housing's, for a tax-credit building: operating expenses of "at least $4,500 per unit excluding
+replacement reserves and assuming the tenant is paying own utilities",† reserves of $250, vacancy of 7% and debt
+coverage of 1.15. We add $2,052 a year for utilities, the gap between Norfolk's median gross and contract
+rent. A second check, from the Census: the median gross rent in Norfolk homes built in 2020 or later is $1,959 a month
+against $1,417 for all homes. That is $23,508 a year, from only 1,076 renting households, so the margin
+is wide. Median to median, a renter who moves to one and gives up 1.24 cars is $1,504 a year ahead. That is
+not like for like: we don't know how big those homes are.
+
+What each thing the city holds is worth to that household, a year: no tax on the building, $2,952; the
+public's rate in place of Aaa's, $1,150; each $10,000 of capital put in, $522 to $568; the ground for
+nothing, $421 to $459 | $490 to $534 (the city, its schools and its housing authority hold 144 | 87 acres of
+the ground used). Taking no tax on the new buildings would cost the city $141.1M | $97.0M a year, on top of the
+tax it loses on the homes left.
+
+Our reading. The city's budget does not shrink with its footprint in any way it can spend: the state pays for the
+streets, fire and police follow people, storm water is fees and pipes, and the tax base moves from one set of
+buildings to another. What decides a renter's first year is how the home is held. At a landlord's return the renter
+is $4,016 a year behind, and no line in the budget covers $104.2M | $74.3M a year. Held in common
+at the public's rate, on the state housing agency's own floor, the renter is $543 to
+$3,964 a year ahead in year one. So the numbers describe what Jason named: resilient social housing, on
+dry ground, with no car. What the city can add cheaply is its lots, its credit and its zoning. Whether
+$543 a year counts as a clear win is his call, not the model's.
+
+Limits. The model moves residents only: what becomes of the homes, streets and pipes on blocks left is not modelled,
+and a street or a main is only spare if every home on it is left. The street classes are our reading of the City's
+layer, which has no key; local streets come to 1,132 lane-miles at two a street, against the 2,186 the city
+keeps in all. Fire stations and schools are OpenStreetMap's, which shows 23 fire stations in Norfolk, the bases'
+included, against the City's 14; the reach rule is a straight-line stand-in for a response time. Budget figures mix
+years (FY2022 from the state auditor, FY2026 and FY2027 from the city's adopted budgets). The state agency's floor
+is a floor for a tax-credit building, not a measured cost for these, and we do not know whether it counts real
+estate tax; the tax on a new home at the full rate would be $3,051 a year. Fares are not in the renter's
+column, and neither are the taxes that would pay for the buses. No rent, price or vacancy is modelled.
+
+Sources: City of Norfolk, [FY2027 Adopted Budget](https://www.norfolk.gov/DocumentCenter/View/113163/FY-2027-Adopted-Budget-Document---Digital)
+(fee schedule, p. 66; debt measures and outstanding debt, pp. 76-78; Hampton Roads Transit, pp. 388-389; Parking
+Facilities Fund, pp. 441-442; Storm Water Management, pp. 446-447; capital plan fund summary, p. 481; floodwall, p. 488;
+Fire Station 9 in the capital plan), read in the document's own text, and the FY2026 Adopted Budget figures already
+in `data/scripts/tax_bill.py`; the City's facility listing on norfolk.gov for the stations and precincts; Virginia
+Housing, [Federal Housing Credit Manual, 1/1/2025](https://s-www.virginiahousing.com/-/media/docs/partners/rental-housing/rental-financing-tax-credits/how-does-it-work/2025-federal-housing-credit-manual.pdf),
+section 6.3; Auditor of Public Accounts, Comparative Report of Local Government Revenues and Expenditures, FY2022
+(`data/raw/flows/apa22.xlsx`); Census Bureau, American Community Survey 2024 1-year, tables B25111, B25036, B25058
+and B25064, Norfolk city. † re-read by us in the source's own text.
+
+Run, from `data/`: `python3 scripts/infill_norfolk.py score`, then `python3 scripts/infill_norfolk_city.py` (about a
+minute), `python3 scripts/infill_norfolk_money.py` and `python3 scripts/infill_norfolk_books.py`.
 
 **What the path does to the destination (our reading).**
 
