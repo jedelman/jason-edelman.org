@@ -4426,6 +4426,90 @@ https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2288.9/. Nor
 https://www.norfolkva.gov/norfolkzoningordinance/ (as built 19 October 2026): § 3.6.6 for HC-G2, Table 5.1.7(D) and
 § 5.1.7.C for parking. Run: `python3 scripts/courtyard_lots.py` from `data/`, after `builders_ledger.py`.
 
+**Norfolk alone: how far small-lot infill goes** (`data/scripts/infill_norfolk.py`, `data/output/infill_norfolk.json`).
+Jason, 12-12: "Let's take a look at just Norfolk - for the car free plan what's our existing inventory and how close can
+we get to 100 just with small lot infill?" So: no fund, no trust, no ground given back and nobody made to move. Only
+courtyard buildings (four floors on half the lot, the model's home) on ground that is paved for parking or vacant
+today, and the people of Norfolk who choose to move into them. The test is the reach test, door to door on foot and by
+bus, run with today's buses and with every route every 15 minutes.
+
+- **Where Norfolk stands.** 240,952 people in the model, 17,392 of them on military land and 28,026
+  below the 2100 line. Today 14 in 100 pass; with every route every 15 minutes, 22. One need at a time, with today's buses:
+  a pharmacy 43%, groceries 52%, work 53%, a park 55%, travel 79%, a library 82%, a clinic 94%, worship 100%. A lot can
+  bring a shop or a park. It cannot bring 25,000 jobs within 45 minutes or an airport or station within the hour:
+  those two both pass for 52% of residents today and 79% with frequent buses.
+- **The inventory.** The city maps 3,898 acres of parking. As in the model, bases, yards, ports and
+  industry keep their land (rule 3), so we leave out federal land and the port (1,119 acres of parking), land zoned military, industrial, airport or open space and
+  industrial classes (639), parks, utilities and cemeteries, and parcels not on the roll. That leaves 1,848
+  paved acres, and 1,524 unpaved acres on parcels the roll classes as vacant land. Less the pieces under a tenth
+  of an acre (345 acres) and the ground below the 2100 line (rule 4: 640 acres, most of it vacant), there are
+  **3,940 lots on 2,387 dry acres**: 1,616 paved and 771 vacant. The median lot is 0.23 acre; 2,127 are under
+  a quarter acre, and 48 of five acres or more hold 578 acres. As courtyard buildings (172 people an acre of
+  lot) they have room for 410,509 people, 1.7 times everyone in Norfolk.
+
+  | Who holds the lot | Lots | Paved acres | Vacant acres | Room for people | In play, today's buses | In play, every 15 minutes |
+  |---|---|---|---|---|---|---|
+  | Shops and offices | 1,438 | 957 | 103 | 182,367 | 118,733 | 147,372 |
+  | The city, its schools and housing authority | 557 | 198 | 347 | 93,754 | 49,208 | 57,833 |
+  | The state, universities, hospitals and nonprofits | 301 | 119 | 149 | 46,135 | 31,089 | 37,127 |
+  | Apartment buildings | 358 | 182 | 0 | 31,302 | 15,368 | 21,151 |
+  | Houses and small buildings | 856 | 22 | 147 | 29,014 | 11,729 | 13,796 |
+  | Religious | 312 | 94 | 25 | 20,475 | 11,270 | 14,532 |
+  | Parking lots and garages | 118 | 43 | 0 | 7,461 | 5,187 | 5,983 |
+
+  "In play" is the room on ground where work and travel already pass (the last step below).
+- **How close to 100.** People in 100 who pass:
+
+  | | Today's buses | Every 15 minutes |
+  |---|---|---|
+  | Norfolk today | 14 | 22 |
+  | Shops and parks only. Nobody moves; the shops today's density would keep open, and pocket parks, come to people | 40 | 58 |
+  | Homes only, on the lots where the test already passes; no new shop or park | 34 | 58 |
+  | Homes and shops: homes on lots wherever work and travel pass, if a park is in reach, and the shops the new density keeps open | 87 | 93 |
+  | Homes, shops and pocket parks, on every lot where work and travel pass | 93 | 93 |
+  | Homes built in that last step | 47,795 | 32,859 |
+
+- **The ceiling is the base.** The 17,392 people on military land do not move (the model's rule 1) and do not pass, so
+  93 in 100 is everyone else: off the base, 99.9% pass with today's buses.
+- **What that takes.** With today's buses, 119,487 people (53% of those off the base) move into 47,795 new homes,
+  about 5,311 buildings of nine, on 695 acres: 29% of the lots. 16 groceries and 13 pharmacies open on ground
+  floors, and 47 pocket parks take 12 acres. Norfolk permitted 1,094 homes a year from 2019 to 2024; at that pace
+  it is 44 years of building. With every route every 15 minutes more of the city is already in play, so fewer
+  move: 82,148 people, 32,859 homes, 478 acres, 30 years.
+- **Shops and parks alone, with nobody moving.** With zoning out of the way, today's density would keep 11 more groceries and
+  4 more pharmacies open where work and travel already pass, and 37 pocket parks (9 acres) put a park within ten
+  minutes. That takes Norfolk from 14 to 40 in 100 with today's buses, and from 22 to 58 with frequent ones (13 groceries,
+  5 pharmacies, 54 parks).
+- **Public and congregational lots go a long way.** The lots in play held by the city, its schools and housing
+  authority, the state, universities, hospitals and nonprofits, and religious organisations have room for 91,566 people
+  with today's buses, against 119,487 who would move, and for 109,492 with frequent buses, against 82,148.
+- **Where the homes go** (today's buses, by civic league): Fox Hall 8,187, Military Circle 6,872, Downtown Norfolk Civic League 6,642, Lamberts Point 5,690, Greenwood and Elmhurst and Norview Heights 5,524, Ghent Neighborhood League 4,150; and
+  48,106 on lots outside any civic league.
+- **The parks are small and they matter.** A pocket park here is a quarter acre of a lot. If only an acre counted, fewer
+  lots could take one and the last step would reach 89 and 86, not 93.
+
+Our reading: room is not what Norfolk is short of. Its dry parking and vacant lots hold the whole city 1.7 times
+over, and the last step uses under a third of them. What decides how many would move is where the buses reach work:
+just over half the city off the base with today's buses (53%), over a third with frequent ones (37%). Permission for
+shops and a few acres of pocket parks take Norfolk from 14 to 40 in 100 with nobody moving, and from 22 to 58 with
+frequent buses. And infill makes the room without settling the rest: every
+home built here is a home left somewhere else in Norfolk, and nothing in this section pays for the move or says what
+becomes of the house left behind. That is what the fund is for.
+
+Limits: this is room, not a forecast. Whether zoning allows four floors on half the lot is not checked lot by lot; in
+Ghent's HC-G2 it does not (25 to 35 feet). Every
+lot is taken as available whoever holds it, a parking lot that is built on is taken to be no longer needed, and the
+roll's "vacant land" may include ground people use. The shop thresholds are what US counties sustain at each density;
+a shop the rule says today's density would keep open and that is not there may be zoning or may be the rule. Jobs do
+not move, the buses are not checked for room, and shops in the places people leave are not closed. Trips are timed
+from 400 m cells. Cells are dropped one way only, so the order matters a little: with frequent buses the last step comes out
+0.15 in 100 below the step before it. The country a
+vacant lot may count as today is not taken away when it is built on.
+
+Run: `python3 scripts/infill_norfolk.py prep`, then `reach/reach.py` on `output/reach_u/norfolk_infill.cfg.json` (twice,
+the second with `FREQ=900`), then `python3 scripts/infill_norfolk.py score`, from `data/`; after `density_viability.py`,
+`reach/unsprawled.py` (for today's timed cells) and `builders_ledger.py` (for Norfolk's permits).
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
