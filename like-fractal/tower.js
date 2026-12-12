@@ -1,4 +1,4 @@
-// Like tower: the parts with no network and no page. TIDs, at-uris, the walk down a tower of
+// Like Fractal: the parts with no network and no page. TIDs, at-uris, the walk down a tower of
 // likes to its root, the ring a tree is drawn as, and which things fill the grid. Tested by tower.test.mjs.
 
 export const LIKE = 'app.bsky.feed.like'

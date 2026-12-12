@@ -1,6 +1,8 @@
-# Like tower
+# Like Fractal
 
-https://jason-edelman.org/like-tower/
+(First published as Like tower at `/like-tower/`, which now forwards here.)
+
+https://jason-edelman.org/like-fractal/
 
 Bluesky, but every post is a like, and the only thing you can do is like a like.
 
@@ -54,7 +56,7 @@ likes and nothing else. The OAuth client and the API agent are the Library's ven
 
 ## Files
 
-- `tower.js`: the pure parts (TIDs, towers, the ring's layout, which things fill the grid). Tests: `node --test like-tower/tower.test.mjs`.
+- `tower.js`: the pure parts (TIDs, towers, the ring's layout, which things fill the grid). Tests: `node --test like-fractal/tower.test.mjs`.
 - `net.js`: everything read from the network.
 - `app.js`: the page.
 

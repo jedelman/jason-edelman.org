@@ -57,7 +57,8 @@ const STATIC = [
   'folded-arms',
   'greenstone',
   'talks',
-  'like-tower',
+  'like-fractal',
+  'like-tower', // the toy's first address: a page that forwards to like-fractal
 ];
 
 // Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, exclude, after }

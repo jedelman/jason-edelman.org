@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Like Fractal</title>
+<meta name="description" content="Bluesky, but every post is a like, and the only thing you can do is like a like.">
+<meta property="og:title" content="Like Fractal">
+<meta property="og:description" content="Bluesky, but every post is a like, and the only thing you can do is like a like.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Charis+SIL:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* A sheet of specimens: twelve things, each pressed inside its ring of likes. In the dark it is a
+   cyanotype, pale lines on Prussian blue. The only full color is the faces hanging on the rings. */
+:root {
+  color-scheme: light dark;
+  --paper:  oklch(94.5% 0.016 88);
+  --sheet:  oklch(97.6% 0.011 92);
+  --ink:    oklch(26% 0.03 58);
+  --ink-2:  oklch(45% 0.03 60);
+  --rule:   oklch(83% 0.022 80);
+  --branch: oklch(31% 0.035 52);
+  --leaf:   oklch(57% 0.075 128);
+  --dot:    oklch(62% 0.07 125);
+  --like:   oklch(54% 0.19 27);
+  --grain:  0.07;
+
+  --display: 'Old Standard TT', 'Iowan Old Style', Georgia, serif;
+  --text:    'Charis SIL', Charter, 'Bitstream Charter', Georgia, serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:  oklch(24% 0.075 259);
+    --sheet:  oklch(28.5% 0.09 258);
+    --ink:    oklch(95% 0.012 245);
+    --ink-2:  oklch(81% 0.04 248);
+    --rule:   oklch(44% 0.08 256);
+    --branch: oklch(94% 0.018 240);
+    --leaf:   oklch(86% 0.05 210);
+    --dot:    oklch(83% 0.05 225);
+    --like:   oklch(79% 0.13 28);
+    --grain:  0.09;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; height: 100%; overscroll-behavior: none; }
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--text);
+  -webkit-font-smoothing: antialiased;
+  --rail: 32px;
+}
+/* Paper has a tooth. */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 10; opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--like); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--like); outline-offset: 2px; }
+button.link {
+  background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-2);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em;
+}
+button.link:hover { color: var(--like); }
+
+/* ── The bar ────────────────────────────────────────────── */
+.bar {
+  display: flex; align-items: baseline; gap: var(--s3);
+  padding: var(--s2) var(--s4); border-bottom: 1px solid var(--rule); min-width: 0;
+}
+h1 { margin: 0; font: italic 400 1.5rem/1.1 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
+.account {
+  margin: 0 0 0 auto; min-width: 0; display: flex; align-items: baseline; gap: var(--s3);
+  font-size: 0.86rem; color: var(--ink-2); white-space: nowrap;
+}
+.account .as { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.account b { color: var(--ink); font-weight: 700; }
+.account button { flex: none; }
+@media (max-width: 26rem) { .account .pre { display: none; } }
+.bar > .link { font-size: 0.86rem; flex: none; }
+
+/* ── The scroll is the clock ────────────────────────────── */
+.scroller {
+  position: relative; overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: none;
+}
+.scroller::-webkit-scrollbar { display: none; }
+.stage {
+  position: sticky; top: 0; height: 100%;
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--rail);
+}
+.field { position: relative; min-width: 0; }
+.grid {
+  position: absolute; inset: 0; display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows, 4), minmax(0, 1fr));
+}
+.ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* A cell: the thing, faded, inside its ring of likes (drawn on the canvas above it). */
+.cell {
+  position: relative; overflow: hidden; margin: 0; padding: 0; border: 0; background: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: pan-y;
+}
+.cell.empty { cursor: default; }
+.cell:focus-visible { outline: 2px solid var(--like); outline-offset: -5px; }
+.card {
+  position: absolute; left: 50%; top: 50%; width: 200px;
+  transform: translate(-50%, -50%) scale(var(--s, 0.3));
+  display: grid; gap: 8px; padding: 12px 14px;
+  background: var(--sheet); border: 1px solid var(--rule);
+  font-size: 15px; line-height: 1.4; text-align: left;
+  opacity: 0.2; transition: opacity 2.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card:empty { display: none; }
+.cell:hover .card { opacity: 0.42; transition-duration: 0.3s; }
+.cell.lit .card { opacity: 1; transition: opacity 0.12s ease-out; }
+.card.enter { animation: enter 0.6s ease-out both; }
+@keyframes enter { from { opacity: 0; } }
+.who { display: flex; align-items: center; gap: 8px; min-width: 0; line-height: 1.2; }
+.who .what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av { width: 26px; height: 26px; border-radius: 50%; flex: none; object-fit: cover; background: var(--rule); }
+.av.blank { display: inline-grid; place-items: center; background: var(--leaf); color: var(--sheet); font: 700 0.75rem/1 var(--text); }
+.h { color: var(--ink-2); }
+.text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pic { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.ext, .other { margin: 0; font-style: italic; color: var(--ink-2); overflow-wrap: anywhere; }
+
+/* ── The rewind bar ─────────────────────────────────────── */
+.rail { position: relative; touch-action: none; cursor: ns-resize; border-left: 1px solid var(--rule); }
+.rail canvas { position: absolute; left: 0; top: 14px; width: 100%; height: calc(100% - 28px); display: block; }
+.rail:focus-visible { outline-offset: -3px; }
+.thumb {
+  position: absolute; left: 0; right: 0; height: 0; pointer-events: none;
+  top: calc(14px + var(--f, 1) * (100% - 28px));
+}
+.thumb::before {
+  content: ""; position: absolute; left: 50%; top: -1.5px; width: 18px; height: 3px;
+  margin-left: -9px; background: var(--ink);
+}
+.when {
+  position: absolute; right: calc(100% + 6px); top: 0; transform: translateY(-50%);
+  padding: 1px 7px; background: var(--paper); border: 1px solid var(--rule);
+  font: italic 400 0.8rem/1.3 var(--display); white-space: nowrap; color: var(--ink);
+}
+.now {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  padding: 0 2px; border: 0; background: var(--paper); cursor: pointer;
+  font: 400 0.62rem/14px var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--like);
+}
+
+/* ── Words over the grid ────────────────────────────────── */
+.status {
+  position: absolute; left: 50%; bottom: var(--s3); transform: translateX(calc(-50% - var(--rail) / 2));
+  width: max-content; max-width: min(88%, 30rem); margin: 0; padding: 3px 12px; pointer-events: none;
+  background: var(--paper); border: 1px solid var(--rule);
+  font: italic 400 0.9rem/1.4 var(--display); color: var(--ink); text-align: center;
+}
+.status:empty { display: none; }
+
+.about {
+  position: absolute; left: var(--s3); right: calc(var(--rail) + var(--s3)); bottom: var(--s3); z-index: 3;
+  max-width: 27rem; max-height: min(calc(100% - 2 * var(--s3)), 30rem); overflow: auto; overscroll-behavior: contain;
+  display: grid; gap: var(--s3); padding: var(--s4) var(--s5) var(--s5);
+  background: var(--sheet); border: 1px solid var(--rule);
+}
+.about[hidden] { display: none; }
+.about h2 { margin: 0; padding-right: var(--s7); font: italic 400 1.35rem/1.15 var(--display); }
+.about p { margin: 0; }
+.about .close { position: absolute; top: var(--s3); right: var(--s4); font-size: 0.86rem; }
+.small { font-size: 0.86rem; color: var(--ink-2); }
+.signin { display: grid; gap: var(--s2); }
+.signin[hidden] { display: none; }
+.signin label { font: 400 0.72rem/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+input {
+  flex: 1 1 100%; min-width: 0; font: inherit; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 0; padding: 0.5rem 0.65rem;
+}
+input::placeholder { color: var(--ink-2); opacity: 0.7; }
+.row button {
+  flex: 1 1 0; padding: 0.5rem 0.9rem; cursor: pointer; border-radius: 0;
+  border: 1px solid var(--ink); background: var(--ink); color: var(--sheet);
+}
+.row button.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+.row button:hover { background: var(--like); border-color: var(--like); color: var(--sheet); }
+.row button.ghost:hover { background: transparent; color: var(--like); border-color: var(--like); }
+
+/* On a phone the panel keeps to the lower half, so the grid above it still shows. */
+@media (max-width: 40rem) {
+  .about { max-height: 46%; padding: var(--s3) var(--s4) var(--s4); gap: var(--s2); }
+  .about h2 { font-size: 1.15rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .cell.lit .card { transition: none; }
+  .card.enter { animation: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>Like Fractal</h1>
+  <p id="account" class="account"></p>
+  <button type="button" id="about-open" class="link" aria-controls="about" aria-expanded="false">About</button>
+</header>
+
+<div id="scroller" class="scroller">
+  <div class="stage">
+    <div id="field" class="field">
+      <main id="grid" class="grid" aria-label="Things the people followed have liked"></main>
+      <canvas id="ink" class="ink" aria-hidden="true"></canvas>
+    </div>
+    <div id="rail" class="rail" role="scrollbar" aria-label="Rewind" aria-controls="scroller" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" tabindex="0">
+      <canvas aria-hidden="true"></canvas>
+      <span class="thumb" aria-hidden="true"><span class="when">Now</span></span>
+      <button type="button" id="now" class="now" hidden>Now</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <section id="about" class="about" aria-labelledby="about-h" hidden>
+      <button type="button" id="about-close" class="link close">Close</button>
+      <h2 id="about-h">Bluesky, but every post is a like, and all you can do is like a like.</h2>
+      <p>Each square is something the people you follow liked. Its likes wrap around it, oldest first, clockwise from the top. A like on a like reaches further out.</p>
+      <p>Tap a square to like its newest like, the one in red. Tap again to take it back. Scroll, or drag the bar at the side, to rewind.</p>
+      <form id="signin" class="signin">
+        <label for="handle">Your Bluesky handle</label>
+        <div class="row">
+          <input id="handle" name="handle" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you.bsky.social" required>
+          <button type="submit" name="go" value="in">Sign in</button><button type="submit" name="go" value="look" class="ghost">Just look</button>
+        </div>
+      </form>
+      <p id="signin-note" class="small" hidden>Sign-in isn’t working right now. You can still look.</p>
+      <p class="small">A like you make here is a real like, saved in your Bluesky account. Bluesky’s own app doesn’t show likes on likes. This page does.</p>
+      <p class="small">After a <a href="https://bsky.app/profile/fubarchitect.com/post/3n4ij2i6mxc2r">post by @fubarchitect.com</a>. Read from <a href="https://github.com/bluesky-social/jetstream">Jetstream</a>, <a href="https://constellation.microcosm.blue/">Constellation</a>, <a href="https://slingshot.microcosm.blue/">Slingshot</a> and Bluesky’s public AppView. Nothing is stored here. <a href="/">jason-edelman.org</a></p>
+    </section>
+  </div>
+  <div id="spacer"></div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// Like tower: Bluesky, but every post is a like, and the only thing you can do is like a like.
+// Like Fractal: Bluesky, but every post is a like, and the only thing you can do is like a like.
 //
 // Twelve things the people you follow have liked sit on a fixed grid. Around each one its likes
 // grow as a phylogeny: clockwise from the top, oldest first, a like on a like further out from the
@@ -1002,8 +1002,9 @@ async function showDemo() {
 
 function renderAccount() {
   const a = $('account')
-  if (state.me) a.innerHTML = `<b>${esc(handleOf(state.me))}</b> <button type="button" class="link" data-do="signout">Sign out</button>`
-  else if (state.viewer) a.innerHTML = `Looking as <b>${esc(handleOf(state.viewer))}</b> <button type="button" class="link" data-do="signin">Sign in</button> <button type="button" class="link" data-do="stop">Stop</button>`
+  // Only the name gives way on a narrow screen; the buttons stay whole.
+  if (state.me) a.innerHTML = `<span class="as"><b>${esc(handleOf(state.me))}</b></span><button type="button" class="link" data-do="signout">Sign out</button>`
+  else if (state.viewer) a.innerHTML = `<span class="as"><span class="pre">Looking as </span><b>${esc(handleOf(state.viewer))}</b></span><button type="button" class="link" data-do="signin">Sign in</button><button type="button" class="link" data-do="stop">Stop</button>`
   else a.innerHTML = `<button type="button" class="link" data-do="signin">Sign in</button>`
   $('signin').hidden = !!state.me
   $('signin-note').hidden = !state.authError

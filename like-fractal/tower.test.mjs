@@ -1,4 +1,4 @@
-// node --test like-tower/tower.test.mjs
+// node --test like-fractal/tower.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { tidMs, parseUri, isLike, walkTower, makeNode, graft, indexTree, height, likesOnLikes, layoutRing, newestLike, centerOut, assignCells, FAN } from './tower.js'
