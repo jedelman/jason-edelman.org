@@ -3818,6 +3818,13 @@ permitted a year from 2019 to 2024, and 8.2 times what they permitted in buildin
 
 The fund holds no building cost. Who builds and finances the new city's buildings is not in the model.
 
+For scale: at the five-floor price in "What a floor costs", above ($238,000 to $243,000 a home, on a national-average
+basis), the move is about $3.4 billion of building a year. The region's largest bank by deposits ("TowneBank had a
+31.73% share of deposits in Hampton Roads and was the only community bank with a share greater than 5%"†,
+[annual report for 2025](https://s201.q4cdn.com/520199522/files/doc_financials/2025/q4/TOWN-2025-12-31-10K-FINAL.pdf)) held $1.41 billion of construction and land development loans and $0.87 billion of
+multi-family loans at 30 September 2026, across Virginia and North Carolina ([quarterly report](https://s201.q4cdn.com/520199522/files/content_files/TOWN-09-30-2026-10Q.pdf)). A year of the
+move's building is 2.4 times that bank's whole construction book.
+
 **Step 3. A rented home on ground given back.** Per dollar of its value today, at the landlord's own yield:
 
 | | Worth to its owner |
@@ -3842,7 +3849,11 @@ paced by new homes ("the order is a queue, not a race", above). Between 79% and 
 with a count moved into their present home in the last 25 years; 23% to 34% of owners moved in since 2020
 (`data/scripts/acs_turnover.py`). What the trust is worth to an owner, a landlord and a renter in Norfolk is in "Whose
 city grows", above (+$33,000, -$74,000 a unit and +$107,000). Of the frame's owners, 194,185 carry a mortgage. We have no balances, so what lenders hold on ground given back is not
-measured.
+measured. The region's largest bank sells most of the mortgages it makes: "Mortgage loans are originated and sold
+principally in the secondary market through purchase commitments from investors."† ([annual report for 2025](https://s201.q4cdn.com/520199522/files/doc_financials/2025/q4/TOWN-2025-12-31-10K-FINAL.pdf))
+It held $2.29 billion of one-to-four-family loans and $0.70 billion of home equity lines at 30 September 2026, in two
+states, against $100.4 billion of owner-occupied homes in the model's frame. Our reading: most of the lenders on
+ground given back are investors outside the region.
 
 **Step 5. The cities.**
 
@@ -3887,6 +3898,9 @@ swaps and the rent has not yet moved in.
   6.09% in cash, and cash coverage is ours times 0.63. On ground rent that is 0.50 at the lowest and 0.68 at the peak.
   For cash to cover the interest every year, households would pay 182% of ground rent. The market itself would take
   136%.
+- **The money is not in the region's banks.** The largest held $22.2 billion of assets at 30 September 2026, $0.59
+  billion of it in municipal securities ([quarterly report](https://s201.q4cdn.com/520199522/files/content_files/TOWN-09-30-2026-10Q.pdf)). The fund's debt at its peak is $68.0 billion, three
+  times that bank's whole balance sheet.
 - **So these are not ordinary revenue bonds** (our reading). During the move the fund needs debt that accrues, or is
   indexed, and a holder willing to wait about twenty years for rent to catch up with interest. The owners taking swaps
   are owed $58.5 billion over the same years.
