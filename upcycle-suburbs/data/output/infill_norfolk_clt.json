@@ -127,6 +127,32 @@
       "against_today": -3453.9399685321187,
       "share_of_renters_who_can_at_30_percent": 0.3644472729689519,
       "share_of_renters_who_can_at_50_percent": 0.6244659834375402
+     },
+     "buy: through the trust, the market's rate, a $40,000 deferred second": {
+      "a_year": 22582.88869355921,
+      "mortgage_payments": 15817.952078539678,
+      "equity_year_one": 1892.2722569814941,
+      "principal_by_year_ten": 26710.746999425523,
+      "down_payment_own": 2000.0,
+      "down_payment_grant": 4000.0,
+      "loan": 194000.0,
+      "net_of_equity_year_one": 20690.616436577715,
+      "against_today": -1135.4324885531532,
+      "share_of_renters_who_can_at_30_percent": 0.29441519474257505,
+      "share_of_renters_who_can_at_50_percent": 0.576462780260491
+     },
+     "buy: through the trust, the market's rate, a $60,000 deferred second": {
+      "a_year": 20755.09348570524,
+      "mortgage_payments": 14236.15687068571,
+      "equity_year_one": 1703.0450312833418,
+      "principal_by_year_ten": 24039.67229948283,
+      "down_payment_own": 1800.0,
+      "down_payment_grant": 3600.0,
+      "loan": 174600.0,
+      "net_of_equity_year_one": 19052.0484544219,
+      "against_today": -2963.2276964071207,
+      "share_of_renters_who_can_at_30_percent": 0.34934938320630227,
+      "share_of_renters_who_can_at_50_percent": 0.6143061020898634
      }
     },
     "soft_capital": {
@@ -254,6 +280,32 @@
       "against_today": -1093.791724586641,
       "share_of_renters_who_can_at_30_percent": 0.29378817054381257,
       "share_of_renters_who_can_at_50_percent": 0.5756006350785613
+     },
+     "buy: through the trust, the market's rate, a $40,000 deferred second": {
+      "a_year": 24943.036937504687,
+      "mortgage_payments": 15817.952078539678,
+      "equity_year_one": 1892.2722569814941,
+      "principal_by_year_ten": 26710.746999425523,
+      "down_payment_own": 2000.0,
+      "down_payment_grant": 4000.0,
+      "loan": 194000.0,
+      "net_of_equity_year_one": 23050.764680523193,
+      "against_today": 1224.7157553923244,
+      "share_of_renters_who_can_at_30_percent": 0.25887621993387644,
+      "share_of_renters_who_can_at_50_percent": 0.527597431901512
+     },
+     "buy: through the trust, the market's rate, a $60,000 deferred second": {
+      "a_year": 23115.24172965072,
+      "mortgage_payments": 14236.15687068571,
+      "equity_year_one": 1703.0450312833418,
+      "principal_by_year_ten": 24039.67229948283,
+      "down_payment_own": 1800.0,
+      "down_payment_grant": 3600.0,
+      "loan": 174600.0,
+      "net_of_equity_year_one": 21412.196698367377,
+      "against_today": -603.0794524616431,
+      "share_of_renters_who_can_at_30_percent": 0.2863990537279061,
+      "share_of_renters_who_can_at_50_percent": 0.5654407537308843
      }
     },
     "soft_capital": {
@@ -302,6 +354,17 @@
    }
   },
   "the_trusts_ground_lease_a_year": 454.93661501952965,
+  "homeward_sized_seconds": {
+   "$40,000": {
+    "every_mover": 1038260809.5386869,
+    "against_the_five_year_general_capital_plan": 2.3643472147061173
+   },
+   "$60,000": {
+    "every_mover": 1557391214.3080304,
+    "against_the_five_year_general_capital_plan": 3.546520822059176
+   }
+  },
+  "renters_at_or_above_homewards_income_floor": 0.7598513572142682,
   "upfront_own_cash_to_buy_the_building": 2400.0,
   "the_grant": 4800.0,
   "against_the_citys_capital": {
@@ -422,6 +485,32 @@
       "against_today": -3379.5554131013923,
       "share_of_renters_who_can_at_30_percent": 0.3621586613288282,
       "share_of_renters_who_can_at_50_percent": 0.6229258991555572
+     },
+     "buy: through the trust, the market's rate, a $40,000 deferred second": {
+      "a_year": 22657.273248989935,
+      "mortgage_payments": 15817.952078539678,
+      "equity_year_one": 1892.2722569814941,
+      "principal_by_year_ten": 26710.746999425523,
+      "down_payment_own": 2000.0,
+      "down_payment_grant": 4000.0,
+      "loan": 194000.0,
+      "net_of_equity_year_one": 20765.00099200844,
+      "against_today": -1061.047933122427,
+      "share_of_renters_who_can_at_30_percent": 0.293295116438854,
+      "share_of_renters_who_can_at_50_percent": 0.5749226959785081
+     },
+     "buy: through the trust, the market's rate, a $60,000 deferred second": {
+      "a_year": 20829.478041135968,
+      "mortgage_payments": 14236.15687068571,
+      "equity_year_one": 1703.0450312833418,
+      "principal_by_year_ten": 24039.67229948283,
+      "down_payment_own": 1800.0,
+      "down_payment_grant": 3600.0,
+      "loan": 174600.0,
+      "net_of_equity_year_one": 19126.433009852626,
+      "against_today": -2888.8431409763944,
+      "share_of_renters_who_can_at_30_percent": 0.3470607715661786,
+      "share_of_renters_who_can_at_50_percent": 0.6127660178078803
      }
     },
     "soft_capital": {
@@ -549,6 +638,32 @@
       "against_today": -1003.1828236792608,
       "share_of_renters_who_can_at_30_percent": 0.2924237869907658,
       "share_of_renters_who_can_at_50_percent": 0.5737246361794999
+     },
+     "buy: through the trust, the market's rate, a $40,000 deferred second": {
+      "a_year": 25033.645838412067,
+      "mortgage_payments": 15817.952078539678,
+      "equity_year_one": 1892.2722569814941,
+      "principal_by_year_ten": 26710.746999425523,
+      "down_payment_own": 2000.0,
+      "down_payment_grant": 4000.0,
+      "loan": 194000.0,
+      "net_of_equity_year_one": 23141.373581430573,
+      "against_today": 1315.3246562997047,
+      "share_of_renters_who_can_at_30_percent": 0.25751183638082975,
+      "share_of_renters_who_can_at_50_percent": 0.5257969335200124
+     },
+     "buy: through the trust, the market's rate, a $60,000 deferred second": {
+      "a_year": 23205.8506305581,
+      "mortgage_payments": 14236.15687068571,
+      "equity_year_one": 1703.0450312833418,
+      "principal_by_year_ten": 24039.67229948283,
+      "down_payment_own": 1800.0,
+      "down_payment_grant": 3600.0,
+      "loan": 174600.0,
+      "net_of_equity_year_one": 21502.805599274758,
+      "against_today": -512.4705515542628,
+      "share_of_renters_who_can_at_30_percent": 0.28503467017485934,
+      "share_of_renters_who_can_at_50_percent": 0.5635647548318229
      }
     },
     "soft_capital": {
@@ -597,6 +712,17 @@
    }
   },
   "the_trusts_ground_lease_a_year": 529.3211704502589,
+  "homeward_sized_seconds": {
+   "$40,000": {
+    "every_mover": 713811555.3663784,
+    "against_the_five_year_general_capital_plan": 1.6255052172347766
+   },
+   "$60,000": {
+    "every_mover": 1070717333.0495677,
+    "against_the_five_year_general_capital_plan": 2.438257825852165
+   }
+  },
+  "renters_at_or_above_homewards_income_floor": 0.7598513572142682,
   "upfront_own_cash_to_buy_the_building": 2400.0,
   "the_grant": 4800.0,
   "against_the_citys_capital": {

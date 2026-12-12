@@ -1,0 +1,778 @@
+{
+ "what": "Norfolk alone, if the money works: who lives where, their walk, and the streets with no parked cars.",
+ "kinds_in_the_ladder": 52,
+ "layouts": {
+  "today": {
+   "residents_off_the_base": 223560.1593774942,
+   "squares_lived_on": 9658,
+   "square_miles_lived_on": 37.28974806060878,
+   "people_a_square_mile_where_they_live": 5990.869121171946,
+   "people_within_a_15_minute_walk": {
+    "p10": 3093.7278493336644,
+    "p25": 4477.264519002289,
+    "p50": 5819.949979856609,
+    "p75": 7478.207847468479,
+    "p90": 8527.702162496365
+   },
+   "kinds_of_place_a_walk_keeps_open": {
+    "p10": 5.0,
+    "p25": 10.0,
+    "p50": 12.0,
+    "p75": 14.0,
+    "p90": 17.0
+   },
+   "share_with_each_kind": {
+    "Fast food": 0.9970917216140153,
+    "Full-service restaurant": 0.9961810721440686,
+    "Congregation": 0.9915442282734389,
+    "Physician's office": 0.980839323737174,
+    "Dentist": 0.9383260218877726,
+    "Beauty salon": 0.8546910192175589,
+    "Gas station": 0.8546910192175589,
+    "Cafe or snack bar": 0.804804110963666,
+    "General auto repair": 0.804804110963666,
+    "Child care": 0.7906939514448773,
+    "Bank branch": 0.7272785324195036,
+    "Supermarket": 0.5355043560099166,
+    "Physical, occupational or speech therapist": 0.37054139380563406,
+    "Gym": 0.3260838605726707,
+    "Independent artist, writer or performer": 0.16365648152965537,
+    "Pharmacy": 0.12229966257806361,
+    "Liquor store": 0.10060757581021124,
+    "Convenience store": 0.08985698895677931,
+    "Bar": 0.038736968797617725,
+    "Other personal care (incl. massage)": 0.027412387155459662,
+    "Clothing store": 0.0010645030048973244,
+    "Parking lot or garage": 6.77772798835806e-05,
+    "Private school": 0.0,
+    "Auto parts store": 0.0,
+    "Jewelry store": 0.0,
+    "Dollar store": 0.0,
+    "Dry cleaner": 0.0,
+    "Arts school": 0.0,
+    "Furniture store": 0.0,
+    "Gift shop": 0.0,
+    "Bakery": 0.0,
+    "Laundromat": 0.0,
+    "Vet": 0.0,
+    "Electronics store": 0.0,
+    "Florist": 0.0,
+    "Food truck": 0.0,
+    "Barber": 0.0,
+    "Car wash": 0.0,
+    "Used car dealer": 0.0,
+    "Hardware store": 0.0,
+    "Theater company": 0.0,
+    "Self storage": 0.0,
+    "Musical group or artist": 0.0,
+    "Sporting goods": 0.0,
+    "Bookstore": 0.0,
+    "Museum": 0.0,
+    "Pet store": 0.0,
+    "Tire dealer": 0.0,
+    "New car dealer": 0.0,
+    "Home center": 0.0,
+    "Movie theater": 0.0,
+    "Warehouse club or supercenter": 0.0
+   }
+  },
+  "todays_buses": {
+   "residents_off_the_base": 222370.46706826918,
+   "squares_lived_on": 4419,
+   "square_miles_lived_on": 17.061855112842228,
+   "people_a_square_mile_where_they_live": 13029.57856997815,
+   "people_within_a_15_minute_walk": {
+    "p10": 4994.8331274120155,
+    "p25": 8434.819421105087,
+    "p50": 15819.909053400273,
+    "p75": 18806.045365125286,
+    "p90": 21525.95692835003
+   },
+   "kinds_of_place_a_walk_keeps_open": {
+    "p10": 11.0,
+    "p25": 16.0,
+    "p50": 27.0,
+    "p75": 32.0,
+    "p90": 34.0
+   },
+   "share_with_each_kind": {
+    "Fast food": 0.993411177391745,
+    "Full-service restaurant": 0.9925355335341143,
+    "Congregation": 0.9911980550557853,
+    "Physician's office": 0.9891882668834715,
+    "Dentist": 0.9792440906297895,
+    "Beauty salon": 0.9616281974473883,
+    "Gas station": 0.9616281974473883,
+    "Cafe or snack bar": 0.9411780365234202,
+    "General auto repair": 0.9411780365234202,
+    "Child care": 0.9380901168678878,
+    "Bank branch": 0.9169258319259227,
+    "Supermarket": 0.8765399067033993,
+    "Physical, occupational or speech therapist": 0.8417551451130559,
+    "Gym": 0.8310929291902268,
+    "Independent artist, writer or performer": 0.7583673104497534,
+    "Pharmacy": 0.7525825753235332,
+    "Liquor store": 0.7451775430519401,
+    "Convenience store": 0.7437899887602284,
+    "Bar": 0.733449471520569,
+    "Other personal care (incl. massage)": 0.730210749874931,
+    "Clothing store": 0.7036150002955887,
+    "Parking lot or garage": 0.6954645372517249,
+    "Private school": 0.6789775534531877,
+    "Auto parts store": 0.6547449918236148,
+    "Jewelry store": 0.6547449918236148,
+    "Dollar store": 0.6311304879896599,
+    "Dry cleaner": 0.5924592676938156,
+    "Arts school": 0.47515819052155217,
+    "Furniture store": 0.47515819052155217,
+    "Gift shop": 0.43781757058576276,
+    "Bakery": 0.4193098001297564,
+    "Laundromat": 0.3282469063538933,
+    "Vet": 0.1957859572015563,
+    "Electronics store": 0.16337730878154302,
+    "Florist": 0.050288259920508505,
+    "Food truck": 0.017084510649967348,
+    "Barber": 0.0,
+    "Car wash": 0.0,
+    "Used car dealer": 0.0,
+    "Hardware store": 0.0,
+    "Theater company": 0.0,
+    "Self storage": 0.0,
+    "Musical group or artist": 0.0,
+    "Sporting goods": 0.0,
+    "Bookstore": 0.0,
+    "Museum": 0.0,
+    "Pet store": 0.0,
+    "Tire dealer": 0.0,
+    "New car dealer": 0.0,
+    "Home center": 0.0,
+    "Movie theater": 0.0,
+    "Warehouse club or supercenter": 0.0
+   },
+   "kinds_the_median_resident_gains": [
+    "Physical, occupational or speech therapist",
+    "Gym",
+    "Independent artist, writer or performer",
+    "Pharmacy",
+    "Liquor store",
+    "Convenience store",
+    "Bar",
+    "Other personal care (incl. massage)",
+    "Clothing store",
+    "Parking lot or garage",
+    "Private school",
+    "Auto parts store",
+    "Jewelry store",
+    "Dollar store",
+    "Dry cleaner"
+   ],
+   "kinds_still_out_of_reach_for_the_median_resident": [
+    "Arts school",
+    "Furniture store",
+    "Gift shop",
+    "Bakery",
+    "Laundromat",
+    "Vet",
+    "Electronics store",
+    "Florist",
+    "Food truck",
+    "Barber",
+    "Car wash",
+    "Used car dealer",
+    "Hardware store",
+    "Theater company",
+    "Self storage",
+    "Musical group or artist",
+    "Sporting goods",
+    "Bookstore",
+    "Museum",
+    "Pet store",
+    "Tire dealer",
+    "New car dealer",
+    "Home center",
+    "Movie theater",
+    "Warehouse club or supercenter"
+   ],
+   "arrive_by_civic_league_top_15": {
+    "(no civic league)": 60253.46654868126,
+    "Downtown Norfolk Civic League": 5735.599290847778,
+    "Lamberts Point": 5306.074664592743,
+    "Fox Hall": 4829.643158912659,
+    "Greenwood and Elmhurst and Norview Heights": 4385.5799770355225,
+    "Military Circle": 3395.9761352539062,
+    "Ghent Neighborhood League": 3321.267226457596,
+    "Hollywood Homes and Maple Hall": 2907.8912649154663,
+    "Tidewater Gardens": 2471.688003540039,
+    "Park Place": 2460.0024342536926,
+    "ODU Village": 2281.6976861953735,
+    "Attucks and Barberton and Church": 2143.704336166382,
+    "Brambleton": 1930.6839122772217,
+    "Janaf": 1449.8194017410278,
+    "Glenrock": 1392.8065547943115
+   },
+   "leave_by_civic_league_top_15": {
+    "(no civic league)": {
+     "leave": 14010.4024814746,
+     "of_residents_today": 34836.40132677753
+    },
+    "Bayview": {
+     "leave": 9674.70252558589,
+     "of_residents_today": 9674.70252558589
+    },
+    "East Ocean View": {
+     "leave": 8122.436647975817,
+     "of_residents_today": 8122.436647975817
+    },
+    "Northside": {
+     "leave": 7162.5172641299705,
+     "of_residents_today": 7162.5172641299705
+    },
+    "Larchmont and Edgewater": {
+     "leave": 6238.6273054257035,
+     "of_residents_today": 6825.346539773047
+    },
+    "Estabrook and Coleman Place": {
+     "leave": 5666.342903286219,
+     "of_residents_today": 6850.564186245203
+    },
+    "Ocean View": {
+     "leave": 3854.2495169341564,
+     "of_residents_today": 3854.2495169341564
+    },
+    "Roosevelt Area": {
+     "leave": 3673.5852227211,
+     "of_residents_today": 3673.5852227211
+    },
+    "Wards Corner": {
+     "leave": 3431.8537039756775,
+     "of_residents_today": 3431.8537039756775
+    },
+    "Crossroads": {
+     "leave": 3372.644828438759,
+     "of_residents_today": 3755.1001826301217
+    },
+    "Lake Whitehurst West": {
+     "leave": 3080.509726971388,
+     "of_residents_today": 4124.4138540923595
+    },
+    "Willoughby": {
+     "leave": 3011.1581941843033,
+     "of_residents_today": 3011.1581941843033
+    },
+    "Oakdale Farms and Denby Park": {
+     "leave": 2494.7603149414062,
+     "of_residents_today": 2675.15722951293
+    },
+    "Beacon Light Berkley": {
+     "leave": 2255.93089312315,
+     "of_residents_today": 3052.7763774245977
+    },
+    "Meadowbrook": {
+     "leave": 2106.3223028071225,
+     "of_residents_today": 2106.3223028071225
+    }
+   },
+   "civic_leagues_emptied": [
+    "Algonquin Park and North Shore Point",
+    "Bayview",
+    "Belvedere",
+    "Camellia Gardens",
+    "Camellia Shores and Camellia Acres",
+    "Campostella",
+    "Cottage Line",
+    "Cromwell Farms and Ellsworth",
+    "Diggs Town",
+    "East Lynne and Saratoga",
+    "East Ocean View",
+    "Elizabeth Park",
+    "Glengariff",
+    "Glenwood Park",
+    "Lochhaven",
+    "Meadowbrook",
+    "Monticello Village",
+    "North Camelia Acres",
+    "Northside",
+    "Ocean View",
+    "Pinewell",
+    "Riverfront",
+    "Riverpoint",
+    "Roosevelt Area",
+    "Suburban Acres",
+    "Talbot Park",
+    "Titustown",
+    "Wards Corner",
+    "Willoughby",
+    "Woodbine"
+   ],
+   "from_the_model": {
+    "pass_off_the_base": 0.9996762473099904,
+    "moved": {
+     "people": 119486.87240072196,
+     "share_of_residents_off_the_base": 0.534479797191886,
+     "homes": 47794.74896028878,
+     "buildings_of_nine_homes": 5310.527662254309,
+     "acres_of_lots": 694.7258631740921,
+     "share_of_the_lots": 0.2910701040770326,
+     "years_at_norfolks_permit_pace": 43.668112343799706
+    },
+    "opened": {
+     "grocery": 16,
+     "pharmacy": 13,
+     "clinic": 0,
+     "library": 0
+    },
+    "pocket_parks": 62,
+    "pocket_park_acres": 15.5,
+    "minutes_rules": {
+     "grocery": 20,
+     "pharmacy": 20,
+     "clinic": 45,
+     "library": 30,
+     "worship": 30,
+     "travel": 60
+    },
+    "jobs_rule": 25000
+   },
+   "schools_and_stations": {
+    "where_they_stand": {
+     "fire_station": {
+      "in play": 9,
+      "left": 8,
+      "other": 6
+     },
+     "police": {
+      "in play": 7,
+      "left": 6,
+      "other": 2
+     },
+     "school": {
+      "in play": 42,
+      "left": 47,
+      "other": 2
+     }
+    },
+    "residents_within_reach_of_a_fire_station": {
+     "today": 0.8764601559257342,
+     "after": 0.8776153813722384,
+     "after_without_the_stations_on_blocks_left": 0.8264144080970421
+    },
+    "fewest_stations_for_99_in_100": {
+     "today": 21,
+     "after": 13
+    },
+    "fewest_stations_for_the_reach_todays_stations_give": {
+     "today": 13,
+     "after": 7
+    },
+    "lived_in_squares": {
+     "today": 11666,
+     "after": 5745
+    },
+    "residents_within_a_miles_walk_of_a_school": {
+     "today": 0.9132312914237234,
+     "after": 0.9592066393433889
+    }
+   }
+  },
+  "every_15_minutes": {
+   "residents_off_the_base": 223175.2180156398,
+   "squares_lived_on": 5767,
+   "square_miles_lived_on": 22.266512431717835,
+   "people_a_square_mile_where_they_live": 10019.606103091712,
+   "people_within_a_15_minute_walk": {
+    "p10": 3820.39396147104,
+    "p25": 5838.195522786117,
+    "p50": 11986.038295108825,
+    "p75": 17236.682180726897,
+    "p90": 21048.588575258847
+   },
+   "kinds_of_place_a_walk_keeps_open": {
+    "p10": 7.0,
+    "p25": 12.0,
+    "p50": 23.0,
+    "p75": 31.0,
+    "p90": 34.0
+   },
+   "share_with_each_kind": {
+    "Fast food": 0.9893672099969018,
+    "Full-service restaurant": 0.9883557560765057,
+    "Congregation": 0.9855162595849103,
+    "Physician's office": 0.9799726206851279,
+    "Dentist": 0.9613772341722041,
+    "Beauty salon": 0.915819588414652,
+    "Gas station": 0.915819588414652,
+    "Cafe or snack bar": 0.8718349654185743,
+    "General auto repair": 0.8718349654185743,
+    "Child care": 0.866103371833027,
+    "Bank branch": 0.8411555722449502,
+    "Supermarket": 0.7659921334814698,
+    "Physical, occupational or speech therapist": 0.6971163058527526,
+    "Gym": 0.678704370849855,
+    "Independent artist, writer or performer": 0.6344255262766285,
+    "Pharmacy": 0.6270445848510102,
+    "Liquor store": 0.6208300240238919,
+    "Convenience store": 0.6176133806392895,
+    "Bar": 0.601990629837973,
+    "Other personal care (incl. massage)": 0.5939524889648522,
+    "Clothing store": 0.5631430528423316,
+    "Parking lot or garage": 0.5510660514234528,
+    "Private school": 0.5258132851573324,
+    "Auto parts store": 0.47456564194023687,
+    "Jewelry store": 0.47456564194023687,
+    "Dollar store": 0.4411401556440058,
+    "Dry cleaner": 0.3984040211007715,
+    "Arts school": 0.3085892014683661,
+    "Furniture store": 0.3085892014683661,
+    "Gift shop": 0.2847105262788884,
+    "Bakery": 0.2697950154765318,
+    "Laundromat": 0.21238746998094843,
+    "Vet": 0.14033545830461028,
+    "Electronics store": 0.130977299274734,
+    "Florist": 0.04074000026339932,
+    "Food truck": 0.006599305438264079,
+    "Barber": 0.0,
+    "Car wash": 0.0,
+    "Used car dealer": 0.0,
+    "Hardware store": 0.0,
+    "Theater company": 0.0,
+    "Self storage": 0.0,
+    "Musical group or artist": 0.0,
+    "Sporting goods": 0.0,
+    "Bookstore": 0.0,
+    "Museum": 0.0,
+    "Pet store": 0.0,
+    "Tire dealer": 0.0,
+    "New car dealer": 0.0,
+    "Home center": 0.0,
+    "Movie theater": 0.0,
+    "Warehouse club or supercenter": 0.0
+   },
+   "kinds_the_median_resident_gains": [
+    "Physical, occupational or speech therapist",
+    "Gym",
+    "Independent artist, writer or performer",
+    "Pharmacy",
+    "Liquor store",
+    "Convenience store",
+    "Bar",
+    "Other personal care (incl. massage)",
+    "Clothing store",
+    "Parking lot or garage",
+    "Private school"
+   ],
+   "kinds_still_out_of_reach_for_the_median_resident": [
+    "Auto parts store",
+    "Jewelry store",
+    "Dollar store",
+    "Dry cleaner",
+    "Arts school",
+    "Furniture store",
+    "Gift shop",
+    "Bakery",
+    "Laundromat",
+    "Vet",
+    "Electronics store",
+    "Florist",
+    "Food truck",
+    "Barber",
+    "Car wash",
+    "Used car dealer",
+    "Hardware store",
+    "Theater company",
+    "Self storage",
+    "Musical group or artist",
+    "Sporting goods",
+    "Bookstore",
+    "Museum",
+    "Pet store",
+    "Tire dealer",
+    "New car dealer",
+    "Home center",
+    "Movie theater",
+    "Warehouse club or supercenter"
+   ],
+   "arrive_by_civic_league_top_15": {
+    "(no civic league)": 37500.520543813705,
+    "Lamberts Point": 7695.197722434998,
+    "Downtown Norfolk Civic League": 5735.599290847778,
+    "Ghent Neighborhood League": 3321.267226457596,
+    "Hollywood Homes and Maple Hall": 2663.3623418807983,
+    "Fox Hall": 2483.0639505386353,
+    "Tidewater Gardens": 2471.688003540039,
+    "Greenwood and Elmhurst and Norview Heights": 2387.1157608032227,
+    "ODU Village": 2281.6976861953735,
+    "Attucks and Barberton and Church": 1976.7278575897217,
+    "Brambleton": 1786.503562927246,
+    "Newtown South": 1702.4492826461792,
+    "Park Place": 1565.2884449958801,
+    "Larchmont and Edgewater": 1563.4064593315125,
+    "Ghent Square Community Association": 1133.2593767642975
+   },
+   "leave_by_civic_league_top_15": {
+    "(no civic league)": {
+     "leave": 10634.612636242628,
+     "of_residents_today": 34836.40132677753
+    },
+    "East Ocean View": {
+     "leave": 8122.436647975817,
+     "of_residents_today": 8122.436647975817
+    },
+    "Bayview": {
+     "leave": 7968.103599280119,
+     "of_residents_today": 9674.70252558589
+    },
+    "Northside": {
+     "leave": 3520.8997601494193,
+     "of_residents_today": 7162.5172641299705
+    },
+    "Wards Corner": {
+     "leave": 3431.8537039756775,
+     "of_residents_today": 3431.8537039756775
+    },
+    "Willoughby": {
+     "leave": 3011.1581941843033,
+     "of_residents_today": 3011.1581941843033
+    },
+    "Roosevelt Area": {
+     "leave": 2845.160264968872,
+     "of_residents_today": 3673.5852227211
+    },
+    "Estabrook and Coleman Place": {
+     "leave": 2661.559999704361,
+     "of_residents_today": 6850.564186245203
+    },
+    "Lake Whitehurst West": {
+     "leave": 2387.496043100953,
+     "of_residents_today": 4124.4138540923595
+    },
+    "Ocean View": {
+     "leave": 2264.317536711693,
+     "of_residents_today": 3854.2495169341564
+    },
+    "Beacon Light Berkley": {
+     "leave": 2255.93089312315,
+     "of_residents_today": 3052.7763774245977
+    },
+    "Meadowbrook": {
+     "leave": 2106.3223028071225,
+     "of_residents_today": 2106.3223028071225
+    },
+    "Suburban Acres": {
+     "leave": 2075.4878957234323,
+     "of_residents_today": 2082.375363584608
+    },
+    "Glenwood Park": {
+     "leave": 2039.08712631464,
+     "of_residents_today": 2039.08712631464
+    },
+    "Ingleside": {
+     "leave": 1696.4098618626595,
+     "of_residents_today": 2101.499602973461
+    }
+   },
+   "civic_leagues_emptied": [
+    "Algonquin Park and North Shore Point",
+    "Belvedere",
+    "Camellia Gardens",
+    "Campostella",
+    "Cromwell Farms and Ellsworth",
+    "Diggs Town",
+    "East Ocean View",
+    "Glengariff",
+    "Glenwood Park",
+    "Lochhaven",
+    "Meadowbrook",
+    "Riverfront",
+    "Riverpoint",
+    "Suburban Acres",
+    "Talbot Park",
+    "Titustown",
+    "Wards Corner",
+    "Willoughby"
+   ],
+   "from_the_model": {
+    "pass_off_the_base": 0.9999934333216852,
+    "moved": {
+     "people": 82148.05899504124,
+     "share_of_residents_off_the_base": 0.36745859213828946,
+     "homes": 32859.2235980165,
+     "buildings_of_nine_homes": 3651.0248442240554,
+     "acres_of_lots": 477.62888128839694,
+     "share_of_the_lots": 0.20011272871235014,
+     "years_at_norfolks_permit_pace": 30.022132113308814
+    },
+    "opened": {
+     "grocery": 13,
+     "pharmacy": 10,
+     "clinic": 0,
+     "library": 0
+    },
+    "pocket_parks": 76,
+    "pocket_park_acres": 19.0,
+    "minutes_rules": {
+     "grocery": 20,
+     "pharmacy": 20,
+     "clinic": 45,
+     "library": 30,
+     "worship": 30,
+     "travel": 60
+    },
+    "jobs_rule": 25000
+   },
+   "schools_and_stations": {
+    "where_they_stand": {
+     "fire_station": {
+      "in play": 10,
+      "left": 7,
+      "other": 6
+     },
+     "police": {
+      "in play": 10,
+      "left": 4,
+      "other": 1
+     },
+     "school": {
+      "in play": 59,
+      "left": 31,
+      "other": 1
+     }
+    },
+    "residents_within_reach_of_a_fire_station": {
+     "today": 0.8764601559257342,
+     "after": 0.8962728229389563,
+     "after_without_the_stations_on_blocks_left": 0.8168492786428759
+    },
+    "fewest_stations_for_99_in_100": {
+     "today": 21,
+     "after": 15
+    },
+    "fewest_stations_for_the_reach_todays_stations_give": {
+     "today": 13,
+     "after": 8
+    },
+    "lived_in_squares": {
+     "today": 11666,
+     "after": 7173
+    },
+    "residents_within_a_miles_walk_of_a_school": {
+     "today": 0.9132312914237234,
+     "after": 0.9587092062630449
+    }
+   }
+  }
+ },
+ "streets": {
+  "cut_every_m": 50.0,
+  "cuts": 20280,
+  "fire_code_width_ft": 20.0,
+  "local": {
+   "p10": 19.098462821557828,
+   "p25": 22.905642537773915,
+   "p50": 25.753153666035626,
+   "p75": 29.09034946157726,
+   "p90": 31.653359711745786,
+   "miles": 455.81874286919606,
+   "share_at_least_28_ft": 0.3276689141268986,
+   "share_under_20_ft": 0.12769137869155445
+  },
+  "arterial_or_collector": {
+   "p10": 22.80042159362008,
+   "p25": 26.084677784049394,
+   "p50": 34.009933335571624,
+   "p75": 43.04428056640784,
+   "p90": 55.649951009433664,
+   "miles": 200.53986227493655,
+   "share_at_least_28_ft": 0.6813236048588485,
+   "share_under_20_ft": 0.02903389505432805
+  },
+  "local_freed_beyond_the_fire_lane_acres": 366.11222760654664,
+  "todays_buses": {
+   "in play": {
+    "local": {
+     "p10": 19.7075354852599,
+     "p25": 23.108268200132166,
+     "p50": 25.800249502539415,
+     "p75": 29.408764279873143,
+     "p90": 32.577212472152816,
+     "miles": 199.24948217560956,
+     "share_at_least_28_ft": 0.3527402484068691,
+     "share_under_20_ft": 0.11003360614881057
+    },
+    "freed_acres": 165.96486851127545
+   },
+   "left": {
+    "local": {
+     "p10": 18.498840949613513,
+     "p25": 22.707222377460678,
+     "p50": 25.65766641050594,
+     "p75": 28.733102668351115,
+     "p90": 30.446703123499383,
+     "miles": 249.219451757427,
+     "share_at_least_28_ft": 0.30040046550746163,
+     "share_under_20_ft": 0.14200403598523378
+    },
+    "freed_acres": 189.87477039638338
+   },
+   "other": {
+    "local": {
+     "p10": 19.524236849550523,
+     "p25": 24.011783927325936,
+     "p50": 29.43656103790359,
+     "p75": 31.638263282268905,
+     "p90": 41.03671949653871,
+     "miles": 7.349808936159513,
+     "share_at_least_28_ft": 0.572624593670954,
+     "share_under_20_ft": 0.12106663935081446
+    },
+    "freed_acres": 10.272588698887828
+   }
+  },
+  "every_15_minutes": {
+   "in play": {
+    "local": {
+     "p10": 19.501040201617943,
+     "p25": 22.957594431955055,
+     "p50": 25.5141720886823,
+     "p75": 29.150412641267827,
+     "p90": 32.06005082458398,
+     "miles": 276.60915531660106,
+     "share_at_least_28_ft": 0.32361974184458525,
+     "share_under_20_ft": 0.11786871100295322
+    },
+    "freed_acres": 219.7502520073237
+   },
+   "left": {
+    "local": {
+     "p10": 18.289436044304793,
+     "p25": 22.811107174982595,
+     "p50": 25.96358541541616,
+     "p75": 28.94607507306752,
+     "p90": 30.580329260006433,
+     "miles": 174.0161550729496,
+     "share_at_least_28_ft": 0.3258482280574172,
+     "share_under_20_ft": 0.14253819205637214
+    },
+    "freed_acres": 138.4326546318541
+   },
+   "other": {
+    "local": {
+     "p10": 18.600044377299866,
+     "p25": 23.728611565097598,
+     "p50": 29.639472034707566,
+     "p75": 31.994265707195215,
+     "p90": 45.239075284668715,
+     "miles": 5.193432479645341,
+     "share_at_least_28_ft": 0.604338904500251,
+     "share_under_20_ft": 0.15338814783054955
+    },
+    "freed_acres": 7.929320967368848
+   }
+  },
+  "driveways_acres": {
+   "in play": 304.70564588716155,
+   "left": 589.4019335100194,
+   "other": 20.120555685963936
+  },
+  "sidewalks_acres": 947.6182497538956
+ }
+}

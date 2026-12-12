@@ -61,6 +61,12 @@ MAX_DTI = 0.50                 # "Maximum 50% debt-to-income ratio"
 OWNER_COSTS_NO_MORTGAGE_MONTH = 775     # B25088_E003: median selected monthly owner costs, without a mortgage
 VALUE_NO_MORTGAGE = 279_600             # B25097_E003: median value, without a mortgage
 OWNER_COSTS_MORTGAGE_MONTH = 2_012      # B25088_E002
+# Homeward Norfolk (norfolk.gov/5222, read 12-12): "up to $40,000 in down payment and closing cost assistance to
+# first-time homebuyers with household incomes between 80 and 120 percent area median income"; "Homebuyers with household
+# incomes under 80 percent of area median income may be eligible for up to $60,000"; "Must have an annual household income
+# of at least $25,000". Today it covers three neighbourhoods; we use only its sizes, as a deferred second repaid at resale.
+HOMEWARD = (40_000, 60_000)
+HOMEWARD_INCOME_FLOOR = 25_000
 RENTER_MEDIAN_INCOME = 51_470           # B25119_E003
 RENTER_BRACKETS = [                     # B25118_E015..E025: renting households by income
     (0, 5_000, 2_230), (5_000, 10_000, 1_378), (10_000, 15_000, 3_158), (15_000, 20_000, 2_559),
@@ -176,6 +182,8 @@ def main():
             rows["buy: through the trust, the market's rate"] = buy(mkt)
             rows["buy: through the trust, Aaa bonds"] = buy(aaa)
             rows["buy: through the trust, the city's cost"] = buy(CITY_RATE)
+            for hw in HOMEWARD:
+                rows[f"buy: through the trust, the market's rate, a ${hw:,} deferred second"] = buy(mkt, soft=hw)
             for k, v in rows.items():
                 v.setdefault("equity_year_one", 0.0)
                 v["against_today"] = v["a_year"] - today
@@ -215,6 +223,10 @@ def main():
                                     "running_costs_but_utilities_at_cost": running(level, home),
                                     "first_mortgage_rate_for_buying_through_the_trust": rates_level}
         res["the_trusts_ground_lease_a_year"] = ground * pay(CITY_RATE, years)
+        res["homeward_sized_seconds"] = {f"${hw:,}": {"every_mover": hw * movers,
+                                                       "against_the_five_year_general_capital_plan": hw * movers / B.CIP_FIVE_YEARS["General Fund"]}
+                                          for hw in HOMEWARD}
+        res["renters_at_or_above_homewards_income_floor"] = share_who_can(0.3 * HOMEWARD_INCOME_FLOOR)
         res["upfront_own_cash_to_buy_the_building"] = OWN_DOWN * building
         res["the_grant"] = GRANT * building
         res["against_the_citys_capital"] = {

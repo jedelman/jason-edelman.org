@@ -4845,7 +4845,7 @@ estate in the city or town subject to taxation",† about $2.89B on the roll we 
 classes sit outside the cap: bonds approved by the voters "for a supply of water or other specific undertaking from
 which the city or town may derive a revenue", for as long as the undertaking pays its way, and bonds "payable
 exclusively from the revenues and receipts of a water system or other specific undertaking".† Whether lending to
-buyers is such an undertaking is a question for a lawyer. Virginia Housing already lends to first-time buyers on its
+buyers is such an undertaking is a question for a lawyer. (Lending the city's credit to buyers at all runs into Article X, Section 10; see the next section.) Virginia Housing already lends to first-time buyers on its
 own bonds; we did not find its rates at source. The city's 3.794% is its sale of October 15, 2025: "$256,110,000 in
 General Obligation Capital Improvement and Refunding Bonds at a true interest cost of 3.794 percent".† The soft money
 to reach 30% for everyone, $1.88B bought, is 4.3 times the five-year general capital plan.
@@ -4881,6 +4881,110 @@ Freddie Mac's weekly 30-year fixed rate, Moody's Aaa corporate yield and the Tre
 B25088, B25097, B25118 and B25119, Norfolk city. † re-read by us in the source's own text.
 
 Run, from `data/`, after the books: `python3 scripts/infill_norfolk_clt.py`.
+
+**Norfolk alone: the layout if the money works, and streets with no parked cars**
+(`data/scripts/infill_norfolk_layout.py`, `data/output/infill_norfolk_layout.json`, `data/output/infill_norfolk_layout.png`).
+Jason, 12-12: "I don't think it's legal for cities to subsidize mortgages in VA? I could be wrong but I'm just trying to
+figure out housing affordability. I wonder if a clause forbidding renting these units would keep them from being
+scalped, but I'm not sure how many Norfolk renters can afford a down payment. What would the new city layout be if we
+can figure out financing? How many people, where, and what are their lives like? No street parking anymore - how does
+that alter the grid?" Figures are for today's buses | every route every 15 minutes, as in the sections above.
+
+*Who can lend.* Jason is right about the city's own credit. The Constitution of Virginia, Article X, Section 10:
+"Neither the credit of the Commonwealth nor of any county, city, town, or regional government shall be directly or
+indirectly, under any device or pretense whatsoever, granted to or in aid of any person, association, or
+corporation".† So the land-trust section's best row, a first mortgage at the city's own borrowing cost, is probably
+not something the city can lend on its general credit; that is a lawyer's call, and we read it as a no. Two public
+bodies can lend. A housing authority "shall constitute a political subdivision of the Commonwealth", and may "make
+grants, loans or refinance loans made by others for assistance in planning, development, acquisition, construction,
+repair, rehabilitation, equipping or maintenance of commercial, residential or other buildings", with the local
+governing body's approval outside its designated areas (Code of Virginia § 36-19, item 9).† Virginia Housing may
+"invest in, purchase or to make commitments to purchase, and take assignments from mortgage lenders, of notes and
+mortgages evidencing loans for the construction, rehabilitation, purchase, leasing or refinancing of residential housing
+for persons and families of low and moderate income" (§ 36-55.32).† Whether the credit clause reaches an authority's
+own loans is also a lawyer's call; we did not read the cases. And Norfolk already helps buyers through its housing
+authority: "The Homeward Norfolk Program provides up to $40,000 in down payment and closing cost assistance to
+first-time homebuyers with household incomes between 80 and 120 percent area median income who are purchasing a home in
+Ingleside, Monticello Village or Oakdale Farms. Homebuyers with household incomes under 80 percent of area median income
+may be eligible for up to $60,000 in down payment and closing cost assistance."† We did not read its terms; search
+results describe such help as a deferred loan repaid at sale, which is how we model it.
+
+So we priced the trust's purchase at the market's rate (Freddie Mac's 7.21%) with a deferred second of Homeward's two sizes,
+against today's $23,718 for rent and cars:
+
+| Buying a trust home, the market's rate | Year one, agency's floor | Year one, owners' costs today | Fits 30% of income (floor) |
+|---|---|---|---|
+| no second | $26,238 (+2,520) | $28,599 (+4,880) | 23.9% of renters |
+| a $40,000 second | $22,583 (-1,135) | $24,943 (+1,225) | 29.4% |
+| a $60,000 second | $20,755 (-2,963) | $23,115 (-603) | 34.9% |
+| (the city's own rate, for comparison) | $20,264 (-3,454) | $22,625 (-1,094) | 36.4% |
+
+A $60,000 second does almost what the city's rate would. For every renting household that moves it comes to
+$1.56B | $1.07B, 3.5 | 2.4 times the city's five-year general capital plan,
+repaid at each resale rather than spent. *Renting it out.* The trust's ground lease can require the buyer to live in the
+home, and the trust's option to buy back at the formula price (§ 55.1-1200) already takes the gain out of a quick
+resale; we have not read a Virginia trust's lease to see how they word it. *The down payment.* With Virginia Housing's
+grant the buyer's own money is 1% of the building, $2,400; the binding tests are a credit score
+(640 for Virginia Housing's loans) and Homeward's income floor, "at least $25,000", which 76% of Norfolk's renting
+households clear. We did not measure renters' savings or credit.
+
+*How many, where.* The same residents, 223,560 off the bases today, live on 17.1 | 22.3
+square miles instead of 37.3: 5,991 to 13,030 | 10,020 a square mile where
+people live. (The totals after differ from today's by under 0.6%; we did not trace why.) 119,487 | 82,148
+people, 53% | 37%, move into 5,311 | 3,651 courtyard buildings of nine homes
+on 695 | 478 acres of lots, 44 | 30 years at Norfolk's permit pace. The largest
+arrivals are on lots in no civic league (the commercial corridors and their parking: 60,253 | 37,501),
+then Downtown (5,736), Lamberts Point (5,306 | 7,695), Fox Hall,
+Greenwood-Elmhurst-Norview Heights, Military Circle and Ghent. The largest departures (today's buses | frequent):
+Bayview 9,675 (all) | 7,968; East Ocean View 8,122 (all) | 8,122; Northside 7,163 (all) | 3,521; Ocean View 3,854 (all) | 2,264; Willoughby 3,011 (all) | 3,011;
+Wards Corner 3,432 (all) | 3,432. 30 | 18 civic leagues are emptied by the rule, most of them on the north shore
+and the low ground; 17,139 | 14,404 of the 28,026 people living below the 2100 line move to dry ground (the section on
+the ground the path empties). This is what the model's rule does, moving people off blocks that fail the car-free
+test; it is not a plan to empty them, and frequent buses keep more of them lived in.
+
+*Their lives.* The median resident's fifteen-minute walk (a 928 m circle) holds 5,820 people today and
+15,820 | 11,990 after; the resident in the thinnest tenth goes from 3,090 to 4,990 | 3,820.
+By the density ladder, that walk keeps 12 of 52 kinds of place open for the median
+resident today and 27 | 23 after (5 to 11 | 7 for the thinnest tenth).
+What the median resident gains, today's buses: physical, occupational or speech therapist; gym; independent artists, writers and performers; pharmacy; liquor store; convenience store; bar; other personal care (incl. massage); clothing store; parking lot or garage; private school; auto parts store; jewelry store; dollar store; dry cleaner. (The ladder counts places as American counties have them,
+parking lots included.) Still out of a walk's reach: a bakery, a barber, a laundromat, a vet, a florist, a hardware
+store, a theater company. The infill rules open 16 | 13 groceries and 13 | 10 pharmacies and add 62 | 76
+pocket parks (15.5 | 19.0 acres). Residents within a mile's walk of a school: 91.3% to
+95.9% | 95.9%. Within 1.5 road miles of a fire station: 87.6% to
+87.8% | 89.6%; that reach takes 13 well-placed sites for today's city and 7 | 8
+after (the section on the ground the path empties).
+
+*Streets with no parked cars.* We measured curb-to-curb width every 50 m along Norfolk's street
+centrelines against the city's pavement polygons (20,280 cuts). Local streets (456 of 566 miles
+measured): median 25.8 ft (a tenth under 19.1, a tenth over 31.7); 33% are at least 28 ft and
+13% under 20. Arterials and collectors (201 miles): median 34.0 ft. The International
+Fire Code's rule is that "Fire apparatus access roads shall have an unobstructed width of not less than 20 feet (6096
+mm)" (section 503.2.1, read in two published copies of the code, not Virginia's adoption).† With no parked cars, a
+local street keeps its 20-ft clear lane and has the rest to give: 366 acres citywide, 166 | 220 of them on the
+ground people live on after. Driveways there are 305 acres more. In the ground people live on
+after (today's buses), arterials and collectors run 132.7 miles over 20.6 square miles, which in a square grid is a
+through street about every 500 m, with local streets about every 270 m between them (our arithmetic).
+So the grid sorts itself: the through streets carry the buses, deliveries and fire engines, and the local streets
+inside each roughly 500-m square carry no through traffic and no parked cars. A 26-ft local street becomes a 20-ft
+lane people share with the odd truck, and 6 ft of planting, benches or play.
+
+Limits. The layout is the infill path's; homes are placed on lots by the model's rules, not designed. Kinds of place
+are what US counties sustain at a density, not a forecast for a street. Widths are pavement polygons against
+centrelines, so medians, turn lanes and pavement at junctions count; we dropped cuts that met no pavement. Taller
+buildings can trigger wider fire lanes under the code's appendix where a city adopts it; we did not read Virginia's
+or Norfolk's adoption. Homeward's terms beyond its web page, Virginia Housing's income and price limits, and renters'
+savings and credit were not read.
+
+Sources: Constitution of Virginia, [Article X, Section 10](https://law.lis.virginia.gov/constitution/article10/section10/)†;
+Code of Virginia [§ 36-19](https://law.lis.virginia.gov/vacode/title36/chapter1/section36-19/)† and
+[§ 36-55.32](https://law.lis.virginia.gov/vacode/title36/chapter1.2/section36-55.32/)†; City of Norfolk,
+[Strengthening Neighborhoods](https://www.norfolk.gov/5222/Strengthening-Neighborhoods)†; International Fire Code
+section 503.2.1 as published by the [North Carolina Department of Insurance](https://ncdoi.com/OSFM/RPD/PT/Documents/QuickDrills/CodeReview/Code%20Quick%20Review-Fire%20Apparatus%20Specifications%20Part%20I%202pg.pdf)
+and the [City of Pasadena, Texas](https://pasadenatx.gov/DocumentCenter/View/1440/International-Fire-Code---Fire-Department-Access-PDF)†;
+City of Norfolk street centrelines and pavement polygons (`data/raw/streets.geojson`, `data/raw/pavement.geojson`);
+civic leagues from the assessor's parcel records. † re-read by us in the source's own text.
+
+Run, from `data/`, after the land-trust script: `python3 scripts/infill_norfolk_layout.py`.
 
 **What the path does to the destination (our reading).**
 
