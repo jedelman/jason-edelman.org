@@ -5124,6 +5124,30 @@ Supermarkets alone change little, because the pharmacy is what sets the floor. I
 is cars and not state law, the people who have to move at every 10 minutes fall by more than half, from 58,527 to
 about 24,000 to 27,000.
 
+*Does it compound with density?* Jason, on the result: "Removing cars has a nonlinear compounding effect with
+density". We fitted the car effect again with a term that lets it change with density (`by_density` in the output).
+Per person, it does not grow with density; it is largest where places are thin:
+
+| Half a car fewer a household, at | 500 a km2 | 2,000 | 8,000 | 25,000 |
+|---|---|---|---|---|
+| Supermarkets, counties | 1.51 | 1.47 | 1.44 | 1.41 |
+| Supermarkets, ZIPs within a metro | 1.56 | 1.38 | 1.23 | - |
+| Pharmacies, counties | 1.54 | 1.37 | 1.22 | 1.11 |
+| Pharmacies, ZIPs within a metro | 1.19 | 0.99 | 0.83 | - |
+
+The compounding is in the count, not the rate. What a walk holds is the people in it times what each of them keeps
+local; density raises the first, fewer cars raise the second, and they multiply. Because a place opens only once its
+walk reaches a threshold, a steady multiplier moves every kind's threshold down at once, so the number of kinds a
+walk keeps jumps rather than slides. And the multiplier is largest at the thin end, where a neighbourhood is short of
+its daily needs: in a dense place the shop is there either way, in a thin one the car is what takes its customers to
+the big store on the highway. On today's Norfolk, with nothing built, the median resident's walk holds 5,820 people
+(a quarter of residents under 4,477, a tenth under 3,094). The grocery threshold is 5,630 on the national curve and
+2,867 with New York's cars, so the share of residents with enough people for a supermarket goes from about half to
+more than nine in ten. The pharmacy threshold is 8,320 now (about a tenth clear it) and 3,190 if its between-places
+figure is cars (more than three quarters would). In a car-free Norfolk, much of what holds the neighbourhood shop
+back is the car, not a shortage of people. The fits compare places as they are; they don't show a place giving up
+its cars and its shops coming back, which is the loop the plan relies on.
+
 Our reading. Jason's suspicion holds for groceries: the curves are confounded by cars, and the bias runs against the
 plan, so the model's grocery thresholds are cautious. For pharmacies it is the swing question in the whole Norfolk
 path, about 30,000 movers, and the next test is the one this can't do: put the price of driving by state (insurance

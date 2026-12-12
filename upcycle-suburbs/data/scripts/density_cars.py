@@ -29,6 +29,9 @@ exp(-beta * 0.5) is the rate ratio for half a vehicle fewer per household at the
 ZIPs and counties where there are more than six people to a household (a prison, a base, a campus) are left out.
 Standard errors are robust (HC1), clustered by state in fit 2 and by metro in fit 5.
 
+Does the car effect grow with density? For a few everyday kinds, fits 1 and 5 again with vehicles x log density added,
+reported as the rate ratio for half a vehicle fewer at several densities (by_density in the output).
+
 Inputs: ACS 2019-2023 5-year B25044 (tenure by vehicles available) and B19013 (median household income) for counties
 and metro areas, from the Census Bureau's table-based summary files, kept with the other ACS files in
 data/raw/density/acs/; County Business Patterns 2022 by county and by metro; people and PWD as density_measure.py builds
@@ -174,6 +177,36 @@ def fit_fe(y, X, offset, groups, iters=60):
                 income_elasticity=float(r.params["loginc"]), n=int(len(y)), pearson_disp=float(r.pearson_chi2 / r.df_resid))
 
 
+BY_DENSITY = ["Supermarket", "Pharmacy", "Child care", "Convenience store", "Full-service restaurant", "Car wash"]
+
+
+def with_interaction(df):
+    X = design(df)
+    X["vph_x_logd"] = X["vph"] * (np.log(df["pwd"].values) - np.log(1000))     # the car effect at 1,000 a km2, then per e-fold
+    return X
+
+
+def rr_at(r, d):
+    names = list(r.params.index); i = [names.index("vph"), names.index("vph_x_logd")]
+    g = np.array([1.0, np.log(d) - np.log(1000)])
+    b = float(r.params.iloc[i] @ g); se = float(np.sqrt(g @ r.cov_params().iloc[i, i].values @ g))
+    return [float(np.exp(-STEP * b)), float(np.exp(-STEP * (b + 1.96 * se))), float(np.exp(-STEP * (b - 1.96 * se)))]
+
+
+def fe_result(y, X, offset, groups, iters=60):
+    """fit_fe's alternation, returning the final GLM result."""
+    fe = np.zeros(len(y)); ys = pd.Series(y).groupby(groups).transform("sum").values; beta = None
+    for _ in range(iters):
+        r = sm.GLM(y, X, family=sm.families.Poisson(), offset=offset + fe).fit(start_params=beta)
+        den = pd.Series(np.exp(X.values @ r.params.values + offset)).groupby(groups).transform("sum").values
+        new = np.log(np.where(ys > 0, ys, 1e-9) / den)
+        done = beta is not None and np.max(np.abs(r.params.values - beta)) < 1e-7
+        beta, fe = r.params.values, new
+        if done:
+            break
+    return sm.GLM(y, X, family=sm.families.Poisson(), offset=offset + fe).fit(cov_type="cluster", cov_kwds={"groups": groups})
+
+
 def main():
     people = D.acs_people()
     tracts, county, metro = D.geography(people)
@@ -249,6 +282,17 @@ def main():
             row["size_ratio_half_fewer"] = [float(np.exp(-STEP * b)), float(np.exp(-STEP * hi)), float(np.exp(-STEP * lo))]
         rows.append(row)
 
+    # does the car effect grow with density?
+    XCI = with_interaction(C); XZI = with_interaction(Z).drop(columns="const")
+    by_density = {}
+    for label in BY_DENSITY:
+        yc = C.index.map(lambda g: est_c[label].get(g, 0.0)).values.astype(float)
+        rc = sm.GLM(yc, XCI, family=sm.families.Poisson(), offset=np.log(C["pop"].values)).fit(cov_type="HC1")
+        yz = Z.index.map(lambda g: est_z[label].get(g, 0.0)).values.astype(float)
+        rz = fe_result(yz, XZI, np.log(Z["pop"].values), gz)
+        by_density[label] = dict(counties={str(d): rr_at(rc, d) for d in (500, 2000, 8000, 25000)},
+                                 zips_metro_fe={str(d): rr_at(rz, d) for d in (500, 2000, 8000)})
+
     # What it would do to the model. The curve at each county PWD band holds that band's vehicles per household
     # (what_the_curve_embeds). Shift it to a lower level with each kind's most cautious beta: the five fits' estimate
     # nearest no effect when all five point the same way, and no shift when they disagree. Never raised: a band
@@ -309,7 +353,7 @@ def main():
              norfolk=dict(vph=nf.get("vph"), none=nf.get("none"), income=nf.get("income")),
              lowest_vph=dict(counties=C.sort_values("vph").head(8)[["vph", "pwd", "pop", "income"]].reset_index().to_dict("records"),
                              metros=M.sort_values("vph").head(5)[["title", "vph", "pwd", "pop", "income"]].reset_index().to_dict("records")),
-             kinds=rows)
+             by_density=by_density, kinds=rows)
     json.dump(R, open(OUT, "w"), indent=1, default=float)
 
     print(f"counties {len(C)}, metros {len(M)}; corr(log PWD, vehicles/hh): counties {R['correlation_logpwd_vph']['counties']:.2f},"
@@ -320,6 +364,9 @@ def main():
         print(f"  band from {e['band_lo']:>6}: {e['counties']:5} counties, vph {e['vph']:.2f}, none {e['none']:.1%},"
               f" lowest county vph {e['lowest_vph_county']:.2f}")
     print(f"ZIPs in metros: {len(Z)} in {Z['cbsa'].nunique()} metros")
+    for k, v in by_density.items():
+        print(f"{k:24} counties " + "  ".join(f"{d}: {x[0]:.2f}" for d, x in v["counties"].items())
+              + " | ZIPs " + "  ".join(f"{d}: {x[0]:.2f}" for d, x in v["zips_metro_fe"].items()))
     print(f"\n{'kind':42}{'counties':>18}{'state FE':>18}{'metros':>18}{'50k+':>18}{'ZIPs, metro FE':>18}{'size':>8}")
     for r in rows:
         if "error" in r:
