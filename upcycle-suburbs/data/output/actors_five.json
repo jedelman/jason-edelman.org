@@ -1,0 +1,350 @@
+{
+ "what": "Actors and the path: who holds what today, and what each bargain on the way could be held out for.",
+ "layout": "five",
+ "yield": 0.06708148413647241,
+ "term_years": 27.5,
+ "cast": {
+  "households_in_the_models_frame": 442133.542,
+  "owner_households": 264012.698,
+  "of_which_with_a_mortgage": 194184.616,
+  "renter_households": 178120.84399999998,
+  "rent_paid_a_year": 3102794744.3999996,
+  "owner_occupied_value": 100390127326.0,
+  "homes_on_ground_given_back": 389749.38219429285,
+  "their_value_today": 116233208037.63232,
+  "of_which_land": 37148617976.75188,
+  "households_on_the_new_citys_ground_today": 46725.8432922535,
+  "households_there_after": 437303.542,
+  "households_that_move_onto_it": 390577.6987077465,
+  "seven_cities_real_estate_tax_a_year": 1809479103.0
+ },
+ "new_city_ground": {
+  "land_today": 4297750114.435667,
+  "worth_after_the_move_at_ground_rent": 42987149541.29797,
+  "worth_after_the_move_with_the_car_saving_bid_in": 57431287059.72786,
+  "times_todays": 10.002244987885382,
+  "the_gain_if_it_stays_private": 38689399426.862305,
+  "held_today_by_land_value": {
+   "cities": [
+    "Virginia Beach",
+    "Norfolk",
+    "Newport News",
+    "Portsmouth"
+   ],
+   "value": 3111499980.0,
+   "share": {
+    "companies": 0.3913570039617998,
+    "individuals and family trusts": 0.5024647951307395,
+    "public": 0.0800321554236359,
+    "nonprofits and institutions": 0.026146045483824813
+   }
+  },
+  "the_most_the_fund_can_pay_and_still_clear": {
+   "the Treasury's rate": {
+    "real_rate": 0.031796666666666674,
+    "above_todays_price": 14643921348.95598,
+    "price": 18941671463.391647,
+    "times_todays": 4.407345927295463,
+    "share_of_the_gain": 0.3784995778142943
+   },
+   "Aaa corporate bonds": {
+    "real_rate": 0.03859666666666667,
+    "above_todays_price": 2380338782.265051,
+    "price": 6678088896.700718,
+    "times_todays": 1.5538569527971755,
+    "share_of_the_gain": 0.06152431460624757
+   }
+  },
+  "the_venture_returns_if_the_fund_pays": {
+   "1 times today's": 0.04038320100991692,
+   "1.5 times today's": 0.038761457215738745,
+   "2 times today's": 0.03729717164042716,
+   "3 times today's": 0.03474613195356695,
+   "5 times today's": 0.0307254986675652,
+   "10 times today's": 0.024172508568211792
+  },
+  "worth_to_its_owners_if_the_plan_is_believed": {
+   "value": 21957378386.188652,
+   "times_todays": 5.1090402656115925,
+   "what": "The rent on this ground as the people move in, kept for ever, at the landlord's own yield.",
+   "the_odds_an_owner_can_put_on_the_plan_before_the_fund_cannot_pay_the_price": {
+    "the Treasury's rate": 0.8292315740518331,
+    "Aaa corporate bonds": 0.1347898577272129
+   },
+   "note": "An owner who puts odds b on the plan asks today's price plus b times the difference. Past these odds the asking price is more than ground rent can repay at that bond price."
+  },
+  "note": "The gain is the model's premise: ground rent moves in with the people. The fund's sums assume it buys this ground at today's value."
+ },
+ "a_rented_home_on_ground_given_back": {
+  "per_dollar_of_todays_value": {
+   "to_its_owner_with_no_plan": 1.0,
+   "to_its_owner_if_the_plan_is_believed_and_there_is_no_swap": 0.5436032480894382,
+   "to_its_owner_under_the_models_swap": 0.8382805509163093,
+   "the_swap_is_worth_to_the_owner": 0.2946773028268711,
+   "the_fund_pays_under_the_models_swap": {
+    "at_the_treasurys_rate": 0.38127243964585494,
+    "at_the_aaa_price": 0.361602190109421
+   },
+   "to_the_fund_if_it_bought_at_the_start_and_took_the_rent": {
+    "at_the_treasurys_rate": 0.7033488309659267,
+    "at_the_aaa_price": 0.6670623188926361
+   },
+   "paid_at_the_start_on_the_schedule": 1.0
+  },
+  "rented_homes_on_ground_given_back_estimate": 24516338764.45607,
+  "the_swap_is_worth_to_their_owners_estimate": 7224408582.29978,
+  "held_today_by_value": {
+   "cities": [
+    "Virginia Beach",
+    "Norfolk",
+    "Newport News",
+    "Portsmouth"
+   ],
+   "value": 101825857450.0,
+   "share": {
+    "companies": 0.215476853222413,
+    "individuals and family trusts": 0.7214763663450987,
+    "public": 0.048091625335976974,
+    "nonprofits and institutions": 0.014955155096511293
+   }
+  },
+  "note": "Values at the landlord's own yield unless marked. 'Believed' means the owner expects the tenant to leave and nobody to follow. The rented value is an estimate: the frame's rent over the gross yield, times the share of households that move."
+ },
+ "clocks": {
+  "homes_permitted_a_year_seven_cities": {
+   "2019": {
+    "one_unit": 2889,
+    "two_to_four": 12,
+    "five_or_more": 1448,
+    "all": 4349
+   },
+   "2020": {
+    "one_unit": 3451,
+    "two_to_four": 8,
+    "five_or_more": 1568,
+    "all": 5027
+   },
+   "2021": {
+    "one_unit": 2952,
+    "two_to_four": 10,
+    "five_or_more": 2264,
+    "all": 5226
+   },
+   "2022": {
+    "one_unit": 2260,
+    "two_to_four": 2,
+    "five_or_more": 2270,
+    "all": 4532
+   },
+   "2023": {
+    "one_unit": 1932,
+    "two_to_four": 22,
+    "five_or_more": 2070,
+    "all": 4024
+   },
+   "2024": {
+    "one_unit": 2000,
+    "two_to_four": 23,
+    "five_or_more": 732,
+    "all": 2755
+   }
+  },
+  "average_2019_2024": 4318.833333333333,
+  "of_which_in_buildings_of_five_or_more": 1725.3333333333333,
+  "homes_the_move_needs_a_year": 14202.82540755442,
+  "times_todays_pace": 3.2885791859424427,
+  "times_todays_apartment_pace": 8.231931264038497,
+  "if_the_region_builds_at": {
+   "1 times today's pace": {
+    "homes_a_year": 4318.833333333333,
+    "the_move_takes_years": 90.43592761341718,
+    "done_in": 2116.9359276134173,
+    "the_venture_returns": 0.03575904379570774,
+    "cleared_at_the_aaa_price": null,
+    "cleared_at_the_treasurys_rate": 2122.18
+   },
+   "2 times today's pace": {
+    "homes_a_year": 8637.666666666666,
+    "the_move_takes_years": 45.21796380670859,
+    "done_in": 2071.7179638067087,
+    "the_venture_returns": 0.0383718321173665,
+    "cleared_at_the_aaa_price": null,
+    "cleared_at_the_treasurys_rate": 2096.04
+   },
+   "3.28858 times today's pace": {
+    "homes_a_year": 14202.82540755442,
+    "the_move_takes_years": 27.5,
+    "done_in": 2054.0,
+    "the_venture_returns": 0.04038320100991692,
+    "cleared_at_the_aaa_price": 2115.795,
+    "cleared_at_the_treasurys_rate": 2083.85
+   },
+   "5 times today's pace": {
+    "homes_a_year": 21594.166666666664,
+    "the_move_takes_years": 18.087185522683434,
+    "done_in": 2044.5871855226835,
+    "the_venture_returns": 0.04184593736054561,
+    "cleared_at_the_aaa_price": 2098.355,
+    "cleared_at_the_treasurys_rate": 2077.07
+   }
+  },
+  "owners_who_moved_in_2020_or_later": {
+   "Norfolk": 0.3366,
+   "Virginia Beach": 0.2736,
+   "Chesapeake": 0.2621,
+   "Portsmouth": 0.3108,
+   "Newport News": 0.231,
+   "Hampton": 0.2526,
+   "Virginia": 0.2599,
+   "United States": 0.2516
+  },
+  "households_in_their_home_since_1999_or_earlier": {
+   "Norfolk": 0.1226,
+   "Virginia Beach": 0.166,
+   "Chesapeake": 0.1962,
+   "Portsmouth": 0.2052,
+   "Newport News": 0.1557,
+   "Hampton": 0.1906,
+   "Virginia": 0.1722,
+   "United States": 0.1699
+  },
+  "note": "A slower move stretches the swap schedule and the rent ramp alike. Permits are the Census's Building Permits Survey, county files, units authorized."
+ },
+ "bond_buyers": {
+  "rent_over_interest_at_the_aaa_price_if_households_pay": {
+   "1.00": {
+    "at_the_start": 1.732585021423839,
+    "lowest": 0.7921937405488064,
+    "in": 2036.005,
+    "below_1_from": 2028.525,
+    "below_1_until": 2051.03,
+    "interest_borrowed_because_rent_fell_short": 5529984020.743838,
+    "the_most_in_one_year": 369299749.97134686,
+    "at_the_debts_peak": 1.0655320808098427,
+    "peak_year": 2053.055,
+    "stays_above_1.15_from": 2063.015,
+    "stays_above_1.2_from": 2069.365,
+    "stays_above_1.4_from": 2083.33,
+    "cleared_in": 2115.795,
+    "households_pay_of_ground_rent": 1.0
+   },
+   "1.05": {
+    "at_the_start": 1.8047282550865753,
+    "lowest": 0.8361150672988101,
+    "in": 2035.68,
+    "below_1_from": 2028.965,
+    "below_1_until": 2048.23,
+    "interest_borrowed_because_rent_fell_short": 3481654792.937142,
+    "the_most_in_one_year": 271430630.0300548,
+    "at_the_debts_peak": 1.1249273196444538,
+    "peak_year": 2052.125,
+    "stays_above_1.15_from": 2052.74,
+    "stays_above_1.2_from": 2053.855,
+    "stays_above_1.4_from": 2067.22,
+    "cleared_in": 2099.685,
+    "households_pay_of_ground_rent": 1.05
+   },
+   "1.10": {
+    "at_the_start": 1.876873497119466,
+    "lowest": 0.8805566857325402,
+    "in": 2035.38,
+    "below_1_from": 2029.54,
+    "below_1_until": 2045.4,
+    "interest_borrowed_because_rent_fell_short": 1948584654.3526947,
+    "the_most_in_one_year": 184427948.1655078,
+    "at_the_debts_peak": 1.1847611109439977,
+    "peak_year": 2051.255,
+    "stays_above_1.15_from": 2050.4,
+    "stays_above_1.2_from": 2051.605,
+    "stays_above_1.4_from": 2058.07,
+    "cleared_in": 2090.535,
+    "households_pay_of_ground_rent": 1.1
+   },
+   "1.15": {
+    "at_the_start": 1.9528070533028894,
+    "lowest": 0.9278887582684264,
+    "in": 2035.085,
+    "below_1_from": 2030.39,
+    "below_1_until": 2042.255,
+    "interest_borrowed_because_rent_fell_short": 817903345.6959444,
+    "the_most_in_one_year": 103437819.56779194,
+    "at_the_debts_peak": 1.2483086268028003,
+    "peak_year": 2050.4,
+    "stays_above_1.15_from": 2047.975,
+    "stays_above_1.2_from": 2049.29,
+    "stays_above_1.4_from": 2053.155,
+    "cleared_in": 2083.995,
+    "households_pay_of_ground_rent": 1.1526239740269544
+   },
+   "1.25": {
+    "at_the_start": 2.09332127427776,
+    "lowest": 1.0169699905861629,
+    "in": 2034.595,
+    "below_1_from": null,
+    "below_1_until": null,
+    "interest_borrowed_because_rent_fell_short": 0.0,
+    "the_most_in_one_year": 0.0,
+    "at_the_debts_peak": 1.3673760752808382,
+    "peak_year": 2048.96,
+    "stays_above_1.15_from": 2043.47,
+    "stays_above_1.2_from": 2045.075,
+    "stays_above_1.4_from": 2049.545,
+    "cleared_in": 2075.915,
+    "households_pay_of_ground_rent": 1.25
+   },
+   "1.36": {
+    "at_the_start": 2.252061133862223,
+    "lowest": 1.1199157081764048,
+    "in": 2034.105,
+    "below_1_from": null,
+    "below_1_until": null,
+    "interest_borrowed_because_rent_fell_short": 0.0,
+    "the_most_in_one_year": 0.0,
+    "at_the_debts_peak": 1.5043809238938366,
+    "peak_year": 2047.525,
+    "stays_above_1.15_from": 2037.625,
+    "stays_above_1.2_from": 2040.1,
+    "stays_above_1.4_from": 2045.655,
+    "cleared_in": 2069.95,
+    "households_pay_of_ground_rent": 1.36
+   }
+  },
+  "rent_over_interest_at_the_treasurys_rate_on_ground_rent": {
+   "at_the_start": 2.1031850837650454,
+   "lowest": 1.0002511259054792,
+   "in": 2034.745,
+   "below_1_from": null,
+   "below_1_until": null,
+   "interest_borrowed_because_rent_fell_short": 0.0,
+   "the_most_in_one_year": 0.0,
+   "at_the_debts_peak": 1.357946510332567,
+   "peak_year": 2049.88,
+   "stays_above_1.15_from": 2044.54,
+   "stays_above_1.2_from": 2046.13,
+   "stays_above_1.4_from": 2050.66,
+   "cleared_in": 2083.85
+  },
+  "what_the_regions_utilities_promise": {
+   "the sanitation district's trust agreement": 1.2,
+   "the sanitation district's own policy": 1.4,
+   "Virginia Beach's water and sewer bonds": 1.15
+  },
+  "note": "Ours is rent over interest alone. The utilities' covenants are income over debt service, principal included, so they ask more than the same number here. During the move the fund is still borrowing to pay swaps; no principal is repaid until the debt peaks, and for some years rent does not cover the interest.",
+  "with_ordinary_fixed_rate_bonds": {
+   "expected_inflation": 0.022275,
+   "nominal_rate": 0.06087166666666667,
+   "cash_coverage_is_ours_times": 0.6340662048572132,
+   "on_ground_rent": {
+    "lowest": 0.5023032785814215,
+    "at_the_debts_peak": 0.6756178826327064
+   },
+   "households_would_pay_of_ground_rent_for_cash_to_cover_interest_every_year": 1.8206154394078284,
+   "all_the_market_would_take_is_of_ground_rent": 1.3615761819031662,
+   "note": "In real terms the two are the same debt: inflation repays the fixed-rate bond's principal for the borrower. But covenants are tested in cash."
+  }
+ },
+ "checks": {
+  "the_venture_returns": 0.04038320100991692,
+  "cleared_at_the_aaa_price": 2115.795
+ }
+}

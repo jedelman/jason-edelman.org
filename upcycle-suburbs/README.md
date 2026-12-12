@@ -3635,6 +3635,9 @@ the debt is cleared in the end. Dearer, the interest outruns the rent and the de
   the sanitation district's are, and who stands behind them, is not settled, and we have no current series for long
   tax-exempt yields, so that case is not in the table. A rent that covers interest 1.07 times is thin for a bond
   secured on rent alone (our reading; we have not read a rating agency's criteria).
+- **Coverage before the peak** is lower than at it: on ground rent the rent falls below the interest from 2028 to
+  2051. The year-by-year figures, and what the region's utilities promise their own bondholders, are in "Actors and the
+  path", below.
 
 **After the debt is cleared.** The rent is $2.88 billion a year, for as long as the trust holds the ground. For scale:
 it is more than the seven cities collect in real estate tax ($1.81 billion in the model's year) and six times what the
@@ -3753,6 +3756,164 @@ to people here. Who holds the bonds decides whether the interest leaves the regi
 Run: `LAYOUT=five python3 scripts/unsprawl_flows.py` (from `data/`). It adds `climate_fund_region.rate.permanent_fund`
 to `data/output/flows_five.json` and changes no other value. The four-floor `flows.json` and every served file are
 unchanged.
+
+## Actors and the path: whose yes each step needs (2026-12-12, no page yet, `data/scripts/actors.py`)
+
+Jason: "All of these options that we've framed as policy are actually going to be complex negotiations. Let's set up an
+actor model for the current economy and consider what it would take to get here, step by step; the process will inform
+the destination".
+
+A first version. It makes no new layout and moves no number above. It reads the five-floor money model, the cities'
+parcels by owner type, how long households have stayed, and six years of building permits. Of each step it asks who can
+say no, what they hold today, and what they could hold out for. Owner shares cover the four cities whose rolls we could
+type by owner (Virginia Beach, Norfolk, Newport News, Portsmouth). A quote marked † was re-read by us at the linked
+source.
+
+**The cast.**
+
+| Actor | How many, and what they hold |
+|---|---|
+| Households in the model's frame | 442,134 |
+| Owners | 264,013 households, in homes worth $100.4 billion; 194,185 of them carry a mortgage |
+| Renters | 178,121 households, paying $3.10 billion a year |
+| Homes on ground given back | 389,749, worth $116.2 billion today, $37.1 billion of it land |
+| The new city's ground | 46,726 households on it today, 437,304 after; 390,578 move onto it |
+| The seven cities | $1.81 billion a year in real estate tax |
+| Builders | 4,319 homes permitted a year, 2019 to 2024; 1,725 of them in buildings of five homes or more |
+| Bond buyers | $62.8 billion to lend over the move ("The fund as a permanent fund", above) |
+
+**Step 1. The new city's ground.** The fund's sums assume it buys this ground at today's value.
+
+- **What it is worth.** $4.30 billion today. Once the people have moved it earns $2.88 billion a year, which makes it
+  worth $43.0 billion at the landlord's yield, ten times today's, and $57.4 billion if the car saving is bid into rent as
+  well. That gain is the model's premise (ground rent moves in with the people), not a finding. The finding is who is
+  placed to keep it.
+- **Who holds it.** Of $3.11 billion of it in the four cities: individuals and family trusts 50%, companies 39%, public
+  bodies 8%, nonprofits and institutions 3%.
+- **The most the fund can pay** and still clear its debt on ground rent: $6.68 billion at the Aaa price, 1.55 times
+  today's, which is 6% of the gain. At the Treasury's rate, $18.9 billion, 4.4 times today's, 38% of the gain. If it pays
+  twice today's price the venture returns 3.73% in place of 4.04%; at three times, 3.47%; at five, 3.07%; at ten, 2.42%.
+- **What it is worth to an owner who believes the plan.** If the people come and the owner keeps the rent, $22.0
+  billion at the owner's own yield, 5.1 times today's. An owner who puts odds *b* on the plan asks today's price plus
+  *b* of the difference. The fund can pay that while *b* is under 13% at the Aaa price, or under 83% at the
+  Treasury's rate.
+- **Whether it can be taken.** Virginia's constitution: "a taking or damaging of private property is not for public use
+  if the primary use is for private gain, private benefit, private enterprise, increasing jobs, increasing tax revenue,
+  or economic development, except for the elimination of a public nuisance existing on the property. The condemnor
+  bears the burden of proving that the use is public, without a presumption that it is."† And: "Just compensation shall
+  be no less than the value of the property taken, lost profits and lost access, and damages to the residue caused by
+  the taking."† ([Article I, Section 11](https://law.lis.virginia.gov/constitution/article1/section11/)). Whether a
+  trust that leases ground to households and shops is a public use under this section is a lawyer's question, and we
+  have not asked one.
+
+**Step 2. The builders.** The move needs 14,203 homes a year for 27.5 years. That is 3.3 times what the seven cities
+permitted a year from 2019 to 2024, and 8.2 times what they permitted in buildings of five homes or more.
+
+| If the region builds at | Homes a year | The move is done in | The venture returns | Cleared at the Aaa price | At the Treasury's rate |
+|---|---|---|---|---|---|
+| today's pace | 4,319 | 2117 | 3.58% | never | 2122 |
+| twice today's | 8,638 | 2072 | 3.84% | never | 2096 |
+| 3.3 times (the model) | 14,203 | 2054 | 4.04% | 2116 | 2084 |
+| five times | 21,594 | 2045 | 4.18% | 2098 | 2077 |
+
+The fund holds no building cost. Who builds and finances the new city's buildings is not in the model.
+
+**Step 3. A rented home on ground given back.** Per dollar of its value today, at the landlord's own yield:
+
+| | Worth to its owner |
+|---|---|
+| No plan | 1.00 |
+| The plan is believed, and there is no swap (the tenant leaves and nobody follows) | 0.54 |
+| Under the model's swap (today's value, falling over the term, paid when the tenant leaves) | 0.84 |
+
+- **What the swap is.** It is worth 0.29 of the home's value to its owner. On our estimate of $24.5 billion of rented
+  homes on ground given back, that is about $7.2 billion. It costs the fund 0.38 in present value at the Treasury's
+  rate, 0.36 at the Aaa price.
+- **There is room for an earlier deal.** If the fund bought the home at the start and collected the rent until the
+  tenant left, the rent would be worth 0.70 to it at the Treasury's rate (0.67 at the Aaa price), because its money is
+  cheaper than the landlord's. Bought at today's full value, the home would cost the fund 0.30 net (0.33), less than the
+  rule costs it, and the owner would get 1.00 in place of 0.84. Any price between 0.84 and about 1.03 leaves both better
+  off than the rule. The fund would hold and let those homes until the move reaches them.
+- **Who holds the ground given back.** Of $101.8 billion of value in the four cities: individuals and family trusts
+  72%, companies 22%, public bodies 5%, nonprofits and institutions 1%.
+
+**Step 4. Owners who live in their homes, and their lenders.** The swap happens when a household moves, and moves are
+paced by new homes ("the order is a queue, not a race", above). Between 79% and 88% of households in the six cities
+with a count moved into their present home in the last 25 years; 23% to 34% of owners moved in since 2020
+(`data/scripts/acs_turnover.py`). What the trust is worth to an owner, a landlord and a renter in Norfolk is in "Whose
+city grows", above (+$33,000, -$74,000 a unit and +$107,000). Of the frame's owners, 194,185 carry a mortgage. We have no balances, so what lenders hold on ground given back is not
+measured.
+
+**Step 5. The cities.**
+
+- **Acting together.** "Any power, privilege or authority exercised or capable of exercise by any political
+  subdivision of this Commonwealth may be exercised and enjoyed jointly with any other political subdivision"†, and
+  "Localities shall approve such agreements by ordinance."†
+  ([Code of Virginia § 15.2-1300](https://law.lis.virginia.gov/vacode/title15.2/chapter13/section15.2-1300/))
+- **The tax base.** The cities collect $1.81 billion a year in real estate tax. Ground the trust holds would be exempt
+  to the trust, and the code taxes the leaseholder: "All leasehold interests in real property that is exempt from
+  assessment for taxation from the owner shall be assessed for local taxation to the lessee. If the remaining term of
+  the lease is 50 years or more, or the lease permits the lessee to acquire the real property for a nominal sum at the
+  completion of the term, such leasehold interest shall be assessed as if the lessee were the owner."†
+  ([§ 58.1-3203](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3203/)) Our reading: with leases of
+  fifty years or more, the cities' base need not leave with the title.
+- **What each city could hold out for** is the stand-alone test in "The fund's rate", above.
+
+**Step 6. The bond buyers.** This corrects how the section above reads. Its "rent over interest" (1.07 on ground rent,
+1.25 at 115%) is at the debt's peak. The lowest comes two decades earlier, while the fund is still borrowing to pay
+swaps and the rent has not yet moved in.
+
+| Households pay, of ground rent | Rent over interest at the start | Lowest | Rent is below the interest | Interest borrowed meanwhile | Above 1.2 for good from | Cleared |
+|---|---|---|---|---|---|---|
+| 100% | 1.73 | 0.79 in 2036 | 2028 to 2051 | $5.5 billion | 2069 | 2116 |
+| 105% | 1.80 | 0.84 in 2036 | 2029 to 2048 | $3.5 billion | 2054 | 2100 |
+| 110% | 1.88 | 0.88 in 2035 | 2029 to 2045 | $1.9 billion | 2052 | 2091 |
+| 115% | 1.95 | 0.93 in 2035 | 2030 to 2042 | $0.8 billion | 2049 | 2084 |
+| 125% | 2.09 | 1.02 in 2035 | never | none | 2045 | 2076 |
+| 136% (all the market would take) | 2.25 | 1.12 in 2034 | never | none | 2040 | 2070 |
+| 100%, at the Treasury's rate | 2.10 | 1.00 in 2035 | never | none | 2046 | 2084 |
+
+- **What the region's utilities promise their bondholders.** The sanitation district: "HRSD’s Trust Agreement requires
+  Debt Service Coverage, which is determined by dividing the Income Available for Debt Service by the Maximum Annual
+  Debt Service, to not be less than 1.2 times."† Its own policy asks 1.4 times.
+  ([FY2026 budget](https://prd-hrsd.virginiainteractive.org/sites/default/files/assets/Documents/pdfs/finance/Budget/FY2026AnnualBudget.pdf))
+  Virginia Beach's water and sewer bonds: "The rate covenant requires 1.15x coverage, which the system has
+  historically well exceeded."†
+  ([Moody's, 18 May 2026](https://s3.us-east-1.amazonaws.com/virginia-beach-departments-docs/finance/DebtMgmt/Moodys/Moodys-Credit-Opinion-VB-2026-WS-May-18-2026.pdf))
+  Those are income over debt service, principal included. Ours is rent over interest alone, so the same number here is
+  the easier test.
+- **In cash it is harder still.** The model's rates are real, so its bonds behave like inflation-indexed ones:
+  interest at the real rate on a balance that keeps pace with prices. An ordinary fixed-rate bond at the Aaa price pays
+  6.09% in cash, and cash coverage is ours times 0.63. On ground rent that is 0.50 at the lowest and 0.68 at the peak.
+  For cash to cover the interest every year, households would pay 182% of ground rent. The market itself would take
+  136%.
+- **So these are not ordinary revenue bonds** (our reading). During the move the fund needs debt that accrues, or is
+  indexed, and a holder willing to wait about twenty years for rent to catch up with interest. The owners taking swaps
+  are owed $58.5 billion over the same years.
+
+**What the path does to the destination (our reading).**
+
+- **The ground comes first, or its owners come in.** The sums hold only if the new city's ground is bought near
+  today's price, and a plan argued in public raises the odds its owners put on it. The ground would have to be secured
+  before the plan is believed, or its owners would have to come in as holders of the trust's shares in place of
+  sellers, or the gain would have to be charged in place of bought.
+- **Buying rented homes early is the cheaper swap for both sides,** and it is paid most naturally in the fund's own
+  bonds.
+- **The builders set the term.** Below about twice today's pace, ground rent never clears the debt at the Aaa price.
+  A building programme is part of the plan.
+- **The lender has to be patient.** The first twenty-five years are not coverable from rent in cash.
+
+**Limits.** A first version: it sets out each bargain's range and plays none of them. Owner types cover four cities.
+The rented-home value on ground given back is an estimate (the frame's rent over the gross yield, times the share of
+households that move). The believed value assumes owners keep all the rent and discount at the landlord's net yield,
+and the odds are a plain expected value with no risk premium. A slower build stretches the swaps and the rent ramp
+alike; nothing else about the plan changes with pace. Lenders, building cost, the cities' tax on leaseholds in dollars,
+and what a belief in the plan does to prices on ground given back before any swap are not measured. The legal
+provisions are quoted, not interpreted by a lawyer.
+
+**Run:** `python3 scripts/actors.py` from `data/`, after `LAYOUT=five python3 scripts/unsprawl_flows.py`. Permits:
+the Census Bureau's Building Permits Survey county files (`https://www2.census.gov/econ/bps/County/co<year>a.txt`,
+2019 to 2024) in `data/raw/bps/`. Writes `data/output/actors_five.json`.
 
 ## Data
 
