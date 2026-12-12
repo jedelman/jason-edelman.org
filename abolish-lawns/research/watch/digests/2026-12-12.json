@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-12",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr52toTaRc3UVmLV2YJ",
+  "summary": "RADII reports that at least 18 golf courses in China announced closures in November and that no official reason has been given. Cardinal News reports that Roanoke, Virginia, bought the Countryside golf course land in 2005 intending private housing, that the land is now substantially vacant, and that the airport plans to buy it from the city for a runway extension.",
+  "checked": [
+    "plantlife-press",
+    "down-to-earth",
+    "mongabay-india",
+    "mongabay-indonesia",
+    "mongabay-latam",
+    "mongabay-brasil",
+    "dialogue-earth",
+    "xerces-blog",
+    "audubon-news",
+    "wild-ones",
+    "epa-watersense",
+    "chesapeake-bay-program",
+    "mwd-newsroom",
+    "crossref-new-papers",
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br"
+  ],
+  "items": [
+    {
+      "title": "RADII: at least 18 Chinese golf courses announced closures in November; no official reason given",
+      "url": "https://radii.co/article/china-golf-course-closures-fairways-to-cornfields",
+      "publisher": "RADII",
+      "kind": "news",
+      "origin": "RADII",
+      "published": "2026-12-11",
+      "quote": "At least 18 golf courses across China announced closures in November, 10 of them in the capital. One Beijing driving range shut “in accordance with requirements from relevant departments,” and courses from Shanghai to Hainan are ripping out their greens. No “official” reason has been given.",
+      "note": "The quote reports the closures and that no official reason has been given; the article's account of earlier crackdowns is not quoted here.",
+      "claims": [
+        "china-golf-closures-nov-2026"
+      ],
+      "verified": "2026-12-12T10:27:26.844Z"
+    },
+    {
+      "title": "Cardinal News: Roanoke bought the Countryside golf course land in 2005 for housing; it is now mostly vacant and the airport plans to buy it",
+      "url": "https://cardinalnews.org/2026/12/11/plan-set-for-roanoke-blacksburg-airport-to-buy-former-countryside-golf-course-land-from-city-for-2-4-million/",
+      "publisher": "Cardinal News",
+      "kind": "news",
+      "origin": "Cardinal News",
+      "published": "2026-12-11",
+      "quote": "The city bought the Countryside golf course land in 2005 for $4.1 million with the idea it would turn it over to private development for upscale housing. That did not materialize, and the property is now substantially vacant, with part being a park with soccer fields.",
+      "note": "The quote covers the land's history and present state; the article's headline reports the airport's planned purchase for a runway extension.",
+      "claims": [
+        "roanoke-countryside-golf-land-vacant"
+      ],
+      "verified": "2026-12-12T10:27:26.844Z"
+    }
+  ],
+  "unreachable": []
+}
