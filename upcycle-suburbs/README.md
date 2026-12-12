@@ -4343,6 +4343,93 @@ the months between finishing and being paid, land held before the permit, tax an
 or lender would in fact be paid in the new city is not set. The bank's reserves are its own estimate for its own
 book. No builder or lender has been asked.
 
+**Step zero: courtyard buildings on parking lots** (`data/scripts/courtyard_lots.py`,
+`data/output/courtyard_lots.json`). Jason, 12-12, on what size of building the model's floors should come in: a
+courtyard block. "This would be the model to pursue, and we could start by infilling parking lots", like the one
+behind a church in Ghent. That start needs no fund, no trust and no move.
+
+- **The model, at source.** Alicia Pederson, "Courtyard Block Essentials" (28 July 2025): "A courtyard block is framed
+  with multiple, small-lot buildings; a courtyard block is not a mega-development." † She sets an apartment complex in
+  Plano, Texas ("There are 264 units in this particular mega-development." † "The entire building is surrounded by
+  parking lots." †) against blocks in Prague and Oslo of about the same floor area, where "the floor area is chunked
+  into 10-20 smaller buildings" †. Her Prague buildings hold "8-10 units above commercial spaces" † and a stair serves
+  "typically just 5 to 10" † households.
+- **It is the small building the ledger asked for.** "Instead of one national mega-developer building a $60-$70M
+  project, you might have 15 local developers or community groups building 15 $5M projects." † Her price: "A 20,000
+  sqft, 4 story building might cost between $4-6M" †, which is $200 to $300 a square foot. Such a building holds
+  about 16 of the model's homes at $253,400 to $380,100 each. The model builds a home for $240,000
+  ($189 a square foot), just under her range. In the ledger above, a building of five to nineteen homes
+  takes 13.2 to 15.3 months and needs a margin of 30% to 35% of building cost on leased ground to pay capital as a
+  house does (62% to 68% if the builder buys the land), against 42% for a building of twenty or more.
+- **The law.** Code of Virginia § 15.2-2288.9, "(Effective January 1, 2027, until January 1, 2031)" †. A locality
+  "shall allow by right, and not require a rezoning or other legislative approval" † housing built by "a property
+  tax-exempt religious organization or a 501(c)(3) property tax-exempt nonprofit organization" † on land it has owned
+  for five years. "At least 60 percent" † of the homes must be affordable for 30 years, to households at 80% of the
+  area's median income if rented and 120% if sold. The density allowed is "a density of 20 units per acre, or the most
+  intensive existing residential unit density within 500 feet" †, whichever is greater. Height is 45 feet or the
+  tallest building within 500 feet, except that in a historic district "the maximum permitted building height shall be
+  controlled by the regulations governing the historic district" †. Parking can be required at "no more than one
+  space per residential unit" †, or at the locality's own by-right standard if that is lower. Land zoned for industry
+  or beside it is left out, and so are parcels in the compatible-use zones around a military airfield.
+- **Norfolk's religious land.** The assessor's roll classes 675 parcels as religious (cemeteries left out):
+  412 acres, 106 of them paved for parking, with land assessed at $180M. 301 are churches (299 acres,
+  78 paved) and 314 are classed vacant land (50 acres, 19 paved). By the roll's transfer dates 568 have been held
+  since before 2022 (66 carry no date and are counted as not held). 21 are zoned for industry or touch it, and
+  20 are in a historic district. 553 parcels (278 acres) pass the tests we can check.
+- **Homes on the paving.** 164 of those parcels have a tenth of an acre or more paved, 63 acres in all. By
+  right that paving holds 1,253 homes at the law's floor of 20 an acre, and 1,854 once the densest housing within
+  500 feet is counted (it sets the density above 20 for 69% of parcels; the median is 32 an acre). As courtyard buildings of four
+  floors on half the ground (68.8 homes an acre) it would hold 4,309, more than the law gives by right on most of
+  it. The unpaved part of the vacant religious land (27 acres on 288 parcels) holds another 907 by right.
+- **A block in Ghent** (by parcel number in the script). A church's own parcel (0.68 acre, 0.17 paved) and three
+  religious parcels beside it that the roll classes as vacant land: one of 0.27 acre that is nearly all parking
+  (0.25 paved), one of 0.14, and one of 0.28 (0.05 paved). A commercial parking lot of 0.25 acre touches them. The
+  roll does not class it religious and it last sold in 2025, so the five-year test keeps the law off it. All five are zoned HC-G2, a
+  historic district, and the densest housing within 500 feet is at least 70 homes an acre.
+
+  | The paved lot beside the church (11,963 square feet) | Homes |
+  |---|---|
+  | Today's zoning: 1,650 square feet of lot a home | 7.3 (26.4 an acre) |
+  | The law allows, at least | 19.2 |
+  | What fits in the district's 3 floors on 55% of the lot | 15.6 |
+
+  The law leaves a historic district its own height, so it is 25 to 35 feet here and not 45. We have assumed the
+  district's 55% lot coverage stays too. On all the religious
+  paving on the block (0.47 acre) the law allows at least 34 homes and 27 fit in three floors.
+- **The parking space decides whether there is a courtyard.** In Ghent's historic districts "1 parking space per
+  dwelling unit shall be required" †, where the city's table asks "0.5 per DU" † of an apartment building elsewhere. At
+  300 square feet a space with its aisle (ours), one space a home takes 39% of the lot. The building takes 55%, so
+  6% is left open. At half a space parking takes 20%; with none, 45% of the lot is open. The ordinance has a way
+  through: with the zoning administrator's approval a property in a historic district may put "100 percent of the
+  required minimum number of spaces" † on another lot within 500 feet.
+- **Ghent as a whole** (its civic leagues): 37 religious parcels, 14.8 acres, 4.2 paved. 11 lots of a tenth of an acre
+  or more hold 175 homes by right (3 of the lots are in a historic district and keep its height).
+- **For scale.** The city maps 3,898 acres of parking in 9,918 pieces. Religious parcels hold 106 acres of
+  it and commercial parking lots 34. As courtyard buildings all of it would hold 268,004 homes, 2.8 times
+  the 94,457 households Norfolk has. At the city's half space a home, parking would take 24% of a courtyard lot.
+
+Our reading: this is a first step that needs no rezoning and no vote. From 1 January 2027, for four years, a
+congregation with a paved lot it has held five years can put homes on it by right, and the building that fits is the
+one a local builder can take on. The land can stay the congregation's, which is the trust's ground lease in miniature. In Ghent
+the density is not what binds. The district's height and its parking space do, and the parking space is the
+difference between a courtyard and a car park. The price of building by right is that 60% of the homes are
+affordable for 30 years, and we have not costed that.
+
+Limits: the model's layout does not yet build in courtyard blocks; this section measures lots, not the region.
+"Religious" is the roll's class. The roll here carries no owner names, so who owns each parcel and whether it is
+tax-exempt is not known, and the five-year test rests on transfer dates, some of them placeholders. Homes near a
+parcel are a floor read from roll classes, so the by-right density is a floor too. The airfield zones are not
+tested. Setbacks, lot shape, trees and access are not modelled, and a "lot" is any parcel with a tenth of an acre
+paved. Her costs are her own and not Norfolk's. Whether the law's "by-right residential parking standard" means the
+city's half space or the district's one space is a lawyer's question, and so is whether the off-lot path covers the
+district's own one-space rule. None of the law here has been read by a lawyer. The district's review of new
+buildings is not read.
+
+Sources: Pederson, https://urbancourtyard.substack.com/p/courtyard-block-essentials. Code of Virginia,
+https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2288.9/. Norfolk Zoning Ordinance,
+https://www.norfolkva.gov/norfolkzoningordinance/ (as built 19 October 2026): § 3.6.6 for HC-G2, Table 5.1.7(D) and
+§ 5.1.7.C for parking. Run: `python3 scripts/courtyard_lots.py` from `data/`, after `builders_ledger.py`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
