@@ -25,6 +25,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import parcels_region as PRG                                     # noqa: E402
+import twin                                                      # noqa: E402
 
 RAW = os.path.join(HERE, "..", "raw", "parcels_region")
 OUT = os.path.join(HERE, "..", "output", "owner_positions.json")
@@ -87,6 +88,8 @@ def main():
     d["other"] = np.where(d.ground.isin(["unchanged", "outside"]), d.tot, 0.0)
     d["bare"] = (d.imp <= 0) & (d.tot > 0)
     d["away"] = d.mail == "away"
+    xk, yk = twin.to_km(twin.FRAMES["hr"], d.lon.to_numpy(float), d.lat.to_numpy(float))
+    d["sq"] = [f"{int(np.floor(a))}_{int(np.floor(b))}" for a, b in zip(np.nan_to_num(xk), np.nan_to_num(yk))]   # a 1 km square
 
     def table(e):
         g = e.groupby("g").agg(parcels=("parcelid", "size"), nc=("nc", "sum"), gb=("gb", "sum"), gb_homes=("gb_homes", "sum"),
@@ -162,8 +165,36 @@ def main():
         "the_swaps_on_ground_given_back": {"all_owners": needed(al, "gb"), "companies": needed(co, "gb"),
                                            "individuals_and_family_trusts": needed(pe, "gb"), "value_counted": float(al.gb.sum())},
     }
+    # Portfolios: how many parcels a private owner holds, across how many places and cities, and how much of the homes
+    # ground given back belongs to owners who do not live on it.
+    P = d.groupby("g").agg(parcels=("parcelid", "size"), cities=("fips", "nunique"), squares=("sq", "nunique"), nc=("nc", "sum"),
+                           gb=("gb", "sum"), gb_homes=("gb_homes", "sum"), tot=("tot", "sum"), company=("company", "max"),
+                           public=("owner_type", lambda x: (x == "public").all()))
+    P = P[~P.public]
+    bands = [("one parcel", 1, 1), ("2 to 9", 2, 9), ("10 to 99", 10, 99), ("100 or more", 100, 10 ** 9)]
+    def band(x):
+        return {"owners": int(len(x)), "parcels": int(x.parcels.sum()), "value_on_ground_given_back": float(x.gb.sum()),
+                "share_of_it": float(x.gb.sum() / P.gb.sum()), "land_on_the_new_citys_ground": float(x.nc.sum()),
+                "share_of_that": float(x.nc.sum() / P.nc.sum()), "of_which_companies": int(x.company.sum()),
+                "median_one_km_squares_they_sit_in": float(x.squares.median()) if len(x) else None,
+                "in_more_than_one_city": int((x.cities > 1).sum())}
+    hm = d[(d.mail != "") & (d.gb_homes > 0) & (d.owner_type != "public")]
+    out["portfolios"] = {
+        "private_owners_by_parcels_held": {name: band(P[(P.parcels >= lo) & (P.parcels <= hi)]) for name, lo, hi in bands},
+        "owners_in_more_than_one_city": {"owners": int((P.cities > 1).sum()), "value": float(P.tot[P.cities > 1].sum()),
+                                         "share_of_private_value": float(P.tot[P.cities > 1].sum() / P.tot.sum())},
+        "homes_ground_given_back_whose_owner_gets_mail_elsewhere": {
+            "share_of_value": float(hm.gb_homes[hm.mail != "here"].sum() / hm.gb_homes.sum()),
+            "value": float(hm.gb_homes[hm.mail != "here"].sum()), "of_value_with_a_mailing_address": float(hm.gb_homes.sum()),
+            "note": "Cities that share a mailing address (not Norfolk). An owner whose mail goes elsewhere does not live there"
+                    " and can swap without moving house."},
+        "note": "Public owners left out. A square is one kilometre on a side.",
+    }
     json.dump(out, open(OUT, "w"), indent=1)
     B = lambda v: f"${v / 1e9:,.2f}B"
+    for name, v in out["portfolios"]["private_owners_by_parcels_held"].items():
+        print(f"  holds {name}: {v['owners']:,} owners ({v['of_which_companies']:,} companies), {v['parcels']:,} parcels | given back {B(v['value_on_ground_given_back'])} ({v['share_of_it']:.1%}) | new-city land {B(v['land_on_the_new_citys_ground'])} ({v['share_of_that']:.1%}) | median squares {v['median_one_km_squares_they_sit_in']} | in 2+ cities {v['in_more_than_one_city']:,}")
+    print("  in more than one city:", out["portfolios"]["owners_in_more_than_one_city"], "| absentee on homes ground given back:", {k: v for k, v in out["portfolios"]["homes_ground_given_back_whose_owner_gets_mail_elsewhere"].items() if k != "note"})
     print("grouping:", out["grouping"])
     for p, v in out["companies_by_position"].items():
         print(f"  companies {p}: {v['owners']:,} owners, {v['parcels']:,} parcels | new-city land {B(v['land_on_the_new_citys_ground'])} | given back {B(v['value_on_ground_given_back'])} (homes ground {B(v['of_which_on_homes_ground'])}) | elsewhere {B(v['value_elsewhere'])}")

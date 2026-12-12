@@ -326,5 +326,65 @@
    "owners_for_99_percent": 174321
   },
   "value_counted": 101825857450.0
+ },
+ "portfolios": {
+  "private_owners_by_parcels_held": {
+   "one parcel": {
+    "owners": 251164,
+    "parcels": 251164,
+    "value_on_ground_given_back": 74490273189.0,
+    "share_of_it": 0.768504373736576,
+    "land_on_the_new_citys_ground": 1717860440.0,
+    "share_of_that": 0.600130125628514,
+    "of_which_companies": 9336,
+    "median_one_km_squares_they_sit_in": 1.0,
+    "in_more_than_one_city": 0
+   },
+   "2 to 9": {
+    "owners": 16279,
+    "parcels": 43519,
+    "value_on_ground_given_back": 15882629292.0,
+    "share_of_it": 0.1638585758219652,
+    "land_on_the_new_citys_ground": 756077870.0,
+    "share_of_that": 0.2641338589228117,
+    "of_which_companies": 4120,
+    "median_one_km_squares_they_sit_in": 2.0,
+    "in_more_than_one_city": 2386
+   },
+   "10 to 99": {
+    "owners": 531,
+    "parcels": 10234,
+    "value_on_ground_given_back": 4776574733.0,
+    "share_of_it": 0.04927916648226481,
+    "land_on_the_new_citys_ground": 337335450.0,
+    "share_of_that": 0.1178472716837529,
+    "of_which_companies": 424,
+    "median_one_km_squares_they_sit_in": 8.0,
+    "in_more_than_one_city": 193
+   },
+   "100 or more": {
+    "owners": 20,
+    "parcels": 3429,
+    "value_on_ground_given_back": 1779409250.0,
+    "share_of_it": 0.01835788395919398,
+    "land_on_the_new_citys_ground": 51206170.0,
+    "share_of_that": 0.01788874376492135,
+    "of_which_companies": 15,
+    "median_one_km_squares_they_sit_in": 21.5,
+    "in_more_than_one_city": 7
+   }
+  },
+  "owners_in_more_than_one_city": {
+   "owners": 2586,
+   "value": 17000040424.0,
+   "share_of_private_value": 0.10505215851985984
+  },
+  "homes_ground_given_back_whose_owner_gets_mail_elsewhere": {
+   "share_of_value": 0.27662542136834484,
+   "value": 18543228320.0,
+   "of_value_with_a_mailing_address": 67033710164.0,
+   "note": "Cities that share a mailing address (not Norfolk). An owner whose mail goes elsewhere does not live there and can swap without moving house."
+  },
+  "note": "Public owners left out. A square is one kilometre on a side."
  }
 }

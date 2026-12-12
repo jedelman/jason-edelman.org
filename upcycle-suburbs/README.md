@@ -4063,6 +4063,15 @@ same name or the same company mailing address count as one owner (16,914 company
   by 930 of them and three quarters by 6,375. The 95% the fund must hold on ground rent at the Aaa price takes
   13,923.
 - **And the swaps.** 190,451 owners hold ground given back; half its value is held by 29,504 of them.
+- **Mostly one parcel each.** 251,164 private owners hold a single parcel, and between them 77% of the value on ground
+  given back and 60% of the land on the new city's ground. 551 hold ten or more. Those hold 7% of the value on ground
+  given back and 14% of the new city's land, their parcels sit in a median of 8 separate one-kilometre squares (21 for
+  the twenty with a hundred or more), and 200 of them hold in more than one city. So by assessed value the ground is
+  not held by a few. What differs is the view: most owners hold one lot and a few hundred hold many places at once.
+- **Who can go first.** Where a city shares mailing addresses, 28% of the value on homes ground given back ($18.5B of
+  $67.0B) belongs to owners whose mail goes somewhere else. They can swap without moving house. On the model's
+  schedule a swap at the start pays the whole of today's value, and a landlord who waits for the tenant to leave gets
+  0.84 of it. So first come, first served gives the first places in the queue to owners who do not live there.
 
 Limits of this count: people who share a name count as one owner, and a company's separate LLCs count apart where no
 mailing address is shared (all of Norfolk). Condominium and homeowners' associations count as companies. The two
