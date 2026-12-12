@@ -3891,6 +3891,55 @@ swaps and the rent has not yet moved in.
   indexed, and a holder willing to wait about twenty years for rent to catch up with interest. The owners taking swaps
   are owed $58.5 billion over the same years.
 
+**What others have done at these steps.** A reader's report, with the quotes marked † re-read by us at the linked
+source. Where we could not reach the source we say so.
+
+- **Owners paid in land, not money (Japan's land readjustment).** Owners pool their lots and each gets back a smaller,
+  serviced one; the land given up makes the streets and is sold to pay for the works. An owners' association can bind
+  the rest: "agreement of two-thirds of the land owners and two-thirds of the land lease holders is required"†, though
+  "local governments as approvers generally suggest to collect the agreement of 80–90 percent"†, and "Public
+  implementers are not required to collect agreement from land right holders."† It has made "approximately 3,700 km2,
+  occupying 30 percent of the total urban area in the whole country"†. In subsidised projects "more than 50 percent of
+  the total of land value increase must be recouped into the project revenue through the sales of reserve lands."†
+  ([World Bank case study](https://documents1.worldbank.org/curated/en/481571569562840686/pdf/Land-Readjustment-in-Japan-Case-Study.pdf),
+  which describes the law; the statute's own site refused the reader, so we have not read it.)
+- **The same, ordered by the town (Germany).** The reader read the building code's sections 46, 55 and 58: the
+  municipality orders a readjustment on its own responsibility with no owners' vote, land for streets and green comes
+  off the top, the land contribution is capped at 30% on ground serviced for the first time and 10% elsewhere, and gain
+  beyond that is settled in money. The statute's site did not answer us, so this is the reader's reading.
+- **The price fixed at a date before the plan (France).** A zone d'aménagement différé gives a public body first
+  refusal on every sale inside it, so as "d'éviter que l'annonce de ce projet ne provoque une envolée des prix"† (to
+  keep the project's announcement from sending prices up;
+  [Cerema](https://outil2amenagement.cerema.fr/outils/la-zone-damenagement-differe-zad-et-droit-preemption-associe)).
+  It lasts "six ans renouvelables"†, and land in it is valued as at the zone's publication or, "dans tous les cas"† (in
+  every case), the date of its last renewal, whether it comes by "l'exercice du
+  droit de préemption, de délaissement ou une expropriation"† (first refusal, the owner's own demand to be bought, or
+  expropriation). So the price is held for six years at a time, not for good.
+  ([Ministerial answer, 15 May 2012](https://questions.assemblee-nationale.fr/dyn/13/questions/QANR5L13QE123350.pdf).
+  The code's own site refused the reader, and we have not checked for changes since 2020.) First refusal is used on
+  few sales: "de l'ordre de 1 % des déclarations d'intention d'aliéner"† (about 1% of notified sales;
+  [Conseil d'État, 2008](https://conseil-etat.fr/content/download/161688/file/droit_preemption_%202008.pdf)).
+- **Virginia has that rule already, for takings.** Whoever sets compensation "may not consider any increase or decrease
+  in the fair market value of the property caused by the public use for which the property is being acquired, or by
+  the likelihood that the property would be acquired for such public use"†
+  ([Code of Virginia § 25.1-230](https://law.lis.virginia.gov/vacode/title25.1/chapter2/section25.1-230/)). It applies
+  only where the ground can be taken at all, which is Step 1's open question, and we read no court's ruling on how far
+  "the public use" reaches for a plan of many parcels over decades.
+- **Voluntary buyouts are slow with federal money and fast with local.** A federally funded purchase "typically takes
+  at least 2 to 3 years, and can take longer"†; Charlotte-Mecklenburg's own programme "can fund and conduct
+  acquisitions in 2 to 4 months"†. Owners drop out: "the average project acquired 21 percent fewer properties than were
+  initially proposed"†, and that is of owners who had volunteered.
+  ([GAO-22-106037](https://www.gao.gov/assets/d22106037.pdf)) A study of 43,633 federal buyouts puts the median at 5.3
+  years from the disaster to the project's close (Mach and others, *Science Advances*, 2019; the reader's reading, since
+  the journal's host put a challenge page in front of us).
+- **Where neighbours asked together, nearly all came.** After the 2012 storm, on Staten Island, "one organizer asked if
+  residents would support a buyout program"†, and "In Oakwood Beach, 99 percent of residents have submitted
+  applications for the buyout program"†. The same report calls it "a rather unique case"†.
+  ([Lincoln Institute, 2016](https://www.lincolninst.edu/sites/default/files/pubfiles/buy-in-for-buyouts-full.pdf))
+- **Not found:** any study of what houses sell for between an area's being named for buyout and its being bought, and
+  any count of how often Washington's or Montgomery County's first-refusal rights on rental buildings are used. Both
+  places match the outside buyer's price, by the reader's reading of their rules.
+
 **What the path does to the destination (our reading).**
 
 - **The ground comes first, or its owners come in.** The sums hold only if the new city's ground is bought near
