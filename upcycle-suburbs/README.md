@@ -4214,20 +4214,51 @@ acres or more is held, from the owner field, and writes the type and no name.
   it up would take 169 years in Virginia Beach, 311 in Chesapeake and 767 in Suffolk. A generation of thirty years
   reaches 18%, 10% and 4% of it: 17,157 acres of the 258,495, about 7%. So what the plan ends is worth a great deal on
   a small part of this ground and little on the rest.
-- **A yardstick for buying the right.** Price the acres a generation would reach at what Virginia Beach's assessor
-  adds at the edge ($81,173 an acre) and the rest at what its programme paid in fiscal year 2025, and the whole comes
-  to $3.79B, about 8% of the fund. Those are two Virginia Beach prices stretched over three cities, so read it for the
-  order of size only.
+- **Farming explains a seventh of its price, or less.** Virginia Tech's use-value estimates put an acre's worth as a
+  farm at $2,030 in Virginia Beach and $2,520 in Chesapeake (income approach, average of land classes I to VII, in the
+  brochures that "apply to 2027" †). The rolls assess the open private ground at $28,792 and $18,171 an acre. Farming
+  explains 7% and 14% of that. The other $1.74B of assessed land value in the two cities rests on something else,
+  mostly the chance of building.
+  [Virginia Beach](https://luva.aaec.vt.edu/wp-content/uploads/2026/09/Brochure_Virginia_Beach_C.pdf) ·
+  [Chesapeake](https://luva.aaec.vt.edu/wp-content/uploads/2026/09/Brochure_Chesapeake_C.pdf) ·
+  [Suffolk](https://luva.aaec.vt.edu/wp-content/uploads/2026/09/Brochure_Suffolk_C.pdf)
+- **What turning it into lots pays.** Acres of house lots a year times the gap between a lot's acre and open
+  ground's: $198M a year in the two cities, before streets, pipes and the builder's share. The plan's building is
+  $3.41B a year.
 
-Our reading of what an offer to these holders has to beat: holding until the next death, which costs little and
-taxes nothing. An offer in cash loses to that. One that buys the right and leaves the land and the name on it, pays
-in long paper that heirs can divide, or exchanges for other ground untaxed, competes with it, and Virginia Beach has
-closed such bargains since 1997. We are not lawyers or tax advisers, and none of this has been read by one.
+Our reading: holding until the next death costs little and taxes nothing, so no price short of the full payday
+moves this ground, and a full payday is what the plan exists to end. Virginia Beach's programme shows these holders
+will take long paper for the right to build. We are not lawyers or tax advisers, and none of this has been read by
+one.
 
-Our reading: the model had no column for this ground. The swap pays for homes on ground given back. Nothing in the
-plan pays for the chance of a subdivision or charges for it, and the plan ends that chance on all of this ground at
-once. Its holders belong in the cast, ahead of step 1. Virginia Beach's programme is also a working case of the move
-step 1 found for the new city's owners: land rights exchanged for a long bond.
+**The right to develop is not bought.** Jason: "we don't want to incentivize or reward sprawl. The whole game is
+moving investment dollars from land speculation to urban capital." So the fund pays nothing for the chance of a
+subdivision, and the model carries no such line. What buying it would cost stays here only as a measure of what the
+plan ends: $2.57B at Virginia Beach's price for every acre, or $3.79B with the acres a generation would reach priced
+at what Virginia Beach's assessor adds at the edge ($81,173 an acre). Both stretch Virginia Beach's prices over three
+cities, so read them for the order of size.
+
+- **A chance is not a vested right.** Virginia protects a landowner's rights in a use when the owner "obtains or is
+  the beneficiary of a significant affirmative governmental act that remains in effect allowing development of a
+  specific project" †, relies on it in good faith and has spent substantially in pursuit of it. Open ground with no
+  approved project meets none of the three, on our reading.
+  [§ 15.2-2307](https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2307/)
+- **The farm tax rate is the city's to give.** A city "may provide in the ordinance that property located in
+  specified zoning districts shall not be eligible" † for use-value taxation. The law's open-space class already
+  ties the lower tax to a promise: a "recorded perpetual easement" † or a recorded commitment "not to change the use
+  to a nonqualifying use" †. So a city could keep the farm rate for ground that has given up building and tax the
+  rest on what the roll says it is worth. Waiting would then cost something every year.
+  [§ 58.1-3231](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3231/) ·
+  [§ 58.1-3233](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3233/)
+- **Where the money can go.** The plan's outlets for capital are building, $3.41B a year on leased ground with no
+  land to finance, and the fund's bonds, whose debt peaks at $68.0B. That is seventeen times what turning open ground
+  into lots pays out in a year. The one untaxed road from land into them is an exchange for other real property, and
+  whether a building on leased ground counts as that is unread.
+
+Our reading: the model had no column for this ground, and it still pays nothing there. The plan ends the chance of a
+subdivision on all of it at once. What it puts in front of the holders is a larger place for the same money: building
+and lending in the city, where the return comes from what is built and not from waiting. They belong in the cast,
+ahead of step 1, as the holders the plan asks most of and pays least.
 
 Limits: values are assessed, and may be use values. Chesapeake shares no owner, so its public land is set apart only
 by protected-area outlines from OpenStreetMap, which miss some. Suffolk shares no values, so "open" there means

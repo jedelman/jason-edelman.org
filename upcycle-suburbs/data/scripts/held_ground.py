@@ -42,6 +42,10 @@ SINCE, NEAR_KM = 2000, 0.5                                       # the edge: wit
 # six closings (Agricultural Reserve Program FY25 Annual Report: "an easement value of $4,643,899" on 467.32 acres).
 ARP_FY25_VALUE, ARP_FY25_ACRES = 4_643_899.0, 467.32
 ARP_TOTAL_ACRES = 11_358.0                                       # the programme's flyer, revised June 2026
+# What an acre is worth as a farm: Virginia Tech's Land Use-Value Assessment Program, each city's brochure of estimates
+# that "apply to 2027", Table 1 (income approach), average of land classes I to VII, without risk, dollars an acre.
+# https://luva.aaec.vt.edu/wp-content/uploads/2026/09/Brochure_<City>_C.pdf
+FARM_VALUE = {"Virginia Beach": 2030.0, "Chesapeake": 2520.0, "Suffolk": 2380.0}
 BPS = os.path.join(HERE, "..", "raw", "bps")                     # Census Building Permits Survey, county files
 BPS_YEARS = range(2019, 2025)
 GENERATION = 30
@@ -224,6 +228,29 @@ def main():
         "the_same_price_on_all_the_open_private_ground": arp * tot,
         "note": "A yardstick, not an estimate: the programme buys rights in Virginia Beach's rural south, where little may be built"
                 " anyway, and pays over 25 years. Ground nearer the edge would ask more."}
+    # How much of the open ground's assessed value farming explains, and what the conversion of open ground to house
+    # lots pays out in a year, before streets, pipes and the builder's share.
+    game = {}
+    for name, v in c.items():
+        o, w = v["open_private_ground"], v["the_wait"]
+        g = {"farm_value_an_acre": FARM_VALUE[name]}
+        if "land_value_an_acre" in o:
+            g.update(assessed_an_acre=o["land_value_an_acre"], share_farming_explains=FARM_VALUE[name] / o["land_value_an_acre"],
+                     assessed_land=o["land_value"], as_farm_land=FARM_VALUE[name] * o["acres"],
+                     assessed_above_farm_value=o["land_value"] - FARM_VALUE[name] * o["acres"],
+                     paid_out_a_year_before_costs=w["acres_of_lots_a_year"] * (v["house_lots"]["land_value_an_acre"] - o["land_value_an_acre"]))
+        game[name] = g
+    A = json.load(open(os.path.join(HERE, "..", "output", "actors_five.json")))
+    build = A["step_1_played"]["lease_to_builders"]
+    out["the_land_game_and_the_city"] = {
+        "cities": game,
+        "assessed_above_farm_value_two_cities": sum(g.get("assessed_above_farm_value", 0.0) for g in game.values()),
+        "paid_out_a_year_before_costs_two_cities": sum(g.get("paid_out_a_year_before_costs", 0.0) for g in game.values()),
+        "the_plans_building_a_year": build,
+        "note": "Two cities share values (Virginia Beach, Chesapeake). Assessed above farm value is the part of the open ground's assessed"
+                " land value that farming does not explain; some of it is house sites and amenity, and where a parcel is taxed on use"
+                " the roll may already show less than the market. The yearly figure is acres of house lots a year times the gap"
+                " between a lot's acre and open ground's."}
     reached = sum(v["the_wait"]["share_reached_in_a_generation"] * v["open_private_ground"]["acres"] for v in c.values())
     edge = c["Virginia Beach"]["at_the_edge"]
     premium = edge["land_value_an_acre"] - edge["land_value_an_acre_away_from_the_edge"]
@@ -260,6 +287,9 @@ def main():
         print("   the wait:", {k: (round(x, 3) if isinstance(x, float) else x) for k, x in v["the_wait"].items() if k != "note"})
         if "at_the_edge" in v: print("   at the edge:", {k: (round(x) if isinstance(x, float) and x > 2 else x) for k, x in v["at_the_edge"].items() if k != "rule"})
     print("three cities:", {k: (round(x, 3) if x < 2 else round(x, 1)) for k, x in out["three_cities"].items()}, "| new city acres", round(out["the_new_citys_ground_acres"]))
+    L = out["the_land_game_and_the_city"]
+    print("land game:", {n: {k: (round(x, 3) if x < 2 else round(x)) for k, x in g.items()} for n, g in L["cities"].items()})
+    print("  above farm value $B", round(L["assessed_above_farm_value_two_cities"] / 1e9, 3), "| paid out a year $M", round(L["paid_out_a_year_before_costs_two_cities"] / 1e6, 1), "| plan's building:", L["the_plans_building_a_year"])
     print("a generation:", {k: (round(x, 3) if isinstance(x, float) and x < 2 else (round(x) if isinstance(x, float) else x)) for k, x in out["a_generation_of_building"].items() if k != "note"})
     print("untaxed:", out["a_couple_can_pass_untaxed"])
     print("the right to develop:", {k: (round(x) if isinstance(x, float) else x) for k, x in out["what_a_city_here_pays_for_the_right_to_develop"].items() if k != "note"})
