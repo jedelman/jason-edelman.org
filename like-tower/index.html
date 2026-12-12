@@ -84,11 +84,13 @@ button.link:hover { color: var(--like); }
 }
 h1 { margin: 0; font: italic 400 1.5rem/1.1 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
 .account {
-  margin: 0 0 0 auto; min-width: 0; font-size: 0.86rem; color: var(--ink-2);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin: 0 0 0 auto; min-width: 0; display: flex; align-items: baseline; gap: var(--s3);
+  font-size: 0.86rem; color: var(--ink-2); white-space: nowrap;
 }
+.account .as { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .account b { color: var(--ink); font-weight: 700; }
-.account button { margin-left: var(--s2); }
+.account button { flex: none; }
+@media (max-width: 26rem) { .account .pre { display: none; } }
 .bar > .link { font-size: 0.86rem; flex: none; }
 
 /* ── The scroll is the clock ────────────────────────────── */
