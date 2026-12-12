@@ -503,7 +503,9 @@ def score():
                                       "off_the_base_outside_the_ground_in_play": float(res[~S].sum() * (1 - f_out))},
                     "outside_the_ground_in_play_today": {"residents_off_the_base": float(res[~S].sum()),
                                                          "of_them_short_of_work": float((res * ~S * ~routed["work"]).sum()),
-                                                         "of_them_short_of_travel": float((res * ~S * ~routed["travel"]).sum())}}
+                                                         "of_them_short_of_travel": float((res * ~S * ~routed["travel"]).sum()),
+                                                         "of_them_short_of_each": {k: float((res * ~S * ~v).sum()) for k, v in routed.items()},
+                                                         "of_them_with_work_and_travel": float((res * ~S * fixed).sum())}}
 
         shops, pub = ("grocery", "pharmacy", "clinic"), {"library": lib_people}
         # a. nobody moves: the shops today's density keeps open, a library branch and pocket parks
@@ -527,6 +529,14 @@ def score():
                                                                       keep=True)
         return out
 
+    if os.environ.get("SWEEP"):                  # infill_norfolk_sweep.py: the same steps at other bus frequencies
+        keys = os.environ["SWEEP"].split(",")
+        sw = {k: run(k) for k in keys}
+        json.dump(sw, open(os.path.join(OUT, "infill_norfolk_sweep_runs.json"), "w"), indent=1)
+        for k in keys:
+            b = sw[k]["plus_public_things_parks_until_none_are_short"]
+            print(f"== {k}: pass off the base {b['pass_off_the_base']:.2%}; moved {b['moved']['people']:,.0f}")
+        return
     res = {"what": "Norfolk alone: courtyard buildings on parking and vacant lots, and the car-free test.",
            "rules": {"people_a_square_metre_of_lot": PEOPLE_M2, "floors": FLOORS, "share_of_lot_built_on": COVER, "people_a_home": HOME_PEOPLE,
                      "lot_minimum_acres": MIN_LOT / ACRE, "dry_line_m": U.DRY_M, "jobs": JOBS, "minutes": RULE,

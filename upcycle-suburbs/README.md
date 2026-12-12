@@ -4986,6 +4986,79 @@ civic leagues from the assessor's parcel records. † re-read by us in the sourc
 
 Run, from `data/`, after the land-trust script: `python3 scripts/infill_norfolk_layout.py`.
 
+**Norfolk alone: how frequent the buses must be to keep people where they live, and the carbon of buses against
+moving** (`data/scripts/infill_norfolk_sweep.py`, `data/scripts/infill_norfolk_carbon.py`,
+`data/output/infill_norfolk_sweep_runs.json`, `data/output/infill_norfolk_carbon.json`). Jason, 12-12: "You said
+frequent buses preserve neighborhoods. How frequent? And what's the relative carbon impact tradeoff between running more
+buses and moving people if we're going to stay car free? How many people have to move for car free to also be carbon
+neutral?"
+
+We ran the infill path again with every route at least every 60, 30, 20, 10 and 7.5 minutes (reach.py's FREQ rule,
+timed for origins in Norfolk's blocks only; the 15-minute run on those origins gives exactly the full run's 82,148
+movers). Bus hours are Norfolk's part of HRT's timetable at each frequency, as the money section counts them. Carbon, in
+tonnes of CO2 (sources below):
+
+| Buses | People who move | Bus revenue hours a year in Norfolk | Cost a year | Buses, t a year, diesel (electric) | Building, t once | Homes, t saved a year | Movers whose home savings equal the buses |
+|---|---|---|---|---|---|---|---|
+| today's buses | 119,487 | 262,855 | $33M | 7,858 (2,152) | 1.86M | 104,650 | 8,972 |
+| every 60 minutes | 118,685 | 305,494 | $38M | 9,133 (2,501) | 1.84M | 103,948 | 10,428 |
+| every 30 minutes | 107,372 | 418,533 | $53M | 12,512 (3,427) | 1.67M | 94,039 | 14,286 |
+| every 20 minutes | 93,973 | 618,570 | $78M | 18,493 (5,064) | 1.46M | 82,304 | 21,115 |
+| every 15 minutes | 82,148 | 776,755 | $98M | 23,222 (6,359) | 1.28M | 71,948 | 26,514 |
+| every 10 minutes | 58,527 | 1,167,818 | $147M | 34,913 (9,561) | 0.91M | 51,260 | 39,863 |
+| every 7.5 minutes | 59,039 | 1,539,602 | $193M | 46,028 (12,605) | 0.92M | 51,709 | 52,553 |
+
+*How frequent.* Each step up keeps more people home: every 30 minutes spares 12,115 moves, every 15
+spares 37,339, every 10 spares 60,960, half of them. Past every 10 minutes it stops: every 7.5 minutes keeps no more. Of
+the 58,527 who still move at every 10 minutes, 37,847 already reach work and the airport or station by bus;
+they move because no pharmacy (44,900 short) or grocery (24,449 short) is within 20 minutes, and their own
+blocks are too thin to keep one open. Past that point the limit on keeping a neighbourhood is its shops, not its buses.
+
+*The carbon trade.* A bus revenue hour burns 29.9 kg of CO2 at HRT's 2024 diesel rate (8.2 kg as a battery
+bus on today's Virginia grid). Each mover's new floor carries 15.5 t once (14.1 to 19.3). A person who
+leaves a detached house for an apartment in a building of five or more saves 0.88 t a year at home on today's
+grid (2.16 t against 1.28 t), so a mover's building is repaid in 18 years. Against today's buses, every 15
+minutes avoids 0.58M t of building but adds 15,364 t a year of buses and gives up 32,703 t a
+year of home savings; moving more comes out lower in carbon after 12 years with diesel buses, 16 with battery
+buses, and 34 on a clean grid with homes still burning gas. Every 10 minutes: 12, 16 and 34. If the grid is clean
+and homes are electric too, the yearly terms go to zero, only the building counts, and frequent buses win outright.
+
+*Carbon neutral.* No number of movers makes a diesel bus or a gas furnace neutral. On today's grid the home savings
+of the last column's movers cancel the buses' yearly CO2, and every frequency needs more movers than that, so each
+year the car-free city's buses are more than paid for by its homes; its building, 0.9M to 1.9M t,
+is the carbon debt. Truly neutral takes battery buses on clean power and electric homes, and then the fewer people move,
+the less carbon. For scale, Norfolk's 94,457 households' driving emits 0.64M to 0.95M t a year at the project's
+two yardsticks (17,000 miles a household at 400 g a mile; the climate study's 10.1 t a metro household). Giving up the
+car saves more in a year than the busiest bus schedule here emits in a decade, and repays the most building in two to
+three years.
+
+Our reading. The choice between buses and moving is small beside the choice to give up the car; on carbon it comes
+down to the grid. While Virginia's grid and homes burn gas, moving into apartments is the lower-carbon path after about
+a dozen years. Once they don't, frequent buses that keep people home are. Either way the pharmacy, not the bus, sets the
+floor on who has to move.
+
+Limits. The home figures are the South's averages by housing type from one survey year: apartments' lower use partly
+reflects smaller and different households, new buildings built to today's code would use less than the average
+apartment, and old houses can be retrofitted; we take the movers as all leaving detached houses, which overstates the
+saving where they don't. The building figure is nine California buildings over a 60-year life, so it counts
+replacements; nothing is counted for the houses left behind. Bus carbon is tailpipe CO2 (and the grid's for battery
+buses), not fuel's upstream. Diesel per hour is HRT's 2024 average and the battery figure the national median; frequency
+adds runs to today's patterns, not a redesigned network. The cars are context at two yardsticks, not measured.
+
+Sources: EPA, [GHG Emission Factors Hub 2025](https://www.epa.gov/system/files/documents/2025-01/ghg-emission-factors-hub-2025.pdf)
+(diesel fuel 10.21 kg CO2 a gallon; natural gas 53.06, propane 62.87 and distillate fuel oil no. 2 73.96 kg CO2 a
+million Btu; eGRID subregion SRVC, SERC Virginia/Carolina, 590.2 lb CO2 a MWh)†; National Transit Database,
+[2022–2025 Fuel and Energy](https://data.transportation.gov/d/8ehq-7his) and 2024 metrics (`data/raw/ntd/`; HRT bus,
+directly operated, 2024: 2,251,807 gallons of diesel over 8,841,349 miles; 769,031 revenue hours); EIA, Residential
+Energy Consumption Survey 2020, [table CE1.4](https://www.eia.gov/consumption/residential/data/2020/c&e/pdf/ce1.4.pdf)
+and [table CE2.4](https://www.eia.gov/consumption/residential/data/2020/c&e/pdf/ce2.4.pdf)†; Carbon Leadership
+Forum, [The California Carbon Report](https://digital.lib.washington.edu/researchworks/bitstreams/5db4c2ff-0689-409c-8b0b-2768a521a0c6/download)
+(May 2024), Table B1: residential multi-family embodied carbon, median 330 kg CO2e a m2, quartiles 300 and 410, n=9†.
+† read by us in the source's own text or file.
+
+Run, from `data/`: `python3 scripts/infill_norfolk_sweep.py prep`, the reach.py runs in that script's docstring, then
+`SWEEP=f60,f30,f20,f15,f10,f7 python3 scripts/infill_norfolk.py score` and `python3 scripts/infill_norfolk_carbon.py`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
