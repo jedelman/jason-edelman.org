@@ -165,7 +165,68 @@
    "more_a_year": 12024.19839256651,
    "more_a_year_less_one_car": 5554.19839256651,
    "more_a_year_less_every_car_the_average_household_owns": 1680.7056921843268,
+   "more_a_year_less_every_car_the_average_renting_household_owns": 4016.2206936308794,
    "cars_that_close_the_gap": 1.858454156501779
+  },
+  "the_same_home_held_in_common": {
+   "what_a_renting_household_pays_today_for_rent_and_its_cars": 23718.321182112362,
+   "cars_a_renting_household": 1.2377090724784592,
+   "what_an_owning_household_pays_today_for_its_home_and_its_cars": 33729.28126230913,
+   "cars_an_owning_household": 2.0277346555758937,
+   "owner_costs_a_year": 20609.838040733102,
+   "at_the_yield_norfolks_rentals_earn_against_an_owner_today_with_no_car": -5994.739386565889,
+   "bond_years": 30,
+   "running_cost_share_of_gross_rent": 0.4,
+   "at_the_yield_norfolks_rentals_earn": {
+    "a_year": 27734.54187574324,
+    "against_today_with_no_car": 4016.2206936308794
+   },
+   "running_costs_as_the_new_homes_share": {
+    "running_costs_a_year": 11093.816750297297,
+    "the public's rate": {
+     "real_rate": 0.031796666666666674,
+     "bond_payment_a_year": 12951.904891586522,
+     "a_year_while_the_bonds_run": 24045.72164188382,
+     "against_today_with_no_car": 327.4004597714593,
+     "against_todays_rent_alone": 8335.37815870709,
+     "cars_that_close_the_gap_on_rent_alone": 1.2883119256116058,
+     "a_year_once_they_are_repaid": 11093.816750297297,
+     "against_today_with_no_car_once_repaid": -12624.504431815065
+    },
+    "Aaa corporate bonds": {
+     "real_rate": 0.03859666666666667,
+     "bond_payment_a_year": 14102.329451256206,
+     "a_year_while_the_bonds_run": 25196.146201553503,
+     "against_today_with_no_car": 1477.8250194411412,
+     "against_todays_rent_alone": 9485.802718376772,
+     "cars_that_close_the_gap_on_rent_alone": 1.4661209765651888,
+     "a_year_once_they_are_repaid": 11093.816750297297,
+     "against_today_with_no_car_once_repaid": -12624.504431815065
+    }
+   },
+   "running_costs_as_an_existing_rentals_dollars": {
+    "running_costs_a_year": 6284.137393270693,
+    "the public's rate": {
+     "real_rate": 0.031796666666666674,
+     "bond_payment_a_year": 12951.904891586522,
+     "a_year_while_the_bonds_run": 19236.042284857216,
+     "against_today_with_no_car": -4482.278897255146,
+     "against_todays_rent_alone": 3525.6988016804844,
+     "cars_that_close_the_gap_on_rent_alone": 0.544930263010894,
+     "a_year_once_they_are_repaid": 6284.137393270693,
+     "against_today_with_no_car_once_repaid": -17434.18378884167
+    },
+    "Aaa corporate bonds": {
+     "real_rate": 0.03859666666666667,
+     "bond_payment_a_year": 14102.329451256206,
+     "a_year_while_the_bonds_run": 20386.466844526898,
+     "against_today_with_no_car": -3331.8543375854642,
+     "against_todays_rent_alone": 4676.123361350166,
+     "cars_that_close_the_gap_on_rent_alone": 0.722739313964477,
+     "a_year_once_they_are_repaid": 6284.137393270693,
+     "against_today_with_no_car_once_repaid": -17434.18378884167
+    }
+   }
   }
  },
  "every_15_minutes": {
@@ -263,7 +324,68 @@
    "more_a_year": 12171.671722338431,
    "more_a_year_less_one_car": 5701.671722338431,
    "more_a_year_less_every_car_the_average_household_owns": 1828.179021956248,
+   "more_a_year_less_every_car_the_average_renting_household_owns": 4163.694023402801,
    "cars_that_close_the_gap": 1.8812475614124313
+  },
+  "the_same_home_held_in_common": {
+   "what_a_renting_household_pays_today_for_rent_and_its_cars": 23718.321182112362,
+   "cars_a_renting_household": 1.2377090724784592,
+   "what_an_owning_household_pays_today_for_its_home_and_its_cars": 33729.28126230913,
+   "cars_an_owning_household": 2.0277346555758937,
+   "owner_costs_a_year": 20609.838040733102,
+   "at_the_yield_norfolks_rentals_earn_against_an_owner_today_with_no_car": -5847.266056793967,
+   "bond_years": 30,
+   "running_cost_share_of_gross_rent": 0.4,
+   "at_the_yield_norfolks_rentals_earn": {
+    "a_year": 27882.015205515163,
+    "against_today_with_no_car": 4163.694023402801
+   },
+   "running_costs_as_the_new_homes_share": {
+    "running_costs_a_year": 11152.806082206065,
+    "the public's rate": {
+     "real_rate": 0.031796666666666674,
+     "bond_payment_a_year": 13020.774265734075,
+     "a_year_while_the_bonds_run": 24173.58034794014,
+     "against_today_with_no_car": 455.2591658277779,
+     "against_todays_rent_alone": 8463.236864763408,
+     "cars_that_close_the_gap_on_rent_alone": 1.3080737039819796,
+     "a_year_once_they_are_repaid": 11152.806082206065,
+     "against_today_with_no_car_once_repaid": -12565.515099906297
+    },
+    "Aaa corporate bonds": {
+     "real_rate": 0.03859666666666667,
+     "bond_payment_a_year": 14177.315996591442,
+     "a_year_while_the_bonds_run": 25330.122078797507,
+     "against_today_with_no_car": 1611.8008966851448,
+     "against_todays_rent_alone": 9619.778595620775,
+     "cars_that_close_the_gap_on_rent_alone": 1.486828221888837,
+     "a_year_once_they_are_repaid": 11152.806082206065,
+     "against_today_with_no_car_once_repaid": -12565.515099906297
+    }
+   },
+   "running_costs_as_an_existing_rentals_dollars": {
+    "running_costs_a_year": 6284.137393270693,
+    "the public's rate": {
+     "real_rate": 0.031796666666666674,
+     "bond_payment_a_year": 13020.774265734075,
+     "a_year_while_the_bonds_run": 19304.911659004767,
+     "against_today_with_no_car": -4413.409523107595,
+     "against_todays_rent_alone": 3594.5681758280352,
+     "cars_that_close_the_gap_on_rent_alone": 0.555574679417007,
+     "a_year_once_they_are_repaid": 6284.137393270693,
+     "against_today_with_no_car_once_repaid": -17434.18378884167
+    },
+    "Aaa corporate bonds": {
+     "real_rate": 0.03859666666666667,
+     "bond_payment_a_year": 14177.315996591442,
+     "a_year_while_the_bonds_run": 20461.453389862134,
+     "against_today_with_no_car": -3256.8677922502284,
+     "against_todays_rent_alone": 4751.109906685402,
+     "cars_that_close_the_gap_on_rent_alone": 0.7343291973238644,
+     "a_year_once_they_are_repaid": 6284.137393270693,
+     "against_today_with_no_car_once_repaid": -17434.18378884167
+    }
+   }
   }
  },
  "frequent_buses_against_homes": {

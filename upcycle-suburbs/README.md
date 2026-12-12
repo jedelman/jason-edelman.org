@@ -4471,6 +4471,16 @@ bus, run with today's buses and with every route every 15 minutes.
 
 - **The ceiling is the base.** The 17,392 people on military land do not move (the model's rule 1) and do not pass, so
   93 in 100 is everyone else: off the base, 99.9% pass with today's buses.
+- **Why the base fails.** Of the 17,390 people on military land, with today's buses 0.8% reach 25,000 jobs in 45 minutes
+  (their median is 6,347), 1.2% reach an airport or station within the hour, 0.8% a pharmacy, 17% a library, 38% a
+  park and 51% groceries. With frequent buses work is 23% and travel 49%. As in Aim for 100, part of this is the data: LODES
+  leaves out military jobs, so people who live where they work look short of work, and we have not checked whether the
+  map holds the base's own commissary, pharmacy and parks.
+- **By Aim for 100's own bar.** Aim for 100 left 17,081 people short, 16,226 of them on bases, and passed 99.92% of
+  everyone else. Its park rule puts a pocket park wherever anyone is still short. Ours above stops where a park would
+  serve fewer people than its ground would house. With Aim for 100's rule, 62 quarter-acre parks (15.5 acres) pass
+  99.97% of Norfolk off the base with today's buses, and 76 parks (19 acres) pass 99.999% with frequent ones.
+  72 people stay short with today's buses, where no quarter acre of lot ground is in reach.
 - **What that takes.** With today's buses, 119,487 people (53% of those off the base) move into 47,795 new homes,
   about 5,311 buildings of nine, on 695 acres: 29% of the lots. 16 groceries and 13 pharmacies open on ground
   floors, and 47 pocket parks take 12 acres. Norfolk permitted 1,094 homes a year from 2019 to 2024; at that pace
@@ -4551,25 +4561,48 @@ holds. `infill_norfolk.py` now carries the roll's land value under each lot, by 
   elsewhere in the city, so it is a gain only where the home left behind keeps its value.
 - **The household is where it is tight.** A new home (building and ground, $248,067) would have to rent for $27,735 a
   year to earn what Norfolk's rentals earn today (11.2% of assessed value in rent, before running costs). The average
-  renter pays $15,710. That is $12,024 more a year. A car costs $6,470 and Norfolk's households own 1.6:
-  less one car the new home costs $5,554 more a year, and less every car the average household owns, $1,681
-  more. It takes 1.86 cars to close the gap.
+  renter pays $15,710: $12,024 less. A car costs $6,470 a year, so it takes 1.86 cars to close the gap, and
+  Norfolk's renting households own 1.24. A renting household pays $23,718 a year today for rent and its cars. In the new
+  home with no car it would pay $4,016 more.
+- **An owning household** pays $20,610 a year in owner costs (mortgage, tax, insurance, utilities; ACS) and owns 2.03
+  cars: $33,729 a year. The new home at that rent with no car is $5,995 less. Owner costs include paying a mortgage
+  down, and the owner keeps the house, so the two are not like for like.
+- **The same home held in common.** Paid off over 30 years in level payments at the money model's real rates,
+  the building and ground cost $12,952 a year at the Treasury's rate (3.18%) and $14,102 at the Aaa price (3.86%).
+  Running costs are the money model's assumption, 40% of gross rent, and it decides the answer. Taken as that share
+  of the new home's rent ($11,094 a year), a renting household with no car pays $327 more to $1,478 more
+  than today while the bonds run. Taken as what an existing rental's running costs come to ($6,284), it pays
+  $3,332 less to $4,482 less. Once the bonds are repaid it pays $12,625 to $17,434 less a year.
 - **The car money as a pool.** Norfolk's households spend $977 million a year on cars. 74,725 households would
   newly pass the test (today's buses; 66,723 with frequent ones). If each gave up one car that is $483 million a year
   ($432 million). That is an if, not an estimate of what households would do.
 
 Our reading: the public side is cheap. Four tenths of the ground is already public, institutional or religious, the
-parks are a few million dollars once, and frequent buses cost a Norfolk household a tenth of a car a year. The building is the money,
-and its pace is close to Norfolk's own: with frequent buses, finishing in 27.5 years takes 9% more homes a year
-than Norfolk permits now. Of those, 784 a year are in buildings of five or more homes; the permit counts don't say
-how many of those are small. Where it is tight is the household: a new home costs about two cars a year more than the
-average old rental. So what decides Norfolk alone looks to us like who finances the building and what return they ask, the
-question the fund sections above work through for the region ("Paying a building off in 27.5 years costs more a year
-than a market return forever").
+parks are a few million dollars once, and frequent buses cost a Norfolk household a tenth of a car a year. The building
+is the money, and its pace is close to Norfolk's own: with frequent buses, finishing in 27.5 years takes 9% more homes a
+year than Norfolk permits now. Where it is tight is the renting household: at the return Norfolk's landlords earn, a new
+home with no car costs it about $4,000 a year more than its rent and cars cost today. Held in common and paid off,
+the same home is somewhere between $1,500 more and $4,500 less for thirty years, and $12,600 or more less after that.
+So what decides whether Norfolk alone pays for the people who live in it is who finances the building, what a new
+building costs to run, and what it costs to build. The first is a price nobody has offered, the second is an
+assumption, and the third is the model's $240,000.
+
+**Against the goal** (Jason, 12-12: "That's the goal - financially beneficial, no more cars, hitting our Aim for 100
+goals. If we can do this just for Norfolk we'll have revolutionized the whole region"):
+
+| Test | Norfolk alone, by small-lot infill |
+|---|---|
+| Aim for 100 | Off the base 99.97% with today's buses and 99.999% with frequent ones, by Aim for 100's own park rule; Aim for 100 itself reached 99.92% off the bases. The 17,390 people on the base don't pass, as in Aim for 100. |
+| No household needing a car | The same test. It is met off the base if 119,487 people (82,148 with frequent buses) move into homes that are not built yet. |
+| Financially beneficial: the city | Shown gross only: $5,327 an acre a year today against $203,087; parks $6.6 million once; buses $64.5 million a year more. |
+| Financially beneficial: an owning household | $5,995 a year less in cash with no car, not like for like. |
+| Financially beneficial: a renting household | Not shown. $4,016 a year more at a landlord's return; between $1,478 more and $4,482 less held in common. |
 
 Limits: gross and partial. Assessed land is the roll's value for the parcel, by share of its ground. It is not
 what the ground would sell for once four floors are allowed on it. The average rent is for Norfolk's existing homes;
-we have no figure for what new apartments here rent for, and no rent, price, vacancy or finance cost is modelled.
+we have no figure for what new apartments here rent for, and no rent, price or vacancy is modelled. The bond rates
+are prices, not rates anyone has offered. Bus fares, and the taxes that would pay for the buses, are not in a
+household's column.
 The homes left behind are not priced. A trip's bus hours count as Norfolk's by where its stops are, every mode in
 HRT's feed is priced as a bus, and the 15-minute rule is reach.py's (a run every 15 minutes across each pattern's own
 span). The check on the bus arithmetic: it gives the 5,820 weekday hours used above, and 597,067 hours a year against

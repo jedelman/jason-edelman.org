@@ -421,8 +421,11 @@ def score():
                     return S, moved, opened, room, (moved.sum() / pool if pool > 0 else 0.0)
                 S = new
 
-        def pocket_parks(S, moved, room, capg, park_m2):
-            """A pocket park on a lot wherever it brings more people within ten minutes of a park than its ground would house."""
+        def pocket_parks(S, moved, room, capg, park_m2, until_none=False):
+            """A pocket park on a lot wherever it brings more people within ten minutes of a park than its ground would house.
+            With until_none, Aim for 100's own rule (reach/hundred.py rule 4): one at a time until no one is short, or no lot is
+            left within reach of the people still short."""
+            floor = 0.0 if until_none else park_m2 * PEOPLE_M2
             frac = np.divide(moved, room, out=np.zeros(len(I)), where=room > 0)
             inS = res_cell_g(S.astype(float)) > 0
             stay_g = (res_g + mil_g) * inS + capg * res_cell_g(frac)
@@ -433,7 +436,7 @@ def score():
             while True:
                 gain = np.where(cand_g, convolve(stay_g * ~play_now, discp, mode="constant"), 0.0)
                 j = np.unravel_index(int(np.argmax(gain)), gain.shape)
-                if gain[j] <= park_m2 * PEOPLE_M2:
+                if gain[j] <= floor:
                     break
                 play_now |= (yy - j[0]) ** 2 + (xx - j[1]) ** 2 <= (PLAY_M / 100) ** 2
                 cand_g[j] = False
@@ -457,10 +460,14 @@ def score():
         cum = np.cumsum((res + mil)[order])
         out["today"] = {"pass": p0 / tot, "pass_off_the_base": float((res * play_res * base).sum()) / off_base, "each_need": need,
                         "work_and_travel_both": float(((res + mil) * fixed).sum() / tot),
+                        "on_military_land": {"people": float(mil.sum()), "pass": float((mil * play_res * base).sum() / mil.sum()),
+                                             "each_need": {**{k: float((mil * routed[k]).sum() / mil.sum()) for k in routed},
+                                                           "park": float((mil * play_res).sum() / mil.sum())},
+                                             "median_jobs_in_45_minutes": float(np.median(np.repeat(j45[mil > 0], np.maximum(1, (mil[mil > 0] / 10).astype(int)))))},
                         "median_jobs_in_45_minutes": float(j45[order][np.searchsorted(cum, tot / 2)])}
 
-        def finish(S, moved, room, capg, opened, f_out, park_m2=None, parkless=False):
-            play_now, n_parks, lost = (pocket_parks(S, moved, room, capg, park_m2) if park_m2 else (play, 0, 0.0))
+        def finish(S, moved, room, capg, opened, f_out, park_m2=None, parkless=False, until_none=False):
+            play_now, n_parks, lost = (pocket_parks(S, moved, room, capg, park_m2, until_none) if park_m2 else (play, 0, 0.0))
             pr = share((res_g + mil_g) * play_now, res_g + mil_g)
             pc = share(capg * play_now, capg)
             spare = float((room[S] - moved[S]).sum())
@@ -511,6 +518,8 @@ def score():
         S, moved, opened, room, fo = settle(shops + ("library",), pub, cap_g)
         out["plus_public_things"] = finish(S, moved, room, cap_g, opened, fo, PARK_M2)
         out["plus_public_things_with_one_acre_parks"] = finish(S, moved, room, cap_g, opened, fo, ACRE)
+        # Aim for 100's park rule: pocket parks until no one is short
+        out["plus_public_things_parks_until_none_are_short"] = finish(S, moved, room, cap_g, opened, fo, PARK_M2, until_none=True)
         return out
 
     res = {"what": "Norfolk alone: courtyard buildings on parking and vacant lots, and the car-free test.",
