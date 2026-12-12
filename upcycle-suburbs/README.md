@@ -4744,7 +4744,8 @@ is $4,016 a year behind, and no line in the budget covers $104.2M | $74.3M a yea
 at the public's rate, on the state housing agency's own floor, the renter is $543 to
 $3,964 a year ahead in year one. So the numbers describe what Jason named: resilient social housing, on
 dry ground, with no car. What the city can add cheaply is its lots, its credit and its zoning. Whether
-$543 a year counts as a clear win is his call, not the model's.
+$543 a year counts as a clear win is his call, not the model's. (Those rows pay the debt level in real terms;
+at fixed rates, and with payments that rise with the rent, see the land-trust section below.)
 
 Limits. The model moves residents only: what becomes of the homes, streets and pipes on blocks left is not modelled,
 and a street or a main is only spare if every home on it is left. The street classes are our reading of the City's
@@ -4768,6 +4769,118 @@ and B25064, Norfolk city. † re-read by us in the source's own text.
 
 Run, from `data/`: `python3 scripts/infill_norfolk.py score`, then `python3 scripts/infill_norfolk_city.py` (about a
 minute), `python3 scripts/infill_norfolk_money.py` and `python3 scripts/infill_norfolk_books.py`.
+
+**Norfolk alone: renting or buying through a land trust, with public money a layer at a time**
+(`data/scripts/infill_norfolk_clt.py`, `data/output/infill_norfolk_clt.json`). Jason, 12-12: "I wonder if we could
+tilt the rent vs buy equation for a car free Norfolk if we use a blended public cap stack and infill CLT". The
+household is the books' renting household, $23,718 a year today for rent and cars, moving into one of the
+new homes ($248,067, of which the ground is $8,067) with no car. Figures are year one, with today's
+buses; with every route every 15 minutes each differs by under $150, and totals are given for both.
+
+*A correction to the books first.* Their "held in common" rows paid the debt in a level payment in real terms, which
+rises with prices every year. A lender wants year one covered, and a fixed-rate bond asks the same dollars every
+year, so year one costs more. With the agency's cushions on: the books had $23,175, $543 less than today. At fixed
+payments at the city's own borrowing cost it is $24,458, $740 more; at the Treasury's 30-year rate,
+$27,963, $4,245 more. With the debt's payments rising 2% a year, as fast as the agency lets rents rise,
+it is $20,671, $3,048 less. So the renter's year-one win holds only if the debt is shaped like the rent.
+
+*Rent against buy.* "Buy through the trust": the trust keeps the ground and leases it for the ground's cost at the
+city's rate ($455 a year); the household buys the building on Virginia Housing's terms, 3% down (1% its own,
+$2,400, and 2% a grant, $4,800) and a 30-year fixed loan for the rest. The market's rate is
+7.21% (2026-12-03), Aaa bonds 6.02% (2026-12-10) and the city's own borrowing cost 3.794%. Running costs are the same building's
+whichever way it is held, at two levels: the state housing agency's floor, and what Norfolk's owners without a
+mortgage pay today.
+
+| The same new home, no car | Year one, the agency's floor | Year one, owners' running costs | Principal paid: year one, by year ten |
+|---|---|---|---|
+| Rent, at a landlord's return | $27,735, $4,016 more | $27,735, $4,016 more | none |
+| Rent, held in common, the city's cost, fixed payments | $24,458, $740 more | $26,996, $3,277 more | none |
+| ...the debt's payments rising 2% a year | $20,671, $3,048 less | $23,209, $510 less | none |
+| ...at Aaa bonds' rate, rising 2% a year | $25,125, $1,406 more | $27,662, $3,944 more | none |
+| Buy the whole home, no trust, the market's rate | $26,422, $2,703 more | $28,782, $5,063 more | $2,347, $33,130 |
+| Buy through the trust, the market's rate | $26,238, $2,520 more | $28,599, $4,880 more | $2,271, $32,053 |
+| ...at Aaa bonds' rate | $24,042, $324 more | $26,402, $2,684 more | $2,848, $37,876 |
+| ...at the city's own borrowing cost | $20,264, $3,454 less | $22,625, $1,094 less | $4,248, $50,678 |
+
+What tilts it:
+- **The rate.** Bought through the trust, the move from the market's rate to the city's cost is worth
+  $5,974 a year. Buying comes out level with today at a first-mortgage rate of 5.84% (the floor) or
+  4.47% (owners' costs), and $2,500 ahead at 4.38% or 2.88%.
+- **At the same public money, buying beats renting.** At the city's cost, buying is $406 | $584 a year cheaper than
+  renting the same home, before the $4,248 of principal the owner has paid down by the end of year one. An owner
+  carries no vacancy allowance and no lender's coverage cushion; a rented building has to.
+- **Soft money goes further bought than rented.** A no-interest loan repaid at resale, which the trust keeps in the
+  home, takes $72,535 a home bought against $96,019 rented to bring the year to 30% of the median renting
+  household's income ($15,441) on the floor; $108,027 against $142,613 on owners' costs. For every renting household
+  that moves, on the floor: $1.88B bought against $2.49B rented | $1.31B against $1.74B. Each soft dollar in an owned
+  home also lowers the trust's formula price, and Virginia's law tells the assessor to weigh that price (below). On
+  owners' costs, $2,500 ahead takes $21,147 a home bought against $36,542 rented.
+- **The ground does little here.** It is 3% of the home's cost on these lots, so the trust's usual move, taking
+  the land out of the price, is worth $183 a year. What the trust adds is the resale formula, which keeps the
+  soft money in the home for the next buyer, and the tax rule.
+
+The law. Virginia defines a community land trust as a community housing development organization that "Acquires
+parcels of land, held in perpetuity, primarily for conveyance under long-term ground leases", "Transfers ownership
+of any structural improvements located on such leased parcels to the tenant" and "Retains a preemptive option to
+purchase any such structural improvement at a price determined by formula that is designed to ensure that the
+improvement remains affordable to low-income and moderate-income families in perpetuity" (Code of Virginia
+§ 55.1-1200).† In valuing a home on a trust's ground under a lease of at least 90 years, "the duly authorized real
+estate assessor shall consider: 1. Restrictions on the price at which the improvements may be sold" and "2. The
+amount of debt incurred by the owner of the improvements" that "earns no interest and requires no repayment prior
+to" a later loan's payoff or a sale (§ 58.1-3295.2), which is the soft loan above; for the trust's own ground the
+assessor "shall utilize the income approach".† The formula must keep the homes affordable to families "earning less
+than 120 percent of the area median income".† We have taxed a trust home at its formula price; the law says the
+assessor must weigh it, not that the two are equal.
+
+*Who it reaches.* Of Norfolk's 53,013 renting households, the share whose income covers a year at 30%: today,
+50.5% for the average rent alone and 27.7% for rent and cars. Bought through the trust at the city's cost,
+36.4% | 29.4% (floor | owners' costs); rented at the city's cost with rising payments, 35.2% | 28.5%;
+bought at the market's rate, 23.9%. Virginia Housing lends up to a "Maximum 50% debt-to-income ratio";†
+at half of income, 62.4% could carry the trust home at the city's cost. A clear win against today reaches more
+renters than the 30% line does: today's rent and cars already take 46% of the median renter's income.
+
+*Where the money would come from.* If every renting household that moves bought, the first mortgages would come to
+$6.04B | $4.15B. Virginia's constitution caps a city's bonds at "ten per centum of the assessed valuation of the real
+estate in the city or town subject to taxation",† about $2.89B on the roll we read, against $1.45B the city owes now. Two
+classes sit outside the cap: bonds approved by the voters "for a supply of water or other specific undertaking from
+which the city or town may derive a revenue", for as long as the undertaking pays its way, and bonds "payable
+exclusively from the revenues and receipts of a water system or other specific undertaking".† Whether lending to
+buyers is such an undertaking is a question for a lawyer. Virginia Housing already lends to first-time buyers on its
+own bonds; we did not find its rates at source. The city's 3.794% is its sale of October 15, 2025: "$256,110,000 in
+General Obligation Capital Improvement and Refunding Bonds at a true interest cost of 3.794 percent".† The soft money
+to reach 30% for everyone, $1.88B bought, is 4.3 times the five-year general capital plan.
+
+Our reading. The tilt is real, and it comes from the rate and from who carries the risk, not from the land. At the
+city's own borrowing cost, a renting household that buys a trust home and gives up its cars is $3,454 a year
+ahead in year one, on the agency's floor, with no soft money, and has paid down $4,248; renting the same home
+held in common costs about the same in cash and builds nothing. At the market's rate the same purchase is $2,520
+behind. The trust's buy-back at the formula price is what lets a renter who lives year to year buy: the way out is
+promised, and only 1% of the price is their own money. Reaching the 30% line, rather than beating today, takes soft
+money in the billions, and bought is cheaper than rented.
+
+Limits. Running costs are the same for renting and buying, and neither level is measured for these buildings. Owners'
+costs are the Census median for owners without a mortgage ($775 a month on homes worth a median $279,600; tax, insurance,
+utilities and fees), with the tax put back at this home's value, the renters' utility figure taken out and the agency's
+$250 of reserves added; it counts repairs only through fees. Mortgage insurance and closing costs are left out, so
+the market's rows read low. The trust's lease fee is set at the ground's cost; real trusts set their own. Equity here
+is principal paid; a resale formula's share of any rise in value is not modelled. The 30% shares assume every renting
+household pays the averages. The city's rate is a two-series sale of mixed maturities, used as a 30-year rate, and
+payments that rise 2% a year cost more interest over the life of the debt. Virginia Housing's income and price limits
+were not read.
+
+Sources: Virginia Housing, [Home Loan Options](https://s-www.virginiahousing.com/-/media/docs/homebuyers/home-loans/home-loan-options.pdf)
+("3% down payment or as low as 1% down with our Down Payment Assistance Grant (bond only)", "Maximum 97% loan-to-value",
+"Maximum 50% debt-to-income ratio"; the grant is "2% – 2.5% of the purchase price, depending on which type of Virginia Housing mortgage loan you
+receive")†;
+Code of Virginia [§ 58.1-3295.2](https://law.lis.virginia.gov/vacode/title58.1/chapter32/section58.1-3295.2/) and
+[§ 55.1-1200](https://law.lis.virginia.gov/vacode/title55.1/chapter12/section55.1-1200/); Constitution of Virginia,
+[Article VII, Section 10](https://law.lis.virginia.gov/constitution/article7/section10/); City of Norfolk,
+[2025 Annual Comprehensive Financial Report](https://www.norfolk.gov/DocumentCenter/View/108552/2025-Annual-Comprehensive-Financial-Report-PDF);
+Freddie Mac's weekly 30-year fixed rate, Moody's Aaa corporate yield and the Treasury's 30-year yield, from FRED
+(`data/raw/flows/fred/`: MORTGAGE30US, DAAA, DGS30); Census Bureau, American Community Survey 2024 1-year, tables
+B25088, B25097, B25118 and B25119, Norfolk city. † re-read by us in the source's own text.
+
+Run, from `data/`, after the books: `python3 scripts/infill_norfolk_clt.py`.
 
 **What the path does to the destination (our reading).**
 
