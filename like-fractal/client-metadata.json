@@ -1,9 +1,9 @@
 {
-  "client_id": "https://jason-edelman.org/like-tower/client-metadata.json",
-  "client_name": "Like tower",
-  "client_uri": "https://jason-edelman.org/like-tower/",
+  "client_id": "https://jason-edelman.org/like-fractal/client-metadata.json",
+  "client_name": "Like Fractal",
+  "client_uri": "https://jason-edelman.org/like-fractal/",
   "redirect_uris": [
-    "https://jason-edelman.org/like-tower/"
+    "https://jason-edelman.org/like-fractal/"
   ],
   "scope": "atproto repo:app.bsky.feed.like",
   "grant_types": [

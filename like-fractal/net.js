@@ -1,4 +1,4 @@
-// Like tower: everything it reads, from public services, with no account. The page writes only
+// Like Fractal: everything it reads, from public services, with no account. The page writes only
 // through the signed-in person's own session (app.js).
 //   Bluesky's public AppView: profiles, follows, followers, posts.
 //   Constellation (microcosm): who liked what, for any record, likes on likes included.

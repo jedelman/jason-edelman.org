@@ -1,4 +1,4 @@
-// Like tower: Bluesky, but every post is a like, and the only thing you can do is like a like.
+// Like Fractal: Bluesky, but every post is a like, and the only thing you can do is like a like.
 //
 // Twelve things the people you follow have liked sit on a fixed grid. Around each one its likes
 // grow as a phylogeny: clockwise from the top, oldest first, a like on a like further out from the
