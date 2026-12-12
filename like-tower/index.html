@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Like tower</title>
+<meta name="description" content="Bluesky, but every post is a like, and the only thing you can do is like a like.">
+<meta property="og:title" content="Like tower">
+<meta property="og:description" content="Bluesky, but every post is a like, and the only thing you can do is like a like.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Charis+SIL:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* A herbarium sheet: a pressed specimen with its label at the root. In the dark it is a
+   cyanotype, pale lines on Prussian blue. The only full color is the people hanging on the tree. */
+:root {
+  color-scheme: light dark;
+  --paper:  oklch(94.5% 0.016 88);
+  --sheet:  oklch(97.6% 0.011 92);
+  --ink:    oklch(26% 0.03 58);
+  --ink-2:  oklch(45% 0.03 60);
+  --rule:   oklch(83% 0.022 80);
+  --branch: oklch(31% 0.035 52);
+  --leaf:   oklch(57% 0.075 128);
+  --dot:    oklch(62% 0.07 125);
+  --like:   oklch(54% 0.19 27);
+  --strip:  oklch(91% 0.03 84);
+  --grain:  0.07;
+
+  --display: 'Old Standard TT', 'Iowan Old Style', Georgia, serif;
+  --text:    'Charis SIL', Charter, 'Bitstream Charter', Georgia, serif;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper:  oklch(24% 0.075 259);
+    --sheet:  oklch(28.5% 0.09 258);
+    --ink:    oklch(95% 0.012 245);
+    --ink-2:  oklch(81% 0.04 248);
+    --rule:   oklch(44% 0.08 256);
+    --branch: oklch(94% 0.018 240);
+    --leaf:   oklch(86% 0.05 210);
+    --dot:    oklch(83% 0.05 225);
+    --like:   oklch(79% 0.13 28);
+    --strip:  oklch(35% 0.085 257);
+    --grain:  0.09;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.55 var(--text);
+  -webkit-font-smoothing: antialiased;
+  display: grid;
+  grid-template-columns: minmax(0, 34rem);
+  grid-template-areas: "head" "feed" "foot";
+  justify-content: center;
+  column-gap: var(--s8);
+  padding: var(--s6) var(--s4) var(--s8);
+}
+/* Paper has a tooth. */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 10; opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (min-width: 62rem) {
+  body {
+    grid-template-columns: minmax(15rem, 20rem) minmax(0, 34rem);
+    grid-template-areas: "head feed" "foot feed";
+    grid-template-rows: auto 1fr;
+    padding-top: var(--s8);
+  }
+  .top { position: sticky; top: var(--s8); }
+  footer { align-self: end; position: sticky; bottom: var(--s6); }
+}
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--like); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--like); outline-offset: 2px; }
+
+/* ── Header ─────────────────────────────────────────────── */
+.top { grid-area: head; display: grid; gap: var(--s4); align-content: start; margin-bottom: var(--s6); }
+h1 {
+  margin: 0;
+  font: italic 400 clamp(2.4rem, 1.7rem + 2.6vw, 3.4rem)/0.95 var(--display);
+  letter-spacing: -0.01em;
+}
+.dek { margin: 0; font-size: 1.06rem; max-width: 26ch; }
+.account p { margin: 0; color: var(--ink-2); }
+.account b { color: var(--ink); font-weight: 700; }
+.signin { display: grid; gap: var(--s2); }
+.signin label { font: 400 0.72rem/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); }
+input {
+  flex: 1 1 100%; min-width: 0; font: inherit; color: var(--ink);
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 0;
+  padding: 0.5rem 0.65rem;
+}
+input::placeholder { color: var(--ink-2); opacity: 0.7; }
+.row button { flex: 1 1 0; }
+.row button, .more {
+  border: 1px solid var(--ink); background: var(--ink); color: var(--sheet);
+  padding: 0.5rem 0.9rem; cursor: pointer; border-radius: 0;
+}
+.row button.ghost, .more { background: transparent; color: var(--ink); border-color: var(--rule); }
+.row button:hover { background: var(--like); border-color: var(--like); color: var(--sheet); }
+.row button.ghost:hover, .more:hover { background: transparent; color: var(--like); border-color: var(--like); }
+button.link { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; color: var(--ink-2); }
+button.link:hover { color: var(--like); }
+.small { margin: 0; font-size: 0.88rem; color: var(--ink-2); }
+
+.status {
+  margin: 0;
+  font: italic 400 0.95rem/1.45 var(--display); color: var(--ink-2); min-height: 1.4em;
+}
+.status:empty { display: none; }
+
+/* ── Feed ───────────────────────────────────────────────── */
+.column { grid-area: feed; display: grid; align-content: start; gap: var(--s4); min-width: 0; }
+.feed { display: grid; gap: var(--s7); }
+.intro, .empty { margin: 0; font-style: italic; color: var(--ink-2); max-width: 34ch; }
+.fresh {
+  position: sticky; top: var(--s3); z-index: 5; justify-self: center;
+  border: 0; border-radius: 999px; background: var(--ink); color: var(--sheet);
+  padding: 0.35rem 1rem; cursor: pointer;
+  font: 400 0.8rem/1.4 var(--display); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.fresh:hover { background: var(--like); }
+.more { justify-self: stretch; padding: 0.7rem; }
+
+.sheet { display: grid; gap: var(--s3); }
+.byline { margin: 0; display: flex; align-items: center; gap: var(--s2); line-height: 1.3; }
+.byline .what { flex: 1; min-width: 0; }
+.byline .also { color: var(--ink-2); }
+time { color: var(--ink-2); font-size: 0.9rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.av { width: 24px; height: 24px; border-radius: 50%; flex: none; object-fit: cover; background: var(--rule); }
+.av.blank, .ball.blank {
+  display: inline-grid; place-items: center; background: var(--leaf); color: var(--sheet);
+  font: 700 0.7rem/1 var(--text);
+}
+
+.plate { background: var(--sheet); border: 1px solid var(--rule); }
+.tree { position: relative; aspect-ratio: 1 / 1.04; cursor: crosshair; container-type: inline-size; --b: clamp(24px, 5.4cqw, 32px); }
+.tree canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.orns { position: absolute; inset: 0; pointer-events: none; }
+
+/* The people hanging from the tree. */
+.orn {
+  position: absolute; width: calc(var(--b) + 6px); height: calc(var(--len) + var(--b) + 6px); margin-left: calc(var(--b) / -2 - 3px);
+  padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  transform-origin: 50% 0;
+  animation: appear 0.7s ease-out both, sway var(--d) ease-in-out var(--delay) infinite alternate;
+}
+.orn .thread { position: absolute; left: 50%; top: 0; width: 1px; height: var(--len); background: var(--branch); opacity: 0.65; }
+.orn .ball {
+  position: absolute; left: 3px; top: var(--len); width: var(--b); height: var(--b); border-radius: 50%;
+  object-fit: cover; box-shadow: 0 0 0 1.5px var(--sheet);
+}
+.orn.big { --b2: calc(var(--b) * 1.25); width: calc(var(--b2) + 6px); height: calc(var(--len) + var(--b2) + 6px); margin-left: calc(var(--b2) / -2 - 3px); }
+.orn.big .ball { width: var(--b2); height: var(--b2); }
+.orn.mine .ball { box-shadow: 0 0 0 1.5px var(--sheet), 0 0 0 2.5px var(--like); }
+.orn.sel .ball { box-shadow: 0 0 0 1.5px var(--sheet), 0 0 0 3.5px var(--like); }
+.orn:focus-visible { outline: none; }
+.orn:focus-visible .ball { outline: 2px solid var(--like); outline-offset: 3px; }
+.orns.settled .orn { animation: sway var(--d) ease-in-out var(--delay) infinite alternate; }
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes appear { from { opacity: 0; } }
+
+/* The label: the root of the tower, always shown. */
+.label { border-top: 1px solid var(--rule); padding: var(--s3) var(--s4) var(--s4); display: grid; gap: var(--s2); }
+.tag { margin: 0; font: 400 0.7rem/1 var(--display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2); }
+.root { display: grid; gap: var(--s2); min-width: 0; }
+.who { display: flex; align-items: center; gap: var(--s2); min-width: 0; line-height: 1.25; }
+.who .what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who .av { width: 28px; height: 28px; }
+.h { color: var(--ink-2); }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: start; }
+.text {
+  margin: 0; white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pic { width: 4.5rem; height: 4.5rem; object-fit: cover; border: 1px solid var(--rule); grid-column: 2; }
+.ext { margin: 0; font-style: italic; color: var(--ink-2); overflow-wrap: anywhere; }
+.open { font-size: 0.88rem; color: var(--ink-2); justify-self: start; }
+.gone, .other { margin: 0; font-style: italic; color: var(--ink-2); }
+.meta { margin: 0; font: italic 400 0.95rem/1.4 var(--display); color: var(--ink-2); }
+
+/* The one thing you can do. */
+.act { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.act[hidden] { display: none; }
+.sel { display: flex; align-items: center; gap: var(--s2); min-width: 0; line-height: 1.3; }
+.sel .what { display: flex; flex-wrap: wrap; column-gap: var(--s2); min-width: 0; }
+.hint { color: var(--ink-2); font-style: italic; }
+.heart {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; min-width: 44px;
+  padding: 0 var(--s2); border: 0; background: none; cursor: pointer; flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.heart svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 1.6; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.heart:hover svg { stroke: var(--like); }
+.heart[aria-pressed="true"] svg { fill: var(--like); stroke: var(--like); }
+.heart[aria-pressed="true"] { color: var(--like); }
+.heart:active svg { transform: scale(0.86); }
+.heart:disabled { opacity: 0.5; cursor: progress; }
+
+footer { grid-area: foot; margin-top: var(--s7); color: var(--ink-2); font-size: 0.88rem; display: grid; gap: var(--s2); max-width: 34ch; }
+footer p { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .orn, .orns.settled .orn { animation: none; }
+  .heart svg { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Like tower</h1>
+  <p class="dek">Bluesky, but every post is a like, and all you can do is like a like.</p>
+  <div id="account" class="account"></div>
+</header>
+
+<div class="column">
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+  <button type="button" id="fresh" class="fresh" hidden></button>
+  <main id="feed" class="feed" aria-label="Likes"></main>
+  <button type="button" id="more" class="more" hidden>More likes</button>
+</div>
+
+<footer>
+  <p>A like you make here is a real like, saved in your Bluesky account. Bluesky’s own app doesn’t show likes on likes. This page does.</p>
+  <p>After a <a href="https://bsky.app/profile/fubarchitect.com/post/3n4ij2i6mxc2r">post by @fubarchitect.com</a>. Read from <a href="https://github.com/bluesky-social/jetstream">Jetstream</a>, <a href="https://constellation.microcosm.blue/">Constellation</a>, <a href="https://slingshot.microcosm.blue/">Slingshot</a> and Bluesky’s public AppView. Nothing is stored here.</p>
+  <p><a href="/">jason-edelman.org</a></p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
