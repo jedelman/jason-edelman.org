@@ -1,0 +1,1124 @@
+{
+ "f15": {
+  "cells": 919,
+  "people": 240947.1763169911,
+  "people_off_the_base": 223557.32251901084,
+  "left_out_untimed": {
+   "residents": 5.105192491995695,
+   "room": 56.5768272500718
+  },
+  "today": {
+   "pass": 0.22058243203151306,
+   "pass_off_the_base": 0.2370960667231338,
+   "each_need": {
+    "grocery": 0.7237901603563751,
+    "pharmacy": 0.5382194595706773,
+    "clinic": 0.9771643063773437,
+    "library": 0.9105839131255273,
+    "worship": 0.9986304455935554,
+    "travel": 0.9373363789881807,
+    "work": 0.7922066416901627,
+    "park": 0.5533958071684043
+   },
+   "work_and_travel_both": 0.7886898819356535,
+   "on_military_land": {
+    "people": 17389.853797980257,
+    "pass": 0.008289447880918382,
+    "each_need": {
+     "grocery": 0.5854215233403262,
+     "pharmacy": 0.009324078624017336,
+     "clinic": 0.7701526353446295,
+     "library": 0.39169760614736904,
+     "worship": 0.9993020898215375,
+     "travel": 0.49499227477951696,
+     "work": 0.2311508296295974,
+     "park": 0.38221396725787066
+    },
+    "median_jobs_in_45_minutes": 6984.0
+   },
+   "median_jobs_in_45_minutes": 68384.0
+  },
+  "nobody_moves_shops_and_parks_come_to_them": {
+   "newcomers_by_civic_league_top_12": {},
+   "the_ground_the_homes_stand_on": {
+    "acres": 0.0,
+    "assessed_land": 0.0,
+    "assessed_land_an_acre": null,
+    "assessed_land_a_home": null,
+    "on_taxable_parcels": 0.0,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "the city, its schools and housing authority": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "apartment buildings": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "houses and small buildings": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "religious": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "parking lots and garages": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     }
+    }
+   },
+   "pass": 0.6793451748400188,
+   "pass_off_the_base": 0.7272188641781507,
+   "moved": {
+    "people": 0.0,
+    "share_of_residents_off_the_base": 0.0,
+    "homes": 0.0,
+    "buildings_of_nine_homes": 0.0,
+    "acres_of_lots": 0.0,
+    "share_of_the_lots": 0.0,
+    "years_at_norfolks_permit_pace": 0.0
+   },
+   "cells_in_play": 518,
+   "room_in_play": 0.0,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 155270.59076901115,
+    "the city, its schools and housing authority": 69510.55488950742,
+    "the state, universities, hospitals and nonprofits": 37814.877875947976,
+    "apartment buildings": 25267.20208566472,
+    "houses and small buildings": 17359.347363612902,
+    "religious": 16941.699351788116,
+    "parking lots and garages": 6719.826630209632
+   },
+   "residents_already_there": 164047.2200580878,
+   "opened": {
+    "grocery": 15,
+    "pharmacy": 16,
+    "clinic": 0,
+    "library": 0
+   },
+   "pocket_parks": 63,
+   "pocket_park_acres": 15.750000000000002,
+   "still_failing": {
+    "on_military_land": 16278.654336688673,
+    "in_play_with_no_park_in_ten_minutes": 360.9184358126712,
+    "off_the_base_outside_the_ground_in_play": 60621.301922214596
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 60621.301922214596,
+    "of_them_short_of_work": 36697.04827674034,
+    "of_them_short_of_travel": 6316.612032161155,
+    "of_them_short_of_each": {
+     "grocery": 27556.25314934503,
+     "pharmacy": 40131.460396780996,
+     "clinic": 1505.1838304109756,
+     "library": 10966.263955660284,
+     "worship": 317.853711077713,
+     "travel": 6316.612032161155,
+     "work": 36697.04827674034
+    },
+    "of_them_with_work_and_travel": 23076.900312839993
+   }
+  },
+  "homes_where_the_test_passes": {
+   "pass": 0.5758322062446617,
+   "pass_off_the_base": 0.6199796556810749,
+   "moved": {
+    "people": 85596.42998390681,
+    "share_of_residents_off_the_base": 0.3828835889579411,
+    "homes": 34238.57199356273,
+    "buildings_of_nine_homes": 3804.285777062525,
+    "acres_of_lots": 497.67855255060715,
+    "share_of_the_lots": 0.20851296283396278,
+    "years_at_norfolks_permit_pace": 31.28238647196229
+   },
+   "room": 85596.42998390681,
+   "wanting_in": 170552.7606625983
+  },
+  "plus_the_shops_the_density_keeps_open": {
+   "newcomers_by_civic_league_top_12": {
+    "(no civic league)": 42971.11545933546,
+    "Lamberts Point": 7955.090891473487,
+    "Downtown Norfolk Civic League": 6434.808763125488,
+    "Norfolk Industrial Park": 5332.085197155154,
+    "Ghent Neighborhood League": 4150.463780460421,
+    "Oakdale Farms and Denby Park": 3695.141073764515,
+    "Poplar Hall": 3481.183601029529,
+    "Wards Corner": 3426.5503794643846,
+    "Tidewater Gardens": 2848.707256147322,
+    "Park Place": 2763.0886730630405,
+    "Suburban Acres": 2664.4890690071065,
+    "Larchmont and Edgewater": 2522.74290444723
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 747.4320218758904,
+    "assessed_land": 407341335.9850551,
+    "assessed_land_an_acre": 544987.8036570037,
+    "assessed_land_a_home": 7921.730536330381,
+    "on_taxable_parcels": 225675721.6360144,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 238.54013942433488,
+      "assessed_land": 146137070.81184167
+     },
+     "the city, its schools and housing authority": {
+      "acres": 190.29394411700605,
+      "assessed_land": 93005739.06241335
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 156.53994049971837,
+      "assessed_land": 74248919.84309995
+     },
+     "apartment buildings": {
+      "acres": 63.68616309092251,
+      "assessed_land": 33759038.05709435
+     },
+     "houses and small buildings": {
+      "acres": 44.55623675843776,
+      "assessed_land": 24663573.12726938
+     },
+     "religious": {
+      "acres": 33.68960876681556,
+      "assessed_land": 21338082.420813445
+     },
+     "parking lots and garages": {
+      "acres": 20.1259892186554,
+      "assessed_land": 14188912.66252292
+     }
+    }
+   },
+   "pass": 0.9284872329545286,
+   "pass_off_the_base": 0.9999999999999998,
+   "moved": {
+    "people": 128551.87831652426,
+    "share_of_residents_off_the_base": 0.5750287079305688,
+    "homes": 51420.75132660971,
+    "buildings_of_nine_homes": 5713.416814067746,
+    "acres_of_lots": 747.4320218758907,
+    "share_of_the_lots": 0.313152464777902,
+    "years_at_norfolks_permit_pace": 46.981042783563005
+   },
+   "cells_in_play": 521,
+   "room_in_play": 152373.51635873748,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 54081.74851164462,
+    "the city, its schools and housing authority": 37565.61377235238,
+    "the state, universities, hospitals and nonprofits": 28835.779806624596,
+    "apartment buildings": 12518.290729374523,
+    "houses and small buildings": 8989.836284831918,
+    "religious": 6537.273828109886,
+    "parking lots and garages": 3844.973425799552
+   },
+   "residents_already_there": 158412.81570735457,
+   "opened": {
+    "grocery": 14,
+    "pharmacy": 15,
+    "clinic": 0
+   },
+   "pocket_parks": 0,
+   "pocket_park_acres": 0.0,
+   "still_failing": {
+    "on_military_land": 17230.799290221024,
+    "in_play_with_no_park_in_ten_minutes": 2.106592133969425e-11,
+    "off_the_base_outside_the_ground_in_play": 2.1750455210050755e-11
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 65303.5613194155,
+    "of_them_short_of_work": 36697.04827674034,
+    "of_them_short_of_travel": 6316.612032161155,
+    "of_them_short_of_each": {
+     "grocery": 27217.49654634643,
+     "pharmacy": 43698.55675720137,
+     "clinic": 1505.1838304109756,
+     "library": 10966.263955660284,
+     "worship": 317.853711077713,
+     "travel": 6316.612032161155,
+     "work": 36697.04827674034
+    },
+    "of_them_with_work_and_travel": 27759.159710040913
+   }
+  },
+  "plus_public_things": {
+   "newcomers_by_civic_league_top_12": {
+    "(no civic league)": 27979.44883269261,
+    "Lamberts Point": 7570.467346658884,
+    "Downtown Norfolk Civic League": 6641.602338632932,
+    "Ghent Neighborhood League": 4150.463780460421,
+    "Fox Hall": 3167.488977156484,
+    "Hollywood Homes and Maple Hall": 3114.0665727251803,
+    "Tidewater Gardens": 2848.707256147322,
+    "ODU Village": 2621.563832400971,
+    "Newtown South": 2361.9199754833294,
+    "Attucks and Barberton and Church": 1783.122411102021,
+    "Larchmont and Edgewater": 1747.5854744277572,
+    "Park Place": 1496.6785710729744
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 425.20325237512964,
+    "assessed_land": 288837642.64086986,
+    "assessed_land_an_acre": 679293.1169445686,
+    "assessed_land_a_home": 9873.940281800435,
+    "on_taxable_parcels": 162024637.00863066,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 184.52447204047525,
+      "assessed_land": 115266253.32733393
+     },
+     "the city, its schools and housing authority": {
+      "acres": 82.22030431350831,
+      "assessed_land": 64868025.88368581
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 92.9593652915841,
+      "assessed_land": 54277940.197804585
+     },
+     "apartment buildings": {
+      "acres": 26.924958183038886,
+      "assessed_land": 20293940.02003864
+     },
+     "houses and small buildings": {
+      "acres": 12.768503956774131,
+      "assessed_land": 12438083.948984593
+     },
+     "religious": {
+      "acres": 15.984799451991961,
+      "assessed_land": 13063676.726861555
+     },
+     "parking lots and garages": {
+      "acres": 9.820849137757026,
+      "assessed_land": 8629722.536160735
+     }
+    }
+   },
+   "pass": 0.9269016322583119,
+   "pass_off_the_base": 0.9982910601799355,
+   "moved": {
+    "people": 73131.3017897356,
+    "share_of_residents_off_the_base": 0.32712550394548884,
+    "homes": 29252.520715894243,
+    "buildings_of_nine_homes": 3250.2800795438047,
+    "acres_of_lots": 425.2032523751296,
+    "share_of_the_lots": 0.1781479019037292,
+    "years_at_norfolks_permit_pace": 26.726834824937637
+   },
+   "cells_in_play": 488,
+   "room_in_play": 312283.2868692309,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 149873.21797724394,
+    "the city, its schools and housing authority": 66409.49106621585,
+    "the state, universities, hospitals and nonprofits": 37426.88683302075,
+    "apartment buildings": 21785.298463458592,
+    "houses and small buildings": 15700.470147727247,
+    "religious": 15104.630708966683,
+    "parking lots and garages": 5983.291672597808
+   },
+   "residents_already_there": 150585.07523703444,
+   "opened": {
+    "grocery": 14,
+    "pharmacy": 13,
+    "clinic": 0,
+    "library": 0
+   },
+   "pocket_parks": 61,
+   "pocket_park_acres": 15.249999999999998,
+   "still_failing": {
+    "on_military_land": 17230.799290221024,
+    "in_play_with_no_park_in_ten_minutes": 382.0460105196907,
+    "off_the_base_outside_the_ground_in_play": 3.247682202711017e-11
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 73131.30178973563,
+    "of_them_short_of_work": 36697.04827674034,
+    "of_them_short_of_travel": 6316.612032161155,
+    "of_them_short_of_each": {
+     "grocery": 29202.385547805767,
+     "pharmacy": 52211.28906780811,
+     "clinic": 1505.1838304109756,
+     "library": 10966.263955660284,
+     "worship": 317.853711077713,
+     "travel": 6316.612032161155,
+     "work": 36697.04827674034
+    },
+    "of_them_with_work_and_travel": 35586.90018036103
+   }
+  },
+  "plus_public_things_with_one_acre_parks": {
+   "newcomers_by_civic_league_top_12": {
+    "(no civic league)": 27979.44883269261,
+    "Lamberts Point": 7570.467346658884,
+    "Downtown Norfolk Civic League": 6641.602338632932,
+    "Ghent Neighborhood League": 4150.463780460421,
+    "Fox Hall": 3167.488977156484,
+    "Hollywood Homes and Maple Hall": 3114.0665727251803,
+    "Tidewater Gardens": 2848.707256147322,
+    "ODU Village": 2621.563832400971,
+    "Newtown South": 2361.9199754833294,
+    "Attucks and Barberton and Church": 1783.122411102021,
+    "Larchmont and Edgewater": 1747.5854744277572,
+    "Park Place": 1496.6785710729744
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 425.20325237512964,
+    "assessed_land": 288837642.64086986,
+    "assessed_land_an_acre": 679293.1169445686,
+    "assessed_land_a_home": 9873.940281800435,
+    "on_taxable_parcels": 162024637.00863066,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 184.52447204047525,
+      "assessed_land": 115266253.32733393
+     },
+     "the city, its schools and housing authority": {
+      "acres": 82.22030431350831,
+      "assessed_land": 64868025.88368581
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 92.9593652915841,
+      "assessed_land": 54277940.197804585
+     },
+     "apartment buildings": {
+      "acres": 26.924958183038886,
+      "assessed_land": 20293940.02003864
+     },
+     "houses and small buildings": {
+      "acres": 12.768503956774131,
+      "assessed_land": 12438083.948984593
+     },
+     "religious": {
+      "acres": 15.984799451991961,
+      "assessed_land": 13063676.726861555
+     },
+     "parking lots and garages": {
+      "acres": 9.820849137757026,
+      "assessed_land": 8629722.536160735
+     }
+    }
+   },
+   "pass": 0.8533137714178514,
+   "pass_off_the_base": 0.9189790202926761,
+   "moved": {
+    "people": 73131.3017897356,
+    "share_of_residents_off_the_base": 0.32712550394548884,
+    "homes": 29252.520715894243,
+    "buildings_of_nine_homes": 3250.2800795438047,
+    "acres_of_lots": 425.2032523751296,
+    "share_of_the_lots": 0.1781479019037292,
+    "years_at_norfolks_permit_pace": 26.726834824937637
+   },
+   "cells_in_play": 488,
+   "room_in_play": 312283.2868692309,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 149873.21797724394,
+    "the city, its schools and housing authority": 66409.49106621585,
+    "the state, universities, hospitals and nonprofits": 37426.88683302075,
+    "apartment buildings": 21785.298463458592,
+    "houses and small buildings": 15700.470147727247,
+    "religious": 15104.630708966683,
+    "parking lots and garages": 5983.291672597808
+   },
+   "residents_already_there": 150585.07523703444,
+   "opened": {
+    "grocery": 14,
+    "pharmacy": 13,
+    "clinic": 0,
+    "library": 0
+   },
+   "pocket_parks": 40,
+   "pocket_park_acres": 40.0,
+   "still_failing": {
+    "on_military_land": 17230.799290221024,
+    "in_play_with_no_park_in_ten_minutes": 18112.833291236413,
+    "off_the_base_outside_the_ground_in_play": 3.247682202711017e-11
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 73131.30178973563,
+    "of_them_short_of_work": 36697.04827674034,
+    "of_them_short_of_travel": 6316.612032161155,
+    "of_them_short_of_each": {
+     "grocery": 29202.385547805767,
+     "pharmacy": 52211.28906780811,
+     "clinic": 1505.1838304109756,
+     "library": 10966.263955660284,
+     "worship": 317.853711077713,
+     "travel": 6316.612032161155,
+     "work": 36697.04827674034
+    },
+    "of_them_with_work_and_travel": 35586.90018036103
+   }
+  },
+  "plus_public_things_parks_until_none_are_short": {
+   "newcomers_by_civic_league_top_12": {
+    "(no civic league)": 27979.44883269261,
+    "Lamberts Point": 7570.467346658884,
+    "Downtown Norfolk Civic League": 6641.602338632932,
+    "Ghent Neighborhood League": 4150.463780460421,
+    "Fox Hall": 3167.488977156484,
+    "Hollywood Homes and Maple Hall": 3114.0665727251803,
+    "Tidewater Gardens": 2848.707256147322,
+    "ODU Village": 2621.563832400971,
+    "Newtown South": 2361.9199754833294,
+    "Attucks and Barberton and Church": 1783.122411102021,
+    "Larchmont and Edgewater": 1747.5854744277572,
+    "Park Place": 1496.6785710729744
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 425.20325237512964,
+    "assessed_land": 288837642.64086986,
+    "assessed_land_an_acre": 679293.1169445686,
+    "assessed_land_a_home": 9873.940281800435,
+    "on_taxable_parcels": 162024637.00863066,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 184.52447204047525,
+      "assessed_land": 115266253.32733393
+     },
+     "the city, its schools and housing authority": {
+      "acres": 82.22030431350831,
+      "assessed_land": 64868025.88368581
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 92.9593652915841,
+      "assessed_land": 54277940.197804585
+     },
+     "apartment buildings": {
+      "acres": 26.924958183038886,
+      "assessed_land": 20293940.02003864
+     },
+     "houses and small buildings": {
+      "acres": 12.768503956774131,
+      "assessed_land": 12438083.948984593
+     },
+     "religious": {
+      "acres": 15.984799451991961,
+      "assessed_land": 13063676.726861555
+     },
+     "parking lots and garages": {
+      "acres": 9.820849137757026,
+      "assessed_land": 8629722.536160735
+     }
+    }
+   },
+   "pass": 0.9284810281704808,
+   "pass_off_the_base": 0.9999933125644055,
+   "moved": {
+    "people": 73131.3017897356,
+    "share_of_residents_off_the_base": 0.32712550394548884,
+    "homes": 29252.520715894243,
+    "buildings_of_nine_homes": 3250.2800795438047,
+    "acres_of_lots": 425.2032523751296,
+    "share_of_the_lots": 0.1781479019037292,
+    "years_at_norfolks_permit_pace": 26.726834824937637
+   },
+   "cells_in_play": 488,
+   "room_in_play": 312283.2868692309,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 149873.21797724394,
+    "the city, its schools and housing authority": 66409.49106621585,
+    "the state, universities, hospitals and nonprofits": 37426.88683302075,
+    "apartment buildings": 21785.298463458592,
+    "houses and small buildings": 15700.470147727247,
+    "religious": 15104.630708966683,
+    "parking lots and garages": 5983.291672597808
+   },
+   "residents_already_there": 150585.07523703444,
+   "opened": {
+    "grocery": 14,
+    "pharmacy": 13,
+    "clinic": 0,
+    "library": 0
+   },
+   "pocket_parks": 82,
+   "pocket_park_acres": 20.499999999999996,
+   "still_failing": {
+    "on_military_land": 17230.799290221024,
+    "in_play_with_no_park_in_ten_minutes": 1.4950251959899417,
+    "off_the_base_outside_the_ground_in_play": 3.247682202711017e-11
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 73131.30178973563,
+    "of_them_short_of_work": 36697.04827674034,
+    "of_them_short_of_travel": 6316.612032161155,
+    "of_them_short_of_each": {
+     "grocery": 29202.385547805767,
+     "pharmacy": 52211.28906780811,
+     "clinic": 1505.1838304109756,
+     "library": 10966.263955660284,
+     "worship": 317.853711077713,
+     "travel": 6316.612032161155,
+     "work": 36697.04827674034
+    },
+    "of_them_with_work_and_travel": 35586.90018036103
+   }
+  }
+ },
+ "f10": {
+  "cells": 919,
+  "people": 240947.1763169911,
+  "people_off_the_base": 223557.32251901084,
+  "left_out_untimed": {
+   "residents": 5.105192491995695,
+   "room": 56.5768272500718
+  },
+  "today": {
+   "pass": 0.32369530554144693,
+   "pass_off_the_base": 0.34811115792989583,
+   "each_need": {
+    "grocery": 0.8036960567484104,
+    "pharmacy": 0.6782749448854664,
+    "clinic": 0.9805193591319987,
+    "library": 0.9421472288212366,
+    "worship": 0.9986304455935554,
+    "travel": 0.9479749267389677,
+    "work": 0.8752377562547492,
+    "park": 0.5533958071684043
+   },
+   "work_and_travel_both": 0.8717209965002399,
+   "on_military_land": {
+    "people": 17389.853797980257,
+    "pass": 0.009814427048093361,
+    "each_need": {
+     "grocery": 0.593220847322996,
+     "pharmacy": 0.0944735650132575,
+     "clinic": 0.8075670686266524,
+     "library": 0.5682696423775232,
+     "worship": 0.9993020898215375,
+     "travel": 0.5987874519848091,
+     "work": 0.4117991982613083,
+     "park": 0.38221396725787066
+    },
+    "median_jobs_in_45_minutes": 13703.0
+   },
+   "median_jobs_in_45_minutes": 77911.0
+  },
+  "nobody_moves_shops_and_parks_come_to_them": {
+   "newcomers_by_civic_league_top_12": {},
+   "the_ground_the_homes_stand_on": {
+    "acres": 0.0,
+    "assessed_land": 0.0,
+    "assessed_land_an_acre": null,
+    "assessed_land_a_home": null,
+    "on_taxable_parcels": 0.0,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "the city, its schools and housing authority": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "apartment buildings": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "houses and small buildings": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "religious": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     },
+     "parking lots and garages": {
+      "acres": 0.0,
+      "assessed_land": 0.0
+     }
+    }
+   },
+   "pass": 0.771027147460719,
+   "pass_off_the_base": 0.8246043888773585,
+   "moved": {
+    "people": 0.0,
+    "share_of_residents_off_the_base": 0.0,
+    "homes": 0.0,
+    "buildings_of_nine_homes": 0.0,
+    "acres_of_lots": 0.0,
+    "share_of_the_lots": 0.0,
+    "years_at_norfolks_permit_pace": 0.0
+   },
+   "cells_in_play": 602,
+   "room_in_play": 0.0,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 158504.538725054,
+    "the city, its schools and housing authority": 73423.08614849983,
+    "the state, universities, hospitals and nonprofits": 37799.01329528694,
+    "apartment buildings": 28258.984941716477,
+    "houses and small buildings": 22048.995722706488,
+    "religious": 18733.192690677766,
+    "parking lots and garages": 7066.922034095687
+   },
+   "residents_already_there": 186311.29172764087,
+   "opened": {
+    "grocery": 16,
+    "pharmacy": 14,
+    "clinic": 0,
+    "library": 0
+   },
+   "pocket_parks": 70,
+   "pocket_park_acres": 17.500000000000004,
+   "still_failing": {
+    "on_military_land": 15959.389068423212,
+    "in_play_with_no_park_in_ten_minutes": 534.4776832363581,
+    "off_the_base_outside_the_ground_in_play": 38676.49552092701
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 38676.49552092701,
+    "of_them_short_of_work": 19832.384395299752,
+    "of_them_short_of_travel": 5558.266948031019,
+    "of_them_short_of_each": {
+     "grocery": 19172.328438798286,
+     "pharmacy": 25195.616898884313,
+     "clinic": 1347.424867490994,
+     "library": 6431.734058431439,
+     "worship": 317.853711077713,
+     "travel": 5558.266948031019,
+     "work": 19832.384395299752
+    },
+    "of_them_with_work_and_travel": 17996.757792992998
+   }
+  },
+  "homes_where_the_test_passes": {
+   "pass": 0.8054181114187651,
+   "pass_off_the_base": 0.867305736464748,
+   "moved": {
+    "people": 116069.74984363784,
+    "share_of_residents_off_the_base": 0.5191945785348522,
+    "homes": 46427.899937455135,
+    "buildings_of_nine_homes": 5158.655548606126,
+    "acres_of_lots": 674.8578779273079,
+    "share_of_the_lots": 0.28274599115692206,
+    "years_at_norfolks_permit_pace": 42.419278152083265
+   },
+   "room": 116069.74984363784,
+   "wanting_in": 145734.5241132108
+  },
+  "plus_the_shops_the_density_keeps_open": {
+   "newcomers_by_civic_league_top_12": {
+    "(no civic league)": 41004.52791992201,
+    "Lamberts Point": 7955.090891473487,
+    "Downtown Norfolk Civic League": 6434.808763125488,
+    "Ghent Neighborhood League": 4150.463780460421,
+    "Oakdale Farms and Denby Park": 3685.9829831313673,
+    "Wards Corner": 3426.5503794643846,
+    "Norfolk Industrial Park": 3213.069433496328,
+    "Tidewater Gardens": 2848.707256147322,
+    "Park Place": 2763.0886730630405,
+    "Suburban Acres": 2664.4890690071065,
+    "Larchmont and Edgewater": 2522.74290444723,
+    "ODU Village": 2506.270944857926
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 680.7478400846362,
+    "assessed_land": 381249346.0194746,
+    "assessed_land_an_acre": 560044.885301545,
+    "assessed_land_a_home": 8140.594413010189,
+    "on_taxable_parcels": 205774241.00802985,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 201.23157049126303,
+      "assessed_land": 131062122.43045662
+     },
+     "the city, its schools and housing authority": {
+      "acres": 180.81605255575718,
+      "assessed_land": 90011208.80111043
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 153.41908711013724,
+      "assessed_land": 72880759.60310006
+     },
+     "apartment buildings": {
+      "acres": 58.065242275215944,
+      "assessed_land": 31694725.3021539
+     },
+     "houses and small buildings": {
+      "acres": 38.00062947278598,
+      "assessed_land": 22057598.485999014
+     },
+     "religious": {
+      "acres": 29.34919655902795,
+      "assessed_land": 19510263.58452043
+     },
+     "parking lots and garages": {
+      "acres": 19.866061620448704,
+      "assessed_land": 14032667.812134217
+     }
+    }
+   },
+   "pass": 0.9286020615397781,
+   "pass_off_the_base": 0.9999999999999996,
+   "moved": {
+    "people": 117082.77266896109,
+    "share_of_residents_off_the_base": 0.5237259569478186,
+    "homes": 46833.10906758443,
+    "buildings_of_nine_homes": 5203.678785287159,
+    "acres_of_lots": 680.7478400846361,
+    "share_of_the_lots": 0.28521371546232005,
+    "years_at_norfolks_permit_pace": 42.78950120382314
+   },
+   "cells_in_play": 599,
+   "room_in_play": 164527.58571691322,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 57701.98096955938,
+    "the city, its schools and housing authority": 40557.66369380455,
+    "the state, universities, hospitals and nonprofits": 29993.8890306602,
+    "apartment buildings": 14043.284131058503,
+    "houses and small buildings": 11038.399489568437,
+    "religious": 7206.300642694015,
+    "parking lots and garages": 3986.067759568131
+   },
+   "residents_already_there": 181178.71182254353,
+   "opened": {
+    "grocery": 10,
+    "pharmacy": 13,
+    "clinic": 0
+   },
+   "pocket_parks": 0,
+   "pocket_park_acres": 0.0,
+   "still_failing": {
+    "on_military_land": 17203.131666844685,
+    "in_play_with_no_park_in_ten_minutes": 2.4818149372703155e-11,
+    "off_the_base_outside_the_ground_in_play": 1.4178247628506939e-11
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 42568.76715767365,
+    "of_them_short_of_work": 19832.384395299752,
+    "of_them_short_of_travel": 5558.266948031019,
+    "of_them_short_of_each": {
+     "grocery": 19652.025074692243,
+     "pharmacy": 26617.434642679273,
+     "clinic": 1347.424867490994,
+     "library": 6431.734058431439,
+     "worship": 317.853711077713,
+     "travel": 5558.266948031019,
+     "work": 19832.384395299752
+    },
+    "of_them_with_work_and_travel": 21889.029429739632
+   }
+  },
+  "plus_public_things": {
+   "newcomers_by_civic_league_top_12": {
+    "(no civic league)": 16444.464626772344,
+    "Downtown Norfolk Civic League": 6641.602338632932,
+    "Lamberts Point": 5990.0040785507545,
+    "Ghent Neighborhood League": 4150.463780460421,
+    "Tidewater Gardens": 2848.707256147322,
+    "ODU Village": 1544.5101558349031,
+    "Larchmont and Edgewater": 1071.5187852998436,
+    "Ghent Square Community Association": 1065.5116782076352,
+    "Attucks and Barberton and Church": 1026.7548844168257,
+    "West Ghent": 877.7893350797718,
+    "Young Terrace": 526.7439515536561,
+    "Freemason Street Area Association": 298.92839232553683
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 249.5723269667297,
+    "assessed_land": 206948305.07161945,
+    "assessed_land_an_acre": 829211.7462975276,
+    "assessed_land_a_home": 12053.099110935582,
+    "on_taxable_parcels": 98909210.99632896,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 67.96735847699198,
+      "assessed_land": 60199537.39787519
+     },
+     "the city, its schools and housing authority": {
+      "acres": 67.5353388107175,
+      "assessed_land": 58674184.83362938
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 66.90973413327768,
+      "assessed_land": 43089283.19937877
+     },
+     "apartment buildings": {
+      "acres": 21.760609531491497,
+      "assessed_land": 17482880.62723837
+     },
+     "houses and small buildings": {
+      "acres": 7.071403589296803,
+      "assessed_land": 9289071.150712498
+     },
+     "religious": {
+      "acres": 11.894583689219782,
+      "assessed_land": 11672263.218395093
+     },
+     "parking lots and garages": {
+      "acres": 6.433298735734423,
+      "assessed_land": 6541084.644390151
+     }
+    }
+   },
+   "pass": 0.9284008288201805,
+   "pass_off_the_base": 0.9976365781770602,
+   "moved": {
+    "people": 42924.29340514146,
+    "share_of_residents_off_the_base": 0.19200575906651984,
+    "homes": 17169.717362056585,
+    "buildings_of_nine_homes": 1907.7463735618428,
+    "acres_of_lots": 249.57232696672966,
+    "share_of_the_lots": 0.10456360851899008,
+    "years_at_norfolks_permit_pace": 15.687270317091443
+   },
+   "cells_in_play": 592,
+   "room_in_play": 338383.4590752501,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 157182.73407052254,
+    "the city, its schools and housing authority": 70855.51266749029,
+    "the state, universities, hospitals and nonprofits": 37325.61365034548,
+    "apartment buildings": 27121.48274911399,
+    "houses and small buildings": 21524.822852751968,
+    "religious": 17357.597778827945,
+    "parking lots and garages": 7015.695306197875
+   },
+   "residents_already_there": 181299.62504415467,
+   "opened": {
+    "grocery": 15,
+    "pharmacy": 13,
+    "clinic": 0,
+    "library": 0
+   },
+   "pocket_parks": 71,
+   "pocket_park_acres": 17.75,
+   "still_failing": {
+    "on_military_land": 16723.257867694974,
+    "in_play_with_no_park_in_ten_minutes": 528.3602547194305,
+    "off_the_base_outside_the_ground_in_play": -1.906221554166152e-11
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 42924.29340514145,
+    "of_them_short_of_work": 19832.384395299752,
+    "of_them_short_of_travel": 5558.266948031019,
+    "of_them_short_of_each": {
+     "grocery": 19374.556788514397,
+     "pharmacy": 29443.414783098746,
+     "clinic": 1347.424867490994,
+     "library": 6431.734058431439,
+     "worship": 317.853711077713,
+     "travel": 5558.266948031019,
+     "work": 19832.384395299752
+    },
+    "of_them_with_work_and_travel": 22244.55567720743
+   }
+  },
+  "plus_public_things_with_one_acre_parks": {
+   "newcomers_by_civic_league_top_12": {
+    "(no civic league)": 16444.464626772344,
+    "Downtown Norfolk Civic League": 6641.602338632932,
+    "Lamberts Point": 5990.0040785507545,
+    "Ghent Neighborhood League": 4150.463780460421,
+    "Tidewater Gardens": 2848.707256147322,
+    "ODU Village": 1544.5101558349031,
+    "Larchmont and Edgewater": 1071.5187852998436,
+    "Ghent Square Community Association": 1065.5116782076352,
+    "Attucks and Barberton and Church": 1026.7548844168257,
+    "West Ghent": 877.7893350797718,
+    "Young Terrace": 526.7439515536561,
+    "Freemason Street Area Association": 298.92839232553683
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 249.5723269667297,
+    "assessed_land": 206948305.07161945,
+    "assessed_land_an_acre": 829211.7462975276,
+    "assessed_land_a_home": 12053.099110935582,
+    "on_taxable_parcels": 98909210.99632896,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 67.96735847699198,
+      "assessed_land": 60199537.39787519
+     },
+     "the city, its schools and housing authority": {
+      "acres": 67.5353388107175,
+      "assessed_land": 58674184.83362938
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 66.90973413327768,
+      "assessed_land": 43089283.19937877
+     },
+     "apartment buildings": {
+      "acres": 21.760609531491497,
+      "assessed_land": 17482880.62723837
+     },
+     "houses and small buildings": {
+      "acres": 7.071403589296803,
+      "assessed_land": 9289071.150712498
+     },
+     "religious": {
+      "acres": 11.894583689219782,
+      "assessed_land": 11672263.218395093
+     },
+     "parking lots and garages": {
+      "acres": 6.433298735734423,
+      "assessed_land": 6541084.644390151
+     }
+    }
+   },
+   "pass": 0.8471377578021121,
+   "pass_off_the_base": 0.9101512892317246,
+   "moved": {
+    "people": 42924.29340514146,
+    "share_of_residents_off_the_base": 0.19200575906651984,
+    "homes": 17169.717362056585,
+    "buildings_of_nine_homes": 1907.7463735618428,
+    "acres_of_lots": 249.57232696672966,
+    "share_of_the_lots": 0.10456360851899008,
+    "years_at_norfolks_permit_pace": 15.687270317091443
+   },
+   "cells_in_play": 592,
+   "room_in_play": 338383.4590752501,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 157182.73407052254,
+    "the city, its schools and housing authority": 70855.51266749029,
+    "the state, universities, hospitals and nonprofits": 37325.61365034548,
+    "apartment buildings": 27121.48274911399,
+    "houses and small buildings": 21524.822852751968,
+    "religious": 17357.597778827945,
+    "parking lots and garages": 7015.695306197875
+   },
+   "residents_already_there": 181299.62504415467,
+   "opened": {
+    "grocery": 15,
+    "pharmacy": 13,
+    "clinic": 0,
+    "library": 0
+   },
+   "pocket_parks": 47,
+   "pocket_park_acres": 47.00000000000001,
+   "still_failing": {
+    "on_military_land": 16745.388411924378,
+    "in_play_with_no_park_in_ten_minutes": 20086.33721114069,
+    "off_the_base_outside_the_ground_in_play": -1.906221554166152e-11
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 42924.29340514145,
+    "of_them_short_of_work": 19832.384395299752,
+    "of_them_short_of_travel": 5558.266948031019,
+    "of_them_short_of_each": {
+     "grocery": 19374.556788514397,
+     "pharmacy": 29443.414783098746,
+     "clinic": 1347.424867490994,
+     "library": 6431.734058431439,
+     "worship": 317.853711077713,
+     "travel": 5558.266948031019,
+     "work": 19832.384395299752
+    },
+    "of_them_with_work_and_travel": 22244.55567720743
+   }
+  },
+  "plus_public_things_parks_until_none_are_short": {
+   "newcomers_by_civic_league_top_12": {
+    "(no civic league)": 16444.464626772344,
+    "Downtown Norfolk Civic League": 6641.602338632932,
+    "Lamberts Point": 5990.0040785507545,
+    "Ghent Neighborhood League": 4150.463780460421,
+    "Tidewater Gardens": 2848.707256147322,
+    "ODU Village": 1544.5101558349031,
+    "Larchmont and Edgewater": 1071.5187852998436,
+    "Ghent Square Community Association": 1065.5116782076352,
+    "Attucks and Barberton and Church": 1026.7548844168257,
+    "West Ghent": 877.7893350797718,
+    "Young Terrace": 526.7439515536561,
+    "Freemason Street Area Association": 298.92839232553683
+   },
+   "the_ground_the_homes_stand_on": {
+    "acres": 249.5723269667297,
+    "assessed_land": 206948305.07161945,
+    "assessed_land_an_acre": 829211.7462975276,
+    "assessed_land_a_home": 12053.099110935582,
+    "on_taxable_parcels": 98909210.99632896,
+    "by_who_holds_it": {
+     "shops and offices": {
+      "acres": 67.96735847699198,
+      "assessed_land": 60199537.39787519
+     },
+     "the city, its schools and housing authority": {
+      "acres": 67.5353388107175,
+      "assessed_land": 58674184.83362938
+     },
+     "the state, universities, hospitals and nonprofits": {
+      "acres": 66.90973413327768,
+      "assessed_land": 43089283.19937877
+     },
+     "apartment buildings": {
+      "acres": 21.760609531491497,
+      "assessed_land": 17482880.62723837
+     },
+     "houses and small buildings": {
+      "acres": 7.071403589296803,
+      "assessed_land": 9289071.150712498
+     },
+     "religious": {
+      "acres": 11.894583689219782,
+      "assessed_land": 11672263.218395093
+     },
+     "parking lots and garages": {
+      "acres": 6.433298735734423,
+      "assessed_land": 6541084.644390151
+     }
+    }
+   },
+   "pass": 0.9300516473687422,
+   "pass_off_the_base": 0.9994158089506523,
+   "moved": {
+    "people": 42924.29340514146,
+    "share_of_residents_off_the_base": 0.19200575906651984,
+    "homes": 17169.717362056585,
+    "buildings_of_nine_homes": 1907.7463735618428,
+    "acres_of_lots": 249.57232696672966,
+    "share_of_the_lots": 0.10456360851899008,
+    "years_at_norfolks_permit_pace": 15.687270317091443
+   },
+   "cells_in_play": 592,
+   "room_in_play": 338383.4590752501,
+   "room_in_play_by_who_holds_it": {
+    "shops and offices": 157182.73407052254,
+    "the city, its schools and housing authority": 70855.51266749029,
+    "the state, universities, hospitals and nonprofits": 37325.61365034548,
+    "apartment buildings": 27121.48274911399,
+    "houses and small buildings": 21524.822852751968,
+    "religious": 17357.597778827945,
+    "parking lots and garages": 7015.695306197875
+   },
+   "residents_already_there": 181299.62504415467,
+   "opened": {
+    "grocery": 15,
+    "pharmacy": 13,
+    "clinic": 0,
+    "library": 0
+   },
+   "pocket_parks": 96,
+   "pocket_park_acres": 24.0,
+   "still_failing": {
+    "on_military_land": 16723.257867694974,
+    "in_play_with_no_park_in_ten_minutes": 130.6001868317618,
+    "off_the_base_outside_the_ground_in_play": -1.906221554166152e-11
+   },
+   "outside_the_ground_in_play_today": {
+    "residents_off_the_base": 42924.29340514145,
+    "of_them_short_of_work": 19832.384395299752,
+    "of_them_short_of_travel": 5558.266948031019,
+    "of_them_short_of_each": {
+     "grocery": 19374.556788514397,
+     "pharmacy": 29443.414783098746,
+     "clinic": 1347.424867490994,
+     "library": 6431.734058431439,
+     "worship": 317.853711077713,
+     "travel": 5558.266948031019,
+     "work": 19832.384395299752
+    },
+    "of_them_with_work_and_travel": 22244.55567720743
+   }
+  }
+ }
+}

@@ -5165,6 +5165,145 @@ Run: `python3 -I scripts/density_cars.py` (writes the alternative threshold file
 scripts/infill_norfolk.py score` from `data/`. Sources: ACS 2019-2023 5-year tables B25044, B19013 and B01003, and
 County Business Patterns and ZIP Business Patterns 2022, from the Census Bureau's bulk files.
 
+**Pharmacies: every counter, who runs it, and how many people keep one open**
+
+Jason, on the pharmacy question above: "There's a weird disproportionate effect because a lot of poverty businesses
+and convenience stores have a pharmacy arm - think Walmart/Walgreens and rite aid - which makes it difficult for
+independent pharmacies to survive. In Barcelona there were boutique pharmacies every 300m or so on a 60sqm footprint".
+
+County Business Patterns counts a pharmacy only when pharmacy is its main business (NAICS 446110). A counter inside a
+Walmart, a Kroger or a Costco is counted as the store. So we counted every counter instead, from Medicare's monthly
+drug-plan network files. Every pharmacy that some Part D plan lists appears there by its NPI and ZIP; a closed one
+drops off. We used June 2022 (County Business Patterns' year) and November 2026, and took names and codes from the
+federal provider registry (NPPES). We kept only pharmacies a person can walk into, sorted by name (rules ours, in the
+script):
+- **counter in a store:** inside a supermarket, warehouse club or general-merchandise chain;
+- **drugstore chain:** Walgreens, CVS, Rite Aid and the chains they bought, and any name with four or more counters;
+- **health system:** a hospital's, clinic's or health plan's pharmacy;
+- **independent:** a name with one to three counters.
+
+The check: chain drugstores plus independents come to 42,346 in June 2022, against County Business Patterns' 42,707
+pharmacies. On the density curve they land on the same walk threshold, 8,320.
+
+Counters per 100,000 residents in June 2022, by county density:
+
+| Counties at (people per km2) | Vehicles a household | Census pharmacies | In a store | Drugstore chain | Independent | Health system | Every counter | Share in a store |
+|---|---|---|---|---|---|---|---|---|
+| under 250 | 2.02 | 12.1 | 4.2 | 5.6 | 8.5 | 1.5 | 20.5 | 21% |
+| 250-500 | 1.95 | 11.9 | 5.0 | 6.8 | 5.2 | 1.0 | 18.8 | 27% |
+| 500-1,000 | 1.89 | 11.2 | 5.1 | 7.2 | 4.3 | 1.0 | 18.5 | 28% |
+| 1,000-2,000 | 1.84 | 11.3 | 4.5 | 7.4 | 3.5 | 1.0 | 17.3 | 26% |
+| 2,000-4,000 | 1.79 | 11.6 | 3.3 | 6.8 | 4.8 | 1.0 | 16.9 | 19% |
+| 4,000-8,000 | 1.60 | 14.3 | 2.2 | 6.6 | 6.6 | 1.1 | 17.7 | 12% |
+| 8,000-16,000 | 1.03 | 19.6 | 1.3 | 8.8 | 10.4 | 1.5 | 23.2 | 5% |
+| 16,000 and up | 0.58 | 31.9 | 0.2 | 6.2 | 23.5 | 0.5 | 31.7 | 1% |
+
+"Every counter" includes numbers retired by 2026, which keep no name (0.6 to 1.3 per 100,000).
+
+- **Counted whole, pharmacies barely follow density.** Every county band up to 8,000 a km2 keeps 17 to 21 counters
+  per 100,000. The census curve rises with density partly because of format: in the car belt a quarter of counters
+  sit inside big stores, and the census counts those as the store.
+- **The independent makes a U.** Independents are 41% of counters in the most rural counties, 20% at 1,000-2,000 a
+  km2, and 74% at 16,000 and up. Counters inside big stores peak in the same middle band where independents are
+  fewest. That is Jason's crowding effect, seen across places. It doesn't show that the big store causes it.
+- **Fewer cars change who runs the pharmacy more than how many there are.** Half a car fewer a household, at the same
+  density, income and household size (density_cars.py's fits):
+
+| Rate ratio, half a car fewer | Counties | Counties within a state | ZIPs within a metro |
+|---|---|---|---|
+| Counters in a store | 0.99 [0.89, 1.10] | 1.14 [0.92, 1.42] | 0.58 [0.54, 0.62] |
+| Drugstore chains | 1.37 [1.24, 1.50] | 1.00 [0.85, 1.18] | 0.72 [0.68, 0.76] |
+| Independents | 1.13 [0.94, 1.36] | 0.85 [0.65, 1.12] | 1.08 [1.01, 1.14] |
+| Health systems | 0.78 [0.60, 1.01] | 1.56 [1.20, 2.02] | 1.81 [1.56, 2.11] |
+| Every counter | 1.23 [1.13, 1.34] | 1.08 [0.95, 1.23] | 0.93 [0.87, 0.99] |
+| Census pharmacies (446110) | 1.50 [1.31, 1.72] | 0.96 [0.80, 1.15] | - |
+
+  Within a metro, car-light neighbourhoods have far fewer counters inside stores and fewer chain drugstores, and more
+  independents and clinic pharmacies. The three fits on every counter disagree in sign, so by density_cars.py's
+  cautious rule cars don't move the total. The 1.5 that County Business Patterns showed between places partly
+  reflects where the counter sits.
+- **Which counters closed, June 2022 to November 2026** (off every Medicare plan's list):
+  - **in a store:** 2.5% closed, 534 opened (13,833 to 14,024);
+  - **drugstore chain:** 17.2% closed, 728 opened (23,290 to 20,073);
+  - **independent:** 20.1% closed, 4,009 opened (19,056 to 19,166);
+  - **health system:** 7.3% closed, 1,221 opened (3,761 to 4,708).
+
+  Another 3,595 numbers were retired with no name left, so their kind is unknown. Many are probably chain stores,
+  which would put the chains' true closure rate higher. In the densest counties chains lost a third. Our reading: the
+  counter inside a store is the one that lasts. Independents churn, a fifth closing and as many opening, while the
+  chains shrink. "Difficult to survive" holds as churn, not as a national decline.
+- **Hampton Roads keeps few independents, and is losing counters.** Every counter went from 16.1 to 12.2 per 100,000
+  between 2022 and 2026: chain drugstores from 8.6 to 5.6, independents from 1.8 to 1.5, counters in stores from 4.0
+  to 4.3. Nationally independents are 5.5 per 100,000, so Hampton Roads keeps about a third of the national rate. In
+  Norfolk, 6 independents were on the 2022 lists and 1 in 2026. One of the 5 that dropped off sat at the children's
+  hospital, where a pharmacy under the hospital's own company now appears. Our reading is that it changed hands, so
+  not every drop is a closing.
+- **North Dakota, where pharmacists must own pharmacies.** A permit needs the pharmacy to be owned by a pharmacist,
+  or majority-owned by pharmacists if it is a company (N.D.C.C. § 43-15-35(1)(e)). Permits held on 1 July 1963 and
+  hospital pharmacies are excepted. In its rural counties (under 250 a km2), North Dakota has no counters inside
+  stores, against 4.2 per 100,000 in the US, and 32.3 counters in all, against 20.5. Of those, 20.8 are independents,
+  against 8.5. Its neighbours' rural counties have 19 to 26 counters in all. This is one rural state, and it can't
+  separate the law from everything else that differs about North Dakota.
+- **Barcelona.** The city's 2024 ground-floor census lists 957 active pharmacies (activity 2002000, named as a
+  pharmacy, not a parapharmacy). That is 52 per 100,000 on GHSL's 1.83 million people, or one per 1,900 residents.
+  Half are within 151 m of the next pharmacy (a quarter within 118 m, nine in ten within 213 m), and 96% are within
+  250 m of another. Only 4 are in a market, gallery or mall. The census holds no floor area, so the 60 m2 is
+  unchecked; the spacing is closer than "every 300m". Spanish law, read at source:
+  - Only pharmacists may own and run a pharmacy open to the public (Ley 14/1986, art. 103.4).
+  - A pharmacy can be sold only to another pharmacist (Ley 16/1997, art. 4.1).
+  - A new pharmacy needs a population module: 2,800 people in general, up to 4,000 by region, and one more for each
+    further 2,000 (art. 2.3). In Catalonia's urban areas the module is 4,000 (Ley 31/1991, art. 6(c)).
+  - New pharmacies must generally be 250 m apart (Ley 16/1997, art. 2.4).
+
+  Our reading: Barcelona has about twice the pharmacies the module would license, and nearly all sit closer than
+  250 m to another, so most predate these rules, which now mostly stop new ones. What keeps them small and many is
+  ownership: one pharmacist, one shop, no chains, no counters inside supermarkets.
+
+What it does to the model. On every counter, the pharmacy threshold is 5,903 people within a walk in June 2022 and
+6,489 in November 2026, against 8,320 on the census. People who have to move in the Norfolk infill path:
+
+| Pharmacy threshold | Every route every 15 min | Every 10 min |
+|---|---|---|
+| Census pharmacies, as the model has it (8,320) | 82,148 | 58,527 |
+| Every counter, June 2022 (5,903) | 65,127 | 36,405 |
+| Every counter, November 2026 (6,489) | 73,131 | 42,924 |
+| Every counter, June 2022, with the cautious car-light supermarket thresholds | 63,862 | 36,167 |
+
+Our reading: the model should count every counter, because a pharmacy inside a grocery is a pharmacy within a walk.
+That takes about 22,000 people off the movers with buses every 10 minutes. The 2026 threshold is higher because
+chains closed, not because people need less. In a car-free Norfolk the pharmacies would be run by different people:
+fewer counters in big stores, which need parking, and more independents and clinic pharmacies. Pharmacist ownership,
+as in North Dakota and Spain, is the rule that matches Jason's Barcelona. Whether Virginia could adopt it we haven't
+read.
+
+Limits.
+- A pharmacy that takes no Medicare drug plan is missed.
+- Dropping off every plan's list usually means closing, but it can mean leaving Medicare or changing hands.
+- Sorting by name is imperfect. A company with a separate legal name for each store would count as independents (CVS
+  and Rite Aid are caught by name). A rural hospital's pharmacy under a shop's name counts as an independent, which is
+  probably why the most rural counties show more standalone pharmacies than the census (14.1 against 12.1 per
+  100,000).
+- ZIPs are placed in counties by the nearest tract.
+- 4,143 of the 73,214 numbers on the 2022 lists have no usable record in the 2026 registry (4,105 of them retired).
+  They count as walk-in at the known share (87%) and as closures of unknown kind.
+
+Run, from `data/`:
+- `python3 -I scripts/fetch_pharmacies.py network <month's zip URL> raw/density/nppes/network_<yyyy-mm>.csv` for each
+  month (it reads CMS's zip with range requests and saves nothing else);
+- `python3 -I scripts/fetch_pharmacies.py registry <NPPES zip> raw/density/nppes/registry_network.csv` with both
+  network files;
+- `python3 -I scripts/density_pharmacies.py`;
+- `VIAB=density_viability_pharmacies_<2022-06|2026-11|2022-06_cars>.json SWEEP=f15,f10
+  SWEEP_OUT=infill_norfolk_pharmacies_<same>.json python3 -I scripts/infill_norfolk.py score`.
+
+Sources: [Monthly Prescription Drug Plan Formulary and Pharmacy Network Information, CMS](https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/monthly-prescription-drug-plan-formulary-and-pharmacy-network-information);
+[NPPES downloadable file, CMS](https://download.cms.gov/nppes/NPI_Files.html); County Business Patterns 2022; ACS
+2019-2023; [N.D.C.C. chapter 43-15](https://www.ndlegis.gov/cencode/t43c15.pdf);
+[Ley 14/1986, General de Sanidad](https://www.boe.es/buscar/act.php?id=BOE-A-1986-10499);
+[Ley 16/1997, de Regulación de Servicios de las Oficinas de Farmacia](https://www.boe.es/buscar/act.php?id=BOE-A-1997-9022);
+[Ley 31/1991, de Ordenación Farmacéutica de Cataluña](https://www.boe.es/buscar/act.php?id=BOE-A-1992-2621);
+Barcelona's 2024 ground-floor census (Ajuntament de Barcelona open data).
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
