@@ -1,0 +1,1462 @@
+{
+ "what": "Car-free Ghent: what the bus schedule would need.",
+ "jason": "Let's look at a car free Ghent , what do we need to change in the bus schedule?",
+ "ghent": {
+  "leagues": [
+   "Ghent Neighborhood League",
+   "Ghent Square Community Association"
+  ],
+  "people_2020": 6523,
+  "homes_2020": 3972,
+  "blocks": 138
+ },
+ "routes_within_800_m": {
+  "001": {
+   "route": "1",
+   "name": "Granby St",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.037,
+   "within_800_m": 0.34,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 33,
+      "first": "4:57",
+      "last": "0:09 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 30,
+       "7-9 am": 30,
+       "noon": 30,
+       "5-6 pm": 30,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & BRAMBLETON",
+      "runs": 33,
+      "first": "4:44",
+      "last": "0:45 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 30,
+       "noon": 30,
+       "5-6 pm": 30,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 32,
+      "first": "6:10",
+      "last": "0:11 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & BRAMBLETON",
+      "runs": 33,
+      "first": "4:45",
+      "last": "0:45 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 18,
+      "first": "7:09",
+      "last": "0:14 (next day)",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & BRAMBLETON",
+      "runs": 20,
+      "first": "5:44",
+      "last": "0:45 (next day)",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  },
+  "002": {
+   "route": "2",
+   "name": "Hampton Blvd",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.771,
+   "within_800_m": 1.0,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "HAMPTON & 25TH",
+      "runs": 20,
+      "first": "5:33",
+      "last": "0:26 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & GRANBY",
+      "runs": 20,
+      "first": "5:16",
+      "last": "0:16 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "HAMPTON & 25TH",
+      "runs": 20,
+      "first": "5:34",
+      "last": "0:28 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & GRANBY",
+      "runs": 20,
+      "first": "5:17",
+      "last": "0:17 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "HAMPTON & 25TH",
+      "runs": 18,
+      "first": "5:51",
+      "last": "22:50",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & GRANBY",
+      "runs": 19,
+      "first": "5:33",
+      "last": "23:34",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  },
+  "003": {
+   "route": "3",
+   "name": "Chesapeake Blvd",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.037,
+   "within_800_m": 0.34,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 32,
+      "first": "6:08",
+      "last": "23:34",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 30,
+       "7-9 am": 30,
+       "noon": 30,
+       "5-6 pm": 30,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & BRAMBLETON",
+      "runs": 33,
+      "first": "5:50",
+      "last": "0:55 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 30,
+       "7-9 am": 30,
+       "noon": 30,
+       "5-6 pm": 30,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 32,
+      "first": "6:04",
+      "last": "23:35",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & BRAMBLETON",
+      "runs": 33,
+      "first": "5:53",
+      "last": "0:56 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 18,
+      "first": "8:06",
+      "last": "1:06 (next day)",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & BRAMBLETON",
+      "runs": 18,
+      "first": "6:56",
+      "last": "23:56",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  },
+  "004": {
+   "route": "4",
+   "name": "Church St",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.093,
+   "within_800_m": 0.525,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "COLLEY & 26TH",
+      "runs": 17,
+      "first": "6:15",
+      "last": "22:15",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     },
+     "1": {
+      "stop": "20TH & GRANBY",
+      "runs": 16,
+      "first": "7:45",
+      "last": "22:45",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": null,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "COLLEY & 26TH",
+      "runs": 16,
+      "first": "7:15",
+      "last": "22:15",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "20TH & GRANBY",
+      "runs": 16,
+      "first": "7:45",
+      "last": "22:45",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "COLLEY & 26TH",
+      "runs": 15,
+      "first": "8:12",
+      "last": "22:12",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "20TH & GRANBY",
+      "runs": 15,
+      "first": "8:48",
+      "last": "22:48",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  },
+  "006": {
+   "route": "6",
+   "name": "South Norfolk",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.0,
+   "within_800_m": 0.016,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 20,
+      "first": "6:08",
+      "last": "0:36 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 30,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 20,
+      "first": "6:06",
+      "last": "0:35 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 13,
+      "first": "6:36",
+      "last": "18:36",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": null
+      }
+     }
+    }
+   }
+  },
+  "008": {
+   "route": "8",
+   "name": "Tidewater Dr",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.0,
+   "within_800_m": 0.016,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 32,
+      "first": "6:21",
+      "last": "0:49 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 30,
+       "7-9 am": 30,
+       "noon": 30,
+       "5-6 pm": 30,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 32,
+      "first": "6:22",
+      "last": "0:53 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 14,
+      "first": "7:50",
+      "last": "20:52",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  },
+  "011": {
+   "route": "11",
+   "name": "Colonial Ave",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.705,
+   "within_800_m": 1.0,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "COLONIAL & 26TH",
+      "runs": 13,
+      "first": "6:11",
+      "last": "18:12",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": null,
+       "10 pm": null
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & GRANBY",
+      "runs": 12,
+      "first": "6:47",
+      "last": "17:47",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": null,
+       "10 pm": null
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "COLONIAL & 26TH",
+      "runs": 13,
+      "first": "6:11",
+      "last": "18:12",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": null
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & GRANBY",
+      "runs": 12,
+      "first": "6:47",
+      "last": "17:47",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": null
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "COLONIAL & 26TH",
+      "runs": 9,
+      "first": "9:12",
+      "last": "17:12",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": null
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & GRANBY",
+      "runs": 9,
+      "first": "9:47",
+      "last": "17:47",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": null
+      }
+     }
+    }
+   }
+  },
+  "020": {
+   "route": "20",
+   "name": "757 EXPRESS VIRGINIA BEACH BLVD",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.0,
+   "within_800_m": 0.076,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "VIRGINIA BEACH & SALTER",
+      "runs": 47,
+      "first": "6:56",
+      "last": "1:09 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 15,
+       "noon": 30,
+       "5-6 pm": 12,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & SALTER",
+      "runs": 45,
+      "first": "5:25",
+      "last": "23:28",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 15,
+       "7-9 am": 15,
+       "noon": 30,
+       "5-6 pm": 15,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "VIRGINIA BEACH & SALTER",
+      "runs": 32,
+      "first": "7:07",
+      "last": "1:06 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & SALTER",
+      "runs": 33,
+      "first": "5:27",
+      "last": "23:26",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "VIRGINIA BEACH & SALTER",
+      "runs": 17,
+      "first": "9:09",
+      "last": "1:06 (next day)",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "VIRGINIA BEACH & SALTER",
+      "runs": 18,
+      "first": "5:29",
+      "last": "22:29",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  },
+  "023": {
+   "route": "23",
+   "name": "PRINCESS ANNE RD",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.696,
+   "within_800_m": 0.99,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "PRINCESS ANNE & ARMISTEAD",
+      "runs": 19,
+      "first": "6:19",
+      "last": "0:16 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     },
+     "1": {
+      "stop": "OLNEY & NORFOLK GENERAL",
+      "runs": 19,
+      "first": "5:05",
+      "last": "23:06",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "PRINCESS ANNE & ARMISTEAD",
+      "runs": 19,
+      "first": "6:19",
+      "last": "0:16 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "OLNEY & NORFOLK GENERAL",
+      "runs": 19,
+      "first": "5:05",
+      "last": "23:07",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "PRINCESS ANNE & ARMISTEAD",
+      "runs": 15,
+      "first": "6:49",
+      "last": "20:18",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "OLNEY & NORFOLK GENERAL",
+      "runs": 15,
+      "first": "5:53",
+      "last": "20:02",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  },
+  "044": {
+   "route": "44",
+   "name": "Midtown",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.304,
+   "within_800_m": 0.71,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "OLNEY & NORFOLK GENERAL",
+      "runs": 17,
+      "first": "5:28",
+      "last": "21:28",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": null
+      }
+     },
+     "1": {
+      "stop": "BRAMBLETON & YARMOUTH",
+      "runs": 16,
+      "first": "6:01",
+      "last": "21:01",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": 60,
+       "10 pm": null
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "OLNEY & NORFOLK GENERAL",
+      "runs": 16,
+      "first": "6:27",
+      "last": "21:27",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "BRAMBLETON & YARMOUTH",
+      "runs": 16,
+      "first": "6:02",
+      "last": "21:02",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "OLNEY & NORFOLK GENERAL",
+      "runs": 12,
+      "first": "8:26",
+      "last": "19:26",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": null
+      }
+     },
+     "1": {
+      "stop": "BRAMBLETON & YARMOUTH",
+      "runs": 12,
+      "first": "7:01",
+      "last": "18:01",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": null
+      }
+     }
+    }
+   }
+  },
+  "045": {
+   "route": "45",
+   "name": "Portsmouth Blvd",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.0,
+   "within_800_m": 0.016,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 35,
+      "first": "5:20",
+      "last": "1:07 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 30,
+       "7-9 am": 30,
+       "noon": 30,
+       "5-6 pm": 30,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     },
+     "1": {
+      "stop": "SAINT PAULS & CHARLOTTE",
+      "runs": 33,
+      "first": "5:16",
+      "last": "0:15 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 30,
+       "7-9 am": 30,
+       "noon": 30,
+       "5-6 pm": 30,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 35,
+      "first": "5:19",
+      "last": "1:11 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "SAINT PAULS & CHARLOTTE",
+      "runs": 33,
+      "first": "5:17",
+      "last": "0:15 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "BRAMBLETON & SAINT PAULS",
+      "runs": 20,
+      "first": "6:20",
+      "last": "1:03 (next day)",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "SAINT PAULS & CHARLOTTE",
+      "runs": 20,
+      "first": "4:48",
+      "last": "23:48",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  },
+  "800": {
+   "route": "800",
+   "name": "Tide Light Rail",
+   "type": "0",
+   "ghent_residents_within_400_m": 0.141,
+   "within_800_m": 0.499,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "EVMC FORT NORFOLK STATION",
+      "runs": 70,
+      "first": "5:27",
+      "last": "23:30",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 20,
+       "7-9 am": 15,
+       "noon": 15,
+       "5-6 pm": 15,
+       "8 pm": 15,
+       "10 pm": 30
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO",
+      "runs": 67,
+      "first": "5:45",
+      "last": "23:18",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 20,
+       "7-9 am": 15,
+       "noon": 15,
+       "5-6 pm": 15,
+       "8 pm": 15,
+       "10 pm": 30
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "EVMC FORT NORFOLK STATION",
+      "runs": 64,
+      "first": "5:27",
+      "last": "23:30",
+      "minutes_between_runs_by_hour": {
+       "noon": 15,
+       "8 pm": 15
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO",
+      "runs": 63,
+      "first": "5:45",
+      "last": "23:18",
+      "minutes_between_runs_by_hour": {
+       "noon": 15,
+       "8 pm": 15
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "EVMC FORT NORFOLK STATION",
+      "runs": 41,
+      "first": "10:57",
+      "last": "20:57",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 15
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO",
+      "runs": 43,
+      "first": "10:40",
+      "last": "21:08",
+      "minutes_between_runs_by_hour": {
+       "10 am": 30,
+       "8 pm": 15
+      }
+     }
+    }
+   }
+  },
+  "960": {
+   "route": "960",
+   "name": "757 Express / DNTC / Virginia Beach Oceanfront",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.0,
+   "within_800_m": 0.01,
+   "service": {
+    "weekday": {
+     "1": {
+      "stop": "SAINT PAULS & CHARLOTTE",
+      "runs": 15,
+      "first": "5:52",
+      "last": "19:58",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 60,
+       "8 pm": null,
+       "10 pm": null
+      }
+     }
+    },
+    "saturday": {
+     "1": {
+      "stop": "SAINT PAULS & CHARLOTTE",
+      "runs": 14,
+      "first": "6:52",
+      "last": "19:52",
+      "minutes_between_runs_by_hour": {
+       "noon": 60,
+       "8 pm": null
+      }
+     }
+    },
+    "sunday": {
+     "1": {
+      "stop": "SAINT PAULS & CHARLOTTE",
+      "runs": 13,
+      "first": "7:37",
+      "last": "19:37",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": null
+      }
+     }
+    }
+   }
+  },
+  "961": {
+   "route": "961",
+   "name": "757 Express / NNTC / HTC / DNTC",
+   "type": "3",
+   "ghent_residents_within_400_m": 0.033,
+   "within_800_m": 0.306,
+   "service": {
+    "weekday": {
+     "0": {
+      "stop": "MONTICELLO & PRINCESS ANNE",
+      "runs": 27,
+      "first": "4:24",
+      "last": "23:28",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 30,
+       "7-9 am": 60,
+       "noon": 60,
+       "5-6 pm": 20,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 28,
+      "first": "5:42",
+      "last": "0:13 (next day)",
+      "minutes_between_runs_by_hour": {
+       "6-7 am": 60,
+       "7-9 am": 30,
+       "noon": 60,
+       "5-6 pm": 20,
+       "8 pm": 60,
+       "10 pm": 60
+      }
+     }
+    },
+    "saturday": {
+     "0": {
+      "stop": "MONTICELLO & PRINCESS ANNE",
+      "runs": 26,
+      "first": "4:59",
+      "last": "23:19",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 25,
+      "first": "5:37",
+      "last": "0:02 (next day)",
+      "minutes_between_runs_by_hour": {
+       "noon": 30,
+       "8 pm": 60
+      }
+     }
+    },
+    "sunday": {
+     "0": {
+      "stop": "MONTICELLO & PRINCESS ANNE",
+      "runs": 15,
+      "first": "7:05",
+      "last": "20:28",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     },
+     "1": {
+      "stop": "MONTICELLO & 19TH",
+      "runs": 14,
+      "first": "7:44",
+      "last": "20:50",
+      "minutes_between_runs_by_hour": {
+       "10 am": 60,
+       "8 pm": 60
+      }
+     }
+    }
+   }
+  }
+ },
+ "ghent_buses": [
+  "2",
+  "4",
+  "11",
+  "23",
+  "44"
+ ],
+ "edge": [
+  "1",
+  "3",
+  "800"
+ ],
+ "span_short_of_6am_to_midnight": {
+  "2": {
+   "sunday dir0": "5:51-22:50"
+  },
+  "4": {
+   "weekday dir0": "6:15-22:15",
+   "weekday dir1": "7:45-22:45",
+   "saturday dir0": "7:15-22:15",
+   "saturday dir1": "7:45-22:45",
+   "sunday dir0": "8:12-22:12",
+   "sunday dir1": "8:48-22:48"
+  },
+  "11": {
+   "weekday dir0": "6:11-18:12",
+   "weekday dir1": "6:47-17:47",
+   "saturday dir0": "6:11-18:12",
+   "saturday dir1": "6:47-17:47",
+   "sunday dir0": "9:12-17:12",
+   "sunday dir1": "9:47-17:47"
+  },
+  "23": {
+   "sunday dir0": "6:49-20:18",
+   "sunday dir1": "5:53-20:02"
+  },
+  "44": {
+   "weekday dir0": "5:28-21:28",
+   "weekday dir1": "6:01-21:01",
+   "saturday dir0": "6:27-21:27",
+   "saturday dir1": "6:02-21:02",
+   "sunday dir0": "8:26-19:26",
+   "sunday dir1": "7:01-18:01"
+  },
+  "1": {
+   "sunday dir0": "7:09-0:14 (next day)"
+  },
+  "3": {
+   "sunday dir0": "8:06-1:06 (next day)"
+  },
+  "800": {
+   "sunday dir0": "10:57-20:57",
+   "sunday dir1": "10:40-21:08"
+  }
+ },
+ "workers": {
+  "living_in_ghent_lodes_2024": 2602,
+  "not_placed": 89,
+  "share_by_distance": {
+   "0-2 km": 0.209,
+   "2-5 km": 0.161,
+   "5-10 km": 0.123,
+   "10-20 km": 0.229,
+   "20-40 km": 0.155,
+   "40- km": 0.123
+  },
+  "by_city": {
+   "Norfolk": 0.432,
+   "Virginia Beach": 0.202,
+   "elsewhere in Virginia": 0.125,
+   "Chesapeake": 0.113,
+   "Newport News": 0.042,
+   "Portsmouth": 0.038,
+   "Hampton": 0.031,
+   "Suffolk": 0.018
+  },
+  "top_tracts": [
+   {
+    "tract": "51710004900",
+    "workers": 278,
+    "share": 0.107,
+    "lat": 36.84781,
+    "lon": -76.28944,
+    "km": 1.8
+   },
+   {
+    "tract": "51710004002",
+    "workers": 187,
+    "share": 0.072,
+    "lat": 36.86167,
+    "lon": -76.30211,
+    "km": 0.5
+   },
+   {
+    "tract": "51710002500",
+    "workers": 82,
+    "share": 0.032,
+    "lat": 36.88475,
+    "lon": -76.3101,
+    "km": 2.7
+   },
+   {
+    "tract": "51710003700",
+    "workers": 75,
+    "share": 0.029,
+    "lat": 36.86958,
+    "lon": -76.29618,
+    "km": 0.8
+   },
+   {
+    "tract": "51550020805",
+    "workers": 74,
+    "share": 0.028,
+    "lat": 36.77224,
+    "lon": -76.24028,
+    "km": 11.2
+   },
+   {
+    "tract": "51710004800",
+    "workers": 74,
+    "share": 0.028,
+    "lat": 36.8469,
+    "lon": -76.28351,
+    "km": 2.1
+   },
+   {
+    "tract": "51810045407",
+    "workers": 50,
+    "share": 0.019,
+    "lat": 36.82055,
+    "lon": -76.06472,
+    "km": 21.2
+   },
+   {
+    "tract": "51550021005",
+    "workers": 49,
+    "share": 0.019,
+    "lat": 36.71635,
+    "lon": -76.25246,
+    "km": 16.7
+   },
+   {
+    "tract": "51810045433",
+    "workers": 49,
+    "share": 0.019,
+    "lat": 36.75248,
+    "lon": -76.06367,
+    "km": 24.1
+   },
+   {
+    "tract": "51710006901",
+    "workers": 46,
+    "share": 0.018,
+    "lat": 36.85133,
+    "lon": -76.19489,
+    "km": 9.1
+   },
+   {
+    "tract": "51810046009",
+    "workers": 39,
+    "share": 0.015,
+    "lat": 36.84151,
+    "lon": -76.17612,
+    "km": 11.0
+   },
+   {
+    "tract": "51710002600",
+    "workers": 37,
+    "share": 0.014,
+    "lat": 36.88472,
+    "lon": -76.29807,
+    "km": 2.4
+   }
+  ]
+ },
+ "routed": {
+  "today": {
+   "workers_jobs_within_30_minutes": 0.238,
+   "within_45": 0.324,
+   "within_60": 0.389,
+   "median_minutes_to": {
+    "grocery": 8.2,
+    "pharmacy": 11.8,
+    "clinic": 8.4,
+    "library": 6.8,
+    "worship": 3.3,
+    "travel": 19.6,
+    "childcare": 16.3,
+    "school": 5.3
+   }
+  },
+  "ghent_buses_every_15": {
+   "workers_jobs_within_30_minutes": 0.301,
+   "within_45": 0.373,
+   "within_60": 0.428,
+   "median_minutes_to": {
+    "grocery": 8.2,
+    "pharmacy": 11.8,
+    "clinic": 8.4,
+    "library": 6.8,
+    "worship": 3.3,
+    "travel": 17.0,
+    "childcare": 16.2,
+    "school": 5.3
+   }
+  },
+  "ghent_buses_every_10": {
+   "workers_jobs_within_30_minutes": 0.298,
+   "within_45": 0.388,
+   "within_60": 0.436,
+   "median_minutes_to": {
+    "grocery": 7.7,
+    "pharmacy": 11.8,
+    "clinic": 7.6,
+    "library": 6.8,
+    "worship": 3.3,
+    "travel": 16.8,
+    "childcare": 15.7,
+    "school": 5.3
+   }
+  },
+  "ghent_and_edge_every_10": {
+   "workers_jobs_within_30_minutes": 0.305,
+   "within_45": 0.392,
+   "within_60": 0.44,
+   "median_minutes_to": {
+    "grocery": 7.7,
+    "pharmacy": 11.8,
+    "clinic": 7.6,
+    "library": 6.8,
+    "worship": 3.3,
+    "travel": 16.8,
+    "childcare": 15.7,
+    "school": 5.3
+   }
+  },
+  "every_route_every_10": {
+   "workers_jobs_within_30_minutes": 0.313,
+   "within_45": 0.413,
+   "within_60": 0.503,
+   "median_minutes_to": {
+    "grocery": 7.7,
+    "pharmacy": 11.8,
+    "clinic": 7.6,
+    "library": 6.8,
+    "worship": 3.3,
+    "travel": 16.8,
+    "childcare": 15.7,
+    "school": 5.3
+   }
+  },
+  "aim_for_100_network": {
+   "workers_jobs_within_30_minutes": 0.341,
+   "within_45": 0.413,
+   "within_60": 0.541,
+   "median_minutes_to": {
+    "grocery": 8.2,
+    "pharmacy": 10.5,
+    "clinic": 7.7,
+    "library": 6.8,
+    "worship": 3.3,
+    "travel": 15.1,
+    "childcare": 13.5,
+    "school": 5.3
+   }
+  }
+ },
+ "bikes_for_comparison": {
+  "bike": {
+   "workers_jobs_within_20_minutes": 0.353,
+   "workers_jobs_within_30_minutes": 0.386,
+   "workers_jobs_within_45_minutes": 0.446
+  },
+  "e-bike": {
+   "workers_jobs_within_20_minutes": 0.373,
+   "workers_jobs_within_30_minutes": 0.421,
+   "workers_jobs_within_45_minutes": 0.548
+  }
+ },
+ "cost": {
+  "route_by_route_added_a_year": {
+   "2": {
+    "every_15": 4671634.620744,
+    "every_10": 7786057.701239999
+   },
+   "4": {
+    "every_15": 2408526.6485279994,
+    "every_10": 4014211.08088
+   },
+   "11": {
+    "every_15": 1418933.9957519998,
+    "every_10": 2364889.99292
+   },
+   "23": {
+    "every_15": 9472499.73488,
+    "every_10": 15197040.191423997
+   },
+   "44": {
+    "every_15": 4308908.796192001,
+    "every_10": 7181514.66032
+   },
+   "1": {
+    "every_15": 4489221.700599999,
+    "every_10": 8361809.769040001
+   },
+   "3": {
+    "every_15": 3954122.0555200004,
+    "every_10": 7291777.617488001
+   },
+   "800": {
+    "every_15": 977342.4465653327,
+    "every_10": 8110998.852245332
+   }
+  },
+  "by_route_direction_instead_of_pattern": {
+   "by_route": {
+    "2": {
+     "every_15": 4823175.4225200005,
+     "every_10": 8066780.4722959995
+    },
+    "4": {
+     "every_15": 2408526.648528,
+     "every_10": 4014211.0808800003
+    },
+    "11": {
+     "every_15": 1418933.9957519998,
+     "every_10": 2364889.9929199996
+    },
+    "23": {
+     "every_15": 6659964.025624,
+     "every_10": 11168118.217256002
+    },
+    "44": {
+     "every_15": 4308908.796192001,
+     "every_10": 7181514.660320001
+    },
+    "1": {
+     "every_15": 4598522.26288,
+     "every_10": 8405672.870504
+    },
+    "3": {
+     "every_15": 3954122.0555200004,
+     "every_10": 7291777.617488001
+    },
+    "800": {
+     "every_15": 958642.5910879999,
+     "every_10": 7799764.719170666
+    }
+   },
+   "ghent_buses_every_15": 19619508.888616,
+   "ghent_buses_every_10": 32795514.423672
+  },
+  "span_6am_to_midnight_every_day_at_10_minutes": {
+   "by_route": {
+    "2": 69890.895984,
+    "4": 843157.6658959999,
+    "11": 1817252.256456,
+    "23": 745470.541088,
+    "44": 2145046.1119359997,
+    "800": 2227207.7869253336
+   },
+   "ghent_buses": 5620817.47136,
+   "the_tide": 2227207.7869253336
+  },
+  "norfolk_residents_within_800_m_of_ghents_buses_2020": 81849,
+  "short_turns_within_3_km_every_10": {
+   "by_route": {
+    "2": 4892268.36644,
+    "4": 4014211.08088,
+    "11": 2364889.99292,
+    "23": 5125787.959656,
+    "44": 1409544.58008
+   },
+   "ghent_buses": 17806701.979976
+  },
+  "ghent_buses_every_15": 22280503.796096,
+  "ghent_buses_every_10": 36543713.626784,
+  "ghent_and_edge_every_10": 60308299.86555733
+ },
+ "limits": [
+  "LODES counts jobs, not trips, and leaves out uniformed military; a worker with two jobs counts twice.",
+  "Times are reach.py's: door to door at 7:30-8:10 for jobs, each need at its own hour, median of three departures.",
+  "A route's frequency rises only inside its own span today: no new early, late or Sunday runs.",
+  "Minutes between runs are an hour's runs at the Ghent stop each direction passes most, so 60 means one run that hour.",
+  "Ghent's residents are the 2020 census (6,523); the infill model's residents (pilots_norfolk.py) differ.",
+  "The cost prices whole routes, not only their Ghent stretch, at HRT's 2024 cost an hour."
+ ]
+}

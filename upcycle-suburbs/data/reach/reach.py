@@ -1,6 +1,7 @@
 """Weakest-need reach. For every block group in a city: door-to-door minutes, on foot and by transit, to each need
 at the hour it's used, and jobs within 30/45/60 minutes at the morning peak.
-Usage: python3 -I reach.py CONFIG_JSON OUT_JSON [NPROC]   (FREQ=900 in the environment: every route every 15 minutes)
+Usage: python3 -I reach.py CONFIG_JSON OUT_JSON [NPROC]   (FREQ=900 in the environment: every route every 15 minutes;
+FREQ_ROUTES=001,002 with it: only those route_ids get the frequency, the rest keep today's timetable)
 A config may name its own "origins" ([{id, lat, lon, pop}]) and "jobs" ([[lat, lon, n]]) instead of the census's.
 Router rules as transit/access.py: walk 1.34 m/s, x1.3 detour, 800 m to a stop, 400 m transfers, 60 s change,
 3 transfers. Each window has three departures 20 minutes apart; a trip's time is the median of the three."""
@@ -37,7 +38,7 @@ for name,(cal,cd,trips,d) in raw.items():
 SERV={}
 for day,ds in CFG['dates'].items():
     D=datetime.date.fromisoformat(ds); ymd=D.strftime('%Y%m%d'); wd=D.strftime('%A').lower()
-    pat={}; ntrips=collections.Counter()
+    pat={}; ntrips=collections.Counter(); rid={}
     for name,(cal,cd,trips,d) in raw.items():
         act=set(r['service_id'] for r in cal if r[wd]=='1' and r['start_date']<=ymd<=r['end_date'])
         for r in cd:
@@ -45,12 +46,13 @@ for day,ds in CFG['dates'].items():
         for t in trips:
             if t['service_id'] in act and t['trip_id'] in st_cache[name]:
                 rows=sorted(st_cache[name][t['trip_id']]); key=tuple(x[1] for x in rows); ntrips[name]+=1
-                pat.setdefault(key,[]).append(([x[2] for x in rows],[x[3] for x in rows]))
+                pat.setdefault(key,[]).append(([x[2] for x in rows],[x[3] for x in rows])); rid.setdefault(key,set()).add(t.get('route_id'))
     P=[]
     FREQ=int(os.environ.get('FREQ') or 0)   # scenario: every pattern runs at least this often (seconds) across its own span
+    FR=set(x for x in (os.environ.get('FREQ_ROUTES') or '').split(',') if x)   # ...on these routes only (empty: all)
     for key,ts in pat.items():
         ts.sort(key=lambda t:t[1][0])
-        if FREQ and len(key)>1:
+        if FREQ and len(key)>1 and (not FR or rid[key]&FR):
             mid=sorted(ts,key=lambda t:t[0][-1]-t[1][0])[len(ts)//2]; d0=mid[1][0]
             ar=[x-d0 for x in mid[0]]; dr=[x-d0 for x in mid[1]]
             first,last=ts[0][1][0],ts[-1][1][0]; have=[t[1][0] for t in ts]

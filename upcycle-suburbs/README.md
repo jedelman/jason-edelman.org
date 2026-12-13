@@ -5989,6 +5989,84 @@ model's 871 residents). Block groups are shared by area; ACS margins are wide at
 none" rests on them. Civic leagues are the city's map of volunteer associations, not planning districts; 20,169 of
 the model's residents live outside any league's polygon.
 
+**Car-free Ghent: the bus schedule** (12-13, `data/scripts/ghent_buses.py`, `data/output/ghent_buses.json`). Jason, 12-13:
+"Let's look at a car free Ghent , what do we need to change in the bus schedule?" Ghent is the pilot's two civic
+leagues; its people are the 2020 census blocks inside them (6,523 people, 3,972 homes). The routes are HRT's current
+timetable (fall 2026, a Wednesday, Saturday and Sunday in December). Times are `reach/reach.py`'s, door to door. Its
+new `FREQ_ROUTES` setting raises the frequency on named routes only; without it the router is unchanged.
+
+The buses through Ghent's middle, and the edge (minutes between runs at the Ghent stop each direction passes most):
+
+| Route | Ghent's people within 400 m / 800 m of a stop | Weekday, 7–9 am | Weekday span | Sunday span |
+|---|---|---|---|---|
+| 2 Hampton Blvd | 77% / 100% | 60 | about 5 am to after midnight | about 5:30 am to 11:30 pm |
+| 11 Colonial Ave | 70% / 100% | 60 | 6:11 am to 6:12 pm | 9:12 am to 5:47 pm |
+| 23 Princess Anne Rd | 70% / 99% | 60 | 5:05 am to after midnight | 5:53 am to 8:18 pm |
+| 44 Midtown | 30% / 71% | 60 | 5:28 am to 9:28 pm | 7:01 am to 7:26 pm |
+| 4 Church St | 9% / 53% | 60 | 6:15 am to 10:45 pm | 8:12 am to 10:48 pm |
+| 1 Granby St and 3 Chesapeake Blvd (on Monticello) | 4% / 34% each | 30 | about 5–6 am to about midnight | about 6–8 am to about midnight |
+| The Tide | 14% / 50% | 15 | 5:27 am to 11:30 pm | 10:40 am to 9:08 pm |
+
+Every bus through Ghent's middle comes once an hour, all day, every day. Colonial Ave's last run leaves at 6:12 pm,
+and on Sunday it runs 9:12 am to 5:47 pm.
+
+Ghent's daily needs are already within reach (door-to-door medians: a grocery 8 minutes, a pharmacy 12, a clinic 8,
+a library 7, a school 5), mostly on foot, which is why it passes the car-free test today. The work trip is the part
+the schedule touches. LODES 2024 counts 2,602 jobs held by Ghent's residents (all jobs; no uniformed military):
+
+| Straight-line distance from Ghent | 0–2 km | 2–5 km | 5–10 km | 10–20 km | 20–40 km | over 40 km |
+|---|---|---|---|---|---|---|
+| Ghent's workers' jobs | 21% | 16% | 12% | 23% | 16% | 12% |
+
+43% are in Norfolk, 20% in Virginia Beach and 11% in Chesapeake. The three tracts that hold the most, by where they
+lie, are downtown (11%, 1.8 km), the medical centre at Fort Norfolk (7%, 0.5 km) and around Old Dominion (3%, 2.7 km).
+
+Those jobs within reach, from Ghent's people (the morning peak, 7:30 to 8:10, median of three departures):
+
+| | Within 30 minutes | 45 | 60 |
+|---|---|---|---|
+| Today's buses | 24% | 32% | 39% |
+| Ghent's five buses (2, 4, 11, 23, 44) every 15 minutes | 30% | 37% | 43% |
+| Ghent's five buses every 10 minutes | 30% | 39% | 44% |
+| Those, plus Granby, Chesapeake Blvd and the Tide every 10 minutes | 31% | 39% | 44% |
+| Every route in Hampton Roads every 10 minutes | 31% | 41% | 50% |
+| Aim for 100's network (its rapid lines, every route every 15 minutes) | 34% | 41% | 54% |
+| For comparison: a bike, 15 km/h on roads 1.3 times the straight line | 39% | 45% | |
+| An e-bike, 20 km/h | 42% | 55% | |
+
+What the change costs a year, whole routes, at HRT's $125.58 an hour for a bus and the Tide's $492.71 (NTD 2024), x 1.288
+for layovers, over 255 weekdays, 52 Saturdays and 58 Sundays and holidays. The range is two ways of counting the added
+runs: by route direction, and by every stop pattern as `reach.py` fills them (variants included), which is higher.
+
+| Change | A year |
+|---|---|
+| Ghent's five buses every 15 minutes | $19.6M to $22.3M |
+| Ghent's five buses every 10 minutes | $32.8M to $36.5M |
+| The same, the extra runs turned back within 3 km of Ghent (downtown, Fort Norfolk, Old Dominion) | about $17.8M |
+| Ghent's five buses running 6 am to midnight every day, every 10 minutes in the new hours | $5.6M |
+| The Tide, 6 am to midnight every day | $2.2M |
+| Granby St, Chesapeake Blvd and the Tide every 10 minutes | $8.4M, $7.3M and $7.8M to $8.1M |
+
+The five routes are not Ghent's alone: 81,849 Norfolk residents (2020) live within 800 m of one of their stops, so
+$32.8M is about $400 a year for each of them.
+
+Our reading (Jason's to confirm).
+- **In Ghent the schedule fixes the wait, not the reach.** Hourly to every 10 minutes, and evenings and Sundays back,
+  is what a car-free household there would feel. Five buses every 10 minutes from 6 am to midnight comes to about
+  $38M to $42M a year, or about $23M short-turned.
+- **It moves the commute a little.** Ghent's workers' jobs within 45 minutes go from 32% to 39%. A bike reaches 39%
+  in half an hour, so the cheapest lever for the commute is a safe way to ride to the 5 km ring, which holds 37% of
+  the jobs.
+- **Half the jobs are more than 10 km away**, in Virginia Beach, Chesapeake and across the water. No schedule in
+  Ghent reaches them; even Aim for 100's network brings 54% of them within an hour. Car-free Ghent is car-free
+  for most trips; a household whose work is far keeps a car, or shares one, until the regional lines run.
+
+Limits. LODES counts jobs, not trips or people, and leaves out uniformed military, so any of Ghent's people serving in uniform, and their trips to
+the bases, are missing. A route's added runs stay inside its own span except
+in the span line. Every job counts from every Ghent block, not only its holder's. The bike's reach is straight-line
+distance times 1.3, and nothing for bridges, tunnels or traffic. Thirty-minute shares move a
+point either way between 15 and 10 minutes because each trip is the median of three departures.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
