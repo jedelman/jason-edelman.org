@@ -8,6 +8,8 @@
   "norfolk_median_gross_rent_a_month_same_way": 1275.7070731173815,
   "against_norfolk": 0.14064014505026767,
   "cars_a_renting_household": 1.1292156857341569,
+  "renting_households_with_no_car": 501.34650551999096,
+  "share_of_renters_with_no_car": 0.1834261142540089,
   "rent_and_cars_a_year": 24767.49789776715,
   "of_it_cars": 7306.025486699995,
   "block_groups": [
@@ -177,6 +179,38 @@
   "a_year": 7306.025486699995,
   "a_month": 608.8354572249996,
   "share_of_rent_and_cars": 0.2949843991854604
+ },
+ "the_studies_sized_on_ghents_median_rent": {
+  "new homes, Li 2022 (New York; within 500 ft, a 10% larger stock, 1% lower rents), stretched to Ghent's +61%": {
+   "share": -0.06052377476941634,
+   "a_month": -88.06951861248379,
+   "a_year": -1056.8342233498056
+  },
+  "new homes, Asquith, Mast and Reed 2023 (11 cities, low-income tracts, within 250 m)": {
+   "share": -0.06,
+   "a_month": -87.30736205533574,
+   "a_year": -1047.688344664029
+  },
+  "new homes, Pennington (San Francisco, within 500 m of a project), the high end": {
+   "share": -0.023,
+   "a_month": -33.46782212121204,
+   "a_year": -401.61386545454445
+  },
+  "green axes, Barcelona (asking rents within 100 m; master's thesis)": {
+   "share": 0.0845,
+   "a_month": 122.95786822793119,
+   "a_year": 1475.4944187351743
+  },
+  "green axes, Barcelona (within 50 m)": {
+   "share": 0.1514,
+   "a_month": 220.30557691963057,
+   "a_year": 2643.666923035567
+  },
+  "superblock, Poblenou (asking rents; master's thesis)": {
+   "share": 0.0718,
+   "a_month": 104.47780992621846,
+   "a_year": 1253.7337191146214
+  }
  },
  "stock": {
   "homes_today_census_2020": 3972,

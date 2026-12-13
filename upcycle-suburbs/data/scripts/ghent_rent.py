@@ -59,7 +59,7 @@ def main():
     for g, _la, _lo, _p, hh in blocks:
         hh_in[g[:12]] += hh
     R, T, V, I = acs("b25064"), acs("b25003"), acs("b25044"), acs("b19013")
-    rows, renters, rent_w, cars_r, owners = [], 0.0, 0.0, 0.0, 0.0
+    rows, renters, rent_w, cars_r, owners, nocar = [], 0.0, 0.0, 0.0, 0.0, 0.0
     for bg, hh in hh_in.items():
         if hh == 0 or bg not in T:
             continue
@@ -69,6 +69,7 @@ def main():
         rv = V.get(bg, {})
         r_cars = sum(k * (num(rv, f"B25044_E{c:03d}") or 0) for k, c in ((1, 11), (2, 12), (3, 13), (4, 14), (5, 15)))
         r_tot = num(rv, "B25044_E009") or 0
+        nocar += (num(rv, "B25044_E010") or 0) * share
         rows.append({"block_group": bg, "share_in_ghent": share, "renting_households": r_hh, "owning_households": o_hh,
                      "median_gross_rent_a_month": rent, "margin": num(R.get(bg, {}), "B25064_M001"),
                      "cars_a_renting_household": r_cars / r_tot if r_tot else None,
@@ -89,6 +90,8 @@ def main():
             n = num(T[bg], "B25003_E003") or 0
             nr += n; nw += num(r, "B25064_E001") * n
     norfolk_rent_m = nw / nr
+
+    res_more = A["lots"]["homes_on_them"] / sum(hh_in.values())
 
     # ---- a new home on Ghent's lots
     L = A["lots"]
@@ -123,12 +126,23 @@ def main():
                 "against_a_studio_or_one_bedroom_let_in_norfolk_last_year": v / 12 - studio}
     # a yield on value leaves out a unit's fixed running costs, so it isn't priced for a home this small
 
+    # what the studies (read at source; README) would do to Ghent's median rent, as sizes only: each is a near-versus-
+    # farther comparison in another city, not a forecast for a whole neighbourhood changed at once
+    studies = {"new homes, Li 2022 (New York; within 500 ft, a 10% larger stock, 1% lower rents), stretched to Ghent's +61%": -0.1 * res_more,
+               "new homes, Asquith, Mast and Reed 2023 (11 cities, low-income tracts, within 250 m)": -0.06,
+               "new homes, Pennington (San Francisco, within 500 m of a project), the high end": -0.023,
+               "green axes, Barcelona (asking rents within 100 m; master's thesis)": 0.0845,
+               "green axes, Barcelona (within 50 m)": 0.1514,
+               "superblock, Poblenou (asking rents; master's thesis)": 0.0718}
+    on_rent = {k: {"share": v, "a_month": v * rent_m, "a_year": v * rent_m * 12} for k, v in studies.items()}
+
     res = {
         "what": __doc__.strip().split("\n")[0],
         "ghent_today": {"renting_households": renters, "owning_households": owners, "renters_share": renters / (renters + owners),
                         "median_gross_rent_a_month": rent_m, "norfolk_median_gross_rent_a_month_same_way": norfolk_rent_m,
                         "against_norfolk": rent_m / norfolk_rent_m - 1,
-                        "cars_a_renting_household": cars_rh, "rent_and_cars_a_year": today, "of_it_cars": cars_rh * car,
+                        "cars_a_renting_household": cars_rh, "renting_households_with_no_car": nocar,
+                        "share_of_renters_with_no_car": nocar / renters, "rent_and_cars_a_year": today, "of_it_cars": cars_rh * car,
                         "block_groups": rows},
         "a_new_home_on_ghents_lots": {"building": building, "ground_assessed": ground,
                                       "ground_a_home_norfolk_average_in_the_infill_model": norfolk_ground_a_home,
@@ -138,6 +152,7 @@ def main():
                                       "norfolk_studio_or_one_bedroom_let_in_the_last_year_a_month": studio},
         "a_renter_who_stays_and_gives_up_its_cars": {"a_year": cars_rh * car, "a_month": cars_rh * car / 12,
                                                      "share_of_rent_and_cars": cars_rh * car / today},
+        "the_studies_sized_on_ghents_median_rent": on_rent,
         "stock": {"homes_today_census_2020": sum(hh_in.values()), "new_homes": L["homes_on_them"],
                   "more": L["homes_on_them"] / sum(hh_in.values())},
         "assume": {"car_a_year": car, "yield": gross, "rates": rates, "bond_years": years,
@@ -160,6 +175,9 @@ def main():
     for k, v in small.items():
         print(f"  one person, 40 m2, {k}: ${v['a_month']:,.0f}/mo, vs Ghent median {v['against_ghents_median_rent']:+,.0f}/mo, "
               f"vs a Norfolk studio or one-bedroom let last year (${studio:,}) {v['against_a_studio_or_one_bedroom_let_in_norfolk_last_year']:+,.0f}/mo")
+    print(f"renters with no car: {nocar:.0f} ({nocar / renters:.0%})")
+    for k, v in on_rent.items():
+        print(f"  {k}: {v['share']:+.1%}, ${v['a_month']:+,.0f}/mo")
     print(f"stays and gives up its cars: ${cars_rh * car:,.0f}/yr ({cars_rh * car / today:.0%} of rent and cars)")
 
 

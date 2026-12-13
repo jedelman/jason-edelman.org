@@ -6269,6 +6269,88 @@ Sources: City of Norfolk building footprints, parcels, pavement, sidewalk areas,
 centrelines (`data/raw/`); the assessor's roll (`raw/assessments.csv`); 2020 census blocks; ACS 2019–2023 B25044;
 HRT's fall 2026 GTFS (`raw/gtfs/feed`); street-smarts' Ghent proposal. Run from `data/`: `python3 scripts/ghent_aerial.py`.
 
+*Would rent come down?* Jason, 12-13: "Hm. Would rent come down?" (`data/scripts/ghent_rent.py`,
+`data/output/ghent_rent.json`). Three answers the model can give, and one it can't.
+
+**Ghent today** (the American Community Survey, 2019–2023, Ghent's share of eight block groups): 2,733 of its 3,839
+households rent (71%). Their median gross rent is about $1,455 a month, 14% above Norfolk's $1,276 measured the same
+way; they own 1.13 cars a household, so rent and cars come to $24,767 a year.
+
+1. **A renter who stays and gives up the car pays $7,306 a year less**, $609 a month: 29% of what the household pays
+   for its home and its cars. Rent doesn't come down; what a home costs to live in does.
+2. **The new homes don't rent below Ghent's old ones, unless they are smaller.** A new home on Ghent's lots is the
+   model's $240,000 building on $20,367 of ground (the roll's land value under the lots, three times the $6,887 of the
+   infill model's average lot; the ground is 8% of the cost). Sized for 2.5 people (100 m², 1,076 sq ft):
+
+| A new home in Ghent | A month | Against Ghent's median rent | Against a Ghent renter's rent and cars, with no car, a year |
+|---|---|---|---|
+| At the yield Norfolk's rentals earn | $2,426 | +$971 | $4,342 more |
+| Held in common, the public's rate, the state housing agency's floor | $1,700 | +$245 | $4,371 less |
+| ...with its vacancy and coverage cushions | $1,997 | +$542 | $798 less |
+| ...and the ground the trust's for nothing | $1,888 | +$433 | $2,113 less |
+| Held in common, Aaa bonds, with the cushions | $2,122 | +$667 | $695 more |
+
+   For one person (40 m², 431 sq ft, the model's space a person), held in common: $1,020 to $1,207 a month, $248 to
+   $435 under Ghent's median rent and $125 to $312 under Norfolk's median studio or one-bedroom let in the last year
+   ($1,332). A yield on value leaves out a unit's fixed running costs, so it isn't priced for a home this small.
+3. **The ground is not what makes a new home dear here; the building and its money are.** Taking the ground for
+   nothing saves $109 a month. The rate the building is paid off at moves the rent by about $125 a month, and the
+   state agency's cushions by $300.
+
+**What happens to the rents of Ghent's existing homes is not modelled.** The studies measure two forces, each as
+homes near a change against homes farther away, in other cities (sized on Ghent's median rent in the output):
+
+- **New homes pull nearby rents down.** In eleven US cities, large new buildings in low-income tracts lowered rents
+  within 250 m "by about 6 percent relative to units slightly farther away or near sites developed later"; across all
+  neighbourhoods the estimates were "statistically indistinguishable from zero"† (Asquith, Mast and Reed 2023). In New
+  York, "within 500 ft, for every 10% increase in the housing stock, rents decrease by 1%", and the effect is smaller
+  in "established high-income areas"† (Li 2022). In San Francisco, rents within 500 m of a new project fell "by
+  $22.77–$43.18 (roughly 1.2–2.3%) relative to trend", while parcels within 100 m were "2.5 percentage points (29.5%)
+  more likely to gentrify"† (Pennington). Stretched to Ghent's 61% more homes, far past anything these studies saw,
+  New York's rate would be about 6% lower rents, $88 a month (ours).
+- **Green, car-free streets push them up.** Barcelona's green axes raised asking rents "15.14% ... within 50m of the
+  GA, 8.45% for those within 100m, and 3.98% for those within 500m"†; the Poblenou superblock about 7.2%, with "no
+  robust evidence of an impact on rental prices" in Sant Antoni† (two master's theses, on asking rents). The
+  greenways above raised nearby sale prices by 18% to 35%, and in Norfolk homes one to five minutes' walk from a shop
+  sold for 1–2% more (the permission page).
+- **Homes without parking don't charge for it.** Across US metros a bundled garage space costs renters "approximately
+  $1,700 per year" and adds "about 17 percent to a unit's rent"; for renters with no car, "$621 a year — a 13 percent
+  premium"† (Gabbe and Pierce 2017, a cross-section). The model's homes are built with none.
+
+Sized on Ghent's median rent, the supply studies come to $33 to $88 a month down and the amenity studies to $104 to
+$220 up. Which wins when every street in a neighbourhood changes at once, nobody has measured.
+
+**Who that leaves exposed** (ours). A renting household that gives up its car saves $609 a month, more than any rise
+above. But 501 of Ghent's renting households (18%) have no car already: they get the parks and the shops, none of
+the savings, and pay any rise in full.
+
+Our reading. Car-free Ghent lowers what a household pays to live there by taking the car out of its budget, not by
+lowering rent. New homes held in common can rent below Ghent's going rate only if they are small; a family-sized new
+home costs more than an old one rents for, and is a win only with the car gone. The existing homes are where the
+risk is: a greener, car-free Ghent with more shops is worth more, and in a market the landlord collects that. So
+the trust has to hold existing rentals as well as build new ones, or the people already living without a car pay for
+the improvement and get none of the savings.
+
+Limits. Block group medians are averaged, weighted by renting households, not pooled, and the margins are wide where
+the samples are small (±$452 and ±$531 in two). Today's rents are for homes of unknown size. The building is the
+model's $240,000 a home, not a builder's price for Ghent. The one-person home's running costs are the state agency's
+per-unit floor, which a small unit may not need in full.
+
+Sources (each quote re-read by us at its source, †): Asquith, Mast and Reed, "Local Effects of Large New Apartment
+Buildings in Low-Income Areas", *Review of Economics and Statistics* 105(2), 2023 ([accepted manuscript](https://gwern.net/doc/economics/2021-asquith.pdf));
+Li, "Do new housing units in your backyard raise your rents?", *Journal of Economic Geography* 22(6), 2022
+([PDF](https://gwern.net/doc/economics/georgism/2021-li-3.pdf)); Pennington, "Rents, Movers, and Stayers" (working
+paper, November 2025; first circulated 2021 as "Does Building New Housing Cause Displacement?"),
+[PDF](https://www.katepennington.org/s/SF_Housing_Spillovers.pdf); de Solà-Morales Casals, "Impact of the Green Axes
+Initiative on Rental Prices in Barcelona", master's thesis, Erasmus School of Economics, 2024
+([PDF](https://thesis.eur.nl/pub/75589/683975_PS_Master_Thesis_Final.pdf)); Herrera, "Assessing the Impact of
+Barcelona's Superblocks on Housing Rental and Sale Prices", master's thesis, Universitat Pompeu Fabra, 2025
+([PDF](https://repositori.upf.edu/server/api/core/bitstreams/e9664067-337f-4d05-8cbd-beee6badd79a/content)); Gabbe and
+Pierce, "Hidden Costs and Deadweight Losses: Bundled Parking and Residential Rents in the Metropolitan United States",
+*Housing Policy Debate* 27(2), 2017, as summarized by the authors in *Access* 51 ([copy](https://carrefour.vivreenville.org/storage/app/media/publications/Articles-de-fond-Encyclopedique/problematique-du-stationnement/hidden-cost-bundled-parking.pdf));
+the American Community Survey 2019–2023, block groups, B25064, B25003, B25044; Norfolk's assessor's roll.
+Run from `data/`: `python3 scripts/ghent_aerial.py` then `python3 scripts/ghent_rent.py`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
