@@ -220,6 +220,20 @@ article figcaption {
   color: var(--muted);
 }
 
+/* Two or three pictures side by side (a before and after; a strip of phone views) */
+article figure.pair > div, article figure.phones > div { display: grid; gap: 0.5rem; }
+article figure.pair > div { grid-template-columns: 1fr 1fr; }
+article figure.phones > div { grid-template-columns: repeat(3, 1fr); }
+
+/* A long list kept folded: every night of a run, say */
+article details.nights { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0.7rem 0; }
+article details.nights summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.78rem; color: var(--link); }
+article details.nights summary:hover { color: var(--link-hover); }
+article details.nights ol { list-style: none; margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; line-height: 1.45; }
+article details.nights li { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.6rem; }
+article details.nights time { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); padding-top: 0.15rem; }
+article details.nights li a { justify-self: start; }
+
 /* ── Responsive ───────────────────────────────────────────────── */
 @media (max-width: 480px) {
   html { font-size: 16px; }
