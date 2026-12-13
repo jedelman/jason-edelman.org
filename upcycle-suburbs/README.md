@@ -5408,6 +5408,14 @@ all wait on cars actually leaving, and the measured lever for that is density (d
 cars a household), which this case leaves where it is. Between the measured bound and the one-car bound is what people
 choose; the slopes come from places as they are, where nobody has yet been offered this.
 
+What makes it worth the money (Jason: "In short, what makes this worth 147M?"; our arithmetic on the outputs above):
+- **It replaces building.** To bring 93% of Norfolk through the test by infill, today's buses need 46,989 new homes and
+  117,471 people moving; buses every 10 minutes need 14,562 homes and 36,405 people. The 32,426 homes not built are
+  $7.8 billion at the model's $240,000 a home: 68 years of the buses' added cost, before discounting.
+- **It costs a fifth of a car.** $1,203 a household a year against $6,470 a car. It pays for itself in car money if
+  17,600 cars go (12% of Norfolk's). Norfolk's slopes predict 2,200 with nobody moving, an eighth of that.
+- **It serves those with no car now.** About one household in nine (10.9% in the car study's block groups).
+
 If cars did go: at New York's level of car ownership the supermarket threshold falls from 5,630 to 2,867 (the cautious
 car-light fit above), and Norfolk maps 3,898 acres of parking (2,779 off federal land and the port) plus 366 acres of
 local-street width beyond a 20-ft lane. None of that is freed by the buses alone.
