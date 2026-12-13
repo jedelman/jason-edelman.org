@@ -5793,6 +5793,83 @@ Concello de Pontevedra, [road safety](https://ok.pontevedra.gal/en/road-safety-z
 Clean Air Partnership, [Bloor West Village study](https://www.tcat.ca/wp-content/uploads/2016/08/BikeLanes_Parking_Business_BloorWestVillageNewCover.pdf), 2010†;
 von Schneidemesser and Betzien, [*Findings*](https://findingspress.org/article/24497), 2021†. † re-read by us in the source's own text.
 
+**The plan in the language of the four books** (12-13, `data/scripts/four_books.py`, `data/output/four_books.json`).
+Jason, 12-13: "Jacobs, Alexander, Speck, and Gehl are common parlance here". So we held Norfolk today, and the scenario
+above (buses every 10 minutes plus infill), to each author's own numbers, quoted from the books.
+
+*The tests, in their words.*
+- **Jacobs**, *The Death and Life of Great American Cities* (1961), "The generators of diversity": "To generate
+  exuberant diversity in a city's streets and districts, four conditions are indispensable": more than one primary
+  use; "Most blocks must be short"; buildings that "vary in age and condition"; and "a sufficiently dense concentration
+  of people". In "The need for concentration": "six dwellings or fewer to the net acre, can make out well in suburbs";
+  "Between ten and twenty dwellings to the acre yields a kind of semisuburb"; the escape from in-between densities
+  "probably lies somewhere around the figure of 100 dwellings to an acre", and "As a general rule, I think 100
+  dwellings per acre will be found to be too low"; the "danger mark" is "about 200". Greenwich Village housed "125 to
+  above 200 dwelling units per acre", and ground coverage "can become intolerable, particularly as they approach 70
+  percent ... if the land is not interlaced with frequent streets". Her short blocks are Manhattan's east of Fifth,
+  400 to 420 feet; her long ones "are 800 feet long".†
+- **Alexander and others**, *A Pattern Language* (1977): 21 Four-Story Limit, "In any urban area, no matter how
+  dense, keep the majority of buildings four stories high or less"; 22 Nine Per Cent Parking, "Do not allow more than
+  9 per cent of the land in any given area to be used for parking", in "parking zones" no larger than 10 acres; 60
+  Accessible Green, "Build one open public green within three minutes' walk—about 750 feet—of every house and
+  workplace", "at least 150 feet across, and at least 60,000 square feet"; 96 Number of Stories, "In no case build on
+  more than 50 per cent of the land".†
+- **Speck**: a walk must be useful, safe, comfortable and interesting ("there needs to be a proper reason to walk, the
+  walk has to be safe and feel safe, the walk has to be comfortable and the walk has to be interesting", his 2013 talk),
+  in ten steps that begin "Put cars in their place", "Mix the uses", "Get the parking right", "Let transit work"
+  (*Walkable City*, 2012, contents). In *Walkable City Rules* (2018): Portland's "tiny 200-foot blocks" against Salt
+  Lake City's "huge 600-foot blocks"; "no reason for any urban street in America to have four lanes"; "any urban lane
+  more than 10 feet wide encourages speeds that increase risk to people walking".†
+- **Gehl**, *Life Between Buildings*: outdoor activities are "necessary activities, optional activities, and social
+  activities"; "When outdoor areas are of poor quality, only strictly necessary activities occur"; the "social field of
+  vision" runs to 100 metres; and "the usual radius of action for most people on foot is limited to 400 to 500 meters
+  (1,300 to 1,600 ft.) per excursion".†
+
+*Norfolk against them.*
+
+| Test | The author's number | Norfolk today | 10-minute buses and infill |
+|---|---|---|---|
+| Concentration (Jacobs) | about 100 homes a net acre, up to about 200 | median home on a block at 9.5; 52% at 10 or fewer; 2.9% at 100 or more | the new buildings: 68.8 |
+| Short blocks (Jacobs, Speck) | 400–420 ft short, 800 long; 200 against 600 | median home's block 906 ft on its long side; 7% of homes at 420 or less, 25% at 600 or less | unchanged: infill keeps the street grid |
+| Nine per cent parking (Alexander 22) | at most 9% of any 10 acres | 11.0% of the city's land is mapped parking (3,837 acres); 35% of 10-acre squares are over 9%, holding 29% of residents | the infill builds on parking lots; the paving left is not yet measured |
+| Accessible green (Alexander 60) | a green of 60,000 sq ft within 750 ft of every home | 17.9% of residents | 17.9%: the pocket parks are 10,890 sq ft, a sixth of his minimum |
+| Four stories (Alexander 21) | most buildings four stories or less | (houses: yes) | the infill building: four floors, yes. The regional five-floor layout: 26% of its squares at four or fewer, no |
+| Walking radius (Gehl) | 400–500 m | median resident has 1,781 people within 450 m | 2,130 |
+
+Our reading.
+- **Today Norfolk fails every test a map can measure except height.** It is Jacobs' semisuburb, on blocks twice the
+  length of her short ones, with more of its land in parking than Alexander allows, and a green of his size out of
+  reach for four residents in five.
+- **The books disagree with each other, and the plan has to choose.** Alexander's four floors on no more than half
+  the lot give 68.8 homes an acre at the model's home (100 m² usable), short of Jacobs' 100. Four floors on half the
+  lot reach 100 an acre if the average home is about 740 square feet usable; or the cover rises toward Greenwich
+  Village's 60–80% with frequent streets, as Jacobs allows; or a fifth floor, as Jason chose for the region.
+- **The biggest gap is Alexander's green.** The scenario's quarter-acre parks are too small by his measure. Greens on
+  his 1,500-foot spacing across Norfolk's 34,770 acres of land would be about 673 of them, 927 acres at his minimum
+  size: about a quarter of the land the city now paves for parking (our arithmetic).
+- **The project's walk is long by Gehl's measure.** "Within a walk" here means 928 m, twice his radius, so a
+  neighbour count at his 450 m is the stricter test; the scenario raises it by a fifth at the median.
+- Speck's first four steps are the plan's four moves (cars, uses, parking, transit). Gehl's point, that good places
+  add optional and social activity to the necessary kind, is what "Play in the street" asks for.
+
+Limits. Census blocks are not always city blocks, so block length is an upper bound in the suburbs. Homes per net acre
+use census homes over the block's residential parcels; 8,946 homes in blocks with no residential parcel are left out.
+Greens are the city's park parcels (assessor class 615), joined where they touch, without Lake Wright's golf course and
+the botanical garden; school grounds, beaches outside that class, and private greens are not counted. Parking is the
+city's mapped areas; three squares exceed 100% where polygons overlap. Heights come from the models' rules, not a
+survey. The books' quotes were read in scanned copies of the 1977 and 1961 printings and the 2011 edition of Gehl;
+check a printed page before quoting them to their readers.
+
+Sources: Jacobs, *The Death and Life of Great American Cities*, Random House, 1961, chapters "The generators of
+diversity", "The need for small blocks" and "The need for concentration"†; Alexander, Ishikawa, Silverstein et al.,
+*A Pattern Language*, Oxford University Press, 1977, patterns 21, 22, 60 and 96†; Speck, [TED talk transcript,
+2013](https://www.ted.com/talks/jeff_speck_4_ways_to_make_a_city_more_walkable/transcript)†, *Walkable City*, North
+Point, 2012, [contents](https://archive.org/details/walkablecityhowd0000spec)†, and *Walkable City Rules*, Island
+Press, 2018, rules [37](https://link.springer.com/chapter/10.5822/978-1-61091-899-2_37),
+[46](https://link.springer.com/chapter/10.5822/978-1-61091-899-2_46) and
+[48](https://link.springer.com/chapter/10.5822/978-1-61091-899-2_48)†; Gehl, *Life Between Buildings*, Island Press,
+2011†. † re-read by us in the source's own text.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule

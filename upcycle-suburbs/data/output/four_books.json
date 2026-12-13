@@ -1,0 +1,104 @@
+{
+ "source": "four_books.py",
+ "tests": {
+  "gehl_walking_radius": {
+   "today": {
+    "within_450_m": {
+     "p10": 1058,
+     "p25": 1367,
+     "p50": 1781,
+     "p75": 2354,
+     "p90": 2965
+    },
+    "within_928_m": {
+     "p10": 3535,
+     "p25": 4587,
+     "p50": 5845,
+     "p75": 7614,
+     "p90": 8601
+    }
+   },
+   "buses_every_10_minutes_and_infill": {
+    "within_450_m": {
+     "p10": 1152,
+     "p25": 1527,
+     "p50": 2130,
+     "p75": 3904,
+     "p90": 5730
+    },
+    "within_928_m": {
+     "p10": 3907,
+     "p25": 5232,
+     "p50": 6971,
+     "p75": 13064,
+     "p90": 18006
+    }
+   }
+  },
+  "jacobs_concentration": {
+   "homes_counted": 92440,
+   "homes_in_blocks_with_no_residential_parcel": 8946,
+   "homes_per_net_acre_by_home": {
+    "p10": 4.1,
+    "p25": 5.9,
+    "p50": 9.5,
+    "p75": 17.8,
+    "p90": 37.5
+   },
+   "share_of_homes_in_blocks_of": {
+    "0-6": 0.261,
+    "6-10": 0.26,
+    "10-20": 0.266,
+    "20-100": 0.184,
+    "100-200": 0.009,
+    "200-up": 0.02
+   },
+   "infill_building_homes_per_net_acre": 68.8,
+   "floors_and_cover_for_100_an_acre": {
+    "at_four_floors_cover": 0.73,
+    "at_half_cover_floors": 5.8
+   }
+  },
+  "block_length": {
+   "long_side_ft_by_home": {
+    "p10": 462,
+    "p25": 601,
+    "p50": 906,
+    "p75": 1778,
+    "p90": 3226
+   },
+   "share_of_homes_on_blocks_up_to": {
+    "200_ft": 0.0,
+    "420_ft": 0.07,
+    "600_ft": 0.25,
+    "800_ft": 0.442
+   }
+  },
+  "alexander_22_nine_per_cent_parking": {
+   "parking_share_of_norfolk_land": 0.1103,
+   "parking_acres": 3837,
+   "ten_acre_squares": 3555,
+   "share_of_squares_over_9_per_cent": 0.351,
+   "share_of_residents_in_squares_over_9_per_cent": 0.294,
+   "squares_over_100_per_cent_overlapping_polygons": 3
+  },
+  "alexander_60_accessible_green": {
+   "greens_counted": 58,
+   "park_pieces_too_small": 100,
+   "park_parcels": 192,
+   "share_of_residents_within_750_ft": {
+    "today": 0.179,
+    "buses_every_10_minutes_and_infill": 0.179
+   },
+   "pocket_park_sq_ft": 10890,
+   "alexander_minimum_sq_ft": 60000
+  },
+  "alexander_21_four_story_limit": {
+   "infill_building_floors": 4,
+   "regional_five_floor_layout": {
+    "squares_of_four_floors_or_fewer": 0.257,
+    "residents_in_squares_of_four_or_fewer": 0.164
+   }
+  }
+ }
+}
