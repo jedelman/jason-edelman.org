@@ -71,48 +71,48 @@
   "note": "Timetable hours x 1.288 for layovers x $125.58 an hour (HRT, NTD 2024 bus). Every mode in HRT's feed is priced as a bus. A trip's time counts as Norfolk's by where its stops are, so a route that crosses the city line is split."
  },
  "todays_buses": {
-  "homes": 47794.74896028878,
-  "years_at_norfolks_pace": 43.668112343799706,
+  "homes": 46988.56406091411,
+  "years_at_norfolks_pace": 42.93153408946013,
   "the_building": {
-   "at_the_models_home": 11470739750.469307,
+   "at_the_models_home": 11277255374.619387,
    "at_her_buildings_range": [
-    12111189386.537176,
-    18166784079.805767
+    11906902133.035637,
+    17860353199.553455
    ],
    "a_year_at_norfolks_pace": 262680000.0
   },
   "the_ground": {
-   "acres": 694.7258631740921,
-   "assessed_land": 385576342.2068602,
-   "an_acre": 555005.0208944621,
-   "a_home": 8067.336906136362,
-   "share_of_a_homes_cost": 0.03252075427080059,
+   "acres": 683.0074733450892,
+   "assessed_land": 381418405.17513037,
+   "an_acre": 558439.5779845573,
+   "a_home": 8117.260290837461,
+   "share_of_a_homes_cost": 0.032715419641997465,
    "already_the_citys_schools_or_housing_authoritys": {
-    "acres": 143.51140546922898,
-    "assessed_land": 86751763.37771922
+    "acres": 142.3845288480078,
+    "assessed_land": 86203217.18599181
    },
    "state_universities_hospitals_nonprofits_and_religious": {
-    "acres": 150.3085783823186,
-    "assessed_land": 75306762.3087268
+    "acres": 146.84569951607318,
+    "assessed_land": 74565474.70436634
    },
-   "on_taxable_parcels": 233109246.34551224,
-   "tax_on_it_today_a_year": 2867243.7300498006,
+   "on_taxable_parcels": 230241143.10987034,
+   "tax_on_it_today_a_year": 2831966.0602514055,
    "by_who_holds_it": {
     "shops and offices": {
-     "acres": 328.5220810878387,
-     "assessed_land": 175571484.53371787
+     "acres": 322.5854955174632,
+     "assessed_land": 173009476.04541624
     },
     "the city, its schools and housing authority": {
-     "acres": 143.51140546922898,
-     "assessed_land": 86751763.37771922
+     "acres": 142.3845288480078,
+     "assessed_land": 86203217.18599181
     },
     "the state, universities, hospitals and nonprofits": {
-     "acres": 118.31286927406776,
-     "assessed_land": 56647536.31939922
+     "acres": 114.84999040782238,
+     "assessed_land": 55906248.71503877
     },
     "apartment buildings": {
-     "acres": 39.837204541938235,
-     "assessed_land": 23949061.5495329
+     "acres": 38.708084639984776,
+     "assessed_land": 23674567.137051813
     },
     "houses and small buildings": {
      "acres": 20.27615671570241,
@@ -123,50 +123,50 @@
      "assessed_land": 18659225.989327576
     },
     "parking lots and garages": {
-     "acres": 12.27043697706515,
-     "assessed_land": 9678188.69312163
+     "acres": 12.207508107857791,
+     "assessed_land": 9646588.358262464
     }
    }
   },
   "pocket_parks": {
-   "parks": 47,
-   "acres": 11.750000000000002,
-   "to_build": 6638750.000000001,
+   "parks": 49,
+   "acres": 12.249999999999998,
+   "to_build": 6921249.999999999,
    "to_pull_up_the_asphalt": [
-    383872.50000000006,
-    757508.4
+    400207.4999999999,
+    789742.7999999998
    ]
   },
   "pocket_parks_if_nobody_moves": {
-   "parks": 37,
-   "acres": 9.249999999999998,
-   "to_build": 5226249.999999999,
+   "parks": 41,
+   "acres": 10.249999999999998,
+   "to_build": 5791249.999999999,
    "to_pull_up_the_asphalt": [
-    302197.49999999994,
-    596336.3999999999
+    334867.49999999994,
+    660805.2
    ]
   },
-  "the_citys_tax_on_the_buildings_a_year_gross": 141090098.93077248,
-  "people_who_newly_pass": 190616.90188477407,
-  "households_who_newly_pass": 74724.75707029768,
-  "car_money_a_year_if_each_gave_up_one_car": 483469178.244826,
-  "car_money_a_year_if_each_gave_up_every_car": 772914979.294456,
+  "the_citys_tax_on_the_buildings_a_year_gross": 138710241.10781845,
+  "people_who_newly_pass": 190640.48395990152,
+  "households_who_newly_pass": 74734.0016064206,
+  "car_money_a_year_if_each_gave_up_one_car": 483528990.3935413,
+  "car_money_a_year_if_each_gave_up_every_car": 773010600.0863619,
   "the_pace": {
-   "homes_a_year_to_finish_in_the_term": 1737.9908712832284,
+   "homes_a_year_to_finish_in_the_term": 1708.6750567605131,
    "term_years": 27.5,
-   "against_what_norfolk_permits": 1.587931357956353,
-   "against_what_the_seven_cities_permit": 0.40242138029943936
+   "against_what_norfolk_permits": 1.5611466941621865,
+   "against_what_the_seven_cities_permit": 0.3956334789705198
   },
   "a_household_in_a_new_home": {
-   "building_and_ground": 248067.33690613636,
-   "rent_a_year_at_the_yield_norfolks_rentals_earn": 27734.54187574324,
+   "building_and_ground": 248117.26029083747,
+   "rent_a_year_at_the_yield_norfolks_rentals_earn": 27740.12343364135,
    "that_yield": 0.11180247356078736,
    "average_rent_a_renter_pays_today": 15710.343483176732,
-   "more_a_year": 12024.19839256651,
-   "more_a_year_less_one_car": 5554.19839256651,
-   "more_a_year_less_every_car_the_average_household_owns": 1680.7056921843268,
-   "more_a_year_less_every_car_the_average_renting_household_owns": 4016.2206936308794,
-   "cars_that_close_the_gap": 1.858454156501779
+   "more_a_year": 12029.77995046462,
+   "more_a_year_less_one_car": 5559.779950464619,
+   "more_a_year_less_every_car_the_average_household_owns": 1686.287250082436,
+   "more_a_year_less_every_car_the_average_renting_household_owns": 4021.8022515289886,
+   "cars_that_close_the_gap": 1.8593168393299258
   },
   "the_same_home_held_in_common": {
    "what_a_renting_household_pays_today_for_rent_and_its_cars": 23718.321182112362,
@@ -174,55 +174,55 @@
    "what_an_owning_household_pays_today_for_its_home_and_its_cars": 33729.28126230913,
    "cars_an_owning_household": 2.0277346555758937,
    "owner_costs_a_year": 20609.838040733102,
-   "at_the_yield_norfolks_rentals_earn_against_an_owner_today_with_no_car": -5994.739386565889,
+   "at_the_yield_norfolks_rentals_earn_against_an_owner_today_with_no_car": -5989.1578286677795,
    "bond_years": 30,
    "running_cost_share_of_gross_rent": 0.4,
    "at_the_yield_norfolks_rentals_earn": {
-    "a_year": 27734.54187574324,
-    "against_today_with_no_car": 4016.2206936308794
+    "a_year": 27740.12343364135,
+    "against_today_with_no_car": 4021.8022515289886
    },
    "running_costs_as_the_new_homes_share": {
-    "running_costs_a_year": 11093.816750297297,
+    "running_costs_a_year": 11096.04937345654,
     "the public's rate": {
      "real_rate": 0.031796666666666674,
-     "bond_payment_a_year": 12951.904891586522,
-     "a_year_while_the_bonds_run": 24045.72164188382,
-     "against_today_with_no_car": 327.4004597714593,
-     "against_todays_rent_alone": 8335.37815870709,
-     "cars_that_close_the_gap_on_rent_alone": 1.2883119256116058,
-     "a_year_once_they_are_repaid": 11093.816750297297,
-     "against_today_with_no_car_once_repaid": -12624.504431815065
+     "bond_payment_a_year": 12954.511453734442,
+     "a_year_while_the_bonds_run": 24050.56082719098,
+     "against_today_with_no_car": 332.2396450786182,
+     "against_todays_rent_alone": 8340.217344014249,
+     "cars_that_close_the_gap_on_rent_alone": 1.2890598676992657,
+     "a_year_once_they_are_repaid": 11096.04937345654,
+     "against_today_with_no_car_once_repaid": -12622.271808655822
     },
     "Aaa corporate bonds": {
      "real_rate": 0.03859666666666667,
-     "bond_payment_a_year": 14102.329451256206,
-     "a_year_while_the_bonds_run": 25196.146201553503,
-     "against_today_with_no_car": 1477.8250194411412,
-     "against_todays_rent_alone": 9485.802718376772,
-     "cars_that_close_the_gap_on_rent_alone": 1.4661209765651888,
-     "a_year_once_they_are_repaid": 11093.816750297297,
-     "against_today_with_no_car_once_repaid": -12624.504431815065
+     "bond_payment_a_year": 14105.167535572979,
+     "a_year_while_the_bonds_run": 25201.21690902952,
+     "against_today_with_no_car": 1482.8957269171588,
+     "against_todays_rent_alone": 9490.87342585279,
+     "cars_that_close_the_gap_on_rent_alone": 1.4669047026047588,
+     "a_year_once_they_are_repaid": 11096.04937345654,
+     "against_today_with_no_car_once_repaid": -12622.271808655822
     }
    },
    "running_costs_as_an_existing_rentals_dollars": {
     "running_costs_a_year": 6284.137393270693,
     "the public's rate": {
      "real_rate": 0.031796666666666674,
-     "bond_payment_a_year": 12951.904891586522,
-     "a_year_while_the_bonds_run": 19236.042284857216,
-     "against_today_with_no_car": -4482.278897255146,
-     "against_todays_rent_alone": 3525.6988016804844,
-     "cars_that_close_the_gap_on_rent_alone": 0.544930263010894,
+     "bond_payment_a_year": 12954.511453734442,
+     "a_year_while_the_bonds_run": 19238.648847005134,
+     "against_today_with_no_car": -4479.672335107229,
+     "against_todays_rent_alone": 3528.305363828402,
+     "cars_that_close_the_gap_on_rent_alone": 0.5453331319672955,
      "a_year_once_they_are_repaid": 6284.137393270693,
      "against_today_with_no_car_once_repaid": -17434.18378884167
     },
     "Aaa corporate bonds": {
      "real_rate": 0.03859666666666667,
-     "bond_payment_a_year": 14102.329451256206,
-     "a_year_while_the_bonds_run": 20386.466844526898,
-     "against_today_with_no_car": -3331.8543375854642,
-     "against_todays_rent_alone": 4676.123361350166,
-     "cars_that_close_the_gap_on_rent_alone": 0.722739313964477,
+     "bond_payment_a_year": 14105.167535572979,
+     "a_year_while_the_bonds_run": 20389.30492884367,
+     "against_today_with_no_car": -3329.016253268692,
+     "against_todays_rent_alone": 4678.961445666939,
+     "cars_that_close_the_gap_on_rent_alone": 0.723177966872788,
      "a_year_once_they_are_repaid": 6284.137393270693,
      "against_today_with_no_car_once_repaid": -17434.18378884167
     }
@@ -230,56 +230,56 @@
   }
  },
  "every_15_minutes": {
-  "homes": 32859.2235980165,
-  "years_at_norfolks_pace": 30.022132113308814,
+  "homes": 26050.677307842503,
+  "years_at_norfolks_pace": 23.801441121829605,
   "the_building": {
-   "at_the_models_home": 7886213663.52396,
+   "at_the_models_home": 6252162553.882201,
    "at_her_buildings_range": [
-    8326527259.737381,
-    12489790889.606071
+    6601241629.80729,
+    9901862444.710936
    ],
    "a_year_at_norfolks_pace": 262680000.0
   },
   "the_ground": {
-   "acres": 477.62888128839694,
-   "assessed_land": 308429467.54404855,
-   "an_acre": 645751.2927444098,
-   "a_home": 9386.38938391309,
-   "share_of_a_homes_cost": 0.037637937688184714,
+   "acres": 378.66250315485007,
+   "assessed_land": 270331067.918627,
+   "an_acre": 713910.3176743063,
+   "a_home": 10377.122434250276,
+   "share_of_a_homes_cost": 0.04144596891824786,
    "already_the_citys_schools_or_housing_authoritys": {
-    "acres": 86.77110040525403,
-    "assessed_land": 66750506.00011457
+    "acres": 77.20679047416704,
+    "assessed_land": 62553137.64378726
    },
    "state_universities_hospitals_nonprofits_and_religious": {
-    "acres": 121.41732898815272,
-    "assessed_land": 72880961.60851522
+    "acres": 89.08989138133909,
+    "assessed_land": 58804073.1215327
    },
-   "on_taxable_parcels": 174221085.2145942,
-   "tax_on_it_today_a_year": 2142919.3481395086,
+   "on_taxable_parcels": 154370494.3294198,
+   "tax_on_it_today_a_year": 1898757.0802518635,
    "by_who_holds_it": {
     "shops and offices": {
-     "acres": 217.20816428589484,
-     "assessed_land": 126788404.96162337
+     "acres": 166.227791787511,
+     "assessed_land": 109471027.90968499
     },
     "the city, its schools and housing authority": {
-     "acres": 86.77110040525403,
-     "assessed_land": 66750506.00011457
+     "acres": 77.20679047416704,
+     "assessed_land": 62553137.64378726
     },
     "the state, universities, hospitals and nonprofits": {
-     "acres": 102.05789060117284,
-     "assessed_land": 58856175.46220059
+     "acres": 74.50463505045288,
+     "assessed_land": 46270328.33744456
     },
     "apartment buildings": {
-     "acres": 28.6710117390741,
-     "assessed_land": 20750488.48865012
+     "acres": 26.298119078868872,
+     "assessed_land": 20128122.758476574
     },
     "houses and small buildings": {
-     "acres": 13.740426732264247,
-     "assessed_land": 12629383.948984593
+     "acres": 10.019061295206985,
+     "assessed_land": 10744983.948984727
     },
     "religious": {
-     "acres": 19.359438386979868,
-     "assessed_land": 14024786.146314634
+     "acres": 14.585256330886214,
+     "assessed_land": 12533744.784088142
     },
     "parking lots and garages": {
      "acres": 9.820849137757026,
@@ -288,44 +288,44 @@
    }
   },
   "pocket_parks": {
-   "parks": 57,
-   "acres": 14.249999999999998,
-   "to_build": 8051249.999999999,
+   "parks": 63,
+   "acres": 15.750000000000002,
+   "to_build": 8898750.000000002,
    "to_pull_up_the_asphalt": [
-    465547.4999999999,
-    918680.3999999998
+    514552.5000000001,
+    1015383.6000000002
    ]
   },
   "pocket_parks_if_nobody_moves": {
-   "parks": 54,
-   "acres": 13.5,
-   "to_build": 7627500.0,
+   "parks": 66,
+   "acres": 16.499999999999996,
+   "to_build": 9322499.999999998,
    "to_pull_up_the_asphalt": [
-    441045.0,
-    870328.8
+    539054.9999999999,
+    1063735.1999999997
    ]
   },
-  "the_citys_tax_on_the_buildings_a_year_gross": 97000428.06134471,
-  "people_who_newly_pass": 170205.22485964332,
-  "households_who_newly_pass": 66723.06576161052,
-  "car_money_a_year_if_each_gave_up_one_car": 431698235.47762007,
-  "car_money_a_year_if_each_gave_up_every_car": 690149543.6523389,
+  "the_citys_tax_on_the_buildings_a_year_gross": 76901599.41275108,
+  "people_who_newly_pass": 171123.40067603058,
+  "households_who_newly_pass": 67083.0048024246,
+  "car_money_a_year_if_each_gave_up_one_car": 434027041.0716872,
+  "car_money_a_year_if_each_gave_up_every_car": 693872570.4935819,
   "the_pace": {
-   "homes_a_year_to_finish_in_the_term": 1194.880858109691,
+   "homes_a_year_to_finish_in_the_term": 947.2973566488183,
    "term_years": 27.5,
-   "against_what_norfolk_permits": 1.0917138950294116,
-   "against_what_the_seven_cities_permit": 0.2766675085346408
+   "against_what_norfolk_permits": 0.865506949884713,
+   "against_what_the_seven_cities_permit": 0.21934103113853703
   },
   "a_household_in_a_new_home": {
-   "building_and_ground": 249386.38938391308,
-   "rent_a_year_at_the_yield_norfolks_rentals_earn": 27882.015205515163,
+   "building_and_ground": 250377.12243425028,
+   "rent_a_year_at_the_yield_norfolks_rentals_earn": 27992.781611181286,
    "that_yield": 0.11180247356078736,
    "average_rent_a_renter_pays_today": 15710.343483176732,
-   "more_a_year": 12171.671722338431,
-   "more_a_year_less_one_car": 5701.671722338431,
-   "more_a_year_less_every_car_the_average_household_owns": 1828.179021956248,
-   "more_a_year_less_every_car_the_average_renting_household_owns": 4163.694023402801,
-   "cars_that_close_the_gap": 1.8812475614124313
+   "more_a_year": 12282.438128004555,
+   "more_a_year_less_one_car": 5812.4381280045545,
+   "more_a_year_less_every_car_the_average_household_owns": 1938.9454276223714,
+   "more_a_year_less_every_car_the_average_renting_household_owns": 4274.460429068924,
+   "cars_that_close_the_gap": 1.8983675622881846
   },
   "the_same_home_held_in_common": {
    "what_a_renting_household_pays_today_for_rent_and_its_cars": 23718.321182112362,
@@ -333,55 +333,55 @@
    "what_an_owning_household_pays_today_for_its_home_and_its_cars": 33729.28126230913,
    "cars_an_owning_household": 2.0277346555758937,
    "owner_costs_a_year": 20609.838040733102,
-   "at_the_yield_norfolks_rentals_earn_against_an_owner_today_with_no_car": -5847.266056793967,
+   "at_the_yield_norfolks_rentals_earn_against_an_owner_today_with_no_car": -5736.499651127844,
    "bond_years": 30,
    "running_cost_share_of_gross_rent": 0.4,
    "at_the_yield_norfolks_rentals_earn": {
-    "a_year": 27882.015205515163,
-    "against_today_with_no_car": 4163.694023402801
+    "a_year": 27992.781611181286,
+    "against_today_with_no_car": 4274.460429068924
    },
    "running_costs_as_the_new_homes_share": {
-    "running_costs_a_year": 11152.806082206065,
+    "running_costs_a_year": 11197.112644472516,
     "the public's rate": {
      "real_rate": 0.031796666666666674,
-     "bond_payment_a_year": 13020.774265734075,
-     "a_year_while_the_bonds_run": 24173.58034794014,
-     "against_today_with_no_car": 455.2591658277779,
-     "against_todays_rent_alone": 8463.236864763408,
-     "cars_that_close_the_gap_on_rent_alone": 1.3080737039819796,
-     "a_year_once_they_are_repaid": 11152.806082206065,
-     "against_today_with_no_car_once_repaid": -12565.515099906297
+     "bond_payment_a_year": 13072.501673303956,
+     "a_year_while_the_bonds_run": 24269.61431777647,
+     "against_today_with_no_car": 551.2931356641093,
+     "against_todays_rent_alone": 8559.27083459974,
+     "cars_that_close_the_gap_on_rent_alone": 1.3229166668624017,
+     "a_year_once_they_are_repaid": 11197.112644472516,
+     "against_today_with_no_car_once_repaid": -12521.208537639846
     },
     "Aaa corporate bonds": {
      "real_rate": 0.03859666666666667,
-     "bond_payment_a_year": 14177.315996591442,
-     "a_year_while_the_bonds_run": 25330.122078797507,
-     "against_today_with_no_car": 1611.8008966851448,
-     "against_todays_rent_alone": 9619.778595620775,
-     "cars_that_close_the_gap_on_rent_alone": 1.486828221888837,
-     "a_year_once_they_are_repaid": 11152.806082206065,
-     "against_today_with_no_car_once_repaid": -12565.515099906297
+     "bond_payment_a_year": 14233.637977745251,
+     "a_year_while_the_bonds_run": 25430.75062221777,
+     "against_today_with_no_car": 1712.4294401054067,
+     "against_todays_rent_alone": 9720.407139041037,
+     "cars_that_close_the_gap_on_rent_alone": 1.5023813197899594,
+     "a_year_once_they_are_repaid": 11197.112644472516,
+     "against_today_with_no_car_once_repaid": -12521.208537639846
     }
    },
    "running_costs_as_an_existing_rentals_dollars": {
     "running_costs_a_year": 6284.137393270693,
     "the public's rate": {
      "real_rate": 0.031796666666666674,
-     "bond_payment_a_year": 13020.774265734075,
-     "a_year_while_the_bonds_run": 19304.911659004767,
-     "against_today_with_no_car": -4413.409523107595,
-     "against_todays_rent_alone": 3594.5681758280352,
-     "cars_that_close_the_gap_on_rent_alone": 0.555574679417007,
+     "bond_payment_a_year": 13072.501673303956,
+     "a_year_while_the_bonds_run": 19356.639066574648,
+     "against_today_with_no_car": -4361.682115537715,
+     "against_todays_rent_alone": 3646.295583397916,
+     "cars_that_close_the_gap_on_rent_alone": 0.5635696419471277,
      "a_year_once_they_are_repaid": 6284.137393270693,
      "against_today_with_no_car_once_repaid": -17434.18378884167
     },
     "Aaa corporate bonds": {
      "real_rate": 0.03859666666666667,
-     "bond_payment_a_year": 14177.315996591442,
-     "a_year_while_the_bonds_run": 20461.453389862134,
-     "against_today_with_no_car": -3256.8677922502284,
-     "against_todays_rent_alone": 4751.109906685402,
-     "cars_that_close_the_gap_on_rent_alone": 0.7343291973238644,
+     "bond_payment_a_year": 14233.637977745251,
+     "a_year_while_the_bonds_run": 20517.775371015945,
+     "against_today_with_no_car": -3200.5458110964173,
+     "against_todays_rent_alone": 4807.431887839213,
+     "cars_that_close_the_gap_on_rent_alone": 0.7430342948746852,
      "a_year_once_they_are_repaid": 6284.137393270693,
      "against_today_with_no_car_once_repaid": -17434.18378884167
     }
@@ -392,9 +392,9 @@
   "added_in_norfolk_a_year": 64535621.32399201,
   "a_norfolk_household_a_year": 683.2275143609473,
   "share_of_a_car": 0.10559930670184657,
-  "people_spared_a_move": 37338.81340568072,
-  "homes_not_needed": 14935.525362272281,
-  "building_not_needed": 3584526086.9453473
+  "people_spared_a_move": 52344.716882679015,
+  "homes_not_needed": 20937.88675307161,
+  "building_not_needed": 5025092820.737186
  },
  "note": "Gross and partial. With the same people in Norfolk, every home filled on a lot is a home emptied elsewhere in the city, so the tax on the new buildings is a gain only where the home left behind keeps its value. Assessed land is the roll's value for the parcel, by share of its ground; it is not what the ground would sell for once four floors are allowed on it. No rent, price, vacancy, finance cost or sale is modelled. Car money is an if, not an estimate of what households would do."
 }

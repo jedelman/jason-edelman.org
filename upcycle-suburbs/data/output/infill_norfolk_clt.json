@@ -19,8 +19,8 @@
  },
  "todays_buses": {
   "the_home": {
-   "cost": 248067.33690613636,
-   "the_ground": 8067.336906136362,
+   "cost": 248117.26029083747,
+   "the_ground": 8117.260290837461,
    "the_building": 240000.0
   },
   "today": {
@@ -29,19 +29,19 @@
    "share_of_renters_whose_rent_alone_fits_30_percent": 0.5045627001434844,
    "share_whose_rent_and_cars_fit_30_percent": 0.27731791845445025
   },
-  "renting_households_that_move": 25956.520238467172,
+  "renting_households_that_move": 25518.694847356703,
   "the_correction": {
    "real_level_payment_at_the_publics_real_rate": {
-    "a_year": 23175.3232530371,
-    "against_today": -542.9979290752635
+    "a_year": 23178.546421284525,
+    "against_today": -539.7747608278369
    },
    "fixed_at_the_citys_borrowing_cost": {
-    "a_year": 24457.896551772243,
-    "against_today": 739.5753696598804
+    "a_year": 24461.37783703338,
+    "against_today": 743.0566549210162
    },
    "fixed_at_the_treasurys_30_year": {
-    "a_year": 27963.479722084696,
-    "against_today": 4245.1585399723335
+    "a_year": 27967.666503600984,
+    "against_today": 4249.345321488621
    },
    "real_rate_used": 0.031796666666666674
   },
@@ -49,110 +49,110 @@
    "the agency's floor": {
     "rows": {
      "rent: a landlord's return": {
-      "a_year": 27734.54187574324,
+      "a_year": 27740.12343364135,
       "equity_year_one": 0.0,
-      "against_today": 4016.2206936308794,
-      "share_of_renters_who_can_at_30_percent": 0.2168419011435565,
-      "share_of_renters_who_can_at_50_percent": 0.4759373726958036
+      "against_today": 4021.8022515289886,
+      "share_of_renters_who_can_at_30_percent": 0.2167578543697816,
+      "share_of_renters_who_can_at_50_percent": 0.47583433502916694
      },
      "rent: held in common, the city's cost, fixed payments": {
-      "a_year": 24457.896551772243,
+      "a_year": 24461.37783703338,
       "equity_year_one": 0.0,
-      "against_today": 739.5753696598804,
-      "share_of_renters_who_can_at_30_percent": 0.26618143560897534,
-      "share_of_renters_who_can_at_50_percent": 0.5376419509323145
+      "against_today": 743.0566549210162,
+      "share_of_renters_who_can_at_30_percent": 0.2661290146182538,
+      "share_of_renters_who_can_at_50_percent": 0.5375698731645476
      },
      "rent: held in common, the city's cost, payments rising 2% a year": {
-      "a_year": 20670.807442547186,
+      "a_year": 20673.526578672303,
       "equity_year_one": 0.0,
-      "against_today": -3047.5137395651764,
-      "share_of_renters_who_can_at_30_percent": 0.3519426368508863,
-      "share_of_renters_who_can_at_50_percent": 0.6160511902940827
+      "against_today": -3044.7946034400593,
+      "share_of_renters_who_can_at_30_percent": 0.3518589763846647,
+      "share_of_renters_who_can_at_50_percent": 0.6159948923329991
      },
      "rent: held in common, Aaa bonds, payments rising 2% a year": {
-      "a_year": 25124.68387297086,
+      "a_year": 25128.2993487319,
       "equity_year_one": 0.0,
-      "against_today": 1406.3626908584993,
-      "share_of_renters_who_can_at_30_percent": 0.25614099095825166,
-      "share_of_renters_who_can_at_50_percent": 0.5241163370221605
+      "against_today": 1409.9781666195377,
+      "share_of_renters_who_can_at_30_percent": 0.2560865493347974,
+      "share_of_renters_who_can_at_50_percent": 0.5240495939742519
      },
      "buy: the whole home, no trust, the market's rate": {
-      "a_year": 26421.58623716111,
-      "mortgage_payments": 19619.58623716111,
-      "equity_year_one": 2347.05469745383,
-      "principal_by_year_ten": 33130.31937460546,
-      "down_payment_own": 2480.6733690613637,
-      "down_payment_grant": 4961.346738122727,
-      "loan": 240625.31679895226,
-      "net_of_equity_year_one": 24074.53153970728,
-      "against_today": 2703.2650550487488,
-      "share_of_renters_who_can_at_30_percent": 0.23661231068635097,
-      "share_of_renters_who_can_at_50_percent": 0.5001750296128242
+      "a_year": 26425.53466569511,
+      "mortgage_payments": 19623.53466569511,
+      "equity_year_one": 2347.527040633082,
+      "principal_by_year_ten": 33136.98682909581,
+      "down_payment_own": 2481.1726029083748,
+      "down_payment_grant": 4962.3452058167495,
+      "loan": 240673.74248211234,
+      "net_of_equity_year_one": 24078.00762506203,
+      "against_today": 2707.213483582749,
+      "share_of_renters_who_can_at_30_percent": 0.23655285547943172,
+      "share_of_renters_who_can_at_50_percent": 0.5001021401309893
      },
      "buy: through the trust, the market's rate": {
-      "a_year": 26238.479109267144,
+      "a_year": 26241.294409521797,
       "mortgage_payments": 18981.542494247613,
       "equity_year_one": 2270.726708377857,
       "principal_by_year_ten": 32052.896399310674,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 23967.752400889287,
-      "against_today": 2520.1579271547816,
-      "share_of_renters_who_can_at_30_percent": 0.23936952715451584,
-      "share_of_renters_who_can_at_50_percent": 0.5035552563429122
+      "net_of_equity_year_one": 23970.56770114394,
+      "against_today": 2522.973227409435,
+      "share_of_renters_who_can_at_30_percent": 0.23932713452723672,
+      "share_of_renters_who_can_at_50_percent": 0.5035032848370322
      },
      "buy: through the trust, Aaa bonds": {
-      "a_year": 24041.918147682947,
+      "a_year": 24044.7334479376,
       "mortgage_payments": 16784.981532663416,
       "equity_year_one": 2848.1548807447543,
       "principal_by_year_ten": 37875.666072490945,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 21193.763266938193,
-      "against_today": 323.59696557058487,
-      "share_of_renters_who_can_at_30_percent": 0.27244521419229795,
-      "share_of_renters_who_can_at_50_percent": 0.546254515705642
+      "net_of_equity_year_one": 21196.578567192846,
+      "against_today": 326.41226582523814,
+      "share_of_renters_who_can_at_30_percent": 0.2724028215650189,
+      "share_of_renters_who_can_at_50_percent": 0.5461962267282306
      },
      "buy: through the trust, the city's cost": {
-      "a_year": 20264.381213580244,
+      "a_year": 20267.196513834897,
       "mortgage_payments": 13007.444598560713,
       "equity_year_one": 4248.383182230493,
       "principal_by_year_ten": 50678.21336440524,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 16015.99803134975,
-      "against_today": -3453.9399685321187,
-      "share_of_renters_who_can_at_30_percent": 0.3644472729689519,
-      "share_of_renters_who_can_at_50_percent": 0.6244659834375402
+      "net_of_equity_year_one": 16018.813331604404,
+      "against_today": -3451.1246682774654,
+      "share_of_renters_who_can_at_30_percent": 0.3643606537924853,
+      "share_of_renters_who_can_at_50_percent": 0.6244076944601289
      },
      "buy: through the trust, the market's rate, a $40,000 deferred second": {
-      "a_year": 22582.88869355921,
+      "a_year": 22585.703993813862,
       "mortgage_payments": 15817.952078539678,
       "equity_year_one": 1892.2722569814941,
       "principal_by_year_ten": 26710.746999425523,
       "down_payment_own": 2000.0,
       "down_payment_grant": 4000.0,
       "loan": 194000.0,
-      "net_of_equity_year_one": 20690.616436577715,
-      "against_today": -1135.4324885531532,
-      "share_of_renters_who_can_at_30_percent": 0.29441519474257505,
-      "share_of_renters_who_can_at_50_percent": 0.576462780260491
+      "net_of_equity_year_one": 20693.43173683237,
+      "against_today": -1132.6171882985,
+      "share_of_renters_who_can_at_30_percent": 0.294372802115296,
+      "share_of_renters_who_can_at_50_percent": 0.5764044912830797
      },
      "buy: through the trust, the market's rate, a $60,000 deferred second": {
-      "a_year": 20755.09348570524,
+      "a_year": 20757.908785959895,
       "mortgage_payments": 14236.15687068571,
       "equity_year_one": 1703.0450312833418,
       "principal_by_year_ten": 24039.67229948283,
       "down_payment_own": 1800.0,
       "down_payment_grant": 3600.0,
       "loan": 174600.0,
-      "net_of_equity_year_one": 19052.0484544219,
-      "against_today": -2963.2276964071207,
-      "share_of_renters_who_can_at_30_percent": 0.34934938320630227,
-      "share_of_renters_who_can_at_50_percent": 0.6143061020898634
+      "net_of_equity_year_one": 19054.863754676553,
+      "against_today": -2960.4123961524674,
+      "share_of_renters_who_can_at_30_percent": 0.34926276402983575,
+      "share_of_renters_who_can_at_50_percent": 0.614247813112452
      }
     },
     "soft_capital": {
@@ -160,152 +160,152 @@
       "target_a_year": 23718.321182112362,
       "rented_a_home": 0.0,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 27575.933193453595,
+      "bought_at_the_markets_rate_a_home": 27606.738616758743,
       "rented_every_mover": 0.0,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 715775268.030497
+      "bought_at_the_markets_rate_every_mover": 704487938.4918046
      },
      "$1,000 ahead": {
       "target_a_year": 22718.321182112362,
       "rented_a_home": 0.0,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 38518.07808696286,
+      "bought_at_the_markets_rate_a_home": 38548.88351026801,
       "rented_every_mover": 0.0,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 999795273.4111103
+      "bought_at_the_markets_rate_every_mover": 983717195.00483
      },
      "$2,500 ahead": {
       "target_a_year": 21218.321182112362,
       "rented_a_home": 0.0,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 54931.29542722676,
+      "bought_at_the_markets_rate_a_home": 54962.10085053191,
       "rented_every_mover": 0.0,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 1425825281.4820306
+      "bought_at_the_markets_rate_every_mover": 1402561079.774368
      },
      "30% of the median renter's income": {
       "target_a_year": 15441.0,
-      "rented_a_home": 96019.3520491286,
-      "bought_a_home": 72534.5724978209,
-      "bought_at_the_markets_rate_a_home": 118147.58089824047,
-      "rented_every_mover": 2492328254.7477107,
-      "bought_every_mover": 1882745099.0282526,
-      "bought_at_the_markets_rate_every_mover": 3066700074.7111163
+      "rented_a_home": 96069.27543382974,
+      "bought_a_home": 72576.90931329993,
+      "bought_at_the_markets_rate_a_home": 118178.38632154562,
+      "rented_every_mover": 2451562524.002563,
+      "bought_every_mover": 1852068001.7303815,
+      "bought_at_the_markets_rate_every_mover": 3015758178.092556
      }
     },
     "running_costs_but_utilities_at_cost": 4750.0,
     "first_mortgage_rate_for_buying_through_the_trust": {
-     "level with today": 0.05839227575687696,
-     "$2,500 ahead": 0.0438310107574595
+     "level with today": 0.05837647984670696,
+     "$2,500 ahead": 0.04381393218555368
     }
    },
    "what Norfolk's owners pay today": {
     "rows": {
      "rent: a landlord's return": {
-      "a_year": 27734.54187574324,
+      "a_year": 27740.12343364135,
       "equity_year_one": 0.0,
-      "against_today": 4016.2206936308794,
-      "share_of_renters_who_can_at_30_percent": 0.2168419011435565,
-      "share_of_renters_who_can_at_50_percent": 0.4759373726958036
+      "against_today": 4021.8022515289886,
+      "share_of_renters_who_can_at_30_percent": 0.2167578543697816,
+      "share_of_renters_who_can_at_50_percent": 0.47583433502916694
      },
      "rent: held in common, the city's cost, fixed payments": {
-      "a_year": 26995.690362466306,
+      "a_year": 26999.83192475091,
       "equity_year_one": 0.0,
-      "against_today": 3277.369180353944,
-      "share_of_renters_who_can_at_30_percent": 0.22796748420177243,
-      "share_of_renters_who_can_at_50_percent": 0.48957685065316003
+      "against_today": 3281.5107426385475,
+      "share_of_renters_who_can_at_30_percent": 0.22790512079808425,
+      "share_of_renters_who_can_at_50_percent": 0.48950039584935334
      },
      "rent: held in common, the city's cost, payments rising 2% a year": {
-      "a_year": 23208.60125324125,
+      "a_year": 23211.980666389827,
       "equity_year_one": 0.0,
-      "against_today": -509.71992887111264,
-      "share_of_renters_who_can_at_30_percent": 0.2849932514586853,
-      "share_of_renters_who_can_at_50_percent": 0.5635078049618472
+      "against_today": -506.3405157225352,
+      "share_of_renters_who_can_at_30_percent": 0.28494236445230187,
+      "share_of_renters_who_can_at_50_percent": 0.5634378363905179
      },
      "rent: held in common, Aaa bonds, payments rising 2% a year": {
-      "a_year": 27662.477683664925,
+      "a_year": 27666.753436449428,
       "equity_year_one": 0.0,
-      "against_today": 3944.156501552563,
-      "share_of_renters_who_can_at_30_percent": 0.21792703955104872,
-      "share_of_renters_who_can_at_50_percent": 0.4772677048961228
+      "against_today": 3948.4322543370654,
+      "share_of_renters_who_can_at_30_percent": 0.2178626555146279,
+      "share_of_renters_who_can_at_50_percent": 0.47718877288501177
      },
      "buy: the whole home, no trust, the market's rate": {
-      "a_year": 28781.73448110659,
-      "mortgage_payments": 19619.58623716111,
-      "equity_year_one": 2347.05469745383,
-      "principal_by_year_ten": 33130.31937460546,
-      "down_payment_own": 2480.6733690613637,
-      "down_payment_grant": 4961.346738122727,
-      "loan": 240625.31679895226,
-      "net_of_equity_year_one": 26434.67978365276,
-      "against_today": 5063.413298994226,
-      "share_of_renters_who_can_at_30_percent": 0.20107333587765228,
-      "share_of_renters_who_can_at_50_percent": 0.4566058017356091
+      "a_year": 28786.296967272414,
+      "mortgage_payments": 19623.53466569511,
+      "equity_year_one": 2347.527040633082,
+      "principal_by_year_ten": 33136.98682909581,
+      "down_payment_own": 2481.1726029083748,
+      "down_payment_grant": 4962.3452058167495,
+      "loan": 240673.74248211234,
+      "net_of_equity_year_one": 26438.769926639332,
+      "against_today": 5067.975785160052,
+      "share_of_renters_who_can_at_30_percent": 0.2010046342266741,
+      "share_of_renters_who_can_at_50_percent": 0.4565215765179961
      },
      "buy: through the trust, the market's rate": {
-      "a_year": 28598.62735321262,
+      "a_year": 28602.0567110991,
       "mortgage_payments": 18981.542494247613,
       "equity_year_one": 2270.726708377857,
       "principal_by_year_ten": 32052.896399310674,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 26327.900644834765,
-      "against_today": 4880.306171100259,
-      "share_of_renters_who_can_at_30_percent": 0.20383055234581715,
-      "share_of_renters_who_can_at_50_percent": 0.459986028465697
+      "net_of_equity_year_one": 26331.330002721243,
+      "against_today": 4883.735528986737,
+      "share_of_renters_who_can_at_30_percent": 0.20377891327447903,
+      "share_of_renters_who_can_at_50_percent": 0.45992272122403893
      },
      "buy: through the trust, Aaa bonds": {
-      "a_year": 26402.066391628425,
+      "a_year": 26405.495749514903,
       "mortgage_payments": 16784.981532663416,
       "equity_year_one": 2848.1548807447543,
       "principal_by_year_ten": 37875.666072490945,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 23553.91151088367,
-      "against_today": 2683.7452095160625,
-      "share_of_renters_who_can_at_30_percent": 0.23690623938359923,
-      "share_of_renters_who_can_at_50_percent": 0.5005353733328949
+      "net_of_equity_year_one": 23557.34086877015,
+      "against_today": 2687.1745674025406,
+      "share_of_renters_who_can_at_30_percent": 0.23685460031226122,
+      "share_of_renters_who_can_at_50_percent": 0.5004720660912368
      },
      "buy: through the trust, the city's cost": {
-      "a_year": 22624.52945752572,
+      "a_year": 22627.9588154122,
       "mortgage_payments": 13007.444598560713,
       "equity_year_one": 4248.383182230493,
       "principal_by_year_ten": 50678.21336440524,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 18376.14627529523,
-      "against_today": -1093.791724586641,
-      "share_of_renters_who_can_at_30_percent": 0.29378817054381257,
-      "share_of_renters_who_can_at_50_percent": 0.5756006350785613
+      "net_of_equity_year_one": 18379.575633181707,
+      "against_today": -1090.362366700163,
+      "share_of_renters_who_can_at_30_percent": 0.2937365314724744,
+      "share_of_renters_who_can_at_50_percent": 0.5755296324336213
      },
      "buy: through the trust, the market's rate, a $40,000 deferred second": {
-      "a_year": 24943.036937504687,
+      "a_year": 24946.466295391165,
       "mortgage_payments": 15817.952078539678,
       "equity_year_one": 1892.2722569814941,
       "principal_by_year_ten": 26710.746999425523,
       "down_payment_own": 2000.0,
       "down_payment_grant": 4000.0,
       "loan": 194000.0,
-      "net_of_equity_year_one": 23050.764680523193,
-      "against_today": 1224.7157553923244,
-      "share_of_renters_who_can_at_30_percent": 0.25887621993387644,
-      "share_of_renters_who_can_at_50_percent": 0.527597431901512
+      "net_of_equity_year_one": 23054.19403840967,
+      "against_today": 1228.1451132788025,
+      "share_of_renters_who_can_at_30_percent": 0.25882458086253834,
+      "share_of_renters_who_can_at_50_percent": 0.5275264292565721
      },
      "buy: through the trust, the market's rate, a $60,000 deferred second": {
-      "a_year": 23115.24172965072,
+      "a_year": 23118.671087537197,
       "mortgage_payments": 14236.15687068571,
       "equity_year_one": 1703.0450312833418,
       "principal_by_year_ten": 24039.67229948283,
       "down_payment_own": 1800.0,
       "down_payment_grant": 3600.0,
       "loan": 174600.0,
-      "net_of_equity_year_one": 21412.196698367377,
-      "against_today": -603.0794524616431,
-      "share_of_renters_who_can_at_30_percent": 0.2863990537279061,
-      "share_of_renters_who_can_at_50_percent": 0.5654407537308843
+      "net_of_equity_year_one": 21415.626056253855,
+      "against_today": -599.650094575165,
+      "share_of_renters_who_can_at_30_percent": 0.286347414656568,
+      "share_of_renters_who_can_at_50_percent": 0.5653697510859444
      }
     },
     "soft_capital": {
@@ -313,55 +313,55 @@
       "target_a_year": 23718.321182112362,
       "rented_a_home": 0.0,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 53401.01724886647,
+      "bought_at_the_markets_rate_a_home": 53438.541779752006,
       "rented_every_mover": 0.0,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 1386104584.974937
+      "bought_at_the_markets_rate_every_mover": 1363681840.7652135
      },
      "$1,000 ahead": {
       "target_a_year": 22718.321182112362,
-      "rented_a_home": 9001.550299807564,
+      "rented_a_home": 9063.596381694408,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 64343.16214237573,
-      "rented_every_mover": 233648922.5345353,
+      "bought_at_the_markets_rate_a_home": 64380.686673261276,
+      "rented_every_mover": 231291150.28406593,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 1670124590.3555505
+      "bought_at_the_markets_rate_every_mover": 1642911097.2782388
      },
      "$2,500 ahead": {
       "target_a_year": 21218.321182112362,
-      "rented_a_home": 36541.575368788566,
-      "bought_a_home": 21146.725001297495,
-      "bought_at_the_markets_rate_a_home": 80756.37948263963,
-      "rented_every_mover": 948492140.605434,
-      "bought_every_mover": 548895395.4734782,
-      "bought_at_the_markets_rate_every_mover": 2096154598.4264708
+      "rented_a_home": 36603.62145067541,
+      "bought_a_home": 21198.296087475963,
+      "bought_at_the_markets_rate_a_home": 80793.90401352517,
+      "rented_every_mover": 934076646.1079459,
+      "bought_every_mover": 540952849.1402146,
+      "bought_at_the_markets_rate_every_mover": 2061754982.0477767
      },
      "30% of the median renter's income": {
       "target_a_year": 15441.0,
-      "rented_a_home": 142613.2888267415,
-      "bought_a_home": 108026.75864808318,
-      "bought_at_the_markets_rate_a_home": 143972.66495365335,
-      "rented_every_mover": 3701744717.7056804,
-      "bought_every_mover": 2803998747.1449795,
-      "bought_at_the_markets_rate_every_mover": 3737029391.6555567
+      "rented_a_home": 142675.33490862834,
+      "bought_a_home": 108078.32973426116,
+      "bought_at_the_markets_rate_a_home": 144010.1894845389,
+      "rented_every_mover": 3640888333.777706,
+      "bought_every_mover": 2758017916.100609,
+      "bought_at_the_markets_rate_every_mover": 3674952080.365965
      }
     },
-    "running_costs_but_utilities_at_cost": 7110.148243945478,
+    "running_costs_but_utilities_at_cost": 7110.762301577301,
     "first_mortgage_rate_for_buying_through_the_trust": {
-     "level with today": 0.04467723865498658,
-     "$2,500 ahead": 0.02882230797610554
+     "level with today": 0.044656538280185246,
+     "$2,500 ahead": 0.02879935206048625
     }
    }
   },
-  "the_trusts_ground_lease_a_year": 454.93661501952965,
+  "the_trusts_ground_lease_a_year": 457.75191527418497,
   "homeward_sized_seconds": {
    "$40,000": {
-    "every_mover": 1038260809.5386869,
-    "against_the_five_year_general_capital_plan": 2.3643472147061173
+    "every_mover": 1020747793.8942682,
+    "against_the_five_year_general_capital_plan": 2.3244662432011025
    },
    "$60,000": {
-    "every_mover": 1557391214.3080304,
-    "against_the_five_year_general_capital_plan": 3.546520822059176
+    "every_mover": 1531121690.841402,
+    "against_the_five_year_general_capital_plan": 3.486699364801653
    }
   },
   "renters_at_or_above_homewards_income_floor": 0.7598513572142682,
@@ -371,14 +371,14 @@
    "five_year_general_capital_plan": 439132122,
    "every_fund_five_years": 1168450103,
    "bonded_debt_end_fy2026": 1447469965,
-   "first_mortgages_if_every_mover_bought": 6042677911.515158,
+   "first_mortgages_if_every_mover_bought": 5940752160.464641,
    "the_constitutions_debt_limit_on_the_roll_we_read": 2891196940.0
   }
  },
  "every_15_minutes": {
   "the_home": {
-   "cost": 249386.38938391308,
-   "the_ground": 9386.38938391309,
+   "cost": 250377.12243425028,
+   "the_ground": 10377.122434250276,
    "the_building": 240000.0
   },
   "today": {
@@ -387,19 +387,19 @@
    "share_of_renters_whose_rent_alone_fits_30_percent": 0.5045627001434844,
    "share_whose_rent_and_cars_fit_30_percent": 0.27731791845445025
   },
-  "renting_households_that_move": 17845.28888415946,
+  "renting_households_that_move": 14147.682485551148,
   "the_correction": {
    "real_level_payment_at_the_publics_real_rate": {
-    "a_year": 23260.484307090523,
-    "against_today": -457.83687502183966
+    "a_year": 23324.44830569844,
+    "against_today": -393.8728764139232
    },
    "fixed_at_the_citys_borrowing_cost": {
-    "a_year": 24549.87745364895,
-    "against_today": 831.5562715365886
+    "a_year": 24618.963802391252,
+    "against_today": 900.6426202788898
    },
    "fixed_at_the_treasurys_30_year": {
-    "a_year": 28074.10091826425,
-    "against_today": 4355.779736151886
+    "a_year": 28157.187889381305,
+    "against_today": 4438.866707268942
    },
    "real_rate_used": 0.031796666666666674
   },
@@ -407,110 +407,110 @@
    "the agency's floor": {
     "rows": {
      "rent: a landlord's return": {
-      "a_year": 27882.015205515163,
+      "a_year": 27992.781611181286,
       "equity_year_one": 0.0,
-      "against_today": 4163.694023402801,
-      "share_of_renters_who_can_at_30_percent": 0.21462125633229762,
-      "share_of_renters_who_can_at_50_percent": 0.47321495933591085
+      "against_today": 4274.460429068924,
+      "share_of_renters_who_can_at_30_percent": 0.2129533422465122,
+      "share_of_renters_who_can_at_50_percent": 0.47117016965713215
      },
      "rent: held in common, the city's cost, fixed payments": {
-      "a_year": 24549.87745364895,
+      "a_year": 24618.963802391252,
       "equity_year_one": 0.0,
-      "against_today": 831.5562715365886,
-      "share_of_renters_who_can_at_30_percent": 0.2647963925452341,
-      "share_of_renters_who_can_at_50_percent": 0.5357375456373892
+      "against_today": 900.6426202788898,
+      "share_of_renters_who_can_at_30_percent": 0.2637560943292741,
+      "share_of_renters_who_can_at_50_percent": 0.5343071573103836
      },
      "rent: held in common, the city's cost, payments rising 2% a year": {
-      "a_year": 20742.651194021968,
+      "a_year": 20796.6126400186,
       "equity_year_one": 0.0,
-      "against_today": -2975.6699880903943,
-      "share_of_renters_who_can_at_30_percent": 0.3497321988783362,
-      "share_of_renters_who_can_at_50_percent": 0.6145637117205495
+      "against_today": -2921.708542093762,
+      "share_of_renters_who_can_at_30_percent": 0.34807195109288264,
+      "share_of_renters_who_can_at_50_percent": 0.613446474757429
      },
      "rent: held in common, Aaa bonds, payments rising 2% a year": {
-      "a_year": 25220.21029389553,
+      "a_year": 25291.95966246501,
       "equity_year_one": 0.0,
-      "against_today": 1501.8891117831663,
-      "share_of_renters_who_can_at_30_percent": 0.2547025596751676,
-      "share_of_renters_who_can_at_50_percent": 0.522352883216986
+      "against_today": 1573.638480352649,
+      "share_of_renters_who_can_at_30_percent": 0.25362216186173697,
+      "share_of_renters_who_can_at_50_percent": 0.5210283627775308
      },
      "buy: the whole home, no trust, the market's rate": {
-      "a_year": 26525.909781573868,
-      "mortgage_payments": 19723.909781573868,
-      "equity_year_one": 2359.5347294998064,
-      "principal_by_year_ten": 33306.4837596695,
-      "down_payment_own": 2493.863893839131,
-      "down_payment_grant": 4987.727787678262,
-      "loan": 241904.79770239568,
-      "net_of_equity_year_one": 24166.37505207406,
-      "against_today": 2807.5885994615055,
-      "share_of_renters_who_can_at_30_percent": 0.23504141283010394,
-      "share_of_renters_who_can_at_50_percent": 0.4982491775858856
+      "a_year": 26604.26662113816,
+      "mortgage_payments": 19802.26662113816,
+      "equity_year_one": 2368.9084128259565,
+      "principal_by_year_ten": 33438.799858927174,
+      "down_payment_own": 2503.771224342503,
+      "down_payment_grant": 5007.542448685006,
+      "loan": 242865.80876122275,
+      "net_of_equity_year_one": 24235.358208312202,
+      "against_today": 2885.945439025796,
+      "share_of_renters_who_can_at_30_percent": 0.23386152010323463,
+      "share_of_renters_who_can_at_50_percent": 0.4968026807365996
      },
      "buy: through the trust, the market's rate": {
-      "a_year": 26312.86366469787,
+      "a_year": 26368.73349455034,
       "mortgage_payments": 18981.542494247613,
       "equity_year_one": 2270.726708377857,
       "principal_by_year_ten": 32052.896399310674,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 24042.136956320013,
-      "against_today": 2594.542482585508,
-      "share_of_renters_who_can_at_30_percent": 0.23824944885079472,
-      "share_of_renters_who_can_at_50_percent": 0.5021820893588379
+      "net_of_equity_year_one": 24098.006786172482,
+      "against_today": 2650.4123124379767,
+      "share_of_renters_who_can_at_30_percent": 0.2374081642065836,
+      "share_of_renters_who_can_at_50_percent": 0.5011507112008989
      },
      "buy: through the trust, Aaa bonds": {
-      "a_year": 24116.302703113673,
+      "a_year": 24172.172532966142,
       "mortgage_payments": 16784.981532663416,
       "equity_year_one": 2848.1548807447543,
       "principal_by_year_ten": 37875.666072490945,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 21268.14782236892,
-      "against_today": 397.9815210013112,
-      "share_of_renters_who_can_at_30_percent": 0.2713251358885768,
-      "share_of_renters_who_can_at_50_percent": 0.5447144314236589
+      "net_of_equity_year_one": 21324.017652221388,
+      "against_today": 453.8513508537799,
+      "share_of_renters_who_can_at_30_percent": 0.2704838512443657,
+      "share_of_renters_who_can_at_50_percent": 0.5435576826026892
      },
      "buy: through the trust, the city's cost": {
-      "a_year": 20338.76576901097,
+      "a_year": 20394.63559886344,
       "mortgage_payments": 13007.444598560713,
       "equity_year_one": 4248.383182230493,
       "principal_by_year_ten": 50678.21336440524,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 16090.382586780477,
-      "against_today": -3379.5554131013923,
-      "share_of_renters_who_can_at_30_percent": 0.3621586613288282,
-      "share_of_renters_who_can_at_50_percent": 0.6229258991555572
+      "net_of_equity_year_one": 16146.252416632946,
+      "against_today": -3323.6855832489236,
+      "share_of_renters_who_can_at_30_percent": 0.3604396977322633,
+      "share_of_renters_who_can_at_50_percent": 0.6217691503345876
      },
      "buy: through the trust, the market's rate, a $40,000 deferred second": {
-      "a_year": 22657.273248989935,
+      "a_year": 22713.143078842404,
       "mortgage_payments": 15817.952078539678,
       "equity_year_one": 1892.2722569814941,
       "principal_by_year_ten": 26710.746999425523,
       "down_payment_own": 2000.0,
       "down_payment_grant": 4000.0,
       "loan": 194000.0,
-      "net_of_equity_year_one": 20765.00099200844,
-      "against_today": -1061.047933122427,
-      "share_of_renters_who_can_at_30_percent": 0.293295116438854,
-      "share_of_renters_who_can_at_50_percent": 0.5749226959785081
+      "net_of_equity_year_one": 20820.87082186091,
+      "against_today": -1005.1781032699582,
+      "share_of_renters_who_can_at_30_percent": 0.2924538317946429,
+      "share_of_renters_who_can_at_50_percent": 0.5737659471575383
      },
      "buy: through the trust, the market's rate, a $60,000 deferred second": {
-      "a_year": 20829.478041135968,
+      "a_year": 20885.347870988437,
       "mortgage_payments": 14236.15687068571,
       "equity_year_one": 1703.0450312833418,
       "principal_by_year_ten": 24039.67229948283,
       "down_payment_own": 1800.0,
       "down_payment_grant": 3600.0,
       "loan": 174600.0,
-      "net_of_equity_year_one": 19126.433009852626,
-      "against_today": -2888.8431409763944,
-      "share_of_renters_who_can_at_30_percent": 0.3470607715661786,
-      "share_of_renters_who_can_at_50_percent": 0.6127660178078803
+      "net_of_equity_year_one": 19182.302839705095,
+      "against_today": -2832.9733111239257,
+      "share_of_renters_who_can_at_30_percent": 0.3453418079696136,
+      "share_of_renters_who_can_at_50_percent": 0.6116092689869106
      }
     },
     "soft_capital": {
@@ -518,152 +518,152 @@
       "target_a_year": 23718.321182112362,
       "rented_a_home": 0.0,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 28389.859776815872,
+      "bought_at_the_markets_rate_a_home": 29001.195550237295,
       "rented_every_mover": 0.0,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 506625249.0980581
+      "bought_at_the_markets_rate_every_mover": 410299706.34613603
      },
      "$1,000 ahead": {
       "target_a_year": 22718.321182112362,
       "rented_a_home": 0.0,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 39332.00467032514,
+      "bought_at_the_markets_rate_a_home": 39943.340443746565,
       "rented_every_mover": 0.0,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 701890985.7350613
+      "bought_at_the_markets_rate_every_mover": 565105698.0104
      },
      "$2,500 ahead": {
       "target_a_year": 21218.321182112362,
       "rented_a_home": 0.0,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 55745.22201058904,
+      "bought_at_the_markets_rate_a_home": 56356.55778401046,
       "rented_every_mover": 0.0,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 994789590.690566
+      "bought_at_the_markets_rate_every_mover": 797314685.506796
      },
      "30% of the median renter's income": {
       "target_a_year": 15441.0,
-      "rented_a_home": 97338.40452690536,
-      "bought_a_home": 73653.176168088,
-      "bought_at_the_markets_rate_a_home": 118961.50748160275,
-      "rented_every_mover": 1737031948.3058012,
-      "bought_every_mover": 1314362205.9554193,
-      "bought_at_the_markets_rate_every_mover": 2122902467.104298
+      "rented_a_home": 98329.13757724251,
+      "bought_a_home": 74493.3532232345,
+      "bought_at_the_markets_rate_a_home": 119572.84325502417,
+      "rented_every_mover": 1391129417.520903,
+      "bought_every_mover": 1053908308.68633,
+      "bought_at_the_markets_rate_every_mover": 1691678620.266658
      }
     },
     "running_costs_but_utilities_at_cost": 4750.0,
     "first_mortgage_rate_for_buying_through_the_trust": {
-     "level with today": 0.05797451846030769,
-     "$2,500 ahead": 0.043379185788415285
+     "level with today": 0.05766018625436603,
+     "$2,500 ahead": 0.04303902049260199
     }
    },
    "what Norfolk's owners pay today": {
     "rows": {
      "rent: a landlord's return": {
-      "a_year": 27882.015205515163,
+      "a_year": 27992.781611181286,
       "equity_year_one": 0.0,
-      "against_today": 4163.694023402801,
-      "share_of_renters_who_can_at_30_percent": 0.21462125633229762,
-      "share_of_renters_who_can_at_50_percent": 0.47321495933591085
+      "against_today": 4274.460429068924,
+      "share_of_renters_who_can_at_30_percent": 0.2129533422465122,
+      "share_of_renters_who_can_at_50_percent": 0.47117016965713215
      },
      "rent: held in common, the city's cost, fixed payments": {
-      "a_year": 27105.116797113606,
+      "a_year": 27187.306389424888,
       "equity_year_one": 0.0,
-      "against_today": 3386.7956150012433,
-      "share_of_renters_who_can_at_30_percent": 0.22631974732155216,
-      "share_of_renters_who_can_at_50_percent": 0.48755679734541985
+      "against_today": 3468.9852073125257,
+      "share_of_renters_who_can_at_30_percent": 0.22508214122702783,
+      "share_of_renters_who_can_at_50_percent": 0.48603954643301134
      },
      "rent: held in common, the city's cost, payments rising 2% a year": {
-      "a_year": 23297.890537486623,
+      "a_year": 23364.955227052236,
       "equity_year_one": 0.0,
-      "against_today": -420.43064462573966,
-      "share_of_renters_who_can_at_30_percent": 0.2836487386164842,
-      "share_of_renters_who_can_at_50_percent": 0.5616591278753265
+      "against_today": -353.365955060126,
+      "share_of_renters_who_can_at_30_percent": 0.28263888242667085,
+      "share_of_renters_who_can_at_50_percent": 0.5602705966986865
      },
      "rent: held in common, Aaa bonds, payments rising 2% a year": {
-      "a_year": 27775.449637360187,
+      "a_year": 27860.302249498644,
       "equity_year_one": 0.0,
-      "against_today": 4057.1284552478246,
-      "share_of_renters_who_can_at_30_percent": 0.21622591445148562,
-      "share_of_renters_who_can_at_50_percent": 0.47518219996781597
+      "against_today": 4141.981067386281,
+      "share_of_renters_who_can_at_30_percent": 0.21494820875949072,
+      "share_of_renters_who_can_at_50_percent": 0.4736157887037264
      },
      "buy: the whole home, no trust, the market's rate": {
-      "a_year": 28902.282370996,
-      "mortgage_payments": 19723.909781573868,
-      "equity_year_one": 2359.5347294998064,
-      "principal_by_year_ten": 33306.4837596695,
-      "down_payment_own": 2493.863893839131,
-      "down_payment_grant": 4987.727787678262,
-      "loan": 241904.79770239568,
-      "net_of_equity_year_one": 26542.747641496193,
-      "against_today": 5183.961188883637,
-      "share_of_renters_who_can_at_30_percent": 0.19925813277207965,
-      "share_of_renters_who_can_at_50_percent": 0.45438044216415735
+      "a_year": 28992.825227079436,
+      "mortgage_payments": 19802.26662113816,
+      "equity_year_one": 2368.9084128259565,
+      "principal_by_year_ten": 33438.799858927174,
+      "down_payment_own": 2503.771224342503,
+      "down_payment_grant": 5007.542448685006,
+      "loan": 242865.80876122275,
+      "net_of_equity_year_one": 26623.91681425348,
+      "against_today": 5274.504044967074,
+      "share_of_renters_who_can_at_30_percent": 0.1978947437181456,
+      "share_of_renters_who_can_at_50_percent": 0.4527089868479614
      },
      "buy: through the trust, the market's rate": {
-      "a_year": 28689.236254120002,
+      "a_year": 28757.292100491617,
       "mortgage_payments": 18981.542494247613,
       "equity_year_one": 2270.726708377857,
       "principal_by_year_ten": 32052.896399310674,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 26418.509545742145,
-      "against_today": 4970.9150720076395,
-      "share_of_renters_who_can_at_30_percent": 0.2024661687927704,
-      "share_of_renters_who_can_at_50_percent": 0.4583133539371098
+      "net_of_equity_year_one": 26486.56539211376,
+      "against_today": 5038.970918379255,
+      "share_of_renters_who_can_at_30_percent": 0.20144138782149454,
+      "share_of_renters_who_can_at_50_percent": 0.45705701731226084
      },
      "buy: through the trust, Aaa bonds": {
-      "a_year": 26492.675292535805,
+      "a_year": 26560.73113890742,
       "mortgage_payments": 16784.981532663416,
       "equity_year_one": 2848.1548807447543,
       "principal_by_year_ten": 37875.666072490945,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 23644.52041179105,
-      "against_today": 2774.3541104234428,
-      "share_of_renters_who_can_at_30_percent": 0.2355418558305526,
-      "share_of_renters_who_can_at_50_percent": 0.4988626988043076
+      "net_of_equity_year_one": 23712.576258162666,
+      "against_today": 2842.409956795058,
+      "share_of_renters_who_can_at_30_percent": 0.23451707485927673,
+      "share_of_renters_who_can_at_50_percent": 0.4976063621794587
      },
      "buy: through the trust, the city's cost": {
-      "a_year": 22715.1383584331,
+      "a_year": 22783.194204804717,
       "mortgage_payments": 13007.444598560713,
       "equity_year_one": 4248.383182230493,
       "principal_by_year_ten": 50678.21336440524,
       "down_payment_own": 2400.0,
       "down_payment_grant": 4800.0,
       "loan": 232800.0,
-      "net_of_equity_year_one": 18466.75517620261,
-      "against_today": -1003.1828236792608,
-      "share_of_renters_who_can_at_30_percent": 0.2924237869907658,
-      "share_of_renters_who_can_at_50_percent": 0.5737246361794999
+      "net_of_equity_year_one": 18534.811022574224,
+      "against_today": -935.1269773076456,
+      "share_of_renters_who_can_at_30_percent": 0.29139900601949,
+      "share_of_renters_who_can_at_50_percent": 0.5723155837399571
      },
      "buy: through the trust, the market's rate, a $40,000 deferred second": {
-      "a_year": 25033.645838412067,
+      "a_year": 25101.701684783682,
       "mortgage_payments": 15817.952078539678,
       "equity_year_one": 1892.2722569814941,
       "principal_by_year_ten": 26710.746999425523,
       "down_payment_own": 2000.0,
       "down_payment_grant": 4000.0,
       "loan": 194000.0,
-      "net_of_equity_year_one": 23141.373581430573,
-      "against_today": 1315.3246562997047,
-      "share_of_renters_who_can_at_30_percent": 0.25751183638082975,
-      "share_of_renters_who_can_at_50_percent": 0.5257969335200124
+      "net_of_equity_year_one": 23209.429427802188,
+      "against_today": 1383.3805026713198,
+      "share_of_renters_who_can_at_30_percent": 0.25648705540955385,
+      "share_of_renters_who_can_at_50_percent": 0.5245405968951634
      },
      "buy: through the trust, the market's rate, a $60,000 deferred second": {
-      "a_year": 23205.8506305581,
+      "a_year": 23273.906476929715,
       "mortgage_payments": 14236.15687068571,
       "equity_year_one": 1703.0450312833418,
       "principal_by_year_ten": 24039.67229948283,
       "down_payment_own": 1800.0,
       "down_payment_grant": 3600.0,
       "loan": 174600.0,
-      "net_of_equity_year_one": 21502.805599274758,
-      "against_today": -512.4705515542628,
-      "share_of_renters_who_can_at_30_percent": 0.28503467017485934,
-      "share_of_renters_who_can_at_50_percent": 0.5635647548318229
+      "net_of_equity_year_one": 21570.861445646373,
+      "against_today": -444.4147051826476,
+      "share_of_renters_who_can_at_30_percent": 0.28400988920358344,
+      "share_of_renters_who_can_at_50_percent": 0.5621557023922801
      }
     },
     "soft_capital": {
@@ -671,55 +671,55 @@
       "target_a_year": 23718.321182112362,
       "rented_a_home": 0.0,
       "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 54392.472971236646,
+      "bought_at_the_markets_rate_a_home": 55137.149903085265,
       "rented_every_mover": 0.0,
       "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 970649393.2955533
+      "bought_at_the_markets_rate_every_mover": 780062889.9870876
      },
      "$1,000 ahead": {
       "target_a_year": 22718.321182112362,
-      "rented_a_home": 10640.903050813526,
-      "bought_a_home": 0.0,
-      "bought_at_the_markets_rate_a_home": 65334.61786474591,
-      "rented_every_mover": 189889988.9301011,
-      "bought_every_mover": 0.0,
-      "bought_at_the_markets_rate_every_mover": 1165915129.9325564
+      "rented_a_home": 11872.211872067144,
+      "bought_a_home": 975.5681251946063,
+      "bought_at_the_markets_rate_a_home": 66079.29479659454,
+      "rented_every_mover": 167964283.96719673,
+      "bought_every_mover": 13802028.078277702,
+      "bought_at_the_markets_rate_every_mover": 934868881.6513516
      },
      "$2,500 ahead": {
       "target_a_year": 21218.321182112362,
-      "rented_a_home": 38180.928119794524,
-      "bought_a_home": 22509.312282043622,
-      "bought_at_the_markets_rate_a_home": 81747.83520500982,
-      "rented_every_mover": 681349692.1630607,
-      "bought_every_mover": 401685180.25682706,
-      "bought_at_the_markets_rate_every_mover": 1458813734.8880613
+      "rented_a_home": 39412.23694104815,
+      "bought_a_home": 23532.744083088917,
+      "bought_at_the_markets_rate_a_home": 82492.51213685844,
+      "rented_every_mover": 557591814.2872589,
+      "bought_every_mover": 332933791.3012745,
+      "bought_at_the_markets_rate_every_mover": 1167077869.1477475
      },
      "30% of the median renter's income": {
       "target_a_year": 15441.0,
-      "rented_a_home": 144252.64157774745,
-      "bought_a_home": 109389.34592882931,
-      "bought_at_the_markets_rate_a_home": 144964.1206760235,
-      "rented_every_mover": 2574230061.2580156,
-      "bought_every_mover": 1952084478.9492116,
-      "bought_at_the_markets_rate_every_mover": 2586926611.301793
+      "rented_a_home": 145483.95039900107,
+      "bought_a_home": 110412.77772987461,
+      "bought_at_the_markets_rate_a_home": 145708.79760787214,
+      "rented_every_mover": 2058260736.9887393,
+      "bought_every_mover": 1562084921.669999,
+      "bought_at_the_markets_rate_every_mover": 2061441803.9076097
      }
     },
-    "running_costs_but_utilities_at_cost": 7126.372589422132,
+    "running_costs_but_utilities_at_cost": 7138.558605941278,
     "first_mortgage_rate_for_buying_through_the_trust": {
-     "level with today": 0.04412945583112264,
-     "$2,500 ahead": 0.0282144946099927
+     "level with today": 0.04371685187633259,
+     "$2,500 ahead": 0.027756199268545955
     }
    }
   },
-  "the_trusts_ground_lease_a_year": 529.3211704502589,
+  "the_trusts_ground_lease_a_year": 585.1910003027267,
   "homeward_sized_seconds": {
    "$40,000": {
-    "every_mover": 713811555.3663784,
-    "against_the_five_year_general_capital_plan": 1.6255052172347766
+    "every_mover": 565907299.422046,
+    "against_the_five_year_general_capital_plan": 1.2886948393678337
    },
    "$60,000": {
-    "every_mover": 1070717333.0495677,
-    "against_the_five_year_general_capital_plan": 2.438257825852165
+    "every_mover": 848860949.1330689,
+    "against_the_five_year_general_capital_plan": 1.9330422590517504
    }
   },
   "renters_at_or_above_homewards_income_floor": 0.7598513572142682,
@@ -729,7 +729,7 @@
    "five_year_general_capital_plan": 439132122,
    "every_fund_five_years": 1168450103,
    "bonded_debt_end_fy2026": 1447469965,
-   "first_mortgages_if_every_mover_bought": 4154383252.2323227,
+   "first_mortgages_if_every_mover_bought": 3293580482.6363072,
    "the_constitutions_debt_limit_on_the_roll_we_read": 2891196940.0
   }
  }

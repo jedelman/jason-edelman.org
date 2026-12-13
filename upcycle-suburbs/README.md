@@ -2703,7 +2703,8 @@ What moved and why:
   of city the network's rules don't join to the rest. They were cut off before rule 12 as well. It is a gap in rule 2's
   feeders, not in the layout, and it isn't fixed here.
 - **Not rerun with rule 12:** the gradient's test table (`height_gradient.py`; its rapid-stop column reads lines
-  drawn for the earlier layout), `weave.py`, ten floors, and the downtown massing.
+  drawn for the earlier layout), `weave.py`, ten floors, and the downtown massing. (12-13: the gradient's test and
+  `weave.py` are now rerun, with rule 12 and every pharmacy counter. See "The model rerun on every pharmacy counter".)
 
 ### The rapid lines, read as light rail (`data/reach/rail_cost.py`, `output/rail_five.json`)
 
@@ -5264,7 +5265,7 @@ What it does to the model. On every counter, the pharmacy threshold is 5,903 peo
 
 | Pharmacy threshold | Every route every 15 min | Every 10 min |
 |---|---|---|
-| Census pharmacies, as the model has it (8,320) | 82,148 | 58,527 |
+| Census pharmacies, as the model had it until 12-13 (8,320) | 82,148 | 58,527 |
 | Every counter, June 2022 (5,903) | 65,127 | 36,405 |
 | Every counter, November 2026 (6,489) | 73,131 | 42,924 |
 | Every counter, June 2022, with the cautious car-light supermarket thresholds | 63,862 | 36,167 |
@@ -5303,6 +5304,65 @@ Sources: [Monthly Prescription Drug Plan Formulary and Pharmacy Network Informat
 [Ley 16/1997, de Regulación de Servicios de las Oficinas de Farmacia](https://www.boe.es/buscar/act.php?id=BOE-A-1997-9022);
 [Ley 31/1991, de Ordenación Farmacéutica de Cataluña](https://www.boe.es/buscar/act.php?id=BOE-A-1992-2621);
 Barcelona's 2024 ground-floor census (Ajuntament de Barcelona open data).
+
+**The model rerun on every pharmacy counter** (12-13; `density_viability.py` and everything after it)
+
+Jason, on the pharmacy and grocery thresholds: "Yes, let's rerun the model. This could be MUCH BETTER than we thought
+:)"
+
+What changed. `density_viability.py` now takes its pharmacy curve from `density_pharmacies.py`: every pharmacy counter
+on Medicare's June 2022 network lists, including those inside supermarkets and big stores. The pharmacy threshold
+falls from 8,320 people within a walk to 5,903. No other kind's threshold moved, and nothing before the thresholds
+changed (where people live, the bus network, the routing), so the rerun starts at the viability model.
+
+A correction to the car-light thresholds above. The pharmacy threshold of 3,190 came from the county fit on the
+census's pharmacies. On every counter the three fits disagree in sign (counties 1.23, within a state 1.08, ZIPs
+within a metro 0.93), so the cautious rule gives pharmacies no car shift. Every counter, not cars, is what lowers the
+pharmacy threshold. The car-light thresholds for supermarkets (2,867 with New York's cars) and pharmacies stay
+sensitivities, not the model.
+
+| | Census pharmacies (8,320) | Every counter (5,903) |
+|---|---|---|
+| Hampton Roads residents with enough people within a walk for a pharmacy: today / five floors | 7.4% / 95.0% | 29.9% / 96.5% |
+| Norfolk residents with enough, today | 12% | 48% |
+| Norfolk residents who pass every need with nobody moving: today's buses / every 15 minutes | 39.9% / 58.0% | 45.9% / 70.8% |
+| People who have to move: today's buses | 119,487 | 117,471 |
+| every 15 minutes | 82,148 | 65,127 |
+| every 10 minutes | 58,527 | 36,405 |
+| every 7.5 minutes | 59,039 | 28,933 |
+| Movers still short of a pharmacy, every 10 minutes | 44,900 | 22,924 |
+| Homes to build, every 15 minutes / every 10 minutes | 32,859 / 23,411 | 26,051 / 14,562 |
+| People that every-15-minute buses spare a move, against today's buses | 37,339 | 52,345 |
+| Building carbon, once, every 10 minutes (median) | 0.91 million t | 0.57 million t |
+| Years until moving more people is lower-carbon than buses every 10 minutes (today's grid) | 15.6 | 16.1 |
+
+What it does to the earlier readings.
+- **More buses keep helping past every 10 minutes.** On census pharmacies, every 7.5 minutes moved slightly more
+  people than every 10, so 10 minutes looked like the point where frequency stopped paying. On every counter, every
+  7.5 minutes moves 28,933, a fifth fewer than every 10. It costs $193 million a year in Norfolk against $147 million.
+- **The pharmacy is no longer the one need that keeps people moving.** With buses every 10 minutes, the movers short
+  of a pharmacy (22,924) are now about as many as those short of a grocery (19,172) or of work (19,832).
+- **Fewer movers means a thinner city where people stay.** With buses every 15 minutes, people live on 6,484 grid
+  squares at 8,911 a square mile (was 5,767 at 10,020), and the median resident's walk keeps 16 kinds of place (was
+  23). Everyone still passes the needs test; the walk holds fewer of the kinds beyond the needs. That is the trade the
+  buses buy: fewer homes to build, fewer kinds of place on the corner.
+- **The money tables move with the movers.** The renter's ledger and the city's books scale with how many move, so
+  their totals fall with the movers; per home they barely change (the ground under a home with today's buses is
+  $8,117, was $8,067).
+- **The region barely moves.** On the five-floor layout every need was already met for most residents; every counter
+  adds a pharmacy within a walk for 1.5 in 100 more. Median kinds a walk keeps are unchanged (today 11, five floors
+  38, ten floors 48, Barcelona 47, of 55).
+- **The gradient test and `weave.py` are rerun at last.** Their committed outputs predated rule 12. Rerun on the
+  census threshold first to separate the two, rule 12 alone lowers the gradient test's kinds by about one at the
+  median and two at the edge (five floors everywhere: edge / quarter / median 29 / 35 / 37 becomes 27 / 34 / 36).
+  Every counter changes only the pharmacy column there. In `weave.py`, the edge resident keeps a pharmacy until 61%
+  of the city is park (was 46%), the median resident until 80% (was 72%).
+- **Not rerun:** `density_cars.py`'s alternative threshold files still carry census pharmacies, and the served density
+  page still shows the census curve until the prose pass.
+
+Run, from `data/`: on a fresh copy, `density_viability.py` first (without `density_pharmacies.json` it falls back to
+the census), then `density_pharmacies.py` (which reads its calibration), then `density_viability.py` again, then the
+chain after it as below.
 
 **What the path does to the destination (our reading).**
 
@@ -5430,7 +5490,8 @@ python3 -I reach/saturday.py                                 # data/output/satur
 python3 -I data/scripts/weave.py   # park woven into the city against kinds a walk keeps: data/output/weave.json
 # five floors, a fifth of it park (unsprawl.py rules 8-10). unsprawl.py writes data/output/unsprawl_five.json; then, from data/:
 python3 scripts/park_clusters.py                             # six ways to group the parks: output/park_clusters.json
-python3 -I scripts/density_viability.py                      # kinds a walk keeps, now with the "five" layout
+python3 -I scripts/density_viability.py                      # kinds a walk keeps, now with the "five" layout; since 12-13
+                                                             #   its pharmacy curve is every counter (density_pharmacies.py)
 python3 -I reach/unsprawled.py prep                          # also writes five.cfg.json and its inputs
 python3 -I reach/reach.py output/reach_u/five.cfg.json output/reach_u/five.json 4      # and FREQ=900 ... five15.json
 LAYOUT=five python3 -I reach/hundred.py prep 1               # Aim for 100 on it; then the router, prep 2, the router, as above,

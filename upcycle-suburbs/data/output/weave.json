@@ -97,7 +97,7 @@
    "park_share": 0.5,
    "walk_people_median": 14962,
    "kinds_four_floors": {
-    "p10": 14,
+    "p10": 15,
     "p25": 23,
     "p50": 27
    },
@@ -113,7 +113,7 @@
    "park_share": 0.6,
    "walk_people_median": 11970,
    "kinds_four_floors": {
-    "p10": 12,
+    "p10": 13,
     "p25": 18,
     "p50": 23
    },
@@ -195,9 +195,9 @@
    "median_keeps_until": 0.81
   },
   "Pharmacy": {
-   "needs": 8320,
-   "edge_resident_keeps_until": 0.46,
-   "median_keeps_until": 0.72
+   "needs": 5903,
+   "edge_resident_keeps_until": 0.61,
+   "median_keeps_until": 0.8
   },
   "Child care": {
    "needs": 4188,

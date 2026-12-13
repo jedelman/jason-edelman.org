@@ -565,7 +565,8 @@ def score():
                   f"({m['share_of_the_lots']:.0%} of the lots; {m['years_at_norfolks_permit_pace'] or 0:.0f} years of permits); cells {b['cells_in_play']}, room {b['room_in_play']:,.0f}; "
                   f"opened {b['opened']}, parks {b['pocket_parks']} ({b['pocket_park_acres']:.0f} acres); still {({k: round(v) for k, v in b['still_failing'].items()})}")
         b = r["plus_public_things"]
-        print("   outside the ground in play:", {k: round(v) for k, v in b["outside_the_ground_in_play_today"].items()})
+        print("   outside the ground in play:", {k: (round(v) if isinstance(v, (int, float)) else v)
+                                                   for k, v in b["outside_the_ground_in_play_today"].items()})
         print("   newcomers by league:", {k: round(v) for k, v in b["newcomers_by_civic_league_top_12"].items()})
         print("   room in play by holder:", {k: round(v) for k, v in b["room_in_play_by_who_holds_it"].items()})
 

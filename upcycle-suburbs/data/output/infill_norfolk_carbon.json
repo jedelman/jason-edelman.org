@@ -27,7 +27,7 @@
  },
  "frequencies": {
   "today's buses": {
-   "movers": 119486.87240072196,
+   "movers": 117471.41015228527,
    "revenue_hours_a_year_in_norfolk": 262854.6750666667,
    "bus_cost_a_year": 33009290.094872,
    "bus_t_co2_a_year": {
@@ -35,13 +35,13 @@
     "electric_todays_grid": 2151.973779166609
    },
    "building_t_co2_once": {
-    "median": 1855560.841987682,
-    "first_quartile": 1686873.4927160747,
-    "third_quartile": 2305393.7733786358
+    "median": 1824261.8988354888,
+    "first_quartile": 1658419.9080322627,
+    "third_quartile": 2266507.2076440924
    },
    "homes_t_co2_saved_a_year": {
-    "todays_grid": 104650.38317545484,
-    "clean_grid_gas_still_burned": 53978.7226451602
+    "todays_grid": 102885.17757305858,
+    "clean_grid_gas_still_burned": 53068.22866766868
    },
    "movers_whose_home_savings_equal_the_buses": {
     "todays_grid": 2457.06330506097,
@@ -51,8 +51,16 @@
     "todays_grid": 8972.38987307495,
     "clean_grid_gas_still_burned": 17395.077026726438
    },
-   "movers_who_already_reach_work_and_travel": null,
-   "movers_short_of": null,
+   "movers_who_already_reach_work_and_travel": 20199.489284413103,
+   "movers_short_of": {
+    "grocery": 63424.06266227798,
+    "pharmacy": 84967.55041083903,
+    "clinic": 9778.257071223425,
+    "library": 29355.713540056408,
+    "worship": 317.853711077713,
+    "travel": 32480.389178203117,
+    "work": 95853.88905385723
+   },
    "against_todays_buses": {
     "fewer_movers": 0.0,
     "building_avoided_t": 0.0,
@@ -69,7 +77,7 @@
    }
   },
   "every 60 minutes": {
-   "movers": 118685.45097921905,
+   "movers": 117471.41015228527,
    "revenue_hours_a_year_in_norfolk": 305493.9902,
    "bus_cost_a_year": 38363935.289316,
    "bus_t_co2_a_year": {
@@ -77,13 +85,13 @@
     "electric_todays_grid": 2501.0590222016926
    },
    "building_t_co2_once": {
-    "median": 1843115.2387361077,
-    "first_quartile": 1675559.307941916,
-    "third_quartile": 2289931.0541872857
+    "median": 1824261.8988354888,
+    "first_quartile": 1658419.9080322627,
+    "third_quartile": 2266507.2076440924
    },
    "homes_t_co2_saved_a_year": {
-    "todays_grid": 103948.4729391234,
-    "clean_grid_gas_still_burned": 53616.67697634299
+    "todays_grid": 102885.17757305858,
+    "clean_grid_gas_still_burned": 53068.22866766868
    },
    "movers_whose_home_savings_equal_the_buses": {
     "todays_grid": 2855.639044832281,
@@ -93,33 +101,33 @@
     "todays_grid": 10427.857839167391,
     "clean_grid_gas_still_burned": 20216.842212843356
    },
-   "movers_who_already_reach_work_and_travel": 22102.398430850608,
+   "movers_who_already_reach_work_and_travel": 20888.35760391678,
    "movers_short_of": {
-    "grocery": 63922.53582225544,
-    "pharmacy": 86181.59123777287,
-    "clinic": 9781.225029351499,
+    "grocery": 63424.06266227798,
+    "pharmacy": 84967.55041083903,
+    "clinic": 9778.257071223425,
     "library": 29203.013174353586,
     "worship": 317.853711077713,
     "travel": 26118.747690163364,
     "work": 95165.02073435354
    },
    "against_todays_buses": {
-    "fewer_movers": 801.421421502906,
-    "building_avoided_t": 12445.603251574541,
+    "fewer_movers": 0.0,
+    "building_avoided_t": 0.0,
     "more_bus_t_a_year": {
      "diesel": 1274.7448928142985,
      "electric_todays_grid": 349.08524303508375
     },
-    "home_savings_forgone_t_a_year": 701.9102363314522,
+    "home_savings_forgone_t_a_year": 0.0,
     "years_until_moving_more_is_lower_carbon": {
-     "diesel": 6.296294719328781,
-     "electric_todays_grid": 11.841728623871768,
-     "electric_clean_grid_gas_still_burned": 34.375782735460014
+     "diesel": null,
+     "electric_todays_grid": null,
+     "electric_clean_grid_gas_still_burned": null
     }
    }
   },
   "every 30 minutes": {
-   "movers": 107371.62045232984,
+   "movers": 97040.88840316706,
    "revenue_hours_a_year_in_norfolk": 418533.47479999997,
    "bus_cost_a_year": 52559433.765383996,
    "bus_t_co2_a_year": {
@@ -127,13 +135,13 @@
     "electric_todays_grid": 3426.5057802173574
    },
    "building_t_co2_once": {
-    "median": 1667418.1058479457,
-    "first_quartile": 1515834.6416799505,
-    "third_quartile": 2071640.6769625994
+    "median": 1506987.9140256532,
+    "first_quartile": 1369989.0127505937,
+    "third_quartile": 1872318.3174258117
    },
    "homes_t_co2_saved_a_year": {
-    "todays_grid": 94039.46221658682,
-    "clean_grid_gas_still_burned": 48505.60403757545
+    "todays_grid": 84991.48024412284,
+    "clean_grid_gas_still_burned": 43838.65018064401
    },
    "movers_whose_home_savings_equal_the_buses": {
     "todays_grid": 3912.288197308725,
@@ -143,10 +151,10 @@
     "todays_grid": 14286.394221011906,
     "clean_grid_gas_still_burned": 27697.51776552183
    },
-   "movers_who_already_reach_work_and_travel": 34068.652461132515,
+   "movers_who_already_reach_work_and_travel": 23737.920411969753,
    "movers_short_of": {
-    "grocery": 57934.307343455526,
-    "pharmacy": 80748.89363236431,
+    "grocery": 53637.34501611511,
+    "pharmacy": 70418.16158320154,
     "clinic": 4533.6772403884315,
     "library": 18768.60287516452,
     "worship": 317.853711077713,
@@ -154,22 +162,22 @@
     "work": 72307.63213004707
    },
    "against_todays_buses": {
-    "fewer_movers": 12115.25194839212,
-    "building_avoided_t": 188142.73613973646,
+    "fewer_movers": 20430.521749118212,
+    "building_avoided_t": 317273.98480983573,
     "more_bus_t_a_year": {
      "diesel": 4654.173132447608,
      "electric_todays_grid": 1274.5320010507485
     },
-    "home_savings_forgone_t_a_year": 10610.920958868037,
+    "home_savings_forgone_t_a_year": 17893.69732893575,
     "years_until_moving_more_is_lower_carbon": {
-     "diesel": 12.325029574941919,
-     "electric_todays_grid": 15.829664782167635,
+     "diesel": 14.071128595191086,
+     "electric_todays_grid": 16.552075799380017,
      "electric_clean_grid_gas_still_burned": 34.37578273546001
     }
    }
   },
   "every 20 minutes": {
-   "movers": 93972.92313997386,
+   "movers": 79001.37949487222,
    "revenue_hours_a_year_in_norfolk": 618569.6206666667,
    "bus_cost_a_year": 77679972.96332,
    "bus_t_co2_a_year": {
@@ -177,13 +185,13 @@
     "electric_todays_grid": 5064.188430074869
    },
    "building_t_co2_once": {
-    "median": 1459344.2181737118,
-    "first_quartile": 1326676.5619761015,
-    "third_quartile": 1813124.6347006725
+    "median": 1226844.9521556627,
+    "first_quartile": 1115313.5928687842,
+    "third_quartile": 1524261.9102540053
    },
    "homes_t_co2_saved_a_year": {
-    "todays_grid": 82304.45920230156,
-    "clean_grid_gas_still_burned": 42452.68331499952
+    "todays_grid": 69191.90760806913,
+    "clean_grid_gas_still_burned": 35689.22231086021
    },
    "movers_whose_home_savings_equal_the_buses": {
     "todays_grid": 5782.148315148185,
@@ -193,10 +201,10 @@
     "todays_grid": 21114.51051366607,
     "clean_grid_gas_still_burned": 40935.418763849615
    },
-   "movers_who_already_reach_work_and_travel": 48059.50995238201,
+   "movers_who_already_reach_work_and_travel": 33087.96630728032,
    "movers_short_of": {
-    "grocery": 51326.13202827596,
-    "pharmacy": 65953.38771716275,
+    "grocery": 45494.511729241116,
+    "pharmacy": 51459.231206352255,
     "clinic": 1507.3387752942258,
     "library": 15175.904080237746,
     "worship": 317.853711077713,
@@ -204,22 +212,22 @@
     "work": 45066.059854957675
    },
    "against_todays_buses": {
-    "fewer_movers": 25513.949260748093,
-    "building_avoided_t": 396216.62381397036,
+    "fewer_movers": 38470.03065741305,
+    "building_avoided_t": 597416.9466798262,
     "more_bus_t_a_year": {
      "diesel": 10634.453409567885,
      "electric_todays_grid": 2912.21465090826
     },
-    "home_savings_forgone_t_a_year": 22345.92397315329,
+    "home_savings_forgone_t_a_year": 33693.26996498944,
     "years_until_moving_more_is_lower_carbon": {
-     "diesel": 12.013708006311447,
-     "electric_todays_grid": 15.686691316062548,
-     "electric_clean_grid_gas_still_burned": 34.37578273546001
+     "diesel": 13.477275646028874,
+     "electric_todays_grid": 16.32042173320577,
+     "electric_clean_grid_gas_still_burned": 34.375782735460014
     }
    }
   },
   "every 15 minutes": {
-   "movers": 82148.05899504124,
+   "movers": 65126.69326960625,
    "revenue_hours_a_year_in_norfolk": 776755.1474666668,
    "bus_cost_a_year": 97544911.41886401,
    "bus_t_co2_a_year": {
@@ -227,13 +235,13 @@
     "electric_todays_grid": 6359.24283924952
    },
    "building_t_co2_once": {
-    "median": 1275711.0338053463,
-    "first_quartile": 1159737.3034594057,
-    "third_quartile": 1584974.3147278547
+    "median": 1011379.2366574147,
+    "first_quartile": 919435.6696885588,
+    "third_quartile": 1256562.0819076973
    },
    "homes_t_co2_saved_a_year": {
-    "todays_grid": 71947.86906899567,
-    "clean_grid_gas_still_burned": 37110.74868091363
+    "todays_grid": 57040.01844451517,
+    "clean_grid_gas_still_burned": 29421.27149338002
    },
    "movers_whose_home_savings_equal_the_buses": {
     "todays_grid": 7260.805117403811,
@@ -243,10 +251,10 @@
     "todays_grid": 26514.080517004895,
     "clean_grid_gas_still_burned": 51403.748545320734
    },
-   "movers_who_already_reach_work_and_travel": 44603.657385666695,
+   "movers_who_already_reach_work_and_travel": 27582.291660231655,
    "movers_short_of": {
-    "grocery": 34733.48917061856,
-    "pharmacy": 60563.5152704436,
+    "grocery": 28280.441719171144,
+    "pharmacy": 44206.68054767873,
     "clinic": 1505.1838304109756,
     "library": 10966.263955660284,
     "worship": 317.853711077713,
@@ -254,22 +262,22 @@
     "work": 36697.04827674034
    },
    "against_todays_buses": {
-    "fewer_movers": 37338.81340568072,
-    "building_avoided_t": 579849.8081823358,
+    "fewer_movers": 52344.71688267902,
+    "building_avoided_t": 812882.6621780742,
     "more_bus_t_a_year": {
      "diesel": 15363.567650143536,
      "electric_todays_grid": 4207.269060082912
     },
-    "home_savings_forgone_t_a_year": 32702.514106459177,
+    "home_savings_forgone_t_a_year": 45845.15912854341,
     "years_until_moving_more_is_lower_carbon": {
-     "diesel": 12.063596344686102,
-     "electric_todays_grid": 15.709921826578407,
+     "diesel": 13.280502715196524,
+     "electric_todays_grid": 16.24062391368237,
      "electric_clean_grid_gas_still_burned": 34.375782735460014
     }
    }
   },
   "every 10 minutes": {
-   "movers": 58526.972099559556,
+   "movers": 36405.21487247062,
    "revenue_hours_a_year_in_norfolk": 1167817.5250000001,
    "bus_cost_a_year": 146654524.78950003,
    "bus_t_co2_a_year": {
@@ -277,13 +285,13 @@
     "electric_todays_grid": 9560.84456939507
    },
    "building_t_co2_once": {
-    "median": 908889.449075513,
-    "first_quartile": 826263.1355231937,
-    "third_quartile": 1129226.2852150316
+    "median": 565351.5721371908,
+    "first_quartile": 513955.9746701734,
+    "third_quartile": 702406.4987159038
    },
    "homes_t_co2_saved_a_year": {
-    "todays_grid": 51259.773841741764,
-    "clean_grid_gas_still_burned": 26439.818289227107
+    "todays_grid": 31884.838973873742,
+    "clean_grid_gas_still_burned": 16446.216701096604
    },
    "movers_whose_home_savings_equal_the_buses": {
     "todays_grid": 10916.304178180846,
@@ -293,10 +301,10 @@
     "todays_grid": 39862.76497555897,
     "clean_grid_gas_still_burned": 77283.29654164914
    },
-   "movers_who_already_reach_work_and_travel": 37847.23437162553,
+   "movers_who_already_reach_work_and_travel": 15725.477144536591,
    "movers_short_of": {
-    "grocery": 24448.87373826174,
-    "pharmacy": 44900.49453956518,
+    "grocery": 19172.328438798286,
+    "pharmacy": 22924.336250427907,
     "clinic": 1347.424867490994,
     "library": 6431.734058431439,
     "worship": 317.853711077713,
@@ -304,22 +312,22 @@
     "work": 19832.384395299752
    },
    "against_todays_buses": {
-    "fewer_movers": 60959.9003011624,
-    "building_avoided_t": 946671.392912169,
+    "fewer_movers": 81066.19527981465,
+    "building_avoided_t": 1258910.326698298,
     "more_bus_t_a_year": {
      "diesel": 27054.767824761897,
      "electric_todays_grid": 7408.870790228462
     },
-    "home_savings_forgone_t_a_year": 53390.60933371309,
+    "home_savings_forgone_t_a_year": 71000.33859918483,
     "years_until_moving_more_is_lower_carbon": {
-     "diesel": 11.767878109978335,
-     "electric_todays_grid": 15.570386308934733,
-     "electric_clean_grid_gas_still_burned": 34.37578273546001
+     "diesel": 12.838804347989067,
+     "electric_todays_grid": 16.055643673768177,
+     "electric_clean_grid_gas_still_burned": 34.375782735460014
     }
    }
   },
   "every 7.5 minutes": {
-   "movers": 59039.361632009604,
+   "movers": 28932.66389204277,
    "revenue_hours_a_year_in_norfolk": 1539602.4924,
    "bus_cost_a_year": 193343280.995592,
    "bus_t_co2_a_year": {
@@ -327,13 +335,13 @@
     "electric_todays_grid": 12604.623422216288
    },
    "building_t_co2_once": {
-    "median": 916846.557108855,
-    "first_quartile": 833496.8700989591,
-    "third_quartile": 1139112.3891352443
+    "median": 449307.25102937006,
+    "first_quartile": 408461.1372994273,
+    "third_quartile": 558230.2209758841
    },
    "homes_t_co2_saved_a_year": {
-    "todays_grid": 51708.540805246834,
-    "clean_grid_gas_still_burned": 26671.292524870732
+    "todays_grid": 25340.142408569965,
+    "clean_grid_gas_still_burned": 13070.458772881742
    },
    "movers_whose_home_savings_equal_the_buses": {
     "todays_grid": 14391.605504056606,
@@ -343,10 +351,10 @@
     "todays_grid": 52553.4263671253,
     "clean_grid_gas_still_burned": 101887.11286586602
    },
-   "movers_who_already_reach_work_and_travel": 45823.95980887199,
+   "movers_who_already_reach_work_and_travel": 15717.262068905176,
    "movers_short_of": {
-    "grocery": 21465.703753303314,
-    "pharmacy": 52190.60068962337,
+    "grocery": 15141.779334922576,
+    "pharmacy": 22882.35171521933,
     "clinic": 1347.424867490994,
     "library": 5326.608899903819,
     "worship": 317.853711077713,
@@ -354,16 +362,16 @@
     "work": 12368.048490503328
    },
    "against_todays_buses": {
-    "fewer_movers": 60447.51076871235,
-    "building_avoided_t": 938714.2848788272,
+    "fewer_movers": 88538.74626024251,
+    "building_avoided_t": 1374954.647806119,
     "more_bus_t_a_year": {
      "diesel": 38169.65057877181,
      "electric_todays_grid": 10452.649643049679
     },
-    "home_savings_forgone_t_a_year": 52941.84237020802,
+    "home_savings_forgone_t_a_year": 77545.03516448863,
     "years_until_moving_more_is_lower_carbon": {
-     "diesel": 10.302918484767709,
-     "electric_todays_grid": 14.807505432530538,
+     "diesel": 11.882283039309039,
+     "electric_todays_grid": 15.624895709623644,
      "electric_clean_grid_gas_still_burned": 34.375782735460014
     }
    }
