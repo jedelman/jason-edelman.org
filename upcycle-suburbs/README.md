@@ -5364,6 +5364,62 @@ Run, from `data/`: on a fresh copy, `density_viability.py` first (without `densi
 the census), then `density_pharmacies.py` (which reads its calibration), then `density_viability.py` again, then the
 chain after it as below.
 
+**Nobody moves: buses every 10 minutes and what follows** (12-12, `data/scripts/infill_norfolk_stay.py`,
+`data/output/infill_norfolk_stay.json`)
+
+Jason: "So, nobody moves? No change in density? But we're still car independent? What do our second order effects look
+like in this case? Better shops? More green and public spaces? And what does 147M look like against the rest of the
+city budget?"
+
+The case. Every route at least every 10 minutes; the groceries, pharmacies and clinics today's density would keep open
+(15 groceries and 16 pharmacies, on every pharmacy counter); library branches where short; 74 pocket parks (18.5
+acres); nobody moves. 79% of Norfolk's residents pass the needs test (85% off the bases), against 32% with the buses
+alone and 14% today. Still failing: 16,885 on military land and 33,361 off the bases where work or travel doesn't pass.
+
+What the buses do to job reach. For the median resident, jobs within 45 minutes (weekday 7:30) go from 28,436 to
+77,856, and the share with 25,000 or more from 53% to 87%.
+
+What that does to cars, on Norfolk's own slopes (the car study above: across its range of transit job reach, 0.048
+fewer cars a household and 3.6 points more carless). The 10-minute buses cover about half that range on average, so:
+about 2,200 fewer cars (190 to 4,200 on the slope's interval), 1.5% of Norfolk's 151,007, and about 1,700 more carless
+households. Shops within a walk moved neither in that study, so the shops that open add nothing to it. At $6,470 a car
+that frees about $14 million a year ($1 to $27 million), and about 130 net local jobs if it were spent the way people
+eat out.
+
+Against the other bound: if every household that newly passes gave up one car (about 61,700 households), it would free
+about $399 million a year (our arithmetic: 157,400 people newly passing at the model's 2.55 a household).
+
+| Buses every 10 minutes, Norfolk | A year |
+|---|---|
+| Norfolk's share of bus service, today | $33.0 million |
+| Every route at least every 10 minutes (battery buses) | $146.7 million |
+| Added | $113.6 million; $1,203 a household, 19% of a car |
+| What Norfolk pays HRT today (FY2027 adopted: regular bus $10.0M, light rail $8.3M, paratransit $3.5M, the rest $1.3M) | $23.1 million |
+| The added cost against: the general fund ($1.24 billion) | 9.1% |
+| Police ($100.3 million) / Fire-Rescue ($72.1 million) | 1.13× / 1.58× |
+| Debt service ($114.2 million) | 1.0× |
+| Public Works ($25.6 million) / Transportation ($13.7 million) | 4.4× / 8.3× |
+| Norfolk households' car spending ($977 million) | 12% |
+
+Our reading. With nobody moving, the buses make a car-free life possible for most of Norfolk, but by Norfolk's own
+measurements they don't make many households give up a car: the measured saving ($14 million) is an eighth of the
+buses' added cost. The second-order effects Jason asks about (more shops as cars go, parking and curb turned to green)
+all wait on cars actually leaving, and the measured lever for that is density (doubling homes to the acre: 0.085 fewer
+cars a household), which this case leaves where it is. Between the measured bound and the one-car bound is what people
+choose; the slopes come from places as they are, where nobody has yet been offered this.
+
+If cars did go: at New York's level of car ownership the supermarket threshold falls from 5,630 to 2,867 (the cautious
+car-light fit above), and Norfolk maps 3,898 acres of parking (2,779 off federal land and the port) plus 366 acres of
+local-street width beyond a 20-ft lane. None of that is freed by the buses alone.
+
+Limits. The car slopes are cross-sections of Norfolk's block groups with today's buses; a city-wide change may move
+behaviour more or less than places that differ today. The job-reach measure is reach.py's, not the car study's own
+router, though both depart at 7:30. Who would pay the added cost (the city, the state's transit formula, the regional
+transit fund, fares) we haven't read; today the city pays $10.0 million of the $33.0 million its bus service costs in
+our estimate. Budget figures are from the City of Norfolk's FY2027 Adopted Budget, read in its text.
+
+Run, from `data/`: `python3 scripts/infill_norfolk_stay.py`, after the sweep and `infill_norfolk_carbon.py`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
