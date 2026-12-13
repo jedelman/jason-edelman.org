@@ -1,0 +1,571 @@
+{
+ "what": "Norfolk alone: every route at least every 10 minutes, and courtyard buildings on parking and vacant lots",
+ "routes": [
+  {
+   "route": "023",
+   "name": "PRINCESS ANNE RD",
+   "weekday_trips_now": 39,
+   "weekday_trips_f10": 333,
+   "midday_gap_now_min": 58.5,
+   "hours_a_year_now": 13470.166666666675,
+   "hours_a_year_f10": 107425.76666666665,
+   "hours_in_norfolk_now": 13470.166666666675,
+   "hours_in_norfolk_f10": 107425.76666666665,
+   "added_cost_in_norfolk": 15197040.191423995,
+   "revenue_hours_in_norfolk_now": 17349.57466666668,
+   "revenue_hours_in_norfolk_f10": 138364.38746666664
+  },
+  {
+   "route": "015",
+   "name": "MILITARY HWY",
+   "weekday_trips_now": 67,
+   "weekday_trips_f10": 324,
+   "midday_gap_now_min": 30.0,
+   "hours_a_year_now": 21070.750000000015,
+   "hours_a_year_f10": 93781.41666666667,
+   "hours_in_norfolk_now": 15647.650000000009,
+   "hours_in_norfolk_f10": 74486.73333333335,
+   "added_cost_in_norfolk": 9517047.565480001,
+   "revenue_hours_in_norfolk_now": 20154.173200000012,
+   "revenue_hours_in_norfolk_f10": 95938.91253333336
+  },
+  {
+   "route": "001",
+   "name": "Granby St",
+   "weekday_trips_now": 66,
+   "weekday_trips_f10": 236,
+   "midday_gap_now_min": 30.0,
+   "hours_a_year_now": 18456.399999999983,
+   "hours_a_year_f10": 70153.23333333334,
+   "hours_in_norfolk_now": 18456.399999999983,
+   "hours_in_norfolk_f10": 70153.23333333334,
+   "added_cost_in_norfolk": 8361809.769040004,
+   "revenue_hours_in_norfolk_now": 23771.843199999978,
+   "revenue_hours_in_norfolk_f10": 90357.36453333334
+  },
+  {
+   "route": "002",
+   "name": "Hampton Blvd",
+   "weekday_trips_now": 40,
+   "weekday_trips_f10": 225,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 10263.033333333327,
+   "hours_a_year_f10": 58400.28333333333,
+   "hours_in_norfolk_now": 10263.033333333327,
+   "hours_in_norfolk_f10": 58400.28333333333,
+   "added_cost_in_norfolk": 7786057.701240001,
+   "revenue_hours_in_norfolk_now": 13218.786933333326,
+   "revenue_hours_in_norfolk_f10": 75219.56493333333
+  },
+  {
+   "route": "003",
+   "name": "Chesapeake Blvd",
+   "weekday_trips_now": 65,
+   "weekday_trips_f10": 221,
+   "midday_gap_now_min": 30.0,
+   "hours_a_year_now": 17093.78333333334,
+   "hours_a_year_f10": 62175.149999999994,
+   "hours_in_norfolk_now": 17093.78333333334,
+   "hours_in_norfolk_f10": 62175.149999999994,
+   "added_cost_in_norfolk": 7291777.617487998,
+   "revenue_hours_in_norfolk_now": 22016.79293333334,
+   "revenue_hours_in_norfolk_f10": 80081.59319999999
+  },
+  {
+   "route": "021",
+   "name": "Little Creek Rd",
+   "weekday_trips_now": 67,
+   "weekday_trips_f10": 223,
+   "midday_gap_now_min": 30.0,
+   "hours_a_year_now": 17362.966666666678,
+   "hours_a_year_f10": 60969.833333333336,
+   "hours_in_norfolk_now": 17362.966666666678,
+   "hours_in_norfolk_f10": 60969.833333333336,
+   "added_cost_in_norfolk": 7053281.607007998,
+   "revenue_hours_in_norfolk_now": 22363.501066666682,
+   "revenue_hours_in_norfolk_f10": 78529.14533333333
+  },
+  {
+   "route": "961",
+   "name": "757 Express / NNTC / HTC / DNTC",
+   "weekday_trips_now": 55,
+   "weekday_trips_f10": 287,
+   "midday_gap_now_min": 46.0,
+   "hours_a_year_now": 19234.949999999983,
+   "hours_a_year_f10": 97444.23333333334,
+   "hours_in_norfolk_now": 9808.275000000005,
+   "hours_in_norfolk_f10": 49650.8,
+   "added_cost_in_norfolk": 6444410.484875999,
+   "revenue_hours_in_norfolk_now": 12633.058200000007,
+   "revenue_hours_in_norfolk_f10": 63950.23040000001
+  },
+  {
+   "route": "020",
+   "name": "757 EXPRESS VIRGINIA BEACH BLVD",
+   "weekday_trips_now": 92,
+   "weekday_trips_f10": 240,
+   "midday_gap_now_min": 30.0,
+   "hours_a_year_now": 50107.84999999999,
+   "hours_a_year_f10": 145269.98333333334,
+   "hours_in_norfolk_now": 19911.941666666684,
+   "hours_in_norfolk_f10": 57236.18333333333,
+   "added_cost_in_norfolk": 6037085.609827995,
+   "revenue_hours_in_norfolk_now": 25646.58086666669,
+   "revenue_hours_in_norfolk_f10": 73720.20413333333
+  },
+  {
+   "route": "009",
+   "name": "Sewells Point Rd",
+   "weekday_trips_now": 38,
+   "weekday_trips_f10": 213,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 7951.750000000005,
+   "hours_a_year_f10": 44760.0,
+   "hours_in_norfolk_now": 7951.750000000005,
+   "hours_in_norfolk_f10": 44760.0,
+   "added_cost_in_norfolk": 5953625.485079999,
+   "revenue_hours_in_norfolk_now": 10241.854000000007,
+   "revenue_hours_in_norfolk_f10": 57650.880000000005
+  },
+  {
+   "route": "008",
+   "name": "Tidewater Dr",
+   "weekday_trips_now": 64,
+   "weekday_trips_f10": 225,
+   "midday_gap_now_min": 30.0,
+   "hours_a_year_now": 13430.783333333327,
+   "hours_a_year_f10": 49290.70000000001,
+   "hours_in_norfolk_now": 13430.783333333327,
+   "hours_in_norfolk_f10": 49290.70000000001,
+   "added_cost_in_norfolk": 5800235.375480004,
+   "revenue_hours_in_norfolk_now": 17298.848933333327,
+   "revenue_hours_in_norfolk_f10": 63486.421600000016
+  },
+  {
+   "route": "006",
+   "name": "South Norfolk",
+   "weekday_trips_now": 40,
+   "weekday_trips_f10": 302,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 7995.383333333334,
+   "hours_a_year_f10": 53352.166666666664,
+   "hours_in_norfolk_now": 5156.541666666666,
+   "hours_in_norfolk_f10": 37637.30833333333,
+   "added_cost_in_norfolk": 5253667.865263999,
+   "revenue_hours_in_norfolk_now": 6641.625666666666,
+   "revenue_hours_in_norfolk_f10": 48476.85313333332
+  },
+  {
+   "route": "004",
+   "name": "Church St",
+   "weekday_trips_now": 33,
+   "weekday_trips_f10": 188,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 5290.416666666667,
+   "hours_a_year_f10": 30108.250000000004,
+   "hours_in_norfolk_now": 5290.416666666667,
+   "hours_in_norfolk_f10": 30108.250000000004,
+   "added_cost_in_norfolk": 4014211.0808800003,
+   "revenue_hours_in_norfolk_now": 6814.056666666667,
+   "revenue_hours_in_norfolk_f10": 38779.42600000001
+  },
+  {
+   "route": "018",
+   "name": "Ballentine Blvd",
+   "weekday_trips_now": 32,
+   "weekday_trips_f10": 186,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 3975.6499999999996,
+   "hours_a_year_f10": 23311.533333333333,
+   "hours_in_norfolk_now": 3975.6499999999996,
+   "hours_in_norfolk_f10": 23311.533333333333,
+   "added_cost_in_norfolk": 3127521.8949519997,
+   "revenue_hours_in_norfolk_now": 5120.637199999999,
+   "revenue_hours_in_norfolk_f10": 30025.254933333334
+  },
+  {
+   "route": "045",
+   "name": "Portsmouth Blvd",
+   "weekday_trips_now": 68,
+   "weekday_trips_f10": 240,
+   "midday_gap_now_min": 30.0,
+   "hours_a_year_now": 27339.916666666708,
+   "hours_a_year_f10": 103769.65000000001,
+   "hours_in_norfolk_now": 6151.699999999994,
+   "hours_in_norfolk_f10": 23172.000000000004,
+   "added_cost_in_norfolk": 2752983.1449120017,
+   "revenue_hours_in_norfolk_now": 7923.389599999993,
+   "revenue_hours_in_norfolk_f10": 29845.536000000004
+  },
+  {
+   "route": "011",
+   "name": "Colonial Ave",
+   "weekday_trips_now": 25,
+   "weekday_trips_f10": 140,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 3239.5499999999997,
+   "hours_a_year_f10": 17860.466666666664,
+   "hours_in_norfolk_now": 3239.5499999999997,
+   "hours_in_norfolk_f10": 17860.466666666664,
+   "added_cost_in_norfolk": 2364889.9929199996,
+   "revenue_hours_in_norfolk_now": 4172.5404,
+   "revenue_hours_in_norfolk_f10": 23004.281066666663
+  },
+  {
+   "route": "981",
+   "name": "757 Express / DNTC / Ballentine St / TCC / Amz VB",
+   "weekday_trips_now": 5,
+   "weekday_trips_f10": 146,
+   "midday_gap_now_min": null,
+   "hours_a_year_now": 1739.8333333333335,
+   "hours_a_year_f10": 52109.833333333336,
+   "hours_in_norfolk_now": 480.58333333333337,
+   "hours_in_norfolk_f10": 14709.5,
+   "added_cost_in_norfolk": 2301485.15324,
+   "revenue_hours_in_norfolk_now": 618.9913333333334,
+   "revenue_hours_in_norfolk_f10": 18945.836
+  },
+  {
+   "route": "044",
+   "name": "Midtown",
+   "weekday_trips_now": 33,
+   "weekday_trips_f10": 188,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 9534.433333333329,
+   "hours_a_year_f10": 53934.1,
+   "hours_in_norfolk_now": 2926.524999999998,
+   "hours_in_norfolk_f10": 16494.275,
+   "added_cost_in_norfolk": 2194543.401960001,
+   "revenue_hours_in_norfolk_now": 3769.3641999999973,
+   "revenue_hours_in_norfolk_f10": 21244.626200000002
+  },
+  {
+   "route": "013",
+   "name": "Campostella Rd",
+   "weekday_trips_now": 38,
+   "weekday_trips_f10": 208,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 9623.233333333344,
+   "hours_a_year_f10": 54722.266666666685,
+   "hours_in_norfolk_now": 2692.8500000000013,
+   "hours_in_norfolk_f10": 15648.766666666668,
+   "added_cost_in_norfolk": 2095581.1713200002,
+   "revenue_hours_in_norfolk_now": 3468.390800000002,
+   "revenue_hours_in_norfolk_f10": 20155.61146666667
+  },
+  {
+   "route": "800",
+   "name": "Tide Light Rail",
+   "weekday_trips_now": 137,
+   "weekday_trips_f10": 216,
+   "midday_gap_now_min": 15.0,
+   "hours_a_year_now": 19691.416666666733,
+   "hours_a_year_f10": 32472.48333333333,
+   "hours_in_norfolk_now": 19691.416666666733,
+   "hours_in_norfolk_f10": 32472.48333333333,
+   "added_cost_in_norfolk": 2067299.7013759888,
+   "revenue_hours_in_norfolk_now": 25362.544666666752,
+   "revenue_hours_in_norfolk_f10": 41824.55853333333
+  },
+  {
+   "route": "005",
+   "name": "Willoughby",
+   "weekday_trips_now": 23,
+   "weekday_trips_f10": 128,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 2710.8,
+   "hours_a_year_f10": 15309.550000000001,
+   "hours_in_norfolk_now": 2710.8,
+   "hours_in_norfolk_f10": 15309.550000000001,
+   "added_cost_in_norfolk": 2037810.5202000001,
+   "revenue_hours_in_norfolk_now": 3491.5104,
+   "revenue_hours_in_norfolk_f10": 19718.7004
+  },
+  {
+   "route": "025",
+   "name": "NEWTOWN RD / PRINCESS ANNE RD",
+   "weekday_trips_now": 35,
+   "weekday_trips_f10": 200,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 8244.799999999997,
+   "hours_a_year_f10": 47328.46666666667,
+   "hours_in_norfolk_now": 2457.983333333332,
+   "hours_in_norfolk_f10": 14165.775,
+   "added_cost_in_norfolk": 1893700.6470200003,
+   "revenue_hours_in_norfolk_now": 3165.882533333332,
+   "revenue_hours_in_norfolk_f10": 18245.5182
+  },
+  {
+   "route": "960",
+   "name": "757 Express / DNTC / Virginia Beach Oceanfront",
+   "weekday_trips_now": 30,
+   "weekday_trips_f10": 172,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 8558.033333333342,
+   "hours_a_year_f10": 48389.36666666667,
+   "hours_in_norfolk_now": 1465.9583333333328,
+   "hours_in_norfolk_f10": 8425.041666666666,
+   "added_cost_in_norfolk": 1125611.13028,
+   "revenue_hours_in_norfolk_now": 1888.1543333333327,
+   "revenue_hours_in_norfolk_f10": 10851.453666666666
+  },
+  {
+   "route": "980",
+   "name": "757 Express / DNTC / Amz Chesapeake / Amz Suffolk",
+   "weekday_trips_now": 7,
+   "weekday_trips_f10": 153,
+   "midday_gap_now_min": null,
+   "hours_a_year_now": 1907.6333333333332,
+   "hours_a_year_f10": 43259.583333333336,
+   "hours_in_norfolk_now": 245.21666666666664,
+   "hours_in_norfolk_f10": 5803.841666666666,
+   "added_cost_in_norfolk": 899091.14022,
+   "revenue_hours_in_norfolk_now": 315.83906666666667,
+   "revenue_hours_in_norfolk_f10": 7475.348066666666
+  },
+  {
+   "route": "090",
+   "name": "Ferry",
+   "weekday_trips_now": 34,
+   "weekday_trips_f10": 96,
+   "midday_gap_now_min": 30.0,
+   "hours_a_year_now": 5661.916666666666,
+   "hours_a_year_f10": 16194.916666666668,
+   "hours_in_norfolk_now": 2346.458333333335,
+   "hours_in_norfolk_f10": 6735.208333333332,
+   "added_cost_in_norfolk": 709867.3217999996,
+   "revenue_hours_in_norfolk_now": 3022.2383333333355,
+   "revenue_hours_in_norfolk_f10": 8674.948333333332
+  },
+  {
+   "route": "012",
+   "name": "Indian River Rd",
+   "weekday_trips_now": 31,
+   "weekday_trips_f10": 176,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 7519.799999999997,
+   "hours_a_year_f10": 42540.46666666666,
+   "hours_in_norfolk_now": 669.7249999999997,
+   "hours_in_norfolk_f10": 3915.1833333333334,
+   "added_cost_in_norfolk": 524943.2788600001,
+   "revenue_hours_in_norfolk_now": 862.6057999999996,
+   "revenue_hours_in_norfolk_f10": 5042.756133333333
+  },
+  {
+   "route": "027",
+   "name": "Diamond Springs Rd",
+   "weekday_trips_now": 36,
+   "weekday_trips_f10": 206,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 4328.699999999999,
+   "hours_a_year_f10": 24817.45,
+   "hours_in_norfolk_now": 483.91666666666737,
+   "hours_in_norfolk_f10": 2860.7916666666665,
+   "added_cost_in_norfolk": 384452.49569999985,
+   "revenue_hours_in_norfolk_now": 623.2846666666676,
+   "revenue_hours_in_norfolk_f10": 3684.6996666666664
+  },
+  {
+   "route": "022",
+   "name": "Haygood Rd",
+   "weekday_trips_now": 32,
+   "weekday_trips_f10": 182,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 5087.816666666669,
+   "hours_a_year_f10": 29064.733333333334,
+   "hours_in_norfolk_now": 314.1166666666671,
+   "hours_in_norfolk_f10": 1965.1583333333333,
+   "added_cost_in_norfolk": 267051.1024999999,
+   "revenue_hours_in_norfolk_now": 404.5822666666672,
+   "revenue_hours_in_norfolk_f10": 2531.1239333333333
+  },
+  {
+   "route": "036",
+   "name": "Holland Rd",
+   "weekday_trips_now": 38,
+   "weekday_trips_f10": 218,
+   "midday_gap_now_min": 60.0,
+   "hours_a_year_now": 11408.333333333323,
+   "hours_a_year_f10": 65505.833333333336,
+   "hours_in_norfolk_now": 194.43333333333362,
+   "hours_in_norfolk_f10": 1115.4333333333334,
+   "added_cost_in_norfolk": 148969.02383999998,
+   "revenue_hours_in_norfolk_now": 250.4301333333337,
+   "revenue_hours_in_norfolk_f10": 1436.6781333333336
+  },
+  {
+   "route": "967",
+   "name": "757 Express / Military Hwy Station / NNTC",
+   "weekday_trips_now": 7,
+   "weekday_trips_f10": 16,
+   "midday_gap_now_min": 15.0,
+   "hours_a_year_now": 2222.75,
+   "hours_a_year_f10": 5125.5,
+   "hours_in_norfolk_now": 189.125,
+   "hours_in_norfolk_f10": 431.375,
+   "added_cost_in_norfolk": 39183.220440000005,
+   "revenue_hours_in_norfolk_now": 243.59300000000002,
+   "revenue_hours_in_norfolk_f10": 555.611
+  }
+ ],
+ "service": {
+  "timetable_hours_in_norfolk_now": 204079.71666666676,
+  "timetable_hours_in_norfolk_f10": 906690.625,
+  "revenue_hours_in_norfolk_now": 262854.6750666668,
+  "revenue_hours_in_norfolk_f10": 1167817.5250000001,
+  "cost_now": 33009290.094872016,
+  "cost_f10": 146654524.78950003,
+  "added": 113645234.69462799,
+  "cost_a_revenue_hour": 125.58,
+  "layover": 1.288,
+  "routes_touching_norfolk": 29,
+  "norfolks_share_of_their_hours_f10": 0.5853970716048569
+ },
+ "fleet_weekday_peak_routes_touching_norfolk": {
+  "now": {
+   "runs_under_way_at_peak": 76,
+   "peak_at": "16:13:00",
+   "buses_in_service": 97.888
+  },
+  "f10": {
+   "runs_under_way_at_peak": 311,
+   "peak_at": "16:12:00",
+   "buses_in_service": 400.568
+  }
+ },
+ "the_ground": {
+  "pass": 0.933221922326714,
+  "pass_off_the_base": 0.9994158089506523,
+  "people_moving": 36405.21487247062,
+  "homes": 14562.085948988248,
+  "acres_of_lots": 211.66881196366998,
+  "pocket_parks": 97,
+  "pocket_park_acres": 24.25,
+  "opened": {
+   "grocery": 16,
+   "pharmacy": 15,
+   "clinic": 0,
+   "library": 0
+  },
+  "the_ground_the_homes_stand_on": {
+   "acres": 211.66881196367,
+   "assessed_land": 186681947.9997074,
+   "assessed_land_an_acre": 881953.020229304,
+   "assessed_land_a_home": 12819.725735287106,
+   "on_taxable_parcels": 89670683.5627116,
+   "by_who_holds_it": {
+    "shops and offices": {
+     "acres": 58.091980210674265,
+     "assessed_land": 55670458.811040595
+    },
+    "the city, its schools and housing authority": {
+     "acres": 67.43972901944102,
+     "assessed_land": 58632519.398365274
+    },
+    "the state, universities, hospitals and nonprofits": {
+     "acres": 44.53676731827247,
+     "assessed_land": 32377301.842841513
+    },
+    "apartment buildings": {
+     "acres": 16.768238185575647,
+     "assessed_land": 13065231.7804556
+    },
+    "houses and small buildings": {
+     "acres": 6.776868064164809,
+     "assessed_land": 8997271.150712498
+    },
+    "religious": {
+     "acres": 11.62193042980737,
+     "assessed_land": 11398080.371901782
+    },
+    "parking lots and garages": {
+     "acres": 6.433298735734423,
+     "assessed_land": 6541084.644390151
+    }
+   }
+  },
+  "building": 3494900627.7571793,
+  "tax_on_the_new_buildings_a_year": 42987277.72141331
+ },
+ "cars": {
+  "by_transit_reach": {
+   "central": 2236.0840546595996,
+   "low": 186.34033788829996,
+   "high": 4192.657602486749
+  },
+  "by_density": {
+   "capped": {
+    "fewer_cars": 2037.45685,
+    "interval": [
+     768.00295,
+     3306.91075
+    ]
+   },
+   "uncapped": {
+    "fewer_cars": 3581.80774375,
+    "interval": [
+     1350.1335812500001,
+     5813.48190625
+    ]
+   },
+   "movers": 36405.21484375,
+   "movers_homes_an_acre": {
+    "from": 2.937722007904653,
+    "to": 14.438985699495
+   },
+   "households": 89424.0625
+  },
+  "together_central": 4273.5409046596
+ },
+ "carbon_every_10_minutes": {
+  "bus_t_co2_a_year": {
+   "diesel": 34913.07074416437,
+   "electric_todays_grid": 9560.84456939507
+  },
+  "building_t_co2_once": {
+   "median": 565351.5721371908,
+   "first_quartile": 513955.9746701734,
+   "third_quartile": 702406.4987159038
+  },
+  "homes_t_co2_saved_a_year": {
+   "todays_grid": 31884.838973873742,
+   "clean_grid_gas_still_burned": 16446.216701096604
+  }
+ },
+ "carbon_ledger_a_year": {
+  "buses_added_t_a_year": 7408.8707902284605,
+  "t_a_car_a_year": [
+   4.253495533319647,
+   6.3176918950777115
+  ],
+  "cars_gone_central": 4273.5409046596,
+  "cars_t_saved_a_year": [
+   18177.487149428413,
+   26998.914736651022
+  ],
+  "homes_t_saved_a_year": 31884.838973873742,
+  "net_t_saved_a_year": [
+   42653.455333073696,
+   51474.8829202963
+  ],
+  "building_t_once": {
+   "median": 565351.5721371908,
+   "first_quartile": 513955.9746701734,
+   "third_quartile": 702406.4987159038
+  },
+  "years_to_repay_the_building": {
+   "fastest": 9.984597254276085,
+   "median_low": 13.254531613498953,
+   "median_high": 10.983056979703695,
+   "slowest": 16.46775139858961
+  }
+ },
+ "car_money_kept_a_year": 27649809.653147608,
+ "timeline": {
+  "homes": 14562.085948988248,
+  "norfolk_permits_a_year": 1094.5,
+  "years_at_norfolks_pace": 13.304783872990633,
+  "seven_cities_permit_a_year": 4318.833333333333,
+  "service_hours_multiple": 4.442825773229299
+ }
+}

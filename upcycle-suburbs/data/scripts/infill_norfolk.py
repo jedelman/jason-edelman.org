@@ -534,6 +534,11 @@ def score():
         keys = os.environ["SWEEP"].split(",")
         sw = {k: run(k) for k in keys}
         json.dump(sw, open(os.path.join(OUT, os.environ.get("SWEEP_OUT", "infill_norfolk_sweep_runs.json")), "w"), indent=1)
+        if os.environ.get("SWEEP_STATE"):        # the last step's ground for each key, as the main run saves it
+            np.savez_compressed(os.path.join(OUT, os.environ["SWEEP_STATE"]), norfolk=nf, residents=res_g.astype(np.float32),
+                                on_base=mil_g.astype(np.float32), lots_m2=grid.astype(np.float32),
+                                **{f"{k}_{a}": (v if v.dtype == bool else v.astype(np.float32))
+                                   for k in keys for a, v in STATE[k].items()})
         for k in keys:
             b = sw[k]["plus_public_things_parks_until_none_are_short"]
             print(f"== {k}: pass off the base {b['pass_off_the_base']:.2%}; moved {b['moved']['people']:,.0f}")
