@@ -65,24 +65,24 @@
  "floor_m2": {
   "today": {
    "homes": 554993.2189000102,
-   "shops": 36133.52257152001,
-   "civic": 446930.27386697056
+   "civic": 446930.2738669706,
+   "shops": 36133.522571520014
   },
   "car_free": {
    "homes": 495024.2136769702,
+   "civic": 446930.2738669706,
    "shops": 96102.52779456001,
-   "civic": 446930.27386697056,
    "new_homes": 240400.4333841217
   }
  },
  "floor_estimated_m2": {
-  "civic": 7154.596000730634,
-  "homes": 10096.079019050148
+  "civic": 7154.596000730636,
+  "homes": 10096.079019050145
  },
  "floor_to_footprint": {
-  "homes": 2.1048702523807394,
-  "shops": 1.5857656947398335,
-  "civic": 3.277538005236746
+  "homes": 2.104870252380739,
+  "shops": 1.5857656947398333,
+  "civic": 3.2775380052367464
  },
  "ground_floors_turned_to_shops_m2": 59969.00522304,
  "new_homes_floor": "the lots' area x five floors x half the lot built x 85% usable (infill_norfolk.py), to compare with the roll's finished area",
@@ -90,8 +90,8 @@
   "today": {
    "homes": 554993.2189000102,
    "new_homes": 0.0,
-   "shops": 36133.52257152001,
-   "civic": 446930.27386697056,
+   "shops": 36133.522571520014,
+   "civic": 446930.2738669706,
    "walk": 109851.0,
    "green_public": 227023.5,
    "green_private": 396069.5,
@@ -104,7 +104,7 @@
    "homes": 495024.2136769702,
    "new_homes": 240400.4333841217,
    "shops": 96102.52779456001,
-   "civic": 446930.27386697056,
+   "civic": 446930.2738669706,
    "walk": 265205.75,
    "green_public": 369433.0,
    "green_private": 494059.75,
@@ -118,8 +118,8 @@
   "today": {
    "homes": 0.23752803277271523,
    "new_homes": 0.0,
-   "shops": 0.015464557477967936,
-   "civic": 0.19127885733198174,
+   "shops": 0.01546455747796794,
+   "civic": 0.19127885733198177,
    "walk": 0.04701443376160692,
    "green_public": 0.09716234993835439,
    "green_private": 0.1695112768453885,
@@ -132,7 +132,7 @@
    "homes": 0.19635490850677317,
    "new_homes": 0.09535655791765137,
    "shops": 0.03811975764216712,
-   "civic": 0.17727810197850682,
+   "civic": 0.17727810197850685,
    "walk": 0.1051957648493969,
    "green_public": 0.14653825188785402,
    "green_private": 0.19597234706469152,
@@ -166,7 +166,10 @@
  "lots": {
   "counted_by_the_infill_model_m2": 113129.61571017491,
   "counted_acres": 27.95493684529659,
-  "people_a_m2": 0.053125
+  "people_a_m2": 0.053125,
+  "assessed_land_under_them": 48963502.12030174,
+  "homes_on_them": 2404.004333841217,
+  "parcels": 68
  },
  "shops_converted_buildings": 317,
  "bus_stops": [
@@ -497,12 +500,12 @@
     "a_resident_change": -0.019492800682282763
    },
    "floor area of shops, cafes and workplaces": {
-    "today": 36133.52257152001,
+    "today": 36133.522571520014,
     "car_free": 96102.52779456001,
-    "times": 2.659650124184317,
-    "a_resident_today": 5.539402509814503,
+    "times": 2.6596501241843167,
+    "a_resident_today": 5.539402509814504,
     "a_resident_car_free": 7.667958812300328,
-    "a_resident_change": 0.3842573813176655
+    "a_resident_change": 0.3842573813176653
    },
    "floor area of homes": {
     "today": 554993.2189000102,

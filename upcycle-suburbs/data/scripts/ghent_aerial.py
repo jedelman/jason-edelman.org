@@ -128,14 +128,21 @@ def main():
         return out
 
     # ---- the roll
-    roll, zone = {}, {}
+    roll, zone, land_value = {}, {}, collections.Counter()
     for r in csv.DictReader(open(os.path.join(RAW, "assessments.csv"), newline="")):
         roll.setdefault(r["gpin"], r["property_class_description"])
+        try:
+            land_value[r["gpin"]] += float(r["current_land_value"] or 0)      # every account on the parcel
+        except ValueError:
+            pass
     for r in csv.DictReader(open(os.path.join(RAW, "norfolk_parcels_joined.csv"), newline="")):
         zone[r["gpin"]] = r["zone"]
     num = lambda g: int(roll[g].split(" ")[0]) if roll.get(g, "")[:3].isdigit() else None
 
     parcels = [(p["GPIN"], g) for g, p in load("parcels")]
+    parea = collections.Counter()
+    for gp, g in parcels:
+        parea[gp] += g.area
     ptree = shapely.STRtree([g for _, g in parcels])
     buildings = [g for g, _ in load("buildings")]
     pave = unary_union([g for g, _ in load("pavement")]).intersection(view)
@@ -344,6 +351,7 @@ def main():
     f = twin.FRAMES["hr"]
     new_bldg, court, unpaved, new_people = [], [], [], 0.0
     counted_m2 = 0.0
+    lot_on_parcel = collections.Counter()
     by_parcel = collections.defaultdict(list)
     for g, gp in zip(lots, lot_parcel):
         by_parcel[gp].append(g)
@@ -364,6 +372,7 @@ def main():
             unpaved.append(pav)
             continue
         counted_m2 += pav.area
+        lot_on_parcel[gp] += pav.area
         new_people += pav.area * IN.PEOPLE_M2
         for piece in shapely.get_parts(pav):
             if piece.area < 50:
@@ -453,7 +462,10 @@ def main():
         "people": {"today": int(len(people)), "newcomers": n_new, "car_free": int(len(people)) + n_new},
         "cars": {"today": int(len(cars)), "in_driveways_and_home_lots": int(len(cars) - on_curb), "on_the_curb": int(on_curb), "car_free": 0},
         "home_lot_spaces": lot_home_spaces,
-        "lots": {"counted_by_the_infill_model_m2": counted_m2, "counted_acres": counted_m2 / IN.ACRE, "people_a_m2": IN.PEOPLE_M2},
+        "lots": {"counted_by_the_infill_model_m2": counted_m2, "counted_acres": counted_m2 / IN.ACRE, "people_a_m2": IN.PEOPLE_M2,
+                 # the roll's land value for each parcel, by the lot's share of the parcel's ground (infill_norfolk.py's rule)
+                 "assessed_land_under_them": sum(land_value[gp] * min(1.0, a / parea[gp]) for gp, a in lot_on_parcel.items() if parea.get(gp)),
+                 "homes_on_them": counted_m2 * IN.PEOPLE_M2 / IN.HOME_PEOPLE, "parcels": len(lot_on_parcel)},
         "shops_converted_buildings": len(conv_b),
         "bus_stops": [{"x": round(x, 1), "y": round(y, 1), "today_an_hour": round(a, 2), "car_free_an_hour": round(b, 2), "routes": r} for x, y, a, b, r in stop_rows],
         "bus_departures_an_hour_all_stops": {"today": sum(a for _, _, a, _, _ in stop_rows), "car_free": sum(b for _, _, _, b, _ in stop_rows)},
