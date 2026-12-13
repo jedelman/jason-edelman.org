@@ -518,6 +518,19 @@ dialog.trailer::backdrop { background: oklch(8% 0.005 145 / 0.88); }
   max-width: 60ch;
 }
 
+/* A plain text link in a card, under its description (Dream of the Earth: "it grows autonomously") */
+.project-card p.card-aside { font-size: 0.92rem; }
+.project-card p.card-aside a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--accent-dim);
+  transition: color 0.15s;
+}
+.project-card p.card-aside a:hover,
+.project-card p.card-aside a:focus-visible { color: var(--link-hover); }
+
 .project-card p code {
   font-family: var(--font-mono);
   font-size: 0.87em;
