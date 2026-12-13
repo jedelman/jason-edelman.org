@@ -5704,6 +5704,95 @@ Association of Realtors, [2026 Profile of Home Buyers and
 Sellers](https://www.nar.realtor/news/economists-outlook/top-10-takeaways-from-nars-2026-profile-of-home-buyers-and-sellers)†.
 † re-read by us in the source's own text.
 
+**What a builder can underwrite without parking** (12-13). Jason, 12-12: "If we can get the developers fired up about
+this we're golden". What is measured about building without parking, from the builder's and the lender's side.
+
+- **What a space costs.** "As of May 2024 … the median construction cost for a new parking structure is $29,900 per
+  space"; Richmond's is $26,491; "Soft costs typically add about 15% to 25%" (WGI 2024).† A surface lot is cheap to
+  build, "$3,000 to $6,000 per space", but takes land worth "$8,000 per space in suburban areas" and more in cities
+  (Litman, VTPI).† Seattle's middle-housing study prices surface parking at $7,695 a space and assumes driveways take
+  "25 percent of the site for all other sites", those without an alley (ECONorthwest 2025).†
+- **What it costs in homes.** On Portland's model lot, "A building with surface parking is able to utilize 50 % of
+  development capacity" (city planning memo, 2012).† In Los Angeles's downtown conversions, requiring parking on site
+  would "lose an average of 48 housing units per building" (Manville).† So on a small lot the saving is mostly land and
+  homes, not construction.
+- **What builders do when the rule goes.** In Buffalo's first two years without minimums, "47% of major developments
+  included fewer parking spaces than previously permissible", and "mixed-use developments introduced 53% fewer". But
+  residential-only projects built 17% more than the old minimum, 760 spaces for 566 homes, and the overall drop was not
+  significant (Hess and Rehler 2021).† In Portland, "approximately 55 buildings and 1,270 dwelling units were built
+  without on site parking" from 2006 to mid-2012 (2012 memo).†
+- **What lenders do.** In Los Angeles "the large institutional lenders necessary to finance luxury housing were
+  skeptical of projects that lacked on-site parking"; one conversion leased a garage whose "primary purpose … was to
+  secure a construction loan"; and condos without parking asked "between 7 and 10 percent less" (Manville).† Portland
+  saw "a shift in the market and the attitude of lenders toward apartment buildings without parking", alongside one of
+  the lowest vacancy rates in the country (2012 memo).† For small buildings, "lenders often require completion
+  guarantees and recourse to the developer's personal assets" (Terner Center 2024).†
+- **What walkable places rent for here.** In the Virginia Beach metro, apartments in walkable urban places asked 34%
+  more a square foot than in drivable places in 2021, 36% in 2019; the 35-metro average was 40.8% (Smart Growth
+  America, *Foot Traffic Ahead* 2023, from Yardi Matrix).†
+
+Our reading. Cost is not what stops a builder here; the lender and the lease-up are. The evidence says the first
+buildings without parking get built where the use is mixed and the street is good (Buffalo's 53%), and where a lender
+already believes in them (Portland, at low vacancy). So the first ones need a patient lender (a CDFI, Virginia Housing,
+or the fund), mixed use on the ground floor, a site on a 10-minute line, and a street that will not hold the tenants'
+cars (the Portland and San Francisco rows above). The 34% is a metro average for walkable places, not a rent to assume
+for one building.
+
+Limits. No published cost, lease-up or vacancy for a small US building without parking was found. Grand Rapids, a
+lower-density city, and Buffalo's residential-only projects built parking anyway, which is the warning for Norfolk.
+
+Sources: [WGI, Parking Structure Cost Outlook 2024](https://publications.wginc.com/hubfs/WGIs%20Parking%20Structure%20Cost%20Outlook%20for%202024.pdf)†;
+Litman, [Parking Requirement Impacts on Housing Affordability](https://www.vtpi.org/park-hou.pdf), VTPI†;
+ECONorthwest, [Seattle middle housing analysis](https://www.seattle.gov/documents/Departments/OPCD/SeattlePlan/OneSeattlePlanMiddleHousingReportECONorthwest.pdf), 2025†;
+City of Portland, [Parking and Travel Behavior Study memo](https://efiles.portlandoregon.gov/Record/5249689/File/Document), 2012†;
+Manville, [parking requirements as a barrier to housing development](https://libraryarchives.metro.net/DPGTL/ucla/2003-parking-requirements-as-a-barrier-to-housing-development-regulation-and-reform.pdf), UCLA†;
+Hess and Rehler, [minus minimums in Buffalo](https://permitbulletin.mercerisland.gov/public/2024%20Comp%20Plan%20Periodic%20Review%20Admin%20Record/Exhibits%20301-350/ex%20316%20minus%20minimums%20development%20response%20to%20the%20removal%20of%20minimum%20parking%20requirements%20in%20buffalo.pdf),
+*Journal of the American Planning Association* 87(3), 2021, in a public-record copy†;
+Terner Center, [Missing Middle development math](https://ternercenter.berkeley.edu/wp-content/uploads/2024/06/Missing-Middle-Development-Math-Final-June-2024.pdf), 2024†;
+Smart Growth America, [*Foot Traffic Ahead* 2023](https://wordpress.smartgrowthamerica.org/wp-content/uploads/2024/06/Foot-Traffic-Ahead-2023.pdf)†.
+† re-read by us in the source's own text.
+
+**Streets taken back from cars: what was measured** (12-13). Before and after, from the cities' own evaluations.
+
+- **Ghent, Belgium** (circulation plan, 2017; city evaluation, 2019). "Gemiddeld rijdt er 17% minder verkeer de Gentse
+  binnenstad in en uit op de spitsuren" (17% less traffic into and out of the centre at peak hours), but the ring road
+  carried "gemiddeld 14% meer verkeer op de spitsuren" (14% more). Cyclists rose "in de binnenstad met 50% en van en
+  naar de binnenstad met 60%". Shops and cafés kept growing: "Het Circulatieplan remt dus de groei van ondernemingen
+  niet af". Yet 30% of residents said they shop in the centre less often (5% more often), and car access was rated
+  "sterk negatief … anders dan de waarnemingen aantonen" (strongly negative, unlike what the measurements show).†
+- **Oslo** (car-free city life). "Totalt for området er det registrert 14 % flere mennesker i gatene i 2019 enn i 2017"
+  (14% more people on the streets).† Shop turnover went from +3% in 2017 to −2% in 2018, which the evaluators read as
+  part of a hard year for store retail, "ikke som et resultat av tiltakene" (not as a result of the measures).†
+- **Barcelona, Sant Antoni superblock.** NO2 fell 25% and PM10 17%; daytime noise fell 3.5 decibels. In Horta, "no
+  significant changes in pollutant levels" (Barcelona public health agency, 2021).†
+- **Paris, the Seine's right bank.** Air improved "jusqu'à -25 %" along the quays and worsened "jusqu'à +15 %" where
+  traffic left the pedestrian zone, with "aucun impact significatif sur l'exposition des populations" overall
+  (Airparif 2017).†
+- **Vauban, Freiburg.** "172 Pkw pro 1.000 Einwohnern" (172 cars per 1,000 residents), and 430 households signed up to
+  car-free living (city information panels).†
+- **Pontevedra** (the city's own figures, not independently counted): "69 people were hit by cars in 1999, there were
+  only 4 accidents with pedestrians involved in 2013".†
+- **Shopkeepers guess wrong.** In Toronto's Bloor West Village only 21% of 510 visitors usually drove, while 69% of
+  merchants (60 of 87) believed 20% or more of their customers did (Clean Air Partnership 2010).† On two Berlin
+  shopping streets "only 6.6% of shoppers travelled to the streets by car", while "traders estimated 21.6%" (von
+  Schneidemesser and Betzien 2021).†
+
+Our reading. Three things transfer to Norfolk. The traffic goes to the edge (Ghent's ring road, Paris's east end), so
+the edge of any car-free area has to be designed, not left. Business did not collapse anywhere measured, but people
+who drive feel the loss and say so, louder than the counts. And shopkeepers overestimate their drivers, so a survey
+of merchants and their customers on a Norfolk shopping street, before the debate, is the cheapest evidence the plan
+could buy. What does not transfer: these cities had transit and short trips first.
+
+Sources: Stad Gent, [*Evaluatie Circulatieplan Gent*](https://stad.gent/sites/default/files/onepager/cta/Evaluatierapport%20Circulatieplan%20Gent%202019%20finaal.pdf), 2019†;
+Oslo kommune, [city-life evaluation](https://www.oslo.kommune.no/get-file/1124381/1a74b8b6c37423683fed7c9a1a604ff80930005f4e16a82a1eb43dfe8ee55818), Sweco 2019†,
+and [*Byregnskap for Oslo 2018*](https://www.oslo.kommune.no/get-file/1124383/6707de40a8e2d9b08071f33413226352b527a367630a1c3f491f38277e5aed11), Multiconsult 2019†;
+Agència de Salut Pública de Barcelona, [*Salut als Carrers* results report](https://www.aspb.cat/wp-content/uploads/2021/10/English-ASPB_salut-carrers-resultsreport-Superblocks.pdf), 2021†;
+Airparif, [voies sur berges final report](https://airparif.fr/sites/default/files/document_publication/Rapport_voiessurberges_rapportfinal_101117.pdf), 2017†;
+Stadt Freiburg, [Vauban information panels](https://freiburg.de/pb/site/Freiburg/get/params_E975311539/647912/Infotafeln_Vauban_de.pdf)†;
+Concello de Pontevedra, [road safety](https://ok.pontevedra.gal/en/road-safety-zero-deaths/)†;
+Clean Air Partnership, [Bloor West Village study](https://www.tcat.ca/wp-content/uploads/2016/08/BikeLanes_Parking_Business_BloorWestVillageNewCover.pdf), 2010†;
+von Schneidemesser and Betzien, [*Findings*](https://findingspress.org/article/24497), 2021†. † re-read by us in the source's own text.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
