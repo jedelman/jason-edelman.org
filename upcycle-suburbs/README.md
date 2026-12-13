@@ -5531,6 +5531,11 @@ lose value), and households keep $27.6M a year on the cars that go.
   cities together permit 4,319 a year.
 - **The cars last.** The slopes say how many fewer cars a place keeps, not how fast; car ownership follows the move,
   not the timetable.
+- **The gap.** The slopes measure what people do today: about 4,300 fewer cars, against the 17,600 that would pay
+  for the added buses in car money (18,900 with the Tide and the ferry at their own rates). The difference is about
+  one Norfolk household in seven giving up a car beyond what today's behaviour predicts. Jason, 12-12: "A big part
+  of the reason I'm undertaking this project is to try to alter that conversion rate. I always say imagination is
+  the most powerful thing we have".
 
 Limits. HRT's figures are its final FY2027 budget as presented on 05/26/2026, for a Commission vote on 05/28/2026
 we have not confirmed; Norfolk's split was read off a slide image. HRT counts "service hours", which may differ from the
