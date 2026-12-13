@@ -6162,6 +6162,52 @@ cmvv-agyb, and its streetlight data, 5qpt-tdve) and proposal; ACS 2019–2023 B2
 Run, from `data/`: `python3 scripts/ghent_jobs.py` and `python3 scripts/ghent_curbs.py` (both read street-smarts' Ghent
 data from `/home/user/street-smarts/data/ghent`).
 
+**Ghent from above: today and car-free** (12-13, `data/scripts/ghent_aerial.py`, `data/output/ghent_aerial.png`,
+`data/output/ghent_aerial.json`). Jason, 12-13: "We're trying to go car free - lets focus on the goal. Let's do a aerial
+color coded view of current vs car free Ghent - pedestrian spaces, shops, housing, bus stops, vs cars, streets, and
+parking, with dot unit density visualization". Every half metre of the pilot's two leagues (1.72 km², 425 acres) gets
+one use, one dot is a resident and one dot is a car. The rules are in the script's docstring; the car-free side is a
+sketch from the model's rules and Jason's calls, not a design.
+
+| Share of the ground | Today | Car-free | Acres gained or lost |
+|---|---|---|---|
+| Streets for cars | 13.5% | 0 | −57.4 |
+| Parking: lots, curb lanes, driveways | 15.0% | 0 | −63.8 |
+| Sidewalks, walking streets and plazas | 6.4% | 15.4% | +38.4 |
+| Public green: parks, verges, planted streets, courtyards | 13.2% | 21.5% | +35.2 |
+| Yards and gardens | 23.0% | 28.7% | +24.2 |
+| Bus way | 0 | 2.3% | +9.6 |
+| Homes (ground floor) | 15.3% | 10.9% | −18.8 (to shops; the homes above stay) |
+| New homes on former lots | 0 | 3.3% | +14.0 |
+| Shops, cafes, workplaces (ground floor) | 1.3% | 5.7% | +18.8 |
+| Churches, schools, clinics, the City's buildings | 7.9% | 7.9% | |
+| Water | 4.4% | 4.4% | |
+
+| | Today | Car-free |
+|---|---|---|
+| Residents (one dot each) | 6,523 (2020 census) | 12,533: the same people and 6,010 in courtyard buildings on the lots |
+| Cars (one dot each) | 3,952 (ACS 2019–2023): 2,445 in driveways and on home lots, 1,507 on the curb | none |
+| Bus departures an hour at midday, Ghent's 31 stops | 51 | 260, with routes 2, 4, 11, 23 and 44 every 10 minutes |
+
+- Today 29% of Ghent's ground is for cars, nearly twice its homes' footprint (15%) and four fifths as much as all its green (36%).
+- Car-free, that ground becomes walking (38 acres), public green (35), yards (24) and a bus way (10). Green goes from
+  36% to 50% of Ghent while its people nearly double.
+- The lots the infill model counts in Ghent come to 28.0 acres here (the model's 100 m squares gave 31.6 and room for
+  6,800; this counts each lot's own polygon and tests the 2100 line at its centre). Half of each is building and half
+  a courtyard held in common.
+- The shops are the street-smarts proposal's converted ground floors, in the Ghent Neighborhood League only; the homes
+  above them stay, and so do their residents.
+
+Limits. A building's use is its parcel's class on the assessor's roll; condominiums and mixed buildings take one use.
+Residents are placed at random on the homes' footprints in their census block, not by floors or units. Car places
+follow our order (driveways, home lots, then the curb), so the curb count is one reading of 1,500 to 2,280. The bus way
+goes on streets a bus runs along today (GTFS shapes within 6 m over 60% of the street); everywhere else a 20-ft fire
+lane stays paved for walking, fire trucks and deliveries. Garages aren't mapped.
+
+Sources: City of Norfolk building footprints, parcels, pavement, sidewalk areas, driveways, parking lots and street
+centrelines (`data/raw/`); the assessor's roll (`raw/assessments.csv`); 2020 census blocks; ACS 2019–2023 B25044;
+HRT's fall 2026 GTFS (`raw/gtfs/feed`); street-smarts' Ghent proposal. Run from `data/`: `python3 scripts/ghent_aerial.py`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
