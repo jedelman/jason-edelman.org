@@ -5510,6 +5510,13 @@ lose value), and households keep $27.6M a year on the cars that go.
 - **Who moves.** 36,405 people, a sixth of Norfolk off the bases, into 14,562 homes. Where they move, density goes
   from 2.9 to 14.4 homes an acre (gross, by 400 m square).
 - **What opens.** 16 groceries and 15 pharmacies where the new density keeps them open, and 97 pocket parks.
+- **Within a walk.** Jason, 12-12: "I'm trying to get people to move to car free areas so I and my friends can walk
+  to each other's places. Remember - walk to your friend's house. Play in the street. Car free Norfolk." The people
+  within a 15-minute walk of home (the 928 m disc) are the count a friend's house is drawn from. The movers come from
+  Norfolk's thinnest places, a median 4,172 people within a walk, and move to its fullest, 15,885: 3.8 times as many.
+  For the whole city the median goes from 5,820 to 6,744 and the top quarter's floor from 7,478 to 12,508. The loop
+  runs both ways: those who stay near the new buildings gain (the top tenth of those who stay, 8,633 to 13,960), and
+  those who stay on blocks others leave lose (the bottom tenth, 3,725 to 3,002).
 - **Cars.** About 4,300 fewer: 2,236 (186 to 4,193) from reaching more jobs by bus, and 2,037 (768 to 3,307) from
   the density movers live at, with the slope capped at the densest tenth of Norfolk's block groups. That is 2.8% of
   Norfolk's 151,007 cars, and $27.6M a year households keep at $6,470 a car.

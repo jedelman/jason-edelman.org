@@ -234,6 +234,7 @@ def main():
         "carbon_ledger_a_year": ledger,
         "car_money_kept_a_year": cars_gone * 6470,   # CEX 2025, as in infill_norfolk_stay.py
         "who_pays": who_pays(rows, fleet),
+        "people_within_a_15_minute_walk": within_a_walk(st, nf),
         "timeline": {"homes": homes, "norfolk_permits_a_year": permits, "years_at_norfolks_pace": homes / permits,
                      "seven_cities_permit_a_year": money["norfolk"]["homes_the_seven_cities_permit_a_year"],
                      "service_hours_multiple": h_f10 / h_now},
@@ -245,6 +246,24 @@ def main():
         print(f"  {r['route']:>4} {r['name'][:34]:34} trips {r['weekday_trips_now']:>4} -> {r['weekday_trips_f10']:>4}  "
               f"midday gap {('-' if r['midday_gap_now_min'] is None else round(r['midday_gap_now_min'])):>4} min  "
               f"Norfolk h {r['hours_in_norfolk_now']:>8,.0f} -> {r['hours_in_norfolk_f10']:>8,.0f}  +${r['added_cost_in_norfolk'] / 1e6:5.1f}M")
+
+
+def within_a_walk(st, nf):
+    """People within a 15-minute walk (the 928 m disc, as infill_norfolk_layout.py) of the movers' old homes and
+    their new ones, of those who stay, and of all Norfolk: the count a friend's house is drawn from."""
+    from unsprawl_spectra import unpack, walkshed, wpct
+    res = st["residents"].astype(float); base = st["on_base"].astype(float)
+    U = json.load(open(os.path.join(DATA, "..", "unsprawl-hr", "unsprawl.json")))
+    region = unpack(U["today"]["pop"], np.uint16, nf.shape).astype(float) / U["pop_scale"]
+    outside = np.where(nf, 0.0, region)
+    leave, new = st["f10_leave"].astype(float), st["f10_new"].astype(float)
+    after = res - leave + new; stay = res - leave
+    W0 = walkshed(outside + res + base); W1 = walkshed(outside + after + base)
+    m0, m1, ms = leave > 1e-6, new > 1e-6, nf & (stay > 0.5)
+    ma0, ma1 = nf & (res > 0.5), nf & (after > 0.5)
+    return {"movers_old_homes": wpct(W0[m0], leave[m0]), "movers_new_homes": wpct(W1[m1], new[m1]),
+            "stayers_today": wpct(W0[ms], stay[ms]), "stayers_after": wpct(W1[ms], stay[ms]),
+            "norfolk_today": wpct(W0[ma0], res[ma0]), "norfolk_after": wpct(W1[ma1], after[ma1])}
 
 
 def who_pays(rows, fleet):
