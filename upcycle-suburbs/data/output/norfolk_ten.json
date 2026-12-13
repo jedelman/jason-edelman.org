@@ -685,6 +685,19 @@
    "p90": 17698.645226239776
   }
  },
+ "the_move": {
+  "households_moving": 14562.085948988248,
+  "car_owning_households_moving": 12974.818580548528,
+  "todays_behaviour_density_slope_cars": 2037.45685,
+  "move_to_top_transit_tier_households_shedding_a_car_extra": 1556.9782296658234,
+  "no_on_site_parking_households_giving_up_cars": {
+   "san_francisco_lottery": 7441.225919932995,
+   "portland_new_multifamily": 2490.116697276991
+  },
+  "the_gap_cars": {
+   "at_the_model_bus_rate": 13291.410361898048
+  }
+ },
  "timeline": {
   "homes": 14562.085948988248,
   "norfolk_permits_a_year": 1094.5,

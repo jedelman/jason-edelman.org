@@ -235,6 +235,8 @@ def main():
         "car_money_kept_a_year": cars_gone * 6470,   # CEX 2025, as in infill_norfolk_stay.py
         "who_pays": who_pays(rows, fleet),
         "people_within_a_15_minute_walk": within_a_walk(st, nf),
+        "the_move": the_move(homes, {"density": dens["capped"]["fewer_cars"],
+                                     "gap": {"at_the_model_bus_rate": (h_f10 - h_now) * LAYOVER * COST_H / 6470 - (transit["central"] + dens["capped"]["fewer_cars"])}}),
         "timeline": {"homes": homes, "norfolk_permits_a_year": permits, "years_at_norfolks_pace": homes / permits,
                      "seven_cities_permit_a_year": money["norfolk"]["homes_the_seven_cities_permit_a_year"],
                      "service_hours_multiple": h_f10 / h_now},
@@ -264,6 +266,22 @@ def within_a_walk(st, nf):
     return {"movers_old_homes": wpct(W0[m0], leave[m0]), "movers_new_homes": wpct(W1[m1], new[m1]),
             "stayers_today": wpct(W0[ms], stay[ms]), "stayers_after": wpct(W1[ms], stay[ms]),
             "norfolk_today": wpct(W0[ma0], res[ma0]), "norfolk_after": wpct(W1[ma1], after[ma1])}
+
+
+# What the move itself can do (12-13 reading, at source): the car study's carless share and the evidence on moves.
+CARLESS_NOW = 0.109                 # Norfolk block groups, output/norfolk_cars.json
+KLEIN_SMART = (0.20, 0.32)          # JTLU 2019, PSID: a move to the 99th percentile of transit access, per two-year wave
+OWN_NO_PARKING = {"san_francisco_lottery": 0.38, "portland_new_multifamily": 0.72}   # Millard-Ball et al. 2022; Portland 2012
+
+
+def the_move(homes, cars_now_gap):
+    """Households in the new buildings that might give up a car, by three lines of evidence, against the gap."""
+    own = homes * (1 - CARLESS_NOW)
+    return {"households_moving": homes, "car_owning_households_moving": own,
+            "todays_behaviour_density_slope_cars": cars_now_gap["density"],
+            "move_to_top_transit_tier_households_shedding_a_car_extra": own * (KLEIN_SMART[1] - KLEIN_SMART[0]),
+            "no_on_site_parking_households_giving_up_cars": {k: homes * ((1 - CARLESS_NOW) - v) for k, v in OWN_NO_PARKING.items()},
+            "the_gap_cars": cars_now_gap["gap"]}
 
 
 def who_pays(rows, fleet):

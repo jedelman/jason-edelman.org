@@ -5568,6 +5568,80 @@ WHRO, [June 17, 2026](https://www.whro.org/business-growth/2026-06-17/hrt-is-swi
 Run, from `data/`: `SWEEP=f10 SWEEP_OUT=infill_norfolk_ten.json SWEEP_STATE=infill_norfolk_state_f10.npz python3
 scripts/infill_norfolk.py score`, then `python3 scripts/norfolk_ten.py`, after `infill_norfolk_stay.py`.
 
+**What moves a household to give up a car, and the move the plan makes** (12-13, `the_move` in
+`data/output/norfolk_ten.json`). Jason, 12-12, on the gap above: "Yep. That's the more powerful lever." We read the
+evidence on when households give up cars, then set it against the scenario's 14,562 households moving into buildings
+with no parking.
+
+*Households give up cars at life events, and a move is one.*
+- **United States, a national panel** (Klein and Smart 2019, the PSID, 2003–2013): "The baseline likelihood of
+  decreasing the number of cars is 20 percent", per two-year wave, for families with a car. For a move to the 99th
+  percentile of transit access, "the likelihood of shedding cars increases from a baseline rate of 20 percent (for
+  families that move but stay in the same type of neighborhood) to 32 percent." And "66 percent of the changes in
+  car ownership coincided with a life event".†
+- **United Kingdom** (Clark, Chatterjee and Melia 2016, 19,334 households): moves "increase the odds of relinquishing
+  a car by a factor of 2.18", and "the probability of any car ownership level change occurring in the absence of a
+  life event is quite low".†
+- **Vauban, Freiburg** (Germany; ITDP 2011, from the city's figures and a 2002 survey): 160 cars per 1,000 residents
+  against 299 in a comparable district; in the parking-free blocks "approximately 40% of households do not own a car",
+  and of the people in car-free households "81% ... previously owned a car: 57% gave up their car just before moving
+  to Vauban".†
+
+*Buildings without parking hold fewer cars.*
+- **San Francisco** (Millard-Ball, West, Rezaei and Desai 2022, *Urban Studies*): affordable-housing lotteries assign
+  households to buildings close to at random. "In buildings with no on-site parking, only 38 percent of households own
+  a car. In buildings with at least one parking space per unit, more than 81 percent of households own automobiles."
+  Read by our reader; the host refused us.
+- **The United States** (Manville 2017, the American Housing Survey): "the odds of households with bundled parking
+  being vehicle-free are 50–75 percent lower than the odds of households without bundled parking".†
+- **Portland** (city memo, 2012, eight new apartment buildings on commercial corridors, some without parking, 116
+  replies): "About 72 % of surveyed households have cars and two thirds of them park on the street", against 88%
+  citywide.† So where the street will hold the car, leaving out the garage does much less.
+
+*A nudge works only at the move, and fades.*
+- **Copenhagen**, a randomised free travel card for a month (Thøgersen 2012): the card's effect was "limited to an
+  identifiable sub-set of car-drivers: people who had recently (i.e., within the last three months) changed either
+  residence or workplace" (1.34 of 10 commutes against 0.27, not significant, for those who stayed put).†
+- **Norway**, a randomised feedback app three months after a move (Scheffler, Klöckner and Heinen 2026): "20% fewer
+  car trips per week" at three months; "this effect did not persist at nine months".†
+- So a pass or a nudge opens the window; what holds it open is the building, the street and the buses.
+
+*Norfolk's movers, by each line of evidence.* 89.1% of Norfolk's households own a car (the car study), so 12,975 of the
+14,562 households moving do.
+
+| Evidence | Households that give up a car |
+|---|---|
+| Today's behaviour, the density slope | 2,037 fewer cars |
+| A move to top-tier transit (Klein and Smart, US) | 1,557 more than would anyway, within two years |
+| No on-site parking, the street holds the car (Portland) | 2,490 |
+| No on-site parking, as in San Francisco's lotteries | 7,441 |
+
+Against the gap above, 13,291 cars at the model's bus rate, the movers close between a sixth and a half. The rest is
+the 200,000 people who stay.
+
+Our reading. The plan makes the life event that the evidence says changes car ownership: it moves 14,562 households,
+into buildings with no parking, at the frequency of top-tier transit. Three design choices decide which end of the
+range it lands at: whether the street outside the new buildings will hold the car (Portland against San Francisco);
+whether a pass, car-share and the move arrive together, within the first three months; and whether friends move
+together, so that the first months make the new habit social (Jason's loop, above).
+
+Limits. Klein and Smart's top tier is the 99th percentile of US transit access; these movers' 10-minute buses may sit
+below it. San Francisco's buildings are affordable housing with San Francisco's transit; Portland's sample is small and
+mixed. Vauban's residents chose a car-free district. The rows are not additive: the density slope already carries part
+of the parking effect, since dense blocks have less of it. The interventions measured trips, not cars.
+
+Sources: Klein and Smart, ["Life events, poverty, and car ownership in the United States"](https://jtlu.org/index.php/jtlu/article/view/1482/1262),
+*Journal of Transport and Land Use* 12(1), 2019†; Clark, Chatterjee and Melia, ["Changes in level of household car
+ownership"](https://link.springer.com/article/10.1007/s11116-015-9589-y), *Transportation* 43, 2016†; Foletta and Field,
+[*Europe's Vibrant New Low Car(bon) Communities*](https://itdp.org/wp-content/uploads/2025/04/2011_ITDP_Europes-New-Low-Carbon-Communities_EnglishSmall.pdf),
+ITDP, 2011†; Millard-Ball, West, Rezaei and Desai, [the San Francisco housing-lottery study](https://escholarship.org/uc/item/8rg465zd),
+*Urban Studies* 59(2), 2022 (read by our reader); Manville, ["Bundled parking and
+vehicle ownership"](https://jtlu.org/index.php/jtlu/article/view/730), *Journal of Transport and Land Use* 10(1), 2017†;
+City of Portland, [Parking and Travel Behavior Study memo, 2012](https://efiles.portlandoregon.gov/Record/5249689/File/Document)†;
+Thøgersen, [the free travel card experiment](https://helda.helsinki.fi/server/api/core/bitstreams/469c2fa1-bb71-4a97-ac08-f9b5a3d14fe8/content), 2012†;
+Scheffler, Klöckner and Heinen, [the movers' feedback trial](https://link.springer.com/article/10.1007/s11116-026-10802-1),
+*Transportation*, 2026†. † re-read by us in the source's own text.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
