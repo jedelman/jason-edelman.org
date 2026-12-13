@@ -5642,6 +5642,68 @@ Thøgersen, [the free travel card experiment](https://helda.helsinki.fi/server/a
 Scheffler, Klöckner and Heinen, [the movers' feedback trial](https://link.springer.com/article/10.1007/s11116-026-10802-1),
 *Transportation*, 2026†. † re-read by us in the source's own text.
 
+**Friends within a walk: the evidence for the loop** (12-13). Jason, 12-12: "There's a feedback loop here - I'm
+trying to get people to move to car free areas so I and my friends can walk to each other's places." We read what is
+measured about each link of that loop.
+
+- **Friends live near.** Across US counties, "62.8 percent of all friendship links are to individuals living within
+  100 miles" (Bailey et al. 2018, every US Facebook link in April 2016).† At walking scale the only US figure we found
+  is New York's: "For the residents of the median zip code in NYC, 6.2% of U.S. friends live within one mile, 29.0%
+  of U.S. friends live within five miles" (Bailey, Farrell, Kuchler and Stroebel 2020).†
+- **Friends hold people and pull them.** In Switzerland, from a year of phone records for 2.1 million people, "an
+  increase of one standard deviation (i.e. 0.289) in the share of the individual's contacts that are located within
+  10 minutes reduces the probability of moving from the average 4.8% to 3.9%", and "having 10% more local contacts
+  within this distance increases the base probability of choosing that location relative to all others by almost one
+  percentage point", among more than 3,000 postcodes (Büchel, Ehrlich, Puga and Viladecans-Marsal, working paper
+  2019).† The ten minutes are by car.
+- **The cascade.** In the same data, contacts "who used to live close to the individual and moved recently to a new
+  location increase the probability of choosing that new location by twice as much" as long-term residents there.†
+  Across US counties, migration follows friendship links with an elasticity "slightly larger than 1" (Bailey et al.
+  2018, a correlation).† US home buyers name "convenience to friends and family" more often than the job: 46% against
+  31% (National Association of Realtors, 2026 profile).†
+- **Traffic thins the street's friends.** In Bristol, residents of a street with 140 vehicles a day had 5.35 friends
+  on the street each; with 8,420 vehicles, 2.45; with 21,130, 1.15 (Hart 2008, 20 households a street, no tests of
+  significance), repeating Appleyard's San Francisco study of 1971.†
+- **Car-free housing, built by people who knew each other.** In nine car-free developments in Germany and Switzerland,
+  "26 % of the households gave up a car when moving in (between 15 % and 42 % per development)". Community living
+  "was the most frequently mentioned aspect" of why people chose them: "the wish to live less anonymously and to share
+  certain activities with neighbours, especially in the cases where future residents already knew each other and
+  planned the project together" (Baehler and Rérat 2020).†
+- **The cascade runs toward cars too.** In Finland, each car bought by one of a household's ten nearest neighbours in
+  the last ten days raised its own chance of buying one by "a factor of about 12%" (Grinblatt, Keloharju and Ikäheimo
+  2008).†
+- **Against it.** "Roughly a third of Americans in each urban form report meeting close friends in their
+  neighborhood" (AEI Survey Center, 2021): urban, suburban and rural alike.†
+
+Our reading. Every link of the loop has evidence, but nobody has measured the whole loop, and no US study we found shows
+car-free households clustering through friends. The strongest link is the cascade: people follow friends who moved
+recently, twice as hard as they follow friends who were always there. So the first households to move set the
+direction, and the Finnish result says the same pull works for cars. That makes the first movers the plan's real
+lever, and it says to move friends together: the car-free developments that worked best were planned by people who
+already knew each other. The street sets the ceiling: on the scenario's new blocks, a movers' median of 15,885 people
+within a walk (3.8 times their old homes) only becomes friends if the street between them carries 140 cars a day and
+not 20,000.
+
+Limits. The Swiss study is a working paper, measured by phone contacts and driving time. Facebook links are not
+friendships of the same weight. The street studies are small and old. The AEI survey finds no urban-suburban gap in
+neighbourhood friends, so density alone is not the mechanism; the street and the walk are our claim, not a finding.
+
+Sources: Bailey, Cao, Kuchler, Stroebel and Wong, ["Social Connectedness: Measurement, Determinants, and
+Effects"](https://pages.stern.nyu.edu/~tkuchler/PDF/JEP_SCI.pdf), *Journal of Economic Perspectives* 32(3), 2018†;
+Bailey, Farrell, Kuchler and Stroebel, ["Social Connectedness in Urban
+Areas"](https://pages.stern.nyu.edu/~jstroebe/PDF/BFKS_SocialConnectednessUrbanAreas_JUE.pdf), *Journal of Urban
+Economics* 118, 2020†; Büchel, Ehrlich, Puga and Viladecans-Marsal, [CEMFI working paper
+1909](https://www.cemfi.es/ftp/wp/1909.pdf), 2019†; Hart, [*Driven to
+Excess*](https://www.streetparty.org.uk/wp-content/uploads/downloads/DrivenToExcess-Report.pdf), UWE Bristol, 2008†;
+Baehler and Rérat, [car-free housing developments](https://gh.copernicus.org/articles/75/169/2020/gh-75-169-2020.pdf),
+*Geographica Helvetica* 75, 2020†; Grinblatt, Keloharju and Ikäheimo, [neighbors' automobile
+purchases](https://www.aalto.fi/sites/g/files/flghsv161/files/2018-12/neighborautomobiles.pdf), *Review of Economics
+and Statistics*, 2008†; AEI Survey Center, ["Suburbs are not less social than
+cities"](https://www.americansurveycenter.org/commentary/suburbs-are-not-less-social-than-cities/), 2021†; National
+Association of Realtors, [2026 Profile of Home Buyers and
+Sellers](https://www.nar.realtor/news/economists-outlook/top-10-takeaways-from-nars-2026-profile-of-home-buyers-and-sellers)†.
+† re-read by us in the source's own text.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
