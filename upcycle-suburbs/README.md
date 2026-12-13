@@ -5423,10 +5423,138 @@ local-street width beyond a 20-ft lane. None of that is freed by the buses alone
 Limits. The car slopes are cross-sections of Norfolk's block groups with today's buses; a city-wide change may move
 behaviour more or less than places that differ today. The job-reach measure is reach.py's, not the car study's own
 router, though both depart at 7:30. Who would pay the added cost (the city, the state's transit formula, the regional
-transit fund, fares) we haven't read; today the city pays $10.0 million of the $33.0 million its bus service costs in
+transit fund, fares) is read in the next section; today the city pays $10.0 million of the $33.0 million its bus service costs in
 our estimate. Budget figures are from the City of Norfolk's FY2027 Adopted Budget, read in its text.
 
 Run, from `data/`: `python3 scripts/infill_norfolk_stay.py`, after the sweep and `infill_norfolk_carbon.py`.
+
+**Norfolk alone: the scenario, sketched** (12-13, `data/scripts/norfolk_ten.py`, `data/output/norfolk_ten.json`).
+Jason, 12-12: "Let's sketch that scenario. Just Norfolk. Cost, routes, who pays, outcomes , timeline." The scenario is
+the infill path above with every route at least every 10 minutes: courtyard buildings on parking and vacant lots
+where the test passes, the shops the density keeps open, and pocket parks until no one is short. The buses are battery
+buses. Figures are the model's; where we add a reading, we say so.
+
+*Cost.*
+
+| | A year | Once |
+|---|---|---|
+| Buses, Norfolk's share of the hours on the 29 routes that touch it | $146.7M, $113.6M more than today's $33.0M; $122.1M more with the Tide and the ferry at HRT's own hourly cost for them | |
+| Buses in service at the weekday peak on those routes | | 98 today, 401 at every 10 minutes. About 300 more battery buses: $0.43B to $0.49B, before spares and chargers |
+| 14,562 homes in courtyard buildings, at the model's $240,000 a home | | $3.49B |
+| The ground under them: 212 acres of lots, assessed land | | $186.7M, $12,820 a home |
+| 97 pocket parks, 24 acres | | not priced |
+
+The service goes from 262,855 to 1,167,818 revenue hours a year inside Norfolk, 4.4 times today's. Norfolk carries
+59% of those 29 routes' hours; the rest run in the cities around it. As a check on our hours, HRT budgets 272,519
+service hours for Norfolk's bus, light rail and ferry in FY2027 (its 757 Express hours are budgeted as regional).
+The model prices every hour at the bus's $125.58; the Tide costs HRT $542.49 an hour and the ferry $411.51, which
+adds $8.5M a year to the added cost. The bus price is SFMTA's December 2025 contract, $7,178,705 for "Five 40-ft
+Battery-Electric Buses" ($1.44M each, chargers not included), and HRT's own plan, "33 battery-electric buses (BEBs)
+... for a planned total investment of $53 million" ($1.61M each).
+
+Of the ground under the lots, 67 acres ($58.6M) is already the city's, its schools' and its housing authority's, and 45
+acres more the state's, universities', hospitals' and nonprofits'. Only $89.7M of the land is on taxable parcels.
+
+*Routes.* Ten routes carry 70% of the added cost (weekday trips, and the median gap between buses from 10 to 3 today):
+
+| Route | Weekday trips, today → every 10 minutes | Midday gap today | Added a year, in Norfolk |
+|---|---|---|---|
+| 23 Princess Anne Rd | 39 → 333 | 58 min | $15.2M |
+| 15 Military Hwy | 67 → 324 | 30 min | $9.5M |
+| 1 Granby St | 66 → 236 | 30 min | $8.4M |
+| 2 Hampton Blvd | 40 → 225 | 60 min | $7.8M |
+| 3 Chesapeake Blvd | 65 → 221 | 30 min | $7.3M |
+| 21 Little Creek Rd | 67 → 223 | 30 min | $7.1M |
+| 961 757 Express (Newport News, Hampton, Norfolk) | 55 → 287 | 46 min | $6.4M |
+| 20 757 Express Virginia Beach Blvd | 92 → 240 | 30 min | $6.0M |
+| 9 Sewells Point Rd | 38 → 213 | 60 min | $6.0M |
+| 8 Tidewater Dr | 64 → 225 | 30 min | $5.8M |
+
+The rule raises each stop pattern on its own, so a route with branches gets every branch every 10 minutes and its
+shared trunk more often than that. Route 23 runs three patterns each way on a weekday. A real timetable would weigh
+that overlap against the reach at the branch ends, so $146.7M is the cost of the rule as written and a ceiling, not
+a schedule.
+
+*Who pays.*
+
+Today, by HRT's FY2027 budget for Norfolk's bus: 241,800 service hours cost $30.2M, of which fares pay $2.3M (8%),
+federal and state aid $15.9M (53%) and the city $12.0M (40%). Norfolk's whole contribution to HRT is $24.9M. The added
+$122.1M does not split the same way, because none of the aid grows with service on its own:
+
+- **Fares.** At today's 8%, about $9.4M. Riders may grow faster or slower than service.
+- **The state.** Virginia's formula shares out a fixed pot: "Twenty-four and one-half percent of the funds shall be
+  allocated to support operating costs of transit providers" (Code of Virginia § 33.2-1526.1). The current formula
+  sizes each agency's share "50% Operating Cost • 30% Ridership • 10% Vehicle Revenue Hours • 10% Vehicle Revenue
+  Miles", and "New transit service will be based on budgeted operating costs", with a cap "at 30% of an Agency's latest
+  year of operating costs". So more service raises HRT's share of the pot, taken from the other agencies, unless the
+  General Assembly grows the pot. If it paid its cap, 30%, on the added cost, that would be $36.6M.
+- **The regional fund.** Its money "shall be used solely for ... a core and connected regional network of transit routes
+  ... to include the operation of a regional system of interjurisdictional, high-frequency bus service", with priority
+  for investments that "reduce or eliminate reliance upon diesel fuels" (§ 33.2-2600.1). Battery buses on routes that
+  cross city lines are what it exists for. 17 of the 29 routes run partly outside Norfolk, and their added hours in
+  Norfolk cost $44.2M a year. The fund's own plan expects $36.6M in FY2027 for the whole region, $25.6M of it already
+  set for operating its regional transit system. The same section bars a city from cutting its own transit funding below its July 2019 appropriation.
+- **Federal money.** In an urbanized area of 200,000 or more, Section 5307 pays operating costs only for systems that
+  run 100 or fewer buses at the peak ("75 or fewer", or "a minimum of 76 buses and a maximum of 100 buses", 49 U.S.C.
+  § 5307(a)(2)); 401 at the peak on the routes that touch Norfolk is far past that. It pays for capital at "80 percent of the net project cost"
+  (§ 5307(d)(1)), so $0.35B to $0.39B of the buses; our reading is that this comes out of HRT's formula share, not on top of it.
+- **The city.** The rest. If nothing else grows, Norfolk pays about $113M a year more than today. If the state's pot
+  grows enough to pay its cap and the regional fund grows enough to carry the cross-city routes, about $49M (our
+  arithmetic: $122.1M less fares, the state's 30% and the fund's share of the cross-city routes after both).
+
+For scale, from the sections above: the new buildings pay $43.0M a year in tax at the full rate (gross; the homes left
+lose value), and households keep $27.6M a year on the cars that go.
+
+*Outcomes.*
+- **Who passes.** 93.3% of Norfolk's residents pass every need of the car-free test, 99.9% off the bases.
+- **Who moves.** 36,405 people, a sixth of Norfolk off the bases, into 14,562 homes. Where they move, density goes
+  from 2.9 to 14.4 homes an acre (gross, by 400 m square).
+- **What opens.** 16 groceries and 15 pharmacies where the new density keeps them open, and 97 pocket parks.
+- **Cars.** About 4,300 fewer: 2,236 (186 to 4,193) from reaching more jobs by bus, and 2,037 (768 to 3,307) from
+  the density movers live at, with the slope capped at the densest tenth of Norfolk's block groups. That is 2.8% of
+  Norfolk's 151,007 cars, and $27.6M a year households keep at $6,470 a car.
+- **Carbon, a year.** The added buses emit 7,409 t on today's grid. The cars that go save 18,177 to 26,999 t, on
+  Norfolk's two estimates of a car's emissions, and moving into apartments saves 31,885 t. Net, 42,700 to 51,500 t a
+  year saved. The building emits 514,000 to 702,000 t once, repaid in 10 to 16 years.
+- **For a renter.** The land-trust section above: bought through the trust with a $60,000 deferred second at the
+  market's rate, year one is $2,963 less than today's rent and cars on the state agency's floor; rented, held in
+  common at the city's cost with payments rising 2% a year, $3,048 less. Both are with today's buses; with
+  every route every 15 minutes each moved by under $150, and we did not rerun them at every 10.
+
+*Timeline.* Only the totals are modelled; the order is our reading.
+- **The buses first.** They cut the people who have to move from 117,471 to 36,405, and running them needs a budget,
+  not a new law. What gates them is people: Norfolk's added hours, 904,963 a year, are 1.13 times every bus hour HRT
+  budgets for FY2027 (679,187 local and 121,426 regional). At today's ratio that is about 530 more operators. HRT "is
+  short roughly 40 operators out of the 471 needed to be fully staffed" (WHRO, June 17, 2026), and its own redesign,
+  from May 2027, runs "buses on the most used routes every 15 minutes during peak hours" (the same article).
+- **The building next.** 14,562 homes at Norfolk's own pace (1,094.5 a year permitted) is 13.3 years. The seven
+  cities together permit 4,319 a year.
+- **The cars last.** The slopes say how many fewer cars a place keeps, not how fast; car ownership follows the move,
+  not the timetable.
+
+Limits. HRT's figures are its final FY2027 budget as presented on 05/26/2026, for a Commission vote on 05/28/2026
+we have not confirmed; Norfolk's split was read off a slide image. HRT counts "service hours", which may differ from the
+revenue hours we use. A proposed new state formula for FY2028 (DRPT, August 2026) changes the weights; we have not
+read whether it was adopted. The car slopes are cross-sections of Norfolk's block groups; the transit and density effects are added as if
+they were independent. The fleet is runs under way at the peak times our layover factor, with no spares. The building
+cost is the model's flat $240,000 a home. The tax on the new buildings, $43.0M a year at the full rate, is gross: the
+homes left behind lose value, and the books section's range runs from a deficit to a surplus. Pocket parks and charging
+are not priced.
+
+Sources: Hampton Roads Transit, [Audit & Budget Review Committee package, 05/26/2026](https://gohrt.com/wp-content/uploads/2026/04/ABRC-Meeting-Package-05.26.26.pdf)
+("FY2027 Final Operating Budget & TSPs": the three-year summary, slide 5; service hours and cost per hour, slide 12;
+the local summary, slide 15; Norfolk, slide 20)†; Code of Virginia [§ 33.2-2600.1](https://law.lis.virginia.gov/vacode/title33.2/chapter26/section33.2-2600.1/)†
+and [§ 33.2-1526.1](https://law.lis.virginia.gov/vacode/title33.2/chapter15/section33.2-1526.1/)†; DRPT,
+[MERIT Operating Assistance, FY27 Technical Guidance](https://drpt.virginia.gov/wp-content/uploads/2024/03/FY27-DRPT-Operating-Assistance-Technical-Guidance_FINAL_120525.pdf)†,
+and its [CTB policy recommendation summary, August 2026](https://drpt.virginia.gov/wp-content/uploads/2026/08/CTB-Policy-Recommendation-Summary-MERIT-Capital_-MERIT-Operating-and-TRIP.pdf);
+HRTAC, [HRRTF FY2026–FY2031 plan, approved June 12, 2025](https://www.hrpdcva.gov/DocumentCenter/View/14822/Hampton-Roads-Regional-Transit-Fund-HRRTF-FY26-FY31-Six-Year-Improvement-Plan---Approved-June-12-2025)†;
+[49 U.S.C. § 5307](https://www.law.cornell.edu/uscode/text/49/5307)†; SFMTA Board, [Gillig contract, December 16, 2025](https://www.sfmta.com/media/44081/download)†;
+HRT, [Capital Improvement Program FY2026–2035](https://gohrt.com/wp-content/uploads/2024/12/HRT-CIP-FY2026-2035.pdf)†;
+WHRO, [June 17, 2026](https://www.whro.org/business-growth/2026-06-17/hrt-is-switching-up-its-bus-routes-next-year-to-make-service-more-efficient-consistent)†.
+† re-read by us in the source's own text.
+
+Run, from `data/`: `SWEEP=f10 SWEEP_OUT=infill_norfolk_ten.json SWEEP_STATE=infill_norfolk_state_f10.npz python3
+scripts/infill_norfolk.py score`, then `python3 scripts/norfolk_ten.py`, after `infill_norfolk_stay.py`.
 
 **What the path does to the destination (our reading).**
 

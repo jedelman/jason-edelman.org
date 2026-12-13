@@ -163,6 +163,21 @@ def cars_by_density(st):
     return out
 
 
+# Who pays today, from HRT's FY2027 Final Operating Budget & TSPs (Audit & Budget Review Committee package, 05/26/2026,
+# https://gohrt.com/wp-content/uploads/2026/04/ABRC-Meeting-Package-05.26.26.pdf), slide 20, "FY2027 FINAL TSP - NORFOLK",
+# read off the slide image: Norfolk's bus, its light rail and its ferry. Slide 12 gives cost per service hour by mode.
+HRT_NORFOLK = {"bus": {"hours": 241800, "expense": 30192427, "farebox": 2312441, "federal_and_state": 15927806, "local": 11952180},
+               "light_rail": {"hours": 27573, "expense": 14958174, "farebox": 833942, "federal_and_state": 5879167, "local": 8245065},
+               "ferry": {"hours": 3146, "expense": 1294622, "farebox": 152018, "federal_and_state": 783585, "local": 359019},
+               "local_contribution": 24900842}
+HRT_COST_AN_HOUR = {"bus": 124.87, "rail": 542.49, "ferry": 411.51}      # FY27, slide 12
+HRT_ALL_BUS_HOURS = {"local_bus_total": 679187, "regional": 121426}       # slides 15 and 12
+HRRTF_FY2027 = {"revenue": 36.6e6, "rts_operations_and_maintenance": 25.63e6}   # HRTAC HRRTF FY26-31 plan, approved 6/12/2025
+OPERATORS = {"needed": 471, "short": 40}          # WHRO, 2026-06-17: "short roughly 40 operators out of the 471 needed"
+BEB_PRICE = {"sfmta_2025_bus_only": 7178705 / 5, "hrt_cip_planning": 53e6 / 33}   # SFMTA board 12/16/2025; HRT CIP FY26-35
+MODE = {"800": "rail", "090": "ferry"}
+
+
 def main():
     H, _ = U.load_all()
     nf = U.city_grid(H) == U.CITY_ORDER.index("Norfolk")
@@ -218,6 +233,7 @@ def main():
                                     if k in ("bus_t_co2_a_year", "building_t_co2_once", "homes_t_co2_saved_a_year")},
         "carbon_ledger_a_year": ledger,
         "car_money_kept_a_year": cars_gone * 6470,   # CEX 2025, as in infill_norfolk_stay.py
+        "who_pays": who_pays(rows, fleet),
         "timeline": {"homes": homes, "norfolk_permits_a_year": permits, "years_at_norfolks_pace": homes / permits,
                      "seven_cities_permit_a_year": money["norfolk"]["homes_the_seven_cities_permit_a_year"],
                      "service_hours_multiple": h_f10 / h_now},
@@ -229,6 +245,39 @@ def main():
         print(f"  {r['route']:>4} {r['name'][:34]:34} trips {r['weekday_trips_now']:>4} -> {r['weekday_trips_f10']:>4}  "
               f"midday gap {('-' if r['midday_gap_now_min'] is None else round(r['midday_gap_now_min'])):>4} min  "
               f"Norfolk h {r['hours_in_norfolk_now']:>8,.0f} -> {r['hours_in_norfolk_f10']:>8,.0f}  +${r['added_cost_in_norfolk'] / 1e6:5.1f}M")
+
+
+def who_pays(rows, fleet):
+    """Today's split for Norfolk, the added cost with the Tide and the ferry at their own hourly cost, the cross-city
+    share the regional fund could carry, the fleet's capital and the operators."""
+    def added(r, rate):
+        return (r["hours_in_norfolk_f10"] - r["hours_in_norfolk_now"]) * LAYOVER * rate
+    by_mode = {}
+    for r in rows:
+        m = MODE.get(r["route"], "bus")
+        by_mode[m] = by_mode.get(m, 0.0) + added(r, HRT_COST_AN_HOUR[m] if m != "bus" else COST_H)
+    cross = [r for r in rows if r["hours_a_year_f10"] and r["hours_in_norfolk_f10"] / r["hours_a_year_f10"] < 0.95]
+    cross_added = sum(added(r, HRT_COST_AN_HOUR[MODE[r["route"]]] if r["route"] in MODE else COST_H) for r in cross)
+    tot = sum(by_mode.values())
+    nb = HRT_NORFOLK["bus"]
+    extra_buses = fleet["f10"]["buses_in_service"] - fleet["now"]["buses_in_service"]
+    added_rev_h = sum((r["hours_in_norfolk_f10"] - r["hours_in_norfolk_now"]) * LAYOVER for r in rows)
+    all_bus_h = sum(HRT_ALL_BUS_HOURS.values())
+    return {
+        "hrt_fy2027_norfolk": HRT_NORFOLK,
+        "todays_bus_shares": {k: nb[k] / nb["expense"] for k in ("farebox", "federal_and_state", "local")},
+        "added_cost_by_mode": by_mode, "added_cost_modes_at_their_own_rate": tot,
+        "fares_at_todays_bus_recovery": tot * nb["farebox"] / nb["expense"],
+        "state_formula_cap_30pct_of_added": 0.30 * tot,
+        "cross_city_routes": [r["route"] for r in cross], "cross_city_added_in_norfolk": cross_added,
+        "regional_fund_fy2027": HRRTF_FY2027,
+        "fleet_capital_extra_buses_in_service": extra_buses,
+        "fleet_capital": {k: extra_buses * v for k, v in BEB_PRICE.items()},
+        "fleet_capital_federal_share_80pct": {k: 0.8 * extra_buses * v for k, v in BEB_PRICE.items()},
+        "operators": {**OPERATORS, "added_revenue_hours_in_norfolk": added_rev_h, "hrt_fy27_bus_hours_all": all_bus_h,
+                      "added_as_share_of_all_hrt_bus_hours": added_rev_h / all_bus_h,
+                      "operators_if_they_scale_with_hours": OPERATORS["needed"] * added_rev_h / all_bus_h},
+    }
 
 
 if __name__ == "__main__":

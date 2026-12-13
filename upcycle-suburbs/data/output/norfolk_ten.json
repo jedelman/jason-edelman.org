@@ -561,6 +561,86 @@
   }
  },
  "car_money_kept_a_year": 27649809.653147608,
+ "who_pays": {
+  "hrt_fy2027_norfolk": {
+   "bus": {
+    "hours": 241800,
+    "expense": 30192427,
+    "farebox": 2312441,
+    "federal_and_state": 15927806,
+    "local": 11952180
+   },
+   "light_rail": {
+    "hours": 27573,
+    "expense": 14958174,
+    "farebox": 833942,
+    "federal_and_state": 5879167,
+    "local": 8245065
+   },
+   "ferry": {
+    "hours": 3146,
+    "expense": 1294622,
+    "farebox": 152018,
+    "federal_and_state": 783585,
+    "local": 359019
+   },
+   "local_contribution": 24900842
+  },
+  "todays_bus_shares": {
+   "farebox": 0.07659009989491736,
+   "federal_and_state": 0.5275430822437692,
+   "local": 0.3958668178613134
+  },
+  "added_cost_by_mode": {
+   "bus": 110868067.67145202,
+   "rail": 8930477.90252795,
+   "ferry": 2326146.6920999982
+  },
+  "added_cost_modes_at_their_own_rate": 122124692.26607996,
+  "fares_at_todays_bus_recovery": 9353542.380295105,
+  "state_formula_cap_30pct_of_added": 36637407.67982399,
+  "cross_city_routes": [
+   "015",
+   "961",
+   "020",
+   "006",
+   "045",
+   "981",
+   "044",
+   "013",
+   "025",
+   "960",
+   "980",
+   "090",
+   "012",
+   "027",
+   "022",
+   "036",
+   "967"
+  ],
+  "cross_city_added_in_norfolk": 44205953.12784,
+  "regional_fund_fy2027": {
+   "revenue": 36600000.0,
+   "rts_operations_and_maintenance": 25630000.0
+  },
+  "fleet_capital_extra_buses_in_service": 302.67999999999995,
+  "fleet_capital": {
+   "sfmta_2025_bus_only": 434570085.87999994,
+   "hrt_cip_planning": 486122424.24242413
+  },
+  "fleet_capital_federal_share_80pct": {
+   "sfmta_2025_bus_only": 347656068.704,
+   "hrt_cip_planning": 388897939.3939393
+  },
+  "operators": {
+   "needed": 471,
+   "short": 40,
+   "added_revenue_hours_in_norfolk": 904962.8499333332,
+   "hrt_fy27_bus_hours_all": 800613,
+   "added_as_share_of_all_hrt_bus_hours": 1.1303374413522305,
+   "operators_if_they_scale_with_hours": 532.3889348769005
+  }
+ },
  "timeline": {
   "homes": 14562.085948988248,
   "norfolk_permits_a_year": 1094.5,
