@@ -459,10 +459,48 @@ def main():
         "bus_departures_an_hour_all_stops": {"today": sum(a for _, _, a, _, _ in stop_rows), "car_free": sum(b for _, _, _, b, _ in stop_rows)},
         "rules": __doc__.split("Today (residents")[1].split("Outputs:")[0].strip(),
     }
+    res["more_of_everything"] = more(res)
     json.dump(res, open(os.path.join(OUT, "ghent_aerial.json"), "w"), indent=1)
     draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_info, (x0, x1, y0, y1), code)
     print(json.dumps({k: res[k] for k in ("ground_share", "for_cars_share", "people", "cars", "lots", "shops_converted_buildings",
                                           "bus_departures_an_hour_all_stops")}, indent=1))
+
+
+def more(res):
+    """Jason, 12-13: "people think Ghent is crowded. We have to convince them we could have more of everything if we
+    have less cars". Each thing in total and a resident, today and car-free; and the lots split between courtyard homes
+    and parks (ours): with homes on a share f of the counted lots and the rest a park, the newcomers are f times the
+    sketch's and the park adds the half of each lot the building would have covered."""
+    g, f = res["ground_m2"], res["floor_m2"]
+    p0, p1 = res["people"]["today"], res["people"]["car_free"]
+    bus = res["bus_departures_an_hour_all_stops"]
+    things = {
+        "public green": (g["today"]["green_public"], g["car_free"]["green_public"]),
+        "yards and gardens": (g["today"]["green_private"], g["car_free"]["green_private"]),
+        "sidewalks, walking streets and plazas": (g["today"]["walk"], g["car_free"]["walk"]),
+        "public open space (public green and walking)": (g["today"]["green_public"] + g["today"]["walk"], g["car_free"]["green_public"] + g["car_free"]["walk"]),
+        "floor area of shops, cafes and workplaces": (f["today"]["shops"], f["car_free"]["shops"]),
+        "floor area of homes": (f["today"]["homes"], f["car_free"]["homes"] + f["car_free"]["new_homes"]),
+        "bus departures an hour at midday": (bus["today"], bus["car_free"]),
+        "ground for cars": (g["today"]["street"] + g["today"]["parking"], 0.0),
+    }
+    out = {k: {"today": a, "car_free": b, "times": (b / a if a else None), "a_resident_today": a / p0, "a_resident_car_free": b / p1,
+               "a_resident_change": ((b / p1) / (a / p0) - 1) if a else None} for k, (a, b) in things.items()}
+    walk0, walk1 = g["today"]["walk"], g["car_free"]["walk"]
+    crowd = {"residents_a_hectare_of_walking_space": {"today": p0 / walk0 * 1e4, "car_free": p1 / walk1 * 1e4},
+             "ground_for_cars_a_car_today_m2": (g["today"]["street"] + g["today"]["parking"]) / max(res["cars"]["today"], 1),
+             "walking_space_a_resident_today_m2": walk0 / p0}
+    lot, nn = res["lots"]["counted_by_the_infill_model_m2"], res["people"]["newcomers"]
+    split = {}
+    for share in (1.0, 0.75, 0.5):
+        pg = g["car_free"]["green_public"] + 0.5 * lot * (1 - share); pe = p0 + nn * share
+        split[f"homes_on_{int(share * 100)}pct_of_the_lots"] = {
+            "newcomers": nn * share, "residents": pe,
+            "public_green_a_resident": pg / pe, "public_open_space_a_resident": (pg + walk1) / pe,
+            "all_green_a_resident": (pg + g["car_free"]["green_private"]) / pe, "walking_a_resident": walk1 / pe}
+    return {"things": out, "crowding": crowd, "lots_split_between_homes_and_parks": split,
+            "today_a_resident": {"public_green": g["today"]["green_public"] / p0, "public_open_space": (g["today"]["green_public"] + walk0) / p0,
+                                 "all_green": (g["today"]["green_public"] + g["today"]["green_private"]) / p0, "walking": walk0 / p0}}
 
 
 def draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_info, ext, code):

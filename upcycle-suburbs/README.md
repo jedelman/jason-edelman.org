@@ -6224,6 +6224,39 @@ shops.
 - Today a resident of Ghent has 85 m² of home (about 915 sq ft) on average; the new homes give 40 m² (430 sq ft), the
   infill model's figure, and the average across Ghent car-free is 59 m² (635 sq ft).
 
+*More of everything, with fewer cars?* Jason, 12-13: "Keep in mind, people think Ghent is crowded. We have to convince
+them we could have more of everything if we have less cars". In total it holds: everything people share grows. A
+resident's share of some of it doesn't, because the people nearly double (`more_of_everything` in the output).
+
+| | Today | Car-free | Times | A resident, today → car-free |
+|---|---|---|---|---|
+| Public green, m² | 227,000 | 369,400 | 1.63 | 34.8 → 29.5 (−15%) |
+| Yards and gardens, m² | 396,100 | 494,100 | 1.25 | 60.7 → 39.4 (−35%) |
+| Sidewalks, walking streets and plazas, m² | 109,900 | 265,200 | 2.41 | 16.8 → 21.2 (+26%) |
+| Public open space (public green and walking), m² | 336,900 | 634,600 | 1.88 | 51.6 → 50.6 (−2%) |
+| Floor area of shops, cafes and workplaces, m² | 36,100 | 96,100 | 2.66 | 5.5 → 7.7 (+38%) |
+| Floor area of homes, m² | 555,000 | 735,400 | 1.33 | 85.1 → 58.7 (−31%) |
+| Bus departures an hour at midday | 51 | 260 | 5.1 | |
+| Street and parking, m² | 490,400 | 0 | | 75.2 → 0 |
+
+- **The crowding is cars.** Today the street and parking take 124 m² for each of Ghent's 3,952 cars, while a resident
+  has 16.8 m² of sidewalk and other walking space. Car-free there are 473 residents a hectare of walking space, against
+  594 today: the sidewalks are a fifth less crowded with nearly twice the people.
+- **What falls a resident is what the newcomers bring:** smaller homes (40 m² each, the infill model's figure) and their
+  share of the green. The homes already there lose only the ground floors the proposal turns to shops (60,000 m²).
+- **Homes or parks on the lots (ours).** The 28 acres of lots can carry courtyard homes or parks. With homes on three
+  quarters and parks on the rest, 4,508 people come instead of 6,010; public green a resident stays at today's 34.8 m²,
+  public open space rises 14% and walking space 43%. Yards and home floor a resident still fall.
+
+| Homes on | Newcomers | Public green a resident, m² | Public open space a resident | All green a resident | Walking a resident |
+|---|---|---|---|---|---|
+| Today | | 34.8 | 51.6 | 95.5 | 16.8 |
+| All the lots | 6,010 | 29.5 | 50.6 | 68.9 | 21.2 |
+| Three quarters | 4,508 | 34.8 | 58.8 | 79.6 | 24.0 |
+| Half | 3,005 | 41.7 | 69.6 | 93.6 | 27.8 |
+
+A lot left as park adds the half its building would have covered; the courtyard half is public green either way.
+
 Limits. A building's use is its parcel's class on the assessor's roll; condominiums and mixed buildings take one use.
 The roll's area is finished space: unfinished floors and garages aren't in it, and structured parking isn't separated
 from the hospital's and other buildings' area, so floor space for cars is undercounted today.
