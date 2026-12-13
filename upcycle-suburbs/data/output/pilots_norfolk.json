@@ -1,0 +1,3002 @@
+{
+ "what": "Neighbourhood pilots: the car-free test by civic league, at four steps (today's buses; every route every 10 minutes; plus the shops today's density keeps, a library branch and pocket parks; plus infill). Not a forecast.",
+ "floors": 5,
+ "pilots": {
+  "Ghent": {
+   "leagues": [
+    "Ghent Neighborhood League",
+    "Ghent Square Community Association"
+   ],
+   "residents_off_the_base": 7384,
+   "residents_timed": 7384,
+   "pass_today": 1.0,
+   "pass_buses": 1.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 31.6,
+   "room_on_lots_people": 6800,
+   "scenario_newcomers": 6800,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 2994,
+    "share_with_no_car": 0.154,
+    "cars_a_household": 1.32,
+    "share_renting": 0.694
+   }
+  },
+  "West Ghent": {
+   "leagues": [
+    "West Ghent"
+   ],
+   "residents_off_the_base": 3782,
+   "residents_timed": 3782,
+   "pass_today": 1.0,
+   "pass_buses": 1.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 4.9,
+   "room_on_lots_people": 1060,
+   "scenario_newcomers": 898,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 1010,
+    "share_with_no_car": 0.0,
+    "cars_a_household": 1.77,
+    "share_renting": 0.436
+   }
+  },
+  "Downtown": {
+   "leagues": [
+    "Downtown Norfolk Civic League",
+    "Freemason Street Area Association"
+   ],
+   "residents_off_the_base": 5355,
+   "residents_timed": 5355,
+   "pass_today": 0.288,
+   "pass_buses": 0.405,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 3124,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 64
+   },
+   "lots_acres": 40.8,
+   "room_on_lots_people": 8774,
+   "scenario_newcomers": 8774,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 2449,
+    "share_with_no_car": 0.12,
+    "cars_a_household": 1.19,
+    "share_renting": 0.751
+   }
+  }
+ },
+ "leagues": {
+  "Ghent Neighborhood League": {
+   "residents_off_the_base": 5766,
+   "residents_timed": 5766,
+   "pass_today": 1.0,
+   "pass_buses": 1.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 25.5,
+   "room_on_lots_people": 5481,
+   "scenario_newcomers": 5481,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 2415,
+    "share_with_no_car": 0.181,
+    "cars_a_household": 1.24,
+    "share_renting": 0.74
+   }
+  },
+  "Fairmount Park": {
+   "residents_off_the_base": 5517,
+   "residents_timed": 5517,
+   "pass_today": 0.313,
+   "pass_buses": 0.575,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 193,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 2154
+   },
+   "lots_acres": 21.2,
+   "room_on_lots_people": 4547,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 2307,
+    "share_with_no_car": 0.139,
+    "cars_a_household": 1.53,
+    "share_renting": 0.404
+   }
+  },
+  "Park Place": {
+   "residents_off_the_base": 4755,
+   "residents_timed": 4755,
+   "pass_today": 0.792,
+   "pass_buses": 0.979,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 71,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 28
+   },
+   "lots_acres": 16.6,
+   "room_on_lots_people": 3576,
+   "scenario_newcomers": 71,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 1621,
+    "share_with_no_car": 0.121,
+    "cars_a_household": 1.43,
+    "share_renting": 0.577
+   }
+  },
+  "Crossroads": {
+   "residents_off_the_base": 3931,
+   "residents_timed": 3931,
+   "pass_today": 0.0,
+   "pass_buses": 0.371,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 573,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1912
+   },
+   "lots_acres": 37.8,
+   "room_on_lots_people": 8132,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 1648,
+    "share_with_no_car": 0.045,
+    "cars_a_household": 1.9,
+    "share_renting": 0.334
+   }
+  },
+  "West Ghent": {
+   "residents_off_the_base": 3782,
+   "residents_timed": 3782,
+   "pass_today": 1.0,
+   "pass_buses": 1.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 4.9,
+   "room_on_lots_people": 1060,
+   "scenario_newcomers": 898,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 1010,
+    "share_with_no_car": 0.0,
+    "cars_a_household": 1.77,
+    "share_renting": 0.436
+   }
+  },
+  "Downtown Norfolk Civic League": {
+   "residents_off_the_base": 3744,
+   "residents_timed": 3744,
+   "pass_today": 0.36,
+   "pass_buses": 0.527,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 1707,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 64
+   },
+   "lots_acres": 38.7,
+   "room_on_lots_people": 8320,
+   "scenario_newcomers": 8320,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 2067,
+    "share_with_no_car": 0.137,
+    "cars_a_household": 1.12,
+    "share_renting": 0.787
+   }
+  },
+  "Ballentine Place": {
+   "residents_off_the_base": 2773,
+   "residents_timed": 2773,
+   "pass_today": 0.071,
+   "pass_buses": 0.252,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 115,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1959
+   },
+   "lots_acres": 16.6,
+   "room_on_lots_people": 3571,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 1126,
+    "share_with_no_car": 0.065,
+    "cars_a_household": 1.79,
+    "share_renting": 0.455
+   }
+  },
+  "Broad Creek": {
+   "residents_off_the_base": 2547,
+   "residents_timed": 2547,
+   "pass_today": 0.0,
+   "pass_buses": 0.247,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 1900,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 18
+   },
+   "lots_acres": 11.3,
+   "room_on_lots_people": 2434,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 705,
+    "share_with_no_car": 0.121,
+    "cars_a_household": 1.5,
+    "share_renting": 0.372
+   }
+  },
+  "Olde Huntersville": {
+   "residents_off_the_base": 2240,
+   "residents_timed": 2240,
+   "pass_today": 0.0,
+   "pass_buses": 0.734,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 567,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 29
+   },
+   "lots_acres": 8.4,
+   "room_on_lots_people": 1808,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 633,
+    "share_with_no_car": 0.173,
+    "cars_a_household": 1.16,
+    "share_renting": 0.691
+   }
+  },
+  "Norview": {
+   "residents_off_the_base": 2057,
+   "residents_timed": 2057,
+   "pass_today": 0.02,
+   "pass_buses": 0.589,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 846
+   },
+   "lots_acres": 5.9,
+   "room_on_lots_people": 1264,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 789,
+    "share_with_no_car": 0.118,
+    "cars_a_household": 1.72,
+    "share_renting": 0.348
+   }
+  },
+  "Highland Park": {
+   "residents_off_the_base": 2034,
+   "residents_timed": 2034,
+   "pass_today": 0.313,
+   "pass_buses": 0.551,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 574,
+    "pharmacy": 574,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 907
+   },
+   "lots_acres": 6.6,
+   "room_on_lots_people": 1415,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 593,
+    "share_with_no_car": 0.122,
+    "cars_a_household": 1.91,
+    "share_renting": 0.659
+   }
+  },
+  "Lindenwood and Barraud Park and Cottage Heights": {
+   "residents_off_the_base": 1906,
+   "residents_timed": 1906,
+   "pass_today": 0.0,
+   "pass_buses": 0.802,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 253,
+    "pharmacy": 375,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 2
+   },
+   "lots_acres": 5.7,
+   "room_on_lots_people": 1225,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 575,
+    "share_with_no_car": 0.248,
+    "cars_a_household": 1.33,
+    "share_renting": 0.463
+   }
+  },
+  "Attucks and Barberton and Church": {
+   "residents_off_the_base": 1763,
+   "residents_timed": 1763,
+   "pass_today": 0.0,
+   "pass_buses": 0.331,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 25,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1160
+   },
+   "lots_acres": 12.2,
+   "room_on_lots_people": 2625,
+   "scenario_newcomers": 900,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 539,
+    "share_with_no_car": 0.582,
+    "cars_a_household": 0.54,
+    "share_renting": 0.952
+   }
+  },
+  "Ghent Square Community Association": {
+   "residents_off_the_base": 1618,
+   "residents_timed": 1618,
+   "pass_today": 1.0,
+   "pass_buses": 1.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 6.1,
+   "room_on_lots_people": 1319,
+   "scenario_newcomers": 1319,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 579,
+    "share_with_no_car": 0.041,
+    "cars_a_household": 1.67,
+    "share_renting": 0.501
+   }
+  },
+  "Freemason Street Area Association": {
+   "residents_off_the_base": 1611,
+   "residents_timed": 1611,
+   "pass_today": 0.12,
+   "pass_buses": 0.12,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 1417,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 2.1,
+   "room_on_lots_people": 454,
+   "scenario_newcomers": 454,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 382,
+    "share_with_no_car": 0.028,
+    "cars_a_household": 1.53,
+    "share_renting": 0.551
+   }
+  },
+  "Shadywood East": {
+   "residents_off_the_base": 1512,
+   "residents_timed": 1512,
+   "pass_today": 0.012,
+   "pass_buses": 0.013,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1492
+   },
+   "lots_acres": 24.4,
+   "room_on_lots_people": 5242,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 716,
+    "share_with_no_car": 0.057,
+    "cars_a_household": 1.52,
+    "share_renting": 0.899
+   }
+  },
+  "Chesapeake Gardens and Mamie Homes": {
+   "residents_off_the_base": 1498,
+   "residents_timed": 1498,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 193,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1498
+   },
+   "lots_acres": 10.5,
+   "room_on_lots_people": 2247,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 574,
+    "share_with_no_car": 0.337,
+    "cars_a_household": 1.02,
+    "share_renting": 0.496
+   }
+  },
+  "Sherwood Forest": {
+   "residents_off_the_base": 1396,
+   "residents_timed": 1396,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1396
+   },
+   "lots_acres": 1.7,
+   "room_on_lots_people": 360,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 459,
+    "share_with_no_car": 0.061,
+    "cars_a_household": 1.78,
+    "share_renting": 0.322
+   }
+  },
+  "Monticello Village": {
+   "residents_off_the_base": 1393,
+   "residents_timed": 1393,
+   "pass_today": 0.0,
+   "pass_buses": 0.996,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 6
+   },
+   "lots_acres": 1.6,
+   "room_on_lots_people": 352,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 467,
+    "share_with_no_car": 0.025,
+    "cars_a_household": 1.79,
+    "share_renting": 0.475
+   }
+  },
+  "Spartan Village": {
+   "residents_off_the_base": 1310,
+   "residents_timed": 1310,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 1310,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 3.9,
+   "room_on_lots_people": 846,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 167,
+    "share_with_no_car": 0.335,
+    "cars_a_household": 1.01,
+    "share_renting": 0.627
+   }
+  },
+  "Diggs Town": {
+   "residents_off_the_base": 1150,
+   "residents_timed": 1150,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 1131,
+    "pharmacy": 985,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 748
+   },
+   "lots_acres": 13.1,
+   "room_on_lots_people": 2808,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 299,
+    "share_with_no_car": 0.741,
+    "cars_a_household": 0.26,
+    "share_renting": 0.999
+   }
+  },
+  "Titustown": {
+   "residents_off_the_base": 1099,
+   "residents_timed": 1099,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 141,
+    "pharmacy": 1099,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 441
+   },
+   "lots_acres": 8.1,
+   "room_on_lots_people": 1735,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 686,
+    "share_with_no_car": 0.195,
+    "cars_a_household": 1.5,
+    "share_renting": 0.593
+   }
+  },
+  "Kensington and Old Dominion": {
+   "residents_off_the_base": 1083,
+   "residents_timed": 1083,
+   "pass_today": 1.0,
+   "pass_buses": 1.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 3.5,
+   "room_on_lots_people": 755,
+   "scenario_newcomers": 32,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 463,
+    "share_with_no_car": 0.147,
+    "cars_a_household": 1.4,
+    "share_renting": 0.743
+   }
+  },
+  "Coronado and Inglenook": {
+   "residents_off_the_base": 964,
+   "residents_timed": 964,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 98,
+    "pharmacy": 373,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 964
+   },
+   "lots_acres": 6.2,
+   "room_on_lots_people": 1328,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 305,
+    "share_with_no_car": 0.016,
+    "cars_a_household": 1.79,
+    "share_renting": 0.162
+   }
+  },
+  "Pinewell": {
+   "residents_off_the_base": 912,
+   "residents_timed": 912,
+   "pass_today": 0.0,
+   "pass_buses": 1.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 5.7,
+   "room_on_lots_people": 1231,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 277,
+    "share_with_no_car": 0.117,
+    "cars_a_household": 1.41,
+    "share_renting": 0.446
+   }
+  },
+  "Azalea Acres and Azalea Lakes": {
+   "residents_off_the_base": 895,
+   "residents_timed": 895,
+   "pass_today": 0.655,
+   "pass_buses": 0.915,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 15,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 61
+   },
+   "lots_acres": 25.1,
+   "room_on_lots_people": 5407,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 313,
+    "share_with_no_car": 0.033,
+    "cars_a_household": 2.3,
+    "share_renting": 0.094
+   }
+  },
+  "Tidewater Gardens": {
+   "residents_off_the_base": 871,
+   "residents_timed": 871,
+   "pass_today": 0.0,
+   "pass_buses": 0.026,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 716,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 258
+   },
+   "lots_acres": 16.6,
+   "room_on_lots_people": 3561,
+   "scenario_newcomers": 3561,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 81,
+    "share_with_no_car": 0.62,
+    "cars_a_household": 0.42,
+    "share_renting": 1.0
+   }
+  },
+  "Wellington Oaks": {
+   "residents_off_the_base": 861,
+   "residents_timed": 861,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 861
+   },
+   "lots_acres": 0.4,
+   "room_on_lots_people": 86,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 148,
+    "share_with_no_car": 0.326,
+    "cars_a_household": 1.06,
+    "share_renting": 0.56
+   }
+  },
+  "Brambleton": {
+   "residents_off_the_base": 825,
+   "residents_timed": 825,
+   "pass_today": 0.0,
+   "pass_buses": 0.009,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 77,
+    "pharmacy": 746,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 156
+   },
+   "lots_acres": 10.3,
+   "room_on_lots_people": 2219,
+   "scenario_newcomers": 344,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 294,
+    "share_with_no_car": 0.281,
+    "cars_a_household": 1.18,
+    "share_renting": 0.591
+   }
+  },
+  "Campostella Heights": {
+   "residents_off_the_base": 784,
+   "residents_timed": 784,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 769,
+    "pharmacy": 769,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 784
+   },
+   "lots_acres": 12.9,
+   "room_on_lots_people": 2783,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 123,
+    "share_with_no_car": 0.061,
+    "cars_a_household": 1.5,
+    "share_renting": 0.124
+   }
+  },
+  "Calvert Square": {
+   "residents_off_the_base": 682,
+   "residents_timed": 682,
+   "pass_today": 0.0,
+   "pass_buses": 0.008,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 676
+   },
+   "lots_acres": 0.4,
+   "room_on_lots_people": 85,
+   "scenario_newcomers": 85,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 178,
+    "share_with_no_car": 0.63,
+    "cars_a_household": 0.5,
+    "share_renting": 1.0
+   }
+  },
+  "St Andrews Place": {
+   "residents_off_the_base": 655,
+   "residents_timed": 655,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 655
+   },
+   "lots_acres": 4.4,
+   "room_on_lots_people": 935,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 167,
+    "share_with_no_car": 0.139,
+    "cars_a_household": 1.4,
+    "share_renting": 0.801
+   }
+  },
+  "Bruces Park": {
+   "residents_off_the_base": 616,
+   "residents_timed": 616,
+   "pass_today": 0.0,
+   "pass_buses": 0.102,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 553,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 10.9,
+   "room_on_lots_people": 2353,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 466,
+    "share_with_no_car": 0.284,
+    "cars_a_household": 1.11,
+    "share_renting": 0.788
+   }
+  },
+  "Cottage Road Park": {
+   "residents_off_the_base": 594,
+   "residents_timed": 594,
+   "pass_today": 0.0,
+   "pass_buses": 0.454,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 325
+   },
+   "lots_acres": 1.5,
+   "room_on_lots_people": 325,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 193,
+    "share_with_no_car": 0.438,
+    "cars_a_household": 0.93,
+    "share_renting": 0.475
+   }
+  },
+  "Greenhill Farms": {
+   "residents_off_the_base": 531,
+   "residents_timed": 531,
+   "pass_today": 0.111,
+   "pass_buses": 0.111,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 133,
+    "pharmacy": 65,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 472
+   },
+   "lots_acres": 0.9,
+   "room_on_lots_people": 194,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 260,
+    "share_with_no_car": 0.003,
+    "cars_a_household": 2.14,
+    "share_renting": 0.072
+   }
+  },
+  "Villa Heights": {
+   "residents_off_the_base": 484,
+   "residents_timed": 484,
+   "pass_today": 0.126,
+   "pass_buses": 0.99,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 5
+   },
+   "lots_acres": 6.1,
+   "room_on_lots_people": 1310,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 93,
+    "share_with_no_car": 0.13,
+    "cars_a_household": 1.33,
+    "share_renting": 0.633
+   }
+  },
+  "Meadowbrook Woods": {
+   "residents_off_the_base": 480,
+   "residents_timed": 480,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 480
+   },
+   "lots_acres": 0.4,
+   "room_on_lots_people": 94,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 250,
+    "share_with_no_car": 0.252,
+    "cars_a_household": 1.23,
+    "share_renting": 0.678
+   }
+  },
+  "Riverfront": {
+   "residents_off_the_base": 474,
+   "residents_timed": 474,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 115,
+    "pharmacy": 474,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 315
+   },
+   "lots_acres": 0.2,
+   "room_on_lots_people": 53,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 148,
+    "share_with_no_car": 0.014,
+    "cars_a_household": 1.82,
+    "share_renting": 0.225
+   }
+  },
+  "Middle Towne Arch": {
+   "residents_off_the_base": 462,
+   "residents_timed": 462,
+   "pass_today": 0.0,
+   "pass_buses": 0.095,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 222,
+    "pharmacy": 245,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 0
+   },
+   "lots_acres": 6.9,
+   "room_on_lots_people": 1479,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 178,
+    "share_with_no_car": 0.16,
+    "cars_a_household": 1.93,
+    "share_renting": 0.234
+   }
+  },
+  "Bromley": {
+   "residents_off_the_base": 452,
+   "residents_timed": 452,
+   "pass_today": 0.0,
+   "pass_buses": 0.037,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 169,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 417
+   },
+   "lots_acres": 18.0,
+   "room_on_lots_people": 3860,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 210,
+    "share_with_no_car": 0.02,
+    "cars_a_household": 1.98,
+    "share_renting": 0.272
+   }
+  },
+  "East Fairmount": {
+   "residents_off_the_base": 406,
+   "residents_timed": 406,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 406
+   },
+   "lots_acres": 0.8,
+   "room_on_lots_people": 180,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 108,
+    "share_with_no_car": 0.001,
+    "cars_a_household": 2.26,
+    "share_renting": 0.229
+   }
+  },
+  "Stonebridge Crossing": {
+   "residents_off_the_base": 315,
+   "residents_timed": 315,
+   "pass_today": 0.0,
+   "pass_buses": 0.413,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 185,
+    "pharmacy": 153,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 57
+   },
+   "lots_acres": 4.2,
+   "room_on_lots_people": 899,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 193,
+    "share_with_no_car": 0.159,
+    "cars_a_household": 1.93,
+    "share_renting": 0.237
+   }
+  },
+  "Braywood Manor": {
+   "residents_off_the_base": 206,
+   "residents_timed": 206,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 1.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 206
+   },
+   "lots_acres": 1.3,
+   "room_on_lots_people": 278,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 44,
+    "share_with_no_car": 0.252,
+    "cars_a_household": 1.23,
+    "share_renting": 0.678
+   }
+  },
+  "Northside": {
+   "residents_off_the_base": 8437,
+   "residents_timed": 8437,
+   "pass_today": 0.0,
+   "pass_buses": 0.325,
+   "pass_nobody_moves": 0.999,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 914,
+    "pharmacy": 31,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 5282
+   },
+   "lots_acres": 30.0,
+   "room_on_lots_people": 6451,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 3382,
+    "share_with_no_car": 0.04,
+    "cars_a_household": 1.84,
+    "share_renting": 0.383
+   }
+  },
+  "(no civic league)": {
+   "residents_off_the_base": 2123,
+   "residents_timed": 2123,
+   "pass_today": 0.234,
+   "pass_buses": 0.538,
+   "pass_nobody_moves": 0.999,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 214,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 766
+   },
+   "lots_acres": 72.9,
+   "room_on_lots_people": 15664,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 947,
+    "share_with_no_car": 0.282,
+    "cars_a_household": 1.15,
+    "share_renting": 0.652
+   }
+  },
+  "Norvella Heights": {
+   "residents_off_the_base": 740,
+   "residents_timed": 740,
+   "pass_today": 0.0,
+   "pass_buses": 0.01,
+   "pass_nobody_moves": 0.999,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 733
+   },
+   "lots_acres": 14.5,
+   "room_on_lots_people": 3128,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 214,
+    "share_with_no_car": 0.118,
+    "cars_a_household": 2.27,
+    "share_renting": 0.249
+   }
+  },
+  "Lake Taylor": {
+   "residents_off_the_base": 1469,
+   "residents_timed": 1469,
+   "pass_today": 0.121,
+   "pass_buses": 0.121,
+   "pass_nobody_moves": 0.998,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1291
+   },
+   "lots_acres": 44.3,
+   "room_on_lots_people": 9528,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 537,
+    "share_with_no_car": 0.072,
+    "cars_a_household": 1.76,
+    "share_renting": 0.559
+   }
+  },
+  "Newtown South": {
+   "residents_off_the_base": 723,
+   "residents_timed": 723,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.998,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 723
+   },
+   "lots_acres": 11.6,
+   "room_on_lots_people": 2488,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 74,
+    "share_with_no_car": 0.038,
+    "cars_a_household": 1.77,
+    "share_renting": 0.283
+   }
+  },
+  "Oak Leaf Forest": {
+   "residents_off_the_base": 661,
+   "residents_timed": 661,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.998,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 661,
+    "pharmacy": 661,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 661
+   },
+   "lots_acres": 2.0,
+   "room_on_lots_people": 426,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 63,
+    "share_with_no_car": 0.305,
+    "cars_a_household": 0.81,
+    "share_renting": 0.955
+   }
+  },
+  "ODU Village": {
+   "residents_off_the_base": 1534,
+   "residents_timed": 1534,
+   "pass_today": 0.469,
+   "pass_buses": 0.737,
+   "pass_nobody_moves": 0.996,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 403
+   },
+   "lots_acres": 13.8,
+   "room_on_lots_people": 2965,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 301,
+    "share_with_no_car": 0.145,
+    "cars_a_household": 1.56,
+    "share_renting": 0.955
+   }
+  },
+  "Brandon Place": {
+   "residents_off_the_base": 1279,
+   "residents_timed": 1279,
+   "pass_today": 0.269,
+   "pass_buses": 0.678,
+   "pass_nobody_moves": 0.996,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 412
+   },
+   "lots_acres": 3.3,
+   "room_on_lots_people": 709,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 386,
+    "share_with_no_car": 0.07,
+    "cars_a_household": 2.26,
+    "share_renting": 0.23
+   }
+  },
+  "Oakwood": {
+   "residents_off_the_base": 912,
+   "residents_timed": 912,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.996,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 912
+   },
+   "lots_acres": 21.3,
+   "room_on_lots_people": 4583,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 335,
+    "share_with_no_car": 0.002,
+    "cars_a_household": 1.65,
+    "share_renting": 0.239
+   }
+  },
+  "Lamberts Point": {
+   "residents_off_the_base": 3462,
+   "residents_timed": 3462,
+   "pass_today": 0.587,
+   "pass_buses": 0.895,
+   "pass_nobody_moves": 0.995,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 347,
+    "pharmacy": 347,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 18
+   },
+   "lots_acres": 48.9,
+   "room_on_lots_people": 10507,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 597,
+    "share_with_no_car": 0.175,
+    "cars_a_household": 1.93,
+    "share_renting": 0.734
+   }
+  },
+  "Fox Hall": {
+   "residents_off_the_base": 2816,
+   "residents_timed": 2816,
+   "pass_today": 0.327,
+   "pass_buses": 0.438,
+   "pass_nobody_moves": 0.995,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1584
+   },
+   "lots_acres": 65.9,
+   "room_on_lots_people": 14161,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 992,
+    "share_with_no_car": 0.082,
+    "cars_a_household": 1.85,
+    "share_renting": 0.349
+   }
+  },
+  "River Oaks": {
+   "residents_off_the_base": 990,
+   "residents_timed": 990,
+   "pass_today": 0.945,
+   "pass_buses": 0.945,
+   "pass_nobody_moves": 0.995,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 54
+   },
+   "lots_acres": 2.9,
+   "room_on_lots_people": 632,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 267,
+    "share_with_no_car": 0.027,
+    "cars_a_household": 1.99,
+    "share_renting": 0.324
+   }
+  },
+  "Young Terrace": {
+   "residents_off_the_base": 1585,
+   "residents_timed": 1585,
+   "pass_today": 0.002,
+   "pass_buses": 0.208,
+   "pass_nobody_moves": 0.994,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1256
+   },
+   "lots_acres": 4.0,
+   "room_on_lots_people": 851,
+   "scenario_newcomers": 851,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 445,
+    "share_with_no_car": 0.481,
+    "cars_a_household": 0.74,
+    "share_renting": 0.939
+   }
+  },
+  "Colonial Place and Riverview": {
+   "residents_off_the_base": 4279,
+   "residents_timed": 4279,
+   "pass_today": 0.07,
+   "pass_buses": 0.64,
+   "pass_nobody_moves": 0.992,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 15,
+    "pharmacy": 1221,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 333
+   },
+   "lots_acres": 9.7,
+   "room_on_lots_people": 2095,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 2089,
+    "share_with_no_car": 0.04,
+    "cars_a_household": 1.73,
+    "share_renting": 0.44
+   }
+  },
+  "Lafayette and Winona": {
+   "residents_off_the_base": 2170,
+   "residents_timed": 2170,
+   "pass_today": 0.234,
+   "pass_buses": 0.52,
+   "pass_nobody_moves": 0.991,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1042
+   },
+   "lots_acres": 8.1,
+   "room_on_lots_people": 1747,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 835,
+    "share_with_no_car": 0.023,
+    "cars_a_household": 1.77,
+    "share_renting": 0.333
+   }
+  },
+  "Campostella": {
+   "residents_off_the_base": 1389,
+   "residents_timed": 1389,
+   "pass_today": 0.0,
+   "pass_buses": 0.016,
+   "pass_nobody_moves": 0.986,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 891,
+    "pharmacy": 1205,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 953
+   },
+   "lots_acres": 9.0,
+   "room_on_lots_people": 1926,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 880,
+    "share_with_no_car": 0.334,
+    "cars_a_household": 0.99,
+    "share_renting": 0.695
+   }
+  },
+  "Oakmont North": {
+   "residents_off_the_base": 988,
+   "residents_timed": 988,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.986,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 988
+   },
+   "lots_acres": 7.0,
+   "room_on_lots_people": 1502,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 346,
+    "share_with_no_car": 0.415,
+    "cars_a_household": 1.1,
+    "share_renting": 0.793
+   }
+  },
+  "Camellia Gardens": {
+   "residents_off_the_base": 523,
+   "residents_timed": 523,
+   "pass_today": 0.0,
+   "pass_buses": 0.253,
+   "pass_nobody_moves": 0.981,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 10,
+    "pharmacy": 247,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 10,
+    "park": 144
+   },
+   "lots_acres": 2.4,
+   "room_on_lots_people": 512,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 247,
+   "cars_today": {
+    "households": 166,
+    "share_with_no_car": 0.003,
+    "cars_a_household": 1.74,
+    "share_renting": 0.639
+   }
+  },
+  "Sewells Gardens": {
+   "residents_off_the_base": 1340,
+   "residents_timed": 1340,
+   "pass_today": 0.0,
+   "pass_buses": 0.152,
+   "pass_nobody_moves": 0.98,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 372,
+    "pharmacy": 188,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 1136
+   },
+   "lots_acres": 3.5,
+   "room_on_lots_people": 754,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 392,
+    "share_with_no_car": 0.02,
+    "cars_a_household": 2.07,
+    "share_renting": 0.105
+   }
+  },
+  "Wards Corner": {
+   "residents_off_the_base": 3705,
+   "residents_timed": 3705,
+   "pass_today": 0.0,
+   "pass_buses": 0.19,
+   "pass_nobody_moves": 0.978,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 80,
+    "pharmacy": 2975,
+    "clinic": 0,
+    "library": 62,
+    "worship": 0,
+    "travel": 0,
+    "work": 80,
+    "park": 715
+   },
+   "lots_acres": 20.6,
+   "room_on_lots_people": 4433,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 80,
+   "cars_today": {
+    "households": 1936,
+    "share_with_no_car": 0.149,
+    "cars_a_household": 1.33,
+    "share_renting": 0.682
+   }
+  },
+  "Oakdale Farms and Denby Park": {
+   "residents_off_the_base": 2651,
+   "residents_timed": 2651,
+   "pass_today": 0.0,
+   "pass_buses": 0.829,
+   "pass_nobody_moves": 0.977,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 6,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 61,
+    "park": 392
+   },
+   "lots_acres": 29.3,
+   "room_on_lots_people": 6309,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 61,
+   "cars_today": {
+    "households": 589,
+    "share_with_no_car": 0.157,
+    "cars_a_household": 1.61,
+    "share_renting": 0.437
+   }
+  },
+  "Lafayette Shores Homeowners Association": {
+   "residents_off_the_base": 446,
+   "residents_timed": 446,
+   "pass_today": 0.853,
+   "pass_buses": 0.886,
+   "pass_nobody_moves": 0.976,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 1,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 50
+   },
+   "lots_acres": 1.5,
+   "room_on_lots_people": 322,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 137,
+    "share_with_no_car": 0.089,
+    "cars_a_household": 1.79,
+    "share_renting": 0.318
+   }
+  },
+  "Crown Point": {
+   "residents_off_the_base": 2218,
+   "residents_timed": 2218,
+   "pass_today": 0.801,
+   "pass_buses": 0.801,
+   "pass_nobody_moves": 0.975,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 53,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 389
+   },
+   "lots_acres": 12.8,
+   "room_on_lots_people": 2753,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 53,
+   "cars_today": {
+    "households": 350,
+    "share_with_no_car": 0.02,
+    "cars_a_household": 1.6,
+    "share_renting": 0.991
+   }
+  },
+  "Larchmont and Edgewater": {
+   "residents_off_the_base": 6963,
+   "residents_timed": 6962,
+   "pass_today": 0.0,
+   "pass_buses": 0.611,
+   "pass_nobody_moves": 0.965,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 2560,
+    "pharmacy": 2560,
+    "clinic": 2,
+    "library": 0,
+    "worship": 0,
+    "travel": 27,
+    "work": 27,
+    "park": 837
+   },
+   "lots_acres": 17.2,
+   "room_on_lots_people": 3704,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 235,
+   "cars_today": {
+    "households": 1751,
+    "share_with_no_car": 0.055,
+    "cars_a_household": 1.88,
+    "share_renting": 0.289
+   }
+  },
+  "Chesterfield Heights": {
+   "residents_off_the_base": 1047,
+   "residents_timed": 1047,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.961,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 1047,
+    "pharmacy": 1047,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 179
+   },
+   "lots_acres": 7.0,
+   "room_on_lots_people": 1509,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 41,
+   "cars_today": {
+    "households": 663,
+    "share_with_no_car": 0.106,
+    "cars_a_household": 1.55,
+    "share_renting": 0.651
+   }
+  },
+  "Lake Whitehurst West": {
+   "residents_off_the_base": 4839,
+   "residents_timed": 4839,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.957,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 2,
+    "pharmacy": 715,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 210,
+    "park": 4838
+   },
+   "lots_acres": 119.6,
+   "room_on_lots_people": 25720,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 210,
+   "cars_today": {
+    "households": 2031,
+    "share_with_no_car": 0.031,
+    "cars_a_household": 1.85,
+    "share_renting": 0.522
+   }
+  },
+  "Camellia Shores and Camellia Acres": {
+   "residents_off_the_base": 1338,
+   "residents_timed": 1338,
+   "pass_today": 0.0,
+   "pass_buses": 0.136,
+   "pass_nobody_moves": 0.955,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 24,
+    "pharmacy": 235,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 60,
+    "park": 1156
+   },
+   "lots_acres": 22.0,
+   "room_on_lots_people": 4728,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 235,
+   "cars_today": {
+    "households": 515,
+    "share_with_no_car": 0.02,
+    "cars_a_household": 1.83,
+    "share_renting": 0.481
+   }
+  },
+  "Suburban Acres": {
+   "residents_off_the_base": 2538,
+   "residents_timed": 2538,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.943,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 66,
+    "pharmacy": 2530,
+    "clinic": 92,
+    "library": 79,
+    "worship": 0,
+    "travel": 92,
+    "work": 92,
+    "park": 1246
+   },
+   "lots_acres": 19.5,
+   "room_on_lots_people": 4200,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 145,
+   "cars_today": {
+    "households": 1195,
+    "share_with_no_car": 0.238,
+    "cars_a_household": 1.44,
+    "share_renting": 0.66
+   }
+  },
+  "Bel-Aire": {
+   "residents_off_the_base": 663,
+   "residents_timed": 663,
+   "pass_today": 0.0,
+   "pass_buses": 0.41,
+   "pass_nobody_moves": 0.939,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 40,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 40,
+    "park": 351
+   },
+   "lots_acres": 6.1,
+   "room_on_lots_people": 1318,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 40,
+   "cars_today": {
+    "households": 155,
+    "share_with_no_car": 0.0,
+    "cars_a_household": 2.04,
+    "share_renting": 0.538
+   }
+  },
+  "Grandy Village Advisory Council": {
+   "residents_off_the_base": 714,
+   "residents_timed": 714,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.933,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 714,
+    "pharmacy": 714,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 361
+   },
+   "lots_acres": 5.2,
+   "room_on_lots_people": 1127,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 48,
+   "cars_today": {
+    "households": 159,
+    "share_with_no_car": 0.242,
+    "cars_a_household": 0.85,
+    "share_renting": 0.953
+   }
+  },
+  "Talbot Park": {
+   "residents_off_the_base": 678,
+   "residents_timed": 678,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.93,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 214,
+    "pharmacy": 678,
+    "clinic": 1,
+    "library": 14,
+    "worship": 0,
+    "travel": 1,
+    "work": 16,
+    "park": 382
+   },
+   "lots_acres": 5.3,
+   "room_on_lots_people": 1150,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 75,
+   "cars_today": {
+    "households": 487,
+    "share_with_no_car": 0.076,
+    "cars_a_household": 1.33,
+    "share_renting": 0.704
+   }
+  },
+  "Greenwood and Elmhurst and Norview Heights": {
+   "residents_off_the_base": 4087,
+   "residents_timed": 4087,
+   "pass_today": 0.0,
+   "pass_buses": 0.137,
+   "pass_nobody_moves": 0.91,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 362,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 3528
+   },
+   "lots_acres": 40.5,
+   "room_on_lots_people": 8708,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 362,
+   "cars_today": {
+    "households": 1592,
+    "share_with_no_car": 0.046,
+    "cars_a_household": 2.0,
+    "share_renting": 0.438
+   }
+  },
+  "Estabrook and Coleman Place": {
+   "residents_off_the_base": 6809,
+   "residents_timed": 6809,
+   "pass_today": 0.0,
+   "pass_buses": 0.001,
+   "pass_nobody_moves": 0.854,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 472,
+    "pharmacy": 1051,
+    "clinic": 0,
+    "library": 995,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 6801
+   },
+   "lots_acres": 13.9,
+   "room_on_lots_people": 2996,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 995,
+   "cars_today": {
+    "households": 2365,
+    "share_with_no_car": 0.063,
+    "cars_a_household": 1.84,
+    "share_renting": 0.335
+   }
+  },
+  "Woodbine": {
+   "residents_off_the_base": 273,
+   "residents_timed": 273,
+   "pass_today": 0.0,
+   "pass_buses": 0.07,
+   "pass_nobody_moves": 0.853,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 40,
+    "pharmacy": 2,
+    "clinic": 0,
+    "library": 2,
+    "worship": 0,
+    "travel": 2,
+    "work": 2,
+    "park": 230
+   },
+   "lots_acres": 7.9,
+   "room_on_lots_people": 1703,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 40,
+   "cars_today": {
+    "households": 148,
+    "share_with_no_car": 0.058,
+    "cars_a_household": 2.23,
+    "share_renting": 0.368
+   }
+  },
+  "Beacon Light Berkley": {
+   "residents_off_the_base": 3107,
+   "residents_timed": 3107,
+   "pass_today": 0.0,
+   "pass_buses": 0.342,
+   "pass_nobody_moves": 0.851,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 2044,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 62
+   },
+   "lots_acres": 22.2,
+   "room_on_lots_people": 4780,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 725,
+    "share_with_no_car": 0.196,
+    "cars_a_household": 1.56,
+    "share_renting": 0.628
+   }
+  },
+  "Poplar Hall": {
+   "residents_off_the_base": 2558,
+   "residents_timed": 2558,
+   "pass_today": 0.145,
+   "pass_buses": 0.362,
+   "pass_nobody_moves": 0.835,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 422,
+    "pharmacy": 62,
+    "clinic": 0,
+    "library": 128,
+    "worship": 0,
+    "travel": 117,
+    "work": 117,
+    "park": 1549
+   },
+   "lots_acres": 59.0,
+   "room_on_lots_people": 12690,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 423,
+   "cars_today": {
+    "households": 1022,
+    "share_with_no_car": 0.08,
+    "cars_a_household": 1.94,
+    "share_renting": 0.531
+   }
+  },
+  "South Bayview": {
+   "residents_off_the_base": 2113,
+   "residents_timed": 2113,
+   "pass_today": 0.0,
+   "pass_buses": 0.069,
+   "pass_nobody_moves": 0.827,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 263,
+    "pharmacy": 338,
+    "clinic": 0,
+    "library": 92,
+    "worship": 0,
+    "travel": 92,
+    "work": 338,
+    "park": 1692
+   },
+   "lots_acres": 9.3,
+   "room_on_lots_people": 1991,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 338,
+   "cars_today": {
+    "households": 939,
+    "share_with_no_car": 0.006,
+    "cars_a_household": 1.9,
+    "share_renting": 0.243
+   }
+  },
+  "Meadowbrook": {
+   "residents_off_the_base": 2578,
+   "residents_timed": 2578,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.798,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 4,
+    "pharmacy": 2578,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 677
+   },
+   "lots_acres": 11.2,
+   "room_on_lots_people": 2398,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 0,
+   "cars_today": {
+    "households": 1017,
+    "share_with_no_car": 0.049,
+    "cars_a_household": 1.46,
+    "share_renting": 0.675
+   }
+  },
+  "Lakewood": {
+   "residents_off_the_base": 449,
+   "residents_timed": 449,
+   "pass_today": 0.254,
+   "pass_buses": 0.742,
+   "pass_nobody_moves": 0.78,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 44,
+    "pharmacy": 62,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 56,
+    "work": 56,
+    "park": 3
+   },
+   "lots_acres": 0.2,
+   "room_on_lots_people": 52,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 99,
+   "cars_today": {
+    "households": 289,
+    "share_with_no_car": 0.09,
+    "cars_a_household": 1.8,
+    "share_renting": 0.323
+   }
+  },
+  "Ocean View": {
+   "residents_off_the_base": 4012,
+   "residents_timed": 4012,
+   "pass_today": 0.0,
+   "pass_buses": 0.758,
+   "pass_nobody_moves": 0.764,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 473,
+    "pharmacy": 631,
+    "clinic": 378,
+    "library": 378,
+    "worship": 0,
+    "travel": 378,
+    "work": 947,
+    "park": 240
+   },
+   "lots_acres": 26.2,
+   "room_on_lots_people": 5625,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 947,
+   "cars_today": {
+    "households": 1762,
+    "share_with_no_car": 0.109,
+    "cars_a_household": 1.6,
+    "share_renting": 0.514
+   }
+  },
+  "North Camelia Acres": {
+   "residents_off_the_base": 1336,
+   "residents_timed": 1336,
+   "pass_today": 0.0,
+   "pass_buses": 0.56,
+   "pass_nobody_moves": 0.731,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 283,
+    "pharmacy": 359,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 359,
+    "park": 228
+   },
+   "lots_acres": 8.2,
+   "room_on_lots_people": 1753,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 359,
+   "cars_today": {
+    "households": 527,
+    "share_with_no_car": 0.017,
+    "cars_a_household": 1.91,
+    "share_renting": 0.236
+   }
+  },
+  "East Ocean View": {
+   "residents_off_the_base": 8405,
+   "residents_timed": 8405,
+   "pass_today": 0.0,
+   "pass_buses": 0.274,
+   "pass_nobody_moves": 0.707,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 2322,
+    "pharmacy": 4714,
+    "clinic": 0,
+    "library": 430,
+    "worship": 0,
+    "travel": 609,
+    "work": 2462,
+    "park": 2404
+   },
+   "lots_acres": 39.2,
+   "room_on_lots_people": 8432,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 5677,
+   "cars_today": {
+    "households": 3961,
+    "share_with_no_car": 0.056,
+    "cars_a_household": 1.72,
+    "share_renting": 0.614
+   }
+  },
+  "Glenrock": {
+   "residents_off_the_base": 762,
+   "residents_timed": 762,
+   "pass_today": 0.048,
+   "pass_buses": 0.052,
+   "pass_nobody_moves": 0.702,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 227,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 4,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 722
+   },
+   "lots_acres": 22.1,
+   "room_on_lots_people": 4760,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 227,
+   "cars_today": {
+    "households": 129,
+    "share_with_no_car": 0.376,
+    "cars_a_household": 1.42,
+    "share_renting": 0.644
+   }
+  },
+  "Hollywood Homes and Maple Hall": {
+   "residents_off_the_base": 1291,
+   "residents_timed": 1291,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.656,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 325,
+    "pharmacy": 97,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 348,
+    "work": 0,
+    "park": 1291
+   },
+   "lots_acres": 19.0,
+   "room_on_lots_people": 4081,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 445,
+   "cars_today": {
+    "households": 243,
+    "share_with_no_car": 0.046,
+    "cars_a_household": 2.29,
+    "share_renting": 0.316
+   }
+  },
+  "East Lynne and Saratoga": {
+   "residents_off_the_base": 652,
+   "residents_timed": 652,
+   "pass_today": 0.0,
+   "pass_buses": 0.03,
+   "pass_nobody_moves": 0.598,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 2,
+    "pharmacy": 262,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 262,
+    "park": 633
+   },
+   "lots_acres": 16.1,
+   "room_on_lots_people": 3457,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 262,
+   "cars_today": {
+    "households": 310,
+    "share_with_no_car": 0.014,
+    "cars_a_household": 2.06,
+    "share_renting": 0.364
+   }
+  },
+  "Belvedere": {
+   "residents_off_the_base": 533,
+   "residents_timed": 533,
+   "pass_today": 0.0,
+   "pass_buses": 0.014,
+   "pass_nobody_moves": 0.588,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 16,
+    "pharmacy": 526,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 38
+   },
+   "lots_acres": 0.4,
+   "room_on_lots_people": 84,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 219,
+   "cars_today": {
+    "households": 240,
+    "share_with_no_car": 0.007,
+    "cars_a_household": 1.9,
+    "share_renting": 0.17
+   }
+  },
+  "Roland Park": {
+   "residents_off_the_base": 1275,
+   "residents_timed": 1275,
+   "pass_today": 0.432,
+   "pass_buses": 0.502,
+   "pass_nobody_moves": 0.546,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 184,
+    "pharmacy": 576,
+    "clinic": 21,
+    "library": 0,
+    "worship": 0,
+    "travel": 133,
+    "work": 133,
+    "park": 485
+   },
+   "lots_acres": 2.3,
+   "room_on_lots_people": 499,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 579,
+   "cars_today": {
+    "households": 451,
+    "share_with_no_car": 0.023,
+    "cars_a_household": 1.88,
+    "share_renting": 0.305
+   }
+  },
+  "Elizabeth Park": {
+   "residents_off_the_base": 396,
+   "residents_timed": 396,
+   "pass_today": 0.0,
+   "pass_buses": 0.514,
+   "pass_nobody_moves": 0.524,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 189,
+    "pharmacy": 137,
+    "clinic": 0,
+    "library": 136,
+    "worship": 0,
+    "travel": 3,
+    "work": 3,
+    "park": 26
+   },
+   "lots_acres": 6.2,
+   "room_on_lots_people": 1323,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 189,
+   "cars_today": {
+    "households": 199,
+    "share_with_no_car": 0.058,
+    "cars_a_household": 2.23,
+    "share_renting": 0.368
+   }
+  },
+  "Roosevelt Area": {
+   "residents_off_the_base": 3667,
+   "residents_timed": 3667,
+   "pass_today": 0.0,
+   "pass_buses": 0.388,
+   "pass_nobody_moves": 0.513,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 312,
+    "pharmacy": 1754,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 497,
+    "work": 1787,
+    "park": 468
+   },
+   "lots_acres": 20.7,
+   "room_on_lots_people": 4453,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 1787,
+   "cars_today": {
+    "households": 1481,
+    "share_with_no_car": 0.044,
+    "cars_a_household": 1.96,
+    "share_renting": 0.18
+   }
+  },
+  "Cottage Line": {
+   "residents_off_the_base": 1631,
+   "residents_timed": 1631,
+   "pass_today": 0.0,
+   "pass_buses": 0.117,
+   "pass_nobody_moves": 0.489,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 103,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 834,
+    "park": 1221
+   },
+   "lots_acres": 9.7,
+   "room_on_lots_people": 2088,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 834,
+   "cars_today": {
+    "households": 844,
+    "share_with_no_car": 0.119,
+    "cars_a_household": 1.39,
+    "share_renting": 0.659
+   }
+  },
+  "Cromwell Farms and Ellsworth": {
+   "residents_off_the_base": 785,
+   "residents_timed": 785,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.456,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 68,
+    "pharmacy": 785,
+    "clinic": 7,
+    "library": 0,
+    "worship": 0,
+    "travel": 7,
+    "work": 7,
+    "park": 717
+   },
+   "lots_acres": 3.7,
+   "room_on_lots_people": 796,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 768,
+   "cars_today": {
+    "households": 311,
+    "share_with_no_car": 0.02,
+    "cars_a_household": 2.02,
+    "share_renting": 0.289
+   }
+  },
+  "Bayview": {
+   "residents_off_the_base": 9562,
+   "residents_timed": 9562,
+   "pass_today": 0.0,
+   "pass_buses": 0.085,
+   "pass_nobody_moves": 0.352,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 3808,
+    "pharmacy": 1806,
+    "clinic": 0,
+    "library": 941,
+    "worship": 0,
+    "travel": 941,
+    "work": 6194,
+    "park": 6954
+   },
+   "lots_acres": 18.7,
+   "room_on_lots_people": 4030,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 6194,
+   "cars_today": {
+    "households": 4415,
+    "share_with_no_car": 0.051,
+    "cars_a_household": 1.69,
+    "share_renting": 0.425
+   }
+  },
+  "Riverpoint": {
+   "residents_off_the_base": 468,
+   "residents_timed": 468,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.321,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 369,
+    "pharmacy": 468,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 74,
+    "work": 74,
+    "park": 0
+   },
+   "lots_acres": 3.8,
+   "room_on_lots_people": 809,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 318,
+   "cars_today": {
+    "households": 244,
+    "share_with_no_car": 0.007,
+    "cars_a_household": 1.91,
+    "share_renting": 0.181
+   }
+  },
+  "Algonquin Park and North Shore Point": {
+   "residents_off_the_base": 440,
+   "residents_timed": 440,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.302,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 371,
+    "pharmacy": 440,
+    "clinic": 38,
+    "library": 0,
+    "worship": 0,
+    "travel": 40,
+    "work": 307,
+    "park": 33
+   },
+   "lots_acres": 2.7,
+   "room_on_lots_people": 591,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 307,
+   "cars_today": {
+    "households": 189,
+    "share_with_no_car": 0.053,
+    "cars_a_household": 2.32,
+    "share_renting": 0.158
+   }
+  },
+  "Glengariff": {
+   "residents_off_the_base": 266,
+   "residents_timed": 266,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.168,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 60,
+    "pharmacy": 266,
+    "clinic": 0,
+    "library": 0,
+    "worship": 0,
+    "travel": 0,
+    "work": 221,
+    "park": 264
+   },
+   "lots_acres": 20.3,
+   "room_on_lots_people": 4362,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 221,
+   "cars_today": {
+    "households": 256,
+    "share_with_no_car": 0.056,
+    "cars_a_household": 1.9,
+    "share_renting": 0.417
+   }
+  },
+  "Lochhaven": {
+   "residents_off_the_base": 778,
+   "residents_timed": 778,
+   "pass_today": 0.0,
+   "pass_buses": 0.038,
+   "pass_nobody_moves": 0.103,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 233,
+    "pharmacy": 698,
+    "clinic": 4,
+    "library": 0,
+    "worship": 0,
+    "travel": 4,
+    "work": 4,
+    "park": 113
+   },
+   "lots_acres": 5.2,
+   "room_on_lots_people": 1115,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 342,
+   "cars_today": {
+    "households": 241,
+    "share_with_no_car": 0.055,
+    "cars_a_household": 2.35,
+    "share_renting": 0.143
+   }
+  },
+  "Willoughby": {
+   "residents_off_the_base": 3061,
+   "residents_timed": 3061,
+   "pass_today": 0.0,
+   "pass_buses": 0.091,
+   "pass_nobody_moves": 0.091,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 2098,
+    "pharmacy": 0,
+    "clinic": 0,
+    "library": 0,
+    "worship": 256,
+    "travel": 0,
+    "work": 2627,
+    "park": 2783
+   },
+   "lots_acres": 8.5,
+   "room_on_lots_people": 1821,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 2627,
+   "cars_today": {
+    "households": 686,
+    "share_with_no_car": 0.123,
+    "cars_a_household": 1.53,
+    "share_renting": 0.633
+   }
+  },
+  "River Forrest Shores/Wayside Manor/Easton Place": {
+   "residents_off_the_base": 1716,
+   "residents_timed": 1716,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.074,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 1589,
+    "pharmacy": 661,
+    "clinic": 0,
+    "library": 704,
+    "worship": 0,
+    "travel": 435,
+    "work": 50,
+    "park": 1686
+   },
+   "lots_acres": 26.3,
+   "room_on_lots_people": 5651,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 1589,
+   "cars_today": {
+    "households": 567,
+    "share_with_no_car": 0.004,
+    "cars_a_household": 2.02,
+    "share_renting": 0.442
+   }
+  },
+  "Ingleside": {
+   "residents_off_the_base": 2575,
+   "residents_timed": 2575,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.025,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 2463,
+    "pharmacy": 2575,
+    "clinic": 0,
+    "library": 85,
+    "worship": 0,
+    "travel": 0,
+    "work": 0,
+    "park": 2482
+   },
+   "lots_acres": 11.6,
+   "room_on_lots_people": 2498,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 2511,
+   "cars_today": {
+    "households": 1140,
+    "share_with_no_car": 0.246,
+    "cars_a_household": 1.42,
+    "share_renting": 0.54
+   }
+  },
+  "Hewitt Farms": {
+   "residents_off_the_base": 275,
+   "residents_timed": 275,
+   "pass_today": 0.0,
+   "pass_buses": 0.01,
+   "pass_nobody_moves": 0.01,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 0,
+    "pharmacy": 272,
+    "clinic": 0,
+    "library": 125,
+    "worship": 0,
+    "travel": 137,
+    "work": 272,
+    "park": 0
+   },
+   "lots_acres": 0.0,
+   "room_on_lots_people": 0,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 272,
+   "cars_today": {
+    "households": 116,
+    "share_with_no_car": 0.0,
+    "cars_a_household": 2.03,
+    "share_renting": 0.525
+   }
+  },
+  "Glenwood Park": {
+   "residents_off_the_base": 1823,
+   "residents_timed": 1823,
+   "pass_today": 0.0,
+   "pass_buses": 0.0,
+   "pass_nobody_moves": 0.0,
+   "short_with_buses_every_10_minutes_by_need": {
+    "grocery": 453,
+    "pharmacy": 1823,
+    "clinic": 0,
+    "library": 453,
+    "worship": 0,
+    "travel": 453,
+    "work": 453,
+    "park": 140
+   },
+   "lots_acres": 5.0,
+   "room_on_lots_people": 1068,
+   "scenario_newcomers": 0,
+   "scenario_leaving": 1823,
+   "cars_today": {
+    "households": 951,
+    "share_with_no_car": 0.155,
+    "cars_a_household": 1.33,
+    "share_renting": 0.793
+   }
+  }
+ },
+ "leagues_passing_95_per_cent_with_buses_and_nobody_moving": {
+  "count": 70,
+  "residents": 129581,
+  "names": [
+   "Ghent Neighborhood League",
+   "Fairmount Park",
+   "Park Place",
+   "Crossroads",
+   "West Ghent",
+   "Downtown Norfolk Civic League",
+   "Ballentine Place",
+   "Broad Creek",
+   "Olde Huntersville",
+   "Norview",
+   "Highland Park",
+   "Lindenwood and Barraud Park and Cottage Heights",
+   "Attucks and Barberton and Church",
+   "Ghent Square Community Association",
+   "Freemason Street Area Association",
+   "Shadywood East",
+   "Chesapeake Gardens and Mamie Homes",
+   "Sherwood Forest",
+   "Monticello Village",
+   "Spartan Village",
+   "Diggs Town",
+   "Titustown",
+   "Kensington and Old Dominion",
+   "Coronado and Inglenook",
+   "Pinewell",
+   "Azalea Acres and Azalea Lakes",
+   "Tidewater Gardens",
+   "Wellington Oaks",
+   "Brambleton",
+   "Campostella Heights",
+   "Calvert Square",
+   "St Andrews Place",
+   "Bruces Park",
+   "Cottage Road Park",
+   "Greenhill Farms",
+   "Villa Heights",
+   "Meadowbrook Woods",
+   "Riverfront",
+   "Middle Towne Arch",
+   "Bromley",
+   "East Fairmount",
+   "Stonebridge Crossing",
+   "Braywood Manor",
+   "Northside",
+   "(no civic league)",
+   "Norvella Heights",
+   "Lake Taylor",
+   "Newtown South",
+   "Oak Leaf Forest",
+   "ODU Village",
+   "Brandon Place",
+   "Oakwood",
+   "Lamberts Point",
+   "Fox Hall",
+   "River Oaks",
+   "Young Terrace",
+   "Colonial Place and Riverview",
+   "Lafayette and Winona",
+   "Campostella",
+   "Oakmont North",
+   "Camellia Gardens",
+   "Sewells Gardens",
+   "Wards Corner",
+   "Oakdale Farms and Denby Park",
+   "Lafayette Shores Homeowners Association",
+   "Crown Point",
+   "Larchmont and Edgewater",
+   "Chesterfield Heights",
+   "Lake Whitehurst West",
+   "Camellia Shores and Camellia Acres"
+  ]
+ },
+ "norfolk_in_leagues": {
+  "today": 0.151,
+  "buses": 0.366,
+  "nobody_moves": 0.852
+ },
+ "norfolk_cars_today": {
+  "households": 94457,
+  "share_with_no_car": 0.115,
+  "cars_a_household": 1.6
+ },
+ "residents_off_the_base_in_norfolk": 223560,
+ "of_them_inside_a_league_polygon": 203391,
+ "limits": [
+  "Scores the whole city's frequency; a pilot running frequent buses on its own routes only would do no better and may do worse.",
+  "People pass or fail with their 400 m square.",
+  "Civic league bounds are the city's map of volunteer associations.",
+  "Bases left out; 'No Civic League' areas are listed under that name."
+ ]
+}

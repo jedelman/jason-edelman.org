@@ -5870,6 +5870,125 @@ Press, 2018, rules [37](https://link.springer.com/chapter/10.5822/978-1-61091-89
 [48](https://link.springer.com/chapter/10.5822/978-1-61091-899-2_48)†; Gehl, *Life Between Buildings*, Island Press,
 2011†. † re-read by us in the source's own text.
 
+**The fifth floor** (12-13, `data/scripts/infill_norfolk.py` and every script downstream of it, rerun). Jason, 12-12,
+answering the four books' call: "Fifth floor, absolutely." The infill building is now five floors on half the lot
+(`FLOORS=4` reruns the old one; a four-floor rerun reproduced the saved results exactly). The people who must move, and
+the homes they need, are set by who fails the test, not by the room, so they don't change. The ground does.
+
+| | Four floors | Five floors |
+|---|---|---|
+| Homes a net acre of lot (2.5 people a home) | 68.8 | 86 |
+| Room on Norfolk's parking and vacant lots | 410,500 people | 513,100 people (205,300 homes) |
+| Scenario (buses every 10 minutes and infill): movers, homes | 36,405, 14,562 | the same |
+| Scenario: lot ground the homes stand on | 212 acres | 169 acres |
+| Today's buses: assessed ground under a new home | $8,117 | $6,887 |
+| The renter's first year, held in common at the public's rate, the agency's floor for running costs | $3,962 ahead | $4,026 ahead |
+| The same, with the agency's vacancy and coverage cushions | $540 ahead | $619 ahead |
+| The same at a landlord's return | $4,022 behind | $3,884 behind |
+| Today's buses, after infill: people within the median resident's 15-minute walk | 15,670 | 17,320 |
+| Today's buses, after infill: kinds of place that walk keeps open (median) | 27 | 31 |
+
+Jacobs' 100 homes an acre: five floors on half the lot hold 215 people a net acre, which is 86 homes at 2.5 people a
+home, 100 at 2.15, and 107.5 at 2.0. Norfolk's renting households who moved in the last year average 1.98 people (next
+section). So five floors pass Jacobs once the homes are sized to the households that move, with no cut in space per
+person. Sections above this one keep their four-floor numbers.
+
+**Living space as lived** (12-13, `data/scripts/living_space.py`, `data/output/living_space.json`). Jason, 12-12:
+"Smaller homes would work too but then what's our sqft per capita? We should consider people's existing living
+situations; how many people are renting a room in a house or living with their parents and effectively only have
+200sqft and not the 700 that shows up in the national average?"
+
+*The national figure.* The Census Bureau's own estimate from the 2023 American Housing Survey: the median occupied
+home in the US gives each person 725 square feet; the mean is 943. 17.5% of homes give each person less than 400,
+and 27.9% less than 500 (homes, not people; made from a unit size the public file withholds).† Jason's 700 is the
+Census's 725.
+
+*Who in Norfolk has a home of their own.* ACS 2020–2024 PUMS, Norfolk's two PUMAs (71001, 71002), adults 18 and over,
+averaged over the five years, incomes in 2024 dollars. "Could rent a small place alone" means a personal income of at
+least $53,294: the median gross rent of a studio or one-bedroom let in the last 12 months in Norfolk ($1,332 a month,
+156 sampled homes) at 30% of income, HUD's line.
+
+| Living as | Adults | Of them aged 18–34 | Median personal income | Could rent a small place alone |
+|---|---|---|---|---|
+| Householder, spouse or partner | 133,436 | 41,460 | $43,195 | 40% |
+| Son or daughter of the householder | 15,110 | 10,457 | $16,244 | 12% |
+| Other relative (sibling, parent, grandchild, in-law) | 10,498 | 4,047 | $21,199 | 18% |
+| Roommate or housemate | 5,746 | 3,952 | $24,138 | 16% |
+| Roomer, boarder or other nonrelative | 1,849 | 1,015 | $25,695 | 15% |
+| Dorms, barracks and other group quarters | 18,533 | 17,730 | $24,581 | 4% |
+
+- **One adult in five living in a Norfolk household lives in a home that is someone else's**: 33,203 of 166,639.
+- **Of Norfolk's 79,159 people aged 18 to 34, 52% have a home of their own.** 13% live with a parent, 11% with other relatives or as roommates and roomers, and 22% in dorms and barracks (the bases' share of which the model leaves out).
+- **Households that move are small.** Renting households that moved in during the last year average 1.98 people; 44%
+  are one person, and 75% are one or two.
+
+*The model's home.* 40 m² usable a person: 431 square feet, so 431 for one person, 861 for two, 1,076 for 2.5.
+
+Our reading (Jason's to confirm).
+- **No survey we have measures the room.** The ACS knows who lives with whom; the AHS knows square feet; neither
+  measures the room a person in someone else's home calls theirs. Jason's 200 square feet stays his estimate.
+- **For the 33,000, a small home is a gain, not a cut.** The model's 431 square feet a person is less than the
+  national median and more than a fifth of America's homes give each person. For someone with a room in a parent's
+  home or a shared house, the plan's smallest home is a home of their own.
+- **Few of them can rent one at today's prices.** 12% of adult children and 16% of roommates could rent a studio or
+  one-bedroom alone. A small home at the trust's cost matters most to the people least able to pay the market's.
+- **Leaving a parent's home or a shared house is a move,** and the life-event research above found moves are when car
+  habits change. There are about 33,000 such moves waiting in Norfolk, most of them young.
+
+Limits. Five-year averages with sampling error; roomers and boarders rest on few records. "Someone else's home" is the
+relationship to the householder, not a measure of space or of whether the person wants to leave. Income is the
+person's own; many share costs, and some would leave with a partner. The AHS figures are national. Norfolk's group
+quarters include the Navy's.
+
+Sources: Census Bureau, [ACS 2020–2024 5-year PUMS, Virginia](https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/),
+with its [data dictionary](https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2020-2024.txt)
+and the [2020 tract-to-PUMA file](https://www2.census.gov/geo/docs/maps-data/data/rel2020/2020_Census_Tract_to_2020_PUMA.txt);
+Census Bureau, [AHS 2023 Table Specifications and PUF Estimates for User Verification](https://www2.census.gov/programs-surveys/ahs/2023/AHS%202023%20Table%20Specifications%20and%20PUF%20Estimates%20for%20User%20Verification.xlsx),
+sheet "Rooms, Size, Amenities"†. † read by us in the source's own text.
+
+**Neighbourhood pilots** (12-13, `data/scripts/pilots_norfolk.py`, `data/output/pilots_norfolk.json`). Jason, 12-12:
+"I'm thinking that we can pilot this at the neighborhood scale - car free Ghent, West Ghent, Downtown, etc." The
+car-free test by civic league, at three steps: today's buses; every route every 10 minutes; and that, plus the shops
+the league's density keeps open, a library branch and pocket parks, with nobody moving. Residents are the model's,
+weighted by the 100 m square they live on. Cars are ACS 2019–2023 households by vehicles available, shared from block
+groups by area.
+
+| Pilot | Residents | Pass today | Buses every 10 min | Plus shops and parks | Households with no car | Cars a household | Lot ground (room at five floors) |
+|---|---|---|---|---|---|---|---|
+| Ghent (Ghent Neighborhood League, Ghent Square) | 7,384 | 100% | 100% | 100% | 15% | 1.32 | 31.6 acres (6,800 people) |
+| West Ghent | 3,782 | 100% | 100% | 100% | almost none | 1.77 | 4.9 acres (1,060) |
+| Downtown (Downtown Norfolk Civic League, Freemason Street) | 5,355 | 29% | 41% | 100% | 12% | 1.19 | 40.8 acres (8,774) |
+| Norfolk, residents inside a league | 203,391 | 15% | 37% | 85% | 11.5% (whole city) | 1.60 (whole city) | |
+
+With buses every 10 minutes, Downtown's people are short almost only of a grocery (3,124 of them; 64 lack a park). Seventy leagues, with
+129,581 residents, pass at 95% or more once the buses run every 10 minutes and their own density's shops and parks come.
+
+The leagues where the most households already live without a car:
+
+| League | Residents | Households with no car | Pass today | Buses every 10 min | Plus shops and parks | Short with the buses |
+|---|---|---|---|---|---|---|
+| Diggs Town | 1,150 | 74% | 0% | 0% | 100% | grocery, pharmacy, park |
+| Calvert Square | 682 | 63% | 0% | 1% | 100% | park |
+| Tidewater Gardens | 871 | 62% | 0% | 3% | 100% | grocery, park |
+| Attucks and Barberton and Church | 1,763 | 58% | 0% | 33% | 100% | park (a pharmacy for 25) |
+| Young Terrace | 1,585 | 48% | 0% | 21% | 99% | park |
+
+Our reading (Jason's to confirm).
+- **Ghent and West Ghent need no new service to pass.** A car-free Ghent pilot is a test of the street and of the cars:
+  85% of Ghent's households and nearly all of West Ghent's have at least one. It tests the conversion rate, not the
+  network.
+- **Downtown needs frequent buses and a grocery.** Its density already supports one, by the model's thresholds.
+- **The test passes where people have cars and fails where they don't.** The households already living without a
+  car live in leagues that fail today, and pass once the buses run every 10 minutes and a park and a grocery come
+  within reach. A pilot there is a clear win for people already car-free and asks no one to move.
+
+Limits. The whole city's frequency is scored, so a pilot running frequent buses on its own routes would do no better
+and may do worse. People pass or fail with their 400 m square. The model's residents come from its population grid
+and lag recent demolition and rebuilding (Tidewater Gardens' block groups hold 81 households in the ACS against the
+model's 871 residents). Block groups are shared by area; ACS margins are wide at this scale, and West Ghent's "almost
+none" rests on them. Civic leagues are the city's map of volunteer associations, not planning districts; 20,169 of
+the model's residents live outside any league's polygon.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule

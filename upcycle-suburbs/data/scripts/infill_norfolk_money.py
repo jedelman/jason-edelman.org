@@ -225,9 +225,10 @@ def main():
         "people_spared_a_move": I["todays_buses"]["plus_public_things"]["moved"]["people"] - I["every_15_minutes"]["plus_public_things"]["moved"]["people"],
         "homes_not_needed": res["todays_buses"]["homes"] - res["every_15_minutes"]["homes"],
         "building_not_needed": (res["todays_buses"]["homes"] - res["every_15_minutes"]["homes"]) * home}
+    floors = I["rules"]["floors"]
     res["note"] = ("Gross and partial. With the same people in Norfolk, every home filled on a lot is a home emptied elsewhere in the city, so the tax on the "
                    "new buildings is a gain only where the home left behind keeps its value. Assessed land is the roll's value for the parcel, by share "
-                   "of its ground; it is not what the ground would sell for once four floors are allowed on it. No rent, price, vacancy, finance cost "
+                   "of its ground; it is not what the ground would sell for once " + {4: "four", 5: "five"}.get(floors, str(floors)) + " floors are allowed on it. No rent, price, vacancy, finance cost "
                    "or sale is modelled. Car money is an if, not an estimate of what households would do.")
     json.dump(res, open(os.path.join(OUT, "infill_norfolk_money.json"), "w"), indent=1)
     b = res["buses"]

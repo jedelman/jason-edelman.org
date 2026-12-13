@@ -7,7 +7,8 @@ sketched in norfolk_ten.py (buses every 10 minutes plus infill), against the tes
   1. Jacobs, concentration: dwellings per net residential acre. Census 2020 homes per block, over the residential
      parcels in the block (net of streets, shops and parks). Her bands: six or fewer "can make out well in suburbs",
      10-20 "a kind of semisuburb", 20 and up "in-between" until about 100, 100 "too low" as a rule, about 200 the
-     "danger mark". The infill building's own density follows from its rules (four floors on half the lot).
+     "danger mark". The infill building's own density follows from its rules (its floors, read from the last
+     infill_norfolk.py run, on half the lot; five since 12-13), and from how many people share a home.
   2. Jacobs and Speck, short blocks: the long side of each census block with homes (its minimum rotated rectangle).
      Jacobs' short Manhattan blocks run 400-420 ft and her long ones 800; Speck sets Portland's 200 ft against Salt
      Lake City's 600.
@@ -42,7 +43,8 @@ RAW, OUT = os.path.join(DATA, "raw"), os.path.join(DATA, "output")
 F = twin.FRAMES["hr"]
 ACRE, FT = 4046.856, 0.3048
 HOME_PEOPLE = 2.5
-INFILL = dict(floors=4, cover=0.5, usable=0.85, m2_person=40.0)        # infill_norfolk.py's building
+INFILL = dict(floors=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "output", "infill_norfolk.json")))["rules"]["floors"],
+              cover=0.5, usable=0.85, m2_person=40.0)        # infill_norfolk.py's building, its floors as the last run had them
 
 
 def km_of(lon, lat):
@@ -113,8 +115,11 @@ def main():
         "share_of_homes_in_blocks_of": {f"{a}-{b if b < 1e9 else 'up'}": round(float(w[(d > a) & (d <= b)].sum() / w.sum()), 3)
                                         for a, b in bands},
         "infill_building_homes_per_net_acre": round(infill_homes_acre, 1),
-        "floors_and_cover_for_100_an_acre": {"at_four_floors_cover": round(100 / infill_homes_acre * INFILL["cover"], 2),
-                                             "at_half_cover_floors": round(100 / infill_homes_acre * INFILL["floors"], 1)}}
+        "floors_and_cover_for_100_an_acre": {"at_its_floors_cover": round(100 / infill_homes_acre * INFILL["cover"], 2),
+                                             "at_half_cover_floors": round(100 / infill_homes_acre * INFILL["floors"], 1),
+                                             "people_a_home_for_100_an_acre_at_its_floors_and_cover": round(infill_homes_acre * HOME_PEOPLE / 100, 2)},
+        "infill_building_homes_per_net_acre_by_people_a_home": {str(p): round(infill_homes_acre * HOME_PEOPLE / p, 1)
+                                                                for p in (2.5, 2.0, 1.6, 1.0)}}
     out["tests"]["block_length"] = {
         "long_side_ft_by_home": {k: round(v) for k, v in wpct(longs, lw).items()},
         "share_of_homes_on_blocks_up_to": {f"{x}_ft": round(float(lw[longs <= x].sum() / lw.sum()), 3) for x in (200, 420, 600, 800)}}

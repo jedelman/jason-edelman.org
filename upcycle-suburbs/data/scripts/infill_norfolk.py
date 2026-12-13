@@ -13,8 +13,9 @@ The inventory (prep, and again inside score):
   and the port; land zoned military, industrial, airport or open space; industrial and utility classes, parks and
   cemeteries; parcels not on the roll; and ground below the 2100 line (unsprawl.py's DRY_M). A lot is a parcel with a
   tenth of an acre or more of such ground. Lots are laid on the model's 100 m squares (a 10 m lattice of points inside
-  each piece), and hold PEOPLE_M2 people a square metre: four floors on half the lot, 85% of floor usable, 40 m2 a
-  person, as the downtown massing has it.
+  each piece), and hold PEOPLE_M2 people a square metre: five floors on half the lot (four until 12-13; Jason, 12-12:
+  "Fifth floor, absolutely."), 85% of floor usable, 40 m2 a person, as the downtown massing has it. FLOORS=4 reruns
+  the earlier building; TAG=_x writes the main run's outputs under another name.
   prep also writes origins for the 400 m cells that have room for MIN_CELL people but no residents today, so reach.py
   can time their trips.
 
@@ -75,8 +76,10 @@ import unsprawl as U                                           # noqa: E402
 
 ACRE = 4046.8564224
 AGG = 4                                                        # 100 m squares to a cell side, as reach/unsprawled.py
-FLOORS, COVER, USABLE, M2_PERSON, HOME_PEOPLE = 4, 0.5, 0.85, 40.0, 2.5   # courtyard_lots.py's building, the model's home
-PEOPLE_M2 = FLOORS * COVER * USABLE / M2_PERSON                # people a square metre of lot (425 a hectare)
+FLOORS, COVER, USABLE, M2_PERSON, HOME_PEOPLE = 5, 0.5, 0.85, 40.0, 2.5   # courtyard_lots.py's building with a fifth floor
+FLOORS = int(os.environ.get("FLOORS", FLOORS))                 # Jason, 12-12: "Fifth floor, absolutely." (was 4)
+TAG = os.environ.get("TAG", "")                                # suffix on the main run's output files, for comparison runs
+PEOPLE_M2 = FLOORS * COVER * USABLE / M2_PERSON                # people a square metre of lot (531 a hectare at five floors)
 BUILDING_HOMES = 9                                             # Pederson's Prague buildings hold "8-10 units"
 MIN_LOT = 0.1 * ACRE
 STEP = 10.0                                                    # lattice, metres
@@ -332,6 +335,7 @@ def score():
     PERMITS = json.load(open(lp))["the_work"]["today_a_year"]["by_city"]["Norfolk"]["homes"] if os.path.exists(lp) else None
     cell_of_sq = (np.arange(ny)[:, None] // AGG) * (nx // AGG) + (np.arange(nx)[None, :] // AGG)      # block number of each square
     STATE = {}                                                     # the last step's ground, for infill_norfolk_city.py
+    SQ = {}                                                        # each step's result square by square, for pilots_norfolk.py
 
     def run(key):
         R = {o["id"]: o for o in json.load(open(os.path.join(RU, f"norfolk_infill{key}.json")))["bg"]}
@@ -446,6 +450,9 @@ def score():
                 lost += park_m2 * PEOPLE_M2 * frac[np.searchsorted(I, cell_of_sq[j])]
             return play_now, n, lost
 
+        SQ[key or "today"] = sq = {"square": I, "residents": res, "on_base": mil, "park_today": play_res,
+                                   **{f"need_{k}": v for k, v in routed.items()}}
+        last = {}
         tot = float(res.sum() + mil.sum())
         off_base = float(res.sum())
         homes = lambda p: {"people": p, "share_of_residents_off_the_base": p / off_base, "homes": p / HOME_PEOPLE,
@@ -474,6 +481,8 @@ def score():
             pc = share(capg * play_now, capg)
             spare = float((room[S] - moved[S]).sum())
             lost = max(0.0, lost - spare)
+            last.update(passing=S * ((res + mil) * pr + moved * pc), passing_off=S * (res * pr + moved * pc), moved=moved.copy(),
+                        in_play=S.copy(), share_leaving_the_rest=np.array(f_out))
             passing = float((S * ((res + mil) * pr + moved * pc)).sum()) - lost
             passing_off = float((S * (res * pr + moved * pc)).sum()) - lost
             inS = res_cell_g(S.astype(float)) > 0
@@ -512,6 +521,7 @@ def score():
         # a. nobody moves: the shops today's density keeps open, a library branch and pocket parks
         S, moved, opened, room, fo = settle(shops + ("library",), pub, cap_g, move=False)
         out["nobody_moves_shops_and_parks_come_to_them"] = finish(S, moved, room, cap_g, opened, fo, PARK_M2)
+        sq.update({f"nobody_moves_shops_and_parks_come_to_them_{a}": v for a, v in last.items()})
         # 1. homes on the lots where the test already passes
         pool1 = float(res.sum() - (res * play_res * base).sum())
         room1 = float((cap * base * play_cap).sum())
@@ -528,12 +538,21 @@ def score():
         # Aim for 100's park rule: pocket parks until no one is short
         out["plus_public_things_parks_until_none_are_short"] = finish(S, moved, room, cap_g, opened, fo, PARK_M2, until_none=True,
                                                                       keep=True)
+        sq.update({f"plus_public_things_parks_until_none_are_short_{a}": v for a, v in last.items()})
+        sq["today_passing"] = (res + mil) * play_res * base
+        sq["today_passing_off"] = res * play_res * base
         return out
+
+    def save_squares(keys, path):
+        np.savez_compressed(path, ny=ny, nx=nx, agg=AGG, floors=FLOORS,
+                            **{f"{k or 'today'}__{a}": v for k in keys for a, v in SQ[k or "today"].items()})
 
     if os.environ.get("SWEEP"):                  # infill_norfolk_sweep.py: the same steps at other bus frequencies
         keys = os.environ["SWEEP"].split(",")
         sw = {k: run(k) for k in keys}
         json.dump(sw, open(os.path.join(OUT, os.environ.get("SWEEP_OUT", "infill_norfolk_sweep_runs.json")), "w"), indent=1)
+        if os.environ.get("SQUARES"):              # each square's result at each step, for pilots_norfolk.py
+            save_squares(keys, os.path.join(OUT, os.environ["SQUARES"]))
         if os.environ.get("SWEEP_STATE"):        # the last step's ground for each key, as the main run saves it
             np.savez_compressed(os.path.join(OUT, os.environ["SWEEP_STATE"]), norfolk=nf, residents=res_g.astype(np.float32),
                                 on_base=mil_g.astype(np.float32), lots_m2=grid.astype(np.float32),
@@ -552,8 +571,10 @@ def score():
            "norfolk": {"people": people, "on_military_land": float(mil_g.sum()),
                        "below_the_2100_line": float(((res_g + mil_g) * (np.nan_to_num(H["elev"], nan=-9) < U.DRY_M)).sum())},
            "inventory": tables, "todays_buses": run(""), "every_15_minutes": run("15")}
-    json.dump(res, open(os.path.join(OUT, "infill_norfolk.json"), "w"), indent=1)
-    np.savez_compressed(os.path.join(OUT, "infill_norfolk_state.npz"), norfolk=nf, residents=res_g.astype(np.float32),
+    json.dump(res, open(os.path.join(OUT, f"infill_norfolk{TAG}.json"), "w"), indent=1)
+    if os.environ.get("SQUARES"):
+        save_squares(("", "15"), os.path.join(OUT, os.environ["SQUARES"]))
+    np.savez_compressed(os.path.join(OUT, f"infill_norfolk_state{TAG}.npz"), norfolk=nf, residents=res_g.astype(np.float32),
                         on_base=mil_g.astype(np.float32), lots_m2=grid.astype(np.float32),
                         **{f"{k}_{a}": (v if v.dtype == bool else v.astype(np.float32))
                            for k, st in (("todays_buses", STATE["today"]), ("every_15_minutes", STATE["15"])) for a, v in st.items()})
