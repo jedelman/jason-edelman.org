@@ -62,6 +62,95 @@
   "today": 0.285116687307433,
   "car_free": 0.0
  },
+ "floor_m2": {
+  "today": {
+   "homes": 554993.2189000107,
+   "civic": 446930.27386697056,
+   "shops": 36133.52257152001
+  },
+  "car_free": {
+   "homes": 495024.2136769707,
+   "civic": 446930.27386697056,
+   "shops": 96102.52779456001,
+   "new_homes": 240400.4333841217
+  }
+ },
+ "floor_estimated_m2": {
+  "civic": 7154.596000730636,
+  "homes": 10096.079019050156
+ },
+ "floor_to_footprint": {
+  "homes": 2.104870252380741,
+  "shops": 1.5857656947398326,
+  "civic": 3.277538005236746
+ },
+ "ground_floors_turned_to_shops_m2": 59969.00522304,
+ "new_homes_floor": "the lots' area x five floors x half the lot built x 85% usable (infill_norfolk.py), to compare with the roll's finished area",
+ "all_space_m2": {
+  "today": {
+   "homes": 554993.2189000107,
+   "new_homes": 0.0,
+   "shops": 36133.52257152001,
+   "civic": 446930.27386697056,
+   "walk": 109851.0,
+   "green_public": 227023.5,
+   "green_private": 396069.5,
+   "bus": 0.0,
+   "street": 232118.5,
+   "parking": 258310.5,
+   "water": 75107.75
+  },
+  "car_free": {
+   "homes": 495024.2136769707,
+   "new_homes": 240400.4333841217,
+   "shops": 96102.52779456001,
+   "civic": 446930.27386697056,
+   "walk": 265205.75,
+   "green_public": 369433.0,
+   "green_private": 494059.75,
+   "bus": 38805.0,
+   "street": 0.0,
+   "parking": 0.0,
+   "water": 75107.75
+  }
+ },
+ "all_space_share": {
+  "today": {
+   "homes": 0.23752803277271536,
+   "new_homes": 0.0,
+   "shops": 0.015464557477967933,
+   "civic": 0.19127885733198172,
+   "walk": 0.04701443376160691,
+   "green_public": 0.09716234993835438,
+   "green_private": 0.16951127684538844,
+   "bus": 0.0,
+   "street": 0.0993429267197709,
+   "parking": 0.11055267491581834,
+   "water": 0.03214489023639595
+  },
+  "car_free": {
+   "homes": 0.1963549085067733,
+   "new_homes": 0.09535655791765134,
+   "shops": 0.038119757642167115,
+   "civic": 0.1772781019785068,
+   "walk": 0.10519576484939687,
+   "green_public": 0.146538251887854,
+   "green_private": 0.1959723470646915,
+   "bus": 0.015392281860332386,
+   "street": 0.0,
+   "parking": 0.0,
+   "water": 0.029792028292626716
+  }
+ },
+ "for_cars_share_all_space": {
+  "today": 0.20989560163558924,
+  "car_free": 0.0
+ },
+ "homes_floor_a_resident_m2": {
+  "today": 85.08251094588543,
+  "car_free": 58.67905904899803,
+  "in_the_new_homes": 40.0
+ },
  "people": {
   "today": 6523,
   "newcomers": 6010,

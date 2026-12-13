@@ -6198,7 +6198,35 @@ sketch from the model's rules and Jason's calls, not a design.
 - The shops are the street-smarts proposal's converted ground floors, in the Ghent Neighborhood League only; the homes
   above them stay, and so do their residents.
 
+*Every floor, not only the ground.* Jason, 12-13: "For the total stacked bars are we taking into account floor area and
+not just parcel count? And is infill included in this account? If not it should be". The first bars are ground area
+(each half metre once), so a five-floor building counted only its footprint and the new homes showed as 3%. The second
+account adds every floor: open ground by use, plus each building's floor area. Today's floor area is the assessor's
+recorded area for each parcel (residential finished living plus commercial building area, over all its accounts);
+parcels with a building and no area on the roll (2% of today's floor area) get their footprint times
+their use's ratio of floor area to footprint (homes 2.10, others 3.28, shops 1.59: ours). The new homes are the lots'
+area times five floors times half the lot built times 85% usable, the infill model's own numbers, so they compare with
+the roll's finished area. The ground floors the proposal turns to shops (its `unit_sqft`, 60,000 m²) move from homes to
+shops.
+
+| Floor area, m² | Today | Car-free |
+|---|---|---|
+| Homes | 555,000 | 495,000 |
+| New homes on former lots | 0 | 240,400 |
+| Shops, cafes and workplaces | 36,100 | 96,100 |
+| Churches, schools, clinics, the City's buildings | 446,900 | 446,900 |
+| All the space: open ground plus every floor | 2.34 km² | 2.52 km² (+8%) |
+| For cars, as a share of all the space | 21% | 0 |
+| Floor area of homes a resident | 85 m² | 59 m² (40 m² in the new homes) |
+
+- The infill is 10% of all the space car-free, and a third of the homes' floor area: 6,010 people at the infill model's
+  40 m² each.
+- Today a resident of Ghent has 85 m² of home (about 915 sq ft) on average; the new homes give 40 m² (430 sq ft), the
+  infill model's figure, and the average across Ghent car-free is 59 m² (635 sq ft).
+
 Limits. A building's use is its parcel's class on the assessor's roll; condominiums and mixed buildings take one use.
+The roll's area is finished space: unfinished floors and garages aren't in it, and structured parking isn't separated
+from the hospital's and other buildings' area, so floor space for cars is undercounted today.
 Residents are placed at random on the homes' footprints in their census block, not by floors or units. Car places
 follow our order (driveways, home lots, then the curb), so the curb count is one reading of 1,500 to 2,280. The bus way
 goes on streets a bus runs along today (GTFS shapes within 6 m over 60% of the street); everywhere else a 20-ft fire

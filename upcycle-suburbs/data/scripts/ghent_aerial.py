@@ -55,6 +55,7 @@ import unsprawl as U  # noqa: E402
 SURVEY = "/home/user/street-smarts/data/ghent"
 
 FT = 0.3048
+SQFT = 0.09290304
 RES = 0.5                       # metres a cell
 PAD = 60.0                      # context drawn around the leagues, metres
 SEED = 12
@@ -69,7 +70,7 @@ MIDDAY = (10 * 3600, 15 * 3600)
 
 # what each cell is (paint order for today is below); colours are the Unsprawled page's tokens where it has one
 K = ["outside", "homes", "new_homes", "shops", "civic", "walk", "green_public", "green_private", "bus", "street", "parking", "water"]
-NAME = {"homes": "Homes", "new_homes": "New homes on former parking lots, five floors", "shops": "Shops, cafes, workplaces (ground floor)", "civic": "Churches, schools, clinics, the City's buildings",
+NAME = {"homes": "Homes", "new_homes": "New homes on former parking lots, five floors", "shops": "Shops, cafes and workplaces", "civic": "Churches, schools, clinics, the City's buildings",
         "walk": "Sidewalks, walking streets and plazas", "green_public": "Public green: parks, verges, planted streets, courtyards",
         "green_private": "Yards and gardens", "bus": "Bus way", "street": "Streets for cars", "parking": "Parking: lots, curb lanes, driveways",
         "water": "Water"}
@@ -402,6 +403,37 @@ def main():
     share = lambda A: {k: float(((A == code[k]) & inside).sum()) * cell_m2 for k in K if k != "outside"}
     s0, s1 = share(today), share(G2)
     tot = float(inside.sum()) * cell_m2
+    # ---- floor area: the roll's finished area on every floor (residential finished living plus commercial building
+    # area, all of a parcel's accounts), by the parcel's use; parcels with a building and no area on the roll get their
+    # footprint times their use's floors-to-footprint ratio (ours)
+    fa = collections.defaultdict(float)
+    for r in csv.DictReader(open(os.path.join(RAW, "assessments.csv"), newline="")):
+        fa[r["gpin"]] += (float(r["residential_finished_living"] or 0) + float(r["commercial_building_area"] or 0)) * SQFT
+    in_area = {gp for gp, sh_ in parcels if sh_.representative_point().within(area)}
+    foot = collections.Counter()
+    for g, gp, u in b_use:
+        if gp in in_area:
+            foot[gp] += g.area
+    floor, rec_fp, est = collections.Counter(), collections.Counter(), collections.Counter()
+    for gp in in_area:
+        u = use_of(num(gp)); floor[u] += fa.get(gp, 0.0)
+        if fa.get(gp, 0.0) > 0:
+            rec_fp[u] += foot[gp]
+    ratio = {u: floor[u] / rec_fp[u] for u in rec_fp if rec_fp[u] > 0}
+    for gp in in_area:
+        if fa.get(gp, 0.0) == 0 and foot[gp] > 0:
+            u = use_of(num(gp)); est[u] += foot[gp] * ratio.get(u, 1.0)
+    for u, v in est.items():
+        floor[u] += v
+    moved = sum(min(float(v.get("unit_sqft") or 0) * SQFT, fa.get(g, 0.0) or 1e12) for g, v in P["parcels"].items()
+                if v.get("status") == "converted" and g in in_area)
+    floor_cf = collections.Counter(floor)
+    floor_cf["homes"] -= moved; floor_cf["shops"] += moved
+    floor_cf["new_homes"] = counted_m2 * IN.FLOORS * IN.COVER * IN.USABLE
+    OPEN = ["walk", "green_public", "green_private", "bus", "street", "parking", "water"]
+    allsp = lambda sg, fl: {k: (sg[k] if k in OPEN else float(fl.get(k, 0.0))) for k in K if k != "outside"}
+    a0, a1 = allsp(s0, floor), allsp(s1, floor_cf)
+    t0, t1 = sum(a0.values()), sum(a1.values())
     res = {
         "what": "Ghent from above, today and car-free: every half metre of the pilot's two civic leagues by use; one dot a resident and one a car.",
         "jason": "We're trying to go car free - lets focus on the goal. Let's do a aerial color coded view of current vs car free Ghent - pedestrian spaces, shops, housing, bus stops, vs cars, streets, and parking, with dot unit density visualization",
@@ -409,6 +441,15 @@ def main():
         "ground_m2": {"today": s0, "car_free": s1},
         "ground_share": {"today": {k: v / tot for k, v in s0.items()}, "car_free": {k: v / tot for k, v in s1.items()}},
         "for_cars_share": {"today": (s0["street"] + s0["parking"]) / tot, "car_free": (s1["street"] + s1["parking"]) / tot},
+        "floor_m2": {"today": dict(floor), "car_free": dict(floor_cf)},
+        "floor_estimated_m2": dict(est), "floor_to_footprint": ratio, "ground_floors_turned_to_shops_m2": moved,
+        "new_homes_floor": "the lots' area x five floors x half the lot built x 85% usable (infill_norfolk.py), to compare with the roll's finished area",
+        "all_space_m2": {"today": a0, "car_free": a1},
+        "all_space_share": {"today": {k: v / t0 for k, v in a0.items()}, "car_free": {k: v / t1 for k, v in a1.items()}},
+        "for_cars_share_all_space": {"today": (a0["street"] + a0["parking"]) / t0, "car_free": (a1["street"] + a1["parking"]) / t1},
+        "homes_floor_a_resident_m2": {"today": floor["homes"] / max(len(people), 1),
+                                      "car_free": (floor_cf["homes"] + floor_cf["new_homes"]) / max(len(people) + n_new, 1),
+                                      "in_the_new_homes": IN.M2_PERSON},
         "people": {"today": int(len(people)), "newcomers": n_new, "car_free": int(len(people)) + n_new},
         "cars": {"today": int(len(cars)), "in_driveways_and_home_lots": int(len(cars) - on_curb), "on_the_curb": int(on_curb), "car_free": 0},
         "home_lot_spaces": lot_home_spaces,
@@ -432,7 +473,7 @@ def draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_i
     x0, x1, y0, y1 = ext
     cmap = ListedColormap([COL[k] for k in K])
     w_m, h_m = x1 - x0, y1 - y0
-    fig_w, low = 15.0, 4.6
+    fig_w, low = 15.0, 6.4
     map_h = fig_w / 2 * h_m / w_m
     fig = plt.figure(figsize=(fig_w, map_h + low), dpi=200)
     fig.patch.set_facecolor("white")
@@ -471,42 +512,50 @@ def draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_i
             ax.text(x0 + 120, y0 + 30, "200 m", ha="center", va="bottom", fontsize=9, color=INK)
     lg = fig.add_axes([0.02, 0.008, 0.96, 1 - top - 0.016]); lg.axis("off"); lg.set_xlim(0, 1); lg.set_ylim(0, 1)
     order = ["homes", "new_homes", "shops", "civic", "walk", "green_public", "green_private", "bus", "street", "parking", "water"]
-    sh = res["ground_share"]
-    X0, WB, BH = 0.1, 0.89, 0.085
-    for j, (st, lab) in enumerate([("today", "Today"), ("car_free", "Car-free")]):
-        y = 0.80 - j * 0.16
-        lg.text(0.0, y + BH / 2, lab, fontsize=12, fontweight="bold", va="center", color=INK)
-        x = X0
-        car_from = None
-        for kk in order:
-            v = sh[st][kk]
-            if v <= 0:
-                continue
-            if kk == "street":
-                car_from = x
-            lg.add_patch(plt.Rectangle((x, y), WB * v, BH, facecolor=COL[kk], edgecolor="white", lw=1.5))
-            if v > 0.03:
-                tc = "white" if kk in ("street", "green_public", "bus", "new_homes") else INK
-                lg.text(x + WB * v / 2, y + BH / 2, f"{100 * v:.0f}%", ha="center", va="center", fontsize=9.5, color=tc)
-            x += WB * v
-            if kk == "parking" and car_from is not None:
-                lg.plot([car_from, car_from, x, x], [y + BH + 0.012, y + BH + 0.03, y + BH + 0.03, y + BH + 0.012], color=INK, lw=1)
-                lg.text((car_from + x) / 2, y + BH + 0.04, f"for cars: {100 * res['for_cars_share'][st]:.0f}% of the ground",
-                        ha="center", va="bottom", fontsize=9.5, color=INK, fontweight="bold")
+    X0, WB, BH = 0.1, 0.83, 0.052
+    accounts = [("The ground", res["ground_share"], res["for_cars_share"], "of the ground", 0.955, res["ground_m2"]),
+                ("The ground and every floor: open ground plus the floor area of every building (bar length to scale)",
+                 res["all_space_share"], res["for_cars_share_all_space"], "of all the space", 0.70, res["all_space_m2"])]
+    for head, sh, cs, word, ytop, m2 in accounts:
+        tots = {st: sum(m2[st].values()) for st in ("today", "car_free")}
+        tmax = max(tots.values())
+        lg.text(X0, ytop, head, fontsize=10.5, fontweight="bold", va="center", color=INK)
+        for j, (st, lab) in enumerate([("today", "Today"), ("car_free", "Car-free")]):
+            y = ytop - 0.115 - j * 0.09
+            lg.text(0.0, y + BH / 2, lab, fontsize=11.5, fontweight="bold", va="center", color=INK)
+            x = X0
+            wb = WB * tots[st] / tmax
+            car_from = None
+            for kk in order:
+                v = sh[st][kk]
+                if v <= 0:
+                    continue
+                if kk == "street":
+                    car_from = x
+                lg.add_patch(plt.Rectangle((x, y), wb * v, BH, facecolor=COL[kk], edgecolor="white", lw=1.5))
+                if v > 0.03:
+                    tc = "white" if kk in ("street", "green_public", "bus", "new_homes") else INK
+                    lg.text(x + wb * v / 2, y + BH / 2, f"{100 * v:.0f}%", ha="center", va="center", fontsize=9, color=tc)
+                x += wb * v
+                if kk == "parking" and car_from is not None:
+                    lg.plot([car_from, car_from, x, x], [y + BH + 0.008, y + BH + 0.02, y + BH + 0.02, y + BH + 0.008], color=INK, lw=1)
+                    lg.text((car_from + x) / 2, y + BH + 0.026, f"for cars: {100 * cs[st]:.0f}% {word}",
+                            ha="center", va="bottom", fontsize=9, color=INK, fontweight="bold")
+            lg.text(x + 0.006, y + BH / 2, f"{tots[st] / 1e6:.2f} km\u00b2", va="center", fontsize=9.5, color=INK)
     groups = [("For people", ["homes", "new_homes", "shops", "civic", "walk", "green_public", "green_private", "bus", "water"], 0.1, 3),
               ("For cars", ["street", "parking"], 0.8, 1)]
     for gname, items, gx, ncol in groups:
-        lg.text(gx, 0.47, gname, fontsize=10.5, fontweight="bold", color=INK, va="center")
+        lg.text(gx, 0.355, gname, fontsize=10.5, fontweight="bold", color=INK, va="center")
         for j, kk in enumerate(items):
             r, c = j % 3, j // 3
-            xx, yy = gx + [0.0, 0.255, 0.54][c], 0.385 - r * 0.075
-            lg.add_patch(plt.Rectangle((xx, yy), 0.014, 0.045, facecolor=COL[kk], edgecolor="#c9cdd3" if kk in ("walk", "water") else "none", lw=0.6))
-            lg.text(xx + 0.02, yy + 0.0225, NAME[kk], fontsize=9, va="center", color=INK)
+            xx, yy = gx + [0.0, 0.255, 0.54][c], 0.29 - r * 0.055
+            lg.add_patch(plt.Rectangle((xx, yy), 0.014, 0.034, facecolor=COL[kk], edgecolor="#c9cdd3" if kk in ("walk", "water") else "none", lw=0.6))
+            lg.text(xx + 0.02, yy + 0.017, NAME[kk], fontsize=9, va="center", color=INK)
     notes = [("o", INK, 3, "none", f"One dot a resident: {p['today']:,} today. Car-free, {p['car_free']:,}: the same people, and {p['newcomers']:,} more in courtyard buildings on the lots."),
              ("o", CAR, 3, "none", f"One dot a car: the residents' {cr['today']:,}, {cr['on_the_curb']:,} of them on the curb. The lots of churches, shops and offices are empty at night. Car-free, none."),
              ("o", "white", 9, STOP, f"A bus stop, sized by buses an hour at midday: {bd['today']:.0f} departures an hour across Ghent's stops today; {bd['car_free']:.0f} with routes 2, 4, 11, 23 and 44 every 10 minutes.")]
     for j, (m, c, ms, ec, t) in enumerate(notes):
-        yy = 0.14 - j * 0.055
+        yy = 0.105 - j * 0.04
         lg.plot([0.007], [yy], marker=m, ms=ms, mfc=c, mec=ec if ec != "none" else c, mew=1.3, ls="none")
         lg.text(0.02, yy, t, fontsize=9, va="center", color=INK)
     fig.savefig(os.path.join(OUT, "ghent_aerial.png"), dpi=200, facecolor="white")
