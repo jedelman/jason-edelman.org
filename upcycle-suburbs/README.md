@@ -6067,6 +6067,101 @@ in the span line. Every job counts from every Ghent block, not only its holder's
 distance times 1.3, and nothing for bridges, tunnels or traffic. Thirty-minute shares move a
 point either way between 15 and 10 minutes because each trip is the median of three departures.
 
+**Ghent: the jobs close in, the curbs, and the walk** (12-13, `data/scripts/ghent_jobs.py`, `data/scripts/ghent_curbs.py`,
+`data/output/ghent_jobs.json`, `data/output/ghent_curbs.json`). Jason, 12-13: "Hmm. I'm wondering what it would take to
+bring the jobs close in... And eliminate street parking. Ghent-streets has info on the geometry - walkability here is
+technically achieved but the quality is quite low". Ghent is the pilot's two civic leagues, as above.
+
+*The jobs are already close in.* LODES 2024, within a straight line of Ghent's centre (its residents' mean position):
+
+| | Jobs | Workers who live there | Jobs a resident worker |
+|---|---|---|---|
+| Within 2 km | 35,753 | 10,861 | 3.3 |
+| of them, health care and social assistance | 13,421 | 2,014 | 6.7 |
+| of them, accommodation and food | 3,946 | 1,249 | 3.2 |
+| Within 5 km | 85,811 | 44,481 | 1.9 |
+
+Where the people who hold the jobs within 2 km live (30,988 of those jobs are in the OD file, which counts only
+holders who live in Virginia):
+
+| Holder lives | 0–5 km | 5–10 km | 10–20 km | 20–40 km | over 40 km |
+|---|---|---|---|---|---|
+| Share of the jobs | 15% | 19% | 37% | 21% | 8% |
+| Of them, paid more than $3,333 a month | 46% | 53% | 66% | 66% | 65% |
+
+So about 20,400 of the jobs within 2 km of Ghent are held by people who live more than 10 km away, while half of
+Ghent's own working residents in the OD file (2,602) work more than 10 km away; 64% of those far jobs pay more than
+$3,333 a month, and 61% of their jobs within 5 km do. The commutes cross.
+
+What two moves would add:
+- *Homes for the people who already work nearby.* The infill model's lots in the pilot hold 6,800 people at five floors
+  (31.6 acres; the pilots section above).
+- *Ground floors.* street-smarts' Ghent proposal (`tools/ghent/propose.py`, the Ghent Neighborhood League only)
+  converts 296 ground floors: 140 food, 93 retail, 63 services. At the size of Norfolk's establishments under 20
+  employees (County Business Patterns 2022, class midpoints 2.5, 7 and 14.5: ours) that is about 2,065 jobs; at 2.5
+  each, 740. Against the 35,753 within 2 km that is 2% to 6% more, but all of it within a short walk.
+
+*The curbs.* The City's data doesn't map curb parking, so the spaces are what the widths allow by our rule: a
+residential street parks both sides at 26 ft curb to curb or more and one side from 20 ft; a two-way collector or
+arterial both sides from 36 ft and one side from 29 ft; a divided road none; 20 ft a space, 20 ft kept clear at each
+end of a street, and driveways take their own width. Widths are cut across every street every 10 m on the City's
+pavement layer.
+
+| | |
+|---|---|
+| Streets | 31.5 km (17.4 km residential) on 1.7 km² |
+| Curb-to-curb, median | 28.6 ft residential; 33.2 ft collectors and arterials |
+| Curb spaces by the rule | about 3,650 (2,766 on residential streets, 885 on collectors and arterials), lining 56% of the curb |
+| The curb lane they take | 11.7 acres, at 7 ft wide |
+| Households and cars (ACS 2019–2023) | 2,994 households, about 3,950 cars |
+| Off-street on home parcels | 6.6 acres of lots (about 890 spaces at 30 m² a space, stall and aisle: ours) and 782 driveways (one or two cars each: ours): 1,670 to 2,450 |
+| Cars with no off-street space at home | 1,500 to 2,280 |
+| Parking lots on other parcels (churches, shops, offices) | 33.6 acres, about 4,530 spaces |
+
+*The walk*, measured on the same cuts, with trees and streetlights read where street-smarts' survey reaches (27.3 km
+of the 31.5):
+
+| | |
+|---|---|
+| Street sides with a sidewalk in the City's layer | 85% (89% on residential streets); a divided road's carriageway counts its outer side |
+| Sidewalk width | median 5.6 ft; 26% under 5 ft, 4% under 4 ft |
+| Driveways crossing | 2.6 per 100 m of residential street, one every 39 m; 1.8 per 100 m over all streets |
+| Parked cars on the curb | 56% of its length, by the rule above |
+| City trees within 12 m of the street | 7.7 per 100 m; none on 22% of the street length |
+| Streetlights within 15 m | 6.2 per 100 m |
+| Speed limits | 20 mph on 61% of the street length, 25 on 21%, 30 on 17% |
+| The streets with the shops, to cross | Colley Ave up to 51 ft curb to curb, W Brambleton 48, Hampton Blvd 45, Colonial and Redgate 39–40, at 25–30 mph |
+
+Our reading (Jason's to confirm).
+- **Bringing the jobs close in, in Ghent, means bringing their holders close in.** There are three jobs for every worker
+  who lives within 2 km, nearly seven in health care. The homes are what's missing, not the work: the 20,400 long
+  commutes into the 2 km ring are the market for homes on Ghent's lots. Ghent's own far commuters would need a job
+  change to come in, which is the life-event lever (the section on what moves people to give up cars).
+- **Street parking can go before a single car does.** 1,500 to 2,280 cars depend on the curb, and the lots on Ghent's
+  churches, shops and offices hold about 4,530 spaces. Shared at night, they take the curb's cars while the cars are
+  still here. Then, as cars leave, the lots become the infill ground. The cars move twice and then go.
+- **The walk passes on distance and fails on the edge.** A 5.6-ft sidewalk, a driveway every 39 m, parked cars along
+  half the curb, a fifth of the street without a city tree, and 40 to 50 ft of pavement to cross on the streets with
+  the shops. Taking the curb lane back keeps the 20-ft fire lane on the median residential street (28.6 ft) and frees
+  8.6 ft, 4.3 ft a side: the sidewalk nearly doubles, or a planting strip goes in. street-smarts' plan for
+  the Ghent Neighborhood League (`tools/ghent/streets.py`, Jason's "maximal", 11-28) already draws this street by
+  street.
+
+Limits. The curb spaces are physical room by our rule, not what signs and meters allow; arterials may carry more travel
+lanes than the rule assumes. Sidewalk widths are where a cut perpendicular to the street crosses the City's sidewalk
+polygons; a cut at a driveway apron or a corner reads wide. Trees are the City's inventory, not private yard trees.
+Garages aren't mapped. The lots' daytime use isn't measured, so "shared at night" is a proposal. LODES counts jobs, not
+people, and leaves out uniformed military; distances are straight lines.
+
+Sources: U.S. Census Bureau, [LEHD Origin-Destination Employment Statistics (LODES 8), 2024](https://lehd.ces.census.gov/data/)
+(WAC, RAC and OD main, Virginia) and the LODES Technical Document's sector codes; County Business Patterns 2022
+(county file, `data/raw/reach/cbp/cbp22co.txt`); City of Norfolk street centrelines, pavement, driveways, sidewalks,
+sidewalk areas and parking lots (`data/raw/`); street-smarts' Ghent survey (the City's tree data, data.norfolk.gov
+cmvv-agyb, and its streetlight data, 5qpt-tdve) and proposal; ACS 2019–2023 B25044 by block group (pilots_norfolk.py).
+
+Run, from `data/`: `python3 scripts/ghent_jobs.py` and `python3 scripts/ghent_curbs.py` (both read street-smarts' Ghent
+data from `/home/user/street-smarts/data/ghent`).
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule

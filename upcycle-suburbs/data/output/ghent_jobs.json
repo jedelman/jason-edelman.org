@@ -1,0 +1,468 @@
+{
+ "what": "Ghent: what it would take to bring the jobs close in.",
+ "jason": "Hmm. I'm wondering what it would take to bring the jobs close in... And eliminate street parking.",
+ "ghent_centre": [
+  36.86278,
+  -76.29659
+ ],
+ "rings": {
+  "within_2_km": {
+   "jobs": 35753,
+   "resident_workers": 10861,
+   "jobs_per_resident_worker": 3.29,
+   "by_sector": {
+    "health care and social assistance": {
+     "jobs": 13421,
+     "resident_workers": 2014,
+     "ratio": 6.66
+    },
+    "accommodation and food": {
+     "jobs": 3946,
+     "resident_workers": 1249,
+     "ratio": 3.16
+    },
+    "professional and technical": {
+     "jobs": 3295,
+     "resident_workers": 1009,
+     "ratio": 3.27
+    },
+    "education": {
+     "jobs": 2010,
+     "resident_workers": 1063,
+     "ratio": 1.89
+    },
+    "administrative and support": {
+     "jobs": 1990,
+     "resident_workers": 905,
+     "ratio": 2.2
+    },
+    "transport and warehousing": {
+     "jobs": 1770,
+     "resident_workers": 533,
+     "ratio": 3.32
+    },
+    "retail": {
+     "jobs": 1469,
+     "resident_workers": 936,
+     "ratio": 1.57
+    },
+    "other services": {
+     "jobs": 1194,
+     "resident_workers": 319,
+     "ratio": 3.74
+    },
+    "arts and recreation": {
+     "jobs": 1077,
+     "resident_workers": 231,
+     "ratio": 4.66
+    },
+    "finance and insurance": {
+     "jobs": 1067,
+     "resident_workers": 357,
+     "ratio": 2.99
+    },
+    "real estate": {
+     "jobs": 962,
+     "resident_workers": 247,
+     "ratio": 3.89
+    },
+    "public administration": {
+     "jobs": 955,
+     "resident_workers": 380,
+     "ratio": 2.51
+    },
+    "information": {
+     "jobs": 808,
+     "resident_workers": 185,
+     "ratio": 4.37
+    },
+    "construction": {
+     "jobs": 704,
+     "resident_workers": 448,
+     "ratio": 1.57
+    },
+    "manufacturing": {
+     "jobs": 538,
+     "resident_workers": 460,
+     "ratio": 1.17
+    },
+    "management of companies": {
+     "jobs": 413,
+     "resident_workers": 209,
+     "ratio": 1.98
+    },
+    "wholesale": {
+     "jobs": 114,
+     "resident_workers": 244,
+     "ratio": 0.47
+    },
+    "utilities": {
+     "jobs": 20,
+     "resident_workers": 65,
+     "ratio": 0.31
+    },
+    "agriculture": {
+     "jobs": 0,
+     "resident_workers": 5,
+     "ratio": 0.0
+    },
+    "mining": {
+     "jobs": 0,
+     "resident_workers": 2,
+     "ratio": 0.0
+    }
+   }
+  },
+  "within_5_km": {
+   "jobs": 85811,
+   "resident_workers": 44481,
+   "jobs_per_resident_worker": 1.93,
+   "by_sector": {
+    "health care and social assistance": {
+     "jobs": 18105,
+     "resident_workers": 7809,
+     "ratio": 2.32
+    },
+    "education": {
+     "jobs": 15680,
+     "resident_workers": 4388,
+     "ratio": 3.57
+    },
+    "administrative and support": {
+     "jobs": 7807,
+     "resident_workers": 3920,
+     "ratio": 1.99
+    },
+    "accommodation and food": {
+     "jobs": 6129,
+     "resident_workers": 4769,
+     "ratio": 1.29
+    },
+    "professional and technical": {
+     "jobs": 5974,
+     "resident_workers": 3388,
+     "ratio": 1.76
+    },
+    "manufacturing": {
+     "jobs": 5490,
+     "resident_workers": 2224,
+     "ratio": 2.47
+    },
+    "public administration": {
+     "jobs": 5149,
+     "resident_workers": 1609,
+     "ratio": 3.2
+    },
+    "construction": {
+     "jobs": 3705,
+     "resident_workers": 2009,
+     "ratio": 1.84
+    },
+    "transport and warehousing": {
+     "jobs": 3698,
+     "resident_workers": 2703,
+     "ratio": 1.37
+    },
+    "retail": {
+     "jobs": 2886,
+     "resident_workers": 4446,
+     "ratio": 0.65
+    },
+    "other services": {
+     "jobs": 2220,
+     "resident_workers": 1302,
+     "ratio": 1.71
+    },
+    "real estate": {
+     "jobs": 1744,
+     "resident_workers": 891,
+     "ratio": 1.96
+    },
+    "arts and recreation": {
+     "jobs": 1589,
+     "resident_workers": 868,
+     "ratio": 1.83
+    },
+    "finance and insurance": {
+     "jobs": 1507,
+     "resident_workers": 1361,
+     "ratio": 1.11
+    },
+    "information": {
+     "jobs": 1372,
+     "resident_workers": 692,
+     "ratio": 1.98
+    },
+    "wholesale": {
+     "jobs": 1216,
+     "resident_workers": 1052,
+     "ratio": 1.16
+    },
+    "utilities": {
+     "jobs": 889,
+     "resident_workers": 213,
+     "ratio": 4.17
+    },
+    "management of companies": {
+     "jobs": 636,
+     "resident_workers": 798,
+     "ratio": 0.8
+    },
+    "agriculture": {
+     "jobs": 9,
+     "resident_workers": 29,
+     "ratio": 0.31
+    },
+    "mining": {
+     "jobs": 6,
+     "resident_workers": 10,
+     "ratio": 0.6
+    }
+   }
+  }
+ },
+ "who_holds_the_near_jobs": {
+  "jobs_within_2_km": {
+   "jobs_in_the_od_file": 30988,
+   "holders_living": {
+    "0-5 km": {
+     "jobs": 4777,
+     "share": 0.154,
+     "pay_share": {
+      "$1,250 a month or less": 0.219,
+      "$1,251 to $3,333": 0.325,
+      "more than $3,333": 0.456
+     }
+    },
+    "5-10 km": {
+     "jobs": 5851,
+     "share": 0.189,
+     "pay_share": {
+      "$1,250 a month or less": 0.167,
+      "$1,251 to $3,333": 0.302,
+      "more than $3,333": 0.531
+     }
+    },
+    "10-20 km": {
+     "jobs": 11332,
+     "share": 0.366,
+     "pay_share": {
+      "$1,250 a month or less": 0.124,
+      "$1,251 to $3,333": 0.212,
+      "more than $3,333": 0.664
+     }
+    },
+    "20-40 km": {
+     "jobs": 6661,
+     "share": 0.215,
+     "pay_share": {
+      "$1,250 a month or less": 0.137,
+      "$1,251 to $3,333": 0.203,
+      "more than $3,333": 0.66
+     }
+    },
+    "40- km": {
+     "jobs": 2367,
+     "share": 0.076,
+     "pay_share": {
+      "$1,250 a month or less": 0.15,
+      "$1,251 to $3,333": 0.201,
+      "more than $3,333": 0.65
+     }
+    }
+   }
+  },
+  "jobs_within_5_km": {
+   "jobs_in_the_od_file": 74596,
+   "holders_living": {
+    "0-5 km": {
+     "jobs": 12091,
+     "share": 0.162,
+     "pay_share": {
+      "$1,250 a month or less": 0.186,
+      "$1,251 to $3,333": 0.312,
+      "more than $3,333": 0.502
+     }
+    },
+    "5-10 km": {
+     "jobs": 17555,
+     "share": 0.235,
+     "pay_share": {
+      "$1,250 a month or less": 0.141,
+      "$1,251 to $3,333": 0.293,
+      "more than $3,333": 0.566
+     }
+    },
+    "10-20 km": {
+     "jobs": 26129,
+     "share": 0.35,
+     "pay_share": {
+      "$1,250 a month or less": 0.119,
+      "$1,251 to $3,333": 0.211,
+      "more than $3,333": 0.671
+     }
+    },
+    "20-40 km": {
+     "jobs": 13913,
+     "share": 0.187,
+     "pay_share": {
+      "$1,250 a month or less": 0.133,
+      "$1,251 to $3,333": 0.193,
+      "more than $3,333": 0.674
+     }
+    },
+    "40- km": {
+     "jobs": 4908,
+     "share": 0.066,
+     "pay_share": {
+      "$1,250 a month or less": 0.146,
+      "$1,251 to $3,333": 0.209,
+      "more than $3,333": 0.645
+     }
+    }
+   }
+  }
+ },
+ "ghents_workers": {
+  "workers_in_the_od_file": 2602,
+  "by_sector_rac": {
+   "health care and social assistance": 491,
+   "education": 356,
+   "professional and technical": 303,
+   "accommodation and food": 264,
+   "retail": 193,
+   "administrative and support": 180,
+   "transport and warehousing": 125,
+   "public administration": 119,
+   "construction": 114,
+   "manufacturing": 105,
+   "finance and insurance": 101,
+   "other services": 73,
+   "wholesale": 67,
+   "management of companies": 62,
+   "real estate": 61,
+   "arts and recreation": 61,
+   "information": 56,
+   "utilities": 15,
+   "agriculture": 2,
+   "mining": 1
+  },
+  "rac_workers": 2749,
+  "jobs_by_distance": {
+   "0-5 km": {
+    "jobs": 962,
+    "share": 0.37,
+    "pay_share": {
+     "$1,250 a month or less": 0.173,
+     "$1,251 to $3,333": 0.217,
+     "more than $3,333": 0.61
+    },
+    "industry_share": {
+     "goods-producing": 0.057,
+     "trade, transport, utilities": 0.076,
+     "all other services": 0.867
+    }
+   },
+   "5-10 km": {
+    "jobs": 320,
+    "share": 0.123,
+    "pay_share": {
+     "$1,250 a month or less": 0.159,
+     "$1,251 to $3,333": 0.259,
+     "more than $3,333": 0.581
+    },
+    "industry_share": {
+     "goods-producing": 0.056,
+     "trade, transport, utilities": 0.241,
+     "all other services": 0.703
+    }
+   },
+   "10-20 km": {
+    "jobs": 596,
+    "share": 0.229,
+    "pay_share": {
+     "$1,250 a month or less": 0.129,
+     "$1,251 to $3,333": 0.208,
+     "more than $3,333": 0.663
+    },
+    "industry_share": {
+     "goods-producing": 0.087,
+     "trade, transport, utilities": 0.153,
+     "all other services": 0.76
+    }
+   },
+   "20-40 km": {
+    "jobs": 404,
+    "share": 0.155,
+    "pay_share": {
+     "$1,250 a month or less": 0.126,
+     "$1,251 to $3,333": 0.245,
+     "more than $3,333": 0.629
+    },
+    "industry_share": {
+     "goods-producing": 0.131,
+     "trade, transport, utilities": 0.092,
+     "all other services": 0.777
+    }
+   },
+   "40- km": {
+    "jobs": 320,
+    "share": 0.123,
+    "pay_share": {
+     "$1,250 a month or less": 0.138,
+     "$1,251 to $3,333": 0.234,
+     "more than $3,333": 0.628
+    },
+    "industry_share": {
+     "goods-producing": 0.084,
+     "trade, transport, utilities": 0.303,
+     "all other services": 0.613
+    }
+   }
+  }
+ },
+ "the_proposals_ground_floors": {
+  "ground_floors_converted": {
+   "food": 140,
+   "retail": 93,
+   "services": 63
+  },
+  "jobs_at_small_establishment_size": 2065,
+  "jobs_at_2_5_a_ground_floor": 740.0,
+  "size_used": {
+   "food": 7.9,
+   "retail": 6.8,
+   "services": 5.1
+  },
+  "cbp_norfolk_2022": {
+   "food": {
+    "establishments_under_20": 418,
+    "mean_size_at_midpoints": 7.947368421052632,
+    "all_establishments": 601,
+    "employees": 9835
+   },
+   "retail": {
+    "establishments_under_20": 631,
+    "mean_size_at_midpoints": 6.814580031695721,
+    "all_establishments": 764,
+    "employees": 12632
+   },
+   "services": {
+    "establishments_under_20": 551,
+    "mean_size_at_midpoints": 5.058983666061706,
+    "all_establishments": 600,
+    "employees": 4640
+   }
+  }
+ },
+ "the_infill_lots": {
+  "acres": 31.6,
+  "people_at_five_floors": 6800
+ },
+ "sectors": "LODES Technical Document 8: CNS01-20 are NAICS sectors 11, 21, 22, 23, 31-33, 42, 44-45, 48-49, 51, 52, 53, 54, 55, 56, 61, 62, 71, 72, 81, 92",
+ "limits": [
+  "LODES counts jobs, not people; uniformed military are left out; the OD main file has only jobs whose holders live in Virginia.",
+  "Distances are straight lines from Ghent's centre.",
+  "Ground-floor jobs use Norfolk's small establishments at class midpoints, not a survey of shops like these."
+ ]
+}
