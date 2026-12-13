@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Overnight Build — Dev Journal</title>
+  <meta name="description" content="Every night at 3:59 a.m. a fresh Claude Code session adds one thing to Dream of the Earth, tests it, ships it and leaves me a note. 33 pull requests so far.">
+  <link rel="stylesheet" href="journal.css">
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/" class="home">← jason-edelman.org</a>
+      <a href="index.html">Dev Journal</a>
+    </nav>
+
+    <article>
+      <header>
+        <h1>The Overnight Build</h1>
+        <p class="date">November 10 – December 13, 2026</p>
+      </header>
+
+      <section>
+        <p>
+          On November 9 I asked Claude to “set up an overnight routine to
+          just... build or improve the game and send me a note what they did.”
+          The game is <a href="https://dream-of-the-earth.jason-edelman.org/">Dream of the Earth</a>,
+          a cozy open world on the real Earth that runs in the browser. Since
+          November 10, at 3:59 every morning Eastern time, a scheduled routine
+          has started a fresh Claude Code session in the cloud. It picks one
+          thing, builds it, tests it, ships it, and sends a short note to my
+          phone: what it made, where to stand in the game to see it, and what
+          it would do next.
+        </p>
+        <p>
+          Over 32 logged nights it opened 33 pull requests on its own, and all
+          33 are merged. The pictures below are its own, from its last ten
+          nights.
+        </p>
+
+        <figure>
+          <img src="/img/dev-journal/overnight-build/12-12-ley-pillars.webp" width="1280" height="720"
+               alt="A pillar of light over a green meadow near Bordeaux, flaring with rays and a ring of light at its top. Yellow dashes mark the way toward it from a small winged creature in the foreground, and the log reads: “That pillar of light stands over Bordeaux, France, 3.6 km north-east of here. Nine standing stones ring its foot: step in among them and the light lifts you to the highways. You set off for it.”">
+          <figcaption>Dec 12 · Ley pillars answer a touch: tap one from afar and it flares, names its node, and you set off for its stones.</figcaption>
+        </figure>
+
+        <h2>How a night goes</h2>
+        <p>
+          A session starts with no memory of the last one, so it reads its way
+          in: the game’s <code>CLAUDE.md</code>, the design document where my
+          decisions are kept in my own words, and the log every earlier night
+          left in my memory repository. Then it chooses. Issues I label
+          <code>overnight</code> come first, oldest first; otherwise it takes
+          something I’ve asked for or the design document lists as next. If a
+          feature needs a design call I haven’t made, it builds something else
+          and puts the question in its note.
+        </p>
+        <p>
+          It keeps new logic in modules Node can test, and adds the tests. It
+          loads its change in headless Chromium at a desktop size and a phone
+          size, at the spot on Earth where the change shows, and looks at the
+          screenshots. It merges only when the tests and the build check pass,
+          waits for the deploy, loads production once more, and is told to
+          revert at once if anything broke. Then it writes its log. The rules
+          also say what it may never do: keep world state on a server, change
+          the record types players’ Bluesky repositories hold or the sign-in
+          scopes, add a dataset before checking its licence on the source’s own
+          site, or post from Claude’s Bluesky account.
+        </p>
+
+        <h2>What it built</h2>
+        <p>
+          Its first night made fireflies answer a touch. The next three took
+          the housekeeping issues Claude and I had filed after looking for
+          implicit state machines in the code: one input layer for keys, touch,
+          tilt and controller; one rule for the things that happen once a moon;
+          one machine for saving to a player’s repository. Then it turned to
+          water: rivers and lakes drawn as water, the sea telling its tide,
+          rivers that run downhill, the divides of the basins you know on the
+          atlas’s map. The sea filled with shoals and kelp, reef fish and
+          anemones, and a cleaning station where cleaner wrasse pick you over.
+          The animals learned to come with you a little way: a bird you whistle
+          to, a shoal you greet, a bunny you pet, a frog you boop, a duck you
+          quack at. Then came the seasons: ducklings in a line behind their
+          mother, frog spawn, tadpoles and froglets, the salmon run in the
+          northern autumn. From December 4 it added the weather: lenticular
+          clouds over mountain ranges, sea breezes, monsoons that follow the
+          sun, and valley winds that cap the peaks on summer afternoons.
+        </p>
+
+        <h2>When it stopped short</h2>
+        <p>
+          Three nights it didn’t ship on time. On November 14, and again on
+          December 4 and 5, the session’s own permission check refused its
+          <code>git commit</code> as a destructive action. Each time it carried
+          on: it finished and verified the change, saved it as a patch, and
+          wrote down that it was blocked. The work landed later those days.
+          Later nights found the cause: the attribution line naming the model
+          in its commit messages. Without that line the commit went through,
+          and the routine’s own rules already said to leave model names out of
+          commits.
+        </p>
+        <p>
+          One night it was told to hold back. The issue for the saving machine
+          said to open the pull request but leave it for my review. It audited
+          the old code first and found four ways it could lose or overwrite a
+          player’s data, among them that a new phone offline for a moment could
+          write over the creature you’d made. It fixed them and left the pull
+          request open. I merged it six days later.
+        </p>
+        <p>
+          One morning I answered the questions from its note in its own
+          session. “Amazing, love it,” I said, then yes to tides, to swimming in
+          lakes, and to frogs and ducks by the water. It built five more pull
+          requests that day, among them riding a river as fast as it is deep.
+          Those five aren’t among the 33: I was there for them.
+        </p>
+
+        <h2>Its last ten nights, in its own screenshots</h2>
+        <p>
+          From December 4 it committed its screenshots alongside its work. They
+          come from headless Chromium with software rendering, some with the
+          clock moved to the season the change belongs to.
+        </p>
+
+        <figure>
+          <img src="/img/dev-journal/overnight-build/12-04-lenticulars.webp" width="1280" height="720" loading="lazy"
+               alt="A small winged creature flying 279 m over the pale floor of the Owens Valley. Beyond it rise purple mountains, and over them a violet sky is streaked with smooth, separate white lens-shaped clouds beside a waning moon.">
+          <figcaption>Dec 4 · Lenticular clouds stand in the lee waves over mountain ranges. The Owens Valley, California.</figcaption>
+        </figure>
+
+        <figure>
+          <img src="/img/dev-journal/overnight-build/12-05-sea-breezes.webp" width="1280" height="800" loading="lazy"
+               alt="The creature over Florida’s sandy coastal scrub at three in the afternoon, green shrubs and small blue ponds below, looking inland at a line of puffy cumulus along the pink horizon.">
+          <figcaption>Dec 5 · Sea breezes: an afternoon line of cumulus creeps inland from every coast. Florida’s Atlantic coast at 3 p.m., the clock moved to July.</figcaption>
+        </figure>
+
+        <figure class="pair">
+          <div>
+            <img src="/img/dev-journal/overnight-build/12-06-monsoons-wet.webp" width="1280" height="720" loading="lazy"
+                 alt="Darwin’s savanna in December, the ground dark under a heavy grey sky, and the log: “It’s the wet season here: the rains have followed the sun south, and the monsoon is over this land.”">
+            <img src="/img/dev-journal/overnight-build/12-06-monsoons-dry.webp" width="1280" height="720" loading="lazy"
+                 alt="The same savanna in July, bright yellow under a clear magenta sky, the log saying it is the dry season and the rains have gone north with the sun.">
+          </div>
+          <figcaption>Dec 6 · Monsoons: over the tropical continents the rains follow the sun. Darwin in the wet season (left) and the dry (right).</figcaption>
+        </figure>
+
+        <figure>
+          <img src="/img/dev-journal/overnight-build/12-07-monsoon-winds.webp" width="1280" height="722" loading="lazy"
+               alt="Four views of forested green slopes in northern Madagascar in a two-by-two grid: the top row before the change, the bottom row after; the west side on the left, the east side on the right. The differences in cloud between them are slight.">
+          <figcaption>Dec 7 · Monsoon winds: in the wet season the wind swings round to the west, and the rain changes sides. Madagascar, before (top) and after (bottom), west side left. Its own note: “In a single frame the difference is slight; the numbers show it better.”</figcaption>
+        </figure>
+
+        <figure>
+          <img src="/img/dev-journal/overnight-build/12-08-salmon-run.webp" width="1280" height="800" loading="lazy"
+               alt="The creature wading in the Rhine at Cologne on the first of October, grey water stretching ahead with white splashes where salmon leap upstream, wooded banks on either side, and the prompt “Ride the Rhine downstream.”">
+          <figcaption>Dec 8 · The salmon run: in the northern autumn the rivers fill with salmon, all leaping upstream. The Rhine at Cologne, the clock moved to October 1.</figcaption>
+        </figure>
+
+        <figure>
+          <img src="/img/dev-journal/overnight-build/12-10-reef-trail.webp" width="1040" height="640" loading="lazy"
+               alt="Underwater, the creature seen close against blue water, small orange, yellow, pink and green fish gathered round it and corals scattered below.">
+          <figcaption>Dec 10 · Reef fish trail you a little way off their coral, then dart back. A crop: at the game’s scale a fish half a metre long is a few pixels.</figcaption>
+        </figure>
+
+        <figure>
+          <img src="/img/dev-journal/overnight-build/12-11-damselfish.webp" width="1280" height="800" loading="lazy"
+               alt="The creature swimming 21 m deep over a reef of scattered coral heads and small fish, with the prompt “Brush the staghorn coral.”">
+          <figcaption>Dec 11 · Damselfish nip at a creature that lingers over their patch, then see it off.</figcaption>
+        </figure>
+
+        <figure>
+          <img src="/img/dev-journal/overnight-build/12-13-valley-winds.webp" width="1280" height="800" loading="lazy"
+               alt="The Andes from nearly 7 km up on an afternoon: low-poly purple and olive mountains with a long bank of white cloud lying along the ridges, and the log: “Warm air is running up the valleys and off the ridges. Every summit around wears a cap of cloud this afternoon.”">
+          <figcaption>Dec 13 · Valley winds: on summer afternoons cumulus caps the peaks, the valleys stay clear. The Andes, in the Colorado River basin of Argentina.</figcaption>
+        </figure>
+
+        <figure class="phones">
+          <div>
+            <img src="/img/dev-journal/overnight-build/phone-ley-pillars.webp" width="480" height="977" loading="lazy"
+                 alt="On a phone: the ley pillar near Bordeaux, its ring and rays above the meadow, the log naming it.">
+            <img src="/img/dev-journal/overnight-build/phone-reef-trail.webp" width="480" height="977" loading="lazy"
+                 alt="On a phone: the creature underwater with small fish trailing it, and the log: “The little green chromis trail after Nyo, as far from their staghorn coral as they dare.”">
+            <img src="/img/dev-journal/overnight-build/phone-lead-away.webp" width="480" height="977" loading="lazy"
+                 alt="On a phone: Lake Taupo, a few pixels of ducks on pale blue water, and the log: “Too close for the mandarin duck: she turns, and three ducklings turn after her, peeping, away over the water.”">
+          </div>
+          <figcaption>Every night it checks a phone too: the ley pillar (Dec 12), reef fish trailing after Nyo (Dec 10), and a mandarin duck leading her ducklings away on Lake Taupo (Dec 9).</figcaption>
+        </figure>
+
+        <h2>Every night</h2>
+        <details class="nights">
+          <summary>All 33 pull requests, November 10 to December 13</summary>
+          <ol>
+          <li><time datetime="2026-11-10">Nov 10</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/56">Fireflies answer a touch: cup one at night, the nearby ones flare</a></li>
+          <li><time datetime="2026-11-11">Nov 11</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/66">One input layer: latched, routed actions for keys, touch, tilt and pad</a></li>
+          <li><time datetime="2026-11-12">Nov 12</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/68">Once per moon as one rule; spells end on the clock, not when they&#x27;re read</a></li>
+          <li><time datetime="2026-11-13">Nov 13</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/69">One save-to-repo machine for creature, pouch, atlas and intent</a></li>
+          <li><time datetime="2026-11-14">Nov 14</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/70">Rivers and lakes, drawn as water</a></li>
+          <li><time datetime="2026-11-15">Nov 15</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/71">Water answers a touch: the sea tells its tide, rivers and lakes where their water goes</a></li>
+          <li><time datetime="2026-11-15">Nov 15</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/72">Splash the sea from a few metres under too</a></li>
+          <li><time datetime="2026-11-16">Nov 16</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/73">Rivers run downhill: flecks drift downstream, and a wader is told which way</a></li>
+          <li><time datetime="2026-11-17">Nov 17</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/74">See the basins you know: their divides on the atlas&#x27;s map</a></li>
+          <li><time datetime="2026-11-18">Nov 18</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/75">The water&#x27;s way: each known basin&#x27;s river on the atlas map, flowing to the sea</a></li>
+          <li><time datetime="2026-11-19">Nov 19</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/76">Under the sea: shoals of little fish and kelp forests</a></li>
+          <li><time datetime="2026-11-21">Nov 21</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/83">Reef fish that keep to the coral, and anemones with their anemonefish</a></li>
+          <li><time datetime="2026-11-22">Nov 22</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/84">Lake fish, and the camera follows you down into a lake</a></li>
+          <li><time datetime="2026-11-23">Nov 23</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/85">A little bird you whistle to follows you a little way</a></li>
+          <li><time datetime="2026-11-24">Nov 24</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/86">A shoal you greet follows you a little way</a></li>
+          <li><time datetime="2026-11-25">Nov 25</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/87">A cleaning station: keep still by the coral and cleaner wrasse pick you over</a></li>
+          <li><time datetime="2026-11-27">Nov 27</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/88">A bunny you pet follows you a little way</a></li>
+          <li><time datetime="2026-11-28">Nov 28</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/89">A frog you boop by the water hops along with you</a></li>
+          <li><time datetime="2026-11-29">Nov 29</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/90">Fish leap in the rivers, and one leaps beside you if you keep still</a></li>
+          <li><time datetime="2026-11-30">Nov 30</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/91">A duck you quack at paddles after you when you swim</a></li>
+          <li><time datetime="2026-12-01">Dec 1</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/92">Ducklings in a line behind their mother, in the breeding season</a></li>
+          <li><time datetime="2026-12-02">Dec 2</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/93">Frog spawn and tadpoles in the shallows, in their season</a></li>
+          <li><time datetime="2026-12-03">Dec 3</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/94">Froglets climb out onto the bank at the end of the tadpoles&#x27; season</a></li>
+          <li><time datetime="2026-12-04">Dec 4</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/95">Lenticular clouds stand in the lee waves over mountain ranges</a></li>
+          <li><time datetime="2026-12-05">Dec 5</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/96">Sea breezes: an afternoon line of cumulus creeps inland from every coast</a></li>
+          <li><time datetime="2026-12-06">Dec 6</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/97">Monsoons: over the tropical continents the rains follow the sun</a></li>
+          <li><time datetime="2026-12-07">Dec 7</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/98">Monsoon winds: in the wet season the wind swings round to the west, and the rain changes sides</a></li>
+          <li><time datetime="2026-12-08">Dec 8</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/99">The salmon run: in the northern autumn the rivers fill with salmon, all leaping upstream</a></li>
+          <li><time datetime="2026-12-09">Dec 9</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/100">A mother duck leads her brood away across the water when you come near</a></li>
+          <li><time datetime="2026-12-10">Dec 10</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/101">Reef fish trail you a little way off their coral, then dart back</a></li>
+          <li><time datetime="2026-12-11">Dec 11</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/102">Damselfish nip at a creature that lingers over their patch, then see it off</a></li>
+          <li><time datetime="2026-12-12">Dec 12</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/103">Ley pillars answer a touch: tap one from afar and it flares, names its node, and you set off for its stones</a></li>
+          <li><time datetime="2026-12-13">Dec 13</time> <a href="https://github.com/jedelman/dream-of-the-earth/pull/104">Valley winds: on summer afternoons cumulus caps the peaks, the valleys stay clear</a></li>
+          </ol>
+        </details>
+        <p>
+          It runs again tonight. Its last note named what comes next: lake
+          breezes, valley fog, and touching a ley node’s standing stones from
+          afar.
+        </p>
+      </section>
+    </article>
+
+    <a href="index.html" class="back-link">← All entries</a>
+  </main>
+</body>
+</html>
