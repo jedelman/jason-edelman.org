@@ -1,0 +1,587 @@
+{
+ "what": "Ghent from above, today and car-free: every half metre of the pilot's two civic leagues by use; one dot a resident and one a car.",
+ "jason": "We're trying to go car free - lets focus on the goal. Let's do a aerial color coded view of current vs car free Ghent - pedestrian spaces, shops, housing, bus stops, vs cars, streets, and parking, with dot unit density visualization",
+ "area_m2": 1720099.25,
+ "ground_m2": {
+  "today": {
+   "homes": 263701.25,
+   "new_homes": 0.0,
+   "shops": 21724.0,
+   "civic": 136193.25,
+   "walk": 109851.0,
+   "green_public": 227023.5,
+   "green_private": 396069.5,
+   "bus": 0.0,
+   "street": 232118.5,
+   "parking": 258310.5,
+   "water": 75107.75
+  },
+  "car_free": {
+   "homes": 187363.5,
+   "new_homes": 17679.75,
+   "shops": 97792.0,
+   "civic": 136112.75,
+   "walk": 265103.25,
+   "green_public": 312936.75,
+   "green_private": 589195.75,
+   "bus": 38807.75,
+   "street": 0.0,
+   "parking": 0.0,
+   "water": 75107.75
+  }
+ },
+ "ground_share": {
+  "today": {
+   "homes": 0.15330583395115135,
+   "new_homes": 0.0,
+   "shops": 0.012629503791714344,
+   "civic": 0.0791775532719987,
+   "walk": 0.06386317533712081,
+   "green_public": 0.1319827911092921,
+   "green_private": 0.230259678329608,
+   "bus": 0.0,
+   "street": 0.13494482949167033,
+   "parking": 0.15017185781576267,
+   "water": 0.04366477690168169
+  },
+  "car_free": {
+   "homes": 0.10892598203272282,
+   "new_homes": 0.010278331323032668,
+   "shops": 0.05685253336399048,
+   "civic": 0.07913075364691892,
+   "walk": 0.15412090319788233,
+   "green_public": 0.18192947296500478,
+   "green_private": 0.3425359030881503,
+   "bus": 0.022561343480616017,
+   "street": 0.0,
+   "parking": 0.0,
+   "water": 0.04366477690168169
+  }
+ },
+ "for_cars_share": {
+  "today": 0.285116687307433,
+  "car_free": 0.0
+ },
+ "floor_m2": {
+  "today": {
+   "homes": 554993.2189000103,
+   "shops": 36133.522571520014,
+   "civic": 446930.2738669705
+  },
+  "car_free": {
+   "homes": 495024.21367697034,
+   "shops": 96102.52779456001,
+   "civic": 446930.2738669705,
+   "new_homes": 24890.954088960003
+  }
+ },
+ "floor_estimated_m2": {
+  "homes": 10096.079019050132,
+  "civic": 7154.596000730635
+ },
+ "floor_to_footprint": {
+  "homes": 2.1048702523807363,
+  "shops": 1.5857656947398333,
+  "civic": 3.2775380052367455
+ },
+ "ground_floors_turned_to_shops_m2": 59969.00522304,
+ "geometry": "house_adu",
+ "new_homes_floor": "each pair's finished floor, the house's 1,076 sq ft and the accessory home's 538",
+ "all_space_m2": {
+  "today": {
+   "homes": 554993.2189000103,
+   "new_homes": 0.0,
+   "shops": 36133.522571520014,
+   "civic": 446930.2738669705,
+   "walk": 109851.0,
+   "green_public": 227023.5,
+   "green_private": 396069.5,
+   "bus": 0.0,
+   "street": 232118.5,
+   "parking": 258310.5,
+   "water": 75107.75
+  },
+  "car_free": {
+   "homes": 495024.21367697034,
+   "new_homes": 24890.954088960003,
+   "shops": 96102.52779456001,
+   "civic": 446930.2738669705,
+   "walk": 265103.25,
+   "green_public": 312936.75,
+   "green_private": 589195.75,
+   "bus": 38807.75,
+   "street": 0.0,
+   "parking": 0.0,
+   "water": 75107.75
+  }
+ },
+ "all_space_share": {
+  "today": {
+   "homes": 0.23752803277271525,
+   "new_homes": 0.0,
+   "shops": 0.01546455747796794,
+   "civic": 0.19127885733198172,
+   "walk": 0.04701443376160692,
+   "green_public": 0.09716234993835439,
+   "green_private": 0.1695112768453885,
+   "bus": 0.0,
+   "street": 0.09934292671977092,
+   "parking": 0.11055267491581837,
+   "water": 0.032144890236395954
+  },
+  "car_free": {
+   "homes": 0.21117886545684636,
+   "new_homes": 0.010618558243042094,
+   "shops": 0.04099763653265188,
+   "civic": 0.1906618415137444,
+   "walk": 0.11309386898083208,
+   "green_public": 0.13349978849292646,
+   "green_private": 0.25135273503649275,
+   "bus": 0.016555506558070813,
+   "street": 0.0,
+   "parking": 0.0,
+   "water": 0.0320411991853932
+  }
+ },
+ "for_cars_share_all_space": {
+  "today": 0.2098956016355893,
+  "car_free": 0.0
+ },
+ "homes_floor_a_resident_m2": {
+  "today": 85.08251094588537,
+  "car_free": 72.7662935991505,
+  "in_the_new_homes": 40.0
+ },
+ "house_and_accessory_home_pairs": {
+  "pairs": 142,
+  "homes": 284,
+  "lot_m2": 432.89084000542334,
+  "house_lots_measured": 533,
+  "people_a_pair": 3.7486376640000003,
+  "pairs_if_every_lot_m2_held_one": 261.3352033708027,
+  "accessory_homes_behind_todays_houses": 72,
+  "people_an_accessory_home": 1.249545888
+ },
+ "people": {
+  "today": 6523,
+  "newcomers": 622,
+  "car_free": 7145
+ },
+ "cars": {
+  "today": 3952,
+  "in_driveways_and_home_lots": 2445,
+  "on_the_curb": 1507,
+  "car_free": 0
+ },
+ "home_lot_spaces": 1240,
+ "lots": {
+  "counted_by_the_infill_model_m2": 113129.61571017491,
+  "counted_acres": 27.95493684529659,
+  "people_a_m2": 0.004705280265882882,
+  "assessed_land_under_them": 48963502.12030174,
+  "homes_on_them": 284,
+  "parcels": 68
+ },
+ "shops_converted_buildings": 317,
+ "bus_stops": [
+  {
+   "x": 44.9,
+   "y": -332.3,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "2"
+   ]
+  },
+  {
+   "x": -172.8,
+   "y": -214.2,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "2"
+   ]
+  },
+  {
+   "x": -478.5,
+   "y": -47.4,
+   "today_an_hour": 6.0,
+   "car_free_an_hour": 36.0,
+   "routes": [
+    "2",
+    "23",
+    "44"
+   ]
+  },
+  {
+   "x": -274.1,
+   "y": 508.2,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "2"
+   ]
+  },
+  {
+   "x": -300.4,
+   "y": 770.6,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "2"
+   ]
+  },
+  {
+   "x": -263.1,
+   "y": 118.7,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": -68.7,
+   "y": -291.2,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "2"
+   ]
+  },
+  {
+   "x": 327.5,
+   "y": -510.6,
+   "today_an_hour": 2.0,
+   "car_free_an_hour": 12.0,
+   "routes": [
+    "11",
+    "2"
+   ]
+  },
+  {
+   "x": -305.6,
+   "y": 735.7,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "2"
+   ]
+  },
+  {
+   "x": -197.1,
+   "y": 353.2,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": -207.7,
+   "y": -14.8,
+   "today_an_hour": 1.2,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": -203.0,
+   "y": 316.9,
+   "today_an_hour": 1.2,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": 106.1,
+   "y": -276.0,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "11"
+   ]
+  },
+  {
+   "x": 244.2,
+   "y": 70.7,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "11"
+   ]
+  },
+  {
+   "x": 290.4,
+   "y": 181.0,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "11"
+   ]
+  },
+  {
+   "x": 422.6,
+   "y": 577.1,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "11"
+   ]
+  },
+  {
+   "x": 394.8,
+   "y": 526.2,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "11"
+   ]
+  },
+  {
+   "x": 278.5,
+   "y": 192.8,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "11"
+   ]
+  },
+  {
+   "x": 102.4,
+   "y": -255.6,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "11"
+   ]
+  },
+  {
+   "x": -0.1,
+   "y": 315.8,
+   "today_an_hour": 1.2,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": 236.2,
+   "y": 187.0,
+   "today_an_hour": 1.2,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": 451.7,
+   "y": 46.8,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": 556.9,
+   "y": -6.4,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": 309.5,
+   "y": 157.3,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": 31.0,
+   "y": 311.3,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "23"
+   ]
+  },
+  {
+   "x": 340.9,
+   "y": -495.6,
+   "today_an_hour": 2.0,
+   "car_free_an_hour": 12.0,
+   "routes": [
+    "11",
+    "2"
+   ]
+  },
+  {
+   "x": -632.8,
+   "y": -319.9,
+   "today_an_hour": 4.0,
+   "car_free_an_hour": 24.0,
+   "routes": [
+    "2",
+    "23"
+   ]
+  },
+  {
+   "x": -308.1,
+   "y": -274.4,
+   "today_an_hour": 3.0,
+   "car_free_an_hour": 18.0,
+   "routes": [
+    "2",
+    "23",
+    "44"
+   ]
+  },
+  {
+   "x": 320.9,
+   "y": -903.0,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "44"
+   ]
+  },
+  {
+   "x": 306.6,
+   "y": -879.0,
+   "today_an_hour": 1.0,
+   "car_free_an_hour": 6.0,
+   "routes": [
+    "44"
+   ]
+  },
+  {
+   "x": -574.8,
+   "y": -350.9,
+   "today_an_hour": 8.0,
+   "car_free_an_hour": 8.0,
+   "routes": [
+    "800"
+   ]
+  }
+ ],
+ "bus_departures_an_hour_all_stops": {
+  "today": 50.8,
+  "car_free": 260.0
+ },
+ "rules": "at home, so the residents' cars):\n  people   one dot a resident (2020 census blocks), placed at random on the homes' footprints in their block\n  cars     one dot a car (ACS 2019-2023, ghent_curbs.json): first one in every driveway and a second where the\n           driveway is over 40 m^2 (ours), then a car to every 30 m^2 of lot on a home's parcel, then the rest on the\n           curb lane; the lots of churches, shops and offices are drawn empty, as they are at night\n  buses    every stop inside or within 30 m, sized by its departures an hour at midday (10 am to 3 pm), weekday\n           2026-12-09, HRT's fall 2026 feed\n\nCar-free (our sketch, from the model's rules and Jason's calls; nothing here is a design):\n  streets  a street a bus runs along keeps a bus way (two 12-ft lanes on a two-way street, one on a one-way or a\n           divided road's carriageway); every other street keeps a 20-ft fire lane, walked, which trucks and\n           ambulances can use (street-smarts' maximal plan, 11-28). The 7 ft of carriageway along each curb is\n           planted; the rest of the carriageway is paved for walking\n  driveways  yard\n  lots     a lot the infill model counts (paved, on a parcel it doesn't leave out, at least 0.1 acre, above the 2100\n           line: infill_norfolk.py) becomes a courtyard building: five floors on half the lot around a courtyard\n           held in common, and the model's people a square metre of lot (infill_norfolk.PEOPLE_M2); smaller lots\n           and lots the model leaves out are unpaved to yard\n  shops    the ground floors street-smarts' Ghent proposal converts (Ghent Neighborhood League only)\n  buses    the five routes that serve Ghent (2, 4, 11, 23, 44) every 10 minutes, as ghent_buses.py; other routes as today\n  people   today's residents where they are, plus the new courtyard buildings' residents\n  cars     none\n\nThe other geometry (GEOM=house_adu; Jason, 12-14, after pricing a house and its accessory home on trust ground:\n\"Then we should work this as an alternate geometry for ghent-streets assuming it pencils\"): each counted lot is cut\ninto house lots the median size of Ghent's detached houses' parcels (the roll's classes 512-514), and each holds a\nhouse of the model's 1,076 sq ft on two floors (a 50 m2 footprint) and an accessory home of 538 sq ft on one floor\n(Norfolk's limit, half the house), with 2.5 and 1.25 people at the model's 40 m2 each. The rest of each lot is yard.\nHouse lots are laid on a lattice turned to each lot's long side, the best of four offsets, and kept where 80% of one\nfalls on the lot (ours). With it, each of today's detached houses (classes 512-514) whose yard can hold the accessory\nhome's 50 m2 footprint, square or 5 m by 10 m along or across the lot, gets one (YARD_ADUS=0 leaves them out): the yard is the parcel less its buildings and 1.5 m\naround them, less 1 m along the lot line. Those clearances are ours, not Norfolk's setbacks for accessory buildings.",
+ "more_of_everything": {
+  "things": {
+   "public green": {
+    "today": 227023.5,
+    "car_free": 312936.75,
+    "times": 1.3784332899457545,
+    "a_resident_today": 34.8035413153457,
+    "a_resident_car_free": 43.7980055983205,
+    "a_resident_change": 0.25843531844872736
+   },
+   "yards and gardens": {
+    "today": 396069.5,
+    "car_free": 589195.75,
+    "times": 1.4876069730186243,
+    "a_resident_today": 60.71891767591599,
+    "a_resident_car_free": 82.46266620013996,
+    "a_resident_change": 0.3581050083975488
+   },
+   "sidewalks, walking streets and plazas": {
+    "today": 109851.0,
+    "car_free": 265103.25,
+    "times": 2.4132984679247342,
+    "a_resident_today": 16.840564157596198,
+    "a_resident_car_free": 37.10332400279916,
+    "a_resident_change": 1.2032114634391942
+   },
+   "public open space (public green and walking)": {
+    "today": 336874.5,
+    "car_free": 578040.0,
+    "times": 1.7158912295231608,
+    "a_resident_today": 51.644105472941895,
+    "a_resident_car_free": 80.90132960111967,
+    "a_resident_change": 0.5665162337550145
+   },
+   "floor area of shops, cafes and workplaces": {
+    "today": 36133.522571520014,
+    "car_free": 96102.52779456001,
+    "times": 2.6596501241843167,
+    "a_resident_today": 5.539402509814504,
+    "a_resident_car_free": 13.450318795599722,
+    "a_resident_change": 1.4281172512322322
+   },
+   "floor area of homes": {
+    "today": 554993.2189000103,
+    "car_free": 519915.16776593035,
+    "times": 0.9367955320182033,
+    "a_resident_today": 85.08251094588537,
+    "a_resident_car_free": 72.7662935991505,
+    "a_resident_change": -0.14475615740311543
+   },
+   "bus departures an hour at midday": {
+    "today": 50.8,
+    "car_free": 260.0,
+    "times": 5.118110236220473,
+    "a_resident_today": 0.0077878276866472475,
+    "a_resident_car_free": 0.0363890832750175,
+    "a_resident_change": 3.6725588622625818
+   },
+   "ground for cars": {
+    "today": 490429.0,
+    "car_free": 0.0,
+    "times": 0.0,
+    "a_resident_today": 75.18457764832132,
+    "a_resident_car_free": 0.0,
+    "a_resident_change": -1.0
+   }
+  },
+  "crowding": {
+   "residents_a_hectare_of_walking_space": {
+    "today": 593.8043349628133,
+    "car_free": 269.5176313379787
+   },
+   "ground_for_cars_a_car_today_m2": 124.0964068825911,
+   "walking_space_a_resident_today_m2": 16.840564157596198
+  },
+  "lots_split_between_homes_and_parks": {
+   "homes_on_100pct_of_the_lots": {
+    "newcomers": 622.0,
+    "residents": 7145.0,
+    "public_green_a_resident": 43.7980055983205,
+    "public_open_space_a_resident": 80.90132960111967,
+    "all_green_a_resident": 126.26067179846046,
+    "walking_a_resident": 37.10332400279916
+   },
+   "homes_on_75pct_of_the_lots": {
+    "newcomers": 466.5,
+    "residents": 6989.5,
+    "public_green_a_resident": 46.795615131807985,
+    "public_open_space_a_resident": 84.72440116800513,
+    "all_green_a_resident": 131.09288246137376,
+    "walking_a_resident": 37.92878603619715
+   },
+   "homes_on_50pct_of_the_lots": {
+    "newcomers": 311.0,
+    "residents": 6834.0,
+    "public_green_a_resident": 49.92963914655308,
+    "public_open_space_a_resident": 88.72145214040732,
+    "all_green_a_resident": 136.1449961848908,
+    "walking_a_resident": 38.79181299385426
+   }
+  },
+  "today_a_resident": {
+   "public_green": 34.8035413153457,
+   "public_open_space": 51.644105472941895,
+   "all_green": 95.52245899126169,
+   "walking": 16.840564157596198
+  }
+ }
+}

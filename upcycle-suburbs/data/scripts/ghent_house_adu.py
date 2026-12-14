@@ -15,6 +15,8 @@ The pair:
               the sales-to-assessed ratio (ghent_trust.json). The trust keeps it and charges a ground rent; two ways
               to set it: the public's real rate on the land, rising with prices (as ghent_va.json's trust building),
               or the land repaid over 30 years at the city's borrowing cost (as infill_norfolk_clt.py).
+              Once ghent_aerial.py's GEOM=house_adu has run, the same pair is priced again on the lots that drawing
+              builds on, at their own assessed land a square metre under one house lot ("on_the_lots").
   running     Virginia Housing's floor for a tax-credit home ($4,500 a year with the tax, plus $250 reserves) and
               utilities ($2,052 a year), per home (infill_norfolk_books.py), so the cost compares with gross rent.
   money       a VA loan on the building, first use, no down payment, 2.15% fee, 6.67% (ghent_va.json); or the
@@ -88,6 +90,23 @@ def main():
            "ghent": {"median_gross_rent": rent, "renters_cars_a_month": cars, "norfolk_studio_or_one_bedroom": STUDIO_RENT,
                      "median_house_at_market": house_price},
            "a_ghent_house_bought_with_a_va_loan_a_month": va_house, "rows": rows}
+    # the same pair on the lots ghent_aerial.py's other geometry builds on: their own assessed land a square metre (the
+    # parking lots of shops, offices and the medical campus), times the same sales ratio, under one house lot
+    A = os.path.join(OUT, "ghent_aerial_house_adu.json")
+    if os.path.exists(A):
+        G = json.load(open(A)); lots = G["lots"]; hp = G["house_and_accessory_home_pairs"]
+        land_lots = lots["assessed_land_under_them"] / lots["counted_by_the_infill_model_m2"] * hp["lot_m2"] * h["sale_to_assessed_median"]
+        ground_l = {"the public's real rate, rising with prices": land_lots * real / 12,
+                    "repaid over 30 years at the city's rate": pay(land_lots, CITY_RATE)}
+        res["on_the_lots"] = {"ground_a_pair": land_lots, "rows": {}}
+        for mk, m in money.items():
+            for gk, g in ground_l.items():
+                a = (m + g + running) * share["accessory home"]
+                res["on_the_lots"]["rows"][f"{mk}; ground rent at {gk}"] = {
+                    "the_pair_a_month": m + g + running, "accessory_home_a_month": a,
+                    "accessory_home_against_ghents_median_rent": a - rent,
+                    "accessory_home_against_norfolks_studio_or_one_bedroom": a - STUDIO_RENT,
+                    "owner_pays_if_it_lets_at_norfolks_studio_rent": m + g + running - STUDIO_RENT}
     json.dump(res, open(os.path.join(OUT, "ghent_house_adu.json"), "w"), indent=1)
     print(f"building ${building:,.0f} ({R3_VB}/sf) vs five floors ${FIVE_FLOOR_BUILDING/FIVE_FLOOR_SF:,.0f}/finished sf; ground ${land:,.0f}; running ${running:,.0f}/mo")
     for k, r in rows.items():

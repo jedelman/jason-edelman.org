@@ -6627,6 +6627,46 @@ Run from `data/`: `python3 scripts/ghent_house_adu.py` (after ghent_trust.py, gh
 `output/ghent_house_adu.json`. Source: [ICC Building Valuation Data, August 2025](https://www.kirklandwa.gov/files/sharedassets/public/v/2/development-services/pdfs/building-pdfs/icc-august-2025.pdf)
 (the ICC's table as a city re-hosts it).
 
+*Ghent's other geometry: houses and accessory homes.* The same 28 acres of lots the infill model counts in Ghent (68
+parcels: the parking of shops, offices, churches and the medical campus), cut into house lots the median size of
+Ghent's detached houses' parcels (433 m², from the roll's 533 parcels in classes 512-514). Each holds the pair above. A
+lattice turned to each lot's long side fits 142 house lots, 284 homes; the lots' area would hold 261 if every square
+metre could be used. With them, 72 of Ghent's 533 detached houses have room in the yard for the accessory home's 50 m²
+footprint (square, or 5 by 10 m), keeping 1.5 m from every building and 1 m from the lot line. Those clearances are
+ours, not Norfolk's setbacks, which we haven't read. In all, 356 new homes and 622 newcomers, against about 2,400 homes
+and 6,010 newcomers with five floors on the same lots. The streets, parking and buses are the same in both.
+
+| A resident's share | Today | Five floors | Houses and accessory homes |
+|---|---|---|---|
+| Residents | 6,523 | 12,533 | 7,145 |
+| Public green | 34.8 m² | 29.5 m² (−15%) | 43.8 m² (+26%) |
+| Yards and gardens | 60.7 m² | 39.4 m² (−35%) | 82.5 m² (+36%) |
+| Sidewalks, walking streets and plazas | 16.8 m² | 21.2 m² (+26%) | 37.1 m² (+120%) |
+| Public open space (public green and walking) | 51.6 m² | 50.6 m² (−2%) | 80.9 m² (+57%) |
+| Floor of shops, cafes and workplaces | 5.5 m² | 7.7 m² (+38%) | 13.5 m² (+143%) |
+| Floor of homes | 85.1 m² | 58.7 m² | 72.8 m² |
+| Residents a hectare of walking space | 594 | 473 | 270 |
+
+On the lots' own land the pair costs more than on a house lot: their assessed land a square metre under one house lot,
+at the same sales ratio, is $191,260, against $163,819. The accessory home then costs $975 to $1,278 a month over the
+four ways of paying for it, $177 to $480 under Ghent's median rent and $54 to $357 under Norfolk's studio rent. The
+owner pays $1,592 to $2,503 a month if it lets at the studio rent.
+
+Our reading. Both pass Ghent's car-free test with buses every 10 minutes; the pilots pass it with nobody moving. The
+houses give today's residents more of everything a head, because they add a tenth as many people. What they give up is
+neighbours: 5,388 fewer on the same lots, and the number of people within a walk is what keeps a shop open. The
+accessory home is the form Norfolk allows by right in its residential districts today, and the VA loan fits it, one
+owner who lives in each house. The lots themselves are on shops', offices' and institutions' parcels, and we haven't
+checked what their zoning allows for either form. So the houses could come first and the five floors later, or the
+houses where neighbours want them; that's a choice the model can't make.
+
+Limits. The lattice is ours, not a subdivision: lots in the middle of a parking lot need a path to a street, which
+we haven't drawn. 129 of the detached houses have an outbuilding of 18 m² or more (median 36 m², a one-car garage),
+which a car-free Ghent might replace with the accessory home. We left them standing, because some may already be homes.
+
+Run from `data/`: `GEOM=house_adu python3 scripts/ghent_aerial.py`, then `python3 scripts/ghent_house_adu.py` for the
+price on the lots ("on_the_lots"). They write `output/ghent_aerial_house_adu.json` and `.png`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
