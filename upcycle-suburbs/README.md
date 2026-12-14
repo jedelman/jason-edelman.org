@@ -6351,6 +6351,68 @@ Pierce, "Hidden Costs and Deadweight Losses: Bundled Parking and Residential Ren
 the American Community Survey 2019–2023, block groups, B25064, B25003, B25044; Norfolk's assessor's roll.
 Run from `data/`: `python3 scripts/ghent_aerial.py` then `python3 scripts/ghent_rent.py`.
 
+*A housing trust for Ghent.* Jason, 12-14: "Holy crap we might have backed into my oldest plan for ghent; a housing
+trust. ... Let's run the numbers" (`data/scripts/ghent_trust.py`, `data/output/ghent_trust.json`). Every account on
+the assessor's roll whose parcel lies in Ghent's two civic leagues, priced at what each kind has sold for since 2024:
+
+| | Accounts | Homes | Assessed | Sales since 2024 | Sale price ÷ assessed (median) | At market | Owned by companies | By individuals |
+|---|---|---|---|---|---|---|---|---|
+| Apartment buildings (5 or more homes) | 112 | 1,958 | $202.8M | 6 | 1.69 | $341.8M | 87% | 11% |
+| Buildings of 2 to 4 homes | 154 | 399 | $79.7M | 13 | 1.04 | $83.0M | 38% | 51% |
+| Condo and co-op units | 577 | 577 | $168.2M | 110 | 1.02 | $171.2M | 6% | 86% |
+| Houses and townhomes | 921 | 921 | $553.9M | 125 | 1.02 | $565.4M | 2% | 87% |
+
+Shares are of homes; the rest are trusts, nonprofits and banks. Apartment homes are counted from the building's area
+at 1,000 sq ft a home or the class's least, as the money model counts them. Of Ghent's 2,733 renting households,
+2,357 live in buildings of two or more homes, all taken as rented; the other 376 rent a condo, townhome or house.
+
+**The trust buys the buildings of two or more homes at today's market price** (2,357 homes, $424.8M, $180,200 a
+home), on 30-year bonds paid level in real terms, and charges rent at cost: the bonds plus running costs (the money
+model's 40% of today's rent, $582 a month, the city's tax included).
+
+| A rented home in these buildings | A month | Against today's $1,455 |
+|---|---|---|
+| Held in trust, the public's rate, while the bonds run | $1,366 | −$89 (−6%) |
+| ...on Aaa bonds | $1,436 | −$19 (−1%) |
+| Jason's trustee terms, the owner's return capped at the public's rate (the owner keeps 75% of the building's value) | $1,399 | −4% |
+| ...capped at the market's net yield (the owner keeps all of it) | $1,610 | +11% |
+| Held in trust, once the bonds are repaid | $582 | −60% |
+
+- **The bonds** come to $22.2M a year at the public's rate. The price is about Norfolk's five-year general capital
+  plan ($439.1M).
+- **If Ghent goes car-free and market rents rise** as they did near Barcelona's superblock and green axes (7% to 15%),
+  the trust's renters pay $193 to $309 a month less than the market's. Over the bonds' thirty years that is $164M to
+  $262M kept by its renters ($75M with no rise at all). The rise adds $30M to $64M to the buildings' value, which the
+  trust holds and their owners don't.
+- **Once the bonds are repaid** the trust can lower rents to its running costs, or keep today's rent and buy about
+  137 more homes a year with the $24.7M difference (ours).
+- **The scattered homes don't pencil.** A rented condo, townhome or house costs a median $472,600, so its rent at
+  cost would be $2,638 a month. The trust shouldn't buy those at market.
+- **The city's tax** is $123 a home a month of the running costs. Whether a trust's homes would pay it isn't settled
+  here.
+- **The apartments' price rests on six sales.** At their lower and upper quartiles (1.53 and 1.73 times assessed),
+  rent at cost while the bonds run is $1,309 to $1,383.
+- If Ghent's 501 renting households with no car are spread evenly, 432 of them live in these buildings.
+
+Our reading. The trust's whole edge is the price of money. On these assumptions landlords earn 5.8% net on what
+Ghent's buildings sell for, and the public borrows at 3.2% over inflation. That spread pays a 6% rent cut on day one
+at the full market price, holds rents where they are while a car-free Ghent gets dearer, and ends in rents of $582
+after thirty years, or in a trust that keeps buying. For the buildings, buying at the market price on public bonds
+beats Jason's trustee terms for both sides: owners are paid in full and renters pay less. The trustee terms do as well
+for renters only if the owner's return is capped at the public's rate, and then the owner keeps three quarters of
+the building's value. Paying an owner in the trust's own bonds instead of cash costs the trust the same. Companies
+hold 87% of the apartment homes, in 112 accounts.
+
+Limits. Every rented home is taken at Ghent's median rent, whatever its size or building, and the apartments' homes
+are counted from floor area. Running costs are the money model's share, with no vacancy, management or purchase costs
+beyond it. The apartments' price rests on few sales. Real terms throughout. Whether a public body may issue these
+bonds, hold these homes, or be taxed on them is a legal question this doesn't answer.
+
+Sources: Norfolk's assessor's roll (`raw/assessments.csv`: class, values, last transfer and its consideration) and
+owner types (`raw/flows/owners.csv`, no names); the city's parcel map; ghent_rent.py for Ghent's renters and rent;
+the money model's rates (infill_norfolk_money.py) and Norfolk's capital plan (infill_norfolk_books.py). Run from
+`data/`: `python3 scripts/ghent_rent.py` then `python3 scripts/ghent_trust.py`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
