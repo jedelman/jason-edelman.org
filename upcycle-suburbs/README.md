@@ -6507,6 +6507,166 @@ Sources: [CFPB HMDA data browser](https://ffiec.cfpb.gov/data-browser/) (Norfolk
 [GAO-25-106208](https://files.gao.gov/reports/GAO-25-106208/index.html); Freddie Mac's survey rate, the 30-year
 Treasury and TIPS from FRED (`raw/flows/fred/`). Run from `data/`: `python3 scripts/ghent_va.py` (after ghent_trust.py).
 
+*VA loans on trust ground, and cottage courts.* Jason, 12-14: "For VA loans - could they be used to buy into a CLT as
+long as they're owner occupied? Then we could use the VA for our initial capitalization", and then: "Could we hack
+this with cottage courts? Or does the geometry not pencil below 5 floors?" We read the rules at source; a † marks a
+quote read there.
+
+What VA's rules allow:
+- **A home on leased ground can carry a VA loan.** 38 CFR 36.4354(a)(2) accepts "A leasehold estate running or
+  renewable at the option of the lessee for a period of not less than 14 years from the maturity of the loan, … which
+  is assignable or transferable, if the same be subjected to the lien"†: 44 years or more for a 30-year loan. A lease
+  that isn't freely assignable needs VA to find "That such type of leasehold is customary in the area where the
+  property is located"†, that veterans would be prejudiced otherwise, and that its terms protect the veteran and the
+  government.
+- **A limit on resale disqualifies a home, with one exception.** 36.4354(b)(5)(iii) rules out property under a
+  restriction on conveying it recorded after 1 December 1976, unless "The veteran obtained the property under a State
+  or local political subdivision program designed to assist low-or moderate-income purchasers"†. Such a program may
+  hold a right of first offer for 90 days and set "a maximum price which the veteran may receive for the property upon
+  resale"†, above a floor the rule sets, and "The veteran must be fully informed and consent in writing to the housing
+  restrictions."† Any other limit needs the Secretary's approval "in the particular case"† ((b)(7)), and limits that
+  cut value are priced into VA's appraisal.
+- **It has been done.** Shelterforce (2015), on a land trust in Yellow Springs, Ohio: "A handful of CLTs around the
+  country already work with the VA-backed mortgage"†. That trust's ground lease needed VA's national and regional
+  approval, which took about three months, and being a program for low- and moderate-income buyers was a factor in it.
+- **Co-op shares, no.** 38 U.S.C. 3710(a)(12), added in 2006 (Pub. L. 109–461), covers loans guaranteed in the five
+  years after its enactment; the 2023 code still carries that window.
+
+What it does to a small Ghent building (our arithmetic; `ghent_va.json`'s building of two homes, $415,824, of which
+the land is 24.4%, the trust's land share). VA pays for the building, $314,440 plus the 2.15% fee, at 6.67%; the
+trust keeps the land at the public's rate. A home costs **$1,750 a month in year one** ($1,778 at the Aaa rate), about
+$140 of it the owner's principal, against $1,961 with VA on the whole building, $1,487 with the trust holding it all,
+and $1,455 for Ghent's median rent.
+
+**Cottage courts.** A cottage is a detached home of its own, so each one takes one owner's VA loan. The question is
+ground. We laid courts out to the minimums of Oregon's model code for cottage clusters, as a yardstick (Norfolk has
+none): at most 12 cottages a cluster, an average footprint of "900 sf or less"† for cottages over 15 feet, 25 feet
+high, 5-foot setbacks, a courtyard of "150 sf per cottage"† at least 15 feet wide, no parking required, and a minimum
+density of "1 unit per 3,630 sf of net site area"†; the 2021 code asks six feet between cottages. The home is the
+model's (1,076 sq ft, 2.5 people) on two floors, a 20 by 27 foot footprint, in two rows of six facing the courtyard.
+Each density runs through the Norfolk infill model with every route every 10 minutes, to its last step (the shops
+the density keeps open, a library branch, pocket parks until no one is short):
+
+| On the lots | Homes an acre | Lots used | Share of the lots | People who move | Pass, off the base |
+|---|---|---|---|---|---|
+| Five floors (the model) | 86 | 169 acres | 7% | 36,405 | 99.94% |
+| A tight court (15 ft courtyard, no yards) | 41 | 352 acres | 15% | 36,405 | 99.94% |
+| A court with yards (20 ft courtyard, 10 ft yards) | 31 | 461 acres | 19% | 36,201 | 99.94% |
+| Oregon's minimum density | 12 | 1,182 acres | 50% | 35,471 | 99.94% |
+
+Everyone passes as before: 93.3% of all Norfolk (92.9% at Oregon's minimum), the rest on military land. At the step
+before (the shops the density keeps open, nothing else), density does matter: off the base, 100% at five floors, 96%
+in tight courts, 87% with yards and 64% at Oregon's minimum.
+
+Our reading. With buses every 10 minutes the geometry pencils below five floors, because height isn't what keeps the
+shops open: the 190,000 people already living where work and travel pass do, and the lots only have to hold some
+36,000 newcomers. What height buys is ground. Five floors use 7% of the lots and leave the rest for parks, shops and
+later homes; courts use two to seven times as much. The land itself is cheap at these densities: at the roll's
+$433,093 an acre of lot, $5,042 a home at five floors and $10,473 in a tight court, or $13 and $28 a month at the
+public's rate. VA's pace is the limit: 14,562 homes is about ten years of every VA purchase loan in Norfolk (about
+1,400 in 2024), and Ghent's tracts saw about 65.
+
+Norfolk has a smaller form already. Its October 2025 notice on accessory homes: "ADUs are now by-right in all
+residential zoning districts except MF-AC"†, one to a lot, up to 800 square feet or half the house, with no added
+parking if the house keeps its required spaces, and "The property owner shall reside on-site, either in the principal
+dwelling or in the accessory dwelling unit, during times that the unit is available for rent."† That is VA's own
+occupancy rule, with a renter beside each owner, which owner-occupied cottages alone don't give.
+
+Limits. Oregon's code is a yardstick, not Norfolk's law, and we found no cottage-court provision in Norfolk's. Whether
+VA treats a court on trust ground as a condominium or planned development needing its approval we haven't read: its
+handbook chapter on shared ground wasn't at its old address. Whether a long lease of part of a lot is a subdivision
+in Virginia, and whether a leaseholder counts as the owner under Norfolk's ADU rule, need a lawyer. Cottages are not
+priced to build. The courts' lot shapes aren't checked against the parcels; every lot in the inventory is a tenth of
+an acre or more, about what a court of four needs.
+
+Sources: [38 CFR 36.4354](https://www.ecfr.gov/current/title-38/section-36.4354)
+and [36.4346](https://www.ecfr.gov/current/title-38/section-36.4346) (eCFR);
+[38 U.S.C. 3710](https://www.govinfo.gov/content/pkg/USCODE-2023-title38/html/USCODE-2023-title38-partIII-chap37-subchapII-sec3710.htm) (govinfo, 2023);
+[Shelterforce (2015)](https://shelterforce.org/2015/02/04/vets_get_access_to_land_trust_homeownership/);
+[Oregon Housing Model Code, Large Cities (2025)](https://www.oregon.gov/lcd/Housing/Documents/2025_LargeCities_HousingModelCode.pdf)
+and [its 2021 model code](https://www.oregon.gov/lcd/Housing/Documents/OAR_660-046_Large_Cities_Middle_Housing_Model_Code.docx);
+[Norfolk, Development Notice: ADU updates (October 2025)](https://www.norfolk.gov/DocumentCenter/View/106263/Development-Notice---ADU-Updates).
+Run from `data/`: `python3 scripts/cottage_courts.py` (after the every-10-minutes sweep), which writes
+`output/cottage_courts.json`.
+
+*A house and its accessory home on trust ground.* Jason, 12-14, to pricing a house-plus-ADU on trust land, with a VA
+loan and a renter in the ADU, against Ghent's median rent: "Wow yes. Then we should work this as an alternate
+geometry for ghent-streets assuming it pencils".
+
+The pair is the model's home, 1,076 sq ft on two floors, and an accessory home of 538 sq ft, Norfolk's limit of half
+the house. Building it costs $275,671 at $170.80 a sq ft (the ICC's Building Valuation Data, August 2025, one- and
+two-family homes in light wood frame; hard cost, as the model's five-floor home is), against about $223 a finished sq
+ft for the five-floor home ($240,000 for 1,076 sq ft). The trust keeps the ground: the land under one of Ghent's
+houses at market, $163,819 (the roll's land on its 921 houses and townhomes, at the sales ratio). Running costs are
+Virginia Housing's floor and utilities, $567 a home a month, so the costs compare with gross rent. Costs are shared by
+floor area, two thirds to the house and one third to the accessory home.
+
+| Money for the building; ground rent | The pair, a month | The house | The accessory home | Against Ghent's median rent ($1,455) |
+|---|---|---|---|---|
+| A VA loan (no money down, 2.15% fee, 6.67%); the public's real rate on the land | $3,379 | $2,253 | $1,126 | −$329 |
+| A VA loan; the land repaid over 30 years at the city's rate | $3,708 | $2,472 | $1,236 | −$219 |
+| The trust builds at the city's rate (3.794%); the public's real rate | $2,851 | $1,901 | $950 | −$505 |
+| The trust builds at the city's rate; the land repaid at it | $3,180 | $2,120 | $1,060 | −$395 |
+
+Against Norfolk's median rent for a studio or one-bedroom let in the last year ($1,332), the accessory home is $96 to
+$382 less a month. With a VA loan, about $246 of the year-one payment is the owner's principal. Buying Ghent's median
+house ($566,453) with the same VA loan costs $4,623 a month with tax, upkeep and utilities.
+
+Our reading. It pencils for the renter: the accessory home costs less than Ghent's median rent under every way of
+paying for it, before the car goes, and a Ghent renter's cars cost $609 a month on top. For the owner, a new house
+in Ghent costs $2,047 to $2,376 a month if the accessory home lets at Norfolk's studio rent, half what Ghent's median
+house costs with the same loan; a Ghent renter's rent and cars come to $2,064. VA money is the dearest money here:
+the trust building at its own rate saves the pair $528 a month.
+
+Limits. Hard cost only: no site work, fees, design or financing during construction, for this pair or for the
+five-floor home. The ground is the average house lot's at market; a lot taken from parking may cost less. Running
+costs are the agency's floor for a rented home, likely high for an owner's house. Whether VA lends on a new house on
+leased ground in Ghent, and whether a leaseholder counts as the owner under Norfolk's ADU rule, need VA and a lawyer.
+
+Run from `data/`: `python3 scripts/ghent_house_adu.py` (after ghent_trust.py, ghent_rent.py and ghent_va.py), which writes
+`output/ghent_house_adu.json`. Source: [ICC Building Valuation Data, August 2025](https://www.kirklandwa.gov/files/sharedassets/public/v/2/development-services/pdfs/building-pdfs/icc-august-2025.pdf)
+(the ICC's table as a city re-hosts it).
+
+*Ghent's other geometry: houses and accessory homes.* The same 28 acres of lots the infill model counts in Ghent (68
+parcels: the parking of shops, offices, churches and the medical campus), cut into house lots the median size of
+Ghent's detached houses' parcels (433 m², from the roll's 533 parcels in classes 512-514). Each holds the pair above. A
+lattice turned to each lot's long side fits 142 house lots, 284 homes; the lots' area would hold 261 if every square
+metre could be used. With them, 72 of Ghent's 533 detached houses have room in the yard for the accessory home's 50 m²
+footprint (square, or 5 by 10 m), keeping 1.5 m from every building and 1 m from the lot line. Those clearances are
+ours, not Norfolk's setbacks, which we haven't read. In all, 356 new homes and 622 newcomers, against about 2,400 homes
+and 6,010 newcomers with five floors on the same lots. The streets, parking and buses are the same in both.
+
+| A resident's share | Today | Five floors | Houses and accessory homes |
+|---|---|---|---|
+| Residents | 6,523 | 12,533 | 7,145 |
+| Public green | 34.8 m² | 29.5 m² (−15%) | 43.8 m² (+26%) |
+| Yards and gardens | 60.7 m² | 39.4 m² (−35%) | 82.5 m² (+36%) |
+| Sidewalks, walking streets and plazas | 16.8 m² | 21.2 m² (+26%) | 37.1 m² (+120%) |
+| Public open space (public green and walking) | 51.6 m² | 50.6 m² (−2%) | 80.9 m² (+57%) |
+| Floor of shops, cafes and workplaces | 5.5 m² | 7.7 m² (+38%) | 13.5 m² (+143%) |
+| Floor of homes | 85.1 m² | 58.7 m² | 72.8 m² |
+| Residents a hectare of walking space | 594 | 473 | 270 |
+
+On the lots' own land the pair costs more than on a house lot: their assessed land a square metre under one house lot,
+at the same sales ratio, is $191,260, against $163,819. The accessory home then costs $975 to $1,278 a month over the
+four ways of paying for it, $177 to $480 under Ghent's median rent and $54 to $357 under Norfolk's studio rent. The
+owner pays $1,592 to $2,503 a month if it lets at the studio rent.
+
+Our reading. Both pass Ghent's car-free test with buses every 10 minutes; the pilots pass it with nobody moving. The
+houses give today's residents more of everything a head, because they add a tenth as many people. What they give up is
+neighbours: 5,388 fewer on the same lots, and the number of people within a walk is what keeps a shop open. The
+accessory home is the form Norfolk allows by right in its residential districts today, and the VA loan fits it, one
+owner who lives in each house. The lots themselves are on shops', offices' and institutions' parcels, and we haven't
+checked what their zoning allows for either form. So the houses could come first and the five floors later, or the
+houses where neighbours want them; that's a choice the model can't make.
+
+Limits. The lattice is ours, not a subdivision: lots in the middle of a parking lot need a path to a street, which
+we haven't drawn. 129 of the detached houses have an outbuilding of 18 m² or more (median 36 m², a one-car garage),
+which a car-free Ghent might replace with the accessory home. We left them standing, because some may already be homes.
+
+Run from `data/`: `GEOM=house_adu python3 scripts/ghent_aerial.py`, then `python3 scripts/ghent_house_adu.py` for the
+price on the lots ("on_the_lots"). They write `output/ghent_aerial_house_adu.json` and `.png`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule

@@ -80,6 +80,8 @@ FLOORS, COVER, USABLE, M2_PERSON, HOME_PEOPLE = 5, 0.5, 0.85, 40.0, 2.5   # cour
 FLOORS = int(os.environ.get("FLOORS", FLOORS))                 # Jason, 12-12: "Fifth floor, absolutely." (was 4)
 TAG = os.environ.get("TAG", "")                                # suffix on the main run's output files, for comparison runs
 PEOPLE_M2 = FLOORS * COVER * USABLE / M2_PERSON                # people a square metre of lot (531 a hectare at five floors)
+if os.environ.get("HOMES_ACRE"):                               # cottage_courts.py: a lot holds this many homes an acre instead
+    PEOPLE_M2 = float(os.environ["HOMES_ACRE"]) * HOME_PEOPLE / 4046.8564224
 BUILDING_HOMES = 9                                             # Pederson's Prague buildings hold "8-10 units"
 MIN_LOT = 0.1 * ACRE
 STEP = 10.0                                                    # lattice, metres

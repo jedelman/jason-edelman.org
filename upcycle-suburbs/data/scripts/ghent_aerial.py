@@ -33,14 +33,26 @@ Car-free (our sketch, from the model's rules and Jason's calls; nothing here is 
   people   today's residents where they are, plus the new courtyard buildings' residents
   cars     none
 
-Outputs: output/ghent_aerial.png (both, side by side), output/ghent_aerial.json (shares of ground, counts).
-Run from data/: python3 scripts/ghent_aerial.py
+The other geometry (GEOM=house_adu; Jason, 12-14, after pricing a house and its accessory home on trust ground:
+"Then we should work this as an alternate geometry for ghent-streets assuming it pencils"): each counted lot is cut
+into house lots the median size of Ghent's detached houses' parcels (the roll's classes 512-514), and each holds a
+house of the model's 1,076 sq ft on two floors (a 50 m2 footprint) and an accessory home of 538 sq ft on one floor
+(Norfolk's limit, half the house), with 2.5 and 1.25 people at the model's 40 m2 each. The rest of each lot is yard.
+House lots are laid on a lattice turned to each lot's long side, the best of four offsets, and kept where 80% of one
+falls on the lot (ours). With it, each of today's detached houses (classes 512-514) whose yard can hold the accessory
+home's 50 m2 footprint, square or 5 m by 10 m along or across the lot, gets one (YARD_ADUS=0 leaves them out): the yard is the parcel less its buildings and 1.5 m
+around them, less 1 m along the lot line. Those clearances are ours, not Norfolk's setbacks for accessory buildings.
+
+Outputs: output/ghent_aerial.png (both, side by side), output/ghent_aerial.json (shares of ground, counts); with
+GEOM=house_adu, output/ghent_aerial_house_adu.png and .json.
+Run from data/: python3 scripts/ghent_aerial.py   (GEOM=house_adu python3 scripts/ghent_aerial.py for the other)
 """
 import collections, csv, json, math, os, sys
 import numpy as np
 import shapely
 from shapely.geometry import shape, Point, LineString, Polygon, box
-from shapely.ops import unary_union, transform, substring
+from shapely.ops import unary_union, transform, substring, polylabel
+from shapely.affinity import rotate
 from rasterio import features
 from rasterio.transform import from_origin
 from scipy.ndimage import distance_transform_edt
@@ -66,11 +78,17 @@ SPACE, CLEAR = 6.1, 6.1
 LOT_M2 = 30.0
 RES_BOTH, RES_ONE, ART_BOTH, ART_ONE = 26 * FT, 20 * FT, 36 * FT, 29 * FT
 FIVE = {"2", "4", "11", "23", "44"}
+GEOM = os.environ.get("GEOM", "courtyard")
+TAG = "" if GEOM == "courtyard" else f"_{GEOM}"
+HOUSE_M2, ADU_M2 = 1076 * 0.09290304, 538 * 0.09290304          # the model's home; Norfolk's ADU limit, half the house
+HOUSE_FOOT, ADU_FOOT = HOUSE_M2 / 2, ADU_M2                      # two floors; one floor
+PAIR_PEOPLE = (HOUSE_M2 + ADU_M2) / 40.0                         # the model's 40 m2 a person: 2.5 and 1.25
 MIDDAY = (10 * 3600, 15 * 3600)
 
 # what each cell is (paint order for today is below); colours are the Unsprawled page's tokens where it has one
 K = ["outside", "homes", "new_homes", "shops", "civic", "walk", "green_public", "green_private", "bus", "street", "parking", "water"]
-NAME = {"homes": "Homes", "new_homes": "New homes on former parking lots, five floors", "shops": "Shops, cafes and workplaces", "civic": "Churches, schools, clinics, the City's buildings",
+NAME = {"homes": "Homes", "new_homes": ("New homes on former parking lots, five floors" if os.environ.get("GEOM", "courtyard") == "courtyard"
+                                          else "New houses and accessory homes"), "shops": "Shops, cafes and workplaces", "civic": "Churches, schools, clinics, the City's buildings",
         "walk": "Sidewalks, walking streets and plazas", "green_public": "Public green: parks, verges, planted streets, courtyards",
         "green_private": "Yards and gardens", "bus": "Bus way", "street": "Streets for cars", "parking": "Parking: lots, curb lanes, driveways",
         "water": "Water"}
@@ -144,6 +162,9 @@ def main():
     for gp, g in parcels:
         parea[gp] += g.area
     ptree = shapely.STRtree([g for _, g in parcels])
+    house_lots = [g.area for gp, g in parcels if num(gp) in (512, 513, 514) and g.representative_point().within(area)]
+    PAIR_LOT = float(np.median(house_lots)) if house_lots else 438.0
+    pairs = 0
     buildings = [g for g, _ in load("buildings")]
     pave = unary_union([g for g, _ in load("pavement")]).intersection(view)
     walks = unary_union([g for g, _ in load("sidewalk_areas")])
@@ -373,6 +394,38 @@ def main():
             continue
         counted_m2 += pav.area
         lot_on_parcel[gp] += pav.area
+        if GEOM == "house_adu":                                          # house lots of Ghent's median size, a house and an ADU on each
+            for piece in shapely.get_parts(pav):
+                side = math.sqrt(PAIR_LOT)
+                placed = 0
+                # a lattice of house lots turned to the lot's long side, the best of four offsets (ours)
+                rr = list(piece.minimum_rotated_rectangle.exterior.coords)
+                e = max(((rr[i], rr[i + 1]) for i in range(4)), key=lambda q: math.dist(q[0], q[1]))
+                ang = math.degrees(math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0]))
+                org = piece.centroid
+                flat = rotate(piece, -ang, origin=org)
+                bx0, by0, bx1, by1 = flat.bounds
+                best = []
+                for ox, oy in ((0, 0), (side / 2, 0), (0, side / 2), (side / 2, side / 2)):
+                    cells = [box(gx, gy, gx + side, gy + side) for gx in np.arange(bx0 - ox, bx1, side) for gy in np.arange(by0 - oy, by1, side)]
+                    cells = [c for c in cells if c.intersection(flat).area >= 0.8 * c.area]
+                    if len(cells) > len(best):
+                        best = cells
+                hs, as_ = math.sqrt(HOUSE_FOOT), math.sqrt(ADU_FOOT)
+                for cell in best:
+                    gx, gy = cell.bounds[0], cell.bounds[1]
+                    hx, hy = gx + side * 0.30, gy + side / 2; ax, ay = gx + side * 0.75, gy + side / 2
+                    new_bldg.append(rotate(box(hx - hs / 2, hy - hs / 2, hx + hs / 2, hy + hs / 2), ang, origin=org))
+                    new_bldg.append(rotate(box(ax - as_ / 2, ay - as_ / 2, ax + as_ / 2, ay + as_ / 2), ang, origin=org))
+                    placed += 1
+                if not placed and piece.area >= 0.8 * PAIR_LOT:                # one pair where no whole cell fits
+                    c = piece.representative_point(); hs = math.sqrt(HOUSE_FOOT); as_ = math.sqrt(ADU_FOOT)
+                    new_bldg.append(box(c.x - hs - 1, c.y - hs / 2, c.x - 1, c.y + hs / 2))
+                    new_bldg.append(box(c.x + 1, c.y - as_ / 2, c.x + 1 + as_, c.y + as_ / 2))
+                    placed = 1
+                pairs += placed
+                new_people += placed * PAIR_PEOPLE
+            continue
         new_people += pav.area * IN.PEOPLE_M2
         for piece in shapely.get_parts(pav):
             if piece.area < 50:
@@ -391,6 +444,30 @@ def main():
     G2[mask(unpaved) & (G2 == code["parking"])] = code["green_private"]
     G2[(G2 == code["parking"]) & lotm] = code["green_private"]
     G2[mask(court)] = code["green_public"]
+    backyard = 0
+    if GEOM == "house_adu" and os.environ.get("YARD_ADUS", "1") == "1":
+        # and one accessory home in the yard of each detached house with room for one: the yard is the parcel less its
+        # buildings and 1.5 m around them, less 1 m along the lot line (our clearances, not Norfolk's setbacks)
+        btree = shapely.STRtree(buildings)
+        as_ = math.sqrt(ADU_FOOT)
+        for gp, g in parcels:
+            if num(gp) not in (512, 513, 514) or not g.representative_point().within(area):
+                continue
+            near = [buildings[i] for i in btree.query(g, predicate="intersects")]
+            yard = (g.difference(unary_union(near).buffer(1.5)) if near else g).buffer(-1.0)
+            if yard.is_empty:
+                continue
+            part = max(shapely.get_parts(yard), key=lambda q: q.area)
+            c = polylabel(part, tolerance=0.25)
+            rr = list(g.minimum_rotated_rectangle.exterior.coords)
+            e = max(((rr[i], rr[i + 1]) for i in range(4)), key=lambda q: math.dist(q[0], q[1]))
+            ang = math.degrees(math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0]))
+            shapes = [box(c.x - as_ / 2, c.y - as_ / 2, c.x + as_ / 2, c.y + as_ / 2)] + [  # square, or 5 m by 10 m along or across the lot
+                rotate(box(c.x - ADU_FOOT / 10, c.y - 2.5, c.x + ADU_FOOT / 10, c.y + 2.5), ang + d, origin=c) for d in (0, 90)]
+            fit = next((b for b in shapes if b.within(part)), None)
+            if fit is not None:
+                new_bldg.append(fit); backyard += 1
+                new_people += ADU_M2 / 40.0
     newm = mask(new_bldg)
     G2[newm] = code["new_homes"]
     G2[(G2 == code["parking"])] = code["green_private"]                 # anything else that parked a car
@@ -438,7 +515,7 @@ def main():
                 if v.get("status") == "converted" and g in in_area)
     floor_cf = collections.Counter(floor)
     floor_cf["homes"] -= moved; floor_cf["shops"] += moved
-    floor_cf["new_homes"] = counted_m2 * IN.FLOORS * IN.COVER * IN.USABLE
+    floor_cf["new_homes"] = counted_m2 * IN.FLOORS * IN.COVER * IN.USABLE if GEOM == "courtyard" else pairs * (HOUSE_M2 + ADU_M2) + backyard * ADU_M2
     OPEN = ["walk", "green_public", "green_private", "bus", "street", "parking", "water"]
     allsp = lambda sg, fl: {k: (sg[k] if k in OPEN else float(fl.get(k, 0.0))) for k in K if k != "outside"}
     a0, a1 = allsp(s0, floor), allsp(s1, floor_cf)
@@ -452,27 +529,34 @@ def main():
         "for_cars_share": {"today": (s0["street"] + s0["parking"]) / tot, "car_free": (s1["street"] + s1["parking"]) / tot},
         "floor_m2": {"today": dict(floor), "car_free": dict(floor_cf)},
         "floor_estimated_m2": dict(est), "floor_to_footprint": ratio, "ground_floors_turned_to_shops_m2": moved,
-        "new_homes_floor": "the lots' area x five floors x half the lot built x 85% usable (infill_norfolk.py), to compare with the roll's finished area",
+        "geometry": GEOM,
+        "new_homes_floor": ("the lots' area x five floors x half the lot built x 85% usable (infill_norfolk.py), to compare with the roll's finished area"
+                            if GEOM == "courtyard" else "each pair's finished floor, the house's 1,076 sq ft and the accessory home's 538"),
         "all_space_m2": {"today": a0, "car_free": a1},
         "all_space_share": {"today": {k: v / t0 for k, v in a0.items()}, "car_free": {k: v / t1 for k, v in a1.items()}},
         "for_cars_share_all_space": {"today": (a0["street"] + a0["parking"]) / t0, "car_free": (a1["street"] + a1["parking"]) / t1},
         "homes_floor_a_resident_m2": {"today": floor["homes"] / max(len(people), 1),
                                       "car_free": (floor_cf["homes"] + floor_cf["new_homes"]) / max(len(people) + n_new, 1),
                                       "in_the_new_homes": IN.M2_PERSON},
+        "house_and_accessory_home_pairs": ({"pairs": pairs, "homes": 2 * pairs, "lot_m2": PAIR_LOT, "house_lots_measured": len(house_lots),
+                                            "people_a_pair": PAIR_PEOPLE, "pairs_if_every_lot_m2_held_one": counted_m2 / PAIR_LOT,
+                                            "accessory_homes_behind_todays_houses": backyard,
+                                            "people_an_accessory_home": ADU_M2 / 40.0} if GEOM == "house_adu" else None),
         "people": {"today": int(len(people)), "newcomers": n_new, "car_free": int(len(people)) + n_new},
         "cars": {"today": int(len(cars)), "in_driveways_and_home_lots": int(len(cars) - on_curb), "on_the_curb": int(on_curb), "car_free": 0},
         "home_lot_spaces": lot_home_spaces,
-        "lots": {"counted_by_the_infill_model_m2": counted_m2, "counted_acres": counted_m2 / IN.ACRE, "people_a_m2": IN.PEOPLE_M2,
+        "lots": {"counted_by_the_infill_model_m2": counted_m2, "counted_acres": counted_m2 / IN.ACRE,
+                 "people_a_m2": IN.PEOPLE_M2 if GEOM == "courtyard" else pairs * PAIR_PEOPLE / max(counted_m2, 1),
                  # the roll's land value for each parcel, by the lot's share of the parcel's ground (infill_norfolk.py's rule)
                  "assessed_land_under_them": sum(land_value[gp] * min(1.0, a / parea[gp]) for gp, a in lot_on_parcel.items() if parea.get(gp)),
-                 "homes_on_them": counted_m2 * IN.PEOPLE_M2 / IN.HOME_PEOPLE, "parcels": len(lot_on_parcel)},
+                 "homes_on_them": counted_m2 * IN.PEOPLE_M2 / IN.HOME_PEOPLE if GEOM == "courtyard" else 2 * pairs, "parcels": len(lot_on_parcel)},
         "shops_converted_buildings": len(conv_b),
         "bus_stops": [{"x": round(x, 1), "y": round(y, 1), "today_an_hour": round(a, 2), "car_free_an_hour": round(b, 2), "routes": r} for x, y, a, b, r in stop_rows],
         "bus_departures_an_hour_all_stops": {"today": sum(a for _, _, a, _, _ in stop_rows), "car_free": sum(b for _, _, _, b, _ in stop_rows)},
         "rules": __doc__.split("Today (residents")[1].split("Outputs:")[0].strip(),
     }
     res["more_of_everything"] = more(res)
-    json.dump(res, open(os.path.join(OUT, "ghent_aerial.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(OUT, f"ghent_aerial{TAG}.json"), "w"), indent=1)
     draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_info, (x0, x1, y0, y1), code)
     print(json.dumps({k: res[k] for k in ("ground_share", "for_cars_share", "people", "cars", "lots", "shops_converted_buildings",
                                           "bus_departures_an_hour_all_stops")}, indent=1))
@@ -601,17 +685,18 @@ def draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_i
             xx, yy = gx + [0.0, 0.255, 0.54][c], 0.29 - r * 0.055
             lg.add_patch(plt.Rectangle((xx, yy), 0.014, 0.034, facecolor=COL[kk], edgecolor="#c9cdd3" if kk in ("walk", "water") else "none", lw=0.6))
             lg.text(xx + 0.02, yy + 0.017, NAME[kk], fontsize=9, va="center", color=INK)
-    notes = [("o", INK, 3, "none", f"One dot a resident: {p['today']:,} today. Car-free, {p['car_free']:,}: the same people, and {p['newcomers']:,} more in courtyard buildings on the lots."),
+    notes = [("o", INK, 3, "none", f"One dot a resident: {p['today']:,} today. Car-free, {p['car_free']:,}: the same people, and {p['newcomers']:,} more in "
+                                       + ("courtyard buildings on the lots." if GEOM == "courtyard" else "houses and accessory homes on the lots and behind today's houses.")),
              ("o", CAR, 3, "none", f"One dot a car: the residents' {cr['today']:,}, {cr['on_the_curb']:,} of them on the curb. The lots of churches, shops and offices are empty at night. Car-free, none."),
              ("o", "white", 9, STOP, f"A bus stop, sized by buses an hour at midday: {bd['today']:.0f} departures an hour across Ghent's stops today; {bd['car_free']:.0f} with routes 2, 4, 11, 23 and 44 every 10 minutes.")]
     for j, (m, c, ms, ec, t) in enumerate(notes):
         yy = 0.105 - j * 0.04
         lg.plot([0.007], [yy], marker=m, ms=ms, mfc=c, mec=ec if ec != "none" else c, mew=1.3, ls="none")
         lg.text(0.02, yy, t, fontsize=9, va="center", color=INK)
-    fig.savefig(os.path.join(OUT, "ghent_aerial.png"), dpi=200, facecolor="white")
+    fig.savefig(os.path.join(OUT, f"ghent_aerial{TAG}.png"), dpi=200, facecolor="white")
     from PIL import Image                                                  # 256 colours: a third of the file, same picture
-    im = Image.open(os.path.join(OUT, "ghent_aerial.png")).convert("RGB")
-    im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(OUT, "ghent_aerial.png"), optimize=True)
+    im = Image.open(os.path.join(OUT, f"ghent_aerial{TAG}.png")).convert("RGB")
+    im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(OUT, f"ghent_aerial{TAG}.png"), optimize=True)
 
 
 if __name__ == "__main__":
