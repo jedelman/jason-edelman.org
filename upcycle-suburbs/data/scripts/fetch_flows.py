@@ -40,12 +40,15 @@ import zipfile
 import pandas as pd
 
 RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "raw", "flows")
-UA = {"User-Agent": "upcycle-suburbs/0.1 (+https://github.com/jedelman/jason-edelman.org)"}
+UA = {"User-Agent": "research-fetch/0.1"}
 FIPS = ["51550", "51650", "51700", "51710", "51740", "51800", "51810"]
 GOV_IDS = ["512550114563", "512650136056", "512700176784", "512710136057", "512740194641", "512800176788",
            "512810202751"]
 FRED = ["ATNHPIUS47260Q", "CPIAUCSL", "MORTGAGE30US", "DGS30", "DFII30", "PCE", "PI",
         "DPMBRC1A027NBEA", "DMOTRC1A027NBEA", "DMFLRC1A027NBEA", "DMVSRC1A027NBEA", "DTINRC1A027NBEA"]
+# corporate bond yields, to price the fund's bonds against the market (Jason, 12-11). A step of its own, so the
+# series above keep the dates the published runs were made on.
+FRED_BONDS = ["DAAA", "DBAA"]
 ACS = ["b25003", "b25032", "b25044", "b25064", "b25065", "b25070", "b25077", "b25081", "b25082", "b25089", "b25119"]
 ACS_URL = "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-{}.dat"
 ACS_GEO = {"0500000US" + f for f in FIPS} | {"310M700US47260", "0100000US"}
@@ -159,7 +162,9 @@ def main():
              "nass": lambda: save("land0825.txt", get(NASS)), "cbp": lambda: save("cbp22co.zip", get(CBP)),
              "fhfa_land": lambda: save("fhfa_land.xlsx", get(FHFA_LAND)),
              "fred": lambda: [save(f"fred/{s}.csv", get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}"))
-                              for s in FRED]}
+                              for s in FRED],
+             "fred_bonds": lambda: [save(f"fred/{s}.csv", get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}"))
+                                    for s in FRED_BONDS]}
     for name in sys.argv[1:] or steps:
         print(name)
         steps[name]()

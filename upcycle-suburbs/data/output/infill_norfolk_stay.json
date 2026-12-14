@@ -1,0 +1,111 @@
+{
+ "what": "Norfolk with every route at least every 10 minutes and nobody moving",
+ "the_case": {
+  "pass": 0.7893323661520867,
+  "pass_off_the_base": 0.8484726679719591,
+  "opened": {
+   "grocery": 15,
+   "pharmacy": 16,
+   "clinic": 0,
+   "library": 0
+  },
+  "pocket_parks": 74,
+  "pocket_park_acres": 18.499999999999996,
+  "still_failing": {
+   "on_military_land": 16884.726880398448,
+   "in_play_with_no_park_in_ten_minutes": 514.2214123229228,
+   "off_the_base_outside_the_ground_in_play": 33360.823224315085
+  }
+ },
+ "pass_with_buses_alone": 0.32369530554144693,
+ "job_reach": {
+  "cells": 868,
+  "people": 241125.39999999997,
+  "median_j45": {
+   "today": 28436.0,
+   "every_10_minutes": 77856.34134837694
+  },
+  "share_with_25000": {
+   "today": 0.5304389334346361,
+   "every_10_minutes": 0.8749509591274915
+  },
+  "mean_log_change": 0.933795040499896,
+  "as_a_share_of_the_car_studys_range": 0.49318827055776693
+ },
+ "cars": {
+  "households": 94457.0,
+  "cars": 151007.0,
+  "fewer_cars": {
+   "central": 2236.0840546595996,
+   "low": 186.34033788829996,
+   "high": 4192.657602486749
+  },
+  "more_carless_households": {
+   "central": 1677.0630409946996,
+   "low": 978.2867739135748,
+   "high": 2422.4243925478995
+  },
+  "share_of_cars": {
+   "central": 0.014807817218139554,
+   "low": 0.0012339847681782962,
+   "high": 0.027764657284011663
+  }
+ },
+ "money": {
+  "car_spending_freed_a_year": {
+   "central": 14467463.833647609,
+   "low": 1205621.9861373007,
+   "high": 27126494.688089266
+  },
+  "net_local_jobs_if_spent_as_eating_out": {
+   "central": 130.20717450282848,
+   "low": 10.850597875235707,
+   "high": 244.1384521928034
+  }
+ },
+ "buses": {
+  "cost_a_year": {
+   "today's buses": 33009290.094872,
+   "every 10 minutes": 146654524.78950003
+  },
+  "added": 113645234.69462803,
+  "added_a_household": 1203.1425378175045,
+  "added_a_car": 752.5825603755325,
+  "share_of_a_cars_cost": 0.18595711558230363
+ },
+ "budget_fy2027": {
+  "general_fund": 1242443323,
+  "all_operating_funds": 1635697306,
+  "police": 100334451,
+  "fire_rescue": 72114846,
+  "public_works": 25587274,
+  "transportation": 13736311,
+  "parks_and_recreation": 27899636,
+  "libraries": 12762651,
+  "debt_service": 114211305,
+  "norfolk_public_schools": 465847110,
+  "hrt": {
+   "regular bus service": 10034158,
+   "light rail service": 8295672,
+   "paratransit": 3495167,
+   "advanced capital contribution": 729670,
+   "ferry service": 335132,
+   "commission expense": 232497
+  },
+  "hrt_total": 23122296
+ },
+ "added_against": {
+  "general_fund": 0.09146915001339505,
+  "all_operating_funds": 0.06947815728359953,
+  "police": 1.132664140402064,
+  "fire_rescue": 1.5758923577903505,
+  "public_works": 4.441474879060115,
+  "transportation": 8.273344618844757,
+  "parks_and_recreation": 4.073359046498959,
+  "libraries": 8.9045163653404,
+  "debt_service": 0.9950436578465506,
+  "norfolk_public_schools": 0.24395393307179267,
+  "hrt_total": 4.914963232657692,
+  "norfolk_households_car_spending": 0.1163187883115197
+ }
+}

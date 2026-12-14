@@ -1,0 +1,222 @@
+{
+ "lived_squares": 3900,
+ "park_squares": 780,
+ "movers": 1111500,
+ "rules": {
+  "four floors, no park (the layout as it is)": {
+   "people_a_built_square": 285.0,
+   "walk_people": {
+    "p10": 15298.25,
+    "p25": 23085.0,
+    "p50": 29925.0,
+    "p75": 37335.0,
+    "p90": 47310.0
+   },
+   "kinds": {
+    "p10": 27.0,
+    "p25": 35.0,
+    "p50": 37.0,
+    "p75": 44.0,
+    "p90": 47.0
+   }
+  },
+  "one in five": {
+   "people_a_built_square": 356.2,
+   "walk_people": {
+    "p10": 14962.5,
+    "p25": 23156.249999999993,
+    "p50": 29925.0,
+    "p75": 37406.24999999999,
+    "p90": 47381.25
+   },
+   "kinds": {
+    "p10": 27.0,
+    "p25": 35.0,
+    "p50": 37.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "homes_within_m": {
+    "50": 0.783,
+    "150": 0.957,
+    "250": 0.98,
+    "400": 0.996
+   },
+   "median_m_to_a_park": 50.0,
+   "parks": {
+    "count": 776,
+    "hectares": {
+     "median": 1.0,
+     "largest": 4
+    },
+    "nearest_park_ha_median_home": 1.0,
+    "share_of_park_in_parks_of_10ha_plus": 0.0
+   }
+  },
+  "lattice 500 m": {
+   "people_a_built_square": 356.2,
+   "walk_people": {
+    "p10": 14962.5,
+    "p25": 23156.249999999996,
+    "p50": 29925.0,
+    "p75": 37467.5,
+    "p90": 47381.25
+   },
+   "kinds": {
+    "p10": 27.0,
+    "p25": 35.0,
+    "p50": 37.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "homes_within_m": {
+    "50": 0.341,
+    "150": 0.704,
+    "250": 0.954,
+    "400": 0.987
+   },
+   "median_m_to_a_park": 91.42135623730951,
+   "parks": {
+    "count": 250,
+    "hectares": {
+     "median": 3.0,
+     "largest": 5
+    },
+    "nearest_park_ha_median_home": 4.0,
+    "share_of_park_in_parks_of_10ha_plus": 0.0
+   }
+  },
+  "lattice 1000 m": {
+   "people_a_built_square": 356.2,
+   "walk_people": {
+    "p10": 14962.499999999998,
+    "p25": 22443.75,
+    "p50": 29844.24999999999,
+    "p75": 36693.75,
+    "p90": 46668.75
+   },
+   "kinds": {
+    "p10": 27.0,
+    "p25": 34.0,
+    "p50": 36.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "homes_within_m": {
+    "50": 0.164,
+    "150": 0.371,
+    "250": 0.651,
+    "400": 0.904
+   },
+   "median_m_to_a_park": 173.60679774997897,
+   "parks": {
+    "count": 105,
+    "hectares": {
+     "median": 6.0,
+     "largest": 24
+    },
+    "nearest_park_ha_median_home": 10.0,
+    "share_of_park_in_parks_of_10ha_plus": 0.636
+   }
+  },
+  "lattice 2000 m": {
+   "people_a_built_square": 356.2,
+   "walk_people": {
+    "p10": 11756.249999999995,
+    "p25": 22087.49999999999,
+    "p50": 30993.74999999999,
+    "p75": 41324.99999999999,
+    "p90": 52032.0
+   },
+   "kinds": {
+    "p10": 23.0,
+    "p25": 34.0,
+    "p50": 38.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "homes_within_m": {
+    "50": 0.08,
+    "150": 0.175,
+    "250": 0.292,
+    "400": 0.471
+   },
+   "median_m_to_a_park": 450.0,
+   "parks": {
+    "count": 53,
+    "hectares": {
+     "median": 5.0,
+     "largest": 69
+    },
+    "nearest_park_ha_median_home": 22.0,
+    "share_of_park_in_parks_of_10ha_plus": 0.877
+   }
+  },
+  "low ground": {
+   "people_a_built_square": 356.2,
+   "walk_people": {
+    "p10": 12468.750000000005,
+    "p25": 22800.0,
+    "p50": 31350.0,
+    "p75": 40612.5,
+    "p90": 49518.75
+   },
+   "kinds": {
+    "p10": 25.0,
+    "p25": 34.0,
+    "p50": 38.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "homes_within_m": {
+    "50": 0.136,
+    "150": 0.283,
+    "250": 0.441,
+    "400": 0.642
+   },
+   "median_m_to_a_park": 310.5551275463989,
+   "parks": {
+    "count": 81,
+    "hectares": {
+     "median": 4.0,
+     "largest": 86
+    },
+    "nearest_park_ha_median_home": 9.0,
+    "share_of_park_in_parks_of_10ha_plus": 0.781
+   }
+  },
+  "low ground, by neighbourhood": {
+   "people_a_built_square": 356.2,
+   "walk_people": {
+    "p10": 14250.000000000005,
+    "p25": 22443.750000000004,
+    "p50": 29630.0,
+    "p75": 38118.74999999999,
+    "p90": 47381.25
+   },
+   "kinds": {
+    "p10": 27.0,
+    "p25": 34.0,
+    "p50": 36.0,
+    "p75": 44.0,
+    "p90": 47.0
+   },
+   "homes_within_m": {
+    "50": 0.241,
+    "150": 0.491,
+    "250": 0.753,
+    "400": 0.946
+   },
+   "median_m_to_a_park": 173.60679774997897,
+   "parks": {
+    "count": 164,
+    "hectares": {
+     "median": 2.0,
+     "largest": 25
+    },
+    "nearest_park_ha_median_home": 8.0,
+    "share_of_park_in_parks_of_10ha_plus": 0.547
+   }
+  }
+ }
+}

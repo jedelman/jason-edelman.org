@@ -42,17 +42,62 @@ ring of homes round each block at every floor, mews behind it at one floor fewer
 floors, 85% of floor usable, 40 m² a person): 973,323 people against 360,805, so 285 x 2.698 = 769. The page draws it
 as a second right-hand map and compares the two.
 
+Five floors, a fifth of it park (Jason, 12-11: "we get 20% parkland if we bump up to 5 floors. SOLD."), laid out as a
+third layout beside the other two. Three more rules, on top of rules 1 to 7 at four floors:
+
+8. Five floors, a fifth of the city park. The four-floor city's ground stays the city's ground. PARK_SHARE of its
+   squares become park and their people move onto the rest, so a built square holds FLOORS_K / (1 - PARK_SHARE) = 356
+   people: the same buildings on the same footprint, one floor taller. Everyone still has the same people within a
+   walk, to first order (data/scripts/weave.py).
+9. Parks are clustered, and so are buildings (Jason, 12-11: "Parks should be clustered, honestly, so should
+   buildings"). Each PARK_TILE_KM square of the city gives up the PARK_SHARE of its squares that lie lowest against the
+   ground around them (elevation less its mean within about 500 m), so every neighbourhood has its park, the park
+   follows the old creek beds and swales, and the built squares stay together between them. Jobs and food shops on
+   park squares move to the nearest built square. data/scripts/park_clusters.py tries the other groupings.
+10. Every street is planted (Jason, 12-11: "Let's add it"; "we're commoning the city"). A street is 20 m wide every
+   100 m (STREET_SHARE of a built square). PLANTED of it is trees and planting, in common, and the rest stays hard for
+   buses, bikes, deliveries and fire engines. The low end of PLANTED is the built example: Barcelona's four green
+   axes, on the Eixample's 20 m streets, plant 12% of the street on average, with 1,512 trees on 4.8 km of axis
+   (STREET_TREES_KM; Ajuntament de Barcelona, Superilla Barcelona, presentation of 14.09.2022: "carrers amb una mitja
+   del 12%", "Arbres proposta: 1.512", "4 EIXOS VERDS (4,8 km d'Eix Verd)"). The high end, a third, is ours and has no
+   built example behind it.
+11. A gradient of density, and height follows it (Jason, 12-11: "4 floors is an average. We should be running a
+   gradient of density and height should follow density"). Five floors is the average over the built squares, which
+   is four over the city's ground with its parks counted. Inside each separate piece of city, a square's height
+   rises with how much built city lies within a 15-minute walk of it: GRADIENT's low at the piece's edge, by the
+   orchard, and its high in the piece's middle. Every piece keeps its own average of five, so the gradient moves
+   nobody from one piece of city to another. A piece smaller than one walk's circle has no middle to speak of, and
+   its range is narrowed in proportion. A square's height is the average of its buildings and needn't be whole;
+   a square's people are its floors times the same people a floor as before. data/scripts/height_gradient.py tries
+   the other things height could follow (the whole region's middle, today's centres, the work, the rapid line, the
+   park front) and other shapes.
+12. Each city keeps its own people (Jason, 12-11: "Letting people stay in their city is worth the added cost").
+   The seven cities are independent, each with its own council, tax roll and zoning. Rules 2 to 4 ranked the busiest
+   dry built ground across the whole frame, which moved 230,000 people out of five cities and into two. Now each
+   city houses its own residents on its own busiest dry built ground: rule 4's ranking runs inside each city, for the
+   squares its own people need. Every city has the ground. A city that ran out would send the rest to the busiest
+   ground left anywhere (none does). Each 100 m square takes the city of the nearest census point (block groups'
+   population centres, Census 2020, and LODES workplace blocks): good away from the lines, approximate along them.
+   Squares outside the seven (York County, Poquoson, Isle of Wight) keep their own people the same way. Parks (rule
+   9) and the gradient's pieces (rule 11) still take no notice of the lines, so a few thousand people end up over
+   one. data/scripts/unsprawl_power.py runs the layout with and without this rule.
+The park rule is switched on with park_share; at 0 the transform is rules 1 to 7 exactly. The gradient and rule 12
+come with the parks; gradient=None gives five floors on every built square, and home=None ranks the whole frame.
+
 Five variants (the dry line on NOAA's Intermediate and High
 curves, sigma 0.4 and 1.5 km, ranking by residents alone, Alexander's full mile of country, no fingers at all, and
 the page's first version: Barcelona's spread of densities with no fingers) are run too, to see how much the rules move
 the answer.
 
 Writes data/output/unsprawl.json (stats) and unsprawl-hr/unsprawl.json (what the page at /upcycle-suburbs/unsprawl-hr/ draws).
+The five-floor layout goes to data/output/unsprawl_five.json (stats and grids, in the page file's shape) and stays off
+the page until the pages are rewritten for it.
 The elevation tiles go in raw/twin/dem/ (USGS 3DEP 1 arc-second; n37w076, n37w077, n38w076, n38w077):
     https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1/TIFF/current/<tile>/USGS_1_<tile>.tif
 
     python3 data/scripts/unsprawl.py        # after analyze_twin.py's inputs exist (a few minutes)
 """
+import csv
 import glob
 import json
 import math
@@ -63,6 +108,7 @@ import pandas as pd
 import rasterio
 from rasterio.windows import from_bounds
 from scipy.ndimage import binary_closing, binary_opening, distance_transform_edt, gaussian_filter, label
+from scipy.signal import fftconvolve
 from scipy.spatial import cKDTree
 
 import analyze_twin as A
@@ -78,8 +124,22 @@ FLOORS_K10 = round(FLOORS_K * 973323 / 360805)                         # the sam
 HALF_MILE_M = 804.7                                                    # ten minutes' walk
 WIDE_R_CELLS = 3.55                                                    # country a 7-square disc fits: about half a mile
 MILE_R_CELLS = 7.55                                                    # Alexander's mile, for comparison
+PARK_SHARE = 0.2                                                       # rule 8: a fifth of the city's ground is park
+FLOORS_5 = 5                                                           # so FLOORS_K / (1 - PARK_SHARE) a built square
+PARK_TILE_KM = 1.0                                                     # rule 9: each kilometre square gives up its own low ground
+PLANTED = (0.12, 1 / 3)                                                # rule 10: share of a street planted: Barcelona's green axes as built; ours
+STREET_TREES_KM = 1512 / 4.8                                           # rule 10: street trees a km, Barcelona's four green axes (315)
+STREET_M = 20.0                                                        # a street's width, as the Eixample's
+ROOM_M2, USABLE, BLOCK_SHARE = 40.0, 0.85, 0.64                        # the massing: rooms a person, rooms per floor area, blocks per square
+STREET_SHARE = round(1 - BLOCK_SHARE, 2)                               # a 20 m street every 100 m
+GRADIENT = (2.0, 10.0)                                                 # rule 11: floors at a piece's edge and at its middle
+WALK_M = 928.0                                                         # a 15-minute walk (density_viability.py's)
+CITIES = {"51700": "Newport News", "51650": "Hampton", "51740": "Portsmouth", "51710": "Norfolk",     # rule 12
+          "51550": "Chesapeake", "51810": "Virginia Beach", "51800": "Suffolk"}
+CITY_ORDER = ["Newport News", "Hampton", "Suffolk", "Portsmouth", "Norfolk", "Chesapeake", "Virginia Beach", "Elsewhere"]
 CLASSES = A.CLASSES + ["given back", "marsh"]                          # given back: dry ground, oak and pecan
-C = {k: i for i, k in enumerate(CLASSES)}
+CLASSES5 = CLASSES + ["park"]                                          # park: a park inside the city (rule 8)
+C = {k: i for i, k in enumerate(CLASSES5)}
 
 
 def elevation(f):
@@ -238,9 +298,103 @@ def near_country(H, city, wide_r=WIDE_R_CELLS):
     return distance_transform_edt(~country_wide(H, city, wide_r)) * twin.CELL_KM * 1000
 
 
-def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, wide_r=WIDE_R_CELLS, barcelona=False):
-    """Rules 1-7 of the docstring. k=None or barcelona=True: Barcelona's spread instead of four floors; wide_r=None: no
-    fingers. Returns the new population grid, the new classes, the chosen squares and a summary."""
+def low_ground(H):
+    """How low each square lies against the ground within about 500 m: elevation less its Gaussian mean (sigma 5
+    squares), lightly smoothed. Lowest along the old creek beds and swales."""
+    e = H["elev"]
+    e = np.where(np.isnan(e), np.nanmin(e), e)
+    return gaussian_filter(e - gaussian_filter(e, 5), 1.2)
+
+
+def park_squares(H, city, share=PARK_SHARE, tile_km=PARK_TILE_KM):
+    """Rule 9: the squares of `city` that become park. Each square is ranked by low_ground among the city squares of
+    its own tile (tile_km on a side), and the lowest-ranked `share` of the city goes to park."""
+    yy, xx = np.mgrid[0:city.shape[0], 0:city.shape[1]]
+    t = int(round(tile_km / twin.CELL_KM))
+    tile = (yy // t) * 10000 + xx // t
+    low = low_ground(H)
+    rank = np.full(city.shape, np.inf)
+    for q in np.unique(tile[city]):
+        m = city & (tile == q)
+        v = low[m]
+        rank[m] = (np.argsort(np.argsort(v, kind="stable"), kind="stable") + 0.5) / len(v)
+    park = np.zeros(city.shape, bool)
+    park.ravel()[np.argsort(rank.ravel(), kind="stable")[:int(round(share * city.sum()))]] = True
+    return park
+
+
+def height_floors(chosen, park, lo_hi=GRADIENT, mean=FLOORS_5, score=None):
+    """Rule 11: a gradient of density, and height follows it. Each built square's floors, averaging `mean` over the
+    built squares of every separate piece of city, so the gradient moves nobody from one piece to another.
+
+    Inside a piece (built and park squares that touch, corners too), height rises with how much built city lies
+    within a 15-minute walk of the square: lo floors at the piece's edge, hi at its middle, along the rank, bent so the
+    piece averages `mean`. A piece smaller than one walk's circle has no middle to speak of, so its range is narrowed
+    in proportion to its size."""
+    lo, hi = lo_hi
+    g = (hi - lo) / (mean - lo) - 1                                     # lo + (hi - lo) r^g averages lo + (hi - lo) / (g + 1)
+    k = disc(WALK_M / 1000 / twin.CELL_KM).astype(float)
+    mid = fftconvolve(chosen.astype(float), k, mode="same") if score is None else score   # score: for height_gradient.py's trials
+    lab, n_lab = label(chosen | park, structure=np.ones((3, 3)))
+    size = np.bincount(lab.ravel())
+    f = np.zeros(chosen.shape)
+    for t in range(1, n_lab + 1):
+        m = chosen & (lab == t)
+        nb = int(m.sum())
+        if not nb:
+            continue
+        r = (np.argsort(np.argsort(mid[m], kind="stable"), kind="stable") + 0.5) / nb
+        a = min(1.0, size[t] / k.sum())
+        v = mean + a * (lo + (hi - lo) * r ** g - mean)
+        f[m] = v * mean / v.mean()
+    return f
+
+
+def city_grid(H):
+    """Rule 12: each square's city (an index into CITY_ORDER), by the nearest census point. Kept on H."""
+    if "city" not in H:
+        f = H["f"]
+        s, w, n, e = twin.bbox(f, pad_km=3)
+        raw = os.path.join(HERE, "..", "raw")
+        ref, fips = [], []
+        for r in csv.DictReader(open(os.path.join(raw, "cenpop", "CenPop2020_Mean_BG51.txt"), encoding="utf-8-sig")):
+            la, lo = float(r["LATITUDE"]), float(r["LONGITUDE"])
+            if s <= la <= n and w <= lo <= e:
+                ref.append(twin.to_km(f, lo, la)); fips.append(r["STATEFP"] + r["COUNTYFP"])
+        for r in csv.DictReader(open(os.path.join(raw, "lodes_blocks.csv"))):
+            la, lo = float(r["lat"]), float(r["lon"])
+            if s <= la <= n and w <= lo <= e:
+                ref.append(twin.to_km(f, lo, la)); fips.append(r["block"][:5])
+        _, i = cKDTree(np.array(ref)).query(H["pts"])
+        H["city"] = np.array([CITY_ORDER.index(CITIES.get(fips[j], "Elsewhere")) for j in i]).reshape(H["c"].shape)
+    return H["city"]
+
+
+def city_quotas(H, k):
+    """Rule 12: the squares each city needs for its own residents off the bases, summing to the model's count of
+    squares exactly (largest remainder)."""
+    lab = city_grid(H)
+    mov = np.where(H["c"] == C["military"], 0.0, H["pop"])
+    people = np.array([mov[lab == q].sum() for q in range(len(CITY_ORDER))])
+    n_cells = int(math.ceil(people.sum() / k))
+    want = people / people.sum() * n_cells
+    q = np.floor(want).astype(int)
+    for j in np.argsort(want - q)[::-1][:n_cells - q.sum()]:
+        q[j] += 1
+    return lab, {i: int(v) for i, v in enumerate(q) if v > 0}
+
+
+def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, wide_r=WIDE_R_CELLS, barcelona=False,
+              park_share=0.0, gradient="rule", home="rule"):
+    """Rules 1-7 of the docstring, and rules 8, 9 and 11 when park_share is set (gradient=None: no rule 11). k=None or barcelona=True: Barcelona's spread
+    instead of four floors; wide_r=None: no fingers. Returns the new population grid, the new classes, the squares
+    people live on and a summary. With parks, the squares people live on are the built ones, and the park squares are
+    the ones of class "park".
+
+    home is rule 12: "rule" (the default) switches it on with the parks, like the gradient; None ranks the whole
+    frame; or (labels, quota), a grid of numbers and the squares each number needs for its own people. Each city then
+    takes its own busiest dry built ground and nobody crosses a city line, unless a city runs out, when the rest go
+    to the busiest ground left anywhere (info["home_short"])."""
     c, pop, g, elev, J = H["c"], H["pop"], H["g"], H["elev"], H["J"]
     elev0 = np.nan_to_num(elev, nan=-9)
     stay = c == C["military"]
@@ -253,18 +407,39 @@ def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, w
     else:
         n_cells = int(math.ceil(movers / k))
         dens = np.ones(n_cells)
+    if isinstance(home, str):                                           # rule 12 comes with the parks
+        home = city_quotas(H, k) if (home == "rule" and park_share and not barcelona) else None
     dens *= movers / dens.sum()
     built = np.isin(c, [C["residential"], C["mixed"], C["commercial"]]) & (g["land"] >= 0.5)
     dry = elev0 >= dry_m
     eligible = built & dry
     busy = gaussian_filter(pop + (J if use_jobs else 0), sigma_km / twin.CELL_KM, mode="constant")
 
+    short = {}
+
     def place(allowed):
-        order = np.argsort(np.where(allowed, busy, -1).ravel(), kind="stable")[::-1][:n_cells]
-        assert allowed.ravel()[order].all(), "not enough dry built ground"
-        ch = np.zeros(c.shape, bool)
-        ch.ravel()[order] = True
-        return order, ch
+        if home is None:
+            order = np.argsort(np.where(allowed, busy, -1).ravel(), kind="stable")[::-1][:n_cells]
+            assert allowed.ravel()[order].all(), "not enough dry built ground"
+            ch = np.zeros(c.shape, bool)
+            ch.ravel()[order] = True
+            return order, ch
+        lab, quota = home
+        assert sum(quota.values()) == n_cells and not barcelona
+        b_, ch = busy.ravel(), np.zeros(c.shape, bool)
+        short.clear()
+        for q, n in quota.items():
+            idx = np.flatnonzero((allowed & (lab == q)).ravel())
+            take = idx[np.argsort(b_[idx], kind="stable")[::-1][:n]]
+            ch.ravel()[take] = True
+            if len(take) < n:
+                short[q] = n - len(take)
+        if short:
+            idx = np.flatnonzero((allowed & ~ch).ravel())
+            take = idx[np.argsort(b_[idx], kind="stable")[::-1][:sum(short.values())]]
+            assert len(take) == sum(short.values()), "not enough dry built ground"
+            ch.ravel()[take] = True
+        return np.flatnonzero(ch.ravel()), ch
 
     allowed, rounds = eligible.copy(), 0
     order, chosen = place(allowed)
@@ -284,9 +459,20 @@ def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, w
     nc[back] = C["given back"]
     nc[back & ~dry] = C["marsh"]
     nc[chosen] = C["residential"]
-    # rule 7: jobs on ground given back move to the nearest square of the new city
+    park = np.zeros(c.shape, bool)
+    if park_share:                                                      # rules 8 and 9
+        park = park_squares(H, chosen, park_share)
+        chosen = chosen & ~park
+        new[park] = 0.0
+        new[chosen] = movers / chosen.sum()
+        nc[park] = C["park"]
+        gradient = GRADIENT if gradient == "rule" else gradient
+        if gradient:                                                    # rule 11
+            fl = height_floors(chosen, park, gradient)
+            new[chosen] = movers / chosen.sum() * fl[chosen] / FLOORS_5
+    # rule 7: jobs on ground given back (and on park squares) move to the nearest square of the new city
     Jn = J.copy()
-    src = back & (J > 0) & (not barcelona)
+    src = (back | park) & (J > 0) & (not barcelona)
     if src.any():
         cy, cx = np.nonzero(chosen)
         _, i = cKDTree(np.c_[cy, cx]).query(np.c_[np.nonzero(src)])
@@ -296,6 +482,26 @@ def transform(H, B, dry_m=DRY_M, sigma_km=SIGMA_KM, use_jobs=True, k=FLOORS_K, w
                 built_km2=round(float(built.sum()) * 0.01, 1), dry_built_km2=round(float(eligible.sum()) * 0.01, 1),
                 below_dry_people=round(float(pop[~dry].sum())), finger_rounds=rounds,
                 jobs_moved=round(float(J[src].sum())))
+    if home is not None:
+        info["home_short"] = {int(q): int(n) for q, n in short.items()}
+    if park_share:
+        info.update(park_squares=int(park.sum()), built_squares=int(chosen.sum()),
+                    people_a_built_square=round(movers / chosen.sum(), 1),
+                    jobs_moved_off_park=round(float(J[park].sum())),
+                    residents_on_park_squares_today=round(float(pop[park].sum())))
+        if gradient:
+            f_, w_ = fl[chosen], new[chosen]
+            pct = lambda v, w: {f"p{q}": round(float(v[np.argsort(v)][np.searchsorted(np.cumsum(w[np.argsort(v)]) / w.sum(), q / 100)]), 1)
+                                for q in (10, 25, 50, 75, 90)}
+            sh = lambda m: round(float(w_[m].sum() / w_.sum()), 3)
+            info["heights"] = dict(
+                gradient=list(gradient), low=round(float(f_.min()), 1), high=round(float(f_.max()), 1),
+                by_square=pct(f_, np.ones_like(f_)), by_resident=pct(f_, w_),
+                residents_in_squares_of=dict(three_floors_or_fewer=sh(f_ <= 3.05), four_or_fewer=sh(f_ <= 4.05),
+                                             six_or_more=sh(f_ >= 6.0), eight_or_more=sh(f_ >= 8.0)),
+                squares_of=dict(four_or_fewer=round(float((f_ <= 4.05).mean()), 3), six_or_more=round(float((f_ >= 6.0).mean()), 3),
+                                eight_or_more=round(float((f_ >= 8.0).mean()), 3)),
+                people_a_square=dict(low=round(float(w_.min())), high=round(float(w_.max()))))
     return new, nc, chosen, info, Jn
 
 
@@ -330,12 +536,12 @@ def load_all():
 
 
 def food_after(H, nc, chosen):
-    """Rule 7: today's food shops on ground given back move to the nearest square of the new city."""
+    """Rule 7: today's food shops on ground given back (or on a park square) move to the nearest square of the new city."""
     xy = H["food_xy"]
     cx, cy = twin.cell_of(xy[:, 0], xy[:, 1])
     ok = (cx >= 0) & (cx < twin.NX) & (cy >= 0) & (cy < twin.NY)
     gone = np.zeros(len(xy), bool)
-    gone[ok] = np.isin(nc[cy[ok], cx[ok]], [C["given back"], C["marsh"]])
+    gone[ok] = np.isin(nc[cy[ok], cx[ok]], [C["given back"], C["marsh"], C["park"]])
     if not gone.any():
         return xy, 0
     city = np.flatnonzero(chosen.ravel())
@@ -351,11 +557,48 @@ def country_share(H, pop, city, wide_r=WIDE_R_CELLS):
     return round(float(w[near_country(H, city, wide_r) <= HALF_MILE_M].sum() / w.sum()), 3)
 
 
-def unsprawled(H, B, cap, k=FLOORS_K):
-    """The whole after-layout at k people a square: the grids, the map bits, and the stats the page shows for it."""
+def park_stats(new, chosen, park):
+    """How the parks sit among the homes: how far a home is from one, how big they are."""
+    d, (iy, ix) = distance_transform_edt(~park, return_indices=True)
+    d = np.maximum(d * 100 - 50, 0)                                     # metres from a square's centre to the park's edge
+    hw = new[chosen]
+    o = np.argsort(d[chosen])
+    med = float(d[chosen][o][np.searchsorted(np.cumsum(hw[o]), hw.sum() / 2)])
+    lab, n = label(park, structure=np.ones((3, 3)))
+    size = np.bincount(lab.ravel())[1:]                                 # hectares
+    near = size[lab[iy[chosen], ix[chosen]] - 1].astype(float)
+    o2 = np.argsort(near)
+    return dict(homes_within_m={str(m): round(float(hw[d[chosen] <= m].sum() / hw.sum()), 3) for m in (50, 150, 250, 400)},
+                median_m_to_a_park=round(med), parks=int(n), hectares_median=float(np.median(size)),
+                hectares_largest=int(size.max()),
+                nearest_park_ha_median_home=float(near[o2][np.searchsorted(np.cumsum(hw[o2]), hw.sum() / 2)]),
+                share_of_park_in_parks_of_10ha_plus=round(float(size[size >= 10].sum() / size.sum()), 3))
+
+
+def ground_a_resident(info, floors, park_share):
+    """Square metres of the city each resident stands on, by what it is (rules 2, 8 and 10)."""
+    city = info["n_cells"] * 1e4 / info["movers"]
+    built = city * (1 - park_share)
+    under = ROOM_M2 / USABLE / floors
+    street = built * STREET_SHARE
+    street_km = info["n_cells"] * (1 - park_share) * 1e4 * STREET_SHARE / STREET_M / 1000    # street area over its width
+    return dict(city=round(city, 1), park=round(city * park_share, 1), street=round(street, 1),
+                street_planted=[round(street * q, 1) for q in PLANTED],
+                street_km=round(street_km), street_trees=round(street_km * STREET_TREES_KM),
+                residents_a_street_tree=round(info["movers"] / (street_km * STREET_TREES_KM), 1),
+                metres_of_street_a_tree=round(1000 / STREET_TREES_KM, 1),
+                open_inside_blocks=round(built * BLOCK_SHARE - under, 1), under_buildings=round(under, 1),
+                block_cover=round(under / (built * BLOCK_SHARE), 3))
+
+
+def unsprawled(H, B, cap, k=FLOORS_K, park_share=0.0, gradient="rule", home="rule"):
+    """The whole after-layout at k people a square (and, with park_share, rules 8-11): the grids, the map bits, and
+    the stats the page shows for it."""
     c, pop = H["c"], H["pop"]
     lived_today = np.isin(c, [C["residential"], C["mixed"]])
-    new, nc, chosen, info, Jn = transform(H, B, k=k)
+    new, nc, chosen, info, Jn = transform(H, B, k=k, park_share=park_share, gradient=gradient, home=home)
+    park = nc == C["park"]
+    foot = chosen | park                                                 # the city's ground, parks included
     foodn, food_moved = food_after(H, nc, chosen)
     R = dict(**info, food_shops_moved=food_moved)
     R["lived_km2_after"] = round(info["n_cells"] * 0.01, 1)
@@ -363,10 +606,10 @@ def unsprawled(H, B, cap, k=FLOORS_K):
     R["below_dry_people_after"] = round(float(new[np.nan_to_num(H["elev"], nan=-9) < DRY_M].sum()))  # stayers on bases
     R["new_city_km2_lived_today"] = round(float((chosen & lived_today).sum()) * 0.01, 1)
     R["new_city_km2_shops_today"] = round(float((chosen & (c == C["commercial"])).sum()) * 0.01, 1)
-    R["country"] = dict(unsprawled=country_share(H, new, chosen),
-                        unsprawled_mile=country_share(H, new, chosen, MILE_R_CELLS))
+    R["country"] = dict(unsprawled=country_share(H, new, foot),
+                        unsprawled_mile=country_share(H, new, foot, MILE_R_CELLS))
     R["unsprawled"], bits, shops = steps(new, H, chosen, cap, foodn, Jn)
-    wide = country_wide(H, chosen)                                       # the ten-minute walk to the country, for the map
+    wide = country_wide(H, foot)                                         # the ten-minute walk to the country, for the map
     near = distance_transform_edt(~wide) * twin.CELL_KM * 1000 <= HALF_MILE_M
     bits = bits | (near * 32 + wide * 64).astype(np.uint8)
     shops_eat = A.grid_count(H["P"], ["food", "eat", "shop"])
@@ -379,9 +622,13 @@ def unsprawled(H, B, cap, k=FLOORS_K):
     nc[mixed] = C["mixed"]
     R["given_back_km2"] = round(float(np.isin(nc, [C["given back"], C["marsh"]]).sum()) * 0.01, 1)
     R["classes_after"] = {n: dict(km2=round(float((nc == i).sum()) * 0.01, 1), people=round(float(new[nc == i].sum())))
-                          for i, n in enumerate(CLASSES)}
+                          for i, n in enumerate(CLASSES5 if park_share else CLASSES)}
     R["route_km_in_reach"] = route_km_in_reach(H["T"], new)
-    return R, dict(new=new, nc=nc, chosen=chosen, Jn=Jn, foodn=foodn, bits=bits)
+    if park_share:
+        R["parks"] = park_stats(new, chosen, park)
+        R["ground_a_resident_m2"] = ground_a_resident(info, FLOORS_5, park_share)
+    floors = np.where(chosen, new / max(1e-9, info["movers"] / chosen.sum()) * (FLOORS_5 if park_share else k / FLOORS_K * 4), 0.0)
+    return R, dict(new=new, nc=nc, chosen=chosen, Jn=Jn, foodn=foodn, bits=bits, floors=floors)
 
 
 def main():
@@ -422,6 +669,12 @@ def main():
     R10["four_floor_squares_kept"] = round(float((L10["chosen"] & chosen).sum()) / chosen.sum(), 3)
     S["ten_floors"] = R10
     print("ten floors", json.dumps({k: v for k, v in R10.items() if k != "classes_after"}), flush=True)
+    R5, L5 = unsprawled(H, B, cap_today, FLOORS_K, PARK_SHARE)           # rules 8-11: five floors on average, a fifth park
+    R5flat, _ = unsprawled(H, B, cap_today, FLOORS_K, PARK_SHARE, gradient=None)   # five floors on every built square
+    R5["five_floors_everywhere"] = {k_: R5flat[k_] for k_ in ("unsprawled", "country", "route_km_in_reach", "parks")}
+    R5.update(floors=FLOORS_5, park_share=PARK_SHARE, park_tile_km=PARK_TILE_KM, planted_street=list(PLANTED),
+              ground_a_resident_m2_four_floors=ground_a_resident(info, 4, 0.0))
+    print("five floors", json.dumps({k: v for k, v in R5.items() if k != "classes_after"}), flush=True)
     S["norfolk_land_km2"] = 138.0                       # Census 2020 block groups (AREALAND), Norfolk city
     Tb = B["T"]
     sb = pd.DataFrame(Tb["stops"])
@@ -476,6 +729,16 @@ def main():
     with open(PAGE, "w") as fh:
         json.dump(page, fh, separators=(",", ":"))
     print(f"page data {os.path.getsize(PAGE) / 1e3:.0f} kB")
+    five = dict(w_km=twin.W_KM, h_km=twin.H_KM, nx=twin.NX, ny=twin.NY, cell_km=twin.CELL_KM, classes=CLASSES5,
+                name=f["name"], pop_scale=4, dry_m=DRY_M,
+                five=dict(classes=A.pack(L5["nc"], np.uint8),
+                          pop=A.pack(np.round(L5["new"] * 4).clip(0, 65535), np.uint16),
+                          jobs=A.pack(np.round(L5["Jn"]), np.uint32),
+                          floors=A.pack(np.round(L5["floors"] * 10).clip(0, 255), np.uint8),   # tenths of a floor
+                          bits=A.pack(L5["bits"] | (low * 16).astype(np.uint8), np.uint8)),
+                stats=R5)
+    with open(os.path.join(OUT, "unsprawl_five.json"), "w") as fh:      # off the page until the pages are rewritten for it
+        json.dump(five, fh, separators=(",", ":"))
     return dict(S=S, H=H, new=new, nc=nc, chosen=chosen, bits_t=bits_t, bits_u=bits_u)
 
 

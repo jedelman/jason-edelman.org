@@ -34,6 +34,7 @@ import csv
 import gzip
 import json
 import os
+import sys
 
 import numpy as np
 import ot
@@ -253,5 +254,22 @@ def main():
                 print(f"  {cls[x]:12s} -> {cls[y]:12s} {land[x, y]:7.1f}")
 
 
+def five():
+    """The same solve for the five-floor layout (unsprawl.py rules 8-10: a fifth of the city park). Written to
+    data/output/moves_five.json, off the page until the pages are rewritten for it."""
+    P = json.load(open(PAGE_IN))
+    F = json.load(open(os.path.join(DATA, "output", "unsprawl_five.json")))
+    out = solve(dict(P, classes=F["classes"], five=F["five"]), "five")
+    json.dump(out, open(os.path.join(DATA, "output", "moves_five.json"), "w"), indent=1)
+    print("five floors", json.dumps({x: out[x] for x in ("movers", "stayers", "military", "median_km", "p90_km", "cross_harbour",
+                                                         "same_city", "km_moved", "people_today", "people_after", "stays")}, indent=1))
+    print("bands", out["bands_km"])
+    cls, land = F["classes"], np.array(out["land"]["km2"])
+    for x in range(len(cls)):
+        for y in range(len(cls)):
+            if x != y and land[x, y] > 0.5:
+                print(f"  {cls[x]:12s} -> {cls[y]:12s} {land[x, y]:7.1f}")
+
+
 if __name__ == "__main__":
-    main()
+    five() if sys.argv[1:] == ["five"] else main()

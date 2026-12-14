@@ -1,0 +1,637 @@
+{
+ "places": {
+  "beach": 60,
+  "wild": 46,
+  "wild_acres": 203417,
+  "green": {
+   "outlines": 693,
+   "km2_box": 858.3,
+   "km2_frame": 55.0,
+   "km2_seven_cities": 526.0,
+   "seven_cities_land_km2": 3339.4,
+   "largest_in_seven_cities": [
+    [
+     "Great Dismal Swamp National Wildlife Refuge",
+     343.7
+    ],
+    [
+     "Back Bay National Wildlife Refuge",
+     37.0
+    ],
+    [
+     "False Cape State Park",
+     15.1
+    ],
+    [
+     "Cavalier State Wildlife Management Area",
+     15.1
+    ],
+    [
+     "Back Bay National Wildlife Refuge",
+     14.1
+    ],
+    [
+     "First Landing State Park",
+     11.7
+    ]
+   ]
+  }
+ },
+ "layouts": {
+  "today": {
+   "label": "Today, today's Saturday buses",
+   "people": 1138775,
+   "saturday_trips": {
+    "hrt": 2150
+   },
+   "beach": {
+    "within_30": 12.5,
+    "within_45": 26.8,
+    "within_60": 45.9,
+    "median_min": 63.3
+   },
+   "wild": {
+    "within_30": 8.8,
+    "within_45": 17.2,
+    "within_60": 27.4,
+    "median_min": 93.5
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 1010,
+    "share_1000_acres": 11.2
+   },
+   "wild_acres_60": {
+    "median": 0,
+    "mean": 1965,
+    "share_1000_acres": 18.2
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 10.7
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 4.4
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 3.7
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 3.5
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 2.4
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 2.1
+    },
+    {
+     "name": "Great Dismal Swamp National Wildlife Refuge",
+     "acres": 112315,
+     "share": 1.4
+    },
+    {
+     "name": "Grandview Natural Preserve",
+     "acres": 607,
+     "share": 0.6
+    }
+   ]
+  },
+  "today15": {
+   "label": "Today, every route every 15 minutes",
+   "people": 1138775,
+   "saturday_trips": {
+    "hrt": 2150
+   },
+   "beach": {
+    "within_30": 18.1,
+    "within_45": 41.8,
+    "within_60": 66.8,
+    "median_min": 50.0
+   },
+   "wild": {
+    "within_30": 12.1,
+    "within_45": 25.5,
+    "within_60": 43.7,
+    "median_min": 65.0
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 1126,
+    "share_1000_acres": 16.5
+   },
+   "wild_acres_60": {
+    "median": 0,
+    "mean": 2260,
+    "share_1000_acres": 31.3
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 21.5
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 9.5
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 9.3
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 6.5
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 2.4
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 2.1
+    },
+    {
+     "name": "Great Dismal Swamp National Wildlife Refuge",
+     "acres": 112315,
+     "share": 1.4
+    },
+    {
+     "name": "Grandview Natural Preserve",
+     "acres": 607,
+     "share": 0.6
+    }
+   ]
+  },
+  "unsprawled": {
+   "label": "Unsprawled, today's Saturday buses",
+   "people": 1138809,
+   "saturday_trips": {
+    "hrt": 2150
+   },
+   "beach": {
+    "within_30": 7.0,
+    "within_45": 16.8,
+    "within_60": 42.0,
+    "median_min": 70.0
+   },
+   "wild": {
+    "within_30": 2.7,
+    "within_45": 4.9,
+    "within_60": 18.1,
+    "median_min": 105.3
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 50,
+    "share_1000_acres": 2.7
+   },
+   "wild_acres_60": {
+    "median": 0,
+    "mean": 202,
+    "share_1000_acres": 10.2
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 8.6
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 5.0
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 2.5
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 1.6
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 0.8
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 0.0
+    }
+   ]
+  },
+  "unsprawled15": {
+   "label": "Unsprawled, every route every 15 minutes",
+   "people": 1138809,
+   "saturday_trips": {
+    "hrt": 2150
+   },
+   "beach": {
+    "within_30": 10.9,
+    "within_45": 36.4,
+    "within_60": 79.3,
+    "median_min": 49.7
+   },
+   "wild": {
+    "within_30": 7.5,
+    "within_45": 16.3,
+    "within_60": 47.2,
+    "median_min": 62.7
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 177,
+    "share_1000_acres": 9.6
+   },
+   "wild_acres_60": {
+    "median": 0,
+    "mean": 741,
+    "share_1000_acres": 41.7
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 36.8
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 7.6
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 6.6
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 5.0
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 2.5
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 0.0
+    }
+   ]
+  },
+  "hundred15": {
+   "label": "Aim for 100 (its own network)",
+   "people": 1138809,
+   "saturday_trips": {
+    "hrt": 2150,
+    "new": 61898
+   },
+   "beach": {
+    "within_30": 15.2,
+    "within_45": 52.4,
+    "within_60": 98.1,
+    "median_min": 44.6
+   },
+   "wild": {
+    "within_30": 8.0,
+    "within_45": 35.7,
+    "within_60": 75.6,
+    "median_min": 47.7
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 461,
+    "share_1000_acres": 29.0
+   },
+   "wild_acres_60": {
+    "median": 1413,
+    "mean": 1223,
+    "share_1000_acres": 70.1
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 62.3
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 9.2
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 7.6
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 6.7
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 2.5
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 0.0
+    }
+   ]
+  },
+  "nature15": {
+   "label": "Aim for 100 plus the Saturday lines",
+   "people": 1138809,
+   "saturday_trips": {
+    "hrt": 2150,
+    "new": 61898,
+    "nature": 360
+   },
+   "beach": {
+    "within_30": 15.2,
+    "within_45": 53.1,
+    "within_60": 98.1,
+    "median_min": 44.6
+   },
+   "wild": {
+    "within_30": 14.2,
+    "within_45": 48.5,
+    "within_60": 81.8,
+    "median_min": 45.4
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 4109,
+    "share_1000_acres": 39.9
+   },
+   "wild_acres_60": {
+    "median": 4328,
+    "mean": 13792,
+    "share_1000_acres": 76.1
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 62.3
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 28.8
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 28.8
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 9340,
+     "share": 23.5
+    },
+    {
+     "name": "Great Dismal Swamp National Wildlife Refuge",
+     "acres": 112315,
+     "share": 7.8
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 7.6
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 6.7
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 2.5
+    }
+   ]
+  },
+  "five15": {
+   "label": "Five floors, every route every 15 minutes",
+   "people": 1138808,
+   "saturday_trips": {
+    "hrt": 2150
+   },
+   "beach": {
+    "within_30": 10.7,
+    "within_45": 42.2,
+    "within_60": 78.5,
+    "median_min": 48.3
+   },
+   "wild": {
+    "within_30": 2.6,
+    "within_45": 14.4,
+    "within_60": 46.3,
+    "median_min": 62.7
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 106,
+    "share_1000_acres": 3.4
+   },
+   "wild_acres_60": {
+    "median": 0,
+    "mean": 686,
+    "share_1000_acres": 36.2
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 32.5
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 11.4
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 11.1
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 3.8
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 3.8
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 0.0
+    }
+   ]
+  },
+  "hundred15_five": {
+   "label": "Five floors, Aim for 100 (its own network)",
+   "people": 1138808,
+   "saturday_trips": {
+    "hrt": 2150,
+    "new": 69140
+   },
+   "beach": {
+    "within_30": 21.8,
+    "within_45": 66.0,
+    "within_60": 99.7,
+    "median_min": 40.0
+   },
+   "wild": {
+    "within_30": 6.6,
+    "within_45": 27.7,
+    "within_60": 83.0,
+    "median_min": 52.7
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 323,
+    "share_1000_acres": 17.7
+   },
+   "wild_acres_60": {
+    "median": 1413,
+    "mean": 1267,
+    "share_1000_acres": 73.4
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 57.4
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 24.0
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 17.7
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 12.8
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 8.2
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 0.0
+    }
+   ]
+  },
+  "nature15_five": {
+   "label": "Five floors, Aim for 100 plus the Saturday lines",
+   "people": 1138808,
+   "saturday_trips": {
+    "hrt": 2150,
+    "new": 69140,
+    "nature": 540
+   },
+   "beach": {
+    "within_30": 21.8,
+    "within_45": 66.0,
+    "within_60": 99.7,
+    "median_min": 40.0
+   },
+   "wild": {
+    "within_30": 12.2,
+    "within_45": 43.6,
+    "within_60": 89.1,
+    "median_min": 48.0
+   },
+   "wild_acres_45": {
+    "median": 0,
+    "mean": 7947,
+    "share_1000_acres": 36.9
+   },
+   "wild_acres_60": {
+    "median": 7367,
+    "mean": 31007,
+    "share_1000_acres": 87.6
+   },
+   "wild_reached_by_most": [
+    {
+     "name": "Stumpy Lake Natural Area",
+     "acres": 1413,
+     "share": 57.4
+    },
+    {
+     "name": "First Landing State Park",
+     "acres": 2916,
+     "share": 35.2
+    },
+    {
+     "name": "Fort Monroe",
+     "acres": 305,
+     "share": 24.0
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 3481,
+     "share": 23.3
+    },
+    {
+     "name": "Great Dismal Swamp National Wildlife Refuge",
+     "acres": 112315,
+     "share": 22.7
+    },
+    {
+     "name": "Back Bay National Wildlife Refuge",
+     "acres": 9340,
+     "share": 21.2
+    },
+    {
+     "name": "Mariners Museum Park",
+     "acres": 476,
+     "share": 17.7
+    },
+    {
+     "name": "Sandy Bottom Nature Park",
+     "acres": 458,
+     "share": 12.8
+    }
+   ]
+  }
+ }
+}

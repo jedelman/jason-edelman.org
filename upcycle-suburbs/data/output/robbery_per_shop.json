@@ -1,0 +1,238 @@
+{
+ "assessor": {
+  "placed_within_250m": 215,
+  "bands": [
+   {
+    "shops_nearby": [
+     1,
+     4
+    ],
+    "storefronts": 102,
+    "robberies": 24,
+    "per_100_a_year": 4.78,
+    "others_per_100_a_year": 5.33,
+    "convenience_or_gas_share": 0.216
+   },
+   {
+    "shops_nearby": [
+     5,
+     14
+    ],
+    "storefronts": 320,
+    "robberies": 50,
+    "per_100_a_year": 3.17,
+    "others_per_100_a_year": 2.83,
+    "convenience_or_gas_share": 0.125
+   },
+   {
+    "shops_nearby": [
+     15,
+     39
+    ],
+    "storefronts": 639,
+    "robberies": 115,
+    "per_100_a_year": 3.65,
+    "others_per_100_a_year": 2.84,
+    "convenience_or_gas_share": 0.059
+   },
+   {
+    "shops_nearby": [
+     40,
+     null
+    ],
+    "storefronts": 189,
+    "robberies": 26,
+    "per_100_a_year": 2.79,
+    "others_per_100_a_year": 2.43,
+    "convenience_or_gas_share": 0.026
+   }
+  ],
+  "convenience_or_gas": {
+   "storefronts": 105,
+   "robberies": 49,
+   "per_100_a_year": 9.47
+  },
+  "others": {
+   "storefronts": 1145,
+   "robberies": 166,
+   "per_100_a_year": 2.94
+  }
+ },
+ "osm": {
+  "placed_within_250m": 194,
+  "bands": [
+   {
+    "shops_nearby": [
+     1,
+     4
+    ],
+    "storefronts": 119,
+    "robberies": 57,
+    "per_100_a_year": 9.72,
+    "others_per_100_a_year": 8.98,
+    "convenience_or_gas_share": 0.202
+   },
+   {
+    "shops_nearby": [
+     5,
+     14
+    ],
+    "storefronts": 209,
+    "robberies": 45,
+    "per_100_a_year": 4.37,
+    "others_per_100_a_year": 3.42,
+    "convenience_or_gas_share": 0.12
+   },
+   {
+    "shops_nearby": [
+     15,
+     39
+    ],
+    "storefronts": 415,
+    "robberies": 77,
+    "per_100_a_year": 3.77,
+    "others_per_100_a_year": 3.82,
+    "convenience_or_gas_share": 0.027
+   },
+   {
+    "shops_nearby": [
+     40,
+     null
+    ],
+    "storefronts": 210,
+    "robberies": 15,
+    "per_100_a_year": 1.45,
+    "others_per_100_a_year": 1.36,
+    "convenience_or_gas_share": 0.005
+   }
+  ],
+  "convenience_or_gas": {
+   "storefronts": 61,
+   "robberies": 31,
+   "per_100_a_year": 10.32
+  },
+  "others": {
+   "storefronts": 892,
+   "robberies": 163,
+   "per_100_a_year": 3.71
+  }
+ },
+ "individual_per_10k_residents": [
+  {
+   "residents_per_km2": [
+    0,
+    1500
+   ],
+   "residents": 49531,
+   "per_10k_a_year": 4.8
+  },
+  {
+   "residents_per_km2": [
+    1500,
+    2500
+   ],
+   "residents": 101333,
+   "per_10k_a_year": 4.6
+  },
+  {
+   "residents_per_km2": [
+    2500,
+    3500
+   ],
+   "residents": 62801,
+   "per_10k_a_year": 5.7
+  },
+  {
+   "residents_per_km2": [
+    3500,
+    5000
+   ],
+   "residents": 4303,
+   "per_10k_a_year": 4.8
+  },
+  {
+   "residents_per_km2": [
+    5000,
+    null
+   ],
+   "residents": 23207,
+   "per_10k_a_year": 0.2
+  }
+ ],
+ "by_posted_speed": {
+  "matched": 847,
+  "street_km_share": {
+   "25 or less": 0.753,
+   "30": 0.056,
+   "35": 0.061,
+   "40": 0.014,
+   "45+": 0.116
+  },
+  "by_kind": {
+   "ALL": {
+    "25 or less": 0.575,
+    "30": 0.142,
+    "35": 0.136,
+    "40": 0.061,
+    "45+": 0.086
+   },
+   "BUSINESS": {
+    "25 or less": 0.31,
+    "30": 0.222,
+    "35": 0.236,
+    "40": 0.111,
+    "45+": 0.12
+   },
+   "CARJACKING": {
+    "25 or less": 0.6,
+    "30": 0.117,
+    "35": 0.183,
+    "40": 0.033,
+    "45+": 0.067
+   },
+   "HOME INVASION": {
+    "25 or less": 0.913,
+    "30": 0.087,
+    "35": 0.0,
+    "40": 0.0,
+    "45+": 0.0
+   },
+   "INDIVIDUAL": {
+    "25 or less": 0.662,
+    "30": 0.115,
+    "35": 0.097,
+    "40": 0.047,
+    "45+": 0.078
+   }
+  },
+  "on_35_plus": 240,
+  "carjacking_or_35_plus": 283
+ },
+ "window": [
+  "2022-01-02",
+  "2026-12-06"
+ ],
+ "years": 4.93,
+ "incidents": 1035,
+ "placed": 858,
+ "by_kind": {
+  "ROBBERY - INDIVIDUAL": 684,
+  "ROBBERY - BUSINESS": 245,
+  "ROBBERY - CARJACKING": 77,
+  "ROBBERY - HOME INVASION": 29
+ },
+ "placed_by_kind": {
+  "ROBBERY - INDIVIDUAL": 556,
+  "ROBBERY - BUSINESS": 217,
+  "ROBBERY - CARJACKING": 62,
+  "ROBBERY - HOME INVASION": 23
+ },
+ "business_concentration": {
+  "robberies": 217,
+  "block_faces": 102,
+  "top10_faces": 66,
+  "on_face_with_convenience_or_gas": 130,
+  "faces_with_convenience_or_gas": 95,
+  "storefront_faces": 465
+ }
+}

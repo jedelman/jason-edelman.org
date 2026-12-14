@@ -1,0 +1,3471 @@
+{
+ "scope": "The seven cities of South Hampton Roads and the Peninsula: Chesapeake, Hampton, Newport News, Norfolk, Portsmouth, Suffolk, Virginia Beach. Money in 2022 dollars, a year, unless marked.",
+ "assume": {
+  "capitalized": {
+   "value": 1.0,
+   "why": "Share of the car saving bid into the new city's rents and land when land is private. Spatial equilibrium (Alonso-Muth-Mills, Rosen-Roback) says all of it, if households can move and the new city's land is fixed; 0.5 is shown beside it."
+  },
+  "running_cost_share": {
+   "value": 0.4,
+   "why": "Running costs (management, upkeep, insurance, utilities the landlord pays) as a share of gross rent, for the net yield. Not measured here; 0.35 and 0.50 beside it."
+  },
+  "consumption_ratio": {
+   "value": 0.7975161619470532,
+   "why": "Household consumption as a share of personal income: the nation's 2022 ratio (BEA PCE / personal income), applied to the seven cities. Filled in below."
+  },
+  "steward_overhead": {
+   "value": 1.3,
+   "why": "A steward's cost to the city as a multiple of pay (benefits, tools). Not measured."
+  },
+  "bond_years": {
+   "value": 30,
+   "why": "Term of the buyout bonds."
+  },
+  "term_years": {
+   "value": 27.5,
+   "why": "Jason, 2026-12-09: \"Buildings are on a 27.5 year depreciation schedule so that should be our transition period.\" The IRS recovery period for residential rental property (Publication 527)."
+  },
+  "term_start": {
+   "value": 2027,
+   "why": "First year of the term, for dates. Not chosen by Jason."
+  },
+  "queue": {
+   "value": "first come",
+   "why": "Jason, 2026-12-09: \"Let's go first come first served - we know that's how it will work out anyway.\" Swaps come with moves, paced by new homes, from both grounds alike."
+  },
+  "fund_bond_years": {
+   "value": 30,
+   "why": "Jason, 2026-12-09: a climate fund, \"bond capitalized - a generational fund to transition to a sustainable city.\" Bonds are issued as swaps come in, through the end of the term, and each runs 30 years, so the fund's ground charges are counted until the last bond is repaid."
+  }
+ },
+ "loop": {
+  "personal_income": 82795012000.0,
+  "flows": [
+   [
+    "firms",
+    "households",
+    35677041000.0,
+    "private pay to residents (earnings less those paid to people living outside the seven cities)",
+    true
+   ],
+   [
+    "firms",
+    "world",
+    6357546000.0,
+    "pay to people living outside the seven cities",
+    true
+   ],
+   [
+    "federal",
+    "households",
+    14836164000.0,
+    "federal civilian and military pay",
+    true
+   ],
+   [
+    "state_local",
+    "households",
+    6036297000.0,
+    "state and local government pay",
+    true
+   ],
+   [
+    "federal",
+    "households",
+    18270890000.0,
+    "transfers: Social Security, Medicare, Medicaid, veterans' and other benefits (BEA counts Medicaid here, though the state runs it)",
+    true
+   ],
+   [
+    "world",
+    "households",
+    15436937000.0,
+    "dividends, interest and rent received",
+    true
+   ],
+   [
+    "households",
+    "federal",
+    6292516000.0,
+    "federal income tax (IRS total tax liability)",
+    true
+   ],
+   [
+    "households",
+    "federal",
+    7462317000.0,
+    "social insurance contributions (employer and employee)",
+    true
+   ],
+   [
+    "households",
+    "state_local",
+    2223587685.0,
+    "local property taxes, homes and businesses, the car tax included",
+    true
+   ],
+   [
+    "federal",
+    "firms",
+    14001264264.949999,
+    "federal contracts performed here",
+    true
+   ],
+   [
+    "federal",
+    "state_local",
+    941979115.0,
+    "federal aid to the seven cities",
+    true
+   ],
+   [
+    "state",
+    "state_local",
+    2338678952.0,
+    "state aid to the seven cities",
+    true
+   ],
+   [
+    "households",
+    "firms",
+    66030360198.60021,
+    "household spending (estimated)",
+    false
+   ],
+   [
+    "households",
+    "landlords",
+    3999372000.0,
+    "rent, utilities included (ACS gross rent; part of household spending)",
+    true
+   ],
+   [
+    "households",
+    "lenders_etc",
+    7300172400.0,
+    "owners' costs: mortgage, tax, insurance, utilities (ACS; part of household spending, and the mortgage's principal is saving)",
+    true
+   ]
+  ],
+  "parts": {
+   "earnings_place_of_work": 62907048000.0,
+   "private_earnings": 42034587000.0,
+   "federal_civilian": 7556816000.0,
+   "military": 7279348000.0,
+   "state_local_pay": 6036297000.0,
+   "residence_adjustment": -6357546000.0,
+   "dividends_interest_rent": 15436937000.0,
+   "transfers": 18270890000.0,
+   "social_insurance": 7462317000.0,
+   "fed_income_tax": 6292516000.0,
+   "fed_contracts": 14001264264.949999,
+   "fed_direct": 8758335601.710001,
+   "fed_grants": 363713761.29,
+   "real_property_tax": 1809479103.0,
+   "personal_property_tax": 414108582.0,
+   "local_revenue": 3967806462.0,
+   "state_aid": 2338678952.0,
+   "federal_aid": 941979115.0,
+   "food_services_earnings": 1774027000.0,
+   "food_services_suppressed_cities": 0,
+   "rent": 3999372000.0,
+   "owner_costs": 7300172400.0,
+   "consumption_est": 66030360198.60021,
+   "govfin_taxes": 3420473000.0,
+   "govfin_property_T01": 2357467000.0
+  }
+ },
+ "dollar": {
+  "eating_out": {
+   "jobs_per_million": 11.60605124948942,
+   "pay_per_dollar": 0.27532382576644837,
+   "pay_per_job": 23722.437532624244
+  },
+  "cars": {
+   "jobs_per_million": 2.5737501386730908,
+   "pay_per_dollar": 0.1311145097216657,
+   "pay_per_job": 50942.9830625526
+  }
+ },
+ "households": {
+  "by_city": {
+   "Chesapeake": {
+    "households": 92361.0,
+    "owners": 68140.0,
+    "renters": 24221.0,
+    "owner_value": 26512821600.0,
+    "rent": 449212800.0,
+    "owner_costs": 1518822000.0,
+    "owners_with_mortgage": 50717.0,
+    "cars_owner": 152274.0,
+    "cars_renter": 35325.0,
+    "renters_burdened_30": 12860.0,
+    "renters_burdened_50": 6512.0,
+    "renters_rent_computed": 23121.0,
+    "frame_share": 0.652,
+    "move_share": 0.975904265539437
+   },
+   "Hampton": {
+    "households": 57740.0,
+    "owners": 32118.0,
+    "renters": 25622.0,
+    "owner_value": 8174072400.0,
+    "rent": 410677200.0,
+    "owner_costs": 551959200.0,
+    "owners_with_mortgage": 22576.0,
+    "cars_owner": 67986.0,
+    "cars_renter": 34032.0,
+    "renters_burdened_30": 13314.0,
+    "renters_burdened_50": 6945.0,
+    "renters_rent_computed": 24584.0,
+    "frame_share": 0.827,
+    "move_share": 0.9336202432792619
+   },
+   "Newport News": {
+    "households": 75798.0,
+    "owners": 36452.0,
+    "renters": 39346.0,
+    "owner_value": 9830792800.0,
+    "rent": 620191200.0,
+    "owner_costs": 639435600.0,
+    "owners_with_mortgage": 25792.0,
+    "cars_owner": 75193.0,
+    "cars_renter": 51525.0,
+    "renters_burdened_30": 19179.0,
+    "renters_burdened_50": 8857.0,
+    "renters_rent_computed": 37548.0,
+    "frame_share": 0.235,
+    "move_share": 0.9868475854358929
+   },
+   "Norfolk": {
+    "households": 94457.0,
+    "owners": 43159.0,
+    "renters": 51298.0,
+    "owner_value": 14799458600.0,
+    "rent": 805909200.0,
+    "owner_costs": 889500000.0,
+    "owners_with_mortgage": 31457.0,
+    "cars_owner": 87515.0,
+    "cars_renter": 63492.0,
+    "renters_burdened_30": 26249.0,
+    "renters_burdened_50": 13504.0,
+    "renters_rent_computed": 49261.0,
+    "frame_share": 1.0,
+    "move_share": 0.850231497014024
+   },
+   "Portsmouth": {
+    "households": 39678.0,
+    "owners": 22557.0,
+    "renters": 17121.0,
+    "owner_value": 5796919400.0,
+    "rent": 252618000.0,
+    "owner_costs": 391233600.0,
+    "owners_with_mortgage": 15861.0,
+    "cars_owner": 44068.0,
+    "cars_renter": 19855.0,
+    "renters_burdened_30": 9132.0,
+    "renters_burdened_50": 4691.0,
+    "renters_rent_computed": 16004.0,
+    "frame_share": 1.0,
+    "move_share": 0.9590883004017381
+   },
+   "Suffolk": {
+    "households": 37133.0,
+    "owners": 26127.0,
+    "renters": 11006.0,
+    "owner_value": 9620095400.0,
+    "rent": 197878800.0,
+    "owner_costs": 580167600.0,
+    "owners_with_mortgage": 19677.0,
+    "cars_owner": 61323.0,
+    "cars_renter": 15681.0,
+    "renters_burdened_30": 5813.0,
+    "renters_burdened_50": 2890.0,
+    "renters_rent_computed": 10132.0,
+    "frame_share": 0.22,
+    "move_share": 1.0
+   },
+   "Virginia Beach": {
+    "households": 179800.0,
+    "owners": 116729.0,
+    "renters": 63071.0,
+    "owner_value": 53017329000.0,
+    "rent": 1262884800.0,
+    "owner_costs": 2729054400.0,
+    "owners_with_mortgage": 87540.0,
+    "cars_owner": 253381.0,
+    "cars_renter": 95294.0,
+    "renters_burdened_30": 31198.0,
+    "renters_burdened_50": 14671.0,
+    "renters_rent_computed": 59806.0,
+    "frame_share": 0.968,
+    "move_share": 0.8500350528515325
+   }
+  },
+  "seven": {
+   "households": 576967.0,
+   "owners": 345282.0,
+   "renters": 231685.0,
+   "owner_value": 127751489200.0,
+   "rent": 3999372000.0,
+   "owner_costs": 7300172400.0,
+   "owners_with_mortgage": 253620.0,
+   "cars_owner": 741740.0,
+   "cars_renter": 315204.0,
+   "renters_burdened_30": 117745.0,
+   "renters_burdened_50": 58070.0,
+   "renters_rent_computed": 220456.0
+  },
+  "frame": {
+   "households": 442133.542,
+   "owners": 264012.698,
+   "renters": 178120.84399999998,
+   "owner_value": 100390127326.0,
+   "rent": 3102794744.3999996,
+   "owner_costs": 5647104699.599999,
+   "owners_with_mortgage": 194184.616,
+   "cars_owner": 563524.293,
+   "cars_renter": 242326.151,
+   "renters_burdened_30": 90761.98700000001,
+   "renters_burdened_50": 45103.062,
+   "renters_rent_computed": 169615.888
+  }
+ },
+ "cars": {
+  "fewer_per_household": -0.3424577519534893,
+  "ci90": [
+   -0.562514448825941,
+   -0.1224010550810376
+  ],
+  "dollars_per_car": 6470,
+  "saving_per_household": 2215.7016551390757,
+  "log_density": 2.6068595171117583,
+  "log_jobs45": 0.9270130592439725,
+  "cars_today_seven": 1056944.0,
+  "car_spending_seven_est": 6838427680.0,
+  "saving_frame": 979636020.801902,
+  "saving_seven": 1278386736.8606272,
+  "note": "Unsprawled's density is 13 times today's and far past anything in the Norfolk sample the slopes come from (2 to 8 homes an acre), so this is an extrapolation.",
+  "local_pay_lost": 128444496.57312489,
+  "jobs_lost": 2521.3383443880507,
+  "local_pay_if_spent_like_eating_out": 269717137.1057997,
+  "jobs_if_spent_like_eating_out": 11369.70586327276
+ },
+ "norfolk": {
+  "all": {
+   "accounts": 59548,
+   "units": 92643,
+   "value": 23185656000.0,
+   "land": 6150528800.0
+  },
+  "placed": {
+   "accounts": 59519,
+   "units": 92350,
+   "value": 23144032200.0,
+   "land": 6145106800.0
+  },
+  "by_after": {
+   "city": {
+    "accounts": 4042,
+    "units": 10401,
+    "value": 2074555200.0,
+    "land": 390726500.0
+   },
+   "marsh": {
+    "accounts": 6995,
+    "units": 12095,
+    "value": 3582899000.0,
+    "land": 984969000.0
+   },
+   "orchard": {
+    "accounts": 45670,
+    "units": 62557,
+    "value": 15949288400.0,
+    "land": 4425477600.0
+   },
+   "park": {
+    "accounts": 923,
+    "units": 2467,
+    "value": 476545600.0,
+    "land": 88018000.0
+   },
+   "unchanged": {
+    "accounts": 1889,
+    "units": 4830,
+    "value": 1060744000.0,
+    "land": 255915700.0
+   }
+  },
+  "by_after_owner": {
+   "city": {
+    "bank": {
+     "accounts": 1,
+     "units": 2,
+     "value": 198700.0,
+     "land": 51000.0
+    },
+    "entity": {
+     "accounts": 564,
+     "units": 6352,
+     "value": 935983400.0,
+     "land": 112705000.0
+    },
+    "individual": {
+     "accounts": 3288,
+     "units": 3772,
+     "value": 1059138600.0,
+     "land": 258725200.0
+    },
+    "nonprofit": {
+     "accounts": 9,
+     "units": 9,
+     "value": 3235900.0,
+     "land": 964900.0
+    },
+    "trust": {
+     "accounts": 180,
+     "units": 266,
+     "value": 75998600.0,
+     "land": 18280400.0
+    }
+   },
+   "marsh": {
+    "bank": {
+     "accounts": 3,
+     "units": 3,
+     "value": 1053200.0,
+     "land": 202700.0
+    },
+    "entity": {
+     "accounts": 638,
+     "units": 4883,
+     "value": 747450900.0,
+     "land": 128288600.0
+    },
+    "individual": {
+     "accounts": 5770,
+     "units": 6567,
+     "value": 2513242800.0,
+     "land": 758033100.0
+    },
+    "nonprofit": {
+     "accounts": 10,
+     "units": 11,
+     "value": 5466400.0,
+     "land": 1612000.0
+    },
+    "trust": {
+     "accounts": 574,
+     "units": 631,
+     "value": 315685700.0,
+     "land": 96832600.0
+    }
+   },
+   "orchard": {
+    "bank": {
+     "accounts": 42,
+     "units": 46,
+     "value": 12076600.0,
+     "land": 3605800.0
+    },
+    "entity": {
+     "accounts": 3693,
+     "units": 17224,
+     "value": 2675237200.0,
+     "land": 529079000.0
+    },
+    "individual": {
+     "accounts": 39815,
+     "units": 42872,
+     "value": 12421174900.0,
+     "land": 3630553300.0
+    },
+    "nonprofit": {
+     "accounts": 59,
+     "units": 67,
+     "value": 15242200.0,
+     "land": 4611800.0
+    },
+    "sfr_operator": {
+     "accounts": 4,
+     "units": 4,
+     "value": 1451100.0,
+     "land": 296700.0
+    },
+    "trust": {
+     "accounts": 2057,
+     "units": 2344,
+     "value": 824106400.0,
+     "land": 257331000.0
+    }
+   },
+   "park": {
+    "entity": {
+     "accounts": 154,
+     "units": 1576,
+     "value": 218960300.0,
+     "land": 23242300.0
+    },
+    "individual": {
+     "accounts": 726,
+     "units": 820,
+     "value": 237779000.0,
+     "land": 60275200.0
+    },
+    "nonprofit": {
+     "accounts": 3,
+     "units": 15,
+     "value": 2331500.0,
+     "land": 450800.0
+    },
+    "trust": {
+     "accounts": 40,
+     "units": 56,
+     "value": 17474800.0,
+     "land": 4049700.0
+    }
+   },
+   "unchanged": {
+    "bank": {
+     "accounts": 2,
+     "units": 2,
+     "value": 469800.0,
+     "land": 168500.0
+    },
+    "entity": {
+     "accounts": 195,
+     "units": 2756,
+     "value": 371277600.0,
+     "land": 41556600.0
+    },
+    "individual": {
+     "accounts": 1564,
+     "units": 1858,
+     "value": 610717400.0,
+     "land": 187719100.0
+    },
+    "nonprofit": {
+     "accounts": 6,
+     "units": 65,
+     "value": 7226000.0,
+     "land": 510700.0
+    },
+    "trust": {
+     "accounts": 122,
+     "units": 149,
+     "value": 71053200.0,
+     "land": 25960800.0
+    }
+   }
+  },
+  "by_after_kind_owner": {
+   "city": {
+    "2-4|bank": {
+     "accounts": 1,
+     "units": 2,
+     "value": 198700.0,
+     "land": 51000.0
+    },
+    "2-4|entity": {
+     "accounts": 177,
+     "units": 480,
+     "value": 60729000.0,
+     "land": 15334800.0
+    },
+    "2-4|individual": {
+     "accounts": 250,
+     "units": 591,
+     "value": 84652600.0,
+     "land": 22546000.0
+    },
+    "2-4|trust": {
+     "accounts": 20,
+     "units": 51,
+     "value": 7172600.0,
+     "land": 2038600.0
+    },
+    "apartment|entity": {
+     "accounts": 104,
+     "units": 5589,
+     "value": 806738000.0,
+     "land": 80124500.0
+    },
+    "apartment|individual": {
+     "accounts": 12,
+     "units": 155,
+     "value": 13659500.0,
+     "land": 2910800.0
+    },
+    "apartment|trust": {
+     "accounts": 2,
+     "units": 57,
+     "value": 8059200.0,
+     "land": 883800.0
+    },
+    "condo|entity": {
+     "accounts": 38,
+     "units": 38,
+     "value": 11082000.0,
+     "land": 1433100.0
+    },
+    "condo|individual": {
+     "accounts": 464,
+     "units": 464,
+     "value": 145950700.0,
+     "land": 16945800.0
+    },
+    "condo|nonprofit": {
+     "accounts": 1,
+     "units": 1,
+     "value": 741900.0,
+     "land": 55200.0
+    },
+    "condo|trust": {
+     "accounts": 48,
+     "units": 48,
+     "value": 19941600.0,
+     "land": 2192900.0
+    },
+    "house|entity": {
+     "accounts": 245,
+     "units": 245,
+     "value": 57434400.0,
+     "land": 15812600.0
+    },
+    "house|individual": {
+     "accounts": 2562,
+     "units": 2562,
+     "value": 814875800.0,
+     "land": 216322600.0
+    },
+    "house|nonprofit": {
+     "accounts": 8,
+     "units": 8,
+     "value": 2494000.0,
+     "land": 909700.0
+    },
+    "house|trust": {
+     "accounts": 110,
+     "units": 110,
+     "value": 40825200.0,
+     "land": 13165100.0
+    }
+   },
+   "marsh": {
+    "2-4|entity": {
+     "accounts": 168,
+     "units": 435,
+     "value": 59668800.0,
+     "land": 20853500.0
+    },
+    "2-4|individual": {
+     "accounts": 342,
+     "units": 832,
+     "value": 128640000.0,
+     "land": 44261800.0
+    },
+    "2-4|nonprofit": {
+     "accounts": 1,
+     "units": 2,
+     "value": 280900.0,
+     "land": 51800.0
+    },
+    "2-4|trust": {
+     "accounts": 39,
+     "units": 85,
+     "value": 13651100.0,
+     "land": 5167300.0
+    },
+    "apartment|entity": {
+     "accounts": 162,
+     "units": 4140,
+     "value": 587533800.0,
+     "land": 76428200.0
+    },
+    "apartment|individual": {
+     "accounts": 16,
+     "units": 323,
+     "value": 48399200.0,
+     "land": 4765200.0
+    },
+    "apartment|trust": {
+     "accounts": 2,
+     "units": 13,
+     "value": 1646400.0,
+     "land": 417100.0
+    },
+    "condo|bank": {
+     "accounts": 2,
+     "units": 2,
+     "value": 681000.0,
+     "land": 111900.0
+    },
+    "condo|entity": {
+     "accounts": 117,
+     "units": 117,
+     "value": 27771000.0,
+     "land": 5474000.0
+    },
+    "condo|individual": {
+     "accounts": 1249,
+     "units": 1249,
+     "value": 394541400.0,
+     "land": 71672700.0
+    },
+    "condo|nonprofit": {
+     "accounts": 1,
+     "units": 1,
+     "value": 506200.0,
+     "land": 76900.0
+    },
+    "condo|trust": {
+     "accounts": 173,
+     "units": 173,
+     "value": 75763400.0,
+     "land": 12922300.0
+    },
+    "house|bank": {
+     "accounts": 1,
+     "units": 1,
+     "value": 372200.0,
+     "land": 90800.0
+    },
+    "house|entity": {
+     "accounts": 191,
+     "units": 191,
+     "value": 72477300.0,
+     "land": 25532900.0
+    },
+    "house|individual": {
+     "accounts": 4163,
+     "units": 4163,
+     "value": 1941662200.0,
+     "land": 637333400.0
+    },
+    "house|nonprofit": {
+     "accounts": 8,
+     "units": 8,
+     "value": 4679300.0,
+     "land": 1483300.0
+    },
+    "house|trust": {
+     "accounts": 360,
+     "units": 360,
+     "value": 224624800.0,
+     "land": 78325900.0
+    }
+   },
+   "orchard": {
+    "2-4|bank": {
+     "accounts": 3,
+     "units": 7,
+     "value": 1143500.0,
+     "land": 328500.0
+    },
+    "2-4|entity": {
+     "accounts": 953,
+     "units": 2300,
+     "value": 289065500.0,
+     "land": 83436900.0
+    },
+    "2-4|individual": {
+     "accounts": 1877,
+     "units": 4170,
+     "value": 570955300.0,
+     "land": 173569600.0
+    },
+    "2-4|nonprofit": {
+     "accounts": 4,
+     "units": 8,
+     "value": 1069600.0,
+     "land": 270100.0
+    },
+    "2-4|trust": {
+     "accounts": 168,
+     "units": 390,
+     "value": 52803800.0,
+     "land": 17167000.0
+    },
+    "apartment|entity": {
+     "accounts": 546,
+     "units": 12730,
+     "value": 1878988700.0,
+     "land": 295551600.0
+    },
+    "apartment|individual": {
+     "accounts": 64,
+     "units": 828,
+     "value": 93856300.0,
+     "land": 16410700.0
+    },
+    "apartment|nonprofit": {
+     "accounts": 1,
+     "units": 5,
+     "value": 672700.0,
+     "land": 198300.0
+    },
+    "apartment|trust": {
+     "accounts": 14,
+     "units": 79,
+     "value": 10330600.0,
+     "land": 2432500.0
+    },
+    "condo|entity": {
+     "accounts": 191,
+     "units": 191,
+     "value": 40434600.0,
+     "land": 6995700.0
+    },
+    "condo|individual": {
+     "accounts": 2165,
+     "units": 2165,
+     "value": 642436100.0,
+     "land": 110938800.0
+    },
+    "condo|nonprofit": {
+     "accounts": 1,
+     "units": 1,
+     "value": 254800.0,
+     "land": 19700.0
+    },
+    "condo|trust": {
+     "accounts": 166,
+     "units": 166,
+     "value": 59993200.0,
+     "land": 11376000.0
+    },
+    "house|bank": {
+     "accounts": 39,
+     "units": 39,
+     "value": 10933100.0,
+     "land": 3277300.0
+    },
+    "house|entity": {
+     "accounts": 2003,
+     "units": 2003,
+     "value": 466748400.0,
+     "land": 143094800.0
+    },
+    "house|individual": {
+     "accounts": 35709,
+     "units": 35709,
+     "value": 11113927200.0,
+     "land": 3329634200.0
+    },
+    "house|nonprofit": {
+     "accounts": 53,
+     "units": 53,
+     "value": 13245100.0,
+     "land": 4123700.0
+    },
+    "house|sfr_operator": {
+     "accounts": 4,
+     "units": 4,
+     "value": 1451100.0,
+     "land": 296700.0
+    },
+    "house|trust": {
+     "accounts": 1709,
+     "units": 1709,
+     "value": 700978800.0,
+     "land": 226355500.0
+    }
+   },
+   "park": {
+    "2-4|entity": {
+     "accounts": 52,
+     "units": 124,
+     "value": 19317500.0,
+     "land": 4166700.0
+    },
+    "2-4|individual": {
+     "accounts": 61,
+     "units": 137,
+     "value": 23784400.0,
+     "land": 6390200.0
+    },
+    "2-4|trust": {
+     "accounts": 5,
+     "units": 12,
+     "value": 2103600.0,
+     "land": 513100.0
+    },
+    "apartment|entity": {
+     "accounts": 27,
+     "units": 1377,
+     "value": 182647500.0,
+     "land": 15103200.0
+    },
+    "apartment|individual": {
+     "accounts": 2,
+     "units": 20,
+     "value": 1456000.0,
+     "land": 314000.0
+    },
+    "apartment|nonprofit": {
+     "accounts": 1,
+     "units": 13,
+     "value": 1603000.0,
+     "land": 185300.0
+    },
+    "apartment|trust": {
+     "accounts": 2,
+     "units": 11,
+     "value": 1549300.0,
+     "land": 256800.0
+    },
+    "condo|entity": {
+     "accounts": 6,
+     "units": 6,
+     "value": 1746500.0,
+     "land": 342200.0
+    },
+    "condo|individual": {
+     "accounts": 84,
+     "units": 84,
+     "value": 25594100.0,
+     "land": 4506200.0
+    },
+    "condo|trust": {
+     "accounts": 6,
+     "units": 6,
+     "value": 2146400.0,
+     "land": 417600.0
+    },
+    "house|entity": {
+     "accounts": 69,
+     "units": 69,
+     "value": 15248800.0,
+     "land": 3630200.0
+    },
+    "house|individual": {
+     "accounts": 579,
+     "units": 579,
+     "value": 186944500.0,
+     "land": 49064800.0
+    },
+    "house|nonprofit": {
+     "accounts": 2,
+     "units": 2,
+     "value": 728500.0,
+     "land": 265500.0
+    },
+    "house|trust": {
+     "accounts": 27,
+     "units": 27,
+     "value": 11675500.0,
+     "land": 2862200.0
+    }
+   },
+   "unchanged": {
+    "2-4|entity": {
+     "accounts": 42,
+     "units": 102,
+     "value": 12721800.0,
+     "land": 3967700.0
+    },
+    "2-4|individual": {
+     "accounts": 77,
+     "units": 169,
+     "value": 24377500.0,
+     "land": 8001000.0
+    },
+    "2-4|nonprofit": {
+     "accounts": 1,
+     "units": 2,
+     "value": 232400.0,
+     "land": 40400.0
+    },
+    "2-4|trust": {
+     "accounts": 11,
+     "units": 27,
+     "value": 3884900.0,
+     "land": 1402700.0
+    },
+    "apartment|entity": {
+     "accounts": 51,
+     "units": 2552,
+     "value": 333154700.0,
+     "land": 29810700.0
+    },
+    "apartment|individual": {
+     "accounts": 5,
+     "units": 207,
+     "value": 18852800.0,
+     "land": 1491200.0
+    },
+    "apartment|nonprofit": {
+     "accounts": 1,
+     "units": 59,
+     "value": 6296300.0,
+     "land": 314300.0
+    },
+    "apartment|trust": {
+     "accounts": 2,
+     "units": 13,
+     "value": 1445200.0,
+     "land": 692400.0
+    },
+    "condo|entity": {
+     "accounts": 2,
+     "units": 2,
+     "value": 303100.0,
+     "land": 35100.0
+    },
+    "condo|individual": {
+     "accounts": 60,
+     "units": 60,
+     "value": 18115300.0,
+     "land": 4181400.0
+    },
+    "condo|trust": {
+     "accounts": 13,
+     "units": 13,
+     "value": 4954700.0,
+     "land": 1113600.0
+    },
+    "house|bank": {
+     "accounts": 2,
+     "units": 2,
+     "value": 469800.0,
+     "land": 168500.0
+    },
+    "house|entity": {
+     "accounts": 100,
+     "units": 100,
+     "value": 25098000.0,
+     "land": 7743100.0
+    },
+    "house|individual": {
+     "accounts": 1422,
+     "units": 1422,
+     "value": 549371800.0,
+     "land": 174045500.0
+    },
+    "house|nonprofit": {
+     "accounts": 4,
+     "units": 4,
+     "value": 697300.0,
+     "land": 156000.0
+    },
+    "house|trust": {
+     "accounts": 96,
+     "units": 96,
+     "value": 60768400.0,
+     "land": 22752100.0
+    }
+   }
+  },
+  "rental_value_per_unit": {
+   "2-4": 136656.60890590367,
+   "apartment": 141879.5640907316,
+   "all": 140518.74688295665
+  },
+  "owners_top": {
+   "top_5": 0.0956,
+   "top_10": 0.1611,
+   "top_20": 0.2567,
+   "top_50": 0.4445,
+   "apartment_units": 28436,
+   "owners": 784,
+   "method": "units: the class minimum (5, 12 or 49) or building area / 1,000 sq ft, whichever is larger"
+  },
+  "land_by_after_use": {
+   "city": {
+    "commercial": 176199700.0,
+    "homes": 390726500.0,
+    "other": 285762500.0,
+    "vacant": 30998800.0
+   },
+   "marsh": {
+    "commercial": 90100800.0,
+    "homes": 984969000.0,
+    "other": 242185600.0,
+    "vacant": 46918500.0
+   },
+   "orchard": {
+    "commercial": 551620400.0,
+    "homes": 4425477600.0,
+    "other": 652183900.0,
+    "vacant": 174584900.0
+   },
+   "park": {
+    "commercial": 48658600.0,
+    "homes": 88018000.0,
+    "other": 45273500.0,
+    "vacant": 6255100.0
+   },
+   "unchanged": {
+    "commercial": 391080800.0,
+    "homes": 255915700.0,
+    "other": 2751789400.0,
+    "vacant": 74622400.0
+   }
+  },
+  "given_back": {
+   "units": 74652,
+   "value": 19532187400.0,
+   "land": 5410446600.0
+  },
+  "given_back_share_value": 0.8439405558725415,
+  "given_back_share_units": 0.8083595018949649,
+  "entity_share_value": {
+   "city": 0.4511730514570063,
+   "given_back": 0.1752332204226138
+  },
+  "rental_units_given_back_share": {
+   "small_landlords_2_4": 0.8673000791765637,
+   "entity_apartments": 0.6745032185838231
+  }
+ },
+ "owner_value_moving_frame": 89344518432.52333,
+ "yields": {
+  "gross": 0.11180247356078736,
+  "net": {
+   "0.35": 0.07267160781451179,
+   "0.4": 0.06708148413647241,
+   "0.5": 0.05590123678039368
+  },
+  "trust_real": 0.031796666666666674,
+  "house_real_growth": 0.011282808009120737,
+  "norfolk_rent_per_renter": 15710.343483176732,
+  "rental_value_per_unit": 140518.74688295665
+ },
+ "risk": {
+  "nominal": {
+   "growth_a_year": 0.047600363176105276,
+   "since": "1976-07-01",
+   "to": "2026-07-01",
+   "worst_fall": -0.19345191248229177,
+   "peak": "2007-04-01",
+   "trough": "2013-10-01",
+   "back_to_peak": "2021-01-01",
+   "now_vs_peak": 0.5627262710530458
+  },
+  "real": {
+   "growth_a_year": 0.011282808009120737,
+   "since": "1976-07-01",
+   "to": "2026-07-01",
+   "worst_fall": -0.29157112077151437,
+   "peak": "2006-10-01",
+   "trough": "2013-10-01",
+   "back_to_peak": null,
+   "now_vs_peak": -0.0388700534495231
+  },
+  "equity_lost_in_worst_fall": {
+   "10% down": 1.0,
+   "20% down": 0.9672595624114588,
+   "35% down": 0.5527197499494051
+  }
+ },
+ "windfall_per_household": 33030.00348995546,
+ "windfall_frame": 14603672435.28637,
+ "farmland_acre": 6100.0,
+ "norfolk_given_back_km2": 81.44000000000001,
+ "classes": {
+  "norfolk": {
+   "households": 94457.0,
+   "households_after": 92205.27729092576,
+   "homes_given_back": 74652,
+   "homes_on_new_city_ground": 12868,
+   "land_given_back_less_farmland": 5287688587.3600645,
+   "buildings_given_back": 14121740800.0,
+   "windfall": 3045540630.711589,
+   "farmland": 122758012.6399358
+  },
+  "market": {
+   "to_new_city_ground": 8333229218.071653,
+   "from_ground_given_back": -5287688587.3600645,
+   "how": "location rent and the car saving go to whoever holds the new city's ground"
+  },
+  "buyout": {
+   "to_new_city_ground": 8333229218.071653,
+   "taxpayers": -5287688587.3600645,
+   "how": "the public pays for the ground given back; the new city's ground still takes the rent"
+  },
+  "trust": {
+   "to_new_city_ground": 0.0,
+   "to_residents": 3045540630.711589,
+   "how": "the rent stays in the trust and is not charged; residents keep the car saving"
+  }
+ },
+ "buildings_left": {
+  "value": 14121740800.0,
+  "share_of_housing_value": 0.6101676958434236,
+  "median_year_built_by_home": 1957.0,
+  "quartiles_year_built": [
+   1943.0,
+   1984.0
+  ],
+  "share_before_1960": 0.5282386595831631,
+  "buyout_all_per_household": 206783.9059042739,
+  "buyout_all_a_year_per_household": 14082.293956675738
+ },
+ "paths": {
+  "renter": {
+   "market": 0.0,
+   "buyout": -55979.84889801777,
+   "trust": 106942.77388668529
+  },
+  "owner_given_back": {
+   "market": -70831.17113218755,
+   "buyout": -55979.84889801777,
+   "trust": 33030.00348995546
+  },
+  "owner_new_city": {
+   "market": 289237.60725173913,
+   "buyout": 233257.75835372135,
+   "trust": 33030.00348995546
+  },
+  "landlord_given_back_unit": {
+   "market": -70831.17113218755,
+   "buyout": 0.0,
+   "trust": -73912.77039672983
+  },
+  "landlord_new_city_unit": {
+   "market": 289237.60725173913,
+   "buyout": 289237.60725173913,
+   "trust": -73912.77039672983
+  }
+ },
+ "paths_at_market_yield": {
+  "renter": {
+   "market": 0.0,
+   "buyout": -55979.84889801777,
+   "trust": 33030.00348995546
+  },
+  "owner_given_back": {
+   "market": -70831.17113218755,
+   "buyout": -55979.84889801777,
+   "trust": 33030.00348995546
+  },
+  "owner_new_city": {
+   "market": 289237.60725173913,
+   "buyout": 233257.75835372135,
+   "trust": 33030.00348995546
+  },
+  "landlord_given_back_unit": {
+   "market": -70831.17113218755,
+   "buyout": 0.0,
+   "trust": 0.0
+  },
+  "landlord_new_city_unit": {
+   "market": 289237.60725173913,
+   "buyout": 289237.60725173913,
+   "trust": 0.0
+  }
+ },
+ "paths_note": "Wealth, per household or rental unit, Norfolk, after the move. A yearly sum counts as wealth at the net rental yield. Market: owners whose ground is given back lose its land value; the new city's ground takes it and the car saving, and renters and buyers pass their car saving on in rent and price. Buyout: the public buys the ground given back at its land value (the buildings are left in every path), paid by the city's households alike. Trust: everyone keeps the land's value as shares; residents keep the car saving; the charge at cost carries the public's cost of capital instead of the market's yield, a transfer from those who own rental homes to those who rent them.",
+ "homes_share_of_new_city_land": 0.44663472379278263,
+ "government": {
+  "street_maintenance": 244170139.0,
+  "state_public_works_aid": 197785243.0,
+  "sanitation": 158410951.0,
+  "parks_and_recreation": 152912707.0,
+  "road_pavement_given_back": [
+   0.6408977556109725,
+   0.9126595642576063
+  ],
+  "street_spend_freed": [
+   156488094.07231918,
+   222844212.66445917
+  ],
+  "car_tax_upper_bound_loss": 77414128.45488504,
+  "car_share_cut": 0.1869416182610894,
+  "buyout_land_norfolk": 5287688587.3600645,
+  "buyout_annuity_rate": 0.06810149897833359,
+  "treasury_30y": 0.05407166666666668,
+  "buyout_land_per_household": 55979.84889801777,
+  "buyout_land_a_year_per_household": 3812.3116225356257
+ },
+ "stewards": {
+  "pay": 44104.71622701838,
+  "cost": 57336.1310951239,
+  "count": [
+   2729.3103159105126,
+   3886.62800241523
+  ],
+  "acres_per_steward": [
+   46.71743971454375,
+   32.80643016686872
+  ],
+  "given_back_frame_acres": 127506.39014583174
+ },
+ "trustee": {
+  "term_years": 27.5,
+  "ends": 2054.5,
+  "reversion_value_share": {
+   "market_net_yield": 0.16771288739147777,
+   "public_real_rate": 0.4228260014583699
+  },
+  "new_city_land_today": 1071892700.0,
+  "new_city_land_homes_today": 478744500.0,
+  "new_city_land_after_move_if_private": 9405121918.071653,
+  "new_city_land_bonds_a_year": 72997499.61393324,
+  "new_city_land_bonds_per_household_after": 791.6846167450024,
+  "new_city_home_buildings": 1683828700.0,
+  "depreciation_given_back_a_year": 513517847.27272725,
+  "homes_moved_a_year": 2804.327272727273,
+  "depreciation_per_home_moved": 189167.61506724535,
+  "ground": {
+   "orchard": {
+    "units": 62557,
+    "value": 15949288400.0,
+    "land": 4425477600.0,
+    "building": 11523810800.0,
+    "farmland": 100057427.29664709
+   },
+   "marsh": {
+    "units": 12095,
+    "value": 3582899000.0,
+    "land": 984969000.0,
+    "building": 2597930000.0,
+    "farmland": 22700585.343288716
+   },
+   "park": {
+    "units": 2467,
+    "value": 388527600.0,
+    "land": 0.0,
+    "building": 388527600.0,
+    "farmland": 0.0,
+    "assessed_value": 476545600.0,
+    "assessed_land": 88018000.0
+   }
+  },
+  "stay_vs_leave_share_of_value": {
+   "orchard": {
+    "stay": 0.8333392548493563,
+    "leave_balance": 0.7288016829200135,
+    "leave_swap": 1.0
+   },
+   "marsh": {
+    "stay": 0.8333497104415618,
+    "leave_balance": 0.7314274238105202,
+    "leave_swap": 1.0
+   },
+   "park": {
+    "stay": 0.8322871126085224,
+    "leave_balance": 1.0,
+    "leave_swap": 1.0
+   }
+  },
+  "offer_cost_even_pace": {
+   "orchard": {
+    "balance": 4460410868.548338,
+    "swap": 6109574336.215289
+   },
+   "marsh": {
+    "balance": 1005651575.7685738,
+    "swap": 1372537994.238717
+   },
+   "park": {
+    "balance": 148134862.86116278,
+    "swap": 148134862.86116278
+   }
+  },
+  "location_value_captured": 5287688587.3600645,
+  "utility_pv_share": {
+   "cap_market": 0.9999999641357161,
+   "cap_public": 0.7140650200522418
+  },
+  "rent_capital_charge_share_of_value": {
+   "market_perpetual": 0.06708148413647241,
+   "trustee_levelized_new_city": 0.0772806937754357,
+   "trustee_first_year_straight_line_new_city": 0.09406082967847369,
+   "land_share_of_value": 0.2655158248526806
+  },
+  "car_saving_share_of_value": 0.01576801461932063
+ },
+ "climate_fund": {
+  "uses": {
+   "new_city_land": 1071892700.0,
+   "swaps": {
+    "orchard": 6109574336.215289,
+    "marsh": 1372537994.238717,
+    "park": 148134862.86116278
+   },
+   "total": 8702139893.31517
+  },
+  "homes_on_park_squares": 2467,
+  "park_squares_assessed_land_in_new_city_land": 88018000.0,
+  "horizon_years": 57.5,
+  "capacity_if_charging_market_land_rent": 7541846517.486977,
+  "market_land_take_with_car_saving": 10921184085.096237,
+  "fund_share_of_market_take": 0.7968128570592158,
+  "charge_per_household_a_year": 5705.658395799431,
+  "market_land_rent_per_household_after": 4882.504118667398,
+  "car_saving_per_household": 2215.7016551390757,
+  "households_on_trust_ground": {
+   "today": 12868,
+   "after": 87375.27729092576
+  },
+  "window_closes_if_fund_is_share_of_need": {
+   "50%": 2032.455,
+   "75%": 2037.965,
+   "90%": 2043.445
+  },
+  "queue": {
+   "first_come": 7630247193.315169,
+   "below_2100_line_first": 7959464838.822933,
+   "below_2100_line_done_by": 2031.312977346698
+  },
+  "everyone_at_once_full_value": 20992607700.0,
+  "amortized_trustee_charge_share_of_building": 0.08059897013931672,
+  "note": "Present values at the public's real rate. Swaps come in evenly over the term. The charge is level in real terms and paid by every household on the trust's ground as they arrive."
+ },
+ "loop_norfolk": {
+  "scope": "Norfolk, 2022 dollars a year. Today is 2022; the after states are a year once the move is done.",
+  "residents_share_of_pay_earned_here": 0.5064375991743885,
+  "personal_income": 11130632000.0,
+  "states": {
+   "today": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 4374027604.179713,
+     "kind": "local",
+     "label": "private pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4262826395.8202863,
+     "kind": "out",
+     "label": "private pay to people living outside Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2649708360.073157,
+     "kind": "in",
+     "label": "federal civilian and military pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 690006035.7471291,
+     "kind": "local",
+     "label": "state and local government pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2964442000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 2260882000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 2577138000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 338963668.0,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 3262137792.97,
+     "kind": "in",
+     "label": "federal contracts performed in Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 629320787.0,
+     "kind": "in",
+     "label": "federal and state aid to the city",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 7487257022.556936,
+     "kind": "local",
+     "label": "household spending, cars and land rent apart (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 128100880.73892102,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 848914409.261079,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 412586600.1281167,
+     "kind": "local",
+     "label": "land rent on Norfolk's homes (estimated)",
+     "measured": false
+    }
+   ],
+   "market": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 4374027604.179713,
+     "kind": "local",
+     "label": "private pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4262826395.8202863,
+     "kind": "out",
+     "label": "private pay to people living outside Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2649708360.073157,
+     "kind": "in",
+     "label": "federal civilian and military pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 690006035.7471291,
+     "kind": "local",
+     "label": "state and local government pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2964442000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 2260882000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 2577138000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 327160289.37903166,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 3262137792.97,
+     "kind": "in",
+     "label": "federal contracts performed in Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 629320787.0,
+     "kind": "in",
+     "label": "federal and state aid to the city",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 7495491812.234467,
+     "kind": "local",
+     "label": "household spending, cars and land rent apart (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 101314266.97185618,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 671401637.5220821,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 608651195.9566476,
+     "kind": "local",
+     "label": "land rent: today's, moved to the new city's ground, plus the car saving bid in (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 28168274.785536155,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    }
+   ],
+   "fund": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 4374027604.179713,
+     "kind": "local",
+     "label": "private pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4262826395.8202863,
+     "kind": "out",
+     "label": "private pay to people living outside Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2649708360.073157,
+     "kind": "in",
+     "label": "federal civilian and military pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 690006035.7471291,
+     "kind": "local",
+     "label": "state and local government pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2964442000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 2260882000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 2577138000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 327160289.37903166,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 3262137792.97,
+     "kind": "in",
+     "label": "federal contracts performed in Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 629320787.0,
+     "kind": "in",
+     "label": "federal and state aid to the city",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 7588442318.761016,
+     "kind": "local",
+     "label": "household spending, with what the trust leaves them (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 101314266.97185618,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 671401637.5220821,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 17167204.969824232,
+     "kind": "local",
+     "label": "land rent on ground that keeps its owners (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 28168274.785536155,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "fund",
+     "value": 498533484.4602739,
+     "kind": "fund",
+     "label": "the ground charge, $4,160 a household a year, until the last bond is repaid (about 2084)",
+     "measured": false
+    },
+    {
+     "from": "fund",
+     "to": "outside",
+     "value": 498533484.4602739,
+     "kind": "fund",
+     "label": "repaying the bonds that paid for the land and the swaps",
+     "measured": false
+    }
+   ],
+   "after_2084": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 4374027604.179713,
+     "kind": "local",
+     "label": "private pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4262826395.8202863,
+     "kind": "out",
+     "label": "private pay to people living outside Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2649708360.073157,
+     "kind": "in",
+     "label": "federal civilian and military pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 690006035.7471291,
+     "kind": "local",
+     "label": "state and local government pay to Norfolk's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 2964442000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 2260882000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 2577138000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 327160289.37903166,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 3262137792.97,
+     "kind": "in",
+     "label": "federal contracts performed in Norfolk",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 629320787.0,
+     "kind": "in",
+     "label": "federal and state aid to the city",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 8086975803.221291,
+     "kind": "local",
+     "label": "household spending, with what the trust leaves them (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 101314266.97185618,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 671401637.5220821,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 17167204.969824232,
+     "kind": "local",
+     "label": "land rent on ground that keeps its owners (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 28168274.785536155,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    }
+   ]
+  },
+  "car_cut": 204299385.50606164,
+  "fund_charge": 498533484.4602739,
+  "streets_freed": 28168274.785536155,
+  "car_tax_cut": 11803378.620968336
+ },
+ "climate_fund_region": {
+  "by_city": {
+   "Chesapeake": {
+    "value": 25678690263.24264,
+    "land": 8177470315.1303005,
+    "land_share": 0.3184535594027477,
+    "fhfa_land_share": 0.385,
+    "frame_share": 0.652,
+    "households": 92361.0,
+    "frame_households": 60219.372,
+    "given_back_share": 0.975904265539437,
+    "given_back_value": 17389537695.27482,
+    "given_back_land": 5568045268.197652,
+    "homes_given_back": 58768.34200290614,
+    "farmland": 117278874.2316864,
+    "new_city_land": 603690200.0,
+    "swaps": 6663615651.029826,
+    "how": "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground",
+    "estimate": {
+     "given_back_value": 16339083071.609655,
+     "given_back_land": 5203239161.531276,
+     "new_city_land": 287643295.7176104,
+     "swaps": 6263106262.202588
+    },
+    "shops_ground_given_back": 1006355900.0,
+    "homes_given_back_below_the_2100_line": 1157164307.8376613,
+    "ledger": {
+     "households_on_trust_ground_after": 59561.51743994041,
+     "household_years_pv": 1014430.5470994718,
+     "uses": 7267305851.029826,
+     "market_land_rent": 6788.8929833686025,
+     "market_with_car_saving": 9004.594638507679,
+     "market_with_car_saving_fhfa_land": 10190.315147177671,
+     "own_fund": 7163.92647264911,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 438219334.3160705,
+     "own_fund_without_the_sea": 6731.940926108682,
+     "sea_pooled_rest_own": 7411.58478001326,
+     "pooled_in_proportion": 6987.573447139619,
+     "pooled_in_proportion_fhfa_land": 7144.831510520248,
+     "pooled_fund_pays_in_less_takes_out_a_year": -36152034.397539675,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -10503853.80446981,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -1137324.9198532086,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7726755656542642,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.700812837336713
+    }
+   },
+   "Hampton": {
+    "value": 10500190732.773518,
+    "land": 2544779668.0130534,
+    "land_share": 0.2423555659870262,
+    "fhfa_land_share": 0.293,
+    "frame_share": 0.827,
+    "households": 57740.0,
+    "frame_households": 47750.979999999996,
+    "given_back_share": 0.9336202432792619,
+    "given_back_value": 9668598933.774715,
+    "given_back_land": 2235722060.8605065,
+    "homes_given_back": 44581.28156442317,
+    "farmland": 88966990.31296192,
+    "new_city_land": 417944276.8875151,
+    "swaps": 3711756047.542468,
+    "how": "estimated: no values shared; homes raised by what the estimate missed by where it can be checked, new-city land at its parcels' area times the measured cities' middle price",
+    "estimate": {
+     "given_back_value": 8107238648.041617,
+     "given_back_land": 1964834411.1380193,
+     "new_city_land": 312779922.5337193,
+     "swaps": 3116452414.534315
+    },
+    "shops_ground_given_back": 624466804.8816818,
+    "homes_given_back_below_the_2100_line": 1723577524.573923,
+    "ledger": {
+     "households_on_trust_ground_after": 47229.33391009533,
+     "household_years_pv": 804393.1903829207,
+     "uses": 4129700324.429983,
+     "market_land_rent": 3768.562181921982,
+     "market_with_car_saving": 5984.2638370610575,
+     "market_with_car_saving_fhfa_land": 6776.662915850995,
+     "own_fund": 5133.932477056518,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 651105710.9340594,
+     "own_fund_without_the_sea": 4324.495352627221,
+     "sea_pooled_rest_own": 5004.139206531799,
+     "pooled_in_proportion": 4643.794059279911,
+     "pooled_in_proportion_fhfa_land": 4751.385412330077,
+     "pooled_fund_pays_in_less_takes_out_a_year": 67208491.18442185,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -23148910.995337166,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -18067443.056291934,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7692172080440072,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6963464008586606
+    }
+   },
+   "Newport News": {
+    "value": 14606808978.529753,
+    "land": 3237990138.3774605,
+    "land_share": 0.22167676342840625,
+    "fhfa_land_share": 0.268,
+    "frame_share": 0.235,
+    "households": 75798.0,
+    "frame_households": 17812.53,
+    "given_back_share": 0.9868475854358929,
+    "given_back_value": 4283101907.603496,
+    "given_back_land": 642653429.4615935,
+    "homes_given_back": 17578.252221004404,
+    "farmland": 35079390.72601524,
+    "new_city_land": 66519100.0,
+    "swaps": 1643038224.993142,
+    "how": "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground",
+    "estimate": {
+     "given_back_value": 3387453130.2755704,
+     "given_back_land": 750919646.184912,
+     "new_city_land": 22407653.95221377,
+     "swaps": 1301552037.6508775
+    },
+    "shops_ground_given_back": 437248878.0,
+    "homes_given_back_below_the_2100_line": 65103689.84085938,
+    "ledger": {
+     "households_on_trust_ground_after": 17617.940556478432,
+     "household_years_pv": 300062.4874189281,
+     "uses": 1709557324.993142,
+     "market_land_rent": 2553.74453301933,
+     "market_with_car_saving": 4769.446188158406,
+     "market_with_car_saving_fhfa_land": 6566.561617418551,
+     "own_fund": 5697.3377102162285,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 24618943.423803736,
+     "own_fund_without_the_sea": 5615.291654957638,
+     "sea_pooled_rest_own": 6294.935508862215,
+     "pooled_in_proportion": 3701.0944834114343,
+     "pooled_in_proportion_fhfa_land": 4604.0751127210315,
+     "pooled_fund_pays_in_less_takes_out_a_year": 15144718.12721113,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -35169694.50611956,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -19261035.455291588,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7662614131929066,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6962925356516695
+    }
+   },
+   "Norfolk": {
+    "value": 23144032200.0,
+    "land": 6145106800.0,
+    "land_share": 0.2655158248526806,
+    "fhfa_land_share": 0.321,
+    "frame_share": 1.0,
+    "households": 94457.0,
+    "frame_households": 94457.0,
+    "given_back_share": 0.850231497014024,
+    "given_back_share_measured": 0.8804479362344036,
+    "given_back_value": 19532187400.0,
+    "given_back_land": 5410446600.0,
+    "homes_given_back": 74652,
+    "farmland": 148976510.49456027,
+    "new_city_land": 1071892700.0,
+    "swaps": 7489593510.517532,
+    "how": "measured: homes by use, Norfolk's assessor",
+    "estimate": {
+     "given_back_value": 19532187400.0,
+     "given_back_land": 5410446600.0,
+     "new_city_land": 1071892700.0,
+     "swaps": 7489593510.517532
+    },
+    "shops_ground_given_back": 1306365700.0,
+    "homes_given_back_below_the_2100_line": 3582899000.0,
+    "ledger": {
+     "households_on_trust_ground_after": 93425.12327801179,
+     "household_years_pv": 1591183.4183088923,
+     "uses": 8561486210.517532,
+     "market_land_rent": 4722.184747144698,
+     "market_with_car_saving": 6937.886402283773,
+     "market_with_car_saving_fhfa_land": 7514.356480013475,
+     "own_fund": 5380.577821516434,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 1372537994.238717,
+     "own_fund_without_the_sea": 4517.988393769978,
+     "sea_pooled_rest_own": 5197.632247674555,
+     "pooled_in_proportion": 5383.8060179356935,
+     "pooled_in_proportion_fhfa_land": 5268.611439809302,
+     "pooled_fund_pays_in_less_takes_out_a_year": 109903351.62836768,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": 301594.6484349833,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -10460473.013981676,
+     "in_proportion_the_six_pay_if_it_is_out": 0.776099873359316,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6980515086488824
+    }
+   },
+   "Portsmouth": {
+    "value": 7286116611.625061,
+    "land": 1759804188.5846303,
+    "land_share": 0.2415284138846814,
+    "fhfa_land_share": 0.292,
+    "frame_share": 1.0,
+    "households": 39678.0,
+    "frame_households": 39678.0,
+    "given_back_share": 0.9590883004017381,
+    "given_back_value": 8983192161.055273,
+    "given_back_land": 2116674210.1877515,
+    "homes_given_back": 38054.70558334016,
+    "farmland": 75942469.66864754,
+    "new_city_land": 248752280.0,
+    "swaps": 3446712926.8739033,
+    "how": "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground",
+    "estimate": {
+     "given_back_value": 6988029197.5723505,
+     "given_back_land": 1687807608.2694929,
+     "new_city_land": 161197901.72996145,
+     "swaps": 2686012292.0124063
+    },
+    "shops_ground_given_back": 359037529.0,
+    "homes_given_back_below_the_2100_line": 711782571.19257,
+    "ledger": {
+     "households_on_trust_ground_after": 39244.54557549945,
+     "household_years_pv": 668399.1199345759,
+     "uses": 3695465206.8739033,
+     "market_land_rent": 3917.7972903858467,
+     "market_with_car_saving": 6133.498945524922,
+     "market_with_car_saving_fhfa_land": 6942.189077412695,
+     "own_fund": 5528.830150517885,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 269088842.72762555,
+     "own_fund_without_the_sea": 5126.2430813518395,
+     "sea_pooled_rest_own": 5805.886935256417,
+     "pooled_in_proportion": 4759.600636160525,
+     "pooled_in_proportion_fhfa_land": 4867.442326945624,
+     "pooled_fund_pays_in_less_takes_out_a_year": 40348363.38061032,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -30188062.734216727,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -25955864.585262,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7672617887811438,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6943396182267653
+    }
+   },
+   "Suffolk": {
+    "value": 9769678974.140514,
+    "land": 2149548793.716633,
+    "land_share": 0.2200224592237166,
+    "fhfa_land_share": 0.266,
+    "frame_share": 0.22,
+    "households": 37133.0,
+    "frame_households": 8169.26,
+    "given_back_share": 1.0,
+    "given_back_value": 2563265323.614598,
+    "given_back_land": 538098579.1924695,
+    "homes_given_back": 8169.26,
+    "farmland": 16302682.421405876,
+    "new_city_land": 69020657.5481515,
+    "swaps": 981954206.8025414,
+    "how": "estimated: no values shared; homes raised by what the estimate missed by where it can be checked, new-city land at its parcels' area times the measured cities' middle price",
+    "estimate": {
+     "given_back_value": 2149329374.310913,
+     "given_back_land": 472900734.6176592,
+     "new_city_land": 0.0,
+     "swaps": 824131840.8151402
+    },
+    "shops_ground_given_back": 165553884.03898752,
+    "homes_given_back_below_the_2100_line": 136346836.423561,
+    "ledger": {
+     "households_on_trust_ground_after": 8080.016542872741,
+     "household_years_pv": 137615.963368031,
+     "uses": 1050974864.3506929,
+     "market_land_rent": 4935.159363114356,
+     "market_with_car_saving": 7150.861018253432,
+     "market_with_car_saving_fhfa_land": 8265.636904174478,
+     "own_fund": 7637.012731873522,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 51654657.05573216,
+     "own_fund_without_the_sea": 7261.659060747517,
+     "sea_pooled_rest_own": 7941.302914652095,
+     "pooled_in_proportion": 5549.074509323438,
+     "pooled_in_proportion_fhfa_land": 5795.363750238997,
+     "pooled_fund_pays_in_less_takes_out_a_year": -8726869.749900656,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": -16870575.378700987,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": -14880554.237771697,
+     "in_proportion_the_six_pay_if_it_is_out": 0.7713626684743624,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.6974403655475155
+    }
+   },
+   "Virginia Beach": {
+    "value": 58352462585.60548,
+    "land": 20802802067.117,
+    "land_share": 0.3565025561106085,
+    "fhfa_land_share": 0.431,
+    "frame_share": 0.968,
+    "households": 179800.0,
+    "frame_households": 174046.4,
+    "given_back_share": 0.8500350528515325,
+    "given_back_value": 53813324616.30942,
+    "given_back_land": 20636977828.851902,
+    "homes_given_back": 147945.54082261896,
+    "farmland": 295242062.0342963,
+    "new_city_land": 1819930900.0,
+    "swaps": 20601781439.134354,
+    "how": "measured: its parcels on the model's ground; homes by Norfolk's ratio of homes to homes ground",
+    "estimate": {
+     "given_back_value": 48014386182.197105,
+     "given_back_land": 17117251404.035152,
+     "new_city_land": 6761366360.612789,
+     "swaps": 18390806080.684776
+    },
+    "shops_ground_given_back": 3608137600.0,
+    "homes_given_back_below_the_2100_line": 5946402837.061441,
+    "ledger": {
+     "households_on_trust_ground_after": 172145.06469710186,
+     "household_years_pv": 2931913.417707071,
+     "uses": 22421712339.134354,
+     "market_land_rent": 8504.485812506195,
+     "market_with_car_saving": 10720.18746764527,
+     "market_with_car_saving_fhfa_land": 11650.898101650277,
+     "own_fund": 7647.467419644831,
+     "pooled_fund": 6556.956805800141,
+     "swaps_below_the_2100_line": 2254760679.91574,
+     "own_fund_without_the_sea": 6878.426742557205,
+     "sea_pooled_rest_own": 7558.070596461783,
+     "pooled_in_proportion": 8318.875008202638,
+     "pooled_in_proportion_fhfa_land": 8168.903775815685,
+     "pooled_fund_pays_in_less_takes_out_a_year": -187726020.17317042,
+     "pooled_in_proportion_pays_in_less_takes_out_a_year": 115579502.7704088,
+     "pooled_in_proportion_fhfa_land_pays_in_less_takes_out_a_year": 89762695.26845258,
+     "in_proportion_the_six_pay_if_it_is_out": 0.8384882437151574,
+     "in_proportion_the_six_pay_if_it_is_out_fhfa_land": 0.7442126174426854
+    }
+   }
+  },
+  "uses": {
+   "new_city_land": 4297750114.435667,
+   "swaps": 44538452006.89377,
+   "total": 48836202121.32944
+  },
+  "estimate": {
+   "uses_total": 48688942272.96393,
+   "charge_per_household_a_year": 6537.185070427222
+  },
+  "parcels": {
+   "homes_by_use_over_homes_ground": {
+    "value": 0.901124055200193,
+    "land": 0.8312543089910847
+   },
+   "measured": [
+    "Chesapeake",
+    "Newport News",
+    "Portsmouth",
+    "Virginia Beach"
+   ],
+   "estimate_missed_by": {
+    "homes_value": 1.1925884204864574,
+    "homes_land": 1.1378679283032258,
+    "range_value": [
+     1.0642909163911654,
+     1.2855115379563733
+    ]
+   },
+   "new_city_land_price_m2": 127.34438662020571,
+   "shops_over_homes_ground_given_back": 0.058200993071205666
+  },
+  "with_shops": {
+   "shops_ground_given_back": 7507166295.92067,
+   "swaps_for_shops": 2862275549.3358817,
+   "uses_total": 51698477670.66532,
+   "charge_per_household_a_year": 6941.2581299830945,
+   "note": "Shops ground given back is NOT in the fund above, which swaps homes only. This is the fund if it were swapped on the same falling schedule."
+  },
+  "swaps_below_the_2100_line": 5061986162.611749,
+  "fund_share_of_market_take_fhfa_land": 0.7011394061251476,
+  "commercial_ground_at_market": {
+   "land_on_new_city_ground": 720877240.0,
+   "land_on_shops_ground_given_back": 2318570430.0,
+   "yield": 0.06708148413647241,
+   "rent_a_year_after_the_move": 203890660.65874305,
+   "present_value": 3751198379.1695113,
+   "share_of_the_funds_uses": 0.07681183663401946,
+   "household_charge_with_it": 6053.304910816699,
+   "note": "Five cities with assessed values only; Hampton and Suffolk add nothing here. Carried in 'rate' below; the flat charge at the top level leaves it out."
+  },
+  "rate": {
+   "design": "Households in proportion to the market's ground rent on the trust's residential ground in their city; commercial ground at the market's rent.",
+   "revenue_requirement": 48836202121.32944,
+   "commercial_rent_present_value": 3751198379.1695113,
+   "households_repay": 45085003742.15992,
+   "share_of_market_ground_rent": 0.9984680869821553,
+   "share_of_market_ground_rent_fhfa_land": 0.8691315293546894,
+   "average_charge_a_household_a_year": 6053.304910816698,
+   "share_of_market_take": 0.7312261393488318,
+   "share_of_market_take_fhfa_land": 0.6593672225442845,
+   "by_city": {
+    "Chesapeake": {
+     "ground_rent_a_household_a_year": 6491.095862470343,
+     "charge": 6481.152068218546,
+     "market_take": 8706.797517609419,
+     "share_of_market_take": 0.7443784072284299,
+     "own_fund": 6542.48920624135,
+     "against_own_fund": -0.00937519896315453,
+     "pays_in_less_takes_out_a_year": -3653333.0160612506,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9968548326869873,
+     "ground_rent_fhfa_land": 7676.816371140336,
+     "charge_fhfa_land": 6672.163153224317,
+     "share_of_market_take_fhfa_land": 0.6744656047630905,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 6366.637934893528,
+      "against_own_fund": -0.026878343365100976,
+      "pays_in_less_takes_out_a_year": -10473968.565219004
+     }
+    },
+    "Hampton": {
+     "ground_rent_a_household_a_year": 3768.5621819219814,
+     "charge": 3762.789072456938,
+     "market_take": 5984.263837061057,
+     "share_of_market_take": 0.628780611101012,
+     "own_fund": 5133.932477056517,
+     "against_own_fund": -0.26707468606710405,
+     "pays_in_less_takes_out_a_year": -64758189.69445846,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.972284186659181,
+     "ground_rent_fhfa_land": 4560.961260711919,
+     "charge_fhfa_land": 3964.075235850042,
+     "share_of_market_take_fhfa_land": 0.5849597781494853,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 4375.8501424189835,
+      "against_own_fund": -0.14766114241381134,
+      "pays_in_less_takes_out_a_year": -35803723.7139407
+     }
+    },
+    "Newport News": {
+     "ground_rent_a_household_a_year": 2550.193240511358,
+     "charge": 2546.286566288199,
+     "market_take": 4765.894895650434,
+     "share_of_market_take": 0.5342724969894013,
+     "own_fund": 5480.9143889469315,
+     "against_own_fund": -0.5354266851124039,
+     "pays_in_less_takes_out_a_year": -51702098.53498927,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9786304573057417,
+     "ground_rent_fhfa_land": 4347.308669771504,
+     "charge_fhfa_land": 3778.383032735408,
+     "share_of_market_take_fhfa_land": 0.575708835683858,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 3484.9469250887705,
+      "against_own_fund": -0.3641668747615038,
+      "pays_in_less_takes_out_a_year": -35164836.130918086
+     }
+    },
+    "Norfolk": {
+     "ground_rent_a_household_a_year": 4514.044180104175,
+     "charge": 4507.129057061547,
+     "market_take": 6729.745835243251,
+     "share_of_market_take": 0.6697324337953446,
+     "own_fund": 4919.755788688453,
+     "against_own_fund": -0.08387138495281021,
+     "pays_in_less_takes_out_a_year": -38549703.27004677,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9811770990505639,
+     "ground_rent_fhfa_land": 5090.514257833877,
+     "charge_fhfa_land": 4424.32644211301,
+     "share_of_market_take_fhfa_land": 0.6055564870806999,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 4920.966065903803,
+      "against_own_fund": 0.0002460035146727435,
+      "pays_in_less_takes_out_a_year": 113070.29804458453
+     }
+    },
+    "Portsmouth": {
+     "ground_rent_a_household_a_year": 3849.4898831417177,
+     "charge": 3843.592799477671,
+     "market_take": 6065.191538280793,
+     "share_of_market_take": 0.6337133419808133,
+     "own_fund": 5235.694984135598,
+     "against_own_fund": -0.2658867999140634,
+     "pays_in_less_takes_out_a_year": -54632417.63156037,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9766161827565919,
+     "ground_rent_fhfa_land": 4658.18001502949,
+     "charge_fhfa_land": 4048.571120472031,
+     "share_of_market_take_fhfa_land": 0.5889788789996364,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 4435.026592948267,
+      "against_own_fund": -0.15292494952692892,
+      "pays_in_less_takes_out_a_year": -31421867.168813057
+     }
+    },
+    "Suffolk": {
+     "ground_rent_a_household_a_year": 4935.159363114357,
+     "charge": 4927.599128240864,
+     "market_take": 7150.861018253432,
+     "share_of_market_take": 0.689091721355313,
+     "own_fund": 7637.012731873523,
+     "against_own_fund": -0.3547740063761792,
+     "pays_in_less_takes_out_a_year": -21892106.738836337,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 0.9900845366413693,
+     "ground_rent_fhfa_land": 6049.935249035403,
+     "charge_fhfa_land": 5258.189475490984,
+     "share_of_market_take_fhfa_land": 0.6361505515485911,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 5228.896495397514,
+      "against_own_fund": -0.3153217522377034,
+      "pays_in_less_takes_out_a_year": -19457619.027886603
+     }
+    },
+    "Virginia Beach": {
+     "ground_rent_a_household_a_year": 8301.050858201064,
+     "charge": 8288.334370329596,
+     "market_take": 10516.75251334014,
+     "share_of_market_take": 0.7881077699428725,
+     "own_fund": 6922.115424118286,
+     "against_own_fund": 0.19737014806934305,
+     "pays_in_less_takes_out_a_year": 235187848.8859523,
+     "share_of_ground_rent_the_six_pay_if_it_is_out": 1.1908967261693932,
+     "ground_rent_fhfa_land": 9231.761492206073,
+     "charge_fhfa_land": 8023.614984358794,
+     "share_of_market_take_fhfa_land": 0.7009076929170635,
+     "if_in_proportion_to_all_the_market_would_take": {
+      "charge": 7690.124338816834,
+      "against_own_fund": 0.1109500301053381,
+      "pays_in_less_takes_out_a_year": 132208944.30873258
+     }
+    }
+   },
+   "bonds": {
+    "expected_inflation": 0.022275,
+    "bond_years": 30,
+    "priced_against": {
+     "the public's rate (30-year inflation-protected Treasuries)": {
+      "real_rate": 0.031796666666666674,
+      "uses": 48836202121.32943,
+      "commercial_rent_present_value": 3751198379.169511,
+      "households_repay": 45085003742.15992,
+      "share_of_market_ground_rent": 0.9984680869821553,
+      "average_charge_a_household_a_year": 6053.304910816698,
+      "share_of_market_take": 0.7312261393488318,
+      "share_of_market_take_fhfa_land": 0.6593672225442845,
+      "a_bond_paying_the_public_rate_is_worth": 1.0
+     },
+     "Aaa corporate bonds": {
+      "real_rate": 0.03859666666666667,
+      "uses": 46525949107.37725,
+      "commercial_rent_present_value": 3161831514.725921,
+      "households_repay": 43364117592.65133,
+      "share_of_market_ground_rent": 1.1526239382802779,
+      "average_charge_a_household_a_year": 6977.606147362254,
+      "share_of_market_take": 0.8437890527277222,
+      "share_of_market_take_fhfa_land": 0.761508229368319,
+      "a_bond_paying_the_public_rate_is_worth": 0.8803844501865992
+     },
+     "Baa corporate bonds": {
+      "real_rate": 0.04320499999999999,
+      "uses": 45067473165.53714,
+      "commercial_rent_present_value": 2832144015.138349,
+      "households_repay": 42235329150.39879,
+      "share_of_market_ground_rent": 1.2636176444304383,
+      "average_charge_a_household_a_year": 7641.479699265038,
+      "share_of_market_take": 0.9247821270321466,
+      "share_of_market_take_fhfa_land": 0.8351055500840904,
+      "a_bond_paying_the_public_rate_is_worth": 0.81018200766386
+     },
+     "a 30-year mortgage": {
+      "real_rate": 0.04954807692307692,
+      "uses": 43189297294.75697,
+      "commercial_rent_present_value": 2451698920.083484,
+      "households_repay": 40737598374.67349,
+      "share_of_market_ground_rent": 1.4244893452286778,
+      "average_charge_a_household_a_year": 8601.289292106032,
+      "share_of_market_take": 1.042093207200836,
+      "share_of_market_take_fhfa_land": 0.9418565806036386,
+      "a_bond_paying_the_public_rate_is_worth": 0.7257058972494258
+     },
+     "what a landlord nets": {
+      "real_rate": 0.06708148413647241,
+      "uses": 38674820279.95049,
+      "commercial_rent_present_value": 1714849695.3026612,
+      "households_repay": 36959970584.647835,
+      "share_of_market_ground_rent": 1.9118138144863397,
+      "average_charge_a_household_a_year": 11491.936453505972,
+      "share_of_market_take": 1.3969048205156098,
+      "share_of_market_take_fhfa_land": 1.2658097111043451,
+      "a_bond_paying_the_public_rate_is_worth": 0.5490000263692607
+     }
+    },
+    "households_pay_the_markets_ground_rent_at": 0.03186691395638987,
+    "households_pay_all_the_market_would_take_at": 0.047312207238489126,
+    "note": "Real rates: each yield averaged over the same 60 trading days as the public's rate, less the inflation the market expects (30-year Treasuries less the inflation-protected ones). 'Worth' is what a dollar of a bond paying the public's rate would sell for if buyers asked the row's rate."
+   },
+   "permanent_fund": {
+    "what": "The fund if households pay the market's ground rent on the trust's residential ground (no more), commercial ground pays the market's rent, the bonds cost what the bond market asks, and the rent goes on after the debt is cleared. Real 2022 dollars; ground rent held level.",
+    "starts": 2026.5,
+    "the_move_is_done": 2054.0,
+    "spends": {
+     "land_at_the_start": 4297750114.435667,
+     "swaps_over_the_term": 58505498508.76095,
+     "total": 62803248623.19662
+    },
+    "ground_rent_a_year": {
+     "at_the_start": 288535396.3362117,
+     "after_the_move": 2883641790.026747,
+     "of_which_commercial": 203890660.65874305,
+     "from_households": 2679751129.3680043,
+     "a_household_on_trust_ground": 6127.897151512219,
+     "moved_in_with_the_people": 2595106393.6905355
+    },
+    "land_the_trust_holds_after_the_move": 42987149541.29797,
+    "priced_against": {
+     "the public's rate (30-year inflation-protected Treasuries)": {
+      "real_rate": 0.031796666666666674,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 46894563379.353424,
+       "2050": 57778146824.54777,
+       "2060": 48208796169.92775,
+       "2070": 32306763477.71711,
+       "2084": 0.0,
+       "2100": 0.0,
+       "2126": 0.0
+      },
+      "cleared_in": 2083.855,
+      "years_to_clear": 57.355,
+      "peak_debt": 57779966914.68008,
+      "peak_year": 2049.88,
+      "interest_a_year_at_the_peak": 1837210347.9971113,
+      "rent_over_interest_at_the_peak": 1.3578066239791482,
+      "rent_over_interest_when_the_move_is_done": 1.6314923914015205,
+      "debt_when_the_move_is_done": 55587182759.15157,
+      "land_held_covers_the_debt_from": 2063.65,
+      "rent_kept_a_year_after": 2883641790.026747,
+      "paid_in_until_it_is_cleared": 129705317775.82188,
+      "of_which_interest": 66902069152.62527,
+      "holds": {
+       "25_years_after_it_is_cleared": 110120998873.9208,
+       "in_2100": 60843174080.52873,
+       "in_2126": 255683665059.9737,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "Aaa corporate bonds": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 50021817690.762726,
+       "2050": 66838742040.49566,
+       "2060": 66047550353.52115,
+       "2070": 61966192745.624596,
+       "2084": 52832236271.74794,
+       "2100": 34138586752.888603,
+       "2126": 0.0
+      },
+      "cleared_in": 2115.82,
+      "years_to_clear": 89.32,
+      "peak_debt": 67949673428.36122,
+      "peak_year": 2053.06,
+      "interest_a_year_at_the_peak": 2622630895.4233155,
+      "rent_over_interest_at_the_peak": 1.0656064240356813,
+      "rent_over_interest_when_the_move_is_done": 1.1013209788419513,
+      "debt_when_the_move_is_done": 67838712892.510765,
+      "land_held_covers_the_debt_from": 2093.63,
+      "rent_kept_a_year_after": 2883641790.026747,
+      "paid_in_until_it_is_cleared": 221880927594.0269,
+      "of_which_interest": 159077678970.83026,
+      "holds": {
+       "25_years_after_it_is_cleared": 110120998873.92085,
+       "in_2100": 0.0,
+       "in_2126": 34663452179.53709,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "Baa corporate bonds": {
+      "real_rate": 0.04320499999999999,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 52276142912.50516,
+       "2050": 73731306759.19588,
+       "2060": 80544131734.84485,
+       "2070": 88002299832.64285,
+       "2084": 105668877687.63007,
+       "2100": 144449286300.82333,
+       "2126": 305695324883.0903
+      },
+      "cleared_in": null,
+      "years_to_clear": null
+     },
+     "a 30-year mortgage": {
+      "real_rate": 0.04954807692307692,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 55570058562.9391,
+       "2050": 84342001034.45364,
+       "2060": 104315379639.11783,
+       "2070": 133889307686.73334,
+       "2084": 209659383123.39658,
+       "2100": 392851880188.2073,
+       "2126": 1271796187735.2163
+      },
+      "cleared_in": null,
+      "years_to_clear": null
+     },
+     "what a landlord nets": {
+      "real_rate": 0.06708148413647241,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 65961657908.34577,
+       "2050": 121958329345.73509,
+       "2060": 201177136018.14255,
+       "2070": 352379928406.53,
+       "2084": 834346668936.75,
+       "2100": 2357735191358.8936,
+       "2126": 13285329267713.045
+      },
+      "cleared_in": null,
+      "years_to_clear": null
+     }
+    },
+    "the_venture_returns_for_ever": {
+     "on_ground_rent": 0.04038135870178011,
+     "if_households_paid_all_the_market_would_take": 0.05247949756113306,
+     "if_ground_rent_rose_half_a_point_a_year": 0.04664176324046297,
+     "if_ground_rent_rose_a_point_a_year": 0.05288728925548111,
+     "note": "The real rate at which rent for ever just repays the land and the swaps. Bonds cheaper than this, the debt is cleared in the end; dearer, the interest outruns the rent."
+    },
+    "ground_rent_clears_the_debt_by_2084_at_or_below": 0.03186691272769568,
+    "at_the_aaa_rate_if_households_pay": {
+     "share_of_ground_rent_that_clears_it_by_2084": 1.1526239740269544,
+     "1.00": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.0,
+      "debt_by_year": {
+       "2040": 50021817690.762726,
+       "2050": 66838742040.49566,
+       "2060": 66047550353.52115,
+       "2070": 61966192745.624596,
+       "2084": 52832236271.74794,
+       "2100": 34138586752.888603,
+       "2126": 0.0
+      },
+      "cleared_in": 2115.82,
+      "years_to_clear": 89.32,
+      "peak_debt": 67949673428.36122,
+      "peak_year": 2053.06,
+      "interest_a_year_at_the_peak": 2622630895.4233155,
+      "rent_over_interest_at_the_peak": 1.0656064240356813,
+      "rent_over_interest_when_the_move_is_done": 1.1013209788419513,
+      "debt_when_the_move_is_done": 67838712892.510765,
+      "land_held_covers_the_debt_from": 2093.63,
+      "rent_kept_a_year_after": 2883641790.026747,
+      "paid_in_until_it_is_cleared": 221880927594.0269,
+      "of_which_interest": 159077678970.83026,
+      "holds": {
+       "25_years_after_it_is_cleared": 110120998873.92085,
+       "in_2100": 0.0,
+       "in_2126": 34663452179.53709,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "1.05": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.05,
+      "debt_by_year": {
+       "2040": 49324640284.03023,
+       "2050": 64682584354.76818,
+       "2060": 61290193104.1581,
+       "2070": 53332759914.979324,
+       "2084": 35524262013.90982,
+       "2100": 0.0,
+       "2126": 0.0
+      },
+      "cleared_in": 2099.7,
+      "years_to_clear": 73.2,
+      "peak_debt": 65235258099.76874,
+      "peak_year": 2052.125,
+      "interest_a_year_at_the_peak": 2517863511.790741,
+      "rent_over_interest_at_the_peak": 1.124806651561985,
+      "rent_over_interest_when_the_move_is_done": 1.2068655197947662,
+      "debt_when_the_move_is_done": 64782427209.64121,
+      "land_held_covers_the_debt_from": 2079.02,
+      "rent_kept_a_year_after": 3017629346.4951477,
+      "paid_in_until_it_is_cleared": 183527142255.269,
+      "of_which_interest": 120723893632.07239,
+      "holds": {
+       "25_years_after_it_is_cleared": 115237738271.306,
+       "in_2100": 909620340.7870435,
+       "in_2126": 124106112539.33603,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "1.10": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.1,
+      "debt_by_year": {
+       "2040": 48627462877.29777,
+       "2050": 62526426669.04108,
+       "2060": 56532835854.79559,
+       "2070": 44699327084.335075,
+       "2084": 18216287756.073406,
+       "2100": 0.0,
+       "2126": 0.0
+      },
+      "cleared_in": 2090.545,
+      "years_to_clear": 64.045,
+      "peak_debt": 62724907405.41249,
+      "peak_year": 2051.255,
+      "interest_a_year_at_the_peak": 2420972342.8242373,
+      "rent_over_interest_at_the_peak": 1.1846243128244442,
+      "rent_over_interest_when_the_move_is_done": 1.3228618486429524,
+      "debt_when_the_move_is_done": 61726141526.772224,
+      "land_held_covers_the_debt_from": 2071.175,
+      "rent_kept_a_year_after": 3151616902.9635477,
+      "paid_in_until_it_is_cleared": 162804609825.11102,
+      "of_which_interest": 100001361201.9144,
+      "holds": {
+       "25_years_after_it_is_cleared": 120354477668.69115,
+       "in_2100": 34762568464.2745,
+       "in_2126": 206905158767.62576,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     },
+     "1.15": {
+      "real_rate": 0.03859666666666667,
+      "households_pay_of_ground_rent": 1.1526239740269544,
+      "debt_by_year": {
+       "2040": 47893697962.416664,
+       "2050": 60257114948.006615,
+       "2060": 51525814968.24746,
+       "2070": 35612816183.46888,
+       "2084": 0.0007019778948922722,
+       "2100": 0.0,
+       "2126": 0.0
+      },
+      "cleared_in": 2084.005,
+      "years_to_clear": 57.504999999999995,
+      "peak_debt": 60277967107.606735,
+      "peak_year": 2050.4,
+      "interest_a_year_at_the_peak": 2326528603.7965946,
+      "rent_over_interest_at_the_peak": 1.2481537060383066,
+      "rent_over_interest_when_the_move_is_done": 1.458034546374026,
+      "debt_when_the_move_is_done": 58509463558.887,
+      "land_held_covers_the_debt_from": 2065.84,
+      "rent_kept_a_year_after": 3292636056.7941113,
+      "paid_in_until_it_is_cleared": 148536945459.55313,
+      "of_which_interest": 85733696836.3565,
+      "holds": {
+       "25_years_after_it_is_cleared": 125739740891.70497,
+       "in_2100": 68649435925.70722,
+       "in_2126": 290066081369.58295,
+       "at_a_real_return_of": 0.031796666666666674
+      }
+     }
+    },
+    "note": "'Holds' is rent kept after the debt is cleared, earning the public's real rate; the land is besides. A row that is never cleared has no peak: its debt grows without end unless households pay more than ground rent.",
+    "a_household": {
+     "what": "A household on the trust's ground, a year, once the move is done (2054). Real 2022 dollars.",
+     "the_2084_share_of_ground_rent": 1.1526239740269544,
+     "average": {
+      "ground_rent": 6127.897151512219,
+      "the_market_takes": 8343.598806651295,
+      "the_trust_at_ground_rent": 6127.897151512219,
+      "keeps_at_ground_rent": 2215.7016551390757,
+      "the_trust_at_the_2084_share": 7063.161167204468,
+      "keeps_at_the_2084_share": 1280.437639446827,
+      "the_2084_share_costs_more_a_year": 935.2640156922487,
+      "over_a_30_year_stay": {
+       "the_market": 250307.96419953884,
+       "ground_rent": 183836.91454536657,
+       "the_2084_share": 211894.83501613402
+      }
+     },
+     "by_city": {
+      "Chesapeake": {
+       "ground_rent": 6626.717722512954,
+       "the_market_takes": 8842.41937765203,
+       "the_trust_at_ground_rent": 6626.717722512954,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 7638.11371607773,
+       "keeps_at_the_2084_share": 1204.3056615743003,
+       "the_2084_share_costs_more_a_year": 1011.3959935647754,
+       "over_a_30_year_stay": {
+        "the_market": 265272.5813295609,
+        "ground_rent": 198801.53167538863,
+        "the_2084_share": 229143.4114823319
+       },
+       "against_the_carried_table": 0.020893522899074535
+      },
+      "Hampton": {
+       "ground_rent": 3642.7326906046324,
+       "the_market_takes": 5858.434345743708,
+       "the_trust_at_ground_rent": 3642.7326906046324,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 4198.7010301626115,
+       "keeps_at_the_2084_share": 1659.7333155810966,
+       "the_2084_share_costs_more_a_year": 555.968339557979,
+       "over_a_30_year_stay": {
+        "the_market": 175753.03037231124,
+        "ground_rent": 109281.98071813898,
+        "the_2084_share": 125961.03090487834
+       },
+       "against_the_carried_table": -0.033389257027775954
+      },
+      "Newport News": {
+       "ground_rent": 2564.3632075276373,
+       "the_market_takes": 4780.064862666713,
+       "the_trust_at_ground_rent": 2564.3632075276373,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 2955.7465111090128,
+       "keeps_at_the_2084_share": 1824.3183515577002,
+       "the_2084_share_costs_more_a_year": 391.3833035813755,
+       "over_a_30_year_stay": {
+        "the_market": 143401.9458800014,
+        "ground_rent": 76930.89622582911,
+        "the_2084_share": 88672.39533327038
+       },
+       "against_the_carried_table": 0.005556428740842501
+      },
+      "Norfolk": {
+       "ground_rent": 4413.208576638965,
+       "the_market_takes": 6628.91023177804,
+       "the_trust_at_ground_rent": 4413.208576638965,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 5086.770007815442,
+       "keeps_at_the_2084_share": 1542.1402239625982,
+       "the_2084_share_costs_more_a_year": 673.5614311764776,
+       "over_a_30_year_stay": {
+        "the_market": 198867.3069533412,
+        "ground_rent": 132396.25729916894,
+        "the_2084_share": 152603.10023446326
+       },
+       "against_the_carried_table": -0.022338195959545004
+      },
+      "Portsmouth": {
+       "ground_rent": 3869.3868223851623,
+       "the_market_takes": 6085.0884775242375,
+       "the_trust_at_ground_rent": 3869.3868223851623,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 4459.948016265115,
+       "keeps_at_the_2084_share": 1625.1404612591232,
+       "the_2084_share_costs_more_a_year": 590.5611938799525,
+       "over_a_30_year_stay": {
+        "the_market": 182552.65432572714,
+        "ground_rent": 116081.60467155487,
+        "the_2084_share": 133798.44048795343
+       },
+       "against_the_carried_table": 0.005168721011732158
+      },
+      "Suffolk": {
+       "ground_rent": 4905.045813438246,
+       "the_market_takes": 7120.747468577321,
+       "the_trust_at_ground_rent": 4905.045813438246,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 5653.673398269466,
+       "keeps_at_the_2084_share": 1467.0740703078554,
+       "the_2084_share_costs_more_a_year": 748.6275848312201,
+       "over_a_30_year_stay": {
+        "the_market": 213622.42405731964,
+        "ground_rent": 147151.37440314738,
+        "the_2084_share": 169610.20194808397
+       },
+       "against_the_carried_table": -0.006101839365346695
+      },
+      "Virginia Beach": {
+       "ground_rent": 8504.69571962042,
+       "the_market_takes": 10720.397374759496,
+       "the_trust_at_ground_rent": 8504.69571962042,
+       "keeps_at_ground_rent": 2215.7016551390757,
+       "the_trust_at_the_2084_share": 9802.716178238918,
+       "keeps_at_the_2084_share": 917.6811965205786,
+       "the_2084_share_costs_more_a_year": 1298.020458618497,
+       "over_a_30_year_stay": {
+        "the_market": 321611.9212427849,
+        "ground_rent": 255140.87158861262,
+        "the_2084_share": 294081.48534716753
+       },
+       "against_the_carried_table": 0.02453241943677087
+      }
+     },
+     "the_two_roads_at_the_aaa_price": {
+      "ground_rent": {
+       "cleared_in": 2115.82,
+       "paid_in_until_it_is_cleared": 221880927594.0269,
+       "of_which_interest": 159077678970.83026,
+       "interest_a_household_on_trust_ground": 363769.47290042817
+      },
+      "the_2084_share": {
+       "cleared_in": 2084.005,
+       "paid_in_until_it_is_cleared": 148536945459.55313,
+       "of_which_interest": 85733696836.3565,
+       "interest_a_household_on_trust_ground": 196050.77160878907
+      },
+      "a_household_from_2054_to_the_slow_roads_end": {
+       "years": 61.820000000000164,
+       "ground_rent_all_the_way": 378826.6019064864,
+       "the_2084_share_then_nothing": 211930.1508219708,
+       "the_2084_share_then_ground_rent_to_the_region": 406889.1986973324,
+       "of_which_to_the_region_not_bondholders": 194959.0478753616
+      }
+     },
+     "after_the_debt_is_cleared": {
+      "stop_charging_keeps_a_year": 8343.598806651295,
+      "of_which_ground_rent": 6127.897151512219,
+      "spend_it_a_household_on_trust_ground_a_year": 6594.142313228158,
+      "keep_it_25_years_a_household_on_trust_ground": 251818.2184628197
+     },
+     "note": "By city the ground rent is the year's once the move is done, so it reads a little off the carried table's, which averages over the years of the move ('against_the_carried_table')."
+    }
+   }
+  },
+  "household_years_present_value": 7447998.144219891,
+  "paid_to_company_owners": {
+   "by_city": {
+    "Newport News": {
+     "share_of_value_on_ground_given_back": 0.4693637702009417,
+     "share_of_land_on_new_city_ground": 0.2564000414918422,
+     "of_swaps": 771182615.8670442,
+     "of_new_city_land": 17055500.0,
+     "uses": 1709557324.993142
+    },
+    "Norfolk": {
+     "share_of_value_on_ground_given_back": 0.24401309184597447,
+     "share_of_land_on_new_city_ground": 0.36062627208893355,
+     "of_swaps": 1827558869.170929,
+     "of_new_city_land": 386552668.4803416,
+     "uses": 8561486210.517532
+    },
+    "Portsmouth": {
+     "share_of_value_on_ground_given_back": 0.1639138446240708,
+     "share_of_land_on_new_city_ground": 0.4470709172997329,
+     "of_swaps": 564963967.1593853,
+     "of_new_city_land": 111209910.0,
+     "uses": 3695465206.8739033
+    },
+    "Virginia Beach": {
+     "share_of_value_on_ground_given_back": 0.19272043312126497,
+     "share_of_land_on_new_city_ground": 0.4051600530547616,
+     "of_swaps": 3970384242.01961,
+     "of_new_city_land": 737363300.0,
+     "uses": 22421712339.134354
+    }
+   },
+   "total": 8386271072.6973095,
+   "of_uses_in_those_cities": 36388221081.51893
+  },
+  "charge_per_household_a_year": 6556.956805800141,
+  "households_on_trust_ground": {
+   "today": 46725.8432922535,
+   "after": 437303.542
+  },
+  "market_land_take_with_car_saving": 62933178035.76193,
+  "fund_share_of_market_take": 0.776000889285746,
+  "nonhome_land_ratio_new_city": 2.2389660873388624,
+  "farmland": 777788979.8895736,
+  "note": "Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels (parcels_region.py); Hampton and Suffolk estimated. Present values at the public's real rate, swaps evenly over the term. The top-level charge is the flat one with households carrying the whole fund; the rate the fund carries is under 'rate'."
+ },
+ "loop_region": {
+  "scope": "The seven cities, 2022 dollars a year. The move reaches the model's frame; the same people stay in the region, so pay is held at today's.",
+  "residents_share_of_pay_earned_here": 0.8989374608708391,
+  "personal_income": 82795012000.0,
+  "earnings_place_of_work": 62907048000.0,
+  "federal_pay_earned_here": 14836164000.0,
+  "states": {
+   "today": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 37786464906.534386,
+     "kind": "local",
+     "label": "private pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4248122093.465616,
+     "kind": "out",
+     "label": "private pay to people living outside the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 13336783595.223352,
+     "kind": "in",
+     "label": "federal civilian and military pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 5426253498.242264,
+     "kind": "local",
+     "label": "state and local government pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 18270890000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 15436937000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 13754833000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 2223587685.0,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 14001264264.949999,
+     "kind": "in",
+     "label": "federal contracts performed in the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 3280658067.0,
+     "kind": "in",
+     "label": "federal and state aid to the seven cities",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 56185507971.10034,
+     "kind": "local",
+     "label": "household spending, cars and land rent apart (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 896617092.5302677,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 5941810587.469732,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 3006424547.499871,
+     "kind": "local",
+     "label": "land rent on the region's homes (estimated)",
+     "measured": false
+    }
+   ],
+   "market": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 37786464906.534386,
+     "kind": "local",
+     "label": "private pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4248122093.465616,
+     "kind": "out",
+     "label": "private pay to people living outside the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 13336783595.223352,
+     "kind": "in",
+     "label": "federal civilian and military pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 5426253498.242264,
+     "kind": "local",
+     "label": "state and local government pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 18270890000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 15436937000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 13754833000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 2164264737.9083962,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 14001264264.949999,
+     "kind": "in",
+     "label": "federal contracts performed in the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 3280658067.0,
+     "kind": "in",
+     "label": "federal and state aid to the seven cities",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 56237683210.21633,
+     "kind": "local",
+     "label": "household spending, cars and land rent apart (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 768172595.9571428,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 5090619063.240955,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 3933885329.185787,
+     "kind": "local",
+     "label": "land rent: today's, moved to the new city's ground, plus the car saving bid in (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 156488094.07231918,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    }
+   ],
+   "fund": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 37786464906.534386,
+     "kind": "local",
+     "label": "private pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4248122093.465616,
+     "kind": "out",
+     "label": "private pay to people living outside the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 13336783595.223352,
+     "kind": "in",
+     "label": "federal civilian and military pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 5426253498.242264,
+     "kind": "local",
+     "label": "state and local government pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 18270890000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 15436937000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 13754833000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 2164264737.9083962,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 14001264264.949999,
+     "kind": "in",
+     "label": "federal contracts performed in the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 3280658067.0,
+     "kind": "in",
+     "label": "federal and state aid to the seven cities",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 56963546942.92415,
+     "kind": "local",
+     "label": "household spending, with what the trust leaves them (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 768172595.9571428,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 5090619063.240955,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 560889918.1718318,
+     "kind": "local",
+     "label": "land rent on ground the move doesn't reach (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 156488094.07231918,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "fund",
+     "value": 2647131678.306136,
+     "kind": "fund",
+     "label": "the ground charge, $6,053 a household a year on average, in proportion to ground rent, until the last bond is repaid (about 2084)",
+     "measured": false
+    },
+    {
+     "from": "fund",
+     "to": "outside",
+     "value": 2647131678.306136,
+     "kind": "fund",
+     "label": "repaying the bonds that paid for the land and the swaps (the trust's commercial ground rent, which this loop does not draw, repays the rest)",
+     "measured": false
+    }
+   ],
+   "after_2084": [
+    {
+     "from": "firms",
+     "to": "households",
+     "value": 37786464906.534386,
+     "kind": "local",
+     "label": "private pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "firms",
+     "to": "outside",
+     "value": 4248122093.465616,
+     "kind": "out",
+     "label": "private pay to people living outside the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 13336783595.223352,
+     "kind": "in",
+     "label": "federal civilian and military pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 5426253498.242264,
+     "kind": "local",
+     "label": "state and local government pay to the region's residents",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "households",
+     "value": 18270890000.0,
+     "kind": "in",
+     "label": "benefits: Social Security, Medicare, Medicaid, veterans'",
+     "measured": true
+    },
+    {
+     "from": "outside",
+     "to": "households",
+     "value": 15436937000.0,
+     "kind": "in",
+     "label": "dividends, interest and rent from outside",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "federal",
+     "value": 13754833000.0,
+     "kind": "out",
+     "label": "federal income tax and social insurance",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "city",
+     "value": 2164264737.9083962,
+     "kind": "local",
+     "label": "property tax, homes and businesses, the car tax included",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "firms",
+     "value": 14001264264.949999,
+     "kind": "in",
+     "label": "federal contracts performed in the seven cities",
+     "measured": true
+    },
+    {
+     "from": "federal",
+     "to": "city",
+     "value": 3280658067.0,
+     "kind": "in",
+     "label": "federal and state aid to the seven cities",
+     "measured": true
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 59610678621.230286,
+     "kind": "local",
+     "label": "household spending, with what the trust leaves them (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "firms",
+     "value": 768172595.9571428,
+     "kind": "local",
+     "label": "car spending that pays car workers here: 13 cents a dollar (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "outside",
+     "value": 5090619063.240955,
+     "kind": "out",
+     "label": "car spending on vehicles, fuel and insurance made elsewhere (estimated)",
+     "measured": false
+    },
+    {
+     "from": "households",
+     "to": "landholders",
+     "value": 560889918.1718318,
+     "kind": "local",
+     "label": "land rent on ground the move doesn't reach (estimated)",
+     "measured": false
+    },
+    {
+     "from": "city",
+     "to": "households",
+     "value": 156488094.07231918,
+     "kind": "local",
+     "label": "stewards' pay, from street money freed",
+     "measured": false
+    }
+   ]
+  },
+  "car_cut": 979636020.801902,
+  "fund_charge": 2647131678.306136,
+  "streets_freed": 156488094.07231918,
+  "car_tax_cut": 59322947.0916037,
+  "frame_households": 442133.542,
+  "households": 576967.0,
+  "land_under_homes": 44817501970.93908,
+  "land_under_frame_homes": 36712095237.602005
+ }
+}

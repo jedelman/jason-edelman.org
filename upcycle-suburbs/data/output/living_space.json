@@ -1,0 +1,196 @@
+{
+ "what": "Living space as lived in Norfolk: who has a home of their own, who has a room in someone else's, and what a small place costs. ACS 2020-2024 PUMS (Norfolk = PUMAs 71001, 71002) and the Census's AHS 2023 estimates.",
+ "norfolk_adults_in_households": 166639,
+ "adults_in_a_home_that_is_someone_elses": 33203,
+ "share": 0.199,
+ "by_role": {
+  "group_quarters_institutional": {
+   "who": "nursing homes, prisons",
+   "adults": 1689,
+   "aged_18_24": 193,
+   "aged_25_34": 305,
+   "aged_35_64": 665,
+   "aged_65_up": 526,
+   "students": 59,
+   "working": 0,
+   "median_personal_income": 7373,
+   "share_who_could_rent_a_small_place_alone": 0.04,
+   "median_people_in_the_home": 1.0,
+   "median_people_a_bedroom": null,
+   "share_in_homes_with_more_people_than_bedrooms": 0.0
+  },
+  "group_quarters_other": {
+   "who": "dorms, barracks, shelters",
+   "adults": 18533,
+   "aged_18_24": 15568,
+   "aged_25_34": 2162,
+   "aged_35_64": 704,
+   "aged_65_up": 99,
+   "students": 7149,
+   "working": 14123,
+   "median_personal_income": 24581,
+   "share_who_could_rent_a_small_place_alone": 0.038,
+   "median_people_in_the_home": 1.0,
+   "median_people_a_bedroom": null,
+   "share_in_homes_with_more_people_than_bedrooms": 0.0
+  },
+  "own_home": {
+   "who": "householder, spouse or partner",
+   "adults": 133436,
+   "aged_18_24": 8538,
+   "aged_25_34": 32922,
+   "aged_35_64": 65004,
+   "aged_65_up": 26972,
+   "students": 10209,
+   "working": 92566,
+   "median_personal_income": 43195,
+   "share_who_could_rent_a_small_place_alone": 0.396,
+   "median_people_in_the_home": 2.0,
+   "median_people_a_bedroom": 1.0,
+   "share_in_homes_with_more_people_than_bedrooms": 0.239
+  },
+  "adult_child": {
+   "who": "son or daughter of the householder (18+)",
+   "adults": 15110,
+   "aged_18_24": 6244,
+   "aged_25_34": 4213,
+   "aged_35_64": 4475,
+   "aged_65_up": 178,
+   "students": 3605,
+   "working": 9340,
+   "median_personal_income": 16244,
+   "share_who_could_rent_a_small_place_alone": 0.123,
+   "median_people_in_the_home": 3.0,
+   "median_people_a_bedroom": 1.0,
+   "share_in_homes_with_more_people_than_bedrooms": 0.39
+  },
+  "roommate_or_housemate": {
+   "who": "roommate or housemate",
+   "adults": 5746,
+   "aged_18_24": 2362,
+   "aged_25_34": 1590,
+   "aged_35_64": 1416,
+   "aged_65_up": 378,
+   "students": 1521,
+   "working": 4256,
+   "median_personal_income": 24138,
+   "share_who_could_rent_a_small_place_alone": 0.157,
+   "median_people_in_the_home": 3.0,
+   "median_people_a_bedroom": 1.0,
+   "share_in_homes_with_more_people_than_bedrooms": 0.281
+  },
+  "other_nonrelative": {
+   "who": "roomer, boarder or other nonrelative",
+   "adults": 1849,
+   "aged_18_24": 644,
+   "aged_25_34": 371,
+   "aged_35_64": 667,
+   "aged_65_up": 167,
+   "students": 196,
+   "working": 1264,
+   "median_personal_income": 25695,
+   "share_who_could_rent_a_small_place_alone": 0.15,
+   "median_people_in_the_home": 3.0,
+   "median_people_a_bedroom": 1.0,
+   "share_in_homes_with_more_people_than_bedrooms": 0.423
+  },
+  "other_relative": {
+   "who": "other relative (sibling, parent, grandchild, in-law)",
+   "adults": 10498,
+   "aged_18_24": 1694,
+   "aged_25_34": 2353,
+   "aged_35_64": 4443,
+   "aged_65_up": 2008,
+   "students": 1160,
+   "working": 5442,
+   "median_personal_income": 21199,
+   "share_who_could_rent_a_small_place_alone": 0.176,
+   "median_people_in_the_home": 3.0,
+   "median_people_a_bedroom": 1.0,
+   "share_in_homes_with_more_people_than_bedrooms": 0.495
+  }
+ },
+ "aged_18_to_34": {
+  "people": 79159,
+  "share_by_role": {
+   "own_home": 0.524,
+   "group_quarters_other": 0.224,
+   "adult_child": 0.132,
+   "other_relative": 0.051,
+   "roommate_or_housemate": 0.05,
+   "other_nonrelative": 0.013,
+   "group_quarters_institutional": 0.006
+  }
+ },
+ "a_small_place_of_ones_own": {
+  "median_gross_rent_studio_or_one_bedroom_let_in_the_last_year": 1332,
+  "income_to_pay_it_at_30_per_cent": 53294,
+  "units_in_the_sample": 156
+ },
+ "households": {
+  "median_people_all": 2.0,
+  "mean_people_all": 2.24,
+  "renters_moved_in_last_year": {
+   "mean_people": 1.98,
+   "share_alone": 0.439,
+   "share_one_or_two": 0.748
+  }
+ },
+ "census_ahs_2023_square_feet_a_person": {
+  "median": 725,
+  "mean": 943,
+  "homes_thousands_by_band": {
+   "Less than 200": 3419,
+   "200 to 299": 7258,
+   "300 to 399": 10786,
+   "400 to 499": 12633,
+   "500 to 599": 11652,
+   "600 to 699": 11680,
+   "700 to 799": 9832,
+   "800 to 899": 8228,
+   "900 to 999": 7623,
+   "1,000 to 1,499": 22146,
+   "1,500 or more": 17061
+  },
+  "share_of_homes_at_or_below_band": {
+   "Less than 200": 0.028,
+   "200 to 299": 0.087,
+   "300 to 399": 0.175,
+   "400 to 499": 0.279,
+   "500 to 599": 0.374,
+   "600 to 699": 0.469,
+   "700 to 799": 0.55,
+   "800 to 899": 0.617,
+   "900 to 999": 0.679,
+   "1,000 to 1,499": 0.861,
+   "1,500 or more": 1.0
+  },
+  "source": "AHS 2023 Table Specifications and PUF Estimates for User Verification, sheet 'Rooms, Size, Amenities' (occupied homes; continuous unit size withheld from the PUF)"
+ },
+ "the_models_home": {
+  "floors": 5,
+  "usable_sq_ft_a_person": 431,
+  "people_a_net_acre": 215,
+  "homes_a_net_acre_by_people_a_home": {
+   "2.5": 86.0,
+   "2.2": 97.7,
+   "2.0": 107.5,
+   "1.6": 134.4,
+   "1.3": 165.4
+  },
+  "home_sq_ft_by_people_a_home": {
+   "1": 431,
+   "1.3": 560,
+   "1.6": 689,
+   "2": 861,
+   "2.5": 1076
+  },
+  "people_a_home_for_100_homes_an_acre": 2.15
+ },
+ "limits": [
+  "Counts are 2020-2024 averages with sampling error; small groups (roomers, boarders) rest on few records.",
+  "No survey here measures the room a person has. 'A home that is someone else's' is the ACS relationship to the householder, not a measure of space or of whether the person wants to move.",
+  "Income is the person's own; many share costs with the household, and some would move out with a partner.",
+  "The AHS figures are national and count homes, not people."
+ ]
+}

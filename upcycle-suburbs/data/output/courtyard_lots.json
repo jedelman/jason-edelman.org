@@ -1,0 +1,194 @@
+{
+ "what": "Religious organisations' land and parking in Norfolk against Virginia's Faith in Housing law, and courtyard buildings on it.",
+ "the_law": {
+  "section": "Code of Virginia 15.2-2288.9",
+  "in_force": "1 January 2027 to 1 January 2031",
+  "floor_homes_an_acre": 20.0,
+  "held_before": "2022-01-01",
+  "affordable_share": 0.6,
+  "affordable_years": 30
+ },
+ "courtyard_buildings": {
+  "floors": 4,
+  "share_of_ground_built_on": 0.5,
+  "home_square_feet": 1267.0,
+  "homes_an_acre": 68.76085240726125
+ },
+ "norfolk": {
+  "parcels": 675,
+  "acres": 411.87331005119387,
+  "paved_parking_acres": 106.44920539072245,
+  "assessed_land": 179558300.0,
+  "held_five_years": 568,
+  "no_transfer_date": 66,
+  "industrial_or_beside_it": 21,
+  "in_a_historic_district": 20,
+  "meeting_the_laws_tests_we_can_check": {
+   "parcels": 553,
+   "acres": 277.5335762296947,
+   "paved_parking": {
+    "parcels_with_any": 355,
+    "acres": 70.76741849541177,
+    "parcels_with_a_tenth_of_an_acre": 164,
+    "their_paved_acres": 62.6628949373339,
+    "homes_at_the_laws_floor_of_20_an_acre": 1253.2578987466782,
+    "homes_at_the_laws_density": 1853.6141346888633,
+    "homes_as_courtyard_buildings": 4308.754070197735,
+    "of_them_in_a_historic_district_parcels": 5
+   },
+   "vacant_land_parcels": {
+    "parcels": 288,
+    "acres": 43.40730237435633,
+    "acres_not_paved": 27.00975371935482,
+    "homes_on_the_unpaved_part_at_the_laws_density": 906.7799854259366,
+    "homes_on_the_unpaved_part_as_courtyard_buildings": 1857.2136890530323
+   },
+   "median_by_right_density_homes_an_acre": 31.695271944406556,
+   "share_where_the_neighbours_set_it_above_20": 0.6871609403254972
+  }
+ },
+ "by_roll_class": {
+  "vacant land": {
+   "parcels": 314,
+   "acres": 50.4507063556125,
+   "paved_parking_acres": 18.80548564956061
+  },
+  "churches": {
+   "parcels": 301,
+   "acres": 299.15449535950654,
+   "paved_parking_acres": 77.81045837892088
+  },
+  "churches with a residence": {
+   "parcels": 29,
+   "acres": 9.411245835076418,
+   "paved_parking_acres": 0.277294298953308
+  },
+  "church schools": {
+   "parcels": 12,
+   "acres": 37.00138949988621,
+   "paved_parking_acres": 4.676669922780902
+  },
+  "general": {
+   "parcels": 9,
+   "acres": 8.860232737409818,
+   "paved_parking_acres": 1.7624544839079808
+  },
+  "auxiliary buildings": {
+   "parcels": 9,
+   "acres": 6.589642810807853,
+   "paved_parking_acres": 3.0268975669831186
+  },
+  "health and assisted living": {
+   "parcels": 1,
+   "acres": 0.40559745289452254,
+   "paved_parking_acres": 0.08994508961566484
+  }
+ },
+ "ghent_civic_leagues": {
+  "parcels": 37,
+  "acres": 14.814430941602202,
+  "paved_parking_acres": 4.2099423076949885,
+  "assessed_land": 15801700.0,
+  "held_five_years": 34,
+  "no_transfer_date": 2,
+  "industrial_or_beside_it": 0,
+  "in_a_historic_district": 12,
+  "meeting_the_laws_tests_we_can_check": {
+   "parcels": 34,
+   "acres": 9.910682779734303,
+   "paved_parking": {
+    "parcels_with_any": 25,
+    "acres": 3.004977010711808,
+    "parcels_with_a_tenth_of_an_acre": 11,
+    "their_paved_acres": 2.326209329852413,
+    "homes_at_the_laws_floor_of_20_an_acre": 46.524186597048256,
+    "homes_at_the_laws_density": 175.37391692085802,
+    "homes_as_courtyard_buildings": 159.95213639837587,
+    "of_them_in_a_historic_district_parcels": 3
+   },
+   "vacant_land_parcels": {
+    "parcels": 20,
+    "acres": 2.8353440067423836,
+    "acres_not_paved": 1.2539870713931383,
+    "homes_on_the_unpaved_part_at_the_laws_density": 88.35141232201529,
+    "homes_on_the_unpaved_part_as_courtyard_buildings": 86.22521993667736
+   },
+   "median_by_right_density_homes_an_acre": 71.14851234965421,
+   "share_where_the_neighbours_set_it_above_20": 1.0
+  }
+ },
+ "a_lot_in_ghents_historic_districts": {
+  "square_feet": 12000.0,
+  "acres": 0.27548209366391185,
+  "homes_todays_zoning_allows": 7.2727272727272725,
+  "todays_zoning_homes_an_acre": 26.4,
+  "by_right_density_at_ghents_median_religious_parcel": 71.14851234965421,
+  "homes_the_law_would_allow_there_at_least": 19.60014114315543,
+  "homes_that_fit_in_three_floors_on_55_percent": 15.62746645619574,
+  "homes": 15.62746645619574,
+  "share_of_the_lot": {
+   "the_building": 0.55,
+   "parking_at_one_space_a_home": 0.3906866614048935,
+   "left_open_with_that_parking": 0.05931333859510646,
+   "parking_at_the_citys_half_space": 0.19534333070244675,
+   "left_open_with_no_parking": 0.44999999999999996
+  },
+  "norfolks_rules_here": {
+   "lot_square_feet_a_home": 1650.0,
+   "height_feet_max": 35.0,
+   "floors": 3,
+   "coverage_max": 0.55,
+   "spaces_a_home": 1.0,
+   "spaces_a_home_elsewhere_in_the_city": 0.5
+  },
+  "note": "A plain lot, not a real parcel. The historic district keeps its own height under the law. A parking space with its share of the aisle is taken as 300 square feet."
+ },
+ "all_mapped_parking": {
+  "mapped_parking_acres": 3897.6226454128832,
+  "polygons": 9918,
+  "share_of_a_courtyard_lot_the_citys_half_space_takes": 0.23677979479084452,
+  "on_religious_parcels_acres": 106.4492053907225,
+  "on_commercial_parking_lot_parcels_acres": 33.640215342496795,
+  "homes_if_all_of_it_were_courtyard_buildings": 268003.85546043445
+ },
+ "the_building_in_the_builders_ledger": {
+  "her_building": {
+   "square_feet": 20000.0,
+   "floors": 4,
+   "cost_low": 4000000.0,
+   "cost_high": 6000000.0,
+   "dollars_a_square_foot": [
+    200.0,
+    300.0
+   ],
+   "homes_at_the_models_home": 15.785319652722968,
+   "dollars_a_home_at_the_models_home": [
+    253400.0,
+    380100.0
+   ]
+  },
+  "the_models_building_cost_a_home": 240000.0,
+  "the_models_dollars_a_square_foot": 189.42383583267562,
+  "months_and_margin_to_match_the_house": {
+   "5 to 9 homes": {
+    "months_start_to_completion": 13.2,
+    "relative_standard_error_percent": 21,
+    "margin_on_leased_ground": 0.3010042317127012,
+    "margin_if_the_builder_bought_the_land": 0.6166934733240274
+   },
+   "10 to 19 homes": {
+    "months_start_to_completion": 15.3,
+    "relative_standard_error_percent": 23,
+    "margin_on_leased_ground": 0.34889126857608554,
+    "margin_if_the_builder_bought_the_land": 0.6776563959346266
+   },
+   "20 homes or more": {
+    "months_start_to_completion": 18.4,
+    "relative_standard_error_percent": 3,
+    "margin_on_leased_ground": 0.4195816563267956,
+    "margin_if_the_builder_bought_the_land": 0.8268020981686247
+   }
+  }
+ },
+ "note": "Homes near a parcel are a floor read from roll classes, so the by-right density is a floor too. Not tested: who the owner is and whether it is tax-exempt, the airfield noise zones the law excludes, flood and historic rules."
+}

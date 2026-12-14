@@ -1,0 +1,1254 @@
+{
+ "rules": {
+  "walk_in_codes": [
+   "333600000X",
+   "3336C0002X",
+   "3336C0003X",
+   "3336C0004X"
+  ],
+  "kinds": [
+   "counter in a store",
+   "drugstore chain",
+   "health system",
+   "independent",
+   "unknown"
+  ],
+  "chain_if_a_name_has": 4,
+  "car_fit": "density_cars.py: Poisson, offset log people, quartic in log PWD, vehicles per household, log income, household size; rate ratio for half a vehicle fewer per household"
+ },
+ "national": {
+  "2022-06": {
+   "on_the_lists": 73214,
+   "status": {
+    "walk-in": 59940,
+    "not a storefront": 9131,
+    "no record": 4143
+   },
+   "walk_in_by_kind": {
+    "independent": 19056.0,
+    "drugstore chain": 23290.0,
+    "counter in a store": 13833.0,
+    "unknown": 3595.306568603443,
+    "health system": 3761.0
+   },
+   "walk_in_not_placed_in_a_county": 1490.8009005226643
+  },
+  "2026-11": {
+   "on_the_lists": 70766,
+   "status": {
+    "walk-in": 57971,
+    "not a storefront": 12626,
+    "no record": 169
+   },
+   "walk_in_by_kind": {
+    "independent": 19166.0,
+    "drugstore chain": 20073.0,
+    "counter in a store": 14024.0,
+    "health system": 4708.0,
+    "unknown": 138.77500460359497
+   },
+   "walk_in_not_placed_in_a_county": 350.94423275776586
+  }
+ },
+ "bands": [
+  {
+   "band": "under 250",
+   "lo": 0,
+   "counties": 2138,
+   "people": 48385656.0,
+   "pwd": 106.61954755844955,
+   "vph": 2.0233027332714273,
+   "cbp_pharmacies_per_100k": 12.127561110259618,
+   "2022-06": {
+    "counter in a store": 4.228525908587454,
+    "drugstore chain": 5.640101272988837,
+    "health system": 1.5459126977631554,
+    "independent": 8.459118545380473,
+    "unknown": 0.6438709186538146,
+    "every counter": 20.517529343373734,
+    "standalone (drugstore chain + independent)": 14.09921981836931
+   },
+   "2026-11": {
+    "counter in a store": 4.180991159859443,
+    "drugstore chain": 5.073817744663832,
+    "health system": 2.012993272221007,
+    "independent": 8.072640370939686,
+    "unknown": 0.027153629940048468,
+    "every counter": 19.367596177624016,
+    "standalone (drugstore chain + independent)": 13.146458115603519
+   }
+  },
+  {
+   "band": "250-500",
+   "lo": 250,
+   "counties": 426,
+   "people": 33145136.0,
+   "pwd": 371.26666744536016,
+   "vph": 1.9536543456148077,
+   "cbp_pharmacies_per_100k": 11.941420303721186,
+   "2022-06": {
+    "counter in a store": 5.044480734669484,
+    "drugstore chain": 6.794360415356268,
+    "health system": 1.0288085708865398,
+    "independent": 5.150076922297136,
+    "unknown": 0.7592751520925264,
+    "every counter": 18.777001795301953,
+    "standalone (drugstore chain + independent)": 11.944437337653405
+   },
+   "2026-11": {
+    "counter in a store": 5.128957684771605,
+    "drugstore chain": 5.934505744673969,
+    "health system": 1.3697334052272405,
+    "independent": 4.944918614906272,
+    "unknown": 0.014864694597615531,
+    "every counter": 17.392980144176704,
+    "standalone (drugstore chain + independent)": 10.879424359580241
+   }
+  },
+  {
+   "band": "500-1,000",
+   "lo": 500,
+   "counties": 362,
+   "people": 60144126.0,
+   "pwd": 745.2051886899808,
+   "vph": 1.8867227325912779,
+   "cbp_pharmacies_per_100k": 11.18479965940481,
+   "2022-06": {
+    "counter in a store": 5.094429337953968,
+    "drugstore chain": 7.167782270208732,
+    "health system": 1.020881074903308,
+    "independent": 4.268080976020833,
+    "unknown": 0.9104521712314295,
+    "every counter": 18.46162583031827,
+    "standalone (drugstore chain + independent)": 11.435863246229566
+   },
+   "2026-11": {
+    "counter in a store": 5.2640219595177085,
+    "drugstore chain": 6.427892891817898,
+    "health system": 1.3633916635516492,
+    "independent": 4.239815539093543,
+    "unknown": 0.02184496283860681,
+    "every counter": 17.316967016819405,
+    "standalone (drugstore chain + independent)": 10.667708430911441
+   }
+  },
+  {
+   "band": "1,000-2,000",
+   "lo": 1000,
+   "counties": 216,
+   "people": 105604068.0,
+   "pwd": 1470.6443778676796,
+   "vph": 1.8356159981590487,
+   "cbp_pharmacies_per_100k": 11.284603165097769,
+   "2022-06": {
+    "counter in a store": 4.453426926697559,
+    "drugstore chain": 7.374715905830446,
+    "health system": 1.0103777441603858,
+    "independent": 3.5301670386409736,
+    "unknown": 0.9261136021203883,
+    "every counter": 17.294801217449752,
+    "standalone (drugstore chain + independent)": 10.90488294447142
+   },
+   "2026-11": {
+    "counter in a store": 4.581262911197701,
+    "drugstore chain": 6.299946702810729,
+    "health system": 1.275519045345867,
+    "independent": 3.6750478210744686,
+    "unknown": 0.018661869125588308,
+    "every counter": 15.850438349554354,
+    "standalone (drugstore chain + independent)": 9.974994523885197
+   }
+  },
+  {
+   "band": "2,000-4,000",
+   "lo": 2000,
+   "counties": 55,
+   "people": 50554451.0,
+   "pwd": 2643.300163318916,
+   "vph": 1.7850856899883534,
+   "cbp_pharmacies_per_100k": 11.569703328397335,
+   "2022-06": {
+    "counter in a store": 3.2558953117698777,
+    "drugstore chain": 6.83223718520848,
+    "health system": 1.038484227630125,
+    "independent": 4.8264790769857235,
+    "unknown": 0.9080656934953804,
+    "every counter": 16.861161495089586,
+    "standalone (drugstore chain + independent)": 11.658716262194204
+   },
+   "2026-11": {
+    "counter in a store": 3.2816101593111946,
+    "drugstore chain": 5.8768316957887645,
+    "health system": 1.1888171824870575,
+    "independent": 5.103408204353757,
+    "unknown": 0.0292373261477866,
+    "every counter": 15.47990456808856,
+    "standalone (drugstore chain + independent)": 10.980239900142521
+   }
+  },
+  {
+   "band": "4,000-8,000",
+   "lo": 4000,
+   "counties": 15,
+   "people": 25789903.0,
+   "pwd": 5092.534446857386,
+   "vph": 1.5993099052601751,
+   "cbp_pharmacies_per_100k": 14.25364027154348,
+   "2022-06": {
+    "counter in a store": 2.15975996497544,
+    "drugstore chain": 6.603359462034425,
+    "health system": 1.1438585092778364,
+    "independent": 6.646011813227836,
+    "unknown": 1.1070498671924827,
+    "every counter": 17.66003961670802,
+    "standalone (drugstore chain + independent)": 13.249371275262261
+   },
+   "2026-11": {
+    "counter in a store": 2.117107613782029,
+    "drugstore chain": 5.858882059385799,
+    "health system": 1.3183454005236082,
+    "independent": 7.19273740579792,
+    "unknown": 0.028656117320590473,
+    "every counter": 16.515728596809947,
+    "standalone (drugstore chain + independent)": 13.05161946518372
+   }
+  },
+  {
+   "band": "8,000-16,000",
+   "lo": 8000,
+   "counties": 4,
+   "people": 3911403.0,
+   "pwd": 10373.311215169824,
+   "vph": 1.0326016847638955,
+   "cbp_pharmacies_per_100k": 19.583765722938804,
+   "2022-06": {
+    "counter in a store": 1.2527474156971297,
+    "drugstore chain": 8.794798183669645,
+    "health system": 1.508410153594503,
+    "independent": 10.354340884843623,
+    "unknown": 1.242442953679315,
+    "every counter": 23.152739591484217,
+    "standalone (drugstore chain + independent)": 19.149139068513268
+   },
+   "2026-11": {
+    "counter in a store": 1.278313689486867,
+    "drugstore chain": 6.110339435747225,
+    "health system": 1.9174705342303004,
+    "independent": 9.817449135259139,
+    "unknown": 0.0,
+    "every counter": 19.123572794723533,
+    "standalone (drugstore chain + independent)": 15.927788571006364
+   }
+  },
+  {
+   "band": "16,000 and up",
+   "lo": 16000,
+   "counties": 4,
+   "people": 8023468.0,
+   "pwd": 25463.631690910814,
+   "vph": 0.5760655546820842,
+   "cbp_pharmacies_per_100k": 31.906402568066575,
+   "2022-06": {
+    "counter in a store": 0.19941501605041612,
+    "drugstore chain": 6.231719251575503,
+    "health system": 0.47361066311973826,
+    "independent": 23.5060450169428,
+    "unknown": 1.2654492472069023,
+    "every counter": 31.67623919489536,
+    "standalone (drugstore chain + independent)": 29.7377642685183
+   },
+   "2026-11": {
+    "counter in a store": 0.19941501605041612,
+    "drugstore chain": 4.225105652568192,
+    "health system": 0.6231719251575504,
+    "independent": 27.73115066951099,
+    "unknown": 0.07164080561869723,
+    "every counter": 32.85048406890584,
+    "standalone (drugstore chain + independent)": 31.95625632207918
+   }
+  }
+ ],
+ "north_dakota": [
+  {
+   "state": "North Dakota",
+   "band": "under 250",
+   "counties": 45,
+   "people": 221605.0,
+   "every_counter": 32.251623737328686,
+   "counter in a store": 0.0,
+   "drugstore chain": 9.025067123936733,
+   "health system": 0.9025067123936735,
+   "independent": 20.75765438505449,
+   "unknown": 1.5663955159437908,
+   "cbp_pharmacies": 15.793867466889285
+  },
+  {
+   "state": "North Dakota",
+   "band": "250-500",
+   "counties": 3,
+   "people": 94372.0,
+   "every_counter": 13.635191259883026,
+   "counter in a store": 0.0,
+   "drugstore chain": 3.1789089984317385,
+   "health system": 0.0,
+   "independent": 9.536726995295215,
+   "unknown": 0.9195552661560732,
+   "cbp_pharmacies": 15.894544992158691
+  },
+  {
+   "state": "North Dakota",
+   "band": "500-1,000",
+   "counties": 3,
+   "people": 201334.0,
+   "every_counter": 19.73616249195547,
+   "counter in a store": 1.4900612911877775,
+   "drugstore chain": 5.463558067688518,
+   "health system": 1.4900612911877775,
+   "independent": 10.430429038314443,
+   "unknown": 0.8620528035769511,
+   "cbp_pharmacies": 20.364170979566293
+  },
+  {
+   "state": "South Dakota",
+   "band": "under 250",
+   "counties": 56,
+   "people": 338808.0,
+   "every_counter": 20.20944333755615,
+   "counter in a store": 0.885457250123964,
+   "drugstore chain": 2.361219333663904,
+   "health system": 5.017591084035796,
+   "independent": 10.920639418195556,
+   "unknown": 1.0245362515369287,
+   "cbp_pharmacies": 3.541829000495856
+  },
+  {
+   "state": "South Dakota",
+   "band": "250-500",
+   "counties": 5,
+   "people": 135641.0,
+   "every_counter": 19.070784420475235,
+   "counter in a store": 5.897921719833974,
+   "drugstore chain": 1.4744804299584935,
+   "health system": 5.897921719833974,
+   "independent": 5.160681504854727,
+   "unknown": 0.6397790459940648,
+   "cbp_pharmacies": 8.846882579750961
+  },
+  {
+   "state": "South Dakota",
+   "band": "500-1,000",
+   "counties": 4,
+   "people": 224056.0,
+   "every_counter": 19.073626857372094,
+   "counter in a store": 4.9094869139857895,
+   "drugstore chain": 4.463169921805263,
+   "health system": 3.5705359374442103,
+   "independent": 5.355803906166315,
+   "unknown": 0.7746301779705158,
+   "cbp_pharmacies": 10.71160781233263
+  },
+  {
+   "state": "Montana",
+   "band": "under 250",
+   "counties": 48,
+   "people": 382746.0,
+   "every_counter": 25.466291165187158,
+   "counter in a store": 2.8739686371640722,
+   "drugstore chain": 3.396508389375722,
+   "health system": 4.441587893799021,
+   "independent": 13.847303433608714,
+   "unknown": 0.9069228112396308,
+   "cbp_pharmacies": 5.48666739822232
+  },
+  {
+   "state": "Montana",
+   "band": "250-500",
+   "counties": 2,
+   "people": 181025.0,
+   "every_counter": 18.083472112445033,
+   "counter in a store": 6.076508769506974,
+   "drugstore chain": 2.7620494406849883,
+   "health system": 4.971688993232979,
+   "independent": 3.3144593288219864,
+   "unknown": 0.9587655801981045,
+   "cbp_pharmacies": 7.1813285457809695
+  },
+  {
+   "state": "Montana",
+   "band": "500-1,000",
+   "counties": 6,
+   "people": 541301.0,
+   "every_counter": 16.393024470960448,
+   "counter in a store": 6.835383640525327,
+   "drugstore chain": 4.249022263029257,
+   "health system": 2.0321410823183403,
+   "independent": 2.9558415742812225,
+   "unknown": 0.3206359108063016,
+   "cbp_pharmacies": 8.867524722843667
+  },
+  {
+   "state": "Minnesota",
+   "band": "under 250",
+   "counties": 65,
+   "people": 1383357.0,
+   "every_counter": 19.330775233675883,
+   "counter in a store": 3.8312597543511906,
+   "drugstore chain": 7.373367829128706,
+   "health system": 3.8312597543511906,
+   "independent": 3.5421080747775155,
+   "unknown": 0.7527798210672815,
+   "cbp_pharmacies": 8.240822867849731
+  },
+  {
+   "state": "Minnesota",
+   "band": "250-500",
+   "counties": 8,
+   "people": 467448.0,
+   "every_counter": 14.30486443321542,
+   "counter in a store": 5.9899710769968,
+   "drugstore chain": 5.776043538532629,
+   "health system": 0.6417826153925142,
+   "independent": 1.7114203077133714,
+   "unknown": 0.18564689458010503,
+   "cbp_pharmacies": 6.417826153925142
+  },
+  {
+   "state": "Minnesota",
+   "band": "500-1,000",
+   "counties": 11,
+   "people": 1607366.0,
+   "every_counter": 15.811535004527615,
+   "counter in a store": 5.163727489569893,
+   "drugstore chain": 6.283572005380232,
+   "health system": 2.177475447408991,
+   "independent": 1.4309124368687653,
+   "unknown": 0.7558476252997345,
+   "cbp_pharmacies": 7.838911610672366
+  },
+  {
+   "state": "Wyoming",
+   "band": "under 250",
+   "counties": 15,
+   "people": 245846.0,
+   "every_counter": 20.583376620864453,
+   "counter in a store": 6.101380539036632,
+   "drugstore chain": 2.8473109182170955,
+   "health system": 2.033793513012211,
+   "independent": 8.541932754651285,
+   "unknown": 1.0589588959472305,
+   "cbp_pharmacies": 6.101380539036632
+  },
+  {
+   "state": "Wyoming",
+   "band": "250-500",
+   "counties": 5,
+   "people": 115806.0,
+   "every_counter": 19.860801685577602,
+   "counter in a store": 7.7716180508781925,
+   "drugstore chain": 3.4540524670569743,
+   "health system": 3.4540524670569743,
+   "independent": 5.181078700585462,
+   "unknown": 0.0,
+   "cbp_pharmacies": 6.908104934113949
+  },
+  {
+   "state": "Wyoming",
+   "band": "500-1,000",
+   "counties": 2,
+   "people": 180396.0,
+   "every_counter": 14.82050898664805,
+   "counter in a store": 7.760704228475132,
+   "drugstore chain": 3.3260160979179143,
+   "health system": 1.1086720326393047,
+   "independent": 1.6630080489589572,
+   "unknown": 0.9621085786567434,
+   "cbp_pharmacies": 7.20636821215548
+  },
+  {
+   "state": "Nebraska",
+   "band": "under 250",
+   "counties": 79,
+   "people": 490639.0,
+   "every_counter": 24.119365455841066,
+   "counter in a store": 2.853421762232517,
+   "drugstore chain": 0.8152633606378621,
+   "health system": 2.4457900819135863,
+   "independent": 17.120530573395104,
+   "unknown": 0.8843596776619973,
+   "cbp_pharmacies": 4.687764323667707
+  },
+  {
+   "state": "Nebraska",
+   "band": "250-500",
+   "counties": 4,
+   "people": 96856.0,
+   "every_counter": 20.512722697382518,
+   "counter in a store": 6.194763360039647,
+   "drugstore chain": 3.0973816800198235,
+   "health system": 1.032460560006608,
+   "independent": 9.29214504005947,
+   "unknown": 0.8959720572569684,
+   "cbp_pharmacies": 11.357066160072685
+  },
+  {
+   "state": "Nebraska",
+   "band": "500-1,000",
+   "counties": 7,
+   "people": 275246.0,
+   "every_counter": 22.065935705352164,
+   "counter in a store": 5.812981841697972,
+   "drugstore chain": 6.176293206804095,
+   "health system": 1.8165568255306161,
+   "independent": 7.629538667228588,
+   "unknown": 0.6305651640908928,
+   "cbp_pharmacies": 13.442520508926561
+  },
+  {
+   "state": "Iowa",
+   "band": "under 250",
+   "counties": 77,
+   "people": 1069085.0,
+   "every_counter": 24.1908219200515,
+   "counter in a store": 7.670110421528691,
+   "drugstore chain": 4.0221310747040695,
+   "health system": 3.3673655509150344,
+   "independent": 7.670110421528691,
+   "unknown": 1.4611044513750142,
+   "cbp_pharmacies": 10.102096652745104
+  },
+  {
+   "state": "Iowa",
+   "band": "250-500",
+   "counties": 10,
+   "people": 357897.0,
+   "every_counter": 19.337076358466504,
+   "counter in a store": 6.985249946213575,
+   "drugstore chain": 6.42642995051649,
+   "health system": 1.9558699849398014,
+   "independent": 2.5146899806368874,
+   "unknown": 1.4548364961597489,
+   "cbp_pharmacies": 10.338169920396092
+  },
+  {
+   "state": "Iowa",
+   "band": "500-1,000",
+   "counties": 8,
+   "people": 912281.0,
+   "every_counter": 17.546635178244166,
+   "counter in a store": 6.028844182877863,
+   "drugstore chain": 6.905766973114644,
+   "health system": 1.4249995341347677,
+   "independent": 2.521153021930743,
+   "unknown": 0.6658714661861495,
+   "cbp_pharmacies": 10.194227436502569
+  },
+  {
+   "state": "United States",
+   "band": "under 250",
+   "counties": 2138,
+   "people": 48385656.0,
+   "every_counter": 20.517529343373734,
+   "counter in a store": 4.228525908587454,
+   "drugstore chain": 5.640101272988837,
+   "health system": 1.5459126977631554,
+   "independent": 8.459118545380473,
+   "unknown": 0.6438709186538146,
+   "cbp_pharmacies": 12.127561110259618
+  },
+  {
+   "state": "United States",
+   "band": "250-500",
+   "counties": 426,
+   "people": 33145136.0,
+   "every_counter": 18.777001795301953,
+   "counter in a store": 5.044480734669484,
+   "drugstore chain": 6.794360415356268,
+   "health system": 1.0288085708865398,
+   "independent": 5.150076922297136,
+   "unknown": 0.7592751520925264,
+   "cbp_pharmacies": 11.941420303721186
+  },
+  {
+   "state": "United States",
+   "band": "500-1,000",
+   "counties": 362,
+   "people": 60144126.0,
+   "every_counter": 18.46162583031827,
+   "counter in a store": 5.094429337953968,
+   "drugstore chain": 7.167782270208732,
+   "health system": 1.020881074903308,
+   "independent": 4.268080976020833,
+   "unknown": 0.9104521712314295,
+   "cbp_pharmacies": 11.18479965940481
+  }
+ ],
+ "hampton_roads_and_norfolk": {
+  "Hampton Roads": {
+   "people": 1782590.0,
+   "cbp_pharmacies": 10.32205947525791,
+   "2022-06": {
+    "counter in a store": 4.039066751187878,
+    "drugstore chain": 8.58301684627424,
+    "health system": 0.6170796425425925,
+    "independent": 1.7951407783057238,
+    "unknown": 1.0710067546149034,
+    "every counter": 16.10531077292534
+   },
+   "2026-11": {
+    "counter in a store": 4.319557497798147,
+    "drugstore chain": 5.553716782883332,
+    "health system": 0.8975703891528619,
+    "independent": 1.4585518823734005,
+    "unknown": 0.0,
+    "every counter": 12.229396552207742
+   }
+  },
+  "Norfolk": {
+   "people": 235037.0,
+   "cbp_pharmacies": 11.487553023566504,
+   "2022-06": {
+    "counter in a store": 2.9782544875913155,
+    "drugstore chain": 8.509298535975187,
+    "health system": 0.8509298535975187,
+    "independent": 2.552789560792556,
+    "unknown": 0.7384392208688925,
+    "every counter": 15.62971165882547
+   },
+   "2026-11": {
+    "counter in a store": 2.9782544875913155,
+    "drugstore chain": 6.80743882878015,
+    "health system": 1.7018597071950374,
+    "independent": 0.42546492679875936,
+    "unknown": 0.0,
+    "every counter": 11.913017950365262
+   }
+  }
+ },
+ "barcelona": {
+  "active_in_activity_2002000": 1070,
+  "by_name": {
+   "pharmacy": 957,
+   "other": 106,
+   "parapharmacy": 7
+  },
+  "pharmacies_in_a_market_gallery_or_mall": 4,
+  "nearest_pharmacy_m": {
+   "p25": 118.02841166446889,
+   "median": 150.6856836232258,
+   "p75": 181.69097595919965,
+   "p90": 213.48863630746322
+  },
+  "share_within_250_m_of_another": 0.9644723092998955
+ },
+ "cars": {
+  "counter in a store": {
+   "counties": {
+    "beta": 0.02302784108938738,
+    "rr_half_fewer": 0.9885521109682882,
+    "rr_ci": [
+     0.8869760417635628,
+     1.1017606227072771
+    ],
+    "income_elasticity": 0.15715347046482098,
+    "n": 3220,
+    "pearson_disp": 0.9182672744551255
+   },
+   "counties_state_fe": {
+    "beta": -0.2707191936014989,
+    "rr_half_fewer": 1.1449484301261232,
+    "rr_ci": [
+     0.9221588511787105,
+     1.421563005086014
+    ],
+    "income_elasticity": 0.2309801201487207,
+    "n": 3220,
+    "pearson_disp": 0.698476545181281
+   },
+   "zips_metro_fe": {
+    "beta": 1.0940854125470914,
+    "rr_half_fewer": 0.5786585458061569,
+    "rr_ci": [
+     0.5423868089365079,
+     0.6173559296013289
+    ],
+    "income_elasticity": -0.7704112389045212,
+    "n": 13376,
+    "pearson_disp": 0.8466851102320033
+   },
+   "count": 13753.0
+  },
+  "drugstore chain": {
+   "counties": {
+    "beta": -0.6229251418649495,
+    "rr_half_fewer": 1.3654206790446026,
+    "rr_ci": [
+     1.2443982270616414,
+     1.4982130239488616
+    ],
+    "income_elasticity": 0.2714838846703489,
+    "n": 3220,
+    "pearson_disp": 1.0767710096816936
+   },
+   "counties_state_fe": {
+    "beta": 0.0031616449289700865,
+    "rr_half_fewer": 0.9984204263771947,
+    "rr_ci": [
+     0.8475268196712993,
+     1.1761791186665105
+    ],
+    "income_elasticity": 0.07190114868314768,
+    "n": 3220,
+    "pearson_disp": 1.0772098817201787
+   },
+   "zips_metro_fe": {
+    "beta": 0.659912406385398,
+    "rr_half_fewer": 0.718955220685659,
+    "rr_ci": [
+     0.6800622383479261,
+     0.7600725054325328
+    ],
+    "income_elasticity": -0.685715950206714,
+    "n": 13376,
+    "pearson_disp": 0.8711935958213212
+   },
+   "count": 23081.0
+  },
+  "health system": {
+   "counties": {
+    "beta": 0.4981993705848442,
+    "rr_half_fewer": 0.7795022646003629,
+    "rr_ci": [
+     0.5998752592356856,
+     1.0129168875730619
+    ],
+    "income_elasticity": -0.7738237284999165,
+    "n": 3220,
+    "pearson_disp": 1.7614775934403064
+   },
+   "counties_state_fe": {
+    "beta": -0.8835907094134414,
+    "rr_half_fewer": 1.555497382641941,
+    "rr_ci": [
+     1.1964976367287075,
+     2.022212190925154
+    ],
+    "income_elasticity": -0.9041366783836458,
+    "n": 3220,
+    "pearson_disp": 1.430095356823913
+   },
+   "zips_metro_fe": {
+    "beta": -1.1898184405364778,
+    "rr_half_fewer": 1.8128663659676298,
+    "rr_ci": [
+     1.5570311812495758,
+     2.1107377298758743
+    ],
+    "income_elasticity": -0.766827083038977,
+    "n": 13376,
+    "pearson_disp": 1.0757848965016579
+   },
+   "count": 3687.0
+  },
+  "independent": {
+   "counties": {
+    "beta": -0.2465368993428061,
+    "rr_half_fewer": 1.1311880472510547,
+    "rr_ci": [
+     0.9411886501125534,
+     1.3595429546357507
+    ],
+    "income_elasticity": -1.0203890169182244,
+    "n": 3220,
+    "pearson_disp": 2.538924995258241
+   },
+   "counties_state_fe": {
+    "beta": 0.3166661480580246,
+    "rr_half_fewer": 0.8535654341384976,
+    "rr_ci": [
+     0.6512158126344834,
+     1.1187903245294482
+    ],
+    "income_elasticity": -0.7510873077858804,
+    "n": 3220,
+    "pearson_disp": 1.862823210121535
+   },
+   "zips_metro_fe": {
+    "beta": -0.14778932856244298,
+    "rr_half_fewer": 1.0766933852510838,
+    "rr_ci": [
+     1.0146307910576173,
+     1.142552203284759
+    ],
+    "income_elasticity": -0.766604962820796,
+    "n": 13376,
+    "pearson_disp": 1.3210077262574709
+   },
+   "count": 18540.0
+  },
+  "every counter": {
+   "counties": {
+    "beta": -0.4192575393586946,
+    "rr_half_fewer": 1.2332201662522353,
+    "rr_ci": [
+     1.1342075090385269,
+     1.3408763090806965
+    ],
+    "income_elasticity": -0.24936930858855533,
+    "n": 3220,
+    "pearson_disp": 1.5505004452698539
+   },
+   "counties_state_fe": {
+    "beta": -0.15116611090943466,
+    "rr_half_fewer": 1.0785128003693045,
+    "rr_ci": [
+     0.9494394381057583,
+     1.2251332879969024
+    ],
+    "income_elasticity": -0.20424667695027768,
+    "n": 3220,
+    "pearson_disp": 1.4730808287238935
+   },
+   "zips_metro_fe": {
+    "beta": 0.14851699288190745,
+    "rr_half_fewer": 0.9284316665380531,
+    "rr_ci": [
+     0.8666556721117841,
+     0.9946111093119864
+    ],
+    "income_elasticity": -0.6199108660572308,
+    "n": 13376,
+    "pearson_disp": 1.3939599065904444
+   },
+   "count": 62044.505668080674
+  },
+  "standalone (drugstore chain + independent)": {
+   "counties": {
+    "beta": -0.5493230279701842,
+    "rr_half_fewer": 1.316085123056764,
+    "rr_ci": [
+     1.1821302614575584,
+     1.4652192804841113
+    ],
+    "income_elasticity": -0.3442436790682226,
+    "n": 3220,
+    "pearson_disp": 1.776053974193985
+   },
+   "counties_state_fe": {
+    "beta": 0.004780821091685539,
+    "rr_half_fewer": 0.9976124442103133,
+    "rr_ci": [
+     0.8482415622855451,
+     1.1732867535536404
+    ],
+    "income_elasticity": -0.29402910740808813,
+    "n": 3220,
+    "pearson_disp": 1.4942649060951423
+   },
+   "zips_metro_fe": {
+    "beta": 0.18460792256341496,
+    "rr_half_fewer": 0.9118279470263334,
+    "rr_ci": [
+     0.8453381591118434,
+     0.9835474667934098
+    ],
+    "income_elasticity": -0.6619506175715498,
+    "n": 13376,
+    "pearson_disp": 1.1556763234805987
+   },
+   "count": 41621.0
+  },
+  "County Business Patterns pharmacies (446110)": {
+   "counties": {
+    "beta": -0.8107950529009127,
+    "rr_half_fewer": 1.4998986309388211,
+    "rr_ci": [
+     1.3058438264925873,
+     1.722790932155102
+    ],
+    "income_elasticity": 0.09183101536669103,
+    "n": 3220,
+    "pearson_disp": 2.536431322427949
+   },
+   "counties_state_fe": {
+    "beta": 0.08048663949278212,
+    "rr_half_fewer": 0.9605556885488755,
+    "rr_ci": [
+     0.8028441433257489,
+     1.1492482550616776
+    ],
+    "income_elasticity": -0.32112436513762055,
+    "n": 3220,
+    "pearson_disp": 1.7689612233819187
+   },
+   "count": 41321.0
+  }
+ },
+ "closures": {
+  "by_kind": {
+   "independent": {
+    "on_the_2022_list": 19056.0,
+    "gone_by_2026": 3837.0,
+    "share_gone": 0.20135390428211586
+   },
+   "drugstore chain": {
+    "on_the_2022_list": 23290.0,
+    "gone_by_2026": 4007.0,
+    "share_gone": 0.17204808930871618
+   },
+   "counter in a store": {
+    "on_the_2022_list": 13833.0,
+    "gone_by_2026": 343.0,
+    "share_gone": 0.024795778211523168
+   },
+   "unknown": {
+    "on_the_2022_list": 3595.306568603443,
+    "gone_by_2026": 3595.306568603443,
+    "share_gone": 1.0
+   },
+   "health system": {
+    "on_the_2022_list": 3761.0,
+    "gone_by_2026": 274.0,
+    "share_gone": 0.07285296463706462
+   }
+  },
+  "opened_since_2022": {
+   "health system": 1221,
+   "independent": 4009,
+   "counter in a store": 534,
+   "drugstore chain": 728
+  },
+  "by_kind_and_band": [
+   {
+    "kind": "counter in a store",
+    "band": "under 250",
+    "n": 2046.0,
+    "share_gone": 0.036656891495601175
+   },
+   {
+    "kind": "counter in a store",
+    "band": "250-500",
+    "n": 1672.0,
+    "share_gone": 0.025119617224880382
+   },
+   {
+    "kind": "counter in a store",
+    "band": "500-1,000",
+    "n": 3064.0,
+    "share_gone": 0.01860313315926893
+   },
+   {
+    "kind": "counter in a store",
+    "band": "1,000-2,000",
+    "n": 4703.0,
+    "share_gone": 0.013183074633212843
+   },
+   {
+    "kind": "counter in a store",
+    "band": "2,000-4,000",
+    "n": 1646.0,
+    "share_gone": 0.019441069258809233
+   },
+   {
+    "kind": "counter in a store",
+    "band": "4,000-8,000",
+    "n": 557.0,
+    "share_gone": 0.03411131059245961
+   },
+   {
+    "kind": "counter in a store",
+    "band": "8,000-16,000",
+    "n": 49.0,
+    "share_gone": 0.0
+   },
+   {
+    "kind": "counter in a store",
+    "band": "16,000 and up",
+    "n": 16.0,
+    "share_gone": 0.0
+   },
+   {
+    "kind": "drugstore chain",
+    "band": "under 250",
+    "n": 2729.0,
+    "share_gone": 0.15500183217295713
+   },
+   {
+    "kind": "drugstore chain",
+    "band": "250-500",
+    "n": 2252.0,
+    "share_gone": 0.15408525754884547
+   },
+   {
+    "kind": "drugstore chain",
+    "band": "500-1,000",
+    "n": 4311.0,
+    "share_gone": 0.13825098585015078
+   },
+   {
+    "kind": "drugstore chain",
+    "band": "1,000-2,000",
+    "n": 7788.0,
+    "share_gone": 0.17154596815613765
+   },
+   {
+    "kind": "drugstore chain",
+    "band": "2,000-4,000",
+    "n": 3454.0,
+    "share_gone": 0.164157498552403
+   },
+   {
+    "kind": "drugstore chain",
+    "band": "4,000-8,000",
+    "n": 1703.0,
+    "share_gone": 0.15032295948326482
+   },
+   {
+    "kind": "drugstore chain",
+    "band": "8,000-16,000",
+    "n": 344.0,
+    "share_gone": 0.36627906976744184
+   },
+   {
+    "kind": "drugstore chain",
+    "band": "16,000 and up",
+    "n": 500.0,
+    "share_gone": 0.346
+   },
+   {
+    "kind": "health system",
+    "band": "under 250",
+    "n": 748.0,
+    "share_gone": 0.08155080213903744
+   },
+   {
+    "kind": "health system",
+    "band": "250-500",
+    "n": 341.0,
+    "share_gone": 0.07331378299120235
+   },
+   {
+    "kind": "health system",
+    "band": "500-1,000",
+    "n": 614.0,
+    "share_gone": 0.07654723127035831
+   },
+   {
+    "kind": "health system",
+    "band": "1,000-2,000",
+    "n": 1067.0,
+    "share_gone": 0.053420805998125584
+   },
+   {
+    "kind": "health system",
+    "band": "2,000-4,000",
+    "n": 525.0,
+    "share_gone": 0.05142857142857143
+   },
+   {
+    "kind": "health system",
+    "band": "4,000-8,000",
+    "n": 295.0,
+    "share_gone": 0.06440677966101695
+   },
+   {
+    "kind": "health system",
+    "band": "8,000-16,000",
+    "n": 59.0,
+    "share_gone": 0.05084745762711865
+   },
+   {
+    "kind": "health system",
+    "band": "16,000 and up",
+    "n": 38.0,
+    "share_gone": 0.10526315789473684
+   },
+   {
+    "kind": "independent",
+    "band": "under 250",
+    "n": 4093.0,
+    "share_gone": 0.14781333984852188
+   },
+   {
+    "kind": "independent",
+    "band": "250-500",
+    "n": 1707.0,
+    "share_gone": 0.17809021675454012
+   },
+   {
+    "kind": "independent",
+    "band": "500-1,000",
+    "n": 2567.0,
+    "share_gone": 0.1756914686404363
+   },
+   {
+    "kind": "independent",
+    "band": "1,000-2,000",
+    "n": 3728.0,
+    "share_gone": 0.20547210300429183
+   },
+   {
+    "kind": "independent",
+    "band": "2,000-4,000",
+    "n": 2440.0,
+    "share_gone": 0.22254098360655739
+   },
+   {
+    "kind": "independent",
+    "band": "4,000-8,000",
+    "n": 1714.0,
+    "share_gone": 0.17152858809801633
+   },
+   {
+    "kind": "independent",
+    "band": "8,000-16,000",
+    "n": 405.0,
+    "share_gone": 0.23950617283950618
+   },
+   {
+    "kind": "independent",
+    "band": "16,000 and up",
+    "n": 1886.0,
+    "share_gone": 0.15906680805938495
+   },
+   {
+    "kind": "unknown",
+    "band": "under 250",
+    "n": 311.5411677838738,
+    "share_gone": 1.0
+   },
+   {
+    "kind": "unknown",
+    "band": "250-500",
+    "n": 251.66278177527528,
+    "share_gone": 1.0
+   },
+   {
+    "kind": "unknown",
+    "band": "500-1,000",
+    "n": 547.5835010351626,
+    "share_gone": 1.0
+   },
+   {
+    "kind": "unknown",
+    "band": "1,000-2,000",
+    "n": 978.0136381404778,
+    "share_gone": 1.0
+   },
+   {
+    "kind": "unknown",
+    "band": "2,000-4,000",
+    "n": 459.0676260659278,
+    "share_gone": 1.0
+   },
+   {
+    "kind": "unknown",
+    "band": "4,000-8,000",
+    "n": 285.50708691057014,
+    "share_gone": 1.0
+   },
+   {
+    "kind": "unknown",
+    "band": "8,000-16,000",
+    "n": 48.596950963501335,
+    "share_gone": 1.0
+   },
+   {
+    "kind": "unknown",
+    "band": "16,000 and up",
+    "n": 101.53291540588641,
+    "share_gone": 1.0
+   }
+  ]
+ },
+ "thresholds": {
+  "county_business_patterns": 8319.983465957679,
+  "every counter, 2022-06": 5902.64834320092,
+  "standalone, 2022-06": 8319.983465957679,
+  "independent, 2022-06": 14512.013359367633,
+  "every counter, 2026-11": 6488.90178580909,
+  "standalone, 2026-11": 8723.376328534376,
+  "independent, 2026-11": 13840.93803367776
+ },
+ "curves": {
+  "county_business_patterns": [
+   12.127306962847411,
+   11.941420303721186,
+   11.18479965940481,
+   11.284603165097769,
+   11.569703328397335,
+   14.25364027154348,
+   19.583765722938804,
+   31.906402568066575
+  ],
+  "every counter, 2022-06": [
+   20.517099374236487,
+   18.777001795301956,
+   18.461625830318273,
+   17.294801217449752,
+   16.86116149508959,
+   17.660039616708023,
+   23.152739591484217,
+   31.67623919489536
+  ],
+  "standalone, 2022-06": [
+   14.098924352512787,
+   11.944437337653405,
+   11.435863246229564,
+   10.904882944471419,
+   11.658716262194204,
+   13.24937127526226,
+   19.149139068513268,
+   29.7377642685183
+  ],
+  "independent, 2022-06": [
+   8.458941274528708,
+   5.150076922297136,
+   4.268080976020833,
+   3.5301670386409736,
+   4.8264790769857235,
+   6.646011813227836,
+   10.354340884843623,
+   23.5060450169428
+  ],
+  "every counter, 2026-11": [
+   19.36719030669874,
+   17.392980144176704,
+   17.316967016819408,
+   15.850438349554352,
+   15.479904568088559,
+   16.51572859680995,
+   19.123572794723533,
+   32.85048406890584
+  ],
+  "standalone, 2026-11": [
+   13.14618261599734,
+   10.879424359580241,
+   10.667708430911441,
+   9.974994523885197,
+   10.980239900142521,
+   13.05161946518372,
+   15.927788571006364,
+   31.95625632207918
+  ],
+  "independent, 2026-11": [
+   8.072471199195977,
+   4.944918614906272,
+   4.239815539093543,
+   3.6750478210744686,
+   5.103408204353757,
+   7.19273740579792,
+   9.817449135259139,
+   27.73115066951099
+  ]
+ },
+ "curve_bands_pwd": [
+  106.61731529594506,
+  371.26666744536016,
+  745.2051886899808,
+  1470.6443778676796,
+  2643.300163318916,
+  5092.534446857386,
+  10373.311215169824,
+  25463.631690910814
+ ]
+}

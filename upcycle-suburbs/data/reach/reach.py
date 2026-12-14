@@ -1,6 +1,7 @@
 """Weakest-need reach. For every block group in a city: door-to-door minutes, on foot and by transit, to each need
 at the hour it's used, and jobs within 30/45/60 minutes at the morning peak.
-Usage: python3 -I reach.py CONFIG_JSON OUT_JSON [NPROC]   (FREQ=900 in the environment: every route every 15 minutes)
+Usage: python3 -I reach.py CONFIG_JSON OUT_JSON [NPROC]   (FREQ=900 in the environment: every route every 15 minutes;
+FREQ_ROUTES=001,002 with it: only those route_ids get the frequency, the rest keep today's timetable)
 A config may name its own "origins" ([{id, lat, lon, pop}]) and "jobs" ([[lat, lon, n]]) instead of the census's.
 Router rules as transit/access.py: walk 1.34 m/s, x1.3 detour, 800 m to a stop, 400 m transfers, 60 s change,
 3 transfers. Each window has three departures 20 minutes apart; a trip's time is the median of the three."""
@@ -13,6 +14,8 @@ WIN={'am':('weekday',[hm(7,30),hm(7,50),hm(8,10)]),'mid':('weekday',[hm(12,0),hm
      'eve':('weekday',[hm(17,30),hm(17,50),hm(18,10)]),'sat':('saturday',[hm(11,0),hm(11,20),hm(11,40)]),
      'sun':('sunday',[hm(9,0),hm(9,20),hm(9,40)])}
 NEED_WIN={'grocery':'eve','childcare':'am','pharmacy':'mid','clinic':'mid','travel':'mid','library':'sat','worship':'sun','school':'am'}
+NEED_WIN.update(CFG.get('extra_needs',{}))            # e.g. {"beach":"sat","wild":"sat"} with "extra_dest" files
+ONLY=set(CFG.get('only_windows') or WIN)              # run only these windows (a Saturday-only pass)
 def dist(a,b): return math.hypot((a[0]-b[0])*111195,(a[1]-b[1])*111195*math.cos(math.radians((a[0]+b[0])/2)))
 def hms(t): h,m,s=map(int,t.split(':')); return h*3600+m*60+s
 # ---- network per day type
@@ -35,7 +38,7 @@ for name,(cal,cd,trips,d) in raw.items():
 SERV={}
 for day,ds in CFG['dates'].items():
     D=datetime.date.fromisoformat(ds); ymd=D.strftime('%Y%m%d'); wd=D.strftime('%A').lower()
-    pat={}; ntrips=collections.Counter()
+    pat={}; ntrips=collections.Counter(); rid={}
     for name,(cal,cd,trips,d) in raw.items():
         act=set(r['service_id'] for r in cal if r[wd]=='1' and r['start_date']<=ymd<=r['end_date'])
         for r in cd:
@@ -43,12 +46,13 @@ for day,ds in CFG['dates'].items():
         for t in trips:
             if t['service_id'] in act and t['trip_id'] in st_cache[name]:
                 rows=sorted(st_cache[name][t['trip_id']]); key=tuple(x[1] for x in rows); ntrips[name]+=1
-                pat.setdefault(key,[]).append(([x[2] for x in rows],[x[3] for x in rows]))
+                pat.setdefault(key,[]).append(([x[2] for x in rows],[x[3] for x in rows])); rid.setdefault(key,set()).add(t.get('route_id'))
     P=[]
     FREQ=int(os.environ.get('FREQ') or 0)   # scenario: every pattern runs at least this often (seconds) across its own span
+    FR=set(x for x in (os.environ.get('FREQ_ROUTES') or '').split(',') if x)   # ...on these routes only (empty: all)
     for key,ts in pat.items():
         ts.sort(key=lambda t:t[1][0])
-        if FREQ and len(key)>1:
+        if FREQ and len(key)>1 and (not FR or rid[key]&FR):
             mid=sorted(ts,key=lambda t:t[0][-1]-t[1][0])[len(ts)//2]; d0=mid[1][0]
             ar=[x-d0 for x in mid[0]]; dr=[x-d0 for x in mid[1]]
             first,last=ts[0][1][0],ts[-1][1][0]; have=[t[1][0] for t in ts]
@@ -91,6 +95,11 @@ JB=[(BGALL[k][0],BGALL[k][1],n) for k,n in jobs.items() if k in BGALL and dist(c
 if 'jobs' in CFG: JB=[tuple(x) for x in json.load(open(CFG['jobs']))]   # [lat, lon, jobs]: a layout's own
 # ---- destinations
 DEST=json.load(open(CFG['dest']))
+PLACE={}
+for k,f in CFG.get('extra_dest',{}).items():          # places given as boundary points: a trip ends at the nearest edge
+    pls=json.load(open(f))[k]
+    DEST[k]=[{'lat':a,'lon':b} for pl in pls for a,b in pl['pts']]
+    PLACE[k]=[i for i,pl in enumerate(pls) for _ in pl['pts']]   # which place each point belongs to
 # travel: airports with airline service only (OSM tags military fields with IATA codes too), Amtrak, intercity bus
 AIRLINE={'ORF','PHF','RIC','BWI','DCA','IAD','PHL'}
 DEST['travel']=[p for p in DEST['travel'] if p['t'].get('aeroway')!='aerodrome' or p['t'].get('iata') in AIRLINE]
@@ -143,6 +152,7 @@ def med(xs): xs=sorted(xs); return xs[len(xs)//2]
 def run(oi):
     o=ORIG[oi]; orig=(o['lat'],o['lon']); res={}
     for w,(day,t0s) in WIN.items():
+        if w not in ONLY: continue
         kinds=[k for k,v in NEED_WIN.items() if v==w and k in DP]+(['jobs'] if w=='am' else [])
         per={k:[] for k in kinds}
         for t0 in t0s:
@@ -154,6 +164,14 @@ def run(oi):
                 for c in (30,45,60): res[f'j{c}']=sum(n for n,x in zip(JN,m) if x<=c)
             else:
                 res[k]=round(med([min(r) if r else 1e9 for r in per[k]])/60,1)
+                if k in PLACE:                        # minutes to each place within the hour: {place index: minutes}
+                    pl={}
+                    for r in per[k]:
+                        m={}
+                        for i,x in zip(PLACE[k],r):
+                            if x<m.get(i,1e9): m[i]=x
+                        for i,x in m.items(): pl.setdefault(i,[]).append(x)
+                    res[k+'_pl']={i:round(med(v)/60,1) for i,v in pl.items() if med(v)<=3600}
     res['park']=round(min((dist(orig,p) for p in PARK),default=1e9)*CIRC/WALK/60,1)
     res['stop_m']=round(min((dist(orig,stops[s]) for s,_ in near(orig,3000)),default=9999))
     return oi,res

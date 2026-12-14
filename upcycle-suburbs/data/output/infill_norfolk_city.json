@@ -1,0 +1,409 @@
+{
+ "what": "Norfolk alone: what stands on the blocks the infill path's residents leave.",
+ "rules": {
+  "fire_reach_km_straight_line": 1.8569353846153847,
+  "school_walk_km_straight_line": 1.2379569230769232,
+  "arterial_buffer_m": 20.0,
+  "lanes_on_a_local_street": 2,
+  "street_class_by_VDOT_field": {
+   "1": "freeway",
+   "2": "freeway",
+   "3": "arterial or collector",
+   "4": "arterial or collector",
+   "5": "arterial or collector",
+   "6": "local",
+   "7": "private, unbuilt, base or alley",
+   "8": "private, unbuilt, base or alley",
+   "9": "private, unbuilt, base or alley",
+   "10": "private, unbuilt, base or alley"
+  }
+ },
+ "norfolk": {
+  "squares": 31843,
+  "residents_off_the_base": 223560.1593774942,
+  "on_the_base": 17392.12229267382,
+  "jobs": 132482.0,
+  "street_miles": {
+   "local": 565.8797119130752,
+   "arterial or collector": 257.09922903451866,
+   "private, unbuilt, base or alley": 158.2497253654166,
+   "freeway": 109.90468270736913
+  },
+  "local_lane_miles": 1131.7594238261504,
+  "city_gravity_sewer_feet": 4032148.899615515,
+  "surfaces_acres": {
+   "sidewalk": 947.6182497538956,
+   "driveway": 914.2281350831449,
+   "parking lot": 3810.3402716855426,
+   "local street": 2117.569566482873,
+   "arterial": 1570.9353968702835,
+   "roof of a home": 2688.6424583225657,
+   "other roof": 2005.9149998669347
+  },
+  "home_parcels": 55352.0,
+  "home_value": 23436221100.0,
+  "home_taxable": 23145065800.0,
+  "all_taxable": 28911969400.0,
+  "fire_stations": 23,
+  "police_stations": 15,
+  "schools": 91
+ },
+ "todays_buses": {
+  "in play": {
+   "squares": 5414,
+   "acres": 13378.28535263233,
+   "residents_today_off_the_base": 104822.65312512762,
+   "residents_after": 222070.20756157284,
+   "on_the_base": 141.4876012802124,
+   "jobs": 95545.0,
+   "street_miles": {
+    "local": 252.39147767119465,
+    "arterial or collector": 132.87685647064063,
+    "private, unbuilt, base or alley": 34.100672163940345,
+    "freeway": 46.62159218090023
+   },
+   "local_lane_miles": 504.7829553423893,
+   "city_gravity_sewer_feet": 1858910.630374318,
+   "surfaces_acres": {
+    "sidewalk": 465.53418341506614,
+    "driveway": 310.60528686969013,
+    "parking lot": 1567.2597043209594,
+    "local street": 808.2817027790978,
+    "arterial": 800.3928634757585,
+    "roof of a home": 1059.3654808878846,
+    "other roof": 946.0367753125058
+   },
+   "home_parcels": 22494.0,
+   "home_value": 10045927500.0,
+   "home_land_value": 2206869200.0,
+   "home_taxable": 9849742500.0,
+   "home_living_sf": 41773462.0,
+   "other_parcels": 7073.0,
+   "other_value": 8652827100.0,
+   "other_taxable": 3951491000.0
+  },
+  "left": {
+   "squares": 7700,
+   "acres": 19027.11437297173,
+   "residents_today_off_the_base": 118734.66947607877,
+   "residents_after": 1.1175870895385742e-07,
+   "on_the_base": 4996.808484835725,
+   "jobs": 24472.0,
+   "street_miles": {
+    "local": 309.3257760737493,
+    "arterial or collector": 115.9288393536782,
+    "private, unbuilt, base or alley": 49.90404268506242,
+    "freeway": 49.26210567689458
+   },
+   "local_lane_miles": 618.6515521474986,
+   "city_gravity_sewer_feet": 2129500.7522909595,
+   "surfaces_acres": {
+    "sidewalk": 389.4380811922526,
+    "driveway": 583.5022925274909,
+    "parking lot": 1018.3830533715551,
+    "local street": 1044.8356844576151,
+    "arterial": 681.0965629379479,
+    "roof of a home": 1629.264622165608,
+    "other roof": 493.59917711519944
+   },
+   "home_parcels": 32858.0,
+   "home_value": 13390293600.0,
+   "home_land_value": 4035670700.0,
+   "home_taxable": 13295323300.0,
+   "home_living_sf": 59598363.0,
+   "other_parcels": 4333.0,
+   "other_value": 3195531700.0,
+   "other_taxable": 1242298700.0
+  },
+  "left, fewer than ten jobs on the block": {
+   "squares": 4759,
+   "acres": 11759.745104022399,
+   "residents_today_off_the_base": 61940.285841100034,
+   "residents_after": 1.1175870895385742e-07,
+   "on_the_base": 2677.297313794028,
+   "jobs": 450.0,
+   "street_miles": {
+    "local": 167.6818072431314,
+    "arterial or collector": 48.3250592274781,
+    "private, unbuilt, base or alley": 29.758062497039177,
+    "freeway": 30.031639066987516
+   },
+   "local_lane_miles": 335.3636144862628,
+   "city_gravity_sewer_feet": 1111407.3499245076,
+   "surfaces_acres": {
+    "sidewalk": 199.40786520946574,
+    "driveway": 331.21387568405174,
+    "parking lot": 426.0776316292965,
+    "local street": 586.4304912978768,
+    "arterial": 316.4184409687052,
+    "roof of a home": 894.8241850034358,
+    "other roof": 199.39550994039237
+   },
+   "home_parcels": 18142.0,
+   "home_value": 7128202100.0,
+   "home_land_value": 2218795300.0,
+   "home_taxable": 7065856000.0,
+   "home_living_sf": 32670215.0,
+   "other_parcels": 1640.0,
+   "other_value": 1112720000.0,
+   "other_taxable": 356784500.0
+  },
+  "other": {
+   "squares": 18729,
+   "acres": 46280.366894985396,
+   "residents_today_off_the_base": 2.836776287826069,
+   "residents_after": 2.836776287826069,
+   "on_the_base": 12253.826206557882,
+   "jobs": 12465.0,
+   "street_miles": {
+    "local": 4.1624581681312725,
+    "arterial or collector": 8.293533210199884,
+    "private, unbuilt, base or alley": 74.24501051641383,
+    "freeway": 14.02098484957432
+   },
+   "local_lane_miles": 8.324916336262545,
+   "city_gravity_sewer_feet": 43737.51695023787,
+   "surfaces_acres": {
+    "sidewalk": 92.64598514657696,
+    "driveway": 20.120555685963936,
+    "parking lot": 1224.6975139930282,
+    "local street": 264.4521792461603,
+    "arterial": 89.44597045657717,
+    "roof of a home": 0.012355269073358266,
+    "other roof": 566.2790474392294
+   },
+   "home_parcels": 0.0,
+   "home_value": 0.0,
+   "home_land_value": 0.0,
+   "home_taxable": 0.0,
+   "home_living_sf": 0.0,
+   "other_parcels": 193.0,
+   "other_value": 2492523100.0,
+   "other_taxable": 573113900.0
+  },
+  "stations": {
+   "where_they_stand": {
+    "fire_station": {
+     "in play": 9,
+     "left": 8,
+     "other": 6
+    },
+    "police": {
+     "in play": 7,
+     "left": 6,
+     "other": 2
+    },
+    "school": {
+     "in play": 43,
+     "left": 46,
+     "other": 2
+    }
+   },
+   "residents_within_reach_of_a_fire_station": {
+    "today": 0.8764601559257342,
+    "after": 0.9048692133538279,
+    "after_without_the_stations_on_blocks_left": 0.851767988164431
+   },
+   "fewest_stations_for_99_in_100": {
+    "today": 21,
+    "after": 12
+   },
+   "fewest_stations_for_the_reach_todays_stations_give": {
+    "today": 13,
+    "after": 7
+   },
+   "lived_in_squares": {
+    "today": 11666,
+    "after": 5766
+   },
+   "residents_within_a_miles_walk_of_a_school": {
+    "today": 0.9132312914237234,
+    "after": 0.9579337892050926
+   }
+  },
+  "the_sea": {
+   "residents_below_the_2100_line_today": 28025.885008088408,
+   "of_them_leaving": 16842.802734375,
+   "after": 11183.081859992835
+  }
+ },
+ "every_15_minutes": {
+  "in play": {
+   "squares": 8036,
+   "acres": 19857.388454701406,
+   "residents_today_off_the_base": 158236.42776776722,
+   "residents_after": 223557.32264679542,
+   "on_the_base": 1111.199459657073,
+   "jobs": 112210.0,
+   "street_miles": {
+    "local": 386.05395675216823,
+    "arterial or collector": 191.59803616200136,
+    "private, unbuilt, base or alley": 50.73959947027339,
+    "freeway": 59.15696911860175
+   },
+   "local_lane_miles": 772.1079135043365,
+   "city_gravity_sewer_feet": 2804797.9991539624,
+   "surfaces_acres": {
+    "sidewalk": 645.3218813360389,
+    "driveway": 537.0650137152738,
+    "parking lot": 2062.434178243012,
+    "local street": 1233.0990969629117,
+    "arterial": 1095.5602416382876,
+    "roof of a home": 1696.724391306144,
+    "other roof": 1241.451258856502
+   },
+   "home_parcels": 36224.0,
+   "home_value": 15044812000.0,
+   "home_land_value": 3730692200.0,
+   "home_taxable": 14802464500.0,
+   "home_living_sf": 65595319.0,
+   "other_parcels": 9317.0,
+   "other_value": 10708603700.0,
+   "other_taxable": 4764482500.0
+  },
+  "left": {
+   "squares": 5174,
+   "acres": 12785.232437111134,
+   "residents_today_off_the_base": 65320.89483343919,
+   "residents_after": -8.940696716308594e-08,
+   "on_the_base": 4719.3610216362285,
+   "jobs": 11179.0,
+   "street_miles": {
+    "local": 176.55940193188877,
+    "arterial or collector": 58.045745612383556,
+    "private, unbuilt, base or alley": 35.201917441083644,
+    "freeway": 39.658817762046475
+   },
+   "local_lane_miles": 353.11880386377754,
+   "city_gravity_sewer_feet": 1191629.6773772328,
+   "surfaces_acres": {
+    "sidewalk": 214.17858938666555,
+    "driveway": 358.6425730269071,
+    "parking lot": 571.2458656067195,
+    "local street": 629.0747025045728,
+    "arterial": 400.9717248722325,
+    "roof of a home": 991.9057117473484,
+    "other roof": 235.05899412064102
+   },
+   "home_parcels": 19128.0,
+   "home_value": 8391409100.0,
+   "home_land_value": 2511847700.0,
+   "home_taxable": 8342601300.0,
+   "home_living_sf": 35776506.0,
+   "other_parcels": 2117.0,
+   "other_value": 1310655900.0,
+   "other_taxable": 583319100.0
+  },
+  "left, fewer than ten jobs on the block": {
+   "squares": 3461,
+   "acres": 8552.317252578592,
+   "residents_today_off_the_base": 35686.14953065808,
+   "residents_after": -8.940696716308594e-08,
+   "on_the_base": 2605.692908390891,
+   "jobs": 280.0,
+   "street_miles": {
+    "local": 100.32844423685802,
+    "arterial or collector": 26.330550699670923,
+    "private, unbuilt, base or alley": 22.299442923919692,
+    "freeway": 23.317657718199943
+   },
+   "local_lane_miles": 200.65688847371604,
+   "city_gravity_sewer_feet": 646800.6475748487,
+   "surfaces_acres": {
+    "sidewalk": 114.28623892856396,
+    "driveway": 214.21565519388562,
+    "parking lot": 271.05607056587036,
+    "local street": 370.9237104858252,
+    "arterial": 197.62870646290216,
+    "roof of a home": 581.4451402267767,
+    "other roof": 90.40968144429911
+   },
+   "home_parcels": 10996.0,
+   "home_value": 4690645300.0,
+   "home_land_value": 1452642800.0,
+   "home_taxable": 4672303700.0,
+   "home_living_sf": 20509900.0,
+   "other_parcels": 823.0,
+   "other_value": 512277000.0,
+   "other_taxable": 166557200.0
+  },
+  "other": {
+   "squares": 18633,
+   "acres": 46043.145728776915,
+   "residents_today_off_the_base": 2.836776287826069,
+   "residents_after": 2.836776287826069,
+   "on_the_base": 11561.561811380518,
+   "jobs": 9093.0,
+   "street_miles": {
+    "local": 3.2663532290182338,
+    "arterial or collector": 7.455447260133762,
+    "private, unbuilt, base or alley": 72.30820845405955,
+    "freeway": 11.088895826720904
+   },
+   "local_lane_miles": 6.5327064580364675,
+   "city_gravity_sewer_feet": 35721.223084319994,
+   "surfaces_acres": {
+    "sidewalk": 88.11777903119116,
+    "driveway": 18.52054834096404,
+    "parking lot": 1176.6602278358112,
+    "local street": 255.39576701538874,
+    "arterial": 74.40343035976348,
+    "roof of a home": 0.012355269073358266,
+    "other roof": 529.4047468897917
+   },
+   "home_parcels": 0.0,
+   "home_value": 0.0,
+   "home_land_value": 0.0,
+   "home_taxable": 0.0,
+   "home_living_sf": 0.0,
+   "other_parcels": 165.0,
+   "other_value": 2321622300.0,
+   "other_taxable": 419102000.0
+  },
+  "stations": {
+   "where_they_stand": {
+    "fire_station": {
+     "in play": 11,
+     "left": 6,
+     "other": 6
+    },
+    "police": {
+     "in play": 10,
+     "left": 4,
+     "other": 1
+    },
+    "school": {
+     "in play": 67,
+     "left": 23,
+     "other": 1
+    }
+   },
+   "residents_within_reach_of_a_fire_station": {
+    "today": 0.8764601559257342,
+    "after": 0.8964890772224924,
+    "after_without_the_stations_on_blocks_left": 0.830888106658484
+   },
+   "fewest_stations_for_99_in_100": {
+    "today": 21,
+    "after": 16
+   },
+   "fewest_stations_for_the_reach_todays_stations_give": {
+    "today": 13,
+    "after": 9
+   },
+   "lived_in_squares": {
+    "today": 11666,
+    "after": 7933
+   },
+   "residents_within_a_miles_walk_of_a_school": {
+    "today": 0.9132312914237234,
+    "after": 0.9600892817974374
+   }
+  },
+  "the_sea": {
+   "residents_below_the_2100_line_today": 28025.885008088408,
+   "of_them_leaving": 12678.7666015625,
+   "after": 15347.117958229752
+  }
+ }
+}

@@ -16,6 +16,9 @@ frame). The expected number of a kind within the walk is then E = n(PWD) * W / 1
 people, which they don't quite (they gather on main streets), so the check against what OpenStreetMap shows in
 Hampton Roads today is reported beside it.
 
+Pharmacies are the one kind not read from County Business Patterns: their curve counts every pharmacy counter,
+including those inside supermarkets and big stores (density_pharmacies.py).
+
 The threshold of a kind is the walk density at which E reaches 1. Listing kinds by threshold is the selection
 ladder: the order in which a place picks them up as it gets denser.
 
@@ -73,6 +76,14 @@ def main():
     C = M["county_curves"]
     xs = np.array([b["pwd"] for b in C["bands"]])
     kinds = [k for k in C["kinds"] if k["kind"] != "All establishments"]
+    # Pharmacies on every counter (density_pharmacies.py), not only stores whose main business is pharmacy: County
+    # Business Patterns counts a counter inside a supermarket or a Walmart as the store. Jason (12-12), on making it
+    # the model's threshold: "Yes, let's rerun the model. This could be MUCH BETTER than we thought :)"
+    ph = os.path.join(DATA, "output", "density_pharmacies.json")
+    if os.path.exists(ph):
+        every = json.load(open(ph))["curves"]["every counter, 2022-06"]
+        kinds = [dict(k, per_100k=every, source="every pharmacy counter on Medicare's network lists, June 2022")
+                 if k["kind"] == "Pharmacy" else k for k in kinds]
     n_of = {k["kind"]: curve(xs, np.array(k["per_100k"])) for k in kinds}
 
     U = json.load(open(os.path.join(DATA, "..", "unsprawl-hr", "unsprawl.json")))
@@ -80,6 +91,10 @@ def main():
     pops = {k: unpack(U[g]["pop"], np.uint16, shape).astype(float) / U["pop_scale"]
             for k, g in (("today", "today"), ("unsprawled", "after"), ("ten", "ten"))}
     pops["barcelona"] = np.load(os.path.join(DATA, "raw", "twin", "grid_bcn.npz"))["pop"]
+    five = os.path.join(DATA, "output", "unsprawl_five.json")           # five floors, a fifth of it park (unsprawl.py rules 8-10)
+    if os.path.exists(five):
+        F = json.load(open(five))
+        pops["five"] = unpack(F["five"]["pop"], np.uint16, shape).astype(float) / F["pop_scale"]
 
     # calibrate walk density to the tract PWD scale on Hampton Roads today
     tract_pwd, tract_people = frame_tract_pwd()

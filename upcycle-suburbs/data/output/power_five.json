@@ -1,0 +1,534 @@
+{
+ "cities": [
+  "Newport News",
+  "Hampton",
+  "Suffolk",
+  "Portsmouth",
+  "Norfolk",
+  "Chesapeake",
+  "Virginia Beach",
+  "Elsewhere"
+ ],
+ "layouts": {
+  "region": {
+   "by_city": {
+    "Newport News": {
+     "residents_today": 45622,
+     "residents_after": 9617,
+     "change": -36004,
+     "change_share": -0.789,
+     "on_bases": 0,
+     "jobs_today": 33748,
+     "jobs_after": 34521,
+     "built_km2_today": 19.3,
+     "city_km2_after": 0.33,
+     "orchard_km2": 18.0,
+     "marsh_km2": 1.1,
+     "share_of_residents_today": 0.041,
+     "share_of_residents_after": 0.009
+    },
+    "Hampton": {
+     "residents_today": 117812,
+     "residents_after": 80855,
+     "change": -36956,
+     "change_share": -0.314,
+     "on_bases": 61,
+     "jobs_today": 40542,
+     "jobs_after": 39769,
+     "built_km2_today": 63.8,
+     "city_km2_after": 2.83,
+     "orchard_km2": 50.6,
+     "marsh_km2": 10.6,
+     "share_of_residents_today": 0.106,
+     "share_of_residents_after": 0.073
+    },
+    "Suffolk": {
+     "residents_today": 19347,
+     "residents_after": 0,
+     "change": -19347,
+     "change_share": -1.0,
+     "on_bases": 124,
+     "jobs_today": 9659,
+     "jobs_after": 4351,
+     "built_km2_today": 12.4,
+     "city_km2_after": 0.0,
+     "orchard_km2": 12.0,
+     "marsh_km2": 0.5,
+     "share_of_residents_today": 0.017,
+     "share_of_residents_after": 0.0
+    },
+    "Portsmouth": {
+     "residents_today": 97590,
+     "residents_after": 37044,
+     "change": -60546,
+     "change_share": -0.62,
+     "on_bases": 1709,
+     "jobs_today": 32243,
+     "jobs_after": 44934,
+     "built_km2_today": 52.8,
+     "city_km2_after": 1.3,
+     "orchard_km2": 46.9,
+     "marsh_km2": 5.4,
+     "share_of_residents_today": 0.088,
+     "share_of_residents_after": 0.033
+    },
+    "Norfolk": {
+     "residents_today": 223560,
+     "residents_after": 289580,
+     "change": 66020,
+     "change_share": 0.295,
+     "on_bases": 17392,
+     "jobs_today": 132482,
+     "jobs_after": 134445,
+     "built_km2_today": 87.8,
+     "city_km2_after": 10.36,
+     "orchard_km2": 63.9,
+     "marsh_km2": 15.1,
+     "share_of_residents_today": 0.201,
+     "share_of_residents_after": 0.261
+    },
+    "Chesapeake": {
+     "residents_today": 166591,
+     "residents_after": 89048,
+     "change": -77543,
+     "change_share": -0.465,
+     "on_bases": 35,
+     "jobs_today": 83612,
+     "jobs_after": 78471,
+     "built_km2_today": 95.3,
+     "city_km2_after": 3.13,
+     "orchard_km2": 83.5,
+     "marsh_km2": 9.2,
+     "share_of_residents_today": 0.15,
+     "share_of_residents_after": 0.08
+    },
+    "Virginia Beach": {
+     "residents_today": 440796,
+     "residents_after": 605172,
+     "change": 164377,
+     "change_share": 0.373,
+     "on_bases": 8178,
+     "jobs_today": 176147,
+     "jobs_after": 171942,
+     "built_km2_today": 218.6,
+     "city_km2_after": 21.05,
+     "orchard_km2": 173.6,
+     "marsh_km2": 25.7,
+     "share_of_residents_today": 0.397,
+     "share_of_residents_after": 0.545
+    },
+    "Elsewhere": {
+     "residents_today": 0,
+     "residents_after": 0,
+     "change": 0,
+     "change_share": null,
+     "on_bases": 0,
+     "jobs_today": 0,
+     "jobs_after": 0,
+     "built_km2_today": 0.0,
+     "city_km2_after": 0.0,
+     "orchard_km2": 0.0,
+     "marsh_km2": 0.0,
+     "share_of_residents_today": 0.0,
+     "share_of_residents_after": 0.0
+    }
+   },
+   "whole": {
+    "kinds_within_a_walk": {
+     "edge": 27.0,
+     "quarter": 35.0,
+     "median": 39.0
+    },
+    "country_within_half_a_mile": 1.0,
+    "simple_test_every_route_frequent": 0.677,
+    "simple_test_todays_buses": 0.183,
+    "jobs_within_3_km": 31888,
+    "pieces": 80,
+    "pieces_of_100_squares_or_more": 13,
+    "largest_piece_squares": 802,
+    "residents_already_on_city_ground": 0.084,
+    "must_leave_their_city_at_least": 230397,
+    "homes_within_150_m_of_a_park": 0.494
+   },
+   "finger_rounds": 49,
+   "jobs_moved": 194553,
+   "given_back_km2": 516.0,
+   "moves": {
+    "movers": 1019398,
+    "stayers": 91796,
+    "median_km": 4.6,
+    "p90_km": 13.2,
+    "km_moved": 6611090,
+    "cross_harbour": 72963,
+    "same_city": 692814,
+    "bands_km": [
+     {
+      "lo": 0,
+      "hi": 1,
+      "people": 124063
+     },
+     {
+      "lo": 1,
+      "hi": 3,
+      "people": 244037
+     },
+     {
+      "lo": 3,
+      "hi": 10,
+      "people": 440171
+     },
+     {
+      "lo": 10,
+      "hi": 99,
+      "people": 211127
+     }
+    ],
+    "cross_a_city_line": 326584
+   }
+  },
+  "home": {
+   "by_city": {
+    "Newport News": {
+     "residents_today": 45622,
+     "residents_after": 46305,
+     "change": 683,
+     "change_share": 0.015,
+     "on_bases": 0,
+     "jobs_today": 33748,
+     "jobs_after": 34486,
+     "built_km2_today": 19.3,
+     "city_km2_after": 1.6,
+     "orchard_km2": 16.7,
+     "marsh_km2": 1.1,
+     "share_of_residents_today": 0.041,
+     "share_of_residents_after": 0.042
+    },
+    "Hampton": {
+     "residents_today": 117812,
+     "residents_after": 118255,
+     "change": 444,
+     "change_share": 0.004,
+     "on_bases": 61,
+     "jobs_today": 40542,
+     "jobs_after": 39903,
+     "built_km2_today": 63.8,
+     "city_km2_after": 4.13,
+     "orchard_km2": 49.3,
+     "marsh_km2": 10.6,
+     "share_of_residents_today": 0.106,
+     "share_of_residents_after": 0.106
+    },
+    "Suffolk": {
+     "residents_today": 19347,
+     "residents_after": 17810,
+     "change": -1537,
+     "change_share": -0.079,
+     "on_bases": 124,
+     "jobs_today": 9659,
+     "jobs_after": 10296,
+     "built_km2_today": 12.4,
+     "city_km2_after": 0.68,
+     "orchard_km2": 11.3,
+     "marsh_km2": 0.5,
+     "share_of_residents_today": 0.017,
+     "share_of_residents_after": 0.016
+    },
+    "Portsmouth": {
+     "residents_today": 97590,
+     "residents_after": 101121,
+     "change": 3531,
+     "change_share": 0.036,
+     "on_bases": 1709,
+     "jobs_today": 32243,
+     "jobs_after": 33524,
+     "built_km2_today": 52.8,
+     "city_km2_after": 3.42,
+     "orchard_km2": 44.8,
+     "marsh_km2": 5.4,
+     "share_of_residents_today": 0.088,
+     "share_of_residents_after": 0.091
+    },
+    "Norfolk": {
+     "residents_today": 223560,
+     "residents_after": 218215,
+     "change": -5345,
+     "change_share": -0.024,
+     "on_bases": 17392,
+     "jobs_today": 132482,
+     "jobs_after": 131852,
+     "built_km2_today": 87.8,
+     "city_km2_after": 7.85,
+     "orchard_km2": 66.4,
+     "marsh_km2": 15.1,
+     "share_of_residents_today": 0.201,
+     "share_of_residents_after": 0.196
+    },
+    "Chesapeake": {
+     "residents_today": 166591,
+     "residents_after": 164242,
+     "change": -2349,
+     "change_share": -0.014,
+     "on_bases": 35,
+     "jobs_today": 83612,
+     "jobs_after": 90248,
+     "built_km2_today": 95.3,
+     "city_km2_after": 5.85,
+     "orchard_km2": 80.7,
+     "marsh_km2": 9.2,
+     "share_of_residents_today": 0.15,
+     "share_of_residents_after": 0.148
+    },
+    "Virginia Beach": {
+     "residents_today": 440796,
+     "residents_after": 445369,
+     "change": 4573,
+     "change_share": 0.01,
+     "on_bases": 8178,
+     "jobs_today": 176147,
+     "jobs_after": 168124,
+     "built_km2_today": 218.6,
+     "city_km2_after": 15.47,
+     "orchard_km2": 179.2,
+     "marsh_km2": 25.7,
+     "share_of_residents_today": 0.397,
+     "share_of_residents_after": 0.401
+    },
+    "Elsewhere": {
+     "residents_today": 0,
+     "residents_after": 0,
+     "change": 0,
+     "change_share": null,
+     "on_bases": 0,
+     "jobs_today": 0,
+     "jobs_after": 0,
+     "built_km2_today": 0.0,
+     "city_km2_after": 0.0,
+     "orchard_km2": 0.0,
+     "marsh_km2": 0.0,
+     "share_of_residents_today": 0.0,
+     "share_of_residents_after": 0.0
+    }
+   },
+   "whole": {
+    "kinds_within_a_walk": {
+     "edge": 25.0,
+     "quarter": 32.0,
+     "median": 37.0
+    },
+    "country_within_half_a_mile": 1.0,
+    "simple_test_every_route_frequent": 0.692,
+    "simple_test_todays_buses": 0.167,
+    "jobs_within_3_km": 31407,
+    "pieces": 95,
+    "pieces_of_100_squares_or_more": 14,
+    "largest_piece_squares": 536,
+    "residents_already_on_city_ground": 0.083,
+    "must_leave_their_city_at_least": 9231,
+    "homes_within_150_m_of_a_park": 0.506
+   },
+   "finger_rounds": 53,
+   "jobs_moved": 205670,
+   "given_back_km2": 516.0,
+   "ran_out_of_ground_squares": {},
+   "moves": {
+    "movers": 1020188,
+    "stayers": 91007,
+    "median_km": 2.8,
+    "p90_km": 7.9,
+    "km_moved": 3627933,
+    "cross_harbour": 1114,
+    "same_city": 863462,
+    "bands_km": [
+     {
+      "lo": 0,
+      "hi": 1,
+      "people": 190397
+     },
+     {
+      "lo": 1,
+      "hi": 3,
+      "people": 347079
+     },
+     {
+      "lo": 3,
+      "hi": 10,
+      "people": 458320
+     },
+     {
+      "lo": 10,
+      "hi": 99,
+      "people": 24392
+     }
+    ],
+    "cross_a_city_line": 156726
+   }
+  }
+ },
+ "dry_built_ground": {
+  "Newport News": {
+   "built_km2": 19.3,
+   "dry_built_km2": 18.3,
+   "city_km2_its_own_people_need": 1.6
+  },
+  "Hampton": {
+   "built_km2": 63.8,
+   "dry_built_km2": 53.4,
+   "city_km2_its_own_people_need": 4.13
+  },
+  "Suffolk": {
+   "built_km2": 12.4,
+   "dry_built_km2": 11.9,
+   "city_km2_its_own_people_need": 0.68
+  },
+  "Portsmouth": {
+   "built_km2": 52.8,
+   "dry_built_km2": 48.1,
+   "city_km2_its_own_people_need": 3.42
+  },
+  "Norfolk": {
+   "built_km2": 87.8,
+   "dry_built_km2": 74.0,
+   "city_km2_its_own_people_need": 7.85
+  },
+  "Chesapeake": {
+   "built_km2": 95.3,
+   "dry_built_km2": 86.4,
+   "city_km2_its_own_people_need": 5.85
+  },
+  "Virginia Beach": {
+   "built_km2": 218.6,
+   "dry_built_km2": 193.8,
+   "city_km2_its_own_people_need": 15.47
+  },
+  "Elsewhere": {
+   "built_km2": 0.0,
+   "dry_built_km2": 0.0,
+   "city_km2_its_own_people_need": 0.0
+  }
+ },
+ "money_model_layout": {
+  "by_city": {
+   "Chesapeake": {
+    "frame_households": 60219,
+    "homes_given_back": 58768,
+    "given_back_value": 17389537695,
+    "swaps": 6663615651,
+    "new_city_land": 603690200,
+    "given_back_share": 0.976
+   },
+   "Hampton": {
+    "frame_households": 47751,
+    "homes_given_back": 44581,
+    "given_back_value": 9668598934,
+    "swaps": 3711756048,
+    "new_city_land": 417944277,
+    "given_back_share": 0.934
+   },
+   "Newport News": {
+    "frame_households": 17813,
+    "homes_given_back": 17578,
+    "given_back_value": 4283101908,
+    "swaps": 1643038225,
+    "new_city_land": 66519100,
+    "given_back_share": 0.987
+   },
+   "Norfolk": {
+    "frame_households": 94457,
+    "homes_given_back": 74652,
+    "given_back_value": 19532187400,
+    "swaps": 7489593511,
+    "new_city_land": 1071892700,
+    "given_back_share": 0.85
+   },
+   "Portsmouth": {
+    "frame_households": 39678,
+    "homes_given_back": 38055,
+    "given_back_value": 8983192161,
+    "swaps": 3446712927,
+    "new_city_land": 248752280,
+    "given_back_share": 0.959
+   },
+   "Suffolk": {
+    "frame_households": 8169,
+    "homes_given_back": 8169,
+    "given_back_value": 2563265324,
+    "swaps": 981954207,
+    "new_city_land": 69020658,
+    "given_back_share": 1.0
+   },
+   "Virginia Beach": {
+    "frame_households": 174046,
+    "homes_given_back": 147946,
+    "given_back_value": 53813324616,
+    "swaps": 20601781439,
+    "new_city_land": 1819930900,
+    "given_back_share": 0.85
+   }
+  },
+  "fund": {
+   "new_city_land": 4297750114,
+   "swaps": 44538452007,
+   "total": 48836202121,
+   "charge_a_household_a_year": 6557,
+   "households_on_trust_ground_after": 437304,
+   "share_of_what_the_market_would_take": 0.776,
+   "carried_rate": {
+    "design": "Households in proportion to the market's ground rent on the trust's residential ground in their city; commercial ground at the market's rent.",
+    "share_of_market_ground_rent": 0.9985,
+    "average_charge_a_household_a_year": 6053,
+    "share_of_what_the_market_would_take": 0.731,
+    "by_city": {
+     "Chesapeake": 6481,
+     "Hampton": 3763,
+     "Newport News": 2546,
+     "Norfolk": 4507,
+     "Portsmouth": 3844,
+     "Suffolk": 4928,
+     "Virginia Beach": 8288
+    }
+   }
+  },
+  "note": "Norfolk measured by use; Virginia Beach, Chesapeake, Newport News and Portsmouth from their own parcels (parcels_region.py); Hampton and Suffolk estimated. Present values at the public's real rate, swaps evenly over the term. The top-level charge is the flat one with households carrying the whole fund; the rate the fund carries is under 'rate'."
+ },
+ "actors_norfolk": {
+  "present_value_a_household_or_unit": {
+   "renter": {
+    "market": 0.0,
+    "buyout": -55979.84889801777,
+    "trust": 106942.77388668529
+   },
+   "owner_given_back": {
+    "market": -70831.17113218755,
+    "buyout": -55979.84889801777,
+    "trust": 33030.00348995546
+   },
+   "owner_new_city": {
+    "market": 289237.60725173913,
+    "buyout": 233257.75835372135,
+    "trust": 33030.00348995546
+   },
+   "landlord_given_back_unit": {
+    "market": -70831.17113218755,
+    "buyout": 0.0,
+    "trust": -73912.77039672983
+   },
+   "landlord_new_city_unit": {
+    "market": 289237.60725173913,
+    "buyout": 289237.60725173913,
+    "trust": -73912.77039672983
+   }
+  },
+  "entities_share_of_rental_value": {
+   "city": 0.4511730514570063,
+   "given_back": 0.1752332204226138
+  },
+  "rental_units_on_ground_given_back": {
+   "small_landlords_2_4": 0.8673000791765637,
+   "entity_apartments": 0.6745032185838231
+  },
+  "homes_on_new_city_ground": 12868,
+  "homes_given_back": 74652,
+  "to_new_city_ground_under_the_market": 8333229218,
+  "note": "unsprawl_flows.py, LAYOUT=five: Norfolk's assessor, the model's layout"
+ }
+}
