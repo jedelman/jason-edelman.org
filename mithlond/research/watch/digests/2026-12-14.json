@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-14",
+  "project": "mithlond",
+  "run": "https://claude.ai/code/session_01Sqvwr5EAUHFr45DwchaHXN",
+  "summary": "Cardinal News reports that the Data Center Coalition, an industry group, released a list of commitments its members must make, including not asking elected officials to sign nondisclosure agreements. In the same article, Megan Rhyne of the Virginia Coalition for Open Government says many data center NDAs would bar revealing water use, site plans, setbacks and power lines. Nothing new in scope turned up for Hampton Roads itself from WHRO, Virginia Mercury or DatacenterDynamics in the window.",
+  "checked": [
+    "virginia-mercury",
+    "cardinal-news",
+    "whro-local-government",
+    "datacenterdynamics"
+  ],
+  "items": [
+    {
+      "title": "Cardinal News: Data Center Coalition says its members must commit to not asking elected officials to sign NDAs",
+      "url": "https://cardinalnews.org/2026/12/14/data-center-development-shines-light-on-nondisclosure-agreements/",
+      "publisher": "Cardinal News",
+      "kind": "news",
+      "origin": "Data Center Coalition (its list of commitments, as reported by Cardinal News)",
+      "published": "2026-12-14",
+      "quote": "On Tuesday, the coalition released a list of commitments that its member organizations must make going forward. Among promises that include taking on responsibility for their own power needs and disclosing annual water use is a commitment to not ask elected officials to sign NDAs.",
+      "note": "The quoted passage reports the coalition’s commitments; it does not say whether the commitments are enforced or what they cover beyond what is stated. The article concerns Virginia projects generally, not Hampton Roads specifically.",
+      "claims": [
+        "dcc-members-not-to-ask-officials-for-ndas"
+      ],
+      "verified": "2026-12-14T10:29:19.112Z"
+    },
+    {
+      "title": "Virginia Coalition for Open Government’s Rhyne: many data center NDAs would bar disclosing water use, site plans and power lines",
+      "url": "https://cardinalnews.org/2026/12/14/data-center-development-shines-light-on-nondisclosure-agreements/",
+      "publisher": "Cardinal News",
+      "kind": "advocacy",
+      "origin": "Megan Rhyne, Virginia Coalition for Open Government (interview with Cardinal News)",
+      "published": "2026-12-14",
+      "quote": "But many data center NDAs — which focus on what one can’t say — would bar revealing such information as water use, site plans, setbacks and power lines, she said.",
+      "note": "This is Rhyne’s characterization of NDAs in general as relayed by Cardinal News; the quote does not say which agreements or which localities.",
+      "claims": [
+        "many-data-center-ndas-bar-water-and-site-details"
+      ],
+      "verified": "2026-12-14T10:29:19.112Z"
+    }
+  ],
+  "unreachable": []
+}
