@@ -334,6 +334,42 @@
           "verified": "2026-12-11T10:25:16.279Z"
         }
       ]
+    },
+    {
+      "id": "dcc-members-not-to-ask-officials-for-ndas",
+      "statement": "The Data Center Coalition says its member organizations must commit, going forward, to not asking elected officials to sign nondisclosure agreements, alongside taking responsibility for their own power needs and disclosing annual water use.",
+      "topic": "process",
+      "first_seen": "2026-12-14",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/14/data-center-development-shines-light-on-nondisclosure-agreements/",
+          "publisher": "Cardinal News",
+          "origin": "Data Center Coalition (its list of commitments, as reported by Cardinal News)",
+          "date": "2026-12-14",
+          "seen": "2026-12-14",
+          "stance": "asserts",
+          "quote": "On Tuesday, the coalition released a list of commitments that its member organizations must make going forward. Among promises that include taking on responsibility for their own power needs and disclosing annual water use is a commitment to not ask elected officials to sign NDAs.",
+          "verified": "2026-12-14T10:29:19.112Z"
+        }
+      ]
+    },
+    {
+      "id": "many-data-center-ndas-bar-water-and-site-details",
+      "statement": "Megan Rhyne, executive director of the Virginia Coalition for Open Government, says many data center NDAs would bar revealing information such as water use, site plans, setbacks and power lines.",
+      "topic": "process",
+      "first_seen": "2026-12-14",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/14/data-center-development-shines-light-on-nondisclosure-agreements/",
+          "publisher": "Cardinal News",
+          "origin": "Megan Rhyne, Virginia Coalition for Open Government (interview with Cardinal News)",
+          "date": "2026-12-14",
+          "seen": "2026-12-14",
+          "stance": "asserts",
+          "quote": "But many data center NDAs — which focus on what one can’t say — would bar revealing such information as water use, site plans, setbacks and power lines, she said.",
+          "verified": "2026-12-14T10:29:19.112Z"
+        }
+      ]
     }
   ]
 }
