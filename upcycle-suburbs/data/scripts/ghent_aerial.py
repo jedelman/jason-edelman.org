@@ -341,15 +341,20 @@ def main():
         shp[r["shape_id"]].append((int(r["shape_pt_sequence"]), float(r["shape_pt_lon"]), float(r["shape_pt_lat"])))
     used = set()
     tr = list(csv.DictReader(open(os.path.join(GB.FEED, "trips.txt"), encoding="utf-8-sig")))
+    shape_routes = collections.defaultdict(set)
     for t in tr:
         used.add(t["shape_id"])
-    lines = []
-    for sid in used:
+        if t["route_id"] in routes:
+            shape_routes[t["shape_id"]].add(routes[t["route_id"]][0].lstrip("0"))
+    lines, route_lines = [], collections.defaultdict(list)
+    for sid in sorted(used):
         pts = sorted(shp.get(sid, []))
         if len(pts) > 1:
             Lb = to_m(LineString([(lo, la) for _, lo, la in pts]))
             if Lb.intersects(view):
                 lines.append(Lb.intersection(view.buffer(50)))
+                for rn in sorted(shape_routes.get(sid, ())):
+                    route_lines[rn].append(lines[-1])
     bus_lines = unary_union(lines).buffer(6)
     busway, fire = [], []
     for L, pr, w in seg_info:
@@ -371,6 +376,7 @@ def main():
     H_el = U.elevation(twin.FRAMES["hr"])
     f = twin.FRAMES["hr"]
     new_bldg, court, unpaved, new_people = [], [], [], 0.0
+    export_lots = []                                                     # the counted lots' pieces, for street-smarts (export_plan)
     counted_m2 = 0.0
     lot_on_parcel = collections.Counter()
     by_parcel = collections.defaultdict(list)
@@ -441,6 +447,7 @@ def main():
             inner = piece.buffer(-lo_d)
             ring = piece.difference(inner)
             new_bldg.append(ring); court.append(inner)
+            export_lots.append(piece)
     G2[mask(unpaved) & (G2 == code["parking"])] = code["green_private"]
     G2[(G2 == code["parking"]) & lotm] = code["green_private"]
     G2[mask(court)] = code["green_public"]
@@ -556,10 +563,80 @@ def main():
         "rules": __doc__.split("Today (residents")[1].split("Outputs:")[0].strip(),
     }
     res["more_of_everything"] = more(res)
+    if GEOM == "courtyard":
+        export_plan(to_ll, view, seg_info, bus_lines, route_lines, ss, dep, hrs, export_lots, unpaved, drives, lots)
     json.dump(res, open(os.path.join(OUT, f"ghent_aerial{TAG}.json"), "w"), indent=1)
     draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_info, (x0, x1, y0, y1), code)
     print(json.dumps({k: res[k] for k in ("ground_share", "for_cars_share", "people", "cars", "lots", "shops_converted_buildings",
                                           "bus_departures_an_hour_all_stops")}, indent=1))
+
+
+def export_plan(to_ll, view, seg_info, bus_lines, route_lines, ss, dep, hrs, export_lots, unpaved, drives, lots):
+    """The car-free plan in longitude and latitude, for street-smarts' Ghent (tools/ghent/carfree.py), so its third change
+    to the baseline draws the same streets, lots and buses as this aerial. Every street the rule remakes (with the City's
+    CLASS, ONEWAY and ROW, and whether a bus runs along it), each bus route's line, each stop's departures an hour at
+    midday today and with the five every 10 minutes, the lots the infill model counts (each piece; its people at
+    infill_norfolk.PEOPLE_M2), the rest of the City's parking and its driveways (both to yard). No parcel ids: street-smarts
+    finds its own parcels under each lot."""
+    ll = lambda g: transform(lambda x, y, z=None: to_ll(x, y), g)
+    r7 = lambda v: round(float(v), 7)
+    def coords(g):
+        g = ll(g.simplify(0.1))                                          # 10 cm: the drawing's half-metre cells are coarser
+        if g.geom_type == "LineString":
+            return [[r7(x), r7(y)] for x, y in g.coords]
+        return [[[r7(x), r7(y)] for x, y in g.exterior.coords]] + [[[r7(x), r7(y)] for x, y in r.coords] for r in g.interiors]
+    parts = lambda g, kind: [q for q in shapely.get_parts(g) if q.geom_type == kind and not q.is_empty]
+    out = {
+        "what": "Car-free Ghent, the Upcycle model's sketch (ghent_aerial.py), in longitude and latitude (WGS84) for street-smarts.",
+        "jason": ["We're trying to go car free - lets focus on the goal.",
+                  "Next up we should update the street-smarts explorer with the Car Free model."],
+        "rules": {
+            "streets": "Every street but interstates, private roads and median crossovers (the City's CLASS 1, 6, 7). A street a bus "
+                       "runs along (60% of its length within 6 m of a route's line) keeps a bus way: two 12-ft lanes on a two-way "
+                       "street, one on a one-way street or a divided road's carriageway. Every other street keeps a 20-ft fire "
+                       "lane, walked. The 7 ft of carriageway along each curb is planted; the rest is paved for walking.",
+            "driveways": "yard",
+            "parking": "The City's parking lots (all of them, the counted lots' pieces included): what isn't built on goes to yard.",
+            "lots": "A lot the infill model counts (paved, on a parcel it doesn't leave out, at least 0.1 acre, above the 2100 "
+                    "line: infill_norfolk.py) becomes a courtyard building: five floors on half the lot around a courtyard "
+                    "held in common. Smaller lots and lots the model leaves out are unpaved to yard.",
+            "buses": "Routes 2, 4, 11, 23 and 44 every 10 minutes (ghent_buses.py); other routes as today.",
+        },
+        "params": {"floors": IN.FLOORS, "cover": IN.COVER, "usable": IN.USABLE, "people_a_m2_of_lot": IN.PEOPLE_M2,
+                   "people_a_home": IN.HOME_PEOPLE, "m2_a_person": IN.M2_PERSON, "bus_lane_m": LANE, "fire_lane_m": FIRE,
+                   "curb_planting_m": CURB, "five_routes": sorted(FIVE, key=int), "car_free_an_hour": 6.0,
+                   "midday": "10 am to 3 pm, weekday", "min_piece_m2": 50.0},
+        "streets": [],
+        "routes": {rn: [coords(q) for g in gs for q in parts(g, "LineString")] for rn, gs in sorted(route_lines.items())},
+        "stops": [],
+        "lots": [{"poly": coords(q), "m2": round(q.area, 1), "people": round(q.area * IN.PEOPLE_M2, 2)} for q in export_lots],
+        "parking": [coords(q) for g in lots if g.intersects(view) for q in parts(g, "Polygon")],
+        "driveways": [coords(q) for g in drives if g.intersects(view) for q in parts(g, "Polygon")],
+        "sources": {"streets": "City of Norfolk street centerlines (raw/streets.geojson: CLASS, ONEWAY, ROW, FULLNAME)",
+                    "buses": "HRT's GTFS feed, fall 2026 (ghent_buses.FEED): shapes, trips, stop times; weekday 2026-12-09",
+                    "lots": "City of Norfolk parking lots (raw/parking.geojson) and driveways (raw/driveways.geojson); the assessor's "
+                            "roll and the City's zoning for which lots count (infill_norfolk.py)"},
+    }
+    for L, pr, w in seg_info:
+        if L.length <= 0:
+            continue
+        on_bus = L.intersection(bus_lines).length / L.length > 0.6
+        one = pr.get("ONEWAY")
+        out["streets"].append({"line": coords(L), "name": pr.get("FULLNAME"), "class": pr.get("CLASS"), "oneway": one,
+                               "row": pr.get("ROW"), "bus": bool(on_bus), "bus_lanes": (1 if one in (1, 2) else 2) if on_bus else 0,
+                               "width_m": round(w, 2) if w else None})
+    for sid, (x, y, nm) in sorted(ss.items()):
+        now = sum(dep[sid].values()) / hrs
+        later = sum((6.0 if r.lstrip("0") in FIVE else c / hrs) for (r, d), c in dep[sid].items())
+        if now > 0:
+            lo, la = to_ll(x, y)
+            out["stops"].append({"id": sid, "lon": r7(lo), "lat": r7(la), "today_an_hour": round(now, 2),
+                                 "car_free_an_hour": round(later, 2), "routes": sorted({r.lstrip("0") for r, _ in dep[sid]}, key=lambda r: (len(r), r))})
+    json.dump(out, open(os.path.join(OUT, "ghent_carfree_plan.json"), "w"), separators=(",", ":"))
+    print("ghent_carfree_plan.json:", len(out["streets"]), "streets,", sum(s["bus"] for s in out["streets"]), "on a bus;",
+          len(out["routes"]), "routes;", len(out["stops"]), "stops;", len(out["lots"]), "lot pieces,",
+          round(sum(l["people"] for l in out["lots"])), "people;", len(out["parking"]), "parking lots;",
+          len(out["driveways"]), "driveways")
 
 
 def more(res):
