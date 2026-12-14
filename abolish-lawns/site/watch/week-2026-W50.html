@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48" />
+		<link rel="icon" href="../icon-192.png" type="image/png" sizes="192x192" />
+		<link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+		<meta name="theme-color" content="#0d1a0d" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#f5f7f3" media="(prefers-color-scheme: light)" />
+		<link rel="stylesheet" href="../app.css" />
+		<link rel="alternate" type="application/atom+xml" title="Abolish Lawns watch" href="./feed.xml" />
+		<title>Abolish Lawns — Abolish Lawns watch: California's turf deadline, and what closed golf courses become</title>
+		<meta name="description" content="Four items dated this week. The California Post reports that California will ban watering ornamental turf with drinking water from January 1, 2027, and the Columbia Missourian reports that Columbia, Missouri's water utility has proposed limits on lawn watering. RADII reports that at least 18 Chinese golf courses announced closures in November, and Cardinal News reports that Roanoke's former Countryside golf course land is now substantially vacant. All four claims are provisional." />
+		<style>
+/* The research watch, in Abolish Lawns' tokens (app.css) and the bibliography page's type. */
+main { max-width: 1100px; margin: 0 auto; padding: 0 var(--space-6); }
+.masthead { padding: var(--space-12) 0 var(--space-8); }
+.kicker { display: flex; gap: var(--space-4); margin-bottom: var(--space-4); }
+.label { font-family: var(--font-display); font-size: var(--text-sm); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); }
+.page-title { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6rem); font-weight: 900; line-height: .92; letter-spacing: -.02em; text-transform: uppercase; color: var(--ink); margin: var(--space-6) 0; }
+.deck { font-size: var(--text-lg); line-height: 1.6; max-width: 68ch; margin-top: var(--space-6); color: var(--text-primary); }
+main > section, main > article, .w-body > section { padding: var(--space-8) 0; border-top: 1px solid var(--border); }
+main h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 700; text-transform: uppercase; margin-bottom: var(--space-4); }
+main h3 { font-size: var(--text-base); font-weight: 700; color: var(--ink); margin-bottom: var(--space-2); }
+main p { max-width: 72ch; }
+.w-body { padding-bottom: var(--space-16); }
+.w-meta { font-family: var(--font-display); font-size: var(--text-sm); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: var(--space-2); }
+.w-meta a { color: inherit; }
+.w-summary { font-size: var(--text-lg); line-height: 1.6; margin-bottom: var(--space-8); }
+.w-intro p { margin-bottom: var(--space-3); }
+.w-entry { padding: var(--space-4) 0; border-bottom: 1px solid var(--border); }
+.w-entry:last-child { border-bottom: none; }
+.w-item { padding: var(--space-6) 0; border-top: 1px solid var(--border); }
+.w-src { font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-3); }
+.w-quote { border-left: 3px solid var(--acid-dim); padding: var(--space-1) 0 var(--space-1) var(--space-4); margin: 0 0 var(--space-3); font-style: italic; color: var(--text-primary); max-width: 72ch; }
+.w-note { color: var(--text-secondary); margin-bottom: var(--space-2); }
+.w-claims, .w-sources { list-style: none; padding: 0; margin: var(--space-2) 0 0; font-size: var(--text-sm); }
+.w-claims li, .w-sources li { margin: var(--space-2) 0; max-width: 90ch; }
+.w-status, a.w-cite { display: inline-block; font-family: var(--font-display); font-size: var(--text-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 1px 6px; border-radius: 2px; vertical-align: .1em; text-decoration: none; }
+.w-status--provisional { background: var(--bg-raised); color: var(--text-secondary); }
+.w-status--corroborated { background: oklch(88% 0.12 128); color: oklch(25% 0.1 128); }
+.w-status--disputed { background: oklch(90% 0.10 20); color: oklch(30% 0.12 20); }
+.w-claim { padding: var(--space-6) 0; border-bottom: 1px solid var(--border); scroll-margin-top: var(--space-4); }
+.w-claim:target { background: var(--bg-raised); }
+.w-stance { font-family: var(--font-display); font-size: var(--text-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--acid-dim); }
+.w-stance--disputes { color: oklch(55% 0.15 20); }
+.w-group h2 .w-status { font-size: var(--text-sm); margin-right: var(--space-2); }
+.w-unreachable li { margin: var(--space-1) 0; overflow-wrap: anywhere; font-size: var(--text-sm); }
+.w-analysis p, .w-analysis li { margin-bottom: var(--space-4); line-height: 1.65; }
+.w-analysis ul { padding-left: var(--space-6); }
+.w-analysis blockquote { border-left: 3px solid var(--acid-dim); padding-left: var(--space-4); font-style: italic; margin: 0 0 var(--space-4); }
+.w-legend { font-size: var(--text-sm); color: var(--text-secondary); padding-top: var(--space-4); }
+.w-pager { display: flex; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-8); font-family: var(--font-display); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.w-flag { display: inline-block; font-family: var(--font-display); font-size: var(--text-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 0 6px; border: 1px dashed var(--border-heavy); color: var(--text-secondary); border-radius: 2px; vertical-align: .1em; }
+.w-unrelated { font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-3); }
+.w-item--unrelated { opacity: .85; }
+.w-group--unrelated { border-top: 1px dashed var(--border-heavy); }
+.w-request { padding: var(--space-4) 0; border-bottom: 1px solid var(--border); }
+q { font-style: italic; }
+		</style>
+	</head>
+	<body>
+
+<main>
+	<header class="masthead">
+		<div class="kicker">
+			<span class="label"><a href="../" style="color:inherit">Abolish Lawns</a></span>
+			<span class="label">Weekly analysis · 2026-W50</span>
+		</div>
+		<hr class="rule rule--acid" />
+		<h1 class="page-title">California's turf deadline, and what closed golf courses become</h1>
+		<hr class="rule" />
+		<p class="deck">Four items dated this week. The California Post reports that California will ban watering ornamental turf with drinking water from January 1, 2027, and the Columbia Missourian reports that Columbia, Missouri's water utility has proposed limits on lawn watering. RADII reports that at least 18 Chinese golf courses announced closures in November, and Cardinal News reports that Roanoke's former Countryside golf course land is now substantially vacant. All four claims are provisional.</p>
+	</header>
+	<div class="w-body">
+<article class="w-analysis">
+<p>The watch published two digests for Abolish Lawns this week, on December 11 and 12. The December 11 digest also carried eight items dated the week before, which the 2026-W49 analysis covers. This analysis covers the four items dated this week, two about watering rules and two about golf courses. Each rests on one origin.</p>
+<h2>What the week's record says, and who says it</h2>
+<p><strong>Rules on the lawn's water.</strong></p>
+<ul><li>The California Post, carried by Yahoo News, reports that from January 1, 2027, California will ban watering ornamental turf with drinking water, under AB 1572 <a class="w-cite w-status--provisional" href="./claims#ca-ab1572-turf-ban-jan-2027" title="The California Post, carried by Yahoo News, reports that from 1 January 2027 California will ban watering ornamental turf with drinking water, under AB 1572.">provisional</a>. The origin is the Post, not the state, so the ledger doesn't yet hold the law's text.</li><li>The Columbia Missourian, carried by KBIA, reports that Columbia, Missouri's water utility has proposed limiting lawn watering to certain times and days <a class="w-cite w-status--provisional" href="./claims#columbia-mo-lawn-watering-proposal" title="Columbia, Missouri's water utility has proposed limiting residents' lawn watering to certain times and days, according to the Columbia Missourian, carried by KBIA.">provisional</a>. It's a proposal. The ledger doesn't say whether the city adopted it.</li></ul>
+<p><strong>Golf courses.</strong></p>
+<ul><li>RADII reports that at least 18 golf courses across China announced closures in November, 10 of them in Beijing, and that no official reason has been given <a class="w-cite w-status--provisional" href="./claims#china-golf-closures-nov-2026" title="RADII reports that at least 18 golf courses across China announced closures in November, 10 of them in Beijing, and that no official reason has been given.">provisional</a>.</li><li>Cardinal News reports that the city of Roanoke bought the Countryside golf course land in 2005 for $4.1 million, intending private housing. The housing didn't happen, and the property is now substantially vacant, partly a park with soccer fields <a class="w-cite w-status--provisional" href="./claims#roanoke-countryside-golf-land-vacant" title="Cardinal News reports that the city of Roanoke bought the Countryside golf course land in 2005 for $4.1 million intending private housing, that this did not happen, and that the property is now substantially vacant, partly a park with soccer fields.">provisional</a>.</li></ul>
+<h2>What changed in the ledger</h2>
+<p>The two digests added twelve new claims, all provisional. Eight are dated the week before and were covered in 2026-W49, and the four above are dated this week. None became corroborated or disputed, and no older claim gained a source. No statement turned up twice under different ids, so nothing was merged. Nothing was flagged unrelated.</p>
+<h2>Our reading</h2>
+<p>This is our interpretation, not a finding. Every claim it leans on is provisional.</p>
+<p><strong>California.</strong> The Post gives the date <a class="w-cite w-status--provisional" href="./claims#ca-ab1572-turf-ban-jan-2027" title="The California Post, carried by Yahoo News, reports that from 1 January 2027 California will ban watering ornamental turf with drinking water, under AB 1572.">provisional</a>. Two claims from last week point the same way without one. The City of Diamond Bar says it is shutting off irrigation to nonfunctional turf to prepare for a state law that prohibits using drinking water on decorative grass <a class="w-cite w-status--provisional" href="./claims#diamond-bar-shutting-off-nonfunctional-turf-irrigation" title="The City of Diamond Bar says it has begun shutting off irrigation to nonfunctional turf ahead of AB 1572.">provisional</a>. The West Pasadena Residents' Association has asked how new restrictions on watering decorative grass apply to landmarks, residential communities and South Orange Grove Boulevard <a class="w-cite w-status--provisional" href="./claims#wpra-asks-pasadena-clarify-turf-rules" title="The West Pasadena Residents' Association has asked Pasadena city officials to clarify how new restrictions on watering decorative grass apply to landmarks, residential communities and South Orange Grove Boulevard.">provisional</a>. The three are consistent, but they don't add up to a corroboration. Neither of last week's quotes gives the January 2027 date, and none of the three is the law itself. Our reading is that California is the clearest case in the ledger of a state setting a date to end the lawn's claim on shared drinking water, at least for ornamental turf. The ledger doesn't yet say what counts as ornamental or who is exempt.</p>
+<p><strong>Columbia.</strong> A utility proposing time-and-day limits <a class="w-cite w-status--provisional" href="./claims#columbia-mo-lawn-watering-proposal" title="Columbia, Missouri's water utility has proposed limiting residents' lawn watering to certain times and days, according to the Columbia Missourian, carried by KBIA.">provisional</a> joins last week's record, which in our reading treats watering grass as a demand on a shared supply, to be rationed when it runs short. Greensboro, back to voluntary conservation, still asks residents to water lawns only enough to keep the grass alive <a class="w-cite w-status--provisional" href="./claims#greensboro-lifts-mandatory-watering-limits" title="The City of Greensboro says it has returned to voluntary conservation and asks residents to water lawns only enough to keep the grass alive.">provisional</a>. None of these rules asks whether there should be grass there at all.</p>
+<p><strong>Golf.</strong> The ledger now holds three records of what happens to golf land. Good News Network reports that the former Pine Grove course in Massachusetts is being restored as a park <a class="w-cite w-status--provisional" href="./claims#pine-grove-former-golf-course-restoration" title="Good News Network reports that the 105-acre former Pine Grove golf course in Massachusetts is being restored as a naturally restored park.">provisional</a>. Cardinal reports that Roanoke's Countryside land, bought for housing that didn't come, now sits mostly vacant, part of it a park <a class="w-cite w-status--provisional" href="./claims#roanoke-countryside-golf-land-vacant" title="Cardinal News reports that the city of Roanoke bought the Countryside golf course land in 2005 for $4.1 million intending private housing, that this did not happen, and that the property is now substantially vacant, partly a park with soccer fields.">provisional</a>. RADII reports that at least 18 Chinese courses announced closures in a single month <a class="w-cite w-status--provisional" href="./claims#china-golf-closures-nov-2026" title="RADII reports that at least 18 golf courses across China announced closures in November, 10 of them in Beijing, and that no official reason has been given.">provisional</a>. Through the commons lens, our reading is that a closed course is a moment when a large lawn can be decided again, and who decides matters more than the closure. Three single-origin reports can't show a pattern. They do show that the scope's question, what closed courses become, has more than one answer.</p>
+<h2>What's still provisional, and what would settle it</h2>
+<ul><li><strong>AB 1572</strong> <a class="w-cite w-status--provisional" href="./claims#ca-ab1572-turf-ban-jan-2027" title="The California Post, carried by Yahoo News, reports that from 1 January 2027 California will ban watering ornamental turf with drinking water, under AB 1572.">provisional</a>: the bill text, or the state water board's guidance, would be the primary source and a second origin apart from the Post. It would also say what's covered and what's exempt. Pasadena's answer to the association <a class="w-cite w-status--provisional" href="./claims#wpra-asks-pasadena-clarify-turf-rules" title="The West Pasadena Residents' Association has asked Pasadena city officials to clarify how new restrictions on watering decorative grass apply to landmarks, residential communities and South Orange Grove Boulevard.">provisional</a> would show how Pasadena applies its new restrictions.</li><li><strong>Columbia</strong> <a class="w-cite w-status--provisional" href="./claims#columbia-mo-lawn-watering-proposal" title="Columbia, Missouri's water utility has proposed limiting residents' lawn watering to certain times and days, according to the Columbia Missourian, carried by KBIA.">provisional</a>: the council's vote or the adopted ordinance.</li><li><strong>China's closures</strong> <a class="w-cite w-status--provisional" href="./claims#china-golf-closures-nov-2026" title="RADII reports that at least 18 golf courses across China announced closures in November, 10 of them in Beijing, and that no official reason has been given.">provisional</a>: a government notice, or independent reporting that counts the closures, would add an origin.</li><li><strong>Roanoke</strong> <a class="w-cite w-status--provisional" href="./claims#roanoke-countryside-golf-land-vacant" title="Cardinal News reports that the city of Roanoke bought the Countryside golf course land in 2005 for $4.1 million intending private housing, that this did not happen, and that the property is now substantially vacant, partly a park with soccer fields.">provisional</a>: the city's property or council records would be a second origin.</li><li><strong>Indonesia, continental Europe and Brazil</strong>: nothing in this week's record. The watch is still waiting on its seeds for those regions.</li></ul>
+<h2>For the site</h2>
+<p>Suggestions for Jason. The watch doesn't edit these pages.</p>
+<ul><li><strong>Nonfunctional-turf bans</strong>: neither the manifesto nor the factsheet mentions one, though they're the plainest case in the scope of a rule loosening the lawn regime. Once AB 1572's text is in the ledger as a primary source, it could anchor a line on the factsheet. A seed for the California Legislature's bill page would bring it in.</li><li><strong>Golf</strong>: the factsheet mentions golf courses only inside the turf-acreage figure (§01). A backlog question on what closed courses become could use Pine Grove, Roanoke and China's closures as leads. They're leads, not citations.</li><li><strong>Backlog, &quot;The evidence from jurisdictions that have relaxed lawn ordinances…&quot;</strong>: still unanswered. This week's rules limit watering, and none of them relaxes a lawn ordinance.</li></ul>
+</article>
+<p class="w-legend">Every factual statement links to the claims ledger and shows its status: <span class="w-status w-status--provisional">provisional</span> one origin says so, <span class="w-status w-status--corroborated">corroborated</span> independent origins agree, <span class="w-status w-status--disputed">disputed</span> origins disagree.</p>
+<div class="w-pager"><span></span><a href="./">The watch</a><span></span></div>
+	</div>
+</main>
+
+	</body>
+</html>
