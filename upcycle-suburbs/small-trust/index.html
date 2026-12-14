@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A small housing trust: what a few people pay, earn and take out</title>
+<meta name="description" content="A calculator for a few people who hold one building in common and rent it at cost: the rent, each member's return, what they take out when they leave, and what going it alone would cost instead.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* The small-trust calculator (Jason, 12-14: "let's build the small trust calculator - that should go on
+   jason-edelman.org"). Defaults are the Ghent study's measured numbers (README: "A housing trust for Ghent" and "VA
+   money in the market"). Everything runs in the page; nothing is sent anywhere. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--blue:light-dark(#1757ac,#84b9f3);--yes:light-dark(#3f8f2f,#6aa34a);--warn:light-dark(#a4441c,#f09a6b);--field:light-dark(#f5f7f9,#1b1f24)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Public Sans",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,5vw,56px) 20px 64px}
+.note{font-size:14px;color:var(--mute);margin:0 0 18px}
+a{color:var(--blue)}
+h1{font-size:clamp(32px,5.6vw,52px);line-height:1.05;letter-spacing:-.025em;font-weight:800;margin:0 0 10px;text-wrap:balance}
+.lede{font-size:clamp(19px,2.4vw,22px);color:var(--mute);margin:0 0 8px;max-width:34em}
+h2{font-size:clamp(24px,3.6vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:clamp(36px,6vw,56px) 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:36em}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 6px}
+.presets button{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px 28px;margin:18px 0 0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:0;margin:0 0 8px}
+label{display:block;font-size:15px;margin:0 0 10px}
+label span{display:block;margin:0 0 3px}
+input{font:inherit;font-size:17px;width:100%;padding:7px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--field);color:var(--ink);font-variant-numeric:tabular-nums}
+input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.result{margin:clamp(28px,5vw,44px) 0 0;border-top:1px solid var(--rule);padding-top:22px}
+.k{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.big{font-size:clamp(52px,10vw,84px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:4px 0 6px;font-variant-numeric:tabular-nums}
+.vs{font-size:clamp(18px,2.4vw,21px);margin:0 0 4px}
+.under{color:var(--yes);font-weight:700}
+.over{color:var(--warn);font-weight:700}
+table{border-collapse:collapse;width:100%;margin:14px 0 8px;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--mute);text-transform:uppercase}
+tr.us td{font-weight:700}
+.chart{position:relative;margin:16px 0 6px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 9px;border-radius:6px;white-space:nowrap;opacity:0;transform:translate(-50%,-115%)}
+.small{font-size:15px;color:var(--mute)}
+details{margin:8px 0 0}
+summary{cursor:pointer;font-size:15px;color:var(--mute)}
+.end{border-top:1px solid var(--rule);margin-top:clamp(40px,6vw,64px);padding-top:24px}
+.end p{font-size:16px}
+.src{font-size:13px;color:var(--mute)}
+@media(max-width:560px){table{font-size:14px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<main>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · <a href="/">Jason Edelman</a> with Claude · December 2026</p>
+<h1>A few people, one building, rent at cost</h1>
+<p class="lede">What a small group pays, earns and takes out when it holds a building in common, and what it would cost one of them to be the landlord instead.</p>
+<p>The members put in cash and borrow the rest. Tenants pay what the building costs: the loan, the running costs and the members' return. A member who leaves gets their money back, raised with inflation once they've vested, and a new member buys in at that same price, so nobody's share is diluted and nobody needs the building sold to get out.</p>
+
+<div class="presets" role="group" aria-label="Start from">
+<button type="button" data-p="ghent" aria-pressed="true">A Ghent fourplex, investor loan</button>
+<button type="button" data-p="cash">All cash, no loan</button>
+<button type="button" data-p="public">A public lender's rate</button>
+</div>
+
+<form id="f" autocomplete="off">
+<fieldset><legend>The building</legend>
+<label><span>Homes</span><input id="homes" type="number" min="1" max="200" step="1"></label>
+<label><span>Price a home ($)</span><input id="price" type="number" min="0" step="1000"></label>
+<label><span>Market rent a home, a month ($)</span><input id="rent" type="number" min="0" step="5"></label>
+<label><span>Running costs, share of that rent (%)</span><input id="run" type="number" min="0" max="100" step="1"></label>
+</fieldset>
+<fieldset><legend>The money</legend>
+<label><span>Members</span><input id="members" type="number" min="1" max="200" step="1"></label>
+<label><span>Cash each member puts in ($)</span><input id="cash" type="number" min="0" step="1000"></label>
+<label><span>Loan rate (%)</span><input id="rate" type="number" min="0" max="30" step="0.01"></label>
+<label><span>Loan years</span><input id="years" type="number" min="1" max="40" step="1"></label>
+</fieldset>
+<fieldset><legend>The terms</legend>
+<label><span>Members' return over inflation (%)</span><input id="ret" type="number" min="0" max="20" step="0.1"></label>
+<label><span>Years to vest</span><input id="vest" type="number" min="0" max="30" step="1"></label>
+<label><span>Inflation a year (%)</span><input id="infl" type="number" min="0" max="15" step="0.01"></label>
+</fieldset>
+</form>
+
+<section class="result" aria-live="polite">
+<p class="k">Rent at cost, a home, a month, year one</p>
+<p class="big" id="r1">—</p>
+<p class="vs" id="vs">—</p>
+<table>
+<thead><tr><th></th><th>A home, a month</th><th>Against market rent</th></tr></thead>
+<tbody id="tl"></tbody>
+</table>
+<p class="small">In today's dollars. A fixed-rate loan's payment stays the same in dollars, so inflation shrinks it, and rent at cost falls a little every year.</p>
+</section>
+
+<h2>The members</h2>
+<table>
+<thead><tr><th></th><th>Each member</th><th>All members</th></tr></thead>
+<tbody id="tm"></tbody>
+</table>
+<p class="small" id="mnote"></p>
+
+<h2>Cheaper money, cheaper rent</h2>
+<p>Rent at cost in year one, as the members' cash covers more of the price and the loan less. The line crosses market rent where pooled savings start to beat the bank.</p>
+<div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+<details><summary>The numbers behind the chart</summary><table><thead><tr><th>Members' cash, share of the price</th><th>Rent at cost, year one</th></tr></thead><tbody id="tc"></tbody></table></details>
+
+<h2>Or one of them becomes the landlord</h2>
+<p>The same building, bought by one person. A VA loan needs no cash down but borrows the whole price plus its fee, and the buyer must live in one of the homes. A conventional investor puts a quarter down and pays a higher rate. Their cash is asked for the same return as the members'.</p>
+<table>
+<thead><tr><th></th><th>Cash down</th><th>A home, a month, year one</th><th>Against the trust</th></tr></thead>
+<tbody id="ta"></tbody>
+</table>
+<details><summary>Rates for going alone</summary>
+<form id="g" autocomplete="off" style="margin-top:10px">
+<label><span>VA loan rate (%)</span><input id="varate" type="number" min="0" max="30" step="0.01"></label>
+<label><span>VA funding fee (%)</span><input id="vafee" type="number" min="0" max="10" step="0.01"></label>
+<label><span>Investor loan rate (%)</span><input id="invrate" type="number" min="0" max="30" step="0.01"></label>
+</form>
+</details>
+
+<div class="end">
+<p>This is arithmetic, not legal, tax or lending advice. How the group holds the building (a co-op, an LLC with a limited-equity agreement, a land trust) and who will lend to it are questions for a lawyer and a lender.</p>
+<p><a href="/upcycle-suburbs/">All the studies</a> · <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/README.md">The study's notes, with every source</a></p>
+<p class="src">Defaults are Norfolk's Ghent, measured for the Upcycle study in December 2026. Price a home: what Ghent's buildings of 2 to 4 homes would sell for, divided by their homes (the city assessor's values times the median sale-to-assessment ratio for sales since January 2024). Rent: Ghent's median gross rent in the Census Bureau's American Community Survey, 2019–23. Running costs: the study's 40% of rent, for tax, insurance, upkeep, vacancy and management. Loan rates: Freddie Mac's survey rate, September–December 2026, adjusted by the gap measured in Norfolk's 2023–24 federal loan records (VA loans about half a point under it, investor loans about three quarters over). Inflation: the 30-year Treasury less the 30-year inflation-protected Treasury over the same weeks. Members' return: what the 30-year inflation-protected Treasury paid. The VA funding fee is VA's own, for first use with under 5% down. The public lender's rate is the study's public rate: the inflation-protected Treasury plus inflation, which a small group gets only if a public body lends to it.</p>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const PRESETS = {
+  ghent: {homes: 4, price: 208000, rent: 1455, run: 40, members: 4, cash: 100000, rate: 7.92, years: 30, ret: 3.2, vest: 5, infl: 2.23},
+  cash: {homes: 4, price: 208000, rent: 1455, run: 40, members: 4, cash: 208000, rate: 7.92, years: 30, ret: 3.2, vest: 5, infl: 2.23},
+  public: {homes: 4, price: 208000, rent: 1455, run: 40, members: 4, cash: 100000, rate: 5.48, years: 30, ret: 3.2, vest: 5, infl: 2.23}
+};
+const ALONE = {varate: 6.67, vafee: 2.15, invrate: 7.92};
+const KEYS = Object.keys(PRESETS.ghent);
+const usd = v => (v < 0 ? "−$" : "$") + Math.round(Math.abs(v)).toLocaleString("en-US");
+const sgn = v => (v < 0 ? "−$" : "+$") + Math.round(Math.abs(v)).toLocaleString("en-US");
+const pct = v => (v * 100).toFixed(1).replace(/\.0$/, "") + "%";
+const pay = (i, n) => i === 0 ? 1 / n : i / (1 - Math.pow(1 + i, -n));
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+
+function read() {
+  const x = {}; KEYS.forEach(k => x[k] = num(k));
+  x.homes = Math.max(1, Math.round(x.homes)); x.members = Math.max(1, Math.round(x.members));
+  x.years = Math.max(1, Math.round(x.years));
+  Object.keys(ALONE).forEach(k => x[k] = num(k));
+  return x;
+}
+
+// Everything a year, in today's dollars unless noted.
+function model(x, cashShare) {
+  const P = x.homes * x.price;
+  const C = cashShare === undefined ? Math.min(P, x.members * x.cash) : P * cashShare;
+  const L = P - C, i = x.rate / 100, pi = x.infl / 100, r = x.ret / 100;
+  const debt = L > 0 ? L * pay(i, x.years) : 0;                 // level in dollars
+  const running = x.run / 100 * x.rent * 12 * x.homes;          // rises with inflation: level in today's dollars
+  const toMembers = r * C;                                      // their return over inflation, paid each year
+  const month = d => (d + running + toMembers) / x.homes / 12;
+  const real = t => debt / Math.pow(1 + pi, t - 1);             // year t's loan payment in today's dollars
+  return {P, C, L, debt, running, toMembers, y1: month(debt), y10: month(x.years >= 10 ? real(10) : 0),
+          after: month(0), lastYear: Math.min(x.years, 30)};
+}
+
+function alone(x) {
+  const P = x.homes * x.price, pi = x.infl / 100, r = x.ret / 100;
+  const running = x.run / 100 * x.rent * 12 * x.homes;
+  const va = P * (1 + x.vafee / 100) * pay(x.varate / 100, 30);
+  const inv = 0.75 * P * pay(x.invrate / 100, 30) + r * 0.25 * P;
+  return [{name: "VA buyer, no cash down", down: 0, m: (va + running) / x.homes / 12},
+          {name: "Conventional investor, a quarter down", down: 0.25 * P, m: (inv + running) / x.homes / 12}];
+}
+
+function cmp(v, rent) {
+  const d = v - rent;
+  return Math.abs(d) < 0.5 ? "the same" : (d < 0 ? `<span class="under">${usd(-d)} under</span>` : `<span class="over">${usd(d)} over</span>`);
+}
+
+function render() {
+  const x = read(), m = model(x);
+  $("r1").textContent = usd(m.y1);
+  const d = m.y1 - x.rent;
+  $("vs").innerHTML = `Market rent is ${usd(x.rent)}: ${Math.abs(d) < 0.5 ? "the same" : d < 0 ? `<span class="under">${usd(-d)} under it (${pct(-d / x.rent)})</span>` : `<span class="over">${usd(d)} over it (${pct(d / x.rent)})</span>`}.`;
+  const rows = m.L <= 0 ? [["Every year (no loan)", m.y1]] : [["Year one", m.y1]];
+  if (m.L > 0 && x.years >= 10) rows.push(["Year ten", m.y10]);
+  if (m.L > 0) rows.push([`After the loan is paid off (year ${x.years + 1})`, m.after]);
+  $("tl").innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${usd(v)}</td><td>${cmp(v, x.rent)}</td></tr>`).join("");
+
+  const each = m.C / x.members, r = x.ret / 100, pi = x.infl / 100;
+  const over = x.members * x.cash > m.P;
+  const vestN = Math.round(x.vest), atVest = each * Math.pow(1 + pi, vestN);
+  $("tm").innerHTML = [
+    ["Cash in", usd(each), usd(m.C)],
+    ["Share of the price", pct(m.C / m.P), ""],
+    ["Paid out a year, over inflation", usd(r * each), usd(r * m.C)],
+    ["Return a year, before inflation", pct((1 + r) * (1 + pi) - 1), ""],
+    [`Taken out before year ${vestN}`, usd(each) + " back", ""],
+    [`Taken out at year ${vestN}, in that year's dollars`, usd(atVest), usd(atVest * x.members)],
+    [`… the same, in today's dollars`, usd(each), usd(m.C)],
+  ].map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join("");
+  $("mnote").textContent = (over ? `The members' cash is more than the price, so only ${usd(m.P)} is counted. ` : "") +
+    `A member who leaves is paid by the member who replaces them, at the same formula price, so the building is never sold to pay anyone out. ` +
+    `The building's own value isn't counted: if it rises faster than inflation, the gain stays in the trust and keeps rents down.`;
+
+  $("ta").innerHTML = [{name: "The trust", down: m.C, m: m.y1, us: true}, ...alone(x)].map(a =>
+    `<tr${a.us ? ' class="us"' : ""}><td>${a.name}</td><td>${usd(a.down)}</td><td>${usd(a.m)}</td><td>${a.us ? "" : sgn(a.m - m.y1)}</td></tr>`).join("");
+
+  chart(x);
+}
+
+function chart(x) {
+  const W = Math.max(340, Math.min(720, Math.round($("chart").clientWidth || 720))), H = W < 500 ? 260 : 300, L = 58, R = 16, T = 16, B = 40;
+  const pts = []; for (let s = 0; s <= 100; s += 5) pts.push([s, model(x, s / 100).y1]);
+  const cur = Math.min(1, x.members * x.cash / (x.homes * x.price)) * 100;
+  const ys = pts.map(p => p[1]).concat([x.rent]);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  const step = [50, 100, 200, 250, 500, 1000, 2000].find(s => (hi - lo) / s <= 6) || 5000;
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
+  const X = s => L + (W - L - R) * s / 100, Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let g = "";
+  for (let v = lo; v <= hi + 1e-6; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="13" fill="var(--mute)">${usd(v)}</text>`;
+  for (let s = 0; s <= 100; s += 25) g += `<text x="${X(s)}" y="${H - B + 22}" text-anchor="middle" font-size="13" fill="var(--mute)">${s}%</text>`;
+  const path = pts.map((p, k) => (k ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+  const cy = model(x).y1;
+  // put the market-rent label at the end where the line is farthest from it, on the side away from the line
+  const d0 = pts[0][1] - x.rent, d1 = pts[pts.length - 1][1] - x.rent, mLeft = Math.abs(d0) > Math.abs(d1), mAbove = (mLeft ? d0 : d1) < 0;
+  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rent at cost in year one against the members' share of the price">
+    ${g}
+    <line x1="${L}" x2="${W - R}" y1="${Y(x.rent)}" y2="${Y(x.rent)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="${mLeft ? L + 6 : W - R}" y="${Y(x.rent) + (mAbove ? -8 : 18)}" text-anchor="${mLeft ? "start" : "end"}" font-size="14" font-weight="600" fill="var(--mute)">market rent ${usd(x.rent)}</text>
+    <path d="${path}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X(cur)}" cy="${Y(cy)}" r="6" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>
+    <text x="${X(cur) + (cur > 70 ? -10 : 10)}" y="${Y(cy) + (cy > x.rent ? -12 : 22)}" text-anchor="${cur > 70 ? "end" : "start"}" font-size="14" font-weight="700" fill="var(--ink)">your group ${usd(cy)}</text>
+    <text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="13" fill="var(--mute)">members' cash, share of the price</text>
+    <rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>
+  </svg>`;
+  const box = $("chart"), tip = $("tip");
+  box.innerHTML = svg; box.appendChild(tip);
+  $("tc").innerHTML = pts.filter(p => p[0] % 10 === 0).map(p => `<tr><td>${p[0]}%</td><td>${usd(p[1])}</td></tr>`).join("");
+  const svgEl = box.querySelector("svg"), hit = box.querySelector("#hit");
+  hit.addEventListener("pointermove", e => {
+    const b = svgEl.getBoundingClientRect(), sx = (e.clientX - b.left) / b.width * W;
+    const s = Math.max(0, Math.min(100, Math.round((sx - L) / (W - L - R) * 100)));
+    const v = model(x, s / 100).y1;
+    tip.innerHTML = `${s}% cash: <b>${usd(v)}</b>`;
+    tip.style.left = (X(s) / W * b.width) + "px"; tip.style.top = (Y(v) / H * b.height) + "px"; tip.style.opacity = 1;
+  });
+  hit.addEventListener("pointerleave", () => tip.style.opacity = 0);
+}
+
+function load(name) {
+  const p = PRESETS[name]; KEYS.forEach(k => $(k).value = p[k]);
+  document.querySelectorAll(".presets button").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === name ? "true" : "false"));
+  render();
+}
+Object.entries(ALONE).forEach(([k, v]) => $(k).value = v);
+document.querySelectorAll(".presets button").forEach(b => b.addEventListener("click", () => load(b.dataset.p)));
+document.querySelectorAll("input").forEach(el => el.addEventListener("input", () => {
+  if (KEYS.includes(el.id)) document.querySelectorAll(".presets button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  render();
+}));
+load("ghent");
+let rw; addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(render, 150); });
+</script>
+</body>
+</html>

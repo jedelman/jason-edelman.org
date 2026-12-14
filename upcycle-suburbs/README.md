@@ -6413,6 +6413,18 @@ owner types (`raw/flows/owners.csv`, no names); the city's parcel map; ghent_ren
 the money model's rates (infill_norfolk_money.py) and Norfolk's capital plan (infill_norfolk_books.py). Run from
 `data/`: `python3 scripts/ghent_rent.py` then `python3 scripts/ghent_trust.py`.
 
+*The small-trust calculator* (`small-trust/index.html`, served at /upcycle-suburbs/small-trust/). Jason, 12-14: "let's
+build the small trust calculator - that should go on jason-edelman.org". A few people pool cash, borrow the rest and
+rent one building at cost; a member who leaves is paid back at a formula price (cash in, raised with inflation once
+vested) by the member who replaces them, so no share is diluted and the building is never sold to pay anyone out. The
+page shows rent at cost in year one, year ten and after the loan, each member's return and exit, rent at cost against
+the members' share of the price, and the same building bought by one person with a VA loan or as a conventional
+investor. Its defaults are this section's measured numbers: a Ghent fourplex at $208,000 a home, rent $1,455, running
+costs 40%, an investor loan at 7.92%, inflation 2.23% and a members' return of 3.2% over inflation. On those, four
+members putting in $100,000 each rent at $1,642 in year one (13% over market) and $849 once the loan is paid; all cash
+rents at $1,137 (22% under); a public lender's rate (5.48%) gives $1,467, under market by year ten. The VA buyer of
+the same fourplex pays $1,962 a home a month. Everything runs in the page; nothing is sent anywhere.
+
 *VA money in the market.* Jason, 12-14: "VA money at 0% down, prime rate, sometimes subprime. There's so much
 military debt swimming around in here it really messes with the market". The loans are public record: every home loan
 is reported under the Home Mortgage Disclosure Act, by type, purpose, occupancy, homes in the building and census tract.
@@ -6457,8 +6469,8 @@ Thirty-year fixed loans on one home the buyer lives in, Norfolk, 2023 / 2024:
   expand housing supply".† That range is far from Norfolk's, so the 2.6% doesn't scale here. GAO found "counties with
   higher military populations were associated with having higher median rents",† a correlation, not a cause.
 
-**A VA buyer of a two-home Ghent building, against the trust.** At the median market price a home for Ghent's buildings
-of 2 to 4 homes ($207,912), the building costs $415,824. A VA loan today is about 6.67% (the Freddie Mac survey over
+**A VA buyer of a two-home Ghent building, against the trust.** At the market price a home for Ghent's buildings of 2
+to 4 homes ($207,912: what they would sell for, divided by their homes), the building costs $415,824. A VA loan today is about 6.67% (the Freddie Mac survey over
 the money model's window, less VA's measured gap below it of about half a point), 4.34% over expected inflation.
 Running costs are the trust model's 40% of Ghent's median rent on both homes. A home, a month:
 

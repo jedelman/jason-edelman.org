@@ -12,8 +12,8 @@ here it really messes with the market".
   the rate      a VA loan today is the Freddie Mac survey rate over the money model's window less the gap between
                 the VA median in the loan records and the survey's average in the same year. Real rates subtract the
                 money model's expected inflation (the 30-year Treasury less the 30-year TIPS over the same window).
-  the building  a Ghent building of 2 homes at the median market price a home for buildings of 2 to 4 homes
-                (ghent_trust.py). The VA buyer lives in one home and rents the other; borrows the price and the
+  the building  a Ghent building of 2 homes at the market price a home for buildings of 2 to 4 homes (their market value over their homes,
+                ghent_trust.py). The VA buyer lives in one home and rents the other; borrows the price and the
                 first-use funding fee (2.15%, financed); pays running costs at the money model's 40% of Ghent's
                 median rent on both homes. A fixed-rate mortgage's payment is level in dollars, so it falls in real
                 terms; it is shown in year one and as the level real payment with the same present value.
