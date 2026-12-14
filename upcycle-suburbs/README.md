@@ -6589,6 +6589,44 @@ and [its 2021 model code](https://www.oregon.gov/lcd/Housing/Documents/OAR_660-0
 Run from `data/`: `python3 scripts/cottage_courts.py` (after the every-10-minutes sweep), which writes
 `output/cottage_courts.json`.
 
+*A house and its accessory home on trust ground.* Jason, 12-14, to pricing a house-plus-ADU on trust land, with a VA
+loan and a renter in the ADU, against Ghent's median rent: "Wow yes. Then we should work this as an alternate
+geometry for ghent-streets assuming it pencils".
+
+The pair is the model's home, 1,076 sq ft on two floors, and an accessory home of 538 sq ft, Norfolk's limit of half
+the house. Building it costs $275,671 at $170.80 a sq ft (the ICC's Building Valuation Data, August 2025, one- and
+two-family homes in light wood frame; hard cost, as the model's five-floor home is), against about $223 a finished sq
+ft for the five-floor home ($240,000 for 1,076 sq ft). The trust keeps the ground: the land under one of Ghent's
+houses at market, $163,819 (the roll's land on its 921 houses and townhomes, at the sales ratio). Running costs are
+Virginia Housing's floor and utilities, $567 a home a month, so the costs compare with gross rent. Costs are shared by
+floor area, two thirds to the house and one third to the accessory home.
+
+| Money for the building; ground rent | The pair, a month | The house | The accessory home | Against Ghent's median rent ($1,455) |
+|---|---|---|---|---|
+| A VA loan (no money down, 2.15% fee, 6.67%); the public's real rate on the land | $3,379 | $2,253 | $1,126 | −$329 |
+| A VA loan; the land repaid over 30 years at the city's rate | $3,708 | $2,472 | $1,236 | −$219 |
+| The trust builds at the city's rate (3.794%); the public's real rate | $2,851 | $1,901 | $950 | −$505 |
+| The trust builds at the city's rate; the land repaid at it | $3,180 | $2,120 | $1,060 | −$395 |
+
+Against Norfolk's median rent for a studio or one-bedroom let in the last year ($1,332), the accessory home is $96 to
+$382 less a month. With a VA loan, about $246 of the year-one payment is the owner's principal. Buying Ghent's median
+house ($566,453) with the same VA loan costs $4,623 a month with tax, upkeep and utilities.
+
+Our reading. It pencils for the renter: the accessory home costs less than Ghent's median rent under every way of
+paying for it, before the car goes, and a Ghent renter's cars cost $609 a month on top. For the owner, a new house
+in Ghent costs $2,047 to $2,376 a month if the accessory home lets at Norfolk's studio rent, half what Ghent's median
+house costs with the same loan; a Ghent renter's rent and cars come to $2,064. VA money is the dearest money here:
+the trust building at its own rate saves the pair $528 a month.
+
+Limits. Hard cost only: no site work, fees, design or financing during construction, for this pair or for the
+five-floor home. The ground is the average house lot's at market; a lot taken from parking may cost less. Running
+costs are the agency's floor for a rented home, likely high for an owner's house. Whether VA lends on a new house on
+leased ground in Ghent, and whether a leaseholder counts as the owner under Norfolk's ADU rule, need VA and a lawyer.
+
+Run from `data/`: `python3 scripts/ghent_house_adu.py` (after ghent_trust.py, ghent_rent.py and ghent_va.py), which writes
+`output/ghent_house_adu.json`. Source: [ICC Building Valuation Data, August 2025](https://www.kirklandwa.gov/files/sharedassets/public/v/2/development-services/pdfs/building-pdfs/icc-august-2025.pdf)
+(the ICC's table as a city re-hosts it).
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule

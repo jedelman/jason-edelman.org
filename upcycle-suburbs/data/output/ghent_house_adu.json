@@ -1,0 +1,75 @@
+{
+ "what": "A house and its accessory home on trust ground in Ghent: a VA loan for the owner who lives in the house, a renter in",
+ "the_pair": {
+  "house_sq_ft": 1076.0,
+  "accessory_sq_ft": 538.0,
+  "building": 275671.2,
+  "building_a_sq_ft": 170.8,
+  "ground_at_market": 163818.56086873772,
+  "running_a_month_both_homes": 1133.6666666666667
+ },
+ "five_floors_for_comparison": {
+  "building_a_home": 240000.0,
+  "a_finished_sq_ft": 223.04832713754647,
+  "the_pair_a_finished_sq_ft": 170.8
+ },
+ "rates": {
+  "VA": 0.06668365384615384,
+  "VA_fee": 0.0215,
+  "the_city": 0.03794,
+  "the_public_real": 0.031796666666666674
+ },
+ "ghent": {
+  "median_gross_rent": 1455.1227009222625,
+  "renters_cars_a_month": 608.8354572249996,
+  "norfolk_studio_or_one_bedroom": 1332.0,
+  "median_house_at_market": 566452.6527871054
+ },
+ "a_ghent_house_bought_with_a_va_loan_a_month": 4623.094337288164,
+ "rows": {
+  "VA loan, first use, no money down; ground rent at the public's real rate, rising with prices": {
+   "the_pair_a_month": 3378.9259765236293,
+   "a_home_on_average": 1689.4629882618146,
+   "house_a_month": 2252.6173176824195,
+   "accessory_home_a_month": 1126.3086588412098,
+   "principal_in_year_one_a_month": 246.35293887800822,
+   "accessory_home_against_ghents_median_rent": -328.8140420810528,
+   "accessory_home_against_norfolks_studio_or_one_bedroom": -205.69134115879024,
+   "owner_pays_if_the_accessory_home_lets_at_cost": 2252.6173176824195,
+   "owner_pays_if_it_lets_at_norfolks_studio_rent": 2046.9259765236293
+  },
+  "VA loan, first use, no money down; ground rent at repaid over 30 years at the city's rate": {
+   "the_pair_a_month": 3707.6174925121695,
+   "a_home_on_average": 1853.8087462560848,
+   "house_a_month": 2471.7449950081127,
+   "accessory_home_a_month": 1235.8724975040564,
+   "principal_in_year_one_a_month": 246.35293887800822,
+   "accessory_home_against_ghents_median_rent": -219.25020341820618,
+   "accessory_home_against_norfolks_studio_or_one_bedroom": -96.12750249594365,
+   "owner_pays_if_the_accessory_home_lets_at_cost": 2471.7449950081127,
+   "owner_pays_if_it_lets_at_norfolks_studio_rent": 2375.6174925121695
+  },
+  "the trust builds at the city's rate; ground rent at the public's real rate, rising with prices": {
+   "the_pair_a_month": 2851.309169913093,
+   "a_home_on_average": 1425.6545849565464,
+   "house_a_month": 1900.8727799420617,
+   "accessory_home_a_month": 950.4363899710308,
+   "principal_in_year_one_a_month": 411.98837810006796,
+   "accessory_home_against_ghents_median_rent": -504.6863109512317,
+   "accessory_home_against_norfolks_studio_or_one_bedroom": -381.56361002896915,
+   "owner_pays_if_the_accessory_home_lets_at_cost": 1900.8727799420617,
+   "owner_pays_if_it_lets_at_norfolks_studio_rent": 1519.3091699130928
+  },
+  "the trust builds at the city's rate; ground rent at repaid over 30 years at the city's rate": {
+   "the_pair_a_month": 3180.000685901633,
+   "a_home_on_average": 1590.0003429508165,
+   "house_a_month": 2120.0004572677553,
+   "accessory_home_a_month": 1060.0002286338777,
+   "principal_in_year_one_a_month": 411.98837810006796,
+   "accessory_home_against_ghents_median_rent": -395.12247228838487,
+   "accessory_home_against_norfolks_studio_or_one_bedroom": -271.99977136612233,
+   "owner_pays_if_the_accessory_home_lets_at_cost": 2120.0004572677553,
+   "owner_pays_if_it_lets_at_norfolks_studio_rent": 1848.000685901633
+  }
+ }
+}
