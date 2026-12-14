@@ -1,0 +1,29 @@
+{
+ "house": {
+  "lot_sq_ft": 4403,
+  "homes": 2,
+  "people": 3.75,
+  "floor_sq_ft": 1614,
+  "covered": 0.25,
+  "homes_an_acre": 19.8,
+  "build_hard": 275671
+ },
+ "court": {
+  "lot_sq_ft": 16640,
+  "homes": 12,
+  "people": 30,
+  "floor_sq_ft": 12960,
+  "covered": 0.39,
+  "homes_an_acre": 31.4,
+  "build_hard": 2205370
+ },
+ "five": {
+  "lot_sq_ft": 43681,
+  "homes": 91,
+  "people": 227.5,
+  "floor_sq_ft": 116160,
+  "covered": 0.53,
+  "homes_an_acre": 90.7,
+  "build_hard": 21840000
+ }
+}

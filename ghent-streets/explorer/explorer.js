@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { fitPattern, PATTERNS, SQFT } from './patterns.js';
 
 const $ = (id) => document.getElementById(id);
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -59,6 +60,7 @@ const streetsByName = new Map();    // name → [[x, y], …][]
 let three = null;                   // { renderer, scene, camera, controls } when WebGL runs
 let picked = null;
 let activeKit = null;               // { id, group, tweens, start }
+let activePattern = null;           // { id, root, tweens, start, dur }
 let flight = null;
 
 // ── Small helpers ──
@@ -176,6 +178,23 @@ function buildPanel() {
   before.textContent = 'Before';
   before.addEventListener('click', () => applyKit(null));
   kits.append(before);
+
+  const pats = $('patterns');
+  for (const pat of PATTERNS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = pat.label;
+    b.dataset.pattern = pat.id;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => applyPattern(pat.id));
+    pats.append(b);
+  }
+  const none = document.createElement('button');
+  none.type = 'button';
+  none.className = 'before';
+  none.textContent = 'As it is';
+  none.addEventListener('click', () => applyPattern(null));
+  pats.append(none);
 }
 
 function fillLot(p) {
@@ -221,6 +240,7 @@ function fillLot(p) {
   $('kits').hidden = !hasBuilding;
   $('rule').hidden = true;
   setPressed(null);
+  fillPattern(null);
   $('panel').scrollTop = 0;
 }
 
@@ -240,11 +260,12 @@ function setPressed(id) {
 }
 
 // ── Selection ──
-function select(gpin, kitId = null, { fly = true } = {}) {
+function select(gpin, kitId = null, { fly = true, patternId = null } = {}) {
   const p = parcels.get(gpin);
   if (!p) return;
   if (picked && picked !== p) unhighlight(picked);
   applyKit(null, { silent: true });
+  applyPattern(null, { silent: true });
   picked = p;
   $('corner-pick').value = p.corner || (HEROES[gpin] && HEROES[gpin].page) ? gpin : '';
   fillLot(p);
@@ -254,11 +275,13 @@ function select(gpin, kitId = null, { fly = true } = {}) {
     if (fly) { if (p.hero) glide(p.hero.def.view('picked')); else flyTo(p); }
   }
   if (kitId) applyKit(kitId);
-  else writeHash();
+  if (patternId) applyPattern(patternId, { fly: !kitId });
+  if (!kitId && !patternId) writeHash();
 }
 
 function deselect() {
   applyKit(null, { silent: true });
+  applyPattern(null, { silent: true });
   if (picked) unhighlight(picked);
   picked = null;
   $('intro').hidden = false;
@@ -269,7 +292,7 @@ function deselect() {
 }
 
 function writeHash() {
-  const h = picked ? `#p=${picked.gpin}${activeKit ? `&t=${activeKit.id}` : ''}` : ' ';
+  const h = picked ? `#p=${picked.gpin}${activeKit ? `&t=${activeKit.id}` : ''}${activePattern ? `&g=${activePattern.id}` : ''}` : ' ';
   if (location.hash !== h.trim()) history.replaceState(null, '', h.trim() || location.pathname + location.search);
 }
 
@@ -277,8 +300,11 @@ function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   const g = q.get('p');
   if (g && parcels.has(g)) {
-    if (!picked || picked.gpin !== g) select(g, q.get('t'), { fly: true });
-    else if ((activeKit && activeKit.id) !== q.get('t')) applyKit(q.get('t'));
+    if (!picked || picked.gpin !== g) select(g, q.get('t'), { fly: true, patternId: q.get('g') });
+    else {
+      if ((activeKit && activeKit.id) !== q.get('t')) applyKit(q.get('t'));
+      if ((activePattern && activePattern.id) !== q.get('g')) applyPattern(q.get('g'));
+    }
   }
 }
 
@@ -2016,6 +2042,99 @@ function applyKit(id, { silent = false } = {}) {
 }
 
 
+// ── Patterns: new homes on the lot's open ground (patterns.js fits them; this draws them) ──
+const PATTERN_MAT = {};
+function patternMats() {
+  if (PATTERN_MAT.house) return PATTERN_MAT;
+  const c = DARK ? { house: 0xb8694a, adu: 0xc98a66, cottage: 0xb8694a, five: 0xb8694a, yard: 0x3e4f36 }
+    : { house: 0xc97650, adu: 0xe0a27c, cottage: 0xc97650, five: 0xc97650, yard: 0xa9b98f };
+  for (const [k, v] of Object.entries(c)) PATTERN_MAT[k] = k === 'yard' ? new THREE.MeshLambertMaterial({ color: v }) : std(v);
+  PATTERN_MAT.roof = std(DARK ? 0x6e4433 : 0x8a4e36, { side: THREE.DoubleSide });
+  return PATTERN_MAT;
+}
+
+function fillPattern(id, r = null) {
+  for (const b of $('patterns').querySelectorAll('button[data-pattern]')) b.setAttribute('aria-pressed', String(b.dataset.pattern === id));
+  const out = $('pattern-out');
+  if (!id || !r) { out.hidden = true; return; }
+  $('pattern-note').textContent = r.note;
+  const sq = (m2) => `${fmt(Math.round(m2 / SQFT / 10) * 10)} sq ft`;
+  const facts = r.homes ? [
+    ['New homes', fmt(r.homes)],
+    ['New neighbours', fmt(Math.round(r.people))],
+    ['Floor area', sq(r.floor_m2)],
+    ['Ground covered', `${Math.round((100 * r.footprint_m2) / r.lot_m2)}% of the lot`],
+    ['Homes an acre', r.homes_an_acre.toFixed(0)],
+    ['Parking', 'none'],
+  ] : [['Lot', sq(r.lot_m2)]];
+  $('pattern-facts').replaceChildren(...facts.flatMap(([k, v]) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    return [dt, dd];
+  }));
+  out.hidden = false;
+}
+
+// A pitched roof on a rectangle (four corners in order), its ridge along the long side.
+function gableMesh(poly, y, rise, mat) {
+  let [a, b, c, d] = poly;
+  if (Math.hypot(b[0] - a[0], b[1] - a[1]) < Math.hypot(c[0] - b[0], c[1] - b[1])) [a, b, c, d] = [b, c, d, a];
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const r0 = mid(d, a), r1 = mid(b, c);
+  const V = (q, h) => to3(q[0], q[1], h);
+  const tris = [[a, y], [b, y], [r1, y + rise], [a, y], [r1, y + rise], [r0, y + rise],
+    [c, y], [d, y], [r0, y + rise], [c, y], [r0, y + rise], [r1, y + rise],
+    [b, y], [c, y], [r1, y + rise], [d, y], [a, y], [r0, y + rise]];
+  const g = new THREE.BufferGeometry().setFromPoints(tris.map(([q, h]) => V(q, h)));
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+function clearPattern() {
+  if (activePattern && three) {
+    three.scene.remove(activePattern.root);
+    activePattern.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+  }
+  activePattern = null;
+}
+
+function applyPattern(id, { silent = false, fly: doFly = true } = {}) {
+  clearPattern();
+  const pat = PATTERNS.find((x) => x.id === id) || null;
+  if (!pat || !picked) { if (!silent) { fillPattern(null); writeHash(); } return; }
+  const r = fitPattern(pat.id, picked.poly, picked.buildings.map((b) => b.poly), { park: /^615 /.test(picked.cls || '') });
+  if (!silent) fillPattern(pat.id, r);
+  const root = new THREE.Group(), tweens = [];
+  if (three) {
+    const M = patternMats();
+    const yard = flatMesh(picked.poly, M.yard.color.getHex(), 0.075);
+    root.add(yard);
+    r.pieces.forEach((pc, i) => {
+      const m = extrudeMesh(pc.poly, pc.y0, pc.y1, M[pc.kind] || M.house);
+      const g = new THREE.Group();
+      g.add(m);
+      if (pc.kind !== 'five') g.add(gableMesh(pc.poly, pc.y1, pc.kind === 'adu' ? 1.6 : 2.4, M.roof));
+      root.add(g);
+      const t0 = Math.min(0.6, (i / Math.max(1, r.pieces.length)) * 0.6);
+      tweens.push({ t0, t1: t0 + 0.4, fn: (k) => { g.scale.y = Math.max(0.001, ease(k)); } });
+      if (!REDUCE) g.scale.y = 0.001;
+    });
+    three.scene.add(root);
+    if (doFly) {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const [x, y] of picked.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const L = Math.max(28, Math.hypot(x1 - x0, y1 - y0));
+      const target = to3((x0 + x1) / 2, (y0 + y1) / 2, 2);
+      fly({ pos: target.clone().add(new THREE.Vector3(L * 0.75, L * 0.8, L * 0.95)), target });
+    }
+  }
+  activePattern = { id: pat.id, root, tweens, start: performance.now(), dur: 1600 };
+  writeHash();
+}
+
+
 // ── Hero: 801 Stockley Gardens ──
 // The district's showpiece, modelled by hand rather than extruded: a 1914 Mediterranean-revival
 // house (assessor: 2½-story brick, 2,730 sq ft, with a 1,245 sq ft wraparound open porch and a
@@ -2957,6 +3076,10 @@ function tick(now) {
   if (activeKit && activeKit.tweens.length && !REDUCE) {
     const k = clamp01((now - activeKit.start) / activeKit.dur);
     for (const t of activeKit.tweens) t.fn(clamp01((k - t.t0) / (t.t1 - t.t0)));
+  }
+  if (activePattern && activePattern.tweens.length && !REDUCE) {
+    const k = clamp01((now - activePattern.start) / activePattern.dur);
+    for (const t of activePattern.tweens) t.fn(clamp01((k - t.t0) / (t.t1 - t.t0)));
   }
   controls.update();
   renderer.render(scene, camera);

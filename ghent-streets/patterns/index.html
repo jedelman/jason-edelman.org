@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three Ways to Build Where the Cars Were — Ghent Streets</title>
+  <meta name="description" content="A shop stays open when enough people live within a walk of it. Three patterns for homes on Ghent's parking, each fitted to its site, with sample plans and a car-free Ghent drawn two ways." />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ghent Streets" />
+  <meta property="og:title" content="Three Ways to Build Where the Cars Were — Ghent Streets" />
+  <meta property="og:description" content="Three patterns for homes on Ghent's parking, each fitted to its site, with sample plans and a car-free Ghent drawn two ways." />
+  <meta property="og:url" content="https://jason-edelman.org/ghent-streets/patterns/" />
+  <meta property="og:image" content="https://jason-edelman.org/ghent-streets/patterns/aerial-five.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="canonical" href="https://jason-edelman.org/ghent-streets/patterns/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <style>
+    .pattern {
+      display: grid;
+      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      gap: 1.25rem 2rem;
+      align-items: start;
+      margin: 1.5rem 0 2.75rem;
+    }
+    .pattern figure { margin: 0; }
+    .pattern figure img {
+      display: block; width: 100%; height: auto;
+      border: 1px solid var(--rule-strong); background: #f3ede0;
+    }
+    .pattern figcaption, .wide-fig figcaption {
+      font-family: var(--mono); font-size: 0.65rem; line-height: 1.55;
+      letter-spacing: 0.03em; color: rgba(var(--ink-rgb),0.65); margin-top: 0.4rem;
+    }
+    .pattern h3 { margin-top: 0; }
+    .pattern .cs-facts { margin-bottom: 1rem; }
+    .pattern .try { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.03em; }
+    .pattern .try a, .wide-fig figcaption a { color: var(--gold); }
+    @media (max-width: 640px) {
+      .pattern { grid-template-columns: 1fr; }
+      .pattern figure { max-width: 17rem; }
+    }
+    .wide-fig { margin: 1.75rem 0 2rem; }
+    .wide-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-strong); background: #fff; }
+    .model-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.88rem; }
+    .model-table th {
+      font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--gold); border-bottom: 2px solid var(--ink); padding: 0.5rem 0.75rem; text-align: left;
+    }
+    .model-table td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    .model-table td.n, .model-table th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .unchecked li { margin-bottom: 0.45rem; }
+    .article-body code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<!-- DRAFT for Jason's pass before merge. Figures come from upcycle-suburbs/README.md (the car-free Ghent sections),
+     upcycle-suburbs/data/output/ghent_aerial*.json and patterns/plans.json (data/scripts/pattern_plans.py). -->
+
+<header>
+  <div class="container">
+    <a class="site-name" href="/ghent-streets/">Ghent <span>Streets</span></a>
+    <span class="issue-line">Norfolk, Virginia · HC-G2 Campaign</span>
+  </div>
+  <div class="container">
+    <nav>
+      <a href="/ghent-streets/">Home</a>
+      <a href="../blog/">Blog</a>
+      <a href="../policy/">Policy</a>
+      <a href="../case-studies/">Case Studies</a>
+      <a href="../zines/">Zines</a>
+      <a href="../about.html">About</a>
+      <a href="../get-involved.html">Get Involved</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" style="padding-bottom:1.5rem;">
+  <div class="container">
+    <p class="hero-label">Patterns · Car-free Ghent</p>
+    <h1>Three Ways to Build Where the Cars Were</h1>
+    <p class="hero-deck">A shop stays open when enough people live within a walk of it. Ghent gives 29% of its ground to cars. These three patterns put homes on that ground, each where it fits.</p>
+  </div>
+</div>
+
+<article class="article-body">
+  <div class="container">
+
+    <div class="policy-meta">
+      <span>Draft</span>
+      <span>Ghent Neighborhood League · Ghent Square</span>
+      <span>December 2026</span>
+    </div>
+
+    <h2>From one rule to a car-free Ghent</h2>
+
+    <p>This campaign started with one rule: let HC-G2's first floors hold a café, a corner store or a bookshop by right. That's still the ask. But a shop that's allowed still has to stay open, and what keeps it open is people within a walk. So we asked the next question: what would it take for Ghent to live without cars, and for more people to live here?</p>
+
+    <p>We modelled Ghent's two civic leagues, the Ghent Neighborhood League and the Ghent Square Community Association: 1.72 square kilometres, 6,523 residents and their 3,952 cars. Daily needs are already close. Door to door, the median resident is 8 minutes from a grocery, 12 from a pharmacy, 7 from a library and 5 from a school, mostly on foot. The trip to work is what needs a bus, and every bus through the middle of Ghent comes once an hour. With buses every 10 minutes on the routes that already pass, Ghent passes the model's car-free test, the trip to work included.</p>
+
+    <p>That frees the ground. Today 29% of it is for cars: 13% streets and 15% parking. Given back, the streets become sidewalks, walking streets, plazas, planted streets and a bus way, and the parking lots become places to live. With five floors on the lots, green goes from 36% to 50% of Ghent while the number of people nearly doubles. Density and green rise together, because the parking was taking the space.</p>
+
+    <h2>Patterns, not a plan</h2>
+
+    <p>No two lots in Ghent are alike, and a plan that fixes every building in advance breaks on the first lot that doesn't fit. So we offer patterns: three ways to build homes without parking, each with a rule for how it meets a lot. Fit the pattern to the site, mix them on a big lot, start with one and add another later. The <a href="../explorer/">parcel explorer</a> fits all three to any lot you pick, keeping the buildings already there.</p>
+
+    <p>Each pattern below comes with a sample plan: one lot, one building, its numbers. None has a parking space.</p>
+
+    <section class="pattern" aria-labelledby="p-house">
+      <figure>
+        <a href="plan-house.svg"><img src="plan-house.svg" width="452" height="660" loading="lazy" alt="Sample plan: a 37 by 119 foot lot with a two-floor house at the street, a garden behind it, and an accessory home at the back of the garden. A side path runs from the street to the back. No parking."></a>
+        <figcaption>Sample plan: Ghent's median house lot, 37 × 119 ft. Tap the plan to open it full size.</figcaption>
+      </figure>
+      <div>
+        <h3 id="p-house">1. A house and its accessory home</h3>
+        <p>A two-floor house of 1,076 square feet and, at the back of its garden, an accessory home of 538 square feet, half the house. Where there's already a house, the accessory home goes in the yard.</p>
+        <dl class="cs-facts">
+          <dt>Homes</dt><dd>2, for about 4 people</dd>
+          <dt>Floor area</dt><dd>1,614 sq ft</dd>
+          <dt>Ground covered</dt><dd>25%</dd>
+          <dt>Homes an acre</dt><dd>20</dd>
+          <dt>Building cost</dt><dd>$275,671, hard cost only</dd>
+        </dl>
+        <p><strong>Where it fits:</strong> the yard behind a house, or a small lot on a quiet street. It keeps the street's scale and brings the fewest people. On ground held in trust, the accessory home costs $975 to $1,278 a month to carry, under Ghent's median rent of $1,455.</p>
+        <p class="try">Try it: <a href="../explorer/#p=1428627035&amp;g=house">746 Graydon Avenue</a>, a parking lot: one house and its accessory home.</p>
+      </div>
+    </section>
+
+    <section class="pattern" aria-labelledby="p-court">
+      <figure>
+        <a href="plan-court.svg"><img src="plan-court.svg" width="452" height="660" loading="lazy" alt="Sample plan: a 104 by 160 foot lot with twelve two-floor cottages in two rows of six, facing a 20 foot courtyard that opens to the street, with yards behind each row. No parking."></a>
+        <figcaption>Sample plan: 104 × 160 ft, twelve cottages. Tap the plan to open it full size.</figcaption>
+      </figure>
+      <div>
+        <h3 id="p-court">2. A cottage court</h3>
+        <p>Twelve two-floor cottages of 1,076 square feet in two rows, facing a shared courtyard that opens to the street. Each cottage is 20 by 27 feet, six feet from the next, with a 10-foot yard behind. Norfolk has no cottage-court rule, so we drew these to Oregon's model code for cottage clusters, as a yardstick.</p>
+        <dl class="cs-facts">
+          <dt>Homes</dt><dd>12, for about 30 people</dd>
+          <dt>Floor area</dt><dd>12,960 sq ft</dd>
+          <dt>Ground covered</dt><dd>39%</dd>
+          <dt>Homes an acre</dt><dd>31</dd>
+          <dt>Building cost</dt><dd>$2,205,370, hard cost only</dd>
+        </dl>
+        <p><strong>Where it fits:</strong> a lot of a third of an acre or more in the middle of a block, where five floors would loom over the houses around it. Each cottage is a house of its own, so each can have its own owner.</p>
+        <p class="try">Try it: <a href="../explorer/#p=1428704230&amp;g=court">520 Boissevain Avenue</a>, a parking lot: eight cottages.</p>
+      </div>
+    </section>
+
+    <section class="pattern" aria-labelledby="p-five">
+      <figure>
+        <a href="plan-five.svg"><img src="plan-five.svg" width="452" height="660" loading="lazy" alt="Sample plan: a one-acre lot, 209 feet square, with a five-floor building 33 feet deep wrapped around a courtyard, a gate from the street, and a ground floor for shops or homes. The street has a bus stop and no curb parking."></a>
+        <figcaption>Sample plan: one acre, 209 × 209 ft. Tap the plan to open it full size.</figcaption>
+      </figure>
+      <div>
+        <h3 id="p-five">3. Five floors around a courtyard</h3>
+        <p>Five floors along the edges of the lot, 33 feet deep, around a courtyard. The ground floor holds shops or homes, and the homes average 1,076 square feet.</p>
+        <dl class="cs-facts">
+          <dt>Homes</dt><dd>91, for about 228 people</dd>
+          <dt>Floor area</dt><dd>116,160 sq ft</dd>
+          <dt>Ground covered</dt><dd>53%</dd>
+          <dt>Homes an acre</dt><dd>91</dd>
+          <dt>Building cost</dt><dd>$21,840,000, hard cost only</dd>
+        </dl>
+        <p><strong>Where it fits:</strong> a large parking lot on a street with a bus, where the most neighbours can live within a walk of the most shops.</p>
+        <p class="try">Try it: <a href="../explorer/#p=1428704230&amp;g=five">520 Boissevain Avenue</a>: thirty homes.</p>
+      </div>
+    </section>
+
+    <h2>Ghent drawn two ways</h2>
+
+    <p>We drew a car-free Ghent twice, on the same 28 acres of lots: the parking of shops, offices, institutions and the medical campus, 68 parcels. The streets, the parking and the buses change the same way in both. Only what goes on the lots differs.</p>
+
+    <figure class="wide-fig">
+      <img src="aerial-five.webp" width="1600" height="1671" loading="lazy" alt="Two maps of Ghent side by side. Today: grey streets and parking threaded through the blocks, red dots for 3,952 cars. Car-free: the streets and parking turned to sidewalks, planted streets and a blue bus way, new homes on the former parking lots, and 12,533 black dots for residents. Bars below show the ground by use: 29% for cars today, none car-free.">
+      <figcaption>Five floors on the lots: 6,010 new neighbours, 12,533 residents in all. One dot a resident, one a car.</figcaption>
+    </figure>
+
+    <figure class="wide-fig">
+      <img src="aerial-house.webp" width="1600" height="1671" loading="lazy" alt="The same pair of maps, with the former parking lots cut into house lots, each holding a house and an accessory home, and accessory homes added in 72 backyards. 7,145 residents.">
+      <figcaption>Houses and accessory homes on the lots, and 72 more in backyards: 622 new neighbours, 7,145 residents in all.</figcaption>
+    </figure>
+
+    <table class="model-table">
+      <thead>
+        <tr><th>A resident's share</th><th class="n">Today</th><th class="n">Five floors</th><th class="n">Houses</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Residents</td><td class="n">6,523</td><td class="n">12,533</td><td class="n">7,145</td></tr>
+        <tr><td>Sidewalks, walking streets and plazas</td><td class="n">16.8 m²</td><td class="n">21.2 m²</td><td class="n">37.1 m²</td></tr>
+        <tr><td>Floor of shops, cafés and workplaces</td><td class="n">5.5 m²</td><td class="n">7.7 m²</td><td class="n">13.5 m²</td></tr>
+        <tr><td>Public green</td><td class="n">34.8 m²</td><td class="n">29.5 m²</td><td class="n">43.8 m²</td></tr>
+        <tr><td>Public open space, green and walking</td><td class="n">51.6 m²</td><td class="n">50.6 m²</td><td class="n">80.9 m²</td></tr>
+        <tr><td>Yards and gardens</td><td class="n">60.7 m²</td><td class="n">39.4 m²</td><td class="n">82.5 m²</td></tr>
+        <tr><td>Residents a hectare of walking space</td><td class="n">594</td><td class="n">473</td><td class="n">270</td></tr>
+      </tbody>
+    </table>
+
+    <p>Both give every resident more sidewalk and more shop floor than today. Five floors nearly doubles the neighbours, and the sidewalks still get less crowded, because the cars were taking the room. Houses and accessory homes give everyone more of everything except neighbours: a tenth as many newcomers, and the number of people within a walk is what keeps a shop open. The cottage court falls between them; we haven't drawn it for all of Ghent yet.</p>
+
+    <p>Which pattern goes where is a choice for the neighbourhood, not for the model. The houses could come first and the five floors later, or the houses where the neighbours want them.</p>
+
+    <h2>A sample pre-approved plan</h2>
+
+    <p>The three plans above are drawn like pages of a catalog: a fixed lot, a fixed building, its numbers. Some cities publish exactly that. South Bend, Indiana offers "a set of pre-approved building types at no cost," from a carriage house to a small apartment building, and its terms are a trade: "In exchange for significant time and cost savings, the buildings must be built to match the building design, including all architectural details, with minor variations permitted."</p>
+
+    <p>A Ghent catalog could start with these three patterns, drawn by architects for Ghent's streets and reviewed once, so a household or a small builder could build one on a fitting lot without starting from a blank page. Ours are samples: drawn to our own clearances and Oregon's yardstick, and approved by no one.</p>
+    <!-- VERIFY: what review a new building in HC-G2 goes through today (ARB certificate of appropriateness?) and whether a pre-approved set could stand in for it -->
+
+    <h2>Who holds the ground</h2>
+
+    <p>A pattern says what gets built, not who it's for. The accessory home above rents for less than Ghent's median when the ground is held in trust and the building is paid for at the public's borrowing rate. Bought and let at market, the same home would follow Ghent's prices. We work through those numbers in <a href="/upcycle-suburbs/">Upcycle the Suburbs</a>, which includes a <a href="/upcycle-suburbs/small-trust/">calculator for a small housing trust</a>. Ground held in common, by neither the state nor a landlord, is the argument <a href="https://power-explained.jason-edelman.org/">Power Explained</a> makes at length.</p>
+
+    <h2>What we haven't checked</h2>
+
+    <ul class="unchecked">
+      <li>HC-G2's limits on height, setbacks and density, for each pattern. <!-- VERIFY: HC-G2 height, setback, density and use rules for each pattern --></li>
+      <li>Whether Norfolk's rule allowing accessory homes by right reaches HC-G2, and whether a household on ground held in trust counts as the owner who must live on site. Norfolk's October 2025 notice allows them in residential districts except MF-AC, up to 800 square feet or half the house. <!-- VERIFY: does the ADU rule apply in HC-G2? --></li>
+      <li>What the lots' own zoning allows. They're commercial parking lots.</li>
+      <li>The full cost. The figures above are construction only: the ICC's building valuation table for the house and the cottages, and the model's $240,000 a home for five floors. Site work, fees, design and land are extra.</li>
+      <li>Paths. A house lot in the middle of a parking lot needs a way to the street, which we haven't drawn.</li>
+      <li>The clearances. Ours keep 1.5 metres from every building and 1 metre from the lot line, and they are not Norfolk's setbacks.</li>
+    </ul>
+
+    <h2>How we got these numbers</h2>
+
+    <p>The car-free Ghent model, its sources and every figure on this page are in the <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/README.md">Upcycle the Suburbs README</a>, with the scripts that make them. The sample plans are drawn by <code>ghent-streets/data/scripts/pattern_plans.py</code>, and the explorer's patterns are in <code>ghent-streets/explorer/patterns.js</code>.</p>
+
+    <p>Sources: <a href="https://southbendin.gov/bsb/preapprovedplans">City of South Bend, Build South Bend: Pre-Approved Building Plan Sets</a>; <a href="https://news.nd.edu/news/south-bend-offers-free-pre-approved-house-plans-with-input-from-notre-dame/">Notre Dame News, September 15, 2022</a>; <a href="https://www.oregon.gov/lcd/Housing/Documents/2025_LargeCities_HousingModelCode.pdf">Oregon Housing Model Code, Large Cities (2025)</a>; <a href="https://www.norfolk.gov/DocumentCenter/View/106263/Development-Notice---ADU-Updates">City of Norfolk, Development Notice: ADU Updates (October 2025)</a>; <a href="https://www.kirklandwa.gov/files/sharedassets/public/v/2/development-services/pdfs/building-pdfs/icc-august-2025.pdf">ICC Building Valuation Data, August 2025</a>.</p>
+
+  </div>
+</article>
+
+<footer>
+  <div class="container">
+    <div class="footer-note">
+      <p>Ghent Streets · Norfolk, Virginia · HC-G2 Campaign</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
