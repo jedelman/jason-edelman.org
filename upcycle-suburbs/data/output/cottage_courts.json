@@ -1,0 +1,360 @@
+{
+ "what": "Cottage courts in place of five-floor courtyard buildings: how many homes an acre, and how far they take the car-free test.",
+ "home": {
+  "sq_ft": 1076,
+  "footprint_ft": [
+   20.0,
+   27.0
+  ],
+  "floors": 2
+ },
+ "oregon_minimums": {
+  "cottages_a_cluster_max": 12,
+  "average_footprint_sq_ft_max_over_15_ft": 900,
+  "height_ft_max": 25,
+  "setback_ft": 5.0,
+  "courtyard_sq_ft_a_cottage": 150,
+  "courtyard_width_ft_min": 15,
+  "separation_ft_2021_code": 6.0,
+  "parking_min": 0,
+  "minimum_density_sq_ft_a_home": 3630
+ },
+ "layouts": {
+  "tight": {
+   "cottages": 12,
+   "lot_ft": [
+    160.0,
+    79.0
+   ],
+   "lot_acres": 0.29017447199265384,
+   "homes_an_acre": 41.35443037974684,
+   "courtyard_ft": 15.0,
+   "private_yard_ft": 0.0
+  },
+  "with yards": {
+   "cottages": 12,
+   "lot_ft": [
+    160.0,
+    104.0
+   ],
+   "lot_acres": 0.3820018365472911,
+   "homes_an_acre": 31.41346153846154,
+   "courtyard_ft": 20.0,
+   "private_yard_ft": 10.0
+  },
+  "floor": {
+   "homes_an_acre": 12.0,
+   "note": "Oregon's minimum density, one home per 3,630 sq ft"
+  }
+ },
+ "runs": {
+  "five floors": {
+   "nobody_moves_shops_and_parks_come_to_them": {
+    "pass": 0.7893323661520867,
+    "pass_off_the_base": 0.8484726679719591,
+    "moved_people": 0.0,
+    "homes": 0.0,
+    "acres_of_lots": 0.0,
+    "share_of_the_lots": 0.0,
+    "opened": {
+     "grocery": 15,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 16884.726880398448,
+     "in_play_with_no_park_in_ten_minutes": 514.2214123229228,
+     "off_the_base_outside_the_ground_in_play": 33360.823224315085
+    }
+   },
+   "plus_the_shops_the_density_keeps_open": {
+    "pass": 0.9285972951066052,
+    "pass_off_the_base": 1.0,
+    "moved_people": 118835.89745165607,
+    "homes": 47534.35898066243,
+    "acres_of_lots": 552.7527486453537,
+    "share_of_the_lots": 0.23158746291953064,
+    "opened": {
+     "grocery": 11,
+     "pharmacy": 13,
+     "clinic": 0
+    },
+    "still_failing": {
+     "on_military_land": 17204.280125458885,
+     "in_play_with_no_park_in_ten_minutes": 1.5944774934595755e-11,
+     "off_the_base_outside_the_ground_in_play": 1.0442094965968755e-11
+    }
+   },
+   "plus_public_things": {
+    "pass": 0.9314820843059277,
+    "pass_off_the_base": 0.9975406341470099,
+    "moved_people": 36405.21487247063,
+    "homes": 14562.085948988251,
+    "acres_of_lots": 169.335049570936,
+    "share_of_the_lots": 0.07094650295198611,
+    "opened": {
+     "grocery": 16,
+     "pharmacy": 15,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 15959.389068423212,
+     "in_play_with_no_park_in_ten_minutes": 549.8092451891937,
+     "off_the_base_outside_the_ground_in_play": -1.6167163107137223e-11
+    }
+   },
+   "plus_public_things_parks_until_none_are_short": {
+    "pass": 0.933221922326714,
+    "pass_off_the_base": 0.9994158089506524,
+    "moved_people": 36405.21487247063,
+    "homes": 14562.085948988251,
+    "acres_of_lots": 169.335049570936,
+    "share_of_the_lots": 0.07094650295198611,
+    "opened": {
+     "grocery": 16,
+     "pharmacy": 15,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 15959.389068423212,
+     "in_play_with_no_park_in_ten_minutes": 130.6001868317618,
+     "off_the_base_outside_the_ground_in_play": -1.6167163107137223e-11
+    }
+   }
+  },
+  "tight": {
+   "nobody_moves_shops_and_parks_come_to_them": {
+    "pass": 0.7899598440240865,
+    "pass_off_the_base": 0.8491489554661734,
+    "moved_people": 0.0,
+    "homes": 0.0,
+    "acres_of_lots": 0.0,
+    "share_of_the_lots": 0.0,
+    "opened": {
+     "grocery": 15,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 16884.726880398448,
+     "in_play_with_no_park_in_ten_minutes": 363.0323908632247,
+     "off_the_base_outside_the_ground_in_play": 33360.823224315085
+    }
+   },
+   "plus_the_shops_the_density_keeps_open": {
+    "pass": 0.8999796940140841,
+    "pass_off_the_base": 0.9637460516595029,
+    "moved_people": 103047.99009507666,
+    "homes": 41219.19603803066,
+    "acres_of_lots": 996.7298705247696,
+    "share_of_the_lots": 0.4176010747963631,
+    "opened": {
+     "grocery": 17,
+     "pharmacy": 17,
+     "clinic": 0
+    },
+    "still_failing": {
+     "on_military_land": 15994.77467992381,
+     "in_play_with_no_park_in_ten_minutes": 5623.2037208852325,
+     "off_the_base_outside_the_ground_in_play": 2481.6319008588393
+    }
+   },
+   "plus_public_things": {
+    "pass": 0.9325334408203293,
+    "pass_off_the_base": 0.9986737725322486,
+    "moved_people": 36405.21487247062,
+    "homes": 14562.085948988248,
+    "acres_of_lots": 352.12880011327564,
+    "share_of_the_lots": 0.1475318135260032,
+    "opened": {
+     "grocery": 16,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 15959.389068423212,
+     "in_play_with_no_park_in_ten_minutes": 296.48786174164036,
+     "off_the_base_outside_the_ground_in_play": -8.083581553568611e-12
+    }
+   },
+   "plus_public_things_parks_until_none_are_short": {
+    "pass": 0.933221922326714,
+    "pass_off_the_base": 0.9994158089506521,
+    "moved_people": 36405.21487247062,
+    "homes": 14562.085948988248,
+    "acres_of_lots": 352.12880011327564,
+    "share_of_the_lots": 0.1475318135260032,
+    "opened": {
+     "grocery": 16,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 15959.389068423212,
+     "in_play_with_no_park_in_ten_minutes": 130.6001868317618,
+     "off_the_base_outside_the_ground_in_play": -8.083581553568611e-12
+    }
+   }
+  },
+  "with yards": {
+   "nobody_moves_shops_and_parks_come_to_them": {
+    "pass": 0.790440059450224,
+    "pass_off_the_base": 0.8496665254104183,
+    "moved_people": 0.0,
+    "homes": 0.0,
+    "acres_of_lots": 0.0,
+    "share_of_the_lots": 0.0,
+    "opened": {
+     "grocery": 15,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 16884.726880398448,
+     "in_play_with_no_park_in_ten_minutes": 247.32583991152327,
+     "off_the_base_outside_the_ground_in_play": 33360.823224315085
+    }
+   },
+   "plus_the_shops_the_density_keeps_open": {
+    "pass": 0.8103195946882162,
+    "pass_off_the_base": 0.8671069578807876,
+    "moved_people": 78957.64871112022,
+    "homes": 31583.059484448087,
+    "acres_of_lots": 1005.3988939034591,
+    "share_of_the_lots": 0.4212331456185906,
+    "opened": {
+     "grocery": 14,
+     "pharmacy": 17,
+     "clinic": 0
+    },
+    "still_failing": {
+     "on_military_land": 15993.745384959431,
+     "in_play_with_no_park_in_ten_minutes": 21237.531732303934,
+     "off_the_base_outside_the_ground_in_play": 8471.680945273287
+    }
+   },
+   "plus_public_things": {
+    "pass": 0.932815251393548,
+    "pass_off_the_base": 0.9989775043049693,
+    "moved_people": 36201.20230321344,
+    "homes": 14480.480921285376,
+    "acres_of_lots": 460.9641921682519,
+    "share_of_the_lots": 0.19313070450146153,
+    "opened": {
+     "grocery": 16,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 15959.389068423212,
+     "in_play_with_no_park_in_ten_minutes": 228.58639986827163,
+     "off_the_base_outside_the_ground_in_play": -1.6076563326456316e-11
+    }
+   },
+   "plus_public_things_parks_until_none_are_short": {
+    "pass": 0.9332219223267141,
+    "pass_off_the_base": 0.9994158089506523,
+    "moved_people": 36201.20230321344,
+    "homes": 14480.480921285376,
+    "acres_of_lots": 460.9641921682519,
+    "share_of_the_lots": 0.19313070450146153,
+    "opened": {
+     "grocery": 16,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 15959.389068423212,
+     "in_play_with_no_park_in_ten_minutes": 130.6001868317618,
+     "off_the_base_outside_the_ground_in_play": -1.6076563326456316e-11
+    }
+   }
+  },
+  "floor": {
+   "nobody_moves_shops_and_parks_come_to_them": {
+    "pass": 0.7908209083442929,
+    "pass_off_the_base": 0.8500769993980087,
+    "moved_people": 0.0,
+    "homes": 0.0,
+    "acres_of_lots": 0.0,
+    "share_of_the_lots": 0.0,
+    "opened": {
+     "grocery": 15,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 16884.726880398448,
+     "in_play_with_no_park_in_ten_minutes": 155.56137428214694,
+     "off_the_base_outside_the_ground_in_play": 33360.823224315085
+    }
+   },
+   "plus_the_shops_the_density_keeps_open": {
+    "pass": 0.6034213238873953,
+    "pass_off_the_base": 0.6441147013858667,
+    "moved_people": 29561.82688741799,
+    "homes": 11824.730754967195,
+    "acres_of_lots": 985.3942295805996,
+    "share_of_the_lots": 0.4128517681067796,
+    "opened": {
+     "grocery": 16,
+     "pharmacy": 17,
+     "clinic": 0
+    },
+    "still_failing": {
+     "on_military_land": 15993.747714808387,
+     "in_play_with_no_park_in_ten_minutes": 57840.19960164389,
+     "off_the_base_outside_the_ground_in_play": 21720.56488041037
+    }
+   },
+   "plus_public_things": {
+    "pass": 0.9291719298730151,
+    "pass_off_the_base": 0.999309843768995,
+    "moved_people": 35470.85286915132,
+    "homes": 14188.341147660529,
+    "acres_of_lots": 1182.361762305044,
+    "share_of_the_lots": 0.495375484710567,
+    "opened": {
+     "grocery": 15,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 16911.534021955562,
+     "in_play_with_no_park_in_ten_minutes": 154.289479123239,
+     "off_the_base_outside_the_ground_in_play": 4.331861331426545e-11
+    }
+   },
+   "plus_public_things_parks_until_none_are_short": {
+    "pass": 0.9292702472413841,
+    "pass_off_the_base": 0.999415808950652,
+    "moved_people": 35470.85286915132,
+    "homes": 14188.341147660529,
+    "acres_of_lots": 1182.361762305044,
+    "share_of_the_lots": 0.495375484710567,
+    "opened": {
+     "grocery": 15,
+     "pharmacy": 16,
+     "clinic": 0,
+     "library": 0
+    },
+    "still_failing": {
+     "on_military_land": 16911.534021955562,
+     "in_play_with_no_park_in_ten_minutes": 130.6001868317618,
+     "off_the_base_outside_the_ground_in_play": 4.331861331426545e-11
+    }
+   }
+  }
+ }
+}

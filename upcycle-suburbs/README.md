@@ -6507,6 +6507,88 @@ Sources: [CFPB HMDA data browser](https://ffiec.cfpb.gov/data-browser/) (Norfolk
 [GAO-25-106208](https://files.gao.gov/reports/GAO-25-106208/index.html); Freddie Mac's survey rate, the 30-year
 Treasury and TIPS from FRED (`raw/flows/fred/`). Run from `data/`: `python3 scripts/ghent_va.py` (after ghent_trust.py).
 
+*VA loans on trust ground, and cottage courts.* Jason, 12-14: "For VA loans - could they be used to buy into a CLT as
+long as they're owner occupied? Then we could use the VA for our initial capitalization", and then: "Could we hack
+this with cottage courts? Or does the geometry not pencil below 5 floors?" We read the rules at source; a † marks a
+quote read there.
+
+What VA's rules allow:
+- **A home on leased ground can carry a VA loan.** 38 CFR 36.4354(a)(2) accepts "A leasehold estate running or
+  renewable at the option of the lessee for a period of not less than 14 years from the maturity of the loan, … which
+  is assignable or transferable, if the same be subjected to the lien"†: 44 years or more for a 30-year loan. A lease
+  that isn't freely assignable needs VA to find "That such type of leasehold is customary in the area where the
+  property is located"†, that veterans would be prejudiced otherwise, and that its terms protect the veteran and the
+  government.
+- **A limit on resale disqualifies a home, with one exception.** 36.4354(b)(5)(iii) rules out property under a
+  restriction on conveying it recorded after 1 December 1976, unless "The veteran obtained the property under a State
+  or local political subdivision program designed to assist low-or moderate-income purchasers"†. Such a program may
+  hold a right of first offer for 90 days and set "a maximum price which the veteran may receive for the property upon
+  resale"†, above a floor the rule sets, and "The veteran must be fully informed and consent in writing to the housing
+  restrictions."† Any other limit needs the Secretary's approval "in the particular case"† ((b)(7)), and limits that
+  cut value are priced into VA's appraisal.
+- **It has been done.** Shelterforce (2015), on a land trust in Yellow Springs, Ohio: "A handful of CLTs around the
+  country already work with the VA-backed mortgage"†. That trust's ground lease needed VA's national and regional
+  approval, which took about three months, and being a program for low- and moderate-income buyers was a factor in it.
+- **Co-op shares, no.** 38 U.S.C. 3710(a)(12), added in 2006 (Pub. L. 109–461), covers loans guaranteed in the five
+  years after its enactment; the 2023 code still carries that window.
+
+What it does to a small Ghent building (our arithmetic; `ghent_va.json`'s building of two homes, $415,824, of which
+the land is 24.4%, the trust's land share). VA pays for the building, $314,440 plus the 2.15% fee, at 6.67%; the
+trust keeps the land at the public's rate. A home costs **$1,750 a month in year one** ($1,778 at the Aaa rate), about
+$140 of it the owner's principal, against $1,961 with VA on the whole building, $1,487 with the trust holding it all,
+and $1,455 for Ghent's median rent.
+
+**Cottage courts.** A cottage is a detached home of its own, so each one takes one owner's VA loan. The question is
+ground. We laid courts out to the minimums of Oregon's model code for cottage clusters, as a yardstick (Norfolk has
+none): at most 12 cottages a cluster, an average footprint of "900 sf or less"† for cottages over 15 feet, 25 feet
+high, 5-foot setbacks, a courtyard of "150 sf per cottage"† at least 15 feet wide, no parking required, and a minimum
+density of "1 unit per 3,630 sf of net site area"†; the 2021 code asks six feet between cottages. The home is the
+model's (1,076 sq ft, 2.5 people) on two floors, a 20 by 27 foot footprint, in two rows of six facing the courtyard.
+Each density runs through the Norfolk infill model with every route every 10 minutes, to its last step (the shops
+the density keeps open, a library branch, pocket parks until no one is short):
+
+| On the lots | Homes an acre | Lots used | Share of the lots | People who move | Pass, off the base |
+|---|---|---|---|---|---|
+| Five floors (the model) | 86 | 169 acres | 7% | 36,405 | 99.94% |
+| A tight court (15 ft courtyard, no yards) | 41 | 352 acres | 15% | 36,405 | 99.94% |
+| A court with yards (20 ft courtyard, 10 ft yards) | 31 | 461 acres | 19% | 36,201 | 99.94% |
+| Oregon's minimum density | 12 | 1,182 acres | 50% | 35,471 | 99.94% |
+
+Everyone passes as before: 93.3% of all Norfolk (92.9% at Oregon's minimum), the rest on military land. At the step
+before (the shops the density keeps open, nothing else), density does matter: off the base, 100% at five floors, 96%
+in tight courts, 87% with yards and 64% at Oregon's minimum.
+
+Our reading. With buses every 10 minutes the geometry pencils below five floors, because height isn't what keeps the
+shops open: the 190,000 people already living where work and travel pass do, and the lots only have to hold some
+36,000 newcomers. What height buys is ground. Five floors use 7% of the lots and leave the rest for parks, shops and
+later homes; courts use two to seven times as much. The land itself is cheap at these densities: at the roll's
+$433,093 an acre of lot, $5,042 a home at five floors and $10,473 in a tight court, or $13 and $28 a month at the
+public's rate. VA's pace is the limit: 14,562 homes is about ten years of every VA purchase loan in Norfolk (about
+1,400 in 2024), and Ghent's tracts saw about 65.
+
+Norfolk has a smaller form already. Its October 2025 notice on accessory homes: "ADUs are now by-right in all
+residential zoning districts except MF-AC"†, one to a lot, up to 800 square feet or half the house, with no added
+parking if the house keeps its required spaces, and "The property owner shall reside on-site, either in the principal
+dwelling or in the accessory dwelling unit, during times that the unit is available for rent."† That is VA's own
+occupancy rule, with a renter beside each owner, which owner-occupied cottages alone don't give.
+
+Limits. Oregon's code is a yardstick, not Norfolk's law, and we found no cottage-court provision in Norfolk's. Whether
+VA treats a court on trust ground as a condominium or planned development needing its approval we haven't read: its
+handbook chapter on shared ground wasn't at its old address. Whether a long lease of part of a lot is a subdivision
+in Virginia, and whether a leaseholder counts as the owner under Norfolk's ADU rule, need a lawyer. Cottages are not
+priced to build. The courts' lot shapes aren't checked against the parcels; every lot in the inventory is a tenth of
+an acre or more, about what a court of four needs.
+
+Sources: [38 CFR 36.4354](https://www.ecfr.gov/current/title-38/section-36.4354)
+and [36.4346](https://www.ecfr.gov/current/title-38/section-36.4346) (eCFR);
+[38 U.S.C. 3710](https://www.govinfo.gov/content/pkg/USCODE-2023-title38/html/USCODE-2023-title38-partIII-chap37-subchapII-sec3710.htm) (govinfo, 2023);
+[Shelterforce (2015)](https://shelterforce.org/2015/02/04/vets_get_access_to_land_trust_homeownership/);
+[Oregon Housing Model Code, Large Cities (2025)](https://www.oregon.gov/lcd/Housing/Documents/2025_LargeCities_HousingModelCode.pdf)
+and [its 2021 model code](https://www.oregon.gov/lcd/Housing/Documents/OAR_660-046_Large_Cities_Middle_Housing_Model_Code.docx);
+[Norfolk, Development Notice: ADU updates (October 2025)](https://www.norfolk.gov/DocumentCenter/View/106263/Development-Notice---ADU-Updates).
+Run from `data/`: `python3 scripts/cottage_courts.py` (after the every-10-minutes sweep), which writes
+`output/cottage_courts.json`.
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
