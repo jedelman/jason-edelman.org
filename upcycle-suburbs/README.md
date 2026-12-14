@@ -6413,6 +6413,88 @@ owner types (`raw/flows/owners.csv`, no names); the city's parcel map; ghent_ren
 the money model's rates (infill_norfolk_money.py) and Norfolk's capital plan (infill_norfolk_books.py). Run from
 `data/`: `python3 scripts/ghent_rent.py` then `python3 scripts/ghent_trust.py`.
 
+*VA money in the market.* Jason, 12-14: "VA money at 0% down, prime rate, sometimes subprime. There's so much
+military debt swimming around in here it really messes with the market". The loans are public record: every home loan
+is reported under the Home Mortgage Disclosure Act, by type, purpose, occupancy, homes in the building and census tract.
+
+| Loans made | VA's share |
+|---|---|
+| Norfolk, home purchases, 2023 / 2024 | 50% / 48% (of 2,857 / 2,918) |
+| Ghent's tracts, home purchases | 33% / 34% (of 170 / 191) |
+| Norfolk, every loan | 39% / 40% |
+| Hampton Roads metro, every loan | 29% / 32% |
+| Virginia | 14% / 16% |
+| The nation | 6.6% / 7.9% |
+
+Thirty-year fixed loans on one home the buyer lives in, Norfolk, 2023 / 2024:
+
+| | VA | Conventional | FHA |
+|---|---|---|---|
+| Median rate | 6.25% / 6.25% | 6.75% / 6.63% | 6.63% / 6.50% |
+| Against the average prime offer rate (median) | −0.13 / −0.15 | +0.36 / +0.26 | +0.77 / +0.64 |
+| Higher-priced loans | 0.1% / 0.2% | 4.5% / 3.3% | 9.3% / 9.3% |
+| Median loan to value | 100% | 90% | 96% |
+| Debt payments 50% of income or more | 33% / 30% | 1% / 1% | 23% / 22% |
+| Median income | $85k / $90k | $108k / $97k | $82k / $86k |
+| Median home value, Ghent's tracts | $295k / $295k | $345k / $365k | (few) |
+
+- **Jason's phrase is exact.** VA borrowers pay below the prime rate (a negative median spread; almost none are
+  higher-priced loans) while a third carry debts of half their income or more, which a conventional loan almost never
+  allows. VA's own pages: "No down payment as long as the sales price isn't higher than the home's appraised value",
+  "No need for private mortgage insurance", and, with full entitlement, "You don't have a loan limit".† The cost is a
+  funding fee of 2.15% of the loan on first use with under 5% down, 3.3% after, which may be financed.†
+- **It is five times the nation's share.** VA is 40% of Norfolk's loans against 7.9% nationally.
+- **It must be a home.** VA's rule is "You will live in the home you're buying with the loan", for "a single-family
+  home, up to 4 units".† So VA money competes for houses, condos and buildings of 2 to 4 homes, not apartment
+  buildings, and not as an investor: 289 of 292 investor purchases in 2024 were conventional. In Norfolk VA buyers
+  took 45 of the 141 buildings of 2 to 4 homes bought with a loan in 2024. In Ghent's tracts only 5 such buildings
+  were bought with a loan in 2024, and 1 in 2023.
+- **In Ghent, VA buyers buy the cheaper homes:** a median of $295,000 against $345,000–$365,000 for conventional
+  buyers.
+- **The price effect is measured elsewhere, not here.** A Minneapolis Fed summary of Herbst, Kuhn and Saidi: "if the
+  share of generous VA loans within an average county is doubled from 12.5 to 25 homes per 100,000 people, county home
+  prices would increase by an estimated 2.6 percent", and "Price changes were mitigated in counties that could readily
+  expand housing supply".† That range is far from Norfolk's, so the 2.6% doesn't scale here. GAO found "counties with
+  higher military populations were associated with having higher median rents",† a correlation, not a cause.
+
+**A VA buyer of a two-home Ghent building, against the trust.** At the median market price a home for Ghent's buildings
+of 2 to 4 homes ($207,912), the building costs $415,824. A VA loan today is about 6.67% (the Freddie Mac survey over
+the money model's window, less VA's measured gap below it of about half a point), 4.34% over expected inflation.
+Running costs are the trust model's 40% of Ghent's median rent on both homes. A home, a month:
+
+| | Cash down | Year one | Year ten, today's dollars | Level in real terms |
+|---|---|---|---|---|
+| VA buyer, first use (fee financed) | $0 | $1,961 | $1,713 | $1,649 |
+| VA buyer, after first use | $0 | $1,977 | $1,726 | $1,661 |
+| Conventional investor, 25% down, 7.92% | $103,956 | $1,727 + $252 for the down payment's return | | |
+| The trust, the public's rate | | $1,487 | $1,487 | $1,487 |
+| The trust, Aaa price | | $1,567 | $1,567 | $1,567 |
+| Ghent's median rent | | $1,455 | | |
+
+Our reading. Zero down is not cheap money; it's all money borrowed at the full price. A VA buyer of a small Ghent
+building pays $506 a month above Ghent's median rent on each home in year one, so every month of below-market rent to
+a tenant comes out of their own pay, and inflation only closes the gap slowly. The trust pays $474 a month less in year
+one and $162 less in real terms, because the public's rate is a point below VA's in real terms and has no fee. VA money
+and the trust compete for houses, condos and small buildings; the trust's core, Ghent's 1,958 apartment homes, is
+outside VA's reach. VA's own restoration rule makes the trust a clean exit for an owner who is moved on: entitlement
+comes back once "You've sold the home you bought with the prior loan and have paid that loan in full".† Whether owners
+who leave Norfolk keep their homes as rentals, and how many, isn't in the loan records; we haven't measured it.
+
+Limits. The loan records cover loans, not cash purchases, and report rates, values and incomes in rounded or banded
+form. Ghent's tracts 36 and 49 reach beyond Ghent. Today's VA rate is a measured 2023–24 gap applied to today's survey
+rate. The owner who lives in one home pays the same running costs as a landlord here. The housing allowance's effect on
+rents isn't measured: CBO's comparison of the allowance with civilian rents refused our reader.
+
+Sources: [CFPB HMDA data browser](https://ffiec.cfpb.gov/data-browser/) (Norfolk loan records for 2023 and 2024,
+`raw/hmda/norfolk_*.csv`; counts for the metro, Virginia and the nation, `raw/hmda/agg_*.json`);
+[VA purchase loan](https://www.va.gov/housing-assistance/home-loans/loan-types/purchase-loan/),
+[funding fee](https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/),
+[limits](https://www.va.gov/housing-assistance/home-loans/loan-limits/) and
+[eligibility](https://www.va.gov/housing-assistance/home-loans/eligibility/) pages;
+[Minneapolis Fed, "Credit supply, housing demand, and rising home prices" (2025)](https://www.minneapolisfed.org/article/2025/credit-supply-housing-demand-and-rising-home-prices);
+[GAO-25-106208](https://files.gao.gov/reports/GAO-25-106208/index.html); Freddie Mac's survey rate, the 30-year
+Treasury and TIPS from FRED (`raw/flows/fred/`). Run from `data/`: `python3 scripts/ghent_va.py` (after ghent_trust.py).
+
 **What the path does to the destination (our reading).**
 
 - **One by one will not do it.** The new city's ground takes thousands of yeses, so the first bargain is over the rule
