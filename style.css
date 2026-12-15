@@ -1211,6 +1211,7 @@ dialog.contact-dialog::backdrop { background: var(--scrim); }
 .civic .journal-callout .journal-title { font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; line-height: 1.3; color: var(--link); }
 .civic .journal-callout .journal-arrow { font-family: var(--font-body); color: var(--accent); }
 .civic .workshop-callout { margin-top: var(--space-3xl); }
+.civic .urbanism-callout { margin-top: var(--space-xl); }
 
 /* ── Writing ───────────────────────────────────────────────────────────────────────────── */
 .civic .writing-list { list-style: none; display: grid; max-width: 46rem; }

@@ -59,6 +59,7 @@ const STATIC = [
   'talks',
   'like-fractal',
   'like-tower', // the toy's first address: a page that forwards to like-fractal
+  'urbanism', // every project about cities, and the threads between them (2026-12-15)
 ];
 
 // Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, exclude, after }
