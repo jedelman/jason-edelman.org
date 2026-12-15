@@ -64,35 +64,35 @@
  },
  "floor_m2": {
   "today": {
-   "homes": 554993.2189000102,
-   "civic": 446930.27386697056,
-   "shops": 36133.52257152001
+   "homes": 554993.2189000106,
+   "shops": 36133.52257152,
+   "civic": 446930.2738669705
   },
   "car_free": {
-   "homes": 495024.2136769702,
-   "civic": 446930.27386697056,
+   "homes": 495024.21367697057,
    "shops": 96102.52779456001,
+   "civic": 446930.2738669705,
    "new_homes": 240400.4333841217
   }
  },
  "floor_estimated_m2": {
-  "homes": 10096.079019050127,
-  "civic": 7154.596000730635
+  "homes": 10096.079019050152,
+  "civic": 7154.596000730636
  },
  "floor_to_footprint": {
-  "homes": 2.1048702523807346,
-  "civic": 3.277538005236746,
-  "shops": 1.5857656947398333
+  "homes": 2.10487025238074,
+  "shops": 1.5857656947398329,
+  "civic": 3.2775380052367455
  },
  "ground_floors_turned_to_shops_m2": 59969.00522304,
  "geometry": "courtyard",
  "new_homes_floor": "the lots' area x five floors x half the lot built x 85% usable (infill_norfolk.py), to compare with the roll's finished area",
  "all_space_m2": {
   "today": {
-   "homes": 554993.2189000102,
+   "homes": 554993.2189000106,
    "new_homes": 0.0,
-   "shops": 36133.52257152001,
-   "civic": 446930.27386697056,
+   "shops": 36133.52257152,
+   "civic": 446930.2738669705,
    "walk": 109851.0,
    "green_public": 227023.5,
    "green_private": 396069.5,
@@ -102,10 +102,10 @@
    "water": 75107.75
   },
   "car_free": {
-   "homes": 495024.2136769702,
+   "homes": 495024.21367697057,
    "new_homes": 240400.4333841217,
    "shops": 96102.52779456001,
-   "civic": 446930.27386697056,
+   "civic": 446930.2738669705,
    "walk": 265205.75,
    "green_public": 369433.0,
    "green_private": 494059.75,
@@ -117,10 +117,10 @@
  },
  "all_space_share": {
   "today": {
-   "homes": 0.23752803277271523,
+   "homes": 0.23752803277271536,
    "new_homes": 0.0,
-   "shops": 0.015464557477967936,
-   "civic": 0.19127885733198174,
+   "shops": 0.015464557477967933,
+   "civic": 0.19127885733198172,
    "walk": 0.04701443376160692,
    "green_public": 0.09716234993835439,
    "green_private": 0.1695112768453885,
@@ -130,17 +130,17 @@
    "water": 0.032144890236395954
   },
   "car_free": {
-   "homes": 0.19635490850677317,
-   "new_homes": 0.09535655791765137,
-   "shops": 0.03811975764216712,
-   "civic": 0.17727810197850682,
-   "walk": 0.1051957648493969,
-   "green_public": 0.14653825188785402,
-   "green_private": 0.19597234706469152,
-   "bus": 0.01539228186033239,
+   "homes": 0.19635490850677328,
+   "new_homes": 0.09535655791765134,
+   "shops": 0.038119757642167115,
+   "civic": 0.17727810197850677,
+   "walk": 0.10519576484939687,
+   "green_public": 0.146538251887854,
+   "green_private": 0.1959723470646915,
+   "bus": 0.015392281860332386,
    "street": 0.0,
    "parking": 0.0,
-   "water": 0.029792028292626723
+   "water": 0.029792028292626716
   }
  },
  "for_cars_share_all_space": {
@@ -148,8 +148,8 @@
   "car_free": 0.0
  },
  "homes_floor_a_resident_m2": {
-  "today": 85.08251094588536,
-  "car_free": 58.67905904899799,
+  "today": 85.08251094588542,
+  "car_free": 58.67905904899803,
   "in_the_new_homes": 40.0
  },
  "house_and_accessory_home_pairs": null,
@@ -466,7 +466,7 @@
   "today": 50.8,
   "car_free": 260.0
  },
- "rules": "at home, so the residents' cars):\n  people   one dot a resident (2020 census blocks), placed at random on the homes' footprints in their block\n  cars     one dot a car (ACS 2019-2023, ghent_curbs.json): first one in every driveway and a second where the\n           driveway is over 40 m^2 (ours), then a car to every 30 m^2 of lot on a home's parcel, then the rest on the\n           curb lane; the lots of churches, shops and offices are drawn empty, as they are at night\n  buses    every stop inside or within 30 m, sized by its departures an hour at midday (10 am to 3 pm), weekday\n           2026-12-09, HRT's fall 2026 feed\n\nCar-free (our sketch, from the model's rules and Jason's calls; nothing here is a design):\n  streets  a street a bus runs along keeps a bus way (two 12-ft lanes on a two-way street, one on a one-way or a\n           divided road's carriageway); every other street keeps a 20-ft fire lane, walked, which trucks and\n           ambulances can use (street-smarts' maximal plan, 11-28). The 7 ft of carriageway along each curb is\n           planted; the rest of the carriageway is paved for walking\n  driveways  yard\n  lots     a lot the infill model counts (paved, on a parcel it doesn't leave out, at least 0.1 acre, above the 2100\n           line: infill_norfolk.py) becomes a courtyard building: five floors on half the lot around a courtyard\n           held in common, and the model's people a square metre of lot (infill_norfolk.PEOPLE_M2); smaller lots\n           and lots the model leaves out are unpaved to yard\n  shops    the ground floors street-smarts' Ghent proposal converts (Ghent Neighborhood League only)\n  buses    the five routes that serve Ghent (2, 4, 11, 23, 44) every 10 minutes, as ghent_buses.py; other routes as today\n  people   today's residents where they are, plus the new courtyard buildings' residents\n  cars     none\n\nThe other geometry (GEOM=house_adu; Jason, 12-14, after pricing a house and its accessory home on trust ground:\n\"Then we should work this as an alternate geometry for ghent-streets assuming it pencils\"): each counted lot is cut\ninto house lots the median size of Ghent's detached houses' parcels (the roll's classes 512-514), and each holds a\nhouse of the model's 1,076 sq ft on two floors (a 50 m2 footprint) and an accessory home of 538 sq ft on one floor\n(Norfolk's limit, half the house), with 2.5 and 1.25 people at the model's 40 m2 each. The rest of each lot is yard.\nHouse lots are laid on a lattice turned to each lot's long side, the best of four offsets, and kept where 80% of one\nfalls on the lot (ours). With it, each of today's detached houses (classes 512-514) whose yard can hold the accessory\nhome's 50 m2 footprint, square or 5 m by 10 m along or across the lot, gets one (YARD_ADUS=0 leaves them out): the yard is the parcel less its buildings and 1.5 m\naround them, less 1 m along the lot line. Those clearances are ours, not Norfolk's setbacks for accessory buildings.",
+ "rules": "at home, so the residents' cars):\n  people   one dot a resident (2020 census blocks). A block's residents go to its homes in proportion to their\n           floor area on the roll (a home with none on the roll gets its footprint times the homes' floors to footprint;\n           at most 12 floors' worth of its footprint), and each home's dots sit on a regular grid turned to its long\n           side, spread over its whole footprint. Jason, 12-15: \"For some reason the dot distribution is squicking me -\n           we should regularize their placement\". DOTS=random keeps the first version, a dot at random on any home\n           cell in the block\n  cars     one dot a car (ACS 2019-2023, ghent_curbs.json): first one in every driveway and a second where the\n           driveway is over 40 m^2 (ours), then a car to every 30 m^2 of lot on a home's parcel, then the rest on the\n           curb lane; the lots of churches, shops and offices are drawn empty, as they are at night\n  buses    every stop inside or within 30 m, sized by its departures an hour at midday (10 am to 3 pm), weekday\n           2026-12-09, HRT's fall 2026 feed\n\nCar-free (our sketch, from the model's rules and Jason's calls; nothing here is a design):\n  streets  a street a bus runs along keeps a bus way (two 12-ft lanes on a two-way street, one on a one-way or a\n           divided road's carriageway); every other street keeps a 20-ft fire lane, walked, which trucks and\n           ambulances can use (street-smarts' maximal plan, 11-28). The 7 ft of carriageway along each curb is\n           planted; the rest of the carriageway is paved for walking\n  driveways  yard\n  lots     a lot the infill model counts (paved, on a parcel it doesn't leave out, at least 0.1 acre, above the 2100\n           line: infill_norfolk.py) becomes a courtyard building: five floors on half the lot around a courtyard\n           held in common, and the model's people a square metre of lot (infill_norfolk.PEOPLE_M2); smaller lots\n           and lots the model leaves out are unpaved to yard\n  shops    the ground floors street-smarts' Ghent proposal converts (Ghent Neighborhood League only)\n  buses    the five routes that serve Ghent (2, 4, 11, 23, 44) every 10 minutes, as ghent_buses.py; other routes as today\n  people   today's residents where they are, plus the new courtyard buildings' residents\n  cars     none\n\nThe other geometry (GEOM=house_adu; Jason, 12-14, after pricing a house and its accessory home on trust ground:\n\"Then we should work this as an alternate geometry for ghent-streets assuming it pencils\"): each counted lot is cut\ninto house lots the median size of Ghent's detached houses' parcels (the roll's classes 512-514), and each holds a\nhouse of the model's 1,076 sq ft on two floors (a 50 m2 footprint) and an accessory home of 538 sq ft on one floor\n(Norfolk's limit, half the house), with 2.5 and 1.25 people at the model's 40 m2 each. The rest of each lot is yard.\nHouse lots are laid on a lattice turned to each lot's long side, the best of four offsets, and kept where 80% of one\nfalls on the lot (ours). With it, each of today's detached houses (classes 512-514) whose yard can hold the accessory\nhome's 50 m2 footprint, square or 5 m by 10 m along or across the lot, gets one (YARD_ADUS=0 leaves them out): the yard is the parcel less its buildings and 1.5 m\naround them, less 1 m along the lot line. Those clearances are ours, not Norfolk's setbacks for accessory buildings.",
  "more_of_everything": {
   "things": {
    "public green": {
@@ -502,19 +502,19 @@
     "a_resident_change": -0.019492800682282763
    },
    "floor area of shops, cafes and workplaces": {
-    "today": 36133.52257152001,
+    "today": 36133.52257152,
     "car_free": 96102.52779456001,
-    "times": 2.659650124184317,
-    "a_resident_today": 5.539402509814503,
+    "times": 2.6596501241843176,
+    "a_resident_today": 5.5394025098145026,
     "a_resident_car_free": 7.667958812300328,
-    "a_resident_change": 0.3842573813176655
+    "a_resident_change": 0.38425738131766574
    },
    "floor area of homes": {
-    "today": 554993.2189000102,
-    "car_free": 735424.6470610918,
+    "today": 554993.2189000106,
+    "car_free": 735424.6470610923,
     "times": 1.325105644567504,
-    "a_resident_today": 85.08251094588536,
-    "a_resident_car_free": 58.67905904899799,
+    "a_resident_today": 85.08251094588542,
+    "a_resident_car_free": 58.67905904899803,
     "a_resident_change": -0.31032760556021477
    },
    "bus departures an hour at midday": {

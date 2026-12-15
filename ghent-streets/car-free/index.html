@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car-Free Ghent, Up Close — Ghent Streets</title>
+  <meta name="description" content="A map of Ghent to zoom into, today and car-free, with every half metre of ground coloured by its use and a dot for every resident and every car. Point at anything to see what it is." />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ghent Streets" />
+  <meta property="og:title" content="Car-Free Ghent, Up Close — Ghent Streets" />
+  <meta property="og:description" content="Green goes from 36% to 50% of Ghent while the number of people nearly doubles. Zoom in and point at anything to see what it is." />
+  <meta property="og:url" content="https://jason-edelman.org/ghent-streets/car-free/" />
+  <meta property="og:image" content="https://jason-edelman.org/ghent-streets/patterns/aerial-five.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="canonical" href="https://jason-edelman.org/ghent-streets/car-free/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <style>
+    .hero { padding-bottom: 1.25rem; }
+    .hero-deck { margin-bottom: 0.5rem; }
+    .mapwrap { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter); }
+    #map {
+      position: relative; height: min(82vh, 900px); min-height: 380px; margin: 1.25rem 0 0.75rem;
+      background: #e6e8e3; border: 1px solid var(--rule-strong); overflow: hidden; touch-action: none; cursor: grab;
+    }
+    #map.drag { cursor: grabbing; }
+    #cv { display: block; width: 100%; height: 100%; }
+    .ctl { position: absolute; font-family: var(--mono); }
+    .seg { top: 12px; left: 12px; display: flex; background: #fbf8f1; border: 1px solid rgba(26,23,20,0.35); padding: 3px; }
+    .seg button {
+      font: 500 0.8rem/1 var(--mono); letter-spacing: 0.04em; border: 0; background: none; color: #1a1714;
+      padding: 0 16px; height: 40px; cursor: pointer;
+    }
+    .seg button[aria-pressed=true] { background: #1a1714; color: #fbf8f1; }
+    .zoom { top: 12px; right: 12px; display: grid; gap: 6px; }
+    .zoom button {
+      width: 44px; height: 44px; border: 1px solid rgba(26,23,20,0.35); background: #fbf8f1; color: #1a1714;
+      font: 500 1.2rem/1 var(--mono); cursor: pointer;
+    }
+    .zoom button.fit { font-size: 0.7rem; }
+    #map button:focus-visible { outline: 2px solid #b07c2a; outline-offset: 2px; }
+    .scale { left: 12px; bottom: 12px; background: rgba(251,248,241,0.9); color: #1a1714; padding: 4px 8px 6px; font-size: 0.7rem; }
+    .scale i { display: block; height: 4px; background: #1a1714; margin-top: 3px; }
+    .hint { right: 12px; bottom: 12px; background: rgba(251,248,241,0.9); color: #1a1714; padding: 4px 8px; font-size: 0.7rem; line-height: 1.4; max-width: 55%; }
+    #load { position: absolute; inset: 0; display: grid; place-items: center; color: #1a1714; font: 500 0.85rem/1.4 var(--mono); }
+    #tip {
+      position: absolute; z-index: 3; pointer-events: none; max-width: 300px; display: none;
+      background: #fbf8f1; color: #1a1714; border: 1px solid rgba(26,23,20,0.45); box-shadow: 0 2px 10px rgba(26,23,20,0.18);
+      padding: 9px 11px 10px; font: 0.86rem/1.45 var(--body);
+    }
+    #tip b { display: block; font: 500 0.66rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #8a5f1e; margin-bottom: 3px; }
+    #tip .sw { display: inline-block; width: 0.8em; height: 0.8em; vertical-align: -0.05em; margin-right: 0.35em; outline: 1px solid rgba(26,23,20,0.2); }
+    #tip .now { font-weight: 500; }
+    #tip .then { color: rgba(26,23,20,0.62); }
+    .layers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 1.5rem; }
+    .layers label {
+      display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--rule-strong);
+      font: 0.78rem/1 var(--mono); letter-spacing: 0.03em; cursor: pointer;
+    }
+    .layers input { width: 18px; height: 18px; accent-color: var(--gold); margin: 0; }
+    .layers .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .panel { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem 3rem; margin: 0.5rem 0 1rem; }
+    @media (max-width: 760px) { .panel { grid-template-columns: 1fr; } .hint { display: none; } }
+    .panel h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
+    .bars { display: grid; gap: 6px; margin-bottom: 0.75rem; }
+    .bar { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); align-items: center; gap: 8px; font: 0.75rem/1 var(--mono); }
+    .bar .b { display: flex; height: 18px; gap: 1px; background: var(--paper); }
+    .bar .b span { display: block; height: 100%; }
+    .bar:not(.on) .b { opacity: 0.55; }
+    .bar.on { font-weight: 500; }
+    ul.key { list-style: none; margin: 0; padding: 0; }
+    ul.key li {
+      display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+      font-size: 0.86rem; line-height: 1.35; padding: 4px 0; border-top: 1px solid var(--rule);
+    }
+    ul.key li i { width: 14px; height: 14px; outline: 1px solid rgba(26,23,20,0.15); }
+    ul.key li b { font: 0.75rem/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 400; }
+    .counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+    .counts div { font: 0.72rem/1.4 var(--mono); color: rgba(var(--ink-rgb), 0.7); }
+    .counts strong { display: block; font: 600 2rem/1.05 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+    .unchecked li { margin-bottom: 0.45rem; }
+  </style>
+</head>
+<body>
+<!-- DRAFT for Jason's pass before merge. Jason, 12-15: "Car Free Ghent should get its own page, with hover info on each
+     point. For some reason the dot distribution is squicking me - we should regularize their placement".
+     map.json and the two ground PNGs come from upcycle-suburbs/data/scripts/ghent_aerial.py, run from
+     upcycle-suburbs/data as: ZOOM_OUT=../../ghent-streets/car-free python3 scripts/ghent_aerial.py
+     Every figure on this page is in that script's output (upcycle-suburbs/data/output/ghent_aerial.json). -->
+
+<header>
+  <div class="container">
+    <a class="site-name" href="/ghent-streets/">Ghent <span>Streets</span></a>
+    <span class="issue-line">Norfolk, Virginia · HC-G2 Campaign</span>
+  </div>
+  <div class="container">
+    <nav>
+      <a href="/ghent-streets/">Home</a>
+      <a href="../blog/">Blog</a>
+      <a href="../policy/">Policy</a>
+      <a href="../case-studies/">Case Studies</a>
+      <a href="../zines/">Zines</a>
+      <a href="../about.html">About</a>
+      <a href="../get-involved.html">Get Involved</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="container">
+    <p class="hero-label">Map · Car-free Ghent</p>
+    <h1>Car-Free Ghent, Up Close</h1>
+    <p class="hero-deck">Green goes from 36% to 50% of Ghent while the number of people nearly doubles. The parking was taking the space. Zoom in, flip between today and car-free, and point at anything to see what it is.</p>
+  </div>
+</div>
+
+<div class="mapwrap">
+  <div id="map" aria-label="Map of Ghent, today and car-free. Drag to move, scroll or pinch to zoom.">
+    <canvas id="cv"></canvas>
+    <div id="load">Loading the map…</div>
+    <div class="ctl seg" role="group" aria-label="Which Ghent">
+      <button id="b-today" aria-pressed="true">Today</button>
+      <button id="b-free" aria-pressed="false">Car-free</button>
+    </div>
+    <div class="ctl zoom">
+      <button id="zin" aria-label="Zoom in">+</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zfit" class="fit" aria-label="Fit the whole map">Fit</button>
+    </div>
+    <div class="ctl scale" id="scale"><span>100 m</span><i></i></div>
+    <div class="ctl hint" id="hint">Scroll or pinch to zoom, drag to move. Space flips today and car-free.</div>
+    <div id="tip" role="status" aria-live="polite"></div>
+  </div>
+  <div class="layers">
+    <label><input type="checkbox" id="l-people" checked><span class="dot" style="background:#16191d"></span>People</label>
+    <label><input type="checkbox" id="l-cars" checked><span class="dot" style="background:#c8324a"></span>Cars</label>
+    <label><input type="checkbox" id="l-stops" checked><span class="dot" style="background:#fff;outline:2px solid #1757ac"></span>Bus stops</label>
+    <label><input type="checkbox" id="l-names" checked>Street names</label>
+  </div>
+</div>
+
+<article class="article-body">
+  <div class="container">
+
+    <div class="panel">
+      <div>
+        <h2>The ground</h2>
+        <div class="bars" id="bars"></div>
+        <ul class="key" id="key"></ul>
+      </div>
+      <div>
+        <h2>Counted</h2>
+        <div class="counts" id="counts"></div>
+      </div>
+    </div>
+
+    <h2>What the map shows</h2>
+
+    <p>Ghent's two civic leagues, the Ghent Neighborhood League and the Ghent Square Community Association: 1.72 square kilometres, each cell of ground half a metre on a side and coloured by its use.</p>
+
+    <p>A black dot is a resident at home at night. The 2020 census counts people by block, so each block's residents are shared among its homes by their floor area on the City's assessment roll, and set on an even grid across each home's footprint. A dot marks a resident of the block, not where anyone sleeps.</p>
+
+    <p>A red dot is a car, from the Census Bureau's count of Ghent's households' cars (American Community Survey, 2019 to 2023): first in driveways and on homes' own lots, then the rest spaced along the curb. The lots of churches, shops and offices are drawn empty, as they are at night. A bus stop's ring grows with its departures an hour at midday.</p>
+
+    <h2>What car-free means here</h2>
+
+    <p>Car-free is a sketch from the model's rules, not a design. A street a bus runs along keeps a bus way, and every other street keeps a 20-foot fire lane that people walk. The rest of each street is planted or paved for walking, and driveways become yard. The parking lots the model counts become five-floor buildings around a courtyard held in common, with no parking. Routes 2, 4, 11, 23 and 44 run every 10 minutes.</p>
+
+    <p>Why build around a courtyard held in common, and not sell the lots: <a href="/ghent-streets/patterns/">Three Ways to Build Where the Cars Were</a>, and on the commons itself, <a href="https://power-explained.jason-edelman.org/">Power Explained</a>.</p>
+
+    <h2>What we haven't checked</h2>
+
+    <ul class="unchecked">
+      <li>What HC-G2 and the lots' own zoning allow for height, setbacks and density. <!-- VERIFY: HC-G2 and the lots' zoning for five floors with no parking --></li>
+      <li>Where each resident lives. The dots are the census block's count spread by floor area, so a building's dots are an estimate, not a count.</li>
+      <li>Which streets a fire truck needs wider than 20 feet, and where deliveries stop.</li>
+    </ul>
+
+    <h2>How we made it</h2>
+
+    <p>The model, its sources and every figure here are in the <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/README.md">Upcycle the Suburbs README</a>. The script that draws this map: <a href="https://github.com/jedelman/jason-edelman.org/blob/main/upcycle-suburbs/data/scripts/ghent_aerial.py"><code>ghent_aerial.py</code></a>. The same Ghent in 3D: <a href="https://street-smarts.jason-edelman.org/ghent/">street-smarts</a>. How to get there, streets first: <a href="../policy/brief-03.html">Car-Free Ghent, Streets First</a>.</p>
+
+  </div>
+</article>
+
+<footer>
+  <div class="container">
+    <div class="footer-note">
+      <p>Ghent Streets · Norfolk, Virginia · HC-G2 Campaign</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const map = $("map"), cv = $("cv"), ctx = cv.getContext("2d"), tip = $("tip");
+const ORDER = ["homes","new_homes","shops","civic","walk","green_public","green_private","bus","street","parking","water"];
+const INK = "rgba(22,25,29,.9)", CAR = "#c8324a", STOP = "#1757ac", HI = "#b07c2a";
+let D = null, img = {}, state = location.hash === "#car-free" ? "car_free" : "today";
+let s = 1, ox = 0, oy = 0, W = 0, H = 0, dpr = 1, fitted = false, hover = null;
+const show = {people: true, cars: true, stops: true, names: true};
+const pct = v => (v * 100 < 1 && v > 0 ? "<1" : Math.round(v * 100)) + "%";
+const fmt = v => Math.round(v).toLocaleString("en-US");
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+// a grid of dot indices, 4 map pixels (2 m) a cell, for finding the dot under the pointer
+const CELL = 4;
+function index(arr) {
+  const g = new Map();
+  for (let i = 0; i < arr.length; i += 2) {
+    const k = Math.floor(arr[i] / CELL) * 100000 + Math.floor(arr[i + 1] / CELL);
+    let v = g.get(k); if (!v) g.set(k, v = []); v.push(i >> 1);
+  }
+  return g;
+}
+function nearest(arr, grid, x, y, r) {
+  let best = -1, bd = r * r;
+  const c0 = Math.floor((x - r) / CELL), c1 = Math.floor((x + r) / CELL), r0 = Math.floor((y - r) / CELL), r1 = Math.floor((y + r) / CELL);
+  for (let cx = c0; cx <= c1; cx++) for (let cy = r0; cy <= r1; cy++) {
+    const v = grid.get(cx * 100000 + cy); if (!v) continue;
+    for (const i of v) { const dx = arr[2 * i] - x, dy = arr[2 * i + 1] - y, d = dx * dx + dy * dy; if (d <= bd) { bd = d; best = i; } }
+  }
+  return best;
+}
+let IX = {};
+
+function size() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (D && !fitted) fit();
+  draw();
+}
+function fit() {
+  const pad = 16;
+  s = Math.min((W - 2 * pad) / D.w, (H - 2 * pad - 50) / D.h);
+  ox = (W - D.w * s) / 2; oy = (H - D.h * s) / 2 + 20; fitted = true;
+}
+function clampS(v) { const lo = D ? Math.min((W - 32) / D.w, (H - 82) / D.h) * 0.6 : 0.05; return Math.max(lo, Math.min(v, 8)); }
+function zoomAt(f, cx, cy) {
+  const ns = clampS(s * f); const k = ns / s;
+  ox = cx - (cx - ox) * k; oy = cy - (cy - oy) * k; s = ns; hide(); draw();
+}
+function dots(arr, rpx, color, only) {
+  const x0 = -ox / s, y0 = -oy / s, x1 = (W - ox) / s, y1 = (H - oy) / s;
+  ctx.fillStyle = color; ctx.beginPath();
+  const small = rpx < 1.3;
+  const each = only || null, n = each ? each.length : arr.length / 2;
+  for (let j = 0; j < n; j++) {
+    const i = each ? each[j] : j, x = arr[2 * i], y = arr[2 * i + 1];
+    if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+    const X = ox + x * s, Y = oy + y * s;
+    if (small) ctx.rect(X - rpx, Y - rpx, 2 * rpx, 2 * rpx);
+    else { ctx.moveTo(X + rpx, Y); ctx.arc(X, Y, rpx, 0, 6.2832); }
+  }
+  ctx.fill();
+}
+const rPerson = () => Math.max(0.75, 0.35 * s / D.res_m);
+const rCar = () => Math.max(1.1, 0.9 * s / D.res_m);
+const rStop = v => Math.sqrt((10 + 9 * v) / Math.PI) * 1.25;
+function draw() {
+  if (!D) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const im = img[state];
+  if (im) {
+    ctx.imageSmoothingEnabled = s < 1;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(im, ox, oy, D.w * s, D.h * s);
+  }
+  const m = s / D.res_m;
+  // the hovered dot's building or lot, ringed
+  if (show.people) {
+    dots(D.people, rPerson(), INK);
+    if (state === "car_free") dots(D.newcomers, rPerson(), INK);
+  }
+  if (show.cars && state === "today") dots(D.cars, rCar(), CAR);
+  if (show.stops) {
+    ctx.lineWidth = 2; ctx.strokeStyle = STOP; ctx.fillStyle = "#ffffff";
+    for (const st of D.stops) {
+      const v = state === "today" ? st.today : st.car_free;
+      if (!v) continue;
+      const X = ox + st.x * s, Y = oy + st.y * s;
+      ctx.beginPath(); ctx.arc(X, Y, rStop(v), 0, 6.2832); ctx.fill(); ctx.stroke();
+    }
+  }
+  if (hover && (hover.kind === "person" || hover.kind === "new")) {
+    const arr = hover.kind === "person" ? D.people : D.newcomers, rr = rPerson() + 2.5;
+    ctx.lineWidth = 2; ctx.strokeStyle = HI; ctx.beginPath();
+    for (const i of IX.members[hover.kind][hover.g] || []) { const X = ox + arr[2 * i] * s, Y = oy + arr[2 * i + 1] * s; ctx.moveTo(X + rr, Y); ctx.arc(X, Y, rr, 0, 6.2832); }
+    ctx.stroke();
+  }
+  if (hover && hover.kind === "car") { ctx.lineWidth = 2; ctx.strokeStyle = HI; ctx.beginPath(); ctx.arc(ox + D.cars[2 * hover.i] * s, oy + D.cars[2 * hover.i + 1] * s, rCar() + 3, 0, 6.2832); ctx.stroke(); }
+  if (show.names) {
+    ctx.font = "500 12px 'DM Mono', monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const L of D.labels) {
+      const X = ox + L.x * s, Y = oy + L.y * s;
+      if (X < -80 || X > W + 80 || Y < -40 || Y > H + 40) continue;
+      ctx.save(); ctx.translate(X, Y); ctx.rotate(L.deg * Math.PI / 180);
+      ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.strokeText(L.text, 0, 0);
+      ctx.fillStyle = "#16191d"; ctx.fillText(L.text, 0, 0); ctx.restore();
+    }
+  }
+  const want = 110 / m; const steps = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+  const len = steps.reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a);
+  $("scale").firstElementChild.textContent = len + " m";
+  $("scale").lastElementChild.style.width = Math.round(len * m) + "px";
+}
+
+// what's under the pointer
+const px1 = document.createElement("canvas"); px1.width = px1.height = 1;
+const p1 = px1.getContext("2d", {willReadFrequently: true}); p1.imageSmoothingEnabled = false;
+const hex = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+function groundAt(st, x, y) {
+  const im = img[st]; if (!im || x < 0 || y < 0 || x >= D.w || y >= D.h) return null;
+  p1.clearRect(0, 0, 1, 1); p1.drawImage(im, Math.floor(x), Math.floor(y), 1, 1, 0, 0, 1, 1);
+  const d = p1.getImageData(0, 0, 1, 1).data; if (d[3] < 128) return null;
+  const h = hex([d[0], d[1], d[2]]);
+  return ORDER.find(k => D.colours[k].toLowerCase() === h) || null;
+}
+function pick(sx, sy) {
+  const x = (sx - ox) / s, y = (sy - oy) / s, tol = Math.max(6, 0) / s;
+  if (show.stops) {
+    for (const st of D.stops) {
+      const v = state === "today" ? st.today : st.car_free;
+      if (v && Math.hypot((st.x - x) * s, (st.y - y) * s) <= rStop(v) + 2) return {kind: "stop", st};
+    }
+  }
+  if (show.cars && state === "today") { const i = nearest(D.cars, IX.cars, x, y, Math.max(tol, (rCar() + 2) / s)); if (i >= 0) return {kind: "car", i}; }
+  if (show.people) {
+    const r = Math.max(tol, (rPerson() + 2) / s);
+    if (state === "car_free") { const i = nearest(D.newcomers, IX.newcomers, x, y, r); if (i >= 0) return {kind: "new", i, g: D.new_g[i]}; }
+    const i = nearest(D.people, IX.people, x, y, r); if (i >= 0) return {kind: "person", i, g: D.people_g[i]};
+  }
+  const a = groundAt("today", x, y), b = groundAt("car_free", x, y);
+  return a || b ? {kind: "ground", a, b} : null;
+}
+const sw = k => `<i class="sw" style="background:${D.colours[k]}"></i>`;
+function text(h) {
+  if (h.kind === "stop") {
+    const st = h.st, rr = st.routes.length > 1 ? "Routes " + st.routes.join(", ") : "Route " + st.routes[0];
+    return `<b>Bus stop${st.name ? " · " + esc(st.name) : ""}</b>${rr}. Departures an hour at midday: <span class="${state === "today" ? "now" : "then"}">${fmt(st.today)} today</span>, <span class="${state === "today" ? "then" : "now"}">${fmt(st.car_free)} car-free</span>.`;
+  }
+  if (h.kind === "car") {
+    const where = ["in a driveway", "on a home's own lot", "on the street, in the curb lane"][D.car_k[h.i]] || "";
+    return `<b>A car</b>One of Ghent's ${fmt(D.totals.cars.today)} households' cars, parked ${where}. Car-free, it's gone.`;
+  }
+  if (h.kind === "person") {
+    const [n, blk, of, use] = D.groups[h.g];
+    if (use === "ground") return `<b>A resident</b>The 2020 census counts ${fmt(blk)} ${blk === 1 ? "person" : "people"} in this block, which has no home on the map, so we set them on its ground.`;
+    const what = use === "homes" ? (of === 1 ? "home" : "homes") : (of === 1 ? "building" : "buildings");
+    return `<b>A resident</b>The 2020 census counts ${fmt(blk)} ${blk === 1 ? "person" : "people"} in this block. We share them among its ${fmt(of)} ${what} by floor area: about ${fmt(n)} here, ringed.${state === "car_free" ? " Car-free, everyone who lives here stays." : ""}`;
+  }
+  if (h.kind === "new") {
+    const [kind, n, lot, fl] = D.new_groups[h.g], ac = lot / 4046.86;
+    const where = ac >= 0.1 ? `${ac.toFixed(2)} acres` : `${fmt(lot)} square metres`;
+    const fw = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][fl] || fl;
+    if (kind === "court") return `<b>A newcomer</b>One of ${fmt(n)} in a new ${fw}-floor building around a courtyard held in common, on ${where} that are a parking lot today.`;
+    return `<b>A newcomer</b>One of ${fmt(n)} in a new ${kind === "house" ? "house" : "accessory home"} on what is a parking lot or yard today.`;
+  }
+  const a = h.a, b = h.b;
+  if (a === b) return `<b>The ground</b>${sw(a)}${esc(D.names[a])}, today and car-free.`;
+  return `<b>The ground</b><span class="${state === "today" ? "now" : "then"}">${a ? sw(a) + "Today: " + esc(D.names[a]) : ""}</span><br><span class="${state === "today" ? "then" : "now"}">${b ? sw(b) + "Car-free: " + esc(D.names[b]) : ""}</span>`;
+}
+function showTip(sx, sy) {
+  const h = pick(sx, sy);
+  const same = h && hover && h.kind === hover.kind && (h.i === hover.i) && (h.g === hover.g) && h.st === hover.st;
+  hover = h && h.kind !== "ground" ? h : null;
+  if (!h) { tip.style.display = "none"; if (!same) draw(); return; }
+  tip.innerHTML = text(h); tip.style.display = "block";
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let tx = sx + 16, ty = sy + 16;
+  if (tx + tw > W - 8) tx = sx - tw - 16;
+  if (ty + th > H - 8) ty = sy - th - 16;
+  tip.style.left = Math.max(8, tx) + "px"; tip.style.top = Math.max(8, ty) + "px";
+  if (!same) draw();
+}
+function hide() { tip.style.display = "none"; if (hover) { hover = null; } }
+
+function setState(v) {
+  state = v;
+  $("b-today").setAttribute("aria-pressed", v === "today");
+  $("b-free").setAttribute("aria-pressed", v === "car_free");
+  try { history.replaceState(null, "", v === "car_free" ? "#car-free" : "#today"); } catch (e) {}
+  hide(); panel(); draw();
+}
+function panel() {
+  const T = D.totals, G = T.ground_share;
+  $("bars").innerHTML = [["today", "Today"], ["car_free", "Car-free"]].map(([st, lab]) =>
+    `<div class="bar${st === state ? " on" : ""}"><span>${lab}</span><div class="b">${ORDER.filter(k => G[st][k] > 0).map(k =>
+      `<span title="${esc(D.names[k])} ${pct(G[st][k])}" style="width:${(G[st][k] * 100).toFixed(2)}%;background:${D.colours[k]}"></span>`).join("")}</div></div>`).join("");
+  $("key").innerHTML = ORDER.map(k => `<li><i style="background:${D.colours[k]}"></i><span>${esc(D.names[k])}</span><b>${pct(G.today[k])} → ${pct(G.car_free[k])}</b></li>`).join("");
+  const c = [
+    ["residents", fmt(T.people.today), fmt(T.people.car_free)],
+    ["cars", fmt(T.cars.today), fmt(T.cars.car_free)],
+    ["of the ground for cars", pct(T.for_cars_share.today), pct(T.for_cars_share.car_free)],
+    ["bus departures an hour at midday, all stops", fmt(T.bus.today), fmt(T.bus.car_free)]];
+  $("counts").innerHTML = c.map(([lab, a, b]) => `<div><strong>${state === "today" ? a : b}</strong>${lab}, ${state === "today" ? "today" : "car-free"} (${state === "today" ? "car-free " + b : "today " + a})</div>`).join("");
+}
+
+// input
+let ptrs = new Map(), pinch = null, moved = 0, downAt = null;
+map.addEventListener("pointerdown", e => {
+  if (e.target.closest("button")) return;
+  map.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  moved = 0; downAt = {x: e.clientX, y: e.clientY};
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = {d: Math.hypot(a.x - b.x, a.y - b.y)}; hide(); }
+});
+map.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect();
+  if (!ptrs.has(e.pointerId)) { if (D && e.pointerType === "mouse" && !e.target.closest(".ctl")) showTip(e.clientX - r.left, e.clientY - r.top); return; }
+  const p = ptrs.get(e.pointerId);
+  moved += Math.hypot(e.clientX - p.x, e.clientY - p.y);
+  if (ptrs.size === 1) {
+    if (moved > 4) { map.classList.add("drag"); hide(); ox += e.clientX - p.x; oy += e.clientY - p.y; draw(); }
+    ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  } else if (ptrs.size === 2) {
+    ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch && pinch.d > 0) zoomAt(d / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+    pinch = {d};
+  }
+});
+const up = e => {
+  const r = cv.getBoundingClientRect();
+  if (ptrs.has(e.pointerId) && ptrs.size === 1 && moved <= 4 && D && e.type === "pointerup") showTip(e.clientX - r.left, e.clientY - r.top);
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) map.classList.remove("drag");
+};
+map.addEventListener("pointerup", up); map.addEventListener("pointercancel", up);
+map.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !ptrs.size) { hide(); draw(); } });
+map.addEventListener("wheel", e => {
+  e.preventDefault(); const r = cv.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0018)), e.clientX - r.left, e.clientY - r.top);
+}, {passive: false});
+map.addEventListener("dblclick", e => { const r = cv.getBoundingClientRect(); zoomAt(2, e.clientX - r.left, e.clientY - r.top); });
+$("zin").onclick = () => zoomAt(1.6, W / 2, H / 2);
+$("zout").onclick = () => zoomAt(1 / 1.6, W / 2, H / 2);
+$("zfit").onclick = () => { fit(); hide(); draw(); };
+$("b-today").onclick = () => setState("today");
+$("b-free").onclick = () => setState("car_free");
+for (const k of ["people", "cars", "stops", "names"]) $("l-" + k).onchange = e => { show[k] = e.target.checked; hide(); draw(); };
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea,a,button")) return;
+  const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  if (e.key === " ") { e.preventDefault(); setState(state === "today" ? "car_free" : "today"); }
+  else if (e.key === "t" || e.key === "T") setState("today");
+  else if (e.key === "c" || e.key === "C") setState("car_free");
+  else if (e.key === "+" || e.key === "=") zoomAt(1.6, W / 2, H / 2);
+  else if (e.key === "-") zoomAt(1 / 1.6, W / 2, H / 2);
+  else if (e.key === "0") { fit(); draw(); }
+});
+window.addEventListener("hashchange", () => setState(location.hash === "#car-free" ? "car_free" : "today"));
+new ResizeObserver(size).observe(map);
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+(async () => {
+  try {
+    const r = await fetch("map.json"); D = await r.json();
+    IX = {people: index(D.people), newcomers: index(D.newcomers), cars: index(D.cars), members: {person: {}, new: {}}};
+    D.people_g.forEach((g, i) => (IX.members.person[g] ||= []).push(i));
+    D.new_g.forEach((g, i) => (IX.members.new[g] ||= []).push(i));
+    $("load").textContent = "Loading the ground…";
+    [img.today, img.car_free] = await Promise.all([loadImg("ground_today.png"), loadImg("ground_car_free.png")]);
+    $("load").remove(); size(); setState(state);
+    setTimeout(() => { const h = $("hint"); if (h) h.style.display = "none"; }, 8000);
+  } catch (e) { $("load").textContent = "The map didn't load. Try reloading the page."; }
+})();
+}
+</script>
+</body>
+</html>
