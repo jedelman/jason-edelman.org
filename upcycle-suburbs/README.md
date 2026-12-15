@@ -6269,6 +6269,17 @@ Sources: City of Norfolk building footprints, parcels, pavement, sidewalk areas,
 centrelines (`data/raw/`); the assessor's roll (`raw/assessments.csv`); 2020 census blocks; ACS 2019–2023 B25044;
 HRT's fall 2026 GTFS (`raw/gtfs/feed`); street-smarts' Ghent proposal. Run from `data/`: `python3 scripts/ghent_aerial.py`.
 
+*The Ghent Neighborhood League alone* (2026-12-15). Jason chose the League as the pilot: "Start with the GNL". With
+`GHENT_AREA=gnl`, `ghent_curbs.py`, `ghent_aerial.py` and `ghent_rent.py` cut Ghent to the League and write `_gnl`
+files beside the two-league ones (households, cars and tenure from `pilots_norfolk.json`'s League row). The League:
+136 hectares, 5,140 residents (2020), about 2,400 households, 2,995 cars. Cars take 28% of its ground (streets 12%,
+parking 16%); car-free, green goes from 35% to 49%, walking space from 6.5% to 15%, shop floor from about 30,500 to
+90,500 m², and the lots hold 5,118 newcomers by the model's rule (the walk draws 3,765). 74% of households rent; one
+renting household in five has no car; median gross rent about $1,408. Studies sized on it: −$32 to −$88 a month from
+the new homes, +$101 to +$213 from green streets. It feeds Ghent Streets' Policy Brief No. 3. Households differ by
+method: about 2,400 in the pilots file, about 3,150 in `ghent_rent.py`, which weights block groups by housing units, not
+households; the shares are what the brief uses.
+
 *Would rent come down?* Jason, 12-13: "Hm. Would rent come down?" (`data/scripts/ghent_rent.py`,
 `data/output/ghent_rent.json`). Three answers the model can give, and one it can't.
 

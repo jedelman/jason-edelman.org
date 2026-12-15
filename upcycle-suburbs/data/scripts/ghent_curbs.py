@@ -143,7 +143,8 @@ def main():
     lots_in = [g.intersection(area) for g in lots if g.intersects(area)]
     lot_m2 = sum(g.area for g in lots_in); lot_home = sum(g.intersection(homes_u).area for g in lots_in)
     drv_in = [g for g in drives if g.intersects(area)]
-    pil = json.load(open(os.path.join(OUT, "pilots_norfolk.json")))["pilots"]["Ghent"]
+    PN = json.load(open(os.path.join(OUT, "pilots_norfolk.json")))
+    pil = PN["leagues"][GB.GHENT[0]] if GB.AREA == "gnl" else PN["pilots"]["Ghent"]  # the League alone, or both leagues
     hh, cph = pil["cars_today"]["households"], pil["cars_today"]["cars_a_household"]
     cars = hh * cph
     off_lo = lot_home / LOT_M2 + len(drv_in) * 1; off_hi = lot_home / LOT_M2 + len(drv_in) * 2
@@ -181,7 +182,7 @@ def main():
                       "Sidewalk widths are where a cut perpendicular to the street crosses the City's sidewalk polygons, so a cut at a corner or a driveway apron can read wide.",
                       "Trees are the City's inventory (street and park trees it maintains), not every tree; private yard trees shade sidewalks too.",
                       "Off-street: lots on home parcels are counted for residents; lots on churches, shops and the hospital are not. Garages aren't mapped."]}
-    json.dump(res, open(os.path.join(OUT, "ghent_curbs.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(OUT, f"ghent_curbs{GB.AREA_TAG}.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k not in ("streets", "limits")}, indent=1))
 
 

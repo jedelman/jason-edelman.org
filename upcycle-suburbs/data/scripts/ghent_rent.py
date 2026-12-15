@@ -43,7 +43,7 @@ def num(r, k):
 
 
 def main():
-    A = json.load(open(os.path.join(OUT, "ghent_aerial.json")))
+    A = json.load(open(os.path.join(OUT, f"ghent_aerial{GB.AREA_TAG}.json")))
     M = json.load(open(os.path.join(OUT, "infill_norfolk_money.json")))
     car = M["norfolk"]["dollars_a_car_a_year"]
     building = M["a_home"]["building"]
@@ -162,7 +162,7 @@ def main():
                 "renting households, not pooled. The ground is the roll's land value, not what it would sell for once five "
                 "floors are allowed on it.",
     }
-    json.dump(res, open(os.path.join(OUT, "ghent_rent.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(OUT, f"ghent_rent{GB.AREA_TAG}.json"), "w"), indent=1)
     g = res["ghent_today"]
     print(f"Ghent renters {renters:.0f} of {renters + owners:.0f} households ({g['renters_share']:.0%}); median gross rent "
           f"${rent_m:,.0f}/mo (Norfolk ${norfolk_rent_m:,.0f}, {g['against_norfolk']:+.0%}); cars a renting household "
