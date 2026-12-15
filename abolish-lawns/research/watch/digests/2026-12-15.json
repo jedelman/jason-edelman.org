@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-15",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr5FdHZCvhMRAB2hQ48",
+  "summary": "Patch reports, from a Southwest Florida Water Management District news release, that the district rescinded its Modified Phase III Extreme Water Shortage Order effective Dec. 14, returning most residents to year-round limits of up to two lawn-irrigation days a week. The district says some local governments, including the city of Tampa, keep once-a-week schedules under their own ordinances. Nothing else new and in scope turned up from the other seeds and news feeds in the window.",
+  "checked": [
+    "plantlife-press",
+    "down-to-earth",
+    "mongabay-india",
+    "mongabay-indonesia",
+    "mongabay-latam",
+    "mongabay-brasil",
+    "dialogue-earth",
+    "xerces-blog",
+    "audubon-news",
+    "wild-ones",
+    "epa-watersense",
+    "chesapeake-bay-program",
+    "mwd-newsroom",
+    "crossref-new-papers",
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br"
+  ],
+  "items": [
+    {
+      "title": "SWFWMD: rescinded its extreme water shortage order Dec. 14, returning most of its area to lawn irrigation up to twice a week",
+      "url": "https://patch.com/florida/southtampa/tampa-bay-water-supplies-recover-after-wet-fall-extreme-restrictions-lifted",
+      "publisher": "Patch",
+      "kind": "news",
+      "origin": "Southwest Florida Water Management District (news release, as reported by Patch)",
+      "published": "2026-12-14",
+      "quote": "SWFWMD rescinded its Modified Phase III Extreme Water Shortage Order effective Monday, Dec. 14, returning most residents to the region's year-round water conservation watering schedule, which allows lawn irrigation up to twice a week, the district said in a news release.",
+      "note": "The quote reports the district's order and the year-round schedule it returns to; it says nothing about enforcement or fines.",
+      "claims": [
+        "swfwmd-rescinds-extreme-water-shortage-order-2026-12-14"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    },
+    {
+      "title": "SWFWMD: some local governments, including Tampa, keep one-day-per-week watering under their own ordinances",
+      "url": "https://patch.com/florida/southtampa/tampa-bay-water-supplies-recover-after-wet-fall-extreme-restrictions-lifted",
+      "publisher": "Patch",
+      "kind": "news",
+      "origin": "Southwest Florida Water Management District (news release, as reported by Patch)",
+      "published": "2026-12-14",
+      "quote": "Some local governments, including unincorporated Citrus, Hernando, Pasco and Sarasota counties, and the cities of Davenport, Dunedin, Haines City, Tampa, Tarpon Springs, and Venice, have local ordinances that remain on one-day-per-week watering schedules, SWFWMD said.",
+      "note": "The quote lists the district's account of which local governments keep stricter schedules; it doesn't quote those ordinances.",
+      "claims": [
+        "florida-local-ordinances-keep-one-day-per-week-watering"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    }
+  ],
+  "unreachable": []
+}
