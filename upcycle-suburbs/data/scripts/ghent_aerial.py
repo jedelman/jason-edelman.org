@@ -11,7 +11,12 @@ curb-to-curb layer); the curb lane where our rule parks cars (ghent_curbs.py); s
 buildings by their parcel's use on the assessor's roll.
 
 Today (residents at home, so the residents' cars):
-  people   one dot a resident (2020 census blocks), placed at random on the homes' footprints in their block
+  people   one dot a resident (2020 census blocks). A block's residents go to its homes in proportion to their
+           floor area on the roll (a home with none on the roll gets its footprint times the homes' floors to footprint;
+           at most 12 floors' worth of its footprint), and each home's dots sit on a regular grid turned to its long
+           side, spread over its whole footprint. Jason, 12-15: "For some reason the dot distribution is squicking me -
+           we should regularize their placement". DOTS=random keeps the first version, a dot at random on any home
+           cell in the block
   cars     one dot a car (ACS 2019-2023, ghent_curbs.json): first one in every driveway and a second where the
            driveway is over 40 m^2 (ours), then a car to every 30 m^2 of lot on a home's parcel, then the rest on the
            curb lane; the lots of churches, shops and offices are drawn empty, as they are at night
@@ -83,6 +88,60 @@ TAG = "" if GEOM == "courtyard" else f"_{GEOM}"
 HOUSE_M2, ADU_M2 = 1076 * 0.09290304, 538 * 0.09290304          # the model's home; Norfolk's ADU limit, half the house
 HOUSE_FOOT, ADU_FOOT = HOUSE_M2 / 2, ADU_M2                      # two floors; one floor
 PAIR_PEOPLE = (HOUSE_M2 + ADU_M2) / 40.0                         # the model's 40 m2 a person: 2.5 and 1.25
+DOTS = os.environ.get("DOTS", "regular")
+
+
+def alloc(n, w):
+    """n whole dots shared in proportion to the weights w, by largest remainder."""
+    w = np.asarray(w, dtype=float)
+    if n <= 0 or not len(w) or w.sum() <= 0:
+        return np.zeros(len(w), dtype=int)
+    q = n * w / w.sum(); k = np.floor(q).astype(int)
+    for i in np.argsort(-(q - k))[: n - k.sum()]:
+        k[i] += 1
+    return k
+
+
+def lattice(poly, k):
+    """k points on a regular grid turned to the shape's long side and spread over all of it (ours): the widest pitch
+    that fits k grid points inside, then k of them taken evenly in reading order."""
+    if k <= 0 or poly is None or poly.is_empty:
+        return np.zeros((0, 2))
+    if poly.geom_type == "MultiPolygon":
+        parts = list(shapely.get_parts(poly))
+        out = [lattice(q, int(kk)) for q, kk in zip(parts, alloc(k, [q.area for q in parts]))]
+        return np.vstack(out) if out else np.zeros((0, 2))
+    if poly.geom_type != "Polygon":
+        c = poly.representative_point(); return np.array([[c.x, c.y]] * k)
+    if k == 1:
+        c = polylabel(poly, tolerance=0.25); return np.array([[c.x, c.y]])
+    rr = list(poly.minimum_rotated_rectangle.exterior.coords)
+    e = max(((rr[i], rr[i + 1]) for i in range(4)), key=lambda q: math.dist(q[0], q[1]))
+    ang = math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0])
+    o = poly.centroid
+    flat = rotate(poly, -ang, origin=o, use_radians=True)
+    bx0, by0, bx1, by1 = flat.bounds
+    def grid(p):
+        nx, ny = max(1, int((bx1 - bx0) / p) + 1), max(1, int((by1 - by0) / p) + 1)
+        xs = bx0 + ((bx1 - bx0) - (nx - 1) * p) / 2 + np.arange(nx) * p
+        ys = by1 - ((by1 - by0) - (ny - 1) * p) / 2 - np.arange(ny) * p
+        X, Y = np.meshgrid(xs, ys)
+        X, Y = X.ravel(), Y.ravel()
+        ok = shapely.contains_xy(flat, X, Y)
+        return X[ok], Y[ok]
+    p = math.sqrt(poly.area / k) * 1.4
+    while True:
+        X, Y = grid(p)
+        if len(X) >= k or p < 0.15:
+            break
+        p *= 0.96
+    if not len(X):
+        c = polylabel(poly, tolerance=0.25); return np.array([[c.x, c.y]] * k)
+    pick = np.round(np.linspace(0, len(X) - 1, k)).astype(int) if len(X) >= k else np.resize(np.arange(len(X)), k)
+    X, Y = X[pick], Y[pick]
+    ca, sa = math.cos(ang), math.sin(ang)
+    dx, dy = X - o.x, Y - o.y
+    return np.c_[o.x + dx * ca - dy * sa, o.y + dx * sa + dy * ca]
 MIDDAY = (10 * 3600, 15 * 3600)
 
 # what each cell is (paint order for today is below); colours are the Unsprawled page's tokens where it has one
@@ -265,9 +324,49 @@ def main():
     bl = {f["properties"]["GEOID"]: to_m(shape(f["geometry"])) for f in json.load(open(os.path.join(RAW, "census_blocks_2020.geojson")))["features"]
           if f["geometry"]}
     pop = {b[0]: b[3] for b in blocks}
-    people = []
+    people, people_g, groups = [], [], []
     homes_m = today == code["homes"]
-    for gid, n in pop.items():
+    if DOTS != "random":
+        fa0 = collections.defaultdict(float)
+        for r in csv.DictReader(open(os.path.join(RAW, "assessments.csv"), newline="")):
+            fa0[r["gpin"]] += (float(r["residential_finished_living"] or 0) + float(r["commercial_building_area"] or 0)) * SQFT
+        on_parcel = collections.Counter()
+        for g, gp, u in b_use:
+            on_parcel[gp] += g.area
+        hf = [(fa0[gp] * g.area / on_parcel[gp], g.area) for g, gp, u in b_use if u == "homes" and fa0.get(gp, 0) > 0 and on_parcel[gp]]
+        f2f = sum(a for a, _ in hf) / max(sum(b for _, b in hf), 1.0)      # the homes' floors to footprint, on the roll
+        btree_b = shapely.STRtree([g for g, _, _ in b_use])
+        for gid, n in pop.items():
+            if n <= 0 or gid not in bl:
+                continue
+            B = bl[gid]
+            idx = [int(i) for i in btree_b.query(B) if B.contains(b_use[int(i)][0].representative_point())]
+            pick = []
+            for uses in (("homes",), ("civic", "shops")):
+                pick = [i for i in idx if b_use[i][2] in uses]
+                if pick:
+                    break
+            if pick:
+                w = []
+                for i in pick:
+                    g, gp, u = b_use[i]
+                    f_ = fa0.get(gp, 0.0) * g.area / on_parcel[gp] if on_parcel[gp] else 0.0
+                    # a parcel whose floor area sits on another parcel's footprint (condominium units) can give a
+                    # shed hundreds of square metres; no home gets more than 12 floors' worth of its footprint (ours)
+                    w.append(min(f_, g.area * 12.0) if f_ > 0 else g.area * f2f)
+                for i, k in zip(pick, alloc(n, w)):
+                    if k:
+                        P = lattice(b_use[i][0], int(k))
+                        people.append(P); people_g += [len(groups)] * len(P)
+                        groups.append([int(k), int(n), len(pick), b_use[i][2]])
+            else:
+                ground = B.intersection(view).difference(pave)
+                if ground.is_empty:
+                    continue
+                P = lattice(ground, int(n))
+                people.append(P); people_g += [len(groups)] * len(P)
+                groups.append([int(n), int(n), 0, "ground"])
+    for gid, n in (pop.items() if DOTS == "random" else ()):
         if n <= 0 or gid not in bl:
             continue
         bm = mask([bl[gid]])
@@ -281,35 +380,48 @@ def main():
         pick = cand[rng.integers(0, len(cand), n)]
         people.append(np.c_[cx[pick[:, 1]] + rng.uniform(-RES / 2, RES / 2, n), cy[pick[:, 0]] + rng.uniform(-RES / 2, RES / 2, n)])
     people = np.vstack(people)
+    if not people_g:
+        people_g = [0] * len(people); groups = [[0, 0, 0, "homes"]]
 
     # ---- cars today
     C = json.load(open(os.path.join(OUT, f"ghent_curbs{GB.AREA_TAG}.json")))
     pk = C["parking"]
     n_cars = int(round(pk.get("cars") or pk.get("cars_today") or 0))
     home_parcels = {gp for _, gp, u in b_use if u == "homes"}
-    cars = []
+    cars, car_k = [], []                                              # car_k: 0 a driveway, 1 a home's lot, 2 the curb lane
     for g in drives:
         if not g.intersects(area):
             continue
         k = 2 if g.area > 40 else 1
+        if DOTS != "random":
+            P = lattice(g, k); cars += [tuple(q) for q in P]; car_k += [0] * len(P)
+            continue
         for _ in range(k):
             p = g.representative_point() if _ == 0 else g.centroid
-            cars.append((p.x + rng.uniform(-1, 1), p.y + rng.uniform(-1, 1)))
+            cars.append((p.x + rng.uniform(-1, 1), p.y + rng.uniform(-1, 1))); car_k.append(0)
     lot_home_spaces = 0
     for g, gp in zip(lots, lot_parcel):
         if gp in home_parcels and g.intersects(area):
             n = int(g.intersection(area).area // LOT_M2)
             lot_home_spaces += n
+            if DOTS != "random":
+                P = lattice(g.intersection(area), n); cars += [tuple(q) for q in P]; car_k += [1] * len(P)
+                continue
             cand = np.argwhere(mask([g.intersection(area)]))
             if len(cand) and n:
                 pick = cand[rng.integers(0, len(cand), n)]
-                cars += list(zip(cx[pick[:, 1]], cy[pick[:, 0]]))
-    cars = cars[:n_cars]
+                cars += list(zip(cx[pick[:, 1]], cy[pick[:, 0]])); car_k += [1] * n
+    cars, car_k = cars[:n_cars], car_k[:n_cars]
     on_curb = max(0, n_cars - len(cars))
-    cand = np.argwhere(curbm & inside)
-    if on_curb and len(cand):
-        pick = cand[rng.choice(len(cand), min(on_curb, len(cand)), replace=False)]
-        cars += list(zip(cx[pick[:, 1]], cy[pick[:, 0]]))
+    if DOTS != "random":                                               # spread along the curb lanes by their area
+        parts = [q for sgeom in curb_geoms for q in shapely.get_parts(sgeom.intersection(area)) if q.area > 1]
+        for q, k in zip(parts, alloc(on_curb, [q.area for q in parts])):
+            P = lattice(q, int(k)); cars += [tuple(v) for v in P]; car_k += [2] * len(P)
+    else:
+        cand = np.argwhere(curbm & inside)
+        if on_curb and len(cand):
+            pick = cand[rng.choice(len(cand), min(on_curb, len(cand)), replace=False)]
+            cars += list(zip(cx[pick[:, 1]], cy[pick[:, 0]])); car_k += [2] * len(pick)
     cars = np.array(cars)
 
     # ---- buses: departures an hour at midday, today and with the five every 10 minutes
@@ -326,12 +438,12 @@ def main():
             if sid in ss and MIDDAY[0] <= b < MIDDAY[1]:
                 dep[sid][(routes[rid][0], d)] += 1
     hrs = (MIDDAY[1] - MIDDAY[0]) / 3600
-    stop_rows = []
+    stop_rows, stop_names = [], []
     for sid, (x, y, nm) in ss.items():
         now = sum(dep[sid].values()) / hrs
         later = sum((6.0 if r.lstrip("0") in FIVE else c / hrs) for (r, d), c in dep[sid].items())
         if now > 0:
-            stop_rows.append((x, y, now, later, sorted({r.lstrip("0") for r, _ in dep[sid]})))
+            stop_rows.append((x, y, now, later, sorted({r.lstrip("0") for r, _ in dep[sid]}))); stop_names.append(nm)
 
     # ---- car-free
     G2 = today.copy()
@@ -376,6 +488,7 @@ def main():
     H_el = U.elevation(twin.FRAMES["hr"])
     f = twin.FRAMES["hr"]
     new_bldg, court, unpaved, new_people = [], [], [], 0.0
+    new_meta = []                                                        # (kind, floors, the lot piece's m2) for each new building
     export_lots = []                                                     # the counted lots' pieces, for street-smarts (export_plan)
     counted_m2 = 0.0
     lot_on_parcel = collections.Counter()
@@ -423,11 +536,13 @@ def main():
                     hx, hy = gx + side * 0.30, gy + side / 2; ax, ay = gx + side * 0.75, gy + side / 2
                     new_bldg.append(rotate(box(hx - hs / 2, hy - hs / 2, hx + hs / 2, hy + hs / 2), ang, origin=org))
                     new_bldg.append(rotate(box(ax - as_ / 2, ay - as_ / 2, ax + as_ / 2, ay + as_ / 2), ang, origin=org))
+                    new_meta += [("house", 2, PAIR_LOT), ("adu", 1, PAIR_LOT)]
                     placed += 1
                 if not placed and piece.area >= 0.8 * PAIR_LOT:                # one pair where no whole cell fits
                     c = piece.representative_point(); hs = math.sqrt(HOUSE_FOOT); as_ = math.sqrt(ADU_FOOT)
                     new_bldg.append(box(c.x - hs - 1, c.y - hs / 2, c.x - 1, c.y + hs / 2))
                     new_bldg.append(box(c.x + 1, c.y - as_ / 2, c.x + 1 + as_, c.y + as_ / 2))
+                    new_meta += [("house", 2, piece.area), ("adu", 1, piece.area)]
                     placed = 1
                 pairs += placed
                 new_people += placed * PAIR_PEOPLE
@@ -446,7 +561,7 @@ def main():
                     hi_d = d
             inner = piece.buffer(-lo_d)
             ring = piece.difference(inner)
-            new_bldg.append(ring); court.append(inner)
+            new_bldg.append(ring); court.append(inner); new_meta.append(("court", IN.FLOORS, piece.area))
             export_lots.append(piece)
     G2[mask(unpaved) & (G2 == code["parking"])] = code["green_private"]
     G2[(G2 == code["parking"]) & lotm] = code["green_private"]
@@ -473,7 +588,7 @@ def main():
                 rotate(box(c.x - ADU_FOOT / 10, c.y - 2.5, c.x + ADU_FOOT / 10, c.y + 2.5), ang + d, origin=c) for d in (0, 90)]
             fit = next((b for b in shapes if b.within(part)), None)
             if fit is not None:
-                new_bldg.append(fit); backyard += 1
+                new_bldg.append(fit); backyard += 1; new_meta.append(("yard_adu", 1, g.area))
                 new_people += ADU_M2 / 40.0
     newm = mask(new_bldg)
     G2[newm] = code["new_homes"]
@@ -486,8 +601,16 @@ def main():
     # newcomers in the new buildings
     n_new = int(round(new_people))
     cand = np.argwhere(newm & inside)
-    newcomers = np.zeros((0, 2))
-    if len(cand) and n_new:
+    newcomers = np.zeros((0, 2)); new_g, new_groups = [], []
+    if DOTS != "random" and n_new:
+        wts = [g.area * fl for g, (kd, fl, la) in zip(new_bldg, new_meta)]
+        pts = []
+        for g, (kd, fl, la), k in zip(new_bldg, new_meta, alloc(n_new, wts)):
+            if k:
+                Q = lattice(g, int(k)); pts.append(Q); new_g += [len(new_groups)] * len(Q)
+                new_groups.append([kd, int(k), round(la, 1), fl])
+        newcomers = np.vstack(pts) if pts else newcomers
+    elif len(cand) and n_new:
         pick = cand[rng.integers(0, len(cand), n_new)]
         newcomers = np.c_[cx[pick[:, 1]] + rng.uniform(-RES / 2, RES / 2, n_new), cy[pick[:, 0]] + rng.uniform(-RES / 2, RES / 2, n_new)]
 
@@ -567,8 +690,58 @@ def main():
         export_plan(to_ll, view, seg_info, bus_lines, route_lines, ss, dep, hrs, export_lots, unpaved, drives, lots)
     json.dump(res, open(os.path.join(OUT, f"ghent_aerial{TAG}{GB.AREA_TAG}.json"), "w"), indent=1)
     draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_info, (x0, x1, y0, y1), code)
+    if os.environ.get("ZOOM_OUT"):
+        zoom_export(os.environ["ZOOM_OUT"], res, today, G2, inside, people, newcomers, cars, stop_rows, seg_info, (x0, x1, y0, y1),
+                    {"people_g": people_g, "groups": groups, "new_g": new_g, "new_groups": new_groups, "car_k": car_k,
+                     "stop_names": stop_names})
     print(json.dumps({k: res[k] for k in ("ground_share", "for_cars_share", "people", "cars", "lots", "shops_converted_buildings",
                                           "bus_departures_an_hour_all_stops")}, indent=1))
+
+
+def zoom_export(dst, res, today, G2, inside, people, newcomers, cars, stop_rows, seg_info, ext, info=None):
+    """The map to zoom into (Jason, 12-15: "That Car Free Ghent map as well - I want that as a zoomable artifact!"). Each
+    panel's ground at the raster's own half metre, as a paletted PNG (index 0, outside Ghent, transparent), and the
+    people, cars, bus stops and street names as numbers in the PNGs' pixels, for a page to draw on top."""
+    from PIL import Image
+    x0, x1, y0, y1 = ext
+    os.makedirs(dst, exist_ok=True)
+    pal = []
+    for k in K:
+        h = COL[k].lstrip("#"); pal += [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    for name, A in (("today", today), ("car_free", G2)):
+        im = Image.fromarray(np.where(inside, A, 0).astype(np.uint8), mode="P")
+        im.putpalette(pal + [0] * (768 - len(pal)))
+        im.save(os.path.join(dst, f"ground_{name}.png"), optimize=True, transparency=0)
+    flat = lambda P: [v for x, y in P for v in (round((x - x0) / RES, 1), round((y1 - y) / RES, 1))]
+    best = {}
+    for L, pr, w in seg_info:
+        nm = pr.get("FULLNAME") or ""
+        if nm in LABELS and (nm not in best or L.length > best[nm].length):
+            best[nm] = L
+    labels = []
+    for nm, L in best.items():
+        m = L.interpolate(0.5, normalized=True); a_ = L.interpolate(0.45, normalized=True); b_ = L.interpolate(0.55, normalized=True)
+        ang = math.degrees(math.atan2(-(b_.y - a_.y), b_.x - a_.x))
+        ang = ang - 180 if ang > 90 else ang + 180 if ang < -90 else ang
+        labels.append({"text": LABELS[nm], "x": round((m.x - x0) / RES, 1), "y": round((y1 - m.y) / RES, 1), "deg": round(ang, 1)})
+    out = {"what": zoom_export.__doc__.split("\n")[0], "res_m": RES, "w": int(today.shape[1]), "h": int(today.shape[0]),
+           "keys": K, "names": NAME, "colours": COL, "ink": INK, "car": CAR, "stop": STOP,
+           "people": flat(people), "newcomers": flat(newcomers), "cars": flat(cars),
+           "stops": [{"x": round((x - x0) / RES, 1), "y": round((y1 - y) / RES, 1), "today": round(a, 2), "car_free": round(b, 2), "routes": r,
+                      "name": (info or {}).get("stop_names", [""] * len(stop_rows))[i]}
+                     for i, (x, y, a, b, r) in enumerate(stop_rows)],
+           # what each dot is: a resident's home (dots placed, the census block's residents, homes they're spread over,
+           # use), a newcomer's building (kind, dots placed, the lot piece's m2, floors), a car's place (0 driveway,
+           # 1 a home's lot, 2 the curb lane)
+           "people_g": (info or {}).get("people_g", []), "groups": (info or {}).get("groups", []),
+           "new_g": (info or {}).get("new_g", []), "new_groups": (info or {}).get("new_groups", []),
+           "car_k": [int(v) for v in (info or {}).get("car_k", [])],
+           "labels": labels,
+           "totals": {"people": res["people"], "cars": res["cars"], "bus": res["bus_departures_an_hour_all_stops"],
+                      "ground_share": res["ground_share"], "for_cars_share": res["for_cars_share"], "area_m2": res["area_m2"]}}
+    json.dump(out, open(os.path.join(dst, "map.json"), "w"), separators=(",", ":"))
+    print("zoom export:", dst, out["w"], "x", out["h"], "px;", len(out["people"]) // 2, "people,", len(out["newcomers"]) // 2,
+          "newcomers,", len(out["cars"]) // 2, "cars,", len(out["stops"]), "stops")
 
 
 def export_plan(to_ll, view, seg_info, bus_lines, route_lines, ss, dep, hrs, export_lots, unpaved, drives, lots):
