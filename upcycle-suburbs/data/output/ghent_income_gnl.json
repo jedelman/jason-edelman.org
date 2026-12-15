@@ -1,0 +1,350 @@
+{
+ "what": "Where the league's money goes: income, rent, owners' costs and cars; rent burden by income; jobs located in it; who owns its rented buildings; the city's tax; and what renters hold.",
+ "league": [
+  "Ghent Neighborhood League"
+ ],
+ "ledger": {
+  "households": 3069.274131655151,
+  "renting": 2270.422222698933,
+  "owning": 798.851908956218,
+  "people_2020": 5140,
+  "housing_units_2020": 3283,
+  "income": {
+   "all": 327471587.54801834,
+   "renters": 152297881.82305738,
+   "owners": 175173705.72496095,
+   "a_renting_household_mean": 67079.10110306063,
+   "an_owning_household_mean": 219281.82653258395
+  },
+  "rent_gross": {
+   "a_year": 42311089.610616006,
+   "share_of_renters_income": 0.2778179781894396
+  },
+  "owner_costs": {
+   "a_year": 19648951.190863706,
+   "share_of_owners_income": 0.11216838228971641,
+   "suppressed_block_groups_filled": [
+    "517100040022"
+   ]
+  },
+  "cars": {
+   "cars": 3859.096695023085,
+   "renters_cars": 2471.9290939301527,
+   "owners_cars": 1387.1676010929323,
+   "a_year": 24968355.61679936,
+   "renters_a_year": 15993381.237728087,
+   "owners_a_year": 8974974.379071271,
+   "share_of_renters_income": 0.10501381270889576,
+   "share_of_owners_income": 0.05123471209293715,
+   "dollars_a_car": 6470
+  },
+  "renting_households_with_no_car": 467.1348359010004,
+  "households_below_poverty": 533.066655418748,
+  "poverty_share": 0.17367841142664048,
+  "housing_and_cars_share_of_income": {
+   "renters": 0.38283179089833536,
+   "owners": 0.16340309438265357
+  }
+ },
+ "burden": {
+  "renters_b25074": 2270.422222698933,
+  "renters_burden_computed": 2073.5841057224684,
+  "not_computed_note": "Gross rent as a share of income is not computed for renters with no cash rent or no positive income; in the League most are in the under-$10k band (students, by our reading).",
+  "by_income": {
+   "under $10k": {
+    "renters": 306.9462848400729,
+    "computed": 117.17625296999107,
+    "by_share_of_income": {
+     "<20%": 0.0,
+     "20-25%": 0.0,
+     "25-30%": 0.0,
+     "30-35%": 0.0,
+     "35-40%": 0.0,
+     "40-50%": 0.0,
+     "50%+": 117.17625296999107,
+     "not computed": 189.77003187008182
+    },
+    "burdened_30": 1.0,
+    "severely_50": 1.0
+   },
+   "$10k-20k": {
+    "renters": 166.31868791448278,
+    "computed": 166.31868791448278,
+    "by_share_of_income": {
+     "<20%": 0.0,
+     "20-25%": 22.0,
+     "25-30%": 0.0,
+     "30-35%": 0.0,
+     "35-40%": 0.0,
+     "40-50%": 0.0,
+     "50%+": 144.31868791448278,
+     "not computed": 0.0
+    },
+    "burdened_30": 0.8677238242084263,
+    "severely_50": 0.8677238242084263
+   },
+   "$20k-35k": {
+    "renters": 151.23177828009577,
+    "computed": 151.23177828009577,
+    "by_share_of_income": {
+     "<20%": 0.0,
+     "20-25%": 0.0,
+     "25-30%": 0.0,
+     "30-35%": 0.0,
+     "35-40%": 29.931090254609856,
+     "40-50%": 8.246169560776302,
+     "50%+": 113.05451846470962,
+     "not computed": 0.0
+    },
+    "burdened_30": 1.0,
+    "severely_50": 0.7475579521079346
+   },
+   "$35k-50k": {
+    "renters": 309.28168054058665,
+    "computed": 309.28168054058665,
+    "by_share_of_income": {
+     "<20%": 0.0,
+     "20-25%": 51.078651685393254,
+     "25-30%": 72.24106230847804,
+     "30-35%": 40.3197139938713,
+     "35-40%": 11.347091474148609,
+     "40-50%": 44.32694760176472,
+     "50%+": 89.96821347693076,
+     "not computed": 0.0
+    },
+    "burdened_30": 0.6012705512388465,
+    "severely_50": 0.29089409149509693
+   },
+   "$50k-75k": {
+    "renters": 470.26116839570216,
+    "computed": 470.26116839570216,
+    "by_share_of_income": {
+     "<20%": 39.203188664073195,
+     "20-25%": 114.93782407660098,
+     "25-30%": 168.5530290360512,
+     "30-35%": 67.15253918685336,
+     "35-40%": 58.498999257262675,
+     "40-50%": 15.844963814574141,
+     "50%+": 6.070624360286591,
+     "not computed": 0.0
+    },
+    "burdened_30": 0.31379823922609346,
+    "severely_50": 0.012909048776016422
+   },
+   "$75k-100k": {
+    "renters": 373.8747769691624,
+    "computed": 366.8066918627794,
+    "by_share_of_income": {
+     "<20%": 59.405102905700566,
+     "20-25%": 166.48849604250245,
+     "25-30%": 98.08408806811995,
+     "30-35%": 18.994892747701737,
+     "35-40%": 0.0,
+     "40-50%": 6.425531914893617,
+     "50%+": 17.408580183861083,
+     "not computed": 7.068085106382979
+    },
+    "burdened_30": 0.11676178705725074,
+    "severely_50": 0.04745982167188364
+   },
+   "$100k+": {
+    "renters": 492.50784575883046,
+    "computed": 492.50784575883046,
+    "by_share_of_income": {
+     "<20%": 404.39672720709535,
+     "20-25%": 52.73070867846895,
+     "25-30%": 26.611730241741064,
+     "30-35%": 4.047082906857728,
+     "35-40%": 0.0,
+     "40-50%": 0.0,
+     "50%+": 4.721596724667349,
+     "not computed": 0.0
+    },
+    "burdened_30": 0.01780414201933119,
+    "severely_50": 0.009586845702716793
+   }
+  },
+  "all_burdened_30": 0.38477026063539344,
+  "all_severely_50": 0.23761682621658534,
+  "burdened_30_households": 797.8534968082433,
+  "severely_50_households": 492.71847409492926,
+  "burdened_under_35k_share_of_burdened": 0.51729637184728
+ },
+ "pums": {
+  "puma": "71002",
+  "records": 1156,
+  "renting_households_reweighted": 2270.422222698933,
+  "rent_30": 0.40197868277478915,
+  "rent_and_cars_45": 0.3977566543270713,
+  "rent_and_cars_30": 0.6603114844203696,
+  "with_a_car": 0.8218244396692956,
+  "median_rent_share": 0.272531351454046,
+  "median_rent_and_cars_share": 0.39071513472938185,
+  "burdened_by_rent_with_a_car": 0.3103509937462496,
+  "burdened_by_rent_no_car": 0.09162768902853954,
+  "burdened_whom_one_car_fewer_would_bring_under_30_of_rent_and_cars": 0.17569860078216348,
+  "burdened_by_rent_and_cars_whom_one_car_fewer_would_bring_under_45": 0.12486297107324205,
+  "note": "45% of income for housing and transport together is the Center for Neighborhood Technology's H+T benchmark; here transport is only the cost of the cars owned, not fares or trips."
+ },
+ "reach": {
+  "median_gross_rent_today": {
+   "a_month": 1408.2730738001228,
+   "income_needed_at_30": 56330.92295200491,
+   "share_of_renters_with_it": 0.536268668432527
+  },
+  "trust_apartments_public_rate_while_bonds_run": {
+   "a_month": 1302.2425324372114,
+   "income_needed_at_30": 52089.70129748846,
+   "share_of_renters_with_it": 0.571407187263745
+  },
+  "trust_two_to_four_public_rate_while_bonds_run": {
+   "a_month": 1469.5181451058208,
+   "income_needed_at_30": 58780.72580423284,
+   "share_of_renters_with_it": 0.515972053290021
+  },
+  "trust_once_repaid": {
+   "a_month": 563.3092295200491,
+   "income_needed_at_30": 22532.36918080197,
+   "share_of_renters_with_it": 0.7803066698052705
+  },
+  "new_one_person_home_public_rate_state_floor": {
+   "a_month": 1018.4516013975834,
+   "income_needed_at_30": 40738.064055903335,
+   "share_of_renters_with_it": 0.6728323848494271
+  },
+  "new_one_person_home_public_rate_cushions": {
+   "a_month": 1155.0799372120655,
+   "income_needed_at_30": 46203.19748848262,
+   "share_of_renters_with_it": 0.6232009217230845
+  },
+  "new_family_home_public_rate_state_floor": {
+   "a_month": 1695.8790034939584,
+   "income_needed_at_30": 67835.16013975834,
+   "share_of_renters_with_it": 0.44095607032056594
+  }
+ },
+ "equity": {
+  "renters_median_net_worth": 10400,
+  "all_families_median_net_worth": 192900,
+  "under_35_median_net_worth": 39000,
+  "source": "Federal Reserve, Changes in U.S. Family Finances from 2019 to 2022 (October 2023), Table 2, 2022 dollars",
+  "price_a_home_in_the_buildings": 176361.04652939044,
+  "median_renter_net_worth_as_share_of_a_home": 0.05896993811650379,
+  "rent_at_cost_no_stake": 1330.6450699003667,
+  "rent_at_cost_stake_10400": 1285.395322878564,
+  "rent_at_cost_stake_100000": 895.5513485368788,
+  "a_month_saved_per_10000_of_stake": 43.5093721363487,
+  "years_of_one_car_to_reach_median_renter_net_worth": 1.60741885625966
+ },
+ "jobs": {
+  "located_in_the_league": 13589,
+  "by_earnings": {
+   "$1,250 a month or less": 1155,
+   "$1,251-3,333": 2964,
+   "more than $3,333": 9470
+  },
+  "by_sector": {
+   "health care and social assistance": 10523,
+   "education": 1478,
+   "accommodation and food": 497,
+   "administrative and support": 377,
+   "other services": 191,
+   "public administration": 174,
+   "professional and technical": 139,
+   "retail": 98,
+   "information": 26,
+   "finance and insurance": 26,
+   "management of companies": 25,
+   "real estate": 16,
+   "arts and recreation": 12,
+   "wholesale": 4,
+   "manufacturing": 3
+  },
+  "where_their_holders_live": {
+   "farther": 1363,
+   "elsewhere in Hampton Roads": 9530,
+   "elsewhere in Norfolk": 2521,
+   "in the league": 175
+  },
+  "by_distance": {
+   "20+ km": 3725,
+   "10-20 km": 4817,
+   "5-10 km": 2026,
+   "0-5 km": 1517
+  },
+  "earnings_by_where": {
+   "farther": {
+    "SE01": 160,
+    "SE02": 323,
+    "SE03": 880
+   },
+   "elsewhere in Hampton Roads": {
+    "SE01": 703,
+    "SE02": 1885,
+    "SE03": 6942
+   },
+   "elsewhere in Norfolk": {
+    "SE01": 267,
+    "SE02": 723,
+    "SE03": 1531
+   },
+   "in the league": {
+    "SE01": 25,
+    "SE02": 33,
+    "SE03": 117
+   }
+  },
+  "residents_working": 2253,
+  "residents_by_earnings": {
+   "$1,250 a month or less": 345,
+   "$1,251-3,333": 512,
+   "more than $3,333": 1396
+  },
+  "rent_a_single_earner_can_carry_at_30": {
+   "$1,250 a month or less": 375,
+   "$1,251-3,333": 1000
+  },
+  "income_a_month_todays_median_rent_needs": 4694.243579333743
+ },
+ "owners_of_rented_buildings": {
+  "apartments": {
+   "homes": 1902.0,
+   "owner_types_share_of_homes": {
+    "entity": 0.8711882229232387,
+    "individual": 0.11829652996845426,
+    "trust": 0.010515247108307046
+   }
+  },
+  "two_to_four": {
+   "homes": 389.0,
+   "owner_types_share_of_homes": {
+    "individual": 0.4987146529562982,
+    "entity": 0.390745501285347,
+    "trust": 0.10539845758354756,
+    "nonprofit": 0.005141388174807198
+   }
+  }
+ },
+ "city": {
+  "assessed_residential": 732405300.0,
+  "tax_a_year_residential": 9008585.19,
+  "a_service_district_per_10_cents": 732405.3,
+  "note": "Residential accounts only (the trust model's four kinds); shops, offices and institutions are left out, so the district figure is a floor."
+ },
+ "weights": {
+  "block_groups": {
+   "517100040023": 0.6745138178096213,
+   "517100049003": 0.12851063829787235,
+   "517100037002": 0.916241062308478,
+   "517100040022": 1.0,
+   "517100037001": 0.9592875318066157,
+   "517100040021": 1.0
+  },
+  "tracts": {
+   "51710004002": 0.8429629629629629,
+   "51710004900": 0.0867816091954023,
+   "51710003700": 0.9285714285714286
+  }
+ },
+ "rules": "Where a Ghent league's money goes, and who it leaves behind.\n\nJason, 12-15: \"A lot of these numbers aren't feasible for regular folks in Hampton Roads ($100k in equity is a real\nstretch unless you're moving in from the suburbs); we should re-examine the rent burden to see where our\npolitical-economic levers are based on the actual flow of income through Ghent\"\n\n  ledger     a year of the households' income and what goes to rent, to owners' housing costs and to cars, renters and\n             owners apart (ACS 2019-2023 aggregates: B19025 income, B25120 income by tenure (tract), B25065 gross rent,\n             B25089 owner costs, B25046 vehicles by tenure; cars at the money model's $6,470 a car a year)\n  burden     renters by income band and gross rent as a share of income (B25074, B25070); and from the PUMS, Norfolk's\n             PUMA 71002 (it holds the League's tracts 3700, 4002 and 4900), renting households reweighted to the\n             League's renters' income bands, with rent and cars together\n  reach      the income a rent needs at 30% of income, and the League's renters who have it: today's median rent, the\n             trust's rent at cost while its bonds run and once they are repaid (ghent_trust{tag}.json), and the new\n             one-person home at cost (ghent_rent{tag}.json)\n  jobs       the jobs located in the league (LODES 2024 WAC) by earnings band and sector, and where their holders live\n             (OD main and aux); the league's own working residents by earnings band (RAC)\n  owners     the league's rented buildings by owner type (ghent_trust{tag}.json, from the assessor's roll; no names)\n  city       the league's assessed value and its real estate tax at $1.23 per $100 (FY2026 ordinance), and what a\n             service district would raise for each 10 cents per $100\n  equity     what renters hold: the Federal Reserve's Survey of Consumer Finances 2022 (Changes in U.S. Family\n             Finances from 2019 to 2022, October 2023, Table 2): median net worth of renters or other non-owners\n             $10,400, of all families $192,900, of families whose head is under 35 $39,000; against a home's price\n\nWeights: a block group's (or tract's) counts are taken in proportion to the share of its 2020 census housing units\n(blocks' HU100) inside the league. ghent_rent.py weights by housing units against households, which overcounts\nhouseholds where homes stand empty; the counts here replace its.\n\nRun from data/: GHENT_AREA=gnl python3 scripts/ghent_income.py   (writes output/ghent_income{tag}.json)\n"
+}

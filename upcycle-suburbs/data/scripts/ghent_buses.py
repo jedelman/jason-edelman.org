@@ -33,6 +33,12 @@ DATES = {"weekday": "2026-12-09", "saturday": "2026-12-12", "sunday": "2026-12-1
 DAYS = {"weekday": 255, "saturday": 52, "sunday": 58}
 LAYOVER, COST_H, TIDE_H = 1.288, 125.58, 492.71      # HRT bus and the Tide, NTD 2024, as reach/rail_cost.py
 GHENT = ["Ghent Neighborhood League", "Ghent Square Community Association"]
+# GHENT_AREA=gnl cuts Ghent to the Ghent Neighborhood League alone, the pilot Jason chose (12-15: "Start with the GNL"),
+# and tags the Ghent scripts' outputs (ghent_curbs, ghent_aerial, ghent_rent) "_gnl" so the two-league files stay as they are.
+AREA = os.environ.get("GHENT_AREA", "")
+if AREA == "gnl":
+    GHENT = ["Ghent Neighborhood League"]
+AREA_TAG = f"_{AREA}" if AREA else ""
 SHORT_M = 3000                       # a short turn: the extra runs go no further than 3 km from Ghent's centre
 BIKE = {"bike": 15.0, "e-bike": 20.0}   # km/h on the road; the road is 1.3 x the straight line, as reach.py's walk
 HOURS = {"weekday": [("6-7 am", 6), ("7-9 am", 7), ("noon", 12), ("5-6 pm", 17), ("8 pm", 20), ("10 pm", 22)],

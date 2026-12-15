@@ -59,7 +59,7 @@ def main():
     inside = {f["properties"]["GPIN"] for f in json.load(open(os.path.join(RAW, "parcels.geojson")))["features"]
               if f["geometry"] and P.contains(shape(f["geometry"]).representative_point())}
     own = {r["lrsn"]: r["owner_type"] for r in csv.DictReader(open(os.path.join(RAW, "flows", "owners.csv"), newline=""))}
-    rent = json.load(open(os.path.join(OUT, "ghent_rent.json")))
+    rent = json.load(open(os.path.join(OUT, f"ghent_rent{GB.AREA_TAG}.json")))
     M = json.load(open(os.path.join(OUT, "infill_norfolk_money.json")))
     h = M["todays_buses"]["the_same_home_held_in_common"]["running_costs_as_the_new_homes_share"]
     rates = {k: v["real_rate"] for k, v in h.items() if isinstance(v, dict)}
@@ -200,7 +200,7 @@ def main():
                 "rest on few sales. Rents are Ghent's median for every rented home, whatever its size or kind. Running "
                 "costs are the money model's 40% of rent and include the city's tax. Real terms throughout.",
     }
-    json.dump(res, open(os.path.join(OUT, "ghent_trust.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(OUT, f"ghent_trust{GB.AREA_TAG}.json"), "w"), indent=1)
 
     for k, s_ in stock.items():
         print(f"{s_['label']:40} accounts {s_['accounts']:4d} homes {s_['homes']:6.0f} assessed ${s_['assessed']/1e6:6.1f}M "

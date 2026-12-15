@@ -21,7 +21,8 @@ League and a 400 ft ring, so those two are read only where the survey reaches.
                20 ft (6.1 m) of curb; 20 ft is kept clear at each end of a street; driveways take their own width
   off-street   the City's parking-lot polygons at 30 m^2 a space (ours, stall and aisle), split by whether the lot is on
                a home's parcel (the survey's parcels); driveways at one to two cars each (ours)
-  the cars     the pilot's households and cars (ACS 2019-2023, pilots_norfolk.py)
+  the cars     the pilot's households and cars (ACS 2019-2023): by housing-unit share from ghent_income{tag}.json where
+               it exists (the League, since 12-15), else by area share (pilots_norfolk.py)
 
 Run from data/: python3 scripts/ghent_curbs.py
 """
@@ -143,8 +144,13 @@ def main():
     lots_in = [g.intersection(area) for g in lots if g.intersects(area)]
     lot_m2 = sum(g.area for g in lots_in); lot_home = sum(g.intersection(homes_u).area for g in lots_in)
     drv_in = [g for g in drives if g.intersects(area)]
-    pil = json.load(open(os.path.join(OUT, "pilots_norfolk.json")))["pilots"]["Ghent"]
+    PN = json.load(open(os.path.join(OUT, "pilots_norfolk.json")))
+    pil = PN["leagues"][GB.GHENT[0]] if GB.AREA == "gnl" else PN["pilots"]["Ghent"]  # the League alone, or both leagues
     hh, cph = pil["cars_today"]["households"], pil["cars_today"]["cars_a_household"]
+    inc = os.path.join(OUT, f"ghent_income{GB.AREA_TAG}.json")
+    if os.path.exists(inc):     # households and cars by housing-unit share (ghent_income.py), not by area
+        L = json.load(open(inc))["ledger"]
+        hh, cph = L["households"], L["cars"]["cars"] / L["households"]
     cars = hh * cph
     off_lo = lot_home / LOT_M2 + len(drv_in) * 1; off_hi = lot_home / LOT_M2 + len(drv_in) * 2
     res = {"what": __doc__.split("\n\n")[0],
@@ -181,7 +187,7 @@ def main():
                       "Sidewalk widths are where a cut perpendicular to the street crosses the City's sidewalk polygons, so a cut at a corner or a driveway apron can read wide.",
                       "Trees are the City's inventory (street and park trees it maintains), not every tree; private yard trees shade sidewalks too.",
                       "Off-street: lots on home parcels are counted for residents; lots on churches, shops and the hospital are not. Garages aren't mapped."]}
-    json.dump(res, open(os.path.join(OUT, "ghent_curbs.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(OUT, f"ghent_curbs{GB.AREA_TAG}.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k not in ("streets", "limits")}, indent=1))
 
 

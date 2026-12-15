@@ -83,6 +83,7 @@ const PROJECTS = [
     buildCmd: null,
     outDir: '.',
     required: true,
+    exclude: ['strategy'],            // politics live in the repo, not on the site (Jason, 12-15)
   },
   {
     name: 'mithlond',                 // in-repo since 2026-11-17 (was jedelman/mithlond)

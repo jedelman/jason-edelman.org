@@ -283,7 +283,7 @@ def main():
     people = np.vstack(people)
 
     # ---- cars today
-    C = json.load(open(os.path.join(OUT, "ghent_curbs.json")))
+    C = json.load(open(os.path.join(OUT, f"ghent_curbs{GB.AREA_TAG}.json")))
     pk = C["parking"]
     n_cars = int(round(pk.get("cars") or pk.get("cars_today") or 0))
     home_parcels = {gp for _, gp, u in b_use if u == "homes"}
@@ -565,7 +565,7 @@ def main():
     res["more_of_everything"] = more(res)
     if GEOM == "courtyard":
         export_plan(to_ll, view, seg_info, bus_lines, route_lines, ss, dep, hrs, export_lots, unpaved, drives, lots)
-    json.dump(res, open(os.path.join(OUT, f"ghent_aerial{TAG}.json"), "w"), indent=1)
+    json.dump(res, open(os.path.join(OUT, f"ghent_aerial{TAG}{GB.AREA_TAG}.json"), "w"), indent=1)
     draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_info, (x0, x1, y0, y1), code)
     print(json.dumps({k: res[k] for k in ("ground_share", "for_cars_share", "people", "cars", "lots", "shops_converted_buildings",
                                           "bus_departures_an_hour_all_stops")}, indent=1))
@@ -632,7 +632,7 @@ def export_plan(to_ll, view, seg_info, bus_lines, route_lines, ss, dep, hrs, exp
             lo, la = to_ll(x, y)
             out["stops"].append({"id": sid, "lon": r7(lo), "lat": r7(la), "today_an_hour": round(now, 2),
                                  "car_free_an_hour": round(later, 2), "routes": sorted({r.lstrip("0") for r, _ in dep[sid]}, key=lambda r: (len(r), r))})
-    json.dump(out, open(os.path.join(OUT, "ghent_carfree_plan.json"), "w"), separators=(",", ":"))
+    json.dump(out, open(os.path.join(OUT, f"ghent_carfree_plan{GB.AREA_TAG}.json"), "w"), separators=(",", ":"))
     print("ghent_carfree_plan.json:", len(out["streets"]), "streets,", sum(s["bus"] for s in out["streets"]), "on a bus;",
           len(out["routes"]), "routes;", len(out["stops"]), "stops;", len(out["lots"]), "lot pieces,",
           round(sum(l["people"] for l in out["lots"])), "people;", len(out["parking"]), "parking lots;",
@@ -770,10 +770,10 @@ def draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_i
         yy = 0.105 - j * 0.04
         lg.plot([0.007], [yy], marker=m, ms=ms, mfc=c, mec=ec if ec != "none" else c, mew=1.3, ls="none")
         lg.text(0.02, yy, t, fontsize=9, va="center", color=INK)
-    fig.savefig(os.path.join(OUT, f"ghent_aerial{TAG}.png"), dpi=200, facecolor="white")
+    fig.savefig(os.path.join(OUT, f"ghent_aerial{TAG}{GB.AREA_TAG}.png"), dpi=200, facecolor="white")
     from PIL import Image                                                  # 256 colours: a third of the file, same picture
-    im = Image.open(os.path.join(OUT, f"ghent_aerial{TAG}.png")).convert("RGB")
-    im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(OUT, f"ghent_aerial{TAG}.png"), optimize=True)
+    im = Image.open(os.path.join(OUT, f"ghent_aerial{TAG}{GB.AREA_TAG}.png")).convert("RGB")
+    im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(OUT, f"ghent_aerial{TAG}{GB.AREA_TAG}.png"), optimize=True)
 
 
 if __name__ == "__main__":

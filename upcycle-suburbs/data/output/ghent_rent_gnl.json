@@ -1,0 +1,217 @@
+{
+ "what": "Would rent come down in a car-free Ghent?",
+ "ghent_today": {
+  "renting_households": 2338.4494554294247,
+  "owning_households": 811.5505445705755,
+  "renters_share": 0.7423649064855317,
+  "median_gross_rent_a_month": 1408.2730738001228,
+  "norfolk_median_gross_rent_a_month_same_way": 1275.7070731173815,
+  "against_norfolk": 0.10391570563201191,
+  "cars_a_renting_household": 1.0894458120546522,
+  "renting_households_with_no_car": 466.7696524846665,
+  "share_of_renters_with_no_car": 0.19960647488057445,
+  "rent_and_cars_a_year": 23947.991289595073,
+  "of_it_cars": 7048.714403993599,
+  "block_groups": [
+   {
+    "block_group": "517100040023",
+    "share_in_ghent": 0.745475113122172,
+    "renting_households": 498.72285067873304,
+    "owning_households": 160.27714932126696,
+    "median_gross_rent_a_month": 1553.0,
+    "margin": 139.0,
+    "cars_a_renting_household": 1.0837070254110612,
+    "median_household_income": 83287.0
+   },
+   {
+    "block_group": "517100049003",
+    "share_in_ghent": 0.1598729486500794,
+    "renting_households": 249.0820539968237,
+    "owning_households": 52.91794600317628,
+    "median_gross_rent_a_month": 1673.0,
+    "margin": 109.0,
+    "cars_a_renting_household": 0.9826700898587933,
+    "median_household_income": 82929.0
+   },
+   {
+    "block_group": "517100037002",
+    "share_in_ghent": 1.0,
+    "renting_households": 574.0,
+    "owning_households": 214.0,
+    "median_gross_rent_a_month": 1233.0,
+    "margin": 115.0,
+    "cars_a_renting_household": 1.3815331010452963,
+    "median_household_income": 68654.0
+   },
+   {
+    "block_group": "517100040022",
+    "share_in_ghent": 1.0,
+    "renting_households": 262.0,
+    "owning_households": 82.0,
+    "median_gross_rent_a_month": 1258.0,
+    "margin": 531.0,
+    "cars_a_renting_household": 0.6106870229007634,
+    "median_household_income": null
+   },
+   {
+    "block_group": "517100037001",
+    "share_in_ghent": 0.8646788990825688,
+    "renting_households": 254.21559633027522,
+    "owning_households": 122.78440366972477,
+    "median_gross_rent_a_month": 1737.0,
+    "margin": 80.0,
+    "cars_a_renting_household": 1.129251700680272,
+    "median_household_income": 72153.0
+   },
+   {
+    "block_group": "517100040021",
+    "share_in_ghent": 0.9115281501340483,
+    "renting_households": 500.42895442359253,
+    "owning_households": 179.57104557640753,
+    "median_gross_rent_a_month": 1245.0,
+    "margin": 452.0,
+    "cars_a_renting_household": 1.0437158469945356,
+    "median_household_income": 80000.0
+   }
+  ]
+ },
+ "a_new_home_on_ghents_lots": {
+  "building": 240000.0,
+  "ground_assessed": 19494.820247565076,
+  "ground_a_home_norfolk_average_in_the_infill_model": 6887.411307605376,
+  "homes": 2047.2264091824552,
+  "lots_acres": 23.806148837208738,
+  "home_m2": 100.0,
+  "people": 2.5,
+  "rent": {
+   "at the yield Norfolk's rentals earn": {
+    "a_year": 29012.162779889662,
+    "a_month": 2417.6802316574717,
+    "against_ghents_median_rent": 1009.4071578573489,
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": 5064.17149029459
+   },
+   "held in common, the public's rate, the state housing agency's floor": {
+    "a_year": 20350.5480419275,
+    "a_month": 1695.8790034939584,
+    "against_ghents_median_rent": 287.6059296938356,
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -3597.443247667572
+   },
+   "held in common, the public's rate, with its vacancy and coverage cushions": {
+    "a_year": 23913.10779378132,
+    "a_month": 1992.7589828151101,
+    "against_ghents_median_rent": 584.4859090149873,
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -34.88349581375223
+   },
+   "held in common, the public's rate, with the cushions, the ground the trust's for nothing": {
+    "a_year": 22654.47747479433,
+    "a_month": 1887.8731228995275,
+    "against_ghents_median_rent": 479.6000490994047,
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -1293.5138148007427
+   },
+   "held in common, Aaa corporate bonds, the state housing agency's floor": {
+    "a_year": 21553.96812150382,
+    "a_month": 1796.1640101253186,
+    "against_ghents_median_rent": 387.89093632519575,
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -2394.023168091251
+   },
+   "held in common, Aaa corporate bonds, with its vacancy and coverage cushions": {
+    "a_year": 25401.207892182145,
+    "a_month": 2116.767324348512,
+    "against_ghents_median_rent": 708.4942505483891,
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": 1453.216602587072
+   },
+   "held in common, Aaa corporate bonds, with the cushions, the ground the trust's for nothing": {
+    "a_year": 24030.782494198855,
+    "a_month": 2002.5652078499045,
+    "against_ghents_median_rent": 594.2921340497817,
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": 82.79120460378181
+   }
+  },
+  "a_one_person_home_40_m2": {
+   "held in common, the public's rate, the state housing agency's floor": {
+    "a_year": 12221.419216771,
+    "a_month": 1018.4516013975834,
+    "against_ghents_median_rent": -389.82147240253937,
+    "against_a_studio_or_one_bedroom_let_in_norfolk_last_year": -313.54839860241657
+   },
+   "held in common, the public's rate, with the cushions": {
+    "a_year": 13860.959246544786,
+    "a_month": 1155.0799372120655,
+    "against_ghents_median_rent": -253.1931365880573,
+    "against_a_studio_or_one_bedroom_let_in_norfolk_last_year": -176.9200627879345
+   },
+   "held in common, Aaa corporate bonds, the state housing agency's floor": {
+    "a_year": 12702.78724860153,
+    "a_month": 1058.5656040501274,
+    "against_ghents_median_rent": -349.7074697499954,
+    "against_a_studio_or_one_bedroom_let_in_norfolk_last_year": -273.4343959498726
+   },
+   "held in common, Aaa corporate bonds, with the cushions": {
+    "a_year": 14456.199285905119,
+    "a_month": 1204.6832738254266,
+    "against_ghents_median_rent": -203.58979997469623,
+    "against_a_studio_or_one_bedroom_let_in_norfolk_last_year": -127.31672617457343
+   }
+  },
+  "norfolk_studio_or_one_bedroom_let_in_the_last_year_a_month": 1332
+ },
+ "a_renter_who_stays_and_gives_up_its_cars": {
+  "a_year": 7048.714403993599,
+  "a_month": 587.3928669994666,
+  "share_of_rent_and_cars": 0.29433426456339684
+ },
+ "the_studies_sized_on_ghents_median_rent": {
+  "new homes, Li 2022 (New York; within 500 ft, a 10% larger stock, 1% lower rents), stretched to Ghent's +61%": {
+   "share": -0.06235840417857006,
+   "a_month": -87.81766152982529,
+   "a_year": -1053.8119383579035
+  },
+  "new homes, Asquith, Mast and Reed 2023 (11 cities, low-income tracts, within 250 m)": {
+   "share": -0.06,
+   "a_month": -84.49638442800736,
+   "a_year": -1013.9566131360883
+  },
+  "new homes, Pennington (San Francisco, within 500 m of a project), the high end": {
+   "share": -0.023,
+   "a_month": -32.39028069740282,
+   "a_year": -388.68336836883384
+  },
+  "green axes, Barcelona (asking rents within 100 m; master's thesis)": {
+   "share": 0.0845,
+   "a_month": 118.99907473611039,
+   "a_year": 1427.9888968333246
+  },
+  "green axes, Barcelona (within 50 m)": {
+   "share": 0.1514,
+   "a_month": 213.2125433733386,
+   "a_year": 2558.5505204800634
+  },
+  "superblock, Poblenou (asking rents; master's thesis)": {
+   "share": 0.0718,
+   "a_month": 101.11400669884883,
+   "a_year": 1213.368080386186
+  }
+ },
+ "stock": {
+  "homes_today_census_2020": 3283,
+  "new_homes": 2047.2264091824552,
+  "more": 0.6235840417857006
+ },
+ "assume": {
+  "car_a_year": 6470,
+  "yield": 0.11180247356078736,
+  "rates": {
+   "the public's rate": 0.031796666666666674,
+   "Aaa corporate bonds": 0.03859666666666667
+  },
+  "bond_years": 30,
+  "state_floor": {
+   "operating": 4500,
+   "reserves": 250,
+   "vacancy": 0.07,
+   "coverage": 1.15,
+   "utilities_a_year": 2052
+  }
+ },
+ "note": "The market rents of Ghent's existing homes are not modelled. Block group medians are averaged, weighted by renting households, not pooled. The ground is the roll's land value, not what it would sell for once five floors are allowed on it."
+}
