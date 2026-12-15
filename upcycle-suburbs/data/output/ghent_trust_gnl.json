@@ -1,0 +1,398 @@
+{
+ "what": "A housing trust for Ghent: what it costs to take Ghent's rented homes into trust, and what its renters would pay.",
+ "stock": {
+  "apartments": {
+   "label": "Apartment buildings (5 or more homes)",
+   "accounts": 110,
+   "homes": 1902.0,
+   "assessed": 191660800.0,
+   "assessed_land": 40690000.0,
+   "sales_since_2024": 6,
+   "sale_to_assessed_median": 1.685387000923559,
+   "sale_to_assessed_quartiles": [
+    1.532984878825501,
+    1.685387000923559,
+    1.7306834791300365
+   ],
+   "market_value": 323022620.9066101,
+   "market_value_a_home": 169833.1340202997,
+   "owner_types_share_of_homes": {
+    "entity": 0.8711882229232387,
+    "individual": 0.11829652996845426,
+    "trust": 0.010515247108307046
+   },
+   "median_market_value_a_unit": null
+  },
+  "houses_and_townhomes": {
+   "label": "Houses and townhomes",
+   "accounts": 523,
+   "homes": 523.0,
+   "assessed": 325203600.0,
+   "assessed_land": 92861900.0,
+   "sales_since_2024": 69,
+   "sale_to_assessed_median": 1.019456289978678,
+   "sale_to_assessed_quartiles": [
+    0.9707390822433037,
+    1.019456289978678,
+    1.0986415816723254
+   ],
+   "market_value": 331530855.54371005,
+   "market_value_a_home": 633902.2094526005,
+   "owner_types_share_of_homes": {
+    "individual": 0.875717017208413,
+    "trust": 0.10516252390057361,
+    "entity": 0.017208413001912046,
+    "nonprofit": 0.0019120458891013384
+   },
+   "median_market_value_a_unit": 590876.8656716418
+  },
+  "two_to_four": {
+   "label": "Buildings of 2 to 4 homes",
+   "accounts": 151,
+   "homes": 389.0,
+   "assessed": 77865000.0,
+   "assessed_land": 26557200.0,
+   "sales_since_2024": 13,
+   "sale_to_assessed_median": 1.04052573932092,
+   "sale_to_assessed_quartiles": [
+    0.9633705654507702,
+    1.04052573932092,
+    1.1958142223593153
+   ],
+   "market_value": 81020536.69222343,
+   "market_value_a_home": 208279.01463296512,
+   "owner_types_share_of_homes": {
+    "individual": 0.4987146529562982,
+    "entity": 0.390745501285347,
+    "trust": 0.10539845758354756,
+    "nonprofit": 0.005141388174807198
+   },
+   "median_market_value_a_unit": null
+  },
+  "condo_and_coop": {
+   "label": "Condo and co-op units",
+   "accounts": 483,
+   "homes": 483.0,
+   "assessed": 137675900.0,
+   "assessed_land": 21334600.0,
+   "sales_since_2024": 87,
+   "sale_to_assessed_median": 1.018364418938307,
+   "sale_to_assessed_quartiles": [
+    0.9673115410273516,
+    1.018364418938307,
+    1.0580865603644647
+   ],
+   "market_value": 140204237.90530846,
+   "market_value_a_home": 290277.92526978976,
+   "owner_types_share_of_homes": {
+    "individual": 0.8612836438923396,
+    "trust": 0.07453416149068323,
+    "entity": 0.06418219461697723
+   },
+   "median_market_value_a_unit": 259988.43615494977
+  }
+ },
+ "rented": {
+  "renting_households_acs": 2338.4494554294247,
+  "in_buildings_of_two_or_more": 2291.0,
+  "scattered": 47.44945542942469,
+  "scattered_unit_price_median": 413676.7850068677,
+  "by_kind": {
+   "apartments": {
+    "homes": 1902.0,
+    "price": 323022620.9066101
+   },
+   "two_to_four": {
+    "homes": 389.0,
+    "price": 81020536.69222343
+   },
+   "scattered_condos_townhomes_and_houses": {
+    "homes": 47.44945542942469,
+    "price": 19628738.17237107
+   }
+  }
+ },
+ "rent_today_a_month": 1408.2730738001228,
+ "running_a_home_a_month": 563.3092295200491,
+ "trust": {
+  "the buildings of two or more homes": {
+   "homes": 2291.0,
+   "price_at_market": 404043157.5988335,
+   "price_a_home": 176361.04652939044,
+   "rent_roll_a_year": 38716243.344912976,
+   "gross_yield_on_market_price": 0.09582204924592133,
+   "net_yield_on_market_price": 0.057493229547552795,
+   "against_norfolks_five_year_general_capital_plan": 0.9200947445125263,
+   "while_the_bonds_run": {
+    "the public's rate": {
+     "a_year": 15967.740838804402,
+     "a_month": 1330.645069900367,
+     "debt_a_home_a_year": 9208.030084563812,
+     "against_todays_rent_a_month": -77.62800389975587,
+     "against_todays_rent_share": -0.05512283472855328,
+     "payments_a_year": 21095596.923735693
+    },
+    "Aaa corporate bonds": {
+     "a_year": 16785.623925819717,
+     "a_month": 1398.8019938183097,
+     "debt_a_home_a_year": 10025.913171579126,
+     "against_todays_rent_a_month": -9.47107998181309,
+     "against_todays_rent_share": -0.006725314967683138,
+     "payments_a_year": 22969367.076087777
+    }
+   },
+   "by_kind": {
+    "the public's rate": {
+     "apartments": {
+      "a_year": 15626.910389246537,
+      "a_month": 1302.2425324372114,
+      "debt_a_home_a_year": 8867.199635005947,
+      "against_todays_rent_a_month": -106.03054136291144,
+      "against_todays_rent_share": -0.07529117991072254
+     },
+     "two_to_four": {
+      "a_year": 17634.21774126985,
+      "a_month": 1469.5181451058208,
+      "debt_a_home_a_year": 10874.506987029263,
+      "against_todays_rent_a_month": 61.24507130569805,
+      "against_todays_rent_share": 0.04348948541665476
+     }
+    },
+    "Aaa corporate bonds": {
+     "apartments": {
+      "a_year": 16414.51995872627,
+      "a_month": 1367.876663227189,
+      "debt_a_home_a_year": 9654.809204485678,
+      "against_todays_rent_a_month": -40.396410572933746,
+      "against_todays_rent_share": -0.028685069198921
+     },
+     "two_to_four": {
+      "a_year": 18600.121986004127,
+      "a_month": 1550.0101655003439,
+      "debt_a_home_a_year": 11840.411231763537,
+      "against_todays_rent_a_month": 141.73709170022107,
+      "against_todays_rent_share": 0.1006460283428936
+     }
+    }
+   },
+   "once_the_bonds_are_repaid": {
+    "a_month": 563.3092295200491,
+    "against_todays_rent_share": -0.6
+   },
+   "if_it_keeps_todays_rent_once_repaid": {
+    "surplus_a_year": 23229746.006947786,
+    "homes_it_buys_a_year_at_this_price": 131.71698889344347
+   },
+   "against_the_market_if_ghent_goes_car_free": {
+    "no change": {
+     "market_a_month": 1408.2730738001228,
+     "saved_a_month_public_rate": 77.62800389975587,
+     "saved_a_month_aaa": 9.47107998181309,
+     "saved_a_month_once_repaid": 844.9638442800737,
+     "saved_over_the_bonds_all_its_renters_public_rate": 64024472.49636265,
+     "value_the_rise_adds_to_the_homes": 0.0
+    },
+    "the Poblenou superblock": {
+     "market_a_month": 1509.3870804989717,
+     "saved_a_month_public_rate": 178.7420105986048,
+     "saved_a_month_aaa": 110.58508668066202,
+     "saved_a_month_once_repaid": 946.0778509789226,
+     "saved_over_the_bonds_all_its_renters_public_rate": 147419260.6613053,
+     "value_the_rise_adds_to_the_homes": 29010298.715596247
+    },
+    "Barcelona's green axes within 100 m": {
+     "market_a_month": 1527.2721485362333,
+     "saved_a_month_public_rate": 196.62707863586638,
+     "saved_a_month_aaa": 128.4701547179236,
+     "saved_a_month_once_repaid": 963.9629190161842,
+     "saved_over_the_bonds_all_its_renters_public_rate": 162170149.37571713,
+     "value_the_rise_adds_to_the_homes": 34141646.817101434
+    },
+    "Barcelona's green axes within 50 m": {
+     "market_a_month": 1621.4856171734614,
+     "saved_a_month_public_rate": 290.84054727309444,
+     "saved_a_month_aaa": 222.68362335515167,
+     "saved_a_month_once_repaid": 1058.1763876534123,
+     "saved_over_the_bonds_all_its_renters_public_rate": 239873649.76895738,
+     "value_the_rise_adds_to_the_homes": 61172134.06046339
+    }
+   },
+   "the_city_tax_a_home_a_month": 120.58661938018332,
+   "apartments_priced_at_their_sales_quartiles": {
+    "1.53": 1275.1720207730787,
+    "1.73": 1347.132594655595
+   },
+   "trustee_terms": {
+    "land_share_of_value": 0.24950190297181196,
+    "land": 100809536.70364869,
+    "building": 303233620.8951848,
+    "rows": {
+     "capped at the public's rate": {
+      "a_month": 1362.4002788969115,
+      "against_todays_rent_share": -0.032573792509876576,
+      "what_the_owner_keeps_of_the_buildings_value": 0.752224714229417
+     },
+     "capped at the market's net yield": {
+      "a_month": 1562.5505765506587,
+      "against_todays_rent_share": 0.10955084324251763,
+      "what_the_owner_keeps_of_the_buildings_value": 1.0
+     }
+    }
+   }
+  },
+  "every rented home": {
+   "homes": 2338.4494554294247,
+   "price_at_market": 423671895.7712046,
+   "price_a_home": 181176.41789841594,
+   "rent_roll_a_year": 39518104.83028583,
+   "gross_yield_on_market_price": 0.09327525668973517,
+   "net_yield_on_market_price": 0.0559651540138411,
+   "against_norfolks_five_year_general_capital_plan": 0.9647936795004137,
+   "while_the_bonds_run": {
+    "the public's rate": {
+     "a_year": 16219.157380647981,
+     "a_month": 1351.5964483873317,
+     "debt_a_home_a_year": 9459.44662640739,
+     "against_todays_rent_a_month": -56.676625412791054,
+     "against_todays_rent_share": -0.04024547970647008,
+     "payments_a_year": 22120437.81218607
+    },
+    "Aaa corporate bonds": {
+     "a_year": 17059.37199085352,
+     "a_month": 1421.6143325711266,
+     "debt_a_home_a_year": 10299.66123661293,
+     "against_todays_rent_a_month": 13.341258771003822,
+     "against_todays_rent_share": 0.009473488501064331,
+     "payments_a_year": 24085237.209865063
+    }
+   },
+   "by_kind": {
+    "the public's rate": {
+     "apartments": {
+      "a_year": 15626.910389246537,
+      "a_month": 1302.2425324372114,
+      "debt_a_home_a_year": 8867.199635005947,
+      "against_todays_rent_a_month": -106.03054136291144,
+      "against_todays_rent_share": -0.07529117991072254
+     },
+     "two_to_four": {
+      "a_year": 17634.21774126985,
+      "a_month": 1469.5181451058208,
+      "debt_a_home_a_year": 10874.506987029263,
+      "against_todays_rent_a_month": 61.24507130569805,
+      "against_todays_rent_share": 0.04348948541665476
+     },
+     "scattered_condos_townhomes_and_houses": {
+      "a_year": 28358.291373879194,
+      "a_month": 2363.190947823266,
+      "debt_a_home_a_year": 21598.580619638604,
+      "against_todays_rent_a_month": 954.9178740231432,
+      "against_todays_rent_share": 0.6780772080278199
+     }
+    },
+    "Aaa corporate bonds": {
+     "apartments": {
+      "a_year": 16414.51995872627,
+      "a_month": 1367.876663227189,
+      "debt_a_home_a_year": 9654.809204485678,
+      "against_todays_rent_a_month": -40.396410572933746,
+      "against_todays_rent_share": -0.028685069198921
+     },
+     "two_to_four": {
+      "a_year": 18600.121986004127,
+      "a_month": 1550.0101655003439,
+      "debt_a_home_a_year": 11840.411231763537,
+      "against_todays_rent_a_month": 141.73709170022107,
+      "against_todays_rent_share": 0.1006460283428936
+     },
+     "scattered_condos_townhomes_and_houses": {
+      "a_year": 30276.737950411632,
+      "a_month": 2523.061495867636,
+      "debt_a_home_a_year": 23517.027196171042,
+      "against_todays_rent_a_month": 1114.7884220675132,
+      "against_todays_rent_share": 0.7915996143129667
+     }
+    }
+   },
+   "once_the_bonds_are_repaid": {
+    "a_month": 563.3092295200491,
+    "against_todays_rent_share": -0.6
+   },
+   "if_it_keeps_todays_rent_once_repaid": {
+    "surplus_a_year": 23710862.898171496,
+    "homes_it_buys_a_year_at_this_price": 130.87168392669057
+   },
+   "against_the_market_if_ghent_goes_car_free": {
+    "no change": {
+     "market_a_month": 1408.2730738001228,
+     "saved_a_month_public_rate": 56.676625412791054,
+     "saved_a_month_aaa": -13.341258771003822,
+     "saved_a_month_once_repaid": 844.9638442800737,
+     "saved_over_the_bonds_all_its_renters_public_rate": 47712752.57956274,
+     "value_the_rise_adds_to_the_homes": 0.0
+    },
+    "the Poblenou superblock": {
+     "market_a_month": 1509.3870804989717,
+     "saved_a_month_public_rate": 157.79063211163998,
+     "saved_a_month_aaa": 87.7727479278451,
+     "saved_a_month_once_repaid": 946.0778509789226,
+     "saved_over_the_bonds_all_its_renters_public_rate": 132834750.38399851,
+     "value_the_rise_adds_to_the_homes": 30419642.116372492
+    },
+    "Barcelona's green axes within 100 m": {
+     "market_a_month": 1527.2721485362333,
+     "saved_a_month_public_rate": 175.67570014890157,
+     "saved_a_month_aaa": 105.65781596510669,
+     "saved_a_month_once_repaid": 963.9629190161842,
+     "saved_over_the_bonds_all_its_renters_public_rate": 147891148.32433745,
+     "value_the_rise_adds_to_the_homes": 35800275.19266679
+    },
+    "Barcelona's green axes within 50 m": {
+     "market_a_month": 1621.4856171734614,
+     "saved_a_month_public_rate": 269.88916878612963,
+     "saved_a_month_aaa": 199.87128460233475,
+     "saved_a_month_once_repaid": 1058.1763876534123,
+     "saved_over_the_bonds_all_its_renters_public_rate": 227203984.71872097,
+     "value_the_rise_adds_to_the_homes": 64143925.01976038
+    }
+   },
+   "the_city_tax_a_home_a_month": 118.13979744508434,
+   "apartments_priced_at_their_sales_quartiles": {
+    "1.53": 1297.2490023668322,
+    "1.73": 1367.7494249361841
+   },
+   "trustee_terms": {
+    "land_share_of_value": 0.24950190297181196,
+    "land": 105706944.23059072,
+    "building": 317964951.5406139,
+    "rows": {
+     "capped at the public's rate": {
+      "a_month": 1384.2187032946858,
+      "against_todays_rent_share": -0.01708075724300262,
+      "what_the_owner_keeps_of_the_buildings_value": 0.7641792770475424
+     },
+     "capped at the market's net yield": {
+      "a_month": 1576.8520918497052,
+      "against_todays_rent_share": 0.11970619987406561,
+      "what_the_owner_keeps_of_the_buildings_value": 1.0
+     }
+    }
+   }
+  }
+ },
+ "renting_households_with_no_car": 466.7696524846665,
+ "of_them_in_the_buildings_if_spread_evenly": 457.2984339513961,
+ "a_renter_who_gives_up_a_car_a_month": 587.3928669994666,
+ "assume": {
+  "rates": {
+   "the public's rate": 0.031796666666666674,
+   "Aaa corporate bonds": 0.03859666666666667
+  },
+  "bond_years": 30,
+  "running_share_of_rent": 0.4,
+  "sales_since": "2024-01-01",
+  "sale_floor": 20000,
+  "apartment_homes": "class least or area / 1,000 sq ft"
+ },
+ "note": "Prices are the roll's assessed values times each kind's median sale-to-assessed ratio since 2024; apartments rest on few sales. Rents are Ghent's median for every rented home, whatever its size or kind. Running costs are the money model's 40% of rent and include the city's tax. Real terms throughout."
+}

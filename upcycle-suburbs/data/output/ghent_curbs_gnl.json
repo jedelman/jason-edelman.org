@@ -34,12 +34,16 @@
     44
    ],
    [
+    "HAMPTON BOULEVARD",
+    43
+   ],
+   [
     "COLLEY AVENUE",
     43
    ],
    [
-    "HAMPTON BOULEVARD",
-    43
+    "COLLEY AVENUE",
+    40
    ],
    [
     "COLONIAL AVENUE",
@@ -47,22 +51,18 @@
    ],
    [
     "COLLEY AVENUE",
-    40
+    39
+   ],
+   [
+    "COLONIAL AVENUE",
+    39
    ],
    [
     "REDGATE AVENUE",
     39
    ],
    [
-    "COLONIAL AVENUE",
-    39
-   ],
-   [
     "COLLEY AVENUE",
-    39
-   ],
-   [
-    "COLONIAL AVENUE",
     37
    ]
   ],
@@ -99,16 +99,16 @@
   "lot_spaces_at_30_m2": 4690,
   "on_home_parcels": 888,
   "driveways": 456,
-  "households": 2415,
-  "cars_a_household": 1.24,
-  "cars": 2995,
+  "households": 3069.274131655151,
+  "cars_a_household": 1.2573320366604108,
+  "cars": 3859,
   "home_off_street_spaces_range": [
    1344,
    1800
   ],
   "cars_without_an_off_street_space_range": [
-   1194,
-   1650
+   2059,
+   2515
   ]
  },
  "streets": [

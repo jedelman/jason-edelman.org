@@ -21,7 +21,8 @@ League and a 400 ft ring, so those two are read only where the survey reaches.
                20 ft (6.1 m) of curb; 20 ft is kept clear at each end of a street; driveways take their own width
   off-street   the City's parking-lot polygons at 30 m^2 a space (ours, stall and aisle), split by whether the lot is on
                a home's parcel (the survey's parcels); driveways at one to two cars each (ours)
-  the cars     the pilot's households and cars (ACS 2019-2023, pilots_norfolk.py)
+  the cars     the pilot's households and cars (ACS 2019-2023): by housing-unit share from ghent_income{tag}.json where
+               it exists (the League, since 12-15), else by area share (pilots_norfolk.py)
 
 Run from data/: python3 scripts/ghent_curbs.py
 """
@@ -146,6 +147,10 @@ def main():
     PN = json.load(open(os.path.join(OUT, "pilots_norfolk.json")))
     pil = PN["leagues"][GB.GHENT[0]] if GB.AREA == "gnl" else PN["pilots"]["Ghent"]  # the League alone, or both leagues
     hh, cph = pil["cars_today"]["households"], pil["cars_today"]["cars_a_household"]
+    inc = os.path.join(OUT, f"ghent_income{GB.AREA_TAG}.json")
+    if os.path.exists(inc):     # households and cars by housing-unit share (ghent_income.py), not by area
+        L = json.load(open(inc))["ledger"]
+        hh, cph = L["households"], L["cars"]["cars"] / L["households"]
     cars = hh * cph
     off_lo = lot_home / LOT_M2 + len(drv_in) * 1; off_hi = lot_home / LOT_M2 + len(drv_in) * 2
     res = {"what": __doc__.split("\n\n")[0],

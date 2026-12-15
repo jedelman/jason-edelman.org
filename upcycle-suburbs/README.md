@@ -6272,13 +6272,75 @@ HRT's fall 2026 GTFS (`raw/gtfs/feed`); street-smarts' Ghent proposal. Run from 
 *The Ghent Neighborhood League alone* (2026-12-15). Jason chose the League as the pilot: "Start with the GNL". With
 `GHENT_AREA=gnl`, `ghent_curbs.py`, `ghent_aerial.py` and `ghent_rent.py` cut Ghent to the League and write `_gnl`
 files beside the two-league ones (households, cars and tenure from `pilots_norfolk.json`'s League row). The League:
-136 hectares, 5,140 residents (2020), about 2,400 households, 2,995 cars. Cars take 28% of its ground (streets 12%,
+136 hectares, 5,140 residents (2020), about 3,070 households, 3,860 cars. Cars take 28% of its ground (streets 12%,
 parking 16%); car-free, green goes from 35% to 49%, walking space from 6.5% to 15%, shop floor from about 30,500 to
 90,500 m², and the lots hold 5,118 newcomers by the model's rule (the walk draws 3,765). 74% of households rent; one
 renting household in five has no car; median gross rent about $1,408. Studies sized on it: −$32 to −$88 a month from
-the new homes, +$101 to +$213 from green streets. It feeds Ghent Streets' Policy Brief No. 3. Households differ by
-method: about 2,400 in the pilots file, about 3,150 in `ghent_rent.py`, which weights block groups by housing units, not
-households; the shares are what the brief uses.
+the new homes, +$101 to +$213 from green streets. It feeds Ghent Streets' Policy Brief No. 3.
+
+Households, settled (12-15): `pilots_norfolk.py` shares each block group's households by area, which undercounts where
+homes stand close together, and gave about 2,400 households and 2,995 cars; `ghent_rent.py` divides housing units by
+households and gave about 3,150. `ghent_income.py` takes each block group by its share of the 2020 census's housing
+units inside the League (blocks' HU100): **3,069 households (2,270 renting, 799 owning) and 3,859 cars** (the ACS's
+aggregate vehicles by tenure, B25046). `ghent_curbs.py` now reads those counts from `ghent_income{tag}.json` where it
+exists (the League only), so the League's cars without an off-street space at home are 2,059 to 2,515 (were 1,195 to
+1,651) against about 3,185 curb spaces, and its ground for cars is 100 m² a car (was 128). The two-league figures still
+use the area shares; they likely undercount too.
+
+*Where the League's money goes* (2026-12-15). Jason: "A lot of these numbers aren't feasible for regular folks in
+Hampton Roads ($100k in equity is a real stretch unless you're moving in from the suburbs); we should re-examine the
+rent burden to see where our political-economic levers are based on the actual flow of income through Ghent"
+(`data/scripts/ghent_income.py`, `GHENT_AREA=gnl`, `data/output/ghent_income_gnl.json`; `ghent_trust.py` now also runs
+for the League alone, `ghent_trust_gnl.json`).
+
+| A year, the League | Renters (2,270) | Owners (799) |
+|---|---|---|
+| Income (B19025, split by B25120's tract shares) | $152.3M, $67,079 a household | $175.2M, $219,282 |
+| Gross rent (B25065 ×12) / owners' costs (B25089 ×12) | $42.3M, 28% | $19.6M, 11% |
+| Cars (B25046 × $6,470) | 2,472 cars, $16.0M, 11% | 1,387 cars, $9.0M, 5% |
+| Housing and cars | 38% | 16% |
+
+- **Burden** (B25074, of the 2,074 renting households it is computed for): 38% pay 30% or more of income in rent, 24%
+  half or more. By income band, 30% or more: under $10k 100%, $10-20k 87%, $20-35k 100%, $35-50k 60%, $50-75k 31%,
+  $75-100k 12%, $100k+ 2%. Households under $35k are 52% of the burdened (413 of 798). 197 have no computed burden
+  (no cash income or no cash rent). 17% of households are below poverty (B17017).
+- **Rent and cars** (PUMS 2020-2024, PUMA 71002, which holds the League's tracts 3700, 4002 and 4900; 1,156 renting
+  households, reweighted to the League's renters' seven B25074 income bands): 82% have a car; 40% pay 30% or more in
+  rent; 40% pay 45% or more in rent and cars together (the Center for Neighborhood Technology's H+T benchmark, "no more
+  than 45% of household income",† https://htaindex.cnt.org/faq/); median rent share 27%, rent and cars 39%. 31% of
+  renting households are burdened by rent and own a car, 9% burdened with none: 77% of the burdened own a car. One car
+  fewer would bring 12.5% (283 households) from 45% or more to under it. Transport here is only the cars owned.
+- **Reach** (income a rent needs at 30%; renters with it, linear within B25074's bands, the top band half above):
+  median rent $1,408 needs $56,331, 54%; the trust's apartments at the public's rate while the bonds run $1,302,
+  $52,090, 57%; its buildings of 2-4 $1,470, 52%; a new family home on a lot at cost (state floor) $1,696, 44%; a new
+  one-person home at cost $1,018 (state floor) to $1,155 (with the cushions), 62% to 67%; the trust once repaid $563,
+  $22,532, 78%. Buying today's buildings at today's prices carries today's rents as debt: the trust is a lever that
+  pays once its bonds are repaid.
+- **Jobs** (LODES 2024): 13,589 located in the League's blocks, against 2,253 working residents (RAC). 10,523 in health
+  care; 9,880 in one block beside parcels the roll classes "695 Secular Health Care" and "660 EVMA Vacant Land". Their
+  holders (OD main and aux): in the League 175, elsewhere in Norfolk 2,521, elsewhere in Hampton Roads 9,530, farther
+  1,363; by distance 0-5 km 1,517, 5-10 km 2,026, 10-20 km 4,817, 20+ km 3,725. By pay: $1,250 a month or less 1,155,
+  $1,251-3,333 2,964, more 9,470. At 30%, one earner in the middle band carries $1,000 of rent at most; the League's
+  median needs $4,694 a month. LODES places jobs at the worksite the employer reports; that the block's jobs are worked
+  there is not checked.
+- **Owners** (the roll, owner type only): buildings of 5+, 1,902 homes: companies 87%, people 12%, family trusts 1%.
+  Buildings of 2-4, 389 homes: people 50%, companies 39%, family trusts 11%. Owners' mailing addresses aren't in the
+  City's open data (data.norfolk.gov m5ya-5grb has no mailing fields), so how much rent leaves Norfolk is unknown.
+- **The City** (residential accounts, the trust model's four kinds): assessed $732.4M, tax $9.0M a year at $1.23 per
+  $100; a service district at 10 cents per $100 raises $732k a year, enough for the streets' upkeep ($232k-$267k) and
+  42 to 82 years of the build ($30.5M-$59.9M). Shops, offices and institutions are left out, so this is a floor.
+- **Equity**: the Federal Reserve's 2022 Survey of Consumer Finances: "the median and mean net worth of renters or other
+  non-homeowners grew 43 percent to $10,400 and 40 percent to $154,900, respectively";† all families' median $192,900,
+  families whose head is under 35 $39,000 (Table 2, https://www.federalreserve.gov/publications/files/scf23.pdf).
+  A home in the League's rented buildings is $176,361 at today's prices (the trust model), so the median renter's net
+  worth is 5.9% of one. Rent at cost at the public's rate over 30 years: no member stake $1,331; with $10,400 $1,285;
+  with $100,000 $896; each $10,000 of stake $44 a month. One car is $6,470 a year: 1.6 years of it is the median
+  renter's net worth. The trust's capital has to be public; members' shares can be small.
+
+Our reading: the flow renters can move themselves is the car, and the streets are what let them; the trust is a
+thirty-year lever; small homes at cost on the lots reach furthest soonest; the League's jobs are held from outside it,
+so homes for the people who work there bring the wages in. About a fifth of renting households earn less than even the
+repaid trust's rent asks at 30%; for them rent support or a home already paid for is needed.
 
 *Would rent come down?* Jason, 12-13: "Hm. Would rent come down?" (`data/scripts/ghent_rent.py`,
 `data/output/ghent_rent.json`). Three answers the model can give, and one it can't.

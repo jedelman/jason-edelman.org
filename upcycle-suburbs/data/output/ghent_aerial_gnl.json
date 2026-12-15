@@ -64,34 +64,34 @@
  },
  "floor_m2": {
   "today": {
-   "homes": 440349.0190082461,
+   "homes": 440349.01900824613,
    "civic": 434270.540929495,
-   "shops": 30498.674486400017
+   "shops": 30498.674486400003
   },
   "car_free": {
-   "homes": 380380.0137852061,
+   "homes": 380380.01378520613,
    "civic": 434270.540929495,
-   "shops": 90467.67970944002,
+   "shops": 90467.67970944001,
    "new_homes": 204722.64091824554
   }
  },
  "floor_estimated_m2": {
-  "civic": 7212.2673058149485,
-  "homes": 7410.633273846315
+  "homes": 7410.6332738463225,
+  "civic": 7212.267305814947
  },
  "floor_to_footprint": {
-  "homes": 2.248110618379376,
-  "shops": 1.7216308597643646,
-  "civic": 3.395721604313629
+  "homes": 2.248110618379379,
+  "civic": 3.395721604313629,
+  "shops": 1.7216308597643641
  },
  "ground_floors_turned_to_shops_m2": 59969.00522304,
  "geometry": "courtyard",
  "new_homes_floor": "the lots' area x five floors x half the lot built x 85% usable (infill_norfolk.py), to compare with the roll's finished area",
  "all_space_m2": {
   "today": {
-   "homes": 440349.0190082461,
+   "homes": 440349.01900824613,
    "new_homes": 0.0,
-   "shops": 30498.674486400017,
+   "shops": 30498.674486400003,
    "civic": 434270.540929495,
    "walk": 88988.0,
    "green_public": 177935.5,
@@ -102,9 +102,9 @@
    "water": 75108.75
   },
   "car_free": {
-   "homes": 380380.0137852061,
+   "homes": 380380.01378520613,
    "new_homes": 204722.64091824554,
-   "shops": 90467.67970944002,
+   "shops": 90467.67970944001,
    "civic": 434270.540929495,
    "walk": 206530.75,
    "green_public": 283102.25,
@@ -119,37 +119,37 @@
   "today": {
    "homes": 0.22831002510035195,
    "new_homes": 0.0,
-   "shops": 0.01581280492732756,
-   "civic": 0.22515848524713017,
-   "walk": 0.04613806693469587,
-   "green_public": 0.09225513562568634,
+   "shops": 0.01581280492732755,
+   "civic": 0.22515848524713014,
+   "walk": 0.04613806693469586,
+   "green_public": 0.09225513562568632,
    "green_private": 0.15381757913108537,
    "bus": 0.0,
-   "street": 0.08587037335136495,
-   "parking": 0.11369550901798356,
-   "water": 0.03894202066437428
+   "street": 0.08587037335136494,
+   "parking": 0.11369550901798355,
+   "water": 0.03894202066437427
   },
   "car_free": {
    "homes": 0.18235169886456076,
-   "new_homes": 0.0981426994441458,
-   "shops": 0.04336961588278103,
-   "civic": 0.20818646625856208,
+   "new_homes": 0.09814269944414579,
+   "shops": 0.04336961588278102,
+   "civic": 0.20818646625856205,
    "walk": 0.09900949515065352,
    "green_public": 0.13571737307163267,
-   "green_private": 0.18167622684146703,
-   "bus": 0.015539779379370913,
+   "green_private": 0.181676226841467,
+   "bus": 0.015539779379370912,
    "street": 0.0,
    "parking": 0.0,
    "water": 0.03600664510682621
   }
  },
  "for_cars_share_all_space": {
-  "today": 0.1995658823693485,
+  "today": 0.19956588236934847,
   "car_free": 0.0
  },
  "homes_floor_a_resident_m2": {
-  "today": 85.6710153712541,
-  "car_free": 57.03866784007131,
+  "today": 85.67101537125411,
+  "car_free": 57.03866784007133,
   "in_the_new_homes": 40.0
  },
  "house_and_accessory_home_pairs": null,
@@ -159,9 +159,9 @@
   "car_free": 10258
  },
  "cars": {
-  "today": 2995,
+  "today": 3859,
   "in_driveways_and_home_lots": 1954,
-  "on_the_curb": 1041,
+  "on_the_curb": 1905,
   "car_free": 0
  },
  "home_lot_spaces": 1149,
@@ -475,19 +475,19 @@
     "a_resident_change": -0.0808544395313695
    },
    "floor area of shops, cafes and workplaces": {
-    "today": 30498.674486400017,
-    "car_free": 90467.67970944002,
-    "times": 2.966282346132171,
-    "a_resident_today": 5.9335942580544785,
-    "a_resident_car_free": 8.819231790742837,
-    "a_resident_change": 0.4863220178513703
+    "today": 30498.674486400003,
+    "car_free": 90467.67970944001,
+    "times": 2.966282346132172,
+    "a_resident_today": 5.933594258054475,
+    "a_resident_car_free": 8.819231790742835,
+    "a_resident_change": 0.48632201785137097
    },
    "floor area of homes": {
-    "today": 440349.0190082461,
-    "car_free": 585102.6547034516,
-    "times": 1.3287247829488062,
-    "a_resident_today": 85.6710153712541,
-    "a_resident_car_free": 57.03866784007131,
+    "today": 440349.01900824613,
+    "car_free": 585102.6547034517,
+    "times": 1.3287247829488065,
+    "a_resident_today": 85.67101537125411,
+    "a_resident_car_free": 57.03866784007133,
     "a_resident_change": -0.3342127720455387
    },
    "bus departures an hour at midday": {
@@ -512,7 +512,7 @@
     "today": 577.6059693441813,
     "car_free": 496.6814868972296
    },
-   "ground_for_cars_a_car_today_m2": 128.51727879799665,
+   "ground_for_cars_a_car_today_m2": 99.74326250323918,
    "walking_space_a_resident_today_m2": 17.31284046692607
   },
   "lots_split_between_homes_and_parks": {
