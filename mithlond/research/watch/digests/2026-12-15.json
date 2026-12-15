@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-15",
+  "project": "mithlond",
+  "run": "https://claude.ai/code/session_01Sqvwr5FdHZCvhMRAB2hQ48",
+  "summary": "Virginia Mercury reports that the Data Center Coalition's new member commitments carry no enforcement, and that its pledge against nondisclosure agreements covers elected officials only. Friends of Hanover, a community group, says in a statement that the pledges can change anytime and no one will enforce them, and Sen. Glen Sturtevant (R-Chesterfield) says in a statement that Virginia needs a statewide moratorium on data centers. Cardinal News quotes Richmond attorney Andrew Bodoh saying a nondisclosure agreement loses to the Freedom of Information Act, reports Eric Bonds of the University of Mary Washington found 25 of 31 localities with data center projects had NDAs, and reports Botetourt County added a possible appeal of the court's Google data center ruling to its agenda. Nothing new in scope turned up for Hampton Roads itself.",
+  "checked": [
+    "virginia-mercury",
+    "cardinal-news",
+    "whro-local-government",
+    "datacenterdynamics"
+  ],
+  "items": [
+    {
+      "title": "Virginia Mercury: Data Center Coalition's new commitments are a pledge without a way to enforce them",
+      "url": "https://virginiamercury.com/2026/12/14/data-center-coalition-promises-environmental-protections-lawmakers-advocacy-groups-arent-buying-it/",
+      "publisher": "Virginia Mercury",
+      "kind": "news",
+      "origin": "Virginia Mercury (its own reporting)",
+      "published": "2026-12-14",
+      "quote": "But the promises are just that — a pledge to do these things, without a way to enforce them. Many of the commitments are also open ended and broad.",
+      "note": "The quote is the Mercury's characterization of the coalition's six commitments; it doesn't say which commitments or what enforcement, if any, the coalition's board applies.",
+      "claims": [
+        "dcc-commitments-have-no-enforcement"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    },
+    {
+      "title": "Virginia Mercury: Data Center Coalition's NDA pledge covers elected leaders, not economic development offices or planning commissions",
+      "url": "https://virginiamercury.com/2026/12/14/data-center-coalition-promises-environmental-protections-lawmakers-advocacy-groups-arent-buying-it/",
+      "publisher": "Virginia Mercury",
+      "kind": "news",
+      "origin": "Virginia Mercury (its own reporting)",
+      "published": "2026-12-14",
+      "quote": "Concerning the pledge to stop using NDA’s, while DCC members won’t be allowed to use them with elected leaders, the companies may still use them with economic development offices or county planning commissions, bodies that are unelected and major determinants of data center proposals’ success or failure in localities.",
+      "note": "The quote is the Mercury's reading of the coalition's pledge; it doesn't quote the pledge's own text.",
+      "claims": [
+        "dcc-nda-pledge-covers-elected-officials-only"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    },
+    {
+      "title": "Friends of Hanover: the Data Center Coalition's pledges can change anytime and no one will enforce them",
+      "url": "https://virginiamercury.com/2026/12/14/data-center-coalition-promises-environmental-protections-lawmakers-advocacy-groups-arent-buying-it/",
+      "publisher": "Virginia Mercury",
+      "kind": "advocacy",
+      "origin": "Friends of Hanover (statement, as reported by Virginia Mercury)",
+      "published": "2026-12-14",
+      "quote": "Just like the proffers we’ve watched get changed in Hanover, these pledges can change anytime and no one will enforce them",
+      "note": "A community group's statement about the coalition's pledges; the quote is its opinion and doesn't say who, if anyone, could enforce them.",
+      "claims": [
+        "friends-of-hanover-says-no-one-will-enforce-dcc-pledges"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    },
+    {
+      "title": "Sen. Glen Sturtevant (R-Chesterfield): Virginia needs a statewide moratorium on data centers and an end to tax breaks",
+      "url": "https://virginiamercury.com/2026/12/14/data-center-coalition-promises-environmental-protections-lawmakers-advocacy-groups-arent-buying-it/",
+      "publisher": "Virginia Mercury",
+      "kind": "government",
+      "origin": "Sen. Glen Sturtevant (statement, as reported by Virginia Mercury)",
+      "published": "2026-12-14",
+      "quote": "We need a statewide moratorium on data centers, an end to the massive tax breaks, and we need to make the data centers already here pay their own way rather than forcing Virginia families to subsidize them through their monthly electric bills.",
+      "note": "A legislator's statement of position; the quote doesn't describe the text of any bill.",
+      "claims": [
+        "sturtevant-calls-for-statewide-data-center-moratorium"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    },
+    {
+      "title": "Attorney Andrew Bodoh: when an NDA and Virginia's FOIA conflict, the law wins",
+      "url": "https://cardinalnews.org/2026/12/15/what-a-russell-county-data-center-project-tells-us-about-the-legality-of-nondisclosure-agreements/",
+      "publisher": "Cardinal News",
+      "kind": "news",
+      "origin": "Andrew Bodoh, Richmond attorney and author of \"The Virginian’s Guide to FOIA\" (interview with Cardinal News)",
+      "published": "2026-12-15",
+      "quote": "An NDA is a promise between a local government and a company. [The Freedom of Information Act] is a law passed by the General Assembly. When the two conflict, the law wins",
+      "note": "A lawyer's reading of Virginia law, as relayed by Cardinal News; the quote doesn't say whether any court has ruled on a data center NDA.",
+      "claims": [
+        "nda-yields-to-virginia-foia"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    },
+    {
+      "title": "Cardinal News: Eric Bonds of the University of Mary Washington found 25 of 31 localities with data center projects had NDAs",
+      "url": "https://cardinalnews.org/2026/12/15/what-a-russell-county-data-center-project-tells-us-about-the-legality-of-nondisclosure-agreements/",
+      "publisher": "Cardinal News",
+      "kind": "academic",
+      "origin": "Eric Bonds, University of Mary Washington (records requests, as reported by Cardinal News)",
+      "published": "2026-12-15",
+      "quote": "Bonds found that 25 out of 31 localities with data center projects had NDAs in play, which could have been an underestimate, he said.",
+      "note": "The count is Bonds's own, as reported by Cardinal News; the quote doesn't say which localities or when the requests were made.",
+      "claims": [
+        "bonds-25-of-31-localities-had-data-center-ndas"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    },
+    {
+      "title": "Botetourt County: added a possible appeal of the judge's FOIA ruling on the Google data center agreement to its Tuesday agenda",
+      "url": "https://cardinalnews.org/2026/12/14/botetourt-moves-toward-do-over-public-hearing-on-data-center-agreement/",
+      "publisher": "Cardinal News",
+      "kind": "news",
+      "origin": "Botetourt County (news release, as reported by Cardinal News)",
+      "published": "2026-12-14",
+      "quote": "The county, in a Monday evening news release, announced it had amended its Tuesday agenda to include a possible appeal of substitute Judge Michael Doucette’s ruling that the county violated the Virginia Freedom of Information Act when it approved the performance agreement in June 2025.",
+      "note": "The quote says the county added a possible appeal to the agenda, not that it decided to appeal. Botetourt is in the Roanoke Valley, not Hampton Roads; it is here as Virginia law governing data center approvals.",
+      "claims": [
+        "botetourt-considers-appealing-google-foia-ruling"
+      ],
+      "verified": "2026-12-15T10:29:30.593Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://www.whro.org/local-government",
+      "why": "page lists no dated stories without JavaScript; nothing readable for the window"
+    }
+  ]
+}

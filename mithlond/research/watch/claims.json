@@ -370,6 +370,132 @@
           "verified": "2026-12-14T10:29:19.112Z"
         }
       ]
+    },
+    {
+      "id": "dcc-commitments-have-no-enforcement",
+      "statement": "Virginia Mercury reports that the Data Center Coalition's new list of member commitments comes without a way to enforce them.",
+      "topic": "industry pledges",
+      "first_seen": "2026-12-15",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/14/data-center-coalition-promises-environmental-protections-lawmakers-advocacy-groups-arent-buying-it/",
+          "publisher": "Virginia Mercury",
+          "origin": "Virginia Mercury (its own reporting)",
+          "date": "2026-12-14",
+          "seen": "2026-12-15",
+          "stance": "asserts",
+          "quote": "But the promises are just that — a pledge to do these things, without a way to enforce them. Many of the commitments are also open ended and broad.",
+          "verified": "2026-12-15T10:29:30.593Z"
+        }
+      ]
+    },
+    {
+      "id": "dcc-nda-pledge-covers-elected-officials-only",
+      "statement": "Virginia Mercury reports that the Data Center Coalition's pledge not to use nondisclosure agreements covers elected leaders only; members may still use them with economic development offices and county planning commissions.",
+      "topic": "process",
+      "first_seen": "2026-12-15",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/14/data-center-coalition-promises-environmental-protections-lawmakers-advocacy-groups-arent-buying-it/",
+          "publisher": "Virginia Mercury",
+          "origin": "Virginia Mercury (its own reporting)",
+          "date": "2026-12-14",
+          "seen": "2026-12-15",
+          "stance": "asserts",
+          "quote": "Concerning the pledge to stop using NDA’s, while DCC members won’t be allowed to use them with elected leaders, the companies may still use them with economic development offices or county planning commissions, bodies that are unelected and major determinants of data center proposals’ success or failure in localities.",
+          "verified": "2026-12-15T10:29:30.593Z"
+        }
+      ]
+    },
+    {
+      "id": "sturtevant-calls-for-statewide-data-center-moratorium",
+      "statement": "Sen. Glen Sturtevant (R-Chesterfield) says Virginia needs a statewide moratorium on data centers, an end to their tax breaks, and for existing data centers to pay their own way on electric bills.",
+      "topic": "moratorium",
+      "first_seen": "2026-12-15",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/14/data-center-coalition-promises-environmental-protections-lawmakers-advocacy-groups-arent-buying-it/",
+          "publisher": "Virginia Mercury",
+          "origin": "Sen. Glen Sturtevant (statement, as reported by Virginia Mercury)",
+          "date": "2026-12-14",
+          "seen": "2026-12-15",
+          "stance": "asserts",
+          "quote": "We need a statewide moratorium on data centers, an end to the massive tax breaks, and we need to make the data centers already here pay their own way rather than forcing Virginia families to subsidize them through their monthly electric bills.",
+          "verified": "2026-12-15T10:29:30.593Z"
+        }
+      ]
+    },
+    {
+      "id": "nda-yields-to-virginia-foia",
+      "statement": "Richmond attorney Andrew Bodoh says that when a local government's NDA with a company conflicts with Virginia's Freedom of Information Act, the law wins.",
+      "topic": "process",
+      "first_seen": "2026-12-15",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/15/what-a-russell-county-data-center-project-tells-us-about-the-legality-of-nondisclosure-agreements/",
+          "publisher": "Cardinal News",
+          "origin": "Andrew Bodoh, Richmond attorney and author of \"The Virginian’s Guide to FOIA\" (interview with Cardinal News)",
+          "date": "2026-12-15",
+          "seen": "2026-12-15",
+          "stance": "asserts",
+          "quote": "An NDA is a promise between a local government and a company. [The Freedom of Information Act] is a law passed by the General Assembly. When the two conflict, the law wins",
+          "verified": "2026-12-15T10:29:30.593Z"
+        }
+      ]
+    },
+    {
+      "id": "bonds-25-of-31-localities-had-data-center-ndas",
+      "statement": "Eric Bonds of the University of Mary Washington says records requests found NDAs in play in 25 of 31 Virginia localities with data center projects, a count that could be an underestimate.",
+      "topic": "process",
+      "first_seen": "2026-12-15",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/15/what-a-russell-county-data-center-project-tells-us-about-the-legality-of-nondisclosure-agreements/",
+          "publisher": "Cardinal News",
+          "origin": "Eric Bonds, University of Mary Washington (records requests, as reported by Cardinal News)",
+          "date": "2026-12-15",
+          "seen": "2026-12-15",
+          "stance": "asserts",
+          "quote": "Bonds found that 25 out of 31 localities with data center projects had NDAs in play, which could have been an underestimate, he said.",
+          "verified": "2026-12-15T10:29:30.593Z"
+        }
+      ]
+    },
+    {
+      "id": "botetourt-considers-appealing-google-foia-ruling",
+      "statement": "Botetourt County said in a news release that it added a possible appeal of the circuit judge's FOIA ruling on its Google data center agreement to its Dec. 15 board agenda.",
+      "topic": "process",
+      "first_seen": "2026-12-15",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/14/botetourt-moves-toward-do-over-public-hearing-on-data-center-agreement/",
+          "publisher": "Cardinal News",
+          "origin": "Botetourt County (news release, as reported by Cardinal News)",
+          "date": "2026-12-14",
+          "seen": "2026-12-15",
+          "stance": "asserts",
+          "quote": "The county, in a Monday evening news release, announced it had amended its Tuesday agenda to include a possible appeal of substitute Judge Michael Doucette’s ruling that the county violated the Virginia Freedom of Information Act when it approved the performance agreement in June 2025.",
+          "verified": "2026-12-15T10:29:30.593Z"
+        }
+      ]
+    },
+    {
+      "id": "friends-of-hanover-says-no-one-will-enforce-dcc-pledges",
+      "statement": "Friends of Hanover says the Data Center Coalition's new pledges can change anytime and no one will enforce them.",
+      "topic": "industry pledges",
+      "first_seen": "2026-12-15",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/14/data-center-coalition-promises-environmental-protections-lawmakers-advocacy-groups-arent-buying-it/",
+          "publisher": "Virginia Mercury",
+          "origin": "Friends of Hanover (statement, as reported by Virginia Mercury)",
+          "date": "2026-12-14",
+          "seen": "2026-12-15",
+          "stance": "asserts",
+          "quote": "Just like the proffers we’ve watched get changed in Hanover, these pledges can change anytime and no one will enforce them",
+          "verified": "2026-12-15T10:29:30.593Z"
+        }
+      ]
     }
   ]
 }
