@@ -567,8 +567,49 @@ def main():
         export_plan(to_ll, view, seg_info, bus_lines, route_lines, ss, dep, hrs, export_lots, unpaved, drives, lots)
     json.dump(res, open(os.path.join(OUT, f"ghent_aerial{TAG}{GB.AREA_TAG}.json"), "w"), indent=1)
     draw(res, today, G2, inside, newm, people, newcomers, cars, stop_rows, seg_info, (x0, x1, y0, y1), code)
+    if os.environ.get("ZOOM_OUT"):
+        zoom_export(os.environ["ZOOM_OUT"], res, today, G2, inside, people, newcomers, cars, stop_rows, seg_info, (x0, x1, y0, y1))
     print(json.dumps({k: res[k] for k in ("ground_share", "for_cars_share", "people", "cars", "lots", "shops_converted_buildings",
                                           "bus_departures_an_hour_all_stops")}, indent=1))
+
+
+def zoom_export(dst, res, today, G2, inside, people, newcomers, cars, stop_rows, seg_info, ext):
+    """The map to zoom into (Jason, 12-15: "That Car Free Ghent map as well - I want that as a zoomable artifact!"). Each
+    panel's ground at the raster's own half metre, as a paletted PNG (index 0, outside Ghent, transparent), and the
+    people, cars, bus stops and street names as numbers in the PNGs' pixels, for a page to draw on top."""
+    from PIL import Image
+    x0, x1, y0, y1 = ext
+    os.makedirs(dst, exist_ok=True)
+    pal = []
+    for k in K:
+        h = COL[k].lstrip("#"); pal += [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    for name, A in (("today", today), ("car_free", G2)):
+        im = Image.fromarray(np.where(inside, A, 0).astype(np.uint8), mode="P")
+        im.putpalette(pal + [0] * (768 - len(pal)))
+        im.save(os.path.join(dst, f"ground_{name}.png"), optimize=True, transparency=0)
+    flat = lambda P: [v for x, y in P for v in (round((x - x0) / RES, 1), round((y1 - y) / RES, 1))]
+    best = {}
+    for L, pr, w in seg_info:
+        nm = pr.get("FULLNAME") or ""
+        if nm in LABELS and (nm not in best or L.length > best[nm].length):
+            best[nm] = L
+    labels = []
+    for nm, L in best.items():
+        m = L.interpolate(0.5, normalized=True); a_ = L.interpolate(0.45, normalized=True); b_ = L.interpolate(0.55, normalized=True)
+        ang = math.degrees(math.atan2(-(b_.y - a_.y), b_.x - a_.x))
+        ang = ang - 180 if ang > 90 else ang + 180 if ang < -90 else ang
+        labels.append({"text": LABELS[nm], "x": round((m.x - x0) / RES, 1), "y": round((y1 - m.y) / RES, 1), "deg": round(ang, 1)})
+    out = {"what": zoom_export.__doc__.split("\n")[0], "res_m": RES, "w": int(today.shape[1]), "h": int(today.shape[0]),
+           "keys": K, "names": NAME, "colours": COL, "ink": INK, "car": CAR, "stop": STOP,
+           "people": flat(people), "newcomers": flat(newcomers), "cars": flat(cars),
+           "stops": [{"x": round((x - x0) / RES, 1), "y": round((y1 - y) / RES, 1), "today": round(a, 2), "car_free": round(b, 2), "routes": r}
+                     for x, y, a, b, r in stop_rows],
+           "labels": labels,
+           "totals": {"people": res["people"], "cars": res["cars"], "bus": res["bus_departures_an_hour_all_stops"],
+                      "ground_share": res["ground_share"], "for_cars_share": res["for_cars_share"], "area_m2": res["area_m2"]}}
+    json.dump(out, open(os.path.join(dst, "map.json"), "w"), separators=(",", ":"))
+    print("zoom export:", dst, out["w"], "x", out["h"], "px;", len(out["people"]) // 2, "people,", len(out["newcomers"]) // 2,
+          "newcomers,", len(out["cars"]) // 2, "cars,", len(out["stops"]), "stops")
 
 
 def export_plan(to_ll, view, seg_info, bus_lines, route_lines, ss, dep, hrs, export_lots, unpaved, drives, lots):
