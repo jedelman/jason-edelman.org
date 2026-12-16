@@ -6880,9 +6880,6 @@ drawn for this footprint would reach further and cost more. It isn't run.
   plants, the water supply and the power are read in the next section; the pipes under the streets and school seats
   are not, and either may bind before the ground does.
 - **Whether anyone comes.** The levels are capacity, not a forecast; the region's growth isn't modelled.
-- **The trip out of town counts three military airfields** (Langley Air Force Base, Naval Air Station Oceana and the
-  Naval Station's Chambers Field) among reach.py's 13 travel destinations, as they come from OpenStreetMap. That flatters
-  the need near them on every layout the project has scored, this one included.
 - **Shops are expected, not sited:** a kind is in reach where the walk holds its threshold (the viability model's mean),
   not where a shop has been placed. The thresholds are the national curve's, at today's car ownership; with fewer cars
   they fall (see "Are the density curves measuring cars?" above).
