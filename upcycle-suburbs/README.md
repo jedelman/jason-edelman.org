@@ -6772,6 +6772,124 @@ the Census Bureau's Building Permits Survey county files (`https://www2.census.g
 `python3 scripts/fetch_parcels_region.py holdings` (how each holding of five acres or more is held, and a hashed
 surname, no names, into `data/raw/parcels_region/holdings.csv`) and `python3 scripts/held_ground.py`.
 
+## Upcycled in place: what the region could hold (2026-12-16, no page yet, `data/scripts/upcycle_in_place.py`)
+
+Jason, 12-16: "I wanted to run the analysis in the other direction - if a given car-dependent subdivision densified,
+permitted businesses, and became walkable by plugging into a regional transit network, how does that increase the
+carrying capacity of the region? How many people could live here if that was the direction of development?"
+
+Unsprawled moves the region's people onto a small city. This runs the other way: nobody moves, and today's built ground
+takes more homes, by the model's own rules. Only squares that are homes, mixed or shops today grow (rule 3: no field,
+wood or marsh is built over; bases, yards, ports and industry stay as they are); nothing new goes below the 2100 line
+(rule 4; the 98,216 people living there today stay in the count); and no square goes past four floors over its whole
+ground (285 people a square, which is five floors with a fifth of it park: rules 2 and 8). Businesses are permitted on
+every square, so a shop opens wherever enough people live within a 15-minute walk of it (the viability model's
+thresholds: a supermarket 5,630 people, a pharmacy 5,903 on every counter, a doctor's office 1,807). Jobs follow people
+only as far as the businesses that serve them: each added resident brings 0.23 jobs, the frame's own count of retail,
+education, health care, arts, food and lodging, and other services (LODES 2024, 255,149 jobs) over its 1.11 million
+residents off the bases. Every other job stays where it is.
+
+A car-dependent square is a lived square whose 15-minute walk holds fewer people than a supermarket needs: 63% of the
+region's residents live on one today. The levels, each keeping a square's people where it already has more:
+
+| Level | What changes | People off the bases | Times today | On a car-dependent square | Supermarket, pharmacy and doctor within a walk |
+|---|---|---|---|---|---|
+| Today | | 1,111,317 | 1.0 | 63% | 30% |
+| Centres | Strip malls, shopping centres and office parks (the model's commercial squares, 26 km²) at four floors | 1,830,227 | 1.65 | 24% | 72% |
+| Accessory homes | The centres, and an accessory home on every house lot: a square of 50 people or fewer holds half as many again (the project's 538 sq ft home beside a 1,076 sq ft house) | 2,163,955 | 1.95 | 17% | 80% |
+| Enough | The centres, and every lived square at least 43 people (4,300 a km²): the least that puts all three within a walk of nine residents in ten | 2,986,915 | 2.69 | 8% | 90% |
+| Cottage courts | The centres, and cottage courts across the subdivisions (31.4 homes an acre of lot, 1,076 sq ft each, at 40 m² a person: 124 people a square) | 6,605,128 | 5.94 | 1% | 99% |
+| Four floors | Every dry built square at four floors: the ceiling the model's rules allow | 13,991,177 | 12.59 | 0.3% | 99.7% |
+
+A lived square today holds a median of 13.6 people (52,476 squares of homes, 525 km²).
+
+**The test** is reach.py's every-need test, door to door on foot and by bus, scored as `reach/unsprawled.py` scores it,
+with one change: a supermarket, a pharmacy or a doctor counts as in reach of a square whose walk holds that kind's
+threshold, whether one stands there today or not. Three networks and places:
+
+- **buses**: today's routes, every one every 10 minutes (reach.py's FREQ=600), and today's parks and libraries;
+- **and public places**: the same, with a park within ten minutes' walk and a library branch within 30 minutes wherever
+  people live (placed by public choice, as `infill_norfolk.py`'s step 3 and Aim for 100's pocket parks place them);
+- **and the network**: those, with Aim for 100's five-floor network added (its rapid lines and local grid, drawn for
+  the Unsprawled city: `hundred_five.cfg.json`'s feeds).
+
+| Level | Every need, buses | And public places | And the network | People who pass, best | Buses a resident a year | With the network |
+|---|---|---|---|---|---|---|
+| Today | 25% | 42% | 55% | 0.61M | $428 | $867 |
+| Centres | 29% | 54% | 73% | 1.34M | $260 | $526 |
+| Accessory homes | 30% | 56% | 74% | 1.60M | $220 | $445 |
+| Enough | 29% | 55% | 72% | 2.15M | $159 | $322 |
+| Cottage courts | 29% | 55% | 71% | 4.66M | $72 | $146 |
+| Four floors | 28% | 54% | 69% | 9.70M | $34 | $69 |
+
+Every route every 10 minutes is 2.94 million timetable hours a year, $475 million at HRT's cost an hour with layovers
+(`infill_norfolk_money.py`'s method over the whole feed; HRT today: $97 million). The Aim for 100 network adds $488
+million (`network_cost.json`). Before shops follow density, today's routes every 10 minutes pass 20.5% of the region
+(this script's scorer reproduces reach's own figure for `today10.json`).
+
+By city, with the network and public places (share passing every need):
+
+| City | Today: people | Pass | Cottage courts: people | Pass |
+|---|---|---|---|---|
+| Norfolk | 223,560 | 77% | 1,034,845 | 97% |
+| Newport News (in the frame) | 45,622 | 59% | 246,633 | 98% |
+| Hampton | 117,812 | 56% | 708,104 | 97% |
+| Portsmouth | 97,590 | 46% | 637,726 | 76% |
+| Virginia Beach | 440,796 | 52% | 2,643,338 | 58% |
+| Chesapeake | 166,591 | 40% | 1,172,605 | 56% |
+| Suffolk (in the frame) | 19,347 | 19% | 161,877 | 25% |
+
+### What it shows
+
+**1. The ground isn't the limit.** Today's built ground, without a field built over or a tower built, holds 14.0 million
+people at four floors, 12.6 times today; cottage courts alone hold 6.6 million. Strip malls and office parks at four
+floors house 719,000 more people, two thirds of the region again, on 26 km².
+
+**2. Density brings what the market brings.** The three shops within a walk go from three residents in ten to seven at the
+centres, nine at "enough" and all but a few at cottage courts. Work follows: 25,000 jobs within 45 minutes goes from 70%
+to 94% at cottage courts and 99% at four floors, with only the businesses that serve the new people added.
+
+**3. Density doesn't bring the public places, or the trip out of town.** With buses alone the every-need share stays
+between 25% and 30% at every level: the people added need parks and libraries that nobody places for them, and an
+airport, station or intercity bus within an hour. Parks and libraries that follow people lift it to about 55%. The
+network lifts it to 69% to 74%.
+
+**4. The edge sets the ceiling.** The share passing peaks at accessory homes (74%) and falls as the levels add people
+further out: those short of only the trip out of town go from 4.5% at accessory homes to 23% at cottage courts and 29% at
+four floors. In people, the number who pass still climbs, from 0.61 million to 9.7 million. Virginia Beach, Chesapeake
+and Suffolk stay near or below six in ten at every level; Norfolk, Newport News and Hampton reach 97% to 98%.
+
+**5. People pay for the network.** Its cost is set by the ground it covers, not by the people on it, so a resident's share
+falls as the same footprint fills: buses every 10 minutes cost $428 a resident today and $72 at cottage courts.
+
+**6. Against Unsprawled.** Unsprawled with its network passes 98.5% of today's people on 39 km², at $706 a resident for the
+whole network (five floors). Upcycled in place passes 74% at best, with twice the people, on 525 km². The two answer
+different questions: in place says the region could hold many times its people without new ground; Unsprawled says the
+people it has can live without cars, now, if they gather. The network here was drawn for the Unsprawled city; one
+drawn for this footprint would reach further and cost more. It isn't run.
+
+### What isn't measured
+
+- **Pipes, plants and water.** HRSD reports eight major and six smaller treatment plants with a combined capacity of 225
+  million gallons a day, serving 20 localities and a population of more than 1.9 million (hrsd.com, "About Us", read
+  12-16). Cottage courts across the frame would be more than three times HRSD's whole service population today. How much
+  of that capacity is in use, the cities' water supply, and school seats are not read, and any of them may bind long
+  before the ground does.
+- **Whether anyone comes.** The levels are capacity, not a forecast; the region's growth isn't modelled.
+- **The trip out of town counts three military airfields** (Langley Air Force Base, Naval Air Station Oceana and the
+  Naval Station's Chambers Field) among reach.py's 13 travel destinations, as they come from OpenStreetMap. That flatters
+  the need near them on every layout the project has scored, this one included.
+- **Shops are expected, not sited:** a kind is in reach where the walk holds its threshold (the viability model's mean),
+  not where a shop has been placed. The thresholds are the national curve's, at today's car ownership; with fewer cars
+  they fall (see "Are the density curves measuring cars?" above).
+- **Jobs** that aren't local (bases, shipyards, the port, offices) stay where they are; a square's people are counted
+  on the square, as the model counts them.
+
+**Run** (from `data/`): `python3 -I scripts/upcycle_in_place.py prep`, then for each level `k` in today, centres,
+accessory, enough, cottages, four: `FREQ=600 python3 -I reach/reach.py output/reach_u/inplace_$k.cfg.json
+output/reach_u/inplace_$k.json 4` and the same with `inplace_${k}_net`, then `python3 -I scripts/upcycle_in_place.py
+score`. Writes `data/output/upcycle_in_place.json`; the grid and levels are cached in `data/raw/inplace/`.
+
 ## Data
 
 ```
