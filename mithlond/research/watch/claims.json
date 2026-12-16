@@ -496,6 +496,42 @@
           "verified": "2026-12-15T10:29:30.593Z"
         }
       ]
+    },
+    {
+      "id": "data-center-ndas-allow-injunctive-relief",
+      "statement": "Cardinal News reports, from the nondisclosure agreements for data center and other projects it obtained from Southwest and Southside Virginia localities, that most say the disclosing party, usually the company, is entitled to seek injunctive relief.",
+      "topic": "process",
+      "first_seen": "2026-12-16",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/16/seven-things-to-know-about-the-nondisclosure-agreements-your-local-governments-are-signing-for-data-center-and-other-projects/",
+          "publisher": "Cardinal News",
+          "origin": "Cardinal News (its own reading of NDAs it obtained)",
+          "date": "2026-12-16",
+          "seen": "2026-12-16",
+          "stance": "asserts",
+          "quote": "Most of these agreements say that the disclosing party — or the one sharing confidential information, usually the company — is entitled to “seek injunctive relief” or “other relief appropriate.”",
+          "verified": "2026-12-16T10:28:47.301Z"
+        }
+      ]
+    },
+    {
+      "id": "botetourt-administrator-signs-ndas-or-company-skips-meeting",
+      "statement": "Botetourt County Administrator Gary Larrowe says, in an email to Cardinal News, that when a company presents a nondisclosure agreement the county signs it or the company will not come to the initial meeting.",
+      "topic": "process",
+      "first_seen": "2026-12-16",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/16/seven-things-to-know-about-the-nondisclosure-agreements-your-local-governments-are-signing-for-data-center-and-other-projects/",
+          "publisher": "Cardinal News",
+          "origin": "Gary Larrowe, Botetourt County Administrator (email, as reported by Cardinal News)",
+          "date": "2026-12-16",
+          "seen": "2026-12-16",
+          "stance": "asserts",
+          "quote": "When presented the NDA from a company, we ‘sign’ or the company will not come to even the initial meeting and we would not have known what the opportunity was (maybe ever) if they were to land in another state or region",
+          "verified": "2026-12-16T10:28:47.301Z"
+        }
+      ]
     }
   ]
 }
