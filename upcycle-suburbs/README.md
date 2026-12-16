@@ -6874,11 +6874,11 @@ drawn for this footprint would reach further and cost more. It isn't run.
 
 ### What isn't measured
 
-- **Pipes, plants and water.** HRSD reports eight major and six smaller treatment plants with a combined capacity of 225
+- **Pipes and school seats.** HRSD reports eight major and six smaller treatment plants with a combined capacity of 225
   million gallons a day, serving 20 localities and a population of more than 1.9 million (hrsd.com, "About Us", read
-  12-16). Cottage courts across the frame would be more than three times HRSD's whole service population today. How much
-  of that capacity is in use, the cities' water supply, and school seats are not read, and any of them may bind long
-  before the ground does.
+  12-16). Cottage courts across the frame would be more than three times HRSD's whole service population today. The
+  plants, the water supply and the power are read in the next section; the pipes under the streets and school seats
+  are not, and either may bind before the ground does.
 - **Whether anyone comes.** The levels are capacity, not a forecast; the region's growth isn't modelled.
 - **The trip out of town counts three military airfields** (Langley Air Force Base, Naval Air Station Oceana and the
   Naval Station's Chambers Field) among reach.py's 13 travel destinations, as they come from OpenStreetMap. That flatters
@@ -6893,6 +6893,176 @@ drawn for this footprint would reach further and cost more. It isn't run.
 accessory, enough, cottages, four: `FREQ=600 python3 -I reach/reach.py output/reach_u/inplace_$k.cfg.json
 output/reach_u/inplace_$k.json 4` and the same with `inplace_${k}_net`, then `python3 -I scripts/upcycle_in_place.py
 score`. Writes `data/output/upcycle_in_place.json`; the grid and levels are cached in `data/raw/inplace/`.
+
+## Upcycled in place: water, sewer and power (2026-12-16, no page yet, `data/scripts/upcycle_utilities.py`)
+
+Jason, 12-16: "Let's consider utility load - water/sewer and power (wind and solar!?) particularly. If we can do
+microgrids so much the better. Let's look at cost and provisioning rate."
+
+The levels are the ones above, on the same squares. For each one this sets the people it adds against what the
+region's utilities have spare today, prices the rest at the region's own recent projects (in today's dollars, by the
+consumer price index), and counts what the roofs could give back. The answer in one line: the first two levels fit in
+what is already built (the second only at HRSD's billed rate). Past them, water and sewer cost little per home but take decades at the pace the region has
+built them. Power is the one utility the region is already building faster than any level needs, for data centres.
+
+**What is spare today.**
+
+- **Sewer.** The six HRSD plants that serve the frame (Army Base, Atlantic, Virginia Initiative, Nansemond, Boat Harbor,
+  James River) treated 117.1 MGD on average in fiscal 2026. Their rated capacity is 182 MGD once Nansemond reaches 50
+  MGD and Boat Harbor closes, as HRSD has them doing ("currently undergoing upgrade from 30 MGD to 50 MG rated design
+  flow ... to allow closure of the Boat Harbor Treatment Plant in 2026"). That leaves 64.9 MGD spare. HRSD bills 111 MGD
+  and treats 137.2 MGD for about 1.9 million people: 58 gallons a person a day billed, 72 treated. The gap is, in our
+  reading, mostly rain and groundwater getting into the pipes. At the billed rate the spare fits 1.1 million more
+  people.
+- **Water.** The regional plan's 2018 update: "All sub- regions and the entire Hampton Roads region have supplies that
+  exceed demand for the planning horizon." For 2020 it has the Southside supplying 194.6 MGD against 91.9 of demand,
+  and the Peninsula 74.8 against 46.4. That leaves 102.7 and 28.4 MGD spare, room for about 1.3 million and 0.35 million
+  people at 80 gallons a day. Per-capita use runs from 70 gallons a day (Virginia Beach, Chesapeake) to 118
+  (Portsmouth). It includes businesses and losses, not only homes.
+
+**What each level needs.** Added water is shown at each city's per-capita use, then at 58.6 gallons a person a day
+(indoor use in a home alone: WRF's 2016 study of single-family homes). Added sewer is shown at HRSD's billed rate, then
+its treated rate. Added electricity is for homes only: RECS 2020 for the South, 4,270 kWh a person in buildings of five
+or more for centres and four floors, and 4,422 in single-family attached homes for the rest.
+
+| level | people added | water added (MGD) | water short | sewer added (MGD) | sewer short | home power added (GWh a year) |
+|---|---|---|---|---|---|---|
+| centres | 0.72 million | 57 (42 indoor) | 0 | 42 (52) | 0 | 3,070 |
+| accessory | 1.05 million | 84 (62) | 0 | 61 (76) | 0 (11) | 4,655 |
+| enough | 1.88 million | 151 (110) | 25, Southside (0) | 110 (135) | 45 (70) | 8,294 |
+| cottages | 5.49 million | 445 (322) | 314 (191) | 321 (397) | 256 (332) | 24,294 |
+| four floors | 12.88 million | 1,045 (755) | 914 (624) | 753 (930) | 688 (865) | 54,995 |
+
+**What it costs.** New water supply is priced at the region's own new plants, from the 2011 water plan's table
+"Historical Alternative Plant Capacity and Cost": Newport News's Lee Hall brackish-water plant (1990, 5.7 MGD), the
+Northwest River plant (Chesapeake, 1994, 14.0 MGD), the Suffolk expansion (2008, 6.25 MGD), and the King William
+Reservoir (20 MGD, $170 million, "discontinued in 2009"). In today's dollars that is $7.1 to $12.6 million a MGD. Sewer
+is priced at the Nansemond upgrade: $321,143,132 for 20 MGD, or $16.1 million a MGD. That figure includes nutrient
+work, so it is a ceiling. Power is priced at Coastal Virginia Offshore Wind (CVOW): an $11.65 billion budget for 2.6
+GW and "up to 9.5 million megawatt-hours per year", or $4.48 a watt. Storage is four hours of the added homes' average
+load at NREL's 2024 cost for a four-hour battery, $334 a kWh.
+
+| level | water | sewer | wind, as CVOWs | storage | all four, an added person | a home of 2.5 |
+|---|---|---|---|---|---|---|
+| centres | 0 | 0 | $3.8 billion (0.3) | $0.5 billion | $5,900 | $14,700 |
+| accessory | 0 | 0 | $5.7 billion (0.5) | $0.7 billion | $6,100 | $15,200 |
+| enough | $0.2–0.3 billion | $0.7 billion | $10.2 billion (0.9) | $1.3 billion | $6,600 | $16,400–16,600 |
+| cottages | $2.2–3.9 billion | $4.1 billion | $29.8 billion (2.6) | $3.7 billion | $7,200–7,600 | $18,100–18,900 |
+| four floors | $6.5–11.5 billion | $11.0 billion | $67.4 billion (5.8) | $8.4 billion | $7,200–7,600 | $18,100–19,100 |
+
+These are plants only. The pipes under the streets are on top; the project's earlier figure, at HRSD's 2013 unit
+costs, was $8,373 of city sewer main a home in Norfolk's prewar neighbourhoods and $10,974 in its postwar ones. Most of each row is the wind, and the roofs cut into
+that (below).
+
+**How fast the region builds them.** Money isn't what binds; time is.
+
+- **Water.** Lake Gaston: "The project can transfer 60 million gallons of water per day." It was authorized in 1982 and
+  delivered its first water in November 1997, 15 years later (WHRO, 2021). Cottages are short 5.2 Lake Gastons at
+  today's per-capita use, which takes 78 years at that pace. Four floors are short 15 Lake Gastons. At indoor use the
+  shortfall is a third to two-fifths less.
+- **Sewer.** Nansemond's 20 MGD ran from pre-planning in April 2020 to closeout in February 2027: 6.8 years. Cottages
+  need 12.8 Nansemonds, or $4.1 billion. HRSD's whole ten-year capital program for FY2027 to FY2036 is "approximately
+  $3.37 billion", so cottages ask for 1.2 of those programs. Four floors ask for 3.3. SWIFT shows HRSD can run a large
+  program on a deadline. The amended consent decree "gives HRSD until 2032 to invest $1.1 billion in the SWIFT
+  program", for "up to 100 million gallons of SWIFT Water™ per day" by 2032; the research centre opened in 2018.
+- **Power.** Virginia added 648 to 999 MW of solar plants a year from 2020 to 2024 (EIA). CVOW's first monopile went in
+  in May 2024, its first power came in March 2026, and Dominion expects "installation of the final wind turbine
+  anticipated by the end of 2027". Dominion's own 2026 plan grows its commercial sales, where the data centres sit,
+  from 45,684 GWh in 2024 to 150,930 in 2046: 105,000 GWh more. Its data-centre demand grows from 5,075 MW in 2027 to
+  18,890 MW in 2046. Cottages' added homes would use a quarter of that planned growth, and four floors about half. The
+  grid is already being built at the scale the largest level needs. The open question is whom it is built for.
+
+**Cars and the grid.** A household that charges an electric car used 2,363 kWh a year for it in 2020 (DOE, from RECS).
+That is 29% of an apartment household's 8,068 kWh. If the added households are car-free instead of driving electric,
+cottages avoid 5.6 TWh a year and four floors 16.1 TWh, which is 1.7 times CVOW's whole output. Dominion's own plan
+has its customers' electric cars using 8,358 GWh a year by 2046.
+
+**Roofs and microgrids.** NREL's 2016 estimate of Norfolk's rooftop solar (Gagnon et al.: 0.8 GW, 1,047 GWh a year,
+35% of the city's estimated consumption), set against Norfolk's measured roofs (19.1 km² across 108,956 footprints),
+comes to 42 W of rooftop solar for every m² of roof, at 1,309 kWh a kW. That carries NREL's own suitability rules
+("only 26% of the total rooftop area on small buildings ... is suitable") and its 160 W/m² modules. PVWatts gives
+1,317 to 1,466 kWh a kW for a south-facing roof in Norfolk, flat to 30°. LBNL finds that "Median module efficiencies
+... have risen by 0.4 percentage points per year"; a decade on, the same roof gives roughly a quarter more (our
+arithmetic).
+
+| a square of | people | roof | home load a year | its own roof gives | four hours of storage |
+|---|---|---|---|---|---|
+| houses (Norfolk's median lived square) | 18 | 1,504 m² | 107 MWh | 83 MWh, 77% | 49 kWh, $16,000 |
+| cottage courts | 124 | 2,488 m² | 548 MWh | 137 MWh, 25% | 250 kWh, $84,000 |
+| four floors | 285 | 3,353 m² | 1,217 MWh | 184 MWh, 15% | 556 kWh, $186,000 |
+
+Across the frame the roofs give about 4,100 GWh a year today. That is 61% of today's homes' load, counting every home
+at the detached-house rate (a ceiling). At cottages they give 7,200 GWh (23% of the homes' load), and at four floors
+9,400 GWh (15%). Roof per resident falls from 65 m² today to 20 at cottages and 12 at four floors. Density and rooftop
+solar pull against each other: a suburb of houses can nearly power its own homes from its roofs, and a dense block
+can't. Storage is the cheap part, about $650 a resident for four hours. The power a dense microgrid lacks has to come
+from somewhere big, and offshore wind is the source that suits density. Dominion's 2026 plan says that for its second lease,
+176,505 acres off Virginia Beach secured in 2024, the Bureau of Ocean Energy Management "indicates the lease area could
+support between 2.1 GW and 4.0 GW". The VCEA allows Dominion "up to 5,200
+megawatts" of offshore wind, about twice CVOW (Va. Code § 56-585.5).
+
+**What Virginia law allows a neighbourhood grid.** We found no statute or SCC program that authorizes a community
+microgrid. That rests on a search of Title 56, chapter 23 and of the 2024 to 2026 bills, not on a ruling. What exists:
+
+- shared solar facilities of up to 5,000 kW AC, in a program capped at 200 MW and then 525 MW more (§ 56-594.3);
+- net metering up to 25 kW for a home and 3 MW for a business, until it reaches 6% of the utility's peak-load forecast
+  (§ 56-594);
+- a virtual power plant pilot of up to 450 MW for Dominion (§ 56-585.1:16);
+- a Distributed Energy Resources Task Force (2026 Acts ch. 997) charged to "Make recommendations ... to advance or help
+  implement solar and storage microgrids, community resiliency hubs, and virtual power plants". It expires July 1, 2027,
+  so the door is open now.
+
+The one microgrid in the region with a published size and cost is the Navy's at Norfolk Naval Shipyard: a "$173
+million energy savings performance contract" with a "19-megawatt (MW) combined heat and power" plant on gas and a
+"3MW battery energy storage system" (Ameresco, 2021).
+
+**Limits.**
+
+- Plants and supply only. The pipes, pump stations and force mains, the substations and lines, and wet-weather peaks
+  at the plants are not read.
+- The water figures are the 2018 update's projections for 2020, not this year's use.
+- New-supply costs are old projects carried forward by CPI, not today's bids. No desalination plant is priced.
+- Electricity is the South's average by housing type, for homes only. The businesses the levels add are not counted,
+  and new all-electric homes built to today's code may use less.
+- Solar uses NREL's 2016 suitability and modules. Outside Norfolk, today's roofs are Norfolk's curve, not measured.
+- Wind is priced at CVOW's capital budget. Dominion puts CVOW's levelized cost at $83 a MWh.
+- Four hours of average load is a sizing, not a resilience standard; peaks run higher.
+
+Sources: HRSD, [FY2026 annual financial report](https://www.hrsd.com/sites/default/files/assets/HRSDBondsPDFs/ACFR/FY2026_ACFR.pdf)
+(plant capacities and flows, billed consumption, SWIFT)†; HRSD,
+[FY2027 operating budget](https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/finance/Budget/FY27OperatingBudgetFinal.pdf)
+(ten-year CIP) and [FY2026 budget](https://prd-hrsd.virginiainteractive.org/sites/default/files/assets/Documents/pdfs/finance/Budget/FY2026AnnualBudget.pdf)
+(population served)†; HRSD, [FY2027 CIP, Nansemond](https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/cip/FY2027/12_Nansemond.pdf)
+(NP013820)†; HRSD, [news release, July 21, 2022](https://www.hrsd.com/index.php/news-release-july-21-2022)†; HRPDC,
+[Updates to Water Supply Plan](https://www.hrpdcva.gov/DocumentCenter/View/6594) (March 2021)† and
+[2011 plan, section 7](https://www.hrpdcva.gov/DocumentCenter/View/6738) (Table 7-1)†; Virginia Beach Public Utilities,
+[Lake Gaston Water Supply Pipeline](https://pu.virginiabeach.gov/lake-gaston-water-supply-pipeline)†; WHRO,
+[Tapping Gaston](https://www.whro.org/local-news/2021-06-16/tapping-gaston-a-water-pipeline-breathes-new-life-into-virginia-beach)
+(2021)†; Water Research Foundation, [Residential End Uses of Water, Version 2](https://www.waterboards.ca.gov/waterrights/water_issues/programs/bay_delta/california_waterfix/exhibits/docs/NRDC_TBI_DOW/NRDC-10.pdf)
+(2016, as filed with the California State Water Board)†; EIA, RECS 2020
+[CE1.4](https://www.eia.gov/consumption/residential/data/2020/c&e/pdf/ce1.4.pdf) and
+[CE2.4](https://www.eia.gov/consumption/residential/data/2020/c&e/pdf/ce2.4.pdf)†; DOE,
+[Fact of the Week #1307](https://www.energy.gov/node/4832913)†; Dominion Energy,
+[2026 Integrated Resource Plan Update](https://cdn-dominionenergy-prd-001.azureedge.net/-/media/content/about/our-company/irp/pdfs/2026-integrated-resource-plan-update.pdf)†,
+[load forecast to PJM, Sept. 2026](https://www.pjm.com/-/media/DotCom/committees-groups/subcommittees/las/2026/20260929/20260929-item-5ai---dominion_energy.pdf)†,
+[Q2 2026 earnings slides](https://s2.q4cdn.com/510812146/files/doc_financials/2026/q2/2026-07-31-DE-IR-2Q-2026-earnings-call-slides-vTCII.pdf)†,
+[CVOW](https://www.dominionenergy.com/about/delivering-energy/wind-power-projects/coastal-virginia-offshore-wind)† and
+[first monopile, May 22, 2024](https://investors.dominionenergy.com/news/press-release-details/2024/Dominion-Energy-Achieves-Another-Major-Milestone-for-Coastal-Virginia-Offshore-Wind-with-Installation-of-the-First-Monopile-Foundation/default.aspx)†;
+NREL, PVWatts v8 (run for Norfolk, 36.8508, −76.2859)†; Gagnon et al., [Rooftop Solar Photovoltaic Technical
+Potential in the United States](https://docs.nlr.gov/docs/fy16osti/65298.pdf) (NREL, 2016)†; LBNL,
+[U.S. Distributed Solar and Storage, 2026 Data Update](https://eta-publications.lbl.gov/sites/default/files/2026-08/distributed_solar_storage-2026_data_update_final.pdf)†;
+EIA, [Virginia state electricity profile](https://www.eia.gov/electricity/state/xls/SEP%20Tables%20for%20VA.xlsx)
+(2024)†; Cole et al., [Cost Projections for Utility-Scale Battery Storage](https://docs.nlr.gov/docs/fy25osti/93281.pdf)
+(NREL, 2025)†; Code of Virginia [§ 56-585.5](https://law.lis.virginia.gov/vacode/title56/chapter23/section56-585.5/),
+[§ 56-594.3](https://law.lis.virginia.gov/vacode/title56/chapter23/section56-594.3/),
+[§ 56-594](https://law.lis.virginia.gov/vacode/title56/chapter23/section56-594/),
+[§ 56-585.1:16](https://law.lis.virginia.gov/vacode/title56/chapter23/section56-585.1:16/) and
+[2026 Acts ch. 997](https://law.lis.virginia.gov/uncodifiedacts/2026/session1/chapter997/)†; Ameresco,
+[Norfolk Naval Shipyard](https://www.ameresco.com/u-s-navy-partners-with-ameresco-for-173-million-cleantech-energy-project-at-norfolk-naval-shipyard)
+(2021)†; Norfolk's building footprints (`data/raw/buildings.geojson`). † read by us in the source's own text or file.
+
+**Run** (from `data/`, after `upcycle_in_place.py prep`): `python3 -I scripts/upcycle_utilities.py`. Writes
+`data/output/upcycle_utilities.json`; Norfolk's roofs on the squares are cached in `data/raw/inplace/roof_norfolk.npy`.
 
 ## Data
 
