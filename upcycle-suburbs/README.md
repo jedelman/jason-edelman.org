@@ -7442,6 +7442,26 @@ cross-laminated timber plant in Arkansas for Walmart's new headquarters; when th
 operations, and "the move impacts 144 jobs" (Talk Business & Politics, January 2023). A plant needs a steady pipeline
 from many buyers. A regional build-out paced over decades is that pipeline; a single anchor project isn't.
 
+**Who makes building parts here now.** Inside the metro there are three truss plants (138 jobs), eight precast
+plants (286), 19 structural steel fabricators (506) and 38 cabinet shops (305), and no plant that builds whole homes or
+prefabricated buildings (County Business Patterns, 2022). Two of the plants are new. Annandale Millwork and Frogale
+Lumber Supply opened an $11.5 million plant in Newport News in April 2026 to make "roof and floor trusses,
+prefabricated structural wall panels, and custom and stock millwork" (Progressive Railroading), with 154 jobs (WAVY).
+Newport News Shipbuilding opened a Norfolk site in 2023 "constructing steel panels that will eventually make up units
+of" the carrier Enterprise (HII). Kempsville Components in Chesapeake makes trusses and wall panels (Carter Lumber),
+and Atlantic Metrocast in Portsmouth lists structural wall panels among its precast (PCI Mid-Atlantic).
+
+Whole homes come from outside, and not many. Virginia sold 1,393 residential registration seals in 2022, one per
+module, against 3,985 commercial (DHCD). The nearest plants licensed to build homes are in Southside Virginia and
+central North Carolina (North Carolina's modular registry). The nearer ones have closed one by one: Clayton in
+Henderson, North Carolina, with 113 workers (2011); Champion in Salisbury, with 93 (2014); Commodore in Danville, which
+moved the work to its North Carolina factory, "newer and more up to date than the Danville one" (2014); and Excel
+Homes in Rocky Mount, Virginia, when its parent company was liquidated in 2016, though its manager said the plant "has
+been profitable for the last five quarters". Cardinal Homes in Wylliesburg, which employed 266 before 2008 and 60 in
+2020, went through Chapter 11 and was sold for $5.8 million. indieDwell announced a steel modular plant in Newport News
+in May 2021 with over 200 jobs (WTKR); it was "under construction" in June 2022 (Area Development), and we found no
+record of it opening.
+
 **Design.** The region's design trade is engineering, and it works for the Navy and the yards: 12,458 jobs in
 engineering services, 6,735 more than the median peer (County Business Patterns, 2022), and 20,930 architecture and
 engineering jobs in all, 1.63 times the national share (OEWS, May 2025). Design that serves the region itself is small
@@ -7526,7 +7546,23 @@ Bartik and Sotherland, [Upjohn WP 19-301](https://econpapers.repec.org/paper/upj
 Hughes and Isengildina-Massa, [Food Policy 54, 2015](https://ideas.repec.org/a/eee/jfpoli/v54y2015icp78-84.html)†;
 Einiö and Overman, [CEP](https://cep.lse.ac.uk/_NEW/PUBLICATIONS/abstract.asp?index=7354)†;
 Hooker and Knetter, [Economic Inquiry 39(4), 2001](https://ideas.repec.org/a/oup/ecinqu/v39y2001i4p583-98.html)†;
-GAO, [GAO-05-138](https://www.gao.gov/assets/a245059.html)†.
+GAO, [GAO-05-138](https://www.gao.gov/assets/a245059.html)†;
+[Progressive Railroading on Annandale Millwork](https://www.progressiverailroading.com/shippers/news.aspx?id=76790)†;
+[WAVY, 15 January 2026](https://www.wavy.com/news/local-news/annadale-millwork-to-build-new-facility-in-newport-news-adding-154-jobs/amp/)†;
+HII, [Newport News Shipbuilding opens Norfolk site, 2023](https://www.hii.com/news/hii-newport-news-shipbuilding-opens-additional-site-norfolk-2023)†;
+Carter Lumber, [manufacturing facilities](https://www.carterlumber.com/manufacturing/manufacturing-facilities)†;
+PCI Mid-Atlantic, [producer members](https://www.pci.org/PCIMidAtlantic/Members/Producers.aspx)†;
+DHCD, [2022 Virginia Off-Site Construction](https://www.dhcd.virginia.gov/sites/default/files/DocX/bfr-annual-reports/2022-bfr-off-site-construction-annual-report.pdf)†;
+North Carolina Department of Insurance, [modular manufacturer directory](https://apps.ncdoi.net/f?p=119:57)† (searched for active and
+inactive plants in Virginia and North Carolina, 16 December 2026);
+Business North Carolina, [February 2011, via vLex](https://law-journals-books.vlex.com/vid/henderson-252801090)†;
+[Manufactured Home Pro News, 16 January 2014](https://www.manufacturedhomepronews.com/modular-home-manufacturing-plant-to-close/)† and
+[12 May 2016](https://www.manufacturedhomepronews.com/innovative-building-systems-closing-champion-may-pick-up-the-pieces/)†;
+[WSET, 27 February 2014](https://wset.com/archive/commodore-homes-moving-danville-operation-to-north-carolina-plant)†;
+The Charlotte Gazette, [12 February 2020](https://thecharlottegazette.com/2020/02/12/cardinal-homes-to-be-sold/)† and
+[4 March 2020](https://thecharlottegazette.com/2020/03/04/cardinal-sold-for-5-8-million/)†;
+[WTKR, 19 May 2021](https://www.wtkr.com/news/over-200-jobs-to-come-to-newport-news-with-new-modular-housing-manufacturer-facility)† and
+[Area Development, 20 June 2022](https://www.areadevelopment.com/newsItems/6-20-2022/indiedwell-brawley-california.shtml)†.
 † read by us in the source's own text or file.
 
 **Run** (from `data/`): `python3 -I scripts/upcycle_imports.py --fetch` once, then `python3 -I scripts/upcycle_imports.py`.
