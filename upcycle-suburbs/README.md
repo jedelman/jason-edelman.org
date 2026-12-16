@@ -7177,6 +7177,17 @@ jobs: skilled newcomers out of work, or working below their trade, for years fir
   residents and 30 square miles" before they merged in 1962–63†. Not verified at a primary source: that one Virginia
   city cannot annex another. The Code frames annexation as taking county territory, and only a secondary source states
   the bar outright.
+- **Taxes.** "The General Assembly may by special act delegate the power of taxation to any county, city, town, or
+  regional government", but not to a regional authority that is none of these: "NVTA is not a county, city, town, or
+  regional government, and thus it is not a political subdivision to which the General Assembly may constitutionally
+  delegate its legislative taxing authority" (Marshall v. Northern Virginia Transportation Authority, Supreme Court of
+  Virginia, 2008)†. The regional taxes HRTAC spends are levied by the Assembly itself ("there is hereby levied and
+  imposed", Code §58.1-603.1)†. Our reading: an appointed regional fund can charge for what it provides, as HRSD and
+  the Port Authority do, but only an elected regional government could be handed a tax.
+- **Sharing growth.** Localities may agree "to enter into binding fiscal arrangements for fixed time periods, to exceed
+  one year, to share in the benefits of the economic growth of their localities" (Code §15.2-1301 A)†. The public
+  hearing waits on a Commission on Local Government review (§15.2-1301 B)†. Our reading: this is Virginia's voluntary
+  version of Minnesota's base-sharing below. Minnesota's is set by state law for the whole region.
 
 Bodies that already govern a piece of the region:
 
@@ -7276,6 +7287,9 @@ Code of Virginia [§15.2-3201](https://law.lis.virginia.gov/vacode/title15.2/cha
 [Title 33.2, Chapter 26](https://law.lis.virginia.gov/vacodefull/title33.2/chapter26/)† and
 [§15.2-4210](https://law.lis.virginia.gov/vacode/title15.2/chapter42/section15.2-4210/)†;
 Commission on Local Government, [Report on Annexation Alternatives, 2018](https://rga.lis.virginia.gov/Published/2018/HD11/PDF)†;
+Supreme Court of Virginia, [Marshall v. NVTA, Record No. 071959, February 29, 2008](https://www.vacourts.gov/opinions/opnscvwp/1071959.pdf)†;
+Code of Virginia [§15.2-1301](https://law.lis.virginia.gov/vacode/title15.2/chapter13/section15.2-1301/)† and
+[§58.1-603.1](https://law.lis.virginia.gov/vacode/title58.1/chapter6/section58.1-603.1/)†;
 City of Chesapeake, [History](https://www.cityofchesapeake.net/1685/History-of-Chesapeake)†;
 City of Newport News, [History of Consolidation](https://www.nnva.gov/282/History-of-Consolidation)†;
 HRTAC, [FY2025 report](https://rga.lis.virginia.gov/Published/2025/RD554/PDF)†;
