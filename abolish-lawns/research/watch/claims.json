@@ -305,6 +305,24 @@
           "verified": "2026-12-15T10:29:30.593Z"
         }
       ]
+    },
+    {
+      "id": "hillsborough-county-once-weekly-watering-enough-in-winter",
+      "statement": "Hillsborough County officials say that although residents may again water twice a week, watering once a week will likely be enough to keep lawns and landscaping healthy during the winter months.",
+      "topic": "watering restrictions",
+      "first_seen": "2026-12-16",
+      "sources": [
+        {
+          "url": "https://www.tampafp.com/hillsborough-county-brings-back-twice-a-week-lawn-watering-after-yearlong-drought-restrictions/",
+          "publisher": "Tampa Free Press",
+          "origin": "Hillsborough County officials (announcement, as reported by Tampa Free Press)",
+          "date": "2026-12-15",
+          "seen": "2026-12-16",
+          "stance": "asserts",
+          "quote": "While residents now have the option to water twice a week, county officials said watering once a week will likely be enough to keep lawns and landscaping healthy during the winter months.",
+          "verified": "2026-12-16T10:28:47.301Z"
+        }
+      ]
     }
   ]
 }
