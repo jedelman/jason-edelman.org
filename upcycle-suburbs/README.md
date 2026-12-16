@@ -7240,7 +7240,8 @@ growth from keeping all of its tax base.
 
 **Limits.** Homes only: the builders the plants, pipes, wind farms and streets need are not counted. NAHB's labour
 figures are national, from 2019 prices, and leave out the self-employed. The export gap holds today's ratio of jobs to
-residents fixed. It ignores how a much larger region would change both that ratio and the local share. We found no
+residents fixed. Across US metros the local share barely moves with size, so that part holds (see the next
+section); how a much larger region would change the rest of the ratio is not measured here. We found no
 vote counts for the 1952, 1962–63 and 1973 consolidations except Newport News and Warwick's (4,398–873 and
 3,938–3,253; City of Newport News)†.
 
@@ -7310,6 +7311,226 @@ Port Authority, [Official Statement, Series 251](https://www.panynj.gov/content/
 
 **Run** (from `data/`, after `upcycle_in_place.py`): `python3 -I scripts/upcycle_builders.py`. Writes
 `data/output/upcycle_builders.json`.
+
+## Upcycled in place: what the region buys from elsewhere, and what it could make (2026-12-16, no page yet, `data/scripts/upcycle_imports.py`)
+
+Jason, 12-16: "We import jobs by exporting goods and services in logistics. But what about the jobs we export by
+importing goods? I'm thinking, what is this region importing, and what imports can we feasibly replace? We're
+surrounded by agricultural powerhouses that are going to waste... but what about manufacturing or even design?"
+
+Two measures. Goods: the federal freight model (FAF 5.7.1, 2024) counts what arrives in the region, what moves within
+it and what leaves. Jobs: County Business Patterns (2022) counts private jobs by industry, so we can set the region
+beside the 20 other US metros of 1.2 to 2.5 million people and ask, industry by industry, what a metro this size
+usually keeps at home that this one buys from elsewhere.
+
+**Goods.** In 2024, $57.3 billion of goods arrived in the region's Virginia part ($7.8 billion of it from abroad),
+$26.4 billion moved within it, and $28.5 billion left. Arrivals less departures came to $28.8 billion, about $16,600 a
+resident.
+
+| Goods | In | Out | In less out | A resident |
+|---|---:|---:|---:|---:|
+| Electronics, pharmaceuticals, textiles, machinery, instruments | $19.8B | $5.4B | $14.4B | $8,300 |
+| Mixed freight (store and parcel stock) | $10.2B | $3.7B | $6.5B | $3,730 |
+| Cars and fuel | $4.4B | $1.1B | $3.2B | $1,870 |
+| Building materials | $4.8B | $2.7B | $2.1B | $1,220 |
+| Food and drink | $7.6B | $8.3B | −$0.6B | −$370 |
+
+FAF counts goods that pass through a warehouse or terminal here as arriving and then leaving, so "in" overstates what
+the region uses. In less out is the closer measure. It also shows gasoline and fuel oil as mostly moving within the
+region, because their last leg runs from terminals here. That says where the trucks start, not where the fuel is made.
+
+Food is the surprise. By value the region ships out more food than it takes in: packed meat and seafood, other
+foodstuffs and drink leave; live animals ($1.1 billion, in less out), grain, feed and produce arrive. The food the
+region already makes goes out, and what reaches its tables comes in. The freight model can't say how much of what
+residents eat is grown nearby.
+
+**Jobs.** The region has 142,856 fewer private jobs than the median metro its size: 0.355 a resident against 0.435.
+Its adults don't work less. Counting uniformed service, 63.0% of adults here work, against 63.3% in the median peer;
+5.4% of adults here serve in uniform (78,914), against 0.1% there (ACS 2024). Federal civilians add 54,373 (April
+2026, above). In this region, the federal government holds the jobs private employers hold elsewhere.
+
+What a metro this size usually keeps at home and this one doesn't, by sector (private jobs short of the median peer,
+summed over the industries that are short):
+
+| Sector | Short | Largest gaps |
+|---|---:|---|
+| Making things (not ships) | 20,120 | chemicals 4,219; metal products 3,699; plastics 2,491; food 2,093 |
+| Wholesale | 18,431 | durable goods 11,640; groceries and other nondurables 6,468 |
+| Health and care | 16,112 | hospitals 11,279 (military hospitals do part of this here); social care 4,833 |
+| Finance and insurance | 15,661 | insurance 7,459; lending 5,353; investment 2,845 |
+| Moving goods | 12,816 | trucking 6,273; couriers 3,761; warehousing 1,922 |
+| Headquarters | 12,671 | company and regional offices |
+| Building trades | 9,721 | specialty trades 8,067; building 1,654 |
+
+Above the median peer: ships (28,114 more), professional services (4,962, almost all engineering), groceries, port
+services, real estate and hotels.
+
+**Does a bigger region keep more of its jobs at home?** Not for the jobs that serve residents directly. The in-place
+model adds jobs in retail, schools, health care, the arts, food and lodging and other services at the region's rate
+today. Across US metros, private jobs in those industries a resident barely move with size: 0.188 in metros of
+0.5–1.2 million, 0.196 at 1.2–2.5 million, 0.193 at 2.5–4.5 million, 0.194 at 4.5–10 million and 0.205 in New York
+and Los Angeles. All private jobs a resident don't rise either, about 0.43 from 1.2 million up. So the in-place
+model's ratio holds. In the median peer, the jobs that don't serve residents directly come to 0.24 a resident: making
+things, wholesale, freight, finance, offices, headquarters. Some of each sells outside the metro and some replaces what
+it would otherwise import. A larger region needs that 0.24 for every newcomer, and import replacement is the part of
+it the region can make for itself.
+
+**Farms around the region.** In 2022, the 28 counties around the region sold $3.0 billion of farm goods from 2.1
+million acres (Census of Agriculture). The 28 are the region's ten farming localities, the Eastern Shore and 16
+counties of northeastern North Carolina. That's about twice what the region's people pay farms anywhere for
+everything they eat. Virginians spend $6,727 a person a year on food (ERS, 2025). Of each dollar, 18.9 cents spent
+at home and 7.5 cents spent eating out reach a farm, about $855 a person, $1.5 billion for the region. In dollars,
+the ring could feed the region twice over. It doesn't, because of what it grows:
+
+| The ring sells | At least | Share |
+|---|---:|---:|
+| Grains and oilseeds (corn, soy, wheat) | $776M | 26% |
+| Poultry and eggs | $632M | 21% |
+| Cotton | $328M | 11% |
+| Hogs | $256M | 9% |
+| Other field crops and hay (peanuts: 90,000 acres) | $105M | 3.5% |
+| Vegetables | $88M | 2.9% |
+| Fruit and nuts | $4M | 0.1% |
+
+It sold $11.7 million straight to people and $37 million to local shops, institutions and food hubs (both at least).
+Feed, fibre and contract meat fill the ring; the food people nearby eat as it's grown is 3% of its sales. The census
+withholds a county's figure where it would show one farm's, so each line is a floor; the total is complete.
+
+Sarah Taber ran for North Carolina's Commissioner of Agriculture in 2024 on what would change that, and lost, 45.0%
+to 52.6% (NC State Board of Elections). Her case was infrastructure, not farmers markets: "If we actually want to have
+a local and regional food system that replaces the big scale commodities, you have to think a little bigger... So
+regional food systems don't just mean farmers markets, they mean infrastructures" (Sarah Melotte, The Daily
+Yonder, March 2024, read in Cardinal Pine's reprint). The Assembly summed up the platform as "processing and freezing facilities for vegetable production
+and a saucing plant to process tomatoes grown Down East"; her opponent answered that the state already invests in
+vegetable processing and that her idea is "eight years behind."
+
+The jobs are in that processing, and the region is short of it. Against its peers it has about 1,040 fewer bakery
+jobs, 349 fewer in fruit and vegetable preserving, 280 fewer in dairy and 1,656 fewer in grocery wholesale. It
+already has more than its share of meat (1,229 more) and seafood processing (364 more). The studies say the gains are
+real and modest. USDA's report to Congress: "the most direct way local food systems can affect local economies is
+through import substitution", but "without accounting for opportunity cost, economic impacts are likely to be
+overstated" (ERS AP-068, 2015). A review of 24 studies: local food "may be more appropriately considered as a means
+of increasing social cohesion than a motor of rural development" (Benedek, Fertő and Szente, 2020). The case for
+growing the region's food nearby is what it puts on tables, not the jobs it makes. A University of Chicago survey for
+Virginia's food banks found 43% of households in southeastern Virginia and the Eastern Shore food insecure, against
+the 15–20% USDA's national surveys had shown for Hampton Roads (WHRO, September 2026), and Norfolk's own food plan lists
+"Rapidly losing local farmers" and the lack of any regional food assessment (EPA Local Foods, Local Places, 2022).
+
+**Building parts.** The build-out is the one market here big enough to found an industry, and the region is short
+of it today. Across the factories that make building parts (trusses and panels, other wood products, concrete,
+structural and ornamental metal, fasteners, valves, heating and cooling equipment, cabinets, lighting and wiring
+devices), it has about 4,600 fewer jobs than its peers, and its building trades are another 9,700 short. Finishing
+Enough in 30 years means about 26,800 homes a year (above). That's close to all the homes Sweden started in 2023 (29,350), and
+Sweden builds most of its houses in factories: "monteringsfärdiga småhus av trä" (ready-to-assemble timber houses)
+hold "en marknadsandel på 85–90 procent" of its small-house market (TMF, Trähusbarometern, March 2024). Its whole
+factory-housing trade, houses, cabins and building elements, employs "nästan 5 785" people (SCB, as TMF reports it).
+Japan built 93,082 factory homes in 2024, 11.7% of its starts (MLIT). The US builds 1% of its new single-family
+houses as modules and 2% from panels or precut kits; 97% of each kind of home is still built on site (Census, Survey
+of Construction, 2025). So a regional plant is plausible, but it would add thousands of jobs, not hundreds of
+thousands.
+
+The region's biggest manufacturer already builds this way. Newport News Shipbuilding builds carriers from
+prefabricated blocks: "smaller sections of the ship are welded together to form large structural units, equipment is
+installed, and the large units are lifted into the dry dock" (HII, 2017). HII now sends more of that block work out:
+"In 2026, HII plans to outsource more than 2.5 million hours of shipbuilding work, a 30% increase from 2025", with
+carrier units built "across Michigan, Virginia and Louisiana" (HII, April 2026). The skills are here: welders at 1.83
+times the national share of jobs, mechanical engineers at 1.52, electrical at 1.45 (OEWS, May 2025).
+
+Two warnings. Katerra, the best-funded attempt to make US building a factory trade, "raised close to $3 billion in
+equity investments but was unable to generate a profit" and filed for bankruptcy in 2021 (ENR). Structurlam built a
+cross-laminated timber plant in Arkansas for Walmart's new headquarters; when that contract ended, it suspended
+operations, and "the move impacts 144 jobs" (Talk Business & Politics, January 2023). A plant needs a steady pipeline
+from many buyers. A regional build-out paced over decades is that pipeline; a single anchor project isn't.
+
+**Design.** The region's design trade is engineering, and it works for the Navy and the yards: 12,458 jobs in
+engineering services, 6,735 more than the median peer (County Business Patterns, 2022), and 20,930 architecture and
+engineering jobs in all, 1.63 times the national share (OEWS, May 2025). Design that serves the region itself is small
+and a little short of its peers: architecture firms 864 jobs (211 short), landscape architecture 38 (102 short),
+interior, industrial and graphic design together 356 (237 short), advertising 1,531 short. Architects hold 0.80 of
+the national share of jobs here, interior designers 0.67. The build-out would need far more of both, and the engineers
+who now design ships are the nearest source of people to design building parts.
+
+**Does import replacement work?** Jane Jacobs built her theory of cities on it: "this process of replacing present
+imports, and buying others instead, is probably the chief means by which economic life expands, and by which national
+economies increase their total volumes of goods and services" (The Economy of Cities, 1969, p. 148, as quoted by Ikeda
+2024). It doesn't shrink trade: "An import-replacing city does not, upon replacing former imports, import less than it
+otherwise would, but shifts to other purchases in lieu of what it no longer needs from outside" (Cities and the Wealth
+of Nations, 1984, as quoted in Reason). And she wrote this region's warning: "once a city, or any other settlement,
+comes to depend upon prolonged military work as an appreciable, normal part of its economic base, the military
+production must be maintained indefinitely or the economy shrinks" (as quoted by Peter Bauer, New York Review of
+Books, 1985).
+
+The measured evidence is thinner than the theory. We found no direct test of import replacement at metro scale. The
+nearest measures: each new manufacturing job in a city brings 1.59 local service jobs, but growth in one part of the
+traded sector has "no discernible effect on other parts of the tradable sector", so local supply chains pull little
+(Moretti 2010). Later estimates put local multipliers "closer to 1.5 than to 2.0" (Bartik and Sotherland 2019).
+Buy-local campaigns, counted net, do "not make a major contribution to the state economy" (Hughes and
+Isengildina-Massa 2015), and subsidised places can pull jobs from their neighbours (Einiö and Overman 2020). Bases
+feed their towns weakly too: base-closure job losses come with multipliers "mostly less than one" (Hooker and Knetter
+2001), and closed bases had replaced 72% of their lost civilian jobs by 2005 (GAO-05-138).
+
+**Our reading.** Three imports are worth replacing, in this order:
+
+1. **Building parts,** because the build-out makes the market, the shipyards hold the skills, and the region is
+   already about 4,600 jobs short of its peers in them. A plant owned by the fund or a builders' co-op would also set
+   the pace of the build-out, so whoever owns the plants matters as much as whether there are any.
+2. **Food processing:** vegetables, bakeries, dairy. Modest in jobs, large on the region's tables, and the ring's
+   land already exists.
+3. **Cars and fuel,** by not buying them. Cars and fuel take $3.2 billion a year more into the region than leaves
+   it, about $1,870 a resident. Going car-free is import replacement by avoidance, and by Jacobs's own account the
+   money doesn't vanish: it shifts to other purchases, more of them local.
+
+The biggest gaps, wholesale (18,400), finance and insurance (15,700) and headquarters (12,700), are the kinds of work
+that come to a metro as it grows larger and more varied, not the kinds a plan can plant. Electronics and medicines
+($10.3 billion a year, in less out) are made in a few places worldwide and are not candidates.
+
+**Limits.** FAF is a model, built from the Commodity Flow Survey and trade data, not a count; its smaller flows are
+estimates, and its warehouse and terminal legs blur what the region uses with what passes through. County Business
+Patterns leaves out government, the military, farms and the self-employed, and its small cells are noise-infused. The
+peer test says what metros this size usually keep at home, not what this one could. Some of each peer's jobs sell
+outside its own metro. The farm census withholds small cells. The farm share of the food dollar is national and is
+for US-grown food. Jacobs's words are quoted second-hand: we could not open the books. The Swedish employment figure
+counts cabins and building elements as well as homes.
+
+Sources: FHWA and ORNL, [Freight Analysis Framework 5.7.1, 2018–2024](https://faf.ornl.gov/faf5/Data/Download_Files/FAF5.7.1_2018-2024.zip)†
+and [its data dictionary](https://faf.ornl.gov/faf5/data/FAF5_metadata.xlsx)†;
+Census Bureau, County Business Patterns 2022, [metros](https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22msa.zip)†
+and [US](https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22us.zip)†;
+Census Bureau, [metro population estimates, Vintage 2023](https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/metro/totals/cbsa-est2023-alldata.csv)†
+and [state and US totals, Vintage 2024](https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/state/totals/NST-EST2024-ALLDATA.csv)†;
+Census Bureau, [ACS 2024 1-year, table B23025](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/acsdt1y2024-b23025.dat)†;
+USDA NASS, [2022 Census of Agriculture, full dataset](https://www.nass.usda.gov/sites/default/files/datasets/qs.census2022.txt.gz)†;
+USDA ERS, [state food sales per person](https://www.ers.usda.gov/media/5208/state-food-sales-per-capita-with-taxes-and-tips-for-all-purchasers.csv)†,
+[Food Dollar summary findings](https://www.ers.usda.gov/data-products/food-dollar/summary-findings)† and
+[Trends in U.S. Local and Regional Food Systems, AP-068](https://ers.usda.gov/media/8721/ap-068.pdf)†;
+Benedek, Fertő and Szente, [Sustainability 12(9), 3524, 2020](https://www.mdpi.com/2071-1050/12/9/3524/pdf)†;
+NC State Board of Elections, [5 November 2024 results](https://er.ncsbe.gov/enr/20241105/data/results_0.txt)†;
+The Daily Yonder in [Cardinal Pine, 27 March 2024](https://cardinalpine.com/2024/03/27/meet-the-woman-running-for-nc-ag-commissioner-to-empower-rural-residents)†;
+[The Assembly](https://www.theassemblync.com/politics/sarah-taber-democrat-ag-commissioner-republican-troxler/)†;
+[WHRO, 30 September 2026](https://www.whro.org/business-growth/2026-09-30/half-of-hampton-roads-households-may-not-know-where-their-next-meal-is-coming-from-study-shows)†;
+City of Norfolk, [Local Foods, Local Places action plan](https://www.norfolk.gov/DocumentCenter/View/88193)†;
+TMF, Trähusbarometern ([March 2024](https://via.tt.se/files/3236590/3429665/54935/sv)† and
+[later edition](https://via.tt.se/files/3236590/4357795/325348/sv)†);
+MLIT, [housing starts 2024](https://www.mlit.go.jp/report/press/content/kencha24.pdf)†;
+Census Bureau, [Survey of Construction, construction method](https://www.census.gov/construction/chars/xls/conmethod_cust.xls)†;
+HII, [Kennedy's 704-metric-ton lift, 23 January 2017](https://hii.com/news/releases-jfk-704-metric-ton-lift)† and
+[Sea-Air-Space 2026](https://finviz.com/news/345867/at-sea-air-space-2026-hii-celebrates-manufacturing-job-creation-expansion-of-us-shipbuilding-industrial-base)†;
+[ENR on Katerra](https://www.enr.com/articles/51869-katerra-files-for-bankruptcy-seeks-to-reorganize-us-operations)†;
+[Talk Business & Politics on Structurlam](https://talkbusiness.net/2023/01/structurlam-suspends-operations-cuts-jobs-in-conway/)†;
+BLS, [OEWS May 2025, metro areas](https://www.bls.gov/oes/special-requests/oesm25ma.zip)†;
+Ikeda, [chapter 6 in Jane Jacobs's economics, Springer 2024](https://link.springer.com/content/pdf/10.1007/978-981-99-5362-2_6.pdf)†;
+[Reason, December 1984](https://reason.com/1984/12/01/jacobs-ladder-to-prosperity/)†;
+[New York Review of Books, 7 November 1985](https://www.nybooks.com/articles/1985/11/07/city-lights/)†;
+Moretti, [Local Multipliers, 2010](https://eml.berkeley.edu/~moretti/multipliers.pdf)†;
+Bartik and Sotherland, [Upjohn WP 19-301](https://econpapers.repec.org/paper/upjweupjo/19-301.htm)†;
+Hughes and Isengildina-Massa, [Food Policy 54, 2015](https://ideas.repec.org/a/eee/jfpoli/v54y2015icp78-84.html)†;
+Einiö and Overman, [CEP](https://cep.lse.ac.uk/_NEW/PUBLICATIONS/abstract.asp?index=7354)†;
+Hooker and Knetter, [Economic Inquiry 39(4), 2001](https://ideas.repec.org/a/oup/ecinqu/v39y2001i4p583-98.html)†;
+GAO, [GAO-05-138](https://www.gao.gov/assets/a245059.html)†.
+† read by us in the source's own text or file.
+
+**Run** (from `data/`): `python3 -I scripts/upcycle_imports.py --fetch` once, then `python3 -I scripts/upcycle_imports.py`.
+Writes `data/output/upcycle_imports.json`.
 
 ## Data
 

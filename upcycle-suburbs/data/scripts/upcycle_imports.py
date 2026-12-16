@@ -22,6 +22,16 @@ Every figure below was read in its source (SRC); arithmetic on them is ours.
             median peer against Hampton Roads; the gap is that difference times the region's people. A gap means a
             metro this size usually keeps these jobs at home and this one doesn't (or its government does the work).
   adults    ACS 2024 1-year, table B23025: adults 16 and over who hold a civilian job or serve in the armed forces.
+  farms     USDA NASS, 2022 Census of Agriculture, county rows: what the farms around the region sell. The ring is 28
+            counties: the region's ten farming localities (Chesapeake, Suffolk, Virginia Beach, Isle of Wight,
+            Southampton, Surry, James City, York, Gloucester, Mathews), the Eastern Shore (Accomack, Northampton) and
+            16 counties of northeastern North Carolina (Currituck, Camden, Pasquotank, Perquimans, Chowan, Gates,
+            Hertford, Bertie, Northampton, Halifax, Washington, Tyrrell, Hyde, Dare, Martin, Pitt). The census
+            withholds a county's figure where it would reveal one farm ("(D)"), so sums by commodity are lower bounds.
+            The region's other cities report no column of their own.
+  eating    USDA ERS: Virginia's food sales a person (2025, all purchasers, with taxes and tips) and the farm share of
+            the food dollar (2025: 18.9 cents at home, 7.5 cents away), as the region's spending that reaches a farm
+            anywhere. Illustrative: the farm share is for food produced in the US.
   size      the in-place model's local-serving industries (upcycle_in_place.py: retail, education, health care,
             arts, food and lodging, other services), private jobs a resident, by metro size.
 
@@ -49,6 +59,10 @@ SRC = {
     "cbp_2022_us": "https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22us.zip",
     "cbsa_pop": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/metro/totals/cbsa-est2023-alldata.csv",
     "us_pop": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/state/totals/NST-EST2024-ALLDATA.csv",
+    "nass_census_2022": "https://www.nass.usda.gov/sites/default/files/datasets/qs.census2022.txt.gz",
+    "ers_state_food_sales": "https://www.ers.usda.gov/media/5208/state-food-sales-per-capita-with-taxes-and-tips-for-all-"
+                            "purchasers.csv",
+    "ers_food_dollar": "https://www.ers.usda.gov/data-products/food-dollar/summary-findings",
     "acs_2024_b23025": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/"
                        "acsdt1y2024-b23025.dat",
 }
@@ -66,6 +80,39 @@ SECTOR = {"31": "making things", "32": "making things", "33": "making things", "
           "54": "professional services", "55": "headquarters", "56": "office support", "61": "education",
           "62": "health and care", "71": "arts", "72": "food and lodging", "81": "other services", "44": "retail",
           "45": "retail", "23": "building", "22": "utilities", "21": "mining", "11": "farming support"}
+RING = [("VA", "550", "Chesapeake", "region"), ("VA", "800", "Suffolk", "region"), ("VA", "810", "Virginia Beach", "region"),
+        ("VA", "093", "Isle of Wight", "region"), ("VA", "175", "Southampton", "region"), ("VA", "181", "Surry", "region"),
+        ("VA", "095", "James City", "region"), ("VA", "199", "York", "region"), ("VA", "073", "Gloucester", "region"),
+        ("VA", "115", "Mathews", "region"), ("VA", "001", "Accomack", "Eastern Shore"),
+        ("VA", "131", "Northampton, VA", "Eastern Shore"), ("NC", "053", "Currituck", "NE North Carolina"),
+        ("NC", "029", "Camden", "NE North Carolina"), ("NC", "139", "Pasquotank", "NE North Carolina"),
+        ("NC", "143", "Perquimans", "NE North Carolina"), ("NC", "041", "Chowan", "NE North Carolina"),
+        ("NC", "073", "Gates", "NE North Carolina"), ("NC", "091", "Hertford", "NE North Carolina"),
+        ("NC", "015", "Bertie", "NE North Carolina"), ("NC", "131", "Northampton, NC", "NE North Carolina"),
+        ("NC", "083", "Halifax, NC", "NE North Carolina"), ("NC", "187", "Washington, NC", "NE North Carolina"),
+        ("NC", "177", "Tyrrell", "NE North Carolina"), ("NC", "095", "Hyde", "NE North Carolina"),
+        ("NC", "055", "Dare", "NE North Carolina"), ("NC", "117", "Martin", "NE North Carolina"),
+        ("NC", "147", "Pitt", "NE North Carolina")]
+CENSUS_ITEMS = {
+    "farms": "FARM OPERATIONS - NUMBER OF OPERATIONS", "acres": "FARM OPERATIONS - ACRES OPERATED",
+    "cropland": "AG LAND, CROPLAND - ACRES", "sales": "COMMODITY TOTALS - SALES, MEASURED IN $",
+    "grains and oilseeds": "GRAIN - SALES, MEASURED IN $",
+    "vegetables": "VEGETABLE TOTALS, INCL SEEDS & TRANSPLANTS, IN THE OPEN - SALES, MEASURED IN $",
+    "fruit and nuts": "FRUIT & TREE NUT TOTALS - SALES, MEASURED IN $",
+    "nursery": "HORTICULTURE TOTALS, (EXCL CUT TREES & VEGETABLE SEEDS & TRANSPLANTS) - SALES, MEASURED IN $",
+    "cotton": "COTTON, LINT & SEED - SALES, MEASURED IN $", "tobacco": "TOBACCO - SALES, MEASURED IN $",
+    "other field crops and hay (peanuts)": "FIELD CROPS, OTHER, INCL HAY - SALES, MEASURED IN $",
+    "hogs": "HOGS - SALES, MEASURED IN $", "poultry and eggs": "POULTRY TOTALS, INCL EGGS - SALES, MEASURED IN $",
+    "cattle": "CATTLE, INCL CALVES - SALES, MEASURED IN $", "milk": "MILK - SALES, MEASURED IN $",
+    "aquaculture": "AQUACULTURE TOTALS - SALES & DISTRIBUTION, MEASURED IN $",
+    "peanut acres": "PEANUTS - ACRES HARVESTED",
+    "sold direct to people": "COMMODITY TOTALS, INCL VALUE-ADDED, RETAIL, DIRECTLY MARKETED, HUMAN CONSUMPTION - SALES, "
+                             "MEASURED IN $",
+    "sold to local shops, institutions and food hubs": "COMMODITY TOTALS, INCL VALUE-ADDED, WHOLESALE, DIRECT TO RETAILERS & "
+                             "INSTITUTIONS & FOOD HUBS, LOCAL OR REGIONALLY BRANDED PRODUCTS, HUMAN CONSUMPTION - SALES, MEASURED IN $",
+}
+FOOD_A_PERSON_VA_2025 = {"at_home": 3073.74, "away": 3653.47}     # ERS, state food sales a person, Virginia, 2025
+FARM_SHARE_2025 = {"at_home": 0.189, "away": 0.075}              # ERS food dollar, summary findings, 2025
 LOCAL = ["44----", "61----", "62----", "71----", "72----", "81----"]
 SIZES = [(0.5e6, 1.2e6), (1.2e6, 2.5e6), (2.5e6, 4.5e6), (4.5e6, 10e6), (10e6, 30e6)]
 WATCH = {
@@ -103,6 +150,67 @@ def fetch():
         open(os.path.join(RAW, name), "wb").write(zz.read(next(n for n in zz.namelist() if n.endswith(".txt"))))
     open(os.path.join(RAW, "cbsa_pop.csv"), "wb").write(get(SRC["cbsa_pop"]))
     open(os.path.join(RAW, "b23025.dat"), "wb").write(get(SRC["acs_2024_b23025"]))
+    import gzip
+    with urllib.request.urlopen(urllib.request.Request(SRC["nass_census_2022"], headers=ua), timeout=1800) as resp:
+        census_filter(io.TextIOWrapper(gzip.GzipFile(fileobj=resp), encoding="utf-8"),
+                      os.path.join(RAW, "census2022_ring.tsv"))
+
+
+def census_filter(lines, out_path):
+    """Keep the 2022 county totals for the ring and the items above (the bulk file is tab-separated)."""
+    want = {(st_, c) for st_, c, _, _ in RING}
+    inv = {v: k for k, v in CENSUS_ITEMS.items()}
+    rd = csv.reader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)
+    head = next(rd)
+    ix = {k: i for i, k in enumerate(head)}
+    with open(out_path, "w", newline="") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(["state", "county", "item", "value"])
+        for r in rd:
+            if r[ix["SHORT_DESC"]] in inv and r[ix["DOMAIN_DESC"]] == "TOTAL" and r[ix["YEAR"]] == "2022" \
+                    and r[ix["AGG_LEVEL_DESC"]] == "COUNTY" and (r[ix["STATE_ALPHA"]], r[ix["COUNTY_ANSI"]]) in want:
+                w.writerow([r[ix["STATE_ALPHA"]], r[ix["COUNTY_ANSI"]], inv[r[ix["SHORT_DESC"]]], r[ix["VALUE"]].strip()])
+
+
+def farms(people):
+    V = collections.defaultdict(dict)
+    for r in csv.DictReader(open(os.path.join(RAW, "census2022_ring.tsv")), delimiter="\t"):
+        V[(r["state"], r["county"])][r["item"]] = r["value"]
+
+    def num(x):
+        x = (x or "").replace(",", "")
+        return float(x) if x.replace(".", "").isdigit() else None
+
+    counties, tot = [], collections.Counter()
+    withheld = collections.Counter()
+    for st_, c, name, part in RING:
+        d = V[(st_, c)]
+        row = {"county": name, "part": part}
+        for k in CENSUS_ITEMS:
+            v = num(d.get(k))
+            row[k] = v
+            if v is not None:
+                tot[k] += v
+            elif d.get(k, "").strip() == "(D)":
+                withheld[k] += 1
+        counties.append(row)
+    parts = {}
+    for part in ("region", "Eastern Shore", "NE North Carolina"):
+        sel = [r for r in counties if r["part"] == part]
+        parts[part] = {"counties": len(sel), "sales": sum(r["sales"] or 0 for r in sel), "acres": sum(r["acres"] or 0 for r in sel)}
+    sales = tot["sales"]
+    by = {k: {"sales": tot[k], "share_of_sales": tot[k] / sales, "counties_withheld": withheld[k]}
+          for k in CENSUS_ITEMS if k not in ("farms", "acres", "cropland", "sales", "peanut acres")}
+    eat_a_person = sum(FOOD_A_PERSON_VA_2025.values())
+    to_farms_a_person = sum(FOOD_A_PERSON_VA_2025[k] * FARM_SHARE_2025[k] for k in FARM_SHARE_2025)
+    return {"ring": {"farms": tot["farms"], "acres": tot["acres"], "cropland": tot["cropland"], "sales": sales,
+                     "peanut_acres": tot["peanut acres"], "sales_withheld_counties": withheld["sales"],
+                     "food_for_people_nearby_lower_bound": tot["vegetables"] + tot["fruit and nuts"],
+                     "by_commodity": by, "parts": parts},
+            "eating": {"people": people, "food_a_person": eat_a_person, "food": eat_a_person * people,
+                       "to_farms_a_person": to_farms_a_person, "to_farms": to_farms_a_person * people,
+                       "ring_sales_over_what_eaters_pay_farms": sales / (to_farms_a_person * people)},
+            "counties": counties}
 
 
 def goods(people):
@@ -206,8 +314,12 @@ def main():
     if "--fetch" in sys.argv:
         fetch()
     J = jobs()
+    if "--census-from" in sys.argv:
+        census_filter(open(sys.argv[sys.argv.index("--census-from") + 1], encoding="utf-8"),
+                      os.path.join(RAW, "census2022_ring.tsv"))
     G = goods(J["people_virginia_part"])
-    out = {"what": __doc__.split("\n")[0], "rules": __doc__, "sources": SRC, "goods": G, "jobs": J}
+    Fm = farms(J["people"])
+    out = {"what": __doc__.split("\n")[0], "rules": __doc__, "sources": SRC, "goods": G, "jobs": J, "farms": Fm}
     json.dump(out, open(os.path.join(DATA, "output", "upcycle_imports.json"), "w"), indent=1)
     t = G["totals"]
     print(f"goods {YEAR} ($M): in {t['in']:,.0f} (abroad {t['in_from_abroad']:,.0f}), within {t['within']:,.0f}, "
@@ -230,6 +342,14 @@ def main():
     print("above peers:", "; ".join(f"{r['naics']} {-r['short_of_peers']:,.0f}" for r in J["industries"][::-1][:8]))
     for k, v in sorted(J["sectors"].items(), key=lambda kv: -kv[1]["short"]):
         print(f"  {k:24s} short {v['short']:8,.0f}  above {v['above']:8,.0f}")
+    R, Ea = Fm["ring"], Fm["eating"]
+    print(f"ring: {R['farms']:,.0f} farms, {R['acres']:,.0f} acres, sales ${R['sales']/1e6:,.1f}M "
+          f"(withheld counties {R['sales_withheld_counties']}); vegetables+fruit >= ${R['food_for_people_nearby_lower_bound']/1e6:,.1f}M")
+    for k, v in sorted(R["by_commodity"].items(), key=lambda kv: -kv[1]["sales"]):
+        print(f"  {k:48s} ${v['sales']/1e6:7.1f}M {v['share_of_sales']:6.1%} (withheld {v['counties_withheld']})")
+    print("  parts:", {k: (round(v['sales']/1e6, 1), round(v['acres'])) for k, v in R["parts"].items()})
+    print(f"eating: ${Ea['food_a_person']:,.0f}/person, region ${Ea['food']/1e9:.2f}B; to farms ${Ea['to_farms_a_person']:,.0f}/person"
+          f" = ${Ea['to_farms']/1e9:.2f}B; ring sales / that = {Ea['ring_sales_over_what_eaters_pay_farms']:.1f}x")
     for g, rs in J["watch"].items():
         print(f"  {g}: " + "; ".join(f"{r['naics']} {r['short_of_peers']:+,.0f}" for r in rs))
 
