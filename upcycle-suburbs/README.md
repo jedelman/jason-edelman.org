@@ -487,7 +487,8 @@ an impact, and how it compares to other metros". `data/scripts/analyze_segregati
 - **Borrowed, history (Wikipedia, paragraphs without inline citations):** Chesapeake (Norfolk County with South
   Norfolk) and Virginia Beach (with Princess Anne County) were both formed in 1963; the Princess Anne merger "became
   seen as a way to prevent the independent City of Norfolk from annexing more"; "In Virginia, cities are immune from
-  annexation by each other." Not checked: any later moratorium on annexation.
+  annexation by each other." Checked later (12-16): cities may not file annexation against counties from 1987 until
+  July 1, 2032 (Code §15.2-3201); see "Upcycled in place: who builds it, what the newcomers work at, who governs it".
 - Limits: indices depend on tract size and where a metro's edge falls; 2019–23 segregation against 2017 travel;
   a cross-section of 51; Trounstine's own measures (city-level, over a century) are hers and aren't reproduced here.
 
@@ -7060,6 +7061,241 @@ EIA, [Virginia state electricity profile](https://www.eia.gov/electricity/state/
 
 **Run** (from `data/`, after `upcycle_in_place.py prep`): `python3 -I scripts/upcycle_utilities.py`. Writes
 `data/output/upcycle_utilities.json`; Norfolk's roofs on the squares are cached in `data/raw/inplace/roof_norfolk.npy`.
+
+## Upcycled in place: who builds it, what the newcomers work at, who governs it (2026-12-16, no page yet, `data/scripts/upcycle_builders.py`)
+
+Jason: "if we bring in 6-14 million new people in we're remaking the region from a constitutional perspective. I'm
+okay with that but who governs that growth... there aren't enough workers here. So part of the new population is
+people that are moving here to build the new city and then stay. But there need to be jobs for them. I feel like the
+urbanization of East Asia in the late 20th century is most comparable but there might be a better model, and we'd have
+to account for the end of the Cold War and Bretton Woods".
+
+The levels are the ones above. A quote marked † was read by us in the source's own text or file; arithmetic on the
+figures is ours.
+
+**Who builds it.** Homes are people divided by household size, using the same forms as the utilities section above.
+Labour per home is NAHB's: 0.75 construction worker-years for a rental apartment and 1.71 for a single-family home.
+Cottages and attached homes get the range between the two, because a cottage is far smaller than NAHB's average house.
+NAHB leaves out self-employed subcontractors, so these are floors. The region's construction workforce is BLS's
+mining, logging and construction series for the metro: 42,600 in 2025. BLS publishes no construction-only series here,
+and OEWS counts 41,190 in construction and extraction jobs. In 2025 the metro permitted 3,953 homes. Its busiest year
+in the Census Bureau's files was 1986, with 23,006 (on the old metro boundary); 2005 had 11,360.
+
+| Level | People added | Homes | Construction worker-years | Years of today's whole workforce | Over 30 years: homes a year | Builders a year |
+|---|---|---|---|---|---|---|
+| Centres | 0.72M | 0.38M | 0.29M | 7 | 12,700 (0.6× the 1986 peak) | 9,500 |
+| Accessory homes | 1.05M | 0.45M | 0.34–0.77M | 8–18 | 15,000 (0.7×) | 11,300–25,700 |
+| Enough | 1.88M | 0.80M | 0.60–1.38M | 14–32 | 26,800 (1.2×) | 20,100–45,800 |
+| Cottage courts | 5.49M | 2.36M | 1.77–4.03M | 41–95 | 78,500 (3.4×) | 58,900–134,300 |
+| Four floors | 12.88M | 6.82M | 5.11M | 120 | 227,200 (9.9×) | 170,400 |
+
+The levels through Enough can be built by the region at a pace it has already reached once, with its builders roughly
+doubled. Cottage courts need one and a half to three times today's whole construction workforce on homes alone, for
+thirty years. That count leaves out plants, pipes, wind farms, parks and streets. So Jason's builders who stay are a
+requirement, not a choice. If every builder stays, their own households fill 2.5–5.7% of the homes built over the
+thirty years. Nationally, 26.3% of the construction labour force is foreign-born, and Virginia is one of the states
+where more than a quarter of construction workers are (NAHB, 2024 ACS)†.
+
+**What the newcomers work at.** Today the frame has 0.458 jobs per resident (LODES): 255,149 serve the people nearby
+(shops, schools, clinics) and 253,284 sell outside the region. The bases, the shipyards, the port and most offices
+are in that second group, the export base. The model already adds local-serving jobs at 0.23 per new resident. The
+rest has to come from new export work.
+
+| Level | Export jobs short at today's ratio | Times today's export base | Builders over 30 years cover |
+|---|---|---|---|
+| Centres | 0.16M | 0.6× | 6% |
+| Accessory homes | 0.24M | 0.9× | 5–11% |
+| Enough | 0.43M | 1.7× | 5–11% |
+| Cottage courts | 1.25M | 4.9× | 5–11% |
+| Four floors | 2.94M | 11.6× | 6% |
+
+For scale, today's export base includes shipbuilding and repair (30,200 in 2023, the most since 2000; HRPDC)† and
+54,373 federal civilian jobs (April 2026, down 11.2% from January 2025; ODU)†. The Defense Department accounts for
+about 4 of every 10 dollars of the region's economic activity (ODU 2024)†; defense spending was $28.9 billion in 2025
+(ODU 2026)†. None of these grows with the number of residents. Our reading: beyond Enough, jobs bind before water,
+power or builders do. A region of 6.6 million needs an export base five times today's, and nothing it now sells
+outside comes close. One caveat: in a much larger city, more work serves the city itself, so 0.23 local jobs per
+resident, calibrated on today's region, is likely low. We have not measured how much.
+
+**Where else growth on this scale was done.**
+
+| Where | How big, how fast | Land and money | Who built it, and did they vote |
+|---|---|---|---|
+| Seoul region, 1988–1991 | The drive built "2.14 million units ... including the 5 new cities – such as Bundang and Ilsan" (Seoul Metropolitan Government)†, about as many homes as the cottage level needs. Two-thirds were built by the private sector (Feather 2019)†. Bundang: 97,500 homes for 390,500 people, 1989–1996, US$3.17 billion (World Bank and LH 2024)† | Public bodies bought farmland at appraised value and sold serviced land to developers above the purchase price; the new towns "were mostly self-financed by issuing bonds and in most cases made a profit which was invested into loss-making projects like public housing" (World Bank and LH)† | Citizens moving within the country. The first new towns left "questions ... concerning the availability of job opportunities within these cities" (World Bank and LH)† |
+| West Germany, 1950s | Twelve million expellees and refugees; about 5.5 million dwellings short. Under the 1950 housing act the federal government financed 3.3 million dwellings in a decade, and private investors built 2.7 million more (bpb)† | The Lastenausgleich: a levy of 50% of taxable assets as of 21 June 1948, paid quarterly until 1979 (Federal Constitutional Court, 1968)†; more than DM 130 billion paid out by 1986 (Federal Government Bulletin, 1987)† | Expellees were citizens under the Basic Law (Art. 116)†. The guest workers recruited from 1955 were not: about 14 million came by 1973 and a little more than 11 million went home; they were housed "often in cramped collective quarters", and the country began to call itself a country of immigration only in 2001 (bpb)† |
+| Singapore, 1960–1985 | HDB's share of residents rose from 9% (1960) to 67% (1980), and has stayed above 80% since 1985 (National Library Board)† | Public land rose from 44% to over 85% of the island, 1960–2007, with compensation below market (Centre for Liveable Cities)†; CPF savings could buy homes from 1 September 1968 (CPF Board)† | In 1972 more than half of the jobs inside HDB estates were industrial (National Library Board)†. We found nothing on who the builders were |
+| Hong Kong | | Land is state property, leased (Basic Law Art. 7)†; land premium was 20.6% of government revenue (LegCo Research Office, 2022)† and goes to the Capital Works Reserve Fund (Liu 2014)† | |
+| Shenzhen, 1979–2020 | 17.56 million residents in 2020, 12.44 million of them "floating" (Shenzhen census bulletins, read through a summarizing fetch tool) | Its first land auction sold the 50-year use of a residential lot for 5.25 million yuan; a 1988 constitutional amendment let land-use rights be transferred (Shenzhen government, read through the same tool) | Without a local hukou, migrants "are unable to access even the most basic public services where they work. They have effectively been disenfranchised"; about half the people of the four largest cities were migrants in 2020 (KNOMAD/World Bank, 2021)† |
+| Israel, 1989–1995 | 610,100 immigrants from the former Soviet Union, 13.6% added to the population (Friedberg)†. Housing starts went from 19,850 (1989) to 42,890 (1990); building time fell from over 24 months to about 12 (GAO 1992)† | The government committed to buy up to 100% of unsold homes in the periphery and discounted land by up to 100% (GAO)† | Citizens on arrival (Nationality Law)†. Unemployment among recent arrivals was "between 40 and 70 percent" (GAO)†, and arrivals "often experience occupational downgrading" (Friedberg)† |
+| Hampton Roads, 1940–1944 | Civilian population 310,324 (April 1940) to 489,795 (November 1943); 158,984 people had moved in since 1940. Civilian non-farm jobs went from 91,500 to 195,000 (BLS Bulletin 826)† | Federal money: the federal and Norfolk housing authorities "supplied 3,462 dwellings for families and single workers", and "Many of the housing solutions... were designed for removal after the war period" (Library of Virginia blog) | War workers; we found nothing on whether they voted here |
+
+**Bretton Woods and the Cold War.** Until 1971 currencies were pegged to the dollar and the dollar to gold at $35 an
+ounce (Federal Reserve History)†; in early 1973 the pegs were dropped and currencies floated (IMF)†. Studwell names the
+East Asian recipe in his own words: "one: household farming (backed by credit, marketing and agronomic extension
+support); two: export-oriented manufacturing (in which infant industry subsidy is conditioned on export performance);
+and three: closely controlled finance"†. It rested on land reform
+("dispossession of landlords") and "capital controls that gave governments discretion over both domestic capital and
+footloose international capital" (Studwell, UNCTAD 2013)†. In Korea, banks were mostly government-owned, policy loans
+went out below market rates, and "Real interest rates were negative in the early 1960s and throughout the mid to
+late-1970s" (World Bank 1993)†. US procurement for the Vietnam War peaked at "nearly 3% of South Korean GDP"
+(Barteska et al., CEP 2026)†.
+
+Hampton Roads had its own Cold War demand, and lost a share of it. Between 1989 and 1998 the region lost more than 24%
+of its full-time military personnel and 21% of the civilians working for Defense (ODU 2005)†. Defense's share of the
+economy fell from 42% in 1990 to about 29% in 2000 (ODU 2000)†. ODU ties a fall in income per person, from 105.5% of
+the national figure in 1985 to 98.4% in 1999, to "the end of the Cold War" (ODU 2001)†.
+
+Our reading: East Asia matches the scale, but its jobs engine doesn't carry over. That engine was export
+manufacturing behind capital controls, credit at negative real rates, land reform, and an American war buyer, all
+settings of a pegged-currency world that ended in 1973. Hampton Roads' version of that buyer is the defense budget,
+which doesn't grow with residents and lost a quarter of its uniformed people in the 1990s. What does carry over is the land-and-money
+toolkit. Korea's public developer, Singapore's public land and Hong Kong's land premium all paid for the works out of
+the rise in land value. None of them needed capital controls to do it, and the regional land utility above is the same
+toolkit. The closest whole match is West Germany in the 1950s. Newcomers on the scale of the cottage level arrived as
+citizens with the vote, and a federal housing law and a levy on existing wealth housed them. In the same years the
+guest workers built beside them with no vote, and most were sent home: the model to avoid. Israel in the 1990s is the
+same story after Bretton Woods and after the Cold War, in a democracy with open capital. It is also the warning on
+jobs: skilled newcomers out of work, or working below their trade, for years first.
+
+**Who governs it.** What Virginia law allows today:
+
+- **A regional government.** It is created by the General Assembly, "within defined boundaries, as determined by the
+  General Assembly" (Constitution of Virginia, Art. VII §1)†. Every such law must "require the approval of the
+  organization of the regional government by a majority vote of the qualified voters voting thereon in each county
+  and city which is to participate" (§2)†. The Assembly may transfer to it "any services, functions, and related
+  facilities" of the localities inside it (§3)†. Its debt needs the Assembly's authority by general law and, in
+  general, its own voters' approval (§10(b))†. Our reading: the vote is taken in each place that is to join, so a
+  city can keep itself out but cannot keep the others out.
+- **Consolidation.** Adjoining cities may merge with "a majority of the voters of each locality proposing to
+  consolidate" (Code §§15.2-3501, -3507)†. "the last successful consolidation occurred in 1974 when the City of Suffolk
+  consolidated with Nansemond County", and "Nine subsequent consolidation efforts have failed at the voter referendum stage" (Commission on Local Government
+  2018)†.
+- **Annexation.** Cities may not file annexation against counties until July 1, 2032 (Code §15.2-3201)†. The region's
+  cities were drawn this way on purpose: the Commission names "the concentration of adjacent cities in the Hampton
+  Roads region that were created to prevent Norfolk and Portsmouth from future annexation"†. Chesapeake's own history
+  says Norfolk County and South Norfolk "fell victim to annexation suits" in the 1950s, losing "nearly 50,000
+  residents and 30 square miles" before they merged in 1962–63†. Not verified at a primary source: that one Virginia
+  city cannot annex another. The Code frames annexation as taking county territory, and only a secondary source states
+  the bar outright.
+
+Bodies that already govern a piece of the region:
+
+| Body | Who sits | Money | How it decides |
+|---|---|---|---|
+| HRTAC (roads; the Regional Transit Fund) | 23 members: the chief elected officer of each of the 10 cities, an official from each of 4 counties, 5 legislators, 4 non-voting (Code §33.2-2602)† | A regional 0.7% sales tax and a fuel tax (§§58.1-603.1, 58.1-2295)†; $343.2 million collected in FY2025, $1.5 billion in cash, an $11.94 billion long-range plan (HRTAC FY2025 report)†; may issue bonds (§33.2-2606)† | Two-thirds of members voting, and two-thirds of the localities' officials voting, whose localities hold at least two-thirds of the population (§33.2-2604)† |
+| HRSD (sewer) | Eight commissioners appointed by the Governor; "no taxing authority" (HRSD FY2027 CIP)† | Rates and bonds; $1.95 billion of debt at June 2025 (ACFR)† | Created by referendum in 1940, after a 1938 vote fell short (HRSD)† |
+| HRT (buses, the Tide) | One elected official and one citizen from each city it serves, plus state members (HRT)† | | |
+| HRPDC (planning) | One vote per member; a majority of member localities decides (bylaws, 2022)† | | A voluntary association (HRPDC)†; its plan binds the commission, and we found no clause binding its members (Code §15.2-4210)† |
+
+Two clauses bear directly on this plan:
+
+- **HRTAC's population test.** On Census Bureau estimates for 2025 (the statute uses the census and the University of
+  Virginia's estimates), Virginia Beach holds 26.5% of HRTAC's population. That is not enough to block on its own,
+  since blocking needs more than a third. Virginia Beach with any one of Chesapeake (together 41.4%), Norfolk (40.0%),
+  Newport News (37.2%) or Hampton (34.5%) is enough. A project outside a locality can't fail only because that
+  locality's single no tipped the population test (§33.2-2604)†. The population is reset at each census and five
+  years after. Our reading: as newcomers arrive, the weight of the cities they settle in rises with them, with no new
+  law needed.
+- **Light rail.** "Funds from the Regional Transit Fund shall not be used to support the expansion of light rail
+  beyond the boundaries of a locality where light rail is operated on January 1, 2020" (Code §33.2-2600.1)†. That
+  locality is Norfolk. Paying for the rapid lines' rail outside Norfolk from that fund would need the General Assembly
+  to change the clause. In 2016 Virginia Beach voted 110,657 to 83,185 against spending local money to extend the line
+  (Virginia Department of Elections)†.
+
+Elsewhere:
+
+- **Portland Metro** was created by voters in 1978. It is elected (a president at large and six councilors by
+  district), holds "jurisdiction over matters of metropolitan concern", and manages the region's growth boundary,
+  which state law requires to hold "a 20-year supply of land" (Metro Charter; Metro)†.
+- **The Twin Cities' Metropolitan Council** (1967) is appointed by the governor. It "may require a local governmental
+  unit to modify any comprehensive plan" that departs from the regional system plans (Minn. Stat. §473.175)†. Under
+  Minnesota's Fiscal Disparities program, in place since 1971, each place puts 40% of the growth in its commercial and
+  industrial tax base into a shared pool. In 2025, 36.1% of all local commercial-industrial property taxes were paid
+  through it (Minnesota House Research)†.
+- **The Tennessee Valley Authority** (1933) is a federal corporation with its own bonds, "not ... guaranteed by the
+  United States" (16 U.S.C. §831n-4)†. It built Norris, Tennessee, for its dam workers, "the first town in this
+  country to use the greenbelt concept completely", and sold the town at auction in 1948 for $2,107,500 (National
+  Register nomination)†.
+- **The Port Authority of New York and New Jersey** (1921 compact) "has no power to levy taxes or assessments". It
+  borrows on its own credit and charges for its facilities (Official Statement, 2026)†.
+
+Our reading on governing growth this large: every model above settled one question first, whether newcomers vote
+where they build. West Germany's expellees and Israel's arrivals did; guest workers and Shenzhen's floating
+population did not, and both still show it. In Virginia, a new regional body could be created only by a vote of the
+people already there, in each place that joins. After that, a population-weighted rule like HRTAC's hands power to
+the newcomers as they come. The fund this project describes already works like HRSD and the Port Authority, with
+charges, its own credit and no taxes. Minnesota's base-sharing is the tested way to keep a city that gains the
+growth from keeping all of its tax base.
+
+**Limits.** Homes only: the builders the plants, pipes, wind farms and streets need are not counted. NAHB's labour
+figures are national, from 2019 prices, and leave out the self-employed. The export gap holds today's ratio of jobs to
+residents fixed. It ignores how a much larger region would change both that ratio and the local share. We found no
+vote counts for the 1952, 1962–63 and 1973 consolidations except Newport News and Warwick's (4,398–873 and
+3,938–3,253; City of Newport News)†.
+
+Sources: NAHB, [National Impact of Home Building, April 2020](https://www.nahb.org/-/media/NAHB/news-and-economics/docs/housing-economics-plus/special-studies/2020/special-study-national-impact-of-homebuilding-and-remodeling-april-2020.pdf)†
+and [Eye on Housing, April 6, 2026](https://eyeonhousing.org/2026/04/which-states-and-construction-trades-depend-the-most-on-immigrant-workers/)†;
+BLS, [CES SMU51472601500000001](https://data.bls.gov/timeseries/SMU51472601500000001)† and
+[OEWS, Virginia Beach, May 2025](https://www.bls.gov/regions/mid-atlantic/news-release/occupationalemploymentandwages_virginiabeach.htm)†;
+Census Bureau Building Permits Survey, [CBSA 2025](https://www2.census.gov/econ/bps/CBSA%20(beginning%20Jan%202024)/cbsa2025a.txt)†,
+[2005](https://www2.census.gov/econ/bps/Metro%20(ending%202023)/ma2005a.txt)† and [1986](https://www2.census.gov/econ/bps/Metro%20(ending%202023)/ma1986a.txt)†;
+HRPDC, [Defense Benchmarks 2024](https://www.hrpdcva.gov/DocumentCenter/View/13812/03-Defense-BM-2024-PDF)†;
+ODU, State of the Region [2000](https://ceapodu.com/wp-content/uploads/2026/06/SOR_00.pdf)†,
+[2001](https://ceapodu.com/wp-content/uploads/2026/06/SOR01.pdf)†, [2005](https://ceapodu.com/wp-content/uploads/2026/06/SOR2005.pdf)†,
+[2024](https://ceapodu.com/wp-content/uploads/2026/06/152902_ODU-SoR-WEB.pdf)† and [2026](https://ceapodu.com/wp-content/uploads/2026/10/166257_ODU_SoR_WEB.pdf)†;
+Seoul Metropolitan Government, [Seoul Housing Policy](https://seoulsolution.kr/fr/node/6045)†;
+Feather, [IJHMA 2019](https://ideas.repec.org/a/eme/ijhmap/ijhma-01-2019-0004.html)†;
+World Bank and LH, [A Story of Urban Development in Korea, 2024](https://documents1.worldbank.org/curated/en/099061824045029920/text/P176974-1e0a8f5e-221f-46b9-a72e-773502f30b22.txt)†;
+bpb, [Wohnungspolitik seit 1945](https://www.bpb.de/shop/zeitschriften/apuz/183442/wohnungspolitik-seit-1945/)† and
+[Erstes Anwerbeabkommen vor 65 Jahren](https://www.bpb.de/kurz-knapp/hintergrund-aktuell/324552/erstes-anwerbeabkommen-vor-65-jahren/)†;
+Federal Constitutional Court, [1 BvR 610/60](https://www.haufe.de/id/entscheidung/bverfg-beschluss-vom-21051968-1-bvr-61060-HI1074977.html)†;
+Federal Government, [Bulletin, 1 September 1987](https://www.bundesregierung.de/breg-de/service/bulletin/35-jahre-lastenausgleichsgesetz-806834)†;
+[Basic Law Art. 116](https://www.gesetze-im-internet.de/gg/art_116.html)†;
+National Library Board, [Our Home Sweet Home](https://biblioasia.nlb.gov.sg/vol-14/issue-2/jul-sep-2018/our-home-sweet-home/)†;
+Centre for Liveable Cities, [Land Acquisition and Resettlement](https://smartnet.niua.org/sites/default/files/resources/USS_Land_Acquisition_and_Resettlement.pdf)†;
+CPF Board, [CPF70, Chapter 3](https://www.cpf.gov.sg/content/dam/web/member/infohub/cpf70/Chapter%203-%20A%20Stake%20in%20Singapore.pdf)†;
+[Hong Kong Basic Law](https://www.basiclaw.gov.hk/en/basiclaw/chapter1.html)†; LegCo Research Office,
+[ISSF03/2022](https://legco.gov.hk/research-publications/english/2022issf03-major-sources-of-government-revenue-20220526-e.pdf)†;
+Liu, [IGEF Working Paper 19](https://www.igef.cuhk.edu.hk/igef_media/working-paper/IGEF/igef%20working%20paper%20no.%2019%20english%20version.pdf)†;
+Shenzhen Statistics Bureau, census bulletins [No. 3](https://www.sz.gov.cn/cn/xxgk/zfxxgj/tjsj/tjgb/content/post_8772097.html)
+and [No. 6](https://www.sz.gov.cn/cn/xxgk/zfxxgj/tjsj/tjgb/content/post_8772100.html);
+Chan, [KNOMAD Policy Brief 16](https://documents1.worldbank.org/curated/en/099602108162412425/pdf/IDU-d5869799-d4e1-4013-b821-7feee15cb1e7.pdf)†;
+Friedberg, [Brown WP 96-28](https://economics.brown.edu/sites/g/files/dprerj726/files/papers/96-28.pdf)†;
+GAO, [NSIAD-92-119](https://www.gao.gov/assets/nsiad-92-119.pdf)†;
+BLS, [Bulletin 826](https://fraser.stlouisfed.org/files/docs/publications/bls/bls_0826_1945.pdf)†;
+Library of Virginia, [Uncommonwealth, 6 November 2024](https://uncommonwealth.lva.virginia.gov/?p=42631);
+Federal Reserve History, [Nixon Ends Convertibility](https://www.federalreservehistory.org/essays/gold-convertibility-ends)†;
+IMF, [Money Matters](https://www.imf.org/external/np/exr/center/mm/eng/mm_rs_01.htm)†;
+Studwell, [UNCTAD, Astana 2013](https://unctad.org/system/files/non-official-document/osg_2013_Astana_Studwell_en.pdf)†;
+Kim and Leipziger, [World Bank 1993](https://documents1.worldbank.org/curated/en/441571468753249695/pdf/multi0page.pdf)†;
+Barteska, Kim, Lane and Lee, [CEP DP2210](https://cep.lse.ac.uk/_new/publications/abstract.asp?index=12524)†;
+[Constitution of Virginia, Art. VII](https://law.lis.virginia.gov/constitution/article7/)†;
+Code of Virginia [§15.2-3201](https://law.lis.virginia.gov/vacode/title15.2/chapter32/section15.2-3201/)†,
+[§15.2-3501](https://law.lis.virginia.gov/vacode/title15.2/chapter35/section15.2-3501/)†,
+[§15.2-3507](https://law.lis.virginia.gov/vacode/title15.2/chapter35/section15.2-3507/)†,
+[Title 33.2, Chapter 26](https://law.lis.virginia.gov/vacodefull/title33.2/chapter26/)† and
+[§15.2-4210](https://law.lis.virginia.gov/vacode/title15.2/chapter42/section15.2-4210/)†;
+Commission on Local Government, [Report on Annexation Alternatives, 2018](https://rga.lis.virginia.gov/Published/2018/HD11/PDF)†;
+City of Chesapeake, [History](https://www.cityofchesapeake.net/1685/History-of-Chesapeake)†;
+City of Newport News, [History of Consolidation](https://www.nnva.gov/282/History-of-Consolidation)†;
+HRTAC, [FY2025 report](https://rga.lis.virginia.gov/Published/2025/RD554/PDF)†;
+HRSD, [history](https://www.hrsd.com/history)†, [FY2027 CIP](https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/cip/FY2027/01_Introduction.pdf)†
+and [FY2025 ACFR](https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/finance/ACFR/FY2025_ACFR.pdf)†;
+HRT, [Governing board](https://gohrt.com/agency/governing-board)†; HRPDC, [What is the HRPDC](https://hrpdcva.gov/1279/What-is-the-HRPDC)†
+and [bylaws](https://www.hrpdcva.gov/DocumentCenter/View/500/HRPDC-Bylaws-PDF)†;
+Virginia Department of Elections, [2016 Virginia Beach light rail question](https://historical.elections.virginia.gov/contest/161214)†;
+Census Bureau, [county population estimates, Vintage 2025](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv)†;
+Metro, [Urban growth boundary](https://www.oregonmetro.gov/what-metro-does/land-use-and-development/2040-growth-concept/urban-growth-boundary)†
+and [1992 Charter](https://rim.oregonmetro.gov/WebDrawer/Record/158042/File/document)†;
+Minn. Stat. [§473.175](https://www.revisor.mn.gov/statutes/cite/473.175)†; Minnesota House Research,
+[The Fiscal Disparities Program](https://www.house.mn.gov/hrd/pubs/ss/ssfisdis.pdf)†;
+[16 U.S.C. §831n-4](https://www.law.cornell.edu/uscode/text/16/831n-4)†;
+National Register nomination, [Norris](https://npgallery.nps.gov/GetAsset/d5c187f2-b957-4cd2-9d54-1ae744142720)†;
+Port Authority, [Official Statement, Series 251](https://www.panynj.gov/content/dam/corporate/consolidated-bonds-&-notes-pdfs/port-authority-OS-series-251.pdf)†.
+† read by us in the source's own text or file.
+
+**Run** (from `data/`, after `upcycle_in_place.py`): `python3 -I scripts/upcycle_builders.py`. Writes
+`data/output/upcycle_builders.json`.
 
 ## Data
 
