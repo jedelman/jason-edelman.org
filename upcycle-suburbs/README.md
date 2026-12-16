@@ -6844,6 +6844,10 @@ By city, with the network and public places (share passing every need):
 **1. The ground isn't the limit.** Today's built ground, without a field built over or a tower built, holds 14.0 million
 people at four floors, 12.6 times today; cottage courts alone hold 6.6 million. Strip malls and office parks at four
 floors house 719,000 more people, two thirds of the region again, on 26 km².
+Fourteen million is more people than live in 46 of the 50 states, and more than one and a half Virginias (8,880,107);
+cottage courts' 6.6 million, two floors high, is more than live in 33 states (Census Bureau, Vintage 2025 state
+estimates, `NST-EST2025-ALLDATA.csv`, read 12-16). Jason, 12-16: "14M!? The headline could be "Room for Everyone"
+(literally we could fit the population of most US states in here)".
 
 **2. Density brings what the market brings.** The three shops within a walk go from three residents in ten to seven at the
 centres, nine at "enough" and all but a few at cottage courts. Work follows: 25,000 jobs within 45 minutes goes from 70%
