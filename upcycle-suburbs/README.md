@@ -1306,7 +1306,31 @@ possible in part because 80% of Norfolk's population only stays for 3 years."
   commuting zones at 16, 66.2% lived in either at 26, so 34 in 100 lived elsewhere. Nationwide, 68.7% live in their
   own commuting zone at 26. By zone: the Southside (Virginia Beach CZ) keeps 64.9%, the Peninsula (Newport News CZ)
   57.9%. Where they went: Washington, Richmond, New York, Raleigh, Atlanta, Charlotte. So the region loses its young
-  a little faster than the US, not at a rate unlike anywhere else; the page says "a bit more than in the US".
+  a little faster than the US, not at a rate unlike anywhere else. (Corrected 12-17, next item: 66.2% counts moves
+  between the two zones as staying and 68.7% is one zone, and neither figure allows for the military.)
+- **The military confound** (`data/scripts/young_adult_military.py`, `output/young_adults_military.json`; a transit
+  advocate asked whether military families explain the figure; Jason, 12-17: "Let's do the military confound for
+  movement"). The Migration Patterns sample is every US-born child of 1984–92, military families included; nothing
+  adjusted for them. The test: 635 commuting zones with 2,000+ children at 16 (Hampton Roads' two left out of the
+  fit; Bridgeport CT and Valdez AK dropped for county changes), stay rate against the armed share of adults 16+ (ACS
+  2019–23 B23025, summed over each zone's counties with the Bureau's crosswalk), log zone size held, weighted by
+  children, HC1.
+  - A line: −0.50 points of stay per point of armed share [−0.85, −0.15]. Twelve variants (unweighted, Census
+    divisions, all 739 zones) run −0.45 to −0.61, none crossing zero.
+  - Really a threshold: under 2% armed, 69.0% stay; 2–4%, 65.6% (−0.7 [−2.5, +1.0]); 4%+, 58.4% (−5.0 [−7.8,
+    −2.2]).
+  - Southside (Virginia Beach zone, 6.3% armed, 12th of 637): 64.9% against 63.6–65.6% predicted; without the
+    military, 68.6–68.7%, the national rate. Unweighted fits, where small rural zones dominate, leave it 2–4 points
+    short.
+  - Peninsula (Newport News zone, 4.4%): 57.9% against 60.4–63.4%; without the military 65.5%. 2.5–5.5 points
+    unexplained (63.3% if moves to the Southside count as staying).
+  - Among military regions the Southside keeps its young well: Fayetteville 60.9%, Jacksonville NC 59.3%,
+    Colorado Springs 52.9%, Killeen 52.1%; only Honolulu (67.4%) keeps more.
+  - Limits: armed share is 2019–23 and the cohort was 16 in 2000–08 (BRAC 2005 moved troops between); the armed
+    share of adults stands in for military children; military children leaving with their parents and local young
+    people enlisting are folded together; zones, not people.
+  - The page's lede now says the region loses more than the country and less than most military regions, and its
+    source note gives the zone-by-zone figures and the test.
 - **The study's reasons** (Hampton Roads Executive Roundtable, as reported by WHRO): affordability, availability of
   housing and healthcare, a lack of job opportunities and perceptions of safety. The page sets the car's $6,500 a
   year beside "affordability" as a fact, and leaves the link to the reader.
