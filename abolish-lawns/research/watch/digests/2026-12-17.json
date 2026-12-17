@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-17",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr4mZ5LH6nn5fGaACLz",
+  "summary": "Hernando County says its one-day-per-week watering mandate remains in effect after the regional water district rescinded its extreme restrictions. The New Indian Express reports that Bengaluru's water board prohibits drinking water for gardening, among other uses. The Spokane vote on year-round watering rules, seen in a news feed, could not be found on the publisher's own site.",
+  "checked": [
+    "crossref-new-papers",
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-in"
+  ],
+  "items": [
+    {
+      "title": "Hernando County: its one-day-per-week watering mandate remains in effect after SWFWMD rescinded the Modified Phase 3 restrictions",
+      "url": "https://www.hernandocounty.us/news/posts/the-modified-phase-3-extreme-watering-restrictions-have-been-rescinded/",
+      "publisher": "Hernando County",
+      "origin": "Hernando County government (its news release)",
+      "kind": "government",
+      "published": "2026-12-16",
+      "quote": "Hernando County’s one day per week watering mandate, which was in place prior to the Modified Phase 3 restrictions, remains in effect.",
+      "note": "The quote is the county's statement about its own watering rule; it is consistent with, but separate from, the district's rescission already in the ledger.",
+      "claims": [
+        "hernando-one-day-per-week-watering-remains"
+      ],
+      "verified": "2026-12-17T10:27:05.638Z"
+    },
+    {
+      "title": "Bengaluru water board (BWSSB): drinking water may not be used for gardening, among other uses",
+      "url": "https://www.newindianexpress.com/cities/bengaluru/2026/Dec/17/cauvery-water-wastage-bwssb-tightens-the-tap",
+      "publisher": "The New Indian Express",
+      "origin": "Bengaluru Water Supply and Sewerage Board (its restrictions, as reported by The New Indian Express)",
+      "kind": "news",
+      "published": "2026-12-17",
+      "quote": "The board further clarified that the use of drinking water for various activities, including gardening",
+      "note": "The quote names gardening among the uses of drinking water the board is described as clarifying; the article's other sentences (fines, the treated-water rule) are not part of this quote.",
+      "claims": [
+        "bwssb-bans-drinking-water-for-gardening-dec-2026"
+      ],
+      "verified": "2026-12-17T10:27:05.638Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://www.kxly.com/",
+      "why": "the Spokane year-round watering story was not found on the publisher's site"
+    }
+  ]
+}

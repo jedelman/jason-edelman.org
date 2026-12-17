@@ -532,6 +532,114 @@
           "verified": "2026-12-16T10:28:47.301Z"
         }
       ]
+    },
+    {
+      "id": "spanberger-joins-pjm-governors-ferc-complaint",
+      "statement": "Gov. Abigail Spanberger says Virginia joined the PJM Governors' Collaborative in a complaint asking FERC to reform PJM to prioritize affordable energy and greater protections for ratepayers.",
+      "topic": "PJM",
+      "first_seen": "2026-12-17",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/16/repub/virginia-joins-lawsuit-asking-federal-energy-regulators-to-overhaul-pjm/",
+          "publisher": "Virginia Mercury",
+          "origin": "Gov. Abigail Spanberger's announcement (as reported by Virginia Mercury)",
+          "date": "2026-12-16",
+          "seen": "2026-12-17",
+          "stance": "asserts",
+          "quote": "On Wednesday, Virginia Gov. Abigail Spanberger announced Virginia had joined the bipartisan PJM Governors’ Collaborative in filing a complaint asking asking the Federal Energy Regulatory Commission (FERC) to reform regional grid manager PJM \"to prioritize affordable energy and greater protections for ratepayers.\"",
+          "verified": "2026-12-17T10:27:05.638Z"
+        }
+      ]
+    },
+    {
+      "id": "pjm-welcomes-ferc-resolution-of-governance-dispute",
+      "statement": "PJM says it welcomes FERC resolving the states' governance complaint so PJM can keep focusing on a supply/demand imbalance it attributes to data center growth.",
+      "topic": "PJM",
+      "first_seen": "2026-12-17",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/16/repub/virginia-joins-lawsuit-asking-federal-energy-regulators-to-overhaul-pjm/",
+          "publisher": "Virginia Mercury",
+          "origin": "PJM Interconnection (statement by spokesman Jeffrey Shields, as reported by Virginia Mercury)",
+          "date": "2026-12-16",
+          "seen": "2026-12-17",
+          "stance": "asserts",
+          "quote": "We appreciate both the states and stakeholders for partaking in the mediation process and welcome the opportunity for FERC to bring this matter to resolution so that the organization can continue its focus on the supply/demand imbalance driven by data center growth,",
+          "verified": "2026-12-17T10:27:05.638Z"
+        }
+      ]
+    },
+    {
+      "id": "epsa-says-pjm-governance-debate-adds-no-megawatt",
+      "statement": "The Electric Power Supply Association says further debate over PJM governance does not add a megawatt to the grid and distracts from more pressing priorities.",
+      "topic": "PJM",
+      "first_seen": "2026-12-17",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/16/repub/virginia-joins-lawsuit-asking-federal-energy-regulators-to-overhaul-pjm/",
+          "publisher": "Virginia Mercury",
+          "origin": "Electric Power Supply Association (Todd Snitchler, as reported by Virginia Mercury)",
+          "date": "2026-12-16",
+          "seen": "2026-12-17",
+          "stance": "asserts",
+          "quote": "Further debate over governance “does not add a single megawatt to the grid,” Todd Snitchler, president and CEO of the Electric Power Supply Association, adding that the suit would be a distraction from more pressing priorities.",
+          "verified": "2026-12-17T10:27:05.638Z"
+        }
+      ]
+    },
+    {
+      "id": "henry-county-three-projects-no-ndas",
+      "statement": "Henry County Administrator Dale Wagoner says the county's three recent economic development projects were completed without nondisclosure agreements.",
+      "topic": "NDAs",
+      "first_seen": "2026-12-17",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/17/at-least-one-locality-in-southwest-and-southside-virginia-doesnt-make-its-elected-officials-sign-nondisclosure-agreements/",
+          "publisher": "Cardinal News",
+          "origin": "Henry County Administrator Dale Wagoner (as reported by Cardinal News)",
+          "date": "2026-12-17",
+          "seen": "2026-12-17",
+          "stance": "asserts",
+          "quote": "The three projects were all completed without nondisclosure agreements, said County Administrator Dale Wagoner.",
+          "verified": "2026-12-17T10:27:05.638Z"
+        }
+      ]
+    },
+    {
+      "id": "vcog-says-nda-on-elected-official-unusual",
+      "statement": "The Virginia Coalition for Open Government's executive director says it is unusual for an elected official to be told they cannot talk about something with a great impact on voters.",
+      "topic": "NDAs",
+      "first_seen": "2026-12-17",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/17/at-least-one-locality-in-southwest-and-southside-virginia-doesnt-make-its-elected-officials-sign-nondisclosure-agreements/",
+          "publisher": "Cardinal News",
+          "origin": "Megan Rhyne, Virginia Coalition for Open Government (as reported by Cardinal News)",
+          "date": "2026-12-17",
+          "seen": "2026-12-17",
+          "stance": "asserts",
+          "quote": "“What is unusual is when you have an elected official being told, ‘You cannot talk about something that will have a great impact on the people who voted for you.’”",
+          "verified": "2026-12-17T10:27:05.638Z"
+        }
+      ]
+    },
+    {
+      "id": "wythe-supervisors-vote-5-2-drop-zoning",
+      "statement": "Cardinal News reports the Wythe County Board of Supervisors voted 5-2 on Dec. 8 to drop an effort to adopt zoning.",
+      "topic": "zoning",
+      "first_seen": "2026-12-17",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/17/wythe-county-supervisors-nix-zoning-effort-after-some-residents-express-concerns-over-property-rights/",
+          "publisher": "Cardinal News",
+          "origin": "Wythe County Board of Supervisors (its Dec. 8 vote, as reported by Cardinal News)",
+          "date": "2026-12-17",
+          "seen": "2026-12-17",
+          "stance": "asserts",
+          "quote": "The board of supervisors voted 5-2 to drop zoning during a Dec. 8 meeting, with supervisors Jesse Burnett and Sarah Crockett voting to adopt zoning and the rest voting against.",
+          "verified": "2026-12-17T10:27:05.638Z"
+        }
+      ]
     }
   ]
 }
