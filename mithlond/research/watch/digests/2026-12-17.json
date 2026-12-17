@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-17",
+  "project": "mithlond",
+  "run": "https://claude.ai/code/session_01Sqvwr4mZ5LH6nn5fGaACLz",
+  "summary": "Gov. Abigail Spanberger says Virginia joined a complaint asking FERC to reform PJM, while PJM's spokesman says it welcomes FERC resolving the dispute and the Electric Power Supply Association says the governance debate adds no megawatt to the grid (all as reported by Virginia Mercury). Cardinal News reports Henry County's administrator saying three recent projects had no NDAs, the Virginia Coalition for Open Government's director calling it unusual for elected officials to be told not to speak, and Wythe County's supervisors voting 5-2 to drop zoning. Those three stories come from Southwest and Southside Virginia, not Hampton Roads. Nothing new in scope turned up for Hampton Roads itself.",
+  "checked": [
+    "virginia-mercury",
+    "cardinal-news",
+    "whro-local-government",
+    "datacenterdynamics",
+    "norfolk-permits"
+  ],
+  "items": [
+    {
+      "title": "Gov. Spanberger: Virginia joined the PJM Governors' Collaborative complaint asking FERC to reform PJM",
+      "url": "https://virginiamercury.com/2026/12/16/repub/virginia-joins-lawsuit-asking-federal-energy-regulators-to-overhaul-pjm/",
+      "publisher": "Virginia Mercury",
+      "origin": "Gov. Abigail Spanberger's announcement (as reported by Virginia Mercury)",
+      "kind": "news",
+      "published": "2026-12-16",
+      "quote": "On Wednesday, Virginia Gov. Abigail Spanberger announced Virginia had joined the bipartisan PJM Governors’ Collaborative in filing a complaint asking asking the Federal Energy Regulatory Commission (FERC) to reform regional grid manager PJM \"to prioritize affordable energy and greater protections for ratepayers.\"",
+      "note": "The quote reports the governor's announcement of Virginia joining the complaint; it does not say what FERC will do or that data centers are the cause.",
+      "claims": [
+        "spanberger-joins-pjm-governors-ferc-complaint"
+      ],
+      "verified": "2026-12-17T10:27:05.638Z"
+    },
+    {
+      "title": "PJM spokesman: PJM welcomes FERC resolving the governance dispute so it can focus on the data-center-driven supply/demand imbalance",
+      "url": "https://virginiamercury.com/2026/12/16/repub/virginia-joins-lawsuit-asking-federal-energy-regulators-to-overhaul-pjm/",
+      "publisher": "Virginia Mercury",
+      "origin": "PJM Interconnection (statement by spokesman Jeffrey Shields, as reported by Virginia Mercury)",
+      "kind": "news",
+      "published": "2026-12-16",
+      "quote": "We appreciate both the states and stakeholders for partaking in the mediation process and welcome the opportunity for FERC to bring this matter to resolution so that the organization can continue its focus on the supply/demand imbalance driven by data center growth,",
+      "note": "The quote is PJM's characterization of its own supply/demand situation; it is the grid operator's view, not an independent finding.",
+      "claims": [
+        "pjm-welcomes-ferc-resolution-of-governance-dispute"
+      ],
+      "verified": "2026-12-17T10:27:05.638Z"
+    },
+    {
+      "title": "Electric Power Supply Association's Snitchler: more debate over PJM governance \"does not add a single megawatt to the grid\"",
+      "url": "https://virginiamercury.com/2026/12/16/repub/virginia-joins-lawsuit-asking-federal-energy-regulators-to-overhaul-pjm/",
+      "publisher": "Virginia Mercury",
+      "origin": "Electric Power Supply Association (Todd Snitchler, as reported by Virginia Mercury)",
+      "kind": "news",
+      "published": "2026-12-16",
+      "quote": "Further debate over governance “does not add a single megawatt to the grid,” Todd Snitchler, president and CEO of the Electric Power Supply Association, adding that the suit would be a distraction from more pressing priorities.",
+      "note": "The quote is a generating-industry trade group's objection to the complaint; it says nothing on whether the governance changes would help ratepayers.",
+      "claims": [
+        "epsa-says-pjm-governance-debate-adds-no-megawatt"
+      ],
+      "verified": "2026-12-17T10:27:05.638Z"
+    },
+    {
+      "title": "Henry County administrator Wagoner: three recent economic development projects were completed without NDAs",
+      "url": "https://cardinalnews.org/2026/12/17/at-least-one-locality-in-southwest-and-southside-virginia-doesnt-make-its-elected-officials-sign-nondisclosure-agreements/",
+      "publisher": "Cardinal News",
+      "origin": "Henry County Administrator Dale Wagoner (as reported by Cardinal News)",
+      "kind": "news",
+      "published": "2026-12-17",
+      "quote": "The three projects were all completed without nondisclosure agreements, said County Administrator Dale Wagoner.",
+      "note": "The projects named are an auto-parts maker, a tin processing plant and a distribution facility, not data centers; the quote is Wagoner's statement about those three, and the article also says he signed one NDA on an inactive, non-data-center project.",
+      "claims": [
+        "henry-county-three-projects-no-ndas"
+      ],
+      "verified": "2026-12-17T10:27:05.638Z"
+    },
+    {
+      "title": "Virginia Coalition for Open Government's Rhyne: it is unusual for an elected official to be told they cannot talk about a project",
+      "url": "https://cardinalnews.org/2026/12/17/at-least-one-locality-in-southwest-and-southside-virginia-doesnt-make-its-elected-officials-sign-nondisclosure-agreements/",
+      "publisher": "Cardinal News",
+      "origin": "Megan Rhyne, Virginia Coalition for Open Government (as reported by Cardinal News)",
+      "kind": "news",
+      "published": "2026-12-17",
+      "quote": "“What is unusual is when you have an elected official being told, ‘You cannot talk about something that will have a great impact on the people who voted for you.’”",
+      "note": "The quote is the open-government group's view of NDAs signed by elected officials, which Rhyne contrasts with staff signing them; it does not say how many officials have signed one.",
+      "claims": [
+        "vcog-says-nda-on-elected-official-unusual"
+      ],
+      "verified": "2026-12-17T10:27:05.638Z"
+    },
+    {
+      "title": "Wythe County supervisors voted 5-2 on Dec. 8 to drop a zoning effort that some residents saw as a way to rein in data centers",
+      "url": "https://cardinalnews.org/2026/12/17/wythe-county-supervisors-nix-zoning-effort-after-some-residents-express-concerns-over-property-rights/",
+      "publisher": "Cardinal News",
+      "origin": "Wythe County Board of Supervisors (its Dec. 8 vote, as reported by Cardinal News)",
+      "kind": "news",
+      "published": "2026-12-17",
+      "quote": "The board of supervisors voted 5-2 to drop zoning during a Dec. 8 meeting, with supervisors Jesse Burnett and Sarah Crockett voting to adopt zoning and the rest voting against.",
+      "note": "Wythe County is in Southwest Virginia, outside Hampton Roads; it is here as an example of local zoning and data center politics in Virginia. The quote reports the vote only.",
+      "claims": [
+        "wythe-supervisors-vote-5-2-drop-zoning"
+      ],
+      "verified": "2026-12-17T10:27:05.638Z"
+    }
+  ],
+  "unreachable": []
+}
