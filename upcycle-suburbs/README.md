@@ -7792,6 +7792,138 @@ citypopulation.de, [Houston-Pasadena-The Woodlands](https://citypopulation.de/en
 **Run** (from `data/`, after `upcycle_builders.py` and `upcycle_utilities.py`): `python3 -I scripts/smr_hub.py`. Writes
 `data/output/smr_hub.json`.
 
+## Has anyone unsprawled? Precedents since 1990 (2026-12-18, page: `precedents/`; a reading, no script)
+
+Jason, 12-18: "I'm curious - has any city globally pulled off a density shift this dramatic post-Cold War? My dream
+is for this area to become a model for unsprawling with all its benefits". Then, on the answer: "Sprawl seems to be a
+force we're all fighting but no one has it whipped yet." Three research agents read the sources first; two more,
+told not to trust them, read the page's figures again at source. Every figure the page uses agreed twice except
+Melbourne's 1991 count, which is cut (below). The first readers' full reports, with their quotes, are in
+claude-memory, `research/unsprawl-precedents/2026-12-18-agent-reports.md`.
+
+**The base rate: cities thin out.** Angel's Atlas of Urban Expansion, 200 cities sampled to stand for the world's:
+densities fell 2.1% a year in less developed countries and 1.5% in more developed ones, 1990–2015 (vol. 1, p. 3)†.
+Density rose in 43 of the 200 between 1990 and 2014, and "only one-quarter of the total population added to the 200
+cities … were accommodated within their 1990 urban footprints" (Angel et al. 2021, abstract and p. 17)†. Berlin, urban
+extent density 72 → 47 → 35 persons per ha (August 1990, 2000, December 2013), urban extent 44,886 → 109,026 ha (Table
+1, pp. 440–441)†; built-up-area density, a different measure, went 131 → 56. One reader's unweighted count of Table 1:
+150 of 200 fell, 43 rose, 7 unchanged; that is its tally, not Angel's. For 1990–2000 (Angel et al. 2010, p. 59)†:
+built-up densities "declined in all 32 developed-country cities", and "Only a few cities, most notable among them
+Johannesburg and Pretoria, registered a significant increase in density. The increase in density in these two cities
+can be attributed to changes in urban spatial structure associated with the end of apartheid in South Africa." Page
+15: "Johannesburg became more 'compact' as apartheid ended and blacks could occupy the inner low-density neighborhoods
+of the city that were forbidden to them before."†
+
+**Leipzig: shrinking didn't give ground back.**
+
+- Population 530,010 (1989) → low of 437,101 (1998, a chart label in the 2024 yearbook, not Table 2-01) → 619,879
+  (2023)†. 1989 and 1998 are on the old boundary; annexations in 1999–2000 took the city from 157.8 to 297.5 km².
+- Grünau, the largest prefab estate: up to 85,000 residents (1987) → 47,820 in its prefab stock (end 2024)† (UFZ
+  report 3/2025). About 6,800 to "fast 7.000" flats demolished there.
+- Leipzig demolished "ca. 13.740" units in 2001–2012 (city planning office, via Rink 2021, p. 8)†: "Die Abrisse haben
+  insofern kaum zur absoluten Reduktion der Leerstände beigetragen, sie verhinderten aber deren weiteres Ansteigen"
+  (they did little to cut vacancy, but stopped it rising)†. The inner city refilled on demand: centre and inner ring
+  gained more people in 2000–2014 than the whole city did (city quarterly report III/2015).
+- Built-up area and related open space 7,165 ha (1996) → 8,393 ha (2008), +17%; "the city sprawled despite its
+  considerable population loss" (UFZ Shrink Smart WP2, 2010, table 3.6.1 and p. 48)†. The report gives no boundary.
+  Its total-area column (29,173 → 29,736 ha) puts both years on roughly today's city, but 1996's total is about 563
+  ha smaller, so at most that much of the 1,228 ha rise could be boundary; the rest, at least 9%, isn't.
+- Eastern Germany, Stadtumbau Ost: about 300,000 flats demolished by end 2011 (Bundestag 17/10942)†, 340,000 by end
+  2014 (BBSR evaluation 2016)†, 360,900 by end 2017 (Statusbericht 2018)†; about €2.7 billion from federal, state and
+  local governments by 2012, plus €1.1 billion in old-debt relief for demolition (Bundestag)†.
+
+**Toyama: moving people toward transit isn't density.** Share living in areas convenient for public transport (the
+centre plus 500 m of rail and tram stations and 300 m of bus stops): about 28% (2005) → 40.2% (end of June
+2024), target about 42% for 2025 (committee paper, 13 Dec 2024)†. About +45,000 people, one reader's estimate. Part of
+the rise is new corridors counted in, and both zones had more deaths than births in 2024; the share rises because the
+rest of the city shrinks faster. Densely inhabited district 55.56 → 61.96 km², 40.18 → 39.84 persons per ha
+(2010–2020; master-plan data, p. 23)†. Subsidies (MLIT, to March 2011)†: in the centre from July 2005, ¥500,000 a
+home to buyers' loans, ¥10,000 a month rent for three years, ¥1,000,000 a home to builders, 774 homes; in the corridors
+from October 2007, ¥300,000 and ¥700,000, 491 homes. In 2022, 81–88% of residents didn't know the schemes existed.
+The Portram, a JR line rebuilt as a tram in 2006: weekday riders 2,266 → 4,988.
+
+**Where cities filled in: people arriving and an edge.**
+
+- Greater London 6,679,699 (1991) → 8,799,727 (2021), same boundary (GLA, from the censuses)†: +2.12 million, +31.7%,
+  or about 29% on the revised 1991 estimate of about 6.83 million (snippet only). 5,598 residents per km² in 2021
+  (ONS)†, so 1,572 km². "In 2018-19, London had the highest proportion with 88% of new residential addresses created
+  on previously developed land" (MHCLG)†. Green Belt 22.1% of London's land. No direct measure of built-up area since
+  1990 was found.
+- Melbourne's CBD (SA2s East, North and West, 2021 boundaries): 7,644 (2001) → 60,725 (June 2025) on about 2.4 km² (ABS
+  Regional population 2024–25 and its 2001–2025 series)†. **Cut:** a 1991 figure of 1,610 (citypopulation.de, citing
+  only "ABS"). Each of its 1991 figures is exactly 21.06% of the same area's 2001 figure, so it looks apportioned, not
+  counted; no ABS or City of Melbourne 1991 count was found. Postcode 3000 (1992) is secondary only.
+- Metro Vancouver: "Between 2016 and 2021, 98% of the region's dwelling unit growth occurred within this boundary" (the
+  Urban Containment Boundary)†. Downtown Vancouver, "18,837 inhabitants per square kilometre", the densest downtown in
+  Canada (Statistics Canada, 2022)†. City planner Larry Beasley, 2000: "over 60,000 people living in the core - this
+  having grown by 20,000 people since the late 1980's"†. No official 1991 downtown count was found.
+- Arlington, before the window: population within a quarter-mile of the Rosslyn–Ballston stations rose nearly 107% in
+  1990–2000, 28% of the county's growth (county page)†.
+
+**The Cold War's bases.**
+
+- Vauban, Freiburg (French barracks, left 1991 or 1992; the city's documents disagree): 41 ha, about 5,500 residents,
+  134.9 per ha of settled land (info sheet, from the 2013 yearbook)†. Cars: 184 per 1,000 against Freiburg's 392, at 1
+  January 2014, counting firms' cars too (final report)†; the info sheet says 172. A garage space costs about €18,000;
+  car-free households pay about €3,600 toward land held for a future garage†.
+- Französisches Viertel, Tübingen (garrison ended 25 June 1991): 10 ha, about 2,400 residents, about 240 per ha; first
+  building groups came in up to 20% under similar developer projects (Architektenkammer and BaugemeinschaftsArchitekten
+  Südwest, with the city, 2011)†. City statistics, end 2024: 2,272 residents and 259 cars per 1,000, against 349 for
+  Tübingen.
+- Lowry Air Force Base, Denver (closed 1994): "on the 1,800 acres of the former base has provided 3,000 homes for 6,500
+  new residents while creating about 6,000 jobs" (American Forces Press Service, 21 June 2005, quoting the Lowry
+  Redevelopment Authority)†. About 9 per gross ha; the Air Force later said more than 4,500 homes and 9,500 residents
+  (snippet only).
+
+**Tysons.** Plan adopted June 2010 for "a potential population of 100,000 residents and 200,000 employees by the year
+2050" (Tysons Tracker 2022)†. About 17,000 residents in 2010 and about 32,000 in 2025, both Tysons Community Alliance
+estimates (FFXnow, 29 July and 23 September 2026)†; Census counts on a different boundary: 19,627 (2010) and 26,374
+(2020, snippet only). At 1,000 a year, 100,000 comes around 2093 (ours). Jobs about 92,000 against 200,000.
+
+**Our reading.** Every piece of Unsprawled has been done somewhere: filling in inside an edge (London, Vancouver), homes
+in a business district (Melbourne), a base made into a car-light quarter (Vauban, Tübingen), moving people toward
+transit (Toyama). None has been done together, and we found no city whose built footprint shrank: Leipzig, which tore
+homes down, still grew its built-up land. What filled in had demand and a line it didn't build past; what emptied
+didn't give ground back. The same windfall of Cold War land made Vauban at 135 people a hectare and Lowry at about 9.
+The one sharp rise in density the record shows in the 1990s, Johannesburg and Pretoria, came when a rule that kept
+people apart came down. Hampton Roads would not be copying a model. It would be the first whole one, with no proof yet
+that it can be done.
+
+**Limits.** "None we found" is about our search: China, Korea, Japan's shrinking towns and Detroit weren't read. The
+OECD's *Compact City Policies* refused our fetch. Toyama's 2025 share, Leipzig's land use after 2008 and an official
+2005 count for Toyama weren't found.
+
+Sources: Angel et al., [Atlas of Urban Expansion 2016, vol. 1](https://www.lincolninst.edu/sites/default/files/pubfiles/atlas-of-urban-expansion-2016-volume-1-full.pdf)†;
+[Densify and Expand](https://mdpi-res.com/d_attachment/sustainability/sustainability-13-03835/article_deploy/sustainability-13-03835-v3.pdf)
+(2021)†; [The Persistent Decline in Urban Densities](https://www.lincolninst.edu/app/uploads/2024/04/1834_1085_angel_final_1.pdf)
+(2010)†. Leipzig: [Statistical Yearbook 2024, ch. 2](https://statistik.leipzig.de/statpubl/content/12_statistik-und-wahlen/jahrbuecher/Kapitel02.pdf)†;
+[UFZ report 3/2025, Grünau](https://www.ufz.de/export/data/2/304508_Gr%C3%BCnau_Bericht_Homepage%20Projekt-1.12.25.pdf)†;
+[Rink, UFZ DP 6/2021](https://www.ufz.de/export/data/global/258316_DP_2021_6_Rink.pdf)†;
+[UFZ Shrink Smart WP2](https://www.ufz.de/export/data/400/39014_WP2_report_Leipzig_Halle_kompr.pdf)†;
+[Bundestag 17/10942](https://dserver.bundestag.de/btd/17/109/1710942.pdf)†;
+[BBSR evaluation 2016](https://epflicht.ulb.uni-bonn.de/download/pdf/333023)†;
+[Statusbericht 2018](https://nachhaltige-erneuerung.berlin.de/fileadmin/user_upload/Publikationen/Bund/Statusbericht_Stadtumbau_2018.pdf)†;
+[Leipzig quarterly report III/2015](https://static.leipzig.de/fileadmin/mediendatenbank/leipzig-de/Stadt/02.1_Dez1_Allgemeine_Verwaltung/12_Statistik_und_Wahlen/Statistik/Statistischer_Quartalsbericht_Leipzig_2015_3.pdf)†.
+Toyama: [committee paper, 13 Dec 2024](https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/015/487/iinkai061213katsuryokutoshisouzoubu.pdf)†;
+[master-plan data](https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/018/739/datasyu.pdf)†;
+[MLIT, subsidies](https://www.mlit.go.jp/common/000172449.pdf)†; [MLIT, Portram](https://www.mlit.go.jp/sogoseisaku/transport/pdf/036_toyama.pdf);
+[housing plan, March 2022](https://www.city.toyama.lg.jp/_res/projects/default_project/_page_/001/006/676/jyuseikatu_kihon_keikaku.pdf).
+London: [GLA historical census population](https://data.london.gov.uk/dataset/historical-census-population-expjm)†;
+[ONS Census 2021 first results](https://www.gov.uk/government/publications/census-2021-first-results-england-and-wales/population-and-household-estimates-england-and-wales-census-2021)†;
+[MHCLG land use change 2018–19](https://www.gov.uk/government/statistics/land-use-change-statistics-2018-to-2019/land-use-change-statistics-residential-addresses-2018-to-2019)†.
+Melbourne: [ABS Regional population 2024–25](https://www.abs.gov.au/statistics/people/population/regional-population/2024-25)†.
+Vancouver: [Metro Vancouver, urban containment](https://metrovancouver.org/services/regional-planning/metro-2050-performance-monitoring/goal-1/urban-containment/urban-development)†;
+[Statistics Canada, 9 Feb 2022](https://www150.statcan.gc.ca/n1/daily-quotidien/220209/dq220209b-eng.htm)†;
+[Beasley, 2000](https://www.cnu.org/sites/default/files/Beasley.pdf)†. Vauban:
+[info sheet](https://freiburg.de/pb/site/Freiburg/get/params_E975311539/647912/Infotafeln_Vauban_de.pdf)† and
+[final report](https://freiburg.de/pb/site/Freiburg/get/params_E-472828301/1032280/Abschlussbericht%20Vauban_17)†.
+Tübingen: [planen, bauen, leben](https://www.tuebingen.de/Dateien/planen_bauen_leben.pdf)†;
+[cars per resident, 2024](https://www.tuebingen.de/Dateien/pkw-ew.pdf)†. Lowry:
+[American Forces Press Service, 2005](https://www.dvidshub.net/news/printable/538130)†. Tysons:
+[Tysons Tracker 2022](https://www.fairfaxcounty.gov/tysons/sites/tysons/files/Assets/Documents/PDF/Annual_Reports/2022-Tysons-Tracker.pdf)†;
+[FFXnow, 29 July 2026](https://www.ffxnow.com/2026/07/29/community-leaders-past-and-present-reflect-on-150-years-of-tysons-in-new-short-film/)†.
+† read in the source's own text or file.
+
 ## Data
 
 ```
