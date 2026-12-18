@@ -1,0 +1,41 @@
+{
+ "tracts": 309,
+ "households": 444187.0,
+ "owning": 257158.0,
+ "renting": 187029.0,
+ "owners_cars": 541082.0,
+ "renters_cars": 250032.0,
+ "cars": 791114.0,
+ "cars_a_household": 1.7810381663578627,
+ "note": "ACS 2019-2023 5-year B25044, tracts whose internal point is in the frame; five or more vehicles counted as five, so cars are slightly undercounted",
+ "what households spend": {
+  "a_household_a_year": 11674.862398827132,
+  "a_car_a_year": 6555.088273431928,
+  "a_renting_household_a_year": 9954.053114757606,
+  "an_owning_household_a_year": 12926.393518178811
+ },
+ "a new car": {
+  "a_household_a_year": 19577.171524605626,
+  "a_car_a_year": 10992.0,
+  "a_renting_household_a_year": 14694.789278668015,
+  "an_owning_household_a_year": 23128.089905816658
+ },
+ "rates": {
+  "unit": "dollars a year; a household's spending is its cars times its tenure's rate a car",
+  "a_car_a_year": {
+   "renting": 7445.833333333334,
+   "owning": 6143.478260869566,
+   "all": 6468.9473684210525,
+   "a_new_car": 10992
+  },
+  "a_household_a_year_nationally": {
+   "all": 12291,
+   "owning": 14130,
+   "renting": 8935
+  },
+  "sources": [
+   "BLS Consumer Expenditure Surveys 2025, Table 1710, housing tenure: https://www.bls.gov/cex/tables/calendar-year/mean-item-share-average-standard-error/cu-housing-tenure-2025.xlsx",
+   "AAA, Your Driving Costs 2026 (as cars/index.html cites it)"
+  ]
+ }
+}

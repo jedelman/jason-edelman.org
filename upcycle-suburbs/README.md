@@ -448,7 +448,8 @@ and more jobs within reach do; a car a household can drop is worth about 6,100 m
   (median 5,684; 131 households; 62% of households have 2+); 52 metros 6,330. An average vehicle: 11,694.
 - **Borrowed, its worth:** 2.45 t CO₂ at 400 g/mi (EPA), 24% of the household's driving, 51% of the IPCC 1.5 °C 2030
   cut for it, 62× the corner shop's central 99 mi. CEX 2025 Table 2500: $12,292 a household on vehicles (purchases
-  $5,023, fuel $2,503, other $4,765) over 1.9 vehicles = $6,470 per vehicle. AAA 2026: $12,863 a year for a new car
+  $5,023, fuel $2,503, other $4,765) over 1.9 vehicles = $6,470 per vehicle (by tenure, Table 1710: renters $7,446 a vehicle, owners $6,143; see *The car's
+  cost, by household*, 12-18). AAA 2026: $12,863 a year for a new car
   at 15,000 mi, $10,992 at 10,000, of which ownership $8,506. Per 1,000 households: density doubled 85 cars, up to
   209 t, $550k; transit IQR 48 cars, 118 t, $311k; corner shop central 40 t.
 - Transit reach: `data/transit/access_bg.json` and `access.py`, a RAPTOR router over HRT's GTFS (winter 2026–27),
@@ -487,7 +488,8 @@ an impact, and how it compares to other metros". `data/scripts/analyze_segregati
 - **Borrowed, history (Wikipedia, paragraphs without inline citations):** Chesapeake (Norfolk County with South
   Norfolk) and Virginia Beach (with Princess Anne County) were both formed in 1963; the Princess Anne merger "became
   seen as a way to prevent the independent City of Norfolk from annexing more"; "In Virginia, cities are immune from
-  annexation by each other." Not checked: any later moratorium on annexation.
+  annexation by each other." Checked later (12-16): cities may not file annexation against counties from 1987 until
+  July 1, 2032 (Code §15.2-3201); see "Upcycled in place: who builds it, what the newcomers work at, who governs it".
 - Limits: indices depend on tract size and where a metro's edge falls; 2019–23 segregation against 2017 travel;
   a cross-section of 51; Trounstine's own measures (city-level, over a century) are hers and aren't reproduced here.
 
@@ -1241,7 +1243,8 @@ pharmacy, a clinic, a library, a congregation and a park reach 100% (to four pla
   million in TMB's 2024 presentation). Aim for 100's $643 sits between Barcelona and London. Barcelona reaches its
   coverage with four times as many people in the same frame, so each hour of bus is shared by more of them.
 - **The pitch.** Jason: '"Spend 75% less and never have to drive" is a fantastic pitch.' What holds: $1,657 a household
-  is 74% less than one car ($6,470), and 84% less than Norfolk's 1.61 cars a household ($10,410). What doesn't, quite:
+  is 74% less than one car ($6,470), and 84% less than Norfolk's 1.61 cars a household ($10,410; 12-18, by tenure:
+  $10,697, still 84%). What doesn't, quite:
   it's public spending, paid through taxes and fares, not a bill each household gets; it's operating cost, without the
   buses' or rapid lines' capital; "never" is 98.5% of people; and it needs the layout as well as the buses.
 - **How it got there (versions, every need):** a grid and 2,000-person rapid squares every 10 minutes 88.2%; plus feeders
@@ -4571,7 +4574,8 @@ holds. `infill_norfolk.py` now carries the roll's land value under each lot, by 
   and $0.4 to $0.8 million to pull up the asphalt. The 37 parks of the step where nobody moves cost $5.2 million.
 - **Frequent buses cost a tenth of a car.** Today's HRT timetable is 597,067 hours a year, 34% of it in Norfolk
   ($33.0 million a year at HRT's cost an hour). Every route every 15 minutes is $97.5 million in Norfolk: $64.5 million more,
-  $683 a Norfolk household, 11% of what one car costs a year. It is what 9,975 cars cost; Norfolk's households
+  $683 a Norfolk household, 11% of what one car costs a year (12-18: 6.4% of a household's car spending; see *The car's cost,
+  by household*). It is what 9,975 cars cost; Norfolk's households
   own 151,007.
 - **What those buses buy.** 37,339 fewer people would move, 14,936 fewer homes are needed ($3.6 billion of building),
   and the pace to finish in 27.5 years falls from 1.59 times what Norfolk permits to 1.09 times.
@@ -4586,7 +4590,8 @@ holds. `infill_norfolk.py` now carries the roll's land value under each lot, by 
   elsewhere in the city, so it is a gain only where the home left behind keeps its value.
 - **The household is where it is tight.** A new home (building and ground, $248,067) would have to rent for $27,735 a
   year to earn what Norfolk's rentals earn today (11.2% of assessed value in rent, before running costs). The average
-  renter pays $15,710: $12,024 less. A car costs $6,470 a year, so it takes 1.86 cars to close the gap, and
+  renter pays $15,710: $12,024 less. A car costs $6,470 a year, so it takes 1.86 cars to close the gap (12-18: a renting household's car is $7,446,
+  and it takes 1.60; see *The car's cost, by household*), and
   Norfolk's renting households own 1.24. A renting household pays $23,718 a year today for rent and its cars. In the new
   home with no car it would pay $4,016 more.
 - **An owning household** pays $20,610 a year in owner costs (mortgage, tax, insurance, utilities; ACS) and owns 2.03
@@ -5407,7 +5412,7 @@ What that does to cars, on Norfolk's own slopes (the car study above: across its
 fewer cars a household and 3.6 points more carless). The 10-minute buses cover about half that range on average, so:
 about 2,200 fewer cars (190 to 4,200 on the slope's interval), 1.5% of Norfolk's 151,007, and about 1,700 more carless
 households. Shops within a walk moved neither in that study, so the shops that open add nothing to it. At $6,470 a car
-that frees about $14 million a year ($1 to $27 million), and about 130 net local jobs if it were spent the way people
+that frees about $14 million a year (12-18: $15.0 million at Norfolk's mix, $6,691 a car) ($1 to $27 million), and about 130 net local jobs if it were spent the way people
 eat out.
 
 Against the other bound: if every household that newly passes gave up one car (about 61,700 households), it would free
@@ -5436,7 +5441,8 @@ What makes it worth the money (Jason: "In short, what makes this worth 147M?"; o
 - **It replaces building.** To bring 93% of Norfolk through the test by infill, today's buses need 46,989 new homes and
   117,471 people moving; buses every 10 minutes need 14,562 homes and 36,405 people. The 32,426 homes not built are
   $7.8 billion at the model's $240,000 a home: 68 years of the buses' added cost, before discounting.
-- **It costs a fifth of a car.** $1,203 a household a year against $6,470 a car. It pays for itself in car money if
+- **It costs a fifth of a car.** $1,203 a household a year against $6,470 a car (12-18: 11% of a household's car spending,
+  16,985 cars; see *The car's cost, by household*). It pays for itself in car money if
   17,600 cars go (12% of Norfolk's). Norfolk's slopes predict 2,200 with nobody moving, an eighth of that.
 - **It serves those with no car now.** About one household in nine (10.9% in the car study's block groups).
 
@@ -5543,7 +5549,7 @@ lose value), and households keep $27.6M a year on the cars that go.
   those who stay on blocks others leave lose (the bottom tenth, 3,725 to 3,002).
 - **Cars.** About 4,300 fewer: 2,236 (186 to 4,193) from reaching more jobs by bus, and 2,037 (768 to 3,307) from
   the density movers live at, with the slope capped at the densest tenth of Norfolk's block groups. That is 2.8% of
-  Norfolk's 151,007 cars, and $27.6M a year households keep at $6,470 a car.
+  Norfolk's 151,007 cars, and $27.6M a year households keep at $6,470 a car (12-18: $28.3M at Norfolk's mix, $6,691 a car).
 - **Carbon, a year.** The added buses emit 7,409 t on today's grid. The cars that go save 18,177 to 26,999 t, on
   Norfolk's two estimates of a car's emissions, and moving into apartments saves 31,885 t. Net, 42,700 to 51,500 t a
   year saved. The building emits 514,000 to 702,000 t once, repaid in 10 to 16 years.
@@ -6321,8 +6327,8 @@ for the League alone, `ghent_trust_gnl.json`).
 |---|---|---|
 | Income (B19025, split by B25120's tract shares) | $152.3M, $67,079 a household | $175.2M, $219,282 |
 | Gross rent (B25065 ×12) / owners' costs (B25089 ×12) | $42.3M, 28% | $19.6M, 11% |
-| Cars (B25046 × $6,470) | 2,472 cars, $16.0M, 11% | 1,387 cars, $9.0M, 5% |
-| Housing and cars | 38% | 16% |
+| Cars (B25046 × $6,470; 12-18: renters × $7,446, owners × $6,143) | 2,472 cars, $16.0M, 11% (12-18: $18.4M, 12%) | 1,387 cars, $9.0M, 5% (12-18: $8.5M, 5%) |
+| Housing and cars | 38% (12-18: 40%) | 16% |
 
 - **Burden** (B25074, of the 2,074 renting households it is computed for): 38% pay 30% or more of income in rent, 24%
   half or more. By income band, 30% or more: under $10k 100%, $10-20k 87%, $20-35k 100%, $35-50k 60%, $50-75k 31%,
@@ -6358,7 +6364,7 @@ for the League alone, `ghent_trust_gnl.json`).
   families whose head is under 35 $39,000 (Table 2, https://www.federalreserve.gov/publications/files/scf23.pdf).
   A home in the League's rented buildings is $176,361 at today's prices (the trust model), so the median renter's net
   worth is 5.9% of one. Rent at cost at the public's rate over 30 years: no member stake $1,331; with $10,400 $1,285;
-  with $100,000 $896; each $10,000 of stake $44 a month. One car is $6,470 a year: 1.6 years of it is the median
+  with $100,000 $896; each $10,000 of stake $44 a month. One car is $6,470 a year (12-18: a renter's car $7,446, 1.4 years): 1.6 years of it is the median
   renter's net worth. The trust's capital has to be public; members' shares can be small.
 
 Our reading: the flow renters can move themselves is the car, and the streets are what let them; the trust is a
@@ -6795,6 +6801,876 @@ the Census Bureau's Building Permits Survey county files (`https://www2.census.g
 (the keys, no names, into `data/raw/parcels_region/owner_keys.csv`), `python3 scripts/owner_positions.py`,
 `python3 scripts/fetch_parcels_region.py holdings` (how each holding of five acres or more is held, and a hashed
 surname, no names, into `data/raw/parcels_region/holdings.csv`) and `python3 scripts/held_ground.py`.
+
+## Upcycled in place: what the region could hold (2026-12-16, no page yet, `data/scripts/upcycle_in_place.py`)
+
+Jason, 12-16: "I wanted to run the analysis in the other direction - if a given car-dependent subdivision densified,
+permitted businesses, and became walkable by plugging into a regional transit network, how does that increase the
+carrying capacity of the region? How many people could live here if that was the direction of development?"
+
+Unsprawled moves the region's people onto a small city. This runs the other way: nobody moves, and today's built ground
+takes more homes, by the model's own rules. Only squares that are homes, mixed or shops today grow (rule 3: no field,
+wood or marsh is built over; bases, yards, ports and industry stay as they are); nothing new goes below the 2100 line
+(rule 4; the 98,216 people living there today stay in the count); and no square goes past four floors over its whole
+ground (285 people a square, which is five floors with a fifth of it park: rules 2 and 8). Businesses are permitted on
+every square, so a shop opens wherever enough people live within a 15-minute walk of it (the viability model's
+thresholds: a supermarket 5,630 people, a pharmacy 5,903 on every counter, a doctor's office 1,807). Jobs follow people
+only as far as the businesses that serve them: each added resident brings 0.23 jobs, the frame's own count of retail,
+education, health care, arts, food and lodging, and other services (LODES 2024, 255,149 jobs) over its 1.11 million
+residents off the bases. Every other job stays where it is.
+
+A car-dependent square is a lived square whose 15-minute walk holds fewer people than a supermarket needs: 63% of the
+region's residents live on one today. The levels, each keeping a square's people where it already has more:
+
+| Level | What changes | People off the bases | Times today | On a car-dependent square | Supermarket, pharmacy and doctor within a walk |
+|---|---|---|---|---|---|
+| Today | | 1,111,317 | 1.0 | 63% | 30% |
+| Centres | Strip malls, shopping centres and office parks (the model's commercial squares, 26 km²) at four floors | 1,830,227 | 1.65 | 24% | 72% |
+| Accessory homes | The centres, and an accessory home on every house lot: a square of 50 people or fewer holds half as many again (the project's 538 sq ft home beside a 1,076 sq ft house) | 2,163,955 | 1.95 | 17% | 80% |
+| Enough | The centres, and every lived square at least 43 people (4,300 a km²): the least that puts all three within a walk of nine residents in ten | 2,986,915 | 2.69 | 8% | 90% |
+| Cottage courts | The centres, and cottage courts across the subdivisions (31.4 homes an acre of lot, 1,076 sq ft each, at 40 m² a person: 124 people a square) | 6,605,128 | 5.94 | 1% | 99% |
+| Four floors | Every dry built square at four floors: the ceiling the model's rules allow | 13,991,177 | 12.59 | 0.3% | 99.7% |
+
+A lived square today holds a median of 13.6 people (52,476 squares of homes, 525 km²).
+
+**The test** is reach.py's every-need test, door to door on foot and by bus, scored as `reach/unsprawled.py` scores it,
+with one change: a supermarket, a pharmacy or a doctor counts as in reach of a square whose walk holds that kind's
+threshold, whether one stands there today or not. Three networks and places:
+
+- **buses**: today's routes, every one every 10 minutes (reach.py's FREQ=600), and today's parks and libraries;
+- **and public places**: the same, with a park within ten minutes' walk and a library branch within 30 minutes wherever
+  people live (placed by public choice, as `infill_norfolk.py`'s step 3 and Aim for 100's pocket parks place them);
+- **and the network**: those, with Aim for 100's five-floor network added (its rapid lines and local grid, drawn for
+  the Unsprawled city: `hundred_five.cfg.json`'s feeds).
+
+| Level | Every need, buses | And public places | And the network | People who pass, best | Buses a resident a year | With the network |
+|---|---|---|---|---|---|---|
+| Today | 25% | 42% | 55% | 0.61M | $428 | $867 |
+| Centres | 29% | 54% | 73% | 1.34M | $260 | $526 |
+| Accessory homes | 30% | 56% | 74% | 1.60M | $220 | $445 |
+| Enough | 29% | 55% | 72% | 2.15M | $159 | $322 |
+| Cottage courts | 29% | 55% | 71% | 4.66M | $72 | $146 |
+| Four floors | 28% | 54% | 69% | 9.70M | $34 | $69 |
+
+Every route every 10 minutes is 2.94 million timetable hours a year, $475 million at HRT's cost an hour with layovers
+(`infill_norfolk_money.py`'s method over the whole feed; HRT today: $97 million). The Aim for 100 network adds $488
+million (`network_cost.json`). Before shops follow density, today's routes every 10 minutes pass 20.5% of the region
+(this script's scorer reproduces reach's own figure for `today10.json`).
+
+By city, with the network and public places (share passing every need):
+
+| City | Today: people | Pass | Cottage courts: people | Pass |
+|---|---|---|---|---|
+| Norfolk | 223,560 | 77% | 1,034,845 | 97% |
+| Newport News (in the frame) | 45,622 | 59% | 246,633 | 98% |
+| Hampton | 117,812 | 56% | 708,104 | 97% |
+| Portsmouth | 97,590 | 46% | 637,726 | 76% |
+| Virginia Beach | 440,796 | 52% | 2,643,338 | 58% |
+| Chesapeake | 166,591 | 40% | 1,172,605 | 56% |
+| Suffolk (in the frame) | 19,347 | 19% | 161,877 | 25% |
+
+### What it shows
+
+**1. The ground isn't the limit.** Today's built ground, without a field built over or a tower built, holds 14.0 million
+people at four floors, 12.6 times today; cottage courts alone hold 6.6 million. Strip malls and office parks at four
+floors house 719,000 more people, two thirds of the region again, on 26 km².
+Fourteen million is more people than live in 46 of the 50 states, and more than one and a half Virginias (8,880,107);
+cottage courts' 6.6 million, two floors high, is more than live in 33 states (Census Bureau, Vintage 2025 state
+estimates, `NST-EST2025-ALLDATA.csv`, read 12-16). Jason, 12-16: "14M!? The headline could be "Room for Everyone"
+(literally we could fit the population of most US states in here)".
+
+**2. Density brings what the market brings.** The three shops within a walk go from three residents in ten to seven at the
+centres, nine at "enough" and all but a few at cottage courts. Work follows: 25,000 jobs within 45 minutes goes from 70%
+to 94% at cottage courts and 99% at four floors, with only the businesses that serve the new people added.
+
+**3. Density doesn't bring the public places, or the trip out of town.** With buses alone the every-need share stays
+between 25% and 30% at every level: the people added need parks and libraries that nobody places for them, and an
+airport, station or intercity bus within an hour. Parks and libraries that follow people lift it to about 55%. The
+network lifts it to 69% to 74%.
+
+**4. The edge sets the ceiling.** The share passing peaks at accessory homes (74%) and falls as the levels add people
+further out: those short of only the trip out of town go from 4.5% at accessory homes to 23% at cottage courts and 29% at
+four floors. In people, the number who pass still climbs, from 0.61 million to 9.7 million. Virginia Beach, Chesapeake
+and Suffolk stay near or below six in ten at every level; Norfolk, Newport News and Hampton reach 97% to 98%.
+
+**5. People pay for the network.** Its cost is set by the ground it covers, not by the people on it, so a resident's share
+falls as the same footprint fills: buses every 10 minutes cost $428 a resident today and $72 at cottage courts.
+
+**6. Against Unsprawled.** Unsprawled with its network passes 98.5% of today's people on 39 km², at $706 a resident for the
+whole network (five floors). Upcycled in place passes 74% at best, with twice the people, on 525 km². The two answer
+different questions: in place says the region could hold many times its people without new ground; Unsprawled says the
+people it has can live without cars, now, if they gather. The network here was drawn for the Unsprawled city; one
+drawn for this footprint would reach further and cost more. It isn't run.
+
+### What isn't measured
+
+- **Pipes and school seats.** HRSD reports eight major and six smaller treatment plants with a combined capacity of 225
+  million gallons a day, serving 20 localities and a population of more than 1.9 million (hrsd.com, "About Us", read
+  12-16). Cottage courts across the frame would be more than three times HRSD's whole service population today. The
+  plants, the water supply and the power are read in the next section; the pipes under the streets and school seats
+  are not, and either may bind before the ground does.
+- **Whether anyone comes.** The levels are capacity, not a forecast; the region's growth isn't modelled.
+- **Shops are expected, not sited:** a kind is in reach where the walk holds its threshold (the viability model's mean),
+  not where a shop has been placed. The thresholds are the national curve's, at today's car ownership; with fewer cars
+  they fall (see "Are the density curves measuring cars?" above).
+- **Jobs** that aren't local (bases, shipyards, the port, offices) stay where they are; a square's people are counted
+  on the square, as the model counts them.
+
+**Run** (from `data/`): `python3 -I scripts/upcycle_in_place.py prep`, then for each level `k` in today, centres,
+accessory, enough, cottages, four: `FREQ=600 python3 -I reach/reach.py output/reach_u/inplace_$k.cfg.json
+output/reach_u/inplace_$k.json 4` and the same with `inplace_${k}_net`, then `python3 -I scripts/upcycle_in_place.py
+score`. Writes `data/output/upcycle_in_place.json`; the grid and levels are cached in `data/raw/inplace/`.
+
+## Upcycled in place: water, sewer and power (2026-12-16, no page yet, `data/scripts/upcycle_utilities.py`)
+
+Jason, 12-16: "Let's consider utility load - water/sewer and power (wind and solar!?) particularly. If we can do
+microgrids so much the better. Let's look at cost and provisioning rate."
+
+The levels are the ones above, on the same squares. For each one this sets the people it adds against what the
+region's utilities have spare today, prices the rest at the region's own recent projects (in today's dollars, by the
+consumer price index), and counts what the roofs could give back. The answer in one line: the first two levels fit in
+what is already built (the second only at HRSD's billed rate). Past them, water and sewer cost little per home but take decades at the pace the region has
+built them. Power is the one utility the region is already building faster than any level needs, for data centres.
+
+**What is spare today.**
+
+- **Sewer.** The six HRSD plants that serve the frame (Army Base, Atlantic, Virginia Initiative, Nansemond, Boat Harbor,
+  James River) treated 117.1 MGD on average in fiscal 2026. Their rated capacity is 182 MGD once Nansemond reaches 50
+  MGD and Boat Harbor closes, as HRSD has them doing ("currently undergoing upgrade from 30 MGD to 50 MG rated design
+  flow ... to allow closure of the Boat Harbor Treatment Plant in 2026"). That leaves 64.9 MGD spare. HRSD bills 111 MGD
+  and treats 137.2 MGD for about 1.9 million people: 58 gallons a person a day billed, 72 treated. The gap is, in our
+  reading, mostly rain and groundwater getting into the pipes. At the billed rate the spare fits 1.1 million more
+  people.
+- **Water.** The regional plan's 2018 update: "All sub- regions and the entire Hampton Roads region have supplies that
+  exceed demand for the planning horizon." For 2020 it has the Southside supplying 194.6 MGD against 91.9 of demand,
+  and the Peninsula 74.8 against 46.4. That leaves 102.7 and 28.4 MGD spare, room for about 1.3 million and 0.35 million
+  people at 80 gallons a day. Per-capita use runs from 70 gallons a day (Virginia Beach, Chesapeake) to 118
+  (Portsmouth). It includes businesses and losses, not only homes.
+
+**What each level needs.** Added water is shown at each city's per-capita use, then at 58.6 gallons a person a day
+(indoor use in a home alone: WRF's 2016 study of single-family homes). Added sewer is shown at HRSD's billed rate, then
+its treated rate. Added electricity is for homes only: RECS 2020 for the South, 4,270 kWh a person in buildings of five
+or more for centres and four floors, and 4,422 in single-family attached homes for the rest.
+
+| level | people added | water added (MGD) | water short | sewer added (MGD) | sewer short | home power added (GWh a year) |
+|---|---|---|---|---|---|---|
+| centres | 0.72 million | 57 (42 indoor) | 0 | 42 (52) | 0 | 3,070 |
+| accessory | 1.05 million | 84 (62) | 0 | 61 (76) | 0 (11) | 4,655 |
+| enough | 1.88 million | 151 (110) | 25, Southside (0) | 110 (135) | 45 (70) | 8,294 |
+| cottages | 5.49 million | 445 (322) | 314 (191) | 321 (397) | 256 (332) | 24,294 |
+| four floors | 12.88 million | 1,045 (755) | 914 (624) | 753 (930) | 688 (865) | 54,995 |
+
+**What it costs.** New water supply is priced at the region's own new plants, from the 2011 water plan's table
+"Historical Alternative Plant Capacity and Cost": Newport News's Lee Hall brackish-water plant (1990, 5.7 MGD), the
+Northwest River plant (Chesapeake, 1994, 14.0 MGD), the Suffolk expansion (2008, 6.25 MGD), and the King William
+Reservoir (20 MGD, $170 million, "discontinued in 2009"). In today's dollars that is $7.1 to $12.6 million a MGD. Sewer
+is priced at the Nansemond upgrade: $321,143,132 for 20 MGD, or $16.1 million a MGD. That figure includes nutrient
+work, so it is a ceiling. Power is priced at Coastal Virginia Offshore Wind (CVOW): an $11.65 billion budget for 2.6
+GW and "up to 9.5 million megawatt-hours per year", or $4.48 a watt. Storage is four hours of the added homes' average
+load at NREL's 2024 cost for a four-hour battery, $334 a kWh.
+
+| level | water | sewer | wind, as CVOWs | storage | all four, an added person | a home of 2.5 |
+|---|---|---|---|---|---|---|
+| centres | 0 | 0 | $3.8 billion (0.3) | $0.5 billion | $5,900 | $14,700 |
+| accessory | 0 | 0 | $5.7 billion (0.5) | $0.7 billion | $6,100 | $15,200 |
+| enough | $0.2–0.3 billion | $0.7 billion | $10.2 billion (0.9) | $1.3 billion | $6,600 | $16,400–16,600 |
+| cottages | $2.2–3.9 billion | $4.1 billion | $29.8 billion (2.6) | $3.7 billion | $7,200–7,600 | $18,100–18,900 |
+| four floors | $6.5–11.5 billion | $11.0 billion | $67.4 billion (5.8) | $8.4 billion | $7,200–7,600 | $18,100–19,100 |
+
+These are plants only. The pipes under the streets are on top; the project's earlier figure, at HRSD's 2013 unit
+costs, was $8,373 of city sewer main a home in Norfolk's prewar neighbourhoods and $10,974 in its postwar ones. Most of each row is the wind, and the roofs cut into
+that (below).
+
+**How fast the region builds them.** Money isn't what binds; time is.
+
+- **Water.** Lake Gaston: "The project can transfer 60 million gallons of water per day." It was authorized in 1982 and
+  delivered its first water in November 1997, 15 years later (WHRO, 2021). Cottages are short 5.2 Lake Gastons at
+  today's per-capita use, which takes 78 years at that pace. Four floors are short 15 Lake Gastons. At indoor use the
+  shortfall is a third to two-fifths less.
+- **Sewer.** Nansemond's 20 MGD ran from pre-planning in April 2020 to closeout in February 2027: 6.8 years. Cottages
+  need 12.8 Nansemonds, or $4.1 billion. HRSD's whole ten-year capital program for FY2027 to FY2036 is "approximately
+  $3.37 billion", so cottages ask for 1.2 of those programs. Four floors ask for 3.3. SWIFT shows HRSD can run a large
+  program on a deadline. The amended consent decree "gives HRSD until 2032 to invest $1.1 billion in the SWIFT
+  program", for "up to 100 million gallons of SWIFT Water™ per day" by 2032; the research centre opened in 2018.
+- **Power.** Virginia added 648 to 999 MW of solar plants a year from 2020 to 2024 (EIA). CVOW's first monopile went in
+  in May 2024, its first power came in March 2026, and Dominion expects "installation of the final wind turbine
+  anticipated by the end of 2027". Dominion's own 2026 plan grows its commercial sales, where the data centres sit,
+  from 45,684 GWh in 2024 to 150,930 in 2046: 105,000 GWh more. Its data-centre demand grows from 5,075 MW in 2027 to
+  18,890 MW in 2046. Cottages' added homes would use a quarter of that planned growth, and four floors about half. The
+  grid is already being built at the scale the largest level needs. The open question is whom it is built for.
+
+**Cars and the grid.** A household that charges an electric car used 2,363 kWh a year for it in 2020 (DOE, from RECS).
+That is 29% of an apartment household's 8,068 kWh. If the added households are car-free instead of driving electric,
+cottages avoid 5.6 TWh a year and four floors 16.1 TWh, which is 1.7 times CVOW's whole output. Dominion's own plan
+has its customers' electric cars using 8,358 GWh a year by 2046.
+
+**Roofs and microgrids.** NREL's 2016 estimate of Norfolk's rooftop solar (Gagnon et al.: 0.8 GW, 1,047 GWh a year,
+35% of the city's estimated consumption), set against Norfolk's measured roofs (19.1 km² across 108,956 footprints),
+comes to 42 W of rooftop solar for every m² of roof, at 1,309 kWh a kW. That carries NREL's own suitability rules
+("only 26% of the total rooftop area on small buildings ... is suitable") and its 160 W/m² modules. PVWatts gives
+1,317 to 1,466 kWh a kW for a south-facing roof in Norfolk, flat to 30°. LBNL finds that "Median module efficiencies
+... have risen by 0.4 percentage points per year"; a decade on, the same roof gives roughly a quarter more (our
+arithmetic).
+
+| a square of | people | roof | home load a year | its own roof gives | four hours of storage |
+|---|---|---|---|---|---|
+| houses (Norfolk's median lived square) | 18 | 1,504 m² | 107 MWh | 83 MWh, 77% | 49 kWh, $16,000 |
+| cottage courts | 124 | 2,488 m² | 548 MWh | 137 MWh, 25% | 250 kWh, $84,000 |
+| four floors | 285 | 3,353 m² | 1,217 MWh | 184 MWh, 15% | 556 kWh, $186,000 |
+
+Across the frame the roofs give about 4,100 GWh a year today. That is 61% of today's homes' load, counting every home
+at the detached-house rate (a ceiling). At cottages they give 7,200 GWh (23% of the homes' load), and at four floors
+9,400 GWh (15%). Roof per resident falls from 65 m² today to 20 at cottages and 12 at four floors. Density and rooftop
+solar pull against each other: a suburb of houses can nearly power its own homes from its roofs, and a dense block
+can't. Storage is the cheap part, about $650 a resident for four hours. The power a dense microgrid lacks has to come
+from somewhere big, and offshore wind is the source that suits density. Dominion's 2026 plan says that for its second lease,
+176,505 acres off Virginia Beach secured in 2024, the Bureau of Ocean Energy Management "indicates the lease area could
+support between 2.1 GW and 4.0 GW". The VCEA allows Dominion "up to 5,200
+megawatts" of offshore wind, about twice CVOW (Va. Code § 56-585.5).
+
+**What Virginia law allows a neighbourhood grid.** We found no statute or SCC program that authorizes a community
+microgrid. That rests on a search of Title 56, chapter 23 and of the 2024 to 2026 bills, not on a ruling. What exists:
+
+- shared solar facilities of up to 5,000 kW AC, in a program capped at 200 MW and then 525 MW more (§ 56-594.3);
+- net metering up to 25 kW for a home and 3 MW for a business, until it reaches 6% of the utility's peak-load forecast
+  (§ 56-594);
+- a virtual power plant pilot of up to 450 MW for Dominion (§ 56-585.1:16);
+- a Distributed Energy Resources Task Force (2026 Acts ch. 997) charged to "Make recommendations ... to advance or help
+  implement solar and storage microgrids, community resiliency hubs, and virtual power plants". It expires July 1, 2027,
+  so the door is open now.
+
+The one microgrid in the region with a published size and cost is the Navy's at Norfolk Naval Shipyard: a "$173
+million energy savings performance contract" with a "19-megawatt (MW) combined heat and power" plant on gas and a
+"3MW battery energy storage system" (Ameresco, 2021).
+
+**Limits.**
+
+- Plants and supply only. The pipes, pump stations and force mains, the substations and lines, and wet-weather peaks
+  at the plants are not read.
+- The water figures are the 2018 update's projections for 2020, not this year's use.
+- New-supply costs are old projects carried forward by CPI, not today's bids. No desalination plant is priced.
+- Electricity is the South's average by housing type, for homes only. The businesses the levels add are not counted,
+  and new all-electric homes built to today's code may use less.
+- Solar uses NREL's 2016 suitability and modules. Outside Norfolk, today's roofs are Norfolk's curve, not measured.
+- Wind is priced at CVOW's capital budget. Dominion puts CVOW's levelized cost at $83 a MWh.
+- Four hours of average load is a sizing, not a resilience standard; peaks run higher.
+
+Sources: HRSD, [FY2026 annual financial report](https://www.hrsd.com/sites/default/files/assets/HRSDBondsPDFs/ACFR/FY2026_ACFR.pdf)
+(plant capacities and flows, billed consumption, SWIFT)†; HRSD,
+[FY2027 operating budget](https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/finance/Budget/FY27OperatingBudgetFinal.pdf)
+(ten-year CIP) and [FY2026 budget](https://prd-hrsd.virginiainteractive.org/sites/default/files/assets/Documents/pdfs/finance/Budget/FY2026AnnualBudget.pdf)
+(population served)†; HRSD, [FY2027 CIP, Nansemond](https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/cip/FY2027/12_Nansemond.pdf)
+(NP013820)†; HRSD, [news release, July 21, 2022](https://www.hrsd.com/index.php/news-release-july-21-2022)†; HRPDC,
+[Updates to Water Supply Plan](https://www.hrpdcva.gov/DocumentCenter/View/6594) (March 2021)† and
+[2011 plan, section 7](https://www.hrpdcva.gov/DocumentCenter/View/6738) (Table 7-1)†; Virginia Beach Public Utilities,
+[Lake Gaston Water Supply Pipeline](https://pu.virginiabeach.gov/lake-gaston-water-supply-pipeline)†; WHRO,
+[Tapping Gaston](https://www.whro.org/local-news/2021-06-16/tapping-gaston-a-water-pipeline-breathes-new-life-into-virginia-beach)
+(2021)†; Water Research Foundation, [Residential End Uses of Water, Version 2](https://www.waterboards.ca.gov/waterrights/water_issues/programs/bay_delta/california_waterfix/exhibits/docs/NRDC_TBI_DOW/NRDC-10.pdf)
+(2016, as filed with the California State Water Board)†; EIA, RECS 2020
+[CE1.4](https://www.eia.gov/consumption/residential/data/2020/c&e/pdf/ce1.4.pdf) and
+[CE2.4](https://www.eia.gov/consumption/residential/data/2020/c&e/pdf/ce2.4.pdf)†; DOE,
+[Fact of the Week #1307](https://www.energy.gov/node/4832913)†; Dominion Energy,
+[2026 Integrated Resource Plan Update](https://cdn-dominionenergy-prd-001.azureedge.net/-/media/content/about/our-company/irp/pdfs/2026-integrated-resource-plan-update.pdf)†,
+[load forecast to PJM, Sept. 2026](https://www.pjm.com/-/media/DotCom/committees-groups/subcommittees/las/2026/20260929/20260929-item-5ai---dominion_energy.pdf)†,
+[Q2 2026 earnings slides](https://s2.q4cdn.com/510812146/files/doc_financials/2026/q2/2026-07-31-DE-IR-2Q-2026-earnings-call-slides-vTCII.pdf)†,
+[CVOW](https://www.dominionenergy.com/about/delivering-energy/wind-power-projects/coastal-virginia-offshore-wind)† and
+[first monopile, May 22, 2024](https://investors.dominionenergy.com/news/press-release-details/2024/Dominion-Energy-Achieves-Another-Major-Milestone-for-Coastal-Virginia-Offshore-Wind-with-Installation-of-the-First-Monopile-Foundation/default.aspx)†;
+NREL, PVWatts v8 (run for Norfolk, 36.8508, −76.2859)†; Gagnon et al., [Rooftop Solar Photovoltaic Technical
+Potential in the United States](https://docs.nlr.gov/docs/fy16osti/65298.pdf) (NREL, 2016)†; LBNL,
+[U.S. Distributed Solar and Storage, 2026 Data Update](https://eta-publications.lbl.gov/sites/default/files/2026-08/distributed_solar_storage-2026_data_update_final.pdf)†;
+EIA, [Virginia state electricity profile](https://www.eia.gov/electricity/state/xls/SEP%20Tables%20for%20VA.xlsx)
+(2024)†; Cole et al., [Cost Projections for Utility-Scale Battery Storage](https://docs.nlr.gov/docs/fy25osti/93281.pdf)
+(NREL, 2025)†; Code of Virginia [§ 56-585.5](https://law.lis.virginia.gov/vacode/title56/chapter23/section56-585.5/),
+[§ 56-594.3](https://law.lis.virginia.gov/vacode/title56/chapter23/section56-594.3/),
+[§ 56-594](https://law.lis.virginia.gov/vacode/title56/chapter23/section56-594/),
+[§ 56-585.1:16](https://law.lis.virginia.gov/vacode/title56/chapter23/section56-585.1:16/) and
+[2026 Acts ch. 997](https://law.lis.virginia.gov/uncodifiedacts/2026/session1/chapter997/)†; Ameresco,
+[Norfolk Naval Shipyard](https://www.ameresco.com/u-s-navy-partners-with-ameresco-for-173-million-cleantech-energy-project-at-norfolk-naval-shipyard)
+(2021)†; Norfolk's building footprints (`data/raw/buildings.geojson`). † read by us in the source's own text or file.
+
+**Run** (from `data/`, after `upcycle_in_place.py prep`): `python3 -I scripts/upcycle_utilities.py`. Writes
+`data/output/upcycle_utilities.json`; Norfolk's roofs on the squares are cached in `data/raw/inplace/roof_norfolk.npy`.
+
+## Upcycled in place: who builds it, what the newcomers work at, who governs it (2026-12-16, no page yet, `data/scripts/upcycle_builders.py`)
+
+Jason: "if we bring in 6-14 million new people in we're remaking the region from a constitutional perspective. I'm
+okay with that but who governs that growth... there aren't enough workers here. So part of the new population is
+people that are moving here to build the new city and then stay. But there need to be jobs for them. I feel like the
+urbanization of East Asia in the late 20th century is most comparable but there might be a better model, and we'd have
+to account for the end of the Cold War and Bretton Woods".
+
+The levels are the ones above. A quote marked † was read by us in the source's own text or file; arithmetic on the
+figures is ours.
+
+**Who builds it.** Homes are people divided by household size, using the same forms as the utilities section above.
+Labour per home is NAHB's: 0.75 construction worker-years for a rental apartment and 1.71 for a single-family home.
+Cottages and attached homes get the range between the two, because a cottage is far smaller than NAHB's average house.
+NAHB leaves out self-employed subcontractors, so these are floors. The region's construction workforce is BLS's
+mining, logging and construction series for the metro: 42,600 in 2025. BLS publishes no construction-only series here,
+and OEWS counts 41,190 in construction and extraction jobs. In 2025 the metro permitted 3,953 homes. Its busiest year
+in the Census Bureau's files was 1986, with 23,006 (on the old metro boundary); 2005 had 11,360.
+
+| Level | People added | Homes | Construction worker-years | Years of today's whole workforce | Over 30 years: homes a year | Builders a year |
+|---|---|---|---|---|---|---|
+| Centres | 0.72M | 0.38M | 0.29M | 7 | 12,700 (0.6× the 1986 peak) | 9,500 |
+| Accessory homes | 1.05M | 0.45M | 0.34–0.77M | 8–18 | 15,000 (0.7×) | 11,300–25,700 |
+| Enough | 1.88M | 0.80M | 0.60–1.38M | 14–32 | 26,800 (1.2×) | 20,100–45,800 |
+| Cottage courts | 5.49M | 2.36M | 1.77–4.03M | 41–95 | 78,500 (3.4×) | 58,900–134,300 |
+| Four floors | 12.88M | 6.82M | 5.11M | 120 | 227,200 (9.9×) | 170,400 |
+
+The levels through Enough can be built by the region at a pace it has already reached once, with its builders roughly
+doubled. Cottage courts need one and a half to three times today's whole construction workforce on homes alone, for
+thirty years. That count leaves out plants, pipes, wind farms, parks and streets. So Jason's builders who stay are a
+requirement, not a choice. If every builder stays, their own households fill 2.5–5.7% of the homes built over the
+thirty years. Nationally, 26.3% of the construction labour force is foreign-born, and Virginia is one of the states
+where more than a quarter of construction workers are (NAHB, 2024 ACS)†.
+
+**What the newcomers work at.** Today the frame has 0.458 jobs per resident (LODES): 255,149 serve the people nearby
+(shops, schools, clinics) and 253,284 sell outside the region. The bases, the shipyards, the port and most offices
+are in that second group, the export base. The model already adds local-serving jobs at 0.23 per new resident. The
+rest has to come from new export work.
+
+| Level | Export jobs short at today's ratio | Times today's export base | Builders over 30 years cover |
+|---|---|---|---|
+| Centres | 0.16M | 0.6× | 6% |
+| Accessory homes | 0.24M | 0.9× | 5–11% |
+| Enough | 0.43M | 1.7× | 5–11% |
+| Cottage courts | 1.25M | 4.9× | 5–11% |
+| Four floors | 2.94M | 11.6× | 6% |
+
+For scale, today's export base includes shipbuilding and repair (30,200 in 2023, the most since 2000; HRPDC)† and
+54,373 federal civilian jobs (April 2026, down 11.2% from January 2025; ODU)†. The Defense Department accounts for
+about 4 of every 10 dollars of the region's economic activity (ODU 2024)†; defense spending was $28.9 billion in 2025
+(ODU 2026)†. None of these grows with the number of residents. Our reading: beyond Enough, jobs bind before water,
+power or builders do. A region of 6.6 million needs an export base five times today's, and nothing it now sells
+outside comes close. One caveat: in a much larger city, more work serves the city itself, so 0.23 local jobs per
+resident, calibrated on today's region, is likely low. We have not measured how much.
+
+**Where else growth on this scale was done.**
+
+| Where | How big, how fast | Land and money | Who built it, and did they vote |
+|---|---|---|---|
+| Seoul region, 1988–1991 | The drive built "2.14 million units ... including the 5 new cities – such as Bundang and Ilsan" (Seoul Metropolitan Government)†, about as many homes as the cottage level needs. Two-thirds were built by the private sector (Feather 2019)†. Bundang: 97,500 homes for 390,500 people, 1989–1996, US$3.17 billion (World Bank and LH 2024)† | Public bodies bought farmland at appraised value and sold serviced land to developers above the purchase price; the new towns "were mostly self-financed by issuing bonds and in most cases made a profit which was invested into loss-making projects like public housing" (World Bank and LH)† | Citizens moving within the country. The first new towns left "questions ... concerning the availability of job opportunities within these cities" (World Bank and LH)† |
+| West Germany, 1950s | Twelve million expellees and refugees; about 5.5 million dwellings short. Under the 1950 housing act the federal government financed 3.3 million dwellings in a decade, and private investors built 2.7 million more (bpb)† | The Lastenausgleich: a levy of 50% of taxable assets as of 21 June 1948, paid quarterly until 1979 (Federal Constitutional Court, 1968)†; more than DM 130 billion paid out by 1986 (Federal Government Bulletin, 1987)† | Expellees were citizens under the Basic Law (Art. 116)†. The guest workers recruited from 1955 were not: about 14 million came by 1973 and a little more than 11 million went home; they were housed "often in cramped collective quarters", and the country began to call itself a country of immigration only in 2001 (bpb)† |
+| Singapore, 1960–1985 | HDB's share of residents rose from 9% (1960) to 67% (1980), and has stayed above 80% since 1985 (National Library Board)† | Public land rose from 44% to over 85% of the island, 1960–2007, with compensation below market (Centre for Liveable Cities)†; CPF savings could buy homes from 1 September 1968 (CPF Board)† | In 1972 more than half of the jobs inside HDB estates were industrial (National Library Board)†. We found nothing on who the builders were |
+| Hong Kong | | Land is state property, leased (Basic Law Art. 7)†; land premium was 20.6% of government revenue (LegCo Research Office, 2022)† and goes to the Capital Works Reserve Fund (Liu 2014)† | |
+| Shenzhen, 1979–2020 | 17.56 million residents in 2020, 12.44 million of them "floating" (Shenzhen census bulletins, read through a summarizing fetch tool) | Its first land auction sold the 50-year use of a residential lot for 5.25 million yuan; a 1988 constitutional amendment let land-use rights be transferred (Shenzhen government, read through the same tool) | Without a local hukou, migrants "are unable to access even the most basic public services where they work. They have effectively been disenfranchised"; about half the people of the four largest cities were migrants in 2020 (KNOMAD/World Bank, 2021)† |
+| Israel, 1989–1995 | 610,100 immigrants from the former Soviet Union, 13.6% added to the population (Friedberg)†. Housing starts went from 19,850 (1989) to 42,890 (1990); building time fell from over 24 months to about 12 (GAO 1992)† | The government committed to buy up to 100% of unsold homes in the periphery and discounted land by up to 100% (GAO)† | Citizens on arrival (Nationality Law)†. Unemployment among recent arrivals was "between 40 and 70 percent" (GAO)†, and arrivals "often experience occupational downgrading" (Friedberg)† |
+| Hampton Roads, 1940–1944 | Civilian population 310,324 (April 1940) to 489,795 (November 1943); 158,984 people had moved in since 1940. Civilian non-farm jobs went from 91,500 to 195,000 (BLS Bulletin 826)† | Federal money: the federal and Norfolk housing authorities "supplied 3,462 dwellings for families and single workers", and "Many of the housing solutions... were designed for removal after the war period" (Library of Virginia blog) | War workers; we found nothing on whether they voted here |
+
+**Bretton Woods and the Cold War.** Until 1971 currencies were pegged to the dollar and the dollar to gold at $35 an
+ounce (Federal Reserve History)†; in early 1973 the pegs were dropped and currencies floated (IMF)†. Studwell names the
+East Asian recipe in his own words: "one: household farming (backed by credit, marketing and agronomic extension
+support); two: export-oriented manufacturing (in which infant industry subsidy is conditioned on export performance);
+and three: closely controlled finance"†. It rested on land reform
+("dispossession of landlords") and "capital controls that gave governments discretion over both domestic capital and
+footloose international capital" (Studwell, UNCTAD 2013)†. In Korea, banks were mostly government-owned, policy loans
+went out below market rates, and "Real interest rates were negative in the early 1960s and throughout the mid to
+late-1970s" (World Bank 1993)†. US procurement for the Vietnam War peaked at "nearly 3% of South Korean GDP"
+(Barteska et al., CEP 2026)†.
+
+Hampton Roads had its own Cold War demand, and lost a share of it. Between 1989 and 1998 the region lost more than 24%
+of its full-time military personnel and 21% of the civilians working for Defense (ODU 2005)†. Defense's share of the
+economy fell from 42% in 1990 to about 29% in 2000 (ODU 2000)†. ODU ties a fall in income per person, from 105.5% of
+the national figure in 1985 to 98.4% in 1999, to "the end of the Cold War" (ODU 2001)†.
+
+Our reading: East Asia matches the scale, but its jobs engine doesn't carry over. That engine was export
+manufacturing behind capital controls, credit at negative real rates, land reform, and an American war buyer, all
+settings of a pegged-currency world that ended in 1973. Hampton Roads' version of that buyer is the defense budget,
+which doesn't grow with residents and lost a quarter of its uniformed people in the 1990s. What does carry over is the land-and-money
+toolkit. Korea's public developer, Singapore's public land and Hong Kong's land premium all paid for the works out of
+the rise in land value. None of them needed capital controls to do it, and the regional land utility above is the same
+toolkit. The closest whole match is West Germany in the 1950s. Newcomers on the scale of the cottage level arrived as
+citizens with the vote, and a federal housing law and a levy on existing wealth housed them. In the same years the
+guest workers built beside them with no vote, and most were sent home: the model to avoid. Israel in the 1990s is the
+same story after Bretton Woods and after the Cold War, in a democracy with open capital. It is also the warning on
+jobs: skilled newcomers out of work, or working below their trade, for years first.
+
+**Who governs it.** What Virginia law allows today:
+
+- **A regional government.** It is created by the General Assembly, "within defined boundaries, as determined by the
+  General Assembly" (Constitution of Virginia, Art. VII §1)†. Every such law must "require the approval of the
+  organization of the regional government by a majority vote of the qualified voters voting thereon in each county
+  and city which is to participate" (§2)†. The Assembly may transfer to it "any services, functions, and related
+  facilities" of the localities inside it (§3)†. Its debt needs the Assembly's authority by general law and, in
+  general, its own voters' approval (§10(b))†. Our reading: the vote is taken in each place that is to join, so a
+  city can keep itself out but cannot keep the others out.
+- **Consolidation.** Adjoining cities may merge with "a majority of the voters of each locality proposing to
+  consolidate" (Code §§15.2-3501, -3507)†. "the last successful consolidation occurred in 1974 when the City of Suffolk
+  consolidated with Nansemond County", and "Nine subsequent consolidation efforts have failed at the voter referendum stage" (Commission on Local Government
+  2018)†.
+- **Annexation.** Cities may not file annexation against counties until July 1, 2032 (Code §15.2-3201)†. The region's
+  cities were drawn this way on purpose: the Commission names "the concentration of adjacent cities in the Hampton
+  Roads region that were created to prevent Norfolk and Portsmouth from future annexation"†. Chesapeake's own history
+  says Norfolk County and South Norfolk "fell victim to annexation suits" in the 1950s, losing "nearly 50,000
+  residents and 30 square miles" before they merged in 1962–63†. Not verified at a primary source: that one Virginia
+  city cannot annex another. The Code frames annexation as taking county territory, and only a secondary source states
+  the bar outright.
+- **Taxes.** "The General Assembly may by special act delegate the power of taxation to any county, city, town, or
+  regional government", but not to a regional authority that is none of these: "NVTA is not a county, city, town, or
+  regional government, and thus it is not a political subdivision to which the General Assembly may constitutionally
+  delegate its legislative taxing authority" (Marshall v. Northern Virginia Transportation Authority, Supreme Court of
+  Virginia, 2008)†. The regional taxes HRTAC spends are levied by the Assembly itself ("there is hereby levied and
+  imposed", Code §58.1-603.1)†. Our reading: an appointed regional fund can charge for what it provides, as HRSD and
+  the Port Authority do, but only an elected regional government could be handed a tax.
+- **Sharing growth.** Localities may agree "to enter into binding fiscal arrangements for fixed time periods, to exceed
+  one year, to share in the benefits of the economic growth of their localities" (Code §15.2-1301 A)†. The public
+  hearing waits on a Commission on Local Government review (§15.2-1301 B)†. Our reading: this is Virginia's voluntary
+  version of Minnesota's base-sharing below. Minnesota's is set by state law for the whole region.
+
+Bodies that already govern a piece of the region:
+
+| Body | Who sits | Money | How it decides |
+|---|---|---|---|
+| HRTAC (roads; the Regional Transit Fund) | 23 members: the chief elected officer of each of the 10 cities, an official from each of 4 counties, 5 legislators, 4 non-voting (Code §33.2-2602)† | A regional 0.7% sales tax and a fuel tax (§§58.1-603.1, 58.1-2295)†; $343.2 million collected in FY2025, $1.5 billion in cash, an $11.94 billion long-range plan (HRTAC FY2025 report)†; may issue bonds (§33.2-2606)† | Two-thirds of members voting, and two-thirds of the localities' officials voting, whose localities hold at least two-thirds of the population (§33.2-2604)† |
+| HRSD (sewer) | Eight commissioners appointed by the Governor; "no taxing authority" (HRSD FY2027 CIP)† | Rates and bonds; $1.95 billion of debt at June 2025 (ACFR)† | Created by referendum in 1940, after a 1938 vote fell short (HRSD)† |
+| HRT (buses, the Tide) | One elected official and one citizen from each city it serves, plus state members (HRT)† | | |
+| HRPDC (planning) | One vote per member; a majority of member localities decides (bylaws, 2022)† | | A voluntary association (HRPDC)†; its plan binds the commission, and we found no clause binding its members (Code §15.2-4210)† |
+
+Two clauses bear directly on this plan:
+
+- **HRTAC's population test.** On Census Bureau estimates for 2025 (the statute uses the census and the University of
+  Virginia's estimates), Virginia Beach holds 26.5% of HRTAC's population. That is not enough to block on its own,
+  since blocking needs more than a third. Virginia Beach with any one of Chesapeake (together 41.4%), Norfolk (40.0%),
+  Newport News (37.2%) or Hampton (34.5%) is enough. A project outside a locality can't fail only because that
+  locality's single no tipped the population test (§33.2-2604)†. The population is reset at each census and five
+  years after. Our reading: as newcomers arrive, the weight of the cities they settle in rises with them, with no new
+  law needed.
+- **Light rail.** "Funds from the Regional Transit Fund shall not be used to support the expansion of light rail
+  beyond the boundaries of a locality where light rail is operated on January 1, 2020" (Code §33.2-2600.1)†. That
+  locality is Norfolk. Paying for the rapid lines' rail outside Norfolk from that fund would need the General Assembly
+  to change the clause. In 2016 Virginia Beach voted 110,657 to 83,185 against spending local money to extend the line
+  (Virginia Department of Elections)†.
+
+Elsewhere:
+
+- **Portland Metro** was created by voters in 1978. It is elected (a president at large and six councilors by
+  district), holds "jurisdiction over matters of metropolitan concern", and manages the region's growth boundary,
+  which state law requires to hold "a 20-year supply of land" (Metro Charter; Metro)†.
+- **The Twin Cities' Metropolitan Council** (1967) is appointed by the governor. It "may require a local governmental
+  unit to modify any comprehensive plan" that departs from the regional system plans (Minn. Stat. §473.175)†. Under
+  Minnesota's Fiscal Disparities program, in place since 1971, each place puts 40% of the growth in its commercial and
+  industrial tax base into a shared pool. In 2025, 36.1% of all local commercial-industrial property taxes were paid
+  through it (Minnesota House Research)†.
+- **The Tennessee Valley Authority** (1933) is a federal corporation with its own bonds, "not ... guaranteed by the
+  United States" (16 U.S.C. §831n-4)†. It built Norris, Tennessee, for its dam workers, "the first town in this
+  country to use the greenbelt concept completely", and sold the town at auction in 1948 for $2,107,500 (National
+  Register nomination)†.
+- **The Port Authority of New York and New Jersey** (1921 compact) "has no power to levy taxes or assessments". It
+  borrows on its own credit and charges for its facilities (Official Statement, 2026)†.
+
+Our reading on governing growth this large: every model above settled one question first, whether newcomers vote
+where they build. West Germany's expellees and Israel's arrivals did; guest workers and Shenzhen's floating
+population did not, and both still show it. In Virginia, a new regional body could be created only by a vote of the
+people already there, in each place that joins. After that, a population-weighted rule like HRTAC's hands power to
+the newcomers as they come. The fund this project describes already works like HRSD and the Port Authority, with
+charges, its own credit and no taxes. Minnesota's base-sharing is the tested way to keep a city that gains the
+growth from keeping all of its tax base.
+
+**Limits.** Homes only: the builders the plants, pipes, wind farms and streets need are not counted. NAHB's labour
+figures are national, from 2019 prices, and leave out the self-employed. The export gap holds today's ratio of jobs to
+residents fixed. Across US metros the local share barely moves with size, so that part holds (see the next
+section); how a much larger region would change the rest of the ratio is not measured here. We found no
+vote counts for the 1952, 1962–63 and 1973 consolidations except Newport News and Warwick's (4,398–873 and
+3,938–3,253; City of Newport News)†.
+
+Sources: NAHB, [National Impact of Home Building, April 2020](https://www.nahb.org/-/media/NAHB/news-and-economics/docs/housing-economics-plus/special-studies/2020/special-study-national-impact-of-homebuilding-and-remodeling-april-2020.pdf)†
+and [Eye on Housing, April 6, 2026](https://eyeonhousing.org/2026/04/which-states-and-construction-trades-depend-the-most-on-immigrant-workers/)†;
+BLS, [CES SMU51472601500000001](https://data.bls.gov/timeseries/SMU51472601500000001)† and
+[OEWS, Virginia Beach, May 2025](https://www.bls.gov/regions/mid-atlantic/news-release/occupationalemploymentandwages_virginiabeach.htm)†;
+Census Bureau Building Permits Survey, [CBSA 2025](https://www2.census.gov/econ/bps/CBSA%20(beginning%20Jan%202024)/cbsa2025a.txt)†,
+[2005](https://www2.census.gov/econ/bps/Metro%20(ending%202023)/ma2005a.txt)† and [1986](https://www2.census.gov/econ/bps/Metro%20(ending%202023)/ma1986a.txt)†;
+HRPDC, [Defense Benchmarks 2024](https://www.hrpdcva.gov/DocumentCenter/View/13812/03-Defense-BM-2024-PDF)†;
+ODU, State of the Region [2000](https://ceapodu.com/wp-content/uploads/2026/06/SOR_00.pdf)†,
+[2001](https://ceapodu.com/wp-content/uploads/2026/06/SOR01.pdf)†, [2005](https://ceapodu.com/wp-content/uploads/2026/06/SOR2005.pdf)†,
+[2024](https://ceapodu.com/wp-content/uploads/2026/06/152902_ODU-SoR-WEB.pdf)† and [2026](https://ceapodu.com/wp-content/uploads/2026/10/166257_ODU_SoR_WEB.pdf)†;
+Seoul Metropolitan Government, [Seoul Housing Policy](https://seoulsolution.kr/fr/node/6045)†;
+Feather, [IJHMA 2019](https://ideas.repec.org/a/eme/ijhmap/ijhma-01-2019-0004.html)†;
+World Bank and LH, [A Story of Urban Development in Korea, 2024](https://documents1.worldbank.org/curated/en/099061824045029920/text/P176974-1e0a8f5e-221f-46b9-a72e-773502f30b22.txt)†;
+bpb, [Wohnungspolitik seit 1945](https://www.bpb.de/shop/zeitschriften/apuz/183442/wohnungspolitik-seit-1945/)† and
+[Erstes Anwerbeabkommen vor 65 Jahren](https://www.bpb.de/kurz-knapp/hintergrund-aktuell/324552/erstes-anwerbeabkommen-vor-65-jahren/)†;
+Federal Constitutional Court, [1 BvR 610/60](https://www.haufe.de/id/entscheidung/bverfg-beschluss-vom-21051968-1-bvr-61060-HI1074977.html)†;
+Federal Government, [Bulletin, 1 September 1987](https://www.bundesregierung.de/breg-de/service/bulletin/35-jahre-lastenausgleichsgesetz-806834)†;
+[Basic Law Art. 116](https://www.gesetze-im-internet.de/gg/art_116.html)†;
+National Library Board, [Our Home Sweet Home](https://biblioasia.nlb.gov.sg/vol-14/issue-2/jul-sep-2018/our-home-sweet-home/)†;
+Centre for Liveable Cities, [Land Acquisition and Resettlement](https://smartnet.niua.org/sites/default/files/resources/USS_Land_Acquisition_and_Resettlement.pdf)†;
+CPF Board, [CPF70, Chapter 3](https://www.cpf.gov.sg/content/dam/web/member/infohub/cpf70/Chapter%203-%20A%20Stake%20in%20Singapore.pdf)†;
+[Hong Kong Basic Law](https://www.basiclaw.gov.hk/en/basiclaw/chapter1.html)†; LegCo Research Office,
+[ISSF03/2022](https://legco.gov.hk/research-publications/english/2022issf03-major-sources-of-government-revenue-20220526-e.pdf)†;
+Liu, [IGEF Working Paper 19](https://www.igef.cuhk.edu.hk/igef_media/working-paper/IGEF/igef%20working%20paper%20no.%2019%20english%20version.pdf)†;
+Shenzhen Statistics Bureau, census bulletins [No. 3](https://www.sz.gov.cn/cn/xxgk/zfxxgj/tjsj/tjgb/content/post_8772097.html)
+and [No. 6](https://www.sz.gov.cn/cn/xxgk/zfxxgj/tjsj/tjgb/content/post_8772100.html);
+Chan, [KNOMAD Policy Brief 16](https://documents1.worldbank.org/curated/en/099602108162412425/pdf/IDU-d5869799-d4e1-4013-b821-7feee15cb1e7.pdf)†;
+Friedberg, [Brown WP 96-28](https://economics.brown.edu/sites/g/files/dprerj726/files/papers/96-28.pdf)†;
+GAO, [NSIAD-92-119](https://www.gao.gov/assets/nsiad-92-119.pdf)†;
+BLS, [Bulletin 826](https://fraser.stlouisfed.org/files/docs/publications/bls/bls_0826_1945.pdf)†;
+Library of Virginia, [Uncommonwealth, 6 November 2024](https://uncommonwealth.lva.virginia.gov/?p=42631);
+Federal Reserve History, [Nixon Ends Convertibility](https://www.federalreservehistory.org/essays/gold-convertibility-ends)†;
+IMF, [Money Matters](https://www.imf.org/external/np/exr/center/mm/eng/mm_rs_01.htm)†;
+Studwell, [UNCTAD, Astana 2013](https://unctad.org/system/files/non-official-document/osg_2013_Astana_Studwell_en.pdf)†;
+Kim and Leipziger, [World Bank 1993](https://documents1.worldbank.org/curated/en/441571468753249695/pdf/multi0page.pdf)†;
+Barteska, Kim, Lane and Lee, [CEP DP2210](https://cep.lse.ac.uk/_new/publications/abstract.asp?index=12524)†;
+[Constitution of Virginia, Art. VII](https://law.lis.virginia.gov/constitution/article7/)†;
+Code of Virginia [§15.2-3201](https://law.lis.virginia.gov/vacode/title15.2/chapter32/section15.2-3201/)†,
+[§15.2-3501](https://law.lis.virginia.gov/vacode/title15.2/chapter35/section15.2-3501/)†,
+[§15.2-3507](https://law.lis.virginia.gov/vacode/title15.2/chapter35/section15.2-3507/)†,
+[Title 33.2, Chapter 26](https://law.lis.virginia.gov/vacodefull/title33.2/chapter26/)† and
+[§15.2-4210](https://law.lis.virginia.gov/vacode/title15.2/chapter42/section15.2-4210/)†;
+Commission on Local Government, [Report on Annexation Alternatives, 2018](https://rga.lis.virginia.gov/Published/2018/HD11/PDF)†;
+Supreme Court of Virginia, [Marshall v. NVTA, Record No. 071959, February 29, 2008](https://www.vacourts.gov/opinions/opnscvwp/1071959.pdf)†;
+Code of Virginia [§15.2-1301](https://law.lis.virginia.gov/vacode/title15.2/chapter13/section15.2-1301/)† and
+[§58.1-603.1](https://law.lis.virginia.gov/vacode/title58.1/chapter6/section58.1-603.1/)†;
+City of Chesapeake, [History](https://www.cityofchesapeake.net/1685/History-of-Chesapeake)†;
+City of Newport News, [History of Consolidation](https://www.nnva.gov/282/History-of-Consolidation)†;
+HRTAC, [FY2025 report](https://rga.lis.virginia.gov/Published/2025/RD554/PDF)†;
+HRSD, [history](https://www.hrsd.com/history)†, [FY2027 CIP](https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/cip/FY2027/01_Introduction.pdf)†
+and [FY2025 ACFR](https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/finance/ACFR/FY2025_ACFR.pdf)†;
+HRT, [Governing board](https://gohrt.com/agency/governing-board)†; HRPDC, [What is the HRPDC](https://hrpdcva.gov/1279/What-is-the-HRPDC)†
+and [bylaws](https://www.hrpdcva.gov/DocumentCenter/View/500/HRPDC-Bylaws-PDF)†;
+Virginia Department of Elections, [2016 Virginia Beach light rail question](https://historical.elections.virginia.gov/contest/161214)†;
+Census Bureau, [county population estimates, Vintage 2025](https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv)†;
+Metro, [Urban growth boundary](https://www.oregonmetro.gov/what-metro-does/land-use-and-development/2040-growth-concept/urban-growth-boundary)†
+and [1992 Charter](https://rim.oregonmetro.gov/WebDrawer/Record/158042/File/document)†;
+Minn. Stat. [§473.175](https://www.revisor.mn.gov/statutes/cite/473.175)†; Minnesota House Research,
+[The Fiscal Disparities Program](https://www.house.mn.gov/hrd/pubs/ss/ssfisdis.pdf)†;
+[16 U.S.C. §831n-4](https://www.law.cornell.edu/uscode/text/16/831n-4)†;
+National Register nomination, [Norris](https://npgallery.nps.gov/GetAsset/d5c187f2-b957-4cd2-9d54-1ae744142720)†;
+Port Authority, [Official Statement, Series 251](https://www.panynj.gov/content/dam/corporate/consolidated-bonds-&-notes-pdfs/port-authority-OS-series-251.pdf)†.
+† read by us in the source's own text or file.
+
+**Run** (from `data/`, after `upcycle_in_place.py`): `python3 -I scripts/upcycle_builders.py`. Writes
+`data/output/upcycle_builders.json`.
+
+## Upcycled in place: what the region buys from elsewhere, and what it could make (2026-12-16, no page yet, `data/scripts/upcycle_imports.py`)
+
+Jason, 12-16: "We import jobs by exporting goods and services in logistics. But what about the jobs we export by
+importing goods? I'm thinking, what is this region importing, and what imports can we feasibly replace? We're
+surrounded by agricultural powerhouses that are going to waste... but what about manufacturing or even design?"
+
+Two measures. Goods: the federal freight model (FAF 5.7.1, 2024) counts what arrives in the region, what moves within
+it and what leaves. Jobs: County Business Patterns (2022) counts private jobs by industry, so we can set the region
+beside the 20 other US metros of 1.2 to 2.5 million people and ask, industry by industry, what a metro this size
+usually keeps at home that this one buys from elsewhere.
+
+**Goods.** In 2024, $57.3 billion of goods arrived in the region's Virginia part ($7.8 billion of it from abroad),
+$26.4 billion moved within it, and $28.5 billion left. Arrivals less departures came to $28.8 billion, about $16,600 a
+resident.
+
+| Goods | In | Out | In less out | A resident |
+|---|---:|---:|---:|---:|
+| Electronics, pharmaceuticals, textiles, machinery, instruments | $19.8B | $5.4B | $14.4B | $8,300 |
+| Mixed freight (store and parcel stock) | $10.2B | $3.7B | $6.5B | $3,730 |
+| Cars and fuel | $4.4B | $1.1B | $3.2B | $1,870 |
+| Building materials | $4.8B | $2.7B | $2.1B | $1,220 |
+| Food and drink | $7.6B | $8.3B | −$0.6B | −$370 |
+
+FAF counts goods that pass through a warehouse or terminal here as arriving and then leaving, so "in" overstates what
+the region uses. In less out is the closer measure. It also shows gasoline and fuel oil as mostly moving within the
+region, because their last leg runs from terminals here. That says where the trucks start, not where the fuel is made.
+
+Food is the surprise. By value the region ships out more food than it takes in: packed meat and seafood, other
+foodstuffs and drink leave; live animals ($1.1 billion, in less out), grain, feed and produce arrive. The food the
+region already makes goes out, and what reaches its tables comes in. The freight model can't say how much of what
+residents eat is grown nearby.
+
+**Jobs.** The region has 142,856 fewer private jobs than the median metro its size: 0.355 a resident against 0.435.
+Its adults don't work less. Counting uniformed service, 63.0% of adults here work, against 63.3% in the median peer;
+5.4% of adults here serve in uniform (78,914), against 0.1% there (ACS 2024). Federal civilians add 54,373 (April
+2026, above). In this region, the federal government holds the jobs private employers hold elsewhere.
+
+What a metro this size usually keeps at home and this one doesn't, by sector (private jobs short of the median peer,
+summed over the industries that are short):
+
+| Sector | Short | Largest gaps |
+|---|---:|---|
+| Making things (not ships) | 20,120 | chemicals 4,219; metal products 3,699; plastics 2,491; food 2,093 |
+| Wholesale | 18,431 | durable goods 11,640; groceries and other nondurables 6,468 |
+| Health and care | 16,112 | hospitals 11,279 (military hospitals do part of this here); social care 4,833 |
+| Finance and insurance | 15,661 | insurance 7,459; lending 5,353; investment 2,845 |
+| Moving goods | 12,816 | trucking 6,273; couriers 3,761; warehousing 1,922 |
+| Headquarters | 12,671 | company and regional offices |
+| Building trades | 9,721 | specialty trades 8,067; building 1,654 |
+
+Above the median peer: ships (28,114 more), professional services (4,962, almost all engineering), groceries, port
+services, real estate and hotels.
+
+**Does a bigger region keep more of its jobs at home?** Not for the jobs that serve residents directly. The in-place
+model adds jobs in retail, schools, health care, the arts, food and lodging and other services at the region's rate
+today. Across US metros, private jobs in those industries a resident barely move with size: 0.188 in metros of
+0.5–1.2 million, 0.196 at 1.2–2.5 million, 0.193 at 2.5–4.5 million, 0.194 at 4.5–10 million and 0.205 in New York
+and Los Angeles. All private jobs a resident don't rise either, about 0.43 from 1.2 million up. So the in-place
+model's ratio holds. In the median peer, the jobs that don't serve residents directly come to 0.24 a resident: making
+things, wholesale, freight, finance, offices, headquarters. Some of each sells outside the metro and some replaces what
+it would otherwise import. A larger region needs that 0.24 for every newcomer, and import replacement is the part of
+it the region can make for itself.
+
+**Farms around the region.** In 2022, the 28 counties around the region sold $3.0 billion of farm goods from 2.1
+million acres (Census of Agriculture). The 28 are the region's ten farming localities, the Eastern Shore and 16
+counties of northeastern North Carolina. That's about twice what the region's people pay farms anywhere for
+everything they eat. Virginians spend $6,727 a person a year on food (ERS, 2025). Of each dollar, 18.9 cents spent
+at home and 7.5 cents spent eating out reach a farm, about $855 a person, $1.5 billion for the region. In dollars,
+the ring could feed the region twice over. It doesn't, because of what it grows:
+
+| The ring sells | At least | Share |
+|---|---:|---:|
+| Grains and oilseeds (corn, soy, wheat) | $776M | 26% |
+| Poultry and eggs | $632M | 21% |
+| Cotton | $328M | 11% |
+| Hogs | $256M | 9% |
+| Other field crops and hay (peanuts: 90,000 acres) | $105M | 3.5% |
+| Vegetables | $88M | 2.9% |
+| Fruit and nuts | $4M | 0.1% |
+
+It sold $11.7 million straight to people and $37 million to local shops, institutions and food hubs (both at least).
+Feed, fibre and contract meat fill the ring; the food people nearby eat as it's grown is 3% of its sales. The census
+withholds a county's figure where it would show one farm's, so each line is a floor; the total is complete.
+
+Sarah Taber ran for North Carolina's Commissioner of Agriculture in 2024 on what would change that, and lost, 45.0%
+to 52.6% (NC State Board of Elections). Her case was infrastructure, not farmers markets: "If we actually want to have
+a local and regional food system that replaces the big scale commodities, you have to think a little bigger... So
+regional food systems don't just mean farmers markets, they mean infrastructures" (Sarah Melotte, The Daily
+Yonder, March 2024, read in Cardinal Pine's reprint). The Assembly summed up the platform as "processing and freezing facilities for vegetable production
+and a saucing plant to process tomatoes grown Down East"; her opponent answered that the state already invests in
+vegetable processing and that her idea is "eight years behind."
+
+The jobs are in that processing, and the region is short of it. Against its peers it has about 1,040 fewer bakery
+jobs, 349 fewer in fruit and vegetable preserving, 280 fewer in dairy and 1,656 fewer in grocery wholesale. It
+already has more than its share of meat (1,229 more) and seafood processing (364 more). The studies say the gains are
+real and modest. USDA's report to Congress: "the most direct way local food systems can affect local economies is
+through import substitution", but "without accounting for opportunity cost, economic impacts are likely to be
+overstated" (ERS AP-068, 2015). A review of 24 studies: local food "may be more appropriately considered as a means
+of increasing social cohesion than a motor of rural development" (Benedek, Fertő and Szente, 2020). The case for
+growing the region's food nearby is what it puts on tables, not the jobs it makes. A University of Chicago survey for
+Virginia's food banks found 43% of households in southeastern Virginia and the Eastern Shore food insecure, against
+the 15–20% USDA's national surveys had shown for Hampton Roads (WHRO, September 2026), and Norfolk's own food plan lists
+"Rapidly losing local farmers" and the lack of any regional food assessment (EPA Local Foods, Local Places, 2022).
+
+**Building parts.** The build-out is the one market here big enough to found an industry, and the region is short
+of it today. Across the factories that make building parts (trusses and panels, other wood products, concrete,
+structural and ornamental metal, fasteners, valves, heating and cooling equipment, cabinets, lighting and wiring
+devices), it has about 4,600 fewer jobs than its peers, and its building trades are another 9,700 short. Finishing
+Enough in 30 years means about 26,800 homes a year (above). That's close to all the homes Sweden started in 2023 (29,350), and
+Sweden builds most of its houses in factories: "monteringsfärdiga småhus av trä" (ready-to-assemble timber houses)
+hold "en marknadsandel på 85–90 procent" of its small-house market (TMF, Trähusbarometern, March 2024). Its whole
+factory-housing trade, houses, cabins and building elements, employs "nästan 5 785" people (SCB, as TMF reports it).
+Japan built 93,082 factory homes in 2024, 11.7% of its starts (MLIT). The US builds 1% of its new single-family
+houses as modules and 2% from panels or precut kits; 97% of each kind of home is still built on site (Census, Survey
+of Construction, 2025). So a regional plant is plausible, but it would add thousands of jobs, not hundreds of
+thousands.
+
+The region's biggest manufacturer already builds this way. Newport News Shipbuilding builds carriers from
+prefabricated blocks: "smaller sections of the ship are welded together to form large structural units, equipment is
+installed, and the large units are lifted into the dry dock" (HII, 2017). HII now sends more of that block work out:
+"In 2026, HII plans to outsource more than 2.5 million hours of shipbuilding work, a 30% increase from 2025", with
+carrier units built "across Michigan, Virginia and Louisiana" (HII, April 2026). The skills are here: welders at 1.83
+times the national share of jobs, mechanical engineers at 1.52, electrical at 1.45 (OEWS, May 2025).
+
+Two warnings. Katerra, the best-funded attempt to make US building a factory trade, "raised close to $3 billion in
+equity investments but was unable to generate a profit" and filed for bankruptcy in 2021 (ENR). Structurlam built a
+cross-laminated timber plant in Arkansas for Walmart's new headquarters; when that contract ended, it suspended
+operations, and "the move impacts 144 jobs" (Talk Business & Politics, January 2023). A plant needs a steady pipeline
+from many buyers. A regional build-out paced over decades is that pipeline; a single anchor project isn't.
+
+**Who makes building parts here now.** Inside the metro there are three truss plants (138 jobs), eight precast
+plants (286), 19 structural steel fabricators (506) and 38 cabinet shops (305), and no plant that builds whole homes or
+prefabricated buildings (County Business Patterns, 2022). Two of the plants are new. Annandale Millwork and Frogale
+Lumber Supply opened an $11.5 million plant in Newport News in April 2026 to make "roof and floor trusses,
+prefabricated structural wall panels, and custom and stock millwork" (Progressive Railroading), with 154 jobs (WAVY).
+Newport News Shipbuilding opened a Norfolk site in 2023 "constructing steel panels that will eventually make up units
+of" the carrier Enterprise (HII). Kempsville Components in Chesapeake makes trusses and wall panels (Carter Lumber),
+and Atlantic Metrocast in Portsmouth lists structural wall panels among its precast (PCI Mid-Atlantic).
+
+Whole homes come from outside, and not many. Virginia sold 1,393 residential registration seals in 2022, one per
+module, against 3,985 commercial (DHCD). The nearest plants licensed to build homes are in Southside Virginia and
+central North Carolina (North Carolina's modular registry). The nearer ones have closed one by one: Clayton in
+Henderson, North Carolina, with 113 workers (2011); Champion in Salisbury, with 93 (2014); Commodore in Danville, which
+moved the work to its North Carolina factory, "newer and more up to date than the Danville one" (2014); and Excel
+Homes in Rocky Mount, Virginia, when its parent company was liquidated in 2016, though its manager said the plant "has
+been profitable for the last five quarters". Cardinal Homes in Wylliesburg, which employed 266 before 2008 and 60 in
+2020, went through Chapter 11 and was sold for $5.8 million. indieDwell announced a steel modular plant in Newport News
+in May 2021 with over 200 jobs (WTKR); it was "under construction" in June 2022 (Area Development), and we found no
+record of it opening.
+
+**Design.** The region's design trade is engineering, and it works for the Navy and the yards: 12,458 jobs in
+engineering services, 6,735 more than the median peer (County Business Patterns, 2022), and 20,930 architecture and
+engineering jobs in all, 1.63 times the national share (OEWS, May 2025). Design that serves the region itself is small
+and a little short of its peers: architecture firms 864 jobs (211 short), landscape architecture 38 (102 short),
+interior, industrial and graphic design together 356 (237 short), advertising 1,531 short. Architects hold 0.80 of
+the national share of jobs here, interior designers 0.67. The build-out would need far more of both, and the engineers
+who now design ships are the nearest source of people to design building parts.
+
+**Does import replacement work?** Jane Jacobs built her theory of cities on it: "this process of replacing present
+imports, and buying others instead, is probably the chief means by which economic life expands, and by which national
+economies increase their total volumes of goods and services" (The Economy of Cities, 1969, p. 148, as quoted by Ikeda
+2024). It doesn't shrink trade: "An import-replacing city does not, upon replacing former imports, import less than it
+otherwise would, but shifts to other purchases in lieu of what it no longer needs from outside" (Cities and the Wealth
+of Nations, 1984, as quoted in Reason). And she wrote this region's warning: "once a city, or any other settlement,
+comes to depend upon prolonged military work as an appreciable, normal part of its economic base, the military
+production must be maintained indefinitely or the economy shrinks" (as quoted by Peter Bauer, New York Review of
+Books, 1985).
+
+The measured evidence is thinner than the theory. We found no direct test of import replacement at metro scale. The
+nearest measures: each new manufacturing job in a city brings 1.59 local service jobs, but growth in one part of the
+traded sector has "no discernible effect on other parts of the tradable sector", so local supply chains pull little
+(Moretti 2010). Later estimates put local multipliers "closer to 1.5 than to 2.0" (Bartik and Sotherland 2019).
+Buy-local campaigns, counted net, do "not make a major contribution to the state economy" (Hughes and
+Isengildina-Massa 2015), and subsidised places can pull jobs from their neighbours (Einiö and Overman 2020). Bases
+feed their towns weakly too: base-closure job losses come with multipliers "mostly less than one" (Hooker and Knetter
+2001), and closed bases had replaced 72% of their lost civilian jobs by 2005 (GAO-05-138).
+
+**Our reading.** Three imports are worth replacing, in this order:
+
+1. **Building parts,** because the build-out makes the market, the shipyards hold the skills, and the region is
+   already about 4,600 jobs short of its peers in them. A plant owned by the fund or a builders' co-op would also set
+   the pace of the build-out, so whoever owns the plants matters as much as whether there are any.
+2. **Food processing:** vegetables, bakeries, dairy. Modest in jobs, large on the region's tables, and the ring's
+   land already exists.
+3. **Cars and fuel,** by not buying them. Cars and fuel take $3.2 billion a year more into the region than leaves
+   it, about $1,870 a resident. Going car-free is import replacement by avoidance, and by Jacobs's own account the
+   money doesn't vanish: it shifts to other purchases, more of them local.
+
+The biggest gaps, wholesale (18,400), finance and insurance (15,700) and headquarters (12,700), are the kinds of work
+that come to a metro as it grows larger and more varied, not the kinds a plan can plant. Electronics and medicines
+($10.3 billion a year, in less out) are made in a few places worldwide and are not candidates.
+
+**Limits.** FAF is a model, built from the Commodity Flow Survey and trade data, not a count; its smaller flows are
+estimates, and its warehouse and terminal legs blur what the region uses with what passes through. County Business
+Patterns leaves out government, the military, farms and the self-employed, and its small cells are noise-infused. The
+peer test says what metros this size usually keep at home, not what this one could. Some of each peer's jobs sell
+outside its own metro. The farm census withholds small cells. The farm share of the food dollar is national and is
+for US-grown food. Jacobs's words are quoted second-hand: we could not open the books. The Swedish employment figure
+counts cabins and building elements as well as homes.
+
+Sources: FHWA and ORNL, [Freight Analysis Framework 5.7.1, 2018–2024](https://faf.ornl.gov/faf5/Data/Download_Files/FAF5.7.1_2018-2024.zip)†
+and [its data dictionary](https://faf.ornl.gov/faf5/data/FAF5_metadata.xlsx)†;
+Census Bureau, County Business Patterns 2022, [metros](https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22msa.zip)†
+and [US](https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22us.zip)†;
+Census Bureau, [metro population estimates, Vintage 2023](https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/metro/totals/cbsa-est2023-alldata.csv)†
+and [state and US totals, Vintage 2024](https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/state/totals/NST-EST2024-ALLDATA.csv)†;
+Census Bureau, [ACS 2024 1-year, table B23025](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/acsdt1y2024-b23025.dat)†;
+USDA NASS, [2022 Census of Agriculture, full dataset](https://www.nass.usda.gov/sites/default/files/datasets/qs.census2022.txt.gz)†;
+USDA ERS, [state food sales per person](https://www.ers.usda.gov/media/5208/state-food-sales-per-capita-with-taxes-and-tips-for-all-purchasers.csv)†,
+[Food Dollar summary findings](https://www.ers.usda.gov/data-products/food-dollar/summary-findings)† and
+[Trends in U.S. Local and Regional Food Systems, AP-068](https://ers.usda.gov/media/8721/ap-068.pdf)†;
+Benedek, Fertő and Szente, [Sustainability 12(9), 3524, 2020](https://www.mdpi.com/2071-1050/12/9/3524/pdf)†;
+NC State Board of Elections, [5 November 2024 results](https://er.ncsbe.gov/enr/20241105/data/results_0.txt)†;
+The Daily Yonder in [Cardinal Pine, 27 March 2024](https://cardinalpine.com/2024/03/27/meet-the-woman-running-for-nc-ag-commissioner-to-empower-rural-residents)†;
+[The Assembly](https://www.theassemblync.com/politics/sarah-taber-democrat-ag-commissioner-republican-troxler/)†;
+[WHRO, 30 September 2026](https://www.whro.org/business-growth/2026-09-30/half-of-hampton-roads-households-may-not-know-where-their-next-meal-is-coming-from-study-shows)†;
+City of Norfolk, [Local Foods, Local Places action plan](https://www.norfolk.gov/DocumentCenter/View/88193)†;
+TMF, Trähusbarometern ([March 2024](https://via.tt.se/files/3236590/3429665/54935/sv)† and
+[later edition](https://via.tt.se/files/3236590/4357795/325348/sv)†);
+MLIT, [housing starts 2024](https://www.mlit.go.jp/report/press/content/kencha24.pdf)†;
+Census Bureau, [Survey of Construction, construction method](https://www.census.gov/construction/chars/xls/conmethod_cust.xls)†;
+HII, [Kennedy's 704-metric-ton lift, 23 January 2017](https://hii.com/news/releases-jfk-704-metric-ton-lift)† and
+[Sea-Air-Space 2026](https://finviz.com/news/345867/at-sea-air-space-2026-hii-celebrates-manufacturing-job-creation-expansion-of-us-shipbuilding-industrial-base)†;
+[ENR on Katerra](https://www.enr.com/articles/51869-katerra-files-for-bankruptcy-seeks-to-reorganize-us-operations)†;
+[Talk Business & Politics on Structurlam](https://talkbusiness.net/2023/01/structurlam-suspends-operations-cuts-jobs-in-conway/)†;
+BLS, [OEWS May 2025, metro areas](https://www.bls.gov/oes/special-requests/oesm25ma.zip)†;
+Ikeda, [chapter 6 in Jane Jacobs's economics, Springer 2024](https://link.springer.com/content/pdf/10.1007/978-981-99-5362-2_6.pdf)†;
+[Reason, December 1984](https://reason.com/1984/12/01/jacobs-ladder-to-prosperity/)†;
+[New York Review of Books, 7 November 1985](https://www.nybooks.com/articles/1985/11/07/city-lights/)†;
+Moretti, [Local Multipliers, 2010](https://eml.berkeley.edu/~moretti/multipliers.pdf)†;
+Bartik and Sotherland, [Upjohn WP 19-301](https://econpapers.repec.org/paper/upjweupjo/19-301.htm)†;
+Hughes and Isengildina-Massa, [Food Policy 54, 2015](https://ideas.repec.org/a/eee/jfpoli/v54y2015icp78-84.html)†;
+Einiö and Overman, [CEP](https://cep.lse.ac.uk/_NEW/PUBLICATIONS/abstract.asp?index=7354)†;
+Hooker and Knetter, [Economic Inquiry 39(4), 2001](https://ideas.repec.org/a/oup/ecinqu/v39y2001i4p583-98.html)†;
+GAO, [GAO-05-138](https://www.gao.gov/assets/a245059.html)†;
+[Progressive Railroading on Annandale Millwork](https://www.progressiverailroading.com/shippers/news.aspx?id=76790)†;
+[WAVY, 15 January 2026](https://www.wavy.com/news/local-news/annadale-millwork-to-build-new-facility-in-newport-news-adding-154-jobs/amp/)†;
+HII, [Newport News Shipbuilding opens Norfolk site, 2023](https://www.hii.com/news/hii-newport-news-shipbuilding-opens-additional-site-norfolk-2023)†;
+Carter Lumber, [manufacturing facilities](https://www.carterlumber.com/manufacturing/manufacturing-facilities)†;
+PCI Mid-Atlantic, [producer members](https://www.pci.org/PCIMidAtlantic/Members/Producers.aspx)†;
+DHCD, [2022 Virginia Off-Site Construction](https://www.dhcd.virginia.gov/sites/default/files/DocX/bfr-annual-reports/2022-bfr-off-site-construction-annual-report.pdf)†;
+North Carolina Department of Insurance, [modular manufacturer directory](https://apps.ncdoi.net/f?p=119:57)† (searched for active and
+inactive plants in Virginia and North Carolina, 16 December 2026);
+Business North Carolina, [February 2011, via vLex](https://law-journals-books.vlex.com/vid/henderson-252801090)†;
+[Manufactured Home Pro News, 16 January 2014](https://www.manufacturedhomepronews.com/modular-home-manufacturing-plant-to-close/)† and
+[12 May 2016](https://www.manufacturedhomepronews.com/innovative-building-systems-closing-champion-may-pick-up-the-pieces/)†;
+[WSET, 27 February 2014](https://wset.com/archive/commodore-homes-moving-danville-operation-to-north-carolina-plant)†;
+The Charlotte Gazette, [12 February 2020](https://thecharlottegazette.com/2020/02/12/cardinal-homes-to-be-sold/)† and
+[4 March 2020](https://thecharlottegazette.com/2020/03/04/cardinal-sold-for-5-8-million/)†;
+[WTKR, 19 May 2021](https://www.wtkr.com/news/over-200-jobs-to-come-to-newport-news-with-new-modular-housing-manufacturer-facility)† and
+[Area Development, 20 June 2022](https://www.areadevelopment.com/newsItems/6-20-2022/indiedwell-brawley-california.shtml)†.
+† read by us in the source's own text or file.
+
+**Run** (from `data/`): `python3 -I scripts/upcycle_imports.py --fetch` once, then `python3 -I scripts/upcycle_imports.py`.
+Writes `data/output/upcycle_imports.json`.
+
+## The car's cost, by household (2026-12-18, no page yet, `data/scripts/car_cost.py`)
+
+A reader said the model's car cost looked low: over $1,000 a month, and nearer $10,000 a car than $6,000. Jason: "it's not
+a sourced number." So we went back to the source. The model had priced every car at what American households spend per
+vehicle on average, $6,470. The Bureau of Labor Statistics splits that by whether a household rents or owns
+(Consumer Expenditure Surveys 2025, Table 1710,
+https://www.bls.gov/cex/tables/calendar-year/mean-item-share-average-standard-error/cu-housing-tenure-2025.xlsx):
+
+| 2025, a year | Vehicles | Purchases + fuel + other | A household | A month | A vehicle |
+|---|---|---|---|---|---|
+| All households | 1.9 | $5,023 + $2,503 + $4,765 | $12,291 | $1,024 | $6,469 |
+| Owners | 2.3 | $5,676 + $2,847 + $5,607 | $14,130 | $1,178 | $6,143 |
+| Renters | 1.2 | $3,831 + $1,876 + $3,228 | $8,935 | $745 | $7,446 |
+| AAA 2026, a new car at 10,000 miles (15,000) | 1 | | | | $10,992 ($12,863) |
+
+- **What the reader's figures match.** Over $1,000 a month is what an owning household spends on its cars ($1,178), not
+  what one car costs. $10,000 a car is AAA's new car, not the average car on the road. Both are right for what they
+  measure; neither is the average car.
+- **The one correction at source.** Renting households own fewer cars and spend more on each: $7,446, 15% more than the
+  average the model used. Most of the model's money tests are about renters, so their cars now cost that.
+- **The rule.** Jason, 12-18: "We should be clear when we're doing these calculations about our units - by default let's
+  try to calculate per-household unless otherwise specified." From here every money figure is per household unless its
+  label says otherwise. A household's car spending is its cars times its tenure's rate a car. The high case prices every
+  car as AAA's new one. `car_cost.py` holds the rates; every money script reads them from it.
+- **Norfolk, per household.** A renting household owns 1.24 cars and spends $9,216 a year on them; an owning household
+  2.03 and $12,457; all households $10,697 (1.60 cars). Norfolk's households spend $1,010 million a year on cars
+  ($1,660 million at a new car's cost). Across Norfolk's mix a car is $6,691.
+
+What moved (the scripts rerun, from `data/`: `infill_norfolk_money`, `_books`, `_clt`, `_stay`, `norfolk_ten`,
+`ghent_rent`, `ghent_trust`, `ghent_income`, `ghent_house_adu`, each with `GHENT_AREA=gnl` where it applies). Against today
+means a renting household's rent and cars today against the new home with no car; minus is the household ahead.
+
+| | Before ($6,470 a car) | Now (by tenure) | Every car new (AAA) |
+|---|---|---|---|
+| Norfolk: a renting household's rent and cars, a year | $23,718 | $24,926 | $29,315 |
+| Norfolk: a new home at a landlord's return, against today | +$3,884 | +$2,677 | −$1,713 |
+| Norfolk: cars a household gives up to break even there | 1.84 | 1.60 | 1.08 |
+| Norfolk: held in common, the public's rate, running costs 40% of rent | +$213 | **−$995** | −$5,384 |
+| Norfolk: held in common, Aaa bonds, the same | +$1,358 | +$150 | −$4,239 |
+| Norfolk: held in common, Aaa, the state agency's floor with its cushions | +$797 | **−$411** | |
+| Norfolk: the median newest rental, median to median, cars gone | −$1,504 | −$2,712 | |
+| Ghent: a renting household's rent and cars | $24,767 | $25,869 | $29,874 |
+| Ghent: a renter who gives up its cars, a month | $609 | $701 | $1,034 |
+| Ghent: a new home at a landlord's return, against today | +$4,342 | +$3,240 | −$764 |
+| Ghent: held in common, the public's rate, with the cushions | −$798 | −$1,900 | −$5,904 |
+| Ghent: held in common, Aaa, with the cushions | +$695 | **−$407** | −$4,411 |
+| The League: renters' cars, share of their income | 10.5% | 12.1% | 17.8% |
+| The League: renters' housing and cars, share of income | 38% | 40% | 46% |
+| The League: renters at 45% or more in rent and cars (PUMS) | 40% | 42% | |
+| Nobody moves, 10-minute buses: car money freed, central | $14.5M | $15.0M | $24.6M |
+| The scenario sketched: car money households keep, a year | $27.4M | $28.3M | $46.5M |
+| The scenario sketched: cars still short of paying for the buses | 13,332 | 12,751 | 6,106 |
+
+- **Two results flip.** In Norfolk the home held in common at the public's rate now beats a renting household's rent and
+  cars in its first year, by $995, where it was $213 behind. With Aaa bonds and the state agency's cushions it is ahead
+  in Norfolk ($411) and in Ghent ($407), where both were behind.
+- **The bus lines, per household.** "Frequent buses cost a tenth of a car" (Norfolk alone, above) compared a household's
+  share of the buses, $683, with one car. Per household it is 6.4% of what a Norfolk household spends on its cars. The
+  10-minute buses' $1,203 a household ("a fifth of a car", Nobody moves) is 11.2% of it; they pay for themselves in car
+  money if 16,985 cars go (17,600 before; 10,339 if every car is new).
+- **The pitch holds.** Aim for 100's $1,657 a household is 84% less than a Norfolk household's cars ($10,697), as it was
+  against $10,410.
+- **The five pictures, per household** (Jason, 12-18: "Yep, update five pictures"). The page and its posters are about
+  the Hampton Roads frame, not Norfolk, so `python3 scripts/car_cost.py frame` (`output/car_cost_frame.json`) prices the
+  frame's own cars: 309 census tracts, 444,187 households, 1.78 cars each (ACS 2019-2023 B25044, five or more counted as
+  five), $11,675 a household a year and $6,555 a car ($19,577 a household if every car is new). The buses' $1,660 is 14%
+  of it, a seventh, where the page said "a quarter of what a car does". Picture 4 now compares a household's cars
+  ($11,700) with the buses; picture 5 keeps "one car less" and says $6,600. Posters re-rendered.
+- **Not rerun.** The regional loop (`unsprawl_flows.py`, the Unsprawled page) still prices a car at $6,470. For Norfolk's
+  mix of renters and owners that is about 3% low. The cars study keeps its per-vehicle and per-household figures, which
+  already name their units. The earlier sections of these notes keep the figures they were written with; this section
+  supersedes their car lines.
+
+Run, from `data/`: `python3 scripts/car_cost.py` prints the rates; then the chain above, money first.
 
 ## Data
 

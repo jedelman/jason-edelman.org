@@ -1,0 +1,632 @@
+{
+ "what": "Upcycled in place: the water, sewer and power each level needs, what it costs, and how fast the region builds it.",
+ "rules": "Upcycled in place: the water, sewer and power each level needs, what it costs, and how fast the region builds it.\n\nJason, 12-16: \"Let's consider utility load - water/sewer and power (wind and solar!?) particularly. If we can do\nmicrogrids so much the better. Let's look at cost and provisioning rate.\"\n\nThe levels are upcycle_in_place.py's (data/raw/inplace/levels.pkl): the same 100 m squares, the same people. For\neach level this sets the people it adds against what the region's utilities have spare today, prices the rest at\nthe region's own recent projects, and counts what the roofs could give back. Every figure below was read in its\nsource (SRC); arithmetic on them is ours.\n\n  water    added people x today's use a resident in their city (the regional plan's per-capita figures, which\n           include businesses and losses), and, as a floor, x indoor use in a home alone (WRF 2016). Against the\n           plan's spare supply, Southside and Peninsula apart. New supply priced at the region's own plants'\n           cost a MGD, in today's dollars (CPI-U).\n  sewer    added people x HRSD's billed flow a person served (and, as a ceiling, its treated flow a person)\n           against the spare capacity of the six plants that serve the frame once Nansemond reaches 50 MGD and\n           Boat Harbor closes. Added capacity priced at the Nansemond upgrade's cost a MGD (it includes nutrient\n           work, so it is a ceiling). Pipes and pump stations aren't counted.\n  power    added people x electricity a person by housing type (RECS 2020, South): apartments in buildings of\n           five or more for centres and four floors, single-family attached for the rest (cottages, accessory\n           homes). Against CVOW's output and Dominion's own forecast. Business load isn't counted.\n  roofs    Norfolk's building footprints (raw/buildings.geojson) placed on the squares; elsewhere today's roof is\n           Norfolk's median roof for a square of that many people. A square that gains people gets the roof of\n           its new form if that is larger: four floors (40 m2 a person over 85% usable, on four floors) or\n           cottages (540 sq ft on two floors for 2.5 people); accessory homes add none (a conservative call).\n           Solar is NREL's own Norfolk estimate (Gagnon et al. 2016: 0.8 GW and 1,047 GWh a year) per square\n           metre of Norfolk's measured roof, so it carries NREL's suitability rules and 16% modules.\n  storage  four hours of a resident's average load, at NREL's 2024 cost for a four-hour battery.\n\nFrom data/:  python3 -I scripts/upcycle_in_place.py prep   (once, for levels.pkl)\n             python3 -I scripts/upcycle_utilities.py        -> output/upcycle_utilities.json\n",
+ "sources": {
+  "hrsd_acfr": "https://www.hrsd.com/sites/default/files/assets/HRSDBondsPDFs/ACFR/FY2026_ACFR.pdf",
+  "hrsd_budget26": "https://prd-hrsd.virginiainteractive.org/sites/default/files/assets/Documents/pdfs/finance/Budget/FY2026AnnualBudget.pdf",
+  "hrsd_nansemond": "https://www.hrsd.com/sites/default/files/assets/Documents/pdfs/cip/FY2027/12_Nansemond.pdf",
+  "hrsd_swift_2022": "https://www.hrsd.com/index.php/news-release-july-21-2022",
+  "hrpdc_2021": "https://www.hrpdcva.gov/DocumentCenter/View/6594",
+  "hrpdc_2011_s7": "https://www.hrpdcva.gov/DocumentCenter/View/6738",
+  "vb_gaston": "https://pu.virginiabeach.gov/lake-gaston-water-supply-pipeline",
+  "whro_gaston": "https://www.whro.org/local-news/2021-06-16/tapping-gaston-a-water-pipeline-breathes-new-life-into-virginia-beach",
+  "wrf_reu2016": "https://www.waterboards.ca.gov/waterrights/water_issues/programs/bay_delta/california_waterfix/exhibits/docs/NRDC_TBI_DOW/NRDC-10.pdf",
+  "recs_ce14": "https://www.eia.gov/consumption/residential/data/2020/c&e/pdf/ce1.4.pdf",
+  "recs_ce24": "https://www.eia.gov/consumption/residential/data/2020/c&e/pdf/ce2.4.pdf",
+  "eia_table6": "https://www.eia.gov/electricity/sales_revenue_price/pdf/table_6.pdf",
+  "doe_ev": "https://www.energy.gov/node/4832913",
+  "dominion_irp26": "https://cdn-dominionenergy-prd-001.azureedge.net/-/media/content/about/our-company/irp/pdfs/2026-integrated-resource-plan-update.pdf",
+  "dominion_pjm26": "https://www.pjm.com/-/media/DotCom/committees-groups/subcommittees/las/2026/20260929/20260929-item-5ai---dominion_energy.pdf",
+  "dominion_q2_26": "https://s2.q4cdn.com/510812146/files/doc_financials/2026/q2/2026-07-31-DE-IR-2Q-2026-earnings-call-slides-vTCII.pdf",
+  "dominion_cvow": "https://www.dominionenergy.com/about/delivering-energy/wind-power-projects/coastal-virginia-offshore-wind",
+  "dominion_monopile_2024": "https://investors.dominionenergy.com/news/press-release-details/2024/Dominion-Energy-Achieves-Another-Major-Milestone-for-Coastal-Virginia-Offshore-Wind-with-Installation-of-the-First-Monopile-Foundation/default.aspx",
+  "pvwatts": "https://developer.nlr.gov/api/pvwatts/v8.json (Norfolk 36.8508, -76.2859; 1 kW DC, fixed roof mount, south, 14% losses)",
+  "gagnon_2016": "https://docs.nlr.gov/docs/fy16osti/65298.pdf",
+  "lbnl_2026": "https://eta-publications.lbl.gov/sites/default/files/2026-08/distributed_solar_storage-2026_data_update_final.pdf",
+  "atb_2025": "https://atb.nlr.gov/electricity/2025/",
+  "eia_va_profile": "https://www.eia.gov/electricity/state/xls/SEP%20Tables%20for%20VA.xlsx",
+  "nrel_storage_2025": "https://docs.nlr.gov/docs/fy25osti/93281.pdf",
+  "va_56_585_5": "https://law.lis.virginia.gov/vacode/title56/chapter23/section56-585.5/",
+  "va_56_594_3": "https://law.lis.virginia.gov/vacode/title56/chapter23/section56-594.3/",
+  "va_56_594": "https://law.lis.virginia.gov/vacode/title56/chapter23/section56-594/",
+  "va_56_585_1_16": "https://law.lis.virginia.gov/vacode/title56/chapter23/section56-585.1:16/",
+  "va_2026_ch997": "https://law.lis.virginia.gov/uncodifiedacts/2026/session1/chapter997/",
+  "ameresco_2021": "https://www.ameresco.com/u-s-navy-partners-with-ameresco-for-173-million-cleantech-energy-project-at-norfolk-naval-shipyard"
+ },
+ "spare_today": {
+  "sewer": {
+   "plants_after_nansemond_and_boat_harbor_mgd": {
+    "Army Base": 18.0,
+    "Atlantic": 54.0,
+    "Virginia Initiative": 40.0,
+    "Nansemond": 50.0,
+    "Boat Harbor": 0.0,
+    "James River": 20.0
+   },
+   "capacity_mgd": 182.0,
+   "flow_fy2026_mgd": 117.10000000000001,
+   "spare_mgd": 64.89999999999999,
+   "gpcd_served": {
+    "billed": 58.421052631578945,
+    "treated": 72.21052631578948
+   },
+   "people_it_fits": {
+    "billed": 1110900.9009009008,
+    "treated": 898760.9329446063
+   }
+  },
+  "water": {
+   "supply_demand_2020_mgd": {
+    "Southside": {
+     "supply": 194.6,
+     "demand": 91.9
+    },
+    "Peninsula": {
+     "supply": 74.8,
+     "demand": 46.4
+    }
+   },
+   "spare_mgd": {
+    "Southside": 102.69999999999999,
+    "Peninsula": 28.4
+   },
+   "plan_2040": {
+    "Southside": {
+     "supply": 190.4,
+     "demand": 100.7
+    },
+    "Peninsula": {
+     "supply": 74.8,
+     "demand": 50.7
+    }
+   },
+   "gpcd_by_city": {
+    "Norfolk": 88,
+    "Virginia Beach": 70,
+    "Chesapeake": 70.79,
+    "Portsmouth": 118,
+    "Suffolk": 75,
+    "Newport News": 93,
+    "Hampton": 93
+   },
+   "indoor_gpcd": 58.6
+  }
+ },
+ "unit_costs_today": {
+  "cpi_year": 2026,
+  "new_supply_a_mgd": {
+   "Lee Hall brackish RO (Newport News)": [
+    7141192.275286085,
+    7587516.792491466
+   ],
+   "Northwest River RO (Chesapeake)": [
+    7064018.181818182,
+    7064018.181818182
+   ],
+   "Suffolk plant expansion (EDR)": [
+    10377201.546543216,
+    10377201.546543216
+   ],
+   "King William Reservoir (discontinued 2009)": [
+    12561681.330944367,
+    12561681.330944367
+   ]
+  },
+  "new_supply_a_mgd_range": [
+   7064018.181818182,
+   12561681.330944367
+  ],
+  "sewer_a_mgd_nansemond": 16057156.6,
+  "cvow_a_watt": 4.480769230769231,
+  "solar_a_watt": {
+   "residential_lbnl_2025": 3.6,
+   "small_nonres_lbnl_2025": 3.1,
+   "large_nonres_lbnl_2025": 2.4,
+   "residential_atb_2024": 3.15,
+   "commercial_atb_2024": 1.66,
+   "utility_atb_2024_ac": 1.49
+  },
+  "battery_a_kwh_4h": 334
+ },
+ "pace": {
+  "lake_gaston_mgd_a_year": 4.0,
+  "nansemond_mgd_a_year": 2.9268292682927153,
+  "nansemond_years": 6.8333333333332575,
+  "swift": {
+   "mgd": 100,
+   "full_by": 2032,
+   "invest_by_2032": 1100000000.0,
+   "research_centre_opened": 2018
+  },
+  "virginia_utility_solar_added_mw_a_year": {
+   "2020": 679.4,
+   "2021": 888.1,
+   "2022": 647.7,
+   "2023": 815.6,
+   "2024": 998.9
+  },
+  "virginia_utility_solar_mean_mw_a_year": 805.9399999999999,
+  "virginia_utility_solar_gwh_a_year_at_norfolk_yield": 1156.0403359999998,
+  "cvow": {
+   "gw": 2.6,
+   "turbines": 176,
+   "mwh_year": 9500000.0,
+   "budget": 11650000000.0,
+   "lcoe_mwh": 83,
+   "first_monopile": "May 2024",
+   "first_power": "March 2026",
+   "last_turbine": "end of 2027",
+   "lease_further_gw": [
+    2.1,
+    4.0
+   ],
+   "vcea_offshore_mw_max": 5200
+  },
+  "dominion_irp_2026": {
+   "sales_gwh": {
+    "2024": {
+     "residential": 30308,
+     "commercial": 45684,
+     "total": 94455
+    },
+    "2046": {
+     "residential": 32677,
+     "commercial": 150930,
+     "total": 201475
+    }
+   },
+   "peak_mw": {
+    "2025": 18940,
+    "2035": 23647,
+    "2046": 30913
+   },
+   "ev_gwh_2046": 8358,
+   "data_centres_mw": {
+    "2027": 5075,
+    "2035": 12548,
+    "2046": 18890
+   }
+  }
+ },
+ "electricity_a_person_kwh": {
+  "detached": 5862.060301507538,
+  "attached": 4422.151571164511,
+  "apartments": 4269.833846153846
+ },
+ "dominion_kwh_a_residential_customer": 12058.606329723589,
+ "solar": {
+  "norfolk_roof_measured_m2": 19064255.970266253,
+  "nrel_norfolk_kw": 800000.0,
+  "w_a_m2_of_roof": 41.96334759917867,
+  "kwh_a_kw": 1308.75,
+  "pvwatts_kwh_a_kw": {
+   "tilt_20": 1434.4,
+   "tilt_10": 1365.7,
+   "tilt_5": 1317.2,
+   "tilt_30": 1465.7
+  },
+  "nrel_norfolk_share_of_consumption": 0.35,
+  "roof_curve_m2_a_square": {
+   "0-5": 623,
+   "5-10": 1059,
+   "10-15": 1416,
+   "15-20": 1576,
+   "20-30": 1663,
+   "30-40": 1746,
+   "40-60": 1826,
+   "60-80": 1957,
+   "80-120": 1921,
+   "120-200": 2221,
+   "200-1e+09": 1738
+  }
+ },
+ "squares": {
+  "houses (Norfolk's median lived square)": {
+   "people": 18.309324480451558,
+   "roof_m2": 1504.0895784050226,
+   "load_mwh": 107.3303641842752,
+   "solar_mwh": 82.60389448432616,
+   "share": 0.7696227913892453,
+   "storage_4h_kwh": 49.00929871428091,
+   "storage_4h_cost": 16369.105770569824
+  },
+  "cottage court square": {
+   "people": 124.0,
+   "roof_m2": 2488.31502336,
+   "load_mwh": 548.3467948243992,
+   "solar_mwh": 136.65709448725656,
+   "share": 0.24921654649411992,
+   "storage_4h_kwh": 250.38666430337867,
+   "storage_4h_cost": 83629.14587732847
+  },
+  "four-floor square": {
+   "people": 285.0,
+   "roof_m2": 3352.9411764705883,
+   "load_mwh": 1216.902646153846,
+   "solar_mwh": 184.14195745377822,
+   "share": 0.151320204648892,
+   "storage_4h_kwh": 555.6633087460484,
+   "storage_4h_cost": 185591.54512118018
+  }
+ },
+ "levels": {
+  "today": {
+   "people": 1138816.1484777345,
+   "added": 0.0,
+   "added_peninsula": 0.0,
+   "added_southside": 0.0,
+   "water": {
+    "added_mgd_at_todays_use": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "added_mgd_indoor_homes_only": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "short_mgd_at_todays_use": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "short_mgd_indoor": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "new_supply_cost_at_todays_use": [
+     0.0,
+     0.0
+    ],
+    "lake_gastons_at_todays_use": 0.0,
+    "years_at_lake_gaston_pace": 0.0
+   },
+   "sewer": {
+    "added_mgd": {
+     "billed": 0.0,
+     "treated": 0.0
+    },
+    "short_mgd": {
+     "billed": 0.0,
+     "treated": 0.0
+    },
+    "plant_cost_billed_rate": 0.0,
+    "nansemond_upgrades_billed_rate": 0.0,
+    "years_at_nansemond_pace_one_at_a_time": 0.0
+   },
+   "power": {
+    "form": null,
+    "kwh_a_person": null,
+    "added_home_gwh": 0.0,
+    "cvows": 0.0,
+    "cvow_build_cost": 0.0,
+    "share_of_dominion_commercial_growth_2024_2046": 0.0,
+    "added_households": 0.0,
+    "ev_charging_avoided_gwh_if_car_free": 0.0,
+    "storage_4h_kwh": 0.0,
+    "storage_4h_cost": 0.0
+   },
+   "roofs": {
+    "m2": 73852095.21240735,
+    "m2_a_person": 64.84988407578,
+    "solar_mw": 3099.081142325889,
+    "solar_gwh": 4055.9224450190072,
+    "home_load_gwh_ceiling": 6675.808934707041,
+    "solar_share_of_home_load": 0.6075552018771184
+   }
+  },
+  "centres": {
+   "people": 1857726.4644150275,
+   "added": 718910.315937293,
+   "added_peninsula": 71486.75070092155,
+   "added_southside": 647423.5652363716,
+   "water": {
+    "added_mgd_at_todays_use": {
+     "Peninsula": 6.6482678151857035,
+     "Southside": 50.2763121750771
+    },
+    "added_mgd_indoor_homes_only": {
+     "Peninsula": 4.189123591074003,
+     "Southside": 37.93902092285138
+    },
+    "short_mgd_at_todays_use": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "short_mgd_indoor": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "new_supply_cost_at_todays_use": [
+     0.0,
+     0.0
+    ],
+    "lake_gastons_at_todays_use": 0.0,
+    "years_at_lake_gaston_pace": 0.0
+   },
+   "sewer": {
+    "added_mgd": {
+     "billed": 41.99949740475764,
+     "treated": 51.912892287682425
+    },
+    "short_mgd": {
+     "billed": 0.0,
+     "treated": 0.0
+    },
+    "plant_cost_billed_rate": 0.0,
+    "nansemond_upgrades_billed_rate": 0.0,
+    "years_at_nansemond_pace_one_at_a_time": 0.0
+   },
+   "power": {
+    "form": "apartments",
+    "kwh_a_person": 4269.833846153846,
+    "added_home_gwh": 3069.6275993382083,
+    "cvows": 0.32311869466717985,
+    "cvow_build_cost": 3764332792.8726454,
+    "share_of_dominion_commercial_growth_2024_2046": 0.029166216286967753,
+    "added_households": 380469.4595114289,
+    "ev_charging_avoided_gwh_if_car_free": 899.0493328255064,
+    "storage_4h_kwh": 1401656.4380539763,
+    "storage_4h_cost": 468153250.3100281
+   },
+   "roofs": {
+    "m2": 79099901.26804045,
+    "m2_a_person": 42.57887411478951,
+    "solar_mw": 3319.2966519714946,
+    "solar_gwh": 4344.129493267694,
+    "home_load_gwh_ceiling": 9745.43653404525,
+    "solar_share_of_home_load": 0.4457603800601102
+   }
+  },
+  "accessory": {
+   "people": 2191454.5348918717,
+   "added": 1052638.3864141374,
+   "added_peninsula": 123255.16541472483,
+   "added_southside": 929383.2209994125,
+   "water": {
+    "added_mgd_at_todays_use": {
+     "Peninsula": 11.462730383569411,
+     "Southside": 72.67323526580785
+    },
+    "added_mgd_indoor_homes_only": {
+     "Peninsula": 7.222752693302875,
+     "Southside": 54.46185675056557
+    },
+    "short_mgd_at_todays_use": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "short_mgd_indoor": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "new_supply_cost_at_todays_use": [
+     0.0,
+     0.0
+    ],
+    "lake_gastons_at_todays_use": 0.0,
+    "years_at_lake_gaston_pace": 0.0
+   },
+   "sewer": {
+    "added_mgd": {
+     "billed": 61.49624257472066,
+     "treated": 76.01157190316825
+    },
+    "short_mgd": {
+     "billed": 0.0,
+     "treated": 11.111571903168254
+    },
+    "plant_cost_billed_rate": 0.0,
+    "nansemond_upgrades_billed_rate": 0.0,
+    "years_at_nansemond_pace_one_at_a_time": 0.0
+   },
+   "power": {
+    "form": "attached",
+    "kwh_a_person": 4422.151571164511,
+    "added_home_gwh": 4654.926494349353,
+    "cvows": 0.4899922625630898,
+    "cvow_build_cost": 5708409858.859996,
+    "share_of_dominion_commercial_growth_2024_2046": 0.04422901102511594,
+    "added_households": 451408.6980556005,
+    "ev_charging_avoided_gwh_if_car_free": 1066.678753505384,
+    "storage_4h_kwh": 2125537.212031668,
+    "storage_4h_cost": 709929428.8185772
+   },
+   "roofs": {
+    "m2": 79099901.26804045,
+    "m2_a_person": 36.09470331628089,
+    "solar_mw": 3319.2966519714946,
+    "solar_gwh": 4344.129493267694,
+    "home_load_gwh_ceiling": 11330.735429056393,
+    "solar_share_of_home_load": 0.3833934275905572
+   }
+  },
+  "enough": {
+   "people": 3014414.619581665,
+   "added": 1875598.4711039308,
+   "added_peninsula": 244851.9762636982,
+   "added_southside": 1630746.4948402327,
+   "water": {
+    "added_mgd_at_todays_use": {
+     "Peninsula": 22.771233792523933,
+     "Southside": 127.99343413221159
+    },
+    "added_mgd_indoor_homes_only": {
+     "Peninsula": 14.348325809052715,
+     "Southside": 95.56174459763764
+    },
+    "short_mgd_at_todays_use": {
+     "Peninsula": 0.0,
+     "Southside": 25.2934341322116
+    },
+    "short_mgd_indoor": {
+     "Peninsula": 0.0,
+     "Southside": 0.0
+    },
+    "new_supply_cost_at_todays_use": [
+     178673278.59056333,
+     317728059.3340735
+    ],
+    "lake_gastons_at_todays_use": 0.42155723553686003,
+    "years_at_lake_gaston_pace": 6.3233585330529
+   },
+   "sewer": {
+    "added_mgd": {
+     "billed": 109.57443699607174,
+     "treated": 135.4379527555049
+    },
+    "short_mgd": {
+     "billed": 44.67443699607175,
+     "treated": 70.53795275550492
+    },
+    "plant_cost_billed_rate": 717344430.8627576,
+    "nansemond_upgrades_billed_rate": 2.2337218498035876,
+    "years_at_nansemond_pace_one_at_a_time": 15.263765973657678
+   },
+   "power": {
+    "form": "attached",
+    "kwh_a_person": 4422.151571164511,
+    "added_home_gwh": 8294.180725866003,
+    "cvows": 0.873071655354316,
+    "cvow_build_cost": 10171284784.87778,
+    "share_of_dominion_commercial_growth_2024_2046": 0.07880756252841915,
+    "added_households": 804323.1890870831,
+    "ev_charging_avoided_gwh_if_car_free": 1900.6156958127772,
+    "storage_4h_kwh": 3787297.135098631,
+    "storage_4h_cost": 1264957243.1229427
+   },
+   "roofs": {
+    "m2": 82303314.08360887,
+    "m2_a_person": 27.30324937683283,
+    "solar_mw": 3453.722577454856,
+    "solar_gwh": 4520.0594232440435,
+    "home_load_gwh_ceiling": 14969.989660573045,
+    "solar_share_of_home_load": 0.3019413857812256
+   }
+  },
+  "cottages": {
+   "people": 6632627.770570995,
+   "added": 5493811.622093261,
+   "added_peninsula": 791303.6447726556,
+   "added_southside": 4702507.977320606,
+   "water": {
+    "added_mgd_at_todays_use": {
+     "Peninsula": 73.59123896385697,
+     "Southside": 371.21262187225324
+    },
+    "added_mgd_indoor_homes_only": {
+     "Peninsula": 46.37039358367762,
+     "Southside": 275.5669674709875
+    },
+    "short_mgd_at_todays_use": {
+     "Peninsula": 45.19123896385697,
+     "Southside": 268.51262187225325
+    },
+    "short_mgd_indoor": {
+     "Peninsula": 17.97039358367762,
+     "Southside": 172.8669674709875
+    },
+    "new_supply_cost_at_todays_use": [
+     2216009776.652843,
+     3940647932.110135
+    ],
+    "lake_gastons_at_todays_use": 5.228397680601836,
+    "years_at_lake_gaston_pace": 78.42596520902755
+   },
+   "sewer": {
+    "added_mgd": {
+     "billed": 320.9542579222905,
+     "treated": 396.7110287111555
+    },
+    "short_mgd": {
+     "billed": 256.0542579222905,
+     "treated": 331.81102871115553
+    },
+    "plant_cost_billed_rate": 4111503317.5550094,
+    "nansemond_upgrades_billed_rate": 12.802712896114524,
+    "years_at_nansemond_pace_one_at_a_time": 87.48520479011495
+   },
+   "power": {
+    "form": "attached",
+    "kwh_a_person": 4422.151571164511,
+    "added_home_gwh": 24294.467696321564,
+    "cvows": 2.5573123890864804,
+    "cvow_build_cost": 29792689332.8575,
+    "share_of_dominion_commercial_growth_2024_2046": 0.23083506923133956,
+    "added_households": 2355941.3980141156,
+    "ev_charging_avoided_gwh_if_car_free": 5567.089523507356,
+    "storage_4h_kwh": 11093364.244895691,
+    "storage_4h_cost": 3705183657.795161
+   },
+   "roofs": {
+    "m2": 131712218.7808181,
+    "m2_a_person": 19.858225628946933,
+    "solar_mw": 5527.085619758539,
+    "solar_gwh": 7233.573304858988,
+    "home_load_gwh_ceiling": 30970.276631028602,
+    "solar_share_of_home_load": 0.23356502077904567
+   }
+  },
+  "four": {
+   "people": 14018676.070829688,
+   "added": 12879859.922351953,
+   "added_peninsula": 1901699.4320042187,
+   "added_southside": 10978160.490347734,
+   "water": {
+    "added_mgd_at_todays_use": {
+     "Peninsula": 176.85804717639238,
+     "Southside": 868.0989556187848
+    },
+    "added_mgd_indoor_homes_only": {
+     "Peninsula": 111.43958671544722,
+     "Southside": 643.3202047343773
+    },
+    "short_mgd_at_todays_use": {
+     "Peninsula": 148.45804717639237,
+     "Southside": 765.3989556187848
+    },
+    "short_mgd_indoor": {
+     "Peninsula": 83.03958671544723,
+     "Southside": 540.6202047343772
+    },
+    "new_supply_cost_at_todays_use": [
+     6455502483.327001,
+     11479580451.164951
+    ],
+    "lake_gastons_at_todays_use": 15.230950046586287,
+    "years_at_lake_gaston_pace": 228.4642506987943
+   },
+   "sewer": {
+    "added_mgd": {
+     "billed": 752.4549744110877,
+     "treated": 930.0614638666779
+    },
+    "short_mgd": {
+     "billed": 687.5549744110878,
+     "treated": 865.1614638666779
+    },
+    "plant_cost_billed_rate": 11040177895.227829,
+    "nansemond_upgrades_billed_rate": 34.377748720554386,
+    "years_at_nansemond_pace_one_at_a_time": 234.91461625711906
+   },
+   "power": {
+    "form": "apartments",
+    "kwh_a_person": 4269.833846153846,
+    "added_home_gwh": 54994.861830178816,
+    "cvows": 5.78893282422935,
+    "cvow_build_cost": 67441067402.27193,
+    "share_of_dominion_commercial_growth_2024_2046": 0.5225363608135114,
+    "added_households": 6816418.17429088,
+    "ev_charging_avoided_gwh_if_car_free": 16107.196145849348,
+    "storage_4h_kwh": 25111809.05487617,
+    "storage_4h_cost": 8387344224.328641
+   },
+   "roofs": {
+    "m2": 171097036.97294414,
+    "m2_a_person": 12.204935480959284,
+    "solar_mw": 7179.804435685181,
+    "solar_gwh": 9396.56905520298,
+    "home_load_gwh_ceiling": 61670.67076488586,
+    "solar_share_of_home_load": 0.1523669021053232
+   }
+  }
+ }
+}

@@ -383,7 +383,8 @@
  },
  "renting_households_with_no_car": 501.34650551999096,
  "of_them_in_the_buildings_if_spread_evenly": 432.33535129669906,
- "a_renter_who_gives_up_a_car_a_month": 608.8354572249996,
+ "a_renter_who_gives_up_a_car_a_month": 700.6626494468536,
+ "a_renter_who_gives_up_its_cars_a_month_at_a_new_cars_cost": 1034.3615681324877,
  "assume": {
   "rates": {
    "the public's rate": 0.031796666666666674,

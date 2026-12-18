@@ -14,7 +14,10 @@ holds. Nothing here is a forecast; each line says what it assumes.
                 timetable that runs in Norfolk: a trip's time between two stops counts as Norfolk's when both stops are
                 in Norfolk, half when one is. Timetable hours to revenue hours x 1.288 and $125.58 an hour, as
                 reach/network_cost.py. A year is 255 weekdays, 52 Saturdays, 58 Sundays and holidays.
-  the cars      $6,470 a car a year and Norfolk's cars a household (unsprawl_flows.py, from the ACS)
+  the cars      Norfolk's cars by tenure (unsprawl_flows.py, from the ACS), each at what a car costs a household of its
+                tenure (car_cost.py: CEX 2025 by tenure, $7,446 a renter's car and $6,143 an owner's), and again with
+                every car at AAA's new car ($10,992) as the high case. Per household unless a key says otherwise
+                (Jason, 12-18: "by default let's try to calculate per-household unless otherwise specified")
   the city      real estate tax at $1.23 per $100 (Norfolk's FY2026 rate) on the building, a home and an acre
   a household   what a new home would have to rent for to earn what Norfolk's rentals earn today (the money model's
                 gross yield: rent over assessed value, ACS and the roll), beside today's average rent and a car
@@ -35,6 +38,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import twin, unsprawl as U
+import car_cost as CC
 
 DATA = os.path.join(HERE, "..")
 OUT, RAW = os.path.join(DATA, "output"), os.path.join(DATA, "raw")
@@ -131,7 +135,6 @@ def main():
     home = B["a_home_in_the_plan"]["building_cost"]
     hh = F["households"]["by_city"]["Norfolk"]
     cars_hh = (hh["cars_owner"] + hh["cars_renter"]) / hh["households"]
-    car = F["cars"]["dollars_per_car"]
     permits = B["the_work"]["today_a_year"]["by_city"]
     seven = sum(v["homes"] for v in permits.values())
     lots = I["inventory"]["lots"]
@@ -143,11 +146,17 @@ def main():
              "Aaa corporate bonds": priced["Aaa corporate bonds"]["real_rate"]}
     level = lambda r, n: r / (1 - (1 + r) ** -n)                  # a level payment a year, per dollar borrowed
     cars_renter = hh["cars_renter"] / hh["renters"]
-    now = rent_now + cars_renter * car                             # what the average renting household pays for its home and its cars
+    own_cars = hh["cars_owner"] / hh["owners"]
+    # a car a year by its household's tenure, in each case; the blend is for cars nobody can say whose they are
+    R = {case: {"renting": CC.rate("renting", case), "owning": CC.rate("owning", case),
+                "blend": CC.blended(hh["cars_renter"], hh["cars_owner"], case)} for case in CC.CASES}
+    central = CC.CASES[0]
+    car = R[central]["blend"]
 
-    def in_common(cost):
-        own_cars = hh["cars_owner"] / hh["owners"]
-        own_now = hh["owner_costs"] / hh["owners"] + own_cars * car
+    def in_common(cost, case=central):
+        cr = R[case]
+        now = rent_now + cars_renter * cr["renting"]               # what the average renting household pays for its home and its cars
+        own_now = hh["owner_costs"] / hh["owners"] + own_cars * cr["owning"]
         out = {"what_a_renting_household_pays_today_for_rent_and_its_cars": now, "cars_a_renting_household": cars_renter,
                "what_an_owning_household_pays_today_for_its_home_and_its_cars": own_now, "cars_an_owning_household": own_cars,
                "owner_costs_a_year": hh["owner_costs"] / hh["owners"],
@@ -161,13 +170,32 @@ def main():
                 pay = level(r, bond_years) * cost
                 rows[name] = {"real_rate": r, "bond_payment_a_year": pay, "a_year_while_the_bonds_run": pay + running,
                               "against_today_with_no_car": pay + running - now, "against_todays_rent_alone": pay + running - rent_now,
-                              "cars_that_close_the_gap_on_rent_alone": max(0.0, (pay + running - rent_now) / car),
+                              "cars_that_close_the_gap_on_rent_alone": max(0.0, (pay + running - rent_now) / cr["renting"]),
                               "a_year_once_they_are_repaid": running, "against_today_with_no_car_once_repaid": running - now}
             out[label] = rows
         return out
-    res = {"what": "Norfolk alone, small-lot infill: what it costs and what it brings. Not a forecast.",
+    def new_home(cost, case=central):
+        r = R[case]                                                # a renting household moves into the new home
+        return {"building_and_ground": cost, "rent_a_year_at_the_yield_norfolks_rentals_earn": cost * gross, "that_yield": gross,
+                "average_rent_a_renter_pays_today": rent_now, "more_a_year": cost * gross - rent_now,
+                "more_a_year_less_one_car": cost * gross - rent_now - r["renting"],
+                "more_a_year_less_every_car_the_average_household_owns": cost * gross - rent_now - cars_hh * r["blend"],
+                "more_a_year_less_every_car_the_average_renting_household_owns": cost * gross - rent_now - cars_renter * r["renting"],
+                "cars_that_close_the_gap": (cost * gross - rent_now) / r["renting"], "a_renters_car_a_year": r["renting"]}
+
+    res = {"what": "Norfolk alone, small-lot infill: what it costs and what it brings. Not a forecast. Per household unless a key says otherwise.",
            "norfolk": {"households": hh["households"], "cars": hh["cars_owner"] + hh["cars_renter"], "cars_a_household": cars_hh,
-                       "car_spending_a_year": (hh["cars_owner"] + hh["cars_renter"]) * car, "dollars_a_car_a_year": car,
+                       "cars_a_renting_household": cars_renter, "cars_an_owning_household": own_cars,
+                       "car_spending_a_year": CC.spending(hh["cars_renter"], hh["cars_owner"]),
+                       "car_spending_a_household_a_year": {"all": CC.spending(hh["cars_renter"], hh["cars_owner"]) / hh["households"],
+                                                           "renting": cars_renter * R[central]["renting"],
+                                                           "owning": own_cars * R[central]["owning"]},
+                       "a_car_a_year": {"renting": R[central]["renting"], "owning": R[central]["owning"], "norfolk_blend": car},
+                       "at_a_new_cars_cost": {"car_spending_a_year": CC.spending(hh["cars_renter"], hh["cars_owner"], "a new car"),
+                                              "car_spending_a_household_a_year": {"all": cars_hh * CC.NEW_CAR, "renting": cars_renter * CC.NEW_CAR,
+                                                                                  "owning": own_cars * CC.NEW_CAR},
+                                              "a_car_a_year": CC.NEW_CAR},
+                       "car_costs": CC.describe(),
                        "homes_permitted_a_year": permits["Norfolk"]["homes"], "homes_the_seven_cities_permit_a_year": seven,
                        "years_of_the_seven_cities_permits_the_lots_hold": lots["room_for_homes"] / seven},
            "the_lots": {"assessed_land": lots["assessed_land"], "an_acre": lots["assessed_land_an_acre"],
@@ -209,19 +237,16 @@ def main():
             "the_pace": {"homes_a_year_to_finish_in_the_term": homes / term, "term_years": term,
                          "against_what_norfolk_permits": homes / term / permits["Norfolk"]["homes"],
                          "against_what_the_seven_cities_permit": homes / term / seven},
-            "a_household_in_a_new_home": (lambda cost: {
-                "building_and_ground": cost, "rent_a_year_at_the_yield_norfolks_rentals_earn": cost * gross, "that_yield": gross,
-                "average_rent_a_renter_pays_today": rent_now, "more_a_year": cost * gross - rent_now,
-                "more_a_year_less_one_car": cost * gross - rent_now - car,
-                "more_a_year_less_every_car_the_average_household_owns": cost * gross - rent_now - cars_hh * car,
-                "more_a_year_less_every_car_the_average_renting_household_owns": cost * gross - rent_now - hh["cars_renter"] / hh["renters"] * car,
-                "cars_that_close_the_gap": (cost * gross - rent_now) / car})(home + g["assessed_land_a_home"]),
+            "a_household_in_a_new_home": new_home(home + g["assessed_land_a_home"]),
             "the_same_home_held_in_common": in_common(home + g["assessed_land_a_home"]),
+            "at_a_new_cars_cost": {"a_household_in_a_new_home": new_home(home + g["assessed_land_a_home"], "a new car"),
+                                   "the_same_home_held_in_common": in_common(home + g["assessed_land_a_home"], "a new car")},
         }
     res["frequent_buses_against_homes"] = {
         "added_in_norfolk_a_year": bus["a_year"]["added_in_norfolk"],
         "a_norfolk_household_a_year": bus["a_year"]["added_in_norfolk"] / hh["households"],
         "share_of_a_car": bus["a_year"]["added_in_norfolk"] / hh["households"] / car,
+        "share_of_a_households_car_spending": bus["a_year"]["added_in_norfolk"] / CC.spending(hh["cars_renter"], hh["cars_owner"]),
         "people_spared_a_move": I["todays_buses"]["plus_public_things"]["moved"]["people"] - I["every_15_minutes"]["plus_public_things"]["moved"]["people"],
         "homes_not_needed": res["todays_buses"]["homes"] - res["every_15_minutes"]["homes"],
         "building_not_needed": (res["todays_buses"]["homes"] - res["every_15_minutes"]["homes"]) * home}
@@ -234,7 +259,7 @@ def main():
     b = res["buses"]
     print("buses, timetable hours a day:", {d: {k: round(v) for k, v in x.items()} for d, x in b["timetable_hours_a_day"].items()})
     print("   a year $M:", {k: round(v / 1e6, 1) for k, v in b["a_year"].items()}, "| Norfolk's share today", round(b["norfolks_share_of_todays_timetable"], 3))
-    print("norfolk:", {k: round(v, 2) for k, v in res["norfolk"].items()})
+    print("norfolk:", {k: round(v, 2) for k, v in res["norfolk"].items() if not isinstance(v, dict)}, "| a household on cars", {k: round(v) for k, v in res["norfolk"]["car_spending_a_household_a_year"].items()})
     print("the lots:", {k: round(v) for k, v in res["the_lots"].items()})
     print("an acre:", {k: round(v) for k, v in res["an_acre_of_lot"].items()})
     for name in ("todays_buses", "every_15_minutes"):

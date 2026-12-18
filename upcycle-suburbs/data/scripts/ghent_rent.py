@@ -5,7 +5,8 @@ the model can give, and one it can't:
 
   today       what Ghent's renting households pay now: the American Community Survey's median gross rent in each block
               group (2019-2023), weighted by the renting households in Ghent's share of it, and their cars (tenure by
-              vehicles available, B25044) at the money model's $6,470 a car a year. Block group medians are averaged,
+              vehicles available, B25044) at what a renting household spends a car a year (car_cost.py: CEX 2025 by
+              tenure, $7,446; AAA's new car, $10,992, as the high case). Block group medians are averaged,
               not pooled, so it is a rough median.
   new homes   a new home on Ghent's own lots: the money model's building ($240,000) and the roll's land value under the
               lots the aerial counts (ghent_aerial.py), by each lot's share of its parcel. Its rent at the yield
@@ -23,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.dirname(HERE)
 RAW, OUT = os.path.join(DATA, "raw"), os.path.join(DATA, "output")
 sys.path.insert(0, HERE)
+import car_cost as CC
 import ghent_buses as GB  # noqa: E402
 import infill_norfolk_books as IB  # noqa: E402
 import infill_norfolk as IN  # noqa: E402
@@ -45,7 +47,7 @@ def num(r, k):
 def main():
     A = json.load(open(os.path.join(OUT, f"ghent_aerial{GB.AREA_TAG}.json")))
     M = json.load(open(os.path.join(OUT, "infill_norfolk_money.json")))
-    car = M["norfolk"]["dollars_a_car_a_year"]
+    car = CC.rate("renting")                                   # a renting household's car a year (car_cost.py)
     building = M["a_home"]["building"]
     h = M["todays_buses"]["the_same_home_held_in_common"]
     rates = {k: v["real_rate"] for k, v in h["running_costs_as_the_new_homes_share"].items() if isinstance(v, dict)}
@@ -111,6 +113,10 @@ def main():
         cases[f"held in common, {k}, with the cushions, the ground the trust's for nothing"] = held(building, r, True)
     new = {k: {"a_year": v, "a_month": v / 12, "against_ghents_median_rent": v / 12 - rent_m,
                "against_a_ghent_renter_today_rent_and_cars_with_no_car": v - today} for k, v in cases.items()}
+    today_new = rent_m * 12 + cars_rh * CC.NEW_CAR                 # the high case: every car costs what a new one does
+    at_new = {"car_a_year": CC.NEW_CAR, "rent_and_cars_a_year": today_new, "of_it_cars": cars_rh * CC.NEW_CAR,
+              "a_new_home_against_a_ghent_renter_today_rent_and_cars_with_no_car": {k: v - today_new for k, v in cases.items()},
+              "a_renter_who_stays_and_gives_up_its_cars_a_month": cars_rh * CC.NEW_CAR / 12}
 
     # the same home for one person: 40 m2 (431 sq ft), the model's space a person. Building and ground scale with the
     # floor; the state floor's running costs and the utilities are a unit's, so they don't shrink (ours: rough)
@@ -152,10 +158,11 @@ def main():
                                       "norfolk_studio_or_one_bedroom_let_in_the_last_year_a_month": studio},
         "a_renter_who_stays_and_gives_up_its_cars": {"a_year": cars_rh * car, "a_month": cars_rh * car / 12,
                                                      "share_of_rent_and_cars": cars_rh * car / today},
+        "at_a_new_cars_cost": at_new,
         "the_studies_sized_on_ghents_median_rent": on_rent,
         "stock": {"homes_today_census_2020": sum(hh_in.values()), "new_homes": L["homes_on_them"],
                   "more": L["homes_on_them"] / sum(hh_in.values())},
-        "assume": {"car_a_year": car, "yield": gross, "rates": rates, "bond_years": years,
+        "assume": {"car_a_year": car, "car_costs": CC.describe(), "yield": gross, "rates": rates, "bond_years": years,
                    "state_floor": {"operating": IB.VH_OPERATING_FLOOR, "reserves": IB.VH_RESERVES, "vacancy": IB.VH_VACANCY,
                                    "coverage": IB.VH_COVERAGE, "utilities_a_year": IB.UTILITIES_A_YEAR}},
         "note": "The market rents of Ghent's existing homes are not modelled. Block group medians are averaged, weighted by "

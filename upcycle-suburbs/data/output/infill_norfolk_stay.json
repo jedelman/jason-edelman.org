@@ -53,14 +53,21 @@
  },
  "money": {
   "car_spending_freed_a_year": {
-   "central": 14467463.833647609,
-   "low": 1205621.9861373007,
-   "high": 27126494.688089266
+   "central": 14961779.27649258,
+   "low": 1246814.939707715,
+   "high": 28053336.143423587
   },
+  "at_a_new_cars_cost": {
+   "central": 24579035.92881832,
+   "low": 2048252.994068193,
+   "high": 46085692.366534345
+  },
+  "a_car_a_year": 6691.062997079607,
+  "a_new_car_a_year": 10992,
   "net_local_jobs_if_spent_as_eating_out": {
-   "central": 130.20717450282848,
-   "low": 10.850597875235707,
-   "high": 244.1384521928034
+   "central": 134.65601348843325,
+   "low": 11.221334457369435,
+   "high": 252.48002529081228
   }
  },
  "buses": {
@@ -70,8 +77,10 @@
   },
   "added": 113645234.69462803,
   "added_a_household": 1203.1425378175045,
-  "added_a_car": 752.5825603755325,
-  "share_of_a_cars_cost": 0.18595711558230363
+  "share_of_a_households_car_spending": 0.11247578459566229,
+  "a_household_on_its_cars_a_year": 10696.902823506995,
+  "cars_whose_cost_it_equals": 16984.630804437176,
+  "cars_whose_cost_it_equals_at_a_new_cars_cost": 10338.904175275477
  },
  "budget_fy2027": {
   "general_fund": 1242443323,
@@ -106,6 +115,6 @@
   "debt_service": 0.9950436578465506,
   "norfolk_public_schools": 0.24395393307179267,
   "hrt_total": 4.914963232657692,
-  "norfolk_households_car_spending": 0.1163187883115197
+  "norfolk_households_car_spending": 0.11247578459566229
  }
 }

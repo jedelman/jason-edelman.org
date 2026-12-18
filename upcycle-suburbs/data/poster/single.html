@@ -7,7 +7,7 @@
      Black only, so it photocopies on any machine. Which picture: the URL's hash, #1 to #5.
      Render all five: node data/scripts/poster_pdf.mjs  ->  in-five-pictures/poster-1.pdf ... poster-5.pdf, and PNGs.
      Each QR code opens the page at its own picture (qr-1.svg ... qr-5.svg). Numbers are the page's: needs.json
-     (3.7%, 12.3%, 49.7%, 98.5%), unsprawl.json (516 km2 given back), $6,470 a car, $1,657 a household for the buses
+     (3.7%, 12.3%, 49.7%, 98.5%), unsprawl.json (516 km2 given back), $11,700 a household's cars and $6,600 a car (data/scripts/car_cost.py frame), $1,657 a household for the buses
      (NTD 2024 cost per hour), Barcelona's yardstick from data/scripts/coverage_compare.py. -->
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -78,10 +78,10 @@ const P = {
       <div class="pic wafrow">${waf(50, 98)}<div class="wk"><span><i class="y"></i>closer together, today's buses</span><span><i class="z"></i>with buses built for it</span><span><i></i>need a car</span></div></div>
       <p class="body">Closer together, today's buses get half of us there. Add a grocery, a pharmacy and a small park near every home, and a bus every 7&frac12; minutes on every street.</p>
       <p class="say" style="font-size:48px;margin-top:.14in">Shorter trips and faster transit. It took both.</p>`,
-  4: `<div class="head"><h1>A quarter of a car.</h1><p class="sub">That's what a bus every 7&frac12; minutes on every street would cost a household.</p></div>|||
-      <div class="pic" style="margin-top:0"><div class="bar"><b>One car: $6,500 a year</b><i style="width:100%"></i></div><div class="bar"><b>All those buses: $1,660 a household</b><i style="width:25.6%"></i></div></div>
+  4: `<div class="head"><h1>A seventh of what your cars cost.</h1><p class="sub">That's what a bus every 7&frac12; minutes on every street would cost a household.</p></div>|||
+      <div class="pic" style="margin-top:0"><div class="bar"><b>A household's cars: $11,700 a year</b><i style="width:100%"></i></div><div class="bar"><b>All those buses: $1,660 a household</b><i style="width:14.2%"></i></div></div>
       <p class="body">About $640 a resident a year, paid through taxes and fares: close to what Seattle and Washington spend on transit today. It would keep Barcelona's promise: a frequent bus within 300 metres of 95 in 100 people.</p>`,
-  5: `<div class="head"><h1>Who keeps the $6,500?</h1><p class="sub">A car costs a household that much a year. Landowners, or the people who live here?</p></div>|||
+  5: `<div class="head"><h1>Who keeps the $6,600?</h1><p class="sub">A car costs a household that much a year. Landowners, or the people who live here?</p></div>|||
       <p class="body" style="margin-top:.3in">When a household needs one car less, that money goes somewhere.</p>
       <div class="pic boxes"><div><h2>Land sold to the highest bidder</h2><p>It goes into rent.</p></div><div><h2>Land held in a public trust</h2><p>Rent pays the land off once. Then the land is held for the people who live on it.</p></div></div>
       <p class="say" style="font-size:50px">Who keeps it, who decides, and who gets to stay is for the people who live here.</p>`,

@@ -13,7 +13,9 @@ Reads what the model already wrote and measured; adds no new data except the FY2
   - Cars: the car study's Norfolk slopes (README, "A car fewer"): across jobs within 45 minutes by transit from 6,276 to
     41,684, -0.048 cars a household [-0.09, -0.004] and +3.6 points carless [2.1, 5.2]; applied per log unit.
     Shops within a walk moved neither, so the shops that open add nothing to it here.
-  - Money: $6,470 a car a year (CEX 2025), and the household dollar (CBP 2022 over BEA 2022): 11.6 local jobs a
+  - Money: a Norfolk car at what its household spends a car a year by tenure (car_cost.py via the money model:
+    CEX 2025, renters' cars $7,446, owners' $6,143), AAA's new car ($10,992) as the high case; per household unless
+    a key says otherwise (Jason, 12-18). And the household dollar (CBP 2022 over BEA 2022): 11.6 local jobs a
     million dollars eating out, 2.6 on cars.
   - Bus cost: infill_norfolk_carbon.json (Norfolk's share of service hours, battery buses).
   - The city's FY2027 adopted budget (City of Norfolk, read in the document's text): general fund and department
@@ -42,7 +44,6 @@ JOBS = 25000
 IQR = math.log(41684 / 6276)
 CARS_PER_LOG = {"central": -0.048 / IQR, "low": -0.004 / IQR, "high": -0.09 / IQR}
 CARLESS_PER_LOG = {"central": 0.036 / IQR, "low": 0.021 / IQR, "high": 0.052 / IQR}
-CAR_DOLLARS = 6470
 JOBS_PER_M = {"eating out": 11.6, "cars": 2.6}
 # City of Norfolk, FY2027 Adopted Budget (adopted column)
 BUDGET = {
@@ -67,6 +68,9 @@ def main():
     carbon = json.load(open(os.path.join(OUT, "infill_norfolk_carbon.json")))
     money = json.load(open(os.path.join(OUT, "infill_norfolk_money.json")))
     households, cars = money["norfolk"]["households"], money["norfolk"]["cars"]
+    car = money["norfolk"]["a_car_a_year"]["norfolk_blend"]        # a Norfolk car a year, renters' and owners' at their rates
+    new_car = money["norfolk"]["at_a_new_cars_cost"]["a_car_a_year"]
+    on_cars = money["norfolk"]["car_spending_a_household_a_year"]["all"]   # a Norfolk household a year on its cars
 
     # Norfolk's 400 m cells: more than half their 100 m squares in Norfolk
     H, _ = U.load_all()
@@ -88,7 +92,8 @@ def main():
     mean_dlog = float((w * dlog).sum())
     shed = {k: -v * mean_dlog * households for k, v in CARS_PER_LOG.items()}
     carless = {k: v * mean_dlog * households for k, v in CARLESS_PER_LOG.items()}
-    freed = {k: v * CAR_DOLLARS for k, v in shed.items()}
+    freed = {k: v * car for k, v in shed.items()}
+    freed_new = {k: v * new_car for k, v in shed.items()}
     jobs = {k: v / 1e6 * (JOBS_PER_M["eating out"] - JOBS_PER_M["cars"]) for k, v in freed.items()}
 
     bus = {k: carbon["frequencies"][k]["bus_cost_a_year"] for k in ("today's buses", "every 10 minutes")}
@@ -108,12 +113,15 @@ def main():
                       "mean_log_change": mean_dlog, "as_a_share_of_the_car_studys_range": mean_dlog / IQR},
         "cars": {"households": households, "cars": cars, "fewer_cars": shed, "more_carless_households": carless,
                  "share_of_cars": {k: v / cars for k, v in shed.items()}},
-        "money": {"car_spending_freed_a_year": freed, "net_local_jobs_if_spent_as_eating_out": jobs},
+        "money": {"car_spending_freed_a_year": freed, "at_a_new_cars_cost": freed_new,
+                  "a_car_a_year": car, "a_new_car_a_year": new_car, "net_local_jobs_if_spent_as_eating_out": jobs},
         "buses": {"cost_a_year": bus, "added": added, "added_a_household": added / households,
-                  "added_a_car": added / cars, "share_of_a_cars_cost": added / households / CAR_DOLLARS},
+                  "share_of_a_households_car_spending": added / households / on_cars,
+                  "a_household_on_its_cars_a_year": on_cars,
+                  "cars_whose_cost_it_equals": added / car, "cars_whose_cost_it_equals_at_a_new_cars_cost": added / new_car},
         "budget_fy2027": dict(BUDGET, hrt_total=hrt),
         "added_against": dict(against, hrt_total=added / hrt,
-                              norfolk_households_car_spending=added / (cars * CAR_DOLLARS)),
+                              norfolk_households_car_spending=added / (households * on_cars)),
     }
     json.dump(out, open(os.path.join(OUT, "infill_norfolk_stay.json"), "w"), indent=1)
     print(json.dumps({k: out[k] for k in ("pass_with_buses_alone", "job_reach", "cars", "money", "buses")}, indent=1))

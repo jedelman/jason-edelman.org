@@ -1,0 +1,2829 @@
+{
+ "what": "Import replacement: what the region buys from elsewhere, and which of it a region this size usually makes for itself.",
+ "rules": "Import replacement: what the region buys from elsewhere, and which of it a region this size usually makes for itself.\n\nJason, 12-16: \"We import jobs by exporting goods and services in logistics. But what about the jobs we export by\nimporting goods? I'm thinking, what is this region importing, and what imports can we feasibly replace? We're\nsurrounded by agricultural powerhouses that are going to waste... but what about manufacturing or even design?\"\n\nEvery figure below was read in its source (SRC); arithmetic on them is ours.\n\n  goods     FAF 5.7.1 (BTS and ORNL, Freight Analysis Framework), 2024, current dollars, zone 512, the Virginia part of\n            the Virginia Beach-Norfolk freight area. In: goods shipped into the zone from the rest of the US, plus\n            goods from abroad whose last US stop is the zone. Out: goods shipped from the zone to the rest of the US,\n            plus goods leaving the zone for abroad. Within: goods shipped from the zone to the zone. Goods that land at\n            the port and go straight on elsewhere are counted neither in nor out. FAF counts every shipment that passes\n            a warehouse, terminal or distribution centre in the zone as arriving there, and again as leaving, so for\n            goods that pass through (fuel, mixed freight, retail stock) \"in\" overstates what the region uses; \"in less\n            out\" is the closer measure. FAF's dictionary: an import's domestic origin is where it enters the US and\n            its destination where its US leg ends; an export's origin is where its US leg begins. Per resident: the\n            metro's Virginia counties, 2022.\n  jobs      County Business Patterns 2022 (Census Bureau): private employers' jobs (no government, no uniformed\n            military, no farms, no self-employed), metro by metro, by industry (NAICS). Peers: the 20 other metros of\n            1.2 to 2.5 million people (Census Bureau estimates, 2022). For each industry, the jobs a resident in the\n            median peer against Hampton Roads; the gap is that difference times the region's people. A gap means a\n            metro this size usually keeps these jobs at home and this one doesn't (or its government does the work).\n  adults    ACS 2024 1-year, table B23025: adults 16 and over who hold a civilian job or serve in the armed forces.\n  farms     USDA NASS, 2022 Census of Agriculture, county rows: what the farms around the region sell. The ring is 28\n            counties: the region's ten farming localities (Chesapeake, Suffolk, Virginia Beach, Isle of Wight,\n            Southampton, Surry, James City, York, Gloucester, Mathews), the Eastern Shore (Accomack, Northampton) and\n            16 counties of northeastern North Carolina (Currituck, Camden, Pasquotank, Perquimans, Chowan, Gates,\n            Hertford, Bertie, Northampton, Halifax, Washington, Tyrrell, Hyde, Dare, Martin, Pitt). The census\n            withholds a county's figure where it would reveal one farm (\"(D)\"), so sums by commodity are lower bounds.\n            The region's other cities report no column of their own.\n  eating    USDA ERS: Virginia's food sales a person (2025, all purchasers, with taxes and tips) and the farm share of\n            the food dollar (2025: 18.9 cents at home, 7.5 cents away), as the region's spending that reaches a farm\n            anywhere. Illustrative: the farm share is for food produced in the US.\n  size      the in-place model's local-serving industries (upcycle_in_place.py: retail, education, health care,\n            arts, food and lodging, other services), private jobs a resident, by metro size.\n\nFetch (once; about 400 MB down, 80 MB kept): python3 -I scripts/upcycle_imports.py --fetch\nFrom data/:  python3 -I scripts/upcycle_imports.py   -> output/upcycle_imports.json\n",
+ "sources": {
+  "faf_5_7_1": "https://faf.ornl.gov/faf5/Data/Download_Files/FAF5.7.1_2018-2024.zip",
+  "faf_dictionary": "https://faf.ornl.gov/faf5/data/FAF5_metadata.xlsx",
+  "cbp_2022_msa": "https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22msa.zip",
+  "cbp_2022_us": "https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22us.zip",
+  "cbsa_pop": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/metro/totals/cbsa-est2023-alldata.csv",
+  "us_pop": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/state/totals/NST-EST2024-ALLDATA.csv",
+  "nass_census_2022": "https://www.nass.usda.gov/sites/default/files/datasets/qs.census2022.txt.gz",
+  "ers_state_food_sales": "https://www.ers.usda.gov/media/5208/state-food-sales-per-capita-with-taxes-and-tips-for-all-purchasers.csv",
+  "ers_food_dollar": "https://www.ers.usda.gov/data-products/food-dollar/summary-findings",
+  "acs_2024_b23025": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/acsdt1y2024-b23025.dat"
+ },
+ "goods": {
+  "unit": "$ million, 2024, current",
+  "people": 1732922,
+  "totals": {
+   "in_from_us": 49493.70400299999,
+   "in_from_abroad": 7831.814011999999,
+   "within": 26414.586524000002,
+   "out_to_us": 23989.987205999998,
+   "out_abroad": 4554.51575,
+   "in": 57325.518014999994,
+   "out": 28544.502955999997
+  },
+  "groups": {
+   "food and drink": {
+    "sctg": [
+     "01",
+     "02",
+     "03",
+     "04",
+     "05",
+     "06",
+     "07",
+     "08"
+    ],
+    "in": 7627.975783999998,
+    "out": 8270.456063999996,
+    "within": 2189.491795,
+    "in_less_out": -642.480279999998,
+    "in_a_resident": 4401.799840962258,
+    "in_less_out_a_resident": -370.74968175139907
+   },
+   "building materials": {
+    "sctg": [
+     "10",
+     "11",
+     "12",
+     "26",
+     "31",
+     "32",
+     "33"
+    ],
+    "in": 4810.845308999999,
+    "out": 2696.9443230000015,
+    "within": 2469.6480220000003,
+    "in_less_out": 2113.900985999998,
+    "in_a_resident": 2776.1464791837134,
+    "in_less_out_a_resident": 1219.8477404060875
+   },
+   "cars and fuel": {
+    "sctg": [
+     "17",
+     "18",
+     "19",
+     "36"
+    ],
+    "in": 4362.826971000001,
+    "out": 1122.3839850000004,
+    "within": 2569.358333,
+    "in_less_out": 3240.442986000001,
+    "in_a_resident": 2517.6130091256277,
+    "in_less_out_a_resident": 1869.9300868706157
+   },
+   "made far away (pharma, textiles, machinery, electronics, instruments)": {
+    "sctg": [
+     "21",
+     "30",
+     "34",
+     "35",
+     "38"
+    ],
+    "in": 19782.045877999997,
+    "out": 5395.236124000001,
+    "within": 3225.471016,
+    "in_less_out": 14386.809753999996,
+    "in_a_resident": 11415.427744584002,
+    "in_less_out_a_resident": 8302.052691350214
+   },
+   "mixed freight (retail and parcel stock)": {
+    "sctg": [
+     "43"
+    ],
+    "in": 10175.153914999997,
+    "out": 3706.982145999998,
+    "within": 1849.079525,
+    "in_less_out": 6468.171768999999,
+    "in_a_resident": 5871.674498332873,
+    "in_less_out_a_resident": 3732.5233155329547
+   }
+  },
+  "by_commodity": [
+   {
+    "sctg": "43",
+    "name": "Mixed freight",
+    "in_from_us": 10041.628349999997,
+    "in_from_abroad": 133.525565,
+    "within": 1849.079525,
+    "out_to_us": 3573.1741359999983,
+    "out_abroad": 133.8080099999999,
+    "in": 10175.153914999997,
+    "out": 3706.982145999998,
+    "in_less_out": 6468.171768999999,
+    "in_less_out_a_resident": 3732.5233155329547,
+    "within_share_of_what_arrives_or_stays": 0.15377941007439394
+   },
+   {
+    "sctg": "35",
+    "name": "Electronics",
+    "in_from_us": 5865.883627,
+    "in_from_abroad": 1890.5999569999988,
+    "within": 1244.2755459999998,
+    "out_to_us": 1054.5590320000006,
+    "out_abroad": 469.96908299999984,
+    "in": 7756.483583999999,
+    "out": 1524.5281150000005,
+    "in_less_out": 6231.955468999999,
+    "in_less_out_a_resident": 3596.212333272934,
+    "within_share_of_what_arrives_or_stays": 0.13824117810827363
+   },
+   {
+    "sctg": "21",
+    "name": "Pharmaceuticals",
+    "in_from_us": 4167.04091,
+    "in_from_abroad": 53.46625999999999,
+    "within": 162.443209,
+    "out_to_us": 43.47208300000001,
+    "out_abroad": 100.30968700000005,
+    "in": 4220.50717,
+    "out": 143.78177000000005,
+    "in_less_out": 4076.7254,
+    "in_less_out_a_resident": 2352.5152314991674,
+    "within_share_of_what_arrives_or_stays": 0.03706252522919562
+   },
+   {
+    "sctg": "36",
+    "name": "Motorized vehicles",
+    "in_from_us": 2447.246614000001,
+    "in_from_abroad": 355.57327799999996,
+    "within": 913.633896,
+    "out_to_us": 744.9007500000004,
+    "out_abroad": 259.81378099999995,
+    "in": 2802.819892000001,
+    "out": 1004.7145310000003,
+    "in_less_out": 1798.1053610000006,
+    "in_less_out_a_resident": 1037.6147114526796,
+    "within_share_of_what_arrives_or_stays": 0.24583485981986866
+   },
+   {
+    "sctg": "30",
+    "name": "Textiles/leather",
+    "in_from_us": 1691.9414320000005,
+    "in_from_abroad": 490.93952299999984,
+    "within": 417.84114300000005,
+    "out_to_us": 339.28088299999985,
+    "out_abroad": 139.82115799999997,
+    "in": 2182.8809550000005,
+    "out": 479.1020409999998,
+    "in_less_out": 1703.7789140000007,
+    "in_less_out_a_resident": 983.1826902768853,
+    "within_share_of_what_arrives_or_stays": 0.16066351084620958
+   },
+   {
+    "sctg": "38",
+    "name": "Precision instruments",
+    "in_from_us": 2371.9840129999975,
+    "in_from_abroad": 203.18891400000007,
+    "within": 229.486423,
+    "out_to_us": 818.3374389999999,
+    "out_abroad": 167.57549100000003,
+    "in": 2575.172926999998,
+    "out": 985.91293,
+    "in_less_out": 1589.2599969999978,
+    "in_less_out_a_resident": 917.0984020053977,
+    "within_share_of_what_arrives_or_stays": 0.08182327846695542
+   },
+   {
+    "sctg": "19",
+    "name": "Natural gas and other fossil products",
+    "in_from_us": 1350.1337030000004,
+    "in_from_abroad": 44.174845,
+    "within": 224.331582,
+    "out_to_us": 13.555252999999999,
+    "out_abroad": 13.591330000000003,
+    "in": 1394.3085480000004,
+    "out": 27.146583,
+    "in_less_out": 1367.1619650000005,
+    "in_less_out_a_resident": 788.934507727411,
+    "within_share_of_what_arrives_or_stays": 0.1385926234264314
+   },
+   {
+    "sctg": "24",
+    "name": "Plastics/rubber",
+    "in_from_us": 2280.4533859999997,
+    "in_from_abroad": 400.1597719999999,
+    "within": 1293.709786,
+    "out_to_us": 834.1362940000005,
+    "out_abroad": 507.504509,
+    "in": 2680.6131579999997,
+    "out": 1341.6408030000005,
+    "in_less_out": 1338.9723549999992,
+    "in_less_out_a_resident": 772.6674108817358,
+    "within_share_of_what_arrives_or_stays": 0.3255170262278515
+   },
+   {
+    "sctg": "01",
+    "name": "Live animals/fish",
+    "in_from_us": 1185.810741,
+    "in_from_abroad": 1.1494949999999997,
+    "within": 2.758994,
+    "out_to_us": 39.151151,
+    "out_abroad": 5.7343340000000005,
+    "in": 1186.960236,
+    "out": 44.885485,
+    "in_less_out": 1142.0747509999999,
+    "in_less_out_a_resident": 659.0456760315813,
+    "within_share_of_what_arrives_or_stays": 0.002319029507491444
+   },
+   {
+    "sctg": "33",
+    "name": "Articles-base metal",
+    "in_from_us": 1441.9809019999993,
+    "in_from_abroad": 397.2958729999999,
+    "within": 746.037467,
+    "out_to_us": 646.8576050000007,
+    "out_abroad": 93.416564,
+    "in": 1839.2767749999994,
+    "out": 740.2741690000007,
+    "in_less_out": 1099.0026059999987,
+    "in_less_out_a_resident": 634.1904632753226,
+    "within_share_of_what_arrives_or_stays": 0.28856742243560507
+   },
+   {
+    "sctg": "03",
+    "name": "Other ag prods.",
+    "in_from_us": 1447.0171349999994,
+    "in_from_abroad": 162.374402,
+    "within": 454.40635,
+    "out_to_us": 418.23835800000006,
+    "out_abroad": 260.7562230000001,
+    "in": 1609.3915369999993,
+    "out": 678.9945810000002,
+    "in_less_out": 930.3969559999991,
+    "in_less_out_a_resident": 536.8948839012945,
+    "within_share_of_what_arrives_or_stays": 0.22017967595680563
+   },
+   {
+    "sctg": "34",
+    "name": "Machinery",
+    "in_from_us": 1956.0399790000004,
+    "in_from_abroad": 1090.9612630000001,
+    "within": 1171.424695,
+    "out_to_us": 1930.537313,
+    "out_abroad": 331.3739550000001,
+    "in": 3047.0012420000003,
+    "out": 2261.9112680000003,
+    "in_less_out": 785.089974,
+    "in_less_out_a_resident": 453.04403429583095,
+    "within_share_of_what_arrives_or_stays": 0.27769236973568323
+   },
+   {
+    "sctg": "26",
+    "name": "Wood prods.",
+    "in_from_us": 804.7347760000001,
+    "in_from_abroad": 81.62393499999995,
+    "within": 210.874072,
+    "out_to_us": 139.00129700000002,
+    "out_abroad": 87.05228199999998,
+    "in": 886.3587110000001,
+    "out": 226.053579,
+    "in_less_out": 660.3051320000001,
+    "in_less_out_a_resident": 381.0356911620951,
+    "within_share_of_what_arrives_or_stays": 0.19218717784155012
+   },
+   {
+    "sctg": "40",
+    "name": "Misc. mfg. prods.",
+    "in_from_us": 2303.6702289999994,
+    "in_from_abroad": 306.84558300000003,
+    "within": 1317.706131,
+    "out_to_us": 1946.7196620000002,
+    "out_abroad": 73.394481,
+    "in": 2610.5158119999996,
+    "out": 2020.1141430000002,
+    "in_less_out": 590.4016689999994,
+    "in_less_out_a_resident": 340.69719756572965,
+    "within_share_of_what_arrives_or_stays": 0.3354459473320039
+   },
+   {
+    "sctg": "37",
+    "name": "Transport equip.",
+    "in_from_us": 352.05322899999993,
+    "in_from_abroad": 676.3746900000002,
+    "within": 10036.371526,
+    "out_to_us": 267.6529030000001,
+    "out_abroad": 197.14297400000007,
+    "in": 1028.4279190000002,
+    "out": 464.79587700000013,
+    "in_less_out": 563.6320420000001,
+    "in_less_out_a_resident": 325.2495161351752,
+    "within_share_of_what_arrives_or_stays": 0.9070540840697543
+   },
+   {
+    "sctg": "29",
+    "name": "Printed prods.",
+    "in_from_us": 554.2160660000002,
+    "in_from_abroad": 27.276110000000003,
+    "within": 134.19039,
+    "out_to_us": 90.32538299999999,
+    "out_abroad": 19.47436500000001,
+    "in": 581.4921760000002,
+    "out": 109.799748,
+    "in_less_out": 471.6924280000002,
+    "in_less_out_a_resident": 272.1948408526178,
+    "within_share_of_what_arrives_or_stays": 0.18749987267399773
+   },
+   {
+    "sctg": "23",
+    "name": "Chemical prods.",
+    "in_from_us": 716.2421290000002,
+    "in_from_abroad": 88.193281,
+    "within": 96.821256,
+    "out_to_us": 293.7032499999999,
+    "out_abroad": 127.54710300000006,
+    "in": 804.4354100000002,
+    "out": 421.25035299999996,
+    "in_less_out": 383.1850570000002,
+    "in_less_out_a_resident": 221.1207757764055,
+    "within_share_of_what_arrives_or_stays": 0.10742917046008288
+   },
+   {
+    "sctg": "31",
+    "name": "Nonmetal min. prods.",
+    "in_from_us": 703.3626849999998,
+    "in_from_abroad": 139.51683799999986,
+    "within": 1190.62371,
+    "out_to_us": 456.4514279999999,
+    "out_abroad": 45.69416199999999,
+    "in": 842.8795229999997,
+    "out": 502.1455899999999,
+    "in_less_out": 340.7339329999998,
+    "in_less_out_a_resident": 196.62392940940205,
+    "within_share_of_what_arrives_or_stays": 0.5855037212030831
+   },
+   {
+    "sctg": "04",
+    "name": "Animal feed",
+    "in_from_us": 398.331595,
+    "in_from_abroad": 30.854724000000008,
+    "within": 86.639021,
+    "out_to_us": 3.9895490000000002,
+    "out_abroad": 89.04661800000002,
+    "in": 429.186319,
+    "out": 93.03616700000002,
+    "in_less_out": 336.150152,
+    "in_less_out_a_resident": 193.97881266438998,
+    "within_share_of_what_arrives_or_stays": 0.16796193261850997
+   },
+   {
+    "sctg": "06",
+    "name": "Milled grain prods.",
+    "in_from_us": 318.23524199999997,
+    "in_from_abroad": 54.56908499999999,
+    "within": 161.479148,
+    "out_to_us": 82.033385,
+    "out_abroad": 6.0728279999999994,
+    "in": 372.80432699999994,
+    "out": 88.106213,
+    "in_less_out": 284.6981139999999,
+    "in_less_out_a_resident": 164.2878987051927,
+    "within_share_of_what_arrives_or_stays": 0.30223496618531953
+   },
+   {
+    "sctg": "02",
+    "name": "Cereal grains",
+    "in_from_us": 298.11411599999997,
+    "in_from_abroad": 11.364837999999999,
+    "within": 12.685362,
+    "out_to_us": 70.08239199999998,
+    "out_abroad": 25.804483000000005,
+    "in": 309.478954,
+    "out": 95.88687499999999,
+    "in_less_out": 213.592079,
+    "in_less_out_a_resident": 123.25544888921718,
+    "within_share_of_what_arrives_or_stays": 0.03937544094734564
+   },
+   {
+    "sctg": "39",
+    "name": "Furniture",
+    "in_from_us": 696.4716579999997,
+    "in_from_abroad": 360.82025900000014,
+    "within": 866.161565,
+    "out_to_us": 841.0422960000002,
+    "out_abroad": 27.399850999999984,
+    "in": 1057.2919169999998,
+    "out": 868.4421470000002,
+    "in_less_out": 188.84976999999958,
+    "in_less_out_a_resident": 108.97765161963412,
+    "within_share_of_what_arrives_or_stays": 0.45031583716772206
+   },
+   {
+    "sctg": "20",
+    "name": "Basic chemicals",
+    "in_from_us": 418.4146120000001,
+    "in_from_abroad": 121.48282400000001,
+    "within": 62.47923,
+    "out_to_us": 315.614073,
+    "out_abroad": 49.30872499999996,
+    "in": 539.8974360000001,
+    "out": 364.922798,
+    "in_less_out": 174.97463800000008,
+    "in_less_out_a_resident": 100.97086770206627,
+    "within_share_of_what_arrives_or_stays": 0.10372119892173909
+   },
+   {
+    "sctg": "17",
+    "name": "Gasoline",
+    "in_from_us": 153.83730500000001,
+    "in_from_abroad": 0.039605999999999995,
+    "within": 740.046682,
+    "out_to_us": 35.959793000000005,
+    "out_abroad": 0.310937,
+    "in": 153.876911,
+    "out": 36.27073000000001,
+    "in_less_out": 117.60618099999999,
+    "in_less_out_a_resident": 67.8658248899835,
+    "within_share_of_what_arrives_or_stays": 0.8278634637177543
+   },
+   {
+    "sctg": "27",
+    "name": "Newsprint/paper",
+    "in_from_us": 247.95857699999996,
+    "in_from_abroad": 60.85934400000003,
+    "within": 31.587722000000003,
+    "out_to_us": 95.86269600000001,
+    "out_abroad": 134.68379400000003,
+    "in": 308.817921,
+    "out": 230.54649000000006,
+    "in_less_out": 78.27143099999995,
+    "in_less_out_a_resident": 45.16731335859315,
+    "within_share_of_what_arrives_or_stays": 0.09279435476338448
+   },
+   {
+    "sctg": "28",
+    "name": "Paper articles",
+    "in_from_us": 222.311104,
+    "in_from_abroad": 44.98365999999999,
+    "within": 157.177871,
+    "out_to_us": 196.07222899999996,
+    "out_abroad": 10.127491,
+    "in": 267.294764,
+    "out": 206.19971999999996,
+    "in_less_out": 61.09504400000003,
+    "in_less_out_a_resident": 35.255507172278975,
+    "within_share_of_what_arrives_or_stays": 0.37028976202435293
+   },
+   {
+    "sctg": "14",
+    "name": "Metallic ores",
+    "in_from_us": 25.622307000000003,
+    "in_from_abroad": 0.151261,
+    "within": 0,
+    "out_to_us": 0,
+    "out_abroad": 0.8062409999999999,
+    "in": 25.773568000000004,
+    "out": 0.8062409999999999,
+    "in_less_out": 24.967327000000004,
+    "in_less_out_a_resident": 14.407646160646586,
+    "within_share_of_what_arrives_or_stays": 0.0
+   },
+   {
+    "sctg": "09",
+    "name": "Tobacco prods.",
+    "in_from_us": 89.95233999999998,
+    "in_from_abroad": 4.078385000000001,
+    "within": 75.630148,
+    "out_to_us": 68.063002,
+    "out_abroad": 11.844230999999999,
+    "in": 94.03072499999998,
+    "out": 79.90723299999999,
+    "in_less_out": 14.123491999999985,
+    "in_less_out_a_resident": 8.150102543565138,
+    "within_share_of_what_arrives_or_stays": 0.4457724793152515
+   },
+   {
+    "sctg": "32",
+    "name": "Base metals",
+    "in_from_us": 1062.0269700000003,
+    "in_from_abroad": 124.69415799999996,
+    "within": 112.36722,
+    "out_to_us": 1139.8817010000007,
+    "out_abroad": 39.257559999999984,
+    "in": 1186.7211280000004,
+    "out": 1179.1392610000007,
+    "in_less_out": 7.581866999999647,
+    "in_less_out_a_resident": 4.375192305250696,
+    "within_share_of_what_arrives_or_stays": 0.08649698088124178
+   },
+   {
+    "sctg": "12",
+    "name": "Gravel",
+    "in_from_us": 8.972007999999999,
+    "in_from_abroad": 0.40182700000000005,
+    "within": 96.829795,
+    "out_to_us": 2.913785,
+    "out_abroad": 0.0052770000000000004,
+    "in": 9.373835,
+    "out": 2.919062,
+    "in_less_out": 6.454772999999999,
+    "in_less_out_a_resident": 3.7247914216566005,
+    "within_share_of_what_arrives_or_stays": 0.911737150603986
+   },
+   {
+    "sctg": "10",
+    "name": "Building stone",
+    "in_from_us": 11.298316,
+    "in_from_abroad": 0.528474,
+    "within": 29.694061,
+    "out_to_us": 9.037913,
+    "out_abroad": 0.566051,
+    "in": 11.826789999999999,
+    "out": 9.603964,
+    "in_less_out": 2.2228259999999995,
+    "in_less_out_a_resident": 1.2827040109133587,
+    "within_share_of_what_arrives_or_stays": 0.7151602215474823
+   },
+   {
+    "sctg": "13",
+    "name": "Nonmetallic minerals",
+    "in_from_us": 5.998405000000001,
+    "in_from_abroad": 7.271277000000001,
+    "within": 18.514751,
+    "out_to_us": 6.259172,
+    "out_abroad": 5.220945,
+    "in": 13.269682000000003,
+    "out": 11.480117,
+    "in_less_out": 1.7895650000000032,
+    "in_less_out_a_resident": 1.032686410582821,
+    "within_share_of_what_arrives_or_stays": 0.5825100293593407
+   },
+   {
+    "sctg": "22",
+    "name": "Fertilizers",
+    "in_from_us": 16.250142,
+    "in_from_abroad": 19.552574000000003,
+    "within": 0.577436,
+    "out_to_us": 19.617356,
+    "out_abroad": 15.873212000000004,
+    "in": 35.802716000000004,
+    "out": 35.490568,
+    "in_less_out": 0.31214800000000054,
+    "in_less_out_a_resident": 0.18012813040633135,
+    "within_share_of_what_arrives_or_stays": 0.015872281127357574
+   },
+   {
+    "sctg": "11",
+    "name": "Natural sands",
+    "in_from_us": 34.384752999999996,
+    "in_from_abroad": 0.023794,
+    "within": 83.221697,
+    "out_to_us": 36.28926200000003,
+    "out_abroad": 0.519436,
+    "in": 34.408547,
+    "out": 36.80869800000003,
+    "in_less_out": -2.4001510000000295,
+    "in_less_out_a_resident": -1.3850311785527736,
+    "within_share_of_what_arrives_or_stays": 0.7074855425786586
+   },
+   {
+    "sctg": "25",
+    "name": "Logs",
+    "in_from_us": 0.13664300000000001,
+    "in_from_abroad": 0.04492500000000001,
+    "within": 11.274498,
+    "out_to_us": 0,
+    "out_abroad": 11.244878,
+    "in": 0.181568,
+    "out": 11.244878,
+    "in_less_out": -11.06331,
+    "in_less_out_a_resident": -6.3841938644670675,
+    "within_share_of_what_arrives_or_stays": 0.9841509292980679
+   },
+   {
+    "sctg": "18",
+    "name": "Fuel oils",
+    "in_from_us": 8.972519,
+    "in_from_abroad": 2.849101,
+    "within": 691.346173,
+    "out_to_us": 53.154868,
+    "out_abroad": 1.097273,
+    "in": 11.82162,
+    "out": 54.252141,
+    "in_less_out": -42.430521,
+    "in_less_out_a_resident": -24.48495719945849,
+    "within_share_of_what_arrives_or_stays": 0.9831880525278835
+   },
+   {
+    "sctg": "15",
+    "name": "Coal",
+    "in_from_us": 489.498707,
+    "in_from_abroad": 0.025091,
+    "within": 0,
+    "out_to_us": 0,
+    "out_abroad": 772.9876239999999,
+    "in": 489.523798,
+    "out": 772.9876239999999,
+    "in_less_out": -283.46382599999987,
+    "in_less_out_a_resident": -163.57564045006058,
+    "within_share_of_what_arrives_or_stays": 0.0
+   },
+   {
+    "sctg": "41",
+    "name": "Waste/scrap",
+    "in_from_us": 17.928335,
+    "in_from_abroad": 11.373252999999998,
+    "within": 9.335523,
+    "out_to_us": 304.27242500000006,
+    "out_abroad": 108.599149,
+    "in": 29.301588,
+    "out": 412.87157400000007,
+    "in_less_out": -383.5699860000001,
+    "in_less_out_a_resident": -221.3429029119603,
+    "within_share_of_what_arrives_or_stays": 0.24162062738075837
+   },
+   {
+    "sctg": "08",
+    "name": "Alcoholic beverages",
+    "in_from_us": 450.14472300000006,
+    "in_from_abroad": 39.697711000000005,
+    "within": 499.436442,
+    "out_to_us": 1218.010334,
+    "out_abroad": 11.605729000000007,
+    "in": 489.8424340000001,
+    "out": 1229.6160630000002,
+    "in_less_out": -739.773629,
+    "in_less_out_a_resident": -426.89378344784126,
+    "within_share_of_what_arrives_or_stays": 0.504848990629817
+   },
+   {
+    "sctg": "05",
+    "name": "Meat/seafood",
+    "in_from_us": 1233.4367299999994,
+    "in_from_abroad": 139.54237300000003,
+    "within": 534.505415,
+    "out_to_us": 2207.098773,
+    "out_abroad": 92.257241,
+    "in": 1372.9791029999994,
+    "out": 2299.356014,
+    "in_less_out": -926.3769110000005,
+    "in_less_out_a_resident": -534.5750766624236,
+    "within_share_of_what_arrives_or_stays": 0.28021481168320556
+   },
+   {
+    "sctg": "07",
+    "name": "Other foodstuffs",
+    "in_from_us": 1603.9669900000004,
+    "in_from_abroad": 253.36588399999988,
+    "within": 437.58106300000003,
+    "out_to_us": 3634.677981999997,
+    "out_abroad": 105.89668399999994,
+    "in": 1857.3328740000002,
+    "out": 3740.574665999997,
+    "in_less_out": -1883.2417919999966,
+    "in_less_out_a_resident": -1086.74354183281,
+    "within_share_of_what_arrives_or_stays": 0.19067428017454233
+   }
+  ]
+ },
+ "jobs": {
+  "people": 1785390,
+  "people_virginia_part": 1732922,
+  "peers": [
+   "Pittsburgh, PA",
+   "Austin-Round Rock-San Marcos, TX",
+   "Sacramento-Roseville-Folsom, CA",
+   "Las Vegas-Henderson-North Las Vegas, NV",
+   "Cincinnati, OH-KY-IN",
+   "Kansas City, MO-KS",
+   "Columbus, OH",
+   "Cleveland, OH",
+   "Indianapolis-Carmel-Greenwood, IN",
+   "Nashville-Davidson--Murfreesboro--Franklin, TN",
+   "San Jose-Sunnyvale-Santa Clara, CA",
+   "Jacksonville, FL",
+   "Providence-Warwick, RI-MA",
+   "Milwaukee-Waukesha, WI",
+   "Raleigh-Cary, NC",
+   "Oklahoma City, OK",
+   "Louisville/Jefferson County, KY-IN",
+   "Memphis, TN-MS-AR",
+   "Richmond, VA",
+   "Salt Lake City-Murray, UT"
+  ],
+  "private_jobs": {
+   "hr": 633601,
+   "hr_a_resident": 0.3548810063907606,
+   "peer_median_a_resident": 0.4348951104310876,
+   "short_of_peers": 142856.3812125594
+  },
+  "local_serving": {
+   "hr_a_resident": 0.18264412817367634,
+   "by_size": [
+    {
+     "people": [
+      500000.0,
+      1200000.0
+     ],
+     "metros": 63,
+     "local_serving_a_resident_median": 0.1881619531396883,
+     "local_serving_a_resident_quartiles": [
+      0.17312365639028351,
+      0.1881619531396883,
+      0.20802767025054325
+     ],
+     "private_jobs_a_resident_median": 0.38855239349487325
+    },
+    {
+     "people": [
+      1200000.0,
+      2500000.0
+     ],
+     "metros": 21,
+     "local_serving_a_resident_median": 0.19627561889370454,
+     "local_serving_a_resident_quartiles": [
+      0.18279414667696842,
+      0.19627561889370454,
+      0.2126739759265155
+     ],
+     "private_jobs_a_resident_median": 0.43179486657669097
+    },
+    {
+     "people": [
+      2500000.0,
+      4500000.0
+     ],
+     "metros": 12,
+     "local_serving_a_resident_median": 0.19277326123305905,
+     "local_serving_a_resident_quartiles": [
+      0.17874569362413753,
+      0.19277326123305905,
+      0.21003378644848325
+     ],
+     "private_jobs_a_resident_median": 0.42978065634174856
+    },
+    {
+     "people": [
+      4500000.0,
+      10000000.0
+     ],
+     "metros": 11,
+     "local_serving_a_resident_median": 0.19443038321043055,
+     "local_serving_a_resident_quartiles": [
+      0.17231444620621428,
+      0.19443038321043055,
+      0.1998870719190238
+     ],
+     "private_jobs_a_resident_median": 0.4327757658787944
+    },
+    {
+     "people": [
+      10000000.0,
+      30000000.0
+     ],
+     "metros": 2,
+     "local_serving_a_resident_median": 0.20465188672814205,
+     "local_serving_a_resident_quartiles": [
+      0.19851443694810708,
+      0.210789336508177
+     ],
+     "private_jobs_a_resident_median": 0.4218568488928221
+    }
+   ]
+  },
+  "adults": {
+   "hr_adults": 1452670,
+   "hr_civilian_employed": 836734,
+   "hr_armed_forces": 78914,
+   "hr_civilian_employed_share": 0.5759973015206482,
+   "hr_armed_forces_share": 0.05432341825741566,
+   "hr_working_share": 0.6303207197780638,
+   "peer_median_civilian_employed_share": 0.628334300392678,
+   "peer_median_armed_forces_share": 0.0014041525377782383,
+   "peer_median_working_share": 0.6334509514431369
+  },
+  "industries": [
+   {
+    "naics": "551",
+    "hr_jobs": 15407,
+    "hr_a_thousand": 8.629487114860058,
+    "peer_median_a_thousand": 15.726270582293342,
+    "us_a_thousand": 10.96343443817993,
+    "short_of_peers": 12670.52623492071,
+    "short_of_us_rate": 4167.006211582063
+   },
+   {
+    "naics": "423",
+    "hr_jobs": 11239,
+    "hr_a_thousand": 6.294983168943481,
+    "peer_median_a_thousand": 12.814674172495229,
+    "us_a_thousand": 10.654423517156465,
+    "short_of_peers": 11640.191120831254,
+    "short_of_us_rate": 7783.3012032959805
+   },
+   {
+    "naics": "622",
+    "hr_jobs": 26880,
+    "hr_a_thousand": 15.055534084989834,
+    "peer_median_a_thousand": 21.372714808766702,
+    "us_a_thousand": 18.419670517625644,
+    "short_of_peers": 11278.631292423981,
+    "short_of_us_rate": 6006.295545463648
+   },
+   {
+    "naics": "238",
+    "hr_jobs": 23059,
+    "hr_a_thousand": 12.915385433994814,
+    "peer_median_a_thousand": 17.433908613144293,
+    "us_a_thousand": 14.290339751572345,
+    "short_of_peers": 8067.32609882169,
+    "short_of_us_rate": 2454.829689059749
+   },
+   {
+    "naics": "524",
+    "hr_jobs": 12473,
+    "hr_a_thousand": 6.986148684601123,
+    "peer_median_a_thousand": 11.164084367025152,
+    "us_a_thousand": 8.58214475649902,
+    "short_of_peers": 7459.244588043038,
+    "short_of_us_rate": 2849.475426805785
+   },
+   {
+    "naics": "424",
+    "hr_jobs": 5481,
+    "hr_a_thousand": 3.0699174970174585,
+    "peer_median_a_thousand": 6.6927746303771105,
+    "us_a_thousand": 6.988921990665269,
+    "short_of_peers": 6468.212897328988,
+    "short_of_us_rate": 6996.951432913864
+   },
+   {
+    "naics": "484",
+    "hr_jobs": 5180,
+    "hr_a_thousand": 2.9013268809615824,
+    "peer_median_a_thousand": 6.41477323043677,
+    "us_a_thousand": 5.184395811617207,
+    "short_of_peers": 6272.8719778895065,
+    "short_of_us_rate": 4076.168438103244
+   },
+   {
+    "naics": "522",
+    "hr_jobs": 11332,
+    "hr_a_thousand": 6.3470726283893155,
+    "peer_median_a_thousand": 9.345076354839852,
+    "us_a_thousand": 8.806142122192519,
+    "short_of_peers": 5352.605873167524,
+    "short_of_us_rate": 4390.398083541301
+   },
+   {
+    "naics": "624",
+    "hr_jobs": 11422,
+    "hr_a_thousand": 6.397481782691737,
+    "peer_median_a_thousand": 9.104498824839197,
+    "us_a_thousand": 10.243307112806884,
+    "short_of_peers": 4833.081156879655,
+    "short_of_us_rate": 6866.298086134282
+   },
+   {
+    "naics": "561",
+    "hr_jobs": 43770,
+    "hr_a_thousand": 24.515652042410903,
+    "peer_median_a_thousand": 27.14150206694615,
+    "us_a_thousand": 39.22034929440081,
+    "short_of_peers": 4688.16637530498,
+    "short_of_us_rate": 26253.61942673026
+   },
+   {
+    "naics": "454",
+    "hr_jobs": 1916,
+    "hr_a_thousand": 1.0731548849271026,
+    "peer_median_a_thousand": 3.692784062490809,
+    "us_a_thousand": 3.034372579738163,
+    "short_of_peers": 4677.059737330465,
+    "short_of_us_rate": 3501.5384601387186
+   },
+   {
+    "naics": "611",
+    "hr_jobs": 11332,
+    "hr_a_thousand": 6.3470726283893155,
+    "peer_median_a_thousand": 8.918901949279963,
+    "us_a_thousand": 11.208520530586496,
+    "short_of_peers": 4591.718351224953,
+    "short_of_us_rate": 8679.580470103823
+   },
+   {
+    "naics": "325",
+    "hr_jobs": 1598,
+    "hr_a_thousand": 0.8950425397252142,
+    "peer_median_a_thousand": 3.258255443856017,
+    "us_a_thousand": 2.6816842830734515,
+    "short_of_peers": 4219.256686906094,
+    "short_of_us_rate": 3189.8523021565097
+   },
+   {
+    "naics": "492",
+    "hr_jobs": 3336,
+    "hr_a_thousand": 1.868499319476417,
+    "peer_median_a_thousand": 3.975169436356042,
+    "us_a_thousand": 3.586586457293333,
+    "short_of_peers": 3761.2277599757144,
+    "short_of_us_rate": 3067.455594986944
+   },
+   {
+    "naics": "332",
+    "hr_jobs": 2879,
+    "hr_a_thousand": 1.612532835963011,
+    "peer_median_a_thousand": 3.684107475509335,
+    "us_a_thousand": 4.229080084143301,
+    "short_of_peers": 3698.5686456996114,
+    "short_of_us_rate": 4671.557291428609
+   },
+   {
+    "naics": "813",
+    "hr_jobs": 12680,
+    "hr_a_thousand": 7.102089739496693,
+    "peer_median_a_thousand": 8.934676786228453,
+    "us_a_thousand": 7.861215077525874,
+    "short_of_peers": 3271.8825873644173,
+    "short_of_us_rate": 1355.33478726392
+   },
+   {
+    "naics": "511",
+    "hr_jobs": 1135,
+    "hr_a_thousand": 0.63571544592498,
+    "peer_median_a_thousand": 2.274143923185524,
+    "us_a_thousand": 3.4504977063749336,
+    "short_of_peers": 2925.2338190162027,
+    "short_of_us_rate": 5025.484099984743
+   },
+   {
+    "naics": "523",
+    "hr_jobs": 1982,
+    "hr_a_thousand": 1.1101215980822117,
+    "peer_median_a_thousand": 2.7038139308236646,
+    "us_a_thousand": 2.9754923996890565,
+    "short_of_peers": 2845.3623539532623,
+    "short_of_us_rate": 3330.414375480845
+   },
+   {
+    "naics": "326",
+    "hr_jobs": 811,
+    "hr_a_thousand": 0.4542424904362632,
+    "peer_median_a_thousand": 1.849664628530798,
+    "us_a_thousand": 2.4331522615858594,
+    "short_of_peers": 2491.3727311326015,
+    "short_of_us_rate": 3533.1257163127775
+   },
+   {
+    "naics": "711",
+    "hr_jobs": 964,
+    "hr_a_thousand": 0.5399380527503795,
+    "peer_median_a_thousand": 1.894043942585796,
+    "us_a_thousand": 1.5124455177580447,
+    "short_of_peers": 2417.6071146532545,
+    "short_of_us_rate": 1736.3051029500352
+   },
+   {
+    "naics": "311",
+    "hr_jobs": 4674,
+    "hr_a_thousand": 2.6179154134390803,
+    "peer_median_a_thousand": 3.7904836786778007,
+    "us_a_thousand": 4.946982973975771,
+    "short_of_peers": 2093.4916550745584,
+    "short_of_us_rate": 4158.293931906603
+   },
+   {
+    "naics": "493",
+    "hr_jobs": 6683,
+    "hr_a_thousand": 3.743159757812019,
+    "peer_median_a_thousand": 4.819704426860612,
+    "us_a_thousand": 3.877403711048865,
+    "short_of_peers": 1922.0520866726683,
+    "short_of_us_rate": 239.67781166953296
+   },
+   {
+    "naics": "236",
+    "hr_jobs": 7395,
+    "hr_a_thousand": 4.141952178515618,
+    "peer_median_a_thousand": 5.068270755845599,
+    "us_a_thousand": 4.718830135159369,
+    "short_of_peers": 1653.8399247791738,
+    "short_of_us_rate": 1029.9521350121854
+   },
+   {
+    "naics": "339",
+    "hr_jobs": 1775,
+    "hr_a_thousand": 0.9941805431866427,
+    "peer_median_a_thousand": 1.7349322302550432,
+    "us_a_thousand": 1.6663058021473083,
+    "short_of_peers": 1322.5306545750514,
+    "short_of_us_rate": 1200.0057160957829
+   },
+   {
+    "naics": "334",
+    "hr_jobs": 974,
+    "hr_a_thousand": 0.5455390698950929,
+    "peer_median_a_thousand": 1.246851153686423,
+    "us_a_thousand": 2.3855110196515827,
+    "short_of_peers": 1252.115581280203,
+    "short_of_us_rate": 3285.0675193757393
+   },
+   {
+    "naics": "517",
+    "hr_jobs": 3433,
+    "hr_a_thousand": 1.9228291857801376,
+    "peer_median_a_thousand": 2.603506670079297,
+    "us_a_thousand": 2.8146953492869913,
+    "short_of_peers": 1215.2747736928761,
+    "short_of_us_rate": 1592.3289296635012
+   },
+   {
+    "naics": "323",
+    "hr_jobs": 1459,
+    "hr_a_thousand": 0.8171884014136968,
+    "peer_median_a_thousand": 1.4784632096416892,
+    "us_a_thousand": 1.1647180416730545,
+    "short_of_peers": 1180.6334298621755,
+    "short_of_us_rate": 620.4759444226547
+   },
+   {
+    "naics": "221",
+    "hr_jobs": 2138,
+    "hr_a_thousand": 1.1974974655397421,
+    "peer_median_a_thousand": 1.8272968103641138,
+    "us_a_thousand": 1.9316782676668436,
+    "short_of_peers": 1124.4374522559854,
+    "short_of_us_rate": 1310.799062309706
+   },
+   {
+    "naics": "485",
+    "hr_jobs": 748,
+    "hr_a_thousand": 0.41895608242456833,
+    "peer_median_a_thousand": 0.9006018389054756,
+    "us_a_thousand": 1.2819814215562793,
+    "short_of_peers": 859.925517163447,
+    "short_of_us_rate": 1540.8368102323652
+   },
+   {
+    "naics": "518",
+    "hr_jobs": 1663,
+    "hr_a_thousand": 0.9314491511658517,
+    "peer_median_a_thousand": 1.3932117801861394,
+    "us_a_thousand": 1.7070611736329686,
+    "short_of_peers": 824.4263802265316,
+    "short_of_us_rate": 1384.7699487925659
+   },
+   {
+    "naics": "335",
+    "hr_jobs": 579,
+    "hr_a_thousand": 0.3242988926789105,
+    "peer_median_a_thousand": 0.7853229652360129,
+    "us_a_thousand": 1.060013890716763,
+    "short_of_peers": 823.107768902725,
+    "short_of_us_rate": 1313.538200346802
+   },
+   {
+    "naics": "331",
+    "hr_jobs": 817,
+    "hr_a_thousand": 0.45760310072309135,
+    "peer_median_a_thousand": 0.8760896730702173,
+    "us_a_thousand": 1.053005272142758,
+    "short_of_peers": 747.1617414028353,
+    "short_of_us_rate": 1063.0250828309588
+   },
+   {
+    "naics": "444",
+    "hr_jobs": 7279,
+    "hr_a_thousand": 4.076980379636941,
+    "peer_median_a_thousand": 4.432879656306707,
+    "us_a_thousand": 4.329353327158743,
+    "short_of_peers": 635.4190095734333,
+    "short_of_us_rate": 450.5841367759488
+   },
+   {
+    "naics": "322",
+    "hr_jobs": 1034,
+    "hr_a_thousand": 0.5791451727633738,
+    "peer_median_a_thousand": 0.8930677541305102,
+    "us_a_thousand": 1.0637861501799184,
+    "short_of_peers": 560.4742375470717,
+    "short_of_us_rate": 865.2731546697245
+   },
+   {
+    "naics": "321",
+    "hr_jobs": 648,
+    "hr_a_thousand": 0.3629459109774335,
+    "peer_median_a_thousand": 0.6655751905336779,
+    "us_a_thousand": 1.3354157762375443,
+    "short_of_peers": 540.3112894269232,
+    "short_of_us_rate": 1736.237972736749
+   },
+   {
+    "naics": "337",
+    "hr_jobs": 610,
+    "hr_a_thousand": 0.3416620458275223,
+    "peer_median_a_thousand": 0.6171513195681938,
+    "us_a_thousand": 1.1112118344305861,
+    "short_of_peers": 491.85579444385746,
+    "short_of_us_rate": 1373.9464970740244
+   },
+   {
+    "naics": "327",
+    "hr_jobs": 1623,
+    "hr_a_thousand": 0.9090450825869978,
+    "peer_median_a_thousand": 1.1790053934064242,
+    "us_a_thousand": 1.2207151377038918,
+    "short_of_peers": 481.98443933389547,
+    "short_of_us_rate": 556.4525997051512
+   },
+   {
+    "naics": "532",
+    "hr_jobs": 2452,
+    "hr_a_thousand": 1.3733694038837454,
+    "peer_median_a_thousand": 1.6339252810592628,
+    "us_a_thousand": 1.4733996384576715,
+    "short_of_peers": 465.1938575503969,
+    "short_of_us_rate": 178.59298050594197
+   },
+   {
+    "naics": "812",
+    "hr_jobs": 8630,
+    "hr_a_thousand": 4.833677795887733,
+    "peer_median_a_thousand": 5.087956699678854,
+    "us_a_thousand": 4.476336722669541,
+    "short_of_peers": 453.9870120396281,
+    "short_of_us_rate": -637.9931787130288
+   },
+   {
+    "naics": "519",
+    "hr_jobs": 291,
+    "hr_a_thousand": 0.16298959891116227,
+    "peer_median_a_thousand": 0.4057405903423813,
+    "us_a_thousand": 1.1705111544200428,
+    "short_of_peers": 433.4051925913841,
+    "short_of_us_rate": 1798.8189099900003
+   },
+   {
+    "naics": "425",
+    "hr_jobs": 1086,
+    "hr_a_thousand": 0.608270461915884,
+    "peer_median_a_thousand": 0.788921059496449,
+    "us_a_thousand": 0.7486048904631505,
+    "short_of_peers": 322.53177041436487,
+    "short_of_us_rate": 250.55168538400426
+   },
+   {
+    "naics": "451",
+    "hr_jobs": 2538,
+    "hr_a_thousand": 1.4215381513282812,
+    "peer_median_a_thousand": 1.5902334253213029,
+    "us_a_thousand": 1.417435474850719,
+    "short_of_peers": 301.1868552344008,
+    "short_of_us_rate": -7.324877556274961
+   },
+   {
+    "naics": "562",
+    "hr_jobs": 2216,
+    "hr_a_thousand": 1.2411853992685074,
+    "peer_median_a_thousand": 1.3994589281586447,
+    "us_a_thousand": 1.4323598505839163,
+    "short_of_peers": 282.57997574516247,
+    "short_of_us_rate": 341.32095363401805
+   },
+   {
+    "naics": "212",
+    "hr_jobs": 88,
+    "hr_a_thousand": 0.04928895087347862,
+    "peer_median_a_thousand": 0.19522975005139945,
+    "us_a_thousand": 0.5022015011011959,
+    "short_of_peers": 260.5612434442681,
+    "short_of_us_rate": 808.6255380510642
+   },
+   {
+    "naics": "442",
+    "hr_jobs": 2430,
+    "hr_a_thousand": 1.3610471661653758,
+    "peer_median_a_thousand": 1.4720120717170124,
+    "us_a_thousand": 1.3305986607802294,
+    "short_of_peers": 198.1156327228368,
+    "short_of_us_rate": -54.36245702958627
+   },
+   {
+    "naics": "453",
+    "hr_jobs": 4527,
+    "hr_a_thousand": 2.5355804614117923,
+    "peer_median_a_thousand": 2.6204612478604363,
+    "us_a_thousand": 2.381415423663014,
+    "short_of_peers": 151.54530731754434,
+    "short_of_us_rate": -275.24471674629154
+   },
+   {
+    "naics": "313",
+    "hr_jobs": 0,
+    "hr_a_thousand": 0.0,
+    "peer_median_a_thousand": 0.04654908199223853,
+    "us_a_thousand": 0.2507055614639817,
+    "short_of_peers": 83.10826549812273,
+    "short_of_us_rate": 447.6072023821783
+   },
+   {
+    "naics": "314",
+    "hr_jobs": 131,
+    "hr_a_thousand": 0.0733733245957466,
+    "peer_median_a_thousand": 0.11795251180378902,
+    "us_a_thousand": 0.3164476611079699,
+    "short_of_peers": 79.59123504936686,
+    "short_of_us_rate": 433.9824896655583
+   },
+   {
+    "naics": "315",
+    "hr_jobs": 45,
+    "hr_a_thousand": 0.02520457715121066,
+    "peer_median_a_thousand": 0.055917904362247604,
+    "us_a_thousand": 0.21051303504107802,
+    "short_of_peers": 54.83526726931324,
+    "short_of_us_rate": 330.84786763199025
+   },
+   {
+    "naics": "533",
+    "hr_jobs": 102,
+    "hr_a_thousand": 0.0571303748760775,
+    "peer_median_a_thousand": 0.08243954649035508,
+    "us_a_thousand": 0.11834416215798581,
+    "short_of_peers": 45.186741908415044,
+    "short_of_us_rate": 109.2904836752463
+   },
+   {
+    "naics": "213",
+    "hr_jobs": 0,
+    "hr_a_thousand": 0.0,
+    "peer_median_a_thousand": 0.022207003093910795,
+    "us_a_thousand": 0.7649573358502567,
+    "short_of_peers": 39.648161253837394,
+    "short_of_us_rate": 1365.74717785369
+   },
+   {
+    "naics": "525",
+    "hr_jobs": 6,
+    "hr_a_thousand": 0.003360610286828088,
+    "peer_median_a_thousand": 0.0053734333337240765,
+    "us_a_thousand": 0.026905790313790343,
+    "short_of_peers": 3.593674139697629,
+    "short_of_us_rate": 42.037328968338144
+   },
+   {
+    "naics": "211",
+    "hr_jobs": 0,
+    "hr_a_thousand": 0.0,
+    "peer_median_a_thousand": 0.0010342292654614174,
+    "us_a_thousand": 0.25378923388227526,
+    "short_of_peers": 1.84650258826216,
+    "short_of_us_rate": 453.1127602810754
+   },
+   {
+    "naics": "521",
+    "hr_jobs": 0,
+    "hr_a_thousand": 0.0,
+    "peer_median_a_thousand": 0.0,
+    "us_a_thousand": 0.06303565317201021,
+    "short_of_peers": 0.0,
+    "short_of_us_rate": 112.54322481677531
+   },
+   {
+    "naics": "115",
+    "hr_jobs": 135,
+    "hr_a_thousand": 0.07561373145363198,
+    "peer_median_a_thousand": 0.07079352393535367,
+    "us_a_thousand": 0.33426410242958626,
+    "short_of_peers": -8.605950301058922,
+    "short_of_us_rate": 461.79178583675906
+   },
+   {
+    "naics": "486",
+    "hr_jobs": 64,
+    "hr_a_thousand": 0.03584650972616627,
+    "peer_median_a_thousand": 0.03032622756827332,
+    "us_a_thousand": 0.1333523658792533,
+    "short_of_peers": -9.855856561880497,
+    "short_of_us_rate": 174.0859805171601
+   },
+   {
+    "naics": "487",
+    "hr_jobs": 88,
+    "hr_a_thousand": 0.04928895087347862,
+    "peer_median_a_thousand": 0.019885741427977326,
+    "us_a_thousand": 0.07207710045671553,
+    "short_of_peers": -52.49619611190356,
+    "short_of_us_rate": 40.68573438441535
+   },
+   {
+    "naics": "443",
+    "hr_jobs": 1238,
+    "hr_a_thousand": 0.6934059225155288,
+    "peer_median_a_thousand": 0.6626227870514645,
+    "us_a_thousand": 0.6582682578907337,
+    "short_of_peers": -54.95990222618591,
+    "short_of_us_rate": -62.73443504446285
+   },
+   {
+    "naics": "452",
+    "hr_jobs": 14628,
+    "hr_a_thousand": 8.193167879286879,
+    "peer_median_a_thousand": 8.156866022337363,
+    "us_a_thousand": 8.072931642967102,
+    "short_of_peers": -64.81297237909558,
+    "short_of_us_rate": -214.6685739629671
+   },
+   {
+    "naics": "312",
+    "hr_jobs": 1514,
+    "hr_a_thousand": 0.8479939957096209,
+    "peer_median_a_thousand": 0.8086788771848075,
+    "us_a_thousand": 0.8398396800506044,
+    "short_of_peers": -70.19281946301658,
+    "short_of_us_rate": -14.558633634451505
+   },
+   {
+    "naics": "324",
+    "hr_jobs": 364,
+    "hr_a_thousand": 0.2038770240675707,
+    "peer_median_a_thousand": 0.162704347632829,
+    "us_a_thousand": 0.30122389970309355,
+    "short_of_peers": -73.5092847798234,
+    "short_of_us_rate": 173.80213829090616
+   },
+   {
+    "naics": "113",
+    "hr_jobs": 86,
+    "hr_a_thousand": 0.04816874744453593,
+    "peer_median_a_thousand": 0.0039311492390042245,
+    "us_a_thousand": 0.1489174269498437,
+    "short_of_peers": -78.98136546017425,
+    "short_of_us_rate": 179.87568490198146
+   },
+   {
+    "naics": "316",
+    "hr_jobs": 146,
+    "hr_a_thousand": 0.0817748503128168,
+    "peer_median_a_thousand": 0.0088842802255993,
+    "us_a_thousand": 0.07516376673172587,
+    "short_of_peers": -130.13809492801727,
+    "short_of_us_rate": -11.803362514843947
+   },
+   {
+    "naics": "114",
+    "hr_jobs": 141,
+    "hr_a_thousand": 0.07897434174046007,
+    "peer_median_a_thousand": 0.0,
+    "us_a_thousand": 0.021684504199708854,
+    "short_of_peers": -141.0,
+    "short_of_us_rate": -102.28470304688182
+   },
+   {
+    "naics": "623",
+    "hr_jobs": 14897,
+    "hr_a_thousand": 8.343835240479672,
+    "peer_median_a_thousand": 8.262416321124297,
+    "us_a_thousand": 9.56753377469308,
+    "short_of_peers": -145.36452442789223,
+    "short_of_us_rate": 2184.7791259992773
+   },
+   {
+    "naics": "333",
+    "hr_jobs": 4644,
+    "hr_a_thousand": 2.60111236200494,
+    "peer_median_a_thousand": 2.508122877360248,
+    "us_a_thousand": 3.1897477556261222,
+    "short_of_peers": -166.0224959897865,
+    "short_of_us_rate": 1050.9437454173226
+   },
+   {
+    "naics": "512",
+    "hr_jobs": 1169,
+    "hr_a_thousand": 0.6547589042170058,
+    "peer_median_a_thousand": 0.48186726611777686,
+    "us_a_thousand": 0.9234880367177126,
+    "short_of_peers": -308.67900174598236,
+    "short_of_us_rate": 479.78630587543694
+   },
+   {
+    "naics": "481",
+    "hr_jobs": 1917,
+    "hr_a_thousand": 1.073714986641574,
+    "peer_median_a_thousand": 0.888876675600368,
+    "us_a_thousand": 1.4786299061419035,
+    "short_of_peers": -330.008472149859,
+    "short_of_us_rate": 722.931048126693
+   },
+   {
+    "naics": "446",
+    "hr_jobs": 5974,
+    "hr_a_thousand": 3.346047642251833,
+    "peer_median_a_thousand": 3.1480803247676277,
+    "us_a_thousand": 3.1021055940988163,
+    "short_of_peers": -353.44886896312477,
+    "short_of_us_rate": -435.5316933519146
+   },
+   {
+    "naics": "447",
+    "hr_jobs": 5197,
+    "hr_a_thousand": 2.9108486101075957,
+    "peer_median_a_thousand": 2.6651069357769694,
+    "us_a_thousand": 2.958765722212352,
+    "short_of_peers": -438.744727933157,
+    "short_of_us_rate": 85.5507327807107
+   },
+   {
+    "naics": "515",
+    "hr_jobs": 1567,
+    "hr_a_thousand": 0.8776793865766024,
+    "peer_median_a_thousand": 0.5653276596188578,
+    "us_a_thousand": 0.8134578146622522,
+    "short_of_peers": -557.6696497930875,
+    "short_of_us_rate": -114.66055228016157
+   },
+   {
+    "naics": "811",
+    "hr_jobs": 8189,
+    "hr_a_thousand": 4.586672939805869,
+    "peer_median_a_thousand": 4.228393815082321,
+    "us_a_thousand": 4.044793233941302,
+    "short_of_peers": -639.6679664901736,
+    "short_of_us_rate": -967.4666080535388
+   },
+   {
+    "naics": "483",
+    "hr_jobs": 788,
+    "hr_a_thousand": 0.44136015100342224,
+    "peer_median_a_thousand": 0.0004527382059433661,
+    "us_a_thousand": 0.1815325020225523,
+    "short_of_peers": -787.1916857344908,
+    "short_of_us_rate": -463.8936862139554
+   },
+   {
+    "naics": "441",
+    "hr_jobs": 12607,
+    "hr_a_thousand": 7.061202314340283,
+    "peer_median_a_thousand": 6.618737059946324,
+    "us_a_thousand": 6.078807511901457,
+    "short_of_peers": -789.9730405424327,
+    "short_of_us_rate": -1753.957856326258
+   },
+   {
+    "naics": "722",
+    "hr_jobs": 71479,
+    "hr_a_thousand": 40.03551044869749,
+    "peer_median_a_thousand": 39.50111468321641,
+    "us_a_thousand": 35.92546627245118,
+    "short_of_peers": -954.1048557322678,
+    "short_of_us_rate": -7338.031771828386
+   },
+   {
+    "naics": "712",
+    "hr_jobs": 1988,
+    "hr_a_thousand": 1.1134822083690397,
+    "peer_median_a_thousand": 0.47225281612669134,
+    "us_a_thousand": 0.4281724060651334,
+    "short_of_peers": -1144.8445446155665,
+    "short_of_us_rate": -1223.5452679353714
+   },
+   {
+    "naics": "237",
+    "hr_jobs": 6308,
+    "hr_a_thousand": 3.533121614885263,
+    "peer_median_a_thousand": 2.764810743915864,
+    "us_a_thousand": 3.0311452021974636,
+    "short_of_peers": -1371.734545920056,
+    "short_of_us_rate": -896.2236674486705
+   },
+   {
+    "naics": "713",
+    "hr_jobs": 10476,
+    "hr_a_thousand": 5.867625560801842,
+    "peer_median_a_thousand": 5.099295417146222,
+    "us_a_thousand": 5.000210752543579,
+    "short_of_peers": -1371.7689551813069,
+    "short_of_us_rate": -1548.6737245162212
+   },
+   {
+    "naics": "448",
+    "hr_jobs": 8858,
+    "hr_a_thousand": 4.9613809867872005,
+    "peer_median_a_thousand": 4.083724929543038,
+    "us_a_thousand": 4.340726988825828,
+    "short_of_peers": -1566.958348043154,
+    "short_of_us_rate": -1108.1094414202541
+   },
+   {
+    "naics": "621",
+    "hr_jobs": 48361,
+    "hr_a_thousand": 27.08707901354886,
+    "peer_median_a_thousand": 25.85795913616133,
+    "us_a_thousand": 25.153123720790518,
+    "short_of_peers": -2194.4583378889183,
+    "short_of_us_rate": -3452.864440137818
+   },
+   {
+    "naics": "721",
+    "hr_jobs": 10031,
+    "hr_a_thousand": 5.618380297862092,
+    "peer_median_a_thousand": 3.915882266640764,
+    "us_a_thousand": 5.370230485741786,
+    "short_of_peers": -3039.6229599622466,
+    "short_of_us_rate": -443.0441930614738
+   },
+   {
+    "naics": "531",
+    "hr_jobs": 13394,
+    "hr_a_thousand": 7.502002363629235,
+    "peer_median_a_thousand": 5.593205622087642,
+    "us_a_thousand": 5.393298151744652,
+    "short_of_peers": -3407.9466143809445,
+    "short_of_us_rate": -3764.859412856616
+   },
+   {
+    "naics": "488",
+    "hr_jobs": 8043,
+    "hr_a_thousand": 4.504898089493052,
+    "peer_median_a_thousand": 2.1015678435610394,
+    "us_a_thousand": 2.4908798067990015,
+    "short_of_peers": -4290.881787784556,
+    "short_of_us_rate": -3595.808101739131
+   },
+   {
+    "naics": "445",
+    "hr_jobs": 21570,
+    "hr_a_thousand": 12.081393981146975,
+    "peer_median_a_thousand": 9.47805687998925,
+    "us_a_thousand": 9.964716769882722,
+    "short_of_peers": -4647.972027035991,
+    "short_of_us_rate": -3779.0943262190854
+   },
+   {
+    "naics": "541",
+    "hr_jobs": 53196,
+    "hr_a_thousand": 29.79517080301783,
+    "peer_median_a_thousand": 27.016036415726422,
+    "us_a_thousand": 30.39394474994906,
+    "short_of_peers": -4961.838743726204,
+    "short_of_us_rate": 1069.0450171115517
+   },
+   {
+    "naics": "336",
+    "hr_jobs": 31513,
+    "hr_a_thousand": 17.650485328135588,
+    "peer_median_a_thousand": 1.9038578836875097,
+    "us_a_thousand": 4.954889749564813,
+    "short_of_peers": -28113.871173043153,
+    "short_of_us_rate": -22666.589390024477
+   }
+  ],
+  "sectors": {
+   "headquarters": {
+    "short": 12670.52623492071,
+    "above": 0.0,
+    "industries_short": [
+     "551"
+    ]
+   },
+   "wholesale": {
+    "short": 18430.935788574607,
+    "above": 0.0,
+    "industries_short": [
+     "423",
+     "424",
+     "425"
+    ]
+   },
+   "health and care": {
+    "short": 16111.712449303635,
+    "above": 2339.8228623168106,
+    "industries_short": [
+     "622",
+     "624"
+    ]
+   },
+   "building": {
+    "short": 9721.166023600863,
+    "above": 1371.734545920056,
+    "industries_short": [
+     "238",
+     "236"
+    ]
+   },
+   "finance and insurance": {
+    "short": 15660.80648930352,
+    "above": 0.0,
+    "industries_short": [
+     "524",
+     "522",
+     "523",
+     "525"
+    ]
+   },
+   "moving goods": {
+    "short": 12816.077341701337,
+    "above": 5470.43399834269,
+    "industries_short": [
+     "484",
+     "492",
+     "493",
+     "485"
+    ]
+   },
+   "office support": {
+    "short": 4970.746351050142,
+    "above": 0.0,
+    "industries_short": [
+     "561",
+     "562"
+    ]
+   },
+   "retail": {
+    "short": 5963.326542178679,
+    "above": 7916.869887123141,
+    "industries_short": [
+     "454",
+     "444",
+     "451",
+     "442",
+     "453"
+    ]
+   },
+   "education": {
+    "short": 4591.718351224953,
+    "above": 0.0,
+    "industries_short": [
+     "611"
+    ]
+   },
+   "making things": {
+    "short": 20120.399423404408,
+    "above": 28553.733868203795,
+    "industries_short": [
+     "325",
+     "332",
+     "326",
+     "311",
+     "339",
+     "334",
+     "323",
+     "335",
+     "331",
+     "322",
+     "321",
+     "337",
+     "327",
+     "313",
+     "314",
+     "315"
+    ]
+   },
+   "other services": {
+    "short": 3725.8695994040454,
+    "above": 639.6679664901736,
+    "industries_short": [
+     "813",
+     "812"
+    ]
+   },
+   "information": {
+    "short": 5398.340165526994,
+    "above": 866.3486515390698,
+    "industries_short": [
+     "511",
+     "517",
+     "518",
+     "519"
+    ]
+   },
+   "arts": {
+    "short": 2417.6071146532545,
+    "above": 2516.6134997968734,
+    "industries_short": [
+     "711"
+    ]
+   },
+   "utilities": {
+    "short": 1124.4374522559854,
+    "above": 0.0,
+    "industries_short": [
+     "221"
+    ]
+   },
+   "real estate": {
+    "short": 510.38059945881196,
+    "above": 3407.9466143809445,
+    "industries_short": [
+     "532",
+     "533"
+    ]
+   },
+   "mining": {
+    "short": 302.05590728636764,
+    "above": 0.0,
+    "industries_short": [
+     "212",
+     "213",
+     "211"
+    ]
+   },
+   "farming support": {
+    "short": 0.0,
+    "above": 228.58731576123319,
+    "industries_short": []
+   },
+   "food and lodging": {
+    "short": 0.0,
+    "above": 3993.7278156945144,
+    "industries_short": []
+   },
+   "professional services": {
+    "short": 0.0,
+    "above": 4961.838743726204,
+    "industries_short": []
+   }
+  },
+  "watch": {
+   "design": [
+    {
+     "naics": "541310",
+     "hr_jobs": 864,
+     "hr_a_thousand": 0.48392788130324466,
+     "peer_median_a_thousand": 0.6023585835549728,
+     "us_a_thousand": 0.5451274187065287,
+     "short_of_peers": 211.44499149321305,
+     "short_of_us_rate": 109.2650420844493
+    },
+    {
+     "naics": "541320",
+     "hr_jobs": 38,
+     "hr_a_thousand": 0.021283865149911225,
+     "peer_median_a_thousand": 0.07826440775932007,
+     "us_a_thousand": 0.08390283448803543,
+     "short_of_peers": 101.73249096941248,
+     "short_of_us_rate": 111.7992816665936
+    },
+    {
+     "naics": "541330",
+     "hr_jobs": 12458,
+     "hr_a_thousand": 6.977747158884053,
+     "peer_median_a_thousand": 3.2052020132663315,
+     "us_a_thousand": 3.5915353024461862,
+     "short_of_peers": -6735.464377534425,
+     "short_of_us_rate": -6045.708786365604
+    },
+    {
+     "naics": "541340",
+     "hr_jobs": 34,
+     "hr_a_thousand": 0.019043458292025833,
+     "peer_median_a_thousand": 0.017738611228152786,
+     "us_a_thousand": 0.027477616946697207,
+     "short_of_peers": -2.3296608993682995,
+     "short_of_us_rate": 15.058262520463721
+    },
+    {
+     "naics": "541410",
+     "hr_jobs": 150,
+     "hr_a_thousand": 0.0840152571707022,
+     "peer_median_a_thousand": 0.12982292708449458,
+     "us_a_thousand": 0.16036593503484808,
+     "short_of_peers": 81.78455578738576,
+     "short_of_us_rate": 136.31573675186743
+    },
+    {
+     "naics": "541420",
+     "hr_jobs": 18,
+     "hr_a_thousand": 0.010081830860484264,
+     "peer_median_a_thousand": 0.027889461162250617,
+     "us_a_thousand": 0.037261540697166425,
+     "short_of_peers": 31.79356506447063,
+     "short_of_us_rate": 48.52638214531397
+    },
+    {
+     "naics": "541430",
+     "hr_jobs": 168,
+     "hr_a_thousand": 0.09409708803118645,
+     "peer_median_a_thousand": 0.16166275668319238,
+     "us_a_thousand": 0.1539620755176346,
+     "short_of_peers": 120.63106915460489,
+     "short_of_us_rate": 106.88235000842965
+    },
+    {
+     "naics": "541490",
+     "hr_jobs": 20,
+     "hr_a_thousand": 0.011202034289426961,
+     "peer_median_a_thousand": 0.012396581859700115,
+     "us_a_thousand": 0.03566880892383422,
+     "short_of_peers": 2.1327332864899886,
+     "short_of_us_rate": 43.68273476452437
+    },
+    {
+     "naics": "5418",
+     "hr_jobs": 695,
+     "hr_a_thousand": 0.38927069155758687,
+     "peer_median_a_thousand": 1.2470138962947965,
+     "us_a_thousand": 1.3987627905081006,
+     "short_of_peers": 1531.406140305767,
+     "short_of_us_rate": 1802.337098545258
+    }
+   ],
+   "building components": [
+    {
+     "naics": "3212",
+     "hr_jobs": 138,
+     "hr_a_thousand": 0.07729403659704603,
+     "peer_median_a_thousand": 0.11510417927250262,
+     "us_a_thousand": 0.25472331717791363,
+     "short_of_peers": 67.50585063133344,
+     "short_of_us_rate": 316.78046325627525
+    },
+    {
+     "naics": "3219",
+     "hr_jobs": 297,
+     "hr_a_thousand": 0.16635020919799035,
+     "peer_median_a_thousand": 0.45563932880587565,
+     "us_a_thousand": 0.812050702005361,
+     "short_of_peers": 516.4939012567223,
+     "short_of_us_rate": 1152.8272028533515
+    },
+    {
+     "naics": "3272",
+     "hr_jobs": 336,
+     "hr_a_thousand": 0.1881941760623729,
+     "peer_median_a_thousand": 0.10449667879265347,
+     "us_a_thousand": 0.26539042865983586,
+     "short_of_peers": -149.4326746503844,
+     "short_of_us_rate": 137.8254174249844
+    },
+    {
+     "naics": "3273",
+     "hr_jobs": 727,
+     "hr_a_thousand": 0.40719394642066997,
+     "peer_median_a_thousand": 0.5319887355651436,
+     "us_a_thousand": 0.5555161015137895,
+     "short_of_peers": 222.80736859065166,
+     "short_of_us_rate": 264.81289248170464
+    },
+    {
+     "naics": "3323",
+     "hr_jobs": 1245,
+     "hr_a_thousand": 0.6973266345168283,
+     "peer_median_a_thousand": 1.2796338864347099,
+     "us_a_thousand": 1.2100779647891373,
+     "short_of_peers": 1039.6455445016666,
+     "short_of_us_rate": 915.461097554878
+    },
+    {
+     "naics": "3327",
+     "hr_jobs": 671,
+     "hr_a_thousand": 0.3758282504102745,
+     "peer_median_a_thousand": 0.6821953652583389,
+     "us_a_thousand": 1.0651693119830754,
+     "short_of_peers": 546.9847831785856,
+     "short_of_us_rate": 1230.742637921463
+    },
+    {
+     "naics": "3329",
+     "hr_jobs": 165,
+     "hr_a_thousand": 0.09241678288777243,
+     "peer_median_a_thousand": 0.47529985429231053,
+     "us_a_thousand": 0.7585654517599104,
+     "short_of_peers": 683.5956068549483,
+     "short_of_us_rate": 1189.3351719176264
+    },
+    {
+     "naics": "3334",
+     "hr_jobs": 36,
+     "hr_a_thousand": 0.020163661720968527,
+     "peer_median_a_thousand": 0.3744948141620531,
+     "us_a_thousand": 0.43442357888979055,
+     "short_of_peers": 632.6192962567881,
+     "short_of_us_rate": 739.6155135140432
+    },
+    {
+     "naics": "3371",
+     "hr_jobs": 343,
+     "hr_a_thousand": 0.19211488806367236,
+     "peer_median_a_thousand": 0.26998342249845014,
+     "us_a_thousand": 0.6886948237034689,
+     "short_of_peers": 139.02570269450788,
+     "short_of_us_rate": 886.5888512919364
+    },
+    {
+     "naics": "3372",
+     "hr_jobs": 142,
+     "hr_a_thousand": 0.07953444345493141,
+     "peer_median_a_thousand": 0.2471469563084342,
+     "us_a_thousand": 0.3170344570244607,
+     "short_of_peers": 299.2537043235153,
+     "short_of_us_rate": 424.03014922690187
+    },
+    {
+     "naics": "3353",
+     "hr_jobs": 157,
+     "hr_a_thousand": 0.08793596917200164,
+     "peer_median_a_thousand": 0.2504913696083663,
+     "us_a_thousand": 0.35735272542946955,
+     "short_of_peers": 290.22478638508113,
+     "short_of_us_rate": 481.01398245452066
+    },
+    {
+     "naics": "3359",
+     "hr_jobs": 411,
+     "hr_a_thousand": 0.23020180464772402,
+     "peer_median_a_thousand": 0.4091688755046844,
+     "us_a_thousand": 0.4189154010968192,
+     "short_of_peers": 319.5260186373085,
+     "short_of_us_rate": 336.92736796425
+    }
+   ],
+   "builders": [
+    {
+     "naics": "2361",
+     "hr_jobs": 4297,
+     "hr_a_thousand": 2.4067570670833827,
+     "peer_median_a_thousand": 2.614516611771103,
+     "us_a_thousand": 2.642135435844658,
+     "short_of_peers": 370.9318134900098,
+     "short_of_us_rate": 420.24218580269365
+    },
+    {
+     "naics": "2362",
+     "hr_jobs": 3098,
+     "hr_a_thousand": 1.7351951114322361,
+     "peer_median_a_thousand": 2.185888556023468,
+     "us_a_thousand": 2.07669469931471,
+     "short_of_peers": 804.6635690387396,
+     "short_of_us_rate": 609.7099492094898
+    },
+    {
+     "naics": "2381",
+     "hr_jobs": 4609,
+     "hr_a_thousand": 2.581508801998443,
+     "peer_median_a_thousand": 3.308069472388667,
+     "us_a_thousand": 2.764254851322516,
+     "short_of_peers": 1297.194155308002,
+     "short_of_us_rate": 326.2729690027062
+    },
+    {
+     "naics": "2382",
+     "hr_jobs": 11883,
+     "hr_a_thousand": 6.655688673063028,
+     "peer_median_a_thousand": 8.431412595809554,
+     "us_a_thousand": 6.800814979292646,
+     "short_of_peers": 3170.35973443242,
+     "short_of_us_rate": 259.1070558792974
+    },
+    {
+     "naics": "2383",
+     "hr_jobs": 4106,
+     "hr_a_thousand": 2.2997776396193546,
+     "peer_median_a_thousand": 3.0703175124653237,
+     "us_a_thousand": 2.5364942077360113,
+     "short_of_peers": 1375.7141835804644,
+     "short_of_us_rate": 422.6313935497977
+    },
+    {
+     "naics": "2389",
+     "hr_jobs": 2461,
+     "hr_a_thousand": 1.3784103193139874,
+     "peer_median_a_thousand": 2.4132949289390235,
+     "us_a_thousand": 2.188775713221171,
+     "short_of_peers": 1847.6726331784434,
+     "short_of_us_rate": 1446.8182706279472
+    }
+   ],
+   "food": [
+    {
+     "naics": "3113",
+     "hr_jobs": 64,
+     "hr_a_thousand": 0.03584650972616627,
+     "peer_median_a_thousand": 0.1265050303206271,
+     "us_a_thousand": 0.26024698282039094,
+     "short_of_peers": 161.8608160841444,
+     "short_of_us_rate": 400.6423606576978
+    },
+    {
+     "naics": "3114",
+     "hr_jobs": 18,
+     "hr_a_thousand": 0.010081830860484264,
+     "peer_median_a_thousand": 0.2054518018372877,
+     "us_a_thousand": 0.4891063718219571,
+     "short_of_peers": 348.8115924822751,
+     "short_of_us_rate": 855.245625187204
+    },
+    {
+     "naics": "3115",
+     "hr_jobs": 274,
+     "hr_a_thousand": 0.15346786976514934,
+     "peer_median_a_thousand": 0.31005718120131387,
+     "us_a_thousand": 0.48678613286644495,
+     "short_of_peers": 279.5729907450138,
+     "short_of_us_rate": 595.1030937584222
+    },
+    {
+     "naics": "3116",
+     "hr_jobs": 1754,
+     "hr_a_thousand": 0.9824184071827444,
+     "peer_median_a_thousand": 0.2941518462234036,
+     "us_a_thousand": 1.5991865284135969,
+     "short_of_peers": -1228.8242352711975,
+     "short_of_us_rate": 1101.1716359643515
+    },
+    {
+     "naics": "3117",
+     "hr_jobs": 364,
+     "hr_a_thousand": 0.2038770240675707,
+     "peer_median_a_thousand": 0.0,
+     "us_a_thousand": 0.08725894786755685,
+     "short_of_peers": -364.0,
+     "short_of_us_rate": -208.2087470667427
+    },
+    {
+     "naics": "3118",
+     "hr_jobs": 488,
+     "hr_a_thousand": 0.2733296366620178,
+     "peer_median_a_thousand": 0.8570861296678254,
+     "us_a_thousand": 0.9123239450208033,
+     "short_of_peers": 1042.2330050476387,
+     "short_of_us_rate": 1140.854048200692
+    },
+    {
+     "naics": "3119",
+     "hr_jobs": 1652,
+     "hr_a_thousand": 0.9252880323066669,
+     "peer_median_a_thousand": 0.6499258967768523,
+     "us_a_thousand": 0.7535746926130218,
+     "short_of_peers": -491.6288031535757,
+     "short_of_us_rate": -306.5752795556371
+    },
+    {
+     "naics": "4244",
+     "hr_jobs": 2983,
+     "hr_a_thousand": 1.6707834142680311,
+     "peer_median_a_thousand": 2.598216809478279,
+     "us_a_thousand": 2.535685866422478,
+     "short_of_peers": 1655.830309474425,
+     "short_of_us_rate": 1544.1881890520285
+    },
+    {
+     "naics": "4248",
+     "hr_jobs": 758,
+     "hr_a_thousand": 0.4245570995692818,
+     "peer_median_a_thousand": 0.759082070880684,
+     "us_a_thousand": 0.6309163829261418,
+     "short_of_peers": 597.2575385296644,
+     "short_of_us_rate": 368.43180091250423
+    }
+   ]
+  }
+ },
+ "farms": {
+  "ring": {
+   "farms": 4413.0,
+   "acres": 2118984.0,
+   "cropland": 1657063.0,
+   "sales": 2996620000.0,
+   "peanut_acres": 90422.0,
+   "sales_withheld_counties": 0,
+   "food_for_people_nearby_lower_bound": 91951000.0,
+   "by_commodity": {
+    "grains and oilseeds": {
+     "sales": 775956000.0,
+     "share_of_sales": 0.2589437432841001,
+     "counties_withheld": 2
+    },
+    "vegetables": {
+     "sales": 87878000.0,
+     "share_of_sales": 0.029325706963178516,
+     "counties_withheld": 10
+    },
+    "fruit and nuts": {
+     "sales": 4073000.0,
+     "share_of_sales": 0.0013591980297802191,
+     "counties_withheld": 6
+    },
+    "nursery": {
+     "sales": 58703000.0,
+     "share_of_sales": 0.019589737771222245,
+     "counties_withheld": 12
+    },
+    "cotton": {
+     "sales": 327956000.0,
+     "share_of_sales": 0.10944197128765075,
+     "counties_withheld": 7
+    },
+    "tobacco": {
+     "sales": 65209000.0,
+     "share_of_sales": 0.02176085055829568,
+     "counties_withheld": 1
+    },
+    "other field crops and hay (peanuts)": {
+     "sales": 104906000.0,
+     "share_of_sales": 0.035008109136293555,
+     "counties_withheld": 8
+    },
+    "hogs": {
+     "sales": 255866000.0,
+     "share_of_sales": 0.08538486695009712,
+     "counties_withheld": 10
+    },
+    "poultry and eggs": {
+     "sales": 631831000.0,
+     "share_of_sales": 0.21084788862117987,
+     "counties_withheld": 13
+    },
+    "cattle": {
+     "sales": 8224000.0,
+     "share_of_sales": 0.0027444253859348197,
+     "counties_withheld": 11
+    },
+    "milk": {
+     "sales": 297000.0,
+     "share_of_sales": 9.911166581014609e-05,
+     "counties_withheld": 1
+    },
+    "aquaculture": {
+     "sales": 49474000.0,
+     "share_of_sales": 0.016509934526232888,
+     "counties_withheld": 4
+    },
+    "sold direct to people": {
+     "sales": 11743000.0,
+     "share_of_sales": 0.0039187484565944295,
+     "counties_withheld": 6
+    },
+    "sold to local shops, institutions and food hubs": {
+     "sales": 37000000.0,
+     "share_of_sales": 0.012347244562206754,
+     "counties_withheld": 12
+    }
+   },
+   "parts": {
+    "region": {
+     "counties": 10,
+     "sales": 403180000.0,
+     "acres": 449960.0
+    },
+    "Eastern Shore": {
+     "counties": 2,
+     "sales": 435506000.0,
+     "acres": 124819.0
+    },
+    "NE North Carolina": {
+     "counties": 16,
+     "sales": 2157934000.0,
+     "acres": 1544205.0
+    }
+   }
+  },
+  "eating": {
+   "people": 1785390,
+   "food_a_person": 6727.209999999999,
+   "food": 12010693461.899998,
+   "to_farms_a_person": 854.9471099999998,
+   "to_farms": 1526414020.7228997,
+   "ring_sales_over_what_eaters_pay_farms": 1.9631764117187684
+  },
+  "counties": [
+   {
+    "county": "Chesapeake",
+    "part": "region",
+    "farms": 180.0,
+    "acres": 37359.0,
+    "cropland": 31105.0,
+    "sales": 39358000.0,
+    "grains and oilseeds": 21111000.0,
+    "vegetables": null,
+    "fruit and nuts": 698000.0,
+    "nursery": 15173000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 451000.0,
+    "hogs": 12000.0,
+    "poultry and eggs": null,
+    "cattle": 847000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": null,
+    "sold direct to people": 165000.0,
+    "sold to local shops, institutions and food hubs": 9000.0
+   },
+   {
+    "county": "Suffolk",
+    "part": "region",
+    "farms": 231.0,
+    "acres": 70920.0,
+    "cropland": 55302.0,
+    "sales": 60739000.0,
+    "grains and oilseeds": 19529000.0,
+    "vegetables": 248000.0,
+    "fruit and nuts": 117000.0,
+    "nursery": null,
+    "cotton": 16897000.0,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": 46000.0,
+    "poultry and eggs": 3289000.0,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": 2000.0,
+    "peanut acres": 5277.0,
+    "sold direct to people": 47000.0,
+    "sold to local shops, institutions and food hubs": 44000.0
+   },
+   {
+    "county": "Virginia Beach",
+    "part": "region",
+    "farms": 129.0,
+    "acres": 23140.0,
+    "cropland": 18697.0,
+    "sales": 20700000.0,
+    "grains and oilseeds": 15542000.0,
+    "vegetables": 717000.0,
+    "fruit and nuts": 1251000.0,
+    "nursery": 2601000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 49000.0,
+    "hogs": 77000.0,
+    "poultry and eggs": 98000.0,
+    "cattle": 172000.0,
+    "milk": null,
+    "aquaculture": 119000.0,
+    "peanut acres": null,
+    "sold direct to people": 748000.0,
+    "sold to local shops, institutions and food hubs": 183000.0
+   },
+   {
+    "county": "Isle of Wight",
+    "part": "region",
+    "farms": 212.0,
+    "acres": 80316.0,
+    "cropland": 56312.0,
+    "sales": 73354000.0,
+    "grains and oilseeds": 20234000.0,
+    "vegetables": 122000.0,
+    "fruit and nuts": 361000.0,
+    "nursery": null,
+    "cotton": 13118000.0,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": 12443000.0,
+    "poultry and eggs": 3631000.0,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": 365000.0,
+    "peanut acres": 5635.0,
+    "sold direct to people": 431000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Southampton",
+    "part": "region",
+    "farms": 278.0,
+    "acres": 155013.0,
+    "cropland": 101699.0,
+    "sales": 123682000.0,
+    "grains and oilseeds": 29775000.0,
+    "vegetables": 1629000.0,
+    "fruit and nuts": 44000.0,
+    "nursery": 116000.0,
+    "cotton": 30858000.0,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 12239000.0,
+    "hogs": 24486000.0,
+    "poultry and eggs": 23235000.0,
+    "cattle": 1224000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 11415.0,
+    "sold direct to people": 160000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Surry",
+    "part": "region",
+    "farms": 113.0,
+    "acres": 46226.0,
+    "cropland": 28339.0,
+    "sales": 60434000.0,
+    "grains and oilseeds": 15536000.0,
+    "vegetables": 162000.0,
+    "fruit and nuts": 43000.0,
+    "nursery": 196000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": null,
+    "poultry and eggs": 51000.0,
+    "cattle": 371000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 815.0,
+    "sold direct to people": 436000.0,
+    "sold to local shops, institutions and food hubs": 41000.0
+   },
+   {
+    "county": "James City",
+    "part": "region",
+    "farms": 79.0,
+    "acres": 6216.0,
+    "cropland": 2381.0,
+    "sales": 2216000.0,
+    "grains and oilseeds": null,
+    "vegetables": 213000.0,
+    "fruit and nuts": 612000.0,
+    "nursery": 143000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": null,
+    "milk": 297000.0,
+    "aquaculture": null,
+    "peanut acres": null,
+    "sold direct to people": 7455000.0,
+    "sold to local shops, institutions and food hubs": 2228000.0
+   },
+   {
+    "county": "York",
+    "part": "region",
+    "farms": 58.0,
+    "acres": 1220.0,
+    "cropland": 180.0,
+    "sales": 3360000.0,
+    "grains and oilseeds": null,
+    "vegetables": null,
+    "fruit and nuts": null,
+    "nursery": 2799000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": null,
+    "poultry and eggs": 74000.0,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": 114000.0,
+    "peanut acres": null,
+    "sold direct to people": 57000.0,
+    "sold to local shops, institutions and food hubs": 72000.0
+   },
+   {
+    "county": "Gloucester",
+    "part": "region",
+    "farms": 135.0,
+    "acres": 24983.0,
+    "cropland": 15918.0,
+    "sales": 16782000.0,
+    "grains and oilseeds": 9383000.0,
+    "vegetables": 75000.0,
+    "fruit and nuts": null,
+    "nursery": null,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": 12000.0,
+    "poultry and eggs": 124000.0,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": 1868000.0,
+    "peanut acres": null,
+    "sold direct to people": 527000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Mathews",
+    "part": "region",
+    "farms": 65.0,
+    "acres": 4567.0,
+    "cropland": 2550.0,
+    "sales": 2555000.0,
+    "grains and oilseeds": 269000.0,
+    "vegetables": null,
+    "fruit and nuts": null,
+    "nursery": null,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 30000.0,
+    "hogs": null,
+    "poultry and eggs": 254000.0,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": 1859000.0,
+    "peanut acres": null,
+    "sold direct to people": 28000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Accomack",
+    "part": "Eastern Shore",
+    "farms": 254.0,
+    "acres": 81233.0,
+    "cropland": 60067.0,
+    "sales": 326225000.0,
+    "grains and oilseeds": 35945000.0,
+    "vegetables": 8745000.0,
+    "fruit and nuts": 145000.0,
+    "nursery": 11261000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": null,
+    "poultry and eggs": 260761000.0,
+    "cattle": 56000.0,
+    "milk": null,
+    "aquaculture": 8720000.0,
+    "peanut acres": null,
+    "sold direct to people": 68000.0,
+    "sold to local shops, institutions and food hubs": 10999000.0
+   },
+   {
+    "county": "Northampton, VA",
+    "part": "Eastern Shore",
+    "farms": 151.0,
+    "acres": 43586.0,
+    "cropland": 33406.0,
+    "sales": 109281000.0,
+    "grains and oilseeds": 12631000.0,
+    "vegetables": 36002000.0,
+    "fruit and nuts": null,
+    "nursery": 23415000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 78000.0,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": 35941000.0,
+    "peanut acres": null,
+    "sold direct to people": 484000.0,
+    "sold to local shops, institutions and food hubs": 23226000.0
+   },
+   {
+    "county": "Currituck",
+    "part": "NE North Carolina",
+    "farms": 87.0,
+    "acres": 37917.0,
+    "cropland": 32329.0,
+    "sales": 29572000.0,
+    "grains and oilseeds": 27735000.0,
+    "vegetables": null,
+    "fruit and nuts": 60000.0,
+    "nursery": null,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 7000.0,
+    "hogs": 5000.0,
+    "poultry and eggs": null,
+    "cattle": 30000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": null,
+    "sold direct to people": 143000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Camden",
+    "part": "NE North Carolina",
+    "farms": 76.0,
+    "acres": 54621.0,
+    "cropland": 53421.0,
+    "sales": 64607000.0,
+    "grains and oilseeds": 44663000.0,
+    "vegetables": null,
+    "fruit and nuts": null,
+    "nursery": 48000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 7000.0,
+    "hogs": null,
+    "poultry and eggs": 16000.0,
+    "cattle": 51000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": null,
+    "sold direct to people": null,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Pasquotank",
+    "part": "NE North Carolina",
+    "farms": 133.0,
+    "acres": 95870.0,
+    "cropland": 90549.0,
+    "sales": 81736000.0,
+    "grains and oilseeds": 69165000.0,
+    "vegetables": 8208000.0,
+    "fruit and nuts": 95000.0,
+    "nursery": null,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": null,
+    "sold direct to people": 9000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Perquimans",
+    "part": "NE North Carolina",
+    "farms": 137.0,
+    "acres": 78264.0,
+    "cropland": 74579.0,
+    "sales": 102879000.0,
+    "grains and oilseeds": 46568000.0,
+    "vegetables": null,
+    "fruit and nuts": null,
+    "nursery": null,
+    "cotton": 10052000.0,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 1616000.0,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": 37000.0,
+    "peanut acres": 1225.0,
+    "sold direct to people": 18000.0,
+    "sold to local shops, institutions and food hubs": 33000.0
+   },
+   {
+    "county": "Chowan",
+    "part": "NE North Carolina",
+    "farms": 134.0,
+    "acres": 73439.0,
+    "cropland": 64881.0,
+    "sales": 86772000.0,
+    "grains and oilseeds": 20242000.0,
+    "vegetables": 13123000.0,
+    "fruit and nuts": 3000.0,
+    "nursery": null,
+    "cotton": 21267000.0,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 9071000.0,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": 219000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 6595.0,
+    "sold direct to people": null,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Gates",
+    "part": "NE North Carolina",
+    "farms": 122.0,
+    "acres": 71866.0,
+    "cropland": 53172.0,
+    "sales": 137377000.0,
+    "grains and oilseeds": 18491000.0,
+    "vegetables": 96000.0,
+    "fruit and nuts": 15000.0,
+    "nursery": null,
+    "cotton": 15028000.0,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 4924000.0,
+    "hogs": 13159000.0,
+    "poultry and eggs": 84762000.0,
+    "cattle": 895000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 3489.0,
+    "sold direct to people": 759000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Hertford",
+    "part": "NE North Carolina",
+    "farms": 97.0,
+    "acres": 67209.0,
+    "cropland": 52222.0,
+    "sales": 102381000.0,
+    "grains and oilseeds": 13575000.0,
+    "vegetables": 4199000.0,
+    "fruit and nuts": null,
+    "nursery": null,
+    "cotton": 11198000.0,
+    "tobacco": 8385000.0,
+    "other field crops and hay (peanuts)": 5863000.0,
+    "hogs": 4450000.0,
+    "poultry and eggs": 54606000.0,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 5683.0,
+    "sold direct to people": null,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Bertie",
+    "part": "NE North Carolina",
+    "farms": 288.0,
+    "acres": 161862.0,
+    "cropland": 120788.0,
+    "sales": 416906000.0,
+    "grains and oilseeds": 40280000.0,
+    "vegetables": 5045000.0,
+    "fruit and nuts": 10000.0,
+    "nursery": 57000.0,
+    "cotton": 40670000.0,
+    "tobacco": 12803000.0,
+    "other field crops and hay (peanuts)": 18845000.0,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": 91000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 10479.0,
+    "sold direct to people": null,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Northampton, NC",
+    "part": "NE North Carolina",
+    "farms": 257.0,
+    "acres": 171478.0,
+    "cropland": 125219.0,
+    "sales": 170031000.0,
+    "grains and oilseeds": 39762000.0,
+    "vegetables": 901000.0,
+    "fruit and nuts": 148000.0,
+    "nursery": null,
+    "cotton": 37244000.0,
+    "tobacco": 681000.0,
+    "other field crops and hay (peanuts)": 10386000.0,
+    "hogs": 31354000.0,
+    "poultry and eggs": 49318000.0,
+    "cattle": 202000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 8250.0,
+    "sold direct to people": 6000.0,
+    "sold to local shops, institutions and food hubs": 2000.0
+   },
+   {
+    "county": "Halifax, NC",
+    "part": "NE North Carolina",
+    "farms": 220.0,
+    "acres": 183565.0,
+    "cropland": 131418.0,
+    "sales": 188767000.0,
+    "grains and oilseeds": 28309000.0,
+    "vegetables": null,
+    "fruit and nuts": null,
+    "nursery": null,
+    "cotton": 52011000.0,
+    "tobacco": 10291000.0,
+    "other field crops and hay (peanuts)": 12641000.0,
+    "hogs": 33534000.0,
+    "poultry and eggs": 45424000.0,
+    "cattle": 2033000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 10323.0,
+    "sold direct to people": 7000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Washington, NC",
+    "part": "NE North Carolina",
+    "farms": 110.0,
+    "acres": 76554.0,
+    "cropland": 71175.0,
+    "sales": 71254000.0,
+    "grains and oilseeds": 51398000.0,
+    "vegetables": 4603000.0,
+    "fruit and nuts": null,
+    "nursery": 2761000.0,
+    "cotton": 9406000.0,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": 2397000.0,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 1689.0,
+    "sold direct to people": 9000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Tyrrell",
+    "part": "NE North Carolina",
+    "farms": 73.0,
+    "acres": 63761.0,
+    "cropland": 54655.0,
+    "sales": 61089000.0,
+    "grains and oilseeds": 53857000.0,
+    "vegetables": null,
+    "fruit and nuts": 258000.0,
+    "nursery": null,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": 52000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": null,
+    "sold direct to people": null,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Hyde",
+    "part": "NE North Carolina",
+    "farms": 123.0,
+    "acres": 112445.0,
+    "cropland": 101588.0,
+    "sales": 170127000.0,
+    "grains and oilseeds": 72587000.0,
+    "vegetables": null,
+    "fruit and nuts": 126000.0,
+    "nursery": 8000.0,
+    "cotton": 13407000.0,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": 151000.0,
+    "milk": null,
+    "aquaculture": 103000.0,
+    "peanut acres": null,
+    "sold direct to people": null,
+    "sold to local shops, institutions and food hubs": 163000.0
+   },
+   {
+    "county": "Dare",
+    "part": "NE North Carolina",
+    "farms": 18.0,
+    "acres": 115.0,
+    "cropland": 25.0,
+    "sales": 525000.0,
+    "grains and oilseeds": null,
+    "vegetables": 38000.0,
+    "fruit and nuts": null,
+    "nursery": 125000.0,
+    "cotton": null,
+    "tobacco": null,
+    "other field crops and hay (peanuts)": null,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": null,
+    "milk": null,
+    "aquaculture": 346000.0,
+    "peanut acres": null,
+    "sold direct to people": 37000.0,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Martin",
+    "part": "NE North Carolina",
+    "farms": 286.0,
+    "acres": 143806.0,
+    "cropland": 102207.0,
+    "sales": 107171000.0,
+    "grains and oilseeds": 23663000.0,
+    "vegetables": 3752000.0,
+    "fruit and nuts": null,
+    "nursery": null,
+    "cotton": 39038000.0,
+    "tobacco": 11792000.0,
+    "other field crops and hay (peanuts)": 13550000.0,
+    "hogs": null,
+    "poultry and eggs": null,
+    "cattle": 149000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 9451.0,
+    "sold direct to people": null,
+    "sold to local shops, institutions and food hubs": null
+   },
+   {
+    "county": "Pitt",
+    "part": "NE North Carolina",
+    "farms": 367.0,
+    "acres": 151433.0,
+    "cropland": 122879.0,
+    "sales": 366740000.0,
+    "grains and oilseeds": 45706000.0,
+    "vegetables": null,
+    "fruit and nuts": 87000.0,
+    "nursery": null,
+    "cotton": 17762000.0,
+    "tobacco": 21257000.0,
+    "other field crops and hay (peanuts)": 12752000.0,
+    "hogs": 136288000.0,
+    "poultry and eggs": 106188000.0,
+    "cattle": 1681000.0,
+    "milk": null,
+    "aquaculture": null,
+    "peanut acres": 10096.0,
+    "sold direct to people": 149000.0,
+    "sold to local shops, institutions and food hubs": null
+   }
+  ]
+ }
+}

@@ -191,6 +191,8 @@ def main():
     last = ten["plus_public_things_parks_until_none_are_short"]
     homes = last["moved"]["homes"]
     permits = money["norfolk"]["homes_permitted_a_year"]
+    car = money["norfolk"]["a_car_a_year"]["norfolk_blend"]        # a Norfolk car a year by tenure (car_cost.py)
+    new_car = money["norfolk"]["at_a_new_cars_cost"]["a_car_a_year"]
     h_now = sum(r["hours_in_norfolk_now"] for r in rows)
     h_f10 = sum(r["hours_in_norfolk_f10"] for r in rows)
     transit = stay["cars"]["fewer_cars"]
@@ -232,11 +234,13 @@ def main():
         "carbon_every_10_minutes": {k: v for k, v in carbon["frequencies"]["every 10 minutes"].items()
                                     if k in ("bus_t_co2_a_year", "building_t_co2_once", "homes_t_co2_saved_a_year")},
         "carbon_ledger_a_year": ledger,
-        "car_money_kept_a_year": cars_gone * 6470,   # CEX 2025, as in infill_norfolk_stay.py
+        "car_money_kept_a_year": cars_gone * car,             # a Norfolk car by tenure (car_cost.py via the money model)
+        "car_money_kept_a_year_at_a_new_cars_cost": cars_gone * new_car,
         "who_pays": who_pays(rows, fleet),
         "people_within_a_15_minute_walk": within_a_walk(st, nf),
         "the_move": the_move(homes, {"density": dens["capped"]["fewer_cars"],
-                                     "gap": {"at_the_model_bus_rate": (h_f10 - h_now) * LAYOVER * COST_H / 6470 - (transit["central"] + dens["capped"]["fewer_cars"])}}),
+                                     "gap": {"at_the_model_bus_rate": (h_f10 - h_now) * LAYOVER * COST_H / car - (transit["central"] + dens["capped"]["fewer_cars"]),
+                                             "at_the_model_bus_rate_at_a_new_cars_cost": (h_f10 - h_now) * LAYOVER * COST_H / new_car - (transit["central"] + dens["capped"]["fewer_cars"])}}),
         "timeline": {"homes": homes, "norfolk_permits_a_year": permits, "years_at_norfolks_pace": homes / permits,
                      "seven_cities_permit_a_year": money["norfolk"]["homes_the_seven_cities_permit_a_year"],
                      "service_hours_multiple": h_f10 / h_now},

@@ -1,0 +1,1228 @@
+{
+ "rules": "Jason, 12-16: \"I wanted to run the analysis in the other direction - if a given car-dependent subdivision densified,\npermitted businesses, and became walkable by plugging into a regional transit network, how does that increase the\ncarrying capacity of the region? How many people could live here if that was the direction of development?\"",
+ "thresholds": {
+  "grocery": 5629.693684101923,
+  "pharmacy": 5902.64834320092,
+  "clinic": 1807.1461632590442
+ },
+ "meta": {
+  "floor_enough": 42.965331422165036,
+  "cottage_people_a_square": 124.19900861408598,
+  "local_jobs_a_resident": 0.2295916344754008,
+  "lodes": {
+   "local_jobs": 255149,
+   "all_jobs": 508433,
+   "residents": 1111317
+  },
+  "freq_s": 600,
+  "levels": {
+   "today": {
+    "people": 1138816,
+    "added": 0,
+    "jobs_added": 0,
+    "origins": 5341
+   },
+   "centres": {
+    "people": 1857726,
+    "added": 718910,
+    "jobs_added": 165056,
+    "origins": 5381
+   },
+   "accessory": {
+    "people": 2191455,
+    "added": 1052638,
+    "jobs_added": 241677,
+    "origins": 5381
+   },
+   "enough": {
+    "people": 3014415,
+    "added": 1875598,
+    "jobs_added": 430622,
+    "origins": 5497
+   },
+   "cottages": {
+    "people": 6632628,
+    "added": 5493812,
+    "jobs_added": 1261333,
+    "origins": 5497
+   },
+   "four": {
+    "people": 14018676,
+    "added": 12879860,
+    "jobs_added": 2957108,
+    "origins": 5497
+   }
+  }
+ },
+ "buses_a_year": {
+  "today": 96573792.97384001,
+  "every_10": 475137399.745736,
+  "timetable_hours_a_year": {
+   "now": 597066.8333333334,
+   "now_nf": 526107.2083333334,
+   "f15": 2937533.8166666664,
+   "f15_nf": 2488918.441666667
+  },
+  "aim_for_100_network_added": 488108332
+ },
+ "levels": {
+  "today": {
+   "people_off_bases": 1111317,
+   "times_today": 1.0,
+   "three_shops_in_a_walk": 0.2996,
+   "in_a_car_dependent_square": 0.6257,
+   "buses": {
+    "every_need": 0.2521,
+    "need": {
+     "grocery": 0.7761,
+     "pharmacy": 0.6598,
+     "clinic": 0.9838,
+     "library": 0.775,
+     "worship": 0.9875,
+     "travel": 0.6045,
+     "work": 0.7011,
+     "park": 0.6104
+    },
+    "short_of_one": {
+     "park": 0.1464,
+     "travel": 0.0583,
+     "pharmacy": 0.0491,
+     "library": 0.0115,
+     "grocery": 0.0075,
+     "work": 0.0064,
+     "worship": 0.0008,
+     "clinic": 0.0
+    },
+    "missing_from_reach": 32,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 45622,
+      "every_need": 0.4556
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 117812,
+      "every_need": 0.1459
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 19347,
+      "every_need": 0.0
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 97590,
+      "every_need": 0.2542
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 223560,
+      "every_need": 0.4354
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 166591,
+      "every_need": 0.1476
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 440796,
+      "every_need": 0.2167
+     }
+    }
+   },
+   "buses_and_public_places": {
+    "every_need": 0.4238,
+    "need": {
+     "grocery": 0.7761,
+     "pharmacy": 0.6598,
+     "clinic": 0.9838,
+     "library": 1.0,
+     "worship": 0.9875,
+     "travel": 0.6045,
+     "work": 0.7011,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.1097,
+     "pharmacy": 0.0768,
+     "work": 0.0256,
+     "grocery": 0.0141,
+     "worship": 0.0008,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 32,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 45622,
+      "every_need": 0.5908
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 117812,
+      "every_need": 0.5183
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 19347,
+      "every_need": 0.0
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 97590,
+      "every_need": 0.3465
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 223560,
+      "every_need": 0.7415
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 166591,
+      "every_need": 0.2597
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 440796,
+      "every_need": 0.3177
+     }
+    }
+   },
+   "dollars_a_resident": {
+    "buses": 428,
+    "buses_and_network": 867
+   },
+   "network_and_public_places": {
+    "every_need": 0.5475,
+    "need": {
+     "grocery": 0.7889,
+     "pharmacy": 0.6717,
+     "clinic": 0.985,
+     "library": 1.0,
+     "worship": 0.9881,
+     "travel": 0.7554,
+     "work": 0.7385,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "pharmacy": 0.0968,
+     "travel": 0.0263,
+     "grocery": 0.0197,
+     "work": 0.0188,
+     "worship": 0.0008,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 32,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 45622,
+      "every_need": 0.5908
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 117812,
+      "every_need": 0.5576
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 19347,
+      "every_need": 0.1865
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 97590,
+      "every_need": 0.4594
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 223560,
+      "every_need": 0.7676
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 166591,
+      "every_need": 0.3984
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 440796,
+      "every_need": 0.5204
+     }
+    }
+   }
+  },
+  "centres": {
+   "people_off_bases": 1830227,
+   "times_today": 1.65,
+   "three_shops_in_a_walk": 0.7179,
+   "in_a_car_dependent_square": 0.2437,
+   "buses": {
+    "every_need": 0.2915,
+    "need": {
+     "grocery": 0.8771,
+     "pharmacy": 0.8273,
+     "clinic": 0.9899,
+     "library": 0.8242,
+     "worship": 0.9904,
+     "travel": 0.6209,
+     "work": 0.8309,
+     "park": 0.5565
+    },
+    "short_of_one": {
+     "park": 0.2191,
+     "travel": 0.0892,
+     "pharmacy": 0.0206,
+     "library": 0.0145,
+     "work": 0.0047,
+     "grocery": 0.0025,
+     "worship": 0.0005,
+     "clinic": 0.0
+    },
+    "missing_from_reach": 31,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 71224,
+      "every_need": 0.5861
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 163696,
+      "every_need": 0.1737
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 40576,
+      "every_need": 0.0
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 148881,
+      "every_need": 0.3676
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 350203,
+      "every_need": 0.4549
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 304544,
+      "every_need": 0.1808
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 751103,
+      "every_need": 0.2585
+     }
+    }
+   },
+   "buses_and_public_places": {
+    "every_need": 0.5407,
+    "need": {
+     "grocery": 0.8771,
+     "pharmacy": 0.8273,
+     "clinic": 0.9899,
+     "library": 1.0,
+     "worship": 0.9904,
+     "travel": 0.6209,
+     "work": 0.8309,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.2089,
+     "pharmacy": 0.0338,
+     "work": 0.0123,
+     "grocery": 0.0062,
+     "worship": 0.0005,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 31,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 71224,
+      "every_need": 0.7911
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 163696,
+      "every_need": 0.7168
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 40576,
+      "every_need": 0.0443
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 148881,
+      "every_need": 0.6393
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 350203,
+      "every_need": 0.8793
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 304544,
+      "every_need": 0.3629
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 751103,
+      "every_need": 0.4
+     }
+    }
+   },
+   "dollars_a_resident": {
+    "buses": 260,
+    "buses_and_network": 526
+   },
+   "network_and_public_places": {
+    "every_need": 0.731,
+    "need": {
+     "grocery": 0.8807,
+     "pharmacy": 0.8296,
+     "clinic": 0.9905,
+     "library": 1.0,
+     "worship": 0.9925,
+     "travel": 0.8175,
+     "work": 0.8588,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "pharmacy": 0.0428,
+     "travel": 0.0416,
+     "grocery": 0.0092,
+     "work": 0.0034,
+     "worship": 0.0005,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 31,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 71224,
+      "every_need": 0.7911
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 163696,
+      "every_need": 0.7457
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 40576,
+      "every_need": 0.3701
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 148881,
+      "every_need": 0.7518
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 350203,
+      "every_need": 0.886
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 304544,
+      "every_need": 0.6465
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 751103,
+      "every_need": 0.6995
+     }
+    }
+   }
+  },
+  "accessory": {
+   "people_off_bases": 2163955,
+   "times_today": 1.95,
+   "three_shops_in_a_walk": 0.7997,
+   "in_a_car_dependent_square": 0.1731,
+   "buses": {
+    "every_need": 0.302,
+    "need": {
+     "grocery": 0.8966,
+     "pharmacy": 0.8588,
+     "clinic": 0.9938,
+     "library": 0.813,
+     "worship": 0.9903,
+     "travel": 0.6136,
+     "work": 0.8348,
+     "park": 0.5617
+    },
+    "short_of_one": {
+     "park": 0.2303,
+     "travel": 0.0906,
+     "library": 0.0154,
+     "pharmacy": 0.0146,
+     "grocery": 0.0016,
+     "work": 0.0015,
+     "worship": 0.0006,
+     "clinic": 0.0
+    },
+    "missing_from_reach": 31,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 84705,
+      "every_need": 0.6215
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 201984,
+      "every_need": 0.1834
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 47244,
+      "every_need": 0.0
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 182088,
+      "every_need": 0.4313
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 405136,
+      "every_need": 0.4665
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 359814,
+      "every_need": 0.193
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 882984,
+      "every_need": 0.2569
+     }
+    }
+   },
+   "buses_and_public_places": {
+    "every_need": 0.5643,
+    "need": {
+     "grocery": 0.8966,
+     "pharmacy": 0.8588,
+     "clinic": 0.9938,
+     "library": 1.0,
+     "worship": 0.9903,
+     "travel": 0.6136,
+     "work": 0.8348,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.2083,
+     "pharmacy": 0.0235,
+     "grocery": 0.0038,
+     "work": 0.0034,
+     "worship": 0.0006,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 31,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 84705,
+      "every_need": 0.8388
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 201984,
+      "every_need": 0.8184
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 47244,
+      "every_need": 0.0389
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 182088,
+      "every_need": 0.7288
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 405136,
+      "every_need": 0.8993
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 359814,
+      "every_need": 0.3832
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 882984,
+      "every_need": 0.3941
+     }
+    }
+   },
+   "dollars_a_resident": {
+    "buses": 220,
+    "buses_and_network": 445
+   },
+   "network_and_public_places": {
+    "every_need": 0.7403,
+    "need": {
+     "grocery": 0.8983,
+     "pharmacy": 0.86,
+     "clinic": 0.9942,
+     "library": 1.0,
+     "worship": 0.9921,
+     "travel": 0.8016,
+     "work": 0.8493,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.0451,
+     "pharmacy": 0.029,
+     "grocery": 0.006,
+     "work": 0.0042,
+     "worship": 0.0006,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 31,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 84705,
+      "every_need": 0.8388
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 201984,
+      "every_need": 0.8375
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 47244,
+      "every_need": 0.3614
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 182088,
+      "every_need": 0.7789
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 405136,
+      "every_need": 0.9062
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 359814,
+      "every_need": 0.6434
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 882984,
+      "every_need": 0.6843
+     }
+    }
+   }
+  },
+  "enough": {
+   "people_off_bases": 2986915,
+   "times_today": 2.69,
+   "three_shops_in_a_walk": 0.9,
+   "in_a_car_dependent_square": 0.0843,
+   "buses": {
+    "every_need": 0.2899,
+    "need": {
+     "grocery": 0.9352,
+     "pharmacy": 0.9177,
+     "clinic": 0.9959,
+     "library": 0.7722,
+     "worship": 0.9865,
+     "travel": 0.5751,
+     "work": 0.8209,
+     "park": 0.5588
+    },
+    "short_of_one": {
+     "park": 0.2265,
+     "travel": 0.1007,
+     "library": 0.0141,
+     "pharmacy": 0.0046,
+     "work": 0.0018,
+     "worship": 0.0004,
+     "grocery": 0.0003,
+     "clinic": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 111495,
+      "every_need": 0.693
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 296790,
+      "every_need": 0.2148
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 72664,
+      "every_need": 0.0
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 270212,
+      "every_need": 0.4168
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 501626,
+      "every_need": 0.4609
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 525536,
+      "every_need": 0.1945
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 1208592,
+      "every_need": 0.2306
+     }
+    }
+   },
+   "buses_and_public_places": {
+    "every_need": 0.551,
+    "need": {
+     "grocery": 0.9352,
+     "pharmacy": 0.9177,
+     "clinic": 0.9959,
+     "library": 1.0,
+     "worship": 0.9865,
+     "travel": 0.5751,
+     "work": 0.8209,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.2389,
+     "pharmacy": 0.0082,
+     "work": 0.0063,
+     "grocery": 0.0016,
+     "worship": 0.0004,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 111495,
+      "every_need": 0.9224
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 296790,
+      "every_need": 0.8948
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 72664,
+      "every_need": 0.0301
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 270212,
+      "every_need": 0.7228
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 501626,
+      "every_need": 0.9239
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 525536,
+      "every_need": 0.3628
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 1208592,
+      "every_need": 0.3522
+     }
+    }
+   },
+   "dollars_a_resident": {
+    "buses": 159,
+    "buses_and_network": 322
+   },
+   "network_and_public_places": {
+    "every_need": 0.72,
+    "need": {
+     "grocery": 0.9361,
+     "pharmacy": 0.9181,
+     "clinic": 0.996,
+     "library": 1.0,
+     "worship": 0.9883,
+     "travel": 0.7503,
+     "work": 0.8277,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.0749,
+     "pharmacy": 0.0109,
+     "work": 0.0071,
+     "grocery": 0.0025,
+     "worship": 0.0004,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 111495,
+      "every_need": 0.9224
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 296790,
+      "every_need": 0.9126
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 72664,
+      "every_need": 0.3051
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 270212,
+      "every_need": 0.775
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 501626,
+      "every_need": 0.9287
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 525536,
+      "every_need": 0.6149
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 1208592,
+      "every_need": 0.6258
+     }
+    }
+   }
+  },
+  "cottages": {
+   "people_off_bases": 6605128,
+   "times_today": 5.94,
+   "three_shops_in_a_walk": 0.986,
+   "in_a_car_dependent_square": 0.0125,
+   "buses": {
+    "every_need": 0.2865,
+    "need": {
+     "grocery": 0.9882,
+     "pharmacy": 0.9875,
+     "clinic": 0.9994,
+     "library": 0.7433,
+     "worship": 0.9856,
+     "travel": 0.5511,
+     "work": 0.9397,
+     "park": 0.5683
+    },
+    "short_of_one": {
+     "park": 0.2219,
+     "travel": 0.1237,
+     "library": 0.0168,
+     "pharmacy": 0.0002,
+     "worship": 0.0002,
+     "grocery": 0.0,
+     "clinic": 0.0,
+     "work": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 246633,
+      "every_need": 0.7454
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 708104,
+      "every_need": 0.2326
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 161877,
+      "every_need": 0.0
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 637726,
+      "every_need": 0.4104
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 1034845,
+      "every_need": 0.471
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 1172605,
+      "every_need": 0.1893
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 2643338,
+      "every_need": 0.2166
+     }
+    }
+   },
+   "buses_and_public_places": {
+    "every_need": 0.548,
+    "need": {
+     "grocery": 0.9882,
+     "pharmacy": 0.9875,
+     "clinic": 0.9994,
+     "library": 1.0,
+     "worship": 0.9856,
+     "travel": 0.5511,
+     "work": 0.9397,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.3807,
+     "worship": 0.001,
+     "pharmacy": 0.0007,
+     "grocery": 0.0005,
+     "work": 0.0001,
+     "clinic": 0.0,
+     "library": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 246633,
+      "every_need": 0.9755
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 708104,
+      "every_need": 0.9486
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 161877,
+      "every_need": 0.019
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 637726,
+      "every_need": 0.6917
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 1034845,
+      "every_need": 0.9589
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 1172605,
+      "every_need": 0.3375
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 2643338,
+      "every_need": 0.331
+     }
+    }
+   },
+   "dollars_a_resident": {
+    "buses": 72,
+    "buses_and_network": 146
+   },
+   "network_and_public_places": {
+    "every_need": 0.7061,
+    "need": {
+     "grocery": 0.9883,
+     "pharmacy": 0.9876,
+     "clinic": 0.9994,
+     "library": 1.0,
+     "worship": 0.987,
+     "travel": 0.709,
+     "work": 0.9447,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.2283,
+     "pharmacy": 0.0009,
+     "grocery": 0.0006,
+     "worship": 0.0004,
+     "clinic": 0.0,
+     "library": 0.0,
+     "work": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 246633,
+      "every_need": 0.9755
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 708104,
+      "every_need": 0.966
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 161877,
+      "every_need": 0.2469
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 637726,
+      "every_need": 0.7648
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 1034845,
+      "every_need": 0.9723
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 1172605,
+      "every_need": 0.5622
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 2643338,
+      "every_need": 0.5849
+     }
+    }
+   }
+  },
+  "four": {
+   "people_off_bases": 13991177,
+   "times_today": 12.59,
+   "three_shops_in_a_walk": 0.9971,
+   "in_a_car_dependent_square": 0.0026,
+   "buses": {
+    "every_need": 0.284,
+    "need": {
+     "grocery": 0.9974,
+     "pharmacy": 0.9976,
+     "clinic": 0.9998,
+     "library": 0.7329,
+     "worship": 0.9854,
+     "travel": 0.5443,
+     "work": 0.9918,
+     "park": 0.5732
+    },
+    "short_of_one": {
+     "park": 0.2179,
+     "travel": 0.1286,
+     "library": 0.0173,
+     "worship": 0.0002,
+     "grocery": 0.0,
+     "pharmacy": 0.0,
+     "clinic": 0.0,
+     "work": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 525579,
+      "every_need": 0.7491
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 1539554,
+      "every_need": 0.232
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 341762,
+      "every_need": 0.0
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 1380381,
+      "every_need": 0.4083
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 2146480,
+      "every_need": 0.4713
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 2481898,
+      "every_need": 0.1874
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 5575522,
+      "every_need": 0.212
+     }
+    }
+   },
+   "buses_and_public_places": {
+    "every_need": 0.543,
+    "need": {
+     "grocery": 0.9974,
+     "pharmacy": 0.9976,
+     "clinic": 0.9998,
+     "library": 1.0,
+     "worship": 0.9854,
+     "travel": 0.5443,
+     "work": 0.9918,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.4358,
+     "worship": 0.0007,
+     "grocery": 0.0003,
+     "pharmacy": 0.0,
+     "clinic": 0.0,
+     "library": 0.0,
+     "work": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 525579,
+      "every_need": 0.976
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 1539554,
+      "every_need": 0.9505
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 341762,
+      "every_need": 0.0142
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 1380381,
+      "every_need": 0.6798
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 2146480,
+      "every_need": 0.9617
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 2481898,
+      "every_need": 0.3288
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 5575522,
+      "every_need": 0.3223
+     }
+    }
+   },
+   "dollars_a_resident": {
+    "buses": 34,
+    "buses_and_network": 69
+   },
+   "network_and_public_places": {
+    "every_need": 0.6935,
+    "need": {
+     "grocery": 0.9974,
+     "pharmacy": 0.9976,
+     "clinic": 0.9998,
+     "library": 1.0,
+     "worship": 0.9865,
+     "travel": 0.6948,
+     "work": 0.9927,
+     "park": 1.0
+    },
+    "short_of_one": {
+     "travel": 0.2869,
+     "grocery": 0.0004,
+     "worship": 0.0004,
+     "pharmacy": 0.0001,
+     "clinic": 0.0,
+     "library": 0.0,
+     "work": 0.0,
+     "park": 0.0
+    },
+    "missing_from_reach": 26,
+    "by_city": {
+     "Newport News": {
+      "today": 45622,
+      "people": 525579,
+      "every_need": 0.976
+     },
+     "Hampton": {
+      "today": 117812,
+      "people": 1539554,
+      "every_need": 0.9689
+     },
+     "Suffolk": {
+      "today": 19347,
+      "people": 341762,
+      "every_need": 0.2293
+     },
+     "Portsmouth": {
+      "today": 97590,
+      "people": 1380381,
+      "every_need": 0.756
+     },
+     "Norfolk": {
+      "today": 223560,
+      "people": 2146480,
+      "every_need": 0.9726
+     },
+     "Chesapeake": {
+      "today": 166591,
+      "people": 2481898,
+      "every_need": 0.5416
+     },
+     "Virginia Beach": {
+      "today": 440796,
+      "people": 5575522,
+      "every_need": 0.564
+     }
+    }
+   }
+  }
+ }
+}
