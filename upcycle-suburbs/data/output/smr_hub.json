@@ -1,0 +1,89 @@
+{
+ "what": "A reactor industry against the in-place levels: export jobs, home power, pace (Jason, 12-18).",
+ "sources": {
+  "nns": "https://hii.com/what-we-do/divisions/newport-news-shipbuilding/",
+  "doe_375k": "https://lwrs.inl.gov/content/uploads/11/2024/03/FactorsAffectingHiringRetainingNuclearWorkforce.pdf",
+  "darlington": "https://world-nuclear-news.org/articles/what-is-the-budget-for-canadas-first-smr-project",
+  "houston": "https://citypopulation.de/en/usa/metro/26420__houston_pasadena_the_"
+ },
+ "read_at_source": {
+  "nns": false,
+  "doe_375k": false,
+  "darlington": true,
+  "houston": false
+ },
+ "assumptions": {
+  "capacity_factor": 0.92,
+  "reactor_mwe": 300.0
+ },
+ "one_reactor_twh_a_year": 2.41776,
+ "usd_per_average_watt": {
+  "darlington_four": 13.677536231884059,
+  "darlington_fourth_unit": 10.507246376811594,
+  "cvow": 10.742526315789473,
+  "cvow_capacity_factor": 0.4171057253249035
+ },
+ "levels": {
+  "centres": {
+   "added_people": 718910,
+   "export_jobs_short": 163848.86515548668,
+   "newport_news_shipbuildings": 6.3018794290571805,
+   "us_nuclear_workforces_200gw": 0.4369303070812978,
+   "home_twh": 3.069627599338208,
+   "reactors_300mw": 1.2696163388170076,
+   "reactors_cost_darlington": 4792801679.034204,
+   "wind_and_storage_cost": 4232486043.1826735,
+   "reactors_avoided_if_car_free": 0.3718521825265976
+  },
+  "accessory": {
+   "added_people": 1052638,
+   "export_jobs_short": 239910.06854479865,
+   "newport_news_shipbuildings": 9.227310328646102,
+   "us_nuclear_workforces_200gw": 0.6397601827861297,
+   "home_twh": 4.654926494349352,
+   "reactors_300mw": 1.9253054456808585,
+   "reactors_cost_darlington": 7268028057.44524,
+   "wind_and_storage_cost": 6418339287.678573,
+   "reactors_avoided_if_car_free": 0.4411847137455265
+  },
+  "enough": {
+   "added_people": 1875598,
+   "export_jobs_short": 427473.3210776043,
+   "newport_news_shipbuildings": 16.44128157990786,
+   "us_nuclear_workforces_200gw": 1.1399288562069447,
+   "home_twh": 8.294180725866003,
+   "reactors_300mw": 3.430522767299485,
+   "reactors_cost_darlington": 12950223446.555557,
+   "wind_and_storage_cost": 11436242028.000723,
+   "reactors_avoided_if_car_free": 0.7861060220256673
+  },
+  "cottages": {
+   "added_people": 5493812,
+   "export_jobs_short": 1252113.0433845608,
+   "newport_news_shipbuildings": 48.158193976329265,
+   "us_nuclear_workforces_200gw": 3.3389681156921625,
+   "home_twh": 24.294467696321565,
+   "reactors_300mw": 10.048337178347547,
+   "reactors_cost_darlington": 37932472848.261986,
+   "wind_and_storage_cost": 33497872990.65266,
+   "reactors_avoided_if_car_free": 2.3025815314619136
+  },
+  "four": {
+   "added_people": 12879860,
+   "export_jobs_short": 2935491.3747778535,
+   "newport_news_shipbuildings": 112.90351441453282,
+   "us_nuclear_workforces_200gw": 7.82797699940761,
+   "home_twh": 54.99486183017881,
+   "reactors_300mw": 22.746203854054503,
+   "reactors_cost_darlington": 85866919549.05576,
+   "wind_and_storage_cost": 75828411626.60057,
+   "reactors_avoided_if_car_free": 6.662032685564054
+  }
+ },
+ "pace": {
+  "30_years": 0.06121026610232416,
+  "50_years": 0.03628894601579358,
+  "wartime_1940_1943": 0.1358247922793836,
+  "years_at_houston_2025_rate": 112.2825750888541
+ }
+}
