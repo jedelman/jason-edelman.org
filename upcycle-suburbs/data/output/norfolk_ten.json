@@ -560,7 +560,8 @@
    "slowest": 16.53427779394916
   }
  },
- "car_money_kept_a_year": 27388761.105741363,
+ "car_money_kept_a_year": 28324563.519394,
+ "car_money_kept_a_year_at_a_new_cars_cost": 46531261.526168324,
  "who_pays": {
   "hrt_fy2027_norfolk": {
    "bus": {
@@ -695,7 +696,8 @@
    "portland_new_multifamily": 2490.116697276991
   },
   "the_gap_cars": {
-   "at_the_model_bus_rate": 13331.757896273048
+   "at_the_model_bus_rate": 12751.437434152569,
+   "at_the_model_bus_rate_at_a_new_cars_cost": 6105.710804990871
   }
  },
  "timeline": {

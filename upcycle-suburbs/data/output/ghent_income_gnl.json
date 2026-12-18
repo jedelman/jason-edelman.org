@@ -31,19 +31,33 @@
    "cars": 3859.096695023085,
    "renters_cars": 2471.9290939301527,
    "owners_cars": 1387.1676010929323,
-   "a_year": 24968355.61679936,
-   "renters_a_year": 15993381.237728087,
-   "owners_a_year": 8974974.379071271,
-   "share_of_renters_income": 0.10501381270889576,
-   "share_of_owners_income": 0.05123471209293715,
-   "dollars_a_car": 6470
+   "a_year": 26927606.046718612,
+   "renters_a_year": 18405572.045221597,
+   "owners_a_year": 8522034.001497015,
+   "share_of_renters_income": 0.12085244932431526,
+   "share_of_owners_income": 0.048649047904925885,
+   "a_renting_household_a_year": 8106.673666778255,
+   "an_owning_household_a_year": 10667.852083663325,
+   "dollars_a_car": {
+    "renting": 7445.833333333334,
+    "owning": 6143.478260869566
+   },
+   "at_a_new_cars_cost": {
+    "dollars_a_car": 10992,
+    "renters_a_year": 27171444.60048024,
+    "owners_a_year": 15247746.271213511,
+    "share_of_renters_income": 0.17840986542444856,
+    "share_of_owners_income": 0.08704357887566695,
+    "housing_and_cars_share_of_renters_income": 0.45622784361388813,
+    "housing_and_cars_share_of_owners_income": 0.19921196116538337
+   }
   },
   "renting_households_with_no_car": 467.1348359010004,
   "households_below_poverty": 533.066655418748,
   "poverty_share": 0.17367841142664048,
   "housing_and_cars_share_of_income": {
-   "renters": 0.38283179089833536,
-   "owners": 0.16340309438265357
+   "renters": 0.39867042751375487,
+   "owners": 0.1608174301946423
   }
  },
  "burden": {
@@ -175,15 +189,15 @@
   "records": 1156,
   "renting_households_reweighted": 2270.422222698933,
   "rent_30": 0.40197868277478915,
-  "rent_and_cars_45": 0.3977566543270713,
-  "rent_and_cars_30": 0.6603114844203696,
+  "rent_and_cars_45": 0.419631331808973,
+  "rent_and_cars_30": 0.6913412701524079,
   "with_a_car": 0.8218244396692956,
   "median_rent_share": 0.272531351454046,
-  "median_rent_and_cars_share": 0.39071513472938185,
+  "median_rent_and_cars_share": 0.40577520496051045,
   "burdened_by_rent_with_a_car": 0.3103509937462496,
   "burdened_by_rent_no_car": 0.09162768902853954,
-  "burdened_whom_one_car_fewer_would_bring_under_30_of_rent_and_cars": 0.17569860078216348,
-  "burdened_by_rent_and_cars_whom_one_car_fewer_would_bring_under_45": 0.12486297107324205,
+  "burdened_whom_one_car_fewer_would_bring_under_30_of_rent_and_cars": 0.19253803167309033,
+  "burdened_by_rent_and_cars_whom_one_car_fewer_would_bring_under_45": 0.13640728098265442,
   "note": "45% of income for housing and transport together is the Center for Neighborhood Technology's H+T benchmark; here transport is only the cost of the cars owned, not fares or trips."
  },
  "reach": {
@@ -234,7 +248,7 @@
   "rent_at_cost_stake_10400": 1285.395322878564,
   "rent_at_cost_stake_100000": 895.5513485368788,
   "a_month_saved_per_10000_of_stake": 43.5093721363487,
-  "years_of_one_car_to_reach_median_renter_net_worth": 1.60741885625966
+  "years_of_one_car_to_reach_median_renter_net_worth": 1.3967543368774482
  },
  "jobs": {
   "located_in_the_league": 13589,
@@ -346,5 +360,5 @@
    "51710003700": 0.9285714285714286
   }
  },
- "rules": "Where a Ghent league's money goes, and who it leaves behind.\n\nJason, 12-15: \"A lot of these numbers aren't feasible for regular folks in Hampton Roads ($100k in equity is a real\nstretch unless you're moving in from the suburbs); we should re-examine the rent burden to see where our\npolitical-economic levers are based on the actual flow of income through Ghent\"\n\n  ledger     a year of the households' income and what goes to rent, to owners' housing costs and to cars, renters and\n             owners apart (ACS 2019-2023 aggregates: B19025 income, B25120 income by tenure (tract), B25065 gross rent,\n             B25089 owner costs, B25046 vehicles by tenure; cars at the money model's $6,470 a car a year)\n  burden     renters by income band and gross rent as a share of income (B25074, B25070); and from the PUMS, Norfolk's\n             PUMA 71002 (it holds the League's tracts 3700, 4002 and 4900), renting households reweighted to the\n             League's renters' income bands, with rent and cars together\n  reach      the income a rent needs at 30% of income, and the League's renters who have it: today's median rent, the\n             trust's rent at cost while its bonds run and once they are repaid (ghent_trust{tag}.json), and the new\n             one-person home at cost (ghent_rent{tag}.json)\n  jobs       the jobs located in the league (LODES 2024 WAC) by earnings band and sector, and where their holders live\n             (OD main and aux); the league's own working residents by earnings band (RAC)\n  owners     the league's rented buildings by owner type (ghent_trust{tag}.json, from the assessor's roll; no names)\n  city       the league's assessed value and its real estate tax at $1.23 per $100 (FY2026 ordinance), and what a\n             service district would raise for each 10 cents per $100\n  equity     what renters hold: the Federal Reserve's Survey of Consumer Finances 2022 (Changes in U.S. Family\n             Finances from 2019 to 2022, October 2023, Table 2): median net worth of renters or other non-owners\n             $10,400, of all families $192,900, of families whose head is under 35 $39,000; against a home's price\n\nWeights: a block group's (or tract's) counts are taken in proportion to the share of its 2020 census housing units\n(blocks' HU100) inside the league. ghent_rent.py weights by housing units against households, which overcounts\nhouseholds where homes stand empty; the counts here replace its.\n\nRun from data/: GHENT_AREA=gnl python3 scripts/ghent_income.py   (writes output/ghent_income{tag}.json)\n"
+ "rules": "Where a Ghent league's money goes, and who it leaves behind.\n\nJason, 12-15: \"A lot of these numbers aren't feasible for regular folks in Hampton Roads ($100k in equity is a real\nstretch unless you're moving in from the suburbs); we should re-examine the rent burden to see where our\npolitical-economic levers are based on the actual flow of income through Ghent\"\n\n  ledger     a year of the households' income and what goes to rent, to owners' housing costs and to cars, renters and\n             owners apart (ACS 2019-2023 aggregates: B19025 income, B25120 income by tenure (tract), B25065 gross rent,\n             B25089 owner costs, B25046 vehicles by tenure; each car at what a household of its tenure spends a car a\n             year, car_cost.py: CEX 2025 by tenure, $7,446 a renter's and $6,143 an owner's; AAA's new car, $10,992,\n             as the high case)\n  burden     renters by income band and gross rent as a share of income (B25074, B25070); and from the PUMS, Norfolk's\n             PUMA 71002 (it holds the League's tracts 3700, 4002 and 4900), renting households reweighted to the\n             League's renters' income bands, with rent and cars together\n  reach      the income a rent needs at 30% of income, and the League's renters who have it: today's median rent, the\n             trust's rent at cost while its bonds run and once they are repaid (ghent_trust{tag}.json), and the new\n             one-person home at cost (ghent_rent{tag}.json)\n  jobs       the jobs located in the league (LODES 2024 WAC) by earnings band and sector, and where their holders live\n             (OD main and aux); the league's own working residents by earnings band (RAC)\n  owners     the league's rented buildings by owner type (ghent_trust{tag}.json, from the assessor's roll; no names)\n  city       the league's assessed value and its real estate tax at $1.23 per $100 (FY2026 ordinance), and what a\n             service district would raise for each 10 cents per $100\n  equity     what renters hold: the Federal Reserve's Survey of Consumer Finances 2022 (Changes in U.S. Family\n             Finances from 2019 to 2022, October 2023, Table 2): median net worth of renters or other non-owners\n             $10,400, of all families $192,900, of families whose head is under 35 $39,000; against a home's price\n\nWeights: a block group's (or tract's) counts are taken in proportion to the share of its 2020 census housing units\n(blocks' HU100) inside the league. ghent_rent.py weights by housing units against households, which overcounts\nhouseholds where homes stand empty; the counts here replace its.\n\nRun from data/: GHENT_AREA=gnl python3 scripts/ghent_income.py   (writes output/ghent_income{tag}.json)\n"
 }

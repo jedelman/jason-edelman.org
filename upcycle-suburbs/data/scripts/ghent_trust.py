@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.dirname(HERE)
 RAW, OUT = os.path.join(DATA, "raw"), os.path.join(DATA, "output")
 sys.path.insert(0, HERE)
+import car_cost as CC
 import ghent_buses as GB  # noqa: E402
 import infill_norfolk_books as IB  # noqa: E402
 from shapely.geometry import shape  # noqa: E402
@@ -63,7 +64,7 @@ def main():
     M = json.load(open(os.path.join(OUT, "infill_norfolk_money.json")))
     h = M["todays_buses"]["the_same_home_held_in_common"]["running_costs_as_the_new_homes_share"]
     rates = {k: v["real_rate"] for k, v in h.items() if isinstance(v, dict)}
-    car = M["norfolk"]["dollars_a_car_a_year"]
+    car = CC.rate("renting")                                   # a renting household's car a year (car_cost.py)
 
     # ---- the stock
     acc = collections.defaultdict(lambda: {"accounts": 0, "homes": 0.0, "assessed": 0.0, "land": 0.0,
@@ -193,7 +194,8 @@ def main():
         "rent_today_a_month": rent_m, "running_a_home_a_month": running / 12,
         "trust": out,
         "renting_households_with_no_car": nocar, "of_them_in_the_buildings_if_spread_evenly": nocar_core,
-        "a_renter_who_gives_up_a_car_a_month": g["cars_a_renting_household"] * car / 12,
+        "a_renter_who_gives_up_a_car_a_month": g["cars_a_renting_household"] * car / 12,   # its cars, all of them: a household
+        "a_renter_who_gives_up_its_cars_a_month_at_a_new_cars_cost": g["cars_a_renting_household"] * CC.NEW_CAR / 12,
         "assume": {"rates": rates, "bond_years": BOND_YEARS, "running_share_of_rent": RUNNING_SHARE,
                    "sales_since": SALES_SINCE, "sale_floor": SALE_FLOOR, "apartment_homes": "class least or area / 1,000 sq ft"},
         "note": "Prices are the roll's assessed values times each kind's median sale-to-assessed ratio since 2024; apartments "

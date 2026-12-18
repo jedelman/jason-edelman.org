@@ -28,6 +28,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import car_cost as CC
 import tax_bill as TB
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "output")
@@ -218,7 +219,7 @@ def main():
         # ---- the renter
         h = m["the_same_home_held_in_common"]
         today = h["what_a_renting_household_pays_today_for_rent_and_its_cars"]
-        cars = h["cars_a_renting_household"] * nf["dollars_a_car_a_year"]
+        cars = h["cars_a_renting_household"] * CC.rate("renting")       # a renting household's cars a year (car_cost.py)
         renting_movers = homes * renter_share
         home = m["a_household_in_a_new_home"]["building_and_ground"]
         ground = m["the_ground"]["a_home"]

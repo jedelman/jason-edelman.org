@@ -6,7 +6,9 @@ political-economic levers are based on the actual flow of income through Ghent"
 
   ledger     a year of the households' income and what goes to rent, to owners' housing costs and to cars, renters and
              owners apart (ACS 2019-2023 aggregates: B19025 income, B25120 income by tenure (tract), B25065 gross rent,
-             B25089 owner costs, B25046 vehicles by tenure; cars at the money model's $6,470 a car a year)
+             B25089 owner costs, B25046 vehicles by tenure; each car at what a household of its tenure spends a car a
+             year, car_cost.py: CEX 2025 by tenure, $7,446 a renter's and $6,143 an owner's; AAA's new car, $10,992,
+             as the high case)
   burden     renters by income band and gross rent as a share of income (B25074, B25070); and from the PUMS, Norfolk's
              PUMA 71002 (it holds the League's tracts 3700, 4002 and 4900), renting households reweighted to the
              League's renters' income bands, with rent and cars together
@@ -34,6 +36,7 @@ import numpy as np
 DATA = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW, OUT = os.path.join(DATA, "raw"), os.path.join(DATA, "output")
 sys.path.insert(0, os.path.join(DATA, "scripts"))
+import car_cost as CC
 import ghent_buses as GB  # noqa: E402
 from ghent_jobs import SECTORS  # noqa: E402
 
@@ -124,7 +127,7 @@ def main():
         r_inc += w * (num(T["b19025"].get(g, {}), "B19025_E001") or 0) * sh
     o_inc = income - r_inc
 
-    car = json.load(open(os.path.join(OUT, "infill_norfolk_money.json")))["norfolk"]["dollars_a_car_a_year"]
+    car, car_own = CC.rate("renting"), CC.rate("owning")       # a car a year, renting and owning households (car_cost.py)
     ledger = {
         "households": hh, "renting": renters, "owning": owners, "people_2020": sum(b[3] for b in blocks),
         "housing_units_2020": sum(b[4] for b in blocks),
@@ -134,14 +137,21 @@ def main():
         "owner_costs": {"a_year": own_m * 12, "share_of_owners_income": own_m * 12 / o_inc,
                         "suppressed_block_groups_filled": miss_own},
         "cars": {"cars": cars_own + cars_rent, "renters_cars": cars_rent, "owners_cars": cars_own,
-                 "a_year": (cars_own + cars_rent) * car, "renters_a_year": cars_rent * car, "owners_a_year": cars_own * car,
-                 "share_of_renters_income": cars_rent * car / r_inc, "share_of_owners_income": cars_own * car / o_inc,
-                 "dollars_a_car": car},
+                 "a_year": CC.spending(cars_rent, cars_own), "renters_a_year": cars_rent * car, "owners_a_year": cars_own * car_own,
+                 "share_of_renters_income": cars_rent * car / r_inc, "share_of_owners_income": cars_own * car_own / o_inc,
+                 "a_renting_household_a_year": cars_rent * car / renters, "an_owning_household_a_year": cars_own * car_own / owners,
+                 "dollars_a_car": {"renting": car, "owning": car_own},
+                 "at_a_new_cars_cost": {"dollars_a_car": CC.NEW_CAR, "renters_a_year": cars_rent * CC.NEW_CAR,
+                                        "owners_a_year": cars_own * CC.NEW_CAR,
+                                        "share_of_renters_income": cars_rent * CC.NEW_CAR / r_inc,
+                                        "share_of_owners_income": cars_own * CC.NEW_CAR / o_inc,
+                                        "housing_and_cars_share_of_renters_income": (rent_m * 12 + cars_rent * CC.NEW_CAR) / r_inc,
+                                        "housing_and_cars_share_of_owners_income": (own_m * 12 + cars_own * CC.NEW_CAR) / o_inc}},
         "renting_households_with_no_car": nocar_r,
         "households_below_poverty": poor, "poverty_share": poor / poor_all,
     }
     ledger["housing_and_cars_share_of_income"] = {
-        "renters": (rent_m * 12 + cars_rent * car) / r_inc, "owners": (own_m * 12 + cars_own * car) / o_inc}
+        "renters": (rent_m * 12 + cars_rent * car) / r_inc, "owners": (own_m * 12 + cars_own * car_own) / o_inc}
 
     # ---- burden by income band (B25074)
     by_band = {}

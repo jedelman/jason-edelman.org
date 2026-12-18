@@ -448,7 +448,8 @@ and more jobs within reach do; a car a household can drop is worth about 6,100 m
   (median 5,684; 131 households; 62% of households have 2+); 52 metros 6,330. An average vehicle: 11,694.
 - **Borrowed, its worth:** 2.45 t CO₂ at 400 g/mi (EPA), 24% of the household's driving, 51% of the IPCC 1.5 °C 2030
   cut for it, 62× the corner shop's central 99 mi. CEX 2025 Table 2500: $12,292 a household on vehicles (purchases
-  $5,023, fuel $2,503, other $4,765) over 1.9 vehicles = $6,470 per vehicle. AAA 2026: $12,863 a year for a new car
+  $5,023, fuel $2,503, other $4,765) over 1.9 vehicles = $6,470 per vehicle (by tenure, Table 1710: renters $7,446 a vehicle, owners $6,143; see *The car's
+  cost, by household*, 12-18). AAA 2026: $12,863 a year for a new car
   at 15,000 mi, $10,992 at 10,000, of which ownership $8,506. Per 1,000 households: density doubled 85 cars, up to
   209 t, $550k; transit IQR 48 cars, 118 t, $311k; corner shop central 40 t.
 - Transit reach: `data/transit/access_bg.json` and `access.py`, a RAPTOR router over HRT's GTFS (winter 2026–27),
@@ -1242,7 +1243,8 @@ pharmacy, a clinic, a library, a congregation and a park reach 100% (to four pla
   million in TMB's 2024 presentation). Aim for 100's $643 sits between Barcelona and London. Barcelona reaches its
   coverage with four times as many people in the same frame, so each hour of bus is shared by more of them.
 - **The pitch.** Jason: '"Spend 75% less and never have to drive" is a fantastic pitch.' What holds: $1,657 a household
-  is 74% less than one car ($6,470), and 84% less than Norfolk's 1.61 cars a household ($10,410). What doesn't, quite:
+  is 74% less than one car ($6,470), and 84% less than Norfolk's 1.61 cars a household ($10,410; 12-18, by tenure:
+  $10,697, still 84%). What doesn't, quite:
   it's public spending, paid through taxes and fares, not a bill each household gets; it's operating cost, without the
   buses' or rapid lines' capital; "never" is 98.5% of people; and it needs the layout as well as the buses.
 - **How it got there (versions, every need):** a grid and 2,000-person rapid squares every 10 minutes 88.2%; plus feeders
@@ -4548,7 +4550,8 @@ holds. `infill_norfolk.py` now carries the roll's land value under each lot, by 
   and $0.4 to $0.8 million to pull up the asphalt. The 37 parks of the step where nobody moves cost $5.2 million.
 - **Frequent buses cost a tenth of a car.** Today's HRT timetable is 597,067 hours a year, 34% of it in Norfolk
   ($33.0 million a year at HRT's cost an hour). Every route every 15 minutes is $97.5 million in Norfolk: $64.5 million more,
-  $683 a Norfolk household, 11% of what one car costs a year. It is what 9,975 cars cost; Norfolk's households
+  $683 a Norfolk household, 11% of what one car costs a year (12-18: 6.4% of a household's car spending; see *The car's cost,
+  by household*). It is what 9,975 cars cost; Norfolk's households
   own 151,007.
 - **What those buses buy.** 37,339 fewer people would move, 14,936 fewer homes are needed ($3.6 billion of building),
   and the pace to finish in 27.5 years falls from 1.59 times what Norfolk permits to 1.09 times.
@@ -4563,7 +4566,8 @@ holds. `infill_norfolk.py` now carries the roll's land value under each lot, by 
   elsewhere in the city, so it is a gain only where the home left behind keeps its value.
 - **The household is where it is tight.** A new home (building and ground, $248,067) would have to rent for $27,735 a
   year to earn what Norfolk's rentals earn today (11.2% of assessed value in rent, before running costs). The average
-  renter pays $15,710: $12,024 less. A car costs $6,470 a year, so it takes 1.86 cars to close the gap, and
+  renter pays $15,710: $12,024 less. A car costs $6,470 a year, so it takes 1.86 cars to close the gap (12-18: a renting household's car is $7,446,
+  and it takes 1.60; see *The car's cost, by household*), and
   Norfolk's renting households own 1.24. A renting household pays $23,718 a year today for rent and its cars. In the new
   home with no car it would pay $4,016 more.
 - **An owning household** pays $20,610 a year in owner costs (mortgage, tax, insurance, utilities; ACS) and owns 2.03
@@ -5384,7 +5388,7 @@ What that does to cars, on Norfolk's own slopes (the car study above: across its
 fewer cars a household and 3.6 points more carless). The 10-minute buses cover about half that range on average, so:
 about 2,200 fewer cars (190 to 4,200 on the slope's interval), 1.5% of Norfolk's 151,007, and about 1,700 more carless
 households. Shops within a walk moved neither in that study, so the shops that open add nothing to it. At $6,470 a car
-that frees about $14 million a year ($1 to $27 million), and about 130 net local jobs if it were spent the way people
+that frees about $14 million a year (12-18: $15.0 million at Norfolk's mix, $6,691 a car) ($1 to $27 million), and about 130 net local jobs if it were spent the way people
 eat out.
 
 Against the other bound: if every household that newly passes gave up one car (about 61,700 households), it would free
@@ -5413,7 +5417,8 @@ What makes it worth the money (Jason: "In short, what makes this worth 147M?"; o
 - **It replaces building.** To bring 93% of Norfolk through the test by infill, today's buses need 46,989 new homes and
   117,471 people moving; buses every 10 minutes need 14,562 homes and 36,405 people. The 32,426 homes not built are
   $7.8 billion at the model's $240,000 a home: 68 years of the buses' added cost, before discounting.
-- **It costs a fifth of a car.** $1,203 a household a year against $6,470 a car. It pays for itself in car money if
+- **It costs a fifth of a car.** $1,203 a household a year against $6,470 a car (12-18: 11% of a household's car spending,
+  16,985 cars; see *The car's cost, by household*). It pays for itself in car money if
   17,600 cars go (12% of Norfolk's). Norfolk's slopes predict 2,200 with nobody moving, an eighth of that.
 - **It serves those with no car now.** About one household in nine (10.9% in the car study's block groups).
 
@@ -5520,7 +5525,7 @@ lose value), and households keep $27.6M a year on the cars that go.
   those who stay on blocks others leave lose (the bottom tenth, 3,725 to 3,002).
 - **Cars.** About 4,300 fewer: 2,236 (186 to 4,193) from reaching more jobs by bus, and 2,037 (768 to 3,307) from
   the density movers live at, with the slope capped at the densest tenth of Norfolk's block groups. That is 2.8% of
-  Norfolk's 151,007 cars, and $27.6M a year households keep at $6,470 a car.
+  Norfolk's 151,007 cars, and $27.6M a year households keep at $6,470 a car (12-18: $28.3M at Norfolk's mix, $6,691 a car).
 - **Carbon, a year.** The added buses emit 7,409 t on today's grid. The cars that go save 18,177 to 26,999 t, on
   Norfolk's two estimates of a car's emissions, and moving into apartments saves 31,885 t. Net, 42,700 to 51,500 t a
   year saved. The building emits 514,000 to 702,000 t once, repaid in 10 to 16 years.
@@ -6298,8 +6303,8 @@ for the League alone, `ghent_trust_gnl.json`).
 |---|---|---|
 | Income (B19025, split by B25120's tract shares) | $152.3M, $67,079 a household | $175.2M, $219,282 |
 | Gross rent (B25065 ×12) / owners' costs (B25089 ×12) | $42.3M, 28% | $19.6M, 11% |
-| Cars (B25046 × $6,470) | 2,472 cars, $16.0M, 11% | 1,387 cars, $9.0M, 5% |
-| Housing and cars | 38% | 16% |
+| Cars (B25046 × $6,470; 12-18: renters × $7,446, owners × $6,143) | 2,472 cars, $16.0M, 11% (12-18: $18.4M, 12%) | 1,387 cars, $9.0M, 5% (12-18: $8.5M, 5%) |
+| Housing and cars | 38% (12-18: 40%) | 16% |
 
 - **Burden** (B25074, of the 2,074 renting households it is computed for): 38% pay 30% or more of income in rent, 24%
   half or more. By income band, 30% or more: under $10k 100%, $10-20k 87%, $20-35k 100%, $35-50k 60%, $50-75k 31%,
@@ -6335,7 +6340,7 @@ for the League alone, `ghent_trust_gnl.json`).
   families whose head is under 35 $39,000 (Table 2, https://www.federalreserve.gov/publications/files/scf23.pdf).
   A home in the League's rented buildings is $176,361 at today's prices (the trust model), so the median renter's net
   worth is 5.9% of one. Rent at cost at the public's rate over 30 years: no member stake $1,331; with $10,400 $1,285;
-  with $100,000 $896; each $10,000 of stake $44 a month. One car is $6,470 a year: 1.6 years of it is the median
+  with $100,000 $896; each $10,000 of stake $44 a month. One car is $6,470 a year (12-18: a renter's car $7,446, 1.4 years): 1.6 years of it is the median
   renter's net worth. The trust's capital has to be public; members' shares can be small.
 
 Our reading: the flow renters can move themselves is the car, and the streets are what let them; the trust is a
@@ -7567,6 +7572,75 @@ The Charlotte Gazette, [12 February 2020](https://thecharlottegazette.com/2020/0
 
 **Run** (from `data/`): `python3 -I scripts/upcycle_imports.py --fetch` once, then `python3 -I scripts/upcycle_imports.py`.
 Writes `data/output/upcycle_imports.json`.
+
+## The car's cost, by household (2026-12-18, no page yet, `data/scripts/car_cost.py`)
+
+A reader said the model's car cost looked low: over $1,000 a month, and nearer $10,000 a car than $6,000. Jason: "it's not
+a sourced number." So we went back to the source. The model had priced every car at what American households spend per
+vehicle on average, $6,470. The Bureau of Labor Statistics splits that by whether a household rents or owns
+(Consumer Expenditure Surveys 2025, Table 1710,
+https://www.bls.gov/cex/tables/calendar-year/mean-item-share-average-standard-error/cu-housing-tenure-2025.xlsx):
+
+| 2025, a year | Vehicles | Purchases + fuel + other | A household | A month | A vehicle |
+|---|---|---|---|---|---|
+| All households | 1.9 | $5,023 + $2,503 + $4,765 | $12,291 | $1,024 | $6,469 |
+| Owners | 2.3 | $5,676 + $2,847 + $5,607 | $14,130 | $1,178 | $6,143 |
+| Renters | 1.2 | $3,831 + $1,876 + $3,228 | $8,935 | $745 | $7,446 |
+| AAA 2026, a new car at 10,000 miles (15,000) | 1 | | | | $10,992 ($12,863) |
+
+- **What the reader's figures match.** Over $1,000 a month is what an owning household spends on its cars ($1,178), not
+  what one car costs. $10,000 a car is AAA's new car, not the average car on the road. Both are right for what they
+  measure; neither is the average car.
+- **The one correction at source.** Renting households own fewer cars and spend more on each: $7,446, 15% more than the
+  average the model used. Most of the model's money tests are about renters, so their cars now cost that.
+- **The rule.** Jason, 12-18: "We should be clear when we're doing these calculations about our units - by default let's
+  try to calculate per-household unless otherwise specified." From here every money figure is per household unless its
+  label says otherwise. A household's car spending is its cars times its tenure's rate a car. The high case prices every
+  car as AAA's new one. `car_cost.py` holds the rates; every money script reads them from it.
+- **Norfolk, per household.** A renting household owns 1.24 cars and spends $9,216 a year on them; an owning household
+  2.03 and $12,457; all households $10,697 (1.60 cars). Norfolk's households spend $1,010 million a year on cars
+  ($1,660 million at a new car's cost). Across Norfolk's mix a car is $6,691.
+
+What moved (the scripts rerun, from `data/`: `infill_norfolk_money`, `_books`, `_clt`, `_stay`, `norfolk_ten`,
+`ghent_rent`, `ghent_trust`, `ghent_income`, `ghent_house_adu`, each with `GHENT_AREA=gnl` where it applies). Against today
+means a renting household's rent and cars today against the new home with no car; minus is the household ahead.
+
+| | Before ($6,470 a car) | Now (by tenure) | Every car new (AAA) |
+|---|---|---|---|
+| Norfolk: a renting household's rent and cars, a year | $23,718 | $24,926 | $29,315 |
+| Norfolk: a new home at a landlord's return, against today | +$3,884 | +$2,677 | −$1,713 |
+| Norfolk: cars a household gives up to break even there | 1.84 | 1.60 | 1.08 |
+| Norfolk: held in common, the public's rate, running costs 40% of rent | +$213 | **−$995** | −$5,384 |
+| Norfolk: held in common, Aaa bonds, the same | +$1,358 | +$150 | −$4,239 |
+| Norfolk: held in common, Aaa, the state agency's floor with its cushions | +$797 | **−$411** | |
+| Norfolk: the median newest rental, median to median, cars gone | −$1,504 | −$2,712 | |
+| Ghent: a renting household's rent and cars | $24,767 | $25,869 | $29,874 |
+| Ghent: a renter who gives up its cars, a month | $609 | $701 | $1,034 |
+| Ghent: a new home at a landlord's return, against today | +$4,342 | +$3,240 | −$764 |
+| Ghent: held in common, the public's rate, with the cushions | −$798 | −$1,900 | −$5,904 |
+| Ghent: held in common, Aaa, with the cushions | +$695 | **−$407** | −$4,411 |
+| The League: renters' cars, share of their income | 10.5% | 12.1% | 17.8% |
+| The League: renters' housing and cars, share of income | 38% | 40% | 46% |
+| The League: renters at 45% or more in rent and cars (PUMS) | 40% | 42% | |
+| Nobody moves, 10-minute buses: car money freed, central | $14.5M | $15.0M | $24.6M |
+| The scenario sketched: car money households keep, a year | $27.4M | $28.3M | $46.5M |
+| The scenario sketched: cars still short of paying for the buses | 13,332 | 12,751 | 6,106 |
+
+- **Two results flip.** In Norfolk the home held in common at the public's rate now beats a renting household's rent and
+  cars in its first year, by $995, where it was $213 behind. With Aaa bonds and the state agency's cushions it is ahead
+  in Norfolk ($411) and in Ghent ($407), where both were behind.
+- **The bus lines, per household.** "Frequent buses cost a tenth of a car" (Norfolk alone, above) compared a household's
+  share of the buses, $683, with one car. Per household it is 6.4% of what a Norfolk household spends on its cars. The
+  10-minute buses' $1,203 a household ("a fifth of a car", Nobody moves) is 11.2% of it; they pay for themselves in car
+  money if 16,985 cars go (17,600 before; 10,339 if every car is new).
+- **The pitch holds.** Aim for 100's $1,657 a household is 84% less than a Norfolk household's cars ($10,697), as it was
+  against $10,410.
+- **Not rerun.** The regional loop (`unsprawl_flows.py`, the Unsprawled page) still prices a car at $6,470. For Norfolk's
+  mix of renters and owners that is about 3% low. The cars study keeps its per-vehicle and per-household figures, which
+  already name their units. The earlier sections of these notes keep the figures they were written with; this section
+  supersedes their car lines.
+
+Run, from `data/`: `python3 scripts/car_cost.py` prints the rates; then the chain above, money first.
 
 ## Data
 

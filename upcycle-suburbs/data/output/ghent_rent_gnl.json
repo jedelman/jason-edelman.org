@@ -10,8 +10,8 @@
   "cars_a_renting_household": 1.0894458120546522,
   "renting_households_with_no_car": 466.7696524846665,
   "share_of_renters_with_no_car": 0.19960647488057445,
-  "rent_and_cars_a_year": 23947.991289595073,
-  "of_it_cars": 7048.714403993599,
+  "rent_and_cars_a_year": 25011.108827858407,
+  "of_it_cars": 8111.831942256932,
   "block_groups": [
    {
     "block_group": "517100040023",
@@ -88,43 +88,43 @@
     "a_year": 29012.162779889662,
     "a_month": 2417.6802316574717,
     "against_ghents_median_rent": 1009.4071578573489,
-    "against_a_ghent_renter_today_rent_and_cars_with_no_car": 5064.17149029459
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": 4001.053952031256
    },
    "held in common, the public's rate, the state housing agency's floor": {
     "a_year": 20350.5480419275,
     "a_month": 1695.8790034939584,
     "against_ghents_median_rent": 287.6059296938356,
-    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -3597.443247667572
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -4660.560785930906
    },
    "held in common, the public's rate, with its vacancy and coverage cushions": {
     "a_year": 23913.10779378132,
     "a_month": 1992.7589828151101,
     "against_ghents_median_rent": 584.4859090149873,
-    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -34.88349581375223
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -1098.001034077086
    },
    "held in common, the public's rate, with the cushions, the ground the trust's for nothing": {
     "a_year": 22654.47747479433,
     "a_month": 1887.8731228995275,
     "against_ghents_median_rent": 479.6000490994047,
-    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -1293.5138148007427
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -2356.6313530640764
    },
    "held in common, Aaa corporate bonds, the state housing agency's floor": {
     "a_year": 21553.96812150382,
     "a_month": 1796.1640101253186,
     "against_ghents_median_rent": 387.89093632519575,
-    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -2394.023168091251
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -3457.140706354585
    },
    "held in common, Aaa corporate bonds, with its vacancy and coverage cushions": {
     "a_year": 25401.207892182145,
     "a_month": 2116.767324348512,
     "against_ghents_median_rent": 708.4942505483891,
-    "against_a_ghent_renter_today_rent_and_cars_with_no_car": 1453.216602587072
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": 390.0990643237383
    },
    "held in common, Aaa corporate bonds, with the cushions, the ground the trust's for nothing": {
     "a_year": 24030.782494198855,
     "a_month": 2002.5652078499045,
     "against_ghents_median_rent": 594.2921340497817,
-    "against_a_ghent_renter_today_rent_and_cars_with_no_car": 82.79120460378181
+    "against_a_ghent_renter_today_rent_and_cars_with_no_car": -980.3263336595519
    }
   },
   "a_one_person_home_40_m2": {
@@ -156,9 +156,24 @@
   "norfolk_studio_or_one_bedroom_let_in_the_last_year_a_month": 1332
  },
  "a_renter_who_stays_and_gives_up_its_cars": {
-  "a_year": 7048.714403993599,
-  "a_month": 587.3928669994666,
-  "share_of_rent_and_cars": 0.29433426456339684
+  "a_year": 8111.831942256932,
+  "a_month": 675.9859951880777,
+  "share_of_rent_and_cars": 0.3243291610175091
+ },
+ "at_a_new_cars_cost": {
+  "car_a_year": 10992,
+  "rent_and_cars_a_year": 28874.465251706213,
+  "of_it_cars": 11975.188366104738,
+  "a_new_home_against_a_ghent_renter_today_rent_and_cars_with_no_car": {
+   "at the yield Norfolk's rentals earn": 137.69752818344932,
+   "held in common, the public's rate, the state housing agency's floor": -8523.917209778712,
+   "held in common, the public's rate, with its vacancy and coverage cushions": -4961.3574579248925,
+   "held in common, the public's rate, with the cushions, the ground the trust's for nothing": -6219.987776911883,
+   "held in common, Aaa corporate bonds, the state housing agency's floor": -7320.497130202391,
+   "held in common, Aaa corporate bonds, with its vacancy and coverage cushions": -3473.2573595240683,
+   "held in common, Aaa corporate bonds, with the cushions, the ground the trust's for nothing": -4843.6827575073585
+  },
+  "a_renter_who_stays_and_gives_up_its_cars_a_month": 997.9323638420615
  },
  "the_studies_sized_on_ghents_median_rent": {
   "new homes, Li 2022 (New York; within 500 ft, a 10% larger stock, 1% lower rents), stretched to Ghent's +61%": {
@@ -198,7 +213,25 @@
   "more": 0.6235840417857006
  },
  "assume": {
-  "car_a_year": 6470,
+  "car_a_year": 7445.833333333334,
+  "car_costs": {
+   "unit": "dollars a year; a household's spending is its cars times its tenure's rate a car",
+   "a_car_a_year": {
+    "renting": 7445.833333333334,
+    "owning": 6143.478260869566,
+    "all": 6468.9473684210525,
+    "a_new_car": 10992
+   },
+   "a_household_a_year_nationally": {
+    "all": 12291,
+    "owning": 14130,
+    "renting": 8935
+   },
+   "sources": [
+    "BLS Consumer Expenditure Surveys 2025, Table 1710, housing tenure: https://www.bls.gov/cex/tables/calendar-year/mean-item-share-average-standard-error/cu-housing-tenure-2025.xlsx",
+    "AAA, Your Driving Costs 2026 (as cars/index.html cites it)"
+   ]
+  },
   "yield": 0.11180247356078736,
   "rates": {
    "the public's rate": 0.031796666666666674,
