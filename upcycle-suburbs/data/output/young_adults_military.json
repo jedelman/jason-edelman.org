@@ -1,0 +1,154 @@
+{
+ "source": "Census Bureau Migration Patterns (od_pooled.csv, born 1984-92, location at 16 and 26); ACS 2019-23 5-year B23025",
+ "zones_in_fit": 635,
+ "us_stay_kid_weighted": 0.6874,
+ "bands": {
+  "0-2%": {
+   "zones": 599,
+   "stay": 0.6904
+  },
+  "2-4%": {
+   "zones": 18,
+   "stay": 0.6563
+  },
+  "4-100%": {
+   "zones": 18,
+   "stay": 0.5839
+  }
+ },
+ "fits": {
+  "line": {
+   "armed_coef_pts": [
+    -0.5
+   ],
+   "armed_ci95_pts": [
+    [
+     -0.85,
+     -0.15
+    ]
+   ],
+   "Virginia Beach": {
+    "armed_pct": 6.31,
+    "stay": 0.6494,
+    "predicted": 0.6556,
+    "predicted_without_military": 0.6871
+   },
+   "Newport News": {
+    "armed_pct": 4.38,
+    "stay": 0.5791,
+    "predicted": 0.6337,
+    "predicted_without_military": 0.6555
+   }
+  },
+  "bands": {
+   "armed_coef_pts": [
+    -0.71,
+    -5.03
+   ],
+   "armed_ci95_pts": [
+    [
+     -2.46,
+     1.04
+    ],
+    [
+     -7.83,
+     -2.24
+    ]
+   ],
+   "Virginia Beach": {
+    "armed_pct": 6.31,
+    "stay": 0.6494,
+    "predicted": 0.6357,
+    "predicted_without_military": 0.686
+   },
+   "Newport News": {
+    "armed_pct": 4.38,
+    "stay": 0.5791,
+    "predicted": 0.6043,
+    "predicted_without_military": 0.6546
+   }
+  }
+ },
+ "most_military_zones": [
+  {
+   "name": "Fairbanks",
+   "armed_pct": 9.9,
+   "stay": 0.541
+  },
+  {
+   "name": "Rolla",
+   "armed_pct": 9.2,
+   "stay": 0.46
+  },
+  {
+   "name": "Manhattan",
+   "armed_pct": 9.1,
+   "stay": 0.45
+  },
+  {
+   "name": "Jacksonville",
+   "armed_pct": 9.1,
+   "stay": 0.593
+  },
+  {
+   "name": "Killeen",
+   "armed_pct": 8.5,
+   "stay": 0.521
+  },
+  {
+   "name": "Clarksville",
+   "armed_pct": 7.5,
+   "stay": 0.583
+  },
+  {
+   "name": "Fayetteville",
+   "armed_pct": 7.3,
+   "stay": 0.609
+  },
+  {
+   "name": "Hinesville",
+   "armed_pct": 7.1,
+   "stay": 0.488
+  },
+  {
+   "name": "Lawton",
+   "armed_pct": 6.9,
+   "stay": 0.538
+  },
+  {
+   "name": "Clovis",
+   "armed_pct": 6.8,
+   "stay": 0.503
+  },
+  {
+   "name": "Minot",
+   "armed_pct": 6.5,
+   "stay": 0.561
+  },
+  {
+   "name": "Virginia Beach",
+   "armed_pct": 6.3,
+   "stay": 0.649
+  },
+  {
+   "name": "Alamogordo",
+   "armed_pct": 5.9,
+   "stay": 0.48
+  },
+  {
+   "name": "Honolulu",
+   "armed_pct": 5.9,
+   "stay": 0.674
+  },
+  {
+   "name": "Watertown",
+   "armed_pct": 5.6,
+   "stay": 0.613
+  },
+  {
+   "name": "Colorado Springs",
+   "armed_pct": 5.4,
+   "stay": 0.529
+  }
+ ]
+}
