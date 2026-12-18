@@ -7672,6 +7672,126 @@ means a renting household's rent and cars today against the new home with no car
 
 Run, from `data/`: `python3 scripts/car_cost.py` prints the rates; then the chain above, money first.
 
+## A reactor industry: could it carry the levels? (2026-12-18, no page yet, `data/scripts/smr_hub.py`)
+
+Jason, 12-18: "Might be time to re-examine that economic analysis we did with Hampton Roads as a global hub for Small
+Modular Reactor manufacturing. It's connected to Upcycle the Suburbs - could that power a density shift in these
+cities? Could a clean-nuclear economy connected to a deepwater port support 7M people?" Then: "Yep, write it up".
+
+The earlier analysis isn't in this repo or in claude-memory, so this starts again from the in-place levels. Seven
+million is the cottage level (6.6 million off the bases). In "Who builds it" above, jobs bind before water, power or
+builders do once a level passes Enough: the cottage level is 1.25 million export jobs short at today's ratio. So the
+question is whether reactors can fill that gap, and separately whether they can carry the power.
+
+**Jobs.** The region already makes reactors. Newport News Shipbuilding builds the Navy's nuclear-powered carriers and
+submarines with "26,000+ Employees" (HII). Against it, and against DOE's estimate of the whole national workforce needed
+to manufacture, build and run 200 GW of new reactors by 2050, 375,000 people (Pathways to Commercial Liftoff: Advanced
+Nuclear, 2023, as INL and ANS report it):
+
+| Level | Export jobs short | Newport News Shipbuildings | DOE's national 200 GW workforce |
+|---|---:|---:|---:|
+| Centres | 163,849 | 6.3 | 0.44 |
+| Accessory homes | 239,910 | 9.2 | 0.64 |
+| Enough | 427,473 | 16.4 | 1.1 |
+| Cottage courts | 1,252,113 | 48.2 | 3.3 |
+| Four floors | 2,935,491 | 112.9 | 7.8 |
+
+The plants that make reactor parts are a few thousand jobs each. BWXT's Lynchburg site, which makes the Navy's reactor
+components, has about 2,150 people (BWXT). Holtec's Camden campus, where it designs and builds its SMR-300, opened in
+2016 with 400 jobs and aimed for a thousand (WHYY). The market these factories sell to is bounded. The IEA puts SMRs at
+40 GW worldwide in 2050 under today's policies, and at 120 GW, "more than 1 000 SMRs", with stronger support (The Path
+to a New Era for Nuclear Energy, 2025, as ANS and WNN report it). And the factory seat is being taken now. Doosan
+Enerbility, in Changwon, signed to make NuScale's upper reactor vessel module (October 2026). In December 2026 it signed
+a binding reservation for the steel components of X-energy's first 16 Xe-100s, and it committed 806.8 billion won (about
+$542 million) to a dedicated SMR plant in Changwon (POWER; WNN). HII's own pitch is for the steel around a reactor:
+"structural steel fabrication; engineering support for manufacturability and modularity; supply chain integration and
+management" (HII).
+
+**Power.** The added homes' electricity, from the utilities section above, in 300 MWe reactors at a 0.92 capacity
+factor (our assumption, near the US fleet's). Each gives 2.42 TWh a year. The reactors are priced at Ontario's
+Darlington project: four GE Hitachi BWRX-300s for C$20.9 billion, "That's USD15.1 billion", a budget that "includes all
+costs, including interest charges and escalation costs". The first unit is C$6.1 billion plus C$1.6 billion of shared
+infrastructure; the fourth is "CAD4.1 billion (USD2.9 billion)" (WNN, 23 May 2025)†.
+
+| Level | Home power added | 300 MW reactors | At Darlington's price | Wind and storage (above) | Reactors' output a car-free level avoids |
+|---|---:|---:|---:|---:|---:|
+| Centres | 3.1 TWh | 1.3 | $4.8B | $4.2B | 0.4 |
+| Accessory homes | 4.7 TWh | 1.9 | $7.3B | $6.4B | 0.4 |
+| Enough | 8.3 TWh | 3.4 | $13.0B | $11.4B | 0.8 |
+| Cottage courts | 24.3 TWh | 10.0 | $37.9B | $33.5B | 2.3 |
+| Four floors | 55.0 TWh | 22.7 | $85.9B | $75.8B | 6.7 |
+
+For each watt delivered on average, Darlington's four units cost $13.7, its fourth unit $10.5, and CVOW $10.7 (at its
+capacity factor of 0.42). By the fourth unit, reactors and offshore wind cost about the same. Reactors don't need the
+storage that wind does to run steadily, though peaks still need something. Power was never what binds. A dense block
+can't power itself from its roofs (15% at four floors, above), so its power has to come from something large, and a
+reactor is that, like offshore wind.
+
+The region has one reactor on the table. At a Hampton Roads Chamber event on 9 December 2026, Acting Navy Secretary
+Hung Cao described a 300 MW small modular reactor at Naval Weapons Station Yorktown. The Navy would build it and sell
+the surplus to the surrounding area; how far the plans have got is unclear (WHRO). Under the June 2025 agreement
+between the base and Dominion, Dominion would own and operate such a plant on Navy land (WHRO). Who owns the region's
+first reactor is undecided, and a reactor the public owns and sells from is closer to TVA than to Dominion.
+
+**Pace.** From 1.11 million off the bases to the cottage level's 6.6 million is 6.1% a year for 30 years, or 3.6% for
+50. The region has grown faster once: civilians rose 13.6% a year from April 1940 to November 1943 (BLS Bulletin 826,
+above), into housing "designed for removal after the war period". Houston added more people than any other US metro in
+2025, and grew 1.6% (Census Bureau, Vintage 2025, via citypopulation.de). At that rate the cottage level is 112 years
+away.
+
+**The engine doesn't choose the form.** The region's last nuclear and defence boom built its car-dependent
+neighbourhoods. In Study 1, Norfolk has 51,891 homes in leagues built in 1946–70 against 12,943 from before 1930, with
+a median walk to shops of 1,877 feet against 983. A reactor boom under today's rules would build the same thing
+further out. Growth is the fuel. Permission, the fund and a regional body are the steering (above).
+
+**One pool of workers, three claims on it.** The Navy builds Virginia-class submarines at about 1.1 to 1.3 a year
+against a goal of two (USNI, May 2026; CRS as reported, January 2026), and HII has been raising wages to ease a labour
+shortage at Newport News (WHRO, July 2025). HII is sending 2.5 million hours of shipbuilding out of the yard this year (above). The cottage level needs
+58,900 to 134,300 builders a year for 30 years, against 42,600 in the metro's construction series today (above). A reactor factory here
+would hire from the same welders and fitters.
+
+**Our reading.** A reactor industry is one export among several, worth a few thousand jobs a plant. Even Centres, the
+first level, needs about six shipyards' worth of new export work; the cottage level needs 48. Nothing nuclear fills that,
+and the one place in the world now winning reactor-vessel work is Changwon. Reactors do answer the power question at
+about wind's cost, and they suit density, because a dense block can't power itself. The live question they raise is
+ownership: whether the Yorktown reactor is the Navy's, Dominion's or the region's. What carries seven million is what
+"What the region buys from elsewhere" found: the wholesale, finance and headquarters work that comes to a metro as it
+grows larger and more varied. That can't be planted, and a reactor industry is no shortcut to it.
+
+**Limits.**
+
+- The earlier analysis was not found; if it turns up, its assumptions should be checked against this one.
+- The export gap holds today's ratio of jobs to residents. Income that arrives without an export job here (remote
+  work, military and civil pensions) would shrink it. Not measured.
+- The capacity factor is ours. Darlington is a first fleet, in Canada, with an unpublished contingency, and OPG has
+  since said its first unit will miss October 2030 and exceed C$7.7 billion (Canary Media). CVOW's $11.65 billion is
+  Dominion's budget; we did not check that it counts interest the same way.
+- Read only through search summaries, not in the source's own text: HII's headcount and pitch, DOE's 375,000, the IEA's
+  40 and 120 GW, Doosan's contracts, BWXT's and Holtec's headcounts, the Yorktown remarks, and the submarine build rate.
+  The DOE, IEA and Liftoff pages refused our fetch.
+- Home power only, as in the utilities section; the businesses a level adds are not counted.
+
+Sources: World Nuclear News, [What is the budget for Canada's first SMR project?](https://world-nuclear-news.org/articles/what-is-the-budget-for-canadas-first-smr-project)
+(23 May 2025)†; HII, [Newport News Shipbuilding](https://hii.com/what-we-do/divisions/newport-news-shipbuilding/) and
+[small modular reactors](https://my.hii.com/news/the-magic-is-in-the-words-small-modular-reactors-missiontech/); INL,
+[Factors Affecting Hiring and Retaining the Nuclear Workforce](https://lwrs.inl.gov/content/uploads/11/2024/03/FactorsAffectingHiringRetainingNuclearWorkforce.pdf)
+(quoting DOE's Liftoff report); IEA, [The Path to a New Era for Nuclear Energy](https://www.iea.org/reports/the-path-to-a-new-era-for-nuclear-energy)
+(2025), and ANS, [IEA report focuses on SMRs and investment](https://www.ans.org/news/2025-02-18/article-6768/iea-report-focuses-on-smrs-and-investment);
+POWER, [X-energy and Doosan](https://www.powermag.com/x-energy-doosan-lock-in-16-unit-xe-100-component-reservation-as-doosan-commits-to-new-smr-factory/);
+WNN, [Doosan to manufacture upper reactor vessel for NuScale SMR](https://world-nuclear-news.org/articles/doosan-to-manufacture-upper-reactor-vessel-for-nuscale-smr);
+BWXT, [NOG Lynchburg](https://www.bwxt.com/about/operations--locations/bwxt-nog-lynchburg); WHYY,
+[Holtec opens new facility on Camden waterfront](https://whyy.org/articles/holtec-opens-new-facility-on-camden-waterfront/);
+WHRO, [9 December 2026](https://www.whro.org/military-veterans/2026-12-09/acting-navy-secretary-announces-plans-for-a-small-modular-nuclear-reactor-at-naval-weapons-station-yorktown)
+and [6 June 2025](https://www.whro.org/military-veterans/2025-06-06/naval-weapons-station-yorktown-and-dominion-look-at-nuclear-plant-on-base);
+USNI News, [12 May 2026](https://news.usni.org/2026/05/12/virginia-subs-will-hit-2-a-year-build-rate-in-2030s-cno-caudle-says);
+WHRO, [31 July 2025](https://www.whro.org/military-veterans/2025-07-31/hii-ceo-says-wage-increases-are-beginning-to-ease-the-labor-shortage-at-newport-news);
+Canary Media, [Canada's small modular reactor is running late](https://www.canarymedia.com/articles/nuclear/small-modular-nuclear-reactor-late-canada);
+citypopulation.de, [Houston-Pasadena-The Woodlands](https://citypopulation.de/en/usa/metro/26420__houston_pasadena_the_)
+(Census Bureau, Vintage 2025). † read by us in the source's own text or file.
+
+**Run** (from `data/`, after `upcycle_builders.py` and `upcycle_utilities.py`): `python3 -I scripts/smr_hub.py`. Writes
+`data/output/smr_hub.json`.
+
 ## Data
 
 ```
