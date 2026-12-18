@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-18",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr6ay9BPsoD4i2EaSiL",
+  "summary": "The Brihanmumbai Municipal Corporation says, as reported by The Indian Express, that drinking water may not be used for gardening until the next monsoon. Affinity Water says, as reported by The Comet, that its hosepipe bans remain in force. Potsdam's city administration says, as reported by Tagesspiegel, that it is preparing a night ban on robot mowers, and La Clé Publique reports that the Val-d'Oise prefecture has ended its last drought limits, including those on garden watering.",
+  "checked": [
+    "crossref-new-papers",
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br"
+  ],
+  "items": [
+    {
+      "title": "BMC (Mumbai): drinking water may not be used for gardening, construction or vehicle washing until the next monsoon",
+      "url": "https://indianexpress.com/article/cities/mumbai/mumbai-water-cut-bmc-bans-drinking-water-construction-car-washing-lake-levels-11010374/",
+      "publisher": "The Indian Express",
+      "origin": "Brihanmumbai Municipal Corporation (its directive, as reported by The Indian Express)",
+      "kind": "news",
+      "published": "2026-12-17",
+      "quote": "Under the directive, potable water supplied through the BMC’s network cannot be used under any circumstances for construction, cement road works, gardening, commercial vehicle washing centres or washing private vehicles.",
+      "note": "The quote describes the municipal corporation's directive as reported; it does not say how it will be enforced or how much water gardening used.",
+      "claims": [
+        "bmc-bans-drinking-water-for-gardening-dec-2026"
+      ],
+      "verified": "2026-12-18T10:28:41.760Z"
+    },
+    {
+      "title": "Affinity Water: hosepipe bans remain in place across its Central and East regions, with no immediate plans to lift them",
+      "url": "https://www.thecomet.net/news/26825591.affinity-water-hosepipe-ban-hertfordshire-remain/",
+      "publisher": "The Comet",
+      "origin": "Affinity Water (its spokesperson's statement, as reported by The Comet)",
+      "kind": "news",
+      "published": "2026-12-17",
+      "quote": "Temporary Use Bans remain in place across our Central and East regions, including affected areas of Hertfordshire, and there are currently no immediate plans to lift these restrictions.",
+      "note": "The quote is the company's statement that its temporary use bans continue; the quote itself does not list what the bans cover.",
+      "claims": [
+        "affinity-water-temporary-use-bans-remain-dec-2026"
+      ],
+      "verified": "2026-12-18T10:28:41.760Z"
+    },
+    {
+      "title": "Potsdam city administration: it is preparing a night-time ban on robot lawn mowers for the season (Tagesspiegel; quote in German)",
+      "url": "https://www.tagesspiegel.de/potsdam/landeshauptstadt/todliche-gefahr-fur-igel-potsdam-will-nachtfahrverbot-fur-mahroboter-erlassen-16424144.html",
+      "publisher": "Tagesspiegel",
+      "origin": "Potsdam city administration (confirmed by its environment office head, as reported by Tagesspiegel)",
+      "kind": "news",
+      "published": "2026-12-18",
+      "quote": "Es geht um den Schutz von Igeln oder anderen Gartentieren: Die Potsdamer Stadtverwaltung bereitet für die Freiluftsaison ein nächtliches Verbot für den Einsatz von Mährobotern vor.",
+      "note": "Quote in German. It says the city administration is preparing a night ban on robot mowers, to protect hedgehogs and other garden animals; it does not give the ban's hours or say it has been adopted.",
+      "claims": [
+        "potsdam-preparing-night-ban-on-robot-mowers"
+      ],
+      "verified": "2026-12-18T10:28:41.760Z"
+    },
+    {
+      "title": "Val-d'Oise prefecture: its order of 10 December ends the last drought limits on garden watering, among other uses (La Clé Publique; quote in French)",
+      "url": "https://laclepublique.fr/val-d-oise/articles/2026/2026-12-17-fin-restrictions-eau/",
+      "publisher": "La Clé Publique",
+      "origin": "Préfecture du Val-d'Oise (its order of 10 December 2026, as reported by La Clé Publique)",
+      "kind": "news",
+      "published": "2026-12-18",
+      "quote": "À Cergy, Pontoise, Argenteuil ou encore L’Isle-Adam, les limitations concernant l’arrosage des jardins, le lavage des véhicules et le nettoyage des espaces publics sont ainsi levées.",
+      "note": "Quote in French. It says the limits on garden watering, vehicle washing and cleaning of public spaces are lifted in the named towns; the town names are examples, and the quote alone does not give the order's date or its full area.",
+      "claims": [
+        "val-d-oise-lifts-garden-watering-limits-dec-2026"
+      ],
+      "verified": "2026-12-18T10:28:41.760Z"
+    }
+  ],
+  "unreachable": []
+}
