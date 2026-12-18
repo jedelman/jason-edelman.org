@@ -7635,6 +7635,12 @@ means a renting household's rent and cars today against the new home with no car
   money if 16,985 cars go (17,600 before; 10,339 if every car is new).
 - **The pitch holds.** Aim for 100's $1,657 a household is 84% less than a Norfolk household's cars ($10,697), as it was
   against $10,410.
+- **The five pictures, per household** (Jason, 12-18: "Yep, update five pictures"). The page and its posters are about
+  the Hampton Roads frame, not Norfolk, so `python3 scripts/car_cost.py frame` (`output/car_cost_frame.json`) prices the
+  frame's own cars: 309 census tracts, 444,187 households, 1.78 cars each (ACS 2019-2023 B25044, five or more counted as
+  five), $11,675 a household a year and $6,555 a car ($19,577 a household if every car is new). The buses' $1,660 is 14%
+  of it, a seventh, where the page said "a quarter of what a car does". Picture 4 now compares a household's cars
+  ($11,700) with the buses; picture 5 keeps "one car less" and says $6,600. Posters re-rendered.
 - **Not rerun.** The regional loop (`unsprawl_flows.py`, the Unsprawled page) still prices a car at $6,470. For Norfolk's
   mix of renters and owners that is about 3% low. The cars study keeps its per-vehicle and per-household figures, which
   already name their units. The earlier sections of these notes keep the figures they were written with; this section
