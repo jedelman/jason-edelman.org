@@ -640,6 +640,24 @@
           "verified": "2026-12-17T10:27:05.638Z"
         }
       ]
+    },
+    {
+      "id": "suetterlein-mcnamara-drafting-ban-on-local-official-ndas",
+      "statement": "Sen. David Suetterlein and Del. Joe McNamara, both Republicans from Roanoke County, say they are working together to draft legislation to prohibit local elected officials from signing nondisclosure agreements regarding public business.",
+      "topic": "nondisclosure agreements",
+      "first_seen": "2026-12-18",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/18/virginia-lawmakers-aim-to-join-a-nationwide-push-to-limit-or-ban-ndas-for-data-centers/",
+          "publisher": "Cardinal News",
+          "origin": "Sen. David Suetterlein and Del. Joe McNamara (their joint statement, as reported by Cardinal News)",
+          "date": "2026-12-18",
+          "seen": "2026-12-18",
+          "stance": "asserts",
+          "quote": "State Sen. David Suetterlein and Del. Joe McNamara, both R-Roanoke County, said they are working together to draft legislation to prohibit local elected officials from signing NDAs regarding public business.",
+          "verified": "2026-12-18T10:28:41.760Z"
+        }
+      ]
     }
   ]
 }
