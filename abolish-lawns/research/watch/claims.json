@@ -431,6 +431,24 @@
           "verified": "2026-12-18T10:28:41.760Z"
         }
       ]
+    },
+    {
+      "id": "timisoara-design-study-diverse-planting-as-alternative-to-lawn",
+      "statement": "Andra Petrica and Daniela Sabina Poșta propose, in a design study published 18 December 2026, a planting model of trees, shrubs and perennials for small residential gardens in the Timișoara area as an alternative to layouts dominated by lawn and monospecific hedges.",
+      "topic": "lawn alternatives",
+      "first_seen": "2026-12-19",
+      "sources": [
+        {
+          "url": "https://jhfb.ro/index.php/jhfb/article/view/293",
+          "publisher": "Journal of Horticulture, Forestry and Biotechnology",
+          "origin": "Andra Petrica and Daniela Sabina Poșta (authors, University of Life Sciences \"King Mihai I\" from Timisoara)",
+          "date": "2026-12-18",
+          "seen": "2026-12-19",
+          "stance": "asserts",
+          "quote": "The study proposes a conceptual design model for small residential gardens, also transferable to larger gardens, in which plant diversity, ornamental value and potential ecological functions are integrated into an alternative to conventional layouts dominated by lawn and monospecific hedges.",
+          "verified": "2026-12-19T10:28:32.969Z"
+        }
+      ]
     }
   ]
 }

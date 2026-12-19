@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-19",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr8aNyuRi5J5em7ybiH",
+  "summary": "Andra Petrica and Daniela Sabina Poșta, in a design study in the Journal of Horticulture, Forestry and Biotechnology, propose a planting model of trees, shrubs and perennials for small residential gardens in the Timișoara area as an alternative to layouts dominated by lawn and monospecific hedges.",
+  "checked": [
+    "crossref-new-papers",
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br",
+    "audubon-news",
+    "wild-ones",
+    "down-to-earth",
+    "mongabay-india",
+    "dialogue-earth"
+  ],
+  "items": [
+    {
+      "title": "Petrica and Poșta: a design study proposes diverse planting as an alternative to lawn and hedge layouts in small Timișoara gardens",
+      "url": "https://jhfb.ro/index.php/jhfb/article/view/293",
+      "publisher": "Journal of Horticulture, Forestry and Biotechnology",
+      "origin": "Andra Petrica and Daniela Sabina Poșta (authors, University of Life Sciences \"King Mihai I\" from Timisoara)",
+      "kind": "academic",
+      "published": "2026-12-18",
+      "quote": "The study proposes a conceptual design model for small residential gardens, also transferable to larger gardens, in which plant diversity, ornamental value and potential ecological functions are integrated into an alternative to conventional layouts dominated by lawn and monospecific hedges.",
+      "note": "The authors say their model is a design proposal for an 80 m² model plot; the abstract reports no measured outcomes.",
+      "claims": [
+        "timisoara-design-study-diverse-planting-as-alternative-to-lawn"
+      ],
+      "verified": "2026-12-19T10:28:32.969Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://doi.org/10.1016/j.landurbplan.2026.105868",
+      "why": "captcha challenge (ScienceDirect)"
+    },
+    {
+      "url": "https://elcucodigital.com/evita-multas-este-es-el-horario-de-riego-permitido-en-tupungato/",
+      "why": "bot challenge"
+    }
+  ]
+}
