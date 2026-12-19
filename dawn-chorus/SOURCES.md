@@ -1,4 +1,4 @@
-# Dawnline: where the natural history comes from
+# Dawn Chorus: where the natural history comes from
 
 Every sentence in `js/life.js`, and every `fact` line in `js/data.js`, was written on 2026-12-19 from a page
 read that day. The words are ours; the facts are theirs. Where two sources disagreed, or a claim could not be
@@ -161,6 +161,22 @@ loss, the dawn line and the songs.
   a study and are the game's own: the hummingbird's boost to flowers, the waxwing's sowing of fruit, the
   bobolink's following, the jay's alarm, a thicket halving what a cat takes, and the kestrel and owl keeping
   mice down.
+
+## Where the land is
+
+Nowhere yet. All 28 native birds are birds of eastern North America, but the land is not a real place, and by
+the range descriptions in Animal Diversity Web and Birds of the World the full set breeds together only in a
+narrow band near 40 degrees north:
+
+- Two are southern. The Carolina chickadee ranges north only to New Jersey and Pennsylvania, and the
+  prothonotary warbler breeds along the Atlantic coast from northern Florida to southern New York.
+- Two are northern. The bobolink breeds from 40 to 50 degrees north, and the cedar waxwing breeds across the
+  southern half of Canada and the northern half of the United States.
+
+The other 24 are widespread across the east. These are written descriptions, not range maps, and the edges of a
+range are where a description is least exact. The interactions were checked study by study (see the table above),
+and those studies come from Virginia, Missouri, Ohio, Vermont, Mississippi, Arizona, England and Australia, so
+the rules describe how these kinds of birds behave, not one region's community.
 
 ## Not checked
 

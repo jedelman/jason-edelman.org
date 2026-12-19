@@ -1,4 +1,4 @@
-# Dawnline
+# Dawn Chorus
 
 A real-time bird habitat game. A year is twelve days of thirty seconds each, and there are four
 of them. Each dawn a line of light crosses the land from the east and every nesting pair sings as
@@ -110,5 +110,5 @@ in the order the light arrives, the painted birds, and each bird's power.
 
 ## Putting it on the site
 
-It is not wired into the site build. To publish it at `/dawnline/`, add `'dawnline'` to
+It is not wired into the site build. To publish it at `/dawn-chorus/`, add `'dawn-chorus'` to
 `STATIC` in `scripts/build.mjs` (and leave `test/` out if wanted). That is Jason's call.

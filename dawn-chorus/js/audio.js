@@ -1,4 +1,4 @@
-// Dawnline: sound. Every song is synthesized from the note list on its species
+// Dawn Chorus: sound. Every song is synthesized from the note list on its species
 // ([kind, startHz, endHz, seconds, gapAfter]); the sonogram ribbon draws the same lists.
 // Nothing here runs until start() is called from a click.
 

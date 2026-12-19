@@ -1,4 +1,4 @@
-// Dawnline: bird portraits, painted from a handful of numbers per species.
+// Dawn Chorus: bird portraits, painted from a handful of numbers per species.
 // One painter for every bird: a body, a head, a bill, a tail, and a list of field marks.
 
 const SHAPES = {

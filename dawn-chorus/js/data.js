@@ -1,4 +1,4 @@
-// Dawnline: the fixed facts of the game. Terrain, food, the birds, the land works.
+// Dawn Chorus: the fixed facts of the game. Terrain, food, the birds, the land works.
 // Natural history in the species entries is general knowledge of eastern North American birds
 // (nest sites, diets, habits). Numbers such as clutch and range are scaled for play.
 

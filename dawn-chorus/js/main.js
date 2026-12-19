@@ -1,4 +1,4 @@
-// Dawnline: the loop and the hand. Owns the game clock, the pointer and the keyboard.
+// Dawn Chorus: the loop and the hand. Owns the game clock, the pointer and the keyboard.
 
 import { pick, cx, cy } from './hex.js';
 import { TOOLS } from './data.js';
@@ -288,7 +288,7 @@ function sound(e) {
 document.addEventListener('visibilitychange', () => { if (document.hidden) G.audio.suspend(); else if (G.begun) G.audio.resume(); last = performance.now(); });
 
 // test hook: lets a script read the state and drive the clock. Not used by the game.
-window.__dawnline = G;
+window.__dawnchorus = G;
 
 newGame();
 G.ui = createUI(G);

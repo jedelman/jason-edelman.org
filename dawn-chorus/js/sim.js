@@ -1,4 +1,4 @@
-// Dawnline: the simulation. No DOM, no clock of its own, one seeded random stream.
+// Dawn Chorus: the simulation. No DOM, no clock of its own, one seeded random stream.
 // The front end calls step(dt) and drains sim.events; the headless bots do the same.
 
 import { W, H, N, NB, RING, within, dist, col, row, cx, cy, at, rng, WORLD_W } from './hex.js';

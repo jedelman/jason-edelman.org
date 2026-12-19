@@ -1,4 +1,4 @@
-// Dawnline: the map. The land is painted once into its own canvas and repainted when it
+// Dawn Chorus: the map. The land is painted once into its own canvas and repainted when it
 // changes or the season turns; everything that moves is drawn over it each frame.
 
 import { N, NB, RING, col, cx, cy, S, SQ3, WORLD_W, WORLD_H } from './hex.js';

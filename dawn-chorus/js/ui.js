@@ -1,4 +1,4 @@
-// Dawnline: everything around the map. Top bar and sonogram ribbon, the sky tray,
+// Dawn Chorus: everything around the map. Top bar and sonogram ribbon, the sky tray,
 // land works, the inspector, field notes, the guide, and the cards between years.
 
 import { NB } from './hex.js';
@@ -423,7 +423,7 @@ export function createUI(G) {
 
   function intro() {
     const c = el('div', 'card');
-    c.innerHTML = `<p class="kicker">Four years on one piece of land</p><h1>Dawnline</h1><hr class="dawnrule">
+    c.innerHTML = `<p class="kicker">Four years on one piece of land</p><h1>Dawn Chorus</h1><hr class="dawnrule">
       <p class="lede">Each dawn a line of light crosses the land from the east, and every nesting pair sings as it is touched.</p>
       <p>What they sing is Song, and Song is what you spend. Flocks pass overhead. Call one down and a pair will settle, if the land has what that bird needs. Shape the land so more of them can stay.</p>
       <p>The towns are growing, along the west road and out from the crossroads. On the fifth spring, morning shows what held.</p>
@@ -460,7 +460,7 @@ export function createUI(G) {
     const sim = G.sim, f = sim.final;
     if (!f) return;
     let best = 0;
-    try { best = +localStorage.getItem('dawnline.best') || 0; if (f.total > best) localStorage.setItem('dawnline.best', String(f.total)); } catch (e) { /* storage may be unavailable */ }
+    try { best = +(localStorage.getItem('dawnchorus.best') ?? localStorage.getItem('dawnline.best')) || 0; if (f.total > best) localStorage.setItem('dawnchorus.best', String(f.total)); } catch (e) { /* storage may be unavailable */ }
     const c = el('div', 'card');
     const p = f.parts;
     let h = `<p class="kicker">The fifth spring</p><h1 class="small">Morning shows what held</h1><hr class="dawnrule"><div class="tally reveal">`;

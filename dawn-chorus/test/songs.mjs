@@ -13,7 +13,7 @@ await p.waitForTimeout(800);
 await p.getByRole('button', { name: 'Begin', exact: true }).click();
 await p.waitForTimeout(300);
 const got = await p.evaluate(async () => {
-  const G = window.__dawnline; G.paused = true;
+  const G = window.__dawnchorus; G.paused = true;
   const { SPECIES } = await import('./js/data.js');
   const { voiceLength } = await import('./js/audio.js');
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
