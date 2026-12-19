@@ -406,7 +406,8 @@ export function createUI(G) {
     overlay.classList.toggle('clear', !!clear);
     G.do.hold(true);
     const f = node.querySelector('[data-focus]') || node.querySelector('button');
-    if (f) f.focus({ preventScroll: true });
+    // a framed page may not take focus before the person has touched it
+    if (f && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) f.focus({ preventScroll: true });
   }
   function closeOverlay() {
     if (overlay.hidden) return;
