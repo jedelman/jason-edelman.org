@@ -1,0 +1,1245 @@
+// Dawnline: the simulation. No DOM, no clock of its own, one seeded random stream.
+// The front end calls step(dt) and drains sim.events; the headless bots do the same.
+
+import { W, H, N, NB, RING, within, dist, col, row, cx, cy, at, rng, WORLD_W } from './hex.js';
+import {
+  T, TERRAIN, isSprawl, isWood, isWet, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, NF, FOODS,
+  PROD, SEASON_MULT, PERSIST, CAP_DAYS, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS,
+  SUCCESSION, NEXT_STAGE, EAT, LOAD, SPECIES, SP, NATIVES, TOOL, RANKS,
+} from './data.js';
+
+const STEP = 0.1;
+const SWEEP = 0.2; // fraction of the day the dawn line takes to cross
+const DUSK = 0.72, NIGHT = 0.8;
+const T_BUILD = 0.3, T_INCUBATE = 0.7, T_NESTLING = 1.1; // days
+const HOSTS = new Set(['noca', 'woth', 'eame', 'bobo', 'rwbl', 'nomo']);
+const LOW_NESTS = new Set(['ground', 'bare', 'shrub', 'reed']);
+const RISK = { ground: 0.02, bare: 0.02, shrub: 0.012, reed: 0.012, canopy: 0.006, rookery: 0.004, nook: 0.008 };
+const SONG_SEASON = [1, 0.75, 0.35, 0.2];
+const STAKES_PER_SEASON = [2, 3, 4, 5];
+const RICH = 0.45;
+const CHICK = 1.3; // food a chick needs, as a multiple of the species figure // how generous the land is, one dial for the whole food economy
+const JUV_RESIDENT = 0.07, JUV_MIGRANT = 0.06, MAX_RECRUITS = 3; // new pairs per fledgling
+
+const GOAL_POOL = [
+  { id: 'voices', text: (n) => `Hear ${n} species in one dawn`, need: [5, 8, 11, 14] },
+  { id: 'fledge', text: (n) => `Fledge ${n} young this year`, need: [12, 30, 50, 70] },
+  { id: 'hold', text: (n) => `Hold ${n} staked ${n === 1 ? 'hex' : 'hexes'} this year`, need: [1, 2, 3, 4] },
+  { id: 'wet', text: (n) => `${n} pairs nesting in or beside water and marsh`, need: [3, 6, 9, 12] },
+  { id: 'cavity', text: (n) => `${n} native pairs in cavities and boxes`, need: [2, 4, 7, 10] },
+  { id: 'chorus', text: (n) => `One dawn worth ${n} Song`, need: [10, 24, 42, 64] },
+  { id: 'rewild', text: (n) => `Take up ${n} hexes of lawn or built ground, all told`, need: [2, 5, 9, 14] },
+  { id: 'winter', text: (n) => `Bring ${n} resident pairs through the winter`, need: [3, 6, 10, 14] },
+];
+
+export function createSim(opts = {}) {
+  const seed = (opts.seed ?? 1) >>> 0;
+  const R = rng(seed * 2654435761 + 97);
+  const ri = (n) => (R() * n) | 0;
+  const pickOne = (a) => a[ri(a.length)];
+
+  const sim = {
+    seed, t: 0, acc: 0, over: false, final: null,
+    terr: new Uint8Array(N), age: new Float32Array(N), food: new Float32Array(N * NF),
+    cavS: new Uint8Array(N), cavL: new Uint8Array(N), boxS: new Uint8Array(N), boxL: new Uint8Array(N),
+    plat: new Uint8Array(N), ease: new Uint8Array(N), burnT: new Float32Array(N).fill(-1e9),
+    pollY: new Int16Array(N).fill(-1), work: new Array(N).fill(null), fire: new Float32Array(N),
+    stake: new Float32Array(N), stake0: new Float32Array(N), cool: new Float32Array(N),
+    lawnAge: new Float32Array(N), sanct: new Uint8Array(N), wetAdj: new Uint8Array(N),
+    pairsAt: Array.from({ length: N }, () => []),
+    pairs: [], offers: [], cats: [], arrivals: [], returning: [], alarms: [],
+    floaters: {}, events: [], notes: [],
+    song: 10, score: 0, easements: 0,
+    stats: { fledged: 0, held: 0, lost: 0, rewilded: 0, called: 0, eggs: 0, starved: 0, raids: 0, nests: 0, bySp: {}, heard: {}, maxChorus: 0, maxVoices: 0 },
+    yearStats: null, goals: [], goalPts: 0, fledgePts: 0,
+    landVersion: 1, siteVersion: 1, wx: null, wxNext: null, chorus: null, lastChorus: null,
+    nextId: 1, nextOffer: 4, tutorialOffers: ['rwbl', 'kill', 'cach'],
+  };
+  const { terr, age, food, cavS, cavL, boxS, boxL, plat, ease, burnT, pollY, work, fire, stake, stake0, cool, lawnAge, sanct, wetAdj, pairsAt } = sim;
+  for (const s of SPECIES) sim.stats.bySp[s.id] = { seen: 0, pairs: 0, fledged: 0, ever: 0 };
+
+  const ev = (type, o) => { sim.events.push(Object.assign({ type, t: sim.t }, o)); };
+  const note = (text, kind = 'info', tile = -1) => {
+    const n = { text, kind, tile, t: sim.t, day: dayIdx() };
+    sim.notes.push(n);
+    if (sim.notes.length > 200) sim.notes.shift();
+    ev('note', n);
+  };
+
+  const told = new Map();
+  const quiet = (key) => { const k = Math.floor(dayIdx() / DAYS_PER_SEASON); if (told.get(key) === k) return false; told.set(key, k); return true; };
+
+  // ---------- time ----------
+  // One clock for all of these. The small nudge keeps a day boundary reached by adding up
+  // tenths of a second on the same side for the day number and the time of day.
+  const dayT = () => (sim.t + 1e-6) / DAY;
+  const dayIdx = () => Math.floor(dayT());
+  const tod = () => dayT() % 1;
+  const season = () => Math.floor(dayIdx() / DAYS_PER_SEASON) % 4;
+  const year = () => Math.floor(dayIdx() / DAYS_PER_YEAR);
+  const yearDay = () => dayT() % DAYS_PER_YEAR;
+  const isNight = () => { const d = tod(); return d >= NIGHT; };
+  Object.assign(sim, { dayIdx, tod, season, year, yearDay, isNight });
+
+  // ---------- land ----------
+  function genLand() {
+    const g = rng(seed * 7919 + 13);
+    const lattice = (n) => { const a = new Float32Array(n * n); for (let i = 0; i < n * n; i++) a[i] = g(); return a; };
+    const noise = (lat, n, x, y) => {
+      const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+      const s = (t) => t * t * (3 - 2 * t);
+      const v = (a, b) => lat[((b % n + n) % n) * n + ((a % n + n) % n)];
+      const top = v(xi, yi) + (v(xi + 1, yi) - v(xi, yi)) * s(fx);
+      const bot = v(xi, yi + 1) + (v(xi + 1, yi + 1) - v(xi, yi + 1)) * s(fx);
+      return top + (bot - top) * s(fy);
+    };
+    const L1 = lattice(16), L2 = lattice(16), L3 = lattice(16);
+    const e = new Float32Array(N), m = new Float32Array(N);
+    const hillX = 0.42 + g() * 0.2, hillY = 0.22 + g() * 0.2;
+    const bayX = 0.82 + g() * 0.1, bayY = 0.55 + g() * 0.3;
+    for (let i = 0; i < N; i++) {
+      const x = cx(i) / WORLD_W, y = row(i) / (H - 1);
+      const n1 = noise(L1, 16, x * 4.2, y * 3.1), n2 = noise(L2, 16, x * 9.5 + 3, y * 7.5 + 5);
+      const hill = Math.exp(-(((x - hillX) ** 2) / 0.05 + ((y - hillY) ** 2) / 0.08));
+      const bay = Math.exp(-(((x - bayX) ** 2) / 0.035 + ((y - bayY) ** 2) / 0.07));
+      e[i] = n1 * 0.55 + n2 * 0.25 + hill * 0.55 - bay * 0.75;
+      m[i] = noise(L3, 16, x * 7 + 9, y * 6 + 2) * 0.7 + n2 * 0.3;
+    }
+    // the town along the west edge
+    const townR = 0.55 + g() * 0.3;
+    const town = at(3, Math.round((H - 1) * townR));
+    const sprawl = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      const c = col(i);
+      if (c <= 1) sprawl[i] = 2;
+      else if (dist(i, town) <= 2) sprawl[i] = 2;
+    }
+    for (let i = 0; i < N; i++) {
+      if (sprawl[i]) continue;
+      const c = col(i);
+      let nearPave = 9;
+      within(i, 3, (j, d) => { if (sprawl[j] === 2 && d < nearPave) nearPave = d; });
+      if (nearPave <= 1 && g() < 0.95) sprawl[i] = 1;
+      else if (nearPave === 2 && g() < 0.7) sprawl[i] = 1;
+      else if (c <= 5 && g() < 0.35) sprawl[i] = 1;
+    }
+    const wild = [];
+    for (let i = 0; i < N; i++) if (!sprawl[i]) wild.push(i);
+    const sorted = wild.slice().sort((a, b) => e[a] - e[b]);
+    const q = (f) => e[sorted[Math.min(sorted.length - 1, Math.floor(f * sorted.length))]];
+    const qWater = q(0.13), qMarsh = q(0.2), qWood = q(0.79), qOld = q(0.955);
+    for (let i = 0; i < N; i++) {
+      if (sprawl[i] === 2) terr[i] = T.PAVE;
+      else if (sprawl[i] === 1) terr[i] = T.LAWN;
+      else if (e[i] < qWater) terr[i] = T.WATER;
+      else if (e[i] < qMarsh) terr[i] = T.MARSH;
+      else if (e[i] >= qOld) terr[i] = T.OLD;
+      else if (e[i] >= qWood) terr[i] = T.WOOD;
+      else terr[i] = m[i] < 0.36 ? T.BARE : m[i] < 0.62 ? T.MEADOW : T.SCRUB;
+    }
+    // a creek from the north edge down to the water
+    let cur = at(Math.round(W * (0.45 + g() * 0.25)), 0);
+    for (let k = 0; k < 40 && cur >= 0; k++) {
+      if (terr[cur] === T.WATER && k > 2) break;
+      if (!isSprawl(terr[cur]) && terr[cur] !== T.OLD) terr[cur] = T.WATER;
+      let best = -1, bv = 1e9;
+      for (const j of NB[cur]) {
+        if (row(j) < row(cur) || isSprawl(terr[j])) continue;
+        const v = e[j] + g() * 0.12 - (row(j) > row(cur) ? 0.08 : 0);
+        if (v < bv) { bv = v; best = j; }
+      }
+      if (best < 0) break;
+      for (const j of NB[cur]) if (!isSprawl(terr[j]) && terr[j] !== T.WATER && !isWood(terr[j]) && g() < 0.22) terr[j] = T.MARSH;
+      cur = best;
+    }
+    for (let i = 0; i < N; i++) {
+      const t = terr[i];
+      age[i] = SUCCESSION[t] ? g() * SUCCESSION[t] * 0.45 : 0;
+      lawnAge[i] = t === T.LAWN ? 6 + g() * 20 : 0;
+      if (t === T.OLD && g() < 0.4) cavS[i] = 1;
+    }
+    const olds = []; for (let i = 0; i < N; i++) if (terr[i] === T.OLD) olds.push(i);
+    if (olds.length) { cavL[olds[Math.floor(g() * olds.length)]] = 1; cavS[olds[0]] = Math.max(1, cavS[olds[0]]); }
+    // one weathered box someone left by the meadow
+    const meadows = []; for (let i = 0; i < N; i++) if (terr[i] === T.MEADOW && NB[i].some((j) => terr[j] === T.SCRUB || isWood(terr[j]))) meadows.push(i);
+    if (meadows.length) boxS[meadows[Math.floor(g() * meadows.length)]] = 1;
+    refreshLand();
+    const se = 0;
+    for (let i = 0; i < N; i++) for (let f = 0; f < NF; f++) food[i * NF + f] = capOf(i, f, se) * 0.6;
+  }
+
+  function refreshLand() {
+    for (let i = 0; i < N; i++) wetAdj[i] = NB[i].some((j) => terr[j] === T.WATER) ? 1 : 0;
+    sim.landVersion++; sim.siteVersion++;
+  }
+  function touch() { sim.landVersion++; sim.siteVersion++; siteCache.clear(); sanctDirty = true; }
+
+  const prodMult = (i, f, se) => {
+    const t = terr[i];
+    let m = SEASON_MULT[f][se];
+    if (f === INSECT && se === 3 && isWood(t)) m = 0.2;
+    if (work[i]) m *= 0.4;
+    if (t === T.MEADOW && (f === SEED || f === INSECT) && sim.t - burnT[i] < 24 * DAY) m *= 1.5;
+    if ((f === SEED || f === FRUIT) && pollY[i] === year()) m *= 1.5;
+    if (f === FISH && t === T.MARSH && wetAdj[i]) m *= 1.5;
+    if (sim.wx) {
+      if (sim.wx.kind === 'drought' && isWet(t)) m *= 0.45;
+      if (sim.wx.kind === 'mast' && f === SEED && isWood(t)) m *= 2.2;
+    }
+    return m;
+  };
+  const capOf = (i, f, se) => PROD[terr[i]][f] * RICH * CAP_DAYS * Math.max(SEASON_MULT[f][se], PERSIST[f]);
+
+  function produce(dt) {
+    const se = season(), k = dt / DAY;
+    for (let i = 0; i < N; i++) {
+      const base = PROD[terr[i]], o = i * NF;
+      for (let f = 0; f < NF; f++) {
+        const b = base[f] * RICH;
+        const v = food[o + f];
+        if (b === 0) { if (v > 0) food[o + f] = Math.max(0, v - v * 0.5 * k); continue; }
+        const cap = b * CAP_DAYS * Math.max(SEASON_MULT[f][se], PERSIST[f]);
+        if (v < cap) food[o + f] = Math.min(cap, v + b * prodMult(i, f, se) * k);
+        else food[o + f] = v - (v - cap) * 0.4 * k;
+      }
+      // succession
+      const t = terr[i], span = SUCCESSION[t];
+      if (span && !work[i]) {
+        age[i] += k;
+        if (age[i] >= span) { setTerr(i, NEXT_STAGE[t]); ev('succeed', { tile: i, to: terr[i] }); }
+      }
+      if (t === T.LAWN) lawnAge[i] += k;
+    }
+  }
+
+  function setTerr(i, t) {
+    terr[i] = t; age[i] = 0;
+    if (isSprawl(t)) { cavS[i] = 0; cavL[i] = 0; boxS[i] = 0; boxL[i] = 0; plat[i] = 0; lawnAge[i] = 0; }
+    if (!isWood(t) && t !== T.SCRUB) { cavS[i] = 0; cavL[i] = 0; }
+    for (const j of NB[i]) wetAdj[j] = NB[j].some((k) => terr[k] === T.WATER) ? 1 : 0;
+    wetAdj[i] = NB[i].some((k) => terr[k] === T.WATER) ? 1 : 0;
+    touch();
+  }
+
+  // ---------- nest sites ----------
+  const countAt = (i, fn) => { let n = 0; for (const p of pairsAt[i]) if (fn(p)) n++; return n; };
+  const freeCavS = (i) => cavS[i] + boxS[i] - countAt(i, (p) => p.slot === 'cavS');
+  const freeBoxS = (i) => boxS[i] - countAt(i, (p) => p.slot === 'cavS' && p.hole === 'box');
+  const freeNatS = (i) => cavS[i] - countAt(i, (p) => p.slot === 'cavS' && p.hole === 'nat');
+  const freeCavL = (i) => cavL[i] + boxL[i] - countAt(i, (p) => p.slot === 'cavL');
+  const freeNatL = (i) => cavL[i] - countAt(i, (p) => p.slot === 'cavL' && p.hole === 'nat');
+
+  function reqOK(req, i) {
+    if (!req) return true;
+    const t = terr[i];
+    switch (req) {
+      case 'open4': { let n = t === T.MEADOW ? 1 : 0; for (const j of NB[i]) if (terr[j] === T.MEADOW) n++; return n >= 4; }
+      case 'interior': { let n = 0; for (const j of NB[i]) if (isWood(terr[j])) n++; return isWood(t) && n >= 4; }
+      case 'nearWater1': return NB[i].some((j) => isWet(terr[j]));
+      case 'nearWater2': { if (isWet(t)) return true; let ok = false; within(i, 2, (j) => { if (isWet(terr[j])) ok = true; }); return ok; }
+      case 'nearOpen': return t === T.MEADOW || t === T.BARE || NB[i].some((j) => terr[j] === T.MEADOW || terr[j] === T.BARE || terr[j] === T.LAWN);
+      case 'burned': return sim.t - burnT[i] < 24 * DAY;
+      case 'shore': return NB[i].some((j) => terr[j] === T.WATER);
+      case 'swamp': return t === T.MARSH || NB[i].some((j) => isWet(terr[j]));
+      case 'bigWater': { let n = 0; within(i, 3, (j) => { if (terr[j] === T.WATER) n++; }); return n >= 6; }
+      case 'nearLawn': { let n = 0; within(i, 5, (j) => { if (terr[j] === T.LAWN) n++; }); return n >= 3; }
+      case 'nearPave2': { let ok = false; within(i, 2, (j) => { if (terr[j] === T.PAVE) ok = true; }); return ok; }
+    }
+    return true;
+  }
+
+  // Which slot a species would take on a tile, or null.
+  function slotFor(def, i) {
+    const t = terr[i];
+    if (work[i] || fire[i] > sim.t) return null;
+    const inTerr = !def.terr || def.terr.includes(t);
+    const same = countAt(i, (p) => p.def === def);
+    if (same > 0 && same >= (def.colonial || 1)) return null;
+    switch (def.nest) {
+      case 'nook':
+        if (!isSprawl(t) && freeBoxS(i) > 0) return { slot: 'cavS', hole: 'box' };
+        if (inTerr && countAt(i, (p) => p.slot === 'nook') < 1) return { slot: 'nook' };
+        return null;
+      case 'shrub': return inTerr && countAt(i, (p) => p.slot === 'shrub') < (t === T.SCRUB ? 2 : 1) ? { slot: 'shrub' } : null;
+      case 'canopy': return inTerr && countAt(i, (p) => p.slot === 'canopy') < 2 ? { slot: 'canopy' } : null;
+      case 'ground': {
+        if (!inTerr) return null;
+        const others = countAt(i, (p) => p.slot === 'ground' && p.def !== def);
+        return others === 0 ? { slot: 'ground' } : null;
+      }
+      case 'bare': return inTerr && countAt(i, (p) => p.slot === 'bare') < 1 ? { slot: 'bare' } : null;
+      case 'reed': return inTerr && countAt(i, (p) => p.slot === 'reed') < 2 ? { slot: 'reed' } : null;
+      case 'structure': return inTerr && countAt(i, (p) => p.slot === 'structure') < 3 ? { slot: 'structure' } : null;
+      case 'rookery': return inTerr ? { slot: 'rookery' } : null;
+      case 'bank': return inTerr && countAt(i, (p) => p.slot === 'bank') < 1 ? { slot: 'bank' } : null;
+      case 'platform': return (plat[i] || t === T.OLD) && !isSprawl(t) && countAt(i, (p) => p.slot === 'platform') < 1 ? { slot: 'platform' } : null;
+      case 'excav': return inTerr && countAt(i, (p) => p.slot === 'excav') < 1 ? { slot: 'excav' } : null;
+      case 'cavS':
+        if (!inTerr || isSprawl(t)) return null;
+        if (freeBoxS(i) > 0) return { slot: 'cavS', hole: 'box' };
+        if (freeNatS(i) > 0) return { slot: 'cavS', hole: 'nat' };
+        return null;
+      case 'cavL':
+        if (isSprawl(t)) return null;
+        if (boxL[i] - countAt(i, (p) => p.slot === 'cavL' && p.hole === 'box') > 0) return { slot: 'cavL', hole: 'box' };
+        if (freeNatL(i) > 0) return { slot: 'cavL', hole: 'nat' };
+        return null;
+      case 'usurp':
+        if (freeNatL(i) > 0) return { slot: 'cavL', hole: 'nat' };
+        if (freeNatS(i) > 0) return { slot: 'cavS', hole: 'nat' };
+        return null;
+      case 'boxsquat': return freeBoxS(i) > 0 ? { slot: 'cavS', hole: 'box' } : null;
+    }
+    return null;
+  }
+
+  function canNest(def, i) {
+    const s = slotFor(def, i);
+    if (!s) return null;
+    if (!reqOK(def.req, i)) return null;
+    const sp = def.spacing ?? (def.colonial ? 0 : 1); // colonial birds share a hex; spacing is to other hexes
+    if (sp) {
+      for (let d = 1; d <= sp; d++) for (const j of RING[i][d]) for (const p of pairsAt[j]) if (p.def === def) return null;
+    }
+    return s;
+  }
+  const siteCache = new Map();
+  function validSites(def) {
+    let a = siteCache.get(def.id);
+    if (!a) { a = []; for (let i = 0; i < N; i++) if (canNest(def, i)) a.push(i); siteCache.set(def.id, a); }
+    return a;
+  }
+  // How good a tile is for a species: food it could reach now.
+  function siteScore(def, i) {
+    let s = 0;
+    within(i, def.range, (j, d) => {
+      if (def.lawnOnly && !isSprawl(terr[j])) return;
+      for (const f in def.diet) s += def.diet[f] * Math.min(4, food[j * NF + +f]) / (1 + 0.3 * d);
+    });
+    return s;
+  }
+  function bestSite(def, near = -1, maxD = 99) {
+    let best = -1, bs = -1;
+    for (const i of validSites(def)) {
+      if (near >= 0 && dist(i, near) > maxD) continue;
+      const s = siteScore(def, i) * (stake[i] ? 1.15 : 1) - (near >= 0 ? dist(i, near) * 0.5 : 0);
+      if (s > bs) { bs = s; best = i; }
+    }
+    return best;
+  }
+
+  let sanctDirty = true;
+  function refreshSanct() {
+    sanct.fill(0);
+    const mark = (tile, r) => within(tile, r, (j) => { sanct[j] = 1; });
+    for (const p of sim.pairs) if (p.def.rare) mark(p.tile, p.def.rare);
+    for (const r of sim.returning) if (r.def.rare) mark(r.tile, r.def.rare);
+    sanctDirty = false;
+    for (let i = 0; i < N; i++) if (stake[i] && sanct[i]) { stake[i] = 0; ev('stakePulled', { tile: i }); }
+  }
+  sim.isSanct = (i) => { if (sanctDirty) refreshSanct(); return sanct[i] === 1; };
+
+  // ---------- pairs ----------
+  function newAgent() { return { ph: 0, from: 0, to: 0, t0: 0, t1: 0, wait: sim.t + R() * 2, food: -1, amt: 0, fx: 0, fy: 0 }; }
+
+  function settle(def, tile, o = {}) {
+    const s = canNest(def, tile);
+    if (!s) return null;
+    const p = {
+      id: sim.nextId++, def, sp: def.id, tile, slot: s.slot, hole: s.hole || null, st: 'arrive', tS: sim.t,
+      eggs: 0, chicks: 0, fed: 0, broods: 0, need: 0, fledgedYear: 0, fledgedTotal: 0, cow: false, cache: 0,
+      born: sim.t, gone: false, nextRisk: 0, limit: -1, hungry: 0, lastSong: -99, lastVal: 0, dug: -1,
+      ad: [newAgent(), newAgent()], from: o.from || 'call',
+    };
+    for (const a of p.ad) { a.ph = 4; a.t0 = sim.t; a.t1 = sim.t + 2.5 + R(); }
+    sim.pairs.push(p); pairsAt[tile].push(p);
+    const st = sim.stats.bySp[def.id]; st.pairs++; st.ever++;
+    sim.siteVersion++; siteCache.clear(); if (def.rare) sanctDirty = true;
+    ev('settle', { pair: p, tile, from: p.from });
+    return p;
+  }
+
+  function removePair(p, reason, quiet) {
+    if (p.gone) return;
+    p.gone = true; p.goneT = sim.t; p.reason = reason;
+    sim.pairs.splice(sim.pairs.indexOf(p), 1);
+    const a = pairsAt[p.tile]; a.splice(a.indexOf(p), 1);
+    sim.stats.bySp[p.sp].pairs--;
+    sim.siteVersion++; siteCache.clear(); if (p.def.rare) sanctDirty = true;
+    ev('lost', { pair: p, tile: p.tile, reason });
+    if (!quiet && !p.def.invader && reason !== 'depart') sim.stats.lost++;
+  }
+
+  function siteStillOK(p) {
+    const def = p.def, t = terr[p.tile];
+    if (def.terr && !def.terr.includes(t) && !(p.slot === 'cavS' && p.hole === 'box' && def.nest === 'nook')) return false;
+    if (p.slot === 'cavS' && freeCavS(p.tile) < 0) return false;
+    if (p.slot === 'cavL' && freeCavL(p.tile) < 0) return false;
+    if (p.slot === 'platform' && !(plat[p.tile] || t === T.OLD)) return false;
+    if (isSprawl(t) && !(def.terr && def.terr.includes(t))) return false;
+    return reqOK(def.req, p.tile);
+  }
+
+  function relocate(p) {
+    // The ground under a pair changed. Try to move it nearby; otherwise it leaves.
+    const a = pairsAt[p.tile]; a.splice(a.indexOf(p), 1);
+    siteCache.clear();
+    const dest = bestSite(p.def, p.tile, 4);
+    if (dest >= 0) {
+      const s = canNest(p.def, dest);
+      p.tile = dest; p.slot = s.slot; p.hole = s.hole || null;
+      pairsAt[dest].push(p); sim.siteVersion++; siteCache.clear(); sanctDirty = true;
+      p.st = 'idle'; p.tS = sim.t; p.eggs = 0; p.chicks = 0;
+      ev('moved', { pair: p, tile: dest });
+      return true;
+    }
+    pairsAt[p.tile].push(p);
+    if (!p.def.invader && quiet('moved' + p.sp)) note(`${p.def.name}: the ground they nested on is ${TERRAIN[terr[p.tile]].name.toLowerCase()} now, and there was nowhere near to go.`, 'bad', p.tile);
+    removePair(p, 'habitat');
+    return false;
+  }
+
+  const hasNearby = (tile, r, fn) => { for (let d = 0; d <= r; d++) for (const j of RING[tile][d]) for (const p of pairsAt[j]) if (fn(p, d)) return p; return null; };
+  const guardOf = (tile) => hasNearby(tile, 1, (p) => p.def.power === 'sentry' || p.def.power === 'lure');
+  const inAlarm = (tile) => sim.alarms.some((a) => a.until > sim.t && dist(a.tile, tile) <= 2);
+
+  function dietOf(p) { return season() === 3 && p.def.winterDiet ? p.def.winterDiet : p.def.diet; }
+
+  function chooseTarget(p) {
+    const def = p.def, diet = dietOf(p), load = LOAD[def.size - 1];
+    let best = -1, bs = 0.35, bestFood = -1;
+    const rings = RING[p.tile];
+    for (let d = 0; d <= def.range; d++) {
+      const fall = 1 / (1 + 0.3 * d);
+      for (const j of rings[d]) {
+        if (def.lawnOnly && !isSprawl(terr[j])) continue;
+        let s = 0, top = -1, tv = 0;
+        for (const f in diet) {
+          const v = food[j * NF + +f];
+          if (v < 0.5) continue;
+          const sc = diet[f] * Math.min(v, load * 2);
+          s += sc; if (sc > tv) { tv = sc; top = +f; }
+        }
+        if (s <= 0) continue;
+        s *= fall * (0.7 + R() * 0.6);
+        if (s > bs) { bs = s; best = j; bestFood = top; }
+      }
+    }
+    return best >= 0 ? [best, bestFood] : null;
+  }
+
+  function fledge(p) {
+    const def = p.def;
+    let fed = p.fed;
+    if (p.cow) fed = Math.max(0, fed - 3);
+    let n = def.invader ? Math.floor(p.chicks * 0.6) : Math.min(p.chicks, Math.floor(fed / (def.perChick * (def.precocial ? 1 : CHICK)) + 1e-6));
+    const starved = p.chicks - n;
+    if (!def.invader) { sim.stats.starved += starved; sim.stats.nests++; }
+    p.chicks = 0; p.fed = 0; p.broods++; p.st = 'idle'; p.tS = sim.t;
+    const cow = p.cow; p.cow = false;
+    if (def.invader) { if (n > 0) { const fl = sim.floaters[def.id] || (sim.floaters[def.id] = { n: 0, tiles: [], ok: 0 }); fl.n += n; fl.tiles.push(p.tile); } return; }
+    if (n > 0) {
+      const st = sim.stats.bySp[def.id];
+      const first = st.fledged === 0;
+      st.fledged += n; sim.stats.fledged += n; sim.yearStats.fledged += n;
+      sim.score += n * def.pts; sim.fledgePts += n * def.pts;
+      p.fledgedYear += n; p.fledgedTotal += n;
+      const fl = sim.floaters[def.id] || (sim.floaters[def.id] = { n: 0, tiles: [], ok: 0 });
+      fl.n += n; fl.tiles.push(p.tile); if (p.fledgedYear === n) fl.ok++;
+      ev('fledge', { pair: p, tile: p.tile, n, pts: n * def.pts, cow });
+      if (first) note(`First young: ${def.name} fledged ${n}.`, 'good', p.tile);
+    } else {
+      ev('fail', { pair: p, tile: p.tile, why: 'starved' });
+      if (quiet('starve' + def.id)) note(`${def.name}: the chicks starved. Not enough ${FOODS[topDiet(p)]} in reach.`, 'bad', p.tile);
+    }
+    if (cow && quiet('cow')) note(`${def.name} raised a cowbird${n > 0 ? ' beside its own' : ' and none of its own'}. Lawn within 2 hexes lets cowbirds in.`, 'bad', p.tile);
+  }
+  const topDiet = (p) => { let b = -1, v = 0; const d = dietOf(p); for (const f in d) if (d[f] > v) { v = d[f]; b = +f; } return b; };
+
+  function failNest(p, by) {
+    p.eggs = 0; p.chicks = 0; p.fed = 0; p.cow = false; p.st = 'idle'; p.tS = sim.t;
+    ev('raid', { pair: p, tile: p.tile, by });
+    if (!p.def.invader) sim.stats.raids++;
+    if (!p.def.invader && by !== 'predator' && quiet(by + p.sp)) {
+      const what = by === 'cat' ? 'A cat took the nest.' : by === 'mice' ? 'Mice ate the eggs.' : by === 'fire' ? 'The fire took the nest.' : 'Something raided the nest.';
+      note(`${p.def.name}: ${what}`, 'bad', p.tile);
+    }
+  }
+
+  function canBreed(p) {
+    const def = p.def;
+    if (p.broods >= def.broods || sim.finalPhase) return false;
+    const yd = yearDay();
+    const ok = def.breed === 'summer' ? yd >= 3 && yd < 4.9 : yd < 4.4;
+    if (!ok) return false;
+    if (sim.t - p.tS < 0.15 * DAY) return false;
+    return p.need < EAT[def.size - 1] * 1.5;
+  }
+
+  function updatePair(p, dt) {
+    const def = p.def, se = season(), d = tod(), eat = EAT[def.size - 1];
+    const night = d >= NIGHT;
+    const active = def.nocturnal ? (d >= 0.64 || d < 0.12) : (d >= 0.03 && d < NIGHT);
+    let rate = eat * 2 / DAY * (active ? 1.15 : 0.5);
+    if (se === 3) {
+      if (sim.wx && sim.wx.kind === 'cold') rate *= (p.roost ? 1.35 : 1.7);
+      if (p.flock) rate *= 0.67;
+    }
+    p.need += rate * dt;
+    if (def.invader) p.need = 0; // the town feeds them
+    const maxNeed = eat * 2 * 2.2;
+    if (p.need > maxNeed && sim.finalPhase) p.need = maxNeed; // nobody is lost during the last dawn
+    if (p.need > maxNeed) {
+      if (!def.invader && quiet('quit' + def.id)) note(`${def.name} gave up the territory: not enough ${FOODS[topDiet(p)]} in reach${se === 3 ? ' to last the winter' : ''}.`, 'bad', p.tile);
+      removePair(p, se === 3 ? 'winter' : 'hunger');
+      return;
+    }
+    const T0 = sim.t - p.tS;
+    switch (p.st) {
+      case 'arrive': if (T0 >= 3.5) { p.st = 'idle'; p.tS = sim.t - 0.15 * DAY; } break;
+      case 'idle':
+        if (canBreed(p)) {
+          if (!siteStillOK(p)) { relocate(p); return; }
+          p.st = 'build'; p.tS = sim.t;
+        }
+        break;
+      case 'build':
+        if (T0 >= T_BUILD * DAY) {
+          if (p.def.power === 'excavS' && p.dug !== year()) { p.dug = year(); if (cavS[p.tile] < 3) { cavS[p.tile]++; touch(); ev('cavity', { tile: p.tile, big: false, pair: p }); } }
+          if (p.def.power === 'excavL' && p.dug !== year()) {
+            p.dug = year();
+            let where = cavL[p.tile] < 2 ? p.tile : -1;
+            if (where < 0) for (const j of NB[p.tile]) if (isWood(terr[j]) && cavL[j] < 1) { where = j; break; }
+            if (where >= 0) { cavL[where]++; touch(); ev('cavity', { tile: where, big: true, pair: p }); }
+          }
+          p.eggs = def.clutch; if (!def.invader) sim.stats.eggs += def.clutch; p.st = 'incubate'; p.tS = sim.t; p.nextRisk = sim.t + 0.25 * DAY;
+          if (HOSTS.has(def.id) && !def.cowbirdProof) {
+            let lawns = 0; within(p.tile, 2, (j) => { if (terr[j] === T.LAWN) lawns++; });
+            if (lawns > 0 && R() < Math.min(0.7, 0.18 * lawns)) { p.cow = true; p.eggs = Math.max(1, p.eggs - 1); ev('cowbird', { pair: p, tile: p.tile }); }
+          }
+        }
+        break;
+      case 'incubate':
+        if (T0 >= T_INCUBATE * DAY) { p.chicks = p.eggs; p.eggs = 0; p.fed = 0; p.st = 'nestling'; p.tS = sim.t; ev('hatch', { pair: p, tile: p.tile }); }
+        break;
+      case 'nestling':
+        if (T0 >= T_NESTLING * DAY) fledge(p);
+        break;
+    }
+    if (p.gone) return;
+    if ((p.st === 'incubate' || p.st === 'nestling') && sim.t >= p.nextRisk) {
+      p.nextRisk = sim.t + 0.25 * DAY;
+      let risk = RISK[p.slot] ?? 0.002, by = 'predator';
+      if (p.slot === 'ground' || p.slot === 'bare') {
+        const mice = 0.015 * Math.min(4, food[p.tile * NF + PREY]);
+        if (R() < mice / (risk + mice)) by = 'mice';
+        risk += mice;
+      }
+      if (R() < risk && !guardOf(p.tile)) { failNest(p, by); return; }
+    }
+    // the two adults
+    for (let k = 0; k < 2; k++) {
+      const a = p.ad[k];
+      if (a.ph === 4) { if (sim.t >= a.t1) { a.ph = 0; a.wait = sim.t + R(); } continue; }
+      if (a.ph === 0) {
+        if (!active || sim.t < a.wait) continue;
+        if (k === 1 && (p.st === 'incubate' || p.st === 'build')) continue; // one sits
+        const pick = chooseTarget(p);
+        if (!pick) {
+          p.hungry++; p.limit = topDiet(p);
+          if (p.cache > 0 && p.need > 0.5) { p.cache--; p.need -= 1; }
+          a.wait = sim.t + 1.5 + R() * 2;
+          continue;
+        }
+        const dd = dist(p.tile, pick[0]);
+        a.ph = 1; a.from = p.tile; a.to = pick[0]; a.t0 = sim.t; a.t1 = sim.t + 0.5 + 0.7 * dd; a.food = pick[1];
+      } else if (a.ph === 1) {
+        if (sim.t < a.t1) continue;
+        const o = a.to * NF + a.food, load = LOAD[def.size - 1];
+        const amt = Math.min(load, food[o]);
+        a.amt = amt < 0.3 ? 0 : amt;
+        if (a.amt) {
+          food[o] -= a.amt;
+          if (a.food === NECTAR && def.power === 'pollinate' && pollY[a.to] !== year()) { pollY[a.to] = year(); ev('pollinate', { tile: a.to }); }
+          if (a.food === FRUIT && def.power === 'spread') p.fedAt = a.to;
+        }
+        a.ph = 2; a.t0 = sim.t; a.t1 = sim.t + 0.6;
+      } else if (a.ph === 2) {
+        if (sim.t < a.t1) continue;
+        a.ph = 3; a.t0 = sim.t; a.t1 = sim.t + 0.5 + 0.7 * dist(p.tile, a.to);
+      } else if (a.ph === 3) {
+        if (sim.t < a.t1) continue;
+        a.ph = 0; a.wait = sim.t + 0.3 + R() * 0.8;
+        const amt = a.amt; a.amt = 0;
+        if (!amt) continue;
+        p.limit = -1;
+        if (p.need >= amt * 0.5 || p.st !== 'nestling') {
+          if (p.need < 0.2 && def.power === 'cache' && se === 2 && a.food === SEED) p.cache = Math.min(14, p.cache + amt);
+          else p.need = Math.max(-eat, p.need - amt);
+        } else p.fed += amt;
+      }
+    }
+    void night;
+  }
+
+  // ---------- the dawn chorus ----------
+  function startChorus() {
+    const order = sim.pairs.filter((p) => !p.def.invader && !p.def.nocturnal).sort((a, b) => cx(b.tile) - cx(a.tile));
+    sim.chorus = { order, i: 0, sung: [], total: 0, counts: {}, species: 0, voices: 0, day: dayIdx(), dusk: false, night: false };
+  }
+  function songBase(def) {
+    const se = season();
+    const m = se === 3 ? (def.winterSong ?? 0.15) : se === 2 ? Math.max(SONG_SEASON[2], (def.winterSong ?? 0) * 0.6) : SONG_SEASON[se];
+    return def.song * m;
+  }
+  function sing(p, when) {
+    const def = p.def, ch = sim.chorus;
+    if (p.gone || p.st === 'arrive') return;
+    const k = ch.counts[def.id] || 0;
+    let v = songBase(def) / (1 + k);
+    let extra = 0, how = '';
+    if (when === 'dawn') {
+      if (def.power === 'duet') {
+        const seen = new Set();
+        for (const q of ch.sung) if (q.def !== def && dist(q.tile, p.tile) <= 2) seen.add(q.def.id);
+        extra = Math.min(3, seen.size); how = 'duet';
+      } else if (def.power === 'mimic') {
+        let m = 0;
+        for (const q of ch.sung) if (q.def !== def && dist(q.tile, p.tile) <= 2) m = Math.max(m, songBase(q.def));
+        extra = m; how = 'mimic';
+      } else if (def.power === 'carry') {
+        let n = 0; for (const j of NB[p.tile]) if (terr[j] === T.MEADOW) n++;
+        extra = Math.floor(n / 2); how = 'carry';
+      } else if (def.power === 'creek') {
+        let n = 0; for (const j of NB[p.tile]) if (terr[j] === T.WATER) n++;
+        extra = Math.floor(n / 2); how = 'creek';
+      }
+      if (season() === 3) extra *= 0.5;
+    }
+    v += extra;
+    if (v <= 0.01) return;
+    if (when === 'dawn') { ch.counts[def.id] = k + 1; ch.sung.push(p); ch.voices++; if (k === 0) ch.species++; }
+    ch.total += v; sim.song += v;
+    p.lastSong = sim.t; p.lastVal = v;
+    sim.stats.heard[def.id] = 1;
+    ev('sing', { pair: p, tile: p.tile, v, extra, how, when });
+  }
+  function chorusTick() {
+    const ch = sim.chorus;
+    if (!ch) return;
+    const d = tod();
+    if (ch.day !== dayIdx()) return;
+    if (d < SWEEP + 0.02) {
+      const x = dawnX();
+      while (ch.i < ch.order.length && cx(ch.order[ch.i].tile) >= x) sing(ch.order[ch.i++], 'dawn');
+      if (ch.i >= ch.order.length && d >= SWEEP && !ch.done) endChorus();
+    } else if (!ch.done) endChorus();
+    if (!ch.dusk && d >= DUSK + 0.02) {
+      ch.dusk = true;
+      for (const p of sim.pairs.slice()) if (p.def.power === 'dusk' || p.def.nocturnal) sing(p, 'dusk');
+    }
+    if (!ch.night && d >= 0.9) {
+      ch.night = true;
+      for (const p of sim.pairs.slice()) if (p.def.power === 'night') sing(p, 'night');
+    }
+  }
+  const dawnX = () => { const d = tod(); return d >= SWEEP ? -1e9 : WORLD_W + 30 - (WORLD_W + 60) * (d / SWEEP); };
+  sim.dawnX = dawnX;
+  function endChorus() {
+    const ch = sim.chorus; ch.done = true;
+    while (ch.i < ch.order.length) sing(ch.order[ch.i++], 'dawn');
+    // passage: migrants moving through stop where there is food to spare
+    const se = season();
+    let passage = 0;
+    if ((se === 0 || se === 2) && !sim.finalPhase) {
+      let surplus = 0;
+      for (let i = 0; i < N; i++) { const t = terr[i]; if (t === T.SCRUB || isWood(t) || t === T.MARSH) surplus += food[i * NF + INSECT] + food[i * NF + FRUIT]; }
+      passage = Math.min(5, Math.floor(surplus / 220));
+      if (passage > 0) { sim.song += passage; ev('passage', { v: passage }); }
+    }
+    sim.stats.maxChorus = Math.max(sim.stats.maxChorus, ch.total);
+    sim.stats.maxVoices = Math.max(sim.stats.maxVoices, ch.species);
+    sim.yearStats.maxChorus = Math.max(sim.yearStats.maxChorus, ch.total);
+    sim.yearStats.maxVoices = Math.max(sim.yearStats.maxVoices, ch.species);
+    sim.lastChorus = { total: ch.total, voices: ch.voices, species: ch.species, passage, day: ch.day };
+    ev('chorus', sim.lastChorus);
+    if (sim.finalPhase) finish();
+  }
+
+  // ---------- the sky: flocks passing ----------
+  function offerCost(def) { return def.cost + Math.min(8, 2 * sim.stats.bySp[def.id].pairs) - (sim.wx && sim.wx.kind === 'fallout' ? 1 : 0); }
+  function spawnOffer(force) {
+    if (sim.offers.length >= 5) return null;
+    const se = season(), yr = year();
+    let def = null;
+    if (sim.tutorialOffers.length && !force) {
+      const id = sim.tutorialOffers.shift();
+      if (validSites(SP[id]).length) def = SP[id];
+    }
+    if (!def) {
+      const cands = [], ws = [];
+      for (const s of NATIVES) {
+        if ((s.minYear || 0) > yr) continue;
+        if (sim.offers.some((o) => o.def === s)) continue;
+        if (!s.resident && !(se === 0 || (se === 1 && yearDay() < 3.6))) continue;
+        let w = s.rarity * (validSites(s).length ? 1.6 : 0.45);
+        if (se === 3) w *= s.resident ? 1 : 0;
+        if (s.breed === 'summer' && se === 1) w *= 1.6;
+        if (sim.stats.bySp[s.id].pairs === 0) w *= 1.3;
+        if (w > 0) { cands.push(s); ws.push(w); }
+      }
+      if (!cands.length) return null;
+      let tot = 0; for (const w of ws) tot += w;
+      let r = R() * tot;
+      for (let i = 0; i < cands.length; i++) { r -= ws[i]; if (r <= 0) { def = cands[i]; break; } }
+      def = def || cands[cands.length - 1];
+    }
+    const life = (sim.wx && sim.wx.kind === 'fallout' ? 34 : 24) + R() * 6;
+    const o = { id: sim.nextId++, def, t0: sim.t, t1: sim.t + life, y0: 0.12 + R() * 0.76, y1: 0.12 + R() * 0.76, dir: R() < 0.5 ? 1 : -1, n: 5 + ri(6) };
+    sim.offers.push(o);
+    sim.stats.bySp[def.id].seen++;
+    ev('offer', { offer: o });
+    return o;
+  }
+  function offersTick() {
+    for (let i = sim.offers.length - 1; i >= 0; i--) {
+      const o = sim.offers[i];
+      if (sim.t >= o.t1) { sim.offers.splice(i, 1); ev('offerGone', { offer: o, taken: false }); }
+    }
+    if (sim.t >= sim.nextOffer && !sim.finalPhase) {
+      spawnOffer();
+      const se = season();
+      const gap = [9, 16, 14, 22][se] * (sim.wx && sim.wx.kind === 'fallout' ? 0.35 : 1);
+      sim.nextOffer = sim.t + gap * (0.7 + R() * 0.6);
+    }
+  }
+  function call(offerId, tile = -1) {
+    const o = sim.offers.find((x) => x.id === offerId);
+    if (!o) return { ok: false, why: 'That flock has passed.' };
+    const cost = offerCost(o.def);
+    if (sim.song < cost) return { ok: false, why: `That takes ${cost} Song. You have ${Math.floor(sim.song)}.` };
+    if (tile < 0) tile = bestSite(o.def);
+    if (tile < 0 || !canNest(o.def, tile)) return { ok: false, why: `Nowhere to nest. ${o.def.needs}` };
+    sim.song -= cost;
+    const p = settle(o.def, tile, { from: 'call' });
+    p.offerId = o.id; p.oy = o;
+    sim.offers.splice(sim.offers.indexOf(o), 1);
+    sim.stats.called++;
+    ev('offerGone', { offer: o, taken: true, pair: p });
+    if (sim.stats.bySp[o.def.id].ever === 1) note(`${o.def.name} came down. ${o.def.powerName}: ${o.def.powerText}`, 'good', tile);
+    return { ok: true, pair: p };
+  }
+
+  // ---------- the year ----------
+  function departures() {
+    const gone = {};
+    for (const p of sim.pairs.slice()) {
+      if (p.def.resident || p.def.invader) continue;
+      sim.returning.push({ def: p.def, tile: p.tile, ok: p.fledgedYear > 0 });
+      gone[p.def.name] = (gone[p.def.name] || 0) + 1;
+      removePair(p, 'depart', true);
+    }
+    const list = Object.entries(gone).map(([n, c]) => `${c} ${n}`).join(', ');
+    if (list) note(`Gone south for the winter: ${list}. They will look for the same ground in spring.`, 'info');
+    sanctDirty = true;
+  }
+
+  function springReturn(immediate) {
+    const back = {}, lostHome = {};
+    const queue = [];
+    for (const r of sim.returning) {
+      const prob = r.def.fidelity ?? (r.ok ? 0.92 : 0.7);
+      if (R() < prob) queue.push({ def: r.def, tile: r.tile, kind: 'return' });
+    }
+    sim.returning.length = 0; sanctDirty = true;
+    for (const id in sim.floaters) {
+      const fl = sim.floaters[id], def = SP[id];
+      if (def.invader) continue;
+      let pairs = fl.n * (def.resident ? JUV_RESIDENT : JUV_MIGRANT);
+      if (def.power === 'follow' || def.power === 'rookery') pairs += fl.ok;
+      let n = Math.floor(pairs) + (R() < pairs % 1 ? 1 : 0);
+      n = Math.min(n, MAX_RECRUITS);
+      for (let k = 0; k < n; k++) queue.push({ def, tile: pickOne(fl.tiles), kind: 'recruit' });
+    }
+    sim.floaters = {};
+    for (const p of sim.pairs) { p.broods = 0; p.fledgedYear = 0; }
+    for (const a of queue) { a.t = immediate ? sim.t : sim.t + (a.kind === 'return' ? R() * 1.0 : 0.3 + R() * 1.3) * DAY; a.back = back; a.lost = lostHome; }
+    queue.sort((a, b) => a.t - b.t);
+    sim.arrivals = queue;
+    sim.arrivalSummary = { back, lostHome, at: sim.t + 1.7 * DAY, done: false };
+    if (immediate) { arrivalsTick(); summarizeArrivals(); }
+  }
+  function arrivalsTick() {
+    while (sim.arrivals.length && sim.arrivals[0].t <= sim.t) {
+      const a = sim.arrivals.shift();
+      let tile = canNest(a.def, a.tile) ? a.tile : bestSite(a.def, a.tile, 5);
+      if (tile >= 0) {
+        const p = settle(a.def, tile, { from: a.kind });
+        if (p) { a.back[a.def.name] = (a.back[a.def.name] || 0) + 1; if (sim.finalPhase) { p.st = 'idle'; for (const g of p.ad) g.ph = 0; } continue; }
+      }
+      a.lost[a.def.name] = (a.lost[a.def.name] || 0) + 1;
+      ev('noHome', { def: a.def, tile: a.tile });
+    }
+    const s = sim.arrivalSummary;
+    if (s && !s.done && sim.t >= s.at) summarizeArrivals();
+  }
+  function summarizeArrivals() {
+    const s = sim.arrivalSummary; if (!s || s.done) return; s.done = true;
+    const fmt = (o) => Object.entries(o).map(([n, c]) => `${c} ${n}`).join(', ');
+    if (Object.keys(s.back).length) note(`Back this spring, and young birds settling: ${fmt(s.back)}.`, 'good');
+    if (Object.keys(s.lostHome).length) note(`Found nowhere to nest and moved on: ${fmt(s.lostHome)}.`, 'warn');
+  }
+
+  function invaders() {
+    const yr = year();
+    for (const p of sim.pairs.slice()) {
+      if (!p.def.invader || reqOK(p.def.req, p.tile)) continue;
+      note(p.sp === 'eust' ? 'The starlings left. There is not enough lawn in reach to feed them.' : 'The house sparrows left with the roofs.', 'good', p.tile);
+      removePair(p, 'habitat', true);
+    }
+    let quota = 1 + yr + (sim.pairs.filter((p) => p.sp === 'eust').length >> 1);
+    const est = SP.eust, hosp = SP.hosp;
+    const spots = validSites(est).slice().sort(() => R() - 0.5);
+    for (const i of spots) { if (quota <= 0) break; if (R() < 0.4) { const p = settle(est, i, { from: 'invade' }); if (p) { quota--; note('Starlings took a woodpecker hole near the lawns.', 'warn', i); } } }
+    quota = 1 + yr + (sim.pairs.filter((p) => p.sp === 'hosp').length >> 1);
+    const boxes = validSites(hosp).slice().sort(() => R() - 0.5);
+    for (const i of boxes) { if (quota <= 0) break; if (R() < 0.35) { const p = settle(hosp, i, { from: 'invade' }); if (p) { quota--; note('House sparrows moved into a nest box near the roofs.', 'warn', i); } } }
+  }
+
+  function seasonPowers(se) {
+    if (se === 0) {
+      // forgotten acorns
+      for (const p of sim.pairs) {
+        if (p.def.power !== 'cache' || p.cache < 2) { p.cache = 0; continue; }
+        p.cache = 0;
+        const opts = [];
+        within(p.tile, 2, (j) => { if (!work[j] && !stake[j] && (terr[j] === T.BARE || terr[j] === T.MEADOW || terr[j] === T.SCRUB) && pairsAt[j].length === 0) opts.push(j); });
+        if (!opts.length) continue;
+        const j = pickOne(opts);
+        setTerr(j, NEXT_STAGE[terr[j]] === T.MEADOW ? T.SCRUB : NEXT_STAGE[terr[j]]);
+        ev('sprout', { tile: j, pair: p });
+        note(`Acorns a jay forgot came up${terr[j] === T.WOOD ? ' as young woods' : ' as thicket'}.`, 'good', j);
+      }
+    }
+    if (se === 3) {
+      // berry sowers plant at the turn of autumn into winter
+      for (const p of sim.pairs) {
+        if (p.def.power !== 'spread' || p.fedAt == null) continue;
+        const opts = [];
+        within(p.fedAt, 2, (j) => { if (!work[j] && (terr[j] === T.BARE || terr[j] === T.MEADOW) && pairsAt[j].length === 0) opts.push(j); });
+        p.fedAt = null;
+        if (!opts.length || R() > 0.75) continue;
+        const j = pickOne(opts);
+        setTerr(j, T.SCRUB);
+        ev('sprout', { tile: j, pair: p });
+        note('Waxwings sowed a thicket where they fed.', 'good', j);
+      }
+    }
+    // winter company
+    for (const p of sim.pairs) {
+      p.flock = se === 3 && p.def.size <= 2 && p.def.resident && !!hasNearby(p.tile, 2, (q) => q.def.power === 'flock');
+      p.roost = se === 3 && p.def.size <= 2 && !!RING[p.tile].slice(0, 2).some((ring) => ring.some((j) => boxS[j] > 0));
+    }
+  }
+
+  function scheduleWeather(se) {
+    const yr = year();
+    sim.wx = null; sim.wxNext = null;
+    let kind = null, dur = 1;
+    if (se === 0 && R() < (yr === 0 ? 0.35 : 0.55)) { kind = 'fallout'; dur = 0.6; }
+    if (se === 1 && yr >= 1 && R() < 0.45) { kind = 'drought'; dur = 1.5; }
+    if (se === 2 && R() < 0.35) { kind = 'mast'; dur = 2; }
+    if (se === 3 && R() < (yr === 0 ? 0.6 : 0.9)) { kind = 'cold'; dur = yr >= 2 ? 1.3 : 1; }
+    if (!kind) return;
+    const t0 = sim.t + (0.9 + R() * 0.7) * DAY;
+    sim.wxNext = { kind, t0, t1: t0 + dur * DAY, told: false };
+  }
+  const WX_TEXT = {
+    fallout: ['A storm front is coming up the coast.', 'Fallout. The storm has grounded the migrants: the sky is full, and every flock costs 1 less.'],
+    drought: ['Dry weather is setting in.', 'Drought. Water and marsh give less than half, and fire will run.'],
+    mast: ['The oaks are heavy this year.', 'A mast year. The woods drop more than twice the acorns.'],
+    cold: ['A hard freeze is a day off.', 'Cold snap. Every bird needs far more food until it lifts.'],
+  };
+  function weatherTick() {
+    const n = sim.wxNext;
+    if (n) {
+      if (!n.told && sim.t >= n.t0 - 0.8 * DAY) { n.told = true; note(WX_TEXT[n.kind][0], 'warn'); ev('forecast', { kind: n.kind }); }
+      if (sim.t >= n.t0) {
+        sim.wx = n; sim.wxNext = null; note(WX_TEXT[n.kind][1], n.kind === 'mast' || n.kind === 'fallout' ? 'good' : 'warn'); ev('weather', { kind: n.kind, on: true });
+        if (n.kind === 'fallout') for (let k = 0; k < 4; k++) spawnOffer(true);
+      }
+    }
+    if (sim.wx && sim.t >= sim.wx.t1) { ev('weather', { kind: sim.wx.kind, on: false }); sim.wx = null; }
+  }
+
+  // ---------- the stakes ----------
+  function placeStakes(n) {
+    const cands = [], ws = [];
+    for (let i = 0; i < N; i++) {
+      const t = terr[i];
+      if (isSprawl(t) || t === T.WATER || ease[i] || stake[i] || cool[i] > sim.t || sim.isSanct(i)) continue;
+      if (!NB[i].some((j) => isSprawl(terr[j]))) continue;
+      let w = [0, 0.2, 1, 0.9, 0.6, 0.35, 0.1][t];
+      if (pairsAt[i].some((p) => !p.def.invader)) w *= 0.3;
+      cands.push(i); ws.push(w);
+    }
+    let placed = 0;
+    for (let k = 0; k < n && cands.length; k++) {
+      let tot = 0; for (const w of ws) tot += w;
+      let r = R() * tot, idx = 0;
+      for (let i = 0; i < cands.length; i++) { r -= ws[i]; if (r <= 0) { idx = i; break; } }
+      const i = cands[idx];
+      cands.splice(idx, 1); ws.splice(idx, 1);
+      stake[i] = sim.t + 2 * DAY; stake0[i] = sim.t;
+      ev('stake', { tile: i }); placed++;
+    }
+    if (placed) note(`${placed === 1 ? 'A survey stake has' : placed + ' survey stakes have'} gone in at the edge of the lawns. A pair nesting on a staked hex will hold it. Two days.`, 'warn');
+    else if (sim.t > 1) note('The surveyors found no ground they could stake.', 'good');
+  }
+  function stakesTick() {
+    for (let i = 0; i < N; i++) {
+      if (!stake[i] || sim.t < stake[i]) continue;
+      stake[i] = 0;
+      const holder = pairsAt[i].find((p) => !p.def.invader);
+      if (holder) {
+        cool[i] = sim.t + 12 * DAY; sim.stats.held++; sim.yearStats.held++; sim.song += 3; sim.score += 3;
+        ev('held', { tile: i, pair: holder });
+        note(`Held. ${holder.def.name} was nesting on the staked ground, and the survey was dropped.`, 'good', i);
+      } else {
+        for (const p of pairsAt[i].slice()) removePair(p, 'habitat');
+        if (work[i]) work[i] = null;
+        const was = terr[i];
+        setTerr(i, T.LAWN);
+        ev('developed', { tile: i, was });
+        note(`Lost. ${TERRAIN[was].name} at the edge was graded and seeded to lawn.`, 'bad', i);
+      }
+    }
+  }
+  function buildOut() {
+    let n = 0;
+    for (let i = 0; i < N; i++) {
+      if (terr[i] !== T.LAWN || lawnAge[i] < 12 || work[i]) continue;
+      let pv = 0; for (const j of NB[i]) if (terr[j] === T.PAVE) pv++;
+      if (pv >= 2 && R() < 0.1 + 0.03 * year()) {
+        for (const p of pairsAt[i].slice()) removePair(p, 'habitat');
+        setTerr(i, T.PAVE); n++; ev('buildout', { tile: i });
+      }
+    }
+    if (n) note(`${n === 1 ? 'A lawn was' : n + ' lawns were'} built on.`, 'info');
+    placeCats();
+  }
+  function placeCats() {
+    const homes = [];
+    let pave = 0;
+    for (let i = 0; i < N; i++) {
+      if (terr[i] !== T.PAVE) continue;
+      pave++;
+      let edge = false; within(i, 2, (j) => { if (!isSprawl(terr[j]) && terr[j] !== T.WATER) edge = true; });
+      if (edge) homes.push(i);
+    }
+    const want = homes.length ? Math.max(1, Math.min(7, Math.floor(pave / 9))) : 0;
+    sim.cats = sim.cats.filter((c) => terr[c.home] === T.PAVE);
+    while (sim.cats.length > want) sim.cats.pop();
+    while (sim.cats.length < want) {
+      const h = pickOne(homes);
+      sim.cats.push({ id: sim.nextId++, home: h, tile: h, ph: 0, t0: sim.t, t1: sim.t, next: sim.t + R() * DAY, to: h });
+    }
+  }
+  function catsTick() {
+    const d = tod();
+    for (const c of sim.cats) {
+      if (c.ph === 0) {
+        if (sim.t < c.next || !(d > 0.5 || d < 0.12)) continue;
+        const opts = [], ws = [];
+        within(c.home, 3, (j) => {
+          if (terr[j] === T.WATER || terr[j] === T.PAVE || inAlarm(j)) return;
+          const prey = pairsAt[j].some((p) => LOW_NESTS.has(p.slot) && (p.eggs || p.chicks));
+          opts.push(j); ws.push(prey ? 5 : 1);
+        });
+        if (!opts.length) { c.next = sim.t + DAY * 0.5; continue; }
+        let tot = 0; for (const w of ws) tot += w;
+        let r = R() * tot, k = 0;
+        for (let i = 0; i < opts.length; i++) { r -= ws[i]; if (r <= 0) { k = i; break; } }
+        c.to = opts[k]; c.ph = 1; c.t0 = sim.t; c.t1 = sim.t + 1.6 * dist(c.home, c.to) + 0.5;
+        c.from = c.home;
+      } else if (c.ph === 1) {
+        if (inAlarm(c.to)) { sendHome(c, 1.5); continue; }
+        if (sim.t < c.t1) continue;
+        c.tile = c.to;
+        const mobber = hasNearby(c.to, 1, (p) => p.def.power === 'sentry' || p.def.power === 'lure' || p.def.power === 'mimic')
+          || (R() < 0.5 ? hasNearby(c.to, 2, (p) => p.def.power === 'cache') : null);
+        if (mobber) {
+          ev('mob', { tile: c.to, pair: mobber, cat: c });
+          if (!sim.toldMob) { sim.toldMob = true; note(`${mobber.def.name} drove a cat off.`, 'good', c.to); }
+          sendHome(c, 1.2);
+          continue;
+        }
+        for (const p of pairsAt[c.to].slice()) {
+          if (!LOW_NESTS.has(p.slot) || !(p.eggs || p.chicks)) continue;
+          if (R() < 0.55 * (terr[c.to] === T.SCRUB ? 0.5 : 1)) failNest(p, 'cat');
+        }
+        c.ph = 2; c.t0 = sim.t; c.t1 = sim.t + 2.5;
+      } else if (c.ph === 2) {
+        if (sim.t >= c.t1 || inAlarm(c.tile)) sendHome(c, 0.5 + R() * 0.6);
+      } else if (c.ph === 3) {
+        if (sim.t >= c.t1) { c.ph = 0; c.tile = c.home; }
+      }
+    }
+  }
+  function sendHome(c, days) {
+    c.from = c.ph === 1 ? c.to : c.tile; c.fromFrac = c.ph === 1 ? Math.min(1, (sim.t - c.t0) / Math.max(0.01, c.t1 - c.t0)) : 1;
+    c.ph = 3; c.t0 = sim.t; c.t1 = sim.t + 1.2 * dist(c.home, c.from) + 0.4; c.next = c.t1 + days * DAY;
+  }
+
+  // ---------- land works ----------
+  function toolCheck(id, i) {
+    const tool = TOOL[id];
+    if (!tool || i < 0) return { ok: false, why: '' };
+    const t = terr[i];
+    let cost = tool.cost;
+    const natives = pairsAt[i].filter((p) => !p.def.invader);
+    const fail = (why) => ({ ok: false, why, cost });
+    if (work[i]) return fail('Work is already under way here.');
+    if (fire[i] > sim.t) return fail('It is burning.');
+    switch (id) {
+      case 'sow': if (t !== T.BARE) return fail('Sow on bare ground.'); break;
+      case 'thicket': if (t !== T.BARE && t !== T.MEADOW) return fail('Plant thicket on bare ground or meadow.'); break;
+      case 'grove': if (t !== T.BARE && t !== T.MEADOW && t !== T.SCRUB) return fail('Plant woods on bare ground, meadow or thicket.'); break;
+      case 'flood':
+        if (t === T.MARSH) { if (!NB[i].some((j) => isWet(terr[j]))) return fail('It has to touch water or marsh.'); break; }
+        if (t !== T.BARE && t !== T.MEADOW && t !== T.SCRUB) return fail('Flood bare ground, meadow or thicket, or deepen a marsh.');
+        if (!NB[i].some((j) => isWet(terr[j]))) return fail('It has to touch water or marsh.');
+        break;
+      case 'burn': if (t !== T.MEADOW && t !== T.SCRUB) return fail('Only meadow and thicket burn.'); break;
+      case 'boxS': if (isSprawl(t) || t === T.WATER) return fail('Put a box on wild, dry ground or in marsh.'); if (boxS[i] >= 2) return fail('Two boxes is the most a hex will hold.'); break;
+      case 'boxL': if (isSprawl(t) || t === T.WATER) return fail('Put a box on wild, dry ground or in marsh.'); if (boxL[i] >= 1) return fail('One big box to a hex.'); break;
+      case 'platform': if (isSprawl(t)) return fail('Not on lawn or built ground.'); if (plat[i]) return fail('There is one here.'); if (isWood(t)) return fail('Platforms stand in the open or over water.'); break;
+      case 'rewild':
+        if (!isSprawl(t)) return fail('Only lawn and built ground can be taken up.');
+        if (!NB[i].some((j) => !isSprawl(terr[j]))) return fail('It has to touch wild land. Work in from the edge.');
+        cost = (t === T.PAVE ? tool.cost2 : tool.cost) + Math.floor(sim.stats.rewilded / 3);
+        break;
+      case 'easement': if (isSprawl(t)) return fail('Easements go on wild land.'); if (ease[i]) return fail('Already under easement.'); cost = tool.cost + sim.easements; break;
+      case 'alarm': break;
+    }
+    if (natives.length && ['sow', 'thicket', 'grove', 'flood', 'burn'].includes(id)) return fail(`${natives[0].def.name} is nesting here.`);
+    if (sim.song < cost) return { ok: false, why: `Takes ${cost} Song.`, cost, poor: true };
+    return { ok: true, cost };
+  }
+  function act(id, i) {
+    const c = toolCheck(id, i);
+    if (!c.ok) return c;
+    sim.song -= c.cost;
+    const tool = TOOL[id], t = terr[i];
+    const start = (to) => { work[i] = { kind: id, to, t0: sim.t, t1: sim.t + tool.days * DAY }; touch(); };
+    switch (id) {
+      case 'sow': start(T.MEADOW); break;
+      case 'thicket': start(T.SCRUB); break;
+      case 'grove': start(T.WOOD); break;
+      case 'flood': start(t === T.MARSH ? T.WATER : T.MARSH); break;
+      case 'burn': ignite(i, 0); break;
+      case 'boxS': boxS[i]++; touch(); break;
+      case 'boxL': boxL[i]++; touch(); break;
+      case 'platform': plat[i] = 1; touch(); break;
+      case 'rewild': start(T.BARE); break;
+      case 'easement': ease[i] = 1; sim.easements++; if (stake[i]) { stake[i] = 0; ev('stakePulled', { tile: i }); } touch(); break;
+      case 'alarm': sim.alarms.push({ tile: i, until: sim.t + DAY }); break;
+    }
+    ev('act', { tool: id, tile: i, cost: c.cost });
+    return c;
+  }
+  const burning = [];
+  function ignite(i, gen) {
+    fire[i] = sim.t + 3.2; burning.push({ i, gen, spread: false });
+    for (const p of pairsAt[i].slice()) {
+      if (p.eggs || p.chicks) failNest(p, 'fire');
+    }
+    ev('burn', { tile: i });
+    touch();
+  }
+  function worksTick() {
+    for (let i = 0; i < N; i++) {
+      const w = work[i];
+      if (!w || sim.t < w.t1) continue;
+      work[i] = null;
+      const was = terr[i];
+      if (isSprawl(was)) sim.stats.rewilded++;
+      setTerr(i, w.to);
+      ev('workDone', { tile: i, kind: w.kind, to: w.to });
+      for (const p of pairsAt[i].slice()) if (!siteStillOK(p)) relocate(p);
+    }
+    for (let k = burning.length - 1; k >= 0; k--) {
+      const b = burning[k];
+      if (!b.spread && sim.t >= fire[b.i] - 1.6) {
+        b.spread = true;
+        const se = season();
+        let pr = [0.04, 0.34, 0.24, 0.02][se] * Math.pow(0.6, b.gen);
+        if (sim.wx && sim.wx.kind === 'drought') pr += 0.3;
+        if (b.gen < 4) for (const j of NB[b.i]) {
+          if ((terr[j] === T.MEADOW || terr[j] === T.SCRUB) && fire[j] <= sim.t && !work[j] && sim.t - burnT[j] > 2 * DAY && R() < pr) ignite(j, b.gen + 1);
+          else if (isWood(terr[j]) && cavS[j] < 3 && R() < 0.12) { cavS[j]++; ev('cavity', { tile: j, big: false, snag: true }); }
+        }
+      }
+      if (sim.t >= fire[b.i]) {
+        burning.splice(k, 1);
+        fire[b.i] = 0; burnT[b.i] = sim.t;
+        const was = terr[b.i];
+        if (was === T.SCRUB || was === T.MEADOW) setTerr(b.i, T.MEADOW);
+        food[b.i * NF + SEED] *= 0.3; food[b.i * NF + FRUIT] = 0; food[b.i * NF + INSECT] *= 0.3;
+        for (const p of pairsAt[b.i].slice()) if (!siteStillOK(p)) relocate(p);
+        ev('burned', { tile: b.i });
+      }
+    }
+    if (sim.alarms.length) sim.alarms = sim.alarms.filter((a) => a.until > sim.t);
+  }
+
+  // ---------- goals and score ----------
+  function chooseGoals() {
+    const pool = GOAL_POOL.slice();
+    for (let i = pool.length - 1; i > 0; i--) { const j = ri(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    // the first year's goal should be one a new player can read from the first dawn
+    const easy = pool.findIndex((g) => g.id === 'voices' || g.id === 'fledge' || g.id === 'wet');
+    if (easy > 0) [pool[0], pool[easy]] = [pool[easy], pool[0]];
+    sim.goals = pool.slice(0, YEARS).map((g, y) => ({ id: g.id, year: y, need: g.need[y], text: g.text(g.need[y]), pts: 10 + y * 5, done: null }));
+  }
+  function goalProgress(g) {
+    const ys = sim.yearStats;
+    switch (g.id) {
+      case 'voices': return ys.maxVoices;
+      case 'fledge': return ys.fledged;
+      case 'hold': return ys.held;
+      case 'wet': { let n = 0; for (const p of sim.pairs) if (!p.def.invader && (isWet(terr[p.tile]) || NB[p.tile].some((j) => isWet(terr[j])))) n++; return Math.max(n, ys.maxWet || 0); }
+      case 'cavity': { let n = 0; for (const p of sim.pairs) if (!p.def.invader && (p.slot === 'cavS' || p.slot === 'cavL' || p.slot === 'excav')) n++; return Math.max(n, ys.maxCav || 0); }
+      case 'chorus': return Math.floor(ys.maxChorus);
+      case 'rewild': return sim.stats.rewilded;
+      case 'winter': { if (season() !== 3) return ys.wintered || 0; let n = 0; for (const p of sim.pairs) if (!p.def.invader && p.def.resident) n++; return n; }
+    }
+    return 0;
+  }
+  sim.goalProgress = goalProgress;
+  function trackPeaks() {
+    const ys = sim.yearStats; let wet = 0, cav = 0;
+    for (const p of sim.pairs) {
+      if (p.def.invader) continue;
+      if (isWet(terr[p.tile]) || NB[p.tile].some((j) => isWet(terr[j]))) wet++;
+      if (p.slot === 'cavS' || p.slot === 'cavL' || p.slot === 'excav') cav++;
+    }
+    ys.maxWet = Math.max(ys.maxWet || 0, wet); ys.maxCav = Math.max(ys.maxCav || 0, cav);
+  }
+  function closeYear(y) {
+    const g = sim.goals[y];
+    if (!g) return;
+    let wintered = 0; for (const p of sim.pairs) if (!p.def.invader && p.def.resident) wintered++;
+    sim.yearStats.wintered = wintered;
+    const got = goalProgress(g);
+    g.got = got; g.done = got >= g.need;
+    if (g.done) { sim.score += g.pts; sim.goalPts += g.pts; sim.song += 6; }
+    ev('yearEnd', { year: y, goal: g, stats: Object.assign({}, sim.yearStats), wintered, wild: wildCount() });
+    note(g.done ? `Year ${y + 1} goal met: ${g.text}. +${g.pts}.` : `Year ${y + 1} goal missed: ${g.text} (${got} of ${g.need}).`, g.done ? 'good' : 'info');
+  }
+  const wildCount = () => { let n = 0; for (let i = 0; i < N; i++) if (!isSprawl(terr[i])) n++; return n; };
+  sim.wildCount = wildCount;
+  const newYearStats = () => ({ fledged: 0, held: 0, maxChorus: 0, maxVoices: 0, maxWet: 0, maxCav: 0, wintered: 0 });
+
+  function finish() {
+    const ch = sim.lastChorus;
+    const present = new Set(), rare = new Set();
+    for (const p of sim.pairs) if (!p.def.invader) { present.add(p.sp); if (p.def.rare) rare.add(p.sp); }
+    const parts = {
+      fledged: sim.fledgePts,
+      goals: sim.goalPts,
+      held: sim.stats.held * 3,
+      voices: ch.voices * 2,
+      species: present.size * 6,
+      rare: rare.size * 10,
+    };
+    const total = Object.values(parts).reduce((a, b) => a + b, 0);
+    let rank = RANKS[0][1];
+    for (const [min, name] of RANKS) if (total >= min) rank = name;
+    sim.final = { parts, total, rank, voices: ch.voices, species: present.size, chorus: ch.total, wild: wildCount(), fledged: sim.stats.fledged, pairs: sim.pairs.filter((p) => !p.def.invader).length, lost: sim.stats.lost, seed };
+    sim.score = total;
+    sim.over = true;
+    ev('over', sim.final);
+  }
+
+  // ---------- the clock ----------
+  let lastDay = -1, lastSeason = -1, lastYear = -1, secAcc = 0, departed = -1;
+  function onDay(d) {
+    const se = season(), yr = year();
+    if (d === YEARS * DAYS_PER_YEAR) {
+      closeYear(YEARS - 1);
+      sim.finalPhase = true;
+      sim.yearStats = newYearStats();
+      sim.offers.length = 0; sim.wx = null; sim.wxNext = null;
+      for (let i = 0; i < N; i++) stake[i] = 0;
+      note('The fifth spring. Listen to who comes back.', 'good');
+      ev('season', { season: 0, year: YEARS, final: true });
+      springReturn(true);
+      startChorus();
+      return;
+    }
+    if (yr !== lastYear) {
+      if (lastYear >= 0) closeYear(lastYear);
+      lastYear = yr;
+      sim.yearStats = newYearStats();
+      if (yr > 0) springReturn(false);
+      ev('year', { year: yr, goal: sim.goals[yr] });
+    }
+    if (se !== lastSeason) {
+      lastSeason = se;
+      ev('season', { season: se, year: yr });
+      seasonPowers(se);
+      scheduleWeather(se);
+      if (!(yr === 0 && se === 0)) { buildOut(); placeStakes(STAKES_PER_SEASON[yr] + (se === 3 ? 1 : 0)); }
+      else placeCats();
+      if ((se === 0 || se === 1) && !(yr === 0 && se === 0)) invaders();
+      touch();
+    }
+    startChorus();
+    trackPeaks();
+  }
+
+  function tick(dt) {
+    sim.t += dt;
+    const d = dayIdx();
+    if (d !== lastDay) { lastDay = d; onDay(d); if (sim.over) return; }
+    secAcc += dt;
+    if (secAcc >= 1) { produce(secAcc); secAcc = 0; worksTick(); stakesTick(); weatherTick(); offersTick(); catsTick(); arrivalsTick(); if (sanctDirty) refreshSanct(); }
+    chorusTick();
+    if (sim.over) return;
+    if (season() === 2 && d % DAYS_PER_YEAR === 8 && tod() >= 0.74 && departed !== d) { departed = d; departures(); }
+    const ps = sim.pairs;
+    for (let i = ps.length - 1; i >= 0; i--) if (i < ps.length) updatePair(ps[i], dt);
+  }
+
+  sim.step = (dt) => {
+    if (sim.over) return;
+    sim.acc += dt;
+    let n = 0;
+    while (sim.acc >= STEP && n++ < 400) { sim.acc -= STEP; tick(STEP); if (sim.over) break; }
+  };
+
+  Object.assign(sim, { canNest, validSites, bestSite, siteScore, call, act, toolCheck, offerCost, reqOK, songBase, guardOf, capOf, prodMult });
+  sim.limits = (p) => (p.limit >= 0 ? FOODS[p.limit] : null);
+
+  // ---------- begin ----------
+  genLand();
+  chooseGoals();
+  sim.yearStats = newYearStats();
+  {
+    const scrub = []; for (let i = 0; i < N; i++) if (terr[i] === T.SCRUB) scrub.push(i);
+    scrub.sort((a, b) => cx(b) - cx(a));
+    const east = scrub.slice(0, Math.max(3, scrub.length >> 1));
+    const a = east.length ? east[ri(east.length)] : bestSite(SP.noca);
+    const p1 = a >= 0 ? settle(SP.noca, a, { from: 'start' }) : null;
+    let b = -1, bd = 99;
+    for (const i of validSites(SP.cawr)) { if (p1 && (i === p1.tile || cx(i) >= cx(p1.tile))) continue; const dd = p1 ? dist(i, p1.tile) : 0; if (dd < bd) { bd = dd; b = i; } }
+    if (b < 0) b = bestSite(SP.cawr);
+    if (b >= 0) settle(SP.cawr, b, { from: 'start' });
+    for (const p of sim.pairs) { p.st = 'idle'; for (const g of p.ad) g.ph = 0; }
+  }
+  sim.events.length = 0;
+  return sim;
+}
+
+export { STEP, SWEEP, DUSK, NIGHT, T_BUILD, T_INCUBATE, T_NESTLING };

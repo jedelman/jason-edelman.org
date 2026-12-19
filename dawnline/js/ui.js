@@ -1,0 +1,636 @@
+// Dawnline: everything around the map. Top bar and sonogram ribbon, the sky tray,
+// land works, the inspector, field notes, the guide, and the cards between years.
+
+import { NB } from './hex.js';
+import { T, TERRAIN, isSprawl, NF, FOODS, FOOD_COLOR, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS, SUCCESSION, NEXT_STAGE, EAT, SPECIES, NATIVES, NEST_WORD, TOOLS, TOOL, RANKS } from './data.js';
+import { SWEEP, DUSK, NIGHT } from './sim.js';
+import { portraitEl } from './birdart.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fmt = (v) => (v >= 10 ? Math.round(v).toString() : (Math.round(v * 10) / 10).toString());
+const hex2rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+
+const ICON = {
+  sow: '<path d="M5 20c0-5 1-8 3-11M12 20c0-6 0-10 0-14M19 20c0-5-1-8-3-11"/><circle cx="8" cy="7" r="1"/><circle cx="12" cy="4" r="1"/><circle cx="16" cy="7" r="1"/>',
+  thicket: '<circle cx="8" cy="14" r="4.5"/><circle cx="15.5" cy="13" r="5.5"/><path d="M3 20h18"/><circle cx="14" cy="12" r=".6"/><circle cx="17" cy="15" r=".6"/><circle cx="7" cy="15" r=".6"/>',
+  grove: '<path d="M12 21v-7"/><path d="M12 3c-4 0-6.5 3-6.5 6s2.500 5.500 6.500 5.500 6.500-2.500 6.500-5.500-2.500-6-6.500-6z"/><path d="M12 14l3-3M12 11l-2.500-2.500"/>',
+  flood: '<path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 13c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  burn: '<path d="M12 21c-4 0-6.500-2.800-6.500-6.200 0-3 2-4.800 3.200-7 .6 1.600 1.400 2.300 2.300 2.700C10.600 7.500 11.500 5 13.500 3c.3 3.500 5 5.800 5 11.500 0 3.700-2.500 6.500-6.500 6.500z"/><path d="M12 21c-1.600 0-2.700-1.200-2.700-2.800 0-1.600 1.300-2.500 2.700-4.400 1.400 1.900 2.700 2.800 2.700 4.400S13.600 21 12 21z"/>',
+  boxS: '<path d="M12 21v-6"/><rect x="8" y="6" width="8" height="9" rx=".5"/><path d="M6.500 6.500L12 3l5.500 3.500"/><circle cx="12" cy="10" r="1.400"/>',
+  boxL: '<path d="M12 22v-4"/><rect x="6" y="6" width="12" height="12" rx=".5"/><path d="M4.500 6.500L12 2.500l7.500 4"/><ellipse cx="12" cy="11.500" rx="2.200" ry="2.800"/>',
+  platform: '<path d="M12 22V9"/><path d="M5 9h14"/><path d="M6 9c1-3 3-4 6-4s5 1 6 4"/><path d="M8 7l-2-3M16 7l2-3M12 5V2.500"/>',
+  rewild: '<path d="M3 20h18"/><path d="M4 17h5M15 17h5" stroke-dasharray="1.500 2"/><path d="M12 20v-8"/><path d="M12 14c-3.500 0-5-2-5-4.500 3 0 5 1.500 5 4.500zM12 11.500c0-3 1.500-5 4.500-5.500 0 3-1.500 5.500-4.500 5.500z"/>',
+  easement: '<path d="M12 3l7.800 4.500v9L12 21l-7.800-4.500v-9z" stroke-dasharray="2.500 2.500"/><path d="M12 8v8M8.500 10.500L12 8l3.500 2.500"/>',
+  alarm: '<path d="M9 9v6l-4-2v-2z"/><path d="M12.500 9.500c1 1.400 1 3.600 0 5M15.500 7c2.200 2.800 2.200 7.200 0 10M18.500 4.800c3.200 4.200 3.200 10.200 0 14.400"/>',
+};
+const HOTKEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
+const SOUND_ON = '<svg viewBox="0 0 16 16"><path d="M2.500 6v4h2.500l3.500 3V3L5 6z"/><path d="M11 5.500c1.200 1.400 1.200 3.600 0 5M13 3.500c2.200 2.600 2.200 6.400 0 9"/></svg>';
+const SOUND_OFF = '<svg viewBox="0 0 16 16"><path d="M2.500 6v4h2.500l3.500 3V3L5 6z"/><path d="M11 6l3.500 4M14.500 6L11 10"/></svg>';
+
+const TIPS = {
+  offer: (o) => `A flock of ${plural(o.def.name)} is passing over. Pick it from the list, then choose one of the lit hexes. It is gone when its bar runs out.`,
+  settle: () => 'They will build, lay, and feed their young from the land in reach. Select a nest to see how the pair is doing.',
+  chorus: (c) => `The dawn chorus: ${fmt(c.total)} Song from ${c.voices} ${c.voices === 1 ? 'voice' : 'voices'}. A second pair of one species sings half what the first does, a third a third. A new kind of bird is worth more than another of the same.`,
+  stake: () => 'The town has staked a hex. When the ring around the flag runs out it becomes lawn, unless a native pair is nesting on it. Then it holds for good.',
+  held: () => 'Held. A staked hex with a nest on it stays wild, and it counts at the end.',
+  developed: () => 'That hex is lawn now. Lawn brings cowbirds and starlings closer, and in time it is built on. Lawn that touches wild land can be taken up again.',
+  cat: () => 'Cats come out from built ground toward dusk and take low nests. An alarm call sends them home. Blackbirds, killdeer and mockingbirds drive them off their neighbours too.',
+  winter: () => 'Winter. The migrants are gone. Residents stay and have to eat every day: seed, fruit left on the thicket, whatever they cached.',
+  succeed: () => 'Left alone, the land grows up: bare ground to meadow, meadow to thicket, thicket to woods. Fire sets it back.',
+  cavity: () => 'A woodpecker has dug a hole. Next year it digs a new one, and the old one is open to birds that cannot dig their own.',
+  depart: () => 'The migrants have left for the winter. Pairs that raised young here are the likeliest to come back in spring.',
+  nosite: (d) => `Nowhere for a ${d.name} to nest yet. ${d.needs}`,
+};
+function plural(name) { return /s$|x$|ch$/.test(name) ? name + 'es' : /y$/.test(name) && !/[aeiou]y$/.test(name) ? name : name + 's'; }
+
+export function createUI(G) {
+  const S = G.state;
+  const seenTips = new Set();
+  const learned = [];
+  let offersKey = '', inspectKey = '', lastInspect = 0, lastSong = -1, lastScore = -1, lastClock = '', lastGoal = '', toolsKey = '';
+  let bannerT = 0, guideSel = null, guideTab = 'birds';
+
+  // ---------- top bar ----------
+  const yearbar = $('yearbar');
+  for (let i = 0; i < DAYS_PER_YEAR; i++) yearbar.appendChild(el('i'));
+  const speedBtns = { 0: $('sp0'), 1: $('sp1'), 2: $('sp2'), 4: $('sp4') };
+  for (const k in speedBtns) speedBtns[k].addEventListener('click', () => { G.do.setSpeed(+k); });
+  $('mute').addEventListener('click', () => G.do.toggleMute());
+  $('guideBtn').addEventListener('click', () => openGuide());
+  function syncSpeed() {
+    for (const k in speedBtns) speedBtns[k].classList.toggle('on', (G.paused ? 0 : G.speed) === +k);
+    $('mute').innerHTML = G.audio.muted ? SOUND_OFF : SOUND_ON;
+    $('mute').setAttribute('aria-pressed', G.audio.muted ? 'true' : 'false');
+  }
+
+  // ---------- the sonogram ribbon ----------
+  const ribbon = $('ribbon'), rctx = ribbon.getContext('2d');
+  const ink = document.createElement('canvas'), ictx = ink.getContext('2d');
+  let rW = 0, rH = 0, rDpr = 1, rDay = -1, sung = [];
+  const fy = (f) => rH - 3 - (Math.log(Math.max(600, Math.min(10000, f)) / 600) / Math.log(10000 / 600)) * (rH - 6);
+  function ribbonSize() {
+    const b = ribbon.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(40, Math.round(b.width)), h = Math.max(16, Math.round(b.height));
+    if (w === rW && h === rH && dpr === rDpr) return;
+    rW = w; rH = h; rDpr = dpr;
+    ribbon.width = ink.width = Math.round(w * dpr); ribbon.height = ink.height = Math.round(h * dpr);
+    ictx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const s of sung) inkVoice(s);
+  }
+  function inkVoice(s) {
+    const pps = rW / DAY, c = hex2rgb(s.def.c1 === '#141416' || s.def.c1 === '#16161a' ? s.def.c3 : s.def.c1);
+    const col = `rgba(${(c[0] * 0.45 + 255 * 0.55) | 0},${(c[1] * 0.45 + 236 * 0.55) | 0},${(c[2] * 0.45 + 190 * 0.55) | 0},`;
+    let x = s.d * rW;
+    const a = Math.min(1, 0.45 + s.v * 0.14);
+    ictx.lineCap = 'round';
+    for (const [kind, f0, f1, dur, gap] of s.def.voice) {
+      const w = Math.max(1.2, dur * pps);
+      if (kind === 'w') {
+        ictx.strokeStyle = col + a + ')'; ictx.lineWidth = 1.5;
+        ictx.beginPath(); ictx.moveTo(x, fy(f0)); ictx.lineTo(x + w, fy(f1)); ictx.stroke();
+        ictx.strokeStyle = col + a * 0.25 + ')'; ictx.lineWidth = 1;
+        ictx.beginPath(); ictx.moveTo(x, fy(f0 * 2)); ictx.lineTo(x + w, fy(f1 * 2)); ictx.stroke();
+      } else if (kind === 't') {
+        ictx.strokeStyle = col + a + ')'; ictx.lineWidth = 1.1; ictx.beginPath();
+        const n = Math.max(2, Math.round(w / 1.6));
+        for (let k = 0; k <= n; k++) { const f = (f0 + (f1 - f0) * (k / n)) * (k % 2 ? 1.1 : 0.9); k ? ictx.lineTo(x + (w * k) / n, fy(f)) : ictx.moveTo(x, fy(f)); }
+        ictx.stroke();
+      } else if (kind === 'b') {
+        ictx.strokeStyle = col + a * 0.55 + ')'; ictx.lineWidth = 3.4;
+        ictx.beginPath(); ictx.moveTo(x, fy(f0)); ictx.lineTo(x + w, fy(f1)); ictx.stroke();
+        ictx.strokeStyle = col + a * 0.3 + ')'; ictx.lineWidth = 1;
+        for (const m of [0.86, 1.16]) { ictx.beginPath(); ictx.moveTo(x, fy(f0 * m)); ictx.lineTo(x + w, fy(f1 * m)); ictx.stroke(); }
+      } else if (kind === 'h') {
+        ictx.lineWidth = 1.2;
+        for (const [m, al] of [[1, 0.8], [2, 0.6], [3, 0.4], [4, 0.2]]) { ictx.strokeStyle = col + a * al + ')'; ictx.beginPath(); ictx.moveTo(x, fy(f0 * m)); ictx.lineTo(x + w, fy(f1 * m)); ictx.stroke(); }
+      } else {
+        ictx.fillStyle = col + a * 0.5 + ')';
+        const y0 = fy(Math.max(f0, f1) * 1.3), y1 = fy(Math.min(f0, f1) * 0.75), n = Math.max(4, Math.round(w * 2.2));
+        for (let k = 0; k < n; k++) ictx.fillRect(x + Math.random() * w, y0 + Math.random() * (y1 - y0), 1, 1);
+      }
+      x += (dur + gap) * pps;
+    }
+  }
+  function drawRibbon() {
+    ribbonSize();
+    const sim = G.sim, d = sim.tod(), day = sim.dayIdx();
+    if (day !== rDay) { rDay = day; sung = []; ictx.clearRect(0, 0, rW, rH); }
+    const c = rctx;
+    c.setTransform(rDpr, 0, 0, rDpr, 0, 0);
+    const g = c.createLinearGradient(0, 0, rW, 0);
+    g.addColorStop(0, '#3a2c3c'); g.addColorStop(SWEEP * 0.55, '#6a4a3a'); g.addColorStop(SWEEP, '#3d3a3c');
+    g.addColorStop(SWEEP + 0.04, '#1b2334'); g.addColorStop(DUSK - 0.08, '#1b2334'); g.addColorStop(DUSK, '#3a2a36');
+    g.addColorStop(NIGHT, '#0d1222'); g.addColorStop(1, '#090d19');
+    c.fillStyle = g; c.fillRect(0, 0, rW, rH);
+    c.strokeStyle = 'rgba(255,255,255,0.05)'; c.lineWidth = 1;
+    for (const f of [1000, 2000, 4000, 8000]) { const y = Math.round(fy(f)) + 0.5; c.beginPath(); c.moveTo(0, y); c.lineTo(rW, y); c.stroke(); }
+    if (rH > 34) {
+      c.font = '500 8.5px "IBM Plex Mono", ui-monospace, monospace'; c.fillStyle = 'rgba(236,232,220,0.42)';
+      c.fillText('DAWN', 5, rH - 5); c.fillText('DAY', SWEEP * rW + 6, rH - 5); c.fillText('DUSK', (DUSK - 0.03) * rW, rH - 5); c.fillText('NIGHT', NIGHT * rW + 6, rH - 5);
+    }
+    c.drawImage(ink, 0, 0, rW, rH);
+    const x = d * rW;
+    const pg = c.createLinearGradient(x - 26, 0, x, 0);
+    pg.addColorStop(0, 'rgba(255,226,166,0)'); pg.addColorStop(1, 'rgba(255,226,166,0.2)');
+    c.fillStyle = pg; c.fillRect(x - 26, 0, 26, rH);
+    c.fillStyle = '#ffe2a6'; c.fillRect(Math.round(x), 0, 1.5, rH);
+  }
+
+  // ---------- flocks overhead ----------
+  const offersEl = $('offers');
+  const offerEls = new Map();
+  function needLine(o, sites) {
+    if (!sites) return 'No site yet. ' + o.def.needs;
+    return o.def.needs;
+  }
+  function refreshOffers(force) {
+    const sim = G.sim;
+    const key = sim.offers.map((o) => o.id).join(',') + '|' + sim.siteVersion + '|' + (S.offer ? S.offer.id : 0) + '|' + Math.floor(sim.song);
+    if (key !== offersKey || force) {
+      offersKey = key;
+      const keep = new Set();
+      for (const o of sim.offers) {
+        keep.add(o.id);
+        let b = offerEls.get(o.id);
+        if (!b) {
+          b = el('button', 'offer'); b.type = 'button';
+          b.appendChild(portraitEl(o.def, 62, 50));
+          b.appendChild(el('div', 'o-main', `<div class="o-name">${o.def.name}</div><div class="o-need"></div>`));
+          b.appendChild(el('div', 'o-cost', '<span></span><small>Song</small>'));
+          b.appendChild(el('div', 'o-ttl', '<i></i>'));
+          b.addEventListener('click', () => G.do.selectOffer(o));
+          b.addEventListener('dblclick', () => G.do.callBest(o));
+          b.querySelector('canvas').style.cssText = '';
+          offerEls.set(o.id, b); offersEl.appendChild(b);
+        }
+        const sites = sim.validSites(o.def).length, cost = sim.offerCost(o.def);
+        b.classList.toggle('cant', !sites);
+        b.classList.toggle('poor', sim.song < cost);
+        b.classList.toggle('sel', S.offer === o);
+        b.querySelector('.o-need').textContent = needLine(o, sites);
+        b.querySelector('.o-cost span').textContent = cost;
+        b.setAttribute('aria-label', `${o.def.name}, ${cost} Song${sites ? '' : ', no nest site yet'}`);
+        b._o = o;
+      }
+      for (const [id, b] of offerEls) if (!keep.has(id)) { b.remove(); offerEls.delete(id); }
+    }
+    for (const [, b] of offerEls) {
+      const o = b._o, left = Math.max(0, (o.t1 - sim.t) / (o.t1 - o.t0));
+      b.lastChild.firstChild.style.transform = `scaleX(${left.toFixed(3)})`;
+      b.classList.toggle('late', left < 0.28);
+    }
+  }
+
+  // ---------- land works ----------
+  const toolsEl = $('tools');
+  const toolEls = {};
+  {
+    let group = null, gEl = null;
+    TOOLS.forEach((t, i) => {
+      if (t.group !== group) { group = t.group; gEl = el('div', 'tool-group'); gEl.setAttribute('role', 'group'); gEl.setAttribute('aria-label', group === 'land' ? 'Change the land' : group === 'build' ? 'Build' : 'Hold'); toolsEl.appendChild(gEl); }
+      const b = el('button', 'tool', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[t.id]}</svg><span class="t-name">${t.name}</span><span class="t-cost num">${t.cost}</span><span class="t-key">${HOTKEYS[i]}</span>`);
+      b.type = 'button'; b.title = `${t.name} (${HOTKEYS[i]}). ${t.text}`; b.setAttribute('aria-label', `${t.name}, ${t.cost} Song`);
+      b.addEventListener('click', () => G.do.selectTool(S.tool === t.id ? null : t.id));
+      toolEls[t.id] = b; gEl.appendChild(b);
+    });
+  }
+  function toolCost(t) {
+    const sim = G.sim;
+    if (t.id === 'easement') return t.cost + sim.easements;
+    if (t.id === 'rewild') return t.cost + Math.floor(sim.stats.rewilded / 3);
+    return t.cost;
+  }
+  function refreshTools() {
+    const sim = G.sim, key = S.tool + '|' + Math.floor(sim.song) + '|' + sim.easements + '|' + sim.stats.rewilded;
+    if (key === toolsKey) return;
+    toolsKey = key;
+    for (const t of TOOLS) {
+      const b = toolEls[t.id], c = toolCost(t);
+      b.classList.toggle('on', S.tool === t.id);
+      b.classList.toggle('poor', sim.song < c);
+      b.setAttribute('aria-pressed', S.tool === t.id ? 'true' : 'false');
+      b.querySelector('.t-cost').textContent = c + (t.id === 'rewild' ? '+' : '');
+    }
+  }
+
+  // ---------- inspector ----------
+  const inspect = $('inspect'), side = $('side');
+  // the panel is rebuilt a few times a second; hold off while a press is in progress so no click is lost
+  let inspectTouch = 0;
+  inspect.addEventListener('pointerdown', () => { inspectTouch = performance.now(); });
+  const foodChips = (diet) => Object.keys(diet).map((f) => `<i class="food" style="--c:${FOOD_COLOR[f]}">${FOODS[f]}</i>`).join('');
+  const closeBtn = () => { const b = el('button', 'i-close', '&times;'); b.type = 'button'; b.setAttribute('aria-label', 'Close'); b.addEventListener('click', () => G.do.cancel()); return b; };
+  function head(def, dark) {
+    const h = el('div', 'i-head');
+    const p = portraitEl(def, 96, 78, dark); p.style.cssText = ''; h.appendChild(p);
+    h.appendChild(el('div', '', `<div class="i-name">${def.name}</div><div class="i-sci">${def.sci}</div>`));
+    h.appendChild(closeBtn());
+    return h;
+  }
+  function pairState(p) {
+    const sim = G.sim, def = p.def;
+    switch (p.st) {
+      case 'arrive': return 'Coming down';
+      case 'build': return 'Building';
+      case 'incubate': return `On ${p.eggs} ${p.eggs === 1 ? 'egg' : 'eggs'}`;
+      case 'nestling': return `Feeding ${p.chicks} ${p.chicks === 1 ? 'chick' : 'chicks'}`;
+    }
+    if (sim.season() === 3) return 'Wintering';
+    if (p.broods >= def.broods) return 'Done nesting this year';
+    const yd = sim.yearDay();
+    if (def.breed === 'summer' && yd < 3) return 'Waiting for summer';
+    if (yd >= (def.breed === 'summer' ? 4.9 : 4.4)) return 'Done nesting this year';
+    return p.need > EAT[def.size - 1] * 1.5 ? 'Too hungry to nest' : 'Between broods';
+  }
+  function showPair(p) {
+    const sim = G.sim, def = p.def;
+    inspect.replaceChildren(head(def));
+    const eat = EAT[def.size - 1], hunger = Math.max(0, Math.min(1, p.need / (eat * 4.4)));
+    let h = `<div class="i-state"><b>${pairState(p)}</b>${def.invader ? ' <span class="i-warn">· not native</span>' : ''}</div>`;
+    if (p.st === 'nestling') {
+      const need = p.chicks * def.perChick * (def.precocial ? 1 : 1.3), fr = Math.min(1, p.fed / need);
+      h += `<div class="i-row" style="border:0;padding-bottom:0"><span>Chicks fed</span><b>${Math.round(fr * 100)}%</b></div><div class="meter gold"><i style="width:${fr * 100}%"></i></div>`;
+    }
+    h += `<div class="i-row" style="border:0;padding-bottom:0;margin-top:6px"><span>Hunger</span><b>${hunger > 0.75 ? 'starving' : hunger > 0.45 ? 'hungry' : 'fed'}</b></div><div class="meter${hunger > 0.6 ? ' hot' : ''}"><i style="width:${hunger * 100}%"></i></div>`;
+    if (p.limit >= 0) h += `<p class="i-p i-warn">Short of ${FOODS[p.limit]} within ${def.range} ${def.range === 1 ? 'hex' : 'hexes'}.</p>`;
+    if (p.cow) h += '<p class="i-p i-warn">There is a cowbird egg in this nest.</p>';
+    h += '<div class="i-rows">';
+    h += `<div class="i-row"><span>Nest</span><b>${NEST_WORD[p.slot] || NEST_WORD[def.nest] || def.nest}${p.hole === 'box' ? ' (box)' : ''}</b></div>`;
+    h += `<div class="i-row"><span>Broods this year</span><b>${p.broods} of ${def.broods}</b></div>`;
+    h += `<div class="i-row"><span>Fledged</span><b>${p.fledgedYear} this year · ${p.fledgedTotal} in all</b></div>`;
+    if (!def.invader) h += `<div class="i-row"><span>Last sang</span><b>${p.lastVal ? '+' + fmt(p.lastVal) + ' Song' : 'not yet'}</b></div>`;
+    h += '</div>';
+    h += `<div class="tags">${foodChips(sim.season() === 3 && def.winterDiet ? def.winterDiet : def.diet)}</div>`;
+    if (def.powerName) h += `<p class="i-p"><b>${def.powerName}.</b> ${def.powerText}</p>`;
+    inspect.appendChild(el('div', '', h));
+  }
+  function showOffer(o) {
+    const sim = G.sim, def = o.def, sites = sim.validSites(def).length, cost = sim.offerCost(def);
+    inspect.replaceChildren(head(def));
+    let h = `<div class="i-state"><b>Passing overhead</b> · ${o.n} birds</div>`;
+    h += `<p class="i-p${sites ? '' : ' i-warn'}"><b>${sites ? 'Needs' : 'No site yet'}.</b> ${def.needs}</p>`;
+    const wrap = el('div', '', h);
+    const b = el('button', 'act', sites ? `Call down to the best site · ${cost} Song` : 'Nowhere to nest yet');
+    b.type = 'button'; b.disabled = !sites || sim.song < cost;
+    if (sites && sim.song < cost) b.textContent = `Takes ${cost} Song`;
+    b.addEventListener('click', () => G.do.callBest(o));
+    wrap.appendChild(b);
+    if (sites) wrap.appendChild(el('p', 'i-p', 'Or choose one of the lit hexes yourself.'));
+    let r = '<div class="i-rows">';
+    r += `<div class="i-row"><span>Nest</span><b>${NEST_WORD[def.nest] || def.nest}</b></div>`;
+    r += `<div class="i-row"><span>Feeds within</span><b>${def.range} ${def.range === 1 ? 'hex' : 'hexes'}</b></div>`;
+    r += `<div class="i-row"><span>Clutch</span><b>${def.clutch} eggs · ${def.broods} ${def.broods === 1 ? 'brood' : 'broods'}</b></div>`;
+    r += `<div class="i-row"><span>Sings</span><b>${fmt(def.song)} Song at dawn</b></div>`;
+    r += `<div class="i-row"><span>${def.resident ? 'Stays all year' : 'Leaves in autumn'}</span><b>${sites} ${sites === 1 ? 'site' : 'sites'} open</b></div>`;
+    r += '</div>';
+    r += `<div class="tags">${foodChips(def.diet)}</div>`;
+    if (def.powerName) r += `<p class="i-p"><b>${def.powerName}.</b> ${def.powerText}</p>`;
+    r += `<p class="i-fact">${def.fact}</p>`;
+    wrap.appendChild(el('div', '', r));
+    inspect.appendChild(wrap);
+  }
+  function showTool(id) {
+    const t = TOOL[id];
+    const h = el('div', 'i-head');
+    h.appendChild(el('div', 'tool on', `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id]}</svg>`));
+    h.appendChild(el('div', '', `<div class="i-name">${t.name}</div><div class="i-sci">${toolCost(t)} Song${t.days ? ` · ${t.days === 0.5 ? 'half a day' : t.days === 1 ? 'a day' : t.days + ' days'}` : ''}</div>`));
+    h.appendChild(closeBtn());
+    inspect.replaceChildren(h, el('p', 'i-p', t.text), el('p', 'i-p', 'Choose a hex. Esc puts the tool down.'));
+  }
+  function showTile(i) {
+    const sim = G.sim, t = sim.terr[i], ter = TERRAIN[t];
+    const h0 = el('div', 'i-head');
+    h0.appendChild(el('div', '', `<div class="i-name">${ter.name}</div><div class="i-sci">${ter.note}</div>`));
+    h0.style.gridTemplateColumns = '1fr auto';
+    h0.appendChild(closeBtn());
+    inspect.replaceChildren(h0);
+    let h = '';
+    if (sim.stake[i]) h += `<p class="i-p i-warn"><b>Staked.</b> ${fmt(Math.max(0, (sim.stake[i] - sim.t) / DAY))} days until it is cleared. A native pair nesting here will hold it.</p>`;
+    if (sim.ease[i]) h += '<p class="i-p i-good"><b>Under easement.</b> It cannot be staked.</p>';
+    else if (sim.isSanct(i) && !isSprawl(t)) h += '<p class="i-p i-good">Inside a sanctuary. It cannot be staked while the rare bird stays.</p>';
+    if (sim.work[i]) h += `<p class="i-p">Work under way: ${fmt(Math.max(0, (sim.work[i].t1 - sim.t) / DAY))} days left.</p>`;
+    if (SUCCESSION[t] && !sim.work[i]) h += `<p class="i-p">Grows into ${TERRAIN[NEXT_STAGE[t]].name.toLowerCase()} in about ${Math.max(1, Math.round(SUCCESSION[t] - sim.age[i]))} days if left alone.</p>`;
+    const cav = [];
+    if (sim.cavS[i]) cav.push(`${sim.cavS[i]} small ${sim.cavS[i] === 1 ? 'hole' : 'holes'}`);
+    if (sim.cavL[i]) cav.push(`${sim.cavL[i]} large ${sim.cavL[i] === 1 ? 'hole' : 'holes'}`);
+    if (sim.boxS[i]) cav.push(`${sim.boxS[i]} nest ${sim.boxS[i] === 1 ? 'box' : 'boxes'}`);
+    if (sim.boxL[i]) cav.push('a big box');
+    if (sim.plat[i]) cav.push('a platform');
+    if (cav.length) h += `<p class="i-p"><b>Here.</b> ${cav.join(', ')}.</p>`;
+    let foods = '';
+    for (let f = 0; f < NF; f++) {
+      const cap = sim.capOf(i, f, sim.season()), v = sim.food[i * NF + f];
+      if (cap < 0.3 && v < 0.3) continue;
+      foods += `<span>${FOODS[f]}</span><div class="meter"><i style="width:${Math.min(100, (v / Math.max(cap, v, 0.1)) * 100)}%;background:${FOOD_COLOR[f]}"></i></div>`;
+    }
+    if (foods) h += `<div class="foods">${foods}</div>`;
+    const wrap = el('div', '', h);
+    const here = sim.pairsAt[i];
+    if (here.length) {
+      const list = el('div', 'pair-list');
+      for (const p of here) {
+        const b = el('button', '', `<span>${p.def.name}</span><span>${pairState(p)}</span>`); b.type = 'button';
+        b.addEventListener('click', () => G.do.selectPair(p));
+        list.appendChild(b);
+      }
+      wrap.appendChild(list);
+    }
+    if (!isSprawl(t)) {
+      const can = NATIVES.filter((d) => sim.canNest(d, i)).map((d) => d.name);
+      wrap.appendChild(el('p', 'i-p', can.length ? `<b>Could nest here now.</b> ${can.join(', ')}.` : 'Nothing could nest on this hex as it stands.'));
+    }
+    inspect.appendChild(wrap);
+  }
+  function refreshInspector(force) {
+    const now = performance.now();
+    const sim = G.sim;
+    if (S.selPair && S.selPair.gone) S.selPair = null;
+    if (S.offer && !sim.offers.includes(S.offer)) { S.offer = null; S.valid = null; }
+    const what = S.offer ? 'o' + S.offer.id : S.tool ? 't' + S.tool : S.selPair ? 'p' + S.selPair.id : S.selTile >= 0 ? 'h' + S.selTile : '';
+    if (!force && what === inspectKey && now - lastInspect < 400) return;
+    if (!force && what === inspectKey && (now - inspectTouch < 700 || inspect.contains(document.activeElement))) return;
+    const scroll = inspect.scrollTop;
+    lastInspect = now; inspectKey = what;
+    if (S.offer) showOffer(S.offer);
+    else if (S.tool) showTool(S.tool);
+    else if (S.selPair) showPair(S.selPair);
+    else if (S.selTile >= 0) showTile(S.selTile);
+    else inspect.replaceChildren();
+    inspect.scrollTop = scroll;
+    side.classList.toggle('has-sel', !!what);
+    $('app').classList.toggle('sheet', !!what);
+  }
+
+  // ---------- notes, toasts, banner ----------
+  const toasts = $('toasts'), logList = $('logList'), banner = $('banner');
+  function when() { const sim = G.sim; return `${SEASONS[sim.season()]}, year ${Math.min(YEARS + 1, sim.year() + 1)}`; }
+  function toast(text, kind = 'info', tile = -1, life = 7) {
+    const b = el('button', 'toast ' + kind); b.type = 'button'; b.textContent = text;
+    b.addEventListener('click', () => { if (tile >= 0) G.do.focusTile(tile); b.remove(); });
+    toasts.appendChild(b);
+    while (toasts.children.length > 3) toasts.firstChild.remove();
+    setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 600); }, life * 1000);
+  }
+  function log(text, kind, tile = -1) {
+    const li = el('li', kind);
+    li.appendChild(el('span', 'when', when()));
+    if (tile >= 0) { const b = el('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', () => G.do.focusTile(tile)); li.appendChild(b); }
+    else li.appendChild(document.createTextNode(text));
+    logList.prepend(li);
+    while (logList.children.length > 40) logList.lastChild.remove();
+  }
+  function tip(id, arg, tile = -1) {
+    if (seenTips.has(id)) return false;
+    seenTips.add(id);
+    const text = TIPS[id](arg);
+    learned.push(text);
+    toast(text, 'tip', tile, 15);
+    log(text, 'tip', tile);
+    return true;
+  }
+  function showBanner(big, small, secs = 3.2) {
+    banner.innerHTML = `<div class="b-big">${big}</div>${small ? `<div class="b-small">${small}</div>` : ''}`;
+    banner.classList.add('show');
+    clearTimeout(bannerT);
+    bannerT = setTimeout(() => banner.classList.remove('show'), secs * 1000);
+  }
+
+  // ---------- overlays ----------
+  const overlay = $('overlay');
+  let overlayKind = '';
+  function openOverlay(kind, node, clear) {
+    overlayKind = kind;
+    overlay.replaceChildren(node);
+    overlay.hidden = false;
+    overlay.classList.toggle('clear', !!clear);
+    G.do.hold(true);
+    const f = node.querySelector('[data-focus]') || node.querySelector('button');
+    if (f) f.focus({ preventScroll: true });
+  }
+  function closeOverlay() {
+    if (overlay.hidden) return;
+    overlay.hidden = true; overlay.replaceChildren(); overlayKind = '';
+    G.do.hold(false);
+    $('map').focus({ preventScroll: true });
+  }
+  const btn = (label, cls, fn) => { const b = el('button', 'act ' + (cls || '')); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); return b; };
+
+  function intro() {
+    const c = el('div', 'card');
+    c.innerHTML = `<p class="kicker">Four years on one piece of land</p><h1>Dawnline</h1><hr class="dawnrule">
+      <p class="lede">Each dawn a line of light crosses the land from the east, and every nesting pair sings as it is touched.</p>
+      <p>What they sing is Song, and Song is what you spend. Flocks pass overhead. Call one down and a pair will settle, if the land has what that bird needs. Shape the land so more of them can stay.</p>
+      <p>The town is growing from the west. On the fifth spring, morning shows what held.</p>
+      <p class="dim">Drag to move. Scroll or pinch to zoom. Space pauses. The birds are synthesized, so sound is worth having on.</p>`;
+    const row = el('div', 'btns');
+    const go = btn('Begin', '', () => { G.do.begin(true); closeOverlay(); }); go.dataset.focus = '1';
+    row.appendChild(go);
+    row.appendChild(btn('Begin without sound', 'ghost', () => { G.do.begin(false); closeOverlay(); }));
+    c.appendChild(row);
+    openOverlay('intro', c);
+  }
+
+  function yearCard(e) {
+    const sim = G.sim, y = e.year, g = e.goal, st = e.stats, next = sim.goals[y + 1];
+    const c = el('div', 'card');
+    let h = `<p class="kicker">The year turns</p><h1 class="small">Year ${y + 1}</h1><hr class="dawnrule"><div class="tally">`;
+    h += `<div><span>Young fledged</span><b>${st.fledged}</b></div>`;
+    h += `<div><span>Most species in one dawn</span><b>${st.maxVoices}</b></div>`;
+    h += `<div><span>Best dawn</span><b>${fmt(st.maxChorus)} Song</b></div>`;
+    h += `<div><span>Staked hexes held</span><b>${st.held}</b></div>`;
+    h += `<div><span>Resident pairs through the winter</span><b>${e.wintered}</b></div>`;
+    h += `<div><span>Wild land</span><b>${e.wild} of ${G.wild0} hexes</b></div></div>`;
+    h += `<div class="goalbox${g.done ? ' met' : ''}"><small>${g.done ? `Goal met · +${g.pts}` : 'Goal missed'}</small>${g.text}${g.done ? '' : ` (${g.got} of ${g.need})`}</div>`;
+    if (next) h += `<div class="goalbox"><small>Year ${y + 2}</small>${next.text}</div>`;
+    h += `<p class="dim">${y + 1 < YEARS ? 'Spring. The migrants are coming back, most surely the pairs that raised young here.' : 'One more dawn.'}</p>`;
+    c.innerHTML = h;
+    const row = el('div', 'btns');
+    const go = btn(y + 1 < YEARS ? `Begin year ${y + 2}` : 'Watch the fifth spring', '', () => closeOverlay()); go.dataset.focus = '1';
+    row.appendChild(go); c.appendChild(row);
+    openOverlay('year', c);
+  }
+
+  function finalCard() {
+    const sim = G.sim, f = sim.final;
+    if (!f) return;
+    let best = 0;
+    try { best = +localStorage.getItem('dawnline.best') || 0; if (f.total > best) localStorage.setItem('dawnline.best', String(f.total)); } catch (e) { /* storage may be unavailable */ }
+    const c = el('div', 'card');
+    const p = f.parts;
+    let h = `<p class="kicker">The fifth spring</p><h1 class="small">Morning shows what held</h1><hr class="dawnrule"><div class="tally reveal">`;
+    h += `<div><span>Young fledged, ${f.fledged} in four years</span><b>${p.fledged}</b></div>`;
+    h += `<div><span>Year goals</span><b>${p.goals}</b></div>`;
+    h += `<div><span>Staked hexes held, ${sim.stats.held} &times; 3</span><b>${p.held}</b></div>`;
+    h += `<div><span>Voices at the last dawn, ${f.voices} &times; 2</span><b>${p.voices}</b></div>`;
+    h += `<div><span>Species nesting, ${f.species} &times; 6</span><b>${p.species}</b></div>`;
+    h += `<div><span>Rare species, ${p.rare / 10} &times; 10</span><b>${p.rare}</b></div>`;
+    h += `<div class="total"><span>All told</span><b>${f.total}</b></div></div>`;
+    h += `<p class="rank">${f.rank}</p>`;
+    const nextRank = RANKS.find(([min]) => min > f.total);
+    h += `<p class="dim">${f.pairs} native pairs on ${f.wild} wild hexes, of ${G.wild0} at the start. The last dawn was worth ${fmt(f.chorus)} Song.${nextRank ? ` ${nextRank[1]} begins at ${nextRank[0]}.` : ''}${best && best >= f.total ? ` Your best is ${best}.` : best ? ` Your best was ${best}.` : ''} Land number ${f.seed}.</p>`;
+    c.innerHTML = h;
+    const row = el('div', 'btns');
+    const a = btn('New land', '', () => { closeOverlay(); G.do.newGame(); }); a.dataset.focus = '1';
+    row.appendChild(a);
+    row.appendChild(btn('This land again', 'ghost', () => { closeOverlay(); G.do.newGame(f.seed); }));
+    row.appendChild(btn('Look at the land', 'ghost', () => { closeOverlay(); toast('Open the guide to see the results again.', 'info', -1, 8); }));
+    c.appendChild(row);
+    openOverlay('final', c);
+  }
+
+  // ---------- field guide ----------
+  function speciesDetail(def, known) {
+    const sim = G.sim, st = sim.stats.bySp[def.id];
+    const d = el('div', 'g-detail');
+    const p = portraitEl(def, 288, 234, !known); p.style.cssText = ''; d.appendChild(p);
+    if (!known) { d.appendChild(el('div', '', '<div class="i-name" style="margin-top:12px">Not yet seen</div><p class="i-p">It has not passed over this land. Some birds only come when the land is ready for them, and a few not before the second or third year.</p>')); return d; }
+    let h = `<div class="i-name" style="margin-top:12px">${def.name}</div><div class="i-sci">${def.sci}</div>`;
+    h += `<p class="i-p"><b>${def.invader ? 'Where it turns up' : 'Needs'}.</b> ${def.needs}</p><div class="i-rows">`;
+    h += `<div class="i-row"><span>Nest</span><b>${NEST_WORD[def.nest] || def.nest}</b></div>`;
+    h += `<div class="i-row"><span>Feeds within</span><b>${def.range} ${def.range === 1 ? 'hex' : 'hexes'}</b></div>`;
+    h += `<div class="i-row"><span>Clutch</span><b>${def.clutch} eggs · ${def.broods} ${def.broods === 1 ? 'brood' : 'broods'}</b></div>`;
+    if (!def.invader) h += `<div class="i-row"><span>Dawn song</span><b>${fmt(def.song)}</b></div><div class="i-row"><span>Each fledgling</span><b>${def.pts} ${def.pts === 1 ? 'point' : 'points'}</b></div>`;
+    h += `<div class="i-row"><span>${def.resident ? 'Resident' : 'Migrant'}</span><b>${st.pairs} ${st.pairs === 1 ? 'pair' : 'pairs'} now · ${st.fledged} fledged</b></div></div>`;
+    h += `<div class="tags">${foodChips(def.diet)}</div>`;
+    if (def.powerName) h += `<p class="i-p"><b>${def.powerName}.</b> ${def.powerText}</p>`;
+    h += `<p class="i-fact">${def.fact}</p>`;
+    d.appendChild(el('div', '', h));
+    return d;
+  }
+  function openGuide(tab) {
+    if (overlayKind && overlayKind !== 'guide') return;
+    if (tab) guideTab = tab;
+    const sim = G.sim;
+    const c = el('div', 'card wide');
+    const top = el('div', 'g-top');
+    const known = (d) => sim.stats.bySp[d.id].seen > 0 || sim.stats.bySp[d.id].ever > 0;
+    const list = SPECIES.filter((d) => !d.invader || known(d));
+    const nSeen = NATIVES.filter(known).length, nNest = NATIVES.filter((d) => sim.stats.bySp[d.id].ever > 0).length;
+    top.appendChild(el('h1', 'small', 'Field guide'));
+    top.appendChild(el('span', 'num', `<span style="color:var(--text-2);font-size:12px">${nSeen} of ${NATIVES.length} seen · ${nNest} have nested</span>`));
+    const tabs = el('div', 'tabs');
+    for (const [id, name] of [['birds', 'Birds'], ['land', 'Land'], ['notes', 'Notes']]) {
+      const b = el('button', guideTab === id ? 'on' : ''); b.type = 'button'; b.textContent = name;
+      b.addEventListener('click', () => openGuide(id)); tabs.appendChild(b);
+    }
+    top.appendChild(tabs);
+    const x = el('button', 'i-close', '&times;'); x.type = 'button'; x.setAttribute('aria-label', 'Close the guide'); x.addEventListener('click', closeOverlay); x.dataset.focus = '1';
+    top.appendChild(x);
+    c.appendChild(top);
+    if (guideTab === 'birds') {
+      const body = el('div', 'g-body'), grid = el('div', 'g-grid');
+      if (!guideSel || !list.includes(guideSel)) guideSel = list.find(known) || list[0];
+      let detail = speciesDetail(guideSel, known(guideSel));
+      for (const d of list) {
+        const k = known(d), st = sim.stats.bySp[d.id];
+        const b = el('button', 'g-sp' + (k ? '' : ' unseen') + (d === guideSel ? ' sel' : '')); b.type = 'button';
+        const p = portraitEl(d, 92, 74, !k); p.style.cssText = ''; b.appendChild(p);
+        b.appendChild(el('span', '', k ? d.name : 'Not yet seen'));
+        b.appendChild(el('small', '', !k ? '&nbsp;' : st.ever ? `${st.pairs} ${st.pairs === 1 ? 'pair' : 'pairs'} · ${st.fledged} fledged` : 'seen overhead'));
+        b.addEventListener('click', () => {
+          guideSel = d;
+          for (const o of grid.children) o.classList.remove('sel');
+          b.classList.add('sel');
+          const nd = speciesDetail(d, k); detail.replaceWith(nd); detail = nd;
+          if (window.innerWidth <= 760) nd.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        });
+        grid.appendChild(b);
+      }
+      body.appendChild(grid); body.appendChild(detail); c.appendChild(body);
+    } else if (guideTab === 'land') {
+      const body = el('div', 'g-body single g-ref');
+      let h = '<h3>Ground</h3><dl>' + TERRAIN.map((t) => `<dt>${t.name}</dt><dd>${t.note}</dd>`).join('') + '</dl>';
+      h += '<h3>Works</h3><dl>' + TOOLS.map((t) => `<dt>${t.name}</dt><dd>${t.text}</dd>`).join('') + '</dl>';
+      h += '<h3>The score</h3><dl><dt>Young fledged</dt><dd>Each fledgling is worth its species&rsquo; points. Harder birds are worth more.</dd><dt>Year goals</dt><dd>One each year: 10, 15, 20 and 25 points.</dd><dt>At the last dawn</dt><dd>3 for every staked hex held, 2 for every voice in the chorus, 6 for every species nesting, 10 more for each rare one.</dd></dl>';
+      if (learned.length) h += '<h3>What the land has shown you</h3><ol>' + learned.map((t) => `<li>${t}</li>`).join('') + '</ol>';
+      body.innerHTML = h;
+      if (sim.final) { const b = btn('See the results again', 'ghost', () => { closeOverlay(); finalCard(); }); b.style.width = 'auto'; body.prepend(b); }
+      c.appendChild(body);
+    } else {
+      const body = el('div', 'g-body single g-ref');
+      const notes = sim.notes.slice().reverse();
+      body.innerHTML = notes.length ? '<ol style="list-style:none;padding:0">' + notes.map((n) => `<li><span class="num" style="color:var(--text-3);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase">${SEASONS[Math.floor(n.day / DAYS_PER_SEASON) % 4]}, year ${Math.floor(n.day / DAYS_PER_YEAR) + 1}</span><br>${n.text}</li>`).join('') + '</ol>' : '<p class="dim">Nothing written down yet.</p>';
+      c.appendChild(body);
+    }
+    openOverlay('guide', c);
+  }
+
+  // ---------- what the sim says ----------
+  function onEvent(e) {
+    const sim = G.sim;
+    switch (e.type) {
+      case 'note': toast(e.text, e.kind, e.tile, e.kind === 'bad' || e.kind === 'warn' ? 9 : 7); log(e.text, e.kind, e.tile); break;
+      case 'sing': {
+        const s = { d: (((e.t + 1e-6) / DAY) % 1), def: e.pair.def, v: e.v };
+        if (sim.dayIdx() !== rDay) { rDay = sim.dayIdx(); sung = []; ictx.clearRect(0, 0, rW, rH); }
+        sung.push(s); if (rW) inkVoice(s);
+        break;
+      }
+      case 'chorus':
+        if (e.total > 0) { $('song').parentElement.classList.remove('pulse'); void $('song').offsetWidth; $('song').parentElement.classList.add('pulse'); }
+        if (sim.finalPhase) break;
+        if (!tip('chorus', e) && e.total >= 1) toast(`Dawn chorus: +${fmt(e.total)} Song, ${e.voices} voices, ${e.species} species.${e.passage ? ` Migrants passing through left ${e.passage} more.` : ''}`, 'good', -1, 6);
+        break;
+      case 'offer': if (sim.t > 2) tip('offer', e.offer); break;
+      case 'settle': if (e.from === 'call') tip('settle', null, e.tile); break;
+      case 'stake': tip('stake', null, e.tile); break;
+      case 'held': tip('held', null, e.tile); break;
+      case 'developed': tip('developed', null, e.tile); break;
+      case 'raid': if (e.by === 'cat') tip('cat', null, e.tile); break;
+      case 'succeed': tip('succeed', null, e.tile); break;
+      case 'cavity': if (!e.snag) tip('cavity', null, e.tile); break;
+      case 'season':
+        if (e.final) { showBanner('The fifth spring', 'Listen to who comes back', 5); break; }
+        if (sim.t > 1) showBanner(SEASONS[e.season], `Year ${e.year + 1}`);
+        if (e.season === 3) tip('winter');
+        break;
+      case 'yearEnd': if (e.year < YEARS) yearCard(e); break;
+      case 'over': setTimeout(finalCard, 2600); break;
+    }
+  }
+
+  // ---------- every frame ----------
+  function frame() {
+    const sim = G.sim;
+    const song = Math.floor(sim.song);
+    if (song !== lastSong) { lastSong = song; $('song').textContent = song; }
+    if (sim.score !== lastScore) { lastScore = sim.score; $('score').textContent = sim.score; }
+    const day = sim.dayIdx(), yd = day % DAYS_PER_YEAR, se = sim.season(), yr = sim.year();
+    const ck = day + '|' + (sim.finalPhase ? 1 : 0);
+    if (ck !== lastClock) {
+      lastClock = ck;
+      $('season').textContent = sim.finalPhase ? 'Fifth spring' : SEASONS[se];
+      $('daytxt').innerHTML = sim.finalPhase ? '<span class="long">the last dawn</span>' : `<span class="long">Year ${yr + 1} · day ${(yd % DAYS_PER_SEASON) + 1}/${DAYS_PER_SEASON}</span><span class="short">Y${yr + 1}</span>`;
+      [...yearbar.children].forEach((n, i) => { n.className = sim.finalPhase ? 'past' : i < yd ? 'past' : i === yd ? 'now' : ''; });
+    }
+    const g = sim.finalPhase ? null : sim.goals[yr];
+    let gk = '';
+    if (g) { const got = Math.min(g.need, sim.goalProgress(g)); gk = yr + '|' + got; if (gk !== lastGoal) { const goal = $('goal'); goal.className = got >= g.need ? 'done' : ''; goal.innerHTML = `<span class="g-year">Year ${yr + 1}</span><span class="g-text">${g.text}</span><span class="g-bar"><i style="width:${(got / g.need) * 100}%"></i></span><span class="g-num">${got}/${g.need}</span>`; } }
+    else if (lastGoal !== '') $('goal').innerHTML = '';
+    lastGoal = gk;
+    drawRibbon();
+    refreshOffers();
+    refreshTools();
+    refreshInspector();
+  }
+
+  function reset() {
+    offersKey = inspectKey = toolsKey = lastClock = ''; lastGoal = 'x'; lastSong = lastScore = -1;
+    for (const [, b] of offerEls) b.remove();
+    offerEls.clear(); sung = []; rDay = -1; if (rW) ictx.clearRect(0, 0, rW, rH);
+    toasts.replaceChildren(); logList.replaceChildren(); seenTips.clear(); learned.length = 0; guideSel = null;
+    banner.classList.remove('show');
+  }
+
+  syncSpeed();
+  return {
+    frame, onEvent, reset, syncSpeed, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard,
+    get overlay() { return overlayKind; },
+    pad() {
+      const cs = getComputedStyle(document.documentElement), px = (v) => parseFloat(cs.getPropertyValue(v)) || 0;
+      const phone = window.innerWidth <= 760;
+      return { l: phone ? 0 : px('--sky-w') * 0.45, r: px('--side-w'), t: px('--top-h') + (phone ? 72 : 0), b: px('--tools-h') };
+    },
+  };
+}

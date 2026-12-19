@@ -1,0 +1,51 @@
+// node test/check.mjs : headless checks on the sim. Exits non-zero if one fails.
+import { play } from './bot.mjs';
+import { createSim } from '../js/sim.js';
+import { SPECIES, NATIVES, TOOLS } from '../js/data.js';
+
+let failed = 0;
+const ok = (name, cond, detail = '') => { console.log(`${cond ? 'pass' : 'FAIL'}  ${name}${detail ? '  (' + detail + ')' : ''}`); if (!cond) failed++; };
+
+ok('30 species, 28 native', SPECIES.length === 30 && NATIVES.length === 28);
+ok('every species has a voice, a portrait and its needs written', SPECIES.every((s) => s.voice && s.voice.length && s.art && s.needs && s.fact));
+ok('every voice note is [kind, Hz, Hz, seconds, gap]', SPECIES.every((s) => s.voice.every((n) => 'wbtnh'.includes(n[0]) && n[1] > 0 && n[2] > 0 && n[3] > 0 && n[4] >= 0)));
+ok('11 land works', TOOLS.length === 11);
+
+// Math.random is used by the steward bot, so pin it for the determinism check
+const pin = (seed) => { let a = seed; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+pin(7); const a = play('steward', 3).sim.final;
+pin(7); const b = play('steward', 3).sim.final;
+ok('same seed, same hand, same game', a.total === b.total && a.fledged === b.fledged, `${a.total} and ${b.total}`);
+
+// every dawn is a sweep: the first voice early, the last one late, none of them sung in the dark
+{
+  const sim = createSim({ seed: 5 });
+  sim.song = 500;
+  const days = new Map();
+  while (!sim.over) {
+    sim.step(0.5);
+    for (const o of sim.offers.slice()) sim.call(o.id);
+    for (const e of sim.events) if (e.type === 'sing' && e.when === 'dawn') { const d = Math.floor((e.t + 1e-6) / 30), tod = ((e.t + 1e-6) / 30) % 1; const r = days.get(d) || { lo: 1, hi: 0, n: 0 }; r.lo = Math.min(r.lo, tod); r.hi = Math.max(r.hi, tod); r.n++; days.set(d, r); }
+    sim.events.length = 0;
+  }
+  const big = [...days.values()].filter((r) => r.n >= 12);
+  ok('no dawn voice is sung outside the sweep', [...days.values()].every((r) => r.hi < 0.24), `${days.size} dawns`);
+  const spreads = big.map((r) => r.hi - r.lo).sort((a, b) => a - b);
+  ok('a crowded dawn is spread across the sweep', big.length > 20 && spreads[0] > 0.04 && spreads[spreads.length >> 1] > 0.1, `${big.length} crowded dawns, narrowest ${spreads[0].toFixed(2)}, median ${spreads[spreads.length >> 1].toFixed(2)} of 0.20`);
+  ok('the last dawn is sung, and ends the game after it', days.has(48) && sim.tod() > 0.19 && sim.tod() < 0.25, `time of day at the end ${sim.tod().toFixed(2)}`);
+}
+
+for (const seed of [1, 2, 3]) {
+  pin(seed);
+  const idle = play('idle', seed).sim, st = play('steward', seed).sim, hu = play('human', seed).sim;
+  ok(`seed ${seed}: land left alone ends low`, idle.final.total < 450, `${idle.final.total}, ${idle.final.rank}`);
+  ok(`seed ${seed}: a steward ends a refuge or better`, st.final.total >= 1300, `${st.final.total}, ${st.final.rank}`);
+  ok(`seed ${seed}: one action every 5 s is enough to do well`, hu.final.total >= 1000, `${hu.final.total}, ${hu.final.rank}`);
+  const wild0 = createSim({ seed }).wildCount();
+  ok(`seed ${seed}: the town takes land from an idle hand`, idle.final.wild < wild0 - 20, `${wild0} hexes down to ${idle.final.wild}`);
+  ok(`seed ${seed}: numbers stay finite`, [st.song, st.score, st.final.chorus].every(Number.isFinite));
+  const frac = st.stats.fledged / st.stats.eggs;
+  ok(`seed ${seed}: between half and nine tenths of eggs fledge`, frac > 0.5 && frac < 0.9, `${Math.round(frac * 100)}%`);
+}
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);

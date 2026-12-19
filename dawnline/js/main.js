@@ -1,0 +1,273 @@
+// Dawnline: the loop and the hand. Owns the game clock, the pointer and the keyboard.
+
+import { pick, cx, cy } from './hex.js';
+import { TOOLS } from './data.js';
+import { createSim, SWEEP, DUSK, NIGHT } from './sim.js';
+import { createRenderer } from './render.js';
+import { createAudio } from './audio.js';
+import { createUI } from './ui.js';
+
+const canvas = document.getElementById('map');
+const G = {
+  sim: null, r: null, audio: createAudio(), ui: null,
+  speed: 1, paused: true, held: 0, begun: false, wild0: 0,
+  state: { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false },
+  do: {},
+};
+const S = G.state;
+const HOTKEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
+const CUE = { sow: 'plant', thicket: 'plant', grove: 'plant', flood: 'water', burn: 'fire', boxS: 'place', boxL: 'place', platform: 'place', rewild: 'plant', easement: 'held', alarm: 'mob' };
+
+function panOf(tile) { const [sx] = G.r.toScreen(cx(tile), cy(tile)); return Math.max(-1, Math.min(1, (sx / G.r.view.w) * 2 - 1)) * 0.8; }
+function inView(tile) { const [sx, sy] = G.r.toScreen(cx(tile), cy(tile)); return sx > -80 && sy > -80 && sx < G.r.view.w + 80 && sy < G.r.view.h + 80; }
+
+function newGame(seed) {
+  let s = seed;
+  if (s == null) { s = (Date.now() % 99991) + 1; }
+  G.sim = createSim({ seed: s });
+  G.wild0 = G.sim.wildCount();
+  G.r = createRenderer(canvas, G.sim);
+  Object.assign(S, { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false });
+  if (G.ui) { G.ui.reset(); G.r.fit(G.ui.pad()); }
+  G.paused = false; G.speed = 1;
+  if (G.ui) G.ui.syncSpeed();
+  if (G.begun) G.audio.cue('season');
+}
+
+// ---------- what the hand can do ----------
+Object.assign(G.do, {
+  begin(sound) {
+    G.begun = true;
+    if (sound) G.audio.start(); else G.audio.setMuted(true);
+    G.ui.syncSpeed();
+  },
+  hold(on) { G.held = Math.max(0, G.held + (on ? 1 : -1)); G.ui && G.ui.syncSpeed(); },
+  setSpeed(k) {
+    if (k === 0) G.paused = !G.paused; else { G.speed = k; G.paused = false; }
+    G.audio.cue('tick'); G.ui.syncSpeed();
+  },
+  toggleMute() { if (!G.audio.on && G.begun) G.audio.start(); G.audio.setMuted(!G.audio.muted); G.ui.syncSpeed(); },
+  cancel() {
+    S.tool = null; S.offer = null; S.valid = null; S.selPair = null; S.selTile = -1; S.hoverOk = null; S.showHold = false;
+    canvas.classList.remove('aim'); G.ui.refreshInspector(true); G.ui.refreshOffers(true);
+  },
+  selectTool(id) {
+    S.offer = null; S.valid = null; S.selPair = null; S.selTile = -1;
+    S.tool = id; S.showHold = id === 'easement';
+    canvas.classList.toggle('aim', !!id);
+    G.audio.cue('pick'); G.ui.refreshInspector(true); G.ui.refreshOffers(true);
+  },
+  selectOffer(o) {
+    if (S.offer === o) { G.do.cancel(); return; }
+    S.tool = null; S.selPair = null; S.selTile = -1; S.showHold = false;
+    S.offer = o; S.valid = G.sim.validSites(o.def);
+    canvas.classList.toggle('aim', true);
+    G.audio.cue('pick');
+    if (G.audio.on) G.audio.sing(o.def, 0, 0.9, { force: true });
+    if (!S.valid.length) G.ui.toast(`Nowhere for a ${o.def.name} to nest yet. ${o.def.needs}`, 'warn', -1, 7);
+    else if (G.r.view.w < 760 && !S.valid.some(inView)) G.r.focus(G.sim.bestSite(o.def));
+    G.ui.refreshInspector(true); G.ui.refreshOffers(true);
+  },
+  callBest(o) { call(o, -1); },
+  selectPair(p) { S.tool = null; S.offer = null; S.valid = null; S.selPair = p; S.selTile = -1; canvas.classList.remove('aim'); if (G.audio.on && !p.def.invader) G.audio.sing(p.def, panOf(p.tile), 0.8, { force: true }); G.ui.refreshInspector(true); },
+  focusTile(i) { G.r.focus(i, 1); if (!S.tool && !S.offer) { S.selPair = null; S.selTile = i; G.ui.refreshInspector(true); } },
+  newGame(seed) { newGame(seed); },
+});
+
+function call(o, tile) {
+  const res = G.sim.call(o.id, tile);
+  if (!res.ok) { G.audio.cue('deny'); G.ui.toast(res.why, 'warn', -1, 5); return; }
+  G.audio.cue('call', panOf(res.pair.tile));
+  S.offer = null; S.valid = null; S.selTile = -1; S.selPair = res.pair;
+  canvas.classList.remove('aim');
+  if (!inView(res.pair.tile)) G.r.focus(res.pair.tile);
+  G.ui.refreshInspector(true); G.ui.refreshOffers(true);
+}
+
+function clickWorld(wx, wy) {
+  const sim = G.sim, tile = pick(wx, wy);
+  if (S.tool) {
+    if (tile < 0) return;
+    const res = sim.act(S.tool, tile);
+    if (!res.ok) { G.audio.cue('deny'); if (res.why) G.ui.toast(res.why, 'warn', tile, 4); return; }
+    G.audio.cue(CUE[S.tool] || 'place', panOf(tile));
+    return;
+  }
+  if (S.offer) {
+    const flock = G.r.pickFlock(wx, wy);
+    if (flock && flock !== S.offer) { G.do.selectOffer(flock); return; }
+    if (tile < 0) return;
+    if (!sim.canNest(S.offer.def, tile)) { G.audio.cue('deny'); G.ui.toast(`Not there. ${S.offer.def.needs}`, 'warn', tile, 4); return; }
+    call(S.offer, tile);
+    return;
+  }
+  const flock = G.r.pickFlock(wx, wy);
+  if (flock) { G.do.selectOffer(flock); return; }
+  const p = G.r.pickPair(wx, wy);
+  if (p) { G.do.selectPair(p); return; }
+  if (tile >= 0) {
+    if (S.selTile === tile) { G.do.cancel(); return; }
+    S.selPair = null; S.selTile = tile; G.audio.cue('tick'); G.ui.refreshInspector(true);
+  } else G.do.cancel();
+}
+
+function hoverAt(sx, sy) {
+  const [wx, wy] = G.r.toWorld(sx, sy);
+  const tile = pick(wx, wy);
+  S.hover = tile;
+  if (tile < 0) { S.hoverOk = null; return; }
+  if (S.tool) S.hoverOk = G.sim.toolCheck(S.tool, tile).ok;
+  else if (S.offer) S.hoverOk = !!G.sim.canNest(S.offer.def, tile);
+  else S.hoverOk = null;
+}
+
+// ---------- pointer ----------
+const ptrs = new Map();
+let drag = null, pinch = null;
+const local = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button === 2) return;
+  canvas.setPointerCapture(e.pointerId);
+  const [x, y] = local(e);
+  ptrs.set(e.pointerId, [x, y]);
+  if (ptrs.size === 1) drag = { x, y, sx: x, sy: y, moved: false, id: e.pointerId };
+  else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: G.r.view.tz };
+    if (drag) drag.moved = true;
+  }
+});
+canvas.addEventListener('pointermove', (e) => {
+  const [x, y] = local(e);
+  if (!ptrs.has(e.pointerId)) { if (e.pointerType === 'mouse') hoverAt(x, y); return; }
+  ptrs.set(e.pointerId, [x, y]);
+  const v = G.r.view;
+  if (ptrs.size === 2 && pinch) {
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    v.tz = v.z = Math.max(v.minZ, Math.min(3.2, pinch.z * (d / Math.max(20, pinch.d))));
+    return;
+  }
+  if (drag && drag.id === e.pointerId) {
+    const dx = x - drag.x, dy = y - drag.y;
+    if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) > 7) { drag.moved = true; canvas.classList.add('dragging'); }
+    if (drag.moved) { v.tx -= dx / v.z; v.ty -= dy / v.z; v.x = v.tx; v.y = v.ty; }
+    drag.x = x; drag.y = y;
+  }
+  if (e.pointerType === 'mouse') hoverAt(x, y);
+});
+function up(e) {
+  const had = ptrs.has(e.pointerId);
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (!had) return;
+  if (drag && drag.id === e.pointerId) {
+    const d = drag; drag = null; canvas.classList.remove('dragging');
+    if (!d.moved && e.type === 'pointerup') { const [wx, wy] = G.r.toWorld(d.x, d.y); clickWorld(wx, wy); }
+  }
+  if (e.pointerType !== 'mouse') { S.hover = -1; S.hoverOk = null; }
+}
+canvas.addEventListener('pointerup', up);
+canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !ptrs.size) { S.hover = -1; S.hoverOk = null; } });
+canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); G.do.cancel(); });
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const v = G.r.view, [x, y] = local(e);
+  const [wx, wy] = G.r.toWorld(x, y);
+  const z = Math.max(v.minZ, Math.min(3.2, v.tz * Math.exp(-e.deltaY * 0.0016)));
+  v.tx = wx - (x - v.w / 2) / z; v.ty = wy - (y - v.h / 2) / z; v.tz = z;
+}, { passive: false });
+
+// ---------- keyboard ----------
+const keys = new Set();
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (G.ui.overlay) {
+    if (k === 'Escape' && G.ui.overlay === 'guide') { G.ui.closeOverlay(); e.preventDefault(); }
+    else if ((k === 'g' || k === 'G') && G.ui.overlay === 'guide') G.ui.closeOverlay();
+    return;
+  }
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (k === ' ' && tag === 'BUTTON') return;
+  if (k === ' ') { G.do.setSpeed(0); e.preventDefault(); }
+  else if (k === 'Escape') G.do.cancel();
+  else if (k === 'g' || k === 'G') G.ui.openGuide();
+  else if (k === 'm' || k === 'M') G.do.toggleMute();
+  else if (k === 'c' || k === 'C' || k === 'Enter') { if (S.offer && tag !== 'BUTTON') G.do.callBest(S.offer); }
+  else if (k === ',' || k === '<') G.do.setSpeed(G.speed === 4 ? 2 : 1);
+  else if (k === '.' || k === '>') G.do.setSpeed(G.speed === 1 ? 2 : 4);
+  else if (k === '=' || k === '+') G.r.view.tz *= 1.25;
+  else if (k === '_') G.r.view.tz /= 1.25;
+  else if (HOTKEYS.includes(k)) { const t = TOOLS[HOTKEYS.indexOf(k)]; G.do.selectTool(S.tool === t.id ? null : t.id); }
+  else if (/^Arrow|^[wasd]$/i.test(k)) { keys.add(k.toLowerCase()); e.preventDefault(); }
+});
+window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => keys.clear());
+
+// ---------- the loop ----------
+let last = performance.now(), idleCall = 0, lastW = 0, lastH = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  const sim = G.sim, r = G.r, v = r.view;
+  if (window.innerWidth !== lastW || window.innerHeight !== lastH) { lastW = window.innerWidth; lastH = window.innerHeight; r.fit(G.ui.pad()); }
+  if (keys.size) {
+    const sp = (520 / v.z) * dt;
+    if (keys.has('arrowleft') || keys.has('a')) v.tx -= sp;
+    if (keys.has('arrowright') || keys.has('d')) v.tx += sp;
+    if (keys.has('arrowup') || keys.has('w')) v.ty -= sp;
+    if (keys.has('arrowdown') || keys.has('s')) v.ty += sp;
+  }
+  const running = !G.paused && !G.held && G.begun && !sim.over;
+  if (running) sim.step(dt * G.speed);
+  if (sim.events.length) {
+    const evs = sim.events.splice(0, sim.events.length);
+    for (const e of evs) { r.onEvent(e); G.ui.onEvent(e); sound(e); }
+  }
+  if (S.offer) S.valid = sim.offers.includes(S.offer) ? sim.validSites(S.offer.def) : null;
+  const d = sim.tod();
+  G.audio.ambient({
+    paused: !running, season: sim.season(), dawn: d < SWEEP && sim.pairs.length > 0,
+    night: d < SWEEP ? 0 : d > NIGHT ? 1 : d > DUSK ? (d - DUSK) / (NIGHT - DUSK) : 0, cold: !!(sim.wx && sim.wx.kind === 'cold'),
+  });
+  // a bird calling now and then through the day
+  if (running && G.audio.on && d > SWEEP + 0.03 && d < DUSK && now > idleCall) {
+    idleCall = now + 1800 + Math.random() * 3800;
+    const seen = sim.pairs.filter((p) => !p.def.invader && inView(p.tile));
+    if (seen.length) { const p = seen[(Math.random() * seen.length) | 0]; if (sim.season() !== 3 || p.def.winterSong) G.audio.sing(p.def, panOf(p.tile), 0.3, { short: Math.random() < 0.7 }); }
+  }
+  r.draw(S, dt);
+  G.ui.frame();
+  requestAnimationFrame(frame);
+}
+
+function sound(e) {
+  const a = G.audio;
+  if (!a.on) return;
+  switch (e.type) {
+    case 'sing': if (inView(e.tile) || Math.random() < 0.35) a.sing(e.pair.def, panOf(e.tile), inView(e.tile) ? 0.75 + Math.min(0.5, e.v * 0.08) : 0.3); break;
+    case 'fledge': a.cue('fledge', panOf(e.tile)); break;
+    case 'raid': case 'fail': if (!e.pair.def.invader) a.cue('raid', panOf(e.tile)); break;
+    case 'stake': a.cue('stake', panOf(e.tile)); break;
+    case 'held': a.cue('held', panOf(e.tile)); break;
+    case 'developed': a.cue('lost', panOf(e.tile)); break;
+    case 'cavity': if (!e.snag) a.cue('drum', panOf(e.tile)); break;
+    case 'burn': a.cue('fire', panOf(e.tile)); break;
+    case 'mob': a.cue('mob', panOf(e.tile)); break;
+    case 'offer': a.cue('wings', e.offer.dir > 0 ? -0.6 : 0.6); break;
+    case 'season': a.cue(e.final ? 'final' : 'season'); break;
+    case 'yearEnd': a.cue(e.goal && e.goal.done ? 'goal' : 'year'); break;
+  }
+}
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) G.audio.suspend(); else if (G.begun) G.audio.resume(); last = performance.now(); });
+
+// test hook: lets a script read the state and drive the clock. Not used by the game.
+window.__dawnline = G;
+
+newGame();
+G.ui = createUI(G);
+G.ui.intro();
+requestAnimationFrame(frame);

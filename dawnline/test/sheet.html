@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bird sheet</title>
+<style>body{background:#1b2036;color:#dfe3f0;font:12px sans-serif;margin:12px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.c{background:#e9e4d6;border-radius:6px;padding:4px;color:#222;text-align:center}</style></head><body>
+<script type="module">
+import { SPECIES } from '../js/data.js';
+import { portraitEl } from '../js/birdart.js';
+for (const s of SPECIES) { const d=document.createElement('div'); d.className='c'; d.appendChild(portraitEl(s,190,140)); d.appendChild(document.createTextNode(s.name)); document.body.appendChild(d); }
+document.title='ready';
+</script></body></html>
