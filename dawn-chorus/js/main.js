@@ -6,10 +6,12 @@ import { createSim, SWEEP, DUSK, NIGHT } from './sim.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { createUI } from './ui.js';
+import { enter, placeAt } from './atlas.js';
 
 const canvas = document.getElementById('map');
 const G = {
   sim: null, r: null, audio: createAudio(), ui: null,
+  place: null, // null is the classic land; otherwise a place from the atlas
   speed: 1, paused: true, held: 0, begun: false, wild0: 0,
   state: { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false },
   do: {},
@@ -24,7 +26,7 @@ function inView(tile) { const [sx, sy] = G.r.toScreen(cx(tile), cy(tile)); retur
 function newGame(seed) {
   let s = seed;
   if (s == null) { s = (Date.now() % 99991) + 1; }
-  G.sim = createSim({ seed: s });
+  G.sim = createSim({ seed: s, ...enter(G.place) });
   G.wild0 = G.sim.wildCount();
   G.r = createRenderer(canvas, G.sim);
   Object.assign(S, { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false });
@@ -78,6 +80,14 @@ Object.assign(G.do, {
   selectPair(p) { S.tool = null; S.offer = null; S.valid = null; S.selPair = p; S.selTile = -1; canvas.classList.remove('aim'); if (G.audio.on && !p.def.invader) G.audio.sing(p.def, panOf(p.tile), 0.8, { force: true }); G.ui.refreshInspector(true); },
   focusTile(i) { G.r.focus(i, 1); if (!S.tool && !S.offer) { S.selPair = null; S.selTile = i; G.ui.refreshInspector(true); } },
   newGame(seed) { newGame(seed); },
+  // Move the game to a place (or back to the classic land with null) and start over there.
+  setPlace(place) {
+    G.place = place && place.playable ? place : null;
+    try { if (G.place) localStorage.setItem('dawnchorus.place', JSON.stringify({ lat: +place.lat.toFixed(2), lon: +place.lon.toFixed(2), label: place.label })); else localStorage.removeItem('dawnchorus.place'); } catch (e) { /* storage may be unavailable */ }
+    newGame();
+    G.ui.syncPlace();
+  },
+  placeAt,
 });
 
 // The hexes a held flock could nest on, and what its voice would be worth on each.

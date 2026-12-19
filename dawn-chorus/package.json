@@ -1,1 +1,1 @@
-{ "name": "dawn-chorus", "private": true, "type": "module", "scripts": { "bot": "node test/bot.mjs", "check": "node test/check.mjs" } }
+{ "name": "dawn-chorus", "private": true, "type": "module", "scripts": { "bot": "node test/bot.mjs", "check": "node test/check.mjs", "check:places": "node test/places.mjs" } }

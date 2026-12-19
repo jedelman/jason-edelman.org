@@ -7,6 +7,7 @@ import {
   PROD, SEASON_MULT, PERSIST, CAP_DAYS, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS,
   SUCCESSION, NEXT_STAGE, EAT, LOAD, SPECIES, SP, NATIVES, TOOL, RANKS,
 } from './data.js';
+import { CLASSIC_LAND } from './biomes.js';
 
 const STEP = 0.1;
 const SWEEP = 0.2; // fraction of the day the dawn line takes to cross
@@ -38,12 +39,18 @@ const GOAL_POOL = [
 
 export function createSim(opts = {}) {
   const seed = (opts.seed ?? 1) >>> 0;
+  // The land's recipe: the classic eastern land, or a biome's (js/biomes.js). The birds are whatever data.js holds now.
+  const land = opts.land || CLASSIC_LAND;
+  const mild = land.mild || 0;
+  const CHORUS = land.chorus || 1; // a tuning for the far north, where few of the birds are songbirds
+  // a mild winter keeps some of autumn's food on the table
+  const SM = (f, se) => (se === 3 && mild ? SEASON_MULT[f][3] + (0.8 - SEASON_MULT[f][3]) * mild : SEASON_MULT[f][se]);
   const R = rng(seed * 2654435761 + 97);
   const ri = (n) => (R() * n) | 0;
   const pickOne = (a) => a[ri(a.length)];
 
   const sim = {
-    seed, t: 0, acc: 0, over: false, final: null,
+    seed, land, cowbirds: opts.cowbirds ?? true, t: 0, acc: 0, over: false, final: null,
     terr: new Uint8Array(N), age: new Float32Array(N), food: new Float32Array(N * NF),
     cavS: new Uint8Array(N), cavL: new Uint8Array(N), boxS: new Uint8Array(N), boxL: new Uint8Array(N),
     plat: new Uint8Array(N), ease: new Uint8Array(N), burnT: new Float32Array(N).fill(-1e9),
@@ -99,16 +106,23 @@ export function createSim(opts = {}) {
     };
     const L1 = lattice(16), L2 = lattice(16), L3 = lattice(16);
     const e = new Float32Array(N), m = new Float32Array(N);
-    const hillX = 0.3 + g() * 0.45, hillY = 0.08 + g() * 0.16;
-    const bayX = 0.42 + g() * 0.36, bayY = 0.9 + g() * 0.08;
+    const mix = land.mix, sea = land.classic ? 'S' : land.coast;
+    let hillX = 0.3 + g() * 0.45, hillY = 0.08 + g() * 0.16;
+    let bayX = 0.42 + g() * 0.36, bayY = 0.9 + g() * 0.08;
     const lakeX = 0.55 + g() * 0.35, lakeY = 0.3 + g() * 0.25;
+    // the big water lies on whichever side it does at this place; the high ground is opposite
+    if (sea === 'N') { bayY = 1 - bayY; hillY = 1 - hillY; }
+    if (sea === 'E') { [bayX, bayY] = [0.94, 0.3 + bayX * 0.5]; [hillX, hillY] = [0.3, hillX]; }
+    if (sea === 'W') { [bayX, bayY] = [0.1, 0.3 + bayX * 0.5]; [hillX, hillY] = [0.75, hillX]; }
+    const tilt = (x, y) => (sea === 'S' ? 0.5 - y : sea === 'N' ? y - 0.5 : sea === 'E' ? 0.5 - x : sea === 'W' ? x - 0.5 : (0.5 - y) * 0.5) * (sea && sea !== 'S' ? 0.3 : 0.22);
+    const lakeK = land.classic || mix[0] >= 0.05 ? 0.6 : 0.25, bayK = sea ? 0.85 : 0;
     for (let i = 0; i < N; i++) {
       const x = cx(i) / WORLD_W, y = row(i) / (H - 1);
       const n1 = noise(L1, 16, x * 6.4, y * 4.6), n2 = noise(L2, 16, x * 13.5 + 3, y * 10.5 + 5);
       const hill = Math.exp(-(((x - hillX) ** 2) / 0.09 + ((y - hillY) ** 2) / 0.05));
       const bay = Math.exp(-(((x - bayX) ** 2) / 0.05 + ((y - bayY) ** 2) / 0.03));
       const lake = Math.exp(-(((x - lakeX) ** 2) / 0.006 + ((y - lakeY) ** 2) / 0.012));
-      e[i] = n1 * 0.55 + n2 * 0.25 + hill * 0.5 + (0.5 - y) * 0.22 - bay * 0.85 - lake * 0.6;
+      e[i] = n1 * 0.55 + n2 * 0.25 + hill * 0.5 + tilt(x, y) - bay * bayK - lake * lakeK;
       m[i] = noise(L3, 16, x * 10 + 9, y * 8 + 2) * 0.7 + n2 * 0.3;
     }
     // the town along the west edge
@@ -118,25 +132,34 @@ export function createSim(opts = {}) {
     const cross = at(Math.round(W * (0.4 + g() * 0.22)), Math.round(H * (0.38 + g() * 0.3)));
     sim.towns = [town, town2, cross];
     const sprawl = new Uint8Array(N);
+    const ts = land.town ?? 1, r1 = ts >= 0.75 ? 2 : 1, r2 = ts >= 0.55 ? 1 : 0, r3 = ts >= 0.75 ? 1 : 0;
     for (let i = 0; i < N; i++) {
       const c = col(i);
       if (c <= 1) sprawl[i] = 2;
-      else if (dist(i, town) <= 2 || dist(i, town2) <= 1 || dist(i, cross) <= 1) sprawl[i] = 2;
+      else if (dist(i, town) <= r1 || dist(i, town2) <= r2 || dist(i, cross) <= r3) sprawl[i] = 2;
     }
     for (let i = 0; i < N; i++) {
       if (sprawl[i]) continue;
       const c = col(i);
       let nearPave = 9;
       within(i, 3, (j, d) => { if (sprawl[j] === 2 && d < nearPave) nearPave = d; });
-      if (nearPave <= 1 && g() < 0.95) sprawl[i] = 1;
-      else if (nearPave === 2 && g() < 0.7) sprawl[i] = 1;
-      else if (c <= 5 && g() < 0.35) sprawl[i] = 1;
+      if (nearPave <= 1 && g() < 0.95 * Math.min(1, ts + 0.2)) sprawl[i] = 1;
+      else if (nearPave === 2 && g() < 0.7 * ts) sprawl[i] = 1;
+      else if (c <= 5 && g() < 0.35 * ts) sprawl[i] = 1;
     }
     const wild = [];
     for (let i = 0; i < N; i++) if (!sprawl[i]) wild.push(i);
     const sorted = wild.slice().sort((a, b) => e[a] - e[b]);
     const q = (f) => e[sorted[Math.min(sorted.length - 1, Math.floor(f * sorted.length))]];
-    const qWater = q(0.13), qMarsh = q(0.2), qWood = q(0.79), qOld = q(0.955);
+    // low ground is wet, high ground is wooded, and the middle is open: how much of each is the biome's mix
+    const qWater = q(mix ? mix[0] : 0.13), qMarsh = q(mix ? mix[0] + mix[1] : 0.2);
+    const qWood = mix ? (mix[5] + mix[6] > 0 ? q(1 - mix[5] - mix[6]) : Infinity) : q(0.79), qOld = mix ? (mix[6] > 0 ? q(1 - mix[6]) : Infinity) : q(0.955);
+    let mBare = 0.36, mMeadow = 0.62;
+    if (mix) {
+      const mid = wild.filter((i) => e[i] >= qMarsh && e[i] < qWood).map((i) => m[i]).sort((a, b) => a - b), open = mix[2] + mix[3] + mix[4] || 1;
+      const mq = (f) => (mid.length ? mid[Math.min(mid.length - 1, Math.floor(f * mid.length))] : 0);
+      mBare = mq(mix[2] / open); mMeadow = mq((mix[2] + mix[3]) / open);
+    }
     for (let i = 0; i < N; i++) {
       if (sprawl[i] === 2) terr[i] = T.PAVE;
       else if (sprawl[i] === 1) terr[i] = T.LAWN;
@@ -144,11 +167,12 @@ export function createSim(opts = {}) {
       else if (e[i] < qMarsh) terr[i] = T.MARSH;
       else if (e[i] >= qOld) terr[i] = T.OLD;
       else if (e[i] >= qWood) terr[i] = T.WOOD;
-      else terr[i] = m[i] < 0.36 ? T.BARE : m[i] < 0.62 ? T.MEADOW : T.SCRUB;
+      else terr[i] = m[i] < mBare ? T.BARE : m[i] < mMeadow ? T.MEADOW : T.SCRUB;
     }
     // a creek from the north edge down to the water
     let cur = at(Math.round(W * (0.45 + g() * 0.25)), 0);
-    for (let k = 0; k < 90 && cur >= 0; k++) {
+    const creek = !mix || mix[0] >= 0.05 ? 90 : 30, fringe = !mix ? 0.22 : mix[1] >= 0.05 ? 0.22 : 0.1;
+    for (let k = 0; k < creek && cur >= 0; k++) {
       if (terr[cur] === T.WATER && k > 2) break;
       if (!isSprawl(terr[cur]) && terr[cur] !== T.OLD) terr[cur] = T.WATER;
       let best = -1, bv = 1e9;
@@ -158,7 +182,7 @@ export function createSim(opts = {}) {
         if (v < bv) { bv = v; best = j; }
       }
       if (best < 0) break;
-      for (const j of NB[cur]) if (!isSprawl(terr[j]) && terr[j] !== T.WATER && !isWood(terr[j]) && g() < 0.22) terr[j] = T.MARSH;
+      for (const j of NB[cur]) if (!isSprawl(terr[j]) && terr[j] !== T.WATER && !isWood(terr[j]) && g() < fringe) terr[j] = T.MARSH;
       cur = best;
     }
     for (let i = 0; i < N; i++) {
@@ -185,8 +209,8 @@ export function createSim(opts = {}) {
 
   const prodMult = (i, f, se) => {
     const t = terr[i];
-    let m = SEASON_MULT[f][se];
-    if (f === INSECT && se === 3 && isWood(t)) m = 0.2;
+    let m = SM(f, se);
+    if (f === INSECT && se === 3 && isWood(t)) m = Math.max(m, 0.2);
     if (work[i]) m *= 0.4;
     if (t === T.MEADOW && (f === SEED || f === INSECT) && sim.t - burnT[i] < 24 * DAY) m *= 1.5;
     if ((f === SEED || f === FRUIT) && pollY[i] === year()) m *= 1.5;
@@ -197,7 +221,7 @@ export function createSim(opts = {}) {
     }
     return m;
   };
-  const capOf = (i, f, se) => PROD[terr[i]][f] * RICH * CAP_DAYS * Math.max(SEASON_MULT[f][se], PERSIST[f]);
+  const capOf = (i, f, se) => PROD[terr[i]][f] * RICH * CAP_DAYS * Math.max(SM(f, se), PERSIST[f]);
 
   function produce(dt) {
     const se = season(), k = dt / DAY;
@@ -207,12 +231,12 @@ export function createSim(opts = {}) {
         const b = base[f] * RICH;
         const v = food[o + f];
         if (b === 0) { if (v > 0) food[o + f] = Math.max(0, v - v * 0.5 * k); continue; }
-        const cap = b * CAP_DAYS * Math.max(SEASON_MULT[f][se], PERSIST[f]);
+        const cap = b * CAP_DAYS * Math.max(SM(f, se), PERSIST[f]);
         if (v < cap) food[o + f] = Math.min(cap, v + b * prodMult(i, f, se) * k);
         else food[o + f] = v - (v - cap) * 0.4 * k;
       }
       // succession
-      const t = terr[i], span = SUCCESSION[t];
+      const t = terr[i], span = grows(i) >= 0 ? SUCCESSION[t] : 0;
       if (span && !work[i]) {
         age[i] += k;
         if (age[i] >= span) { setTerr(i, NEXT_STAGE[t]); ev('succeed', { tile: i, to: terr[i] }); }
@@ -220,6 +244,15 @@ export function createSim(opts = {}) {
       if (t === T.LAWN) lawnAge[i] += k;
     }
   }
+
+  // What a hex grows into if left alone, or -1. Above the trees and in the desert, thicket is where it stops.
+  function grows(i) {
+    const t = terr[i], next = NEXT_STAGE[t];
+    if (next == null) return -1;
+    if (next <= land.climax) return next;
+    return land.trees === 'wet' && t === T.SCRUB && (wetAdj[i] || NB[i].some((j) => terr[j] === T.MARSH)) ? next : -1;
+  }
+  sim.grows = grows;
 
   function setTerr(i, t) {
     terr[i] = t; age[i] = 0;
@@ -534,7 +567,7 @@ export function createSim(opts = {}) {
             if (where >= 0) { cavL[where]++; touch(); ev('cavity', { tile: where, big: true, pair: p }); }
           }
           p.eggs = def.clutch; if (!def.invader) { sim.stats.eggs += def.clutch; sim.stats.laid[RISK[p.slot] == null ? 'hole' : 'open']++; } p.st = 'incubate'; p.tS = sim.t; p.nextRisk = sim.t + 0.25 * DAY;
-          if (HOSTS.has(def.id) && !def.cowbirdProof) {
+          if (sim.cowbirds && (HOSTS.has(def.id) || def.host) && !def.cowbirdProof) {
             // parasitism rises with farmed and built land near the nest (Etterson et al. 2014); here that is lawn and town
             let lawns = 0; within(p.tile, 2, (j) => { if (isSprawl(terr[j])) lawns++; });
             // blackbirds mob cowbirds, and nests near theirs are parasitized less (Lawson et al. 2023)
@@ -616,7 +649,7 @@ export function createSim(opts = {}) {
   function songBase(def) {
     const se = season();
     const m = se === 3 ? (def.winterSong ?? 0.15) : se === 2 ? Math.max(SONG_SEASON[2], (def.winterSong ?? 0) * 0.6) : SONG_SEASON[se];
-    return def.song * m;
+    return def.song * m * CHORUS;
   }
   function sing(p, when) {
     const def = p.def, ch = sim.chorus;
@@ -654,7 +687,7 @@ export function createSim(opts = {}) {
   // voice would add to the duets and mimics the light reaches after it.
   function songIf(def, tile) {
     const k = sim.stats.bySp[def.id].pairs;
-    let v = def.song * SONG_SEASON[0] / (1 + k), extra = 0;
+    let v = def.song * SONG_SEASON[0] * CHORUS / (1 + k), extra = 0;
     const x = cx(tile);
     if (def.power === 'duet' || def.power === 'mimic') {
       const seen = new Set(); let m = 0;
@@ -717,13 +750,15 @@ export function createSim(opts = {}) {
 
   // ---------- the sky: flocks passing ----------
   function offerCost(def) { return def.cost + Math.min(8, 2 * sim.stats.bySp[def.id].pairs) - (sim.wx && sim.wx.kind === 'fallout' ? 1 : 0); }
+  // On a long list most birds have nowhere to nest yet. Let a few of those pass over, not a third of the sky.
+  const UNPLACED = SPECIES.length > 40 ? 0.08 : 0.45;
   function spawnOffer(force) {
     if (sim.offers.length >= 6) return null;
     const se = season(), yr = year();
     let def = null;
     if (sim.tutorialOffers.length && !force) {
       const id = sim.tutorialOffers.shift();
-      if (validSites(SP[id]).length) def = SP[id];
+      if (SP[id] && validSites(SP[id]).length) def = SP[id];
     }
     if (!def) {
       const cands = [], ws = [];
@@ -731,7 +766,7 @@ export function createSim(opts = {}) {
         if ((s.minYear || 0) > yr) continue;
         if (sim.offers.some((o) => o.def === s)) continue;
         if (!s.resident && !(se === 0 || (se === 1 && yearDay() < 3.6))) continue;
-        let w = s.rarity * (validSites(s).length ? 1.6 : 0.45);
+        let w = s.rarity * (validSites(s).length ? 1.6 : UNPLACED);
         if (se === 3) w *= s.resident ? 1 : 0;
         if (s.breed === 'summer' && se === 1) w *= 1.6;
         if (sim.stats.bySp[s.id].pairs === 0) w *= 1.3;
@@ -848,10 +883,10 @@ export function createSim(opts = {}) {
     }
     let quota = 1 + yr + (sim.pairs.filter((p) => p.sp === 'eust').length >> 1);
     const est = SP.eust, hosp = SP.hosp;
-    const spots = validSites(est).slice().sort(() => R() - 0.5);
+    const spots = est ? validSites(est).slice().sort(() => R() - 0.5) : [];
     for (const i of spots) { if (quota <= 0) break; if (R() < 0.4) { const p = settle(est, i, { from: 'invade' }); if (p) { quota--; note(p.hole === 'box' ? 'Starlings took a big box near the lawns.' : 'Starlings took a woodpecker hole near the lawns.', 'warn', i); } } }
     quota = 1 + yr + (sim.pairs.filter((p) => p.sp === 'hosp').length >> 1);
-    const boxes = validSites(hosp).slice().sort(() => R() - 0.5);
+    const boxes = hosp ? validSites(hosp).slice().sort(() => R() - 0.5) : [];
     for (const i of boxes) { if (quota <= 0) break; if (R() < 0.35) { const p = settle(hosp, i, { from: 'invade' }); if (p) { quota--; note('House sparrows moved into a nest box near the roofs.', 'warn', i); } } }
   }
 
@@ -897,8 +932,8 @@ export function createSim(opts = {}) {
     let kind = null, dur = 1;
     if (se === 0 && R() < (yr === 0 ? 0.35 : 0.55)) { kind = 'fallout'; dur = 0.6; }
     if (se === 1 && yr >= 1 && R() < 0.45) { kind = 'drought'; dur = 1.5; }
-    if (se === 2 && R() < 0.35) { kind = 'mast'; dur = 2; }
-    if (se === 3 && R() < (yr === 0 ? 0.6 : 0.9)) { kind = 'cold'; dur = yr >= 2 ? 1.3 : 1; }
+    if (se === 2 && R() < 0.35 && (land.classic || land.mix[5] + land.mix[6] >= 0.1)) { kind = 'mast'; dur = 2; }
+    if (se === 3 && R() < (yr === 0 ? 0.6 : 0.9) * (1 - mild)) { kind = 'cold'; dur = yr >= 2 ? 1.3 : 1; }
     if (!kind) return;
     const t0 = sim.t + (0.9 + R() * 0.7) * DAY;
     sim.wxNext = { kind, t0, t1: t0 + dur * DAY, told: false };
@@ -906,7 +941,7 @@ export function createSim(opts = {}) {
   const WX_TEXT = {
     fallout: ['A storm front is coming up the coast.', 'Fallout. The storm has grounded the migrants: the sky is full, and every flock costs 1 less.'],
     drought: ['Dry weather is setting in.', 'Drought. Water and marsh give less than half, and fire will run.'],
-    mast: ['The oaks are heavy this year.', 'A mast year. The woods drop more than twice the acorns.'],
+    mast: land.classic ? ['The oaks are heavy this year.', 'A mast year. The woods drop more than twice the acorns.'] : ['The trees are heavy with seed this year.', 'A mast year. The woods drop more than twice the seed.'],
     cold: ['A hard freeze is a day off.', 'Cold snap. Every bird needs far more food until it lifts.'],
   };
   function weatherTick() {
@@ -960,7 +995,7 @@ export function createSim(opts = {}) {
         const was = terr[i];
         setTerr(i, T.LAWN);
         ev('developed', { tile: i, was });
-        note(`Lost. ${TERRAIN[was].name} at the edge was graded and seeded to lawn.`, 'bad', i);
+        note(`Lost. ${TERRAIN[was].name} at the edge was ${land.lawn ? 'graded flat' : 'graded and seeded to lawn'}.`, 'bad', i);
       }
     }
   }
@@ -1053,7 +1088,11 @@ export function createSim(opts = {}) {
     switch (id) {
       case 'sow': if (t !== T.BARE) return fail('Sow on bare ground.'); break;
       case 'thicket': if (t !== T.BARE && t !== T.MEADOW) return fail('Plant thicket on bare ground or meadow.'); break;
-      case 'grove': if (t !== T.BARE && t !== T.MEADOW && t !== T.SCRUB) return fail('Plant woods on bare ground, meadow or thicket.'); break;
+      case 'grove':
+        if (t !== T.BARE && t !== T.MEADOW && t !== T.SCRUB) return fail('Plant woods on bare ground, meadow or thicket.');
+        if (land.trees === 'none') return fail('No trees grow here. The ground stays open.');
+        if (land.trees === 'wet' && !wetAdj[i] && !NB[i].some((j) => terr[j] === T.MARSH)) return fail('Trees grow here only beside water.');
+        break;
       case 'flood':
         if (t === T.MARSH) { if (!NB[i].some((j) => isWet(terr[j]))) return fail('It has to touch water or marsh.'); break; }
         if (t !== T.BARE && t !== T.MEADOW && t !== T.SCRUB) return fail('Flood bare ground, meadow or thicket, or deepen a marsh.');
@@ -1144,7 +1183,11 @@ export function createSim(opts = {}) {
 
   // ---------- goals and score ----------
   function chooseGoals() {
-    const pool = GOAL_POOL.slice();
+    // on a real place, leave out a goal the land or its birds cannot meet
+    const holes = new Set(['cavS', 'cavL', 'excav', 'nook']);
+    const can = (g) => land.classic || (g.id === 'winter' ? NATIVES.filter((s) => s.resident).length >= 8 : g.id === 'cavity' ? NATIVES.filter((s) => holes.has(s.nest)).length >= 5
+      : g.id === 'wet' ? land.mix[0] + land.mix[1] >= 0.08 : true);
+    const pool = GOAL_POOL.filter(can);
     for (let i = pool.length - 1; i > 0; i--) { const j = ri(i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     // the first year's goal should be one a new player can read from the first dawn
     const easy = pool.findIndex((g) => g.id === 'voices' || g.id === 'fledge' || g.id === 'wet');
@@ -1199,7 +1242,7 @@ export function createSim(opts = {}) {
       goals: sim.goalPts,
       held: sim.stats.held * 3,
       voices: ch.voices * 2,
-      species: present.size * 6,
+      species: Math.min(present.size, 30) * 6 + Math.max(0, present.size - 30) * 2, // a real list runs past a hundred
       rare: rare.size * 10,
     };
     const total = Object.values(parts).reduce((a, b) => a + b, 0);
@@ -1283,7 +1326,14 @@ export function createSim(opts = {}) {
   genLand();
   chooseGoals();
   sim.yearStats = newYearStats();
-  {
+  if (!(land.classic && SP.noca && SP.cawr)) {
+    // two pairs already here: the commonest birds that stay the year and have somewhere to nest (any bird, where none stays)
+    const ready = NATIVES.filter((s) => !s.minYear && validSites(s).length).sort((a, b) => (a.cost - b.cost) || (b.rarity - a.rarity) || (a.name < b.name ? -1 : 1));
+    const stay = ready.filter((s) => s.resident), first = stay[0] || ready[0], second = (stay[1] || ready.find((s) => s !== first));
+    for (const d of [first, second]) { if (!d) continue; const i = bestSite(d); if (i >= 0) settle(d, i, { from: 'start' }); }
+    sim.tutorialOffers = ready.filter((s) => s !== first && s !== second && (s.resident || true)).slice(0, 3).map((s) => s.id);
+    for (const p of sim.pairs) { p.st = 'idle'; for (const g of p.ad) g.ph = 0; }
+  } else {
     const scrub = []; for (let i = 0; i < N; i++) if (terr[i] === T.SCRUB) scrub.push(i);
     scrub.sort((a, b) => cx(b) - cx(a));
     const east = scrub.slice(0, Math.max(3, scrub.length >> 1));

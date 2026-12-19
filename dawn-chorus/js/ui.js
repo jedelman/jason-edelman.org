@@ -4,6 +4,7 @@
 import { NB } from './hex.js';
 import { T, TERRAIN, isSprawl, NF, FOODS, FOOD_COLOR, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS, SUCCESSION, NEXT_STAGE, EAT, SPECIES, NATIVES, NEST_WORD, TOOLS, TOOL, RANKS } from './data.js';
 import { SWEEP, DUSK, NIGHT } from './sim.js';
+import { findPlaces, placeLabel, nestWords, COMMON_WORD, HAB_WORD, NICHE_WORD, MIN_BIRDS, nearestPlace } from './atlas.js';
 import { portraitEl } from './birdart.js';
 import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
 
@@ -206,13 +207,14 @@ export function createUI(G) {
     return t.cost;
   }
   function refreshTools() {
-    const sim = G.sim, key = S.tool + '|' + Math.floor(sim.song) + '|' + sim.easements + '|' + sim.stats.rewilded;
+    const sim = G.sim, key = S.tool + '|' + Math.floor(sim.song) + '|' + sim.easements + '|' + sim.stats.rewilded + '|' + (sim.land ? sim.land.biome + sim.land.trees : '');
     if (key === toolsKey) return;
     toolsKey = key;
     for (const t of TOOLS) {
       const b = toolEls[t.id], c = toolCost(t);
       b.classList.toggle('on', S.tool === t.id);
       b.classList.toggle('poor', sim.song < c);
+      if (t.id === 'grove') { const none = sim.land && sim.land.trees === 'none'; b.disabled = !!none; b.title = none ? 'No trees grow in this country.' : `${t.name}. ${t.text}`; }
       b.setAttribute('aria-pressed', S.tool === t.id ? 'true' : 'false');
       b.querySelector('.t-cost').textContent = c + (t.id === 'rewild' ? '+' : '');
     }
@@ -260,7 +262,7 @@ export function createUI(G) {
     if (p.limit >= 0) h += `<p class="i-p i-warn">Short of ${FOODS[p.limit]} within ${def.range} ${def.range === 1 ? 'hex' : 'hexes'}.</p>`;
     if (p.cow) h += '<p class="i-p i-warn">There is a cowbird egg in this nest.</p>';
     h += '<div class="i-rows">';
-    h += `<div class="i-row"><span>Nest</span><b>${NEST_WORD[p.slot] || NEST_WORD[def.nest] || def.nest}${p.hole === 'box' ? ' (box)' : ''}</b></div>`;
+    h += `<div class="i-row"><span>Nest</span><b>${def.nestWord || NEST_WORD[p.slot] || NEST_WORD[def.nest] || def.nest}${p.hole === 'box' ? ' (box)' : ''}</b></div>`;
     h += `<div class="i-row"><span>Broods this year</span><b>${p.broods} of ${def.broods}</b></div>`;
     h += `<div class="i-row"><span>Fledged</span><b>${p.fledgedYear} this year · ${p.fledgedTotal} in all</b></div>`;
     if (!def.invader) h += `<div class="i-row"><span>Last sang</span><b>${p.lastVal ? '+' + fmt(p.lastVal) + ' Song' : 'not yet'}</b></div>`;
@@ -282,7 +284,7 @@ export function createUI(G) {
     wrap.appendChild(b);
     if (sites) wrap.appendChild(el('p', 'i-p', 'Or choose one of the lit hexes yourself.'));
     let r = '<div class="i-rows">';
-    r += `<div class="i-row"><span>Nest</span><b>${NEST_WORD[def.nest] || def.nest}</b></div>`;
+    r += `<div class="i-row"><span>Nest</span><b>${def.nestWord || NEST_WORD[def.nest] || def.nest}</b></div>`;
     r += `<div class="i-row"><span>Feeds within</span><b>${def.range} ${def.range === 1 ? 'hex' : 'hexes'}</b></div>`;
     r += `<div class="i-row"><span>Clutch</span><b>${def.clutch} eggs · ${def.broods} ${def.broods === 1 ? 'brood' : 'broods'}</b></div>`;
     r += `<div class="i-row"><span>Sings</span><b>${fmt(def.song)} Song at dawn</b></div>`;
@@ -314,7 +316,7 @@ export function createUI(G) {
     if (sim.ease[i]) h += '<p class="i-p i-good"><b>Under easement.</b> It cannot be staked.</p>';
     else if (sim.isSanct(i) && !isSprawl(t)) h += '<p class="i-p i-good">Inside a sanctuary. It cannot be staked while the rare bird stays.</p>';
     if (sim.work[i]) h += `<p class="i-p">Work under way: ${fmt(Math.max(0, (sim.work[i].t1 - sim.t) / DAY))} days left.</p>`;
-    if (SUCCESSION[t] && !sim.work[i]) h += `<p class="i-p">Grows into ${TERRAIN[NEXT_STAGE[t]].name.toLowerCase()} in about ${Math.max(1, Math.round(SUCCESSION[t] - sim.age[i]))} days if left alone.</p>`;
+    if (sim.grows(i) >= 0 && !sim.work[i]) h += `<p class="i-p">Grows into ${TERRAIN[NEXT_STAGE[t]].name.toLowerCase()} in about ${Math.max(1, Math.round(SUCCESSION[t] - sim.age[i]))} days if left alone.</p>`;
     const cav = [];
     if (sim.cavS[i]) cav.push(`${sim.cavS[i]} small ${sim.cavS[i] === 1 ? 'hole' : 'holes'}`);
     if (sim.cavL[i]) cav.push(`${sim.cavL[i]} large ${sim.cavL[i] === 1 ? 'hole' : 'holes'}`);
@@ -421,19 +423,105 @@ export function createUI(G) {
   }
   const btn = (label, cls, fn) => { const b = el('button', 'act ' + (cls || '')); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); return b; };
 
+  // ---------- where the land is ----------
+  const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const num = (n) => Number(n).toLocaleString('en-US');
+  function placeLine(pl) {
+    if (!pl) return '<b>The classic land.</b> One imagined piece of the eastern seaboard, and the thirty birds painted by hand.';
+    const e = pl.eco, c = pl.cell;
+    let h = `<b>${esc(pl.label)}.</b> ${esc(e.name)}, in the ${esc(e.l1name)}. `;
+    if (!c) return h + 'No June bird list reaches this far.';
+    h += `${pl.species.length} birds are on the June list for this square of the map, from ${num(c.n)} records.`;
+    if (c.from) h += ' The list is borrowed from the nearest square that has enough records.';
+    if (!pl.playable) h += ` That is too few to play (it takes ${MIN_BIRDS}). Try a town nearby.`;
+    return h;
+  }
+  function syncPlace() {
+    const w = $('where'); if (w) w.textContent = G.place ? G.place.label : '';
+    document.title = G.place ? `Dawn Chorus: ${G.place.label}` : 'Dawn Chorus';
+  }
   function intro() {
     const c = el('div', 'card');
     c.innerHTML = `<p class="kicker">Four years on one piece of land</p><h1>Dawn Chorus</h1><hr class="dawnrule">
       <p class="lede">Each dawn a line of light crosses the land from the east, and every nesting pair sings as it is touched.</p>
       <p>What they sing is Song, and Song is what you spend. Flocks pass overhead. Call one down and a pair will settle, if the land has what that bird needs. Shape the land so more of them can stay.</p>
-      <p>The towns are growing, along the west road and out from the crossroads. On the fifth spring, morning shows what held.</p>
-      <p class="dim">Drag to move. Scroll or pinch to zoom: from far off every bird is a point of its own colour, and up close each one is itself. Space pauses. The birds are synthesized, so sound is worth having on.</p>`;
+      <p>The towns are growing, along the west road and out from the crossroads. On the fifth spring, morning shows what held.</p>`;
+    const box = el('div', 'where');
+    box.innerHTML = `<h2>Where is your land?</h2>
+      <p class="dim">Name a place in Canada, the United States or Mexico and the land becomes that country: its kind of ground, and every bird recorded there in June.</p>
+      <div class="where-row"><input id="placeIn" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="A town, or 36.85, -76.29" aria-label="A place name, or a latitude and longitude"><button type="button" class="act ghost" id="geoBtn">Use my location</button></div>
+      <ul class="sugg" id="sugg" hidden></ul>
+      <p class="where-now" id="whereNow" aria-live="polite"></p>
+      <p class="dim where-note">Your location is not sent anywhere. The maps and bird lists came with this page.</p>`;
+    c.appendChild(box);
+    c.appendChild(el('p', 'dim', 'Drag to move. Scroll or pinch to zoom: from far off every bird is a point of its own colour, and up close each one is itself. Space pauses. The birds are synthesized, so sound is worth having on.'));
     const row = el('div', 'btns');
     const go = btn('Begin', '', () => { G.do.begin(true); closeOverlay(); }); go.dataset.focus = '1';
     row.appendChild(go);
     row.appendChild(btn('Begin without sound', 'ghost', () => { G.do.begin(false); closeOverlay(); }));
+    const classic = btn('The classic land', 'ghost', () => { G.do.setPlace(null); show(null); });
+    row.appendChild(classic);
     c.appendChild(row);
     openOverlay('intro', c);
+
+    const input = box.querySelector('#placeIn'), sugg = box.querySelector('#sugg'), now = box.querySelector('#whereNow'), geo = box.querySelector('#geoBtn');
+    // a frame that forbids location (the artifact viewer does) gets no button for it
+    let canLocate = !!navigator.geolocation && !window.claude;
+    try { const fp = document.featurePolicy || document.permissionsPolicy; if (fp && fp.allowsFeature && !fp.allowsFeature('geolocation')) canLocate = false; } catch (err) { /* older browsers have no policy to ask */ }
+    if (!canLocate) geo.hidden = true;
+    let ticket = 0;
+    const say = (html, bad) => { now.innerHTML = html; now.classList.toggle('bad', !!bad); };
+    const show = (pl) => { say(placeLine(pl), pl && !pl.playable); classic.hidden = !G.place; };
+    async function choose(lat, lon, label) {
+      const my = ++ticket;
+      sugg.hidden = true; say('Reading the map\u2026');
+      let pl = null;
+      try { pl = await G.do.placeAt(lat, lon, label); } catch (err) { if (my === ticket) say('The map tables did not load. Check the connection and try again.', true); return; }
+      if (my !== ticket) return;
+      if (!pl) { say('That is off this map, which covers Canada, the United States and Mexico.', true); return; }
+      if (pl.playable) G.do.setPlace(pl);
+      show(pl);
+    }
+    async function suggest() {
+      const my = ++ticket, q = input.value;
+      let found = [];
+      try { found = await findPlaces(q); } catch (err) { say('The place names did not load. A latitude and longitude will still work.', true); return; }
+      if (my !== ticket) return;
+      sugg.replaceChildren();
+      for (const p of found) {
+        const li = el('li'), b = el('button'); b.type = 'button';
+        b.textContent = p.typed ? `Latitude ${p.lat}, longitude ${p.lon}` : placeLabel(p);
+        b.addEventListener('click', () => { input.value = p.typed ? p.name : placeLabel(p); choose(p.lat, p.lon, p.typed ? null : placeLabel(p)); });
+        li.appendChild(b); sugg.appendChild(li);
+      }
+      sugg.hidden = !found.length;
+      if (!found.length && q.trim().length >= 3) say('No place of that name on this map. Try the nearest town, or a latitude and longitude.', true);
+    }
+    let timer = 0;
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(suggest, 140); });
+    input.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { const first = sugg.querySelector('button'); if (first && !sugg.hidden) first.click(); else suggest().then(() => { const f = sugg.querySelector('button'); if (f) f.click(); }); }
+    });
+    geo.addEventListener('click', () => {
+      if (!navigator.geolocation) { say('This browser has no location service. Type a place name instead.', true); return; }
+      say('Asking the device where it is\u2026');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => { const { latitude: la, longitude: lo } = pos.coords; const near = await nearestPlace(la, lo); choose(la, lo, near ? `Near ${placeLabel(near)}` : 'Where you are'); },
+        (err) => say(err && err.code === 1 ? 'Location was not allowed. Type a place name instead.' : 'The device could not say where it is. Type a place name instead.', true),
+        { enableHighAccuracy: false, timeout: 12000, maximumAge: 3600000 },
+      );
+    });
+    show(G.place);
+    // a place carried in the address (?at=36.85,-76.29) or remembered from last time
+    let want = null;
+    try {
+      const at = new URLSearchParams(location.search).get('at');
+      const m = at && /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(at);
+      if (m) want = { lat: +m[1], lon: +m[2], label: null };
+      else if (!G.place) want = JSON.parse(localStorage.getItem('dawnchorus.place') || 'null');
+    } catch (err) { /* no address, no storage */ }
+    if (want && Number.isFinite(want.lat) && Number.isFinite(want.lon) && !G.place) choose(want.lat, want.lon, want.label);
   }
 
   function yearCard(e) {
@@ -480,6 +568,7 @@ export function createUI(G) {
     row.appendChild(w);
     row.appendChild(btn('New land', 'ghost', () => { closeOverlay(); G.do.newGame(); }));
     row.appendChild(btn('This land again', 'ghost', () => { closeOverlay(); G.do.newGame(f.seed); }));
+    row.appendChild(btn('Another place', 'ghost', () => { closeOverlay(); G.do.newGame(); intro(); }));
     row.appendChild(btn('Look at the land', 'ghost', () => { closeOverlay(); toast('Open the guide to see the results again.', 'info', -1, 8); }));
     c.appendChild(row);
     openOverlay('final', c);
@@ -494,7 +583,7 @@ export function createUI(G) {
     if (!known) { d.appendChild(el('div', '', '<div class="i-name" style="margin-top:12px">Not yet seen</div><p class="i-p">It has not passed over this land. Some birds only come when the land is ready for them, and a few not before the second or third year.</p>')); return d; }
     let h = `<div class="i-name" style="margin-top:12px">${def.name}</div><div class="i-sci">${def.sci}</div>`;
     h += `<p class="i-p"><b>${def.invader ? 'Where it turns up' : 'Needs'}.</b> ${def.needs}</p><div class="i-rows">`;
-    h += `<div class="i-row"><span>Nest</span><b>${NEST_WORD[def.nest] || def.nest}</b></div>`;
+    h += `<div class="i-row"><span>Nest</span><b>${def.nestWord || NEST_WORD[def.nest] || def.nest}</b></div>`;
     h += `<div class="i-row"><span>Feeds within</span><b>${def.range} ${def.range === 1 ? 'hex' : 'hexes'}</b></div>`;
     h += `<div class="i-row"><span>Clutch</span><b>${def.clutch} eggs · ${def.broods} ${def.broods === 1 ? 'brood' : 'broods'}</b></div>`;
     if (!def.invader) h += `<div class="i-row"><span>Dawn song</span><b>${fmt(def.song)}</b></div><div class="i-row"><span>Each fledgling</span><b>${def.pts} ${def.pts === 1 ? 'point' : 'points'}</b></div>`;
@@ -503,7 +592,19 @@ export function createUI(G) {
     if (def.powerName) h += `<p class="i-p"><b>${def.powerName}.</b> ${def.powerText}</p>`;
     h += `<p class="i-fact">${def.fact}</p>`;
     const life = LIFE[def.id];
-    if (life) {
+    if (def.gen) {
+      const d = def.data, cell = G.place && G.place.cell;
+      h += '<h3 class="i-life-h">What the tables say</h3><p class="i-life-note">This bird is drawn and voiced from measurements, not painted by hand. Its shape follows its bill, leg, wing and tail lengths; its colours are its family\u2019s, so the picture is a sketch and not a field mark.</p><dl class="i-life">';
+      h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
+      if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
+      if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;
+      const nw = nestWords(d.nest);
+      h += `<dt>Nest</dt><dd>${nw || 'Not in the nest table. The game gives it the site its family and country suggest.'}</dd>`;
+      h += `<dt>Eggs</dt><dd>${d.clutch ? `About ${d.clutch} to a clutch${d.inferred.includes('c') ? ' (the middle figure for its family; none is recorded for the species)' : ''}` : 'No clutch size on record; the game assumes four'}${d.broods ? `, ${d.broods} ${d.broods === 1 ? 'clutch' : 'clutches'} a year${d.inferred.includes('b') ? ' (family figure)' : ''}` : ''}.</dd>`;
+      h += `<dt>Here in June</dt><dd>${COMMON_WORD[def.cls]} on this square\u2019s June list${cell && cell.january ? (def.resident ? ', and still on the list in January' : ', and gone from it by January') : ''}.${d.introduced ? ' Introduced to North America.' : ''}</dd>`;
+      h += `<dt>Voice</dt><dd>Pitched near ${num(Math.round(d.hz / 10) * 10)} Hz, ${d.measured ? 'the measured peak of its song' : def.order === 'Passeriformes' ? 'the usual pitch for a songbird of its weight' : 'scaled from its weight'}. The pattern of notes is the game\u2019s own, not a recording of the bird.</dd>`;
+      h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['Nest traits database', 'https://doi.org/10.5281/zenodo.10128906'], ['Amniote life-history database', 'https://doi.org/10.1890/15-0846R.1'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e']]);
+    } else if (life) {
       h += '<h3 class="i-life-h">The bird itself</h3><p class="i-life-note">The numbers above are the game\u2019s. These are the bird\u2019s.</p><dl class="i-life">';
       for (const [k, label] of LIFE_LABELS) if (life[k]) h += `<dt>${label}</dt><dd>${life[k]}</dd>`;
       h += '</dl>' + srcLine(life.src);
@@ -518,7 +619,10 @@ export function createUI(G) {
     const c = el('div', 'card wide');
     const top = el('div', 'g-top');
     const known = (d) => sim.stats.bySp[d.id].seen > 0 || sim.stats.bySp[d.id].ever > 0;
+    // what has nested comes first, then what has been seen, then the rest; within each, the commoner bird first
+    const rank = (d) => (sim.stats.bySp[d.id].ever > 0 ? 0 : known(d) ? 1 : 2);
     const list = SPECIES.filter((d) => !d.invader || known(d));
+    if (G.place) list.sort((a, b) => rank(a) - rank(b) || (b.cls ?? 0) - (a.cls ?? 0) || (a.name < b.name ? -1 : 1));
     const nSeen = NATIVES.filter(known).length, nNest = NATIVES.filter((d) => sim.stats.bySp[d.id].ever > 0).length;
     top.appendChild(el('h1', 'small', 'Field guide'));
     top.appendChild(el('span', 'num', `<span style="color:var(--text-2);font-size:12px">${nSeen} of ${NATIVES.length} seen · ${nNest} have nested</span>`));
@@ -550,10 +654,29 @@ export function createUI(G) {
         });
         grid.appendChild(b);
       }
-      body.appendChild(grid); body.appendChild(detail); c.appendChild(body);
+      if (list.length > 40) {
+        // a long list gets a box to find a bird by name (only birds already seen have names)
+        const left = el('div', 'g-left'), find = el('input', 'g-find'); find.type = 'search'; find.placeholder = 'Find a bird you have seen'; find.setAttribute('aria-label', 'Find a bird by name');
+        find.addEventListener('keydown', (e) => e.stopPropagation());
+        find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); [...grid.children].forEach((b, i) => { b.hidden = !!q && !(known(list[i]) && list[i].name.toLowerCase().includes(q)); }); });
+        left.appendChild(find); left.appendChild(grid); body.appendChild(left);
+      } else body.appendChild(grid);
+      body.appendChild(detail); c.appendChild(body);
     } else if (guideTab === 'land') {
       const body = el('div', 'g-body single g-ref');
-      let h = '<h3>Ground</h3><dl>' + TERRAIN.map((t) => `<dt>${t.name}</dt><dd>${t.note}</dd>`).join('') + '</dl>';
+      let h = '';
+      if (G.place) {
+        const pl = G.place, e = pl.eco, cl = pl.cell, sq = `${Math.abs(cl.lat)}\u00b0${cl.lat < 0 ? 'S' : 'N'} ${Math.abs(cl.lon)}\u00b0${cl.lon < 0 ? 'W' : 'E'}`;
+        h += `<h3>This place</h3><dl><dt>${esc(pl.label)}</dt><dd>${esc(e.name)} (${e.code}), part of ${esc(e.l2name)}, in the ${esc(e.l1name)}. ${esc(pl.land.says)}</dd>`;
+        h += `<dt>The birds</dt><dd>${pl.species.length} species that could nest here, from ${num(cl.n)} June records in the one-degree square whose south-west corner is ${sq}${cl.from ? `, borrowed because this place\u2019s own square has too few (the list is from ${esc(cl.from)})` : ''}. ${pl.species.filter((d) => d.painted).length} of them are painted by hand; the rest are drawn from measurements.`;
+        if (cl.january) h += ` A bird counts as staying the winter when it is still on the square\u2019s list in January (${num(cl.january)} records).`;
+        h += '</dd>';
+        if (pl.parasites.length) h += `<dt>Lays in other birds\u2019 nests</dt><dd>${pl.parasites.map((d) => esc(d.name)).join(', ')}. ${pl.parasites.length > 1 ? 'They build' : 'It builds'} no nest, so ${pl.parasites.length > 1 ? 'they are' : 'it is'} in the game as the eggs that turn up in open nests near lawn and roofs.</dd>`;
+        if (pl.visitors.length) h += `<dt>Seen in June but not nesting on this continent</dt><dd>${pl.visitors.map((d) => esc(d.name)).join(', ')}.</dd>`;
+        h += `<dt>What a June list is</dt><dd>Every bird reported here in June since 2005, mostly by people keeping eBird checklists. It is nearly all breeding birds, with a few late migrants and summering strays, and it misses birds that are hard to find. A bird is left off below three in ten thousand records.</dd></dl>`
+          + srcLine([['CEC Ecological Regions of North America', 'https://www.epa.gov/eco-research/ecoregions-north-america'], ['GBIF occurrence records', 'https://www.gbif.org/'], ['eBird Observation Dataset', 'https://doi.org/10.15468/aomfnb']]);
+      }
+      h += '<h3>Ground</h3><dl>' + TERRAIN.filter((t, i) => !G.place || i > 6 || G.place.land.mix[i] > 0 || G.place.land.trees !== 'none').map((t) => `<dt>${t.name}</dt><dd>${t.note}</dd>`).join('') + '</dl>';
       h += '<h3>Works</h3><dl>' + TOOLS.map((t) => `<dt>${t.name}</dt><dd>${t.text}</dd>`).join('') + '</dl>';
       h += '<h3>Things to watch for</h3><dl>'
         + '<dt>The young of the year</dt><dd>Fledged young stay near the nest. Migrants take theirs south in autumn; residents keep theirs until spring.</dd>'
@@ -569,7 +692,7 @@ export function createUI(G) {
         + '<dt>Cowbirds</dt><dd>Lawn or built ground within 2 hexes lets cowbirds reach an open nest. They reach half as many beside red-winged blackbirds.</dd>'
         + '<dt>Starlings</dt><dd>They need lawn within 5 hexes. They take woodpecker holes and big boxes, and cannot get into a small box.</dd>'
         + '<dt>Cats</dt><dd>A cat hunts near the house it came from, most of all in the first hex or two.</dd></dl>';
-      h += '<h3>Neighbours</h3><dl>' + NEIGHBOURS.map(([n, t, src]) => `<dt>${n}</dt><dd>${t}${srcLine(src)}</dd>`).join('') + '</dl>';
+      h += `<h3>Neighbours</h3>${G.place ? '<p class="i-life-note">These are about the thirty painted birds, and hold wherever those birds are on the list.</p>' : ''}<dl>` + NEIGHBOURS.map(([n, t, src]) => `<dt>${n}</dt><dd>${t}${srcLine(src)}</dd>`).join('') + '</dl>';
       h += '<h3>The score</h3><dl><dt>Young fledged</dt><dd>Each fledgling is worth its species&rsquo; points. Harder birds are worth more.</dd><dt>Year goals</dt><dd>One each year: 10, 15, 20 and 25 points.</dd><dt>At the last dawn</dt><dd>3 for every staked hex held, 2 for every voice in the chorus, 6 for every species nesting, 10 more for each rare one.</dd></dl>';
       if (learned.length) h += '<h3>What the land has shown you</h3><ol>' + learned.map((t) => `<li>${t}</li>`).join('') + '</ol>';
       body.innerHTML = h;
@@ -665,7 +788,7 @@ export function createUI(G) {
 
   syncSpeed();
   return {
-    frame, onEvent, reset, syncSpeed, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
+    frame, onEvent, reset, syncSpeed, syncPlace, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
     get overlay() { return overlayKind; },
     pad() {
       const cs = getComputedStyle(document.documentElement), px = (v) => parseFloat(cs.getPropertyValue(v)) || 0;

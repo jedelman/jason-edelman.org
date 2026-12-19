@@ -64,7 +64,9 @@ export const LOAD = [1, 1, 1.5, 2.5, 3.5]; // food carried per trip, by size
 //   w whistle, b buzz, t trill, n noise burst, h harsh
 const rep = (n, notes) => { const o = []; for (let i = 0; i < n; i++) o.push(...notes); return o; };
 
-export const SPECIES = [
+// The thirty birds painted and written by hand. The classic land plays with these alone; a real place uses
+// them wherever they are on its June list, beside every other bird there (js/atlas.js).
+export const CLASSIC = [
   {
     id: 'cawr', name: 'Carolina Wren', sci: 'Thryothorus ludovicianus', home: 'scrub', resident: true,
     nest: 'nook', terr: [T.SCRUB, T.WOOD, T.OLD, T.PAVE], req: null, needs: 'Any nook: a thicket, a woodpile, a box, an eave.',
@@ -398,9 +400,21 @@ export const SPECIES = [
   },
 ];
 
-export const SP = {};
-SPECIES.forEach((s, i) => { s.idx = i; SP[s.id] = s; });
-export const NATIVES = SPECIES.filter((s) => !s.invader);
+// The birds in play. These three are live bindings: setRoster swaps them for a place's own list.
+export let SPECIES = CLASSIC, SP = {}, NATIVES = [];
+export function setRoster(list) {
+  SPECIES = list; SP = {};
+  SPECIES.forEach((s, i) => { s.idx = i; SP[s.id] = s; });
+  NATIVES = SPECIES.filter((s) => !s.invader);
+}
+setRoster(CLASSIC);
+
+// What the ground is called here. The nine kinds stay the same everywhere; a biome gives the wild ones its own words.
+const TERRAIN0 = TERRAIN.map((t) => t.name);
+export function setGroundNames(names, lawn) {
+  TERRAIN.forEach((t, i) => { t.name = (names && names[i]) || TERRAIN0[i]; });
+  if (lawn) TERRAIN[T.LAWN].name = lawn;
+}
 
 export const NEST_WORD = {
   nook: 'any nook', shrub: 'in a shrub', cavS: 'small cavity', cavL: 'large cavity', excav: 'digs its own hole',

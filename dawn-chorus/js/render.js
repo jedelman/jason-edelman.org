@@ -16,7 +16,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (f) => f * f * (3 - 2 * f);
 
 // base colour per terrain, per season
-const PAL = [
+const PAL0 = [
   ['#3f86a0', '#3a829f', '#3d7b92', '#527f90'],
   ['#74a060', '#5f9650', '#a39a55', '#b3aa86'],
   ['#b9a17e', '#b79c76', '#ae9472', '#cbc3b2'],
@@ -36,6 +36,10 @@ const NEST_OFF = {
 };
 
 export function createRenderer(canvas, sim) {
+  // how this land looks: a biome may bring its own ground colours, evergreen woods, and no snow
+  const skin = (sim.land && sim.land.look) || {};
+  const PAL = PAL0.map((row, t) => (skin.pal && skin.pal[t] ? skin.pal[t].map(hex2rgb) : row));
+  const SNOW = skin.snow !== false, FALL = skin.fall !== false, EVERGREEN = !!skin.evergreen;
   const ctx = canvas.getContext('2d');
   const land = document.createElement('canvas');
   land.width = Math.ceil(WORLD_W * LS); land.height = Math.ceil(WORLD_H * LS);
@@ -188,9 +192,9 @@ export function createRenderer(canvas, sim) {
         for (let k = 0; k < n; k++) {
           const px = rx(k), py = ry(k), r = old ? 10.5 + hsh(i, k + 5) * 4.5 : 6.5 + hsh(i, k + 5) * 3.5;
           let col = shade(base, 0.86 + hsh(i, k + 6) * 0.22);
-          if (autumn) col = shade(AUTUMN[Math.floor(hsh(i, k + 9) * AUTUMN.length)], old ? 0.82 : 1);
+          if (autumn && FALL) col = shade(AUTUMN[Math.floor(hsh(i, k + 9) * AUTUMN.length)], old ? 0.82 : 1);
           dot(px + 2.5, py + 3.5, r, 'rgba(0,0,0,0.22)');
-          if (winter) {
+          if (winter && !EVERGREEN) {
             dot(px, py, r, rgb(shade(base, 0.9), 0.55));
             c.strokeStyle = rgb(shade(base, 0.6), 0.8); c.lineWidth = 0.9;
             for (let b = 0; b < 5; b++) { const a = b * 1.26 + hsh(i, k) * 2; c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(a) * r * 0.9, py + Math.sin(a) * r * 0.9); c.stroke(); }
@@ -205,8 +209,8 @@ export function createRenderer(canvas, sim) {
           c.strokeStyle = '#cfc8b8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(px, py + 4); c.lineTo(px, py - 5); c.moveTo(px, py - 2); c.lineTo(px + 4, py - 5); c.moveTo(px, py); c.lineTo(px - 4, py - 3); c.stroke();
         }
       }
-      if (winter && !isSprawl(t) && t !== T.WATER) for (let k = 70; k < 74; k++) { c.fillStyle = 'rgba(255,255,255,0.42)'; c.beginPath(); c.ellipse(rx(k), ry(k), 5 + hsh(i, k) * 6, 3 + hsh(i, k + 1) * 3, hsh(i, k + 2) * 3, 0, 7); c.fill(); }
-      if (winter && t === T.LAWN) { c.fillStyle = 'rgba(255,255,255,0.3)'; hexPath(c, x, y, S * 0.98); c.fill(); }
+      if (winter && SNOW && !isSprawl(t) && t !== T.WATER) for (let k = 70; k < 74; k++) { c.fillStyle = 'rgba(255,255,255,0.42)'; c.beginPath(); c.ellipse(rx(k), ry(k), 5 + hsh(i, k) * 6, 3 + hsh(i, k + 1) * 3, hsh(i, k + 2) * 3, 0, 7); c.fill(); }
+      if (winter && SNOW && t === T.LAWN) { c.fillStyle = 'rgba(255,255,255,0.3)'; hexPath(c, x, y, S * 0.98); c.fill(); }
     }
     // paper
     c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.55;

@@ -1,11 +1,12 @@
-// Headless players. node test/bot.mjs [policy] [seed] [-v]
+// Headless players. node test/bot.mjs [policy] [seed] [-v] [--at lat,lon]
 // Policies: idle, caller, steward (acts every second), human (one action every 5 s), casual (one every 10 s).
 import { createSim } from '../js/sim.js';
 import { N, NB, within, dist } from '../js/hex.js';
-import { T, isSprawl, isWet, isWood, DAY, SP, TOOL, SEASONS, NF } from '../js/data.js';
+import { T, isSprawl, isWet, isWood, DAY, NATIVES, TOOL, SEASONS, NF } from '../js/data.js';
 
-export function play(policy, seed, verbose) {
-  const sim = createSim({ seed });
+export function play(policy, seed, verbose, opts = {}) {
+  const sim = createSim({ seed, ...opts });
+  const boxBird = NATIVES.find((d) => d.nest === 'cavS');
   const hist = [];
   let lastYear = -1, guard = 0;
   const count = (t) => { let n = 0; for (let i = 0; i < N; i++) if (sim.terr[i] === t) n++; return n; };
@@ -41,7 +42,7 @@ export function play(policy, seed, verbose) {
     const staked = tiles((i) => sim.stake[i] > 0 && !sim.pairsAt[i].some((p) => !p.def.invader));
     if (staked.length && s >= TOOL.easement.cost + sim.easements + 6 && sim.stake[staked[0]] - sim.t < 12) act('easement', staked[0]);
     if (s >= 9) {
-      const freeBox = tiles((i) => sim.boxS[i] > 0 && sim.canNest(SP.cach, i)).length;
+      const freeBox = boxBird ? tiles((i) => sim.boxS[i] > 0 && sim.canNest(boxBird, i)).length : 1;
       if (freeBox < 1) {
         const spots = tiles((i) => sim.terr[i] === T.MEADOW && sim.boxS[i] === 0 && !sim.reqOK('nearPave2', i));
         if (spots.length) act('boxS', rnd(spots));
@@ -61,7 +62,16 @@ export function play(policy, seed, verbose) {
 if (process.argv[1].endsWith('bot.mjs')) {
   const policy = process.argv[2] || 'steward', seed = +(process.argv[3] || 1), verbose = process.argv.includes('-v');
   const t0 = Date.now();
-  const { sim, hist } = play(policy, seed, verbose);
+  let opts = {};
+  const at = process.argv.indexOf('--at');
+  if (at > 0) {
+    const { placeAt, enter } = await import('../js/atlas.js');
+    const [lat, lon] = process.argv[at + 1].split(',').map(Number);
+    const place = await placeAt(lat, lon);
+    console.log(place.eco.name, '|', place.eco.l1name, '|', place.species.length, 'birds');
+    opts = enter(place);
+  }
+  const { sim, hist } = play(policy, seed, verbose, opts);
   console.table(hist);
   console.log(policy, 'seed', seed, 'final', JSON.stringify(sim.final), 'ms', Date.now() - t0);
   const st = sim.stats; console.log(`eggs ${st.eggs} fledged ${st.fledged} (${(100 * st.fledged / st.eggs).toFixed(0)}%) starved ${st.starved} raids ${st.raids} nests ${st.nests} lostPairs ${st.lost} held ${st.held} rewilded ${st.rewilded} called ${st.called}`);
