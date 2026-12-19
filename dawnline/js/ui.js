@@ -41,6 +41,9 @@ const TIPS = {
   cavity: () => 'A woodpecker has dug a hole. Next year it digs a new one, and the old one is open to birds that cannot dig their own.',
   depart: () => 'The migrants have left for the winter. Pairs that raised young here are the likeliest to come back in spring.',
   nosite: (d) => `Nowhere for a ${d.name} to nest yet. ${d.needs}`,
+  gather: (n) => `Dusk. ${n} young of the year are gathering over the marsh, as they will every evening until the migrants leave. Each one fledged from a nest on this land.`,
+  guests: () => 'Winter guests are down from the north: ducks rafting on open water, geese on the meadows. They do not nest and earn no Song. Open water and meadow are what bring them.',
+  ghost: () => 'The numbers on the lit hexes are the Song that pair would sing for there at a spring dawn. A second number is what its voice would add to neighbours that sing after it.',
 };
 function plural(name) { return /s$|x$|ch$/.test(name) ? name + 'es' : /y$/.test(name) && !/[aeiou]y$/.test(name) ? name : name + 's'; }
 
@@ -422,8 +425,8 @@ export function createUI(G) {
     c.innerHTML = `<p class="kicker">Four years on one piece of land</p><h1>Dawnline</h1><hr class="dawnrule">
       <p class="lede">Each dawn a line of light crosses the land from the east, and every nesting pair sings as it is touched.</p>
       <p>What they sing is Song, and Song is what you spend. Flocks pass overhead. Call one down and a pair will settle, if the land has what that bird needs. Shape the land so more of them can stay.</p>
-      <p>The town is growing from the west. On the fifth spring, morning shows what held.</p>
-      <p class="dim">Drag to move. Scroll or pinch to zoom. Space pauses. The birds are synthesized, so sound is worth having on.</p>`;
+      <p>The towns are growing, along the west road and out from the crossroads. On the fifth spring, morning shows what held.</p>
+      <p class="dim">Drag to move. Scroll or pinch to zoom: from far off every bird is a point of its own colour, and up close each one is itself. Space pauses. The birds are synthesized, so sound is worth having on.</p>`;
     const row = el('div', 'btns');
     const go = btn('Begin', '', () => { G.do.begin(true); closeOverlay(); }); go.dataset.focus = '1';
     row.appendChild(go);
@@ -472,8 +475,9 @@ export function createUI(G) {
     h += `<p class="dim">${f.pairs} native pairs on ${f.wild} wild hexes, of ${G.wild0} at the start. The last dawn was worth ${fmt(f.chorus)} Song.${nextRank ? ` ${nextRank[1]} begins at ${nextRank[0]}.` : ''}${best && best >= f.total ? ` Your best is ${best}.` : best ? ` Your best was ${best}.` : ''} Land number ${f.seed}.</p>`;
     c.innerHTML = h;
     const row = el('div', 'btns');
-    const a = btn('New land', '', () => { closeOverlay(); G.do.newGame(); }); a.dataset.focus = '1';
-    row.appendChild(a);
+    const w = btn('Watch the four years', '', () => { closeOverlay(); G.do.lapse(finalCard); }); w.dataset.focus = '1';
+    row.appendChild(w);
+    row.appendChild(btn('New land', 'ghost', () => { closeOverlay(); G.do.newGame(); }));
     row.appendChild(btn('This land again', 'ghost', () => { closeOverlay(); G.do.newGame(f.seed); }));
     row.appendChild(btn('Look at the land', 'ghost', () => { closeOverlay(); toast('Open the guide to see the results again.', 'info', -1, 8); }));
     c.appendChild(row);
@@ -543,10 +547,18 @@ export function createUI(G) {
       const body = el('div', 'g-body single g-ref');
       let h = '<h3>Ground</h3><dl>' + TERRAIN.map((t) => `<dt>${t.name}</dt><dd>${t.note}</dd>`).join('') + '</dl>';
       h += '<h3>Works</h3><dl>' + TOOLS.map((t) => `<dt>${t.name}</dt><dd>${t.text}</dd>`).join('') + '</dl>';
+      h += '<h3>Things to watch for</h3><dl>'
+        + '<dt>The young of the year</dt><dd>Fledged young stay near the nest. Migrants take theirs south in autumn; residents keep theirs until spring.</dd>'
+        + '<dt>The gathering</dt><dd>From midsummer until the migrants leave, the year&rsquo;s young gather over the widest marsh each evening. The flock is as large as the number you fledged.</dd>'
+        + '<dt>Leaving and coming back</dt><dd>Flocks overhead move up the land in spring and summer and down it in autumn and winter. Your own migrants leave by the south edge and return by it.</dd>'
+        + '<dt>Winter guests</dt><dd>Ducks raft on open water and geese graze meadow away from lawns. They do not nest and earn no Song.</dd>'
+        + '<dt>Lights at night</dt><dd>Every nest shows as a light in its bird&rsquo;s colour until the dawn line reaches it.</dd>'
+        + '<dt>The years in a minute</dt><dd>The land keeps a record of every dawn. Play it back from the top of this page, or after the last dawn.</dd></dl>';
       h += '<h3>The score</h3><dl><dt>Young fledged</dt><dd>Each fledgling is worth its species&rsquo; points. Harder birds are worth more.</dd><dt>Year goals</dt><dd>One each year: 10, 15, 20 and 25 points.</dd><dt>At the last dawn</dt><dd>3 for every staked hex held, 2 for every voice in the chorus, 6 for every species nesting, 10 more for each rare one.</dd></dl>';
       if (learned.length) h += '<h3>What the land has shown you</h3><ol>' + learned.map((t) => `<li>${t}</li>`).join('') + '</ol>';
       body.innerHTML = h;
       if (sim.final) { const b = btn('See the results again', 'ghost', () => { closeOverlay(); finalCard(); }); b.style.width = 'auto'; body.prepend(b); }
+      else if (sim.history.length > 3) { const b = btn('Watch the land so far', 'ghost', () => { closeOverlay(); G.do.lapse(); }); b.style.width = 'auto'; body.prepend(b); }
       c.appendChild(body);
     } else {
       const body = el('div', 'g-body single g-ref');
@@ -584,7 +596,7 @@ export function createUI(G) {
       case 'season':
         if (e.final) { showBanner('The fifth spring', 'Listen to who comes back', 5); break; }
         if (sim.t > 1) showBanner(SEASONS[e.season], `Year ${e.year + 1}`);
-        if (e.season === 3) tip('winter');
+        if (e.season === 3 && !tip('winter')) tip('guests');
         break;
       case 'yearEnd': if (e.year < YEARS) yearCard(e); break;
       case 'over': setTimeout(finalCard, 2600); break;
@@ -592,7 +604,18 @@ export function createUI(G) {
   }
 
   // ---------- every frame ----------
+  let lapseDay = -1;
+  function lapseFrame(li) {
+    if (li.day === lapseDay) return;
+    lapseDay = li.day;
+    const y = Math.floor(li.day / 12), se = Math.floor(li.day / 3) % 4;
+    banner.innerHTML = `<div class="b-big">${y >= 4 ? 'The fifth spring' : `Year ${y + 1} &middot; ${SEASONS[se]}`}</div><div class="b-small">${li.pairs} pairs &middot; ${li.species} species &middot; ${li.fledged} fledged</div>`;
+    clearTimeout(bannerT); banner.classList.add('show', 'lapse');
+  }
+  function lapseEnd() { lapseDay = -1; banner.classList.remove('show', 'lapse'); }
   function frame() {
+    const li = G.r.lapseInfo();
+    if (li) { lapseFrame(li); return; }
     const sim = G.sim;
     const song = Math.floor(sim.song);
     if (song !== lastSong) { lastSong = song; $('song').textContent = song; }
@@ -626,7 +649,7 @@ export function createUI(G) {
 
   syncSpeed();
   return {
-    frame, onEvent, reset, syncSpeed, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard,
+    frame, onEvent, reset, syncSpeed, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
     get overlay() { return overlayKind; },
     pad() {
       const cs = getComputedStyle(document.documentElement), px = (v) => parseFloat(cs.getPropertyValue(v)) || 0;

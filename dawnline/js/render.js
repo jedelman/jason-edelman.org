@@ -2,10 +2,10 @@
 // changes or the season turns; everything that moves is drawn over it each frame.
 
 import { N, NB, RING, col, cx, cy, S, SQ3, WORLD_W, WORLD_H } from './hex.js';
-import { T, isSprawl, isWood, DAY, DAYS_PER_SEASON, EAT } from './data.js';
+import { T, isSprawl, isWood, DAY, DAYS_PER_SEASON, EAT, SPECIES } from './data.js';
 import { SWEEP, DUSK, NIGHT } from './sim.js';
 
-const LS = 2;
+const LS = 1.6;
 const hsh = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
 const hex2rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
@@ -224,13 +224,13 @@ export function createRenderer(canvas, sim) {
   let seasonKey = '', landV = -1, lastDiff = 0;
   function queueAll() {
     queue.length = 0;
-    const bands = 14, w = WORLD_W / bands;
+    const bands = 24, w = WORLD_W / bands;
     for (let b = bands - 1; b >= 0; b--) queue.push([b * w, 0, (b + 1) * w, WORLD_H]); // east to west, the way the light comes
   }
   function diffLand() {
     let n = 0; const changed = [];
     for (let i = 0; i < N; i++) { const k = look(i); if (k !== shown[i]) { shown[i] = k; changed.push(i); n++; } }
-    if (n > 70) { queueAll(); return; }
+    if (n > 140) { queueAll(); return; }
     const R = S * 1.5 + 8;
     for (const i of changed) queue.push([Math.max(0, cx(i) - R), Math.max(0, cy(i) - R), Math.min(WORLD_W, cx(i) + R), Math.min(WORLD_H, cy(i) + R)]);
   }
@@ -282,9 +282,10 @@ export function createRenderer(canvas, sim) {
   }
   function flockPos(o, t) {
     const f = clamp((t - o.t0) / (o.t1 - o.t0), 0, 1);
-    const x = o.dir > 0 ? -70 + (WORLD_W + 140) * f : WORLD_W + 70 - (WORLD_W + 140) * f;
-    const y = (o.y0 + (o.y1 - o.y0) * f) * WORLD_H + Math.sin(f * 9 + o.id) * 26;
-    return [x, y, o.dir > 0 ? 0.08 * Math.cos(f * 9 + o.id) : Math.PI - 0.08 * Math.cos(f * 9 + o.id)];
+    // up the flyway in spring and summer, down it in autumn and winter
+    const y = o.dir > 0 ? WORLD_H + 70 - (WORLD_H + 140) * f : -70 + (WORLD_H + 140) * f;
+    const x = (o.y0 + (o.y1 - o.y0) * f) * WORLD_W + Math.sin(f * 9 + o.id) * 26;
+    return [x, y, (o.dir > 0 ? -1 : 1) * Math.PI / 2 + 0.1 * Math.cos(f * 9 + o.id)];
   }
 
   function sprite(x, y, heading, def, flying, t, seed, scale = 1) {
@@ -322,7 +323,6 @@ export function createRenderer(canvas, sim) {
       }
       case 'fledge': {
         const p = nestPos(e.pair);
-        for (let k = 0; k < Math.min(e.n, 8); k++) fx.push({ kind: 'fledge', x: p._nx, y: p._ny, hx: p._nx, hy: p._ny, a: hsh(e.pair.id + k, t) * 6.28, t0: t, life: 14 + k, def: e.pair.def, seed: e.pair.id + k * 13 });
         floats.push({ x: p._nx, y: p._ny - 8, t0: t, life: 2.8, text: `+${e.pts}`, c: '#bfeee4', big: true });
         rings.push({ x: p._nx, y: p._ny, t0: t, life: 1.4, c: '#bfeee4', r: 26 });
         break;
@@ -338,7 +338,7 @@ export function createRenderer(canvas, sim) {
         break;
       case 'lost': {
         const p = e.pair; if (p._nx == null) break;
-        if (e.reason === 'depart') for (let k = 0; k < 2; k++) fx.push({ kind: 'leave', x: p._nx, y: p._ny, tx: p._nx + (hsh(p.id, k) - 0.5) * 260, ty: WORLD_H + 90, t0: t + hsh(p.id, k + 4) * 3, life: 6, def: p.def, seed: p.id + k });
+        if (e.reason === 'depart') for (let k = 0, n = 2 + Math.min(p.fledgedYear || 0, YOUNG_MAX); k < n; k++) fx.push({ kind: 'leave', x: p._nx, y: p._ny, tx: p._nx + (hsh(p.id, k) - 0.5) * 260, ty: WORLD_H + 90, t0: t + hsh(p.id, k + 4) * 5, life: 5 + (WORLD_H - p._ny) / 130, def: p.def, seed: p.id + k });
         else { rings.push({ x: p._nx, y: p._ny, t0: t, life: 2, c: '#9aa0b8', r: 22 }); for (let k = 0; k < 2; k++) fx.push({ kind: 'leave', x: p._nx, y: p._ny, tx: p._nx + (hsh(p.id, k) - 0.5) * 500, ty: -90, t0: t, life: 7, def: p.def, seed: p.id + k }); }
         break;
       }
@@ -349,9 +349,244 @@ export function createRenderer(canvas, sim) {
       case 'act': if (e.cost) floats.push({ x: cx(e.tile), y: cy(e.tile) - 10, t0: t, life: 1.8, text: `−${e.cost}`, c: '#ffd9a0' }); break;
       case 'cavity': floats.push({ x: cx(e.tile), y: cy(e.tile) - 10, t0: t, life: 2.6, text: e.snag ? 'snag' : e.big ? 'new large hole' : 'new hole', c: '#e8dcc0' }); break;
       case 'sprout': case 'succeed': rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 2, c: '#9fe08a', r: 34 }); break;
-      case 'passage': fx.push({ kind: 'passage', t0: t, life: 9, seed: t, n: 10 + e.v * 3 }); break;
+      case 'passage': fx.push({ kind: 'passage', t0: t, life: 16, seed: t, n: 30 + e.v * 14, south: sim.season() >= 2 }); break;
+      case 'over': raise('lift'); break;
       case 'pollinate': rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 1.6, c: '#f2a6dc', r: 22 }); break;
     }
+  }
+
+
+  // ---------- the young of the year, and every bird as a mote from far off ----------
+  const FAR = 0.6, YOUNG_MAX = 6;
+  const mbuf = new Float32Array(3 * 9000);
+  const motes = new Map();
+  function mote(def) {
+    let c = motes.get(def.id);
+    if (!c) {
+      let best = null, bs = -1;
+      for (const h of [def.c1, def.c2, def.c3]) { const v = hex2rgb(h), mxv = Math.max(v[0], v[1], v[2]), sc = (mxv - Math.min(v[0], v[1], v[2])) * 1.2 + mxv * 0.6; if (sc > bs) { bs = sc; best = v; } }
+      c = rgb(mix(best, [255, 255, 255], 0.22)); motes.set(def.id, c);
+    }
+    return c;
+  }
+  const yo = [0, 0, 0, false], pA = [0, 0], pB = [0, 0];
+  function youngPos(p, j, t) {
+    const seed = p.id * 31 + j * 7, per = 7 + hsh(seed, 2) * 6, u = (t + hsh(seed, 3) * per) / per, k = Math.floor(u), f = u - k;
+    const perch = (n, o) => { const a = hsh(seed, n * 2 + 11) * 6.283, r = 13 + hsh(seed, n * 2 + 12) * 30; o[0] = p._nx + Math.cos(a) * r; o[1] = p._ny + Math.sin(a) * r * 0.8; };
+    perch(k, pB);
+    const fl = 1.1 / per;
+    if (f < fl) { perch(k - 1, pA); const g = smooth(f / fl); yo[0] = pA[0] + (pB[0] - pA[0]) * g; yo[1] = pA[1] + (pB[1] - pA[1]) * g - Math.sin(g * Math.PI) * 5; yo[2] = Math.atan2(pB[1] - pA[1], pB[0] - pA[0]); yo[3] = true; }
+    else { yo[0] = pB[0]; yo[1] = pB[1] + Math.abs(Math.sin(t * 2.2 + seed)) * -1.2; yo[2] = hsh(seed, k) > 0.5 ? 0 : 3; yo[3] = false; }
+    return yo;
+  }
+
+  // ---------- the gathering: the year's young over the marsh at dusk, and the last lifting ----------
+  const MAXB = 900, CELL = 30, GW = Math.ceil(WORLD_W / CELL) + 8, GH = Math.ceil(WORLD_H / CELL) + 8;
+  const flock = {
+    mode: 'off', n: 0, alpha: 0, x: new Float32Array(MAXB), y: new Float32Array(MAXB), vx: new Float32Array(MAXB), vy: new Float32Array(MAXB),
+    def: new Array(MAXB), cx: 0, cy: 0, last: 0, t0: 0, head: new Int16Array(GW * GH), next: new Int16Array(MAXB), day: -1,
+  };
+  function roost() {
+    let best = -1, bs = -1;
+    for (let i = 0; i < N; i++) {
+      if (sim.terr[i] !== T.MARSH && sim.terr[i] !== T.WATER) continue;
+      let s = 0; for (let dd = 0; dd <= 2; dd++) for (const j of RING[i][dd]) s += sim.terr[j] === T.MARSH ? 2 : sim.terr[j] === T.WATER ? 1 : 0;
+      if (s > bs) { bs = s; best = i; }
+    }
+    return best;
+  }
+  const flockers = (p) => !p.def.invader && !p.def.nocturnal && p.def.size <= 3;
+  function youngAbroad() { let n = 0; for (const p of sim.pairs) if (flockers(p)) n += p.fledgedYear; return n; }
+  function raise(mode) {
+    const lift = mode === 'lift';
+    const list = [], ws = []; let tot = 0;
+    for (const p of sim.pairs) {
+      if (p.def.invader) continue;
+      const w = lift ? 2 + Math.min(8, sim.stats.bySp[p.sp].fledged / Math.max(1, sim.stats.bySp[p.sp].pairs)) : flockers(p) ? p.fledgedYear : 0;
+      if (w > 0) { list.push(p); ws.push(w); tot += w; }
+    }
+    if (!list.length) return;
+    const n = Math.min(MAXB, Math.round(tot)), per = n / tot;
+    let k = 0;
+    for (let q = 0; q < list.length && k < n; q++) {
+      const p = nestPos(list[q]); let m = Math.max(1, Math.round(ws[q] * per));
+      while (m-- > 0 && k < n) {
+        flock.x[k] = p._nx + (hsh(k, 1) - 0.5) * 30; flock.y[k] = p._ny + (hsh(k, 2) - 0.5) * 30;
+        const a = hsh(k, 3) * 6.283; flock.vx[k] = Math.cos(a) * 40; flock.vy[k] = Math.sin(a) * 40; flock.def[k] = p.def; k++;
+      }
+    }
+    flock.n = k; flock.mode = mode; flock.alpha = 0; flock.t0 = flock.last = lift ? performance.now() / 1000 : sim.t;
+    if (lift) { flock.cx = WORLD_W / 2; flock.cy = WORLD_H / 2; }
+    else { const r = roost(); flock.cx = r >= 0 ? cx(r) : WORLD_W / 2; flock.cy = r >= 0 ? cy(r) : WORLD_H / 2; }
+  }
+  function flockStep(t, d) {
+    if (reduce) { flock.mode = 'off'; return; } // people who ask for less motion get none of this
+    if (flock.mode !== 'lift') {
+      const yd = sim.yearDay(), day = sim.dayIdx();
+      const want = !sim.over && !sim.finalPhase && yd >= 4 && yd < 8.74 && d >= 0.46 && d < 0.8;
+      if (want && flock.mode === 'off' && flock.day !== day && youngAbroad() >= 12) { flock.day = day; raise('gather'); }
+      else if (!want && flock.mode === 'gather') flock.mode = 'off';
+    }
+    if (flock.mode === 'off') return;
+    const lift = flock.mode === 'lift', clock = lift ? performance.now() / 1000 : t;
+    const dt = Math.min(0.06, clock - flock.last); flock.last = clock;
+    const age = clock - flock.t0, settle = !lift && d >= 0.765;
+    flock.alpha = settle ? clamp((0.8 - d) / 0.03, 0, 1) : clamp(age / 2.5, 0, 1);
+    if (dt <= 0) return;
+    const { x, y, vx, vy, head, next, n } = flock;
+    head.fill(-1);
+    for (let i = 0; i < n; i++) { const c = (((y[i] / CELL) | 0) + 4) * GW + ((x[i] / CELL) | 0) + 4; if (c >= 0 && c < head.length) { next[i] = head[c]; head[c] = i; } else next[i] = -1; }
+    const R1 = lift ? Math.min(WORLD_W, WORLD_H) * 0.3 : 105, sp = lift ? 0.13 : 0.5, turn = 6.283 / sp;
+    const vmax0 = settle ? 60 : lift ? 190 : 125, vmin = settle ? 14 : 55;
+    for (let i = 0; i < n; i++) {
+      let sx = 0, sy = 0, ax = 0, ay = 0, px = 0, py = 0, m = 0;
+      const gx = ((x[i] / CELL) | 0) + 4, gy = ((y[i] / CELL) | 0) + 4;
+      for (let oy = -1; oy <= 1 && m < 10; oy++) for (let ox = -1; ox <= 1 && m < 10; ox++) {
+        const c = (gy + oy) * GW + gx + ox; if (c < 0 || c >= head.length) continue;
+        for (let j = head[c]; j >= 0 && m < 10; j = next[j]) {
+          if (j === i) continue;
+          const dx = x[j] - x[i], dy = y[j] - y[i], dd = dx * dx + dy * dy;
+          if (dd > 900) continue;
+          m++; px += dx; py += dy; ax += vx[j]; ay += vy[j];
+          if (dd < 110) { const inv = 1 / (dd + 4); sx -= dx * inv; sy -= dy * inv; }
+        }
+      }
+      // each bird leans toward its own place in the turning shape
+      const a2 = (age - hsh(i, 9) * (lift ? turn : 3.2)) * sp, rr = lift ? 0.45 + hsh(i, 8) * 1.25 : 0.8 + hsh(i, 8) * 0.4;
+      const tx = flock.cx + Math.cos(a2) * R1 * rr * (lift ? 1.55 : 1) + Math.cos(a2 * 2.7 + 1) * R1 * 0.3;
+      const ty = flock.cy + Math.sin(a2) * R1 * rr * (lift ? 0.9 : 0.62) + Math.sin(a2 * 1.9) * R1 * 0.26;
+      const dxT = (settle ? flock.cx + (hsh(i, 5) - 0.5) * 90 : tx) - x[i], dyT = (settle ? flock.cy + (hsh(i, 6) - 0.5) * 70 : ty) - y[i], dT = Math.hypot(dxT, dyT) + 1;
+      const farOff = dT > 240, pull = settle ? 150 : farOff ? 420 : lift ? 130 : 95, vmax = farOff ? (lift ? 300 : 400) : vmax0;
+      let fx2 = (dxT / dT) * pull, fy2 = (dyT / dT) * pull;
+      if (m) { fx2 += (px / m) * 0.9 + (ax / m - vx[i]) * 1.5 + sx * 420; fy2 += (py / m) * 0.9 + (ay / m - vy[i]) * 1.5 + sy * 420; }
+      vx[i] += fx2 * dt; vy[i] += fy2 * dt;
+      if (settle) { vx[i] *= 1 - 1.6 * dt; vy[i] *= 1 - 1.6 * dt; }
+      const v = Math.hypot(vx[i], vy[i]) + 0.001, lim = v > vmax ? vmax / v : v < vmin ? vmin / v : 1;
+      vx[i] *= lim; vy[i] *= lim; x[i] += vx[i] * dt; y[i] += vy[i] * dt;
+    }
+  }
+  function flockDraw(t, z, dark) {
+    if (flock.mode === 'off' || flock.alpha <= 0.01) return;
+    const { x, y, vx, vy, n } = flock, lift = flock.mode === 'lift', sz = Math.max(3.1, (lift ? 3.4 : 2.8) / z), clock = lift ? performance.now() / 1000 : t;
+    const one = (i) => {
+      const v = Math.hypot(vx[i], vy[i]) + 0.001, ux = vx[i] / v, uy = vy[i] / v, w = sz * (0.45 + 0.55 * Math.abs(Math.sin(clock * 13 + i * 1.7)));
+      ctx.moveTo(x[i] + ux * sz, y[i] + uy * sz); ctx.lineTo(x[i] - ux * sz * 0.5 - uy * w, y[i] - uy * sz * 0.5 + ux * w);
+      ctx.lineTo(x[i] - ux * sz * 0.15, y[i] - uy * sz * 0.15); ctx.lineTo(x[i] - ux * sz * 0.5 + uy * w, y[i] - uy * sz * 0.5 - ux * w); ctx.closePath();
+    };
+    ctx.globalAlpha = flock.alpha * 0.25; ctx.fillStyle = '#000'; ctx.beginPath();
+    for (let i = 0; i < n; i += 2) { ctx.moveTo(x[i] + 14 + sz, y[i] + 22); ctx.arc(x[i] + 14, y[i] + 22, sz * 0.55, 0, 7); }
+    ctx.fill();
+    ctx.globalAlpha = flock.alpha;
+    if (lift) {
+      let cur = null;
+      for (let i = 0; i < n; i++) { const df = flock.def[i]; if (df !== cur) { if (cur) ctx.fill(); cur = df; ctx.fillStyle = mote(df); ctx.beginPath(); } one(i); }
+      if (cur) ctx.fill();
+    } else {
+      ctx.fillStyle = rgb(mix([22, 24, 38], [255, 226, 176], smooth(clamp(dark * 1.5, 0, 1))), 0.92); ctx.beginPath();
+      for (let i = 0; i < n; i++) one(i);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- winter guests: ducks rafting on open water, geese on the meadows ----------
+  function drawGuests(t, z, vis) {
+    const yd = sim.yearDay();
+    const a = yd >= 8.3 ? clamp((yd - 8.3) / 0.5, 0, 1) * clamp((12 - yd) / 0.4, 0, 1) : 0;
+    if (a <= 0 || sim.finalPhase) return;
+    const yr = sim.year(), k = Math.max(1, 0.75 / z);
+    ctx.globalAlpha = a;
+    for (let i = 0; i < N; i++) {
+      const tt = sim.terr[i];
+      if (tt !== T.WATER && tt !== T.MEADOW) continue;
+      const x0 = cx(i), y0 = cy(i);
+      if (!vis(x0, y0)) continue;
+      if (tt === T.WATER) {
+        if (hsh(i, 200 + yr) > 0.2 || NB[i].length < 6 || !NB[i].every((j) => sim.terr[j] === T.WATER || sim.terr[j] === T.MARSH)) continue;
+        const n = 4 + Math.floor(hsh(i, 201) * 6);
+        for (let q = 0; q < n; q++) {
+          const x = x0 + (hsh(i, q + 210) - 0.5) * 34 + Math.sin(t * 0.13 + q + i) * 5, y = y0 + (hsh(i, q + 230) - 0.5) * 26 + Math.cos(t * 0.11 + q * 2) * 3;
+          ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(x - 5 * k, y + 1.4 * k, 4 * k, 0.6 * k);
+          ctx.fillStyle = q % 3 ? '#3b3530' : '#6b5a48'; ctx.beginPath(); ctx.ellipse(x, y, 3 * k, 1.7 * k, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = q % 3 ? '#e8e4d8' : '#8a7660'; ctx.beginPath(); ctx.ellipse(x - 0.4 * k, y + 0.2 * k, 1.5 * k, 0.9 * k, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = q % 3 ? '#1f4a3a' : '#5a4a3c'; ctx.beginPath(); ctx.arc(x + 2.6 * k, y - 0.9 * k, 1.1 * k, 0, 7); ctx.fill();
+        }
+      } else {
+        if (hsh(i, 300 + yr) > 0.07 || NB[i].some((j) => isSprawl(sim.terr[j]))) continue;
+        const n = 6 + Math.floor(hsh(i, 301) * 7);
+        for (let q = 0; q < n; q++) {
+          const x = x0 + (hsh(i, q + 310) - 0.5) * 44, y = y0 + (hsh(i, q + 330) - 0.5) * 34, peck = Math.sin(t * 1.1 + q * 1.9 + i) > 0.2 ? 1 : 0, s = hsh(i, q + 350) > 0.5 ? 1 : -1;
+          ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(x + 1, y + 2.2 * k, 3.6 * k, 1.2 * k, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#7d7468'; ctx.beginPath(); ctx.ellipse(x, y, 3.6 * k, 2.1 * k, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#f1ece0'; ctx.beginPath(); ctx.arc(x - s * 2.8 * k, y + 0.3 * k, 1.1 * k, 0, 7); ctx.fill();
+          ctx.strokeStyle = '#1c1c20'; ctx.lineWidth = 1.2 * k; ctx.beginPath(); ctx.moveTo(x + s * 2.4 * k, y - 0.6 * k); ctx.lineTo(x + s * (peck ? 4.6 : 3.2) * k, y + (peck ? 1.6 : -3.4) * k); ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- the years in a minute ----------
+  let lapse = null;
+  const LZ = 0.5, lcv = document.createElement('canvas');
+  lcv.width = Math.ceil(WORLD_W * LZ); lcv.height = Math.ceil(WORLD_H * LZ);
+  const glows = new Map();
+  function glow(def) {
+    let g = glows.get(def.id);
+    if (!g) {
+      g = document.createElement('canvas'); g.width = g.height = 48;
+      const c = g.getContext('2d'), gr = c.createRadialGradient(24, 24, 0, 24, 24, 24), col = mote(def).replace('rgba(', '').replace(',1)', '');
+      gr.addColorStop(0, `rgba(${col},0.55)`); gr.addColorStop(0.35, `rgba(${col},0.16)`); gr.addColorStop(1, `rgba(${col},0)`);
+      c.fillStyle = gr; c.fillRect(0, 0, 48, 48); glows.set(def.id, g);
+    }
+    return g;
+  }
+  function startLapse(onEnd) {
+    if (sim.history.length < 2) return false;
+    lapse = { t0: performance.now(), dur: Math.max(14000, sim.history.length * 700), k: -1, onEnd, species: SPECIES, info: null, save: [view.tx, view.ty, view.tz] };
+    return true;
+  }
+  function stopLapse() {
+    if (!lapse) return;
+    const l = lapse; lapse = null;
+    [view.tx, view.ty, view.tz] = l.save; view.x = view.tx; view.y = view.ty; view.z = view.tz;
+    if (l.onEnd) l.onEnd();
+  }
+  function drawLapse() {
+    const Hs = sim.history, now = performance.now(), f = clamp((now - lapse.t0) / lapse.dur, 0, 1);
+    const u = f * (Hs.length - 1), k = Math.min(Hs.length - 1, Math.floor(u)), fr = u - k, snap = Hs[k], se = Math.floor(snap.day / DAYS_PER_SEASON) % 4;
+    if (k !== lapse.k) {
+      lapse.k = k;
+      const c = lcv.getContext('2d');
+      c.setTransform(LZ, 0, 0, LZ, 0, 0); c.fillStyle = '#18202e'; c.fillRect(0, 0, WORLD_W, WORLD_H);
+      for (let i = 0; i < N; i++) { const tt = snap.terr[i]; c.fillStyle = rgb(isSprawl(tt) ? PAL[tt][se] : shade(PAL[tt][se], 0.95 + hsh(i, 1) * 0.1)); hexPath(c, cx(i), cy(i), S * 1.04); c.fill(); }
+      const seen = new Set(); for (let q = 1; q < snap.pairs.length; q += 2) if (!lapse.species[snap.pairs[q]].invader) seen.add(snap.pairs[q]);
+      lapse.info = { day: snap.day, pairs: snap.pairs.length / 2, species: seen.size, fledged: snap.fledged, young: snap.young, f: 0 };
+    }
+    lapse.info.f = f;
+    const zz = Math.min((view.w - 32) / WORLD_W, (view.h - pad.t - 96) / WORLD_H);
+    view.x = WORLD_W / 2; view.y = WORLD_H / 2 + (96 - pad.t) / 2 / zz - 40 / zz; view.z = zz;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0f1420'; ctx.fillRect(0, 0, view.w, view.h);
+    ctx.translate(view.w / 2, view.h / 2); ctx.scale(zz, zz); ctx.translate(-view.x, -view.y);
+    ctx.drawImage(lcv, 0, 0, WORLD_W, WORLD_H);
+    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = 'rgb(150,156,190)'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    ctx.globalCompositeOperation = 'lighter';
+    const prev = k > 0 ? Hs[k - 1].pairs.length / 2 : 0, ps = snap.pairs, gs = 34 / Math.max(0.4, zz) * 0.5;
+    for (let q = 0; q < ps.length; q += 2) {
+      const i = ps[q], def = lapse.species[ps[q + 1]], x = cx(i) + (hsh(q, i) - 0.5) * 22, y = cy(i) + (hsh(q + 1, i) - 0.5) * 18;
+      const born = q / 2 >= prev ? 1 + (1 - fr) * 1.6 : 1;
+      ctx.drawImage(glow(def), x - gs * born, y - gs * born, gs * 2 * born, gs * 2 * born);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const r = 1.6 / zz, yn = ps.length ? Math.min(6, Math.round(snap.young / (ps.length / 2))) : 0;
+    for (let q = 0; q < ps.length; q += 2) {
+      const i = ps[q], x = cx(i) + (hsh(q, i) - 0.5) * 22, y = cy(i) + (hsh(q + 1, i) - 0.5) * 18;
+      ctx.fillStyle = mote(lapse.species[ps[q + 1]]); ctx.beginPath(); ctx.arc(x, y, r, 0, 7);
+      for (let j = 0; j < yn; j++) { const a = hsh(q + j, 5) * 6.283 + now / 900, rd = 9 + hsh(q, j + 6) * 16; ctx.moveTo(x + Math.cos(a) * rd + r * 0.6, y + Math.sin(a) * rd * 0.8); ctx.arc(x + Math.cos(a) * rd, y + Math.sin(a) * rd * 0.8, r * 0.6, 0, 7); }
+      ctx.fill();
+    }
+    if (now - lapse.t0 > lapse.dur + 2600) stopLapse();
   }
 
   // ---------- one frame ----------
@@ -363,7 +598,7 @@ export function createRenderer(canvas, sim) {
     const w = Math.max(50, Math.round(r.width)), h = Math.max(50, Math.round(r.height));
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     view.w = w; view.h = h;
-    view.minZ = Math.max(0.3, Math.min(fitZ() * 0.9, 0.8));
+    view.minZ = Math.max(0.14, Math.min(fitZ() * 0.9, 0.8));
   }
   function fit(p) {
     if (p) pad = p;
@@ -397,6 +632,7 @@ export function createRenderer(canvas, sim) {
 
   function draw(ui, realDt) {
     resize();
+    if (lapse) { drawLapse(); return; }
     const t = sim.t, d = sim.tod();
     const k = reduce ? 1 : 1 - Math.pow(0.001, realDt);
     clampView();
@@ -471,7 +707,26 @@ export function createRenderer(canvas, sim) {
     // highlights under the birds
     if (ui.valid) {
       const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 260);
-      for (const i of ui.valid) { hexPath(ctx, cx(i), cy(i), S * 0.94); ctx.fillStyle = `rgba(255,214,110,${0.16 + 0.1 * pulse})`; ctx.fill(); ctx.strokeStyle = `rgba(255,224,140,${0.6 + 0.4 * pulse})`; ctx.lineWidth = 1.8; ctx.stroke(); }
+      const Y = ui.yield; let mx = 0;
+      if (Y) for (const i of ui.valid) { const y = Y.get(i); if (y && y.v + y.gift > mx) mx = y.v + y.gift; }
+      for (const i of ui.valid) {
+        const y = Y && Y.get(i), w = y && mx ? (y.v + y.gift) / mx : 0.6;
+        hexPath(ctx, cx(i), cy(i), S * 0.94); ctx.fillStyle = `rgba(255,214,110,${0.05 + 0.34 * w * w + 0.06 * pulse})`; ctx.fill();
+        ctx.strokeStyle = `rgba(255,224,140,${0.25 + 0.6 * w * w + 0.15 * pulse})`; ctx.lineWidth = (w > 0.98 ? 2.6 : 1.4) / Math.min(1, z * 1.4); ctx.stroke();
+      }
+      if (Y && z >= 0.62) {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const fs = Math.max(8.5, 9.5 / z);
+        for (const i of ui.valid) {
+          const y = Y.get(i); if (!y || !vis(cx(i), cy(i))) continue;
+          const num = (v) => (v >= 10 ? v.toFixed(0) : v.toFixed(1).replace('.0', ''));
+          ctx.font = `600 ${fs}px "IBM Plex Mono", ui-monospace, monospace`;
+          ctx.strokeStyle = 'rgba(10,14,26,0.8)'; ctx.lineWidth = 2.6; ctx.fillStyle = '#fff2c8';
+          const txt = '+' + num(y.v) + (y.gift ? ' +' + num(y.gift) : '');
+          ctx.strokeText(txt, cx(i), cy(i) + 15); ctx.fillText(txt, cx(i), cy(i) + 15);
+        }
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      }
     }
     const sel = ui.selPair && !ui.selPair.gone ? ui.selPair : null;
     if (sel) {
@@ -516,20 +771,53 @@ export function createRenderer(canvas, sim) {
 
     // shadows, then birds
     const dark = nightAmount(d);
-    ctx.fillStyle = 'rgba(0,0,0,0.20)';
-    for (const p of sim.pairs) {
-      for (let q = 0; q < 2; q++) {
-        const a = agentPos(p, q, t);
-        if (!a[4] || !vis(a[0], a[1])) continue;
-        const alt = a[2] * 10 + 5, l = SIZE[p.def.size - 1];
-        ctx.beginPath(); ctx.ellipse(a[0] + alt * 0.6, a[1] + alt, l * 0.5, l * 0.24, 0, 0, 7); ctx.fill();
+    drawGuests(t, z, vis);
+    flockStep(t, d);
+    const youngShown = flock.mode === 'gather' ? 1 - flock.alpha : 1;
+    if (z < FAR) {
+      // from far off every bird is a mote of its own colour
+      let nb = 0; const r0 = 2.0 / z;
+      const put = (x, y, r) => { if (nb + 3 > mbuf.length) return; mbuf[nb++] = x; mbuf[nb++] = y; mbuf[nb++] = r; };
+      for (const p of sim.pairs) {
+        nestPos(p); p._m0 = nb;
+        if (vis(p._nx, p._ny, 260)) {
+          const rr = r0 * (0.78 + p.def.size * 0.11);
+          for (let q = 0; q < 2; q++) { const a = agentPos(p, q, t); put(a[0], a[1] - a[2] * 4, rr); }
+          const n = youngShown > 0.5 ? Math.min(p.fledgedYear, YOUNG_MAX) : 0;
+          for (let j = 0; j < n; j++) { const y = youngPos(p, j, t); put(y[0], y[1], r0 * 0.62); }
+        }
+        p._m1 = nb;
       }
-    }
-    for (const p of sim.pairs) {
-      for (let q = 0; q < 2; q++) {
-        const a = agentPos(p, q, t);
-        if (!vis(a[0], a[1])) continue;
-        sprite(a[0], a[1] - a[2] * 4, a[3], p.def, a[4], t, p.id + q, 1);
+      ctx.fillStyle = 'rgba(10,14,26,0.55)'; ctx.beginPath();
+      for (let k = 0; k < nb; k += 3) { const r = mbuf[k + 2] + 0.9 / z; ctx.moveTo(mbuf[k] + r, mbuf[k + 1]); ctx.arc(mbuf[k], mbuf[k + 1], r, 0, 7); }
+      ctx.fill();
+      for (const p of sim.pairs) {
+        if (p._m1 === p._m0) continue;
+        ctx.fillStyle = mote(p.def); ctx.beginPath();
+        for (let k = p._m0; k < p._m1; k += 3) { ctx.moveTo(mbuf[k] + mbuf[k + 2], mbuf[k + 1]); ctx.arc(mbuf[k], mbuf[k + 1], mbuf[k + 2], 0, 7); }
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,0.20)';
+      for (const p of sim.pairs) {
+        for (let q = 0; q < 2; q++) {
+          const a = agentPos(p, q, t);
+          if (!a[4] || !vis(a[0], a[1])) continue;
+          const alt = a[2] * 10 + 5, l = SIZE[p.def.size - 1];
+          ctx.beginPath(); ctx.ellipse(a[0] + alt * 0.6, a[1] + alt, l * 0.5, l * 0.24, 0, 0, 7); ctx.fill();
+        }
+      }
+      for (const p of sim.pairs) {
+        if (p.fledgedYear && youngShown > 0.02 && vis(p._nx, p._ny, 60)) {
+          ctx.globalAlpha = youngShown;
+          for (let j = 0, n = Math.min(p.fledgedYear, YOUNG_MAX); j < n; j++) { const y = youngPos(p, j, t); sprite(y[0], y[1], y[2], p.def, y[3], t * 1.4, p.id * 3 + j, 0.72); }
+          ctx.globalAlpha = 1;
+        }
+        for (let q = 0; q < 2; q++) {
+          const a = agentPos(p, q, t);
+          if (!vis(a[0], a[1])) continue;
+          sprite(a[0], a[1] - a[2] * 4, a[3], p.def, a[4], t, p.id + q, 1);
+        }
       }
     }
     // short-lived birds: fledglings, leavers, mobbers
@@ -537,15 +825,10 @@ export function createRenderer(canvas, sim) {
       const e = fx[q], age = t - e.t0;
       if (age > e.life) { fx.splice(q, 1); continue; }
       if (age < 0) continue;
-      if (e.kind === 'fledge') {
-        e.a += (hsh(e.seed, Math.floor(t * 2)) - 0.5) * 0.9;
-        const sp = 9; e.x += Math.cos(e.a) * sp * realDt * 1.6 + (e.hx - e.x) * 0.012; e.y += Math.sin(e.a) * sp * realDt * 1.6 + (e.hy - e.y) * 0.012;
-        ctx.globalAlpha = clamp((e.life - age) / 2, 0, 1);
-        sprite(e.x, e.y, e.a, e.def, true, t * 1.5, e.seed, 0.7);
-        ctx.globalAlpha = 1;
-      } else if (e.kind === 'leave') {
-        const fr = smooth(clamp(age / e.life, 0, 1));
-        sprite(e.x + (e.tx - e.x) * fr, e.y + (e.ty - e.y) * fr - Math.sin(fr * 3.14) * 30, Math.atan2(e.ty - e.y, e.tx - e.x), e.def, true, t, e.seed, 1);
+      if (e.kind === 'leave') {
+        const fr = smooth(clamp(age / e.life, 0, 1)), lx = e.x + (e.tx - e.x) * fr, ly = e.y + (e.ty - e.y) * fr - Math.sin(fr * 3.14) * 30;
+        if (z < FAR) { const r = 1.5 / z; ctx.fillStyle = 'rgba(10,14,26,0.55)'; ctx.beginPath(); ctx.arc(lx, ly, r + 0.7 / z, 0, 7); ctx.fill(); ctx.fillStyle = mote(e.def); ctx.beginPath(); ctx.arc(lx, ly, r, 0, 7); ctx.fill(); }
+        else sprite(lx, ly, Math.atan2(e.ty - e.y, e.tx - e.x), e.def, true, t, e.seed, 1);
       } else if (e.kind === 'mob') {
         const a = e.a + age * 7; sprite(e.x + Math.cos(a) * 9, e.y + Math.sin(a) * 7 - 4, a + 1.57, e.def, true, t * 1.6, e.seed, 1);
       } else if (e.kind === 'flockout') {
@@ -554,8 +837,12 @@ export function createRenderer(canvas, sim) {
         const fr = age / e.life;
         ctx.fillStyle = 'rgba(30,30,40,0.55)';
         for (let b = 0; b < e.n; b++) {
-          const x = WORLD_W * (0.15 + 0.7 * hsh(e.seed, b)) + Math.sin(fr * 6 + b) * 30, y = WORLD_H + 40 - (WORLD_H + 80) * fr + (hsh(e.seed, b + 40) - 0.5) * 160, w = 2.4 + Math.sin(t * 16 + b) * 1.6;
-          ctx.beginPath(); ctx.moveTo(x - 3.4, y + w * 0.5); ctx.lineTo(x, y - 1); ctx.lineTo(x + 3.4, y + w * 0.5); ctx.lineTo(x, y + 0.6); ctx.fill();
+          // loose companies of small birds, moving the way the season sends them
+          const g = b % 7, gx = WORLD_W * (0.1 + 0.8 * hsh(e.seed, g)), u = fr * 1.25 - 0.25 * hsh(e.seed, g + 9);
+          if (u < 0 || u > 1) continue;
+          const yy = (WORLD_H + 80) * u - 40, y = (e.south ? yy : WORLD_H - yy) + (hsh(e.seed, b + 40) - 0.5) * 90, x = gx + (hsh(e.seed, b + 80) - 0.5) * 110 + Math.sin(u * 7 + b) * 22;
+          const k2 = Math.max(1, 0.7 / z), w = (2.4 + Math.sin(t * 16 + b) * 1.6) * k2, dy = e.south ? -1 : 1;
+          ctx.beginPath(); ctx.moveTo(x - 3.4 * k2, y + w * 0.5 * dy); ctx.lineTo(x, y - 1 * k2 * dy); ctx.lineTo(x + 3.4 * k2, y + w * 0.5 * dy); ctx.lineTo(x, y + 0.6 * k2 * dy); ctx.fill();
         }
       }
     }
@@ -563,19 +850,19 @@ export function createRenderer(canvas, sim) {
     function drawFlock(o, tt, selected, alpha) {
       const [x, y, h] = flockPos(o, tt);
       if (!vis(x, y, 120)) return;
-      const def = o.def, n = o.n;
+      const def = o.def, n = o.n, fs = Math.max(1, 0.62 / z); // a flock stays readable from far off
       ctx.globalAlpha = alpha * clamp((o.t1 - tt) / 1.5, 0, 1) * clamp((tt - o.t0) / 1, 0, 1);
       for (let pass = 0; pass < 2; pass++) {
         for (let b = 0; b < n; b++) {
           const rowk = Math.ceil(b / 2), side = b % 2 ? 1 : -1;
-          const ox = -rowk * (7 + def.size * 2.2) + Math.sin(tt * 1.3 + b) * 2, oy = side * rowk * (6 + def.size * 1.8) + Math.cos(tt * 1.7 + b * 2) * 2;
+          const ox = (-rowk * (7 + def.size * 2.2) + Math.sin(tt * 1.3 + b) * 2) * fs, oy = (side * rowk * (6 + def.size * 1.8) + Math.cos(tt * 1.7 + b * 2) * 2) * fs;
           const bx = x + Math.cos(h) * ox - Math.sin(h) * oy, by = y + Math.sin(h) * ox + Math.cos(h) * oy;
-          if (pass === 0) { ctx.fillStyle = 'rgba(0,0,0,0.16)'; const l = SIZE[def.size - 1]; ctx.beginPath(); ctx.ellipse(bx + 16, by + 26, l * 0.55, l * 0.26, 0, 0, 7); ctx.fill(); }
-          else sprite(bx, by, h, def, true, tt, o.id + b, 1.12);
+          if (pass === 0) { ctx.fillStyle = 'rgba(0,0,0,0.16)'; const l = SIZE[def.size - 1] * fs; ctx.beginPath(); ctx.ellipse(bx + 16, by + 26, l * 0.55, l * 0.26, 0, 0, 7); ctx.fill(); }
+          else sprite(bx, by, h, def, true, tt, o.id + b, 1.12 * fs);
         }
       }
       ctx.globalAlpha = 1;
-      if (selected) { ctx.strokeStyle = 'rgba(255,224,140,0.9)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x - 14 * Math.cos(h), y, 30 + def.size * 4, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+      if (selected) { ctx.strokeStyle = 'rgba(255,224,140,0.9)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(x - 14 * Math.cos(h), y - 14 * Math.sin(h), 30 + def.size * 4, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     }
     for (const o of sim.offers) drawFlock(o, t, ui.offer === o, 1);
 
@@ -611,6 +898,7 @@ export function createRenderer(canvas, sim) {
       ctx.fillStyle = g; ctx.fillRect(x - 26, vy0 - 10, 86, vy1 - vy0 + 20);
       ctx.globalCompositeOperation = 'source-over';
     }
+    flockDraw(t, z, dark); // over the light, so the flock still shows as the land darkens
     // lit windows and fireflies belong to the dark
     const isDark = (x) => (d < SWEEP ? x < sim.dawnX() - 40 : dark > 0.5);
     if (d < SWEEP || dark > 0.5) {
@@ -628,6 +916,8 @@ export function createRenderer(canvas, sim) {
           }
         }
       }
+      const gsz = Math.max(20, 15 / z);
+      for (const p of sim.pairs) { if (p.def.invader || !vis(p._nx, p._ny) || !isDark(p._nx)) continue; ctx.drawImage(glow(p.def), p._nx - gsz, p._ny - gsz, gsz * 2, gsz * 2); }
       for (const c of sim.cats) if (c.ph && c._x != null && isDark(c._x)) { ctx.fillStyle = 'rgba(170,255,140,0.95)'; ctx.fillRect(c._x + 4.2, c._y - 2.3, 0.9, 0.9); ctx.fillRect(c._x + 5.8, c._y - 2.3, 0.9, 0.9); }
       ctx.globalCompositeOperation = 'source-over';
     }
@@ -682,11 +972,11 @@ export function createRenderer(canvas, sim) {
   }
   function pickFlock(wx, wy) {
     let best = null, bd = 46 * 46;
-    for (const o of sim.offers) { const [x, y] = flockPos(o, sim.t); const dx = x - 12 - wx, dy = y - wy, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = o; } }
+    for (const o of sim.offers) { const [x, y] = flockPos(o, sim.t); const dx = x - wx, dy = y - wy, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = o; } }
     return best;
   }
   function focus(tile, zoom) { view.tx = cx(tile); view.ty = cy(tile); if (zoom) view.tz = Math.max(view.tz, zoom); }
 
   paintLand();
-  return { draw, onEvent, view, fit, resize, toWorld, toScreen, pickPair, pickFlock, focus, nestPos, repaint: () => queueAll() };
+  return { draw, onEvent, view, fit, resize, toWorld, toScreen, pickPair, pickFlock, focus, nestPos, repaint: () => queueAll(), startLapse, stopLapse, lapseInfo: () => (lapse ? lapse.info : null), flock };
 }

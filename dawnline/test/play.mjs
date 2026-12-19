@@ -28,7 +28,7 @@ if (scenario !== 'intro') {
   await p.locator('.offer').first().click();
   await p.waitForTimeout(500);
   await shot('03-offer-selected');
-  const site = await p.evaluate(() => { const G = window.__dawnline, o = G.state.offer; if (!o) return null; const t = G.sim.bestSite(o.def); if (t < 0) return null; const cx = 30 * Math.sqrt(3) * ((t % 26) + 0.5 * (((t / 26) | 0) & 1)) + 30, cy = 45 * ((t / 26) | 0) + 30; return G.r.toScreen(cx, cy); });
+  const site = await p.evaluate(() => { const G = window.__dawnline, o = G.state.offer; if (!o) return null; const t = G.sim.bestSite(o.def); if (t < 0) return null; const cx = 30 * Math.sqrt(3) * ((t % 44) + 0.5 * (((t / 44) | 0) & 1)) + 30, cy = 45 * ((t / 26) | 0) + 30; return G.r.toScreen(cx, cy); });
   console.log('site', site);
   if (site) { await p.mouse.click(site[0], site[1]); await p.waitForTimeout(1500); }
   await shot('04-called');
@@ -36,7 +36,7 @@ if (scenario !== 'intro') {
   // use a tool: nest box on a hex next to the new pair
   await p.keyboard.press('6');
   await p.waitForTimeout(200);
-  const spot = await p.evaluate(() => { const G = window.__dawnline, s = G.sim; for (let i = 0; i < s.terr.length; i++) if (s.toolCheck('boxS', i).ok && s.terr[i] === 3) { const cx = 30 * Math.sqrt(3) * ((i % 26) + 0.5 * (((i / 26) | 0) & 1)) + 30, cy = 45 * ((i / 26) | 0) + 30; return G.r.toScreen(cx, cy); } return null; });
+  const spot = await p.evaluate(() => { const G = window.__dawnline, s = G.sim; for (let i = 0; i < s.terr.length; i++) if (s.toolCheck('boxS', i).ok && s.terr[i] === 3) { const cx = 30 * Math.sqrt(3) * ((i % 44) + 0.5 * (((i / 44) | 0) & 1)) + 30, cy = 45 * ((i / 26) | 0) + 30; return G.r.toScreen(cx, cy); } return null; });
   if (spot) { await p.mouse.move(spot[0], spot[1]); await p.waitForTimeout(200); await shot('05-tool-aim'); await p.mouse.click(spot[0], spot[1]); }
   await p.keyboard.press('Escape');
   await p.waitForTimeout(400);

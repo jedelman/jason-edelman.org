@@ -427,9 +427,9 @@ TOOLS.forEach((t) => { TOOL[t.id] = t; });
 
 export const RANKS = [
   [0, 'A quiet field'],
-  [200, 'A hedgerow'],
-  [450, 'A covert'],
-  [800, 'A sanctuary'],
-  [1300, 'A refuge'],
-  [1900, 'A great flyway'],
+  [300, 'A hedgerow'],
+  [700, 'A covert'],
+  [1200, 'A sanctuary'],
+  [1800, 'A refuge'],
+  [2500, 'A great flyway'],
 ];

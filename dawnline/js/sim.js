@@ -16,20 +16,20 @@ const HOSTS = new Set(['noca', 'woth', 'eame', 'bobo', 'rwbl', 'nomo']);
 const LOW_NESTS = new Set(['ground', 'bare', 'shrub', 'reed']);
 const RISK = { ground: 0.02, bare: 0.02, shrub: 0.012, reed: 0.012, canopy: 0.006, rookery: 0.004, nook: 0.008 };
 const SONG_SEASON = [1, 0.75, 0.35, 0.2];
-const STAKES_PER_SEASON = [2, 3, 4, 5];
+const STAKES_PER_SEASON = [3, 5, 7, 8];
 const RICH = 0.45;
 const CHICK = 1.3; // food a chick needs, as a multiple of the species figure // how generous the land is, one dial for the whole food economy
-const JUV_RESIDENT = 0.07, JUV_MIGRANT = 0.06, MAX_RECRUITS = 3; // new pairs per fledgling
+const JUV_RESIDENT = 0.07, JUV_MIGRANT = 0.06, MAX_RECRUITS = 4; // new pairs per fledgling
 
 const GOAL_POOL = [
-  { id: 'voices', text: (n) => `Hear ${n} species in one dawn`, need: [5, 8, 11, 14] },
-  { id: 'fledge', text: (n) => `Fledge ${n} young this year`, need: [12, 30, 50, 70] },
-  { id: 'hold', text: (n) => `Hold ${n} staked ${n === 1 ? 'hex' : 'hexes'} this year`, need: [1, 2, 3, 4] },
-  { id: 'wet', text: (n) => `${n} pairs nesting in or beside water and marsh`, need: [3, 6, 9, 12] },
-  { id: 'cavity', text: (n) => `${n} native pairs in cavities and boxes`, need: [2, 4, 7, 10] },
-  { id: 'chorus', text: (n) => `One dawn worth ${n} Song`, need: [10, 24, 42, 64] },
-  { id: 'rewild', text: (n) => `Take up ${n} hexes of lawn or built ground, all told`, need: [2, 5, 9, 14] },
-  { id: 'winter', text: (n) => `Bring ${n} resident pairs through the winter`, need: [3, 6, 10, 14] },
+  { id: 'voices', text: (n) => `Hear ${n} species in one dawn`, need: [7, 12, 16, 20] },
+  { id: 'fledge', text: (n) => `Fledge ${n} young this year`, need: [35, 120, 240, 360] },
+  { id: 'hold', text: (n) => `Hold ${n} staked ${n === 1 ? 'hex' : 'hexes'} this year`, need: [2, 4, 6, 8] },
+  { id: 'wet', text: (n) => `${n} pairs nesting in or beside water and marsh`, need: [4, 9, 14, 20] },
+  { id: 'cavity', text: (n) => `${n} native pairs in cavities and boxes`, need: [3, 8, 14, 22] },
+  { id: 'chorus', text: (n) => `One dawn worth ${n} Song`, need: [14, 40, 70, 100] },
+  { id: 'rewild', text: (n) => `Take up ${n} hexes of lawn or built ground, all told`, need: [3, 7, 12, 18] },
+  { id: 'winter', text: (n) => `Bring ${n} resident pairs through the winter`, need: [6, 20, 40, 60] },
 ];
 
 export function createSim(opts = {}) {
@@ -49,7 +49,7 @@ export function createSim(opts = {}) {
     pairsAt: Array.from({ length: N }, () => []),
     pairs: [], offers: [], cats: [], arrivals: [], returning: [], alarms: [],
     floaters: {}, events: [], notes: [],
-    song: 10, score: 0, easements: 0,
+    song: 12, score: 0, easements: 0, history: [],
     stats: { fledged: 0, held: 0, lost: 0, rewilded: 0, called: 0, eggs: 0, starved: 0, raids: 0, nests: 0, bySp: {}, heard: {}, maxChorus: 0, maxVoices: 0 },
     yearStats: null, goals: [], goalPts: 0, fledgePts: 0,
     landVersion: 1, siteVersion: 1, wx: null, wxNext: null, chorus: null, lastChorus: null,
@@ -95,24 +95,29 @@ export function createSim(opts = {}) {
     };
     const L1 = lattice(16), L2 = lattice(16), L3 = lattice(16);
     const e = new Float32Array(N), m = new Float32Array(N);
-    const hillX = 0.42 + g() * 0.2, hillY = 0.22 + g() * 0.2;
-    const bayX = 0.82 + g() * 0.1, bayY = 0.55 + g() * 0.3;
+    const hillX = 0.3 + g() * 0.45, hillY = 0.08 + g() * 0.16;
+    const bayX = 0.42 + g() * 0.36, bayY = 0.9 + g() * 0.08;
+    const lakeX = 0.55 + g() * 0.35, lakeY = 0.3 + g() * 0.25;
     for (let i = 0; i < N; i++) {
       const x = cx(i) / WORLD_W, y = row(i) / (H - 1);
-      const n1 = noise(L1, 16, x * 4.2, y * 3.1), n2 = noise(L2, 16, x * 9.5 + 3, y * 7.5 + 5);
-      const hill = Math.exp(-(((x - hillX) ** 2) / 0.05 + ((y - hillY) ** 2) / 0.08));
-      const bay = Math.exp(-(((x - bayX) ** 2) / 0.035 + ((y - bayY) ** 2) / 0.07));
-      e[i] = n1 * 0.55 + n2 * 0.25 + hill * 0.55 - bay * 0.75;
-      m[i] = noise(L3, 16, x * 7 + 9, y * 6 + 2) * 0.7 + n2 * 0.3;
+      const n1 = noise(L1, 16, x * 6.4, y * 4.6), n2 = noise(L2, 16, x * 13.5 + 3, y * 10.5 + 5);
+      const hill = Math.exp(-(((x - hillX) ** 2) / 0.09 + ((y - hillY) ** 2) / 0.05));
+      const bay = Math.exp(-(((x - bayX) ** 2) / 0.05 + ((y - bayY) ** 2) / 0.03));
+      const lake = Math.exp(-(((x - lakeX) ** 2) / 0.006 + ((y - lakeY) ** 2) / 0.012));
+      e[i] = n1 * 0.55 + n2 * 0.25 + hill * 0.5 + (0.5 - y) * 0.22 - bay * 0.85 - lake * 0.6;
+      m[i] = noise(L3, 16, x * 10 + 9, y * 8 + 2) * 0.7 + n2 * 0.3;
     }
     // the town along the west edge
-    const townR = 0.55 + g() * 0.3;
+    const townR = 0.5 + g() * 0.3;
     const town = at(3, Math.round((H - 1) * townR));
+    const town2 = at(3, Math.round((H - 1) * (townR - 0.36 - g() * 0.08)));
+    const cross = at(Math.round(W * (0.4 + g() * 0.22)), Math.round(H * (0.38 + g() * 0.3)));
+    sim.towns = [town, town2, cross];
     const sprawl = new Uint8Array(N);
     for (let i = 0; i < N; i++) {
       const c = col(i);
       if (c <= 1) sprawl[i] = 2;
-      else if (dist(i, town) <= 2) sprawl[i] = 2;
+      else if (dist(i, town) <= 2 || dist(i, town2) <= 1 || dist(i, cross) <= 1) sprawl[i] = 2;
     }
     for (let i = 0; i < N; i++) {
       if (sprawl[i]) continue;
@@ -139,7 +144,7 @@ export function createSim(opts = {}) {
     }
     // a creek from the north edge down to the water
     let cur = at(Math.round(W * (0.45 + g() * 0.25)), 0);
-    for (let k = 0; k < 40 && cur >= 0; k++) {
+    for (let k = 0; k < 90 && cur >= 0; k++) {
       if (terr[cur] === T.WATER && k > 2) break;
       if (!isSprawl(terr[cur]) && terr[cur] !== T.OLD) terr[cur] = T.WATER;
       let best = -1, bv = 1e9;
@@ -624,6 +629,29 @@ export function createSim(opts = {}) {
     sim.stats.heard[def.id] = 1;
     ev('sing', { pair: p, tile: p.tile, v, extra, how, when });
   }
+  // What a pair of this species would sing for on this hex at a spring dawn, and what its
+  // voice would add to the duets and mimics the light reaches after it.
+  function songIf(def, tile) {
+    const k = sim.stats.bySp[def.id].pairs;
+    let v = def.song * SONG_SEASON[0] / (1 + k), extra = 0;
+    const x = cx(tile);
+    if (def.power === 'duet' || def.power === 'mimic') {
+      const seen = new Set(); let m = 0;
+      for (let d = 0; d <= 2; d++) for (const j of RING[tile][d]) for (const q of pairsAt[j]) {
+        if (q.def === def || q.def.invader || q.def.nocturnal || cx(q.tile) < x) continue;
+        seen.add(q.def.id); m = Math.max(m, q.def.song);
+      }
+      extra = def.power === 'duet' ? Math.min(3, seen.size) : m;
+    } else if (def.power === 'carry') { let n = 0; for (const j of NB[tile]) if (terr[j] === T.MEADOW) n++; extra = Math.floor(n / 2); }
+    else if (def.power === 'creek') { let n = 0; for (const j of NB[tile]) if (terr[j] === T.WATER) n++; extra = Math.floor(n / 2); }
+    let gift = 0;
+    if (!def.nocturnal) for (let d = 1; d <= 2; d++) for (const j of RING[tile][d]) for (const q of pairsAt[j]) {
+      if (q.def === def || cx(q.tile) > x) continue;
+      if (q.def.power === 'duet') gift += 1;
+    }
+    return { v: v + extra, gift };
+  }
+  sim.songIf = songIf;
   function chorusTick() {
     const ch = sim.chorus;
     if (!ch) return;
@@ -654,7 +682,7 @@ export function createSim(opts = {}) {
     if ((se === 0 || se === 2) && !sim.finalPhase) {
       let surplus = 0;
       for (let i = 0; i < N; i++) { const t = terr[i]; if (t === T.SCRUB || isWood(t) || t === T.MARSH) surplus += food[i * NF + INSECT] + food[i * NF + FRUIT]; }
-      passage = Math.min(5, Math.floor(surplus / 220));
+      passage = Math.min(9, Math.floor(surplus / 420));
       if (passage > 0) { sim.song += passage; ev('passage', { v: passage }); }
     }
     sim.stats.maxChorus = Math.max(sim.stats.maxChorus, ch.total);
@@ -669,7 +697,7 @@ export function createSim(opts = {}) {
   // ---------- the sky: flocks passing ----------
   function offerCost(def) { return def.cost + Math.min(8, 2 * sim.stats.bySp[def.id].pairs) - (sim.wx && sim.wx.kind === 'fallout' ? 1 : 0); }
   function spawnOffer(force) {
-    if (sim.offers.length >= 5) return null;
+    if (sim.offers.length >= 6) return null;
     const se = season(), yr = year();
     let def = null;
     if (sim.tutorialOffers.length && !force) {
@@ -695,7 +723,7 @@ export function createSim(opts = {}) {
       def = def || cands[cands.length - 1];
     }
     const life = (sim.wx && sim.wx.kind === 'fallout' ? 34 : 24) + R() * 6;
-    const o = { id: sim.nextId++, def, t0: sim.t, t1: sim.t + life, y0: 0.12 + R() * 0.76, y1: 0.12 + R() * 0.76, dir: R() < 0.5 ? 1 : -1, n: 5 + ri(6) };
+    const o = { id: sim.nextId++, def, t0: sim.t, t1: sim.t + life, y0: 0.14 + R() * 0.72, y1: 0.14 + R() * 0.72, dir: (R(), se < 2 ? 1 : -1), n: 5 + ri(6) };
     sim.offers.push(o);
     sim.stats.bySp[def.id].seen++;
     ev('offer', { offer: o });
@@ -709,7 +737,7 @@ export function createSim(opts = {}) {
     if (sim.t >= sim.nextOffer && !sim.finalPhase) {
       spawnOffer();
       const se = season();
-      const gap = [9, 16, 14, 22][se] * (sim.wx && sim.wx.kind === 'fallout' ? 0.35 : 1);
+      const gap = [7, 12, 11, 18][se] * (sim.wx && sim.wx.kind === 'fallout' ? 0.35 : 1);
       sim.nextOffer = sim.t + gap * (0.7 + R() * 0.6);
     }
   }
@@ -937,7 +965,7 @@ export function createSim(opts = {}) {
       let edge = false; within(i, 2, (j) => { if (!isSprawl(terr[j]) && terr[j] !== T.WATER) edge = true; });
       if (edge) homes.push(i);
     }
-    const want = homes.length ? Math.max(1, Math.min(7, Math.floor(pave / 9))) : 0;
+    const want = homes.length ? Math.max(1, Math.min(11, Math.floor(pave / 9))) : 0;
     sim.cats = sim.cats.filter((c) => terr[c.home] === T.PAVE);
     while (sim.cats.length > want) sim.cats.pop();
     while (sim.cats.length < want) {
@@ -1176,6 +1204,7 @@ export function createSim(opts = {}) {
       ev('season', { season: 0, year: YEARS, final: true });
       springReturn(true);
       startChorus();
+      snapshot(d);
       return;
     }
     if (yr !== lastYear) {
@@ -1197,6 +1226,13 @@ export function createSim(opts = {}) {
     }
     startChorus();
     trackPeaks();
+    snapshot(d);
+  }
+  function snapshot(d) {
+    const ps = new Uint16Array(sim.pairs.length * 2);
+    let k = 0, young = 0;
+    for (const p of sim.pairs) { ps[k++] = p.tile; ps[k++] = p.def.idx; young += p.fledgedYear; }
+    sim.history.push({ day: d, terr: terr.slice(), pairs: ps, song: sim.song, fledged: sim.stats.fledged, young });
   }
 
   function tick(dt) {

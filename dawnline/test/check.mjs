@@ -2,6 +2,7 @@
 import { play } from './bot.mjs';
 import { createSim } from '../js/sim.js';
 import { SPECIES, NATIVES, TOOLS } from '../js/data.js';
+import { W, H, N } from '../js/hex.js';
 
 let failed = 0;
 const ok = (name, cond, detail = '') => { console.log(`${cond ? 'pass' : 'FAIL'}  ${name}${detail ? '  (' + detail + ')' : ''}`); if (!cond) failed++; };
@@ -10,6 +11,17 @@ ok('30 species, 28 native', SPECIES.length === 30 && NATIVES.length === 28);
 ok('every species has a voice, a portrait and its needs written', SPECIES.every((s) => s.voice && s.voice.length && s.art && s.needs && s.fact));
 ok('every voice note is [kind, Hz, Hz, seconds, gap]', SPECIES.every((s) => s.voice.every((n) => 'wbtnh'.includes(n[0]) && n[1] > 0 && n[2] > 0 && n[3] > 0 && n[4] >= 0)));
 ok('11 land works', TOOLS.length === 11);
+ok('the land is 44 by 30 hexes', W === 44 && H === 30 && N === 1320);
+{
+  // what the page shows on a lit hex has to be a number the sim would stand behind
+  const sim = createSim({ seed: 4 });
+  let bad = 0, n = 0;
+  for (const def of NATIVES) for (const i of sim.validSites(def)) { const y = sim.songIf(def, i); n++; if (!(Number.isFinite(y.v) && y.v >= 0 && Number.isFinite(y.gift) && y.gift >= 0)) bad++; }
+  ok('every lit hex has a finite Song estimate', n > 500 && bad === 0, `${n} estimates`);
+  const wren = sim.pairs.find((p) => p.sp === 'cawr');
+  const before = sim.songIf(wren.def, sim.validSites(wren.def)[0]).v;
+  ok('a second pair of a species is forecast at half the first', Math.abs(before - wren.def.song / 2) < 1e-6, `${before}`);
+}
 
 // Math.random is used by the steward bot, so pin it for the determinism check
 const pin = (seed) => { let a = seed; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -38,11 +50,13 @@ ok('same seed, same hand, same game', a.total === b.total && a.fledged === b.fle
 for (const seed of [1, 2, 3]) {
   pin(seed);
   const idle = play('idle', seed).sim, st = play('steward', seed).sim, hu = play('human', seed).sim;
-  ok(`seed ${seed}: land left alone ends low`, idle.final.total < 450, `${idle.final.total}, ${idle.final.rank}`);
-  ok(`seed ${seed}: a steward ends a refuge or better`, st.final.total >= 1300, `${st.final.total}, ${st.final.rank}`);
-  ok(`seed ${seed}: one action every 5 s is enough to do well`, hu.final.total >= 1000, `${hu.final.total}, ${hu.final.rank}`);
+  ok(`seed ${seed}: land left alone ends low`, idle.final.total < 700, `${idle.final.total}, ${idle.final.rank}`);
+  ok(`seed ${seed}: a steward ends a refuge or better`, st.final.total >= 1800, `${st.final.total}, ${st.final.rank}`);
+  ok(`seed ${seed}: one action every 5 s is enough to do well`, hu.final.total >= 1500, `${hu.final.total}, ${hu.final.rank}`);
   const wild0 = createSim({ seed }).wildCount();
   ok(`seed ${seed}: the town takes land from an idle hand`, idle.final.wild < wild0 - 20, `${wild0} hexes down to ${idle.final.wild}`);
+  const h = st.history;
+  ok(`seed ${seed}: the record holds every dawn for the time-lapse`, h.length === 49 && h.every((x) => x.terr.length === N && x.pairs.length % 2 === 0) && h[48].pairs.length > h[2].pairs.length, `${h.length} days, ${h[2].pairs.length / 2} pairs growing to ${h[48].pairs.length / 2}`);
   ok(`seed ${seed}: numbers stay finite`, [st.song, st.score, st.final.chorus].every(Number.isFinite));
   const frac = st.stats.fledged / st.stats.eggs;
   ok(`seed ${seed}: between half and nine tenths of eggs fledge`, frac > 0.5 && frac < 0.9, `${Math.round(frac * 100)}%`);

@@ -28,6 +28,7 @@ function newGame(seed) {
   G.wild0 = G.sim.wildCount();
   G.r = createRenderer(canvas, G.sim);
   Object.assign(S, { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false });
+  toldGather = -1;
   if (G.ui) { G.ui.reset(); G.r.fit(G.ui.pad()); }
   G.paused = false; G.speed = 1;
   if (G.ui) G.ui.syncSpeed();
@@ -57,14 +58,19 @@ Object.assign(G.do, {
     canvas.classList.toggle('aim', !!id);
     G.audio.cue('pick'); G.ui.refreshInspector(true); G.ui.refreshOffers(true);
   },
+  lapse(after) {
+    if (!G.r.startLapse(() => { document.body.classList.remove('lapse'); G.ui.lapseEnd(); if (after) after(); })) { G.ui.toast('There is nothing to play back yet.', 'info', -1, 4); return; }
+    G.do.cancel(); document.body.classList.add('lapse');
+  },
   selectOffer(o) {
     if (S.offer === o) { G.do.cancel(); return; }
     S.tool = null; S.selPair = null; S.selTile = -1; S.showHold = false;
-    S.offer = o; S.valid = G.sim.validSites(o.def);
+    S.offer = o; setValid();
     canvas.classList.toggle('aim', true);
     G.audio.cue('pick');
     if (G.audio.on) G.audio.sing(o.def, 0, 0.9, { force: true });
     if (!S.valid.length) G.ui.toast(`Nowhere for a ${o.def.name} to nest yet. ${o.def.needs}`, 'warn', -1, 7);
+    else if (G.sim.pairs.length >= 4) G.ui.tip('ghost');
     else if (G.r.view.w < 760 && !S.valid.some(inView)) G.r.focus(G.sim.bestSite(o.def));
     G.ui.refreshInspector(true); G.ui.refreshOffers(true);
   },
@@ -73,6 +79,14 @@ Object.assign(G.do, {
   focusTile(i) { G.r.focus(i, 1); if (!S.tool && !S.offer) { S.selPair = null; S.selTile = i; G.ui.refreshInspector(true); } },
   newGame(seed) { newGame(seed); },
 });
+
+// The hexes a held flock could nest on, and what its voice would be worth on each.
+function setValid() {
+  const sim = G.sim, def = S.offer.def;
+  S.sv = sim.siteVersion; S.valid = sim.validSites(def);
+  S.yield = new Map(S.valid.map((i) => [i, sim.songIf(def, i)]));
+}
+let toldGather = -1;
 
 function call(o, tile) {
   const res = G.sim.call(o.id, tile);
@@ -126,6 +140,7 @@ const ptrs = new Map();
 let drag = null, pinch = null;
 const local = (e) => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 canvas.addEventListener('pointerdown', (e) => {
+  if (G.r.lapseInfo()) { G.r.stopLapse(); e.preventDefault(); return; }
   if (e.button === 2) return;
   canvas.setPointerCapture(e.pointerId);
   const [x, y] = local(e);
@@ -220,13 +235,16 @@ function frame(now) {
     if (keys.has('arrowup') || keys.has('w')) v.ty -= sp;
     if (keys.has('arrowdown') || keys.has('s')) v.ty += sp;
   }
-  const running = !G.paused && !G.held && G.begun && !sim.over;
+  const running = !G.paused && !G.held && G.begun && !sim.over && !r.lapseInfo();
   if (running) sim.step(dt * G.speed);
   if (sim.events.length) {
     const evs = sim.events.splice(0, sim.events.length);
     for (const e of evs) { r.onEvent(e); G.ui.onEvent(e); sound(e); }
   }
-  if (S.offer) S.valid = sim.offers.includes(S.offer) ? sim.validSites(S.offer.def) : null;
+  if (S.offer) { if (!sim.offers.includes(S.offer)) { S.valid = null; S.yield = null; } else if (S.sv !== sim.siteVersion) setValid(); }
+  // the dusk gathering, said once a year
+  const fk = r.flock;
+  if (fk.mode === 'gather' && fk.alpha > 0.6 && toldGather !== sim.year()) { toldGather = sim.year(); if (!G.ui.tip('gather', fk.n)) G.ui.toast(`Dusk. ${fk.n} young of the year are gathering.`, 'info', -1, 6); }
   const d = sim.tod();
   G.audio.ambient({
     paused: !running, season: sim.season(), dawn: d < SWEEP && sim.pairs.length > 0,
@@ -256,7 +274,7 @@ function sound(e) {
     case 'cavity': if (!e.snag) a.cue('drum', panOf(e.tile)); break;
     case 'burn': a.cue('fire', panOf(e.tile)); break;
     case 'mob': a.cue('mob', panOf(e.tile)); break;
-    case 'offer': a.cue('wings', e.offer.dir > 0 ? -0.6 : 0.6); break;
+    case 'offer': a.cue('wings', (e.offer.y0 - 0.5) * 1.3); break;
     case 'season': a.cue(e.final ? 'final' : 'season'); break;
     case 'yearEnd': a.cue(e.goal && e.goal.done ? 'goal' : 'year'); break;
   }

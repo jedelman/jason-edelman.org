@@ -302,3 +302,10 @@ h2 { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: upper
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- the years in a minute ---------- */
+#sky, #side, #tools, #goal, #toasts { transition: opacity 0.6s; }
+body.lapse #sky, body.lapse #side, body.lapse #tools, body.lapse #goal, body.lapse #toasts { opacity: 0; pointer-events: none; }
+#banner.lapse { top: auto; bottom: 28px; transform: translate(-50%, 0); transition: opacity 0.4s; }
+#banner.lapse .b-big { font-size: clamp(26px, 4vw, 44px); }
+body.lapse #map { cursor: pointer; }

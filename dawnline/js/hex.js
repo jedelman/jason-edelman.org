@@ -1,7 +1,7 @@
 // Hex grid: pointy-top hexes in odd-row offset layout. Pure maths, no state but the tables.
 
-export const W = 26;
-export const H = 18;
+export const W = 44;
+export const H = 30;
 export const N = W * H;
 export const S = 30; // hex radius in world pixels
 export const SQ3 = Math.sqrt(3);
