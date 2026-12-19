@@ -276,6 +276,11 @@ function sound(e) {
     case 'mob': a.cue('mob', panOf(e.tile)); break;
     case 'offer': a.cue('wings', (e.offer.y0 - 0.5) * 1.3); break;
     case 'season': a.cue(e.final ? 'final' : 'season'); break;
+    case 'over': { // everything that held, once more, as it lifts
+      const here = [...new Set(G.sim.pairs.filter((q) => !q.def.invader).map((q) => q.def))];
+      here.forEach((def, i) => setTimeout(() => a.sing(def, ((i * 0.37) % 1) * 1.6 - 0.8, 0.5, { force: true }), 400 + i * 330));
+      break;
+    }
     case 'yearEnd': a.cue(e.goal && e.goal.done ? 'goal' : 'year'); break;
   }
 }

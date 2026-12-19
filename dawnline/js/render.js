@@ -4,6 +4,7 @@
 import { N, NB, RING, col, cx, cy, S, SQ3, WORLD_W, WORLD_H } from './hex.js';
 import { T, isSprawl, isWood, DAY, DAYS_PER_SEASON, EAT, SPECIES } from './data.js';
 import { SWEEP, DUSK, NIGHT } from './sim.js';
+import { portrait } from './birdart.js';
 
 const LS = 1.6;
 const hsh = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
@@ -357,7 +358,7 @@ export function createRenderer(canvas, sim) {
 
 
   // ---------- the young of the year, and every bird as a mote from far off ----------
-  const FAR = 0.6, YOUNG_MAX = 6;
+  const FAR = 0.6, CLOSE = 1.75, YOUNG_MAX = 6;
   const mbuf = new Float32Array(3 * 9000);
   const motes = new Map();
   function mote(def) {
@@ -816,7 +817,11 @@ export function createRenderer(canvas, sim) {
         for (let q = 0; q < 2; q++) {
           const a = agentPos(p, q, t);
           if (!vis(a[0], a[1])) continue;
-          sprite(a[0], a[1] - a[2] * 4, a[3], p.def, a[4], t, p.id + q, 1);
+          if (z >= CLOSE && !a[4]) {
+            // close enough to see who it is: the painted bird, standing where the sprite stood
+            const w = SIZE[p.def.size - 1] * 2.9, im = portrait(p.def, 96, 96), flip = q ? -1 : 1;
+            ctx.save(); ctx.translate(a[0], a[1] + w * 0.12); ctx.scale(flip, 1); ctx.drawImage(im, -w / 2, -w * 0.78, w, w); ctx.restore();
+          } else sprite(a[0], a[1] - a[2] * 4, a[3], p.def, a[4], t, p.id + q, 1);
         }
       }
     }
