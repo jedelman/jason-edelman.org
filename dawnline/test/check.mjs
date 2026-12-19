@@ -12,7 +12,8 @@ ok('30 species, 28 native', SPECIES.length === 30 && NATIVES.length === 28);
 ok('every species has a voice, a portrait and its needs written', SPECIES.every((s) => s.voice && s.voice.length && s.art && s.needs && s.fact));
 ok('every voice note is [kind, Hz, Hz, seconds, gap]', SPECIES.every((s) => s.voice.every((n) => 'wbtnh'.includes(n[0]) && n[1] > 0 && n[2] > 0 && n[3] > 0 && n[4] >= 0)));
 ok('11 land works', TOOLS.length === 11);
-ok('every species has its natural history, with all seven parts and a source', SPECIES.every((s) => LIFE[s.id] && LIFE_LABELS.every(([k]) => typeof LIFE[s.id][k] === 'string' && LIFE[s.id][k].length > 8) && LIFE[s.id].src.length >= 1 && LIFE[s.id].src.every(([n, u]) => n && /^https:\/\//.test(u))), `${Object.keys(LIFE).length} accounts`);
+ok('every species has its natural history, with all seven parts and a source', SPECIES.every((s) => LIFE[s.id] && LIFE_LABELS.filter(([k]) => k !== 'study').every(([k]) => typeof LIFE[s.id][k] === 'string' && LIFE[s.id][k].length > 8) && LIFE[s.id].src.length >= 1 && LIFE[s.id].src.every(([n, u]) => n && /^https:\/\//.test(u))), `${Object.keys(LIFE).length} accounts`);
+ok('nearly every species carries a line from the studies, with a Birds of the World source', SPECIES.filter((s) => typeof LIFE[s.id].study === 'string' && LIFE[s.id].study.length > 40 && LIFE[s.id].src.some(([n, u]) => /^Birds of the World: [^,]+ \d{4}, Cornell/.test(n) && /doi\.org/.test(u))).length >= 29, SPECIES.filter((s) => !LIFE[s.id].study).map((s) => s.id).join(' ') + ' has none');
 ok('no natural history is left over for a species that is not in the game', Object.keys(LIFE).every((id) => SPECIES.some((s) => s.id === id)));
 ok('every neighbour note names its source', NEIGHBOURS.every(([n, t, src]) => n && t && src.length && src.every(([a, u]) => a && /^https:\/\//.test(u))));
 ok('the land is 44 by 30 hexes', W === 44 && H === 30 && N === 1320);
@@ -64,6 +65,25 @@ for (const seed of [1, 2, 3]) {
   ok(`seed ${seed}: numbers stay finite`, [st.song, st.score, st.final.chorus].every(Number.isFinite));
   const frac = st.stats.fledged / st.stats.eggs;
   ok(`seed ${seed}: between half and nine tenths of eggs fledge`, frac > 0.5 && frac < 0.9, `${Math.round(frac * 100)}%`);
+  const ro = st.stats.raided.open / st.stats.laid.open, rh = st.stats.raided.hole / st.stats.laid.hole;
+  ok(`seed ${seed}: open nests are raided far more than holes, and both are raided`, ro > 0.15 && ro < 0.45 && rh > 0.01 && rh < ro * 0.6, `open ${Math.round(ro * 100)}%, holes ${Math.round(rh * 100)}%`);
+}
+
+// realism rules that came from the sources (SOURCES.md, "The rules against the evidence")
+{
+  const sim = createSim({ seed: 6 });
+  const { SP, T, isSprawl, isWood } = await import('../js/data.js');
+  const { NB } = await import('../js/hex.js');
+  let wood = -1;
+  for (let i = 0; i < N && wood < 0; i++) if (isWood(sim.terr[i]) && !sim.pairsAt[i].length && sim.reqOK('nearLawn', i) && !sim.canNest(SP.eust, i)) wood = i;
+  ok('a starling cannot use a small box', wood >= 0 && (() => { sim.boxS[wood] = 1; return !sim.canNest(SP.eust, wood); })());
+  ok('a starling can use a big box where lawn is in reach', wood >= 0 && (() => { sim.boxL[wood] = 1; return !!sim.canNest(SP.eust, wood); })());
+  ok('a killdeer guards its own nest and nobody else\'s', (() => {
+    const kill = { def: SP.kill }, other = { def: SP.eame };
+    return sim.guardOf(0, kill) === kill && !sim.guardOf(0, other);
+  })());
+  const b = (id) => SP[id].broods, c = (id) => SP[id].clutch;
+  ok('clutches and broods follow the field guides', c('nobo') === 12 && c('beki') === 6 && c('wodu') === 10 && b('woth') === 2 && b('eame') === 2 && b('nomo') === 3 && b('eabl') === 3);
 }
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);

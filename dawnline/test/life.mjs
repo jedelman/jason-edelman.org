@@ -4,7 +4,8 @@
 // lifting and the time-lapse.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const [, , outDir = '.', w = 1440, h = 900] = process.argv;
+const [, , outDir, w = 1440, h = 900] = process.argv;
+if (!outDir) { console.error('usage: node test/life.mjs <outDir> [width] [height]  (give a folder outside the repo for the screenshots)'); process.exit(2); }
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, hasTouch: +w < 800 });
 const errs = [];

@@ -1,0 +1,383 @@
+{
+ "amgo": {
+  "what": "Song",
+  "ml": "ML 230747651",
+  "link": "https://macaulaylibrary.org/audio/230747651",
+  "recordist": "Jay McGowan",
+  "date": "03 May 2020",
+  "hz": [
+   3188,
+   6844
+  ],
+  "phrase": 2.06,
+  "notes": 17
+ },
+ "amke": {
+  "what": "Calls",
+  "ml": "ML 133146",
+  "link": "https://macaulaylibrary.org/audio/133146",
+  "recordist": "Dave Herr",
+  "date": "21 Jun 1998",
+  "hz": [
+   4247,
+   5016
+  ],
+  "phrase": 0.96,
+  "notes": 6
+ },
+ "baea": {
+  "what": "Calls",
+  "ml": "ML 92022701",
+  "link": "https://macaulaylibrary.org/audio/92022701",
+  "recordist": "Paul Marvin",
+  "date": "30 Mar 2018",
+  "hz": [
+   2156,
+   3094
+  ],
+  "phrase": 1.02,
+  "notes": 9
+ },
+ "baow": {
+  "what": "Song",
+  "ml": "ML 125364",
+  "link": "https://macaulaylibrary.org/audio/125364",
+  "recordist": "Thomas G. Sander",
+  "date": "28 May 1992",
+  "hz": [
+   422,
+   703
+  ],
+  "phrase": 3.5,
+  "notes": 6
+ },
+ "basw": {
+  "what": "Song (American)",
+  "ml": "ML 63124",
+  "link": "https://macaulaylibrary.org/audio/63124",
+  "recordist": "Dave Herr",
+  "date": "04 Jul 1992",
+  "hz": [
+   2906,
+   5016
+  ],
+  "phrase": 1.83,
+  "notes": 12
+ },
+ "beki": {
+  "what": "Calls",
+  "ml": "ML 100770",
+  "link": "https://macaulaylibrary.org/audio/100770",
+  "recordist": "Wil Hershberger",
+  "date": "10 Apr 1999",
+  "hz": [
+   2109,
+   4172
+  ],
+  "phrase": 1.47,
+  "notes": 15
+ },
+ "blja": {
+  "what": "Calls",
+  "ml": "ML 43998451",
+  "link": "https://macaulaylibrary.org/audio/43998451",
+  "recordist": "Matthew D. Medler",
+  "date": "23 Jun 2013",
+  "hz": [
+   3047,
+   3562
+  ],
+  "phrase": 1.02,
+  "notes": 2
+ },
+ "bobo": {
+  "what": "Song",
+  "ml": "ML 527284",
+  "link": "https://macaulaylibrary.org/audio/527284",
+  "recordist": "Wil Hershberger",
+  "date": "10 Jun 2013",
+  "hz": [
+   2344,
+   7875
+  ],
+  "phrase": 3.14,
+  "notes": 20
+ },
+ "cach": {
+  "what": "Song",
+  "ml": "ML 100797",
+  "link": "https://macaulaylibrary.org/audio/100797",
+  "recordist": "Wil Hershberger",
+  "date": "05 May 1999",
+  "hz": [
+   3938,
+   6891
+  ],
+  "phrase": 1.25,
+  "notes": 4
+ },
+ "cawr": {
+  "what": "Song (Northern)",
+  "ml": "ML 191224",
+  "link": "https://macaulaylibrary.org/audio/191224",
+  "recordist": "Wil Hershberger",
+  "date": "03 Jul 2012",
+  "hz": [
+   2203,
+   4031
+  ],
+  "phrase": 1.34,
+  "notes": 5
+ },
+ "cewa": {
+  "what": "Calls",
+  "ml": "ML 166156861",
+  "link": "https://macaulaylibrary.org/audio/166156861",
+  "recordist": "Christopher McPherson",
+  "date": "28 Jun 2019",
+  "hz": [
+   6609,
+   7828
+  ],
+  "phrase": 2.39,
+  "notes": 6
+ },
+ "dowo": {
+  "what": "Calls (Eastern)",
+  "ml": "ML 75518341",
+  "link": "https://macaulaylibrary.org/audio/75518341",
+  "recordist": "Glen Chapman",
+  "date": "18 Nov 2017",
+  "hz": [
+   4812,
+   7031
+  ],
+  "phrase": 0.05,
+  "notes": 1,
+  "compare": false,
+  "why": "The recording is the pik call. The game plays the drum roll, which was not measured, and ends on a pik at the measured pitch."
+ },
+ "eabl": {
+  "what": "Song (Eastern)",
+  "ml": "ML 27018561",
+  "link": "https://macaulaylibrary.org/audio/27018561",
+  "recordist": "Jay McGowan",
+  "date": "13 Apr 2016",
+  "hz": [
+   2016,
+   3234
+  ],
+  "phrase": 1.12,
+  "notes": 5
+ },
+ "eame": {
+  "what": "Song (Eastern)",
+  "ml": "ML 74595151",
+  "link": "https://macaulaylibrary.org/audio/74595151",
+  "recordist": "Robert Bethel",
+  "date": "04 May 2016",
+  "hz": [
+   2672,
+   4594
+  ],
+  "phrase": 1.16,
+  "notes": 3
+ },
+ "eust": {
+  "what": "Song",
+  "ml": "ML 14861",
+  "link": "https://macaulaylibrary.org/audio/14861",
+  "recordist": "Peter Paul Kellogg",
+  "date": "31 Mar 1960",
+  "hz": [
+   5344,
+   8672
+  ],
+  "phrase": 4.55,
+  "notes": 11
+ },
+ "gbhe": {
+  "what": "Calls",
+  "ml": "ML 171437551",
+  "link": "https://macaulaylibrary.org/audio/171437551",
+  "recordist": "Paul Marvin",
+  "date": "01 Aug 2019",
+  "hz": [
+   1172,
+   1746
+  ],
+  "phrase": 0.2,
+  "notes": 1
+ },
+ "grca": {
+  "what": "Song",
+  "ml": "ML 62798391",
+  "link": "https://macaulaylibrary.org/audio/62798391",
+  "recordist": "Matthew D. Medler",
+  "date": "28 May 2017",
+  "hz": [
+   1969,
+   5953
+  ],
+  "phrase": 1.51,
+  "notes": 5
+ },
+ "hosp": {
+  "what": "Song",
+  "ml": "ML 138707321",
+  "link": "https://macaulaylibrary.org/audio/138707321",
+  "recordist": "Brad Walker",
+  "date": "03 Feb 2019",
+  "hz": [
+   2812,
+   5672
+  ],
+  "phrase": 17.93,
+  "notes": 39
+ },
+ "kill": {
+  "what": "Calls",
+  "ml": "ML 110228",
+  "link": "https://macaulaylibrary.org/audio/110228",
+  "recordist": "Wil Hershberger",
+  "date": "20 May 2001",
+  "hz": [
+   4172,
+   4636
+  ],
+  "phrase": 1.14,
+  "notes": 8
+ },
+ "nobo": {
+  "what": "Song (Eastern)",
+  "ml": "ML 63289481",
+  "link": "https://macaulaylibrary.org/audio/63289481",
+  "recordist": "Tom Johnson",
+  "date": "14 Jul 2017",
+  "hz": [
+   1451,
+   2672
+  ],
+  "phrase": 0.21,
+  "notes": 1
+ },
+ "noca": {
+  "what": "Song (Common)",
+  "ml": "ML 96661961",
+  "link": "https://macaulaylibrary.org/audio/96661961",
+  "recordist": "Jay McGowan",
+  "date": "03 Apr 2018",
+  "hz": [
+   1781,
+   3422
+  ],
+  "phrase": 2.79,
+  "notes": 12
+ },
+ "nomo": {
+  "what": "Song",
+  "ml": "ML 534473",
+  "link": "https://macaulaylibrary.org/audio/534473",
+  "recordist": "Wil Hershberger",
+  "date": "03 Jul 2017",
+  "hz": [
+   1922,
+   4219
+  ],
+  "phrase": 2.85,
+  "notes": 9
+ },
+ "ospr": {
+  "what": "Display (American)",
+  "ml": "ML 105731",
+  "link": "https://macaulaylibrary.org/audio/105731",
+  "recordist": "Geoffrey A. Keller",
+  "date": "05 May 1996",
+  "hz": [
+   2156,
+   4688
+  ],
+  "phrase": 0.99,
+  "notes": 3
+ },
+ "piwo": {
+  "what": "Calls",
+  "ml": "ML 6841",
+  "link": "https://macaulaylibrary.org/audio/6841",
+  "recordist": "Arthur A. Allen",
+  "date": "05 Jun 1951",
+  "hz": [
+   1688,
+   5016
+  ],
+  "phrase": 2.99,
+  "notes": 22
+ },
+ "prow": {
+  "what": "Song",
+  "ml": "ML 99435531",
+  "link": "https://macaulaylibrary.org/audio/99435531",
+  "recordist": "Tom Johnson",
+  "date": "10 May 2018",
+  "hz": [
+   4031,
+   6427
+  ],
+  "phrase": 1.38,
+  "notes": 7
+ },
+ "rthu": {
+  "what": "Display",
+  "ml": "ML 26295",
+  "link": "https://macaulaylibrary.org/audio/26295",
+  "recordist": "Randolph Little",
+  "date": "01 Jul 1976",
+  "hz": [
+   469,
+   8484
+  ],
+  "phrase": 0.52,
+  "notes": 7,
+  "compare": false,
+  "why": "The recording is a display flight, mostly wing sound. The game plays high chips, which were not measured."
+ },
+ "rwbl": {
+  "what": "Song (Common)",
+  "ml": "ML 100740",
+  "link": "https://macaulaylibrary.org/audio/100740",
+  "recordist": "Wil Hershberger",
+  "date": "28 Mar 1999",
+  "hz": [
+   1969,
+   5062
+  ],
+  "phrase": 0.91,
+  "notes": 2
+ },
+ "wodu": {
+  "what": "Calls",
+  "ml": "ML 136505",
+  "link": "https://macaulaylibrary.org/audio/136505",
+  "recordist": "Mike Andersen",
+  "date": "09 Apr 2006",
+  "hz": [
+   1031,
+   3234
+  ],
+  "phrase": 2.3,
+  "notes": 4
+ },
+ "woth": {
+  "what": "Song",
+  "ml": "ML 247001691",
+  "link": "https://macaulaylibrary.org/audio/247001691",
+  "recordist": "Wil Hershberger",
+  "date": "02 Jul 2020",
+  "hz": [
+   1875,
+   6094
+  ],
+  "phrase": 1.07,
+  "notes": 6
+ }
+}

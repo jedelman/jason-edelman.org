@@ -185,6 +185,15 @@ export function createAudio() {
     resume() { if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); },
     stop() { clearInterval(timer); },
     // peak of what is going out right now, 0..1; used by the sound check in test/
+    // loudest pitch going out right now, above 250 Hz, and its level in dB; used by test/songs.mjs
+    peakHz() {
+      if (!meter) return [0, -200];
+      meter.smoothingTimeConstant = 0;
+      const b = new Float32Array(meter.frequencyBinCount); meter.getFloatFrequencyData(b);
+      const hz = ac.sampleRate / meter.fftSize; let k = 0, m = -200;
+      for (let i = Math.ceil(250 / hz); i < b.length; i++) if (b[i] > m) { m = b[i]; k = i; }
+      return [k * hz, m];
+    },
     level() { if (!meter) return 0; const b = new Float32Array(meter.fftSize); meter.getFloatTimeDomainData(b); let m = 0; for (const v of b) m = Math.max(m, Math.abs(v)); return m; },
   };
 }

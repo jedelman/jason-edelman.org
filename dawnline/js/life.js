@@ -8,7 +8,7 @@ const aud = (slug) => ['Audubon Field Guide', AUD + slug];
 const adw = (name) => ['Animal Diversity Web', ADW + name + '/'];
 
 export const LIFE_LABELS = [
-  ['look', 'Looks'], ['voice', 'Voice'], ['lives', 'Lives'], ['nest', 'Nest'], ['eats', 'Eats'], ['year', 'Its year'], ['people', 'With people'],
+  ['look', 'Looks'], ['voice', 'Voice'], ['lives', 'Lives'], ['nest', 'Nest'], ['eats', 'Eats'], ['year', 'Its year'], ['people', 'With people'], ['study', 'From study'],
 ];
 
 export const LIFE = {
@@ -20,7 +20,8 @@ export const LIFE = {
     eats: 'Mostly insects and spiders, hunted in pairs low in the tangle and on the ground. Berries and some seeds in winter.',
     year: 'A permanent resident. Pairs stay together on one territory all year. Mild years carry the range north, and a very severe winter knocks it back south.',
     people: 'Least Concern. Numbers at the north edge of the range fall after harsh winters; overall it is stable and perhaps expanding. It nests readily in buildings and boxes.',
-    src: [aud('carolina-wren'), adw('Thryothorus_ludovicianus')],
+    study: 'Pairs hold a territory and stay together all year. Clutches of four or five are usual, and a pair sometimes raises three broods. Ice and snow can cut a local population hard, and it often recovers within a few years.',
+    src: [aud('carolina-wren'), adw('Thryothorus_ludovicianus'), ['Birds of the World: Haggerty & Morton 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.carwre.01']],
   },
   noca: {
     look: '8 to 9 inches (21–23 cm). The male is the only red bird here with a crest. The female is duller, with the same crest, a heavy pink bill and a long tail.',
@@ -30,7 +31,8 @@ export const LIFE = {
     eats: 'Seeds, insects and berries. Most of the diet is plant matter; the young are fed mostly insects.',
     year: 'A permanent resident throughout its range.',
     people: 'Least Concern and abundant. It has been spreading north for a century or more, and feeders stocked with sunflower seed may have helped. Males attack their own reflection in windows.',
-    src: [aud('northern-cardinal'), adw('Cardinalis_cardinalis')],
+    study: 'Eggs and nestlings are taken so often that only 15 to 37 percent of nests fledge any young. A cowbird also removes a cardinal egg when she lays her own, and that may cost the cardinal more than the cowbird chick does.',
+    src: [aud('northern-cardinal'), adw('Cardinalis_cardinalis'), ['Birds of the World: Halkin et al. 2026, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.norcar.02.1']],
   },
   cach: {
     look: '4 to 4¾ inches (10–12 cm), about a third of an ounce. A small plump bird with a black cap and bib, white cheeks and a soft gray back.',
@@ -40,7 +42,8 @@ export const LIFE = {
     eats: 'Mostly insects and spiders in the warm months, gleaned from twigs, often hanging upside down. In winter about half seeds and berries. It stores food and comes back for it.',
     year: 'A permanent resident. Pairs probably form in autumn and spend the winter in a flock, which breaks up in late winter when each pair takes a nesting territory.',
     people: 'Least Concern, common and widespread. It comes to feeders for sunflower seed and suet.',
-    src: [aud('carolina-chickadee')],
+    study: 'Between 40 and 60 percent survive a winter. They winter in flocks that travel and feed together, and the top-ranked pairs breed on the flock’s ground in spring. When chickadees and titmice were removed from Ohio woodlots, the downy woodpeckers and nuthatches that follow them spent more time watching for danger, and male nuthatches lost condition.',
+    src: [aud('carolina-chickadee'), ['Birds of the World: Mostrom et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.carchi.01'], ['Dolby & Grubb 1998, Animal Behaviour', 'https://consensus.app/papers/details/w:2fb0b04b-1b44-4bc8-94f5-71e0f02ac9d3/?utm_source=claude_desktop']],
   },
   dowo: {
     look: '5 to 7 inches (13–18 cm). The smallest woodpecker in North America: white back, striped face, a very short bill. The male has a red spot on the nape.',
@@ -50,7 +53,8 @@ export const LIFE = {
     eats: 'Mostly insects, especially beetles and ants, plus seeds and berries. Small enough to work twigs and weed stalks as well as trunks. It taps and digs more in winter and gleans from the surface in summer.',
     year: 'Resident in most places. In winter it often joins the roving mixed flocks of chickadees, nuthatches and other woodland birds.',
     people: 'Least Concern, very common, with no sign of decline. It comes to suet.',
-    src: [aud('downy-woodpecker'), adw('Picoides_pubescens')],
+    study: 'In winter it follows flocks led by chickadees and titmice. With those leaders removed from Ohio woodlots, downy woodpeckers watched for danger more, and females tended to feed in spots more sheltered from the wind. Its seasonal movements involve only a small part of any population and look more like dispersal than migration.',
+    src: [aud('downy-woodpecker'), adw('Picoides_pubescens'), ['Birds of the World: Jackson & Ouellet 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.dowwoo.01'], ['Dolby & Grubb 1998, Animal Behaviour', 'https://consensus.app/papers/details/w:2fb0b04b-1b44-4bc8-94f5-71e0f02ac9d3/?utm_source=claude_desktop']],
   },
   piwo: {
     look: '16 to 19 inches (40–49 cm). The largest woodpecker in most of North America: mostly black, with a red crest and a white stripe down the neck. White under the wings flashes in flight.',
@@ -60,7 +64,8 @@ export const LIFE = {
     eats: 'Carpenter ants may be as much as 60 percent of the diet, along with other ants, termites and the larvae of wood-boring beetles. It gouges deep rectangular holes in rotten wood to reach them. About a quarter of the diet may be wild fruit and nuts.',
     year: 'A permanent resident, though single birds sometimes wander far.',
     people: 'Least Concern. It became rare in the east as the forests were cleared in the 1700s and 1800s, and has been coming back gradually since about 1900. Its excavations give many other species a place to live.',
-    src: [aud('pileated-woodpecker'), adw('Dryocopus_pileatus')],
+    study: 'Only large trees have the girth to hold its nest and roost holes, so it is a concern where old forest is turned to younger stands. A pair defends its territory all year.',
+    src: [aud('pileated-woodpecker'), adw('Dryocopus_pileatus'), ['Birds of the World: Bull & Jackson 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.pilwoo.01']],
   },
   blja: {
     look: '9 to 12 inches (25–30 cm). Bright blue wings and tail, a crest, a black necklace, and white wing bars and tail corners.',
@@ -70,7 +75,8 @@ export const LIFE = {
     eats: 'Almost anything. Up to three quarters of the year\u2019s diet is plant matter: acorns, beechnuts, seeds, grain, berries. Also many insects, and sometimes the eggs or nestlings of other birds. It harvests acorns and stores them in holes in the ground.',
     year: 'Present all year in most of its range, but variable numbers move south in autumn, some years in flights of thousands. It migrates by day.',
     people: 'Least Concern and common. Because it hides seeds and nuts and sometimes forgets them, it probably helps trees spread.',
-    src: [aud('blue-jay'), adw('Cyanocitta_cristata')],
+    study: 'In one autumn in Blacksburg, Virginia, jays carried off and buried 133,000 acorns from a stand of pin oaks, 54 percent of the crop, one to five nuts a trip, at a mean of 1.1 km from the trees. In a later radio-tracking study most caches lay within 150 m, more than 80 percent were stolen, and about 3 percent of the buried oak seeds were seedlings a year later.',
+    src: [aud('blue-jay'), adw('Cyanocitta_cristata'), ['Birds of the World: Smith et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.blujay.01'], ['Darley-Hill & Johnson 1981, Oecologia', 'https://consensus.app/papers/details/w:5790302a-aae0-4f37-87e0-498571795721/?utm_source=claude_desktop'], ['Wright et al. 2026, Ecology and Evolution', 'https://consensus.app/papers/details/w:f17320c3-a2f0-4588-9606-e6a15d4a01f3/?utm_source=claude_desktop']],
   },
   woth: {
     look: '8 inches (20 cm). Brown above, shading to reddish on the head, with round black spots on a white chest and a bold eye-ring.',
@@ -80,7 +86,8 @@ export const LIFE = {
     eats: 'Insects, spiders, earthworms and snails found by flipping leaf litter aside on the forest floor, and berries at every season.',
     year: 'A migrant. It travels mostly at night, and many cross the Gulf of Mexico in spring and autumn. Males arrive first and hold a territory by singing.',
     people: 'Near Threatened; numbers have fallen seriously in recent decades. Where forest is cut into small pieces, cowbirds find more of its nests, and a pair may raise mostly cowbirds. It is probably also losing winter forest in the tropics.',
-    src: [aud('wood-thrush'), adw('Hylocichla_mustelina')],
+    study: 'It sings most at dawn and dusk. Among 200 nests in central Virginia, cowbird parasitism rose with the share of farmland and the density of roads within 500 m, and raids were highest within about 50 m of a farm edge.',
+    src: [aud('wood-thrush'), adw('Hylocichla_mustelina'), ['Birds of the World: Evans et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.woothr.01'], ['Etterson et al. 2014, Ornithological Applications', 'https://consensus.app/papers/details/w:430ea13e-dea8-4e22-8b75-ea4df162e9ed/?utm_source=claude_desktop']],
   },
   baow: {
     look: '17 to 20 inches (43–51 cm), with a wingspan over three feet. A large round-headed owl with dark eyes and no ear tufts, barred across the chest and streaked down the belly.',
@@ -90,7 +97,8 @@ export const LIFE = {
     eats: 'Mostly small mammals: mice and other rodents, squirrels, rabbits, shrews. Also birds, frogs, salamanders, snakes, and sometimes crayfish and fish. It watches from a perch or flies low through the forest.',
     year: 'A permanent resident. It is mostly active at night but will call and even hunt by day, and perhaps hunts most at dawn and dusk.',
     people: 'Least Concern, still widespread and common. Because it depends on large tree cavities, it depends on old forest through much of its range.',
-    src: [aud('barred-owl'), adw('Strix_varia')],
+    study: 'It holds a territory all year and raises one brood. Clutches run from one to five eggs, and four or more is rare. It nests mostly in holes in large trees in old forest, and will also use an open hollow where a big limb has broken off.',
+    src: [aud('barred-owl'), adw('Strix_varia'), ['Birds of the World: Bierregaard et al. 2025, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.brdowl.02.1']],
   },
   rthu: {
     look: '3 to 3½ inches (7–9 cm) and 2 to 6 grams. Metallic green above. The male\u2019s throat is iridescent ruby and looks black in most light; the female\u2019s is grayish white.',
@@ -100,7 +108,8 @@ export const LIFE = {
     eats: 'Nectar, taken hovering with the bill and long tongue deep in the flower, and tiny insects caught in the air or picked from spider webs. It favors red tubular flowers such as trumpet vine and cardinal flower.',
     year: 'Nearly all leave in autumn for Mexico and Central America. Some cross the Gulf of Mexico; many go around it along the Texas coast. Males come north ahead of females in spring. Its wings beat more than 50 times a second.',
     people: 'Least Concern; numbers have risen steadily since 1966.',
-    src: [aud('ruby-throated-hummingbird'), adw('Archilochus_colubris')],
+    study: 'It is the only hummingbird that breeds in eastern North America. Females average 3.5 grams and males 3.0. Many fly nonstop across the Gulf of Mexico in spring and autumn; what share go around it is not known.',
+    src: [aud('ruby-throated-hummingbird'), adw('Archilochus_colubris'), ['Birds of the World: Weidensaul et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.rthhum.01']],
   },
   cewa: {
     look: '5½ to 6¾ inches (14–17 cm). Sleek and brown with a short crest, a narrow black mask, a yellow belly and a yellow band across the tip of the tail.',
@@ -110,7 +119,8 @@ export const LIFE = {
     eats: 'Berries and small fruits make up most of the year\u2019s diet, with juniper, dogwood and wild cherry among the important ones. Insects in summer. Nestlings get mostly insects at first, then more berries after a few days.',
     year: 'Sociable at every season; it is rare to see just one. Flocks of 30 to 100 form in August and move irregularly, following the fruit. Sometimes a row of waxwings on a branch passes a berry from bill to bill until one swallows it.',
     people: 'Least Concern; holding steady or increasing.',
-    src: [aud('cedar-waxwing'), adw('Bombycilla_cedrorum')],
+    study: 'It lives on sugary fruit, digesting the pulp and passing the seeds whole. It wanders after fruit, breeds late when summer fruit ripens, and comes back to a former breeding site less often than most songbirds do.',
+    src: [aud('cedar-waxwing'), adw('Bombycilla_cedrorum'), ['Birds of the World: Witmer et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.cedwax.01']],
   },
   eame: {
     look: '7½ to 10 inches (19–26 cm). Chunky and short-tailed, with a black V on a yellow breast, a streaked brown back and white outer tail feathers that flash when it flushes.',
@@ -120,7 +130,8 @@ export const LIFE = {
     eats: 'Mostly insects in summer: grasshoppers, crickets, beetles, caterpillars. Seeds and waste grain make up over a quarter of the year\u2019s diet, mostly in autumn and winter. It walks, and sometimes probes the soil with its bill.',
     year: 'Present all year across most of its range, though few stay through winter in the north. It arrives early in spring and lingers late in autumn.',
     people: 'Near Threatened. It probably grew more numerous in the 1700s and 1800s as forest became farmland, and has been declining for decades as the amount and quality of grassland fall.',
-    src: [aud('eastern-meadowlark'), adw('Sturnella_magna')],
+    study: 'It has declined across much of its North American range in recent decades as land use changed.',
+    src: [aud('eastern-meadowlark'), adw('Sturnella_magna'), ['Birds of the World: Jaster et al. 2026, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.easmea.01.2']],
   },
   bobo: {
     look: '6¼ to 7 inches (16–18 cm). The spring male is black below with white on the back and a yellow nape. Before he leaves in autumn he molts into the female\u2019s streaked buff.',
@@ -130,7 +141,8 @@ export const LIFE = {
     eats: 'Mostly insects in summer, and many seeds of weeds, grasses and grain. On migration it once did real damage in southern rice fields, where it was called the ricebird.',
     year: 'One of the longest migrations of any songbird in this hemisphere. It winters in southern South America, nearly 9,500 km from its nesting fields, traveling mostly by way of Florida and the West Indies. Many birds return to the same fields each year.',
     people: 'It has declined significantly in recent decades, probably from loss of nesting ground. One proposal is to mow half of a large grassland and leave the other half idle.',
-    src: [aud('bobolink'), adw('Dolichonyx_oryzivorus')],
+    study: 'Its round trip each year is about 20,000 km. In the Champlain Valley, haying caused every active bobolink nest in a cut field to fail. Fields cut after 1 August fledged 2.8 young per female a year, and fields cut before 11 June fledged 0.05.',
+    src: [aud('bobolink'), adw('Dolichonyx_oryzivorus'), ['Birds of the World: Renfrew et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.boboli.01'], ['Perlut et al. 2006, Ecological Applications', 'https://consensus.app/papers/details/w:e9b529e9-960d-4bc1-9bf7-eae798985ab4/?utm_source=claude_desktop']],
   },
   eabl: {
     look: '6 to 8 inches (15–20 cm). The male is bright blue above with a reddish-brown throat and chest and a white belly. Females are paler. Young birds are heavily spotted.',
@@ -140,7 +152,8 @@ export const LIFE = {
     eats: 'Insects, caught by fluttering down to the ground from a low perch. Many berries, especially in winter.',
     year: 'A permanent resident in the south; in the north it arrives very early in spring and lingers late. Outside the nesting season it roams in small flocks.',
     people: 'Least Concern, and increasing. It declined with the loss of tree cavities and old wooden fence posts, cold winters in the 1960s and 1970s, and competition for holes from house sparrows and starlings. Today a high share nest in boxes put up for them along bluebird trails.',
-    src: [aud('eastern-bluebird'), adw('Sialia_sialis'), ['Audubon: How to Build a Bluebird Nest Box', 'https://www.audubon.org/news/how-build-bluebird-nest-box']],
+    study: 'It hunts insects from perches over bare or short-grass ground, and in winter joins mixed flocks in woods and hedgerows. In an Ohio study of 33 boxes, 41 percent of nesting attempts fledged young, and pairs did better in boxes farther from tall trees.',
+    src: [aud('eastern-bluebird'), adw('Sialia_sialis'), ['Audubon: How to Build a Bluebird Nest Box', 'https://www.audubon.org/news/how-build-bluebird-nest-box'], ['Birds of the World: Gowaty & Plissner 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.easblu.01'], ['Horn et al. 1996, Ohio Journal of Science', 'https://consensus.app/papers/details/w:6242354d-9208-4702-bc89-2896b6a31752/?utm_source=claude_desktop']],
   },
   amke: {
     look: 'About 9 to 12 inches (22–31 cm). The smallest falcon in North America, long-tailed, with two sharp stripes on the face. The male has blue-gray wings and a red-brown back and tail; the female is red-brown and barred all over.',
@@ -150,7 +163,8 @@ export const LIFE = {
     eats: 'Mostly large insects, grasshoppers above all. Also voles, mice, small birds, lizards and frogs. It watches from a high perch and swoops, or hovers over a field where there is no perch. Individuals often specialize in one kind of prey.',
     year: 'Northern birds move far south for the winter and southern ones stay put. Females winter farther south than males and in more open ground.',
     people: 'Least Concern and the most widespread falcon on the continent, but declining since 1966 with the loss of habitat, prey and nest cavities. Where dead snags are few it relies on boxes.',
-    src: [aud('american-kestrel'), adw('Falco_sparverius')],
+    study: 'It hunts mostly from perches and hovers where there are none, facing into the wind. In eastern Pennsylvania, kestrel nests in boxes that starlings also used that season succeeded 26 percent less often.',
+    src: [aud('american-kestrel'), adw('Falco_sparverius'), ['Birds of the World: Smallwood & Bird 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.amekes.01'], ['Bowers et al. 2023, Journal of Raptor Research', 'https://consensus.app/papers/details/w:5fe4f38b-22d0-4b14-83fc-15f7fa8f9d27/?utm_source=claude_desktop']],
   },
   kill: {
     look: '8 to 11 inches (20–28 cm). A plover with two bold black bands across the chest, a white collar, and a long tail that is mostly orange.',
@@ -160,7 +174,8 @@ export const LIFE = {
     eats: 'Mostly insects, with earthworms, spiders, snails and crayfish. It runs a few steps, stops, and pecks. It may follow a plow for the grubs.',
     year: 'Migratory in the north and resident in the south. It comes back very early, reaching some northern places in February or March. The downy chicks leave the nest soon after hatching and feed themselves; they fly at about 25 days.',
     people: 'Least Concern, widespread and abundant. It is known for its broken-wing act: it flutters along the ground as if hurt and leads an intruder away from the nest.',
-    src: [aud('killdeer'), adw('Charadrius_vociferus')],
+    study: 'Once shot for market and in serious decline, it is probably more common now than at any time in its history, because of the open ground people make. Lawnmowers and cars are among its dangers.',
+    src: [aud('killdeer'), adw('Charadrius_vociferus'), ['Birds of the World: Jackson & Jackson 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.killde.01']],
   },
   amgo: {
     look: '4 to 5 inches (11–13 cm). The summer male is bright yellow with black wings, tail and forehead; the female is duller yellow-green. In winter both are brown to gray, with bold wing bars.',
@@ -170,7 +185,8 @@ export const LIFE = {
     eats: 'Seeds, above all those of the daisy family, plus weed and grass seeds and the small seeds of elm, birch and alder. Few insects. Even the young are fed mostly seeds, regurgitated.',
     year: 'Irregular. More stay north in winters with good food. Outside the nesting season it feeds in flocks. The late nesting may be timed to the peak of late-summer seed.',
     people: 'Least Concern and widespread. Cowbirds lay in its nests, but in one study no cowbird chick fledged from a goldfinch nest.',
-    src: [aud('american-goldfinch'), adw('Carduelis_tristis')],
+    study: 'It is one of the latest nesters of any songbird. In the East it waits until late June or July, about when thistles flower. It feeds its young almost wholly on seed, which may be why cowbird chicks hatch in its nests and nearly all die before they can leave.',
+    src: [aud('american-goldfinch'), adw('Carduelis_tristis'), ['Birds of the World: McGraw & Middleton 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.amegfi.01']],
   },
   nobo: {
     look: '8 to 11 inches (20–28 cm). A chunky reddish-brown quail with a very short tail and a pale eyebrow and throat, white on the male and buff on the female.',
@@ -180,7 +196,8 @@ export const LIFE = {
     eats: 'Seeds, especially of legumes, with leaves, buds, berries and acorns. More insects in summer, and the chicks may eat mostly insects at first. It walks with its head down, searching by sight.',
     year: 'A permanent resident and the only native quail in the east. In autumn and winter it lives in coveys of about a dozen, which roost at night on the ground in a circle, tails in and heads out. The downy young leave the nest soon after hatching and feed themselves.',
     people: 'Near Threatened. It has disappeared from much of the north of its range and declined seriously farther south. The causes are not well understood.',
-    src: [aud('northern-bobwhite'), adw('Colinus_virginianus')],
+    study: 'Herbert Stoddard’s 1931 study of bobwhite and fire became a cornerstone of fire ecology. On a North Carolina base burned about every three years, bobwhite chose ground burned the past winter, and half of 48 nests were in cover two years past its last fire. Yearly mortality is high, and a pair can raise two or more broods when conditions allow.',
+    src: [aud('northern-bobwhite'), adw('Colinus_virginianus'), ['Birds of the World: Brennan et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.norbob.01'], ['Rosche et al. 2019, Journal of Wildlife Management', 'https://consensus.app/papers/details/w:ebb2761e-dc5f-45d8-bde8-cf7b248d756e/?utm_source=claude_desktop'], ['Rosche et al. 2021, Wildlife Society Bulletin', 'https://consensus.app/papers/details/w:06369348-6875-4588-a4d6-5b86bef1f1e3/?utm_source=claude_desktop']],
   },
   basw: {
     look: '6 to 8 inches (15–20 cm). Steel blue above with a chestnut throat and a long, deeply forked tail.',
@@ -190,7 +207,8 @@ export const LIFE = {
     eats: 'Flying insects caught and eaten on the wing, especially flies, beetles, wasps and winged ants.',
     year: 'It migrates in flocks, mostly by day, and the move south is well under way by mid-August. The same species breeds across Europe and Asia. Young from an earlier brood sometimes help feed the next.',
     people: 'Least Concern, widespread and abundant, with local declines in a few places.',
-    src: [aud('barn-swallow'), adw('Hirundo_rustica')],
+    study: 'It once nested mainly in caves and now nests almost wholly on buildings, bridges and culverts. In North America that shift began before European settlement.',
+    src: [aud('barn-swallow'), adw('Hirundo_rustica'), ['Birds of the World: Brown & Brown 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.barswa.01']],
   },
   rwbl: {
     look: '6¾ to 9 inches (17–23 cm). The male is black with red shoulder patches edged in yellow, which he can hide or flare. Females and young are streaky brown with a pale eyebrow, and are often taken for sparrows.',
@@ -200,7 +218,8 @@ export const LIFE = {
     eats: 'Seeds make up about three quarters of the adults\u2019 diet over the year. Many insects in summer.',
     year: 'Present all year in many places. In the north the males come back very early in spring, ahead of the females. Outside the nesting season it sometimes roosts in huge numbers.',
     people: 'Least Concern, abundant and widespread. Several will attack a hawk or a crow that flies over the nesting marsh, and they scold a person who walks in.',
-    src: [aud('red-winged-blackbird'), adw('Agelaius_phoeniceus')],
+    study: 'Up to 15 females have nested on one male’s territory. Males join their neighbours in driving predators from nests. Blackbirds also mob cowbirds, and blackbirds nesting nearer other blackbirds, or nearer yellow warblers that call the alarm, were parasitized less.',
+    src: [aud('red-winged-blackbird'), adw('Agelaius_phoeniceus'), ['Birds of the World: Yasukawa & Searcy 2026, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.rewbla.01.1'], ['Olendorf et al. 2004, Proceedings of the Royal Society B', 'https://consensus.app/papers/details/w:75a7bf27-5054-4b7c-a698-a913f611f3a9/?utm_source=claude_desktop'], ['Lawson et al. 2023, Ecology and Evolution', 'https://consensus.app/papers/details/w:d877d04f-5f9f-45f8-a975-8ddbe3a67054/?utm_source=claude_desktop']],
   },
   mawr: {
     look: '4 to 5½ inches (10–14 cm) and 9 to 14 grams. Warm brown above with a black crown, a white eyebrow, and a black-and-white striped patch on the upper back.',
@@ -220,7 +239,8 @@ export const LIFE = {
     eats: 'Mainly fish, taken by standing still or walking very slowly in shallow water and striking. Also frogs, snakes, rodents and small birds; it has been seen stalking voles in fields. It hunts by day or night.',
     year: 'Northern birds east of the Rockies migrate, some as far as northern South America. Because its diet is so varied it can winter farther north than most herons.',
     people: 'Least Concern, common, probably stable. It used to be shot simply as a large, easy target. Colonies can be broken up by disturbance, especially early in the season.',
-    src: [aud('great-blue-heron'), adw('Ardea_herodias')],
+    study: 'Colonies are commonly of several hundred pairs, on islands or in wooded swamps that snakes, mammals and people do not easily reach. It also stalks upland for rodents, mostly in winter.',
+    src: [aud('great-blue-heron'), adw('Ardea_herodias'), ['Birds of the World: Vennesland & Butler 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.grbher3.01']],
   },
   beki: {
     look: '11 to 14 inches (28–35 cm). Blue-gray above and white below, with a large head and a tall crest. The male has one blue-gray band across the chest; the female has that and a rusty band below it.',
@@ -230,7 +250,8 @@ export const LIFE = {
     eats: 'Mostly small fish, with crayfish, frogs, tadpoles and aquatic insects. It watches from a perch or hovers, then plunges headfirst. Bones and scales are coughed up later as pellets.',
     year: 'It stays as far north as water remains open; others go as far as Central America and northern South America, following rivers, lakeshores and coasts.',
     people: 'Least Concern. It was once shot at streams and hatcheries for taking fish. It is vulnerable to the loss of nesting banks and to disturbance while breeding.',
-    src: [aud('belted-kingfisher'), adw('Megaceryle_alcyon')],
+    study: 'Both sexes hold a stretch of shore all year and announce it with the rattle. Where it can live depends on earthen banks to dig in, and sand and gravel pits have given it new ones. It raises one brood a year.',
+    src: [aud('belted-kingfisher'), adw('Megaceryle_alcyon'), ['Birds of the World: Kelly et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.belkin1.01']],
   },
   wodu: {
     look: '17 to 20 inches (43–51 cm). The male is unmistakable for most of the year. The female is gray-headed with a white patch around the eye and a hint of a crest. In flight both look dark and long-tailed.',
@@ -240,7 +261,8 @@ export const LIFE = {
     eats: 'Mostly seeds: those of aquatic plants, and fallen tree seeds. Acorns are a major food in many places. The young eat mainly insects and other invertebrates.',
     year: 'Northern birds migrate; southern females may stay all year. Pairs form on the wintering grounds and the male follows the female to her nesting range, so he may go far north one spring and a short way the next.',
     people: 'Least Concern. Early in the 1900s it was thought to be heading for extinction, from the cutting of large trees and from hunting. Legal protection and many thousands of nest boxes brought it back, an early success of wildlife management.',
-    src: [aud('wood-duck'), adw('Aix_sponsa')],
+    study: 'Its slim body lets it use pileated woodpecker holes. Many ornithologists expected it to be extinct early in the twentieth century. It recovered under protection from 1918, helped by nest boxes, returning beavers and regrown forest. Cornell’s NestWatch puts its box within 100 feet of water.',
+    src: [aud('wood-duck'), adw('Aix_sponsa'), ['Birds of the World: Hepp & Bellrose 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.wooduc.01'], ['Cornell NestWatch, wood duck', 'https://nestwatch.org/learn/all-about-birdhouses/birds/wood-duck/']],
   },
   ospr: {
     look: '21 to 23 inches (54–58 cm) with a wingspan of 5 to 6 feet. Dark above and white below, with a black stripe through the face. It flies with a bend at the wrist, and at a distance suggests a large gull.',
@@ -250,7 +272,8 @@ export const LIFE = {
     eats: 'Almost entirely fish, typically 4 to 12 inches long. It flies slowly over the water, hovers, and plunges feet first, then carries the fish away head forward.',
     year: 'Migratory except in southern Florida. Migrants travel singly, following coasts, lakeshores and rivers. North American birds winter in South America.',
     people: 'Least Concern. Pesticides seriously endangered it in the middle of the 1900s. DDT and related chemicals were banned in 1972, and it has come back well. Nests on platforms and poles are steadier, and fledge more chicks, than nests on natural sites.',
-    src: [aud('osprey'), adw('Pandion_haliaetus')],
+    study: 'It reaches only about the top metre of water, so it fishes shallows and surface schools. About 90 percent of the pairs nesting between New York City and Boston disappeared between the 1950s and 1970s, from DDT. In many regions 90 to 95 percent of pairs now nest on built structures.',
+    src: [aud('osprey'), adw('Pandion_haliaetus'), ['Birds of the World: Bierregaard et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.osprey.01']],
   },
   prow: {
     look: '5 to 5½ inches (13–14 cm). Golden yellow on the head and chest, with blue-gray wings and tail and white under the tail. A short tail and a large bill for a warbler. Named for church scribes who wore yellow hoods.',
@@ -260,7 +283,8 @@ export const LIFE = {
     eats: 'Insects and their larvae, especially aquatic ones, with snails and spiders, gleaned low in thickets over the water and from floating logs.',
     year: 'It migrates early both ways, with peaks in April and August. Males arrive about a week before the females.',
     people: 'Least Concern. It has certainly declined as southern swamp forest was cleared, but is still fairly common where the habitat remains, and has been helped where people put up bird houses near water.',
-    src: [aud('prothonotary-warbler'), adw('Protonotaria_citrea')],
+    study: 'It is the only eastern wood-warbler that nests in tree holes, often ones dug by downy woodpeckers. It winters in mangroves in Central and South America. Cornell’s NestWatch puts its box within 16 feet of water, or over it.',
+    src: [aud('prothonotary-warbler'), adw('Protonotaria_citrea'), ['Birds of the World: Petit 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.prowar.01'], ['Cornell NestWatch, prothonotary warbler', 'https://nestwatch.org/learn/all-about-birdhouses/birds/prothonotary-warbler/']],
   },
   grca: {
     look: '8 to 9 inches (21–24 cm). Smooth gray all over with a black cap and a chestnut patch under the tail. Slim and long-tailed; it flips the tail about.',
@@ -270,7 +294,8 @@ export const LIFE = {
     eats: 'Insects in early summer, found by flipping leaves aside on the ground. More than half the adults\u2019 diet over the year may be plant matter, mostly wild berries in autumn and winter.',
     year: 'Most winter in the southern United States or the tropics. It seems to migrate mostly at night. Early in the season the male sings morning and evening and sometimes at night.',
     people: 'Least Concern, and apparently increasing across the east. Cowbirds often lay in its nests, but it is one of the few birds that learns to recognize the egg, and it usually punctures it and throws it out.',
-    src: [aud('gray-catbird'), adw('Dumetella_carolinensis')],
+    study: 'It can sing with two voices at once, and its song draws on more than 100 kinds of syllable. It is one of about a dozen species known to recognize a cowbird egg and throw it out, and it learns to.',
+    src: [aud('gray-catbird'), adw('Dumetella_carolinensis'), ['Birds of the World: Smith et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.grycat.01']],
   },
   nomo: {
     look: '8 to 10 inches (20–25 cm). Slim, long-tailed and pale gray, with white wing patches and white outer tail feathers that show in flight.',
@@ -280,7 +305,8 @@ export const LIFE = {
     eats: 'About half insects and half berries over the year. It runs on open ground after insects, stopping to half-spread its wings and flash the white patches.',
     year: 'Its movements are poorly understood. Some move south in autumn; some stay through winter at the northern limit of the range.',
     people: 'Least Concern. From the late 1700s to the early 1900s it was trapped for sale as a cage bird and grew scarce in the north; it recovered when the trade stopped. It is bold at the nest and attacks cats, and people, that come too close.',
-    src: [aud('northern-mockingbird'), adw('Mimus_polyglottos')],
+    study: 'A male’s repertoire often passes 150 song types and may grow with age. Unmated males sing at night. Pairs overlap their nestings and can raise up to four broods in a season.',
+    src: [aud('northern-mockingbird'), adw('Mimus_polyglottos'), ['Birds of the World: Farnsworth et al. 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.normoc.01']],
   },
   baea: {
     look: 'About 2½ to 3 feet long (71–96 cm) with a wingspan over 6½ feet; females are about a quarter larger. The white head and tail come only at about five and a half years. Younger birds are dark brown, mottled with white.',
@@ -290,7 +316,8 @@ export const LIFE = {
     eats: 'Mostly fish when it can get them. Also ducks, coots, rabbits, muskrats and turtles, and carrion. It steals fish from ospreys.',
     year: 'Adults nesting in the south often stay all year; northern birds move south between August and January. The young leave the nest at 8 to 14 weeks and wander for four or five years.',
     people: 'Least Concern. Hunting, DDT and habitat loss caused severe declines in the early and middle 1900s. It was listed as Endangered in most of the lower 48 states, recovered after protection and the DDT ban, and came off the list in 2007. It has been the national emblem of the United States since 1782.',
-    src: [aud('bald-eagle'), adw('Haliaeetus_leucocephalus')],
+    study: 'Shooting and DDT made it rare in the lower 48 states by the later 1900s. It was listed as endangered there in 1978 and taken off the list in 2007. Recent models put the contiguous states at 316,700 birds and 71,400 occupied nests.',
+    src: [aud('bald-eagle'), adw('Haliaeetus_leucocephalus'), ['Birds of the World: Buehler 2022, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.baleag.02']],
   },
   eust: {
     look: '8 to 9 inches (21–23 cm). Short-tailed, with a thin straight bill. Black with a purple and green gloss in spring; in fresh autumn plumage it is heavily spotted with white, and the spots wear off over the winter. The bill is bright yellow in the breeding season.',
@@ -300,7 +327,8 @@ export const LIFE = {
     eats: 'Insects when it can get them, plus berries, fruit and seeds. It feeds mostly on the ground in the open, often probing the soil with its bill.',
     year: 'Sociable in every season; autumn and winter flocks can be immense. Many northern birds move south in autumn.',
     people: 'One hundred were released in New York City in 1890 and only fifteen pairs survived; from those it spread across most of the continent. It competes with native hole-nesting birds for nest sites, bluebirds among them.',
-    src: [aud('european-starling'), adw('Sturnus_vulgaris')],
+    study: 'About 100 birds released in Central Park in 1890 and 1891 became more than 200 million. It does take holes: in a Mississippi study starlings usurped 52 percent of red-bellied woodpecker cavities. But a comparison of 27 native hole-nesters before and after starlings arrived found only sapsuckers declining in a way that fit, and where holes are plentiful its effect on other hole-nesters is modest. Starling nests were more numerous nearer farmland and large lawns.',
+    src: [aud('european-starling'), adw('Sturnus_vulgaris'), ['Birds of the World: Cabe 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.eursta.01'], ['Ingold 1989, The Auk', 'https://consensus.app/papers/details/w:7b35d2a2-50aa-44bd-8f47-02b1a5e7a1da/?utm_source=claude_desktop'], ['Koenig 2003, Conservation Biology', 'https://consensus.app/papers/details/w:ef823021-e943-4cc0-8ea8-288fb0d8cde6/?utm_source=claude_desktop'], ['Koch et al. 2012, Ibis', 'https://consensus.app/papers/details/w:0625c2bc-c014-49ab-8e04-092820dc149c/?utm_source=claude_desktop'], ['Kerpez & Smith 1990, The Auk', 'https://consensus.app/papers/details/w:bbca49c3-e5fb-4013-8afa-e9258a786cee/?utm_source=claude_desktop']],
   },
   hosp: {
     look: '6 to 7 inches (15–18 cm). The male has a black bib, white cheeks, a gray crown and a chestnut nape. The female is plain gray below with a pale buff eyebrow and a striped back.',
@@ -310,15 +338,19 @@ export const LIFE = {
     eats: 'Mostly weed and grass seeds and waste grain, some insects in summer, and crumbs in town.',
     year: 'A permanent resident wherever it lives.',
     people: 'Native to Eurasia and North Africa. A group of 100 from England was released in Brooklyn in 1851. In the country it evicts native birds from their nests, and it is listed among the predators of bluebird adults and chicks. Its eastern numbers peaked around 1900 and have been slowly falling.',
-    src: [aud('house-sparrow'), adw('Passer_domesticus')],
+    study: 'It can pass a hole as small as 1 1/4 inches, so no songbird box keeps it out, and it does not migrate, so it has first pick of boxes. Of 871 people who keep nest boxes in the United States and Canada, nearly a third had seen a non-native bird take a box from a native one.',
+    src: [aud('house-sparrow'), adw('Passer_domesticus'), ['Birds of the World: Lowther & Cink 2020, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.houspa.01'], ['Cornell NestWatch, managing house sparrows and starlings', 'https://nestwatch.org/learn/all-about-birdhouses/managing-house-sparrows-and-european-starlings/'], ['Bailey et al. 2020, Conservation Science and Practice', 'https://consensus.app/papers/details/w:518ab0fc-2494-4720-863a-2d435f20632d/?utm_source=claude_desktop']],
   },
 };
 
 // The Land tab: the neighbours and forces the game uses but does not let you call down.
 export const NEIGHBOURS = [
-  ['Cowbirds', 'The cowbird that follows lawn here is the brown-headed cowbird. It builds no nest. A female lays her eggs in the nests of other birds, as many as 40 in a season, and the species has been recorded using more than 220 others. It probably once followed bison on the plains and now follows cattle; it favors open country and tends to avoid dense unbroken forest, which is why a nest deep in the woods is safer from it.', [['Audubon: Brown-headed Cowbird', AUD + 'brown-headed-cowbird']]],
-  ['Cats', 'Cats let outdoors kill an estimated 2.4 billion birds a year in the United States, by the American Bird Conservancy\u2019s account, which calls them the largest direct, human-caused source of bird deaths.', [['American Bird Conservancy: Keep Cats Indoors', 'https://abcbirds.org/solutions/keep-cats-indoors/']]],
+  ['Cowbirds', 'The cowbird that follows lawn here is the brown-headed cowbird. It builds no nest. A female lays her eggs in the nests of other birds, as many as 40 in a season, and the species has been recorded using more than 220 others. It probably once followed bison on the plains and now follows cattle; it favors open country and tends to avoid dense unbroken forest, which is why a nest deep in the woods is safer from it. In studies of wood thrushes in Virginia and forest birds in Missouri, parasitism rose with farmland and roads near the nest and fell as forest cover rose, and built ground on prairie brought four times the cowbirds. The pattern is not universal: in one Midwestern region parasitism rose away from the forest edge. In the game, lawn and built ground within 2 hexes let cowbirds in.', [['Audubon: Brown-headed Cowbird', AUD + 'brown-headed-cowbird'], ['Etterson et al. 2014, Ornithological Applications', 'https://consensus.app/papers/details/w:430ea13e-dea8-4e22-8b75-ea4df162e9ed/?utm_source=claude_desktop'], ['Cox et al. 2012, PLoS ONE', 'https://consensus.app/papers/details/w:e0293365-4365-4f7d-9809-53fda100c081/?utm_source=claude_desktop'], ['Bernath-Plaisted et al. 2017, Royal Society Open Science', 'https://consensus.app/papers/details/w:d2cc6aac-a7c7-412c-b501-143b1c014a95/?utm_source=claude_desktop'], ['Gustafson et al. 2002, Ecological Applications', 'https://consensus.app/papers/details/w:63667cb7-448b-449e-9bfa-3ebe0afbddcf/?utm_source=claude_desktop']]],
+  ['Cats', 'Cats let outdoors kill an estimated 2.4 billion birds a year in the United States, by the American Bird Conservancy\u2019s account, which calls them the largest direct, human-caused source of bird deaths. Pet cats tracked by GPS in an English town went a median of 99 m from home at their farthest, and cats living at the edge of town went a mean of 65 m into wild ground, some more than 300 m. In the game cats hunt within 3 hexes of the houses, and mostly close in.', [['American Bird Conservancy: Keep Cats Indoors', 'https://abcbirds.org/solutions/keep-cats-indoors/'], ['Hanmer et al. 2017, Journal of Urban Ecology', 'https://consensus.app/papers/details/w:e1606553-49c8-47c9-824e-1717d7a02f4c/?utm_source=claude_desktop'], ['Pirie et al. 2022, Landscape and Urban Planning', 'https://consensus.app/papers/details/w:1e9a06be-9508-4c5f-a840-ece34d5af96d/?utm_source=claude_desktop']]],
   ['Holes', 'Few birds can cut a hole in a tree. Woodpeckers dig a nest cavity and many other species move in afterward: bluebirds, Carolina wrens, chickadees, kestrels, and prothonotary warblers, which often use the old nest of a downy woodpecker. The pileated woodpecker generally digs a new cavity every year.', [['Audubon: Pileated Woodpecker', AUD + 'pileated-woodpecker'], ['Audubon: Prothonotary Warbler', AUD + 'prothonotary-warbler'], ['Animal Diversity Web: Pileated Woodpecker', ADW + 'Dryocopus_pileatus/']]],
   ['The geese in winter', 'The geese on the winter meadow are drawn as Canada geese. They feed almost entirely on plants, mostly by grazing on land in flocks, and winter where open fields lie within reach of water. Many in towns and on refuges no longer migrate at all.', [['Audubon: Canada Goose', AUD + 'canada-goose']]],
   ['The flyway', 'North America\u2019s migratory birds are managed along four flyways: Atlantic, Mississippi, Central and Pacific. The birds in this guide are eastern ones.', [['U.S. Fish & Wildlife Service: Administrative Flyways', 'https://www.fws.gov/partner/migratory-bird-program-administrative-flyways']]],
+  ['Nest loss', 'Predators are the main reason nests fail: in a study of more than 10,000 Australian songbird nests they caused 72 percent of failures. Cardinals fledge young from only 15 to 37 percent of nests. Where open nesters and hole nesters shared one Arizona forest, the open nests did worst. Whether an open nest sat on the ground, in a shrub or in the canopy made no difference in the Australian study, so the game treats them alike. Nests near an edge of farmland are raided more, and birds that nest beside an aggressive defender are raided less. The game is kinder than the real rates: about three open nests in ten are lost, under one in ten in a hole, half again as many beside lawn or town, and a third as many beside a red-winged blackbird. A pair that loses a nest tries again.', [['Birds of the World: Halkin et al. 2026, Cornell Lab of Ornithology', 'https://doi.org/10.2173/bow.norcar.02.1'], ['Remeš et al. 2012, Journal of Avian Biology', 'https://consensus.app/papers/details/w:04567c1c-c2fb-43ab-bacd-d73c55f81610/?utm_source=claude_desktop'], ['Martin & Li 1992, Ecology', 'https://consensus.app/papers/details/w:c8c17f18-bb9d-4565-b45c-eedfff4dcfbb/?utm_source=claude_desktop'], ['Etterson et al. 2014, Ornithological Applications', 'https://consensus.app/papers/details/w:430ea13e-dea8-4e22-8b75-ea4df162e9ed/?utm_source=claude_desktop'], ['Quinn & Ueta 2008, Ibis', 'https://consensus.app/papers/details/w:ed5e2193-a74f-4815-b041-b15a2477cd41/?utm_source=claude_desktop']]],
+  ['The dawn line', 'Each species starts its dawn song at its own level of light, and songbirds with larger eyes start earlier. In a Swiss study birds on east-facing slopes began 4.7 minutes before birds on west-facing ones. The game keeps the light crossing the land from the east and gives up the order within it: every bird sings as the line reaches it.', [['Thomas et al. 2002, Proceedings of the Royal Society B', 'https://consensus.app/papers/details/w:e3dde24e-e73c-47f1-9395-738b0812201a/?utm_source=claude_desktop'], ['Paterno et al. 2023, Journal of Ornithology', 'https://consensus.app/papers/details/w:05059adc-98b7-42fb-8a44-d68b1d20dd62/?utm_source=claude_desktop']]],
+  ['The songs', 'No recording is played. Every song is synthesized from a short list of notes. For 27 of the 30 birds the notes’ pitch, length and spacing were measured from the recording that Cornell’s Birds of the World features for that species, from the Macaulay Library, and a check plays each synthesized song and compares its pitch range with the recording’s. The downy woodpecker’s drum, the hummingbird’s chips and the marsh wren’s song were not measured. The recordings and recordists are listed in the SOURCES file kept with the game’s code.', [['Macaulay Library, Cornell Lab of Ornithology', 'https://www.macaulaylibrary.org/']]],
 ];

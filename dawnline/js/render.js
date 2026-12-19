@@ -490,7 +490,7 @@ export function createRenderer(canvas, sim) {
     ctx.globalAlpha = 1;
   }
 
-  // ---------- winter guests: ducks rafting on open water, geese on the meadows ----------
+  // ---------- winter guests: ducks rafting on open water, geese on meadow and lawn ----------
   function drawGuests(t, z, vis) {
     const yd = sim.yearDay();
     const a = yd >= 8.3 ? clamp((yd - 8.3) / 0.5, 0, 1) * clamp((12 - yd) / 0.4, 0, 1) : 0;
@@ -499,7 +499,7 @@ export function createRenderer(canvas, sim) {
     ctx.globalAlpha = a;
     for (let i = 0; i < N; i++) {
       const tt = sim.terr[i];
-      if (tt !== T.WATER && tt !== T.MEADOW) continue;
+      if (tt !== T.WATER && tt !== T.MEADOW && tt !== T.LAWN) continue;
       const x0 = cx(i), y0 = cy(i);
       if (!vis(x0, y0)) continue;
       if (tt === T.WATER) {
@@ -513,7 +513,7 @@ export function createRenderer(canvas, sim) {
           ctx.fillStyle = q % 3 ? '#1f4a3a' : '#5a4a3c'; ctx.beginPath(); ctx.arc(x + 2.6 * k, y - 0.9 * k, 1.1 * k, 0, 7); ctx.fill();
         }
       } else {
-        if (hsh(i, 300 + yr) > 0.07 || NB[i].some((j) => isSprawl(sim.terr[j]))) continue;
+        if (hsh(i, 300 + yr) > 0.07 || NB[i].some((j) => sim.terr[j] === T.PAVE)) continue;
         const n = 6 + Math.floor(hsh(i, 301) * 7);
         for (let q = 0; q < n; q++) {
           const x = x0 + (hsh(i, q + 310) - 0.5) * 44, y = y0 + (hsh(i, q + 330) - 0.5) * 34, peck = Math.sin(t * 1.1 + q * 1.9 + i) > 0.2 ? 1 : 0, s = hsh(i, q + 350) > 0.5 ? 1 : -1;

@@ -14,7 +14,11 @@ const DUSK = 0.72, NIGHT = 0.8;
 const T_BUILD = 0.3, T_INCUBATE = 0.7, T_NESTLING = 1.1; // days
 const HOSTS = new Set(['noca', 'woth', 'eame', 'bobo', 'rwbl', 'nomo']);
 const LOW_NESTS = new Set(['ground', 'bare', 'shrub', 'reed']);
-const RISK = { ground: 0.02, bare: 0.02, shrub: 0.012, reed: 0.012, canopy: 0.006, rookery: 0.004, nook: 0.008 };
+// Chance a nest is raided at each quarter-day check. Open nests on or near the ground are lost
+// most, holes least. Over the 1.8 days from first egg to fledging these come to about: ground 35%,
+// shrub and reed 30%, canopy 22%, nook 18%, hole 8%. Wild nests fail more often than this; see SOURCES.md.
+const RISK = { ground: 0.048, bare: 0.048, shrub: 0.048, reed: 0.048, canopy: 0.048, nook: 0.027, structure: 0.014, bank: 0.009, rookery: 0.009, platform: 0.006 };
+const RISK_HOLE = 0.0115;
 const SONG_SEASON = [1, 0.75, 0.35, 0.2];
 const STAKES_PER_SEASON = [3, 5, 7, 8];
 const RICH = 0.45;
@@ -50,7 +54,7 @@ export function createSim(opts = {}) {
     pairs: [], offers: [], cats: [], arrivals: [], returning: [], alarms: [],
     floaters: {}, events: [], notes: [],
     song: 12, score: 0, easements: 0, history: [],
-    stats: { fledged: 0, held: 0, lost: 0, rewilded: 0, called: 0, eggs: 0, starved: 0, raids: 0, nests: 0, bySp: {}, heard: {}, maxChorus: 0, maxVoices: 0 },
+    stats: { fledged: 0, held: 0, lost: 0, rewilded: 0, called: 0, eggs: 0, starved: 0, raids: 0, nests: 0, laid: { open: 0, hole: 0 }, raided: { open: 0, hole: 0 }, bySp: {}, heard: {}, maxChorus: 0, maxVoices: 0 },
     yearStats: null, goals: [], goalPts: 0, fledgePts: 0,
     landVersion: 1, siteVersion: 1, wx: null, wxNext: null, chorus: null, lastChorus: null,
     nextId: 1, nextOffer: 4, tutorialOffers: ['rwbl', 'kill', 'cach'],
@@ -291,6 +295,8 @@ export function createSim(opts = {}) {
         return null;
       case 'usurp':
         if (freeNatL(i) > 0) return { slot: 'cavL', hole: 'nat' };
+        // a starling cannot pass a hole under 1 1/2 inches, so small boxes are safe and big ones are not (NestWatch)
+        if (!isSprawl(t) && boxL[i] - countAt(i, (p) => p.slot === 'cavL' && p.hole === 'box') > 0) return { slot: 'cavL', hole: 'box' };
         if (freeNatS(i) > 0) return { slot: 'cavS', hole: 'nat' };
         return null;
       case 'boxsquat': return freeBoxS(i) > 0 ? { slot: 'cavS', hole: 'box' } : null;
@@ -405,7 +411,13 @@ export function createSim(opts = {}) {
   }
 
   const hasNearby = (tile, r, fn) => { for (let d = 0; d <= r; d++) for (const j of RING[tile][d]) for (const p of pairsAt[j]) if (fn(p, d)) return p; return null; };
-  const guardOf = (tile) => hasNearby(tile, 1, (p) => p.def.power === 'sentry' || p.def.power === 'lure');
+  // A nest near an aggressive defender is raided less, not never (Quinn & Ueta 2008). A killdeer's
+  // broken-wing act draws a predator from its own nest only.
+  const GUARD = 0.35;
+  const guardOf = (tile, self) => hasNearby(tile, 1, (p) => p.def.power === 'sentry') || (self && self.def.power === 'lure' ? self : null);
+  const OPEN_NESTS = new Set(['ground', 'bare', 'shrub', 'reed', 'canopy', 'nook']);
+  // nests at the edge of lawn or town are raided more (Etterson et al. 2014: within about 50 m of an edge)
+  const atEdge = (tile) => NB[tile].some((j) => isSprawl(terr[j]));
   const inAlarm = (tile) => sim.alarms.some((a) => a.until > sim.t && dist(a.tile, tile) <= 2);
 
   function dietOf(p) { return season() === 3 && p.def.winterDiet ? p.def.winterDiet : p.def.diet; }
@@ -457,14 +469,18 @@ export function createSim(opts = {}) {
       ev('fail', { pair: p, tile: p.tile, why: 'starved' });
       if (quiet('starve' + def.id)) note(`${def.name}: the chicks starved. Not enough ${FOODS[topDiet(p)]} in reach.`, 'bad', p.tile);
     }
-    if (cow && quiet('cow')) note(`${def.name} raised a cowbird${n > 0 ? ' beside its own' : ' and none of its own'}. Lawn within 2 hexes lets cowbirds in.`, 'bad', p.tile);
+    if (cow && quiet('cow')) note(`${def.name} raised a cowbird${n > 0 ? ' beside its own' : ' and none of its own'}. Lawn or built ground within 2 hexes lets cowbirds in.`, 'bad', p.tile);
   }
   const topDiet = (p) => { let b = -1, v = 0; const d = dietOf(p); for (const f in d) if (d[f] > v) { v = d[f]; b = +f; } return b; };
 
   function failNest(p, by) {
     p.eggs = 0; p.chicks = 0; p.fed = 0; p.cow = false; p.st = 'idle'; p.tS = sim.t;
     ev('raid', { pair: p, tile: p.tile, by });
-    if (!p.def.invader) sim.stats.raids++;
+    if (!p.def.invader) { sim.stats.raids++; if (by === 'predator' || by === 'mice') sim.stats.raided[RISK[p.slot] == null ? 'hole' : 'open']++; }
+    if (!p.def.invader && by === 'predator' && !sim.toldRaid) {
+      sim.toldRaid = true;
+      note(`${p.def.name}: something raided the nest. Open nests are found about three times as often as nests in holes and boxes, and more often still beside lawn or town. The pair will try again.`, 'warn', p.tile);
+    }
     if (!p.def.invader && by !== 'predator' && quiet(by + p.sp)) {
       const what = by === 'cat' ? 'A cat took the nest.' : by === 'mice' ? 'Mice ate the eggs.' : by === 'fire' ? 'The fire took the nest.' : 'Something raided the nest.';
       note(`${p.def.name}: ${what}`, 'bad', p.tile);
@@ -517,10 +533,13 @@ export function createSim(opts = {}) {
             if (where < 0) for (const j of NB[p.tile]) if (isWood(terr[j]) && cavL[j] < 1) { where = j; break; }
             if (where >= 0) { cavL[where]++; touch(); ev('cavity', { tile: where, big: true, pair: p }); }
           }
-          p.eggs = def.clutch; if (!def.invader) sim.stats.eggs += def.clutch; p.st = 'incubate'; p.tS = sim.t; p.nextRisk = sim.t + 0.25 * DAY;
+          p.eggs = def.clutch; if (!def.invader) { sim.stats.eggs += def.clutch; sim.stats.laid[RISK[p.slot] == null ? 'hole' : 'open']++; } p.st = 'incubate'; p.tS = sim.t; p.nextRisk = sim.t + 0.25 * DAY;
           if (HOSTS.has(def.id) && !def.cowbirdProof) {
-            let lawns = 0; within(p.tile, 2, (j) => { if (terr[j] === T.LAWN) lawns++; });
-            if (lawns > 0 && R() < Math.min(0.7, 0.18 * lawns)) { p.cow = true; p.eggs = Math.max(1, p.eggs - 1); ev('cowbird', { pair: p, tile: p.tile }); }
+            // parasitism rises with farmed and built land near the nest (Etterson et al. 2014); here that is lawn and town
+            let lawns = 0; within(p.tile, 2, (j) => { if (isSprawl(terr[j])) lawns++; });
+            // blackbirds mob cowbirds, and nests near theirs are parasitized less (Lawson et al. 2023)
+            const mobbed = hasNearby(p.tile, 1, (q) => q !== p && q.def.power === 'sentry');
+            if (lawns > 0 && R() < Math.min(0.7, 0.18 * lawns) * (mobbed ? 0.5 : 1)) { p.cow = true; p.eggs = Math.max(1, p.eggs - 1); ev('cowbird', { pair: p, tile: p.tile }); }
           }
         }
         break;
@@ -534,13 +553,15 @@ export function createSim(opts = {}) {
     if (p.gone) return;
     if ((p.st === 'incubate' || p.st === 'nestling') && sim.t >= p.nextRisk) {
       p.nextRisk = sim.t + 0.25 * DAY;
-      let risk = RISK[p.slot] ?? 0.002, by = 'predator';
+      let risk = RISK[p.slot] ?? RISK_HOLE, by = 'predator';
       if (p.slot === 'ground' || p.slot === 'bare') {
         const mice = 0.015 * Math.min(4, food[p.tile * NF + PREY]);
         if (R() < mice / (risk + mice)) by = 'mice';
         risk += mice;
       }
-      if (R() < risk && !guardOf(p.tile)) { failNest(p, by); return; }
+      if (OPEN_NESTS.has(p.slot) && atEdge(p.tile)) risk *= 1.5;
+      if (guardOf(p.tile, p)) risk *= GUARD;
+      if (R() < risk) { failNest(p, by); return; }
     }
     // the two adults
     for (let k = 0; k < 2; k++) {
@@ -828,7 +849,7 @@ export function createSim(opts = {}) {
     let quota = 1 + yr + (sim.pairs.filter((p) => p.sp === 'eust').length >> 1);
     const est = SP.eust, hosp = SP.hosp;
     const spots = validSites(est).slice().sort(() => R() - 0.5);
-    for (const i of spots) { if (quota <= 0) break; if (R() < 0.4) { const p = settle(est, i, { from: 'invade' }); if (p) { quota--; note('Starlings took a woodpecker hole near the lawns.', 'warn', i); } } }
+    for (const i of spots) { if (quota <= 0) break; if (R() < 0.4) { const p = settle(est, i, { from: 'invade' }); if (p) { quota--; note(p.hole === 'box' ? 'Starlings took a big box near the lawns.' : 'Starlings took a woodpecker hole near the lawns.', 'warn', i); } } }
     quota = 1 + yr + (sim.pairs.filter((p) => p.sp === 'hosp').length >> 1);
     const boxes = validSites(hosp).slice().sort(() => R() - 0.5);
     for (const i of boxes) { if (quota <= 0) break; if (R() < 0.35) { const p = settle(hosp, i, { from: 'invade' }); if (p) { quota--; note('House sparrows moved into a nest box near the roofs.', 'warn', i); } } }
@@ -982,7 +1003,7 @@ export function createSim(opts = {}) {
         within(c.home, 3, (j) => {
           if (terr[j] === T.WATER || terr[j] === T.PAVE || inAlarm(j)) return;
           const prey = pairsAt[j].some((p) => LOW_NESTS.has(p.slot) && (p.eggs || p.chicks));
-          opts.push(j); ws.push(prey ? 5 : 1);
+          opts.push(j); ws.push((prey ? 5 : 1) * (4 - Math.min(3, dist(c.home, j))));
         });
         if (!opts.length) { c.next = sim.t + DAY * 0.5; continue; }
         let tot = 0; for (const w of ws) tot += w;
@@ -994,7 +1015,7 @@ export function createSim(opts = {}) {
         if (inAlarm(c.to)) { sendHome(c, 1.5); continue; }
         if (sim.t < c.t1) continue;
         c.tile = c.to;
-        const mobber = hasNearby(c.to, 1, (p) => p.def.power === 'sentry' || p.def.power === 'lure' || p.def.power === 'mimic')
+        const mobber = hasNearby(c.to, 1, (p) => p.def.power === 'sentry' || p.def.power === 'mimic') || hasNearby(c.to, 0, (p) => p.def.power === 'lure')
           || (R() < 0.5 ? hasNearby(c.to, 2, (p) => p.def.power === 'cache') : null);
         if (mobber) {
           ev('mob', { tile: c.to, pair: mobber, cat: c });

@@ -35,7 +35,7 @@ const TIPS = {
   chorus: (c) => `The dawn chorus: ${fmt(c.total)} Song from ${c.voices} ${c.voices === 1 ? 'voice' : 'voices'}. A second pair of one species sings half what the first does, a third a third. A new kind of bird is worth more than another of the same.`,
   stake: () => 'The town has staked a hex. When the ring around the flag runs out it becomes lawn, unless a native pair is nesting on it. Then it holds for good.',
   held: () => 'Held. A staked hex with a nest on it stays wild, and it counts at the end.',
-  developed: () => 'That hex is lawn now. Lawn brings cowbirds and starlings closer, and in time it is built on. Lawn that touches wild land can be taken up again.',
+  developed: () => 'That hex is lawn now. Lawn brings cowbirds, starlings and nest raiders closer, and in time it is built on. Lawn that touches wild land can be taken up again.',
   cat: () => 'Cats come out from built ground toward dusk and take low nests. An alarm call sends them home. Blackbirds, killdeer and mockingbirds drive them off their neighbours too.',
   winter: () => 'Winter. The migrants are gone. Residents stay and have to eat every day: seed, fruit left on the thicket, whatever they cached.',
   succeed: () => 'Left alone, the land grows up: bare ground to meadow, meadow to thicket, thicket to woods. Fire sets it back.',
@@ -43,7 +43,7 @@ const TIPS = {
   depart: () => 'The migrants have left for the winter. Pairs that raised young here are the likeliest to come back in spring.',
   nosite: (d) => `Nowhere for a ${d.name} to nest yet. ${d.needs}`,
   gather: (n) => `Dusk. ${n} young of the year are gathering over the marsh, as they will every evening until the migrants leave. Each one fledged from a nest on this land.`,
-  guests: () => 'Winter guests are down from the north: ducks rafting on open water, geese on the meadows. They do not nest and earn no Song. Open water and meadow are what bring them.',
+  guests: () => 'Winter guests are down from the north: ducks rafting on open water, geese on the meadows and lawns. They do not nest and earn no Song. Open water and open ground are what bring them.',
   ghost: () => 'The numbers on the lit hexes are the Song that pair would sing for there at a spring dawn. A second number is what its voice would add to neighbours that sing after it.',
 };
 function plural(name) { return /s$|x$|ch$/.test(name) ? name + 'es' : /y$/.test(name) && !/[aeiou]y$/.test(name) ? name : name + 's'; }
@@ -559,9 +559,16 @@ export function createUI(G) {
         + '<dt>The young of the year</dt><dd>Fledged young stay near the nest. Migrants take theirs south in autumn; residents keep theirs until spring.</dd>'
         + '<dt>The gathering</dt><dd>From midsummer until the migrants leave, the year&rsquo;s young gather over the widest marsh each evening. The flock is as large as the number you fledged.</dd>'
         + '<dt>Leaving and coming back</dt><dd>Flocks overhead move up the land in spring and summer and down it in autumn and winter. Your own migrants leave by the south edge and return by it.</dd>'
-        + '<dt>Winter guests</dt><dd>Ducks raft on open water and geese graze meadow away from lawns. They do not nest and earn no Song.</dd>'
+        + '<dt>Winter guests</dt><dd>Ducks raft on open water and geese graze meadow and lawn. They do not nest and earn no Song.</dd>'
         + '<dt>Lights at night</dt><dd>Every nest shows as a light in its bird&rsquo;s colour until the dawn line reaches it.</dd>'
         + '<dt>The years in a minute</dt><dd>The land keeps a record of every dawn. Play it back from the top of this page, or after the last dawn.</dd></dl>';
+      h += '<h3>What takes a nest</h3><dl>'
+        + '<dt>Where the nest is</dt><dd>Most nests that fail are found by a predator. An open nest is found about three times as often as a nest in a hole or a box, whether it is on the ground, in a shrub or in the canopy. Burrows, colonies and the big stick nests on platforms are found least.</dd>'
+        + '<dt>The edge</dt><dd>An open nest that touches lawn or built ground is found half again as often. Holes and boxes are not affected.</dd>'
+        + '<dt>A guard</dt><dd>Nests on a red-winged blackbird&rsquo;s hex and the six around it are found a third as often. A killdeer does the same for its own nest and no other.</dd>'
+        + '<dt>Cowbirds</dt><dd>Lawn or built ground within 2 hexes lets cowbirds reach an open nest. They reach half as many beside red-winged blackbirds.</dd>'
+        + '<dt>Starlings</dt><dd>They need lawn within 5 hexes. They take woodpecker holes and big boxes, and cannot get into a small box.</dd>'
+        + '<dt>Cats</dt><dd>A cat hunts near the house it came from, most of all in the first hex or two.</dd></dl>';
       h += '<h3>Neighbours</h3><dl>' + NEIGHBOURS.map(([n, t, src]) => `<dt>${n}</dt><dd>${t}${srcLine(src)}</dd>`).join('') + '</dl>';
       h += '<h3>The score</h3><dl><dt>Young fledged</dt><dd>Each fledgling is worth its species&rsquo; points. Harder birds are worth more.</dd><dt>Year goals</dt><dd>One each year: 10, 15, 20 and 25 points.</dd><dt>At the last dawn</dt><dd>3 for every staked hex held, 2 for every voice in the chorus, 6 for every species nesting, 10 more for each rare one.</dd></dl>';
       if (learned.length) h += '<h3>What the land has shown you</h3><ol>' + learned.map((t) => `<li>${t}</li>`).join('') + '</ol>';
