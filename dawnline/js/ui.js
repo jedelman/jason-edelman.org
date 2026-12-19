@@ -5,6 +5,7 @@ import { NB } from './hex.js';
 import { T, TERRAIN, isSprawl, NF, FOODS, FOOD_COLOR, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS, SUCCESSION, NEXT_STAGE, EAT, SPECIES, NATIVES, NEST_WORD, TOOLS, TOOL, RANKS } from './data.js';
 import { SWEEP, DUSK, NIGHT } from './sim.js';
 import { portraitEl } from './birdart.js';
+import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -485,6 +486,7 @@ export function createUI(G) {
   }
 
   // ---------- field guide ----------
+  const srcLine = (src) => '<p class="i-src">Checked against ' + src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join(', ') + '.</p>';
   function speciesDetail(def, known) {
     const sim = G.sim, st = sim.stats.bySp[def.id];
     const d = el('div', 'g-detail');
@@ -500,6 +502,12 @@ export function createUI(G) {
     h += `<div class="tags">${foodChips(def.diet)}</div>`;
     if (def.powerName) h += `<p class="i-p"><b>${def.powerName}.</b> ${def.powerText}</p>`;
     h += `<p class="i-fact">${def.fact}</p>`;
+    const life = LIFE[def.id];
+    if (life) {
+      h += '<h3 class="i-life-h">The bird itself</h3><p class="i-life-note">The numbers above are the game\u2019s. These are the bird\u2019s.</p><dl class="i-life">';
+      for (const [k, label] of LIFE_LABELS) if (life[k]) h += `<dt>${label}</dt><dd>${life[k]}</dd>`;
+      h += '</dl>' + srcLine(life.src);
+    }
     d.appendChild(el('div', '', h));
     return d;
   }
@@ -554,6 +562,7 @@ export function createUI(G) {
         + '<dt>Winter guests</dt><dd>Ducks raft on open water and geese graze meadow away from lawns. They do not nest and earn no Song.</dd>'
         + '<dt>Lights at night</dt><dd>Every nest shows as a light in its bird&rsquo;s colour until the dawn line reaches it.</dd>'
         + '<dt>The years in a minute</dt><dd>The land keeps a record of every dawn. Play it back from the top of this page, or after the last dawn.</dd></dl>';
+      h += '<h3>Neighbours</h3><dl>' + NEIGHBOURS.map(([n, t, src]) => `<dt>${n}</dt><dd>${t}${srcLine(src)}</dd>`).join('') + '</dl>';
       h += '<h3>The score</h3><dl><dt>Young fledged</dt><dd>Each fledgling is worth its species&rsquo; points. Harder birds are worth more.</dd><dt>Year goals</dt><dd>One each year: 10, 15, 20 and 25 points.</dd><dt>At the last dawn</dt><dd>3 for every staked hex held, 2 for every voice in the chorus, 6 for every species nesting, 10 more for each rare one.</dd></dl>';
       if (learned.length) h += '<h3>What the land has shown you</h3><ol>' + learned.map((t) => `<li>${t}</li>`).join('') + '</ol>';
       body.innerHTML = h;

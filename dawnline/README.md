@@ -78,12 +78,14 @@ same bots. Cats and invading birds still take little in bot play; the stakes are
 
 ## Natural history
 
-The species, their nest sites, diets and roles (woodpeckers digging holes other birds use, jays
-planting oaks, cowbirds near lawn, starlings and house sparrows taking cavities near town) follow
-general knowledge of eastern North American birds. The one-line facts were written from memory
-and softened where they overstated; they have not been checked against sources line by line. The winter ducks and geese are not
-named species, and the evening gathering of every small bird's young into one flock is the game's
-own picture: in life it is blackbirds, swallows and starlings that roost that way.
+Each bird in the field guide has an account of the bird itself (looks, voice, where it lives, nest,
+food, its year, and how it stands with people), in `js/life.js`. Every sentence there, and every
+one-line fact in `js/data.js`, was written from a species account read on 2026-12-19: the Audubon
+Field Guide and the University of Michigan's Animal Diversity Web, linked from each entry.
+`SOURCES.md` lists the sources, the 21 earlier claims that did not survive the check, and the places
+where the game departs from the bird on purpose (clutch sizes, who needs which hole, fire and the
+bobwhite). The winter ducks are not a named species, and the evening gathering of every small bird's
+young over one marsh is the game's own picture.
 
 ## Putting it on the site
 

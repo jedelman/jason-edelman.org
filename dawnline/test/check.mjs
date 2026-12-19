@@ -3,6 +3,7 @@ import { play } from './bot.mjs';
 import { createSim } from '../js/sim.js';
 import { SPECIES, NATIVES, TOOLS } from '../js/data.js';
 import { W, H, N } from '../js/hex.js';
+import { LIFE, LIFE_LABELS, NEIGHBOURS } from '../js/life.js';
 
 let failed = 0;
 const ok = (name, cond, detail = '') => { console.log(`${cond ? 'pass' : 'FAIL'}  ${name}${detail ? '  (' + detail + ')' : ''}`); if (!cond) failed++; };
@@ -11,6 +12,9 @@ ok('30 species, 28 native', SPECIES.length === 30 && NATIVES.length === 28);
 ok('every species has a voice, a portrait and its needs written', SPECIES.every((s) => s.voice && s.voice.length && s.art && s.needs && s.fact));
 ok('every voice note is [kind, Hz, Hz, seconds, gap]', SPECIES.every((s) => s.voice.every((n) => 'wbtnh'.includes(n[0]) && n[1] > 0 && n[2] > 0 && n[3] > 0 && n[4] >= 0)));
 ok('11 land works', TOOLS.length === 11);
+ok('every species has its natural history, with all seven parts and a source', SPECIES.every((s) => LIFE[s.id] && LIFE_LABELS.every(([k]) => typeof LIFE[s.id][k] === 'string' && LIFE[s.id][k].length > 8) && LIFE[s.id].src.length >= 1 && LIFE[s.id].src.every(([n, u]) => n && /^https:\/\//.test(u))), `${Object.keys(LIFE).length} accounts`);
+ok('no natural history is left over for a species that is not in the game', Object.keys(LIFE).every((id) => SPECIES.some((s) => s.id === id)));
+ok('every neighbour note names its source', NEIGHBOURS.every(([n, t, src]) => n && t && src.length && src.every(([a, u]) => a && /^https:\/\//.test(u))));
 ok('the land is 44 by 30 hexes', W === 44 && H === 30 && N === 1320);
 {
   // what the page shows on a lit hex has to be a number the sim would stand behind
