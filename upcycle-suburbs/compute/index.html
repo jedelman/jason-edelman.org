@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compute as a Utility</title>
+<meta name="description" content="Virginia gives data centers a utility's privileges and none of its duties, and a city can't change that. A city can be the landlord: lease public ground and air rights, with the terms in the lease. A draft brief, read against Norfolk's pending data-center ordinance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a policy brief for someone who will vote on, or speak to, Norfolk's data-center ordinance (as the
+     precedents page: a finding for one reader who will act on it)
+   IDEA Jason, 12-19: "Let's draft a policy brief with an argument for regulating compute as a utility and using PPPs
+     to develop vertically to promote density and capture waste heat and use our resources responsibly". Tested part by
+     part against statute, budget and ordinance text. What held: compute takes public goods; no definition of a
+     utility reaches it; a city can't add one, but it can lease its own ground with terms; tall is ordinary. What
+     didn't: heat is small here; Norfolk's draft rule keeps the tall form out of the districts where it adds density
+   PICTURE two tables: Norfolk's two tiers and where each may go; what to ask, of whom, under which power
+   LAYOUT the claim, the caveat and four figures; takes; owes; the landlord; up; Norfolk's draft; heat; money; the
+     asks; what could go wrong; limits; sources. Notes and every source: README, "Compute as a utility"
+   STATUS a draft for discussion. No lawyer has read it. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef0);--mute:light-dark(#5b626b,#a2a9b1);--rule:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f7fb,#1a1e23);--blue:light-dark(#1757ac,#84b9f3);--accent:light-dark(#00a37f,#14a383)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+.alt{background:var(--panel)}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 12px;text-wrap:balance;max-width:26ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:0 0 10px;text-wrap:balance;max-width:34ch}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);max-width:68ch}
+.note{font-size:14px;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px 28px;margin:22px 0 4px}
+.figs b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.figs span{color:var(--mute);font-size:14px;display:block;max-width:30ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:18px 36px;margin:14px 0 0}
+.cases h3{font-size:14px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0;padding:10px 0 6px;border-top:2px solid var(--ink)}
+.cases p{font-size:15.5px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:14px 0 10px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;letter-spacing:.04em;text-transform:uppercase;vertical-align:bottom}
+td:first-child{font-weight:700}
+tr.none td{border-bottom:2px solid var(--ink)}
+tr.none td:not(:first-child){color:var(--mute);font-style:italic}
+.scroll{overflow-x:auto}
+.reading{font-size:15px;color:var(--mute);font-style:italic}
+ul.plain{padding-left:1.1em;margin:0 0 12px;max-width:72ch}ul.plain li{margin-bottom:6px}
+.src{font-size:13px;color:var(--mute);max-width:none}
+.src a{color:inherit}
+a{color:var(--blue);text-underline-offset:3px}
+q{quotes:"\201C" "\201D"}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}}
+.caveat{border-left:4px solid var(--accent);background:var(--panel);padding:12px 16px;margin:0 0 16px;max-width:68ch;font-size:15px}
+.caveat b{font-weight:800}
+td.pw{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<style>.door{font:600 15px/1.4 "Public Sans",system-ui,sans-serif;margin:0 0 8px}.door a{color:inherit;text-decoration:none}.door a:hover q,.door a:focus-visible q{text-decoration:underline;text-underline-offset:3px}.door b{font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase;margin-right:.6em}.door q{quotes:none}.door .also{font-weight:400;opacity:.75}</style>
+<p class="door"><a href="/upcycle-suburbs/#common"><b>The commons</b><q>Build in common.</q></a></p>
+<p class="note"><a href="/upcycle-suburbs/">Upcycle the Suburbs</a> · Data centers in Hampton Roads · <a href="/">Jason Edelman</a> with Claude · 19 December 2026 · Draft for discussion</p>
+<h1>Virginia gives compute a utility's privileges and none of its duties. A city can't change that. It can be the landlord.</h1>
+<p class="caveat"><b>Nothing here has been read by a lawyer.</b> This brief reads statute, budget and ordinance text and quotes it. Where the text doesn't answer a question, it says so. It is a draft, written while Norfolk's council has a data-center ordinance in front of it.</p>
+<p class="lede">We asked for <q>an argument for regulating compute as a utility and using PPPs to develop vertically to promote density and capture waste heat and use our resources responsibly.</q> This brief tests each part against Virginia's law and against the ordinance Norfolk's council continued on 15 December. Most of it holds, in a narrower form than we asked for. One part, the heat, is smaller than we hoped.</p>
+<div class="figs">
+<div><b>$1.94 billion</b><span>sales tax Virginia's data centers were excused in fiscal 2025, state and local together, as the operators reported it</span></div>
+<div><b>None</b><span>of Virginia's definitions of a public utility names computing</span></div>
+<div><b>4 districts</b><span>where Norfolk's draft would allow a data center over 30,000 square feet, all industrial or business park</span></div>
+<div><b>0.36%</b><span>of a 25-megawatt data hall's heat is all the hot water of 300 apartments can use</span></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Compute takes what a utility takes</h2>
+<p>Since 2010 Virginia has excused data centers' computer equipment from sales tax, under a law that runs to 30 June 2035. For fiscal 2025, operators reported about $33.2 billion of exempt purchases and a tax benefit of $1.94 billion, state and local together. Virginia Tax notes the figures were self-reported and <q>not independently validated</q>.</p>
+<p>The 2026 budget kept the exemption and ordered a study. It added a two-year tax of 1.1 cents on each kilowatt-hour a data center uses. The state keeps <q>no more than $600,000,000</q> a year and refunds the rest to the operators. No city or county gets a share.</p>
+<p>Public money also built the lines. Five cities, Norfolk among them, each put $5 million into a regional fiber ring.</p>
+</div>
+<div>
+<h2>It owes none of what a utility owes</h2>
+<p>A public utility in Virginia has a duty <q>to furnish reasonably adequate service and facilities at reasonable and just rates to any person, firm or corporation along its lines desiring same.</q> The State Corporation Commission holds it to that. The code's definitions list electricity, gas, heat, chilled air and water, water, sewerage and telephone service. Computing isn't among them.</p>
+<p>The nearest thing is on the grid's side. From 1 January 2027, Dominion customers of 25 megawatts or more sign 14-year contracts, pay minimum charges whether or not they use the power, and post $1.5 million of collateral for each megawatt. That protects other ratepayers if a data center never arrives. It doesn't say whom the data center must serve, or at what price.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div>
+<h2>A city can't make it one</h2>
+<p>Virginia follows the Dillon Rule. Its Supreme Court put it this way in 2010: <q>[i]f there is a reasonable doubt whether legislative power exists, the doubt must be resolved against the local governing body.</q> Nothing we read lets a city or the Commission add a service to the list.</p>
+<p>The General Assembly can. It has done so for one city by name: <q>The City of Bristol is authorized to provide computer services.</q></p>
+<p>The idea is old. In 1877 the US Supreme Court upheld Illinois's cap on what Chicago's grain warehouses charged: <q>Property does become clothed with a public interest when used in a manner to make it of public consequence, and affect the community at large.</q> In 2024 two law professors proposed the same for cloud computing. Their plan <q>would treat cloud computing platforms as utility providers of a commodity product.</q> We found no state that has enacted it.</p>
+</div>
+<div>
+<h2>On its own ground, a city can ask</h2>
+<p>What a city can't do as a regulator it can do as an owner. Virginia's constitution lets a city or town lease its public property for up to forty years, or sixty for <q>air rights together with easements for columns of support</q>: a building over public ground. A term over five years goes to public bid. Every grant must <q>make adequate provisions by way of forfeiture of the grant, or otherwise, to secure efficiency of public service at reasonable rates.</q></p>
+<p>An economic development authority can buy, build and lease, but <q>shall not have power to operate any facility as a business other than as lessor.</q> It is a landlord by statute.</p>
+<p>So the instrument is a lease. The title stays public. The tenant builds, pays ground rent, and accepts terms no regulator here could impose: what it does with its heat and water, how many generators it runs, what it owes if it leaves. It is the instrument the rest of this project runs on: <a href="../unsprawl-hr/#money">ground held in common, leased and not sold</a>.</p>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>The region has made a utility before</h2>
+<p>In 1925 the state health department condemned a large oyster ground in Hampton Roads. The General Assembly passed an act to create a sanitation district, and put it to the voters. The first referendum, in 1938, fell short. A second carried on 5 November 1940, and the Hampton Roads Sanitation District began work on 1 July 1946 in facilities acquired from the federal government.</p>
+<p>A regional compute utility would take that road: an act of the Assembly, not a city ordinance.</p>
+</div>
+<div>
+<h2>Up, on ground already built on</h2>
+<p>Tall data centers in cities are ordinary. Seattle's Westin Building is 34 storeys. We found none sharing a block with housing, except as proposals.</p>
+<p>A dense data hall can't go on an ordinary office floor. Virginia's building code asks 50 pounds a square foot of an office floor, and the industry's standard asks 250 of its higher grades of data hall. Small ones fit: Norfolk's two existing data centers are, in its planning staff's words, <q>tenants within a larger office building/complex.</q> A larger one is purpose-built.</p>
+<p>Left to the market, the large ones go to open land. In June 2025 Chesapeake's council voted 7–0 against a 350,000-square-foot data center sited, in WHRO's words, <q>where Chesapeake’s Great Bridge suburbs give way to farmland.</q> In August 2026 a fund with data centers in its portfolio bought a 4,000-acre farm in the same city; none has been announced there. Norfolk has no such land. It is <q>97% developed, according to the city.</q></p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Norfolk's draft rule keeps the tall form out of the districts where it would add to the city</h2>
+<p>Norfolk's Planning Commission recommended a data-center ordinance 4–0 on 22 October 2026. Council took it up on 15 December and continued it, to vote <q>at a future meeting.</q> It sets two tiers.</p>
+<div class="scroll"><table>
+<thead><tr><th>Tier</th><th>What it is</th><th>How</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Small-scale</td><td><q>A standalone facility</q> under 30,000 square feet and under 25 megawatts</td><td>By right</td><td>Office, both business-park districts, light and general industrial, institutional campus</td></tr>
+<tr><td>Large-scale</td><td>Over 30,000 square feet, or 25 megawatts or more</td><td>Conditional use permit</td><td>General industrial, deep-water industrial, both business-park districts</td></tr>
+</tbody>
+</table></div>
+<ul class="plain">
+<li><b>A building tall enough to matter is large-scale.</b> Any data hall over 30,000 square feet is limited to four industrial and business-park districts. No downtown, commercial or transit-oriented district is on either list, and the use table says <q>BLANK CELL = PROHIBITED</q>.</li>
+<li><b>A data hall inside a mixed building isn't defined.</b> The small tier is <q>a standalone facility</q>. The two Norfolk has today are tenants in office buildings and are classed as offices. The draft doesn't say what a new one would be.</li>
+<li><b>It asks nothing about heat.</b> It sets no limit on water or cooling type and no cap on generators. The staff letter lists four standards and the ordinance's own exhibit three: a plan for hazardous discharges is in the letter and not in the exhibit.</li>
+<li><b>The permit is the opening.</b> A large data center needs a conditional use permit, and the draft has no numeric standards, so heat, water, cooling and generators would each be negotiated as a condition.</li>
+</ul>
+</div></section>
+
+<section class="band alt"><div class="wrap two">
+<div>
+<h2>Heat is small here. Write it in anyway.</h2>
+<p>Nearly all the electricity a data hall uses leaves as heat. The difficulty is finding someone to take it. An apartment in a larger building in the South uses 8.9 million Btu a year heating water. One megawatt of servers, running all year, gives off enough for at most about 3,360 of them. A 300-apartment building could take about 89 kilowatts, 0.36% of a 25-megawatt hall.</p>
+<p>It works where a large, steady user is next door. In Seattle, 5 megawatts of the Westin Building's heat crosses the street to Amazon's offices, in pipes the city permitted in the public right of way. In Vienna, three heat pumps in a hospital's basement turn the cooling water of the data center next door into 50 to 70% of the hospital's heat.</p>
+<p>We found no working case in a warm, humid climate, and none in the US that heats apartments' water. Hampton Roads has no heating or cooling network to feed. So heat belongs in a lease or a permit where a hospital, a pool or a laundry is next door. It isn't a reason to build.</p>
+</div>
+<div>
+<h2>The money is the tie</h2>
+<p>A data center brings few jobs. Virginia's legislative auditors count <q>approximately 50 full-time workers</q> at a typical one of 250,000 square feet. What it brings a city is tax on its equipment, and each city sets its own rate.</p>
+<p>Virginia Beach charges $0.40 on each $100 of data-center equipment. Chesapeake raised its rate from $0.48 to $2.00 in July 2026. Norfolk has no separate rate that we found: business property pays $4.33, on 40% of what it cost. On $150 million of equipment, the auditors found, <q>counties could collect from $10.8 million to $0.4 million over a five-year period</q>, depending on the rate.</p>
+<p>That sets cities bidding against each other, and the city with open land wins. The law allows another way. Members of a regional industrial facility authority <q>may agree to a revenue and economic growth-sharing arrangement with respect to tax revenues.</q> One such authority exists in eastern Virginia, with twelve members. Norfolk and Suffolk are not among them.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>What to ask, and of whom</h2>
+<div class="scroll"><table>
+<thead><tr><th>Of whom</th><th>The ask</th><th>Under what power</th><th>What we don't know</th></tr></thead>
+<tbody>
+<tr><td>Norfolk's council, before it votes</td><td>Say how a data hall inside a mixed-use building is classed. Make the staff letter and the exhibit agree.</td><td class="pw">Zoning</td><td>Which version of the standards is current</td></tr>
+<tr><td>Norfolk's council, in the same ordinance</td><td>Allow a data hall over 30,000 square feet by conditional use permit on built ground in denser districts, as part of a building with other uses.</td><td class="pw">Zoning</td><td>Which districts; whether residents want one near them at all</td></tr>
+<tr><td>Norfolk, on each permit</td><td>Make cooling type and water use, generator numbers and testing hours, and an offer of heat to a neighbour conditions of the permit.</td><td class="pw">Conditional use permit</td><td>Norfolk's noise limits, which we couldn't read</td></tr>
+<tr><td>Norfolk and its development authority, on public ground</td><td>Lease, don't sell: ground and air rights, with the terms in the lease and the rent to the public.</td><td class="pw">Constitution, Art. VII § 9; Code § 15.2-4905</td><td>Whether either reaches a given site, and what binds the authority. A lawyer's question.</td></tr>
+<tr><td>The cities together</td><td>Share data-center tax by agreement, so the city with built ground and the city with open land aren't bidding against each other.</td><td class="pw">Code § 15.2-6407</td><td>How the existing authority splits revenue; whether Norfolk would join</td></tr>
+<tr><td>The General Assembly</td><td>Give cities and counties a share of the electricity tax. Authorize a city or a regional authority to provide computing, as it did for Bristol.</td><td class="pw">Statute</td><td>The tax ends in 2028; the study the budget ordered is the place this gets decided</td></tr>
+</tbody>
+</table></div>
+<p>Virginia's partnership law for public projects counts <q>automated data processing</q> among the things a partnership can build, but only for a public body <q>that has the power to develop or operate</q> the project. The text doesn't say whether a city has that power for a data hall. Until a lawyer says it does, the lease is the surer route.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>What could go wrong</h2>
+<ul class="plain">
+<li><b>Demand could level off.</b> Forecasts of data centers' electricity use in 2030 <a href="https://lichen.wiki/@jason-edelman.org/public-knowledge/the-ai-sprawl-energy-ledger">differ by a factor of two</a>. A city that borrows against a tenant's revenue holds that risk. Ground rent and collateral, as the state now asks of large loads, don't.</li>
+<li><b>Generators and noise come with it.</b> Virginia's data centers hold <q>approximately 8,000 permitted generators</q>. In a dense district they sit beside homes.</li>
+<li><b>Water depends on the cooling.</b> The auditors found <q>most data centers use about the same amount of water (or less) as an average large office building (6.7 million gallons per year)</q>, and that a few use far more. The permit has to say which kind this is.</li>
+<li><b>It takes ground that homes could use.</b> Built ground near transit is what the rest of this project wants for housing. A data hall earns its place there only as some floors of a building that also holds homes or shops, and we found no such building standing.</li>
+<li><b>Flooding.</b> We haven't checked any site against the flood maps.</li>
+</ul>
+<h2 style="margin-top:28px">Limits</h2>
+<ul class="plain">
+<li>This is a reading of texts, not legal advice. We read the code sections, the constitution's section on franchises, the budget item, one Virginia Supreme Court opinion and Norfolk's council packet. We did not read case law on any of the powers named here.</li>
+<li>The $1.94 billion is what operators reported to the state, not an audited figure, and it counts state and local tax together.</li>
+<li>Norfolk's ordinance is a draft. Its packet of 15 December disagrees with itself, and council may change it.</li>
+<li>The floor loads are from a copy of Virginia's building code and from a certifier's account of the industry standard, which is sold and which we didn't read. The hot-water arithmetic is ours: it takes the federal survey's energy for water heating in the South and assumes every watt of server heat is captured, so it is a ceiling.</li>
+<li>The Vienna and Seattle cases are as their city and a Seattle newspaper describe them. We don't know what either cost.</li>
+<li><q>None we found</q> is about our search. We looked for a state that treats compute as a utility, a warm-climate case of heat reuse, and a data hall sharing a block with housing.</li>
+</ul>
+<p class="src">Sources. The exemption: <a href="https://law.lis.virginia.gov/vacode/58.1-609.3/">Code of Virginia § 58.1-609.3(18)</a>; Virginia Tax, <a href="https://rga.lis.virginia.gov/Published/2026/RD40/PDF">Biennial Data Center Retail Sales and Use Tax Exemption Report</a>, 2 January 2026 (Table 2). The electricity tax: <a href="https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/3/3-5.24/PDF/">2026 Special Session I budget, Item 3-5.24</a>. The fiber ring: Southside Network Authority, <a href="https://www.hamptonroads.gov/m/FAQ">FAQ</a>. Utilities: Code of Virginia <a href="https://law.lis.virginia.gov/vacode/56-232/">§ 56-232</a>, <a href="https://law.lis.virginia.gov/vacode/56-234/">§ 56-234</a>, <a href="https://law.lis.virginia.gov/vacode/56-265.1/">§ 56-265.1</a>. The rate class: State Corporation Commission, Final Order, Case PUR-2025-00058, 25 November 2025, in <a href="https://npr.brightspotcdn.com/b6/ac/706130b64d2b8eee6a9832b97e48/20251125-virginiascc-dominionenergyruling.pdf">a copy hosted by NPR</a>. The Dillon Rule: <a href="https://www.vacourts.gov/static/opinions/opnscvwp/1090043.pdf"><i>Marble Technologies v. City of Hampton</i></a>, Supreme Court of Virginia, 2010. Bristol: <a href="https://law.lis.virginia.gov/vacode/15.2-2109/">§ 15.2-2109(C)</a>. Grain warehouses: <a href="https://www.law.cornell.edu/supremecourt/text/94/113"><i>Munn v. Illinois</i>, 94 U.S. 113 (1877)</a>. Cloud computing: Narechania and Sitaraman, <a href="https://yalelawandpolicy.org/sites/default/files/YLPR/narechania_sitaraman_anantimonopolyapproach_ylpr_2024.pdf">An Antimonopoly Approach to Governing Artificial Intelligence</a>, <i>Yale Law &amp; Policy Review</i>, 2024. Leases: <a href="https://law.lis.virginia.gov/constitution/article7/section9/">Constitution of Virginia, Art. VII § 9</a>; <a href="https://law.lis.virginia.gov/vacode/15.2-2100/">§ 15.2-2100</a>; <a href="https://law.lis.virginia.gov/vacode/15.2-4905/">§ 15.2-4905</a>. Partnerships: <a href="https://law.lis.virginia.gov/vacode/56-575.1/">§ 56-575.1</a>. The sanitation district: HRSD, <a href="https://www.hrsd.com/history">History</a>. Tall data centers: Digital Realty, <a href="https://www.digitalrealty.com/data-centers/americas/seattle/sea10">Westin Building Exchange</a>. Floors: Virginia Construction Code 2021, Table 1607.1, in <a href="https://up.codes/viewer/virginia/ibc-2021/chapter/16/structural-design">UpCodes' copy</a>; EPI on <a href="https://www.epi-ap.com/content/28/641/The_data_centre_is_not_meeting_the_12kPa_floor_loading_capability_as_per_TIA-942_Rated-3_Will_this_data_centre_fail_the_certification">TIA-942's floor loading</a>. Chesapeake: WHRO, <a href="https://www.whro.org/business-growth/2025-06-17/chesapeake-city-council-rejects-data-center-proposal">17 June 2025</a>; Data Center Knowledge, <a href="https://www.datacenterknowledge.com/data-center-site-selection/praetorian-s-virginia-megasite-could-accommodate-data-center-development">12 August 2026</a>. Norfolk: City Council docket, 15 December 2026, <a href="https://www.norfolk.gov/DocumentCenter/View/116841/PH-02-Zoning-Text-Amendment">item PH-02</a>; The Virginian-Pilot, <a href="https://www.yahoo.com/news/politics/articles/norfolk-eyes-data-center-restrictions-204800959.html">in Yahoo's copy</a> (the continued vote; 97% developed). Heat: EU Joint Research Centre, <a href="https://publications.jrc.ec.europa.eu/repository/bitstream/JRC126383/JRC126383_01.pdf">Defining and accounting for waste heat and cold</a>, 2021; US Energy Information Administration, <a href="https://www.eia.gov/consumption/residential/data/2020/c&amp;e/pdf/ce3.4.pdf">2020 Residential Energy Consumption Survey, Table CE3.4</a>; The Seattle Times, 13 November 2015, in <a href="https://www.govtech.com/fs/Amazon-Westin-Building-Partner-on-Heat-Exchange-Infrastructure.html">Government Technology's copy</a>; City of Vienna, <a href="https://www.wien.gv.at/umwelt/energie-projekt-klinik-floridsdorf">Klinik Floridsdorf</a>. Jobs, taxes, water, generators: Joint Legislative Audit and Review Commission, <a href="https://jlarc.virginia.gov/pdfs/reports/Rpt598.pdf">Data Centers in Virginia</a>, 2024. Rates: <a href="https://cor.virginiabeach.gov/businesses/tax-rates-important-dates-deadlines">Virginia Beach</a>; <a href="https://www.cityofchesapeake.net/DocumentCenter/View/30977/04-28-26-NPPH-A_TAX-LEVY">Chesapeake's 2026–27 levy</a>; <a href="https://www.norfolk.gov/782/Business-Personal-Property">Norfolk</a>; the data-center class, <a href="https://law.lis.virginia.gov/vacode/58.1-3506/">§ 58.1-3506(A)(43)</a>. Revenue sharing: <a href="https://law.lis.virginia.gov/vacode/15.2-6407/">§ 15.2-6407</a>; Eastern Virginia Regional Industrial Facility Authority, <a href="https://www.easternvirginiaauthority.com/s/EVRIFA-FY26-Annual-Report.pdf">FY2026 annual report</a>. Mithlond's earlier research on data centers here: <a href="/mithlond/">Who Owns the Compute?</a></p>
+</div></section>
+<style>.series{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 44px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 28px;align-items:end;font:600 15px/1.4 "Public Sans",system-ui,sans-serif;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}.series a{color:inherit;text-underline-offset:3px}.series .lab{display:block;font-weight:400;font-size:13px;opacity:.7}.series .mid{text-align:center}.series .nx{text-align:right;justify-self:end}@media(max-width:600px){.series{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series .mid{grid-column:1/-1;grid-row:2;text-align:left}}</style>
+<nav class="series" aria-label="Upcycle the Suburbs"><a href="../small-trust/"><span class="lab">← Before</span>A Small Housing Trust</a><a class="mid" href="/upcycle-suburbs/#common"><span class="lab">Upcycle the Suburbs · The commons</span>Build in common.</a><a class="nx" href="../climate/"><span class="lab">Back to the first →</span>Drive Less, Walk More</a></nav>
+</body>
+</html>
