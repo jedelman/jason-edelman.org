@@ -113,9 +113,10 @@ const ALL = {};
 {
   // data/bbs-check.json is data/bbs_check.mjs run on the Breeding Bird Survey, which is no part of GBIF. "before" is the
   // lists as they stood when no survey route had been read into them; "heldOut" is the one route in five never read.
+  // "before" must be the earlier, lower count: a rerun of bbs_check.mjs once overwrote it with the later one, and this check still passed
   const bbs = JSON.parse(read('data/bbs-check.json')), h = bbs.heldOut, b0 = bbs.before && bbs.before.all;
   ok('every bird of the Breeding Bird Survey is in the game', bbs.notInTheGame.length === 0 && bbs.routes > 4000, `${bbs.surveySpecies} survey species, ${bbs.routes} routes`);
-  ok('before any survey route was read in, 99 in 100 of the birds found regularly on a route nested where the game said', !!b0 && b0.nestsPct >= 99 && b0.anyPct >= 99.9,
+  ok('before any survey route was read in, 99 in 100 of the birds found regularly on a route nested where the game said', !!b0 && b0.nestsPct >= 99 && b0.anyPct >= 99.9 && b0.nests < bbs.all.nests,
     b0 ? `${b0.nests} of ${b0.birds} nesting there, ${b0.any} on some list there` : 'no "before" block');
   ok('on the survey routes held out of the lists, 99 in 100 still do', h.routes > 700 && h.nestsPct >= 99 && h.anyPct >= 99.9, `${h.routes} routes: ${h.nests} of ${h.birds} nesting there, ${h.any} on some list there`);
   // data/country-check.json: each country's own bird list (Wikipedia, citing Avibase) against the squares of that country
