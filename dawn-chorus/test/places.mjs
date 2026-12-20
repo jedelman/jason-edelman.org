@@ -134,6 +134,11 @@ const ALL = {};
   ok('every bird a country lists that the game does not place there has been asked of GBIF, and the reason is on file',
     left.length > 0 && left.join('|') === told.join('|') && rs.pairs.every((r) => r[2] !== 'no record of the bird in the country' || r[3] === 0),
     `${left.length} pairs: ${Object.entries(rs.tally).map(([k, v]) => `${v} ${k}`).join('; ')}`);
+  // data/residue-by-biome.json: the same leftover pairs asked by region, which is the unit the goal names
+  const rb = JSON.parse(read('data/residue-by-biome.json')), inReg = rb.pairs.filter((r) => r[2].startsWith('in the region')).length;
+  ok('most birds a country lists that are on none of its squares are on a list elsewhere in a region the country touches; the rest are named',
+    rb.pairs.length === left.length && inReg / rb.pairs.length > 0.7 && rb.pairs.every((r) => r[2].startsWith('in the region') || r[2] === 'on no list in any region the country touches'),
+    `${inReg} of ${rb.pairs.length} in the region; ${rb.pairs.length - inReg} on no list in any region the country touches`);
   // data/centroid-check.json: each bird's range centre, from range maps that are no part of the lists either
   const cc = JSON.parse(read('data/centroid-check.json')), tot = cc.byLatitude.reduce((a, r) => [a[0] + r[1], a[1] + r[2], a[2] + r[3]], [0, 0, 0]);
   ok('98 in 100 birds are on a list where the centre of their range falls, and 9 in 10 nest there', cc.birds > 1000 && tot[1] / tot[0] >= 0.98 && tot[2] / tot[0] >= 0.9,

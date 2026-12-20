@@ -74,6 +74,7 @@ if len(sys.argv) > 3:
 if os.path.exists(f'{out}/country_rescue_squares.json'): res['recordsLeftOut'] = json.load(open(f'{out}/country_rescue_squares.json'))['leftOut']
 json.dump(res, open(f'{out}/country_check.json', 'w'), indent=1, ensure_ascii=False)
 json.dump(pairs, open(f'{out}/country_absent.json', 'w'), indent=0, ensure_ascii=False)
+json.dump({cc: sorted(v) for cc, v in squares.items() if any(p[0] == cc for p in pairs)}, open(f'{out}/country_squares.json', 'w'))
 for r in rows: print(*r)
 print('total', res['total'])
 print('NOT MATCHED', len(unmatched), ':', '; '.join(f'{k} x{len(v)}' for k, v in res['nameNotMatched'][:40]))

@@ -18,9 +18,11 @@ for f in sorted(glob.glob(f'{raw}/country_second/*.json')):
     elif ol or ou: why = 'open records, the newest before 1950 or undated'
     else: why = 'records only under a non-commercial licence, the newest before 1950 or undated'
     tally[why] += 1; rows.append([x['cc'], x['name'], why, len(R), yr(R) or None]); still.discard((x['cc'], x['name']))
+# 'squares' in the file: the game's squares of each country named, for residue_by_biome.mjs
 for cc, name in sorted(still): tally['not asked'] += 1; rows.append([cc, name, 'not asked', 0, None])
 json.dump({'about': 'Each bird a country\'s list names that is on no list of a square of that country in the game, with what GBIF holds of it there '
                     '(gbif_country_second.py: any licence, located or not, under every name the records may be filed by). '
                     'Rows are [country, bird, why it is not placed, GBIF records of it in the country (up to 300 a name), newest year]. Written by data/country_residue.py.',
-           'tally': dict(tally.most_common()), 'pairs': rows}, open(f'{out}/country_residue.json', 'w'), indent=0, ensure_ascii=False)
+           'tally': dict(tally.most_common()), 'pairs': rows,
+           'squares': json.load(open(f'{out}/country_squares.json'))}, open(f'{out}/country_residue.json', 'w'), indent=0, ensure_ascii=False)
 for k, v in tally.most_common(): print(v, k)

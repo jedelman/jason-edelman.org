@@ -59,6 +59,7 @@ still borrows its summer birds.
     python3 country_check.py raw out <the first out/country_check.json>  # again; the first run is kept as "before" (copy out/country_check.json to country-check.json)
     python3 gbif_country_second.py raw out universe.py 2.5            # the pairs still unplaced, asked again: any licence, located or not, every name (129 requests)
     python3 country_residue.py raw out                                # why each is unplaced (copy out/country_residue.json to country-residue.json)
+    node residue_by_biome.mjs                                         # the same pairs asked by region (writes residue-by-biome.json)
     python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
 
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**

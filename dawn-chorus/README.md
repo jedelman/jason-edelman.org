@@ -263,6 +263,15 @@ stay off. Up to nine pairs have located records since 1950 under a non-commercia
 Macaw in Honduras, a Cuban Crow in the Bahamas, a Pearly-eyed Thrasher on Grenada, a Rock Pigeon in
 Greenland among them); letting those in is a licence decision and was not taken.
 
+**The same pairs, asked by region.** The country is the pages' unit; the game's is the region. For each
+of the 117, `data/residue_by_biome.mjs` asks whether the bird is on a list of any square in the regions
+that country's squares fall in (`data/residue-by-biome.json`). 87 are: 45 nest in such a region, 12 winter
+and 30 visit. A Roseate Spoonbill is on no list on Anguilla, and is on one elsewhere in the Lesser Antillean
+dry forests. 30 are on no list in any region their country touches: nine of Jamaica's, whose two regions
+are the island's own, five of Puerto Rico's, three of Greenland's. Of those 30, GBIF has no record in the
+country for 20. A region shared with a neighbouring island counts here, so this is the weaker question;
+it is also the one the lists are built to answer.
+
 Three cautions. The pages only said where to look; every entry added rests on a GBIF record, and the
 count from before those were added is kept in the file as "before". A count against the same pages that
 pointed to the gaps is no longer a fully independent one for those 41 pairs. And some misses were the
@@ -304,7 +313,7 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 82 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 83 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
