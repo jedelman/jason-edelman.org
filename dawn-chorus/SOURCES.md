@@ -34,8 +34,13 @@ Consensus returns, not as full texts, so a figure quoted from one is the figure 
 
 ## The songs
 
-No recording is played or shipped. Every song is synthesized in the browser from a short list of notes in
-`js/data.js`. For 29 birds those notes were written from one recording: the one Cornell's Birds of the World
+**The songs heard are real recordings** (since 2026-12-20): five for each painted bird from iNaturalist,
+licensed CC0, CC BY, CC BY-SA or CC BY-NC, credited one by one in `songs/CREDITS.md` and on each bird's
+field-guide page. The README's "The songs heard" says how they were chosen. What follows is about the
+synthesized songs, which still play until a recording loads and for birds without one.
+
+None of the Cornell recordings below is played or shipped. Every synthesized song is built in the browser
+from a short list of notes in `js/data.js`. For 29 birds those notes were written from one recording: the one Cornell's Birds of the World
 features on the species' introduction page, from the Macaulay Library. Each was downloaded once, measured
 (the pitch at the start and end of every note, its length, and the gap after it) and discarded. The numbers are
 in `test/song-measurements.json`. `node test/songs.mjs` plays each synthesized song in a browser and checks

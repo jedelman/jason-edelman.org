@@ -103,5 +103,21 @@ for (const seed of [1, 2, 3]) {
   ok('the birds that flock after nesting join the dusk gathering; wrens, thrushes, owls and their like do not', loners.every((id) => !flockers.includes(id)) && ['rwbl', 'basw', 'cewa', 'bobo', 'eust', 'hosp'].every((id) => flockers.includes(id)), flockers.join(' '));
   ok('a bird with no counts and no counted relative is a pair, now and then a few', (() => { const g = groupOf({}); return g.nest === 2 && g.winter === 2 && g.src === 'u'; })());
 }
+{
+  // the songs heard: real recordings, several a bird, sung in turn
+  const { SONGS } = await import('../js/songdata.js');
+  const { songsOf, takeFor } = await import('../js/songs.js');
+  const { SP, DAY } = await import('../js/data.js');
+  const fs = await import('node:fs');
+  const all = Object.entries(SONGS).flatMap(([sci, l]) => l.map((t) => [sci, t]));
+  ok('every painted bird has at least two recordings to sing in turn', SPECIES.every((s) => (songsOf(s) || []).length >= 2), `${all.length} clips`);
+  ok('every clip is a file in songs/', all.every(([, t]) => fs.existsSync(new URL(`../songs/${t.f}.mp3`, import.meta.url))));
+  ok('no clip carries a no-derivatives licence, since every clip is cut', all.every(([, t]) => /^CC(0| BY| BY-SA| BY-NC| BY-NC-SA) \d/.test(t.lic) && !/ND/.test(t.lic)), [...new Set(all.map(([, t]) => t.lic))].join(', '));
+  ok('every clip is credited: a recordist (or public domain) and an iNaturalist observation, no place', all.every(([, t]) => (t.by || t.lic.startsWith('CC0')) && /^https:\/\/www\.inaturalist\.org\/observations\/\d+$/.test(t.obs) && !('place' in t)));
+  ok('every traced song is [kind, Hz, Hz, seconds, gap]', all.every(([, t]) => t.v.length >= 1 && t.v.every((n) => 'wbtnh'.includes(n[0]) && n[1] > 0 && n[2] > 0 && n[3] > 0 && n[4] >= 0)));
+  const wren = SP.cawr, e = (id, t) => ({ pair: { id, def: wren }, t });
+  ok('a pair sings one recording through a dawn and the next one the next dawn', takeFor(e(3, 10)) === takeFor(e(3, DAY - 1)) && takeFor(e(3, 10)) !== takeFor(e(3, 10 + DAY)));
+  ok('two pairs of a kind can sing different recordings on the same dawn', new Set([1, 2, 3, 4, 5].map((id) => takeFor(e(id, 10)).f)).size >= 2);
+}
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);

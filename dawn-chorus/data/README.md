@@ -67,6 +67,13 @@ still borrows its summer birds.
     python3 ebird_counts.py out/birds.json raw/counts 1.0              # how many are seen together: eBird counts, three months per bird (6,600 requests)
     python3 groups.py raw/counts out/birds.json groups.json && python3 pack.py raw out ../js/geo   # the group sizes, shipped as GROUPS
 
+The songs heard, for the 30 painted birds (a birds.json of `{sci, name, id, lo, hi, len, voice}`, written from `js/data.js`):
+
+    python3 -I inat_sounds.py birds.json raw 18 1.2                   # up to 18 candidate recordings a bird from iNaturalist, with credits
+                                                                      # (the 12-20 build pooled two rounds: 8 CC0 or CC BY, then 10 with every licence above)
+    python3 -I song_pool.py birds.json raw pool 5                     # the best window of the top five, cut, cleaned and traced
+    python3 -I song_pack.py pool ../songs ../js/songdata.js songs-struck.json   # MP3s, songdata.js and songs/CREDITS.md, less any struck clip
+
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**
 The first build sent four to eighteen requests at once and GBIF answered "too many requests" (HTTP 429)
 and asked for bulk work to go through its download service. The scripts now send one request at a

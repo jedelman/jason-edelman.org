@@ -5,6 +5,7 @@ import { TOOLS } from './data.js';
 import { createSim, SWEEP, DUSK, NIGHT } from './sim.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
+import { takeFor } from './songs.js';
 import { createUI } from './ui.js';
 import { enter, placeAt } from './atlas.js';
 
@@ -275,7 +276,7 @@ function sound(e) {
   const a = G.audio;
   if (!a.on) return;
   switch (e.type) {
-    case 'sing': if (inView(e.tile) || Math.random() < 0.35) a.sing(e.pair.def, panOf(e.tile), inView(e.tile) ? 0.75 + Math.min(0.5, e.v * 0.08) : 0.3); break;
+    case 'sing': if (inView(e.tile) || Math.random() < 0.35) a.sing(e.pair.def, panOf(e.tile), inView(e.tile) ? 0.75 + Math.min(0.5, e.v * 0.08) : 0.3, { take: takeFor(e) }); break;
     case 'fledge': a.cue('fledge', panOf(e.tile)); break;
     case 'raid': case 'fail': if (!e.pair.def.invader) a.cue('raid', panOf(e.tile)); break;
     case 'stake': a.cue('stake', panOf(e.tile)); break;

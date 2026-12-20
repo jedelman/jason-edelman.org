@@ -1,6 +1,9 @@
-// Dawn Chorus: sound. Every song is synthesized from the note list on its species
-// ([kind, startHz, endHz, seconds, gapAfter]); the sonogram ribbon draws the same lists.
+// Dawn Chorus: sound. A bird with recordings (js/songdata.js) sings one of them, in turn; until its clip has loaded, and
+// for a bird with none, the song is synthesized from the note list on its species ([kind, startHz, endHz, seconds, gapAfter]).
+// The sonogram ribbon draws whichever was sung.
 // Nothing here runs until start() is called from a click.
+
+import { songsOf, anyTake } from './songs.js';
 
 export const voiceLength = (voice) => { let t = 0; for (const n of voice) t += n[3] + n[4]; return t; };
 
@@ -103,6 +106,22 @@ export function createAudio() {
     o.start(t); o.stop(stop);
   }
 
+  // recordings: fetched and decoded the first time a bird sings, then kept
+  const bufs = new Map();
+  function clip(take) {
+    let b = bufs.get(take.f);
+    if (b === undefined) {
+      bufs.set(take.f, null);
+      fetch(`songs/${take.f}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then((a) => new Promise((ok, no) => ac.decodeAudioData(a, ok, no)))
+        .then((buf) => bufs.set(take.f, buf), () => bufs.set(take.f, false)); // a clip that will not load leaves the synth singing
+      return null;
+    }
+    return b || null;
+  }
+  // a bird's other clips start loading once one of them has been asked for
+  function warm(def) { const s = songsOf(def); if (s) for (const t of s) if (!bufs.has(t.f)) clip(t); }
+
   // one bird sings
   function sing(def, pan = 0, gain = 1, opts = {}) {
     if (!ac || muted || ac.state !== 'running') return;
@@ -111,8 +130,21 @@ export function createAudio() {
     if (now - (lastBy.get(def.id) || 0) < gapMs) return;
     if (live >= (opts.force ? 14 : 9)) return;
     lastBy.set(def.id, now);
-    const voice = opts.short ? def.voice.slice(0, Math.min(2, def.voice.length)) : def.voice;
     const big = def.size >= 4 ? 0.9 : 1;
+    const take = opts.take !== undefined ? opts.take : anyTake(def), buf = take && clip(take);
+    if (take) warm(def);
+    if (buf) {
+      // the recording itself, quieter when the bird is far, through the same panning and reverb as the synth
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const t0 = ac.currentTime + 0.02 + (opts.delay || 0), dur = opts.short ? Math.min(buf.duration, 1.2) : buf.duration;
+      const dest = out(pan, 0.26 * gain * big, 0.35);
+      if (opts.short) { dest.gain.setValueAtTime(0.26 * gain * big, t0 + dur - 0.15); dest.gain.linearRampToValueAtTime(0, t0 + dur); }
+      src.connect(dest); src.start(t0); src.stop(t0 + dur + 0.02);
+      live++;
+      setTimeout(() => { live--; }, (t0 + dur - ac.currentTime) * 1000 + 80);
+      return;
+    }
+    const voice = opts.short ? def.voice.slice(0, Math.min(2, def.voice.length)) : def.voice;
     const dest = out(pan, 0.25 * gain * big, 0.55);
     let t = ac.currentTime + 0.02 + (opts.delay || 0);
     for (const n of voice) { note(dest, n, t); t += n[3] + n[4]; }
@@ -177,6 +209,8 @@ export function createAudio() {
 
   return {
     start, sing, cue,
+    ready: (take) => !!(take && bufs.get(take.f)), // is this recording loaded, so that it, not the synth, is what sings
+    warm: (def) => { if (ac) warm(def); },
     get on() { return !!ac && ac.state === 'running'; },
     get muted() { return muted; },
     setMuted(m) { muted = m; if (master) master.gain.setTargetAtTime(m ? 0 : 0.85, ac.currentTime, 0.05); },

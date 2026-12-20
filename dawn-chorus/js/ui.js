@@ -7,6 +7,7 @@ import { SWEEP, DUSK, NIGHT } from './sim.js';
 import { findPlaces, placeLabel, nestWords, COMMON_WORD, HAB_WORD, NICHE_WORD, MIN_BIRDS, nearestPlace } from './atlas.js';
 import { portraitEl } from './birdart.js';
 import { groupOf, company } from './groups.js';
+import { takeFor, songsOf } from './songs.js';
 import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,6 +39,18 @@ function companyRow(def) {
   if (g.src === 'u') return '';
   const by = g.src === 'g' ? ' of the others of its genus, as it has too few of its own' : g.src === 'f' ? ' of the others of its family, as it has too few of its own' : '';
   return `<dt>Company</dt><dd>Seen ${inA(g.nest)} in June, ${inA(g.pass)} in September and ${inA(g.winter)} in January${g.big >= 20 ? `; one count in ten is ${g.big} or more` : ''}. That is the middle count on the eBird checklists${by}. A checklist covers a walk, so a count can add up birds that were never together.</dd>`;
+}
+
+// Whose recordings a bird sings, with their licences and a link to each.
+function songsRow(def) {
+  const s = songsOf(def);
+  if (!s) return '';
+  const h = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const one = (t) => {
+    const who = t.by ? h(t.by) : 'public domain', lic = h(t.lic.replace(' 4.0', '').replace(' 1.0', ''));
+    return /^https:\/\/www\.inaturalist\.org\/observations\/\d+$/.test(t.obs) ? `<a href="${t.obs}" target="_blank" rel="noopener">${who}</a> (${lic}, ${h(t.yr)})` : `${who} (${lic}, ${h(t.yr)})`;
+  };
+  return `<dt>Songs heard</dt><dd>${s.length} recording${s.length > 1 ? 's' : ''} from iNaturalist, sung in turn: ${s.map(one).join(', ')}. A few seconds of each, cut and lightly cleaned.</dd>`;
 }
 
 const TIPS = {
@@ -102,7 +115,7 @@ export function createUI(G) {
     let x = s.d * rW;
     const a = Math.min(1, 0.45 + s.v * 0.14);
     ictx.lineCap = 'round';
-    for (const [kind, f0, f1, dur, gap] of s.def.voice) {
+    for (const [kind, f0, f1, dur, gap] of s.voice || s.def.voice) {
       const w = Math.max(1.2, dur * pps);
       if (kind === 'w') {
         ictx.strokeStyle = col + a + ')'; ictx.lineWidth = 1.5;
@@ -617,7 +630,7 @@ export function createUI(G) {
         h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
         if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
         if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;
-        h += companyRow(def);
+        h += companyRow(def); h += songsRow(def);
         h += `<dt>Voice</dt><dd>Pitched near ${num(Math.round(d.hz / 10) * 10)} Hz, ${d.measured ? 'the measured peak of its song' : def.order === 'Passeriformes' ? 'the usual pitch for a songbird of its weight' : 'scaled from its weight'}. The pattern of notes is the game\u2019s own.</dd>`;
         h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['eBird counts', 'https://doi.org/10.15468/aomfnb'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e'], ['AOS checklist', 'https://checklist.americanornithology.org/']]);
       } else h += `<p class="i-fact">${def.fact}</p>`;
@@ -640,7 +653,7 @@ export function createUI(G) {
       h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
       if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
       if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;
-      h += companyRow(def);
+      h += companyRow(def); h += songsRow(def);
       const nw = nestWords(d.nest);
       h += `<dt>Nest</dt><dd>${nw || 'Not in the nest table. The game gives it the site its family and country suggest.'}</dd>`;
       h += `<dt>Eggs</dt><dd>${d.clutch ? `About ${d.clutch} to a clutch${d.inferred.includes('c') ? ' (the middle figure for its family; none is recorded for the species)' : ''}` : 'No clutch size on record; the game assumes four'}${d.broods ? `, ${d.broods} ${d.broods === 1 ? 'clutch' : 'clutches'} a year${d.inferred.includes('b') ? ' (family figure)' : ''}` : ''}.</dd>`;
@@ -652,7 +665,7 @@ export function createUI(G) {
     } else if (life) {
       h += '<h3 class="i-life-h">The bird itself</h3><p class="i-life-note">The numbers above are the game\u2019s. These are the bird\u2019s.</p><dl class="i-life">';
       for (const [k, label] of LIFE_LABELS) if (life[k]) h += `<dt>${label}</dt><dd>${life[k]}</dd>`;
-      h += companyRow(def);
+      h += companyRow(def); h += songsRow(def);
       h += '</dl>' + srcLine([...life.src, ...(def.group ? [['eBird counts', 'https://doi.org/10.15468/aomfnb']] : [])]);
     }
     d.appendChild(el('div', '', h));
@@ -771,7 +784,9 @@ export function createUI(G) {
     switch (e.type) {
       case 'note': toast(e.text, e.kind, e.tile, e.kind === 'bad' || e.kind === 'warn' ? 9 : 7); log(e.text, e.kind, e.tile); break;
       case 'sing': {
-        const s = { d: (((e.t + 1e-6) / DAY) % 1), def: e.pair.def, v: e.v };
+        // draw what is heard: the pair's recording for this dawn, or the synth while that recording is still loading
+        const take = takeFor(e), heard = take && (!G.audio.on || G.audio.ready(take));
+        const s = { d: (((e.t + 1e-6) / DAY) % 1), def: e.pair.def, v: e.v, voice: heard ? take.v : e.pair.def.voice };
         if (sim.dayIdx() !== rDay) { rDay = sim.dayIdx(); sung = []; ictx.clearRect(0, 0, rW, rH); }
         sung.push(s); if (rW) inkVoice(s);
         break;
