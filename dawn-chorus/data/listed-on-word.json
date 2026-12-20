@@ -380,17 +380,6 @@
 [
 "GD",
 "Grenada",
-"Pearly-eyed Thrasher",
-"Margarops fuscatus",
-2494938,
-"records since 1950 only under a non-commercial licence, not used",
-[
-"12,-62"
-]
-],
-[
-"GD",
-"Grenada",
 "Rose-breasted Grosbeak",
 "Pheucticus ludovicianus",
 2490494,
@@ -673,18 +662,6 @@
 [
 "VI",
 "U.S. Virgin Islands",
-"Hispaniolan Amazon",
-"Amazona ventralis",
-2479661,
-"records since 1950 only under a non-commercial licence, not used",
-[
-"17,-65",
-"18,-65"
-]
-],
-[
-"VI",
-"U.S. Virgin Islands",
 "Sooty Shearwater",
 "Ardenna grisea",
 5739277,
@@ -722,5 +699,9 @@
 "NI": 1,
 "PR": 5,
 "SV": 2
-}
+},
+"placedByRecord": [
+"GD Pearly-eyed Thrasher",
+"VI Hispaniolan Amazon"
+]
 }

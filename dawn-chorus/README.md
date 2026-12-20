@@ -264,7 +264,18 @@ recorded in that country; 21 of them are Anguilla's (58 of 79 found), and three 
 halves of a split saltator. The game places a bird where a record shows it and nowhere else, so these
 stay off. Up to nine pairs have located records since 1950 under a non-commercial licence (a Great Green
 Macaw in Honduras, a Cuban Crow in the Bahamas, a Pearly-eyed Thrasher on Grenada, a Rock Pigeon in
-Greenland among them); letting those in is a licence decision and was not taken.
+Greenland among them); letting those in was a licence decision, and Jason took it on 12-20: "Non-commercial is fine, let
+them in! That's been my field experience - no one has identified a regular territory for these rarities."
+
+**The non-commercial records, let in.** Each pair's located records since 1950 under any licence now put the
+bird on that record's square as a visitor (`universe.py`, after the country rescue). Six pairs gained an entry
+from nine CC BY-NC 4.0 records: a Ring-necked Pheasant in Santo Domingo, a Pearly-eyed Thrasher on Grenada, a Rock
+Pigeon in Greenland, the Yellow-lored Amazon and the Great Green Macaw in Honduras (iNaturalist and xeno-canto
+observations), and a Hispaniolan Amazon on St. Croix (a 1962 skin at the Academy of Natural Sciences of
+Philadelphia). Fossils are left out, since a fossil's year is when it was dug up: the Cuban Crow bones from New
+Providence, catalogued 1958-60, place nothing. The Bahamas' Cuban Crow is counted as placed all the same, by a
+2016 xeno-canto recording that GBIF files under the Bahamas at a point in the Caicos Islands, where the crow is
+already on the list.
 
 **The same pairs, asked by region and by biome.** The country is the pages' unit, not the game's. For
 each of the 116, `data/residue_by_biome.mjs` asks two wider questions of the shipped lists
@@ -282,16 +293,17 @@ list, a seabird of which GBIF has no record there. These are weaker questions th
 region or a biome shared with a neighbour counts. They are also the questions the lists are built to answer.
 
 **On the list's word, in the small islands.** In a country of three squares or fewer, every square is
-close to anywhere a bird could be in it. There the 60 pairs still unplaced now go onto every square of
+close to anywhere a bird could be in it. There the 58 pairs no record places now go onto every square of
 their country as visitors (`data/listed_on_word.py`, frozen in `data/listed-on-word.json`): 21 on
-Anguilla, six each on Grenada and Montserrat, and the rest across ten more islands, the Barolo Shearwater
-on Antigua among them. 56 of the 60 have no GBIF record in their country at all. These are the only
+Anguilla, six on Montserrat, five on Grenada, and the rest across ten more islands, the Barolo Shearwater
+on Antigua among them. 56 of the 58 have no GBIF record in their country at all. These are the only
 entries in the game that rest on no record the lists use, so the field guide names the country's own
 list as the reason: "its own bird list names it, but no open record puts it on this square or anywhere
-else in" the country. No non-commercial record is used for them. The count is now 8,681 of 8,752 on a
-list in their country. The 56 pairs left are in the fourteen larger countries, where a country's list
-says nothing about where in it the bird is; 32 of them are on a list in a region the country touches,
-and all 56 in a kind of country it touches. This step was added on 12-20 and can be dropped by deleting
+else in" the country. With the non-commercial records the count is now 8,686 of 8,752 on a list in their
+country (6,318 nesting). The 51 pairs left are in the fourteen larger countries, where a country's list
+says nothing about where in it the bird is: 37 have no GBIF record in the country, and the rest only records
+before 1950, undated, without a position, or a jaeger far out to sea. 28 of them are on a list in a region the
+country touches, and all 51 in a kind of country it touches. This step was added on 12-20 and can be dropped by deleting
 the file and building again.
 
 Three cautions. The pages only said where to look; every entry added rests on a GBIF record, and the

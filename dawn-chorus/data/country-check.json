@@ -39,10 +39,10 @@
   ],
   [
    "BS",
-   20,
+   21,
    250,
-   245,
-   141,
+   246,
+   146,
    0,
    137
   ],
@@ -86,7 +86,7 @@
    "DO",
    8,
    246,
-   236,
+   237,
    144,
    3,
    86
@@ -102,9 +102,9 @@
   ],
   [
    "GL",
-   28,
+   29,
    72,
-   69,
+   70,
    34,
    0,
    181
@@ -140,7 +140,7 @@
    "HN",
    21,
    732,
-   728,
+   730,
    535,
    0,
    67
@@ -292,8 +292,8 @@
  ],
  "total": {
   "species entries": 8752,
-  "on a list there": 8681,
-  "nesting there": 6313,
+  "on a list there": 8686,
+  "nesting there": 6318,
   "name not matched": 15
  },
  "onNoListThere": [
@@ -367,12 +367,6 @@
    ]
   ],
   [
-   "Cuban Crow",
-   [
-    "BS"
-   ]
-  ],
-  [
    "Song Sparrow",
    [
     "BS"
@@ -406,12 +400,6 @@
    "Black-headed Grosbeak",
    [
     "CU"
-   ]
-  ],
-  [
-   "Ring-necked Pheasant",
-   [
-    "DO"
    ]
   ],
   [
@@ -451,12 +439,6 @@
    ]
   ],
   [
-   "Rock Pigeon",
-   [
-    "GL"
-   ]
-  ],
-  [
    "Caribbean Martin",
    [
     "GT"
@@ -470,18 +452,6 @@
   ],
   [
    "Long-tailed Jaeger",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Great Green Macaw",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Yellow-lored Amazon",
    [
     "HN"
    ]

@@ -177,6 +177,33 @@ for name, sq in HAND_PLACED.items():
     c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
     if k not in c['J'] and k not in c['W'] and k not in c['A']: c['A'][k] = 1e-9; cr['entries added'] += 1; cr['placed by hand'] = cr.get('placed by hand', 0) + 1
     cr_squares.setdefault(x['cc'], set()).add(f'{sq[0]},{sq[1]}')
+# The pairs still unplaced, with gbif_country_second.py's wider look: a located record since 1950 under any licence, the
+# non-commercial ones included (Jason, 12-20: "Non-commercial is fine, let them in! That's been my field experience - no one
+# has identified a regular territory for these rarities"), puts the bird on that record's square as a visitor, as the
+# country rescue does. Records before 1950, undated, without a position, or fossils (whose year is when they were dug up:
+# the Cuban Crow bones from New Providence, 1958-60) still place nothing.
+cr_nc = {'pairs placed': [], 'datasets': {}, 'licences': {}}
+for f in sorted(glob.glob(f'{raw}/country_second/*.json')):
+    x = json.load(open(f))
+    if not isinstance(x.get('records'), list): continue
+    k = int(x['key']); put = 0
+    for r in x['records']:
+        la, lo, yr, lic, ds = r[0], r[1], r[2], r[4], r[8]
+        if la is None or lo is None or not yr or yr < 1950 or r[3] == 'FOSSIL_SPECIMEN': continue   # a fossil's year is the dig's
+        if lo > 0: lo -= 360
+        if beside(la, lo): continue
+        sq = (math.floor(la), math.floor(lo))
+        if sq not in onmap:
+            near = [(sq[0] + dy, sq[1] + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (sq[0] + dy, sq[1] + dx) in onmap]
+            if not near: continue
+            sq = min(near, key=lambda q: (q[0] + 0.5 - la) ** 2 + (q[1] + 0.5 - lo) ** 2)
+        c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
+        if k not in c['J'] and k not in c['W'] and k not in c['A']:
+            c['A'][k] = 1e-9; put += 1
+            cr_nc['datasets'][ds] = cr_nc['datasets'].get(ds, 0) + 1; cr_nc['licences'][lic] = cr_nc['licences'].get(lic, 0) + 1
+        cr_squares.setdefault(x['cc'], set()).add(f'{sq[0]},{sq[1]}')
+    if put: cr_nc['pairs placed'].append(f"{x['cc']} {x['name']}"); cr['entries added'] += put
+cr['wider look, any licence'] = cr_nc
 # The birds a small country's list names and no open record places (listed_on_word.py, frozen in listed-on-word.json): each
 # goes on every square of its country as a visitor. The field guide says it is there on the list's word (pack.py: LISTED).
 lw = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'listed-on-word.json')

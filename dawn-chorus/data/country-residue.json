@@ -3,8 +3,7 @@
 "tally": {
 "no record of the bird in the country": 37,
 "open records, the newest before 1950 or undated": 8,
-"open records since 1950, none with a usable position": 5,
-"records since 1950 only under a non-commercial licence, not used": 3,
+"open records since 1950, none with a usable position": 3,
 "records only under a non-commercial licence, the newest before 1950 or undated": 2,
 "an open record since 1950, too far offshore for a land square": 1
 },
@@ -15,13 +14,6 @@
 "no record of the bird in the country",
 0,
 null
-],
-[
-"BS",
-"Cuban Crow",
-"open records since 1950, none with a usable position",
-33,
-2016
 ],
 [
 "BS",
@@ -136,25 +128,11 @@ null
 1932
 ],
 [
-"DO",
-"Ring-necked Pheasant",
-"records since 1950 only under a non-commercial licence, not used",
-1,
-2023
-],
-[
 "GL",
 "Barrow's Goldeneye",
 "open records since 1950, none with a usable position",
 43,
 1950
-],
-[
-"GL",
-"Rock Pigeon",
-"records since 1950 only under a non-commercial licence, not used",
-1,
-2022
 ],
 [
 "GL",
@@ -176,20 +154,6 @@ null
 "no record of the bird in the country",
 0,
 null
-],
-[
-"HN",
-"Yellow-lored Amazon",
-"records since 1950 only under a non-commercial licence, not used",
-5,
-2020
-],
-[
-"HN",
-"Great Green Macaw",
-"open records since 1950, none with a usable position",
-18,
-2026
 ],
 [
 "HN",
@@ -405,6 +369,7 @@ null
 "squares": {
 "BS": [
 "20,-74",
+"21,-72",
 "22,-73",
 "22,-74",
 "22,-75",
@@ -491,6 +456,7 @@ null
 "64,-51",
 "64,-52",
 "65,-38",
+"65,-45",
 "65,-53",
 "66,-54",
 "68,-52",

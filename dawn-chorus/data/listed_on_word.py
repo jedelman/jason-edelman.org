@@ -4,8 +4,25 @@
 # country the list says nothing about where, so those pairs stay off the map's squares.
 # The file is frozen rather than read live because country_check.py, run after universe.py, would stop counting a pair
 # as unplaced once it is placed, and the next build would drop it again.
+# A pair with a located record since 1950 under any licence is placed by that record in universe.py, not on the list's word,
+# so it is left out here. On a file already frozen, drop those pairs without rebuilding the rest:
 #   python3 listed_on_word.py <raw dir> <out dir> <listed-on-word.json>
-import sys, json, glob
+#   python3 listed_on_word.py --drop-recorded <raw dir> <listed-on-word.json>
+import sys, json, glob, os
+
+def recorded(raw, cc, name):          # a located record of the pair since 1950, any licence (gbif_country_second.py)
+    for f in glob.glob(f'{raw}/country_second/{cc}_*.json'):
+        x = json.load(open(f))
+        if x['name'] == name and isinstance(x.get('records'), list):
+            return any(r[0] is not None and r[1] is not None and r[2] and r[2] >= 1950 and r[3] != 'FOSSIL_SPECIMEN' for r in x['records'])
+    return False
+
+if sys.argv[1] == '--drop-recorded':
+    raw, dest = sys.argv[2], sys.argv[3]; d = json.load(open(dest))
+    gone = [r for r in d['rows'] if recorded(raw, r[0], r[2])]
+    d['rows'] = [r for r in d['rows'] if not recorded(raw, r[0], r[2])]
+    d['placedByRecord'] = sorted(set(d.get('placedByRecord', []) + [f'{r[0]} {r[2]}' for r in gone]))
+    json.dump(d, open(dest, 'w'), indent=0, ensure_ascii=False); print('dropped', len(gone), [f'{r[0]} {r[2]}' for r in gone], '| left', len(d['rows'])); sys.exit()
 raw, out, dest = sys.argv[1], sys.argv[2], sys.argv[3]
 MAX_SQUARES = 3
 res = json.load(open(f'{out}/country_residue.json')); sq = json.load(open(f'{out}/country_squares.json'))
@@ -22,6 +39,7 @@ for cc, name, why, n, newest in res['pairs']:
     if not squares or len(squares) > MAX_SQUARES: left[cc] = left.get(cc, 0) + 1; continue
     x = second.get((cc, name))
     if not x: print('no lookup for', cc, name); continue
+    if recorded(raw, cc, name): continue
     rows.append([cc, country.get(cc, cc), name, x['sci'], int(x['key']), why, sorted(squares)])
 rows.sort()
 json.dump({'about': 'Birds a country\'s own bird list names (English Wikipedia, "List of birds of ...", species tagged accidental, vagrant, rare, '
