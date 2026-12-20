@@ -347,3 +347,9 @@ body.lapse #map { cursor: pointer; }
 .g-left { display: flex; flex-direction: column; min-height: 0; }
 .g-left .g-grid { flex: 1; min-height: 0; }
 .g-sp[hidden] { display: none; }
+
+/* the guide: guests not yet seen, and the full lists of a place */
+.g-more { grid-column: 1 / -1; margin: 4px 2px 8px; font-size: 12px; line-height: 1.45; color: var(--text-3); }
+.g-ref details { margin-top: 6px; }
+.g-ref summary { cursor: pointer; color: var(--text); font-size: 12.5px; }
+.g-ref details[open] summary { margin-bottom: 4px; }

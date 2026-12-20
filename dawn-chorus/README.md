@@ -21,18 +21,13 @@ marshes in the south. It is built to be watched filling up:
 - The land keeps a record of every dawn, and plays the four years back in about half a minute.
 - A flock held in the hand shows, on every hex it could take, the Song it would sing for there.
 
-The land can be a real place. Type a town in Canada, the United States or Mexico, or let the browser
-give a position, and the game makes that country: one of the 15 ecological regions of North America
-sets the ground (tundra, prairie, desert scrub, rain forest) and the birds are the list recorded in
-June in that one-degree square of the map, 1,204 species in all. Thirty of them are painted by hand
-and the rest are drawn and voiced from their measurements. See "Real places" below. The land
-described above, with its thirty birds, is still there as "the classic land".
-
-It is an original game. The genre (an engine built out of birds and habitats) is borrowed; the
-name, rules, art, sounds and text are not taken from any other game.
-
-Built 2026-12-19, enlarged the same day, checked against the birds, then given real places: see
-"Natural history", "How real it is" and "Real places" below. Plain ES modules, no build step, no dependencies.
+The land can be a real place. Type a town anywhere from Greenland and Alaska to Panama, the Caribbean
+or Hawaii, or let the browser give a position, and the game makes that country: its ecological region
+sets the ground (tundra, prairie, desert scrub, rain forest) and the birds are the ones recorded in
+that one-degree square of the map, 2,182 species in all, in three lists: those that nest there,
+those that winter there, and those that pass through. Thirty of them are painted by hand and the rest
+are drawn and voiced from their measurements. See "Real places" below. The land described above, with
+its thirty birds, is still there as "the classic land".
 
 ## Run it
 
@@ -60,7 +55,7 @@ Serve this folder with anything static and open `index.html`:
 ## Checks
 
     npm run check            # headless checks on the sim, on the classic land (43 of them)
-    npm run check:places     # headless checks on the map, the lists and the generated birds (33 of them, under a minute)
+    npm run check:places     # headless checks on the map, the lists and the generated birds (69 of them, about three minutes)
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots
     node test/life.mjs <dir> 1440 900        # the same, for the sights that need many birds on the land
@@ -92,48 +87,102 @@ same bots. Cats and invading birds still take little in bot play; the stakes are
 
 ## Real places
 
-**What is real.** The region a point falls in comes from the Ecological Regions of North America map
-(Commission for Environmental Cooperation): 15 Level I regions and 181 Level III regions, sampled every
-quarter of a degree. The birds come from GBIF: every species recorded in that one-degree square in
-June, 2005 to 2026, above a small share of the records. Whether a bird stays the winter comes from the
-same square's January records. Each species' size, bill, legs, wings and tail, its diet, habitat, nest
-site, clutch and broods come from published trait tables, and its song's pitch from a table of measured
-songs where there is one. `SOURCES.md` names every dataset and its licence; `data/README.md` says how
-the files are built.
+**What is real.** The region a point falls in comes from two maps, sampled every quarter of a degree.
+Canada, the United States and Mexico are the Ecological Regions of North America (Commission for
+Environmental Cooperation): 15 Level I regions and 181 Level III regions. Greenland, Central America,
+the Caribbean, Bermuda, Hawaii and the Pacific islands off Mexico and Costa Rica are RESOLVE Ecoregions
+2017, 51 regions, each given one of the same fifteen kinds of ground by its biome. The birds come
+from GBIF, by one-degree square, in three lists:
+
+- **Nests here:** on the square's June list, 2005 to 2026, above a small share of the records.
+- **Winters here:** on its January list and not its June one.
+- **Passes through or strays in:** recorded there in any month and on neither list.
+
+Each species' size, bill, legs, wings and tail, its diet, habitat, nest site, clutch and broods come from
+published trait tables, and its song's pitch from a table of measured songs where there is one.
+`SOURCES.md` names every dataset and its licence; `data/README.md` says how the files are built.
+
+**All birds, counted.** The measure is the AOS Checklist of North and Middle American Birds, which lists
+2,190 living species for this same piece of the world. `data/aos-coverage.json` gives every one of
+them by name and says where it stands:
+
+- **2,140** are in the game under their own name.
+- **37** share an entry with another species because the records cannot tell them apart (16 entries
+  written with a slash, such as "Eastern Marsh-Wren / Western Marsh-Wren", and four where GBIF files
+  the American bird inside an Old World one).
+- **13** are absent. Nine are accidentals here: five have no record on the map among GBIF's CC BY and
+  CC0 records (Sick's Swift, Eurasian Woodcock, Wandering Albatross, Buff-necked Ibis, Eurasian
+  Blackcap), three GBIF holds no usable record of under the checklist's name or its older one (Yellow
+  Bittern, Eastern Cattle-Egret, Eurasian Goshawk), and one has only three Ohio skins of 1907 and 1909
+  that I took to be mislabelled Least Bitterns (Little Bittern). Four are Hawaiian birds with no row
+  in the trait table (Kamao, Kakawahie, Kauai Akialoa, Oahu Akepa), whose latest record found is
+  from 1987, 1907, 1895 and 1893.
+
+Of the 2,177 that are in, 48 are there only because of a rescue pass that looked for any record at
+all, and 45 of those are known on the map only from before 2005 or from museum skins. The game says
+so on their cards.
+
+So the claim is not "every bird": it is every checklist species that has a usable record on the map, with
+the rest named and the reason given.
+
+That file is not enough by itself, and the first version of it proved so. It marks a species "in" when
+the species is on any square's list. Cooper's Hawk was "in" while missing from nearly every square,
+because GBIF could not place the name eBird now writes it under (`data/README.md` tells it in full;
+29 species were short this way and are now counted by the name as written). So `check:places`
+also asks the question from the other end: 52 birds that should be at 25 named places,
+written down from general knowledge before the lists were rebuilt, are looked for on those places' lists. 26 more birds are in the game that the checklist does not
+count (established escapes, mostly parrots and waterfowl), because they are on a June or January list.
+
+**What a player sees of them.** The nesting birds are the ones that can be called down. Each winter some
+of the place's own winter birds come to ground that suits them, drawn as themselves, and at spring and
+autumn dawns a few of its birds of passage go over. They earn nothing, the guide keeps the ones seen, and
+the Land tab lists all three lists by name. A stray that has been recorded once in the block is far less
+likely to turn up than a regular migrant.
 
 **What is a sketch.** A bird that is not one of the painted thirty gets its shape from its measurements
 and its colours from its family or genus, so the picture is a sketch and not a field mark. Its song has
 a measured or scaled pitch, but the pattern of notes is the game's own. Most generated birds have no
 power. Every place gets the same four seasons, a town, lawns and cats, which is wrong for the tropics
-and for the high Arctic. A June list is a list of birds seen, not of birds proven to nest: it includes
-some that are passing through or summering without breeding, and it misses birds that are hard to see.
+(where the game at least drops the snow and the autumn colour) and for the high Arctic. The lists are
+what people reported, so they lean toward places people go and birds that are easy to see.
 
-**What it covers.** Canada, the United States and Mexico, which is where the regions map stops: not
-Hawaii, the Caribbean, Central America or Greenland. Every one-degree square with land has a list; 1,288
-of the 3,570 borrow the nearest square's because their own has too few records, and the game says so.
-Place names are towns of 1,000 people or more, by their English name in GeoNames; a latitude and
-longitude always works.
+**What it covers.** Greenland and Alaska to Panama, the Caribbean, Bermuda, Hawaii with its north-western
+atolls, the Aleutians past the date line, and Socorro, Clarion, Clipperton and Cocos Island: the area of
+the AOS checklist. South America, Trinidad and Tobago, the islands off Venezuela and Iceland are beside
+the map and not on it. Of 4,613 one-degree squares with land, 2,522 have a nesting list of their
+own. 2,090 have too few June records and borrow the nearest square's nesting birds, preferring one
+with the same kind of ground, and the game says so; 350 of them borrow from more than six degrees
+away, nearly all in the high Arctic. A lone island is never lent a list: one of them keep a short
+one of their own. Place names are 32,537 towns of 1,000 people or more in 39 countries and
+territories, by their English name in GeoNames; a latitude and longitude always works.
 
 **Location.** The position stays on the device. The map, the lists and the place names all ship with
 the page, the lookup is done in the browser, and the code makes no network request of its own
 (`check:places` checks that). A chosen place is remembered in the browser's local storage, to two
-decimal places. In a frame that forbids location, which includes the Claude artifact viewer, the
-"Use my location" button is not shown and a typed place does the same job.
+decimal places. A browser gives a page its position only on a secure origin and outside a frame that
+forbids it. The Claude artifact viewer is such a frame, so there the "Use my location" button is not
+shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
+and that is where the button can be used on a phone.
 
-**Tested.** `check:places`: a known town in each of the 15 regions falls in that region, makes a land
-with the right kinds of ground and plays through a whole bot game; a point in each of the 181 Level III
-regions gives a playable list; every one of the 1,204 birds is on some square's list and can be drawn,
-voiced and given a nest. In headless Chromium at 1440x900, six typed places and the classic land ran
-their first three days with no page errors, and the screenshots were looked at (tundra, desert, prairie,
-rain forest, the Arctic mountains). One place was opened at 390x844. The location button was run with a
-granted position, a position at sea and a refusal. In an emulation of the Claude artifact viewer a typed place
-loaded its list and began with no errors, and the location button was absent, as it should be there.
+**Tested.** `check:places`, 69 checks, all passing on the build of 2026-12-20: a known town in each
+of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
+Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
+play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
+the 4,613 squares has lists that unpack to known birds; every one of the 2,182 birds is on some
+square's list and can be drawn, voiced and given a nest; the checklist file accounts for all 2,190
+living species; and 52 birds known to be at 25 places are on those places' lists. In headless
+Chromium, Norfolk, Honolulu, Havana, Nuuk, Cocos Island and the classic land ran their first days at
+1440x900, and Seattle and Panama City at 390x844, with no page errors, and the screenshots were looked
+at. The location button was run on the pull request's branch preview, over HTTPS, with a granted
+position (desktop and phone size) and a refusal.
 
-**Not tested.** No person has played a real place. Bot scores run from about 700 in the Arctic
-mountains to about 4,000 in the northern forests, against about 2,500 on the classic land, so the ranks
-mean different things in different places and have not been retuned. The generated birds' nest sites
-come from a rule over the trait tables and were spot-checked by eye for a few dozen species, not all
-1,204. No generated song has been listened to. The location button has not been tried on a real phone.
+**Not tested.** No person has played a real place. **The location button has not been tried on a
+real phone**: a headless browser was handed a position, which is not a device asking its owner. No
+generated song has been listened to. Ranks are not retuned for the new places, and bot scores differ
+several-fold between the high Arctic and the northern forests. The generated birds' nest sites come
+from a rule over the trait tables and were spot-checked by eye for a few dozen species, not all
+2,182. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
+is not a comparison with a breeding bird atlas, and nobody has made one.
 
 ## Natural history
 
@@ -167,5 +216,10 @@ in the order the light arrives, the painted birds, and each bird's power.
 
 ## Putting it on the site
 
-It is not wired into the site build. To publish it at `/dawn-chorus/`, add `'dawn-chorus'` to
-`STATIC` in `scripts/build.mjs` (and leave `test/` out if wanted). That is Jason's call.
+It is in the site build as a project (`PROJECTS` in `scripts/build.mjs`), so a branch preview serves
+it at `/dawn-chorus/` over HTTPS, which is the only place the "Use my location" button can be tried
+on a phone. `data/`, `test/`, this README and the test screenshots are left out of what is served. It
+is not linked from the homepage and is kept out of the sitemap. **Merging the pull request would put
+it on the public site at `/dawn-chorus/`, unlinked.** Whether to merge, and whether to link it, is
+Jason's call. The open question on AVONET's licence (see `SOURCES.md`, "Not checked") is a reason to
+look before it is public.

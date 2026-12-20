@@ -1,37 +1,151 @@
-# Join the June lists to names and traits, and pack everything the game ships.
+# Join the bird lists to names and traits.
 # usage: python3 -I universe.py <raw dir> <eco.json> <out dir>
-#   raw/cells/*.json   GBIF June lists per one-degree cell (gbif_cells.py)
-#   raw/aos.csv        AOS Checklist of North and Middle American Birds
-#   raw/avonet/*.csv   AVONET (Tobias et al. 2022), three taxonomies
-#   raw/nest.csv       Nest traits (Chia et al. 2023)
-#   raw/amniote/...    Amniote life-history database (Myhrvold et al. 2015)
+#   raw/cells/*.json      GBIF June lists per one-degree square (gbif_cells.py, month 6)
+#   raw/cells01/*.json    January lists (month 1)
+#   raw/cellsall2/*.json  whole-year lists by block of two degrees (BLOCK=2, month all); raw/cellsall/ holds a few by single square
+#   raw/aos.csv           AOS Checklist of North and Middle American Birds
+#   raw/avonet/*.csv      AVONET (Tobias et al. 2022), three taxonomies
+#   raw/nest.csv          Nest traits (Chia et al. 2023)
+#   raw/amniote/...       Amniote life-history database (Myhrvold et al. 2015)
 #   raw/song/friis2022.csv   passerine song frequency (Friis et al. 2022)
-import sys, os, json, csv, glob, math, re, time, urllib.request, collections, statistics, concurrent.futures as cf
+# Writes birds.json, cells.json and aos_coverage.json (every living species on the AOS checklist: in, or why not).
+import sys, os, json, csv, glob, math, re, time, urllib.request, urllib.parse, collections, statistics, concurrent.futures as cf
 raw, ecof, out = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(out, exist_ok=True)
 MIN_N, MIN_SHARE, MIN_REC = 30, 0.0003, 2
 
-# ---- cells
-cells = {}
-for f in glob.glob(f'{raw}/cells/*.json'):
-    d = json.load(open(f))
-    tot = sum(c for _, c in d['sp'])
-    if tot < MIN_N: continue
-    keep = [(k, c / tot) for k, c in d['sp'] if c >= MIN_REC and c / tot >= MIN_SHARE]
-    # the same square in January: a bird still on the list then is one that stays the winter here
-    jf = f"{raw}/cells01/{d['lat']}_{d['lon']}.json"
-    jan = json.load(open(jf)) if os.path.exists(jf) else None
-    jtot = sum(c for _, c in jan['sp']) if jan else 0
-    jshare = {k: c / jtot for k, c in jan['sp'] if c >= 2} if jtot >= 30 else None
-    if keep: cells[(d['lat'], d['lon'])] = (tot, keep, jshare, jtot)
-keys = collections.Counter()
-for tot, keep, _j, _n in cells.values():
-    for k, s in keep: keys[k] += s
-print('cells with a list', len(cells), '| species keys', len(keys), flush=True)
-
-# ---- names from GBIF, cached
+# ---- cells. A species has one of three parts in a square:
+#   0 nests here    on the June list: 2+ records and 0.03%+ of the June records, in a square with 30+ June records
+#   1 winters here  the same test on the January list, for a species not on the June list
+#   2 visits        any record in the square in any month, and on neither list (birds of passage, strays).
+#                   A species that is only ever a visitor is kept only if the AOS checklist has it.
+def load(d):
+    o = {}
+    for f in glob.glob(f'{raw}/{d}/*.json'):
+        x = json.load(open(f)); o[(x['lat'], x['lon'])] = (sum(c for _, c in x['sp']), dict(x['sp']))
+    return o
+june, jan, ann, ann2 = load('cells'), load('cells01'), load('cellsall'), load('cellsall2')
+# ---- names GBIF's taxonomy could not place (gbif_verbatim.py). Their records carry no species key, so the lists above do not
+# have them. They were counted by the name as written, and get a key of their own here (a negative number).
+norm = lambda s: re.sub(r'\s+', ' ', (s or '').strip()).lower()
+# ---- name tables. The checklist moves faster than GBIF's taxonomy and the trait table. These four tables tie its names to
+# theirs. They were written from memory of the checklist's recent changes and checked only against what the files hold
+# (does the older name have a row in AVONET, a key at GBIF); see the README.
+# SAME: a checklist name and the older name of the same species (a move of genus, nothing split).
+SAME = {'astur cooperii': 'accipiter cooperii', 'astur bicolor': 'accipiter bicolor', 'astur gundlachi': 'accipiter gundlachi', 'astur gentilis': 'accipiter gentilis',
+        'tachyspiza soloensis': 'accipiter soloensis',
+        'anarhynchus nivosus': 'charadrius nivosus', 'anarhynchus wilsonia': 'charadrius wilsonia', 'anarhynchus collaris': 'charadrius collaris',
+        'anarhynchus montanus': 'charadrius montanus', 'anarhynchus mongolus': 'charadrius mongolus', 'thinornis dubius': 'charadrius dubius',
+        'botaurus exilis': 'ixobrychus exilis', 'botaurus minutus': 'ixobrychus minutus', 'botaurus sinensis': 'ixobrychus sinensis',
+        'hesperoburhinus bistriatus': 'burhinus bistriatus', 'driophlox fuscicauda': 'habia fuscicauda', 'driophlox atrimaxillaris': 'habia atrimaxillaris',
+        'chrysuronia boucardi': 'amazilia boucardi', 'acrochordopus zeledoni': 'phyllomyias zeledoni', 'neophilydor fuscipenne': 'philydor fuscipenne',
+        'rufirallus schomburgkii': 'micropygia schomburgkii', 'troglodytes browni': 'thryorchilus browni',
+        'coloeus monedula': 'corvus monedula', 'ardea ibis': 'bubulcus ibis'}
+# TAKEN: a checklist species split out of a wider one that the checklist no longer has. On this map the wider species'
+# records are the checklist species (GBIF's Xenops minutus in Panama is the checklist's Xenops mexicanus).
+TAKEN = {'camptostoma flaviventre': 'camptostoma obsoletum', 'xenops mexicanus': 'xenops minutus', 'saltator grandis': 'saltator coerulescens', 'tyto furcata': 'tyto alba'}
+# PAIRED: a checklist species split out of one the checklist still has, both on this map, where the records written before
+# the split cannot be told apart. The two share one entry, named for both.
+PAIRED = {'cistothorus paludicola': 'cistothorus palustris', 'tringa inornata': 'tringa semipalmata',
+          'mitrephanes aurantiiventris': 'mitrephanes phaeocercus'}
+# EBIRD_AS: a name eBird writes that is newer than the checklist's name for the same species.
+EBIRD_AS = {'daptrius chimachima': 'milvago chimachima', 'antiurus maculicaudus': 'hydropsalis maculicaudus'}
+# a written name GBIF cannot place -> the older name whose key holds the rest of that species' records
+VERB_TO = {**SAME, **TAKEN, **PAIRED, **EBIRD_AS}
+# for gbif_rescue.py: the older name to look a species up by. Not the Eurasian Goshawk: under its older name GBIF's records
+# on this map are American Goshawks.
+json.dump({**{n: o for n, o in {**SAME, **TAKEN}.items() if n != 'astur gentilis'}, 'ardea coromanda': 'bubulcus coromandus'}, open(f'{out}/older_names.json', 'w'))
+del VERB_TO['astur gentilis']      # GBIF's Accipiter gentilis on this map is the American Goshawk; the Eurasian bird keeps its own records
 cache_f = f'{raw}/gbif_names.json'
 names = json.load(open(cache_f)) if os.path.exists(cache_f) else {}
+placed = {}
+for k_, n_ in names.items():
+    if n_ and n_.get('sci') and n_.get('rank') == 'SPECIES' and not k_.startswith('-'): placed.setdefault(norm(n_['sci']), int(k_))
+vkey = {}
+def vk(name):          # the key a written name's records go under
+    return placed.get(VERB_TO.get(name, '')) or vkey.setdefault(name, -(len(vkey) + 1))
+def vload(d, into, share=False, spread=None):
+    got = 0
+    for f in glob.glob(f'{raw}/verbatim/{d}/*.json'):
+        x = json.load(open(f))
+        if 'lat' not in x or not x['sp']: continue
+        la, lo = x['lat'], x['lon']
+        if share:          # a block's month count, shared among its squares in proportion to their own records that month
+            four = [(la + j, lo + i) for j in (0, 1) for i in (0, 1) if (la + j, lo + i) in into]
+            whole = sum(into[sq][0] for sq in four)
+            targets = [(sq, into[sq][0] / whole) for sq in four] if whole else []
+        else: targets = [(sq, 1) for sq in [(la, lo)] + (spread(la, lo) if spread else []) if sq in into]
+        for sq, w in targets:
+            tot, sp = into[sq]
+            for name, c in x['sp']:
+                k = vk(name); sp[k] = sp.get(k, 0) + c * w; got += 1
+            into[sq] = (tot + sum(c for _, c in x['sp']) * w, sp)
+    return got
+vgot = (vload('06b', june, share=True), vload('01b', jan, share=True), vload('all2', ann2), vload('all2', ann, spread=lambda la, lo: [(la + j, lo + i) for j in (0, 1) for i in (0, 1)]))
+print('names GBIF could not place:', len(vkey), '| square entries added (June, January, whole-year blocks, whole-year squares):', vgot, flush=True)
+# the whole-year lists are by block of two degrees (a few squares, fetched first, have one of their own)
+year = lambda sq: ann.get(sq) or ann2.get((sq[0] // 2 * 2, sq[1] // 2 * 2)) or (0, {})
+eco = json.load(open(ecof)); n4 = int(round(1 / eco['step']))
+onmap = {(int(eco['latB']) - J - 1, int(eco['lonA']) + I) for J in range(eco['rows'] // n4) for I in range(eco['cols'] // n4)
+         if any(eco['grid'][(J * n4 + j) * eco['cols'] + I * n4 + i] > 0 for j in range(n4) for i in range(n4))}
+# A lone island: a square that, with the eight around it, holds no more than six quarter-degree cells of land
+# (Cocos, Clipperton, Socorro, Midway). Few people reach one in June, and its birds are not the nearest mainland's, so it is
+# never lent a list. When its June list is short, every June record counts, and so (further down, once the trait table is read)
+# does any bird recorded there in any month that the table calls sedentary.
+landq = collections.Counter()
+for J_ in range(eco['rows']):
+    for I_ in range(eco['cols']):
+        if eco['grid'][J_ * eco['cols'] + I_] > 0: landq[(int(eco['latB']) - J_ // n4 - 1, int(eco['lonA']) + I_ // n4)] += 1
+lone = {sq for sq in onmap if sum(landq.get((sq[0] + j, sq[1] + i), 0) for j in (-1, 0, 1) for i in (-1, 0, 1)) <= 6}
+cells = {}
+for sq in onmap:
+    jt, jc = june.get(sq, (0, {})); wt_, wc = jan.get(sq, (0, {})); at, ac = year(sq)
+    J = {k: c / jt for k, c in jc.items() if c >= MIN_REC and c / jt >= MIN_SHARE} if jt >= MIN_N else {}
+    short = sq in lone and len(J) < 10
+    if short and jt: J = {k: c / jt for k, c in jc.items()}
+    wshare = {k: c / wt_ for k, c in wc.items() if c >= 2} if wt_ >= MIN_N else None
+    W = {k: v for k, v in wshare.items() if v >= MIN_SHARE and k not in J} if wshare else {}
+    A = {k: c / at for k, c in ac.items() if c >= 1 and k not in J and k not in W} if at else {}
+    if J or W or A or short: cells[sq] = {'jt': jt, 'wt': wt_ if wshare is not None else 0, 'at': at, 'J': J, 'W': W, 'A': A, 'wshare': wshare, 'lone': short}
+# ---- the rescue pass (gbif_rescue.py): checklist species on no list, looked for in any year and any kind of record.
+# Each record puts the species on its square as a visitor. A species known here only from before 2005, or only from
+# skins and the like, is flagged so the game can say so.
+rescued = {}      # key -> True when every record is old or not a sighting
+# the same lines eco_raster.py and the game draw to leave out what is beside the checklist's area
+beside = lambda lat, lon: (lon > -77.4 and lat < 11.8) or (-73 <= lon <= -66 and lat < 13) or (lon > -80 and lat < 7.2) or (-66 < lon < -64 and lat < 12.3) or (lon > -27 and lat < 67.5)
+# Two rescued species whose records were read and not believed, in whole or in part (a judgement of mine, from general knowledge):
+RESCUE_SKIP = {'Botaurus minutus': 'its only records on the map are three Ohio skins of 1907 and 1909 under the older name Ixobrychus minutus, taken here to be mislabelled Least Bitterns'}
+RESCUE_ONLY = {'Zenaida graysoni': lambda la, lo: 17 <= la < 20 and -113 <= lo < -109}      # Socorro Dove: its records in the south-western United States are of captive birds
+for f in glob.glob(f'{raw}/rescue/*.json'):
+    x = json.load(open(f))
+    if not x.get('key') or not x['records'] or x['sci'] in RESCUE_SKIP: continue
+    if x['sci'] in RESCUE_ONLY: x['records'] = [r for r in x['records'] if r[0] is not None and RESCUE_ONLY[x['sci']](r[0], r[1] - 360 if r[1] > 0 else r[1])]
+    k = int(x['key']); put = 0; old = True
+    for la, lo, yr, basis, means, ds in x['records']:
+        if la is None or lo is None: continue
+        if lo > 0: lo -= 360
+        if beside(la, lo): continue          # South America, the islands off Venezuela, Iceland: beside the map, not offshore of it
+        sq = (math.floor(la), math.floor(lo))
+        if sq not in onmap:      # a record just offshore goes to the nearest square with land
+            near = [(sq[0] + dy, sq[1] + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (sq[0] + dy, sq[1] + dx) in onmap]
+            if not near: continue
+            sq = min(near, key=lambda q: (q[0] + 0.5 - la) ** 2 + (q[1] + 0.5 - lo) ** 2)
+        c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
+        if k not in c['J'] and k not in c['W']: c['A'].setdefault(k, 1e-9); put += 1
+        if yr and yr >= 2005 and basis in ('HUMAN_OBSERVATION', 'MACHINE_OBSERVATION', 'OBSERVATION'): old = False
+    if put: rescued[k] = old
+print('rescued from older or other records', len(rescued), '| of them known only from before 2005 or from specimens', sum(rescued.values()), flush=True)
+def count_keys():
+    keys = collections.Counter(); akeys = collections.Counter()
+    for c in cells.values():
+        for k, v in c['J'].items(): keys[k] += v
+        for k, v in c['W'].items(): keys[k] += 0.3 * v
+        for k, v in c['A'].items(): akeys[k] += 0.1 * v
+    return keys, akeys
+keys, akeys = count_keys()
+print('squares with a list', len(cells), '| June', sum(1 for c in cells.values() if c['J']), '| species keys on June or January lists', len(keys), '| more on whole-year lists only', len(set(akeys) - set(keys)), flush=True)
+
+# ---- names from GBIF, cached
 def lookup(k):
     for attempt in range(4):
         try:
@@ -41,19 +155,126 @@ def lookup(k):
         except Exception as e:
             time.sleep(2 + attempt * 4)
     return str(k), None
-todo = [k for k in keys if str(k) not in names]
-with cf.ThreadPoolExecutor(4) as ex:
-    for k, v in ex.map(lookup, todo):
-        if v: names[k] = v
-json.dump(names, open(cache_f, 'w'))
+for name, k in vkey.items(): names[str(k)] = {'sci': name[:1].upper() + name[1:], 'rank': 'SPECIES', 'family': None, 'order': None, 'status': 'not placed by GBIF', 'vern': None}
+todo = [k for k in set(keys) | set(akeys) if str(k) not in names]
+if os.environ.get('OFFLINE'): print('OFFLINE: not asking GBIF about', len(todo), 'keys'); todo = []
+for k in todo:          # one at a time
+    time.sleep(1.0)
+    k2, v = lookup(k)
+    if v: names[k2] = v
+json.dump({k: v for k, v in names.items() if not k.startswith('-')}, open(cache_f, 'w'))          # the made-up keys are not GBIF's and are not cached
 print('names looked up', len(todo), '| cached', len(names), flush=True)
 
 # ---- reference tables
-norm = lambda s: re.sub(r'\s+', ' ', (s or '').strip()).lower()
 aos = {}
 for r in csv.DictReader(open(f'{raw}/aos.csv', encoding='utf-8-sig')):
     if r['rank'] == 'species': aos[norm(r['species'])] = r
 aos_by_common = {norm(r['common_name']): r for r in aos.values()}
+seq = {r['species']: i for i, r in enumerate(aos.values())}          # checklist order
+# GBIF's name for a species is not always the checklist's. Ask GBIF which of its species each checklist name is.
+match_f = f'{raw}/gbif_match.json'
+match = json.load(open(match_f)) if os.path.exists(match_f) else {}
+def gmatch(sci):
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request('https://api.gbif.org/v1/species/match?' + urllib.parse.urlencode({'name': sci, 'class': 'Aves', 'rank': 'SPECIES'}), headers={'User-Agent': 'dawn-chorus-data-build/1.0'})
+            d = json.load(urllib.request.urlopen(req, timeout=60))
+            return sci, {'key': d.get('speciesKey') or d.get('usageKey'), 'type': d.get('matchType'), 'status': d.get('status')}
+        except Exception as e:
+            time.sleep(2 + attempt * 4)
+    return sci, None
+known_sci = {norm(n['sci']) for n in names.values() if n and n.get('sci')}
+todo = [r['species'] for r in aos.values() if norm(r['species']) not in known_sci and r['species'] not in match]
+if os.environ.get('OFFLINE'): print('OFFLINE: not asking GBIF about', len(todo), 'names'); todo = []
+for sci in todo:          # one at a time
+    time.sleep(1.0)
+    sci, v = gmatch(sci)
+    if v: match[sci] = v
+json.dump(match, open(match_f, 'w'))
+syn_by_key = collections.defaultdict(list)
+for sci, v in match.items():
+    if not (v and v.get('key') and norm(sci) in aos): continue
+    held = (names.get(str(v['key'])) or {}).get('sci') or ''
+    # a near-miss in spelling counts only inside the same genus (Vireo swainsoni, filed by GBIF as Vireo swainsonii, inside Vireo gilvus)
+    if v.get('type') == 'EXACT' or (v.get('type') == 'FUZZY' and held.split(' ')[0] == sci.split(' ')[0]): syn_by_key[int(v['key'])].append(aos[norm(sci)])
+# Checklist species split off since GBIF's copy of the records was made, whose records are therefore still under the species
+# they came out of. Each joins that species' entry, which then carries both names (see resolve below).
+AOS_PARENT = dict(PAIRED)
+sci_key = {}
+for k, n in names.items():
+    if n and n.get('sci') and n.get('rank') == 'SPECIES' and not k.startswith('-'): sci_key.setdefault(norm(n['sci']), int(k))
+parented = 0
+for child, parent in AOS_PARENT.items():
+    if child in aos and parent in sci_key: syn_by_key[sci_key[parent]].append(aos[child]); parented += 1
+print('checklist names asked of GBIF', len(todo), '| keys they resolve to', len(syn_by_key), '| checklist species placed inside the species they were split from', parented, flush=True)
+# ISLAND: a checklist species that shares one GBIF species with another, and lives only on islands the other does not
+# reach. In its squares the shared records are the island bird's; everywhere else the entry does not carry its name.
+# The squares were written from memory of where each island is, like the name tables.
+box = lambda las, los: {(la, lo) for la in las for lo in los}
+ISLAND = {'troglodytes martinicensis': {(15, -62)},                                   # Kalinago Wren: Dominica
+          'cynanthus lawrencei': {(21, -107)},                                        # Tres Marias Hummingbird
+          'psittacara brevipes': {(18, -111), (18, -112)},                            # Socorro Parakeet
+          'melopyrrha taylori': {(19, -82)},                                          # Grand Cayman Bullfinch
+          'icterus dominicensis': box((17, 18, 19), range(-74, -68)) | {(18, -75)},   # Hispaniolan Oriole
+          'anthracothorax aurulentus': box((17, 18), range(-68, -64)),                # Puerto Rican Mango (and the Virgin Islands)
+          'chlorophonia sclateri': box((17, 18), range(-68, -65)),                    # Puerto Rican Euphonia
+          'chlorophonia flavifrons': box(range(11, 19), range(-65, -58))}             # Lesser Antillean Euphonia
+geo_n = 0
+def rekey(K, sci, squares, inside):          # K's counts become a new key named sci, in the squares (or everywhere but them)
+    global geo_n
+    geo_n += 1; nk = -(100000 + geo_n); moved = 0
+    for sq, c in cells.items():
+        if (sq in squares) != inside: continue
+        for part in ('J', 'W', 'A'):
+            if K in c[part]: c[part][nk] = c[part].pop(K); moved += 1
+        if c['wshare'] and K in c['wshare']: c['wshare'][nk] = c['wshare'].pop(K)
+    names[str(nk)] = {'sci': sci, 'rank': 'SPECIES', 'family': None, 'order': None, 'status': 'named apart by island', 'vern': None}
+    return moved
+apart = []
+for child, squares in ISLAND.items():
+    row = aos.get(child)
+    if not row: continue
+    K = next((k for k, rows in syn_by_key.items() if row in rows), None)
+    if K is None and syn_by_key.get(placed.get(child)): K = placed[child]          # the shared species goes by the island bird's name
+    if K is None: continue
+    held = norm((names.get(str(K)) or {}).get('sci'))
+    others = [r for r in syn_by_key[K] if r is not row] + ([aos[held]] if held in aos and aos[held] is not row else [])
+    if not others: continue
+    if held == child:          # GBIF's own name for the shared species is the island bird: the one other species takes the rest
+        if len(others) != 1: continue
+        o = others[0]; moved = rekey(K, o['species'], squares, False); syn_by_key[K] = [r for r in syn_by_key[K] if r is not o]
+        apart.append(f"{row['common_name']} kept in {len(squares)} squares, {o['common_name']} given {moved} entries elsewhere")
+    else:
+        moved = rekey(K, row['species'], squares, True); syn_by_key[K] = [r for r in syn_by_key[K] if r is not row]
+        apart.append(f"{row['common_name']} given {moved} entries in {len(squares)} squares")
+print('island birds named apart from the species they share a GBIF key with:', '; '.join(apart) or 'none', flush=True)
+keys, akeys = count_keys()
+# Which checklist species a GBIF key stands for. GBIF's backbone lumps some checklist species together (Northern Harrier
+# inside Hen Harrier, Common Gallinule inside Common Moorhen), so one key can answer to several names. The bird takes the
+# name that is not an accidental on this continent; the others are kept beside it, because the records cannot tell them apart.
+def resolve(k, s, vern):
+    direct = aos.get(s)
+    cands = ([direct] if direct else []) + [r for r in syn_by_key.get(k, []) if r is not direct]
+    cands = [r for r in cands if not r['status_extinct']]
+    if not cands: return aos_by_common.get(norm(vern)), [], []
+    live = sorted([r for r in cands if not r['status_accidental']] or cands, key=lambda r: seq[r['species']])
+    # two or more regular species under one key: the entry is named for all of them, as eBird writes a slash
+    return live[0], [r['common_name'] for r in live], [r['common_name'] for r in cands if r not in live]
+# Species the checklist has split or renamed since the trait table was made take the measurements of the species they came out of.
+AVO_ALIAS = {'numenius hudsonicus': 'numenius phaeopus', 'larus vegae': 'larus argentatus', 'astur atricapillus': 'accipiter gentilis', 'tyto furcata': 'tyto alba',
+             'troglodytes musculus': 'troglodytes aedon', 'anthus chii': 'anthus lutescens', 'sturnella lilianae': 'sturnella magna', 'setophaga aestiva': 'setophaga petechia', 'vireo swainsoni': 'vireo gilvus',
+             'sula brewsteri': 'sula leucogaster', 'troglodytes mesoleucus': 'troglodytes aedon', 'troglodytes musicus': 'troglodytes aedon', 'troglodytes grenadensis': 'troglodytes aedon',
+             'troglodytes martinicensis': 'troglodytes aedon', 'troglodytes beani': 'troglodytes aedon', 'ramphocinclus sanctaeluciae': 'ramphocinclus brachyurus',
+             'anthus japonicus': 'anthus rubescens', 'ardea coromanda': 'bubulcus ibis', 'myiarchus flavidior': 'myiarchus nuttingi',
+             'cynanthus lawrencei': 'cynanthus latirostris', 'psittacara brevipes': 'psittacara holochlorus', 'melopyrrha taylori': 'melopyrrha nigra',
+             'anthracothorax aurulentus': 'anthracothorax dominicus', 'chlorophonia sclateri': 'euphonia musica', 'chlorophonia flavifrons': 'euphonia musica',
+             'chlorophonia musica': 'euphonia musica', 'icterus melanopsis': 'icterus dominicensis', **TAKEN, **PAIRED}
+# The same species under an older genus in the trait table (not a split, so not flagged).
+AVO_SYN = dict(SAME)
+# A species GBIF keeps apart and the checklist does not: its records are read as the checklist species.
+GBIF_AS = {'melanerpes santacruzi': 'melanerpes aurifrons', 'elaenia cherriei': 'elaenia fallax', 'empidonax occidentalis': 'empidonax difficilis',
+           'setophaga auduboni': 'setophaga coronata', 'formicivora intermedia': 'formicivora grisea',
+           **{old: new for new, old in {**SAME, **TAKEN}.items()}, **EBIRD_AS, 'accipiter gentilis': 'astur atricapillus', 'bubulcus coromandus': 'ardea coromanda'}
 avo = {}
 for sheet, col in (('AVONET3_BirdTree', 'Species3'), ('AVONET1_BirdLife', 'Species1'), ('AVONET2_eBird', 'Species2')):   # eBird last: it wins
     for r in csv.DictReader(open(f'{raw}/avonet/{sheet}.csv')): avo[norm(r[col])] = r
@@ -85,17 +306,21 @@ LIFE = ['Insessorial', 'Terrestrial', 'Aerial', 'Aquatic', 'Generalist']
 NESTBITS = ['NestSite_ground', 'NestSite_tree', 'NestSite_nontree', 'NestSite_cliff_bank', 'NestSite_underground', 'NestSite_waterbody',
             'NestStr_scrape', 'NestStr_platform', 'NestStr_cup', 'NestStr_dome', 'NestStr_dome_tunnel', 'NestStr_primary_cavity', 'NestStr_second_cavity', 'Parasite']
 
-birds, miss = [], collections.Counter()
-for k, wt in keys.most_common():
+birds, miss, no_avonet = [], collections.Counter(), []
+allk = collections.Counter(keys); allk.update(akeys)
+for k, wt in allk.most_common():
     nm = names.get(str(k))
     if not nm or nm.get('rank') != 'SPECIES' or not nm.get('sci'): miss['not a species'] += 1; continue
     sci = nm['sci']; s = norm(sci)
-    a = aos.get(s) or aos_by_common.get(norm(nm.get('vern')))
-    common = a['common_name'] if a else nm.get('vern')
+    s = GBIF_AS.get(s, s)
+    a, slash, also = resolve(k, s, nm.get('vern'))
+    if not a and k not in keys: miss['a visitor not on the AOS checklist'] += 1; continue      # strays and escapes the checklist does not count
+    common = ' / '.join(slash) if len(slash) > 1 else a['common_name'] if a else nm.get('vern')
     if not common: miss['no English name'] += 1; continue
     c = norm(common)
-    v = avo.get(s) or (avo.get(norm(a['species'])) if a else None)
-    if not v: miss['no AVONET row'] += 1; continue
+    v = avo.get(s) or avo.get(AVO_SYN.get(s, '')) or (avo.get(norm(a['species'])) if a else None) or (avo.get(AVO_SYN.get(norm(a['species']), '')) if a else None) or (avo.get(AVO_ALIAS.get(norm(a['species']), '')) if a else None)
+    stood_in = bool(a and not (avo.get(s) or avo.get(norm(a['species'])) or avo.get(AVO_SYN.get(s, '')) or avo.get(AVO_SYN.get(norm(a['species']), ''))) and v)
+    if not v: miss['no AVONET row'] += 1; no_avonet.append(a['species'] if a else sci); continue
     n = nest.get(s) or (nest.get(norm(a['species'])) if a else None) or nest_by_common.get(c)
     m = amn.get(s) or (amn.get(norm(a['species'])) if a else None) or amn_by_common.get(c)
     sg = song.get(s) or (song.get(norm(a['species'])) if a else None) or song_by_common.get(c)
@@ -109,18 +334,22 @@ for k, wt in keys.most_common():
     flags = (a['status_introduced'] if a else '') and 'I' or ''
     if a and a['status_nonbreeding']: flags += 'N'
     if a and a['status_accidental']: flags += 'A'
+    if a and a['status_hawaiian']: flags += 'H'
     if not a: flags += 'X'          # not on the AOS checklist under this name
+    if stood_in: flags += 'S'       # measurements are those of the species it was split from
+    if k in rescued and k not in keys: flags += 'O' if rescued[k] else 'R'      # on the map only by the rescue pass; O = nothing since 2005
     birds.append({'key': k, 'name': common, 'sci': (a['species'] if a else sci), 'family': (a['family'] if a else nm.get('family')), 'order': (a['order'] if a else nm.get('order')),
                   'mass': mass, 'hab': HAB.index(v['Habitat']) if v['Habitat'] in HAB else -1, 'dens': int(v['Habitat.Density']) if v['Habitat.Density'].isdigit() else 0,
                   'niche': NICHE.index(v['Trophic.Niche']) if v['Trophic.Niche'] in NICHE else -1, 'life': LIFE.index(v['Primary.Lifestyle']) if v['Primary.Lifestyle'] in LIFE else -1,
                   'mig': int(v['Migration']) if v['Migration'].isdigit() else 0, 'nest': bits if has_nest else -1,
                   'clutch': clutch, 'broods': broods, 'beak': num(v['Beak.Length_Culmen']), 'tarsus': num(v['Tarsus.Length']), 'tail': num(v['Tail.Length']), 'wing': num(v['Wing.Length']),
-                  'hwi': num(v['Hand-Wing.Index']), 'bdepth': num(v['Beak.Depth']), 'song': sg[:3] if sg else None, 'flags': flags, 'wt': wt})
+                  'hwi': num(v['Hand-Wing.Index']), 'bdepth': num(v['Beak.Depth']), 'song': sg[:3] if sg else None, 'flags': flags, 'also': also, 'slash': slash if len(slash) > 1 else [], 'wt': wt})
 print('birds', len(birds), '| dropped', dict(miss), flush=True)
+if no_avonet: print('no row in AVONET under any name tried:', ', '.join(no_avonet), flush=True)
 # two GBIF keys can land on one checklist species: merge
 by_sci = {}
 for b in birds:
-    if b['sci'] in by_sci: by_sci[b['sci']]['alias'].append(b['key']); by_sci[b['sci']]['wt'] += b['wt']
+    if b['sci'] in by_sci: o = by_sci[b['sci']]; o['alias'].append(b['key']); o['wt'] += b['wt']; o['also'] = sorted(set(o['also']) | set(b['also']))
     else: b['alias'] = [b['key']]; by_sci[b['sci']] = b
 birds = sorted(by_sci.values(), key=lambda b: -b['wt'])
 key2idx = {k: i for i, b in enumerate(birds) for k in b['alias']}
@@ -140,22 +369,71 @@ print('coverage of', len(birds), ': nest', cov(lambda b: b['nest'] >= 0), 'clutc
       'song measured', cov(lambda b: b['song']), 'not on AOS list', cov(lambda b: 'X' in b['flags']), flush=True)
 json.dump({'birds': birds, 'allometry': [icpt, slope], 'HAB': HAB, 'NICHE': NICHE, 'LIFE': LIFE, 'NESTBITS': NESTBITS}, open(f'{out}/birds.json', 'w'))
 
-# ---- cells, packed: per cell, species indexes ascending with a 4-level frequency class
+# ---- cells: per square, species indexes ascending with a 4-level frequency class, whether a nester stays the winter, and its part
 def fclass(share): return 3 if share >= 0.01 else 2 if share >= 0.003 else 1 if share >= 0.001 else 0
+# A visitor's share is of a whole year's records, of which it is present for a few weeks: the same four steps, a tenth as high.
+# The lowest class is then the strays: under one record in thirty thousand.
+def vclass(share): return 3 if share >= 0.001 else 2 if share >= 0.0003 else 1 if share >= 0.00003 else 0
 packed = {}
-nores = 0
-for (lat, lon), (tot, keep, jshare, jtot) in cells.items():
-    agg = collections.defaultdict(float); jagg = collections.defaultdict(float)
-    for k, s in keep:
-        if k in key2idx:
-            agg[key2idx[k]] += s
-            if jshare: jagg[key2idx[k]] += jshare.get(k, 0)
-    if jshare is None: nores += 1
+nores = 0; lone_added = 0
+for (lat, lon), c in cells.items():
+    part = {}      # index -> [share, part, january share]
+    for kind, lst in ((0, c['J']), (1, c['W']), (2, c['A'])):
+        for k, sh in lst.items():
+            i = key2idx.get(k)
+            if i is None: continue
+            if i not in part or part[i][1] > kind: part[i] = [sh + (part[i][0] if i in part and part[i][1] == kind else 0), kind, 0.0]
+            elif part[i][1] == kind: part[i][0] += sh
+    if c['wshare'] is not None:
+        for k, sh in c['wshare'].items():
+            i = key2idx.get(k)
+            if i in part and part[i][1] == 0: part[i][2] += sh
+    elif c['J']: nores += 1
     # stays the winter: at least a quarter as large a share of the January records as of the June ones.
     # Where a square has too few January records to say, fall back on AVONET's "sedentary".
-    res = lambda i, s: (jagg[i] >= 0.25 * s) if jshare is not None else birds[i]['mig'] == 1
-    if agg: packed[f'{lat},{lon}'] = {'n': tot, 'nj': jtot if jshare is not None else 0, 'sp': sorted((i, fclass(s), int(res(i, s))) for i, s in agg.items())}
-print('squares without a January list', nores)
+    res = lambda i, p: int(p[3] or ((p[2] >= 0.25 * p[0]) if c['wshare'] is not None else birds[i]['mig'] == 1)) if p[1] == 0 else 0
+    for p in part.values(): p.append(0)
+    if c.get('lone'):
+        # the island's sedentary birds nest there, whatever month they were written down in (when the whole block is lone islands)
+        block = [(lat // 2 * 2 + j, lon // 2 * 2 + i) for j in (0, 1) for i in (0, 1)]
+        if all(q in lone for q in block if q in onmap):
+            for i, p in part.items():
+                if p[1] > 0 and birds[i]['mig'] == 1 and 'A' not in birds[i]['flags'] and 'N' not in birds[i]['flags']: p[1] = 0; p[3] = 1; lone_added += 1
+    if part or c.get('lone'): packed[f'{lat},{lon}'] = {'n': round(c['jt']), 'nj': round(c['wt']), 'na': round(c['at']), 'lone': int(bool(c.get('lone'))), 'sp': sorted((i, (vclass if p[1] == 2 else fclass)(p[0]), res(i, p), p[1]) for i, p in part.items())}
+print('squares with a June list and no January list', nores, '| lone islands with a short June list', sum(1 for c in cells.values() if c.get('lone')), '| sedentary birds added to them as nesters', lone_added)
 json.dump(packed, open(f'{out}/cells.json', 'w'))
+used = set(i for c in packed.values() for i, *_ in c['sp'])
+
+# ---- the checklist against the game: every living species, in or with the reason it is not
+insci = {norm(b['sci']): b for i, b in enumerate(birds) if i in used}
+within = {}
+for i, b in enumerate(birds):
+    if i in used:
+        for n in b['also']: within[norm(n)] = b['name']
+        for n in b['slash']: within[norm(n)] = b['name']
+seen_keys = set(allk)
+k_of = collections.defaultdict(set)
+for k, n in names.items():
+    if n and n.get('sci'): k_of[norm(n['sci'])].add(int(k))
+for sci, v in match.items():          # a HIGHERRANK match is a genus, not this species
+    if v and v.get('key') and v.get('type') in ('EXACT', 'FUZZY'): k_of[norm(sci)].add(int(v['key']))
+rows = []; tally = collections.Counter()
+for r in aos.values():
+    if r['status_extinct']: tally['extinct, left out'] += 1; continue
+    sn = norm(r['species'])
+    flags = ''.join(f for f, col in (('A', 'status_accidental'), ('H', 'status_hawaiian'), ('I', 'status_introduced'), ('N', 'status_nonbreeding')) if r[col])
+    if sn in insci and not insci[sn]['slash']: why = 'in'
+    elif norm(r['common_name']) in within: why = 'in, inside the entry for ' + within[norm(r['common_name'])] + ': GBIF does not keep their records apart'
+    elif sn in insci: why = 'in'
+    elif r['species'] in RESCUE_SKIP: why = 'not placed: ' + RESCUE_SKIP[r['species']]
+    elif r['species'] in no_avonet: why = 'no row in the trait table'
+    elif not k_of.get(sn): why = 'GBIF has no species of this name'
+    elif not (k_of[sn] & seen_keys): why = 'no record in any square with land on the map, 2005 to 2026'
+    else: why = 'recorded, but lost in the join'
+    tally[why.split(':')[0].split(' inside the entry')[0]] += 1
+    rows.append([r['common_name'], r['species'], flags, why])
+json.dump({'living': len(rows), 'in': tally['in'], 'tally': dict(tally), 'species': rows}, open(f'{out}/aos_coverage.json', 'w'), ensure_ascii=False)
+print('AOS checklist, living species', len(rows), '|', dict(tally), flush=True)
 sizes = [len(c['sp']) for c in packed.values()]
-print('cells packed', len(packed), '| species per cell: median', statistics.median(sizes), 'max', max(sizes), '| pairs', sum(sizes), flush=True)
+nest_sizes = [sum(1 for x in c['sp'] if x[3] == 0) for c in packed.values() if any(x[3] == 0 for x in c['sp'])]
+print('cells packed', len(packed), '| species per cell: median', statistics.median(sizes), 'max', max(sizes), '| nesters per cell with a June list: median', statistics.median(nest_sizes), 'max', max(nest_sizes), '| pairs', sum(sizes), '| birds used', len(used), 'of', len(birds), flush=True)

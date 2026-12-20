@@ -1,9 +1,12 @@
 // Dawn Chorus: the atlas. A latitude and longitude in, a piece of land and its birds out.
 //
-//   ecoAt(lat, lon)        the ecological region there (CEC Level III), from a quarter-degree raster
+//   ecoAt(lat, lon)        the ecological region there, from a quarter-degree raster: CEC Level III in Canada, the
+//                          United States and Mexico; RESOLVE Ecoregions 2017 in Greenland, Central America, the
+//                          Caribbean, Bermuda and Hawaii
 //   coastOf(lat, lon)      which side the big water lies on, if any
 //   findPlaces(text)       place names, largest first; also reads "36.85, -76.29"
-//   rosterFor(lat, lon)    every bird on the June list of that one-degree square, as playable species
+//   rosterFor(lat, lon)    every bird recorded in that one-degree square: the ones that nest there as playable
+//                          species, and the ones that winter there or pass through as guests
 //
 // Nothing here talks to a server. The tables are files that ship with the game (js/geo/), so a
 // player's location never leaves the page. Where each table comes from is in SOURCES.md.
@@ -16,7 +19,7 @@ import { WORLD } from './geo/world.js';
 let GRID = null;
 function grid() {
   if (GRID) return GRID;
-  GRID = new Uint8Array(WORLD.cols * WORLD.rows);
+  GRID = new Uint16Array(WORLD.cols * WORLD.rows); // more than 255 regions
   let k = 0;
   for (const run of WORLD.rle.split(' ')) {
     const v = parseInt(run.slice(0, 2), 36), n = parseInt(run.slice(2), 36);
@@ -24,11 +27,16 @@ function grid() {
   }
   return GRID;
 }
-const cellOf = (lat, lon) => [Math.floor((lon - WORLD.lonA) / WORLD.step), Math.floor((WORLD.latB - lat) / WORLD.step)];
+// The map runs west past the date line: the far Aleutians are stored as east longitude less 360.
+const west = (lon) => (lon > 0 ? lon - 360 : lon);
+const cellOf = (lat, lon) => [Math.floor((west(lon) - WORLD.lonA) / WORLD.step), Math.floor((WORLD.latB - lat) / WORLD.step)];
+// Beside the map and not on it: South America with Trinidad, Tobago and the islands off Venezuela, and Iceland.
+// The search below reaches two degrees out to sea, and must not reach across to these.
+const offMap = (lat, lon) => (lon > -77.4 && lat < 11.8) || (lon >= -73 && lon <= -66 && lat < 13) || (lon > -80 && lat < 7.2) || (lon > -66 && lon < -64 && lat < 12.3) || (lon > -27 && lat < 67.5);
 const gv = (c, r) => (c < 0 || r < 0 || c >= WORLD.cols || r >= WORLD.rows ? -1 : grid()[r * WORLD.cols + c]);
 
 export function ecoAt(lat, lon) {
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || offMap(lat, west(lon))) return null;
   const [c0, r0] = cellOf(lat, lon);
   // the nearest quarter-degree cell that is land, out to two degrees (a pier, an island, a lake shore)
   for (let d = 0; d <= 8; d++) {
@@ -39,9 +47,11 @@ export function ecoAt(lat, lon) {
       if (v > 0) { const dd = (r - r0) ** 2 + (c - c0) ** 2; if (dd < bd) { bd = dd; best = v; } }
     }
     if (best) {
-      const [code, name] = WORLD.l3[best - 1];
+      const [code, name, recipe, biome] = WORLD.l3[best - 1];
+      // a RESOLVE region carries the game's recipe for it and the name of its biome
+      if (recipe) return { code, name, l1: recipe, l1name: biome, l2name: null, src: 'resolve', lat, lon, offshore: d };
       const l1 = +code.split('.')[0], l2 = code.split('.').slice(0, 2).join('.');
-      return { code, name, l1, l1name: WORLD.l1[l1], l2name: WORLD.l2[l2], lat, lon, offshore: d };
+      return { code, name, l1, l1name: WORLD.l1[l1], l2name: WORLD.l2[l2], src: 'cec', lat, lon, offshore: d };
     }
   }
   return null;
@@ -63,11 +73,12 @@ export function coastOf(lat, lon) {
 
 // ---------------------------------------------------------------- places
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-const COUNTRY = { US: 'United States', CA: 'Canada', MX: 'Mexico' };
+let COUNTRY = { US: 'United States', CA: 'Canada', MX: 'Mexico' };
 let PLACES = null;
 async function places() {
   if (PLACES) return PLACES;
   const m = await import('./geo/places.js');
+  COUNTRY = m.COUNTRIES;
   PLACES = m.PLACES.split('\n').map((ln) => {
     const [name, a, la, lo] = ln.split('|');
     const [area, cc] = m.AREAS[parseInt(a, 36)];
@@ -88,10 +99,14 @@ export function parseLatLon(text) {
 export async function nearestPlace(lat, lon) {
   let all; try { all = await places(); } catch (err) { return null; }
   const k = Math.cos(lat * Math.PI / 180); let best = null, bd = 0.3;
-  for (const p of all) { const d = (p.lat - lat) ** 2 + ((p.lon - lon) * k) ** 2; if (d < bd) { bd = d; best = p; } }
+  for (const p of all) { const d = (p.lat - lat) ** 2 + ((west(p.lon) - west(lon)) * k) ** 2; if (d < bd) { bd = d; best = p; } }
   return best;
 }
-export const placeLabel = (p) => `${p.name}, ${p.area || COUNTRY[p.cc]}${p.cc !== 'US' && p.area ? ', ' + COUNTRY[p.cc] : ''}`;
+// "Norfolk, VA"; "Duluth, MN"; "Havana, Cuba" (not "Havana, Havana, Cuba"); "Tucson, AZ"; "Mérida, Yucatán, Mexico"
+export const placeLabel = (p) => {
+  const country = COUNTRY[p.cc] || '', area = p.area && p.area !== p.name && p.area !== country ? p.area : '';
+  return p.cc === 'US' ? `${p.name}, ${p.area || country}` : [p.name, area, country].filter(Boolean).join(', ');
+};
 export async function findPlaces(text, limit = 8) {
   const ll = parseLatLon(text);
   if (ll) return [{ name: `${ll.lat.toFixed(2)}, ${ll.lon.toFixed(2)}`, area: '', cc: '', ...ll, typed: true }];
@@ -107,14 +122,17 @@ export async function findPlaces(text, limit = 8) {
   return starts.concat(inside).slice(0, limit);
 }
 
-// ---------------------------------------------------------------- the June lists
+// ---------------------------------------------------------------- the bird lists
+// One entry per species in a square: [index into BIRDS, how common (0..3), stays the winter, part].
+// The part is 0 nests here (on the June list), 1 winters here (on the January list and not the June one),
+// 2 visits (recorded in some other month, or too seldom to make either list).
 const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 function unpack(s) {
   const out = []; let prev = -1, v = 0, sh = 0;
   for (let i = 0; i < s.length; i++) {
     const d = A64.indexOf(s[i]);
     v |= (d & 31) << sh; sh += 5;
-    if (!(d & 32)) { prev += (v >> 3) + 1; out.push([prev, v & 3, (v >> 2) & 1]); v = 0; sh = 0; }
+    if (!(d & 32)) { prev += (v >>> 5) + 1; out.push([prev, v & 3, (v >> 2) & 1, (v >> 3) & 3]); v = 0; sh = 0; }
   }
   return out;
 }
@@ -127,24 +145,32 @@ async function band(lat) {
 let BIRDS = null;
 async function birds() { if (!BIRDS) BIRDS = await import('./geo/birds.js'); return BIRDS; }
 
-// The square a point falls in, or the nearest one that has a list.
+// The square a point falls in, or the nearest one that has a list. A square with too few nesting birds of its
+// own names the square it borrows them from; that square's lists come along as `src`.
+const rec = (c, y, x) => ({ lat: y, lon: x, n: c[0], list: c[1], january: c[2] || 0, from: c[3] || null, year: c[4] || 0 });
 async function cellFor(lat, lon) {
-  const la = Math.floor(lat), lo = Math.floor(lon);
+  const la = Math.floor(lat), lo = Math.floor(west(lon));
   for (let d = 0; d <= 3; d++) {
     let hit = null, bd = 1e9;
     for (let y = la - d; y <= la + d; y++) for (let x = lo - d; x <= lo + d; x++) {
       if (Math.max(Math.abs(y - la), Math.abs(x - lo)) !== d) continue;
       const c = (await band(y))[`${y},${x}`];
-      if (c) { const dd = (y + 0.5 - lat) ** 2 + (x + 0.5 - lon) ** 2; if (dd < bd) { bd = dd; hit = { lat: y, lon: x, n: c[0], list: c[1], january: c[2] || 0, from: c[3] || null }; } }
+      if (c) { const dd = (y + 0.5 - lat) ** 2 + (x + 0.5 - west(lon)) ** 2; if (dd < bd) { bd = dd; hit = rec(c, y, x); } }
     }
-    if (hit) return hit;
+    if (hit) {
+      if (hit.from) {
+        const [y, x] = hit.from.split(',').map(Number), c = (await band(y))[hit.from];
+        hit.src = c ? rec(c, y, x) : null;
+      }
+      return hit;
+    }
   }
   return null;
 }
 
 // ---------------------------------------------------------------- a species from its measurements
 // columns of BIRDS, as written by data/pack.py
-const C = { name: 0, sci: 1, fam: 2, mass: 3, hab: 4, dens: 5, niche: 6, life: 7, mig: 8, nest: 9, clutch: 10, broods: 11, beak: 12, tarsus: 13, tail: 14, wing: 15, hwi: 16, bdepth: 17, hz: 18, dur: 19, flags: 20 };
+const C = { name: 0, sci: 1, fam: 2, mass: 3, hab: 4, dens: 5, niche: 6, life: 7, mig: 8, nest: 9, clutch: 10, broods: 11, beak: 12, tarsus: 13, tail: 14, wing: 15, hwi: 16, bdepth: 17, hz: 18, dur: 19, flags: 20, also: 21 };
 const HAB = { FOREST: 0, WOODLAND: 1, SHRUB: 2, GRASS: 3, WETLAND: 4, RIVER: 5, COAST: 6, MARINE: 7, DESERT: 8, ROCK: 9, HUMAN: 10 };
 const NICHE = { INV: 0, GRAN: 1, FRUG: 2, NECT: 3, VERT: 4, AQP: 5, OMNI: 6, HERBT: 7, HERBA: 8, SCAV: 9 };
 const NB_ = { ground: 1, tree: 2, nontree: 4, cliff: 8, under: 16, water: 32, scrape: 64, platform: 128, cup: 256, dome: 512, tunnel: 1024, pcav: 2048, scav: 4096, parasite: 8192 };
@@ -509,48 +535,82 @@ export function makeDef(row, i, cls, stays, B) {
 }
 
 // ---------------------------------------------------------------- everything for one place
-// Returns { eco, coast, cell, species: [defs that can nest], parasites, visitors, counts } or null when the point is off the map.
+// Where a bird that does not nest here spends its time on the land, from its habitat and way of life.
+const HAUNT = { water: [T.WATER], marsh: [T.MARSH, T.WATER], open: [T.MEADOW, T.BARE, T.LAWN], scrub: [T.SCRUB, T.MEADOW], wood: [T.WOOD, T.OLD, T.SCRUB] };
+const SWIMS = new Set(['Anatidae', 'Gaviidae', 'Podicipedidae', 'Phalacrocoracidae', 'Anhingidae', 'Pelecanidae', 'Alcidae', 'Laridae', 'Stercorariidae', 'Sulidae', 'Fregatidae',
+  'Procellariidae', 'Hydrobatidae', 'Oceanitidae', 'Diomedeidae', 'Phaethontidae', 'Heliornithidae']);
+function hauntOf(def, row) {
+  if (!row) return { marsh: 'marsh', water: 'water', meadow: 'open', scrub: 'scrub', wood: 'wood' }[def.home] || 'scrub';
+  const hab = row[C.hab], life = row[C.life];
+  if (SWIMS.has(def.family) || life === 3 || hab === HAB.MARINE) return 'water';
+  if (hab === HAB.WETLAND || hab === HAB.RIVER || hab === HAB.COAST) return 'marsh';
+  if (hab === HAB.FOREST || hab === HAB.WOODLAND) return 'wood';
+  if (hab === HAB.SHRUB) return 'scrub';
+  return 'open';
+}
+// Returns { eco, coast, cell, species: [defs that can nest], parasites, winter: [guests], passing: [guests], invaders }
+// or null when the point is off the map.
+export const PART = ['nests', 'winters', 'visits'];
 export async function rosterFor(lat, lon) {
   const eco = ecoAt(lat, lon);
   if (!eco) return null;
   const cell = await cellFor(lat, lon);
-  if (!cell) return { eco, coast: coastOf(lat, lon), cell: null, species: [], parasites: [], visitors: [], invaders: [] };
+  const empty = { eco, coast: coastOf(lat, lon), cell: null, species: [], parasites: [], winter: [], passing: [], invaders: [] };
+  if (!cell) return empty;
   const B = await birds();
-  const bySci = new Map(CLASSIC.map((d) => [d.sci, d]));
-  const species = [], parasites = [], visitors = [], invaders = [];
-  for (const [i, cls, stays] of unpack(cell.list)) {
+  const bySci = new Map(CLASSIC.map((d) => [d.sci, d])), byName = new Map(CLASSIC.map((d) => [d.name, d]));
+  // the square's own entries stand; nesting birds come from the square it borrows from as well,
+  // and so do winter guests or visitors where it has none of its own
+  const own = unpack(cell.list), lent = cell.src ? unpack(cell.src.list) : [];
+  const has = (k) => own.some((e) => e[3] === k);
+  const part = new Map();
+  for (const e of lent) if (e[3] === 0 || !has(e[3])) part.set(e[0], e);
+  // a bird the square only has as a visitor or a winter bird, but which nests on the borrowed list, nests here too:
+  // the square is borrowing because its own June records are too few to say
+  for (const e of own) if (e[3] === 0 || !(part.has(e[0]) && part.get(e[0])[3] === 0)) part.set(e[0], e);
+  cell.lentWinter = !!cell.src && !has(1); cell.lentPassing = !!cell.src && !has(2);
+  const species = [], parasites = [], winter = [], passing = [], invaders = [];
+  for (const [i, cls, stays, kind] of [...part.values()].sort((a, b) => a[0] - b[0])) {
     const row = B.BIRDS[i];
     if (!row) continue;
     const flags = row[C.flags] || '';
-    const hand = bySci.get(row[C.sci]);
-    if (hand) {
-      if (hand.invader) invaders.push(hand);
-      else species.push({ ...hand, resident: !!stays, rarity: +(hand.rarity * [0.5, 0.75, 1, 1.15][cls]).toFixed(2), cls, painted: true });
-      continue;
-    }
-    const def = makeDef(row, i, cls, stays, B);
-    if (def.parasite) parasites.push(def);
-    else if (flags.includes('N')) visitors.push(def);
+    const hand = bySci.get(row[C.sci]) || byName.get(row[C.name]); // the checklist renames birds; the painted ones answer to either name
+    const guest = kind === 1 ? 'winter' : kind === 2 || flags.includes('N') ? 'passing' : null;
+    if (hand && hand.invader && !guest) { invaders.push(hand); continue; }
+    if (hand && !guest) { species.push({ ...hand, resident: !!stays, rarity: +(hand.rarity * [0.5, 0.75, 1, 1.15][cls]).toFixed(2), cls, painted: true }); continue; }
+    const def = hand ? { ...hand, cls, painted: true } : makeDef(row, i, cls, stays, B);
+    if (row[C.also]) def.also = row[C.also]; // species whose records GBIF files with this one's
+    if (guest) {
+      def.guest = guest; def.haunt = hauntOf(def, hand ? null : row); def.haunts = HAUNT[def.haunt];
+      if (hand) def.id = 'v' + i;
+      def.stray = flags.includes('A');
+      if (flags.includes('O')) def.old = true;           // known here only from before 2005, or from skins
+      if (flags.includes('R')) def.scarce = true;        // on no list; found only by looking at every kind of record
+      (guest === 'winter' ? winter : passing).push(def);
+    } else if (def.parasite) parasites.push(def);
     else species.push(def);
   }
-  return { eco, coast: coastOf(lat, lon), cell, species, parasites, visitors, invaders };
+  const byCommon = (a, b) => b.cls - a.cls || (a.name < b.name ? -1 : 1);
+  winter.sort(byCommon); passing.sort(byCommon);
+  return { eco, coast: coastOf(lat, lon), cell, species, parasites, winter, passing, invaders };
 }
 
 // A place ready to play: its region, its land recipe and its birds. Null when the point is off the map.
 export const MIN_BIRDS = 10;
+const MIN_ISLAND = 4;          // a lone island is not lent a list, and may be played with the few birds it has
 export async function placeAt(lat, lon, label) {
   const r = await rosterFor(lat, lon);
   if (!r) return null;
   r.land = landFor(r.eco, r.coast);
   r.label = label || `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
   r.lat = lat; r.lon = lon;
-  r.playable = r.species.length >= MIN_BIRDS;
+  r.playable = r.species.length >= MIN_BIRDS || (!r.cell.from && r.species.length >= MIN_ISLAND);
   return r;
 }
 // Make a place the one in play (null for the classic land). Returns what createSim needs.
 export function enter(place) {
-  if (!place) { setGroundNames(null); setRoster(CLASSIC); return { land: CLASSIC_LAND, cowbirds: true }; }
+  if (!place) { setGroundNames(null); setRoster(CLASSIC); return { land: CLASSIC_LAND, cowbirds: true, guests: null }; }
   setGroundNames(place.land.names, place.land.lawn);
   setRoster([...place.species, ...place.invaders]);
-  return { land: place.land, cowbirds: place.parasites.length > 0 };
+  return { land: place.land, cowbirds: place.parasites.length > 0, guests: { winter: place.winter, passing: place.passing } };
 }

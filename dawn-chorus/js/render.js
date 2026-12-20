@@ -354,7 +354,7 @@ export function createRenderer(canvas, sim) {
       case 'act': if (e.cost) floats.push({ x: cx(e.tile), y: cy(e.tile) - 10, t0: t, life: 1.8, text: `−${e.cost}`, c: '#ffd9a0' }); break;
       case 'cavity': floats.push({ x: cx(e.tile), y: cy(e.tile) - 10, t0: t, life: 2.6, text: e.snag ? 'snag' : e.big ? 'new large hole' : 'new hole', c: '#e8dcc0' }); break;
       case 'sprout': case 'succeed': rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 2, c: '#9fe08a', r: 34 }); break;
-      case 'passage': fx.push({ kind: 'passage', t0: t, life: 16, seed: t, n: 30 + e.v * 14, south: sim.season() >= 2 }); break;
+      case 'passage': fx.push({ kind: 'passage', t0: t, life: 16, seed: t, n: 30 + e.v * 14, south: sim.season() >= 2, defs: e.defs || null }); break;
       case 'over': raise('lift'); break;
       case 'pollinate': rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 1.6, c: '#f2a6dc', r: 22 }); break;
     }
@@ -501,6 +501,26 @@ export function createRenderer(canvas, sim) {
     if (a <= 0 || sim.finalPhase) return;
     const yr = sim.year(), k = Math.max(1, 0.75 / z);
     ctx.globalAlpha = a;
+    if (sim.guests) {
+      // a real place: this winter's guests, each kind in its own colours on ground that suits it
+      for (const w of sim.wintering) {
+        const afloat = w.def.haunt === 'water' || (w.def.haunt === 'marsh' && sim.terr[w.tiles[0]] === T.WATER);
+        for (let f = 0; f < w.tiles.length; f++) {
+          const i = w.tiles[f], x0 = cx(i), y0 = cy(i);
+          if (!vis(x0, y0)) continue;
+          for (let q = 0; q < w.n; q++) {
+            const sd = i * 13 + q * 7 + f;
+            const drift = afloat ? 5 : 0, hop = afloat ? 0 : Math.max(0, Math.sin(t * 1.3 + sd)) * 1.5;
+            const x = x0 + (hsh(sd, 210) - 0.5) * 40 + Math.sin(t * 0.13 + sd) * drift, y = y0 + (hsh(sd, 230) - 0.5) * 30 + Math.cos(t * 0.11 + sd * 2) * drift * 0.6 - hop;
+            if (afloat) { ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(x - 6 * k, y + 2 * k, 5 * k, 0.6 * k); }
+            else { ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(x + 1, y + 3 * k, 3.4 * k, 1.2 * k, 0, 0, 7); ctx.fill(); }
+            sprite(x, y, hsh(sd, 250) > 0.5 ? 0 : Math.PI, w.def, false, t, sd, 0.8 * k);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
     for (let i = 0; i < N; i++) {
       const tt = sim.terr[i];
       if (tt !== T.WATER && tt !== T.MEADOW && tt !== T.LAWN) continue;
@@ -845,6 +865,20 @@ export function createRenderer(canvas, sim) {
       } else if (e.kind === 'passage') {
         const fr = age / e.life;
         ctx.fillStyle = 'rgba(30,30,40,0.55)';
+        if (e.defs) {
+          // a real place: a company of each kind of migrant, drawn as itself
+          const per = Math.min(9, Math.ceil(e.n / e.defs.length / 2));
+          for (let g = 0; g < e.defs.length; g++) {
+            const def = e.defs[g], gx = WORLD_W * (0.12 + 0.76 * hsh(e.seed, g)), u = fr * 1.25 - 0.25 * hsh(e.seed, g + 9);
+            if (u < 0 || u > 1) continue;
+            const yy = (WORLD_H + 80) * u - 40, y0 = e.south ? yy : WORLD_H - yy, fs = Math.max(1, 0.62 / z);
+            for (let b = 0; b < per; b++) {
+              const x = gx + (hsh(e.seed, g * 20 + b + 80) - 0.5) * 110 + Math.sin(u * 7 + b) * 18, y = y0 + (hsh(e.seed, g * 20 + b + 40) - 0.5) * 80;
+              if (vis(x, y, 60)) sprite(x, y, e.south ? 1.57 : -1.57, def, true, t, g * 20 + b, fs);
+            }
+          }
+          continue;
+        }
         for (let b = 0; b < e.n; b++) {
           // loose companies of small birds, moving the way the season sends them
           const g = b % 7, gx = WORLD_W * (0.1 + 0.8 * hsh(e.seed, g)), u = fr * 1.25 - 0.25 * hsh(e.seed, g + 9);

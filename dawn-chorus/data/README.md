@@ -11,6 +11,7 @@ not take from it.
 | Into | From |
 |---|---|
 | `raw/eco3/` | CEC Level III ecoregions shapefile: `https://dmap-prod-oms-edc.s3.us-east-1.amazonaws.com/ORD/Ecoregions/cec_na/NA_CEC_Eco_Level3.zip` (EPA's copy; unzip) |
+| `raw/resolve/` | RESOLVE Ecoregions 2017 shapefile: `https://storage.googleapis.com/teow2016/Ecoregions2017.zip` (unzip), and GeoNames `countryInfo.txt` |
 | `raw/aos.csv` | AOS checklist: `https://checklist.americanornithology.org/taxa.csv?type=charset%3Dutf-8%3Bsubspecies%3Dno%3B` |
 | `raw/avonet/*.csv` | AVONET workbook: `https://ndownloader.figshare.com/files/34480856`, then `python3 avonet_sheets.py <workbook> raw/avonet` |
 | `raw/nest.csv` | Nest traits: `https://zenodo.org/api/records/10128906/files/NestTrait_v2.csv/content` |
@@ -18,55 +19,196 @@ not take from it.
 | `raw/song/friis2022.csv` | Passerine song frequencies: `https://zenodo.org/api/records/6478283/files/Dryad_Dataset.csv/content` |
 | `raw/cities1000/`, `raw/admin1/` | GeoNames: `https://download.geonames.org/export/dump/cities1000.zip` (unzip) and `admin1CodesASCII.txt` |
 
+The checklist file itself is not in this repository, because its page states no licence. What is here
+is `aos-coverage.json`, which `pack.py` writes: each living species on the checklist by name, and
+whether the game has it.
+
 ## Steps
 
-    python3 eco_raster.py raw/eco3/NA_CEC_Eco_Level3 out/eco.json   # needs pyshp, Pillow, numpy
-    python3 gbif_cells.py out/eco.json raw/cells 4 6                # June lists, one request per square
-    python3 gbif_cells.py out/eco.json raw/cells01 4 1 raw/cells    # January lists, for squares with 30+ June records
-    python3 universe.py raw out/eco.json out                        # names, traits, classes
-    python3 pack.py raw out ../js/geo                               # the shipped modules
+    python3 eco_raster.py raw/eco3/NA_CEC_Eco_Level3 raw/resolve/Ecoregions2017 out/eco.json   # needs pyshp, Pillow, numpy
+    python3 gbif_cells.py out/eco.json raw/cells 1 6                  # June lists, one request per square
+    python3 gbif_cells.py out/eco.json raw/cells01 1 1 raw/cells      # January lists, for squares with 30+ June records
+    BLOCK=2 ORDER=raw/cells python3 gbif_cells.py out/eco.json raw/cellsall2 1 all   # whole-year lists, by block of two degrees
+    python3 verbatim_names.py raw                                     # which checklist names GBIF's taxonomy cannot place
+    python3 gbif_names_audit.py raw 2024                              # and which names eBird writes that it cannot place
+    # write raw/verbatim/names.json from those two (see below), then:
+    python3 gbif_verbatim.py raw                                      # those birds, counted by the name as written
+    python3 universe.py raw out/eco.json out                          # names, traits, classes, and the checklist check
+    python3 gbif_rescue.py raw out                                    # any record at all of the checklist species still absent
+    python3 universe.py raw out/eco.json out                          # again, with what the rescue found
+    python3 pack.py raw out ../js/geo                                 # the shipped modules, and aos-coverage.json
 
-`gbif_cells.py` can be stopped and run again: it skips squares it already has. The two fetches make
-about 5,900 requests to the GBIF occurrence API (3,570 and 2,338), four at a time. `universe.py` looks up each species key once and caches the names in
-`raw/gbif_names.json`.
+Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**
+The first build sent four to eighteen requests at once and GBIF answered "too many requests" (HTTP 429)
+and asked for bulk work to go through its download service. The scripts now send one request at a
+time, a second or more apart, wait when they are told to, and are never run two at once. At that pace
+the fetches (about 14,000 requests) take about ten hours. `universe.py` looks up each species key
+once and caches the names in `raw/gbif_names.json`, and each checklist name GBIF does not hold under
+that spelling in `raw/gbif_match.json`.
 
 ## What each step does
 
-**`eco_raster.py`** draws the 181 Level III regions (Lambert azimuthal equal-area, as shipped) and
-samples them at the centre of every quarter-degree cell from 170 to 50 degrees west and 14 to 84
-degrees north: 480 by 280 cells, of which 48,427 are land.
+**`eco_raster.py`** makes one quarter-degree grid from 190 to 10 degrees west and 5 to 84 degrees
+north (720 by 316 cells; longitudes west of 180 are east longitudes less 360, so the Aleutians stay
+in one piece). It samples the 181 CEC Level III regions at each cell's centre, and then gives any
+island too small to cover a centre (the Pribilofs, Sable Island) the cell it lies in. Where the CEC
+map has no land it draws RESOLVE's regions for Greenland, Central America, the Caribbean, Bermuda,
+Hawaii, and the Revillagigedo islands, Clipperton and Cocos Island, and gives each one of the game's
+fifteen land recipes by its RESOLVE biome. It leaves out what is beside the checklist's area: South
+America with Trinidad, Tobago and the islands off Venezuela (east of 77.4 degrees west below 11.8
+north; between 73 and 66 west below 13 north; Colombia's Pacific coast below 7.2 north; La Blanquilla)
+and Iceland. Two things are changed from the files as given. The Aleutians beyond the date line,
+which the CEC file stops short of, are drawn from RESOLVE and given the CEC's Aleutian region. The
+Pribilof Islands, which the CEC file attaches to the Ahklun and Kilbuck Mountains under Marine West
+Coast Forest, are given the Aleutian region too: they are treeless, and RESOLVE maps them as Aleutian
+Islands tundra. 61,717 cells are land.
 
 **`gbif_cells.py`** asks GBIF, for each one-degree square holding any land, how many records each
-bird species has there in one month. The filters: class Aves (`taxonKey=212`), human observations,
-present, 2005 to 2026, and only records licensed CC BY 4.0 or CC0. It keeps counts per species, not
-records.
+bird species has there in one month, or (with `BLOCK=2` and `all`) for each block of two degrees in
+the whole year. The filters: class Aves (`taxonKey=212`), human observations, present, 2005 to 2026,
+and only records licensed CC BY 4.0 or CC0. It keeps counts per species, not records. With `ORDER` it
+takes the busiest blocks first and skips blocks with no June record at all. The three squares cut by
+the map's edge at the Panama-Colombia border are asked for Panama's records only (`country=PA`), so
+that birds seen only on the Colombian side do not come in.
 
-**`universe.py`** keeps a square's list when it has at least 30 June records, and keeps a species on
-it when it has at least 2 records and at least 0.03% of the square's records. It joins each species
-to the AOS checklist (English name, and the flags for introduced, non-breeding and accidental), to
-AVONET (body mass, bill, leg, wing and tail lengths, habitat, diet, lifestyle), to the nest-trait
-table (site and structure), to the Amniote database (clutch size and broods per year; where a species
-has none, the median of its family, flagged) and to the song table (peak frequency and duration,
-passerines only). It fits song pitch to body mass over the passerines that have both, for the birds
-with no measured song. A species with no AVONET row or no English name is dropped (7 were).
+**The names GBIF cannot place: `verbatim_names.py`, `gbif_names_audit.py`, `gbif_verbatim.py`.** GBIF
+files each record under a species of its own taxonomy. Where that taxonomy does not know a name, the
+record gets a genus and no species, and a list built from species keys never sees it. eBird's copy at
+GBIF writes its records under eBird's current names, and GBIF's taxonomy is behind them. The first
+build of the real places (commit `d8756f8`) was made from species keys alone and so was missing every
+eBird record of 29 birds, 4.78 million records in all. Cooper's Hawk, now *Astur cooperii*,
+is 3.74 million of them: it was on some squares from other datasets and absent from the rest,
+Norfolk's included. Least Bittern, Snowy, Wilson's and Mountain Plover, Red-throated Ant-Tanager and
+the wrens of St. Lucia, St. Vincent and Grenada were short the same way.
+
+The names were found two ways, because either alone misses some. `verbatim_names.py` takes every
+checklist name that GBIF's name matcher does not return as an exact species and asks, in one request,
+how many records are written under each. `gbif_names_audit.py` goes the other way: it lists every
+name eBird wrote in June and January of one year west of 30 degrees west (690 names the species cache
+did not already hold), asks the matcher about each, and reports the ones it cannot place at species
+rank. That found two more that are checklist species under a newer name than the checklist's
+(Yellow-headed Caracara as *Daptrius*, Spot-tailed Nightjar as *Antiurus*). `gbif_unmatched.py`, an
+earlier try through GBIF's own issue flags, found none of them and is kept only as a record of that.
+
+`raw/verbatim/names.json` holds the 29 names. `gbif_verbatim.py` counts eBird's records under
+them by the name as written: by band of two degrees of latitude and of longitude to find where they
+are, then by two-degree block for the whole year, then the blocks that had any again for June and for
+January. A block's June or January count is shared among its squares in proportion to their own
+records that month, so for these birds the game knows the block and estimates the square.
+`universe.py` adds the counts to the same bird's key where GBIF has the bird under an older name
+(Cooper's Hawk under *Accipiter*), and gives the bird a key of its own where it does not.
+
+**`universe.py`** sorts each square's birds into three parts.
+
+- *Nests here*: on the June list. A square has a June list when it has at least 30 June records, and a
+  species is on it with at least 2 records and at least 0.03% of the square's records.
+- *Winters here*: the same test on the January list, for a species not on the June list.
+- *Visits*: any record in the square's two-degree block in any month, for a species on neither list.
+  A species that is only ever a visitor is kept only if the AOS checklist has it, which drops escaped
+  cage birds and the like. A visitor's class of commonness uses steps a tenth as high as a nester's,
+  because its share is of a whole year's records and it is there for a few weeks; the lowest class is
+  the strays.
+
+*Lone islands.* A square that, with the eight around it, holds no more than six quarter-degree cells
+of land is a lone island (Cocos, Clipperton, Socorro, the Swan Islands, Midway). Few people reach one
+in June and its birds are not the nearest mainland's, so it is not lent a list. When its June list is
+short, every June record counts, and so does any bird recorded there in any month that AVONET calls
+sedentary and the checklist does not call accidental or non-breeding. With four nesting birds or more
+it is played with what it has; with fewer it borrows like any other square and the game says so.
+
+It joins each species to the AOS checklist (English name, and the flags for introduced, non-breeding,
+accidental and Hawaiian), to AVONET (body mass, bill, leg, wing and tail lengths, habitat, diet,
+lifestyle), to the nest-trait table (site and structure), to the Amniote database (clutch size and
+broods per year; where a species has none, the median of its family, flagged) and to the song table
+(peak frequency and duration, passerines only). It fits song pitch to body mass over the passerines
+that have both, for the birds with no measured song.
+
+GBIF's list of species is not the checklist's, and neither is AVONET's. Small tables in the script
+bridge them. **They were written from memory of the checklist's recent changes.** Each was checked
+only against the files: that the checklist has the one name, and that AVONET or GBIF has the other.
+None was checked against the checklist's supplements.
+
+- Where GBIF files a checklist species inside another (its records of Northern Harrier are under Hen
+  Harrier, of Common Gallinule under Common Moorhen), the script asks GBIF which of its species each
+  checklist name belongs to, and names the entry for the checklist species that is not an accidental
+  here. Where two or more regular species share one GBIF species the records cannot tell them apart,
+  so the entry carries all the names with a slash, as a birder writes "Sedge Wren / Grass Wren".
+- `SAME`: a checklist name and the older name of the same species, where only the genus moved
+  (*Astur cooperii* and *Accipiter cooperii*). Records and measurements under either name are one bird.
+- `TAKEN`: a checklist species split out of a wider one the checklist no longer has. On this map the
+  wider species' records are the checklist species (GBIF's *Xenops minutus* in Panama is the
+  checklist's *Xenops mexicanus*), and it takes the wider species' measurements, flagged in the game.
+- `PAIRED`: a checklist species split out of one the checklist still has, where records written
+  before the split cannot be told apart (the two marsh-wrens, the two willets, the two
+  tufted-flycatchers). The two share one entry with a slash.
+- `EBIRD_AS`: a name eBird writes that is newer than the checklist's own.
+- `ISLAND`: a checklist species that shares one GBIF species with another and lives only on islands
+  the other does not reach (Kalinago Wren on Dominica, Socorro Parakeet, Tres Marias Hummingbird,
+  Grand Cayman Bullfinch, the orioles of Cuba and Hispaniola, the mangos and euphonias of Hispaniola,
+  Puerto Rico and the Lesser Antilles). In the island's squares the shared records are the island
+  bird's; elsewhere the entry does not carry its name. The squares were written from memory of where
+  each island lies. Before this table the entry was named for both everywhere, so Norfolk had a
+  "Northern House Wren / Kalinago Wren".
+- `GBIF_AS`: a species GBIF keeps apart and the checklist does not, read as the checklist's. GBIF's
+  *Accipiter gentilis* on this map is read as the American Goshawk.
+- `AVO_ALIAS`: species split since AVONET was made take the measurements of the species they came
+  out of, flagged in the game.
+
+Known to be wrong at the edges: records filed before a split stay with the older species where both
+are on the map. A house wren on St. Lucia recorded outside eBird is still called a Northern or
+Southern House Wren beside the St. Lucia Wren, and a booby off Pacific Mexico recorded outside eBird
+is a Brown Booby beside the Cocos Booby.
 
 A species counts as staying the winter in a square when its share of that square's January records
 is at least a quarter of its share of the June records (with at least 2 January records, in a square
 with at least 30). AVONET's own migration column was tried first and put the Purple Martin and the
 Rufous Hummingbird down as sedentary, so it is used only where a square has no January list.
 
+Last it writes `aos_coverage.json`: every living species on the checklist, marked in the game, in the
+game inside a lumped entry, or absent with the reason.
+
+**`gbif_rescue.py`** takes the absent species and asks GBIF for any record of each on the map: any
+year, any kind of record (a museum skin counts), still only CC BY 4.0 and CC0, up to 300 a request. It
+asks by the species' key, or by its older name where GBIF does not know the checklist's. The map is
+asked in five boxes that leave out South America, Iceland and the Old World, because one wide box let
+those fill the 300 records first. A record puts the species on its square as a visitor; one just
+offshore goes to the nearest square with land, and one on land beside the map is dropped. A species
+found only before 2005, or only as specimens, is flagged, and the game says so on its card. Two
+mistakes were made and fixed here. The script at first took a genus for a species where GBIF had
+matched a checklist name only to its genus (the results were thrown away further on, so no wrong
+bird came in, but five species were not properly looked for). And records in Colombia were at first
+moved onto the nearest square of Panama as if they were offshore.
+
 **`pack.py`** writes `world.js` (the raster, run-length coded), `birds.js` (one row per species),
 `cells<band>.js` (the lists, one file per ten degrees of latitude, loaded when a place is chosen),
-`bands.js` and `places.js` (29,151 towns of 1,000 people or more in Canada, the United States and
-Mexico that fall on mapped land). A square whose own list has fewer than 10 species borrows the list
-of the nearest square within 6 degrees that has one, preferring one in the same Level I region, and
-says so.
+`bands.js`, `places.js` (towns of 1,000 people or more that fall on mapped land, with their
+countries) and `aos-coverage.json`. A square with fewer than 10 nesting species of its own names the
+nearest square that has them, preferring one whose land takes the same recipe, and keeps whatever
+lists it has of its own; the game borrows the nesting birds and says so. A bird the borrowing
+square has only as a visitor, and which nests on the borrowed list, nests there in the game: at first
+the square's own visitor entry won, and far-northern squares that borrowed a list of eighteen nesting
+birds were left with three.
 
 ## Numbers from the 2026-12-19 build
 
-- 3,570 one-degree squares hold land; 2,282 have their own list and 1,288 borrow one.
-- 1,204 species, in 104 families. The median list has 112 species and the longest 270.
-- Nest site and structure for 1,158 species. Clutch size measured for 1,087, and taken from the
-  family for 117. Song pitch measured for 156; the rest are scaled from body mass.
-- 822 squares with a June list have no January list.
-- The shipped files come to about 1.4 MB, of which the place names are 0.8 MB.
+- The grid: 720 by 316 quarter-degree cells, 61,717 of them land, in 232 regions (181 CEC Level III,
+  51 RESOLVE). 4,613 one-degree squares hold land.
+- Requests to GBIF: June lists for 4,613 squares, January lists for 2,580, whole-year lists for 1,005
+  two-degree blocks (and 324 single squares from an earlier pass); for the names it cannot place, 125
+  bands, 733 blocks for the year and 519 blocks each for June and January; about 2,500 species keys
+  and 384 checklist names looked up; 690 names in the audit; and the rescue pass, up to five requests
+  for each of 57 species.
+- 2,522 squares have a nesting list of their own (10 species or more). 2,090 borrow one, 350 of them
+  from more than six degrees away. 19 lone-island squares had a short June list; counting their
+  sedentary birds, seven reach 10, one (the Swan Islands) keeps a list of 8, and eleven have none or
+  one and borrow, Clipperton and Clarion among them.
+- 2,182 species in `birds.js`. 2,156 are on the AOS checklist; 26 are not (established escapes on a
+  June or January list). Nest traits for 2,045; a clutch size of their own for 1,818 and the family
+  median for 361; a measured song for 257; 21 carry the measurements of the species they were split
+  from.
+- The checklist: 2,190 living species. 2,140 in under their own name, 37 sharing an entry, 13 absent
+  (`aos-coverage.json` has each with its reason). 48 are on the map only by the rescue pass, 45 of
+  them only from before 2005 or from specimens. One rescued species was left out and one trimmed by
+  hand (`RESCUE_SKIP` and `RESCUE_ONLY` in `universe.py`): the Little Bittern's three Ohio skins, and
+  the Socorro Dove's records of captive birds in the south-western United States.
+- Places: 32,537 towns in 39 countries and territories.

@@ -44,9 +44,12 @@ const TIPS = {
   depart: () => 'The migrants have left for the winter. Pairs that raised young here are the likeliest to come back in spring.',
   nosite: (d) => `Nowhere for a ${d.name} to nest yet. ${d.needs}`,
   gather: (n) => `Dusk. ${n} young of the year are gathering over the marsh, as they will every evening until the migrants leave. Each one fledged from a nest on this land.`,
+  guestsHere: (e) => `Winter guests are in: ${nameSome(e.defs, 4)}. They do not nest and earn no Song. Each comes to ground that suits it, so what the land holds decides who you see. ${e.of} kinds winter in this country; the guide keeps the ones you have seen.`,
+  passageHere: (e) => `Passing through at dawn: ${nameSome(e.defs, 3)}. Migrants stop where there is food to spare, and the guide keeps the ones you have seen.`,
   guests: () => 'Winter guests are down from the north: ducks rafting on open water, geese on the meadows and lawns. They do not nest and earn no Song. Open water and open ground are what bring them.',
   ghost: () => 'The numbers on the lit hexes are the Song that pair would sing for there at a spring dawn. A second number is what its voice would add to neighbours that sing after it.',
 };
+const nameSome = (defs, n) => defs.slice(0, n).map((d) => d.name).join(', ') + (defs.length > n ? ` and ${defs.length - n} more` : '');
 function plural(name) { return /s$|x$|ch$/.test(name) ? name + 'es' : /y$/.test(name) && !/[aeiou]y$/.test(name) ? name : name + 's'; }
 
 export function createUI(G) {
@@ -429,10 +432,13 @@ export function createUI(G) {
   function placeLine(pl) {
     if (!pl) return '<b>The classic land.</b> One imagined piece of the eastern seaboard, and the thirty birds painted by hand.';
     const e = pl.eco, c = pl.cell;
-    let h = `<b>${esc(pl.label)}.</b> ${esc(e.name)}, in the ${esc(e.l1name)}. `;
-    if (!c) return h + 'No June bird list reaches this far.';
-    h += `${pl.species.length} birds are on the June list for this square of the map, from ${num(c.n)} records.`;
-    if (c.from) h += ' The list is borrowed from the nearest square that has enough records.';
+    let h = `<b>${esc(pl.label)}.</b> ${esc(e.name)}${e.src === 'resolve' ? ` (${esc(e.l1name.toLowerCase())})` : `, in the ${esc(e.l1name)}`}. `;
+    if (!c) return h + 'No bird list reaches this far.';
+    h += `${pl.species.length} birds nest here`;
+    const more = [pl.winter.length ? `${pl.winter.length} more come for the winter` : '', pl.passing.length ? `${pl.passing.length} pass through or stray in` : ''].filter(Boolean);
+    if (more.length) h += (more.length > 1 ? ', ' : ' and ') + more.join(' and ');
+    h += '.';
+    if (c.from) h += ' The nesting birds are borrowed from the nearest square of the map that has enough June records.';
     if (!pl.playable) h += ` That is too few to play (it takes ${MIN_BIRDS}). Try a town nearby.`;
     return h;
   }
@@ -448,7 +454,7 @@ export function createUI(G) {
       <p>The towns are growing, along the west road and out from the crossroads. On the fifth spring, morning shows what held.</p>`;
     const box = el('div', 'where');
     box.innerHTML = `<h2>Where is your land?</h2>
-      <p class="dim">Name a place in Canada, the United States or Mexico and the land becomes that country: its kind of ground, and every bird recorded there in June.</p>
+      <p class="dim">Name a place anywhere in North America, from Greenland and Alaska to Panama, the Caribbean and Hawaii. The land becomes that country: its kind of ground, the birds that nest there, the ones that come for the winter and the ones that pass through.</p>
       <div class="where-row"><input id="placeIn" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="A town, or 36.85, -76.29" aria-label="A place name, or a latitude and longitude"><button type="button" class="act ghost" id="geoBtn">Use my location</button></div>
       <ul class="sugg" id="sugg" hidden></ul>
       <p class="where-now" id="whereNow" aria-live="polite"></p>
@@ -478,7 +484,7 @@ export function createUI(G) {
       let pl = null;
       try { pl = await G.do.placeAt(lat, lon, label); } catch (err) { if (my === ticket) say('The map tables did not load. Check the connection and try again.', true); return; }
       if (my !== ticket) return;
-      if (!pl) { say('That is off this map, which covers Canada, the United States and Mexico.', true); return; }
+      if (!pl) { say('That is off this map, which runs from Greenland and Alaska to Panama, with the Caribbean, Bermuda and Hawaii.', true); return; }
       if (pl.playable) G.do.setPlace(pl);
       show(pl);
     }
@@ -562,6 +568,7 @@ export function createUI(G) {
     h += `<p class="rank">${f.rank}</p>`;
     const nextRank = RANKS.find(([min]) => min > f.total);
     h += `<p class="dim">${f.pairs} native pairs on ${f.wild} wild hexes, of ${G.wild0} at the start. The last dawn was worth ${fmt(f.chorus)} Song.${nextRank ? ` ${nextRank[1]} begins at ${nextRank[0]}.` : ''}${best && best >= f.total ? ` Your best is ${best}.` : best ? ` Your best was ${best}.` : ''} Land number ${f.seed}.</p>`;
+    if (G.place && G.place.winter.length + G.place.passing.length) h += `<p class="dim">${sim.guestSeen.size} of the ${num(G.place.winter.length + G.place.passing.length)} birds that winter here or pass through were seen in the four years. They are in the guide.</p>`;
     c.innerHTML = h;
     const row = el('div', 'btns');
     const w = btn('Watch the four years', '', () => { closeOverlay(); G.do.lapse(finalCard); }); w.dataset.focus = '1';
@@ -575,13 +582,34 @@ export function createUI(G) {
   }
 
   // ---------- field guide ----------
-  const srcLine = (src) => '<p class="i-src">Checked against ' + src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join(', ') + '.</p>';
+  const srcLine = (src, lead = 'Checked against') => '<p class="i-src">' + lead + ' ' + src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join(', ') + '.</p>';
   function speciesDetail(def, known) {
-    const sim = G.sim, st = sim.stats.bySp[def.id];
+    const sim = G.sim, st = sim.stats.bySp[def.id] || { pairs: 0, fledged: 0 };
     const d = el('div', 'g-detail');
     const p = portraitEl(def, 288, 234, !known); p.style.cssText = ''; d.appendChild(p);
     if (!known) { d.appendChild(el('div', '', '<div class="i-name" style="margin-top:12px">Not yet seen</div><p class="i-p">It has not passed over this land. Some birds only come when the land is ready for them, and a few not before the second or third year.</p>')); return d; }
     let h = `<div class="i-name" style="margin-top:12px">${def.name}</div><div class="i-sci">${def.sci}</div>`;
+    if (def.guest) {
+      const where = { water: 'open water', marsh: 'marsh and the water\u2019s edge', open: 'open ground', scrub: 'thicket and meadow', wood: 'woods and thicket' }[def.haunt];
+      h += `<p class="i-p"><b>${def.guest === 'winter' ? 'A winter guest' : def.old ? 'A bird from the old records' : def.stray ? 'A stray' : 'A bird of passage'}.</b> ${def.guest === 'winter'
+        ? `It is on this square\u2019s list in January and not in June. In the game it comes to ${where} in winter, nests nowhere on the land and earns no Song.`
+        : def.old ? 'The records since 2005 hold none of it anywhere on the map. It is here on the strength of an older record or a museum skin from this part of the map, and in the game it may turn up, once in a long while, among the migrants at a spring or autumn dawn.'
+        : def.scarce ? 'It is on no square\u2019s list. A few records put it in this part of the map, and in the game it may turn up among the migrants at a spring or autumn dawn.'
+        : def.stray ? 'It has been recorded in this part of the map, and the AOS checklist counts it an accidental on this continent. In the game it may turn up among the migrants at a spring or autumn dawn.'
+          : 'It has been recorded in this part of the map, but is on neither the June list nor the January one: a migrant going through, or a bird that seldom comes. In the game it may turn up among the migrants at a spring or autumn dawn.'}</p>`;
+      h += `<div class="i-rows"><div class="i-row"><span>${def.guest === 'winter' ? 'In January' : 'Over the year'}</span><b>${COMMON_WORD[def.cls]}</b></div><div class="i-row"><span>First seen</span><b>Year ${(sim.guestSeen.get(def.id) || 0) + 1}</b></div></div>`;
+      if (def.gen) {
+        const d = def.data;
+        h += '<h3 class="i-life-h">What the tables say</h3><p class="i-life-note">This bird is drawn and voiced from measurements, not painted by hand, so the picture is a sketch and not a field mark.</p><dl class="i-life">';
+        h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
+        if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
+        if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;
+        h += `<dt>Voice</dt><dd>Pitched near ${num(Math.round(d.hz / 10) * 10)} Hz, ${d.measured ? 'the measured peak of its song' : def.order === 'Passeriformes' ? 'the usual pitch for a songbird of its weight' : 'scaled from its weight'}. The pattern of notes is the game\u2019s own.</dd>`;
+        h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e'], ['AOS checklist', 'https://checklist.americanornithology.org/']]);
+      } else h += `<p class="i-fact">${def.fact}</p>`;
+      d.appendChild(el('div', '', h));
+      return d;
+    }
     h += `<p class="i-p"><b>${def.invader ? 'Where it turns up' : 'Needs'}.</b> ${def.needs}</p><div class="i-rows">`;
     h += `<div class="i-row"><span>Nest</span><b>${def.nestWord || NEST_WORD[def.nest] || def.nest}</b></div>`;
     h += `<div class="i-row"><span>Feeds within</span><b>${def.range} ${def.range === 1 ? 'hex' : 'hexes'}</b></div>`;
@@ -603,6 +631,8 @@ export function createUI(G) {
       h += `<dt>Eggs</dt><dd>${d.clutch ? `About ${d.clutch} to a clutch${d.inferred.includes('c') ? ' (the middle figure for its family; none is recorded for the species)' : ''}` : 'No clutch size on record; the game assumes four'}${d.broods ? `, ${d.broods} ${d.broods === 1 ? 'clutch' : 'clutches'} a year${d.inferred.includes('b') ? ' (family figure)' : ''}` : ''}.</dd>`;
       h += `<dt>Here in June</dt><dd>${COMMON_WORD[def.cls]} on this square\u2019s June list${cell && cell.january ? (def.resident ? ', and still on the list in January' : ', and gone from it by January') : ''}.${d.introduced ? ' Introduced to North America.' : ''}</dd>`;
       h += `<dt>Voice</dt><dd>Pitched near ${num(Math.round(d.hz / 10) * 10)} Hz, ${d.measured ? 'the measured peak of its song' : def.order === 'Passeriformes' ? 'the usual pitch for a songbird of its weight' : 'scaled from its weight'}. The pattern of notes is the game\u2019s own, not a recording of the bird.</dd>`;
+      if (def.name.includes(' / ')) h += '<dt>Two names</dt><dd>The records do not tell these species apart, so they share one entry, as a birder writes a slash between two birds that cannot be separated in the field.</dd>';
+      if (def.also) h += `<dt>Also here</dt><dd>The records file ${esc(def.also.join(' and '))} with this bird, so any seen here ${def.also.length > 1 ? 'are' : 'is'} counted as it.</dd>`;
       h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['Nest traits database', 'https://doi.org/10.5281/zenodo.10128906'], ['Amniote life-history database', 'https://doi.org/10.1890/15-0846R.1'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e']]);
     } else if (life) {
       h += '<h3 class="i-life-h">The bird itself</h3><p class="i-life-note">The numbers above are the game\u2019s. These are the bird\u2019s.</p><dl class="i-life">';
@@ -618,14 +648,15 @@ export function createUI(G) {
     const sim = G.sim;
     const c = el('div', 'card wide');
     const top = el('div', 'g-top');
-    const known = (d) => sim.stats.bySp[d.id].seen > 0 || sim.stats.bySp[d.id].ever > 0;
-    // what has nested comes first, then what has been seen, then the rest; within each, the commoner bird first
-    const rank = (d) => (sim.stats.bySp[d.id].ever > 0 ? 0 : known(d) ? 1 : 2);
-    const list = SPECIES.filter((d) => !d.invader || known(d));
+    const known = (d) => (d.guest ? sim.guestSeen.has(d.id) : sim.stats.bySp[d.id].seen > 0 || sim.stats.bySp[d.id].ever > 0);
+    // what has nested comes first, then what has been seen, then the guests seen, then the rest; within each, the commoner bird first
+    const rank = (d) => (d.guest ? 1.5 : sim.stats.bySp[d.id].ever > 0 ? 0 : known(d) ? 1 : 2);
+    const guests = G.place ? [...G.place.winter, ...G.place.passing] : [], guestsSeen = guests.filter(known);
+    const list = SPECIES.filter((d) => !d.invader || known(d)).concat(guestsSeen);
     if (G.place) list.sort((a, b) => rank(a) - rank(b) || (b.cls ?? 0) - (a.cls ?? 0) || (a.name < b.name ? -1 : 1));
     const nSeen = NATIVES.filter(known).length, nNest = NATIVES.filter((d) => sim.stats.bySp[d.id].ever > 0).length;
     top.appendChild(el('h1', 'small', 'Field guide'));
-    top.appendChild(el('span', 'num', `<span style="color:var(--text-2);font-size:12px">${nSeen} of ${NATIVES.length} seen · ${nNest} have nested</span>`));
+    top.appendChild(el('span', 'num', `<span style="color:var(--text-2);font-size:12px">${nSeen} of ${NATIVES.length} seen · ${nNest} have nested${guests.length ? ` · ${guestsSeen.length} of ${guests.length} guests` : ''}</span>`));
     const tabs = el('div', 'tabs');
     for (const [id, name] of [['birds', 'Birds'], ['land', 'Land'], ['notes', 'Notes']]) {
       const b = el('button', guideTab === id ? 'on' : ''); b.type = 'button'; b.textContent = name;
@@ -644,7 +675,7 @@ export function createUI(G) {
         const b = el('button', 'g-sp' + (k ? '' : ' unseen') + (d === guideSel ? ' sel' : '')); b.type = 'button';
         const p = portraitEl(d, 92, 74, !k); p.style.cssText = ''; b.appendChild(p);
         b.appendChild(el('span', '', k ? d.name : 'Not yet seen'));
-        b.appendChild(el('small', '', !k ? '&nbsp;' : st.ever ? `${st.pairs} ${st.pairs === 1 ? 'pair' : 'pairs'} · ${st.fledged} fledged` : 'seen overhead'));
+        b.appendChild(el('small', '', !k ? '&nbsp;' : d.guest ? (d.guest === 'winter' ? 'winter guest' : d.stray ? 'a stray' : 'passing through') : st.ever ? `${st.pairs} ${st.pairs === 1 ? 'pair' : 'pairs'} · ${st.fledged} fledged` : 'seen overhead'));
         b.addEventListener('click', () => {
           guideSel = d;
           for (const o of grid.children) o.classList.remove('sel');
@@ -654,11 +685,12 @@ export function createUI(G) {
         });
         grid.appendChild(b);
       }
+      if (guests.length > guestsSeen.length) grid.appendChild(el('p', 'g-more', `${guests.length - guestsSeen.length} more birds winter here or pass through, and are not yet seen. Winter and the spring and autumn dawns bring them. All of them are named under Land.`));
       if (list.length > 40) {
         // a long list gets a box to find a bird by name (only birds already seen have names)
         const left = el('div', 'g-left'), find = el('input', 'g-find'); find.type = 'search'; find.placeholder = 'Find a bird you have seen'; find.setAttribute('aria-label', 'Find a bird by name');
         find.addEventListener('keydown', (e) => e.stopPropagation());
-        find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); [...grid.children].forEach((b, i) => { b.hidden = !!q && !(known(list[i]) && list[i].name.toLowerCase().includes(q)); }); });
+        find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); [...grid.children].forEach((b, i) => { if (list[i]) b.hidden = !!q && !(known(list[i]) && list[i].name.toLowerCase().includes(q)); }); });
         left.appendChild(find); left.appendChild(grid); body.appendChild(left);
       } else body.appendChild(grid);
       body.appendChild(detail); c.appendChild(body);
@@ -667,14 +699,23 @@ export function createUI(G) {
       let h = '';
       if (G.place) {
         const pl = G.place, e = pl.eco, cl = pl.cell, sq = `${Math.abs(cl.lat)}\u00b0${cl.lat < 0 ? 'S' : 'N'} ${Math.abs(cl.lon)}\u00b0${cl.lon < 0 ? 'W' : 'E'}`;
-        h += `<h3>This place</h3><dl><dt>${esc(pl.label)}</dt><dd>${esc(e.name)} (${e.code}), part of ${esc(e.l2name)}, in the ${esc(e.l1name)}. ${esc(pl.land.says)}</dd>`;
-        h += `<dt>The birds</dt><dd>${pl.species.length} species that could nest here, from ${num(cl.n)} June records in the one-degree square whose south-west corner is ${sq}${cl.from ? `, borrowed because this place\u2019s own square has too few (the list is from ${esc(cl.from)})` : ''}. ${pl.species.filter((d) => d.painted).length} of them are painted by hand; the rest are drawn from measurements.`;
-        if (cl.january) h += ` A bird counts as staying the winter when it is still on the square\u2019s list in January (${num(cl.january)} records).`;
-        h += '</dd>';
-        if (pl.parasites.length) h += `<dt>Lays in other birds\u2019 nests</dt><dd>${pl.parasites.map((d) => esc(d.name)).join(', ')}. ${pl.parasites.length > 1 ? 'They build' : 'It builds'} no nest, so ${pl.parasites.length > 1 ? 'they are' : 'it is'} in the game as the eggs that turn up in open nests near lawn and roofs.</dd>`;
-        if (pl.visitors.length) h += `<dt>Seen in June but not nesting on this continent</dt><dd>${pl.visitors.map((d) => esc(d.name)).join(', ')}.</dd>`;
-        h += `<dt>What a June list is</dt><dd>Every bird reported here in June since 2005, mostly by people keeping eBird checklists. It is nearly all breeding birds, with a few late migrants and summering strays, and it misses birds that are hard to find. A bird is left off below three in ten thousand records.</dd></dl>`
-          + srcLine([['CEC Ecological Regions of North America', 'https://www.epa.gov/eco-research/ecoregions-north-america'], ['GBIF occurrence records', 'https://www.gbif.org/'], ['eBird Observation Dataset', 'https://doi.org/10.15468/aomfnb']]);
+        const names = (a) => a.map((d) => esc(d.name)).join(', ');
+        h += `<h3>This place</h3><dl><dt>${esc(pl.label)}</dt><dd>${e.src === 'resolve'
+          ? `${esc(e.name)}, which the RESOLVE map of the world\u2019s ecoregions puts among the ${esc(e.l1name.toLowerCase())}.`
+          : `${esc(e.name)} (${e.code}), part of ${esc(e.l2name)}, in the ${esc(e.l1name)}.`} ${esc(pl.land.says)}${pl.land.own ? ' The words for the ground here are the game\u2019s own.' : ''}</dd>`;
+        const nc = cl.from && cl.src ? cl.src : cl;
+        h += `<dt>The birds that nest</dt><dd>${pl.species.length} species, from ${num(nc.n)} June records in the one-degree square whose south-west corner is ${sq}${cl.from ? `. They are borrowed, because this place\u2019s own square has too few June records: the list is from the square at ${esc(cl.from)}` : ''}. ${pl.species.filter((d) => d.painted).length} of them are painted by hand; the rest are drawn from measurements.`;
+        if (nc.january) h += ` A bird counts as staying the winter when it is still on the square\u2019s list in January (${num(nc.january)} records).`;
+        h += `<details><summary>All ${pl.species.length} by name</summary>${names(pl.species.slice().sort((a, b) => (a.name < b.name ? -1 : 1)))}.</details></dd>`;
+        if (pl.parasites.length) h += `<dt>Lays in other birds\u2019 nests</dt><dd>${names(pl.parasites)}. ${pl.parasites.length > 1 ? 'They build' : 'It builds'} no nest, so ${pl.parasites.length > 1 ? 'they are' : 'it is'} in the game as the eggs that turn up in open nests near lawn and roofs.</dd>`;
+        if (pl.winter.length) h += `<dt>Winter guests</dt><dd>${pl.winter.length} species on the January list and not the June one${cl.lentWinter ? ' (borrowed with the nesting birds)' : ''}. Some of them come each winter, to ground that suits them.<details><summary>All ${pl.winter.length} by name</summary>${names(pl.winter)}.</details></dd>`;
+        if (pl.passing.length) {
+          const strays = pl.passing.filter((d) => d.stray).length;
+          h += `<dt>Passing through, and strays</dt><dd>${pl.passing.length} species recorded in this part of the map in some month, and on neither list${cl.lentPassing ? ' (borrowed with the nesting birds)' : ''}: migrants going through, birds that seldom come${strays ? `, and ${strays} that the AOS checklist counts as accidental on the continent` : ''}. A few turn up at a spring or autumn dawn when the land has food to spare.<details><summary>All ${pl.passing.length} by name</summary>${names(pl.passing)}.</details></dd>`;
+        }
+        h += `<dt>What the lists are</dt><dd>Every bird reported here since 2005, mostly by people keeping eBird checklists. The June list is nearly all breeding birds, with a few late migrants and summering strays; a bird is left off it below three in ten thousand records. The January list is read the same way. Everything else recorded even once, in any month, is a visitor, counted over a block two degrees on a side. The lists miss birds that are hard to find, and thin where few people go.</dd></dl>`
+          + srcLine([e.src === 'resolve' ? ['RESOLVE Ecoregions 2017', 'https://ecoregions.appspot.com/'] : ['CEC Ecological Regions of North America', 'https://www.epa.gov/eco-research/ecoregions-north-america'], ['GBIF occurrence records', 'https://www.gbif.org/'], ['eBird Observation Dataset', 'https://doi.org/10.15468/aomfnb'], ['AOS Checklist of North and Middle American Birds', 'https://checklist.americanornithology.org/']], 'Made from')
+          + '<p class="i-src">Place names from <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (CC BY 4.0). Measurements from <a href="https://doi.org/10.1111/ele.13898" target="_blank" rel="noopener noreferrer">AVONET</a>, nest sites from <a href="https://doi.org/10.1038/s41597-023-02837-1" target="_blank" rel="noopener noreferrer">Chia et al. 2023</a> (CC BY 4.0), clutches from the <a href="https://doi.org/10.1890/15-0846R.1" target="_blank" rel="noopener noreferrer">Amniote database</a>.</p>';
       }
       h += '<h3>Ground</h3><dl>' + TERRAIN.filter((t, i) => !G.place || i > 6 || G.place.land.mix[i] > 0 || G.place.land.trees !== 'none').map((t) => `<dt>${t.name}</dt><dd>${t.note}</dd>`).join('') + '</dl>';
       h += '<h3>Works</h3><dl>' + TOOLS.map((t) => `<dt>${t.name}</dt><dd>${t.text}</dd>`).join('') + '</dl>';
@@ -682,7 +723,7 @@ export function createUI(G) {
         + '<dt>The young of the year</dt><dd>Fledged young stay near the nest. Migrants take theirs south in autumn; residents keep theirs until spring.</dd>'
         + '<dt>The gathering</dt><dd>From midsummer until the migrants leave, the year&rsquo;s young gather over the widest marsh each evening. The flock is as large as the number you fledged.</dd>'
         + '<dt>Leaving and coming back</dt><dd>Flocks overhead move up the land in spring and summer and down it in autumn and winter. Your own migrants leave by the south edge and return by it.</dd>'
-        + '<dt>Winter guests</dt><dd>Ducks raft on open water and geese graze meadow and lawn. They do not nest and earn no Song.</dd>'
+        + (G.place ? '<dt>Winter guests</dt><dd>Each winter some of this country&rsquo;s winter birds come to ground that suits them. They do not nest and earn no Song.</dd>' : '<dt>Winter guests</dt><dd>Ducks raft on open water and geese graze meadow and lawn. They do not nest and earn no Song.</dd>')
         + '<dt>Lights at night</dt><dd>Every nest shows as a light in its bird&rsquo;s colour until the dawn line reaches it.</dd>'
         + '<dt>The years in a minute</dt><dd>The land keeps a record of every dawn. Play it back from the top of this page, or after the last dawn.</dd></dl>';
       h += '<h3>What takes a nest</h3><dl>'
@@ -735,8 +776,10 @@ export function createUI(G) {
       case 'season':
         if (e.final) { showBanner('The fifth spring', 'Listen to who comes back', 5); break; }
         if (sim.t > 1) showBanner(SEASONS[e.season], `Year ${e.year + 1}`);
-        if (e.season === 3 && !tip('winter')) tip('guests');
+        if (e.season === 3 && !tip('winter') && !sim.guests) tip('guests');
         break;
+      case 'guests': if (!tip('guestsHere', e)) toast(`Winter guests: ${nameSome(e.defs, 3)}.`, 'info', -1, 6); break;
+      case 'passage': if (e.defs && !tip('passageHere', e)) toast(`Passing through: ${nameSome(e.defs, 3)}.`, 'info', -1, 6); break;
       case 'yearEnd': if (e.year < YEARS) yearCard(e); break;
       case 'over': setTimeout(finalCard, 2600); break;
     }

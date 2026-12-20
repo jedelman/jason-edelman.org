@@ -108,10 +108,37 @@ export const BIOMES = {
 // The land the game shipped with first: one imagined piece of the eastern seaboard near 40 degrees north.
 export const CLASSIC_LAND = { classic: true, biome: 8, name: 'Eastern Temperate Forests', names: W8, mild: 0, climax: 6, trees: 'any', town: 1, look: BIOMES[8].look };
 
+// Regions outside Canada, the United States and Mexico come from RESOLVE Ecoregions 2017, which sorts them into
+// fourteen world biomes. Each borrows the nearest of the fifteen recipes above; these are the words and shares that
+// differ. They are the game's own, not from the CEC report.
+const WORLD_BIOME = {
+  'Tropical & Subtropical Moist Broadleaf Forests': { says: 'Broadleaf forest of the wet tropics, green the year round.' },
+  'Tropical & Subtropical Dry Broadleaf Forests': { says: 'Broadleaf forest of the tropics with a long dry season, when many of the trees stand bare.' },
+  'Tropical & Subtropical Coniferous Forests': { says: 'Pine forest of the tropics and subtropics, with oak where it climbs into the mountains.',
+    names: ['Stream', 'Wet meadow', 'Rock', 'Grassy clearing', 'Scrub', 'Pine forest', 'Old pine forest'], mild: 0.7 },
+  'Tropical & Subtropical Grasslands, Savannas & Shrublands': { says: 'Open country of the tropics: grass and low shrubs, with few trees.',
+    names: ['Stream and pond', 'Marsh', 'Bare ground', 'Grassland', 'Shrubland', 'Low woods', 'Old woods'], mix: [0.04, 0.04, 0.12, 0.3, 0.34, 0.13, 0.03] },
+  'Flooded Grasslands & Savannas': { says: 'Grassland under water for much of the year, with swamp forest on the higher ground.',
+    names: ['Open water', 'Marsh', 'Bare ground', 'Wet grassland', 'Scrub', 'Swamp forest', 'Old swamp forest'], mix: [0.18, 0.4, 0.02, 0.15, 0.1, 0.12, 0.03] },
+  'Montane Grasslands & Shrublands': { says: 'Grass and shrubs above the forest, on high tropical mountains.',
+    names: ['Stream', 'Bog', 'Rock', 'Mountain grassland', 'Mountain shrubs', 'Mountain woods', 'Old mountain woods'], mix: [0.03, 0.05, 0.15, 0.35, 0.3, 0.1, 0.02], mild: 0.5 },
+  'Deserts & Xeric Shrublands': { says: 'Dry shrubland of thorn and cactus.',
+    names: ['Pond and lagoon', 'Marsh', 'Bare ground', 'Dry grassland', 'Thorn and cactus scrub', 'Dry woods', 'Old dry woods'], mild: 0.8 },
+  Mangroves: { says: 'Mangrove forest along a tropical shore, standing in salt water.',
+    names: ['Lagoon', 'Mangrove swamp', 'Mudflat', 'Salt meadow', 'Mangrove scrub', 'Mangrove forest', 'Old mangrove forest'], mix: [0.25, 0.25, 0.06, 0.06, 0.12, 0.2, 0.06] },
+};
+
 // The recipe for a place: its biome, with the cold deserts given their own words, and the side the big water lies on.
 export function landFor(eco, coast) {
   const b = BIOMES[eco.l1] || BIOMES[8];
   const land = { ...b, biome: eco.l1, names: b.names.slice(), look: { ...b.look }, coast: coast || null };
+  if (eco.src === 'resolve') {
+    const w = WORLD_BIOME[eco.l1name];
+    land.name = eco.l1name; land.own = true;
+    if (w) Object.assign(land, w, { names: (w.names || b.names).slice() });
+    if (eco.lat < 35) { land.look.snow = false; land.look.fall = false; land.mild = Math.max(land.mild, 0.7); } // no winter to speak of
+    return land;
+  }
   if (eco.l1 === 10 && eco.code.startsWith('10.1')) { land.names[4] = 'Sagebrush'; land.look.snow = true; land.mild = 0.1; }
   if (eco.l1 === 9 && eco.lat < 30) { land.look.snow = false; land.mild = 0.4; }
   if (eco.l1 === 8 && eco.lat < 32) { land.look.snow = false; land.mild = 0.35; }

@@ -10,6 +10,7 @@ import { WORLD } from '../js/geo/world.js';
 import { BIRDS, FAMILIES } from '../js/geo/birds.js';
 import { BANDS } from '../js/geo/bands.js';
 import { ecoAt, placeAt, enter, findPlaces, placeLabel, parseLatLon, makeDef, MIN_BIRDS } from '../js/atlas.js';
+import { DAY } from '../js/data.js';
 
 const T = D.T;
 let failed = 0;
@@ -18,17 +19,18 @@ const here = new URL('..', import.meta.url);
 const read = (f) => readFileSync(new URL(f, here), 'utf8');
 
 // ---------------------------------------------------------------- the map
-const grid = new Uint8Array(WORLD.cols * WORLD.rows);
+const grid = new Uint16Array(WORLD.cols * WORLD.rows);
 {
   let k = 0;
   for (const run of WORLD.rle.split(' ')) { const v = parseInt(run.slice(0, 2), 36), n = parseInt(run.slice(2), 36); grid.fill(v, k, k + n); k += n; }
-  ok('the map unpacks to its full grid', k === grid.length && WORLD.cols === 480 && WORLD.rows === 280, `${k} cells`);
+  ok('the map unpacks to its full grid', k === grid.length && WORLD.cols === 720 && WORLD.rows === 316 && WORLD.latB === 84 && WORLD.lonA === -190, `${k} cells`);
 }
 const cellsOf = new Map(); // Level III index -> its quarter-degree cells
 for (let i = 0; i < grid.length; i++) if (grid[i]) { if (!cellsOf.has(grid[i])) cellsOf.set(grid[i], []); cellsOf.get(grid[i]).push(i); }
 const centre = (i) => [WORLD.latB - (Math.floor(i / WORLD.cols) + 0.5) * WORLD.step, WORLD.lonA + ((i % WORLD.cols) + 0.5) * WORLD.step];
 ok('all 15 Level I regions are named and have a land recipe', Object.keys(WORLD.l1).length === 15 && Object.keys(WORLD.l1).every((k) => BIOMES[k] && BIOMES[k].name === WORLD.l1[k]));
-ok('every Level III region on the list has ground on the map', WORLD.l3.every((_, k) => cellsOf.has(k + 1)), `${cellsOf.size} of ${WORLD.l3.length} regions`);
+ok('every region on the list has ground on the map', WORLD.l3.every((_, k) => cellsOf.has(k + 1)), `${cellsOf.size} of ${WORLD.l3.length} regions: ${WORLD.l3.filter((r) => r.length === 2).length} CEC Level III, ${WORLD.l3.filter((r) => r.length > 2).length} RESOLVE`);
+ok('every RESOLVE region carries one of the fifteen recipes and its biome\u2019s name', WORLD.l3.filter((r) => r.length > 2).every((r) => BIOMES[r[2]] && typeof r[3] === 'string' && r[3].length > 3 && r[3] !== 'N/A'));
 ok('every land recipe is whole', Object.values(BIOMES).every((b) => b.names.length === 7 && b.mix.length === 7 && Math.abs(b.mix.reduce((a, x) => a + x, 0) - 1) < 0.011 && b.says && b.look && ['none', 'wet', 'any'].includes(b.trees)
   && b.mix.every((x, i) => (x > 0) === !!b.names[i])));
 
@@ -40,28 +42,113 @@ const KNOWN = [
 ];
 ok('fifteen known towns fall in the fifteen regions they are known for', KNOWN.every(([k, , la, lo]) => { const e = ecoAt(la, lo); return e && e.l1 === k; }),
   KNOWN.map(([k, n, la, lo]) => `${n} ${(ecoAt(la, lo) || {}).code}`).join(', '));
-ok('open ocean and other continents are off the map', [[30, -40], [51.5, -0.12], [21.3, -157.86], [-33.9, 151.2], [0, 0]].every(([la, lo]) => ecoAt(la, lo) === null));
+// the lands the CEC map does not reach, from RESOLVE: [name, lat, lon, part of the region's name, recipe]
+const BEYOND = [
+  ['Guatemala City', 14.63, -90.51, 'pine-oak', 13], ['San Jose, Costa Rica', 9.93, -84.08, 'moist forests', 15], ['Panama City', 8.98, -79.52, 'moist forests', 15],
+  ['Belize City', 17.5, -88.2, 'mangroves', 15], ['Havana', 23.11, -82.37, 'Cuban', 10], ['Kingston', 18.0, -76.8, 'Jamaican', 14], ['Santo Domingo', 18.47, -69.9, 'Hispaniolan', 15],
+  ['San Juan', 18.47, -66.11, 'Puerto Rican', 15], ['Nassau', 25.05, -77.35, 'Bahamian', 13], ['Bridgetown', 13.1, -59.62, 'Caribbean shrublands', 10],
+  ['Hamilton, Bermuda', 32.29, -64.78, 'Bermuda', 13], ['Honolulu', 21.31, -157.86, 'Hawai', 14], ['Hilo', 19.72, -155.09, 'Hawai', 15], ['Midway', 28.2, -177.37, 'Hawai', 14],
+  ['Nuuk', 64.18, -51.72, 'Kalaallit Nunaat', 2], ['Summit, Greenland', 72.58, -38.46, 'Greenland ice', 1],
+  // Pacific islands with birds found nowhere else
+  ['Socorro', 18.78, -110.97, 'Revillagigedo', 14], ['Clarion', 18.36, -114.72, 'Revillagigedo', 14], ['Clipperton', 10.3, -109.22, 'Clipperton', 14], ['Cocos Island', 5.53, -87.06, 'Cocos Island', 15],
+];
+ok('twenty places beyond the CEC map fall in RESOLVE regions with the right recipe', BEYOND.every(([, la, lo, part, k]) => { const e = ecoAt(la, lo); return e && e.src === 'resolve' && e.name.includes(part) && e.l1 === k; }),
+  BEYOND.map(([n, la, lo]) => `${n}: ${(ecoAt(la, lo) || {}).name}`).join(', '));
+ok('islands smaller than a map cell are still land', [[57.18, -170.27, '2.2.6'], [56.6, -169.55, '2.2.6'], [43.93, -59.9, '5.3.1']].every(([la, lo, code]) => { const e = ecoAt(la, lo); return e && !e.offshore && e.code === code; }),
+  'St. Paul and St. George in the Pribilofs, Sable Island');
+ok('the Aleutians run on past the date line', (() => { const a = ecoAt(52.9, 172.9), b = ecoAt(52.9, -187.1), c = ecoAt(51.88, -176.65); return a && b && c && a.code === '2.2.6' && b.code === '2.2.6' && c.code === '2.2.6'; })());
+ok('open ocean, other continents and the lands beside the map are off it',
+  [[30, -40], [51.5, -0.12], [-33.9, 151.2], [0, 0], [10.4, -75.5], [10.65, -61.5], [11.25, -60.7], [12.1, -68.93], [10.5, -66.9], [4.7, -74.07], [6.5, -77.4], [5.69, -76.66], [3.98, -81.6], [64.13, -21.9], [64.73, 177.5], [35.68, 139.69]]
+    .every(([la, lo]) => ecoAt(la, lo) === null), 'Cartagena, Port of Spain, Tobago, Willemstad, Caracas, Bogota, Colombia\u2019s Pacific coast, Quibdo, Malpelo, Reykjavik, Anadyr, Tokyo');
 ok('a point just offshore finds the nearest land', (() => { const e = ecoAt(36.95, -75.9); return e && e.l1 === 8 && e.offshore > 0; })());
 
 // ---------------------------------------------------------------- the lists
 const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const unpack = (s) => { const out = []; let prev = -1, v = 0, sh = 0; for (const ch of s) { const d = A64.indexOf(ch); if (d < 0) return null; v |= (d & 31) << sh; sh += 5; if (!(d & 32)) { prev += (v >> 3) + 1; out.push(prev); v = 0; sh = 0; } } return sh === 0 ? out : null; };
+// [index, how common, stays the winter, part: 0 nests, 1 winters, 2 visits]
+const unpack = (s) => { const out = []; let prev = -1, v = 0, sh = 0; for (const ch of s) { const d = A64.indexOf(ch); if (d < 0) return null; v |= (d & 31) << sh; sh += 5; if (!(d & 32)) { prev += (v >>> 5) + 1; out.push([prev, v & 3, (v >> 2) & 1, (v >> 3) & 3]); v = 0; sh = 0; } } return sh === 0 ? out : null; };
+const ALL = {};
 {
-  let squares = 0, bad = 0, thin = 0, borrowed = 0; const used = new Set();
-  for (const b of BANDS) {
-    const cells = (await import(`../js/geo/cells${b}.js`)).default;
-    for (const key in cells) {
-      const [n, packed, , from] = cells[key];
-      const list = unpack(packed); squares++;
-      if (!list || !(n > 0) || list.some((i) => !BIRDS[i])) { bad++; continue; }
-      if (list.length < MIN_BIRDS) thin++;
-      if (from) borrowed++;
-      for (const i of list) used.add(i);
-    }
+  for (const b of BANDS) Object.assign(ALL, (await import(`../js/geo/cells${b}.js`)).default);
+  let squares = 0, bad = 0, thin = 0, borrowed = 0, lost = 0, islands = 0; const used = new Set(), parts = [new Set(), new Set(), new Set()];
+  const nesters = (c) => unpack(c[1]).filter((e) => e[3] === 0).length;
+  for (const key in ALL) {
+    const [n, packed, , from] = ALL[key];
+    const list = unpack(packed); squares++;
+    if (!list || !(n >= 0) || list.some((e) => !BIRDS[e[0]] || e[3] > 2)) { bad++; continue; }
+    if (from) { borrowed++; if (!ALL[from] || ALL[from][3] || nesters(ALL[from]) < MIN_BIRDS) lost++; } else if (nesters(ALL[key]) < MIN_BIRDS) { if (nesters(ALL[key]) >= 4) islands++; else thin++; }
+    for (const e of list) { used.add(e[0]); parts[e[3]].add(e[0]); }
   }
-  ok('every square of land has a list that unpacks to known birds', squares > 3000 && bad === 0, `${squares} squares, ${borrowed} borrowed from a neighbour`);
-  ok(`no square has fewer than ${MIN_BIRDS} birds`, thin === 0, `${thin} thin`);
-  ok('every bird in the tables is on at least one square\u2019s list', used.size === BIRDS.length, `${used.size} of ${BIRDS.length}`);
+  ok('every square of land has lists that unpack to known birds', squares > 4500 && bad === 0, `${squares} squares`);
+  ok(`every square has ${MIN_BIRDS} nesting birds of its own, or borrows from a square that does, or is a lone island with its own few`, thin === 0 && lost === 0 && islands < 40, `${borrowed} borrow, ${islands} lone islands keep a short list, ${thin} thin, ${lost} with a bad lender`);
+  ok('every bird in the tables is on at least one square\u2019s list', used.size === BIRDS.length, `${used.size} of ${BIRDS.length}: ${parts[0].size} nest somewhere, ${parts[1].size} winter somewhere, ${parts[2].size} visit somewhere`);
+  ok('all three kinds of list are there', parts[0].size > 1200 && parts[1].size > 300 && parts[2].size > 1000);
+}
+
+// ---------------------------------------------------------------- the checklist
+{
+  // data/aos-coverage.json is every living species on the AOS checklist, each marked in or with a reason it is not
+  const cov = JSON.parse(read('data/aos-coverage.json'));
+  const names = new Set(BIRDS.map((r) => r[0])), sci = new Set(BIRDS.map((r) => r[1]));
+  const parts = new Set(BIRDS.flatMap((r) => r[0].split(' / ').concat(r[21] || [])));
+  let inn = 0, inside = 0, out = 0, wrong = [];
+  const why = {};
+  for (const [name, s, , status] of cov.species) {
+    if (status === 'in') { inn++; if (!names.has(name) && !sci.has(s)) wrong.push(name); }
+    else if (status.startsWith('in, inside')) { inside++; if (!parts.has(name)) wrong.push(name); }
+    else { out++; why[status] = (why[status] || 0) + 1; if (status.length < 12) wrong.push(name); }
+  }
+  ok('the checklist file covers every living species, and what it says is in the game is', cov.species.length === cov.living && cov.living > 2100 && wrong.length === 0, wrong.slice(0, 5).join(', ') || `${cov.living} living species`);
+  const REASONS = ['no record in any square with land on the map', 'not placed: ', 'GBIF has no species of this name', 'no row in the trait table'];
+  ok('at least 99 in 100 checklist species are in the game, and every absent one has one of the known reasons', (inn + inside) / cov.living >= 0.99 && Object.keys(why).every((w) => REASONS.some((r) => w.startsWith(r))),
+    `${inn} under their own name, ${inside} sharing an entry, ${out} absent of ${cov.living}`);
+  console.log('      absent, by reason: ' + Object.entries(why).map(([k, v]) => `${v} ${k}`).join('; '));
+}
+
+// ---------------------------------------------------------------- known birds at known places
+// The coverage file says a species is "in" when it is on some square's list. That passed while Cooper's Hawk was missing
+// from nearly every square (see data/README.md), so this asks the other way round: is a bird I know to be at a place on
+// that place's list? The table was written from general knowledge before the lists it tests were built, and is not a
+// source. 'nests' means on the place's nesting list; 'any' means on any of its three lists.
+{
+  const EXPECT = [
+    ['Norfolk, Virginia', 36.85, -76.29, 'nests', ["Cooper's Hawk", 'Osprey', 'Carolina Wren', 'Clapper Rail', 'Least Tern', 'Brown-headed Nuthatch']],
+    ['Norfolk, Virginia', 36.85, -76.29, 'any', ['American Barn Owl']],
+    ['Seattle', 47.61, -122.33, 'nests', ["Cooper's Hawk", "Anna's Hummingbird", "Steller's Jay", "Bewick's Wren"]],
+    ['Seattle', 47.61, -122.33, 'any', ['Marsh-Wren']],
+    ['Monterey, California', 36.6, -121.89, 'nests', ['Snowy Plover']],
+    ['Galveston, Texas', 29.3, -94.8, 'nests', ["Wilson's Plover", 'Western Cattle-Egret']],
+    ['West Palm Beach, Florida', 26.71, -80.05, 'nests', ['Least Bittern']],
+    ['Briggsdale, Colorado', 40.63, -104.33, 'any', ['Mountain Plover']],
+    ['Anchorage', 61.22, -149.9, 'nests', ['Black-billed Magpie', 'Bald Eagle', 'Short-billed Gull']],
+    ['Anchorage', 61.22, -149.9, 'any', ['American Goshawk']],
+    ['Nuuk', 64.18, -51.72, 'nests', ['Snow Bunting', 'Northern Wheatear']],
+    ['Mexico City', 19.43, -99.13, 'nests', ['Inca Dove', 'Canyon Towhee']],
+    ['Belmopan', 17.25, -88.77, 'nests', ['Red-throated Ant-Tanager']],
+    ['Liberia, Costa Rica', 10.63, -85.44, 'nests', ['Double-striped Thick-knee']],
+    ['San Jose, Costa Rica', 9.93, -84.08, 'nests', ['Clay-colored Thrush', 'Rufous-collared Sparrow', "Hoffmann's Woodpecker"]],
+    ['Cerro de la Muerte', 9.56, -83.75, 'any', ['Timberline Wren']],
+    ['Puntarenas', 9.98, -84.83, 'any', ['Mangrove Hummingbird']],
+    ['Panama City', 8.98, -79.52, 'nests', ['Yellow-headed Caracara', 'Clay-colored Thrush', 'Crimson-backed Tanager', 'Magnificent Frigatebird']],
+    ['Gamboa, Panama', 9.12, -79.7, 'nests', ['Northern Plain-Xenops']],
+    ['Havana', 23.11, -82.37, 'nests', ['Cuban Emerald', 'Red-legged Thrush', 'Cuban Blackbird']],
+    ['Playa Larga, Cuba', 22.28, -81.2, 'any', ["Gundlach's Hawk"]],
+    ['San Juan, Puerto Rico', 18.47, -66.11, 'nests', ['Puerto Rican Woodpecker', 'Bananaquit', 'Gray Kingbird']],
+    ['Castries, St. Lucia', 14.01, -60.99, 'any', ['St. Lucia Wren']],
+    ['Kingstown, St. Vincent', 13.16, -61.23, 'any', ['St. Vincent Wren']],
+    ["St. George's, Grenada", 12.05, -61.75, 'nests', ['Grenada Wren']],
+    ['Honolulu', 21.31, -157.86, 'nests', ['White Tern', 'Red-crested Cardinal']],
+    ['Honolulu', 21.31, -157.86, 'any', ['Pacific Golden-Plover']],
+    ['Cocos Island', 5.53, -87.06, 'any', ['Cocos Booby']],
+    ['Puerto Vallarta', 20.65, -105.23, 'any', ['Cocos Booby']],
+  ];
+  const missing = []; let asked = 0;
+  for (const [where, la, lo, part, birds] of EXPECT) {
+    const p = await placeAt(la, lo, where);
+    const nests = p.species.map((d) => d.name), all = nests.concat(p.winter.map((d) => d.name), p.passing.map((d) => d.name));
+    const plain = (x) => x.toLowerCase().replace(/-/g, ' ');          // the painted thirty keep their older, lower-case names
+    for (const b of birds) { asked++; if (!(part === 'nests' ? nests : all).some((n) => n.split(' / ').some((x) => plain(x) === plain(b) || plain(x).endsWith(' ' + plain(b))))) missing.push(`${b} at ${where} (${part})`); }
+  }
+  ok('birds known to be at a place are on that place\u2019s list', missing.length === 0, missing.length ? `${missing.length} of ${asked} missing: ${missing.join('; ')}` : `${asked} birds at ${new Set(EXPECT.map((e) => e[0])).size} places`);
 }
 
 // ---------------------------------------------------------------- every bird can be made
@@ -107,6 +194,41 @@ for (const [k, name, la, lo] of KNOWN) {
   }
   ok('a point in every Level III region gives a land with its own birds', short.length === 0, short.length ? short.join(', ') : `${n} regions`);
 }
+// the lands beyond the CEC map make a game too, with no snow in the tropics
+for (const [name, la, lo, , k] of BEYOND) {
+  const place = await placeAt(la, lo, name);
+  const opts = enter(place);
+  const sim = createSim({ seed: 7, ...opts });
+  const can = D.NATIVES.filter((d) => sim.validSites(d).length).length;
+  const { sim: s2 } = play('steward', 3, false, opts);
+  const f = s2.final, tropic = la < 35;
+  ok(`${name} makes a land and a game`, place.playable && place.land.names.length === 7 && place.land.says && (!tropic || (!place.land.look.snow && place.land.mild >= 0.7)) && can >= 0.5 * D.NATIVES.length && f && Number.isFinite(f.total) && f.total > 200,
+    `${place.eco.name}: ${place.species.length} nest, ${place.winter.length} winter, ${place.passing.length} pass; ${can} can nest at the start, steward ${f && f.total}`);
+}
+
+// ---------------------------------------------------------------- winter guests and birds of passage
+{
+  const place = await placeAt(36.85, -76.29, 'Norfolk');
+  const guests = [...place.winter, ...place.passing];
+  const whole = (d) => d.guest && d.haunts && d.haunts.length && d.art && d.voice && d.voice.length && d.c1 && d.c2 && d.c3 && d.size >= 1 && d.size <= 5 && d.name && d.sci && d.cls >= 0 && d.cls <= 3;
+  const ids = new Set([...place.species, ...place.invaders, ...place.parasites, ...guests].map((d) => d.id));
+  ok('a place has winter guests and birds of passage, each one drawable and voiced', place.winter.length > 20 && place.passing.length > 20 && guests.every(whole) && ids.size === place.species.length + place.invaders.length + place.parasites.length + guests.length,
+    `Norfolk: ${place.species.length} nest, ${place.winter.length} winter, ${place.passing.length} pass`);
+  ok('no bird is on two of a place\u2019s lists', new Set([...place.species, ...guests].map((d) => d.sci)).size === place.species.length + guests.length);
+  const opts = enter(place), sim = createSim({ seed: 11, ...opts });
+  let came = null, passed = 0;
+  while (sim.t < DAY * 12 * 2 && !sim.over) { sim.step(0.5); for (const e of sim.events.splice(0)) { if (e.type === 'guests' && !came) came = e; if (e.type === 'passage' && e.defs) passed += e.defs.length; } }
+  ok('winter brings some of the place\u2019s own winter birds, and the guide keeps them', came && came.defs.length >= 4 && came.defs.every((d) => place.winter.includes(d)) && sim.guestSeen.size >= came.defs.length, came ? came.defs.slice(0, 5).map((d) => d.name).join(', ') : 'none came');
+  // at the moment they arrive, each flock is on ground that suits it
+  const sim2 = createSim({ seed: 12, ...opts }); let ok2 = false;
+  while (sim2.t < DAY * 12 && !ok2) { sim2.step(0.5); for (const e of sim2.events.splice(0)) if (e.type === 'guests') ok2 = sim2.wintering.length === e.defs.length && sim2.wintering.every((w) => w.tiles.length && w.tiles.every((i) => w.def.haunts.includes(sim2.terr[i]))); }
+  ok('each winter flock lands on ground that suits it', ok2);
+  const { sim: s3 } = play('steward', 3, false, opts);
+  ok('a played game sees birds of passage by name', [...s3.guestSeen.keys()].some((id) => place.passing.some((d) => d.id === id)), `${s3.guestSeen.size} guests seen in four years`);
+  enter(null);
+  const classic = createSim({ seed: 4 });
+  ok('the classic land has no guest lists and plays as before', classic.guests === null && classic.wintering.length === 0);
+}
 enter(null);
 ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.TERRAIN[T.MEADOW].name === 'Meadow');
 
@@ -116,6 +238,12 @@ ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.
   ok('a typed name finds the town', nf.length > 0 && placeLabel(nf[0]) === 'Norfolk, VA', nf.slice(0, 3).map(placeLabel).join(' | '));
   const me = await findPlaces('merida');
   ok('a name typed without its accent still finds it', me.length > 0 && /M\u00e9rida/.test(me[0].name));
+  const far = [];
+  for (const q of ['havana', 'honolulu', 'nuuk', 'san jose, costa rica', 'kingston, jamaica', 'panama', 'bridgetown', 'hamilton, bermuda']) { const r = await findPlaces(q); far.push(r.length && ecoAt(r[0].lat, r[0].lon) ? placeLabel(r[0]) : `${q}: NOT FOUND`); }
+  ok('towns across the widened map are found and are on it', far.every((t) => !t.includes('NOT FOUND')), far.join(' | '));
+  const off = [];
+  for (const q of ['reykjavik', 'port of spain', 'caracas', 'willemstad']) off.push((await findPlaces(q)).filter((p) => p.key === q).length);
+  ok('towns beside the map are not offered', off.every((n) => n === 0));
   ok('a latitude and longitude can be typed', (() => { const p = parseLatLon('36.85, -76.29'); return p && Math.abs(p.lat - 36.85) < 1e-9 && Math.abs(p.lon + 76.29) < 1e-9; })() && parseLatLon('norfolk') === null);
   ok('nonsense finds nothing', (await findPlaces('zzqxv')).length === 0);
 }

@@ -68,6 +68,43 @@ export function createSim(opts = {}) {
   };
   const { terr, age, food, cavS, cavL, boxS, boxL, plat, ease, burnT, pollY, work, fire, stake, stake0, cool, lawnAge, sanct, wetAdj, pairsAt } = sim;
   for (const s of SPECIES) sim.stats.bySp[s.id] = { seen: 0, pairs: 0, fledged: 0, ever: 0 };
+  // A real place brings the birds that do not nest there: winter guests and birds of passage (js/atlas.js).
+  // They come to ground that suits them, earn no Song of their own and take no food. Which ones turn up is drawn
+  // from its own stream of numbers, so the land plays the same with or without them.
+  sim.guests = opts.guests || null; sim.wintering = []; sim.guestSeen = new Map();
+  const GR = rng(seed * 40503 + 7);
+  // How much likelier the commoner bird is to be the one that comes. The lowest class holds the strays, and at a place
+  // with a long list there are more of them than of everything else together, so each one counts for very little.
+  const GW = [0.2, 4, 12, 30];
+  function drawGuestsFrom(list, n, fits) {
+    const pool = list.filter(fits), out = [];
+    let tot = 0; for (const d of pool) tot += GW[d.cls];
+    while (out.length < n && pool.length) {
+      let r = GR() * tot, k = 0;
+      for (; k < pool.length - 1; k++) { r -= GW[pool[k].cls]; if (r <= 0) break; }
+      tot -= GW[pool[k].cls]; out.push(pool.splice(k, 1)[0]);
+    }
+    return out;
+  }
+  const sawGuest = (d) => { if (!sim.guestSeen.has(d.id)) sim.guestSeen.set(d.id, year()); };
+  function winterGuests() {
+    sim.wintering = [];
+    const g = sim.guests;
+    if (!g || !g.winter.length || sim.finalPhase) return;
+    const ground = new Map(); // kind of ground -> hexes of it
+    for (let i = 0; i < N; i++) { const t = terr[i]; if (t === T.PAVE) continue; if (!ground.has(t)) ground.set(t, []); ground.get(t).push(i); }
+    const fits = (d) => d.haunts.some((t) => ground.has(t));
+    const who = drawGuestsFrom(g.winter, Math.min(14, 4 + Math.ceil(g.winter.length / 4)), fits);
+    for (const def of who) {
+      const tiles = [];
+      const where = ground.get(def.haunts.find((t) => ground.has(t)));
+      const flocks = 1 + (def.cls >= 2 ? 1 : 0) + (def.cls >= 3 ? 1 : 0);
+      for (let k = 0; k < flocks; k++) tiles.push(where[(GR() * where.length) | 0]);
+      sim.wintering.push({ def, tiles, n: def.size >= 4 ? 3 + ((GR() * 4) | 0) : 5 + ((GR() * 7) | 0) });
+      sawGuest(def);
+    }
+    if (who.length) ev('guests', { defs: who, of: g.winter.length });
+  }
 
   const ev = (type, o) => { sim.events.push(Object.assign({ type, t: sim.t }, o)); };
   const note = (text, kind = 'info', tile = -1) => {
@@ -737,7 +774,13 @@ export function createSim(opts = {}) {
       let surplus = 0;
       for (let i = 0; i < N; i++) { const t = terr[i]; if (t === T.SCRUB || isWood(t) || t === T.MARSH) surplus += food[i * NF + INSECT] + food[i * NF + FRUIT]; }
       passage = Math.min(9, Math.floor(surplus / 420));
-      if (passage > 0) { sim.song += passage; ev('passage', { v: passage }); }
+      if (passage > 0) {
+        sim.song += passage;
+        // on a real place the migrants are that place's own birds of passage, the commoner the likelier
+        const defs = sim.guests && sim.guests.passing.length ? drawGuestsFrom(sim.guests.passing, 1 + Math.floor(passage / 3), () => true) : null;
+        if (defs) defs.forEach(sawGuest);
+        ev('passage', { v: passage, defs });
+      }
     }
     sim.stats.maxChorus = Math.max(sim.stats.maxChorus, ch.total);
     sim.stats.maxVoices = Math.max(sim.stats.maxVoices, ch.species);
@@ -1281,6 +1324,7 @@ export function createSim(opts = {}) {
     if (se !== lastSeason) {
       lastSeason = se;
       ev('season', { season: se, year: yr });
+      if (se === 3) winterGuests(); else if (se === 0) sim.wintering = [];
       seasonPowers(se);
       scheduleWeather(se);
       if (!(yr === 0 && se === 0)) { buildOut(); placeStakes(STAKES_PER_SEASON[yr] + (se === 3 ? 1 : 0)); }

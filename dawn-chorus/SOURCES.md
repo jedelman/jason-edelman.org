@@ -164,74 +164,135 @@ loss, the dawn line and the songs.
 
 ## The places
 
-Added 2026-12-19. A player can name a place, or let the browser give a position, and the land becomes
-that country with the birds recorded there. Everything below was downloaded and read that day;
-`data/README.md` has the download addresses and the build steps.
+Added 2026-12-19 and widened the same day. A player can name a place, or let the browser give a position,
+and the land becomes that country with the birds recorded there. Everything below was downloaded and read
+that day; `data/README.md` has the download addresses and the build steps.
 
 | Dataset | What the game takes from it | Licence |
 |---|---|---|
-| Ecological Regions of North America, Level III (Commission for Environmental Cooperation). The shapefile is the U.S. EPA's, dated 2010-05-01 in its metadata | Which of 15 Level I and 181 Level III regions a point is in | The file's metadata gives its use and access constraints as "None" |
+| Ecological Regions of North America, Level III (Commission for Environmental Cooperation). The shapefile is the U.S. EPA's, dated 2010-05-01 in its metadata | Which of 15 Level I and 181 Level III regions a point in Canada, the United States or Mexico is in | The file's metadata gives its use and access constraints as "None" |
 | [Ecological Regions of North America: Toward a Common Perspective](http://www.cec.org/files/documents/publications/1701-ecological-regions-north-america-toward-common-perspective-en.pdf), CEC 1997 | The one-line description of each Level I region, and the names for its kinds of ground, written from the report's "Biological setting" paragraphs | Report, read and paraphrased |
-| [GBIF](https://www.gbif.org/) occurrence records, class Aves, human observations, 2005 to 2026, CC BY 4.0 and CC0 records only. Most are from the [eBird Observation Dataset](https://doi.org/10.15468/aomfnb), Cornell Lab of Ornithology | Counts per species per one-degree square, for June and for January. No records are shipped, only which species and how common | CC BY 4.0 and CC0 |
-| [AOS Checklist of North and Middle American Birds](https://checklist.americanornithology.org/) | English names; which species are introduced, non-breeding or accidental | Not stated in the file |
+| RESOLVE Ecoregions 2017: Dinerstein, Olson, Joshi, Vynne and 45 others 2017, "An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm", *BioScience* 67(6): 534-545, [doi 10.1093/biosci/bix014](https://doi.org/10.1093/biosci/bix014). Shapefile from [ecoregions.appspot.com](https://ecoregions.appspot.com/) | The region and biome of a point in Greenland, Central America, the Caribbean, Bermuda, Hawaii, and on Socorro, Clarion, Clipperton and Cocos Island (51 regions), and the far Aleutians' outline | CC BY 4.0 (the file's own licence field, on every record used) |
+| [GBIF](https://www.gbif.org/) occurrence records, class Aves, human observations, 2005 to 2026, CC BY 4.0 and CC0 records only. Most are from the [eBird Observation Dataset](https://doi.org/10.15468/aomfnb), Cornell Lab of Ornithology | Counts per species per one-degree square for June and for January, and per two-degree block for the whole year. No records are shipped, only which species and how common | CC BY 4.0 and CC0 |
+| [AOS Checklist of North and Middle American Birds](https://checklist.americanornithology.org/) | English names; which species are introduced, non-breeding, accidental or extinct; and the list the game's coverage is measured against | Not stated in the file, which is why the file is not in this repository |
 | AVONET: Tobias et al. 2022, *Ecology Letters*, [doi 10.1111/ele.13898](https://doi.org/10.1111/ele.13898) | Body mass; bill, leg, wing and tail lengths; habitat, diet and lifestyle categories | The figshare record names no licence. Not confirmed |
 | Nest traits: Chia et al. 2023, *Scientific Data*, [doi 10.1038/s41597-023-02837-1](https://doi.org/10.1038/s41597-023-02837-1) | Nest site and structure | CC BY 4.0 |
 | Amniote life-history database: Myhrvold et al. 2015, *Ecology*, [doi 10.1890/15-0846R.1](https://doi.org/10.1890/15-0846R.1) | Clutch size and broods per year | CC0 |
-| Song frequencies: Friis, Sabino, Santos and Cardoso, data for "Ecological adaptation and birdsong: how body and bill sizes affect passerine sound frequencies", [doi 10.5061/dryad.n2z34tmzr](https://doi.org/10.5061/dryad.n2z34tmzr) | Peak song frequency and duration for 156 of the species | CC0 |
-| [GeoNames](https://www.geonames.org/), `cities1000` | Names and positions of 29,151 towns | CC BY 4.0 |
+| Song frequencies: Friis, Sabino, Santos and Cardoso, data for "Ecological adaptation and birdsong: how body and bill sizes affect passerine sound frequencies", [doi 10.5061/dryad.n2z34tmzr](https://doi.org/10.5061/dryad.n2z34tmzr) | Peak song frequency and duration for 257 of the species | CC0 |
+| [GeoNames](https://www.geonames.org/), `cities1000`, `admin1CodesASCII` and `countryInfo` | Names and positions of 32,537 towns, and the names of their states and countries | CC BY 4.0 |
 
-These queries to GBIF were facet counts, not a download, so there is no single GBIF download DOI to cite.
+The queries to GBIF were facet counts, not a download, so there is no single GBIF download DOI to cite.
 
 ### What is measured, what is inferred, what is the game's own
 
-- **Measured, from the tables:** which region a point is in; which species are on a square's June list
-  and roughly how common each is; body mass and the lengths the picture is drawn from; habitat and diet
-  category; nest site and structure; clutch size for 1,087 species; song pitch for 156.
-- **Inferred, and marked as such in the guide:** clutch size from the family's median for 117 species
-  and broods for 519; song pitch scaled from body mass for the rest, using the fit over 1,014 passerines
-  in the song table (pitch falls as mass rises, which is also what [Mikula et al. 2020](https://consensus.app/papers/details/w:0b9d43f6-0ae2-4c8a-8940-94ae2247e33e/?utm_source=claude_desktop)
-  report across 5,085 passerines, read as an abstract through Consensus); whether a bird stays the winter, from its share of the square's January records against
-  its share in June.
+- **Measured, from the tables:** which region a point is in; which species are on a square's June and
+  January lists and in its block's whole-year list, and roughly how common each is; body mass and the
+  lengths the picture is drawn from; habitat and diet category; nest site and structure for 2,045
+  species; clutch size for 1,818; song pitch for 257.
+- **Inferred, and marked as such in the guide:** clutch size from the family's median for 361
+  species; song pitch scaled from body mass for the rest, using the fit over 1,014 passerines in the
+  song table (pitch falls as mass rises, which is also what [Mikula et al. 2020](https://consensus.app/papers/details/w:0b9d43f6-0ae2-4c8a-8940-94ae2247e33e/?utm_source=claude_desktop)
+  report across 5,085 passerines, read as an abstract through Consensus); whether a bird stays the
+  winter, from its share of the square's January records against its share in June; the measurements
+  of 21 species the checklist has split since the trait table was made, which are those of the
+  species they were split from.
 - **The game's own:** which hexes a generated bird may nest on (a rule that reads the nest table and the
   habitat category); what it costs and scores; the colours of a generated portrait (by family or genus,
   from general knowledge, so a sketch); the pattern of notes in a generated song; one calendar of four
   seasons everywhere; a town, lawns and cats in every place; the far north's chorus being worth more
-  Song (a tuning so that a land of shorebirds and ducks still fills); and the species score, which
-  counts 6 for each of the first thirty species and 2 for each one after.
+  Song (a tuning so that a land of shorebirds and ducks still fills); the species score, which counts 6
+  for each of the first thirty species and 2 for each one after; which ground a winter guest or a bird
+  of passage is drawn over; and which of the fifteen land recipes a RESOLVE biome is given.
 - **Non-passerine song pitch** is scaled from the passerine fit by a factor of the game's own. There is
   no measurement behind it.
 
-### What a June list is and is not
+### What the three lists are and are not
 
-It is every bird species with at least 2 records and at least 0.03% of the records in that one-degree
-square in June, 2005 to 2026, where the square has at least 30 records. It is a list of birds people
-reported, so it leans toward places people go and birds that are easy to see. It includes some birds
-that are still on passage in early June or that summer without nesting; the 23 species the AOS marks as
-non-breeding are shown as visitors and cannot be called down. It misses most night birds and birds of
-the open sea. A one-degree square is large (about 110 km north to south), so a mountain town gets the
-valley's birds too. 1,288 of the 3,570 squares have too few records for a list of their own and borrow
-the nearest one within 6 degrees, in the same Level I region where there is one; the guide says when a
-list is borrowed.
+- **Nests here** is every species with at least 2 records and at least 0.03% of the records in that
+  one-degree square in June, 2005 to 2026, where the square has at least 30 June records.
+- **Winters here** is the same test on January, for a species not on the June list.
+- **Visits** is any record at all in the square's two-degree block, in any month, for a species on
+  neither list and on the AOS checklist. The block is coarser than the square, so a coastal stray can
+  be listed for a town 150 km inland.
 
-Brood parasites on a square's list (7 species, among them the Brown-headed and Bronzed Cowbirds) are
-not offered as nesters; their presence switches the cowbird rule on. Starlings and house sparrows
-invade only where they are on the list.
+They are lists of birds people reported, so they lean toward places people go and birds that are easy
+to see. The June list includes some birds still on passage in early June or summering without nesting;
+the species the AOS marks as non-breeding are shown as visitors and cannot be called down. All three
+miss most night birds. A one-degree square is large (about 110 km north to south), so a mountain town
+gets the valley's birds too. 2,090 of the 4,613 squares have too few June records for a
+nesting list of their own and borrow the nearest square's, preferring one with the same kind of ground;
+the guide says when a list is borrowed, and 350 of them borrow from more than six degrees away.
+
+Brood parasites on a square's list (among them the Brown-headed and Bronzed Cowbirds) are not offered
+as nesters; their presence switches the cowbird rule on. Starlings and house sparrows invade only
+where they are on the list.
+
+### "All birds", measured
+
+The measure is the AOS checklist, which was not used to build the lists: 2,190 living species.
+2,140 are in the game under their own name, 37 share an entry with another species, and 13 are absent. `data/aos-coverage.json` names every one with its status, and the absent ones with the
+reason. The absent species are of these kinds: nine accidentals (five with no CC BY or CC0 record on the map, three GBIF holds no usable record of under either name, one whose only records were three old Ohio skins I did not believe) and four Hawaiian birds with no row in the trait table, last recorded between 1893 and 1987.
+
+Three things make the count kinder than it sounds, and they are stated here so nobody has to find them:
+
+- "In" means on at least one square's list. It says nothing about whether the bird is on the lists of
+  all the squares it lives in. The spot check in `test/places.mjs` (52 birds at 25
+  places) is a small answer to that, written from general knowledge, and is not a survey.
+- 48 species are on the map only because of the rescue pass: a record from before 2005, a
+  museum skin, or a single sighting outside June and January. 45 of them are known here only
+  from before 2005 or from specimens, and the game says so on the card.
+- 37 species share an entry with another because the records cannot tell them apart.
+
+### The names GBIF could not place
+
+The first build of the real places read GBIF by species key. GBIF gives a record a species key only
+when its own taxonomy knows the name, and eBird's copy at GBIF is written under eBird's current names,
+which that taxonomy is behind. 29 birds were written under names it could not place, 4.78 million
+eBird records on the map's box in all, and the first build had none of those records: Cooper's Hawk
+(3,744,652, now *Astur cooperii*), Yellow-headed Caracara (244,407), Least Bittern (209,768), Snowy
+Plover (156,793), Wilson's Plover (129,826), Red-throated Ant-Tanager (105,655), Northern
+Plain-Xenops (58,395), Cocos Booby (30,756) and smaller numbers for the rest. Those are counts of
+eBird records from 2005 to 2026 between 5 and 84 degrees north and 180 and 10 degrees west under each
+written name, asked of GBIF on 2026-12-20. Cooper's Hawk had still looked present, because a
+few squares had it from other datasets. These birds are now counted by the name as written and added
+to the lists (`data/README.md` has the method and its limits: for them the game knows the two-degree
+block for June and January and shares the count among the block's squares).
+
+How it was found: by reading the list of absent species and not believing one of them. That is not a
+method that finds the next one. `gbif_names_audit.py` is the nearest thing to one: it checks every
+name eBird wrote in June and January of 2024 against GBIF's matcher. A name eBird used only in other
+months or other years would get past it.
 
 ### Corrections made along the way
 
 - AVONET's migration column codes the Purple Martin and the Rufous Hummingbird as sedentary. It was
-  replaced by the January lists and is used only where a square has none (822 squares).
+  replaced by the January lists and is used only where a square has none.
 - The nest table lists every site and structure a species has been recorded using, so the Mallard
   appears with a cavity. A hole now counts only for a species with no open nest on its row.
 - A bird that nests in a crevice (the Snow Bunting) was at first described as burrowing into a bank.
 - Squares with 10 or 11 species of their own were at first given a neighbour's list, which dropped the
   two birds found only on Guadalupe Island.
+- The CEC file attaches the Pribilof Islands to the Ahklun and Kilbuck Mountains, under Marine West
+  Coast Forest. They are treeless and RESOLVE maps them as Aleutian Islands tundra, so the game gives
+  them the Aleutian region.
+- The squares cut by the map's edge at the Panama-Colombia border at first took in records from the
+  Colombian side (Northern Screamer, Sooty-capped Puffbird). They are now asked for Panama's records only.
+- An island off Venezuela (La Blanquilla) was at first on the map and brought Margarita's birds with
+  it. It is off the map now.
+- Visitors were at first all in the lowest class of commonness, so a stray flamingo was as likely to
+  pass over Norfolk as a Bay-breasted Warbler. A visitor's class now has its own steps, and the lowest
+  class is drawn far less often.
+- A lone island (Cocos, Socorro, Clipperton) would have been lent the nearest mainland's nesting birds.
+  It now keeps its own short list.
 
 ### Where it stops
 
-The regions map covers Canada, the United States and Mexico. Hawaii, Greenland, the Caribbean and
-Central America are off it, as are the Aleutians west of 170 degrees west. A point at sea within about
-two degrees of mapped land is given the nearest land.
+The map is the AOS checklist's area: Greenland and Alaska to Panama, the Caribbean, Bermuda, Hawaii
+with its north-western atolls, the Aleutians past the date line, and Socorro, Clarion, Clipperton and
+Cocos Island. Off it: South America with Trinidad, Tobago and the islands off Venezuela; Iceland; and
+the sliver of Panama's Darien east of 77.4 degrees west, where the line that keeps Colombia out is
+drawn. A point at sea within about two degrees of mapped land is given the nearest land. Place names
+are in English as GeoNames has them.
 
 ### The classic land
 
@@ -259,5 +320,10 @@ the rules describe how these kinds of birds behave, not one region's community.
 - The distance at which house sparrows reach a box, and the rates of every power, are the game's own numbers.
 - The real places: nobody has checked a generated bird's nest site, picture or voice against a field
   guide, beyond a few dozen read by eye. The lists were not compared with a breeding bird atlas.
-- AVONET's licence is not confirmed, and neither are the terms for the AOS checklist file. `js/geo/birds.js` holds values derived from AVONET for 1,204 species. This needs a look
-  before the game is made public.
+- The name tables that tie the checklist's names to GBIF's and AVONET's were written from memory of
+  the checklist's changes and checked only against the files, not against the checklist's supplements.
+- AVONET's licence is not confirmed, and neither are the terms for the AOS checklist file. `js/geo/birds.js`
+  holds values derived from AVONET for 2,182 species, and `data/aos-coverage.json` holds the
+  checklist's English and scientific names. This needs a look before the game is made public.
+- The location button was run in headless Chromium on the branch preview's HTTPS address, with a
+  granted position and a refusal. It has not been tried on a real phone.
