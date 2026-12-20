@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-20",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr7HREPpRbsMbusKB61",
+  "summary": "Andra Petrica and Daniela Sabina Poșta of the University of Life Sciences \"King Mihai I\" from Timisoara say, in a design study published 18 December, that small residential gardens in the Timișoara area frequently rely on extensive lawn surfaces and conifer perimeter plantings, and they propose a diversified planting design as an alternative. Everything else the feeds offered today was either already published on 18 December or could not be opened and quoted.",
+  "checked": [
+    "crossref-new-papers",
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br"
+  ],
+  "items": [
+    {
+      "title": "Petrica and Poșta (Timișoara): conventional small-garden design frequently relies on lawns and conifer perimeters; they propose diversified plantings instead",
+      "url": "https://jhfb.ro/index.php/jhfb/article/view/293",
+      "publisher": "Journal of Horticulture, Forestry and Biotechnology",
+      "origin": "Andra Petrica and Daniela Sabina Poșta, University of Life Sciences \"King Mihai I\" from Timisoara (authors of the paper)",
+      "kind": "academic",
+      "published": "2026-12-18",
+      "quote": "The expansion of peri-urban residential areas and the shrinking space available for private gardens call for a reconsideration of conventional landscape design strategies, which frequently rely on extensive lawn surfaces and monospecific perimeter plantings of conifers.",
+      "note": "The quote is the authors' description of conventional design practice in their abstract; it does not measure how common lawns are, and the paper's proposal is a design for one 80 m² model plot, not a survey.",
+      "claims": [
+        "timisoara-paper-diversified-plantings-alternative-to-lawn-and-conifers"
+      ],
+      "verified": "2026-12-20T10:27:38.296Z"
+    }
+  ],
+  "unreachable": []
+}
