@@ -1,0 +1,1309 @@
+{
+ "about": "Each country's bird list (English Wikipedia, \"List of birds of ...\", which follow the AOS Check-list and cite Bird Checklists of the World, Avibase) against the lists of the game's squares in that country. Species the page tags as accidental, vagrant, rare, hypothetical, extirpated or extinct are left out. Each row of \"countries\" is [code, squares, species on the page, of them on a list of a square there, nesting there, name not matched, left out]. \"onNoListThere\" names each matched bird on no list in a country that lists it. Written by data/country_check.py.",
+ "countries": [
+  [
+   "AG",
+   1,
+   67,
+   65,
+   54,
+   0,
+   137
+  ],
+  [
+   "AI",
+   2,
+   79,
+   58,
+   40,
+   0,
+   102
+  ],
+  [
+   "BB",
+   1,
+   87,
+   83,
+   58,
+   0,
+   205
+  ],
+  [
+   "BM",
+   1,
+   180,
+   180,
+   70,
+   0,
+   231
+  ],
+  [
+   "BS",
+   19,
+   252,
+   243,
+   141,
+   0,
+   135
+  ],
+  [
+   "BZ",
+   6,
+   519,
+   518,
+   340,
+   0,
+   105
+  ],
+  [
+   "CR",
+   11,
+   857,
+   849,
+   613,
+   0,
+   93
+  ],
+  [
+   "CU",
+   22,
+   251,
+   247,
+   154,
+   0,
+   147
+  ],
+  [
+   "DM",
+   1,
+   75,
+   69,
+   53,
+   0,
+   122
+  ],
+  [
+   "DO",
+   8,
+   247,
+   235,
+   144,
+   3,
+   85
+  ],
+  [
+   "GD",
+   1,
+   69,
+   62,
+   46,
+   1,
+   128
+  ],
+  [
+   "GL",
+   12,
+   72,
+   67,
+   34,
+   0,
+   181
+  ],
+  [
+   "GP",
+   2,
+   136,
+   132,
+   89,
+   2,
+   161
+  ],
+  [
+   "GT",
+   13,
+   659,
+   655,
+   499,
+   0,
+   125
+  ],
+  [
+   "HI",
+   9,
+   172,
+   164,
+   103,
+   0,
+   169
+  ],
+  [
+   "HN",
+   17,
+   734,
+   721,
+   520,
+   0,
+   65
+  ],
+  [
+   "HT",
+   7,
+   219,
+   203,
+   132,
+   1,
+   61
+  ],
+  [
+   "JM",
+   5,
+   203,
+   188,
+   118,
+   2,
+   129
+  ],
+  [
+   "KN",
+   1,
+   60,
+   57,
+   40,
+   1,
+   176
+  ],
+  [
+   "KY",
+   3,
+   102,
+   102,
+   71,
+   0,
+   166
+  ],
+  [
+   "LC",
+   3,
+   72,
+   67,
+   59,
+   0,
+   122
+  ],
+  [
+   "MQ",
+   2,
+   88,
+   85,
+   67,
+   0,
+   152
+  ],
+  [
+   "MS",
+   1,
+   58,
+   52,
+   38,
+   0,
+   69
+  ],
+  [
+   "MX",
+   215,
+   1028,
+   1019,
+   891,
+   0,
+   114
+  ],
+  [
+   "NI",
+   15,
+   643,
+   642,
+   500,
+   0,
+   144
+  ],
+  [
+   "PA",
+   16,
+   835,
+   832,
+   671,
+   3,
+   187
+  ],
+  [
+   "PR",
+   6,
+   182,
+   170,
+   133,
+   2,
+   205
+  ],
+  [
+   "SV",
+   6,
+   457,
+   454,
+   309,
+   0,
+   139
+  ],
+  [
+   "TC",
+   2,
+   107,
+   106,
+   72,
+   0,
+   128
+  ],
+  [
+   "VC",
+   1,
+   75,
+   68,
+   54,
+   0,
+   118
+  ],
+  [
+   "VG",
+   1,
+   89,
+   89,
+   70,
+   0,
+   120
+  ],
+  [
+   "VI",
+   2,
+   96,
+   92,
+   76,
+   0,
+   172
+  ]
+ ],
+ "total": {
+  "species entries": 8770,
+  "on a list there": 8574,
+  "nesting there": 6259,
+  "name not matched": 15
+ },
+ "onNoListThere": [
+  [
+   "Black Rail",
+   [
+    "BS",
+    "DO",
+    "HT",
+    "JM"
+   ]
+  ],
+  [
+   "Sargasso Shearwater",
+   [
+    "DO",
+    "GT",
+    "JM",
+    "SV"
+   ]
+  ],
+  [
+   "Roseate Spoonbill",
+   [
+    "AI",
+    "GD",
+    "VC"
+   ]
+  ],
+  [
+   "Olive-grey Saltator",
+   [
+    "BZ",
+    "CR",
+    "MX"
+   ]
+  ],
+  [
+   "Wilson's Storm-Petrel",
+   [
+    "DO",
+    "HI",
+    "JM"
+   ]
+  ],
+  [
+   "Chestnut Munia",
+   [
+    "HT",
+    "MX",
+    "PR"
+   ]
+  ],
+  [
+   "Upland Sandpiper",
+   [
+    "AG",
+    "HT"
+   ]
+  ],
+  [
+   "Fulvous Whistling-Duck",
+   [
+    "AI",
+    "MS"
+   ]
+  ],
+  [
+   "White-tailed Nightjar",
+   [
+    "AI",
+    "DM"
+   ]
+  ],
+  [
+   "White-collared Swift",
+   [
+    "AI",
+    "VC"
+   ]
+  ],
+  [
+   "Northern Harrier",
+   [
+    "AI",
+    "MS"
+   ]
+  ],
+  [
+   "Burrowing Owl",
+   [
+    "AI",
+    "GP"
+   ]
+  ],
+  [
+   "Brown Trembler",
+   [
+    "AI",
+    "MQ"
+   ]
+  ],
+  [
+   "Rose-breasted Grosbeak",
+   [
+    "AI",
+    "GD"
+   ]
+  ],
+  [
+   "Black-headed Grosbeak",
+   [
+    "CU",
+    "HN"
+   ]
+  ],
+  [
+   "Cuban Nightjar",
+   [
+    "DO",
+    "HT"
+   ]
+  ],
+  [
+   "Northern Gannet",
+   [
+    "DO",
+    "HT"
+   ]
+  ],
+  [
+   "Tawny-shouldered Blackbird",
+   [
+    "DO",
+    "HT"
+   ]
+  ],
+  [
+   "Pomarine Jaeger",
+   [
+    "HT",
+    "JM"
+   ]
+  ],
+  [
+   "Cory's Shearwater / Scopoli's Shearwater",
+   [
+    "HT",
+    "JM"
+   ]
+  ],
+  [
+   "American Bittern",
+   [
+    "HT",
+    "JM"
+   ]
+  ],
+  [
+   "Red-eyed Vireo",
+   [
+    "HT",
+    "VC"
+   ]
+  ],
+  [
+   "Common Myna",
+   [
+    "JM",
+    "PR"
+   ]
+  ],
+  [
+   "American Herring Gull",
+   [
+    "LC",
+    "VC"
+   ]
+  ],
+  [
+   "Prairie Warbler",
+   [
+    "LC",
+    "VC"
+   ]
+  ],
+  [
+   "Barolo Shearwater",
+   [
+    "AG"
+   ]
+  ],
+  [
+   "Smooth-billed Ani",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Chuck-will's-widow",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Black Swift",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Clapper Rail",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Leach's Storm-Petrel / Townsend's Storm-Petrel",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Double-crested Cormorant",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Neotropic Cormorant",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "American Barn Owl",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Tropical Mockingbird",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Forest Thrush",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Connecticut Warbler",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Yellow-throated Warbler",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Lesser Antillean Saltator",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Wood Duck",
+   [
+    "BB"
+   ]
+  ],
+  [
+   "Mangrove Cuckoo",
+   [
+    "BB"
+   ]
+  ],
+  [
+   "Sooty Tern",
+   [
+    "BB"
+   ]
+  ],
+  [
+   "European Starling",
+   [
+    "BB"
+   ]
+  ],
+  [
+   "Bridled Quail-Dove",
+   [
+    "BS"
+   ]
+  ],
+  [
+   "Green-breasted Mango",
+   [
+    "BS"
+   ]
+  ],
+  [
+   "Scarlet Ibis",
+   [
+    "BS"
+   ]
+  ],
+  [
+   "Stolid Flycatcher",
+   [
+    "BS"
+   ]
+  ],
+  [
+   "Giant Kingbird",
+   [
+    "BS"
+   ]
+  ],
+  [
+   "Cuban Crow",
+   [
+    "BS"
+   ]
+  ],
+  [
+   "Song Sparrow",
+   [
+    "BS"
+   ]
+  ],
+  [
+   "Yellow-faced Grassquit",
+   [
+    "BS"
+   ]
+  ],
+  [
+   "White-faced Whistling-Duck",
+   [
+    "CR"
+   ]
+  ],
+  [
+   "Cocos Cuckoo",
+   [
+    "CR"
+   ]
+  ],
+  [
+   "Eskimo Curlew",
+   [
+    "CR"
+   ]
+  ],
+  [
+   "Short-tailed Shearwater",
+   [
+    "CR"
+   ]
+  ],
+  [
+   "Orange-breasted Falcon",
+   [
+    "CR"
+   ]
+  ],
+  [
+   "Cocos Flycatcher",
+   [
+    "CR"
+   ]
+  ],
+  [
+   "Cocos Finch",
+   [
+    "CR"
+   ]
+  ],
+  [
+   "Common Loon",
+   [
+    "CU"
+   ]
+  ],
+  [
+   "Willow Flycatcher",
+   [
+    "CU"
+   ]
+  ],
+  [
+   "Red-winged Blackbird",
+   [
+    "CU"
+   ]
+  ],
+  [
+   "African Collared-Dove",
+   [
+    "DM"
+   ]
+  ],
+  [
+   "Black-necked Stilt",
+   [
+    "DM"
+   ]
+  ],
+  [
+   "Sabine's Gull",
+   [
+    "DM"
+   ]
+  ],
+  [
+   "Wood Stork",
+   [
+    "DM"
+   ]
+  ],
+  [
+   "Kentucky Warbler",
+   [
+    "DM"
+   ]
+  ],
+  [
+   "Ring-necked Pheasant",
+   [
+    "DO"
+   ]
+  ],
+  [
+   "Gray-crowned Palm-Tanager",
+   [
+    "DO"
+   ]
+  ],
+  [
+   "Painted Bunting",
+   [
+    "DO"
+   ]
+  ],
+  [
+   "Short-tailed Swift",
+   [
+    "GD"
+   ]
+  ],
+  [
+   "Pearly-eyed Thrasher",
+   [
+    "GD"
+   ]
+  ],
+  [
+   "Gray-cheeked Thrush",
+   [
+    "GD"
+   ]
+  ],
+  [
+   "Louisiana Waterthrush",
+   [
+    "GD"
+   ]
+  ],
+  [
+   "Barrow's Goldeneye",
+   [
+    "GL"
+   ]
+  ],
+  [
+   "Willow Ptarmigan",
+   [
+    "GL"
+   ]
+  ],
+  [
+   "Rock Pigeon",
+   [
+    "GL"
+   ]
+  ],
+  [
+   "Black-bellied Plover",
+   [
+    "GL"
+   ]
+  ],
+  [
+   "Baird's Sandpiper",
+   [
+    "GL"
+   ]
+  ],
+  [
+   "Yellow-crowned Bishop",
+   [
+    "GP"
+   ]
+  ],
+  [
+   "Broad-billed Motmot",
+   [
+    "GT"
+   ]
+  ],
+  [
+   "Caribbean Martin",
+   [
+    "GT"
+   ]
+  ],
+  [
+   "Palm Tanager",
+   [
+    "GT"
+   ]
+  ],
+  [
+   "Little Tern",
+   [
+    "HI"
+   ]
+  ],
+  [
+   "Short-tailed Albatross",
+   [
+    "HI"
+   ]
+  ],
+  [
+   "Flesh-footed Shearwater",
+   [
+    "HI"
+   ]
+  ],
+  [
+   "Bryan's Shearwater",
+   [
+    "HI"
+   ]
+  ],
+  [
+   "Millerbird",
+   [
+    "HI"
+   ]
+  ],
+  [
+   "Laysan Finch",
+   [
+    "HI"
+   ]
+  ],
+  [
+   "Nihoa Finch",
+   [
+    "HI"
+   ]
+  ],
+  [
+   "Canada Goose",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Canvasback",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Long-tailed Jaeger",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Black Noddy",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Semiplumbeous Hawk",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Slaty-backed Forest-Falcon",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Great Green Macaw",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Yellow-lored Amazon",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Sad Flycatcher",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Vitelline Warbler",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Northern Cardinal",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Blue Seedeater",
+   [
+    "HN"
+   ]
+  ],
+  [
+   "Snow Goose",
+   [
+    "HT"
+   ]
+  ],
+  [
+   "Dunlin",
+   [
+    "HT"
+   ]
+  ],
+  [
+   "Thick-billed Vireo",
+   [
+    "HT"
+   ]
+  ],
+  [
+   "Swainson's Thrush",
+   [
+    "HT"
+   ]
+  ],
+  [
+   "Pin-tailed Whydah",
+   [
+    "HT"
+   ]
+  ],
+  [
+   "Blue-headed Quail-Dove",
+   [
+    "JM"
+   ]
+  ],
+  [
+   "Black-billed Cuckoo",
+   [
+    "JM"
+   ]
+  ],
+  [
+   "Uniform Crake",
+   [
+    "JM"
+   ]
+  ],
+  [
+   "Long-billed Dowitcher",
+   [
+    "JM"
+   ]
+  ],
+  [
+   "Parasitic Jaeger",
+   [
+    "JM"
+   ]
+  ],
+  [
+   "Yellow-headed Amazon",
+   [
+    "JM"
+   ]
+  ],
+  [
+   "Common Nighthawk",
+   [
+    "KN"
+   ]
+  ],
+  [
+   "Lesser Antillean Euphonia",
+   [
+    "KN"
+   ]
+  ],
+  [
+   "West Indian Whistling-Duck",
+   [
+    "LC"
+   ]
+  ],
+  [
+   "American Flamingo",
+   [
+    "LC"
+   ]
+  ],
+  [
+   "Hooded Warbler",
+   [
+    "LC"
+   ]
+  ],
+  [
+   "Great Black-backed Gull",
+   [
+    "MQ"
+   ]
+  ],
+  [
+   "Fork-tailed Flycatcher",
+   [
+    "MQ"
+   ]
+  ],
+  [
+   "Least Grebe",
+   [
+    "MS"
+   ]
+  ],
+  [
+   "Western Sandpiper",
+   [
+    "MS"
+   ]
+  ],
+  [
+   "Lesser Antillean Flycatcher",
+   [
+    "MS"
+   ]
+  ],
+  [
+   "Lesser Antillean Pewee",
+   [
+    "MS"
+   ]
+  ],
+  [
+   "Tres Marias Hummingbird",
+   [
+    "MX"
+   ]
+  ],
+  [
+   "Ainley's Storm-Petrel",
+   [
+    "MX"
+   ]
+  ],
+  [
+   "Socorro Parakeet",
+   [
+    "MX"
+   ]
+  ],
+  [
+   "Black-faced Antthrush",
+   [
+    "MX"
+   ]
+  ],
+  [
+   "Socorro Wren",
+   [
+    "MX"
+   ]
+  ],
+  [
+   "Socorro Mockingbird",
+   [
+    "MX"
+   ]
+  ],
+  [
+   "Guadalupe Junco",
+   [
+    "MX"
+   ]
+  ],
+  [
+   "Northern Pygmy-Owl",
+   [
+    "NI"
+   ]
+  ],
+  [
+   "Common Black Hawk",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Hispaniolan Parakeet",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Yellow-naped Amazon",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Red Avadavat",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Black-rumped Waxbill",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Red Siskin",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Island Canary",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Red-crested Cardinal",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Brown Booby",
+   [
+    "SV"
+   ]
+  ],
+  [
+   "Flammulated Owl",
+   [
+    "SV"
+   ]
+  ],
+  [
+   "Ruby-throated Hummingbird",
+   [
+    "TC"
+   ]
+  ],
+  [
+   "Ring-necked Duck",
+   [
+    "VC"
+   ]
+  ],
+  [
+   "Red Knot",
+   [
+    "VC"
+   ]
+  ],
+  [
+   "Sooty Shearwater",
+   [
+    "VI"
+   ]
+  ],
+  [
+   "Hispaniolan Amazon",
+   [
+    "VI"
+   ]
+  ],
+  [
+   "Tricolored Munia",
+   [
+    "VI"
+   ]
+  ],
+  [
+   "Cerulean Warbler",
+   [
+    "VI"
+   ]
+  ]
+ ],
+ "nameNotMatched": [
+  [
+   "Haitian cave rail (Nesotrochis steganinos)",
+   [
+    "DO",
+    "HT"
+   ]
+  ],
+  [
+   "Hispaniolan giant barn owl (Tyto ostologa)",
+   [
+    "DO"
+   ]
+  ],
+  [
+   "Cuban macaw (Ara tricolor)",
+   [
+    "DO"
+   ]
+  ],
+  [
+   "Channel-billed toucan (Ramphastos vitellinus)",
+   [
+    "GD"
+   ]
+  ],
+  [
+   "Guadeloupe parrot (Amazona violacea)",
+   [
+    "GP"
+   ]
+  ],
+  [
+   "Guadeloupe parakeet (Psittacara labati)",
+   [
+    "GP"
+   ]
+  ],
+  [
+   "Jamaican pauraque (Siphonorhis americana)",
+   [
+    "JM"
+   ]
+  ],
+  [
+   "Noel's giant barn owl (Tyto noeli)",
+   [
+    "JM"
+   ]
+  ],
+  [
+   "St. Kitts bullfinch (Melopyrrha grandis)",
+   [
+    "KN"
+   ]
+  ],
+  [
+   "Golden-crowned flycatcher (Myiodynastes chrysocephalus)",
+   [
+    "PA"
+   ]
+  ],
+  [
+   "South American leaftosser (Sclerurus obscurior)",
+   [
+    "PA"
+   ]
+  ],
+  [
+   "Tawny-crowned greenlet (Hylophilus ochraceiceps)",
+   [
+    "PA"
+   ]
+  ],
+  [
+   "Diamond dove (Geopelia cuneata)",
+   [
+    "PR"
+   ]
+  ],
+  [
+   "Green-cheeked parakeet (Pyrrhura molinae)",
+   [
+    "PR"
+   ]
+  ]
+ ]
+}

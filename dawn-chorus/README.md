@@ -55,7 +55,7 @@ Serve this folder with anything static and open `index.html`:
 ## Checks
 
     npm run check            # headless checks on the sim, on the classic land (43 of them)
-    npm run check:places     # headless checks on the map, the lists and the generated birds (79 of them, about three minutes)
+    npm run check:places     # headless checks on the map, the lists and the generated birds (80 of them, about three minutes)
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots
     node test/life.mjs <dir> 1440 900        # the same, for the sights that need many birds on the land
@@ -175,8 +175,8 @@ Cabot's Tern, three fox sparrows, three pygmy-owls and others), and their record
 "not a checklist bird". They are now added to the checklist species they belong to. Nine more are left
 out because their records could belong to more than one checklist species; `SOURCES.md` lists both sets.
 
-**Two outside witnesses.** The count by region uses the same records as the lists, so it cannot say what
-those records miss. Two sources that are no part of them can.
+**Three outside witnesses.** The count by region uses the same records as the lists, so it cannot say what
+those records miss. Three sources that are no part of them can.
 
 *The North American Breeding Bird Survey* (USGS and the Canadian Wildlife Service, public domain):
 roadside counts by skilled observers each June on fixed routes in the United States and Canada. For each
@@ -224,6 +224,21 @@ Some of the 15 on no list are the method's fault, a coastal bird whose range cen
 that the records there hold only as visitors, because few people report from them in June. The same check
 led to one rule: a sedentary bird on a square's own January list now counts as nesting there (8,666 entries).
 
+*Country lists*, for the country the survey does not reach. English Wikipedia has a "List of birds of ..."
+page for each country, which follows the AOS Check-list, takes its species from Bird Checklists of the
+World (Avibase) and tags the accidentals. (Avibase itself refuses automated requests, so its lists were
+read at second hand.) For 32 countries and territories from Greenland to Panama, with the Caribbean,
+Bermuda and Hawaii, every species a page does not tag as accidental, vagrant, rare, extirpated or extinct
+was looked for on the lists of the game's squares in that country (`data/country_check.py`,
+`data/country-check.json`). Of 8,770 entries, 8,574 are on a list there and 6,259 nest there:
+Mexico 1,019 of 1,028, Guatemala 655 of 659, Honduras 721 of 734, Nicaragua 642 of 643, Costa Rica 849 of 857,
+Panama 832 of 835, Cuba 247 of 251, Hawaii 164 of 172, Greenland 67 of 72. 15 names could not be matched, nearly all
+extinct birds the pages do not tag. The 181 entries not found fall in three heaps. Some are the method's: a
+square belongs to a country when a town of 1,000 people is in it, so Socorro, Cocos Island and Laysan,
+which have their own birds on their own squares in the game, are not counted for Mexico, Costa Rica or
+Hawaii. Some are seabirds a land square seldom records. The rest are real thin spots, worst on islands
+that are one square: Anguilla has 58 of 79. The lists were not mended from these pages; they are a check only.
+
 **What a player sees of them.** The nesting birds are the ones that can be called down. Each winter some
 of the place's own winter birds come to ground that suits them, drawn as themselves, and at spring and
 autumn dawns a few of its birds of passage go over. They earn nothing, the guide keeps the ones seen, and
@@ -259,7 +274,7 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 79 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 80 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
@@ -284,8 +299,9 @@ several-fold between the high Arctic and the northern forests. The generated bir
 from a rule over the trait tables and were spot-checked by eye for a few dozen species, not all
 2,195. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
 is not a comparison with a breeding bird atlas. The Breeding Bird Survey comparison above covers the
-United States and Canada only, and no survey of that kind was found for Mexico, Central America, the
-Caribbean, Hawaii or Greenland; there the only outside check is where each bird's range centre falls.
+United States and Canada only. For Mexico, Central America, the Caribbean, Hawaii and Greenland the
+outside checks are each country's bird list, which says a bird is in the country and not where, and
+where each bird's range centre falls.
 
 ## Natural history
 

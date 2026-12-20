@@ -53,6 +53,7 @@ still borrows its summer birds.
     python3 universe.py raw out/eco.json out                          # again, with what the rescue and the survey found
     python3 pack.py raw out ../js/geo                                 # the shipped modules, aos-coverage.json and biome-coverage.json
     node bbs_check.mjs raw/bbs ../data/bbs-check.json <an earlier run> # the survey against the lists the game gives; "before" is kept from the first run
+    python3 wiki_lists.py raw/wiki && python3 country_check.py raw out   # 32 country lists against the squares of each country (copy out/country_check.json to country-check.json)
     python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
 
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**

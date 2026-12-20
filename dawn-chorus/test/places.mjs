@@ -118,6 +118,11 @@ const ALL = {};
   ok('before any survey route was read in, 99 in 100 of the birds found regularly on a route nested where the game said', !!b0 && b0.nestsPct >= 99 && b0.anyPct >= 99.9,
     b0 ? `${b0.nests} of ${b0.birds} nesting there, ${b0.any} on some list there` : 'no "before" block');
   ok('on the survey routes held out of the lists, 99 in 100 still do', h.routes > 700 && h.nestsPct >= 99 && h.anyPct >= 99.9, `${h.routes} routes: ${h.nests} of ${h.birds} nesting there, ${h.any} on some list there`);
+  // data/country-check.json: each country's own bird list (Wikipedia, citing Avibase) against the squares of that country
+  const cn = JSON.parse(read('data/country-check.json')), ct = cn.total, low = cn.countries.filter((r) => r[2] >= 150 && r[3] / r[2] < 0.9);
+  ok('97 in 100 of the birds on 32 countries\u2019 own lists are on a list of a square in that country, and no large list falls under 9 in 10',
+    cn.countries.length >= 30 && ct['on a list there'] / ct['species entries'] >= 0.97 && low.length === 0 && ct['name not matched'] < 30,
+    `${ct['on a list there']} of ${ct['species entries']} (${ct['nesting there']} nesting); Mexico ${cn.countries.find((r) => r[0] === 'MX').slice(2, 4).join(' listed, ')} found; ${ct['name not matched']} names not matched`);
   // data/centroid-check.json: each bird's range centre, from range maps that are no part of the lists either
   const cc = JSON.parse(read('data/centroid-check.json')), tot = cc.byLatitude.reduce((a, r) => [a[0] + r[1], a[1] + r[2], a[2] + r[3]], [0, 0, 0]);
   ok('98 in 100 birds are on a list where the centre of their range falls, and 9 in 10 nest there', cc.birds > 1000 && tot[1] / tot[0] >= 0.98 && tot[2] / tot[0] >= 0.9,

@@ -20,6 +20,7 @@ songs against recordings. Those two checks are the sections "The rules against t
 | [NestWatch: All About Birdhouses](https://nestwatch.org/learn/all-about-birdhouses/), Cornell Lab of Ornithology | Nest box guidance, by species | Which birds fit which box, where a box should stand, how starlings and house sparrows are kept out |
 | [Macaulay Library](https://www.macaulaylibrary.org/), Cornell Lab of Ornithology | The recording Birds of the World features for each species | Measuring pitch and timing for the songs (see "The songs") |
 | [North American Breeding Bird Survey Dataset 1966 to 2025](https://doi.org/10.5066/P144YU3S), 2026 release (Ziolkowski, Lutmerding, Skalos, English and Hudson; U.S. Geological Survey) | Roadside point counts on fixed routes in the United States and Canada, each June. CC0 | An outside check of the real places' lists, and, for four routes in five, a second source for which birds nest in a square (`data/bbs_check.mjs`, `data/bbs_nesters.py`). The raw files are not in this repository; the summaries `data/bbs-check.json` and `data/bbs-added.json` are |
+| English Wikipedia, "List of birds of ..." for 32 countries and territories (for example [Nicaragua](https://en.wikipedia.org/wiki/List_of_birds_of_Nicaragua)), read 2026-12-20 | Country bird lists that follow the AOS Check-list and cite Bird Checklists of the World (Avibase, D. Lepage) as their source. CC BY-SA | An outside check only: whether each listed, non-accidental species is on a list of a square in that country (`data/country_check.py`). The pages are not in this repository and nothing in the game is taken from them; `data/country-check.json` holds the counts and the names not found. Avibase itself refuses automated requests and was not read |
 | Peer-reviewed papers, found through [Consensus](https://consensus.app/) | Abstracts and summaries, not full texts | The rules (see "The rules against the evidence") and the "From study" lines |
 
 Each bird's guide entry links to the pages it was checked against. The Marsh Wren has one source only: its Audubon
@@ -419,7 +420,7 @@ the rules describe how these kinds of birds behave, not one region's community.
 - Nobody has compared the songs by ear with recordings.
 - The distance at which house sparrows reach a box, and the rates of every power, are the game's own numbers.
 - The real places: nobody has checked a generated bird's nest site, picture or voice against a field
-  guide, beyond a few dozen read by eye. The lists were compared with the Breeding Bird Survey (United States and Canada) and with range centres, not with a breeding bird atlas, and with nothing of the kind south of the United States.
+  guide, beyond a few dozen read by eye. The lists were compared with the Breeding Bird Survey (United States and Canada), with range centres and with 32 country lists, not with a breeding bird atlas.
 - The name tables that tie the checklist's names to GBIF's and AVONET's were written from memory of
   the checklist's changes and checked only against the files, not against the checklist's supplements.
 - AVONET's licence is not confirmed, and neither are the terms for the AOS checklist file. `js/geo/birds.js`
