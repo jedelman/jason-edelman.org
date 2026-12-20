@@ -53,7 +53,10 @@ still borrows its summer birds.
     python3 universe.py raw out/eco.json out                          # again, with what the rescue and the survey found
     python3 pack.py raw out ../js/geo                                 # the shipped modules, aos-coverage.json and biome-coverage.json
     node bbs_check.mjs raw/bbs ../data/bbs-check.json <an earlier run> # the survey against the lists the game gives; "before" is kept from the first run
-    python3 wiki_lists.py raw/wiki && python3 country_check.py raw out   # 32 country lists against the squares of each country (copy out/country_check.json to country-check.json)
+    python3 wiki_lists.py raw/wiki && python3 country_check.py raw out   # 32 country lists against the squares of each country
+    python3 gbif_country_rescue.py raw out 2.5                        # any GBIF record of each bird a country lists that is on no square there (165 requests)
+    python3 universe.py raw out/eco.json out && python3 pack.py raw out ../js/geo   # again, with those records as visitors
+    python3 country_check.py raw out <the first out/country_check.json>  # again; the first run is kept as "before" (copy out/country_check.json to country-check.json)
     python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
 
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**
@@ -186,6 +189,13 @@ Rufous Hummingbird down as sedentary, so it is used only where a square has no J
 
 Last it writes `aos_coverage.json`: every living species on the checklist, marked in the game, in the
 game inside a lumped entry, or absent with the reason.
+
+**`gbif_country_rescue.py`** reads `out/country_check.json` and, for each bird a country's list names that is
+on no list of a square in that country, asks GBIF once for any record of it there (any year, any kind of
+record, CC0 or CC BY, with coordinates). `universe.py` puts each record on its square as a visitor, unless
+the newest record in the country is before 1950 or undated. These birds are already in the game from
+elsewhere, so no bird is flagged; the entry is a visitor and may rest on an old record or a skin. Of 165
+pairs asked, 45 had a record and 7 of those were left out; 32 birds gained a visitor entry and 41 pairs in all are now on a list in their country.
 
 **`gbif_rescue.py`** takes the absent species and asks GBIF for any record of each on the map: any
 year, any kind of record (a museum skin counts), still only CC BY 4.0 and CC0, up to 300 a request. It

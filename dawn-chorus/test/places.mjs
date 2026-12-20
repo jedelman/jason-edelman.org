@@ -123,6 +123,10 @@ const ALL = {};
   ok('97 in 100 of the birds on 32 countries\u2019 own lists are on a list of a square in that country, and no large list falls under 9 in 10',
     cn.countries.length >= 30 && ct['on a list there'] / ct['species entries'] >= 0.97 && low.length === 0 && ct['name not matched'] < 30,
     `${ct['on a list there']} of ${ct['species entries']} (${ct['nesting there']} nesting); Mexico ${cn.countries.find((r) => r[0] === 'MX').slice(2, 4).join(' listed, ')} found; ${ct['name not matched']} names not matched`);
+  const cb = cn.before && cn.before.total;
+  ok('the country count from before GBIF\u2019s country records were added is kept, and adding them lost nothing',
+    !!cb && cb['species entries'] === ct['species entries'] && ct['on a list there'] >= cb['on a list there'] && ct['nesting there'] >= cb['nesting there'] && Array.isArray(cn.recordsLeftOut),
+    cb ? `before ${cb['on a list there']}, now ${ct['on a list there']}; ${cn.recordsLeftOut.length} pairs left out as last recorded before 1950 or undated` : 'no "before" block');
   // data/centroid-check.json: each bird's range centre, from range maps that are no part of the lists either
   const cc = JSON.parse(read('data/centroid-check.json')), tot = cc.byLatitude.reduce((a, r) => [a[0] + r[1], a[1] + r[2], a[2] + r[3]], [0, 0, 0]);
   ok('98 in 100 birds are on a list where the centre of their range falls, and 9 in 10 nest there', cc.birds > 1000 && tot[1] / tot[0] >= 0.98 && tot[2] / tot[0] >= 0.9,

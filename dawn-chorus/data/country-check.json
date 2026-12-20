@@ -21,10 +21,10 @@
   ],
   [
    "BB",
-   1,
+   2,
    87,
-   83,
-   58,
+   85,
+   63,
    0,
    205
   ],
@@ -39,9 +39,9 @@
   ],
   [
    "BS",
-   19,
+   20,
    252,
-   243,
+   245,
    141,
    0,
    135
@@ -57,18 +57,18 @@
   ],
   [
    "CR",
-   11,
+   13,
    857,
-   849,
-   613,
+   853,
+   620,
    0,
    93
   ],
   [
    "CU",
-   22,
+   23,
    251,
-   247,
+   249,
    154,
    0,
    147
@@ -77,7 +77,7 @@
    "DM",
    1,
    75,
-   69,
+   70,
    53,
    0,
    122
@@ -86,7 +86,7 @@
    "DO",
    8,
    247,
-   235,
+   237,
    144,
    3,
    85
@@ -102,9 +102,9 @@
   ],
   [
    "GL",
-   12,
+   28,
    72,
-   67,
+   69,
    34,
    0,
    181
@@ -113,35 +113,35 @@
    "GP",
    2,
    136,
-   132,
+   133,
    89,
    2,
    161
   ],
   [
    "GT",
-   13,
+   14,
    659,
-   655,
-   499,
+   657,
+   502,
    0,
    125
   ],
   [
    "HI",
-   9,
+   21,
    172,
-   164,
-   103,
+   172,
+   116,
    0,
    169
   ],
   [
    "HN",
-   17,
+   21,
    734,
-   721,
-   520,
+   729,
+   535,
    0,
    65
   ],
@@ -149,7 +149,7 @@
    "HT",
    7,
    219,
-   203,
+   206,
    132,
    1,
    61
@@ -158,7 +158,7 @@
    "JM",
    5,
    203,
-   188,
+   191,
    118,
    2,
    129
@@ -194,7 +194,7 @@
    "MQ",
    2,
    88,
-   85,
+   86,
    67,
    0,
    152
@@ -210,10 +210,10 @@
   ],
   [
    "MX",
-   215,
+   222,
    1028,
-   1019,
-   891,
+   1026,
+   901,
    0,
    114
   ],
@@ -239,7 +239,7 @@
    "PR",
    6,
    182,
-   170,
+   174,
    133,
    2,
    205
@@ -248,7 +248,7 @@
    "SV",
    6,
    457,
-   454,
+   455,
    309,
    0,
    139
@@ -264,10 +264,10 @@
   ],
   [
    "VC",
-   1,
+   2,
    75,
-   68,
-   54,
+   72,
+   56,
    0,
    118
   ],
@@ -292,29 +292,11 @@
  ],
  "total": {
   "species entries": 8770,
-  "on a list there": 8574,
-  "nesting there": 6259,
+  "on a list there": 8631,
+  "nesting there": 6314,
   "name not matched": 15
  },
  "onNoListThere": [
-  [
-   "Black Rail",
-   [
-    "BS",
-    "DO",
-    "HT",
-    "JM"
-   ]
-  ],
-  [
-   "Sargasso Shearwater",
-   [
-    "DO",
-    "GT",
-    "JM",
-    "SV"
-   ]
-  ],
   [
    "Roseate Spoonbill",
    [
@@ -332,10 +314,10 @@
    ]
   ],
   [
-   "Wilson's Storm-Petrel",
+   "Black Rail",
    [
     "DO",
-    "HI",
+    "HT",
     "JM"
    ]
   ],
@@ -369,13 +351,6 @@
    ]
   ],
   [
-   "White-collared Swift",
-   [
-    "AI",
-    "VC"
-   ]
-  ],
-  [
    "Northern Harrier",
    [
     "AI",
@@ -390,13 +365,6 @@
    ]
   ],
   [
-   "Brown Trembler",
-   [
-    "AI",
-    "MQ"
-   ]
-  ],
-  [
    "Rose-breasted Grosbeak",
    [
     "AI",
@@ -404,37 +372,9 @@
    ]
   ],
   [
-   "Black-headed Grosbeak",
-   [
-    "CU",
-    "HN"
-   ]
-  ],
-  [
-   "Cuban Nightjar",
+   "Wilson's Storm-Petrel",
    [
     "DO",
-    "HT"
-   ]
-  ],
-  [
-   "Northern Gannet",
-   [
-    "DO",
-    "HT"
-   ]
-  ],
-  [
-   "Tawny-shouldered Blackbird",
-   [
-    "DO",
-    "HT"
-   ]
-  ],
-  [
-   "Pomarine Jaeger",
-   [
-    "HT",
     "JM"
    ]
   ],
@@ -450,13 +390,6 @@
    [
     "HT",
     "JM"
-   ]
-  ],
-  [
-   "Red-eyed Vireo",
-   [
-    "HT",
-    "VC"
    ]
   ],
   [
@@ -505,6 +438,12 @@
    ]
   ],
   [
+   "White-collared Swift",
+   [
+    "AI"
+   ]
+  ],
+  [
    "Clapper Rail",
    [
     "AI"
@@ -530,6 +469,12 @@
   ],
   [
    "American Barn Owl",
+   [
+    "AI"
+   ]
+  ],
+  [
+   "Brown Trembler",
    [
     "AI"
    ]
@@ -566,18 +511,6 @@
   ],
   [
    "Wood Duck",
-   [
-    "BB"
-   ]
-  ],
-  [
-   "Mangrove Cuckoo",
-   [
-    "BB"
-   ]
-  ],
-  [
-   "Sooty Tern",
    [
     "BB"
    ]
@@ -631,19 +564,7 @@
    ]
   ],
   [
-   "Yellow-faced Grassquit",
-   [
-    "BS"
-   ]
-  ],
-  [
    "White-faced Whistling-Duck",
-   [
-    "CR"
-   ]
-  ],
-  [
-   "Cocos Cuckoo",
    [
     "CR"
    ]
@@ -661,37 +582,13 @@
    ]
   ],
   [
-   "Orange-breasted Falcon",
-   [
-    "CR"
-   ]
-  ],
-  [
-   "Cocos Flycatcher",
-   [
-    "CR"
-   ]
-  ],
-  [
-   "Cocos Finch",
-   [
-    "CR"
-   ]
-  ],
-  [
-   "Common Loon",
-   [
-    "CU"
-   ]
-  ],
-  [
-   "Willow Flycatcher",
-   [
-    "CU"
-   ]
-  ],
-  [
    "Red-winged Blackbird",
+   [
+    "CU"
+   ]
+  ],
+  [
+   "Black-headed Grosbeak",
    [
     "CU"
    ]
@@ -704,12 +601,6 @@
   ],
   [
    "Black-necked Stilt",
-   [
-    "DM"
-   ]
-  ],
-  [
-   "Sabine's Gull",
    [
     "DM"
    ]
@@ -733,7 +624,19 @@
    ]
   ],
   [
+   "Northern Gannet",
+   [
+    "DO"
+   ]
+  ],
+  [
    "Gray-crowned Palm-Tanager",
+   [
+    "DO"
+   ]
+  ],
+  [
+   "Tawny-shouldered Blackbird",
    [
     "DO"
    ]
@@ -787,30 +690,6 @@
    ]
   ],
   [
-   "Black-bellied Plover",
-   [
-    "GL"
-   ]
-  ],
-  [
-   "Baird's Sandpiper",
-   [
-    "GL"
-   ]
-  ],
-  [
-   "Yellow-crowned Bishop",
-   [
-    "GP"
-   ]
-  ],
-  [
-   "Broad-billed Motmot",
-   [
-    "GT"
-   ]
-  ],
-  [
    "Caribbean Martin",
    [
     "GT"
@@ -823,79 +702,13 @@
    ]
   ],
   [
-   "Little Tern",
-   [
-    "HI"
-   ]
-  ],
-  [
-   "Short-tailed Albatross",
-   [
-    "HI"
-   ]
-  ],
-  [
-   "Flesh-footed Shearwater",
-   [
-    "HI"
-   ]
-  ],
-  [
-   "Bryan's Shearwater",
-   [
-    "HI"
-   ]
-  ],
-  [
-   "Millerbird",
-   [
-    "HI"
-   ]
-  ],
-  [
-   "Laysan Finch",
-   [
-    "HI"
-   ]
-  ],
-  [
-   "Nihoa Finch",
-   [
-    "HI"
-   ]
-  ],
-  [
    "Canada Goose",
    [
     "HN"
    ]
   ],
   [
-   "Canvasback",
-   [
-    "HN"
-   ]
-  ],
-  [
    "Long-tailed Jaeger",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Black Noddy",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Semiplumbeous Hawk",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Slaty-backed Forest-Falcon",
    [
     "HN"
    ]
@@ -919,24 +732,6 @@
    ]
   ],
   [
-   "Vitelline Warbler",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Northern Cardinal",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Blue Seedeater",
-   [
-    "HN"
-   ]
-  ],
-  [
    "Snow Goose",
    [
     "HT"
@@ -949,7 +744,19 @@
    ]
   ],
   [
+   "Pomarine Jaeger",
+   [
+    "HT"
+   ]
+  ],
+  [
    "Thick-billed Vireo",
+   [
+    "HT"
+   ]
+  ],
+  [
+   "Red-eyed Vireo",
    [
     "HT"
    ]
@@ -980,12 +787,6 @@
   ],
   [
    "Uniform Crake",
-   [
-    "JM"
-   ]
-  ],
-  [
-   "Long-billed Dowitcher",
    [
     "JM"
    ]
@@ -1069,48 +870,6 @@
    ]
   ],
   [
-   "Tres Marias Hummingbird",
-   [
-    "MX"
-   ]
-  ],
-  [
-   "Ainley's Storm-Petrel",
-   [
-    "MX"
-   ]
-  ],
-  [
-   "Socorro Parakeet",
-   [
-    "MX"
-   ]
-  ],
-  [
-   "Black-faced Antthrush",
-   [
-    "MX"
-   ]
-  ],
-  [
-   "Socorro Wren",
-   [
-    "MX"
-   ]
-  ],
-  [
-   "Socorro Mockingbird",
-   [
-    "MX"
-   ]
-  ],
-  [
-   "Guadalupe Junco",
-   [
-    "MX"
-   ]
-  ],
-  [
    "Northern Pygmy-Owl",
    [
     "NI"
@@ -1135,37 +894,13 @@
    ]
   ],
   [
-   "Red Avadavat",
-   [
-    "PR"
-   ]
-  ],
-  [
-   "Black-rumped Waxbill",
-   [
-    "PR"
-   ]
-  ],
-  [
    "Red Siskin",
    [
     "PR"
    ]
   ],
   [
-   "Island Canary",
-   [
-    "PR"
-   ]
-  ],
-  [
-   "Red-crested Cardinal",
-   [
-    "PR"
-   ]
-  ],
-  [
-   "Brown Booby",
+   "Sargasso Shearwater",
    [
     "SV"
    ]
@@ -1180,18 +915,6 @@
    "Ruby-throated Hummingbird",
    [
     "TC"
-   ]
-  ],
-  [
-   "Ring-necked Duck",
-   [
-    "VC"
-   ]
-  ],
-  [
-   "Red Knot",
-   [
-    "VC"
    ]
   ],
   [
@@ -1305,5 +1028,23 @@
     "PR"
    ]
   ]
+ ],
+ "before": {
+  "total": {
+   "species entries": 8770,
+   "on a list there": 8590,
+   "nesting there": 6289,
+   "name not matched": 15
+  },
+  "note": "before any record found by gbif_country_rescue.py was added to a list"
+ },
+ "recordsLeftOut": [
+  "JM Uniform Crake",
+  "PR Hispaniolan Parakeet",
+  "GP Burrowing Owl",
+  "CR White-faced Whistling-Duck",
+  "MQ Great Black-backed Gull",
+  "GL Barrow's Goldeneye",
+  "HN Yellow-lored Amazon"
  ]
 }

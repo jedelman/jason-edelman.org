@@ -1,6 +1,6 @@
 // An outside check of the lists: the North American Breeding Bird Survey against what the game gives at each route.
 //
-//   node data/bbs_check.mjs <folder holding Routes.csv, SpeciesList.csv and States/*.csv> [out.json] [an earlier out.json, kept as "before"]
+//   node data/bbs_check.mjs <folder holding Routes.csv, SpeciesList.csv and States/*.csv> [out.json] [an earlier out.json: its own "before" is kept, or its counts if it has none]
 //
 // The survey (USGS and the Canadian Wildlife Service, CC0, doi 10.5066/P144YU3S) is roadside point counts run each
 // June by skilled observers on fixed routes in the United States and Canada. The lists are built from GBIF. Four
@@ -85,7 +85,7 @@ const out = {
   all: { ...all, nestsPct: pct(all.nests, all.birds), anyPct: pct(all.any, all.birds) },
   heldOut: { ...heldOut, nestsPct: pct(heldOut.nests, heldOut.birds), anyPct: pct(heldOut.any, heldOut.birds) },
   fedToTheLists: { ...fed, nestsPct: pct(fed.nests, fed.birds), anyPct: pct(fed.any, fed.birds) },
-  before: beforeFile ? (({ all, kinds }) => ({ note: 'The same count on the lists as they stood before any survey route was read into them: the measurement that owes nothing to the survey.', all, kinds }))(JSON.parse(readFileSync(beforeFile, 'utf8'))) : undefined,
+  before: beforeFile ? (({ all, kinds }) => ({ note: 'The same count on the lists as they stood before any survey route was read into them: the measurement that owes nothing to the survey.', all, kinds }))(((b) => b.before || b)(JSON.parse(readFileSync(beforeFile, 'utf8')))) : undefined,
   kinds: [...kinds].sort().map(([k, t]) => [k, t.routes, t.birds, pct(t.nests, t.birds), pct(t.any, t.birds)]),
   regions: [...regions].sort().map(([k, t]) => [k, t.routes, t.birds, pct(t.nests, t.birds), pct(t.any, t.birds)]),
   notInTheGame: top(notInGame, 50),

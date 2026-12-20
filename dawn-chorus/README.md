@@ -230,14 +230,25 @@ World (Avibase) and tags the accidentals. (Avibase itself refuses automated requ
 read at second hand.) For 32 countries and territories from Greenland to Panama, with the Caribbean,
 Bermuda and Hawaii, every species a page does not tag as accidental, vagrant, rare, extirpated or extinct
 was looked for on the lists of the game's squares in that country (`data/country_check.py`,
-`data/country-check.json`). Of 8,770 entries, 8,574 are on a list there and 6,259 nest there:
-Mexico 1,019 of 1,028, Guatemala 655 of 659, Honduras 721 of 734, Nicaragua 642 of 643, Costa Rica 849 of 857,
-Panama 832 of 835, Cuba 247 of 251, Hawaii 164 of 172, Greenland 67 of 72. 15 names could not be matched, nearly all
-extinct birds the pages do not tag. The 181 entries not found fall in three heaps. Some are the method's: a
-square belongs to a country when a town of 1,000 people is in it, so Socorro, Cocos Island and Laysan,
-which have their own birds on their own squares in the game, are not counted for Mexico, Costa Rica or
-Hawaii. Some are seabirds a land square seldom records. The rest are real thin spots, worst on islands
-that are one square: Anguilla has 58 of 79. The lists were not mended from these pages; they are a check only.
+`data/country-check.json`). A square belongs to a country when a town of 1,000 people is in it; Socorro,
+Clarion, Guadalupe, the Tres Marias, Cocos Island and the whole Hawaiian chain, which have birds and no
+such town, were added by hand. Counted that way, 8,590 of 8,770 entries were on a list in their country.
+
+Of the 180 that were not, 15 are names that could not be matched (nearly all extinct birds the pages do
+not tag). The other 165 were taken to GBIF one at a time: any record at all of that bird in that country,
+under an open licence (`data/gbif_country_rescue.py`, 165 requests). 45 had one. 7 of those were left
+where they were, because the newest record in the country is from before 1950 or undated (a Jamaican
+Uniform Crake of 1866, a Guadeloupe Burrowing Owl of 1910). The records of the rest put 32 birds on a
+square as a visitor and showed nine more to be there already, on a square with no town that the record
+places in the country. For the other 120 GBIF holds no open, located record in that country, so the game
+has nothing to place them by and does not. The count is now 8,631 of 8,770 on a list in their country and 6,314 nesting there: Mexico
+1,026 of 1,028, Guatemala 657 of 659, Honduras 729 of 734, Nicaragua 642 of 643, Costa Rica 853 of 857,
+Panama 832 of 835, Cuba 249 of 251, Hawaii 172 of 172, Greenland 69 of 72. The thin spots that remain
+are Caribbean islands: Anguilla (two squares) has 58 of 79, Haiti 206 of 219, Jamaica 191 of 203.
+
+Two cautions. The pages only said where to look; every entry added rests on a GBIF record, and the count
+from before those were added is kept in the file as "before". And a count against the same pages that
+pointed to the gaps is no longer a fully independent one for those 41.
 
 **What a player sees of them.** The nesting birds are the ones that can be called down. Each winter some
 of the place's own winter birds come to ground that suits them, drawn as themselves, and at spring and
@@ -274,7 +285,7 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 80 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 81 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of

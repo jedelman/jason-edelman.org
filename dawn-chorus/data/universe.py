@@ -142,6 +142,33 @@ for f in glob.glob(f'{raw}/rescue/*.json'):
         if k not in c['J'] and k not in c['W']: c['A'].setdefault(k, 1e-9); put += 1
         if yr and yr >= 2005 and basis in ('HUMAN_OBSERVATION', 'MACHINE_OBSERVATION', 'OBSERVATION'): old = False
     if put: rescued[k] = old
+# ---- the same, country by country (gbif_country_rescue.py): where a country's own bird list names a bird that was on no list
+# of a square in that country, any GBIF record of it there puts it on that record's square as a visitor. These birds are in
+# the game already from elsewhere, so nothing is flagged; the record may be older than 2005 or a skin. A bird whose newest
+# record in the country is before 1950, or undated, is left where it was: off that country's squares.
+cr_squares = {}
+cr = {'files': 0, 'with a record': 0, 'entries added': 0, 'last recorded before 1950 or undated, left out': []}
+for f in glob.glob(f'{raw}/country_rescue/*.json'):
+    x = json.load(open(f)); cr['files'] += 1; put = 0
+    if not x['records']: continue
+    newest = max((r[2] or 0) for r in x['records'])
+    if newest < 1950: cr['last recorded before 1950 or undated, left out'].append(f"{x['cc']} {x['name']}"); continue
+    for la, lo, yr, basis, means, ds in x['records']:
+        if la is None or lo is None: continue
+        if lo > 0: lo -= 360
+        if beside(la, lo): continue
+        sq = (math.floor(la), math.floor(lo))
+        if sq not in onmap:
+            near = [(sq[0] + dy, sq[1] + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (sq[0] + dy, sq[1] + dx) in onmap]
+            if not near: continue
+            sq = min(near, key=lambda q: (q[0] + 0.5 - la) ** 2 + (q[1] + 0.5 - lo) ** 2)
+        c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
+        k = int(x['key'])
+        if k not in c['J'] and k not in c['W'] and k not in c['A']: c['A'][k] = 1e-9; put += 1
+        cr_squares.setdefault(x['cc'], set()).add(f'{sq[0]},{sq[1]}')
+    cr['with a record'] += bool(put); cr['entries added'] += put
+print('country rescue:', cr, flush=True)
+json.dump({'about': 'Squares where a record GBIF files under a country put a bird that country\'s list names (gbif_country_rescue.py). country_check.py counts them as squares of that country.', 'squares': {cc: sorted(v) for cc, v in sorted(cr_squares.items())}, 'leftOut': cr['last recorded before 1950 or undated, left out']}, open(f'{out}/country_rescue_squares.json', 'w'), indent=1)
 print('rescued from older or other records', len(rescued), '| of them known only from before 2005 or from specimens', sum(rescued.values()), flush=True)
 # ---- placed from the checklist's own text. Seven accidentals have no record GBIF can put on the map (five have none there at
 # all, GBIF cannot name two, and one has only skins that were not believed). The AOS Check-list gives the place and date of the

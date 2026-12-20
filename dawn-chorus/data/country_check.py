@@ -1,12 +1,12 @@
 # An outside check for the country the Breeding Bird Survey does not reach: each country's own bird list.
 #
-#   python3 country_check.py raw out
+#   python3 country_check.py raw out [an earlier out/country_check.json, kept as "before"]
 #
 # raw/wiki/XX.txt are the English Wikipedia pages "List of birds of ..." (wiki_lists.py), which follow the AOS
 # Check-list and take their species from Bird Checklists of the World (Avibase). For each country, every species the
 # page does not tag as accidental, vagrant, rare, hypothetical, extirpated or extinct is looked for on the lists of
-# the game's squares in that country (a square belongs to a country when a GeoNames town of that country is in it;
-# Hawaii is the United States towns of admin code HI). Writes out/country_check.json.
+# the game's squares in that country (a square belongs to a country when a GeoNames town of that country is in it,
+# with a few townless islands added by hand; Hawaii is the whole chain). Writes out/country_check.json.
 import csv, json, math, os, re, sys
 raw, out = sys.argv[1], sys.argv[2]
 birds = json.load(open(f'{out}/birds.json'))['birds']
@@ -30,6 +30,15 @@ squares = {}
 for r in csv.reader(open(f'{raw}/cities1000/cities1000.txt', encoding='utf-8'), delimiter='\t', quoting=csv.QUOTE_NONE):
     cc = 'HI' if (r[8] == 'US' and r[10] == 'HI') else r[8]
     squares.setdefault(cc, set()).add(f'{math.floor(float(r[4]))},{math.floor(float(r[5]))}')
+# Islands with birds of their own and no town of 1,000 people: Socorro, Clarion, Guadalupe and the Tres Marias (Mexico),
+# Cocos Island (Costa Rica), and every square of the Hawaiian chain out to Midway and Kure.
+for cc, more in (('MX', [(18, -111), (18, -112), (19, -111), (18, -115), (28, -119), (29, -119), (21, -107), (21, -106)]), ('CR', [(5, -88), (5, -87)])):
+    squares.setdefault(cc, set()).update(f'{a},{b}' for a, b in more)
+squares.setdefault('HI', set()).update(k for k in cells if 18 <= int(k.split(',')[0]) <= 29 and -179 <= int(k.split(',')[1]) <= -154)
+# Squares where a record GBIF files under the country put one of that country's listed birds (gbif_country_rescue.py, read by
+# universe.py): the record's own country field says the square is in the country, town or no town.
+if os.path.exists(f'{out}/country_rescue_squares.json'):
+    for cc, more in json.load(open(f'{out}/country_rescue_squares.json'))['squares'].items(): squares.setdefault(cc, set()).update(more)
 SKIP = {'A', 'V', 'R', 'VR', 'H', 'Ex', 'X', 'Xt', 'xd', 'PE'}
 rows, unmatched, absent = [], {}, {}
 for f in sorted(os.listdir(f'{raw}/wiki')):
@@ -58,6 +67,10 @@ res = {'about': 'Each country\'s bird list (English Wikipedia, "List of birds of
                 '"onNoListThere" names each matched bird on no list in a country that lists it. Written by data/country_check.py.',
        'countries': rows, 'total': {'species entries': tot[0], 'on a list there': tot[1], 'nesting there': tot[2], 'name not matched': tot[3]},
        'onNoListThere': sorted(absent.items(), key=lambda kv: -len(kv[1])), 'nameNotMatched': sorted(unmatched.items(), key=lambda kv: -len(kv[1]))}
+# An earlier run's totals, kept as "before": the lists as they were before gbif_country_rescue.py's records were added.
+if len(sys.argv) > 3:
+    b = json.load(open(sys.argv[3])); res['before'] = b.get('before') or {'total': b['total'], 'note': 'before any record found by gbif_country_rescue.py was added to a list'}
+if os.path.exists(f'{out}/country_rescue_squares.json'): res['recordsLeftOut'] = json.load(open(f'{out}/country_rescue_squares.json'))['leftOut']
 json.dump(res, open(f'{out}/country_check.json', 'w'), indent=1, ensure_ascii=False)
 for r in rows: print(*r)
 print('total', res['total'])
