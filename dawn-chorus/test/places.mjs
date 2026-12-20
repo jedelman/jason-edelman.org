@@ -84,6 +84,31 @@ const ALL = {};
   ok('all three kinds of list are there', parts[0].size > 1200 && parts[1].size > 300 && parts[2].size > 1000);
 }
 
+// ---------------------------------------------------------------- region by region
+{
+  // data/biome-coverage.json is the build's own count, region by region, of the birds the records hold there in
+  // June or January and how many of those are on a list there. The second check counts again from the shipped
+  // lists and the shipped map, without the build: each square's birds go to every region its sixteen cells fall in.
+  const bc = JSON.parse(read('data/biome-coverage.json'));
+  const short = bc.regions.filter((r) => r[4] !== r[5] || r[7].length), kshort = bc.kinds.filter((r) => r[3] !== r[4] || r[6].length);
+  ok('in every region, each bird the records hold there in June or January is on a list there', bc.regions.length > 200 && bc.kinds.length === 15 && short.length === 0 && kshort.length === 0,
+    short.length ? short.slice(0, 3).map((r) => `${r[1]}: ${r[7].slice(0, 3).join(', ')}`).join('; ') : `${bc.regions.length} regions in ${bc.kinds.length} kinds of country`);
+  const mine = new Map(), kinds = new Map();
+  for (const key in ALL) {
+    const [la, lo] = key.split(',').map(Number), list = unpack(ALL[key][1]) || [], codes = new Map();
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const e = ecoAt(la + 0.125 + 0.25 * i, lo + 0.125 + 0.25 * j); if (e && e.offshore === 0) codes.set(e.code, e.l1); }
+    for (const [code, l1] of codes) {
+      if (!mine.has(code)) mine.set(code, new Set()); if (!kinds.has(l1)) kinds.set(l1, new Set());
+      for (const e of list) { mine.get(code).add(e[0]); kinds.get(l1).add(e[0]); }
+    }
+  }
+  const off = bc.regions.filter((r) => !mine.has(r[0]) || mine.get(r[0]).size < r[4]), same = bc.regions.filter((r) => mine.has(r[0]) && mine.get(r[0]).size === r[6]).length;
+  ok('counted again from the shipped lists, every region holds at least the birds recorded there', off.length === 0 && mine.size === bc.regions.length,
+    off.length ? off.slice(0, 4).map((r) => `${r[1]} ${mine.get(r[0])?.size ?? 'absent'} < ${r[4]}`).join('; ') : `${mine.size} regions, ${same} with the same total as the build; ${bc.kinds.map((k) => `${k[1]} ${kinds.get(k[0])?.size}`).join(', ')}`);
+  ok('each of the fifteen kinds of country has the same number of birds on its lists as the build counted', bc.kinds.every((k) => kinds.get(k[0])?.size === k[5]),
+    bc.kinds.filter((k) => kinds.get(k[0])?.size !== k[5]).map((k) => `${k[1]} ${kinds.get(k[0])?.size} vs ${k[5]}`).join(', '));
+}
+
 // ---------------------------------------------------------------- the checklist
 {
   // data/aos-coverage.json is every living species on the AOS checklist, each marked in or with a reason it is not

@@ -55,7 +55,7 @@ Serve this folder with anything static and open `index.html`:
 ## Checks
 
     npm run check            # headless checks on the sim, on the classic land (43 of them)
-    npm run check:places     # headless checks on the map, the lists and the generated birds (71 of them, about three minutes)
+    npm run check:places     # headless checks on the map, the lists and the generated birds (74 of them, about three minutes)
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots
     node test/life.mjs <dir> 1440 900        # the same, for the sights that need many birds on the land
@@ -138,6 +138,42 @@ also asks the question from the other end: 52 birds that should be at 25 named p
 written down from general knowledge before the lists were rebuilt, are looked for on those places' lists. 26 more birds are in the game that the checklist does not
 count (established escapes, mostly parrots and waterfowl), because they are on a June or January list.
 
+**Counted by region.** "In the game" is a count over the whole map, and a bird can be in the game and
+missing from the country it lives in. So `data/biome-coverage.json` takes the same count region by
+region: for each of the 232 regions, the birds the records hold there in a June or a January since 2005,
+and how many of those are on the list of a square of that region. The two numbers are equal in all 232.
+`check:places` reads the file and then counts again from the shipped lists and the shipped map, without
+the build, and gets the same totals. By the fifteen kinds of country:
+
+| Kind of country | Regions | Birds recorded there in June or January | Of them on a list there | On a list there in all |
+|---|---|---|---|---|
+| Arctic Cordillera | 3 | 101 | 101 | 180 |
+| Tundra | 22 | 393 | 393 | 522 |
+| Taiga | 13 | 339 | 339 | 473 |
+| Hudson Plain | 2 | 277 | 277 | 316 |
+| Northern Forests | 14 | 557 | 557 | 701 |
+| Northwestern Forested Mountains | 21 | 614 | 614 | 797 |
+| Marine West Coast Forest | 9 | 592 | 592 | 741 |
+| Eastern Temperate Forests | 35 | 705 | 705 | 850 |
+| Great Plains | 16 | 773 | 773 | 876 |
+| North American Deserts | 15 | 1,197 | 1,197 | 1,347 |
+| Mediterranean California | 3 | 633 | 633 | 773 |
+| Southern Semiarid Highlands | 3 | 643 | 643 | 766 |
+| Temperate Sierras | 14 | 1,262 | 1,262 | 1,348 |
+| Tropical Dry Forests | 27 | 1,678 | 1,678 | 1,840 |
+| Tropical Wet Forests | 35 | 1,766 | 1,766 | 1,889 |
+
+A square that touches several regions counts for each of them, and the last column adds the visitors and
+the old records. What this shows is that the build loses no bird between the records and the lists of
+any region. It does not show that the records hold every bird of a region: a bird nobody reported there
+is on no list there, and regions with few observers have shorter lists than their birds deserve.
+
+Making that count turned up a second set of misnamed birds. GBIF's backbone keeps 34 names as species
+that the checklist holds inside another species or under another name (Hoary Redpoll, Northwestern Crow,
+Cabot's Tern, three fox sparrows, three pygmy-owls and others), and their records were being dropped as
+"not a checklist bird". They are now added to the checklist species they belong to. Nine more are left
+out because their records could belong to more than one checklist species; `SOURCES.md` lists both sets.
+
 **What a player sees of them.** The nesting birds are the ones that can be called down. Each winter some
 of the place's own winter birds come to ground that suits them, drawn as themselves, and at spring and
 autumn dawns a few of its birds of passage go over. They earn nothing, the guide keeps the ones seen, and
@@ -169,13 +205,15 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 71 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 74 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
 the 4,613 squares has lists that unpack to known birds; every one of the 2,195 birds is on some
 square's list and can be drawn, voiced and given a nest; all 2,190 living species on the checklist
-are in the game; and 52 birds known to be at 25 places are on those places' lists. In headless
+are in the game; in each of the 232 regions every bird recorded there in June or January is on a list
+there, by the build's count and by a second count from the shipped files; and 52 birds known to be at
+25 places are on those places' lists. In headless
 Chromium, Norfolk, Honolulu, Havana, Nuuk, Cocos Island and the classic land ran their first days at
 1440x900, and Seattle and Panama City at 390x844, with no page errors, and the screenshots were looked
 at. The location button was run on the pull request's branch preview, over HTTPS, with a granted

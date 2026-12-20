@@ -299,6 +299,69 @@ method that finds the next one. `gbif_names_audit.py` is the nearest thing to on
 name eBird wrote in June and January of 2024 against GBIF's matcher. A name eBird used only in other
 months or other years would get past it.
 
+### The names GBIF keeps apart
+
+The count by region (`data/biome-coverage.json`) lists, as a by-product, every species-rank name with
+records on the map that came out as no bird of the game. Most are escaped cage birds and waterfowl,
+hybrids, and Old World birds far out of range. 34 are birds of the checklist under a name GBIF's backbone
+keeps as a species and the checklist does not, and until this pass their records were dropped. They are
+now added to the checklist species named here (`GBIF_AS` in `data/universe.py`):
+
+| GBIF's name | Read as the checklist's |
+|---|---|
+| *Acanthis hornemanni* (Hoary Redpoll) | *Acanthis flammea*, Redpoll |
+| *Corvus caurinus* (Northwestern Crow) | *Corvus brachyrhynchos*, American Crow |
+| *Passerella megarhyncha*, *P. schistacea*, *P. unalaschcensis* | *Passerella iliaca*, Fox Sparrow |
+| *Thalasseus acuflavidus* (Cabot's Tern) | *Thalasseus sandvicensis*, Sandwich Tern |
+| *Glaucidium californicum*, *G. hoskinsii*, *G. cobanense* | *Glaucidium gnoma*, Northern Pygmy-Owl |
+| *Saxicola stejnegeri* (Amur Stonechat) | *Saxicola maurus*, Asian Stonechat |
+| *Fulica caribaea* (Caribbean Coot) | *Fulica americana*, American Coot |
+| *Stelgidopteryx ridgwayi* | *Stelgidopteryx serripennis*, Northern Rough-winged Swallow |
+| *Amazilia cyanocephala* | *Saucerottia cyanocephala*, Azure-crowned Hummingbird |
+| *Kittacincla malabarica* | *Copsychus malabaricus*, White-rumped Shama |
+| *Aulacorhynchus caeruleogularis* | *Aulacorhynchus prasinus*, Northern Emerald-Toucanet |
+| *Ramphocelus icteronotus* | *Ramphocelus flammigerus*, Flame-rumped Tanager |
+| *Sittasomus griseus* | *Sittasomus griseicapillus*, Olivaceous Woodcreeper |
+| *Xenops genibarbis* | *Xenops mexicanus*, Northern Plain-Xenops |
+| *Phaethornis superciliosus* | *Phaethornis longirostris*, Long-billed Hermit |
+| *Trogon violaceus* | *Trogon caligatus*, Gartered Trogon |
+| *Notharchus macrorhynchos* | *Notharchus hyperrhynchus*, White-necked Puffbird |
+| *Saucerottia saucerottei* | *Saucerottia hoffmanni*, Blue-vented Hummingbird |
+| *Pampa excellens* | *Pampa curvipennis*, Wedge-tailed Sabrewing |
+| *Geothlypis bairdi* | *Geothlypis semiflava*, Olive-crowned Yellowthroat |
+| *Lampornis cinereicauda* | *Lampornis castaneoventris*, White-throated Mountain-gem |
+| *Hylophilus viridiflavus* | *Hylophilus flavipes*, Scrub Greenlet |
+| *Deconychura longicauda* | *Deconychura typica*, Long-tailed Woodcreeper |
+| *Platyrinchus albogularis* | *Platyrinchus mystaceus*, White-throated Spadebill |
+| *Corapipo leucorrhoa* | *Corapipo altera*, White-ruffed Manakin |
+| *Sporophila americana* | *Sporophila corvina*, Variable Seedeater |
+| *Leptotila battyi* | *Leptotila plumbeiceps*, Gray-headed Dove |
+| *Thamnophilus punctatus* | *Thamnophilus atrinucha*, Black-crowned Antshrike |
+| *Myrmeciza immaculata* | *Hafferia zeledoni*, Zeledon's Antbird |
+| *Onychorhynchus mexicanus* | *Onychorhynchus coronatus*, Tropical Royal-Flycatcher |
+
+How far each is checked: a script confirmed that every name on the left is absent from the checklist
+file and every name on the right is on it. Which checklist species a left-hand name belongs to is from
+knowledge of how the checklist treats it, not from reading each account this session. The one read in
+the checklist's own text is the Northwestern Crow, "lost by merger" with the American Crow
+([supplements, 2000 to 2026](https://americanornithology.org/wp-content/uploads/2026/11/1_NACC_Supplements_2000_2026.pdf)).
+English names on the right are the checklist file's. The records involved are few: the largest, the
+fox sparrows, pygmy-owls and Hoary Redpoll, are tens of June or January records each since 2005, because
+eBird, which holds most of the records, already writes these birds under the checklist's names.
+
+Nine names are left out because their records here could belong to more than one checklist species:
+*Troglodytes troglodytes* (Winter Wren or Pacific Wren; 251 June or January records in 6 squares, the
+largest of all the names dropped), *Pica pica*, *Lanius excubitor*, *Anthus spinoletta*, *Motacilla
+flava*, *Momotus momota*, *Basileuterus tristriatus*, *Puffinus assimilis* and *Pterodroma feae*.
+After this pass 88 species-rank names with a June or January record are still no bird of the game:
+two of those nine (the wren and the magpie; the other seven have records only in other months), and
+escapes, hybrids and strays the checklist does not count.
+
+**A source not reached.** The four Hawaiian birds drawn from a relative could have measurements of
+their own from AVOTREX, a published trait dataset for extinct birds. Its data file is on Dryad, which
+refused the automated request, and the R package of the same name holds only its family trees. It was
+not fetched another way. Someone downloading the file by hand could replace the four stand-ins.
+
 ### Corrections made along the way
 
 - AVONET's migration column codes the Purple Martin and the Rufous Hummingbird as sedentary. It was

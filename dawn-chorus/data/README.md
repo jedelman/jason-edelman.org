@@ -21,7 +21,13 @@ not take from it.
 
 The checklist file itself is not in this repository, because its page states no licence. What is here
 is `aos-coverage.json`, which `pack.py` writes: each living species on the checklist by name, and
-whether the game has it.
+whether the game has it. `pack.py` also writes `biome-coverage.json`: for each of the 232 regions and
+each of the 15 kinds of country, the number of birds with a June or January record in a square of the
+region, how many of those are on a list there, and the names of any that are not (none). `universe.py`
+counts it from the raw June and January keys of each square, after the name tables, so a bird lost
+between the records and the lists would show there. It also writes two working lists that are not
+shipped, `out/off_checklist.json` and `out/off_checklist_visitors.json`: every species-rank name with
+records that came out as no bird of the game.
 
 ## Steps
 
@@ -36,7 +42,7 @@ whether the game has it.
     python3 universe.py raw out/eco.json out                          # names, traits, classes, and the checklist check
     python3 gbif_rescue.py raw out                                    # any record at all of the checklist species still absent
     python3 universe.py raw out/eco.json out                          # again, with what the rescue found
-    python3 pack.py raw out ../js/geo                                 # the shipped modules, and aos-coverage.json
+    python3 pack.py raw out ../js/geo                                 # the shipped modules, aos-coverage.json and biome-coverage.json
 
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**
 The first build sent four to eighteen requests at once and GBIF answered "too many requests" (HTTP 429)
@@ -151,6 +157,8 @@ None was checked against the checklist's supplements.
   "Northern House Wren / Kalinago Wren".
 - `GBIF_AS`: a species GBIF keeps apart and the checklist does not, read as the checklist's. GBIF's
   *Accipiter gentilis* on this map is read as the American Goshawk.
+  34 more were added on 2026-12-20, found by the count by region below (the table is in
+  `SOURCES.md`, "The names GBIF keeps apart", with the nine left out as ambiguous).
 - `AVO_ALIAS`: species split since AVONET was made take the measurements of the species they came
   out of, flagged in the game.
 

@@ -98,8 +98,10 @@ for J_ in range(eco['rows']):
         if eco['grid'][J_ * eco['cols'] + I_] > 0: landq[(int(eco['latB']) - J_ // n4 - 1, int(eco['lonA']) + I_ // n4)] += 1
 lone = {sq for sq in onmap if sum(landq.get((sq[0] + j, sq[1] + i), 0) for j in (-1, 0, 1) for i in (-1, 0, 1)) <= 6}
 cells = {}
+rawk = {}      # every key with a June or January record in the square, whatever its count: read again at the end, by biome
 for sq in onmap:
     jt, jc = june.get(sq, (0, {})); wt_, wc = jan.get(sq, (0, {})); at, ac = year(sq)
+    if jc or wc: rawk[sq] = set(jc) | set(wc)
     J = {k: c / jt for k, c in jc.items() if c >= MIN_REC and c / jt >= MIN_SHARE} if jt >= MIN_N else {}
     short = sq in lone and len(J) < 10
     if short and jt: J = {k: c / jt for k, c in jc.items()}
@@ -255,13 +257,14 @@ ISLAND = {'troglodytes martinicensis': {(15, -62)},                             
           'chlorophonia sclateri': box((17, 18), range(-68, -65)),                    # Puerto Rican Euphonia
           'chlorophonia flavifrons': box(range(11, 19), range(-65, -58))}             # Lesser Antillean Euphonia
 geo_n = 0
+renamed = {}
 def rekey(K, sci, squares, inside):          # K's counts become a new key named sci, in the squares (or everywhere but them)
     global geo_n
     geo_n += 1; nk = -(100000 + geo_n); moved = 0
     for sq, c in cells.items():
         if (sq in squares) != inside: continue
         for part in ('J', 'W', 'A'):
-            if K in c[part]: c[part][nk] = c[part].pop(K); moved += 1
+            if K in c[part]: c[part][nk] = c[part].pop(K); moved += 1; renamed[(sq, K)] = nk
         if c['wshare'] and K in c['wshare']: c['wshare'][nk] = c['wshare'].pop(K)
     names[str(nk)] = {'sci': sci, 'rank': 'SPECIES', 'family': None, 'order': None, 'status': 'named apart by island', 'vern': None}
     return moved
@@ -313,7 +316,30 @@ AVO_SYN = dict(SAME)
 # A species GBIF keeps apart and the checklist does not: its records are read as the checklist species.
 GBIF_AS = {'melanerpes santacruzi': 'melanerpes aurifrons', 'elaenia cherriei': 'elaenia fallax', 'empidonax occidentalis': 'empidonax difficilis',
            'setophaga auduboni': 'setophaga coronata', 'formicivora intermedia': 'formicivora grisea',
-           **{old: new for new, old in {**SAME, **TAKEN}.items()}, **EBIRD_AS, 'accipiter gentilis': 'astur atricapillus', 'bubulcus coromandus': 'ardea coromanda'}
+           **{old: new for new, old in {**SAME, **TAKEN}.items()}, **EBIRD_AS, 'accipiter gentilis': 'astur atricapillus', 'bubulcus coromandus': 'ardea coromanda',
+           # Names GBIF's backbone keeps as species and the checklist does not: each is a bird the checklist
+           # holds inside another species, or under another name. Found by listing every species-rank name with
+           # records on the map that came out as no bird of the game (out/off_checklist*.json). Left unmapped
+           # because the records could belong to more than one checklist species: Troglodytes troglodytes
+           # (Winter or Pacific Wren), Pica pica, Lanius excubitor, Anthus spinoletta, Motacilla flava,
+           # Momotus momota, Basileuterus tristriatus, Puffinus assimilis, Pterodroma feae.
+           'acanthis hornemanni': 'acanthis flammea', 'corvus caurinus': 'corvus brachyrhynchos',
+           'passerella megarhyncha': 'passerella iliaca', 'passerella schistacea': 'passerella iliaca',
+           'passerella unalaschcensis': 'passerella iliaca', 'thalasseus acuflavidus': 'thalasseus sandvicensis',
+           'glaucidium californicum': 'glaucidium gnoma', 'glaucidium hoskinsii': 'glaucidium gnoma',
+           'glaucidium cobanense': 'glaucidium gnoma', 'amazilia cyanocephala': 'saucerottia cyanocephala',
+           'kittacincla malabarica': 'copsychus malabaricus', 'aulacorhynchus caeruleogularis': 'aulacorhynchus prasinus',
+           'ramphocelus icteronotus': 'ramphocelus flammigerus', 'sittasomus griseus': 'sittasomus griseicapillus',
+           'xenops genibarbis': 'xenops mexicanus', 'phaethornis superciliosus': 'phaethornis longirostris',
+           'trogon violaceus': 'trogon caligatus', 'notharchus macrorhynchos': 'notharchus hyperrhynchus',
+           'saucerottia saucerottei': 'saucerottia hoffmanni', 'pampa excellens': 'pampa curvipennis',
+           'geothlypis bairdi': 'geothlypis semiflava', 'lampornis cinereicauda': 'lampornis castaneoventris',
+           'hylophilus viridiflavus': 'hylophilus flavipes', 'deconychura longicauda': 'deconychura typica',
+           'platyrinchus albogularis': 'platyrinchus mystaceus', 'corapipo leucorrhoa': 'corapipo altera',
+           'sporophila americana': 'sporophila corvina', 'leptotila battyi': 'leptotila plumbeiceps',
+           'saxicola stejnegeri': 'saxicola maurus', 'fulica caribaea': 'fulica americana',
+           'thamnophilus punctatus': 'thamnophilus atrinucha', 'myrmeciza immaculata': 'hafferia zeledoni',
+           'onychorhynchus mexicanus': 'onychorhynchus coronatus', 'stelgidopteryx ridgwayi': 'stelgidopteryx serripennis'}
 avo = {}
 for sheet, col in (('AVONET3_BirdTree', 'Species3'), ('AVONET1_BirdLife', 'Species1'), ('AVONET2_eBird', 'Species2')):   # eBird last: it wins
     for r in csv.DictReader(open(f'{raw}/avonet/{sheet}.csv')): avo[norm(r[col])] = r
@@ -346,6 +372,7 @@ NESTBITS = ['NestSite_ground', 'NestSite_tree', 'NestSite_nontree', 'NestSite_cl
             'NestStr_scrape', 'NestStr_platform', 'NestStr_cup', 'NestStr_dome', 'NestStr_dome_tunnel', 'NestStr_primary_cavity', 'NestStr_second_cavity', 'Parasite']
 
 birds, miss, no_avonet = [], collections.Counter(), []
+dropped_v = []
 allk = collections.Counter(keys); allk.update(akeys)
 for k, wt in allk.most_common():
     nm = names.get(str(k))
@@ -353,7 +380,7 @@ for k, wt in allk.most_common():
     sci = nm['sci']; s = norm(sci)
     s = GBIF_AS.get(s, s)
     a, slash, also = resolve(k, s, nm.get('vern'))
-    if not a and k not in keys: miss['a visitor not on the AOS checklist'] += 1; continue      # strays and escapes the checklist does not count
+    if not a and k not in keys: miss['a visitor not on the AOS checklist'] += 1; dropped_v.append([sci, nm.get('vern'), round(wt, 4)]); continue      # strays and escapes the checklist does not count
     common = ' / '.join(slash) if len(slash) > 1 else a['common_name'] if a else nm.get('vern')
     if not common: miss['no English name'] += 1; continue
     c = norm(common)
@@ -449,6 +476,46 @@ for (lat, lon), c in cells.items():
 print('squares with a June list and no January list', nores, '| lone islands with a short June list', sum(1 for c in cells.values() if c.get('lone')), '| sedentary birds added to them as nesters', lone_added)
 json.dump(packed, open(f'{out}/cells.json', 'w'))
 used = set(i for c in packed.values() for i, *_ in c['sp'])
+
+# ---- by biome. The June and January lists are fetched square by square and the whole-year lists block by block, and a bird
+# with one June record is on the square's list only if the block's whole-year list also has it. So ask, region by region:
+# of the checklist birds with any June or January record in a square of the region, is each on a list of some square there?
+tab = eco['table']
+def regions_of(sq):
+    J0 = (int(eco['latB']) - sq[0] - 1) * n4; I0 = (sq[1] - int(eco['lonA'])) * n4
+    return {eco['grid'][(J0 + j) * eco['cols'] + I0 + i] for j in range(n4) for i in range(n4)} - {0}
+want = collections.defaultdict(set); have = collections.defaultdict(set); nsq = collections.Counter(); offlist = set()
+for sq in onmap:
+    rs = regions_of(sq)
+    h = {i for i, *_ in packed.get(f'{sq[0]},{sq[1]}', {'sp': []})['sp']}
+    w = set()
+    for k in rawk.get(sq, ()):
+        i = key2idx.get(renamed.get((sq, k), k))
+        if i is None: offlist.add(k)
+        else: w.add(i)
+    for r in rs: want[r] |= w; have[r] |= h; nsq[r] += 1
+rows_r = []; l1w = collections.defaultdict(set); l1h = collections.defaultdict(set); l1n = collections.Counter()
+for r in sorted(nsq, key=lambda r: (tab[r]['l1'], tab[r]['c'])):
+    miss = sorted(birds[i]['name'] for i in want[r] - have[r])
+    rows_r.append([tab[r]['c'], tab[r]['n'], tab[r]['l1'], nsq[r], len(want[r]), len(want[r] & have[r]), len(have[r]), miss])
+    l1w[tab[r]['l1']] |= want[r]; l1h[tab[r]['l1']] |= have[r]; l1n[tab[r]['l1']] += 1
+l1names = json.load(open(os.path.join(os.path.dirname(ecof), 'eco_names.json')))['l1']
+rows_1 = [[l, l1names[str(l)].title(), l1n[l], len(l1w[l]), len(l1w[l] & l1h[l]), len(l1h[l]), sorted(birds[i]['name'] for i in l1w[l] - l1h[l])] for l in sorted(l1n)]
+json.dump({'regions': rows_r, 'l1': rows_1}, open(f'{out}/biome_coverage.json', 'w'), ensure_ascii=False)
+short_r = [r for r in rows_r if r[7]]
+print('by biome:', len(rows_r), 'regions in', len(rows_1), 'kinds of country | regions where a checklist bird with a June or January record is on no list there:', len(short_r),
+      '| such birds in all', sum(len(r[7]) for r in rows_r), '| keys recorded and not birds of the checklist', len(offlist), flush=True)
+print('   not birds of the checklist:', collections.Counter((names.get(str(k)) or {}).get('rank') or 'no name' for k in offlist).most_common(), flush=True)
+print('   of species rank:', '; '.join(sorted(f"{(names.get(str(k)) or {}).get('sci')} ({(names.get(str(k)) or {}).get('vern')})" for k in offlist if (names.get(str(k)) or {}).get('rank') == 'SPECIES')), flush=True)
+offn = collections.Counter(); offq = collections.Counter()
+for sq_ in onmap:
+    for src_ in (june, jan):
+        for k_, c_ in src_.get(sq_, (0, {}))[1].items():
+            if k_ in offlist: offn[k_] += c_; offq[k_] += 1
+json.dump(dropped_v, open(f'{out}/off_checklist_visitors.json', 'w'), ensure_ascii=False)
+json.dump(sorted(([(names.get(str(k)) or {}).get('sci'), (names.get(str(k)) or {}).get('vern'), round(offn[k]), offq[k], k] for k in offlist), key=lambda r: -r[2]), open(f'{out}/off_checklist.json', 'w'), ensure_ascii=False)
+for r in short_r[:12]: print('   ', r[0], r[1], '|', r[4], 'recorded,', len(r[7]), 'missing:', ', '.join(r[7][:6]), flush=True)
+for r in rows_1: print('   ', r[0], r[1], '| regions', r[2], '| recorded in June or January', r[3], '| of them on a list', r[4], '| on a list in all', r[5], flush=True)
 
 # ---- the checklist against the game: every living species, in or with the reason it is not
 insci = {norm(b['sci']): b for i, b in enumerate(birds) if i in used}

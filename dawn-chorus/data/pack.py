@@ -144,3 +144,16 @@ about = ('Every living species on the AOS Checklist of North and Middle American
 with open(os.path.join(dest, '..', '..', 'data', 'aos-coverage.json'), 'w', encoding='utf-8') as f:
     f.write('{\n"about": ' + J(about) + ',\n"living": ' + str(cov['living']) + ',\n"tally": ' + J(cov['tally']) + ',\n"species": [\n' + ',\n'.join(J(r) for r in cov['species']) + '\n]}\n')
 print('checklist coverage:', cov['tally'])
+
+# The same count taken place by place: for every region of the map, how many checklist birds the records hold there in
+# June or January, and how many of those are on a list of a square of that region. universe.py does the counting.
+bc = json.load(open(f'{out}/biome_coverage.json'))
+about = ('Bird coverage by region, counted by data/universe.py from the same records the lists are built from. '
+         'A square counts for every region any of its sixteen quarter-degree cells falls in. "recorded" is the number of birds of the game '
+         'with a June or January record since 2005 in a square of the region; "listed" is how many of those are on the list of a square of the region '
+         '(the two must be equal); "all" is every bird on any list there, visitors and old records included; "missing" names any recorded bird on no list. '
+         'Each row of "regions" is [code, name, kind of country, squares, recorded, listed, all, missing]; '
+         'each row of "kinds" is [number, name, regions, recorded, listed, all, missing]. Written by data/pack.py.')
+with open(os.path.join(dest, '..', '..', 'data', 'biome-coverage.json'), 'w', encoding='utf-8') as f:
+    f.write('{\n"about": ' + J(about) + ',\n"kinds": [\n' + ',\n'.join(J(r) for r in bc['l1']) + '\n],\n"regions": [\n' + ',\n'.join(J(r) for r in bc['regions']) + '\n]}\n')
+print('biome coverage', len(bc['regions']), 'regions |', len(bc['l1']), 'kinds | regions with a recorded bird on no list', sum(1 for r in bc['regions'] if r[7]))
