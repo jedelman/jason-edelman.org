@@ -60,7 +60,7 @@ still borrows its summer birds.
     python3 gbif_country_second.py raw out universe.py 2.5            # the pairs still unplaced, asked again: any licence, located or not, every name (129 requests)
     python3 country_residue.py raw out                                # why each is unplaced (copy out/country_residue.json to country-residue.json)
     node residue_by_biome.mjs                                         # the same pairs asked by region (writes residue-by-biome.json)
-    python3 listed_on_word.py raw out listed-on-word.json            # the pairs in countries of three squares or fewer, frozen
+    python3 listed_on_word.py raw out listed-on-word.json            # the pairs no record places, frozen (adds to the file)
     python3 universe.py raw out/eco.json out && python3 pack.py raw out ../js/geo   # again: those go on their country's squares as visitors
     python3 country_check.py raw out country-check.json && python3 country_residue.py raw out   # the counts again (copy both to data/)
     python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
@@ -210,8 +210,8 @@ goes into the lists, with one exception made by hand (`HAND_PLACED` in `universe
 Puerto Rico, four open skins of 1977 labelled with the town of Salinas and no coordinates, put on that
 town's square. **`country_residue.py`** sorts the pairs by what was found: 93 of 116 have no GBIF record in
 the country at all. **`residue_by_biome.mjs`** asks the same pairs by region and by kind of country.
-**`listed_on_word.py`** takes the pairs left in countries of three squares or fewer (60, all in the
-Caribbean islands) and freezes them in `listed-on-word.json`. `universe.py` puts each on every square of its
+**`listed_on_word.py`** takes the pairs no record places (106; first only countries of three squares or
+fewer, then eight, then all, as the game learned to spread a rarity's chance over its country) and freezes them in `listed-on-word.json`. `universe.py` puts each on every square of its
 country as a visitor, and `pack.py` ships the list as `LISTED` in `birds.js`, so the field guide can say the
 bird is there on the country's list's word. Frozen, because `country_check.py` would stop counting a pair once
 it is placed, and the next build would drop it.

@@ -592,6 +592,8 @@ export async function rosterFor(lat, lon) {
       if (flags.includes('P')) def.placed = (B.PLACED || {})[row[C.sci]] || null; // no record in the data: here on the record the checklist gives
       const lw = (B.LISTED || {})[row[C.sci]];      // on this square only because its country's bird list names it
       if (lw) def.listed = lw[`${cell.lat},${cell.lon}`] || (cell.src && lw[`${cell.src.lat},${cell.src.lon}`]) || null;
+      // its chance is spread over every square of the country: on any one, the rarest class's chance over their number
+      if (def.listed) { def.listedSquares = Object.values(lw).filter((c) => c === def.listed).length; def.listedShare = 1 / def.listedSquares; }
       (guest === 'winter' ? winter : passing).push(def);
     } else if (def.parasite) parasites.push(def);
     else species.push(def);

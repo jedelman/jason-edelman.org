@@ -292,24 +292,24 @@ own) and Puerto Rico's (four). The one bird no touching biome has is the Barolo 
 list, a seabird of which GBIF has no record there. These are weaker questions than the country one: a
 region or a biome shared with a neighbour counts. They are also the questions the lists are built to answer.
 
-**On the list's word, in the small countries.** In a small country every square is close to anywhere a
-bird could be in it, and a rarity, which keeps no regular territory, may turn up on any of them (Jason, 12-20:
-"no one has identified a regular territory for these rarities"). So in countries of eight squares or fewer,
-the 88 pairs no record places now go onto every square of their country as visitors (`data/listed_on_word.py`,
-frozen in `data/listed-on-word.json`): 58 across the Lesser Antilles and the Turks and Caicos (21 on Anguilla,
-the Barolo Shearwater on Antigua among them; three squares or fewer, the first step), then 30 in Haiti,
-Jamaica, the Dominican Republic, Puerto Rico and El Salvador. These are the only entries in the game that
-rest on no record since 1950, so the field guide names the country's own list as the reason: "its own bird
-list names it, but no open record since 1950 puts it on this square or anywhere else in" the country. One
-pair is left out on purpose: a page that lists both halves of a split names the Olive-grey Saltator, the South
-American half, where the Central American half (Cinnamon-bellied Saltator) is the bird, already on its squares.
+**On the list's word, spread thin.** A rarity keeps no regular territory, so a country's list that names it
+without a place is telling the truth about it (Jason, 12-20: "no one has identified a regular territory for
+these rarities"; and "We should scale probabilities of appearance by population over area; rarities can have a
+broad area of appearance but a low chance to appear"). So each of the 106 pairs no record places now goes onto
+every square of its country as a visitor (`data/listed_on_word.py`, frozen in `data/listed-on-word.json`), and
+its chance there is the rarest class's chance divided by the number of squares: on Anguilla's two squares a
+half, on Mexico's 222 a 222nd. The whole country holds one rarity's worth of chance. It came in three steps the
+same day: countries of three squares or fewer (58 pairs, the Lesser Antilles and the Turks and Caicos), then
+eight or fewer (30 more, Haiti to El Salvador), then all of them, with the chance spread. These are the only
+entries in the game that rest on no record since 1950, so the field guide names the country's own list as the
+reason: "its own bird list names it, but no open record since 1950 puts it on this square or anywhere else in"
+the country, and says how many squares its chance is spread over.
 
-The count is now 8,716 of 8,752 on a list in their country (6,318 nesting). The 21 pairs left: three are that
-saltator (Belize, Costa Rica, Mexico), one a jaeger recorded far out to sea off Jamaica, one an Eskimo Curlew
-on Costa Rica's list, and sixteen are rarities in the eight larger countries (the Bahamas, Costa Rica, Cuba,
-Greenland, Guatemala, Honduras, Mexico, Nicaragua), where a country's list says nothing about where in it the
-bird is. All 21 are on a list in a kind of country their country touches. This step can be dropped by
-deleting the file and building again.
+The count is now 8,734 of 8,752 on a list in their country (6,320 nesting). The other 18: 15 names the pages
+use that match no bird in the game (nearly all extinct birds the pages do not tag), and three entries left out on
+purpose. A page that lists both halves of a split names the Olive-grey Saltator, the South American half, in
+Belize, Costa Rica and Mexico, where the Central American half (Cinnamon-bellied Saltator) is the bird and is
+already on its squares. To drop the list's-word entries, delete the file and build again.
 
 Three cautions. The pages only said where to look; every entry added rests on a GBIF record, and the
 count from before those were added is kept in the file as "before". A count against the same pages that

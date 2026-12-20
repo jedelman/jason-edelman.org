@@ -41,7 +41,7 @@
    "BS",
    21,
    250,
-   246,
+   250,
    146,
    0,
    137
@@ -59,7 +59,7 @@
    "CR",
    13,
    848,
-   844,
+   847,
    619,
    0,
    102
@@ -68,7 +68,7 @@
    "CU",
    23,
    251,
-   249,
+   251,
    154,
    0,
    147
@@ -104,7 +104,7 @@
    "GL",
    29,
    72,
-   70,
+   72,
    34,
    0,
    181
@@ -122,7 +122,7 @@
    "GT",
    14,
    659,
-   657,
+   659,
    502,
    0,
    125
@@ -140,8 +140,8 @@
    "HN",
    21,
    732,
-   730,
-   535,
+   732,
+   536,
    0,
    67
   ],
@@ -158,7 +158,7 @@
    "JM",
    5,
    202,
-   199,
+   200,
    118,
    2,
    129
@@ -212,8 +212,8 @@
    "MX",
    222,
    1028,
-   1026,
-   901,
+   1027,
+   902,
    0,
    114
   ],
@@ -221,7 +221,7 @@
    "NI",
    15,
    643,
-   642,
+   643,
    500,
    0,
    144
@@ -292,8 +292,8 @@
  ],
  "total": {
   "species entries": 8752,
-  "on a list there": 8716,
-  "nesting there": 6318,
+  "on a list there": 8734,
+  "nesting there": 6320,
   "name not matched": 15
  },
  "onNoListThere": [
@@ -303,114 +303,6 @@
     "BZ",
     "CR",
     "MX"
-   ]
-  ],
-  [
-   "Bridled Quail-Dove",
-   [
-    "BS"
-   ]
-  ],
-  [
-   "Green-breasted Mango",
-   [
-    "BS"
-   ]
-  ],
-  [
-   "Stolid Flycatcher",
-   [
-    "BS"
-   ]
-  ],
-  [
-   "Song Sparrow",
-   [
-    "BS"
-   ]
-  ],
-  [
-   "White-faced Whistling-Duck",
-   [
-    "CR"
-   ]
-  ],
-  [
-   "Eskimo Curlew",
-   [
-    "CR"
-   ]
-  ],
-  [
-   "Short-tailed Shearwater",
-   [
-    "CR"
-   ]
-  ],
-  [
-   "Red-winged Blackbird",
-   [
-    "CU"
-   ]
-  ],
-  [
-   "Black-headed Grosbeak",
-   [
-    "CU"
-   ]
-  ],
-  [
-   "Barrow's Goldeneye",
-   [
-    "GL"
-   ]
-  ],
-  [
-   "Willow Ptarmigan",
-   [
-    "GL"
-   ]
-  ],
-  [
-   "Caribbean Martin",
-   [
-    "GT"
-   ]
-  ],
-  [
-   "Palm Tanager",
-   [
-    "GT"
-   ]
-  ],
-  [
-   "Long-tailed Jaeger",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Sad Flycatcher",
-   [
-    "HN"
-   ]
-  ],
-  [
-   "Parasitic Jaeger",
-   [
-    "JM"
-   ]
-  ],
-  [
-   "Chestnut Munia",
-   [
-    "MX"
-   ]
-  ],
-  [
-   "Northern Pygmy-Owl",
-   [
-    "NI"
    ]
   ]
  ],

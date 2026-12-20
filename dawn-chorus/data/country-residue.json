@@ -1,41 +1,9 @@
 {
 "about": "Each bird a country's list names that is on no list of a square of that country in the game, with what GBIF holds of it there (gbif_country_second.py: any licence, located or not, under every name the records may be filed by). Rows are [country, bird, why it is not placed, GBIF records of it in the country (up to 300 a name), newest year]. Written by data/country_residue.py.",
 "tally": {
-"no record of the bird in the country": 14,
-"open records since 1950, none with a usable position": 3,
-"open records, the newest before 1950 or undated": 2,
-"records only under a non-commercial licence, the newest before 1950 or undated": 1,
-"an open record since 1950, too far offshore for a land square": 1
+"no record of the bird in the country": 3
 },
 "pairs": [
-[
-"BS",
-"Green-breasted Mango",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"BS",
-"Bridled Quail-Dove",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"BS",
-"Song Sparrow",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"BS",
-"Stolid Flycatcher",
-"open records since 1950, none with a usable position",
-16,
-2013
-],
 [
 "BZ",
 "Olive-grey Saltator",
@@ -45,98 +13,7 @@ null
 ],
 [
 "CR",
-"Short-tailed Shearwater",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"CR",
-"White-faced Whistling-Duck",
-"open records, the newest before 1950 or undated",
-15,
-1929
-],
-[
-"CR",
-"Eskimo Curlew",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"CR",
 "Olive-grey Saltator",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"CU",
-"Red-winged Blackbird",
-"open records since 1950, none with a usable position",
-100,
-2006
-],
-[
-"CU",
-"Black-headed Grosbeak",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"GL",
-"Barrow's Goldeneye",
-"open records since 1950, none with a usable position",
-43,
-1950
-],
-[
-"GL",
-"Willow Ptarmigan",
-"open records, the newest before 1950 or undated",
-3,
-1885
-],
-[
-"GT",
-"Caribbean Martin",
-"records only under a non-commercial licence, the newest before 1950 or undated",
-2,
-1915
-],
-[
-"GT",
-"Palm Tanager",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"HN",
-"Sad Flycatcher",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"HN",
-"Long-tailed Jaeger",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"JM",
-"Parasitic Jaeger",
-"an open record since 1950, too far offshore for a land square",
-2,
-2019
-],
-[
-"MX",
-"Chestnut Munia",
 "no record of the bird in the country",
 0,
 null
@@ -144,42 +21,12 @@ null
 [
 "MX",
 "Olive-grey Saltator",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"NI",
-"Northern Pygmy-Owl",
 "no record of the bird in the country",
 0,
 null
 ]
 ],
 "squares": {
-"BS": [
-"20,-74",
-"21,-72",
-"22,-73",
-"22,-74",
-"22,-75",
-"22,-76",
-"23,-75",
-"23,-76",
-"24,-75",
-"24,-76",
-"24,-77",
-"24,-78",
-"24,-79",
-"25,-77",
-"25,-78",
-"25,-79",
-"25,-80",
-"26,-77",
-"26,-78",
-"26,-79",
-"27,-79"
-],
 "BZ": [
 "16,-89",
 "16,-90",
@@ -202,108 +49,6 @@ null
 "9,-84",
 "9,-85",
 "9,-86"
-],
-"CU": [
-"19,-76",
-"19,-78",
-"20,-75",
-"20,-76",
-"20,-77",
-"20,-78",
-"21,-76",
-"21,-77",
-"21,-78",
-"21,-79",
-"21,-80",
-"21,-81",
-"21,-83",
-"21,-85",
-"22,-79",
-"22,-80",
-"22,-81",
-"22,-82",
-"22,-83",
-"22,-84",
-"22,-85",
-"23,-82",
-"23,-83"
-],
-"GL": [
-"60,-46",
-"60,-47",
-"61,-50",
-"63,-51",
-"64,-51",
-"64,-52",
-"65,-38",
-"65,-45",
-"65,-53",
-"66,-54",
-"68,-52",
-"68,-53",
-"69,-52",
-"69,-54",
-"70,-52",
-"70,-53",
-"72,-23",
-"72,-57",
-"73,-21",
-"74,-57",
-"75,-67",
-"76,-69",
-"77,-70",
-"78,-69",
-"78,-70",
-"78,-71",
-"78,-73",
-"80,-63",
-"80,-64"
-],
-"GT": [
-"13,-91",
-"13,-92",
-"14,-90",
-"14,-91",
-"14,-92",
-"14,-93",
-"15,-89",
-"15,-90",
-"15,-91",
-"15,-92",
-"15,-93",
-"16,-90",
-"16,-91",
-"17,-90"
-],
-"HN": [
-"13,-86",
-"13,-87",
-"13,-88",
-"13,-89",
-"14,-83",
-"14,-84",
-"14,-85",
-"14,-86",
-"14,-87",
-"14,-88",
-"14,-89",
-"14,-90",
-"15,-84",
-"15,-85",
-"15,-86",
-"15,-87",
-"15,-88",
-"15,-89",
-"16,-86",
-"16,-87",
-"17,-84"
-],
-"JM": [
-"17,-77",
-"17,-78",
-"18,-77",
-"18,-78",
-"18,-79"
 ],
 "MX": [
 "14,-93",
@@ -528,23 +273,6 @@ null
 "32,-116",
 "32,-117",
 "32,-118"
-],
-"NI": [
-"10,-84",
-"11,-85",
-"11,-86",
-"11,-87",
-"12,-84",
-"12,-85",
-"12,-86",
-"12,-87",
-"12,-88",
-"13,-84",
-"13,-85",
-"13,-86",
-"13,-87",
-"14,-84",
-"14,-85"
 ]
 }
 }

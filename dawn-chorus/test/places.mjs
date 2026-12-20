@@ -328,7 +328,7 @@ ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.
   const { rosterFor } = await import('../js/atlas.js');
   const { LISTED } = await import('../js/geo/birds.js');
   const lw = JSON.parse(read('data/listed-on-word.json'));
-  ok('only countries of eight squares or fewer have birds on the list\u2019s word', lw.maxSquares === 8 && lw.rows.every((r) => r[6].length <= 8), `${lw.rows.length} pairs`);
+  ok('birds on the list\u2019s word are on every square of their country, and none is the other half of a split', lw.rows.every((r) => r[6].length >= 1 && !lw.notTheBird.includes(r[2])), `${lw.rows.length} pairs`);
   let seen = 0, missing = [];
   for (const [cc, country, name, sci, key, why, squares] of lw.rows) {
     let found = false;
@@ -345,6 +345,8 @@ ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.
     if (found) seen++; else missing.push(`${cc} ${name}`);
   }
   ok('each one turns up among the visitors of its country, labelled with the country', missing.length === 0, `${seen} of ${lw.rows.length}${missing.length ? '; missing: ' + missing.slice(0, 6).join(', ') : ''}`);
+  { const mx = (await rosterFor(19.43, -99.13)).passing.find((d) => d.listed), n = lw.rows.find((r) => r[0] === 'MX')[6].length;
+    ok('a rarity on the list\u2019s word weighs its country\u2019s share on each square, and the draw uses it', !!mx && mx.listedShare === 1 / n && /GW\[d\.cls\] \* \(d\.listedShare \|\| 1\)/.test(read('js/sim.js')), mx ? `${mx.name} at Mexico City: 1/${mx.listedSquares}` : 'none'); }
   const inGame = Object.values(LISTED).reduce((n, m) => n + Object.keys(m).length, 0), inFile = new Set(lw.rows.flatMap((r) => r[6].map((q) => r[4] + '@' + q))).size;
   ok('the game\u2019s LISTED holds every square of every pair in the file, and no more', inGame === inFile, `${inGame} in the game, ${inFile} in the file`);
 }

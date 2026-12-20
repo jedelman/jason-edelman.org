@@ -6,8 +6,9 @@
 # pairs stay off the map's squares. A pair already in the file is kept; a run adds only pairs not yet in it.
 # The file is frozen rather than read live because country_check.py, run after universe.py, would stop counting a pair
 # as unplaced once it is placed, and the next build would drop it again.
-# A pair with a located record since 1950 under any licence is placed by that record in universe.py, not on the list's word,
-# so it is left out here. On a file already frozen, drop those pairs without rebuilding the rest:
+# A pair with a located record since 1950 under any licence is placed by that record in universe.py, not on the list's word.
+# The residue this reads is written after that, so it no longer holds such pairs. On a file frozen before a record placed
+# one, drop those pairs without rebuilding the rest (a record far out to sea places nothing, so check the residue first):
 #   python3 listed_on_word.py <raw dir> <out dir> <listed-on-word.json>
 #   python3 listed_on_word.py --drop-recorded <raw dir> <listed-on-word.json>
 import sys, json, glob, os
@@ -26,7 +27,10 @@ if sys.argv[1] == '--drop-recorded':
     d['placedByRecord'] = sorted(set(d.get('placedByRecord', []) + [f'{r[0]} {r[2]}' for r in gone]))
     json.dump(d, open(dest, 'w'), indent=0, ensure_ascii=False); print('dropped', len(gone), [f'{r[0]} {r[2]}' for r in gone], '| left', len(d['rows'])); sys.exit()
 raw, out, dest = sys.argv[1], sys.argv[2], sys.argv[3]
-MAX_SQUARES = 8
+# Then every country (Jason, 12-20: "We should scale probabilities of appearance by population over area; rarities can have
+# a broad area of appearance but a low chance to appear"): the game divides the bird's chance on a square by the number of
+# squares it is spread over (js/atlas.js listedShare, js/sim.js), so the whole country holds one rarity's worth of chance.
+MAX_SQUARES = 10000
 # A page that lists both halves of a split names a bird that is not there: the Olive-grey Saltator is the South American
 # half, and the Central American birds the pages mean are the Cinnamon-bellied Saltator, already on their squares.
 NOT_THE_BIRD = {'Olive-grey Saltator'}
@@ -48,7 +52,6 @@ for cc, name, why, n, newest in res['pairs']:
     if not squares or len(squares) > MAX_SQUARES: left[cc] = left.get(cc, 0) + 1; continue
     x = second.get((cc, name))
     if not x: print('no lookup for', cc, name); continue
-    if recorded(raw, cc, name): continue
     rows.append([cc, country.get(cc, cc), name, x['sci'], int(x['key']), why, sorted(squares)])
 rows.sort()
 json.dump({'about': 'Birds a country\'s own bird list names (English Wikipedia, "List of birds of ...", species tagged accidental, vagrant, rare, '

@@ -76,13 +76,16 @@ export function createSim(opts = {}) {
   // How much likelier the commoner bird is to be the one that comes. The lowest class holds the strays, and at a place
   // with a long list there are more of them than of everything else together, so each one counts for very little.
   const GW = [0.2, 4, 12, 30];
+  // A bird on a square only on its country's list's word is spread over every square of that country: its weight here is
+  // its share of them (Jason, 12-20: "rarities can have a broad area of appearance but a low chance to appear").
+  const gw = (d) => GW[d.cls] * (d.listedShare || 1);
   function drawGuestsFrom(list, n, fits) {
     const pool = list.filter(fits), out = [];
-    let tot = 0; for (const d of pool) tot += GW[d.cls];
+    let tot = 0; for (const d of pool) tot += gw(d);
     while (out.length < n && pool.length) {
       let r = GR() * tot, k = 0;
-      for (; k < pool.length - 1; k++) { r -= GW[pool[k].cls]; if (r <= 0) break; }
-      tot -= GW[pool[k].cls]; out.push(pool.splice(k, 1)[0]);
+      for (; k < pool.length - 1; k++) { r -= gw(pool[k]); if (r <= 0) break; }
+      tot -= gw(pool[k]); out.push(pool.splice(k, 1)[0]);
     }
     return out;
   }
