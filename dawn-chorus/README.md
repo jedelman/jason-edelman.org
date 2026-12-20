@@ -232,23 +232,42 @@ Bermuda and Hawaii, every species a page does not tag as accidental, vagrant, ra
 was looked for on the lists of the game's squares in that country (`data/country_check.py`,
 `data/country-check.json`). A square belongs to a country when a town of 1,000 people is in it; Socorro,
 Clarion, Guadalupe, the Tres Marias, Cocos Island and the whole Hawaiian chain, which have birds and no
-such town, were added by hand. Counted that way, 8,590 of 8,770 entries were on a list in their country.
+such town, were added by hand. Counted that way, 8,580 of 8,752 entries were on a list in their country.
 
-Of the 180 that were not, 15 are names that could not be matched (nearly all extinct birds the pages do
-not tag). The other 165 were taken to GBIF one at a time: any record at all of that bird in that country,
-under an open licence (`data/gbif_country_rescue.py`, 165 requests). 45 had one. 7 of those were left
-where they were, because the newest record in the country is from before 1950 or undated (a Jamaican
-Uniform Crake of 1866, a Guadeloupe Burrowing Owl of 1910). The records of the rest put 32 birds on a
-square as a visitor and showed nine more to be there already, on a square with no town that the record
-places in the country. For the other 120 GBIF holds no open, located record in that country, so the game
-has nothing to place them by and does not. The count is now 8,631 of 8,770 on a list in their country and 6,314 nesting there: Mexico
-1,026 of 1,028, Guatemala 657 of 659, Honduras 729 of 734, Nicaragua 642 of 643, Costa Rica 853 of 857,
-Panama 832 of 835, Cuba 249 of 251, Hawaii 172 of 172, Greenland 69 of 72. The thin spots that remain
-are Caribbean islands: Anguilla (two squares) has 58 of 79, Haiti 206 of 219, Jamaica 191 of 203.
+Of the 172 that were not, 15 are names that could not be matched (nearly all extinct birds the pages do
+not tag). The rest were taken to GBIF one at a time: any record of that bird in that country under an open
+licence (`data/gbif_country_rescue.py`). The records put 32 birds on a square as a visitor and showed
+nine more to be there already, on a square with no town that the record places in the country. A bird
+whose newest record in a country is from before 1950, or undated, was left off (a Jamaican Uniform Crake
+of 1866, a Guadeloupe Burrowing Owl of 1910). The count is now 8,620 of 8,752 on a list in their country
+and 6,313 nesting there: Mexico 1,026 of 1,028, Guatemala 657 of 659, Honduras 728 of 732, Nicaragua 642
+of 643, Costa Rica 844 of 848, Panama 832 of 835, Cuba 249 of 251, Hawaii 172 of 172, Greenland 69 of 72.
 
-Two cautions. The pages only said where to look; every entry added rests on a GBIF record, and the count
-from before those were added is kept in the file as "before". And a count against the same pages that
-pointed to the gaps is no longer a fully independent one for those 41.
+**The 117 still unplaced, one by one.** Each was asked of GBIF again, as widely as it can be asked: any
+licence, with or without a position, under every name the records might be filed by
+(`data/gbif_country_second.py`, 129 requests; `data/country-residue.json` has each pair and its reason).
+
+| GBIF holds, of that bird in that country | Pairs |
+|---|---|
+| No record at all | 93 |
+| Open records, the newest before 1950 or undated | 10 |
+| Open records since 1950, none with a usable position | 6 |
+| Records since 1950 only under a non-commercial licence, which the lists do not use | 5 |
+| Non-commercial records only, the newest before 1950 or undated | 2 |
+| One open record since 1950, a jaeger about 350 km out to sea | 1 |
+
+So for 93 of the 117 the country page names a bird that the largest open store of bird records has never
+recorded in that country; 21 of them are Anguilla's (58 of 79 found), and three are a page listing both
+halves of a split saltator. The game places a bird where a record shows it and nowhere else, so these
+stay off. Up to nine pairs have located records since 1950 under a non-commercial licence (a Great Green
+Macaw in Honduras, a Cuban Crow in the Bahamas, a Pearly-eyed Thrasher on Grenada, a Rock Pigeon in
+Greenland among them); letting those in is a licence decision and was not taken.
+
+Three cautions. The pages only said where to look; every entry added rests on a GBIF record, and the
+count from before those were added is kept in the file as "before". A count against the same pages that
+pointed to the gaps is no longer a fully independent one for those 41 pairs. And some misses were the
+reading of the pages: a tag written "(Ex?)" or "(A?)", and a subspecies line read as its species, each
+corrected in `data/country_check.py` (which is why the total fell from 8,770 entries to 8,752).
 
 **What a player sees of them.** The nesting birds are the ones that can be called down. Each winter some
 of the place's own winter birds come to ground that suits them, drawn as themselves, and at spring and
@@ -285,7 +304,7 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 81 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 82 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of

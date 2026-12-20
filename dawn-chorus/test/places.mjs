@@ -128,6 +128,12 @@ const ALL = {};
   ok('the country count from before GBIF\u2019s country records were added is kept, and adding them lost nothing',
     !!cb && cb['species entries'] === ct['species entries'] && ct['on a list there'] >= cb['on a list there'] && ct['nesting there'] >= cb['nesting there'] && Array.isArray(cn.recordsLeftOut),
     cb ? `before ${cb['on a list there']}, now ${ct['on a list there']}; ${cn.recordsLeftOut.length} pairs left out as last recorded before 1950 or undated` : 'no "before" block');
+  // data/country-residue.json: every pair the country check leaves over has been asked of GBIF and has a reason
+  const rs = JSON.parse(read('data/country-residue.json')), left = cn.onNoListThere.flatMap(([n, ccs]) => ccs.map((c) => `${c} ${n}`)).sort();
+  const told = rs.pairs.filter((r) => r[2] !== 'not asked').map((r) => `${r[0]} ${r[1]}`).sort();
+  ok('every bird a country lists that the game does not place there has been asked of GBIF, and the reason is on file',
+    left.length > 0 && left.join('|') === told.join('|') && rs.pairs.every((r) => r[2] !== 'no record of the bird in the country' || r[3] === 0),
+    `${left.length} pairs: ${Object.entries(rs.tally).map(([k, v]) => `${v} ${k}`).join('; ')}`);
   // data/centroid-check.json: each bird's range centre, from range maps that are no part of the lists either
   const cc = JSON.parse(read('data/centroid-check.json')), tot = cc.byLatitude.reduce((a, r) => [a[0] + r[1], a[1] + r[2], a[2] + r[3]], [0, 0, 0]);
   ok('98 in 100 birds are on a list where the centre of their range falls, and 9 in 10 nest there', cc.birds > 1000 && tot[1] / tot[0] >= 0.98 && tot[2] / tot[0] >= 0.9,

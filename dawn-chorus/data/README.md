@@ -57,6 +57,8 @@ still borrows its summer birds.
     python3 gbif_country_rescue.py raw out 2.5                        # any GBIF record of each bird a country lists that is on no square there (165 requests)
     python3 universe.py raw out/eco.json out && python3 pack.py raw out ../js/geo   # again, with those records as visitors
     python3 country_check.py raw out <the first out/country_check.json>  # again; the first run is kept as "before" (copy out/country_check.json to country-check.json)
+    python3 gbif_country_second.py raw out universe.py 2.5            # the pairs still unplaced, asked again: any licence, located or not, every name (129 requests)
+    python3 country_residue.py raw out                                # why each is unplaced (copy out/country_residue.json to country-residue.json)
     python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
 
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**
@@ -196,6 +198,12 @@ record, CC0 or CC BY, with coordinates). `universe.py` puts each record on its s
 the newest record in the country is before 1950 or undated. These birds are already in the game from
 elsewhere, so no bird is flagged; the entry is a visitor and may rest on an old record or a skin. Of 165
 pairs asked, 45 had a record and 7 of those were left out; 32 birds gained a visitor entry and 41 pairs in all are now on a list in their country.
+
+**`gbif_country_second.py`** asks about the pairs that are left (`out/country_absent.json`, written by
+`country_check.py`) without the licence and position filters, and under each other name the records might
+carry: the page's own scientific name and every name `universe.py` reads as that bird. Nothing it finds
+goes into the lists. **`country_residue.py`** sorts the pairs by what was found: 93 of 117 have no GBIF
+record in the country at all.
 
 **`gbif_rescue.py`** takes the absent species and asks GBIF for any record of each on the map: any
 year, any kind of record (a museum skin counts), still only CC BY 4.0 and CC0, up to 300 a request. It

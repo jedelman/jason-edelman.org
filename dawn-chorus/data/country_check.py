@@ -39,8 +39,8 @@ squares.setdefault('HI', set()).update(k for k in cells if 18 <= int(k.split(','
 # universe.py): the record's own country field says the square is in the country, town or no town.
 if os.path.exists(f'{out}/country_rescue_squares.json'):
     for cc, more in json.load(open(f'{out}/country_rescue_squares.json'))['squares'].items(): squares.setdefault(cc, set()).update(more)
-SKIP = {'A', 'V', 'R', 'VR', 'H', 'Ex', 'X', 'Xt', 'xd', 'PE'}
-rows, unmatched, absent = [], {}, {}
+SKIP = {'A', 'V', 'R', 'VR', 'H', 'Ex', 'Er', 'X', 'Xt', 'xd', 'PE'}
+rows, unmatched, absent, pairs = [], {}, {}, []      # pairs: [country, the game's name, the page's English name, the page's scientific name]
 for f in sorted(os.listdir(f'{raw}/wiki')):
     cc = f[:-4]
     if not f.endswith('.txt') or cc not in squares: continue
@@ -49,17 +49,18 @@ for f in sorted(os.listdir(f'{raw}/wiki')):
         for i, cls, res, kind in cells.get(sq, {'sp': []})['sp']: here[i] = min(here.get(i, 9), kind)
     n = listed = nesting = skipped = nomatch = 0
     for line in open(f'{raw}/wiki/{f}', encoding='utf-8'):
-        m = re.match(r"^[*|]+\s*\[\[([^\]|]+)(?:\|[^\]]*)?\]\].*?''([A-Z][a-z]+ [a-z-]+)''", line)
+        # one bird a line: a single bullet or a table cell (a double bullet is a subspecies), the scientific name before any footnote
+        m = re.match(r"^(?:\*(?!\*)|\|+)\s*\[\[([^\]|]+)(?:\|[^\]]*)?\]\][^<]*?''([A-Z][a-z]+ [a-z-]+)''", line)
         if not m: continue
-        tags = set(re.findall(r'\(([A-Za-z]{1,2})\)', line[m.end():]))
-        if tags & SKIP or re.search(r'extinct|extirpated', line[m.end():], re.I): skipped += 1; continue
+        tags = set(re.findall(r'\(([A-Za-z]{1,2})\??\)', line[m.end():]))      # "(A?)" and "(Ex?)" count as tagged
+        if tags & SKIP or re.search(r'extinct|extirpated|uncertain origin', line[m.end():], re.I): skipped += 1; continue
         n += 1
         ii = find(m[1], m[2])
         if not ii: nomatch += 1; unmatched.setdefault(f'{m[1]} ({m[2]})', []).append(cc); continue
         on = [i for i in ii if i in here]
         if on:
             listed += 1; nesting += any(here[i] == 0 for i in on)
-        else: absent.setdefault(birds[ii[0]]['name'], []).append(cc)
+        else: absent.setdefault(birds[ii[0]]['name'], []).append(cc); pairs.append([cc, birds[ii[0]]['name'], m[1], m[2]])
     rows.append([cc, len(squares[cc]), n, listed, nesting, nomatch, skipped])
 tot = [sum(r[k] for r in rows) for k in (2, 3, 4, 5)]
 res = {'about': 'Each country\'s bird list (English Wikipedia, "List of birds of ...", which follow the AOS Check-list and cite Bird Checklists of the World, Avibase) against the lists of the game\'s squares in that country. '
@@ -72,6 +73,7 @@ if len(sys.argv) > 3:
     b = json.load(open(sys.argv[3])); res['before'] = b.get('before') or {'total': b['total'], 'note': 'before any record found by gbif_country_rescue.py was added to a list'}
 if os.path.exists(f'{out}/country_rescue_squares.json'): res['recordsLeftOut'] = json.load(open(f'{out}/country_rescue_squares.json'))['leftOut']
 json.dump(res, open(f'{out}/country_check.json', 'w'), indent=1, ensure_ascii=False)
+json.dump(pairs, open(f'{out}/country_absent.json', 'w'), indent=0, ensure_ascii=False)
 for r in rows: print(*r)
 print('total', res['total'])
 print('NOT MATCHED', len(unmatched), ':', '; '.join(f'{k} x{len(v)}' for k, v in res['nameNotMatched'][:40]))

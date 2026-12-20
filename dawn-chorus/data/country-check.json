@@ -40,11 +40,11 @@
   [
    "BS",
    20,
-   252,
+   250,
    245,
    141,
    0,
-   135
+   137
   ],
   [
    "BZ",
@@ -58,11 +58,11 @@
   [
    "CR",
    13,
-   857,
-   853,
-   620,
+   848,
+   844,
+   619,
    0,
-   93
+   102
   ],
   [
    "CU",
@@ -85,11 +85,11 @@
   [
    "DO",
    8,
-   247,
-   237,
+   246,
+   236,
    144,
    3,
-   85
+   86
   ],
   [
    "GD",
@@ -139,25 +139,25 @@
   [
    "HN",
    21,
-   734,
-   729,
+   732,
+   728,
    535,
    0,
-   65
+   67
   ],
   [
    "HT",
    7,
-   219,
+   216,
    206,
    132,
    1,
-   61
+   64
   ],
   [
    "JM",
    5,
-   203,
+   202,
    191,
    118,
    2,
@@ -291,9 +291,9 @@
   ]
  ],
  "total": {
-  "species entries": 8770,
-  "on a list there": 8631,
-  "nesting there": 6314,
+  "species entries": 8752,
+  "on a list there": 8620,
+  "nesting there": 6313,
   "name not matched": 15
  },
  "onNoListThere": [
@@ -319,14 +319,6 @@
     "DO",
     "HT",
     "JM"
-   ]
-  ],
-  [
-   "Chestnut Munia",
-   [
-    "HT",
-    "MX",
-    "PR"
    ]
   ],
   [
@@ -411,6 +403,13 @@
    [
     "LC",
     "VC"
+   ]
+  ],
+  [
+   "Chestnut Munia",
+   [
+    "MX",
+    "PR"
    ]
   ],
   [
@@ -534,19 +533,7 @@
    ]
   ],
   [
-   "Scarlet Ibis",
-   [
-    "BS"
-   ]
-  ],
-  [
    "Stolid Flycatcher",
-   [
-    "BS"
-   ]
-  ],
-  [
-   "Giant Kingbird",
    [
     "BS"
    ]
@@ -702,12 +689,6 @@
    ]
   ],
   [
-   "Canada Goose",
-   [
-    "HN"
-   ]
-  ],
-  [
    "Long-tailed Jaeger",
    [
     "HN"
@@ -729,12 +710,6 @@
    "Sad Flycatcher",
    [
     "HN"
-   ]
-  ],
-  [
-   "Snow Goose",
-   [
-    "HT"
    ]
   ],
   [
@@ -768,12 +743,6 @@
    ]
   ],
   [
-   "Pin-tailed Whydah",
-   [
-    "HT"
-   ]
-  ],
-  [
    "Blue-headed Quail-Dove",
    [
     "JM"
@@ -781,12 +750,6 @@
   ],
   [
    "Black-billed Cuckoo",
-   [
-    "JM"
-   ]
-  ],
-  [
-   "Uniform Crake",
    [
     "JM"
    ]
@@ -1031,9 +994,9 @@
  ],
  "before": {
   "total": {
-   "species entries": 8770,
-   "on a list there": 8590,
-   "nesting there": 6289,
+   "species entries": 8752,
+   "on a list there": 8580,
+   "nesting there": 6288,
    "name not matched": 15
   },
   "note": "before any record found by gbif_country_rescue.py was added to a list"

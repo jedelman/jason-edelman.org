@@ -420,7 +420,7 @@ the rules describe how these kinds of birds behave, not one region's community.
 - Nobody has compared the songs by ear with recordings.
 - The distance at which house sparrows reach a box, and the rates of every power, are the game's own numbers.
 - The real places: nobody has checked a generated bird's nest site, picture or voice against a field
-  guide, beyond a few dozen read by eye. The lists were compared with the Breeding Bird Survey (United States and Canada), with range centres and with 32 country lists, not with a breeding bird atlas. 124 bird-and-country pairs from those lists are on no square of their country, because GBIF holds no open, located record there since 1950 (`data/country-check.json`, `onNoListThere`).
+  guide, beyond a few dozen read by eye. The lists were compared with the Breeding Bird Survey (United States and Canada), with range centres and with 32 country lists, not with a breeding bird atlas. 117 bird-and-country pairs from those lists are on no square of their country: for 93 GBIF holds no record of the bird there at all, and for the rest none that is open, located and from 1950 or later (`data/country-residue.json`).
 - The name tables that tie the checklist's names to GBIF's and AVONET's were written from memory of
   the checklist's changes and checked only against the files, not against the checklist's supplements.
 - AVONET's licence is not confirmed, and neither are the terms for the AOS checklist file. `js/geo/birds.js`
