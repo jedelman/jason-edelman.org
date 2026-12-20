@@ -15,6 +15,7 @@ import { T, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, CLASSIC, TERRAIN, setRoster
 import { landFor, CLASSIC_LAND } from './biomes.js';
 import { WORLD } from './geo/world.js';
 import { BANDS } from './geo/bands.js';
+import { groupFrom } from './groups.js';
 
 // ---------------------------------------------------------------- the ecoregion raster
 let GRID = null;
@@ -579,9 +580,10 @@ export async function rosterFor(lat, lon) {
     const hand = bySci.get(row[C.sci]) || byName.get(row[C.name]); // the checklist renames birds; the painted ones answer to either name
     const guest = kind === 1 ? 'winter' : kind === 2 || flags.includes('N') ? 'passing' : null;
     if (hand && hand.invader && !guest) { invaders.push(hand); continue; }
-    if (hand && !guest) { species.push({ ...hand, resident: !!stays, rarity: +(hand.rarity * [0.5, 0.75, 1, 1.15][cls]).toFixed(2), cls, painted: true }); continue; }
+    if (hand && !guest) { species.push({ ...hand, group: groupFrom((B.GROUPS || [])[i]) || hand.group, resident: !!stays, rarity: +(hand.rarity * [0.5, 0.75, 1, 1.15][cls]).toFixed(2), cls, painted: true }); continue; }
     const def = hand ? { ...hand, cls, painted: true } : makeDef(row, i, cls, stays, B);
     if (row[C.also]) def.also = row[C.also]; // species whose records GBIF files with this one's
+    def.group = groupFrom((B.GROUPS || [])[i]) || def.group || null; // how many are seen together, by season (eBird counts)
     if (flags.includes('K')) def.kin = (B.KIN || {})[row[C.sci]] || null; // measured from a living relative
     if (guest) {
       def.guest = guest; def.haunt = hauntOf(def, hand ? null : row); def.haunts = HAUNT[def.haunt];

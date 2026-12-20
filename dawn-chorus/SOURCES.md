@@ -21,13 +21,15 @@ songs against recordings. Those two checks are the sections "The rules against t
 | [Macaulay Library](https://www.macaulaylibrary.org/), Cornell Lab of Ornithology | The recording Birds of the World features for each species | Measuring pitch and timing for the songs (see "The songs") |
 | [North American Breeding Bird Survey Dataset 1966 to 2025](https://doi.org/10.5066/P144YU3S), 2026 release (Ziolkowski, Lutmerding, Skalos, English and Hudson; U.S. Geological Survey) | Roadside point counts on fixed routes in the United States and Canada, each June. CC0 | An outside check of the real places' lists, and, for four routes in five, a second source for which birds nest in a square (`data/bbs_check.mjs`, `data/bbs_nesters.py`). The raw files are not in this repository; the summaries `data/bbs-check.json` and `data/bbs-added.json` are |
 | English Wikipedia, "List of birds of ..." for 32 countries and territories (for example [Nicaragua](https://en.wikipedia.org/wiki/List_of_birds_of_Nicaragua)), read 2026-12-20 | Country bird lists that follow the AOS Check-list and cite Bird Checklists of the World (Avibase, D. Lepage) as their source. CC BY-SA | An outside check only: whether each listed, non-accidental species is on a list of a square in that country (`data/country_check.py`). The pages are not in this repository and nothing in the game is taken from them; `data/country-check.json` holds the counts and the names not found. Avibase itself refuses automated requests and was not read |
+| [EOD – eBird Observation Dataset](https://doi.org/10.15468/aomfnb), Cornell Lab of Ornithology, through GBIF, CC BY 4.0 | The number of birds written on each checklist record | How many of a kind are seen together in June, September and January (`data/groups.json`): a wren alone or in twos, a starling in a crowd |
 | Peer-reviewed papers, found through [Consensus](https://consensus.app/) | Abstracts and summaries, not full texts | The rules (see "The rules against the evidence") and the "From study" lines |
 
 Each bird's guide entry links to the pages it was checked against. The Marsh Wren has one source only: its Audubon
 page could not be found. The Carolina Chickadee has one source only, for the reason in the table.
 
-Not reachable from the session that did this work: Cornell's All About Birds and eBird (both refuse automated
-requests) and Wikipedia (rate-limited). None was used. The papers were read as the abstract and summary that
+Not reachable from the session that did this work: Cornell's All About Birds and the eBird site (both refuse automated
+requests) and Wikipedia (rate-limited). None was used. The eBird counts above came through GBIF's open copy of
+the eBird data, not from eBird's own site. The papers were read as the abstract and summary that
 Consensus returns, not as full texts, so a figure quoted from one is the figure its abstract gives.
 
 ## The songs

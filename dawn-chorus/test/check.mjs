@@ -85,5 +85,23 @@ for (const seed of [1, 2, 3]) {
   const b = (id) => SP[id].broods, c = (id) => SP[id].clutch;
   ok('clutches and broods follow the field guides', c('nobo') === 12 && c('beki') === 6 && c('wodu') === 10 && b('woth') === 2 && b('eame') === 2 && b('nomo') === 3 && b('eabl') === 3);
 }
+{
+  // Wrens don't travel in flocks: who arrives, winters and gathers in what company, from eBird counts
+  const { SP } = await import('../js/data.js');
+  const { arriving, party, flocks, groupOf } = await import('../js/groups.js');
+  const fs = await import('node:fs');
+  const G = JSON.parse(fs.readFileSync(new URL('../data/groups.json', import.meta.url))).birds;
+  ok('every painted bird carries the group sizes measured for it, the same as data/groups.json', SPECIES.every((s) => { const g = G[s.sci], m = s.group;
+    return g && m && g[5] === 'm' && m.src === 'm' && m.nest === g[0] && m.pass === g[1] && m.winter === g[2] && m.big === g[3]; }));
+  const rs = Array.from({ length: 41 }, (_, k) => k / 40);
+  const always = (id, n) => [0, 1, 2, 3].every((se) => rs.every((r) => arriving(SP[id], se, r) === n));
+  ok('a wren, a thrush, an owl, a woodpecker and a kingfisher arrive as a pair, never a flock', ['cawr', 'woth', 'baow', 'piwo', 'dowo', 'beki'].every((id) => always(id, 2)));
+  ok('blackbirds and waxwings come in flocks in autumn', ['rwbl', 'cewa'].every((id) => Math.max(...rs.map((r) => arriving(SP[id], 2, r))) >= 6));
+  ok('no company is smaller than the pair that will nest, or larger than the sky can show', SPECIES.every((s) => [0, 1, 2, 3].every((se) => rs.every((r) => { const n = arriving(s, se, r); return n >= 2 && n <= 14; }))));
+  ok('a wren winters alone, a starling in a crowd', party(SP.cawr, 0) === 1 && party(SP.eust, 0) >= 8 && party(SP.eust, 1) >= 30 && rs.every((r) => party(SP.cawr, r) <= 5));
+  const flockers = SPECIES.filter((s) => flocks(s)).map((s) => s.id), loners = ['cawr', 'woth', 'baow', 'nomo', 'rthu', 'mawr', 'grca', 'dowo', 'piwo', 'beki', 'prow'];
+  ok('the birds that flock after nesting join the dusk gathering; wrens, thrushes, owls and their like do not', loners.every((id) => !flockers.includes(id)) && ['rwbl', 'basw', 'cewa', 'bobo', 'eust', 'hosp'].every((id) => flockers.includes(id)), flockers.join(' '));
+  ok('a bird with no counts and no counted relative is a pair, now and then a few', (() => { const g = groupOf({}); return g.nest === 2 && g.winter === 2 && g.src === 'u'; })());
+}
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);

@@ -54,8 +54,8 @@ Serve this folder with anything static and open `index.html`:
 
 ## Checks
 
-    npm run check            # headless checks on the sim, on the classic land (43 of them)
-    npm run check:places     # headless checks on the map, the lists and the generated birds (80 of them, about three minutes)
+    npm run check            # headless checks on the sim, on the classic land (50 of them)
+    npm run check:places     # headless checks on the map, the lists and the generated birds (91 of them, about three minutes)
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots
     node test/life.mjs <dir> 1440 900        # the same, for the sights that need many birds on the land
@@ -323,6 +323,24 @@ autumn dawns a few of its birds of passage go over. They earn nothing, the guide
 the Land tab lists all three lists by name. A stray that has been recorded once in the block is far less
 likely to turn up than a regular migrant.
 
+**Who keeps company.** Jason, 2026-12-20: "Next pass - bird behavior! Wrens don't travel in flocks." How many of a
+kind are seen together comes from eBird: the number written on up to 120 checklist records per bird in each of
+June, September and January, 2015 to 2024 (the eBird Observation Dataset on GBIF, CC BY 4.0; 300 records for the
+painted thirty). The middle count by season decides the company a bird arrives in, winters in and leaves in. A
+Carolina Wren is counted alone in June and January and in twos in September, so it always arrives as the pair
+that will nest; a Red-winged Blackbird is counted in fours to sevens, and comes as a loose flock; a European
+Starling winters in groups of nine and one count in ten is 80 or more. A bird that winters alone is scattered
+one to a place. Only the birds whose middle count after nesting is three or more, or whose counts reach twenty
+one time in ten, join the dusk gathering: swallows, blackbirds, waxwings, bluebirds, goldfinches, jays, bobolinks,
+meadowlarks and quail coveys. Wrens, thrushes, owls, mockingbirds, woodpeckers and hummingbirds stay home. Big birds
+fly in a V; small ones in a cloud. A bird with too few counts of its own takes the middle of its genus's, then its
+family's; one with neither is a pair, now and then a few. The field guide's "Company" line says which.
+
+Two things the counts cannot say. A checklist covers a walk of up to a few kilometres, so a count can add up
+birds that were never together: the counts run high for birds that keep apart. And GBIF returns the first records
+it holds, not a random draw, so a bird's sample may lean towards some places and years. The counts say how many,
+not how they move: a flock's shape in the sky is the game's own.
+
 **What is a sketch.** A bird that is not one of the painted thirty gets its shape from its measurements
 and its colours from its family or genus, so the picture is a sketch and not a field mark. Its song has
 a measured or scaled pitch, but the pattern of notes is the game's own. Most generated birds have no
@@ -352,7 +370,7 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 84 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 91 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of

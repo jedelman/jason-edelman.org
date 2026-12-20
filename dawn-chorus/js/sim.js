@@ -8,6 +8,7 @@ import {
   SUCCESSION, NEXT_STAGE, EAT, LOAD, SPECIES, SP, NATIVES, TOOL, RANKS,
 } from './data.js';
 import { CLASSIC_LAND } from './biomes.js';
+import { arriving, party, groupOf } from './groups.js';
 
 const STEP = 0.1;
 const SWEEP = 0.2; // fraction of the day the dawn line takes to cross
@@ -101,9 +102,11 @@ export function createSim(opts = {}) {
     for (const def of who) {
       const tiles = [];
       const where = ground.get(def.haunts.find((t) => ground.has(t)));
-      const flocks = 1 + (def.cls >= 2 ? 1 : 0) + (def.cls >= 3 ? 1 : 0);
-      for (let k = 0; k < flocks; k++) tiles.push(where[(GR() * where.length) | 0]);
-      sim.wintering.push({ def, tiles, n: def.size >= 4 ? 3 + ((GR() * 4) | 0) : 5 + ((GR() * 7) | 0) });
+      const alone = groupOf(def).winter <= 1.5; // a bird that winters alone is scattered, one to a place, over more ground
+      const flocks = (alone ? 2 : 1) + (def.cls >= 2 ? 1 : 0) + (def.cls >= 3 ? 1 : 0);
+      const ns = [];
+      for (let k = 0; k < flocks; k++) { tiles.push(where[(GR() * where.length) | 0]); ns.push(party(def, GR())); }
+      sim.wintering.push({ def, tiles, ns, n: Math.max(...ns) });
       sawGuest(def);
     }
     if (who.length) ev('guests', { defs: who, of: g.winter.length });
@@ -825,7 +828,7 @@ export function createSim(opts = {}) {
       def = def || cands[cands.length - 1];
     }
     const life = (sim.wx && sim.wx.kind === 'fallout' ? 34 : 24) + R() * 6;
-    const o = { id: sim.nextId++, def, t0: sim.t, t1: sim.t + life, y0: 0.14 + R() * 0.72, y1: 0.14 + R() * 0.72, dir: (R(), se < 2 ? 1 : -1), n: 5 + ri(6) };
+    const o = { id: sim.nextId++, def, t0: sim.t, t1: sim.t + life, y0: 0.14 + R() * 0.72, y1: 0.14 + R() * 0.72, dir: (R(), se < 2 ? 1 : -1), n: arriving(def, se, R()) };
     sim.offers.push(o);
     sim.stats.bySp[def.id].seen++;
     ev('offer', { offer: o });

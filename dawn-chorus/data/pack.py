@@ -65,12 +65,18 @@ if os.path.exists(lw):
     for cc, cname, name_, sci_, k, why_, sqs in json.load(open(lw))['rows']:
         if k not in bykey: print('LISTED: no bird with key', k, sci_); continue
         for q in sqs: listed.setdefault(bykey[k], {})[q] = cname
+gj = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'groups.json')
+groups = json.load(open(gj))['birds'] if os.path.exists(gj) else {}
+grp = [(lambda r: None if r is None else [*(int(v) if v == int(v) else v for v in r[:4]), r[5]])(groups.get(b['sci'])) for b in birds]
 write('birds.js', HEAD + '// One row per species recorded on the map, from Greenland to Panama, the Caribbean and Hawaii. Columns in data/README.md.\n'
       + f'export const FAMILIES = {J(fams)};\nexport const ALLOMETRY = {J([round(x, 4) for x in bj["allometry"]])};\nexport const BIRDS = {J(rows_b)};\n'
       + '// PLACED: species on the map only at the place the AOS Check-list gives for its record. KIN: species drawn from a living relative\'s measurements.\n'
       + f'export const PLACED = {J({b["sci"]: b["placed"] for b in birds if b.get("placed")})};\nexport const KIN = {J({b["sci"]: b["kin"] for b in birds if b.get("kin")})};\n'
       + '// LISTED: birds on a square only because its country\'s bird list names them (data/listed-on-word.json): scientific name, then square to country.\n'
-      + f'export const LISTED = {J(listed)};\n')
+      + f'export const LISTED = {J(listed)};\n'
+      + '// GROUPS, one per row of BIRDS: how many are seen together, from eBird counts (data/groups.json): [June median, September median,\n'
+      + '// January median, the larger 90th percentile of September and January, m measured / g as its genus / f as its family], or null.\n'
+      + f'export const GROUPS = {J(grp)};\n')
 
 # ---- cells, one module per ten degrees of latitude
 A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'

@@ -6,6 +6,7 @@ import { T, TERRAIN, isSprawl, NF, FOODS, FOOD_COLOR, SEASONS, DAY, DAYS_PER_SEA
 import { SWEEP, DUSK, NIGHT } from './sim.js';
 import { findPlaces, placeLabel, nestWords, COMMON_WORD, HAB_WORD, NICHE_WORD, MIN_BIRDS, nearestPlace } from './atlas.js';
 import { portraitEl } from './birdart.js';
+import { groupOf, company } from './groups.js';
 import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,8 +31,17 @@ const HOTKEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'];
 const SOUND_ON = '<svg viewBox="0 0 16 16"><path d="M2.500 6v4h2.500l3.500 3V3L5 6z"/><path d="M11 5.500c1.200 1.400 1.200 3.600 0 5M13 3.500c2.200 2.600 2.200 6.400 0 9"/></svg>';
 const SOUND_OFF = '<svg viewBox="0 0 16 16"><path d="M2.500 6v4h2.500l3.500 3V3L5 6z"/><path d="M11 6l3.500 4M14.500 6L11 10"/></svg>';
 
+// How a bird is seen, in words: from the middle of its eBird checklist counts in June, September and January.
+const inA = (v) => v <= 1.5 ? 'alone' : v <= 2.5 ? 'in twos' : v < 6 ? `in groups of about ${Math.round(v)}` : `in flocks of about ${Math.round(v)}`;
+function companyRow(def) {
+  const g = groupOf(def);
+  if (g.src === 'u') return '';
+  const by = g.src === 'g' ? ' of the others of its genus, as it has too few of its own' : g.src === 'f' ? ' of the others of its family, as it has too few of its own' : '';
+  return `<dt>Company</dt><dd>Seen ${inA(g.nest)} in June, ${inA(g.pass)} in September and ${inA(g.winter)} in January${g.big >= 20 ? `; one count in ten is ${g.big} or more` : ''}. That is the middle count on the eBird checklists${by}. A checklist covers a walk, so a count can add up birds that were never together.</dd>`;
+}
+
 const TIPS = {
-  offer: (o) => `A flock of ${plural(o.def.name)} is passing over. Pick it from the list, then choose one of the lit hexes. It is gone when its bar runs out.`,
+  offer: (o) => `${{ pair: `A pair of ${plural(o.def.name)} is`, few: `A few ${plural(o.def.name)} are`, flock: `A flock of ${plural(o.def.name)} is` }[company(o.n)]} passing over. Pick it from the list, then choose one of the lit hexes. It is gone when its bar runs out.`,
   settle: () => 'They will build, lay, and feed their young from the land in reach. Select a nest to see how the pair is doing.',
   chorus: (c) => `The dawn chorus: ${fmt(c.total)} Song from ${c.voices} ${c.voices === 1 ? 'voice' : 'voices'}. A second pair of one species sings half what the first does, a third a third. A new kind of bird is worth more than another of the same.`,
   stake: () => 'The town has staked a hex. When the ring around the flag runs out it becomes lawn, unless a native pair is nesting on it. Then it holds for good.',
@@ -43,7 +53,7 @@ const TIPS = {
   cavity: () => 'A woodpecker has dug a hole. Next year it digs a new one, and the old one is open to birds that cannot dig their own.',
   depart: () => 'The migrants have left for the winter. Pairs that raised young here are the likeliest to come back in spring.',
   nosite: (d) => `Nowhere for a ${d.name} to nest yet. ${d.needs}`,
-  gather: (n) => `Dusk. ${n} young of the year are gathering over the marsh, as they will every evening until the migrants leave. Each one fledged from a nest on this land.`,
+  gather: (n) => `Dusk. ${n} young of the year, of the birds that flock, are gathering over the marsh, as they will every evening until the migrants leave. Each one fledged from a nest on this land.`,
   guestsHere: (e) => `Winter guests are in: ${nameSome(e.defs, 4)}. They do not nest and earn no Song. Each comes to ground that suits it, so what the land holds decides who you see. ${e.of} kinds winter in this country; the guide keeps the ones you have seen.`,
   passageHere: (e) => `Passing through at dawn: ${nameSome(e.defs, 3)}. Migrants stop where there is food to spare, and the guide keeps the ones you have seen.`,
   guests: () => 'Winter guests are down from the north: ducks rafting on open water, geese on the meadows and lawns. They do not nest and earn no Song. Open water and open ground are what bring them.',
@@ -277,7 +287,7 @@ export function createUI(G) {
   function showOffer(o) {
     const sim = G.sim, def = o.def, sites = sim.validSites(def).length, cost = sim.offerCost(def);
     inspect.replaceChildren(head(def));
-    let h = `<div class="i-state"><b>Passing overhead</b> · ${o.n} birds</div>`;
+    let h = `<div class="i-state"><b>Passing overhead</b> · ${o.n === 2 ? 'a pair' : `${o.n} birds`}</div>`;
     h += `<p class="i-p${sites ? '' : ' i-warn'}"><b>${sites ? 'Needs' : 'No site yet'}.</b> ${def.needs}</p>`;
     const wrap = el('div', '', h);
     const b = el('button', 'act', sites ? `Call down to the best site · ${cost} Song` : 'Nowhere to nest yet');
@@ -607,8 +617,9 @@ export function createUI(G) {
         h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
         if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
         if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;
+        h += companyRow(def);
         h += `<dt>Voice</dt><dd>Pitched near ${num(Math.round(d.hz / 10) * 10)} Hz, ${d.measured ? 'the measured peak of its song' : def.order === 'Passeriformes' ? 'the usual pitch for a songbird of its weight' : 'scaled from its weight'}. The pattern of notes is the game\u2019s own.</dd>`;
-        h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e'], ['AOS checklist', 'https://checklist.americanornithology.org/']]);
+        h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['eBird counts', 'https://doi.org/10.15468/aomfnb'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e'], ['AOS checklist', 'https://checklist.americanornithology.org/']]);
       } else h += `<p class="i-fact">${def.fact}</p>`;
       d.appendChild(el('div', '', h));
       return d;
@@ -629,6 +640,7 @@ export function createUI(G) {
       h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
       if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
       if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;
+      h += companyRow(def);
       const nw = nestWords(d.nest);
       h += `<dt>Nest</dt><dd>${nw || 'Not in the nest table. The game gives it the site its family and country suggest.'}</dd>`;
       h += `<dt>Eggs</dt><dd>${d.clutch ? `About ${d.clutch} to a clutch${d.inferred.includes('c') ? ' (the middle figure for its family; none is recorded for the species)' : ''}` : 'No clutch size on record; the game assumes four'}${d.broods ? `, ${d.broods} ${d.broods === 1 ? 'clutch' : 'clutches'} a year${d.inferred.includes('b') ? ' (family figure)' : ''}` : ''}.</dd>`;
@@ -636,11 +648,12 @@ export function createUI(G) {
       h += `<dt>Voice</dt><dd>Pitched near ${num(Math.round(d.hz / 10) * 10)} Hz, ${d.measured ? 'the measured peak of its song' : def.order === 'Passeriformes' ? 'the usual pitch for a songbird of its weight' : 'scaled from its weight'}. The pattern of notes is the game\u2019s own, not a recording of the bird.</dd>`;
       if (def.name.includes(' / ')) h += '<dt>Two names</dt><dd>The records do not tell these species apart, so they share one entry, as a birder writes a slash between two birds that cannot be separated in the field.</dd>';
       if (def.also) h += `<dt>Also here</dt><dd>The records file ${esc(def.also.join(' and '))} with this bird, so any seen here ${def.also.length > 1 ? 'are' : 'is'} counted as it.</dd>`;
-      h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['Nest traits database', 'https://doi.org/10.5281/zenodo.10128906'], ['Amniote life-history database', 'https://doi.org/10.1890/15-0846R.1'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e']]);
+      h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['eBird counts', 'https://doi.org/10.15468/aomfnb'], ['Nest traits database', 'https://doi.org/10.5281/zenodo.10128906'], ['Amniote life-history database', 'https://doi.org/10.1890/15-0846R.1'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e']]);
     } else if (life) {
       h += '<h3 class="i-life-h">The bird itself</h3><p class="i-life-note">The numbers above are the game\u2019s. These are the bird\u2019s.</p><dl class="i-life">';
       for (const [k, label] of LIFE_LABELS) if (life[k]) h += `<dt>${label}</dt><dd>${life[k]}</dd>`;
-      h += '</dl>' + srcLine(life.src);
+      h += companyRow(def);
+      h += '</dl>' + srcLine([...life.src, ...(def.group ? [['eBird counts', 'https://doi.org/10.15468/aomfnb']] : [])]);
     }
     d.appendChild(el('div', '', h));
     return d;
@@ -724,7 +737,7 @@ export function createUI(G) {
       h += '<h3>Works</h3><dl>' + TOOLS.map((t) => `<dt>${t.name}</dt><dd>${t.text}</dd>`).join('') + '</dl>';
       h += '<h3>Things to watch for</h3><dl>'
         + '<dt>The young of the year</dt><dd>Fledged young stay near the nest. Migrants take theirs south in autumn; residents keep theirs until spring.</dd>'
-        + '<dt>The gathering</dt><dd>From midsummer until the migrants leave, the year&rsquo;s young gather over the widest marsh each evening. The flock is as large as the number you fledged.</dd>'
+        + '<dt>The gathering</dt><dd>From midsummer until the migrants leave, the young of the birds that flock after nesting gather over the widest marsh each evening: swallows, blackbirds, waxwings and their like. Wrens, thrushes, owls and the others that keep to themselves stay home. The flock is as large as the number of those young you fledged.</dd>'
         + '<dt>Leaving and coming back</dt><dd>Flocks overhead move up the land in spring and summer and down it in autumn and winter. Your own migrants leave by the south edge and return by it.</dd>'
         + (G.place ? '<dt>Winter guests</dt><dd>Each winter some of this country&rsquo;s winter birds come to ground that suits them. They do not nest and earn no Song.</dd>' : '<dt>Winter guests</dt><dd>Ducks raft on open water and geese graze meadow and lawn. They do not nest and earn no Song.</dd>')
         + '<dt>Lights at night</dt><dd>Every nest shows as a light in its bird&rsquo;s colour until the dawn line reaches it.</dd>'

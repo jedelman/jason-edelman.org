@@ -64,6 +64,8 @@ still borrows its summer birds.
     python3 universe.py raw out/eco.json out && python3 pack.py raw out ../js/geo   # again: those go on their country's squares as visitors
     python3 country_check.py raw out country-check.json && python3 country_residue.py raw out   # the counts again (copy both to data/)
     python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
+    python3 ebird_counts.py out/birds.json raw/counts 1.0              # how many are seen together: eBird counts, three months per bird (6,600 requests)
+    python3 groups.py raw/counts out/birds.json groups.json && python3 pack.py raw out ../js/geo   # the group sizes, shipped as GROUPS
 
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**
 The first build sent four to eighteen requests at once and GBIF answered "too many requests" (HTTP 429)
@@ -210,6 +212,12 @@ goes into the lists, with one exception made by hand (`HAND_PLACED` in `universe
 Puerto Rico, four open skins of 1977 labelled with the town of Salinas and no coordinates, put on that
 town's square. **`country_residue.py`** sorts the pairs by what was found: 93 of 116 have no GBIF record in
 the country at all. **`residue_by_biome.mjs`** asks the same pairs by region and by kind of country.
+**`ebird_counts.py`** asks GBIF, for each bird, for up to 120 eBird checklist records (dataset 4fa7b334, CC BY 4.0) in each of
+January, June and September 2015 to 2024, and keeps the number of birds written on each. **`groups.py`** takes the middle count
+of each month with fifteen counts or more, and the larger 90th percentile of September and January, into `groups.json`; a
+bird with too few counts takes the middle of its genus's measured birds, then its family's. `pack.py` ships them as `GROUPS`
+in `birds.js`, one per row of `BIRDS`, and the painted thirty carry theirs in `js/data.js` (a check holds the two the same).
+
 **`listed_on_word.py`** takes the pairs no record places (106; first only countries of three squares or
 fewer, then eight, then all, as the game learned to spread a rarity's chance over its country) and freezes them in `listed-on-word.json`. `universe.py` puts each on every square of its
 country as a visitor, and `pack.py` ships the list as `LISTED` in `birds.js`, so the field guide can say the

@@ -298,6 +298,17 @@ for (const [name, la, lo, , k] of BEYOND) {
   const sim2 = createSim({ seed: 12, ...opts }); let ok2 = false;
   while (sim2.t < DAY * 12 && !ok2) { sim2.step(0.5); for (const e of sim2.events.splice(0)) if (e.type === 'guests') ok2 = sim2.wintering.length === e.defs.length && sim2.wintering.every((w) => w.tiles.length && w.tiles.every((i) => w.def.haunts.includes(sim2.terr[i]))); }
   ok('each winter flock lands on ground that suits it', ok2);
+  // each winter party is the size its kind is counted in: a bird that winters alone comes alone
+  const { GROUPS } = await import('../js/geo/birds.js');
+  const wellFormed = (g) => g === null || (g.length === 5 && g.slice(0, 4).every((v) => v >= 1 && v < 10000) && ['m', 'g', 'f'].includes(g[4]));
+  ok('every bird on the map has a row of group sizes, measured, from its genus or family, or none', GROUPS.length === BIRDS.length && GROUPS.every(wellFormed),
+    `${GROUPS.filter((g) => g && g[4] === 'm').length} measured, ${GROUPS.filter((g) => g && g[4] !== 'm').length} from relatives, ${GROUPS.filter((g) => !g).length} neither, of ${GROUPS.length}`);
+  const rowOf = new Map(BIRDS.map((r, i) => [r[1], GROUPS[i]]));
+  ok('a place\u2019s birds carry their own row\u2019s group sizes', [...place.species, ...guests].every((d) => { const g = rowOf.get(d.sci);
+    return g ? d.group && d.group.nest === g[0] && d.group.pass === g[1] && d.group.winter === g[2] && d.group.big === g[3] && d.group.src === g[4] : !d.group || d.painted; }));
+  ok('each winter party is as large as its kind is counted in January, and a bird that winters alone comes alone', sim2.wintering.length > 0 && sim2.wintering.every((w) => w.ns.length === w.tiles.length
+    && w.ns.every((n) => n >= 1 && n <= 30 && (w.def.group && w.def.group.winter <= 1.5 && w.def.group.big <= 4 ? n <= 4 : true))),
+    sim2.wintering.slice(0, 6).map((w) => `${w.def.name} ${w.ns.join('/')}`).join(', '));
   const { sim: s3 } = play('steward', 3, false, opts);
   ok('a played game sees birds of passage by name', [...s3.guestSeen.keys()].some((id) => place.passing.some((d) => d.id === id)), `${s3.guestSeen.size} guests seen in four years`);
   enter(null);

@@ -5,6 +5,7 @@ import { N, NB, RING, col, cx, cy, S, SQ3, WORLD_W, WORLD_H } from './hex.js';
 import { T, isSprawl, isWood, DAY, DAYS_PER_SEASON, EAT, SPECIES } from './data.js';
 import { SWEEP, DUSK, NIGHT } from './sim.js';
 import { portrait } from './birdart.js';
+import { groupOf, flocks } from './groups.js';
 
 const LS = 1.6;
 const hsh = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
@@ -400,7 +401,7 @@ export function createRenderer(canvas, sim) {
     }
     return best;
   }
-  const flockers = (p) => !p.def.invader && !p.def.nocturnal && p.def.size <= 3;
+  const flockers = (p) => !p.def.invader && !p.def.nocturnal && p.def.size <= 3 && flocks(p.def); // wrens and thrushes keep to themselves
   function youngAbroad() { let n = 0; for (const p of sim.pairs) if (flockers(p)) n += p.fledgedYear; return n; }
   function raise(mode) {
     const lift = mode === 'lift';
@@ -508,10 +509,11 @@ export function createRenderer(canvas, sim) {
         for (let f = 0; f < w.tiles.length; f++) {
           const i = w.tiles[f], x0 = cx(i), y0 = cy(i);
           if (!vis(x0, y0)) continue;
-          for (let q = 0; q < w.n; q++) {
+          const n = w.ns ? w.ns[f] : w.n, sp = Math.sqrt(Math.max(1, n / 6)); // a big flock spreads over more ground
+          for (let q = 0; q < n; q++) {
             const sd = i * 13 + q * 7 + f;
             const drift = afloat ? 5 : 0, hop = afloat ? 0 : Math.max(0, Math.sin(t * 1.3 + sd)) * 1.5;
-            const x = x0 + (hsh(sd, 210) - 0.5) * 40 + Math.sin(t * 0.13 + sd) * drift, y = y0 + (hsh(sd, 230) - 0.5) * 30 + Math.cos(t * 0.11 + sd * 2) * drift * 0.6 - hop;
+            const x = x0 + (hsh(sd, 210) - 0.5) * 40 * sp + Math.sin(t * 0.13 + sd) * drift, y = y0 + (hsh(sd, 230) - 0.5) * 30 * sp + Math.cos(t * 0.11 + sd * 2) * drift * 0.6 - hop;
             if (afloat) { ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(x - 6 * k, y + 2 * k, 5 * k, 0.6 * k); }
             else { ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(x + 1, y + 3 * k, 3.4 * k, 1.2 * k, 0, 0, 7); ctx.fill(); }
             sprite(x, y, hsh(sd, 250) > 0.5 ? 0 : Math.PI, w.def, false, t, sd, 0.8 * k);
@@ -867,8 +869,9 @@ export function createRenderer(canvas, sim) {
         ctx.fillStyle = 'rgba(30,30,40,0.55)';
         if (e.defs) {
           // a real place: a company of each kind of migrant, drawn as itself
-          const per = Math.min(9, Math.ceil(e.n / e.defs.length / 2));
           for (let g = 0; g < e.defs.length; g++) {
+            // each kind in the company it keeps in September: one thrush, a few bluebirds, a stream of swallows
+            const per = Math.max(1, Math.min(12, Math.round(groupOf(e.defs[g]).pass * (0.7 + 0.6 * hsh(e.seed, g + 30)))));
             const def = e.defs[g], gx = WORLD_W * (0.12 + 0.76 * hsh(e.seed, g)), u = fr * 1.25 - 0.25 * hsh(e.seed, g + 9);
             if (u < 0 || u > 1) continue;
             const yy = (WORLD_H + 80) * u - 40, y0 = e.south ? yy : WORLD_H - yy, fs = Math.max(1, 0.62 / z);
@@ -897,8 +900,16 @@ export function createRenderer(canvas, sim) {
       ctx.globalAlpha = alpha * clamp((o.t1 - tt) / 1.5, 0, 1) * clamp((tt - o.t0) / 1, 0, 1);
       for (let pass = 0; pass < 2; pass++) {
         for (let b = 0; b < n; b++) {
-          const rowk = Math.ceil(b / 2), side = b % 2 ? 1 : -1;
-          const ox = (-rowk * (7 + def.size * 2.2) + Math.sin(tt * 1.3 + b) * 2) * fs, oy = (side * rowk * (6 + def.size * 1.8) + Math.cos(tt * 1.7 + b * 2) * 2) * fs;
+          // big birds fly in a V; a pair flies side by side; small birds go in a loose, shifting cloud
+          let ox, oy;
+          if (def.size >= 4 || n <= 2) {
+            const rowk = Math.ceil(b / 2), side = b % 2 ? 1 : -1;
+            ox = (-rowk * (7 + def.size * 2.2) + Math.sin(tt * 1.3 + b) * 2) * fs; oy = (side * rowk * (6 + def.size * 1.8) + Math.cos(tt * 1.7 + b * 2) * 2) * fs;
+          } else {
+            const r = (8 + Math.sqrt(n) * 7 + def.size * 2) * fs;
+            ox = ((hsh(o.id, b * 2 + 300) - 0.5) * 2 * r + Math.sin(tt * 1.1 + b * 1.7) * 4 * fs) - (b === 0 ? 0 : 4 * fs);
+            oy = (hsh(o.id, b * 2 + 301) - 0.5) * 1.6 * r + Math.cos(tt * 1.4 + b * 2.3) * 4 * fs;
+          }
           const bx = x + Math.cos(h) * ox - Math.sin(h) * oy, by = y + Math.sin(h) * ox + Math.cos(h) * oy;
           if (pass === 0) { ctx.fillStyle = 'rgba(0,0,0,0.16)'; const l = SIZE[def.size - 1] * fs; ctx.beginPath(); ctx.ellipse(bx + 16, by + 26, l * 0.55, l * 0.26, 0, 0, 7); ctx.fill(); }
           else sprite(bx, by, h, def, true, tt, o.id + b, 1.12 * fs);

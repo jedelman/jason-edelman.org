@@ -68,7 +68,7 @@ const rep = (n, notes) => { const o = []; for (let i = 0; i < n; i++) o.push(...
 // them wherever they are on its June list, beside every other bird there (js/atlas.js).
 export const CLASSIC = [
   {
-    id: 'cawr', name: 'Carolina Wren', sci: 'Thryothorus ludovicianus', home: 'scrub', resident: true,
+    id: 'cawr', name: 'Carolina Wren', sci: 'Thryothorus ludovicianus', group: { nest: 1, pass: 2, winter: 1, big: 5, src: 'm' }, home: 'scrub', resident: true,
     nest: 'nook', terr: [T.SCRUB, T.WOOD, T.OLD, T.PAVE], req: null, needs: 'Any nook: a thicket, a woodpile, a box, an eave.',
     diet: { [INSECT]: 1 }, winterDiet: { [INSECT]: 1, [SEED]: 0.5, [FRUIT]: 0.5 },
     range: 2, clutch: 4, broods: 2, perChick: 2, size: 2, song: 2, pts: 1, cost: 4, rarity: 1.2, winterSong: 1,
@@ -79,7 +79,7 @@ export const CLASSIC = [
     voice: rep(3, [['w', 3980, 2440, 0.17, 0.02], ['w', 2880, 2770, 0.1, 0.02], ['w', 3440, 2810, 0.15, 0.04]]),
   },
   {
-    id: 'noca', name: 'Northern Cardinal', sci: 'Cardinalis cardinalis', home: 'scrub', resident: true,
+    id: 'noca', name: 'Northern Cardinal', sci: 'Cardinalis cardinalis', group: { nest: 2, pass: 2, winter: 2, big: 7, src: 'm' }, home: 'scrub', resident: true,
     nest: 'shrub', terr: [T.SCRUB, T.WOOD], req: null, needs: 'A thicket or the edge of young woods.',
     diet: { [SEED]: 1, [FRUIT]: 0.8, [INSECT]: 0.6 },
     range: 2, clutch: 3, broods: 2, perChick: 2, size: 2, song: 2, pts: 1, cost: 4, rarity: 1.2, winterSong: 1,
@@ -90,7 +90,7 @@ export const CLASSIC = [
     voice: [['w', 1810, 2860, 0.17, 0.2], ['w', 1830, 2900, 0.17, 0.12], ['w', 3380, 2160, 0.43, 0.13], ...rep(5, [['w', 1760, 2180, 0.08, 0.06]])],
   },
   {
-    id: 'cach', name: 'Carolina Chickadee', sci: 'Poecile carolinensis', home: 'wood', resident: true,
+    id: 'cach', name: 'Carolina Chickadee', sci: 'Poecile carolinensis', group: { nest: 2, pass: 2.5, winter: 2, big: 6, src: 'm' }, home: 'wood', resident: true,
     nest: 'cavS', terr: null, req: null, needs: 'A small cavity: a woodpecker hole or a nest box.',
     diet: { [INSECT]: 1, [SEED]: 0.7, [FRUIT]: 0.3 },
     range: 2, clutch: 5, broods: 1, perChick: 1.8, size: 1, song: 1, pts: 1, cost: 6, rarity: 1, winterSong: 0.5,
@@ -101,7 +101,7 @@ export const CLASSIC = [
     voice: [['w', 7010, 6380, 0.26, 0.05], ['w', 4270, 4400, 0.3, 0.04], ['w', 6520, 6050, 0.26, 0.06], ['w', 3980, 3890, 0.3, 0]],
   },
   {
-    id: 'dowo', name: 'Downy Woodpecker', sci: 'Dryobates pubescens', home: 'wood', resident: true,
+    id: 'dowo', name: 'Downy Woodpecker', sci: 'Dryobates pubescens', group: { nest: 1, pass: 1, winter: 1, big: 3, src: 'm' }, home: 'wood', resident: true,
     nest: 'excav', terr: [T.WOOD, T.OLD], req: null, needs: 'Woods. It digs its own hole.',
     diet: { [INSECT]: 1 }, winterDiet: { [INSECT]: 1, [SEED]: 0.6 },
     range: 2, clutch: 4, broods: 1, perChick: 2, size: 2, song: 1, pts: 1, cost: 7, rarity: 1, winterSong: 0.5,
@@ -112,7 +112,7 @@ export const CLASSIC = [
     voice: [...rep(14, [['n', 1100, 900, 0.022, 0.018]]), ['b', 5980, 4880, 0.05, 0]],
   },
   {
-    id: 'piwo', name: 'Pileated Woodpecker', sci: 'Dryocopus pileatus', home: 'wood', resident: true,
+    id: 'piwo', name: 'Pileated Woodpecker', sci: 'Dryocopus pileatus', group: { nest: 1, pass: 1, winter: 1, big: 2, src: 'm' }, home: 'wood', resident: true,
     nest: 'excav', terr: [T.OLD], req: null, needs: 'Old woods. Nothing younger has trees big enough.',
     diet: { [INSECT]: 1, [FRUIT]: 0.3 },
     range: 3, clutch: 3, broods: 1, perChick: 3, size: 3, song: 2, pts: 3, cost: 13, rarity: 0.55, winterSong: 0.5, spacing: 2,
@@ -123,7 +123,7 @@ export const CLASSIC = [
     voice: [['b', 2300, 2040, 0.09, 0.1], ...rep(10, [['b', 2100, 1970, 0.07, 0.055]])],
   },
   {
-    id: 'blja', name: 'Blue Jay', sci: 'Cyanocitta cristata', home: 'wood', resident: true,
+    id: 'blja', name: 'Blue Jay', sci: 'Cyanocitta cristata', group: { nest: 2, pass: 3, winter: 2, big: 8, src: 'm' }, home: 'wood', resident: true,
     nest: 'canopy', terr: [T.WOOD, T.OLD], req: null, needs: 'Woods, young or old.',
     diet: { [SEED]: 1, [INSECT]: 0.8, [FRUIT]: 0.6 },
     range: 3, clutch: 4, broods: 1, perChick: 2.5, size: 3, song: 1, pts: 1, cost: 6, rarity: 1, winterSong: 0.5,
@@ -134,7 +134,7 @@ export const CLASSIC = [
     voice: [['h', 1770, 1570, 0.41, 0.2], ['h', 1760, 1590, 0.4, 0]],
   },
   {
-    id: 'woth', name: 'Wood Thrush', sci: 'Hylocichla mustelina', home: 'wood', resident: false,
+    id: 'woth', name: 'Wood Thrush', sci: 'Hylocichla mustelina', group: { nest: 1, pass: 1, winter: 1, big: 3, src: 'm' }, home: 'wood', resident: false,
     nest: 'canopy', terr: [T.WOOD, T.OLD], req: 'interior', needs: 'Deep woods: woods on at least four of its six sides.',
     diet: { [INSECT]: 1, [FRUIT]: 0.5 },
     range: 2, clutch: 4, broods: 2, perChick: 2, size: 2, song: 4, pts: 3, cost: 12, rarity: 0.6, rare: 1, spacing: 1,
@@ -145,7 +145,7 @@ export const CLASSIC = [
     voice: [['w', 2480, 2060, 0.21, 0.03], ['w', 3700, 3050, 0.21, 0.2], ['t', 5740, 5110, 0.4, 0]],
   },
   {
-    id: 'baow', name: 'Barred Owl', sci: 'Strix varia', home: 'wood', resident: true,
+    id: 'baow', name: 'Barred Owl', sci: 'Strix varia', group: { nest: 1, pass: 1, winter: 1, big: 2, src: 'm' }, home: 'wood', resident: true,
     nest: 'cavL', terr: null, req: null, needs: 'A large cavity: a pileated hole or a big box.',
     diet: { [PREY]: 1 },
     range: 4, clutch: 2, broods: 1, perChick: 3, size: 4, song: 2, pts: 4, cost: 12, rarity: 0.55, nocturnal: true, winterSong: 1, spacing: 3,
@@ -156,7 +156,7 @@ export const CLASSIC = [
     voice: [['w', 520, 540, 0.2, 0.12], ['w', 560, 540, 0.2, 0.1], ['w', 520, 600, 0.16, 0.06], ['w', 560, 560, 0.28, 0.3], ['w', 520, 540, 0.2, 0.12], ['w', 560, 540, 0.2, 0.1], ['w', 650, 560, 0.2, 0.05], ['w', 560, 420, 0.5, 0]],
   },
   {
-    id: 'rthu', name: 'Ruby-throated Hummingbird', sci: 'Archilochus colubris', home: 'wood', resident: false,
+    id: 'rthu', name: 'Ruby-throated Hummingbird', sci: 'Archilochus colubris', group: { nest: 1, pass: 1, winter: 1, big: 3, src: 'm' }, home: 'wood', resident: false,
     nest: 'canopy', terr: [T.WOOD, T.OLD, T.SCRUB], req: null, needs: 'Woods or thicket, with flowers in reach.',
     diet: { [NECTAR]: 1, [INSECT]: 0.3 },
     range: 2, clutch: 2, broods: 1, perChick: 1.5, size: 1, song: 1, pts: 2, cost: 7, rarity: 0.8,
@@ -167,7 +167,7 @@ export const CLASSIC = [
     voice: rep(6, [['w', 6800, 5600, 0.03, 0.07]]),
   },
   {
-    id: 'cewa', name: 'Cedar Waxwing', sci: 'Bombycilla cedrorum', home: 'scrub', resident: true,
+    id: 'cewa', name: 'Cedar Waxwing', sci: 'Bombycilla cedrorum', group: { nest: 2, pass: 5, winter: 7.5, big: 34, src: 'm' }, home: 'scrub', resident: true,
     nest: 'canopy', terr: [T.WOOD, T.SCRUB], req: null, needs: 'Thicket or young woods, with fruit in reach.',
     diet: { [FRUIT]: 1, [INSECT]: 0.3 },
     range: 3, clutch: 4, broods: 1, perChick: 2, size: 2, song: 1, pts: 2, cost: 7, rarity: 0.8, breed: 'summer', winterSong: 0.5,
@@ -178,7 +178,7 @@ export const CLASSIC = [
     voice: [['t', 7700, 7570, 0.4, 0.1], ['w', 7080, 7220, 0.45, 0]],
   },
   {
-    id: 'eame', name: 'Eastern Meadowlark', sci: 'Sturnella magna', home: 'meadow', resident: true,
+    id: 'eame', name: 'Eastern Meadowlark', sci: 'Sturnella magna', group: { nest: 1, pass: 1, winter: 3, big: 20, src: 'm' }, home: 'meadow', resident: true,
     nest: 'ground', terr: [T.MEADOW], req: 'open4', needs: 'Wide meadow: at least four meadow hexes together, counting its own.',
     diet: { [INSECT]: 1, [SEED]: 0.8 },
     range: 2, clutch: 4, broods: 2, perChick: 2, size: 3, song: 3, pts: 3, cost: 9, rarity: 0.8, winterSong: 0.3, spacing: 2,
@@ -189,7 +189,7 @@ export const CLASSIC = [
     voice: [['w', 3230, 3090, 0.2, 0.08], ['w', 4220, 2700, 0.44, 0.05], ['w', 4590, 2860, 0.4, 0]],
   },
   {
-    id: 'bobo', name: 'Bobolink', sci: 'Dolichonyx oryzivorus', home: 'meadow', resident: false,
+    id: 'bobo', name: 'Bobolink', sci: 'Dolichonyx oryzivorus', group: { nest: 2, pass: 3, winter: 7, big: 200, src: 'm' }, home: 'meadow', resident: false,
     nest: 'ground', terr: [T.MEADOW], req: 'open4', colonial: 2, needs: 'Wide meadow: at least four meadow hexes together, counting its own.',
     diet: { [INSECT]: 1, [SEED]: 0.6 },
     range: 2, clutch: 5, broods: 1, perChick: 2, size: 2, song: 3, pts: 3, cost: 11, rarity: 0.6, rare: 1,
@@ -200,7 +200,7 @@ export const CLASSIC = [
     voice: [['w', 4310, 2250, 0.1, 0.06], ['w', 4450, 3140, 0.18, 0.06], ['b', 2980, 2180, 0.05, 0.05], ['b', 3610, 2810, 0.06, 0.05], ['b', 2860, 2530, 0.07, 0.04], ['w', 2110, 2160, 0.04, 0.04], ['b', 4220, 3140, 0.12, 0.05], ['w', 2110, 2270, 0.04, 0.04], ['b', 4410, 3980, 0.1, 0.02], ['w', 4550, 7900, 0.18, 0.03], ['b', 4130, 2630, 0.06, 0.03], ['w', 2700, 2650, 0.08, 0]],
   },
   {
-    id: 'eabl', name: 'Eastern Bluebird', sci: 'Sialia sialis', home: 'meadow', resident: true,
+    id: 'eabl', name: 'Eastern Bluebird', sci: 'Sialia sialis', group: { nest: 2, pass: 3, winter: 3, big: 8, src: 'm' }, home: 'meadow', resident: true,
     nest: 'cavS', terr: null, req: 'nearOpen', needs: 'A small cavity in or beside open ground (meadow, bare ground or lawn).',
     diet: { [INSECT]: 1, [FRUIT]: 0.7 },
     range: 2, clutch: 4, broods: 3, perChick: 2, size: 2, song: 2, pts: 2, cost: 7, rarity: 1, winterSong: 0.3, spacing: 1,
@@ -211,7 +211,7 @@ export const CLASSIC = [
     voice: [['w', 2860, 2110, 0.22, 0.07], ['w', 2160, 2300, 0.14, 0.03], ['w', 2300, 1970, 0.22, 0.08], ['w', 2840, 2230, 0.13, 0.04], ['w', 2200, 2480, 0.2, 0]],
   },
   {
-    id: 'amke', name: 'American Kestrel', sci: 'Falco sparverius', home: 'meadow', resident: true,
+    id: 'amke', name: 'American Kestrel', sci: 'Falco sparverius', group: { nest: 1, pass: 1, winter: 1, big: 3, src: 'm' }, home: 'meadow', resident: true,
     nest: 'cavL', terr: null, req: 'nearOpen', needs: 'A large cavity in or beside open ground.',
     diet: { [PREY]: 1, [INSECT]: 0.6 },
     range: 3, clutch: 4, broods: 1, perChick: 2.5, size: 3, song: 1, pts: 3, cost: 10, rarity: 0.6, winterSong: 0.5, spacing: 3,
@@ -222,7 +222,7 @@ export const CLASSIC = [
     voice: rep(6, [['b', 4450, 4720, 0.11, 0.055]]),
   },
   {
-    id: 'kill', name: 'Killdeer', sci: 'Charadrius vociferus', home: 'edge', resident: false,
+    id: 'kill', name: 'Killdeer', sci: 'Charadrius vociferus', group: { nest: 2, pass: 2, winter: 2, big: 15, src: 'm' }, home: 'edge', resident: false,
     nest: 'bare', terr: [T.BARE, T.LAWN], req: null, needs: 'Bare ground, gravel, even a lawn.',
     diet: { [INSECT]: 1 },
     range: 2, clutch: 4, broods: 1, perChick: 0.8, size: 2, song: 1, pts: 1, cost: 3, rarity: 1.3, precocial: true,
@@ -233,7 +233,7 @@ export const CLASSIC = [
     voice: [['w', 4250, 4560, 0.09, 0.03], ['w', 4600, 4400, 0.3, 0.16], ['w', 4250, 4560, 0.09, 0.03], ['w', 4600, 4400, 0.32, 0]],
   },
   {
-    id: 'amgo', name: 'American Goldfinch', sci: 'Spinus tristis', home: 'meadow', resident: true,
+    id: 'amgo', name: 'American Goldfinch', sci: 'Spinus tristis', group: { nest: 2, pass: 2, winter: 3, big: 13, src: 'm' }, home: 'meadow', resident: true,
     nest: 'shrub', terr: [T.SCRUB], req: null, needs: 'A thicket, with seed in reach.',
     diet: { [SEED]: 1 },
     range: 3, clutch: 5, broods: 1, perChick: 1.6, size: 1, song: 2, pts: 2, cost: 6, rarity: 1, breed: 'summer', winterSong: 0.3, cowbirdProof: true,
@@ -244,7 +244,7 @@ export const CLASSIC = [
     voice: [['b', 5300, 4310, 0.05, 0.05], ['w', 4730, 4970, 0.13, 0.03], ['w', 6140, 4360, 0.07, 0.03], ['w', 5840, 4550, 0.085, 0.03], ['w', 6520, 4240, 0.085, 0.03], ['w', 3090, 5110, 0.085, 0.03], ['w', 6230, 5270, 0.13, 0.03], ['w', 3190, 5300, 0.075, 0.035], ['w', 6470, 5300, 0.145, 0.03], ['w', 6420, 5160, 0.145, 0]],
   },
   {
-    id: 'nobo', name: 'Northern Bobwhite', sci: 'Colinus virginianus', home: 'meadow', resident: true,
+    id: 'nobo', name: 'Northern Bobwhite', sci: 'Colinus virginianus', group: { nest: 1, pass: 2, winter: 5, big: 15, src: 'm' }, home: 'meadow', resident: true,
     nest: 'ground', terr: [T.MEADOW, T.SCRUB], req: 'burned', needs: 'Meadow or thicket that has burned in the last two years.',
     diet: { [SEED]: 1, [INSECT]: 0.8 },
     range: 2, clutch: 12, broods: 1, perChick: 0.7, size: 3, song: 2, pts: 1, cost: 9, rarity: 0.6, precocial: true, winterSong: 0.3,
@@ -255,7 +255,7 @@ export const CLASSIC = [
     voice: [['w', 1500, 1560, 0.13, 0.38], ['w', 1570, 2580, 0.21, 0]],
   },
   {
-    id: 'basw', name: 'Barn Swallow', sci: 'Hirundo rustica', home: 'edge', resident: false,
+    id: 'basw', name: 'Barn Swallow', sci: 'Hirundo rustica', group: { nest: 3, pass: 5, winter: 5, big: 30, src: 'm' }, home: 'edge', resident: false,
     nest: 'structure', terr: [T.PAVE], req: null, colonial: 3, needs: 'A building. It nests under the eaves of built hexes.',
     diet: { [INSECT]: 1 },
     range: 4, clutch: 4, broods: 2, perChick: 2, size: 2, song: 1, pts: 1, cost: 4, rarity: 1,
@@ -266,7 +266,7 @@ export const CLASSIC = [
     voice: [['b', 3330, 4130, 0.05, 0.05], ['b', 3750, 4270, 0.12, 0.05], ['b', 2930, 3630, 0.12, 0.045], ['b', 3840, 3560, 0.045, 0.05], ['b', 3050, 3610, 0.11, 0.03], ['w', 4170, 4220, 0.03, 0.03], ['b', 4310, 4880, 0.115, 0.05], ['b', 4830, 4170, 0.03, 0]],
   },
   {
-    id: 'rwbl', name: 'Red-winged Blackbird', sci: 'Agelaius phoeniceus', home: 'marsh', resident: false,
+    id: 'rwbl', name: 'Red-winged Blackbird', sci: 'Agelaius phoeniceus', group: { nest: 4, pass: 5, winter: 7, big: 70, src: 'm' }, home: 'marsh', resident: false,
     nest: 'reed', terr: [T.MARSH], req: null, colonial: 2, needs: 'Marsh.',
     diet: { [INSECT]: 1, [SEED]: 0.6 },
     range: 2, clutch: 3, broods: 2, perChick: 2, size: 2, song: 2, pts: 1, cost: 4, rarity: 1.3,
@@ -277,7 +277,7 @@ export const CLASSIC = [
     voice: [['w', 2020, 1970, 0.06, 0.1], ['w', 2600, 2350, 0.06, 0.04], ['t', 3000, 3700, 0.62, 0]],
   },
   {
-    id: 'mawr', name: 'Marsh Wren', sci: 'Cistothorus palustris', home: 'marsh', resident: false,
+    id: 'mawr', name: 'Marsh Wren', sci: 'Cistothorus palustris', group: { nest: 2, pass: 1, winter: 1, big: 6, src: 'm' }, home: 'marsh', resident: false,
     nest: 'reed', terr: [T.MARSH], req: null, needs: 'Marsh.',
     diet: { [INSECT]: 1 },
     range: 2, clutch: 5, broods: 2, perChick: 1.6, size: 1, song: 2, pts: 2, cost: 7, rarity: 0.8, spacing: 1,
@@ -288,7 +288,7 @@ export const CLASSIC = [
     voice: [['w', 2800, 2700, 0.04, 0.03], ['w', 3200, 3100, 0.04, 0.03], ['t', 3000, 4600, 0.7, 0]],
   },
   {
-    id: 'gbhe', name: 'Great Blue Heron', sci: 'Ardea herodias', home: 'water', resident: true,
+    id: 'gbhe', name: 'Great Blue Heron', sci: 'Ardea herodias', group: { nest: 1, pass: 1, winter: 1, big: 5, src: 'm' }, home: 'water', resident: true,
     nest: 'rookery', terr: [T.WOOD, T.OLD], req: 'nearWater1', colonial: 4, needs: 'Woods beside water or marsh.',
     diet: { [FISH]: 1, [PREY]: 0.4 },
     range: 4, clutch: 3, broods: 1, perChick: 4, size: 5, song: 1, pts: 4, cost: 12, rarity: 0.6, winterSong: 0.3, spacing: 3,
@@ -299,7 +299,7 @@ export const CLASSIC = [
     voice: [['h', 690, 660, 0.22, 0.25], ['h', 680, 600, 0.28, 0]],
   },
   {
-    id: 'beki', name: 'Belted Kingfisher', sci: 'Megaceryle alcyon', home: 'water', resident: true,
+    id: 'beki', name: 'Belted Kingfisher', sci: 'Megaceryle alcyon', group: { nest: 1, pass: 1, winter: 1, big: 2, src: 'm' }, home: 'water', resident: true,
     nest: 'bank', terr: [T.BARE, T.MEADOW, T.SCRUB, T.MARSH], req: 'shore', needs: 'A bank: dry ground or marsh touching open water.',
     diet: { [FISH]: 1 },
     range: 3, clutch: 6, broods: 1, perChick: 2, size: 3, song: 1, pts: 2, cost: 7, rarity: 0.8, winterSong: 0.5, spacing: 3,
@@ -310,7 +310,7 @@ export const CLASSIC = [
     voice: rep(12, [['n', 3700, 2600, 0.065, 0.035]]),
   },
   {
-    id: 'wodu', name: 'Wood Duck', sci: 'Aix sponsa', home: 'water', resident: false,
+    id: 'wodu', name: 'Wood Duck', sci: 'Aix sponsa', group: { nest: 3, pass: 3, winter: 2, big: 17, src: 'm' }, home: 'water', resident: false,
     nest: 'cavL', terr: null, req: 'nearWater2', needs: 'A large cavity within 2 hexes of water or marsh.',
     diet: { [SEED]: 1, [INSECT]: 0.8 },
     range: 2, clutch: 10, broods: 1, perChick: 0.6, size: 4, song: 1, pts: 1, cost: 10, rarity: 0.6, precocial: true,
@@ -321,7 +321,7 @@ export const CLASSIC = [
     voice: [['b', 1690, 3280, 0.34, 0.33], ['b', 1730, 3280, 0.36, 0]],
   },
   {
-    id: 'ospr', name: 'Osprey', sci: 'Pandion haliaetus', home: 'water', resident: false,
+    id: 'ospr', name: 'Osprey', sci: 'Pandion haliaetus', group: { nest: 1, pass: 1, winter: 1, big: 4, src: 'm' }, home: 'water', resident: false,
     nest: 'platform', terr: null, req: 'nearWater2', needs: 'A platform or a great old tree within 2 hexes of water.',
     diet: { [FISH]: 1 },
     range: 5, clutch: 3, broods: 1, perChick: 4, size: 5, song: 1, pts: 5, cost: 14, rarity: 0.5, fidelity: 1,
@@ -332,7 +332,7 @@ export const CLASSIC = [
     voice: [['w', 3190, 2390, 0.115, 0.2], ['w', 3300, 2320, 0.12, 0.16], ['w', 3380, 2370, 0.125, 0.12], ['w', 3380, 2370, 0.125, 0]],
   },
   {
-    id: 'prow', name: 'Prothonotary Warbler', sci: 'Protonotaria citrea', home: 'marsh', resident: false,
+    id: 'prow', name: 'Prothonotary Warbler', sci: 'Protonotaria citrea', group: { nest: 1, pass: 1, winter: 1, big: 4, src: 'm' }, home: 'marsh', resident: false,
     nest: 'cavS', terr: [T.WOOD, T.OLD, T.MARSH], req: 'swamp', needs: 'A small cavity in woods or marsh that touches water or marsh. A swamp.',
     diet: { [INSECT]: 1 },
     range: 2, clutch: 5, broods: 2, perChick: 1.8, size: 1, song: 3, pts: 4, cost: 14, rarity: 0.45, rare: 1,
@@ -343,7 +343,7 @@ export const CLASSIC = [
     voice: [['w', 5340, 6230, 0.13, 0.07], ['w', 5230, 6090, 0.16, 0.05], ...rep(4, [['w', 5330, 5700, 0.17, 0.045]])],
   },
   {
-    id: 'grca', name: 'Gray Catbird', sci: 'Dumetella carolinensis', home: 'scrub', resident: false,
+    id: 'grca', name: 'Gray Catbird', sci: 'Dumetella carolinensis', group: { nest: 1, pass: 2, winter: 1, big: 8, src: 'm' }, home: 'scrub', resident: false,
     nest: 'shrub', terr: [T.SCRUB], req: null, needs: 'A thicket.',
     diet: { [FRUIT]: 1, [INSECT]: 1 },
     range: 2, clutch: 4, broods: 2, perChick: 2, size: 2, song: 2, pts: 2, cost: 6, rarity: 1, cowbirdProof: true,
@@ -354,7 +354,7 @@ export const CLASSIC = [
     voice: [['w', 3330, 3540, 0.21, 0.03], ['w', 2230, 2160, 0.09, 0.15], ['w', 2950, 2670, 0.22, 0.15], ['b', 3140, 2110, 0.15, 0.02], ['b', 2180, 2460, 0.06, 0]],
   },
   {
-    id: 'nomo', name: 'Northern Mockingbird', sci: 'Mimus polyglottos', home: 'scrub', resident: true,
+    id: 'nomo', name: 'Northern Mockingbird', sci: 'Mimus polyglottos', group: { nest: 1, pass: 1, winter: 1, big: 5, src: 'm' }, home: 'scrub', resident: true,
     nest: 'shrub', terr: [T.SCRUB], req: null, needs: 'A thicket.',
     diet: { [FRUIT]: 1, [INSECT]: 1 },
     range: 2, clutch: 4, broods: 3, perChick: 2, size: 2, song: 2, pts: 1, cost: 7, rarity: 0.8, winterSong: 0.5, spacing: 1,
@@ -365,7 +365,7 @@ export const CLASSIC = [
     voice: [['b', 4450, 3700, 0.12, 0.02], ...rep(4, [['b', 4400, 3350, 0.07, 0.022]]), ['w', 3660, 4310, 0.3, 0.2], ['w', 3750, 4080, 0.3, 0.2], ['w', 3330, 3680, 0.2, 0]],
   },
   {
-    id: 'baea', name: 'Bald Eagle', sci: 'Haliaeetus leucocephalus', home: 'water', resident: true,
+    id: 'baea', name: 'Bald Eagle', sci: 'Haliaeetus leucocephalus', group: { nest: 1, pass: 1, winter: 1, big: 4, src: 'm' }, home: 'water', resident: true,
     nest: 'platform', terr: null, req: 'bigWater', needs: 'A platform or a great old tree, with six hexes of open water within 3.',
     diet: { [FISH]: 1, [PREY]: 0.3 },
     range: 6, clutch: 2, broods: 1, perChick: 6, size: 5, song: 1, pts: 10, cost: 24, rarity: 0.35, minYear: 1, rare: 2, winterSong: 1, spacing: 6,
@@ -377,7 +377,7 @@ export const CLASSIC = [
   },
   // Arrive unasked, from the lawns and the roofs.
   {
-    id: 'eust', name: 'European Starling', sci: 'Sturnus vulgaris', home: 'edge', resident: true, invader: true,
+    id: 'eust', name: 'European Starling', sci: 'Sturnus vulgaris', group: { nest: 4, pass: 7, winter: 9, big: 80, src: 'm' }, home: 'edge', resident: true, invader: true,
     nest: 'usurp', terr: null, req: 'nearLawn', needs: 'A woodpecker hole or a big box within 5 hexes of lawn.',
     diet: { [INSECT]: 1 }, lawnOnly: true,
     range: 5, clutch: 5, broods: 2, perChick: 1.5, size: 2, song: 0, pts: 0, cost: 0, rarity: 0,
@@ -388,7 +388,7 @@ export const CLASSIC = [
     voice: [['w', 6700, 8040, 0.36, 0.12], ['n', 6200, 6200, 0.035, 0.1], ['w', 6190, 7920, 0.3, 0.1], ['n', 6280, 6280, 0.03, 0]],
   },
   {
-    id: 'hosp', name: 'House Sparrow', sci: 'Passer domesticus', home: 'edge', resident: true, invader: true,
+    id: 'hosp', name: 'House Sparrow', sci: 'Passer domesticus', group: { nest: 3, pass: 5, winter: 5, big: 20, src: 'm' }, home: 'edge', resident: true, invader: true,
     nest: 'boxsquat', terr: null, req: 'nearPave2', needs: 'A nest box within 2 hexes of a building.',
     diet: { [SEED]: 1 }, lawnOnly: true,
     range: 2, clutch: 5, broods: 2, perChick: 1.2, size: 2, song: 0, pts: 0, cost: 0, rarity: 0,
