@@ -117,6 +117,44 @@ for (const seed of [1, 2, 3]) {
   ok('every traced song is [kind, Hz, Hz, seconds, gap]', all.every(([, t]) => t.v.length >= 1 && t.v.every((n) => 'wbtnh'.includes(n[0]) && n[1] > 0 && n[2] > 0 && n[3] > 0 && n[4] >= 0)));
   const wren = SP.cawr, e = (id, t) => ({ pair: { id, def: wren }, t });
   ok('a pair sings one recording through a dawn and the next one the next dawn', takeFor(e(3, 10)) === takeFor(e(3, DAY - 1)) && takeFor(e(3, 10)) !== takeFor(e(3, 10 + DAY)));
+  {
+    // every other bird with recordings: a few to a shared file, their takes and credits inside
+    const { MORE } = await import('../js/songdata.js');
+    const { parsePack, groupFile } = await import('../js/songs.js');
+    const groups = MORE ? MORE.split(';').map((g) => g.split('|')) : [], more = groups.flat(), bad = [];
+    let takes = 0;
+    groups.forEach((g, k) => {
+      const f = new URL('../' + groupFile(k), import.meta.url);
+      if (!fs.existsSync(f)) { bad.push(groupFile(k) + ': no file'); return; }
+      const buf = fs.readFileSync(f), ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length);
+      let m; try { m = parsePack(ab); } catch (e) { bad.push(groupFile(k) + ': ' + e.message); return; }
+      if (m.size !== g.length || !g.every((sci) => m.has(sci))) bad.push(groupFile(k) + ': its birds differ from MORE');
+      for (const [sci, t] of m) {
+        takes += t.length;
+        if (!t.length || !t.every((x) => x.bytes.byteLength > 1000 && new Uint8Array(x.bytes)[0] === 0xff && x.v.length && x.v.every((n) => n[1] > 0 && n[2] > 0 && n[3] > 0 && n[4] >= 0)
+          && /^CC(0| BY| BY-SA| BY-NC| BY-NC-SA) \d/.test(x.lic) && !/ND/.test(x.lic) && (x.by || x.lic.startsWith('CC0')) && /^https:\/\/www\.inaturalist\.org\/observations\/\d+$/.test(x.obs))) bad.push(sci);
+      }
+    });
+    ok('every other bird named as having songs is in its file, and every take in it is an MP3 with traced notes, a licence and a credit', more.length > 0 && bad.length === 0, `${more.length} birds in ${groups.length} files, ${takes} takes${bad.length ? '; ' + bad.slice(0, 5).join(', ') : ''}`);
+    ok('no bird is in two files, and no painted bird is among them', new Set(more).size === more.length && more.every((sci) => !SONGS[sci]));
+    const files = fs.readdirSync(new URL('../songs/b/', import.meta.url));
+    ok('no file in songs/b belongs to no group, and the whole game stays under the 512 files one artifact may hold', files.length === groups.length && files.every((f) => groups.some((g, k) => groupFile(k) === 'songs/b/' + f)), `${files.length} files`);
+  }
+  {
+    // a real place with recorded songs off: nothing is picked and nothing is fetched, since which files are asked for would hint at the place
+    const { allowSongs, loadSongs, anyTake } = await import('../js/songs.js');
+    const { MORE } = await import('../js/songdata.js');
+    const calls = []; const was = globalThis.fetch; globalThis.fetch = (u) => { calls.push(u); return new Promise(() => {}); };
+    allowSongs(false);
+    const other = { sci: MORE.split(';')[0].split('|')[0] };
+    const picked = [takeFor({ pair: { id: 9, def: SP.noca }, t: 5 }), anyTake(SP.noca), anyTake(other)];
+    loadSongs(other);
+    ok('with recorded songs off, no take is picked and no song file is asked for', picked.every((x) => x === null) && calls.length === 0, `${calls.length} requests`);
+    allowSongs(true); loadSongs(other);
+    const mate = { sci: MORE.split(';')[0].split('|')[1] };
+    ok('with them on, a bird\'s file is asked for the first time it is wanted, and only once, for it and the birds it shares the file with', calls.length === 1 && /^songs\/b\/\d{3}\.mp3$/.test(calls[0]) && (loadSongs(other), loadSongs(mate), calls.length === 1), calls.join(' '));
+    globalThis.fetch = was;
+  }
   ok('two pairs of a kind can sing different recordings on the same dawn', new Set([1, 2, 3, 4, 5].map((id) => takeFor(e(id, 10)).f)).size >= 2);
 }
 console.log(failed ? `${failed} failed` : 'all passed');

@@ -10,9 +10,8 @@
 # against the floor, faded and normalised, and its contour taken for the sonogram ribbon.
 import sys, os, json, glob, subprocess, wave
 import numpy as np
-src, raw, out = sys.argv[1], sys.argv[2], sys.argv[3]
 SR, NFFT, HOP = 22050, 512, 128
-os.makedirs(f'{out}/clips', exist_ok=True); os.makedirs(f'{out}/dec', exist_ok=True)
+out = None                                                   # set below when run as a script; song_more.py imports the functions
 def decode(p):
     w = f"{out}/dec/{os.path.basename(os.path.dirname(p))}_{os.path.basename(p)}.wav"
     if not os.path.exists(w):
@@ -96,34 +95,47 @@ def contour(y, lo, hi):
         v.append(['w', f0, f1, round(du, 3), round(max(0, gap), 3)])
     lead = notes[0][0] if notes else 0
     return v, round(lead, 3)
-K = int(sys.argv[4]) if len(sys.argv) > 4 else 5
-def spread(v):
-    fs = [f for n in v for f in (n[1], n[2]) if f > 0]
-    return max(fs) / min(fs) if fs else 1
-res = {}
-for b in json.load(open(src)):
-    tag = b['sci'].replace(' ', '_'); meta = json.load(open(f'{raw}/inat/{tag}.json'))
-    by = {str(c['sound']): c for c in meta['candidates']}
-    L = min(6.0, max(2.5, b.get('len', 2) * 2.2))
-    scored = []
-    for p in sorted(glob.glob(f'{raw}/audio/{tag}/*')):
-        x = decode(p)
-        if x is None or len(x) < SR: continue
-        a = analyse(x, b['lo'], b['hi'], L)
-        if a: scored.append((a['score'], p, a, x))
-    scored.sort(key=lambda s: -s[0])
-    own = spread(b['voice']) if b.get('voice') else 2
-    clips, dropped = [], []
-    for sc, p, a, x in scored:
-        if len(clips) >= K: break
-        c = by[os.path.basename(p).split('.')[0]]
-        seg = x[int(a['start'] * SR): int((a['start'] + a['len']) * SR)]; y = clean(seg, b['lo'], b['hi'])
-        v, lead = contour(y, b['lo'], b['hi'])
-        if not v: dropped.append([c['sound'], 'no notes']); continue
-        n = len(clips) + 1
-        with wave.open(f"{out}/clips/{b['id']}-{n}.wav", 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((y * 32767).astype(np.int16).tobytes())
-        clips.append({'n': n, 'sound': c['sound'], 'credit': c['credit'], 'licence': c['licence'], 'observation': c['observation'], 'year': (c.get('observed') or '')[:4],
-                      'score': round(sc, 2), 'start': round(a['start'], 2), 'len': round(a['len'], 2), 'voice': v, 'lead': lead})
-    res[b['sci']] = {'name': b['name'], 'id': b['id'], 'clips': clips, 'dropped': dropped, 'candidates': len(scored)}
-    print(f"{b['name']:26s} {len(clips)} clips of {len(scored)} | scores {' '.join(str(c['score']) for c in clips)} | dropped {len(dropped)} {dropped[:1]}", flush=True)
-json.dump(res, open(f'{out}/pool.json', 'w'), indent=1, ensure_ascii=False)
+def comes_and_goes(y):
+    """How much a clip stands out from itself, in dB: each frequency against its own median over the clip (as the contour
+    does), then the frame energy's 95th percentile less its median. Steady noise (wind, a road) scores near 0; a song, even a
+    distant one over a resonance, comes and goes (the classic Carolina wren clips score 10 to 17)."""
+    X = stft(y)
+    if X is None: return 0.0
+    band = (freqs > 300) & (freqs < 10500); P = np.abs(X[:, band]) ** 2
+    P = P / (np.median(P, axis=0, keepdims=True) + 1e-12); e = 10 * np.log10(P.mean(1) + 1e-12)
+    return float(np.percentile(e, 95) - np.median(e))
+FLOOR = 3.0                                                  # below this nothing in the clip comes and goes: no bird to hear
+if __name__ == '__main__':
+    src, raw, out = sys.argv[1], sys.argv[2], sys.argv[3]
+    os.makedirs(f'{out}/clips', exist_ok=True); os.makedirs(f'{out}/dec', exist_ok=True)
+    K = int(sys.argv[4]) if len(sys.argv) > 4 else 5
+    def spread(v):
+        fs = [f for n in v for f in (n[1], n[2]) if f > 0]
+        return max(fs) / min(fs) if fs else 1
+    res = {}
+    for b in json.load(open(src)):
+        tag = b['sci'].replace(' ', '_'); meta = json.load(open(f'{raw}/inat/{tag}.json'))
+        by = {str(c['sound']): c for c in meta['candidates']}
+        L = min(6.0, max(2.5, b.get('len', 2) * 2.2))
+        scored = []
+        for p in sorted(glob.glob(f'{raw}/audio/{tag}/*')):
+            x = decode(p)
+            if x is None or len(x) < SR: continue
+            a = analyse(x, b['lo'], b['hi'], L)
+            if a: scored.append((a['score'], p, a, x))
+        scored.sort(key=lambda s: -s[0])
+        own = spread(b['voice']) if b.get('voice') else 2
+        clips, dropped = [], []
+        for sc, p, a, x in scored:
+            if len(clips) >= K: break
+            c = by[os.path.basename(p).split('.')[0]]
+            seg = x[int(a['start'] * SR): int((a['start'] + a['len']) * SR)]; y = clean(seg, b['lo'], b['hi'])
+            v, lead = contour(y, b['lo'], b['hi'])
+            if not v: dropped.append([c['sound'], 'no notes']); continue
+            n = len(clips) + 1
+            with wave.open(f"{out}/clips/{b['id']}-{n}.wav", 'wb') as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((y * 32767).astype(np.int16).tobytes())
+            clips.append({'n': n, 'sound': c['sound'], 'credit': c['credit'], 'licence': c['licence'], 'observation': c['observation'], 'year': (c.get('observed') or '')[:4],
+                          'score': round(sc, 2), 'start': round(a['start'], 2), 'len': round(a['len'], 2), 'voice': v, 'lead': lead})
+        res[b['sci']] = {'name': b['name'], 'id': b['id'], 'clips': clips, 'dropped': dropped, 'candidates': len(scored)}
+        print(f"{b['name']:26s} {len(clips)} clips of {len(scored)} | scores {' '.join(str(c['score']) for c in clips)} | dropped {len(dropped)} {dropped[:1]}", flush=True)
+    json.dump(res, open(f'{out}/pool.json', 'w'), indent=1, ensure_ascii=False)

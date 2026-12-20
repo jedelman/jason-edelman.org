@@ -5,7 +5,7 @@ import { TOOLS } from './data.js';
 import { createSim, SWEEP, DUSK, NIGHT } from './sim.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
-import { takeFor } from './songs.js';
+import { takeFor, allowSongs } from './songs.js';
 import { createUI } from './ui.js';
 import { enter, placeAt } from './atlas.js';
 
@@ -84,12 +84,20 @@ Object.assign(G.do, {
   // Move the game to a place (or back to the classic land with null) and start over there.
   setPlace(place) {
     G.place = place && place.playable ? place : null;
+    allowSongs(!G.place || G.songsHere);
     try { if (G.place) localStorage.setItem('dawnchorus.place', JSON.stringify({ lat: +place.lat.toFixed(2), lon: +place.lon.toFixed(2), label: place.label })); else localStorage.removeItem('dawnchorus.place'); } catch (e) { /* storage may be unavailable */ }
     newGame();
     G.ui.syncPlace();
   },
   placeAt,
+  // recorded songs on a real place: the player's choice, kept for next time
+  setSongsHere(on) {
+    G.songsHere = !!on;
+    try { localStorage.setItem('dawnchorus.songs', on ? '1' : '0'); } catch (e) { /* storage may be unavailable */ }
+    allowSongs(!G.place || G.songsHere);
+  },
 });
+try { G.songsHere = localStorage.getItem('dawnchorus.songs') === '1'; } catch (e) { G.songsHere = false; }
 
 // The hexes a held flock could nest on, and what its voice would be worth on each.
 function setValid() {

@@ -342,6 +342,8 @@ body.lapse #map { cursor: pointer; }
 .card .where .where-now b { color: var(--gold-2); font-weight: 600; }
 .card .where .where-now.bad { color: var(--warn, #e8a26a); }
 .card .where .where-note { font-size: 11.5px; color: var(--text-3); }
+.card .where .where-songs { display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; color: var(--text-3); margin-top: 4px; cursor: pointer; }
+.card .where .where-songs input { margin-top: 2px; flex: none; }
 .g-find { display: block; width: 100%; margin: 0 0 8px; padding: 7px 10px; border-radius: 4px; border: 1px solid var(--line-2); background: var(--ink-2); color: var(--text); font: 400 13px/1.2 var(--body); }
 .g-find::placeholder { color: var(--text-3); }
 .g-left { display: flex; flex-direction: column; min-height: 0; }

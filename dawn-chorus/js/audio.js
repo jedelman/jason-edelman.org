@@ -3,7 +3,7 @@
 // The sonogram ribbon draws whichever was sung.
 // Nothing here runs until start() is called from a click.
 
-import { songsOf, anyTake } from './songs.js';
+import { songsOf, anyTake, loadSongs } from './songs.js';
 
 export const voiceLength = (voice) => { let t = 0; for (const n of voice) t += n[3] + n[4]; return t; };
 
@@ -106,21 +106,34 @@ export function createAudio() {
     o.start(t); o.stop(stop);
   }
 
-  // recordings: fetched and decoded the first time a bird sings, then kept
-  const bufs = new Map();
+  // recordings: fetched and decoded the first time a bird sings. Decoded at 22,050 Hz mono, which is what they are, not at the
+  // output's rate, so a clip takes about a quarter of the memory; and only the most recently sung CAP clips are kept decoded
+  // (a bird's file stays in memory and is decoded again if it is needed again).
+  const bufs = new Map(), CAP = 180;
+  let dec = null;
+  const decoder = () => dec || (dec = (() => { try { return new OfflineAudioContext(1, 1, 22050); } catch (e) { return ac; } })());
+  function keep(f, buf) {
+    bufs.delete(f); bufs.set(f, buf);
+    if (bufs.size > CAP) for (const [k, v] of bufs) { if (bufs.size <= CAP) break; if (v) bufs.delete(k); }
+  }
   function clip(take) {
     let b = bufs.get(take.f);
     if (b === undefined) {
       bufs.set(take.f, null);
-      fetch(`songs/${take.f}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
-        .then((a) => new Promise((ok, no) => ac.decodeAudioData(a, ok, no)))
-        .then((buf) => bufs.set(take.f, buf), () => bufs.set(take.f, false)); // a clip that will not load leaves the synth singing
+      const bytes = take.bytes ? Promise.resolve(take.bytes.slice(0)) : fetch(`songs/${take.f}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)));
+      bytes.then((a) => new Promise((ok, no) => decoder().decodeAudioData(a, ok, no)))
+        .then((buf) => keep(take.f, buf), () => bufs.set(take.f, false)); // a clip that will not load leaves the synth singing
       return null;
     }
+    if (b) keep(take.f, b);                                  // sung again: the most recent now
     return b || null;
   }
   // a bird's other clips start loading once one of them has been asked for
-  function warm(def) { const s = songsOf(def); if (s) for (const t of s) if (!bufs.has(t.f)) clip(t); }
+  function warm(def) {
+    const s = songsOf(def);
+    if (!s) { loadSongs(def); return; }
+    for (const t of s) if (!bufs.has(t.f)) clip(t);
+  }
 
   // one bird sings
   function sing(def, pan = 0, gain = 1, opts = {}) {

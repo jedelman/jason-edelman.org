@@ -7,7 +7,7 @@ import { SWEEP, DUSK, NIGHT } from './sim.js';
 import { findPlaces, placeLabel, nestWords, COMMON_WORD, HAB_WORD, NICHE_WORD, MIN_BIRDS, nearestPlace } from './atlas.js';
 import { portraitEl } from './birdart.js';
 import { groupOf, company } from './groups.js';
-import { takeFor, songsOf } from './songs.js';
+import { takeFor, songsOf, hasSongs, loadSongs, songsAllowed } from './songs.js';
 import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
 
 const $ = (id) => document.getElementById(id);
@@ -43,8 +43,13 @@ function companyRow(def) {
 
 // Whose recordings a bird sings, with their licences and a link to each.
 function songsRow(def) {
+  if (!songsAllowed()) return hasSongs(def) ? '<dt>Songs heard</dt><dd>Synthesized. This bird has recordings, but recorded songs are off for this land; they can be turned on where the land is chosen.</dd>' : '';
   const s = songsOf(def);
-  if (!s) return '';
+  if (!s) {
+    if (!hasSongs(def)) return '';
+    loadSongs(def);                                       // its file comes when it is first asked for; the credits with it
+    return `<dt>Songs heard</dt><dd>Recordings from iNaturalist, credited here once this bird has sung. Until then its song is synthesized.</dd>`;
+  }
   const h = (x) => String(x).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const one = (t) => {
     const who = t.by ? h(t.by) : 'public domain', lic = h(t.lic.replace(' 4.0', '').replace(' 1.0', ''));
@@ -481,9 +486,10 @@ export function createUI(G) {
       <div class="where-row"><input id="placeIn" type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="A town, or 36.85, -76.29" aria-label="A place name, or a latitude and longitude"><button type="button" class="act ghost" id="geoBtn">Use my location</button></div>
       <ul class="sugg" id="sugg" hidden></ul>
       <p class="where-now" id="whereNow" aria-live="polite"></p>
-      <p class="dim where-note">Your location is not sent anywhere. The maps and bird lists came with this page.</p>`;
+      <p class="dim where-note">Your location is not sent anywhere. The maps and bird lists came with this page.</p>
+      <label class="where-songs dim"><input type="checkbox" id="songsBox"> On a real place, sing recorded songs. Each bird's recordings are fetched from this site when it first sings, so the birds asked for hint at where the land is. Left off, nothing is fetched and the songs are synthesized.</label>`;
     c.appendChild(box);
-    c.appendChild(el('p', 'dim', 'Drag to move. Scroll or pinch to zoom: from far off every bird is a point of its own colour, and up close each one is itself. Space pauses. The birds are synthesized, so sound is worth having on.'));
+    c.appendChild(el('p', 'dim', 'Drag to move. Scroll or pinch to zoom: from far off every bird is a point of its own colour, and up close each one is itself. Space pauses. The birds sing real recordings, or synthesized songs where there are none, so sound is worth having on.'));
     const row = el('div', 'btns');
     const go = btn('Begin', '', () => { G.do.begin(true); closeOverlay(); }); go.dataset.focus = '1';
     row.appendChild(go);
@@ -494,6 +500,9 @@ export function createUI(G) {
     openOverlay('intro', c);
 
     const input = box.querySelector('#placeIn'), sugg = box.querySelector('#sugg'), now = box.querySelector('#whereNow'), geo = box.querySelector('#geoBtn');
+    const songsBox = box.querySelector('#songsBox');
+    songsBox.checked = !!G.songsHere;
+    songsBox.addEventListener('change', () => G.do.setSongsHere(songsBox.checked));
     // a frame that forbids location (the artifact viewer does) gets no button for it
     let canLocate = !!navigator.geolocation && !window.claude;
     try { const fp = document.featurePolicy || document.permissionsPolicy; if (fp && fp.allowsFeature && !fp.allowsFeature('geolocation')) canLocate = false; } catch (err) { /* older browsers have no policy to ask */ }

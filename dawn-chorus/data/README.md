@@ -74,6 +74,15 @@ The songs heard, for the 30 painted birds (a birds.json of `{sci, name, id, lo, 
     python3 -I song_pool.py birds.json raw pool 5                     # the best window of the top five, cut, cleaned and traced
     python3 -I song_pack.py pool ../songs ../js/songdata.js songs-struck.json   # MP3s, songdata.js and songs/CREDITS.md, less any struck clip
 
+The songs heard, for every other bird (birds.json as above, from `js/geo/birds.js` through `atlas.makeDef`, with a `measured` flag):
+
+    python3 -I inat_candidates.py birds.json raw 6 1.1                # up to 6 candidates a bird from the iNaturalist API, one request a second or more apart
+    python3 -I song_more.py birds.json raw more/b more/meta 3 32 0 2  # download, score, cut three, write songs/b files; deletes each bird's downloads
+    python3 -I song_more.py birds.json raw more/b more/meta 3 32 1 2  #   (a second worker, on the other half of the birds)
+    node song_rosters.mjs rosters.json                                # (from dawn-chorus/) every square's birds, as the game builds a place there
+    python3 -I song_buckets.py rosters.json more/meta more/b 280 song-buckets.json   # the shared files: birds that share squares share a file
+    python3 -I song_pack.py pool ../songs ../js/songdata.js songs-struck.json more/meta more/b song-buckets.json   # as above, and the others into songs/b, MORE and the credits
+
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**
 The first build sent four to eighteen requests at once and GBIF answered "too many requests" (HTTP 429)
 and asked for bulk work to go through its download service. The scripts now send one request at a

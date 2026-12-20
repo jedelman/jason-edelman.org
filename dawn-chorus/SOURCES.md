@@ -34,7 +34,7 @@ Consensus returns, not as full texts, so a figure quoted from one is the figure 
 
 ## The songs
 
-**The songs heard are real recordings** (since 2026-12-20): five for each painted bird from iNaturalist,
+**The songs heard are real recordings** (since 2026-12-20): five for each painted bird and up to three for every other bird that has any, from iNaturalist,
 licensed CC0, CC BY, CC BY-SA or CC BY-NC, credited one by one in `songs/CREDITS.md` and on each bird's
 field-guide page. The README's "The songs heard" says how they were chosen. What follows is about the
 synthesized songs, which still play until a recording loads and for birds without one.
