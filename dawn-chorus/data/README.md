@@ -171,7 +171,10 @@ game inside a lumped entry, or absent with the reason.
 year, any kind of record (a museum skin counts), still only CC BY 4.0 and CC0, up to 300 a request. It
 asks by the species' key, or by its older name where GBIF does not know the checklist's. The map is
 asked in five boxes that leave out South America, Iceland and the Old World, because one wide box let
-those fill the 300 records first. A record puts the species on its square as a visitor; one just
+those fill the 300 records first. The first box stops at 32 degrees west, not 30: at 30 it took in
+Flores and Corvo in the Azores, and for the Eurasian Woodcock and Eurasian Blackcap those two islands
+filled all 300 records and hid the Greenland ones (found 2026-12-20; only those two were asked again,
+since no other species' request had come back full). A record puts the species on its square as a visitor; one just
 offshore goes to the nearest square with land, and one on land beside the map is dropped. A species
 found only before 2005, or only as specimens, is flagged, and the game says so on its card. Two
 mistakes were made and fixed here. The script at first took a genus for a species where GBIF had
@@ -189,7 +192,7 @@ square has only as a visitor, and which nests on the borrowed list, nests there 
 the square's own visitor entry won, and far-northern squares that borrowed a list of eighteen nesting
 birds were left with three.
 
-## Numbers from the 2026-12-19 build
+## Numbers from the 2026-12-20 build
 
 - The grid: 720 by 316 quarter-degree cells, 61,717 of them land, in 232 regions (181 CEC Level III,
   51 RESOLVE). 4,613 one-degree squares hold land.
@@ -202,13 +205,16 @@ birds were left with three.
   from more than six degrees away. 19 lone-island squares had a short June list; counting their
   sedentary birds, seven reach 10, one (the Swan Islands) keeps a list of 8, and eleven have none or
   one and borrow, Clipperton and Clarion among them.
-- 2,182 species in `birds.js`. 2,156 are on the AOS checklist; 26 are not (established escapes on a
-  June or January list). Nest traits for 2,045; a clutch size of their own for 1,818 and the family
-  median for 361; a measured song for 257; 21 carry the measurements of the species they were split
-  from.
-- The checklist: 2,190 living species. 2,140 in under their own name, 37 sharing an entry, 13 absent
-  (`aos-coverage.json` has each with its reason). 48 are on the map only by the rescue pass, 45 of
-  them only from before 2005 or from specimens. One rescued species was left out and one trimmed by
-  hand (`RESCUE_SKIP` and `RESCUE_ONLY` in `universe.py`): the Little Bittern's three Ohio skins, and
-  the Socorro Dove's records of captive birds in the south-western United States.
+- 2,195 species in `birds.js`. 2,169 are on the AOS checklist; 26 are not (established escapes on a
+  June or January list). Nest traits for 2,051; a clutch size of their own for 1,826 and the family
+  median for 366; a measured song for 258; 22 carry the measurements of the species they were split
+  from (flag S) and 4 those of a living relative (flag K, `AVO_KIN`).
+- The checklist: 2,190 living species. 2,153 in under their own name, 37 sharing an entry, none absent
+  (`aos-coverage.json` has each with its status). 50 are on the map only by the rescue pass, 47 of
+  them only from before 2005 or from specimens. 7 are on the map only at the place the checklist's
+  own text gives for their record (flag P, `PUBLISHED` in `universe.py`; the sentences are in
+  `SOURCES.md`). One rescued species was left out and three trimmed by hand (`RESCUE_SKIP` and
+  `RESCUE_ONLY`): the Little Bittern's three Ohio skins; the Socorro Dove's records of captive birds
+  in the south-western United States; and the Eurasian Woodcock's and Eurasian Blackcap's records
+  outside the places the checklist says they have reached.
 - Places: 32,537 towns in 39 countries and territories.

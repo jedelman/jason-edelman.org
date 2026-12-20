@@ -59,7 +59,9 @@ for b in birds:
                    r1(b['clutch']), r1(b['broods']), r1(b['beak']), r1(b['tarsus']), r1(b['tail']), r1(b['wing']), r1(b['hwi']), r1(b['bdepth']),
                    round(s[0]) if s else None, round(s[2], 2) if s else None, b['flags'] + b['inferred']] + ([b['also']] if b.get('also') else []))
 write('birds.js', HEAD + '// One row per species recorded on the map, from Greenland to Panama, the Caribbean and Hawaii. Columns in data/README.md.\n'
-      + f'export const FAMILIES = {J(fams)};\nexport const ALLOMETRY = {J([round(x, 4) for x in bj["allometry"]])};\nexport const BIRDS = {J(rows_b)};\n')
+      + f'export const FAMILIES = {J(fams)};\nexport const ALLOMETRY = {J([round(x, 4) for x in bj["allometry"]])};\nexport const BIRDS = {J(rows_b)};\n'
+      + '// PLACED: species on the map only at the place the AOS Check-list gives for its record. KIN: species drawn from a living relative\'s measurements.\n'
+      + f'export const PLACED = {J({b["sci"]: b["placed"] for b in birds if b.get("placed")})};\nexport const KIN = {J({b["sci"]: b["kin"] for b in birds if b.get("kin")})};\n')
 
 # ---- cells, one module per ten degrees of latitude
 A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'

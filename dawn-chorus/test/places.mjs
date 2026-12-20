@@ -90,10 +90,10 @@ const ALL = {};
   const cov = JSON.parse(read('data/aos-coverage.json'));
   const names = new Set(BIRDS.map((r) => r[0])), sci = new Set(BIRDS.map((r) => r[1]));
   const parts = new Set(BIRDS.flatMap((r) => r[0].split(' / ').concat(r[21] || [])));
-  let inn = 0, inside = 0, out = 0, wrong = [];
+  let inn = 0, inside = 0, out = 0, placedN = 0, wrong = [];
   const why = {};
   for (const [name, s, , status] of cov.species) {
-    if (status === 'in') { inn++; if (!names.has(name) && !sci.has(s)) wrong.push(name); }
+    if (status === 'in' || status.startsWith('in, at the place the checklist gives')) { inn++; if (status !== 'in') placedN++; if (!names.has(name) && !sci.has(s)) wrong.push(name); }
     else if (status.startsWith('in, inside')) { inside++; if (!parts.has(name)) wrong.push(name); }
     else { out++; why[status] = (why[status] || 0) + 1; if (status.length < 12) wrong.push(name); }
   }
@@ -101,7 +101,15 @@ const ALL = {};
   const REASONS = ['no record in any square with land on the map', 'not placed: ', 'GBIF has no species of this name', 'no row in the trait table'];
   ok('at least 99 in 100 checklist species are in the game, and every absent one has one of the known reasons', (inn + inside) / cov.living >= 0.99 && Object.keys(why).every((w) => REASONS.some((r) => w.startsWith(r))),
     `${inn} under their own name, ${inside} sharing an entry, ${out} absent of ${cov.living}`);
-  console.log('      absent, by reason: ' + Object.entries(why).map(([k, v]) => `${v} ${k}`).join('; '));
+  if (out) console.log('      absent, by reason: ' + Object.entries(why).map(([k, v]) => `${v} ${k}`).join('; '));
+  // the build of 2026-12-20 has every living species; a later build that loses one should say so here
+  ok('every living species on the checklist is in the game', out === 0 && inn + inside === cov.living, `${inn} under their own name (${placedN} of them only at the place the checklist gives for its record), ${inside} sharing an entry`);
+  // a bird placed from the checklist's text, or drawn from a relative, says so in the data the guide reads
+  const { PLACED, KIN } = await import('../js/geo/birds.js');
+  const flagged = (f) => BIRDS.filter((r) => (r[20] || '').includes(f)).map((r) => r[1]).sort().join(',');
+  ok('each bird placed from the checklist text carries its record, and each drawn from a relative names it',
+    flagged('P') === Object.keys(PLACED).sort().join(',') && flagged('K') === Object.keys(KIN).sort().join(',') && Object.values(PLACED).every((t) => /\d{4}|Pacora/.test(t) && /Check-list/.test(t)),
+    `${Object.keys(PLACED).length} placed, ${Object.keys(KIN).length} drawn from a relative`);
 }
 
 // ---------------------------------------------------------------- known birds at known places

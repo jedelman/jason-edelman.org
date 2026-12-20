@@ -24,7 +24,7 @@ marshes in the south. It is built to be watched filling up:
 The land can be a real place. Type a town anywhere from Greenland and Alaska to Panama, the Caribbean
 or Hawaii, or let the browser give a position, and the game makes that country: its ecological region
 sets the ground (tundra, prairie, desert scrub, rain forest) and the birds are the ones recorded in
-that one-degree square of the map, 2,182 species in all, in three lists: those that nest there,
+that one-degree square of the map, 2,195 species in all, in three lists: those that nest there,
 those that winter there, and those that pass through. Thirty of them are painted by hand and the rest
 are drawn and voiced from their measurements. See "Real places" below. The land described above, with
 its thirty birds, is still there as "the classic land".
@@ -55,7 +55,7 @@ Serve this folder with anything static and open `index.html`:
 ## Checks
 
     npm run check            # headless checks on the sim, on the classic land (43 of them)
-    npm run check:places     # headless checks on the map, the lists and the generated birds (69 of them, about three minutes)
+    npm run check:places     # headless checks on the map, the lists and the generated birds (71 of them, about three minutes)
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots
     node test/life.mjs <dir> 1440 900        # the same, for the sights that need many birds on the land
@@ -106,21 +106,26 @@ published trait tables, and its song's pitch from a table of measured songs wher
 2,190 living species for this same piece of the world. `data/aos-coverage.json` gives every one of
 them by name and says where it stands:
 
-- **2,140** are in the game under their own name.
+- **2,153** are in the game under their own name.
 - **37** share an entry with another species because the records cannot tell them apart (16 entries
   written with a slash, such as "Eastern Marsh-Wren / Western Marsh-Wren", and four where GBIF files
   the American bird inside an Old World one).
-- **13** are absent. Nine are accidentals here: five have no record on the map among GBIF's CC BY and
-  CC0 records (Sick's Swift, Eurasian Woodcock, Wandering Albatross, Buff-necked Ibis, Eurasian
-  Blackcap), three GBIF holds no usable record of under the checklist's name or its older one (Yellow
-  Bittern, Eastern Cattle-Egret, Eurasian Goshawk), and one has only three Ohio skins of 1907 and 1909
-  that I took to be mislabelled Least Bitterns (Little Bittern). Four are Hawaiian birds with no row
-  in the trait table (Kamao, Kakawahie, Kauai Akialoa, Oahu Akepa), whose latest record found is
-  from 1987, 1907, 1895 and 1893.
+- **None** is absent.
 
-Of the 2,177 that are in, 48 are there only because of a rescue pass that looked for any record at
-all, and 45 of those are known on the map only from before 2005 or from museum skins. The game says
-so on their cards.
+Not all of the 2,153 are there on the same footing, and the game says which is which on the card:
+
+- **50** are on the map only because of a rescue pass that looked for any record at all, and 47 of
+  those are known there only from before 2005 or from museum skins. Two of them, the Eurasian Woodcock
+  and the Eurasian Blackcap, were first reported absent: the search box took in two islands of the
+  Azores, whose records filled the request before any from Greenland could.
+- **7** have no record GBIF can put on the map, and stand on the one square the AOS Check-list names
+  for the record it lists them on: Sick's Swift, Wandering Albatross, Buff-necked Ibis, Yellow
+  Bittern, Eastern Cattle-Egret, Eurasian Goshawk and Little Bittern. The card quotes the place and
+  date. The checklist's sentences are in `SOURCES.md`.
+- **4** are Hawaiian birds the checklist keeps as living and the trait table, which holds only birds
+  thought to survive, leaves out: Kamao, Kakawahie, Kauai Akialoa and Oahu Akepa, last recorded in
+  1987, 1907, 1895 and 1893. Each is drawn from the measurements of a living relative, named on the
+  card, and is on the map from its old records.
 
 So the claim is not "every bird": it is every checklist species that has a usable record on the map, with
 the rest named and the reason given.
@@ -164,13 +169,13 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 69 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 71 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
-the 4,613 squares has lists that unpack to known birds; every one of the 2,182 birds is on some
-square's list and can be drawn, voiced and given a nest; the checklist file accounts for all 2,190
-living species; and 52 birds known to be at 25 places are on those places' lists. In headless
+the 4,613 squares has lists that unpack to known birds; every one of the 2,195 birds is on some
+square's list and can be drawn, voiced and given a nest; all 2,190 living species on the checklist
+are in the game; and 52 birds known to be at 25 places are on those places' lists. In headless
 Chromium, Norfolk, Honolulu, Havana, Nuuk, Cocos Island and the classic land ran their first days at
 1440x900, and Seattle and Panama City at 390x844, with no page errors, and the screenshots were looked
 at. The location button was run on the pull request's branch preview, over HTTPS, with a granted
@@ -181,7 +186,7 @@ real phone**: a headless browser was handed a position, which is not a device as
 generated song has been listened to. Ranks are not retuned for the new places, and bot scores differ
 several-fold between the high Arctic and the northern forests. The generated birds' nest sites come
 from a rule over the trait tables and were spot-checked by eye for a few dozen species, not all
-2,182. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
+2,195. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
 is not a comparison with a breeding bird atlas, and nobody has made one.
 
 ## Natural history

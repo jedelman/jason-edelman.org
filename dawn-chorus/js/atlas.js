@@ -580,12 +580,14 @@ export async function rosterFor(lat, lon) {
     if (hand && !guest) { species.push({ ...hand, resident: !!stays, rarity: +(hand.rarity * [0.5, 0.75, 1, 1.15][cls]).toFixed(2), cls, painted: true }); continue; }
     const def = hand ? { ...hand, cls, painted: true } : makeDef(row, i, cls, stays, B);
     if (row[C.also]) def.also = row[C.also]; // species whose records GBIF files with this one's
+    if (flags.includes('K')) def.kin = (B.KIN || {})[row[C.sci]] || null; // measured from a living relative
     if (guest) {
       def.guest = guest; def.haunt = hauntOf(def, hand ? null : row); def.haunts = HAUNT[def.haunt];
       if (hand) def.id = 'v' + i;
       def.stray = flags.includes('A');
       if (flags.includes('O')) def.old = true;           // known here only from before 2005, or from skins
       if (flags.includes('R')) def.scarce = true;        // on no list; found only by looking at every kind of record
+      if (flags.includes('P')) def.placed = (B.PLACED || {})[row[C.sci]] || null; // no record in the data: here on the record the checklist gives
       (guest === 'winter' ? winter : passing).push(def);
     } else if (def.parasite) parasites.push(def);
     else species.push(def);

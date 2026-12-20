@@ -591,8 +591,9 @@ export function createUI(G) {
     let h = `<div class="i-name" style="margin-top:12px">${def.name}</div><div class="i-sci">${def.sci}</div>`;
     if (def.guest) {
       const where = { water: 'open water', marsh: 'marsh and the water\u2019s edge', open: 'open ground', scrub: 'thicket and meadow', wood: 'woods and thicket' }[def.haunt];
-      h += `<p class="i-p"><b>${def.guest === 'winter' ? 'A winter guest' : def.old ? 'A bird from the old records' : def.stray ? 'A stray' : 'A bird of passage'}.</b> ${def.guest === 'winter'
+      h += `<p class="i-p"><b>${def.guest === 'winter' ? 'A winter guest' : def.placed ? 'A bird from the checklist' : def.old ? 'A bird from the old records' : def.stray ? 'A stray' : 'A bird of passage'}.</b> ${def.guest === 'winter'
         ? `It is on this square\u2019s list in January and not in June. In the game it comes to ${where} in winter, nests nowhere on the land and earns no Song.`
+        : def.placed ? `The bird records hold none of it anywhere on the map. The checklist of North American birds lists it on this record: ${esc(def.placed)}. This square takes in a place that record names, and in the game it may turn up, once in a long while, among the migrants at a spring or autumn dawn.`
         : def.old ? 'The records since 2005 hold none of it anywhere on the map. It is here on the strength of an older record or a museum skin from this part of the map, and in the game it may turn up, once in a long while, among the migrants at a spring or autumn dawn.'
         : def.scarce ? 'It is on no square\u2019s list. A few records put it in this part of the map, and in the game it may turn up among the migrants at a spring or autumn dawn.'
         : def.stray ? 'It has been recorded in this part of the map, and the AOS checklist counts it an accidental on this continent. In the game it may turn up among the migrants at a spring or autumn dawn.'
@@ -601,6 +602,7 @@ export function createUI(G) {
       if (def.gen) {
         const d = def.data;
         h += '<h3 class="i-life-h">What the tables say</h3><p class="i-life-note">This bird is drawn and voiced from measurements, not painted by hand, so the picture is a sketch and not a field mark.</p><dl class="i-life">';
+        if (def.kin) h += `<dt>A stand-in</dt><dd>The trait table holds only birds thought to survive, and it has no row for this one. The figures and the sketch are those of a living relative, the ${esc(def.kin)}.</dd>`;
         h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
         if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
         if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;

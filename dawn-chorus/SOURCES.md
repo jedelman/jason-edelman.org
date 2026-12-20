@@ -187,9 +187,9 @@ The queries to GBIF were facet counts, not a download, so there is no single GBI
 
 - **Measured, from the tables:** which region a point is in; which species are on a square's June and
   January lists and in its block's whole-year list, and roughly how common each is; body mass and the
-  lengths the picture is drawn from; habitat and diet category; nest site and structure for 2,045
-  species; clutch size for 1,818; song pitch for 257.
-- **Inferred, and marked as such in the guide:** clutch size from the family's median for 361
+  lengths the picture is drawn from; habitat and diet category; nest site and structure for 2,051
+  species; clutch size for 1,826; song pitch for 258.
+- **Inferred, and marked as such in the guide:** clutch size from the family's median for 366
   species; song pitch scaled from body mass for the rest, using the fit over 1,014 passerines in the
   song table (pitch falls as mass rises, which is also what [Mikula et al. 2020](https://consensus.app/papers/details/w:0b9d43f6-0ae2-4c8a-8940-94ae2247e33e/?utm_source=claude_desktop)
   report across 5,085 passerines, read as an abstract through Consensus); whether a bird stays the
@@ -230,18 +230,54 @@ where they are on the list.
 ### "All birds", measured
 
 The measure is the AOS checklist, which was not used to build the lists: 2,190 living species.
-2,140 are in the game under their own name, 37 share an entry with another species, and 13 are absent. `data/aos-coverage.json` names every one with its status, and the absent ones with the
-reason. The absent species are of these kinds: nine accidentals (five with no CC BY or CC0 record on the map, three GBIF holds no usable record of under either name, one whose only records were three old Ohio skins I did not believe) and four Hawaiian birds with no row in the trait table, last recorded between 1893 and 1987.
+2,153 are in the game under their own name, 37 share an entry with another species, and none is absent. `data/aos-coverage.json` names every one with its status.
 
-Three things make the count kinder than it sounds, and they are stated here so nobody has to find them:
+Four things make the count kinder than it sounds, and they are stated here so nobody has to find them:
 
 - "In" means on at least one square's list. It says nothing about whether the bird is on the lists of
   all the squares it lives in. The spot check in `test/places.mjs` (52 birds at 25
   places) is a small answer to that, written from general knowledge, and is not a survey.
-- 48 species are on the map only because of the rescue pass: a record from before 2005, a
-  museum skin, or a single sighting outside June and January. 45 of them are known here only
+- 50 species are on the map only because of the rescue pass: a record from before 2005, a
+  museum skin, or a single sighting outside June and January. 47 of them are known here only
   from before 2005 or from specimens, and the game says so on the card.
+- 7 species have no record GBIF can put on the map. Each stands on the one square the checklist
+  names for its record (the table below), and the card quotes it.
+- 4 Hawaiian species have no measurements of their own and are drawn from a living relative's.
 - 37 species share an entry with another because the records cannot tell them apart.
+
+### Birds placed from the checklist's own text
+
+The sentences below are the AOS Check-list's, read on 2026-12-20 from the PDFs its committee
+publishes. The 7th edition is a scan, so the spacing of its words is restored here. Latitude and
+longitude are GeoNames' for Juan Díaz, Pacora, Sea Ranch and Bridgetown; those of Attu, Agattu,
+Shemya, Red Bay and the Bay of Panama are from general knowledge, checked only by the square's region
+being the right one.
+
+| Species | The checklist's sentence | Where it is read |
+|---|---|---|
+| Sick's Swift | "Accidental in Panama (Juan Díaz, western Panamá province, 4 August 1923; Rogers 1939)." | 52nd supplement, 2011, in the [supplements 2000 to 2026](https://americanornithology.org/wp-content/uploads/2026/11/1_NACC_Supplements_2000_2026.pdf) |
+| Wandering Albatross | "Accidental in California (The Sea Ranch, Sonoma County, 11-12 July 1967; Paxton 1968), Panama (Bay of Panama, August 1937; Murphy 1938), and Japan" | [7th edition, 1998](https://americanornithology.org/wp-content/uploads/2019/07/AOSChecklistTin-Falcon.pdf) |
+| Buff-necked Ibis | "Accidental in Panama (near Pacora, eastern Panamá province; Wetmore 1965)." | 7th edition, same file |
+| Yellow Bittern | "Accidental in Alaska (Attu, in the Aleutian Islands, 17-22 May 1989, specimen; Gibson and Kessel 1992)." | 7th edition, same file |
+| Eastern Cattle-Egret | "accidental in Alaska (Agattu Island, Aleutians, 19 June 1988; Gibson and Kessel 1992)." | 65th supplement, 2024, in the supplements file |
+| Eurasian Goshawk | "Accidental [subspecies gentilis] in Labrador (Red Bay; 11 Nov. 1925; specimen, Univ. Mich. Mus. Zool. #62390; Van Tyne 1943) and [subspecies albidus] in Alaska (Shemya Island; 25–27 May 2001; photos; Schwitters 2008; and another individual 17 Sept. 2001; Gibson and Byrd 2007)." | 64th supplement, 2023, in the supplements file |
+| Little Bittern | "Accidental in the Lesser Antilles (Barbados; 10–31 December 1995, photograph; Buckley et al. 2009)." | 51st supplement, 2010, in the supplements file |
+
+Two rescued species were read against the same text, and records outside it were left out:
+
+| Species | The checklist's sentence | What was kept |
+|---|---|---|
+| Eurasian Woodcock | "Casual in eastern North America (recorded from Newfoundland, southwestern Quebec, New Jersey, Pennsylvania, Virginia, and Alabama, mostly in the 19th Century), and in Greenland, Iceland, the Faeroe Islands, and Spitsbergen." ([7th edition](https://americanornithology.org/wp-content/uploads/2019/07/AOSChecklistGall-Charad.pdf)) | GBIF's records in Newfoundland (1862), Pennsylvania (a skin) and Greenland (three). An Ohio sighting of 1935 and a Lake Huron skin of 1987 were left out. |
+| Eurasian Blackcap | "Accidental (subspecies atricapilla) in southeastern Greenland (Ammassalik town, Ammassalik-area, 15 November 1916; specimen; Salomonsen 1963)." (58th supplement, 2017) | GBIF's 1916 skin at that place. Four skins labelled from north-west Greenland in 1936 and one from Santa Barbara in 1966 were left out. |
+
+The supplements file is set in two columns, and a plain reading runs the columns together: the Blackcap's account first read as
+"Accidental in western Alaska (Gambell, St. Lawrence Island ...)", which is the next account's sentence. Each sentence above was
+read again with the columns kept apart.
+
+**The four Hawaiian birds** take the measurements of the Omao (for the Kamao), the Maui Alauahio (Kakawahie), the Hawaii Akepa
+(Oahu Akepa) and the Kauai Nukupuu (Kauai Akialoa). The first three are in the same genus. The fourth is not: no akialoa is in
+the trait table, and the 7th edition placed the akialoas in the nukupuus' genus, *Hemignathus* ([file](https://americanornithology.org/wp-content/uploads/2019/07/AOSChecklistSturn-Estril.pdf)).
+An akialoa's bill was far longer than a nukupuu's, so that sketch is the weakest of the four.
 
 ### The names GBIF could not place
 
@@ -323,7 +359,7 @@ the rules describe how these kinds of birds behave, not one region's community.
 - The name tables that tie the checklist's names to GBIF's and AVONET's were written from memory of
   the checklist's changes and checked only against the files, not against the checklist's supplements.
 - AVONET's licence is not confirmed, and neither are the terms for the AOS checklist file. `js/geo/birds.js`
-  holds values derived from AVONET for 2,182 species, and `data/aos-coverage.json` holds the
+  holds values derived from AVONET for 2,195 species, and `data/aos-coverage.json` holds the
   checklist's English and scientific names. This needs a look before the game is made public.
 - The location button was run in headless Chromium on the branch preview's HTTPS address, with a
   granted position and a refusal. It has not been tried on a real phone.

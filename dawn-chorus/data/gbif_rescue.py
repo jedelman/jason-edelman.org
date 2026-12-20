@@ -38,8 +38,9 @@ for name, sci in todo:
         # the map's box, in pieces that leave out what is beside the map: north of South America and west of 30 degrees
         # west; Central America; Grenada; Greenland's east coast north of Iceland; the far Aleutians. (One box from 5 north
         # to 10 west took in Colombia, Venezuela, Iceland, Ireland, the Canaries and West Africa, and for a bird common
-        # there those filled the 300 records before any on the map could.)
-        for lat, lon in (('12.5,84', '-180,-30'), ('5,12.5', '-180,-77.5'), ('11.9,12.5', '-62,-61'), ('67.5,84', '-30,-10'), ('5,84', '170,180')):
+        # there those filled the 300 records before any on the map could. The first box stops at 32 west for the same reason:
+        # at 30 west it took in Flores and Corvo in the Azores, whose records hid the Greenland ones of two Old World birds.)
+        for lat, lon in (('12.5,84', '-180,-32'), ('5,12.5', '-180,-77.5'), ('11.9,12.5', '-62,-61'), ('67.5,84', '-32,-10'), ('5,84', '170,180')):
             time.sleep(pace)
             q = [('taxonKey', str(k)), ('limit', '300'), ('decimalLatitude', lat), ('decimalLongitude', lon), ('occurrenceStatus', 'PRESENT'), ('hasCoordinate', 'true'),
                  ('hasGeospatialIssue', 'false'), ('license', 'CC_BY_4_0'), ('license', 'CC0_1_0')]

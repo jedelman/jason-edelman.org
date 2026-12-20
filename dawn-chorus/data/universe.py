@@ -115,7 +115,13 @@ rescued = {}      # key -> True when every record is old or not a sighting
 beside = lambda lat, lon: (lon > -77.4 and lat < 11.8) or (-73 <= lon <= -66 and lat < 13) or (lon > -80 and lat < 7.2) or (-66 < lon < -64 and lat < 12.3) or (lon > -27 and lat < 67.5)
 # Two rescued species whose records were read and not believed, in whole or in part (a judgement of mine, from general knowledge):
 RESCUE_SKIP = {'Botaurus minutus': 'its only records on the map are three Ohio skins of 1907 and 1909 under the older name Ixobrychus minutus, taken here to be mislabelled Least Bitterns'}
-RESCUE_ONLY = {'Zenaida graysoni': lambda la, lo: 17 <= la < 20 and -113 <= lo < -109}      # Socorro Dove: its records in the south-western United States are of captive birds
+RESCUE_ONLY = {'Zenaida graysoni': lambda la, lo: 17 <= la < 20 and -113 <= lo < -109,      # Socorro Dove: its records in the south-western United States are of captive birds
+               # Eurasian Woodcock: kept where the checklist's 7th edition says it has occurred (Greenland, Newfoundland, Pennsylvania and
+               # New Jersey); an Ohio sighting of 1935 and a Lake Huron skin of 1987 are outside that account and left out
+               'Scolopax rusticola': lambda la, lo: (la >= 59.5 and lo > -55) or (46 <= la < 52 and -60 < lo < -52) or (39.7 <= la < 42.3 and -80.6 < lo < -74.7),
+               # Eurasian Blackcap: the 58th supplement gives one record, Ammassalik, 15 November 1916, and GBIF has that skin; four skins
+               # labelled from north-west Greenland in 1936 and one from Santa Barbara in 1966 are not in the checklist's account and left out
+               'Sylvia atricapilla': lambda la, lo: 65 <= la < 67 and -39 < lo < -36}
 for f in glob.glob(f'{raw}/rescue/*.json'):
     x = json.load(open(f))
     if not x.get('key') or not x['records'] or x['sci'] in RESCUE_SKIP: continue
@@ -135,6 +141,35 @@ for f in glob.glob(f'{raw}/rescue/*.json'):
         if yr and yr >= 2005 and basis in ('HUMAN_OBSERVATION', 'MACHINE_OBSERVATION', 'OBSERVATION'): old = False
     if put: rescued[k] = old
 print('rescued from older or other records', len(rescued), '| of them known only from before 2005 or from specimens', sum(rescued.values()), flush=True)
+# ---- placed from the checklist's own text. Seven accidentals have no record GBIF can put on the map (five have none there at
+# all, GBIF cannot name two, and one has only skins that were not believed). The AOS Check-list gives the place and date of the
+# record each is listed on; the species goes on that square as a visitor. The quotations are in SOURCES.md. Latitude and
+# longitude are GeoNames' for the town named, or (the three Aleutian islands, Red Bay, the Bay of Panama) from general knowledge.
+PUBLISHED = {
+    'Chaetura meridionalis': ([(9.04, -79.44)], 'Juan D\u00edaz, Panam\u00e1 province, 4 August 1923', 'AOU Check-list, 52nd supplement, 2011'),
+    'Diomedea exulans': ([(38.72, -123.45), (8.6, -79.4)], 'The Sea Ranch, Sonoma County, California, 11 to 12 July 1967, and the Bay of Panama, August 1937', 'AOU Check-list, 7th edition, 1998'),
+    'Theristicus caudatus': ([(9.08, -79.29)], 'near Pacora, eastern Panam\u00e1 province', 'AOU Check-list, 7th edition, 1998, citing Wetmore 1965'),
+    'Botaurus sinensis': ([(52.9, 172.9)], 'Attu, in the Aleutian Islands, 17 to 22 May 1989, a specimen', 'AOU Check-list, 7th edition, 1998'),
+    'Ardea coromanda': ([(52.43, 173.6)], 'Agattu Island, in the Aleutians, 19 June 1988', 'AOS Check-list, 65th supplement, 2024'),
+    'Astur gentilis': ([(51.73, -56.43), (52.72, 174.12)], 'Red Bay, Labrador, 11 November 1925, a specimen, and Shemya Island, Alaska, May and September 2001', 'AOS Check-list, 64th supplement, 2023'),
+    'Botaurus minutus': ([(13.15, -59.55)], 'Barbados, 10 to 31 December 1995, photographed', 'AOU Check-list, 51st supplement, 2010'),
+}
+published = {}
+for n_, (sci_, (pts_, where_, src_)) in enumerate(PUBLISHED.items()):
+    nk = -(200000 + n_ + 1); put = 0
+    for la, lo in pts_:
+        if lo > 0: lo -= 360
+        sq = (math.floor(la), math.floor(lo))
+        if sq not in onmap:
+            near = [(sq[0] + dy, sq[1] + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if (sq[0] + dy, sq[1] + dx) in onmap]
+            if not near: continue
+            sq = min(near, key=lambda q: (q[0] + 0.5 - la) ** 2 + (q[1] + 0.5 - lo) ** 2)
+        c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
+        c['A'].setdefault(nk, 1e-9); put += 1
+    if put != len(pts_): print('PLACED SHORT', sci_, put, 'of', len(pts_), flush=True)
+    names[str(nk)] = {'sci': sci_, 'rank': 'SPECIES', 'family': None, 'order': None, 'status': 'placed from the checklist text', 'vern': None}
+    published[nk] = f'{where_} ({src_})'
+print('placed from the checklist\'s own text', len(published), flush=True)
 def count_keys():
     keys = collections.Counter(); akeys = collections.Counter()
     for c in cells.values():
@@ -269,6 +304,10 @@ AVO_ALIAS = {'numenius hudsonicus': 'numenius phaeopus', 'larus vegae': 'larus a
              'cynanthus lawrencei': 'cynanthus latirostris', 'psittacara brevipes': 'psittacara holochlorus', 'melopyrrha taylori': 'melopyrrha nigra',
              'anthracothorax aurulentus': 'anthracothorax dominicus', 'chlorophonia sclateri': 'euphonia musica', 'chlorophonia flavifrons': 'euphonia musica',
              'chlorophonia musica': 'euphonia musica', 'icterus melanopsis': 'icterus dominicensis', **TAKEN, **PAIRED}
+# Four Hawaiian birds the checklist keeps as living and the trait table, which holds only birds thought to survive, leaves out.
+# Each takes the measurements of a living relative: the same genus for three, and for the Kauai Akialoa the Kauai Nukupuu, in
+# whose genus (Hemignathus) the checklist's 7th edition placed the akialoas. Flagged K; the guide names the relative.
+AVO_KIN = {'myadestes myadestinus': 'myadestes obscurus', 'paroreomyza flammea': 'paroreomyza montana', 'akialoa stejnegeri': 'hemignathus hanapepe', 'loxops wolstenholmei': 'loxops coccineus'}
 # The same species under an older genus in the trait table (not a split, so not flagged).
 AVO_SYN = dict(SAME)
 # A species GBIF keeps apart and the checklist does not: its records are read as the checklist species.
@@ -320,6 +359,10 @@ for k, wt in allk.most_common():
     c = norm(common)
     v = avo.get(s) or avo.get(AVO_SYN.get(s, '')) or (avo.get(norm(a['species'])) if a else None) or (avo.get(AVO_SYN.get(norm(a['species']), '')) if a else None) or (avo.get(AVO_ALIAS.get(norm(a['species']), '')) if a else None)
     stood_in = bool(a and not (avo.get(s) or avo.get(norm(a['species'])) or avo.get(AVO_SYN.get(s, '')) or avo.get(AVO_SYN.get(norm(a['species']), ''))) and v)
+    kin = None
+    if not v and a and norm(a['species']) in AVO_KIN:
+        kin = AVO_KIN[norm(a['species'])]; v = avo.get(kin); stood_in = False
+        kin = f"{aos[kin]['common_name']} ({aos[kin]['species']})" if v and kin in aos else None
     if not v: miss['no AVONET row'] += 1; no_avonet.append(a['species'] if a else sci); continue
     n = nest.get(s) or (nest.get(norm(a['species'])) if a else None) or nest_by_common.get(c)
     m = amn.get(s) or (amn.get(norm(a['species'])) if a else None) or amn_by_common.get(c)
@@ -338,12 +381,15 @@ for k, wt in allk.most_common():
     if not a: flags += 'X'          # not on the AOS checklist under this name
     if stood_in: flags += 'S'       # measurements are those of the species it was split from
     if k in rescued and k not in keys: flags += 'O' if rescued[k] else 'R'      # on the map only by the rescue pass; O = nothing since 2005
+    if k in published: flags += 'P'      # on the map only at the place the checklist gives for its record
+    if kin: flags += 'K'                 # measurements are a living relative's
     birds.append({'key': k, 'name': common, 'sci': (a['species'] if a else sci), 'family': (a['family'] if a else nm.get('family')), 'order': (a['order'] if a else nm.get('order')),
                   'mass': mass, 'hab': HAB.index(v['Habitat']) if v['Habitat'] in HAB else -1, 'dens': int(v['Habitat.Density']) if v['Habitat.Density'].isdigit() else 0,
                   'niche': NICHE.index(v['Trophic.Niche']) if v['Trophic.Niche'] in NICHE else -1, 'life': LIFE.index(v['Primary.Lifestyle']) if v['Primary.Lifestyle'] in LIFE else -1,
                   'mig': int(v['Migration']) if v['Migration'].isdigit() else 0, 'nest': bits if has_nest else -1,
                   'clutch': clutch, 'broods': broods, 'beak': num(v['Beak.Length_Culmen']), 'tarsus': num(v['Tarsus.Length']), 'tail': num(v['Tail.Length']), 'wing': num(v['Wing.Length']),
-                  'hwi': num(v['Hand-Wing.Index']), 'bdepth': num(v['Beak.Depth']), 'song': sg[:3] if sg else None, 'flags': flags, 'also': also, 'slash': slash if len(slash) > 1 else [], 'wt': wt})
+                  'hwi': num(v['Hand-Wing.Index']), 'bdepth': num(v['Beak.Depth']), 'song': sg[:3] if sg else None, 'flags': flags, 'also': also, 'slash': slash if len(slash) > 1 else [], 'wt': wt,
+                  'placed': published.get(k), 'kin': kin})
 print('birds', len(birds), '| dropped', dict(miss), flush=True)
 if no_avonet: print('no row in AVONET under any name tried:', ', '.join(no_avonet), flush=True)
 # two GBIF keys can land on one checklist species: merge
@@ -422,7 +468,8 @@ for r in aos.values():
     if r['status_extinct']: tally['extinct, left out'] += 1; continue
     sn = norm(r['species'])
     flags = ''.join(f for f, col in (('A', 'status_accidental'), ('H', 'status_hawaiian'), ('I', 'status_introduced'), ('N', 'status_nonbreeding')) if r[col])
-    if sn in insci and not insci[sn]['slash']: why = 'in'
+    if sn in insci and insci[sn].get('placed'): why = 'in, at the place the checklist gives for its record: ' + insci[sn]['placed']
+    elif sn in insci and not insci[sn]['slash']: why = 'in'
     elif norm(r['common_name']) in within: why = 'in, inside the entry for ' + within[norm(r['common_name'])] + ': GBIF does not keep their records apart'
     elif sn in insci: why = 'in'
     elif r['species'] in RESCUE_SKIP: why = 'not placed: ' + RESCUE_SKIP[r['species']]
