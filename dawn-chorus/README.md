@@ -281,6 +281,19 @@ own) and Puerto Rico's (four). The one bird no touching biome has is the Barolo 
 list, a seabird of which GBIF has no record there. These are weaker questions than the country one: a
 region or a biome shared with a neighbour counts. They are also the questions the lists are built to answer.
 
+**On the list's word, in the small islands.** In a country of three squares or fewer, every square is
+close to anywhere a bird could be in it. There the 60 pairs still unplaced now go onto every square of
+their country as visitors (`data/listed_on_word.py`, frozen in `data/listed-on-word.json`): 21 on
+Anguilla, six each on Grenada and Montserrat, and the rest across ten more islands, the Barolo Shearwater
+on Antigua among them. 56 of the 60 have no GBIF record in their country at all. These are the only
+entries in the game that rest on no record the lists use, so the field guide names the country's own
+list as the reason: "its own bird list names it, but no open record puts it on this square or anywhere
+else in" the country. No non-commercial record is used for them. The count is now 8,681 of 8,752 on a
+list in their country. The 56 pairs left are in the fourteen larger countries, where a country's list
+says nothing about where in it the bird is; 32 of them are on a list in a region the country touches,
+and all 56 in a kind of country it touches. This step was added on 12-20 and can be dropped by deleting
+the file and building again.
+
 Three cautions. The pages only said where to look; every entry added rests on a GBIF record, and the
 count from before those were added is kept in the file as "before". A count against the same pages that
 pointed to the gaps is no longer a fully independent one for those 41 pairs. And some misses were the

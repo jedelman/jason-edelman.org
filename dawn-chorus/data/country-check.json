@@ -5,7 +5,7 @@
    "AG",
    1,
    67,
-   65,
+   67,
    54,
    0,
    137
@@ -14,7 +14,7 @@
    "AI",
    2,
    79,
-   58,
+   79,
    40,
    0,
    102
@@ -23,7 +23,7 @@
    "BB",
    2,
    87,
-   85,
+   87,
    63,
    0,
    205
@@ -77,7 +77,7 @@
    "DM",
    1,
    75,
-   70,
+   75,
    53,
    0,
    122
@@ -95,7 +95,7 @@
    "GD",
    1,
    69,
-   62,
+   68,
    46,
    1,
    128
@@ -113,7 +113,7 @@
    "GP",
    2,
    136,
-   133,
+   134,
    89,
    2,
    161
@@ -167,7 +167,7 @@
    "KN",
    1,
    60,
-   57,
+   59,
    40,
    1,
    176
@@ -185,7 +185,7 @@
    "LC",
    3,
    72,
-   67,
+   72,
    59,
    0,
    122
@@ -194,7 +194,7 @@
    "MQ",
    2,
    88,
-   86,
+   88,
    67,
    0,
    152
@@ -203,7 +203,7 @@
    "MS",
    1,
    58,
-   52,
+   58,
    38,
    0,
    69
@@ -257,7 +257,7 @@
    "TC",
    2,
    107,
-   106,
+   107,
    72,
    0,
    128
@@ -266,7 +266,7 @@
    "VC",
    2,
    75,
-   72,
+   75,
    56,
    0,
    118
@@ -284,7 +284,7 @@
    "VI",
    2,
    96,
-   92,
+   96,
    76,
    0,
    172
@@ -292,19 +292,11 @@
  ],
  "total": {
   "species entries": 8752,
-  "on a list there": 8621,
+  "on a list there": 8681,
   "nesting there": 6313,
   "name not matched": 15
  },
  "onNoListThere": [
-  [
-   "Roseate Spoonbill",
-   [
-    "AI",
-    "GD",
-    "VC"
-   ]
-  ],
   [
    "Olive-grey Saltator",
    [
@@ -319,48 +311,6 @@
     "DO",
     "HT",
     "JM"
-   ]
-  ],
-  [
-   "Upland Sandpiper",
-   [
-    "AG",
-    "HT"
-   ]
-  ],
-  [
-   "Fulvous Whistling-Duck",
-   [
-    "AI",
-    "MS"
-   ]
-  ],
-  [
-   "White-tailed Nightjar",
-   [
-    "AI",
-    "DM"
-   ]
-  ],
-  [
-   "Northern Harrier",
-   [
-    "AI",
-    "MS"
-   ]
-  ],
-  [
-   "Burrowing Owl",
-   [
-    "AI",
-    "GP"
-   ]
-  ],
-  [
-   "Rose-breasted Grosbeak",
-   [
-    "AI",
-    "GD"
    ]
   ],
   [
@@ -392,132 +342,10 @@
    ]
   ],
   [
-   "American Herring Gull",
-   [
-    "LC",
-    "VC"
-   ]
-  ],
-  [
-   "Prairie Warbler",
-   [
-    "LC",
-    "VC"
-   ]
-  ],
-  [
    "Chestnut Munia",
    [
     "MX",
     "PR"
-   ]
-  ],
-  [
-   "Barolo Shearwater",
-   [
-    "AG"
-   ]
-  ],
-  [
-   "Smooth-billed Ani",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Chuck-will's-widow",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Black Swift",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "White-collared Swift",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Clapper Rail",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Leach's Storm-Petrel / Townsend's Storm-Petrel",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Double-crested Cormorant",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Neotropic Cormorant",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "American Barn Owl",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Brown Trembler",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Tropical Mockingbird",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Forest Thrush",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Connecticut Warbler",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Yellow-throated Warbler",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Lesser Antillean Saltator",
-   [
-    "AI"
-   ]
-  ],
-  [
-   "Wood Duck",
-   [
-    "BB"
-   ]
-  ],
-  [
-   "European Starling",
-   [
-    "BB"
    ]
   ],
   [
@@ -581,30 +409,6 @@
    ]
   ],
   [
-   "African Collared-Dove",
-   [
-    "DM"
-   ]
-  ],
-  [
-   "Black-necked Stilt",
-   [
-    "DM"
-   ]
-  ],
-  [
-   "Wood Stork",
-   [
-    "DM"
-   ]
-  ],
-  [
-   "Kentucky Warbler",
-   [
-    "DM"
-   ]
-  ],
-  [
    "Ring-necked Pheasant",
    [
     "DO"
@@ -632,30 +436,6 @@
    "Painted Bunting",
    [
     "DO"
-   ]
-  ],
-  [
-   "Short-tailed Swift",
-   [
-    "GD"
-   ]
-  ],
-  [
-   "Pearly-eyed Thrasher",
-   [
-    "GD"
-   ]
-  ],
-  [
-   "Gray-cheeked Thrush",
-   [
-    "GD"
-   ]
-  ],
-  [
-   "Louisiana Waterthrush",
-   [
-    "GD"
    ]
   ],
   [
@@ -713,6 +493,12 @@
    ]
   ],
   [
+   "Upland Sandpiper",
+   [
+    "HT"
+   ]
+  ],
+  [
    "Dunlin",
    [
     "HT"
@@ -767,72 +553,6 @@
    ]
   ],
   [
-   "Common Nighthawk",
-   [
-    "KN"
-   ]
-  ],
-  [
-   "Lesser Antillean Euphonia",
-   [
-    "KN"
-   ]
-  ],
-  [
-   "West Indian Whistling-Duck",
-   [
-    "LC"
-   ]
-  ],
-  [
-   "American Flamingo",
-   [
-    "LC"
-   ]
-  ],
-  [
-   "Hooded Warbler",
-   [
-    "LC"
-   ]
-  ],
-  [
-   "Great Black-backed Gull",
-   [
-    "MQ"
-   ]
-  ],
-  [
-   "Fork-tailed Flycatcher",
-   [
-    "MQ"
-   ]
-  ],
-  [
-   "Least Grebe",
-   [
-    "MS"
-   ]
-  ],
-  [
-   "Western Sandpiper",
-   [
-    "MS"
-   ]
-  ],
-  [
-   "Lesser Antillean Flycatcher",
-   [
-    "MS"
-   ]
-  ],
-  [
-   "Lesser Antillean Pewee",
-   [
-    "MS"
-   ]
-  ],
-  [
    "Northern Pygmy-Owl",
    [
     "NI"
@@ -866,36 +586,6 @@
    "Flammulated Owl",
    [
     "SV"
-   ]
-  ],
-  [
-   "Ruby-throated Hummingbird",
-   [
-    "TC"
-   ]
-  ],
-  [
-   "Sooty Shearwater",
-   [
-    "VI"
-   ]
-  ],
-  [
-   "Hispaniolan Amazon",
-   [
-    "VI"
-   ]
-  ],
-  [
-   "Tricolored Munia",
-   [
-    "VI"
-   ]
-  ],
-  [
-   "Cerulean Warbler",
-   [
-    "VI"
    ]
   ]
  ],

@@ -1,189 +1,14 @@
 {
 "about": "Each bird a country's list names that is on no list of a square of that country in the game, with what GBIF holds of it there (gbif_country_second.py: any licence, located or not, under every name the records may be filed by). Rows are [country, bird, why it is not placed, GBIF records of it in the country (up to 300 a name), newest year]. Written by data/country_residue.py.",
 "tally": {
-"no record of the bird in the country": 93,
-"open records, the newest before 1950 or undated": 10,
+"no record of the bird in the country": 37,
+"open records, the newest before 1950 or undated": 8,
 "open records since 1950, none with a usable position": 5,
-"records since 1950 only under a non-commercial licence, not used": 5,
+"records since 1950 only under a non-commercial licence, not used": 3,
 "records only under a non-commercial licence, the newest before 1950 or undated": 2,
 "an open record since 1950, too far offshore for a land square": 1
 },
 "pairs": [
-[
-"AG",
-"Upland Sandpiper",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AG",
-"Barolo Shearwater",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Chuck-will's-widow",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Burrowing Owl",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Brown Trembler",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Northern Harrier",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Smooth-billed Ani",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Black Swift",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Fulvous Whistling-Duck",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Leach's Storm-Petrel / Townsend's Storm-Petrel",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"White-tailed Nightjar",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Tropical Mockingbird",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Double-crested Cormorant",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Neotropic Cormorant",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Connecticut Warbler",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Rose-breasted Grosbeak",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Roseate Spoonbill",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Clapper Rail",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Lesser Antillean Saltator",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Yellow-throated Warbler",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"White-collared Swift",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"Forest Thrush",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"AI",
-"American Barn Owl",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"BB",
-"Wood Duck",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"BB",
-"European Starling",
-"no record of the bird in the country",
-0,
-null
-],
 [
 "BS",
 "Green-breasted Mango",
@@ -269,41 +94,6 @@ null
 null
 ],
 [
-"DM",
-"Kentucky Warbler",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DM",
-"Black-necked Stilt",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DM",
-"White-tailed Nightjar",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DM",
-"Wood Stork",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DM",
-"African Collared-Dove",
-"no record of the bird in the country",
-0,
-null
-],
-[
 "DO",
 "Tawny-shouldered Blackbird",
 "no record of the bird in the country",
@@ -353,48 +143,6 @@ null
 2023
 ],
 [
-"GD",
-"Gray-cheeked Thrush",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"GD",
-"Short-tailed Swift",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"GD",
-"Pearly-eyed Thrasher",
-"records since 1950 only under a non-commercial licence, not used",
-1,
-2014
-],
-[
-"GD",
-"Louisiana Waterthrush",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"GD",
-"Rose-breasted Grosbeak",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"GD",
-"Roseate Spoonbill",
-"no record of the bird in the country",
-0,
-null
-],
-[
 "GL",
 "Barrow's Goldeneye",
 "open records since 1950, none with a usable position",
@@ -414,13 +162,6 @@ null
 "open records, the newest before 1950 or undated",
 3,
 1885
-],
-[
-"GP",
-"Burrowing Owl",
-"open records, the newest before 1950 or undated",
-4,
-1910
 ],
 [
 "GT",
@@ -591,111 +332,6 @@ null
 2019
 ],
 [
-"KN",
-"Lesser Antillean Euphonia",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"KN",
-"Common Nighthawk",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"LC",
-"West Indian Whistling-Duck",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"LC",
-"American Herring Gull",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"LC",
-"American Flamingo",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"LC",
-"Hooded Warbler",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"LC",
-"Prairie Warbler",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"MQ",
-"Great Black-backed Gull",
-"open records, the newest before 1950 or undated",
-3,
-null
-],
-[
-"MQ",
-"Fork-tailed Flycatcher",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"MS",
-"Western Sandpiper",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"MS",
-"Northern Harrier",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"MS",
-"Lesser Antillean Pewee",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"MS",
-"Fulvous Whistling-Duck",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"MS",
-"Lesser Antillean Flycatcher",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"MS",
-"Least Grebe",
-"no record of the bird in the country",
-0,
-null
-],
-[
 "MX",
 "Chestnut Munia",
 "no record of the bird in the country",
@@ -764,76 +400,9 @@ null
 "no record of the bird in the country",
 0,
 null
-],
-[
-"TC",
-"Ruby-throated Hummingbird",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"VC",
-"American Herring Gull",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"VC",
-"Roseate Spoonbill",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"VC",
-"Prairie Warbler",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"VI",
-"Hispaniolan Amazon",
-"records since 1950 only under a non-commercial licence, not used",
-1,
-1962
-],
-[
-"VI",
-"Sooty Shearwater",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"VI",
-"Tricolored Munia",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"VI",
-"Cerulean Warbler",
-"no record of the bird in the country",
-0,
-null
 ]
 ],
 "squares": {
-"AG": [
-"17,-62"
-],
-"AI": [
-"18,-63",
-"18,-64"
-],
-"BB": [
-"13,-60",
-"13,-61"
-],
 "BS": [
 "20,-74",
 "22,-73",
@@ -904,9 +473,6 @@ null
 "23,-82",
 "23,-83"
 ],
-"DM": [
-"15,-62"
-],
 "DO": [
 "17,-72",
 "18,-69",
@@ -916,9 +482,6 @@ null
 "19,-70",
 "19,-71",
 "19,-72"
-],
-"GD": [
-"12,-62"
 ],
 "GL": [
 "60,-46",
@@ -949,10 +512,6 @@ null
 "78,-73",
 "80,-63",
 "80,-64"
-],
-"GP": [
-"15,-62",
-"16,-62"
 ],
 "GT": [
 "13,-91",
@@ -1008,21 +567,6 @@ null
 "18,-77",
 "18,-78",
 "18,-79"
-],
-"KN": [
-"17,-63"
-],
-"LC": [
-"13,-61",
-"13,-62",
-"14,-61"
-],
-"MQ": [
-"14,-61",
-"14,-62"
-],
-"MS": [
-"16,-63"
 ],
 "MX": [
 "14,-93",
@@ -1280,18 +824,6 @@ null
 "13,-91",
 "14,-89",
 "14,-90"
-],
-"TC": [
-"21,-72",
-"21,-73"
-],
-"VC": [
-"12,-62",
-"13,-62"
-],
-"VI": [
-"17,-65",
-"18,-65"
 ]
 }
 }

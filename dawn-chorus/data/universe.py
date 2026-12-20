@@ -177,6 +177,16 @@ for name, sq in HAND_PLACED.items():
     c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
     if k not in c['J'] and k not in c['W'] and k not in c['A']: c['A'][k] = 1e-9; cr['entries added'] += 1; cr['placed by hand'] = cr.get('placed by hand', 0) + 1
     cr_squares.setdefault(x['cc'], set()).add(f'{sq[0]},{sq[1]}')
+# The birds a small country's list names and no open record places (listed_on_word.py, frozen in listed-on-word.json): each
+# goes on every square of its country as a visitor. The field guide says it is there on the list's word (pack.py: LISTED).
+lw = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'listed-on-word.json')
+if os.path.exists(lw):
+    for cc, cname, name_, sci_, k, why_, sqs in json.load(open(lw))['rows']:
+        for q in sqs:
+            sq = tuple(int(v) for v in q.split(','))
+            if sq not in onmap: continue
+            c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
+            if k not in c['J'] and k not in c['W'] and k not in c['A']: c['A'][k] = 1e-9; cr['on the list\'s word'] = cr.get('on the list\'s word', 0) + 1
 print('country rescue:', cr, flush=True)
 json.dump({'about': 'Squares where a record GBIF files under a country put a bird that country\'s list names (gbif_country_rescue.py). country_check.py counts them as squares of that country.', 'squares': {cc: sorted(v) for cc, v in sorted(cr_squares.items())}, 'leftOut': cr['last recorded before 1950 or undated, left out']}, open(f'{out}/country_rescue_squares.json', 'w'), indent=1)
 print('rescued from older or other records', len(rescued), '| of them known only from before 2005 or from specimens', sum(rescued.values()), flush=True)

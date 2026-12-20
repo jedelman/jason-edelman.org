@@ -590,6 +590,8 @@ export async function rosterFor(lat, lon) {
       if (flags.includes('O')) def.old = true;           // known here only from before 2005, or from skins
       if (flags.includes('R')) def.scarce = true;        // on no list; found only by looking at every kind of record
       if (flags.includes('P')) def.placed = (B.PLACED || {})[row[C.sci]] || null; // no record in the data: here on the record the checklist gives
+      const lw = (B.LISTED || {})[row[C.sci]];      // on this square only because its country's bird list names it
+      if (lw) def.listed = lw[`${cell.lat},${cell.lon}`] || (cell.src && lw[`${cell.src.lat},${cell.src.lon}`]) || null;
       (guest === 'winter' ? winter : passing).push(def);
     } else if (def.parasite) parasites.push(def);
     else species.push(def);

@@ -136,12 +136,14 @@ const ALL = {};
     `${left.length} pairs: ${Object.entries(rs.tally).map(([k, v]) => `${v} ${k}`).join('; ')}`);
   // data/residue-by-biome.json: the same leftover pairs asked by region, which is the unit the goal names
   const rb = JSON.parse(read('data/residue-by-biome.json')), inReg = rb.pairs.filter((r) => r[2].startsWith('in the region')).length;
-  ok('most birds a country lists that are on none of its squares are on a list elsewhere in a region the country touches; the rest are named',
-    rb.pairs.length === left.length && inReg / rb.pairs.length > 0.7 && rb.pairs.every((r) => r[2].startsWith('in the region') || r[2] === 'on no list in any region the country touches'),
+  // The island pairs, nearly all in a region their country touches, went onto their squares on the list's word (listed-on-word.json);
+  // what is left is in the larger countries, where a region is wider and the share in one lower.
+  ok('more than half the birds still off their country\u2019s squares are on a list elsewhere in a region the country touches; the rest are named',
+    rb.pairs.length === left.length && inReg / rb.pairs.length > 0.5 && rb.pairs.every((r) => r[2].startsWith('in the region') || r[2] === 'on no list in any region the country touches'),
     `${inReg} of ${rb.pairs.length} in the region; ${rb.pairs.length - inReg} on no list in any region the country touches`);
   const noKind = rb.pairs.filter((r) => !r[5].startsWith('in the kind of country'));
   ok('by the fifteen kinds of country, all but a seabird or two of those birds are on a list in a kind their country touches',
-    noKind.length <= 2 && rb.pairs.length - noKind.length > 100, `${rb.pairs.length - noKind.length} of ${rb.pairs.length}; not: ${noKind.map((r) => `${r[1]} (${r[0]})`).join(', ') || 'none'}`);
+    noKind.length <= 2 && rb.pairs.length === left.length && left.length > 0, `${rb.pairs.length - noKind.length} of ${rb.pairs.length}; not: ${noKind.map((r) => `${r[1]} (${r[0]})`).join(', ') || 'none'}`);
   // data/centroid-check.json: each bird's range centre, from range maps that are no part of the lists either
   const cc = JSON.parse(read('data/centroid-check.json')), tot = cc.byLatitude.reduce((a, r) => [a[0] + r[1], a[1] + r[2], a[2] + r[3]], [0, 0, 0]);
   ok('98 in 100 birds are on a list where the centre of their range falls, and 9 in 10 nest there', cc.birds > 1000 && tot[1] / tot[0] >= 0.98 && tot[2] / tot[0] >= 0.9,
@@ -318,6 +320,32 @@ ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.
   ok('towns beside the map are not offered', off.every((n) => n === 0));
   ok('a latitude and longitude can be typed', (() => { const p = parseLatLon('36.85, -76.29'); return p && Math.abs(p.lat - 36.85) < 1e-9 && Math.abs(p.lon + 76.29) < 1e-9; })() && parseLatLon('norfolk') === null);
   ok('nonsense finds nothing', (await findPlaces('zzqxv')).length === 0);
+}
+
+// ---------------------------------------------------------------- birds on a small country's list, on the list's word
+{
+  const { rosterFor } = await import('../js/atlas.js');
+  const { LISTED } = await import('../js/geo/birds.js');
+  const lw = JSON.parse(read('data/listed-on-word.json'));
+  ok('only countries of three squares or fewer have birds on the list\u2019s word', lw.maxSquares === 3 && lw.rows.every((r) => r[6].length <= 3), `${lw.rows.length} pairs`);
+  let seen = 0, missing = [];
+  for (const [cc, country, name, sci, key, why, squares] of lw.rows) {
+    let found = false;
+    for (const q of squares) {
+      const [y, x] = q.split(',').map(Number);
+      for (let a = 0.05; a < 1 && !found; a += 0.1) for (let b = 0.05; b < 1 && !found; b += 0.1) {
+        const r = await rosterFor(y + a, x + b);
+        if (!r || !r.cell || `${r.cell.lat},${r.cell.lon}` !== q) continue;
+        const d = r.passing.find((p) => p.listed === country && (p.sci === sci || p.name === name || (LISTED[p.sci] && LISTED[p.sci][q])));
+        if (d) found = true;
+      }
+      if (found) break;
+    }
+    if (found) seen++; else missing.push(`${cc} ${name}`);
+  }
+  ok('each one turns up among the visitors of its country, labelled with the country', missing.length === 0, `${seen} of ${lw.rows.length}${missing.length ? '; missing: ' + missing.slice(0, 6).join(', ') : ''}`);
+  const inGame = Object.values(LISTED).reduce((n, m) => n + Object.keys(m).length, 0), inFile = new Set(lw.rows.flatMap((r) => r[6].map((q) => r[4] + '@' + q))).size;
+  ok('the game\u2019s LISTED holds every square of every pair in the file, and no more', inGame === inFile, `${inGame} in the game, ${inFile} in the file`);
 }
 
 // ---------------------------------------------------------------- nothing leaves the page

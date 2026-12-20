@@ -58,10 +58,19 @@ for b in birds:
     rows_b.append([b['name'], b['sci'], fidx[(b['family'] or '?', b['order'] or '?')], r1(b['mass']), b['hab'], b['dens'], b['niche'], b['life'], b['mig'], b['nest'],
                    r1(b['clutch']), r1(b['broods']), r1(b['beak']), r1(b['tarsus']), r1(b['tail']), r1(b['wing']), r1(b['hwi']), r1(b['bdepth']),
                    round(s[0]) if s else None, round(s[2], 2) if s else None, b['flags'] + b['inferred']] + ([b['also']] if b.get('also') else []))
+bykey = {b['key']: b['sci'] for b in birds}
+listed = {}
+lw = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'listed-on-word.json')
+if os.path.exists(lw):
+    for cc, cname, name_, sci_, k, why_, sqs in json.load(open(lw))['rows']:
+        if k not in bykey: print('LISTED: no bird with key', k, sci_); continue
+        for q in sqs: listed.setdefault(bykey[k], {})[q] = cname
 write('birds.js', HEAD + '// One row per species recorded on the map, from Greenland to Panama, the Caribbean and Hawaii. Columns in data/README.md.\n'
       + f'export const FAMILIES = {J(fams)};\nexport const ALLOMETRY = {J([round(x, 4) for x in bj["allometry"]])};\nexport const BIRDS = {J(rows_b)};\n'
       + '// PLACED: species on the map only at the place the AOS Check-list gives for its record. KIN: species drawn from a living relative\'s measurements.\n'
-      + f'export const PLACED = {J({b["sci"]: b["placed"] for b in birds if b.get("placed")})};\nexport const KIN = {J({b["sci"]: b["kin"] for b in birds if b.get("kin")})};\n')
+      + f'export const PLACED = {J({b["sci"]: b["placed"] for b in birds if b.get("placed")})};\nexport const KIN = {J({b["sci"]: b["kin"] for b in birds if b.get("kin")})};\n'
+      + '// LISTED: birds on a square only because its country\'s bird list names them (data/listed-on-word.json): scientific name, then square to country.\n'
+      + f'export const LISTED = {J(listed)};\n')
 
 # ---- cells, one module per ten degrees of latitude
 A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
