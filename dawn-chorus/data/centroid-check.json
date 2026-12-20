@@ -1,0 +1,699 @@
+{
+ "about": "Each bird of the game whose range centre (AVONET, from BirdLife range maps) falls on a land square of the map, and whether it is on a list of that square or one beside it. Strays, escapes, non-breeding visitors and introduced birds are left out. Each row of \"byLatitude\" is [band, birds, on a list there, nesting there]. Written by data/centroid_check.py.",
+ "birds": 1044,
+ "byLatitude": [
+  [
+   "north of 50",
+   97,
+   90,
+   77
+  ],
+  [
+   "30 to 50",
+   246,
+   244,
+   233
+  ],
+  [
+   "15 to 30",
+   499,
+   496,
+   464
+  ],
+  [
+   "south of 15",
+   202,
+   199,
+   175
+  ]
+ ],
+ "onNoList": [
+  [
+   "Glaucous-winged Gull",
+   "Larus glaucescens",
+   58.1,
+   -98.4,
+   "on no list"
+  ],
+  [
+   "Gray-cheeked Thrush",
+   "Catharus minimus",
+   62.1,
+   -78.3,
+   "on no list"
+  ],
+  [
+   "Cackling Goose",
+   "Branta hutchinsii",
+   66.7,
+   -124.8,
+   "on no list"
+  ],
+  [
+   "Pigeon Guillemot",
+   "Cepphus columba",
+   55.8,
+   -73.0,
+   "on no list"
+  ],
+  [
+   "Marbled Murrelet",
+   "Brachyramphus marmoratus",
+   54.1,
+   -124.7,
+   "on no list"
+  ],
+  [
+   "California Scrub-Jay",
+   "Aphelocoma californica",
+   34.8,
+   -110.7,
+   "on no list"
+  ],
+  [
+   "Smith's Longspur",
+   "Calcarius pictus",
+   64.7,
+   -122.8,
+   "on no list"
+  ],
+  [
+   "Green Jay",
+   "Cyanocorax yncas",
+   10.8,
+   -84.3,
+   "on no list"
+  ],
+  [
+   "Cassin's Auklet",
+   "Ptychoramphus aleuticus",
+   48.9,
+   -110.4,
+   "on no list"
+  ],
+  [
+   "Buff-breasted Sandpiper",
+   "Calidris subruficollis",
+   71.2,
+   -96.4,
+   "on no list"
+  ],
+  [
+   "Mountain Elaenia",
+   "Elaenia frantzii",
+   8.1,
+   -77.2,
+   "on no list"
+  ],
+  [
+   "Rosy Thrush-Tanager",
+   "Rhodinocichla rosea",
+   13.5,
+   -86.0,
+   "on no list"
+  ],
+  [
+   "Olive-capped Warbler",
+   "Setophaga pityophila",
+   23.2,
+   -79.5,
+   "on no list"
+  ],
+  [
+   "Sierra Madre Sparrow",
+   "Xenospiza baileyi",
+   21.6,
+   -102.3,
+   "on no list"
+  ],
+  [
+   "White-naped Swift",
+   "Streptoprocne semicollaris",
+   21.4,
+   -102.7,
+   "on no list"
+  ]
+ ],
+ "notNesting": [
+  [
+   "White-crowned Sparrow",
+   "Zonotrichia leucophrys",
+   58.7,
+   -115.1,
+   "on a list, not nesting"
+  ],
+  [
+   "Glaucous Gull",
+   "Larus hyperboreus",
+   74.7,
+   -40.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Golden-crowned Kinglet",
+   "Regulus satrapa",
+   49.8,
+   -105.2,
+   "on a list, not nesting"
+  ],
+  [
+   "Pacific Loon",
+   "Gavia pacifica",
+   65.3,
+   -99.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Olive-sided Flycatcher",
+   "Contopus cooperi",
+   51.9,
+   -110.9,
+   "on a list, not nesting"
+  ],
+  [
+   "American Golden-Plover",
+   "Pluvialis dominica",
+   66.9,
+   -119.2,
+   "on a list, not nesting"
+  ],
+  [
+   "Baird's Sandpiper",
+   "Calidris bairdii",
+   70.8,
+   -108.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Hooded Oriole",
+   "Icterus cucullatus",
+   29.8,
+   -107.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Evening Grosbeak",
+   "Coccothraustes vespertinus",
+   47.2,
+   -102.5,
+   "on a list, not nesting"
+  ],
+  [
+   "Mangrove Warbler",
+   "Setophaga petechia",
+   50.6,
+   -108.7,
+   "on a list, not nesting"
+  ],
+  [
+   "Sharp-shinned Hawk",
+   "Accipiter striatus",
+   34.4,
+   -96.1,
+   "on a list, not nesting"
+  ],
+  [
+   "Stilt Sandpiper",
+   "Calidris himantopus",
+   67.4,
+   -119.1,
+   "on a list, not nesting"
+  ],
+  [
+   "Vaux's Swift",
+   "Chaetura vauxi",
+   36.0,
+   -109.2,
+   "on a list, not nesting"
+  ],
+  [
+   "Short-billed Dowitcher",
+   "Limnodromus griseus",
+   55.4,
+   -103.2,
+   "on a list, not nesting"
+  ],
+  [
+   "Hudsonian Godwit",
+   "Limosa haemastica",
+   63.3,
+   -132.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Brandt's Cormorant",
+   "Urile penicillatus",
+   41.2,
+   -122.3,
+   "on a list, not nesting"
+  ],
+  [
+   "Black Swift",
+   "Cypseloides niger",
+   32.4,
+   -105.3,
+   "on a list, not nesting"
+  ],
+  [
+   "Black-chinned Sparrow",
+   "Spizella atrogularis",
+   29.1,
+   -107.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Northern Pygmy-Owl",
+   "Glaucidium gnoma",
+   23.7,
+   -103.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Olive Warbler",
+   "Peucedramus taeniatus",
+   23.8,
+   -102.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Surfbird",
+   "Calidris virgata",
+   63.6,
+   -147.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Northern Saw-whet Owl",
+   "Aegolius acadicus",
+   46.6,
+   -101.5,
+   "on a list, not nesting"
+  ],
+  [
+   "Yellow Grosbeak",
+   "Pheucticus chrysopeplus",
+   21.1,
+   -102.5,
+   "on a list, not nesting"
+  ],
+  [
+   "Russet Nightingale-Thrush",
+   "Catharus occidentalis",
+   22.3,
+   -102.7,
+   "on a list, not nesting"
+  ],
+  [
+   "Yellow Rail",
+   "Coturnicops noveboracensis",
+   51.7,
+   -93.6,
+   "on a list, not nesting"
+  ],
+  [
+   "Lilac-crowned Amazon",
+   "Amazona finschi",
+   22.3,
+   -104.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Whooping Crane",
+   "Grus americana",
+   53.4,
+   -107.7,
+   "on a list, not nesting"
+  ],
+  [
+   "Seaside Sparrow",
+   "Ammospiza maritima",
+   33.2,
+   -82.3,
+   "on a list, not nesting"
+  ],
+  [
+   "King Rail",
+   "Rallus elegans",
+   36.4,
+   -88.8,
+   "on a list, not nesting"
+  ],
+  [
+   "Northern Schiffornis / Russet-winged Schiffornis",
+   "Schiffornis veraepacis",
+   12.6,
+   -85.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Hooded Grosbeak",
+   "Coccothraustes abeillei",
+   21.8,
+   -101.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Singing Quail",
+   "Dactylortyx thoracicus",
+   19.6,
+   -95.1,
+   "on a list, not nesting"
+  ],
+  [
+   "Red-crowned Amazon",
+   "Amazona viridigenalis",
+   22.3,
+   -99.1,
+   "on a list, not nesting"
+  ],
+  [
+   "Rufous Piha",
+   "Lipaugus unirufus",
+   11.4,
+   -83.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Hawaiian Duck",
+   "Anas wyvilliana",
+   20.9,
+   -157.3,
+   "on a list, not nesting"
+  ],
+  [
+   "Sparkling-tailed Hummingbird",
+   "Tilmatura dupontii",
+   17.5,
+   -95.8,
+   "on a list, not nesting"
+  ],
+  [
+   "Gray-fronted Quail-Dove",
+   "Geotrygon caniceps",
+   21.0,
+   -77.6,
+   "on a list, not nesting"
+  ],
+  [
+   "Snowcap",
+   "Microchera albocoronata",
+   12.4,
+   -84.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Cuban Solitaire",
+   "Myadestes elisabeth",
+   21.2,
+   -78.7,
+   "on a list, not nesting"
+  ],
+  [
+   "Stripe-breasted Wren",
+   "Cantorchilus thoracicus",
+   12.2,
+   -84.1,
+   "on a list, not nesting"
+  ],
+  [
+   "Middle American Screech-Owl",
+   "Megascops guatemalae",
+   19.4,
+   -95.2,
+   "on a list, not nesting"
+  ],
+  [
+   "Black-throated Jay",
+   "Cyanolyca pumilo",
+   15.2,
+   -89.8,
+   "on a list, not nesting"
+  ],
+  [
+   "Black-eared Wood-Quail",
+   "Odontophorus melanotis",
+   12.5,
+   -83.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Ocellated Antbird",
+   "Phaenostictus mcleannani",
+   9.0,
+   -81.1,
+   "on a list, not nesting"
+  ],
+  [
+   "White-throated Shrike-Tanager",
+   "Lanio leucothorax",
+   12.5,
+   -84.3,
+   "on a list, not nesting"
+  ],
+  [
+   "Scaly-throated Leaftosser",
+   "Sclerurus guatemalensis",
+   11.8,
+   -84.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Rufous-winged Woodpecker",
+   "Piculus simplex",
+   12.8,
+   -84.2,
+   "on a list, not nesting"
+  ],
+  [
+   "White-ringed Flycatcher",
+   "Conopias albovittatus",
+   8.4,
+   -80.6,
+   "on a list, not nesting"
+  ],
+  [
+   "Tawny-faced Quail",
+   "Rhynchortyx cinctus",
+   9.5,
+   -81.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Dwarf Vireo",
+   "Vireo nelsoni",
+   18.6,
+   -100.2,
+   "on a list, not nesting"
+  ],
+  [
+   "Blue Seedeater",
+   "Amaurospiza concolor",
+   12.8,
+   -87.8,
+   "on a list, not nesting"
+  ],
+  [
+   "Eared Poorwill",
+   "Nyctiphrynus mcleodii",
+   23.1,
+   -105.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Aztec Thrush",
+   "Ridgwayia pinicola",
+   22.2,
+   -103.5,
+   "on a list, not nesting"
+  ],
+  [
+   "Great Swallow-tailed Swift",
+   "Panyptila sanctihieronymi",
+   17.2,
+   -97.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Purplish-backed Quail-Dove",
+   "Zentrygon lawrencii",
+   9.4,
+   -82.3,
+   "on a list, not nesting"
+  ],
+  [
+   "Millerbird",
+   "Acrocephalus familiaris",
+   23.1,
+   -161.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Streak-crowned Antvireo",
+   "Dysithamnus striaticeps",
+   12.9,
+   -84.5,
+   "on a list, not nesting"
+  ],
+  [
+   "Fulvous Owl",
+   "Strix fulvescens",
+   15.1,
+   -89.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Mexican Parrotlet",
+   "Forpus cyanopygius",
+   23.6,
+   -106.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Yellow-naped Amazon",
+   "Amazona auropalliata",
+   13.6,
+   -87.6,
+   "on a list, not nesting"
+  ],
+  [
+   "Nihoa Finch",
+   "Telespiza ultima",
+   23.1,
+   -161.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Red-fronted Parrotlet",
+   "Touit costaricensis",
+   9.6,
+   -83.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Rufous-browed Tyrannulet",
+   "Phylloscartes superciliaris",
+   7.5,
+   -77.6,
+   "on a list, not nesting"
+  ],
+  [
+   "Thick-billed Parrot",
+   "Rhynchopsitta pachyrhyncha",
+   26.4,
+   -107.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Bare-necked Umbrellabird",
+   "Cephalopterus glabricollis",
+   9.4,
+   -83.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Lesser Prairie-Chicken",
+   "Tympanuchus pallidicinctus",
+   36.6,
+   -101.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Spotted Owl",
+   "Strix occidentalis",
+   35.5,
+   -112.7,
+   "on a list, not nesting"
+  ],
+  [
+   "Great Green Macaw",
+   "Ara ambiguus",
+   8.4,
+   -79.8,
+   "on a list, not nesting"
+  ],
+  [
+   "Gray-headed Piprites",
+   "Piprites griseiceps",
+   13.5,
+   -85.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Silvery-throated Jay",
+   "Cyanolyca argentigula",
+   9.4,
+   -83.3,
+   "on a list, not nesting"
+  ],
+  [
+   "Tacarcuna Tapaculo",
+   "Scytalopus panamensis",
+   8.1,
+   -77.3,
+   "on a list, not nesting"
+  ],
+  [
+   "Maroon-fronted Parrot",
+   "Rhynchopsitta terrisi",
+   25.4,
+   -100.4,
+   "on a list, not nesting"
+  ],
+  [
+   "Tacarcuna Wood-Quail",
+   "Odontophorus dialeucos",
+   8.1,
+   -77.3,
+   "on a list, not nesting"
+  ],
+  [
+   "Puerto Rican Amazon",
+   "Amazona vittata",
+   18.3,
+   -65.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Akohekohe",
+   "Palmeria dolei",
+   20.8,
+   -156.2,
+   "on a list, not nesting"
+  ],
+  [
+   "Puaiohi",
+   "Myadestes palmeri",
+   22.1,
+   -159.6,
+   "on a list, not nesting"
+  ],
+  [
+   "Maui Parrotbill",
+   "Pseudonestor xanthophrys",
+   20.7,
+   -156.2,
+   "on a list, not nesting"
+  ],
+  [
+   "Cozumel Thrasher",
+   "Toxostoma guttatum",
+   20.5,
+   -86.9,
+   "on a list, not nesting"
+  ],
+  [
+   "Semper's Warbler",
+   "Leucopeza semperi",
+   13.9,
+   -61.0,
+   "on a list, not nesting"
+  ],
+  [
+   "Cuban Kite",
+   "Chondrohierax wilsonii",
+   20.5,
+   -75.0,
+   "on a list, not nesting"
+  ]
+ ]
+}

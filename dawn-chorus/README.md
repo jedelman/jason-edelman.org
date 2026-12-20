@@ -55,7 +55,7 @@ Serve this folder with anything static and open `index.html`:
 ## Checks
 
     npm run check            # headless checks on the sim, on the classic land (43 of them)
-    npm run check:places     # headless checks on the map, the lists and the generated birds (75 of them, about three minutes)
+    npm run check:places     # headless checks on the map, the lists and the generated birds (79 of them, about three minutes)
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots
     node test/life.mjs <dir> 1440 900        # the same, for the sights that need many birds on the land
@@ -94,7 +94,8 @@ the Caribbean, Bermuda, Hawaii and the Pacific islands off Mexico and Costa Rica
 2017, 51 regions, each given one of the same fifteen kinds of ground by its biome. The birds come
 from GBIF, by one-degree square, in three lists:
 
-- **Nests here:** on the square's June list, 2005 to 2026, above a small share of the records.
+- **Nests here:** on the square's June list, 2005 to 2026, above a small share of the records; or found
+  year after year on a Breeding Bird Survey route there; or a sedentary bird on the square's January list.
 - **Winters here:** on its January list and not its June one.
 - **Passes through or strays in:** recorded there in any month and on neither list.
 
@@ -174,6 +175,55 @@ Cabot's Tern, three fox sparrows, three pygmy-owls and others), and their record
 "not a checklist bird". They are now added to the checklist species they belong to. Nine more are left
 out because their records could belong to more than one checklist species; `SOURCES.md` lists both sets.
 
+**Two outside witnesses.** The count by region uses the same records as the lists, so it cannot say what
+those records miss. Two sources that are no part of them can.
+
+*The North American Breeding Bird Survey* (USGS and the Canadian Wildlife Service, public domain):
+roadside counts by skilled observers each June on fixed routes in the United States and Canada. For each
+of 4,295 routes run in five or more years since 2005, the birds found there in at least three of those
+years and a third of them were looked for on the list the game gives for the route's starting point
+(`data/bbs_check.mjs`, results in `data/bbs-check.json`). Before any of the survey was read into the
+lists: of 252,101 route-birds, 250,040 (99.2 in 100) were among the nesting birds the game gives there,
+and 252,070 were on one of its three lists. Every one of the survey's 689 species is in the game.
+
+| Kind of country | Routes | Route-birds | Nesting there in the game, per 100 | On a list there, per 100 |
+|---|---|---|---|---|
+| Eastern Temperate Forests | 1,659 | 108,034 | 99.6 | 100 |
+| Great Plains | 808 | 44,469 | 99.3 | 100 |
+| Hudson Plain | 2 | 103 | 97.1 | 100 |
+| Marine West Coast Forest | 121 | 6,414 | 99.1 | 100 |
+| Mediterranean California | 66 | 3,839 | 98.3 | 100 |
+| North American Deserts | 421 | 18,556 | 98.9 | 100 |
+| Northern Forests | 622 | 39,336 | 98.8 | 100 |
+| Northwestern Forested Mountains | 476 | 26,137 | 99 | 100 |
+| Southern Semiarid Highlands | 14 | 769 | 98.8 | 100 |
+| Taiga | 49 | 1,849 | 88 | 99.5 |
+| Temperate Sierras | 26 | 1,416 | 99.4 | 100 |
+| Tropical Wet Forests | 13 | 519 | 98.3 | 100 |
+| Tundra | 18 | 660 | 94.4 | 98.9 |
+
+The weakest are the Taiga and the Tundra, where squares borrow their nesting list. The birds most often
+missing from the nesters were open-country ones the June records placed as visitors (Horned Lark on 69
+routes, Vesper Sparrow on 44, Ring-necked Pheasant on 35).
+
+Then the survey was used. Four routes in five (`data/bbs_nesters.py`) now add to the lists: 23 birds
+new to their square, 242 moved from the winter birds and 1,288 from the visitors to the nesters, across
+1,242 squares. The fifth route is never read, and on those 820 held-out routes 47,785 of 48,101 route-birds
+(99.3 in 100) nest where the game says, and all but 6 are on a list. A held-out route can share a square with
+a route that was read, so the held-out figure flatters the lists a little; the figure from before the
+survey was used owes it nothing. The survey reaches 13 of the 15
+kinds of country and two countries; it says nothing about Mexico, Central America, the Caribbean, Hawaii
+or Greenland, and a roadside count in June misses owls, rails and seabirds.
+
+*Range centres.* AVONET gives the centre of each species' range as BirdLife maps it. For the 1,044 birds of
+the game whose range centre falls on land on the map (strays, escapes and introduced birds left out),
+1,029 are on a list of that square or one beside it, and 949 nest there (`data/centroid_check.py`,
+`data/centroid-check.json`). By latitude, nesting at the centre: 77 of 97 north of 50, 233 of 246 30 to 50, 464 of 499 15 to 30, 175 of 202 south of 15.
+Some of the 15 on no list are the method's fault, a coastal bird whose range centre falls far inland
+(Glaucous-winged Gull in Manitoba). Others are real thin spots: birds of Nicaragua's and Cuba's interior
+that the records there hold only as visitors, because few people report from them in June. The same check
+led to one rule: a sedentary bird on a square's own January list now counts as nesting there (8,666 entries).
+
 **What a player sees of them.** The nesting birds are the ones that can be called down. Each winter some
 of the place's own winter birds come to ground that suits them, drawn as themselves, and at spring and
 autumn dawns a few of its birds of passage go over. They earn nothing, the guide keeps the ones seen, and
@@ -190,8 +240,8 @@ what people reported, so they lean toward places people go and birds that are ea
 **What it covers.** Greenland and Alaska to Panama, the Caribbean, Bermuda, Hawaii with its north-western
 atolls, the Aleutians past the date line, and Socorro, Clarion, Clipperton and Cocos Island: the area of
 the AOS checklist. South America, Trinidad and Tobago, the islands off Venezuela and Iceland are beside
-the map and not on it. Of 4,613 one-degree squares with land, 2,522 have a nesting list of their
-own. 2,090 have too few June records and borrow the nearest square's nesting birds, preferring one
+the map and not on it. Of 4,613 one-degree squares with land, 2,524 have a nesting list of their
+own. 2,088 have too few June records and borrow the nearest square's nesting birds, preferring one
 with the same kind of ground, and the game says so; 350 of them borrow from more than six degrees
 away, nearly all in the high Arctic. A lone island is never lent a list: one of them keep a short
 one of their own. Place names are 32,537 towns of 1,000 people or more in 39 countries and
@@ -209,13 +259,14 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 75 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 79 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
 the 4,613 squares has lists that unpack to known birds; every one of the 2,195 birds is on some
 square's list and can be drawn, voiced and given a nest; all 2,190 living species on the checklist
-are in the game; in each of the 232 regions every bird recorded there in June or January is on a list
+are in the game; the Breeding Bird Survey and the range centres agree with the lists to the figures
+above; in each of the 232 regions every bird recorded there in June or January is on a list
 there, by the build's count and by a second count from the shipped files; and 52 birds known to be at
 25 places are on those places' lists. In headless
 Chromium, Norfolk, Honolulu, Havana, Nuuk, Cocos Island and the classic land ran their first days at
@@ -232,7 +283,9 @@ generated song has been listened to. Ranks are not retuned for the new places, a
 several-fold between the high Arctic and the northern forests. The generated birds' nest sites come
 from a rule over the trait tables and were spot-checked by eye for a few dozen species, not all
 2,195. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
-is not a comparison with a breeding bird atlas, and nobody has made one.
+is not a comparison with a breeding bird atlas. The Breeding Bird Survey comparison above covers the
+United States and Canada only, and no survey of that kind was found for Mexico, Central America, the
+Caribbean, Hawaii or Greenland; there the only outside check is where each bird's range centre falls.
 
 ## Natural history
 

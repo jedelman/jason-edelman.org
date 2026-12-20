@@ -448,7 +448,21 @@ def fclass(share): return 3 if share >= 0.01 else 2 if share >= 0.003 else 1 if 
 # The lowest class is then the strays: under one record in thirty thousand.
 def vclass(share): return 3 if share >= 0.001 else 2 if share >= 0.0003 else 1 if share >= 0.00003 else 0
 packed = {}
-nores = 0; lone_added = 0
+nores = 0; lone_added = 0; sed_added = 0
+# ---- a second witness for the nesting lists: the Breeding Bird Survey (bbs_nesters.py), four routes in five.
+# A bird found on a survey route in the square, year after year in June, nests there, whatever the GBIF records say:
+# it joins the square's nesters, or moves to them from the winter birds or the visitors.
+SURVEY_AS = {'Warbling Vireo': 'western warbling-vireo', 'Great Egret': 'american egret', 'Willet': 'prairie willet',
+             'Yellow Warbler': 'yellow warbler', 'Herring Gull': 'american herring gull'}
+survey = json.load(open(f'{out}/bbs_nesters.json')) if os.path.exists(f'{out}/bbs_nesters.json') else {}
+name2idx = {}
+for i, b in enumerate(birds):
+    name2idx[b['sci'].lower()] = i
+    for n in b['name'].split(' / '): name2idx[n.lower()] = i
+def survey_idx(tag):
+    sci, name = tag.split('|')
+    return name2idx.get(SURVEY_AS[name]) if name in SURVEY_AS else name2idx.get(sci, name2idx.get(name.lower()))
+sv = {'new to the square': 0, 'moved from the winter birds': 0, 'moved from the visitors': 0, 'already nesting': 0, 'no such bird': 0, 'squares': 0}
 for (lat, lon), c in cells.items():
     part = {}      # index -> [share, part, january share]
     for kind, lst in ((0, c['J']), (1, c['W']), (2, c['A'])):
@@ -466,14 +480,34 @@ for (lat, lon), c in cells.items():
     # Where a square has too few January records to say, fall back on AVONET's "sedentary".
     res = lambda i, p: int(p[3] or ((p[2] >= 0.25 * p[0]) if c['wshare'] is not None else birds[i]['mig'] == 1)) if p[1] == 0 else 0
     for p in part.values(): p.append(0)
+    if f'{lat},{lon}' in survey:
+        sv['squares'] += 1
+        for tag, share in survey[f'{lat},{lon}'].items():
+            i = survey_idx(tag)
+            if i is None: sv['no such bird'] += 1; continue
+            sh = 0.003 if share >= 0.8 else 0.001      # found four years in five: common; less often: uncommon
+            if i not in part: part[i] = [sh, 0, 0.0, 0]; sv['new to the square'] += 1
+            elif part[i][1] == 1: part[i] = [sh, 0, part[i][0], 1]; sv['moved from the winter birds'] += 1   # there in January too: it stays
+            elif part[i][1] == 2: part[i] = [sh, 0, 0.0, 0]; sv['moved from the visitors'] += 1
+            else: sv['already nesting'] += 1
     if c.get('lone'):
         # the island's sedentary birds nest there, whatever month they were written down in (when the whole block is lone islands)
         block = [(lat // 2 * 2 + j, lon // 2 * 2 + i) for j in (0, 1) for i in (0, 1)]
         if all(q in lone for q in block if q in onmap):
             for i, p in part.items():
                 if p[1] > 0 and birds[i]['mig'] == 1 and 'A' not in birds[i]['flags'] and 'N' not in birds[i]['flags']: p[1] = 0; p[3] = 1; lone_added += 1
-    if part or c.get('lone'): packed[f'{lat},{lon}'] = {'n': round(c['jt']), 'nj': round(c['wt']), 'na': round(c['at']), 'lone': int(bool(c.get('lone'))), 'sp': sorted((i, (vclass if p[1] == 2 else fclass)(p[0]), res(i, p), p[1]) for i, p in part.items())}
+    # A sedentary bird on the square's own January list is there all year, so it nests there though June's records missed it.
+    # (Not done for the visitors: those are known only by two-degree block.) The count of nesters before this step is kept,
+    # so that a thin square still borrows its summer birds from a neighbour and does not make do with its residents.
+    nb = sum(1 for p in part.values() if p[1] == 0)
+    for i, p in part.items():
+        if p[1] == 1 and birds[i]['mig'] == 1 and not any(f in birds[i]['flags'] for f in 'ANXIORP'): p[2] = p[0]; p[1] = 0; p[3] = 1; sed_added += 1
+    if part or c.get('lone'): packed[f'{lat},{lon}'] = {'nb': nb, 'n': round(c['jt']), 'nj': round(c['wt']), 'na': round(c['at']), 'lone': int(bool(c.get('lone'))), 'sp': sorted((i, (vclass if p[1] == 2 else fclass)(p[0]), res(i, p), p[1]) for i, p in part.items())}
 print('squares with a June list and no January list', nores, '| lone islands with a short June list', sum(1 for c in cells.values() if c.get('lone')), '| sedentary birds added to them as nesters', lone_added)
+print('breeding bird survey:', sv)
+print('sedentary birds on a January list moved to the nesters', sed_added)
+sv['sedentary birds on a January list moved to the nesters'] = sed_added
+json.dump(sv, open(f'{out}/bbs_added.json', 'w'))
 json.dump(packed, open(f'{out}/cells.json', 'w'))
 used = set(i for c in packed.values() for i, *_ in c['sp'])
 

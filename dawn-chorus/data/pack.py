@@ -76,7 +76,8 @@ def pack(sp):
     return ''.join(o)
 cells = json.load(open(f'{out}/cells.json'))
 have = {tuple(map(int, k.split(','))): v for k, v in cells.items()}
-nesters = {k: sum(1 for x in v['sp'] if x[3] == 0) for k, v in have.items()}
+# counted before the sedentary January birds were added (universe.py), so that a thin square still borrows
+nesters = {k: v.get('nb', sum(1 for x in v['sp'] if x[3] == 0)) for k, v in have.items()}
 # Every square with land in it gets nesting birds: its own when it has ten, or else the nearest square's that does (same biome first).
 # A square that borrows keeps whatever it has of its own (winter guests, visitors, a few nesters) and names the square it borrows from.
 land = collections.defaultdict(collections.Counter)

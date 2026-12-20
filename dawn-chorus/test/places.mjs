@@ -109,6 +109,21 @@ const ALL = {};
     bc.kinds.filter((k) => kinds.get(k[0])?.size !== k[5]).map((k) => `${k[1]} ${kinds.get(k[0])?.size} vs ${k[5]}`).join(', '));
 }
 
+// ---------------------------------------------------------------- two outside witnesses
+{
+  // data/bbs-check.json is data/bbs_check.mjs run on the Breeding Bird Survey, which is no part of GBIF. "before" is the
+  // lists as they stood when no survey route had been read into them; "heldOut" is the one route in five never read.
+  const bbs = JSON.parse(read('data/bbs-check.json')), h = bbs.heldOut, b0 = bbs.before && bbs.before.all;
+  ok('every bird of the Breeding Bird Survey is in the game', bbs.notInTheGame.length === 0 && bbs.routes > 4000, `${bbs.surveySpecies} survey species, ${bbs.routes} routes`);
+  ok('before any survey route was read in, 99 in 100 of the birds found regularly on a route nested where the game said', !!b0 && b0.nestsPct >= 99 && b0.anyPct >= 99.9,
+    b0 ? `${b0.nests} of ${b0.birds} nesting there, ${b0.any} on some list there` : 'no "before" block');
+  ok('on the survey routes held out of the lists, 99 in 100 still do', h.routes > 700 && h.nestsPct >= 99 && h.anyPct >= 99.9, `${h.routes} routes: ${h.nests} of ${h.birds} nesting there, ${h.any} on some list there`);
+  // data/centroid-check.json: each bird's range centre, from range maps that are no part of the lists either
+  const cc = JSON.parse(read('data/centroid-check.json')), tot = cc.byLatitude.reduce((a, r) => [a[0] + r[1], a[1] + r[2], a[2] + r[3]], [0, 0, 0]);
+  ok('98 in 100 birds are on a list where the centre of their range falls, and 9 in 10 nest there', cc.birds > 1000 && tot[1] / tot[0] >= 0.98 && tot[2] / tot[0] >= 0.9,
+    `${tot[0]} birds: ${tot[1]} on a list there, ${tot[2]} nesting; ${cc.byLatitude.map((r) => `${r[0]} ${r[3]} of ${r[1]}`).join(', ')}`);
+}
+
 // ---------------------------------------------------------------- the checklist
 {
   // data/aos-coverage.json is every living species on the AOS checklist, each marked in or with a reason it is not

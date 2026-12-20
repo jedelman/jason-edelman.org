@@ -29,6 +29,14 @@ between the records and the lists would show there. It also writes two working l
 shipped, `out/off_checklist.json` and `out/off_checklist_visitors.json`: every species-rank name with
 records that came out as no bird of the game.
 
+`raw/bbs/` holds `Routes.csv`, `SpeciesList.csv` and the unzipped `States/` folder of the Breeding Bird
+Survey's 2026 release (ScienceBase item `6a0b0b0ab66b0188da36aedd`, CC0). `bbs_nesters.py` reads four
+routes in five and `universe.py` adds their regular birds to the square's nesters; the routes whose
+number divides by five are held out for `bbs_check.mjs`. After the survey, `universe.py` also moves a
+sedentary bird (AVONET's Migration 1) on a square's own January list to its nesters. The count of
+nesters before that step (`nb`) decides whether a square borrows, so a thin square with a few residents
+still borrows its summer birds.
+
 ## Steps
 
     python3 eco_raster.py raw/eco3/NA_CEC_Eco_Level3 raw/resolve/Ecoregions2017 out/eco.json   # needs pyshp, Pillow, numpy
@@ -41,8 +49,11 @@ records that came out as no bird of the game.
     python3 gbif_verbatim.py raw                                      # those birds, counted by the name as written
     python3 universe.py raw out/eco.json out                          # names, traits, classes, and the checklist check
     python3 gbif_rescue.py raw out                                    # any record at all of the checklist species still absent
-    python3 universe.py raw out/eco.json out                          # again, with what the rescue found
+    python3 bbs_nesters.py raw/bbs out                                # Breeding Bird Survey birds by square, four routes in five
+    python3 universe.py raw out/eco.json out                          # again, with what the rescue and the survey found
     python3 pack.py raw out ../js/geo                                 # the shipped modules, aos-coverage.json and biome-coverage.json
+    node bbs_check.mjs raw/bbs ../data/bbs-check.json <an earlier run> # the survey against the lists the game gives; "before" is kept from the first run
+    python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
 
 Every fetching script can be stopped and run again: it skips what it already has. **Ask GBIF slowly.**
 The first build sent four to eighteen requests at once and GBIF answered "too many requests" (HTTP 429)
@@ -209,7 +220,7 @@ birds were left with three.
   bands, 733 blocks for the year and 519 blocks each for June and January; about 2,500 species keys
   and 384 checklist names looked up; 690 names in the audit; and the rescue pass, up to five requests
   for each of 57 species.
-- 2,522 squares have a nesting list of their own (10 species or more). 2,090 borrow one, 350 of them
+- 2,524 squares have a nesting list of their own (10 species or more). 2,088 borrow one, 350 of them
   from more than six degrees away. 19 lone-island squares had a short June list; counting their
   sedentary birds, seven reach 10, one (the Swan Islands) keeps a list of 8, and eleven have none or
   one and borrow, Clipperton and Clarion among them.

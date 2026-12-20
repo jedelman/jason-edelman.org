@@ -1,0 +1,1611 @@
+{
+ "about": "The North American Breeding Bird Survey (USGS and Canadian Wildlife Service, 2026 release, 1966 to 2025, CC0, doi 10.5066/P144YU3S) against the lists Dawn Chorus gives at each route's starting point. Routes run in 5 or more years since 2005; a bird counts for a route when found there in at least 3 of those years and a third of them. \"nests\" is how many of those route-birds are among the nesting birds the game gives there; \"any\" is how many are on any of its three lists. \"heldOut\" counts only the routes whose number divides by five, which data/bbs_nesters.py never reads; \"fedToTheLists\" the rest. Written by data/bbs_check.mjs.",
+ "routes": 4295,
+ "routesOffTheMap": 0,
+ "surveySpecies": 689,
+ "surveyRowsLeftOut": 75,
+ "all": {
+  "routes": 4295,
+  "birds": 252101,
+  "nests": 251785,
+  "any": 252095,
+  "nestsPct": 99.9,
+  "anyPct": 100
+ },
+ "heldOut": {
+  "routes": 820,
+  "birds": 48101,
+  "nests": 47785,
+  "any": 48095,
+  "nestsPct": 99.3,
+  "anyPct": 100
+ },
+ "fedToTheLists": {
+  "routes": 3475,
+  "birds": 204000,
+  "nests": 204000,
+  "any": 204000,
+  "nestsPct": 100,
+  "anyPct": 100
+ },
+ "before": {
+  "note": "The same count on the lists as they stood before any survey route was read into them: the measurement that owes nothing to the survey.",
+  "all": {
+   "routes": 4295,
+   "birds": 252101,
+   "nests": 250040,
+   "any": 252070,
+   "nestsPct": 99.2,
+   "anyPct": 100
+  },
+  "kinds": [
+   [
+    "Eastern Temperate Forests",
+    1659,
+    108034,
+    99.6,
+    100
+   ],
+   [
+    "Great Plains",
+    808,
+    44469,
+    99.3,
+    100
+   ],
+   [
+    "Hudson Plain",
+    2,
+    103,
+    97.1,
+    100
+   ],
+   [
+    "Marine West Coast Forest",
+    121,
+    6414,
+    99.1,
+    100
+   ],
+   [
+    "Mediterranean California",
+    66,
+    3839,
+    98.3,
+    100
+   ],
+   [
+    "North American Deserts",
+    421,
+    18556,
+    98.9,
+    100
+   ],
+   [
+    "Northern Forests",
+    622,
+    39336,
+    98.8,
+    100
+   ],
+   [
+    "Northwestern Forested Mountains",
+    476,
+    26137,
+    99,
+    100
+   ],
+   [
+    "Southern Semiarid Highlands",
+    14,
+    769,
+    98.8,
+    100
+   ],
+   [
+    "Taiga",
+    49,
+    1849,
+    88,
+    99.5
+   ],
+   [
+    "Temperate Sierras",
+    26,
+    1416,
+    99.4,
+    100
+   ],
+   [
+    "Tropical Wet Forests",
+    13,
+    519,
+    98.3,
+    100
+   ],
+   [
+    "Tundra",
+    18,
+    660,
+    94.4,
+    98.9
+   ]
+  ]
+ },
+ "kinds": [
+  [
+   "Eastern Temperate Forests",
+   1659,
+   108034,
+   100,
+   100
+  ],
+  [
+   "Great Plains",
+   808,
+   44469,
+   99.9,
+   100
+  ],
+  [
+   "Hudson Plain",
+   2,
+   103,
+   99,
+   100
+  ],
+  [
+   "Marine West Coast Forest",
+   121,
+   6414,
+   99.7,
+   100
+  ],
+  [
+   "Mediterranean California",
+   66,
+   3839,
+   99.8,
+   100
+  ],
+  [
+   "North American Deserts",
+   421,
+   18556,
+   99.9,
+   100
+  ],
+  [
+   "Northern Forests",
+   622,
+   39336,
+   99.8,
+   100
+  ],
+  [
+   "Northwestern Forested Mountains",
+   476,
+   26137,
+   99.9,
+   100
+  ],
+  [
+   "Southern Semiarid Highlands",
+   14,
+   769,
+   100,
+   100
+  ],
+  [
+   "Taiga",
+   49,
+   1849,
+   98.5,
+   99.9
+  ],
+  [
+   "Temperate Sierras",
+   26,
+   1416,
+   100,
+   100
+  ],
+  [
+   "Tropical Wet Forests",
+   13,
+   519,
+   100,
+   100
+  ],
+  [
+   "Tundra",
+   18,
+   660,
+   97.9,
+   99.7
+  ]
+ ],
+ "regions": [
+  [
+   "10.1.1 Thompson-Okanogan Plateau",
+   22,
+   1522,
+   100,
+   100
+  ],
+  [
+   "10.1.2 Columbia Plateau",
+   41,
+   2113,
+   100,
+   100
+  ],
+  [
+   "10.1.3 Northern Basin and Range",
+   36,
+   1791,
+   99.9,
+   100
+  ],
+  [
+   "10.1.4 Wyoming Basin",
+   61,
+   2720,
+   99.9,
+   100
+  ],
+  [
+   "10.1.5 Central Basin and Range",
+   63,
+   2361,
+   100,
+   100
+  ],
+  [
+   "10.1.6 Colorado Plateaus",
+   61,
+   2772,
+   99.9,
+   100
+  ],
+  [
+   "10.1.7 Arizona/New Mexico Plateau",
+   26,
+   1036,
+   99.9,
+   100
+  ],
+  [
+   "10.1.8 Snake River Plain",
+   22,
+   895,
+   99.9,
+   100
+  ],
+  [
+   "10.2.1 Mojave Basin and Range",
+   22,
+   625,
+   99.5,
+   100
+  ],
+  [
+   "10.2.2 Sonoran Desert",
+   27,
+   1057,
+   99.3,
+   100
+  ],
+  [
+   "10.2.4 Chihuahuan Desert",
+   40,
+   1664,
+   99.9,
+   100
+  ],
+  [
+   "11.1.1 California Coastal Sage, Chaparral, and Oak Woodlands",
+   41,
+   2537,
+   99.7,
+   100
+  ],
+  [
+   "11.1.2 Central California Valley",
+   14,
+   699,
+   100,
+   100
+  ],
+  [
+   "11.1.3 Southern and Baja California Pine-Oak Mountains",
+   11,
+   603,
+   99.7,
+   100
+  ],
+  [
+   "12.1.1 Madrean Archipelago",
+   14,
+   769,
+   100,
+   100
+  ],
+  [
+   "13.1.1 Arizona/New Mexico Mountains",
+   26,
+   1416,
+   100,
+   100
+  ],
+  [
+   "15.4.1 Southern Florida Coastal Plain",
+   13,
+   519,
+   100,
+   100
+  ],
+  [
+   "2.2.2 Arctic Foothills",
+   1,
+   22,
+   100,
+   100
+  ],
+  [
+   "2.2.3 Subarctic Coastal Plains",
+   1,
+   44,
+   100,
+   100
+  ],
+  [
+   "2.2.4 Seward Peninsula",
+   5,
+   222,
+   99.1,
+   100
+  ],
+  [
+   "2.2.5 Bristol Bay-Nushagak Lowlands",
+   4,
+   153,
+   99.3,
+   100
+  ],
+  [
+   "2.3.1 Brooks Range/Richardson Mountains",
+   3,
+   76,
+   100,
+   100
+  ],
+  [
+   "2.4.1 Amundsen Plains",
+   3,
+   113,
+   90.3,
+   98.2
+  ],
+  [
+   "2.4.2 Aberdeen Plains",
+   1,
+   30,
+   100,
+   100
+  ],
+  [
+   "3.1.1 Interior Forested Lowlands and Uplands",
+   11,
+   333,
+   99.7,
+   100
+  ],
+  [
+   "3.1.2 Interior Bottomlands",
+   9,
+   355,
+   96.1,
+   100
+  ],
+  [
+   "3.1.3 Yukon Flats",
+   1,
+   32,
+   100,
+   100
+  ],
+  [
+   "3.2.1 Ogilvie Mountains",
+   3,
+   88,
+   100,
+   100
+  ],
+  [
+   "3.2.2 Mackenzie and Selwyn Mountains",
+   3,
+   119,
+   100,
+   100
+  ],
+  [
+   "3.2.3 Peel River and Nahanni Plateaus",
+   1,
+   49,
+   100,
+   100
+  ],
+  [
+   "3.3.1 Great Bear Plains",
+   4,
+   154,
+   100,
+   100
+  ],
+  [
+   "3.3.2 Hay and Slave River Lowlands",
+   9,
+   413,
+   99.8,
+   100
+  ],
+  [
+   "3.4.3 Smallwood Uplands",
+   6,
+   206,
+   94.2,
+   99.5
+  ],
+  [
+   "3.4.5 Coppermine River and Tazin Lake Uplands",
+   2,
+   100,
+   100,
+   100
+  ],
+  [
+   "4.1.1 Coastal Hudson Bay Lowland",
+   1,
+   66,
+   98.5,
+   100
+  ],
+  [
+   "4.1.2 Hudson Bay and James Bay Lowlands",
+   1,
+   37,
+   100,
+   100
+  ],
+  [
+   "5.1.1 Athabasca Plain and Churchill River Upland",
+   5,
+   219,
+   100,
+   100
+  ],
+  [
+   "5.1.2 Lake Nipigon and Lac Seul Upland",
+   24,
+   1195,
+   99.3,
+   100
+  ],
+  [
+   "5.1.3 Central Laurentians and Mecatina Plateau",
+   21,
+   1028,
+   99.9,
+   100
+  ],
+  [
+   "5.1.4 Newfoundland Island",
+   27,
+   1220,
+   99.8,
+   100
+  ],
+  [
+   "5.1.5 Hayes River Upland and Big Trout Lake",
+   5,
+   185,
+   96.2,
+   100
+  ],
+  [
+   "5.1.6 Abitibi Plains and Riviere Rupert Plateau",
+   34,
+   1866,
+   99.9,
+   100
+  ],
+  [
+   "5.2.1 Northern Lakes and Forests",
+   124,
+   8639,
+   99.9,
+   100
+  ],
+  [
+   "5.2.2 Northern Minnesota Wetlands",
+   15,
+   1066,
+   100,
+   100
+  ],
+  [
+   "5.2.3 Algonquin/Southern Laurentians",
+   103,
+   6675,
+   99.9,
+   100
+  ],
+  [
+   "5.3.1 Northern Appalachian and Atlantic Maritime Highlands",
+   147,
+   9571,
+   100,
+   100
+  ],
+  [
+   "5.3.3 North Central Appalachians",
+   31,
+   2224,
+   100,
+   100
+  ],
+  [
+   "5.4.1 Mid-Boreal Uplands and Peace-Wabaska Lowlands",
+   51,
+   3215,
+   98.6,
+   100
+  ],
+  [
+   "5.4.2 Clear Hills and Western Alberta Upland",
+   15,
+   797,
+   99.7,
+   100
+  ],
+  [
+   "5.4.3 Mid-Boreal Lowland and Interlake Plain",
+   20,
+   1436,
+   99.6,
+   100
+  ],
+  [
+   "6.1.1 Interior Highlands and Klondike Plateau",
+   11,
+   355,
+   98.9,
+   100
+  ],
+  [
+   "6.1.2 Alaska Range",
+   5,
+   164,
+   100,
+   100
+  ],
+  [
+   "6.1.3 Copper Plateau",
+   8,
+   317,
+   97.8,
+   100
+  ],
+  [
+   "6.1.4 Wrangell and St. Elias Mountains",
+   4,
+   131,
+   100,
+   100
+  ],
+  [
+   "6.1.5 Watson Highlands",
+   27,
+   1080,
+   99.6,
+   100
+  ],
+  [
+   "6.1.6 Yukon-Stikine Highlands/Boreal Mountains and Plateaus",
+   4,
+   162,
+   100,
+   100
+  ],
+  [
+   "6.2.1 Skeena-Omineca-Central Canadian Rocky Mountains",
+   6,
+   323,
+   99.1,
+   100
+  ],
+  [
+   "6.2.10 Middle Rockies",
+   58,
+   3200,
+   99.9,
+   100
+  ],
+  [
+   "6.2.11 Klamath Mountains",
+   32,
+   1921,
+   99.9,
+   100
+  ],
+  [
+   "6.2.12 Sierra Nevada",
+   31,
+   1803,
+   100,
+   100
+  ],
+  [
+   "6.2.13 Wasatch and Uinta Mountains",
+   22,
+   1282,
+   100,
+   100
+  ],
+  [
+   "6.2.14 Southern Rockies",
+   65,
+   3812,
+   100,
+   100
+  ],
+  [
+   "6.2.15 Idaho Batholith",
+   17,
+   866,
+   100,
+   100
+  ],
+  [
+   "6.2.2 Chilcotin Ranges and Fraser Plateau",
+   17,
+   1035,
+   100,
+   100
+  ],
+  [
+   "6.2.3 Columbia Mountains/Northern Rockies",
+   40,
+   2526,
+   100,
+   100
+  ],
+  [
+   "6.2.4 Canadian Rockies",
+   24,
+   1219,
+   99.8,
+   100
+  ],
+  [
+   "6.2.5 North Cascades",
+   22,
+   1195,
+   99.9,
+   100
+  ],
+  [
+   "6.2.6 Cypress Upland",
+   3,
+   186,
+   100,
+   100
+  ],
+  [
+   "6.2.7 Cascades",
+   26,
+   1345,
+   99.8,
+   100
+  ],
+  [
+   "6.2.8 Eastern Cascades Slopes and Foothills",
+   26,
+   1695,
+   100,
+   100
+  ],
+  [
+   "6.2.9 Blue Mountains",
+   28,
+   1520,
+   99.9,
+   100
+  ],
+  [
+   "7.1.2 Alaska Peninsula Mountains",
+   2,
+   83,
+   100,
+   100
+  ],
+  [
+   "7.1.3 Cook Inlet",
+   11,
+   410,
+   100,
+   100
+  ],
+  [
+   "7.1.4 Pacific Coastal Mountains",
+   7,
+   287,
+   99.7,
+   100
+  ],
+  [
+   "7.1.5 Coastal Western Hemlock-Sitka Spruce Forests",
+   20,
+   755,
+   99.6,
+   100
+  ],
+  [
+   "7.1.6 Pacific and Nass Ranges",
+   16,
+   864,
+   99.8,
+   100
+  ],
+  [
+   "7.1.7 Strait of Georgia/Puget Lowland",
+   24,
+   1479,
+   99.8,
+   100
+  ],
+  [
+   "7.1.8 Coast Range",
+   31,
+   1913,
+   99.6,
+   100
+  ],
+  [
+   "7.1.9 Willamette Valley",
+   10,
+   623,
+   100,
+   100
+  ],
+  [
+   "8.1.1 Eastern Great Lakes Lowlands",
+   91,
+   6099,
+   100,
+   100
+  ],
+  [
+   "8.1.10 Erie Drift Plain",
+   16,
+   1121,
+   100,
+   100
+  ],
+  [
+   "8.1.2 Lake Erie Lowland",
+   16,
+   1005,
+   99.9,
+   100
+  ],
+  [
+   "8.1.3 Northern Allegheny Plateau",
+   47,
+   3559,
+   100,
+   100
+  ],
+  [
+   "8.1.4 North Central Hardwood Forests",
+   42,
+   3247,
+   100,
+   100
+  ],
+  [
+   "8.1.5 Driftless Area",
+   27,
+   1845,
+   99.9,
+   100
+  ],
+  [
+   "8.1.6 Southern Michigan/Northern Indiana Drift Plains",
+   33,
+   2229,
+   100,
+   100
+  ],
+  [
+   "8.1.7 Northeastern Coastal Zone",
+   52,
+   3372,
+   100,
+   100
+  ],
+  [
+   "8.1.8 Acadian Plains and Hills",
+   48,
+   2965,
+   100,
+   100
+  ],
+  [
+   "8.1.9 Maritime Lowlands",
+   23,
+   1516,
+   100,
+   100
+  ],
+  [
+   "8.2.1 Southeastern Wisconsin Till Plains",
+   20,
+   1410,
+   100,
+   100
+  ],
+  [
+   "8.2.2 Huron/Erie Lake Plains",
+   13,
+   763,
+   100,
+   100
+  ],
+  [
+   "8.2.3 Central Corn Belt Plains",
+   53,
+   3000,
+   100,
+   100
+  ],
+  [
+   "8.2.4 Eastern Corn Belt Plains",
+   55,
+   3572,
+   100,
+   100
+  ],
+  [
+   "8.3.1 Northern Piedmont",
+   41,
+   2588,
+   99.9,
+   100
+  ],
+  [
+   "8.3.2 Interior River Valleys and Hills",
+   66,
+   4551,
+   100,
+   100
+  ],
+  [
+   "8.3.3 Interior Plateau",
+   58,
+   4219,
+   100,
+   100
+  ],
+  [
+   "8.3.4 Piedmont",
+   94,
+   6127,
+   100,
+   100
+  ],
+  [
+   "8.3.5 Southeastern Plains",
+   172,
+   11121,
+   99.9,
+   100
+  ],
+  [
+   "8.3.6 Mississippi Valley Loess Plains",
+   28,
+   1726,
+   99.8,
+   100
+  ],
+  [
+   "8.3.7 South Central Plains",
+   57,
+   3479,
+   100,
+   100
+  ],
+  [
+   "8.3.8 East Central Texas Plains",
+   18,
+   1042,
+   99.2,
+   100
+  ],
+  [
+   "8.4.1 Ridge and Valley",
+   87,
+   5755,
+   100,
+   100
+  ],
+  [
+   "8.4.2 Central Appalachians",
+   46,
+   3207,
+   100,
+   100
+  ],
+  [
+   "8.4.3 Western Allegheny Plateau",
+   60,
+   4232,
+   100,
+   100
+  ],
+  [
+   "8.4.4 Blue Ridge",
+   43,
+   2548,
+   100,
+   100
+  ],
+  [
+   "8.4.5 Ozark Highlands",
+   48,
+   3255,
+   100,
+   100
+  ],
+  [
+   "8.4.6 Boston Mountains",
+   8,
+   500,
+   100,
+   100
+  ],
+  [
+   "8.4.7 Arkansas Valley",
+   9,
+   594,
+   100,
+   100
+  ],
+  [
+   "8.4.8 Ouachita Mountains",
+   11,
+   660,
+   100,
+   100
+  ],
+  [
+   "8.4.9 Southwestern Appalachians",
+   26,
+   1782,
+   99.9,
+   100
+  ],
+  [
+   "8.5.1 Middle Atlantic Coastal Plain",
+   82,
+   5702,
+   99.9,
+   100
+  ],
+  [
+   "8.5.2 Mississippi Alluvial Plain",
+   45,
+   2574,
+   100,
+   100
+  ],
+  [
+   "8.5.3 Southern Coastal Plain",
+   104,
+   5573,
+   99.9,
+   100
+  ],
+  [
+   "8.5.4 Atlantic Coastal Pine Barrens",
+   20,
+   1096,
+   99.8,
+   100
+  ],
+  [
+   "9.2.1 Aspen Parkland/Northern Glaciated Plains",
+   96,
+   6325,
+   99.7,
+   100
+  ],
+  [
+   "9.2.2 Lake Manitoba and Lake Agassiz Plain",
+   31,
+   1937,
+   100,
+   100
+  ],
+  [
+   "9.2.3 Western Corn Belt Plains",
+   71,
+   4153,
+   100,
+   100
+  ],
+  [
+   "9.2.4 Central Irregular Plains",
+   42,
+   2786,
+   100,
+   100
+  ],
+  [
+   "9.3.1 Northwestern Glaciated Plains",
+   114,
+   6814,
+   99.9,
+   100
+  ],
+  [
+   "9.3.3 Northwestern Great Plains",
+   91,
+   4488,
+   99.8,
+   100
+  ],
+  [
+   "9.3.4 Nebraska Sand Hills",
+   18,
+   964,
+   100,
+   100
+  ],
+  [
+   "9.4.1 High Plains",
+   93,
+   3508,
+   99.9,
+   100
+  ],
+  [
+   "9.4.2 Central Great Plains",
+   79,
+   4276,
+   99.9,
+   100
+  ],
+  [
+   "9.4.3 Southwestern Tablelands",
+   48,
+   2026,
+   99.8,
+   100
+  ],
+  [
+   "9.4.4 Flint Hills",
+   8,
+   481,
+   100,
+   100
+  ],
+  [
+   "9.4.5 Cross Timbers",
+   27,
+   1531,
+   99.8,
+   100
+  ],
+  [
+   "9.4.6 Edwards Plateau",
+   19,
+   1050,
+   100,
+   100
+  ],
+  [
+   "9.4.7 Texas Blackland Prairies",
+   15,
+   768,
+   99.9,
+   100
+  ],
+  [
+   "9.5.1 Western Gulf Coastal Plain",
+   40,
+   2383,
+   99.9,
+   100
+  ],
+  [
+   "9.6.1 Southern Texas Plains/Interior Plains and Hills with Xerophytic Shrub and Oak Forest",
+   16,
+   979,
+   99.6,
+   100
+  ]
+ ],
+ "notInTheGame": [],
+ "onNoListThere": [
+  [
+   "Wilson's Snipe",
+   1
+  ],
+  [
+   "Northern Waterthrush",
+   1
+  ],
+  [
+   "Wilson's Warbler",
+   1
+  ],
+  [
+   "Burrowing Owl",
+   1
+  ],
+  [
+   "Spotted Towhee",
+   1
+  ],
+  [
+   "Tufted Titmouse",
+   1
+  ]
+ ],
+ "notAmongTheNesters": [
+  [
+   "Horned Lark",
+   12
+  ],
+  [
+   "Warbling Vireo",
+   11
+  ],
+  [
+   "Grasshopper Sparrow",
+   8
+  ],
+  [
+   "Vesper Sparrow",
+   6
+  ],
+  [
+   "Gray-cheeked Thrush",
+   5
+  ],
+  [
+   "Blue-headed Vireo",
+   5
+  ],
+  [
+   "American Bittern",
+   5
+  ],
+  [
+   "Wilson's Warbler",
+   4
+  ],
+  [
+   "Hermit Thrush",
+   4
+  ],
+  [
+   "Upland Sandpiper",
+   4
+  ],
+  [
+   "Western Meadowlark",
+   4
+  ],
+  [
+   "Black-billed Cuckoo",
+   4
+  ],
+  [
+   "Philadelphia Vireo",
+   4
+  ],
+  [
+   "Downy Woodpecker",
+   3
+  ],
+  [
+   "Wilson's Snipe",
+   3
+  ],
+  [
+   "Blackpoll Warbler",
+   3
+  ],
+  [
+   "Lesser Yellowlegs",
+   3
+  ],
+  [
+   "Sandhill Crane",
+   3
+  ],
+  [
+   "Willet",
+   3
+  ],
+  [
+   "Lark Sparrow",
+   3
+  ],
+  [
+   "Nashville Warbler",
+   3
+  ],
+  [
+   "Ring-necked Pheasant",
+   3
+  ],
+  [
+   "Sharp-shinned Hawk",
+   3
+  ],
+  [
+   "Connecticut Warbler",
+   3
+  ],
+  [
+   "Northern Waterthrush",
+   3
+  ],
+  [
+   "Northern Harrier",
+   3
+  ],
+  [
+   "Mourning Warbler",
+   3
+  ],
+  [
+   "Golden-crowned Kinglet",
+   3
+  ],
+  [
+   "Northern Bobwhite",
+   3
+  ],
+  [
+   "Field Sparrow",
+   3
+  ],
+  [
+   "LeConte's Sparrow",
+   3
+  ],
+  [
+   "Prairie Warbler",
+   2
+  ],
+  [
+   "Yellow-bellied Flycatcher",
+   2
+  ],
+  [
+   "Northern Flicker",
+   2
+  ],
+  [
+   "Hairy Woodpecker",
+   2
+  ],
+  [
+   "Western Wood-Pewee",
+   2
+  ],
+  [
+   "American Three-toed Woodpecker",
+   2
+  ],
+  [
+   "Lincoln's Sparrow",
+   2
+  ],
+  [
+   "Orange-crowned Warbler",
+   2
+  ],
+  [
+   "Pine Grosbeak",
+   2
+  ],
+  [
+   "Barrow's Goldeneye",
+   2
+  ],
+  [
+   "Long-billed Curlew",
+   2
+  ],
+  [
+   "Gray Partridge",
+   2
+  ],
+  [
+   "Dusky Flycatcher",
+   2
+  ],
+  [
+   "Brewer's Blackbird",
+   2
+  ],
+  [
+   "Willow Flycatcher",
+   2
+  ],
+  [
+   "Mountain Bluebird",
+   2
+  ],
+  [
+   "Blue Grosbeak",
+   2
+  ],
+  [
+   "Rock Wren",
+   2
+  ],
+  [
+   "Black-throated Sparrow",
+   2
+  ],
+  [
+   "Summer Tanager",
+   2
+  ],
+  [
+   "Red-eyed Vireo",
+   2
+  ],
+  [
+   "Kentucky Warbler",
+   2
+  ],
+  [
+   "Greater Prairie-Chicken",
+   2
+  ],
+  [
+   "Burrowing Owl",
+   2
+  ],
+  [
+   "Scarlet Tanager",
+   2
+  ],
+  [
+   "Black-throated Green Warbler",
+   2
+  ],
+  [
+   "Red Crossbill",
+   2
+  ],
+  [
+   "Winter Wren",
+   2
+  ],
+  [
+   "Evening Grosbeak",
+   2
+  ]
+ ],
+ "routesWithFewestFound": [
+  [
+   0.576,
+   "TATALINA (62.87, -155.67)",
+   33,
+   19,
+   33,
+   "own list"
+  ],
+  [
+   0.586,
+   "CHURCHILL FALLS (53.48, -64.71)",
+   29,
+   17,
+   28,
+   "own list"
+  ],
+  [
+   0.656,
+   "EKATI (64.54, -110.21)",
+   32,
+   21,
+   30,
+   "own list"
+  ],
+  [
+   0.77,
+   "DORINTOSH (54.42, -108.63)",
+   61,
+   47,
+   61,
+   "own list"
+  ],
+  [
+   0.792,
+   "Cabana Road (54.08, -108.28)",
+   72,
+   57,
+   71,
+   "own list"
+  ],
+  [
+   0.854,
+   "MCCARTHY RD2 (61.43, -142.95)",
+   41,
+   35,
+   41,
+   "own list"
+  ],
+  [
+   0.885,
+   "WILLOW SPRINGS 2 (34.97, -118.15)",
+   26,
+   23,
+   26,
+   "own list"
+  ],
+  [
+   0.895,
+   "KETTLE RAPID (56.41, -94.36)",
+   38,
+   34,
+   38,
+   "own list"
+  ],
+  [
+   0.9,
+   "Swede Johnson Creek (61.43, -139.22)",
+   30,
+   27,
+   30,
+   "own list"
+  ],
+  [
+   0.906,
+   "SWAN RIVER (52.11, -101.42)",
+   64,
+   58,
+   64,
+   "own list"
+  ],
+  [
+   0.926,
+   "WILLS POINT (32.78, -96.02)",
+   68,
+   63,
+   68,
+   "own list"
+  ],
+  [
+   0.928,
+   "PLEASANTDALE (52.67, -104.24)",
+   83,
+   77,
+   83,
+   "own list"
+  ],
+  [
+   0.931,
+   "EL SAUZ (26.57, -98.87)",
+   58,
+   54,
+   58,
+   "own list"
+  ],
+  [
+   0.939,
+   "CHICHAGOF IS (57.83, -135.08)",
+   33,
+   31,
+   33,
+   "own list"
+  ],
+  [
+   0.941,
+   "NORTHWAY (63.01, -141.80)",
+   34,
+   32,
+   34,
+   "own list"
+  ],
+  [
+   0.941,
+   "LONGVIEW (50.51, -114.25)",
+   51,
+   48,
+   51,
+   "own list"
+  ],
+  [
+   0.941,
+   "CHAIN LAKES (50.27, -114.21)",
+   51,
+   48,
+   51,
+   "own list"
+  ],
+  [
+   0.944,
+   "HONEYDEW (40.24, -124.12)",
+   89,
+   84,
+   89,
+   "own list"
+  ],
+  [
+   0.945,
+   "PALO VERDE (33.33, -112.68)",
+   55,
+   52,
+   55,
+   "own list"
+  ],
+  [
+   0.945,
+   "GREENFIELD (36.26, -121.42)",
+   73,
+   69,
+   73,
+   "own list"
+  ],
+  [
+   0.947,
+   "ORGAN PIPE (31.96, -112.80)",
+   38,
+   36,
+   38,
+   "own list"
+  ],
+  [
+   0.949,
+   "COOL CAMP (44.47, -122.23)",
+   39,
+   37,
+   39,
+   "own list"
+  ],
+  [
+   0.95,
+   "GHOST LAKE (50.04, -92.64)",
+   60,
+   57,
+   60,
+   "own list"
+  ],
+  [
+   0.95,
+   "GAS HILLS 2 (42.81, -107.62)",
+   20,
+   19,
+   20,
+   "own list"
+  ],
+  [
+   0.951,
+   "BLOCK ISLAND (41.22, -71.57)",
+   41,
+   39,
+   41,
+   "own list"
+  ]
+ ]
+}
