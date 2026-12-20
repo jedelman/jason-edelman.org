@@ -63,6 +63,7 @@
     .what { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.4rem; }
     .when { margin-bottom: 0.8rem; }
     .after { margin-top: 1.75rem; }
+    .punch { font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem); font-weight: 700; line-height: 1.25; max-width: 30ch; }
     .stamp {
       display: inline-block; border: 4px solid var(--red); color: var(--red); padding: 0.2rem 0.7rem;
       font-family: var(--stencil); font-weight: 900; font-size: 1.6rem; letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(-4deg);
@@ -155,46 +156,48 @@
   </div>
   <p class="after">Members don't vote on the menu. So they petitioned.</p>
   <blockquote>
-    <p>“I don't think there's any plans to change what we're doing currently in terms of bringing it back.”</p>
+    <p>“Its sales were always dwarfed by the hot dog itself.” … “I don't think there's any plans to change what we're doing currently in terms of bringing it back.”</p>
     <footer>Richard Galanti, Costco's chief financial officer, to <cite>The Seattle Times</cite>, July 2018</footer>
   </blockquote>
-  <p class="after">It hasn't come back. Lange's socialism kept “freedom of choice in consumption.” So does Costco: you choose from what it stocks. You don't choose what it stocks. The members pay the fees. The shareholders elect the board.</p>
+  <p class="after">It hasn't come back.</p>
+  <p class="punch">The members pay the fees. The shareholders elect the board, one vote per share.</p>
 </section>
 
 <section aria-labelledby="who">
   <p class="label">Quiz</p>
   <h2 id="who">Planning board or warehouse club?</h2>
-  <p>In 1936 the economist Oskar Lange answered the claim that socialism could not work out prices. A Central Planning Board would fix them, and managers would follow rules instead of chasing profit. In 2026 Costco filed its annual report. Who said what?</p>
+  <p>The economist Ludwig von Mises claimed that socialism could not work out prices. Oskar Lange answered him. A Central Planning Board would fix prices by trial and error, managers would follow its rules instead of chasing profit, and shoppers would keep “freedom of choice in consumption.” Lange thanked Mises with a proposal: a statue of him in “the great hall of the Ministry of Socialization or of the Central Planning Board.”</p>
+  <p>In 2026 Costco filed its annual report. Who said what?</p>
 
   <div class="cards" id="quiz">
     <div class="card" data-answer="costco" data-source="Costco, 2026 Annual Report, letter to shareholders">
       <q>We fiercely protect our pricing authority</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange's planning board, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
+      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
     <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 75">
       <q>The decisions of the managers of production are no longer guided by the aim of maximizing profit.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange's planning board, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
+      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
     <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 83">
       <q>It follows that a substitution of planning for the functions of the market is quite possible and workable.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange's planning board, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
+      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
     <div class="card" data-answer="costco" data-source="Costco, 2026 Form 10-K, Item 1">
       <q>We seek to limit most items to fast-selling models, sizes, and colors.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange's planning board, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
+      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
     <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 82. “[The board]” stands for “the Central Planning Board”">
       <q>Any mistake made by [the board] in fixing prices would announce itself in a very objective way — by a physical shortage or surplus of the quantity of the commodity or resources in question.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange's planning board, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
+      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
     <div class="card" data-answer="costco" data-source="Costco, 2026 Form 10-K, Item 1">
       <q>Many consumable products are offered for sale in case, carton, or multiple-pack quantities only.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange's planning board, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
+      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
   </div>
@@ -213,21 +216,22 @@
     <li><div><strong>Someone else chose what's on the shelf.</strong><span>“Less than 4,000 active stock keeping units (SKUs) per warehouse … significantly less than other broadline retailers.”</span></div></li>
     <li><div><strong>You buy the size they set.</strong><span>“Case, carton, or multiple-pack quantities only.”</span></div></li>
     <li><div><strong>The price is decided, not discovered.</strong><span>Costco aims “to be the first to lower prices and the last to raise them.”</span></div></li>
-    <li><div><strong>You pay to get in.</strong><span>$65 a year in the U.S. In fiscal 2026, 84.1 million paid members paid $5.9 billion in fees.</span></div></li>
+    <li><div><strong>You pay to get in.</strong><span>$65 a year in the U.S., raised from $60 in 2024. In fiscal 2026, 84.1 million paid members paid $5.9 billion in fees.</span></div></li>
     <li><div><strong>Someone checks you at the door.</strong><span>“Strictly controlling the entrances and exits.”</span></div></li>
     <li><div><strong>One price, held for decades.</strong><span>The hot dog.</span></div></li>
   </ol>
-  <p class="note" id="note">Switch the button. Nothing in the list changes.</p>
+  <p class="note" id="note">Switch the button.</p>
 </section>
 
 <section class="warning" aria-labelledby="warn">
   <p class="label">The economist's warning</p>
   <h2 id="warn">Same danger</h2>
-  <p>Lange designed the planning board. He also said what was wrong with it, and where else it was wrong.</p>
+  <p>Lange designed the planning board. He also named its danger.</p>
   <blockquote>
     <p>“It seems to us, indeed, that the real danger of socialism is that of a bureaucratization of economic life … Unfortunately, we do not see how the same, or even greater, danger can be averted under monopolistic capitalism.”</p>
     <footer>Oskar Lange, <cite>On the Economic Theory of Socialism</cite> (1938), pp. 109–110</footer>
   </blockquote>
+  <p class="after">His board would read shortages and surpluses. Costco reads sales. Both read what you buy. Neither gives the shopper a vote.</p>
 </section>
 
 <section aria-label="The point">
@@ -242,9 +246,10 @@
 <footer class="sources">
   <p class="label" style="color: var(--muted)">Sources</p>
   <ul>
-    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): pricing authority, SKUs, pack sizes, entrances and exits, the $65 fee, paid members, fee revenue.</li>
-    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 72 (“freedom of choice in consumption”), 75, 82, 83, 109–110. Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
-    <li>Nathaniel Meyersohn, <a href="https://abc7.com/post/costco-stores-hot-dog-prices-inflation-impacts-soda-combo/14577397/">“Why Costco's hot dog is still $1.50 when everything has gotten so expensive”</a>, CNN, March 2024: the Sinegal quote.</li>
+    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): pricing authority, “first to lower prices and the last to raise them,” SKUs, “fast-selling models, sizes, and colors,” pack sizes, entrances and exits, the $65 fee, paid members, fee revenue. Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
+    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises; the statue), 72 (“freedom of choice in consumption”), 75, 82, 83, 109–110. Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
+    <li>Nathaniel Meyersohn, <a href="https://abc7.com/post/costco-stores-hot-dog-prices-inflation-impacts-soda-combo/14577397/">“Why Costco's hot dog is still $1.50 when everything has gotten so expensive”</a>, CNN, March 2024 (via ABC7): the Sinegal quote.</li>
+    <li>Elisabeth Buchwald, <a href="https://abc7.com/post/costco-membership-fees-going-5-increase-7-years/15050161/">“Costco membership fees going up $5; 1st increase in 7 years”</a>, CNN, July 2024 (via ABC7): the fee rise from $60 to $65.</li>
     <li><a href="https://en.wikipedia.org/wiki/Costco_hot_dog">Costco hot dog</a>, Wikipedia: the price since its introduction.</li>
     <li>Benjamin Romano, <a href="https://www.adn.com/business-economy/2018/07/12/costco-polish-dogs-demise-probably-wont-be-postponed-by-polemics/">“Costco Polish dog's demise probably won't be postponed by polemics”</a>, <cite>The Seattle Times</cite>, July 12, 2018 (via the <cite>Anchorage Daily News</cite>): the Galanti quote and the petitions. Max Dean, <a href="https://www.foodrepublic.com/1952953/discontinued-costco-polish-hot-dog-food-court/">“The Discontinued Costco Hot Dog Shoppers Dearly Miss”</a>, <cite>Food Republic</cite>, September 1, 2025: over nine thousand signatures on Change.org. <a href="https://www.thetakeout.com/2209832/costco-food-court-staple-polish-sausage/">“Costco Fans Still Can't Get Over The Heartbreak Of Losing This Food Court Icon”</a>, <cite>The Takeout</cite>, July 12, 2026: still gone, “nearly eight years.”</li>
   </ul>
@@ -270,7 +275,9 @@
           card.querySelector('.verdict').innerHTML = '<strong>' + (ok ? 'Yes.' : 'No.') + '</strong> ';
           card.querySelector('.verdict').appendChild(document.createTextNode(card.dataset.source + '.'));
           if (answered === cards.length) {
-            document.getElementById('score').textContent = right + ' of ' + cards.length + '. The categories are harder to tell apart than advertised.';
+            document.getElementById('score').textContent = right + ' of ' + cards.length + (right >= cards.length - 1
+              ? '. You can tell the vocabulary apart. Now try the practices.'
+              : '. The categories are harder to tell apart than advertised.');
           }
         });
       });
@@ -285,9 +292,7 @@
         buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
         var despise = btn.dataset.feel === 'despise';
         head.innerHTML = despise ? '<span class="despise">Why you despise it</span>' : 'Why you love it';
-        document.getElementById('note').textContent = despise
-          ? 'The list is the same. Only the heading changed.'
-          : 'Switch the button. Nothing in the list changes.';
+        document.getElementById('note').textContent = 'The list is the same. Only the heading changed.';
       });
     });
   })();
