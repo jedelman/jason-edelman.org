@@ -55,7 +55,7 @@ Serve this folder with anything static and open `index.html`:
 ## Checks
 
     npm run check            # headless checks on the sim, on the classic land (43 of them)
-    npm run check:places     # headless checks on the map, the lists and the generated birds (74 of them, about three minutes)
+    npm run check:places     # headless checks on the map, the lists and the generated birds (75 of them, about three minutes)
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots
     node test/life.mjs <dir> 1440 900        # the same, for the sights that need many birds on the land
@@ -198,14 +198,18 @@ one of their own. Place names are 32,537 towns of 1,000 people or more in 39 cou
 territories, by their English name in GeoNames; a latitude and longitude always works.
 
 **Location.** The position stays on the device. The map, the lists and the place names all ship with
-the page, the lookup is done in the browser, and the code makes no network request of its own
-(`check:places` checks that). A chosen place is remembered in the browser's local storage, to two
+the page and the lookup is done in the browser. The only requests the place code makes are for its own
+files, and they are the same files wherever the player is (`check:places` checks both). That second
+part was not true until 2026-12-20: the lists come in ten-degree bands of latitude, and the page
+fetched only the player's band, which told the server holding the page which band that was. It now
+fetches every band the first time one is needed, about 580 KB compressed. The page also loads its two
+typefaces from Google Fonts when it opens, before any place is chosen. A chosen place is remembered in the browser's local storage, to two
 decimal places. A browser gives a page its position only on a secure origin and outside a frame that
 forbids it. The Claude artifact viewer is such a frame, so there the "Use my location" button is not
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 74 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 75 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
@@ -216,8 +220,11 @@ there, by the build's count and by a second count from the shipped files; and 52
 25 places are on those places' lists. In headless
 Chromium, Norfolk, Honolulu, Havana, Nuuk, Cocos Island and the classic land ran their first days at
 1440x900, and Seattle and Panama City at 390x844, with no page errors, and the screenshots were looked
-at. The location button was run on the pull request's branch preview, over HTTPS, with a granted
-position (desktop and phone size) and a refusal.
+at. The location button was run on the pull request's branch preview, over HTTPS, in headless Chromium
+wearing five phone and tablet profiles (iPhone 15, iPhone 14, Pixel 7, Galaxy S9+, iPad Mini), each
+handed a different position, and through a refusal, a device that cannot say where it is, a timeout, a
+position off the map and one in open ocean. After the tap the page asked for the same files at three
+places, from Panama to northern Alaska, and no request named the position.
 
 **Not tested.** No person has played a real place. **The location button has not been tried on a
 real phone**: a headless browser was handed a position, which is not a device asking its owner. No

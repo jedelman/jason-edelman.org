@@ -285,6 +285,11 @@ ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.
 {
   const src = ['js/atlas.js', 'js/biomes.js', 'js/ui.js', 'js/main.js'].map(read).join('\n');
   ok('no code that could send a location anywhere', !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.src\s*=\s*[`'"]https?:/.test(src));
+  // The only files the place code asks for are its own modules. One of them must not be chosen by where the player is.
+  const asked = [...src.matchAll(/import\(\s*([^)]+)\)/g)].map((m) => m[1].trim());
+  const byPlace = asked.filter((a) => a.includes('${')), atlas = read('js/atlas.js');
+  ok('the files asked for do not depend on the place: every band of lists is fetched, not the player\u2019s own',
+    byPlace.length === 1 && /for \(const b of BANDS\) bandCache\.set\(b, import\(/.test(atlas) && !/import\(`\.\/geo\/cells\$\{(?!b\})/.test(atlas), `${asked.length} imports: ${asked.join(' ')}`);
 }
 
 console.log(failed ? `${failed} failed` : 'all passed');

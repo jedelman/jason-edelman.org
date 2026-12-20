@@ -14,6 +14,7 @@
 import { T, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, CLASSIC, TERRAIN, setRoster, setGroundNames } from './data.js';
 import { landFor, CLASSIC_LAND } from './biomes.js';
 import { WORLD } from './geo/world.js';
+import { BANDS } from './geo/bands.js';
 
 // ---------------------------------------------------------------- the ecoregion raster
 let GRID = null;
@@ -137,10 +138,11 @@ function unpack(s) {
   return out;
 }
 const bandCache = new Map();
+// The lists come in ten-degree bands of latitude. The first time any band is wanted, every band is asked for:
+// fetching only the player's own would tell the server holding the page which band they chose.
 async function band(lat) {
-  const b = Math.floor(lat / 10) * 10;
-  if (!bandCache.has(b)) bandCache.set(b, import(`./geo/cells${b}.js`).then((m) => m.default, () => ({})));
-  return bandCache.get(b);
+  if (!bandCache.size) for (const b of BANDS) bandCache.set(b, import(`./geo/cells${b}.js`).then((m) => m.default, () => ({})));
+  return bandCache.get(Math.floor(lat / 10) * 10) || {};
 }
 let BIRDS = null;
 async function birds() { if (!BIRDS) BIRDS = await import('./geo/birds.js'); return BIRDS; }
