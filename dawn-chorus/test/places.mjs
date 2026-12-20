@@ -139,6 +139,9 @@ const ALL = {};
   ok('most birds a country lists that are on none of its squares are on a list elsewhere in a region the country touches; the rest are named',
     rb.pairs.length === left.length && inReg / rb.pairs.length > 0.7 && rb.pairs.every((r) => r[2].startsWith('in the region') || r[2] === 'on no list in any region the country touches'),
     `${inReg} of ${rb.pairs.length} in the region; ${rb.pairs.length - inReg} on no list in any region the country touches`);
+  const noKind = rb.pairs.filter((r) => !r[5].startsWith('in the kind of country'));
+  ok('by the fifteen kinds of country, all but a seabird or two of those birds are on a list in a kind their country touches',
+    noKind.length <= 2 && rb.pairs.length - noKind.length > 100, `${rb.pairs.length - noKind.length} of ${rb.pairs.length}; not: ${noKind.map((r) => `${r[1]} (${r[0]})`).join(', ') || 'none'}`);
   // data/centroid-check.json: each bird's range centre, from range maps that are no part of the lists either
   const cc = JSON.parse(read('data/centroid-check.json')), tot = cc.byLatitude.reduce((a, r) => [a[0] + r[1], a[1] + r[2], a[2] + r[3]], [0, 0, 0]);
   ok('98 in 100 birds are on a list where the centre of their range falls, and 9 in 10 nest there', cc.birds > 1000 && tot[1] / tot[0] >= 0.98 && tot[2] / tot[0] >= 0.9,

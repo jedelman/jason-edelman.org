@@ -203,8 +203,10 @@ pairs asked, 45 had a record and 7 of those were left out; 32 birds gained a vis
 **`gbif_country_second.py`** asks about the pairs that are left (`out/country_absent.json`, written by
 `country_check.py`) without the licence and position filters, and under each other name the records might
 carry: the page's own scientific name and every name `universe.py` reads as that bird. Nothing it finds
-goes into the lists. **`country_residue.py`** sorts the pairs by what was found: 93 of 117 have no GBIF
-record in the country at all.
+goes into the lists, with one exception made by hand (`HAND_PLACED` in `universe.py`): a Red Siskin in
+Puerto Rico, four open skins of 1977 labelled with the town of Salinas and no coordinates, put on that
+town's square. **`country_residue.py`** sorts the pairs by what was found: 93 of 116 have no GBIF record in
+the country at all. **`residue_by_biome.mjs`** asks the same pairs by region and by kind of country.
 
 **`gbif_rescue.py`** takes the absent species and asks GBIF for any record of each on the map: any
 year, any kind of record (a museum skin counts), still only CC BY 4.0 and CC0, up to 300 a request. It

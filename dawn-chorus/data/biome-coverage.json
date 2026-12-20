@@ -14,7 +14,7 @@
 [11,"Mediterranean California",3,633,633,773,[]],
 [12,"Southern Semiarid Highlands",3,643,643,766,[]],
 [13,"Temperate Sierras",14,1262,1262,1348,[]],
-[14,"Tropical Dry Forests",27,1678,1678,1840,[]],
+[14,"Tropical Dry Forests",27,1678,1678,1841,[]],
 [15,"Tropical Wet Forests",35,1766,1766,1889,[]]
 ],
 "regions": [
@@ -207,7 +207,7 @@
 ["R535","Jamaican dry forests",14,4,204,204,259,[]],
 ["R537","Lesser Antillean dry forests",14,10,299,299,397,[]],
 ["R541","Panamanian dry forests",14,6,745,745,868,[]],
-["R543","Puerto Rican dry forests",14,5,299,299,370,[]],
+["R543","Puerto Rican dry forests",14,5,299,299,371,[]],
 ["R564","Belizian pine savannas",14,2,535,535,597,[]],
 ["R568","Clipperton Island shrub and grasslands",14,1,0,0,0,[]],
 ["R573","Miskito pine forests",14,6,460,460,562,[]],

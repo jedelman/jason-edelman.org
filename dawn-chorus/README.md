@@ -239,38 +239,47 @@ not tag). The rest were taken to GBIF one at a time: any record of that bird in 
 licence (`data/gbif_country_rescue.py`). The records put 32 birds on a square as a visitor and showed
 nine more to be there already, on a square with no town that the record places in the country. A bird
 whose newest record in a country is from before 1950, or undated, was left off (a Jamaican Uniform Crake
-of 1866, a Guadeloupe Burrowing Owl of 1910). The count is now 8,620 of 8,752 on a list in their country
+of 1866, a Guadeloupe Burrowing Owl of 1910). The count is now 8,621 of 8,752 on a list in their country
 and 6,313 nesting there: Mexico 1,026 of 1,028, Guatemala 657 of 659, Honduras 728 of 732, Nicaragua 642
-of 643, Costa Rica 844 of 848, Panama 832 of 835, Cuba 249 of 251, Hawaii 172 of 172, Greenland 69 of 72.
+of 643, Costa Rica 844 of 848, Panama 832 of 835, Cuba 249 of 251, Hawaii 172 of 172, Greenland 69 of 72. (One of the 8,621 was placed
+by hand from the wider look below: a Red Siskin in Puerto Rico, four skins of 1977 whose label names the town
+of Salinas and gives no coordinates.)
 
-**The 117 still unplaced, one by one.** Each was asked of GBIF again, as widely as it can be asked: any
+**The 116 still unplaced, one by one.** Each was asked of GBIF again, as widely as it can be asked: any
 licence, with or without a position, under every name the records might be filed by
-(`data/gbif_country_second.py`, 129 requests; `data/country-residue.json` has each pair and its reason).
+(`data/gbif_country_second.py`, 129 requests for 117 pairs, before the siskin was placed;
+`data/country-residue.json` has each pair and its reason).
 
 | GBIF holds, of that bird in that country | Pairs |
 |---|---|
 | No record at all | 93 |
 | Open records, the newest before 1950 or undated | 10 |
-| Open records since 1950, none with a usable position | 6 |
+| Open records since 1950, none with a usable position | 5 |
 | Records since 1950 only under a non-commercial licence, which the lists do not use | 5 |
 | Non-commercial records only, the newest before 1950 or undated | 2 |
 | One open record since 1950, a jaeger about 350 km out to sea | 1 |
 
-So for 93 of the 117 the country page names a bird that the largest open store of bird records has never
+So for 93 of the 116 the country page names a bird that the largest open store of bird records has never
 recorded in that country; 21 of them are Anguilla's (58 of 79 found), and three are a page listing both
 halves of a split saltator. The game places a bird where a record shows it and nowhere else, so these
 stay off. Up to nine pairs have located records since 1950 under a non-commercial licence (a Great Green
 Macaw in Honduras, a Cuban Crow in the Bahamas, a Pearly-eyed Thrasher on Grenada, a Rock Pigeon in
 Greenland among them); letting those in is a licence decision and was not taken.
 
-**The same pairs, asked by region.** The country is the pages' unit; the game's is the region. For each
-of the 117, `data/residue_by_biome.mjs` asks whether the bird is on a list of any square in the regions
-that country's squares fall in (`data/residue-by-biome.json`). 87 are: 45 nest in such a region, 12 winter
-and 30 visit. A Roseate Spoonbill is on no list on Anguilla, and is on one elsewhere in the Lesser Antillean
-dry forests. 30 are on no list in any region their country touches: nine of Jamaica's, whose two regions
-are the island's own, five of Puerto Rico's, three of Greenland's. Of those 30, GBIF has no record in the
-country for 20. A region shared with a neighbouring island counts here, so this is the weaker question;
-it is also the one the lists are built to answer.
+**The same pairs, asked by region and by biome.** The country is the pages' unit, not the game's. For
+each of the 116, `data/residue_by_biome.mjs` asks two wider questions of the shipped lists
+(`data/residue-by-biome.json`).
+
+| Is the bird on a list of any square in... | Yes | No |
+|---|---|---|
+| a region (one of the 232) that the country's squares fall in | 87 (45 nest, 12 winter, 30 visit) | 29 |
+| a biome (one of the fifteen kinds of country) those regions belong to | 115 (98 nest, 8 winter, 9 visit) | 1 |
+
+A Roseate Spoonbill is on no list on Anguilla, and is on one elsewhere in the Lesser Antillean dry
+forests. The 29 that no touching region has are mostly Jamaica's (nine; its two regions are the island's
+own) and Puerto Rico's (four). The one bird no touching biome has is the Barolo Shearwater on Antigua's
+list, a seabird of which GBIF has no record there. These are weaker questions than the country one: a
+region or a biome shared with a neighbour counts. They are also the questions the lists are built to answer.
 
 Three cautions. The pages only said where to look; every entry added rests on a GBIF record, and the
 count from before those were added is kept in the file as "before". A count against the same pages that
@@ -313,7 +322,7 @@ forbids it. The Claude artifact viewer is such a frame, so there the "Use my loc
 shown and a typed place does the same job. The pull request's branch preview is a normal HTTPS origin,
 and that is where the button can be used on a phone.
 
-**Tested.** `check:places`, 83 checks, all passing on the build of 2026-12-20: a known town in each
+**Tested.** `check:places`, 84 checks, all passing on the build of 2026-12-20: a known town in each
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of

@@ -167,6 +167,16 @@ for f in glob.glob(f'{raw}/country_rescue/*.json'):
         if k not in c['J'] and k not in c['W'] and k not in c['A']: c['A'][k] = 1e-9; put += 1
         cr_squares.setdefault(x['cc'], set()).add(f'{sq[0]},{sq[1]}')
     cr['with a record'] += bool(put); cr['entries added'] += put
+# One pair placed by hand from gbif_country_second.py's wider look: open records with no coordinates whose label names a town.
+# Red Siskin in Puerto Rico: four skins of 1977 labelled Salinas (GBIF, CC0). They go on the square of the town of Salinas.
+HAND_PLACED = {'PR_Spinus_cucullatus': (17, -67)}
+for name, sq in HAND_PLACED.items():
+    f = f'{raw}/country_second/{name}.json'
+    if not os.path.exists(f) or sq not in onmap: continue
+    x = json.load(open(f)); k = int(x['key'])
+    c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
+    if k not in c['J'] and k not in c['W'] and k not in c['A']: c['A'][k] = 1e-9; cr['entries added'] += 1; cr['placed by hand'] = cr.get('placed by hand', 0) + 1
+    cr_squares.setdefault(x['cc'], set()).add(f'{sq[0]},{sq[1]}')
 print('country rescue:', cr, flush=True)
 json.dump({'about': 'Squares where a record GBIF files under a country put a bird that country\'s list names (gbif_country_rescue.py). country_check.py counts them as squares of that country.', 'squares': {cc: sorted(v) for cc, v in sorted(cr_squares.items())}, 'leftOut': cr['last recorded before 1950 or undated, left out']}, open(f'{out}/country_rescue_squares.json', 'w'), indent=1)
 print('rescued from older or other records', len(rescued), '| of them known only from before 2005 or from specimens', sum(rescued.values()), flush=True)

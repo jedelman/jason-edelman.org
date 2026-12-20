@@ -3,7 +3,7 @@
 "tally": {
 "no record of the bird in the country": 93,
 "open records, the newest before 1950 or undated": 10,
-"open records since 1950, none with a usable position": 6,
+"open records since 1950, none with a usable position": 5,
 "records since 1950 only under a non-commercial licence, not used": 5,
 "records only under a non-commercial licence, the newest before 1950 or undated": 2,
 "an open record since 1950, too far offshore for a land square": 1
@@ -750,13 +750,6 @@ null
 "open records, the newest before 1950 or undated",
 19,
 1892
-],
-[
-"PR",
-"Red Siskin",
-"open records since 1950, none with a usable position",
-4,
-1977
 ],
 [
 "SV",

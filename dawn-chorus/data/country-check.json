@@ -239,7 +239,7 @@
    "PR",
    6,
    182,
-   174,
+   175,
    133,
    2,
    205
@@ -292,7 +292,7 @@
  ],
  "total": {
   "species entries": 8752,
-  "on a list there": 8620,
+  "on a list there": 8621,
   "nesting there": 6313,
   "name not matched": 15
  },
@@ -852,12 +852,6 @@
   ],
   [
    "Yellow-naped Amazon",
-   [
-    "PR"
-   ]
-  ],
-  [
-   "Red Siskin",
    [
     "PR"
    ]
