@@ -431,6 +431,24 @@
           "verified": "2026-12-18T10:28:41.760Z"
         }
       ]
+    },
+    {
+      "id": "timisoara-paper-diversified-plantings-alternative-to-lawn-and-conifers",
+      "statement": "Andra Petrica and Daniela Sabina Poșta, in a design study published in the Journal of Horticulture, Forestry and Biotechnology (2026), say conventional landscape design for small residential gardens frequently relies on extensive lawn surfaces and monospecific conifer perimeter plantings, and propose diversified plantings of trees, shrubs and perennials as an alternative for small gardens in the Timișoara area.",
+      "topic": "lawn alternatives",
+      "first_seen": "2026-12-20",
+      "sources": [
+        {
+          "url": "https://jhfb.ro/index.php/jhfb/article/view/293",
+          "publisher": "Journal of Horticulture, Forestry and Biotechnology",
+          "origin": "Andra Petrica and Daniela Sabina Poșta, University of Life Sciences \"King Mihai I\" from Timisoara (authors of the paper)",
+          "date": "2026-12-18",
+          "seen": "2026-12-20",
+          "stance": "asserts",
+          "quote": "The expansion of peri-urban residential areas and the shrinking space available for private gardens call for a reconsideration of conventional landscape design strategies, which frequently rely on extensive lawn surfaces and monospecific perimeter plantings of conifers.",
+          "verified": "2026-12-20T10:27:38.296Z"
+        }
+      ]
     }
   ]
 }
