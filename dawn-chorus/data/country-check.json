@@ -86,7 +86,7 @@
    "DO",
    8,
    246,
-   237,
+   243,
    144,
    3,
    86
@@ -149,7 +149,7 @@
    "HT",
    7,
    216,
-   206,
+   215,
    132,
    1,
    64
@@ -158,7 +158,7 @@
    "JM",
    5,
    202,
-   191,
+   199,
    118,
    2,
    129
@@ -239,7 +239,7 @@
    "PR",
    6,
    182,
-   175,
+   180,
    133,
    2,
    205
@@ -248,7 +248,7 @@
    "SV",
    6,
    457,
-   455,
+   457,
    309,
    0,
    139
@@ -292,7 +292,7 @@
  ],
  "total": {
   "species entries": 8752,
-  "on a list there": 8686,
+  "on a list there": 8716,
   "nesting there": 6318,
   "name not matched": 15
  },
@@ -303,49 +303,6 @@
     "BZ",
     "CR",
     "MX"
-   ]
-  ],
-  [
-   "Black Rail",
-   [
-    "DO",
-    "HT",
-    "JM"
-   ]
-  ],
-  [
-   "Wilson's Storm-Petrel",
-   [
-    "DO",
-    "JM"
-   ]
-  ],
-  [
-   "Cory's Shearwater / Scopoli's Shearwater",
-   [
-    "HT",
-    "JM"
-   ]
-  ],
-  [
-   "American Bittern",
-   [
-    "HT",
-    "JM"
-   ]
-  ],
-  [
-   "Common Myna",
-   [
-    "JM",
-    "PR"
-   ]
-  ],
-  [
-   "Chestnut Munia",
-   [
-    "MX",
-    "PR"
    ]
   ],
   [
@@ -403,30 +360,6 @@
    ]
   ],
   [
-   "Northern Gannet",
-   [
-    "DO"
-   ]
-  ],
-  [
-   "Gray-crowned Palm-Tanager",
-   [
-    "DO"
-   ]
-  ],
-  [
-   "Tawny-shouldered Blackbird",
-   [
-    "DO"
-   ]
-  ],
-  [
-   "Painted Bunting",
-   [
-    "DO"
-   ]
-  ],
-  [
    "Barrow's Goldeneye",
    [
     "GL"
@@ -463,99 +396,21 @@
    ]
   ],
   [
-   "Upland Sandpiper",
-   [
-    "HT"
-   ]
-  ],
-  [
-   "Dunlin",
-   [
-    "HT"
-   ]
-  ],
-  [
-   "Pomarine Jaeger",
-   [
-    "HT"
-   ]
-  ],
-  [
-   "Thick-billed Vireo",
-   [
-    "HT"
-   ]
-  ],
-  [
-   "Red-eyed Vireo",
-   [
-    "HT"
-   ]
-  ],
-  [
-   "Swainson's Thrush",
-   [
-    "HT"
-   ]
-  ],
-  [
-   "Blue-headed Quail-Dove",
-   [
-    "JM"
-   ]
-  ],
-  [
-   "Black-billed Cuckoo",
-   [
-    "JM"
-   ]
-  ],
-  [
    "Parasitic Jaeger",
    [
     "JM"
    ]
   ],
   [
-   "Yellow-headed Amazon",
+   "Chestnut Munia",
    [
-    "JM"
+    "MX"
    ]
   ],
   [
    "Northern Pygmy-Owl",
    [
     "NI"
-   ]
-  ],
-  [
-   "Common Black Hawk",
-   [
-    "PR"
-   ]
-  ],
-  [
-   "Hispaniolan Parakeet",
-   [
-    "PR"
-   ]
-  ],
-  [
-   "Yellow-naped Amazon",
-   [
-    "PR"
-   ]
-  ],
-  [
-   "Sargasso Shearwater",
-   [
-    "SV"
-   ]
-  ],
-  [
-   "Flammulated Owl",
-   [
-    "SV"
    ]
   ]
  ],

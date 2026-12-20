@@ -1,7 +1,9 @@
 # The birds a small country's own bird list names that no open record puts on any of its squares, frozen into
 # listed-on-word.json so that universe.py can put them on that country's squares as visitors, labelled as there on the
-# list's word. "Small" is three squares or fewer: there every square is near anywhere the bird could be. In a larger
-# country the list says nothing about where, so those pairs stay off the map's squares.
+# list's word. "Small" was three squares or fewer at first (the islands of the Lesser Antilles), then eight or fewer
+# (Jason, 12-20, of the leftovers: "no one has identified a regular territory for these rarities"): in a country that
+# size a wandering rarity may turn up on any square. In a larger country the list says nothing about where, so those
+# pairs stay off the map's squares. A pair already in the file is kept; a run adds only pairs not yet in it.
 # The file is frozen rather than read live because country_check.py, run after universe.py, would stop counting a pair
 # as unplaced once it is placed, and the next build would drop it again.
 # A pair with a located record since 1950 under any licence is placed by that record in universe.py, not on the list's word,
@@ -24,7 +26,10 @@ if sys.argv[1] == '--drop-recorded':
     d['placedByRecord'] = sorted(set(d.get('placedByRecord', []) + [f'{r[0]} {r[2]}' for r in gone]))
     json.dump(d, open(dest, 'w'), indent=0, ensure_ascii=False); print('dropped', len(gone), [f'{r[0]} {r[2]}' for r in gone], '| left', len(d['rows'])); sys.exit()
 raw, out, dest = sys.argv[1], sys.argv[2], sys.argv[3]
-MAX_SQUARES = 3
+MAX_SQUARES = 8
+# A page that lists both halves of a split names a bird that is not there: the Olive-grey Saltator is the South American
+# half, and the Central American birds the pages mean are the Cinnamon-bellied Saltator, already on their squares.
+NOT_THE_BIRD = {'Olive-grey Saltator'}
 res = json.load(open(f'{out}/country_residue.json')); sq = json.load(open(f'{out}/country_squares.json'))
 country = {}
 for ln in open(f'{raw}/resolve/countryInfo.txt', encoding='utf-8'):
@@ -33,8 +38,12 @@ for ln in open(f'{raw}/resolve/countryInfo.txt', encoding='utf-8'):
 second = {}
 for f in glob.glob(f'{raw}/country_second/*.json'):
     x = json.load(open(f)); second[(x['cc'], x['name'])] = x
-rows, left = [], {}
+import os
+old = json.load(open(dest)) if os.path.exists(dest) else {'rows': []}
+have = {(r[0], r[2]) for r in old['rows']}
+rows, left = list(old['rows']), {}
 for cc, name, why, n, newest in res['pairs']:
+    if (cc, name) in have or name in NOT_THE_BIRD: continue
     squares = sq.get(cc, [])
     if not squares or len(squares) > MAX_SQUARES: left[cc] = left.get(cc, 0) + 1; continue
     x = second.get((cc, name))
@@ -44,8 +53,9 @@ for cc, name, why, n, newest in res['pairs']:
 rows.sort()
 json.dump({'about': 'Birds a country\'s own bird list names (English Wikipedia, "List of birds of ...", species tagged accidental, vagrant, rare, '
            'hypothetical or extinct left out) that no open record puts on any square of that country, in countries of at most '
-           f'{MAX_SQUARES} squares. universe.py puts each on every square of its country as a visitor, and the field guide says it is there on '
+           f'{MAX_SQUARES} squares (three at first). universe.py puts each on every square of its country as a visitor, and the field guide says it is there on '
            'the list\'s word. Rows are [country code, country, bird, scientific name, GBIF key, why no record placed it, squares]. '
            '"leftOff" counts the pairs in larger countries, which stay off. Written by data/listed_on_word.py.',
-           'maxSquares': MAX_SQUARES, 'rows': rows, 'leftOff': dict(sorted(left.items()))}, open(dest, 'w'), indent=0, ensure_ascii=False)
+           'maxSquares': MAX_SQUARES, 'notTheBird': sorted(NOT_THE_BIRD), 'rows': rows, 'leftOff': dict(sorted(left.items())),
+           **({'placedByRecord': old['placedByRecord']} if old.get('placedByRecord') else {})}, open(dest, 'w'), indent=0, ensure_ascii=False)
 print(len(rows), 'pairs placed on the list\'s word;', sum(left.values()), 'left off in', len(left), 'larger countries')

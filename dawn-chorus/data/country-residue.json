@@ -1,10 +1,10 @@
 {
 "about": "Each bird a country's list names that is on no list of a square of that country in the game, with what GBIF holds of it there (gbif_country_second.py: any licence, located or not, under every name the records may be filed by). Rows are [country, bird, why it is not placed, GBIF records of it in the country (up to 300 a name), newest year]. Written by data/country_residue.py.",
 "tally": {
-"no record of the bird in the country": 37,
-"open records, the newest before 1950 or undated": 8,
+"no record of the bird in the country": 14,
 "open records since 1950, none with a usable position": 3,
-"records only under a non-commercial licence, the newest before 1950 or undated": 2,
+"open records, the newest before 1950 or undated": 2,
+"records only under a non-commercial licence, the newest before 1950 or undated": 1,
 "an open record since 1950, too far offshore for a land square": 1
 },
 "pairs": [
@@ -86,48 +86,6 @@ null
 null
 ],
 [
-"DO",
-"Tawny-shouldered Blackbird",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DO",
-"Black Rail",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DO",
-"Northern Gannet",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DO",
-"Wilson's Storm-Petrel",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DO",
-"Painted Bunting",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"DO",
-"Gray-crowned Palm-Tanager",
-"open records, the newest before 1950 or undated",
-3,
-1932
-],
-[
 "GL",
 "Barrow's Goldeneye",
 "open records since 1950, none with a usable position",
@@ -170,125 +128,6 @@ null
 null
 ],
 [
-"HT",
-"Upland Sandpiper",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"HT",
-"American Bittern",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"HT",
-"Dunlin",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"HT",
-"Cory's Shearwater / Scopoli's Shearwater",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"HT",
-"Swainson's Thrush",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"HT",
-"Black Rail",
-"records only under a non-commercial licence, the newest before 1950 or undated",
-1,
-null
-],
-[
-"HT",
-"Pomarine Jaeger",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"HT",
-"Thick-billed Vireo",
-"open records, the newest before 1950 or undated",
-27,
-1928
-],
-[
-"HT",
-"Red-eyed Vireo",
-"open records, the newest before 1950 or undated",
-2,
-1927
-],
-[
-"JM",
-"Common Myna",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"JM",
-"Yellow-headed Amazon",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"JM",
-"American Bittern",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"JM",
-"Cory's Shearwater / Scopoli's Shearwater",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"JM",
-"Black-billed Cuckoo",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"JM",
-"Black Rail",
-"open records, the newest before 1950 or undated",
-7,
-1862
-],
-[
-"JM",
-"Wilson's Storm-Petrel",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"JM",
-"Blue-headed Quail-Dove",
-"open records, the newest before 1950 or undated",
-1,
-null
-],
-[
 "JM",
 "Parasitic Jaeger",
 "an open record since 1950, too far offshore for a land square",
@@ -312,55 +151,6 @@ null
 [
 "NI",
 "Northern Pygmy-Owl",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"PR",
-"Common Myna",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"PR",
-"Yellow-naped Amazon",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"PR",
-"Common Black Hawk",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"PR",
-"Chestnut Munia",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"PR",
-"Hispaniolan Parakeet",
-"open records, the newest before 1950 or undated",
-19,
-1892
-],
-[
-"SV",
-"Flammulated Owl",
-"no record of the bird in the country",
-0,
-null
-],
-[
-"SV",
-"Sargasso Shearwater",
 "no record of the bird in the country",
 0,
 null
@@ -438,16 +228,6 @@ null
 "23,-82",
 "23,-83"
 ],
-"DO": [
-"17,-72",
-"18,-69",
-"18,-70",
-"18,-71",
-"18,-72",
-"19,-70",
-"19,-71",
-"19,-72"
-],
 "GL": [
 "60,-46",
 "60,-47",
@@ -517,15 +297,6 @@ null
 "16,-86",
 "16,-87",
 "17,-84"
-],
-"HT": [
-"18,-72",
-"18,-73",
-"18,-74",
-"18,-75",
-"19,-72",
-"19,-73",
-"19,-74"
 ],
 "JM": [
 "17,-77",
@@ -774,22 +545,6 @@ null
 "13,-87",
 "14,-84",
 "14,-85"
-],
-"PR": [
-"17,-66",
-"17,-67",
-"17,-68",
-"18,-66",
-"18,-67",
-"18,-68"
-],
-"SV": [
-"13,-88",
-"13,-89",
-"13,-90",
-"13,-91",
-"14,-89",
-"14,-90"
 ]
 }
 }
