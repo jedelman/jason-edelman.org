@@ -75,6 +75,8 @@ export function coastOf(lat, lon) {
 
 // ---------------------------------------------------------------- places
 const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+// "St. George's" and "Saint George's" are one name: the gazetteer writes some places one way and people type the other.
+const saintly = (s) => plain(s).replace(/\bsainte\b/g, 'ste').replace(/\bsaint\b/g, 'st');
 let COUNTRY = { US: 'United States', CA: 'Canada', MX: 'Mexico' };
 let PLACES = null;
 async function places() {
@@ -84,7 +86,7 @@ async function places() {
   PLACES = m.PLACES.split('\n').map((ln) => {
     const [name, a, la, lo] = ln.split('|');
     const [area, cc] = m.AREAS[parseInt(a, 36)];
-    return { name, area, cc, lat: la / 100, lon: lo / 100, key: plain(name), akey: plain(area) };
+    return { name, area, cc, lat: la / 100, lon: lo / 100, key: saintly(name), akey: saintly(area) };
   });
   return PLACES;
 }
@@ -113,15 +115,19 @@ export async function findPlaces(text, limit = 8) {
   const ll = parseLatLon(text);
   if (ll) return [{ name: `${ll.lat.toFixed(2)}, ${ll.lon.toFixed(2)}`, area: '', cc: '', ...ll, typed: true }];
   const parts = (text || '').split(',');
-  const q = plain(parts[0]), qa = parts[1] ? plain(parts[1]) : '';
+  const q = saintly(parts[0]), qa = parts[1] ? saintly(parts[1]) : '';
   if (q.length < 2) return [];
   const all = await places(), starts = [], inside = [];
-  const areaOK = (p) => !qa || p.akey.startsWith(qa) || plain(COUNTRY[p.cc]).startsWith(qa);
+  const areaOK = (p) => !qa || p.akey.startsWith(qa) || saintly(COUNTRY[p.cc] || '').startsWith(qa);
   for (const p of all) {
     if (!areaOK(p)) continue;
     if (p.key.startsWith(q)) { starts.push(p); if (starts.length >= limit) break; } else if (inside.length < limit && q.length >= 4 && p.key.includes(q)) inside.push(p);
   }
-  return starts.concat(inside).slice(0, limit);
+  // A country's name finds its largest place (the list runs largest first): "Grenada" is St. George's before Grenada, MS.
+  const named = qa ? [] : Object.keys(COUNTRY).filter((cc) => q.length >= 4 && saintly(COUNTRY[cc]).startsWith(q))
+    .map((cc) => all.find((p) => p.cc === cc)).filter((p) => p && !starts.includes(p) && !inside.includes(p));
+  const exact = named.filter((p) => saintly(COUNTRY[p.cc]) === q);
+  return exact.concat(starts, named.filter((p) => !exact.includes(p)), inside).slice(0, limit);
 }
 
 // ---------------------------------------------------------------- the bird lists

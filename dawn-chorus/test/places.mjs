@@ -333,6 +333,9 @@ ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.
   ok('towns beside the map are not offered', off.every((n) => n === 0));
   ok('a latitude and longitude can be typed', (() => { const p = parseLatLon('36.85, -76.29'); return p && Math.abs(p.lat - 36.85) < 1e-9 && Math.abs(p.lon + 76.29) < 1e-9; })() && parseLatLon('norfolk') === null);
   ok('nonsense finds nothing', (await findPlaces('zzqxv')).length === 0);
+  const sg = await findPlaces("st. george's"), gd = await findPlaces('grenada'), kn = await findPlaces('st kitts');
+  ok('"St." and "Saint" find the same place', sg.some((p) => p.cc === 'GD') && (await findPlaces("saint george's")).some((p) => p.cc === 'GD'), sg.slice(0, 2).map(placeLabel).join(' | '));
+  ok('a country\u2019s name finds a place in that country first', gd.length && gd[0].cc === 'GD' && kn.length && kn[0].cc === 'KN', `${gd.slice(0, 2).map(placeLabel).join(' | ')} / ${kn.slice(0, 1).map(placeLabel).join('')}`);
 }
 
 // ---------------------------------------------------------------- birds on a small country's list, on the list's word
