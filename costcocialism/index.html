@@ -117,7 +117,7 @@
     }
 
     main { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem var(--space-3xl); }
-    .cards, .line { max-width: 62rem; }
+    .line { max-width: 62rem; }
     section { padding-top: clamp(3rem, 2rem + 3vw, 5rem); }
 
     /* Aisle placards: the section labels, hung from the ceiling. */
@@ -162,14 +162,18 @@
     .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 var(--space-2xl); max-width: 62rem; }
     .pair blockquote p { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem); }
 
-    /* The quiz: receipts */
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-md); margin-top: var(--space-lg); counter-reset: item; }
-    .card { counter-increment: item; display: flex; flex-direction: column; background: var(--paper); border: 2px solid var(--ink); padding: var(--space-md) 1.25rem 1.1rem; }
-    .card::before {
-      content: "Item " counter(item, decimal-leading-zero); font: 600 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--muted); padding-bottom: 0.6rem; margin-bottom: 0.8rem; border-bottom: 2px dashed var(--ink);
+    /* The floor: a description on file */
+    .dossier { max-width: 46rem; margin-top: var(--space-lg); background: var(--paper); border: 2px solid var(--ink); padding: var(--space-md) 1.25rem 1.1rem; }
+    .dossier-head {
+      display: flex; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; max-width: none;
+      font: 600 0.75rem/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+      padding-bottom: 0.6rem; margin-bottom: 0.9rem; border-bottom: 2px dashed var(--ink);
     }
-    .card q { display: block; flex: 1; font-size: 1.2rem; font-weight: 600; line-height: 1.35; quotes: "\201C" "\201D"; }
+    .dossier ol { margin: 0; padding-left: 1.75rem; font-size: 1.15rem; font-weight: 600; line-height: 1.4; }
+    .dossier li { margin-bottom: 0.55rem; padding-left: 0.3rem; }
+    .dossier li::marker { font: 600 0.85rem var(--mono); color: var(--muted); }
+    .dossier .verdict { font-size: 1.05rem; line-height: 1.45; max-width: 36rem; }
+    .dossier .verdict strong { display: block; width: fit-content; margin: 0 0 0.6rem 0.15rem; }
     .choices { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: var(--space-md); }
     .choices button {
       font: 600 0.9rem/1 var(--mono); letter-spacing: 0.02em; min-height: 44px; padding: 0.7rem 1rem;
@@ -183,7 +187,16 @@
       display: inline-block; margin-right: 0.4rem; padding: 0 0.4rem; border: 3px double var(--red); color: var(--red);
       font: 900 1.15rem/1.2 var(--stencil); letter-spacing: 0.05em; text-transform: uppercase; transform: rotate(-4deg);
     }
-    .score { font-family: var(--mono); font-weight: 600; margin-top: var(--space-md); }
+
+    /* Field notes: three logics */
+    .logics { margin: var(--space-xl) 0 0; max-width: 62rem; }
+    .logics > div { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--space-sm) var(--space-2xl); padding: var(--space-lg) 0; border-top: 3px solid var(--ink); }
+    .logics > div:last-child { border-bottom: 3px solid var(--ink); }
+    .logics dt { grid-row: span 2; font: 900 clamp(1.8rem, 1.2rem + 1.8vw, 2.8rem)/1 var(--stencil); text-transform: uppercase; }
+    .logics dd { margin: 0; max-width: 38rem; }
+    .logics .here { font: 500 0.95rem/1.45 var(--mono); }
+    .logics .here::before { content: "At Costco"; display: block; margin-bottom: 0.15rem; font-weight: 600; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
+    @media (max-width: 44rem) { .logics > div { grid-template-columns: minmax(0, 1fr); } .logics dt { grid-row: auto; } }
 
     /* The declaration: a form at the door */
     .form { position: relative; max-width: 62rem; margin-top: var(--space-lg); background: var(--paper); border: 3px solid var(--ink); }
@@ -349,8 +362,27 @@
   </form>
 </section>
 
+<section aria-labelledby="floor">
+  <div class="placard"><span class="aisle">Aisle 01</span><span class="name">Floor plan</span></div>
+  <h2 id="floor">Where is this store?</h2>
+  <div class="dossier" id="dossier">
+    <p class="dossier-head"><span>Retail outlet · Type W</span><span>Description on file</span></p>
+    <ol>
+      <li>A hall of about 148,000 square feet, its floor plan designed for “the control of inventory.”</li>
+      <li>The building is “not elaborate,” on purpose.</li>
+      <li>Goods are stacked on pallets “containing large quantities, reducing labor required.”</li>
+      <li>About a third of sales go under one house brand.</li>
+      <li>Hours are shorter than at many other stores, with special hours for the higher grade of member.</li>
+      <li>A card gets you in. The entrances and exits are under strict control.</li>
+    </ol>
+    <div class="choices"><button type="button" data-pick="east" aria-pressed="false">Behind the Iron Curtain</button><button type="button" data-pick="west" aria-pressed="false">Off the interstate</button></div>
+    <p class="verdict" aria-live="polite"></p>
+    <noscript><p>Off the interstate. Every line is Costco describing itself, in its 2026 annual report.</p></noscript>
+  </div>
+</section>
+
 <section aria-labelledby="plan">
-  <div class="placard" id="plan"><span class="aisle">Aisle 01</span><span class="name">Exhibit A</span></div>
+  <div class="placard" id="plan"><span class="aisle">Aisle 02</span><span class="name">Exhibit A</span></div>
   <p class="slip" data-art="a1"><span>Article I · you marked</span> <span class="mark">Not marked</span> <q>Prices should be set by the market, not by a person.</q></p>
   <p class="lede">No market held that price. A man did.</p>
   <blockquote>
@@ -363,7 +395,7 @@
 </section>
 
 <section aria-labelledby="petition">
-  <div class="placard" id="petition"><span class="aisle">Aisle 02</span><span class="name">Exhibit B</span></div>
+  <div class="placard" id="petition"><span class="aisle">Aisle 03</span><span class="name">Exhibit B</span></div>
   <p class="slip" data-art="a2"><span>Article II · you marked</span> <span class="mark">Not marked</span> <q>I'd rather choose for myself than have someone choose for me.</q></p>
   <p class="lede">Somebody chose first.</p>
   <p class="after">Costco stocks “less than 4,000 active stock keeping units (SKUs) per warehouse … significantly less than other broadline retailers,” and it seeks “to limit most items to fast-selling models, sizes, and colors.” Milton and Rose Friedman called their 1980 book <cite>Free to Choose</cite>. Costco's members are free to choose from what's left.</p>
@@ -384,7 +416,7 @@
 </section>
 
 <section aria-labelledby="wage">
-  <div class="placard" id="wage"><span class="aisle">Aisle 03</span><span class="name">Exhibit C</span></div>
+  <div class="placard" id="wage"><span class="aisle">Aisle 04</span><span class="name">Exhibit C</span></div>
   <p class="slip" data-art="a3"><span>Article III · you marked</span> <span class="mark">Not marked</span> <q>Wages should be set by the market.</q></p>
   <div class="exhibit">
     <div class="tag tag-shelf">
@@ -404,7 +436,7 @@
 </section>
 
 <section aria-labelledby="dues">
-  <div class="placard" id="dues"><span class="aisle">Aisle 04</span><span class="name">Exhibit D</span></div>
+  <div class="placard" id="dues"><span class="aisle">Aisle 05</span><span class="name">Exhibit D</span></div>
   <p class="slip" data-art="a4"><span>Article IV · you marked</span> <span class="mark">Not marked</span> <q>If I pay to be a member, I should get a vote.</q></p>
   <div class="exhibit">
     <div class="tag tag-shelf">
@@ -425,26 +457,6 @@
     <footer>Benjamin E. Lippincott, in his introduction to Lange's essay (1938), p. 33</footer>
   </blockquote>
   <p class="punch">The members pay. The workers work. The shareholders vote, one vote per share.</p>
-</section>
-
-<section aria-labelledby="who">
-  <div class="placard"><span class="aisle">Aisle 05</span><span class="name">Quiz</span></div>
-  <h2 id="who">Planning board or warehouse club?</h2>
-  <p>Lange's 1938 book, or Costco's 2026 annual report?</p>
-
-  <div class="cards" id="quiz">
-    <div class="card" data-answer="costco" data-source="Costco, 2026 Annual Report, letter to shareholders">
-      <q>We do not focus in the short-term on maximizing prices charged.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
-      <p class="verdict" aria-live="polite"></p>
-    </div>
-    <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 75">
-      <q>The decisions of the managers of production are no longer guided by the aim of maximizing profit.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
-      <p class="verdict" aria-live="polite"></p>
-    </div>
-  </div>
-  <p class="score" id="score" aria-live="polite"></p>
 </section>
 
 <section aria-labelledby="receipt">
@@ -525,6 +537,35 @@
   </div>
 </section>
 
+<section aria-labelledby="notes">
+  <div class="placard"><span class="aisle">Aisle 09</span><span class="name">Field notes</span></div>
+  <h2 id="notes">What has to give</h2>
+  <p>Lange and Hayek argued over two systems. The anthropologist David Graeber counted three moral logics, and found them everywhere, “so that in any given situation there are several kinds of moral reasoning actors <em>could</em> apply.” He called them communism, exchange and hierarchy. A warehouse club runs on all three.</p>
+  <dl class="logics">
+    <div>
+      <dt>Communism</dt>
+      <dd class="rule">Graeber meant it plainly: “from each according to their abilities, to each according to their needs.” Someone fixing a pipe says “hand me the wrench,” and the co-worker will not usually say “and what do I get for it?”, “even if they are working for Exxon-Mobil, Burger King or Royal Bank of Scotland.”</dd>
+      <dd class="here">355,000 people, handing each other the wrench.</dd>
+    </div>
+    <div>
+      <dt>Exchange</dt>
+      <dd class="rule">“It is all about equivalence.” Both sides “keep accounts,” and either one can “call an end to it and the whole thing is canceled out.”</dd>
+      <dd class="here">The register.</dd>
+    </div>
+    <div>
+      <dt>Hierarchy</dt>
+      <dd class="rule">It runs on “a logic of precedent”: people argue over “how much we paid last year, how much our ancestors had to pay.” It is “often justified by an appeal to reciprocity (‘the peasants provide the food, the lords provide protection…’).”</dd>
+      <dd class="here">The hot dog, $1.50 since the 1980s. The menu, handed down. The fee, set at the top.</dd>
+    </div>
+  </dl>
+  <p class="after">Read your receipt again. The articles at the door were mostly about the market, which is exchange. What people love about Costco is the other two: the sharing inside it, and the generosity handed down from the top. What people resent is the top. Generosity handed down is still the top's to give, and to take back.</p>
+  <blockquote>
+    <p>It's one of the scandals of capitalism that most firms, internally, operate in a communistic way. True, they don't operate democratically. Most often they are organized by military-style chains of command.</p>
+    <footer>David Graeber, “On the Moral Grounds of Economic Relations” (2010)</footer>
+  </blockquote>
+  <p class="punch">Something has to give. It doesn't have to be you. It can be the king.</p>
+</section>
+
 <section aria-labelledby="point">
   <div class="placard" id="point"><span class="aisle">Exit</span><span class="name">Checkout</span></div>
   <div class="line">
@@ -535,7 +576,7 @@
     <div class="exit exit-a">
       <span class="exit-sign">Exit A</span>
       <p class="if">If you want the planning</p>
-      <p>Then you already like it. Socialism asks the question the membership card leaves out: who decides? Ask it wherever you pay dues, and expect the answer to include you.</p>
+      <p>Then you already like it, and you already practice what makes it work: at work and with the neighbors, you share without keeping count. Socialism asks the question the membership card leaves out: who decides? Ask it wherever you pay dues, and expect the answer to include you.</p>
       <button type="button" class="take" aria-pressed="false">Take Exit A</button>
       <span class="stamp mine">Decided by you</span>
     </div>
@@ -554,9 +595,10 @@
 <footer class="sources">
   <p class="label">Sources</p>
   <ul>
-    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” SKUs and “significantly less than other broadline retailers,” “fast-selling models, sizes, and colors,” the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of “approximately $33.00” at the end of 2026; “better than the industry average for much of our workforce”; “not to seek to minimize their wages and benefits”; “longer-term objectives”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
-    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): p. 72 (“freedom of choice in consumption”), p. 75 (a quiz card), p. 79 (“laborers offer their services …”), p. 85 (“the Central Planning Board, and not the consumers”), pp. 109–110; Lippincott's introduction, p. 33 (“the autocratic principle”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
+    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): the warehouse (about 148,000 square feet; floor plans for “the control of inventory”; “not elaborate”; pallets “containing large quantities, reducing labor required”; operating hours “shorter than many other retailers”; exclusive shopping hours for Executive members, who pay an additional annual fee; “strictly controlling the entrances and exits”), Kirkland Signature sales of approximately $100 billion against net sales of $297.2 billion, SKUs and “significantly less than other broadline retailers,” “fast-selling models, sizes, and colors,” the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of “approximately $33.00” at the end of 2026; “better than the industry average for much of our workforce”; “not to seek to minimize their wages and benefits”; “longer-term objectives”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
+    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): p. 72 (“freedom of choice in consumption”), p. 79 (“laborers offer their services …”), p. 85 (“the Central Planning Board, and not the consumers”), pp. 109–110; Lippincott's introduction, p. 33 (“the autocratic principle”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
     <li>F. A. Hayek, <a href="https://www.laits.utexas.edu/~mbs31415/HayekUseOfKnowledgeInSociety.pdf">“The Use of Knowledge in Society”</a>, <cite>American Economic Review</cite> 35, no. 4 (September 1945): 519–530: p. 521 (competition, the half-way house, monopoly).</li>
+    <li>David Graeber, <a href="https://theanarchistlibrary.org/library/david-graeber-on-the-moral-grounds-of-economic-relations">“On the Moral Grounds of Economic Relations: A Maussian Approach”</a>, working paper, October 2010 (via The Anarchist Library; first in French in <cite>Revue du MAUSS semestrielle</cite> no. 36, 2010): communism, exchange and hierarchy; “everyday communism” and the wrench; “a logic of precedent”; “one of the scandals of capitalism.”</li>
     <li>R. H. Coase, <a href="https://edisciplinas.usp.br/pluginfile.php/1729393/mod_resource/content/1/Ronald%20Coase%20-%20The%20Nature%20of%20the%20Firm.pdf">“The Nature of the Firm”</a>, <cite>Economica</cite> 4, no. 16 (November 1937): 386–405: pp. 387–388 (“ordered to do so”; “akin to what is normally called economic planning”; Robertson's “islands of conscious power”).</li>
     <li>Nevada Real Estate Division, <a href="https://red.nv.gov/uploadedfiles/rednvgov/content/cic/brochures/elections.pdf">“Understanding HOA Elections”</a>: “unit owners vote for a board of at least three directors.” Details vary by state and by an association's own documents.</li>
     <li>Milton and Rose Friedman, <a href="https://en.wikipedia.org/wiki/Free_to_Choose"><cite>Free to Choose: A Personal Statement</cite></a> (Harcourt Brace Jovanovich, 1980), the book of their ten-part PBS series.</li>
@@ -572,29 +614,27 @@
 </footer>
 
 <script>
-  // Quiz: one pick per card; reveal the source; count the score.
+  // The floor: one guess, then the source.
   (function () {
-    var cards = document.querySelectorAll('#quiz .card');
-    var answered = 0, right = 0;
-    cards.forEach(function (card) {
-      card.querySelectorAll('button').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          if (card.dataset.done) return;
-          card.dataset.done = '1';
-          var ok = btn.dataset.pick === card.dataset.answer;
-          answered++; if (ok) right++;
-          card.querySelectorAll('button').forEach(function (b) {
-            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-            b.disabled = b !== btn;
-          });
-          card.querySelector('.verdict').innerHTML = '<strong>' + (ok ? 'Yes.' : 'No.') + '</strong> ';
-          card.querySelector('.verdict').appendChild(document.createTextNode(card.dataset.source + '.'));
-          if (answered === cards.length) {
-            document.getElementById('score').textContent = right + ' of ' + cards.length + (right === cards.length
-              ? '. You can tell the vocabulary apart. Now try the practice.'
-              : '. The categories are harder to tell apart than advertised.');
-          }
+    var d = document.getElementById('dossier');
+    var SAY = {
+      east: ['Off the interstate.', 'You pictured the store the Cold War warned you about. Every line is Costco describing itself, in its 2026 annual report.'],
+      west: ['Yes.', 'Every line is Costco describing itself, in its 2026 annual report. Now read it again as if you\u2019d never been.']
+    };
+    d.querySelectorAll('.choices button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (d.dataset.done) return;
+        d.dataset.done = '1';
+        d.querySelectorAll('.choices button').forEach(function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          b.disabled = b !== btn;
         });
+        var say = SAY[btn.dataset.pick], out = d.querySelector('.verdict');
+        var mark = document.createElement('strong');
+        mark.textContent = say[0];
+        out.textContent = '';
+        out.appendChild(mark);
+        out.appendChild(document.createTextNode(' ' + say[1]));
       });
     });
   })();
