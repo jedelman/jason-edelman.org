@@ -356,8 +356,9 @@ one time in ten, join the dusk gathering: swallows, blackbirds, waxwings, bluebi
 meadowlarks and quail coveys. Wrens, thrushes, owls, mockingbirds, woodpeckers and hummingbirds stay home. Big birds
 fly in a V; small ones in a cloud. A bird with too few counts of its own takes the middle of its genus's, then its
 family's; one with neither is a pair, now and then a few. The field guide's "Company" line says which. Of the
-2,199 birds, 2,088 have enough counts of their own, 110 take their relatives', and one, the Double-striped
-Thick-knee, has neither.
+2,427 birds, 2,309 have enough counts of their own, 117 take their relatives', and one, the Double-striped
+Thick-knee, has neither. The counts are not limited to this map, so a bird from beyond the checklist is counted where
+eBird's observers meet it: the Emu's are Australian, in threes.
 
 Two things the counts cannot say. A checklist covers a walk of up to a few kilometres, so a count can add up
 birds that were never together: the counts run high for birds that keep apart. And GBIF returns the first records
