@@ -47,6 +47,13 @@ def land_near(lat, lon, r=8):
 
 # ---- birds
 bj = json.load(open(f'{out}/birds.json')); birds = bj['birds']
+# the thirty painted birds of the first land are drawn to scale from the same measurements as every other bird
+import re
+classic = re.findall(r"sci: '([^']+)'", open(os.path.join(dest, '..', 'data.js'), encoding='utf-8').read())
+mm = {b['sci']: [b['mass'], b['beak'], b['bdepth'], b['tarsus'], b['wing'], b['tail'], b['hwi']] for b in birds if b['sci'] in classic}
+assert len(mm) == len(classic), sorted(set(classic) - set(mm))
+write('measures.js', HEAD + '// AVONET measurements of the thirty birds of the first land: mass (g), bill length and depth, tarsus, wing, tail (mm), hand-wing index.\n'
+      + 'export const MEASURES = ' + J({k: mm[k] for k in classic}) + ';\n')
 fams = []; fidx = {}
 for b in birds:
     k = (b['family'] or '?', b['order'] or '?')

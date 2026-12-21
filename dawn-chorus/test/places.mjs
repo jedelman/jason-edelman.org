@@ -377,5 +377,23 @@ ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.
     byPlace.length === 1 && /for \(const b of BANDS\) bandCache\.set\(b, import\(/.test(atlas) && !/import\(`\.\/geo\/cells\$\{(?!b\})/.test(atlas), `${asked.length} imports: ${asked.join(' ')}`);
 }
 
+// drawn to scale: every bird carries its measurements, and laid flat the portraits come out at published lengths
+{
+  const { layout } = await import('../js/birdart.js');
+  const pub = JSON.parse(readFileSync(new URL('../data/lengths.json', import.meta.url))).mm;
+  const GB = await import('../js/geo/birds.js');
+  const defs = BIRDS.map((r, i) => makeDef(r, i, 2, 1, GB));
+  const lack = defs.filter((d) => !['mass', 'beak', 'bdepth', 'tarsus', 'wing', 'tail', 'hwi'].every((k) => d.art.mm[k] > 0));
+  ok('every bird is drawn from its own mass, bill, tarsus, wing, tail and hand-wing index', !lack.length, lack.length ? lack.slice(0, 5).map((d) => d.name).join(', ') : `${defs.length} birds`);
+  const r = defs.filter((d) => pub[d.sci]).map((d) => layout(d.art).flat / pub[d.sci]).sort((a, b) => a - b), q = (f) => r[Math.floor(r.length * f)];
+  ok('laid flat, the portraits come out at the published lengths: median within 3%, half within 7%',
+    r.length > 400 && Math.abs(q(0.5) - 1) < 0.03 && q(0.25) > 0.93 && q(0.75) < 1.07, `${r.length} birds, median ${q(0.5).toFixed(3)}, middle half ${q(0.25).toFixed(2)} to ${q(0.75).toFixed(2)}`);
+  const want = { 'Struthio camelus': 'ratite', 'Casuarius casuarius': 'ratite', 'Phoenicopterus ruber': 'flamingo', 'Bycanistes bucinator': 'song', 'Antigone canadensis': 'crane', 'Cygnus buccinator': 'swan' };
+  const plans = Object.entries(want).map(([sci, shape]) => { const d = defs.find((x) => x.sci === sci); return [sci, d && d.art.shape === shape, d && d.art.shape]; });
+  ok('the odd families stand as themselves: ostrich and cassowary as ratites, the flamingo, crane and swan on their own plans', plans.every((x) => x[1]), plans.filter((x) => !x[1]).map((x) => x.join(' ')).join('; '));
+  const hb = defs.find((d) => d.sci === 'Bycanistes bucinator');
+  ok('a hornbill carries a casque on its bill', hb && hb.art.beak === 'casque' && layout(hb.art).casque > 0);
+}
+
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);

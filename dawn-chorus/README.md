@@ -25,8 +25,9 @@ The land can be a real place. Type a town anywhere from Greenland and Alaska to 
 or Hawaii, or let the browser give a position, and the game makes that country: its ecological region
 sets the ground (tundra, prairie, desert scrub, rain forest) and the birds are the ones recorded in
 that one-degree square of the map, 2,427 species in all, in three lists: those that nest there,
-those that winter there, and those that pass through. Thirty of them are painted by hand and the rest
-are drawn and voiced from their measurements. See "Real places" below. The land described above, with
+those that winter there, and those that pass through. Thirty of them have colours and field marks
+painted by hand, and the rest are voiced from their measurements. Every one, the thirty included, is
+drawn to scale from its own measurements. See "Real places" below. The land described above, with
 its thirty birds, is still there as "the classic land".
 
 ## Run it
@@ -42,7 +43,7 @@ Serve this folder with anything static and open `index.html`:
 | `js/hex.js` | The hex grid: neighbours, rings, distance, picking, a seeded random number generator. |
 | `js/data.js` | Terrain, foods, the 30 species (needs, diet, power, portrait numbers, song notes), land works, ranks. |
 | `js/sim.js` | The whole game, with no drawing in it. Fixed 0.1 s step, seeded, runs in Node. |
-| `js/birdart.js` | One painter that draws every portrait from a handful of numbers per species. |
+| `js/birdart.js` | One painter that draws every portrait to scale from the bird's measurements, on one of 18 body plans. |
 | `js/render.js` | The map: painted land (repainted only where it changes), birds, the dawn line, night. |
 | `js/audio.js` | WebAudio. A bird sings one of its real recordings, loaded the first time it is needed; until then, and for a bird with none, its note list is synthesized. Starts only from a click. |
 | `js/songs.js` | Which recording a pair sings: the same one through a dawn, the next one the next dawn, different pairs out of step. |
@@ -365,8 +366,24 @@ birds that were never together: the counts run high for birds that keep apart. A
 it holds, not a random draw, so a bird's sample may lean towards some places and years. The counts say how many,
 not how they move: a flock's shape in the sky is the game's own.
 
-**What is a sketch.** A bird that is not one of the painted thirty gets its shape from its measurements
-and its colours from its family or genus, so the picture is a sketch and not a field mark. Its song has
+**Drawn to scale.** Jason, 12-21, asked whether the odd birds should get shapes of their own: "Oh yeah
+definitely! In fact all the birds should get accurate body measurements!" Every portrait is now drawn from
+seven AVONET numbers for its own species: mass, bill length, bill depth, tarsus, folded wing, tail and the
+hand-wing index. Each part is drawn at its measured length against the others, so a swift's wings cross far
+past its tail and a wren's reach its rump, a curlew's bill is longer than its body, and a hornbill's casque
+rises from a bill as deep as its head. The body's length comes from its mass. What the tables do not
+measure is the game's own, and named in `PLAN` in `js/birdart.js`: the outline of the body, the size of
+the head, the neck, how much bare thigh shows and how the bird holds itself. Eighteen body plans carry
+those, among them new ones for the ratites, the flamingos, the storks, the cranes, swans, geese and the
+screamer. The body's length and each long-necked plan's neck were then fitted to published total lengths
+(the Amniote Life History Database, for the 514 of the game's birds it lists): laid flat, bill to tail, the
+median portrait comes out at 0.995 of the published length, and half of them within 6 percent. That is a
+fit to the same birds it is checked on, with one number per plan. Nothing lists a length for the ratites,
+the flamingos or the hornbills among those 514, so their plans are by eye. A card still shows a wren and an
+eagle at nearly the same size: the proportions are true, the scale between birds is not.
+
+**What is a sketch.** A bird that is not one of the painted thirty gets its colours from its family or
+genus, so the picture is a sketch and not a field mark. Its song has
 a measured or scaled pitch, but the pattern of notes is the game's own. Most generated birds have no
 power. Every place gets the same four seasons, a town, lawns and cats, which is wrong for the tropics
 (where the game at least drops the snow and the autumn colour) and for the high Arctic. The lists are

@@ -1,6 +1,7 @@
 // Dawn Chorus: the fixed facts of the game. Terrain, food, the birds, the land works.
 // Natural history in the species entries is general knowledge of eastern North American birds
 // (nest sites, diets, habits). Numbers such as clutch and range are scaled for play.
+import { MEASURES } from './geo/measures.js';
 
 export const T = { WATER: 0, MARSH: 1, BARE: 2, MEADOW: 3, SCRUB: 4, WOOD: 5, OLD: 6, LAWN: 7, PAVE: 8 };
 export const TERRAIN = [
@@ -401,6 +402,8 @@ export const CLASSIC = [
 ];
 
 // The birds in play. These three are live bindings: setRoster swaps them for a place's own list.
+// drawn to scale from their measurements, like every other bird
+for (const d of CLASSIC) { const v = MEASURES[d.sci]; d.art.mm = { mass: v[0], beak: v[1], bdepth: v[2], tarsus: v[3], wing: v[4], tail: v[5], hwi: v[6] }; }
 export let SPECIES = CLASSIC, SP = {}, NATIVES = [];
 export function setRoster(list) {
   SPECIES = list; SP = {};

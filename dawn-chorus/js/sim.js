@@ -859,7 +859,7 @@ export function createSim(opts = {}) {
     sim.offers.splice(sim.offers.indexOf(o), 1);
     sim.stats.called++;
     ev('offerGone', { offer: o, taken: true, pair: p });
-    if (sim.stats.bySp[o.def.id].ever === 1) note(`${o.def.name} came down. ${o.def.powerName}: ${o.def.powerText}`, 'good', tile);
+    if (sim.stats.bySp[o.def.id].ever === 1) note(`${o.def.name} came down.${o.def.powerName ? ` ${o.def.powerName}: ${o.def.powerText}` : ''}`, 'good', tile);
     return { ok: true, pair: p };
   }
 

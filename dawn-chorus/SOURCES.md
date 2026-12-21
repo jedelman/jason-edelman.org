@@ -117,6 +117,7 @@ them.
 | Clutches and broods | Birds of the World and Audubon | Changed: bobwhite 8 to 12 eggs, kingfisher 5 to 6, meadowlark and wood thrush one brood to two, mockingbird two to three |
 | Winter geese on the meadows | Audubon: Canada geese graze, and many winter in towns | Changed: they graze lawns too |
 | Portrait sizes | Animal Diversity Web lengths | Changed for the heron, kingfisher and meadowlark. The order of sizes is right; the scale is compressed so that a wren and an eagle fit one card |
+| Portrait proportions (since 2026-12-21) | AVONET measurements of each species; total lengths from the Amniote Life History Database ([Myhrvold et al. 2015](https://doi.org/10.1890/15-0846R.1)) | Changed: every bird, the painted thirty included, drawn to scale from its own bill, tarsus, wing, tail and hand-wing index. Laid flat, 514 portraits come out at a median 0.995 of their published lengths |
 
 ## Claims that were in the game and did not survive
 
@@ -198,7 +199,7 @@ The queries to GBIF were facet counts, not a download, so there is no single GBI
 
 - **Measured, from the tables:** which region a point is in; which species are on a square's June and
   January lists and in its block's whole-year list, and roughly how common each is; body mass and the
-  lengths the picture is drawn from; habitat and diet category; nest site and structure for 2,051
+  lengths each portrait is drawn to (bill length and depth, tarsus, folded wing, tail, hand-wing index); habitat and diet category; nest site and structure for 2,051
   species; clutch size for 1,826; song pitch for 258.
 - **Inferred, and marked as such in the guide:** clutch size from the family's median for 366
   species; song pitch scaled from body mass for the rest, using the fit over 1,014 passerines in the
@@ -209,7 +210,8 @@ The queries to GBIF were facet counts, not a download, so there is no single GBI
   species they were split from.
 - **The game's own:** which hexes a generated bird may nest on (a rule that reads the nest table and the
   habitat category); what it costs and scores; the colours of a generated portrait (by family or genus,
-  from general knowledge, so a sketch); the pattern of notes in a generated song; one calendar of four
+  from general knowledge, so a sketch); a portrait's body plan (the outline, head size, neck, bare thigh
+  and posture), with the body's length and the long necks fitted to published total lengths; the pattern of notes in a generated song; one calendar of four
   seasons everywhere; a town, lawns and cats in every place; the far north's chorus being worth more
   Song (a tuning so that a land of shorebirds and ducks still fills); the species score, which counts 6
   for each of the first thirty species and 2 for each one after; which ground a winter guest or a bird

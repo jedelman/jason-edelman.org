@@ -69,6 +69,7 @@ still borrows its summer birds.
     python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
     python3 ebird_counts.py out/birds.json raw/counts 1.0              # how many are seen together: eBird counts, three months per bird (6,600 requests)
     python3 groups.py raw/counts out/birds.json groups.json && python3 pack.py raw out ../js/geo   # the group sizes, shipped as GROUPS
+    python3 -I lengths.py raw out .                                   # published total lengths of the game's birds, for the drawn-to-scale check (lengths.json)
 
 The songs heard, for the 30 painted birds (a birds.json of `{sci, name, id, lo, hi, len, voice}`, written from `js/data.js`):
 
@@ -259,10 +260,19 @@ matched a checklist name only to its genus (the results were thrown away further
 bird came in, but five species were not properly looked for). And records in Colombia were at first
 moved onto the nearest square of Panama as if they were offshore.
 
+**`lengths.py`** writes `lengths.json`: the total length, bill to tail, of the 514 of the game's birds that the
+Amniote Life History Database lists (Myhrvold et al. 2015, Ecology 96:3109; its metadata states no copyright
+restrictions and asks that the paper be cited). Its column is named `adult_svl_cm`, snout to vent, but for birds
+the values are total lengths: the robin's is 26.5 cm, the mallard's 57.5, the bald eagle's 80. The game does not
+load it. `test/places.mjs` lays each portrait flat and checks the median against it, and the body plans in
+`js/birdart.js` were fitted to it: the body's length per cube root of a gram, and the neck of each long-necked
+plan. The 514 skew toward birds of North America; no ratite, flamingo or hornbill is among them.
+
 **`pack.py`** writes `world.js` (the raster, run-length coded), `birds.js` (one row per species),
 `cells<band>.js` (the lists, one file per ten degrees of latitude, loaded when a place is chosen),
 `bands.js`, `places.js` (towns of 1,000 people or more that fall on mapped land, with their
-countries) and `aos-coverage.json`. A square with fewer than 10 nesting species of its own names the
+countries), `measures.js` (the AVONET measurements of the thirty painted birds, so the first land's portraits
+are drawn to scale without loading `birds.js`) and `aos-coverage.json`. A square with fewer than 10 nesting species of its own names the
 nearest square that has them, preferring one whose land takes the same recipe, and keeps whatever
 lists it has of its own; the game borrows the nesting birds and says so. A bird the borrowing
 square has only as a visitor, and which nests on the borrowed list, nests there in the game: at first

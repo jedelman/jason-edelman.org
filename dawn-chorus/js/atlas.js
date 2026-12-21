@@ -208,20 +208,24 @@ const tint = (c, dh, dl) => { const [h, s, l] = hsl(c); return hex([(h + dh + 36
 const K = '#1c1c20', WH = '#f1eee6';
 const STYLE = {
   duck: ['duck', 'duck', 'float', 'quack', '#7a6a52', '#cdbfa0', '#5c5244', '#6a5c48', '#4a4034'],
-  goose: ['duck', 'duck', 'float', 'honk', '#7d7362', '#d6cfc0', '#2a2a2c', '#6d6454', '#2a2a2c'],
-  swan: ['duck', 'duck', 'float', 'honk', '#f2f0ea', '#f7f5f0', '#f2f0ea', '#e8e6e0', '#ecebe5'],
+  goose: ['goose', 'duck', 'float', 'honk', '#7d7362', '#d6cfc0', '#2a2a2c', '#6d6454', '#2a2a2c'],
+  swan: ['swan', 'duck', 'float', 'honk', '#f2f0ea', '#f7f5f0', '#f2f0ea', '#e8e6e0', '#ecebe5'],
   grebe: ['duck', 'dagger', 'float', 'wail', '#4a4844', '#d9d4c8', '#33302c', '#45423e', '#3a3834'],
   loon: ['duck', 'dagger', 'float', 'wail', '#26282c', '#eeece6', '#1e2024', '#2a2c30', '#222428', ['wingspots', WH]],
   cormorant: ['duck', 'hook', 'float', 'croak', '#26282a', '#2e3032', '#222426', '#2a2c2e', '#1e2022'],
-  pelican: ['duck', 'dagger', 'float', 'croak', '#e6e2d8', '#efece4', '#e9e4d0', '#8a8478', '#d8d4ca'],
+  pelican: ['duck', 'dagger', 'float', 'croak', '#e6e2d8', '#efece4', '#e9e4d0', '#8a8478', '#d8d4ca', { beakC: '#e8a84a' }],
+  puffin: ['duck', 'cone', 'float', 'croak', '#222428', '#eeece6', '#222428', '#2a2c30', '#1e2024', ['cheek', '#e4e2dc'], { beakC: '#e8702a', legC: '#e8702a' }],
+  turkey: ['quail', 'cone', 'ground', 'cluck', '#3a3028', '#2e2620', '#b8322a', '#4a3e32', '#4a3a2c', ['tailtip', '#c8a878'], ['bars', '#6a5a3a'], { neckFromHead: 1, beakC: '#a8988a' }],
+  avocet: ['shore', 'up', 'water', 'pipe', '#f2f0ea', '#f6f4ef', '#c8885a', '#1e1e22', '#f2f0ea', ['backpatch', K], { legC: '#7a9ab8' }],
+  stilt: ['shore', 'thin', 'water', 'pipe', '#1e1e22', '#f6f4ef', '#1e1e22', '#1e1e22', '#d8d8d4', ['throat', WH], { legC: '#e8909a' }],
   seabird: ['duck', 'hook', 'float', 'croak', '#5a5c62', '#eceae4', '#6a6c72', '#4a4c52', '#44464c'],
   alcid: ['duck', 'cone', 'float', 'croak', '#222428', '#eeece6', '#222428', '#2a2c30', '#1e2024'],
   coot: ['duck', 'cone', 'float', 'quack', '#3a3c40', '#4a4c50', '#232427', '#36383c', '#2e3034'],
   rail: ['shore', 'thin', 'reed', 'quack', '#7a5f42', '#9a8a78', '#6f6a66', '#6a5238', '#5a4630', ['bars', '#3a3028']],
   heron: ['heron', 'dagger', 'water', 'croak', '#7d8a98', '#c9ced2', '#e6e8ea', '#66727f', '#5a6672'],
   egret: ['heron', 'dagger', 'water', 'croak', '#f4f3ee', '#f8f7f3', '#f4f3ee', '#ecebe5', '#efeee9'],
-  ibis: ['heron', 'curve', 'water', 'croak', '#5a3a36', '#6a4640', '#5e3e3a', '#3e4a40', '#36403a'],
-  crane: ['heron', 'dagger', 'ground', 'honk', '#9a9a96', '#b0aea8', '#a8a6a0', '#8a8a86', '#7c7c78', ['cap', '#b8322a']],
+  ibis: ['ibis', 'curve', 'water', 'croak', '#5a3a36', '#6a4640', '#5e3e3a', '#3e4a40', '#36403a'],
+  crane: ['crane', 'dagger', 'ground', 'honk', '#9a9a96', '#b0aea8', '#a8a6a0', '#8a8a86', '#7c7c78', ['cap', '#b8322a']],
   gull: ['shore', 'dagger', 'ground', 'gull', '#a8afb8', '#f4f3ee', '#f4f3ee', '#8f97a2', '#f0efea', ['tailtip', K]],
   tern: ['swallow', 'dagger', 'post', 'gull', '#b8bfc8', '#f4f3ee', '#f4f3ee', '#a4acb6', '#eeeeea', ['cap', K]],
   shore: ['shore', 'thin', 'ground', 'pipe', '#8a7458', '#eeeae0', '#8f7a5e', '#7a664c', '#6a5842', ['streaks', '#5a4a38']],
@@ -240,7 +244,7 @@ const STYLE = {
   trogon: ['song', 'cone', 'twig', 'coo', '#2f7a52', '#c8322e', '#2c6e4c', '#4a4e52', '#2a3a34', ['band', WH]],
   motmot: ['song', 'dagger', 'twig', 'hoot', '#3f8a5a', '#b98a4a', '#2f6a9a', '#3a7a6a', '#2f6a7a', ['mask', K]],
   kingfisher: ['song', 'dagger', 'twig', 'rattle', '#4f6f8f', '#f0eee8', '#48688a', '#44607c', '#3c5670', ['collar', WH], ['band', '#4f6f8f']],
-  toucan: ['song', 'dagger', 'twig', 'croak', '#232528', '#2c2e31', '#232528', '#28292c', '#1f2023', ['throat', '#f0d84a']],
+  toucan: ['song', 'toucan', 'twig', 'croak', '#232528', '#2c2e31', '#232528', '#28292c', '#1f2023', ['throat', '#f0d84a']],
   woodpecker: ['cling', 'chisel', 'trunk', 'drum', '#2a2a2c', '#eceae2', '#2a2a2c', '#2e2e30', '#222224', ['wingspots', WH], ['nape', '#c62828']],
   parrot: ['song', 'hook', 'twig', 'squawk', '#3f9a4a', '#58aa52', '#48a24f', '#368a42', '#2f7a3a'],
   flycatcher: ['song', 'thin', 'twig', 'phrase', '#6f7460', '#e6e2c8', '#666b58', '#565a4c', '#4e5246', ['wingbars', '#e4e0d0']],
@@ -289,17 +293,40 @@ const STYLE = {
   starling: ['song', 'dagger', 'ground', 'creak', '#2a2e36', '#30343c', '#2c3038', '#3a3630', '#2a2826', ['speckle', '#d8cfb8']],
   dipper: ['song', 'thin', 'water', 'bubble', '#5a5e64', '#62666c', '#5f5a54', '#52565c', '#4a4e54'],
   plain: ['song', 'thin', 'twig', 'phrase', '#7f7460', '#e4dccb', '#7a705c', '#6a6050', '#5f5648'],
+  // the odd families: the body plan is the game's own, the proportions are each bird's measurements
+  ostrich: ['ratite', 'duck', 'ground', 'boom', '#232220', '#2a2826', '#c9a8a0', '#f1eee6', '#f1eee6', { neckFromHead: 1, beakC: '#b8a090', legC: '#c9a8a0' }],
+  rhea: ['ratite', 'duck', 'ground', 'boom', '#8a857c', '#cfc8bc', '#7f7a72', '#9a958c', '#8a857c', { beakC: '#8a7a68', legC: '#8a8478' }],
+  emu: ['ratite', 'duck', 'ground', 'boom', '#6a5a48', '#6a5a48', '#5a6a7a', '#6a5a48', '#5a4a3a', ['shag', '#4a3e30'], { neckFromHead: 1, beakC: '#3a3430', legC: '#5a5048' }],
+  cassowary: ['ratite', 'duck', 'ground', 'boom', '#16161a', '#16161a', '#3a6ab8', '#16161a', '#16161a', ['shag', '#2a2a30'], ['helmet', '#8a7a5a'], ['wattle', '#c8322a'], { neckFromHead: 1, beakC: '#2a2a2c', legC: '#6a6660' }],
+  flamingo: ['flamingo', 'bent', 'water', 'honk', '#ee9a96', '#f4b2aa', '#f0a6a0', '#e47a78', '#ec9490', ['primaries', K], ['billtip', K], { beakC: '#f2d6cc', legC: '#e88a86', eyeC: '#e8d24a' }],
+  stork: ['stork', 'dagger', 'water', 'croak', '#f2f0ea', '#f6f4ef', '#5a5650', '#f2f0ea', '#1e1e22', ['primaries', K], { neckFromHead: 1, beakC: '#4a4440', legC: '#3a3a3c' }],
+  spoonbill: ['ibis', 'spoon', 'water', 'croak', '#f0a6b4', '#f6c2c8', '#e6e2c0', '#e06a86', '#e8a8a0', { beakC: '#8a9a8a', legC: '#a8484a' }],
+  hornbill: ['song', 'casque', 'twig', 'honk', '#1e1e22', '#f0eee8', '#1e1e22', '#222226', '#1e1e22', ['tailtip', WH], { beakC: '#d8c8a0', casqueC: '#efe6cc' }],
+  turaco: ['song', 'cone', 'twig', 'croak', '#3f8a4a', '#4a9a52', '#3a8a44', '#c8322a', '#2a5a7a', ['cheek', WH], { crest: 1, beakC: '#c8322a', eyeRing: '#c8322a' }],
+  goaway: ['song', 'cone', 'twig', 'croak', '#9a9894', '#b0aea8', '#a2a09a', '#8a8884', '#7a7874', { crest: 1, beakC: '#2a2a2c' }],
+  beeeater: ['song', 'curve', 'wire', 'trill', '#b8642e', '#3aa0a0', '#b8642e', '#4a9a6a', '#4a8a6a', ['throat', '#f0d24a'], ['mask', K], { streamers: 0.28 }],
+  roller: ['song', 'hook', 'post', 'harsh', '#7a6248', '#5aa0d0', '#6a9ac0', '#2f5aa0', '#3a6aa8', ['wingpatch', '#4ab0e0']],
+  hoopoe: ['song', 'curve', 'ground', 'hoot', '#d09a6a', '#e0b48a', '#d6a072', '#1e1e22', '#1e1e22', ['wingbars', WH], ['backbars', K], { crest: 4, crestC: '#d6a072' }],
+  screamer: ['screamer', 'cone', 'ground', 'honk', '#6a6a68', '#9a9a96', '#a8a8a4', '#4a4a4a', '#5a5a58', ['neckring', K], { legC: '#c86a3a' }],
+  magpiegoose: ['goose', 'duck', 'ground', 'honk', '#f0eee8', '#f2f0ea', '#1e1e22', '#1e1e22', '#1e1e22', { neckFromHead: 1, beakC: '#c89a7a', legC: '#d88a3a' }],
+  guineafowl: ['quail', 'cone', 'ground', 'cluck', '#3a3c44', '#3a3c44', '#6a9ac8', '#3a3c44', '#33353c', ['speckle', WH], ['helmet', '#c8a87a'], { beakC: '#c8a87a' }],
+  sandgrouse: ['quail', 'cone', 'ground', 'cluck', '#b89a6a', '#c8a878', '#c0a070', '#a88a5a', '#9a7c50', ['band', '#6a4a2a'], ['speckle', '#6a5030']],
+  guan: ['song', 'cone', 'twig', 'cluck', '#5a4e40', '#8a7a62', '#4e4438', '#52483a', '#3e362c', ['throat', '#c8322a']],
+  puffbird: ['song', 'hook', 'twig', 'phrase', '#7a5a3a', '#eadcc0', '#7a5a3a', '#6a4c30', '#5a4028', ['collar', WH], { headR: 1.25 }],
+  oilbird: ['song', 'hook', 'twig', 'scream', '#8a4a2a', '#a05a34', '#8a4a2a', '#7a4024', '#6a3820', ['wingspots', WH], { eyeC: '#b8562a' }],
+  tropicbird: ['song', 'dagger', 'post', 'scream', '#f4f3ee', '#f6f5f1', '#f4f3ee', '#eceae4', '#f4f3ee', ['mask', K], ['backbars', K], ['primaries', K], { beakC: '#d8402a', streamers: 2.2 }],
+  frigate: ['raptor', 'hook', 'post', 'croak', '#1c1c20', '#1e1e22', '#1c1c20', '#222226', '#1a1a1e', ['throat', '#c8322a'], { tailFork: 3, beakC: '#7a7a80', tilt: -0.45 }],
 };
 const FAMILY = {
-  Tinamidae: 'quail', Anatidae: 'duck', Cracidae: 'grouse', Numididae: 'grouse', Odontophoridae: 'quail', Phasianidae: 'grouse', Phoenicopteridae: 'egret',
-  Podicipedidae: 'grebe', Pteroclidae: 'dove', Columbidae: 'dove', Cuculidae: 'cuckoo', Caprimulgidae: 'nightjar', Steatornithidae: 'nightjar', Nyctibiidae: 'nightjar',
+  Tinamidae: 'quail', Anatidae: 'duck', Cracidae: 'guan', Numididae: 'guineafowl', Odontophoridae: 'quail', Phasianidae: 'grouse', Phoenicopteridae: 'flamingo',
+  Podicipedidae: 'grebe', Pteroclidae: 'sandgrouse', Columbidae: 'dove', Cuculidae: 'cuckoo', Caprimulgidae: 'nightjar', Steatornithidae: 'oilbird', Nyctibiidae: 'nightjar',
   Apodidae: 'swift', Trochilidae: 'hummer', Aramidae: 'ibis', Gruidae: 'crane', Heliornithidae: 'grebe', Rallidae: 'rail', Burhinidae: 'plover',
   Recurvirostridae: 'shore', Haematopodidae: 'shore', Charadriidae: 'plover', Jacanidae: 'rail', Scolopacidae: 'shore', Glareolidae: 'plover',
-  Stercorariidae: 'seabird', Alcidae: 'alcid', Laridae: 'gull', Eurypygidae: 'heron', Phaethontidae: 'tern', Gaviidae: 'loon', Diomedeidae: 'seabird',
-  Oceanitidae: 'seabird', Hydrobatidae: 'seabird', Procellariidae: 'seabird', Ciconiidae: 'egret', Fregatidae: 'cormorant', Sulidae: 'pelican',
+  Stercorariidae: 'seabird', Alcidae: 'alcid', Laridae: 'gull', Eurypygidae: 'heron', Phaethontidae: 'tropicbird', Gaviidae: 'loon', Diomedeidae: 'seabird',
+  Oceanitidae: 'seabird', Hydrobatidae: 'seabird', Procellariidae: 'seabird', Ciconiidae: 'stork', Fregatidae: 'frigate', Sulidae: 'pelican',
   Anhingidae: 'cormorant', Phalacrocoracidae: 'cormorant', Threskiornithidae: 'ibis', Pelecanidae: 'pelican', Ardeidae: 'heron', Cathartidae: 'vulture',
-  Pandionidae: 'raptor', Accipitridae: 'raptor', Tytonidae: 'owl', Strigidae: 'owl', Trogonidae: 'trogon', Upupidae: 'plain', Todidae: 'motmot',
-  Momotidae: 'motmot', Alcedinidae: 'kingfisher', Galbulidae: 'motmot', Bucconidae: 'plain', Capitonidae: 'toucan', Semnornithidae: 'toucan',
+  Pandionidae: 'raptor', Accipitridae: 'raptor', Tytonidae: 'owl', Strigidae: 'owl', Trogonidae: 'trogon', Upupidae: 'hoopoe', Todidae: 'motmot',
+  Momotidae: 'motmot', Alcedinidae: 'kingfisher', Galbulidae: 'motmot', Bucconidae: 'puffbird', Capitonidae: 'toucan', Semnornithidae: 'toucan',
   Ramphastidae: 'toucan', Picidae: 'woodpecker', Falconidae: 'falcon', Psittacidae: 'parrot', Psittaculidae: 'parrot', Sapayoidae: 'flycatcher',
   Pipridae: 'manakin', Cotingidae: 'manakin', Tityridae: 'flycatcher', Oxyruncidae: 'flycatcher', Onychorhynchidae: 'flycatcher', Tyrannidae: 'flycatcher',
   Conopophagidae: 'antbird', Thamnophilidae: 'antbird', Grallariidae: 'ovenbird', Rhinocryptidae: 'antbird', Formicariidae: 'ovenbird', Furnariidae: 'ovenbird',
@@ -311,6 +338,8 @@ const FAMILY = {
   Estrildidae: 'finch', Prunellidae: 'sparrow', Passeridae: 'sparrow', Motacillidae: 'pipit', Fringillidae: 'finch', Rhodinocichlidae: 'tanager',
   Calcariidae: 'longspur', Emberizidae: 'sparrow', Passerellidae: 'sparrow', Icteriidae: 'warbler', Icteridae: 'blackbird', Parulidae: 'warbler',
   Cardinalidae: 'tanager', Mitrospingidae: 'tropical', Thraupidae: 'tropical',
+  Struthionidae: 'ostrich', Rheidae: 'rhea', Dromaiidae: 'emu', Casuariidae: 'cassowary', Bucerotidae: 'hornbill', Musophagidae: 'turaco',
+  Meropidae: 'beeeater', Coraciidae: 'roller', Anhimidae: 'screamer', Anseranatidae: 'magpiegoose',
 };
 // A genus that does not look like the rest of its family.
 const GENUS = {
@@ -320,8 +349,11 @@ const GENUS = {
   Myiozetetes: 'kingbird', Megarynchus: 'kingbird', Myiodynastes: 'kingbird', Spinus: 'siskin', Junco: 'junco', Pipilo: 'towhee', Icterus: 'oriole',
   Sturnella: 'meadowlark', Leistes: 'meadowlark', Quiscalus: 'grackle', Cardinalis: 'cardinal', Pheucticus: 'grosbeak', Passerina: 'bunting', Cyanoloxia: 'bunting',
   Cyanocompsa: 'bunting', Mniotilta: 'wwarbler', Parkesia: 'thrush', Seiurus: 'thrush', Sporophila: 'seedeater', Volatinia: 'seedeater', Falco: 'falcon',
-  Caracara: 'vulture', Pelecanus: 'pelican', Ceryle: 'kingfisher', Megaceryle: 'kingfisher', Chloroceryle: 'kingfisher', Certhia: 'creeper',
+  Caracara: 'vulture', Xiphorhynchus: 'creeper', Dendrocolaptes: 'creeper', Lepidocolaptes: 'creeper', Xiphocolaptes: 'creeper', Sittasomus: 'creeper', Glyphorynchus: 'creeper', Dendrocincla: 'creeper', Campylorhamphus: 'creeper', Deconychura: 'creeper', Dendroplex: 'creeper', Fratercula: 'puffin', Meleagris: 'turkey', Recurvirostra: 'avocet', Himantopus: 'stilt', Crinifer: 'goaway', Corythaixoides: 'goaway', Platalea: 'spoonbill', Pelecanus: 'pelican', Ceryle: 'kingfisher', Megaceryle: 'kingfisher', Chloroceryle: 'kingfisher', Certhia: 'creeper',
 };
+// A genus whose bill is not its family's, and the deeply forked tails.
+const BILL = { Numenius: 'curve', Limosa: 'up', Recurvirostra: 'up', Pelecanus: 'pouch', Phaethornis: 'curve', Glaucis: 'curve', Eutoxeres: 'curve', Platalea: 'spoon' };
+const FORK = { 'Hirundo rustica': 2, Sterna: 2, Elanoides: 2, Fregata: 3, 'Tyrannus forficatus': 3, 'Tyrannus savana': 3 };
 const NOCTURNAL = new Set(['Strigidae', 'Tytonidae', 'Caprimulgidae', 'Nyctibiidae', 'Steatornithidae']);
 const PRECOCIAL = new Set(['Tinamidae', 'Anatidae', 'Cracidae', 'Numididae', 'Odontophoridae', 'Phasianidae', 'Podicipedidae', 'Gruidae', 'Rallidae', 'Aramidae', 'Burhinidae', 'Recurvirostridae', 'Haematopodidae', 'Charadriidae', 'Jacanidae', 'Scolopacidae', 'Gaviidae']);
 const ROOKERY = new Set(['Ardeidae', 'Threskiornithidae', 'Ciconiidae', 'Phalacrocoracidae', 'Anhingidae', 'Pelecanidae', 'Fregatidae', 'Sulidae']);
@@ -478,23 +510,23 @@ export function makeDef(row, i, cls, stays, B) {
   const songster = order === 'Passeriformes' && SINGERS.has(style);
   const big = site && (site.nest === 'cavL' || site.nest === 'platform' || site.nest === 'rookery');
 
-  // the drawing: proportions from the measurements, colours from the family
-  const k3 = Math.cbrt(b.mass);
-  const beakR = row[C.beak] ? row[C.beak] / k3 : 5, legR = row[C.tarsus] ? row[C.tarsus] / k3 : 7, tailR = row[C.tail] && row[C.wing] ? row[C.tail] / row[C.wing] : 0.7;
+  // the drawing: every length from the bird's own measurements, the body plan and colours from its family
+  const opts = S.slice(9).find((x) => !Array.isArray(x)) || {};
   const dh = ((seed % 29) - 14) * (style === 'tropical' || style === 'parrot' || style === 'hummer' ? 4 : 1.1), dl = (((seed >> 6) % 13) - 6) * 0.008;
   const col = (c) => tint(c, dh, dl);
-  let beak = S[1];
+  let beak = BILL[genus] || S[1];
   if (beak === 'thin' && row[C.bdepth] && row[C.beak] && row[C.bdepth] / row[C.beak] > 0.55) beak = 'cone';
   const art = {
-    L: clamp(0.35 * Math.pow(b.mass, 0.26), 0.5, 2.15), shape: S[0], tilt: S[0] === 'cling' ? -1.05 : S[0] === 'owl' || S[0] === 'raptor' ? -0.75 : S[0] === 'duck' ? -0.05 : -0.28,
+    L: clamp(0.35 * Math.pow(b.mass, 0.26), 0.5, 2.15), shape: S[0],
+    mm: { mass: b.mass, beak: row[C.beak], bdepth: row[C.bdepth], tarsus: row[C.tarsus], wing: row[C.wing], tail: row[C.tail], hwi: row[C.hwi] },
     back: col(S[4]), belly: col(S[5]), head: col(S[6]), wing: col(S[7]), tail: col(S[8]),
-    beak, beakLen: Math.round(clamp(4.3 * beakR - 5, 8, S[0] === 'heron' ? 66 : 58)), beakC: beak === 'duck' ? '#c9a23a' : '#3c342c',
-    tailLen: Math.round(clamp(60 * tailR - 18, 14, 66)), tailUp: style === 'wren' ? 0.9 : 0,
-    marks: S.slice(9).map(([m, c]) => [m, c === K || c === WH ? c : col(c)]), perch: S[2],
+    beak, beakC: opts.beakC || (beak === 'duck' ? '#c9a23a' : beak === 'toucan' ? '#e8b83a' : '#3c342c'),
+    tailUp: style === 'wren' ? 0.9 : 0,
+    marks: S.slice(9).filter(Array.isArray).map(([m, c]) => [m, c === K || c === WH ? c : col(c)]), perch: S[2],
   };
-  if (S[0] === 'shore' || S[0] === 'heron') art.legLen = Math.round(clamp(9 * legR - 22, S[0] === 'heron' ? 60 : 18, 115));
-  if (S[0] === 'heron') art.neck = Math.round(clamp(legR * 4, 30, 70));
-  if (style === 'swallow' || style === 'tern') art.tailFork = 1;
+  for (const key of ['tilt', 'legC', 'eyeC', 'eyeRing', 'casqueC', 'crest', 'crestC', 'headR', 'streamers', 'tailFork', 'neckFromHead']) if (opts[key] != null) art[key] = opts[key];
+  if (style === 'swallow' || style === 'tern') art.tailFork = art.tailFork || 1;
+  if (FORK[sci] || FORK[genus]) art.tailFork = FORK[sci] || FORK[genus];
   if (style === 'cardinal' || style === 'waxwing' || style === 'jay' || genus === 'Baeolophus') { art.crest = 1; art.crestC = art.head; }
 
   // the voice: pitch from a measured song where there is one, otherwise from body mass; the pattern is the game's
