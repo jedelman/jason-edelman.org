@@ -383,6 +383,25 @@ fit to the same birds it is checked on, with one number per plan. Nothing lists 
 the flamingos or the hornbills among those 514, so their plans are by eye. A card still shows a wren and an
 eagle at nearly the same size: the proportions are true, the scale between birds is not.
 
+**Nesting as it is done.** Jason, 12-21: "Next up is matching game behaviors to documented behaviors." Every
+bird's nest now runs on its own documented figures. How long it sits on its eggs and how long until its young fly
+come from the Amniote Life History Database (Myhrvold et al. 2015): 1,111 of the game's birds have their own
+incubation figure and 948 their own fledging age; the rest take their genus's, family's or order's middle. The
+game's days are short, so its nest time is the square root of the real one, scaled so a songbird's twelve days of
+eggs are the game's 0.7 days: an eagle still sits a good deal longer than a wren, in the right order, but its
+eleven weeks in the nest fit a game spring. Which parent sits and which feeds the young comes from Wang et al.
+2023 (Nature Communications, CC BY), who read the accounts of 1,533 species: 617 of the game's birds are among
+them, and the rest take the answer of their genus, family or order where most of those agree, or else both
+parents, which Cockburn (2006) puts at 81 percent of birds. On the map: where the female raises the young alone,
+as a hummingbird, a wood duck, a turkey or a boat-tailed grackle does, the male is gone from the laying of the eggs
+until the young are raised; where both sit, they take turns; and a precocial brood (ducklings, killdeer chicks,
+quail) leaves the nest on foot and walks in a line behind its parent, which keeps within a hex of home. Nightjars
+call at dusk and again in the dark before dawn (Perez-Granados et al. 2021; Lerminiaux et al. 2025), so a
+whip-poor-will now opens the dawn chorus ahead of the light. Not yet matched: which families are precocial is still
+the game's own list; the order in which species join the chorus at one place is not modelled (the measured table
+of first-song times, Leopold and Eynon 1961, is behind a bot check this session could not pass); and territory
+size and how many pairs share a colony are still the game's own.
+
 **What is a sketch.** A bird that is not one of the painted thirty gets its colours from its family or
 genus, so the picture is a sketch and not a field mark. Its song has
 a measured or scaled pitch, but the pattern of notes is the game's own. Most generated birds have no

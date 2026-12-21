@@ -70,6 +70,7 @@ still borrows its summer birds.
     python3 ebird_counts.py out/birds.json raw/counts 1.0              # how many are seen together: eBird counts, three months per bird (6,600 requests)
     python3 groups.py raw/counts out/birds.json groups.json && python3 pack.py raw out ../js/geo   # the group sizes, shipped as GROUPS
     python3 -I lengths.py raw out .                                   # published total lengths of the game's birds, for the drawn-to-scale check (lengths.json)
+    python3 -I lifehistory.py raw out . && python3 pack.py raw out ../js/geo   # incubation and fledging days, and which parent sits and feeds (lifehistory.json, shipped as LIFE)
 
 The songs heard, for the 30 painted birds (a birds.json of `{sci, name, id, lo, hi, len, voice}`, written from `js/data.js`):
 
@@ -259,6 +260,17 @@ mistakes were made and fixed here. The script at first took a genus for a specie
 matched a checklist name only to its genus (the results were thrown away further on, so no wrong
 bird came in, but five species were not properly looked for). And records in Colombia were at first
 moved onto the nearest square of Panama as if they were offshore.
+
+**`lifehistory.py`** writes `lifehistory.json`: for every bird, its incubation days and days to fledging, from the
+Amniote Life History Database's `incubation_d` and `fledging_age_d` (Myhrvold et al. 2015), and which parent
+incubates and which feeds the young, from the Source Data of Wang et al. 2023 (Nature Communications 14:6980, CC
+BY 4.0; `raw/wang/src.xlsx`, sheet "Fig 1 & Fig 2", columns `incubator2` and `provisoner2`, where helpers count
+as the pair). A bird missing from a table takes its relatives' figures and is marked with where they came from:
+days from the middle of its genus, family or order; care from its genus where three quarters of its measured
+species agree, else from at least half of its family's (three or more) or its order's (two or more), else both
+parents. Orders are the game's own (AVONET's): the care table's Caprimulgiformes include the hummingbirds, and
+a nightjar must not inherit their female-only care. `pack.py` ships it as `LIFE` in `birds.js` and, for the
+thirty painted birds, in `measures.js`. Coverage: incubation 1,111 species' own, fledging 948, care 617.
 
 **`lengths.py`** writes `lengths.json`: the total length, bill to tail, of the 514 of the game's birds that the
 Amniote Life History Database lists (Myhrvold et al. 2015, Ecology 96:3109; its metadata states no copyright

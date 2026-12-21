@@ -1,7 +1,7 @@
 // Dawn Chorus: the fixed facts of the game. Terrain, food, the birds, the land works.
 // Natural history in the species entries is general knowledge of eastern North American birds
 // (nest sites, diets, habits). Numbers such as clutch and range are scaled for play.
-import { MEASURES } from './geo/measures.js';
+import { MEASURES, LIFE } from './geo/measures.js';
 
 export const T = { WATER: 0, MARSH: 1, BARE: 2, MEADOW: 3, SCRUB: 4, WOOD: 5, OLD: 6, LAWN: 7, PAVE: 8 };
 export const TERRAIN = [
@@ -401,9 +401,23 @@ export const CLASSIC = [
   },
 ];
 
+// How long a bird sits and how long it keeps its young, and which parent does each: [incubation days, days to fledging,
+// care, sources] from data/lifehistory.json. Care is two letters, who incubates then who feeds the young: f the female,
+// m the male, p both. A bird missing from the tables has its relatives' figures, and sources says so.
+export function withLife(def, v) {
+  if (!v) return def;
+  def.life = { inc: v[0], fl: v[1], sits: v[2][0], feeds: v[2][1], src: v[3] };
+  return def;
+}
+// The game's nest takes days, not weeks: its time is the real time's square root, scaled so a songbird's twelve days of
+// eggs and twelve in the nest are the game's 0.7 and 1.1 days. The order of who is quick and who is slow is the real one;
+// the spread is narrowed so an eagle's eleven weeks can still be lived in a game spring.
+export const incDays = (def) => (def.life ? Math.min(1.6, Math.max(0.45, 0.7 * Math.sqrt(def.life.inc / 12))) : 0.7);
+export const nestDays = (def) => (def.life ? Math.min(3.2, Math.max(0.6, 1.1 * Math.sqrt(def.life.fl / 12))) : 1.1);
+
 // The birds in play. These three are live bindings: setRoster swaps them for a place's own list.
 // drawn to scale from their measurements, like every other bird
-for (const d of CLASSIC) { const v = MEASURES[d.sci]; d.art.mm = { mass: v[0], beak: v[1], bdepth: v[2], tarsus: v[3], wing: v[4], tail: v[5], hwi: v[6] }; }
+for (const d of CLASSIC) { const v = MEASURES[d.sci]; d.art.mm = { mass: v[0], beak: v[1], bdepth: v[2], tarsus: v[3], wing: v[4], tail: v[5], hwi: v[6] }; withLife(d, LIFE[d.sci]); }
 export let SPECIES = CLASSIC, SP = {}, NATIVES = [];
 export function setRoster(list) {
   SPECIES = list; SP = {};

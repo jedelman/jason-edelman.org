@@ -52,8 +52,12 @@ import re
 classic = re.findall(r"sci: '([^']+)'", open(os.path.join(dest, '..', 'data.js'), encoding='utf-8').read())
 mm = {b['sci']: [b['mass'], b['beak'], b['bdepth'], b['tarsus'], b['wing'], b['tail'], b['hwi']] for b in birds if b['sci'] in classic}
 assert len(mm) == len(classic), sorted(set(classic) - set(mm))
+lh = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lifehistory.json')
+life = json.load(open(lh))['life'] if os.path.exists(lh) else {}
 write('measures.js', HEAD + '// AVONET measurements of the thirty birds of the first land: mass (g), bill length and depth, tarsus, wing, tail (mm), hand-wing index.\n'
-      + 'export const MEASURES = ' + J({k: mm[k] for k in classic}) + ';\n')
+      + 'export const MEASURES = ' + J({k: mm[k] for k in classic}) + ';\n'
+      + '// Their incubation days, days to fledging, who incubates and who feeds the young, and the sources (data/lifehistory.json).\n'
+      + 'export const LIFE = ' + J({k: life[k] for k in classic if k in life}) + ';\n')
 fams = []; fidx = {}
 for b in birds:
     k = (b['family'] or '?', b['order'] or '?')
@@ -83,7 +87,10 @@ write('birds.js', HEAD + '// One row per species recorded on the map, from Green
       + f'export const LISTED = {J(listed)};\n'
       + '// GROUPS, one per row of BIRDS: how many are seen together, from eBird counts (data/groups.json): [June median, September median,\n'
       + '// January median, the larger 90th percentile of September and January, m measured / g as its genus / f as its family], or null.\n'
-      + f'export const GROUPS = {J(grp)};\n')
+      + f'export const GROUPS = {J(grp)};\n'
+      + '// LIFE, by scientific name: [incubation days, days to fledging, who incubates and who feeds (f female, m male, p both),\n'
+      + '// sources for the three: s species, g genus, f family, o order, d default] (data/lifehistory.json).\n'
+      + f'export const LIFE = {J(life)};\n')
 
 # ---- cells, one module per ten degrees of latitude
 A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'

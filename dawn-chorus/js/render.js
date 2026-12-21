@@ -263,12 +263,14 @@ export function createRenderer(canvas, sim) {
     p._nv = sim.siteVersion;
     return p;
   }
-  const out = [0, 0, 0, 0, false];
+  // [x, y, height, heading, flying, away]: away is a parent gone from the nest while its mate raises the young alone
+  const out = [0, 0, 0, 0, false, false];
   function agentPos(p, k, t) {
     const a = p.ad[k];
     nestPos(p);
     const nx = p._nx + (k ? 3.5 : -3), ny = p._ny + (k ? -2 : 1.5);
-    if (a.ph === 0) { out[0] = nx; out[1] = ny; out[2] = 0; out[3] = k ? 0.4 : 2.6; out[4] = false; return out; }
+    out[5] = a.ph === 5;
+    if (a.ph === 0 || a.ph === 5) { out[0] = nx; out[1] = ny; out[2] = 0; out[3] = k ? 0.4 : 2.6; out[4] = false; return out; }
     if (a.ph === 4) {
       const f = smooth(clamp((t - a.t0) / (a.t1 - a.t0), 0, 1));
       const sx = p._ax ?? nx + (hsh(p.id, k) - 0.5) * 300, sy = p._ay ?? WORLD_H + 70;
@@ -280,7 +282,11 @@ export function createRenderer(canvas, sim) {
     let f = clamp((t - a.t0) / Math.max(0.01, a.t1 - a.t0), 0, 1);
     f = smooth(f);
     const fx0 = a.ph === 1 ? nx : tx, fy0 = a.ph === 1 ? ny : ty, tx1 = a.ph === 1 ? tx : nx, ty1 = a.ph === 1 ? ty : ny;
-    const dx = tx1 - fx0, dy = ty1 - fy0, arc = Math.sin(f * Math.PI);
+    const dx = tx1 - fx0, dy = ty1 - fy0;
+    if (a.walk) { // on foot with the brood: a straight walk, at a waddle
+      out[0] = fx0 + dx * f; out[1] = fy0 + dy * f + Math.abs(Math.sin(t * 7 + p.id)) * -0.8; out[2] = 0; out[3] = Math.atan2(dy, dx); out[4] = false; return out;
+    }
+    const arc = Math.sin(f * Math.PI);
     const side = (hsh(p.id, k + 3) - 0.5) * 0.3;
     out[0] = fx0 + dx * f - dy * side * arc; out[1] = fy0 + dy * f + dx * side * arc;
     out[2] = arc; out[3] = Math.atan2(dy + dx * side * Math.cos(f * Math.PI), dx - dy * side * Math.cos(f * Math.PI)); out[4] = true;
@@ -376,6 +382,16 @@ export function createRenderer(canvas, sim) {
     return c;
   }
   const yo = [0, 0, 0, false], pA = [0, 0], pB = [0, 0];
+  // Young that left the nest on their first day follow the parent that raises them (ad[1]), in a line when it walks and
+  // gathered round it when it stops. A wood duck's brood, a killdeer's, a quail's.
+  const BROOD_MAX = 9, bro = [0, 0];
+  function broodOn(p) { return p.def.precocial && p.st === 'nestling' && p.chicks > 0 && p.ad[1].ph !== 5; }
+  function chickPos(p, j, t) {
+    const a = agentPos(p, 1, t), x = a[0], y = a[1], h = a[3], walking = p.ad[1].walk && (p.ad[1].ph === 1 || p.ad[1].ph === 3);
+    if (walking) { const d = 7 + j * 4.2; bro[0] = x - Math.cos(h) * d + Math.sin(t * 6 + j) * 0.6; bro[1] = y - Math.sin(h) * d * 0.8 + Math.abs(Math.sin(t * 9 + j * 1.7)) * -0.7; }
+    else { const g = j * 2.4 + p.id, r = 4 + (j % 3) * 2.2 + Math.sin(t * 0.9 + j) * 0.8; bro[0] = x + Math.cos(g) * r; bro[1] = y + 2 + Math.sin(g) * r * 0.6; }
+    return bro;
+  }
   function youngPos(p, j, t) {
     const seed = p.id * 31 + j * 7, per = 7 + hsh(seed, 2) * 6, u = (t + hsh(seed, 3) * per) / per, k = Math.floor(u), f = u - k;
     const perch = (n, o) => { const a = hsh(seed, n * 2 + 11) * 6.283, r = 13 + hsh(seed, n * 2 + 12) * 30; o[0] = p._nx + Math.cos(a) * r; o[1] = p._ny + Math.sin(a) * r * 0.8; };
@@ -772,8 +788,8 @@ export function createRenderer(canvas, sim) {
       const hungry = p.need > EAT[def.size - 1] * 2.6;
       ctx.strokeStyle = def.invader ? '#b8b8c8' : hungry ? '#ff7a5a' : def.c1 === '#141416' || def.c1 === '#16161a' || def.c1 === '#17171a' || def.c1 === '#1e1e1e' ? def.c3 : def.c1;
       ctx.lineWidth = 1.5; ctx.stroke();
-      const n = p.eggs || p.chicks;
-      if (n) {
+      const n = p.eggs || (p.def.precocial ? 0 : p.chicks);
+      if (n || (p.chicks && p.def.precocial)) {
         const m = Math.min(n, 7), col = p.eggs ? '#c8ece6' : '#f4d24a';
         for (let q = 0; q < m; q++) { const a = (q / m) * 6.283 + 0.4, r = m > 1 ? 2 : 0; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, m > 4 ? 0.85 : 1.05, 0, 7); ctx.fill(); }
         if (p.chicks) { const need = p.chicks * def.perChick * (def.precocial ? 1 : 1.3), fr = clamp(p.fed / need, 0, 1); ctx.strokeStyle = '#f4d24a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 6.2, -Math.PI / 2, -Math.PI / 2 + fr * 6.283); ctx.stroke(); }
@@ -809,7 +825,8 @@ export function createRenderer(canvas, sim) {
         nestPos(p); p._m0 = nb;
         if (vis(p._nx, p._ny, 260)) {
           const rr = r0 * (0.78 + p.def.size * 0.11);
-          for (let q = 0; q < 2; q++) { const a = agentPos(p, q, t); put(a[0], a[1] - a[2] * 4, rr); }
+          for (let q = 0; q < 2; q++) { const a = agentPos(p, q, t); if (!a[5]) put(a[0], a[1] - a[2] * 4, rr); }
+          if (broodOn(p)) for (let j = 0, n = Math.min(p.chicks, BROOD_MAX); j < n; j++) { const c = chickPos(p, j, t); put(c[0], c[1], r0 * 0.4); }
           const n = youngShown > 0.5 ? Math.min(p.fledgedYear, YOUNG_MAX) : 0;
           for (let j = 0; j < n; j++) { const y = youngPos(p, j, t); put(y[0], y[1], r0 * 0.62); }
         }
@@ -829,7 +846,7 @@ export function createRenderer(canvas, sim) {
       for (const p of sim.pairs) {
         for (let q = 0; q < 2; q++) {
           const a = agentPos(p, q, t);
-          if (!a[4] || !vis(a[0], a[1])) continue;
+          if (!a[4] || a[5] || !vis(a[0], a[1])) continue;
           const alt = a[2] * 10 + 5, l = SIZE[p.def.size - 1];
           ctx.beginPath(); ctx.ellipse(a[0] + alt * 0.6, a[1] + alt, l * 0.5, l * 0.24, 0, 0, 7); ctx.fill();
         }
@@ -840,9 +857,20 @@ export function createRenderer(canvas, sim) {
           for (let j = 0, n = Math.min(p.fledgedYear, YOUNG_MAX); j < n; j++) { const y = youngPos(p, j, t); sprite(y[0], y[1], y[2], p.def, y[3], t * 1.4, p.id * 3 + j, 0.72); }
           ctx.globalAlpha = 1;
         }
+        if (broodOn(p) && vis(p._nx, p._ny, 120)) {
+          const l = SIZE[p.def.size - 1] * 0.17 + 0.7;
+          for (let j = 0, n = Math.min(p.chicks, BROOD_MAX); j < n; j++) {
+            const c = chickPos(p, j, t);
+            ctx.fillStyle = 'rgba(20,16,10,0.55)'; ctx.beginPath(); ctx.ellipse(c[0], c[1], l + 0.5, l * 0.75 + 0.5, 0, 0, 7); ctx.fill();
+            // down: the parent's back colour above, its belly below, a round head
+            ctx.fillStyle = p.def.art ? p.def.art.belly : p.def.c2; ctx.beginPath(); ctx.ellipse(c[0], c[1], l, l * 0.75, 0, 0, 7); ctx.fill();
+            ctx.fillStyle = p.def.art ? p.def.art.back : p.def.c1; ctx.beginPath(); ctx.ellipse(c[0] - l * 0.1, c[1] - l * 0.25, l * 0.85, l * 0.5, 0, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.arc(c[0] + l * 0.6, c[1] - l * 0.45, l * 0.5, 0, 7); ctx.fill();
+          }
+        }
         for (let q = 0; q < 2; q++) {
           const a = agentPos(p, q, t);
-          if (!vis(a[0], a[1])) continue;
+          if (a[5] || !vis(a[0], a[1])) continue;
           if (z >= CLOSE && !a[4]) {
             // close enough to see who it is: the painted bird, standing where the sprite stood
             const w = SIZE[p.def.size - 1] * 2.9, im = portrait(p.def, 96, 96), flip = q ? -1 : 1;

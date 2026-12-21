@@ -11,7 +11,7 @@
 // Nothing here talks to a server. The tables are files that ship with the game (js/geo/), so a
 // player's location never leaves the page. Where each table comes from is in SOURCES.md.
 
-import { T, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, CLASSIC, TERRAIN, setRoster, setGroundNames } from './data.js';
+import { T, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, CLASSIC, TERRAIN, setRoster, setGroundNames, withLife } from './data.js';
 import { landFor, CLASSIC_LAND } from './biomes.js';
 import { WORLD } from './geo/world.js';
 import { BANDS } from './geo/bands.js';
@@ -355,6 +355,10 @@ const GENUS = {
 const BILL = { Numenius: 'curve', Limosa: 'up', Recurvirostra: 'up', Pelecanus: 'pouch', Phaethornis: 'curve', Glaucis: 'curve', Eutoxeres: 'curve', Platalea: 'spoon' };
 const FORK = { 'Hirundo rustica': 2, Sterna: 2, Elanoides: 2, Fregata: 3, 'Tyrannus forficatus': 3, 'Tyrannus savana': 3 };
 const NOCTURNAL = new Set(['Strigidae', 'Tytonidae', 'Caprimulgidae', 'Nyctibiidae', 'Steatornithidae']);
+// Nightjars call at dusk and again in the dark before dawn, as well as on moonlit nights (Perez-Granados et al. 2021,
+// Ethology Ecology & Evolution 34:66, doi:10.1080/03949370.2021.1886182; Lerminiaux et al. 2025, Can. J. Zool. 103, on the
+// Common Poorwill), so they open the dawn chorus.
+const TWILIGHT = new Set(['Caprimulgidae']);
 const PRECOCIAL = new Set(['Tinamidae', 'Anatidae', 'Cracidae', 'Numididae', 'Odontophoridae', 'Phasianidae', 'Podicipedidae', 'Gruidae', 'Rallidae', 'Aramidae', 'Burhinidae', 'Recurvirostridae', 'Haematopodidae', 'Charadriidae', 'Jacanidae', 'Scolopacidae', 'Gaviidae']);
 const ROOKERY = new Set(['Ardeidae', 'Threskiornithidae', 'Ciconiidae', 'Phalacrocoracidae', 'Anhingidae', 'Pelecanidae', 'Fregatidae', 'Sulidae']);
 const SHOREBIRD = new Set(['Scolopacidae', 'Charadriidae', 'Recurvirostridae', 'Haematopodidae', 'Burhinidae', 'Glareolidae']);
@@ -540,7 +544,7 @@ export function makeDef(row, i, cls, stays, B) {
   else if (b.niche === NICHE.NECT) { power = 'pollinate'; powerName = 'Pollinator'; powerText = 'Where it feeds on nectar, that hex sets half again as much seed and fruit that year.'; }
   else if (b.niche === NICHE.FRUG) { power = 'spread'; powerName = 'Seed carrier'; powerText = 'Over winter, bare ground and meadow beside where it fed on fruit may come up as thicket.'; }
   else if (site && site.nest === 'rookery') { power = 'rookery'; powerName = 'Colony'; powerText = 'Up to four pairs share a hex, and young that return settle with them.'; }
-  else if (nocturnal) { powerName = 'Night voice'; powerText = 'Sings at dusk, not at dawn, and hunts by night.'; }
+  else if (nocturnal) { powerName = 'Night voice'; powerText = TWILIGHT.has(famName) ? 'Calls at dusk and in the dark before dawn, ahead of every songbird, and hunts moths by night.' : 'Sings at dusk, not at dawn, and hunts by night.'; }
   else if (precocial) { powerName = 'Early feet'; powerText = 'The young leave the nest on their first day and feed themselves, so a large brood costs the parents little.'; }
 
   const def = {
@@ -563,6 +567,8 @@ export function makeDef(row, i, cls, stays, B) {
   if (site && site.crevice) def.nestWord = 'a crevice or a hole it finds';
   if (precocial) def.precocial = true;
   if (nocturnal) def.nocturnal = true;
+  if (TWILIGHT.has(famName)) def.twilight = true;
+  withLife(def, (B.LIFE || {})[sci]);
   if (site && SHOREBIRD.has(famName) === false && (site.nest === 'shrub' || site.nest === 'canopy' || site.nest === 'ground' || site.nest === 'reed') && size <= 2 && order === 'Passeriformes') def.host = true;
   if (!site) def.parasite = true;
   // written when read, so the ground is named as the land in play names it

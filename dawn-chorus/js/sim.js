@@ -5,7 +5,7 @@ import { W, H, N, NB, RING, within, dist, col, row, cx, cy, at, rng, WORLD_W } f
 import {
   T, TERRAIN, isSprawl, isWood, isWet, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, NF, FOODS,
   PROD, SEASON_MULT, PERSIST, CAP_DAYS, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS,
-  SUCCESSION, NEXT_STAGE, EAT, LOAD, SPECIES, SP, NATIVES, TOOL, RANKS,
+  SUCCESSION, NEXT_STAGE, EAT, LOAD, SPECIES, SP, NATIVES, TOOL, RANKS, incDays, nestDays,
 } from './data.js';
 import { CLASSIC_LAND } from './biomes.js';
 import { arriving, party, groupOf } from './groups.js';
@@ -13,7 +13,7 @@ import { arriving, party, groupOf } from './groups.js';
 const STEP = 0.1;
 const SWEEP = 0.2; // fraction of the day the dawn line takes to cross
 const DUSK = 0.72, NIGHT = 0.8;
-const T_BUILD = 0.3, T_INCUBATE = 0.7, T_NESTLING = 1.1; // days
+const T_BUILD = 0.3, T_INCUBATE = 0.7, T_NESTLING = 1.1; // days, for a bird with no figures of its own (incDays, nestDays)
 const HOSTS = new Set(['noca', 'woth', 'eame', 'bobo', 'rwbl', 'nomo']);
 const LOW_NESTS = new Set(['ground', 'bare', 'shrub', 'reed']);
 // Chance a nest is raided at each quarter-day check. Open nests on or near the ground are lost
@@ -498,11 +498,11 @@ export function createSim(opts = {}) {
 
   function dietOf(p) { return season() === 3 && p.def.winterDiet ? p.def.winterDiet : p.def.diet; }
 
-  function chooseTarget(p) {
+  function chooseTarget(p, reach = p.def.range) {
     const def = p.def, diet = dietOf(p), load = LOAD[def.size - 1];
     let best = -1, bs = 0.35, bestFood = -1;
     const rings = RING[p.tile];
-    for (let d = 0; d <= def.range; d++) {
+    for (let d = 0; d <= reach; d++) {
       const fall = 1 / (1 + 0.3 * d);
       for (const j of rings[d]) {
         if (def.lawnOnly && !isSprawl(terr[j])) continue;
@@ -577,7 +577,9 @@ export function createSim(opts = {}) {
     const def = p.def, se = season(), d = tod(), eat = EAT[def.size - 1];
     const night = d >= NIGHT;
     const active = def.nocturnal ? (d >= 0.64 || d < 0.12) : (d >= 0.03 && d < NIGHT);
-    let rate = eat * 2 / DAY * (active ? 1.15 : 0.5);
+    // one mouth fewer while one parent is away (see the two adults, below)
+    const solo = def.life && def.life.feeds !== 'p' && (p.st === 'incubate' || p.st === 'nestling');
+    let rate = eat * 2 / DAY * (active ? 1.15 : 0.5) * (solo ? 0.5 : 1);
     if (se === 3) {
       if (sim.wx && sim.wx.kind === 'cold') rate *= (p.roost ? 1.35 : 1.7);
       if (p.flock) rate *= 0.67;
@@ -620,10 +622,10 @@ export function createSim(opts = {}) {
         }
         break;
       case 'incubate':
-        if (T0 >= T_INCUBATE * DAY) { p.chicks = p.eggs; p.eggs = 0; p.fed = 0; p.st = 'nestling'; p.tS = sim.t; ev('hatch', { pair: p, tile: p.tile }); }
+        if (T0 >= incDays(def) * DAY) { p.chicks = p.eggs; p.eggs = 0; p.fed = 0; p.st = 'nestling'; p.tS = sim.t; ev('hatch', { pair: p, tile: p.tile }); }
         break;
       case 'nestling':
-        if (T0 >= T_NESTLING * DAY) fledge(p);
+        if (T0 >= nestDays(def) * DAY) fledge(p);
         break;
     }
     if (p.gone) return;
@@ -639,14 +641,25 @@ export function createSim(opts = {}) {
       if (guardOf(p.tile, p)) risk *= GUARD;
       if (R() < risk) { failNest(p, by); return; }
     }
-    // the two adults
+    // the two adults. ad[1] is the one that sits; where only one parent raises the young (care, data/lifehistory.json)
+    // the other, ad[0], is gone from the laying of the eggs until the young are raised, as a drake leaves the duck.
+    const care = def.life || { sits: 'f', feeds: 'p' };
+    const nesting = p.st === 'incubate' || p.st === 'nestling';
+    // a brood that left the nest on its first day walks with its parent, so the parent stays near
+    const brood = def.precocial && p.st === 'nestling';
+    // where both parents sit, they take turns
+    const sitter = care.sits === 'p' && p.st === 'incubate' ? (((sim.t - p.tS) / (0.2 * DAY)) | 0) % 2 : 1;
     for (let k = 0; k < 2; k++) {
       const a = p.ad[k];
+      const away = k === 0 && care.feeds !== 'p' && nesting;
+      if (a.ph === 5) { if (!away) { a.ph = 4; a.t0 = sim.t; a.t1 = sim.t + 2.5 + R(); } continue; }
       if (a.ph === 4) { if (sim.t >= a.t1) { a.ph = 0; a.wait = sim.t + R(); } continue; }
       if (a.ph === 0) {
+        if (away) { a.ph = 5; a.t0 = sim.t; continue; }
         if (!active || sim.t < a.wait) continue;
-        if (k === 1 && (p.st === 'incubate' || p.st === 'build')) continue; // one sits
-        const pick = chooseTarget(p);
+        // one sits; a parent sitting alone leaves the eggs for short spells to feed
+        if (k === (p.st === 'incubate' ? sitter : 1) && (p.st === 'incubate' || p.st === 'build') && !(solo && p.need > eat * 0.8)) continue;
+        const pick = chooseTarget(p, brood ? Math.min(def.range, 1) : def.range);
         if (!pick) {
           p.hungry++; p.limit = topDiet(p);
           if (p.cache > 0 && p.need > 0.5) { p.cache--; p.need -= 1; }
@@ -654,7 +667,8 @@ export function createSim(opts = {}) {
           continue;
         }
         const dd = dist(p.tile, pick[0]);
-        a.ph = 1; a.from = p.tile; a.to = pick[0]; a.t0 = sim.t; a.t1 = sim.t + 0.5 + 0.7 * dd; a.food = pick[1];
+        a.walk = brood;
+        a.ph = 1; a.from = p.tile; a.to = pick[0]; a.t0 = sim.t; a.t1 = sim.t + (brood ? 0.9 + 1.4 * dd : 0.5 + 0.7 * dd); a.food = pick[1];
       } else if (a.ph === 1) {
         if (sim.t < a.t1) continue;
         const o = a.to * NF + a.food, load = LOAD[def.size - 1];
@@ -668,7 +682,7 @@ export function createSim(opts = {}) {
         a.ph = 2; a.t0 = sim.t; a.t1 = sim.t + 0.6;
       } else if (a.ph === 2) {
         if (sim.t < a.t1) continue;
-        a.ph = 3; a.t0 = sim.t; a.t1 = sim.t + 0.5 + 0.7 * dist(p.tile, a.to);
+        a.ph = 3; a.t0 = sim.t; a.t1 = sim.t + (a.walk ? 0.9 + 1.4 * dist(p.tile, a.to) : 0.5 + 0.7 * dist(p.tile, a.to));
       } else if (a.ph === 3) {
         if (sim.t < a.t1) continue;
         a.ph = 0; a.wait = sim.t + 0.3 + R() * 0.8;
@@ -686,7 +700,7 @@ export function createSim(opts = {}) {
 
   // ---------- the dawn chorus ----------
   function startChorus() {
-    const order = sim.pairs.filter((p) => !p.def.invader && !p.def.nocturnal).sort((a, b) => cx(b.tile) - cx(a.tile));
+    const order = sim.pairs.filter((p) => !p.def.invader && (!p.def.nocturnal || p.def.twilight)).sort((a, b) => heardAt(b) - heardAt(a));
     sim.chorus = { order, i: 0, sung: [], total: 0, counts: {}, species: 0, voices: 0, day: dayIdx(), dusk: false, night: false };
   }
   function songBase(def) {
@@ -756,7 +770,7 @@ export function createSim(opts = {}) {
     if (ch.day !== dayIdx()) return;
     if (d < SWEEP + 0.02) {
       const x = dawnX();
-      while (ch.i < ch.order.length && cx(ch.order[ch.i].tile) >= x) sing(ch.order[ch.i++], 'dawn');
+      while (ch.i < ch.order.length && heardAt(ch.order[ch.i]) >= x) sing(ch.order[ch.i++], 'dawn');
       if (ch.i >= ch.order.length && d >= SWEEP && !ch.done) endChorus();
     } else if (!ch.done) endChorus();
     if (!ch.dusk && d >= DUSK + 0.02) {
@@ -768,6 +782,8 @@ export function createSim(opts = {}) {
       for (const p of sim.pairs.slice()) if (p.def.power === 'night') sing(p, 'night');
     }
   }
+  // a nightjar calls in the dark ahead of the light, while the songbirds there are still silent
+  const heardAt = (p) => cx(p.tile) + (p.def.twilight ? WORLD_W * 0.1 : 0);
   const dawnX = () => { const d = tod(); return d >= SWEEP ? -1e9 : WORLD_W + 30 - (WORLD_W + 60) * (d / SWEEP); };
   sim.dawnX = dawnX;
   function endChorus() {

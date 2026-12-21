@@ -157,5 +157,33 @@ for (const seed of [1, 2, 3]) {
   }
   ok('two pairs of a kind can sing different recordings on the same dawn', new Set([1, 2, 3, 4, 5].map((id) => takeFor(e(id, 10)).f)).size >= 2);
 }
+// ---- how they nest, from the life-history tables (data/lifehistory.py)
+{
+  const { incDays, nestDays, SP: S } = await import('../js/data.js');
+  ok('every painted bird has its incubation, fledging and care figures', SPECIES.every((d) => d.life && d.life.inc > 0 && d.life.fl > 0 && /^[fmp]$/.test(d.life.sits) && /^[fmp]$/.test(d.life.feeds)));
+  ok('an eagle sits longer and keeps its young longer than a wren', incDays(S.baea) > incDays(S.cawr) && nestDays(S.baea) > nestDays(S.cawr), `${incDays(S.baea).toFixed(2)} / ${nestDays(S.baea).toFixed(2)} days against ${incDays(S.cawr).toFixed(2)} / ${nestDays(S.cawr).toFixed(2)}`);
+  ok('a hummingbird and a wood duck are raised by the female alone', S.rthu.life.feeds === 'f' && S.wodu.life.feeds === 'f' && S.rthu.life.sits === 'f');
+  // on a real place: where one parent raises the young the other is gone (a drake leaves the duck), and a brood that left
+  // the nest walks with its parent, close to home
+  const A = await import('../js/atlas.js'), { dist, cx } = await import('../js/hex.js'), { setRoster, CLASSIC } = await import('../js/data.js');
+  const place = await A.placeAt(36.85, -76.29, 'Norfolk');
+  const sim = createSim({ seed: 11, ...A.enter(place) });
+  let away = 0, sitting = 0, walkFar = 0, walks = 0, jarEarly = 0, jarSongs = 0;
+  for (let i = 0; i < 4000 && !sim.over; i++) {
+    for (const o of [...sim.offers]) { const t = sim.bestSite(o.def); if (t >= 0) sim.call(o.id, t); }
+    sim.song = Math.max(sim.song, 60); sim.step(0.5);
+    // a nightjar's dawn call comes while the light is still east of it
+    for (const e of sim.events) if (e.type === 'sing' && e.when === 'dawn' && e.pair.def.twilight) { jarSongs++; if (sim.dawnX() > cx(e.tile)) jarEarly++; }
+    sim.events.length = 0;
+    for (const p of sim.pairs) {
+      if (p.def.life && p.def.life.feeds !== 'p' && (p.st === 'incubate' || p.st === 'nestling')) { sitting++; if (p.ad[0].ph === 5) away++; }
+      if (p.def.precocial && p.st === 'nestling') for (const a of p.ad) if (a.walk && (a.ph === 1 || a.ph === 3)) { walks++; if (dist(a.to, p.tile) > 1) walkFar++; }
+    }
+  }
+  setRoster(CLASSIC);
+  ok('where one parent raises the young, the other is away for most of the time the nest is busy', sitting > 0 && away / sitting > 0.6, `${away}/${sitting} steps`);
+  ok('a precocial brood walks with its parent and stays within a hex of home', walks > 0 && walkFar === 0, `${walks} walking steps, ${walkFar} beyond a hex`);
+  ok('a nightjar calls at dawn before the light reaches it', jarSongs > 0 && jarEarly === jarSongs, `${jarEarly} of ${jarSongs} calls`);
+}
 console.log(failed ? `${failed} failed` : 'all passed');
 process.exit(failed ? 1 : 0);
