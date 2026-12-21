@@ -12,142 +12,263 @@
   <meta property="og:image" content="https://jason-edelman.org/costcocialism/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Costcocialism. If you like Costco, you'll love socialism. $1.50, stamped Plan fulfilled.">
+  <meta property="og:image:alt" content="Costcocialism. If you like Costco, you'll love socialism. A yellow price tag, hot dog and soda $1.50, hangs in front of a black circle pierced by a red wedge, stamped Plan fulfilled.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="color-scheme" content="light">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@700;900&family=Archivo:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@700;900&family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
   <style>
+    /* Big box lends the forms: tags, placards, pallets, receipts.
+       Agitprop lends the motion: one wedge, one circle, one red word a screen. */
     :root {
-      --ground: #E7E6E1;
-      --ink: #151515;
-      --muted: #4B4D52;
+      --concrete: #E6E2D8;
+      --paper: #F4F1E8;
+      --ink: #141414;
+      --muted: #4A463E;
       --red: #B8241A;
-      --card: #FFFFFF;
-      --rule: #151515;
+      --yellow: #F2C230;
+      --wood: #C9A46A;
+      --wood-seam: #8E6B3A;
       --stencil: 'Big Shoulders Stencil Display', 'Arial Narrow', sans-serif;
       --sans: Archivo, system-ui, sans-serif;
       --mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
+      --space-2xl: 3rem;
+      --space-3xl: 4rem;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
     * { box-sizing: border-box; }
-    html { background: var(--ground); color: var(--ink); }
-    body { margin: 0; font-family: var(--sans); font-size: 1.125rem; line-height: 1.5; }
+    html { background: var(--concrete); color: var(--ink); }
+    body { margin: 0; font-family: var(--sans); font-size: 1.125rem; line-height: 1.55; }
     a { color: var(--ink); text-underline-offset: 0.15em; }
     a:hover { color: var(--red); }
     :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
-
-    .strip {
-      background: var(--ink); color: var(--ground);
-      font-family: var(--mono); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-      display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 0.6rem 1.25rem;
-    }
-    .strip a { color: var(--ground); }
-    main { max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
-    section { padding: 3.5rem 0 0; }
-    .label {
-      font-family: var(--mono); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--red); margin: 0 0 0.75rem;
-    }
-    h1, h2 { font-family: var(--stencil); font-weight: 900; text-transform: uppercase; line-height: 0.92; margin: 0; letter-spacing: 0.01em; }
-    h1 { font-size: clamp(2.6rem, 0.4rem + 11vw, 8.5rem); padding-top: 2.5rem; overflow-wrap: anywhere; }
-    h2 { font-size: clamp(2.2rem, 1.2rem + 4vw, 3.6rem); margin-bottom: 1rem; text-wrap: balance; }
-    .tagline { font-size: clamp(1.5rem, 1rem + 2.2vw, 2.4rem); font-weight: 700; line-height: 1.15; margin: 1rem 0 0; max-width: 22ch; }
-    p { margin: 0 0 1rem; max-width: 40rem; }
-    .muted { color: var(--muted); }
+    .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    p { margin: 0 0 var(--space-md); max-width: 38rem; }
     cite { font-style: normal; }
 
-    /* The exhibits */
-    .exhibit { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem 2rem; align-items: center; }
-    .figure { font-family: var(--stencil); font-weight: 900; font-size: clamp(5rem, 3rem + 10vw, 9rem); line-height: 0.85; }
-    .what { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.4rem; }
-    .when { margin-bottom: 0.8rem; }
-    .after { margin-top: 1.75rem; }
-    .punch { font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem); font-weight: 700; line-height: 1.25; max-width: 30ch; text-wrap: balance; }
+    .strip {
+      background: var(--ink); color: var(--concrete);
+      font: 600 0.8rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+      display: flex; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; padding: 0.75rem 1.25rem;
+    }
+    .strip a { color: var(--concrete); }
+
+    /* The first screen: a wedge, a circle, a tag on two strings, a stamp. */
+    .hero-wrap { position: relative; overflow: hidden; }
+    .wedge { position: absolute; inset: 0; background: var(--red); clip-path: polygon(0% 100%, 100% 0%, 100% 36%); }
+    .hero {
+      position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: var(--space-xl);
+      max-width: 76rem; margin: 0 auto; padding: var(--space-xl) 1.25rem var(--space-3xl); min-height: 38rem;
+    }
+    h1 {
+      font: 900 clamp(5rem, 1.5rem + 12vw, 14rem)/0.84 var(--stencil); text-transform: uppercase; letter-spacing: 0.005em;
+      margin: 0; padding-top: var(--space-md);
+    }
+    .tagline {
+      display: block; width: fit-content; max-width: 15em; margin: var(--space-xl) 0 0;
+      background: var(--ink); color: var(--concrete); padding: 0.2em 0.4em 0.25em;
+      font-weight: 800; font-stretch: 78%; font-size: clamp(1.6rem, 1rem + 2.4vw, 2.9rem); line-height: 1.08;
+    }
+    .hero-art { position: relative; min-height: 34rem; }
+    .circle { position: absolute; right: 0; top: 3.5rem; width: 24rem; aspect-ratio: 1; border-radius: 50%; background: var(--ink); }
+
+    /* The tag: every price on the page wears one. */
+    .tag { background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0.625em 0.625em 0 var(--ink); width: 18.75em; }
+    .tag-head { background: var(--ink); color: var(--yellow); font: 600 1.05em/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 0.5em 0.85em; }
+    .tag-price { display: flex; align-items: flex-start; padding: 0.55em 0.85em 0; font-family: var(--stencil); font-weight: 900; line-height: 0.95; }
+    .tag-price .whole { font-size: 10.5em; }
+    .tag-price .cents, .tag-price .cur { font-size: 4.75em; padding-top: 0.18em; }
+    .tag-price .cur { font-size: 3.6em; padding-top: 0.3em; margin-right: 0.04em; }
+    .tag-foot { font: 600 0.875em/1.3 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; padding: 0.3em 0.95em 0.75em; border-top: 2px solid var(--ink); margin-top: 0.4em; }
+    .tag-hero { position: absolute; right: 3.25rem; top: 6rem; transform: rotate(4deg); transform-origin: 50% -9rem; }
+    .tag-hero::before, .tag-hero::after { content: ""; position: absolute; bottom: 100%; width: 3px; height: 12rem; background: var(--ink); }
+    .tag-hero::before { left: 22%; }
+    .tag-hero::after { right: 22%; }
+
+    /* Stamps: every verdict wears one. */
     .stamp {
-      display: inline-block; border: 4px solid var(--red); color: var(--red); padding: 0.2rem 0.7rem;
-      font-family: var(--stencil); font-weight: 900; font-size: 1.6rem; letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(-4deg);
+      display: inline-block; border: 5px double var(--red); color: var(--red); background: var(--concrete);
+      font: 900 1.6rem/1.1 var(--stencil); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+      padding: 0.2rem 0.75rem; transform: rotate(-6deg);
     }
-    blockquote { margin: 1.5rem 0 0; padding: 0 0 0 1.25rem; border-left: 4px solid var(--ink); max-width: 40rem; }
-    blockquote p { font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem); font-weight: 700; line-height: 1.3; margin-bottom: 0.5rem; }
+    .stamp-hero { position: absolute; right: 0.25rem; top: 27rem; border-width: 6px; font-size: clamp(2rem, 1.2rem + 2vw, 3.1rem); padding: 0.35rem 1.1rem; transform: rotate(-7deg); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .tag-hero { animation: swing 1.6s var(--ease-out) both; }
+      .stamp-hero { animation: thunk 0.45s var(--ease-out) 1.05s both; }
+      @keyframes swing { from { transform: rotate(-10deg); } to { transform: rotate(4deg); } }
+      @keyframes thunk { from { opacity: 0; transform: rotate(-7deg) scale(1.9); } to { opacity: 1; transform: rotate(-7deg) scale(1); } }
+    }
+
+    @media (max-width: 52rem) {
+      .hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); min-height: 0; padding-bottom: var(--space-2xl); }
+      .hero-art { min-height: 24rem; }
+      .hero-art::before { content: ""; position: absolute; top: 0; left: -1.25rem; right: -1.25rem; height: 3px; background: var(--ink); }
+      .circle { width: 17rem; top: 2.5rem; right: 0; }
+      .tag-hero { font-size: 0.8rem; right: 2rem; top: 3.5rem; transform-origin: 50% -3.5rem; }
+      .tag-hero::before, .tag-hero::after { height: 3.5rem; }
+      .stamp-hero { top: 19.5rem; right: 0; }
+    }
+
+    main { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem var(--space-3xl); }
+    .cards, .ledger, .line, ol.same { max-width: 62rem; }
+    section { padding-top: clamp(3rem, 2rem + 3vw, 5rem); }
+
+    /* Aisle placards: the section labels, hung from the ceiling. */
+    .placard {
+      position: relative; display: inline-flex; flex-direction: column; min-width: 11rem;
+      margin: 2.25rem 0 var(--space-lg); padding: 0.6rem 1.25rem 0.75rem; background: var(--ink); color: var(--concrete);
+    }
+    .placard::before, .placard::after { content: ""; position: absolute; bottom: 100%; width: 2px; height: 2.25rem; background: var(--ink); }
+    .placard::before { left: 1.25rem; }
+    .placard::after { right: 1.25rem; }
+    .placard .aisle { margin-bottom: 0.2rem; font: 600 0.75rem/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
+    .placard .name { font: 900 clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem)/1 var(--stencil); text-transform: uppercase; letter-spacing: 0.02em; }
+
+    h2 {
+      font: 900 clamp(2.2rem, 1.2rem + 4vw, 4rem)/0.92 var(--stencil); text-transform: uppercase; letter-spacing: 0.01em;
+      margin: 0 0 var(--space-lg); max-width: 22ch; text-wrap: balance;
+    }
+    .lede { font-weight: 800; font-stretch: 78%; font-size: clamp(1.9rem, 1rem + 3vw, 3.4rem); line-height: 1.02; max-width: 16ch; }
+    .after { margin-top: var(--space-xl); }
+    .punch { font-weight: 800; font-stretch: 80%; font-size: clamp(1.5rem, 1rem + 1.6vw, 2.3rem); line-height: 1.08; max-width: 24ch; text-wrap: balance; margin-top: var(--space-xl); }
+
+    /* The exhibits */
+    .exhibit { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-lg) var(--space-xl); align-items: center; }
+    .what { font-size: 1.35rem; font-weight: 700; line-height: 1.3; margin-bottom: var(--space-xs); }
+    .when { color: var(--muted); }
+    .pallet {
+      width: 20rem; height: 9.5rem; display: grid; place-items: center;
+      background: repeating-linear-gradient(180deg, var(--wood) 0 2.875rem, var(--wood-seam) 2.875rem 3.125rem);
+    }
+    .pallet span { font: 900 clamp(3.6rem, 2.6rem + 3vw, 5.25rem)/1 var(--stencil); letter-spacing: 0.04em; opacity: 0.88; }
+    .tag-shelf { font-size: 0.8rem; width: max-content; transform: rotate(-2deg); margin: 0 var(--space-md) var(--space-md) 0; }
+    @media (max-width: 40rem) {
+      .exhibit { grid-template-columns: minmax(0, 1fr); }
+      .pallet { width: 100%; }
+    }
+
+    blockquote { position: relative; margin: var(--space-xl) 0 0; padding: 3rem 0 0; max-width: 40rem; }
+    blockquote::before { content: "\201C"; position: absolute; top: -0.35rem; left: -0.1rem; font: 900 6.5rem/1 var(--stencil); color: var(--red); }
+    blockquote p { font-weight: 700; font-size: clamp(1.25rem, 1rem + 1vw, 1.65rem); line-height: 1.3; margin-bottom: var(--space-sm); }
     blockquote footer { font-size: 0.95rem; color: var(--muted); }
-    @media (max-width: 34rem) { .exhibit { grid-template-columns: 1fr; } }
+    blockquote .stamp { margin-top: var(--space-md); }
 
-    /* The quiz */
-    .cards { display: grid; gap: 1rem; margin-top: 1.5rem; }
-    .card { background: var(--card); border: 2px solid var(--rule); padding: 1.25rem 1.25rem 1rem; }
-    .card q { display: block; font-size: 1.25rem; font-weight: 600; line-height: 1.35; quotes: "\201C" "\201D"; }
-    .choices { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+    /* The quiz: receipts */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-md); margin-top: var(--space-lg); counter-reset: item; }
+    .card { counter-increment: item; display: flex; flex-direction: column; background: var(--paper); border: 2px solid var(--ink); padding: var(--space-md) 1.25rem 1.1rem; }
+    .card::before {
+      content: "Item " counter(item, decimal-leading-zero); font: 600 0.75rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); padding-bottom: 0.6rem; margin-bottom: 0.8rem; border-bottom: 2px dashed var(--ink);
+    }
+    .card q { display: block; flex: 1; font-size: 1.2rem; font-weight: 600; line-height: 1.35; quotes: "\201C" "\201D"; }
+    .choices { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: var(--space-md); }
     .choices button {
-      font: 600 0.95rem/1 var(--mono); letter-spacing: 0.02em; min-height: 44px; padding: 0.7rem 1rem;
-      background: var(--ground); color: var(--ink); border: 2px solid var(--ink); cursor: pointer;
+      font: 600 0.9rem/1 var(--mono); letter-spacing: 0.02em; min-height: 44px; padding: 0.7rem 1rem;
+      background: var(--concrete); color: var(--ink); border: 2px solid var(--ink); cursor: pointer;
     }
-    .choices button:hover { background: var(--ink); color: var(--ground); }
-    .choices button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
-    .verdict { font-size: 0.95rem; margin: 0.8rem 0 0; min-height: 1.4em; }
-    .verdict strong { color: var(--red); font-family: var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
-    .score { font-family: var(--mono); font-weight: 600; margin-top: 1rem; }
+    .choices button:hover:not(:disabled), .choices button[aria-pressed="true"] { background: var(--ink); color: var(--concrete); }
+    .choices button:disabled { cursor: default; opacity: 0.55; }
+    .choices button[aria-pressed="true"] { opacity: 1; }
+    .verdict { font-size: 0.95rem; margin: 0.9rem 0 0; min-height: 1.4em; }
+    .verdict strong {
+      display: inline-block; margin-right: 0.4rem; padding: 0 0.4rem; border: 3px double var(--red); color: var(--red);
+      font: 900 1.15rem/1.2 var(--stencil); letter-spacing: 0.05em; text-transform: uppercase; transform: rotate(-4deg);
+    }
+    .score { font-family: var(--mono); font-weight: 600; margin-top: var(--space-md); }
 
-    /* Same list */
-    .flip { display: inline-flex; border: 2px solid var(--ink); margin: 0.5rem 0 1.5rem; }
+    /* One list, two feelings */
+    .flip { display: inline-flex; border: 3px solid var(--ink); margin: var(--space-sm) 0 var(--space-lg); }
     .flip button {
-      font: 700 1rem/1 var(--sans); min-height: 44px; padding: 0.75rem 1.1rem; border: 0; cursor: pointer;
-      background: var(--ground); color: var(--ink);
+      font: 700 1rem/1 var(--sans); font-stretch: 85%; letter-spacing: 0.02em; text-transform: uppercase; min-height: 44px; padding: 0.75rem 1.1rem;
+      border: 0; cursor: pointer; background: var(--concrete); color: var(--ink);
     }
-    .flip button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
-    .listhead { font-family: var(--stencil); font-weight: 900; text-transform: uppercase; font-size: clamp(1.8rem, 1rem + 3vw, 2.6rem); line-height: 1; margin: 0 0 1rem; }
+    .flip button[aria-pressed="true"] { background: var(--ink); color: var(--concrete); }
+    .flip button[data-feel="despise"][aria-pressed="true"] { background: var(--red); }
+    .listhead { font: 900 clamp(1.9rem, 1rem + 3vw, 2.8rem)/1 var(--stencil); text-transform: uppercase; margin: 0 0 var(--space-md); }
     .listhead .despise { color: var(--red); }
-    ol.same { list-style: none; counter-reset: n; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
-    ol.same li { counter-increment: n; display: grid; grid-template-columns: 2.5rem 1fr; gap: 0 0.75rem; padding: 1rem 0; border-bottom: 1px solid #9A9CA0; }
-    ol.same li::before { content: counter(n, decimal-leading-zero); font-family: var(--mono); font-weight: 600; color: var(--red); padding-top: 0.15rem; }
+    ol.same { list-style: none; counter-reset: n; padding: 0; margin: 0; border-top: 3px solid var(--ink); }
+    ol.same li { counter-increment: n; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 0.75rem; padding: var(--space-md) 0; border-bottom: 1px solid var(--ink); }
+    ol.same li::before { content: counter(n, decimal-leading-zero); font: 600 1rem/1.5 var(--mono); color: var(--red); padding-top: 0.1rem; }
     ol.same strong { display: block; font-size: 1.2rem; }
     ol.same span { color: var(--muted); font-size: 0.98rem; }
-    .note { font-family: var(--mono); font-size: 0.9rem; margin-top: 1rem; }
+    .note { font-family: var(--mono); font-size: 0.9rem; margin-top: var(--space-md); }
 
-    /* Warning and the line */
-    .warning blockquote p { font-weight: 600; }
-    .line { border-top: 6px solid var(--ink); border-bottom: 6px solid var(--ink); padding: 2rem 0; margin-top: 1rem; }
-    .line p.big { font-family: var(--sans); font-weight: 700; font-size: clamp(1.7rem, 1rem + 3vw, 2.9rem); line-height: 1.12; max-width: 24ch; margin-bottom: 1.25rem; }
-    .line p.big em { font-style: normal; background: var(--ink); color: var(--ground); padding: 0 0.2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-    .line p.second { font-size: clamp(1.2rem, 1rem + 1vw, 1.5rem); font-weight: 600; max-width: 34ch; margin: 0; }
+    /* The ledger: five articles of faith */
+    .ledger { list-style: none; counter-reset: art; padding: 0; margin: var(--space-lg) 0 0; border-top: 3px solid var(--ink); }
+    .ledger li {
+      counter-increment: art; display: grid; grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-md) var(--space-xl); padding: var(--space-lg) 0; border-bottom: 1px solid var(--ink);
+    }
+    .ledger li::before { content: counter(art, upper-roman); font: 900 2.1rem/1 var(--stencil); color: var(--red); }
+    .ledger .tenet { font-weight: 700; font-size: 1.2rem; line-height: 1.3; margin: 0 0 var(--space-sm); }
+    .ledger .who { font: 600 0.8rem/1.35 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0; }
+    .ledger .at { display: block; font: 600 0.72rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--space-sm); }
+    .ledger .practice p { font-size: 1.1rem; margin: 0 0 var(--space-md); }
+    .ledger .stamp { font-size: 1.3rem; }
+    @media (max-width: 44rem) {
+      .ledger li { grid-template-columns: 2rem minmax(0, 1fr); column-gap: var(--space-md); }
+      .ledger .practice { padding-top: var(--space-sm); }
+      .ledger .practice { grid-column: 2; }
+    }
 
-    footer.sources { max-width: 52rem; margin: 0 auto; padding: 0 1.25rem 3rem; font-size: 0.9rem; color: var(--muted); }
-    footer.sources ul { padding-left: 1.1rem; margin: 0.5rem 0 1rem; }
-    footer.sources li { margin-bottom: 0.35rem; }
+    /* The checkout */
+    .line { background: var(--ink); color: var(--concrete); padding: clamp(2rem, 1rem + 4vw, 4rem) clamp(1.25rem, 0.5rem + 3vw, 3.5rem); }
+    .line p.big { font-weight: 800; font-stretch: 80%; font-size: clamp(1.9rem, 1rem + 3.4vw, 3.6rem); line-height: 1.1; max-width: 20ch; margin-bottom: var(--space-lg); }
+    .line p.big em { font-style: normal; background: var(--red); color: var(--concrete); padding: 0 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .line p.second { font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); font-weight: 600; line-height: 1.4; max-width: 34ch; margin: 0; }
+
+    footer.sources { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem var(--space-2xl); font-size: 0.9rem; color: var(--muted); }
+    footer.sources .label { font: 600 0.8rem/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border-top: 2px dashed var(--ink); padding-top: var(--space-md); }
+    footer.sources ul { padding-left: 1.1rem; margin: var(--space-sm) 0 var(--space-md); }
+    footer.sources li { margin-bottom: 0.4rem; max-width: 52rem; }
   </style>
 </head>
 <body>
 
 <div class="strip"><span>Members' bulletin · No. 1</span><a href="/">jason-edelman.org</a></div>
 
+<div class="hero-wrap">
+  <div class="wedge" aria-hidden="true"></div>
+  <header class="hero">
+    <div>
+      <h1><span class="vh">Costcocialism</span><span aria-hidden="true">Costco-<br>cialism</span></h1>
+      <p class="tagline">If you like Costco, you'll love socialism.</p>
+    </div>
+    <div class="hero-art">
+      <div class="circle" aria-hidden="true"></div>
+      <div class="tag tag-hero">
+        <div class="tag-head">Hot dog + soda</div>
+        <div class="tag-price"><span class="vh">$1.50</span><span class="cur" aria-hidden="true">$</span><span class="whole" aria-hidden="true">1</span><span class="cents" aria-hidden="true">50</span></div>
+        <div class="tag-foot">Price held since the 1980s</div>
+      </div>
+      <span class="stamp stamp-hero">Plan fulfilled</span>
+    </div>
+  </header>
+</div>
+
 <main>
 
-<header>
-  <h1>Costcocialism</h1>
-  <p class="tagline">If you like Costco, you'll love socialism.</p>
-</header>
-
 <section aria-labelledby="plan">
-  <p class="label" id="plan">Exhibit A</p>
-  <div class="exhibit">
-    <div class="figure">$1.50</div>
-    <div>
-      <p class="what">A hot dog and a soda.</p>
-      <p class="when">The same price since the 1980s.</p>
-      <span class="stamp">Plan fulfilled</span>
-    </div>
-  </div>
-  <p class="after">No market held that price. A man did.</p>
+  <div class="placard" id="plan"><span class="aisle">Aisle 01</span><span class="name">Exhibit A</span></div>
+  <p class="lede">No market held that price. A man did.</p>
   <blockquote>
-    <p>“If you raise the effing hot dog, I will kill you. Figure it out.”</p>
+    <p>If you raise the effing hot dog, I will kill you. Figure it out.</p>
     <footer>Jim Sinegal, Costco's co-founder, to his successor Craig Jelinek, as Jelinek tells it (<cite>CNN</cite>, 2024)</footer>
+    <span class="stamp">By order</span>
   </blockquote>
 </section>
 
 <section aria-labelledby="petition">
-  <p class="label" id="petition">Exhibit B</p>
+  <div class="placard" id="petition"><span class="aisle">Aisle 02</span><span class="name">Exhibit B</span></div>
   <div class="exhibit">
-    <div class="figure">9,000+</div>
+    <div class="pallet"><span>9,000+</span></div>
     <div>
       <p class="what">Signatures to bring back the Polish dog.</p>
       <p class="when">Costco took it off the U.S. food court menu in 2018.</p>
@@ -156,7 +277,7 @@
   </div>
   <p class="after">Members don't vote on the menu. So they petitioned.</p>
   <blockquote>
-    <p>“Its sales were always dwarfed by the hot dog itself.” … “I don't think there's any plans to change what we're doing currently in terms of bringing it back.”</p>
+    <p>Its sales were always dwarfed by the hot dog itself. … I don't think there's any plans to change what we're doing currently in terms of bringing it back.</p>
     <footer>Richard Galanti, Costco's chief financial officer, to <cite>The Seattle Times</cite>, July 2018</footer>
   </blockquote>
   <p class="after">It hasn't come back.</p>
@@ -165,9 +286,13 @@
 </section>
 
 <section aria-labelledby="wage">
-  <p class="label" id="wage">Exhibit C</p>
+  <div class="placard" id="wage"><span class="aisle">Aisle 03</span><span class="name">Exhibit C</span></div>
   <div class="exhibit">
-    <div class="figure">$33</div>
+    <div class="tag tag-shelf">
+      <div class="tag-head">Hourly · U.S. average</div>
+      <div class="tag-price"><span class="vh">$33.00</span><span class="cur" aria-hidden="true">$</span><span class="whole" aria-hidden="true">33</span><span class="cents" aria-hidden="true">00</span></div>
+      <div class="tag-foot">End of fiscal 2026</div>
+    </div>
     <div>
       <p class="what">An hour, on average, for Costco's hourly workers in the U.S.</p>
       <p class="when">The top of the pay scale went up a dollar in March 2026.</p>
@@ -177,7 +302,7 @@
   <p class="after">Costco pays above the industry average on purpose. Its stated philosophy is “not to seek to minimize their wages and benefits.”</p>
   <p>Lange's workers would be free to choose: “laborers offer their services to the industry or occupation paying the highest wages.” His editor was frank about the work itself.</p>
   <blockquote>
-    <p>“It is perfectly true that the administration of an industry … must be organized to a considerable extent on the autocratic principle.”</p>
+    <p>It is perfectly true that the administration of an industry … must be organized to a considerable extent on the autocratic principle.</p>
     <footer>Benjamin E. Lippincott, in his introduction to Lange's essay (1938), p. 33</footer>
   </blockquote>
   <p class="after">He hoped to temper it with “effective consultation between workers and management.” At Costco, around 5% of 355,000 employees are represented by unions. In January 2025 Costco's Teamsters, 18,000 workers in six states, voted overwhelmingly to strike if no contract came by the deadline. A tentative deal was announced the next day.</p>
@@ -185,7 +310,7 @@
 </section>
 
 <section aria-labelledby="who">
-  <p class="label">Quiz</p>
+  <div class="placard"><span class="aisle">Aisle 04</span><span class="name">Quiz</span></div>
   <h2 id="who">Planning board or warehouse club?</h2>
   <p>The economist Ludwig von Mises claimed that socialism could not work out prices. Oskar Lange answered him. A Central Planning Board would fix prices by trial and error, managers would follow its rules instead of chasing profit, and shoppers would keep “freedom of choice in consumption.” Lange thanked Mises with a proposal: a statue of him in “the great hall of the Ministry of Socialization or of the Central Planning Board.”</p>
   <p>In 2026 Costco filed its annual report. Who said what?</p>
@@ -226,7 +351,7 @@
 </section>
 
 <section aria-labelledby="same">
-  <p class="label">One list</p>
+  <div class="placard"><span class="aisle">Aisle 05</span><span class="name">One list</span></div>
   <h2 id="same">Two feelings</h2>
   <div class="flip" role="group" aria-label="How do you feel about Costco?">
     <button type="button" data-feel="love" aria-pressed="true">I love Costco</button>
@@ -243,7 +368,7 @@
 </section>
 
 <section aria-labelledby="objection">
-  <p class="label">The objection</p>
+  <div class="placard"><span class="aisle">Aisle 06</span><span class="name">The objection</span></div>
   <h2 id="objection">“I can always shop somewhere else.”</h2>
   <p>Lange promised that much: shoppers keep “freedom of choice in consumption.” The big decision, how much to save and invest, would be made by “the Central Planning Board, and not the consumers.”</p>
   <p>At Costco a board makes it too. In 2024 it paid shareholders a special dividend of $15 a share, $6.7 billion in all.</p>
@@ -252,24 +377,90 @@
 </section>
 
 <section aria-labelledby="verdict">
-  <p class="label">The market's verdict</p>
+  <div class="placard"><span class="aisle">Aisle 07</span><span class="name">The market's verdict</span></div>
   <h2 id="verdict">“At Costco, it's better to be an employee or a customer than a shareholder.”</h2>
-  <p>A Deutsche Bank analyst said that in 2004. Costco had just beaten Wall Street's expectations, with quarterly profit up 25%, and its stock fell 4%. One worry was the wages. The doctrine behind the worry is Milton Friedman's: business has “one and only one social responsibility … to increase its profits.”</p>
-  <p>Costco kept paying above the industry average. It still doesn't focus “in the short-term on maximizing prices charged.” In fiscal 2026 it earned $9.2 billion.</p>
-  <p class="punch">Either Costco is a market failure, or neoliberalism is. It can't be both.</p>
+  <p>A Deutsche Bank analyst said that in 2004. Costco had just beaten Wall Street's expectations, with quarterly profit up 25%, and its stock fell 4%. One worry was the wages. The Street, <cite>BusinessWeek</cite> reported, “believes that shareholders are best served if employers do all they can to hold down costs, including the cost of labor.”</p>
+  <p class="punch">Costco kept paying above the industry average.</p>
 </section>
 
-<section class="warning" aria-labelledby="warn">
-  <p class="label">The economist's warning</p>
+<section aria-labelledby="faith">
+  <div class="placard"><span class="aisle">Aisle 08</span><span class="name">Articles of faith</span></div>
+  <h2 id="faith">Costco breaks all five</h2>
+  <ol class="ledger">
+    <li>
+      <div>
+        <p class="tenet">“The real bosses, in the capitalist system of market economy, are the consumers.”</p>
+        <p class="who">Ludwig von Mises, 1944</p>
+      </div>
+      <div class="practice">
+        <span class="at">At Costco</span>
+        <p>84.1 million paying members elect no one. Shareholders elect the board, one vote per share.</p>
+        <span class="stamp">Heresy</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <p class="tenet">The price system is “a mechanism for communicating information.” It works “less perfectly as prices grow more rigid.”</p>
+        <p class="who">F. A. Hayek, 1945</p>
+      </div>
+      <div class="practice">
+        <span class="at">At Costco</span>
+        <p>The hot dog has cost $1.50 since the 1980s. It tells you nothing about the price of beef.</p>
+        <span class="stamp">Heresy</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <p class="tenet"><cite>Free to Choose.</cite></p>
+        <p class="who">Milton and Rose Friedman, 1980</p>
+      </div>
+      <div class="practice">
+        <span class="at">At Costco</span>
+        <p>Members pay $65 a year to shop a warehouse that stocks “significantly less than other broadline retailers.”</p>
+        <span class="stamp">Heresy</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <p class="tenet">Business has “one and only one social responsibility … to increase its profits.”</p>
+        <p class="who">Milton Friedman, 1970</p>
+      </div>
+      <div class="practice">
+        <span class="at">At Costco</span>
+        <p>“We do not focus in the short-term on maximizing prices charged.”</p>
+        <span class="stamp">Heresy</span>
+      </div>
+    </li>
+    <li>
+      <div>
+        <p class="tenet">Bureaucracy is “management bound to comply with detailed rules and regulations fixed by the authority of a superior body.” He meant it as the opposite of business.</p>
+        <p class="who">Ludwig von Mises, 1944</p>
+      </div>
+      <div class="practice">
+        <span class="at">At Costco</span>
+        <p>One rule, handed down from the founder: don't raise the hot dog.</p>
+        <span class="stamp">Heresy</span>
+      </div>
+    </li>
+  </ol>
+  <p class="after">In fiscal 2026 Costco earned $9.2 billion.</p>
+  <p class="punch">Either Costco is a market failure, or neoliberalism is. It can't be both.</p>
+  <p class="after">The faithful have one way out, and Costco hands it to them: its pay serves “longer-term objectives.” So it was maximizing profit all along, only patiently. Then the market is right whenever it eventually agrees, and nothing can ever prove it wrong.</p>
+  <p class="punch">That isn't a theory. It's a faith.</p>
+</section>
+
+<section aria-labelledby="warn">
+  <div class="placard"><span class="aisle">Aisle 09</span><span class="name">The economist's warning</span></div>
   <h2 id="warn">Same danger, or greater</h2>
   <p>Lange designed the planning board. He also named its danger.</p>
   <blockquote>
-    <p>“It seems to us, indeed, that the real danger of socialism is that of a bureaucratization of economic life … Unfortunately, we do not see how the same, or even greater, danger can be averted under monopolistic capitalism.”</p>
+    <p>It seems to us, indeed, that the real danger of socialism is that of a bureaucratization of economic life … Unfortunately, we do not see how the same, or even greater, danger can be averted under monopolistic capitalism.</p>
     <footer>Oskar Lange, <cite>On the Economic Theory of Socialism</cite> (1938), pp. 109–110</footer>
   </blockquote>
 </section>
 
-<section aria-label="The point">
+<section aria-labelledby="point">
+  <div class="placard" id="point"><span class="aisle">Exit</span><span class="name">Checkout</span></div>
   <div class="line">
     <p class="big">The thing you like most about capitalism is that it's <em>socialism without decision making.</em></p>
     <p class="second">And if you despise Costco like I do, it's for the same reasons you'd despise market socialism.</p>
@@ -279,14 +470,18 @@
 </main>
 
 <footer class="sources">
-  <p class="label" style="color: var(--muted)">Sources</p>
+  <p class="label">Sources</p>
   <ul>
-    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” “first to lower prices and the last to raise them,” SKUs, “fast-selling models, sizes, and colors,” pack sizes, the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of about $33; “not to seek to minimize their wages and benefits”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
+    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” “first to lower prices and the last to raise them,” SKUs and “significantly less than other broadline retailers,” “fast-selling models, sizes, and colors,” pack sizes, the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of about $33 at the end of 2026; “not to seek to minimize their wages and benefits”; “longer-term objectives”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
     <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises; the statue), 72 (“freedom of choice in consumption”), 75, 79 (“laborers offer their services …”), 82, 83, 85 (“the Central Planning Board, and not the consumers”), 109–110; Lippincott's introduction, pp. 33–34 (“the autocratic principle”; “effective consultation between workers and management”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
+    <li>Ludwig von Mises, <a href="https://archive.org/details/in.ernet.dli.2015.14547"><cite>Bureaucracy</cite></a> (Yale University Press, 1944), checked in the 1945 William Hodge edition: p. 29 (“The real bosses …”), p. 57 (“Bureaucratic management is management bound …”, set against “commercial management”).</li>
+    <li>F. A. Hayek, <a href="https://www.laits.utexas.edu/~mbs31415/HayekUseOfKnowledgeInSociety.pdf">“The Use of Knowledge in Society”</a>, <cite>American Economic Review</cite> 35, no. 4 (September 1945): 519–530.</li>
+    <li>Milton and Rose Friedman, <a href="https://en.wikipedia.org/wiki/Free_to_Choose"><cite>Free to Choose: A Personal Statement</cite></a> (Harcourt Brace Jovanovich, 1980), the book of their ten-part PBS series.</li>
+    <li>Milton Friedman, <a href="https://www.nytimes.com/1970/09/13/archives/a-friedman-doctrine-the-social-responsibility-of-business-is-to.html">“A Friedman doctrine: The Social Responsibility of Business Is to Increase Its Profits”</a>, <cite>The New York Times Magazine</cite>, September 13, 1970.</li>
+    <li>Stanley Holmes and Wendy Zellner, <a href="https://labornet.igc.org/news/0404/costco.htm">“The Costco Way: Higher wages mean higher profits. But try telling Wall Street”</a>, <cite>BusinessWeek</cite>, April 12, 2004 (via LaborNet): Bill Dreher of Deutsche Bank, the 25% profit gain, the 4% fall, the Street's view of labor costs.</li>
     <li>Nathaniel Meyersohn, <a href="https://abc7.com/post/costco-stores-hot-dog-prices-inflation-impacts-soda-combo/14577397/">“Why Costco's hot dog is still $1.50 when everything has gotten so expensive”</a>, CNN, March 2024 (via ABC7): the Sinegal quote.</li>
     <li>Elisabeth Buchwald, <a href="https://abc7.com/post/costco-membership-fees-going-5-increase-7-years/15050161/">“Costco membership fees going up $5; 1st increase in 7 years”</a>, CNN, July 2024 (via ABC7): the fee rise from $60 to $65.</li>
     <li><a href="https://en.wikipedia.org/wiki/Costco_hot_dog">Costco hot dog</a>, Wikipedia: the price since its introduction.</li>
-    <li>Stanley Holmes and Wendy Zellner, <a href="https://labornet.igc.org/news/0404/costco.htm">“The Costco Way: Higher wages mean higher profits. But try telling Wall Street”</a>, <cite>BusinessWeek</cite>, April 12, 2004 (via LaborNet): Bill Dreher of Deutsche Bank, the 25% profit gain, the 4% fall. Milton Friedman, <a href="https://www.nytimes.com/1970/09/13/archives/a-friedman-doctrine-the-social-responsibility-of-business-is-to.html">“A Friedman doctrine: The Social Responsibility of Business Is to Increase Its Profits”</a>, <cite>The New York Times Magazine</cite>, September 13, 1970.</li>
     <li>Dee-Ann Durbin, <a href="https://www.adn.com/nation-world/2025/02/01/costco-teamsters-reach-tentative-contract-agreement-avoiding-a-strike/">“Costco, Teamsters reach tentative contract agreement, avoiding a strike”</a>, Associated Press, February 1, 2025 (via the <cite>Anchorage Daily News</cite>): the strike vote, 18,000 workers in six states, the tentative deal.</li>
     <li>Benjamin Romano, <a href="https://www.adn.com/business-economy/2018/07/12/costco-polish-dogs-demise-probably-wont-be-postponed-by-polemics/">“Costco Polish dog's demise probably won't be postponed by polemics”</a>, <cite>The Seattle Times</cite>, July 12, 2018 (via the <cite>Anchorage Daily News</cite>): the Galanti quote and the petitions. Max Dean, <a href="https://www.foodrepublic.com/1952953/discontinued-costco-polish-hot-dog-food-court/">“The Discontinued Costco Hot Dog Shoppers Dearly Miss”</a>, <cite>Food Republic</cite>, September 1, 2025: over nine thousand signatures on Change.org. <a href="https://www.thetakeout.com/2209832/costco-food-court-staple-polish-sausage/">“Costco Fans Still Can't Get Over The Heartbreak Of Losing This Food Court Icon”</a>, <cite>The Takeout</cite>, July 12, 2026: still gone, “nearly eight years.”</li>
   </ul>
