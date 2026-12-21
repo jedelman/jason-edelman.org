@@ -293,6 +293,7 @@ function sound(e) {
     case 'cavity': if (!e.snag) a.cue('drum', panOf(e.tile)); break;
     case 'burn': a.cue('fire', panOf(e.tile)); break;
     case 'mob': a.cue('mob', panOf(e.tile)); break;
+    case 'stoop': if (e.hit && e.what === 'adult') a.cue('raid', panOf(e.tile)); break;
     case 'offer': a.cue('wings', (e.offer.y0 - 0.5) * 1.3); break;
     case 'season': a.cue(e.final ? 'final' : 'season'); break;
     case 'over': { // everything that held, once more, as it lifts

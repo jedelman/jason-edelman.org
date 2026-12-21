@@ -342,7 +342,7 @@ export function createRenderer(canvas, sim) {
       case 'raid': case 'fail': {
         const p = nestPos(e.pair);
         rings.push({ x: p._nx, y: p._ny, t0: t, life: 1.6, c: '#ff6a5a', r: 20 });
-        floats.push({ x: p._nx, y: p._ny - 8, t0: t, life: 2.6, text: e.type === 'fail' ? 'starved' : e.by === 'cat' ? 'cat' : e.by === 'mice' ? 'mice' : e.by === 'fire' ? 'fire' : 'raided', c: '#ff9a8a' });
+        floats.push({ x: p._nx, y: p._ny - 8, t0: t, life: 2.6, text: e.type === 'fail' ? 'starved' : e.by === 'cat' ? 'cat' : e.by === 'mice' ? 'mice' : e.by === 'fire' ? 'fire' : e.by === 'hawk' ? 'taken' : e.by === 'corvid' ? 'robbed' : 'raided', c: '#ff9a8a' });
         break;
       }
       case 'offerGone':
@@ -356,6 +356,7 @@ export function createRenderer(canvas, sim) {
       }
       case 'held': rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 2.4, c: '#ffe08a', r: 44 }); floats.push({ x: cx(e.tile), y: cy(e.tile) - 12, t0: t, life: 3.2, text: 'held', c: '#ffe08a', big: true }); break;
       case 'developed': rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 2.4, c: '#ff6a5a', r: 44 }); floats.push({ x: cx(e.tile), y: cy(e.tile) - 12, t0: t, life: 3.2, text: 'lost', c: '#ff9a8a', big: true }); break;
+      case 'stoop': if (e.hit && e.what === 'adult') { rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 1.4, c: '#c9d0e0', r: 18 }); floats.push({ x: cx(e.tile), y: cy(e.tile) - 10, t0: t, life: 2.6, text: 'taken', c: '#d6dceb' }); } break;
       case 'stake': rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 2, c: '#ff9a3a', r: 40 }); break;
       case 'mob': rings.push({ x: cx(e.tile), y: cy(e.tile), t0: t, life: 1.5, c: '#ffe08a', r: 26 }); for (let k = 0; k < 3; k++) fx.push({ kind: 'mob', x: cx(e.tile), y: cy(e.tile), t0: t, life: 2.2, def: e.pair.def, seed: e.pair.id + k, a: k * 2.1 }); break;
       case 'act': if (e.cost) floats.push({ x: cx(e.tile), y: cy(e.tile) - 10, t0: t, life: 1.8, text: `−${e.cost}`, c: '#ffd9a0' }); break;

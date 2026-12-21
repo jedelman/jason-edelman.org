@@ -402,6 +402,21 @@ the game's own list; the order in which species join the chorus at one place is 
 of first-song times, Leopold and Eynon 1961, is behind a bot check this session could not pass); and territory
 size and how many pairs share a colony are still the game's own.
 
+**Who eats whom.** Jason, 12-21: "Next up let's look at predation patterns and population interactions." Birds that
+hunt birds now hunt the pairs on the map. Which birds they are, how much of their food is birds and what size of bird
+they take come from the Avian Diet Database (Hurlbert et al. 2021, CC0): a Peregrine's diet is nearly all birds, a
+Merlin's 98%, a Cooper's Hawk's 72%, a kestrel's 11%, and each takes prey between the 10th and 90th percentile of the
+sizes it was recorded taking. A hunter goes where birds of its size are most plentiful (Bourbour et al. 2024) and
+catches one in five it goes for, fewer from a flock (Roth and Lima 2003). It takes nestlings as well as adults
+(Cox et al. 2012). When it takes an adult, the rule is the one removal experiments found (Marra and Holmes 1997):
+a lost mate that was not sitting is replaced and the survivor waits for it, and when the sitting bird is taken the
+nest fails and the territory empties. A hawk that finds too few birds of its size goes hungry and leaves, so the
+hunters follow their prey. Jays, crows and magpies rob open nests near their own: nest cameras put birds at about
+three losses in ten (Barton et al. 2025; Reidy and Thompson 2012), on top of the snakes and mammals that the old nest
+risk already stood for (DeGregorio et al. 2016). Not yet matched: which predators raid nests in which region (snakes
+in the south, mammals in the north, rodents on the plains: DeGregorio et al. 2016 report the pattern, but their
+figures are behind a paywall), and the numbers of the predators the game draws in no other way, its cats included.
+
 **What is a sketch.** A bird that is not one of the painted thirty gets its colours from its family or
 genus, so the picture is a sketch and not a field mark. Its song has
 a measured or scaled pitch, but the pattern of notes is the game's own. Most generated birds have no

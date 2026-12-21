@@ -3,7 +3,7 @@
 
 import { W, H, N, NB, RING, within, dist, col, row, cx, cy, at, rng, WORLD_W } from './hex.js';
 import {
-  T, TERRAIN, isSprawl, isWood, isWet, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, NF, FOODS,
+  T, TERRAIN, isSprawl, isWood, isWet, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, NF, BIRD, FOODS,
   PROD, SEASON_MULT, PERSIST, CAP_DAYS, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS,
   SUCCESSION, NEXT_STAGE, EAT, LOAD, SPECIES, SP, NATIVES, TOOL, RANKS, incDays, nestDays,
 } from './data.js';
@@ -401,7 +401,7 @@ export function createSim(opts = {}) {
     let s = 0;
     within(i, def.range, (j, d) => {
       if (def.lawnOnly && !isSprawl(terr[j])) return;
-      for (const f in def.diet) s += def.diet[f] * Math.min(4, food[j * NF + +f]) / (1 + 0.3 * d);
+      for (const f in def.diet) s += def.diet[f] * Math.min(4, +f === BIRD ? birdsAt(def, j, null) : food[j * NF + +f]) / (1 + 0.3 * d);
     });
     return s;
   }
@@ -496,6 +496,51 @@ export function createSim(opts = {}) {
   const atEdge = (tile) => NB[tile].some((j) => isSprawl(terr[j]));
   const inAlarm = (tile) => sim.alarms.some((a) => a.until > sim.t && dist(a.tile, tile) <= 2);
 
+  // Birds that hunt birds take prey of the sizes they were recorded taking, from the 10th to the 90th percentile of the
+  // prey's mass (def.avi, data/predation.json), and take more of what is plentiful (Bourbour et al. 2024). What a pair
+  // offers a hunter is its two adults and, while they are in the nest, its young.
+  const inWindow = (def, q) => q.def.mass >= def.avi.lo * def.mass && q.def.mass <= def.avi.hi * def.mass && q.def !== def;
+  function birdsAt(def, j, self) {
+    if (!def.avi) return 0;
+    let n = 0;
+    for (const q of pairsAt[j]) if (q !== self && inWindow(def, q)) n += (q.widow ? 1 : 2) + (q.st === 'nestling' && !q.def.precocial ? q.chicks : 0);
+    return n * 0.6;
+  }
+  // One attack in five succeeds: urban Cooper's Hawks caught a bird in 35 of 179 attacks (Roth & Lima 2003), and attacks
+  // on a single bird succeeded more often than attacks on a flock. Raptors take nestlings as well as adults, and more of
+  // them while there are young in the nest (Cox et al. 2012). An adult taken from the pair: where a male was removed a new
+  // male took his place, and where a female was removed none came (Marra et al. 1997), so a lost mate that was not sitting
+  // is replaced, and when the sitting bird is taken the nest fails and the territory empties.
+  const STRIKE = 0.2;
+  const aName = (n) => (/^[AEIOU]/.test(n) ? 'An ' : 'A ') + n;
+  function hunt(p, j) {
+    const def = p.def, load = LOAD[def.size - 1];
+    const prey = pairsAt[j].filter((q) => q !== p && inWindow(def, q));
+    if (!prey.length) return 0;
+    const q = pickOne(prey);
+    const brood = q.st === 'nestling' && q.chicks > 0 && !q.def.precocial;
+    if (R() >= STRIKE * (q.flock ? 0.5 : 1)) { ev('stoop', { tile: j, pair: p, prey: q, hit: false }); return 0; }
+    sim.stats.taken = (sim.stats.taken || 0) + 1;
+    const hunter = aName(def.name);
+    if (brood && R() < 0.5) {
+      ev('stoop', { tile: j, pair: p, prey: q, hit: true, what: 'young' });
+      failNest(q, 'hawk', def);
+      return load;
+    }
+    ev('stoop', { tile: j, pair: p, prey: q, hit: true, what: 'adult' });
+    if (q.def.invader) { removePair(q, 'taken', true); return load; }
+    if (!q.widow && R() < 0.5) {
+      q.widow = sim.t + 0.6 * DAY;
+      q.ad[0].ph = 5; q.ad[0].t0 = sim.t; q.ad[0].amt = 0;
+      if (quiet('took' + q.sp)) note(`${hunter} took one of the ${q.def.name}s. The other stays, and a new mate comes to it.`, 'warn', j);
+    } else {
+      if (q.eggs || q.chicks) failNest(q, 'hawk', def, true);
+      if (quiet('took' + q.sp)) note(`${hunter} took the ${q.def.name} that was sitting. Its mate left the territory.`, 'bad', j);
+      removePair(q, 'taken');
+    }
+    return load;
+  }
+
   function dietOf(p) { return season() === 3 && p.def.winterDiet ? p.def.winterDiet : p.def.diet; }
 
   function chooseTarget(p, reach = p.def.range) {
@@ -508,7 +553,7 @@ export function createSim(opts = {}) {
         if (def.lawnOnly && !isSprawl(terr[j])) continue;
         let s = 0, top = -1, tv = 0;
         for (const f in diet) {
-          const v = food[j * NF + +f];
+          const v = +f === BIRD ? birdsAt(def, j, p) : food[j * NF + +f];
           if (v < 0.5) continue;
           const sc = diet[f] * Math.min(v, load * 2);
           s += sc; if (sc > tv) { tv = sc; top = +f; }
@@ -549,22 +594,25 @@ export function createSim(opts = {}) {
   }
   const topDiet = (p) => { let b = -1, v = 0; const d = dietOf(p); for (const f in d) if (d[f] > v) { v = d[f]; b = +f; } return b; };
 
-  function failNest(p, by) {
+  function failNest(p, by, who, silent) {
     p.eggs = 0; p.chicks = 0; p.fed = 0; p.cow = false; p.st = 'idle'; p.tS = sim.t;
-    ev('raid', { pair: p, tile: p.tile, by });
-    if (!p.def.invader) { sim.stats.raids++; if (by === 'predator' || by === 'mice') sim.stats.raided[RISK[p.slot] == null ? 'hole' : 'open']++; }
+    ev('raid', { pair: p, tile: p.tile, by, who });
+    if (!p.def.invader) { sim.stats.raids++; if (by === 'predator' || by === 'mice' || by === 'corvid') sim.stats.raided[RISK[p.slot] == null ? 'hole' : 'open']++; }
     if (!p.def.invader && by === 'predator' && !sim.toldRaid) {
       sim.toldRaid = true;
       note(`${p.def.name}: something raided the nest. Open nests are found about three times as often as nests in holes and boxes, and more often still beside lawn or town. The pair will try again.`, 'warn', p.tile);
     }
-    if (!p.def.invader && by !== 'predator' && quiet(by + p.sp)) {
-      const what = by === 'cat' ? 'A cat took the nest.' : by === 'mice' ? 'Mice ate the eggs.' : by === 'fire' ? 'The fire took the nest.' : 'Something raided the nest.';
+    if (!p.def.invader && !silent && by !== 'predator' && quiet(by + p.sp)) {
+      const name = who ? aName(who.name) : '';
+      const what = by === 'cat' ? 'A cat took the nest.' : by === 'mice' ? 'Mice ate the eggs.' : by === 'fire' ? 'The fire took the nest.'
+        : by === 'hawk' ? `${name} took the young from the nest.` : by === 'corvid' ? `${name} found the nest and ate what was in it.` : 'Something raided the nest.';
       note(`${p.def.name}: ${what}`, 'bad', p.tile);
     }
   }
 
   function canBreed(p) {
     const def = p.def;
+    if (p.widow) return false;
     if (p.broods >= def.broods || sim.finalPhase) return false;
     const yd = yearDay();
     const ok = def.breed === 'summer' ? yd >= 3 && yd < 4.9 : yd < 4.4;
@@ -578,7 +626,8 @@ export function createSim(opts = {}) {
     const night = d >= NIGHT;
     const active = def.nocturnal ? (d >= 0.64 || d < 0.12) : (d >= 0.03 && d < NIGHT);
     // one mouth fewer while one parent is away (see the two adults, below)
-    const solo = def.life && def.life.feeds !== 'p' && (p.st === 'incubate' || p.st === 'nestling');
+    const solo = p.widow || (def.life && def.life.feeds !== 'p' && (p.st === 'incubate' || p.st === 'nestling'));
+    if (p.widow && sim.t >= p.widow) p.widow = 0;
     let rate = eat * 2 / DAY * (active ? 1.15 : 0.5) * (solo ? 0.5 : 1);
     if (se === 3) {
       if (sim.wx && sim.wx.kind === 'cold') rate *= (p.roost ? 1.35 : 1.7);
@@ -638,8 +687,16 @@ export function createSim(opts = {}) {
         risk += mice;
       }
       if (OPEN_NESTS.has(p.slot) && atEdge(p.tile)) risk *= 1.5;
+      // The losses above are the snakes' and mammals', the commonest nest robbers on camera across North America
+      // (DeGregorio et al. 2016). Birds add to them: corvids took 31% of songbird clutches in Britain (Barton et al. 2025),
+      // and birds and cowbirds made 40 of 126 losses in Texas (Reidy et al. 2012). Here a jay, crow or magpie nesting within
+      // 2 hexes adds three sevenths again, so where one is near it makes three losses in ten; two or more add twice that.
+      let raider = null, nr = 0;
+      if (OPEN_NESTS.has(p.slot)) for (let d = 0; d <= 2 && nr < 2; d++) for (const j of RING[p.tile][d]) for (const q of pairsAt[j]) if (q.def.raider && q !== p && nr < 2) { nr++; raider = raider || q; }
+      const corvid = 0.43 * nr;
+      if (OPEN_NESTS.has(p.slot)) risk *= 1 + corvid;
       if (guardOf(p.tile, p)) risk *= GUARD;
-      if (R() < risk) { failNest(p, by); return; }
+      if (R() < risk) { failNest(p, raider && R() < corvid / (1 + corvid) ? 'corvid' : by, raider && raider.def); return; }
     }
     // the two adults. ad[1] is the one that sits; where only one parent raises the young (care, data/lifehistory.json)
     // the other, ad[0], is gone from the laying of the eggs until the young are raised, as a drake leaves the duck.
@@ -648,10 +705,11 @@ export function createSim(opts = {}) {
     // a brood that left the nest on its first day walks with its parent, so the parent stays near
     const brood = def.precocial && p.st === 'nestling';
     // where both parents sit, they take turns
-    const sitter = care.sits === 'p' && p.st === 'incubate' ? (((sim.t - p.tS) / (0.2 * DAY)) | 0) % 2 : 1;
+    const sitter = care.sits === 'p' && p.st === 'incubate' && !p.widow ? (((sim.t - p.tS) / (0.2 * DAY)) | 0) % 2 : 1;
     for (let k = 0; k < 2; k++) {
       const a = p.ad[k];
-      const away = k === 0 && care.feeds !== 'p' && nesting;
+      // a widowed bird's missing mate is ad[0], gone until a new one comes
+      const away = k === 0 && ((care.feeds !== 'p' && nesting) || !!p.widow);
       if (a.ph === 5) { if (!away) { a.ph = 4; a.t0 = sim.t; a.t1 = sim.t + 2.5 + R(); } continue; }
       if (a.ph === 4) { if (sim.t >= a.t1) { a.ph = 0; a.wait = sim.t + R(); } continue; }
       if (a.ph === 0) {
@@ -672,9 +730,9 @@ export function createSim(opts = {}) {
       } else if (a.ph === 1) {
         if (sim.t < a.t1) continue;
         const o = a.to * NF + a.food, load = LOAD[def.size - 1];
-        const amt = Math.min(load, food[o]);
+        const amt = a.food === BIRD ? hunt(p, a.to) : Math.min(load, food[o]);
         a.amt = amt < 0.3 ? 0 : amt;
-        if (a.amt) {
+        if (a.amt && a.food !== BIRD) {
           food[o] -= a.amt;
           if (a.food === NECTAR && def.power === 'pollinate' && pollY[a.to] !== year()) { pollY[a.to] = year(); ev('pollinate', { tile: a.to }); }
           if (a.food === FRUIT && def.power === 'spread') p.fedAt = a.to;

@@ -11,7 +11,7 @@
 // Nothing here talks to a server. The tables are files that ship with the game (js/geo/), so a
 // player's location never leaves the page. Where each table comes from is in SOURCES.md.
 
-import { T, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, CLASSIC, TERRAIN, setRoster, setGroundNames, withLife } from './data.js';
+import { T, SEED, INSECT, FISH, FRUIT, PREY, NECTAR, CLASSIC, TERRAIN, setRoster, setGroundNames, withLife, withAvi } from './data.js';
 import { landFor, CLASSIC_LAND } from './biomes.js';
 import { WORLD } from './geo/world.js';
 import { BANDS } from './geo/bands.js';
@@ -569,6 +569,8 @@ export function makeDef(row, i, cls, stays, B) {
   if (nocturnal) def.nocturnal = true;
   if (TWILIGHT.has(famName)) def.twilight = true;
   withLife(def, (B.LIFE || {})[sci]);
+  withAvi(def, (B.AVI || {})[sci], b.mass);
+  if (famName === 'Corvidae') def.raider = true;
   if (site && SHOREBIRD.has(famName) === false && (site.nest === 'shrub' || site.nest === 'canopy' || site.nest === 'ground' || site.nest === 'reed') && size <= 2 && order === 'Passeriformes') def.host = true;
   if (!site) def.parasite = true;
   // written when read, so the ground is named as the land in play names it

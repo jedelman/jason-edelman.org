@@ -1,7 +1,7 @@
 // Dawn Chorus: the fixed facts of the game. Terrain, food, the birds, the land works.
 // Natural history in the species entries is general knowledge of eastern North American birds
 // (nest sites, diets, habits). Numbers such as clutch and range are scaled for play.
-import { MEASURES, LIFE } from './geo/measures.js';
+import { MEASURES, LIFE, AVI } from './geo/measures.js';
 
 export const T = { WATER: 0, MARSH: 1, BARE: 2, MEADOW: 3, SCRUB: 4, WOOD: 5, OLD: 6, LAWN: 7, PAVE: 8 };
 export const TERRAIN = [
@@ -20,8 +20,10 @@ export const isWood = (t) => t === T.WOOD || t === T.OLD;
 export const isWet = (t) => t === T.WATER || t === T.MARSH;
 
 export const SEED = 0, INSECT = 1, FISH = 2, FRUIT = 3, PREY = 4, NECTAR = 5, NF = 6;
-export const FOODS = ['seed', 'insects', 'fish', 'fruit', 'mice', 'nectar'];
-export const FOOD_COLOR = ['#d9b44a', '#9bc46a', '#7fc4d8', '#c8506e', '#b08a6a', '#e68ad0'];
+// Birds are food too, for the birds that hunt them, but they are not grown on the land: they are the pairs on it.
+export const BIRD = 6;
+export const FOODS = ['seed', 'insects', 'fish', 'fruit', 'mice', 'nectar', 'birds'];
+export const FOOD_COLOR = ['#d9b44a', '#9bc46a', '#7fc4d8', '#c8506e', '#b08a6a', '#e68ad0', '#a9b3c9'];
 
 // Food grown per tile per day, by terrain: [seed, insect, fish, fruit, prey, nectar]
 export const PROD = [
@@ -409,6 +411,24 @@ export function withLife(def, v) {
   def.life = { inc: v[0], fl: v[1], sits: v[2][0], feeds: v[2][1], src: v[3] };
   return def;
 }
+// A bird that hunts birds (data/predation.json, from the Avian Diet Database): [share of its diet that is birds; prey mass at
+// the 10th, 50th and 90th percentile of what it was recorded eating, as a fraction of its own mass; diet analyses; source].
+// Birds take that share of its diet, and the rest of what it eats keeps its old weights.
+const withBirds = (diet, share) => {
+  if (!diet) return diet;
+  const d = {};
+  for (const f in diet) if (diet[f] * (1 - share) >= 0.05) d[f] = +(diet[f] * (1 - share)).toFixed(2);
+  d[BIRD] = share;
+  return d;
+};
+export function withAvi(def, v, mass) {
+  def.mass = mass;
+  if (!v) return def;
+  def.avi = { share: v[0], lo: v[1], med: v[2], hi: v[3], n: v[4], src: v[5] };
+  def.diet = withBirds(def.diet, v[0]);
+  if (def.winterDiet) def.winterDiet = withBirds(def.winterDiet, v[0]);
+  return def;
+}
 // The game's nest takes days, not weeks: its time is the real time's square root, scaled so a songbird's twelve days of
 // eggs and twelve in the nest are the game's 0.7 and 1.1 days. The order of who is quick and who is slow is the real one;
 // the spread is narrowed so an eagle's eleven weeks can still be lived in a game spring.
@@ -417,7 +437,9 @@ export const nestDays = (def) => (def.life ? Math.min(3.2, Math.max(0.6, 1.1 * M
 
 // The birds in play. These three are live bindings: setRoster swaps them for a place's own list.
 // drawn to scale from their measurements, like every other bird
-for (const d of CLASSIC) { const v = MEASURES[d.sci]; d.art.mm = { mass: v[0], beak: v[1], bdepth: v[2], tarsus: v[3], wing: v[4], tail: v[5], hwi: v[6] }; withLife(d, LIFE[d.sci]); }
+for (const d of CLASSIC) { const v = MEASURES[d.sci]; d.art.mm = { mass: v[0], beak: v[1], bdepth: v[2], tarsus: v[3], wing: v[4], tail: v[5], hwi: v[6] }; withLife(d, LIFE[d.sci]); withAvi(d, AVI[d.sci], v[0]); }
+// jays and crows rob nests: in nest-camera studies corvids took 31% of songbird clutches in Britain (Barton et al. 2025)
+for (const d of CLASSIC) if (d.id === 'blja') d.raider = true;
 export let SPECIES = CLASSIC, SP = {}, NATIVES = [];
 export function setRoster(list) {
   SPECIES = list; SP = {};

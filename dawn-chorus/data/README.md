@@ -71,6 +71,7 @@ still borrows its summer birds.
     python3 groups.py raw/counts out/birds.json groups.json && python3 pack.py raw out ../js/geo   # the group sizes, shipped as GROUPS
     python3 -I lengths.py raw out .                                   # published total lengths of the game's birds, for the drawn-to-scale check (lengths.json)
     python3 -I lifehistory.py raw out . && python3 pack.py raw out ../js/geo   # incubation and fledging days, and which parent sits and feeds (lifehistory.json, shipped as LIFE)
+    python3 -I predation.py raw out . && python3 pack.py raw out ../js/geo     # which birds hunt birds, what share and what sizes (predation.json, shipped as AVI)
 
 The songs heard, for the 30 painted birds (a birds.json of `{sci, name, id, lo, hi, len, voice}`, written from `js/data.js`):
 
@@ -271,6 +272,19 @@ species agree, else from at least half of its family's (three or more) or its or
 parents. Orders are the game's own (AVONET's): the care table's Caprimulgiformes include the hummingbirds, and
 a nightjar must not inherit their female-only care. `pack.py` ships it as `LIFE` in `birds.js` and, for the
 thirty painted birds, in `measures.js`. Coverage: incubation 1,111 species' own, fledging 948, care 617.
+
+**`predation.py`** writes `predation.json`: the birds that hunt birds, from the Avian Diet Database (Hurlbert et al.
+2021, Scientific Data 8:260, CC0; `raw/aviandiet/AvianDietDatabase.txt` from github.com/hurlbertlab/dietdatabase,
+the development copy of 75,320 rows of prey, fetched 2026-12-21). For each diet analysis measured by items or by weight, the fraction that
+is birds (class Aves); a species' share is the middle of its analyses, by items where it has any. Prey size is every
+bird prey named to species, weighed by its AVONET mass and its fraction of the diet: the 10th, 50th and 90th
+percentile, as fractions of the hunter's own mass. A hunter needs a share of at least 5% and three named bird prey.
+The database uses the eBird/Clements names of its year: a moved genus is matched by the same epithet in the same
+family, and five North American splits are named by hand (the goshawk, magpie, barn owl, pipit and gallinule).
+A bird with its own share but too few named prey takes its genus's prey sizes (`p`); a vertebrate eater with no
+study takes its genus's figures only where two or more of the genus are hunters within 0.3 of each other in share
+(`g`), so no falcon is guessed; carrion eaters are left out. 33 birds: 26 their own, 3 with their genus's prey
+sizes, 4 from their genus. `pack.py` ships it as `AVI` in `birds.js` and `measures.js`.
 
 **`lengths.py`** writes `lengths.json`: the total length, bill to tail, of the 514 of the game's birds that the
 Amniote Life History Database lists (Myhrvold et al. 2015, Ecology 96:3109; its metadata states no copyright

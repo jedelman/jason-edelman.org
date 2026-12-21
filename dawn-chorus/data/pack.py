@@ -54,10 +54,14 @@ mm = {b['sci']: [b['mass'], b['beak'], b['bdepth'], b['tarsus'], b['wing'], b['t
 assert len(mm) == len(classic), sorted(set(classic) - set(mm))
 lh = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lifehistory.json')
 life = json.load(open(lh))['life'] if os.path.exists(lh) else {}
+pj = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'predation.json')
+avi = json.load(open(pj))['avi'] if os.path.exists(pj) else {}
 write('measures.js', HEAD + '// AVONET measurements of the thirty birds of the first land: mass (g), bill length and depth, tarsus, wing, tail (mm), hand-wing index.\n'
       + 'export const MEASURES = ' + J({k: mm[k] for k in classic}) + ';\n'
       + '// Their incubation days, days to fledging, who incubates and who feeds the young, and the sources (data/lifehistory.json).\n'
-      + 'export const LIFE = ' + J({k: life[k] for k in classic if k in life}) + ';\n')
+      + 'export const LIFE = ' + J({k: life[k] for k in classic if k in life}) + ';\n'
+      + '// Those of them that hunt birds (data/predation.json).\n'
+      + 'export const AVI = ' + J({k: avi[k] for k in classic if k in avi}) + ';\n')
 fams = []; fidx = {}
 for b in birds:
     k = (b['family'] or '?', b['order'] or '?')
@@ -90,7 +94,10 @@ write('birds.js', HEAD + '// One row per species recorded on the map, from Green
       + f'export const GROUPS = {J(grp)};\n'
       + '// LIFE, by scientific name: [incubation days, days to fledging, who incubates and who feeds (f female, m male, p both),\n'
       + '// sources for the three: s species, g genus, f family, o order, d default] (data/lifehistory.json).\n'
-      + f'export const LIFE = {J(life)};\n')
+      + f'export const LIFE = {J(life)};\n'
+      + '// AVI, by scientific name: birds that hunt birds [share of the diet that is birds; prey mass at the 10th, 50th and 90th\n'
+      + '// percentile, as a fraction of the hunter\'s; diet analyses; source s species, p own share and genus prey, g genus] (data/predation.json).\n'
+      + f'export const AVI = {J(avi)};\n')
 
 # ---- cells, one module per ten degrees of latitude
 A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'

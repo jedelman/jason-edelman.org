@@ -55,6 +55,19 @@ function nestRow(def) {
   return `<dt>Nesting</dt><dd>Eggs for about ${Math.round(L.inc)} days${rel(0)}; ${fl}${rel(1)}. ${care[0].toUpperCase() + care.slice(1)}${rel(2)}.</dd>`;
 }
 
+// Birds that hunt birds, and birds that rob nests (data/predation.json; SOURCES.md).
+const grams = (m) => (m >= 100 ? Math.round(m / 10) * 10 : Math.round(m));
+function huntRow(def) {
+  let h = '';
+  if (def.avi) {
+    const A = def.avi, M = def.mass;
+    const whose = A.src === 's' ? `${A.n} diet ${A.n === 1 ? 'study' : 'studies'}` : A.src === 'p' ? `${A.n} diet ${A.n === 1 ? 'study' : 'studies'}; prey sizes as for its genus` : 'as for its genus: no diet study of its own';
+    h += `<dt>Hunts</dt><dd>Birds are ${A.share >= 0.95 ? 'nearly all' : `about ${Math.round(A.share * 100)}%`} of what it eats (${whose}, Avian Diet Database). Most are birds of ${grams(A.lo * M)} to ${grams(A.hi * M)} g, typically ${grams(A.med * M)} g. It catches one in about five it goes for, fewer from a flock.</dd>`;
+  }
+  if (def.raider) h += '<dt>Robs nests</dt><dd>Takes eggs and young from open nests near its own. Where a jay, crow or magpie nests within 2 hexes, it makes about three in ten of the nest losses there.</dd>';
+  return h;
+}
+
 // Whose recordings a bird sings, with their licences and a link to each.
 function songsRow(def) {
   if (!songsAllowed()) return hasSongs(def) ? '<dt>Songs heard</dt><dd>Synthesized. This bird has recordings, but recorded songs are off for this land; they can be turned on where the land is chosen.</dd>' : '';
@@ -654,7 +667,7 @@ export function createUI(G) {
         h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
         if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
         if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;
-        h += nestRow(def); h += companyRow(def); h += songsRow(def);
+        h += nestRow(def); h += huntRow(def); h += companyRow(def); h += songsRow(def);
         h += `<dt>Voice</dt><dd>Pitched near ${num(Math.round(d.hz / 10) * 10)} Hz, ${d.measured ? 'the measured peak of its song' : def.order === 'Passeriformes' ? 'the usual pitch for a songbird of its weight' : 'scaled from its weight'}. The pattern of notes is the game\u2019s own.</dd>`;
         h += '</dl>' + srcLine([['AVONET', 'https://doi.org/10.1111/ele.13898'], ['eBird counts', 'https://doi.org/10.15468/aomfnb'], ['song frequencies', 'https://doi.org/10.5061/dryad.n2z34tmzr'], ['GBIF', 'https://www.gbif.org/dataset/4fa7b334-ce0d-4e88-aaae-2e0c138d049e'], ['AOS checklist', 'https://checklist.americanornithology.org/']]);
       } else h += `<p class="i-fact">${def.fact}</p>`;
@@ -677,7 +690,7 @@ export function createUI(G) {
       h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
       if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
       if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;
-      h += nestRow(def); h += companyRow(def); h += songsRow(def);
+      h += nestRow(def); h += huntRow(def); h += companyRow(def); h += songsRow(def);
       const nw = nestWords(d.nest);
       h += `<dt>Nest</dt><dd>${nw || 'Not in the nest table. The game gives it the site its family and country suggest.'}</dd>`;
       h += `<dt>Eggs</dt><dd>${d.clutch ? `About ${d.clutch} to a clutch${d.inferred.includes('c') ? ' (the middle figure for its family; none is recorded for the species)' : ''}` : 'No clutch size on record; the game assumes four'}${d.broods ? `, ${d.broods} ${d.broods === 1 ? 'clutch' : 'clutches'} a year${d.inferred.includes('b') ? ' (family figure)' : ''}` : ''}.</dd>`;
@@ -689,7 +702,7 @@ export function createUI(G) {
     } else if (life) {
       h += '<h3 class="i-life-h">The bird itself</h3><p class="i-life-note">The numbers above are the game\u2019s. These are the bird\u2019s.</p><dl class="i-life">';
       for (const [k, label] of LIFE_LABELS) if (life[k]) h += `<dt>${label}</dt><dd>${life[k]}</dd>`;
-      h += nestRow(def); h += companyRow(def); h += songsRow(def);
+      h += nestRow(def); h += huntRow(def); h += companyRow(def); h += songsRow(def);
       h += '</dl>' + srcLine([...life.src, ...(def.group ? [['eBird counts', 'https://doi.org/10.15468/aomfnb']] : [])]);
     }
     d.appendChild(el('div', '', h));

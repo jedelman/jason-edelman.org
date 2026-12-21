@@ -169,11 +169,18 @@ for (const seed of [1, 2, 3]) {
   const place = await A.placeAt(36.85, -76.29, 'Norfolk');
   const sim = createSim({ seed: 11, ...A.enter(place) });
   let away = 0, sitting = 0, walkFar = 0, walks = 0, jarEarly = 0, jarSongs = 0;
+  const hunt = { stoop: 0, hit: 0, outside: 0, robbed: 0, widowed: new Set(), rejoined: 0 };
   for (let i = 0; i < 4000 && !sim.over; i++) {
     for (const o of [...sim.offers]) { const t = sim.bestSite(o.def); if (t >= 0) sim.call(o.id, t); }
     sim.song = Math.max(sim.song, 60); sim.step(0.5);
     // a nightjar's dawn call comes while the light is still east of it
     for (const e of sim.events) if (e.type === 'sing' && e.when === 'dawn' && e.pair.def.twilight) { jarSongs++; if (sim.dawnX() > cx(e.tile)) jarEarly++; }
+    // a hawk takes birds of the sizes it was recorded taking, and misses most of what it goes for
+    for (const e of sim.events) {
+      if (e.type === 'stoop') { hunt.stoop++; if (e.hit) { hunt.hit++; const d = e.pair.def; if (e.prey.def.mass < d.avi.lo * d.mass || e.prey.def.mass > d.avi.hi * d.mass) hunt.outside++; } }
+      if (e.type === 'raid' && e.by === 'corvid') hunt.robbed++;
+    }
+    for (const p of sim.pairs) { if (p.widow) hunt.widowed.add(p); else if (hunt.widowed.has(p)) { hunt.widowed.delete(p); hunt.rejoined++; } }
     sim.events.length = 0;
     for (const p of sim.pairs) {
       if (p.def.life && p.def.life.feeds !== 'p' && (p.st === 'incubate' || p.st === 'nestling')) { sitting++; if (p.ad[0].ph === 5) away++; }
@@ -183,6 +190,10 @@ for (const seed of [1, 2, 3]) {
   setRoster(CLASSIC);
   ok('where one parent raises the young, the other is away for most of the time the nest is busy', sitting > 0 && away / sitting > 0.6, `${away}/${sitting} steps`);
   ok('a precocial brood walks with its parent and stays within a hex of home', walks > 0 && walkFar === 0, `${walks} walking steps, ${walkFar} beyond a hex`);
+  ok('a hawk takes only birds of the sizes it was recorded taking', hunt.hit > 5 && hunt.outside === 0, `${hunt.hit} taken, ${hunt.outside} outside the sizes`);
+  ok('about one attack in five succeeds, fewer on a flock', hunt.stoop > 0 && hunt.hit / hunt.stoop > 0.1 && hunt.hit / hunt.stoop < 0.25, `${hunt.hit} of ${hunt.stoop}`);
+  ok('a bird whose mate was taken is joined by a new one', hunt.rejoined > 0, `${hunt.rejoined} rejoined`);
+  ok('jays and crows rob some open nests near their own', hunt.robbed > 0, `${hunt.robbed} nests`);
   ok('a nightjar calls at dawn before the light reaches it', jarSongs > 0 && jarEarly === jarSongs, `${jarEarly} of ${jarSongs} calls`);
 }
 console.log(failed ? `${failed} failed` : 'all passed');
