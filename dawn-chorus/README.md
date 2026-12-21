@@ -24,7 +24,7 @@ marshes in the south. It is built to be watched filling up:
 The land can be a real place. Type a town anywhere from Greenland and Alaska to Panama, the Caribbean
 or Hawaii, or let the browser give a position, and the game makes that country: its ecological region
 sets the ground (tundra, prairie, desert scrub, rain forest) and the birds are the ones recorded in
-that one-degree square of the map, 2,195 species in all, in three lists: those that nest there,
+that one-degree square of the map, 2,199 species in all, in three lists: those that nest there,
 those that winter there, and those that pass through. Thirty of them are painted by hand and the rest
 are drawn and voiced from their measurements. See "Real places" below. The land described above, with
 its thirty birds, is still there as "the classic land".
@@ -307,9 +307,17 @@ entries in the game that rest on no record since 1950, so the field guide names 
 reason: "its own bird list names it, but no open record since 1950 puts it on this square or anywhere else in"
 the country, and says how many squares its chance is spread over.
 
-The count is now 8,734 of 8,752 on a list in their country (6,320 nesting). The other 18: 15 names the pages
-use that match no bird in the game (nearly all extinct birds the pages do not tag), and three entries left out on
-purpose. A page that lists both halves of a split names the Olive-grey Saltator, the South American half, in
+The count is now 8,738 of 8,752 on a list in their country (6,320 nesting). The other 14: 11 names the pages
+use that match no bird in the game, and three entries left out on purpose. Of the 11, eight are extinct birds the
+pages do not tag (the Haitian cave rail, two giant barn owls, the Cuban macaw, the Guadeloupe parrot and parakeet,
+the Jamaican pauraque and the St. Kitts bullfinch), and no located record since 1950 puts any of them there. Two
+are birds the game has under the checklist's names, on Panama's squares: the Tawny-crowned Greenlet is the
+Ochre-crowned Brownlet, and the South American Leaftosser is inside the Tawny-throated Leaftosser, a split the
+checklist has not made. The pages also named four birds the checklist does not hold, each with a located record
+since 1950 in that country: Golden-crowned Flycatcher in Panama (one record, December 2016, in Darien),
+Channel-billed Toucan in Grenada, and Diamond Dove and Green-cheeked Parakeet in Puerto Rico
+(`data/country_newcomers.py`). A visitor the checklist does not hold is otherwise left out as a stray or an
+escape; these four come in because two sources agree, the country's list and the record. A page that lists both halves of a split names the Olive-grey Saltator, the South American half, in
 Belize, Costa Rica and Mexico, where the Central American half (Cinnamon-bellied Saltator) is the bird and is
 already on its squares. To drop the list's-word entries, delete the file and build again.
 
@@ -337,7 +345,7 @@ one time in ten, join the dusk gathering: swallows, blackbirds, waxwings, bluebi
 meadowlarks and quail coveys. Wrens, thrushes, owls, mockingbirds, woodpeckers and hummingbirds stay home. Big birds
 fly in a V; small ones in a cloud. A bird with too few counts of its own takes the middle of its genus's, then its
 family's; one with neither is a pair, now and then a few. The field guide's "Company" line says which. Of the
-2,195 birds, 2,084 have enough counts of their own, 110 take their relatives', and one, the Double-striped
+2,199 birds, 2,088 have enough counts of their own, 110 take their relatives', and one, the Double-striped
 Thick-knee, has neither.
 
 Two things the counts cannot say. A checklist covers a walk of up to a few kilometres, so a count can add up
@@ -382,7 +390,7 @@ and that is where the button can be used on a phone.
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
-the 4,613 squares has lists that unpack to known birds; every one of the 2,195 birds is on some
+the 4,613 squares has lists that unpack to known birds; every one of the 2,199 birds is on some
 square's list and can be drawn, voiced and given a nest; all 2,190 living species on the checklist
 are in the game; the Breeding Bird Survey and the range centres agree with the lists to the figures
 above; in each of the 232 regions every bird recorded there in June or January is on a list
@@ -401,7 +409,7 @@ real phone**: a headless browser was handed a position, which is not a device as
 generated song has been listened to. Ranks are not retuned for the new places, and bot scores differ
 several-fold between the high Arctic and the northern forests. The generated birds' nest sites come
 from a rule over the trait tables and were spot-checked by eye for a few dozen species, not all
-2,195. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
+2,199. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
 is not a comparison with a breeding bird atlas. The Breeding Bird Survey comparison above covers the
 United States and Canada only. For Mexico, Central America, the Caribbean, Hawaii and Greenland the
 outside checks are each country's bird list, which says a bird is in the country and not where, and

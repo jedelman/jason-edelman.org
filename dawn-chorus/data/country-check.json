@@ -95,9 +95,9 @@
    "GD",
    1,
    69,
-   68,
+   69,
    46,
-   1,
+   0,
    128
   ],
   [
@@ -230,18 +230,18 @@
    "PA",
    16,
    835,
-   832,
+   833,
    671,
-   3,
+   2,
    187
   ],
   [
    "PR",
    6,
    182,
-   180,
+   182,
    133,
-   2,
+   0,
    205
   ],
   [
@@ -292,9 +292,9 @@
  ],
  "total": {
   "species entries": 8752,
-  "on a list there": 8734,
+  "on a list there": 8738,
   "nesting there": 6320,
-  "name not matched": 15
+  "name not matched": 11
  },
  "onNoListThere": [
   [
@@ -324,12 +324,6 @@
    "Cuban macaw (Ara tricolor)",
    [
     "DO"
-   ]
-  ],
-  [
-   "Channel-billed toucan (Ramphastos vitellinus)",
-   [
-    "GD"
    ]
   ],
   [
@@ -363,12 +357,6 @@
    ]
   ],
   [
-   "Golden-crowned flycatcher (Myiodynastes chrysocephalus)",
-   [
-    "PA"
-   ]
-  ],
-  [
    "South American leaftosser (Sclerurus obscurior)",
    [
     "PA"
@@ -378,18 +366,6 @@
    "Tawny-crowned greenlet (Hylophilus ochraceiceps)",
    [
     "PA"
-   ]
-  ],
-  [
-   "Diamond dove (Geopelia cuneata)",
-   [
-    "PR"
-   ]
-  ],
-  [
-   "Green-cheeked parakeet (Pyrrhura molinae)",
-   [
-    "PR"
    ]
   ]
  ],

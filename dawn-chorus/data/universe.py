@@ -183,10 +183,13 @@ for name, sq in HAND_PLACED.items():
 # country rescue does. Records before 1950, undated, without a position, or fossils (whose year is when they were dug up:
 # the Cuban Crow bones from New Providence, 1958-60) still place nothing.
 cr_nc = {'pairs placed': [], 'datasets': {}, 'licences': {}}
+# Birds the checklist does not hold that a country's own list names (country_newcomers.py): placed here by a record like the
+# rest, and let into the game though they are visitors, because two sources agree, the country's list and a located record.
+newcomers = set()
 for f in sorted(glob.glob(f'{raw}/country_second/*.json')):
     x = json.load(open(f))
     if not isinstance(x.get('records'), list): continue
-    k = int(x['key']); put = 0
+    k = int(x['key']); put = 0; seen_new = False
     for r in x['records']:
         la, lo, yr, lic, ds = r[0], r[1], r[2], r[4], r[8]
         if la is None or lo is None or not yr or yr < 1950 or r[3] == 'FOSSIL_SPECIMEN': continue   # a fossil's year is the dig's
@@ -198,11 +201,13 @@ for f in sorted(glob.glob(f'{raw}/country_second/*.json')):
             if not near: continue
             sq = min(near, key=lambda q: (q[0] + 0.5 - la) ** 2 + (q[1] + 0.5 - lo) ** 2)
         c = cells.setdefault(sq, {'jt': 0, 'wt': 0, 'at': 0, 'J': {}, 'W': {}, 'A': {}, 'wshare': None, 'lone': sq in lone})
+        if x.get('newcomer'): seen_new = True          # on the square now, by this record or already by a list
         if k not in c['J'] and k not in c['W'] and k not in c['A']:
             c['A'][k] = 1e-9; put += 1
             cr_nc['datasets'][ds] = cr_nc['datasets'].get(ds, 0) + 1; cr_nc['licences'][lic] = cr_nc['licences'].get(lic, 0) + 1
         cr_squares.setdefault(x['cc'], set()).add(f'{sq[0]},{sq[1]}')
     if put: cr_nc['pairs placed'].append(f"{x['cc']} {x['name']}"); cr['entries added'] += put
+    if seen_new: newcomers.add(k); cr_nc.setdefault('birds new to the game', []).append(f"{x['cc']} {x['name']} ({x['sci']})")
 cr['wider look, any licence'] = cr_nc
 # The birds a small country's list names and no open record places (listed_on_word.py, frozen in listed-on-word.json): each
 # goes on every square of its country as a visitor. The field guide says it is there on the list's word (pack.py: LISTED).
@@ -454,7 +459,7 @@ for k, wt in allk.most_common():
     sci = nm['sci']; s = norm(sci)
     s = GBIF_AS.get(s, s)
     a, slash, also = resolve(k, s, nm.get('vern'))
-    if not a and k not in keys: miss['a visitor not on the AOS checklist'] += 1; dropped_v.append([sci, nm.get('vern'), round(wt, 4)]); continue      # strays and escapes the checklist does not count
+    if not a and k not in keys and k not in newcomers: miss['a visitor not on the AOS checklist'] += 1; dropped_v.append([sci, nm.get('vern'), round(wt, 4)]); continue      # strays and escapes the checklist does not count
     common = ' / '.join(slash) if len(slash) > 1 else a['common_name'] if a else nm.get('vern')
     if not common: miss['no English name'] += 1; continue
     c = norm(common)

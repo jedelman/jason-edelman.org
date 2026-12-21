@@ -63,6 +63,9 @@ still borrows its summer birds.
     python3 listed_on_word.py raw out listed-on-word.json            # the pairs no record places, frozen (adds to the file)
     python3 universe.py raw out/eco.json out && python3 pack.py raw out ../js/geo   # again: those go on their country's squares as visitors
     python3 country_check.py raw out country-check.json && python3 country_residue.py raw out   # the counts again (copy both to data/)
+    python3 -I country_newcomers.py raw out country-check.json 1.2     # names a country's list gives that match no bird of the game: GBIF records of each there
+    python3 universe.py raw out/eco.json out && python3 pack.py raw out ../js/geo   # again: one with a located record since 1950 comes in, on that record's square
+    python3 country_check.py raw out country-check.json && python3 country_residue.py raw out   # the counts again (copy both to data/)
     python3 centroid_check.py raw out                                 # each bird's range centre against the lists (copy out/centroid_check.json to centroid-check.json)
     python3 ebird_counts.py out/birds.json raw/counts 1.0              # how many are seen together: eBird counts, three months per bird (6,600 requests)
     python3 groups.py raw/counts out/birds.json groups.json && python3 pack.py raw out ../js/geo   # the group sizes, shipped as GROUPS
@@ -278,8 +281,9 @@ birds were left with three.
   from more than six degrees away. 19 lone-island squares had a short June list; counting their
   sedentary birds, seven reach 10, one (the Swan Islands) keeps a list of 8, and eleven have none or
   one and borrow, Clipperton and Clarion among them.
-- 2,195 species in `birds.js`. 2,169 are on the AOS checklist; 26 are not (established escapes on a
-  June or January list). Nest traits for 2,051; a clutch size of their own for 1,826 and the family
+- 2,199 species in `birds.js`. 2,169 are on the AOS checklist; 30 are not: 26 established escapes on a
+  June or January list, and four a country's own list names that a located record since 1950 places there
+  (`country_newcomers.py`). Nest traits for 2,055; a clutch size of their own for 1,830 and the family
   median for 366; a measured song for 258; 22 carry the measurements of the species they were split
   from (flag S) and 4 those of a living relative (flag K, `AVO_KIN`).
 - The checklist: 2,190 living species. 2,153 in under their own name, 37 sharing an entry, none absent
