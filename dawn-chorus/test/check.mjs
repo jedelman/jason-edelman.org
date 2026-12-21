@@ -169,7 +169,7 @@ for (const seed of [1, 2, 3]) {
   const place = await A.placeAt(36.85, -76.29, 'Norfolk');
   const sim = createSim({ seed: 11, ...A.enter(place) });
   let away = 0, sitting = 0, walkFar = 0, walks = 0, jarEarly = 0, jarSongs = 0;
-  const hunt = { stoop: 0, hit: 0, outside: 0, robbed: 0, widowed: new Set(), rejoined: 0 };
+  const hunt = { stoop: 0, hit: 0, outside: 0, widowed: new Set(), rejoined: 0 };
   for (let i = 0; i < 4000 && !sim.over; i++) {
     for (const o of [...sim.offers]) { const t = sim.bestSite(o.def); if (t >= 0) sim.call(o.id, t); }
     sim.song = Math.max(sim.song, 60); sim.step(0.5);
@@ -178,7 +178,6 @@ for (const seed of [1, 2, 3]) {
     // a hawk takes birds of the sizes it was recorded taking, and misses most of what it goes for
     for (const e of sim.events) {
       if (e.type === 'stoop') { hunt.stoop++; if (e.hit) { hunt.hit++; const d = e.pair.def; if (e.prey.def.mass < d.avi.lo * d.mass || e.prey.def.mass > d.avi.hi * d.mass) hunt.outside++; } }
-      if (e.type === 'raid' && e.by === 'corvid') hunt.robbed++;
     }
     for (const p of sim.pairs) { if (p.widow) hunt.widowed.add(p); else if (hunt.widowed.has(p)) { hunt.widowed.delete(p); hunt.rejoined++; } }
     sim.events.length = 0;
@@ -193,7 +192,16 @@ for (const seed of [1, 2, 3]) {
   ok('a hawk takes only birds of the sizes it was recorded taking', hunt.hit > 5 && hunt.outside === 0, `${hunt.hit} taken, ${hunt.outside} outside the sizes`);
   ok('about one attack in five succeeds, fewer on a flock', hunt.stoop > 0 && hunt.hit / hunt.stoop > 0.1 && hunt.hit / hunt.stoop < 0.25, `${hunt.hit} of ${hunt.stoop}`);
   ok('a bird whose mate was taken is joined by a new one', hunt.rejoined > 0, `${hunt.rejoined} rejoined`);
-  ok('jays and crows rob some open nests near their own', hunt.robbed > 0, `${hunt.robbed} nests`);
+  // the nest robbers are animals that live at the place: snakes and raccoons at Norfolk, none of them where they do not live
+  const R = sim.stats.robbers, top = Object.entries(R).sort((a, b) => b[1] - a[1]);
+  ok('at Norfolk, snakes and raccoons rob nests', (R.Ratsnake || 0) + (R.Raccoon || 0) > 0, top.slice(0, 6).map(([k, v]) => `${k} ${v}`).join(', '));
+  ok('no nest robbery goes unnamed where the robbers are mapped', !R['?'], `${R['?'] || 0} unnamed`);
+  const NP = await import('../js/nestpred.js'), names = (la, lo) => new Set(NP.nestRobbers(la, lo).map((x) => x.name));
+  const snakes = (s) => [...s].filter((n) => /snake|racer|coachwhip/i.test(n));
+  ok('no snake robs nests at Fairbanks, Utqiagvik or Hilo', [names(64.84, -147.72), names(71.29, -156.79), names(19.72, -155.08)].every((s) => !snakes(s).length));
+  ok('arctic foxes rob nests at Utqiagvik and red squirrels at Fairbanks', names(71.29, -156.79).has('Arctic fox') && names(64.84, -147.72).has('American red squirrel'));
+  ok('the classic land has its robbers', NP.nestRobbers(40, -75).length > 10);
+  ok('where no camera filmed (Hilo, Havana, Nuuk) the robber goes unnamed', [[19.72, -155.08], [23.13, -82.38], [64.18, -51.69]].every(([la, lo]) => NP.nestRobbers(la, lo).every((x) => !x.name)));
   ok('a nightjar calls at dawn before the light reaches it', jarSongs > 0 && jarEarly === jarSongs, `${jarEarly} of ${jarSongs} calls`);
 }
 console.log(failed ? `${failed} failed` : 'all passed');

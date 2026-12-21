@@ -62,6 +62,12 @@ write('measures.js', HEAD + '// AVONET measurements of the thirty birds of the f
       + 'export const LIFE = ' + J({k: life[k] for k in classic if k in life}) + ';\n'
       + '// Those of them that hunt birds (data/predation.json).\n'
       + 'export const AVI = ' + J({k: avi[k] for k in classic if k in avi}) + ';\n')
+npj = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nestpredators.json')
+if os.path.exists(npj):
+    npd = json.load(open(npj))
+    write('nestpred.js', HEAD + '// Nest predators seen on camera at North American nests (DeGregorio et al. 2016, Appendix B) and where each lives\n'
+          + '// (GBIF occurrence maps): data/nestpredators.json, built by data/nestpredators.py.\n'
+          + f'export const NESTPRED = {J({k: npd[k] for k in ("events", "grid", "guilds", "species", "birds")})};\n')
 fams = []; fidx = {}
 for b in birds:
     k = (b['family'] or '?', b['order'] or '?')

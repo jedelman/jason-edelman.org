@@ -9,6 +9,7 @@ import { portraitEl } from './birdart.js';
 import { groupOf, company } from './groups.js';
 import { takeFor, songsOf, hasSongs, loadSongs, songsAllowed } from './songs.js';
 import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
+import { BIRD_ROBBERS, ROBBERIES, GUILD } from './nestpred.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -64,7 +65,12 @@ function huntRow(def) {
     const whose = A.src === 's' ? `${A.n} diet ${A.n === 1 ? 'study' : 'studies'}` : A.src === 'p' ? `${A.n} diet ${A.n === 1 ? 'study' : 'studies'}; prey sizes as for its genus` : 'as for its genus: no diet study of its own';
     h += `<dt>Hunts</dt><dd>Birds are ${A.share >= 0.95 ? 'nearly all' : `about ${Math.round(A.share * 100)}%`} of what it eats (${whose}, Avian Diet Database). Most are birds of ${grams(A.lo * M)} to ${grams(A.hi * M)} g, typically ${grams(A.med * M)} g. It catches one in about five it goes for, fewer from a flock.</dd>`;
   }
-  if (def.raider) h += '<dt>Robs nests</dt><dd>Takes eggs and young from open nests near its own. Where a jay, crow or magpie nests within 2 hexes, it makes about three in ten of the nest losses there.</dd>';
+  const n = BIRD_ROBBERS[def.sci];
+  if (n || def.raider) {
+    const seen = n ? `On camera at nests across North America it made ${n} of ${ROBBERIES.toLocaleString('en-US')} robberies`
+      : `It was not among the ${ROBBERIES.toLocaleString('en-US')} nest robberies caught on camera across North America, but jays, crows, ravens and magpies made ${GUILD.Corvid} of them`;
+    h += `<dt>Robs nests</dt><dd>${seen} (DeGregorio et al. 2016). When an open nest within 2 hexes of its own is raided, it may be the robber; it does not make raids more likely.</dd>`;
+  }
   return h;
 }
 

@@ -9,6 +9,7 @@ import {
 } from './data.js';
 import { CLASSIC_LAND } from './biomes.js';
 import { arriving, party, groupOf } from './groups.js';
+import { nestRobbers, BIRD_ROBBERS, COWBIRD, GUILD, robberName, robberShort } from './nestpred.js';
 
 const STEP = 0.1;
 const SWEEP = 0.2; // fraction of the day the dawn line takes to cross
@@ -42,6 +43,9 @@ export function createSim(opts = {}) {
   const seed = (opts.seed ?? 1) >>> 0;
   // The land's recipe: the classic eastern land, or a biome's (js/biomes.js). The birds are whatever data.js holds now.
   const land = opts.land || CLASSIC_LAND;
+  // the animals that rob nests where the land lies (js/nestpred.js); the classic land lies near 40 N, 75 W
+  const [AT_LAT, AT_LON] = opts.at || [40, -75];
+  const ROBBERS = nestRobbers(AT_LAT, AT_LON);
   const mild = land.mild || 0;
   const CHORUS = land.chorus || 1; // a tuning for the far north, where few of the birds are songbirds
   // a mild winter keeps some of autumn's food on the table
@@ -62,7 +66,7 @@ export function createSim(opts = {}) {
     pairs: [], offers: [], cats: [], arrivals: [], returning: [], alarms: [],
     floaters: {}, events: [], notes: [],
     song: 12, score: 0, easements: 0, history: [],
-    stats: { fledged: 0, held: 0, lost: 0, rewilded: 0, called: 0, eggs: 0, starved: 0, raids: 0, nests: 0, laid: { open: 0, hole: 0 }, raided: { open: 0, hole: 0 }, bySp: {}, heard: {}, maxChorus: 0, maxVoices: 0 },
+    stats: { fledged: 0, held: 0, lost: 0, rewilded: 0, called: 0, eggs: 0, starved: 0, raids: 0, nests: 0, laid: { open: 0, hole: 0 }, raided: { open: 0, hole: 0 }, robbers: {}, bySp: {}, heard: {}, maxChorus: 0, maxVoices: 0 },
     yearStats: null, goals: [], goalPts: 0, fledgePts: 0,
     landVersion: 1, siteVersion: 1, wx: null, wxNext: null, chorus: null, lastChorus: null,
     nextId: 1, nextOffer: 4, tutorialOffers: ['rwbl', 'kill', 'cach'],
@@ -595,20 +599,60 @@ export function createSim(opts = {}) {
   const topDiet = (p) => { let b = -1, v = 0; const d = dietOf(p); for (const f in d) if (d[f] > v) { v = d[f]; b = +f; } return b; };
 
   function failNest(p, by, who, silent) {
+    const young = p.st === 'nestling';
     p.eggs = 0; p.chicks = 0; p.fed = 0; p.cow = false; p.st = 'idle'; p.tS = sim.t;
     ev('raid', { pair: p, tile: p.tile, by, who });
-    if (!p.def.invader) { sim.stats.raids++; if (by === 'predator' || by === 'mice' || by === 'corvid') sim.stats.raided[RISK[p.slot] == null ? 'hole' : 'open']++; }
-    if (!p.def.invader && by === 'predator' && !sim.toldRaid) {
-      sim.toldRaid = true;
-      note(`${p.def.name}: something raided the nest. Open nests are found about three times as often as nests in holes and boxes, and more often still beside lawn or town. The pair will try again.`, 'warn', p.tile);
+    if (!p.def.invader) {
+      sim.stats.raids++; if (by === 'predator' || by === 'mice') sim.stats.raided[RISK[p.slot] == null ? 'hole' : 'open']++;
+      if (by === 'predator') { const k = who ? who.name : '?'; sim.stats.robbers[k] = (sim.stats.robbers[k] || 0) + 1; }
+    }
+    if (!p.def.invader && by === 'predator') {
+      const took = `${!who ? 'something' : who.bird ? aName(who.name) : robberName(who.name)} ${young ? 'took the young' : 'took the eggs'}`, Took = took[0].toUpperCase() + took.slice(1);
+      if (!sim.toldRaid) {
+        sim.toldRaid = true;
+        note(`${p.def.name}: ${Took}. Open nests are found about three times as often as nests in holes and boxes, and more often still beside lawn or town. The pair will try again.`, 'warn', p.tile);
+      } else if (!silent && quiet('rob' + p.sp)) note(`${p.def.name}: ${Took}.`, 'bad', p.tile);
     }
     if (!p.def.invader && !silent && by !== 'predator' && quiet(by + p.sp)) {
       const name = who ? aName(who.name) : '';
       const what = by === 'cat' ? 'A cat took the nest.' : by === 'mice' ? 'Mice ate the eggs.' : by === 'fire' ? 'The fire took the nest.'
-        : by === 'hawk' ? `${name} took the young from the nest.` : by === 'corvid' ? `${name} found the nest and ate what was in it.` : 'Something raided the nest.';
+        : by === 'hawk' ? `${name} took the young from the nest.` : 'Something raided the nest.';
       note(`${p.def.name}: ${what}`, 'bad', p.tile);
     }
   }
+
+  // Who robbed this nest: one of the animals that live here (ROBBERS), or a bird nesting within 2 hexes of an open nest:
+  // a jay, crow, raven or magpie, or a grackle, catbird, house wren or another bird seen robbing nests on camera; or,
+  // where lawn or town lies within 2 hexes, a cowbird. Each kind of robber weighs as much as it did on camera across
+  // North America (DeGregorio et al. 2016); a crow or jay not seen there counts as 10 of the corvids' 136.
+  // Rodents and ants rob the nests of small birds; the cameras watched mostly songbird nests, and the game keeps them
+  // from the nests of birds over 300 g (its own line).
+  function robber(p) {
+    const big = (p.def.mass || 0) > 300;
+    const cand = big ? ROBBERS.filter((c) => c.guild !== 'Rodent' && c.guild !== 'Arthropod') : ROBBERS.slice();
+    if (OPEN_NESTS.has(p.slot)) {
+      const near = { Corvid: new Map(), 'Other birds': new Map() };
+      within(p.tile, 2, (j) => {
+        for (const q of pairsAt[j]) {
+          if (q === p || q.def.invader) continue;
+          const n = BIRD_ROBBERS[q.def.sci] ?? (q.def.raider ? 10 : 0);
+          if (n && q.def.sci !== COWBIRD) near[q.def.raider ? 'Corvid' : 'Other birds'].set(q.def, n);
+        }
+      });
+      for (const g in near) {
+        let tot = 0; for (const n of near[g].values()) tot += n;
+        const gw = GUILD[g] - (g === 'Other birds' ? BIRD_ROBBERS[COWBIRD] : 0);
+        for (const [d, n] of near[g]) cand.push({ name: d.name, guild: g, bird: true, w: gw * n / tot });
+      }
+      if (sim.cowbirds && hasLawn(p.tile)) cand.push({ name: 'Brown-headed Cowbird', guild: 'Other birds', bird: true, w: BIRD_ROBBERS[COWBIRD] });
+    }
+    let r = 0; for (const c of cand) r += c.w;
+    if (!r) return null;
+    r *= R();
+    for (const c of cand) { r -= c.w; if (r <= 0) return c; }
+    return cand[cand.length - 1];
+  }
+  const hasLawn = (i) => { let n = 0; within(i, 2, (j) => { if (isSprawl(terr[j])) n++; }); return n > 0; };
 
   function canBreed(p) {
     const def = p.def;
@@ -687,16 +731,8 @@ export function createSim(opts = {}) {
         risk += mice;
       }
       if (OPEN_NESTS.has(p.slot) && atEdge(p.tile)) risk *= 1.5;
-      // The losses above are the snakes' and mammals', the commonest nest robbers on camera across North America
-      // (DeGregorio et al. 2016). Birds add to them: corvids took 31% of songbird clutches in Britain (Barton et al. 2025),
-      // and birds and cowbirds made 40 of 126 losses in Texas (Reidy et al. 2012). Here a jay, crow or magpie nesting within
-      // 2 hexes adds three sevenths again, so where one is near it makes three losses in ten; two or more add twice that.
-      let raider = null, nr = 0;
-      if (OPEN_NESTS.has(p.slot)) for (let d = 0; d <= 2 && nr < 2; d++) for (const j of RING[p.tile][d]) for (const q of pairsAt[j]) if (q.def.raider && q !== p && nr < 2) { nr++; raider = raider || q; }
-      const corvid = 0.43 * nr;
-      if (OPEN_NESTS.has(p.slot)) risk *= 1 + corvid;
       if (guardOf(p.tile, p)) risk *= GUARD;
-      if (R() < risk) { failNest(p, raider && R() < corvid / (1 + corvid) ? 'corvid' : by, raider && raider.def); return; }
+      if (R() < risk) { const who = by === 'predator' ? robber(p) : null; failNest(p, by, who && who.name ? who : null); return; }
     }
     // the two adults. ad[1] is the one that sits; where only one parent raises the young (care, data/lifehistory.json)
     // the other, ad[0], is gone from the laying of the eggs until the young are raised, as a drake leaves the duck.

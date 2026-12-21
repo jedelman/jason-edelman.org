@@ -72,6 +72,7 @@ still borrows its summer birds.
     python3 -I lengths.py raw out .                                   # published total lengths of the game's birds, for the drawn-to-scale check (lengths.json)
     python3 -I lifehistory.py raw out . && python3 pack.py raw out ../js/geo   # incubation and fledging days, and which parent sits and feeds (lifehistory.json, shipped as LIFE)
     python3 -I predation.py raw out . && python3 pack.py raw out ../js/geo     # which birds hunt birds, what share and what sizes (predation.json, shipped as AVI)
+    MIN_PX=3 python3 -I nestpredators.py raw . [--fetch]                      # who robs nests and where each lives (nestpredators.json, shipped as js/geo/nestpred.js)
 
 The songs heard, for the 30 painted birds (a birds.json of `{sci, name, id, lo, hi, len, voice}`, written from `js/data.js`):
 
@@ -285,6 +286,15 @@ A bird with its own share but too few named prey takes its genus's prey sizes (`
 study takes its genus's figures only where two or more of the genus are hunters within 0.3 of each other in share
 (`g`), so no falcon is guessed; carrion eaters are left out. 33 birds: 26 their own, 3 with their genus's prey
 sizes, 4 from their genus. `pack.py` ships it as `AVI` in `birds.js` and `measures.js`.
+
+**`nestpredators.py`** writes `nestpredators.json`: who robs nests, from Appendix B of DeGregorio et al. 2016 (the
+supplement Jason sent; `raw/degregorio/appendix-b.docx`, not committed), and where each named ground robber lives, from
+GBIF occurrence-density map tiles (one tile per species, zoom 1, `raw/gbif-maps/`, fetched with `--fetch`, one request
+at a time). A two-degree cell counts only where at least three of its map pixels hold records (`MIN_PX`), so single
+strays drop out: without it a garter snake turned up in Hawaii and a bear at Utqiagvik. The grid is not widened, or
+Florida's snakes reach Havana. Two names in the appendix are corrected (Sciurus vulgaris, a Eurasian squirrel, as the
+American red squirrel; Ursus americana as Ursus americanus). The birds that robbed nests are kept by count; the game
+places them by where they nest, not from the maps. `js/nestpred.js` reads it.
 
 **`lengths.py`** writes `lengths.json`: the total length, bill to tail, of the 514 of the game's birds that the
 Amniote Life History Database lists (Myhrvold et al. 2015, Ecology 96:3109; its metadata states no copyright

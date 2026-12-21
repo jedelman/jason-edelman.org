@@ -6,6 +6,7 @@ import { T, isSprawl, isWood, DAY, DAYS_PER_SEASON, EAT, SPECIES } from './data.
 import { SWEEP, DUSK, NIGHT } from './sim.js';
 import { portrait } from './birdart.js';
 import { groupOf, flocks } from './groups.js';
+import { robberShort } from './nestpred.js';
 
 const LS = 1.6;
 const hsh = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
@@ -342,7 +343,7 @@ export function createRenderer(canvas, sim) {
       case 'raid': case 'fail': {
         const p = nestPos(e.pair);
         rings.push({ x: p._nx, y: p._ny, t0: t, life: 1.6, c: '#ff6a5a', r: 20 });
-        floats.push({ x: p._nx, y: p._ny - 8, t0: t, life: 2.6, text: e.type === 'fail' ? 'starved' : e.by === 'cat' ? 'cat' : e.by === 'mice' ? 'mice' : e.by === 'fire' ? 'fire' : e.by === 'hawk' ? 'taken' : e.by === 'corvid' ? 'robbed' : 'raided', c: '#ff9a8a' });
+        floats.push({ x: p._nx, y: p._ny - 8, t0: t, life: 2.6, text: e.type === 'fail' ? 'starved' : e.by === 'cat' ? 'cat' : e.by === 'mice' ? 'mice' : e.by === 'fire' ? 'fire' : e.by === 'hawk' ? 'taken' : e.by === 'predator' && e.who ? robberShort(e.who.name) : 'raided', c: '#ff9a8a' });
         break;
       }
       case 'offerGone':

@@ -438,7 +438,7 @@ export const nestDays = (def) => (def.life ? Math.min(3.2, Math.max(0.6, 1.1 * M
 // The birds in play. These three are live bindings: setRoster swaps them for a place's own list.
 // drawn to scale from their measurements, like every other bird
 for (const d of CLASSIC) { const v = MEASURES[d.sci]; d.art.mm = { mass: v[0], beak: v[1], bdepth: v[2], tarsus: v[3], wing: v[4], tail: v[5], hwi: v[6] }; withLife(d, LIFE[d.sci]); withAvi(d, AVI[d.sci], v[0]); }
-// jays and crows rob nests: in nest-camera studies corvids took 31% of songbird clutches in Britain (Barton et al. 2025)
+// jays and crows rob nests: corvids made 136 of 1,764 nest robberies on camera across North America (DeGregorio et al. 2016)
 for (const d of CLASSIC) if (d.id === 'blja') d.raider = true;
 export let SPECIES = CLASSIC, SP = {}, NATIVES = [];
 export function setRoster(list) {

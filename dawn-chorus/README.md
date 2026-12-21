@@ -411,11 +411,15 @@ catches one in five it goes for, fewer from a flock (Roth and Lima 2003). It tak
 (Cox et al. 2012). When it takes an adult, the rule is the one removal experiments found (Marra and Holmes 1997):
 a lost mate that was not sitting is replaced and the survivor waits for it, and when the sitting bird is taken the
 nest fails and the territory empties. A hawk that finds too few birds of its size goes hungry and leaves, so the
-hunters follow their prey. Jays, crows and magpies rob open nests near their own: nest cameras put birds at about
-three losses in ten (Barton et al. 2025; Reidy and Thompson 2012), on top of the snakes and mammals that the old nest
-risk already stood for (DeGregorio et al. 2016). Not yet matched: which predators raid nests in which region (snakes
-in the south, mammals in the north, rodents on the plains: DeGregorio et al. 2016 report the pattern, but their
-figures are behind a paywall), and the numbers of the predators the game draws in no other way, its cats included.
+hunters follow their prey. Every raided nest now has a robber, and it is one that lives
+where you are. Jason sent the supplement of DeGregorio et al. 2016 ("Here's supplementary data for the predator
+article"): 1,764 robberies on camera at North American nests, named by predator. The game keeps the chance of a raid
+as it was, because the paper found that how many kinds of predator live at a place says little about how often its
+nests are robbed, and draws the robber from the animals that live at the place (GBIF occurrence maps) and the birds
+nesting near the nest, each weighted by how often it was caught on camera. At Norfolk it is mostly ratsnakes and
+raccoons; at Fairbanks red squirrels and coyotes; at Utqiagvik arctic foxes. In Hawaii, the Caribbean and the far
+south no camera filmed, so there the robber goes unnamed. Not yet matched: the numbers of the predators the game draws
+in no other way, its cats included, and how much of the loss is the raptors' (12.5% on camera, much less in the game).
 
 **What is a sketch.** A bird that is not one of the painted thirty gets its colours from its family or
 genus, so the picture is a sketch and not a field mark. Its song has

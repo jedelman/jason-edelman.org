@@ -664,10 +664,12 @@ export async function placeAt(lat, lon, label) {
   r.playable = r.species.length >= MIN_BIRDS || (!r.cell.from && r.species.length >= MIN_ISLAND);
   return r;
 }
+// where the classic land lies, for the animals that live around it: "near 40 degrees north" on the eastern seaboard (biomes.js)
+const CLASSIC_AT = [40, -75];
 // Make a place the one in play (null for the classic land). Returns what createSim needs.
 export function enter(place) {
-  if (!place) { setGroundNames(null); setRoster(CLASSIC); return { land: CLASSIC_LAND, cowbirds: true, guests: null }; }
+  if (!place) { setGroundNames(null); setRoster(CLASSIC); return { land: CLASSIC_LAND, cowbirds: true, guests: null, at: CLASSIC_AT }; }
   setGroundNames(place.land.names, place.land.lawn);
   setRoster([...place.species, ...place.invaders]);
-  return { land: place.land, cowbirds: place.parasites.length > 0, guests: { winter: place.winter, passing: place.passing } };
+  return { land: place.land, cowbirds: place.parasites.length > 0, guests: { winter: place.winter, passing: place.passing }, at: [place.lat, place.lon] };
 }
