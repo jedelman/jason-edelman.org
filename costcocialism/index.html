@@ -102,9 +102,9 @@
     @media (prefers-reduced-motion: no-preference) {
       .tag-hero { animation: swing 1.6s var(--ease-out) both; }
       .stamp-hero { animation: thunk 0.45s var(--ease-out) 1.05s both; }
-      @keyframes swing { from { transform: rotate(-10deg); } to { transform: rotate(4deg); } }
-      @keyframes thunk { from { opacity: 0; transform: rotate(-7deg) scale(1.9); } to { opacity: 1; transform: rotate(-7deg) scale(1); } }
     }
+    @keyframes swing { from { transform: rotate(-10deg); } to { transform: rotate(4deg); } }
+    @keyframes thunk { from { opacity: 0; transform: rotate(-7deg) scale(1.9); } to { opacity: 1; transform: rotate(-7deg) scale(1); } }
 
     @media (max-width: 52rem) {
       .hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); min-height: 0; padding-bottom: var(--space-2xl); }
@@ -117,7 +117,7 @@
     }
 
     main { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem var(--space-3xl); }
-    .cards, .ledger, .line, ol.same { max-width: 62rem; }
+    .cards, .line { max-width: 62rem; }
     section { padding-top: clamp(3rem, 2rem + 3vw, 5rem); }
 
     /* Aisle placards: the section labels, hung from the ceiling. */
@@ -183,40 +183,71 @@
     }
     .score { font-family: var(--mono); font-weight: 600; margin-top: var(--space-md); }
 
-    /* One list, two feelings */
-    .flip { display: inline-flex; border: 3px solid var(--ink); margin: var(--space-sm) 0 var(--space-lg); }
-    .flip button {
-      font: 700 1rem/1 var(--sans); font-stretch: 85%; letter-spacing: 0.02em; text-transform: uppercase; min-height: 44px; padding: 0.75rem 1.1rem;
-      border: 0; cursor: pointer; background: var(--concrete); color: var(--ink);
+    /* The declaration: a form at the door */
+    .form { position: relative; max-width: 62rem; margin-top: var(--space-lg); background: var(--paper); border: 3px solid var(--ink); }
+    .form-head {
+      display: flex; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; padding: 0.6rem 1.25rem;
+      background: var(--ink); color: var(--concrete); font: 600 0.8rem/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
     }
-    .flip button[aria-pressed="true"] { background: var(--ink); color: var(--concrete); }
-    .flip button[data-feel="despise"][aria-pressed="true"] { background: var(--red); }
-    .listhead { font: 900 clamp(1.9rem, 1rem + 3vw, 2.8rem)/1 var(--stencil); text-transform: uppercase; margin: 0 0 var(--space-md); }
-    .listhead .despise { color: var(--red); }
-    ol.same { list-style: none; counter-reset: n; padding: 0; margin: 0; border-top: 3px solid var(--ink); }
-    ol.same li { counter-increment: n; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 0.75rem; padding: var(--space-md) 0; border-bottom: 1px solid var(--ink); }
-    ol.same li::before { content: counter(n, decimal-leading-zero); font: 600 1rem/1.5 var(--mono); color: var(--red); padding-top: 0.1rem; }
-    ol.same strong { display: block; font-size: 1.2rem; }
-    ol.same span { color: var(--muted); font-size: 0.98rem; }
-    .note { font-family: var(--mono); font-size: 0.9rem; margin-top: var(--space-md); }
-
-    /* The ledger: five articles of faith */
-    .ledger { list-style: none; counter-reset: art; padding: 0; margin: var(--space-lg) 0 0; border-top: 3px solid var(--ink); }
-    .ledger li {
-      counter-increment: art; display: grid; grid-template-columns: 3rem minmax(0, 1.1fr) minmax(0, 1fr);
-      gap: var(--space-md) var(--space-xl); padding: var(--space-lg) 0; border-bottom: 1px solid var(--ink);
+    .form .row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: var(--space-sm) var(--space-lg); align-items: center; padding: var(--space-md) 1.25rem; }
+    .form .row:not(:last-of-type) { border-bottom: 1px solid var(--ink); }
+    .form .row-feel { background: var(--concrete); }
+    .num { font: 900 1.6rem/1 var(--stencil); color: var(--red); }
+    .article { margin: 0; font-weight: 700; font-size: 1.2rem; line-height: 1.3; }
+    .marks { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+    .marks label {
+      display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 0.8rem; cursor: pointer;
+      border: 2px solid var(--ink); background: var(--concrete); font: 600 0.85rem/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase;
     }
-    .ledger li::before { content: counter(art, upper-roman); font: 900 2.1rem/1 var(--stencil); color: var(--red); }
-    .ledger .tenet { font-weight: 700; font-size: 1.2rem; line-height: 1.3; margin: 0 0 var(--space-sm); }
-    .ledger .who { font: 600 0.8rem/1.35 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 0; }
-    .ledger .at { display: block; font: 600 0.72rem/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--space-sm); }
-    .ledger .practice p { font-size: 1.1rem; margin: 0 0 var(--space-md); }
-    .ledger .stamp { font-size: 1.3rem; }
+    .marks input { appearance: none; -webkit-appearance: none; flex: none; width: 1.05rem; height: 1.05rem; margin: 0; border: 2px solid var(--ink); background: var(--paper); }
+    .marks input:checked { background: var(--red); box-shadow: inset 0 0 0 2px var(--paper); }
+    .marks label:has(input:checked) { background: var(--ink); color: var(--concrete); }
+    .marks label:has(input:checked) input { border-color: var(--concrete); }
+    .form .filed { display: none; position: absolute; right: 1.25rem; bottom: -2.9rem; }
+    .form[data-complete] .filed { display: inline-block; }
+    @media (prefers-reduced-motion: no-preference) {
+      .form[data-complete] .filed { animation: thunk 0.45s var(--ease-out) both; }
+    }
     @media (max-width: 44rem) {
-      .ledger li { grid-template-columns: 2rem minmax(0, 1fr); column-gap: var(--space-md); }
-      .ledger .practice { padding-top: var(--space-sm); }
-      .ledger .practice { grid-column: 2; }
+      .form .row { grid-template-columns: 2rem minmax(0, 1fr); }
+      .marks { grid-column: 2; }
     }
+
+    /* The slip: your declaration, carried into each aisle */
+    .slip {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); width: fit-content; max-width: 46rem;
+      margin: 0 0 var(--space-lg); padding: 0.55rem 0.85rem; background: var(--paper); border: 2px dashed var(--ink);
+      font: 600 0.8rem/1.4 var(--mono); letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .slip .mark { padding: 0.05rem 0.45rem; border: 2px solid var(--ink); }
+    .slip .mark[data-v="agree"] { background: var(--ink); color: var(--concrete); }
+    .slip q { flex-basis: 100%; font: 700 1.05rem/1.35 var(--sans); text-transform: none; letter-spacing: 0; quotes: "\201C" "\201D"; }
+
+    /* The receipt */
+    .audit { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: var(--space-lg) var(--space-2xl); align-items: start; }
+    .receipt { background: var(--paper); border: 2px solid var(--ink); padding: var(--space-lg) 1.25rem; font: 500 0.92rem/1.45 var(--mono); }
+    .receipt .rh { max-width: none; text-align: center; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding-bottom: var(--space-sm); margin-bottom: 0; border-bottom: 2px dashed var(--ink); }
+    .receipt ol { list-style: none; padding: 0; margin: 0; }
+    .receipt li { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; gap: 0.1rem 0.5rem; padding: 0.7rem 0; border-bottom: 1px dashed var(--ink); }
+    .receipt .n { font-weight: 600; color: var(--red); }
+    .receipt .k, .receipt .v { font-weight: 600; text-transform: uppercase; }
+    .receipt .c { grid-column: 2 / -1; color: var(--muted); }
+    .receipt .out { grid-column: 2 / -1; text-transform: uppercase; letter-spacing: 0.06em; }
+    .receipt .out:empty { display: none; }
+    .receipt .out.hit { color: var(--red); font-weight: 600; }
+    .receipt .tot { display: flex; justify-content: space-between; gap: var(--space-md); max-width: none; margin: 0; padding-top: 0.6rem; font-weight: 600; text-transform: uppercase; }
+    .receipt .tot.big { font-size: 1.2rem; }
+    .audit .punch { margin-top: 0; }
+    @media (max-width: 52rem) { .audit { grid-template-columns: minmax(0, 1fr); } }
+
+    /* The appeals */
+    .appeals { list-style: none; padding: 0; margin: var(--space-lg) 0 0; max-width: 62rem; border-top: 3px solid var(--ink); }
+    .appeals > li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: var(--space-md) var(--space-2xl); padding: var(--space-xl) 0; border-bottom: 1px solid var(--ink); }
+    .claim { margin: 0; font: 900 clamp(1.6rem, 1.1rem + 1.6vw, 2.4rem)/1 var(--stencil); text-transform: uppercase; }
+    .claim::before { content: "Appeal"; display: block; margin-bottom: var(--space-sm); font: 600 0.75rem/1.3 var(--mono); letter-spacing: 0.14em; color: var(--muted); }
+    .ruling .punch { margin-top: var(--space-md); }
+    .ruling .stamp { font-size: 1.3rem; margin-top: var(--space-sm); }
+    @media (max-width: 44rem) { .appeals > li { grid-template-columns: minmax(0, 1fr); } }
 
     /* The checkout */
     .line { background: var(--ink); color: var(--concrete); padding: clamp(2rem, 1rem + 4vw, 4rem) clamp(1.25rem, 0.5rem + 3vw, 3.5rem); }
@@ -233,8 +264,19 @@
     .exit-sign { display: inline-block; background: var(--red); color: var(--concrete); font: 900 1.7rem/1 var(--stencil); letter-spacing: 0.05em; text-transform: uppercase; padding: 0.3rem 0.7rem 0.25rem; }
     .exit .if { font: 600 0.8rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: var(--space-md) 0 var(--space-sm); }
     .exit p:not(.if) { font-size: 1.15rem; margin: 0; }
+    .take {
+      margin-top: var(--space-lg); min-height: 44px; padding: 0.75rem 1.1rem; cursor: pointer;
+      font: 700 1rem/1 var(--sans); font-stretch: 85%; letter-spacing: 0.02em; text-transform: uppercase;
+      border: 3px solid var(--ink); background: var(--concrete); color: var(--ink);
+    }
+    .take:hover { background: var(--ink); color: var(--concrete); }
+    .exit[data-taken] .take { background: var(--red); border-color: var(--red); color: var(--concrete); }
+    .exits[data-decided] .exit:not([data-taken]) { opacity: 0.55; }
     .exit .mine { display: none; position: absolute; top: var(--space-md); right: var(--space-md); font-size: 1.2rem; }
-    body[data-feel="love"] .exit-a .mine, body[data-feel="despise"] .exit-b .mine { display: inline-block; }
+    .exit[data-taken] .mine { display: inline-block; }
+    @media (prefers-reduced-motion: no-preference) {
+      .exit[data-taken] .mine { animation: thunk 0.45s var(--ease-out) both; }
+    }
 
     footer.sources { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem var(--space-2xl); font-size: 0.9rem; color: var(--muted); }
     footer.sources .label { font: 600 0.8rem/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border-top: 2px dashed var(--ink); padding-top: var(--space-md); }
@@ -267,23 +309,63 @@
 
 <main>
 
+<section aria-labelledby="desk">
+  <div class="placard"><span class="aisle">Entrance</span><span class="name">Membership desk</span></div>
+  <h2 id="desk">Declare before you shop</h2>
+  <p>Mark each line. Your answers stay on this page.</p>
+  <form class="form" id="declare">
+    <div class="form-head"><span>Form MV-1 · Declaration of member values</span><span>Member copy</span></div>
+    <div class="row row-feel" role="radiogroup" aria-labelledby="q-feel">
+      <span class="num" aria-hidden="true"></span>
+      <p class="article" id="q-feel">How do you feel about Costco?</p>
+      <span class="marks"><label><input type="radio" name="feel" value="love"> I love it</label><label><input type="radio" name="feel" value="despise"> I despise it</label></span>
+    </div>
+    <div class="row" role="radiogroup" aria-labelledby="q-a1">
+      <span class="num" aria-hidden="true">I</span>
+      <p class="article" id="q-a1">Prices should be set by the market, not by a person.</p>
+      <span class="marks"><label><input type="radio" name="a1" value="agree"> Agree</label><label><input type="radio" name="a1" value="disagree"> Disagree</label></span>
+    </div>
+    <div class="row" role="radiogroup" aria-labelledby="q-a2">
+      <span class="num" aria-hidden="true">II</span>
+      <p class="article" id="q-a2">I'd rather choose for myself than have someone choose for me.</p>
+      <span class="marks"><label><input type="radio" name="a2" value="agree"> Agree</label><label><input type="radio" name="a2" value="disagree"> Disagree</label></span>
+    </div>
+    <div class="row" role="radiogroup" aria-labelledby="q-a3">
+      <span class="num" aria-hidden="true">III</span>
+      <p class="article" id="q-a3">Wages should be set by the market.</p>
+      <span class="marks"><label><input type="radio" name="a3" value="agree"> Agree</label><label><input type="radio" name="a3" value="disagree"> Disagree</label></span>
+    </div>
+    <div class="row" role="radiogroup" aria-labelledby="q-a4">
+      <span class="num" aria-hidden="true">IV</span>
+      <p class="article" id="q-a4">If I pay to be a member, I should get a vote.</p>
+      <span class="marks"><label><input type="radio" name="a4" value="agree"> Agree</label><label><input type="radio" name="a4" value="disagree"> Disagree</label></span>
+    </div>
+    <span class="stamp filed">Filed</span>
+  </form>
+</section>
+
 <section class="notice" aria-label="Notice to members">
-  <p class="intro">The economist Ludwig von Mises said socialism could never work out prices. In 1936 Oskar Lange answered him with a design now called market socialism. A Central Planning Board would set prices by trial and error, managers would follow its rules instead of chasing profit, and shoppers would keep “freedom of choice in consumption.”</p>
+  <p class="intro">For comparison: in 1936 the economist Oskar Lange answered Ludwig von Mises, who said socialism could never work out prices, with a design now called market socialism. A Central Planning Board would set prices by trial and error, managers would follow its rules instead of chasing profit, and shoppers would keep “freedom of choice in consumption.”</p>
 </section>
 
 <section aria-labelledby="plan">
   <div class="placard" id="plan"><span class="aisle">Aisle 01</span><span class="name">Exhibit A</span></div>
+  <p class="slip" data-art="a1"><span>Article I · you marked</span> <span class="mark">Not marked</span> <q>Prices should be set by the market, not by a person.</q></p>
   <p class="lede">No market held that price. A man did.</p>
   <blockquote>
     <p>If you raise the effing hot dog, I will kill you. Figure it out.</p>
     <footer>Jim Sinegal, Costco's co-founder, to his successor Craig Jelinek, as Jelinek tells it (<cite>CNN</cite>, 2024)</footer>
     <span class="stamp">By order</span>
   </blockquote>
+  <p class="after">Friedrich Hayek, on the other side of Lange's argument, called the price system “a mechanism for communicating information,” one that works “less perfectly as prices grow more rigid.” A hot dog that has cost $1.50 since the 1980s says nothing about the price of beef.</p>
 </section>
 
 <section aria-labelledby="petition">
   <div class="placard" id="petition"><span class="aisle">Aisle 02</span><span class="name">Exhibit B</span></div>
-  <div class="exhibit">
+  <p class="slip" data-art="a2"><span>Article II · you marked</span> <span class="mark">Not marked</span> <q>I'd rather choose for myself than have someone choose for me.</q></p>
+  <p class="lede">Somebody chose first.</p>
+  <p class="after">Costco stocks “less than 4,000 active stock keeping units (SKUs) per warehouse … significantly less than other broadline retailers.” Milton and Rose Friedman called their 1980 book <cite>Free to Choose</cite>. Costco's members are free to choose from what's left.</p>
+  <div class="exhibit after">
     <div class="pallet"><span>9,000+</span></div>
     <div>
       <p class="what">Signatures to bring back the Polish dog.</p>
@@ -297,12 +379,11 @@
     <footer>Richard Galanti, Costco's chief financial officer, to <cite>The Seattle Times</cite>, July 2018</footer>
   </blockquote>
   <p class="after">It hasn't come back.</p>
-  <p>In fiscal 2026 membership fees came to $5.9 billion, equal to half of Costco's operating income.</p>
-  <p class="punch">The members pay. The shareholders vote, one vote per share.</p>
 </section>
 
 <section aria-labelledby="wage">
   <div class="placard" id="wage"><span class="aisle">Aisle 03</span><span class="name">Exhibit C</span></div>
+  <p class="slip" data-art="a3"><span>Article III · you marked</span> <span class="mark">Not marked</span> <q>Wages should be set by the market.</q></p>
   <div class="exhibit">
     <div class="tag tag-shelf">
       <div class="tag-head">Hourly · U.S. average</div>
@@ -314,19 +395,41 @@
       <span class="stamp">Norm exceeded</span>
     </div>
   </div>
-  <p class="after">Costco keeps pay “better than the industry average for much of our workforce,” on purpose. Its philosophy is “not to seek to minimize their wages and benefits.”</p>
-  <p>Lange's workers would choose their jobs: “laborers offer their services to the industry or occupation paying the highest wages.” His editor was frank about the work itself.</p>
+  <p class="after">Costco keeps pay “better than the industry average for much of our workforce,” on purpose. Its philosophy is “not to seek to minimize their wages and benefits.” Even Lange's market socialism sent workers where the pay was highest: “laborers offer their services to the industry or occupation paying the highest wages.”</p>
+  <p>In 2004 Costco beat Wall Street's expectations, with quarterly profit up 25%, and its stock fell 4%. One worry was the wages. The Street, <cite>BusinessWeek</cite> reported, “believes that shareholders are best served if employers do all they can to hold down costs, including the cost of labor.” A Deutsche Bank analyst put it this way: “At Costco, it's better to be an employee or a customer than a shareholder.”</p>
+  <p>Costco kept paying. In fiscal 2026 it earned $9.2 billion.</p>
+  <p class="punch">Either Costco is a market failure, or neoliberalism is. It can't be both.</p>
+</section>
+
+<section aria-labelledby="dues">
+  <div class="placard" id="dues"><span class="aisle">Aisle 04</span><span class="name">Exhibit D</span></div>
+  <p class="slip" data-art="a4"><span>Article IV · you marked</span> <span class="mark">Not marked</span> <q>If I pay to be a member, I should get a vote.</q></p>
+  <div class="exhibit">
+    <div class="tag tag-shelf">
+      <div class="tag-head">Membership · per year</div>
+      <div class="tag-price"><span class="vh">$65.00</span><span class="cur" aria-hidden="true">$</span><span class="whole" aria-hidden="true">65</span><span class="cents" aria-hidden="true">00</span></div>
+      <div class="tag-foot">Was $60 · No vote incl.</div>
+    </div>
+    <div>
+      <p class="what">The basic membership in the U.S. Raised from $60 in 2024.</p>
+      <p class="when">84.1 million paid members.</p>
+      <span class="stamp">Dues paid</span>
+    </div>
+  </div>
+  <p class="after">In fiscal 2026 membership fees came to $5.9 billion, equal to half of Costco's operating income. Pay dues to a homeowners association and you elect its board. Costco's board is elected too, by its shareholders: “each share of common stock is entitled to one vote.”</p>
+  <p>Around 5% of Costco's 355,000 employees are represented by unions. In January 2025 Costco's Teamsters, 18,000 workers in six states, voted overwhelmingly to strike if they had no new contract by midnight on Friday, January 31, when the old one expired. On Saturday the union announced a tentative deal. Market socialism didn't promise workers a vote either. Lange's editor was frank.</p>
   <blockquote>
     <p>It is perfectly true that the administration of an industry … must be organized to a considerable extent on the autocratic principle.</p>
     <footer>Benjamin E. Lippincott, in his introduction to Lange's essay (1938), p. 33</footer>
   </blockquote>
-  <p class="after">He hoped to temper it with “effective consultation between workers and management.” At Costco, around 5% of 355,000 employees are represented by unions. In January 2025 Costco's Teamsters, 18,000 workers in six states, voted overwhelmingly to strike if they had no new contract by midnight on Friday, January 31, when the old one expired. On Saturday the union announced a tentative deal.</p>
+  <p class="after">He hoped to temper it with “effective consultation between workers and management.”</p>
+  <p class="punch">The members pay. The workers work. The shareholders vote, one vote per share.</p>
 </section>
 
 <section aria-labelledby="who">
-  <div class="placard"><span class="aisle">Aisle 04</span><span class="name">Quiz</span></div>
+  <div class="placard"><span class="aisle">Aisle 05</span><span class="name">Quiz</span></div>
   <h2 id="who">Planning board or warehouse club?</h2>
-  <p>Lange thanked Mises with a proposal: a statue of him in “the great hall of the Ministry of Socialization or of the Central Planning Board.” In 2026 Costco filed its annual report. Who said what?</p>
+  <p>Lange's 1938 book, or Costco's 2026 annual report. Who said what?</p>
 
   <div class="cards" id="quiz">
     <div class="card" data-answer="costco" data-source="Costco, 2026 Annual Report, letter to shareholders">
@@ -363,89 +466,69 @@
   <p class="score" id="score" aria-live="polite"></p>
 </section>
 
-<section aria-labelledby="same">
-  <div class="placard"><span class="aisle">Aisle 05</span><span class="name">One list</span></div>
-  <h2 id="same">Two feelings</h2>
-  <div class="flip" role="group" aria-label="How do you feel about Costco?">
-    <button type="button" data-feel="love" aria-pressed="true">I love Costco</button>
-    <button type="button" data-feel="despise" aria-pressed="false">I despise Costco</button>
+<section aria-labelledby="receipt">
+  <div class="placard"><span class="aisle">Aisle 06</span><span class="name">Audit</span></div>
+  <h2 id="receipt">Your receipt</h2>
+  <div class="audit">
+    <div class="receipt">
+      <p class="rh">Costcocialism · Member copy</p>
+      <ol>
+        <li id="r-a1"><span class="n">I</span><span class="k">Prices set by the market</span><span class="v">—</span><span class="c">Costco: $1.50 by order since the 1980s</span><span class="out"></span></li>
+        <li id="r-a2"><span class="n">II</span><span class="k">Choose for myself</span><span class="v">—</span><span class="c">Costco: under 4,000 items, chosen first</span><span class="out"></span></li>
+        <li id="r-a3"><span class="n">III</span><span class="k">Wages set by the market</span><span class="v">—</span><span class="c">Costco: above average, on purpose</span><span class="out"></span></li>
+        <li id="r-a4"><span class="n">IV</span><span class="k">Dues buy a vote</span><span class="v">—</span><span class="c">Costco: $65 a year, no vote</span><span class="out"></span></li>
+      </ol>
+      <p class="tot"><span>Feeling about Costco</span><span id="r-feel">—</span></p>
+      <p class="tot big"><span>Contradictions held</span><span id="r-count">—</span></p>
+    </div>
+    <div>
+      <p class="punch" id="summary" aria-live="polite">Mark the declaration at the door to total this receipt.</p>
+      <noscript><p>This receipt totals itself when scripts run. Without them, count the articles you agreed with. If you love Costco, that's how many contradictions you hold.</p></noscript>
+    </div>
   </div>
-  <p class="listhead" id="listhead" aria-live="polite">Why you love it</p>
-  <ol class="same">
-    <li><div><strong>Someone else chose what's on the shelf.</strong><span>“Less than 4,000 active stock keeping units (SKUs) per warehouse … significantly less than other broadline retailers.”</span></div></li>
-    <li><div><strong>You buy the size they set.</strong><span>“Case, carton, or multiple-pack quantities only.”</span></div></li>
-    <li><div><strong>You pay to get in.</strong><span>$65 a year in the U.S., raised from $60 in 2024. 84.1 million paid members.</span></div></li>
-  </ol>
-  <p class="note" id="note">Switch the button.</p>
 </section>
 
-<section aria-labelledby="objection">
-  <div class="placard"><span class="aisle">Aisle 06</span><span class="name">The objection</span></div>
-  <h2 id="objection">“Every company plans.”</h2>
-  <p>It does. Ronald Coase, who later won a Nobel prize, said so in 1937. A worker who moves between departments, he wrote, “does not go because of a change in relative prices, but because he is ordered to do so.” Borrowing a picture from D. H. Robertson, he called firms “islands of conscious power in this ocean of unconscious co-operation,” and said the planning inside them is “akin to what is normally called economic planning.”</p>
-  <p class="after">Costco's island has 355,000 workers. “Then I'll shop somewhere else.” You can. Lange promised that much too: “freedom of choice in consumption.” The big decision, how much to save and invest, he left to “the Central Planning Board, and not the consumers.” At Costco a board makes it. In 2024 it paid shareholders a special dividend of $15 a share, $6.7 billion in all.</p>
-  <p class="punch">You choose. They decide.</p>
-</section>
-
-<section aria-labelledby="faith">
-  <div class="placard"><span class="aisle">Aisle 07</span><span class="name">Articles of faith</span></div>
-  <h2 id="faith">What the faithful love</h2>
-  <ol class="ledger">
+<section aria-labelledby="appeal">
+  <div class="placard"><span class="aisle">Aisle 07</span><span class="name">Appeals</span></div>
+  <h2 id="appeal">Before anything gives</h2>
+  <p>Members may appeal. Three grounds are on file.</p>
+  <ol class="appeals">
     <li>
-      <div>
-        <p class="tenet">The price system is “a mechanism for communicating information.” It works “less perfectly as prices grow more rigid.”</p>
-        <p class="who">F. A. Hayek, 1945</p>
-      </div>
-      <div class="practice">
-        <span class="at">What they love</span>
-        <p>A hot dog that has cost $1.50 since the 1980s, and so says nothing about the price of beef.</p>
-        <span class="stamp">Heresy</span>
+      <p class="claim">“Every company plans.”</p>
+      <div class="ruling">
+        <p>It does. Ronald Coase, who later won a Nobel prize, said so in 1937. A worker who moves between departments, he wrote, “does not go because of a change in relative prices, but because he is ordered to do so.” Borrowing a picture from D. H. Robertson, he called firms “islands of conscious power in this ocean of unconscious co-operation,” and said the planning inside them is “akin to what is normally called economic planning.”</p>
+        <p>Costco's island has 355,000 workers. So yes: what you love there was planned.</p>
+        <span class="stamp">Granted</span>
       </div>
     </li>
     <li>
-      <div>
-        <p class="tenet"><cite>Free to Choose.</cite></p>
-        <p class="who">Milton and Rose Friedman, 1980</p>
-      </div>
-      <div class="practice">
-        <span class="at">What they love</span>
-        <p>A warehouse that stocks “significantly less than other broadline retailers,” because someone else did the choosing.</p>
-        <span class="stamp">Heresy</span>
+      <p class="claim">“I can shop somewhere else.”</p>
+      <div class="ruling">
+        <p>You can. Lange promised that much too: “freedom of choice in consumption.” The big decision, how much to save and invest, he left to “the Central Planning Board, and not the consumers.” At Costco a board makes it. In 2024 it paid shareholders a special dividend of $15 a share, $6.7 billion in all.</p>
+        <p class="punch">You choose. They decide.</p>
+        <span class="stamp">Denied</span>
       </div>
     </li>
     <li>
-      <div>
-        <p class="tenet">Business has “one and only one social responsibility … to increase its profits.”</p>
-        <p class="who">Milton Friedman, 1970</p>
-      </div>
-      <div class="practice">
-        <span class="at">What they love</span>
-        <p>A company that does “not focus in the short-term on maximizing prices charged,” and pays above the industry average for much of its workforce.</p>
-        <span class="stamp">Heresy</span>
+      <p class="claim">“Costco's playing the long game.”</p>
+      <div class="ruling">
+        <p>That's what the faithful say. Costco's 10-K says its pay serves “longer-term objectives,” and Milton Friedman left the door open in 1970. Business has “one and only one social responsibility … to increase its profits,” he wrote, but spending that makes it “easier to attract desirable employes” may be “in the long-run interest of a corporation.” If any wage can turn out to be profit in the long run, no wage can ever count against the doctrine.</p>
+        <p class="punch">That isn't a theory. It's a faith.</p>
+        <span class="stamp">Denied</span>
       </div>
     </li>
   </ol>
-</section>
-
-<section aria-labelledby="verdict">
-  <div class="placard"><span class="aisle">Aisle 08</span><span class="name">The market's verdict</span></div>
-  <h2 id="verdict">“At Costco, it's better to be an employee or a customer than a shareholder.”</h2>
-  <p>A Deutsche Bank analyst said that in 2004. Costco had just beaten Wall Street's expectations, with quarterly profit up 25%, and its stock fell 4%. One worry was the wages. The Street, <cite>BusinessWeek</cite> reported, “believes that shareholders are best served if employers do all they can to hold down costs, including the cost of labor.”</p>
-  <p>Costco kept paying. In fiscal 2026 it earned $9.2 billion.</p>
-  <p class="punch">Either Costco is a market failure, or neoliberalism is. It can't be both.</p>
-  <p class="after">The faithful answer: neither. Costco was maximizing profit all along, only patiently. Its 10-K says its pay serves “longer-term objectives,” and Friedman left that door open in 1970: spending that makes it “easier to attract desirable employes” may be “in the long-run interest of a corporation.” If any wage can turn out to be profit in the long run, no wage can ever count against the doctrine.</p>
-  <p class="punch">That isn't a theory. It's a faith.</p>
 </section>
 
 <section aria-labelledby="warn">
-  <div class="placard"><span class="aisle">Aisle 09</span><span class="name">The economists' warning</span></div>
+  <div class="placard"><span class="aisle">Aisle 08</span><span class="name">The economists' warning</span></div>
   <h2 id="warn">Same danger, or greater</h2>
   <p>Lange designed the planning board. He also named its danger.</p>
   <blockquote>
     <p>It seems to us, indeed, that the real danger of socialism is that of a bureaucratization of economic life … Unfortunately, we do not see how the same, or even greater, danger can be averted under monopolistic capitalism.</p>
     <footer>Oskar Lange, <cite>On the Economic Theory of Socialism</cite> (1938), pp. 109–110</footer>
   </blockquote>
-  <p class="after">Hayek, on the other side of the argument, named the same one.</p>
+  <p class="after">Hayek named the same one.</p>
   <blockquote>
     <p>Competition, on the other hand, means decentralized planning by many separate persons. The half-way house between the two, about which many people talk but which few like when they see it, is the delegation of planning to organized industries, or, in other words, monopoly.</p>
     <footer>F. A. Hayek, “The Use of Knowledge in Society” (1945), p. 521</footer>
@@ -461,15 +544,17 @@
   <div class="exits">
     <div class="exit exit-a">
       <span class="exit-sign">Exit A</span>
-      <p class="if">If you love Costco</p>
-      <p>Then you already like planning. Socialism asks the question the membership card doesn't: who decides?</p>
-      <span class="stamp mine">Your exit</span>
+      <p class="if">If you want the planning</p>
+      <p>Then you already like it. Socialism asks the question the membership card doesn't: who decides?</p>
+      <button type="button" class="take" aria-pressed="false">Take Exit A</button>
+      <span class="stamp mine">Decided by you</span>
     </div>
     <div class="exit exit-b">
       <span class="exit-sign">Exit B</span>
-      <p class="if">If you despise it</p>
-      <p>Then you want the market Hayek meant: “decentralized planning by many separate persons.” They're on Main Street: the hardware store, the bookshop, the butcher. Shop there. It may cost more. The decisions stay on your street.</p>
-      <span class="stamp mine">Your exit</span>
+      <p class="if">If you want the market</p>
+      <p>Then want the one Hayek meant: “decentralized planning by many separate persons.” They're on Main Street: the hardware store, the bookshop, the butcher. Shop there. It may cost more. The decisions stay on your street.</p>
+      <button type="button" class="take" aria-pressed="false">Take Exit B</button>
+      <span class="stamp mine">Decided by you</span>
     </div>
   </div>
 </section>
@@ -480,9 +565,10 @@
   <p class="label">Sources</p>
   <ul>
     <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” “first to lower prices and the last to raise them,” SKUs and “significantly less than other broadline retailers,” “fast-selling models, sizes, and colors,” pack sizes, the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of “approximately $33.00” at the end of 2026; “better than the industry average for much of our workforce”; “not to seek to minimize their wages and benefits”; “longer-term objectives”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
-    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises; the statue), 72 (“freedom of choice in consumption”), 75 (two quiz cards), 79 (“laborers offer their services …”), 82, 85 (“the Central Planning Board, and not the consumers”), 109–110; Lippincott's introduction, pp. 33–34 (“the autocratic principle”; “effective consultation between workers and management”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
+    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises), 72 (“freedom of choice in consumption”), 75 (two quiz cards), 79 (“laborers offer their services …”), 82, 85 (“the Central Planning Board, and not the consumers”), 109–110; Lippincott's introduction, pp. 33–34 (“the autocratic principle”; “effective consultation between workers and management”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
     <li>F. A. Hayek, <a href="https://www.laits.utexas.edu/~mbs31415/HayekUseOfKnowledgeInSociety.pdf">“The Use of Knowledge in Society”</a>, <cite>American Economic Review</cite> 35, no. 4 (September 1945): 519–530: p. 521 (competition, the half-way house, monopoly), p. 526 (the price system).</li>
     <li>R. H. Coase, <a href="https://edisciplinas.usp.br/pluginfile.php/1729393/mod_resource/content/1/Ronald%20Coase%20-%20The%20Nature%20of%20the%20Firm.pdf">“The Nature of the Firm”</a>, <cite>Economica</cite> 4, no. 16 (November 1937): 386–405: pp. 387–388 (“ordered to do so”; “akin to what is normally called economic planning”; Robertson's “islands of conscious power”).</li>
+    <li>Nevada Real Estate Division, <a href="https://red.nv.gov/uploadedfiles/rednvgov/content/cic/brochures/elections.pdf">“Understanding HOA Elections”</a>: “unit owners vote for a board of at least three directors.” Details vary by state and by an association's own documents.</li>
     <li>Milton and Rose Friedman, <a href="https://en.wikipedia.org/wiki/Free_to_Choose"><cite>Free to Choose: A Personal Statement</cite></a> (Harcourt Brace Jovanovich, 1980), the book of their ten-part PBS series.</li>
     <li>Milton Friedman, <a href="https://www.nytimes.com/1970/09/13/archives/a-friedman-doctrine-the-social-responsibility-of-business-is-to.html">“A Friedman doctrine: The Social Responsibility of Business Is to Increase Its Profits”</a>, <cite>The New York Times Magazine</cite>, September 13, 1970: “one and only one social responsibility”; “in the long-run interest of a corporation”; “easier to attract desirable employes.”</li>
     <li>Stanley Holmes and Wendy Zellner, <a href="https://labornet.igc.org/news/0404/costco.htm">“The Costco Way: Higher wages mean higher profits. But try telling Wall Street”</a>, <cite>BusinessWeek</cite>, April 12, 2004 (via LaborNet): Bill Dreher of Deutsche Bank, the 25% profit gain, the 4% fall, the Street's view of labor costs.</li>
@@ -522,17 +608,66 @@
       });
     });
   })();
-  // One list, two feelings: only the heading changes.
+  // The declaration: every mark updates the slips in the aisles and the receipt.
   (function () {
-    var head = document.getElementById('listhead');
-    var buttons = document.querySelectorAll('.flip button');
-    buttons.forEach(function (btn) {
+    var form = document.getElementById('declare');
+    var ARTS = ['a1', 'a2', 'a3', 'a4'];
+    var LABEL = { agree: 'Agree', disagree: 'Disagree', love: 'Love', despise: 'Despise' };
+    var WORDS = ['no', 'one thing', 'two things', 'three things', 'four things'];
+    function val(name) {
+      var el = form.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : '';
+    }
+    function update() {
+      var feel = val('feel');
+      var marks = ARTS.map(val);
+      var held = 0, who = 0, marked = 0;
+      ARTS.forEach(function (a, i) {
+        var mark = marks[i];
+        document.querySelectorAll('.slip[data-art="' + a + '"] .mark').forEach(function (el) {
+          el.textContent = mark ? LABEL[mark] : 'Not marked';
+          el.dataset.v = mark;
+        });
+        var row = document.getElementById('r-' + a);
+        row.querySelector('.v').textContent = mark ? LABEL[mark] : '—';
+        var out = row.querySelector('.out'), text = '', hit = false;
+        if (mark) marked++;
+        if (mark && feel) {
+          if (feel === 'love' && mark === 'agree') { text = 'Contradiction'; hit = true; held++; }
+          else if (feel === 'despise' && mark === 'disagree') { text = 'Who decides?'; hit = true; who++; }
+          else { text = 'Consistent'; }
+        }
+        out.textContent = text;
+        out.classList.toggle('hit', hit);
+      });
+      document.getElementById('r-feel').textContent = feel ? LABEL[feel] : '—';
+      document.getElementById('r-count').textContent = feel && marked ? String(held) : '—';
+      var s;
+      if (!feel && !marked) s = 'Mark the declaration at the door to total this receipt.';
+      else if (!feel) s = 'Mark how you feel about Costco to total this receipt.';
+      else if (!marked) s = 'Mark the four articles to total this receipt.';
+      else if (held) s = 'You love ' + WORDS[held] + ' you declared against. Something has to give.';
+      else if (who) s = 'You don\u2019t want the market deciding these either. So it isn\u2019t the planning you despise. It\u2019s who does it.';
+      else if (feel === 'love') s = 'No contradictions. You like planning, and you know it.';
+      else s = 'No contradictions. You want a market, and Costco isn\u2019t one.';
+      document.getElementById('summary').textContent = s;
+      form.toggleAttribute('data-complete', !!feel && marked === ARTS.length);
+    }
+    form.addEventListener('change', update);
+    form.addEventListener('submit', function (e) { e.preventDefault(); });
+    update();
+  })();
+  // Checkout: the one decision on the page is yours.
+  (function () {
+    var exits = document.querySelector('.exits');
+    exits.querySelectorAll('.take').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
-        var despise = btn.dataset.feel === 'despise';
-        head.innerHTML = despise ? '<span class="despise">Why you despise it</span>' : 'Why you love it';
-        document.getElementById('note').textContent = 'Same list.';
-        document.body.dataset.feel = btn.dataset.feel;
+        exits.querySelectorAll('.exit').forEach(function (ex) {
+          var mine = ex.contains(btn);
+          ex.toggleAttribute('data-taken', mine);
+          ex.querySelector('.take').setAttribute('aria-pressed', mine ? 'true' : 'false');
+        });
+        exits.setAttribute('data-decided', '');
       });
     });
   })();
