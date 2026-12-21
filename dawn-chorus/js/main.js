@@ -2,18 +2,21 @@
 
 import { pick, cx, cy } from './hex.js';
 import { TOOLS } from './data.js';
-import { createSim, SWEEP, DUSK, NIGHT } from './sim.js';
+import { createSim, SWEEP, DUSK, NIGHT, STEP } from './sim.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { takeFor, allowSongs } from './songs.js';
 import { createUI } from './ui.js';
 import { enter, placeAt } from './atlas.js';
+import * as Land from './land.js';
 
 const canvas = document.getElementById('map');
 const G = {
   sim: null, r: null, audio: createAudio(), ui: null,
   place: null, // null is the classic land; otherwise a place from the atlas
   speed: 1, paused: true, held: 0, begun: false, wild0: 0,
+  // a land kept on the real calendar (js/land.js): { land, watching }. null for a game played at game speed
+  keep: null, saved: Land.load(),
   state: { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false },
   do: {},
 };
@@ -27,16 +30,57 @@ function inView(tile) { const [sx, sy] = G.r.toScreen(cx(tile), cy(tile)); retur
 function newGame(seed) {
   let s = seed;
   if (s == null) { s = (Date.now() % 99991) + 1; }
-  G.sim = createSim({ seed: s, ...enter(G.place) });
+  G.keep = null; document.body.classList.remove('keep');
+  useSim(createSim({ seed: s, ...enter(G.place) }));
+  G.paused = false; G.speed = 1;
+  if (G.ui) G.ui.syncSpeed();
+  if (G.begun) G.audio.cue('season');
+}
+function useSim(sim) {
+  G.sim = sim;
   G.wild0 = G.sim.wildCount();
   G.r = createRenderer(canvas, G.sim);
   Object.assign(S, { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false });
   toldGather = -1;
   if (G.ui) { G.ui.reset(); G.r.fit(G.ui.pad()); }
-  G.paused = false; G.speed = 1;
-  if (G.ui) G.ui.syncSpeed();
-  if (G.begun) G.audio.cue('season');
 }
+
+// ---------- a kept land ----------
+// Open the land kept in this browser at the start of today, then play this morning through to now at double speed.
+let opening = 0;
+async function openKept(land) {
+  const my = ++opening;
+  G.keep = null;
+  const live = Land.tickAt(land, Date.now());
+  const days = Math.floor(live / Math.round(30 / STEP));
+  G.ui.busy(days > 2 ? `Catching up on ${days} days\u2026` : 'Opening your land\u2026');
+  let got;
+  try {
+    got = await Land.openLand(land, { until: Land.dayTick(live), onProgress: (n) => my === opening && G.ui.busy(`Catching up: day ${Math.floor(n / Math.round(30 / STEP)) + 1} of ${days + 1}\u2026`) });
+  } catch (err) { G.ui.busy(null); G.ui.toast(`This land would not open: ${err.message}`, 'warn', -1, 8); return false; }
+  if (my !== opening) return false;
+  G.ui.busy(null);
+  G.place = got.place;
+  useSim(got.sim);
+  G.keep = { land, watching: true };
+  G.saved = land;
+  document.body.classList.add('keep');
+  G.paused = false; G.speed = 2;
+  G.ui.syncSpeed(); G.ui.syncPlace();
+  return true;
+}
+// Catch the sim up to the real moment, or (watching this morning) let it run toward it at speed.
+function keepTime(dt) {
+  const sim = G.sim, live = Land.tickAt(G.keep.land, Date.now());
+  if (sim.ticks >= live) { if (G.keep.watching) { G.keep.watching = false; G.ui.keepCaught(); } sim.acc = 0; return; }
+  if (!G.keep.watching) { sim.runTo(Math.min(live, sim.ticks + 300)); return; }
+  sim.acc += dt * G.speed;
+  const n = Math.min(Math.floor(sim.acc / STEP), live - sim.ticks, 400);
+  sim.acc -= n * STEP;
+  sim.runTo(sim.ticks + n);
+}
+// Before the keeper acts, the land must be at the real moment: an act is written down at the tick it happens.
+function toNow() { if (G.keep && G.keep.watching) { G.keep.watching = false; G.sim.runTo(Land.tickAt(G.keep.land, Date.now())); G.sim.acc = 0; G.ui.keepCaught(); } }
 
 // ---------- what the hand can do ----------
 Object.assign(G.do, {
@@ -47,6 +91,7 @@ Object.assign(G.do, {
   },
   hold(on) { G.held = Math.max(0, G.held + (on ? 1 : -1)); G.ui && G.ui.syncSpeed(); },
   setSpeed(k) {
+    if (G.keep) { if (G.keep.watching && k) { G.speed = k; G.ui.syncSpeed(); } return; } // a kept land runs on the real clock
     if (k === 0) G.paused = !G.paused; else { G.speed = k; G.paused = false; }
     G.audio.cue('tick'); G.ui.syncSpeed();
   },
@@ -81,8 +126,20 @@ Object.assign(G.do, {
   selectPair(p) { S.tool = null; S.offer = null; S.valid = null; S.selPair = p; S.selTile = -1; canvas.classList.remove('aim'); if (G.audio.on && !p.def.invader) G.audio.sing(p.def, panOf(p.tile), 0.8, { force: true }); G.ui.refreshInspector(true); },
   focusTile(i) { G.r.focus(i, 1); if (!S.tool && !S.offer) { S.selPair = null; S.selTile = i; G.ui.refreshInspector(true); } },
   newGame(seed) { newGame(seed); },
+  // keep a land here on the real calendar, starting today (it replaces any land kept in this browser)
+  async keepHere() {
+    if (!G.place) return;
+    const land = Land.newLand(G.place.lat, G.place.lon);
+    Land.save(land);
+    return openKept(land);
+  },
+  openKept() { return G.saved ? openKept(G.saved) : false; },
+  watchToday() { if (G.keep) openKept(G.keep.land); },
+  leaveKept() { G.keep = null; newGame(); },
+  keepInfo: () => (G.keep ? { land: G.keep.land, watching: G.keep.watching, live: Land.tickAt(G.keep.land, Date.now()) } : null),
   // Move the game to a place (or back to the classic land with null) and start over there.
   setPlace(place) {
+    opening++;
     G.place = place && place.playable ? place : null;
     allowSongs(!G.place || G.songsHere);
     try { if (G.place) localStorage.setItem('dawnchorus.place', JSON.stringify({ lat: +place.lat.toFixed(2), lon: +place.lon.toFixed(2), label: place.label })); else localStorage.removeItem('dawnchorus.place'); } catch (e) { /* storage may be unavailable */ }
@@ -108,7 +165,8 @@ function setValid() {
 let toldGather = -1;
 
 function call(o, tile) {
-  const res = G.sim.call(o.id, tile);
+  toNow();
+  const res = G.keep ? Land.act(G.keep.land, G.sim, { kind: 'call', what: String(o.id), tile: tile < 0 ? G.sim.bestSite(o.def) : tile }) : G.sim.call(o.id, tile);
   if (!res.ok) { G.audio.cue('deny'); G.ui.toast(res.why, 'warn', -1, 5); return; }
   G.audio.cue('call', panOf(res.pair.tile));
   S.offer = null; S.valid = null; S.selTile = -1; S.selPair = res.pair;
@@ -121,7 +179,8 @@ function clickWorld(wx, wy) {
   const sim = G.sim, tile = pick(wx, wy);
   if (S.tool) {
     if (tile < 0) return;
-    const res = sim.act(S.tool, tile);
+    toNow();
+    const res = G.keep ? Land.act(G.keep.land, sim, { kind: 'tool', what: S.tool, tile }) : sim.act(S.tool, tile);
     if (!res.ok) { G.audio.cue('deny'); if (res.why) G.ui.toast(res.why, 'warn', tile, 4); return; }
     G.audio.cue(CUE[S.tool] || 'place', panOf(tile));
     return;
@@ -254,8 +313,9 @@ function frame(now) {
     if (keys.has('arrowup') || keys.has('w')) v.ty -= sp;
     if (keys.has('arrowdown') || keys.has('s')) v.ty += sp;
   }
-  const running = !G.paused && !G.held && G.begun && !sim.over && !r.lapseInfo();
-  if (running) sim.step(dt * G.speed);
+  const running = G.keep ? !G.held && G.begun && !r.lapseInfo() : !G.paused && !G.held && G.begun && !sim.over && !r.lapseInfo();
+  if (G.keep && G.begun && !r.lapseInfo()) keepTime(G.held ? 0 : dt);
+  else if (running) sim.step(dt * G.speed);
   if (sim.events.length) {
     const evs = sim.events.splice(0, sim.events.length);
     for (const e of evs) { r.onEvent(e); G.ui.onEvent(e); sound(e); }

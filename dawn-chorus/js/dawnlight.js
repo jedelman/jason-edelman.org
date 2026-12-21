@@ -43,5 +43,6 @@ export function dawnLight(sci) {
 export function dawnLead(sci) {
   const L = dawnLight(sci);
   if (!L) return 0;
-  return Math.max(-0.2, Math.min(0.09, 0.1 * Math.log10(TWILIGHT_FC / L.fc)));
+  // rounded, so that a last-bit difference in Math.log10 between browsers cannot reorder a replayed chorus
+  return Math.round(1e4 * Math.max(-0.2, Math.min(0.09, 0.1 * Math.log10(TWILIGHT_FC / L.fc)))) / 1e4;
 }

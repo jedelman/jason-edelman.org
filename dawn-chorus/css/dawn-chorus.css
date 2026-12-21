@@ -355,3 +355,11 @@ body.lapse #map { cursor: pointer; }
 .g-ref details { margin-top: 6px; }
 .g-ref summary { cursor: pointer; color: var(--text); font-size: 12.5px; }
 .g-ref details[open] summary { margin-bottom: 4px; }
+
+/* a land kept on the real calendar */
+#watch { display: none; }
+body.keep #watch { display: block; }
+body.keep .speed { display: none; }
+#banner.busy { top: 42%; }
+.keepbox { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.keepbox h2 { font: 600 13px/1.2 var(--body); color: var(--text); margin: 0 0 6px; }

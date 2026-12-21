@@ -11,6 +11,7 @@ import { takeFor, songsOf, hasSongs, loadSongs, songsAllowed } from './songs.js'
 import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
 import { BIRD_ROBBERS, ROBBERIES, GUILD } from './nestpred.js';
 import { dawnLight, TWILIGHT_FC } from './dawnlight.js';
+import { dayNumber, dateOf } from './sun.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -135,6 +136,7 @@ export function createUI(G) {
   for (const k in speedBtns) speedBtns[k].addEventListener('click', () => { G.do.setSpeed(+k); });
   $('mute').addEventListener('click', () => G.do.toggleMute());
   $('guideBtn').addEventListener('click', () => openGuide());
+  $('watch').addEventListener('click', () => G.do.watchToday());
   function syncSpeed() {
     for (const k in speedBtns) speedBtns[k].classList.toggle('on', (G.paused ? 0 : G.speed) === +k);
     $('mute').innerHTML = G.audio.muted ? SOUND_OFF : SOUND_ON;
@@ -442,7 +444,9 @@ export function createUI(G) {
 
   // ---------- notes, toasts, banner ----------
   const toasts = $('toasts'), logList = $('logList'), banner = $('banner');
-  function when() { const sim = G.sim; return `${SEASONS[sim.season()]}, year ${Math.min(YEARS + 1, sim.year() + 1)}`; }
+  // the real date of a kept land's current day, e.g. "20 April"
+  const keptDate = () => new Date(Date.parse(dateOf(dayNumber(G.keep.land.firstDay) + G.sim.dayIdx()) + 'T12:00:00Z')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  function when() { const sim = G.sim; if (G.keep) return keptDate(); return `${SEASONS[sim.season()]}, year ${Math.min(YEARS + 1, sim.year() + 1)}`; }
   function toast(text, kind = 'info', tile = -1, life = 7) {
     const b = el('button', 'toast ' + kind); b.type = 'button'; b.textContent = text;
     b.addEventListener('click', () => { if (tile >= 0) G.do.focusTile(tile); b.remove(); });
@@ -467,7 +471,15 @@ export function createUI(G) {
     log(text, 'tip', tile);
     return true;
   }
+  // a message that stays up while the land is being opened (null takes it down)
+  function busy(text) {
+    if (!text) { banner.classList.remove('show', 'busy'); return; }
+    banner.innerHTML = `<div class="b-small">${text}</div>`;
+    clearTimeout(bannerT); banner.classList.add('show', 'busy');
+  }
+  function keepCaught() { showBanner('Now', 'From here the land keeps the real clock', 4); }
   function showBanner(big, small, secs = 3.2) {
+    banner.classList.remove('busy');
     banner.innerHTML = `<div class="b-big">${big}</div>${small ? `<div class="b-small">${small}</div>` : ''}`;
     banner.classList.add('show');
     clearTimeout(bannerT);
@@ -538,6 +550,16 @@ export function createUI(G) {
     const classic = btn('The classic land', 'ghost', () => { G.do.setPlace(null); show(null); });
     row.appendChild(classic);
     c.appendChild(row);
+    // the real calendar: one dawn a day at the real sunrise, through the real year
+    const kbox = el('div', 'keepbox');
+    kbox.innerHTML = `<h2>Or keep a land, day by day</h2>
+      <p class="dim">One dawn a day, at the real sunrise where the land is, through the real year. Birds arrive in their own spring, and the young you raise leave about the first of October. The land goes on while you are away: when you come back, this morning's chorus plays through to now. It is kept in this browser, on a square of the map about 25 km across.</p>`;
+    const krow = el('div', 'btns');
+    const keep = btn('Keep a land here', '', async () => { if (G.saved && !confirm('This replaces the land you keep in this browser. Keep a new one here?')) return; G.do.begin(true); closeOverlay(); await G.do.keepHere(); });
+    krow.appendChild(keep);
+    if (G.saved) krow.appendChild(btn('Back to your land', '', async () => { G.do.begin(true); closeOverlay(); await G.do.openKept(); }));
+    kbox.appendChild(krow);
+    c.appendChild(kbox);
     openOverlay('intro', c);
 
     const input = box.querySelector('#placeIn'), sugg = box.querySelector('#sugg'), now = box.querySelector('#whereNow'), geo = box.querySelector('#geoBtn');
@@ -550,7 +572,7 @@ export function createUI(G) {
     if (!canLocate) geo.hidden = true;
     let ticket = 0;
     const say = (html, bad) => { now.innerHTML = html; now.classList.toggle('bad', !!bad); };
-    const show = (pl) => { say(placeLine(pl), pl && !pl.playable); classic.hidden = !G.place; };
+    const show = (pl) => { say(placeLine(pl), pl && !pl.playable); classic.hidden = !G.place; keep.disabled = !G.place; keep.title = G.place ? '' : 'Choose a place first'; };
     async function choose(lat, lon, label) {
       const my = ++ticket;
       sugg.hidden = true; say('Reading the map\u2026');
@@ -889,8 +911,12 @@ export function createUI(G) {
     if (ck !== lastClock) {
       lastClock = ck;
       $('season').textContent = sim.finalPhase ? 'Fifth spring' : SEASONS[se];
-      $('daytxt').innerHTML = sim.finalPhase ? '<span class="long">the last dawn</span>' : `<span class="long">Year ${yr + 1} · day ${(yd % DAYS_PER_SEASON) + 1}/${DAYS_PER_SEASON}</span><span class="short">Y${yr + 1}</span>`;
-      [...yearbar.children].forEach((n, i) => { n.className = sim.finalPhase ? 'past' : i < yd ? 'past' : i === yd ? 'now' : ''; });
+      if (G.keep) {
+        const yk = Math.max(0, Math.min(DAYS_PER_YEAR - 1, Math.floor(sim.yearDay())));
+        $('daytxt').innerHTML = `<span class="long">${keptDate()} · year ${yr + 1}</span><span class="short">${keptDate()}</span>`;
+        [...yearbar.children].forEach((n, i) => { n.className = i < yk ? 'past' : i === yk ? 'now' : ''; });
+      } else $('daytxt').innerHTML = sim.finalPhase ? '<span class="long">the last dawn</span>' : `<span class="long">Year ${yr + 1} · day ${(yd % DAYS_PER_SEASON) + 1}/${DAYS_PER_SEASON}</span><span class="short">Y${yr + 1}</span>`;
+      if (!G.keep) [...yearbar.children].forEach((n, i) => { n.className = sim.finalPhase ? 'past' : i < yd ? 'past' : i === yd ? 'now' : ''; });
     }
     const g = sim.finalPhase ? null : sim.goals[yr];
     let gk = '';
@@ -913,7 +939,7 @@ export function createUI(G) {
 
   syncSpeed();
   return {
-    frame, onEvent, reset, syncSpeed, syncPlace, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
+    frame, onEvent, reset, syncSpeed, busy, keepCaught, syncPlace, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
     get overlay() { return overlayKind; },
     pad() {
       const cs = getComputedStyle(document.documentElement), px = (v) => parseFloat(cs.getPropertyValue(v)) || 0;

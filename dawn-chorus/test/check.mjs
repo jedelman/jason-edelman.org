@@ -167,7 +167,8 @@ for (const seed of [1, 2, 3]) {
   // the nest walks with its parent, close to home
   const A = await import('../js/atlas.js'), { dist, cx } = await import('../js/hex.js'), { setRoster, CLASSIC } = await import('../js/data.js');
   const place = await A.placeAt(36.85, -76.29, 'Norfolk');
-  const sim = createSim({ seed: 11, ...A.enter(place) });
+  // seed 13: a run in which a bird-hunting hawk settles (seed 11 drew none once the invaders were shuffled fairly, 12-21)
+  const sim = createSim({ seed: 13, ...A.enter(place) });
   let away = 0, sitting = 0, walkFar = 0, walks = 0, jarEarly = 0, jarSongs = 0;
   const light = {}; // by scientific name: [sung ahead of the line, sung behind it]
   const hunt = { stoop: 0, hit: 0, outside: 0, widowed: new Set(), rejoined: 0 };

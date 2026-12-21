@@ -15,6 +15,14 @@ import { nestRobbers, BIRD_ROBBERS, COWBIRD, GUILD, robberName, robberShort } fr
 const STEP = 0.1;
 const SWEEP = 0.2; // fraction of the day the dawn line takes to cross
 const DUSK = 0.72, NIGHT = 0.8;
+// e to the x by exact arithmetic alone, so every browser draws the same land (Math.exp may differ in its last bit
+// between engines, and a replayed land must come out the same everywhere): halve x ten times, a short series, square back
+function expd(x) {
+  const y = x / 1024;
+  let e = 1 + y * (1 + y / 2 * (1 + y / 3 * (1 + y / 4 * (1 + y / 5 * (1 + y / 6)))));
+  for (let i = 0; i < 10; i++) e *= e;
+  return e;
+}
 const T_BUILD = 0.3, T_INCUBATE = 0.7, T_NESTLING = 1.1; // days, for a bird with no figures of its own (incDays, nestDays)
 const HOSTS = new Set(['noca', 'woth', 'eame', 'bobo', 'rwbl', 'nomo']);
 const LOW_NESTS = new Set(['ground', 'bare', 'shrub', 'reed']);
@@ -53,6 +61,8 @@ export function createSim(opts = {}) {
   const SM = (f, se) => (se === 3 && mild ? SEASON_MULT[f][3] + (0.8 - SEASON_MULT[f][3]) * mild : SEASON_MULT[f][se]);
   const R = rng(seed * 2654435761 + 97);
   const ri = (n) => (R() * n) | 0;
+  // a shuffle every browser does the same way (a random comparator passed to sort is not)
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pickOne = (a) => a[ri(a.length)];
 
   const sim = {
@@ -126,7 +136,7 @@ export function createSim(opts = {}) {
   };
 
   const told = new Map();
-  const quiet = (key) => { const k = Math.floor(dayIdx() / DAYS_PER_SEASON); if (told.get(key) === k) return false; told.set(key, k); return true; };
+  const quiet = (key) => { const k = CAL ? year() * 4 + season() : Math.floor(dayIdx() / DAYS_PER_SEASON); if (told.get(key) === k) return false; told.set(key, k); return true; };
 
   // ---------- time ----------
   // One clock for all of these. The small nudge keeps a day boundary reached by adding up
@@ -134,9 +144,31 @@ export function createSim(opts = {}) {
   const dayT = () => (sim.t + 1e-6) / DAY;
   const dayIdx = () => Math.floor(dayT());
   const tod = () => dayT() % 1;
-  const season = () => Math.floor(dayIdx() / DAYS_PER_SEASON) % 4;
-  const year = () => Math.floor(dayIdx() / DAYS_PER_YEAR);
-  const yearDay = () => dayT() % DAYS_PER_YEAR;
+  // On the real calendar (opts.calendar: { first, lat, lon }; ATPROTO.md) sim day k is the real day first + k at the
+  // land's place, the seasons are the calendar's (spring March to May, summer June to August, autumn September to
+  // November, winter December to February) and a year turns on the first of March. yearDay() stays in the classic
+  // units, three to a season, so every rule written against it (when birds breed, when flocks pass) still reads right.
+  const CAL = opts.calendar || null;
+  const calCache = new Map();
+  function calOf(k) {
+    let c = calCache.get(k);
+    if (c) return c;
+    const t = (CAL.first + k) * 86400000, dt = new Date(t), m = dt.getUTCMonth(), y0 = dt.getUTCFullYear();
+    const se = m >= 2 && m <= 4 ? 0 : m >= 5 && m <= 7 ? 1 : m >= 8 && m <= 10 ? 2 : 3;
+    // the season's first day and length in days
+    const startY = se === 3 && m < 2 ? y0 - 1 : y0, startM = [2, 5, 8, 11][se];
+    const a = Date.UTC(startY, startM, 1) / 86400000, b = Date.UTC(startY + (se === 3 ? 1 : 0), (startM + 3) % 12, 1) / 86400000;
+    const springY = m >= 2 ? y0 : y0 - 1; // the year that began on the last first of March
+    const f0 = new Date(CAL.first * 86400000), firstSpringY = f0.getUTCMonth() >= 2 ? f0.getUTCFullYear() : f0.getUTCFullYear() - 1;
+    c = { se, day0: a - CAL.first, len: b - a, year: springY - firstSpringY };
+    if (calCache.size > 800) calCache.clear();
+    calCache.set(k, c);
+    return c;
+  }
+  const season = () => (CAL ? calOf(dayIdx()).se : Math.floor(dayIdx() / DAYS_PER_SEASON) % 4);
+  const year = () => (CAL ? calOf(dayIdx()).year : Math.floor(dayIdx() / DAYS_PER_YEAR));
+  const yearDay = () => { if (!CAL) return dayT() % DAYS_PER_YEAR; const c = calOf(dayIdx()); return (c.se + Math.min(0.9999, (dayT() - c.day0) / c.len)) * DAYS_PER_SEASON; };
+  sim.calendar = CAL;
   const isNight = () => { const d = tod(); return d >= NIGHT; };
   Object.assign(sim, { dayIdx, tod, season, year, yearDay, isNight });
 
@@ -167,9 +199,9 @@ export function createSim(opts = {}) {
     for (let i = 0; i < N; i++) {
       const x = cx(i) / WORLD_W, y = row(i) / (H - 1);
       const n1 = noise(L1, 16, x * 6.4, y * 4.6), n2 = noise(L2, 16, x * 13.5 + 3, y * 10.5 + 5);
-      const hill = Math.exp(-(((x - hillX) ** 2) / 0.09 + ((y - hillY) ** 2) / 0.05));
-      const bay = Math.exp(-(((x - bayX) ** 2) / 0.05 + ((y - bayY) ** 2) / 0.03));
-      const lake = Math.exp(-(((x - lakeX) ** 2) / 0.006 + ((y - lakeY) ** 2) / 0.012));
+      const hill = expd(-(((x - hillX) ** 2) / 0.09 + ((y - hillY) ** 2) / 0.05));
+      const bay = expd(-(((x - bayX) ** 2) / 0.05 + ((y - bayY) ** 2) / 0.03));
+      const lake = expd(-(((x - lakeX) ** 2) / 0.006 + ((y - lakeY) ** 2) / 0.012));
       e[i] = n1 * 0.55 + n2 * 0.25 + hill * 0.5 + tilt(x, y) - bay * bayK - lake * lakeK;
       m[i] = noise(L3, 16, x * 10 + 9, y * 8 + 2) * 0.7 + n2 * 0.3;
     }
@@ -655,6 +687,14 @@ export function createSim(opts = {}) {
   }
   const hasLawn = (i) => { let n = 0; within(i, 2, (j) => { if (isSprawl(terr[j])) n++; }); return n > 0; };
 
+  // How long a nest takes. Classic: a day or two, scaled from each bird's figures. On the real calendar: the bird's own
+  // incubation and fledging days (data/lifehistory.json), 12 and 12 where it has none, and five days to build (the
+  // game's own). The nest is checked for raiders as often, in its own span, as a classic nest is, so a nest is lost
+  // about as often on the real calendar as in the classic game.
+  const buildT = (def) => (CAL ? 5 : T_BUILD) * DAY;
+  const incT = (def) => (CAL ? (def.life && def.life.inc) || 12 : incDays(def)) * DAY;
+  const nestT = (def) => (CAL ? (def.life && def.life.fl) || 12 : nestDays(def)) * DAY;
+  const riskGap = (def) => 0.25 * DAY * (CAL ? (((def.life && def.life.inc) || 12) + ((def.life && def.life.fl) || 12)) / (incDays(def) + nestDays(def)) : 1);
   function canBreed(p) {
     const def = p.def;
     if (p.widow) return false;
@@ -697,7 +737,7 @@ export function createSim(opts = {}) {
         }
         break;
       case 'build':
-        if (T0 >= T_BUILD * DAY) {
+        if (T0 >= buildT(def)) {
           if (p.def.power === 'excavS' && p.dug !== year()) { p.dug = year(); if (cavS[p.tile] < 3) { cavS[p.tile]++; touch(); ev('cavity', { tile: p.tile, big: false, pair: p }); } }
           if (p.def.power === 'excavL' && p.dug !== year()) {
             p.dug = year();
@@ -705,7 +745,7 @@ export function createSim(opts = {}) {
             if (where < 0) for (const j of NB[p.tile]) if (isWood(terr[j]) && cavL[j] < 1) { where = j; break; }
             if (where >= 0) { cavL[where]++; touch(); ev('cavity', { tile: where, big: true, pair: p }); }
           }
-          p.eggs = def.clutch; if (!def.invader) { sim.stats.eggs += def.clutch; sim.stats.laid[RISK[p.slot] == null ? 'hole' : 'open']++; } p.st = 'incubate'; p.tS = sim.t; p.nextRisk = sim.t + 0.25 * DAY;
+          p.eggs = def.clutch; if (!def.invader) { sim.stats.eggs += def.clutch; sim.stats.laid[RISK[p.slot] == null ? 'hole' : 'open']++; } p.st = 'incubate'; p.tS = sim.t; p.nextRisk = sim.t + riskGap(def);
           if (sim.cowbirds && (HOSTS.has(def.id) || def.host) && !def.cowbirdProof) {
             // parasitism rises with farmed and built land near the nest (Etterson et al. 2014); here that is lawn and town
             let lawns = 0; within(p.tile, 2, (j) => { if (isSprawl(terr[j])) lawns++; });
@@ -716,15 +756,15 @@ export function createSim(opts = {}) {
         }
         break;
       case 'incubate':
-        if (T0 >= incDays(def) * DAY) { p.chicks = p.eggs; p.eggs = 0; p.fed = 0; p.st = 'nestling'; p.tS = sim.t; ev('hatch', { pair: p, tile: p.tile }); }
+        if (T0 >= incT(def)) { p.chicks = p.eggs; p.eggs = 0; p.fed = 0; p.st = 'nestling'; p.tS = sim.t; ev('hatch', { pair: p, tile: p.tile }); }
         break;
       case 'nestling':
-        if (T0 >= nestDays(def) * DAY) fledge(p);
+        if (T0 >= nestT(def)) fledge(p);
         break;
     }
     if (p.gone) return;
     if ((p.st === 'incubate' || p.st === 'nestling') && sim.t >= p.nextRisk) {
-      p.nextRisk = sim.t + 0.25 * DAY;
+      p.nextRisk = sim.t + riskGap(p.def);
       let risk = RISK[p.slot] ?? RISK_HOLE, by = 'predator';
       if (p.slot === 'ground' || p.slot === 'bare') {
         const mice = 0.015 * Math.min(4, food[p.tile * NF + PREY]);
@@ -920,7 +960,7 @@ export function createSim(opts = {}) {
     if (sim.offers.length >= 6) return null;
     const se = season(), yr = year();
     let def = null;
-    if (sim.tutorialOffers.length && !force) {
+    if (sim.tutorialOffers.length && !force && !CAL) {
       const id = sim.tutorialOffers.shift();
       if (SP[id] && validSites(SP[id]).length) def = SP[id];
     }
@@ -952,12 +992,18 @@ export function createSim(opts = {}) {
   function offersTick() {
     for (let i = sim.offers.length - 1; i >= 0; i--) {
       const o = sim.offers[i];
-      if (sim.t >= o.t1) { sim.offers.splice(i, 1); ev('offerGone', { offer: o, taken: false }); }
+      if (sim.t >= o.t1) {
+        sim.offers.splice(i, 1);
+        const tile = CAL && R() < 0.5 ? bestSite(o.def) : -1;
+        if (tile >= 0) { const p = settle(o.def, tile, { from: 'self' }); ev('offerGone', { offer: o, taken: true, pair: p }); if (p) note(`${o.def.name} came down by itself.`, 'good', tile); }
+        else ev('offerGone', { offer: o, taken: false });
+      }
     }
     if (sim.t >= sim.nextOffer && !sim.finalPhase) {
       spawnOffer();
       const se = season();
-      const gap = [7, 12, 11, 18][se] * (sim.wx && sim.wx.kind === 'fallout' ? 0.35 : 1);
+      // on the real calendar a flock or two passes in a day; one not called settles by itself where it would choose
+      const gap = [7, 12, 11, 18][se] * (CAL ? 2 : 1) * (sim.wx && sim.wx.kind === 'fallout' ? 0.35 : 1);
       sim.nextOffer = sim.t + gap * (0.7 + R() * 0.6);
     }
   }
@@ -1011,10 +1057,11 @@ export function createSim(opts = {}) {
     }
     sim.floaters = {};
     for (const p of sim.pairs) { p.broods = 0; p.fledgedYear = 0; }
-    for (const a of queue) { a.t = immediate ? sim.t : sim.t + (a.kind === 'return' ? R() * 1.0 : 0.3 + R() * 1.3) * DAY; a.back = back; a.lost = lostHome; }
+    // on the real calendar the year turns on March 1, and they come back from late March to mid May (the game's spread)
+    for (const a of queue) { a.t = immediate ? sim.t : sim.t + (CAL ? (a.kind === 'return' ? 25 + R() * 45 : 35 + R() * 50) : (a.kind === 'return' ? R() * 1.0 : 0.3 + R() * 1.3)) * DAY; a.back = back; a.lost = lostHome; }
     queue.sort((a, b) => a.t - b.t);
     sim.arrivals = queue;
-    sim.arrivalSummary = { back, lostHome, at: sim.t + 1.7 * DAY, done: false };
+    sim.arrivalSummary = { back, lostHome, at: sim.t + (CAL ? 80 : 1.7) * DAY, done: false };
     if (immediate) { arrivalsTick(); summarizeArrivals(); }
   }
   function arrivalsTick() {
@@ -1047,10 +1094,10 @@ export function createSim(opts = {}) {
     }
     let quota = 1 + yr + (sim.pairs.filter((p) => p.sp === 'eust').length >> 1);
     const est = SP.eust, hosp = SP.hosp;
-    const spots = est ? validSites(est).slice().sort(() => R() - 0.5) : [];
+    const spots = est ? shuffle(validSites(est).slice()) : [];
     for (const i of spots) { if (quota <= 0) break; if (R() < 0.4) { const p = settle(est, i, { from: 'invade' }); if (p) { quota--; note(p.hole === 'box' ? 'Starlings took a big box near the lawns.' : 'Starlings took a woodpecker hole near the lawns.', 'warn', i); } } }
     quota = 1 + yr + (sim.pairs.filter((p) => p.sp === 'hosp').length >> 1);
-    const boxes = hosp ? validSites(hosp).slice().sort(() => R() - 0.5) : [];
+    const boxes = hosp ? shuffle(validSites(hosp).slice()) : [];
     for (const i of boxes) { if (quota <= 0) break; if (R() < 0.35) { const p = settle(hosp, i, { from: 'invade' }); if (p) { quota--; note('House sparrows moved into a nest box near the roofs.', 'warn', i); } } }
   }
 
@@ -1138,10 +1185,10 @@ export function createSim(opts = {}) {
       for (let i = 0; i < cands.length; i++) { r -= ws[i]; if (r <= 0) { idx = i; break; } }
       const i = cands[idx];
       cands.splice(idx, 1); ws.splice(idx, 1);
-      stake[i] = sim.t + 2 * DAY; stake0[i] = sim.t;
+      stake[i] = sim.t + (CAL ? 7 : 2) * DAY; stake0[i] = sim.t;
       ev('stake', { tile: i }); placed++;
     }
-    if (placed) note(`${placed === 1 ? 'A survey stake has' : placed + ' survey stakes have'} gone in at the edge of the lawns. A pair nesting on a staked hex will hold it. Two days.`, 'warn');
+    if (placed) note(`${placed === 1 ? 'A survey stake has' : placed + ' survey stakes have'} gone in at the edge of the lawns. A pair nesting on a staked hex will hold it. ${CAL ? 'A week' : 'Two days'}.`, 'warn');
     else if (sim.t > 1) note('The surveyors found no ground they could stake.', 'good');
   }
   function stakesTick() {
@@ -1325,7 +1372,7 @@ export function createSim(opts = {}) {
       if (!b.spread && sim.t >= fire[b.i] - 1.6) {
         b.spread = true;
         const se = season();
-        let pr = [0.04, 0.34, 0.24, 0.02][se] * Math.pow(0.6, b.gen);
+        let pr = [0.04, 0.34, 0.24, 0.02][se]; for (let g = 0; g < b.gen; g++) pr *= 0.6;
         if (sim.wx && sim.wx.kind === 'drought') pr += 0.3;
         if (b.gen < 4) for (const j of NB[b.i]) {
           if ((terr[j] === T.MEADOW || terr[j] === T.SCRUB) && fire[j] <= sim.t && !work[j] && sim.t - burnT[j] > 2 * DAY && R() < pr) ignite(j, b.gen + 1);
@@ -1419,10 +1466,10 @@ export function createSim(opts = {}) {
   }
 
   // ---------- the clock ----------
-  let lastDay = -1, lastSeason = -1, lastYear = -1, secAcc = 0, departed = -1;
+  let lastDay = -1, lastSeason = -1, lastYear = -1, secAcc = 0, departed = -1, departedYear = -1;
   function onDay(d) {
     const se = season(), yr = year();
-    if (d === YEARS * DAYS_PER_YEAR) {
+    if (!CAL && d === YEARS * DAYS_PER_YEAR) {
       closeYear(YEARS - 1);
       sim.finalPhase = true;
       sim.yearStats = newYearStats();
@@ -1448,7 +1495,7 @@ export function createSim(opts = {}) {
       if (se === 3) winterGuests(); else if (se === 0) sim.wintering = [];
       seasonPowers(se);
       scheduleWeather(se);
-      if (!(yr === 0 && se === 0)) { buildOut(); placeStakes(STAKES_PER_SEASON[yr] + (se === 3 ? 1 : 0)); }
+      if (CAL ? d > 0 : !(yr === 0 && se === 0)) { buildOut(); placeStakes(STAKES_PER_SEASON[Math.min(yr, STAKES_PER_SEASON.length - 1)] + (se === 3 ? 1 : 0)); }
       else placeCats();
       if ((se === 0 || se === 1) && !(yr === 0 && se === 0)) invaders();
       touch();
@@ -1472,17 +1519,21 @@ export function createSim(opts = {}) {
     if (secAcc >= 1) { produce(secAcc); secAcc = 0; worksTick(); stakesTick(); weatherTick(); offersTick(); catsTick(); arrivalsTick(); if (sanctDirty) refreshSanct(); }
     chorusTick();
     if (sim.over) return;
-    if (season() === 2 && d % DAYS_PER_YEAR === 8 && tod() >= 0.74 && departed !== d) { departed = d; departures(); }
+    // they leave late in autumn (classic), or on the real calendar about October 1 (the game's choice)
+    if (CAL ? season() === 2 && yearDay() >= 7 && departedYear !== year() : season() === 2 && d % DAYS_PER_YEAR === 8 && tod() >= 0.74 && departed !== d) { departed = d; departedYear = year(); departures(); }
     const ps = sim.pairs;
     for (let i = ps.length - 1; i >= 0; i--) if (i < ps.length) updatePair(ps[i], dt);
   }
 
+  sim.ticks = 0; // ticks run since the first day began: the clock a replayed land is kept by (js/land.js)
   sim.step = (dt) => {
     if (sim.over) return;
     sim.acc += dt;
     let n = 0;
-    while (sim.acc >= STEP && n++ < 400) { sim.acc -= STEP; tick(STEP); if (sim.over) break; }
+    while (sim.acc >= STEP && n++ < 400) { sim.acc -= STEP; tick(STEP); sim.ticks++; if (sim.over) break; }
   };
+  // run exactly up to tick n (no faster than the classic step, but without a cap: catching up a land runs many days)
+  sim.runTo = (n) => { while (sim.ticks < n && !sim.over) { tick(STEP); sim.ticks++; } };
 
   Object.assign(sim, { canNest, validSites, bestSite, siteScore, call, act, toolCheck, offerCost, reqOK, songBase, guardOf, capOf, prodMult });
   sim.limits = (p) => (p.limit >= 0 ? FOODS[p.limit] : null);
