@@ -159,6 +159,8 @@
     blockquote p { font-weight: 700; font-size: clamp(1.25rem, 1rem + 1vw, 1.65rem); line-height: 1.3; margin-bottom: var(--space-sm); }
     blockquote footer { font-size: 0.95rem; color: var(--muted); }
     blockquote .stamp { margin-top: var(--space-md); }
+    .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 var(--space-2xl); max-width: 62rem; }
+    .pair blockquote p { font-size: clamp(1.15rem, 1rem + 0.6vw, 1.4rem); }
 
     /* The quiz: receipts */
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-md); margin-top: var(--space-lg); counter-reset: item; }
@@ -255,8 +257,6 @@
     .line p.big em { font-style: normal; background: var(--red); color: var(--concrete); padding: 0 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
     .line p.second { font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); font-weight: 600; line-height: 1.4; max-width: 34ch; margin: 0; }
 
-    .notice { padding-top: var(--space-2xl); }
-    .intro { font-size: clamp(1.2rem, 1rem + 0.8vw, 1.5rem); line-height: 1.45; max-width: 36rem; margin: 0; }
 
     /* Two exits */
     .exits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-md); max-width: 62rem; margin-top: var(--space-md); }
@@ -317,8 +317,13 @@
     <div class="form-head"><span>Form MV-1 · Declaration of member values</span><span>Member copy</span></div>
     <div class="row row-feel" role="radiogroup" aria-labelledby="q-feel">
       <span class="num" aria-hidden="true"></span>
-      <p class="article" id="q-feel">How do you feel about Costco?</p>
-      <span class="marks"><label><input type="radio" name="feel" value="love"> I love it</label><label><input type="radio" name="feel" value="despise"> I despise it</label></span>
+      <p class="article" id="q-feel">Do you like Costco?</p>
+      <span class="marks"><label><input type="radio" name="feel" value="like"> I like it</label><label><input type="radio" name="feel" value="dislike"> I don't</label></span>
+    </div>
+    <div class="row row-feel" role="radiogroup" aria-labelledby="q-card">
+      <span class="num" aria-hidden="true"></span>
+      <p class="article" id="q-card">Do you have a Costco membership?</p>
+      <span class="marks"><label><input type="radio" name="card" value="yes"> Yes</label><label><input type="radio" name="card" value="no"> No</label></span>
     </div>
     <div class="row" role="radiogroup" aria-labelledby="q-a1">
       <span class="num" aria-hidden="true">I</span>
@@ -344,27 +349,24 @@
   </form>
 </section>
 
-<section class="notice" aria-label="Notice to members">
-  <p class="intro">For comparison: in 1936 the economist Oskar Lange answered Ludwig von Mises, who said socialism could never work out prices, with a design now called market socialism. A Central Planning Board would set prices by trial and error, managers would follow its rules instead of chasing profit, and shoppers would keep “freedom of choice in consumption.”</p>
-</section>
-
 <section aria-labelledby="plan">
   <div class="placard" id="plan"><span class="aisle">Aisle 01</span><span class="name">Exhibit A</span></div>
   <p class="slip" data-art="a1"><span>Article I · you marked</span> <span class="mark">Not marked</span> <q>Prices should be set by the market, not by a person.</q></p>
   <p class="lede">No market held that price. A man did.</p>
   <blockquote>
     <p>If you raise the effing hot dog, I will kill you. Figure it out.</p>
-    <footer>Jim Sinegal, Costco's co-founder, to his successor Craig Jelinek, as Jelinek tells it (<cite>CNN</cite>, 2024)</footer>
+    <footer>Jim Sinegal, Costco's co-founder, to his successor Craig Jelinek (<cite>CNN</cite>, 2024)</footer>
     <span class="stamp">By order</span>
   </blockquote>
-  <p class="after">Friedrich Hayek, on the other side of Lange's argument, called the price system “a mechanism for communicating information,” one that works “less perfectly as prices grow more rigid.” A hot dog that has cost $1.50 since the 1980s says nothing about the price of beef.</p>
+  <p class="after">When its suppliers ran low on meat in 2009, Costco didn't raise the price. It brought production in-house; by 2024 its own plants made around 388 million hot dogs a year. Call it a loss leader if you like. A loss leader is a price somebody set on purpose.</p>
+  <p>“I know it sounds crazy making a big deal about a hot dog, but we spend a lot of time on it,” Sinegal told <cite>The Seattle Times</cite> in 2009.</p>
 </section>
 
 <section aria-labelledby="petition">
   <div class="placard" id="petition"><span class="aisle">Aisle 02</span><span class="name">Exhibit B</span></div>
   <p class="slip" data-art="a2"><span>Article II · you marked</span> <span class="mark">Not marked</span> <q>I'd rather choose for myself than have someone choose for me.</q></p>
   <p class="lede">Somebody chose first.</p>
-  <p class="after">Costco stocks “less than 4,000 active stock keeping units (SKUs) per warehouse … significantly less than other broadline retailers.” Milton and Rose Friedman called their 1980 book <cite>Free to Choose</cite>. Costco's members are free to choose from what's left.</p>
+  <p class="after">Costco stocks “less than 4,000 active stock keeping units (SKUs) per warehouse … significantly less than other broadline retailers,” and it seeks “to limit most items to fast-selling models, sizes, and colors.” Milton and Rose Friedman called their 1980 book <cite>Free to Choose</cite>. Costco's members are free to choose from what's left.</p>
   <div class="exhibit after">
     <div class="pallet"><span>9,000+</span></div>
     <div>
@@ -375,7 +377,7 @@
   </div>
   <p class="after">Members don't vote on the menu. So they petitioned.</p>
   <blockquote>
-    <p>Its sales were always dwarfed by the hot dog itself. … I don't think there's any plans to change what we're doing currently in terms of bringing it back.</p>
+    <p>I don't think there's any plans to change what we're doing currently in terms of bringing it back.</p>
     <footer>Richard Galanti, Costco's chief financial officer, to <cite>The Seattle Times</cite>, July 2018</footer>
   </blockquote>
   <p class="after">It hasn't come back.</p>
@@ -395,7 +397,7 @@
       <span class="stamp">Norm exceeded</span>
     </div>
   </div>
-  <p class="after">Costco keeps pay “better than the industry average for much of our workforce,” on purpose. Its philosophy is “not to seek to minimize their wages and benefits.” Even Lange's market socialism sent workers where the pay was highest: “laborers offer their services to the industry or occupation paying the highest wages.”</p>
+  <p class="after">Costco keeps pay “better than the industry average for much of our workforce,” on purpose. Its philosophy is “not to seek to minimize their wages and benefits.” Even market socialism, as the economist Oskar Lange designed it in 1936, sent workers where the pay was highest: “laborers offer their services to the industry or occupation paying the highest wages.”</p>
   <p>In 2004 Costco beat Wall Street's expectations, with quarterly profit up 25%, and its stock fell 4%. One worry was the wages. The Street, <cite>BusinessWeek</cite> reported, “believes that shareholders are best served if employers do all they can to hold down costs, including the cost of labor.” A Deutsche Bank analyst put it this way: “At Costco, it's better to be an employee or a customer than a shareholder.”</p>
   <p>Costco kept paying. In fiscal 2026 it earned $9.2 billion.</p>
   <p class="punch">Either Costco is a market failure, or neoliberalism is. It can't be both.</p>
@@ -416,20 +418,19 @@
       <span class="stamp">Dues paid</span>
     </div>
   </div>
-  <p class="after">In fiscal 2026 membership fees came to $5.9 billion, equal to half of Costco's operating income. Pay dues to a homeowners association and you elect its board. Costco's board is elected too, by its shareholders: “each share of common stock is entitled to one vote.”</p>
-  <p>Around 5% of Costco's 355,000 employees are represented by unions. In January 2025 Costco's Teamsters, 18,000 workers in six states, voted overwhelmingly to strike if they had no new contract by midnight on Friday, January 31, when the old one expired. On Saturday the union announced a tentative deal. Market socialism didn't promise workers a vote either. Lange's editor was frank.</p>
+  <p class="after">In fiscal 2026 membership fees came to $5.9 billion, equal to half of Costco's operating income. Even a homeowners association lets the people who pay its dues elect its board. Costco's board is elected too, by its shareholders: “each share of common stock is entitled to one vote.”</p>
+  <p>Around 5% of Costco's 355,000 employees are represented by unions. In January 2025 Costco's Teamsters, 18,000 workers in six states, voted to strike if they had no new contract by the end of the month. The union announced a tentative deal the next day. Market socialism wouldn't have given them a vote either. Lange's editor was frank.</p>
   <blockquote>
     <p>It is perfectly true that the administration of an industry … must be organized to a considerable extent on the autocratic principle.</p>
     <footer>Benjamin E. Lippincott, in his introduction to Lange's essay (1938), p. 33</footer>
   </blockquote>
-  <p class="after">He hoped to temper it with “effective consultation between workers and management.”</p>
   <p class="punch">The members pay. The workers work. The shareholders vote, one vote per share.</p>
 </section>
 
 <section aria-labelledby="who">
   <div class="placard"><span class="aisle">Aisle 05</span><span class="name">Quiz</span></div>
   <h2 id="who">Planning board or warehouse club?</h2>
-  <p>Lange's 1938 book, or Costco's 2026 annual report. Who said what?</p>
+  <p>Lange's 1938 book, or Costco's 2026 annual report?</p>
 
   <div class="cards" id="quiz">
     <div class="card" data-answer="costco" data-source="Costco, 2026 Annual Report, letter to shareholders">
@@ -439,26 +440,6 @@
     </div>
     <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 75">
       <q>The decisions of the managers of production are no longer guided by the aim of maximizing profit.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
-      <p class="verdict" aria-live="polite"></p>
-    </div>
-    <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 75">
-      <q>One rule must impose the choice of the combination of factors which minimizes the average cost of production.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
-      <p class="verdict" aria-live="polite"></p>
-    </div>
-    <div class="card" data-answer="costco" data-source="Costco, 2026 Form 10-K, Item 1">
-      <q>We seek to limit most items to fast-selling models, sizes, and colors.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
-      <p class="verdict" aria-live="polite"></p>
-    </div>
-    <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 82. “[The board]” stands for “the Central Planning Board”">
-      <q>Any mistake made by [the board] in fixing prices would announce itself in a very objective way — by a physical shortage or surplus of the quantity of the commodity or resources in question.</q>
-      <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
-      <p class="verdict" aria-live="polite"></p>
-    </div>
-    <div class="card" data-answer="costco" data-source="Costco, 2026 Form 10-K, Item 1">
-      <q>Many consumable products are offered for sale in case, carton, or multiple-pack quantities only.</q>
       <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
@@ -473,17 +454,18 @@
     <div class="receipt">
       <p class="rh">Costcocialism · Member copy</p>
       <ol>
-        <li id="r-a1"><span class="n">I</span><span class="k">Prices set by the market</span><span class="v">—</span><span class="c">Costco: $1.50 by order since the 1980s</span><span class="out"></span></li>
+        <li id="r-a1"><span class="n">I</span><span class="k">Prices set by the market</span><span class="v">—</span><span class="c">Costco: $1.50 since the 1980s, on purpose</span><span class="out"></span></li>
         <li id="r-a2"><span class="n">II</span><span class="k">Choose for myself</span><span class="v">—</span><span class="c">Costco: under 4,000 items, chosen first</span><span class="out"></span></li>
         <li id="r-a3"><span class="n">III</span><span class="k">Wages set by the market</span><span class="v">—</span><span class="c">Costco: above average, on purpose</span><span class="out"></span></li>
         <li id="r-a4"><span class="n">IV</span><span class="k">Dues buy a vote</span><span class="v">—</span><span class="c">Costco: $65 a year, no vote</span><span class="out"></span></li>
+        <li id="r-card"><span class="n">$</span><span class="k">Card in wallet</span><span class="v">—</span><span class="c">Costco: dues paid, no vote</span><span class="out"></span></li>
       </ol>
       <p class="tot"><span>Feeling about Costco</span><span id="r-feel">—</span></p>
       <p class="tot big"><span>Contradictions held</span><span id="r-count">—</span></p>
     </div>
     <div>
       <p class="punch" id="summary" aria-live="polite">Mark the declaration at the door to total this receipt.</p>
-      <noscript><p>This receipt totals itself when scripts run. Without them, count the articles you agreed with. If you love Costco, that's how many contradictions you hold.</p></noscript>
+      <noscript><p>This receipt totals itself when scripts run. Without them, count the articles you agreed with. If you like Costco, that's how many contradictions you hold.</p></noscript>
     </div>
   </div>
 </section>
@@ -491,14 +473,21 @@
 <section aria-labelledby="appeal">
   <div class="placard"><span class="aisle">Aisle 07</span><span class="name">Appeals</span></div>
   <h2 id="appeal">Before anything gives</h2>
-  <p>Members may appeal. Three grounds are on file.</p>
+  <p>Members may appeal. Four grounds are on file.</p>
   <ol class="appeals">
     <li>
       <p class="claim">“Every company plans.”</p>
       <div class="ruling">
-        <p>It does. Ronald Coase, who later won a Nobel prize, said so in 1937. A worker who moves between departments, he wrote, “does not go because of a change in relative prices, but because he is ordered to do so.” Borrowing a picture from D. H. Robertson, he called firms “islands of conscious power in this ocean of unconscious co-operation,” and said the planning inside them is “akin to what is normally called economic planning.”</p>
-        <p>Costco's island has 355,000 workers. So yes: what you love there was planned.</p>
+        <p>It does. Ronald Coase, who later won a Nobel prize, said so in 1937. Inside a firm a worker moves “because he is ordered to do so,” and firms are, in D. H. Robertson's phrase, “islands of conscious power in this ocean of unconscious co-operation.” The planning inside them is “akin to what is normally called economic planning.” Costco's island has 355,000 workers. What you like there was planned.</p>
         <span class="stamp">Granted</span>
+      </div>
+    </li>
+    <li>
+      <p class="claim">“Costco is one of the good ones.”</p>
+      <div class="ruling">
+        <p>For now. Its pay is a philosophy, “not to seek to minimize their wages and benefits.” Its hot dog is a founder's word. Neither is yours to keep. When the people at the top change their minds, you'll hear about it the way members heard about the Polish dog.</p>
+        <p class="punch">A good king is still a king.</p>
+        <span class="stamp">Denied</span>
       </div>
     </li>
     <li>
@@ -512,7 +501,7 @@
     <li>
       <p class="claim">“Costco's playing the long game.”</p>
       <div class="ruling">
-        <p>That's what the faithful say. Costco's 10-K says its pay serves “longer-term objectives,” and Milton Friedman left the door open in 1970. Business has “one and only one social responsibility … to increase its profits,” he wrote, but spending that makes it “easier to attract desirable employes” may be “in the long-run interest of a corporation.” If any wage can turn out to be profit in the long run, no wage can ever count against the doctrine.</p>
+        <p>So says its 10-K: the pay serves “longer-term objectives.” Milton Friedman left that door open in 1970. Business has “one and only one social responsibility … to increase its profits,” he wrote, but spending that makes it “easier to attract desirable employes” may be “in the long-run interest of a corporation.” If any wage can turn out to be profit in the long run, no wage can ever count against the doctrine.</p>
         <p class="punch">That isn't a theory. It's a faith.</p>
         <span class="stamp">Denied</span>
       </div>
@@ -523,16 +512,17 @@
 <section aria-labelledby="warn">
   <div class="placard"><span class="aisle">Aisle 08</span><span class="name">The economists' warning</span></div>
   <h2 id="warn">Same danger, or greater</h2>
-  <p>Lange designed the planning board. He also named its danger.</p>
+  <p>Lange designed the planning board. Friedrich Hayek argued against it. Neither was writing about warehouse clubs, and both drew the line in the same place.</p>
+  <div class="pair">
   <blockquote>
     <p>It seems to us, indeed, that the real danger of socialism is that of a bureaucratization of economic life … Unfortunately, we do not see how the same, or even greater, danger can be averted under monopolistic capitalism.</p>
     <footer>Oskar Lange, <cite>On the Economic Theory of Socialism</cite> (1938), pp. 109–110</footer>
   </blockquote>
-  <p class="after">Hayek named the same one.</p>
   <blockquote>
     <p>Competition, on the other hand, means decentralized planning by many separate persons. The half-way house between the two, about which many people talk but which few like when they see it, is the delegation of planning to organized industries, or, in other words, monopoly.</p>
     <footer>F. A. Hayek, “The Use of Knowledge in Society” (1945), p. 521</footer>
   </blockquote>
+  </div>
 </section>
 
 <section aria-labelledby="point">
@@ -545,7 +535,7 @@
     <div class="exit exit-a">
       <span class="exit-sign">Exit A</span>
       <p class="if">If you want the planning</p>
-      <p>Then you already like it. Socialism asks the question the membership card doesn't: who decides?</p>
+      <p>Then you already like it. Socialism asks the question the membership card leaves out: who decides? Ask it wherever you pay dues, and expect the answer to include you.</p>
       <button type="button" class="take" aria-pressed="false">Take Exit A</button>
       <span class="stamp mine">Decided by you</span>
     </div>
@@ -564,19 +554,19 @@
 <footer class="sources">
   <p class="label">Sources</p>
   <ul>
-    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” “first to lower prices and the last to raise them,” SKUs and “significantly less than other broadline retailers,” “fast-selling models, sizes, and colors,” pack sizes, the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of “approximately $33.00” at the end of 2026; “better than the industry average for much of our workforce”; “not to seek to minimize their wages and benefits”; “longer-term objectives”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
-    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises), 72 (“freedom of choice in consumption”), 75 (two quiz cards), 79 (“laborers offer their services …”), 82, 85 (“the Central Planning Board, and not the consumers”), 109–110; Lippincott's introduction, pp. 33–34 (“the autocratic principle”; “effective consultation between workers and management”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
-    <li>F. A. Hayek, <a href="https://www.laits.utexas.edu/~mbs31415/HayekUseOfKnowledgeInSociety.pdf">“The Use of Knowledge in Society”</a>, <cite>American Economic Review</cite> 35, no. 4 (September 1945): 519–530: p. 521 (competition, the half-way house, monopoly), p. 526 (the price system).</li>
+    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” SKUs and “significantly less than other broadline retailers,” “fast-selling models, sizes, and colors,” the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of “approximately $33.00” at the end of 2026; “better than the industry average for much of our workforce”; “not to seek to minimize their wages and benefits”; “longer-term objectives”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
+    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): p. 72 (“freedom of choice in consumption”), p. 75 (a quiz card), p. 79 (“laborers offer their services …”), p. 85 (“the Central Planning Board, and not the consumers”), pp. 109–110; Lippincott's introduction, p. 33 (“the autocratic principle”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
+    <li>F. A. Hayek, <a href="https://www.laits.utexas.edu/~mbs31415/HayekUseOfKnowledgeInSociety.pdf">“The Use of Knowledge in Society”</a>, <cite>American Economic Review</cite> 35, no. 4 (September 1945): 519–530: p. 521 (competition, the half-way house, monopoly).</li>
     <li>R. H. Coase, <a href="https://edisciplinas.usp.br/pluginfile.php/1729393/mod_resource/content/1/Ronald%20Coase%20-%20The%20Nature%20of%20the%20Firm.pdf">“The Nature of the Firm”</a>, <cite>Economica</cite> 4, no. 16 (November 1937): 386–405: pp. 387–388 (“ordered to do so”; “akin to what is normally called economic planning”; Robertson's “islands of conscious power”).</li>
     <li>Nevada Real Estate Division, <a href="https://red.nv.gov/uploadedfiles/rednvgov/content/cic/brochures/elections.pdf">“Understanding HOA Elections”</a>: “unit owners vote for a board of at least three directors.” Details vary by state and by an association's own documents.</li>
     <li>Milton and Rose Friedman, <a href="https://en.wikipedia.org/wiki/Free_to_Choose"><cite>Free to Choose: A Personal Statement</cite></a> (Harcourt Brace Jovanovich, 1980), the book of their ten-part PBS series.</li>
     <li>Milton Friedman, <a href="https://www.nytimes.com/1970/09/13/archives/a-friedman-doctrine-the-social-responsibility-of-business-is-to.html">“A Friedman doctrine: The Social Responsibility of Business Is to Increase Its Profits”</a>, <cite>The New York Times Magazine</cite>, September 13, 1970: “one and only one social responsibility”; “in the long-run interest of a corporation”; “easier to attract desirable employes.”</li>
     <li>Stanley Holmes and Wendy Zellner, <a href="https://labornet.igc.org/news/0404/costco.htm">“The Costco Way: Higher wages mean higher profits. But try telling Wall Street”</a>, <cite>BusinessWeek</cite>, April 12, 2004 (via LaborNet): Bill Dreher of Deutsche Bank, the 25% profit gain, the 4% fall, the Street's view of labor costs.</li>
-    <li>Nathaniel Meyersohn, <a href="https://abc7.com/post/costco-stores-hot-dog-prices-inflation-impacts-soda-combo/14577397/">“Why Costco's hot dog is still $1.50 when everything has gotten so expensive”</a>, CNN, March 2024 (via ABC7): the Sinegal quote.</li>
+    <li>Nathaniel Meyersohn, <a href="https://abc7.com/post/costco-stores-hot-dog-prices-inflation-impacts-soda-combo/14577397/">“Why Costco's hot dog is still $1.50 when everything has gotten so expensive”</a>, CNN, March 2024 (via ABC7): the Sinegal quote; the 2009 meat shortage and production brought in-house; around 388 million hot dogs a year; Sinegal's 2009 words to <cite>The Seattle Times</cite>, as CNN quotes them.</li>
     <li>Elisabeth Buchwald, <a href="https://abc7.com/post/costco-membership-fees-going-5-increase-7-years/15050161/">“Costco membership fees going up $5; 1st increase in 7 years”</a>, CNN, July 2024 (via ABC7): the fee rise from $60 to $65.</li>
     <li><a href="https://en.wikipedia.org/wiki/Costco_hot_dog">Costco hot dog</a>, Wikipedia: the price since its introduction.</li>
     <li>Dee-Ann Durbin, <a href="https://www.adn.com/nation-world/2025/02/01/costco-teamsters-reach-tentative-contract-agreement-avoiding-a-strike/">“Costco, Teamsters reach tentative contract agreement, avoiding a strike”</a>, Associated Press, February 1, 2025 (via the <cite>Anchorage Daily News</cite>): the strike vote, 18,000 workers in six states, the tentative deal.</li>
-    <li>Benjamin Romano, <a href="https://www.adn.com/business-economy/2018/07/12/costco-polish-dogs-demise-probably-wont-be-postponed-by-polemics/">“Costco Polish dog's demise probably won't be postponed by polemics”</a>, <cite>The Seattle Times</cite>, July 12, 2018 (via the <cite>Anchorage Daily News</cite>): the Galanti quote and the petitions. Max Dean, <a href="https://www.foodrepublic.com/1952953/discontinued-costco-polish-hot-dog-food-court/">“The Discontinued Costco Hot Dog Shoppers Dearly Miss”</a>, <cite>Food Republic</cite>, September 1, 2025: over nine thousand signatures on Change.org. <a href="https://www.thetakeout.com/2209832/costco-food-court-staple-polish-sausage/">“Costco Fans Still Can't Get Over The Heartbreak Of Losing This Food Court Icon”</a>, <cite>The Takeout</cite>, July 12, 2026: still gone, “nearly eight years.”</li>
+    <li>Benjamin Romano, <a href="https://www.adn.com/business-economy/2018/07/12/costco-polish-dogs-demise-probably-wont-be-postponed-by-polemics/">“Costco Polish dog's demise probably won't be postponed by polemics”</a>, <cite>The Seattle Times</cite>, July 12, 2018 (via the <cite>Anchorage Daily News</cite>): Galanti's words and the petitions. Max Dean, <a href="https://www.foodrepublic.com/1952953/discontinued-costco-polish-hot-dog-food-court/">“The Discontinued Costco Hot Dog Shoppers Dearly Miss”</a>, <cite>Food Republic</cite>, September 1, 2025: over nine thousand signatures on Change.org. <a href="https://www.thetakeout.com/2209832/costco-food-court-staple-polish-sausage/">“Costco Fans Still Can't Get Over The Heartbreak Of Losing This Food Court Icon”</a>, <cite>The Takeout</cite>, July 12, 2026: still gone, “nearly eight years.”</li>
   </ul>
   <p>A culture jam. Not affiliated with, or endorsed by, Costco Wholesale Corporation.</p>
 </footer>
@@ -600,8 +590,8 @@
           card.querySelector('.verdict').innerHTML = '<strong>' + (ok ? 'Yes.' : 'No.') + '</strong> ';
           card.querySelector('.verdict').appendChild(document.createTextNode(card.dataset.source + '.'));
           if (answered === cards.length) {
-            document.getElementById('score').textContent = right + ' of ' + cards.length + (right >= cards.length - 1
-              ? '. You can tell the vocabulary apart. Now try the practices.'
+            document.getElementById('score').textContent = right + ' of ' + cards.length + (right === cards.length
+              ? '. You can tell the vocabulary apart. Now try the practice.'
               : '. The categories are harder to tell apart than advertised.');
           }
         });
@@ -612,46 +602,55 @@
   (function () {
     var form = document.getElementById('declare');
     var ARTS = ['a1', 'a2', 'a3', 'a4'];
-    var LABEL = { agree: 'Agree', disagree: 'Disagree', love: 'Love', despise: 'Despise' };
-    var WORDS = ['no', 'one thing', 'two things', 'three things', 'four things'];
+    // The answer that sides with planning: Disagree on I to III, Agree on IV (members should decide).
+    var PLAN = { a1: 'disagree', a2: 'disagree', a3: 'disagree', a4: 'agree' };
+    var LABEL = { agree: 'Agree', disagree: 'Disagree', like: 'Like', dislike: 'Don\u2019t', yes: 'Yes', no: 'No' };
+    var WORDS = ['nothing', 'one thing', 'two things', 'three things', 'four things'];
     function val(name) {
       var el = form.querySelector('input[name="' + name + '"]:checked');
       return el ? el.value : '';
     }
+    function verdict(row, text, hit) {
+      var out = row.querySelector('.out');
+      out.textContent = text;
+      out.classList.toggle('hit', hit);
+    }
     function update() {
-      var feel = val('feel');
-      var marks = ARTS.map(val);
+      var feel = val('feel'), card = val('card');
       var held = 0, who = 0, marked = 0;
-      ARTS.forEach(function (a, i) {
-        var mark = marks[i];
+      ARTS.forEach(function (a) {
+        var mark = val(a);
         document.querySelectorAll('.slip[data-art="' + a + '"] .mark').forEach(function (el) {
           el.textContent = mark ? LABEL[mark] : 'Not marked';
           el.dataset.v = mark;
         });
         var row = document.getElementById('r-' + a);
-        row.querySelector('.v').textContent = mark ? LABEL[mark] : '—';
-        var out = row.querySelector('.out'), text = '', hit = false;
+        row.querySelector('.v').textContent = mark ? LABEL[mark] : '\u2014';
         if (mark) marked++;
-        if (mark && feel) {
-          if (feel === 'love' && mark === 'agree') { text = 'Contradiction'; hit = true; held++; }
-          else if (feel === 'despise' && mark === 'disagree') { text = 'Who decides?'; hit = true; who++; }
-          else { text = 'Consistent'; }
-        }
-        out.textContent = text;
-        out.classList.toggle('hit', hit);
+        if (!mark || !feel) verdict(row, '', false);
+        else if (feel === 'like' && mark === 'agree') { verdict(row, 'Contradiction', true); held++; }
+        else if (feel === 'dislike' && mark === PLAN[a]) { verdict(row, 'Who decides?', true); who++; }
+        else verdict(row, 'Consistent', false);
       });
-      document.getElementById('r-feel').textContent = feel ? LABEL[feel] : '—';
-      document.getElementById('r-count').textContent = feel && marked ? String(held) : '—';
+      var cardRow = document.getElementById('r-card');
+      cardRow.querySelector('.v').textContent = card ? LABEL[card] : '\u2014';
+      var cardHit = feel === 'dislike' && card === 'yes';
+      if (cardHit) held++;
+      verdict(cardRow, !card || !feel ? '' : cardHit ? 'Contradiction' : 'Consistent', cardHit);
+      document.getElementById('r-feel').textContent = feel ? LABEL[feel] : '\u2014';
+      document.getElementById('r-count').textContent = feel && marked ? String(held) : '\u2014';
       var s;
       if (!feel && !marked) s = 'Mark the declaration at the door to total this receipt.';
-      else if (!feel) s = 'Mark how you feel about Costco to total this receipt.';
+      else if (!feel) s = 'Mark whether you like Costco to total this receipt.';
       else if (!marked) s = 'Mark the four articles to total this receipt.';
-      else if (held) s = 'You love ' + WORDS[held] + ' you declared against. Something has to give.';
-      else if (who) s = 'You don\u2019t want the market deciding these either. So it isn\u2019t the planning you despise. It\u2019s who does it.';
-      else if (feel === 'love') s = 'No contradictions. You like planning, and you know it.';
+      else if (feel === 'like') s = held ? 'You like ' + WORDS[held] + ' you declared against. Something has to give.'
+        : 'No contradictions. You like planning, and you know it.';
+      else if (cardHit && who) s = 'You pay dues to a place you don\u2019t like, and it isn\u2019t the planning you mind. It\u2019s who does it.';
+      else if (cardHit) s = 'You pay dues to a place you don\u2019t like, and get no vote for them. Something has to give.';
+      else if (who) s = 'You don\u2019t want the market deciding these either. So it isn\u2019t the planning you mind. It\u2019s who does it.';
       else s = 'No contradictions. You want a market, and Costco isn\u2019t one.';
       document.getElementById('summary').textContent = s;
-      form.toggleAttribute('data-complete', !!feel && marked === ARTS.length);
+      form.toggleAttribute('data-complete', !!feel && !!card && marked === ARTS.length);
     }
     form.addEventListener('change', update);
     form.addEventListener('submit', function (e) { e.preventDefault(); });
