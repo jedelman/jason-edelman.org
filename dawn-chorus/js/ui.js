@@ -555,7 +555,11 @@ export function createUI(G) {
     kbox.innerHTML = `<h2>Or keep a land, day by day</h2>
       <p class="dim">One dawn a day, at the real sunrise where the land is, through the real year. Birds arrive in their own spring, and the young you raise leave about the first of October. The land goes on while you are away: when you come back, this morning's chorus plays through to now. It is kept in this browser, on a square of the map about 25 km across.</p>`;
     const krow = el('div', 'btns');
-    const keep = btn('Keep a land here', '', async () => { if (G.saved && !confirm('This replaces the land you keep in this browser. Keep a new one here?')) return; G.do.begin(true); closeOverlay(); await G.do.keepHere(); });
+    // a framed page may not show confirm(), so replacing a kept land takes a second click instead
+    const keep = btn('Keep a land here', '', async () => {
+      if (G.saved && keep.dataset.sure !== '1') { keep.dataset.sure = '1'; keep.textContent = 'Replace your land with one here?'; return; }
+      G.do.begin(true); closeOverlay(); await G.do.keepHere();
+    });
     krow.appendChild(keep);
     if (G.saved) krow.appendChild(btn('Back to your land', '', async () => { G.do.begin(true); closeOverlay(); await G.do.openKept(); }));
     kbox.appendChild(krow);
