@@ -9,6 +9,7 @@ import {
 } from './data.js';
 import { CLASSIC_LAND } from './biomes.js';
 import { arriving, party, groupOf } from './groups.js';
+import { dawnLead } from './dawnlight.js';
 import { nestRobbers, BIRD_ROBBERS, COWBIRD, GUILD, robberName, robberShort } from './nestpred.js';
 
 const STEP = 0.1;
@@ -832,18 +833,18 @@ export function createSim(opts = {}) {
     ch.total += v; sim.song += v;
     p.lastSong = sim.t; p.lastVal = v;
     sim.stats.heard[def.id] = 1;
-    ev('sing', { pair: p, tile: p.tile, v, extra, how, when });
+    ev('sing', { pair: p, tile: p.tile, v, extra, how, when, x: when === 'dawn' ? dawnX() : null });
   }
   // What a pair of this species would sing for on this hex at a spring dawn, and what its
   // voice would add to the duets and mimics the light reaches after it.
   function songIf(def, tile) {
     const k = sim.stats.bySp[def.id].pairs;
     let v = def.song * SONG_SEASON[0] * CHORUS / (1 + k), extra = 0;
-    const x = cx(tile);
+    const x = lightAt(def, tile);
     if (def.power === 'duet' || def.power === 'mimic') {
       const seen = new Set(); let m = 0;
       for (let d = 0; d <= 2; d++) for (const j of RING[tile][d]) for (const q of pairsAt[j]) {
-        if (q.def === def || q.def.invader || q.def.nocturnal || cx(q.tile) < x) continue;
+        if (q.def === def || q.def.invader || q.def.nocturnal || heardAt(q) < x) continue;
         seen.add(q.def.id); m = Math.max(m, q.def.song);
       }
       extra = def.power === 'duet' ? Math.min(3, seen.size) : m;
@@ -851,7 +852,7 @@ export function createSim(opts = {}) {
     else if (def.power === 'creek') { let n = 0; for (const j of NB[tile]) if (terr[j] === T.WATER) n++; extra = Math.floor(n / 2); }
     let gift = 0;
     if (!def.nocturnal) for (let d = 1; d <= 2; d++) for (const j of RING[tile][d]) for (const q of pairsAt[j]) {
-      if (q.def === def || cx(q.tile) > x) continue;
+      if (q.def === def || heardAt(q) > x) continue;
       if (q.def.power === 'duet') gift += 1;
     }
     return { v: v + extra, gift };
@@ -876,8 +877,12 @@ export function createSim(opts = {}) {
       for (const p of sim.pairs.slice()) if (p.def.power === 'night') sing(p, 'night');
     }
   }
-  // a nightjar calls in the dark ahead of the light, while the songbirds there are still silent
-  const heardAt = (p) => cx(p.tile) + (p.def.twilight ? WORLD_W * 0.1 : 0);
+  // a nightjar calls in the dark ahead of the light, while the songbirds there are still silent; the songbirds each
+  // begin at their own light (Leopold and Eynon 1961, js/dawnlight.js): a robin or a field sparrow ahead of the line,
+  // a cardinal on it, an oriole well behind it
+  const leadOf = (def) => (def.twilight ? 0.1 : (def.dawnLead ??= dawnLead(def.sci))) * WORLD_W;
+  const lightAt = (def, tile) => cx(tile) + leadOf(def);
+  const heardAt = (p) => lightAt(p.def, p.tile);
   const dawnX = () => { const d = tod(); return d >= SWEEP ? -1e9 : WORLD_W + 30 - (WORLD_W + 60) * (d / SWEEP); };
   sim.dawnX = dawnX;
   function endChorus() {

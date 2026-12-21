@@ -398,9 +398,15 @@ until the young are raised; where both sit, they take turns; and a precocial bro
 quail) leaves the nest on foot and walks in a line behind its parent, which keeps within a hex of home. Nightjars
 call at dusk and again in the dark before dawn (Perez-Granados et al. 2021; Lerminiaux et al. 2025), so a
 whip-poor-will now opens the dawn chorus ahead of the light. Not yet matched: which families are precocial is still
-the game's own list; the order in which species join the chorus at one place is not modelled (the measured table
-of first-song times, Leopold and Eynon 1961, is behind a bot check this session could not pass); and territory
-size and how many pairs share a colony are still the game's own.
+the game's own list, and territory size and how many pairs share a colony are still the game's own.
+
+**Each bird at its own light.** Jason sent Leopold and Eynon 1961 ("Amazing."): Aldo Leopold's own readings, with a
+light meter on his lap, of the light at which each of 20 species first sang on Wisconsin mornings, 1945 to 1948. The
+dawn line is now the beginning of civil twilight, and those 20 birds sing ahead of it or behind it by how much less or
+more light they waited for: field sparrows, yellowthroats, song sparrows and robins first, a little ahead of the
+line; cardinals and doves on it; house wrens and meadowlarks behind; orioles, red-winged blackbirds and warbling vireos
+well behind. A bird not in the table sings as the line reaches it. Not modelled: cloudy mornings, which delayed song by
+3 to 21 minutes (the paper's table 6), and evening song, which ends in 27 to 94 times the light dawn song begins in.
 
 **Who eats whom.** Jason, 12-21: "Next up let's look at predation patterns and population interactions." Birds that
 hunt birds now hunt the pairs on the map. Which birds they are, how much of their food is birds and what size of bird

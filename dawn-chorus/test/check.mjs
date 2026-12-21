@@ -169,12 +169,14 @@ for (const seed of [1, 2, 3]) {
   const place = await A.placeAt(36.85, -76.29, 'Norfolk');
   const sim = createSim({ seed: 11, ...A.enter(place) });
   let away = 0, sitting = 0, walkFar = 0, walks = 0, jarEarly = 0, jarSongs = 0;
+  const light = {}; // by scientific name: [sung ahead of the line, sung behind it]
   const hunt = { stoop: 0, hit: 0, outside: 0, widowed: new Set(), rejoined: 0 };
   for (let i = 0; i < 4000 && !sim.over; i++) {
     for (const o of [...sim.offers]) { const t = sim.bestSite(o.def); if (t >= 0) sim.call(o.id, t); }
     sim.song = Math.max(sim.song, 60); sim.step(0.5);
     // a nightjar's dawn call comes while the light is still east of it
     for (const e of sim.events) if (e.type === 'sing' && e.when === 'dawn' && e.pair.def.twilight) { jarSongs++; if (sim.dawnX() > cx(e.tile)) jarEarly++; }
+    for (const e of sim.events) if (e.type === 'sing' && e.when === 'dawn' && !e.pair.def.twilight) { const l = (light[e.pair.def.sci] ||= [0, 0]); l[e.x > cx(e.tile) ? 0 : 1]++; }
     // a hawk takes birds of the sizes it was recorded taking, and misses most of what it goes for
     for (const e of sim.events) {
       if (e.type === 'stoop') { hunt.stoop++; if (e.hit) { hunt.hit++; const d = e.pair.def; if (e.prey.def.mass < d.avi.lo * d.mass || e.prey.def.mass > d.avi.hi * d.mass) hunt.outside++; } }
@@ -202,6 +204,17 @@ for (const seed of [1, 2, 3]) {
   ok('arctic foxes rob nests at Utqiagvik and red squirrels at Fairbanks', names(71.29, -156.79).has('Arctic fox') && names(64.84, -147.72).has('American red squirrel'));
   ok('the classic land has its robbers', NP.nestRobbers(40, -75).length > 10);
   ok('where no camera filmed (Hilo, Havana, Nuuk) the robber goes unnamed', [[19.72, -155.08], [23.13, -82.38], [64.18, -51.69]].every(([la, lo]) => NP.nestRobbers(la, lo).every((x) => !x.name)));
+  // each songbird begins at its own light (Leopold and Eynon 1961): robins ahead of the dawn line, orioles behind it
+  const DL = await import('../js/dawnlight.js');
+  const ahead = (s) => light[s] ? `${light[s][0]} ahead, ${light[s][1]} behind` : 'none';
+  const early = Object.keys(light).filter((k) => DL.dawnLead(k) >= 0.02), late = Object.keys(light).filter((k) => DL.DAWN_LIGHT[k] && DL.dawnLead(k) <= 0);
+  const sum = (ks, i) => ks.reduce((a, k) => a + light[k][i], 0);
+  ok('birds that sing in less light than civil twilight (robins, field sparrows, towhees) sing ahead of the dawn line', early.length >= 4 && sum(early, 1) <= 0.02 * sum(early, 0), `${early.length} kinds, ${sum(early, 0)} ahead, ${sum(early, 1)} behind`);
+  ok('birds that wait for more light (thrashers, doves) sing behind it', late.length >= 1 && sum(late, 0) === 0 && sum(late, 1) > 0, `${late.length} kinds, ${sum(late, 0)} ahead, ${sum(late, 1)} behind`);
+  const lead = (s) => DL.dawnLead(s);
+  ok('the order of first song follows table 8 of Leopold and Eynon: field sparrow, robin, song sparrow, cardinal, house wren, meadowlark',
+    lead('Spizella pusilla') > lead('Turdus migratorius') && lead('Turdus migratorius') > lead('Cardinalis cardinalis') && lead('Melospiza melodia') > lead('Cardinalis cardinalis')
+    && lead('Cardinalis cardinalis') > lead('Troglodytes aedon') && lead('Troglodytes aedon') > lead('Sturnella magna') && lead('Mimus polyglottos') === 0);
   ok('a nightjar calls at dawn before the light reaches it', jarSongs > 0 && jarEarly === jarSongs, `${jarEarly} of ${jarSongs} calls`);
 }
 console.log(failed ? `${failed} failed` : 'all passed');
