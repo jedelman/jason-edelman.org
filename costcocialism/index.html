@@ -51,7 +51,7 @@
     }
     h1, h2 { font-family: var(--stencil); font-weight: 900; text-transform: uppercase; line-height: 0.92; margin: 0; letter-spacing: 0.01em; }
     h1 { font-size: clamp(2.6rem, 0.4rem + 11vw, 8.5rem); padding-top: 2.5rem; overflow-wrap: anywhere; }
-    h2 { font-size: clamp(2.2rem, 1.2rem + 4vw, 3.6rem); margin-bottom: 1rem; }
+    h2 { font-size: clamp(2.2rem, 1.2rem + 4vw, 3.6rem); margin-bottom: 1rem; text-wrap: balance; }
     .tagline { font-size: clamp(1.5rem, 1rem + 2.2vw, 2.4rem); font-weight: 700; line-height: 1.15; margin: 1rem 0 0; max-width: 22ch; }
     p { margin: 0 0 1rem; max-width: 40rem; }
     .muted { color: var(--muted); }
@@ -160,7 +160,8 @@
     <footer>Richard Galanti, Costco's chief financial officer, to <cite>The Seattle Times</cite>, July 2018</footer>
   </blockquote>
   <p class="after">It hasn't come back.</p>
-  <p class="punch">The members pay the fees. The shareholders elect the board, one vote per share.</p>
+  <p>In fiscal 2026 membership fees came to $5.9 billion, equal to half of Costco's operating income.</p>
+  <p class="punch">The members pay. The shareholders vote, one vote per share.</p>
 </section>
 
 <section aria-labelledby="who">
@@ -171,7 +172,7 @@
 
   <div class="cards" id="quiz">
     <div class="card" data-answer="costco" data-source="Costco, 2026 Annual Report, letter to shareholders">
-      <q>We fiercely protect our pricing authority</q>
+      <q>We do not focus in the short-term on maximizing prices charged.</q>
       <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
@@ -216,22 +217,28 @@
     <li><div><strong>Someone else chose what's on the shelf.</strong><span>“Less than 4,000 active stock keeping units (SKUs) per warehouse … significantly less than other broadline retailers.”</span></div></li>
     <li><div><strong>You buy the size they set.</strong><span>“Case, carton, or multiple-pack quantities only.”</span></div></li>
     <li><div><strong>The price is decided, not discovered.</strong><span>Costco aims “to be the first to lower prices and the last to raise them.”</span></div></li>
-    <li><div><strong>You pay to get in.</strong><span>$65 a year in the U.S., raised from $60 in 2024. In fiscal 2026, 84.1 million paid members paid $5.9 billion in fees.</span></div></li>
-    <li><div><strong>Someone checks you at the door.</strong><span>“Strictly controlling the entrances and exits.”</span></div></li>
-    <li><div><strong>One price, held for decades.</strong><span>The hot dog.</span></div></li>
+    <li><div><strong>You pay to get in.</strong><span>$65 a year in the U.S., raised from $60 in 2024. 84.1 million paid members.</span></div></li>
   </ol>
   <p class="note" id="note">Switch the button.</p>
 </section>
 
+<section aria-labelledby="objection">
+  <p class="label">The objection</p>
+  <h2 id="objection">“I can always shop somewhere else.”</h2>
+  <p>Lange promised that much: shoppers keep “freedom of choice in consumption.” The big decision, how much to save and invest, would be made by “the Central Planning Board, and not the consumers.”</p>
+  <p>At Costco a board makes it too. In 2024 it paid shareholders a special dividend of $15 a share, $6.7 billion in all.</p>
+  <p class="after">Lange's board would watch what you buy for shortages and surpluses. Costco watches its sales. So does the store across the street.</p>
+  <p class="punch">You choose. They decide.</p>
+</section>
+
 <section class="warning" aria-labelledby="warn">
   <p class="label">The economist's warning</p>
-  <h2 id="warn">Same danger</h2>
+  <h2 id="warn">Same danger, or greater</h2>
   <p>Lange designed the planning board. He also named its danger.</p>
   <blockquote>
     <p>“It seems to us, indeed, that the real danger of socialism is that of a bureaucratization of economic life … Unfortunately, we do not see how the same, or even greater, danger can be averted under monopolistic capitalism.”</p>
     <footer>Oskar Lange, <cite>On the Economic Theory of Socialism</cite> (1938), pp. 109–110</footer>
   </blockquote>
-  <p class="after">His board would read shortages and surpluses. Costco reads sales. Both read what you buy. Neither gives the shopper a vote.</p>
 </section>
 
 <section aria-label="The point">
@@ -246,8 +253,8 @@
 <footer class="sources">
   <p class="label" style="color: var(--muted)">Sources</p>
   <ul>
-    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): pricing authority, “first to lower prices and the last to raise them,” SKUs, “fast-selling models, sizes, and colors,” pack sizes, entrances and exits, the $65 fee, paid members, fee revenue. Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
-    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises; the statue), 72 (“freedom of choice in consumption”), 75, 82, 83, 109–110. Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
+    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” “first to lower prices and the last to raise them,” SKUs, “fast-selling models, sizes, and colors,” pack sizes, the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
+    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises; the statue), 72 (“freedom of choice in consumption”), 75, 82, 83, 85 (“the Central Planning Board, and not the consumers”), 109–110. Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
     <li>Nathaniel Meyersohn, <a href="https://abc7.com/post/costco-stores-hot-dog-prices-inflation-impacts-soda-combo/14577397/">“Why Costco's hot dog is still $1.50 when everything has gotten so expensive”</a>, CNN, March 2024 (via ABC7): the Sinegal quote.</li>
     <li>Elisabeth Buchwald, <a href="https://abc7.com/post/costco-membership-fees-going-5-increase-7-years/15050161/">“Costco membership fees going up $5; 1st increase in 7 years”</a>, CNN, July 2024 (via ABC7): the fee rise from $60 to $65.</li>
     <li><a href="https://en.wikipedia.org/wiki/Costco_hot_dog">Costco hot dog</a>, Wikipedia: the price since its introduction.</li>
