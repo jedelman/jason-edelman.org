@@ -292,11 +292,12 @@ birds were left with three.
   from more than six degrees away. 19 lone-island squares had a short June list; counting their
   sedentary birds, seven reach 10, one (the Swan Islands) keeps a list of 8, and eleven have none or
   one and borrow, Clipperton and Clarion among them.
-- 2,427 species in `birds.js`. 2,169 are on the AOS checklist; 258 are not: 26 established escapes on a
-  June or January list, and 232 visitors, strays and escapes recorded on the map, four of them named by a
-  country's own list (`country_newcomers.py`). Nest traits for 2,268; a clutch size of their own for 2,023 and the family
+- 2,429 species in `birds.js`. 2,169 are on the AOS checklist; 260 are not: 26 established escapes on a
+  June or January list, and 234 visitors, strays and escapes recorded on the map, four of them named by a
+  country's own list (`country_newcomers.py`). Nest traits for 2,268; a clutch size of their own for 2,025 and the family
   median for 397; a measured song for 283; 22 carry the measurements of the species they were split
-  from (flag S) and 4 those of a living relative (flag K, `AVO_KIN`).
+  from (flag S) and 6 those of a living relative (flag K: 4 in `AVO_KIN`, and the Eastern Barn Owl and White-backed Stilt
+  in `AVO_KIN_BEYOND`).
 - The checklist: 2,190 living species. 2,153 in under their own name, 37 sharing an entry, none absent
   (`aos-coverage.json` has each with its status). 50 are on the map only by the rescue pass, 47 of
   them only from before 2005 or from specimens. 7 are on the map only at the place the checklist's

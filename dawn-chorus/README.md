@@ -24,7 +24,7 @@ marshes in the south. It is built to be watched filling up:
 The land can be a real place. Type a town anywhere from Greenland and Alaska to Panama, the Caribbean
 or Hawaii, or let the browser give a position, and the game makes that country: its ecological region
 sets the ground (tundra, prairie, desert scrub, rain forest) and the birds are the ones recorded in
-that one-degree square of the map, 2,427 species in all, in three lists: those that nest there,
+that one-degree square of the map, 2,429 species in all, in three lists: those that nest there,
 those that winter there, and those that pass through. Thirty of them have colours and field marks
 painted by hand, and the rest are voiced from their measurements. Every one, the thirty included, is
 drawn to scale from its own measurements. See "Real places" below. The land described above, with
@@ -325,13 +325,14 @@ already on its squares. To drop the list's-word entries, delete the file and bui
 
 **Beyond the checklist.** A visitor the checklist does not hold was left out at first as a stray or an escape. Jason,
 2026-12-20: "For the non checklist birds - why not? Give people some extra weirdness and wonder." So every species
-recorded on the map comes in, as a visitor on the squares where it was recorded: 232 more birds, among them the four the
+recorded on the map comes in, as a visitor on the squares where it was recorded: 234 more birds, among them the four the
 country lists named, and an Emu, a Laughing Kookaburra, a Eurasian Eagle-Owl, flamingos, hornbills and a great many
 parrots. The field guide calls each "a bird from beyond the checklist" and says the records do not tell a stray from an
-escape. Left out still: hybrids, which are not species; anything extinct; two with no row in AVONET (Eastern Barn Owl,
-White-backed Stilt); and ten names whose records here are checklist birds under GBIF's older lumping, which would put
+escape. Left out still: hybrids, which are not species; anything extinct; and ten names whose records here are checklist birds under GBIF's older lumping, which would put
 the same birds in twice (the Eurasian Wren's are Winter and Pacific Wrens', the Great Gray Shrike's the Northern
-Shrike's; `LUMPED_HERE` in `data/universe.py`).
+Shrike's; `LUMPED_HERE` in `data/universe.py`). Two have no row in AVONET, the Eastern Barn Owl and the White-backed
+Stilt, so they are drawn and weighed from the nearest relative it measures (Jason, 12-21: "Yep! Add em, best effort"):
+the American Barn Owl, as AVONET's taxonomy holds it, and the Black-necked Stilt (`AVO_KIN_BEYOND`).
 
 Three cautions. The pages only said where to look; every entry added rests on a GBIF record, and the
 count from before those were added is kept in the file as "before". A count against the same pages that
@@ -357,7 +358,7 @@ one time in ten, join the dusk gathering: swallows, blackbirds, waxwings, bluebi
 meadowlarks and quail coveys. Wrens, thrushes, owls, mockingbirds, woodpeckers and hummingbirds stay home. Big birds
 fly in a V; small ones in a cloud. A bird with too few counts of its own takes the middle of its genus's, then its
 family's; one with neither is a pair, now and then a few. The field guide's "Company" line says which. Of the
-2,427 birds, 2,309 have enough counts of their own, 117 take their relatives', and one, the Double-striped
+2,429 birds, 2,309 have enough counts of their own, 119 take their relatives', and one, the Double-striped
 Thick-knee, has neither. The counts are not limited to this map, so a bird from beyond the checklist is counted where
 eBird's observers meet it: the Emu's are Australian, in threes.
 
@@ -419,7 +420,7 @@ and that is where the button can be used on a phone.
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
-the 4,613 squares has lists that unpack to known birds; every one of the 2,427 birds is on some
+the 4,613 squares has lists that unpack to known birds; every one of the 2,429 birds is on some
 square's list and can be drawn, voiced and given a nest; all 2,190 living species on the checklist
 are in the game; the Breeding Bird Survey and the range centres agree with the lists to the figures
 above; in each of the 232 regions every bird recorded there in June or January is on a list
@@ -438,7 +439,7 @@ real phone**: a headless browser was handed a position, which is not a device as
 generated song has been listened to. Ranks are not retuned for the new places, and bot scores differ
 several-fold between the high Arctic and the northern forests. The generated birds' nest sites come
 from a rule over the trait tables and were spot-checked by eye for a few dozen species, not all
-2,427. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
+2,429. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
 is not a comparison with a breeding bird atlas. The Breeding Bird Survey comparison above covers the
 United States and Canada only. For Mexico, Central America, the Caribbean, Hawaii and Greenland the
 outside checks are each country's bird list, which says a bird is in the country and not where, and

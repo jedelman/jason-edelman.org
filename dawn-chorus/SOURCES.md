@@ -436,7 +436,7 @@ the rules describe how these kinds of birds behave, not one region's community.
 - The name tables that tie the checklist's names to GBIF's and AVONET's were written from memory of
   the checklist's changes and checked only against the files, not against the checklist's supplements.
 - AVONET's licence is not confirmed, and neither are the terms for the AOS checklist file. `js/geo/birds.js`
-  holds values derived from AVONET for 2,427 species, and `data/aos-coverage.json` holds the
+  holds values derived from AVONET for 2,429 species, and `data/aos-coverage.json` holds the
   checklist's English and scientific names. This needs a look before the game is made public.
 - The location button was run in headless Chromium on the branch preview's HTTPS address, with a
   granted position and a refusal. It has not been tried on a real phone.

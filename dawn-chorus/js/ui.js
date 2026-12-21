@@ -636,7 +636,7 @@ export function createUI(G) {
       if (def.gen) {
         const d = def.data;
         h += '<h3 class="i-life-h">What the tables say</h3><p class="i-life-note">This bird is drawn and voiced from measurements, not painted by hand, so the picture is a sketch and not a field mark.</p><dl class="i-life">';
-        if (def.kin) h += `<dt>A stand-in</dt><dd>The trait table holds only birds thought to survive, and it has no row for this one. The figures and the sketch are those of a living relative, the ${esc(def.kin)}.</dd>`;
+        if (def.kin) h += `<dt>A stand-in</dt><dd>${def.beyond ? 'The trait table has no row for this bird under its own name.' : 'The trait table holds only birds thought to survive, and it has no row for this one.'} The figures and the sketch are those of a living relative, the ${esc(def.kin)}.</dd>`;
         h += `<dt>Weight</dt><dd>About ${d.mass >= 100 ? Math.round(d.mass) : d.mass} g.</dd>`;
         if (HAB_WORD[d.hab]) h += `<dt>Country</dt><dd>${HAB_WORD[d.hab][0].toUpperCase() + HAB_WORD[d.hab].slice(1)}.</dd>`;
         if (NICHE_WORD[d.niche]) h += `<dt>Food</dt><dd>Mostly ${NICHE_WORD[d.niche]}.</dd>`;

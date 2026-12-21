@@ -390,6 +390,11 @@ AVO_ALIAS = {'numenius hudsonicus': 'numenius phaeopus', 'larus vegae': 'larus a
 # Each takes the measurements of a living relative: the same genus for three, and for the Kauai Akialoa the Kauai Nukupuu, in
 # whose genus (Hemignathus) the checklist's 7th edition placed the akialoas. Flagged K; the guide names the relative.
 AVO_KIN = {'myadestes myadestinus': 'myadestes obscurus', 'paroreomyza flammea': 'paroreomyza montana', 'akialoa stejnegeri': 'hemignathus hanapepe', 'loxops wolstenholmei': 'loxops coccineus'}
+# Two birds from beyond the checklist that the trait table does not hold under GBIF's name. Each takes the measurements of the
+# species its North American records were long lumped with, flagged K like the Hawaiian four (Jason, 12-21: "all the birds
+# should get accurate body measurements"; these are a relative's, and the guide says so).
+AVO_KIN_BEYOND = {'tyto javanica': ('tyto alba', 'Barn Owl (Tyto alba, as AVONET\'s eBird taxonomy holds it)'),
+                  'himantopus melanurus': ('himantopus mexicanus', 'Black-necked Stilt (Himantopus mexicanus)')}
 # The same species under an older genus in the trait table (not a split, so not flagged).
 AVO_SYN = dict(SAME)
 # A species GBIF keeps apart and the checklist does not: its records are read as the checklist species.
@@ -483,6 +488,8 @@ for k, wt in allk.most_common():
     if not v and a and norm(a['species']) in AVO_KIN:
         kin = AVO_KIN[norm(a['species'])]; v = avo.get(kin); stood_in = False
         kin = f"{aos[kin]['common_name']} ({aos[kin]['species']})" if v and kin in aos else None
+    if not v and not a and s in AVO_KIN_BEYOND:
+        v = avo.get(AVO_KIN_BEYOND[s][0]); kin = AVO_KIN_BEYOND[s][1] if v else None
     if not v: miss['no AVONET row'] += 1; no_avonet.append(a['species'] if a else sci); continue
     n = nest.get(s) or (nest.get(norm(a['species'])) if a else None) or nest_by_common.get(c)
     m = amn.get(s) or (amn.get(norm(a['species'])) if a else None) or amn_by_common.get(c)
