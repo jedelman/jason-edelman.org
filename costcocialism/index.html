@@ -224,6 +224,18 @@
     .line p.big em { font-style: normal; background: var(--red); color: var(--concrete); padding: 0 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
     .line p.second { font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem); font-weight: 600; line-height: 1.4; max-width: 34ch; margin: 0; }
 
+    .notice { padding-top: var(--space-2xl); }
+    .intro { font-size: clamp(1.2rem, 1rem + 0.8vw, 1.5rem); line-height: 1.45; max-width: 36rem; margin: 0; }
+
+    /* Two exits */
+    .exits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-md); max-width: 62rem; margin-top: var(--space-md); }
+    .exit { position: relative; background: var(--paper); border: 3px solid var(--ink); padding: var(--space-lg) var(--space-lg) var(--space-xl); }
+    .exit-sign { display: inline-block; background: var(--red); color: var(--concrete); font: 900 1.7rem/1 var(--stencil); letter-spacing: 0.05em; text-transform: uppercase; padding: 0.3rem 0.7rem 0.25rem; }
+    .exit .if { font: 600 0.8rem/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: var(--space-md) 0 var(--space-sm); }
+    .exit p:not(.if) { font-size: 1.15rem; margin: 0; }
+    .exit .mine { display: none; position: absolute; top: var(--space-md); right: var(--space-md); font-size: 1.2rem; }
+    body[data-feel="love"] .exit-a .mine, body[data-feel="despise"] .exit-b .mine { display: inline-block; }
+
     footer.sources { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem var(--space-2xl); font-size: 0.9rem; color: var(--muted); }
     footer.sources .label { font: 600 0.8rem/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border-top: 2px dashed var(--ink); padding-top: var(--space-md); }
     footer.sources ul { padding-left: 1.1rem; margin: var(--space-sm) 0 var(--space-md); }
@@ -254,6 +266,10 @@
 </div>
 
 <main>
+
+<section class="notice" aria-label="Notice to members">
+  <p class="intro">The economist Ludwig von Mises said socialism could never work out prices. In 1936 Oskar Lange answered him with a design now called market socialism. A Central Planning Board would set prices by trial and error, managers would follow its rules instead of chasing profit, and shoppers would keep “freedom of choice in consumption.”</p>
+</section>
 
 <section aria-labelledby="plan">
   <div class="placard" id="plan"><span class="aisle">Aisle 01</span><span class="name">Exhibit A</span></div>
@@ -290,30 +306,27 @@
   <div class="exhibit">
     <div class="tag tag-shelf">
       <div class="tag-head">Hourly · U.S. average</div>
-      <div class="tag-price"><span class="vh">$33.00</span><span class="cur" aria-hidden="true">$</span><span class="whole" aria-hidden="true">33</span><span class="cents" aria-hidden="true">00</span></div>
-      <div class="tag-foot">End of fiscal 2026</div>
+      <div class="tag-price"><span class="vh">About $33.00</span><span class="cur" aria-hidden="true">$</span><span class="whole" aria-hidden="true">33</span><span class="cents" aria-hidden="true">00</span></div>
+      <div class="tag-foot">Approx. · end of fiscal 2026</div>
     </div>
     <div>
       <p class="what">An hour, on average, for Costco's hourly workers in the U.S.</p>
-      <p class="when">The top of the pay scale went up a dollar in March 2026.</p>
       <span class="stamp">Norm exceeded</span>
     </div>
   </div>
-  <p class="after">Costco pays above the industry average on purpose. Its stated philosophy is “not to seek to minimize their wages and benefits.”</p>
-  <p>Lange's workers would be free to choose: “laborers offer their services to the industry or occupation paying the highest wages.” His editor was frank about the work itself.</p>
+  <p class="after">Costco keeps pay “better than the industry average for much of our workforce,” on purpose. Its philosophy is “not to seek to minimize their wages and benefits.”</p>
+  <p>Lange's workers would choose their jobs: “laborers offer their services to the industry or occupation paying the highest wages.” His editor was frank about the work itself.</p>
   <blockquote>
     <p>It is perfectly true that the administration of an industry … must be organized to a considerable extent on the autocratic principle.</p>
     <footer>Benjamin E. Lippincott, in his introduction to Lange's essay (1938), p. 33</footer>
   </blockquote>
-  <p class="after">He hoped to temper it with “effective consultation between workers and management.” At Costco, around 5% of 355,000 employees are represented by unions. In January 2025 Costco's Teamsters, 18,000 workers in six states, voted overwhelmingly to strike if no contract came by the deadline. A tentative deal was announced the next day.</p>
-  <p class="punch">A good wage is a decision. Somebody else's.</p>
+  <p class="after">He hoped to temper it with “effective consultation between workers and management.” At Costco, around 5% of 355,000 employees are represented by unions. In January 2025 Costco's Teamsters, 18,000 workers in six states, voted overwhelmingly to strike if they had no new contract by midnight on Friday, January 31, when the old one expired. On Saturday the union announced a tentative deal.</p>
 </section>
 
 <section aria-labelledby="who">
   <div class="placard"><span class="aisle">Aisle 04</span><span class="name">Quiz</span></div>
   <h2 id="who">Planning board or warehouse club?</h2>
-  <p>The economist Ludwig von Mises claimed that socialism could not work out prices. Oskar Lange answered him. A Central Planning Board would fix prices by trial and error, managers would follow its rules instead of chasing profit, and shoppers would keep “freedom of choice in consumption.” Lange thanked Mises with a proposal: a statue of him in “the great hall of the Ministry of Socialization or of the Central Planning Board.”</p>
-  <p>In 2026 Costco filed its annual report. Who said what?</p>
+  <p>Lange thanked Mises with a proposal: a statue of him in “the great hall of the Ministry of Socialization or of the Central Planning Board.” In 2026 Costco filed its annual report. Who said what?</p>
 
   <div class="cards" id="quiz">
     <div class="card" data-answer="costco" data-source="Costco, 2026 Annual Report, letter to shareholders">
@@ -326,8 +339,8 @@
       <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
-    <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 83">
-      <q>It follows that a substitution of planning for the functions of the market is quite possible and workable.</q>
+    <div class="card" data-answer="lange" data-source="Oskar Lange, On the Economic Theory of Socialism (1938), p. 75">
+      <q>One rule must impose the choice of the combination of factors which minimizes the average cost of production.</q>
       <div class="choices"><button type="button" data-pick="lange">Lange, 1938</button><button type="button" data-pick="costco">Costco, 2026</button></div>
       <p class="verdict" aria-live="polite"></p>
     </div>
@@ -361,7 +374,6 @@
   <ol class="same">
     <li><div><strong>Someone else chose what's on the shelf.</strong><span>“Less than 4,000 active stock keeping units (SKUs) per warehouse … significantly less than other broadline retailers.”</span></div></li>
     <li><div><strong>You buy the size they set.</strong><span>“Case, carton, or multiple-pack quantities only.”</span></div></li>
-    <li><div><strong>The price is decided, not discovered.</strong><span>Costco aims “to be the first to lower prices and the last to raise them.”</span></div></li>
     <li><div><strong>You pay to get in.</strong><span>$65 a year in the U.S., raised from $60 in 2024. 84.1 million paid members.</span></div></li>
   </ol>
   <p class="note" id="note">Switch the button.</p>
@@ -369,43 +381,24 @@
 
 <section aria-labelledby="objection">
   <div class="placard"><span class="aisle">Aisle 06</span><span class="name">The objection</span></div>
-  <h2 id="objection">“I can always shop somewhere else.”</h2>
-  <p>Lange promised that much: shoppers keep “freedom of choice in consumption.” The big decision, how much to save and invest, would be made by “the Central Planning Board, and not the consumers.”</p>
-  <p>At Costco a board makes it too. In 2024 it paid shareholders a special dividend of $15 a share, $6.7 billion in all.</p>
-  <p class="after">Lange's board would watch what you buy for shortages and surpluses. Costco watches its sales. So does the store across the street.</p>
+  <h2 id="objection">“Every company plans.”</h2>
+  <p>It does. Ronald Coase, who later won a Nobel prize, said so in 1937. A worker who moves between departments, he wrote, “does not go because of a change in relative prices, but because he is ordered to do so.” Borrowing a picture from D. H. Robertson, he called firms “islands of conscious power in this ocean of unconscious co-operation,” and said the planning inside them is “akin to what is normally called economic planning.”</p>
+  <p class="after">Costco's island has 355,000 workers. “Then I'll shop somewhere else.” You can. Lange promised that much too: “freedom of choice in consumption.” The big decision, how much to save and invest, he left to “the Central Planning Board, and not the consumers.” At Costco a board makes it. In 2024 it paid shareholders a special dividend of $15 a share, $6.7 billion in all.</p>
   <p class="punch">You choose. They decide.</p>
 </section>
 
-<section aria-labelledby="verdict">
-  <div class="placard"><span class="aisle">Aisle 07</span><span class="name">The market's verdict</span></div>
-  <h2 id="verdict">“At Costco, it's better to be an employee or a customer than a shareholder.”</h2>
-  <p>A Deutsche Bank analyst said that in 2004. Costco had just beaten Wall Street's expectations, with quarterly profit up 25%, and its stock fell 4%. One worry was the wages. The Street, <cite>BusinessWeek</cite> reported, “believes that shareholders are best served if employers do all they can to hold down costs, including the cost of labor.”</p>
-  <p class="punch">Costco kept paying above the industry average.</p>
-</section>
-
 <section aria-labelledby="faith">
-  <div class="placard"><span class="aisle">Aisle 08</span><span class="name">Articles of faith</span></div>
-  <h2 id="faith">Costco breaks all five</h2>
+  <div class="placard"><span class="aisle">Aisle 07</span><span class="name">Articles of faith</span></div>
+  <h2 id="faith">What the faithful love</h2>
   <ol class="ledger">
-    <li>
-      <div>
-        <p class="tenet">“The real bosses, in the capitalist system of market economy, are the consumers.”</p>
-        <p class="who">Ludwig von Mises, 1944</p>
-      </div>
-      <div class="practice">
-        <span class="at">At Costco</span>
-        <p>84.1 million paying members elect no one. Shareholders elect the board, one vote per share.</p>
-        <span class="stamp">Heresy</span>
-      </div>
-    </li>
     <li>
       <div>
         <p class="tenet">The price system is “a mechanism for communicating information.” It works “less perfectly as prices grow more rigid.”</p>
         <p class="who">F. A. Hayek, 1945</p>
       </div>
       <div class="practice">
-        <span class="at">At Costco</span>
-        <p>The hot dog has cost $1.50 since the 1980s. It tells you nothing about the price of beef.</p>
+        <span class="at">What they love</span>
+        <p>A hot dog that has cost $1.50 since the 1980s, and so says nothing about the price of beef.</p>
         <span class="stamp">Heresy</span>
       </div>
     </li>
@@ -415,8 +408,8 @@
         <p class="who">Milton and Rose Friedman, 1980</p>
       </div>
       <div class="practice">
-        <span class="at">At Costco</span>
-        <p>Members pay $65 a year to shop a warehouse that stocks “significantly less than other broadline retailers.”</p>
+        <span class="at">What they love</span>
+        <p>A warehouse that stocks “significantly less than other broadline retailers,” because someone else did the choosing.</p>
         <span class="stamp">Heresy</span>
       </div>
     </li>
@@ -426,36 +419,36 @@
         <p class="who">Milton Friedman, 1970</p>
       </div>
       <div class="practice">
-        <span class="at">At Costco</span>
-        <p>“We do not focus in the short-term on maximizing prices charged.”</p>
-        <span class="stamp">Heresy</span>
-      </div>
-    </li>
-    <li>
-      <div>
-        <p class="tenet">Bureaucracy is “management bound to comply with detailed rules and regulations fixed by the authority of a superior body.” He meant it as the opposite of business.</p>
-        <p class="who">Ludwig von Mises, 1944</p>
-      </div>
-      <div class="practice">
-        <span class="at">At Costco</span>
-        <p>One rule, handed down from the founder: don't raise the hot dog.</p>
+        <span class="at">What they love</span>
+        <p>A company that does “not focus in the short-term on maximizing prices charged,” and pays above the industry average for much of its workforce.</p>
         <span class="stamp">Heresy</span>
       </div>
     </li>
   </ol>
-  <p class="after">In fiscal 2026 Costco earned $9.2 billion.</p>
+</section>
+
+<section aria-labelledby="verdict">
+  <div class="placard"><span class="aisle">Aisle 08</span><span class="name">The market's verdict</span></div>
+  <h2 id="verdict">“At Costco, it's better to be an employee or a customer than a shareholder.”</h2>
+  <p>A Deutsche Bank analyst said that in 2004. Costco had just beaten Wall Street's expectations, with quarterly profit up 25%, and its stock fell 4%. One worry was the wages. The Street, <cite>BusinessWeek</cite> reported, “believes that shareholders are best served if employers do all they can to hold down costs, including the cost of labor.”</p>
+  <p>Costco kept paying. In fiscal 2026 it earned $9.2 billion.</p>
   <p class="punch">Either Costco is a market failure, or neoliberalism is. It can't be both.</p>
-  <p class="after">The faithful have one way out, and Costco hands it to them: its pay serves “longer-term objectives.” So it was maximizing profit all along, only patiently. Then the market is right whenever it eventually agrees, and nothing can ever prove it wrong.</p>
+  <p class="after">The faithful answer: neither. Costco was maximizing profit all along, only patiently. Its 10-K says its pay serves “longer-term objectives,” and Friedman left that door open in 1970: spending that makes it “easier to attract desirable employes” may be “in the long-run interest of a corporation.” If any wage can turn out to be profit in the long run, no wage can ever count against the doctrine.</p>
   <p class="punch">That isn't a theory. It's a faith.</p>
 </section>
 
 <section aria-labelledby="warn">
-  <div class="placard"><span class="aisle">Aisle 09</span><span class="name">The economist's warning</span></div>
+  <div class="placard"><span class="aisle">Aisle 09</span><span class="name">The economists' warning</span></div>
   <h2 id="warn">Same danger, or greater</h2>
   <p>Lange designed the planning board. He also named its danger.</p>
   <blockquote>
     <p>It seems to us, indeed, that the real danger of socialism is that of a bureaucratization of economic life … Unfortunately, we do not see how the same, or even greater, danger can be averted under monopolistic capitalism.</p>
     <footer>Oskar Lange, <cite>On the Economic Theory of Socialism</cite> (1938), pp. 109–110</footer>
+  </blockquote>
+  <p class="after">Hayek, on the other side of the argument, named the same one.</p>
+  <blockquote>
+    <p>Competition, on the other hand, means decentralized planning by many separate persons. The half-way house between the two, about which many people talk but which few like when they see it, is the delegation of planning to organized industries, or, in other words, monopoly.</p>
+    <footer>F. A. Hayek, “The Use of Knowledge in Society” (1945), p. 521</footer>
   </blockquote>
 </section>
 
@@ -465,6 +458,20 @@
     <p class="big">The thing you like most about capitalism is that it's <em>socialism without decision making.</em></p>
     <p class="second">And if you despise Costco like I do, it's for the same reasons you'd despise market socialism.</p>
   </div>
+  <div class="exits">
+    <div class="exit exit-a">
+      <span class="exit-sign">Exit A</span>
+      <p class="if">If you love Costco</p>
+      <p>Then you already like planning. Socialism asks the question the membership card doesn't: who decides?</p>
+      <span class="stamp mine">Your exit</span>
+    </div>
+    <div class="exit exit-b">
+      <span class="exit-sign">Exit B</span>
+      <p class="if">If you despise it</p>
+      <p>Then you want the market Hayek meant: “decentralized planning by many separate persons.” They're on Main Street: the hardware store, the bookshop, the butcher. Shop there. It may cost more. The decisions stay on your street.</p>
+      <span class="stamp mine">Your exit</span>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -472,12 +479,12 @@
 <footer class="sources">
   <p class="label">Sources</p>
   <ul>
-    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” “first to lower prices and the last to raise them,” SKUs and “significantly less than other broadline retailers,” “fast-selling models, sizes, and colors,” pack sizes, the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of about $33 at the end of 2026; “not to seek to minimize their wages and benefits”; “longer-term objectives”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
-    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises; the statue), 72 (“freedom of choice in consumption”), 75, 79 (“laborers offer their services …”), 82, 83, 85 (“the Central Planning Board, and not the consumers”), 109–110; Lippincott's introduction, pp. 33–34 (“the autocratic principle”; “effective consultation between workers and management”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
-    <li>Ludwig von Mises, <a href="https://archive.org/details/in.ernet.dli.2015.14547"><cite>Bureaucracy</cite></a> (Yale University Press, 1944), checked in the 1945 William Hodge edition: p. 29 (“The real bosses …”), p. 57 (“Bureaucratic management is management bound …”, set against “commercial management”).</li>
-    <li>F. A. Hayek, <a href="https://www.laits.utexas.edu/~mbs31415/HayekUseOfKnowledgeInSociety.pdf">“The Use of Knowledge in Society”</a>, <cite>American Economic Review</cite> 35, no. 4 (September 1945): 519–530.</li>
+    <li>Costco Wholesale Corporation, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2026/ar/COST-2026-Annual-Report-Final.pdf">2026 Annual Report and Form 10-K</a> (fiscal year ended August 30, 2026): not “maximizing prices charged,” “first to lower prices and the last to raise them,” SKUs and “significantly less than other broadline retailers,” “fast-selling models, sizes, and colors,” pack sizes, the $65 fee, paid members, fee revenue and operating income ($5,907 million of $11,685 million), the 2024 special dividend ($15 a share, $6,655 million), wages (an average U.S. hourly rate of “approximately $33.00” at the end of 2026; “better than the industry average for much of our workforce”; “not to seek to minimize their wages and benefits”; “longer-term objectives”), 355,000 employees, around 5% represented by unions, net income ($9,226 million). Costco, <a href="https://s201.q4cdn.com/287523651/files/doc_financials/2025/ar/COST-Proxy-2025.pdf">2025 proxy statement</a>: shareholders elect the board, and “each share of common stock is entitled to one vote.”</li>
+    <li>Oskar Lange, <a href="https://archive.org/details/in.ernet.dli.2015.263328"><cite>On the Economic Theory of Socialism</cite></a>, with Fred M. Taylor, ed. Benjamin E. Lippincott (University of Minnesota Press, 1938): pp. 57–58 (the answer to Mises; the statue), 72 (“freedom of choice in consumption”), 75 (two quiz cards), 79 (“laborers offer their services …”), 82, 85 (“the Central Planning Board, and not the consumers”), 109–110; Lippincott's introduction, pp. 33–34 (“the autocratic principle”; “effective consultation between workers and management”). Lange's essay first appeared in the <cite>Review of Economic Studies</cite>, 1936–37.</li>
+    <li>F. A. Hayek, <a href="https://www.laits.utexas.edu/~mbs31415/HayekUseOfKnowledgeInSociety.pdf">“The Use of Knowledge in Society”</a>, <cite>American Economic Review</cite> 35, no. 4 (September 1945): 519–530: p. 521 (competition, the half-way house, monopoly), p. 526 (the price system).</li>
+    <li>R. H. Coase, <a href="https://edisciplinas.usp.br/pluginfile.php/1729393/mod_resource/content/1/Ronald%20Coase%20-%20The%20Nature%20of%20the%20Firm.pdf">“The Nature of the Firm”</a>, <cite>Economica</cite> 4, no. 16 (November 1937): 386–405: pp. 387–388 (“ordered to do so”; “akin to what is normally called economic planning”; Robertson's “islands of conscious power”).</li>
     <li>Milton and Rose Friedman, <a href="https://en.wikipedia.org/wiki/Free_to_Choose"><cite>Free to Choose: A Personal Statement</cite></a> (Harcourt Brace Jovanovich, 1980), the book of their ten-part PBS series.</li>
-    <li>Milton Friedman, <a href="https://www.nytimes.com/1970/09/13/archives/a-friedman-doctrine-the-social-responsibility-of-business-is-to.html">“A Friedman doctrine: The Social Responsibility of Business Is to Increase Its Profits”</a>, <cite>The New York Times Magazine</cite>, September 13, 1970.</li>
+    <li>Milton Friedman, <a href="https://www.nytimes.com/1970/09/13/archives/a-friedman-doctrine-the-social-responsibility-of-business-is-to.html">“A Friedman doctrine: The Social Responsibility of Business Is to Increase Its Profits”</a>, <cite>The New York Times Magazine</cite>, September 13, 1970: “one and only one social responsibility”; “in the long-run interest of a corporation”; “easier to attract desirable employes.”</li>
     <li>Stanley Holmes and Wendy Zellner, <a href="https://labornet.igc.org/news/0404/costco.htm">“The Costco Way: Higher wages mean higher profits. But try telling Wall Street”</a>, <cite>BusinessWeek</cite>, April 12, 2004 (via LaborNet): Bill Dreher of Deutsche Bank, the 25% profit gain, the 4% fall, the Street's view of labor costs.</li>
     <li>Nathaniel Meyersohn, <a href="https://abc7.com/post/costco-stores-hot-dog-prices-inflation-impacts-soda-combo/14577397/">“Why Costco's hot dog is still $1.50 when everything has gotten so expensive”</a>, CNN, March 2024 (via ABC7): the Sinegal quote.</li>
     <li>Elisabeth Buchwald, <a href="https://abc7.com/post/costco-membership-fees-going-5-increase-7-years/15050161/">“Costco membership fees going up $5; 1st increase in 7 years”</a>, CNN, July 2024 (via ABC7): the fee rise from $60 to $65.</li>
@@ -524,7 +531,8 @@
         buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
         var despise = btn.dataset.feel === 'despise';
         head.innerHTML = despise ? '<span class="despise">Why you despise it</span>' : 'Why you love it';
-        document.getElementById('note').textContent = 'The list is the same. Only the heading changed.';
+        document.getElementById('note').textContent = 'Same list.';
+        document.body.dataset.feel = btn.dataset.feel;
       });
     });
   })();
