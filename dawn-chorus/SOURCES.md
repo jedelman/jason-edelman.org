@@ -223,7 +223,8 @@ The queries to GBIF were facet counts, not a download, so there is no single GBI
   one-degree square in June, 2005 to 2026, where the square has at least 30 June records.
 - **Winters here** is the same test on January, for a species not on the June list.
 - **Visits** is any record at all in the square's two-degree block, in any month, for a species on
-  neither list and on the AOS checklist. The block is coarser than the square, so a coastal stray can
+  neither list (at first only one on the AOS checklist; since 12-20 any species but hybrids, extinct birds and
+  the names in `LUMPED_HERE`). The block is coarser than the square, so a coastal stray can
   be listed for a town 150 km inland.
 
 They are lists of birds people reported, so they lean toward places people go and birds that are easy
@@ -433,7 +434,7 @@ the rules describe how these kinds of birds behave, not one region's community.
 - The name tables that tie the checklist's names to GBIF's and AVONET's were written from memory of
   the checklist's changes and checked only against the files, not against the checklist's supplements.
 - AVONET's licence is not confirmed, and neither are the terms for the AOS checklist file. `js/geo/birds.js`
-  holds values derived from AVONET for 2,199 species, and `data/aos-coverage.json` holds the
+  holds values derived from AVONET for 2,427 species, and `data/aos-coverage.json` holds the
   checklist's English and scientific names. This needs a look before the game is made public.
 - The location button was run in headless Chromium on the branch preview's HTTPS address, with a
   granted position and a refusal. It has not been tried on a real phone.

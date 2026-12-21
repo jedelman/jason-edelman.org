@@ -595,6 +595,7 @@ export async function rosterFor(lat, lon) {
       def.guest = guest; def.haunt = hauntOf(def, hand ? null : row); def.haunts = HAUNT[def.haunt];
       if (hand) def.id = 'v' + i;
       def.stray = flags.includes('A');
+      def.beyond = flags.includes('X');                  // not a bird of the AOS checklist: a stray from far off, a bird at its range's edge, or an escape
       if (flags.includes('O')) def.old = true;           // known here only from before 2005, or from skins
       if (flags.includes('R')) def.scarce = true;        // on no list; found only by looking at every kind of record
       if (flags.includes('P')) def.placed = (B.PLACED || {})[row[C.sci]] || null; // no record in the data: here on the record the checklist gives

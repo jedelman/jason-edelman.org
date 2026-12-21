@@ -450,6 +450,19 @@ LIFE = ['Insessorial', 'Terrestrial', 'Aerial', 'Aquatic', 'Generalist']
 NESTBITS = ['NestSite_ground', 'NestSite_tree', 'NestSite_nontree', 'NestSite_cliff_bank', 'NestSite_underground', 'NestSite_waterbody',
             'NestStr_scrape', 'NestStr_platform', 'NestStr_cup', 'NestStr_dome', 'NestStr_dome_tunnel', 'NestStr_primary_cavity', 'NestStr_second_cavity', 'Parasite']
 
+# Visitors the checklist does not hold: strays from other continents, birds at the edge of their range, escapes from cages,
+# parks and zoos. They were left out as strays and escapes the checklist does not count, until Jason, 12-20: "For the non
+# checklist birds - why not? Give people some extra weirdness and wonder". They come in as visitors (flag X; the field guide
+# says what they are), except hybrids, which are not species; anything the checklist counts extinct; and the names whose
+# records here are a checklist bird under GBIF's older lumping, which would put the same birds in twice.
+WONDER = True
+LUMPED_HERE = {'troglodytes troglodytes': 'Winter and Pacific Wrens', 'lanius excubitor': 'Northern Shrike', 'motacilla flava': 'Eastern Yellow Wagtail',
+               'anthus spinoletta': 'American Pipit', 'pica pica': 'Black-billed Magpie', 'puffinus assimilis': "the checklist's small shearwaters",
+               'pandion cristatus': 'Osprey', 'momotus momota': "the checklist's motmots", 'basileuterus tristriatus': "the checklist's three-striped warblers",
+               'pterodroma feae': "the checklist's Atlantic gadfly petrels"}   # the nine names in GBIF_AS's note above, and the Eastern Osprey
+def WONDER_OFF(sci):
+    s = norm(sci)
+    return ' x ' in s or s in LUMPED_HERE or bool(aos.get(s) and aos[s]['status_extinct'])
 birds, miss, no_avonet = [], collections.Counter(), []
 dropped_v = []
 allk = collections.Counter(keys); allk.update(akeys)
@@ -459,8 +472,9 @@ for k, wt in allk.most_common():
     sci = nm['sci']; s = norm(sci)
     s = GBIF_AS.get(s, s)
     a, slash, also = resolve(k, s, nm.get('vern'))
-    if not a and k not in keys and k not in newcomers: miss['a visitor not on the AOS checklist'] += 1; dropped_v.append([sci, nm.get('vern'), round(wt, 4)]); continue      # strays and escapes the checklist does not count
+    if not a and k not in keys and k not in newcomers and (WONDER_OFF(sci) or not WONDER): miss['a visitor not on the AOS checklist'] += 1; dropped_v.append([sci, nm.get('vern'), round(wt, 4)]); continue      # strays and escapes the checklist does not count
     common = ' / '.join(slash) if len(slash) > 1 else a['common_name'] if a else nm.get('vern')
+    if common and not a: common = ' '.join(w[:1].upper() + w[1:] for w in common.split(' '))   # GBIF writes some in lower case: "peach-fronted conure"
     if not common: miss['no English name'] += 1; continue
     c = norm(common)
     v = avo.get(s) or avo.get(AVO_SYN.get(s, '')) or (avo.get(norm(a['species'])) if a else None) or (avo.get(AVO_SYN.get(norm(a['species']), '')) if a else None) or (avo.get(AVO_ALIAS.get(norm(a['species']), '')) if a else None)

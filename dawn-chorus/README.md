@@ -24,7 +24,7 @@ marshes in the south. It is built to be watched filling up:
 The land can be a real place. Type a town anywhere from Greenland and Alaska to Panama, the Caribbean
 or Hawaii, or let the browser give a position, and the game makes that country: its ecological region
 sets the ground (tundra, prairie, desert scrub, rain forest) and the birds are the ones recorded in
-that one-degree square of the map, 2,199 species in all, in three lists: those that nest there,
+that one-degree square of the map, 2,427 species in all, in three lists: those that nest there,
 those that winter there, and those that pass through. Thirty of them are painted by hand and the rest
 are drawn and voiced from their measurements. See "Real places" below. The land described above, with
 its thirty birds, is still there as "the classic land".
@@ -138,8 +138,10 @@ the species is on any square's list. Cooper's Hawk was "in" while missing from n
 because GBIF could not place the name eBird now writes it under (`data/README.md` tells it in full;
 29 species were short this way and are now counted by the name as written). So `check:places`
 also asks the question from the other end: 52 birds that should be at 25 named places,
-written down from general knowledge before the lists were rebuilt, are looked for on those places' lists. 26 more birds are in the game that the checklist does not
-count (established escapes, mostly parrots and waterfowl), because they are on a June or January list.
+written down from general knowledge before the lists were rebuilt, are looked for on those places' lists. 258 more birds are in the game that the checklist does not
+count. 26 are established escapes, mostly parrots and waterfowl, on a June or January list. The rest are visitors: strays
+from other continents, birds at the edge of their range, and escapes from cages, parks and zoos (see "Beyond the
+checklist" below).
 
 **Counted by region.** "In the game" is a count over the whole map, and a bird can be in the game and
 missing from the country it lives in. So `data/biome-coverage.json` takes the same count region by
@@ -316,10 +318,19 @@ Ochre-crowned Brownlet, and the South American Leaftosser is inside the Tawny-th
 checklist has not made. The pages also named four birds the checklist does not hold, each with a located record
 since 1950 in that country: Golden-crowned Flycatcher in Panama (one record, December 2016, in Darien),
 Channel-billed Toucan in Grenada, and Diamond Dove and Green-cheeked Parakeet in Puerto Rico
-(`data/country_newcomers.py`). A visitor the checklist does not hold is otherwise left out as a stray or an
-escape; these four come in because two sources agree, the country's list and the record. A page that lists both halves of a split names the Olive-grey Saltator, the South American half, in
+(`data/country_newcomers.py`). A page that lists both halves of a split names the Olive-grey Saltator, the South American half, in
 Belize, Costa Rica and Mexico, where the Central American half (Cinnamon-bellied Saltator) is the bird and is
 already on its squares. To drop the list's-word entries, delete the file and build again.
+
+**Beyond the checklist.** A visitor the checklist does not hold was left out at first as a stray or an escape. Jason,
+2026-12-20: "For the non checklist birds - why not? Give people some extra weirdness and wonder." So every species
+recorded on the map comes in, as a visitor on the squares where it was recorded: 232 more birds, among them the four the
+country lists named, and an Emu, a Laughing Kookaburra, a Eurasian Eagle-Owl, flamingos, hornbills and a great many
+parrots. The field guide calls each "a bird from beyond the checklist" and says the records do not tell a stray from an
+escape. Left out still: hybrids, which are not species; anything extinct; two with no row in AVONET (Eastern Barn Owl,
+White-backed Stilt); and ten names whose records here are checklist birds under GBIF's older lumping, which would put
+the same birds in twice (the Eurasian Wren's are Winter and Pacific Wrens', the Great Gray Shrike's the Northern
+Shrike's; `LUMPED_HERE` in `data/universe.py`).
 
 Three cautions. The pages only said where to look; every entry added rests on a GBIF record, and the
 count from before those were added is kept in the file as "before". A count against the same pages that
@@ -390,7 +401,7 @@ and that is where the button can be used on a phone.
 of the 15 CEC regions and twenty places beyond the CEC map (Guatemala City to Honolulu, Nuuk, Socorro,
 Clipperton and Cocos Island) fall in the right region, make a land with the right kinds of ground and
 play through a whole bot game; a point in each of the 232 regions gives a playable list; every one of
-the 4,613 squares has lists that unpack to known birds; every one of the 2,199 birds is on some
+the 4,613 squares has lists that unpack to known birds; every one of the 2,427 birds is on some
 square's list and can be drawn, voiced and given a nest; all 2,190 living species on the checklist
 are in the game; the Breeding Bird Survey and the range centres agree with the lists to the figures
 above; in each of the 232 regions every bird recorded there in June or January is on a list
@@ -409,7 +420,7 @@ real phone**: a headless browser was handed a position, which is not a device as
 generated song has been listened to. Ranks are not retuned for the new places, and bot scores differ
 several-fold between the high Arctic and the northern forests. The generated birds' nest sites come
 from a rule over the trait tables and were spot-checked by eye for a few dozen species, not all
-2,199. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
+2,427. The 52-bird spot check is from general knowledge, written before the lists were rebuilt; it
 is not a comparison with a breeding bird atlas. The Breeding Bird Survey comparison above covers the
 United States and Canada only. For Mexico, Central America, the Caribbean, Hawaii and Greenland the
 outside checks are each country's bird list, which says a bird is in the country and not where, and

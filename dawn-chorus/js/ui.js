@@ -623,13 +623,14 @@ export function createUI(G) {
     let h = `<div class="i-name" style="margin-top:12px">${def.name}</div><div class="i-sci">${def.sci}</div>`;
     if (def.guest) {
       const where = { water: 'open water', marsh: 'marsh and the water\u2019s edge', open: 'open ground', scrub: 'thicket and meadow', wood: 'woods and thicket' }[def.haunt];
-      h += `<p class="i-p"><b>${def.guest === 'winter' ? 'A winter guest' : def.placed ? 'A bird from the checklist' : def.listed ? 'A bird from the country\u2019s list' : def.old ? 'A bird from the old records' : def.stray ? 'A stray' : 'A bird of passage'}.</b> ${def.guest === 'winter'
+      h += `<p class="i-p"><b>${def.guest === 'winter' ? 'A winter guest' : def.placed ? 'A bird from the checklist' : def.listed ? 'A bird from the country\u2019s list' : def.old ? 'A bird from the old records' : def.stray ? 'A stray' : def.beyond ? 'A bird from beyond the checklist' : 'A bird of passage'}.</b> ${def.guest === 'winter'
         ? `It is on this square\u2019s list in January and not in June. In the game it comes to ${where} in winter, nests nowhere on the land and earns no Song.`
         : def.placed ? `The bird records hold none of it anywhere on the map. The checklist of North American birds lists it on this record: ${esc(def.placed)}. This square takes in a place that record names, and in the game it may turn up, once in a long while, among the migrants at a spring or autumn dawn.`
         : def.listed ? `${esc(def.listed)}\u2019s own bird list names it, but no open record since 1950 puts it on this square or anywhere else in ${esc(def.listed)}. No one has found it a regular territory here; it is here on the list\u2019s word. ${def.listedSquares > 1 ? `Its chance is spread over all ${def.listedSquares} squares of the country, so on any one` : 'In the game'} it may turn up, once in a long while, among the migrants at a spring or autumn dawn.`
         : def.old ? 'The records since 2005 hold none of it anywhere on the map. It is here on the strength of an older record or a museum skin from this part of the map, and in the game it may turn up, once in a long while, among the migrants at a spring or autumn dawn.'
         : def.scarce ? 'It is on no square\u2019s list. A few records put it in this part of the map, and in the game it may turn up among the migrants at a spring or autumn dawn.'
         : def.stray ? 'It has been recorded in this part of the map, and the AOS checklist counts it an accidental on this continent. In the game it may turn up among the migrants at a spring or autumn dawn.'
+        : def.beyond ? 'The checklist of North American birds does not count it, but people have recorded it in this part of the map: a stray from far off, a bird at the edge of its range, or an escape from a cage, a park or a zoo. The records do not say which. In the game it may turn up among the migrants at a spring or autumn dawn.'
           : 'It has been recorded in this part of the map, but is on neither the June list nor the January one: a migrant going through, or a bird that seldom comes. In the game it may turn up among the migrants at a spring or autumn dawn.'}</p>`;
       h += `<div class="i-rows"><div class="i-row"><span>${def.guest === 'winter' ? 'In January' : 'Over the year'}</span><b>${COMMON_WORD[def.cls]}</b></div><div class="i-row"><span>First seen</span><b>Year ${(sim.guestSeen.get(def.id) || 0) + 1}</b></div></div>`;
       if (def.gen) {
@@ -713,7 +714,7 @@ export function createUI(G) {
         const b = el('button', 'g-sp' + (k ? '' : ' unseen') + (d === guideSel ? ' sel' : '')); b.type = 'button';
         const p = portraitEl(d, 92, 74, !k); p.style.cssText = ''; b.appendChild(p);
         b.appendChild(el('span', '', k ? d.name : 'Not yet seen'));
-        b.appendChild(el('small', '', !k ? '&nbsp;' : d.guest ? (d.guest === 'winter' ? 'winter guest' : d.stray ? 'a stray' : 'passing through') : st.ever ? `${st.pairs} ${st.pairs === 1 ? 'pair' : 'pairs'} · ${st.fledged} fledged` : 'seen overhead'));
+        b.appendChild(el('small', '', !k ? '&nbsp;' : d.guest ? (d.guest === 'winter' ? 'winter guest' : d.stray ? 'a stray' : d.beyond ? 'off the checklist' : 'passing through') : st.ever ? `${st.pairs} ${st.pairs === 1 ? 'pair' : 'pairs'} · ${st.fledged} fledged` : 'seen overhead'));
         b.addEventListener('click', () => {
           guideSel = d;
           for (const o of grid.children) o.classList.remove('sel');

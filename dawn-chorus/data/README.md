@@ -152,8 +152,9 @@ records that month, so for these birds the game knows the block and estimates th
   species is on it with at least 2 records and at least 0.03% of the square's records.
 - *Winters here*: the same test on the January list, for a species not on the June list.
 - *Visits*: any record in the square's two-degree block in any month, for a species on neither list.
-  A species that is only ever a visitor is kept only if the AOS checklist has it, which drops escaped
-  cage birds and the like. A visitor's class of commonness uses steps a tenth as high as a nester's,
+  A species that is only ever a visitor was kept at first only if the AOS checklist has it, which dropped
+  escaped cage birds and the like; since 12-20 they are kept too, except hybrids, extinct birds and the
+  names in `LUMPED_HERE` (see the README, "Beyond the checklist"). A visitor's class of commonness uses steps a tenth as high as a nester's,
   because its share is of a whole year's records and it is there for a few weeks; the lowest class is
   the strays.
 
@@ -281,10 +282,10 @@ birds were left with three.
   from more than six degrees away. 19 lone-island squares had a short June list; counting their
   sedentary birds, seven reach 10, one (the Swan Islands) keeps a list of 8, and eleven have none or
   one and borrow, Clipperton and Clarion among them.
-- 2,199 species in `birds.js`. 2,169 are on the AOS checklist; 30 are not: 26 established escapes on a
-  June or January list, and four a country's own list names that a located record since 1950 places there
-  (`country_newcomers.py`). Nest traits for 2,055; a clutch size of their own for 1,830 and the family
-  median for 366; a measured song for 258; 22 carry the measurements of the species they were split
+- 2,427 species in `birds.js`. 2,169 are on the AOS checklist; 258 are not: 26 established escapes on a
+  June or January list, and 232 visitors, strays and escapes recorded on the map, four of them named by a
+  country's own list (`country_newcomers.py`). Nest traits for 2,268; a clutch size of their own for 2,023 and the family
+  median for 397; a measured song for 283; 22 carry the measurements of the species they were split
   from (flag S) and 4 those of a living relative (flag K, `AVO_KIN`).
 - The checklist: 2,190 living species. 2,153 in under their own name, 37 sharing an entry, none absent
   (`aos-coverage.json` has each with its status). 50 are on the map only by the rescue pass, 47 of
