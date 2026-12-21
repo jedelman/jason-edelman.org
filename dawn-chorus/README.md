@@ -336,7 +336,9 @@ one to a place. Only the birds whose middle count after nesting is three or more
 one time in ten, join the dusk gathering: swallows, blackbirds, waxwings, bluebirds, goldfinches, jays, bobolinks,
 meadowlarks and quail coveys. Wrens, thrushes, owls, mockingbirds, woodpeckers and hummingbirds stay home. Big birds
 fly in a V; small ones in a cloud. A bird with too few counts of its own takes the middle of its genus's, then its
-family's; one with neither is a pair, now and then a few. The field guide's "Company" line says which.
+family's; one with neither is a pair, now and then a few. The field guide's "Company" line says which. Of the
+2,195 birds, 2,084 have enough counts of their own, 110 take their relatives', and one, the Double-striped
+Thick-knee, has neither.
 
 Two things the counts cannot say. A checklist covers a walk of up to a few kilometres, so a count can add up
 birds that were never together: the counts run high for birds that keep apart. And GBIF returns the first records

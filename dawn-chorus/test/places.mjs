@@ -300,7 +300,8 @@ for (const [name, la, lo, , k] of BEYOND) {
   ok('each winter flock lands on ground that suits it', ok2);
   // each winter party is the size its kind is counted in: a bird that winters alone comes alone
   const { GROUPS } = await import('../js/geo/birds.js');
-  const wellFormed = (g) => g === null || (g.length === 5 && g.slice(0, 4).every((v) => v >= 1 && v < 10000) && ['m', 'g', 'f'].includes(g[4]));
+  // the ceiling only catches garbage: seabird colonies are counted in the hundreds of thousands (crested auklet, one count in ten 10,000 or more)
+  const wellFormed = (g) => g === null || (g.length === 5 && g.slice(0, 4).every((v) => v >= 1 && v <= 1e6) && ['m', 'g', 'f'].includes(g[4]));
   ok('every bird on the map has a row of group sizes, measured, from its genus or family, or none', GROUPS.length === BIRDS.length && GROUPS.every(wellFormed),
     `${GROUPS.filter((g) => g && g[4] === 'm').length} measured, ${GROUPS.filter((g) => g && g[4] !== 'm').length} from relatives, ${GROUPS.filter((g) => !g).length} neither, of ${GROUPS.length}`);
   const rowOf = new Map(BIRDS.map((r, i) => [r[1], GROUPS[i]]));
