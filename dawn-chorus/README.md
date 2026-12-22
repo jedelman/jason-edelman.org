@@ -34,9 +34,20 @@ its thirty birds, is still there as "the classic land".
 
 "Walk" in the top bar (or F) goes down onto the land. The same land, at 0.6 metres to a map pixel, is 1,405 by 819
 metres, drawn with WebGL2 and no library. The birds there are the pairs and guests that are on the map: nesting birds
-keep near their nests, sing, feed and roost, and fly off if walked up to. Hold one in the ring in the middle of the
-view for a second and it is met: its name, and a line in a list kept in this browser. The sun, the stars' dimming and the
+keep near their nests, sing, feed and roost. The sun, the stars' dimming and the
 season come from the land's own date and place, and at dawn the line of light crosses the ground.
+
+The land answers how you carry yourself:
+
+- **Sit** (C) and it settles. Over about a minute the singing comes back, and birds come in close and into plain view.
+  Your eyes open wider too. Run, and it empties ahead of you and the view closes in.
+- **Notice at the edges.** A stir past the side of the view shows as a soft light there; a bird caught at the edge gets a
+  faint mark. Glance toward it and it is met: its name, and a line in a list kept in this browser. Stare, and the view
+  narrows, and the bird grows uneasy and leaves. Binoculars (Space or B) are for the far ones.
+- **A bird you startle warns the next,** and the warning goes out as a ring, red on the strip along the top. Sometimes the
+  ring isn't yours: a hawk that lives on birds, from the place's own list, is coming through.
+- **Hum** (H) after the last bird you heard. The others know where you are, and one of its kind may answer.
+- **Thank** (T) the bird you just noticed, or the ground if there is none. It lets you nearer.
 
 On a kept land the edge is not the end. Each side leads to the next quarter-degree square, with its own birds and
 country: your land, another keeper's, or, where no one keeps it, a land made from the square itself and the month,
@@ -45,7 +56,10 @@ the same for everyone who walks there. Walking changes nothing on any land.
 What is the game's own here, and not measured:
 
 - Small birds are drawn larger than life so they can be seen: about 2.4 times for the smallest, falling to 1.2.
-- How near a bird lets you come is set from its body mass by a rule of the game's.
+- How near a bird lets you come is set from its body mass by a rule of the game's. So are how fast the land settles, how
+  far a warning carries, what staring does, and how often a hawk comes.
+- That birds take humming and thanks as they do here is a way of teaching manners, not a finding. The two alarm sounds, a
+  sharp scold for the ground and a thin high note for the air, are synthesized and the same for every kind.
 - Birds of passage on foot are drawn from the place's list as you walk; they are not the ones the land's record holds.
 - The squares are about 25 km across and the ground between their edges is not there: a step over the edge is a journey.
 - Hills, plants, houses and clouds are invented to suit the kind of ground. They are not the real terrain.

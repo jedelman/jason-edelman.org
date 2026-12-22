@@ -215,3 +215,18 @@ export function buildLand(sim) {
   return { sim, biome, look, season: main, winter, autumn, summer, snow: SNOW, evergreen: EVER, colour, nxv, nzv, CELL, hgt, col, heightAt, groundAt, plants, chunks, CH, near, push, version: sim.landVersion, seasonKey: se + ':' + f };
 }
 export const burning = (sim, i) => i >= 0 && sim.t - sim.burnT[i] < 2.5 * DAY;
+
+// Can this be seen from there? Steps along the line from (x0, y0, z0), looking for ground, houses, trunks and drawn leaves.
+export function sightline(land, x0, y0, z0, dx, dy, dz, d) {
+  for (let s = 0.6; s < d - 0.35; s += Math.max(0.6, d / 60)) {
+    const f = s / d, x = x0 + dx * f, y = y0 + dy * f, z = z0 + dz * f; let hit = land.heightAt(x, z) > y;
+    if (!hit) land.near(x, z, 9, (p) => {
+      if (hit) return;
+      const ax = x - p.x, az = z - p.z, r = Math.hypot(ax, az), h = (y - p.y) / p.h;
+      if (h < 0 || h > 1) return;
+      hit = p.k === 'house' ? r < p.w * 0.85 : r < leafEdge(p, h, Math.atan2(az, ax)) || (p.k === 'tree' && h < 0.55 && r < p.w * 0.08);
+    });
+    if (hit) return false;
+  }
+  return true;
+}

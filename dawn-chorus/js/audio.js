@@ -179,7 +179,25 @@ export function createAudio() {
   }
 
   // the small sounds of the hand and the land
-  function cue(kind, pan = 0) {
+  // The walker humming: the last bird heard, brought down into a person's voice and slowed, or a plain rise and fall.
+  function hum(def) {
+    if (!ac || muted || ac.state !== 'running') return 0;
+    const src = def && def.voice ? def.voice.filter((n) => n[0] !== 'n').slice(0, 7) : [], notes = src.length > 1 ? src : [['s', 2000, 2000, 0.3, 0.1], ['s', 2520, 2520, 0.3, 0.1], ['s', 2240, 2000, 0.5, 0]];
+    const mid = Math.exp(notes.reduce((s, n) => s + Math.log(n[1]), 0) / notes.length), low = 215 / mid;
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.connect(out(0, 0.12, 0.35));
+    let t = ac.currentTime + 0.03; const t0 = t;
+    for (const [, a, b, d, gap] of notes) {
+      const dur = Math.min(0.9, Math.max(0.24, d * 2.2)), o = ac.createOscillator(), v = ac.createOscillator(), vg = ac.createGain(), g = ac.createGain();
+      const fa = Math.min(420, Math.max(120, a * low)), fb = Math.min(420, Math.max(120, b * low));
+      o.type = 'triangle'; o.frequency.setValueAtTime(fa, t); o.frequency.exponentialRampToValueAtTime(fb, t + dur);
+      v.frequency.value = 5.2; vg.gain.value = fa * 0.008; v.connect(vg); vg.connect(o.frequency);
+      env(g, t, dur, 0.9, 0.07, 0.1); o.connect(g); g.connect(f); o.start(t); v.start(t); o.stop(t + dur + 0.05); v.stop(t + dur + 0.05);
+      t += dur + Math.min(0.25, (gap || 0) * 1.5);
+    }
+    return t - t0;
+  }
+
+  function cue(kind, pan = 0, loud = 1) {
     if (!ac || muted || ac.state !== 'running') return;
     switch (kind) {
       case 'tick': tone(1800, 1500, 0.04, 0.05, 'sine', 0, pan, 0); break;
@@ -191,6 +209,8 @@ export function createAudio() {
       case 'plant': hiss(900, 0.8, 0.22, 0.12, 0, pan); tone(330, 440, 0.16, 0.06, 'sine', 0.05, pan); break;
       case 'water': for (let k = 0; k < 4; k++) tone(700 + k * 260, 1500 + k * 300, 0.07, 0.05, 'sine', k * 0.06, pan); break;
       case 'call': tone(1400, 2600, 0.18, 0.07, 'sine', 0, pan); tone(2100, 3300, 0.16, 0.06, 'sine', 0.16, pan); hiss(3000, 0.7, 0.5, 0.035, 0.1, pan); break;
+      case 'chip': for (let k = 0; k < 3 + (Math.random() * 3 | 0); k++) tone(4300 + Math.random() * 500, 2700, 0.035, 0.075 * loud, 'triangle', k * (0.17 + Math.random() * 0.07), pan, 0.35); break; // a sharp scold: something on the ground
+      case 'seet': tone(7300, 6900, 0.42, 0.05 * loud, 'sine', 0, pan, 0.2); break; // thin, high and hard to place: something in the air
       case 'wings': hiss(2400, 0.6, 0.5, 0.03, 0, pan); break;
       case 'stake': for (let k = 0; k < 3; k++) { tone(520, 260, 0.05, 0.14, 'square', k * 0.17, pan, 0.25); hiss(2600, 2, 0.03, 0.08, k * 0.17, pan); } break;
       case 'held': for (const [f, d] of [[784, 0], [988, 0.1], [1175, 0.2], [1568, 0.34]]) tone(f, f, 0.9, 0.06, 'sine', d, pan, 0.8); break;
@@ -224,7 +244,7 @@ export function createAudio() {
   }
 
   return {
-    start, sing, cue,
+    start, sing, cue, hum,
     ready: (take) => !!(take && bufs.get(take.f)), // is this recording loaded, so that it, not the synth, is what sings
     warm: (def) => { if (ac) warm(def); },
     get on() { return !!ac && ac.state === 'running'; },

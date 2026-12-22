@@ -56,6 +56,7 @@ const before = state(), land = buildLand(sim);
   run(60);
   ok('there are birds about a nest', birds.list.length > 10, `${birds.list.length} birds, ${new Set(birds.list.map((b) => b.def.name)).size} species, ${sim.pairs.length} pairs on the land`);
   ok('they sing', songs > 5, `${songs} songs a minute`);
+  { let again = 0; const sang = new Map(); for (let k = 0; k < 240 * 20; k++) { t += 0.05; for (const s of birds.step(0.05, t, me, day)) if (!s.alarm && !s.call) { sang.set(s.b, (sang.get(s.b) || 0) + 1); again = Math.max(again, sang.get(s.b)); } } ok('a bird that has sung sings again', again > 2, `one sang ${again} times in four minutes`); }
   for (const b of birds.list) {
     if (![b.x, b.y, b.z, b.hx, b.hz].every(Number.isFinite)) bad ||= `${b.def.name} is nowhere`;
     const h = land.heightAt(b.x, b.z);
@@ -70,6 +71,35 @@ const before = state(), land = buildLand(sim);
   const defs = [...place.species, ...place.winter, ...place.passing], styles = {};
   for (const d of defs) styles[styleOf(d)] = (styles[styleOf(d)] || 0) + 1;
   ok('every bird of the place has a way to get about and a size', defs.every((d) => styleOf(d) && massOf(d) > 0 && enlarge(d) >= 1.2 && enlarge(d) <= 2.5), JSON.stringify(styles));
+}
+{ // manners: the same bird-filled spot, by someone who sits and by someone who strides about
+  const p0 = sim.pairs.find((p) => sim.terr[p.tile] === T.WOOD || sim.terr[p.tile] === T.SCRUB) || sim.pairs[0];
+  const at = [cx(p0.tile) * M, cy(p0.tile) * M];
+  const visit = (how, seed) => {
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const birds = createBirds(land, { rnd }), me = { x: at[0], z: at[1], speed: 0, sit: false }; let t = 0, near = 0, n = 0, songs = 0;
+    for (let k = 0; k < 150 * 15; k++) {
+      t += 1 / 15;
+      if (how === 'sit') me.sit = true; else { const a = t * 0.16; me.x = at[0] + Math.cos(a) * 20; me.z = at[1] + Math.sin(a) * 20; me.speed = 3.2; }
+      songs += birds.step(1 / 15, t, me, () => 1).filter((s) => !s.alarm && !s.call && t > 75).length;
+      if (t > 75 && k % 15 === 0) { n++; near += birds.list.filter((b) => !b.chick && Math.hypot(b.x - me.x, b.z - me.z) < 14).length; }
+    }
+    return { near: near / n, songs, ease: birds.ease, birds, me, t, rnd };
+  };
+  const S = [3, 5, 8, 13], sat = S.map((s) => visit('sit', s)), strode = S.map((s) => visit('stride', s)), mean = (a, k) => a.reduce((s, x) => s + x[k], 0) / a.length;
+  ok('sit still and more birds come in close than if you stride about', mean(sat, 'near') > mean(strode, 'near') * 1.5, `${mean(sat, 'near').toFixed(1)} against ${mean(strode, 'near').toFixed(1)} within 14 m`);
+  ok('and there is more singing', mean(sat, 'songs') > mean(strode, 'songs') * 1.3, `${mean(sat, 'songs')} songs against ${mean(strode, 'songs')} in 75 s`);
+  const v = sat[0], b = v.birds.list.find((q) => !q.chick && q.style !== 'hawk'), r0 = v.birds.nearAt(b, v.me);
+  b.stare = 1; const r1 = v.birds.nearAt(b, v.me); v.birds.thank(b); const r2 = v.birds.nearAt(b, v.me); v.birds.hum(null); const r3 = v.birds.nearAt(b, v.me);
+  ok('a bird stared at leaves sooner; one thanked, or hummed to, later', r1 > r0 && r2 < r0 && r3 < r2, [r0, r1, r2, r3].map((x) => x.toFixed(1)).join(', ') + ' m');
+  // a warning goes out from bird to bird, and takes time to
+  const about = v.birds.list.filter((q) => !q.chick && q.style !== 'hawk' && Math.hypot(q.x - v.me.x - 5, q.z - v.me.z) < 85).length;
+  v.birds.ring(v.me.x + 5, v.me.z, 90, 'walker'); const far = () => v.birds.list.filter((q) => q.alert > v.t).length; let t = v.t; const at0 = far();
+  const cries = []; for (let k = 0; k < 8; k++) { t += 0.05; cries.push(...v.birds.step(0.05, t, v.me, () => 1)); } const early = far();
+  for (let k = 0; k < 70; k++) { t += 0.05; cries.push(...v.birds.step(0.05, t, v.me, () => 1)); }
+  ok('a warning spreads outward and some birds pass it on', far() > early && early >= at0 && cries.some((c) => c.call === 'walker'), `${early} birds alert after 0.4 s, ${far()} of ${about} about after 4 s, ${cries.filter((c) => c.call).length} calls`);
+  const h = strode[1]; h.birds.hawk = { x: h.me.x + 20, z: h.me.z, y: 9 }; const cr = h.birds.step(0.05, h.t + 0.05, h.me, () => 1);
+  ok('a hawk sends its own', h.birds.list.some((q) => q.hawked) && cr.every((c) => c.call !== 'walker' || c.b), `${h.birds.list.filter((q) => q.hawked).length} birds, ${cr.filter((c) => c.call === 'hawk').length} calls`);
 }
 ok('walking leaves the land as it was', state() === before);
 console.log(failed ? `\n${failed} failed` : '\nall passed');

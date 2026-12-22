@@ -2,6 +2,11 @@
 // not say which twig a wren is on. This does: each bird near the walker perches, walks, swims, hovers or soars as its
 // body and its country suit, moves on when it likes, and leaves if it is walked up to. Nothing here feeds back into the
 // sim, so a walk never changes a land. No drawing, no sound: js/walk.js asks where the birds are and who is singing.
+//
+// The land answers how the walker carries themself. Move fast and it empties ahead of you: a bird that flushes warns the
+// next, and the warning goes out as a ring. Sit still and it settles, the singing comes back, and birds come in close. A
+// bird you have greeted, or that has heard you humming, is slower to leave; one you stare at is quicker. And some alarms
+// aren't about you: a hawk comes through with its own ring in front of it. The rates and distances are the game's own.
 import { cx, cy } from './hex.js';
 import { T } from './data.js';
 import { M, LAND_W, LAND_H, leafEdge } from './walkland.js';
@@ -40,7 +45,10 @@ export function createBirds(land, opts = {}) {
   let L = land;
   const rnd = opts.rnd || Math.random;
   const list = [], byKey = new Map(), migrants = [];
-  let sync = 0, singT = 0;
+  let sync = 0, singT = 0, clock = 0;
+  let ease = 0.35, humT = -99, ringT = -99; // how settled the land is about the walker, 0 to 1; the last hum; the last ring sent out
+  const rings = [];
+  let hawk = null; // { def, x, z, y } while one is coming through
 
   function water(x, z) { return L.heightAt(x, z) < -0.25; }
   function plant(x, z, r, kinds, tall) {
@@ -130,37 +138,81 @@ export function createBirds(land, opts = {}) {
     const n = Math.hypot(b.hx, b.hz) || 1; b.hx /= n; b.hz /= n;
   }
 
-  // One frame. me: { x, z, speed } the walker; light(x): is the day there yet; env: { dark, hour } how the sky stands.
+  // A warning goes out from (x, z), passed from bird to bird, weaker the farther it goes.
+  function ring(x, z, max, from) { rings.push({ x, z, r: 0, max, from }); }
+  function warned(b, k, x, z, songs, hawkish) {
+    if (b.chick || b.style === 'hawk' || (b.fly && b.to)) return;
+    if (b.style === 'soar' && hawkish) return;
+    b.alert = Math.max(b.alert || 0, clock + (hawkish ? 9 : 4) + k * 9); b.song = 0; b.dawn = 0; b.soar = 0;
+    if (!b.called || clock - b.called > 5) if (rnd() < (hawkish ? 0.5 : 0.35)) { b.called = clock; songs.push({ b, call: hawkish ? 'hawk' : 'walker' }); }
+    // close to the trouble it goes; farther off it sits tight and watches
+    if (rnd() < k * (hawkish ? 0.55 : 0.8) - 0.12) away(b, x, z, 12 + rnd() * 16); else b.until = Math.max(b.until, b.alert);
+  }
+  // off, away from (x, z), to somewhere d metres on
+  function away(b, x, z, d) {
+    const a = Math.atan2(b.z - z, b.x - x) + (rnd() - 0.5) * 1.3, sx = b.ax, sz = b.az, r = b.reach;
+    b.ax = clamp(b.x + Math.cos(a) * d, -30, LAND_W + 30); b.az = clamp(b.z + Math.sin(a) * d, -30, LAND_H + 30); b.reach = 14;
+    let to = spot(b);
+    if (Math.hypot(to.x - x, to.z - z) < Math.hypot(b.x - x, b.z - z)) to = { x: b.ax, z: b.az, y: Math.max(L.heightAt(b.ax, b.az), 0), on: water(b.ax, b.az) ? 'water' : 'ground' };
+    b.ax = sx; b.az = sz; b.reach = r;
+    go(b, to, 1.35); b.soar = 0;
+  }
+  const plain = (b, me, to) => !me.sees || me.sees(to.x, to.y + lengthOf(b.def) * b.E * b.scale * 0.35, to.z);
+  // a bird at ease about the walker doesn't keep to cover: of a few places, the first in plain view
+  function easy(b, me) { let to = spot(b); for (let k = 0; k < 3 && !plain(b, me, to); k++) to = spot(b); return to; }
+  // where a bird that has stopped minding the walker goes next: nearer, not to their feet, and in plain view
+  function nearer(b, me) { for (let k = 0; k < 5; k++) { const to = nearerSpot(b, me); if (to && plain(b, me, to)) return to; } return null; }
+  function nearerSpot(b, me) {
+    const a = Math.atan2(b.z - me.z, b.x - me.x) + (rnd() - 0.5) * 1.6, d = 3.5 + rnd() * 10 + b.flee * 0.5, sx = b.ax, sz = b.az, r = b.reach;
+    b.ax = me.x + Math.cos(a) * d; b.az = me.z + Math.sin(a) * d; b.reach = 5 + d * 0.4;
+    const to = spot(b); b.ax = sx; b.az = sz; b.reach = r;
+    const q = Math.hypot(to.x - me.x, to.z - me.z);
+    return q > nearAt(b, me) * 1.25 && q < Math.hypot(b.x - me.x, b.z - me.z) ? to : null;
+  }
+  // how near this walker may come to this bird, just now
+  function nearAt(b, me) {
+    const pace = me.speed > 5 ? 1.7 : me.speed > 1.9 ? 1 : me.speed > 0.4 ? 0.72 : 0.55;
+    return b.flee * pace * (1.2 - 0.85 * ease) * (b.young ? 0.6 : 1) * (clock - (b.thanked ?? -99) < 90 ? 0.5 : 1) * (clock - humT < 14 ? 0.7 : 1) * (1 + Math.min(1.5, b.stare || 0)) * (b.alert > clock ? 1.35 : 1);
+  }
+
+  // One frame. me: { x, z, speed, sit } the walker; light(x): is the day there yet; env: { dark, hour } how the sky stands.
   // Returns the songs begun this frame: [{ b, near }].
   function step(dt, now, me, light) {
     const songs = [];
     if (now > sync) { sync = now + 1; gather(me.x, me.z); }
+    clock = now;
+    // settling: about a minute of sitting still brings the land all the way back; running undoes it in a few seconds
+    const goal = clamp((me.speed > 5 ? 0 : me.speed > 1.9 ? 0.12 : me.speed > 0.4 ? 0.35 : me.sit ? 1 : 0.7) + (now - humT < 14 && me.speed < 5 ? 0.18 : 0), 0, 1);
+    ease += (goal - ease) * (1 - Math.exp(-dt / (goal > ease ? 24 : 4)));
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const g = rings[i], r0 = g.r; g.r += dt * 17;
+      for (const b of list) { const d = Math.hypot(b.x - g.x, b.z - g.z); if (d >= r0 && d < g.r && d > 0.01) warned(b, 1 - d / g.max, g.x, g.z, songs, false); }
+      if (g.r >= g.max) rings.splice(i, 1);
+    }
+    if (hawk) for (const b of list) { const d = Math.hypot(b.x - hawk.x, b.z - hawk.z); if (d < 48 && !(b.hawked > now)) { b.hawked = now + 25; warned(b, 1 - d / 48, hawk.x, hawk.z, songs, true); } }
     for (const b of list) {
       const day = light(b.x) > 0.5, awake = b.def.nocturnal ? !day : day;
       const dist = Math.hypot(b.x - me.x, b.z - me.z);
-      if (b.song > 0) b.song -= dt;
+      if (b.song > 0) b.song = Math.max(0, b.song - dt);
       // the first light on it: a pair's bird sings (the dawn line, js/dawnlight.js holds the order on the map)
       if (day && b.wasDay === false && b.pair && b.k === 0 && !b.def.invader) b.dawn = now + 0.3 + hsh(b.seed) * 9;
       b.wasDay = day;
+      if (b.reply && now > b.reply) { b.reply = 0; if (dist < HEAR && !(b.alert > now)) { songs.push({ b, reply: true }); b.song = 3; } }
       if (b.dawn && now > b.dawn) { b.dawn = 0; if (dist < HEAR) { songs.push({ b, dawn: true }); b.song = 3; } }
       if (b.chick) { // the brood follows its mother in a line
         const m = byKey.get(b.of);
         if (m) { const back = 0.5 + b.chick * 0.42; const tx = m.x - m.hx * back, tz = m.z - m.hz * back; const k = Math.min(1, dt * 2.2), mx = tx - b.x, mz = tz - b.z; if (Math.hypot(mx, mz) > 0.12) { const n = Math.hypot(mx, mz); b.hx = mx / n; b.hz = mz / n; } b.x += mx * k; b.z += mz * k; b.y = Math.max(b.style === 'swim' ? 0 : -9, L.heightAt(b.x, b.z)); b.walk += dt * 6; }
         continue;
       }
-      // walked up to: off it goes, and not back at once
-      const near = b.flee * (me.speed > 5 ? 1.7 : me.speed > 0.4 ? 1 : 0.55) * (b.young ? 0.6 : 1);
+      // walked up to: off it goes, not back at once, and the rest hear of it
+      const near = nearAt(b, me);
       if (dist < near && !(b.fly && b.t < b.dur) && b.style !== 'hawk') {
-        const a = Math.atan2(b.z - me.z, b.x - me.x) + (rnd() - 0.5) * 1.3, d = 24 + rnd() * 22 + b.flee;
-        const sx = b.ax, sz = b.az, r = b.reach;
-        b.ax = clamp(b.x + Math.cos(a) * d, -30, LAND_W + 30); b.az = clamp(b.z + Math.sin(a) * d, -30, LAND_H + 30); b.reach = 14;
-        let to = spot(b);
-        if (Math.hypot(to.x - me.x, to.z - me.z) < near * 1.2) to = { x: b.ax, z: b.az, y: Math.max(L.heightAt(b.ax, b.az), 0), on: water(b.ax, b.az) ? 'water' : 'ground' };
-        b.ax = sx; b.az = sz; b.reach = r;
-        go(b, to, 1.35); b.flushed = now; b.soar = 0;
+        away(b, me.x, me.z, 24 + rnd() * 22 + b.flee); b.flushed = now;
         songs.push({ b, alarm: true });
+        if (now - ringT > 1.6 && !b.young) { ringT = now; ring(b.x, b.z, me.speed > 5 ? 85 : me.speed > 1.9 ? 50 : me.speed > 0.4 ? 24 : 10, 'walker'); songs.push({ b, call: 'walker' }); ease = Math.max(0, ease - (me.speed > 5 ? 0.4 : me.speed > 1.9 ? 0.2 : 0.08)); }
         continue;
       }
+      if (b.alert > now && !b.to) { b.fly = false; continue; } // stock still, looking
       if (b.style === 'hawk' && awake) { // swallows and swifts: never still
         b.fly = true; const s = b.seed, w = 0.16 + hsh(s, 2) * 0.05, r = b.reach * 0.75, u = now * w + s;
         const x = b.ax + Math.sin(u * 2.1) * r + Math.sin(u * 5.3 + s) * 7, z = b.az + Math.cos(u * 1.7) * r + Math.cos(u * 4.1) * 7, y = Math.max(0, L.heightAt(x, z)) + 4.5 + Math.sin(u * 3.3) * 2.6 + Math.sin(u * 7) * 0.8;
@@ -186,15 +238,15 @@ export function createBirds(land, opts = {}) {
           const r = rnd();
           if (b.style === 'soar' && r < 0.45) { b.soar = now + 25 + rnd() * 40; continue; }
           if (r < 0.22) { b.hx = -b.hx; b.hz = -b.hz; } // turns round and stays
-          else go(b, spot(b));
+          else { const come = ease > 0.55 && dist < 75 && dist > 7 && massOf(b.def) < 260 && (!b.guest || rnd() < 0.3) && rnd() < (ease - 0.45) * 1.2 ? nearer(b, me) : null; go(b, come || (ease > 0.55 && dist < 45 ? easy(b, me) : spot(b))); }
         }
       }
     }
     // singing through the day: one bird within earshot, now and then; often in the first light, seldom at noon
     if (now > singT) {
       const day = light(me.x) > 0.5, se = L.sim.season();
-      singT = now + (day ? 1.1 + rnd() * 2.4 : 3 + rnd() * 5) * (se === 3 ? 2.4 : se === 2 ? 1.6 : 1);
-      const can = list.filter((b) => !b.chick && !b.young && !b.def.invader && !b.song && (b.def.nocturnal ? !day : light(b.x) > 0.5) && (b.pair || rnd() < 0.3) && Math.hypot(b.x - me.x, b.z - me.z) < HEAR && (se !== 3 || b.def.winterSong || rnd() < 0.35));
+      singT = now + (day ? 1.1 + rnd() * 2.4 : 3 + rnd() * 5) * (se === 3 ? 2.4 : se === 2 ? 1.6 : 1) * (1.9 - 1.15 * ease); // the hush, and the singing coming back
+      const can = list.filter((b) => !b.chick && !b.young && !b.def.invader && !b.song && !(b.alert > now) && (b.def.nocturnal ? !day : light(b.x) > 0.5) && (b.pair || rnd() < 0.3) && Math.hypot(b.x - me.x, b.z - me.z) < HEAR && (se !== 3 || b.def.winterSong || rnd() < 0.35));
       if (can.length) { const b = can[(rnd() * can.length) | 0]; b.song = 3; songs.push({ b }); }
     }
     return songs;
@@ -202,7 +254,14 @@ export function createBirds(land, opts = {}) {
   const stay = (b, awake) => (awake ? { swim: 5, walk: 3, ground: 3, hover: 1.6, trunk: 5, wade: 12, soar: 18, reed: 9 }[b.style] || 6 : 30) * (0.5 + rnd());
 
   return {
-    list, step, passage, spot,
+    list, step, passage, spot, ring, nearAt,
+    get ease() { return ease; }, get rings() { return rings; },
+    set hawk(h) { hawk = h; }, get hawk() { return hawk; },
+    // the walker hums: the birds know where they are. One of the kind they are humming after may answer.
+    hum(def) { humT = clock; if (!def) return; const b = list.find((q) => q.def === def && !q.chick && !(q.alert > clock) && !q.song); if (b) b.reply = clock + 2.2 + rnd() * 2; },
+    // the walker gives thanks for this bird
+    thank(b) { b.thanked = clock; b.stare = 0; },
+    settle(v) { ease = clamp(ease + v, 0, 1); },
     setLand(l) { L = l; sync = 0; for (const b of list) if (!b.to && b.at && b.at.on !== 'air' && b.at.on !== 'water') { const s = spot(b); Object.assign(b, { x: s.x, y: s.y, z: s.z, at: s }); } },
   };
 }
