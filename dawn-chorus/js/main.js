@@ -7,10 +7,11 @@ import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { takeFor, allowSongs } from './songs.js';
 import { createUI } from './ui.js';
-import { enter, placeAt } from './atlas.js';
+import { enter, placeAt, nearestPlace, placeLabel } from './atlas.js';
 import * as Land from './land.js';
 import * as Account from './account.js';
 import { createBook, observe } from './book.js';
+import { createWalk, WALK_PACE } from './walk.js';
 
 const canvas = document.getElementById('map');
 const G = {
@@ -20,6 +21,7 @@ const G = {
   // a land kept on the real calendar (js/land.js): { land, watching }. null for a game played at game speed
   keep: null, saved: Land.load(),
   book: createBook(), // the field guide, read off the sim's events (js/book.js)
+  walk: null, // the land on foot (js/walk.js)
   me: null, // the signed-in account's DID; its land lives in its own repository (js/account.js)
   state: { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false },
   do: {},
@@ -47,7 +49,9 @@ function useSim(sim, book = createBook()) {
   Object.assign(S, { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false });
   toldGather = -1;
   if (G.ui) { G.ui.reset(); G.r.fit(G.ui.pad()); }
+  if (G.walk) G.walk.rebind(walkAt);
 }
+let walkAt = null; // where a walker who has crossed into another land comes in
 
 // ---------- the account ----------
 // Write the kept land to the keeper's repository a few seconds after the last act (and once a day, for its summary).
@@ -95,8 +99,9 @@ async function onAccount(did) {
 // ---------- a kept land ----------
 // Open the land kept in this browser at the start of today, then play this morning through to now at double speed.
 let opening = 0;
-async function openKept(land, visit = null) {
-  const my = ++opening;
+// opts.live opens it at this moment instead, and opts.at is where someone on foot comes in.
+async function openKept(land, visit = null, opts = {}) {
+  const my = ++opening, before = G.keep;
   G.keep = null;
   const live = Land.tickAt(land, Date.now());
   const days = Math.floor(live / Math.round(30 / STEP));
@@ -104,13 +109,13 @@ async function openKept(land, visit = null) {
   let got;
   const book = createBook();
   try {
-    got = await Land.openLand(land, { until: Land.dayTick(live), onEvents: (evs) => { for (const e of evs) observe(book, e); }, onProgress: (n) => my === opening && G.ui.busy(`Catching up: day ${Math.floor(n / Math.round(30 / STEP)) + 1} of ${days + 1}\u2026`) });
-  } catch (err) { G.ui.busy(null); G.ui.toast(`This land would not open: ${err.message}`, 'warn', -1, 8); return false; }
+    got = await Land.openLand(land, { until: opts.live ? live : Land.dayTick(live), onEvents: (evs) => { for (const e of evs) observe(book, e); }, onProgress: (n) => my === opening && G.ui.busy(`Catching up: day ${Math.floor(n / Math.round(30 / STEP)) + 1} of ${days + 1}\u2026`) });
+  } catch (err) { G.ui.busy(null); G.ui.toast(`This land would not open: ${err.message}`, 'warn', -1, 8); if (my === opening) G.keep = before; return false; }
   if (my !== opening) return false;
   G.ui.busy(null);
   G.place = got.place;
-  useSim(got.sim, book);
-  G.keep = { land, watching: true, visit };
+  G.keep = { land, watching: !opts.live, visit };
+  walkAt = opts.at || null; useSim(got.sim, book); walkAt = null;
   if (!visit) G.ui.whileAway(land, book);
   if (!visit) G.saved = land;
   document.body.classList.add('keep');
@@ -123,14 +128,14 @@ function keepTime(dt) {
   const sim = G.sim, live = Land.tickAt(G.keep.land, Date.now());
   if (sim.ticks >= live) { if (G.keep.watching) { G.keep.watching = false; G.ui.keepCaught(); } sim.acc = 0; return; }
   if (!G.keep.watching) { sim.runTo(Math.min(live, sim.ticks + 300)); if (sim.dayIdx() !== pushedDay && !G.keep.visit) push(); return; }
-  sim.acc += dt * G.speed;
+  sim.acc += dt * (G.walk && G.walk.on ? WALK_PACE : G.speed);
   const n = Math.min(Math.floor(sim.acc / STEP), live - sim.ticks, 400);
   sim.acc -= n * STEP;
   sim.runTo(sim.ticks + n);
 }
 // Before the keeper acts, the land must be at the real moment: an act is written down at the tick it happens.
 // A visited land is someone else's: it can be watched, not changed.
-function visiting() { if (!G.keep || !G.keep.visit) return false; G.audio.cue('deny'); G.ui.toast(`This is ${G.keep.visit.name}'s land. You can watch it, not change it.`, 'warn', -1, 5); return true; }
+function visiting() { if (!G.keep || !G.keep.visit) return false; G.audio.cue('deny'); G.ui.toast(G.keep.visit.wild ? 'No one keeps this land. You can walk it, not change it.' : `This is ${G.keep.visit.name}'s land. You can watch it, not change it.`, 'warn', -1, 5); return true; }
 function toNow() { if (G.keep && G.keep.watching) { G.keep.watching = false; G.sim.runTo(Land.tickAt(G.keep.land, Date.now())); G.sim.acc = 0; G.ui.keepCaught(); } }
 
 // ---------- what the hand can do ----------
@@ -188,10 +193,15 @@ Object.assign(G.do, {
     return ok;
   },
   openKept() { return G.saved ? openKept(G.saved) : false; },
+  openAt: (land, visit, live, at) => openKept(land, visit || null, { live, at }),
+  toNow,
+  // what a square of the map is called, and whether it has birds enough to open
+  async placeNear(lat, lon) { const near = await nearestPlace(lat, lon); return placeAt(lat, lon, near ? `Near ${placeLabel(near)}` : undefined); },
+  walk() { G.do.begin(!G.audio.muted); G.walk.open(); },
   watchToday() { if (G.keep) openKept(G.keep.land, G.keep.visit); },
   // someone else's land, replayed from their record: { did, handle, land }
   visit(entry) { return openKept(entry.land, { did: entry.did, name: entry.handle ? '@' + entry.handle : 'another keeper' }); },
-  canSignIn: Account.canSignIn,
+  canSignIn: Account.canSignIn, handleOf: Account.handleOf,
   signIn: (handle) => Account.signIn(handle),
   signOut: () => Account.signOut(),
   lands: async () => { const [all, blocked] = await Promise.all([Account.lands(), G.me ? Account.blockedBy(G.me) : new Set()]); return all.filter((x) => !blocked.has(x.did)); },
@@ -340,10 +350,11 @@ canvas.addEventListener('wheel', (e) => {
 const keys = new Set();
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (G.walk.on && !G.ui.overlay) return; // js/walk.js has its own keys
   const k = e.key;
   if (G.ui.overlay) {
     if (k === 'Escape' && G.ui.overlay === 'guide') { G.ui.closeOverlay(); e.preventDefault(); }
-    else if ((k === 'g' || k === 'G') && G.ui.overlay === 'guide') G.ui.closeOverlay();
+    else if ((k === 'g' || k === 'G') && G.ui.overlay === 'guide') { G.ui.closeOverlay(); e.preventDefault(); }
     return;
   }
   const tag = document.activeElement && document.activeElement.tagName;
@@ -352,6 +363,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'Escape') G.do.cancel();
   else if (k === 'g' || k === 'G') G.ui.openGuide();
   else if (k === 'm' || k === 'M') G.do.toggleMute();
+  else if (k === 'f' || k === 'F') G.do.walk();
   else if (k === 'c' || k === 'C' || k === 'Enter') { if (S.offer && tag !== 'BUTTON') G.do.callBest(S.offer); }
   else if (k === ',' || k === '<') G.do.setSpeed(G.speed === 4 ? 2 : 1);
   else if (k === '.' || k === '>') G.do.setSpeed(G.speed === 1 ? 2 : 4);
@@ -379,28 +391,27 @@ function frame(now) {
   }
   const running = G.keep ? !G.held && G.begun && !r.lapseInfo() : !G.paused && !G.held && G.begun && !sim.over && !r.lapseInfo();
   if (G.keep && G.begun && !r.lapseInfo()) keepTime(G.held ? 0 : dt);
-  else if (running) sim.step(dt * G.speed);
+  else if (running) sim.step(dt * (G.walk.on ? WALK_PACE : G.speed));
   if (sim.events.length) {
     const evs = sim.events.splice(0, sim.events.length);
-    for (const e of evs) { const found = observe(G.book, e); r.onEvent(e); G.ui.onEvent(e); sound(e); if (found.length) G.ui.found(found); }
+    for (const e of evs) { const found = observe(G.book, e); r.onEvent(e); G.ui.onEvent(e); if (G.walk.on) G.walk.onEvent(e); else sound(e); if (found.length) G.ui.found(found); }
   }
   if (S.offer) { if (!sim.offers.includes(S.offer)) { S.valid = null; S.yield = null; } else if (S.sv !== sim.siteVersion) setValid(); }
   // the dusk gathering, said once a year
   const fk = r.flock;
-  if (fk.mode === 'gather' && fk.alpha > 0.6 && toldGather !== sim.year()) { toldGather = sim.year(); if (!G.ui.tip('gather', fk.n)) G.ui.toast(`Dusk. ${fk.n} young of the year are gathering.`, 'info', -1, 6); }
+  if (!G.walk.on && fk.mode === 'gather' && fk.alpha > 0.6 && toldGather !== sim.year()) { toldGather = sim.year(); if (!G.ui.tip('gather', fk.n)) G.ui.toast(`Dusk. ${fk.n} young of the year are gathering.`, 'info', -1, 6); }
   const d = sim.tod();
   G.audio.ambient({
     paused: !running, season: sim.season(), dawn: d < SWEEP && sim.pairs.length > 0,
     night: d < SWEEP ? 0 : d > NIGHT ? 1 : d > DUSK ? (d - DUSK) / (NIGHT - DUSK) : 0, cold: !!(sim.wx && sim.wx.kind === 'cold'),
   });
   // a bird calling now and then through the day
-  if (running && G.audio.on && d > SWEEP + 0.03 && d < DUSK && now > idleCall) {
+  if (running && !G.walk.on && G.audio.on && d > SWEEP + 0.03 && d < DUSK && now > idleCall) {
     idleCall = now + 1800 + Math.random() * 3800;
     const seen = sim.pairs.filter((p) => !p.def.invader && inView(p.tile));
     if (seen.length) { const p = seen[(Math.random() * seen.length) | 0]; if (sim.season() !== 3 || p.def.winterSong) G.audio.sing(p.def, panOf(p.tile), 0.3, { short: Math.random() < 0.7 }); }
   }
-  r.draw(S, dt);
-  G.ui.frame();
+  if (G.walk.on) G.walk.frame(dt); else { r.draw(S, dt); G.ui.frame(); }
   requestAnimationFrame(frame);
 }
 
@@ -436,6 +447,7 @@ window.__dawnchorus = G;
 
 newGame();
 G.ui = createUI(G);
+G.walk = createWalk(G);
 G.ui.intro();
 requestAnimationFrame(frame);
 Account.init(onAccount).then(() => G.ui.syncAccount(), (err) => { G.ui.syncAccount(); console.warn('sign-in unavailable:', err.message); });

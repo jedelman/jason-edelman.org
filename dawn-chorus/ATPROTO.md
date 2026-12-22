@@ -79,6 +79,11 @@ the day it was accepted, so the replay stays the same everywhere) and writes `la
 5. **Gifts.** Send a seed, a box or a pair to someone's land.
 6. **Neighbours.** Lands in touching cells share their edges: a bird nesting at your edge can feed or sing across it.
 
+Outside the stages, the walk (built 12-22, `js/walk.js`) already steps over a land's edge into the next square and opens
+another keeper's land there if there is one. It needs sign-in to find other keepers, as "Other keepers' lands" does. A
+square no one keeps is made from its own cell and begins on the first of the month before, so everyone who comes in a
+month finds the same land. A keeper cannot yet see that someone walked through.
+
 ## Open
 
 - **Survival over winter** is still the game's own (92% of returning pairs whose young fledged). It needs a source.

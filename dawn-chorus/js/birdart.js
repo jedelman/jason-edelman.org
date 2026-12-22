@@ -81,7 +81,7 @@ export function layout(art) {
   return { P, u, rx, ry, tilt, bill, tars, wingL, kipp, bdepth, casque, hr, neckL, n0x, n0y, dx, dy, hx, hy, hipX, hipY, tib, ankle, foot, float, groundY, ta, tbx, tby, tw, tail, shoulder, flat };
 }
 
-export function drawBird(ctx, art, w, h) {
+export function drawBird(ctx, art, w, h, bare = false) {
   const G = layout(art), P = G.P;
   const { rx, ry, tilt, hr, hx, hy, ta, tbx, tby, tw, groundY } = G;
   const bl = G.bill, bd = Math.max(G.bdepth, 1.6);
@@ -112,7 +112,7 @@ export function drawBird(ctx, art, w, h) {
 
   // perch behind the bird
   const perchC = '#6b5540';
-  if (art.perch === 'trunk') {
+  if (bare) { /* standing on the walk's own ground */ } else if (art.perch === 'trunk') {
     const x0 = rx * 0.55 + 12;
     ctx.fillStyle = '#5d4a38'; ctx.fillRect(x0, ext.t - 20, 30, bh + 40);
     ctx.strokeStyle = '#4a3a2c'; ctx.lineWidth = 1.5;
@@ -308,7 +308,7 @@ export function drawBird(ctx, art, w, h) {
   }
 
   // perch in front of the bird
-  if (art.perch === 'twig') {
+  if (bare) { /* none */ } else if (art.perch === 'twig') {
     ctx.strokeStyle = perchC; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(ext.l - 30, groundY + 10); ctx.quadraticCurveTo(0, groundY - 2, ext.r + 30, groundY + 6); ctx.stroke();
     ctx.fillStyle = '#6f9a54'; ctx.beginPath(); ctx.ellipse(ext.r - 6, groundY - 8, 11, 5, -0.6, 0, 7); ctx.fill();
@@ -323,7 +323,18 @@ export function drawBird(ctx, art, w, h) {
   } else if (art.perch === 'wire') {
     ctx.strokeStyle = '#3b3b40'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(ext.l - 60, groundY + 1); ctx.lineTo(ext.r + 60, groundY + 1); ctx.stroke();
   }
-  ctx.restore();
+  ctx.restore();  // where the feet (or the waterline) and the middle of the body fall on the canvas, and how many mm a pixel is
+  const px = (x) => w / 2 + (x - (ext.l + ext.r) / 2) * k, py = (y) => h / 2 + (y - (ext.t + ext.b) / 2) * k;
+  return { footX: px(G.float ? 0 : G.foot[0]), footY: py(groundY), front: px(rx * 0.55 + 12), mm: 1 / (k * G.u) };
+}
+
+// The bird alone, for the walk: a square canvas, the feet's place on it, and its true scale. A floating bird is cut off at
+// the waterline.
+export function cutout(def, size = 256, bare = true) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d'), at = drawBird(ctx, def.art, size, size, bare);
+  if (def.art.perch === 'float') ctx.clearRect(0, at.footY, size, size);
+  return { canvas: c, ...at };
 }
 
 const cache = new Map();

@@ -1,6 +1,7 @@
 // Dawn Chorus: everything around the map. Top bar and sonogram ribbon, the sky tray,
 // land works, the inspector, field notes, the guide, and the cards between years.
 
+import { met, heardOut, knows, SONGS } from './lifelist.js';
 import { NB } from './hex.js';
 import { T, TERRAIN, isSprawl, NF, FOODS, FOOD_COLOR, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS, SUCCESSION, NEXT_STAGE, EAT, SPECIES, NATIVES, NEST_WORD, TOOLS, TOOL, RANKS } from './data.js';
 import { SWEEP, DUSK, NIGHT } from './sim.js';
@@ -137,6 +138,7 @@ export function createUI(G) {
   for (const k in speedBtns) speedBtns[k].addEventListener('click', () => { G.do.setSpeed(+k); });
   $('mute').addEventListener('click', () => G.do.toggleMute());
   $('guideBtn').addEventListener('click', () => openGuide());
+  $('walkBtn').addEventListener('click', () => G.do.walk());
   $('watch').addEventListener('click', () => G.do.watchToday());
   $('acct').addEventListener('click', () => accountCard());
   function syncSpeed() {
@@ -527,7 +529,7 @@ export function createUI(G) {
   }
   function syncPlace() {
     const v = G.keep && G.keep.visit;
-    const w = $('where'); if (w) w.textContent = v ? `${v.name}'s land, ${G.place ? G.place.label : ''}` : G.place ? G.place.label : '';
+    const w = $('where'); if (w) w.textContent = v && !v.wild ? `${v.name}'s land, ${G.place ? G.place.label : ''}` : G.place ? G.place.label : '';
     document.body.classList.toggle('visiting', !!v);
     document.title = G.place ? `Dawn Chorus: ${G.place.label}` : 'Dawn Chorus';
   }
@@ -540,7 +542,7 @@ export function createUI(G) {
     if (!G.me) { myHandle = null; b.textContent = 'Sign in'; b.title = 'Sign in with Bluesky to keep your land in your own account'; return; }
     if (!myHandle) {
       b.textContent = 'Signed in';
-      try { const r = await fetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(G.me)}`); if (r.ok) myHandle = (await r.json()).handle; } catch (e) { /* the name is a nicety */ }
+      myHandle = await G.do.handleOf(G.me).catch(() => null); // the name is a nicety
     }
     b.textContent = myHandle ? '@' + myHandle : 'Signed in';
     b.title = saveState === 'unsaved' ? 'Your last change is not yet in your account' : 'Your land is kept in your Bluesky account';
@@ -839,18 +841,21 @@ export function createUI(G) {
       default: return `${common ? `${common} on this square\u2019s June list. ` : ''}<b>It needs:</b> ${def.needs}`;
     }
   }
+  // js/lifelist.js: the birds met on foot
+  const metLine = (def) => { const m = met(def); return m ? `Met on foot ${new Date(m.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}, ${esc(m.where)}.${knows(def) ? ' You know its song.' : heardOut(def) ? ` Its song: heard out ${heardOut(def)} of ${SONGS} times.` : ''}` : ''; };
   function pageDetail(def) {
     const pg = pageOf(def);
     if (!pg) {
       const d = el('div', 'g-detail');
       const p = portraitEl(def, 288, 234, true); p.style.cssText = ''; d.appendChild(p);
       d.appendChild(el('div', '', `<div class="i-name" style="margin-top:12px">Not yet seen</div><p class="i-p">${hintFor(def)}</p>`));
+      if (metLine(def)) d.appendChild(el('p', 'i-first', metLine(def)));
       return d;
     }
     const d = speciesDetail(def, true);
     // first seen, under the name
     const sci = d.querySelector('.i-sci');
-    if (sci) sci.insertAdjacentElement('afterend', el('p', 'i-first', `First seen ${dateAt(pg.seen)}, ${HOW[pg.how] || 'on the land'}.`));
+    if (sci) sci.insertAdjacentElement('afterend', el('p', 'i-first', `First seen ${dateAt(pg.seen)}, ${HOW[pg.how] || 'on the land'}.${metLine(def) ? ' ' + metLine(def) : ''}`));
     const stages = stagesFor(def);
     if (stages.length === 1) return d; // a guest's page is whole once it is seen
     // gather the rows of the tables by the part of the page they belong to
@@ -949,15 +954,16 @@ export function createUI(G) {
     toast(`While you were away, ${now - before} new ${now - before === 1 ? 'bird' : 'birds'} for your field guide: ${nameSome(fresh, 3)}.`, 'good', -1, 10);
   }
 
-  function openGuide(tab) {
+  function openGuide(tab, def) {
     if (overlayKind && overlayKind !== 'guide') return;
+    if (def) guideSel = def;
     if (tab) guideTab = tab;
     const sim = G.sim;
     const c = el('div', 'card wide');
     const top = el('div', 'g-top');
     const secs = sections(), all = secs.flatMap((x) => x.defs), known = (d) => !!pageOf(d);
     const cn = G.book.counts;
-    top.appendChild(el('h1', 'small', G.keep && G.keep.visit ? `${esc(G.keep.visit.name)}\u2019s field guide` : 'Field guide'));
+    top.appendChild(el('h1', 'small', G.keep && G.keep.visit && !G.keep.visit.wild ? `${esc(G.keep.visit.name)}\u2019s field guide` : 'Field guide'));
     top.appendChild(el('span', 'num g-count', `<b>${cn.seen}</b> of ${all.length} birds of this place <small>${cn.heard} heard singing \u00b7 ${cn.nested} nesting \u00b7 ${cn.fledged} raised young</small>`));
     const tabs = el('div', 'tabs');
     for (const [id, name] of [['birds', 'Birds'], ['land', 'Land'], ['notes', 'Notes']]) {

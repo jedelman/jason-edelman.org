@@ -179,16 +179,46 @@ export function createAudio() {
   }
 
   // the small sounds of the hand and the land
-  function cue(kind, pan = 0) {
+  // The walker humming a tune of their own: a few notes of a five-note scale, never quite the same, ending low.
+  function hum() {
+    if (!ac || muted || ac.state !== 'running') return;
+    const scale = [147, 165, 196, 220, 247, 294], f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.connect(out(0, 0.12, 0.35));
+    let t = ac.currentTime + 0.03, at = 2 + (Math.random() * 2 | 0); const n = 5 + (Math.random() * 3 | 0);
+    for (let k = 0; k < n; k++) {
+      const dur = (k === n - 1 ? 0.95 : Math.random() < 0.3 ? 0.62 : 0.34), hz = scale[k === n - 1 ? 0 : at], o = ac.createOscillator(), v = ac.createOscillator(), vg = ac.createGain(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(hz * 0.985, t); o.frequency.linearRampToValueAtTime(hz, t + 0.08);
+      v.frequency.value = 5.2; vg.gain.value = hz * 0.008; v.connect(vg); vg.connect(o.frequency);
+      env(g, t, dur, 0.9, 0.07, 0.1); o.connect(g); g.connect(f); o.start(t); v.start(t); o.stop(t + dur + 0.05); v.stop(t + dur + 0.05);
+      t += dur; at = Math.max(0, Math.min(scale.length - 1, at + (Math.random() < 0.5 ? -1 : 1) * (Math.random() < 0.25 ? 2 : 1)));
+    }
+  }
+  // The walker whistling a bird's own song back to it: its traced notes, brought within what a person can whistle.
+  function whistle(def) {
+    if (!ac || muted || ac.state !== 'running' || !def.voice) return;
+    const notes = def.voice.filter((n) => n[0] !== 'n').slice(0, 14); if (!notes.length) return;
+    const mid = Math.exp(notes.reduce((s, n) => s + Math.log(n[1]), 0) / notes.length), by = mid > 2200 ? 2200 / mid : mid < 700 ? 700 / mid : 1, d0 = out(0, 0.13, 0.4), hz = (f) => Math.min(3600, Math.max(500, f * by));
+    let t = ac.currentTime + 0.03;
+    for (const [, a, b, d, gap] of notes) {
+      const dur = Math.max(0.06, d * 1.1), o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(hz(a), t); o.frequency.exponentialRampToValueAtTime(hz(b), t + dur);
+      env(g, t, dur, 0.8, 0.02, 0.03); o.connect(g); g.connect(d0); o.start(t); o.stop(t + dur + 0.05); t += dur + (gap || 0);
+    }
+  }
+
+  function cue(kind, pan = 0, loud = 1) {
     if (!ac || muted || ac.state !== 'running') return;
     switch (kind) {
       case 'tick': tone(1800, 1500, 0.04, 0.05, 'sine', 0, pan, 0); break;
       case 'pick': tone(660, 880, 0.09, 0.07, 'triangle', 0, pan, 0.2); break;
       case 'deny': tone(190, 140, 0.14, 0.12, 'triangle', 0, pan, 0); break;
+      case 'step': hiss(620 + Math.random() * 260, 0.8, 0.075, 0.035, 0, pan); break;
+      case 'wade': hiss(480, 0.7, 0.2, 0.07, 0, pan); tone(520, 900, 0.06, 0.02, 'sine', 0.05, pan); break;
       case 'place': tone(240, 170, 0.09, 0.16, 'triangle', 0, pan); hiss(1800, 1, 0.06, 0.08, 0, pan); break;
       case 'plant': hiss(900, 0.8, 0.22, 0.12, 0, pan); tone(330, 440, 0.16, 0.06, 'sine', 0.05, pan); break;
       case 'water': for (let k = 0; k < 4; k++) tone(700 + k * 260, 1500 + k * 300, 0.07, 0.05, 'sine', k * 0.06, pan); break;
       case 'call': tone(1400, 2600, 0.18, 0.07, 'sine', 0, pan); tone(2100, 3300, 0.16, 0.06, 'sine', 0.16, pan); hiss(3000, 0.7, 0.5, 0.035, 0.1, pan); break;
+      case 'chip': for (let k = 0; k < 3 + (Math.random() * 3 | 0); k++) tone(4300 + Math.random() * 500, 2700, 0.035, 0.075 * loud, 'triangle', k * (0.17 + Math.random() * 0.07), pan, 0.35); break; // a sharp scold: something on the ground
+      case 'seet': tone(7300, 6900, 0.42, 0.05 * loud, 'sine', 0, pan, 0.2); break; // thin, high and hard to place: something in the air
       case 'wings': hiss(2400, 0.6, 0.5, 0.03, 0, pan); break;
       case 'stake': for (let k = 0; k < 3; k++) { tone(520, 260, 0.05, 0.14, 'square', k * 0.17, pan, 0.25); hiss(2600, 2, 0.03, 0.08, k * 0.17, pan); } break;
       case 'held': for (const [f, d] of [[784, 0], [988, 0.1], [1175, 0.2], [1568, 0.34]]) tone(f, f, 0.9, 0.06, 'sine', d, pan, 0.8); break;
@@ -222,7 +252,7 @@ export function createAudio() {
   }
 
   return {
-    start, sing, cue,
+    start, sing, cue, hum, whistle,
     ready: (take) => !!(take && bufs.get(take.f)), // is this recording loaded, so that it, not the synth, is what sings
     warm: (def) => { if (ac) warm(def); },
     get on() { return !!ac && ac.state === 'running'; },
