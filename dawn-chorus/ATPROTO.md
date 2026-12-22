@@ -64,7 +64,13 @@ the day it was accepted, so the replay stays the same everywhere) and writes `la
    same land. Not yet tested on Safari or Firefox, and nobody has kept a land for more than a few minutes.)*
 2. **Sign in and keep the land in your repo.** Bluesky OAuth (vendored SDK, as `library/` does), scope limited to the
    three collections, `client-metadata.json` at `/dawn-chorus/`. The directory of lands by backlink. Needs a deploy
-   to test sign-in: OAuth needs the real client id.
+   to test sign-in: OAuth needs the real client id. *(Built 12-22: `js/account.js`. Signed in, the land is written to
+   `org.jason-edelman.dawnchorus.land/self` a few seconds after each act and once a game day; a browser's land and the
+   account's are merged when they are the same land, and the account's wins when they differ (the browser's is set
+   aside in `dawnchorus.land.before`). "Other keepers' lands" lists every land found by backlink in Constellation,
+   leaving out accounts the keeper has blocked (mutes are private to Bluesky and can't be read with this scope), and
+   a land can be visited: replayed and watched, not changed. Checked with a stand-in PDS in `test/land.mjs`, and on a
+   loopback address up to Bluesky's authorization page; a full sign-in needs a person with an account.)*
 3. **The dawn wave.** A map of North America with every land on it and the real terminator crossing it; each land
    sings from its summary as the line passes. Checkpoints.
 4. **Flyways.** In autumn a land's young leave. Where they go: a player land whose cell has the species in winter or

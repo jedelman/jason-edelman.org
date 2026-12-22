@@ -3,6 +3,7 @@ import { sunOn, dayStart, dayNumber, dateOf, localDate, CHORUS_MS } from '../js/
 import { newLand, openLand, tickAt, msAt, act, cellOf, middle } from '../js/land.js';
 import { STEP } from '../js/sim.js';
 import { DAY } from '../js/data.js';
+import * as Account from '../js/account.js';
 
 let failed = 0;
 const ok = (name, cond, detail = '') => { console.log(`${cond ? 'pass' : 'FAIL'}  ${name}${detail ? '  (' + detail + ')' : ''}`); if (!cond) failed++; };
@@ -75,6 +76,43 @@ const land = newLand(...NORFOLK, now, 4242);
   ok('replaying the written acts gives the same land', print(again.sim) === a, `${sim.pairs.length} pairs`);
   const bare = await openLand({ ...live, actions: [] }, { until: end });
   ok('the acts matter: without them it is another land', print(bare.sim) !== a);
+}
+
+// ---------------------------------------------------------------- the land in the keeper's repository
+{
+  // a stand-in PDS: getRecord and putRecord on one repository, answering as a real one does
+  const repo = new Map(), did = 'did:plc:test';
+  const hasFloat = (v) => (typeof v === 'number' ? !Number.isInteger(v) : v && typeof v === 'object' ? Object.values(v).some(hasFloat) : false);
+  Account.useSessionForTest({ did, fetchHandler: async (path, init = {}) => {
+    const u = new URL(path, 'https://pds.example'), nsid = u.pathname.slice(6);
+    const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+    if (nsid === 'com.atproto.repo.getRecord') {
+      const k = u.searchParams.get('collection') + '/' + u.searchParams.get('rkey');
+      return repo.has(k) ? reply(200, { uri: `at://${did}/${k}`, value: repo.get(k) }) : reply(400, { error: 'RecordNotFound', message: 'Could not locate record' });
+    }
+    if (nsid === 'com.atproto.repo.putRecord' && init.method === 'POST') {
+      const b = JSON.parse(init.body);
+      if (b.repo !== did || b.record.$type !== b.collection) return reply(400, { error: 'InvalidRequest' });
+      if (hasFloat(b.record)) return reply(400, { error: 'InvalidRecord', message: 'floats are not allowed' });
+      repo.set(b.collection + '/' + b.rkey, b.record); return reply(200, { uri: `at://${did}/${b.collection}/${b.rkey}`, cid: 'bafy' });
+    }
+    return reply(404, { error: 'MethodNotImplemented' });
+  } });
+  ok('an account with no land reads as none', (await Account.readLand()) === null);
+  const kept = structuredClone(land);
+  kept.actions = [{ t: 40, kind: 'call', what: '3', tile: 120 }, { t: 900, kind: 'tool', what: 'sow', tile: 77 }];
+  const { sim } = await openLand(kept, { until: TPD * 3 });
+  await Account.writeLand(kept, Account.summaryOf(sim));
+  const back = await Account.readLand();
+  ok('a land written to the account reads back the same', Account.sameLand(back, kept) && JSON.stringify(back.actions) === JSON.stringify(kept.actions));
+  const rec = repo.get(Account.COL.land + '/self');
+  ok('the record holds no floats, and names the world', !hasFloat(rec) && rec.world === 'https://jason-edelman.org/dawn-chorus/' && rec.summary.day === 3);
+  ok('the record holds the square, not the point', !JSON.stringify(rec).includes('36.85') && rec.cell.lat4 === 147);
+  const other = { ...structuredClone(kept), actions: [...kept.actions.slice(0, 1), { t: 500, kind: 'call', what: '9', tile: 15 }] };
+  const both = Account.merge(back, other);
+  ok('two copies of one land keep every act, in order', both.actions.length === 3 && both.actions.map((a) => a.t).join() === '40,500,900');
+  ok('a record from another game is not a land', Account.fromRecord({ ...rec, world: 'https://example.com/' }) === null && Account.fromRecord({ ...rec, seed: 1.5 }) === null);
+  Account.useSessionForTest(null);
 }
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

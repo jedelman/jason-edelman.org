@@ -363,3 +363,11 @@ body.keep .speed { display: none; }
 #banner.busy { top: 42%; }
 .keepbox { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .keepbox h2 { font: 600 13px/1.2 var(--body); color: var(--text); margin: 0 0 6px; }
+
+/* the account */
+#acct[hidden] { display: none; }
+.lands-h { font: 600 13px/1.2 var(--body); color: var(--text); margin: 16px 0 6px; }
+.lands { list-style: none; margin: 0; padding: 0; max-height: 40vh; overflow: auto; }
+.lands li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); }
+.lands li .act { flex: none; }
+.lands li.bad, .where-now.bad { color: var(--warn, #e0937a); }

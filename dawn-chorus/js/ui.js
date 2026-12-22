@@ -137,6 +137,7 @@ export function createUI(G) {
   $('mute').addEventListener('click', () => G.do.toggleMute());
   $('guideBtn').addEventListener('click', () => openGuide());
   $('watch').addEventListener('click', () => G.do.watchToday());
+  $('acct').addEventListener('click', () => accountCard());
   function syncSpeed() {
     for (const k in speedBtns) speedBtns[k].classList.toggle('on', (G.paused ? 0 : G.speed) === +k);
     $('mute').innerHTML = G.audio.muted ? SOUND_OFF : SOUND_ON;
@@ -524,9 +525,69 @@ export function createUI(G) {
     return h;
   }
   function syncPlace() {
-    const w = $('where'); if (w) w.textContent = G.place ? G.place.label : '';
+    const v = G.keep && G.keep.visit;
+    const w = $('where'); if (w) w.textContent = v ? `${v.name}'s land, ${G.place ? G.place.label : ''}` : G.place ? G.place.label : '';
+    document.body.classList.toggle('visiting', !!v);
     document.title = G.place ? `Dawn Chorus: ${G.place.label}` : 'Dawn Chorus';
   }
+  // ---------- the account ----------
+  let myHandle = null, saveState = '';
+  async function syncAccount(state) {
+    if (state) saveState = state;
+    const b = $('acct');
+    b.hidden = !G.do.canSignIn();
+    if (!G.me) { myHandle = null; b.textContent = 'Sign in'; b.title = 'Sign in with Bluesky to keep your land in your own account'; return; }
+    if (!myHandle) {
+      b.textContent = 'Signed in';
+      try { const r = await fetch(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(G.me)}`); if (r.ok) myHandle = (await r.json()).handle; } catch (e) { /* the name is a nicety */ }
+    }
+    b.textContent = myHandle ? '@' + myHandle : 'Signed in';
+    b.title = saveState === 'unsaved' ? 'Your last change is not yet in your account' : 'Your land is kept in your Bluesky account';
+  }
+  function accountCard() {
+    const c = el('div', 'card');
+    if (!G.me) {
+      c.innerHTML = `<p class="kicker">Your land, in your own account</p><h1 class="small">Sign in with Bluesky</h1><hr class="dawnrule">
+        <p>Signed in, the land you keep is saved in your own Bluesky account, so it follows you to any browser, and other keepers can visit it.</p>
+        <p class="dim">The record is public, like a post: anyone can see its square of the map (about 25 km across), its birds, and what you did there. This game can write only its own Dawn Chorus records in your account, nothing else.</p>
+        <form class="where-row" id="signForm"><input id="handleIn" type="text" autocomplete="username" spellcheck="false" autocapitalize="none" placeholder="alice.bsky.social" aria-label="Your Bluesky handle"><button type="submit" class="act">Sign in</button></form>
+        <p class="where-now" id="signNow" aria-live="polite"></p>`;
+      const row = el('div', 'btns'); row.appendChild(btn('Not now', 'ghost', () => closeOverlay())); c.appendChild(row);
+      openOverlay('account', c);
+      const f = c.querySelector('#signForm'), inp = c.querySelector('#handleIn'), now = c.querySelector('#signNow');
+      inp.addEventListener('keydown', (e) => e.stopPropagation());
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault(); now.classList.remove('bad'); now.textContent = 'Going to your account\u2026';
+        try { await G.do.signIn(inp.value); } catch (err) { now.textContent = err.message; now.classList.add('bad'); }
+      });
+      inp.focus({ preventScroll: true });
+      return;
+    }
+    c.innerHTML = `<p class="kicker">Signed in</p><h1 class="small">${esc(myHandle ? '@' + myHandle : G.me)}</h1><hr class="dawnrule">
+      <p class="dim">${G.saved ? 'The land you keep is saved in your account.' : 'Keep a land and it will be saved in your account.'}</p>
+      <h2 class="lands-h">Other keepers' lands</h2><ul class="lands" id="landList"><li class="dim">Looking\u2026</li></ul>`;
+    const row = el('div', 'btns');
+    if (G.keep && G.keep.visit && G.saved) row.appendChild(btn('Back to your land', '', async () => { closeOverlay(); await G.do.openKept(); }));
+    row.appendChild(btn('Sign out', 'ghost', async () => { await G.do.signOut(); closeOverlay(); }));
+    row.appendChild(btn('Close', 'ghost', () => closeOverlay()));
+    c.appendChild(row);
+    openOverlay('account', c);
+    const list = c.querySelector('#landList');
+    G.do.lands().then(async (all) => {
+      const others = all.filter((x) => x.did !== G.me);
+      list.replaceChildren();
+      if (!others.length) { list.appendChild(el('li', 'dim', 'No one else keeps a land yet.')); return; }
+      for (const x of others) {
+        const li = el('li'), mid = { lat: (x.land.cell.lat4 + 0.5) / 4, lon: (x.land.cell.lon4 + 0.5) / 4 };
+        const near = await nearestPlace(mid.lat, mid.lon);
+        const s = x.land.summary;
+        li.innerHTML = `<b>${esc(x.handle ? '@' + x.handle : 'A keeper')}</b> <span class="dim">${esc(near ? 'near ' + placeLabel(near) : `${mid.lat.toFixed(1)}, ${mid.lon.toFixed(1)}`)}${s ? ` \u00b7 ${num(s.voices)} pairs of ${num(s.species.length)} species` : ''}</span>`;
+        li.appendChild(btn('Visit', 'ghost', async () => { closeOverlay(); G.do.begin(!G.audio.muted); await G.do.visit(x); }));
+        list.appendChild(li);
+      }
+    }).catch((err) => { list.replaceChildren(el('li', 'bad', `The list of lands could not be read: ${esc(err.message)}`)); });
+  }
+
   function intro() {
     const c = el('div', 'card');
     c.innerHTML = `<p class="kicker">Four years on one piece of land</p><h1>Dawn Chorus</h1><hr class="dawnrule">
@@ -562,6 +623,7 @@ export function createUI(G) {
     });
     krow.appendChild(keep);
     if (G.saved) krow.appendChild(btn('Back to your land', '', async () => { G.do.begin(true); closeOverlay(); await G.do.openKept(); }));
+    if (G.do.canSignIn()) krow.appendChild(btn(G.me ? 'Other keepers\u2019 lands' : 'Sign in with Bluesky', 'ghost', () => accountCard()));
     kbox.appendChild(krow);
     c.appendChild(kbox);
     openOverlay('intro', c);
@@ -943,7 +1005,7 @@ export function createUI(G) {
 
   syncSpeed();
   return {
-    frame, onEvent, reset, syncSpeed, busy, keepCaught, syncPlace, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
+    frame, onEvent, reset, syncSpeed, busy, keepCaught, syncAccount, syncKeep: () => { syncPlace(); if (overlayKind === 'intro') intro(); }, accountCard, syncPlace, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
     get overlay() { return overlayKind; },
     pad() {
       const cs = getComputedStyle(document.documentElement), px = (v) => parseFloat(cs.getPropertyValue(v)) || 0;

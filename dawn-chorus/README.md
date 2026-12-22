@@ -51,6 +51,7 @@ Serve this folder with anything static and open `index.html`:
 | `js/ui.js` | Top bar, the sonogram ribbon, the sky list, land works, inspector, guide, year and final cards. |
 | `js/main.js` | The loop, pointer and keyboard; opening a kept land and keeping it on the real clock. |
 | `js/sun.js` | Sunrise, sunset and civil twilight for a date and place (NOAA's low-precision equations), and when a kept land's day starts. |
+| `js/account.js`, `client-metadata.json` | Signing in with Bluesky (the OAuth client the library already serves), keeping the land in the keeper's own repository, and finding other keepers' lands. Only on jason-edelman.org, or the whole repository served on a loopback address. |
 | `js/land.js` | A land kept on the real calendar: its square, seed, first day and the list of what its keeper did. Opening it replays the sim to now (see `ATPROTO.md`). |
 | `js/biomes.js` | The 15 Level I regions as land recipes: what each kind of ground is called there, how much of each, the winter, whether trees grow. |
 | `js/atlas.js` | From a point on the map to a place: its region, its June list, and a playable bird made from each species' measurements. Also the place-name search. |
