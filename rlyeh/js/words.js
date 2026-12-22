@@ -1,0 +1,33 @@
+// Every word in the walk, in one place, so they're easy to rewrite. (Drafts by Claude, 12-22, for Jason's pass.)
+// Each stop: ask = said when you arrive. name, tell = given only after you've seen it for yourself.
+// {turn} and {plan} become the key or the button, whichever the visitor has.
+export const TITLE = "R'lyeh on foot";
+export const INTRO = "The ground here goes three ways instead of two. You'll see one slice of town at a time.";
+export const START = 'Set off';
+export const HOW = { keys: 'WASD to walk, drag to look, {turn} to turn into the fourth direction, {plan} for the plan', touch: 'Left thumb walks. Drag to look. A second finger turns you into the fourth direction.' };
+
+export const STOPS = [
+  { id: 'corner', ask: "New? Keep your street in front of you and turn. {turn}.", name: 'Six-Way Corner', tell: "Your street stayed put and its other two sides swung in. Every street here has four." },
+  { id: 'causeway', ask: "It's like this as far as anyone's walked, both ways. We just go past it.", name: 'The Old Causeway', tell: "Somebody built it to cut the town in two. A road is a line, and a line can't divide ground that goes three ways. Everyone walked around." },
+  { id: 'stones', ask: 'Five stones. Stand in line with them, then {turn}.', alt: "Looks like one long arm from there, doesn't it. {turn}, and see what it leaves in the road.", name: 'Five Stones', tell: "One tentacle. You were seeing the places where it crossed your slice of the street." },
+  { id: 'shop', ask: "Go on, ring it. Every lantern within five blocks' walk will answer.", name: 'The Corner Shop', tell: "231 corners inside five blocks. On flat ground it would be 61. That's how a street this small keeps a shop.", extra: 'See them all at once: {plan}.' },
+  { id: 'ring', ask: 'Two towers, one landlord. Stand between them, face one, and turn.', name: 'The Ring House', tell: "One building. You're in its yard, with wall all the way round, and you can leave whenever you like. To keep anyone in, here, you'd need a sphere." },
+  { id: 'angle', ask: '“An angle which was acute, but behaved as if it were obtuse.” We get a lot of sailors at this one. {turn}.', name: "Johansen's Corner", tell: "He wasn't mad. Both walls are dead straight. It's one corner, and your slice of it went from {lo}° to {hi}°." },
+  { id: 'nursery', ask: "Twelve eggs round the middle one. Count them, then turn and count again.", name: 'The Nursery', tell: "Twenty-four, all touching the one in the middle. You met twelve each way, four of them twice, and the last four only show partway through a turn. Where you come from, twelve is the most that will fit." },
+  { id: 'sleeper', ask: "Shh. Look, both eyes shut. Now {turn}, quietly.", alt: "Shh. He's got an eye on you. {turn}, and he'll look fast asleep.", name: 'The Sleeper', tell: "Half asleep. Ducks do it too: half the brain at a time, one eye open. The sailors wrote down dead. The gardeners say reef. We say keep your voice down." },
+];
+export const GATE = "The nursery's in the middle of the block. Everyone's garden is. You can't see it from any street, so turn here and go in.";
+export const PASSING = [
+  { at: [-1.5, 70.5, 14], c: 3, hat: 2, say: 'Every house has six sides out here. We never run out of windows.' },
+  { at: [14.8, 96.6, 14], c: 6, hat: 0, say: "That big thing overhead? It's only the eel. It's all one eel." },
+  { at: [57.4, 110, 14], c: 1, hat: 1, say: "The big green ones were here first. Nobody could live in them, so we live on them." },
+  { at: [54.6, 154.5, 56], c: 5, hat: 0, say: 'First the hagfish came, then the worms, then the cafés.' },
+];
+export const MAIL = "Mail! Eight legs, four down at all times, or I'd tip over.";
+export const DONE = "That's the walk. The town goes on a good deal further, and so can you.";
+export const UI = { leaflet: 'Leaflet', close: 'Close', unseen: 'Not found yet', turn: 'Turn', plan: 'Plan', back: 'Street', ring: 'Ring', sound: 'Sound', mute: 'Mute', planNote: "The plan of this town is a solid. Each block is a house's footprint, each light a corner.", here: 'You', blocks: (n) => (n < 0.75 ? 'here' : n < 1.5 ? '1 block' : Math.round(n) + ' blocks'), next: 'Next', ways: ['east', 'west', 'north', 'south', 'ana', 'kata'], count: (n) => n + ' here', again: 'Start the leaflet over', nogl: "This walk needs WebGL 2, which this browser doesn't have switched on." };
+export const NOTES = [
+  "Everything you see is an exact slice of a flat, ordinary, four-dimensional town. Nothing bends. H. P. Lovecraft's sailors called the geometry of R'lyeh “abnormal, non-Euclidean”; it's Euclidean, with one more direction than they had.",
+  "Ana and kata are Charles Howard Hinton's names for the two ways out of our space.",
+  "The quoted line is from “The Call of Cthulhu” (1928).",
+];

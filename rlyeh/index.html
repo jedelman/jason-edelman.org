@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R'lyeh on foot</title>
+<meta name="claude:search" content="R'lyeh on foot: a small walking game in a sunken town that exists in four dimensions. You're a frog in an orange hoodie. You walk, turn into the fourth direction, and find eight stops, from a causeway you can walk around to a sleeper with one eye open. Underwater, lantern-lit, with pastel houses growing on huge green stones. Also: 4D town, Cthulhu, walkabout.">
+<meta name="description" content="A walk round the old town, in four dimensions. Bring a hoodie.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2430">
+<link rel="stylesheet" href="css/walk.css">
+</head>
+<body>
+<canvas id="view" aria-label="The town, seen from just behind a frog in an orange hoodie"></canvas>
+<div id="tags" aria-hidden="true"></div>
+<div id="say" hidden><p></p></div>
+
+<header id="front">
+  <div class="sheet">
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <button id="go" type="button"></button>
+    <p id="how"></p>
+  </div>
+</header>
+
+<div id="hud" hidden>
+  <button id="open" type="button" aria-expanded="false" aria-controls="leaflet"><b></b><span id="tally"></span></button>
+  <div id="ball"><canvas id="compass" width="232" height="232" aria-hidden="true"></canvas><span id="where"></span></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <div id="keys"><button id="ringit" type="button" hidden></button><button id="plan" type="button"></button><button id="turn" type="button"></button></div>
+</div>
+<div id="card" role="status" aria-live="polite" hidden><h2></h2><p></p></div>
+<aside id="leaflet" hidden><div class="paper"><div class="top"><h2 id="lt"></h2><button id="shut" type="button"></button></div><ol id="list"></ol><div class="notes" id="notes"></div><div class="row"><button id="snd" type="button"></button><button id="again" type="button"></button></div></div></aside>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
