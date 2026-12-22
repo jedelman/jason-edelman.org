@@ -922,6 +922,12 @@ function wallsBetween(pos, points, own) {
   return blocked / points.length;
 }
 
+// A near wall at the edge of the picture: the share of lines fanned across it, two thirds of the way to what it looks at, that meet one.
+function wallsInFrame(pos, target, own) {
+  const vx = (target.x - pos.x) * 0.66, vz = (target.z - pos.z) * 0.66;
+  return wallsBetween(pos, [-0.5, -0.36, -0.22, 0.22, 0.36, 0.5].map((a) => new THREE.Vector3(pos.x + vx * Math.cos(a) - vz * Math.sin(a), pos.y - 1, pos.z + vx * Math.sin(a) + vz * Math.cos(a))), own);
+}
+
 // Of several camera stands, the one that sees the most of the facade, then the one nearest the first.
 function bestStand(stands, points, target, own = []) {
   let best = null;
@@ -930,7 +936,7 @@ function bestStand(stands, points, target, own = []) {
   for (const s of stands) {
     const inCrown = trees.some((t) => Math.hypot(s.pos.x - t.x, s.pos.z + t.y) < 25 && t.grown.clumps.some((c) => ((s.pos.x - c.x) / c.w) ** 2 + ((s.pos.y - c.z) / c.v) ** 2 + ((-s.pos.z - c.y) / c.w) ** 2 < 2.2));
     // (a tree still in the way stands bare: openView. A wall can't.)
-    const cost = (inCrown ? 2 : 0) + sightBlocked(s.pos, points, trees) * 5 + wallsBetween(s.pos, points, own) * 10 + s.cost + trunksInMiddle(s.pos, target, trees) * 1.6;
+    const cost = (inCrown ? 2 : 0) + sightBlocked(s.pos, points, trees) * 5 + wallsBetween(s.pos, points, own) * 10 + wallsInFrame(s.pos, target, own) * 3 + s.cost + trunksInMiddle(s.pos, target, trees) * 1.6;
     if (!best || cost < best.cost) best = { ...s, cost };
   }
   return best;
@@ -3384,8 +3390,10 @@ function tick(now) {
   if (Math.abs(near - camera.near) > near * 0.15) { camera.near = near; camera.updateProjectionMatrix(); }
   if ((!flight && aimSun()) || playing || now < three.castUntil) renderer.shadowMap.needsUpdate = true;
   // nearer trees in more detail: draw on until the last of them has its limbs
-  three.growing = three.grove.update(camera.position);
-  if (three.growing) renderer.shadowMap.needsUpdate = true;
+  const grew = three.grove.update(camera.position, Math.min(80, Math.max(10, (now - (three.lastDraw || now)) * 0.3)));   // a slow machine gets more done in each of its frames
+  three.lastDraw = now;
+  three.growing = grew || three.grove.growing;
+  if (grew) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
 }
 
