@@ -16,8 +16,12 @@ They're plots, not homes: some hold a green, a café or one of the big stones.
 stop's id) starts you at a stop, and `?at=stones,w` starts you there facing the other slice. `?q=0` to `?q=4` fixes the picture
 quality, which otherwise adjusts itself.
 
-**Controls.** WASD or the left thumb-stick walks; drag looks. **Turn** (E, Q, or a second finger sideways) keeps the street in front of
-you and swings its other two sides in. **Plan** (M, or a second finger up) tips the slice over until it is the town plan.
+**Controls.** WASD or the left thumb-stick walks; drag looks. **By hand:** Shift-drag (or right-drag, or a second finger) sideways turns
+you through the fourth direction, and up tips the slice toward the plan. **Turn** (E, Q, or the button) does an exact quarter: the street
+in front of you stays and its other two sides swing in. **Plan** (M, or the button) tips the slice all the way over, until it is the town plan.
+
+Each control is offered once, when it's useful, and dropped as soon as you've done it. Find one by accident and you're told what you
+found (`teach` in `js/main.js`, words in `HANDS`). The leaflet lists them all under "Getting about".
 
 ## The eight stops
 
@@ -44,7 +48,8 @@ A stop gives its name and its fact only after you've done the thing ("Feeling fi
 - `js/sound.js`: all sound is made on the spot. The reverb is a four-dimensional room's.
 - `js/main.js`: walking, turning, the camera, the stops, the leaflet, the ball compass.
 - `test/check.mjs`: checks the claims above by computing them. `test/walk.mjs`: a headless visitor walks the whole route through the
-  real controls and walls and must collect all eight stamps. Run both after any change to the town.
+  real controls and walls and must collect all eight stamps. `test/hands.mjs`: two newcomers, one with a mouse and one with thumbs, learn the
+  controls from the prompts through real input. Run all three after any change.
 
 ## Sources
 

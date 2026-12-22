@@ -4,7 +4,7 @@ import { P, SW, AT, PROTOS, BY, PALETTES, buildProtos, block, landmarks, lampAt,
 import { makeGL } from './gl.js';
 import { Pen, frog, neighbour, crab, makeSwarm, swarm, eel, stoneArm, EGGS, EGG, EGGY, nursery, sleeper, bell, bellAt, lantern, bake, chimney } from './beings.js';
 import { makeSound } from './sound.js';
-import { TITLE, SUBTITLE, INTRO, START, HOW, STOPS, GATE, PASSING, MAIL, DONE, UI, NOTES } from './words.js';
+import { TITLE, SUBTITLE, INTRO, START, HOW, HANDS, STOPS, GATE, PASSING, MAIL, DONE, UI, NOTES } from './words.js';
 
 const $ = (s) => document.querySelector(s), canvas = $('#view'), QS = new URLSearchParams(location.search), HALF = Math.PI / 2, RAD = 0.42;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let touch = matchMedia('(pointer: coarse)').matches;
@@ -38,7 +38,8 @@ const LOGIC = {
 };
 const stops = STOPS.map((w, i) => ({ ...w, ...LOGIC[w.id], i, s: run[w.id], here: false, seen: false, got: false }));
 const KEY = 'rlyeh-on-foot'; try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const s of stops) { s.seen = !!v[s.id]; s.got = v[s.id] === 2; } } catch { /* a private window forgets */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...Object.fromEntries(stops.map((s) => [s.id, s.got ? 2 : s.seen ? 1 : 0])), at: { g: g3(), f: fr.f, a: fr.a } })); } catch { /* fine */ } };
+const known = {}, did = { walk: 0, look: 0, hand: 0, lean: 0, on: 0 }; try { Object.assign(known, JSON.parse(localStorage.getItem(KEY) || '{}').hands); } catch { /* offer them again */ } if (stops.some((s) => s.got)) known.walk = 1;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ hands: known, ...Object.fromEntries(stops.map((s) => [s.id, s.got ? 2 : s.seen ? 1 : 0])), at: { g: g3(), f: fr.f, a: fr.a } })); } catch { /* fine */ } };
 let kept = null; try { kept = JSON.parse(localStorage.getItem(KEY) || '{}').at ?? null; } catch { /* start at the corner */ }
 let pinned = null; const nextStop = () => pinned ?? stops.find((s) => !s.got) ?? null;
 
@@ -63,15 +64,15 @@ function setPlan(v) { st.planOn = v; snd.turn(v ? 1 : -1); $('#plan').textConten
 const keys = new Set(), ptr = new Map(), stick = { id: null, x: 0, y: 0, ox: 0, oy: 0 }; let look = null, twist = null, tap = null, pinch = 0;
 const setTouch = (v) => { if (v === touch) return; touch = v; document.body.classList.toggle('touch', v); };
 addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if (!st.on) return; if (k === 'escape') { if (!$('#leaflet').hidden) leaflet(false); else if (st.planOn) setPlan(false); return; } if (!$('#leaflet').hidden || (k === ' ' || k === 'enter') && e.target.tagName === 'BUTTON') return; setTouch(false);
-  if (!e.repeat) { if (k === 'e') quarter(1); if (k === 'q') quarter(-1); if (k === 'm') setPlan(!st.planOn); if (k === 'l') leaflet(true); if (k === ' ' || k === 'enter') act(); if (k === 'n') sound(); } keys.add(k); if (k === ' ' || k.startsWith('arrow')) e.preventDefault(); });
-addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => { keys.clear(); ptr.clear(); stick.id = look = twist = null; stick.x = stick.y = 0; });
+  if (!e.repeat) { if (k === 'e') quarter(1); if (k === 'q') quarter(-1); if (k === 'm') setPlan(!st.planOn); if (k === 'l') leaflet(true); if (k === ' ' || k === 'enter') act(); if (k === 'n') sound(); } keys.add(k); if (k === 'shift') document.body.classList.add('byhand'); if (k === ' ' || k.startsWith('arrow')) e.preventDefault(); });
+addEventListener('keyup', (e) => { keys.delete(e.key.toLowerCase()); if (e.key === 'Shift') document.body.classList.remove('byhand'); }); addEventListener('blur', () => { document.body.classList.remove('byhand'); keys.clear(); ptr.clear(); stick.id = look = twist = null; stick.x = stick.y = 0; });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => { if (!st.on) return; setTouch(e.pointerType !== 'mouse'); try { canvas.setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ } const p = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() }; ptr.set(e.pointerId, p); const r = $('#stick').getBoundingClientRect(), m = 34;
   if (e.pointerType !== 'mouse' && stick.id === null && e.clientX < r.right + m && e.clientY > r.top - m) { stick.id = e.pointerId; stick.ox = r.left + r.width / 2; stick.oy = r.top + r.height / 2; steer(e); return; }
   if (e.pointerType === 'mouse' && (e.button === 2 || e.shiftKey)) { twist = e.pointerId; return; } if (look === null) look = e.pointerId; else if (twist === null) twist = e.pointerId; });
 const steer = (e) => { let x = (e.clientX - stick.ox) / 50, y = (e.clientY - stick.oy) / 50; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = x; stick.y = -y; $('#stick i').style.transform = `translate(${x * 40}px,${y * 40}px)`; };
 canvas.addEventListener('pointermove', (e) => { const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (e.pointerId === stick.id) return steer(e); const k = e.pointerType === 'mouse' ? 0.0052 : 0.0068;
-  if (e.pointerId === look) { fr.yaw(dx * k); st.h -= dx * k; st.pit = clamp(st.pit + dy * k * 0.75, -0.32, 1.25); } else if (e.pointerId === twist) { if (!st.turnLeft) { fr.turn(dx * k); st.hand = 0.35; } if (!st.planOn) st.lean = clamp((st.lean ?? 0) - dy * k, 0, HALF); } });
+  if (e.pointerId === look) { did.look += Math.abs(dx * k); fr.yaw(dx * k); st.h -= dx * k; st.pit = clamp(st.pit + dy * k * 0.75, -0.32, 1.25); } else if (e.pointerId === twist) { if (!st.turnLeft) { fr.turn(dx * k); st.hand = 0.35; did.hand += Math.abs(dx * k); } if (!st.planOn) did.lean = Math.max(did.lean, st.lean = clamp((st.lean ?? 0) - dy * k, 0, HALF)); } });
 const lift = (e) => { const p = ptr.get(e.pointerId); if (!p) return; ptr.delete(e.pointerId); if (e.pointerId === stick.id) { stick.id = null; stick.x = stick.y = 0; $('#stick i').style.transform = ''; return; } if (e.pointerId === look) { look = null; if (twist !== null && ptr.size) { look = twist; twist = null; } } if (e.pointerId === twist || twist === null && (st.lean ?? 0) > 0) { twist = null; if ((st.lean ?? 0) > 0.95) { st.plan = st.lean / HALF; setPlan(true); } st.leanFree = 1; } if (performance.now() - p.t < 260 && Math.hypot(p.x - p.sx, p.y - p.sy) < 9 && canRing()) act(); };
 canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); const k = Math.exp(clamp(e.deltaY, -80, 80) * 0.0022); if (st.planOn) st.planD = clamp(st.planD * k, 18, 130); else st.dist = clamp(st.dist * k, 2.6, 12); }, { passive: false });
@@ -79,8 +80,10 @@ const canRing = () => near(g3(), bellAt, 3.4) && (st.bell < 0 || st.bell > 5.5);
 function act() { if (canRing()) { st.bell = 0; st.rungAt = 0; snd.bell(); } }
 function sound() { const on = snd.toggle(); $('#snd').textContent = on ? UI.mute : UI.sound; }
 const btn = (s, f) => $(s).addEventListener('click', (e) => { f(); e.currentTarget.blur?.(); });
-btn('#turn', () => quarter(0)); btn('#plan', () => setPlan(!st.planOn)); btn('#ringit', act); btn('#open', () => leaflet(true)); btn('#shut', () => leaflet(false)); btn('#snd', sound); btn('#go', begin);
-btn('#again', () => { for (const s of stops) { s.seen = s.got = false; for (const k in s.s) delete s.s[k]; } eggs.clear(); st.turned = false; st.awake = 0; pinned = null; save(); leaflet(false); put3([0, -5, 0]); Object.assign(fr, { r: [1, 0, 0], f: [0, 1, 0], a: [0, 0, 1] }); st.h = 0; tally(); });
+// a phone sends no click for a second finger, so these three answer the touch itself: you can turn with one thumb while you walk with the other
+const thumb = (s, f) => { let at = -1e9; $(s).addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; at = performance.now(); setTouch(true); f(); }); btn(s, () => { if (performance.now() - at > 800) f(); }); };
+thumb('#turn', () => quarter(0)); thumb('#plan', () => setPlan(!st.planOn)); thumb('#ringit', act); btn('#open', () => leaflet(true)); btn('#shut', () => leaflet(false)); btn('#snd', sound); btn('#go', begin);
+btn('#again', () => { for (const s of stops) { s.seen = s.got = false; for (const k in s.s) delete s.s[k]; } eggs.clear(); st.turned = false; st.awake = 0; pinned = null; for (const k in known) delete known[k]; for (const k in did) did[k] = 0; for (const l of LESSONS) l.tries = 0; lesson = null; gap = 0; save(); leaflet(false); put3([0, -5, 0]); Object.assign(fr, { r: [1, 0, 0], f: [0, 1, 0], a: [0, 0, 1] }); st.h = 0; tally(); });
 $('#leaflet').addEventListener('pointerdown', (e) => { if (e.target.id === 'leaflet') leaflet(false); });
 function begin() { st.on = true; snd.start(); $('#front').classList.add('gone'); setTimeout(() => { $('#front').hidden = true; }, 900); $('#hud').hidden = false; $('#turn').textContent = UI.turn; $('#plan').textContent = UI.plan; $('#ringit').textContent = UI.ring; $('#open b').textContent = UI.leaflet; tally(); canvas.tabIndex = 0; canvas.focus({ preventScroll: true }); }
 
@@ -92,14 +95,32 @@ const ART = { // one small stamp each
 const NS = 'http://www.w3.org/2000/svg';
 function leaflet(open) { const l = $('#leaflet'); l.hidden = !open; $('#open').setAttribute('aria-expanded', open); keys.clear(); if (!open) { canvas.focus({ preventScroll: true }); return; } $('#lt').textContent = UI.leaflet; $('#shut').textContent = UI.close; $('#snd').textContent = snd.on ? UI.mute : UI.sound; $('#again').textContent = UI.again; const ol = $('#list'); ol.replaceChildren(); const nx = nextStop();
   for (const s of stops) { const li = document.createElement('li'); li.className = (s.got ? '' : 'no') + (s === nx ? ' on' : ''); const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 62 62'); svg.setAttribute('aria-hidden', 'true'); const c = document.createElementNS(NS, 'path'); c.setAttribute('d', ART[s.id]); for (const [k, v] of [['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', 3.2], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round']]) c.setAttribute(k, v); svg.append(c); const b = document.createElement('button'), h = document.createElement('b'); b.type = 'button'; h.textContent = s.got ? s.name : s.i + 1 + '. ' + UI.unseen; b.append(h, s.got ? told(s) : s === nx ? UI.next + ': ' + UI.blocks(far(s)) : UI.blocks(far(s))); b.addEventListener('click', () => { pinned = s; leaflet(false); }); li.append(svg, b); ol.append(li); }
-  $('#notes').replaceChildren(...NOTES.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); $('#shut').focus(); }
+  handsList(); $('#notes').replaceChildren(...NOTES.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; })); $('#shut').focus(); }
 const told = (s) => s.tell.replace('{lo}', Math.round(s.s.lo ?? 41)).replace('{hi}', Math.round(s.s.hi ?? 108));
 const target = (s) => (s.via && !near(g3(), s.at, 5.6) && !near(g3(), s.via, 3.2) ? s.via : s.pin ?? s.at), far = (s) => target(s).reduce((q, v, i) => q + Math.abs(v - g3()[i]), 0) / P;
 const tally = () => { $('#tally').textContent = stops.filter((s) => s.got).length + '/' + stops.length; };
 const hint = { until: 0, kind: '' }; const queue = [];
-function card(name, text, secs) { const c = $('#card'); c.hidden = true; void c.offsetWidth; c.classList.toggle('hint', !name); c.querySelector('h2').textContent = name ?? ''; c.querySelector('p').textContent = fill(text); c.hidden = false; hint.until = st.t + secs; }
+function card(name, text, secs) { hint.kind = ''; const c = $('#card'); c.hidden = true; void c.offsetWidth; c.classList.toggle('hint', !name); c.querySelector('h2').textContent = name ?? ''; c.querySelector('p').textContent = fill(text); c.hidden = false; hint.until = st.t + secs; }
 function hideCard() { $('#card').hidden = true; hint.until = 0; }
 function stamp(s) { s.got = s.seen = true; if (pinned === s) pinned = null; save(); tally(); snd.stamp(); card(s.name, told(s), 12); if (s.extra) queue.push([null, s.extra, 6]); if (stops.every((e) => e.got)) queue.push([null, DONE, 9]); }
+
+// ---------- finding your hands ----------
+// Each control is offered once it's useful and dropped as soon as you've done it. Find one by yourself and you're told what you found.
+let lesson = null, gap = 0; const offSlice = () => { const n = nextStop(); if (!n) return 0; const v = target(n).map((e, i) => e - g3()[i]), l = Math.hypot(...v); return l < 6 ? 0 : Math.abs(dot3(v, fr.a)) / l; };
+const LESSONS = [
+  { id: 'walk', when: () => true, done: () => did.walk > 2 && did.look > 0.35 },
+  { id: 'hand', when: () => stops[0].got, done: () => did.hand > 0.7 },
+  { id: 'pin', when: () => known.hand && offSlice() > 0.5, done: () => lesson?.id === 'pin' && offSlice() < 0.35 },
+  { id: 'lean', when: () => known.hand, done: () => did.lean > 0.5 },
+];
+const busy = () => { const g = g3(); return stops.some((s) => !s.got && near(g, s.at, s.r)); }, clear = () => $('#card').hidden && !queue.length;
+function teach(dt) {
+  did.on += dt; for (const l of LESSONS) if (!known[l.id] && l.done()) { known[l.id] = 1; save(); if (lesson === l) { lesson = null; if (hint.kind === 'lesson') hideCard(); } const say = HANDS[l.id].after; if (say && !st.planOn) { if (clear()) card(null, say, 9); else queue.push([null, say, 9]); } gap = 6; }
+  if (lesson && hint.kind !== 'lesson') { lesson = null; gap = 4; } if (lesson && $('#card').hidden) { lesson.tries = (lesson.tries ?? 0) + 1; lesson = null; gap = 40; } // talked over, or left alone: try once more, later
+  if (lesson || !clear() || !$('#leaflet').hidden || st.planOn || st.turnLeft || st.intro > 0 || twist !== null) return; if ((gap -= dt) > 0) return;
+  const l = LESSONS.find((e) => !known[e.id] && (e.tries ?? 0) < 2 && e.when() && (e.id === 'walk' || e.id === 'hand' || !busy())); if (l) { lesson = l; card(null, HANDS[l.id][touch ? 'touch' : 'keys'], 18); hint.kind = 'lesson'; }
+}
+function handsList() { let d = $('#hands'); if (!d) { d = document.createElement('div'); d.id = 'hands'; $('#notes').before(d); } const h = document.createElement('h3'), l = document.createElement('dl'); h.textContent = UI.handsTitle; for (const [k, v] of UI.hands[touch ? 'touch' : 'keys']) { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; l.append(a, b); } d.replaceChildren(h, l); }
 
 // ---------- what's near enough to draw ----------
 let cand = { b: [], d: new Float32Array(0), n: 0 }, job = null; const marks = landmarks().map((b) => bake(b)), way = new Map();
@@ -162,7 +183,7 @@ function life(t, dt) {
 function speak(who, text) { if (st.talker !== who || st.line !== text) { st.talker = who; st.line = text; st.talkT = st.t + Math.min(3.2, text.length * 0.035); $('#say p').textContent = fill(text); snd.say(who.c, text.length); } st.sayUntil = st.t + 0.3; }
 function talkAbout(g, dt) {
   const now = stops.find((s) => near(g, s.at, s.r) && !s.got) ?? stops.find((s) => near(g, s.at, s.r)); for (const s of stops) if (near(g, s.at, s.reach ?? s.r)) { if (!s.seen && near(g, s.at, s.r)) { s.seen = true; save(); } if (!s.got && s.done(g, s.s)) stamp(s); } if (now) now.s.t = (now.s.t ?? 0) + dt;
-  let said = false; if (now && !now.got) { const h = hosts[now.i]; if (now.s.first === undefined) now.s.first = !!now.alt?.(); speak(h, now.s.first ? STOPS[now.i].alt : now.ask); said = true; }
+  let said = false; const settling = now?.i === 0 && !known.walk && did.on < 9 && !near(g, hosts[0].stop.host, 2.7); /* find your feet first */ if (now && !now.got && !settling) { const h = hosts[now.i]; if (now.s.first === undefined) now.s.first = !!now.alt?.(); speak(h, now.s.first ? STOPS[now.i].alt : now.ask); said = true; }
   if (!said && !stops[6].got && near(g, AT.gate, 6.5)) { speak(gateKeeper, GATE); said = true; } if (!said) for (const n of passers) if (near(g, [n.at[0], n.at[2], n.at[3]], 4.2)) { speak(n, n.say); said = true; break; } if (!said && near(g, [mail.at[0], mail.at[2], mail.at[3]], 3.6)) { speak(mail, MAIL); said = true; }
   const el = $('#say'); if (st.sayUntil > st.t && st.plan < 0.3 && st.talker) { const p = project([st.talker.at[0], st.talker.at[1] + 1.75 * (st.talker.k ?? 1), st.talker.at[2], st.talker.at[3]]); const vis = p.w > 0.5 && Math.abs(p.off) < 0.7 && st.talker.stop?.id !== 'nursery' /* never in front of the eggs */; const w = Math.min(330, innerWidth * 0.76) / 2 + 8; st.sx = clamp(vis ? p.x : innerWidth / 2, w, innerWidth - w); const crown = project([g[0], st.y + 1.45, g[1], g[2]]).y; st.sy = clamp(vis ? Math.min(p.y, crown) : innerHeight * 0.2, 130, innerHeight * 0.62); el.classList.toggle('off', !vis); el.hidden = false; el.style.transform = `translate(${st.sx.toFixed(1)}px,${st.sy.toFixed(1)}px)`; } else el.hidden = true;
 }
@@ -171,7 +192,7 @@ const gateKeeper = { at: g4([64.6, 148.6, 28]), c: 2, hat: 1 }; passers.push({ .
 // ---------- the ball: six ways out, and which way the next thing lies ----------
 const bx = $('#compass').getContext('2d');
 function compass() {
-  const c = bx, S = 232, m = S / 2, R = 78, T = 0.56, ct = Math.cos(T), sn = Math.sin(T), at = (v) => { const r = dot3(v, fr.r), f = dot3(v, fr.f), a = dot3(v, fr.a); return [m + r * R, m - (f * sn + a * ct) * R, f * ct - a * sn]; }; c.clearRect(0, 0, S, S); c.lineCap = 'round';
+  const c = bx, S = 232, m = S / 2, R = 78, T = 0.56, ct = Math.cos(T), sn = Math.sin(T), at = (v) => { const r0 = dot3(v, fr.r), f0 = dot3(v, fr.f), a = dot3(v, fr.a), r = r0 * 0.95 + f0 * 0.312, f = f0 * 0.95 - r0 * 0.312; /* seen from a little to one side, so that ahead and ana never fall on one line */ return [m + r * R, m - (f * sn + a * ct) * R, f * ct - a * sn]; }; c.clearRect(0, 0, S, S); c.lineCap = 'round';
   const g = c.createRadialGradient(m - 20, m - 26, 8, m, m, R + 8); g.addColorStop(0, 'rgba(30,86,96,.72)'); g.addColorStop(1, 'rgba(5,24,34,.78)'); c.fillStyle = g; c.beginPath(); c.arc(m, m, R + 7, 0, 7); c.fill(); c.strokeStyle = 'rgba(217,241,228,.55)'; c.lineWidth = 2; c.stroke();
   c.fillStyle = 'rgba(217,241,228,.20)'; c.beginPath(); c.ellipse(m, m, R, R * sn, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(217,241,228,.75)'; c.lineWidth = 2; c.stroke();
   const n = nextStop(); let pin = null; if (n) { const t = target(n), v = t.map((e, i) => e - g3()[i]), l = Math.hypot(...v); if (l > 2.5) pin = v.map((e) => e / l); }
@@ -199,7 +220,7 @@ function step(dt) {
   // walking
   let mx = stick.x, my = stick.y; const K = (...a) => a.some((k) => keys.has(k)); if (K('d', 'arrowright')) mx += 1; if (K('a', 'arrowleft')) mx -= 1; if (K('w', 'arrowup')) my += 1; if (K('s', 'arrowdown')) my -= 1; if (st.auto) [mx, my] = st.auto; const l = Math.hypot(mx, my); let moved = 0; const fast = K('shift') || stick.id !== null && l > 0.96;
   if (st.on && l > 0.08 && !st.turnLeft && $('#leaflet').hidden) { const v = Math.min(1, l) * (fast ? 7.4 : 4.6) * (st.plan > 0.5 ? 1.8 : 1), n = Math.max(1, Math.ceil(v * dt / 0.12)); for (let i = 0; i < n; i++) moved += walkBy(mx / l * v * dt / n, my / l * v * dt / n); const d = st.dir, k = 1 - Math.exp(-dt * 11), t = [mix(d[0], mx / l, k), mix(d[1], my / l, k)], q = Math.hypot(...t) || 1; st.dir = q < 0.05 ? [mx / l, my / l] : t.map((e) => e / q); if (stick.id !== null && Math.abs(mx) > 0.25 && my > -0.3) { fr.yaw(-mx * dt * 0.9 * -1 * -1); } }
-  const sp = moved / Math.max(dt, 1e-3); st.sp = mix(st.sp, sp, 1 - Math.exp(-dt * 10)); st.walk += moved * 1.9; const sn = Math.floor(st.walk / Math.PI); if (sn !== st.stepN) { st.stepN = sn; if (st.sp > 0.5) snd.step(sn & 1); } if (st.on && !st.turnLeft) magnet(dt); st.y = mix(st.y, floorAt(g3()), 1 - Math.exp(-dt * 14)); fr.p[1] = 0.55 + st.y; st.look = Math.sin(st.t * 0.6) * (st.sp < 0.3 ? 1 : 0);
+  const sp = moved / Math.max(dt, 1e-3); st.sp = mix(st.sp, sp, 1 - Math.exp(-dt * 10)); st.walk += moved * 1.9; did.walk += moved; if (st.on) teach(dt); const sn = Math.floor(st.walk / Math.PI); if (sn !== st.stepN) { st.stepN = sn; if (st.sp > 0.5) snd.step(sn & 1); } if (st.on && !st.turnLeft) magnet(dt); st.y = mix(st.y, floorAt(g3()), 1 - Math.exp(-dt * 14)); fr.p[1] = 0.55 + st.y; st.look = Math.sin(st.t * 0.6) * (st.sp < 0.3 ? 1 : 0);
   { const v = VIEWS.find((e) => near(g3(), e.at, e.r)), k = 1 - Math.exp(-dt * 1.7), w = st.view; if (v) { if (w.k < 0.02) Object.assign(w, { p: v.p, d: v.d, y: v.y, z: v.z ?? 0 }); for (const e of ['p', 'd', 'y', 'z']) w[e] = mix(w[e], v[e] ?? 0, k); } w.k = mix(w.k, v ? 1 : 0, k); }
   const g = g3(); if (st.bell >= 0) { st.bell += dt * 1.55; st.rungAt += dt; if (st.bell > 23) { st.bell = -1; st.rungAt = -1; } } V.bell = st.bell;
   const inYard = near(g, [56, 178, 56], 15), looks = inYard && facing() === 0 && !st.turnLeft; const was = st.awake; st.awake = clamp(st.awake + dt * (looks ? 0.5 : -0.35), 0, 1); if (was < 0.4 && st.awake >= 0.4 && looks) snd.eye(); const wink = st.awake > 0.98 && st.t % 9 < 0.5 ? Math.abs(Math.sin(st.t % 9 * Math.PI * 2)) : 0; st.eye = smooth(0.35, 0.95, st.awake) * 0.92 * (1 - wink * 0.95);

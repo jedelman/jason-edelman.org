@@ -5,7 +5,7 @@ export const TITLE = 'Urbanism in 4 Dimensions';
 export const SUBTITLE = "Housing Abundance for R'lyeh";
 export const INTRO = "The ground here goes three ways instead of two, so eleven times the houses fit in the same five-block walk. You'll see one slice at a time.";
 export const START = 'Set off';
-export const HOW = { keys: 'WASD to walk, drag to look, {turn} to turn into the fourth direction, {plan} for the plan', touch: 'Left thumb walks. Drag to look. A second finger turns you into the fourth direction.' };
+export const HOW = { keys: 'WASD to walk. Drag to look. Hold Shift and drag to turn into the fourth direction.', touch: 'Left thumb walks. Drag to look. A second finger turns you into the fourth direction.' };
 
 export const STOPS = [
   { id: 'corner', ask: "New? Keep your street in front of you and turn. {turn}.", name: 'Six-Way Corner', tell: "Your street stayed put and its other two sides swung in. Every street here has four." },
@@ -17,6 +17,14 @@ export const STOPS = [
   { id: 'nursery', ask: "Twelve eggs round the middle one. Count them, then turn and count again.", name: 'The Nursery', tell: "Twenty-four, all touching the one in the middle. You met twelve each way, four of them twice, and the last four only show partway through a turn. Where you come from, twelve is the most that will fit." },
   { id: 'sleeper', ask: "Shh. Look, both eyes shut. Now {turn}, quietly.", alt: "Shh. He's got an eye on you. {turn}, and he'll look fast asleep.", name: 'The Sleeper', tell: "Half asleep. Ducks do it too: half the brain at a time, one eye open. The sailors wrote down dead. The gardeners say reef. We say keep your voice down." },
 ];
+// The controls, each offered once, when it's useful, and dropped as soon as your hands have done it.
+// keys or touch = the offer. after = said once you've done it, even if you found it by accident before anyone offered.
+export const HANDS = {
+  walk: { keys: 'WASD to walk. Drag to look around.', touch: 'Left thumb walks. Drag anywhere else to look around.' },
+  hand: { keys: 'Now by hand. Hold Shift and drag sideways.', touch: 'Now by hand. Hold one finger on the town and slide a second one sideways.', after: "That's you, turning through the fourth direction. Every angle on the way is a real slice of town. Let go near straight and it settles." },
+  pin: { keys: "On the ball, the disc is your slice and the gold pin is your next stop. When the pin's off the disc, {turn} to swing it in.", touch: "On the ball, the disc is your slice and the gold pin is your next stop. When the pin's off the disc, {turn} to swing it in." },
+  lean: { keys: 'One more. Hold Shift and drag up.', touch: 'One more. Hold one finger on the town and slide a second one up.', after: "You've tipped your slice over, toward the plan of the town. Stop short and it falls back. Go all the way and it stays." },
+};
 export const GATE = "The nursery's in the middle of the block. Everyone's garden is. You can't see it from any street, so turn here and go in.";
 export const PASSING = [
   { at: [-1.5, 70.5, 14], c: 3, hat: 2, say: 'Every house has six sides out here. We never run out of windows.' },
@@ -26,7 +34,9 @@ export const PASSING = [
 ];
 export const MAIL = "Mail! Eight legs, four down at all times, or I'd tip over.";
 export const DONE = "That's the walk. The town goes on a good deal further, and so can you.";
-export const UI = { leaflet: 'Leaflet', close: 'Close', unseen: 'Not found yet', turn: 'Turn', plan: 'Plan', back: 'Street', ring: 'Ring', sound: 'Sound', mute: 'Mute', planNote: "The plan of this town is a solid. Each block is a house's footprint, each light a corner.", here: 'You', blocks: (n) => (n < 0.75 ? 'here' : n < 1.5 ? '1 block' : Math.round(n) + ' blocks'), next: 'Next', ways: ['east', 'west', 'north', 'south', 'ana', 'kata'], count: (n) => n + ' here', again: 'Start the leaflet over', nogl: "This walk needs WebGL 2, which this browser doesn't have switched on." };
+export const UI = { leaflet: 'Leaflet', close: 'Close', unseen: 'Not found yet', turn: 'Turn', plan: 'Plan', back: 'Street', ring: 'Ring', sound: 'Sound', mute: 'Mute', planNote: "The plan of this town is a solid. Each block is a house's footprint, each light a corner.", here: 'You', blocks: (n) => (n < 0.75 ? 'here' : n < 1.5 ? '1 block' : Math.round(n) + ' blocks'), next: 'Next', ways: ['east', 'west', 'north', 'south', 'ana', 'kata'], count: (n) => n + ' here', again: 'Start the leaflet over', handsTitle: 'Getting about', hands: {
+  keys: [['Walk', 'WASD or arrows. Shift to run'], ['Look', 'Drag'], ['Turn by hand', 'Shift and drag sideways'], ['Tip by hand', 'Shift and drag up'], ['Quarter turn', 'E, or Q the other way'], ['Town plan', 'M'], ['Step back', 'Scroll'], ['Leaflet', 'L'], ['Sound', 'N']],
+  touch: [['Walk', 'Left thumb. Push further to run'], ['Look', 'Drag'], ['Turn by hand', 'A second finger, sideways'], ['Tip by hand', 'A second finger, up'], ['Quarter turn', 'The Turn button'], ['Town plan', 'The Plan button']] }, nogl: "This walk needs WebGL 2, which this browser doesn't have switched on." };
 export const NOTES = [
   "Everything you see is an exact slice of a flat, ordinary, four-dimensional town. Nothing bends. H. P. Lovecraft's sailors called the geometry of R'lyeh “abnormal, non-Euclidean”; it's Euclidean, with one more direction than they had.",
   "Ana and kata are Charles Howard Hinton's names for the two ways out of our space.",
