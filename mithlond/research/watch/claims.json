@@ -658,6 +658,24 @@
           "verified": "2026-12-18T10:28:41.760Z"
         }
       ]
+    },
+    {
+      "id": "jlarc-projects-14-37-monthly-dominion-bill-increase-2040",
+      "statement": "Economist Matt Hasan says the Joint Legislative Audit and Review Commission projected that data center growth could add $14 to $37 a month in generation and transmission costs for a typical Dominion residential customer by 2040, and warned of stranded infrastructure if demand fails to materialize.",
+      "topic": "ratepayer cost",
+      "first_seen": "2026-12-22",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/22/economist-virginia-doesnt-need-a-data-center-moratorium-it-needs-economic-discipline-in-ai-infrastructure/",
+          "publisher": "Cardinal News",
+          "origin": "Virginia's Joint Legislative Audit and Review Commission (JLARC), as characterized by economist Matt Hasan in an opinion piece",
+          "date": "2026-12-22",
+          "seen": "2026-12-22",
+          "stance": "asserts",
+          "quote": "The Joint Legislative Audit and Review Commission projected that data center growth could add $14 to $37 a month in generation and transmission costs for a typical Dominion residential customer by 2040, and warned of stranded infrastructure if demand fails to materialize.",
+          "verified": "2026-12-22T10:27:35.522Z"
+        }
+      ]
     }
   ]
 }

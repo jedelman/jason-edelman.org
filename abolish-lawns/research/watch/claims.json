@@ -449,6 +449,42 @@
           "verified": "2026-12-20T10:27:38.296Z"
         }
       ]
+    },
+    {
+      "id": "bern-government-rejects-night-ban-on-robot-mowers",
+      "statement": "imTicker reports that the Bern cantonal government (Regierungsrat) rejects a general night-time ban on robot lawn mowers for now.",
+      "topic": "robot mowers",
+      "first_seen": "2026-12-22",
+      "sources": [
+        {
+          "url": "https://imticker.ch/kanton-bern-verzichtet-auf-nachtverbot-fuer-maehroboter/",
+          "publisher": "imTicker",
+          "origin": "Bernese cantonal government (Regierungsrat), as reported by imTicker",
+          "date": "2026-12-20",
+          "seen": "2026-12-22",
+          "stance": "asserts",
+          "quote": "Im Kanton Bern soll es vorerst kein generelles Verbot für den nächtlichen Einsatz von Mährobotern geben. Der Regierungsrat lehnt eine entsprechende Einschränkung ab.",
+          "verified": "2026-12-22T10:27:35.522Z"
+        }
+      ]
+    },
+    {
+      "id": "wtkr-judge-dismisses-suit-over-vb-national-golf-course-sale",
+      "statement": "WTKR reports that Senior U.S. District Judge Rebecca Beach Smith, in a 39-page opinion filed Dec. 21, granted motions to dismiss from the city of Virginia Beach, the Virginia Beach Development Authority and Dragas in a lawsuit over the sale of Virginia Beach National Golf Course.",
+      "topic": "golf courses",
+      "first_seen": "2026-12-22",
+      "sources": [
+        {
+          "url": "https://www.wtkr.com/news/in-the-community/virginia-beach/federal-judge-dismisses-lawsuit-over-virginia-beach-national-golf-course-sale",
+          "publisher": "WTKR",
+          "origin": "WTKR (its reporting on the federal court opinion by Senior U.S. District Judge Rebecca Beach Smith)",
+          "date": "2026-12-21",
+          "seen": "2026-12-22",
+          "stance": "asserts",
+          "quote": "In a 39-page opinion filed Monday, Dec. 21, Senior U.S. District Judge Rebecca Beach Smith granted motions to dismiss from the city of Virginia Beach, the Virginia Beach Development Authority and Dragas.",
+          "verified": "2026-12-22T10:27:35.522Z"
+        }
+      ]
     }
   ]
 }
