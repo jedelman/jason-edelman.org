@@ -238,7 +238,8 @@ function fillLot(p) {
     img.removeAttribute('src');
   }
   card.href = p.pid ? `https://air.norfolk.gov/#/property/${p.pid}` : 'https://air.norfolk.gov/';
-  card.textContent = p.photo ? 'property card ↗' : 'see the property card ↗';
+  $('lot-credit').hidden = !p.photo;
+  card.textContent = p.photo ? 'property card ↗' : 'See the City\'s property card ↗';
   const sv = $('lot-sv');
   if (p.sv) { sv.href = streetViewUrl(p.sv); sv.parentElement.hidden = false; } else sv.parentElement.hidden = true;
   const page = HEROES[p.gpin] && HEROES[p.gpin].page;
@@ -618,6 +619,7 @@ function buildTrees() {
   const barkColor = (t) => { const c = new THREE.Color(t.F.bark); return DARK ? c.multiplyScalar(0.6) : c; };
   for (const t of trees) {
     const { x, y, H, R, T, F } = t;
+    t.parts = [trunks.length, lobes.length, cones.length];
     const P = (du, h, dv) => to3(x + du, y + dv, h);
     const yaw = t.rnd() * Math.PI * 2, cy = Math.cos(yaw), sy = Math.sin(yaw);
     const off = (a, b) => [a * cy - b * sy, a * sy + b * cy];   // a crown offset, turned by the tree's yaw
@@ -659,6 +661,7 @@ function buildTrees() {
       if (R > 1.6) lobe(a, b, c + Rv * 0.3, R * 0.62, Rv * 0.62, leaf);
       if (R > 2.8) lobe(a2, b2, c + Rv * 0.12, R * 0.58, Rv * 0.58, leaf);
     }
+    t.parts = t.parts.map((from, i) => [from, [trunks, lobes, cones][i].length]);
   }
 
   // Three instanced meshes for the whole district: trunks, leafy crowns, conifers.
@@ -683,9 +686,16 @@ function buildTrees() {
     three.treeMeshes.push(m);
     return m;
   };
-  instanced(trunkGeo, trunks, 0.95);
-  instanced(new THREE.IcosahedronGeometry(1, 1), lobes, 0.9);
-  instanced(coneGeo, cones, 0.9);
+  three.treeParts = [instanced(trunkGeo, trunks, 0.95), instanced(new THREE.IcosahedronGeometry(1, 1), lobes, 0.9), instanced(coneGeo, cones, 0.9)];
+}
+// Take standing trees out of the picture where a new building would go. Returns what puts them back.
+function hideTrees(list) {
+  const none = new THREE.Matrix4().makeScale(0, 0, 0), kept = [];
+  for (const t of list) t.parts.forEach(([from, to], k) => {
+    const m = three.treeParts[k];
+    for (let i = from; m && i < to; i++) { const was = new THREE.Matrix4(); m.getMatrixAt(i, was); kept.push([m, i, was]); m.setMatrixAt(i, none); m.instanceMatrix.needsUpdate = true; }
+  });
+  return () => { for (const [m, i, was] of kept) { m.setMatrixAt(i, was); m.instanceMatrix.needsUpdate = true; } };
 }
 
 // The trees on a lot or at its curb: inside its lines, or within 6 m of one and abreast of it (not
@@ -763,16 +773,35 @@ function buildLabels() {
   }
 }
 
+// A gold line just inside a lot's boundary, w metres wide.
+function edgeMesh(poly, w, y) {
+  const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: PALETTE.picked });
+  let area = 0;
+  poly.forEach((a, i) => { const b = poly[(i + 1) % poly.length]; area += a[0] * b[1] - b[0] * a[1]; });
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (L < 0.05) return;
+    const s = area > 0 ? 1 : -1, n = [(-(b[1] - a[1]) / L) * s * w, ((b[0] - a[0]) / L) * s * w], d = [((b[0] - a[0]) / L) * w * 0.5, ((b[1] - a[1]) / L) * w * 0.5];
+    g.add(flatMesh([[a[0] - d[0], a[1] - d[1]], [b[0] + d[0], b[1] + d[1]], [b[0] + d[0] + n[0], b[1] + d[1] + n[1]], [a[0] - d[0] + n[0], a[1] - d[1] + n[1]]], PALETTE.picked, y));
+  });
+  g.traverse((o) => { if (o.isMesh) o.material = mat; });
+  return g;
+}
+
 function highlight(p) {
   wake(true);
-  // The hero's lot reads as lawn up close; elsewhere the picked lot turns gold.
-  p.plate.material.color.setHex(p.hero ? (DARK ? 0x3e4f36 : 0xa9b98f) : PALETTE.picked);
+  // Up close the picked lot is ground, a yard or a paved lot, inside a gold edge.
+  const paved = /commercial|parking|office|retail/i.test(`${p.use} ${p.cls}`) || (!p.buildings.length && !p.hero && !/^615 /.test(p.cls || ''));
+  p.plate.material.color.setHex(paved ? (DARK ? 0x4a443a : 0xd3cab6) : (DARK ? 0x3e4f36 : 0xa9b98f));
+  if (!p.edge) { p.edge = edgeMesh(p.poly, 0.32, 0.1); three.scene.add(p.edge); }
+  p.edge.visible = true;
   for (const m of p.meshes) m.material = MAT.picked;
   lightUp(p, true);
 }
 
 function unhighlight(p) {
   wake(true);
+  if (p.edge) p.edge.visible = false;
   p.plate.material.color.setHex(p.corner ? PALETTE.corner : PALETTE.lot);
   for (const m of p.meshes) m.material = MAT.building;
   lightUp(p, false);
@@ -1150,7 +1179,7 @@ function aFrame(text) {
   for (const s of [-1, 1]) {
     const board = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 0.03), [std(0x2b2b2b), std(0x2b2b2b), std(0x2b2b2b), std(0x2b2b2b), std(0xffffff, { map: tex }), std(0xffffff, { map: tex })]);
     board.position.set(0, 0.42, 0.13 * s);
-    board.rotation.x = 0.2 * s;
+    board.rotation.x = -0.2 * s;
     g.add(board);
   }
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
@@ -1179,6 +1208,11 @@ function bench() {
   const back = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 0.05), std(0x7a5a3a));
   back.position.set(0, 0.72, -0.2);
   g.add(seat, back);
+  for (const x of [-0.68, 0.68]) for (const z of [-0.17, 0.17]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.44, 0.06), std(0x2f2a26));
+    leg.position.set(x, 0.22, z);
+    g.add(leg);
+  }
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
@@ -2047,7 +2081,7 @@ function dressFront(ctx, p, f, kit, look, variant) {
     bladeSign(ctx, g, xd + (xd > 0 ? -1 : 1) * (door.w / 2 + 0.85), door.z + Math.max(2.5, Math.min(door.h + 0.5, r.fh * cm - 0.2)), dl[1] + 0.08, kit, look);
   }
   const front = Math.max(stairs, deck ? deck.z1 : 0) - zo + 0.5;
-  return { site: { o, d: f.dir, n: f.n, W, front }, porch: !!wide, deckH: r.b * cm, depth: wide ? deck.z1 - deck.z0 : 0, xd, keeps: true };
+  return { site: { o, d: f.dir, n: f.n, W, front }, porch: !!wide, deckH: r.b * cm, depth: wide ? deck.z1 - deck.z0 : 0, xd, stairX: r.S ? local(foot)[0] - mx : xd, keeps: true };
 }
 function inRing(q, ring) {
   let is = false;
@@ -2112,6 +2146,17 @@ function buildStorefront(kit, p) {
     obj.position.set(x, y, z); obj.rotation.y = rotY; obj.scale.setScalar(0.001); pg.add(obj); props.push(obj);
     return true;
   };
+  // Along the sidewalk each thing takes its own length of the front, and nothing stands across the steps.
+  const taken = res.stairX === undefined ? [] : [[res.stairX - 1, res.stairX + 1]];
+  const setOut = (obj, wide, wish, z, rotY = 0) => {
+    const half = wide / 2;
+    for (let d = 0; d < W / 2 + 1.5; d += 0.15) for (const x of d ? [wish - d, wish + d] : [wish]) {
+      if (Math.abs(x) > W / 2 + 0.9 || taken.some(([a, b]) => x + half > a && x - half < b) || !placeOn(obj, x, 0, z, rotY)) continue;
+      taken.push([x - half - 0.15, x + half + 0.15]);
+      return x;
+    }
+    return null;
+  };
   const span = (onPorch ? W - 1.2 : W) - 1.6;
   const nT = onPorch ? Math.min(kit.tables, 2) : kit.tables;
   const tables = [];
@@ -2119,13 +2164,15 @@ function buildStorefront(kit, p) {
     let x = -span / 2 + (span * (i + 0.5)) / Math.max(nT, 1);
     if (onPorch && Math.abs(x - res.xd) < 1.3) x += x < res.xd ? -0.9 : 0.9;
     const z = onPorch ? Math.min(1.15 + (i % 2) * 0.5, res.depth - 0.75) : site.front + 0.9 + (i % 2) * 0.6;
+    if (!onPorch) { x = setOut(table(kit.id === 'bistro' ? 0xf4ead6 : 0xf2ece0), 1.7, x, z, Math.PI / 2); if (x !== null) tables.push([x, z]); continue; }
     if (placeOn(table(kit.id === 'bistro' ? 0xf4ead6 : 0xf2ece0), x, baseY, z, Math.PI / 2)) tables.push([x, z]);
   }
   const walkZ = site.front + (onPorch ? 0.4 : 0.7);
-  if (kit.props === 'cafe') { placeOn(aFrame('espresso'), W / 2 - 0.4, 0, walkZ + 0.6, -0.4); placeOn(planter(), -W / 2 + 0.2, 0, walkZ); }
-  if (kit.props === 'books') { placeOn(bookCart(), onPorch ? 0 : -W / 4, 0, walkZ + 0.4, 0); placeOn(bench(), W / 4 + 0.6, 0, walkZ + 0.9, Math.PI); placeOn(aFrame('used & new'), W / 2 - 0.3, 0, walkZ + 0.7, -0.4); }
-  if (kit.props === 'bistro') { placeOn(planter(), -W / 2 + 0.2, 0, walkZ); placeOn(planter(), W / 2 - 0.2, 0, walkZ); placeOn(aFrame('tonight'), W / 2 - 0.6, 0, walkZ + 0.8, -0.4); }
-  if (kit.props === 'studio') { placeOn(bike(), -W / 3, 0, walkZ + 0.7, 0.1); placeOn(bike(), -W / 3 + 0.8, 0, walkZ + 0.8, 0.1); placeOn(planter(), W / 2 - 0.2, 0, walkZ); }
+  // Boards stand out on the sidewalk, where a passer-by reads them; planters and benches keep to the wall.
+  if (kit.props === 'cafe') { setOut(aFrame('espresso'), 0.7, W / 2 - 0.4, walkZ + 0.6, -0.4); setOut(planter(), 0.6, -W / 2 + 0.2, walkZ); }
+  if (kit.props === 'books') { setOut(bookCart(), 1.5, -W / 4, walkZ + 0.4); setOut(bench(), 1.7, W / 4 + 0.6, walkZ + 0.3); setOut(aFrame('used & new'), 0.7, W / 2 - 0.3, walkZ + 0.9, -0.4); }
+  if (kit.props === 'bistro') { setOut(planter(), 0.6, -W / 2 + 0.2, walkZ); setOut(planter(), 0.6, W / 2 - 0.2, walkZ); setOut(aFrame('tonight'), 0.7, W / 2 - 0.9, walkZ + 0.8, -0.4); }
+  if (kit.props === 'studio') { const x = setOut(bike(), 1.7, -W / 3, walkZ + 0.7, 0.1); if (x !== null) placeOn(bike(), x + 0.3, 0, walkZ + 1.25, 0.1); setOut(planter(), 0.6, W / 2 - 0.2, walkZ); }
   if (kit.props === 'bistro' && !onPorch && variant !== 'corner') {
     const lights = stringLights(W, kit.glow);
     lights.position.z = site.front - 1.4;
@@ -2319,12 +2366,28 @@ function applyKit(id, { silent = false } = {}) {
 // ── Patterns: new homes on the lot's open ground (patterns.js fits them; this draws them) ──
 const PATTERN_MAT = {};
 function patternMats() {
-  if (PATTERN_MAT.house) return PATTERN_MAT;
-  const c = DARK ? { house: 0xb8694a, adu: 0xc98a66, cottage: 0xb8694a, five: 0xb8694a, yard: 0x3e4f36 }
-    : { house: 0xc97650, adu: 0xe0a27c, cottage: 0xc97650, five: 0xc97650, yard: 0xa9b98f };
-  for (const [k, v] of Object.entries(c)) PATTERN_MAT[k] = k === 'yard' ? new THREE.MeshLambertMaterial({ color: v }) : std(v);
-  PATTERN_MAT.roof = std(DARK ? 0x6e4433 : 0x8a4e36, { side: THREE.DoubleSide });
+  if (PATTERN_MAT.yard) return PATTERN_MAT;
+  const c = DARK ? { yard: 0x3e4f36, lawn: 0x47603c, path: 0x6a6354 } : { yard: 0xa9b98f, lawn: 0x9db57f, path: 0xddd2ba };
+  for (const [k, v] of Object.entries(c)) PATTERN_MAT[k] = new THREE.MeshLambertMaterial({ color: v });
   return PATTERN_MAT;
+}
+// A tree planted with the pattern: a trunk and a crown, radius r, h tall.
+function newTree([x, y, r, h]) {
+  const g = new THREE.Group(), rnd = rngFor(`${x.toFixed(1)},${y.toFixed(1)}`), dim = (hex) => { const c = new THREE.Color(hex); return DARK ? c.multiplyScalar(0.55) : c; };
+  const mat = (hex) => new THREE.MeshStandardMaterial({ color: dim(hex), roughness: 0.92, flatShading: true });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, h * 0.5, 6), mat(0x5a4636)), leaf = mat([0x6e8c55, 0x7a9455, 0x5f8050][Math.floor(rnd() * 3)]);
+  trunk.position.y = h * 0.25;
+  g.add(trunk);
+  for (const [dx, dz, y0, k] of [[0, 0, 0.66, 1], [0.42, 0.2, 0.76, 0.66], [-0.36, -0.3, 0.72, 0.62]]) {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), leaf);
+    m.scale.set(r * k * 0.9, h * 0.32 * k, r * k * 0.9);
+    m.position.set(dx * r, h * y0, dz * r);
+    m.rotation.y = rnd() * 6;
+    g.add(m);
+  }
+  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  g.position.copy(to3(x, y, 0));
+  return g;
 }
 
 function fillPattern(id, r = null) {
@@ -2337,6 +2400,7 @@ function fillPattern(id, r = null) {
     ['New homes', fmt(r.homes)],
     ['New neighbours', fmt(Math.round(r.people))],
     ['Floor area', sq(r.floor_m2)],
+    ...(r.shops_m2 ? [['Shops, ground floor', sq(r.shops_m2)]] : []),
     ['Ground covered', `${Math.round((100 * r.footprint_m2) / r.lot_m2)}% of the lot`],
     ['Homes an acre', r.homes_an_acre.toFixed(0)],
     ['Parking', 'none'],
@@ -2350,27 +2414,13 @@ function fillPattern(id, r = null) {
 }
 
 // A pitched roof on a rectangle (four corners in order), its ridge along the long side.
-function gableMesh(poly, y, rise, mat) {
-  let [a, b, c, d] = poly;
-  if (Math.hypot(b[0] - a[0], b[1] - a[1]) < Math.hypot(c[0] - b[0], c[1] - b[1])) [a, b, c, d] = [b, c, d, a];
-  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-  const r0 = mid(d, a), r1 = mid(b, c);
-  const V = (q, h) => to3(q[0], q[1], h);
-  const tris = [[a, y], [b, y], [r1, y + rise], [a, y], [r1, y + rise], [r0, y + rise],
-    [c, y], [d, y], [r0, y + rise], [c, y], [r0, y + rise], [r1, y + rise],
-    [b, y], [c, y], [r1, y + rise], [d, y], [a, y], [r0, y + rise]];
-  const g = new THREE.BufferGeometry().setFromPoints(tris.map(([q, h]) => V(q, h)));
-  g.computeVertexNormals();
-  const m = new THREE.Mesh(g, mat);
-  m.castShadow = m.receiveShadow = true;
-  return m;
-}
 
 function clearPattern() {
   wake(true);
   if (activePattern && three) {
     three.scene.remove(activePattern.root);
     activePattern.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    activePattern.restore();
   }
   activePattern = null;
 }
@@ -2380,33 +2430,45 @@ function applyPattern(id, { silent = false, fly: doFly = true } = {}) {
   clearPattern();
   const pat = PATTERNS.find((x) => x.id === id) || null;
   if (!pat || !picked) { if (!silent) { fillPattern(null); writeHash(); } return; }
-  const r = fitPattern(pat.id, picked.poly, picked.buildings.map((b) => b.poly), { park: /^615 /.test(picked.cls || '') });
+  const near = (q, d) => Math.hypot(q[0] - picked.poly[0][0], q[1] - picked.poly[0][1]) < d;
+  const standing = (three?.trees || []).filter((t) => t.H >= 6 && pointInPoly([t.x, t.y], picked.poly));
+  const r = fitPattern(pat.id, picked.poly, picked.buildings.map((b) => b.poly), {
+    park: /^615 /.test(picked.cls || ''),
+    streets: data.streets.map((s) => s.line).filter((l) => l.some((q) => near(q, 400))),
+    trees: standing.map((t) => [t.x, t.y]),
+    shops: picked.use === 'Commercial',
+  });
   if (!silent) fillPattern(pat.id, r);
   const root = new THREE.Group(), tweens = [];
+  let restore = () => {};
   if (three) {
-    const M = patternMats();
-    const yard = flatMesh(picked.poly, M.yard.color.getHex(), 0.075);
-    root.add(yard);
-    r.pieces.forEach((pc, i) => {
-      const m = extrudeMesh(pc.poly, pc.y0, pc.y1, M[pc.kind] || M.house);
-      const g = new THREE.Group();
-      g.add(m);
-      if (pc.kind !== 'five') g.add(gableMesh(pc.poly, pc.y1, pc.kind === 'adu' ? 1.6 : 2.4, M.roof));
+    const M = patternMats(), lay = (poly, mat, y) => { const m = flatMesh(poly, 0, y); m.material = mat; root.add(m); };
+    if (r.recs.length) lay(picked.poly, r.ground.paved ? M.path : M.yard, 0.075);
+    for (const q of r.ground.court) lay(q, M.lawn, 0.085);
+    for (const q of r.ground.paths) lay(q, M.path, 0.095);
+    // whatever grows where a building or a path would go steps aside while the pattern is up
+    const on = (q, d) => r.foot.some((f) => pointInPoly(q, f) || nearestOnLines(q, [[...f, f[0]]]).d < d);
+    const back = [clearShrubs((q, w) => on(q, w * 0.7 + 1.7) || r.ground.paths.some((f) => pointInPoly(q, f))), hideTrees((three.trees || []).filter((t) => pointInPoly([t.x, t.y], picked.poly) && on([t.x, t.y], 1)))];
+    restore = () => back.forEach((f) => f());
+    const grow = (g, i, n) => {
       root.add(g);
-      const t0 = Math.min(0.6, (i / Math.max(1, r.pieces.length)) * 0.6);
+      const t0 = Math.min(0.6, (i / Math.max(1, n)) * 0.6);
       tweens.push({ t0, t1: t0 + 0.4, fn: (k) => { g.scale.y = Math.max(0.001, ease(k)); } });
       if (!REDUCE) g.scale.y = 0.001;
-    });
+    };
+    r.recs.forEach((rec, i) => grow(drawOne(rec, { dark: DARK }), i, r.recs.length));
+    r.ground.trees.forEach((t, i) => grow(newTree(t), i, r.ground.trees.length));
     three.scene.add(root);
     if (doFly) {
+      // from across the street, high enough to see the court
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const [x, y] of picked.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      const L = Math.max(28, Math.hypot(x1 - x0, y1 - y0));
-      const target = to3((x0 + x1) / 2, (y0 + y1) / 2, 2);
-      fly({ pos: target.clone().add(new THREE.Vector3(L * 0.75, L * 0.8, L * 0.95)), target });
+      const L = Math.max(28, Math.hypot(x1 - x0, y1 - y0)), n = r.front || [0.7, -0.7], tall = pat.id === 'five' && r.recs.length;
+      const target = to3((x0 + x1) / 2, (y0 + y1) / 2, tall ? 5 : 2);
+      fly({ pos: target.clone().add(new THREE.Vector3((n[0] - n[1] * 0.6) * L * 0.85, L * (tall ? 0.85 : 0.7), -(n[1] + n[0] * 0.6) * L * 0.85)), target });
     }
   }
-  activePattern = { id: pat.id, root, tweens, start: performance.now(), dur: 1600 };
+  activePattern = { id: pat.id, root, restore, tweens, start: performance.now(), dur: 1600 };
   writeHash();
 }
 

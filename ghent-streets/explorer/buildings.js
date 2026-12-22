@@ -168,16 +168,16 @@ export function addBuilding(B, r, dark, opts = {}) {
   for (const p of r.P || []) {
     const zb = r.b * M, U = []; for (let i = 0; i < p.u.length; i += 2) U.push([p.u[i], p.u[i + 1]]);
     const sh = U.map((q) => new THREE.Vector2(q[0], q[1])), tri = THREE.ShapeUtils.triangulateShape(sh, []), deck = (z, c) => B.plain.tris(U.map((q) => V(q[0], q[1], z)), tri, [0, 1, 0], c);
-    const brickish = p.s === 'brick', cc = brickish ? w1 : p.s === 'iron' ? col('#2c2c2c') : trim, levels = Array.from({ length: p.l }, (_, i) => zb + i * r.fh * M);
+    const brickish = p.s === 'brick', cc = brickish ? w1 : p.s === 'iron' ? col('#2c2c2c') : trim, levels = p.v ? p.v.map((z) => z * M) : Array.from({ length: p.l }, (_, i) => zb + i * r.fh * M);   // v: decks at their own heights (a new building's galleries)
     for (const [i, z] of levels.entries()) {
       deck(z, col('#8f8a80'));
       for (const [x0, y0, x1, y1] of p.e) {
         const a = V(x0, y0, 0), b = V(x1, y1, 0), l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = [-(b[2] - a[2]) / l, 0, (b[0] - a[0]) / l];
-        if (i === 0) { m1.poly([[a[0], 0, a[2]], [b[0], 0, b[2]], [b[0], z - 0.1, b[2]], [a[0], z - 0.1, a[2]]], n, r.g[0] < 2 ? w1 : col('#8a5544'), [[0, 0], [l, 0], [l, z], [0, z]]); B.plain.poly([[a[0], z - 0.12, a[2]], [b[0], z - 0.12, b[2]], [b[0], z, b[2]], [a[0], z, a[2]]].map((q) => [q[0] + n[0] * 0.04, q[1], q[2] + n[2] * 0.04]), n, trim); } else { deck(z - 0.24, trim); B.plain.poly([[a[0], z - 0.24, a[2]], [b[0], z - 0.24, b[2]], [b[0], z, b[2]], [a[0], z, a[2]]], n, trim); }
+        if (i === 0 && !p.v) { m1.poly([[a[0], 0, a[2]], [b[0], 0, b[2]], [b[0], z - 0.1, b[2]], [a[0], z - 0.1, a[2]]], n, r.g[0] < 2 ? w1 : col('#8a5544'), [[0, 0], [l, 0], [l, z], [0, z]]); B.plain.poly([[a[0], z - 0.12, a[2]], [b[0], z - 0.12, b[2]], [b[0], z, b[2]], [a[0], z, a[2]]].map((q) => [q[0] + n[0] * 0.04, q[1], q[2] + n[2] * 0.04]), n, trim); } else { deck(z - 0.24, trim); B.plain.poly([[a[0], z - 0.24, a[2]], [b[0], z - 0.24, b[2]], [b[0], z, b[2]], [a[0], z, a[2]]], n, trim); }
       }
       if (p.r !== 'none' && !opts.plain) for (const [x0, y0, x1, y1] of p.x) {
         const a = V(x0, y0, 0), b = V(x1, y1, 0), l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = [-(b[2] - a[2]) / l, 0, (b[0] - a[0]) / l];
-        if (i === 0 && r.S && l < 6) {                                                                 // the steps come up here
+        if (i === 0 && !p.v && r.S && l < 6) {                                                                 // the steps come up here
           const s = V(r.S[0], r.S[1], 0), u = ((s[0] - a[0]) * (b[0] - a[0]) + (s[2] - a[2]) * (b[2] - a[2])) / l, d = Math.abs((s[0] - a[0]) * n[0] + (s[2] - a[2]) * n[2]);
           if (d < 0.9 && u > -0.2 && u < l + 0.2) { const g = r.S[3] * M / 2, seg = (u0, u1) => { if (u1 - u0 > 0.25) rail([a[0] + (b[0] - a[0]) * u0 / l, 0, a[2] + (b[2] - a[2]) * u0 / l], [a[0] + (b[0] - a[0]) * u1 / l, 0, a[2] + (b[2] - a[2]) * u1 / l], u1 - u0, n, z, p.r); }; seg(0, u - g); seg(u + g, l); continue; }
         }
@@ -189,7 +189,7 @@ export function addBuilding(B, r, dark, opts = {}) {
       column(V(x, y, 0), up, z1, p.s === 'brick' && p.h ? 'round' : p.s, p.h ? trim : cc, p.g ? Math.max(1, (z1 - up) / 18 / 0.14) : 1);
     }
     // the beam the columns carry
-    for (const [x0, y0, x1, y1] of p.x) { const a = V(x0, y0, 0), b = V(x1, y1, 0), z = Math.min(...p.c.map((c) => c[2])) * M - 0.05, l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = [-(b[2] - a[2]) / l, 0, (b[0] - a[0]) / l]; for (const s of [-1, 1]) B.plain.poly([[a[0], z - 0.32, a[2]], [b[0], z - 0.32, b[2]], [b[0], z, b[2]], [a[0], z, a[2]]].map((q) => [q[0] + n[0] * 0.11 * s, q[1], q[2] + n[2] * 0.11 * s]), n.map((v) => v * s), trim); }
+    if (p.c.length) for (const [x0, y0, x1, y1] of p.x) { const a = V(x0, y0, 0), b = V(x1, y1, 0), z = Math.min(...p.c.map((c) => c[2])) * M - 0.05, l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = [-(b[2] - a[2]) / l, 0, (b[0] - a[0]) / l]; for (const s of [-1, 1]) B.plain.poly([[a[0], z - 0.32, a[2]], [b[0], z - 0.32, b[2]], [b[0], z, b[2]], [a[0], z, a[2]]].map((q) => [q[0] + n[0] * 0.11 * s, q[1], q[2] + n[2] * 0.11 * s]), n.map((v) => v * s), trim); }
   }
   function rail(a, b, l, n, z, kind) {
     const h = 0.86; if (kind === 'brick') { for (const s of [-1, 1]) m1.poly([[a[0], z, a[2]], [b[0], z, b[2]], [b[0], z + h, b[2]], [a[0], z + h, a[2]]].map((q) => [q[0] + n[0] * 0.1 * s, q[1], q[2] + n[2] * 0.1 * s]), n.map((v) => v * s), w1, [[0, z], [l, z], [l, z + h], [0, z + h]]); return; }
@@ -212,8 +212,8 @@ export function addBuilding(B, r, dark, opts = {}) {
     for (let i = 1; i < ns; i++) block((i - 1) * 0.29, i * 0.29, zb * (1 - i / ns));
   }
   // cornices and brackets along the front
-  for (const [x0, y0, x1, y1, z, up, k] of r.K || []) {
-    const a = V(x0, y0, 0), b = V(x1, y1, 0), l = Math.hypot(b[0] - a[0], b[2] - a[2]); if (l < 0.3) continue; const n = [Math.cos(r.n * D2R), 0, -Math.sin(r.n * D2R)], z1 = z * M, u = up * M, dx = (b[0] - a[0]) / l, dz = (b[2] - a[2]) / l;
+  for (const [x0, y0, x1, y1, z, up, k, dir = r.n] of r.K || []) {
+    const a = V(x0, y0, 0), b = V(x1, y1, 0), l = Math.hypot(b[0] - a[0], b[2] - a[2]); if (l < 0.3) continue; const n = [Math.cos(dir * D2R), 0, -Math.sin(dir * D2R)], z1 = z * M, u = up * M, dx = (b[0] - a[0]) / l, dz = (b[2] - a[2]) / l;
     const band = (c, y0_, y1_, d, buf = B.plain) => { const q = (s, y, e) => [s[0] + n[0] * e, y, s[2] + n[2] * e]; buf.poly([q(a, y0_, d), q(b, y0_, d), q(b, y1_, d), q(a, y1_, d)], n, c, [[0, y0_], [l, y0_], [l, y1_], [0, y1_]]); B.plain.poly([q(a, y1_, -0.2), q(b, y1_, -0.2), q(b, y1_, d), q(a, y1_, d)], [0, 1, 0], c); B.plain.poly([q(a, y0_, 0), q(b, y0_, 0), q(b, y0_, d), q(a, y0_, d)], [0, -1, 0], c); };
     if (k !== 5) band(r.fl > 1 && r.sp ? w2 : w1, z1 - 0.02, z1 + u, 0.015, r.fl > 1 && r.sp ? m2 : m1);
     if (k === 1 || k === 2) band(trim, z1 + u, z1 + u + 0.1, 0.09); else if (k === 3 || k === 4) { band(trim, z1 - 0.42, z1 - 0.1, 0.1); band(trim, z1 - 0.1, z1 + u + 0.06, 0.38); } else if (k === 0) band(trim, z1 + u - 0.12, z1 + u + 0.02, 0.12);

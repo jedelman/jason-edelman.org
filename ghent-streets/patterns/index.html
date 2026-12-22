@@ -21,7 +21,7 @@
   <style>
     .pattern {
       display: grid;
-      grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
       gap: 1.25rem 2rem;
       align-items: start;
       margin: 1.5rem 0 2.75rem;
@@ -41,8 +41,10 @@
     .pattern .try a, .wide-fig figcaption a { color: var(--gold); }
     @media (max-width: 640px) {
       .pattern { grid-template-columns: 1fr; }
-      .pattern figure { max-width: 17rem; }
+      .pattern figure { max-width: 24rem; }
+      .pattern figure.inside { max-width: none; }
     }
+    .pattern figure.inside { grid-column: 1 / -1; }
     .wide-fig { margin: 1.75rem 0 2rem; }
     .wide-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--rule-strong); background: #fff; }
     .model-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.88rem; }
@@ -105,28 +107,32 @@
 
     <h2>Patterns, not a plan</h2>
 
-    <p>No two lots in Ghent are alike, and a plan that fixes every building in advance breaks on the first lot that doesn't fit. So we offer patterns: three ways to build homes without parking, each with a rule for how it meets a lot. Fit the pattern to the site, mix them on a big lot, start with one and add another later. The <a href="../explorer/">parcel explorer</a> fits all three to any lot you pick, keeping the buildings already there.</p>
+    <p>No two lots in Ghent are alike, and a plan that fixes every building in advance breaks on the first lot that doesn't fit. So we offer patterns: three ways to build homes without parking, each with a rule for how it meets a lot. Fit the pattern to the site, mix them on a big lot, start with one and add another later. The <a href="../explorer/">parcel explorer</a> fits all three to any lot you pick, square to its street, keeping the buildings already there.</p>
 
     <p>Each pattern below comes with a sample plan: one lot, one building, its numbers. None has a parking space.</p>
 
     <section class="pattern" aria-labelledby="p-house">
       <figure>
-        <a href="plan-house.svg"><img src="plan-house.svg" width="452" height="660" loading="lazy" alt="Sample plan: a 37 by 119 foot lot with a two-floor house at the street, a garden behind it, and an accessory home at the back of the garden. A side path runs from the street to the back. No parking."></a>
+        <a href="plan-house.svg"><img src="plan-house.svg" width="452" height="760" loading="lazy" alt="Sample plan: a 37 by 119 foot lot with its ground floors drawn in. A two-floor house stands behind a porch at the street, its kitchen opening to a garden; an accessory home stands at the back of the garden. A side path runs from the street to the back. No parking."></a>
         <figcaption>Sample plan: Ghent's median house lot, 37 × 119 ft. Tap the plan to open it full size.</figcaption>
       </figure>
       <div>
         <h3 id="p-house">1. A house and its accessory home</h3>
-        <p>A two-floor house of 1,076 square feet and, at the back of its garden, an accessory home of 538 square feet, half the house. Where there's already a house, the accessory home goes in the yard.</p>
+        <p>A two-floor house of 1,076 square feet behind a front porch and, at the back of its garden, an accessory home of 538 square feet, half the house, with its own path to the street. Where there's already a house, the accessory home goes in the yard.</p>
         <dl class="cs-facts">
           <dt>Homes</dt><dd>2, for about 4 people</dd>
           <dt>Floor area</dt><dd>1,614 sq ft</dd>
-          <dt>Ground covered</dt><dd>25%</dd>
+          <dt>Ground covered</dt><dd>25%, or 28% with the porch</dd>
           <dt>Homes an acre</dt><dd>20</dd>
           <dt>Building cost</dt><dd>$275,671, hard cost only</dd>
         </dl>
         <p><strong>Where it fits:</strong> the yard behind a house, or a small lot on a quiet street. It keeps the street's scale and brings the fewest people. On ground held in trust, the accessory home costs $975 to $1,278 a month to carry, under Ghent's median rent of $1,455.</p>
         <p class="try">Try it: <a href="../explorer/#p=1428627035&amp;g=house">746 Graydon Avenue</a>, a parking lot: one house and its accessory home.</p>
       </div>
+      <figure class="inside">
+        <a href="inside-house.svg"><img src="inside-house.svg" width="760" height="626" loading="lazy" alt="Three floor plans: the house's ground floor with a porch, living room, kitchen and stair; its upper floor with two bedrooms and a bathroom; and the one-bedroom accessory home. Below, a section through the lot from the street: porch, house, garden with a tree, accessory home."></a>
+        <figcaption>Inside the house and the accessory home, and the lot cut open from the street to the back. Tap to open it full size.</figcaption>
+      </figure>
     </section>
 
     <section class="pattern" aria-labelledby="p-court">
@@ -136,7 +142,7 @@
       </figure>
       <div>
         <h3 id="p-court">2. A cottage court</h3>
-        <p>Twelve two-floor cottages of 1,076 square feet in two rows, facing a shared courtyard that opens to the street. Each cottage is 20 by 27 feet, six feet from the next, with a 10-foot yard behind. Norfolk has no cottage-court rule, so we drew these to Oregon's model code for cottage clusters, as a yardstick.</p>
+        <p>Twelve two-floor cottages of 1,076 square feet in two rows, facing a shared courtyard that opens to the street. Each cottage is 20 by 27 feet, six feet from the next, with its stoop on the courtyard and a 10-foot yard behind. Norfolk has no cottage-court rule, so we drew these to Oregon's model code for cottage clusters, as a yardstick.</p>
         <dl class="cs-facts">
           <dt>Homes</dt><dd>12, for about 30 people</dd>
           <dt>Floor area</dt><dd>12,960 sq ft</dd>
@@ -145,28 +151,39 @@
           <dt>Building cost</dt><dd>$2,205,370, hard cost only</dd>
         </dl>
         <p><strong>Where it fits:</strong> a lot of a third of an acre or more in the middle of a block, where five floors would loom over the houses around it. Each cottage is a house of its own, so each can have its own owner.</p>
-        <p class="try">Try it: <a href="../explorer/#p=1428704230&amp;g=court">520 Boissevain Avenue</a>, a parking lot: eight cottages.</p>
+        <p class="try">Try it: <a href="../explorer/#p=1428704230&amp;g=court">520 Boissevain Avenue</a>, a parking lot: six cottages.</p>
       </div>
+      <figure class="inside">
+        <a href="inside-court.svg"><img src="inside-court.svg" width="760" height="638" loading="lazy" alt="Floor plans of a cottage: living room, kitchen, a small bathroom and a stair on the ground floor, two bedrooms and a bathroom above. Below, a section across the court: a yard, a cottage with a stoop, the 20 foot courtyard with a tree and people, a facing cottage and a yard."></a>
+        <figcaption>Inside a cottage, and the court cut across. Tap to open it full size.</figcaption>
+      </figure>
     </section>
 
     <section class="pattern" aria-labelledby="p-five">
       <figure>
-        <a href="plan-five.svg"><img src="plan-five.svg" width="452" height="660" loading="lazy" alt="Sample plan: a one-acre lot, 209 feet square, with a five-floor building 33 feet deep wrapped around a courtyard, a gate from the street, and a ground floor for shops or homes. The street has a bus stop and no curb parking."></a>
+        <a href="plan-five.svg"><img src="plan-five.svg" width="452" height="548" loading="lazy" alt="Sample plan: a one-acre lot, 209 feet square, with a five-floor building 33 feet deep around a courtyard with trees. On the street side, seven shops and a gate; on the other sides, homes, a bike room and a common room. Stairs and lifts stand in two opposite corners. The street has a bus stop and no curb parking."></a>
         <figcaption>Sample plan: one acre, 209 × 209 ft. Tap the plan to open it full size.</figcaption>
       </figure>
       <div>
         <h3 id="p-five">3. Five floors around a courtyard</h3>
-        <p>Five floors along the edges of the lot, 33 feet deep, around a courtyard. The ground floor holds shops or homes, and the homes average 1,076 square feet.</p>
+        <p>Five floors along the edges of the lot, 33 feet deep, around a courtyard 143 feet across. Seven small shops face the street. Most homes run the whole depth, with windows on the street and on the courtyard, and their front doors open onto a gallery over the garden.</p>
+        <p>The galleries lead to two stairs. Virginia's building code <a href="https://rga.lis.virginia.gov/Published/2024/RD845/PDF" target="_blank" rel="noopener">allows a single stair only up to three storeys</a>, so a five-floor building needs two ways out.</p>
         <dl class="cs-facts">
           <dt>Homes</dt><dd>91, for about 228 people</dd>
+          <dt>Size of a home</dt><dd>621 to 1,101 sq ft, 1,037 on average</dd>
+          <dt>Shops</dt><dd>7, with 4,933 sq ft between them</dd>
           <dt>Floor area</dt><dd>116,160 sq ft</dd>
           <dt>Ground covered</dt><dd>53%</dd>
           <dt>Homes an acre</dt><dd>91</dd>
           <dt>Building cost</dt><dd>$21,840,000, hard cost only</dd>
         </dl>
         <p><strong>Where it fits:</strong> a large parking lot on a street with a bus, where the most neighbours can live within a walk of the most shops.</p>
-        <p class="try">Try it: <a href="../explorer/#p=1428704230&amp;g=five">520 Boissevain Avenue</a>: thirty homes.</p>
+        <p class="try">Try it: <a href="../explorer/#p=1428704230&amp;g=five">520 Boissevain Avenue</a>: sixteen homes over a row of shops, in two buildings with a court between them.</p>
       </div>
+      <figure class="inside">
+        <a href="inside-five.svg"><img src="inside-five.svg" width="760" height="668" loading="lazy" alt="Part of an upper floor: a corner with a stair, a lift, a lobby and a one-bedroom home, and beside it two three-bedroom homes that run from the street to the courtyard and open onto a gallery. Below, a section through the block: five floors with a shop at the street, galleries over a courtyard 143 feet across with trees and people, and homes on the far side."></a>
+        <figcaption>An upper floor at the corner by the stair, and the block cut from the street through the courtyard. Tap to open it full size.</figcaption>
+      </figure>
     </section>
 
     <h2>Ghent drawn two ways</h2>
@@ -223,7 +240,8 @@
       <li>What the lots' own zoning allows. They're commercial parking lots.</li>
       <li>The full cost. The figures above are construction only: the ICC's building valuation table for the house and the cottages, and the model's $240,000 a home for five floors. Site work, fees, design and land are extra.</li>
       <li>Paths. A house lot in the middle of a parking lot needs a way to the street, which we haven't drawn.</li>
-      <li>The clearances. Ours keep 1.5 metres from every building and 1 metre from the lot line, and they are not Norfolk's setbacks.</li>
+      <li>The clearances. They're ours, not Norfolk's setbacks. A court or a five-floor building keeps 10 feet from the buildings around it, and a backyard home 5. From a neighbour's lot line, houses keep 3 feet, cottages 5, and a five-floor wall 5, or 10 if it has windows. The one-acre plan is drawn with a street or open ground on every side.</li>
+      <li>The rooms. We laid them out to show that a stair, a kitchen and the beds fit. No architect has drawn them, and apart from the two stairs we haven't checked them against the building code.</li>
     </ul>
 
     <h2>How we got these numbers</h2>
