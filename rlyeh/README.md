@@ -8,6 +8,12 @@ with one more direction than they had, seen one 3D slice at a time. So the groun
 plan is a solid, and everything strange about the place follows from that. There is no trick geometry anywhere: walls are straight,
 and every picture is an exact cut.
 
+**And two more.** Jason, 12-22, on what the plus in "4+" was: "the fifth and six dimensions as wrapped spatial dimensions", "something you
+could actually walk through". So the space is flat and six-dimensional, and two of its directions are short and join up: the fifth is 14 m
+round and the sixth is 7. Whatever is bigger than a loop fills it (the houses, the ground, the Sleeper). Whatever is smaller sits at one
+place on it, so if you look along a loop you see it again every time round, yourself included. Half way round the fifth are the same streets,
+with other neighbours and teal lanterns.
+
 **Housing abundance** (the title is Jason's, 12-22) is a fact about the place. Within n blocks' walk, flat ground has 2n(n+1) building
 plots on its streets and this town has 2n(n+1)(2n+1). At five blocks that's 60 against 660, with the same streets and the same heights.
 They're plots, not homes: some hold a green, a café or one of the big stones.
@@ -19,11 +25,13 @@ quality, which otherwise adjusts itself.
 **Controls.** WASD or the left thumb-stick walks; drag looks. **By hand:** Shift-drag (or right-drag, or a second finger) sideways turns
 you through the fourth direction, and up tips the slice toward the plan. **Turn** (E, Q, or the button) does an exact quarter: the street
 in front of you stays and its other two sides swing in. **Plan** (M, or the button) tips the slice all the way over, until it is the town plan.
+**The fifth and sixth** (5 and 6, or their buttons, once you've met the Sleeper) swing your sides out along a loop, and the same key brings
+you back. Hold the key or button and drag to do it by hand.
 
 Each control is offered once, when it's useful, and dropped as soon as you've done it. Find one by accident and you're told what you
 found (`teach` in `js/main.js`, words in `HANDS`). The leaflet lists them all under "Getting about".
 
-## The eight stops
+## The nine stops
 
 | | What you do | What's true |
 |---|---|---|
@@ -35,6 +43,13 @@ found (`teach` in `js/main.js`, words in `HANDS`). The leaflet lists them all un
 | Johansen's Corner | turn | one straight-sided corner is 41° one way and 109° the other |
 | The Nursery | count eggs, turn, count again | 24 spheres can touch one in four dimensions; 12 in three |
 | The Sleeper | turn, quietly | he sleeps with one eye open, the way ducks do |
+| All the Way Round | turn into the fifth, see somebody ahead, try to catch them up | the fifth is 14 m round. He's 22 m wide, so he meets himself too |
+
+**The choir.** Go close to the Sleeper and there's more in his breath. His chest is a chamber 7 m each way in the four straight directions that
+also runs all the way round both loops, and its notes are at 24.5 Hz times the square root of a whole number. Four directions already reach
+every whole number (Lagrange, 1770), so the loops add no pitch, only more voices on the ones that are there. Outside him, a note that goes round
+a loop dies away within about four metres. From across the yard he has four directions, and up close he has six. The notes, their reach and
+how they come and go round a loop are worked out in `js/choir.js`; which of them he sings, and how loudly, is a choice.
 
 A stop gives its name and its fact only after you've done the thing ("Feeling first, then the name").
 
@@ -45,11 +60,11 @@ A stop gives its name and its fact only after you've done the thing ("Feeling fi
 - `js/shapes.js`, `js/town.js`: building in four dimensions, the street grid, the landmarks, collisions, the walkshed.
 - `js/beings.js`: everyone who lives there. Each is a cluster of 4D ellipsoids.
 - `js/gl.js`: drawing. Tetrahedra and ellipsoids are sliced on the graphics card.
-- `js/sound.js`: all sound is made on the spot. The reverb is a four-dimensional room's.
+- `js/sound.js`: all sound is made on the spot. The reverb is a four-dimensional room's. `js/choir.js`: what the Sleeper sings.
 - `js/main.js`: walking, turning, the camera, the stops, the leaflet, the ball compass.
 - `test/check.mjs`: checks the claims above by computing them. `test/walk.mjs`: a headless visitor walks the whole route through the
-  real controls and walls and must collect all eight stamps. `test/hands.mjs`: two newcomers, one with a mouse and one with thumbs, learn the
-  controls from the prompts through real input. Run all three after any change.
+  real controls and walls and must collect all nine stamps. `test/hands.mjs`: two newcomers, one with a mouse and one with thumbs, learn the
+  controls from the prompts through real input, and two regulars find the fifth and sixth. Run all three after any change.
 
 ## Sources
 
@@ -57,8 +72,10 @@ A stop gives its name and its fact only after you've done the thing ("Feeling fi
 - 24 is the kissing number in four dimensions: Oleg Musin, *Annals of Mathematics* 168 (2008).
 - Ducks: Rattenborg, Lima and Amlaner, "Half-awake to the risk of predation", *Nature* 397 (1999).
 - Hagfish, then worms: the order of arrival at a whale fall, after Smith and Baco (2003). The cafés are ours.
+- Extra directions wrapped up small: Theodor Kaluza (1921) and Oskar Klein (1926). Theirs were far too small to walk round.
 - Ana and kata are Charles Howard Hinton's words.
 - Type: Grenze and Grenze Gotisch, under the SIL Open Font License (`fonts/`).
 
-Not settled: the notes for *Press W for Fourth* have an open proposal that R'lyeh is itself a whale fall. The gardeners here say "reef",
-the sailors say "dead", and the game doesn't decide. That's Jason's call.
+**Is R'lyeh a whale fall?** Jason, 12-22: "in a sense, yes, R'lyeh is a whalefall - but from space, canonically." In the story the city was
+built by "vast, loathsome shapes that seeped down from the dark stars". So he came down from the stars and a town grew on him. The sailors still
+say "dead" and the gardeners still say "reef".

@@ -1,6 +1,9 @@
 // Four flat dimensions: x (east), y (up), z (north), w (ana). Nothing here is curved.
 // The ground is the three directions that aren't up: g = [x, z, w].
 // You see one slice of the town at a time: the 3D hyperplane through the pivot P, spanned by R, U and F.
+//
+// And two more, small and wrapped: the fifth is 14 m round and the sixth is 7. Go that far and you're back where you started. The space is
+// still flat; it just joins up. Whatever's bigger than a loop fills it (the houses, the ground, the Sleeper). Whatever's smaller repeats.
 
 export const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const dot4 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
@@ -19,16 +22,47 @@ export function cross4(a, b, c) {
   return [d(1, 2, 3), -d(0, 2, 3), d(0, 1, 3), -d(0, 1, 2)];
 }
 
+export const LOOP = [14, 7], QUARTER = Math.PI / 2;
+/** the short way round loop k */
+export const lap = (d, k) => d - LOOP[k] * Math.round(d / LOOP[k]);
+const dot5 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] + a[4] * b[4];
+
 export class Frame {
   constructor() {
     this.r = [1, 0, 0]; this.f = [0, 1, 0]; this.a = [0, 0, 1]; // ground directions: right, forward, ana (out of the slice)
     this.lean = 0;                                             // YW: how far "up" has tipped into the fourth direction
     this.p = [0, 0.55, 0, 0];                                  // the pivot, in 4D
+    this.u = [0, 0]; this.rw = [0, 0]; this.fw = [0, 0];       // where you are round the two loops, and how far right and forward run along them
+    this.loops = [{ t: 0, s: null }, { t: 0, s: null }]; this.order = []; // the loops in view, first one first
+  }
+  get wrapped() { return this.order.length > 0; }
+  /** the direction in view that carries loop k: a street direction at t = 0, the loop itself at a quarter turn */
+  along(k) { const { t, s } = this.loops[k], c = Math.cos(t), n = Math.sin(t), v = s.map((e) => e * c); v[3 + k] += n; return v; }
+  /** Swing the view into loop k by an angle. A street direction leaves the picture as the loop comes in: your sides, or whichever street direction is left. */
+  swing(k, d) {
+    const l = this.loops[k], r = [...this.r, ...this.rw], f = [...this.f, ...this.fw];
+    if (!this.order.includes(k)) {
+      let s = r; if (this.wrapped) { const v = this.along(this.order[0]), x = dot5(r, v), y = dot5(f, v), q = Math.abs(x) > Math.abs(y) ? -Math.sign(x) : Math.sign(y); s = r.map((e, i) => (e * y - f[i] * x) * q); }
+      l.s = [s[0], s[1], s[2], 0, 0]; l.t = 0; this.order.push(k);
+    }
+    const was = this.along(k); l.t = clamp(l.t + d, -QUARTER, QUARTER); const now = this.along(k);
+    const go = (x) => { const q = dot5(x, was); return x.map((e, i) => e + q * (now[i] - was[i])); }, R = go(r), F = go(f);
+    this.r = R.slice(0, 3); this.rw = R.slice(3); this.f = F.slice(0, 3); this.fw = F.slice(3);
+    if (Math.abs(l.t) < 1e-7) { l.t = 0; l.s = null; this.order = this.order.filter((e) => e !== k); if (!this.wrapped) { this.rw = [0, 0]; this.fw = [0, 0]; this.tidy(); } }
+    return l.t;
+  }
+  /** Right and forward for drawing with, as five numbers each, and their partners for reading a place in town back to a place in the picture.
+   *  A loop fully in view leaves a street direction with no length at all, so drawing stops a thousandth of a turn short. */
+  rows(eps = 0.002) {
+    let r = [...this.r, ...this.rw], f = [...this.f, ...this.fw]; if (!this.wrapped) return { r, f, ri: this.r, fi: this.f };
+    for (const k of this.order) { const l = this.loops[k], over = Math.abs(l.t) - (QUARTER - eps); if (over <= 0) continue; const was = this.along(k), t = l.t; l.t = t - over * Math.sign(t); const now = this.along(k); l.t = t; const go = (x) => { const q = dot5(x, was); return x.map((e, i) => e + q * (now[i] - was[i])); }; r = go(r); f = go(f); }
+    const a = dot3(r, r), b = dot3(r, f), c = dot3(f, f), d = a * c - b * b, mk = (p, q) => [0, 1, 2].map((i) => (r[i] * p + f[i] * q) / d); return { r, f, ri: mk(c, -b), fi: mk(-b, a) };
   }
   /** XZ: turn on the spot, the ordinary way. Nothing leaves the slice. */
   yaw(t) {
     const c = Math.cos(t), s = Math.sin(t), { r, f } = this;
     this.f = f.map((v, i) => c * v + s * r[i]); this.r = r.map((v, i) => c * v - s * f[i]);
+    if (this.wrapped) { const { rw, fw } = this; this.fw = fw.map((v, i) => c * v + s * rw[i]); this.rw = rw.map((v, i) => c * v - s * fw[i]); }
   }
   /** XW: your street stays ahead of you; its other two sides swing in. */
   turn(t) {
@@ -57,8 +91,11 @@ export class Frame {
   get F() { return up4(this.f); }
   get U() { const s = Math.sin(this.lean), c = Math.cos(this.lean), a = this.a; return [a[0] * s, c, a[1] * s, a[2] * s]; }
   get N() { const s = Math.sin(this.lean), c = Math.cos(this.lean), a = this.a; return [a[0] * c, -s, a[1] * c, a[2] * c]; }
-  /** 4D point to slice coordinates [right, up, forward, how far out of the slice] */
-  to(p) { const q = p.map((v, i) => v - this.p[i]); return [dot4(this.R, q), dot4(this.U, q), dot4(this.F, q), dot4(this.N, q)]; }
+  /** a place, and where it is round the loops, to slice coordinates [right, up, forward, how far out of the slice] */
+  to(p, u = [0, 0]) {
+    const q = [0, 1, 2, 3].map((i) => p[i] - this.p[i]), w = u.map((v, k) => lap(v - this.u[k], k)), s = [dot4(this.R, q) + this.rw[0] * w[0] + this.rw[1] * w[1], dot4(this.U, q), dot4(this.F, q) + this.fw[0] * w[0] + this.fw[1] * w[1], dot4(this.N, q)];
+    if (this.wrapped || w[0] || w[1]) s[3] = (Math.sign(s[3]) || 1) * Math.sqrt(Math.max(0, dot4(q, q) + w[0] * w[0] + w[1] * w[1] - s[0] * s[0] - s[1] * s[1] - s[2] * s[2])); return s;
+  }
   from(r, u, f) { const { R, U, F, p } = this; return p.map((v, i) => v + r * R[i] + u * U[i] + f * F[i]); }
 }
 

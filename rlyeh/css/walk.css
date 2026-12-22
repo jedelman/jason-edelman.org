@@ -34,7 +34,11 @@ h1{font-weight:640;font-size:clamp(50px,8.6vw,112px);line-height:.84;margin:0 0 
 #turn{background:var(--coral);min-width:96px!important;min-height:72px!important;font-size:22px}
 #turn:hover{background:#ff9a80}
 #ringit{background:var(--lamp)}
+#loops{display:flex;gap:10px;position:absolute;right:0;bottom:84px}
+#keys #loops button{min-height:48px;min-width:64px;padding:0 14px;touch-action:none;background:var(--deep);color:var(--pale);border:2px solid rgba(217,241,228,.55)}
+#keys #loops button:hover{background:#12404c}
 .touch #ringit{position:absolute;right:0;bottom:84px;min-width:96px;min-height:60px}
+.touch #ringit:not([hidden])~#loops{bottom:154px}
 #stick{position:fixed;left:calc(22px + var(--l));bottom:calc(24px + var(--b));width:124px;height:124px;border-radius:50%;border:2px solid rgba(217,241,228,.38);background:rgba(8,32,43,.28);display:none;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(217,241,228,.75)}
 .touch #stick{display:block}

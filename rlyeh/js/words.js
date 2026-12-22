@@ -1,6 +1,6 @@
 // Every word in the walk, in one place, so they're easy to rewrite. (Drafts by Claude, 12-22, for Jason's pass, except the title and subtitle, which are Jason's.)
 // Each stop: ask = said when you arrive. name, tell = given only after you've seen it for yourself.
-// {turn} and {plan} become the key or the button, whichever the visitor has.
+// {turn}, {plan}, {five} and {six} become the key or the button, whichever the visitor has.
 export const TITLE = 'Urbanism in 4 Dimensions';
 export const SUBTITLE = "Housing Abundance for R'lyeh";
 export const INTRO = "The ground here goes three ways instead of two, so eleven times the houses fit in the same five-block walk. You'll see one slice at a time.";
@@ -15,7 +15,8 @@ export const STOPS = [
   { id: 'ring', ask: 'Two towers, one landlord. Stand between them, face one, and turn.', name: 'The Ring House', tell: "One building. You're in its yard, with wall all the way round, and you can leave whenever you like. To keep anyone in, here, you'd need a sphere." },
   { id: 'angle', ask: '“An angle which was acute, but behaved as if it were obtuse.” We get a lot of sailors at this one. {turn}.', name: "Johansen's Corner", tell: "He wasn't mad. Both walls are dead straight. It's one corner, and your slice of it went from {lo}° to {hi}°." },
   { id: 'nursery', ask: "Twelve eggs round the middle one. Count them, then turn and count again.", name: 'The Nursery', tell: "Twenty-four, all touching the one in the middle. You met twelve each way, four of them twice, and the last four only show partway through a turn. Where you come from, twelve is the most that will fit." },
-  { id: 'sleeper', ask: "Shh. Look, both eyes shut. Now {turn}, quietly.", alt: "Shh. He's got an eye on you. {turn}, and he'll look fast asleep.", name: 'The Sleeper', tell: "Half asleep. Ducks do it too: half the brain at a time, one eye open. The sailors wrote down dead. The gardeners say reef. We say keep your voice down." },
+  { id: 'sleeper', ask: "Shh. Look, both eyes shut. Now {turn}, quietly.", alt: "Shh. He's got an eye on you. {turn}, and he'll look fast asleep.", name: 'The Sleeper', tell: "Half asleep. Ducks do it too: half the brain at a time, one eye open. He came down from the stars, and a town grew on him. The sailors wrote down dead. The gardeners say reef. We say keep your voice down." },
+  { id: 'round', ask: "Go right up to him and listen. Then {five} and look along him. Who's that? Go and catch them up.", name: 'All the Way Round', tell: "That was you. Fourteen metres in a straight line and you're back where you started, because the fifth direction is wrapped. He's wider than it is long, so he goes all the way round and meets himself. That's who he's singing with.", extra: 'The sixth is half as far round. {six}.' },
 ];
 // The controls, each offered once, when it's useful, and dropped as soon as your hands have done it.
 // keys or touch = the offer. after = said once you've done it, even if you found it by accident before anyone offered.
@@ -31,14 +32,18 @@ export const PASSING = [
   { at: [14.8, 96.6, 14], c: 6, hat: 0, say: "That big thing overhead? It's only the eel. It's all one eel." },
   { at: [57.4, 110, 14], c: 1, hat: 1, say: "The big green ones were here first. Nobody could live in them, so we live on them." },
   { at: [54.6, 154.5, 56], c: 5, hat: 0, say: 'First the hagfish came, then the worms, then the cafés.' },
+  // and round the back, half way along the fifth
+  { at: [53.8, 176, 56], u: [7, 0], c: 7, hat: 1, say: 'Lovely hill, isn\'t it? Hums a bit.' },
+  { at: [1.5, 1.2, 0], u: [7, 0], c: 4, hat: 2, say: "You're from round the front. I can tell by the way you look at the lanterns." },
 ];
 export const MAIL = "Mail! Eight legs, four down at all times, or I'd tip over.";
 export const DONE = "That's the walk. The town goes on a good deal further, and so can you.";
-export const UI = { leaflet: 'Leaflet', close: 'Close', unseen: 'Not found yet', turn: 'Turn', plan: 'Plan', back: 'Street', ring: 'Ring', sound: 'Sound', mute: 'Mute', planNote: "The plan of this town is a solid. Each block is a house's footprint, each light a corner.", here: 'You', blocks: (n) => (n < 0.75 ? 'here' : n < 1.5 ? '1 block' : Math.round(n) + ' blocks'), next: 'Next', ways: ['east', 'west', 'north', 'south', 'ana', 'kata'], count: (n) => n + ' here', again: 'Start the leaflet over', handsTitle: 'Getting about', hands: {
+export const UI = { leaflet: 'Leaflet', close: 'Close', unseen: 'Not found yet', turn: 'Turn', plan: 'Plan', back: 'Street', ring: 'Ring', sound: 'Sound', mute: 'Mute', planNote: "The plan of this town is a solid. Each block is a house's footprint, each light a corner.", here: 'You', blocks: (n) => (n < 0.75 ? 'here' : n < 1.5 ? '1 block' : Math.round(n) + ' blocks'), next: 'Next', ways: ['east', 'west', 'north', 'south', 'ana', 'kata'], loops: ['Fifth', 'Sixth'], rounds: ['5th', '6th'], count: (n) => n + ' here', again: 'Start the leaflet over', handsTitle: 'Getting about', hands: {
   keys: [['Walk', 'WASD or arrows. Shift to run'], ['Look', 'Drag'], ['Turn by hand', 'Shift and drag sideways'], ['Tip by hand', 'Shift and drag up'], ['Quarter turn', 'E, or Q the other way'], ['Town plan', 'M'], ['Step back', 'Scroll'], ['Leaflet', 'L'], ['Sound', 'N']],
-  touch: [['Walk', 'Left thumb. Push further to run'], ['Look', 'Drag'], ['Turn by hand', 'A second finger, sideways'], ['Tip by hand', 'A second finger, up'], ['Quarter turn', 'The Turn button'], ['Town plan', 'The Plan button']] }, nogl: "This walk needs WebGL 2, which this browser doesn't have switched on." };
+  touch: [['Walk', 'Left thumb. Push further to run'], ['Look', 'Drag'], ['Turn by hand', 'A second finger, sideways'], ['Tip by hand', 'A second finger, up'], ['Quarter turn', 'The Turn button'], ['Town plan', 'The Plan button']] }, handsLoops: { keys: ['The fifth and sixth', '5 and 6. Hold one and drag to do it by hand'], touch: ['The fifth and sixth', 'Their buttons. Hold one and drag with another finger'] }, nogl: "This walk needs WebGL 2, which this browser doesn't have switched on." };
 export const NOTES = [
   "Everything you see is an exact slice of a flat, ordinary, four-dimensional town. Nothing bends. H. P. Lovecraft's sailors called the geometry of R'lyeh “abnormal, non-Euclidean”; it's Euclidean, with one more direction than they had.",
   "Ana and kata are Charles Howard Hinton's names for the two ways out of our space.",
   "The quoted line is from “The Call of Cthulhu” (1928).",
+  "Extra directions wrapped up small are a real idea, from Theodor Kaluza and Oskar Klein in the 1920s. Theirs were far too small to walk round.",
 ];
