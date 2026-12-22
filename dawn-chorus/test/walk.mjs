@@ -90,8 +90,18 @@ const before = state(), land = buildLand(sim);
   ok('sit still and more birds come in close than if you stride about', mean(sat, 'near') > mean(strode, 'near') * 1.5, `${mean(sat, 'near').toFixed(1)} against ${mean(strode, 'near').toFixed(1)} within 14 m`);
   ok('and there is more singing', mean(sat, 'songs') > mean(strode, 'songs') * 1.3, `${mean(sat, 'songs')} songs against ${mean(strode, 'songs')} in 75 s`);
   const v = sat[0], b = v.birds.list.find((q) => !q.chick && q.style !== 'hawk'), r0 = v.birds.nearAt(b, v.me);
-  b.stare = 1; const r1 = v.birds.nearAt(b, v.me); v.birds.thank(b); const r2 = v.birds.nearAt(b, v.me); v.birds.hum(null); const r3 = v.birds.nearAt(b, v.me);
+  b.stare = 1; const r1 = v.birds.nearAt(b, v.me); v.birds.thank(b); const r2 = v.birds.nearAt(b, v.me); v.birds.hum(); const r3 = v.birds.nearAt(b, v.me);
   ok('a bird stared at leaves sooner; one thanked, or hummed to, later', r1 > r0 && r2 < r0 && r3 < r2, [r0, r1, r2, r3].map((x) => x.toFixed(1)).join(', ') + ' m');
+  { // answering in its own song: once it sings back, and again too soon it leaves
+    const w = visit('sit', 21), a = w.birds.list.find((q) => q.pair && !q.chick && !q.to && q.style === 'perch') || w.birds.list.find((q) => q.pair && !q.chick); let t = w.t, back = false;
+    const one = w.birds.answer(a); for (let k = 0; k < 120; k++) { t += 0.05; if (w.birds.step(0.05, t, w.me, () => 1).some((s) => s.b === a && s.reply)) back = true; }
+    const n0 = w.birds.nearAt(a, w.me), two = w.birds.answer(a), n1 = w.birds.nearAt(a, w.me);
+    ok('answered once it sings back; answered again too soon it has had enough', one && back && !two && n1 > n0 && a.to && !a.reply, `${a.def.name}, lets you within ${n0.toFixed(1)} m, then ${n1.toFixed(1)} m`);
+    const Ear = await import('../js/lifelist.js'), d = a.def; let done = 0;
+    for (let k = 0; k < Ear.SONGS + 5; k++) if (Ear.listen(d)) done++;
+    const c1 = Ear.knows(d); Ear.thank(d); const c2 = Ear.knows(d); Ear.meet(d, 'here'); const c3 = Ear.knows(d);
+    ok('a song is known only once it is heard out, thanked and met', !done && !c1 && !c2 && c3 && Ear.heardOut(d) === Ear.SONGS);
+  }
   // a warning goes out from bird to bird, and takes time to
   const about = v.birds.list.filter((q) => !q.chick && q.style !== 'hawk' && Math.hypot(q.x - v.me.x - 5, q.z - v.me.z) < 85).length;
   v.birds.ring(v.me.x + 5, v.me.z, 90, 'walker'); const far = () => v.birds.list.filter((q) => q.alert > v.t).length; let t = v.t; const at0 = far();

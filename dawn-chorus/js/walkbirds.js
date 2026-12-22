@@ -5,7 +5,7 @@
 //
 // The land answers how the walker carries themself. Move fast and it empties ahead of you: a bird that flushes warns the
 // next, and the warning goes out as a ring. Sit still and it settles, the singing comes back, and birds come in close. A
-// bird you have greeted, or that has heard you humming, is slower to leave; one you stare at is quicker. And some alarms
+// bird you have thanked, or that has heard you humming, is slower to leave; one you stare at is quicker. And some alarms
 // aren't about you: a hawk comes through with its own ring in front of it. The rates and distances are the game's own.
 import { cx, cy } from './hex.js';
 import { T } from './data.js';
@@ -47,7 +47,7 @@ export function createBirds(land, opts = {}) {
   const list = [], byKey = new Map(), migrants = [];
   let sync = 0, singT = 0, clock = 0;
   let ease = 0.35, humT = -99, ringT = -99; // how settled the land is about the walker, 0 to 1; the last hum; the last ring sent out
-  const rings = [];
+  const rings = []; let last = null; // the walker, as of the last step
   let hawk = null; // { def, x, z, y } while one is coming through
 
   function water(x, z) { return L.heightAt(x, z) < -0.25; }
@@ -180,7 +180,7 @@ export function createBirds(land, opts = {}) {
   function step(dt, now, me, light) {
     const songs = [];
     if (now > sync) { sync = now + 1; gather(me.x, me.z); }
-    clock = now;
+    clock = now; last = me;
     // settling: about a minute of sitting still brings the land all the way back; running undoes it in a few seconds
     const goal = clamp((me.speed > 5 ? 0 : me.speed > 1.9 ? 0.12 : me.speed > 0.4 ? 0.35 : me.sit ? 1 : 0.7) + (now - humT < 14 && me.speed < 5 ? 0.18 : 0), 0, 1);
     ease += (goal - ease) * (1 - Math.exp(-dt / (goal > ease ? 24 : 4)));
@@ -238,7 +238,7 @@ export function createBirds(land, opts = {}) {
           const r = rnd();
           if (b.style === 'soar' && r < 0.45) { b.soar = now + 25 + rnd() * 40; continue; }
           if (r < 0.22) { b.hx = -b.hx; b.hz = -b.hz; } // turns round and stays
-          else { const come = ease > 0.55 && dist < 75 && dist > 7 && massOf(b.def) < 260 && (!b.guest || rnd() < 0.3) && rnd() < (ease - 0.45) * 1.2 ? nearer(b, me) : null; go(b, come || (ease > 0.55 && dist < 45 ? easy(b, me) : spot(b))); }
+          else { const come = ease > 0.55 && dist < 75 && dist > 7 && massOf(b.def) < 260 && (!b.guest || rnd() < 0.3) && !(b.wary > now) && (b.curious > now || rnd() < (ease - 0.45) * 1.2) ? nearer(b, me) : null; go(b, come || (ease > 0.55 && dist < 45 ? easy(b, me) : spot(b))); }
         }
       }
     }
@@ -257,8 +257,17 @@ export function createBirds(land, opts = {}) {
     list, step, passage, spot, ring, nearAt,
     get ease() { return ease; }, get rings() { return rings; },
     set hawk(h) { hawk = h; }, get hawk() { return hawk; },
-    // the walker hums: the birds know where they are. One of the kind they are humming after may answer.
-    hum(def) { humT = clock; if (!def) return; const b = list.find((q) => q.def === def && !q.chick && !(q.alert > clock) && !q.song); if (b) b.reply = clock + 2.2 + rnd() * 2; },
+    // the walker hums a tune of their own: the birds know where they are
+    hum() { humT = clock; },
+    // The walker answers this bird in its own song, well. It sings back, and may come to see who that is. But an answer is a
+    // claim on its ground: more than one in a while and the whole kind has had enough. Returns false when it was too much.
+    answer(b) {
+      const kin = list.filter((q) => q.def === b.def && !q.chick), often = kin.some((q) => clock - (q.answered ?? -999) < 75);
+      for (const q of kin) q.answered = clock;
+      if (often) { for (const q of kin) { q.stare = 2; q.reply = 0; q.wary = clock + 90; } b.alert = clock + 6; b.song = 0; if (last) away(b, last.x, last.z, 30); return false; }
+      b.reply = clock + 2.2 + rnd() * 2; b.stare = 0; b.curious = clock + 20; b.until = Math.min(b.until, clock + 5);
+      return true;
+    },
     // the walker gives thanks for this bird
     thank(b) { b.thanked = clock; b.stare = 0; },
     settle(v) { ease = clamp(ease + v, 0, 1); },

@@ -61,7 +61,7 @@ export function createWalk(G) {
     sees: (x, y, z) => { const dx = x - me.x, dy = y - me.y, dz = z - me.z; return sightline(land, me.x, me.y, me.z, dx, dy, dz, Math.hypot(dx, dy, dz)); } };
   const keys = new Set(), calm = matchMedia('(prefers-reduced-motion: reduce)');
   let on = false, stage = null, land = null, birds = null, light = null, clock = 0, home = null, built = 0, busy = false;
-  let glass = false, glassKey = false, target = null, held = 0, seen = 0, last = null, heard = null, humAt = -9, sayT = 0, hawkAt = 0, hunters = [], looks = 0, eyesOn = false, stepAt = 0, edge = null, edgeSay = '', cardT = 0, marks = [], over = [], sparks = new Float32Array(0), lands = null, landsAt = 0, hint = 0;
+  let glass = false, glassKey = false, target = null, held = 0, seen = 0, last = null, heard = null, known = null, humAt = -9, sayT = 0, hawkAt = 0, hunters = [], looks = 0, eyesOn = false, stepAt = 0, edge = null, edgeSay = '', cardT = 0, marks = [], over = [], sparks = new Float32Array(0), lands = null, landsAt = 0, hint = 0;
   const stick = { x: 0, y: 0, id: -1 }, look = { id: -1, x: 0, y: 0 };
 
   // ---------- going out and coming in ----------
@@ -89,7 +89,7 @@ export function createWalk(G) {
   }
   // The land under foot has changed: a new square, or a new game.
   function rebind(fresh, at) {
-    land = buildLand(G.sim); stage.setLand(land); birds = createBirds(land); built = clock; target = null; held = 0; marks = []; over = []; last = heard = null; hawkAt = clock + 70 + Math.random() * 90;
+    land = buildLand(G.sim); stage.setLand(land); birds = createBirds(land); built = clock; target = null; held = 0; marks = []; over = []; last = heard = known = null; hawkAt = clock + 70 + Math.random() * 90;
     if (at) {
       Object.assign(me, at); // come in on dry ground, if there is any along this edge
       const inZ = me.x < 12 || me.x > LAND_W - 12;
@@ -140,6 +140,7 @@ export function createWalk(G) {
     else if (k === ' ' || k === 'b') { if (!e.repeat) { if (k === 'b') setGlass(!glass); else { glassKey = true; setGlass(true); } } e.preventDefault(); }
     else if (k === 'c' || k === 'x') { if (!e.repeat) sit(!me.sit); }
     else if (k === 'h') { if (!e.repeat) hum(); }
+    else if (k === 'r') { if (!e.repeat) answer(); }
     else if (k === 't') { if (!e.repeat) thank(); }
     else if (k === 'e') crossOver();
     else if (k === 'g') { e.preventDefault(); guide(); }
@@ -183,7 +184,7 @@ export function createWalk(G) {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); setGlass(e.deltaY < 0); }, { passive: false });
   $('wkGlass').addEventListener('click', () => { setGlass(!glass); canvas.focus({ preventScroll: true }); });
-  for (const [id, f] of [['wkSit', () => sit(!me.sit)], ['wkHum', () => hum()], ['wkThank', () => thank()]]) $(id).addEventListener('click', () => { f(); canvas.focus({ preventScroll: true }); });
+  for (const [id, f] of [['wkSit', () => sit(!me.sit)], ['wkHum', () => hum()], ['wkAnswer', () => answer()], ['wkThank', () => thank()]]) $(id).addEventListener('click', () => { f(); canvas.focus({ preventScroll: true }); });
   $('wkMap').addEventListener('click', () => close());
   $('wkGuide').addEventListener('click', () => guide());
   $('wkTime').addEventListener('click', async () => { if (!G.keep || busy) return; if (G.keep.watching) G.do.toNow(); else await reopen(G.keep.land, G.keep.visit, false, { x: me.x, z: me.z }); syncBar(); canvas.focus({ preventScroll: true }); });
@@ -233,19 +234,33 @@ export function createWalk(G) {
   function sit(v) { if (me.sit === v) return; me.sit = v; $('wkSit').setAttribute('aria-pressed', v); $('wkSit').firstElementChild.textContent = v ? 'Stand' : 'Sit'; }
   function tell(txt, secs = 2.6) { $('wkName').textContent = txt; $('wkName').classList.add('on'); sayT = clock + secs; }
   const calls = (b) => (Life.met(b.def) ? b.def.name : null);
-  // Hum after the last bird heard. The birds then know where you are, and one may answer.
+  // Hum a tune of your own. The birds then know where you are.
   function hum() {
     if (clock - humAt < 3) return; humAt = clock;
-    const b = heard && clock - heard.t < 40 ? heard.b : null;
-    G.audio.hum(b && b.def); birds.hum(b && b.def);
-    tell(!b ? 'You hum to yourself.' : calls(b) ? `You hum after the ${b.def.name}.` : 'You hum after whoever that was.');
+    G.audio.hum(); birds.hum(); tell('You hum a tune of your own.');
   }
+  // Answer a bird in its own song: the last one heard whose song is known. Copied badly it would send the bird off, so the
+  // others wait.
+  const recent = (h) => (h && clock - h.t < 30 && birds.list.includes(h.b) ? h.b : null);
+  function answer() {
+    if (clock - humAt < 3) return;
+    const b = recent(known) || recent(heard);
+    if (!b) { tell('No one to answer just now.'); return; }
+    if (!Life.knows(b.def)) {
+      const n = Life.heardOut(b.def), who = calls(b);
+      tell(n < Life.SONGS || !who ? `${who ? `The ${who}\u2019s` : 'This'} song isn\u2019t yours yet. Keep listening${n ? `: ${n} of ${Life.SONGS}` : ''}.` : `You know the song. Thank the ${who} first.`, 3.6); return;
+    }
+    humAt = clock; G.audio.whistle(b.def);
+    tell(birds.answer(b) ? `You answer the ${b.def.name}.` : `Too much. The ${b.def.name} has had enough of you.`, 3);
+  }
+  function learned(def) { G.audio.cue('find'); tell(`You know the ${def.name}\u2019s song now. You can answer it. Once is plenty.`, 6); syncAnswer(); }
+  function syncAnswer() { const v = !!recent(known); if ($('wkAnswer').hidden === v) $('wkAnswer').hidden = !v; }
   // Give thanks: to the bird just noticed, or, with none about, to whatever is here.
   let thankAt = -9;
   function thank() {
     if (clock - thankAt < 1.2) return; thankAt = clock;
     const b = last && clock - last.t < 15 && birds.list.includes(last.b) ? last.b : null;
-    if (b) { const first = !(clock - (b.thanked ?? -99) < 90); birds.thank(b); if (first) birds.settle(0.05); tell(calls(b) ? `Thank you, ${b.def.name}.` : 'Thank you, whoever you are.'); return; }
+    if (b) { const first = !(clock - (b.thanked ?? -99) < 90); birds.thank(b); if (first) birds.settle(0.05); tell(calls(b) ? `Thank you, ${b.def.name}.` : 'Thank you, whoever you are.'); if (Life.thank(b.def)) learned(b.def); return; }
     const i = tileAt(me.x, me.z), t = i >= 0 ? G.sim.terr[i] : -1, names = G.sim.land && G.sim.land.names;
     tell(`Thank you, ${light.deg < -8 && light.line == null ? 'night' : light.line != null && me.x > light.line ? 'sun' : t === T.WATER ? 'water' : names && names[t] ? names[t].toLowerCase() : 'ground'}.`);
   }
@@ -318,7 +333,7 @@ export function createWalk(G) {
     const pan = Math.sin(br - me.yaw) * 0.85 * clamp(d / 6, 0, 1), gain = 1.25 * Math.pow(clamp(1 - d / HEAR, 0, 1), 1.7);
     if (s.alarm) { if (massOf(b.def) > 15) G.audio.cue('wings', pan); return; }
     if (gain < 0.02) return;
-    if (s.call) G.audio.cue(s.call === 'hawk' ? 'seet' : 'chip', pan, gain); else { G.audio.sing(b.def, pan, gain); if (d < 60) { heard = { b, t: clock }; if (!last || clock - last.t > 6) last = { b, t: clock }; } }
+    if (s.call) G.audio.cue(s.call === 'hawk' ? 'seet' : 'chip', pan, gain); else { G.audio.sing(b.def, pan, gain); if (d < 60) { if (me.sit && birds.ease > 0.6 && !s.reply && Life.listen(b.def)) learned(b.def); heard = { b, t: clock }; if (Life.knows(b.def)) known = heard; if (!last || clock - last.t > 6) last = { b, t: clock }; } }
     const m = marks.find((x) => x.b === b); if (m) { m.t = clock; m.call = s.call; } else marks.push({ b, t: clock, call: s.call });
   }
   // The flocks the map shows overhead go over the walker, one after another: north in spring, south in fall.
@@ -390,7 +405,7 @@ export function createWalk(G) {
     if (clock > seen) {
       seen = clock + 0.12;
       if (!still) watch(cam, 0.12);
-      atEdge(); say();
+      atEdge(); say(); syncAnswer();
     }
     $('wkTunnel').style.opacity = me.zoom > 0.5 ? 0 : (clamp((0.42 - me.wide) / 0.42, 0, 1) * 0.85).toFixed(3);
     if (sayT && clock > sayT) { sayT = 0; $('wkName').classList.remove('on'); }
@@ -454,6 +469,6 @@ export function createWalk(G) {
     // main.js made a new sim while the walker is out: at says where the walker comes in
     rebind(at) { if (on && stage) rebind(!at, at); },
     onEvent(e) { if (on && e.type === 'passage' && e.defs) birds.passage(e.defs, me.x, me.z); },
-    get state() { return { me, land, birds, light, over, edge, target, stage, find, place, clear, glance, hunters, looks, last, held, sendHawk() { hawkAt = 0; } }; },
+    get state() { return { me, land, birds, light, over, edge, target, stage, find, place, clear, glance, hunters, looks, last, held, heard, known, clock, sendHawk() { hawkAt = 0; } }; },
   };
 }

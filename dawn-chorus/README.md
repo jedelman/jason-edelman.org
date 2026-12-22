@@ -46,7 +46,10 @@ The land answers how you carry yourself:
   narrows, and the bird grows uneasy and leaves. Binoculars (Space or B) are for the far ones.
 - **A bird you startle warns the next,** and the warning goes out as a ring, red on the strip along the top. Sometimes the
   ring isn't yours: a hawk that lives on birds, from the place's own list, is coming through.
-- **Hum** (H) after the last bird you heard. The others know where you are, and one of its kind may answer.
+- **Hum** (H) a tune of your own, and the birds know where you are. Copying theirs is another matter: a stranger doing a
+  bird's song unsettles it (Jason: "unless youre very skilled copying their song creeps birds out!").
+- **Answer** (R) is that skill, earned one kind at a time: meet it, thank it, and hear its song out 60 times sitting
+  still. Then it may sing back and come to look. Do it again within about a minute and it leaves.
 - **Thank** (T) the bird you just noticed, or the ground if there is none. It lets you nearer.
 
 On a kept land the edge is not the end. Each side leads to the next quarter-degree square, with its own birds and
@@ -58,7 +61,8 @@ What is the game's own here, and not measured:
 - Small birds are drawn larger than life so they can be seen: about 2.4 times for the smallest, falling to 1.2.
 - How near a bird lets you come is set from its body mass by a rule of the game's. So are how fast the land settles, how
   far a warning carries, what staring does, and how often a hawk comes.
-- That birds take humming and thanks as they do here is a way of teaching manners, not a finding. The two alarm sounds, a
+- That birds take humming, thanks and answers as they do here is a way of teaching manners, not a finding, and 60 songs is
+  a number picked for the game. The two alarm sounds, a
   sharp scold for the ground and a thin high note for the air, are synthesized and the same for every kind.
 - Birds of passage on foot are drawn from the place's list as you walk; they are not the ones the land's record holds.
 - The squares are about 25 km across and the ground between their edges is not there: a step over the edge is a journey.

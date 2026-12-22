@@ -438,6 +438,8 @@ body.keep #goal, body.keep .stat-score { display: none; }
 #wkName.on { opacity: 1; }
 #wkHands { position: absolute; right: calc(96px + env(safe-area-inset-right)); bottom: calc(32px + env(safe-area-inset-bottom)); display: flex; gap: 8px; }
 #wkHands button { height: 44px; min-width: 64px; padding: 0 14px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line-2); color: var(--text); font: 400 14px/1 var(--mono); }
+#wkHands button[hidden] { display: none; }
+#wkHands #wkAnswer { border-color: #9fd8d2; color: #cdeeea; }
 #wkHands button[aria-pressed='true'] { border-color: var(--gold); color: var(--gold-2); }
 #wkBar { position: absolute; right: calc(14px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); display: flex; gap: 8px; }
 #wkBar .text-btn { display: block; background: var(--panel); }
@@ -450,7 +452,7 @@ body.keep #goal, body.keep .stat-score { display: none; }
 #wkPlace span { font-size: 15px; }
 #wkPlace.show { animation: wkPlace 5s ease-out; }
 @keyframes wkPlace { 0% { opacity: 0; } 14%, 70% { opacity: 1; } 100% { opacity: 0; } }
-#wkHint { position: absolute; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 720px)); min-width: 260px; margin: 0; padding: 9px 14px; text-align: center; background: var(--panel); border-radius: 4px; color: var(--text); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+#wkHint { position: absolute; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 840px)); min-width: 260px; margin: 0; padding: 9px 14px; text-align: center; background: var(--panel); border-radius: 4px; color: var(--text); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
 #wkHint.show { opacity: 1; }
 #wkEdge { position: absolute; left: 50%; bottom: calc(104px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 12px 10px 16px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 4px; }
 #wkEdge[hidden] { display: none; }
@@ -487,7 +489,7 @@ body.walking #toasts { left: 16px; bottom: calc(24px + env(safe-area-inset-botto
   #toasts { bottom: calc(var(--tools-h) + 68px); }
 }
 @media (max-width: 760px) { #daytxt { font-size: 10px; letter-spacing: 0; } .clock-line { flex-wrap: wrap; gap: 2px 8px; } }
-@media (max-width: 1020px) { #wkHint { bottom: calc(100px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); } #wkEdge { bottom: calc(176px + env(safe-area-inset-bottom)); } }
+@media (max-width: 1100px) { #wkHint { bottom: calc(100px + env(safe-area-inset-bottom)); max-width: calc(100vw - 32px); } #wkEdge { bottom: calc(176px + env(safe-area-inset-bottom)); } }
 @media (max-width: 760px) {
   #wkHands { right: calc(12px + env(safe-area-inset-right)); bottom: calc(100px + env(safe-area-inset-bottom)); flex-direction: column; }
   #wkHands button { min-width: 76px; padding: 0 10px; }

@@ -1,7 +1,7 @@
 // Dawn Chorus: everything around the map. Top bar and sonogram ribbon, the sky tray,
 // land works, the inspector, field notes, the guide, and the cards between years.
 
-import { met } from './lifelist.js';
+import { met, heardOut, knows, SONGS } from './lifelist.js';
 import { NB } from './hex.js';
 import { T, TERRAIN, isSprawl, NF, FOODS, FOOD_COLOR, SEASONS, DAY, DAYS_PER_SEASON, DAYS_PER_YEAR, YEARS, SUCCESSION, NEXT_STAGE, EAT, SPECIES, NATIVES, NEST_WORD, TOOLS, TOOL, RANKS } from './data.js';
 import { SWEEP, DUSK, NIGHT } from './sim.js';
@@ -842,7 +842,7 @@ export function createUI(G) {
     }
   }
   // js/lifelist.js: the birds met on foot
-  const metLine = (def) => { const m = met(def); return m ? `Met on foot ${new Date(m.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}, ${esc(m.where)}.` : ''; };
+  const metLine = (def) => { const m = met(def); return m ? `Met on foot ${new Date(m.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}, ${esc(m.where)}.${knows(def) ? ' You know its song.' : heardOut(def) ? ` Its song: heard out ${heardOut(def)} of ${SONGS} times.` : ''}` : ''; };
   function pageDetail(def) {
     const pg = pageOf(def);
     if (!pg) {
