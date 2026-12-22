@@ -2,7 +2,8 @@
 // The OAuth client is the one the library already serves (/library/vendor/), loaded only when it is needed. Every
 // write goes through the session's own fetch to the keeper's PDS; nothing passes through this site. Reads of other
 // lands are plain public XRPC calls.
-import { WORLD, ENGINE } from './land.js';
+import { WORLD, tickAt } from './land.js';
+import { engineId } from './engine.js';
 
 export const COL = { land: 'org.jason-edelman.dawnchorus.land', migrant: 'org.jason-edelman.dawnchorus.migrant', gift: 'org.jason-edelman.dawnchorus.gift' };
 // granular scope: this game can touch its own three collections in the keeper's repository, nothing else
@@ -73,16 +74,20 @@ export async function readLand() {
   }
 }
 export async function writeLand(land, summary) {
-  const record = { $type: COL.land, world: WORLD, cell: land.cell, seed: land.seed, firstDay: land.firstDay, engine: land.engine || ENGINE,
+  const record = { $type: COL.land, world: WORLD, cell: land.cell, seed: land.seed, firstDay: land.firstDay, engine: engineId(land.engine),
+    ...(land.pins && land.pins.length ? { pins: land.pins.map((p) => ({ t: p.t, commit: p.commit })) } : {}),
     actions: land.actions.map((a) => ({ t: a.t, kind: a.kind, ...(a.what != null ? { what: String(a.what) } : {}), ...(a.tile != null ? { tile: a.tile } : {}) })),
     ...(summary ? { summary } : {}), createdAt: land.createdAt, updatedAt: new Date().toISOString() };
   return xrpc('POST', 'com.atproto.repo.putRecord', { body: { repo: session.did, collection: COL.land, rkey: 'self', record } });
 }
 export function fromRecord(v) {
   if (!v || v.world !== WORLD || !v.cell || !Number.isInteger(v.seed) || !/^\d{4}-\d\d-\d\d$/.test(v.firstDay || '')) return null;
-  return { world: v.world, cell: { lat4: v.cell.lat4 | 0, lon4: v.cell.lon4 | 0 }, seed: v.seed >>> 0, firstDay: v.firstDay, engine: v.engine || ENGINE,
+  const land = { world: v.world, cell: { lat4: v.cell.lat4 | 0, lon4: v.cell.lon4 | 0 }, seed: v.seed >>> 0, firstDay: v.firstDay, engine: engineId(v.engine),
+    pins: (Array.isArray(v.pins) ? v.pins : []).filter((p) => p && Number.isInteger(p.t) && p.t >= 0 && /^[0-9a-f]{40}$/.test(p.commit)).map((p) => ({ t: p.t, commit: p.commit })).sort((x, y) => x.t - y.t),
     actions: (Array.isArray(v.actions) ? v.actions : []).filter((a) => a && Number.isInteger(a.t) && a.t >= 0 && (a.kind === 'call' || a.kind === 'tool')).map((a) => ({ t: a.t, kind: a.kind, what: String(a.what ?? ''), tile: a.tile | 0 })),
     summary: v.summary || null, createdAt: v.createdAt || new Date().toISOString(), updatedAt: v.updatedAt || v.createdAt };
+  land.seen = tickAt(land, Date.parse(land.updatedAt) || 0); // its keeper had it open when it was written
+  return land;
 }
 
 // Two copies of the same land (same square, seed and first day) keep every act either has written; acts are only
@@ -93,8 +98,14 @@ export function merge(a, b) {
   const key = (x) => `${x.t}|${x.kind}|${x.what}|${x.tile}`, seen = new Set(), actions = [];
   for (const x of [...a.actions, ...b.actions]) { const k = key(x); if (!seen.has(k)) { seen.add(k); actions.push(x); } }
   actions.sort((x, y) => x.t - y.t);
-  return { ...a, actions, updatedAt: [a.updatedAt, b.updatedAt].filter(Boolean).sort().pop() };
+  // a version of the game that took the land up in two browsers did so when the first of them opened it
+  const pins = [];
+  for (const p of [...(a.pins || []), ...(b.pins || [])].sort((x, y) => x.t - y.t)) if (!pins.some((q) => q.commit === p.commit)) pins.push(p);
+  return { ...a, actions, pins, seen: Math.max(a.seen || 0, b.seen || 0), updatedAt: [a.updatedAt, b.updatedAt].filter(Boolean).sort().pop() };
 }
+
+// does copy a hold anything copy b does not?
+export const ahead = (a, b) => a.actions.length > b.actions.length || JSON.stringify(a.pins || []) !== JSON.stringify(b.pins || []);
 
 // What the world view shows of a land, as of its current day.
 export function summaryOf(sim, book) {

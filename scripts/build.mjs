@@ -21,7 +21,7 @@
  * none has a build step any more. buildCmd stays available for a project that needs one.
  */
 
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, relative, join } from 'node:path';
@@ -118,12 +118,14 @@ const PROJECTS = [
     outDir: '.',
     required: true,
     // the data pipeline, the checks and the test screenshots stay off the site
-    exclude: ['data', 'test', 'README.md', 'package.json',
+    exclude: ['data', 'test', 'README.md', 'package.json', 'pin.mjs',
       'a1-first-dawn-whole-land.png', 'a2-summer-y2-far.png', 'a3-summer-y2-near.png', 'a4-dusk-gathering-far.png',
       'a5-dusk-gathering-near.png', 'a6-ghost-chorus.png', 'a7-leaving-south.png', 'a8-winter-far.png',
       'a9-winter-guests-near.png', 'b1-the-lifting.png', 'b2-final-card.png', 'b3-lapse-year-1.png',
       'b4-lapse-middle.png', 'b5-lapse-late.png', 'b6-after-lapse.png',
     ],
+    // Kept lands are replayed by the rules they name (dawn-chorus/pin.mjs): never ship rules that have changed unpinned.
+    after: (src) => execFileSync(process.execPath, [join(src, 'pin.mjs'), '--check'], { stdio: 'inherit' }),
   },
   {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)

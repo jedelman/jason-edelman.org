@@ -107,6 +107,7 @@ Serve this folder with anything static and open `index.html`:
     npm run check            # headless checks on the sim, on the classic land (80 of them)
     npm run check:places     # headless checks on the map, the lists and the generated birds (98 of them, about three minutes)
     node test/land.mjs       # a land on the real calendar: the sun, the clock, the seasons, and replaying a land from its acts
+    node test/pin.mjs        # a land keeps the rules it grew under when the game changes (needs git history)
     node test/walk.mjs       # the walk: the sun's place in the sky, the ground, the birds on it, the squares past the edge
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots

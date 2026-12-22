@@ -4,7 +4,7 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "A player's land in Dawn Chorus. One per player (key self). It holds no state: any client replays the engine named here from the first day, with the seed and the action log, on the real calendar at this place, and gets the same land. The summary is for the world view and is not authoritative.",
+      "description": "A player's land in Dawn Chorus. One per player (key self). It holds no state: any client replays it from the first day, with the seed and the action log, on the real calendar at this place, each stretch under the rules pinned for it (engine, then pins), and gets the same land. The summary is for the world view and is not authoritative.",
       "key": "literal:self",
       "record": {
         "type": "object",
@@ -54,8 +54,17 @@
           },
           "engine": {
             "type": "string",
-            "maxLength": 32,
-            "description": "The engine version that replays this land."
+            "maxLength": 64,
+            "description": "The rules the land began under: a git commit of github.com/jedelman/jason-edelman.org, 40 hex digits, whose dawn-chorus/js holds them. 'dc-1' (one land, begun before pins) means the first pinned commit."
+          },
+          "pins": {
+            "type": "array",
+            "maxLength": 1000,
+            "description": "Later rules the land was taken up by, in order. Absent or empty if it has only known the first.",
+            "items": {
+              "type": "ref",
+              "ref": "#pin"
+            }
           },
           "actions": {
             "type": "array",
@@ -77,6 +86,25 @@
             "type": "string",
             "format": "datetime"
           }
+        }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "required": [
+        "t",
+        "commit"
+      ],
+      "description": "From tick t on, the land grows under the rules at this commit. Everything up to and at t happened under the ones before.",
+      "properties": {
+        "t": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 40,
+          "maxLength": 40
         }
       }
     },

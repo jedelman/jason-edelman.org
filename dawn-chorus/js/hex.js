@@ -78,10 +78,13 @@ export function pick(x, y) {
 
 export function rng(seed) {
   let a = seed >>> 0;
-  return function () {
+  const next = function () {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+  // where the stream has got to, so that a land handed to another version goes on from the same place
+  next.at = () => a; next.go = (x) => { a = x | 0; };
+  return next;
 }

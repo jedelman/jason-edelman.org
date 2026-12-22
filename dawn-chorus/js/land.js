@@ -1,12 +1,15 @@
 // A land kept on the real calendar (ATPROTO.md). A land is a place, a seed, a first day and the list of what its
 // keeper did; no state is stored. Opening it replays the sim from the first day to now, so the same land comes out in
-// every browser, and the record can live in the keeper's own atproto repo.
-import { createSim, STEP } from './sim.js';
+// every browser, and the record can live in the keeper's own atproto repo. It also names the rules it grew under, as
+// git commits, so that the past replays as it happened after the game has changed.
+import { STEP } from './sim.js';
+import { apply } from './replay.js';
+import { ENGINE, engineId, loadEngine } from './engine.js';
 import { DAY } from './data.js';
-import { enter, placeAt, nearestPlace, placeLabel } from './atlas.js';
+import { placeAt, nearestPlace, placeLabel } from './atlas.js';
 import { localDate, dayNumber, dateOf, dayStart, CHORUS_MS } from './sun.js';
 
-export const ENGINE = 'dc-1';
+export { ENGINE };
 export const WORLD = 'https://jason-edelman.org/dawn-chorus/';
 const KEY = 'dawnchorus.land';
 const TICKS_PER_DAY = Math.round(DAY / STEP);
@@ -36,48 +39,62 @@ export function tickAt(land, ms) {
   const f = ms - a < CHORUS_MS ? ((ms - a) / CHORUS_MS) * SWEEP_TICKS : SWEEP_TICKS + ((ms - a - CHORUS_MS) / (b - a - CHORUS_MS)) * (TICKS_PER_DAY - SWEEP_TICKS);
   return k * TICKS_PER_DAY + Math.min(TICKS_PER_DAY - 1, Math.floor(f));
 }
-export const dayTick = (n) => Math.floor(n / TICKS_PER_DAY) * TICKS_PER_DAY;
+// Where to open a land so that its keeper can watch this morning through: the start of today. But a version of the game
+// that is new to the land takes it up only after everything its keeper has seen or done.
+export function openAt(land, live) {
+  const last = pinsOf(land).at(-1), day = dayTick(live);
+  if (last.commit === ENGINE) return Math.min(live, Math.max(day, last.t));
+  return Math.min(live, Math.max(day, last.t + 1, (land.seen || 0) + 1, ...land.actions.map((a) => a.t + 1)));
+}
+export const dayTick = (n) => dayOf(n) * TICKS_PER_DAY;
+export const dayOf = (n) => Math.floor(n / TICKS_PER_DAY);
 
 // A new land where a place is, begun on the day that has most recently begun there.
 export function newLand(lat, lon, now = Date.now(), seed = (Math.random() * 4294967295) >>> 0) {
   const cell = cellOf(lat, lon), mid = middle(cell);
   let date = localDate(now, mid.lon);
   if (dayStart(date, mid.lat, mid.lon) > now) date = dateOf(dayNumber(date) - 1);
-  return { world: WORLD, cell, seed, firstDay: date, engine: ENGINE, actions: [], createdAt: new Date(now).toISOString() };
+  return { world: WORLD, cell, seed, firstDay: date, engine: ENGINE, pins: [], actions: [], createdAt: new Date(now).toISOString() };
 }
 
-// Open a land: its place, a sim, and every action replayed, up to tick `until` (default: now). onProgress(done, of)
-// is called between days, and the function yields to the page every so often, so a long catch-up does not freeze it.
+// Open a land: grow it from its first day to tick `until` (default: now), each stretch under the engine it was pinned to,
+// and hand it from one engine to the next as it stood. If the land's last pin is not this version of the game, this
+// version takes it up at `until`, and that comes back as `moved`: { t, commit }, for its keeper to write down. So a
+// change to the game never changes what has already happened on a land.
+// Returns { sim, place, run, moved }; run(n) plays on to tick n.
 export async function openLand(land, { until, onProgress, onEvents } = {}) {
-  const mid = middle(land.cell);
-  const near = await nearestPlace(mid.lat, mid.lon);
-  const place = await placeAt(mid.lat, mid.lon, near ? `Near ${placeLabel(near)}` : undefined);
-  if (!place) throw new Error('No land is mapped at that place.');
-  const sim = createSim({ seed: land.seed, ...enter(place), calendar: { first: dayNumber(land.firstDay), lat: mid.lat, lon: mid.lon } });
-  const end = until ?? tickAt(land, Date.now());
+  const { lat, lon } = middle(land.cell), end = until ?? tickAt(land, Date.now());
+  const near = await nearestPlace(lat, lon), label = near ? `Near ${placeLabel(near)}` : undefined;
+  const spans = pinsOf(land).filter((p, i) => i === 0 || p.t <= end);
+  const moved = pinsOf(land).at(-1).commit !== ENGINE ? { t: end, commit: ENGINE } : null;
+  if (spans.at(-1).commit !== ENGINE) spans.push({ t: end, commit: ENGINE });
   const acts = land.actions.slice().sort((a, b) => a.t - b.t);
-  let i = 0, lastYield = performance.now();
-  const runTo = async (n) => {
-    while (sim.ticks < n) {
-      sim.runTo(Math.min(n, sim.ticks + TICKS_PER_DAY));
-      if (onEvents) onEvents(sim.events);
-      sim.events.length = 0;
-      if (performance.now() - lastYield > 40) { onProgress && onProgress(sim.ticks, end); await new Promise((r) => setTimeout(r, 0)); lastYield = performance.now(); }
-    }
-  };
-  for (; i < acts.length && acts[i].t <= end; i++) { await runTo(acts[i].t); apply(sim, acts[i]); }
-  await runTo(end);
-  if (onEvents) onEvents(sim.events);
-  sim.events.length = 0; sim.notes && (sim.notes.length = 0);
-  return { sim, place };
+  const o = { seed: land.seed, first: dayNumber(land.firstDay), lat, lon, label, onProgress: onProgress && ((n) => onProgress(n, end)) };
+  let snap = null, now = null;
+  for (let i = 0; i < spans.length; i++) {
+    const last = i === spans.length - 1, from = spans[i].t, to = last ? end : spans[i + 1].t;
+    if (!last && to <= from) continue;
+    // an act on the very tick of a handover was done under the older engine
+    const mine = acts.filter((a) => (i === 0 || a.t > from) && (last || a.t <= to));
+    const engine = await loadEngine(spans[i].commit);
+    let tell = onEvents;
+    if (onEvents && spans[i].commit !== ENGINE) { now = now || birdsOf(await placeAt(lat, lon, label)); tell = (evs) => onEvents(evs.map((e) => inOurBirds(e, now)).filter(Boolean)); }
+    const got = await engine.replay({ ...o, snap, acts: mine, until: to, onEvents: tell });
+    if (last) return { ...got, moved };
+    snap = got.sim.snapshot();
+  }
+}
+// The engines a land has grown under, in order: the one it began with, then each that took it up, and when.
+export const pinsOf = (land) => [{ t: 0, commit: engineId(land.engine) }, ...(land.pins || [])];
+// An earlier engine's events speak of its own copies of the birds; the field guide wants this version's.
+const birdsOf = (pl) => new Map([...pl.passing, ...pl.winter, ...pl.invaders, ...pl.species].map((d) => [d.sci, d]));
+function inOurBirds(e, birds) {
+  const one = (x) => ({ ...x, def: birds.get(x.def.sci) }), out = { ...e };
+  if (e.defs) out.defs = e.defs.map((d) => birds.get(d.sci)).filter(Boolean);
+  for (const k of ['offer', 'pair']) if (e[k] && e[k].def) { out[k] = one(e[k]); if (!out[k].def) return null; }
+  return out;
 }
 
-// What a keeper can do, the same live and in a replay.
-export function apply(sim, a) {
-  if (a.kind === 'call') return sim.call(+a.what, a.tile);
-  if (a.kind === 'tool') return sim.act(a.what, a.tile);
-  return { ok: false, why: 'Not something a keeper does.' };
-}
 // Do it live, and write it down if it worked.
 export function act(land, sim, a) {
   const res = apply(sim, a);

@@ -13,6 +13,7 @@ import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
 import { BIRD_ROBBERS, ROBBERIES, GUILD } from './nestpred.js';
 import { dawnLight, TWILIGHT_FC } from './dawnlight.js';
 import { dayNumber, dateOf } from './sun.js';
+import { pinsOf, dayOf } from './land.js';
 import { STAGES, HOW, stagesFor, fillOf, rosterOf } from './book.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1020,6 +1021,11 @@ export function createUI(G) {
     } else if (guideTab === 'land') {
       const body = el('div', 'g-body single g-ref');
       let h = '';
+      if (G.keep) {
+        const day = (t) => new Date(Date.parse(dateOf(dayNumber(G.keep.land.firstDay) + dayOf(t)) + 'T12:00:00Z')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const link = (c) => `<a href="https://github.com/jedelman/jason-edelman.org/tree/${esc(c)}/dawn-chorus" target="_blank" rel="noopener">${esc(c.slice(0, 7))}</a>`;
+        h += `<h3>The rules this land grew under</h3><dl><dt>Versions of the game</dt><dd>${pinsOf(G.keep.land).map((p) => `${link(p.commit)} from ${day(p.t)}`).join(', then ')}. When the game changes, a land takes up the new rules from that day on. What has already happened on it stays as it was.</dd></dl>`;
+      }
       if (G.place) {
         const pl = G.place, e = pl.eco, cl = pl.cell, sq = `${Math.abs(cl.lat)}\u00b0${cl.lat < 0 ? 'S' : 'N'} ${Math.abs(cl.lon)}\u00b0${cl.lon < 0 ? 'W' : 'E'}`;
         const names = (a) => a.map((d) => esc(d.name)).join(', ');
