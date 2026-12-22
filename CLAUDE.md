@@ -127,6 +127,10 @@ let's move everything that doesn't have a special build step to a monorepo with 
   by content and rebuilds only what changed; state is in `.build-cache/` (gitignored). `npm run build:clean`
   rebuilds everything. CI clones fresh, so it always builds in full. A new root file or folder that should be
   published goes in `STATIC` in `scripts/build.mjs`; a new project goes in `PROJECTS`.
+- **Link previews and tab icons are added by the build** (2026-12-22). `scripts/share.mjs` fills in share tags and an
+  icon on every page in `public/` that lacks them; a page's own tags always win, and sources aren't touched. A new
+  section gets the homepage's card until you add it to `SECTIONS` there. Then run `node scripts/share-cards.mjs <name>`
+  and commit the picture (it needs Playwright; the build doesn't). A card uses only words already on the site.
 - **PRs that bring in history must be merged with a merge commit**, never squashed, or the history is lost.
 
 ## Socials
