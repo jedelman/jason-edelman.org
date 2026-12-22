@@ -12,7 +12,10 @@
  * still in public/, is left alone; a changed unit is rebuilt from scratch, so files it no
  * longer has disappear too. The state is kept in .build-cache/state.json (gitignored).
  *
- * A change to this script rebuilds everything. CI builds from a fresh
+ * Every HTML page that lacks them gets link-preview tags and a tab icon as it's copied, from
+ * scripts/share.mjs. The sources never change; only the copies in public/ do.
+ *
+ * A change to this script, or to share.mjs, rebuilds everything. CI builds from a fresh
  * clone, so it always does a full build; wrangler uploads only changed assets anyway.
  * The sitemap, robots.txt, the deploy stamp and the manifest are rewritten every run.
  *
@@ -26,6 +29,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { addShareTags, cardFor } from './share.mjs';
 
 const ROOT    = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC  = resolve(ROOT, 'public');
@@ -60,6 +64,9 @@ const STATIC = [
   'like-fractal',
   'like-tower', // the toy's first address: a page that forwards to like-fractal
   'urbanism', // every project about cities, and the threads between them (2026-12-15)
+  'favicon.svg', // the tab icon, for every page that doesn't name its own (scripts/share.mjs)
+  'favicon.ico',
+  'apple-touch-icon.png',
 ];
 
 // Projects, each served at /<name>/: { name, dir, buildCmd, outDir, required, ignore, exclude, after }
@@ -181,7 +188,7 @@ function fingerprint(absPath, ignore = []) {
 }
 
 // A change to the build itself invalidates every unit.
-const BUILD_KEY = fingerprint(resolve(ROOT, 'scripts/build.mjs'));
+const BUILD_KEY = ['build.mjs', 'share.mjs'].map(f => fingerprint(resolve(ROOT, 'scripts', f))).join('-');
 
 let state = { key: null, units: {} };
 try { state = JSON.parse(readFileSync(STATE, 'utf8')); } catch { /* first run, or no cache */ }
@@ -197,6 +204,12 @@ if (fresh) {
 const next = { key: BUILD_KEY, units: {} };
 const built = [], skipped = [];
 
+/** Every .html file at or under a path in public/. */
+function htmlUnder(p) {
+  if (!lstatSync(p).isDirectory()) return p.endsWith('.html') ? [p] : [];
+  return readdirSync(p).flatMap(name => htmlUnder(join(p, name)));
+}
+
 /** Rebuild a unit unless its fingerprint and output are unchanged. */
 function unit(id, fp, dest, make) {
   const prev = state.units[id];
@@ -205,6 +218,11 @@ function unit(id, fp, dest, make) {
   } else {
     rmSync(dest, { recursive: true, force: true });
     make();
+    for (const page of htmlUnder(dest)) {
+      const html = readFileSync(page, 'utf8');
+      const tagged = addShareTags(html, relative(PUBLIC, page).replace(/\\/g, '/'));
+      if (tagged !== html) writeFileSync(page, tagged);
+    }
     built.push(id);
   }
   next.units[id] = { fp, dest: relative(ROOT, dest) };
@@ -251,6 +269,14 @@ for (const project of PROJECTS) {
     });
     project.after?.(projectDir, destDir);
   });
+}
+
+// Every page's own card has to exist, or a shared link shows a hole.
+const cards = new Set(htmlUnder(PUBLIC).map(p => cardFor(relative(PUBLIC, p).replace(/\\/g, '/'))).filter(c => c.own).map(c => new URL(c.url).pathname));
+const holes = [...cards].filter(p => !existsSync(join(PUBLIC, p)));
+if (holes.length) {
+  console.error(`\n❌ Missing share cards: ${holes.join(', ')}. Draw them with: node scripts/share-cards.mjs`);
+  process.exit(1);
 }
 
 // Units from an earlier build that no longer exist (a project removed from the list).
