@@ -128,6 +128,16 @@ const PROJECTS = [
     after: (src) => execFileSync(process.execPath, [join(src, 'pin.mjs'), '--check'], { stdio: 'inherit' }),
   },
   {
+    // Urbanism in 4 Dimensions (2026-12-22): a walk round a town whose ground has three directions. Listed under
+    // Interactive on the home page at Jason's ask, the same day.
+    name: 'rlyeh',
+    dir: 'rlyeh',
+    buildCmd: null,
+    outDir: '.',
+    required: true,
+    exclude: ['test', 'README.md', 'package.json'],
+  },
+  {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)
     dir: 'qri',
     buildCmd: null,
