@@ -200,6 +200,7 @@ export function createAudio() {
       case 'mob': for (let k = 0; k < 6; k++) tone(3400, 2800, 0.05, 0.05, 'sine', k * 0.08, pan); break;
       case 'season': for (const [f, d] of [[392, 0], [587, 0.18], [784, 0.36]]) tone(f, f, 1.4, 0.05, 'sine', d, 0, 0.9); break;
       case 'year': for (const [f, d] of [[294, 0], [440, 0.14], [587, 0.28], [740, 0.42], [880, 0.6]]) tone(f, f, 1.8, 0.05, 'sine', d, 0, 0.9); break;
+      case 'find': hiss(5200, 1.4, 0.18, 0.03, 0, pan); for (const [f, d] of [[1175, 0.05], [1760, 0.15]]) tone(f, f, 0.8, 0.04, 'sine', d, pan, 0.85); break; // a page turned
       case 'goal': for (const [f, d] of [[880, 0], [1109, 0.1], [1319, 0.2]]) tone(f, f, 0.7, 0.05, 'sine', d, 0, 0.8); break;
       case 'final': for (const [f, d] of [[147, 0], [220, 0.3], [294, 0.6], [370, 0.9], [440, 1.2], [587, 1.5], [740, 1.9]]) tone(f, f, 3.5, 0.045, 'sine', d, 0, 1); break;
     }

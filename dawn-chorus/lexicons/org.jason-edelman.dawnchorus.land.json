@@ -146,6 +146,28 @@
         "voices": {
           "type": "integer",
           "minimum": 0
+        },
+        "book": {
+          "type": "object",
+          "description": "The keeper's field guide: how many of this place's birds have been seen, heard singing, found nesting, and seen to raise young on the land.",
+          "properties": {
+            "seen": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "heard": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "nested": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fledged": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     }

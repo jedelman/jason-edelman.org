@@ -38,6 +38,7 @@
       <button type="button" id="sp2" aria-label="Double speed" title="Double speed">2&times;</button>
       <button type="button" id="sp4" aria-label="Four times speed" title="Four times speed">4&times;</button>
     </div>
+    <button type="button" class="text-btn" id="acct" hidden>Sign in</button>
     <button type="button" class="text-btn" id="watch" title="Play this morning through to now">This morning</button>
     <button type="button" class="icon-btn" id="mute" aria-label="Sound" title="Sound (M)"></button>
     <button type="button" class="text-btn" id="guideBtn" title="Field guide (G)">Guide</button>
@@ -52,6 +53,7 @@
 
   <aside id="side" aria-label="Details">
     <div id="inspect"></div>
+    <div id="bookBox"></div>
     <div id="log"><h2>Field notes</h2><ol id="logList"></ol></div>
   </aside>
 
@@ -59,6 +61,7 @@
 
   <div id="toasts" aria-live="polite"></div>
   <div id="banner" aria-live="polite"></div>
+  <div id="found" aria-live="polite"></div>
   <div id="overlay" hidden></div>
 </div>
 <script type="module" src="js/main.js"></script>

@@ -745,7 +745,7 @@ export function createSim(opts = {}) {
             if (where < 0) for (const j of NB[p.tile]) if (isWood(terr[j]) && cavL[j] < 1) { where = j; break; }
             if (where >= 0) { cavL[where]++; touch(); ev('cavity', { tile: where, big: true, pair: p }); }
           }
-          p.eggs = def.clutch; if (!def.invader) { sim.stats.eggs += def.clutch; sim.stats.laid[RISK[p.slot] == null ? 'hole' : 'open']++; } p.st = 'incubate'; p.tS = sim.t; p.nextRisk = sim.t + riskGap(def);
+          p.eggs = def.clutch; if (!def.invader) { sim.stats.eggs += def.clutch; sim.stats.laid[RISK[p.slot] == null ? 'hole' : 'open']++; } p.st = 'incubate'; p.tS = sim.t; p.nextRisk = sim.t + riskGap(def); ev('lay', { pair: p, tile: p.tile, n: def.clutch });
           if (sim.cowbirds && (HOSTS.has(def.id) || def.host) && !def.cowbirdProof) {
             // parasitism rises with farmed and built land near the nest (Etterson et al. 2014); here that is lawn and town
             let lawns = 0; within(p.tile, 2, (j) => { if (isSprawl(terr[j])) lawns++; });

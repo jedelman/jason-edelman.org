@@ -3,7 +3,7 @@
 // every browser, and the record can live in the keeper's own atproto repo.
 import { createSim, STEP } from './sim.js';
 import { DAY } from './data.js';
-import { enter, placeAt } from './atlas.js';
+import { enter, placeAt, nearestPlace, placeLabel } from './atlas.js';
 import { localDate, dayNumber, dateOf, dayStart, CHORUS_MS } from './sun.js';
 
 export const ENGINE = 'dc-1';
@@ -48,9 +48,10 @@ export function newLand(lat, lon, now = Date.now(), seed = (Math.random() * 4294
 
 // Open a land: its place, a sim, and every action replayed, up to tick `until` (default: now). onProgress(done, of)
 // is called between days, and the function yields to the page every so often, so a long catch-up does not freeze it.
-export async function openLand(land, { until, onProgress } = {}) {
+export async function openLand(land, { until, onProgress, onEvents } = {}) {
   const mid = middle(land.cell);
-  const place = await placeAt(mid.lat, mid.lon);
+  const near = await nearestPlace(mid.lat, mid.lon);
+  const place = await placeAt(mid.lat, mid.lon, near ? `Near ${placeLabel(near)}` : undefined);
   if (!place) throw new Error('No land is mapped at that place.');
   const sim = createSim({ seed: land.seed, ...enter(place), calendar: { first: dayNumber(land.firstDay), lat: mid.lat, lon: mid.lon } });
   const end = until ?? tickAt(land, Date.now());
@@ -59,12 +60,14 @@ export async function openLand(land, { until, onProgress } = {}) {
   const runTo = async (n) => {
     while (sim.ticks < n) {
       sim.runTo(Math.min(n, sim.ticks + TICKS_PER_DAY));
+      if (onEvents) onEvents(sim.events);
       sim.events.length = 0;
       if (performance.now() - lastYield > 40) { onProgress && onProgress(sim.ticks, end); await new Promise((r) => setTimeout(r, 0)); lastYield = performance.now(); }
     }
   };
   for (; i < acts.length && acts[i].t <= end; i++) { await runTo(acts[i].t); apply(sim, acts[i]); }
   await runTo(end);
+  if (onEvents) onEvents(sim.events);
   sim.events.length = 0; sim.notes && (sim.notes.length = 0);
   return { sim, place };
 }
