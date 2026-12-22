@@ -1,0 +1,81 @@
+// node test/land.mjs : checks on a land kept on the real calendar (js/land.js, js/sun.js). Exits non-zero if one fails.
+import { sunOn, dayStart, dayNumber, dateOf, localDate, CHORUS_MS } from '../js/sun.js';
+import { newLand, openLand, tickAt, msAt, act, cellOf, middle } from '../js/land.js';
+import { STEP } from '../js/sim.js';
+import { DAY } from '../js/data.js';
+
+let failed = 0;
+const ok = (name, cond, detail = '') => { console.log(`${cond ? 'pass' : 'FAIL'}  ${name}${detail ? '  (' + detail + ')' : ''}`); if (!cond) failed++; };
+const TPD = Math.round(DAY / STEP);
+const hm = (ms, lon) => { const d = new Date(ms + (lon / 15) * 3600e3); return d.getUTCHours() + d.getUTCMinutes() / 60; };
+
+// ---------------------------------------------------------------- the sun
+{
+  // Madison, Wisconsin, on the 2026 solstice. api.sunrise-sunset.org (fetched 2026-12-21): sunrise 10:18:18 UTC,
+  // civil twilight begins 09:42:56 UTC
+  const s = sunOn('2026-06-21', 43.07, -89.4), off = (ms, iso) => Math.abs(ms - Date.parse(iso)) / 60e3;
+  ok('Madison solstice sunrise within 2 minutes of the reference', off(s.rise, '2026-06-21T10:18:18Z') < 2, off(s.rise, '2026-06-21T10:18:18Z').toFixed(2) + ' min');
+  ok('Madison civil dawn within 2 minutes of the reference', off(s.dawn, '2026-06-21T09:42:56Z') < 2, off(s.dawn, '2026-06-21T09:42:56Z').toFixed(2) + ' min');
+  ok('civil dawn comes before sunrise', s.dawn < s.rise && s.rise - s.dawn < 45 * 60e3, `${((s.rise - s.dawn) / 60e3).toFixed(0)} min`);
+  const p = sunOn('2026-06-21', 78.2, 15.6);
+  ok('no dawn at all under the midnight sun', p.dawn == null && p.rise == null);
+  ok('a day still starts under the midnight sun', Number.isFinite(dayStart('2026-06-21', 78.2, 15.6)));
+  ok('dates count and uncount', dateOf(dayNumber('2027-03-01')) === '2027-03-01');
+}
+
+// ---------------------------------------------------------------- the clock of a land
+const NORFOLK = [36.85, -76.29];
+const now = Date.parse('2027-04-20T16:00:00Z');
+const land = newLand(...NORFOLK, now, 4242);
+{
+  ok('a land sits on its quarter-degree square', land.cell.lat4 === 147 && land.cell.lon4 === -306, JSON.stringify(land.cell));
+  const m = middle(land.cell);
+  ok('the square is about 25 km and holds the place', Math.abs(m.lat - NORFOLK[0]) <= 0.125 && Math.abs(m.lon - NORFOLK[1]) <= 0.125);
+  ok('it begins on the day that has begun', land.firstDay === '2027-04-20' && dayStart(land.firstDay, m.lat, m.lon) <= now);
+  const t0 = msAt(land, 0);
+  ok('tick 0 is the first day\'s start, before dawn', t0 === dayStart('2027-04-20', m.lat, m.lon) && hm(t0, m.lon) > 4 && hm(t0, m.lon) < 6.5, hm(t0, m.lon).toFixed(2));
+  ok('the dawn line takes ninety real minutes', Math.abs(msAt(land, Math.round(0.2 * TPD)) - t0 - CHORUS_MS) < 1);
+  let mono = true, round = true;
+  for (let n = 0; n < TPD * 400; n += 37) {
+    if (msAt(land, n + 37) <= msAt(land, n)) mono = false;
+    if (tickAt(land, msAt(land, n) + 1) !== n) round = false;
+  }
+  ok('real time runs one way through a year of ticks', mono);
+  ok('a tick and its moment find each other', round);
+  ok('a moment before the land began is tick 0', tickAt(land, t0 - 86400e3) === 0);
+}
+
+// ---------------------------------------------------------------- calendar seasons
+{
+  const { sim } = await openLand(land, { until: 0 });
+  const at = (date) => { sim.runTo((dayNumber(date) - dayNumber(land.firstDay)) * TPD + 5); return [sim.season(), sim.year()]; };
+  ok('April is spring', at('2027-04-21')[0] === 0);
+  ok('July is summer', at('2027-07-04')[0] === 1);
+  ok('October is autumn', at('2027-10-10')[0] === 2);
+  ok('January is winter, still the first year', String(at('2028-01-15')) === '3,0');
+  ok('the second year begins on March 1', String(at('2028-03-01')) === '0,1');
+}
+
+// ---------------------------------------------------------------- the same land in every browser
+{
+  // play a land live for 80 days, calling every flock it can and sowing a meadow, writing each act down
+  const live = structuredClone(land);
+  const { sim } = await openLand(live, { until: 0 });
+  const end = TPD * 80;
+  let calls = 0, sows = 0;
+  while (sim.ticks < end) {
+    sim.runTo(Math.min(end, sim.ticks + 17));
+    for (const o of sim.offers.slice()) { const t = sim.bestSite(o.def); if (t >= 0 && act(live, sim, { kind: 'call', what: String(o.id), tile: t }).ok) calls++; }
+    if (sows < 3) for (let i = 0; i < sim.terr.length; i++) if (sim.toolCheck('sow', i).ok) { if (act(live, sim, { kind: 'tool', what: 'sow', tile: i }).ok) sows++; break; }
+  }
+  const print = (s) => JSON.stringify({ song: s.song.toFixed(6), pairs: s.pairs.map((p) => [p.def.id, p.tile, p.stage, p.young ?? 0]), terr: Array.from(s.terr).join(''), t: s.t.toFixed(4) });
+  const a = print(sim);
+  const again = await openLand(JSON.parse(JSON.stringify(live)), { until: end });
+  ok('the keeper acted, and it was written down', calls > 0 && live.actions.length === calls + sows, `${calls} calls, ${sows} sowings`);
+  ok('replaying the written acts gives the same land', print(again.sim) === a, `${sim.pairs.length} pairs`);
+  const bare = await openLand({ ...live, actions: [] }, { until: end });
+  ok('the acts matter: without them it is another land', print(bare.sim) !== a);
+}
+
+console.log(failed ? `\n${failed} failed` : '\nall passed');
+process.exit(failed ? 1 : 0);

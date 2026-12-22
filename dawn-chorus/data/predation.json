@@ -1,0 +1,269 @@
+{
+"about": "Birds that hunt birds: [share of the diet that is birds, prey mass at the 10th, 50th and 90th percentile as a fraction of the hunter's mass, number of diet analyses, source s species or g genus]. Built by data/predation.py from the Avian Diet Database (Hurlbert et al. 2021, Scientific Data 8:260, CC0).",
+"avi": {
+"Haliaeetus leucocephalus": [
+0.18,
+0.057,
+0.179,
+0.537,
+33,
+"s"
+],
+"Buteo jamaicensis": [
+0.09,
+0.057,
+0.456,
+0.801,
+25,
+"s"
+],
+"Falco sparverius": [
+0.11,
+0.187,
+0.291,
+0.673,
+23,
+"s"
+],
+"Buteo lagopus": [
+0.05,
+0.035,
+0.16,
+2.003,
+8,
+"s"
+],
+"Circus hudsonius": [
+0.21,
+0.065,
+0.085,
+0.303,
+10,
+"s"
+],
+"Falco peregrinus": [
+1.0,
+0.033,
+0.037,
+0.704,
+9,
+"s"
+],
+"Buteo swainsoni": [
+0.15,
+0.035,
+0.106,
+0.545,
+9,
+"s"
+],
+"Bubo scandiacus": [
+0.2,
+0.021,
+0.169,
+0.416,
+11,
+"s"
+],
+"Aquila chrysaetos": [
+0.13,
+0.042,
+0.259,
+0.434,
+33,
+"s"
+],
+"Falco columbarius": [
+0.98,
+0.121,
+0.141,
+0.289,
+8,
+"s"
+],
+"Astur cooperii": [
+0.72,
+0.062,
+0.183,
+0.386,
+19,
+"s"
+],
+"Lanius borealis": [
+0.06,
+0.2,
+0.308,
+0.525,
+4,
+"s"
+],
+"Bubo virginianus": [
+0.06,
+0.071,
+0.555,
+0.623,
+34,
+"s"
+],
+"Buteo platypterus": [
+0.23,
+0.07,
+0.141,
+1.17,
+13,
+"s"
+],
+"Accipiter striatus": [
+0.93,
+0.062,
+0.127,
+0.389,
+7,
+"s"
+],
+"Strix varia": [
+0.15,
+0.05,
+0.124,
+0.746,
+7,
+"s"
+],
+"Buteo regalis": [
+0.07,
+0.023,
+0.07,
+0.282,
+19,
+"s"
+],
+"Buteo plagiatus": [
+0.2,
+0.035,
+0.141,
+0.545,
+1,
+"p"
+],
+"Falco mexicanus": [
+0.39,
+0.037,
+0.088,
+0.427,
+14,
+"s"
+],
+"Astur atricapillus": [
+0.64,
+0.091,
+0.409,
+0.655,
+9,
+"s"
+],
+"Haliaeetus albicilla": [
+0.5,
+0.057,
+0.179,
+0.537,
+1,
+"p"
+],
+"Buteo albonotatus": [
+0.37,
+0.051,
+0.176,
+0.223,
+5,
+"s"
+],
+"Glaucidium gnoma": [
+0.4,
+0.17,
+0.432,
+0.887,
+4,
+"s"
+],
+"Astur gundlachi": [
+0.68,
+0.076,
+0.296,
+0.52,
+0,
+"g"
+],
+"Megascops asio": [
+0.07,
+0.066,
+0.222,
+0.584,
+7,
+"s"
+],
+"Buteo brachyurus": [
+1.0,
+0.024,
+0.129,
+0.185,
+1,
+"s"
+],
+"Aegolius funereus": [
+0.06,
+0.119,
+0.446,
+0.493,
+4,
+"s"
+],
+"Megascops kennicottii": [
+0.07,
+0.187,
+0.187,
+0.544,
+10,
+"s"
+],
+"Falco femoralis": [
+0.74,
+0.06,
+0.118,
+0.456,
+5,
+"s"
+],
+"Astur bicolor": [
+0.68,
+0.076,
+0.296,
+0.52,
+0,
+"g"
+],
+"Falco rusticolus": [
+0.76,
+0.06,
+0.118,
+0.456,
+2,
+"p"
+],
+"Bubo bubo": [
+0.13,
+0.046,
+0.362,
+0.519,
+0,
+"g"
+],
+"Astur gentilis": [
+0.68,
+0.076,
+0.296,
+0.52,
+0,
+"g"
+]
+}
+}

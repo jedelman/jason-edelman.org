@@ -109,6 +109,23 @@ const PROJECTS = [
     exclude: ['data', 'research', 'README.md', '.gitignore'],  // the pipeline and notes stay off the site
   },
   {
+    // Dawn Chorus, the bird game (2026-12-19). In the build so that a branch preview serves it over HTTPS,
+    // which is the only place a phone will give it a position. Nothing on the site links to it yet, and it
+    // is kept out of the sitemap below: whether and where it is listed is Jason's call.
+    name: 'dawn-chorus',
+    dir: 'dawn-chorus',
+    buildCmd: null,
+    outDir: '.',
+    required: true,
+    // the data pipeline, the checks and the test screenshots stay off the site
+    exclude: ['data', 'test', 'README.md', 'package.json',
+      'a1-first-dawn-whole-land.png', 'a2-summer-y2-far.png', 'a3-summer-y2-near.png', 'a4-dusk-gathering-far.png',
+      'a5-dusk-gathering-near.png', 'a6-ghost-chorus.png', 'a7-leaving-south.png', 'a8-winter-far.png',
+      'a9-winter-guests-near.png', 'b1-the-lifting.png', 'b2-final-card.png', 'b3-lapse-year-1.png',
+      'b4-lapse-middle.png', 'b5-lapse-late.png', 'b6-after-lapse.png',
+    ],
+  },
+  {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)
     dir: 'qri',
     buildCmd: null,
@@ -358,6 +375,8 @@ function shouldExclude(urlPath) {
   const last  = parts[parts.length - 1];
   // Exclude any 404 page at any depth
   if (last === '404') return true;
+  // Dawn Chorus is served but not listed until Jason links it from the site
+  if (parts[0] === 'dawn-chorus') return true;
   // Exclude stub/coming-soon pages (abolish-lawns stubs all return "In preparation")
   // We identify them by being in the known stub list
   const STUBS = new Set(['science']);

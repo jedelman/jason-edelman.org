@@ -1,0 +1,48 @@
+{
+  "lexicon": 1,
+  "id": "org.jason-edelman.dawnchorus.gift",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A gift for another player's land: a seed, a nest box, or a pair of birds. Found by its backlink to the recipient land.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": [
+          "recipient",
+          "kind",
+          "createdAt"
+        ],
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The land record it is for."
+          },
+          "kind": {
+            "type": "string",
+            "knownValues": [
+              "seed",
+              "box",
+              "pair"
+            ]
+          },
+          "sci": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "For a pair: which bird."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300,
+            "maxGraphemes": 140
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

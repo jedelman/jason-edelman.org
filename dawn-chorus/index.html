@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dawn Chorus</title>
+<meta name="claude:search" content="Dawn Chorus is a real-time bird habitat game. Each dawn a line of light crosses the land and every nesting pair sings as it is touched. Name a place anywhere in North America, from Greenland to Panama, the Caribbean and Hawaii, and the land becomes that country, with the birds that nest there, the ones that winter there and the ones that pass through. Call passing flocks down, shape the land so they can stay, and hold it against a growing town for four years.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1220">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/dawn-chorus.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="map" tabindex="0" aria-label="The land. Drag to move, scroll or pinch to zoom."></canvas>
+
+  <header id="top">
+    <div class="brand">Dawn Chorus<small id="where"></small></div>
+    <div class="clock" aria-live="off">
+      <div class="clock-line"><span id="season">Spring</span><span id="daytxt">Year 1</span></div>
+      <div class="yearbar" id="yearbar" aria-hidden="true"></div>
+    </div>
+    <div class="ribbon-wrap" title="Today, from dawn to night. Every song is drawn as it is sung.">
+      <canvas id="ribbon" aria-hidden="true"></canvas>
+    </div>
+    <div class="stat stat-song" title="Song: what the dawn chorus earns and what you spend">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="5" cy="12" rx="3.2" ry="2.4" transform="rotate(-20 5 12)"/><path d="M7.8 11.4V2.2c2.8.5 4.6 2 4.4 4.9" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <b id="song">10</b><small>Song</small>
+    </div>
+    <div class="stat stat-score" title="Score so far: young fledged and goals met">
+      <b id="score">0</b><small>Score</small>
+    </div>
+    <div class="speed" role="group" aria-label="Speed">
+      <button type="button" id="sp0" aria-label="Pause" title="Pause (Space)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10"/><rect x="9.5" y="3" width="3" height="10"/></svg></button>
+      <button type="button" id="sp1" aria-label="Normal speed" title="Normal speed">1&times;</button>
+      <button type="button" id="sp2" aria-label="Double speed" title="Double speed">2&times;</button>
+      <button type="button" id="sp4" aria-label="Four times speed" title="Four times speed">4&times;</button>
+    </div>
+    <button type="button" class="text-btn" id="watch" title="Play this morning through to now">This morning</button>
+    <button type="button" class="icon-btn" id="mute" aria-label="Sound" title="Sound (M)"></button>
+    <button type="button" class="text-btn" id="guideBtn" title="Field guide (G)">Guide</button>
+  </header>
+
+  <div id="goal" role="status"></div>
+
+  <aside id="sky" aria-label="Flocks overhead">
+    <h2>Overhead</h2>
+    <div id="offers"></div>
+  </aside>
+
+  <aside id="side" aria-label="Details">
+    <div id="inspect"></div>
+    <div id="log"><h2>Field notes</h2><ol id="logList"></ol></div>
+  </aside>
+
+  <nav id="tools" aria-label="Land works"></nav>
+
+  <div id="toasts" aria-live="polite"></div>
+  <div id="banner" aria-live="polite"></div>
+  <div id="overlay" hidden></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
