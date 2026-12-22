@@ -64,7 +64,13 @@ function push(now) {
     pushT = 0;
     if (pushing || !G.me || !G.keep || G.keep.visit) return;
     pushing = true;
-    try { await Account.writeLand(G.keep.land, Account.summaryOf(G.sim, G.book)); G.ui.syncAccount('saved'); }
+    const land = G.keep.land;
+    try {
+      // another browser may have written since this one last looked: keep what it wrote
+      const remote = await Account.readLand(), both = remote && Account.sameLand(remote, land) ? Account.merge(remote, land) : land;
+      await Account.writeLand(both, Account.summaryOf(G.sim, G.book)); G.ui.syncAccount('saved');
+      if (Account.ahead(both, land)) { G.saved = both; Land.save(both); if (G.keep && G.keep.land === land) await openKept(both); }
+    }
     catch (err) { G.ui.syncAccount('unsaved'); G.ui.toast(`Your land could not be saved to your account: ${err.message}. It is still kept in this browser.`, 'warn', -1, 8); }
     pushing = false;
   }, now ? 0 : 4000);
@@ -81,9 +87,9 @@ async function onAccount(did) {
   if (remote && local && Account.sameLand(remote, local)) {
     const both = Account.merge(remote, local);
     G.saved = both; Land.save(both);
-    if (G.keep && !G.keep.visit) { G.keep.land.actions = both.actions; if (both.actions.length > local.actions.length) await openKept(both); }
-    if (both.actions.length > remote.actions.length && G.keep && !G.keep.visit) push(true);
-    else if (both.actions.length > remote.actions.length) Account.writeLand(both).catch(() => {});
+    if (G.keep && !G.keep.visit) { if (Account.ahead(both, G.keep.land)) await openKept(both); else G.keep.land = both; }
+    if (Account.ahead(both, remote) && G.keep && !G.keep.visit) push(true);
+    else if (Account.ahead(both, remote)) Account.writeLand(both).catch(() => {});
   } else if (remote) {
     if (local) { try { localStorage.setItem('dawnchorus.land.before', JSON.stringify(local)); } catch (e) { /* storage may be unavailable */ } }
     G.saved = remote; Land.save(remote);
@@ -108,35 +114,46 @@ async function openKept(land, visit = null, opts = {}) {
   G.ui.busy(days > 2 ? `Catching up on ${days} days\u2026` : 'Opening your land\u2026');
   let got;
   const book = createBook();
+  const until = opts.live ? live : Land.openAt(land, live);
   try {
-    got = await Land.openLand(land, { until: opts.live ? live : Land.dayTick(live), onEvents: (evs) => { for (const e of evs) observe(book, e); }, onProgress: (n) => my === opening && G.ui.busy(`Catching up: day ${Math.floor(n / Math.round(30 / STEP)) + 1} of ${days + 1}\u2026`) });
+    got = await Land.openLand(land, { until, onEvents: (evs) => { for (const e of evs) observe(book, e); }, onProgress: (n) => my === opening && G.ui.busy(`Catching up: day ${Math.floor(n / Math.round(30 / STEP)) + 1} of ${days + 1}\u2026`) });
   } catch (err) { G.ui.busy(null); G.ui.toast(`This land would not open: ${err.message}`, 'warn', -1, 8); if (my === opening) G.keep = before; return false; }
   if (my !== opening) return false;
   G.ui.busy(null);
   G.place = got.place;
-  G.keep = { land, watching: !opts.live, visit };
+  G.keep = { land, watching: !opts.live && until < live, visit, run: got.run };
+  if (!visit) {
+    // this version of the game has taken the land up: write down when, so its past stays as it was
+    if (got.moved) land.pins = [...(land.pins || []), got.moved];
+    looked(); Land.save(land);
+  }
   walkAt = opts.at || null; useSim(got.sim, book); walkAt = null;
   if (!visit) G.ui.whileAway(land, book);
+  if (!visit && got.moved) push(true);
   if (!visit) G.saved = land;
   document.body.classList.add('keep');
   G.paused = false; G.speed = 2;
   G.ui.syncSpeed(); G.ui.syncPlace();
   return true;
 }
+// The keeper has seen the land as it is now, so no later version of the game may change it up to here.
+function looked() { if (G.keep && !G.keep.visit) G.keep.land.seen = Math.max(G.keep.land.seen || 0, G.sim.ticks); }
+addEventListener('pagehide', () => { if (G.keep && !G.keep.visit) { looked(); Land.save(G.keep.land); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.keep && !G.keep.visit) { looked(); Land.save(G.keep.land); } });
 // Catch the sim up to the real moment, or (watching this morning) let it run toward it at speed.
 function keepTime(dt) {
   const sim = G.sim, live = Land.tickAt(G.keep.land, Date.now());
   if (sim.ticks >= live) { if (G.keep.watching) { G.keep.watching = false; G.ui.keepCaught(); } sim.acc = 0; return; }
-  if (!G.keep.watching) { sim.runTo(Math.min(live, sim.ticks + 300)); if (sim.dayIdx() !== pushedDay && !G.keep.visit) push(); return; }
+  if (!G.keep.watching) { G.keep.run(Math.min(live, sim.ticks + 300)); if (sim.dayIdx() !== pushedDay && !G.keep.visit) push(); return; }
   sim.acc += dt * (G.walk && G.walk.on ? WALK_PACE : G.speed);
   const n = Math.min(Math.floor(sim.acc / STEP), live - sim.ticks, 400);
   sim.acc -= n * STEP;
-  sim.runTo(sim.ticks + n);
+  G.keep.run(sim.ticks + n);
 }
 // Before the keeper acts, the land must be at the real moment: an act is written down at the tick it happens.
 // A visited land is someone else's: it can be watched, not changed.
 function visiting() { if (!G.keep || !G.keep.visit) return false; G.audio.cue('deny'); G.ui.toast(G.keep.visit.wild ? 'No one keeps this land. You can walk it, not change it.' : `This is ${G.keep.visit.name}'s land. You can watch it, not change it.`, 'warn', -1, 5); return true; }
-function toNow() { if (G.keep && G.keep.watching) { G.keep.watching = false; G.sim.runTo(Land.tickAt(G.keep.land, Date.now())); G.sim.acc = 0; G.ui.keepCaught(); } }
+function toNow() { if (G.keep && G.keep.watching) { G.keep.watching = false; G.keep.run(Land.tickAt(G.keep.land, Date.now())); G.sim.acc = 0; G.ui.keepCaught(); } }
 
 // ---------- what the hand can do ----------
 Object.assign(G.do, {

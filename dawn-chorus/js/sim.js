@@ -10,6 +10,7 @@ import {
 import { CLASSIC_LAND } from './biomes.js';
 import { arriving, party, groupOf } from './groups.js';
 import { dawnLead } from './dawnlight.js';
+import { pack, unpack } from './state.js';
 import { nestRobbers, BIRD_ROBBERS, COWBIRD, GUILD, robberName, robberShort } from './nestpred.js';
 
 const STEP = 0.1;
@@ -1538,6 +1539,37 @@ export function createSim(opts = {}) {
   Object.assign(sim, { canNest, validSites, bestSite, siteScore, call, act, toolCheck, offerCost, reqOK, songBase, guardOf, capOf, prodMult });
   sim.limits = (p) => (p.limit >= 0 ? FOODS[p.limit] : null);
 
+  // ---------- handing the land on ----------
+  // Everything the land is at this moment, for another version of the game to go on from (js/land.js). What the place
+  // itself gives (its ground, its lists of birds) is not in it: that comes from whichever version takes the land up.
+  const GIVEN = new Set(['seed', 'land', 'guests', 'calendar', 'cowbirds', 'events']);
+  const allBirds = () => [...SPECIES, ...(sim.guests ? [...sim.guests.winter, ...sim.guests.passing] : [])];
+  sim.snapshot = () => {
+    const state = {}; for (const k of Object.keys(sim)) if (typeof sim[k] !== 'function' && !GIVEN.has(k)) state[k] = sim[k];
+    const birds = allBirds();
+    return {
+      ids: birds.map((d) => [d.id, d.sci]), order: SPECIES.map((d) => d.sci),
+      data: pack({ state, own: { R: R.at(), GR: GR.at(), burning, told, sanctDirty, lastDay, lastSeason, lastYear, secAcc, departed, departedYear } }, new Map(birds.map((d) => [d, d.sci]))),
+    };
+  };
+  function restore(snap) {
+    const birds = new Map(allBirds().map((d) => [d.sci, d]));
+    const { state, own } = unpack(snap.data, birds, new Map(snap.ids.map(([id, sci]) => [id, birds.has(sci) ? birds.get(sci).id : null])));
+    const fresh = sim.stats.bySp;
+    for (const [k, v] of Object.entries(state)) {
+      if (ArrayBuffer.isView(v)) sim[k].set(v); else if (k === 'pairsAt' || k === 'work') v.forEach((x, i) => { sim[k][i] = x; }); else sim[k] = v;
+    }
+    for (const id of Object.keys(fresh)) if (!sim.stats.bySp[id]) sim.stats.bySp[id] = fresh[id]; // birds new to this version
+    // the days played back hold each pair as (hex, place in the list of birds)
+    const now = snap.order.map((sci) => (birds.has(sci) ? SPECIES.indexOf(birds.get(sci)) : -1));
+    for (const h of sim.history) { const ps = []; for (let i = 0; i < h.pairs.length; i += 2) if (now[h.pairs[i + 1]] >= 0) ps.push(h.pairs[i], now[h.pairs[i + 1]]); h.pairs = Uint16Array.from(ps); }
+    R.go(own.R); GR.go(own.GR);
+    burning.length = 0; burning.push(...own.burning);
+    told.clear(); for (const [k, v] of own.told) told.set(k, v);
+    ({ sanctDirty, lastDay, lastSeason, lastYear, secAcc, departed, departedYear } = own);
+    siteCache.clear();
+  }
+
   // ---------- begin ----------
   genLand();
   chooseGoals();
@@ -1561,6 +1593,7 @@ export function createSim(opts = {}) {
     if (b >= 0) settle(SP.cawr, b, { from: 'start' });
     for (const p of sim.pairs) { p.st = 'idle'; for (const g of p.ad) g.ph = 0; }
   }
+  if (opts.from) restore(opts.from);
   sim.events.length = 0;
   return sim;
 }
