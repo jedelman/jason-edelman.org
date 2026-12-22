@@ -1,0 +1,11 @@
+{
+  "name": "Operator Field",
+  "short_name": "Op Field",
+  "description": "A touch FM synth, loaded with dubstep basses. Pick a sound, press the pad, slide up to open it. Then drag the dots: the two sitting close together are the wobble.",
+  "icons": [{ "src": "/icon.png", "sizes": "512x512" }],
+  "screenshots": [{ "src": "/banner.png", "sizes": "1280x720" }],
+  "sizing": { "width": 420, "height": 640, "minWidth": 300, "minHeight": 480 },
+  "categories": ["music", "tools"],
+  "background_color": "#040504",
+  "theme_color": "#040504"
+}
