@@ -10,7 +10,7 @@ const $ = (s) => document.querySelector(s), canvas = $('#view'), QS = new URLSea
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let touch = matchMedia('(pointer: coarse)').matches;
 const fill = (s) => s.replace(/(^|[.!?] )?\{(turn|plan)\}/g, (m, start, k) => { const v = touch ? 'tap ' + UI[k] : 'press ' + (k === 'turn' ? 'E' : 'M'); return start === undefined ? v : start + v[0].toUpperCase() + v.slice(1); });
 document.body.classList.toggle('touch', touch);
-$('#title').textContent = TITLE; $('#sub').textContent = SUBTITLE; $('#intro').textContent = INTRO; $('#go').textContent = START; $('#how').textContent = fill(touch ? HOW.touch : HOW.keys);
+$('#title').textContent = TITLE; if ($('#sub')) $('#sub').textContent = SUBTITLE; /* a cached older page has no subtitle */ $('#intro').textContent = INTRO; $('#go').textContent = START; $('#how').textContent = fill(touch ? HOW.touch : HOW.keys);
 
 const G = makeGL(canvas);
 if (!G) { $('#how').textContent = UI.nogl; $('#go').hidden = true; throw new Error(UI.nogl); }
