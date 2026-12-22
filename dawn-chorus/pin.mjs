@@ -35,7 +35,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (git('status', '--porcelain', '--', 'js').toString().split('\n').some((l) => l && isEngine(l.slice(3).replace(/^.*?js\//, '')))) { console.error('Commit the engine files first: the pin is that commit.'); process.exit(1); }
     const at = process.argv.indexOf('--base'), base = at > 0 ? process.argv[at + 1] : 'origin/main';
     const head = git('rev-parse', 'HEAD').toString().trim();
-    let live = ''; try { live = git('show', `${base}:./js/engine.js`).toString(); } catch (e) { /* nothing was pinned yet */ }
+    let live = ''; try { live = execFileSync('git', ['show', `${base}:./js/engine.js`], { cwd: HERE, stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch (e) { /* nothing was pinned yet */ }
     const past = live ? [...listOf(live), field(live, 'ENGINE')] : [];
     for (const c of past) {
       const dir = join(HERE, 'engines', c);

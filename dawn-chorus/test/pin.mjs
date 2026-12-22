@@ -63,13 +63,13 @@ ok('the engine files are the ones pinned', hashOf(join(ROOT, 'js')) === HASH, EN
   // stopped, written out as text, taken up again by a fresh sim: nothing may differ
   const eng = await loadEngine(ENGINE);
   for (const [name, land] of [['Seattle', SEATTLE], ['Norfolk', NORFOLK]]) {
-    const m = Land.middle(land.cell), full = (await Land.openLand({ ...land, engine: ENGINE, pins: [] }, { until: 100 * TPD })).sim, want = whole(full);
-    const stops = [0, 17, 30, 45, 299, 300, 3 * TPD + 5, 41 * TPD + 33, 69 * TPD + 250, 99 * TPD + 299], bad = [];
-    for (const n of stops) {
-      const o = { seed: land.seed, first: full.calendar.first, lat: m.lat, lon: m.lon };
-      const a = (await eng.replay({ ...o, acts: land.actions.filter((x) => x.t <= n), until: n })).sim;
-      const b = (await eng.replay({ ...o, snap: JSON.parse(whole(a)), acts: land.actions.filter((x) => x.t > n), until: 100 * TPD })).sim;
-      if (whole(b) !== want) bad.push(n);
+    const m = Land.middle(land.cell), stops = [0, 17, 30, 45, 299, 300, 3 * TPD + 5, 41 * TPD + 33, 69 * TPD + 250, 90 * TPD + 299], bad = [];
+    const ends = stops.map((n, i) => (i === 7 ? 100 * TPD : n + 8 * TPD + 3)), at = new Map(); // one of them goes on for two months
+    const full = await eng.replay({ seed: land.seed, first: Math.round(Date.parse(land.firstDay) / 864e5), lat: m.lat, lon: m.lon, acts: land.actions, until: 0 });
+    for (const n of [...stops, ...ends].sort((a, b) => a - b)) { full.run(n); full.sim.events.length = 0; full.sim.notes.length = 0; at.set(n, whole(full.sim)); }
+    for (let i = 0; i < stops.length; i++) {
+      const b = await eng.replay({ seed: land.seed, first: full.sim.calendar.first, lat: m.lat, lon: m.lon, snap: JSON.parse(at.get(stops[i])), acts: land.actions.filter((x) => x.t > stops[i]), until: ends[i] });
+      if (whole(b.sim) !== at.get(ends[i])) bad.push(stops[i]);
     }
     ok(`a land handed on at any moment goes on just the same: ${name}`, !bad.length, bad.length ? 'differs at ' + bad : `${stops.length} moments, ${land.actions.length} acts`);
   }
@@ -114,7 +114,7 @@ ok('the engine files are the ones pinned', hashOf(join(ROOT, 'js')) === HASH, EN
 
   // a bird taken off the lists altogether
   const gone = old.sim.pairs.find((p) => p.def.gen).def;
-  const Less = await make('less', (swap) => swap('sim.js', 'const allBirds = () => [', `for (let i = SPECIES.length - 1; i >= 0; i--) if (SPECIES[i].sci === '${gone.sci}') SPECIES.splice(i, 1);\n  const allBirds = () => [`));
+  const Less = await make('less', (swap) => swap('atlas.js', '  setGroundNames(place.land.names, place.land.lawn);', `  place.species = place.species.filter((d) => d.sci !== '${gone.sci}');\n  setGroundNames(place.land.names, place.land.lawn);`));
   const less = await bookOf(Less, { ...land, pins: [{ t: H, commit: NEXT }] }, end);
   ok('a bird the new version does not have is gone, and the rest stay', !less.sim.pairs.some((p) => !p.def || p.def.sci === gone.sci) && less.sim.pairs.length > 20, `${gone.name} left out, ${less.sim.pairs.length} pairs`);
 }

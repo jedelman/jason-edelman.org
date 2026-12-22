@@ -122,12 +122,12 @@ async function openKept(land, visit = null, opts = {}) {
   G.ui.busy(null);
   G.place = got.place;
   G.keep = { land, watching: !opts.live && until < live, visit, run: got.run };
+  walkAt = opts.at || null; useSim(got.sim, book); walkAt = null;
   if (!visit) {
     // this version of the game has taken the land up: write down when, so its past stays as it was
     if (got.moved) land.pins = [...(land.pins || []), got.moved];
     looked(); Land.save(land);
   }
-  walkAt = opts.at || null; useSim(got.sim, book); walkAt = null;
   if (!visit) G.ui.whileAway(land, book);
   if (!visit && got.moved) push(true);
   if (!visit) G.saved = land;

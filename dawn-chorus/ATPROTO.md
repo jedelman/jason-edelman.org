@@ -38,9 +38,27 @@ over: nesting as documented, flock sizes, hunters, nest robbers by place, songs 
 - **Catch-up:** on opening, the browser replays from the last checkpoint to now (about 55 ms a sim day today), and
   "Watch today" plays today's dawn at the classic speed.
 - **Determinism:** only exact IEEE arithmetic in the tick path (no `Math.exp`, `Math.pow`, `Math.log`, and no random
-  comparators passed to `sort`), a seeded generator, and an `engine` version in the record. If the engine changes,
-  a land is replayed with the new engine: its past is dreamt again. Checkpoints (a serialized state every season)
-  are stage 3, so a long-kept land loads fast and engine changes can keep the past.
+  comparators passed to `sort`), a seeded generator, and the rules pinned by commit (below). Checkpoints (a
+  serialized state every season) are stage 3, so a long-kept land loads fast. `sim.snapshot()` already writes one.
+
+## The pin
+
+Jason, 12-22: "Let's just add a commit-version pin to our data structure."
+
+A land names the rules it grew under as git commits: `engine` is the one it began with, and `pins` lists each later one
+with the tick it took the land up, `[{ t, commit }]`. The "engine" is every file a replay runs or reads (`pin.mjs`
+lists them), not the page around it.
+
+- **Replay** goes stretch by stretch. Each engine plays its own stretch, then hands the land on as it stood
+  (`sim.snapshot()`, `js/state.js`). Birds cross by scientific name, since a bird's id can move when the data changes.
+- **A new version takes a land up when its keeper next opens it**, after everything the keeper has seen or done, and
+  the pin is written to the record then. A visitor sees the same handover but writes nothing.
+- **Changing the rules:** commit the change to the engine files, run `node pin.mjs`, commit what it writes. It keeps
+  the engine that was live whole in `engines/<commit>/` and names the new commit in `js/engine.js`. The site build
+  fails if the engine files have changed without this. **Merge with a merge commit, never a squash,** or the commit a
+  land names is not in the history.
+- **What it cannot do:** `js/sun.js` and the clock in `js/land.js` turn real time into ticks and are not pinned. A
+  change there would move when things happen, so leave them alone.
 
 ## Records (lexicons in `lexicons/`)
 
@@ -48,7 +66,7 @@ All in the player's own repo, under `org.jason-edelman.dawnchorus.*`. Nothing el
 
 | Record | Key | What it holds | Found by |
 |---|---|---|---|
-| `land` | `self` | The place (quarter-degree cell, as integers: lat × 4, lon × 4), seed, first day, engine version, the action log, and a summary for the world view (species and pairs, last chorus) | Constellation backlinks to the world URL `https://jason-edelman.org/dawn-chorus/` |
+| `land` | `self` | The place (quarter-degree cell, as integers: lat × 4, lon × 4), seed, first day, the pinned rules, the action log, and a summary for the world view (species and pairs, last chorus) | Constellation backlinks to the world URL `https://jason-edelman.org/dawn-chorus/` |
 | `migrant` | TID | Young birds leaving one land for another: species, number, origin land, destination land, date | Constellation backlinks to the destination land's at-uri |
 | `gift` | TID | A seed, a box or a pair, for one land | Constellation backlinks to the recipient land's at-uri |
 
@@ -70,7 +88,8 @@ the day it was accepted, so the replay stays the same everywhere) and writes `la
    aside in `dawnchorus.land.before`). "Other keepers' lands" lists every land found by backlink in Constellation,
    leaving out accounts the keeper has blocked (mutes are private to Bluesky and can't be read with this scope), and
    a land can be visited: replayed and watched, not changed. Checked with a stand-in PDS in `test/land.mjs`, and on a
-   loopback address up to Bluesky's authorization page; a full sign-in needs a person with an account.)*
+   loopback address up to Bluesky's authorization page. Jason signed in for real on 12-22 and keeps the first land,
+   in Seattle.)*
 3. **The dawn wave.** A map of North America with every land on it and the real terminator crossing it; each land
    sings from its summary as the line passes. Checkpoints.
 4. **Flyways.** In autumn a land's young leave. Where they go: a player land whose cell has the species in winter or

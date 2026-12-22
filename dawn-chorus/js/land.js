@@ -46,7 +46,8 @@ export function openAt(land, live) {
   if (last.commit === ENGINE) return Math.min(live, Math.max(day, last.t));
   return Math.min(live, Math.max(day, last.t + 1, (land.seen || 0) + 1, ...land.actions.map((a) => a.t + 1)));
 }
-export const dayTick = (n) => Math.floor(n / TICKS_PER_DAY) * TICKS_PER_DAY;
+export const dayTick = (n) => dayOf(n) * TICKS_PER_DAY;
+export const dayOf = (n) => Math.floor(n / TICKS_PER_DAY);
 
 // A new land where a place is, begun on the day that has most recently begun there.
 export function newLand(lat, lon, now = Date.now(), seed = (Math.random() * 4294967295) >>> 0) {
