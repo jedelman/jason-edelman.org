@@ -119,6 +119,15 @@ ok('the engine files are the ones pinned', hashOf(join(ROOT, 'js')) === HASH, EN
   ok('a bird the new version does not have is gone, and the rest stay', !less.sim.pairs.some((p) => !p.def || p.def.sci === gone.sci) && less.sim.pairs.length > 20, `${gone.name} left out, ${less.sim.pairs.length} pairs`);
 }
 
+// ---------------------------------------------------------------- the first real change of rules: winter guests (12-22)
+if (PAST.includes(FIRST)) {
+  const land = { ...structuredClone(SEATTLE), engine: FIRST, pins: [{ t: 20 * TPD + 50, commit: PAST[1] || ENGINE }] };
+  const kinds = async (until, l = land) => { const { sim } = await Land.openLand(l, { until }); return sim.wintering.map((w) => w.def.sci).sort().join(); };
+  const at = await kinds(20 * TPD + 50);
+  ok('the first land\u2019s December stays the December it had', at === await kinds(20 * TPD + 50, { ...land, pins: [] }) && at === await kinds(5 * TPD), `${at.split(',').length} guests`);
+  ok('and its guests begin to come and go after that', (await kinds(45 * TPD)) !== at);
+}
+
 // ---------------------------------------------------------------- the record
 {
   const c = 'c'.repeat(40), d = 'd'.repeat(40), base = { world: Land.WORLD, cell: { lat4: 190, lon4: -490 }, seed: 5, firstDay: '2026-12-22', actions: [], createdAt: '2026-12-22T15:58:51.000Z' };

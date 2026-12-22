@@ -107,14 +107,24 @@ export function createSim(opts = {}) {
     return out;
   }
   const sawGuest = (d) => { if (!sim.guestSeen.has(d.id)) sim.guestSeen.set(d.id, year()); };
-  function winterGuests() {
-    sim.wintering = [];
+  // On the real calendar a winter is ninety days, so guests come and go (the game's own numbers, in days: a stray looks
+  // in, a common bird stays for months). In a classic game's three-day winter, whoever comes stays.
+  const STAY = [2, 6, 18, 45];
+  const leaves = (def, d) => d + Math.max(1, Math.round(STAY[def.cls] * (0.5 + GR())));
+  function winterGuests(d, all = true) {
+    if (all) sim.wintering = [];
     const g = sim.guests;
     if (!g || !g.winter.length || sim.finalPhase) return;
+    // a land taken up from an earlier version of the game has guests with no day to leave on: they get one now
+    for (const w of sim.wintering) if (w.until == null) w.until = leaves(w.def, d);
+    sim.wintering = sim.wintering.filter((w) => w.until > d);
+    const here = new Set(sim.wintering.map((w) => w.def)), most = Math.min(14, 4 + Math.ceil(g.winter.length / 4));
+    const room = (CAL ? Math.min(most, Math.ceil(g.winter.length * 0.75)) : most) - here.size; // where few winter, not all at once
+    if (room <= 0) return;
     const ground = new Map(); // kind of ground -> hexes of it
     for (let i = 0; i < N; i++) { const t = terr[i]; if (t === T.PAVE) continue; if (!ground.has(t)) ground.set(t, []); ground.get(t).push(i); }
-    const fits = (d) => d.haunts.some((t) => ground.has(t));
-    const who = drawGuestsFrom(g.winter, Math.min(14, 4 + Math.ceil(g.winter.length / 4)), fits);
+    const fits = (b) => !here.has(b) && b.haunts.some((t) => ground.has(t));
+    const who = drawGuestsFrom(g.winter, room, fits);
     for (const def of who) {
       const tiles = [];
       const where = ground.get(def.haunts.find((t) => ground.has(t)));
@@ -122,7 +132,7 @@ export function createSim(opts = {}) {
       const flocks = (alone ? 2 : 1) + (def.cls >= 2 ? 1 : 0) + (def.cls >= 3 ? 1 : 0);
       const ns = [];
       for (let k = 0; k < flocks; k++) { tiles.push(where[(GR() * where.length) | 0]); ns.push(party(def, GR())); }
-      sim.wintering.push({ def, tiles, ns, n: Math.max(...ns) });
+      sim.wintering.push({ def, tiles, ns, n: Math.max(...ns), ...(CAL ? { until: leaves(def, d) } : {}) });
       sawGuest(def);
     }
     if (who.length) ev('guests', { defs: who, of: g.winter.length });
@@ -1493,14 +1503,14 @@ export function createSim(opts = {}) {
     if (se !== lastSeason) {
       lastSeason = se;
       ev('season', { season: se, year: yr });
-      if (se === 3) winterGuests(); else if (se === 0) sim.wintering = [];
+      if (se === 3) winterGuests(d); else if (se === 0) sim.wintering = [];
       seasonPowers(se);
       scheduleWeather(se);
       if (CAL ? d > 0 : !(yr === 0 && se === 0)) { buildOut(); placeStakes(STAKES_PER_SEASON[Math.min(yr, STAKES_PER_SEASON.length - 1)] + (se === 3 ? 1 : 0)); }
       else placeCats();
       if ((se === 0 || se === 1) && !(yr === 0 && se === 0)) invaders();
       touch();
-    }
+    } else if (CAL && se === 3) winterGuests(d, false);
     startChorus();
     trackPeaks();
     snapshot(d);

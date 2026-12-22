@@ -105,6 +105,8 @@ month finds the same land. A keeper cannot yet see that someone walked through.
 
 ## Open
 
+- **How long a winter guest stays** is the game's own (12-22): about two days for a stray, six for a scarce bird, eighteen
+  for a fairly common one, forty-five for a common one, each give or take half. eBird's weekly counts could time them.
 - **Survival over winter** is still the game's own (92% of returning pairs whose young fledged). It needs a source.
 - **Arrival dates** are the season's, not the species'. eBird's monthly presence could time them.
 - **Moderation:** lands are public; blocked and muted accounts are filtered on the reader's side only.
