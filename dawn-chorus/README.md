@@ -30,6 +30,26 @@ painted by hand, and the rest are voiced from their measurements. Every one, the
 drawn to scale from its own measurements. See "Real places" below. The land described above, with
 its thirty birds, is still there as "the classic land".
 
+## On foot
+
+"Walk" in the top bar (or F) goes down onto the land. The same land, at 0.6 metres to a map pixel, is 1,405 by 819
+metres, drawn with WebGL2 and no library. The birds there are the pairs and guests that are on the map: nesting birds
+keep near their nests, sing, feed and roost, and fly off if walked up to. Hold one in the ring in the middle of the
+view for a second and it is met: its name, and a line in a list kept in this browser. The sun, the stars' dimming and the
+season come from the land's own date and place, and at dawn the line of light crosses the ground.
+
+On a kept land the edge is not the end. Each side leads to the next quarter-degree square, with its own birds and
+country: your land, another keeper's, or, where no one keeps it, a land made from the square itself and the month,
+the same for everyone who walks there. Walking changes nothing on any land.
+
+What is the game's own here, and not measured:
+
+- Small birds are drawn larger than life so they can be seen: about 2.4 times for the smallest, falling to 1.2.
+- How near a bird lets you come is set from its body mass by a rule of the game's.
+- Birds of passage on foot are drawn from the place's list as you walk; they are not the ones the land's record holds.
+- The squares are about 25 km across and the ground between their edges is not there: a step over the edge is a journey.
+- Hills, plants, houses and clouds are invented to suit the kind of ground. They are not the real terrain.
+
 ## Run it
 
 Serve this folder with anything static and open `index.html`:
@@ -53,6 +73,11 @@ Serve this folder with anything static and open `index.html`:
 | `js/sun.js` | Sunrise, sunset and civil twilight for a date and place (NOAA's low-precision equations), and when a kept land's day starts. |
 | `js/account.js`, `client-metadata.json` | Signing in with Bluesky (the OAuth client the library already serves), keeping the land in the keeper's own repository, and finding other keepers' lands. Only on jason-edelman.org, or the whole repository served on a loopback address. |
 | `js/book.js` | The field guide that fills itself in. Each bird of the place gets a page the first time it shows itself on the land, and the page fills as it is heard singing, found nesting and seen to raise young. It is read off the sim's events, so a kept land's replay writes the same book. |
+| `js/walk.js` | Going on foot: moving, looking, finding and meeting a bird, the compass, and stepping over an edge into the next square. |
+| `js/walkland.js` | The map's hexes as ground: heights, colours, every tree, shrub, reed and house. Pure arithmetic, runs in Node. |
+| `js/walkbirds.js` | What each bird does near the walker: where it sits, how it moves, when it flies. Reads the sim and never changes it. |
+| `js/walkgl.js` | Draws the walk in WebGL2, and gives up detail when the machine is slow. |
+| `js/lifelist.js` | The birds met on foot, kept in this browser. |
 | `js/land.js` | A land kept on the real calendar: its square, seed, first day and the list of what its keeper did. Opening it replays the sim to now (see `ATPROTO.md`). |
 | `js/biomes.js` | The 15 Level I regions as land recipes: what each kind of ground is called there, how much of each, the winter, whether trees grow. |
 | `js/atlas.js` | From a point on the map to a place: its region, its June list, and a playable bird made from each species' measurements. Also the place-name search. |
@@ -61,9 +86,10 @@ Serve this folder with anything static and open `index.html`:
 
 ## Checks
 
-    npm run check            # headless checks on the sim, on the classic land (62 of them)
-    npm run check:places     # headless checks on the map, the lists and the generated birds (91 of them, about three minutes)
+    npm run check            # headless checks on the sim, on the classic land (80 of them)
+    npm run check:places     # headless checks on the map, the lists and the generated birds (98 of them, about three minutes)
     node test/land.mjs       # a land on the real calendar: the sun, the clock, the seasons, and replaying a land from its acts
+    node test/walk.mjs       # the walk: the sun's place in the sky, the ground, the birds on it, the squares past the edge
     node test/bot.mjs steward 1   # one headless game: idle, caller, steward, human or casual, then a seed
     node test/play.mjs <dir> 1440 900 full   # plays the real page in a browser and saves screenshots
     node test/life.mjs <dir> 1440 900        # the same, for the sights that need many birds on the land

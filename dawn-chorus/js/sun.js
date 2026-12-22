@@ -42,3 +42,17 @@ export function dayStart(date, lat, lon) {
   const s = sunOn(date, lat, lon);
   return (s.dawn ?? s.noon - 7 * 3600000) - CHORUS_MS / 2;
 }
+
+// Where the sun stands at a moment: height above the horizon and compass bearing, in radians (bearing from north,
+// clockwise). The same low-precision solar position as sunOn. Drawn in the walk (js/walkgl.js); never in a replay.
+export function sunAt(ms, lat, lon) {
+  const d = julian(ms) - J2000;
+  const M = ((357.5291 + 0.98560028 * d) % 360 + 360) % 360;
+  const C = 1.9148 * Math.sin(M * RAD) + 0.02 * Math.sin(2 * M * RAD) + 0.0003 * Math.sin(3 * M * RAD);
+  const L = ((M + C + 180 + 102.9372) % 360) * RAD, e = 23.4397 * RAD;
+  const dec = Math.asin(Math.sin(L) * Math.sin(e)), ra = Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L));
+  const H = (280.16 + 360.9856235 * d + lon) * RAD - ra, la = lat * RAD;
+  const alt = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(la) - Math.tan(dec) * Math.cos(la)) + Math.PI;
+  return { alt, az: (az + 2 * Math.PI) % (2 * Math.PI) };
+}

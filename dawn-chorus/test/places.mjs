@@ -1,6 +1,6 @@
 // node test/places.mjs : headless checks on the real places. Exits non-zero if one fails.
 // The classic land has its own checks in check.mjs; this file is about the map, the lists and the generated birds.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { play } from './bot.mjs';
 import { createSim } from '../js/sim.js';
 import * as D from '../js/data.js';
@@ -369,7 +369,11 @@ ok('leaving a place puts the classic thirty back', D.SPECIES.length === 30 && D.
 // ---------------------------------------------------------------- nothing leaves the page
 {
   const src = ['js/atlas.js', 'js/biomes.js', 'js/ui.js', 'js/main.js'].map(read).join('\n');
-  ok('no code that could send a location anywhere', !/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.src\s*=\s*[`'"]https?:/.test(src));
+  // Only three files may use the network: the account (its own records, and other keepers'), and the two that load songs.
+  const net = /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\.src\s*=\s*[`'"]https?:/;
+  const talks = readdirSync(new URL('js/', here)).filter((f) => f.endsWith('.js') && net.test(read('js/' + f)));
+  ok('no code that could send a location anywhere: only the account and the songs use the network', talks.join() === 'account.js,audio.js,songs.js', talks.join(', '));
+  ok('and the account code never touches the browser\u2019s position', !/geolocation|coords|latitude|longitude/.test(read('js/account.js')));
   // The only files the place code asks for are its own modules. One of them must not be chosen by where the player is.
   const asked = [...src.matchAll(/import\(\s*([^)]+)\)/g)].map((m) => m[1].trim());
   const byPlace = asked.filter((a) => a.includes('${')), atlas = read('js/atlas.js');

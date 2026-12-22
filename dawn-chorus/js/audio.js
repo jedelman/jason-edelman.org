@@ -185,6 +185,8 @@ export function createAudio() {
       case 'tick': tone(1800, 1500, 0.04, 0.05, 'sine', 0, pan, 0); break;
       case 'pick': tone(660, 880, 0.09, 0.07, 'triangle', 0, pan, 0.2); break;
       case 'deny': tone(190, 140, 0.14, 0.12, 'triangle', 0, pan, 0); break;
+      case 'step': hiss(620 + Math.random() * 260, 0.8, 0.075, 0.035, 0, pan); break;
+      case 'wade': hiss(480, 0.7, 0.2, 0.07, 0, pan); tone(520, 900, 0.06, 0.02, 'sine', 0.05, pan); break;
       case 'place': tone(240, 170, 0.09, 0.16, 'triangle', 0, pan); hiss(1800, 1, 0.06, 0.08, 0, pan); break;
       case 'plant': hiss(900, 0.8, 0.22, 0.12, 0, pan); tone(330, 440, 0.16, 0.06, 'sine', 0.05, pan); break;
       case 'water': for (let k = 0; k < 4; k++) tone(700 + k * 260, 1500 + k * 300, 0.07, 0.05, 'sine', k * 0.06, pan); break;

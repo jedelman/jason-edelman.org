@@ -87,6 +87,7 @@ export function fromRecord(v) {
 
 // Two copies of the same land (same square, seed and first day) keep every act either has written; acts are only
 // ever added, and an act that no longer fits when replayed simply does nothing.
+export const handleOf = async (did) => (await getJson(`${APPVIEW}/xrpc/app.bsky.actor.getProfile?actor=${encodeURIComponent(did)}`)).handle;
 export const sameLand = (a, b) => !!(a && b && a.seed === b.seed && a.firstDay === b.firstDay && a.cell.lat4 === b.cell.lat4 && a.cell.lon4 === b.cell.lon4);
 export function merge(a, b) {
   const key = (x) => `${x.t}|${x.kind}|${x.what}|${x.tile}`, seen = new Set(), actions = [];
