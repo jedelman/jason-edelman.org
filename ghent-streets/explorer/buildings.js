@@ -7,7 +7,7 @@ import * as THREE from 'three';
 const D2R = Math.PI / 180;
 const WALL = ['brick', 'brick', 'siding', 'shingle', 'plain', 'stone'];
 
-class Buf {
+export class Buf {
   constructor() { this.pos = []; this.nor = []; this.col = []; this.uv = []; this.idx = []; }
   get n() { return this.pos.length / 3; }
   // A flat polygon given in order round its edge, facing n; uv in metres.
@@ -204,8 +204,8 @@ export function addBuilding(B, r, dark, opts = {}) {
     const e = (style === 'iron' ? 0.07 : 0.24 * k) * sq; prism(4, e, e, z0, z1);
   }
   // steps up to the door
-  if (r.S && !opts.plain) {
-    const [x, y, deg, w, ns, land] = r.S, p = V(x, y, 0), n = [Math.cos(deg * D2R), 0, -Math.sin(deg * D2R)], t = [n[2], 0, -n[0]], a = w * M / 2, zb = r.b * M, c = r.g[0] < 2 ? col('#9a7b6c') : col('#a19c92');
+  for (const S of opts.plain ? [] : [...(r.S ? [r.S] : []), ...(r.T || [])]) {   // T: steps to a second door, one a plan adds
+    const [x, y, deg, w, ns, land] = S, p = V(x, y, 0), n = [Math.cos(deg * D2R), 0, -Math.sin(deg * D2R)], t = [n[2], 0, -n[0]], a = w * M / 2, zb = r.b * M, c = r.g[0] < 2 ? col('#9a7b6c') : col('#a19c92');
     const at = (u, v, d) => [p[0] + t[0] * u + n[0] * d, v, p[2] + t[2] * u + n[2] * d];
     const block = (d0, d1, h) => { B.plain.poly([at(-a, h, d0), at(-a, h, d1), at(a, h, d1), at(a, h, d0)], [0, 1, 0], c); B.plain.poly([at(-a, 0, d1), at(a, 0, d1), at(a, h, d1), at(-a, h, d1)], n, c.clone().multiplyScalar(0.86)); for (const s of [-1, 1]) B.plain.poly([at(s * a, 0, d0), at(s * a, 0, d1), at(s * a, h, d1), at(s * a, h, d0)], t.map((v) => v * s), c); };
     if (land) block(-land * M, 0, zb);
@@ -222,7 +222,7 @@ export function addBuilding(B, r, dark, opts = {}) {
 }
 
 export const KEYS = ['brick', 'siding', 'shingle', 'stone', 'plain', 'roof', 'glass', 'lit', 'rail'];
-const buffers = () => Object.fromEntries(KEYS.map((k) => [k, new Buf()]));
+export const buffers = () => Object.fromEntries(KEYS.map((k) => [k, new Buf()]));
 function meshes(B, dark) {
   const M = materials(dark), out = {};
   for (const k of KEYS) if (B[k].idx.length) { const m = new THREE.Mesh(B[k].geometry(), M[k]); m.castShadow = k !== 'lit' && k !== 'glass'; m.receiveShadow = k !== 'lit'; out[k] = m; }

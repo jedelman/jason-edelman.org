@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fitPattern, PATTERNS, SQFT } from './patterns.js';
 import { drawAll, drawOne, wallMaterial } from './buildings.js';
+import { Grove, growTree, treeGroup, unpackClumps } from './grove.js';
 
 const $ = (id) => document.getElementById(id);
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -282,7 +283,7 @@ function select(gpin, kitId = null, { fly = true, patternId = null } = {}) {
   if (three) {
     highlight(p);
     p.front = p.hero ? null : frontage(p);
-    if (fly) { if (p.hero) glide(p.hero.def.view('picked')); else flyTo(p); }
+    if (fly) { if (p.hero) flyHero('picked'); else flyTo(p); }
   }
   if (kitId) applyKit(kitId);
   if (patternId) applyPattern(patternId, { fly: !kitId });
@@ -517,19 +518,20 @@ async function loadBuildings() {
 }
 
 // ── Trees: the city's inventory ──
-// Where each tree stands, its species and its trunk diameter are the city's. Height and crown
-// aren't in the inventory: they're drawn from the diameter with a rough growth curve per form
-// (metres: base + per cm of trunk, up to a cap), so the shapes are approximate.
+// Where each tree stands, its species and its trunk diameter are the city's. Its height, its reach and its clumps of
+// branches are the laser survey's (loadPlants). A tree the survey couldn't make out gets a height and a reach from its
+// diameter, by a rough growth curve per form (metres: base + per cm of trunk, up to a cap). grove.js grows the trunk and
+// the limbs out to the clumps.
 const TREE_FORMS = {
-  oak:       { h: [4.9, 0.23, 24], r: [1.2, 0.105, 10], vs: 0.72, leaf: 0x5f7d4f, bark: 0x5a4636 },
-  plane:     { h: [5, 0.24, 26], r: [1.2, 0.1, 10], vs: 0.78, leaf: 0x6f8a52, bark: 0xb9ae94 },
-  maple:     { h: [4, 0.25, 20], r: [1.1, 0.11, 8], vs: 0.85, leaf: 0x6b8a4a, bark: 0x5f4d3d },
-  round:     { h: [4, 0.24, 18], r: [1.1, 0.1, 7.5], vs: 0.8, leaf: 0x66844f, bark: 0x5a4636 },
-  crape:     { h: [2.5, 0.22, 9], r: [0.9, 0.1, 4], vs: 0.75, leaf: 0x7a9455, bark: 0xa08770 },
-  small:     { h: [2.5, 0.17, 9], r: [1, 0.1, 5], vs: 0.62, leaf: 0x6e8c55, bark: 0x5a4636 },
-  pine:      { h: [5, 0.33, 28], r: [1, 0.06, 5], vs: 1, leaf: 0x3f5e45, bark: 0x6a5240 },
-  cone:      { h: [3, 0.24, 15], r: [0.8, 0.05, 3], vs: 1, leaf: 0x3c5a40, bark: 0x5a4636 },
-  evergreen: { h: [3.5, 0.2, 16], r: [1.2, 0.13, 11], vs: 0.6, leaf: 0x40603f, bark: 0x4f4134 },
+  oak:       { h: [4.9, 0.23, 24], r: [1.2, 0.105, 10], leaf: 0x5f7d4f, bark: 0x5a4636 },
+  plane:     { h: [5, 0.24, 26], r: [1.2, 0.1, 10], leaf: 0x6f8a52, bark: 0xb9ae94 },
+  maple:     { h: [4, 0.25, 20], r: [1.1, 0.11, 8], leaf: 0x6b8a4a, bark: 0x5f4d3d },
+  round:     { h: [4, 0.24, 18], r: [1.1, 0.1, 7.5], leaf: 0x66844f, bark: 0x5a4636 },
+  crape:     { h: [2.5, 0.22, 9], r: [0.9, 0.1, 4], leaf: 0x7a9455, bark: 0xa08770 },
+  small:     { h: [2.5, 0.17, 9], r: [1, 0.1, 5], leaf: 0x6e8c55, bark: 0x5a4636 },
+  pine:      { h: [5, 0.33, 28], r: [1, 0.06, 5], leaf: 0x3f5e45, bark: 0x6a5240 },
+  cone:      { h: [3, 0.24, 15], r: [0.8, 0.05, 3], leaf: 0x3c5a40, bark: 0x5a4636 },
+  evergreen: { h: [3.5, 0.2, 16], r: [1.2, 0.13, 11], leaf: 0x40603f, bark: 0x4f4134 },
 };
 const TREE_UNKNOWN_DBH = 7;   // the inventory's median, for the few trees it gives no size
 
@@ -539,13 +541,13 @@ const TREE_UNKNOWN_DBH = 7;   // the inventory's median, for the few trees it gi
 async function loadPlants() {
   const res = await fetch('data/plants.json');
   if (!res.ok) throw new Error(res.status);
-  const d = await res.json(), gone = new Set(d.gone), seen = new Map(d.trees.map((t) => [t[0], t]));
+  const d = await res.json(), gone = new Set(d.gone), seen = new Map(d.trees.map((t, i) => [t[0], [t, i]]));
+  const clumps = unpackClumps(Uint8Array.from(atob(d.clumps), (c) => c.charCodeAt(0)));
   data.trees = data.trees.flatMap((t, i) => {
     if (gone.has(i)) return [];
-    const m = seen.get(i);
-    return [m ? [m[1], m[2], t[2], t[3], t[4], m[4], m[3]] : [t[0], t[1], t[2], t[3], t[4], null]];
-  }).concat(d.more.map(([x, y, r, h]) => [x, y, h < 6 ? 'small' : 'round', 0, null, h, r]));
-  for (const m of three.treeMeshes) { three.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+    const [m, k] = seen.get(i) || [];
+    return [m ? [m[1], m[2], t[2], t[3], t[4], m[4], m[3], m[5], clumps[k]] : [t[0], t[1], t[2], t[3], t[4], null]];
+  }).concat(d.more.map(([x, y, r, h, base], k) => [x, y, h < 6 ? 'small' : 'round', 0, null, h, r, base, clumps[d.trees.length + k]]));
   buildTrees();
   buildShrubs(d.shrubs, d.hedges);
   wake(true);
@@ -585,118 +587,31 @@ function clearShrubs(on) {
 }
 
 function buildTrees() {
-  const trees = (data.trees || []).map(([x, y, form, dbh, name, measured, spread]) => {
-    if (spread !== undefined && spread > 0) {
-      // Seen by the survey: its own height and spread, the crown's depth from its form.
-      const F = TREE_FORMS[form] || TREE_FORMS.round, rnd = rngFor(`${x},${y}`), H = measured;
-      const cm = dbh ? dbh * 2.54 : H * 2.6;
-      const R = form === 'cone' || form === 'pine' ? spread : Math.min(spread * 1.05, Math.max(0.7, (H - Math.min(2.2, H * 0.3)) / (1.75 * F.vs)));
-      return { x, y, form, F, rnd, dbh, name, H, R, T: Math.max(0.05, (cm / 200) * 1.15) };
+  const trees = (data.trees || []).map(([x, y, form, dbh, name, measured, spread, base, clumps], i) => {
+    const F = TREE_FORMS[form] || TREE_FORMS.round, rnd = rngFor(`${x},${y}`), cm = (dbh || (measured ? measured / 2.54 * 2.6 : TREE_UNKNOWN_DBH)) * 2.54;
+    let H = measured, R = spread;
+    if (!(spread > 0) && clumps && clumps.length > 1) R = Math.max(...clumps.map((c) => Math.hypot(c[0], c[1]) + c[3]));   // it shares a crown: its own part of it
+    else if (!(spread > 0)) {
+      const drawn = Math.min(F.h[0] + F.h[1] * cm, F.h[2]);
+      // The LiDAR's height where a crown stands over the trunk (lidar_heights.py), else one drawn from the diameter. A
+      // LiDAR top more than 1.8 times the diameter's is most likely a neighbour's crown over a young tree (trunks under
+      // 8 in read a median 1.5 to 1.7 times taller; those over 8 in about as tall), so the diameter's height stays.
+      if (!measured || measured > 1.8 * drawn) H = drawn * (0.9 + rnd() * 0.2);
+      R = Math.min(F.r[0] + F.r[1] * cm, F.r[2]) * (0.9 + rnd() * 0.2);
     }
-    const F = TREE_FORMS[form] || TREE_FORMS.round;
-    const cm = (dbh || TREE_UNKNOWN_DBH) * 2.54;
-    const rnd = rngFor(`${x},${y}`);
-    const j = 0.9 + rnd() * 0.2;
-    const drawn = Math.min(F.h[0] + F.h[1] * cm, F.h[2]);
-    // The LiDAR's height where a crown stands over the trunk (lidar_heights.py), else one drawn from the diameter. A
-    // LiDAR top more than 1.8 times the diameter's is most likely a neighbour's crown over a young tree (trunks under
-    // 8 in read a median 1.5 to 1.7 times taller; those over 8 in about as tall), so the diameter's height stays.
-    const lidar = measured && measured <= 1.8 * drawn;
-    const H = lidar ? measured : drawn * j;
-    let R = Math.min(F.r[0] + F.r[1] * cm, F.r[2]) * (0.9 + rnd() * 0.2);
-    // Under a measured top, a crown drawn from the diameter stays at least 1.5 m off the ground.
-    if (lidar && form !== 'cone' && form !== 'pine') R = Math.min(R, Math.max(0.6, (H - 1.5) / (2 * F.vs)));
-    return { x, y, form, F, rnd, dbh, name, H, R, T: Math.max(0.07, (cm / 200) * 1.15) };
+    const leaf = new THREE.Color(F.leaf).offsetHSL((rnd() - 0.5) * 0.03, (rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.08), bark = new THREE.Color(F.bark);
+    if (DARK) { leaf.multiplyScalar(0.55); bark.multiplyScalar(0.6); }
+    const T = Math.max(0.05, (cm / 200) * 1.15), grown = growTree({ x, y, H, R, base, form, T, clumps, seed: `${x},${y}` });
+    return { i, x, y, form, dbh, name, H, R, T: grown.T, grown, leaf, bark, top: grown.fork.z };
   });
+  if (three.grove) three.grove.dispose();
+  three.leaves ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
+  three.bark ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0 });
   three.trees = trees;
-
-  const trunks = [], lobes = [], cones = [];
-  const add = (list, color, pos, scale, rot = [0, 0, 0]) => list.push({ color, pos, scale, rot });
-  const leafColor = (t) => {
-    const c = new THREE.Color(t.F.leaf).offsetHSL((t.rnd() - 0.5) * 0.03, (t.rnd() - 0.5) * 0.12, (t.rnd() - 0.5) * 0.08);
-    return DARK ? c.multiplyScalar(0.55) : c;
-  };
-  const barkColor = (t) => { const c = new THREE.Color(t.F.bark); return DARK ? c.multiplyScalar(0.6) : c; };
-  for (const t of trees) {
-    const { x, y, H, R, T, F } = t;
-    t.parts = [trunks.length, lobes.length, cones.length];
-    const P = (du, h, dv) => to3(x + du, y + dv, h);
-    const yaw = t.rnd() * Math.PI * 2, cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const off = (a, b) => [a * cy - b * sy, a * sy + b * cy];   // a crown offset, turned by the tree's yaw
-    const lobe = (du, dv, h, sx, sv, c) => add(lobes, c, P(du, h, dv), [sx, sv, sx], [t.rnd() * 3, t.rnd() * 3, t.rnd() * 3]);
-    const leaf = leafColor(t), bark = barkColor(t);
-    // The crown as one ellipsoid (centre height, radii) and the trunk's top, for sight lines.
-    if (t.form === 'cone') Object.assign(t, { cc: H * 0.5, cr: R * 0.75, cv: H * 0.42, top: H * 0.15 });
-    else if (t.form === 'pine') { const Rv = Math.min(H * 0.17, R * 1.3); Object.assign(t, { cc: H - Rv * 1.3, cr: R, cv: Rv * 1.6, top: H - Rv * 2 }); }
-    else { const Rv = R * F.vs; Object.assign(t, { cc: H - Rv, cr: R, cv: Rv, top: H - Rv * 1.8 }); }
-    if (t.form === 'cone') {
-      add(trunks, bark, P(0, 0, 0), [T, H * 0.2, T]);
-      add(cones, leaf, P(0, H * 0.1, 0), [R, H * 0.9, R], [0, yaw, 0]);
-    } else if (t.form === 'pine') {
-      const Rv = Math.min(H * 0.17, R * 1.3), c = H - Rv;
-      add(trunks, bark, P(0, 0, 0), [T, c + Rv * 0.4, T]);
-      lobe(0, 0, c, R, Rv, leaf);
-      const [a, b] = off(R * 0.55, 0), [a2, b2] = off(-R * 0.4, R * 0.35);
-      lobe(a, b, c - Rv * 0.7, R * 0.6, Rv * 0.6, leaf);
-      lobe(a2, b2, c - Rv * 1.1, R * 0.5, Rv * 0.5, leaf);
-    } else if (t.form === 'crape') {
-      // Several stems from the ground, splayed, each carrying a small crown: a vase.
-      const Rv = R * F.vs, c = H - Rv;
-      for (let k = 0; k < 3; k++) {
-        const ang = yaw + (k * Math.PI * 2) / 3, lean = 0.22;
-        const L = c / Math.cos(lean);
-        // A cylinder leaning outward: rotate about the horizontal axis at right angles to its lean.
-        const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.sin(ang), 0, Math.cos(ang)), lean));
-        add(trunks, bark, P(0, 0, 0), [T * 0.55, L, T * 0.55], [e.x, e.y, e.z]);
-        const reach = Math.sin(lean) * L;
-        const du = Math.cos(ang) * reach, dv = Math.sin(ang) * reach;
-        lobe(du, dv, c, R * 0.62, Rv * 0.7, leaf);
-      }
-      lobe(0, 0, c + Rv * 0.25, R * 0.6, Rv * 0.6, leaf);
-    } else {
-      const Rv = R * F.vs, c = H - Rv;
-      add(trunks, bark, P(0, 0, 0), [T, c + Rv * 0.3, T]);
-      lobe(0, 0, c, R * 0.92, Rv * 0.92, leaf);
-      const [a, b] = off(R * 0.42, 0), [a2, b2] = off(-R * 0.32, R * 0.38);
-      if (R > 1.6) lobe(a, b, c + Rv * 0.3, R * 0.62, Rv * 0.62, leaf);
-      if (R > 2.8) lobe(a2, b2, c + Rv * 0.12, R * 0.58, Rv * 0.58, leaf);
-    }
-    t.parts = t.parts.map((from, i) => [from, [trunks, lobes, cones][i].length]);
-  }
-
-  // Three instanced meshes for the whole district: trunks, leafy crowns, conifers.
-  const trunkGeo = new THREE.CylinderGeometry(0.6, 1, 1, 6);
-  trunkGeo.translate(0, 0.5, 0);
-  const coneGeo = new THREE.ConeGeometry(1, 1, 7);
-  coneGeo.translate(0, 0.5, 0);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3();
-  three.treeMeshes = [];
-  const instanced = (geo, list, rough) => {
-    if (!list.length) return null;
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: 0, flatShading: true });
-    const m = new THREE.InstancedMesh(geo, mat, list.length);
-    list.forEach((o, i) => {
-      q.setFromEuler(e.set(...o.rot));
-      m.setMatrixAt(i, m4.compose(o.pos, q, sc.set(...o.scale)));
-      m.setColorAt(i, o.color);
-    });
-    m.castShadow = true;
-    m.receiveShadow = true;
-    three.scene.add(m);
-    three.treeMeshes.push(m);
-    return m;
-  };
-  three.treeParts = [instanced(trunkGeo, trunks, 0.95), instanced(new THREE.IcosahedronGeometry(1, 1), lobes, 0.9), instanced(coneGeo, cones, 0.9)];
+  three.grove = new Grove(three.scene, trees, { leaves: three.leaves, bark: three.bark, near: 80, mid: 300, shadows: true });
 }
 // Take standing trees out of the picture where a new building would go. Returns what puts them back.
-function hideTrees(list) {
-  const none = new THREE.Matrix4().makeScale(0, 0, 0), kept = [];
-  for (const t of list) t.parts.forEach(([from, to], k) => {
-    const m = three.treeParts[k];
-    for (let i = from; m && i < to; i++) { const was = new THREE.Matrix4(); m.getMatrixAt(i, was); kept.push([m, i, was]); m.setMatrixAt(i, none); m.instanceMatrix.needsUpdate = true; }
-  });
-  return () => { for (const [m, i, was] of kept) { m.setMatrixAt(i, was); m.instanceMatrix.needsUpdate = true; } };
-}
+const hideTrees = (list) => three.grove.hide(list.map((t) => t.i));
 
 // The trees on a lot or at its curb: inside its lines, or within 6 m of one and abreast of it (not
 // past its ends, which would be the neighbour's curb), and not on another lot.
@@ -921,11 +836,40 @@ function flyHome(instant = false) {
   fly(to, instant);
 }
 
+// The case studies' views are set by hand; look past the trees to the building, 14 m across and as tall as it needs.
+function flyHero(mode) {
+  const to = picked.hero.def.view(mode), v = to.target.clone().sub(to.pos).setY(0).normalize(), seen = [];
+  for (const a of [-7, -3.5, 0, 3.5, 7]) for (const h of [1.5, 5, 9]) seen.push(new THREE.Vector3(to.target.x - v.z * a, h, to.target.z + v.x * a));
+  fly({ ...to, seen });
+}
+
+// Whatever the camera can't see past, once it has picked where to stand, stands bare: the trees whose leaves are between
+// it and what it came to look at, or around the camera itself. Their trunks and limbs stay.
+function openView({ pos, seen }) {
+  if (three.leafOut) three.leafOut();
+  three.leafOut = null;
+  if (!seen) return;
+  const near = (t) => t.grown.clumps.some((c) => Math.hypot(c.x - pos.x, c.z - pos.y, -c.y - pos.z) < Math.max(c.w, c.v) + 5);
+  const bare = three.trees.filter((t) => Math.hypot(t.x - pos.x, t.y + pos.z) < 90 && (near(t) || seen.some((q) => leavesBetween(pos, q, t, 1))));
+  if (bare.length) three.leafOut = three.grove.bare(bare.map((t) => t.i));
+  wake(true);
+}
+
+// Whether a tree's leaves are between two points. `k` shrinks its clumps: their fringe is the part you see through.
+function leavesBetween(pos, q, t, k) {
+  const dx = q.x - pos.x, dy = q.y - pos.y, dz = q.z - pos.z;
+  return t.grown.clumps.some((c) => {
+    const rx = c.w * k, ry = c.v * k, ax = (pos.x - c.x) / rx, ay = (pos.y - c.z) / ry, az = (pos.z + c.y) / rx;
+    const bx = dx / rx, by = dy / ry, bz = dz / rx;
+    const A = bx * bx + by * by + bz * bz, B = 2 * (ax * bx + ay * by + az * bz), C = ax * ax + ay * ay + az * az - 1;
+    const disc = B * B - 4 * A * C, r = Math.sqrt(disc);
+    return disc >= 0 && -B + r > 0 && (-B - r) / (2 * A) < 1;
+  });
+}
+
 // How much of a facade the street trees hide from a camera: the share of sight lines, from the
-// camera to points on the facade, that pass through a crown or a trunk. The trees stay; the camera
-// looks for the gap between them.
-function sightBlocked(pos, points) {
-  const trees = three.trees || [];
+// camera to points on the facade, that pass through a crown or a trunk. The camera looks for the gap between them.
+function sightBlocked(pos, points, trees = three.trees || []) {
   let blocked = 0;
   for (const q of points) {
     const x0 = Math.min(pos.x, q.x) - 12, x1 = Math.max(pos.x, q.x) + 12;
@@ -934,16 +878,7 @@ function sightBlocked(pos, points) {
     for (const t of trees) {
       const tz = -t.y;
       if (t.x < x0 || t.x > x1 || tz < z0 || tz > z1) continue;
-      // The crown, shrunk a little: its fringe is the part you see through.
-      const rx = t.cr * 0.85, ry = t.cv * 0.85;
-      const ax = (pos.x - t.x) / rx, ay = (pos.y - t.cc) / ry, az = (pos.z - tz) / rx;
-      const bx = dx / rx, by = dy / ry, bz = dz / rx;
-      const A = bx * bx + by * by + bz * bz, B = 2 * (ax * bx + ay * by + az * bz), C = ax * ax + ay * ay + az * az - 1;
-      const disc = B * B - 4 * A * C;
-      if (disc >= 0) {
-        const r = Math.sqrt(disc), k0 = (-B - r) / (2 * A), k1 = (-B + r) / (2 * A);
-        if (k1 > 0 && k0 < 1) { blocked++; break; }
-      }
+      if (leavesBetween(pos, q, t, 0.8)) { blocked++; break; }
       // The trunk: closest approach in plan, below the crown.
       const L2 = dx * dx + dz * dz || 1;
       const k = Math.max(0, Math.min(1, ((t.x - pos.x) * dx + (tz - pos.z) * dz) / L2));
@@ -955,15 +890,16 @@ function sightBlocked(pos, points) {
 
 // A trunk standing dead centre between the camera and what it looks at cuts the picture in half:
 // a cost for each one, by how near the middle of the view it stands.
-function trunksInMiddle(pos, target) {
+function trunksInMiddle(pos, target, trees) {
   const vx = target.x - pos.x, vz = target.z - pos.z, D = Math.hypot(vx, vz) || 1;
   let cost = 0;
-  for (const t of three.trees || []) {
+  for (const t of trees) {
     const tx = t.x - pos.x, tz = -t.y - pos.z;
     const ahead = (tx * vx + tz * vz) / D;
     if (ahead < 1 || ahead > D) continue;
     const ang = Math.abs(Math.atan2(tx * vz - tz * vx, tx * vx + tz * vz));
-    if (ang < 0.2) cost += 1 - ang / 0.2;
+    const wide = 0.12 + (t.T + 0.6) / ahead;   // a near trunk fills more of the picture
+    if (ang < wide) cost += (1 - ang / wide) * (ahead < 7 ? 3 : 1);
   }
   return cost;
 }
@@ -987,11 +923,14 @@ function wallsBetween(pos, points, own) {
 }
 
 // Of several camera stands, the one that sees the most of the facade, then the one nearest the first.
-function bestStand(stands, points, target = null, own = []) {
+function bestStand(stands, points, target, own = []) {
   let best = null;
+  const box = new THREE.Box3().setFromPoints([...points, ...stands.map((s) => s.pos)]).expandByScalar(12);   // the only trees that can matter
+  const trees = (three.trees || []).filter((t) => t.x > box.min.x && t.x < box.max.x && -t.y > box.min.z && -t.y < box.max.z);
   for (const s of stands) {
-    const inCrown = (three.trees || []).some((t) => ((s.pos.x - t.x) / t.cr) ** 2 + ((s.pos.y - t.cc) / t.cv) ** 2 + ((-s.pos.z - t.y) / t.cr) ** 2 < 1.3);
-    const cost = (inCrown ? 15 : 0) + (sightBlocked(s.pos, points) + wallsBetween(s.pos, points, own)) * 10 + s.cost + (target ? trunksInMiddle(s.pos, target) * 2.5 : 0);
+    const inCrown = trees.some((t) => Math.hypot(s.pos.x - t.x, s.pos.z + t.y) < 25 && t.grown.clumps.some((c) => ((s.pos.x - c.x) / c.w) ** 2 + ((s.pos.y - c.z) / c.v) ** 2 + ((-s.pos.z - c.y) / c.w) ** 2 < 2.2));
+    // (a tree still in the way stands bare: openView. A wall can't.)
+    const cost = (inCrown ? 2 : 0) + sightBlocked(s.pos, points, trees) * 5 + wallsBetween(s.pos, points, own) * 10 + s.cost + trunksInMiddle(s.pos, target, trees) * 1.6;
     if (!best || cost < best.cost) best = { ...s, cost };
   }
   return best;
@@ -999,7 +938,7 @@ function bestStand(stands, points, target = null, own = []) {
 
 function flyTo(p, view = null) {
   const f = p.front;
-  let target, pos;
+  let target, pos, seen;
   const at = (q, h) => to3(q[0], q[1], h);
   const along = (o, d, n, a, b) => [o[0] + d[0] * a + n[0] * b, o[1] + d[1] * a + n[1] * b];
   if (view && f) {
@@ -1024,38 +963,39 @@ function flyTo(p, view = null) {
       points = [0.8, 2.2, 3.7, 5.6].flatMap((h) => [-0.35, 0, 0.35].map((a) => at(along(o, d, n, a * W, 0.6), h)));
     }
     pos = bestStand(stands, points, target, p.buildings).pos;
-    fly({ pos, target });
+    fly({ pos, target, seen: points });
     return;
   }
   if (f) {
     const mid = to3(f.mid[0], f.mid[1], 0);
     const n = new THREE.Vector3(f.n[0], 0, -f.n[1]);
     const u = new THREE.Vector3(f.dir[0], 0, -f.dir[1]);
-    // Stand in the street, a little to one side, at about second-floor height; go higher or wider
+    // Stand in the street, a little to one side, at about second-floor height; go under the branches, higher or wider
     // where the street trees would hide the building.
     target = mid.clone().add(new THREE.Vector3(0, 3.2, 0)).addScaledVector(n, 2.2);
     const back = Math.max(19, Math.min(36, f.street + 10));
     const stands = [];
-    for (const h of [7.5, 11, 15, 20, 26]) for (const s2 of [8, -8, 0, 16, -16]) for (const m of [1, 1.35]) {
+    for (const h of [7.5, 4.5, 2.4, 11, 15, 20, 26]) for (const s2 of [8, -8, 0, 4, -4, 16, -16]) for (const m of [1, 0.75, 1.35]) {
+      if (m < 1 && back * m < f.len * 0.9) continue;   // far enough back to take in the whole front
       stands.push({ pos: mid.clone().addScaledVector(n, back * m).addScaledVector(u, s2).add(new THREE.Vector3(0, h, 0)),
-        cost: (h - 7.5) * 0.07 + Math.abs(s2 - 8) * 0.03 + (m - 1) * 2 });
+        cost: Math.abs(h - 7.5) * 0.07 + Math.abs(s2 - 8) * 0.03 + Math.abs(m - 1) * 2 });
     }
     const top = Math.max(3, f.h || f.b.h);
     const points = [0.3, 0.65].flatMap((k) => [-0.35, 0, 0.35].map((a) => mid.clone().addScaledVector(u, a * f.len).addScaledVector(n, 0.3).add(new THREE.Vector3(0, top * k, 0))));
-    pos = bestStand(stands, points, null, p.buildings).pos;
+    pos = bestStand(stands, points, target, p.buildings).pos;
+    seen = [0.1, 0.4, 0.7, 0.95].flatMap((k) => [-0.5, -0.25, 0, 0.25, 0.5].map((a) => mid.clone().addScaledVector(u, a * f.len).addScaledVector(n, 0.3).add(new THREE.Vector3(0, top * k, 0))));
   } else {
     const [cx, cy] = polyCentroid(p.poly);
     target = to3(cx, cy, 0);
     pos = target.clone().add(new THREE.Vector3(30, 45, 45));
+    seen = [target];
   }
-  fly({ pos, target });
+  fly({ pos, target, seen });
 }
-
-// (select() has an option named fly, so it moves the camera through this alias.)
-const glide = (to, instant) => fly(to, instant);
 
 function fly(to, instant = false) {
   const { camera, controls } = three;
+  openView(to);
   if (instant || REDUCE) {
     camera.position.copy(to.pos);
     controls.target.copy(to.target);
@@ -2343,7 +2283,7 @@ function applyKit(id, { silent = false } = {}) {
     three.scene.add(built.root);
     activeKit = { id: kit.id, root: built.root, tweens: built.tweens, cleanup: built.cleanup, variant: 'hero', start: performance.now(), dur: 4200 };
     if (REDUCE) for (const t of built.tweens) t.fn(1);
-    fly(picked.hero.def.view('street'));
+    flyHero('street');
   } else if (three && picked.front) {
     const built = buildStorefront(kit, picked);
     const back = built.keeps ? null : stepAside(picked.front.b), { o, d, n, W, front } = built.view.site;
@@ -2371,21 +2311,11 @@ function patternMats() {
   for (const [k, v] of Object.entries(c)) PATTERN_MAT[k] = new THREE.MeshLambertMaterial({ color: v });
   return PATTERN_MAT;
 }
-// A tree planted with the pattern: a trunk and a crown, radius r, h tall.
+// A tree planted with the pattern: radius r, h tall, grown by habit like any the survey hasn't seen.
 function newTree([x, y, r, h]) {
-  const g = new THREE.Group(), rnd = rngFor(`${x.toFixed(1)},${y.toFixed(1)}`), dim = (hex) => { const c = new THREE.Color(hex); return DARK ? c.multiplyScalar(0.55) : c; };
-  const mat = (hex) => new THREE.MeshStandardMaterial({ color: dim(hex), roughness: 0.92, flatShading: true });
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, h * 0.5, 6), mat(0x5a4636)), leaf = mat([0x6e8c55, 0x7a9455, 0x5f8050][Math.floor(rnd() * 3)]);
-  trunk.position.y = h * 0.25;
-  g.add(trunk);
-  for (const [dx, dz, y0, k] of [[0, 0, 0.66, 1], [0.42, 0.2, 0.76, 0.66], [-0.36, -0.3, 0.72, 0.62]]) {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), leaf);
-    m.scale.set(r * k * 0.9, h * 0.32 * k, r * k * 0.9);
-    m.position.set(dx * r, h * y0, dz * r);
-    m.rotation.y = rnd() * 6;
-    g.add(m);
-  }
-  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  const form = h < 6 ? 'small' : 'round', leaf = new THREE.Color(TREE_FORMS[form].leaf), bark = new THREE.Color(TREE_FORMS[form].bark);
+  if (DARK) { leaf.multiplyScalar(0.55); bark.multiplyScalar(0.6); }
+  const g = treeGroup({ leaf, bark, grown: growTree({ x: 0, y: 0, H: h, R: r, form, seed: `${x.toFixed(1)},${y.toFixed(1)}` }) }, three);
   g.position.copy(to3(x, y, 0));
   return g;
 }
@@ -2465,7 +2395,8 @@ function applyPattern(id, { silent = false, fly: doFly = true } = {}) {
       for (const [x, y] of picked.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       const L = Math.max(28, Math.hypot(x1 - x0, y1 - y0)), n = r.front || [0.7, -0.7], tall = pat.id === 'five' && r.recs.length;
       const target = to3((x0 + x1) / 2, (y0 + y1) / 2, tall ? 5 : 2);
-      fly({ pos: target.clone().add(new THREE.Vector3((n[0] - n[1] * 0.6) * L * 0.85, L * (tall ? 0.85 : 0.7), -(n[1] + n[0] * 0.6) * L * 0.85)), target });
+      const seen = [...picked.poly, ...r.foot.flat()].map(([x, y]) => to3(x, y, 1)).concat(target);
+      fly({ seen, pos: target.clone().add(new THREE.Vector3((n[0] - n[1] * 0.6) * L * 0.85, L * (tall ? 0.85 : 0.7), -(n[1] + n[0] * 0.6) * L * 0.85)), target });
     }
   }
   activePattern = { id: pat.id, root, restore, tweens, start: performance.now(), dur: 1600 };
@@ -3432,7 +3363,7 @@ function tick(now) {
   const { renderer, scene, camera, controls } = three;
   const playing = [activeKit, activePattern].some((a) => a && a.tweens.length && !REDUCE && now < a.start + a.dur + 150);
   const moving = !!flight || controls.update();
-  if (!moving && !playing && now > three.drawUntil) return;
+  if (!moving && !playing && now > three.drawUntil && !three.growing) return;
   if (flight) {
     const k = clamp01((now - flight.start) / flight.dur), e = ease(k);
     camera.position.lerpVectors(flight.from.pos, flight.to.pos, e);
@@ -3452,6 +3383,9 @@ function tick(now) {
   const near = Math.min(30, Math.max(0.4, Math.min(camera.position.y, camera.position.distanceTo(controls.target)) * 0.06));
   if (Math.abs(near - camera.near) > near * 0.15) { camera.near = near; camera.updateProjectionMatrix(); }
   if ((!flight && aimSun()) || playing || now < three.castUntil) renderer.shadowMap.needsUpdate = true;
+  // nearer trees in more detail: draw on until the last of them has its limbs
+  three.growing = three.grove.update(camera.position);
+  if (three.growing) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
 }
 

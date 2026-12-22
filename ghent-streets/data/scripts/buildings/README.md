@@ -13,13 +13,22 @@ the explorer's district, and every tree, shrub and hedge the laser saw there.
   reading. Some of the photos date from 2007, some fronts are half hidden by trees, and there will be mistakes. The photos
   belong to the City and aren't here. Neither are the readings, because they're filed by lot number.
 - **Everything else is drawn**: sides and backs, window sizes, fronts with no usable photo, garage doors.
-- **Plants** are measured: position, height and spread. The flight was in winter, so crowns were bare; near-infrared
-  photos from June 2025 (USDA NAIP) tell a living plant from a pole, a car or a wall.
+- **Plants** are measured: position, height, spread, how high a tree's branches start, and where in the crown its branches
+  gather. With the leaves off, the laser's returns inside a crown come from wood, so they fall in clumps where the
+  branches are. 3,307 of the 3,456 trees have at least two clumps of their own, 5 in the middle tree.
+- **A tree's trunk, limbs, twigs, bark and leaves are drawn** (`explorer/grove.js`): a trunk, a limb out to every clump, and
+  leaves on each clump. How crooked and how steep the limbs run goes by the kind of tree. Trees without clumps of their own
+  (young, new or hidden) get them by the same habits, from a fixed seed, so a tree always grows the same way. Trunks
+  stand at the City's point or, with no point, at the middle of the crown. We tried to find trunks in the laser's returns:
+  they came out no nearer the City's points than the middle of the crown did, so the trunks aren't measured.
+  The flight was in winter, so crowns were bare; near-infrared photos from June 2025 (USDA NAIP) tell a living plant from
+  a pole, a car or a wall. A tree the City doesn't list has to be green in them (NDVI 0.1 or more). That leaves out about
+  one real tree in twenty, going by the crowns that stand over a trunk the City lists.
 - **The City's tree inventory** gives a tree its species and trunk where the survey finds a crown for it. Of its 2,085
-  rows in the explorer's district, 728 have a crown of their own, 319 share one, 15 were moved with their neighbours
+  rows in the explorer's district, 719 have a crown of their own, 319 share one, 10 were moved with their neighbours
   (a whole group sat the same distance off), and 140 are too young for the survey to see and stay where the City has
-  them. The other 883 are left out: 433 fall on a roof, 342 are stacked on one point, and 108 have no crown over them.
-  A tree the inventory doesn't have (3,219) gets no species.
+  them. The other 897 are left out: 438 fall on a roof, 343 are stacked on one point, and 116 have no crown over them.
+  A tree the inventory doesn't have (2,408) gets no species.
 
 ## The files
 
@@ -34,7 +43,10 @@ the explorer's district, and every tree, shrub and hedge the laser saw there.
 | `grid.py` *tile* `g/`*out* | half-metre grids of what stands on the ground | a `.laz` tile |
 | `naip.py` | `naip/ghent_all.npz`, colour and near-infrared | USDA NAIP |
 | `mosaic.py`, `trees.py` | `mosaic.npz`, `crowns.npz` | `g/`, `naip/`, `union.json` |
+| `crownpoints.py` *tile* `pts/`*out* | the laser points inside each crown | a `.laz` tile, `crowns.npz`, `mosaic.npz` |
+| `clumps.py` | `clumps.npz`: how high each crown's branches start, and its clumps | `pts/`, `crowns.npz`, `mosaic.npz` |
 | `plants.py` | `plants_explorer.json` (published as `explorer/data/plants.json`) and `plants_survey.json` | the above |
+| `publish_walk.py` `all.json plants_survey.json out` | street-smarts' `data/ghent/buildings.json` and `plants.json`, in its survey's frame | the above |
 
 Run them from an empty working folder. `paths.py` finds this repo; set `STREET_SMARTS` to that repo's folder if it isn't
 beside this one, and `GHENT_READINGS` to the readings. Needs numpy, scipy, shapely, laspy, Pillow and scikit-image.
@@ -61,4 +73,4 @@ Lengths are in cm from the building's own origin and heights in cm above its gro
 | `O` | openings, [x, y, direction, z, width, height, kind, flags]: 0 window, 1 small, 2 arched, 3 door, 4 door with sidelights, 5 double door, 6 shop window, 7 garage door, 8 open; flags 1 front, 2 drawn, 4 no shutters |
 | `C`, `a` | chimneys, [x, y, width, depth, top], and their angle |
 | `P` | porches: outline `u`, storeys `l`, posts `s` and `c`, rails `r` and `x`, skirts `e`; for galleries, deck heights `v` |
-| `S`, `K`, `G` | steps; cornices, [x0, y0, x1, y1, z, up, kind, direction]; the ground floor's outline |
+| `S`, `T`, `K`, `G` | steps, and any a plan adds for a second door; cornices, [x0, y0, x1, y1, z, up, kind, direction]; the ground floor's outline |
