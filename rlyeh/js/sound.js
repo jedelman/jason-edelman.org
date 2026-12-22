@@ -1,6 +1,8 @@
+import { makeChoir } from './choir.js';
+
 // Sound made on the spot. The reverb is a four-dimensional room's: there, every sound is followed by its own tail, upside down.
 export function makeSound() {
-  let ac = null, out, wet, dry, on = true, drone, breath, next = 0, deg = 4; const SC = [0, 2, 3, 7, 8, 12, 14, 15, 19, 20, 24], hz = (n) => 146.83 * 2 ** (n / 12);
+  let ac = null, out, wet, dry, on = true, drone, breath, choir = null, next = 0, deg = 4; const SC = [0, 2, 3, 7, 8, 12, 14, 15, 19, 20, 24], hz = (n) => 146.83 * 2 ** (n / 12);
   const env = (g, t, a, d, v) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
   function room() { // echoes arrive as in any room; behind each comes -(t²-r²)^(-3/2)
     const sr = ac.sampleRate, n = Math.floor(sr * 2.8), b = ac.createBuffer(2, n, sr);
@@ -15,11 +17,11 @@ export function makeSound() {
       out = ac.createGain(); out.gain.value = on ? 0.8 : 0; const cp = ac.createDynamicsCompressor(); out.connect(cp).connect(ac.destination); const cv = ac.createConvolver(); cv.buffer = room(); wet = ac.createGain(); wet.gain.value = 0.9; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3800; wet.connect(cv).connect(lp).connect(out); dry = ac.createGain(); dry.gain.value = 0.45; dry.connect(out);
       drone = ac.createGain(); drone.gain.value = 0.05; for (const [f, v] of [[36.7, 1], [55.1, 0.6], [73.6, 0.4], [110.3, 0.16]]) { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.value = v; l.frequency.value = 0.03 + Math.random() * 0.07; lg.gain.value = v * 0.4; l.connect(lg).connect(g.gain); o.connect(g).connect(drone); o.start(); l.start(); } drone.connect(out);
       const w = noise(4); w.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 240; const wg = ac.createGain(); wg.gain.value = 0.05; w.connect(bp).connect(wg).connect(out); w.start();
-      const b = noise(3); b.loop = true; const bf = ac.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 130; bf.Q.value = 1.2; breath = ac.createGain(); breath.gain.value = 0; b.connect(bf).connect(breath).connect(out); b.start(); next = ac.currentTime + 1;
+      const b = noise(3); b.loop = true; const bf = ac.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 130; bf.Q.value = 1.2; breath = ac.createGain(); breath.gain.value = 0; b.connect(bf).connect(breath).connect(out); b.start(); choir = makeChoir(ac, dry, wet); next = ac.currentTime + 1;
     },
     toggle() { on = !on; if (out) out.gain.setTargetAtTime(on ? 0.8 : 0, ac.currentTime, 0.05); return on; }, get on() { return on; },
-    tick(t, near, busy) { // a music box that isn't in a hurry, and quiets as you get near him
-      if (!ac) return; const now = ac.currentTime; breath.gain.setTargetAtTime(near * 0.5 * Math.max(0, Math.sin(t * 0.75)) ** 2, now, 0.2);
+    tick(t, near, away = 99, u = [0, 0]) { // a music box that isn't in a hurry, and quiets as you get near him
+      if (!ac) return; const now = ac.currentTime; breath.gain.setTargetAtTime(near * 0.5 * Math.max(0, Math.sin(t * 0.75)) ** 2, now, 0.2); choir.at(away, u, t); // and the choir, once you're close
       while (next < now + 0.2) { if (Math.random() < 0.8 - near * 0.65) { deg = Math.max(0, Math.min(SC.length - 1, deg + Math.floor(Math.random() * 5) - 2)); fm(hz(SC[deg] + 12), next, 1.8, 0.045, 3.01, 1.1); if (Math.random() < 0.22) fm(hz(SC[Math.max(0, deg - 3)]), next + 0.02, 2.6, 0.04, 2, 0.8); } next += [0.36, 0.72, 0.72, 1.44, 2.16][Math.floor(Math.random() * 5)]; }
     },
     step(k) { if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(330 + k * 60 + Math.random() * 40, t); o.frequency.exponentialRampToValueAtTime(120, t + 0.09); env(g, t, 0.004, 0.09, 0.05); o.connect(g); g.connect(dry); g.connect(wet); o.start(t); o.stop(t + 0.15); },

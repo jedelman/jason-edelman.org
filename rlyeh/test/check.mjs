@@ -1,7 +1,8 @@
 // The claims the walk makes, checked without a browser:  node rlyeh/test/check.mjs
-import { Frame, cutTet, cutEllipsoid, dot4, rng } from '../js/m4.js';
+import { Frame, cutTet, cutEllipsoid, dot4, rng, dot3, up4, lap, LOOP } from '../js/m4.js';
 import * as T from '../js/town.js';
-import { EGGS, EGG } from '../js/beings.js';
+import { EGGS, EGG, Pen } from '../js/beings.js';
+import { VOICES, roundabout } from '../js/choir.js';
 let bad = 0; const ok = (name, pass, note = '') => { console.log((pass ? 'ok   ' : 'FAIL ') + name + (note !== '' ? '  ' + note : '')); if (!pass) bad++; };
 const r = rng(42), rnd = (k) => (r() - 0.5) * 2 * k, near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 const tumble = () => { const f = new Frame(); f.p = [rnd(9), 0.55, rnd(9), rnd(9)]; f.yaw(rnd(3)); f.turn(rnd(3)); f.yaw(rnd(3)); f.lean = r() * 1.5; return f; };
@@ -24,4 +25,19 @@ const five = T.walkshed(T.AT.shop, 5), flat = T.walkshed(T.AT.shop, 5, true); ok
 { const [x, z, w] = T.AT.ring; const out = (dir) => { for (let s = 0; s < 12; s += 0.1) if (T.sd([x + dir[0] * s, z + dir[1] * s, w + dir[2] * s]) < 0) return false; return true; }; let shut = 0; for (let i = 0; i < 72; i++) { const a = i * Math.PI / 36; if (!out([0, Math.cos(a), Math.sin(a)])) shut++; } ok('the ring house shuts you in one way', shut === 72); ok('and lets you out east and west', out([1, 0, 0]) && out([-1, 0, 0])); }
 { let n = 0, was = null; for (let z = T.AT.stones[1] - 1.5; z < T.AT.stones[1] + 9; z += 0.02) { const on = T.ARM.some((p) => Math.hypot(p.g[1] - z, p.g[2] - 14) < p.r * 0.98); if (on && was === false) n++; was = on; } ok('one tentacle crosses the street slice five times', n === 5, n); }
 { let gardens = 0, touch = 0; for (let i = 1; i < 12; i += 2) for (let j = 1; j < 12; j += 2) for (let k = 1; k < 12; k += 2) { gardens++; for (const d of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) for (const s of [-1, 1]) if (T.isStreet(i + d[0] * s, j + d[1] * s, k + d[2] * s)) touch++; } ok('no garden has a side on any street', touch === 0, `${gardens} gardens`); }
+
+// ---------- the fifth and the sixth ----------
+const Q = Math.PI / 2, six = (f) => [[...f.r, ...f.rw], [...f.f, ...f.fw]], in6 = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+{ let e = 0, back = 0; for (let i = 0; i < 300; i++) { const f = new Frame(); f.yaw(Math.round(rnd(4)) * Q); f.turn(Math.round(rnd(4)) * Q); f.yaw(Math.round(rnd(4)) * Q); const was = [f.r, f.f, f.a].flat(), k = r() < 0.5 ? 0 : 1; let y = 0; const look = () => { const d = rnd(3); y += d; f.yaw(d); }; f.swing(k, Q); look(); f.swing(1 - k, r() * Q); look(); const [R, F] = six(f); e = Math.max(e, Math.abs(in6(R, R) - 1), Math.abs(in6(F, F) - 1), Math.abs(in6(R, F))); const [a, b] = r() < 0.5 ? [k, 1 - k] : [1 - k, k]; f.swing(a, -f.loops[a].t); look(); f.swing(b, -f.loops[b].t); f.yaw(-y); const now = [f.r, f.f, f.a].flat(); if (!f.wrapped && now.every((v, q) => near(v, was[q], 1e-6))) back++; else if (!f.wrapped && near(Math.hypot(...f.r), 1) && near(dot3(f.r, f.f), 0)) back += 0.5; }
+  ok('looking along a loop, right and forward are still square to each other', e < 1e-9, e.toExponential(1)); ok('and coming out always leaves you in an ordinary slice of town', back >= 150, `${back} of 300`); }
+{ const f = new Frame(); f.swing(0, Q); f.yaw(0.6); f.swing(0, -Q); f.yaw(-0.6); ok('into the fifth and out again puts you back exactly', [f.r, f.f, f.a].flat().every((v, i) => near(v, [1, 0, 0, 0, 1, 0, 0, 0, 1][i], 1e-9))); }
+{ const f = new Frame(); f.swing(0, Q); f.yaw(Q); const V = { R: up4(f.r), U: f.U, F: up4(f.f), Rw: f.rw, Fw: f.fw, cf: [0, 0, 1], eye3: [0, 1, -5] }, pen = new Pen(50), at = []; pen.reset(f, V); pen.each([0, 0.55, 0, 0], 0, 0, 1, (x, y, z) => at.push([x, y, z])); const ahead = at.filter((p) => p[2] > 0.1).map((p) => p[2]).sort((a, b) => a - b);
+  ok('look along the fifth and there you are, every fourteen metres', ahead.length >= 4 && ahead.every((z, i) => near(z, 14 * (i + 1), 1e-9)) && at.every((p) => near(p[0], 0, 1e-9)), ahead.map((z) => z.toFixed(0)).join(' ')); ok('and fourteen metres on is where you began', near(lap(14, 0), 0) && near(lap(7, 1), 0) && Math.abs(lap(7, 0)) === 7); }
+ok('the Sleeper is wider than either loop is long', 22 > LOOP[0] && 22 > LOOP[1]);
+
+// ---------- the choir ----------
+{ const made = (d, N) => { let s = new Set([0]); for (let i = 0; i < d; i++) { const t = new Set(); for (const a of s) for (let n = 0; a + n * n <= N; n++) t.add(a + n * n); s = t; } return s; }, N = 3000, gaps = (d) => { const s = made(d, N); let g = 0; for (let k = 1; k <= N; k++) if (!s.has(k)) g++; return g; };
+  ok('a chest with three directions has gaps in its scale', gaps(3) > 0, `${gaps(3)} of ${N} missing`); ok('with four there are none, so the loops add voices and no new notes', gaps(4) === 0); }
+{ ok('every voice sings one of those notes', VOICES.every((v) => Number.isInteger(v.k) && v.n2 >= 0 && near(v.f, 24.5 * Math.sqrt(v.k), 1e-9)), VOICES.length + ' voices'); const four = VOICES.filter((v) => !v.m[0] && !v.m[1]), loops = VOICES.filter((v) => v.m[0] || v.m[1]), heard = (d) => loops.reduce((s, v) => s + Math.exp(-v.fade * d), 0) / loops.length;
+  ok('the voices that stay in four directions carry', four.length > 0 && four.every((v) => v.fade === 0)); ok('the ones that go round a loop cling to him', loops.every((v) => 1 / v.fade < 4) && heard(14) < 0.01 && heard(0.5) > 0.5, `at half a metre ${(heard(0.5) * 100).toFixed(0)}% of them, at 14 m ${(heard(14) * 100).toFixed(1)}%`); ok('a quarter of the way round, the odd ones fall silent', roundabout([1, 0], [3.5, 0]) < 1e-9 && near(roundabout([2, 0], [3.5, 0]), 1)); }
 console.log(bad ? `${bad} FAILED` : 'all good'); process.exit(bad ? 1 : 0);
