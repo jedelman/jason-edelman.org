@@ -106,7 +106,7 @@ void main(){ vec3 g=vP.xzw; vec3 r=mod(g+2.5,14.)-2.5, st=step(r,vec3(2.5)); flo
   float qd=distance(g,uQuiet.xyz); if(qd<uQuiet.w+6.){ float k=smoothstep(uQuiet.w+1.,uQuiet.w-1.,qd); vec3 sand=mix(vec3(.38,.42,.38),vec3(.52,.50,.42),big.b)*(.85+.25*cob.g); float rip=.5+.5*sin(qd*3.1+big.a*5.); sand*=.88+.16*rip; a=mix(a,sand,k); ao=mix(ao,mix(.45,1.,smoothstep(10.5,17.,qd)),k); }
   if(abs(g.y-28.)<4.&&abs(g.z)<4.) ao*=mix(.45,1.,smoothstep(2.5,4.,max(abs(g.y-28.),abs(g.z))));
   o=finish(lit(a,normalize(vec3(uR.y,uU.y,uF.y)),vP,vQ,ao,0.,.0)); }`;
-const SKY_VS = HEAD + `uniform vec4 uCam; uniform mat3 uCamM; out vec3 vD; void main(){ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vD=uCamM*vec3(c*uCam.xy,1.); gl_Position=vec4(c,.99999,1.); }`;
+const SKY_VS = HEAD + `uniform vec4 uCam; uniform mat3 uCamM; out vec3 vD; void main(){ vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vD=uCamM*vec3((c-uCam.zw)*uCam.xy,1.); gl_Position=vec4(c,.99999,1.); }`;
 const SKY_FS = HEAD + LIGHT + `in vec3 vD; out vec4 o; void main(){ o=finish(vec4(water(normalize(vD)),0.)); }`;
 // marine snow: small 4D motes in a box that wraps round you, so motes swell and vanish as they cross your slice
 const SNOW_VS = HEAD + FRAME + `uniform float uPx; layout(location=0) in vec4 aP; out float vA; void main(){ vec4 q=aP*vec4(44.,26.,44.,16.); q.y-=uTime*.32; q.xzw+=sin(uTime*.2+aP.wxy*40.)*.5; vec4 L=vec4(44.,26.,44.,16.); vec4 e=uP; 

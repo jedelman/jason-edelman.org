@@ -4,13 +4,13 @@ import { P, SW, AT, PROTOS, BY, PALETTES, buildProtos, block, landmarks, lampAt,
 import { makeGL } from './gl.js';
 import { Pen, frog, neighbour, crab, makeSwarm, swarm, eel, stoneArm, EGGS, EGG, EGGY, nursery, sleeper, bell, bellAt, lantern, bake, chimney } from './beings.js';
 import { makeSound } from './sound.js';
-import { TITLE, INTRO, START, HOW, STOPS, GATE, PASSING, MAIL, DONE, UI, NOTES } from './words.js';
+import { TITLE, SUBTITLE, INTRO, START, HOW, STOPS, GATE, PASSING, MAIL, DONE, UI, NOTES } from './words.js';
 
 const $ = (s) => document.querySelector(s), canvas = $('#view'), QS = new URLSearchParams(location.search), HALF = Math.PI / 2, RAD = 0.42;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let touch = matchMedia('(pointer: coarse)').matches;
 const fill = (s) => s.replace(/(^|[.!?] )?\{(turn|plan)\}/g, (m, start, k) => { const v = touch ? 'tap ' + UI[k] : 'press ' + (k === 'turn' ? 'E' : 'M'); return start === undefined ? v : start + v[0].toUpperCase() + v.slice(1); });
 document.body.classList.toggle('touch', touch);
-$('#title').textContent = TITLE; $('#intro').textContent = INTRO; $('#go').textContent = START; $('#how').textContent = fill(touch ? HOW.touch : HOW.keys);
+$('#title').textContent = TITLE; $('#sub').textContent = SUBTITLE; $('#intro').textContent = INTRO; $('#go').textContent = START; $('#how').textContent = fill(touch ? HOW.touch : HOW.keys);
 
 const G = makeGL(canvas);
 if (!G) { $('#how').textContent = UI.nogl; $('#go').hidden = true; throw new Error(UI.nogl); }
@@ -122,7 +122,10 @@ function camera() {
   if (fr.lean < 0.15) { let into = 0; for (let s = 0.6; s <= want + 0.3; s += 0.3) { const e = tgt.map((v, i) => v - cf[i] * s), w = fr.from(...e); if (w[1] < 0.2) { want = Math.max(1.1, s - 0.3); break; } const d = sd([w[0], w[2], w[3]], w[1]); if (!into && d < 0.28) into = s; else if (into && d > -0.1 && s > into + 0.7) { want = Math.max(1.4, s - 0.75 > into + 0.45 ? s - 0.75 : into - 0.3); break; } } if (into && want > into - 0.3 && want < into + 0.5) want = Math.max(1.3, into - 0.3); } st.seenDist = want < st.seenDist ? mix(st.seenDist, want, 0.45) : mix(st.seenDist, want, 0.07); if (st.snap) { st.seenDist = want; st.snap = false; }
   const eye = tgt.map((v, i) => v - cf[i] * st.seenDist), n = clamp(st.seenDist * 0.28, 0.15, 1.3), f = 420, a = 1 / tanX, b = 1 / tanY, dd = (e) => -(e[0] * eye[0] + e[1] * eye[1] + e[2] * eye[2]), z0 = (f + n) / (f - n), z1 = -2 * f * n / (f - n), tr = dd(right), tu = dd(up), tf = dd(cf), M = V.VP;
   for (let c = 0; c < 3; c++) { M[c * 4] = right[c] * a; M[c * 4 + 1] = up[c] * b; M[c * 4 + 2] = cf[c] * z0; M[c * 4 + 3] = cf[c]; } M[12] = tr * a; M[13] = tu * b; M[14] = tf * z0 + z1; M[15] = tf;
-  V.eye3 = eye; V.Eye = fr.from(...eye); V.cam = [tanX, tanY, 0, 0]; V.camM.set([...right, ...up, ...cf]); V.focal = b; Object.assign(V, { R: fr.R, U: fr.U, F: fr.F, N: fr.N, P: fr.p, cf, up, tanX, tanY });
+  // on a tall screen the title would cover the frog's face, so slide the picture up behind it (a lens shift: the camera stays put)
+  if (!st.on && tall) { const y = 0.7 - fr.p[1], chin = 0.5 - (M[5] * y + M[13]) / (M[7] * y + M[15]) * 0.5, top = $('.sheet').getBoundingClientRect().top / innerHeight; st.lens = clamp((chin + 0.055 - top) * 2, 0, 0.6); }
+  const shift = V.shift = tall ? (st.lens ?? 0) * smooth(0, 1, st.intro) : 0; for (let c = 0; c < 4; c++) M[c * 4 + 1] += shift * M[c * 4 + 3];
+  V.eye3 = eye; V.Eye = fr.from(...eye); V.cam = [tanX, tanY, 0, shift]; V.camM.set([...right, ...up, ...cf]); V.focal = b; Object.assign(V, { R: fr.R, U: fr.U, F: fr.F, N: fr.N, P: fr.p, cf, up, tanX, tanY });
   const s = norm3([dot4(SUN, V.R), dot4(SUN, V.U), dot4(SUN, V.F)]); V.sun = s; const lx = norm3([s[2], 0, -s[0]]), ly = [s[1] * lx[2] - s[2] * lx[1], s[2] * lx[0] - s[0] * lx[2], s[0] * lx[1] - s[1] * lx[0]], E = 30, D = 70, c0 = [0, 0, 11], L = V.LP; [lx, ly, s.map((v) => -v)].forEach((ax, i) => { const k = 1 / (i < 2 ? E : D); for (let c = 0; c < 3; c++) L[c * 4 + i] = ax[c] * k; L[12 + i] = -dot3(ax, c0) * k; }); L[3] = L[7] = L[11] = 0; L[15] = 1;
 }
 const project = (p) => { const s = fr.to(p), M = V.VP, w = M[3] * s[0] + M[7] * s[1] + M[11] * s[2] + M[15]; return { x: ((M[0] * s[0] + M[4] * s[1] + M[8] * s[2] + M[12]) / w * 0.5 + 0.5) * innerWidth, y: (0.5 - (M[1] * s[0] + M[5] * s[1] + M[9] * s[2] + M[13]) / w * 0.5) * innerHeight, w, off: s[3], d: Math.hypot(s[0], s[1], s[2]) }; };
@@ -133,7 +136,7 @@ function gather(t) {
     const dx = bx - x, dz = bz - z, dw = bw - w, v = c * (a[0] * dx + a[1] * dz + a[2] * dw), lo = by - y0, e = b.he, th = c * (Math.abs(a[0]) * e[0] + Math.abs(a[1]) * e[1] + Math.abs(a[2]) * e[2]); if (v < s * lo - th || v > s * (lo + h) + th) return; const rad = b.rad; const d2 = dx * dx + dz * dz + dw * dw, mono = b.p.kind === 'monolith'; if (d2 > (mono && !flat ? 12100 : reach * reach)) return;
     const my = flat ? 0 : by + h / 2 - y0, br = flat ? rad : Math.hypot(rad, h / 2), qr = R[0] * dx + R[2] * dz + R[3] * dw + R[1] * my, qu = U[0] * dx + U[2] * dz + U[3] * dw + U[1] * my, qf = F[0] * dx + F[2] * dz + F[3] * dw + F[1] * my, d = Math.sqrt(d2);
     if (!b.balls) bake(b); b.close = d < q.detail && fr.lean < 1.2; b.d = d; if (d < 38 && q.shadow && !flat) casters.push(b);
-    const ex = qr - eye[0], ey = qu - eye[1], ez = qf - eye[2], dep = cf[1] * ey + cf[2] * ez, vy = up[1] * ey + up[2] * ez; if (flat && dep < st.seenDist - 1.5) return; const seen = dep > -br && Math.abs(ex) < Math.max(0, dep) * tanX + br * kx && Math.abs(vy) < Math.max(0, dep) * tanY + br * ky; if (!seen && d > 26) return; const E = V.Eye; if (!flat && b.i !== undefined && E[1] < h && Math.abs(E[0] - bx) < e[0] && Math.abs(E[2] - bz) < e[1] && Math.abs(E[3] - bw) < e[2]) return; if (seen) list.push(b); // (a building you're filming from inside of isn't drawn)
+    const ex = qr - eye[0], ey = qu - eye[1], ez = qf - eye[2], dep = cf[1] * ey + cf[2] * ez, vy = up[1] * ey + up[2] * ez; if (flat && dep < st.seenDist - 1.5) return; const seen = dep > -br && Math.abs(ex) < Math.max(0, dep) * tanX + br * kx && Math.abs(vy) < Math.max(0, dep) * tanY * (1 + V.shift) + br * ky; if (!seen && d > 26) return; const E = V.Eye; if (!flat && b.i !== undefined && E[1] < h && Math.abs(E[0] - bx) < e[0] && Math.abs(E[2] - bz) < e[1] && Math.abs(E[3] - bw) < e[2]) return; if (seen) list.push(b); // (a building you're filming from inside of isn't drawn)
     if (flat) { b.lowBalls ??= lowOnes(b); if (b.lowBalls.length) G.put(0, b.lowBalls, b.lowBalls.length / 28); } else if (b.nb) { const n = d < q.detail * 1.1 ? b.nb : Math.min(b.nb, b.big); G.put(d < 17 ? 1 : 0, b.balls, n); }
     if (b.pipes.length && d < 24 && !flat) for (const p of b.pipes) chimney(pen, p, t, b.seed);
   };

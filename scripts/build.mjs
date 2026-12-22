@@ -128,8 +128,8 @@ const PROJECTS = [
     after: (src) => execFileSync(process.execPath, [join(src, 'pin.mjs'), '--check'], { stdio: 'inherit' }),
   },
   {
-    // R'lyeh on foot (2026-12-22): a walk round a town whose ground has three directions. Built for a phone preview;
-    // nothing on the site links to it, and it's kept out of the sitemap below until Jason says where it goes.
+    // Urbanism in 4 Dimensions (2026-12-22): a walk round a town whose ground has three directions. Listed under
+    // Interactive on the home page at Jason's ask, the same day.
     name: 'rlyeh',
     dir: 'rlyeh',
     buildCmd: null,
@@ -389,7 +389,6 @@ function shouldExclude(urlPath) {
   if (last === '404') return true;
   // Dawn Chorus is served but not listed until Jason links it from the site
   if (parts[0] === 'dawn-chorus') return true;
-  if (parts[0] === 'rlyeh') return true;
   // Exclude stub/coming-soon pages (abolish-lawns stubs all return "In preparation")
   // We identify them by being in the known stub list
   const STUBS = new Set(['science']);

@@ -1,8 +1,9 @@
-// Every word in the walk, in one place, so they're easy to rewrite. (Drafts by Claude, 12-22, for Jason's pass.)
+// Every word in the walk, in one place, so they're easy to rewrite. (Drafts by Claude, 12-22, for Jason's pass, except the title and subtitle, which are Jason's.)
 // Each stop: ask = said when you arrive. name, tell = given only after you've seen it for yourself.
 // {turn} and {plan} become the key or the button, whichever the visitor has.
-export const TITLE = "R'lyeh on foot";
-export const INTRO = "The ground here goes three ways instead of two. You'll see one slice of town at a time.";
+export const TITLE = 'Urbanism in 4 Dimensions';
+export const SUBTITLE = "Housing Abundance for R'lyeh";
+export const INTRO = "The ground here goes three ways instead of two, so eleven times the houses fit in the same five-block walk. You'll see one slice at a time.";
 export const START = 'Set off';
 export const HOW = { keys: 'WASD to walk, drag to look, {turn} to turn into the fourth direction, {plan} for the plan', touch: 'Left thumb walks. Drag to look. A second finger turns you into the fourth direction.' };
 

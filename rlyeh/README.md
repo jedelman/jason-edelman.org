@@ -1,4 +1,4 @@
-# R'lyeh on foot
+# Urbanism in 4 Dimensions - Housing Abundance for R'lyeh
 
 A walk round the old town, for one frog in an orange hoodie. Asked for by Jason, 2026-12-22: "It's time. Urbanism, procedural
 architecture, and ecology in 4+ dimensions..let's build a cute walkabout for Rl'yeh", in answer to Mobi's #deepseaweek.
@@ -7,6 +7,10 @@ architecture, and ecology in 4+ dimensions..let's build a cute walkabout for Rl'
 with one more direction than they had, seen one 3D slice at a time. So the ground has three directions (east, north, ana), a town
 plan is a solid, and everything strange about the place follows from that. There is no trick geometry anywhere: walls are straight,
 and every picture is an exact cut.
+
+**Housing abundance** (the title is Jason's, 12-22) is a fact about the place. Within n blocks' walk, flat ground has 2n(n+1) building
+plots on its streets and this town has 2n(n+1)(2n+1). At five blocks that's 60 against 660, with the same streets and the same heights.
+They're plots, not homes: some hold a green, a café or one of the big stones.
 
 **Run it.** Any static server: `python3 -m http.server -d rlyeh`. No build step, no dependencies, no network. `?at=ring` (or any
 stop's id) starts you at a stop, and `?at=stones,w` starts you there facing the other slice. `?q=0` to `?q=4` fixes the picture
@@ -32,7 +36,7 @@ A stop gives its name and its fact only after you've done the thing ("Feeling fi
 
 ## Where things are
 
-- `js/words.js`: **every word in the game.** They're Claude's drafts, waiting for Jason's pass. Edit them there and nowhere else.
+- `js/words.js`: **every word in the game.** The title and subtitle are Jason's. The rest is Claude's draft, waiting for Jason's pass. Edit them there and nowhere else.
 - `js/m4.js`: turning in four dimensions, and the reference slicers the tests use.
 - `js/shapes.js`, `js/town.js`: building in four dimensions, the street grid, the landmarks, collisions, the walkshed.
 - `js/beings.js`: everyone who lives there. Each is a cluster of 4D ellipsoids.
