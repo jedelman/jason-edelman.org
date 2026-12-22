@@ -1,6 +1,7 @@
 // node test/land.mjs : checks on a land kept on the real calendar (js/land.js, js/sun.js). Exits non-zero if one fails.
 import { sunOn, dayStart, dayNumber, dateOf, localDate, CHORUS_MS } from '../js/sun.js';
 import { newLand, openLand, tickAt, msAt, act, cellOf, middle } from '../js/land.js';
+import { createBook, observe, fillOf } from '../js/book.js';
 import { STEP } from '../js/sim.js';
 import { DAY } from '../js/data.js';
 import * as Account from '../js/account.js';
@@ -64,8 +65,10 @@ const land = newLand(...NORFOLK, now, 4242);
   const { sim } = await openLand(live, { until: 0 });
   const end = TPD * 80;
   let calls = 0, sows = 0;
+  const liveBook = createBook();
   while (sim.ticks < end) {
     sim.runTo(Math.min(end, sim.ticks + 17));
+    for (const e of sim.events) observe(liveBook, e); sim.events.length = 0;
     for (const o of sim.offers.slice()) { const t = sim.bestSite(o.def); if (t >= 0 && act(live, sim, { kind: 'call', what: String(o.id), tile: t }).ok) calls++; }
     if (sows < 3) for (let i = 0; i < sim.terr.length; i++) if (sim.toolCheck('sow', i).ok) { if (act(live, sim, { kind: 'tool', what: 'sow', tile: i }).ok) sows++; break; }
   }
@@ -76,6 +79,14 @@ const land = newLand(...NORFOLK, now, 4242);
   ok('replaying the written acts gives the same land', print(again.sim) === a, `${sim.pairs.length} pairs`);
   const bare = await openLand({ ...live, actions: [] }, { until: end });
   ok('the acts matter: without them it is another land', print(bare.sim) !== a);
+  // the field guide is read off the land's events, so a replay writes the same book the keeper watched fill
+  const replayBook = createBook();
+  await openLand(JSON.parse(JSON.stringify(live)), { until: end, onEvents: (evs) => { for (const e of evs) observe(replayBook, e); } });
+  const pages = (b) => JSON.stringify([...b.pages.values()].map((p) => [p.def.id, p.seen, p.heard, p.nested, p.fledged]).sort());
+  ok('the field guide from the replay is the one filled live', pages(replayBook) === pages(liveBook) && liveBook.counts.seen > 0,
+    `${liveBook.counts.seen} seen, ${liveBook.counts.heard} heard, ${liveBook.counts.nested} nesting, ${liveBook.counts.fledged} raised young`);
+  const whole = [...liveBook.pages.values()].filter((p) => fillOf(p) === 1).length;
+  ok('some pages fill all the way in', whole > 0, `${whole} whole pages`);
 }
 
 // ---------------------------------------------------------------- the land in the keeper's repository

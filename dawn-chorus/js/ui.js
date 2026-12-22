@@ -12,6 +12,7 @@ import { LIFE, LIFE_LABELS, NEIGHBOURS } from './life.js';
 import { BIRD_ROBBERS, ROBBERIES, GUILD } from './nestpred.js';
 import { dawnLight, TWILIGHT_FC } from './dawnlight.js';
 import { dayNumber, dateOf } from './sun.js';
+import { STAGES, HOW, stagesFor, fillOf, rosterOf } from './book.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -761,7 +762,7 @@ export function createUI(G) {
         : def.stray ? 'It has been recorded in this part of the map, and the AOS checklist counts it an accidental on this continent. In the game it may turn up among the migrants at a spring or autumn dawn.'
         : def.beyond ? 'The checklist of North American birds does not count it, but people have recorded it in this part of the map: a stray from far off, a bird at the edge of its range, or an escape from a cage, a park or a zoo. The records do not say which. In the game it may turn up among the migrants at a spring or autumn dawn.'
           : 'It has been recorded in this part of the map, but is on neither the June list nor the January one: a migrant going through, or a bird that seldom comes. In the game it may turn up among the migrants at a spring or autumn dawn.'}</p>`;
-      h += `<div class="i-rows"><div class="i-row"><span>${def.guest === 'winter' ? 'In January' : 'Over the year'}</span><b>${COMMON_WORD[def.cls]}</b></div><div class="i-row"><span>First seen</span><b>Year ${(sim.guestSeen.get(def.id) || 0) + 1}</b></div></div>`;
+      h += `<div class="i-rows"><div class="i-row"><span>${def.guest === 'winter' ? 'In January' : 'Over the year'}</span><b>${COMMON_WORD[def.cls]}</b></div></div>`;
       if (def.gen) {
         const d = def.data;
         h += '<h3 class="i-life-h">What the tables say</h3><p class="i-life-note">This bird is drawn and voiced from measurements, not painted by hand, so the picture is a sketch and not a field mark.</p><dl class="i-life">';
@@ -810,21 +811,154 @@ export function createUI(G) {
     d.appendChild(el('div', '', h));
     return d;
   }
+  // ---------- the field guide that fills itself in (js/book.js) ----------
+  // when an event happened, in the land's own terms: a real date on a kept land, a season and year otherwise
+  function dateAt(t) {
+    const day = Math.floor(t / DAY);
+    if (G.keep) return new Date(Date.parse(dateOf(dayNumber(G.keep.land.firstDay) + day) + 'T12:00:00Z')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return `${SEASONS[Math.floor(day / DAYS_PER_SEASON) % 4].toLowerCase()} of year ${Math.floor(day / DAYS_PER_YEAR) + 1}`;
+  }
+  const sections = () => rosterOf(SPECIES, G.place);
+  const rosterSize = () => sections().reduce((n, s) => n + s.defs.length, 0);
+  const pageOf = (def) => G.book.pages.get(def.id);
+  // which part of a page a row of the tables belongs to: seen (the bird itself), heard, nested, fledged
+  const ROW_STAGE = { 'First song': 'heard', 'Songs heard': 'heard', Voice: 'heard', Nesting: 'nested', Nest: 'nested', Eggs: 'nested', Company: 'nested',
+    Hunts: 'fledged', 'Robs nests': 'fledged', Lives: 'fledged', Eats: 'fledged', 'Its year': 'fledged', 'With people': 'fledged', 'From study': 'fledged' };
+  const PART = {
+    heard: ['Song', 'Its song fills in when it sings at dawn on your land.'],
+    nested: ['Nest', 'Its nest fills in when a pair lays eggs on your land.'],
+    fledged: ['The whole bird', 'The rest of its page fills in when a pair raises young here.'],
+  };
+  const sectionOf = (def) => (def.guest === 'winter' ? 'winter' : def.guest ? 'passing' : def.invader ? 'intro' : 'nest');
+  function hintFor(def) {
+    const common = def.cls != null ? COMMON_WORD[def.cls] : '';
+    switch (sectionOf(def)) {
+      case 'winter': return `It winters on this square${common ? `: ${common.toLowerCase()} on its January list` : ''}. A winter here may bring it.`;
+      case 'passing': return 'It passes through this part of the map, or strays into it. A spring or autumn dawn may bring it, once in a while.';
+      case 'intro': return `A bird brought to this continent from another. ${def.needs || ''}`;
+      default: return `${common ? `${common} on this square\u2019s June list. ` : ''}<b>It needs:</b> ${def.needs}`;
+    }
+  }
+  function pageDetail(def) {
+    const pg = pageOf(def);
+    if (!pg) {
+      const d = el('div', 'g-detail');
+      const p = portraitEl(def, 288, 234, true); p.style.cssText = ''; d.appendChild(p);
+      d.appendChild(el('div', '', `<div class="i-name" style="margin-top:12px">Not yet seen</div><p class="i-p">${hintFor(def)}</p>`));
+      return d;
+    }
+    const d = speciesDetail(def, true);
+    // first seen, under the name
+    const sci = d.querySelector('.i-sci');
+    if (sci) sci.insertAdjacentElement('afterend', el('p', 'i-first', `First seen ${dateAt(pg.seen)}, ${HOW[pg.how] || 'on the land'}.`));
+    const stages = stagesFor(def);
+    if (stages.length === 1) return d; // a guest's page is whole once it is seen
+    // gather the rows of the tables by the part of the page they belong to
+    const dl = d.querySelector('dl.i-life'), parts = { heard: [], nested: [], fledged: [] };
+    if (dl) {
+      for (const dt of [...dl.querySelectorAll('dt')]) {
+        const dd = dt.nextElementSibling, k = ROW_STAGE[dt.textContent];
+        if (k) { parts[k].push(dt, dd); dt.remove(); dd && dd.remove(); }
+      }
+    }
+    const fact = d.querySelector('.i-fact'); if (fact) { parts.fledged.push(fact); fact.remove(); }
+    const src = d.querySelector('.i-src'); if (src) src.remove();
+    const host = d.lastElementChild;
+    for (const k of stages.slice(1)) {
+      const box = el('div', 'g-part' + (pg[k] != null ? '' : ' locked'));
+      box.appendChild(el('h3', 'i-life-h', PART[k][0] + (pg[k] != null ? `<small>${dateAt(pg[k])}</small>` : '')));
+      if (pg[k] == null) box.appendChild(el('p', 'i-life-note', PART[k][1]));
+      else if (!parts[k].length) box.appendChild(el('p', 'i-life-note', 'Nothing more on record for this part.'));
+      else { const l = el('dl', 'i-life'); for (const n of parts[k]) (n.tagName === 'DT' || n.tagName === 'DD' ? l : box).appendChild(n); if (l.children.length) box.insertBefore(l, box.children[1] || null); }
+      host.appendChild(box);
+    }
+    if (src && fillOf(pg) === 1) host.appendChild(src);
+    return d;
+  }
+  // a small picture drawn only when it scrolls into view: a place can have hundreds of birds
+  let lazy = null;
+  function lazyPortrait(holder, def, w, h, dark) {
+    holder.dataset.w = w; holder.dataset.h = h; holder._def = def; holder._dark = dark;
+    if (!lazy) lazy = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const n = e.target; lazy.unobserve(n); const p = portraitEl(n._def, +n.dataset.w, +n.dataset.h, n._dark); p.style.cssText = ''; n.replaceWith(p); } }, { rootMargin: '200px' });
+    lazy.observe(holder);
+  }
+  function pips(def, pg) {
+    return '<i class="pips">' + stagesFor(def).map((s) => `<b class="${pg && pg[s] != null ? 'on' : ''}" title="${s}"></b>`).join('') + '</i>';
+  }
+  // the box in the side column: how full the guide is, and the newest pages
+  let bookKey = '';
+  function refreshBook() {
+    const n = rosterSize(), c = G.book.counts, key = `${c.seen}|${c.heard}|${c.nested}|${c.fledged}|${n}`;
+    if (key === bookKey) return;
+    bookKey = key;
+    $('guideBtn').innerHTML = `Guide <b>${c.seen}</b><span class="of">/${n}</span>`;
+    const box = $('bookBox');
+    box.replaceChildren();
+    const head = el('button', 'bk-head'); head.type = 'button';
+    head.innerHTML = `<h2>Field guide</h2><b>${c.seen}</b> <span>of ${n} birds of this place</span><span class="bk-bar"><i style="width:${(c.seen / Math.max(1, n)) * 100}%"></i></span>`;
+    head.addEventListener('click', () => openGuide('birds'));
+    box.appendChild(head);
+    const recent = [...G.book.pages.values()].sort((a, b) => Math.max(b.seen, b.heard ?? -1, b.nested ?? -1, b.fledged ?? -1) - Math.max(a.seen, a.heard ?? -1, a.nested ?? -1, a.fledged ?? -1)).slice(0, 6);
+    if (!recent.length) { box.appendChild(el('p', 'dim bk-none', 'Empty for now. Every bird that shows itself on the land gets a page.')); return; }
+    const row = el('div', 'bk-recent');
+    for (const pg of recent) {
+      const b = el('button', 'bk-sp'); b.type = 'button'; b.title = pg.def.name;
+      const p = portraitEl(pg.def, 56, 44, false); p.style.cssText = ''; b.appendChild(p);
+      b.insertAdjacentHTML('beforeend', pips(pg.def, pg));
+      b.addEventListener('click', () => { guideSel = pg.def; openGuide('birds'); });
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  }
+  // a new page, or a page filling in: a card for a new bird, a line for the rest
+  const foundQ = [];
+  let foundT = 0, foundBusy = false;
+  function found(marks) {
+    for (const m of marks) foundQ.push(m);
+    if (!foundBusy) nextFound();
+  }
+  function nextFound() {
+    const m = foundQ.shift();
+    if (!m) { foundBusy = false; return; }
+    foundBusy = true;
+    const card = $('found');
+    if (m.stage === 'seen') {
+      card.replaceChildren();
+      const p = portraitEl(m.def, 120, 96, false); p.style.cssText = ''; card.appendChild(p);
+      card.appendChild(el('div', 'f-text', `<small>New in your field guide</small><b>${esc(m.def.name)}</b><span>${esc(HOW[m.how] || '')}</span>`));
+      card.onclick = () => { guideSel = m.def; openGuide('birds'); };
+      card.classList.add('show');
+      G.audio.cue('find');
+      // and the bird itself, once, if the guide is not running through a backlog
+      if (G.audio.on && foundQ.length < 3 && !m.def.invader) setTimeout(() => G.audio.sing(m.def, 0, 0.6, { force: true }), 380);
+      clearTimeout(foundT);
+      foundT = setTimeout(() => { card.classList.remove('show'); setTimeout(nextFound, 450); }, foundQ.length > 4 ? 1600 : 4200);
+    } else {
+      log(`${m.def.name}: ${PART[m.stage][0].toLowerCase()} added to your field guide.`, 'good');
+      setTimeout(nextFound, 0);
+    }
+  }
+  // back after a while: what came while the keeper was away (the book is rebuilt from the replay, so count it)
+  function whileAway(land, book) {
+    const key = `dawnchorus.bookSeen.${land.seed}.${land.firstDay}`;
+    let before = null; try { before = JSON.parse(localStorage.getItem(key)); } catch (e) { /* storage may be unavailable */ }
+    const now = book.counts.seen;
+    try { localStorage.setItem(key, JSON.stringify(now)); } catch (e) { /* storage may be unavailable */ }
+    if (before == null || now <= before) return;
+    const fresh = [...book.pages.values()].sort((a, b) => b.seen - a.seen).slice(0, now - before).map((pg) => pg.def);
+    toast(`While you were away, ${now - before} new ${now - before === 1 ? 'bird' : 'birds'} for your field guide: ${nameSome(fresh, 3)}.`, 'good', -1, 10);
+  }
+
   function openGuide(tab) {
     if (overlayKind && overlayKind !== 'guide') return;
     if (tab) guideTab = tab;
     const sim = G.sim;
     const c = el('div', 'card wide');
     const top = el('div', 'g-top');
-    const known = (d) => (d.guest ? sim.guestSeen.has(d.id) : sim.stats.bySp[d.id].seen > 0 || sim.stats.bySp[d.id].ever > 0);
-    // what has nested comes first, then what has been seen, then the guests seen, then the rest; within each, the commoner bird first
-    const rank = (d) => (d.guest ? 1.5 : sim.stats.bySp[d.id].ever > 0 ? 0 : known(d) ? 1 : 2);
-    const guests = G.place ? [...G.place.winter, ...G.place.passing] : [], guestsSeen = guests.filter(known);
-    const list = SPECIES.filter((d) => !d.invader || known(d)).concat(guestsSeen);
-    if (G.place) list.sort((a, b) => rank(a) - rank(b) || (b.cls ?? 0) - (a.cls ?? 0) || (a.name < b.name ? -1 : 1));
-    const nSeen = NATIVES.filter(known).length, nNest = NATIVES.filter((d) => sim.stats.bySp[d.id].ever > 0).length;
-    top.appendChild(el('h1', 'small', 'Field guide'));
-    top.appendChild(el('span', 'num', `<span style="color:var(--text-2);font-size:12px">${nSeen} of ${NATIVES.length} seen · ${nNest} have nested${guests.length ? ` · ${guestsSeen.length} of ${guests.length} guests` : ''}</span>`));
+    const secs = sections(), all = secs.flatMap((x) => x.defs), known = (d) => !!pageOf(d);
+    const cn = G.book.counts;
+    top.appendChild(el('h1', 'small', G.keep && G.keep.visit ? `${esc(G.keep.visit.name)}\u2019s field guide` : 'Field guide'));
+    top.appendChild(el('span', 'num g-count', `<b>${cn.seen}</b> of ${all.length} birds of this place <small>${cn.heard} heard singing \u00b7 ${cn.nested} nesting \u00b7 ${cn.fledged} raised young</small>`));
     const tabs = el('div', 'tabs');
     for (const [id, name] of [['birds', 'Birds'], ['land', 'Land'], ['notes', 'Notes']]) {
       const b = el('button', guideTab === id ? 'on' : ''); b.type = 'button'; b.textContent = name;
@@ -835,33 +969,48 @@ export function createUI(G) {
     top.appendChild(x);
     c.appendChild(top);
     if (guideTab === 'birds') {
-      const body = el('div', 'g-body'), grid = el('div', 'g-grid');
-      if (!guideSel || !list.includes(guideSel)) guideSel = list.find(known) || list[0];
-      let detail = speciesDetail(guideSel, known(guideSel));
-      for (const d of list) {
-        const k = known(d), st = sim.stats.bySp[d.id];
-        const b = el('button', 'g-sp' + (k ? '' : ' unseen') + (d === guideSel ? ' sel' : '')); b.type = 'button';
-        const p = portraitEl(d, 92, 74, !k); p.style.cssText = ''; b.appendChild(p);
-        b.appendChild(el('span', '', k ? d.name : 'Not yet seen'));
-        b.appendChild(el('small', '', !k ? '&nbsp;' : d.guest ? (d.guest === 'winter' ? 'winter guest' : d.stray ? 'a stray' : d.beyond ? 'off the checklist' : 'passing through') : st.ever ? `${st.pairs} ${st.pairs === 1 ? 'pair' : 'pairs'} · ${st.fledged} fledged` : 'seen overhead'));
-        b.addEventListener('click', () => {
-          guideSel = d;
-          for (const o of grid.children) o.classList.remove('sel');
-          b.classList.add('sel');
-          const nd = speciesDetail(d, k); detail.replaceWith(nd); detail = nd;
-          if (window.innerWidth <= 760) nd.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        });
-        grid.appendChild(b);
+      const body = el('div', 'g-body'), grid = el('div', 'g-grid'), left = el('div', 'g-left');
+      if (!guideSel || !all.includes(guideSel)) guideSel = all.filter(known).sort((x, y) => pageOf(y).seen - pageOf(x).seen)[0] || all[0];
+      let detail = pageDetail(guideSel);
+      const tiles = [];
+      for (const sec of secs) {
+        const got = sec.defs.filter(known).length;
+        const hd = el('h3', 'g-sec', `${sec.name} <span>${got} of ${sec.defs.length}</span>`); grid.appendChild(hd);
+        for (const d of sec.defs) {
+          const pg = pageOf(d);
+          const b = el('button', 'g-sp' + (pg ? '' : ' unseen') + (d === guideSel ? ' sel' : '')); b.type = 'button';
+          const ph = el('i', 'g-ph'); b.appendChild(ph); lazyPortrait(ph, d, 92, 74, !pg);
+          b.appendChild(el('span', '', pg ? esc(d.name) : '?'));
+          b.appendChild(el('small', '', pg ? pips(d, pg) : (d.cls != null ? COMMON_WORD[d.cls].toLowerCase() : '&nbsp;')));
+          b.addEventListener('click', () => {
+            guideSel = d;
+            for (const o of grid.querySelectorAll('.g-sp.sel')) o.classList.remove('sel');
+            b.classList.add('sel');
+            const nd = pageDetail(d); detail.replaceWith(nd); detail = nd;
+            if (window.innerWidth <= 760) nd.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          });
+          tiles.push([b, d, hd]); grid.appendChild(b);
+        }
       }
-      if (guests.length > guestsSeen.length) grid.appendChild(el('p', 'g-more', `${guests.length - guestsSeen.length} more birds winter here or pass through, and are not yet seen. Winter and the spring and autumn dawns bring them. All of them are named under Land.`));
-      if (list.length > 40) {
-        // a long list gets a box to find a bird by name (only birds already seen have names)
-        const left = el('div', 'g-left'), find = el('input', 'g-find'); find.type = 'search'; find.placeholder = 'Find a bird you have seen'; find.setAttribute('aria-label', 'Find a bird by name');
-        find.addEventListener('keydown', (e) => e.stopPropagation());
-        find.addEventListener('input', () => { const q = find.value.trim().toLowerCase(); [...grid.children].forEach((b, i) => { if (list[i]) b.hidden = !!q && !(known(list[i]) && list[i].name.toLowerCase().includes(q)); }); });
-        left.appendChild(find); left.appendChild(grid); body.appendChild(left);
-      } else body.appendChild(grid);
+      // find a bird by name (only birds already seen have names), or show only the pages still empty
+      const bar = el('div', 'g-bar'), find = el('input', 'g-find'); find.type = 'search'; find.placeholder = 'Find a bird you have seen'; find.setAttribute('aria-label', 'Find a bird by name');
+      const only = el('select', 'g-only'); only.setAttribute('aria-label', 'Which pages to show');
+      only.innerHTML = '<option value="all">Every page</option><option value="seen">Seen</option><option value="empty">Not yet seen</option><option value="part">Still filling in</option>';
+      const apply = () => {
+        const q = find.value.trim().toLowerCase(), w = only.value, shown = new Set();
+        for (const [b, d, hd] of tiles) {
+          const pg = pageOf(d);
+          const ok = (!q || (pg && d.name.toLowerCase().includes(q))) && (w === 'all' || (w === 'seen' ? !!pg : w === 'empty' ? !pg : pg && fillOf(pg) < 1));
+          b.hidden = !ok; if (ok) shown.add(hd);
+        }
+        for (const hd of grid.querySelectorAll('.g-sec')) hd.hidden = !shown.has(hd);
+      };
+      find.addEventListener('keydown', (e) => e.stopPropagation());
+      find.addEventListener('input', apply); only.addEventListener('change', apply);
+      bar.appendChild(find); bar.appendChild(only);
+      left.appendChild(bar); left.appendChild(grid); body.appendChild(left);
       body.appendChild(detail); c.appendChild(body);
+      requestAnimationFrame(() => { const sel = grid.querySelector('.g-sp.sel'); if (sel) sel.scrollIntoView({ block: 'nearest' }); });
     } else if (guideTab === 'land') {
       const body = el('div', 'g-body single g-ref');
       let h = '';
@@ -990,12 +1139,14 @@ export function createUI(G) {
     else if (lastGoal !== '') $('goal').innerHTML = '';
     lastGoal = gk;
     drawRibbon();
+    refreshBook();
     refreshOffers();
     refreshTools();
     refreshInspector();
   }
 
   function reset() {
+    bookKey = ''; foundQ.length = 0; clearTimeout(foundT); foundBusy = false; $('found').classList.remove('show');
     offersKey = inspectKey = toolsKey = lastClock = ''; lastGoal = 'x'; lastSong = lastScore = -1;
     for (const [, b] of offerEls) b.remove();
     offerEls.clear(); sung = []; rDay = -1; if (rW) ictx.clearRect(0, 0, rW, rH);
@@ -1005,7 +1156,7 @@ export function createUI(G) {
 
   syncSpeed();
   return {
-    frame, onEvent, reset, syncSpeed, busy, keepCaught, syncAccount, syncKeep: () => { syncPlace(); if (overlayKind === 'intro') intro(); }, accountCard, syncPlace, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
+    frame, onEvent, reset, syncSpeed, busy, keepCaught, syncAccount, found, whileAway, syncKeep: () => { syncPlace(); if (overlayKind === 'intro') intro(); }, accountCard, syncPlace, toast, tip, intro, openGuide, closeOverlay, refreshInspector, refreshOffers, finalCard, lapseEnd,
     get overlay() { return overlayKind; },
     pad() {
       const cs = getComputedStyle(document.documentElement), px = (v) => parseFloat(cs.getPropertyValue(v)) || 0;

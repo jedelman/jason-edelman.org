@@ -10,6 +10,7 @@ import { createUI } from './ui.js';
 import { enter, placeAt } from './atlas.js';
 import * as Land from './land.js';
 import * as Account from './account.js';
+import { createBook, observe } from './book.js';
 
 const canvas = document.getElementById('map');
 const G = {
@@ -18,6 +19,7 @@ const G = {
   speed: 1, paused: true, held: 0, begun: false, wild0: 0,
   // a land kept on the real calendar (js/land.js): { land, watching }. null for a game played at game speed
   keep: null, saved: Land.load(),
+  book: createBook(), // the field guide, read off the sim's events (js/book.js)
   me: null, // the signed-in account's DID; its land lives in its own repository (js/account.js)
   state: { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false },
   do: {},
@@ -38,8 +40,8 @@ function newGame(seed) {
   if (G.ui) G.ui.syncSpeed();
   if (G.begun) G.audio.cue('season');
 }
-function useSim(sim) {
-  G.sim = sim;
+function useSim(sim, book = createBook()) {
+  G.sim = sim; G.book = book;
   G.wild0 = G.sim.wildCount();
   G.r = createRenderer(canvas, G.sim);
   Object.assign(S, { tool: null, offer: null, valid: null, selPair: null, selTile: -1, hover: -1, hoverOk: null, showHold: false });
@@ -58,7 +60,7 @@ function push(now) {
     pushT = 0;
     if (pushing || !G.me || !G.keep || G.keep.visit) return;
     pushing = true;
-    try { await Account.writeLand(G.keep.land, Account.summaryOf(G.sim)); G.ui.syncAccount('saved'); }
+    try { await Account.writeLand(G.keep.land, Account.summaryOf(G.sim, G.book)); G.ui.syncAccount('saved'); }
     catch (err) { G.ui.syncAccount('unsaved'); G.ui.toast(`Your land could not be saved to your account: ${err.message}. It is still kept in this browser.`, 'warn', -1, 8); }
     pushing = false;
   }, now ? 0 : 4000);
@@ -84,7 +86,7 @@ async function onAccount(did) {
     if (local) G.ui.toast('Your account keeps a land of its own. This browser now keeps that one; the land it kept before is set aside.', 'info', -1, 9);
     if (G.keep && !G.keep.visit) await openKept(remote);
   } else if (local) {
-    try { await Account.writeLand(local, G.keep && !G.keep.visit ? Account.summaryOf(G.sim) : undefined); } catch (err) { G.ui.toast(`Your land could not be saved to your account: ${err.message}.`, 'warn', -1, 8); }
+    try { await Account.writeLand(local, G.keep && !G.keep.visit ? Account.summaryOf(G.sim, G.book) : undefined); } catch (err) { G.ui.toast(`Your land could not be saved to your account: ${err.message}.`, 'warn', -1, 8); }
   }
   G.ui.syncAccount();
   G.ui.syncKeep();
@@ -100,14 +102,16 @@ async function openKept(land, visit = null) {
   const days = Math.floor(live / Math.round(30 / STEP));
   G.ui.busy(days > 2 ? `Catching up on ${days} days\u2026` : 'Opening your land\u2026');
   let got;
+  const book = createBook();
   try {
-    got = await Land.openLand(land, { until: Land.dayTick(live), onProgress: (n) => my === opening && G.ui.busy(`Catching up: day ${Math.floor(n / Math.round(30 / STEP)) + 1} of ${days + 1}\u2026`) });
+    got = await Land.openLand(land, { until: Land.dayTick(live), onEvents: (evs) => { for (const e of evs) observe(book, e); }, onProgress: (n) => my === opening && G.ui.busy(`Catching up: day ${Math.floor(n / Math.round(30 / STEP)) + 1} of ${days + 1}\u2026`) });
   } catch (err) { G.ui.busy(null); G.ui.toast(`This land would not open: ${err.message}`, 'warn', -1, 8); return false; }
   if (my !== opening) return false;
   G.ui.busy(null);
   G.place = got.place;
-  useSim(got.sim);
+  useSim(got.sim, book);
   G.keep = { land, watching: true, visit };
+  if (!visit) G.ui.whileAway(land, book);
   if (!visit) G.saved = land;
   document.body.classList.add('keep');
   G.paused = false; G.speed = 2;
@@ -378,7 +382,7 @@ function frame(now) {
   else if (running) sim.step(dt * G.speed);
   if (sim.events.length) {
     const evs = sim.events.splice(0, sim.events.length);
-    for (const e of evs) { r.onEvent(e); G.ui.onEvent(e); sound(e); }
+    for (const e of evs) { const found = observe(G.book, e); r.onEvent(e); G.ui.onEvent(e); sound(e); if (found.length) G.ui.found(found); }
   }
   if (S.offer) { if (!sim.offers.includes(S.offer)) { S.valid = null; S.yield = null; } else if (S.sv !== sim.siteVersion) setValid(); }
   // the dusk gathering, said once a year

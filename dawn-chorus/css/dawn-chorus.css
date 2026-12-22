@@ -371,3 +371,55 @@ body.keep .speed { display: none; }
 .lands li { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); }
 .lands li .act { flex: none; }
 .lands li.bad, .where-now.bad { color: var(--warn, #e0937a); }
+
+/* the field guide that fills itself in */
+body.keep #goal, body.keep .stat-score { display: none; }
+#guideBtn b { color: var(--gold-2); font-weight: 600; margin-left: 4px; }
+#guideBtn .of { color: var(--text-3); }
+#bookBox { padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
+#bookBox:empty { display: none; }
+.bk-head { display: block; width: 100%; text-align: left; }
+.bk-head h2 { margin: 0 0 6px; }
+.bk-head b { font: 600 26px/1 var(--display); color: var(--gold-2); }
+.bk-head span { font-size: 12px; color: var(--text-2); }
+.bk-head .bk-bar { display: block; height: 3px; margin-top: 8px; background: var(--ink-3); border-radius: 2px; overflow: hidden; }
+.bk-head .bk-bar i { display: block; height: 100%; background: var(--gold); }
+.bk-head:hover b { color: var(--gold); }
+.bk-recent { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.bk-sp { display: block; padding: 4px 2px 5px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; text-align: center; }
+.bk-sp canvas { width: 56px; height: 44px; display: block; margin: 0 auto 2px; }
+.bk-sp:hover { border-color: var(--line-2); }
+.bk-none { font-size: 12px; margin: 8px 0 0; }
+.pips { display: inline-flex; gap: 3px; font-style: normal; }
+.pips b { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--text-3); }
+.pips b.on { background: var(--gold); border-color: var(--gold); }
+.g-count b { font: 600 22px/1 var(--display); color: var(--gold-2); }
+.g-count { font-size: 12.5px; color: var(--text-2); }
+.g-count small { display: block; font: 400 10px/1.4 var(--mono); color: var(--text-3); letter-spacing: 0.04em; }
+.g-sec { grid-column: 1 / -1; margin: 10px 0 0; font: 600 13px/1.2 var(--body); color: var(--text); display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.g-sec:first-child { margin-top: 0; }
+.g-sec span { font: 400 11px/1.2 var(--mono); color: var(--text-3); }
+.g-sec[hidden] { display: none; }
+.g-ph { display: block; width: 92px; height: 74px; margin: 0 auto 4px; }
+.g-sp.unseen span { color: var(--text-3); }
+.g-bar { display: flex; gap: 8px; margin-bottom: 8px; }
+.g-bar .g-find { flex: 1; margin: 0; }
+.g-only { background: var(--ink-2); color: var(--text-2); border: 1px solid var(--line-2); border-radius: 4px; font: 500 12px/1 var(--body); padding: 0 8px; }
+.i-first { font-size: 12.5px; color: var(--text-2); margin: 6px 0 0; }
+.g-part { margin-top: 6px; }
+.g-part h3 small { float: right; font: 400 10px/1.8 var(--mono); color: var(--text-3); letter-spacing: 0.04em; text-transform: none; }
+.g-part.locked h3 { color: var(--text-3); }
+.g-part.locked .i-life-note { font-style: italic; }
+#found { position: absolute; z-index: 22; left: 50%; top: calc(var(--top-h) + 52px); transform: translate(-50%, -12px); display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 10px;
+  background: rgba(14, 20, 34, 0.96); border: 1px solid var(--gold); border-radius: 6px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.35s, transform 0.35s; cursor: pointer; }
+#found.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#found canvas { width: 120px; height: 96px; display: block; }
+#found .f-text small { display: block; font: 500 10px/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+#found .f-text b { display: block; font: italic 600 26px/1.15 var(--display); color: var(--gold-2); margin: 4px 0 2px; }
+#found .f-text span { font-size: 12.5px; color: var(--text-2); }
+@media (max-width: 760px) {
+  #found { top: calc(var(--top-h) + 8px); padding: 6px 12px 6px 6px; gap: 8px; max-width: calc(100vw - 24px); }
+  #found canvas { width: 72px; height: 58px; }
+  #found .f-text b { font-size: 19px; }
+  #bookBox { padding: 10px 12px; }
+}

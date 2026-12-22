@@ -96,11 +96,11 @@ export function merge(a, b) {
 }
 
 // What the world view shows of a land, as of its current day.
-export function summaryOf(sim) {
+export function summaryOf(sim, book) {
   const n = new Map();
   for (const p of sim.pairs) if (!p.def.invader && p.def.sci) n.set(p.def.sci, (n.get(p.def.sci) || 0) + 1);
   const species = [...n].sort((a, b) => b[1] - a[1]).slice(0, 400).map(([sci, pairs]) => ({ sci, pairs }));
-  return { day: sim.dayIdx(), species, voices: species.reduce((s, x) => s + x.pairs, 0) };
+  return { day: sim.dayIdx(), species, voices: species.reduce((s, x) => s + x.pairs, 0), ...(book ? { book: { ...book.counts } } : {}) };
 }
 
 // ---------------------------------------------------------------- other keepers' lands (public reads)
