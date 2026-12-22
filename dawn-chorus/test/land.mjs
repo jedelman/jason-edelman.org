@@ -58,6 +58,24 @@ const land = newLand(...NORFOLK, now, 4242);
   ok('the second year begins on March 1', String(at('2028-03-01')) === '0,1');
 }
 
+// ---------------------------------------------------------------- winter guests come and go
+{
+  const l = newLand(47.6, -122.3, Date.parse('2026-12-22T18:00:00Z'), 11), { sim, place } = await openLand(l, { until: 0 });
+  const days = new Map(), book = createBook(); let twice = false, most = 0, bare = false;
+  for (let d = 0; d < 69; d++) { // to the last day of February
+    sim.runTo(d * TPD + 9); for (const e of sim.events) observe(book, e); sim.events.length = 0;
+    const now = sim.wintering.map((w) => w.def); if (new Set(now).size !== now.length) twice = true;
+    most = Math.max(most, now.length); if (now.length < 10) bare = true;
+    for (const w of now) days.set(w, (days.get(w) || 0) + 1);
+  }
+  const mean = (c) => { const a = [...days].filter(([d]) => d.cls === c).map(([, n]) => n); return a.reduce((s, x) => s + x, 0) / a.length; };
+  ok('a real winter brings more kinds than are ever there at once', days.size > most * 1.7 && days.size < place.winter.length && !bare && !twice, `${days.size} of ${place.winter.length} kinds, at most ${most} at once`);
+  ok('the common ones stay and the scarce ones pass', mean(3) > 2 * mean(1), `${mean(3).toFixed(0)} days against ${mean(1).toFixed(0)}`);
+  ok('every one of them has its page in the guide', [...days.keys()].every((d) => book.pages.has(d.id)));
+  sim.runTo((dayNumber('2027-03-01') - dayNumber(l.firstDay)) * TPD + 9);
+  ok('they are gone on March 1', sim.wintering.length === 0);
+}
+
 // ---------------------------------------------------------------- the same land in every browser
 {
   // play a land live for 80 days, calling every flock it can and sowing a meadow, writing each act down
