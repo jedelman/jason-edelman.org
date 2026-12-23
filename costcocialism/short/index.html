@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Costcocialism: the short</title>
+  <meta name="description" content="Socialism. Now with votes.">
+  <link rel="canonical" href="https://jason-edelman.org/costcocialism/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@900&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
+  <style>
+    /* One 1080x1920 stage, cut to a march: 14 frames a beat at 30 fps, 28 beats, and it loops.
+       window.seek(frame) draws any frame, so the page and the rendered video share this file. */
+    :root {
+      --concrete: #E6E2D8; --paper: #F4F1E8; --ink: #141414; --red: #B8241A; --deep: #9A1A12; --yellow: #F2C230;
+      --stencil: 'Big Shoulders Stencil Display', 'Arial Narrow', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; background: var(--ink); overflow: hidden; }
+    #frame { position: fixed; inset: 0; overflow: hidden; }
+    #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; margin: -960px 0 0 -540px; overflow: hidden; background: var(--ink); color: var(--concrete); }
+    .scene { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+    .abs { position: absolute; }
+    .fit { position: absolute; white-space: nowrap; font: 900 200px/0.8 var(--stencil); text-transform: uppercase; transform-origin: 0 0; }
+    .hit { position: absolute; }
+    .mono { font: 600 38px/1.3 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
+    .rays { position: absolute; left: 50%; top: 50%; width: 3000px; height: 3000px; margin: -1500px; background: repeating-conic-gradient(var(--red) 0 7.5deg, var(--deep) 7.5deg 15deg); }
+    .grain { position: absolute; inset: 0; background: radial-gradient(circle, rgba(20,20,20,0.16) 1.6px, transparent 2px) 0 0 / 9px 9px; mix-blend-mode: multiply; pointer-events: none; }
+    .tag { position: absolute; left: 80px; top: 520px; width: 850px; background: var(--yellow); color: var(--ink); border: 10px solid var(--ink); box-shadow: 30px 30px 0 var(--ink); transform-origin: 440px -700px; }
+    .tag .string { position: absolute; bottom: 100%; width: 8px; height: 900px; background: var(--ink); }
+    .tag .head { background: var(--ink); color: var(--yellow); font: 600 56px/1 var(--mono); padding: 34px 40px 36px; text-transform: uppercase; }
+    .tag .price { display: flex; align-items: flex-start; justify-content: center; font: 900 640px/0.86 var(--stencil); padding: 50px 0 30px; }
+    .tag .price small { font-size: 270px; line-height: 0.95; padding-top: 16px; }
+    .full { position: fixed; right: 1rem; bottom: 1rem; padding: 0.8rem 1rem; background: var(--ink); color: var(--concrete); font: 600 0.9rem/1.3 var(--mono); }
+  </style>
+</head>
+<body>
+<div id="frame">
+<div id="stage" role="img" aria-label="You love socialism. It's called Costco. Hot dog and soda, $1.50. The price ticks up to $1.51. Costco's co-founder, on raising it: I will kill you. The price goes back to $1.50. Your dues: $65. Your votes: 0. New! Socialism. Now with votes.">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- The hot dog is the sickle. The soda is the hammer. -->
+      <symbol id="emblem" viewBox="0 0 400 400">
+        <g fill="none" stroke-linecap="round">
+          <path d="M150 62 A145 145 0 1 1 92 290" stroke="var(--a)" stroke-width="74"/>
+          <path d="M126 58 A152 152 0 1 1 72 300" stroke="var(--b)" stroke-width="35"/>
+          <path d="M126 58 A152 152 0 1 1 72 300" stroke="var(--a)" stroke-width="23"/>
+          <path id="mustard" stroke="var(--b)" stroke-width="7" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(150 172) rotate(-45)">
+          <path d="M0 66 V196 L34 232" fill="none" stroke="var(--b)" stroke-width="34" stroke-linejoin="round"/><path d="M0 66 V196 L34 232" fill="none" stroke="var(--a)" stroke-width="19" stroke-linejoin="round"/>
+          <path d="M-46 -72 L46 -72 L62 52 L-62 52 Z" fill="var(--a)" stroke="var(--b)" stroke-width="10" stroke-linejoin="round"/>
+          <rect x="-72" y="48" width="144" height="24" rx="6" fill="var(--a)" stroke="var(--b)" stroke-width="8"/>
+          <path transform="translate(0 -12) rotate(45) scale(0.68)" d="M0 -48 L11 -15 L46 -15 L18 6 L28 39 L0 19 L-28 39 L-18 6 L-46 -15 L-11 -15 Z" fill="var(--b)"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- 1 · You love socialism -->
+  <div class="scene" id="s1">
+    <div class="rays"></div>
+    <svg class="abs" id="star" style="left:340px;top:250px" width="300" height="300" viewBox="-50 -50 100 100"><path fill="#F2C230" d="M0 -48 L11 -15 L46 -15 L18 6 L28 39 L0 19 L-28 39 L-18 6 L-46 -15 L-11 -15 Z"/></svg>
+    <div class="abs" style="inset:0;transform:rotate(-7deg)">
+      <div class="hit" id="h-love" style="left:0;top:640px;width:1080px;height:300px"><div class="fit" data-w="700" data-h="250" style="left:110px;top:0">You love</div></div>
+      <div class="hit" id="h-soc" style="left:-120px;top:930px;width:1320px;height:420px;background:var(--ink)"><div class="fit" data-w="840" data-h="320" style="left:210px;top:50px">Socialism.</div></div>
+    </div>
+  </div>
+
+  <!-- 2 · It's called Costco -->
+  <div class="scene" id="s2" style="background:var(--concrete)">
+    <div class="abs" id="circle" style="left:-160px;top:560px;width:1240px;height:1240px;border-radius:50%;background:var(--ink)"></div>
+    <div class="abs" id="wedge" style="inset:0;background:var(--red);clip-path:polygon(0 100%,100% 74%,100% 100%)"></div>
+    <svg class="abs" id="em2" style="left:170px;top:80px;--a:#B8241A;--b:#E6E2D8" width="640" height="640"><use href="#emblem"/></svg>
+    <div class="hit" id="h-called" style="left:0;top:775px;width:1080px;height:150px"><div class="fit" data-w="520" data-h="130" style="left:70px;top:0;color:var(--yellow)">It's called</div></div>
+    <div class="hit" id="h-costco" style="left:0;top:950px;width:1080px;height:460px"><div class="fit" data-w="860" data-h="430" style="left:70px;top:0">Costco.</div></div>
+  </div>
+
+  <!-- 3 · The price, and what happens if you touch it -->
+  <div class="scene" id="s3" style="background:var(--concrete)">
+    <div class="tag" id="tag">
+      <span class="string" style="left:150px"></span><span class="string" style="right:150px"></span>
+      <div class="head">Hot dog + soda</div>
+      <div class="price"><small>$</small>1<small id="cents">50</small></div>
+    </div>
+  </div>
+  <div class="scene" id="s3b" style="background:var(--ink)">
+    <p class="mono abs" style="left:70px;top:190px;font-size:62px;line-height:1.2;color:var(--yellow)">Costco's co-founder,<br>on raising it:</p>
+    <div class="hit" id="h-kill" style="left:0;top:390px;width:1080px;height:1180px">
+      <div class="fit" data-w="830" data-h="330" style="left:70px;top:0">“I will</div>
+      <div class="fit" data-w="850" data-h="430" style="left:70px;top:370px;color:var(--red)" id="kill">kill</div>
+      <div class="fit" data-w="860" data-h="330" style="left:70px;top:840px">you.”</div>
+    </div>
+  </div>
+
+  <!-- 4 · Dues, votes -->
+  <div class="scene" id="s5" style="background:var(--yellow);color:var(--ink)">
+    <div class="hit" id="h-dues" style="left:0;top:190px;width:1080px;height:640px">
+      <div class="fit" data-w="560" data-h="120" style="left:70px;top:0">Your dues</div>
+      <div class="fit" data-w="780" data-h="400" style="left:70px;top:205px">$65</div>
+    </div>
+    <div class="abs" id="votes" style="left:0;top:900px;width:1080px;height:1020px;background:var(--ink);color:var(--concrete)">
+      <div class="fit" data-w="600" data-h="120" style="left:70px;top:70px">Your votes</div>
+      <div class="hit" id="h-zero" style="left:0;top:240px;width:760px;height:480px"><div class="fit" data-w="520" data-h="470" style="left:70px;top:0;color:var(--red)">0</div></div>
+    </div>
+  </div>
+
+  <!-- 5 · New! -->
+  <div class="scene" id="s6">
+    <div class="rays"></div>
+    <svg class="abs" id="em6" style="left:300px;top:180px;--a:#F2C230;--b:#B8241A" width="640" height="640"><use href="#emblem"/></svg>
+    <div class="hit" id="h-new" style="left:50px;top:120px;width:330px;height:330px">
+      <svg width="330" height="330" viewBox="-100 -100 200 200" style="position:absolute;inset:0"><path id="burst" fill="#E6E2D8"/></svg>
+      <div class="fit" data-w="210" data-h="110" style="left:58px;top:112px;color:var(--red)">New!</div>
+    </div>
+    <div class="hit" id="h-soc6" style="left:0;top:850px;width:1080px;height:300px;background:var(--ink)"><div class="fit" data-w="850" data-h="230" style="left:70px;top:38px">Socialism.</div></div>
+    <div class="hit" id="h-votes6" style="left:0;top:1170px;width:1080px;height:250px"><div class="fit" data-w="850" data-h="210" style="left:70px;top:20px">Now with votes.</div></div>
+    <p class="mono abs" id="url" style="left:70px;top:1470px;font-size:36px">jason-edelman.org/costcocialism<br><span style="font-size:24px">A culture jam. Not affiliated with Costco.</span></p>
+  </div>
+  <div class="grain"></div>
+</div>
+</div>
+<a class="full" href="/costcocialism/">The full version</a>
+<script>
+(function () {
+  var BEAT = 14, BEATS = 28, FPS = 30, TOTAL = BEAT * BEATS;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage');
+
+  // Drawn once: the mustard follows the frank, and the burst is a 16-point star.
+  (function () {
+    var d = '', cx = 187, cy = 197, i, a, r;
+    for (i = 0; i <= 60; i++) { a = (-108 + i * 4.05) * Math.PI / 180; r = 152 + (i % 2 ? 9 : -9); d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); }
+    $('mustard').setAttribute('d', d);
+    d = '';
+    for (i = 0; i < 32; i++) { a = i * Math.PI / 16; r = i % 2 ? 76 : 98; d += (i ? 'L' : 'M') + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1); }
+    $('burst').setAttribute('d', d + 'Z');
+  })();
+
+  function fitAll() {
+    document.querySelectorAll('.fit').forEach(function (el) {
+      el.style.transform = 'none';
+      var w = el.offsetWidth, cap = 200 * 0.8;
+      el.style.transform = 'scale(' + (el.dataset.w / w) + ',' + (el.dataset.h / cap) + ')';
+    });
+  }
+  function clamp(x) { return Math.max(0, Math.min(1, x)); }
+  function out(x) { x = clamp(x); return 1 - Math.pow(1 - x, 4); }
+  // Slam: arrives big, lands hard on the beat. rot is where it comes to rest.
+  function slam(id, b, at, rot, from) {
+    var el = $(id), p = out((b - at) / 0.35);
+    el.style.visibility = b >= at ? 'inherit' : 'hidden';
+    el.style.transform = 'rotate(' + (rot || 0) + 'deg) scale(' + (1 + ((from || 1.7) - 1) * (1 - p)) + ')';
+  }
+  var CUTS = [['s1', 0, 3], ['s2', 3, 7], ['s3', 7, 11], ['s3b', 11, 15], ['s3', 15, 16], ['s5', 16, 22], ['s6', 22, 28]];
+  // Every landing shakes the frame: [beat, pixels].
+  var HITS = [[0, 12], [1, 16], [2, 12], [3, 10], [4, 30], [7, 14], [9, 10], [11, 46], [15, 12], [16, 14], [20, 40], [22, 20], [23, 26], [24, 26]];
+
+  window.seek = function (frame) {
+    var b = (frame % TOTAL) / BEAT, on = {};
+    CUTS.forEach(function (c) { on[c[0]] = on[c[0]] || (b >= c[1] && b < c[2]); });
+    Object.keys(on).forEach(function (id) { $(id).style.visibility = on[id] ? 'visible' : 'hidden'; });
+    var sx = 0, sy = 0;
+    HITS.forEach(function (h, i) {
+      var t = b - h[0];
+      if (t >= 0 && t < 0.8) { var k = h[1] * Math.pow(1 - t / 0.8, 2); sx += k * Math.sin(t * 34 + i); sy += k * Math.cos(t * 41 + i * 2); }
+    });
+    document.querySelectorAll('.scene').forEach(function (s) { s.style.transform = 'translate(' + sx.toFixed(2) + 'px,' + sy.toFixed(2) + 'px) scale(1.05)'; });
+    document.querySelectorAll('.rays').forEach(function (r) { r.style.transform = 'rotate(' + (b * 15 / 6) + 'deg)'; });
+
+    // 1: legible from the first frame, because the first frame is the thumbnail.
+        var pulse = Math.max(0, 1 - (b % 1) * 2.2);
+    $('h-soc').style.transform = 'scale(' + (1 + 0.05 * pulse) + ')';
+    $('star').style.transform = 'scale(' + (1 + 0.14 * pulse) + ')';
+    // 2
+    $('circle').style.transform = 'scale(' + out((b - 3) / 0.6) + ')';
+    $('wedge').style.transform = 'translateX(' + (-100 * (1 - out((b - 3) / 0.8))) + '%)';
+    $('em2').style.transform = 'rotate(' + (-200 * (1 - out((b - 3) / 1.1))) + 'deg) scale(' + out((b - 3) / 0.8) + ')';
+    slam('h-called', b, 3, 0, 1.2); slam('h-costco', b, 4, 0, 2);
+    // 3: the cent goes up on beat 9. It doesn't last.
+    var t3 = b < 15 ? b - 7 : b - 14.2;
+    $('tag').style.transform = 'translateY(' + (b < 15 ? -1500 * (1 - out(t3 / 0.7)) : 0) + 'px) rotate(' + (9 * Math.exp(-t3 * 0.9) * Math.cos(t3 * 3.4)) + 'deg)';
+    var up = b >= 9 && b < 15;
+    $('cents').textContent = up ? '51' : '50';
+    $('cents').style.color = up ? '#B8241A' : '';
+    slam('h-kill', b, 11, 0, 1.5);
+    $('kill').parentNode.style.transformOrigin = '50% 50%';
+    // 4
+    slam('h-dues', b, 16, 0, 1.15);
+    $('votes').style.transform = 'translateY(' + (1100 * (1 - out((b - 17.5) / 0.5))) + 'px)';
+    slam('h-zero', b, 20, 0, 2.8);
+    // 5
+    $('em6').style.transform = 'rotate(' + (3 * Math.sin(b * Math.PI / 2)) + 'deg) scale(' + (0.4 + 0.6 * out((b - 22) / 0.6)) + ')';
+    slam('h-new', b, 22.5, -12 + 4 * Math.sin(b * Math.PI), 2.4);
+    slam('h-soc6', b, 23, 0, 1.4); slam('h-votes6', b, 24, 0, 1.4);
+    $('url').style.visibility = b >= 25 ? 'inherit' : 'hidden';
+  };
+  window.TOTAL = TOTAL;
+
+  function size() { var f = $('frame'); stage.style.transform = 'scale(' + Math.min(f.clientWidth / 1080, f.clientHeight / 1920) + ')'; }
+  addEventListener('resize', size); size();
+  window.ready = Promise.all([document.fonts.load("900 200px 'Big Shoulders Stencil Display'"), document.fonts.load("600 38px 'IBM Plex Mono'")]).then(function () {
+    fitAll(); seek(0);
+    if (/[?&]still/.test(location.search)) return;
+    // Someone who asked for less motion gets the last frame, which says it all.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { seek(BEAT * 27); return; }
+    var t0 = performance.now();
+    (function tick(now) { seek(Math.max(0, Math.floor((now - t0) / 1000 * FPS))); requestAnimationFrame(tick); })(t0);
+  });
+})();
+</script>
+</body>
+</html>
