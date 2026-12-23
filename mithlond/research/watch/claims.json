@@ -676,6 +676,42 @@
           "verified": "2026-12-22T10:27:35.522Z"
         }
       ]
+    },
+    {
+      "id": "dc-consumption-tax-153m-since-september",
+      "statement": "Cardinal News reports that Virginia's data center consumption tax, created in the biennial budget, has collected more than $153 million for the state's general fund since it began in September.",
+      "topic": "tax policy",
+      "first_seen": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://cardinalnews.org/2026/12/23/then-now-data-center-consumption-tax-nets-virginia-153-million-in-its-first-3-months/",
+          "publisher": "Cardinal News",
+          "origin": "Cardinal News (its own reporting; the page does not name the source of the revenue figures)",
+          "date": "2026-12-23",
+          "seen": "2026-12-23",
+          "stance": "asserts",
+          "quote": "A tax created as a compromise in the biennial budget has collected more than $153 million in revenue for the state’s general fund since it began in September.",
+          "verified": "2026-12-23T10:28:00.829Z"
+        }
+      ]
+    },
+    {
+      "id": "spanberger-plan-manage-data-center-growth-local-resources",
+      "statement": "Virginia Mercury reports that the Spanberger administration's economic development plan seeks to manage data center growth in line with the state's energy goals and to give local governments more resources to evaluate proposed developments.",
+      "topic": "state policy",
+      "first_seen": "2026-12-23",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/22/spanberger-unveils-economic-development-plan-focused-on-business-growth-affordability/",
+          "publisher": "Virginia Mercury",
+          "origin": "Spanberger administration (its economic development plan), as reported by Virginia Mercury",
+          "date": "2026-12-22",
+          "seen": "2026-12-23",
+          "stance": "asserts",
+          "quote": "The administration also wants to manage the growth of Virginia’s data center industry in accordance with the state’s energy goals and give local governments more resources to evaluate proposed developments",
+          "verified": "2026-12-23T10:28:00.829Z"
+        }
+      ]
     }
   ]
 }

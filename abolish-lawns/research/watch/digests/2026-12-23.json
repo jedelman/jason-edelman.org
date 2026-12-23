@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-23",
+  "project": "abolish-lawns",
+  "run": "https://claude.ai/code/session_01Sqvwr8LPMKGWG8xN2FaWCz",
+  "summary": "Patch reports that Lower Merion Township, Pennsylvania, will keep tightening its gas leaf blower ban in 2027, and that Sierra Madre, California, officials reminded residents to wait 48 hours after rain before watering.",
+  "checked": [
+    "gnews-us",
+    "gnews-golf",
+    "gnews-uk",
+    "gnews-de",
+    "gnews-fr",
+    "gnews-es",
+    "gnews-in",
+    "gnews-id",
+    "gnews-ar",
+    "gnews-br"
+  ],
+  "items": [
+    {
+      "title": "Patch: Lower Merion Township's gas leaf blower ban moves to its next phase in 2027, with restrictions from Jan. 1 to April 1 and June 1 to Oct. 1",
+      "url": "https://patch.com/pennsylvania/ardmore/lower-merions-gas-leaf-blower-ban-resume-next-month",
+      "publisher": "Patch (Ardmore, PA)",
+      "origin": "Lower Merion Township (its leaf blower ordinance), as reported by Patch",
+      "kind": "news",
+      "published": "2026-12-22",
+      "quote": "In 2027, Lower Merion will prohibit the use of gas leaf blowers from Near Year's Day to April 1, and from June 1 to Oct. 1.",
+      "note": "The quote is reproduced as printed, including the page's “Near Year's Day.” The page also gives the later schedule (2028, then a full ban in 2029) and says the restrictions apply to landscapers too; those are not quoted here.",
+      "claims": [
+        "lower-merion-gas-leaf-blower-restrictions-2027"
+      ],
+      "verified": "2026-12-23T10:28:00.829Z"
+    },
+    {
+      "title": "Patch: Sierra Madre, CA officials remind residents to wait 48 hours after measurable rain to water, and limit watering to before 6 a.m. or after 6 p.m. on assigned days",
+      "url": "https://patch.com/california/sierramadre/sierra-madre-reminds-residents-wait-48-hours-after-rain-watering",
+      "publisher": "Patch (Sierra Madre, CA)",
+      "origin": "City of Sierra Madre (its watering rules), as reported by Patch",
+      "kind": "news",
+      "published": "2026-12-22",
+      "quote": "Sierra Madre officials reminded residents Monday to wait at least 48 hours after measurable rainfall before resuming outdoor watering. Overnight showers into early Monday watered lawns, plants and trees throughout Southern California.",
+      "note": "The page also states the city's assigned-day and time-of-day watering schedule; that is not in the quote. Lawns are named only in passing.",
+      "claims": [
+        "sierra-madre-wait-48-hours-after-rain-watering"
+      ],
+      "verified": "2026-12-23T10:28:00.829Z"
+    }
+  ],
+  "unreachable": []
+}
