@@ -55,13 +55,15 @@ A stop gives its name and its fact only after you've done the thing ("Feeling fi
 
 ## Where things are
 
-- `js/words.js`: **every word in the game.** The title and subtitle are Jason's. The rest is Claude's draft, waiting for Jason's pass. Edit them there and nowhere else.
+- `js/words.js`: **every word in the game.** The title and subtitle are Jason's. The rest is Claude's, and Jason passed it (12-22: "Words are solid"). Edit them there and nowhere else.
 - `js/m4.js`: turning in four dimensions, and the reference slicers the tests use.
 - `js/shapes.js`, `js/town.js`: building in four dimensions, the street grid, the landmarks, collisions, the walkshed.
 - `js/beings.js`: everyone who lives there. Each is a cluster of 4D ellipsoids.
 - `js/gl.js`: drawing. Tetrahedra and ellipsoids are sliced on the graphics card.
 - `js/sound.js`: all sound is made on the spot. The reverb is a four-dimensional room's. `js/choir.js`: what the Sleeper sings.
 - `js/main.js`: walking, turning, the camera, the stops, the leaflet, the ball compass.
+- `test/trailer.mjs`: films the trailer (`/video/rlyeh-trailer.mp4`) from the walk itself, and renders its score offline from the walk's own sound.
+  One rule: **the Sleeper is never in frame**. `check` renders every sixth frame of each shot with him and without him and counts the pixels that differ. (At Johansen's Corner he's taken out of the shot instead.)
 - `test/check.mjs`: checks the claims above by computing them. `test/walk.mjs`: a headless visitor walks the whole route through the
   real controls and walls and must collect all nine stamps. `test/hands.mjs`: two newcomers, one with a mouse and one with thumbs, learn the
   controls from the prompts through real input, and two regulars find the fifth and sixth. Run all three after any change.
