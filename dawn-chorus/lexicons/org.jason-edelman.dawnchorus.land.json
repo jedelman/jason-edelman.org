@@ -1,0 +1,203 @@
+{
+  "lexicon": 1,
+  "id": "org.jason-edelman.dawnchorus.land",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A player's land in Dawn Chorus. One per player (key self). It holds no state: any client replays it from the first day, with the seed and the action log, on the real calendar at this place, each stretch under the rules pinned for it (engine, then pins), and gets the same land. The summary is for the world view and is not authoritative.",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": [
+          "world",
+          "cell",
+          "seed",
+          "firstDay",
+          "engine",
+          "actions",
+          "createdAt"
+        ],
+        "properties": {
+          "world": {
+            "type": "string",
+            "format": "uri",
+            "description": "Always https://jason-edelman.org/dawn-chorus/ : the backlink every client looks up to find all lands."
+          },
+          "cell": {
+            "type": "object",
+            "required": [
+              "lat4",
+              "lon4"
+            ],
+            "description": "A quarter-degree square: its south-west corner, as latitude and longitude times four (integers, since records hold no floats).",
+            "properties": {
+              "lat4": {
+                "type": "integer",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "lon4": {
+                "type": "integer",
+                "minimum": -720,
+                "maximum": 720
+              }
+            }
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "firstDay": {
+            "type": "string",
+            "description": "The land's first day, YYYY-MM-DD, local to its place."
+          },
+          "engine": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The rules the land began under: a git commit of github.com/jedelman/jason-edelman.org, 40 hex digits, whose dawn-chorus/js holds them. 'dc-1' (one land, begun before pins) means the first pinned commit."
+          },
+          "pins": {
+            "type": "array",
+            "maxLength": 1000,
+            "description": "Later rules the land was taken up by, in order. Absent or empty if it has only known the first.",
+            "items": {
+              "type": "ref",
+              "ref": "#pin"
+            }
+          },
+          "actions": {
+            "type": "array",
+            "maxLength": 20000,
+            "items": {
+              "type": "ref",
+              "ref": "#action"
+            }
+          },
+          "summary": {
+            "type": "ref",
+            "ref": "#summary"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "required": [
+        "t",
+        "commit"
+      ],
+      "description": "From tick t on, the land grows under the rules at this commit. Everything up to and at t happened under the ones before.",
+      "properties": {
+        "t": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "commit": {
+          "type": "string",
+          "minLength": 40,
+          "maxLength": 40
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "t",
+        "kind"
+      ],
+      "description": "Something the keeper did, at sim time t (ticks since the first day began). kind: call (a flock, to a hex), tool (a tool, at a hex), accept (a migrant or gift record, by at-uri).",
+      "properties": {
+        "t": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "type": "string",
+          "knownValues": [
+            "call",
+            "tool",
+            "accept"
+          ]
+        },
+        "tile": {
+          "type": "integer",
+          "minimum": -1
+        },
+        "what": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "uri": {
+          "type": "string",
+          "format": "at-uri"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "description": "The land as of a day, written by its keeper's client, for the world view.",
+      "properties": {
+        "day": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "species": {
+          "type": "array",
+          "maxLength": 400,
+          "items": {
+            "type": "object",
+            "required": [
+              "sci",
+              "pairs"
+            ],
+            "properties": {
+              "sci": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "pairs": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "voices": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "book": {
+          "type": "object",
+          "description": "The keeper's field guide: how many of this place's birds have been seen, heard singing, found nesting, and seen to raise young on the land.",
+          "properties": {
+            "seen": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "heard": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "nested": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fledged": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

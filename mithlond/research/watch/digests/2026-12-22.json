@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-22",
+  "project": "mithlond",
+  "run": "https://claude.ai/code/session_01Sqvwr9CGygMzHGVbEHxXHH",
+  "summary": "Cardinal News publishes an opinion piece by economist Matt Hasan arguing that Virginia needs conditions on data center approvals rather than a blanket moratorium; he cites a JLARC projection of added residential bill costs by 2040.",
+  "checked": [
+    "virginia-mercury",
+    "cardinal-news",
+    "whro-local-government",
+    "datacenterdynamics",
+    "norfolk-permits"
+  ],
+  "items": [
+    {
+      "title": "Economist Matt Hasan, in a Cardinal News opinion piece, says JLARC projected data center growth could add $14 to $37 a month to a typical Dominion residential bill by 2040",
+      "url": "https://cardinalnews.org/2026/12/22/economist-virginia-doesnt-need-a-data-center-moratorium-it-needs-economic-discipline-in-ai-infrastructure/",
+      "publisher": "Cardinal News",
+      "origin": "Virginia's Joint Legislative Audit and Review Commission (JLARC), as characterized by economist Matt Hasan in an opinion piece",
+      "kind": "news",
+      "published": "2026-12-22",
+      "quote": "The Joint Legislative Audit and Review Commission projected that data center growth could add $14 to $37 a month in generation and transmission costs for a typical Dominion residential customer by 2040, and warned of stranded infrastructure if demand fails to materialize.",
+      "note": "An opinion piece: the quote is the author's account of a JLARC projection, which this page does not reproduce, and a primary JLARC source has not been checked here.",
+      "claims": [
+        "jlarc-projects-14-37-monthly-dominion-bill-increase-2040"
+      ],
+      "verified": "2026-12-22T10:27:35.522Z"
+    }
+  ],
+  "unreachable": []
+}

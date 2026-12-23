@@ -1,0 +1,51 @@
+{
+  "lexicon": 1,
+  "id": "org.jason-edelman.dawnchorus.migrant",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Young birds raised on one land leaving in autumn for another player's land on their flyway. Written in the origin keeper's repo; the destination keeper's client finds it by its backlink to the destination land and accepts it.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": [
+          "origin",
+          "destination",
+          "sci",
+          "n",
+          "createdAt"
+        ],
+        "properties": {
+          "origin": {
+            "type": "ref",
+            "ref": "com.atproto.repo.strongRef",
+            "description": "The land they were raised on."
+          },
+          "destination": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The land record they are flying to. This is the backlink the destination looks up."
+          },
+          "sci": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Scientific name, as the game's bird list writes it."
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "left": {
+            "type": "string",
+            "description": "The day they left, YYYY-MM-DD."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

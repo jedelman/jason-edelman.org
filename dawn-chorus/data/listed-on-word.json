@@ -1,0 +1,1907 @@
+{
+"about": "Birds a country's own bird list names (English Wikipedia, \"List of birds of ...\", species tagged accidental, vagrant, rare, hypothetical or extinct left out) that no open record puts on any square of that country, in countries of at most 10000 squares (three at first). universe.py puts each on every square of its country as a visitor, and the field guide says it is there on the list's word. Rows are [country code, country, bird, scientific name, GBIF key, why no record placed it, squares]. \"leftOff\" counts the pairs in larger countries, which stay off. Written by data/listed_on_word.py.",
+"maxSquares": 10000,
+"notTheBird": [
+"Olive-grey Saltator"
+],
+"rows": [
+[
+"AG",
+"Antigua and Barbuda",
+"Barolo Shearwater",
+"Puffinus baroli",
+5843955,
+"no record of the bird in the country",
+[
+"17,-62"
+]
+],
+[
+"AG",
+"Antigua and Barbuda",
+"Upland Sandpiper",
+"Bartramia longicauda",
+2481705,
+"no record of the bird in the country",
+[
+"17,-62"
+]
+],
+[
+"AI",
+"Anguilla",
+"American Barn Owl",
+"Tyto furcata",
+9568884,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Black Swift",
+"Cypseloides niger",
+2477282,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Brown Trembler",
+"Cinclocerthia ruficauda",
+2494983,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Burrowing Owl",
+"Athene cunicularia",
+2497240,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Chuck-will's-widow",
+"Antrostomus carolinensis",
+6101173,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Clapper Rail",
+"Rallus crepitans",
+7751637,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Connecticut Warbler",
+"Oporornis agilis",
+2489611,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Double-crested Cormorant",
+"Nannopterum auritum",
+2481875,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Forest Thrush",
+"Turdus lherminieri",
+7341977,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Fulvous Whistling-Duck",
+"Dendrocygna bicolor",
+2498402,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Leach's Storm-Petrel / Townsend's Storm-Petrel",
+"Hydrobates leucorhous",
+2482012,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Lesser Antillean Saltator",
+"Saltator albicollis",
+5230949,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Neotropic Cormorant",
+"Nannopterum brasilianum",
+9399113,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Northern Harrier",
+"Circus hudsonius",
+2480487,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Rose-breasted Grosbeak",
+"Pheucticus ludovicianus",
+2490494,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Roseate Spoonbill",
+"Platalea ajaja",
+2480803,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Smooth-billed Ani",
+"Crotophaga ani",
+2496209,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Tropical Mockingbird",
+"Mimus gilvus",
+5231676,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"White-collared Swift",
+"Streptoprocne zonaris",
+2477082,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"White-tailed Nightjar",
+"Hydropsalis cayennensis",
+7676017,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"AI",
+"Anguilla",
+"Yellow-throated Warbler",
+"Setophaga dominica",
+7341800,
+"no record of the bird in the country",
+[
+"18,-63",
+"18,-64"
+]
+],
+[
+"BB",
+"Barbados",
+"European Starling",
+"Sturnus vulgaris",
+9809229,
+"no record of the bird in the country",
+[
+"13,-60",
+"13,-61"
+]
+],
+[
+"BB",
+"Barbados",
+"Wood Duck",
+"Aix sponsa",
+2498387,
+"no record of the bird in the country",
+[
+"13,-60",
+"13,-61"
+]
+],
+[
+"BS",
+"Bahamas",
+"Bridled Quail-Dove",
+"Geotrygon mystacea",
+2496107,
+"no record of the bird in the country",
+[
+"20,-74",
+"21,-72",
+"22,-73",
+"22,-74",
+"22,-75",
+"22,-76",
+"23,-75",
+"23,-76",
+"24,-75",
+"24,-76",
+"24,-77",
+"24,-78",
+"24,-79",
+"25,-77",
+"25,-78",
+"25,-79",
+"25,-80",
+"26,-77",
+"26,-78",
+"26,-79",
+"27,-79"
+]
+],
+[
+"BS",
+"Bahamas",
+"Green-breasted Mango",
+"Anthracothorax prevostii",
+2476722,
+"no record of the bird in the country",
+[
+"20,-74",
+"21,-72",
+"22,-73",
+"22,-74",
+"22,-75",
+"22,-76",
+"23,-75",
+"23,-76",
+"24,-75",
+"24,-76",
+"24,-77",
+"24,-78",
+"24,-79",
+"25,-77",
+"25,-78",
+"25,-79",
+"25,-80",
+"26,-77",
+"26,-78",
+"26,-79",
+"27,-79"
+]
+],
+[
+"BS",
+"Bahamas",
+"Song Sparrow",
+"Melospiza melodia",
+2492196,
+"no record of the bird in the country",
+[
+"20,-74",
+"21,-72",
+"22,-73",
+"22,-74",
+"22,-75",
+"22,-76",
+"23,-75",
+"23,-76",
+"24,-75",
+"24,-76",
+"24,-77",
+"24,-78",
+"24,-79",
+"25,-77",
+"25,-78",
+"25,-79",
+"25,-80",
+"26,-77",
+"26,-78",
+"26,-79",
+"27,-79"
+]
+],
+[
+"BS",
+"Bahamas",
+"Stolid Flycatcher",
+"Myiarchus stolidus",
+2483549,
+"open records since 1950, none with a usable position",
+[
+"20,-74",
+"21,-72",
+"22,-73",
+"22,-74",
+"22,-75",
+"22,-76",
+"23,-75",
+"23,-76",
+"24,-75",
+"24,-76",
+"24,-77",
+"24,-78",
+"24,-79",
+"25,-77",
+"25,-78",
+"25,-79",
+"25,-80",
+"26,-77",
+"26,-78",
+"26,-79",
+"27,-79"
+]
+],
+[
+"CR",
+"Costa Rica",
+"Eskimo Curlew",
+"Numenius borealis",
+2481783,
+"no record of the bird in the country",
+[
+"10,-84",
+"10,-85",
+"10,-86",
+"11,-85",
+"11,-86",
+"5,-87",
+"5,-88",
+"8,-83",
+"8,-84",
+"9,-83",
+"9,-84",
+"9,-85",
+"9,-86"
+]
+],
+[
+"CR",
+"Costa Rica",
+"Short-tailed Shearwater",
+"Ardenna tenuirostris",
+5229359,
+"no record of the bird in the country",
+[
+"10,-84",
+"10,-85",
+"10,-86",
+"11,-85",
+"11,-86",
+"5,-87",
+"5,-88",
+"8,-83",
+"8,-84",
+"9,-83",
+"9,-84",
+"9,-85",
+"9,-86"
+]
+],
+[
+"CR",
+"Costa Rica",
+"White-faced Whistling-Duck",
+"Dendrocygna viduata",
+2498396,
+"open records, the newest before 1950 or undated",
+[
+"10,-84",
+"10,-85",
+"10,-86",
+"11,-85",
+"11,-86",
+"5,-87",
+"5,-88",
+"8,-83",
+"8,-84",
+"9,-83",
+"9,-84",
+"9,-85",
+"9,-86"
+]
+],
+[
+"CU",
+"Cuba",
+"Black-headed Grosbeak",
+"Pheucticus melanocephalus",
+2490487,
+"no record of the bird in the country",
+[
+"19,-76",
+"19,-78",
+"20,-75",
+"20,-76",
+"20,-77",
+"20,-78",
+"21,-76",
+"21,-77",
+"21,-78",
+"21,-79",
+"21,-80",
+"21,-81",
+"21,-83",
+"21,-85",
+"22,-79",
+"22,-80",
+"22,-81",
+"22,-82",
+"22,-83",
+"22,-84",
+"22,-85",
+"23,-82",
+"23,-83"
+]
+],
+[
+"CU",
+"Cuba",
+"Red-winged Blackbird",
+"Agelaius phoeniceus",
+9409198,
+"open records since 1950, none with a usable position",
+[
+"19,-76",
+"19,-78",
+"20,-75",
+"20,-76",
+"20,-77",
+"20,-78",
+"21,-76",
+"21,-77",
+"21,-78",
+"21,-79",
+"21,-80",
+"21,-81",
+"21,-83",
+"21,-85",
+"22,-79",
+"22,-80",
+"22,-81",
+"22,-82",
+"22,-83",
+"22,-84",
+"22,-85",
+"23,-82",
+"23,-83"
+]
+],
+[
+"DM",
+"Dominica",
+"African Collared-Dove",
+"Streptopelia roseogrisea",
+2495688,
+"no record of the bird in the country",
+[
+"15,-62"
+]
+],
+[
+"DM",
+"Dominica",
+"Black-necked Stilt",
+"Himantopus mexicanus",
+5229128,
+"no record of the bird in the country",
+[
+"15,-62"
+]
+],
+[
+"DM",
+"Dominica",
+"Kentucky Warbler",
+"Geothlypis formosa",
+6093586,
+"no record of the bird in the country",
+[
+"15,-62"
+]
+],
+[
+"DM",
+"Dominica",
+"White-tailed Nightjar",
+"Hydropsalis cayennensis",
+7676017,
+"no record of the bird in the country",
+[
+"15,-62"
+]
+],
+[
+"DM",
+"Dominica",
+"Wood Stork",
+"Mycteria americana",
+2481937,
+"no record of the bird in the country",
+[
+"15,-62"
+]
+],
+[
+"DO",
+"Dominican Republic",
+"Black Rail",
+"Laterallus jamaicensis",
+2474590,
+"no record of the bird in the country",
+[
+"17,-72",
+"18,-69",
+"18,-70",
+"18,-71",
+"18,-72",
+"19,-70",
+"19,-71",
+"19,-72"
+]
+],
+[
+"DO",
+"Dominican Republic",
+"Gray-crowned Palm-Tanager",
+"Phaenicophilus poliocephalus",
+2488595,
+"open records, the newest before 1950 or undated",
+[
+"17,-72",
+"18,-69",
+"18,-70",
+"18,-71",
+"18,-72",
+"19,-70",
+"19,-71",
+"19,-72"
+]
+],
+[
+"DO",
+"Dominican Republic",
+"Northern Gannet",
+"Morus bassanus",
+2480964,
+"no record of the bird in the country",
+[
+"17,-72",
+"18,-69",
+"18,-70",
+"18,-71",
+"18,-72",
+"19,-70",
+"19,-71",
+"19,-72"
+]
+],
+[
+"DO",
+"Dominican Republic",
+"Painted Bunting",
+"Passerina ciris",
+5230852,
+"no record of the bird in the country",
+[
+"17,-72",
+"18,-69",
+"18,-70",
+"18,-71",
+"18,-72",
+"19,-70",
+"19,-71",
+"19,-72"
+]
+],
+[
+"DO",
+"Dominican Republic",
+"Tawny-shouldered Blackbird",
+"Agelaius humeralis",
+2484475,
+"no record of the bird in the country",
+[
+"17,-72",
+"18,-69",
+"18,-70",
+"18,-71",
+"18,-72",
+"19,-70",
+"19,-71",
+"19,-72"
+]
+],
+[
+"DO",
+"Dominican Republic",
+"Wilson's Storm-Petrel",
+"Oceanites oceanicus",
+5229419,
+"no record of the bird in the country",
+[
+"17,-72",
+"18,-69",
+"18,-70",
+"18,-71",
+"18,-72",
+"19,-70",
+"19,-71",
+"19,-72"
+]
+],
+[
+"GD",
+"Grenada",
+"Gray-cheeked Thrush",
+"Catharus minimus",
+2490826,
+"no record of the bird in the country",
+[
+"12,-62"
+]
+],
+[
+"GD",
+"Grenada",
+"Louisiana Waterthrush",
+"Parkesia motacilla",
+6093862,
+"no record of the bird in the country",
+[
+"12,-62"
+]
+],
+[
+"GD",
+"Grenada",
+"Rose-breasted Grosbeak",
+"Pheucticus ludovicianus",
+2490494,
+"no record of the bird in the country",
+[
+"12,-62"
+]
+],
+[
+"GD",
+"Grenada",
+"Roseate Spoonbill",
+"Platalea ajaja",
+2480803,
+"no record of the bird in the country",
+[
+"12,-62"
+]
+],
+[
+"GD",
+"Grenada",
+"Short-tailed Swift",
+"Chaetura brachyura",
+5228607,
+"no record of the bird in the country",
+[
+"12,-62"
+]
+],
+[
+"GL",
+"Greenland",
+"Barrow's Goldeneye",
+"Bucephala islandica",
+2498325,
+"open records since 1950, none with a usable position",
+[
+"60,-46",
+"60,-47",
+"61,-50",
+"63,-51",
+"64,-51",
+"64,-52",
+"65,-38",
+"65,-45",
+"65,-53",
+"66,-54",
+"68,-52",
+"68,-53",
+"69,-52",
+"69,-54",
+"70,-52",
+"70,-53",
+"72,-23",
+"72,-57",
+"73,-21",
+"74,-57",
+"75,-67",
+"76,-69",
+"77,-70",
+"78,-69",
+"78,-70",
+"78,-71",
+"78,-73",
+"80,-63",
+"80,-64"
+]
+],
+[
+"GL",
+"Greenland",
+"Willow Ptarmigan",
+"Lagopus lagopus",
+2473421,
+"open records, the newest before 1950 or undated",
+[
+"60,-46",
+"60,-47",
+"61,-50",
+"63,-51",
+"64,-51",
+"64,-52",
+"65,-38",
+"65,-45",
+"65,-53",
+"66,-54",
+"68,-52",
+"68,-53",
+"69,-52",
+"69,-54",
+"70,-52",
+"70,-53",
+"72,-23",
+"72,-57",
+"73,-21",
+"74,-57",
+"75,-67",
+"76,-69",
+"77,-70",
+"78,-69",
+"78,-70",
+"78,-71",
+"78,-73",
+"80,-63",
+"80,-64"
+]
+],
+[
+"GP",
+"Guadeloupe",
+"Burrowing Owl",
+"Athene cunicularia",
+2497240,
+"open records, the newest before 1950 or undated",
+[
+"15,-62",
+"16,-62"
+]
+],
+[
+"GT",
+"Guatemala",
+"Caribbean Martin",
+"Progne dominicensis",
+2489135,
+"records only under a non-commercial licence, the newest before 1950 or undated",
+[
+"13,-91",
+"13,-92",
+"14,-90",
+"14,-91",
+"14,-92",
+"14,-93",
+"15,-89",
+"15,-90",
+"15,-91",
+"15,-92",
+"15,-93",
+"16,-90",
+"16,-91",
+"17,-90"
+]
+],
+[
+"GT",
+"Guatemala",
+"Palm Tanager",
+"Thraupis palmarum",
+9436876,
+"no record of the bird in the country",
+[
+"13,-91",
+"13,-92",
+"14,-90",
+"14,-91",
+"14,-92",
+"14,-93",
+"15,-89",
+"15,-90",
+"15,-91",
+"15,-92",
+"15,-93",
+"16,-90",
+"16,-91",
+"17,-90"
+]
+],
+[
+"HN",
+"Honduras",
+"Long-tailed Jaeger",
+"Stercorarius longicaudus",
+2481613,
+"no record of the bird in the country",
+[
+"13,-86",
+"13,-87",
+"13,-88",
+"13,-89",
+"14,-83",
+"14,-84",
+"14,-85",
+"14,-86",
+"14,-87",
+"14,-88",
+"14,-89",
+"14,-90",
+"15,-84",
+"15,-85",
+"15,-86",
+"15,-87",
+"15,-88",
+"15,-89",
+"16,-86",
+"16,-87",
+"17,-84"
+]
+],
+[
+"HN",
+"Honduras",
+"Sad Flycatcher",
+"Myiarchus barbirostris",
+2483576,
+"no record of the bird in the country",
+[
+"13,-86",
+"13,-87",
+"13,-88",
+"13,-89",
+"14,-83",
+"14,-84",
+"14,-85",
+"14,-86",
+"14,-87",
+"14,-88",
+"14,-89",
+"14,-90",
+"15,-84",
+"15,-85",
+"15,-86",
+"15,-87",
+"15,-88",
+"15,-89",
+"16,-86",
+"16,-87",
+"17,-84"
+]
+],
+[
+"HT",
+"Haiti",
+"American Bittern",
+"Botaurus lentiginosus",
+2480911,
+"no record of the bird in the country",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"HT",
+"Haiti",
+"Black Rail",
+"Laterallus jamaicensis",
+2474590,
+"records only under a non-commercial licence, the newest before 1950 or undated",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"HT",
+"Haiti",
+"Cory's Shearwater / Scopoli's Shearwater",
+"Calonectris borealis",
+2481521,
+"no record of the bird in the country",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"HT",
+"Haiti",
+"Dunlin",
+"Calidris alpina",
+2481759,
+"no record of the bird in the country",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"HT",
+"Haiti",
+"Pomarine Jaeger",
+"Stercorarius pomarinus",
+2481609,
+"no record of the bird in the country",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"HT",
+"Haiti",
+"Red-eyed Vireo",
+"Vireo olivaceus",
+2487430,
+"open records, the newest before 1950 or undated",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"HT",
+"Haiti",
+"Swainson's Thrush",
+"Catharus ustulatus",
+2490821,
+"no record of the bird in the country",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"HT",
+"Haiti",
+"Thick-billed Vireo",
+"Vireo crassirostris",
+2487454,
+"open records, the newest before 1950 or undated",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"HT",
+"Haiti",
+"Upland Sandpiper",
+"Bartramia longicauda",
+2481705,
+"no record of the bird in the country",
+[
+"18,-72",
+"18,-73",
+"18,-74",
+"18,-75",
+"19,-72",
+"19,-73",
+"19,-74"
+]
+],
+[
+"JM",
+"Jamaica",
+"American Bittern",
+"Botaurus lentiginosus",
+2480911,
+"no record of the bird in the country",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"JM",
+"Jamaica",
+"Black Rail",
+"Laterallus jamaicensis",
+2474590,
+"open records, the newest before 1950 or undated",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"JM",
+"Jamaica",
+"Black-billed Cuckoo",
+"Coccyzus erythropthalmus",
+2496286,
+"no record of the bird in the country",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"JM",
+"Jamaica",
+"Blue-headed Quail-Dove",
+"Starnoenas cyanocephala",
+2496135,
+"open records, the newest before 1950 or undated",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"JM",
+"Jamaica",
+"Common Myna",
+"Acridotheres tristis",
+2489005,
+"no record of the bird in the country",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"JM",
+"Jamaica",
+"Cory's Shearwater / Scopoli's Shearwater",
+"Calonectris borealis",
+2481521,
+"no record of the bird in the country",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"JM",
+"Jamaica",
+"Parasitic Jaeger",
+"Stercorarius parasiticus",
+2481621,
+"an open record since 1950, too far offshore for a land square",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"JM",
+"Jamaica",
+"Wilson's Storm-Petrel",
+"Oceanites oceanicus",
+5229419,
+"no record of the bird in the country",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"JM",
+"Jamaica",
+"Yellow-headed Amazon",
+"Amazona oratrix",
+2479646,
+"no record of the bird in the country",
+[
+"17,-77",
+"17,-78",
+"18,-77",
+"18,-78",
+"18,-79"
+]
+],
+[
+"KN",
+"Saint Kitts and Nevis",
+"Common Nighthawk",
+"Chordeiles minor",
+2497035,
+"no record of the bird in the country",
+[
+"17,-63"
+]
+],
+[
+"KN",
+"Saint Kitts and Nevis",
+"Lesser Antillean Euphonia",
+"Chlorophonia flavifrons",
+-100008,
+"no record of the bird in the country",
+[
+"17,-63"
+]
+],
+[
+"LC",
+"Saint Lucia",
+"American Flamingo",
+"Phoenicopterus ruber",
+9691034,
+"no record of the bird in the country",
+[
+"13,-61",
+"13,-62",
+"14,-61"
+]
+],
+[
+"LC",
+"Saint Lucia",
+"American Herring Gull",
+"Larus smithsonianus",
+4848480,
+"no record of the bird in the country",
+[
+"13,-61",
+"13,-62",
+"14,-61"
+]
+],
+[
+"LC",
+"Saint Lucia",
+"Hooded Warbler",
+"Setophaga citrina",
+6093374,
+"no record of the bird in the country",
+[
+"13,-61",
+"13,-62",
+"14,-61"
+]
+],
+[
+"LC",
+"Saint Lucia",
+"Prairie Warbler",
+"Setophaga discolor",
+7341789,
+"no record of the bird in the country",
+[
+"13,-61",
+"13,-62",
+"14,-61"
+]
+],
+[
+"LC",
+"Saint Lucia",
+"West Indian Whistling-Duck",
+"Dendrocygna arborea",
+2498406,
+"no record of the bird in the country",
+[
+"13,-61",
+"13,-62",
+"14,-61"
+]
+],
+[
+"MQ",
+"Martinique",
+"Fork-tailed Flycatcher",
+"Tyrannus savana",
+5229693,
+"no record of the bird in the country",
+[
+"14,-61",
+"14,-62"
+]
+],
+[
+"MQ",
+"Martinique",
+"Great Black-backed Gull",
+"Larus marinus",
+2481172,
+"open records, the newest before 1950 or undated",
+[
+"14,-61",
+"14,-62"
+]
+],
+[
+"MS",
+"Montserrat",
+"Fulvous Whistling-Duck",
+"Dendrocygna bicolor",
+2498402,
+"no record of the bird in the country",
+[
+"16,-63"
+]
+],
+[
+"MS",
+"Montserrat",
+"Least Grebe",
+"Tachybaptus dominicus",
+2482044,
+"no record of the bird in the country",
+[
+"16,-63"
+]
+],
+[
+"MS",
+"Montserrat",
+"Lesser Antillean Flycatcher",
+"Myiarchus oberi",
+2483578,
+"no record of the bird in the country",
+[
+"16,-63"
+]
+],
+[
+"MS",
+"Montserrat",
+"Lesser Antillean Pewee",
+"Contopus latirostris",
+5229735,
+"no record of the bird in the country",
+[
+"16,-63"
+]
+],
+[
+"MS",
+"Montserrat",
+"Northern Harrier",
+"Circus hudsonius",
+2480487,
+"no record of the bird in the country",
+[
+"16,-63"
+]
+],
+[
+"MS",
+"Montserrat",
+"Western Sandpiper",
+"Calidris mauri",
+2481742,
+"no record of the bird in the country",
+[
+"16,-63"
+]
+],
+[
+"MX",
+"Mexico",
+"Chestnut Munia",
+"Lonchura atricapilla",
+2493623,
+"no record of the bird in the country",
+[
+"14,-93",
+"15,-92",
+"15,-93",
+"15,-94",
+"15,-96",
+"15,-97",
+"15,-98",
+"16,-100",
+"16,-101",
+"16,-91",
+"16,-92",
+"16,-93",
+"16,-94",
+"16,-95",
+"16,-96",
+"16,-97",
+"16,-98",
+"16,-99",
+"17,-100",
+"17,-101",
+"17,-102",
+"17,-103",
+"17,-89",
+"17,-92",
+"17,-93",
+"17,-94",
+"17,-95",
+"17,-96",
+"17,-97",
+"17,-98",
+"17,-99",
+"18,-100",
+"18,-101",
+"18,-102",
+"18,-103",
+"18,-104",
+"18,-105",
+"18,-111",
+"18,-112",
+"18,-115",
+"18,-89",
+"18,-90",
+"18,-91",
+"18,-92",
+"18,-93",
+"18,-94",
+"18,-95",
+"18,-96",
+"18,-97",
+"18,-98",
+"18,-99",
+"19,-100",
+"19,-101",
+"19,-102",
+"19,-103",
+"19,-104",
+"19,-105",
+"19,-106",
+"19,-111",
+"19,-89",
+"19,-90",
+"19,-91",
+"19,-96",
+"19,-97",
+"19,-98",
+"19,-99",
+"20,-100",
+"20,-101",
+"20,-102",
+"20,-103",
+"20,-104",
+"20,-105",
+"20,-106",
+"20,-87",
+"20,-88",
+"20,-89",
+"20,-90",
+"20,-91",
+"20,-97",
+"20,-98",
+"20,-99",
+"21,-100",
+"21,-101",
+"21,-102",
+"21,-103",
+"21,-104",
+"21,-105",
+"21,-106",
+"21,-107",
+"21,-87",
+"21,-88",
+"21,-89",
+"21,-90",
+"21,-91",
+"21,-98",
+"21,-99",
+"22,-100",
+"22,-101",
+"22,-102",
+"22,-103",
+"22,-104",
+"22,-105",
+"22,-106",
+"22,-110",
+"22,-98",
+"22,-99",
+"23,-100",
+"23,-101",
+"23,-102",
+"23,-103",
+"23,-104",
+"23,-105",
+"23,-106",
+"23,-107",
+"23,-110",
+"23,-111",
+"23,-98",
+"23,-99",
+"24,-100",
+"24,-101",
+"24,-102",
+"24,-103",
+"24,-104",
+"24,-105",
+"24,-106",
+"24,-107",
+"24,-108",
+"24,-111",
+"24,-112",
+"24,-113",
+"24,-98",
+"24,-99",
+"25,-100",
+"25,-101",
+"25,-102",
+"25,-103",
+"25,-104",
+"25,-105",
+"25,-106",
+"25,-107",
+"25,-108",
+"25,-109",
+"25,-110",
+"25,-112",
+"25,-113",
+"25,-98",
+"25,-99",
+"26,-100",
+"26,-101",
+"26,-102",
+"26,-103",
+"26,-104",
+"26,-105",
+"26,-106",
+"26,-107",
+"26,-108",
+"26,-109",
+"26,-110",
+"26,-112",
+"26,-98",
+"26,-99",
+"27,-100",
+"27,-101",
+"27,-102",
+"27,-103",
+"27,-104",
+"27,-105",
+"27,-106",
+"27,-107",
+"27,-108",
+"27,-109",
+"27,-110",
+"27,-111",
+"27,-112",
+"27,-113",
+"27,-114",
+"27,-115",
+"28,-101",
+"28,-104",
+"28,-106",
+"28,-107",
+"28,-108",
+"28,-109",
+"28,-110",
+"28,-111",
+"28,-112",
+"28,-114",
+"28,-119",
+"29,-101",
+"29,-104",
+"29,-105",
+"29,-106",
+"29,-107",
+"29,-108",
+"29,-109",
+"29,-110",
+"29,-111",
+"29,-113",
+"29,-119",
+"30,-107",
+"30,-108",
+"30,-109",
+"30,-110",
+"30,-111",
+"30,-112",
+"30,-113",
+"30,-116",
+"30,-117",
+"31,-106",
+"31,-107",
+"31,-108",
+"31,-110",
+"31,-111",
+"31,-112",
+"31,-113",
+"31,-114",
+"31,-115",
+"31,-117",
+"32,-115",
+"32,-116",
+"32,-117",
+"32,-118"
+]
+],
+[
+"NI",
+"Nicaragua",
+"Northern Pygmy-Owl",
+"Glaucidium gnoma",
+9616953,
+"no record of the bird in the country",
+[
+"10,-84",
+"11,-85",
+"11,-86",
+"11,-87",
+"12,-84",
+"12,-85",
+"12,-86",
+"12,-87",
+"12,-88",
+"13,-84",
+"13,-85",
+"13,-86",
+"13,-87",
+"14,-84",
+"14,-85"
+]
+],
+[
+"PR",
+"Puerto Rico",
+"Chestnut Munia",
+"Lonchura atricapilla",
+2493623,
+"no record of the bird in the country",
+[
+"17,-66",
+"17,-67",
+"17,-68",
+"18,-66",
+"18,-67",
+"18,-68"
+]
+],
+[
+"PR",
+"Puerto Rico",
+"Common Black Hawk",
+"Buteogallus anthracinus",
+2480651,
+"no record of the bird in the country",
+[
+"17,-66",
+"17,-67",
+"17,-68",
+"18,-66",
+"18,-67",
+"18,-68"
+]
+],
+[
+"PR",
+"Puerto Rico",
+"Common Myna",
+"Acridotheres tristis",
+2489005,
+"no record of the bird in the country",
+[
+"17,-66",
+"17,-67",
+"17,-68",
+"18,-66",
+"18,-67",
+"18,-68"
+]
+],
+[
+"PR",
+"Puerto Rico",
+"Hispaniolan Parakeet",
+"Psittacara chloropterus",
+2479142,
+"open records, the newest before 1950 or undated",
+[
+"17,-66",
+"17,-67",
+"17,-68",
+"18,-66",
+"18,-67",
+"18,-68"
+]
+],
+[
+"PR",
+"Puerto Rico",
+"Yellow-naped Amazon",
+"Amazona auropalliata",
+2479631,
+"no record of the bird in the country",
+[
+"17,-66",
+"17,-67",
+"17,-68",
+"18,-66",
+"18,-67",
+"18,-68"
+]
+],
+[
+"SV",
+"El Salvador",
+"Flammulated Owl",
+"Psiloscops flammeolus",
+7807178,
+"no record of the bird in the country",
+[
+"13,-88",
+"13,-89",
+"13,-90",
+"13,-91",
+"14,-89",
+"14,-90"
+]
+],
+[
+"SV",
+"El Salvador",
+"Sargasso Shearwater",
+"Puffinus lherminieri",
+5229361,
+"no record of the bird in the country",
+[
+"13,-88",
+"13,-89",
+"13,-90",
+"13,-91",
+"14,-89",
+"14,-90"
+]
+],
+[
+"TC",
+"Turks and Caicos Islands",
+"Ruby-throated Hummingbird",
+"Archilochus colubris",
+5228514,
+"no record of the bird in the country",
+[
+"21,-72",
+"21,-73"
+]
+],
+[
+"VC",
+"Saint Vincent and the Grenadines",
+"American Herring Gull",
+"Larus smithsonianus",
+4848480,
+"no record of the bird in the country",
+[
+"12,-62",
+"13,-62"
+]
+],
+[
+"VC",
+"Saint Vincent and the Grenadines",
+"Prairie Warbler",
+"Setophaga discolor",
+7341789,
+"no record of the bird in the country",
+[
+"12,-62",
+"13,-62"
+]
+],
+[
+"VC",
+"Saint Vincent and the Grenadines",
+"Roseate Spoonbill",
+"Platalea ajaja",
+2480803,
+"no record of the bird in the country",
+[
+"12,-62",
+"13,-62"
+]
+],
+[
+"VI",
+"U.S. Virgin Islands",
+"Cerulean Warbler",
+"Setophaga cerulea",
+6093350,
+"no record of the bird in the country",
+[
+"17,-65",
+"18,-65"
+]
+],
+[
+"VI",
+"U.S. Virgin Islands",
+"Sooty Shearwater",
+"Ardenna grisea",
+5739277,
+"no record of the bird in the country",
+[
+"17,-65",
+"18,-65"
+]
+],
+[
+"VI",
+"U.S. Virgin Islands",
+"Tricolored Munia",
+"Lonchura malacca",
+2493626,
+"no record of the bird in the country",
+[
+"17,-65",
+"18,-65"
+]
+]
+],
+"leftOff": {},
+"placedByRecord": [
+"GD Pearly-eyed Thrasher",
+"VI Hispaniolan Amazon"
+]
+}

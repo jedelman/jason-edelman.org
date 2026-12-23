@@ -1,0 +1,19 @@
+{
+  "client_id": "https://jason-edelman.org/dawn-chorus/client-metadata.json",
+  "client_name": "Dawn Chorus",
+  "client_uri": "https://jason-edelman.org/dawn-chorus/",
+  "redirect_uris": [
+    "https://jason-edelman.org/dawn-chorus/"
+  ],
+  "scope": "atproto repo:org.jason-edelman.dawnchorus.land repo:org.jason-edelman.dawnchorus.migrant repo:org.jason-edelman.dawnchorus.gift",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "token_endpoint_auth_method": "none",
+  "application_type": "web",
+  "dpop_bound_access_tokens": true
+}

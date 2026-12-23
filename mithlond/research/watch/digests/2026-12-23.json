@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-23",
+  "project": "mithlond",
+  "run": "https://claude.ai/code/session_01Sqvwr8LPMKGWG8xN2FaWCz",
+  "summary": "Cardinal News reports that Virginia's data center consumption tax has collected more than $153 million for the general fund since September. Virginia Mercury reports that the Spanberger administration's economic development plan seeks to manage data center growth in line with state energy goals and give localities more resources to evaluate proposals.",
+  "checked": [
+    "virginia-mercury",
+    "cardinal-news",
+    "whro-local-government",
+    "datacenterdynamics"
+  ],
+  "items": [
+    {
+      "title": "Cardinal News: Virginia's data center consumption tax has collected more than $153 million for the general fund since September",
+      "url": "https://cardinalnews.org/2026/12/23/then-now-data-center-consumption-tax-nets-virginia-153-million-in-its-first-3-months/",
+      "publisher": "Cardinal News",
+      "origin": "Cardinal News (its own reporting; the page does not name the source of the revenue figures)",
+      "kind": "news",
+      "published": "2026-12-23",
+      "quote": "A tax created as a compromise in the biennial budget has collected more than $153 million in revenue for the state’s general fund since it began in September.",
+      "note": "Bears on the open question about the data center sales and use tax exemption: the page describes the tax as imposed in lieu of ending the exemptions early. The quote gives only the revenue total; the page's other figures are not quoted here.",
+      "claims": [
+        "dc-consumption-tax-153m-since-september"
+      ],
+      "verified": "2026-12-23T10:28:00.829Z"
+    },
+    {
+      "title": "Virginia Mercury: the Spanberger administration wants to manage data center growth in line with state energy goals and give localities more resources to evaluate projects",
+      "url": "https://virginiamercury.com/2026/12/22/spanberger-unveils-economic-development-plan-focused-on-business-growth-affordability/",
+      "publisher": "Virginia Mercury",
+      "origin": "Spanberger administration (its economic development plan), as reported by Virginia Mercury",
+      "kind": "news",
+      "published": "2026-12-22",
+      "quote": "The administration also wants to manage the growth of Virginia’s data center industry in accordance with the state’s energy goals and give local governments more resources to evaluate proposed developments",
+      "note": "The quote is the Mercury's account of the plan ahead of its announcement; the plan document itself was not opened here.",
+      "claims": [
+        "spanberger-plan-manage-data-center-growth-local-resources"
+      ],
+      "verified": "2026-12-23T10:28:00.829Z"
+    }
+  ],
+  "unreachable": []
+}
