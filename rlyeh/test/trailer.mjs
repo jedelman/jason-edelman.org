@@ -44,7 +44,7 @@ const SHOTS = [
   { id: 'plan', beats: 5, cap: ['Eleven times the houses fit in the same five-block walk.', 1.2, 9],
     set(R) { R.go([0.2, 95.6, 14], [0, 1, 0], [0, 0, 1]); R.st.pit = 0.2; R.st.dir = [0.8, 0.6]; },
     each(R, i) { if (i === 3) R.act(); if (i === 14) R.setPlan(true); } },
-  // cut here, because tilting while the bell rings drops the town to its nearest houses in one frame
+  // cut here: when this was filmed, the town jumped as the tilt arrived. It doesn't any more (test/tilt.mjs), so this could be one shot
   { id: 'lamps', beats: 7, cap: ['Eleven times the houses fit in the same five-block walk.', -1, 2.4],
     set(R) { R.go([0.2, 95.6, 14], [0, 1, 0], [0, 0, 1]); R.st.pit = 0.2; R.act(); R.st.bell = 2.6; R.setPlan(true); },
     each(R, i) { if (i === 0) R.st.seenDist = 84; } },

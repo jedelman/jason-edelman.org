@@ -66,7 +66,8 @@ A stop gives its name and its fact only after you've done the thing ("Feeling fi
   One rule: **the Sleeper is never in frame**. `check` renders every sixth frame of each shot with him and without him and counts the pixels that differ. (At Johansen's Corner he's taken out of the shot instead.)
 - `test/check.mjs`: checks the claims above by computing them. `test/walk.mjs`: a headless visitor walks the whole route through the
   real controls and walls and must collect all nine stamps. `test/hands.mjs`: two newcomers, one with a mouse and one with thumbs, learn the
-  controls from the prompts through real input, and two regulars find the fifth and sixth. Run all three after any change.
+  controls from the prompts through real input, and two regulars find the fifth and sixth. `test/tilt.mjs`: tilts into the plan and back, with
+  the bell and without, and fails if anything jumps from one frame to the next. Run all four after any change.
 
 ## Sources
 
