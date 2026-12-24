@@ -51,7 +51,7 @@ const [worldJson, machinesJson, spine] = await Promise.all([json('data/world.jso
 const G = new GameWorld(worldJson, machinesJson, spine ? spine.firings : [], FROM);
 const world = readWorld(worldJson);
 const placeName = (id) => world.places[id]?.name || id;
-const thing = (id) => ({ 'tool/rope': 'the nettle rope', 'tool/lantern': 'a lantern', 'tool/pole': 'the hazel pole', 'tool/call': 'the jackdaws\' call', 'tool/coracle': 'a coracle', 'tool/mattock': 'a mattock', 'tool/billhook': 'a billhook' }[id] || id.split('/').pop());
+const thing = (id) => ({ 'tool/rope': 'the nettle rope', 'tool/lantern': 'a lantern', 'tool/pole': 'the hazel pole', 'tool/call': 'the jackdaws\' call', 'tool/coracle': 'a coracle', 'tool/mattock': 'a mattock', 'tool/billhook': 'a billhook' }[id] || (G.one(id, 'name') || id.split('/').pop()).replace(/^(A|The) /, (m) => m.toLowerCase()));
 const byGlyph = {};
 for (const p of Object.values(world.places)) for (const g of p.glyphs) byGlyph[g] = p;
 
@@ -112,6 +112,8 @@ const flames = [0xff8a2a, 0xffc04a, 0xff6a1a].map((c, i) => {
   f.position.set((i - 1) * 0.18, 0.3, 0); fire.add(f); return f;
 });
 fire.position.set(lib.hearth.x, lib.hearth.y, lib.hearth.z);
+const wormLight = new THREE.PointLight(0xc8e070, 0, 9, 1); wormLight.position.set(lib.lectern.x + 0.1, lib.lectern.y + 1.9, lib.lectern.z + 0.62); scene.add(wormLight);
+const worm = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), new THREE.MeshBasicMaterial({ color: 0xdcf08a, fog: false })); worm.position.set(lib.lectern.x, lib.lectern.y + 1.2, lib.lectern.z + 0.62); scene.add(worm);
 const hearthLight = new THREE.PointLight(0xffa04a, 6, 16, 1);
 hearthLight.position.set(lib.hearth.x, lib.hearth.y + 1, lib.hearth.z - 1);
 scene.add(fire, hearthLight);
@@ -316,6 +318,20 @@ const actHint = () => (input.mode === 'pad' ? 'Ⓐ' : input.mode === 'touch' ? '
 const say = (text) => { message = text; messageT = 2.6; };
 const hookHere = () => lib.hooks.findIndex((h) => h.place === G.at());
 
+// The book in the stacks: seeing it is a firing, and so is learning its path. It stays where it is, for everybeast.
+const BOOK = { who: 'player/page', place: 'place/stacks', thing: 'book/mistwood', seen: 'know/page/book/mistwood' };
+function openBook() {
+  for (const f of [{ machine: 'custom/seeing', transition: 'see', params: BOOK }, { machine: 'path/mistwood', transition: 'learn', params: { who: BOOK.who, known: 'know/page/path/mistwood', r1: BOOK.seen } }]) if (!knows(f) && G.may(f).fired) G.fire(f);
+  crews.tell("It shows the path through the Mistwood, to the coppice. It stays here, for everybeast.", 6);
+}
+const knows = (f) => [...G.w.facts.keys()].some((k) => k.startsWith((f.params.known || f.params.seen) + '\u0000'));
+
+// At a gate, before she goes through it: which one it is, and what's beyond.
+function gateLine() {
+  const g = G.at() === 'place/library' && P.mode === 'walk' && P.pos.y > -0.5 && P.pos.y < 3 && lib.gates.find((k) => Math.hypot(P.pos.x - k.p.x, P.pos.z - k.p.z) < 7);
+  return g ? `The ${g.side} gate. ${g.side === 'south' ? 'The lane goes through the Long Hedge to the mill.' : `It leads to ${placeName(g.to)}.`}` : '';
+}
+
 /** What she could do here, asked of the world: an act is offered only if the machines would allow it. */
 function prompt() {
   if (P.mode !== 'walk') return null;
@@ -325,6 +341,7 @@ function prompt() {
     const f = G.walking(here, there), ok = G.may(f);
     return ok.fired ? { text, go, f } : { text: whyNot(here, there, ok) };
   };
+  if (here === 'place/stacks' && d2(lib.lectern) < 1.9) return { text: `Read ${thing(BOOK.thing)}`, go: 'read' };
   const dish = crews.offer() || crews.larder();
   if (dish?.go) return dish;
   const hk = lib.hooks[hookHere()];
@@ -413,6 +430,8 @@ const chronicle = (f) => {
     if (f.transition === 'rob') return `${who} takes ${crews.dish(a.food)} and stays`;
     if (f.transition === 'intimidate') return `${who} breaks, and goes home to ${placeName(a.home)}`;
   }
+  if (f.machine === 'custom/seeing') return `the page sees ${thing(f.params.thing)}`;
+  if (f.transition === 'learn') return `the page learns ${G.one(f.machine, 'name') || f.machine}`;
   if (f.machine === 'custom/falling') return `${named(f.params.foe)} brings the page down`;
   if (f.machine === 'custom/walking') return `the page goes to ${placeName(f.params.there)}${f.params.tool ? ` with ${thing(f.params.tool)}` : ''}`;
   return `${f.machine} ${f.transition}`;
@@ -454,7 +473,7 @@ function update(dt) {
   const p = prompt();
   if (input.act && p?.go) {
     // a rope over a hoist or a limb is within one place, so there's nothing for the world to allow: only the rope to hold
-    if (!p.f || G.fire(p.f).fired) { if (p.go === 'offer') crews.offered(p); else if (p.go === 'talk') crews.talk(); else if (p.go !== 'take') startPath(p.go, p.f); }
+    if (!p.f || G.fire(p.f).fired) { if (p.go === 'offer') crews.offered(p); else if (p.go === 'talk') crews.talk(); else if (p.go === 'read') openBook(); else if (p.go !== 'take') startPath(p.go, p.f); }
   }
 
   let speed = 0, run = 0;
@@ -576,6 +595,7 @@ function update(dt) {
 
   // the world's small motions
   flames.forEach((f, i) => { const k = 0.8 + 0.3 * Math.sin(time * (9 + i * 3) + i); f.scale.set(1, k, 1); });
+  wormLight.intensity = dark * (3.2 + Math.sin(time * 1.3) * 0.5); worm.visible = dark > 0.3;
   hearthLight.intensity = 6 + Math.sin(time * 11) * 0.8 + Math.sin(time * 23) * 0.5;
   ropeMesh.visible = G.at() === 'place/tower' || (P.mode === 'rope' && P.path.rope && !P.path.hook); // she takes it with her
   lib.hooks.forEach((h, i) => (hookRopes[i].visible = (P.mode === 'rope' && P.path.hook === h) || (G.at() === h.place && P.mode === 'walk' && P.grounded && P.pos.y > h.high)));
@@ -666,7 +686,7 @@ function update(dt) {
   $('place').style.opacity = String(Math.max(0, Math.min(1, placeT * 3, (3.2 - placeT) * 1.5)));
   $('prompt').textContent = p ? (p.go ? `${actHint()}  ${p.text}` : p.text) : '';
   $('prompt').style.opacity = p ? '1' : '0';
-  const read = P.mode === 'walk' || P.mode === 'rope' ? crews.line() : '';
+  const read = P.mode === 'walk' || P.mode === 'rope' ? crews.line() || gateLine() : '';
   if ($('read').textContent !== read) $('read').textContent = read;
   $('status').textContent = status();
   $('log').textContent = `the world's log: ${G.startLength} + ${G.log.length} firings`;
@@ -725,7 +745,7 @@ window.__gs = {
   get place() { return G.at(); },
   get prompt() { return prompt(); },
   get message() { return messageT > 0 ? message : ''; },
-  get read() { return crews.line(); },
+  get read() { return crews.line() || gateLine(); },
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); },
   drive(x, z, run = false) { override = x || z ? { x, z, run } : null; },
   act() { input.pressAct(); },

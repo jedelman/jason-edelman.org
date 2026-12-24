@@ -183,11 +183,11 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     return { g, greeted: false, sent: false };
   })();
 
-  // ---------------------------------------------------------------- the camps' smoke: dark against the pale sky and tall, so a fire shows over a wall and out of the fog
+  // ---------------------------------------------------------------- the camps' smoke: dark against the pale sky and tall, so a fire shows over a wall and out of the fog (near it she can see the fire, and the smoke thins away)
   const smokes = Object.entries(lib.camps).map(([place, c]) => {
     const mat = new THREE.MeshBasicMaterial({ color: 0x4e4642, transparent: true, opacity: 0.6, depthWrite: false }), y = lib.height(c.x, c.z);
     const puffs = Array.from({ length: 15 }, () => { const o = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); layer.add(o); return o; });
-    return { place, puffs, step(t, on) { puffs.forEach((o, i) => { const k = (t * 0.045 + i / puffs.length) % 1, w = 0.5 + k * 2.1; o.visible = on; o.position.set(c.x + k * 3.4 + Math.sin(t * 0.5 + i) * 0.25, y + 1.2 + k * 30, c.z + k * 0.8); o.scale.set(w, w * 1.5, w).multiplyScalar(Math.min(1, (1 - k) * 4)); o.rotation.y = i * 1.3 + t * 0.1; }); } };
+    return { place, puffs, step(t, on) { mat.opacity = 0.6 * clamp((Math.hypot(C.pos.x - c.x, C.pos.z - c.z) - 18) / 16); if (mat.opacity === 0) on = false; puffs.forEach((o, i) => { const k = (t * 0.045 + i / puffs.length) % 1, w = 0.5 + k * 2.1; o.visible = on; o.position.set(c.x + k * 3.4 + Math.sin(t * 0.5 + i) * 0.25, y + 1.2 + k * 30, c.z + k * 0.8); o.scale.set(w, w * 1.5, w).multiplyScalar(Math.min(1, (1 - k) * 4)); o.rotation.y = i * 1.3 + t * 0.1; }); } };
   });
 
   // ---------------------------------------------------------------- what she's looking at: a pointer and a ring
@@ -358,7 +358,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   // What Tamsin says: the 2D game's words, and with food in the satchel, who could use it, for as long as the world says they're there.
   const hungryMill = () => [...beasts.values()].some((b) => b.loyal && b.place === 'place/mill' && b.motive === 'motive/hunger');
   function talk() {
-    if (held().length && hungryMill()) { tamsin.sent = true; tell('Tamsin: The crew at the mill are hungrier than you are. South gate, and down the lane.', 7); }
+    if (held().length && hungryMill()) { tamsin.sent = true; tell('Tamsin: The crew at the mill are hungrier than you are. South gate, behind this hall, and down the lane.', 7); }
     else { tamsin.greeted = true; tell("Tamsin: Sit. Eat. You'll die better fed."); }
   }
   /** A dish on Tamsin's table, if she's by it, or Tamsin, if she's nearer. */
@@ -460,14 +460,17 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   /** The line under the picture: what she's just read or done, or what holding still would tell her. */
   function line() {
     if (noteT > 0) return note;
-    if (!focus) return '';
+    if (!focus) { // beside one that has left Tally: who it was, and where it is now
+      const g = P.mode === 'walk' && [...beasts.values()].find((b) => b.mode === 'guest' && b.place === G.at() && Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) < 2.4);
+      return g ? `It wore a pot for Tally once. ${g.place === 'place/library' ? "It eats at Tamsin's table now." : "It's home now."}` : '';
+    }
     if (!watched(focus.m)) return focus.mode === 'chase' || focus.mode === 'strike' ? '' : focus.aware > 0.6 ? "It's looking for you. Get out of its sight." : 'Hold still, unseen, to read it';
     const high = P.pos.y - focus.pos.y > 3;
     if (prop(focus.m, 'intimidated') && high) return 'It gives way to a show of strength. Drop in beside it.';
     return `It ${G.one(focus.m, 'tell')}. ${words(focus.m)}`;
   }
   return {
-    layer, beasts, sync, update, landed, sight, offer, offered, larder, talk, line, calm, held, dish,
+    layer, beasts, sync, update, landed, sight, offer, offered, larder, talk, tell, line, calm, held, dish,
     get focus() { return focus; }, get shake() { return shake; }, get chased() { return near().some((b) => b.mode === 'chase' || b.mode === 'strike'); },
     set asleep(v) { asleep = v; if (v) calm(); }, get asleep() { return asleep; },
   };

@@ -143,6 +143,11 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   const shelf = (x, z, w, d) => B.box(mats.books, x, F, z, w, 2.7, d, tint(0xb8a080, noise(x, z), 0.2), { tex: 1.4 });
   for (let x = R.x0 + 1.5; x < R.x1 - 7; x += 3.2) { shelf(x, R.z0 + 0.5, 2.8, 0.7); shelf(x, R.z1 - 0.5, 2.8, 0.7); }
   shelf(R.x0 + 6.75, SZ - 1.2, 3, 0.7); shelf(R.x0 + 6.75, SZ + 1.2, 3, 0.7);
+  // the world keeps one book here that opens a way (book/mistwood): on a lectern at the far end, with a glow-worm by it
+  const lectern = V(R.x0 + 2.4, F, SZ);
+  B.box(mats.wood, lectern.x, F, SZ, 0.34, 1.0, 0.34, C(0x7a5c3a));
+  B.box(mats.wood, lectern.x, F + 1.0, SZ, 0.62, 0.1, 1.0, C(0x8a6a44));
+  for (const a of [-1, 1]) B.box(mats.smooth || mats.flag, lectern.x, F + 1.1, SZ + a * 0.2, 0.44, 0.07, 0.36, C(0xe8dcc0), { solid: false }); // it lies open
   // the stair: drawn as steps, felt as a smooth ramp (as the era's games did it)
   const steps = 10, run = well.x1 - well.x0;
   for (let i = 0; i < steps; i++) {
@@ -294,12 +299,13 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   }
 
   return {
-    meshes: B.meshes(), bvh: B.bvh(), height, waterAt: land.waterAt, start, rope, gates,
+    meshes: B.meshes(), bvh: B.bvh(), height, waterAt: land.waterAt, start, rope,
+    gates: gates.map((g) => ({ ...g, p: V(g.side === 'east' ? X1 : g.side === 'west' ? X0 : g.at, 0, g.side === 'south' ? Z1 : g.side === 'north' ? Z0 : g.at) })),
     // the land's gates (obstacles that go when a way opens), each with its own meshes and collider
     landGates: land.gates.map((g) => ({ way: g.way, what: g.what, meshes: g.builder.meshes(), bvh: g.builder.solid.length ? g.builder.bvh() : null })),
     zones: land.zones, agreement: land.agreement, corridors: land.corridors, landmarks: land.landmarks, hooks: land.hooks, camps: land.camps,
     tower: { x: TX, z: TZ, top: TOP, breakY: BREAK },
-    stacks: { ...room, well },
+    stacks: { ...room, well }, lectern,
     hearth: { x: HX, y: 0.9, z: hall.z1 - 0.9 }, table, hall,
     library: { x0: X0, x1: X1, z0: Z0, z1: Z1 }, holloway, bank,
     // Where she stands when the world says she is somewhere: on loading a save, and after a fall.
