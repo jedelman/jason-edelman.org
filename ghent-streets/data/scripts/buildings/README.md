@@ -53,6 +53,9 @@ beside this one, and `GHENT_READINGS` to the readings. Needs numpy, scipy, shape
 A rebuild gives the published records back for 892 of the 893. The other, a garage, has a roof that only an earlier
 version of `roofs.py` resolved.
 
+`corrections.py` holds what we've put right by hand, from photos that aren't the assessor's: so far one shed's walls,
+clapboard on a brick base, which we had drawn as brick. `export.py` applies it last, so a rebuild keeps it.
+
 ## A record
 
 Lengths are in cm from the building's own origin and heights in cm above its ground, unless it says otherwise. Drawn by
