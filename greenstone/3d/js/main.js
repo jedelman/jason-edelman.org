@@ -664,10 +664,11 @@ function update(dt) {
   $('log').textContent = `the world's log: ${G.startLength} + ${G.log.length} firings`;
   const now = performance.now();
   const lines = [...G.heard.map((h) => ({ text: chronicle(h.f), at: h.at })), ...G.told.filter((t) => shownLine(t.line)).map((t) => ({ text: worldLine(t.line), at: t.at + 1 }))]
-    .filter((x) => now - x.at < 9000).sort((a, b) => a.at - b.at).slice(-5);
+    .filter((x) => now - x.at < 9000).sort((a, b) => a.at - b.at)
+    .reduce((out, x) => { const last = out[out.length - 1]; if (last && last.text === x.text) { last.n++; last.at = x.at; } else out.push({ ...x, n: 1 }); return out; }, []).slice(-5); // the same thing again is a count
   $('chron').replaceChildren(...lines.map((x) => {
     const el = document.createElement('div');
-    el.textContent = x.text;
+    el.textContent = x.n > 1 ? `${x.text} (${x.n})` : x.text;
     el.style.opacity = String(Math.min(1, (9000 - (now - x.at)) / 1500));
     return el;
   }));
