@@ -300,7 +300,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     zones: land.zones, agreement: land.agreement, corridors: land.corridors, landmarks: land.landmarks, hooks: land.hooks, camps: land.camps,
     tower: { x: TX, z: TZ, top: TOP, breakY: BREAK },
     stacks: { ...room, well },
-    hearth: { x: HX, y: 0.9, z: hall.z1 - 0.9 }, table,
+    hearth: { x: HX, y: 0.9, z: hall.z1 - 0.9 }, table, hall,
     library: { x0: X0, x1: X1, z0: Z0, z1: Z1 }, holloway, bank,
     // Where she stands when the world says she is somewhere: on loading a save, and after a fall.
     anchors: {

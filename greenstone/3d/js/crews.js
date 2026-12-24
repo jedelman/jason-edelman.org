@@ -180,8 +180,15 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     for (const s of [-1, 1]) put(new THREE.SphereGeometry(0.03, 5, 3), 0x1e1a18, s * 0.1, 1.24, 0.32);
     g.position.set(lib.table.x + 0.4, 0, lib.table.z + lib.table.len / 2 + 0.9); g.rotation.y = 2.2;
     layer.add(g);
-    return { g, greeted: false };
+    return { g, greeted: false, sent: false };
   })();
+
+  // ---------------------------------------------------------------- the camps' smoke: dark against the pale sky and tall, so a fire shows over a wall and out of the fog
+  const smokes = Object.entries(lib.camps).map(([place, c]) => {
+    const mat = new THREE.MeshBasicMaterial({ color: 0x4e4642, transparent: true, opacity: 0.6, depthWrite: false }), y = lib.height(c.x, c.z);
+    const puffs = Array.from({ length: 15 }, () => { const o = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); layer.add(o); return o; });
+    return { place, puffs, step(t, on) { puffs.forEach((o, i) => { const k = (t * 0.045 + i / puffs.length) % 1, w = 0.5 + k * 2.1; o.visible = on; o.position.set(c.x + k * 3.4 + Math.sin(t * 0.5 + i) * 0.25, y + 1.2 + k * 30, c.z + k * 0.8); o.scale.set(w, w * 1.5, w).multiplyScalar(Math.min(1, (1 - k) * 4)); o.rotation.y = i * 1.3 + t * 0.1; }); } };
+  });
 
   // ---------------------------------------------------------------- what she's looking at: a pointer and a ring
   const pointer = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.28, 4), flat(0xf4ecd2)); pointer.rotation.x = Math.PI; scene.add(pointer);
@@ -348,11 +355,19 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       for (const b of near()) if (b !== p.to && b.mode !== 'leave') { b.mode = 'flinch'; b.t = 0; b.stun = 1.6; b.mood = 'angry'; b.away = undefined; } // they stand and look after it
     }
   }
-  /** A dish on Tamsin's table, if she's by it. */
+  // What Tamsin says: the 2D game's words, and with food in the satchel, who could use it, for as long as the world says they're there.
+  const hungryMill = () => [...beasts.values()].some((b) => b.loyal && b.place === 'place/mill' && b.motive === 'motive/hunger');
+  function talk() {
+    if (held().length && hungryMill()) { tamsin.sent = true; tell('Tamsin: The crew at the mill are hungrier than you are. South gate, and down the lane.', 7); }
+    else { tamsin.greeted = true; tell("Tamsin: Sit. Eat. You'll die better fed."); }
+  }
+  /** A dish on Tamsin's table, if she's by it, or Tamsin, if she's nearer. */
   function larder() {
     if (G.at() !== 'place/library') return null;
     let best = null, bd = 2.1;
     for (const d of dishes) { if (!d.g.visible) continue; const L = Math.hypot(d.g.position.x - P.pos.x, d.g.position.z - P.pos.z); if (L < bd) { bd = L; best = d; } }
+    const td = Math.hypot(tamsin.g.position.x - P.pos.x, tamsin.g.position.z - P.pos.z);
+    if (td < 2 && td < bd) return { text: 'Talk to Tamsin', go: 'talk' };
     if (!best) return null;
     const f = { machine: 'custom/taking', transition: 'take', params: { who: PAGE, place: 'place/library', thing: best.id } };
     return G.may(f).fired ? { text: `Take ${dish(best.id)}`, go: 'take', f } : null;
@@ -372,7 +387,9 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       else if (b.motive === 'motive/antisocial') { crouch = 0.24; headX = 0.4; aL = aR = -0.7; } // sits, and answers nobeast
       else if (b.motive === 'motive/revenge' && G.at() === b.place) b.face = turn(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z), dt * 2); // and doesn't look away
     }
-    if (b.mode === 'guest') { crouch = b.place === 'place/library' ? 0.12 : 0; aL = aR = -0.7 + Math.sin(t * 3) * 0.2; headX = 0.2; }
+    if (b.mode === 'guest') { crouch = b.place === 'place/library' ? 0.12 : 0; aL = aR = -0.7 + Math.sin(t * 3) * 0.2; headX = 0.2;
+      if (G.at() === b.place && Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z) < 5) { const a = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z) - b.face; headY = Math.atan2(Math.sin(a), Math.cos(a)); headX = -0.05; aL = aR = -0.35; } // it stops eating and looks at who's come in
+    }
     if (b.mode === 'strike') { aL = aR = b.t < 0.5 ? -2.7 : -1.2; lean = b.t < 0.5 ? -0.3 : 0.6; }
     if (b.mode === 'flinch') { lean = b.away === undefined ? 0 : -0.35; aL = aR = b.away === undefined ? 0 : -2.2; }
     if (b.mode === 'chase' && !reachable()) { headX = -0.7; aR = -2.6 + Math.sin(t * 8) * 0.4; aL = -2.2; } // a fist shaken up at her
@@ -436,7 +453,9 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     // Tamsin minds the pot, and looks up when she comes by (her words are the 2D game's)
     const td = Math.hypot(tamsin.g.position.x - P.pos.x, tamsin.g.position.z - P.pos.z);
     if (here === 'place/library' && td < 6) tamsin.g.rotation.y = turn(tamsin.g.rotation.y, Math.atan2(P.pos.x - tamsin.g.position.x, P.pos.z - tamsin.g.position.z), dt * 2.5);
-    if (here === 'place/library' && td < 3.2 && !tamsin.greeted && time > 4) { tamsin.greeted = true; tell("Tamsin: Sit. Eat. You'll die better fed."); }
+    if (here === 'place/library' && td < 3.2 && !tamsin.greeted && time > 4) talk();
+    else if (here === 'place/library' && td < 6 && !tamsin.sent && noteT <= 0 && held().length && hungryMill()) talk();
+    for (const s of smokes) s.step(time, [...beasts.values()].some((b) => b.loyal && b.place === s.place));
   }
   /** The line under the picture: what she's just read or done, or what holding still would tell her. */
   function line() {
@@ -448,7 +467,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     return `It ${G.one(focus.m, 'tell')}. ${words(focus.m)}`;
   }
   return {
-    layer, beasts, sync, update, landed, sight, offer, offered, larder, line, calm, held, dish,
+    layer, beasts, sync, update, landed, sight, offer, offered, larder, talk, line, calm, held, dish,
     get focus() { return focus; }, get shake() { return shake; }, get chased() { return near().some((b) => b.mode === 'chase' || b.mode === 'strike'); },
     set asleep(v) { asleep = v; if (v) calm(); }, get asleep() { return asleep; },
   };

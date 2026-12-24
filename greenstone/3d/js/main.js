@@ -72,6 +72,7 @@ scene.add(ash);
 const BURNING = { // the Burning's phases (fire/burning), as the sky shows them
   haze: [0xd6cfae, 0x7d9cc4, 0], ash: [0xc8c2b0, 0x8f98a6, 1], embers: [0xd4aa84, 0x7a6476, 1], redsky: [0xbf6a50, 0x55262e, 1],
 };
+let falling = false; // is ash coming down
 function applyLook() {
   const [h, z, flakes] = BURNING[G.one('fire/burning', 'state')] || BURNING.haze;
   horizon.set(h); zenith.set(z);
@@ -81,7 +82,7 @@ function applyLook() {
     col.setXYZ(i, c.r, c.g, c.b);
   }
   col.needsUpdate = true;
-  ash.visible = !!flakes;
+  falling = !!flakes;
   ash.material.color.set(G.one('fire/burning', 'state') === 'embers' ? 0xe0803a : 0x9a948a);
 }
 applyLook();
@@ -295,6 +296,7 @@ const whyNot = (here, there, r) => {
 const C = { yaw: P.face + Math.PI, pitch: 0.38, dist: 6.4, lookT: 9, lean: 0, rise: 0, held: 0, v: [0, 0, 0], pos: new THREE.Vector3() };
 const seeRay = new THREE.Raycaster().ray, seeDir = new THREE.Vector3();
 const solidBetween = (a, b) => { const L = seeDir.subVectors(b, a).length(); seeRay.origin.copy(a); seeRay.direction.copy(seeDir).divideScalar(L || 1); return colliders().some((bvh) => bvh.raycastFirst(seeRay, THREE.DoubleSide, 0, L)); };
+const clearTo = (a, b) => { let L = seeDir.subVectors(b, a).length(); seeRay.origin.copy(a); seeRay.direction.copy(seeDir).divideScalar(L || 1); for (const bvh of colliders()) { const h = bvh.raycastFirst(seeRay, THREE.DoubleSide, 0, L); if (h) L = Math.min(L, h.distance); } return L; };
 const crews = makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf, placeName, name: (id) => named(id), clear: CLEAR, onCaught: (b) => { P.mode = 'fall'; P.fallT = 0; P.grounded = false; P.thrown = b.place; } });
 const target = new THREE.Vector3(), want = new THREE.Vector3(), skyLook = new THREE.Vector3(), skyEye = new THREE.Vector3();
 
@@ -452,7 +454,7 @@ function update(dt) {
   const p = prompt();
   if (input.act && p?.go) {
     // a rope over a hoist or a limb is within one place, so there's nothing for the world to allow: only the rope to hold
-    if (!p.f || G.fire(p.f).fired) { if (p.go === 'offer') crews.offered(p); else if (p.go !== 'take') startPath(p.go, p.f); }
+    if (!p.f || G.fire(p.f).fired) { if (p.go === 'offer') crews.offered(p); else if (p.go === 'talk') crews.talk(); else if (p.go !== 'take') startPath(p.go, p.f); }
   }
 
   let speed = 0, run = 0;
@@ -608,6 +610,7 @@ function update(dt) {
     d.g.rotation.y = -d.a;
     d.wings.forEach((w, i) => (w.rotation.z = (i ? -1 : 1) * Math.sin(time * 14 + d.r) * 0.6));
   }
+  ash.visible = falling && dark < 0.5;
   if (ash.visible) {
     const a = ash.geometry.attributes.position;
     for (let i = 0; i < a.count; i++) {
@@ -628,14 +631,19 @@ function update(dt) {
   const dist = P.mode === 'rope' ? 8.5 : C.dist, base = P.mode === 'rope' ? 0.12 : C.pitch + C.lean;
   target.set(P.pos.x, P.pos.y + 1.0, P.pos.z);
   const boom = (pitch) => want.set(target.x + Math.sin(C.yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(C.yaw) * Math.cos(pitch) * dist);
+  const H = lib.hall, indoors = dark > 0 || (P.pos.x > H.x0 && P.pos.x < H.x1 && P.pos.z > H.z0 && P.pos.z < H.z1 && P.pos.y < 2);
   // a roof or a hedge behind her: rise until there's a clear line down to her, and come down once there has been one a while.
   // Where there's none (indoors, under trees) it stays low and the wall thins instead
   let rise = 0;
-  if ((P.mode === 'walk' || P.mode === 'fall') && C.lookT > 1 && !(dark > 0)) for (let k = 0; k < 7; k++) { const up = Math.min(1.25, base + k * 0.16); if (!solidBetween(target, boom(up))) { rise = up - base; break; } if (up === 1.25) break; }
+  if ((P.mode === 'walk' || P.mode === 'fall') && C.lookT > 1 && !indoors) for (let k = 0; k < 7; k++) { const up = Math.min(1.25, base + k * 0.16); if (!solidBetween(target, boom(up))) { rise = up - base; break; } if (up === 1.25) break; }
   C.held = rise >= C.rise - 0.02 ? 0.7 : Math.max(0, C.held - dt);
   if (rise > C.rise || C.held === 0) C.rise += (rise - C.rise) * Math.min(1, dt * (rise > C.rise ? 7 : 1.6));
   if (C.lookT <= 1) C.rise = 0;
   boom(Math.min(Math.max(base, 1.25), base + (P.mode === 'rope' ? 0 : C.rise)));
+  if (indoors && P.mode !== 'fly') { // below ground or under the hall's roof, the camera stays in the room with her, as near as the walls make it
+    const L = clearTo(target, want), full = seeDir.subVectors(want, target).length();
+    if (L < full) want.copy(target).addScaledVector(seeDir, Math.max(0.9, L - 0.35) / full);
+  }
   if (P.mode === 'fly') { // carried: behind and above the jackdaw, looking at the land ahead and below, as high as she is
     const a = Math.min(1, Math.max(0, (P.pos.y - lib.height(P.pos.x, P.pos.z) - 3) / 12)), fx = Math.sin(P.face), fz = Math.cos(P.face);
     target.lerp(skyLook.set(P.pos.x + fx * 9, P.pos.y - 12, P.pos.z + fz * 9), a);
@@ -647,7 +655,7 @@ function update(dt) {
   camera.position.copy(C.pos);
   if (crews.shake > 0) { camera.position.x += Math.sin(time * 71) * crews.shake * 0.35; camera.position.y += Math.sin(time * 83) * crews.shake * 0.35; }
   camera.lookAt(target);
-  sky.position.copy(camera.position);
+  sky.position.copy(camera.position); sky.visible = dark < 0.5; // no sky under the ground, and no ash falling
   ash.position.copy(camera.position);
   seeUpdate(camera, target.clone().setY(P.pos.y + 0.8), true);
 
