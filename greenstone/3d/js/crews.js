@@ -123,7 +123,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
         const loyal = G.one(m, 'leans') === TALLY, place = loyal ? at : G.one(m, 'at');
         let b = beasts.get(m);
         if (b && b.loyal && !loyal && b.place === G.at()) { // it has just left them: she sees it go
-          b.loyal = false; b.mode = 'leave'; b.t = 0; b.aware = 0; b.to = place;
+          b.loyal = false; b.mode = 'leave'; b.t = 0; b.aware = 0; b.to = place; b.f.helm.visible = false; // it puts its pot down, there and then
           return;
         }
         if (b && b.mode === 'leave') return;
