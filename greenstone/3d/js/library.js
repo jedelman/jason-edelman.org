@@ -115,6 +115,11 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   B.box(mats.flag, HX, 0.02, HZ, 9.4, 0.02, 7.4, C(0xa8a48e), { solid: false }); // the hall's flags
   B.box(mats.stone, HX, 0, hall.z1 - 0.9, 2.6, 0.9, 1.2, C(0x8e8a7c)); // the hearth
   B.box(mats.stone, HX, 0.9, hall.z1 - 0.5, 1.6, 5.6, 0.8, C(0x8a8678), { solid: false }); // its chimney
+  // Tamsin's table, along the west wall, and her pot by the fire (the larder's dishes are the world's: crews.js)
+  const table = { x: hall.x0 + 1.7, z: HZ - 0.4, y: 0.82, len: 4.2 };
+  B.box(mats.wood, table.x, table.y - 0.12, table.z, 1.2, 0.12, table.len, C(0x8a6a44));
+  for (const a of [-1, 1]) for (const b of [-1, 1]) B.box(mats.wood, table.x + a * 0.45, 0, table.z + b * (table.len / 2 - 0.3), 0.14, table.y - 0.1, 0.14, C(0x6a5034));
+  B.box(mats.wood, table.x + 1.25, 0.3, table.z, 0.4, 0.1, table.len - 0.4, C(0x7a5c3a), { solid: false }); // its bench
   const start = { x: HX, z: HZ + 0.8, face: 0 }; // waking at the hearth, facing the fire
 
   // ------------------------------------------------------------ the stacks, H4, below
@@ -292,10 +297,10 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     meshes: B.meshes(), bvh: B.bvh(), height, waterAt: land.waterAt, start, rope, gates,
     // the land's gates (obstacles that go when a way opens), each with its own meshes and collider
     landGates: land.gates.map((g) => ({ way: g.way, what: g.what, meshes: g.builder.meshes(), bvh: g.builder.solid.length ? g.builder.bvh() : null })),
-    zones: land.zones, agreement: land.agreement, corridors: land.corridors, landmarks: land.landmarks,
+    zones: land.zones, agreement: land.agreement, corridors: land.corridors, landmarks: land.landmarks, hooks: land.hooks, camps: land.camps,
     tower: { x: TX, z: TZ, top: TOP, breakY: BREAK },
     stacks: { ...room, well },
-    hearth: { x: HX, y: 0.9, z: hall.z1 - 0.9 },
+    hearth: { x: HX, y: 0.9, z: hall.z1 - 0.9 }, table,
     library: { x0: X0, x1: X1, z0: Z0, z1: Z1 }, holloway, bank,
     // Where she stands when the world says she is somewhere: on loading a save, and after a fall.
     anchors: {

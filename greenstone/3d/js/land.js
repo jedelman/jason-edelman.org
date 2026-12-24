@@ -638,6 +638,19 @@ export function buildLand(world, B, mats, ctx) {
     zones.push({ place: 'place/barn', test: (p) => Math.abs(p.x - x) < half + 0.4 && p.z < za + 0.5 && p.z > zb - 0.2 && p.y > height(p.x, p.z) + 0.6 });
   }
 
+  // ------------------------------------------------------------ height inside a place
+  // Hooks are where her rope will hold: a hoist, a limb. Each has the foot she throws from, the way up, and where she
+  // stands at the top. Camps are where a crew sits when it's out in the open, so there is somewhere above it to be
+  // (Jason, 2026-12-03: "I think it's time to introduce some verticality"). crews.js plays both.
+  // `back` is the side of the fire they sit on, so the way in from there is at their backs.
+  const hooks = [], camps = {};
+  const campfire = (x, z) => {
+    const y = height(x, z);
+    for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; box(mats.stone, x + Math.cos(a) * 0.75, y - 0.1, z + Math.sin(a) * 0.75, 0.4, 0.32, 0.4, tint(0x8a887c, noise(k, x)), { ry: a }); }
+    for (let k = 0; k < 3; k++) box(mats.wood, x, y + 0.02 + k * 0.1, z, 0.16, 0.14, 1.1, C(0x3a2c20), { ry: k * 1.05 });
+    for (const [ox, oz] of [[0, 0], [0.14, 0.1], [-0.12, 0.08]]) box(mats.ember, x + ox, y + 0.25, z + oz, 0.2, 0.45, 0.2, C(0xffa040), { solid: false, ry: ox * 9 });
+  };
+
   // ------------------------------------------------------------ what grows and stands in each place
   // The Barrows: a ring of stones, and the downs' turf
   for (let k = 0; k < 9; k++) {
@@ -714,6 +727,14 @@ export function buildLand(world, B, mats, ctx) {
       box(mats.wood, wx, wy + Math.sin(a) * 1.5 - 0.1, mz + Math.cos(a) * 1.5, 0.3, 0.2, 3, C(0x5a4a34), { ry: 0, solid: false });
     }
     box(mats.wood, wx, wy - 0.2, mz, 1.8, 0.4, 0.4, C(0x4a3e2e), { solid: false });
+    // its hoist, on the pond side: a loft door in the south wall and a beam over it, out of sight of the lane
+    const hx = mx - 2, hz = mz + 6.1, hy = y + 6.9;
+    box(mats.wood, hx, hy, mz + 4.2, 0.35, 0.35, 5, C(0x5a4830), { solid: false });
+    box(mats.wood, hx, y + 3.0, mz + 4.05, 1.7, 1.9, 0.12, C(0x2a221a), { solid: false });
+    hooks.push({ place: 'place/mill', name: "the mill's hoist", foot: V(hx, height(hx, hz), hz), hold: V(hx, hy, hz), over: V(hx, hy + 0.3, hz), top: V(hx, y + 4.8 + 3.4 * (1.6 / 4.7) + 0.1, mz + 3.1), high: y + 4.4 });
+    const cx = mx - 3.4, cz = mz - 6.9; // midway between the lane's hedge and the wall: any nearer the hedge and half of them sit in it
+    campfire(cx, cz);
+    camps['place/mill'] = { x: cx, z: cz, back: -0.6, walk: [[cx + 0.6, cz - 2.3], [cx - 7.4, cz - 0.6]], ridge: V(mx, y + 8.3, mz) };
   }
   // Heronsholme: Stillwater's dead alder, a heronry at its top, reeds round the shore
   {
@@ -750,8 +771,29 @@ export function buildLand(world, B, mats, ctx) {
   }
   // the hill's foot: thorn scrub
   scatter('f', 7, (x, z, n) => { if (n > 0.5 && Math.abs(z - CAUSE.z) > 4 && Math.hypot(x - cellX(11.2), z) > 8) box(mats.leaf, x, height(x, z) - 0.2, z, 2 + n, 1.6 + n, 2 + n, C(0x4a5a2e), { ry: n * 3, tex: 2.5 }); }, 23);
+  // the tithe oak: dead at the crown, one great limb held out over where Chatterjack's crew camps
+  const OAK = { x: cellX(11.4), z: cellZ(1.3) };
+  {
+    const { x, z } = OAK, y = height(x, z), bark = 0x5c5040;
+    box(mats.wood, x, y - 0.6, z, 2.2, 9.4, 2.2, tint(bark, 0.4), { ry: 0.3 });
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.6; box(mats.wood, x + Math.cos(a) * 1.3, y - 0.4, z + Math.sin(a) * 1.3, 0.8, 1.3, 0.8, tint(bark, k / 4), { ry: a }); }
+    for (let k = 0; k < 5; k++) box(mats.wood, x + 0.16 * k, y + 6.2 + k * 0.08, z + 1.3 + k * 1.1, 1.5 - k * 0.13, 0.8 - k * 0.06, 1.3, tint(bark, noise(k, 4))); // the limb, broken off short of the fire
+    box(mats.wood, x, y + 6.6, z, 4.6, 0.5, 4.6, tint(bark, 0.7), { ry: 0.3 }); // where the limb leaves the trunk, broad enough to stand on
+    for (let k = 0; k < 6; k++) branch(mats.wood, x, y + 8.6, z, k * 1.05 + 0.4, 3.4 + noise(k, 2) * 1.6, 3 + noise(k, 5) * 2, 0.36, C(0x6a604e));
+    for (let k = 0; k < 7; k++) box(mats.leaf, x + Math.cos(k * 0.9) * 3.2, y + 10.4 + noise(k, 8) * 2, z + Math.sin(k * 0.9) * 3.2, 2.2, 1.5, 2.2, leafCol(0x7a7434, x, z, k), { ry: k, solid: false, tex: 2.5 });
+    const fz = z - 2.6;
+    hooks.push({ place: 'place/hill', name: 'the tithe oak', foot: V(x, height(x, fz), fz), hold: V(x, y + 8.4, z - 1.3), over: V(x, y + 7.6, fz + 0.4), top: V(x + 1.8, y + 7.15, z + 0.4), high: y + 5.6 });
+    const cx = x + 0.4, cz = z + 7.4;
+    campfire(cx, cz);
+    camps['place/hill'] = { x: cx, z: cz, back: Math.PI / 2, drift: 0.9, walk: [[cx - 0.8, cz + 3.6], [cx + 6.2, cz + 3.0]] };
+    // ricks on the strips, cover for coming round behind the oak
+    for (const [rx, rz] of [[x - 5.6, cz + 5.4], [x - 6, cz - 2.4], [x + 9.5, z + 1.5]]) {
+      const ry = height(rx, rz);
+      box(mats.leaf, rx, ry - 0.3, rz, 3.2, 2.1, 3.2, C(0xb8a060), { tex: 2.5, ry: rx }); box(mats.leaf, rx, ry + 1.7, rz, 2.0, 1.1, 2.0, C(0xa89054), { solid: false, tex: 2.5, ry: rx });
+    }
+  }
   // Tithe Hill: a few old thorns on the strips
-  scatter('H', 12, (x, z, n) => { if (n > 0.6 && Math.hypot(x - GRAN.x, z - GRAN.z) > 12 && Math.abs(x - GRAN.x) > 4) leafy(x, z, 0.8 + n * 0.3, 0x5a7032); }, 29);
+  scatter('H', 12, (x, z, n) => { if (n > 0.6 && Math.hypot(x - GRAN.x, z - GRAN.z) > 12 && Math.abs(x - GRAN.x) > 4 && Math.hypot(x - OAK.x, z - OAK.z - 4) > 11) leafy(x, z, 0.8 + n * 0.3, 0x5a7032); }, 29);
   // the Burning: stumps, embers, smoke going up
   scatter('B', 6, (x, z, n) => {
     const y = height(x, z);
@@ -791,7 +833,7 @@ export function buildLand(world, B, mats, ctx) {
   const anchors = {
     'place/fields': at(X0 - 4, 0),
     'place/hedge': at(14, HMID),
-    'place/mill': at(cellX(7.25), cellZ(6.12)),
+    'place/mill': at(cellX(7.1), cellZ(6.86)), // west of the mill, out of the camp's sight
     'place/heron': at(ISLE.x - 2, ISLE.z + 1),
     'place/lammas': at(cellX(4.5), cellZ(6.5)),
     'place/mistwood': at(cellX(2.5), cellZ(2.5)),
@@ -814,7 +856,7 @@ export function buildLand(world, B, mats, ctx) {
   };
 
   return {
-    height, waterAt, zones, gates, anchors, agreement, corridors,
+    height, waterAt, zones, gates, anchors, agreement, corridors, hooks, camps,
     landmarks: { barrow: GB, pollard: POL, isle: ISLE, figure: FIG, granary: { x: GRAN.x, y: gy, z: GRAN.z }, barn: { x: BARN.x, y: bg, z: BARN.z },
       archRidge: ARCH_R, archHedge: ARCH_H, causeway: CAUSE, culvert: CROOM, millLane: { a: LANE_A, b: LANE_B } },
     glyphAt,
