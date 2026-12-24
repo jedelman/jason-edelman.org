@@ -772,7 +772,8 @@ export function buildLand(world, B, mats, ctx) {
   // the hill's foot: thorn scrub
   scatter('f', 7, (x, z, n) => { if (n > 0.5 && Math.abs(z - CAUSE.z) > 4 && Math.hypot(x - cellX(11.2), z) > 8) box(mats.leaf, x, height(x, z) - 0.2, z, 2 + n, 1.6 + n, 2 + n, C(0x4a5a2e), { ry: n * 3, tex: 2.5 }); }, 23);
   // the tithe oak: dead at the crown, one great limb held out over where Chatterjack's crew camps
-  const OAK = { x: cellX(11.4), z: cellZ(1.3) };
+  // (set north of the line from the granary's door to the tower, and of the line from the yard to the granary: the land shows both)
+  const OAK = { x: cellX(11.4), z: cellZ(1.3) - 6.6 };
   {
     const { x, z } = OAK, y = height(x, z), bark = 0x5c5040;
     box(mats.wood, x, y - 0.6, z, 2.2, 9.4, 2.2, tint(bark, 0.4), { ry: 0.3 });
@@ -785,9 +786,9 @@ export function buildLand(world, B, mats, ctx) {
     hooks.push({ place: 'place/hill', name: 'the tithe oak', foot: V(x, height(x, fz), fz), hold: V(x, y + 8.4, z - 1.3), over: V(x, y + 7.6, fz + 0.4), top: V(x + 1.8, y + 7.15, z + 0.4), high: y + 5.6 });
     const cx = x + 0.4, cz = z + 7.4;
     campfire(cx, cz);
-    camps['place/hill'] = { x: cx, z: cz, back: Math.PI / 2, drift: 0.9, walk: [[cx - 0.8, cz + 3.6], [cx + 6.2, cz + 3.0]] };
-    // ricks on the strips, cover for coming round behind the oak
-    for (const [rx, rz] of [[x - 5.6, cz + 5.4], [x - 6, cz - 2.4], [x + 9.5, z + 1.5]]) {
+    camps['place/hill'] = { x: cx, z: cz, back: Math.PI, drift: 0.9, walk: [[cx - 0.8, cz + 3.6], [cx + 6.2, cz + 3.0]] };
+    // ricks on the strips: cover from the south, and from the east (the crew sits with its back to the bank and the oak)
+    for (const [rx, rz] of [[x - 5.6, cz + 5.4], [x + 8, cz + 7], [x + 9.5, z + 1.5]]) {
       const ry = height(rx, rz);
       box(mats.leaf, rx, ry - 0.3, rz, 3.2, 2.1, 3.2, C(0xb8a060), { tex: 2.5, ry: rx }); box(mats.leaf, rx, ry + 1.7, rz, 2.0, 1.1, 2.0, C(0xa89054), { solid: false, tex: 2.5, ry: rx });
     }
