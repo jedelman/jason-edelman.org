@@ -7924,6 +7924,67 @@ Tübingen: [planen, bauen, leben](https://www.tuebingen.de/Dateien/planen_bauen_
 [FFXnow, 29 July 2026](https://www.ffxnow.com/2026/07/29/community-leaders-past-and-present-reflect-on-150-years-of-tysons-in-new-short-film/)†.
 † read in the source's own text or file.
 
+## Compute as a utility (2026-12-19, page: `compute/`, a draft; a reading, no script)
+
+Jason: "Time to update Mithlond and bring it into Upcycle. Let's draft a policy brief with an argument for regulating
+compute as a utility and using PPPs to develop vertically to promote density and capture waste heat and use our
+resources responsibly". The day before: "tying the growth of AI to the compaction of cities and the well being of its
+residents seems like a solid argument", and, on heat, "I can tell you confidently that Hampton Roads has not heating or
+cooling utils".
+
+**No lawyer has read any of this.** It is a reading of statute, budget and ordinance text. The page says so at the top.
+
+What held, and what didn't. Every source is linked on the page; a quote marked † was re-read by us at the source.
+
+- **Compute takes public goods.** The sales tax exemption runs to 30 June 2035 (Code § 58.1-609.3(18)†). For FY2025
+  operators reported $33.2 billion of exempt purchases and a tax benefit of $1,941,390,000, state and local together,
+  "not independently validated"† (Virginia Tax, RD40, Table 2). The 2026 budget kept it, ordered a study, and added a
+  tax of "$0.011/kWh"† for July 2026 to July 2028; the state keeps "no more than $600,000,000"† a year and refunds
+  the excess to operators (Item 3-5.24). Five cities "each ... provided $5M"† to the regional fiber ring (Southside
+  Network Authority FAQ).
+- **No definition of a utility reaches it.** §§ 56-232† and 56-265.1† list electricity, gas, heat, chilled air and
+  water, water, sewerage and telephone. A utility's duty is "to furnish reasonably adequate service and facilities at
+  reasonable and just rates to any person, firm or corporation along its lines desiring same"† (§ 56-234).
+- **A city can't add it.** *Marble Technologies v. City of Hampton* (Va. 2010): "the doubt must be resolved against the
+  local governing body"†. The Assembly can: "The City of Bristol is authorized to provide computer services"†
+  (§ 15.2-2109(C)).
+- **A city can be the landlord.** Constitution, Art. VII § 9†: no lease of public property "for a longer period than
+  forty years, except for air rights together with easements for columns of support, which may be granted for a
+  period not exceeding sixty years"; bids over five years; each grant must "secure efficiency of public service at
+  reasonable rates". An economic development authority "shall not have power to operate any facility as a business
+  other than as lessor"† (§ 15.2-4905). The PPEA counts "automated data processing"† but needs a public body "that has
+  the power to develop or operate"† the project (§ 56-575.1); the text doesn't say a city has it for a data hall.
+- **The region has made a utility before:** HRSD, by act and referendum (failed 1938, carried 5 November 1940, working
+  from 1 July 1946; HRSD's history page†).
+- **Tall is ordinary; dense needs its own building.** Westin Building, "34 stories"† (Digital Realty). Offices 50 psf
+  (Virginia Construction Code 2021, Table 1607.1, in UpCodes' copy); TIA-942 Rated-3 "12kPa (250 lb/ft2)" (EPI's
+  account; the standard is sold and we didn't read it). The March 2025 Mithlond brief ("$0 new construction") holds
+  only for small, light halls.
+- **Norfolk's draft ordinance** (council docket, 15 December 2026, item PH-02†): small-scale is "A standalone facility"
+  under 30,000 sq ft and under 25 MW, by right in O, BC-O, BC-I, I-L, I-G, IN-C; large-scale by conditional use
+  permit in I-G, I-DW, BC-I, BC-O; "BLANK CELL = PROHIBITED". Staff: the two existing ones "fall under the use
+  Office" and are "tenants within a larger office building/complex". The staff letter has four standards and Exhibit D
+  three (no hazardous materials discharge plan). Nothing on heat. Planning Commission 4-0 on 22 October; council
+  continued it 15 December.
+- **Heat didn't hold as the reason.** RECS 2020, Table CE3.4: 8.9 million Btu a year of water heating per apartment in
+  buildings of five or more units, in the South (read in a saved copy of EIA's PDF; EIA refused our own download).
+  Ours: 1 MW for a year is 29,890 million Btu, at most about 3,360 apartments; 300 apartments take about 89 kW, 0.36%
+  of 25 MW. Working cases need a big steady neighbour: Seattle, 5 MW to Amazon's campus (Seattle Times, in Government
+  Technology's copy†); Vienna, three heat pumps of 3 MW covering "50 bis 70 %"† of a hospital's heat. No warm-humid
+  case found, and no US apartment hot-water case.
+- **Money, not jobs.** JLARC†: "approximately 50 full-time workers"; "counties could collect from $10.8 million to
+  $0.4 million over a five-year period" on $150 million of equipment. Rates per $100: Virginia Beach $0.40†,
+  Chesapeake $2.00† (from $0.48), Norfolk $4.33 on 40% of cost†. Sharing is lawful among members of a regional
+  industrial facility authority (§ 15.2-6407†); EVRIFA has twelve members and Norfolk and Suffolk aren't among them
+  (its FY2026 report: "twelve member localities"†; the member list as our reader read it).
+
+**Not done:** a fresh reader's check of the page against its sources; case law on any power named; flood maps for any
+site; Norfolk's noise chapter. Military Circle is left off the page on purpose.
+
+**The same day, Jason on the whole project:** "Translating possibility into agency is the core of the project - I
+feel like the policy side is just a map of principled action." By that, this page is map. Its last table is six asks
+of other bodies.
+
 ## Data
 
 ```
