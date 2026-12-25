@@ -1,0 +1,46 @@
+@font-face{font-family:"Grenze Gotisch";src:url(fonts/Grenze-Gotisch-500_900.woff2) format("woff2");font-weight:500 900;font-display:swap}
+@font-face{font-family:Grenze;src:url(fonts/Grenze-400_600.woff2) format("woff2");font-weight:400 600;font-display:swap}
+:root{color-scheme:light;--ink:#121212;--paper:#ececec;--red:#c8141c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font:400 1.25rem/1.45 Grenze,Georgia,serif;overflow:hidden}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+#video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:grayscale(1) contrast(1.5) brightness(1.25);opacity:0;pointer-events:none}
+h1,h2,#big,#tick,#nobody{font-family:"Grenze Gotisch","Grenze",Georgia,serif;font-weight:800;line-height:.88;text-wrap:balance}
+button{font:600 1.2rem/1 Grenze,Georgia,serif;color:var(--ink);background:var(--paper);border:2px solid var(--ink);min-height:48px;padding:.65rem 1.1rem;cursor:pointer}
+button:hover{background:#fff}button.main{background:var(--ink);color:#fff}button.main:hover{background:var(--red);border-color:var(--red)}
+button:focus-visible{outline:4px solid var(--red);outline-offset:3px}button:disabled{opacity:.45;cursor:default}
+.go{display:flex;flex-wrap:wrap;gap:.75rem}.fine{font-size:1.05rem;max-width:38rem}
+
+/* the door and the results: a sheet of paper laid over the track */
+main{position:fixed;inset:0 auto 0 0;width:min(100%,40rem);padding:clamp(1.25rem,5vw,3.5rem);background:var(--paper);display:none;flex-direction:column;gap:1.25rem;overflow-y:auto}
+main>*{flex:none}main>:first-child{margin-top:auto}main>:last-child{margin-bottom:auto}[data-state=door] #door,[data-state=done] #done{display:flex}
+h1{font-size:clamp(4.5rem,15vw,8.75rem);margin-left:-.04em}h2{font-size:clamp(2.5rem,6vw,3.5rem)}#done{gap:.9rem;padding-block:1.5rem}
+.lead{font-size:1.5rem;line-height:1.3;max-width:30rem}
+#door ul{padding:0;list-style:none;display:grid;gap:.35rem}#door li{padding-left:1.4rem;position:relative}#door li::before{content:"";position:absolute;left:0;top:.55em;width:.65rem;height:.65rem;background:var(--ink);transform:rotate(45deg) scale(.8)}
+#trouble{color:var(--red);font-weight:600;max-width:32rem}#trouble:empty{display:none}
+table{border-collapse:collapse;width:100%}td{padding:.26rem .75rem .26rem 0;border-top:2px solid var(--ink);vertical-align:middle}td:first-child{font-weight:600}.note{font-size:1.05rem}
+.marks{white-space:nowrap}.marks i,#pips i{display:inline-block;width:1rem;height:1rem;margin-right:.3rem;border:2px solid var(--ink);transform:rotate(45deg) scale(.72)}.marks i.on,#pips i.on{background:var(--ink)}
+
+/* in flight: read from two metres away */
+#cue,#beatline,#tick,#demo,#me,#nobody,#mic,#stop,#bar,#skip,#pips{display:none}
+#cue{position:fixed;left:0;right:0;bottom:4vh;text-align:center;padding:0 1rem}
+#big{font-size:clamp(3.4rem,min(13vw,19vh),13rem)}#small{font-size:clamp(1.5rem,3.4vw,3rem);line-height:1.15;margin-top:.6rem}
+[data-state=load] #cue,[data-state=stand] #cue,[data-state=learn] #cue,[data-state=pause] #cue,[data-state=ready] #cue,[data-state=ride] #cue{display:block}
+[data-state=load] #bar{display:block;height:14px;border:2px solid var(--ink);max-width:36rem;margin:1.5rem auto 0}#bar b{display:block;height:100%;width:0;background:var(--ink)}
+[data-state=load] #stage,[data-state=stand] #stage,[data-state=learn] #stage,[data-state=pause] #stage,[data-state=ready] #stage{visibility:hidden}
+[data-state=stand] #video{opacity:.5}[data-state=stand] #cue,[data-state=ready] #cue{bottom:auto;top:5vh}
+[data-state=stand] #me,[data-state=ready] #me{display:block;position:fixed;left:15%;width:70%;bottom:0;height:72vh}
+[data-state=learn] #demo,[data-state=pause] #demo,[data-state=learn] #me,[data-state=pause] #me{display:block;position:fixed;top:3vh;height:56vh;width:44vw}
+[data-state=learn] #demo,[data-state=pause] #demo{left:5vw}[data-state=learn] #me,[data-state=pause] #me{right:5vw}
+[data-state=learn] #pips,[data-state=pause] #pips{display:block;margin-top:1.1rem}#pips i{width:2rem;height:2rem;margin:0 .5rem}#pips i.on{background:var(--red);border-color:var(--red)}
+.stuck #skip{display:inline-block;margin-top:1rem}
+[data-state=ride] #big{color:#fff;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;min-height:1em}
+[data-state=ride] #me{display:block;position:fixed;left:1.5vw;bottom:3vh;width:min(30vw,26vh);height:34vh;filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 1px #000)}
+[data-state=ride] #beatline{display:block;position:fixed;left:0;right:0;bottom:0;height:1.6vh;background:#0003}#beat{display:block;height:100%;width:0;background:var(--red)}
+[data-state=ride] #tick{display:block;position:fixed;left:0;right:0;top:8vh;text-align:center;font-size:clamp(2.5rem,8vw,7rem);opacity:0;color:#fff;-webkit-text-stroke:.09em var(--ink);paint-order:stroke fill;transition:opacity .25s}#tick.ok,#tick.no{opacity:1!important;transition:none!important}#tick.no{color:var(--red)!important}
+.lost #nobody{display:block;position:fixed;inset:auto 0 45vh;text-align:center;font-size:clamp(3rem,10vw,9rem);color:var(--red);-webkit-text-stroke:.08em #fff;paint-order:stroke fill}
+#mic.on{display:block;position:fixed;right:1.5rem;bottom:2rem;background:var(--red);color:#fff;font-weight:600;font-size:1.6rem;padding:.4rem .9rem}
+body:not([data-state=door]):not([data-state=done]) #stop{display:block;position:fixed;top:1rem;right:1rem}
+@media(max-width:700px){[data-state=stand] #cue,[data-state=ready] #cue{top:5.5rem}main{padding:1.25rem}[data-state=learn] #demo,[data-state=pause] #demo,[data-state=learn] #me,[data-state=pause] #me{width:48vw;height:44vh;top:9vh}[data-state=learn] #demo,[data-state=pause] #demo{left:1vw}[data-state=learn] #me,[data-state=pause] #me{right:1vw}}
+@media(prefers-reduced-motion:reduce){#tick{transition:none}}
