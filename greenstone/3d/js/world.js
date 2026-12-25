@@ -108,10 +108,11 @@ export class GameWorld {
     const fw = all.find((w) => w.from === here && w.to === there);
     const bw = all.find((w) => w.from === there && w.to === here);
     const w = fw || bw;
-    if (!w || w.knowing) return null; // a way you need to know is the planner's (not in this slice)
+    if (!w) return null;
     const back = !fw;
     const params = { who, here, there, way: w.id };
     let t = back ? 'walkBack' : 'walk';
+    if (w.knowing) return { machine: 'custom/walking', transition: `${t}Knowing`, params: { ...params, path: w.knowing, known: `know/${who.split('/')[1]}/${w.knowing}` } };
     if (w.needs) { params.tool = w.needs; t += 'With'; }
     if (w.also) { params.other = w.also; t += 'Both'; }
     return { machine: 'custom/walking', transition: t, params };
