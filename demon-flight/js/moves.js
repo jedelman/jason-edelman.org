@@ -35,7 +35,7 @@ export class Reader {
     const f = this.measure(t, p, w); this.f = f; if (!this.base) { this.settle(f); return []; }
     const L = this.log; L.push(f); while (L.length && t - L[0].t > .75) L.shift(); const out = []; const H = this.held;
     const say = (move, side, hold = T.gap) => { if (t - (this.last[move] ?? -9) < hold) return false; this.last[move] = t; out.push({ t, move, side }); return true; };
-    const ago = (s) => { let q = L[0]; for (const x of L) { if (t - x.t <= s) { q = x; break; } q = x; } return q; }, a = ago(.14), dt = Math.max(.03, t - a.t);
+    const ago = (s) => { let q = L[0]; for (const x of L) { if (x === f) break; q = x; if (t - x.t <= s) break; } return q; }, a = ago(.14), dt = Math.max(.03, t - a.t);
     // lean: the angle from hips to nose. The torso line alone reads far too shallow
     const tilt = f.tilt - this.base.tilt; if (!H.lean && Math.abs(tilt) > T.lean) { H.lean = Math.sign(tilt); say(H.lean < 0 ? 'leanL' : 'leanR'); } else if (H.lean && tilt * H.lean < T.leanOff) H.lean = 0;
     // squat and stand: shoulders and hips both drop

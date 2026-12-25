@@ -21,7 +21,7 @@ jsDelivr and Google's model storage, at pinned versions, and checked against SHA
 
 ## How it was tuned, and what that's worth
 
-`node test/reader.mjs` runs the reader over recorded joints: three 3D test bodies (Mixamo rigs) doing each move at varied
+`node test/reader.mjs` runs the reader over recorded joints (add `6` to keep one picture in six, like a slow machine): three 3D test bodies (Mixamo rigs) doing each move at varied
 sizes and speeds, filmed by a virtual webcam and read by MediaPipe. Those bodies aren't people. They have clean outlines,
 even light and no loose clothes, so expect the thresholds in `T` to need changing for a real room. "Save my joints as a
 file" on the end page writes a real run in a form the reader can be tuned against.
