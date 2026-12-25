@@ -1,10 +1,13 @@
-// Vendored unchanged from jedelman/street-smarts, public/sparrow/seethrough.js at 61da0fe (MIT, Jason Edelman).
+// From jedelman/street-smarts, public/sparrow/seethrough.js at 61da0fe (MIT, Jason Edelman). Changed here: the thinning
+// is the renderer's own four samples a pixel (alpha to coverage) in place of a screen-door dither, which at 240 lines
+// looked like a fault in the picture to three newcomers out of three (2026-12-24).
 // See-through: whatever stands between the camera and the sparrow thins out, rather than the camera being shoved
 // in front of it. The camera keeps its place on its boom (no more jumps when a wall, a curb or a porch post crosses
 // the line), and the surfaces in the way turn translucent by their normals: a face turned square to the camera
 // all but vanishes, one seen edge-on stays, so a wall in front of you reads as the outline of a building.
 //
-// Translucency is a screen-door dither (discard by a per-pixel threshold), so it needs no sorting and keeps depth.
+// Translucency is by coverage: a surface kept by half covers half of each pixel's samples, so it needs no sorting and
+// keeps depth.
 // It applies inside a cone from the camera to the sparrow (a clear circle on screen around you) and to anything
 // almost touching the lens. Surfaces lying flat below the sparrow (a walk, a step, a floor) never thin: they're
 // what you stand on, not what's in the way. Shadows aren't affected: the depth pass doesn't run this.
@@ -23,7 +26,7 @@ const FRAG = `
 varying vec3 vSeeView;
 uniform vec3 uSeeAt, uSeeUp;
 uniform float uSeeOn, uSeeR;
-float seeNoise(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+float seeKept = 1.0;
 `;
 // How much of a surface to keep, from 1 (all of it) down: `fade` says how far it's in the way, its normal how much.
 const TEST = `
@@ -41,7 +44,8 @@ if (uSeeOn > 0.5) {
   seeFade *= 1.0 - seeFlatBelow;
   float seeFacing = abs(dot(seeN, vSeeView / max(seeD, 1e-4)));
   float seeKeep = mix(1.0, 0.1 + 0.9 * (1.0 - seeFacing) * (1.0 - seeFacing), seeFade);
-  if (seeKeep < 0.999 && seeKeep <= seeNoise(gl_FragCoord.xy)) discard;
+  if (seeKeep < 0.13) discard;
+  seeKept = seeKeep;
 }
 `;
 
@@ -49,6 +53,7 @@ if (uSeeOn > 0.5) {
 export function seeThrough(material) {
   if (!material || material.userData.see) return material;
   material.userData.see = true;
+  if (!material.transparent) material.alphaToCoverage = true;
   const prev = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = function (shader, renderer) {
@@ -59,10 +64,11 @@ export function seeThrough(material) {
       .replace("#include <project_vertex>", "#include <project_vertex>\nvSeeView = mvPosition.xyz;");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>${FRAG}`)
-      .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>${TEST}`);
+      .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>${TEST}`)
+      .replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a *= seeKept;");
   };
   // Programs are cached by this key: keep the material's own (its onBeforeCompile's source) and mark ours.
-  material.customProgramCacheKey = () => `${key}|see1`;
+  material.customProgramCacheKey = () => `${key}|see2`;
   material.needsUpdate = true;
   return material;
 }

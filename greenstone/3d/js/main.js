@@ -95,7 +95,9 @@ const gateGroups = lib.landGates.map((g) => { const grp = new THREE.Group(); for
 // X.ground: solid things a system adds, each { bvh, on() } (a stall, a door, a captain's wall of thorns).
 const colliders = () => [lib.bvh, ...gateGroups.filter((g) => g.shut && g.bvh).map((g) => g.bvh), ...X.ground.filter((g) => !g.on || g.on()).map((g) => g.bvh)];
 function applyGates() {
-  for (const g of gateGroups) { g.shut = G.one(g.way, 'passable') !== 'status/yes'; g.grp.visible = g.shut; }
+  // A way that needs knowing (the Mistwood's) is shut to her until she knows it, then open to her.
+  const known = (path) => G.one(`know/page/${path}`, 'holder') === 'player/page';
+  for (const g of gateGroups) { const path = G.one(g.way, 'needsKnowing'); g.shut = G.one(g.way, 'passable') !== 'status/yes' || (!!path && !known(path)); g.grp.visible = g.shut; }
 }
 applyGates();
 
@@ -695,8 +697,12 @@ function update(real) {
   if (C.lookT <= 1) C.rise = 0;
   boom(Math.min(Math.max(base, 1.25), base + (P.mode === 'rope' ? 0 : C.rise)));
   if (indoors && P.mode !== 'fly') { // below ground or under the hall's roof, the camera stays in the room with her, as near as the walls make it
-    const L = clearTo(target, want), full = seeDir.subVectors(want, target).length();
-    if (L < full) want.copy(target).addScaledVector(seeDir, Math.max(0.9, L - 0.35) / full);
+    // Under a low roof a lower boom has more room behind it, so try a few and take the longest. A pace off the wall,
+    // or the lens is in it.
+    let best = -1, bp = base;
+    for (const d of [0, 0.14, 0.28]) { const p = Math.max(0.06, base - d), L = Math.min(dist, clearTo(target, boom(p)) - 0.95) - d * 2; if (L > best + 0.05) { best = L; bp = p; } }
+    const L = clearTo(target, boom(bp)), full = seeDir.subVectors(want, target).length();
+    if (L - 0.95 < full) want.copy(target).addScaledVector(seeDir, Math.max(0.9, Math.min(L - 0.35, Math.max(1.4, L - 0.95))) / full); // never past what the ray found: the aisles of the stacks are narrow
   }
   if (P.mode === 'fly') { // carried: behind and above the jackdaw, looking at the land ahead and below, as high as she is
     const a = Math.min(1, Math.max(0, (P.pos.y - lib.height(P.pos.x, P.pos.z) - 3) / 12)), fx = Math.sin(P.face), fz = Math.cos(P.face);
