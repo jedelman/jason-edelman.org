@@ -6,7 +6,7 @@
 // half his life Three. So by the time the fox stands up she knows how he counts. Every blow of his that lands takes
 // acorns, and he has them, all of them, till he's down. Below half he goes for the shiniest thing she has.
 import { makeBeast, DEMAND as D } from '../foes.js';
-import { boxes, speak, grounded, WORDS as TALLY } from './tally.js';
+import { boxes, speak, mutter, grounded, WORDS as TALLY } from './tally.js';
 
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k;
 const TAKES = 60, OUT = 3.9; // acorns a blow; how high he goes before he comes down (over the pole)
@@ -15,6 +15,8 @@ export const WORDS = {
   mine: 'Mine.',                                       // new: going for her pot lid
   lid: 'Chatterjack has your pot lid.',                // new
   again: 'Your pot lid again.',                        // new
+  take: 'Take it. The book, the buttons, all of it.',  // new: down, and they're in a row on the boards in front of him
+  nest: 'The nest’s up there. I was only minding it.', // new: spared
 };
 
 const SIZE = 2.35;
@@ -23,7 +25,9 @@ function rigOf(X) {
   const add = (to, list) => { const m = new THREE.Mesh(boxes(THREE, list), mat); j[to].add(m); return m; };
   // a thimble for a hat; a string of buttons; the fox's ledger strapped between his wings, with a spoon in the strap
   rig.hat = add('head', [[0.2, 0.05, 0.2, 0, 0.13, -0.01, 0xb8c0cc], [0.17, 0.09, 0.17, 0, 0.19, -0.01, 0xdce4ec], [0.14, 0.07, 0.14, 0, 0.26, -0.01, 0xf4f8fc]]);
-  add('body', [...[[-0.17, 0.02, 0xd83a2a], [-0.1, -0.05, 0xf0c040], [0, -0.08, 0x3a9ad8], [0.1, -0.05, 0xf0c040], [0.17, 0.02, 0xe8e4d8]].map(([x, y, c]) => [0.085, 0.085, 0.03, x, y + 0.08, 0.34, c, -0.5])]);
+  const BUTTONS = [[-0.17, 0.02, 0xd83a2a], [-0.1, -0.05, 0xf0c040], [0, -0.08, 0x3a9ad8], [0.1, -0.05, 0xf0c040], [0.17, 0.02, 0xe8e4d8]], strung = BUTTONS.map(([x, y, c]) => add('body', [[0.085, 0.085, 0.03, x, y + 0.08, 0.34, c, -0.5]]));
+  const laid = BUTTONS.map(([, , c], i) => { const m = new THREE.Mesh(boxes(THREE, [[0.085, 0.03, 0.085, (i - 2) * 0.13, 0.015, 0.5, c]]), mat); rig.root.add(m); return m; });
+  rig.lay = (k) => { strung.forEach((m, i) => { m.visible = i >= k; }); laid.forEach((m, i) => { m.visible = i < k; }); }; rig.lay(0); // so many of his buttons off their string and down on the boards
   const book = add('body', [[0.3, 0.09, 0.36, 0, 0.27, -0.06, 0x7a1c1c, 0.12], [0.27, 0.06, 0.34, 0.025, 0.27, -0.055, 0xf0e6c8, 0.12], [0.31, 0.1, 0.05, 0, 0.27, -0.06, 0xd8a838, 0.12], [0.035, 0.025, 0.42, -0.19, 0.3, -0.12, 0xdce4ec, 0.35], [0.09, 0.03, 0.12, -0.19, 0.39, -0.34, 0xf4f8fc, 0.35]]);
   const lid = add('legL', [[0.4, 0.4, 0.05, 0.05, -0.3, 0.06, 0x4a4e58], [0.3, 0.3, 0.07, 0.05, -0.3, 0.06, 0x6a6e78], [0.07, 0.07, 0.12, 0.05, -0.3, 0.06, 0xd8a838]]); lid.visible = false;
   rig.has = (on) => { lid.visible = on; }; rig.book = (on) => { book.visible = on; }; rig.perched = false;
@@ -36,7 +40,7 @@ export default (X, api) => {
   const { THREE, P, body, bus, lib } = X, land = lib.arenas['place/granary'], C0 = land.center, HAS = 'captains/took/chatterjack', gear = () => X.sys.combat.gear;
   const PERCH = new THREE.Vector3(C0.x - 1.9, C0.y, C0.z - 6.5), HIGH = 2.62; // in the low pan of the great scale, on the acorns (land.js)
   const T = () => api.all.get('tally')?.m, probe = new THREE.Vector3(), ASIDE = new THREE.Vector3(C0.x - 5.2, C0.y + 0.05, C0.z - 5.2);
-  let aside = null, own = null, was = null, passes = 0, lid = false, from = null, moved = false, stung = false, next = null; // next: the one he'll open with, so each new thing is met alone
+  let aside = null, laying = 0, own = null, was = null, passes = 0, lid = false, from = null, moved = false, stung = false, next = null; // next: the one he'll open with, so each new thing is met alone
   const hush = () => T()?.count().hide(), after = (n) => () => passes >= n;
 
   /** So many passes, on the count. The ring's where he'll come down; between them he's up and over her again. */
@@ -110,10 +114,9 @@ export default (X, api) => {
     /** From the well or the door she can stand and look at the two of them. In among the bins, he comes down. */
     get near() { return stung || moved && own?.dist < 4.5 ? 99 : moved ? 5.2 : -1; },
     lines: {
-      spare: ['Take it. The book, the buttons, all of it.', 'Supper? What’s it cost?', 'Nothing? I’ve no column for nothing.'], // new
-      spared: 'Supper, and nobeast pays. I’ll have to see that.',                                                              // new
-      idle: 'The nest’s up there. I was only minding it.',                                                                    // new
-      turned: 'I put a spoon in my wing, out of habit. Then I put it back.',                                                  // new
+      spare: ['Supper? What’s it cost?', 'Nothing? I’ve no column for nothing.'], // new
+      spared: 'Supper, and nobeast pays. I’ll have to see that.',                 // new
+      turned: 'I put a spoon in my wing, out of habit. Then I put it back.',      // new
     },
     /** Sat in the pan, side on, all tail, with an eye on her. */
     waits(dt, foe) {
@@ -136,7 +139,8 @@ export default (X, api) => {
     },
     end(foe, won) { hush(); back(false); if (!won) foe.lift = foe.alt; },
     /** On the boards where he fell, the book gone out of its strap. Once the fox gets up he takes himself off to the foot
-     *  of the scale: it's to be a small floor for the three of them. */
+     *  of the scale: it's to be a small floor for the three of them. There he puts down what he has, a button at a time, in a
+     *  row. Spared, and nothing asked for it, he has them on again. */
     seat(rig, dt, c) {
       const home = c.restAt === c.place; rig.book(false); rig.hat.rotation.z = home ? 0.55 : 0.15; const off = home && T() && T().stage !== 'desk', p = rig.root.position; let hop = 0;
       if (off) {
@@ -145,7 +149,10 @@ export default (X, api) => {
         if (d > 0.05) { const k = Math.min(1, (4.2 * dt) / d); aside.x += dx * k; aside.z += dz * k; hop = Math.abs(Math.sin(X.time * 9)); rig.root.rotation.y = Math.atan2(dx, dz); } else { aside.copy(ASIDE); rig.root.rotation.y = 0.7; }
         c.restPos.copy(aside); p.set(aside.x, aside.y + hop * 0.35, aside.z);
       }
-      rig.pose(dt, SIT); if (!hop) { rig.j.body.position.y -= 0.16; rig.j.legL.rotation.x = rig.j.legR.rotation.x = 1.35; } // down on his feet, as birds are
+      const spared = X.G.one('captain/chatterjack', 'sparedBy') === 'player/page', down = home && !spared && !hop; if (down && (aside || api.beaten('tally'))) laying += dt; const k = down ? Math.min(5, Math.floor(laying / 0.8)) : 0; rig.lay(k);
+      rig.pose(dt, SIT); if (down && laying < 4) rig.j.head.rotation.x += Math.sin(((laying / 0.8) % 1) * Math.PI) * 0.9; // down with each
+      if (home && api.beaten('tally')) { if (!spared) mutter(X, 'chatterjack', 'spare', WORDS.take, { r: 4 }); else mutter(X, 'chatterjack', 'idle', WORDS.nest, { r: 6, quiet: 0 }); }
+      if (!hop) { rig.j.body.position.y -= 0.16; rig.j.legL.rotation.x = rig.j.legR.rotation.x = 1.35; } // down on his feet, as birds are
     },
   };
 };

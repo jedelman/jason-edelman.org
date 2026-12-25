@@ -193,9 +193,24 @@ export function mapRoofs(THREE, renderer, meshes) {
 
 // ---------------------------------------------------------------- the coat the weather and the season put on the land
 /** What every dressed material and every falling thing shares. sky.js changes the values; nothing else holds a copy. */
+/** Where Tally's crews have burnt, seen from above: how black (r), and how far the green has come back through it (g). The voles:
+ *  "They come up green in a month, my mother used to say." */
+const CHAR = { x0: -192, z0: -63, w: 384, d: 144, nx: 128, nz: 64 };
+export function charMap(THREE) {
+  const px = new Uint8Array(CHAR.nx * CHAR.nz * 4), t = new THREE.DataTexture(px, CHAR.nx, CHAR.nz); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  /** black(x, z): weeks since the ground there burnt, or -1. noise: kit.js's, to fray the edges. */
+  t.lay = (black, noise) => {
+    for (let j = 0; j < CHAR.nz; j++) for (let i = 0; i < CHAR.nx; i++) {
+      const x = CHAR.x0 + ((i + 0.5) / CHAR.nx) * CHAR.w, z = CHAR.z0 + ((j + 0.5) / CHAR.nz) * CHAR.d, n = noise(x * 0.21 + 40, z * 0.21), m = noise(x * 0.17, z * 0.17 + 70), w = black(x + (n - 0.5) * 9, z + (m - 0.5) * 9), k = (j * CHAR.nx + i) * 4;
+      px[k] = w < 0 ? 0 : 255 * Math.max(0.35, 1 - w * 0.12); px[k + 1] = w < 0 ? 0 : 255 * Math.min(1, Math.max(0, w - 1) / 4);
+    }
+    t.needsUpdate = true;
+  };
+  return t;
+}
 export function makeCoat(THREE) {
   return {
-    uRoof: { value: null },
+    uRoof: { value: null }, uChar: { value: charMap(THREE) },
     uLie: { value: new THREE.Vector4() },            // snow lying, frost, wet, _
     uSway: { value: new THREE.Vector4() },           // the wind in the leaves: x, z, time, _
     uShade: { value: null }, uShadeM: { value: new THREE.Matrix4() }, uShadeK: { value: new THREE.Vector2(0, 0.0012) }, // the sun's shadows round her: the map, where it lies, how strong and its bias
@@ -208,11 +223,11 @@ export function makeCoat(THREE) {
 export function dress(mat, coat, what) {
   if (mat.userData.dressed) return mat;
   mat.userData.dressed = true;
-  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey, toned = what === 'grass' || what === 'leaf';
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey, toned = what === 'grass' || what === 'leaf', burns = { grass: 1, leaf: 0.94, wood: 0.7 }[what];
   mat.onBeforeCompile = function (shader, renderer) {
     prev?.call(this, shader, renderer);
     for (const k of ['uRoof', 'uLie', 'uSway', 'uShade', 'uShadeM', 'uShadeK']) shader.uniforms[k] = coat[k];
-    if (toned) shader.uniforms.uTone = coat[what];
+    if (toned) shader.uniforms.uTone = coat[what]; if (burns) shader.uniforms.uChar = coat.uChar;
     // Grass and leaves turn with the year; the chalk, the char and the bare earth drawn with the same grass don't.
     if (toned) shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec4 uTone, uSway;')
@@ -228,6 +243,9 @@ uniform vec4 uLie;
 uniform highp sampler2DShadow uShade;
 uniform mat4 uShadeM;
 uniform vec2 uShadeK;
+${burns ? `uniform sampler2D uChar;
+float gsHash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
+float gsDrift( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f *= f * ( 3.0 - 2.0 * f ); return mix( mix( gsHash( i ), gsHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gsHash( i + vec2( 0.0, 1.0 ) ), gsHash( i + 1.0 ), f.x ), f.y ); }` : ''}
 ${ROOF_GLSL}
 float gsShade() {
 	if ( uShadeK.x <= 0.0 ) return 1.0;
@@ -237,7 +255,13 @@ float gsShade() {
 	return k <= 0.0 ? 1.0 : mix( 1.0, textureLod( uShade, vec3( s.xy, s.z - uShadeK.y ), 0.0 ), k );
 }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-	vec3 gsN = normalize( cross( dFdx( vFogWorld ), dFdy( vFogWorld ) ) );
+	vec3 gsN = normalize( cross( dFdx( vFogWorld ), dFdy( vFogWorld ) ) );${burns ? `
+	vec2 burnt = texture2D( uChar, vec2( ( vFogWorld.x - ${g(CHAR.x0)} ) / ${g(CHAR.w)}, ( vFogWorld.z - ${g(CHAR.z0)} ) / ${g(CHAR.d)} ) ).rg;
+	if ( burnt.r > 0.02 && vFogWorld.y > -2.0 ) {
+		vec2 p = vFogWorld.xz + vFogWorld.y * vec2( 0.7, 0.5 ); float h = gsDrift( p * 0.55 ) * 0.62 + gsDrift( p * 2.3 ) * 0.38, l = dot( diffuseColor.rgb, vec3( 0.33 ) );
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.024, 0.02, 0.018 ) + l * ( 0.1 + 0.22 * smoothstep( 0.6, 0.74, h ) ), smoothstep( 0.1, 0.55, burnt.r + ( h - 0.5 ) * 0.4 ) * ${g(burns)} * min( 1.0, 0.4 + burnt.r ) );
+		${what === 'wood' ? '' : `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.055, 0.12, 0.018 ) * ( 0.6 + 3.0 * l ), smoothstep( 0.0, 0.16, h - mix( 0.86, 0.3, burnt.g ) ) * step( 0.01, burnt.g ) * ${what === 'leaf' ? '0.4' : '0.8'} );`}
+	}` : ''}
 	if ( uLie.x + uLie.y + uLie.z > 0.0 ) {
 		float open = step( gsRoof( vFogWorld.xz ) - 0.7, vFogWorld.y ) * smoothstep( 0.35, 0.8, gsN.y ), l = dot( diffuseColor.rgb, vec3( 0.33 ) );
 		diffuseColor.rgb *= 1.0 - 0.3 * uLie.z * open;
@@ -246,7 +270,7 @@ float gsShade() {
 	}`)
       .replace('#include <lights_fragment_begin>', () => coat.lights.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= gsShade();'));
   };
-  mat.customProgramCacheKey = function () { return `${key.call(this)}|air-${toned ? what : 'plain'}`; };
+  mat.customProgramCacheKey = function () { return `${key.call(this)}|air-${toned || burns ? what : 'plain'}`; };
   mat.needsUpdate = true;
   return mat;
 }

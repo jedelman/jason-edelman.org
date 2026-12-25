@@ -86,6 +86,7 @@ const lam = (map) => seeThrough(n64ify(new THREE.MeshLambertMaterial({ map, vert
 const mats = { stone: lam(tex.stone), flag: lam(tex.flag), grass: lam(tex.grass), leaf: lam(tex.leaf), wood: lam(tex.wood), books: lam(tex.books), slate: lam(tex.slate),
   water: new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.82, depthWrite: false }),
   ember: new THREE.MeshBasicMaterial({ vertexColors: true }),
+  day: new THREE.MeshBasicMaterial({ visible: false, vertexColors: true, transparent: true, fog: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), // daylight at the top of a way out, seen from the dark (land.js, trench)
   smoke: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }) };
 const lib = buildLibrary(world, mats, { season: G.one('sky/greenstone', 'season') });
 for (const m of [mats.leaf, mats.fringe]) if (m) m.userData.lens = new THREE.Vector2(1.3, 3.6); // the camera can be in a crown or a hedge: it looks out of it
@@ -285,7 +286,8 @@ const whyNot = (here, there, r) => {
   const w = G.walking(here, there);
   if (w?.params.path && r.reason === 'blocked') return `The paths to ${placeName(there)} turn back on themselves. Somebeast must have written the way down.`;
   const cap = r.reason === 'blocked' && (holder(here) || holder(there));
-  if (cap) return `${cap} holds the way to ${placeName(there)}.`;
+  if (cap) return `${cap[0].toUpperCase()}${cap.slice(1)} holds the way to ${placeName(there)}.`;
+  if (w && G.one(w.params.way, 'burnt') === 'status/yes') { const by = named(G.one(w.params.way, 'burntBy') || 'crew/fire'); return `${by[0].toUpperCase()}${by.slice(1)} burnt the way to ${placeName(there)}.`; } // new
   if (!G.walking(here, there)) return `There's no way to ${placeName(there)} from here.`; // (the map shows where the ways are)
   return `The way to ${placeName(there)} is shut (${r.reason}).`;
 };
@@ -350,7 +352,7 @@ function gateLine() {
 
 /** What she could do here, asked of the world: an act is offered only if the machines would allow it. */
 function prompt() {
-  if (P.mode !== 'walk' || ui.modal || body.s.life <= 0) return null;
+  if (P.mode !== 'walk' || ui.modal || X.hushed || body.s.life <= 0) return null;
   if (messageT > 0) return { text: message };
   if (X.sys.combat?.busy) return null;
   // Every system may offer something: { text, go: a function, d: how far off, rank }. The nearest thing she can do wins,
@@ -372,7 +374,7 @@ function landPrompt() {
   const hk = lib.hooks[hookHere()];
   if (hk && P.grounded) {
     if (P.pos.y > hk.high && d2(hk.top) < 1.8) return { text: `Slide down from ${hk.name}`, go: 'unhook' };
-    if (Math.abs(P.pos.y - hk.foot.y) < 1.5 && d2(hk.foot) < 2.4) return G.holds('tool/rope') ? { text: `Throw the rope over ${hk.name}`, go: 'hook' } : { text: `${hk.name[0].toUpperCase()}${hk.name.slice(1)} would hold a rope.` };
+    if (Math.abs(P.pos.y - hk.foot.y) < 1.5 && d2(hk.foot) < 2.4) return G.holds('tool/rope') ? { text: `Throw the rope over ${hk.name}`, go: 'hook' } : X.sys.crossings?.turnedBack('hook/' + hk.name, hk.foot) ? { text: `${hk.name[0].toUpperCase()}${hk.name.slice(1)} would hold a rope.` } : null;
   }
   if (here === 'place/tower' && P.pos.y > r.top - 0.6 && d2(r.topAt) < 2.6) return offer('place/library', 'Slide down the rope', 'slide');
   if (here === 'place/tower' && P.pos.y > lib.tower.top - 1.2) {
@@ -380,17 +382,17 @@ function landPrompt() {
       const f = { machine: 'custom/taking', transition: 'take', params: { who: 'player/page', place: 'place/tower', thing: CALL } };
       if (G.may(f).fired) return { text: "Take the jackdaws' call", go: 'take', f };
     }
-    if (G.holds(CALL)) { const to = facing(); if (to) return offer(to, `Call the jackdaws to carry you to ${placeName(to)}`, 'fly'); }
+    if (G.holds(CALL)) { const to = facing(); if (to) return offer(to, `Fly to ${placeName(to)}`, 'fly'); }
   }
-  if (perches.has(here) && G.holds(CALL) && P.grounded && !X.sys.captains?.fighting && (d2(anchorOf(here)) < 9 || d2(landingAt(here)) < 3)) return offer('place/tower', 'Call the jackdaws to carry you home to the tower', 'fly');
+  if (perches.has(here) && G.holds(CALL) && P.grounded && !X.sys.captains?.fighting && (d2(anchorOf(here)) < 9 || d2(landingAt(here)) < 3)) return { ...offer('place/tower', 'Fly home to the tower', 'fly'), rank: d2(landingAt(here)) < 3 ? 1 : 0.8 }; // offered from a good way off, so whatever's nearer to hand comes first
   if (here === 'place/library' && Math.abs(P.pos.y - r.breakY) < 1 && d2(r.breakAt) < 1.7) {
-    const o = offer('place/tower', 'Throw the rope up and climb', 'climb');
-    return o.go ? o : { text: `The stair is broken here. ${o.text}` };
+    const o = offer('place/tower', 'Climb to the tower', 'climb');
+    return o.go ? o : { text: X.sys.crossings?.turnedBack('tower/stair', r.breakAt) ? 'The stair’s broken. The top of it would hold a rope.' : 'The stair’s broken here.' };
   }
   const v = lib.holloway.vault.from;
-  if (here === 'place/holloway' && P.pos.y < v.y + 1.5 && d2(v) < 2.4) return offer('place/ashbridge', 'Vault up to the trunk with the pole', 'vault');
+  if (here === 'place/holloway' && P.pos.y < v.y + 1.5 && d2(v) < 2.4) return offer('place/ashbridge', 'Vault up to the trunk', 'vault');
   const bv = lib.bank.vault.from;
-  if (here === 'place/hillfoot' && Math.abs(P.pos.y - bv.y) < 1.5 && d2(bv) < 2.6) return offer('place/hill', 'Vault up the bank with the pole', 'bank');
+  if (here === 'place/hillfoot' && Math.abs(P.pos.y - bv.y) < 1.5 && d2(bv) < 2.6) return offer('place/hill', 'Vault up the bank', 'bank');
   return dish;
 }
 // On the tower's top she chooses a perch by looking toward it; the jackdaws know the way in fog when she can't see it.
@@ -548,7 +550,7 @@ function update(real) {
 
     // Crossing into another place is the world's to allow: custom/walking fires, or she stays where she was.
     const here = G.at(), there = regionOf(P.pos);
-    if (there && there !== here) {
+    if (there && there !== here && !(X.sys.captains?.held === here && G.may(G.walking(here, there)).fired)) { // (in the middle of a captain's fight she's still where he is)
       if (there === regionCand) regionT += dt; else { regionCand = there; regionT = 0; }
       if (regionT > 0.12) {
         const f = G.walking(here, there);
@@ -625,7 +627,8 @@ function update(real) {
   const dark = inside ? Math.min(1, Math.max(0, -P.pos.y / 2.2)) : below ? (reg === 'place/pollard' ? 0.75 : Math.min(1, Math.max(0, (lib.height(P.pos.x, P.pos.z) - P.pos.y) / 2.2))) : 0;
   const lit = G.holds('tool/lantern');
   lantern.intensity = lit ? 5 * dark : 0;
-  lantern.position.set(P.pos.x, P.pos.y + 1.2, P.pos.z);
+  lantern.position.set(P.pos.x + Math.sin(C.yaw) * 0.8 * dark, P.pos.y + 1.2 + 0.3 * dark, P.pos.z + Math.cos(C.yaw) * 0.8 * dark); // (below ground it's held to the side of her that's seen, or she's a black shape under her own light)
+  mats.day.visible = dark > 0.02; mats.day.opacity = dark; mats.day.color.copy(sky.horizon);
 
   // the world's small motions
   flames.forEach((f, i) => { const k = 0.8 + 0.3 * Math.sin(time * (9 + i * 3) + i); f.scale.set(1, k, 1); });
@@ -707,7 +710,8 @@ function update(real) {
     target.lerp(skyLook.set(P.pos.x + fx * 9, P.pos.y - 12, P.pos.z + fz * 9), a);
     want.lerp(skyEye.set(P.pos.x - fx * 7.5 - fz * 4.5, P.pos.y + 6, P.pos.z - fz * 7.5 + fx * 4.5), a); // off to one side, or the jackdaw hides her
   }
-  const g = floorBelow(want.x, want.y + 3, want.z, 40);
+  if (P.mode === 'walk' && !indoors) for (let k = 0; k < 8 && lib.height(want.x, want.z) > want.y; k++) want.lerp(target, 0.14); // her back to a cliff: in front of it, not inside the hill
+  const g = floorBelow(want.x, want.y + (indoors || P.pos.y - lib.height(P.pos.x, P.pos.z) > 1.6 ? 0.4 : 3), want.z, 40); // (from no higher indoors, or upstairs: it was the barn's thatch that was found, and the lens stood on it)
   if (g && want.y < g.point.y + 0.5 && !(dark > 0)) want.y = g.point.y + 0.5;
   ['x', 'y', 'z'].forEach((a, i) => { [C.pos[a], C.v[i]] = smoothDamp(C.pos[a], want[a], C.v[i], 0.1, dt); });
   camera.position.copy(C.pos);
@@ -739,6 +743,7 @@ function hud(p, dt) {
 const NEWS = / (answer|answerRound|answerRoundBack|deny|denyBack|besiege): | goes home to | comes to the table | vanishes in the night|^everybeast reads | of his own crew /;
 const fresh = { n: G.told.length, line: null };
 function news(now) {
+  if (X.sys.story?.scene) { if (fresh.line) fresh.line.at = now; return []; } // it keeps till a scene's over
   if (fresh.line && now - fresh.line.at > 7500) fresh.line = null;
   while (!fresh.line && fresh.n < G.told.length) {
     const { line, at } = G.told[fresh.n++], here = G.at(), crew = (line.match(/crew\/\w+/) || [])[0];
@@ -761,7 +766,7 @@ resize();
 if (FROM === 'start' && !G.log.length) {
   const rue = X.sys.people?.where?.('npc/rue'), v = rue?.pos || rue;
   if (v) { const dx = P.pos.x - v.x, dz = P.pos.z - v.z, d = Math.hypot(dx, dz) || 1; stand(new THREE.Vector3(v.x + (dx / d) * 1.7, P.pos.y, v.z + (dz / d) * 1.7)); P.face = Math.atan2(-dx, -dz); C.yaw = Math.atan2(dx, dz) + 0.5; }
-}
+} else if (lib.arenas[G.at()]) { const a = lib.arenas[G.at()].foe; P.face = Math.atan2(a.x - P.pos.x, a.z - P.pos.z); C.yaw = P.face + Math.PI; } // come back to on a captain's ground: he isn't behind her
 C.pos.set(P.pos.x + Math.sin(C.yaw) * C.dist, P.pos.y + 1 + Math.sin(C.pitch) * C.dist, P.pos.z + Math.cos(C.yaw) * C.dist);
 
 let started = Q.has('play'), last = performance.now();

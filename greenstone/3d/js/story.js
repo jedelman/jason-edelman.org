@@ -26,10 +26,10 @@ const WORDS = {
   hill: ['Can’t ring her with his lot at the gates. Go up and see him first.', 'people.js'], ringNow: ['Ring her, page. Go on.', 'v1'],
   ring: ['Ring Mercy', 'v1'], rings: ['Mercy rings', 'v1'], letters: ['I CALL ALL TO SUPPER AND ALL TO SLEEP.', 'v1'],
   shelf: ['First put the ledger on the shelf, with the others.', 'new'], left: ['The fox’s ledger is still up at the Granary.', 'new'],
-  gate: ['They’re keeping the gate.', 'new'],
   end: [["The tally-stick broke across its notches, and nothing in the fields was counted again.", 'v1'],
     ["In the hedges, everything that had been hiding came out to look: mice, voles, wrens, and things with no names yet.", 'v1'],
     ["At Greenstone somebeast rang Mercy for supper, and everybeast came. Even the rats came. Nobeast counted the plates.", 'v1']],
+  pass: ['Once more to skip it.', 'new'],
   last: ['Greenstone', 'v1'], walk: ['The fields are everybeast’s. Walk them as long as you like.', 'v1'],
   chron: { // planner.js's own lines, less the names nobeast at the table uses
     ring: ['the page rings Mercy', 'new'], bring: ['{crew} brings {grain} to the table, and asks nothing back', 'design'], come: ['{crew} comes to the table', 'design'],
@@ -63,7 +63,7 @@ export default function make(X) {
   // She hangs in the frame in the garden (land.js draws it, her size marked out in chalk under it, and eight flat stones
   // round that). Her outline is one list of rings, from her mouth up, and each piece is a part of the same list.
   const F = lib.spots?.['mercy/frame']?.pos || V(25, 0, 12), BEAM = 4.62, HANG = 1.24; // how high the beam is, and her mouth
-  const bronze = new THREE.MeshLambertMaterial({ map: mats.cloth?.map || null, vertexColors: true, side: THREE.DoubleSide, emissive: 0x201608 });
+  const bronze = X.seeThrough(new THREE.MeshLambertMaterial({ map: mats.cloth?.map || null, vertexColors: true, side: THREE.DoubleSide, emissive: 0x201608 })); // she hangs where the lens goes when the page speaks to Delve
   const B0 = C(0x9a6420), B1 = C(0xd89a3a), B2 = C(0xf4c860), GREEN = C(0x5a9a70), DARK = C(0x3a2410);
   const wall = (B, rows, cols, { a0 = 0, arc = TAU, n = 16, dz = 0 } = {}) => {
     const at = (r, y, a) => V(Math.sin(a) * r, y, Math.cos(a) * r - dz);
@@ -140,8 +140,10 @@ export default function make(X) {
   }
 
   // ================================================================ the table
-  // Laid in the yard before the hall's open side, so the fire is behind it. The crews sit along the north of it; the
-  // captains, the page and the fox along the south; the peoples have their own cloth on the grass (people.js).
+  // In the yard before the hall's open side, so the fire is behind it. The crews sit along the north of it; the captains,
+  // the page and the fox along the south; the peoples have their own cloth on the grass (people.js). It's carried out while
+  // Mercy is being cast, and it stands there bare: Tally has the grain. Once she's rung it has its cloth and its lanterns,
+  // and whoever sits down to it brings what's in reach of them.
   const T = { x0: -20.6, x1: 4.4, z: 9.5, w: 1.4, y: 0.8 }, SEAT = 0.4, HERS = -7.5;
   const NORTH = Array.from({ length: 22 }, (_, i) => T.x0 + 0.75 + i * 1.12).sort((a, b) => Math.abs(a - HERS) - Math.abs(b - HERS));
   const SOUTH = { tally: -5.3, gnaw: -9.8, chatterjack: -2.9, ratking: -12.1, buzzard: -0.6, brackwater: -14.3, hollowhorn: 1.8, oldsmoke: -16.5, stillwater: -19 };
@@ -151,34 +153,37 @@ export default function make(X) {
     n -= 4; const a = 2.6 + (n % 7) * 0.62, r = 2.4 + Math.floor(n / 7); return { x: -24 + Math.sin(a) * r, y: 0, z: 13.4 + Math.cos(a) * r, face: a + Math.PI }; // and on the grass
   };
   const capSeat = (id) => (id === 'ninefold' ? { x: T.x0 - 2, y: 0, z: T.z, face: Math.PI / 2 } : { x: SOUTH[id] ?? 4, y: 0, z: T.z + 1.75, face: Math.PI });
-  let feast = null, book = null, sticks = null, sacks = null;
+  let feast = null, dress = null, food = null, book = null, sticks = null, sacks = null;
+  const lots = []; // what's on it, a thing at a time: { x, a, b: which corners of food's two meshes are its own, t: under 0 it isn't there, then up to 1 it's being set down }
   function lay() { // built the first time it's wanted, in the dark
     if (feast) return;
-    const B = new Builder(), wood = mats.wood, cloth = mats.cloth || mats.wood, len = T.x1 - T.x0, mid = (T.x0 + T.x1) / 2, box = (m, x, y, z, w, h, d, c, o) => B.box(m, x, y, z, w, h, d, C(c), o);
+    const B = new Builder(), E = new Builder(), D = new Builder(), wood = mats.wood, cloth = mats.cloth || mats.wood, len = T.x1 - T.x0, mid = (T.x0 + T.x1) / 2, box = (m, x, y, z, w, h, d, c, o, on = B) => on.box(m, x, y, z, w, h, d, C(c), o);
     box(wood, mid, T.y - 0.1, T.z, len, 0.1, T.w, 0xb08a58); B.feelBox(mid, 0, T.z, len, T.y, T.w * 0.7);
-    for (let x = T.x0 + 1; x < T.x1; x += 2.9) { for (const s of [-1, 1]) { B.limb(wood, V(x, 0, T.z + s * 0.6), V(x, T.y - 0.1, T.z - s * 0.35), 0.07, 0.07, C(0x7a5834), { n: 4 }); B.limb(wood, V(x, 0, T.z + s * 1.22), V(x, SEAT, T.z + s * 1.22), 0.08, 0.08, C(0x6a4a2c), { n: 4 }); } }
+    for (let x = T.x0 + 1; x < T.x1; x += 2.9) { for (const s of [-1, 1]) B.limb(wood, V(x, 0, T.z + s * 0.6), V(x, T.y - 0.1, T.z - s * 0.35), 0.07, 0.07, C(0x7a5834), { n: 4 }); B.limb(wood, V(x, 0, T.z - 1.22), V(x, SEAT, T.z - 1.22), 0.08, 0.08, C(0x6a4a2c), { n: 4 }); }
     box(wood, mid, SEAT - 0.08, T.z - 1.22, len, 0.08, 0.42, 0x9a7444);
-    box(wood, HERS, SEAT - 0.08, T.z + 1.22, 1.3, 0.08, 0.42, 0x9a7444); // hers: the captains sit on the ground, and are as high as she is so
-    box(cloth, mid, T.y, T.z, len - 0.5, 0.015, T.w * 0.62, 0xf0e6cc, { solid: false }); for (const s of [-1, 1]) box(cloth, mid, T.y + 0.004, T.z + s * T.w * 0.27, len - 0.5, 0.015, 0.06, 0xb8362a, { solid: false });
-    const top = T.y + 0.015;
+    for (const o of [-0.45, 0.45]) B.limb(wood, V(HERS + o, 0, T.z + 1.22), V(HERS + o, SEAT, T.z + 1.22), 0.08, 0.08, C(0x6a4a2c), { n: 4 }); box(wood, HERS, SEAT - 0.08, T.z + 1.22, 1.3, 0.08, 0.42, 0x9a7444); // hers: the captains sit on the ground, and are as high as she is so
+    box(cloth, mid, T.y, T.z, len - 0.5, 0.015, T.w * 0.62, 0xf0e6cc, { solid: false }, E); for (const s of [-1, 1]) box(cloth, mid, T.y + 0.004, T.z + s * T.w * 0.27, len - 0.5, 0.015, 0.06, 0xb8362a, { solid: false }, E);
+    const top = T.y + 0.015, ends = () => [cloth, mats.ember].map((m) => D.part(m).pos.length / 3), lot = (x, make) => { const a = ends(); make(); lots.push({ x, a, b: ends(), t: -1 }); };
     for (let i = 0; i < 44; i++) { // what's on it. Nobeast counted the plates
       const x = T.x0 + 0.5 + i * (len - 1) / 43, n = noise(i * 1.7, 3), z = T.z + (noise(3, i * 2.3) - 0.5) * 0.4; if (Math.abs(x - HERS - 0.9) < 0.85) continue; // but here, where the book will be
-      const L = (rx, ry, rz, c, o) => B.lump(cloth, x, top, z, rx, ry, rz, C(c), { n: 7, rings: 1, cut: 0, jitter: 0.1, dark: 0.7, seed: i, ...o });
-      switch (i % 8) {
+      const L = (rx, ry, rz, c, o) => D.lump(cloth, x, top, z, rx, ry, rz, C(c), { n: 7, rings: 1, cut: 0, jitter: 0.1, dark: 0.7, seed: i, ...o });
+      lot(x, () => { switch (i % 8) {
         case 0: case 5: L(0.3, 0.2, 0.19, n > 0.5 ? 0xd8943a : 0xb87430, { turn: n * 6 }); break; // loaves
-        case 1: B.stem(cloth, x, top, z, 0.25, 0.28, 0.12, C(0x8a5a30), { n: 8, solid: false }); B.lump(cloth, x, top + 0.1, z, 0.27, 0.13, 0.27, C(0xe0a850), { n: 8, rings: 1, cut: 0, jitter: 0.04, dark: 0.85 }); break; // a pie
-        case 2: L(0.24, 0.2, 0.24, 0xc8402a, { jitter: 0.35 }); B.lump(cloth, x + 0.16, top + 0.04, z + 0.12, 0.09, 0.09, 0.09, C(0xe8c040), { n: 5, rings: 1, jitter: 0 }); break; // apples
-        case 3: case 6: B.stem(cloth, x, top, z, 0.045, 0.04, 0.3, C(0xf4ecd0), { n: 5, solid: false }); B.lump(mats.ember, x, top + 0.38, z, 0.035, 0.09, 0.035, C(0xffd070), { n: 4, rings: 1, jitter: 0, dark: 0.9, peak: 0.6 }); break; // candles
-        case 4: B.stem(cloth, x, top, z, 0.13, 0.09, 0.34, C(0x3a6a90), { n: 7, solid: false, cap: true }); break; // a jug
-        default: B.stem(cloth, x, top, z, 0.26, 0.26, 0.16, C(0xf0c860), { n: 9, solid: false, cap: C(0xf8dc90) }); // a cheese
-      }
+        case 1: D.stem(cloth, x, top, z, 0.25, 0.28, 0.12, C(0x8a5a30), { n: 8, solid: false }); D.lump(cloth, x, top + 0.1, z, 0.27, 0.13, 0.27, C(0xe0a850), { n: 8, rings: 1, cut: 0, jitter: 0.04, dark: 0.85 }); break; // a pie
+        case 2: L(0.24, 0.2, 0.24, 0xc8402a, { jitter: 0.35 }); D.lump(cloth, x + 0.16, top + 0.04, z + 0.12, 0.09, 0.09, 0.09, C(0xe8c040), { n: 5, rings: 1, jitter: 0 }); break; // apples
+        case 3: case 6: D.stem(cloth, x, top, z, 0.045, 0.04, 0.3, C(0xf4ecd0), { n: 5, solid: false }); D.lump(mats.ember, x, top + 0.38, z, 0.035, 0.09, 0.035, C(0xffd070), { n: 4, rings: 1, jitter: 0, dark: 0.9, peak: 0.6 }); break; // candles
+        case 4: D.stem(cloth, x, top, z, 0.13, 0.09, 0.34, C(0x3a6a90), { n: 7, solid: false, cap: true }); break; // a jug
+        default: D.stem(cloth, x, top, z, 0.26, 0.26, 0.16, C(0xf0c860), { n: 9, solid: false, cap: C(0xf8dc90) }); // a cheese
+      } });
     }
-    for (let i = 0; i < 38; i++) { const x = T.x0 + 0.75 + (i >> 1) * 1.12 + (i % 2) * 0.3, s = i % 2 ? 1 : -1; if (x > T.x1 - 0.3 || (s > 0 && Math.abs(x - HERS - 1) < 1.1)) continue; B.stem(cloth, x, top, T.z + s * 0.5, 0.1, 0.17, 0.08, C(i % 3 ? 0xa86a34 : 0xc8b8a0), { n: 7, solid: false, cap: C(0xc89a50) }); }
+    for (let i = 0; i < 38; i++) { const x = T.x0 + 0.75 + (i >> 1) * 1.12 + (i % 2) * 0.3, s = i % 2 ? 1 : -1; if (x > T.x1 - 0.3 || (s > 0 && Math.abs(x - HERS - 1) < 1.1)) continue; lot(x, () => D.stem(cloth, x, top, T.z + s * 0.5, 0.1, 0.17, 0.08, C(i % 3 ? 0xa86a34 : 0xc8b8a0), { n: 7, solid: false, cap: C(0xc89a50) })); }
     // lanterns over it, on a cord from pole to pole
     const poles = [T.x0 - 0.4, mid, T.x1 + 0.4], H = 3.3;
-    for (const x of poles) { B.stem(wood, x, 0, T.z + 0.02, 0.08, 0.06, H, C(0x7a5c38), { n: 5 }); }
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 8; i++) { const p = (j) => { const u = j / 8; return V(poles[k] + (poles[k + 1] - poles[k]) * u, H - 0.05 - Math.sin(u * Math.PI) * 0.75, T.z); }; const a = p(i), b = p(i + 1); B.limb(cloth, a, b, 0.018, 0.018, C(0x4a3a28), { n: 3 }); if (i) B.lump(mats.ember, a.x, a.y - 0.2, a.z, 0.12, 0.16, 0.12, C([0xffc860, 0xff9a50, 0xffe0a0][(i + k) % 3]), { n: 6, rings: 1, jitter: 0, dark: 0.75, light: 1 }); }
-    feast = new THREE.Group(); for (const m of B.meshes()) feast.add(m); feast.visible = false; layer.add(feast); X.ground.push({ bvh: B.bvh(), on: () => feast.visible });
+    for (const x of poles) { E.stem(wood, x, 0, T.z + 0.02, 0.08, 0.06, H, C(0x7a5c38), { n: 5 }); }
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 8; i++) { const p = (j) => { const u = j / 8; return V(poles[k] + (poles[k + 1] - poles[k]) * u, H - 0.05 - Math.sin(u * Math.PI) * 0.75, T.z); }; const a = p(i), b = p(i + 1); E.limb(cloth, a, b, 0.018, 0.018, C(0x4a3a28), { n: 3 }); if (i) E.lump(mats.ember, a.x, a.y - 0.2, a.z, 0.12, 0.16, 0.12, C([0xffc860, 0xff9a50, 0xffe0a0][(i + k) % 3]), { n: 6, rings: 1, jitter: 0, dark: 0.75, light: 1 }); }
+    const group = (b) => { const g = new THREE.Group(); for (const m of b.meshes()) g.add(m); return g; };
+    feast = group(B); dress = group(E); food = group(D); feast.add(dress, food); feast.visible = false; layer.add(feast); X.ground.push({ bvh: B.bvh(), on: () => feast.visible }, { bvh: E.bvh(), on: () => feast.visible && dress.visible });
+    for (const m of food.children) { m.geometry.computeBoundingSphere(); m.userData.y = Float32Array.from({ length: m.geometry.attributes.position.count }, (_, v) => m.geometry.attributes.position.getY(v)); }
     // Tally's book, open before her, and the stick, in the two halves it ends as
     const K = new Builder(); K.box(cloth, 0, 0, 0, 1.0, 0.05, 0.7, C(0x6a2018), { solid: false }); for (const s of [-1, 1]) K.box(cloth, s * 0.24, 0.05, 0, 0.45, 0.06, 0.62, C(0xf4ead0), { solid: false }); for (let k = 0; k < 14; k++) K.box(cloth, (k % 2 ? 0.24 : -0.24), 0.111, -0.24 + (k >> 1) * 0.075, 0.32 - (k * 7 % 5) * 0.03, 0.004, 0.022, C(0x4a3424), { solid: false });
     book = new THREE.Mesh(K.meshes()[0].geometry, cloth); book.position.set(HERS + 0.95, top, T.z + 0.18); book.rotation.y = 0.12; feast.add(book);
@@ -188,17 +193,23 @@ export default function make(X) {
     sacks = new THREE.Mesh(G2.meshes()[0].geometry, cloth); feast.add(sacks);
     setStick(1);
   }
+  const lift = (l, y) => food.children.forEach((m, i) => { const p = m.geometry.attributes.position; for (let v = l.a[i]; v < l.b[i]; v++) p.setY(v, m.userData.y[v] + y); p.needsUpdate = true; });
+  const cleared = () => { for (const l of lots) { l.t = -1; lift(l, -9); } }; // under the ground, where nothing's looked for
+  /** Whoever has sat down at x puts down what's in reach of them. With nobeast named, it's all there. */
+  function set(x, reach = 0.6) { for (const l of lots) if (l.t < 0 && (x === undefined || Math.abs(l.x - x) < reach)) { l.t = x === undefined ? 1 : 0; lift(l, l.t ? 0 : 0.4); } }
+  function setting(dt) { for (const l of lots) if (l.t >= 0 && l.t < 1) { l.t = Math.min(1, l.t + dt * 2.2); lift(l, 0.4 * (1 - sm(l.t))); } }
   /** The tally-stick: k 0 whole, 1 broken across its notches, the halves either side of the book. */
   function setStick(k) { const x = HERS + 0.95, y = T.y + 0.05, z = T.z - 0.36, hop = Math.sin(Math.min(1, k) * Math.PI) * 0.4; sticks.forEach((m, i) => { const s = i ? 1 : -1; m.position.set(x + s * k * 0.22, y + hop, z + k * 0.04 * s); m.rotation.set(0, s * k * 0.5, s * k * 3.1 * (1 - k)); }); }
 
   /** Everybeast the world has at the table, where they sit. Nothing here is remembered: it's read. */
   const seated = [];
   function table() {
-    const on = state() === 'rung'; if (feast) feast.visible = on; if (!on) return;
-    lay(); feast.visible = true; sacks.visible = !!G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY; book.visible = play?.id === 'ending'; for (const s of sticks) s.visible = book.visible || !!G.one(LEDGER, 'readBy'); // and then it's back on its shelf (finds.js)
+    const on = state() === 'rung', out = on || (state() === 'cast' && !casting); if (out) lay(); if (feast) { feast.visible = out; dress.visible = food.visible = on; } if (!on) { if (feast) for (const m of [book, sacks, ...sticks]) m.visible = false; return; }
+    if (play?.id !== 'supper') set();
+    sacks.visible = !!G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY; book.visible = play?.id === 'ending'; for (const s of sticks) s.visible = book.visible || !!G.one(LEDGER, 'readBy'); // and then it's back on its shelf (finds.js)
     const all = subjects((s, p) => s.startsWith('member/') && p === 'leans'); seated.length = 0;
-    all.forEach((id) => { if (G.at(id) === LIBRARY && G.one(id, 'leans') === 'pole/common') { const i = all.indexOf(id), b = beast(id); if (b.path || b.held) return; if (!play && along().includes(id)) { b.rig.root.visible = false; return; } sit(b, seatOf(i)); seated.push(b); } });
-    for (const id in STAND_IN) if (beaten(id) && G.at(`captain/${id}`) === LIBRARY) capHome(id);
+    all.forEach((id) => { if (G.at(id) === LIBRARY && G.one(id, 'leans') === 'pole/common') { const i = all.indexOf(id), b = beast(id); if (b.path || b.held) return; if (!play && along().includes(id)) { b.rig.root.visible = false; return; } const s = seatOf(i); sit(b, s); seated.push(b); if (i < NORTH.length) set(s.x); } });
+    for (const id in STAND_IN) if (beaten(id) && G.at(`captain/${id}`) === LIBRARY) { capHome(id); set(capSeat(id).x, 1.3); }
   }
   function sit(b, s) { put(b, s.x, s.y, s.z, s.face); b.act.a = 'sit'; b.up = null; b.eats = true; b.s.act = b.act; b.s.look = undefined; hold(b, true); load(b, false); tell(b); }
 
@@ -256,14 +267,18 @@ export default function make(X) {
   const eye = V(0, 0, 0), at = V(0, 0, 0), S = { heave: 0, line: '' };
   /** Run one. { id, len, shots, steps, start(), step(t, dt), end() } */
   function begin(sc) {
-    play = { t: 0, i: 0, ...sc }; hush(); bare(true); X.lock = null; dark = 1;
+    play = { t: 0, i: 0, ...sc }; asked = 0; hush(); bare(true); X.lock = null; dark = 1;
     still(sc.kind || 'sit', sc.stand); play.start?.(); X.view = view;
   }
   /** Everybeast out of the way of a scene. One that's walking with her finishes what it's saying first, or its words would stand under the whole of it. */
   function hush() { if (!X.crews.asleep && !X.sys.companions?.line?.()) X.crews.asleep = true; }
   /** Nothing on the glass in a scene but its own words, and nobeast near her chattering: her life, her lessons and a phone's buttons can wait. A tap anywhere is a press. */
   const GLASS = ['hers', 'place', 'marks', 'teach', 'touch', 'tc-map', 'tc-satchel'].map((id) => document.getElementById(id)).filter(Boolean);
-  function bare(on) { X.hushed = on; for (const e of GLASS) e.style.visibility = on ? 'hidden' : ''; }
+  function bare(on) {
+    X.hushed = on; for (const e of GLASS) e.style.visibility = on ? 'hidden' : '';
+    const foot = document.getElementById('foot'), wide = on && input.mode === 'touch'; // with no thumbs to keep clear of, what's said can stand in the middle
+    if (foot) Object.assign(foot.style, { left: wide ? '8vw' : '', right: wide ? '8vw' : '', bottom: wide ? 'max(9vh, 34px)' : '', justifyItems: wide ? 'center' : '', textAlign: wide ? 'center' : '' });
+  }
   function still(kind, p) { if (p) X.stand(v1.set(p[0], p[1], p[2])); if (p) P.face = p[3]; X.ride({ kind, pts: [[P.pos.clone().setY(P.pos.y + 1e-3), 0]] }); }
   const pose = (kind) => { if (P.path) P.path.kind = kind; };
   /** Out of it. What had to happen and hasn't yet happens now, in its order. */
@@ -272,15 +287,15 @@ export default function make(X) {
     for (; sc.i < sc.steps.length; sc.i++) if (sc.steps[sc.i][2]) sc.steps[sc.i][1](true);
     play = null; X.view = null; if (skipped) dark = 1;
     sc.end?.(skipped);
-    if (!play) { X.crews.asleep = false; bare(false); if (state() === 'rung') table(); X.sky.show?.(null); if (P.mode === 'rope') X.stand(P.pos.clone()); settle(); }
+    if (!play) { X.crews.asleep = false; bare(false); table(); X.sky.show?.(null); if (P.mode === 'rope') X.stand(P.pos.clone()); settle(); }
   }
   /** The ordinary camera, put behind her at once, so it's there when the dark lifts. */
   function settle() { cam.yaw = P.face + Math.PI; cam.pitch = 0.32; cam.lookT = 0; cam.pos?.set(P.pos.x + Math.sin(cam.yaw) * Math.cos(0.32) * cam.dist, P.pos.y + 1 + Math.sin(0.32) * cam.dist, P.pos.z + Math.cos(cam.yaw) * Math.cos(0.32) * cam.dist); }
   const PRESS = ['act', 'strike', 'heavy', 'roll', 'ok', 'back', 'menu', 'sip', 'item', 'map', 'lock'];
-  const pressed = () => PRESS.some((k) => input.hit[k]) || (input.mode === 'touch' && input.any);
+  let asked = 0; const pressed = () => PRESS.some((k) => input.hit[k]) || (input.mode === 'touch' && input.any);
   function run(dt) {
     const sc = play, was = sc.t; sc.t += dt; hush();
-    if (was > 1 && pressed()) { input.hit = {}; finish(true); return; }
+    asked -= dt; if (was > 1 && pressed()) { input.hit = {}; if (asked > 0) { asked = 0; finish(true); return; } asked = 3; } // a stray tap isn't enough: it takes two
     input.hit = {}; // what she presses in a scene is for the scene
     while (play === sc && sc.i < sc.steps.length && sc.steps[sc.i][0] <= sc.t) sc.steps[sc.i++][1](false);
     if (play !== sc) return;
@@ -293,7 +308,7 @@ export default function make(X) {
     const sc = play; if (!sc) return; let s = sc.shots[0]; for (const q of sc.shots) if (q.t0 <= sc.t) s = q;
     const k = sm((sc.t - s.t0) / (s.t1 - s.t0)), e = s.to ? s.to : s.eye, l = s.on || s.at;
     if (s.fn) s.fn(sc.t - s.t0, eye, at); else { eye.set(...s.eye).lerp(v1.set(...e), k); at.set(...s.at).lerp(v1.set(...l), k); }
-    const tall = Math.max(0, 1.25 - camera.aspect) * (s.back ?? 0.75);
+    const thin = Math.max(0, 1.25 - camera.aspect), tall = thin * (s.back ?? 0.75); if (thin && s.pan) { const x = (s.pan[0] + (s.pan[1] - s.pan[0]) * k) * Math.min(1, thin * 1.3); eye.x += x; at.x += x * 1.4; } /* pan: or along them, if there's no room to stand back */ if (thin && s.up) at.lerp(v3.set(...s.up), Math.min(1, thin * 1.6)); // up: what to look at then, if it's only room for one thing
     if (tall) { v2.subVectors(eye, at); const L = v2.length(), full = L * (1 + tall); v2.multiplyScalar(1 + tall).add(at); if (!s.open) { v3.copy(at).lerp(eye, 0.2); const room = X.clearTo(v3, v2); if (room < v3.distanceTo(v2) - 0.01) v2.lerp(v3, 0).copy(v3).lerp(v2, 1); if (room < full * 0.98) { v2.subVectors(eye, at).normalize().multiplyScalar(Math.max(L, L * 0.2 + room - 0.4)).add(at); } } eye.copy(v2); }
     camera.position.copy(eye); if (X.shake > 0 && body.s.settings.shake) { camera.position.x += Math.sin(X.time * 71) * X.shake * 0.3; camera.position.y += Math.sin(X.time * 83) * X.shake * 0.3; } camera.lookAt(at);
   }
@@ -339,7 +354,7 @@ export default function make(X) {
         shot(7.6, 13.4, [21.2, 1.0, 17.8], [25, 2.5, 12], [20.2, 1.5, 19.6], [25, 2.7, 12]),
       ],
       start() {
-        casting = true; W.g.visible = true; W.mould.visible = true; W.mould.scale.set(1.62, 2.7, 1.62); W.pot.rotation.x = 0; W.melt.scale.setScalar(0.3); W.run.visible = false; for (const s of W.shards) s.visible = false; mercy.visible = false;
+        casting = true; lay(); W.g.visible = true; W.mould.visible = true; W.mould.scale.set(1.62, 2.7, 1.62); W.pot.rotation.x = 0; W.melt.scale.setScalar(0.3); W.run.visible = false; for (const s of W.shards) s.visible = false; mercy.visible = false;
         stones.forEach((m) => { m.visible = true; m.position.copy(m.userData.home); m.rotation.set(0, m.userData.turn, 0); }); if (D) { put(D, F.x + 2.1, F.y, F.z - 2.3, -1.3); D.act.a = 'stir'; D.up = null; }
       },
       steps: [
@@ -361,11 +376,17 @@ export default function make(X) {
         else bronze.emissive.setHex(0x201608);
         if (D && clapT > 2.2) D.act.a = null;
       },
-      end() {
+      end(skipped) {
         bronze.emissive.setHex(0x201608); W.g.visible = false; giveBack('npc/delve'); casting = false; for (const m of stones) m.visible = false; hang();
-        wait = 0.4; after = () => { if (!done) ui.say(delve(), [WORDS.there[0], beaten('tally') ? WORDS.ringNow[0] : WORDS.hill[0]]); besiege(); };
+        wait = skipped ? 0.5 : 0.1; after = () => { besiege(); if (!done) ui.say(delve(), [WORDS.there[0]]).then(() => { wait = 1.6; after = () => { const w = says(); if (w) X.murmur?.({ ...w, r: 40 }); }; }); }; // and the rest of it to her back
       },
     });
+  }
+  /** What he has to say about it, while she's cast and hasn't been rung: over his head, once each. people.js has him say the second to her face, if she asks first. */
+  function says() {
+    if (state() !== 'cast') return null; const it = { who: 'npc/delve', r: 9, rank: 4, once: true, up: 1.5 };
+    if (!beaten('tally')) return { ...it, id: 'delve/hill', text: WORDS.hill[0] };
+    return mayRing() && G.at(LEDGER) === LIBRARY && !body.flag('said/delve/ring') ? { ...it, id: 'delve/ring', text: WORDS.ringNow[0], heard: () => body.flag('said/delve/ring', 1) } : null;
   }
   function hang() { // Mercy, and what's home of her, as the world has it
     const st = state(), whole = st === 'cast' || st === 'rung'; mercy.visible = whole && !casting; if (casting) return;
@@ -388,7 +409,7 @@ export default function make(X) {
     begin({
       id: 'bell', len: 17.4, kind: 'slide', stand: [HAND0[0], F.y, HAND0[1], Math.PI / 2],
       shots: [
-        shot(0, 5.6, [16.6, 1.5, 18.6], [21.6, 2.3, 12], [18.4, 1.7, 18.2], [22.6, 2.6, 12]),
+        shot(0, 5.6, [16.6, 1.5, 18.6], [21.6, 2.3, 12], [18.4, 1.7, 18.2], [22.6, 2.6, 12], { up: [21, 2.4, 12.1] }),
         shot(5.6, 11.4, [31.6, 5.2, 12.8], [19, 1.5, 12.4], [29.2, 4.2, 14.4], [18, 1.4, 12.6]),
         shot(11.4, 17.6, [9.5, 5, 21.5], [23, 3.2, 11], [3.5, 12.5, 23.5], [21, 3.2, 8], { open: true, back: 0.22 }),
       ],
@@ -420,10 +441,10 @@ export default function make(X) {
   const left = () => (G.planner?.table?.() || []);
   const fireAll = (list) => { for (const [t, ps] of list) { const f = { machine: 'custom/supper', transition: t, params: ps }; if (G.may(f).fired) G.fire(f); } };
   const loud = new Set(); // which of the crews' firings the corner says: one for each crew, since nobeast's counting
-  const WEST = [-41, 1.2], SOUTHG = [-1.8, 25.5];
+  const WEST = [-41, 1.2], SOUTHG = [-1.8, 25.5], ALONE = 4.2; // how long the table is as good as empty
   function supper() {
     const list = left(); if (!list.length) { ending(); return; }
-    lay(); const walkers = []; let last = 0;
+    const walkers = [];
     const send = (b, seat, i, pace, from, go) => { // up its gate's path, along the table, and in to its place from behind
       const n = seat.z < T.z, side = n ? T.z - 3.1 : T.z + 3.4, w = from === 'west', [gx, gz] = w ? WEST : SOUTHG, path = [];
       const x = w ? Math.max(gx, seat.x - pace * 5.2) : gx + (hash(b.id) % 5 - 2) * 0.4, z = w ? gz + (hash(b.id) % 5) * 0.5 : gz;
@@ -432,27 +453,28 @@ export default function make(X) {
     begin({
       id: 'supper', len: 0, kind: 'sit', stand: [HERS, SEAT, T.z + 1.2, Math.PI],
       shots: [
-        shot(0, 9, [10.6, 2.0, 24.4], [-3, 1.0, 11.5], [7.4, 2.6, 25], [-6, 1.0, 10]),
-        shot(9, 17, [-23.6, 1.9, 4.2], [-9, 0.9, 10.6], [-18.6, 2.5, 3.0], [-4, 0.7, 10.6]),
-        shot(17, 30, [-0.6, 3.6, 4.4], [-8.4, 0.9, 11], [-5.6, 3.3, 5.4], [-6.6, 0.95, 10.9]),
+        shot(0, ALONE, [-6.9, 2.8, 4.1], [-7.6, 0.75, 10.4], [-6.2, 2.0, 5.2], [-7.5, 0.85, 10.5], { back: 0.3, up: [HERS, 0.9, 10.7] }),
+        shot(ALONE, ALONE + 9, [10.6, 2.0, 24.4], [-3, 1.0, 11.5], [7.4, 2.6, 25], [-6, 1.0, 10]),
+        shot(ALONE + 9, ALONE + 17, [-22.6, 1.9, 12.6], [-9, 0.8, 8.8], [-18.4, 2.3, 12.2], [-3, 0.7, 9], { back: 0.1, up: [-13, 0.8, 8.4] }), // along it, with their faces to her
+        shot(ALONE + 17, ALONE + 30, [-0.6, 3.6, 4.4], [-8.4, 0.9, 11], [-5.6, 3.3, 5.4], [-6.6, 0.95, 10.9]),
       ],
       start() {
-        bus.emit('supper'); // the music, too: sound.js hears it
+        bus.emit('supper'); lay(); cleared(); // the music, too: sound.js hears it
         const folk = list.filter(([t, p]) => t === 'comeAlso' && !p.member.startsWith('member/')); fireAll(folk); X.sys.people?.gather?.(); table();
         // the peoples, from the south gate to their places at the cloth: people.js has them seated already, and lends them
         const cast = X.sys.people?.cast || []; let i = 0;
-        for (const c of cast) if (c.folk && folk.some(([, p]) => p.member === c.folk) && c.at) { const b = borrow(c.id); if (!b) continue; const home_ = V(c.at.pos.x, c.at.pos.y, c.at.pos.z); b.held = true; b.home = [home_, c.at.face]; b.from = [2 + (i % 3) * 0.9, 27.5 + (i % 2), Math.PI]; b.go = [V(home_.x * 0.7 + 5.5 * 0.3, home_.y, 23.6), home_]; b.pace = 2.7; b.wait = 0.3 + i * 0.32; b.then = null; b.end = () => { b.held = false; giveBack(b.id); }; b.rig.root.visible = false; i++; walkers.push(b); }
+        for (const c of cast) if (c.folk && folk.some(([, p]) => p.member === c.folk) && c.at) { const b = borrow(c.id); if (!b) continue; const home_ = V(c.at.pos.x, c.at.pos.y, c.at.pos.z); b.held = true; b.home = [home_, c.at.face]; b.from = [2 + (i % 3) * 0.9, 27.5 + (i % 2), Math.PI]; b.go = [V(home_.x * 0.7 + 5.5 * 0.3, home_.y, 23.6), home_]; b.pace = 2.7; b.wait = ALONE - 0.6 + i * 0.32; b.then = null; b.end = () => { b.held = false; giveBack(b.id); }; b.rig.root.visible = false; i++; walkers.push(b); }
         // the crews
         const all = subjects((s, p) => s.startsWith('member/') && p === 'leans'), brings = list.filter(([t]) => t === 'bring'), said = new Set(); let k = 0;
         for (const [t, p] of list) if (p.member?.startsWith('member/')) {
           const b = beast(p.member), n = all.indexOf(p.member), seat = seatOf(n), from = n % 3 === 2 || seat.x > -3 ? 'south' : 'west', fs = [[t, p]]; b.held = true; b.eats = false; b.up = null;
           const g = p.crew && brings.findIndex(([, q]) => q.crew === p.crew); if (g >= 0) { fs.unshift(brings.splice(g, 1)[0]); }
           if (p.crew && !said.has(p.crew)) { said.add(p.crew); loud.add(p.member); }
-          hold(b, false); load(b, fs.length > 1); send(b, seat, n, 3.3 + (b.h % 5) * 0.12, from, 1.2 + k * 0.52); b.end = () => { b.held = false; fireAll(fs); table(); }; k++;
+          hold(b, false); load(b, fs.length > 1); send(b, seat, n, 3.3 + (b.h % 5) * 0.12, from, ALONE + 1.2 + k * 0.52); b.end = () => { b.held = false; fireAll(fs); table(); }; k++;
         }
         if (brings.length) fireAll(brings);
         // and the captains, two paces behind the last of them
-        let t0 = Math.max(6, 1.2 + k * 0.52 - 2.5);
+        let t0 = ALONE + Math.max(6, 1.2 + k * 0.52 - 2.5);
         for (const [t, p] of list) if (t === 'sit') {
           const id = short(p.captain), seat = capSeat(id), rig = capRig(id), b = { id: p.captain, rig, h: hash(id), t: 0, pos: rig.root.position, face: 0, act: { a: null }, s: { speed: 0, run: 0, act: null, look: undefined }, path: null, up: null, eats: false, cap: true, held: true };
           layer.add(rig.root); rig.root.visible = false; if (rig.held) rig.show(rig.held, false);
@@ -493,7 +515,7 @@ export default function make(X) {
       shots: [
         shot(0, 3.4, [HERS + 1.0, 2.95, T.z - 0.95], [HERS + 0.95, 0.8, T.z + 0.16], [HERS + 0.98, 2.6, T.z - 0.78], [HERS + 0.95, 0.8, T.z + 0.06], { back: 0.15, open: true }), // over the heads of whoever's sitting there, on to the book
         { t0: 3.4, t1: 8.3, open: true, fn: (t, e, l) => { const k = sm((t + 0.4) / 9), y = 4 + k * 46; e.set(HERS + Math.sin((t + 3) * 0.05) * 6, y, T.z - 8 - k * 14); l.set(HERS, 0, T.z + 6 + k * 40); } }, // v1's: up off the page, with the hedges ahead
-        shot(8.3, 14.3, [HEDGE.x + 0.5, 1.3, 32.2], [HEDGE.x - 0.2, 0.95, 39], [HEDGE.x + 0.2, 1.05, 33.3], [HEDGE.x - 0.3, 0.8, 39], { back: 0.2 }),
+        shot(8.3, 14.3, [HEDGE.x + 0.5, 1.3, 32.2], [HEDGE.x - 0.2, 0.95, 39], [HEDGE.x + 0.2, 1.05, 33.3], [HEDGE.x - 0.3, 0.8, 39], { back: 0.2, pan: [-1, 2.4] }),
         { t0: 14.3, t1: 23.6, open: true, back: 0.35, fn: (t, e, l) => { const k = sm((t - 1.6) / 8.5), y = sm((t - 1) / 7.5); e.set(30.5 - 13 * k, 4.4 + 31 * y, 8.6 + 20 * k); l.set(8 - 42 * k, 1.2 + 3 * k, 10.4 - 24 * k); } }, // off the bell's shoulder, up over all of it
       ],
       start() {
@@ -530,7 +552,7 @@ export default function make(X) {
   bus.on('company', () => { if (first || play) return; besiege(); if (state() === 'rung') table(); });
   bus.on('fired', ({ f }) => { if (f.machine === BELL && f.transition === 'cast' && !play && !casting) casting = pending = true; else if (f.machine === BELL && f.transition === 'receive8') eighth = true; }); // Delve did it, in the middle of a talk: the scene comes when he's done
   return {
-    cast, ring, WORDS, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; }, where: (id) => keepers.find((b) => b.id === id)?.pos || null,
+    cast, ring, WORDS, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; },
     /** Where one of them is standing at the gates, or null: companions.js asks, so she can have it walk with her from there. */
     where: (id) => keepers.find((b) => b.id === id)?.pos || null,
     prompt() {
@@ -542,10 +564,8 @@ export default function make(X) {
       if (G.holds(LEDGER)) return { text: WORDS.shelf[0], d }; if (G.at(LEDGER) !== LIBRARY) return { text: WORDS.left[0], d };
       return mayRing() ? { text: WORDS.ring[0], rank: 3, d, go: () => { ring(); } } : null;
     },
-    line() {
-      if (play) return S.line || '';
-      return keepers.some((b) => Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) < 3.4) ? WORDS.gate[0] : '';
-    },
+    line: () => (play ? (asked > (S.line ? 1.4 : 0) ? WORDS.pass[0] : S.line) : ''), // over what's being said, but not for long
+    murmur: () => (play || casting || after || G.at() !== LIBRARY ? null : says()),
     chronicle(f) {
       const p = f.params;
       if (f.machine === BELL && f.transition === 'ring') return say(WORDS.chron.ring);
@@ -567,6 +587,7 @@ export default function make(X) {
       }
       if (pending && !ui.modal && !play) { pending = false; foundry(true); } else if (eighth && !ui.modal && !play) { eighth = false; cast(); } // the last piece is in his hands: he doesn't wait
       if (play) run(dt); else if (after && (wait -= dt) <= 0) { const f = after; after = null; f(); }
+      if (food) setting(dt);
       if (play || dark > 0) { X.fade = dark; dark = Math.max(0, dark - dt * 1.7); }
       posts();
       // Mercy, swinging: a slow pendulum, and her tongue a little behind her

@@ -414,7 +414,7 @@ export default function make(X) {
         case 'move': { const r = this.run(dt); if (r) { sx = r.x; sz = r.z; sp = 1; quick = r.quick || 60; } break; }
         default: { // approach and circle: at its distance, until there's room for it to come in
           const far = Math.hypot(this.pos.x - this.home.x, this.pos.z - this.home.z), leash = d.leash ?? 20;
-          if (!this.boss && (me.st === 'down' || (far > leash && dist > 5) || dist > leash + 4 || P.mode !== 'walk' && this.last > 3 || (dy > SIGHT_UP + 1 && this.last > 4) || this.stuck > 3.5)) { this.forget(); break; }
+          if (!this.boss && (me.st === 'down' || (far > leash && dist > 5) || dist > leash + 4 || (this.id.startsWith('stray/') && indoors()) || P.mode !== 'walk' && this.last > 3 || (dy > SIGHT_UP + 1 && this.last > 4) || this.stuck > 3.5)) { this.forget(); break; }
           this.face = turnTo(this.face, to, dt * (this.boss ? 4 : 6.5)); if (d.fly) this.altT = d.fly;
           this.cd -= dt * (me.spent ? 2.2 : 1); const m = this.cd <= 0 && dy < SIGHT_UP && this.choose(dist);
           if (m) { this.begin(m); break; }
@@ -631,12 +631,14 @@ export default function make(X) {
         if (X.regionOf(probe.set(x, y0 + 0.3, z)) !== place || kept(x, z, y0)) continue;
         if (out.some((w) => Math.hypot(w.pos.x - x, w.pos.z - z) < (kind === 'packrat' ? 1.2 : 7)) || (kind === 'packrat' && out.length && Math.hypot(out[0].pos.x - x, out[0].pos.z - z) > 7)) continue;
         const w = lib.waterAt(x, z), deep = w === null ? 0 : w - y0; if (deep > 0.45 || (wet && k < 26 && deep < 0.02) || (!wet && deep > 0.05)) continue;
+        if ([0, 1, 2, 3, 4, 5, 6, 7].some((q) => { const u = x + Math.sin(q * 0.785) * 4.5, v = z + Math.cos(q * 0.785) * 4.5, s = lib.waterAt(u, v); return s !== null && s - lib.height(u, v) > 0.8; })) continue; // on the lip of deep water, one step of a fight is a drowning
         const h = X.floorBelow(x, y0 + 1.4, z, 3); if (!h || Math.abs(h.face.normal.y) < 0.86 || Math.abs(h.point.y - y0) > 0.7) continue;
         from_.set(x, h.point.y + 0.6, z); if ([0, 1, 2, 3].some((q) => X.solidBetween(from_, to_.set(x + Math.sin(q * 1.57) * 1.5, h.point.y + 0.9, z + Math.cos(q * 1.57) * 1.5)))) continue;
         out.push({ pos: h.point.clone(), kind, i, place, foe: null, down: false, face: rnd() * TAU }); break;
       }
     });
   }
+  const indoors = () => { const L = lib.library; return P.pos.x > L.x0 && P.pos.x < L.x1 && P.pos.z > L.z0 && P.pos.z < L.z1 && P.pos.y > -2; }; // inside the Library's walls: a stray doesn't follow her in there
   function strays(dt) {
     wildT -= dt; if (wildT > 0 || NOWILD) return; wildT = 0.4; const armed = !peace && (gear.blade || gear.bill);
     for (const place in WILD) { const a = lib.anchors[place]; if (armed && a && !wildAt.has(place) && Math.hypot(a.x - P.pos.x, a.z - P.pos.z) < 80) { settle(place); break; } } // one place at a time
@@ -657,7 +659,8 @@ export default function make(X) {
     press.n = press.shots = press.near = 0; let on = false;
     for (const f of foes) if (f.alive && f.on) { if (f.dist < 7) press.near++; if (f.mv && f.mv.st !== 'r') { const m = f.mv.m.t; if (m === 'volley' || m === 'rain') press.shots++; else press.n++; } if (f.dist < 13) on = true; }
     for (let i = foes.length - 1; i >= 0; i--) {
-      const f = foes[i], far = Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z); f.rig.root.visible = far < 60;
+      const f = foes[i]; if (!f) continue; // one of them has just seen to her, and the rest are off home
+      const far = Math.hypot(f.pos.x - P.pos.x, f.pos.z - P.pos.z); f.rig.root.visible = far < 60;
       if (far > 45 && !f.on) continue; // too far off to matter
       f.update(dt); f.show(dt);
     }

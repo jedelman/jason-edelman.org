@@ -70,7 +70,8 @@ beast at every beat of the story.
 - `stand(v)` puts her on her feet somewhere · `say(text)` one short line where the prompt goes · `placeName(id)`,
   `thing(id)`, `named(id)` words for ids
 - `ui`: `say(who, lines)`, `menu(title, opts, { lede })`, `notice(big, small, { red })` (`notice('')` wipes it), `toast(text)`,
-  `boss(foe)`, `look(text, { id })` words that stand on the glass while the world goes on, `modal`. `say` resolves `'left'` if she
+  `boss(foe)`, `look(text, { id })` words that stand on the glass while the world goes on
+  and leave when she does (`looking` while they're up), `modal`. `say` resolves `'left'` if she
   shuts it early. All return promises where there's an answer. Nothing but ui.js touches the page's HTML
 - `crews` Tally's crews (`crews.js`)
 - `sky`: `hour` (0 to 24) `night` (0 to 1) `week season weather { kind, wind, rain, snow, thunder }`, `covered(pos)` is there
@@ -82,7 +83,10 @@ What the systems lend each other:
   `lend(id)` a beast's rig for a scene and `giveBack(id)`, `facts()`, `next()`
 - `sys.finds`: `hold(id, big, small)` the held moment, `seen`, `known`, `burst(pos, n, colours)`
 - `sys.hearths`: `where(place)`, `lit(place)`, `seat(place, side)`, `week`, `satchel`
-- `sys.crossings`: `list`, the seven ways that want a tool and aren't walked
+- `sys.crossings`: `list`, the seven ways that want a tool and aren't walked · `turnedBack(name, at)` has she been here before without
+  what it takes? The first time a shut way says nothing; the second, what would do
+- `sys.moments`: `list`, `play(id)`, `now`, `stats`, `lamps`, `lights`, `birds`. Things that happen when she comes to a place, and a light, birds
+  or a sound from wherever people.js's `next()` points when she's been standing about. A first one is had only if it was in sight
 - `sys.captains`: `foe(id)`, `beaten(id)`, `arena(id)`, `fighting`, `all`, `where(id)`, `enter(id)` (tests); `voice(id, text, { key, hold })`
   he says it over his own head and nothing stops, in a fight or out of one (his `lines.meet`, or `greeting()`, is said once as it starts). Each captain is a file under
   `js/captains/`; the head of captains.js says what it gives
@@ -90,7 +94,9 @@ What the systems lend each other:
   chatters or attacks) · `where(id)` a keeper at the gates in the siege · `table` `keepers` who's there
 - `sys.companions`: `who()` walking with her · `name(id)` `about(id)` `can(id)` `join(id)` `stay(id)` · `beside()` · `where(id)`
 - `crews` (X.crews): `beast(id)` → `{ by, says(k), make(more) }`, a crew's beast as itself, for anything that draws or names one
-- `sys.sound`: `cue(name, data, pos)`, `toll({ vol, dur })`, `supper()` (gives its length), `quiet(seconds)`
+- `sys.sound`: `cue(name, data, pos)`, `toll({ vol, dur })`, `supper()` (gives its length), `quiet(seconds)`.
+  A cue's `data` may have `reach`, or `far` (heard from about 26 paces) or `way` (about 42); past three times that it isn't played,
+  and while `X.hushed` only one with a reach of its own is heard from more than 20 paces off
 
 ## Events (`X.bus.on(name, fn)`, `X.bus.emit(name, data)`; `'*'` hears all)
 
@@ -131,9 +137,10 @@ again when she rests, because Mercy is broken. Every fall names what was lacking
 Serve the repo's root (`python3 -m http.server 8770`) and open `/greenstone/3d/`. `?from=start` (the default),
 `?from=spine`, `?from=beat0` to `beat16` (the story's own log up to each beat), `?fresh` forgets the save, `?play` skips
 the title, `?clear` is a fog-free day, `?weather=auto|rain|...` `?hour=17.5`, `?nowild` no strays about, `?arms` her hands full,
-`?dummies` one of each kind to fight, `?systems=combat,people` loads only those, `?manual` steps and draws only when told.
+`?dummies` one of each kind to fight, `?waking` the first morning's shot under `?manual`, `?systems=combat,people` loads only those, `?manual` steps and draws only when told.
 
 `claude-memory/tools/greenstone/test/gs.cjs` opens it headless; run your script through `pw` beside it. `__gs` in the page
 has everything: `X`, `step(n)`, `travel(place)` (there by the world's own ways, every step a firing), `press(verb)`, `hold(verb, on)`, `drive(x, z, run)` in world directions, `stand(x, y, z)`,
 `standAt(v)`, `prompt`, `read`, `ui.state`, `errors`, `look(eye, at)`. A clean load proves nothing: play it, and look at
-every frame you make.
+every frame you make. `drive()` isn't input, so it doesn't get her up from a hearth: press something first. `X.sky.show` takes
+`season/winter`, not `winter` (that draws the world black).

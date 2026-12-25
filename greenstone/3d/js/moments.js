@@ -5,7 +5,8 @@
 // whether she'd tell somebeast about it afterwards and be unable to swear it wasn't chance. So they're few and short,
 // they start where her eyes already are (or a sound turns them), and she can walk through any of them and lose nothing.
 //
-// - FIRST: every place has one, the first time she comes to it. Which have been is `body.flag('seen/<place>')`.
+// - FIRST: every place has one, the first time she comes to it. Which have been is `body.flag('seen/<place>')`. One she
+//   didn't see (she was looking the other way, or in a fight) hasn't been, and comes again.
 // - AFTER: the smaller ones, seldom, for a place she knows. By the hour, the season, the weather and the story: where
 //   it's burnt there's nothing; with more of Mercy home there are more lamps, and more beasts out in the evening.
 // - THE WAY: what draws her on, now the beasts don't tell her where to go. Rue's next thing (people.next()) shows itself
@@ -51,23 +52,34 @@ export default function make(X) {
   const floor = (x, z, y = P.pos.y) => X.floorBelow(x, y + 4, z, 12)?.point.y ?? null;
   /** Open ground: the land itself, dry, with nothing built or standing on it there. */
   const open = (x, z) => { const h = lib.height(x, z), y = floor(x, z, h); return y !== null && Math.abs(y - h) < 0.35 && lib.waterAt(x, z) === null ? y : null; };
-  /** Is this on the screen, this far off, with nothing in the way? */
-  function seen(p, near = 1, far = 40, edge = 0.8) {
+  /** Is this on the screen, this far off, with nothing of the land's in the way? */
+  function inView(p, near = 1, far = 40, edge = 0.8) {
     const d = flat(p, P.pos); if (d < near || d > far) return false;
     camera.updateMatrixWorld(); a_.copy(p).project(camera);
     return a_.z < 1 && Math.abs(a_.x) < edge && Math.abs(a_.y) < edge && X.clearTo(camera.position, b_.copy(p)) > camera.position.distanceTo(p) - 0.8;
   }
+  /** Is she standing in front of it, or whoever's walking with her? */
+  function behindUs(p) {
+    const D = camera.position.distanceTo(p), t = Math.tan((camera.fov * Math.PI) / 360), con = X.sys.companions; a_.copy(p).project(camera); const x = a_.x, y = a_.y;
+    for (const q of [P.pos, ...(con?.who?.() || []).map((id) => con.where(id))]) {
+      if (!q) continue; a_.set(q.x, q.y + 0.68, q.z); const d = camera.position.distanceTo(a_); if (d > D) continue; a_.project(camera);
+      const w = q === P.pos ? 0.5 : 0.75, h = q === P.pos ? 0.8 : 0.95; if (a_.z < 1 && Math.abs(a_.x - x) < w / (d * t * camera.aspect) && Math.abs(a_.y - y) < h / (d * t)) return true;
+    }
+    return false;
+  }
+  /** Can the player see it? */
+  const seen = (p, near, far, edge) => inView(p, near, far, edge) && !behindUs(p);
   /** The roof over a point: where dust comes down from. */
   const roof = (x, y, z) => y + Math.min(4.2, X.clearTo(a_.set(x, y, z), b_.set(x, y + 6, z))) - 0.12;
-  const hidden = (p, r = 26) => flat(p, P.pos) > r || !seen(p, 0, 999, 1.15);
+  const hidden = (p, r = 26) => flat(p, P.pos) > r || !inView(p, 0, 999, 1.15);
   const facing = () => { camera.getWorldDirection(c_); return Math.atan2(c_.x, c_.z); };
   /** Somewhere on the ground in front of her eyes, from `near` to `far` paces. at(x, z) gives its height, or null. */
-  function ahead(near, far, { spread = 0.42, up = 0.5, at = open, tries = 14, best = null, off = 0 } = {}) {
+  function ahead(near, far, { spread = 0.42, up = 0.5, at = open, tries = 14, best = null, off = 0, low = false } = {}) { // low: the ground there has to be in sight too
     const f = facing(); let got = null, top = -1e9;
     for (let i = 0; i < tries; i++) {
       const u = (any() * 2 - 1) * (spread - off), a = f + u + Math.sign(u) * off, d = some(near, far), x = P.pos.x + Math.sin(a) * d, z = P.pos.z + Math.cos(a) * d, y = at(x, z);
       if (y === null || !seen(s_.set(x, y + up, z), near * 0.8, far + 2, 0.86)) continue;
-      const p = V(x, y, z); if (!best) return p; const k = best(p); if (k > top) { top = k; got = p; }
+      const p = V(x, y, z); if (low && !seen(s_.set(x, y + 0.08, z), near * 0.8, far + 2, 0.86)) continue; if (!best) return p; const k = best(p); if (k > top) { top = k; got = p; }
     }
     s_.set(1, 1, 1); return got;
   }
@@ -100,7 +112,7 @@ export default function make(X) {
     const b = { p: V(x, y, z), v: V(0, 0, 0), to: V(x, y, z), yaw: any() * TAU, look: 0, pitch: 0, ph: any() * TAU, t: 0, wait: 0, size: 0.8, hue: ROOK, speed: 8, beat: 13, turn: 2.6, aim: null, glide: 0, gone: false, k: 1, ...o };
     birds.push(b); return b;
   }
-  const letGo = (list) => { for (const b of list || []) b.gone = true; };
+  const letGo = (list) => { for (const b of list || []) if (b) b.gone = true; };
   function stepBirds(dt) {
     for (let i = birds.length - 1; i >= 0; i--) {
       const b = birds[i]; if (b.stay && !b.aim && flat(b.p, P.pos) > 46) b.gone = true; if (b.gone) { birds.splice(i, 1); continue; }
@@ -118,7 +130,8 @@ export default function make(X) {
     let n = 0;
     for (const b of birds) {
       if (b.gone || b.wait > 0 || b.k <= 0.01) continue;
-      const up = !!b.aim, flap = up ? lerp(Math.sin(b.ph) * 1.5 + 0.35, 0.5 + Math.sin(b.ph) * 0.2, b.glide) : 0.8, k = b.size * b.k;
+      const near = b.aim ? clamp((camera.position.distanceTo(b.p) - 1.1 - 1.5 * b.size) / 1.4) : 1; if (near <= 0.01) continue; // one that comes by the lens isn't a great flat shape across the picture
+      const up = !!b.aim, flap = up ? lerp(Math.sin(b.ph) * 1.5 + 0.35, 0.5 + Math.sin(b.ph) * 0.2, b.glide) : 0.8, k = b.size * b.k * near;
       m4.compose(b.p, q_.setFromEuler(e_.set(b.pitch, b.yaw, up ? clamp(-b.look * 0.9, -0.7, 0.7) : 0)), s_.set(up ? k * (1 - 0.18 * Math.abs(flap) * (1 - b.glide)) : k * 0.3, (Math.abs(flap) < 0.25 ? 0.25 * (Math.sign(flap) || 1) : flap) * k, k));
       flock.setMatrixAt(n, m4); flock.setColorAt(n++, hue_.set(b.hue));
     }
@@ -252,10 +265,11 @@ export default function make(X) {
     if ((lampT -= dt) <= 0) {
       lampT = 0.5;
       for (const l of LAMPS) { const up = l.tally ? !c.down.has('tally') : c.home >= l.need && !c.siege; if (up !== l.up && (wasDark === null || hidden(a_.set(l.x, l.y + 1, l.z).clone(), 30))) { l.up = up; dirty = true; } }
-      if (lit !== wasDark) {
+      if (wasDark === null) { wasDark = lit; for (const l of LAMPS) { l.on = +lit; l.k = lit && l.up ? 1 : 0; } } // the first look after a load: they were lit an hour ago, so nothing's heard
+      else if (lit !== wasDark) {
         const near = LAMPS.filter((l) => !l.tally).sort((a, b) => Math.hypot(a.x - P.pos.x, a.z - P.pos.z) - Math.hypot(b.x - P.pos.x, b.z - P.pos.z));
-        near.forEach((l, i) => { l.when = wasDark === null ? 0 : time + 3 + i * 2.6 + any() * 1.2; l.want = lit; });
-        for (const l of LAMPS) if (l.tally) { l.when = wasDark === null ? 0 : time + l.tally * 0.9; l.want = lit; }
+        near.forEach((l, i) => { l.when = time + 3 + i * 2.6 + any() * 1.2; l.want = lit; });
+        for (const l of LAMPS) if (l.tally) { l.when = time + l.tally * 0.9; l.want = lit; }
         wasDark = lit;
       }
     }
@@ -280,7 +294,9 @@ export default function make(X) {
   }
   const stands = (place) => { const who = GROUND[place]; return !!who && !facts().down.has(who) && G.one(`captain/${who}`, 'state') === 'standing'; };
   function hisGround() { for (const place in GROUND) { const a = lib.arenas[place]; if (a && Math.hypot(P.pos.x - a.center.x, P.pos.z - a.center.z) < a.r + 5 && Math.abs(P.pos.y - a.center.y) < 7 && stands(place)) return true; } return false; }
-  const busy = () => ui.modal || X.paused || !!X.view || X.hushed || (X.fade || 0) > 0.05 || body.s.life <= 0 || P.mode !== 'walk' || X.sys.combat?.inFight || X.sys.combat?.busy || hisGround();
+  /** One of a crew has caught sight of her, or is after her. It isn't the time. */
+  const roused = () => { for (const b of X.crews?.beasts?.values?.() || []) if (b.loyal && b.g?.visible && (b.aware > 0.3 || b.mode === 'chase' || b.mode === 'fight') && flat(b.pos, P.pos) < 26) return true; return false; };
+  const busy = () => ui.modal || X.paused || !!X.view || X.hushed || (X.fade || 0) > 0.05 || body.s.life <= 0 || P.mode !== 'walk' || X.sys.combat?.inFight || X.sys.combat?.busy || hisGround() || roused();
 
   // ================================================================ kinds of thing, used in more than one place
   /** Birds up off the ground, or out of the trees, all at once: round, and down again or away. */
@@ -297,8 +313,9 @@ export default function make(X) {
   let dt_ = 0;
   /** A bird of a story's: it goes over her head the way it's going, and is gone in the fog. */
   function over(to, n, { hue = ROOK, size = 0.8, speed = 7.5, high = 2.8, beat = 11, glide = 0, wide = 5 } = {}) { // low: the camera looks down, and there's little sky in it
-    const d = Math.atan2(to.x - P.pos.x, to.z - P.pos.z), sx = Math.sin(d), cz = Math.cos(d), side = any() < 0.5 ? 1 : -1;
-    return Array.from({ length: n }, (_, i) => { const off = side * some(1, wide), back = 6 + i * 1.1 + any() * 1.5, x = P.pos.x - sx * back + cz * off, z = P.pos.z - cz * back - sx * off;
+    const d = Math.atan2(to.x - P.pos.x, to.z - P.pos.z), sx = Math.sin(d), cz = Math.cos(d), lens = (camera.position.x - P.pos.x) * cz - (camera.position.z - P.pos.z) * sx, room = (2.4 + 1.3 * size) * clamp(camera.aspect / 1.5, 0.5, 1); // they go by to one side of the lens, never into it
+    const side = Math.abs(lens) > 0.6 ? -Math.sign(lens) : any() < 0.5 ? 1 : -1;
+    return Array.from({ length: n }, (_, i) => { const off = lens + side * (room + some(0, wide)), back = 6 + i * 1.1 + any() * 1.5, x = P.pos.x - sx * back + cz * off, z = P.pos.z - cz * back - sx * off;
       return bird(x, P.pos.y + high + any() * 1.4, z, { hue, size: size * some(0.92, 1.08), speed: speed * some(0.95, 1.05), beat, glide, yaw: d, turn: 1.4, v: V(sx * speed, 0, cz * speed), aim(b, t) { b.to.set(b.p.x + sx * 12 + Math.sin(t * 1.3 + i) * 1.5, Math.max(b.y0 + Math.sin(t * 0.9 + i) * 0.4, lib.height(b.p.x + sx * 5, b.p.z + cz * 5) + 2.2), b.p.z + cz * 12); b.k = clamp(11 - t); if (t > 11 || flat(b.p, to) < 6) b.gone = true; }, y0: P.pos.y + high + any() * 1.4 }); });
   }
   /** Dust or grain running down from p, a thread of it. */
@@ -315,53 +332,78 @@ export default function make(X) {
   };
   function doorShuts(c_x, d = DOORS.find((q) => q.open > 0.5 && seen(V(q.x, q.y + 0.8, 40.4), 3.5, 17))) {
     if (!d) return null; let shut = false; const p = V(d.x, d.y + 0.8, 40.6), was = d.open;
-    return { secs: 5, step(t) { const k = clamp((t - 1.1) / 1.5); ajar(d, was * (1 - k * k * (1.3 - 0.3 * k))); if (t > 1 && !this.c) { this.c = 1; cue('hinge', {}, p); } if (k >= 1 && !shut) { shut = true; cue('latch', {}, p); } }, end() { ajar(d, 0); } };
+    return { secs: 5, at: p, step(t) { const k = clamp((t - 1.1) / 1.5); ajar(d, was * (1 - k * k * (1.3 - 0.3 * k))); if (t > 1 && !this.c) { this.c = 1; cue('hinge', {}, p); } if (k >= 1 && !shut) { shut = true; cue('latch', {}, p); } }, end() { ajar(d, 0); } };
   }
 
   // ================================================================ FIRST: one for every place, the first time she comes
-  // go(c) looks for where it could happen now and returns how it goes, { secs, step(t, dt), end() }, or null for not yet.
+  // go(c) looks for where it could happen now and returns how it goes, { secs, step(t, dt), end(), at, need }, or null for
+  // not yet. `at` is where to look for it while it lasts: a point, or a function giving one (null: nothing to see yet) or
+  // true. A first counts as had only if the player had it in sight for `need` seconds and it wasn't spoiled by a fight;
+  // otherwise it's still to come. One without `at` is heard. `key` is what it's the first of, if that isn't the place.
   const M = [];
-  const first = (id, place, go, when) => M.push({ id, place: `place/${place}`, first: true, go, when });
+  const first = (id, place, go, when, key = place) => M.push({ id, place: `place/${place}`, first: true, go, when, key: `seen/place/${key}` });
   const after = (id, places, go, when, much = 1) => M.push({ id, place: places, go, when, much });
 
   // The Library: the frame that's waiting for a bell creaks, and the ringer's rope knocks on it.
   let sway = 0;
   const frame = (k = 1, secs = 8) => () => {
     const p = V(24.4, 3.2, 12); if (!rope || !seen(p, 3, 32)) return null; const q = V(22.5, 2.4, 11.7);
-    return { secs, step(t) { sway = k * swell(t, secs, 0.3); if (!this.a) { this.a = 1; cue('timber', { v: k }, p); } if (t > secs * 0.42 && !this.b) { this.b = 1; cue('knock', {}, q); } if (t > secs * 0.55 && !this.d) { this.d = 1; cue('timber', { v: 0.6 * k, low: 1 }, p); } }, end() { sway = 0; } };
+    return { secs, at: p, step(t) { sway = k * swell(t, secs, 0.3); if (!this.a) { this.a = 1; cue('timber', { v: k }, p); } if (t > secs * 0.42 && !this.b) { this.b = 1; cue('knock', {}, q); } if (t > secs * 0.55 && !this.d) { this.d = 1; cue('timber', { v: 0.6 * k, low: 1 }, p); } }, end() { sway = 0; } };
   };
-  first('frame', 'library', frame());
+  first('frame', 'library', frame(), (c) => !c.f.has?.('tool/blade') || idle > 3 || body.flag('seen/place/lane')); // off down the lane with her first blade, there's something else coming
 
   // The Long Hedge: a door in the bank, with a light behind it, closes.
   first('door', 'hedge', doorShuts);
 
+  // The lane through the hedge to the mill: a wagtail comes down on it ahead of her, and flies on a bit each time she comes
+  // up, as they do on lanes. At the end it's over the hedge. (She never sets foot in the Long Hedge going that way.)
+  const laneAt = (z) => (-8.4 * (z - 24)) / 24;
+  first('wagtail', 'library', () => {
+    const z = P.pos.z + 5 + Math.min(X.speed || 0, 6) * 1.3; let o = any() < 0.5 ? -0.8 : 0.8; const spotAt = (q) => { const x = laneAt(q) + o; return V(x, floor(x, q, 0.4) ?? lib.height(x, q), q); };
+    const p = [[1, 0], [-1, 0], [1, -1.5], [-1, -1.5], [1, 1.5], [-1, 1.5]].map(([m, d]) => { o *= m; return z + d < 45 ? spotAt(z + d) : null; }).find((q) => q && seen(V(q.x, q.y + 0.4, q.z), 2, 16, 0.9)); if (!p) return null; o = p.x - laneAt(p.z);
+    const b = beast('wagtail', 'magpie', { size: 0.62, fur: 0x2c2e36, cloth: 0x8e969e }), r = b.rig.root, side = any() < 0.5 ? 1 : -1, from = V(p.x + side * 7, p.y + 5, p.z - 1), a = from.clone(), to = p.clone(); let hop = 0, len = 1.3, legs = 0, sat = 0, off = false, trot = 0;
+    const fly = (q, n) => { a.copy(r.position); to.copy(q); hop = 0; len = n; sat = 0; cue('flutter', { n: 1, size: 0.35 }, r.position); if (legs) cue('peep', {}, r.position); }; b.at(from.x, from.y, from.z, 0);
+    return { secs: 40, at: r.position, need: 1.6, step(t, dt) {
+      if (this.done) return; const k = hop / len;
+      if (k < 1) { // it goes by dips
+        hop += dt; const e = clamp(hop / len), h = lerp(a.y, to.y, e) + Math.sin(e * Math.PI) * (off ? 0 : legs ? 1.1 : 0.2) + (e < 0.85 ? Math.sin(e * 15) * 0.14 : 0); r.position.set(lerp(a.x, to.x, e), h, lerp(a.z, to.z, e)); r.rotation.y = Math.atan2(to.x - a.x, to.z - a.z); b.s.alt = e < 1 ? 1 : 0; b.s.climb = e < 0.3 ? 0.5 : 0; b.step(dt, null, 6);
+        if (e >= 1) { if (off) { b.off(); this.done = true; now && (now.t = 99); } else trot = some(0.25, 0.6); } return;
+      }
+      sat += dt; b.s.alt = 0; b.s.climb = 0; const d = flat(r.position, P.pos), go = trot > 0 && sat > 0.3; if (go) { trot -= dt; r.position.z += dt * 1.5; r.position.x = laneAt(r.position.z) + (to.x - laneAt(to.z)); r.position.y = floor(r.position.x, r.position.z, r.position.y) ?? r.position.y; } b.step(dt, null, go ? 1.5 : 0); b.rig.j.tail.rotation.x += Math.max(0, Math.sin(sat * 11)) * 0.5 * (sat % 1.7 < 0.6 ? 1 : 0);
+      if (sat > 1.6 && trot <= 0 && any() < dt * 0.5) { trot = some(0.2, 0.5); sat = 0.31; }
+      if (d < 3.2 + X.speed * 0.4 || t > 24 || roused()) { const q = r.position.z + 5 + X.speed * 0.4; legs++; if (q > 46.5 || legs > 3 || t > 24 || roused()) { off = true; fly(V(r.position.x - side * 9, r.position.y + 6.5, r.position.z + 5), 1.7); } else fly(spotAt(q), 1); }
+    }, end() { b.off(); } };
+  }, (c) => c.day && !c.siege && P.pos.z > 27.5 && P.pos.z < 36 && Math.abs(P.pos.x - laneAt(P.pos.z)) < 4, 'lane');
+
   // The mill: the wheel goes round once, and there's nobeast at it.
   let spin = 0, turned = 0;
   first('wheel', 'mill', () => {
-    const p = HUB.clone().setY(2.2).setZ(51.3); if (!wheel || ![[3.2, 54.9], [2.2, 51.8], [2.6, 57], [0.9, 51.6]].some(([y, z]) => seen(V(HUB.x, y, z), 3, 40, 0.95) || seen(V(HUB.x + 1, y, z), 3, 40, 0.95))) return null; const from = turned; let paddle = 0;
-    return { secs: 10, step(t) { const k = sm(clamp((t - 0.6) / 8)); turned = from + k * TAU + (t > 8.4 ? Math.sin((t - 8.4) * 5) * 0.03 * Math.max(0, 1 - (t - 8.4)) : 0); if (!this.a) { this.a = 1; cue('wheel', {}, p); } const n = Math.floor(k * 14); if (n > paddle) { paddle = n; cue('paddle', { k: n }, HUB); bits(a_.set(HUB.x, 1.2, 54.9 + 2.9), 3, 0xb8d0d4, { speed: 0.6, size: 0.05, life: 0.6, up: 0.2 }); } if (t > 8.7 && !this.b) { this.b = 1; cue('knock', {}, p); } } };
+    const p = HUB.clone().setY(2.2).setZ(51.3), at = () => [[3.2, 54.9], [2.2, 51.8], [2.6, 57], [0.9, 51.6]].some(([y, z]) => seen(V(HUB.x, y, z), 3, 40, 0.95) || seen(V(HUB.x + 1, y, z), 3, 40, 0.95)); if (!wheel || !at()) return null; const from = turned; let paddle = 0;
+    return { secs: 10, at, need: 4, step(t) { const k = sm(clamp((t - 0.6) / 8)); turned = from + k * TAU + (t > 8.4 ? Math.sin((t - 8.4) * 5) * 0.03 * Math.max(0, 1 - (t - 8.4)) : 0); if (!this.a) { this.a = 1; cue('wheel', {}, p); } const n = Math.floor(k * 14); if (n > paddle) { paddle = n; cue('paddle', { k: n }, HUB); bits(a_.set(HUB.x, 1.2, 54.9 + 2.9), 3, 0xb8d0d4, { speed: 0.6, size: 0.05, life: 0.6, up: 0.2 }); } if (t > 8.7 && !this.b) { this.b = 1; cue('knock', {}, p); } } };
   });
 
   // Lammas Field: an apple comes off the tree, and rolls to her.
   const apple = () => {
-    const a = APPLES.find((q) => !q.off && seen(q.g.position, 3, 17, 0.9)); if (!a) return null; const p = a.g.position, y = lib.height(p.x, p.z) + 0.15, dx = P.pos.x - p.x, dz = P.pos.z - p.z, L = Math.hypot(dx, dz) || 1; let vy = 0, roll = 0, down = false;
-    a.off = true; return { secs: 6, step(t, dt) { if (t < 0.4) return; if (!down) { vy -= 9.5 * dt; p.y += vy * dt; if (p.y <= y) { down = true; p.y = y; vy = 1.6; roll = 1.7; cue('thud', {}, p); bits(p, 4, 0x8ab04a, { speed: 1.2, size: 0.05, life: 0.4 }); } return; }
+    const a = APPLES.find((q) => !q.off && seen(q.g.position, 3, 13, 0.9)); if (!a) return null; const p = a.g.position, y = lib.height(p.x, p.z) + 0.15, dx = P.pos.x - p.x, dz = P.pos.z - p.z, L = Math.hypot(dx, dz) || 1; let vy = 0, roll = 0, down = false;
+    a.off = true; return { secs: 6, at: p, need: 1.2, step(t, dt) { if (t < 0.4) return; if (!down) { vy -= 9.5 * dt; p.y += vy * dt; if (p.y <= y) { down = true; p.y = y; vy = 1.6; roll = 1.7; cue('thud', {}, p); bits(p, 4, 0x8ab04a, { speed: 1.2, size: 0.05, life: 0.4 }); } return; }
       if (vy !== 0) { vy -= 9.5 * dt; p.y += vy * dt; if (p.y < y && vy < 0) { p.y = y; vy = 0; } } roll = Math.max(0, roll - dt * 0.55); const s = roll * dt; p.x += (dx / L) * s; p.z += (dz / L) * s; if (vy === 0) p.y = lib.height(p.x, p.z) + 0.15; a.g.rotateOnWorldAxis(b_.set(dz / L, 0, -dx / L), s / 0.16); } };
   };
   first('apple', 'lammas', apple);
   /** A covey, out of the grass at her feet. */
   const covey = (o = {}) => () => {
     const p = ahead(4.5, 10); if (!p) return null; const from = grass(o.n || 7, 1.4, p); if (from.length < 4) return null;
-    return { secs: 7, step() { if (!this.a) { this.a = 1; this.l = upAll(from, { hue: BROWN, size: 0.62, speed: 11, round: 14, high: 3.2, secs: 6, away: true, beat: 24, spread: 0.25, ...o }); cue('flutter', { n: from.length, size: o.size || 0.6 }, p); } }, end() { letGo(this.l); } };
+    return { secs: 7, at() { return this.l?.find((b) => !b.gone && seen(b.p, 0, 60, 1)) ? true : null; }, need: 0.7, step() { if (!this.a) { this.a = 1; this.l = upAll(from, { hue: BROWN, size: 0.62, speed: 11, round: 14, high: 3.2, secs: 6, away: true, beat: 24, spread: 0.25, ...o }); cue('flutter', { n: from.length, size: o.size || 0.6 }, p); } }, end() { letGo(this.l); } };
   };
-  first('covey', 'lammas', covey(), (c) => c.day && time - came > 9);
+  first('covey', 'lammas', covey(), (c) => c.day && !c.siege && time - came > 9);
 
-  // The North Fields: a hare on the brow. It looks. It isn't there.
+  // The North Fields: a hare gets up out of its form, on the brow if there's one to see, with the pale of the fog behind
+  // it. It looks. It isn't there.
   const hare = () => {
-    const eye = camera.position, p = ahead(10, 18, { spread: 0.45, off: 0.08, tries: 30, up: 1.2, best: (q) => (q.y + 0.4 - eye.y) / flat(q, eye) }); if (!p) return null;
-    const b = beast('hare', 'hare', { size: 1.3, fur: 0x9a6a3c, cloth: 0x9a6a3c, belt: 0x9a6a3c }), to = () => Math.atan2(P.pos.x - p.x, P.pos.z - p.z), side = to() + (any() < 0.5 ? 1.5 : -1.5); b.at(p.x, p.y, p.z, side);
-    return { secs: 6.4, step(t, dt) { const r = b.rig.root, w = to(), d = Math.atan2(Math.sin(w - side), Math.cos(w - side)); b.s.look = clamp(d, -1.25, 1.25) * sm((t - 1.7) / 0.35); r.rotation.y = side + d * 0.35 * sm((t - 2) / 0.6); b.step(dt, null, 0);
-      if (t > 4.5) { const k = clamp((t - 4.5) / 0.16); r.position.y = p.y - k * 1.5; r.scale.y = 1 - k * 0.6; if (!this.a) { this.a = 1; bits(a_.set(p.x, p.y + 0.3, p.z), 6, 0xa8b060, { speed: 1.4, size: 0.07, life: 0.5 }); cue('rustle', {}, p); } if (k >= 1) b.off(); } }, end() { b.off(); } };
+    const eye = camera.position, p = ahead(8, 15, { spread: 0.5, off: 0.1, tries: 36, up: 0.9, best: (q) => { const d = eye.distanceTo(a_.set(q.x, q.y + 0.9, q.z)), k = (d + 45) / d; return X.clearTo(b_.copy(a_), c_.set(eye.x + (a_.x - eye.x) * k, eye.y + (a_.y - eye.y) * k, eye.z + (a_.z - eye.z) * k)) - flat(q, P.pos) * 0.8; } }); if (!p) return null; // how far she'd see past it: the further, the paler
+    const b = beast('hare', 'hare', { size: 1.3, fur: 0xa87444, cloth: 0xa87444, belt: 0xa87444 }), to = () => Math.atan2(P.pos.x - p.x, P.pos.z - p.z), side = to() + (any() < 0.5 ? 1.5 : -1.5); b.at(p.x, p.y, p.z, side);
+    return { secs: 6.9, at: V(p.x, p.y + 0.8, p.z), need: 1.6, step(t0, dt) { const t = t0 - 0.5, up = sm(t0 / 0.45), r = b.rig.root, w = to(), d = Math.atan2(Math.sin(w - side), Math.cos(w - side)); b.s.look = clamp(d, -1.25, 1.25) * sm((t - 1.7) / 0.35); r.rotation.y = side + d * 0.35 * sm((t - 2) / 0.6); b.step(dt, null, 0);
+      if (up < 1) { r.position.y = p.y - (1 - up) * 1.1; r.scale.y = 0.5 + 0.8 * up; if (!this.b) { this.b = 1; cue('rustle', {}, p); } } else if (t < 4.5) { r.position.y = p.y; r.scale.y = 1.3; }
+      if (t > 4.5) { const k = clamp((t - 4.5) / 0.16); r.position.y = p.y - k * 1.5; r.scale.y = 1.3 - k * 0.8; if (!this.a) { this.a = 1; bits(a_.set(p.x, p.y + 0.3, p.z), 6, 0xa8b060, { speed: 1.4, size: 0.07, life: 0.5 }); cue('rustle', {}, p); } if (k >= 1) b.off(); } }, end() { b.off(); } };
   };
   first('hare', 'fields', hare);
 
@@ -369,9 +411,9 @@ export default function make(X) {
   const rooks = () => {
     const p = ahead(6.5, 13, { up: 0.3, tries: 22 }), nests = NESTS.map((n) => V(...n)).filter((n) => flat(n, P.pos) < 42).sort(() => any() - 0.5); if (!p || nests.length < 4) return null; const from = grass(17, 4.5, p); if (from.length < 9) return null;
     const l = from.map((q) => bird(q.x, q.y + 0.1, q.z, { size: some(1.1, 1.35) }));
-    return { secs: 21, step(t) {
-      if (this.l) { if (t > this.at + this.n * 0.5 && this.n < 11) cue('rook', {}, this.l[this.n++ % this.l.length].p); return; }
-      if (t < 3 && flat(P.pos, p) > 6.5) return; letGo(l); this.at = t; this.n = 0; this.l = upAll(from, { size: 1.2, round: 11, high: 8, secs: 14, speed: 7.5, spread: 0.6, beat: 10 });
+    return { secs: 21, need: 1.5, at() { return this.l?.some((b) => b.aim && seen(b.p, 0, 60, 1)); }, step(t) {
+      if (this.l) { if (t > this.up + this.n * 0.5 && this.n < 11) cue('rook', {}, this.l[this.n++ % this.l.length].p); return; }
+      if (t < 3 && flat(P.pos, p) > 6.5) return; letGo(l); this.up = t; this.n = 0; this.l = upAll(from, { size: 1.2, round: 11, high: 8, secs: 14, speed: 7.5, spread: 0.6, beat: 10 });
       this.l.forEach((b, i) => { const n = nests[i % nests.length]; b.home.set(n.x + some(-1, 1), n.y + 0.25, n.z + some(-1, 1)); b.stay = true; }); cue('flutter', { n: 16, size: 1 }, p);
     }, end() { letGo(l); } };
   };
@@ -380,7 +422,7 @@ export default function make(X) {
   // The glow-worm meadow. By day, white moths go up out of the flowers. By night the worms go out where she walks (worms(), below).
   const moths = () => {
     const p = ahead(2.6, 5.5); if (!p) return null; const from = grass(16, 2.2, p); if (from.length < 6) return null;
-    return { secs: 13, step() { if (this.l) return; this.l = from.map((q, i) => bird(q.x, q.y, q.z, { hue: MOTH, size: 0.36 * some(0.8, 1.2), speed: 1.4, beat: 26, turn: 5, home: q, wait: any() * 1.8, aim(b, t) { const up = swell(t, 9, 0.4); b.to.set(q.x + Math.sin(t * 1.7 + i) * 1.3 * up, q.y + (0.7 + (i % 5) * 0.5) * up + Math.sin(t * 6 + i * 2) * 0.3, q.z + Math.cos(t * 1.3 + i * 2) * 1.3 * up); b.k = clamp(10 - t); if (t > 10) b.gone = true; } })); }, end() { letGo(this.l); } };
+    return { secs: 13, at: V(p.x, p.y + 1, p.z), need: 1.5, step() { if (this.l) return; this.l = from.map((q, i) => bird(q.x, q.y, q.z, { hue: MOTH, size: 0.36 * some(0.8, 1.2), speed: 1.4, beat: 26, turn: 5, home: q, wait: any() * 1.8, aim(b, t) { const up = swell(t, 9, 0.4); b.to.set(q.x + Math.sin(t * 1.7 + i) * 1.3 * up, q.y + (0.7 + (i % 5) * 0.5) * up + Math.sin(t * 6 + i * 2) * 0.3, q.z + Math.cos(t * 1.3 + i * 2) * 1.3 * up); b.k = clamp(10 - t); if (t > 10) b.gone = true; } })); }, end() { letGo(this.l); } };
   };
   first('moths', 'glow', moths, (c) => !c.dark);
   const WORMS = []; { const r = seeded('worms'); for (let i = 0; i < 20; i++) { const a = r() * TAU, d = 3 + r() * 13; WORMS.push([-132 + Math.cos(a) * d, -37 + Math.sin(a) * d * 0.6, 0.5 + r() * 0.5]); } }
@@ -394,26 +436,26 @@ export default function make(X) {
 
   // The Barrows: somebeast goes by behind the stopped door, with a light.
   first('passing', 'barrows', () => {
-    const p = V(-156, lib.height(-156, -47.8) + 1.15, -47.44); if (P.pos.y < 3 || !seen(V(p.x, p.y + 1, p.z + 1), 3, 27, 0.95)) return null; const l = light(p.x - 1.1, p.y, p.z, 1.15, 0xff9a38);
-    return { secs: 8, step(t) { const k = clamp((t - 0.8) / 5.6); l.p.set(p.x - 1.1 + 2.2 * k, p.y + Math.sin(t * 5) * 0.05, p.z); l.k = swell(k, 1, 0.3) * (0.62 + 0.1 * Math.sin(t * 9)); if (t > 0.8 && !this.a) { this.a = 1; cue('tread', { n: 9, far: 1 }, p); } }, end() { l.gone = true; } };
+    const p = V(-156, lib.height(-156, -47.8) + 1.15, -47.44); if (P.pos.y < 3 || !seen(V(p.x, p.y + 0.4, p.z + 0.5), 3, 19, 0.95)) return null; const l = light(p.x - 1.1, p.y, p.z, 1.15, 0xff9a38);
+    return { secs: 8, at: () => l.k > 0.2 && l.p, need: 1.5, step(t) { const k = clamp((t - 0.8) / 5.6); l.p.set(p.x - 1.1 + 2.2 * k, p.y + Math.sin(t * 5) * 0.05, p.z); l.k = swell(k, 1, 0.3) * (0.62 + 0.1 * Math.sin(t * 9)); if (t > 0.8 && !this.a) { this.a = 1; cue('tread', { n: 9, far: 1 }, p); } }, end() { l.gone = true; } };
   });
 
   // Under the barrow: a thread of dust from the roof, and a stone somewhere takes up its weight.
   const sift = (hue, o = {}) => () => {
     const p = ahead(3, 7.5, { spread: 0.4, up: 1.4, at: (x, z) => { const y = floor(x, z, P.pos.y - 3); return y !== null && Math.abs(y - P.pos.y) < 0.8 ? y : null; } }); if (!p) return null; const ceil = roof(p.x, p.y + 0.8, p.z), top = V(p.x, ceil, p.z);
-    return { secs: 5.5, step(t) { if (!this.a) { this.a = 1; cue(o.cue || 'stone', {}, top); } if (t > 0.6 && t < 4.6 && any() < 0.75 * swell(t, 5, 0.3)) trickle(a_.set(p.x + some(-0.1, 0.1), ceil, p.z + some(-0.1, 0.1)), hue, 2, { life: 0.9, ...o.fx }); if (t > 1.2 && !this.b) { this.b = 1; cue('pebbles', { n: 5, v: 0.5 }, p); } } };
+    return { secs: 5.5, at: V(p.x, p.y + 1, p.z), need: 1.5, step(t) { if (!this.a) { this.a = 1; cue(o.cue || 'stone', {}, top); } if (t > 0.6 && t < 4.6 && any() < 0.75 * swell(t, 5, 0.3)) trickle(a_.set(p.x + some(-0.1, 0.1), ceil, p.z + some(-0.1, 0.1)), hue, 2, { life: 0.95, size: 0.14, ...o.fx }); if (t > 1.3 && t < 5.2 && any() < 0.3) bits(a_.set(p.x, p.y + 0.06, p.z), 1, hue, { speed: 0.7, size: 0.13, life: 1.1, g: 0.6, up: 0.4, drag: 2 }); if (t > 1.2 && !this.b) { this.b = 1; cue('pebbles', { n: 5, v: 0.5 }, p); } } };
   };
   first('dust', 'barrowhalls', sift(0xd8d0bc));
-  first('hay', 'barnloft', sift(0xe0b85c, { cue: 'timber', fx: { size: 0.1, g: 1.6, life: 2 } }));
+  first('hay', 'barnloft', sift(0xe0b85c, { cue: 'timber', fx: { size: 0.15, g: 1.6, life: 2 } }));
 
   // The Mistwood: a lamp being carried through the trees goes behind one, and doesn't come out the other side.
   const lampGoes = (hue = WORM) => () => {
     const f = facing(), eye = camera.position; let hit = null;
-    for (let i = 0; i < 26 && !hit; i++) { const a = f + (i % 2 ? 1 : -1) * (0.06 + (i >> 1) * 0.026), d = clearAt(eye, a, 34); if (d > 13 && d < 27) for (const s of [1, -1]) { if (clearAt(eye, a + s * 0.09, 36) > d + 3 && clearAt(eye, a + s * 0.16, 36) > d + 2) { hit = { a, d, s }; break; } } }
-    if (!hit) return null; const { a, d, s } = hit, l = light(0, 0, 0, 0.7, hue), y = lib.height(eye.x + Math.sin(a) * d, eye.z + Math.cos(a) * d) + 0.95, R = d + 1.5;
-    return { secs: 9, step(t) { const k = clamp(t / 7), b = a + s * 0.24 * (1 - k) , x = eye0.x + Math.sin(b) * R, z = eye0.z + Math.cos(b) * R; l.p.set(x, y + Math.abs(Math.sin(t * 3.2)) * 0.09, z); l.k = clamp(t) * clamp((7 - t) / 0.35) * 0.95; if (!this.a) { this.a = 1; cue('leaves', { n: 6 }, l.p); } }, end() { l.gone = true; } };
+    for (let i = 0; i < 26 && !hit; i++) { const a = f + (i % 2 ? 1 : -1) * (0.06 + (i >> 1) * 0.026), d = clearAt(eye, a, 34); if (d > 13 && d < 27) for (const s of [1, -1]) { if (clearAt(eye, a + s * 0.09, 36) > d + 3 && clearAt(eye, a + s * 0.16, 36) > d + 2 && [0.09, 0.13, 0.17, 0.21, 0.24].every((w) => seen(V(eye.x + Math.sin(a + s * w) * (d + 1.5), lampY(eye, a, d), eye.z + Math.cos(a + s * w) * (d + 1.5)), 3, 40, 0.92))) { hit = { a, d, s }; break; } } }
+    if (!hit) return null; const { a, d, s } = hit, l = light(0, 0, 0, 0.7, hue), y = lampY(eye, a, d), R = d + 1.5;
+    return { secs: 9, at: () => l.k > 0.3 && l.p, need: 1.5, step(t) { const k = clamp(t / 7), b = a + s * 0.24 * (1 - k) , x = eye0.x + Math.sin(b) * R, z = eye0.z + Math.cos(b) * R; l.p.set(x, y + Math.abs(Math.sin(t * 3.2)) * 0.09, z); l.k = clamp(t) * clamp((7 - t) / 0.35) * 0.95; if (!this.a) { this.a = 1; cue('leaves', { n: 6 }, l.p); } }, end() { l.gone = true; } };
   };
-  const eye0 = V(0, 0, 0);
+  const eye0 = V(0, 0, 0), lampY = (eye, a, d) => lib.height(eye.x + Math.sin(a) * d, eye.z + Math.cos(a) * d) + 0.95;
   function clearAt(eye, a, far) { eye0.copy(eye); c_.set(eye.x + Math.sin(a) * far, Math.max(lib.height(eye.x + Math.sin(a) * far, eye.z + Math.cos(a) * far), P.pos.y - 2) + 1, eye.z + Math.cos(a) * far); return X.clearTo(eye, c_); }
   first('lantern', 'mistwood', lampGoes());
 
@@ -422,7 +464,7 @@ export default function make(X) {
   const nut = () => {
     const [x, z] = storeAt(2.4), y = lib.height(x, z); if (!seen(V(x, y + 0.5, z), 3.5, 19)) return null;
     const n = thing('nut', (B) => B.lump(mats.wood, 0, 0, 0, 0.12, 0.12, 0.12, C(0xb0682a), { n: 5, rings: 2, jitter: 0, solid: false })), d = beast('dormouse', 'dormouse', { size: 0.66 }), [hx, hz] = storeAt(1.2); let v = 1.5, st = 0; d.at(hx, lib.height(hx, hz) + 0.3, hz, 1.25); d.off(); let held = 0;
-    return { secs: 13, step(t, dt) {
+    return { secs: 13, at: n.position, need: 3, step(t, dt) {
       if (t < 2.6) { v += dt * 1.7 * Math.max(0, 1 - t / 2.6); const [a, b] = storeAt(v); n.position.set(a, lib.height(a, b) + 0.12, b); n.rotation.x += dt * 8 * (1 - t / 2.6); if (!this.a) { this.a = 1; cue('nut', { n: 3 }, n.position); } return; }
       if (t < 3.4) return; if (st === 0) { st = 1; d.rig.root.visible = true; cue('scurry', { n: 6 }, n.position); }
       const [nx, nz] = storeAt(v - 0.35); if (st === 1 && walk(d, nx, nz, 1.6, dt)) { st = 2; held = t; } if (st === 2) { d.step(dt, 'reach'); if (t - held > 0.6) { n.visible = false; } if (t - held > 1.1) { st = 3; cue('scurry', { n: 7 }, d.rig.root.position); } }
@@ -440,117 +482,117 @@ export default function make(X) {
   const skein = () => {
     const warm = /spring|summer/.test(c.season), s = any() < 0.5 ? 1 : -1, n = warm ? 8 : 11, far = warm ? 24 : 44, p0 = inSky(-s * 0.78, far, 0.26), p1 = inSky(s * 0.78, far * 1.15, 0.4), g = Math.atan2(p1.x - p0.x, p1.z - p0.z), sx = Math.sin(g), cz = Math.cos(g), v = warm ? 15 : 7.5, lift_ = (p1.y - p0.y) / Math.hypot(p1.x - p0.x, p1.z - p0.z);
     if (X.clearTo(camera.position, inSky(0, far * 0.7, 0.55)) < far * 0.6) return null;
-    return { secs: warm ? 6 : 13, step(t) {
+    return { secs: warm ? 6 : 13, need: 1.2, at() { return this.l?.some((b, i) => i % 3 === 0 && seen(b.p, 0, 90, 1)); }, step(t) {
       if (!this.l) this.l = Array.from({ length: n }, (_, i) => { const rank = (i + 1) >> 1, side = i % 2 ? 1 : -1, off = side * rank * (warm ? some(0.5, 1.4) : 1.35), back = rank * (warm ? some(0.4, 1.8) : 1.2) + (warm ? 0 : 3); return bird(p0.x - sx * back + cz * off, p0.y + (warm ? some(-1, 1) : side * rank * 0.12), p0.z - cz * back - sx * off, { hue: warm ? 0x2a2622 : GOOSE, size: warm ? 0.55 : 1.5, speed: v, beat: warm ? 22 : 8.5, yaw: g, turn: 2, v: V(sx * v, 0, cz * v), aim(b, t2) { b.to.set(b.p.x + sx * 10, b.p.y + 10 * lift_ + Math.sin(t2 * 0.8 + i) * 0.5, b.p.z + cz * 10); } }); });
       this.q = this.q ?? 0; if (t > this.q) { this.q = t + (warm ? 1.1 : 0.9); cue(warm ? 'swifts' : 'geese', { reach: 30 }, this.l[0].p); }
     }, end() { letGo(this.l); } };
   };
-  first('skein', 'ridge', skein, (c) => c.out);
+  first('skein', 'ridge', skein, (c) => c.out && !c.siege);
 
   // The Holloway: somebeast is walking along the top, on the other side of the bank, as fast as she is. When she stops, it does.
   first('beside', 'holloway', () => {
     if (P.pos.y > -2.5 || X.speed < 1) return null; const s = any() < 0.5 ? 1 : -1; let due = 0, steps = 0, still = 0;
-    return { secs: 14, step(t, dt) { const x = 60 + s * 9, p = a_.set(x, 0.6, P.pos.z).clone(); if (X.speed > 0.8) { still = 0; } else still += dt; if (t > due && (still < 0.75) && t > 0.5) { due = t + clamp(2 / Math.max(X.speed, 1.6), 0.3, 0.75); steps++; cue('tread', { n: 1 }, p); if (steps % 4 === 2) { const q = V(60 + s * 5.4, -1.4, P.pos.z + some(-1, 1.5)); bits(q, 4, 0x9a8a70, { speed: 0.9, size: 0.055, life: 1.1, g: 8, up: 0.2 }); cue('pebbles', { n: 4, v: 0.6 }, q); } } } };
+    return { secs: 14, step(t, dt) { const x = 60 + s * 9, p = a_.set(x, 0.6, P.pos.z).clone(); if (X.speed > 0.8) { still = 0; } else still += dt; if (t > due && (still < 0.75) && t > 0.5) { due = t + clamp(2 / Math.max(X.speed, 1.6), 0.3, 0.75); steps++; cue('tread', { n: 1 }, p); if (steps % 4 === 2) { const q = V(60 + s * 5.4, -1.4, P.pos.z + some(-1, 1.5)); bits(q, 5, 0xc0ac88, { speed: 0.9, size: 0.14, life: 1.3, g: 6, up: 0.2 }); cue('pebbles', { n: 4, v: 0.6 }, q); } } } };
   });
 
   // The ash bridge, and the top of the tower: a crow, or a jackdaw, comes down near her, has a look, and goes.
   const caller = (kind, near, far, at) => () => {
     const p = ahead(near, far, { spread: 0.6, up: 0.4, tries: 24, at }); if (!p) return null; const b = beast(kind, kind, { size: 0.9 }), f = facing() + some(-0.6, 0.6), from = V(p.x + Math.sin(f) * 13, p.y + 8, p.z + Math.cos(f) * 13), to = V(p.x - Math.sin(f + 1.4) * 15, p.y + 11, p.z - Math.cos(f + 1.4) * 15); b.at(from.x, from.y, from.z, f + Math.PI); b.s.alt = 1; let t0 = 0, h = 0;
-    return { secs: 11, step(t, dt) { const r = b.rig.root, me = Math.atan2(P.pos.x - p.x, P.pos.z - p.z);
+    return { secs: 11, at: b.rig.root.position, need: 2, step(t, dt) { const r = b.rig.root, me = Math.atan2(P.pos.x - p.x, P.pos.z - p.z);
       if (t < 1.8) { const k = sm(t / 1.8); r.position.lerpVectors(from, p, k); r.position.y = lerp(from.y, p.y, 1 - (1 - k) ** 1.6); b.s.alt = r.position.y - p.y; b.step(dt, null, 6); return; }
       if (!this.a) { this.a = 1; cue(kind === 'crow' ? 'rook' : 'daw', {}, p); t0 = t; } const near_ = flat(P.pos, p) < 2.3; if (t < 7.6 && !near_) { b.s.alt = 0; b.s.look = clamp(Math.atan2(Math.sin(me - r.rotation.y), Math.cos(me - r.rotation.y)), -1.2, 1.2) * ((t * 0.9) % 2 < 1.3 ? 1 : -0.4); r.position.copy(p); if (t > 4 && t < 4.6) { const k = (t - 4) / 0.6; r.position.y += Math.sin(k * Math.PI) * 0.2; r.rotation.y += dt * 1.6; } b.step(dt, null, 0); return; }
       if (!h) { h = t; cue('flutter', { n: 2, size: 1 }, p); } const k = clamp((t - h) / 2.6); r.rotation.y = Math.atan2(to.x - p.x, to.z - p.z); r.position.lerpVectors(p, to, k * k * 0.6 + k * 0.4); b.s.alt = Math.max(0.5, r.position.y - p.y); b.s.climb = 0.6; b.step(dt, null, 7); if (k >= 1) b.off(); }, end() { b.off(); } };
   };
   const bridge = (x, z) => { const y = floor(x, z, 0); return y !== null && Math.abs(y - P.pos.y) < 1.6 ? y : null; };
   const parapet = (x, z) => { const y = X.floorBelow(x, 26, z, 5)?.point.y; return y && y > 22.4 && y < 24.4 ? y : null; };
-  first('crow', 'ashbridge', caller('crow', 4.5, 9, bridge));
-  first('daw', 'tower', caller('jackdaw', 2.5, 9, parapet), (c) => !c.dark);
+  first('crow', 'ashbridge', caller('crow', 4.5, 9, bridge), (c) => !c.siege);
+  first('daw', 'tower', caller('jackdaw', 2.5, 9, parapet), (c) => !c.dark && !c.siege);
 
   // The stacks: a book comes off its shelf.
   first('book', 'stacks', () => {
-    const fl = P.pos.y, p = ahead(1.6, 4.2, { spread: 0.45, up: 0.8, tries: 20, at: (x, z) => { const y = X.floorBelow(x, fl + 1.2, z, 3)?.point.y; return y !== undefined && Math.abs(y - fl) < 0.2 ? y : null; } }); if (!p) return null;
+    const fl = P.pos.y, p = ahead(1.6, 4.2, { spread: 0.45, up: 0.8, tries: 30, low: true, at: (x, z) => { const y = X.floorBelow(x, fl + 1.2, z, 3)?.point.y; return y !== undefined && Math.abs(y - fl) < 0.2 ? y : null; } }); if (!p) return null;
     const b = thing('book', (B) => { B.box(mats.wood, 0, 0, 0, 0.5, 0.12, 0.38, C(0xa83a2c), { solid: false }); B.box(mats.cloth, 0.012, 0.012, 0, 0.49, 0.088, 0.35, C(0xfff6dc), { solid: false }); }); b.position.set(p.x, p.y + 1.75, p.z); let vy = 0, down = false;
-    return { secs: 26, step(t, dt) { if (down) return; vy -= 9.8 * dt; b.position.y += vy * dt; b.rotation.set(t * 4.5, 0.7, t * 2); if (b.position.y <= p.y + 0.02) { down = true; b.position.y = p.y + 0.02; b.rotation.set(0, 0.7, 0); cue('bookfall', {}, p); bits(a_.set(p.x, p.y + 0.1, p.z), 14, 0xa89e88, { speed: 1.1, size: 0.05, life: 1.2, g: 0.4, up: 0.3 }); } } };
+    return { secs: 26, at: b.position, need: 1, step(t, dt) { if (down) return; vy -= 9.8 * dt; b.position.y += vy * dt; b.rotation.set(t * 4.5, 0.7, t * 2); if (b.position.y <= p.y + 0.02) { down = true; b.position.y = p.y + 0.02; b.rotation.set(0, 0.7, 0); cue('bookfall', {}, p); bits(a_.set(p.x, p.y + 0.1, p.z), 14, 0xa89e88, { speed: 1.1, size: 0.05, life: 1.2, g: 0.4, up: 0.3 }); } } };
   });
 
   // The Underhedge: small feet run over, along the roof of it, and the earth comes down behind them.
   first('feet', 'underhedge', () => {
-    const f = facing(), s = any() < 0.5 ? 1 : -1, g = f + s * 1.2, y = roof(P.pos.x, P.pos.y + 0.9, P.pos.z), p = V(P.pos.x + Math.sin(f) * 4.6 - Math.sin(g) * 3.4, y, P.pos.z + Math.cos(f) * 4.6 - Math.cos(g) * 3.4);
-    return { secs: 5, step(t) { const k = clamp((t - 0.4) / 2); if (!this.a && t > 0.3) { this.a = 1; cue('scurry', { n: 16, big: 1 }, p); } if (k <= 0 || k >= 1 || (this.n = (this.n || 0) + 1) % 3) return; const x = p.x + Math.sin(g) * 6.8 * k, z = p.z + Math.cos(g) * 6.8 * k, h = roof(x, P.pos.y + 0.9, z); if (X.clearTo(a_.set(P.pos.x, P.pos.y + 1, P.pos.z), b_.set(x, P.pos.y + 1, z)) > flat(P.pos, b_) - 0.2) trickle(a_.set(x, h, z), 0xd8b480, 5, { size: 0.12, life: 1.1 }); } };
+    const f = facing(), s = any() < 0.5 ? 1 : -1, g = f + s * 1.2, r = Math.min(4.6, Math.max(1.2, X.clearTo(V(P.pos.x, P.pos.y + 1, P.pos.z), V(P.pos.x + Math.sin(f) * 6, P.pos.y + 1, P.pos.z + Math.cos(f) * 6)) - 0.8)), y = roof(P.pos.x, P.pos.y + 0.9, P.pos.z), p = V(P.pos.x + Math.sin(f) * r - Math.sin(g) * 3.4, y, P.pos.z + Math.cos(f) * r - Math.cos(g) * 3.4);
+    return { secs: 5, step(t) { const k = clamp((t - 0.4) / 2); if (!this.a && t > 0.3) { this.a = 1; cue('scurry', { n: 16, big: 1 }, p); } if (k <= 0 || k >= 1 || (this.n = (this.n || 0) + 1) % 9) return;  const x = p.x + Math.sin(g) * 6.8 * k, z = p.z + Math.cos(g) * 6.8 * k, h = roof(x, P.pos.y + 0.9, z); if (X.clearTo(a_.set(P.pos.x, P.pos.y + 1, P.pos.z), b_.set(x, P.pos.y + 1, z)) > flat(P.pos, b_) - 0.2) { trickle(a_.set(x, h, z), 0xe0bc88, 7, { size: 0.16, life: 1.1, speed: 0.6 }); const y0 = P.pos.y; later.push({ t: 0.85, go: () => bits(V(x, y0 + 0.08, z), 2, 0xe0bc88, { speed: 0.9, size: 0.13, life: 0.8, g: 1, up: 0.5, drag: 2 }) }); } } };
   });
 
   // The culvert: a bit of bark comes down the drain with a light on it, and goes on under the hill.
   first('boat', 'culvert', () => {
-    if (Math.abs(P.pos.z - 55) > 7) return null; const b = thing('boat', (B) => { B.lump(mats.wood, 0, 0.06, 0, 0.26, -0.09, 0.13, C(0x6a4a2c), { n: 7, rings: 1, cut: 0, jitter: 0, solid: false }); B.stem(mats.cloth, 0, 0.03, 0, 0.025, 0.025, 0.13, C(0xf4ecd0), { n: 5, solid: false }); }), l = light(0, 0, 0, 0.34, RUSH); let x = 88.6;
-    return { secs: 26, step(t, dt) { x -= dt * 0.62; b.position.set(x, -5.95 + Math.sin(t * 2.1) * 0.012, 55 + Math.sin(t * 0.7) * 0.12); b.rotation.set(0, Math.sin(t * 0.5) * 0.4, Math.sin(t * 2.4) * 0.05); l.p.set(x, -5.72, b.position.z); l.k = (0.8 + Math.sin(t * 11) * 0.12) * clamp((x - 73) * 0.8) * clamp(t); if (!this.a) { this.a = 1; cue('drip', {}, l.p); } }, end() { b.visible = false; l.gone = true; } };
+    if (Math.abs(P.pos.z - 55) > 7 || [87, 84, 81, 78].filter((x) => seen(V(x, -5.72, 55), 1.5, 24, 0.9)).length < 2) return null; const b = thing('boat', (B) => { B.lump(mats.wood, 0, 0.06, 0, 0.26, -0.09, 0.13, C(0x6a4a2c), { n: 7, rings: 1, cut: 0, jitter: 0, solid: false }); B.stem(mats.cloth, 0, 0.03, 0, 0.025, 0.025, 0.13, C(0xf4ecd0), { n: 5, solid: false }); }), l = light(0, 0, 0, 0.34, RUSH); let x = 88.6;
+    return { secs: 26, at: l.p, need: 2, step(t, dt) { x -= dt * 0.62; b.position.set(x, -5.95 + Math.sin(t * 2.1) * 0.012, 55 + Math.sin(t * 0.7) * 0.12); b.rotation.set(0, Math.sin(t * 0.5) * 0.4, Math.sin(t * 2.4) * 0.05); l.p.set(x, -5.72, b.position.z); l.k = (0.8 + Math.sin(t * 11) * 0.12) * clamp((x - 73) * 0.8) * clamp(t); if (!this.a) { this.a = 1; cue('drip', {}, l.p); } }, end() { b.visible = false; l.gone = true; } };
   });
 
   // The Springhead: a bucket comes down the old well, stops, is tugged twice, and goes up.
   first('bucket', 'springhead', () => {
     const p = V(112.6, -3, -38.8); if (!seen(V(p.x, -2, p.z), 2.5, 15, 0.95)) return null; const b = thing('bucket', (B) => { B.stem(mats.wood, 0, 0, 0, 0.2, 0.26, 0.42, C(0x8a6a44), { n: 8, solid: false, cap: C(0x20303a) }); B.limb(mats.wood, V(-0.25, 0.4, 0), V(0, 0.66, 0), 0.02, 0.02, C(0x4a4a50), { n: 4 }); B.limb(mats.wood, V(0.25, 0.4, 0), V(0, 0.66, 0), 0.02, 0.02, C(0x4a4a50), { n: 4 }); B.limb(mats.cloth, V(0, 0.66, 0), V(0, 7, 0), 0.03, 0.03, C(0xd8c890), { n: 4 }); });
-    return { secs: 14, step(t) { const down = sm(t / 4), up = sm((t - 8.4) / 5), tug = t > 6.2 && t < 7.8 ? Math.abs(Math.sin((t - 6.2) * 3.9)) * 0.14 : 0; b.position.set(p.x + Math.sin(t * 1.4) * 0.05 * (1 - down), p.y + 0.25 + 4.4 * (1 - down) + 4.6 * up + tug, p.z); b.rotation.y = Math.sin(t * 0.6) * 0.8; if (!this.a) { this.a = 1; cue('bucket', { down: 1 }, p); } if (t > 4 && !this.b) { this.b = 1; cue('knock', {}, p); } if (t > 8.4 && !this.d) { this.d = 1; cue('bucket', {}, p); } if (t > 8.6 && any() < 0.12) trickle(a_.copy(b.position), 0xa8d0dc, 1); }, end() { b.visible = false; } };
+    return { secs: 14, at: b.position, need: 2, step(t) { const down = sm(t / 4), up = sm((t - 8.4) / 5), tug = t > 6.2 && t < 7.8 ? Math.abs(Math.sin((t - 6.2) * 3.9)) * 0.14 : 0; b.position.set(p.x + Math.sin(t * 1.4) * 0.05 * (1 - down), p.y + 0.25 + 4.4 * (1 - down) + 4.6 * up + tug, p.z); b.rotation.y = Math.sin(t * 0.6) * 0.8; if (!this.a) { this.a = 1; cue('bucket', { down: 1 }, p); } if (t > 4 && !this.b) { this.b = 1; cue('knock', {}, p); } if (t > 8.4 && !this.d) { this.d = 1; cue('bucket', {}, p); } if (t > 8.6 && any() < 0.12) trickle(a_.copy(b.position), 0xa8d0dc, 1); }, end() { b.visible = false; } };
   });
 
   // The Carr: a kingfisher, low over the water, there and gone.
   const kingfisher = () => {
     const p = water(4, 10); if (!p) return null; const f = facing(), s = any() < 0.5 ? 1 : -1, g = f + s * 1.45, sx = Math.sin(g), cz = Math.cos(g);
-    return { secs: 5.5, step(t) { if (!this.b) this.b = bird(p.x - sx * 14, p.y + 1.1, p.z - cz * 14, { hue: 0x20c0ff, size: 1, speed: 11, beat: 34, yaw: g, turn: 4, v: V(sx * 11, 0, cz * 11), aim(b) { b.to.set(b.p.x + sx * 8, p.y + 0.8, b.p.z + cz * 8); } }); if (!this.c) { this.c = 1; cue('peep', {}, this.b.p); } if (t > 1.35 && !this.d) { this.d = 1; ripple(p.x, p.z, 1.3, 2.6); cue('plip', {}, p); } }, end() { letGo([this.b]); } };
+    return { secs: 5.5, need: 0.4, at() { return this.b?.p; }, step(t) { if (!this.b) this.b = bird(p.x - sx * 14, p.y + 1.1, p.z - cz * 14, { hue: 0x20c0ff, size: 1, speed: 11, beat: 34, yaw: g, turn: 4, v: V(sx * 11, 0, cz * 11), aim(b) { b.to.set(b.p.x + sx * 8, p.y + 0.8, b.p.z + cz * 8); } }); if (!this.c) { this.c = 1; cue('peep', {}, this.b.p); } if (t > 1.35 && !this.d) { this.d = 1; ripple(p.x, p.z, 1.3, 2.6); cue('plip', {}, p); } }, end() { letGo([this.b]); } };
   };
-  first('kingfisher', 'carr', kingfisher, (c) => !c.dark);
+  first('kingfisher', 'carr', kingfisher, (c) => !c.dark && !c.siege);
   // A ring on the water, and another. Nobeast there.
-  const ringOut = () => { const p = water(3.5, 13); if (!p) return null; let n = 0; return { secs: 7, step(t) { if (t > n * 1.7 && n < 4) { ripple(p.x + n * 0.7, p.z + (n % 2) * 0.5, 2.3, 3); cue('plip', { low: n % 2 }, p); n++; } } }; };
-  first('rings', 'carr', ringOut, (c) => c.dark);
+  const ringOut = () => { const p = water(3.5, 13); if (!p) return null; let n = 0; return { secs: 7, at: p, need: 1.5, step(t) { if (t > n * 1.7 && n < 4) { ripple(p.x + n * 0.7, p.z + (n % 2) * 0.5, 2.3, 3); cue('plip', { low: n % 2 }, p); n++; } } }; };
+  first('rings', 'carr', ringOut, (c) => c.dark || c.siege);
   first('millrings', 'mill', ringOut, () => time - came > 12); // where she can't see the wheel
 
   // Heronsholme, when it has nobeast to stand on it: a grey feather comes down, and lies on the water.
   first('feather', 'heron', () => {
     const p = water(3.5, 10); if (!p) return null; const f = thing('feather', (B) => { B.box(mats.cloth, 0, 0, 0, 0.09, 0.012, 0.42, C(0xa8b4c0), { solid: false }); B.box(mats.cloth, 0, 0.004, -0.22, 0.02, 0.014, 0.16, C(0xf0f0ec), { solid: false }); });
-    return { secs: 22, step(t) { const k = clamp(t / 8.5), h = 5.2 * (1 - k); f.position.set(p.x + Math.sin(t * 1.5) * 0.9 * (1 - k) + t * 0.02, p.y + 0.03 + h, p.z + Math.cos(t * 1.1) * 0.5 * (1 - k)); f.rotation.set(Math.cos(t * 1.5) * 0.6 * (1 - k), t * 0.35, Math.sin(t * 1.5) * 0.9 * (1 - k)); if (k >= 1 && !this.a) { this.a = 1; ripple(p.x, p.z, 0.9, 3); } }, end() { f.visible = false; } };
+    return { secs: 22, at: f.position, need: 2, step(t) { const k = clamp(t / 8.5), h = 5.2 * (1 - k); f.position.set(p.x + Math.sin(t * 1.5) * 0.9 * (1 - k) + t * 0.02, p.y + 0.03 + h, p.z + Math.cos(t * 1.1) * 0.5 * (1 - k)); f.rotation.set(Math.cos(t * 1.5) * 0.6 * (1 - k), t * 0.35, Math.sin(t * 1.5) * 0.9 * (1 - k)); if (k >= 1 && !this.a) { this.a = 1; ripple(p.x, p.z, 0.9, 3); } }, end() { f.visible = false; } };
   });
 
   // Inside the great pollard: somebeast up in the crown is eating nuts, and dropping the shells.
   first('shells', 'pollard', () => {
     const p = ahead(2, 5.5, { spread: 0.5, up: 0.5, at: (x, z) => (Math.hypot(x - 132, z - 54) < 5 ? floor(x, z, 0) : null) }); if (!p) return null; const at = [0.4, 1.7, 2.9, 5.6]; let n = 0;
-    return { secs: 9, step(t) { while (n < 4 && t > at[n]) { const x = p.x + some(-0.5, 0.5), z = p.z + some(-0.5, 0.5); bits(a_.set(x, p.y + 5.4, z), 3, 0xd89a58, { speed: 0.25, size: 0.12, life: 1.3, g: 9, up: 0, drag: 0.1 }); const q = V(x, p.y, z); setTimeoutIn(1.05, () => cue('nut', { n: 2 }, q)); n++; } } };
+    return { secs: 9, at: V(p.x, p.y + 1, p.z), need: 1.5, step(t) { while (n < 4 && t > at[n]) { const x = p.x + some(-0.5, 0.5), z = p.z + some(-0.5, 0.5); bits(a_.set(x, p.y + 5.4, z), 3, 0xf0b468, { speed: 0.35, size: 0.18, life: 1.3, g: 9, up: 0, drag: 0.1 }); const q = V(x, p.y, z); setTimeoutIn(1.05, () => cue('nut', { n: 2 }, q)); n++; } } };
   });
   const later = []; const setTimeoutIn = (s, go) => later.push({ t: s, go });
 
   // The hill's foot: Tally's toll bar dips, and lifts again. There's nobeast at it.
   first('bar', 'hillfoot', () => {
     const p = V(98, 3, 10.4); if (!bar || !seen(p, 4, 26, 0.95)) return null;
-    return { secs: 7, step(t) { const k = sm((t - 0.5) / 2.2) * (1 - sm((t - 3.6) / 1.4)); bar.g.quaternion.setFromAxisAngle(bar.axis, -0.5 * k - (t > 5 ? Math.sin((t - 5) * 9) * 0.03 * Math.max(0, 1 - (t - 5)) : 0)); if (t > 0.4 && !this.a) { this.a = 1; cue('timber', { v: 0.8 }, p); } if (t > 5 && !this.b) { this.b = 1; cue('knock', {}, p); } }, end() { bar.g.quaternion.identity(); } };
+    return { secs: 7, at: p, need: 1.5, step(t) { const k = sm((t - 0.5) / 2.2) * (1 - sm((t - 3.6) / 1.4)); bar.g.quaternion.setFromAxisAngle(bar.axis, -0.5 * k - (t > 5 ? Math.sin((t - 5) * 9) * 0.03 * Math.max(0, 1 - (t - 5)) : 0)); if (t > 0.4 && !this.a) { this.a = 1; cue('timber', { v: 0.8 }, p); } if (t > 5 && !this.b) { this.b = 1; cue('knock', {}, p); } }, end() { bar.g.quaternion.identity(); } };
   });
 
   // Tithe Hill: a lark goes up off the strips, singing, until there's only the song.
   const lark = () => {
     const p = ahead(4.5, 9.5); if (!p) return null;
-    return { secs: 17, step(t) { if (!this.b) { this.b = bird(p.x, p.y + 0.1, p.z, { hue: 0xc8a468, size: 0.95, speed: 2, beat: 26, turn: 4, aim(b, s) { b.speed = 2 + s * 0.4; b.to.set(p.x + Math.sin(s * 0.9) * 1.6, p.y + 40, p.z + Math.cos(s * 0.9) * 1.6); b.k = clamp((15 - s) / 3); } }); this.q = 0.6; cue('flutter', { n: 1, size: 0.4 }, p); } if (t > this.q) { this.q = t + 2.4; cue('lark', { t }, this.b.p); } }, end() { letGo([this.b]); } };
+    return { secs: 17, need: 0.6, at() { return this.b?.p; }, step(t) { if (!this.b) { this.b = bird(p.x, p.y + 0.1, p.z, { hue: 0xc8a468, size: 0.95, speed: 2, beat: 26, turn: 4, aim(b, s) { b.speed = 2 + s * 0.4; b.to.set(p.x + Math.sin(s * 0.9) * 1.6, p.y + 40, p.z + Math.cos(s * 0.9) * 1.6); b.k = clamp((15 - s) / 3); } }); this.q = 0.6; cue('flutter', { n: 1, size: 0.4 }, p); } if (t > this.q) { this.q = t + 2.4; cue('lark', { t }, this.b.p); } }, end() { letGo([this.b]); } };
   };
-  first('lark', 'hill', lark, (c) => c.day && c.wind < 1.6);
+  first('lark', 'hill', lark, (c) => c.day && !c.siege && c.wind < 1.6);
   // By night, from the hill: the lights up to the Granary go out one by one, in order, and each takes as long as the last.
   const count = () => {
     const row = LAMPS.filter((l) => l.tally && l.on && l.up); if (row.length < 7 || !row.some((l) => seen(l.glow.p, 5, 75, 0.95))) return null;
-    return { secs: 16, step(t) { row.forEach((l, i) => { const off = 0.8 + i * 0.9, on = 9 + i * 0.9; l.on = t > off && t < on ? 0 : 1; if (t > off && !l.said) { l.said = 1; cue('tick', { far: 1 }, l.glow.p); } else if (t > on && l.said === 1) { l.said = 2; cue('tick', { far: 1 }, l.glow.p); } }); }, end() { for (const l of row) { l.on = 1; l.said = 0; } } };
+    return { secs: 16, need: 3, at: () => row.some((l) => seen(l.glow.p, 5, 75, 1)), step(t) { row.forEach((l, i) => { const off = 0.8 + i * 0.9, on = 9 + i * 0.9; l.on = t > off && t < on ? 0 : 1; if (t > off && !l.said) { l.said = 1; cue('tick', { far: 1 }, l.glow.p); } else if (t > on && l.said === 1) { l.said = 2; cue('tick', { far: 1 }, l.glow.p); } }); }, end() { for (const l of row) { l.on = 1; l.said = 0; } } };
   };
   first('count', 'hill', count, (c) => c.dark);
 
   // The Tithe Barn: white doves off the yard, a clap of them, round once and over the roof.
   first('doves', 'barn', () => {
     const p = ahead(5.5, 13, { up: 0.2 }); if (!p) return null; const from = grass(10, 2.2, p); if (from.length < 5) return null; const l = from.map((q) => bird(q.x, q.y + 0.05, q.z, { hue: DOVE, size: 0.72 }));
-    return { secs: 14, step(t) { if (!this.a && (t > 3.4 || flat(P.pos, p) < 5)) { this.a = 1; letGo(l); this.l = upAll(from, { hue: DOVE, size: 0.72, speed: 9, round: 7, high: 7, secs: 8.5, away: true, beat: 17, spread: 0.3 }); cue('flutter', { n: 10, size: 0.8 }, p); } }, end() { letGo(l); letGo(this.l); } };
-  }, (c) => !c.dark);
+    return { secs: 14, need: 1, at() { return this.l?.some((b) => !b.gone && seen(b.p, 0, 60, 1)); }, step(t) { if (!this.a && (t > 3.4 || flat(P.pos, p) < 5)) { this.a = 1; letGo(l); this.l = upAll(from, { hue: DOVE, size: 0.72, speed: 9, round: 7, high: 7, secs: 8.5, away: true, beat: 17, spread: 0.3 }); cue('flutter', { n: 10, size: 0.8 }, p); } }, end() { letGo(l); letGo(this.l); } };
+  }, (c) => !c.dark && !c.siege);
   first('barnlights', 'barn', count, (c) => c.dark);
 
   // The Granary, with nobeast to count it: a bin lets a little grain go. A sparrow comes for it.
   first('grain', 'granary', () => {
     const y = lib.arenas['place/granary'].floor, p = V(100.6, y + 1.5, -53.4); if (!seen(p, 2.5, 18, 0.95)) return null; const f = V(101.2, y, -53.2);
-    return { secs: 14, step(t) { if (t < 4 && any() < 0.8) trickle(a_.set(p.x + some(-0.05, 0.05), p.y, p.z), 0xf0c04c, 2, { life: 0.7 }); if (!this.a) { this.a = 1; cue('pour', {}, p); } if (t > 5 && !this.b) { this.b = bird(f.x + 4, y + 5, f.z + 3, { hue: BROWN, size: 0.7, speed: 5, beat: 24, turn: 4, aim(b, s) { if (s > 6) { b.to.set(f.x + 5, y + 7, f.z + 4); b.k = clamp(8 - s); return; } b.to.set(f.x, y + 0.1, f.z); if (b.p.distanceTo(b.to) < 0.35) { b.p.copy(b.to); b.hold = b.aim; b.aim = null; } } }); cue('flutter', { n: 1, size: 0.4 }, f); } if (t > 10.5 && this.b?.hold && !this.b.aim) { this.b.t = 6; this.b.aim = this.b.hold; cue('flutter', { n: 1, size: 0.4 }, f); } }, end() { letGo([this.b]); } };
+    return { secs: 14, at: p, need: 2, step(t) { if (t < 4 && any() < 0.8) trickle(a_.set(p.x + some(-0.05, 0.05), p.y, p.z), 0xf0c04c, 2, { life: 0.7 }); if (!this.a) { this.a = 1; cue('pour', {}, p); } if (t > 5 && !this.b) { this.b = bird(f.x + 4, y + 5, f.z + 3, { hue: BROWN, size: 0.7, speed: 5, beat: 24, turn: 4, aim(b, s) { if (s > 6) { b.to.set(f.x + 5, y + 7, f.z + 4); b.k = clamp(8 - s); return; } b.to.set(f.x, y + 0.1, f.z); if (b.p.distanceTo(b.to) < 0.35) { b.p.copy(b.to); b.hold = b.aim; b.aim = null; } } }); cue('flutter', { n: 1, size: 0.4 }, f); } if (t > 10.5 && this.b?.hold && !this.b.aim) { this.b.t = 6; this.b.aim = this.b.hold; cue('flutter', { n: 1, size: 0.4 }, f); } }, end() { letGo([this.b]); } };
   });
 
   // The Burning: a line of embers wakes under the ash, one after the next, as if something breathed along it.
   const embers = () => {
     const f = facing(), g = f + (any() < 0.5 ? 1.1 : -1.1), m = ahead(5, 12, { spread: 0.3 }); if (!m) return null; const row = []; for (let i = 0; i < 11; i++) { const u = (i - 5) * 1.05, x = m.x + Math.sin(g) * u + some(-0.3, 0.3), z = m.z + Math.cos(g) * u + some(-0.3, 0.3), y = lib.height(x, z); row.push(light(x, y + 0.08, z, some(0.35, 0.6), i % 3 ? 0xff5a1c : 0xff8a30)); }
-    return { secs: 7.5, step(t) { row.forEach((l, i) => { l.k = swell(clamp(t - 0.4 - i * 0.36, 0, 2.4), 2.4, 0.4); if (l.k > 0.6 && any() < 0.02) bits(l.p, 1, 0xff8a3a, { speed: 0.5, size: 0.035, life: 1.2, g: -1, up: 1 }); }); if (!this.a) { this.a = 1; cue('ember', {}, m); } }, end() { for (const l of row) l.gone = true; } };
+    return { secs: 7.5, at: m, need: 2, step(t) { row.forEach((l, i) => { l.k = swell(clamp(t - 0.4 - i * 0.36, 0, 2.4), 2.4, 0.4); if (l.k > 0.6 && any() < 0.02) bits(l.p, 1, 0xff8a3a, { speed: 0.5, size: 0.035, life: 1.2, g: -1, up: 1 }); }); if (!this.a) { this.a = 1; cue('ember', {}, m); } }, end() { for (const l of row) l.gone = true; } };
   };
   first('embers', 'burning', embers);
 
@@ -575,7 +617,7 @@ export default function make(X) {
   after('kingfisher2', WET, kingfisher, (c) => c.day && !c.siege);
   after('moths2', at('glow', 'lammas', 'fields', 'coppice'), moths, (c) => /spring|summer/.test(c.season) && c.day);
   after('crow2', at('ashbridge', 'ridge', 'barrows', 'burning', 'hillfoot'), caller('crow', 5, 11, open), (c) => !c.dark && !c.siege, 0.8);
-  after('lark2', at('fields', 'barrows'), lark, (c) => /spring|summer/.test(c.season) && c.day);
+  after('lark2', at('fields', 'barrows'), lark, (c) => /spring|summer/.test(c.season) && c.day && !c.siege);
   after('count2', at('hill', 'hillfoot', 'barn'), count, (c) => c.dark);
   after('embers2', null, embers, (c) => c.burnt && c.out);
   // every rook there is, going home over her head as the light goes
@@ -625,6 +667,7 @@ export default function make(X) {
     ninefold: { p: [-156, 11, -54], birds: [20, 0x2a2630, 0.7, 18, 0], cue: 'stone' },
     stillwater: { p: [12, 9, 72], birds: [1, 0xa4b0bc, 2.5, 4, 0.2], cue: 'croak' },
     brackwater: { p: [132, 10, 54], birds: [6, 0x6a6a5c, 0.95, 17, 0], cue: 'boom' },
+    springhead: { p: [132, 10, 54], glow: [WORM, 4, 4], cue: 'drip' },
     oldsmoke: { p: [181, 7, 18], glow: [0xff4a14, 1, 9], birds: [4, ROOK, 0.8, 13, 0], cue: 'cough' },
     casting: { p: [-165, 9, -34.6], glow: [0xff7a2a, 2, 5], cue: 'mallet' }, granary: { p: [106.6, 11, -40], row: 1, cue: 'tick' }, ledger: { p: [106.6, 11, -40], row: 1, cue: 'tick' },
     ring: { p: [T.x, T.top + 3, T.z], birds: [9, ROOK, 0.65, 13, 0], cue: 'timber' }, eat: { p: [-12, 8, 20], glow: [RUSH, 2, 3], cue: 'ladle' },
@@ -643,13 +686,15 @@ export default function make(X) {
 
   // ---- the mill, on the first morning and until Gnaw's down: its north windows lit, somebeast going by behind them, and
   // the stones knocking on the wind. The nearer she is the less it's for finding.
-  let knockAt = 0, puffAt = 0, by = 0; const STACK = V(-10.3, lib.height(-13.2, 54.9) + 9.6, 52.5);
+  // It knocks often for her first couple of minutes with the blade, then seldom, and comes back when she next goes out by the south gate.
+  let knockAt = 0, knocks = 0, within = true, puffAt = 0, by = 0; const GATE = lib.gates?.find((g) => g.side === 'south')?.p, STACK = V(-10.3, lib.height(-13.2, 54.9) + 9.6, 52.5);
   function mill(dt) {
     const d = Math.hypot(P.pos.x + 13.2, P.pos.z - 54.9), up = c.down && !c.down.has('gnaw'), near = d < 95 && P.pos.y > -2;
     if (!near) { for (const l of PANES) l.k = 0; return; }
     by += dt; const gone = (i) => { const s = (by + i * 1.1) % 13; return up && s < 1.1 ? 1 - 0.75 * Math.sin((s / 1.1) * Math.PI) : 1; };
     PANES.forEach((l, i) => { l.k = (up ? 0.5 + 0.45 * clamp((d - 10) / 20) : 0.4) * gone(i) * (0.94 + 0.06 * Math.sin(time * 5 + i * 3)); });
-    if (up && time > knockAt && d > 13 && !busy()) { knockAt = time + some(8, 14); if (facts().has?.('tool/blade')) cue('millknock', { way: 1 }, V(-13.2, 3, 54.9)); }
+    if (GATE && within !== P.pos.z < GATE.z) { within = !within; if (!within && knocks > 8 && Math.abs(P.pos.x - GATE.x) < 6) { knocks = 8; knockAt = Math.min(knockAt, time + 2); } }
+    if (up && time > knockAt && d > 13 && !busy()) { knockAt = time + 6; if (facts().has?.('tool/blade')) { knocks++; knockAt = time + some(8, 14) * clamp(1 + (knocks - 13) * 0.35, 1, 4.2); cue('millknock', { way: 1 }, V(-13.2, 3, 54.9)); } }
     if (d < 70 && time > puffAt) { puffAt = time + 0.42; bits(a_.copy(STACK), 1, c.dark ? 0x4c4a56 : 0xc4baae, { speed: 0.12, size: 0.42, life: 5, g: -0.32, up: 1.4, drag: 0.35 }); } // somebeast has a fire in there
     if (up || !wheel) return; const v = 0.42; turned += dt * v; if (turned > TAU) turned -= TAU;
   }
@@ -659,12 +704,12 @@ export default function make(X) {
   // can remember of a tune, and a page asleep on the flags. She sits up. Then it's hers, from where the ordinary camera
   // already is. Any key, click, stick or touch and it's hers at once.
   let wake = null, shaft = null;
-  const glass = document.getElementById('glass');
+  const glass = document.getElementById('glass'), pads = document.getElementById('touch'); // her thumbs' buttons aren't on the glass
   const SHOT = { eye: V(-14.1, 0.9, 15.9), eye2: V(-13.6, 0.86, 16.4), at: V(-10.6, 0.52, 19.5), at2: V(-10.75, 0.64, 19.4) };
   function beginWaking() {
     if (wake || G.at() !== LIBRARY || P.mode !== 'walk') return;
     wake = { t: 0, k: 0, st: 0, motes: Array.from({ length: 16 }, () => { const l = light(some(-13.6, -10), some(0.4, 2.6), some(16, 20), some(0.03, 0.055), 0xffe8b8); l.s = some(0.4, 1); l.ph = any() * TAU; return l; }), q: new THREE.Quaternion(), p: V(0, 0, 0) };
-    X.hushed = true; X.fade = 1; if (glass) { glass.style.transition = 'none'; glass.style.opacity = '0'; }
+    X.hushed = true; X.fade = 1; if (glass) { glass.style.transition = 'none'; glass.style.opacity = '0'; } if (pads) { pads.style.transition = 'none'; pads.style.opacity = '0'; pads.style.visibility = 'hidden'; } // (hidden, not only clear, so a touch there ends this like any other)
     X.ride({ kind: 'sleep', pts: [[P.pos.clone().setY(P.pos.y + 1e-3), 0]] }); X.view = lens; X.sys.sound?.quiet?.(26);
     if (!shaft) { // the light from the door, down through the dust
       const p = [], q = [], k = [], add = (a, b, d, e, va, vb, vd, ve) => { for (const [v, c1] of [[a, va], [b, vb], [d, vd], [a, va], [d, vd], [e, ve]]) { p.push(...v); k.push(c1, c1 * 0.86, c1 * 0.6); } }; void q;
@@ -697,16 +742,26 @@ export default function make(X) {
   }
   function endWaking() {
     const w = wake; wake = null; for (const l of w.motes) l.gone = true; shaft.visible = false; X.fade = 0; X.hushed = false; if (X.view === lens) X.view = null; if (P.mode === 'rope') X.stand(P.pos.clone());
-    if (glass) { glass.style.transition = 'opacity .9s'; glass.style.opacity = '1'; } came = time; due = time + 40;
+    if (glass) { glass.style.transition = 'opacity .9s'; glass.style.opacity = '1'; } if (pads) { pads.style.transition = 'opacity .9s'; pads.style.opacity = pads.style.visibility = ''; } came = time; due = time + 40;
   }
   bus.on('begin', (d) => { if (d?.fresh && X.FROM === 'start' && (!X.Q.has('manual') || X.Q.has('waking'))) beginWaking(); });
 
   // ================================================================ when
-  let place = null, came = 0, due = 30, tick = 0, now = null, idle = 0, callAt = 0, visits = 0, rnd = seeded('0');
-  const lately = [];
+  let place = null, came = 0, due = 30, tick = 0, now = null, idle = 0, callAt = 0, rest = 0, visits = 0, rnd = seeded('0');
+  const lately = [], again = new Map(); // again: a first she missed, and when it may be tried once more
   const fits = (m) => (m.first ? m.place === c.place : !m.place || m.place.includes(c.place)) && (!m.when || m.when(c));
-  function start(m, r) { now = { m, r, t: 0 }; lately.push(m.id); if (lately.length > 5) lately.shift(); r.step?.(0, 1 / 60); }
-  function finish() { const n = now; now = null; n.r.end?.(); due = time + 70 + rnd() * 110; }
+  function start(m, r) { now = { m, r, t: 0, saw: 0, eye: 0, spoiled: false }; lately.push(m.id); if (lately.length > 5) lately.shift(); r.step?.(0, 1 / 60); }
+  /** One wonder on the heels of another is a show. After any of them it's quiet a while, whatever else there is to see. */
+  function finish() {
+    const n = now, m = n.m; now = null; n.r.end?.(); due = time + 70 + rnd() * 110; callAt = Math.max(callAt, time + 25); rest = time + 18;
+    if (m.first) { if (!n.spoiled && (!n.r.at || n.saw >= (n.r.need ?? 0.9))) body.flag(m.key, true); else again.set(m.id, time + 40); }
+  }
+  /** Did she have it in sight, and leave to look? A first is only had if she did. */
+  function witness(dt) {
+    const n = now; if (!n?.m.first || (n.eye -= dt) > 0) return; n.eye = 0.1;
+    if (X.sys.combat?.inFight || P.mode === 'fall' || roused()) n.spoiled = true;
+    const p = typeof n.r.at === 'function' ? n.r.at() : n.r.at; if (p && (p === true || seen(p, 0, 90, 1))) n.saw += 0.1;
+  }
   function arrive() { place = c.place; came = time; idle = 0; visits = (body.flag(`came/${place}`) || 0) + 1; body.flag(`came/${place}`, visits); rnd = seeded(`${place}/${visits}/${body.s.weeks}`); due = Math.max(due, time + (rnd() < 0.7 ? 9 + rnd() * 34 : 90)); }
   let called = null, calls = 0;
   function direct() {
@@ -716,10 +771,10 @@ export default function make(X) {
     if (c.place === 'place/hedge' || flat(P.pos, { x: 25, z: 40 }) < 60) { const d = DOORS[visits % DOORS.length]; if (d && !DOORS.some((q) => q.open) && !now && !c.siege && c.rain < 0.6 && time > (d.next || 0) && hidden(V(d.x, d.y + 0.8, 40.3), 24)) { ajar(d, 1); d.next = time + 150; } }
     if (washed && c.rain < 0.05 && hidden(V(20.6, 1.6, 31.4), 34)) { washed = false; for (const g of LINE) g.visible = true; }
     if (now || busy()) return;
-    if (!body.flag(`seen/${c.place}`) && time - came > 2.5) for (const m of M) { if (!m.first || !fits(m)) continue; const r = m.go(c); if (r) { start(m, r); body.flag(`seen/${c.place}`, true); return; } }
-    // she's stopped, or she's up where she can see: the next thing shows itself, and leaves it longer each time
+    if (time > rest && time - came > 2.5) for (const m of M) { if (!m.first || !fits(m) || body.flag(m.key) || time < (again.get(m.id) || 0)) continue; const r = m.go(c); if (r) { start(m, r); return; } }
+    // she's stopped, or she's up where she can see: the next thing shows itself, and leaves it longer each time. The place's own first comes before it
     const high = c.place === 'place/tower' || P.pos.y - 0.3 > 6 && c.out;
-    if (c.out && time > callAt && (idle > 11 || (high && idle > 3))) { const n = nextIs(), r = way(n); if (n !== called) { called = n; calls = 0; } callAt = time + (r ? some(50, 80) * Math.min(1 + calls++, 4) : 12); if (r) { start({ id: 'way' }, r); return; } }
+    if (c.out && time > callAt && (time - came > 15 || body.flag(`seen/${c.place}`)) && (idle > 11 || (high && idle > 3))) { const n = nextIs(), r = way(n); if (n !== called) { called = n; calls = 0; } callAt = time + (r ? some(50, 80) * Math.min(1 + calls++, 4) : 12); if (r) { start({ id: 'way' }, r); return; } }
     if (time < due) return; due = time + 6;
     const list = M.filter((m) => !m.first && fits(m) && !lately.includes(m.id)).map((m) => [m, Math.pow(rnd(), 1 / (m.much || 1))]).sort((a, b) => b[1] - a[1]);
     for (const [m] of list.slice(0, 4)) { const r = m.go(c); if (r) { start(m, r); return; } }
@@ -742,14 +797,14 @@ export default function make(X) {
       if (/^door/.test(id)) { const d = DOORS.find((q) => seen(V(q.x, q.y + 0.8, 40.4), 3.5, 17)); if (d) ajar(d, 1); } if (/hare|molehill|lampmoths/.test(id)) idle = 99; if (id === 'washing') washed = false; if (/^count|barnlights/.test(id)) for (const l of LAMPS) if (l.tally) { l.on = 1; l.k = 1; l.up = true; }
       const m = id.startsWith('way/') ? { id, go: () => way(id.slice(4)) } : M.find((q) => q.id === id), r = m?.go(c); if (!r) return false; start(m, r); return true;
     },
-    get now() { return wake ? 'waking' : now?.m.id || null; }, get stats() { return { birds: birds.length, lights: lights.filter((l) => l.k > 0.01).length, rigs: rigs.size, lifted: { rope: !!rope, wheel: !!wheel, doors: DOORS.length, line: LINE.length, bar: !!bar, apples: APPLES.length } }; },
+    get now() { return wake ? 'waking' : now?.m.id || null; }, get stats() { return { saw: now?.m.first ? +now.saw.toFixed(1) : null, spoiled: !!now?.spoiled, birds: birds.length, lights: lights.filter((l) => l.k > 0.01).length, rigs: rigs.size, lifted: { rope: !!rope, wheel: !!wheel, doors: DOORS.length, line: LINE.length, bar: !!bar, apples: APPLES.length } }; },
     lamps: LAMPS, get birds() { return birds; }, get lights() { return lights; },
     /** Where whatever's happening can be seen, for a test's picture. */
     get shown() { const o = []; for (const b of birds) if (!(b.wait > 0)) o.push(b.p.toArray()); for (const [, b] of rigs) if (b.rig.root.visible) o.push(b.rig.root.position.toArray()); for (const [, g] of things) if (g.visible) o.push(g.position.toArray()); return o; },
     update(dt) {
-      dt_ = dt; time += dt; if (wake) stepWaking(dt);
+      dt_ = dt; time += dt; if (wake) try { stepWaking(dt); } catch (e) { console.error(e); endWaking(); } // whatever happens, she gets up
       idle = X.speed < 0.25 && P.mode === 'walk' ? idle + dt : 0;
-      if (now) { now.t += dt; now.r.step?.(now.t, dt); if (now && now.t > now.r.secs) finish(); }
+      if (now) { now.t += dt; now.r.step?.(now.t, dt); witness(dt); if (now && now.t > now.r.secs) finish(); }
       for (let i = later.length - 1; i >= 0; i--) if ((later[i].t -= dt) <= 0) later.splice(i, 1)[0].go();
       if (birds.length) stepBirds(dt);
       if ((tick -= dt) <= 0) { tick = 0.35; if (!wake) direct(); }

@@ -5,7 +5,8 @@
 // (custom/walking), and the firing comes first: this is the going itself.
 //
 // A prompt is a verb and a thing; the rope, the pole and the boat she can see for herself. Without what it wants, a way says
-// nothing the first time she stands by it. If she comes back and still hasn't got it, she's told (main.js, whyNot).
+// nothing the first time she stands by it: the land has a rope's end over the thorn, a landing-stage, a coracle drawn up, a
+// beam over the loft's door. If she comes back and still hasn't got it, she's told what would do (WORDS.wants).
 const WORDS = { // all new
   'way/rookery/ridge': ['Climb to the thorn', 'Slide down to the Rookery'],
   'way/barn/barnloft': ['Climb to the loft', 'Slide down to the barn'],
@@ -15,6 +16,16 @@ const WORDS = { // all new
   'way/pollard/springhead': ['Go down into the dark', 'Climb back up to the pollard'],
   'way/springhead/granary': ['Climb the well', 'Slide down the well'],
   row: 'the page rows to {place}',
+  // the second time, and after: in the shape of the mill's hoist, which "would hold a rope" (main.js, landPrompt)
+  wants: {
+    'way/rookery/ridge': 'The thorn up there would hold a rope.',
+    'way/barn/barnloft': 'The beam over the door would hold a rope.',
+    'way/barrows/barrowhalls': 'A pole would carry you over the stones.',
+    'way/mill/heron': 'Deep enough for a coracle.',
+    'way/carr/pollard': 'Deep enough for a coracle.',
+    'way/pollard/springhead': 'You’d want a lantern down there.',
+    'way/springhead/granary': 'The top of the well would hold a rope.',
+  },
 };
 
 export default function make(X) {
@@ -45,9 +56,9 @@ export default function make(X) {
       const on = at(Math.min(1.6, L * 0.2), 0).setY(wy + 0.06), off = at(L - Math.min(1.6, L * 0.2), 0).setY(wy + 0.06);
       X.ride({ kind: 'sit', turn: true, pts: [[on, 2.4], [off, 3.6], [b, 2.2]], done }); now.on = on; now.off = off; boat.position.copy(on); boat.visible = true;
     } else if (c.tool === 'tool/rope') {
-      const h = c.hold, top = V(b, 0.02);
-      X.ride(back ? { kind: 'slide', look: h, pts: [[V(h, -0.5).setY(Math.max(h.y - 0.6, a.y + 0.6)), 3], [new THREE.Vector3(h.x, b.y + 0.1, h.z), 8], [b, 3]], done }
-        : { kind: 'climb', look: h, pts: [[new THREE.Vector3(h.x, a.y + 0.3, h.z), 4], [new THREE.Vector3(h.x, Math.max(h.y - 0.6, top.y + 0.4), h.z), 4.2], [V(top, 0.5), 3], [top, 3]], done });
+      const h = c.hold, top = V(b, 0.02), far = h.y < Math.max(a.y, b.y) - 3; // the well: past the end of the rope it's the inside of the hill, and that's done in the dark
+      X.ride(back ? { kind: 'slide', look: h, dark: far, pts: [...(far ? [[V(a, 0.35), 0.5]] : []), far ? [V(h, -0.6), 14] : [V(h, -0.5).setY(Math.max(h.y - 0.6, a.y + 0.6)), 3], [new THREE.Vector3(h.x, b.y + 0.1, h.z), 8], [b, 3]], done }
+        : { kind: 'climb', look: h, dark: far, pts: [[new THREE.Vector3(h.x, a.y + 0.3, h.z), 4], [new THREE.Vector3(h.x, far ? h.y - 0.6 : Math.max(h.y - 0.6, top.y + 0.4), h.z), 4.2], [V(top, 0.5), far ? 14 : 3], [top, 3]], done });
       const foot = back ? b.y : a.y; cord.scale.set(1, h.y - foot, 1); cord.position.set(h.x, (h.y + foot) / 2, h.z); cord.visible = true;
     } else if (c.over) { // the pole: up over what's fallen, and down in
       const o = V(c.over);
@@ -56,20 +67,22 @@ export default function make(X) {
   }
 
   // Turned back: true once she has been here before without what it takes, gone away, and come again without it.
-  let by = null; // { c, at }: the way she's standing at that she can't take
-  function turned(c, at) { const key = `crossings/shut/${c.way}`, n = X.body.flag(key) || 0; if (by?.c !== c) { by = { c, at }; X.body.flag(key, Math.min(9, n + 1)); return n > 0; } return n > 1; }
+  let by = null; // { way, at }: the one she's standing at that she can't take
+  function turned(way, at) { const key = `crossings/shut/${way}`, n = X.body.flag(key) || 0; if (by?.way !== way) { by = { way, at }; X.body.flag(key, Math.min(9, n + 1)); return n > 0; } return n > 1; }
 
   return {
     get list() { return list; },
+    /** Has she been turned back at this before? For whoever else has a way she can't take yet: any name for it, and where it is. */
+    turnedBack: turned,
     prompt() {
       if (!P.grounded) return null;
       const here = G.at();
       for (const c of list) {
-        const back = here === c.to; if (!back && here !== c.from) continue;
+        const back = here === c.to; if (!back && here !== c.from || c.tool !== 'tool/coracle' && (here === 'place/granary' || here === 'place/pollard') && X.sys.captains?.fighting) continue; // the well-head's in the middle of his floor, and Brackwater's stood over the other. (She may go for the boat.)
         const at = back ? c.top : c.foot, d = Math.hypot(P.pos.x - at.x, P.pos.z - at.z);
         if (d > 2.6 || Math.abs(P.pos.y - at.y) > 1.6) continue;
         const there = back ? c.from : c.to, f = G.walking(here, there), ok = f && G.may(f);
-        return ok?.fired ? { text: WORDS[c.way][back ? 1 : 0], f, go: () => go(c, back), d } : turned(c, at) && { text: X.whyNot(here, there, ok || { reason: 'no-way' }), d };
+        return ok?.fired ? { text: WORDS[c.way][back ? 1 : 0], f, go: () => go(c, back), d, rank: d < 0.9 ? 1.5 : 1 } : !X.sys.captains?.fighting && turned(c.way, at) && { text: ok?.reason === 'blocked' && !G.holds(c.tool) && WORDS.wants[c.way] || X.whyNot(here, there, ok || { reason: 'no-way' }), d };
       }
       return null;
     },
@@ -79,6 +92,9 @@ export default function make(X) {
       if (!now) { X.fade = Math.max(0, (X.fade || 0) - X.dt * 1.5); return; }
       if (P.mode !== 'rope') { now = null; boat.visible = cord.visible = false; return; }
       if (P.path.dark) X.fade = Math.min(1, (X.fade || 0) + X.dt * 1.4);
+      if (now.back && now.c.tool === 'tool/rope' && X.C.lookT > 0.5) { // down a wall: the lens comes round to the open side of it, or it's left inside the barn she climbed out of
+        const o = Math.atan2(now.c.foot.x - now.c.top.x, now.c.foot.z - now.c.top.z), d = Math.atan2(Math.sin(X.C.yaw - o), Math.cos(X.C.yaw - o)); if (Math.abs(d) > 1.2) X.C.yaw -= Math.sign(d) * Math.min(Math.abs(d) - 1.2, X.dt * 1.5);
+      }
       if (boat.visible) {
         const n = P.path.pts.length; // stepping in, on the water, stepping out
         boat.position.copy(n === 3 ? now.on : n === 2 ? P.pos : now.off); boat.position.y += 0.28 + Math.sin(X.time * 2.1) * 0.03;

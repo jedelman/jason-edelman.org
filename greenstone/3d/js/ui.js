@@ -105,13 +105,16 @@ export function makeUI(X) {
     hint: (verb) => (mode() === 'touch' ? w(`touchWords.${verb}`) : (BUTTONS[mode()][verb] || '').split('|')[0]),
     /** Somebeast speaks. lines: strings, or functions run when they're reached. Resolves when it's over. */
     say(who, lines) { return new Promise((done) => { talk?.done(); opening(); talk = { who, lines: [...lines], i: 0, done, node: talkNode(), age: 0 }; over.append(talk.node); shown(); step(); }); },
-    /** What a thing she's looking at says: its words stand on the glass and the world goes on. They go when she walks on,
-     *  when she presses act or back, when a fight starts, or when she's had long enough. Resolves when they start to go. */
+    /** What a thing she's looking at says: its words stand on the glass and the world goes on. They go when she walks on (at
+     *  once, if it's to something else she could do), when she presses act or back, when a fight starts, or when she's had long
+     *  enough. Resolves when they start to go. */
     look(text, { id = '' } = {}) {
       look?.gone(); if (!text) { look = null; return Promise.resolve(); }
       X.sys.murmur?.still?.();
-      return new Promise((done) => { const n = String(text).split(/\s+/).length, p = X.P.pos; look = { text, id, t: 0, a: 0, out: false, hold: 7 + n * 0.55, x: p.x, z: p.z, gone() { if (!this.out) { this.out = true; done(); } } }; put($('look'), 'text', text); });
+      return new Promise((done) => { const n = String(text).split(/\s+/).length, p = X.P.pos; look = { text, id, by: offered, t: 0, a: 0, out: false, hold: 7 + n * 0.55, x: p.x, z: p.z, gone() { if (!this.out) { this.out = true; done(); } } }; put($('look'), 'text', text); });
     },
+    /** She has a thing's words in front of her: nothing else should want reading (companions.js asks). */
+    get looking() { return !!look && !look.out; },
     /** A list to choose from. opts: [{ label, small, cost, disabled, go }]. Resolves with the choice, or null if left. */
     menu(title, opts, { lede = '' } = {}) {
       return new Promise((done) => {
@@ -143,7 +146,7 @@ export function makeUI(X) {
     close() { const t = talk, m = menu; talk = menu = null; t?.node.remove(); m?.node.remove(); t?.done(); m?.done(null); if (map) shutMap(null); if (book) shutBook(); shown(); },
     /** For tests: what's open. */
     get state() {
-      return { look: look && !look.out ? look.text : '', place: placeA > 0 ? placeShown : '', card: cardT < CARD && ui._boss ? $('boss').children[0].textContent : '', talk: talk && { who: talk.who, line: talk.lines[talk.i], top: talk.node.classList.contains('top') }, menu: menu && { title: menu.title, sel: menu.sel, opts: menu.opts.map((o) => o.label) },
+      return { look: look && !look.out ? look.text : '', place: placeA > 0 ? placeShown : '', card: cardUp && ui._boss ? $('boss').children[0].textContent : '', talk: talk && { who: talk.who, line: talk.lines[talk.i], top: talk.node.classList.contains('top') }, menu: menu && { title: menu.title, sel: menu.sel, opts: menu.opts.map((o) => o.label) },
         toast: toastT > 0 ? toastText : '', notice: noticeT > 0 ? { big: notice.big, small: notice.small, red: notice.red } : null, satchel: book && { tab: book.tab, zone: book.zone, sel: book.sel ?? -1 }, map: map && { places: map.places(), sel: map.sel }, teach: taught, title: titled };
     },
     update,
@@ -468,7 +471,7 @@ export function makeUI(X) {
   // what's marked on the land itself: who she's locked on to, and the life of a beast that's been hit
   const bars = Array.from({ length: 8 }, () => { const n = el('div', 'foe'); n.append(el('i')); n.hidden = true; $('marks').append(n); return n; });
   const hitAt = new WeakMap();
-  const CARD = 3.4; // seconds a captain's name stays
+  const CARD = 3.4; let cardUp = false; // seconds a captain's name stays
   const tall = (f) => f.tall ?? f.height ?? f.def?.height ?? 1.25 * (typeof f.size === 'number' ? Math.max(0.8, f.size) : f.def?.size ?? 1);
   const onScreen = (p, up) => { v.set(p.x, p.y + up, p.z).project(X.camera); return v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.1; };
   function marks(dt) {
@@ -486,11 +489,14 @@ export function makeUI(X) {
       put(b, 'opacity', clamp(h.t).toFixed(2)); put(b.firstElementChild, 'transform', `scaleX(${clamp(f.life / (f.maxLife || f.life)).toFixed(3)})`);
     }
     while (n < bars.length) put(bars[n++], 'hidden', true);
-    const b = ui._boss, box = $('boss'), show = !!b && !ui.modal && b.alive !== false; put(box, 'hidden', !show); document.body.classList.toggle('bossed', show && mode() !== 'touch');
+    const b = ui._boss, box = $('boss'), show = !!b && !ui.modal && b.alive !== false; cardUp = false; put(box, 'hidden', !show); document.body.classList.toggle('bossed', show && mode() !== 'touch');
     if (show) {
       const [name, title, bar] = box.children, d = b.def || b, k = `scaleX(${clamp((b.life ?? 1) / (b.maxLife || b.life || 1)).toFixed(3)})`;
+      // his first words to her, over his head, and then his name: one thing to read at a time
+      cardUp = cardT < CARD && !(X.sys.murmur?.now && time - bossAt < 9);
+      if (cardUp) cardT += dt;
       if (cardT < CARD) { put(name, 'text', card?.big || b.name || d.name || ''); put(title, 'text', card?.small || b.title || d.title || ''); }
-      cardT += dt; const up = cardT < CARD ? '1' : '0'; put(name, 'opacity', up); put(title, 'opacity', up); put(bar.children[0], 'transform', k); put(bar.children[1], 'transform', k);
+      const up = cardUp ? '1' : '0'; put(name, 'opacity', up); put(title, 'opacity', up); put(bar.children[0], 'transform', k); put(bar.children[1], 'transform', k);
     }
   }
 
@@ -518,20 +524,26 @@ export function makeUI(X) {
   ];
   // Each is shown once: till she has done it, or for LONG if she doesn't. Never in a fight (her thumbs have the button
   // lit, and no words), never beside something else to read, and with a good quiet between one and the next. Walking is the
-  // one that waits for her, and the one that may come before the first thing she could press.
-  const LONG = 9, BETWEEN = 12; let shownT = 0, gap = 0, clearT = 0, redSeen = false;
-  function teach(dt, clear, idleHere) {
+  // one that waits for her, and the one that may come before the first thing she could press. Once a box is up it stays LEAST,
+  // though she passes something to press; after two of those it's put by for a while; and it goes when it has stopped being
+  // true (she's whole again, and needn't sip).
+  const LONG = 9, BETWEEN = 12, LEAST = 1.5, stands = (q) => /^(walk|run)$/.test(q.id) || q.want();
+  let gap = 0, clearT = 0, redSeen = false, upT = 0, cuts = 0, calmT = 0; const shownT = {};
+  function teach(dt, clear, idleHere, soon) { // soon: a place's name is about to come, and a box can wait for it
     const sp = X.speed || 0, turned = Math.abs(input.look[0]) + Math.abs(input.look[1]);
     paces += sp * dt; idle = sp < 0.3 && paces < 1.2 ? idle + dt : 0; looked += Math.min(turned, 0.2); wind = Math.max(0, wind - dt); if (red > 0) redSeen = true; red = Math.max(0, red - dt);
     if (paces > 1.2) did('walk'); if (looked > 0.4) did('look'); if (X.running) { if ((run += dt) > 0.2) did('run'); } if (X.lock) did('lock');
     if (holdsLid && input.held.guard) { if ((guardT += dt) > 0.2) did('guard'); }
-    clearT = clear ? clearT + dt : 0; gap = Math.max(0, gap - dt);
-    if (lesson && learnt(lesson.id)) { lesson = null; gap = BETWEEN; clearT = 0; }
-    let next = null;
-    if (idleHere && !learnt('walk') && idle > 5) next = LESSONS[0]; // she has pressed what there was to press and hasn't found her feet
-    else if (clear && clearT > (lesson ? 0.4 : 1.2) && (lesson || gap <= 0)) next = lesson || LESSONS.find((q) => !learnt(q.id) && q.want()) || null;
-    if (next !== lesson && next) { lesson = next; shownT = 0; }
-    if (next && next.id !== 'walk' && (shownT += dt) > LONG) { did(next.id); lesson = next = null; gap = BETWEEN; }
+    clearT = clear ? clearT + dt : 0; calmT = idleHere ? calmT + dt : 0; gap = Math.max(0, gap - dt);
+    const putBy = () => { lesson = null; gap = BETWEEN; cuts = clearT = 0; };
+    if (lesson && (learnt(lesson.id) || !stands(lesson))) putBy();
+    let next = null; const up = !!lesson && upT > 0;
+    if (calmT > 1.2 && !soon && !learnt('walk') && idle > 5) next = LESSONS[0]; // she has pressed what there was to press and hasn't found her feet
+    else if (up && (clear || (idleHere && upT < LEAST))) next = lesson;
+    else if (clear && !soon && clearT > 1.2 && gap <= 0) next = lesson || LESSONS.find((q) => !learnt(q.id) && q.want()) || null;
+    if (next) { lesson = next; upT += dt; if (next.id !== 'walk' && (shownT[next.id] = (shownT[next.id] || 0) + dt) > LONG) { did(next.id); next = null; putBy(); } }
+    else if (up && ++cuts > 1) putBy();
+    if (!next) upT = 0; else if (upT < 3) X.hush?.(1); // and nobeast begins to speak just as it comes up
     const m = mode(), key = next && `${next.id} ${m} ${input.locked}`;
     if (put($('teach'), '#key', key)) {
       $('teach').hidden = !next;
@@ -561,8 +573,13 @@ export function makeUI(X) {
   }
   $('prompt').addEventListener('touchstart', (e) => { e.preventDefault(); input.mode = 'touch'; input.press('act'); }, { passive: false });
   $('prompt').addEventListener('click', () => input.press('act'));
-  function thumbs(p) {
-    const on = mode() === 'touch' && !ui.modal && body.s.life > 0; document.body.classList.toggle('touch', mode() === 'touch'); put(pad, 'hidden', !on);
+  // By a fire there are no buttons over the picture. A tap anywhere is the press that brings back what there is to do there,
+  // and a thumb pushed anywhere on the left gets her up, as it would walk her.
+  let tap = null; const byFire = () => !!X.paused && !!X.sys.hearths?.sitting && !ui.modal;
+  input.el.addEventListener('touchstart', (e) => { const c = e.changedTouches[0]; tap = byFire() && c ? { x: c.clientX, y: c.clientY, at: performance.now() } : null; }, { passive: true });
+  input.el.addEventListener('touchend', (e) => { const c = e.changedTouches[0], d = tap; tap = null; if (d && c && byFire() && performance.now() - d.at < 400 && Math.hypot(c.clientX - d.x, c.clientY - d.y) < 14) input.press('act'); }, { passive: true });
+  function thumbs(p, sits) {
+    const on = mode() === 'touch' && !ui.modal && body.s.life > 0; document.body.classList.toggle('touch', mode() === 'touch'); put(pad, 'hidden', !on); pad.classList.toggle('away', sits); document.body.classList.toggle('sits', sits);
     if (!on) { if (input._down.size) for (const verb of ['guard', 'item']) if (TB[verb].classList.contains('on')) { TB[verb].classList.remove('on'); input.hold(verb, false); } return; }
     document.body.classList.toggle('armed', holdsBlade || holdsLid);
     const go = !!p?.go, word = go ? p.text.split(' ')[0] : w('touchWords.act');
@@ -627,35 +644,37 @@ export function makeUI(X) {
 
   // ---------------------------------------------------------------- every step, last
   // A place's name: a moment after she has come into it, once a visit, and not for one she was in a few minutes ago. It
-  // waits for quiet, and if there isn't any it doesn't come at all.
-  const NAME = { wait: 1.7, up: 1.5, stay: 2, down: 1.8, again: 240, late: 14 };
+  // waits for quiet, and if there isn't any it doesn't come at all. If something else to read comes up while it's there, it
+  // goes; and if it was hardly up, it comes again when that's done with, and after a talk not for a good breath.
+  const NAME = { wait: 1.7, up: 1.5, stay: 2, down: 1.8, again: 240, late: 14, after: 3 };
   let placeShown = '', placeT = 99, placeA = 0, placeAge = 0; const leftAt = new Map();
-  function naming(dt, h, quiet) {
+  function naming(dt, h, quiet, held) {
     if (h.place !== placeShown && !(h.fade > 0.5)) {
       if (placeShown) leftAt.set(placeShown, time);
       const was = leftAt.get(h.place); placeShown = h.place; placeAge = 0; placeT = was !== undefined && time - was < NAME.again || !h.place ? 99 : 0;
     }
-    placeAge += dt; if (placeT < NAME.wait ? quiet : true) placeT += dt;
+    if (!held) placeAge += dt;
+    if (quiet) placeT += dt; else if (placeT < NAME.wait + NAME.up) placeT = held ? -NAME.after : Math.min(placeT, 0); else placeT = 99;
     if (placeT < NAME.wait && placeAge > NAME.late) placeT = 99;
     const t = placeT - NAME.wait; let want = t < 0 || !quiet ? 0 : clamp(Math.min(t / NAME.up, (NAME.up + NAME.stay + NAME.down - t) / NAME.down));
     if (want > 0 && placeA === 0) { put($('place'), 'text', cap(h.place)); X.hush?.(NAME.up + NAME.stay + NAME.down); }
     placeA = clamp(want, placeA - dt * 2.5, placeA + dt * 2.5); put($('place'), 'opacity', (placeA * placeA * (3 - 2 * placeA)).toFixed(2));
   }
   // The line at the foot: what a beast is about, what a gate leads to. It has its time and goes, though she's still standing
-  // there, and it isn't back till she has been away.
+  // there, and it isn't back till she has been away. (By a fire hearths.js times its own.)
   const reads = new Map(); let readA = 0;
-  function reading(dt, text) {
+  function reading(dt, text, sits) {
     if (X.sys?.murmur?.now) text = ''; // somebeast is speaking: one thing to read at a time, and hers can wait
-    let m = null; if (text) { m = reads.get(text) || { t: 0, at: -99 }; reads.set(text, m); if (time - m.at > 30) m.t = 0; m.at = time; m.t += dt; if (m.t > 4.5 + text.split(' ').length * 0.4) m = null; }
+    let m = null; if (text) { m = reads.get(text) || { t: 0, at: -99 }; reads.set(text, m); if (time - m.at > (sits ? 1 : 30)) m.t = 0; m.at = time; m.t += dt; if (m.t > 4.5 + text.split(' ').length * 0.4) m = null; }
     if (m) { put($('read'), 'text', text); X.hush?.(1.5); } readA = clamp(readA + (m ? dt / 0.4 : -dt / 0.6)); put($('read'), 'hidden', readA <= 0); put($('read'), 'opacity', readA.toFixed(2));
     return m ? text : '';
   }
-  function stepLook(dt, held) {
+  function stepLook(dt, held, next) {
     const l = look; if (!l) return;
     if (dt > 0) {
-      l.t += dt; const far = Math.hypot(X.P.pos.x - l.x, X.P.pos.z - l.z);
-      if (held || breathing() || far > 7 || (far > 3 && l.t > 1.6) || l.t > l.hold) l.gone();
-      l.a = clamp(l.a + (l.out ? -dt / (held ? 0.15 : 0.9) : dt / 0.5)); if (!l.out) X.hush?.(3);
+      l.t += dt; const far = Math.hypot(X.P.pos.x - l.x, X.P.pos.z - l.z), on = !!next?.go && next.text !== l.by; // a step away, and there's another thing to do
+      if (held || breathing() || far > 7 || (l.t > 1.6 && (far > 3 || (on && far > 1.2))) || l.t > l.hold) l.gone();
+      l.a = clamp(l.a + (l.out ? -dt / (held ? 0.15 : next ? 0.3 : 0.9) : dt / 0.5)); if (!l.out) X.hush?.(3);
     }
     put($('look'), 'opacity', (l.a * l.a * (3 - 2 * l.a)).toFixed(2)); if (l.out && l.a <= 0) look = null;
   }
@@ -676,30 +695,33 @@ export function makeUI(X) {
     }
     const held = ui.modal, fighting = breathing(), idleNow = !held && !fighting && h.fade < 0.2;
     if (!held) wander(dt);
-    hers(dt); marks(held ? 0 : dt); stepLook(dt, held); const looking = !!look && !look.out;
+    const sits = !!X.paused || !!X.sys.hearths?.sitting; // by a fire, where there's nothing to press and nothing to learn
+    hers(dt); marks(held ? 0 : dt); stepLook(dt, held, h.prompt); const looking = !!look && (!look.out || look.a > 0.3);
 
+    if (noticeT > 0.4) X.hush?.(2); // nobeast starts to speak over a gift's name
     const large = noticeT > 0.4 && !held; // a small thing waits for a large one, or for what she's reading
     if (!looking && !large) { toastAge += dt; toastT = Math.max(0, toastT - dt); } if (toastQ.length && (toastT === 0 || toastAge > 1.4)) { [toastText, toastT] = toastQ.shift(); toastAge = 0; }
     if (!held) noticeT = Math.max(0, noticeT - dt); if (noticeQ.length && (noticeT === 0 || notice.t - noticeT > 1.8)) showNotice(noticeQ.shift());
     put($('notice'), 'opacity', large ? '1' : '0');
 
-    // what she could do here. While she's reading a thing it can wait; in a fight only what she can press is worth the room
-    let p = held || looking ? null : h.prompt; if (p && !p.go && (fighting || !p.text)) p = null;
+    // what she could do here. While she's reading a thing, or something large is up, it can wait; in a fight only what she can
+    // press is worth the room
+    let p = held || looking || (large && !fighting) ? null : h.prompt; if (p && !p.go && (fighting || !p.text)) p = null;
     if (!held) { if (again) again.t = Math.max(0, again.t - dt); if (p && same() && p.text === again.text) p = null; offering = h.prompt?.text || ''; if (offering) { offered = offering; offerT = 0; } else if ((offerT += dt) > 1.5) offered = ''; }
     const P = $('prompt'), key = p ? `${p.go ? mode() : ''}|${p.text}` : '';
     if (put(P, '#key', key)) { P.hidden = !p; P.classList.toggle('why', !p?.go); P.classList.toggle('first', !learnt('act')); if (p) P.replaceChildren(...(p.go && mode() !== 'touch' ? [caps('act')] : []), el('span', '', p.text)); }
     if (p?.go && hit.act) did('act');
     put($('toast'), 'text', toastText); put($('toast'), 'hidden', !(toastT > 0) || held || !!look || large);
-    const read = reading(dt, held || fighting || looking || large || toastT > 0 ? '' : (h.read || '').trim());
+    const read = reading(dt, held || fighting || looking || large || toastT > 0 ? '' : (h.read || '').trim(), sits);
     const told = looking || large || !!read || toastT > 0 || !!X.sys.murmur?.now;
-    if (!held) naming(dt, h, idleNow && !told && !ui._boss);
+    naming(dt, h, idleNow && !told && !ui._boss && !sits && !taught, held || sits || !!X.hushed);
     // the chronicle: what the world has just done, out of her sight (main.js chooses). One thing, and nothing beside it
     const news = held || fighting || told || placeA > 0 ? [] : h.chron.slice(-1), box = $('chron');
     if (put(box, '#key', news.map((c) => c.text).join('\n'))) box.replaceChildren(...news.map((c) => el('div', '', c.text)));
     news.forEach((c, i) => put(box.children[i], 'opacity', c.opacity.toFixed(2)));
-    const calm = idleNow && !told && !news.length && placeA === 0 && !titled;
-    if (teach(held ? 0 : dt, calm && !p, calm) && p) P.hidden = true; else if (p) P.hidden = false;
-    thumbs(p);
+    const calm = idleNow && !told && !news.length && placeA === 0 && !titled && !sits && body.s.life > 0;
+    if (teach(held || X.hushed ? 0 : dt, calm && !p, calm, placeT < NAME.wait) && p) P.hidden = true; else if (p) P.hidden = false;
+    thumbs(p, sits);
     black = Math.max(0, black - dt * 1.1); put($('fade'), 'opacity', Math.max(h.fade, black).toFixed(2));
   }
   return ui;

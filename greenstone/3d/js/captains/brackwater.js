@@ -11,10 +11,11 @@
 import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
 import { dress, wading, afloat, SPH, CONE, BOX, CYL } from './stillwater.js';
+import { mutters, solid } from './buzzard.js';
 
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2;
 const diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), turnTo = (a, b, k) => a + clamp(diff(a, b), -k, k);
-const SIZE = 2.1, MOAT = 6.15, STRAW = 0xffe2a0, SPRAY = 0xc8dce4;
+const SIZE = 2.1, MOAT = 6.15, SILL = 2.15, STRAW = 0xffe2a0, SPRAY = 0xc8dce4;
 
 const WORDS = {
   meet: 'That’s near enough. That’s my family back there.',      // new
@@ -23,18 +24,22 @@ const WORDS = {
 };
 const lines = {
   meet: WORDS.meet,
-  idle: ['Me, if you must. Not them.'],                                                                      // new
   spare: ['You’re putting that away?', 'Then there’s fish. Sit down. You’re dripping on the children.'],      // new
-  spared: ['Mind the wet end.', 'Keep your voice down. They’ve only just gone off.'],                        // new
-  turn: ['Rushes. For the Library floor.', 'I used to sing, carrying these. Did they tell you that?'], // new
-  turned: ['It wants sweeping, under the rushes. It always did.', 'They’ve put a stool out for me at the Carr, somebeast says. I’ve not said anything.'],     // new
+  spared: 'Keep your voice down. They’ve only just gone off.',                                               // new
+  turn: ['I used to sing, carrying these. Did they tell you that?'],                                         // new
+  turned: 'They’ve put a stool out for me at the Carr, somebeast says. I’ve not said anything.',             // new
+};
+const ALOUD = { // to nobeast, with nothing stopping for it
+  idle: ['Me, if you must. Not them.'],                         // new
+  spared: ['Mind the wet end.'],                                // new
+  turned: ['It wants sweeping, under the rushes. It always did.'], // new
 };
 
 export default (X) => {
   const { P, lib, G } = X, V = (x, y, z) => new THREE.Vector3(x, y, z), land = lib.arenas['place/pollard'], C = land.center, floor = C.y;
   const pool = lib.waterAt(C.x, C.z + MOAT) ?? floor - 0.65, FAMILY = [[4.55, -1.8], [4.8, 0], [4.5, 1.9]], BACK = V(C.x + 5, floor, C.z);
   const arena = { center: V(C.x + 0.7, floor, C.z), r: 0.7, floor, entry: land.entry, foe: V(C.x + 2.9, floor, C.z) }; // past the door she's out of it
-  const water = wading(X), a_ = V(), b_ = V(); let throwT = 0, who = 0, cocked = null, cockT = 0, whole = 0;
+  const water = wading(X), mutter = mutters(X, 'brackwater', ALOUD), a_ = V(), b_ = V(); let throwT = 0, who = 0, cocked = null, cockT = 0, whole = 0;
   const wetAt = (x, z) => { const w = lib.waterAt(x, z), h = X.floorBelow(x, floor + 1, z, 4); return w !== null && h && w > h.point.y + 0.08; };
   const splash = (x, z, n, k = 1) => X.sys.combat.fx.burst(a_.set(x, pool + 0.08, z), n, SPRAY, { speed: 3.4 * k, size: 0.085, life: 0.45, up: 1.5 });
   const kin_ = [], kin = () => { const out = kin_; out.length = 0; for (const b of X.crews?.beasts?.values() || []) if (b.crew === 'crew/pollard' && b.loyal && b.place === 'place/pollard') out.push(b); return out; };
@@ -43,15 +48,15 @@ export default (X) => {
   // Under: back into the moat, round it to her with only the points showing, up, and down where she was.
   const DIVE = 0.42, WIND = 0.95, LEAP = 0.44, HOLD = 4, R = 1.55;
   const under = may({ t: 'custom', w: HOLD, r: 1.15, cd: 6, radius: R, dmg: 34, demand: D.water, run(f, mv, dt, { hurt, fx, way }) {
-    way.x = way.z = 0; f.vel.x = f.vel.z = 0; const at = (a) => [C.x + Math.cos(a) * MOAT, C.z + Math.sin(a) * MOAT];
+    way.x = way.z = 0; f.vel.x = f.vel.z = 0; const at = (a) => [C.x + Math.cos(a) * MOAT, C.z + Math.sin(a) * MOAT], clear = (a) => clamp(diff(0, a), -SILL, SILL); // he doesn't come up between her and the door, nor down there
     if (mv.go === undefined) { // the nearest water that isn't on her side of him
-      f.must = null; mv.go = 0; mv.c = 0; mv.sx = f.pos.x; mv.sz = f.pos.z; mv.sy = f.ground; let a = Math.atan2(f.pos.z - C.z, f.pos.x - C.x); const h = Math.atan2(P.pos.z - C.z, P.pos.x - C.x); if (Math.abs(diff(a, h)) < 0.7) a = h + (diff(h, a) < 0 ? -0.9 : 0.9); mv.a = a; [mv.gx, mv.gz] = at(a);
+      f.must = null; mv.go = 0; mv.c = 0; mv.sx = f.pos.x; mv.sz = f.pos.z; mv.sy = f.ground; let a = Math.atan2(f.pos.z - C.z, f.pos.x - C.x); const h = Math.atan2(P.pos.z - C.z, P.pos.x - C.x); if (Math.abs(diff(a, h)) < 0.7) a = h + (diff(h, a) < 0 ? -0.9 : 0.9); mv.a = clear(a); [mv.gx, mv.gz] = at(mv.a);
     }
     mv.c += dt;
     if (mv.go === 0) { mv.st = 'r'; mv.sw = undefined; const k = clamp(mv.c / DIVE); f.pos.x = lerp(mv.sx, mv.gx, k); f.pos.z = lerp(mv.sz, mv.gz, k); f.ground = lerp(mv.sy, pool - 0.45, k); f.lift = Math.sin(k * Math.PI) * 1.3 - k * k * 1.5; f.face = turnTo(f.face, Math.atan2(mv.gx - mv.sx, mv.gz - mv.sz), dt * 14);
       if (k >= 1) { mv.go = 1; mv.c = 0; splash(f.pos.x, f.pos.z, 18, 1.3); X.sys.sound?.cue('paddle', {}, f.pos); } return false; }
     if (mv.go === 1) { // the points of it going round the wall
-      mv.st = 'r'; mv.sw = 'under'; const h = Math.atan2(P.pos.z - C.z, P.pos.x - C.x), d = diff(mv.a, h); mv.a += clamp(d, -dt * 1.75, dt * 1.75); [f.pos.x, f.pos.z] = at(mv.a); f.ground = pool - 0.45; f.lift = -1.5; f.face = Math.atan2(-Math.sin(mv.a) * Math.sign(d || 1), Math.cos(mv.a) * Math.sign(d || 1));
+      mv.st = 'r'; mv.sw = 'under'; const h = Math.atan2(P.pos.z - C.z, P.pos.x - C.x), d = diff(mv.a, h); mv.a = clear(mv.a + clamp(d, -dt * 1.75, dt * 1.75)); [f.pos.x, f.pos.z] = at(mv.a); f.ground = pool - 0.45; f.lift = -1.5; f.face = Math.atan2(-Math.sin(mv.a) * Math.sign(d || 1), Math.cos(mv.a) * Math.sign(d || 1));
       mv.wake = (mv.wake || 0) - dt; if (mv.wake < 0) { mv.wake = 0.06; splash(f.pos.x + Math.sin(f.face) * 0.4, f.pos.z + Math.cos(f.face) * 0.4, 4, 0.7); }
       if ((mv.c > 0.75 && Math.abs(d) < 0.16) || mv.c > 2.6) { mv.go = 2; mv.t = HOLD - WIND; splash(f.pos.x, f.pos.z, 14); X.sys.sound?.cue('paddle', {}, f.pos); } return false; }
     const left = HOLD - mv.t;
@@ -59,7 +64,7 @@ export default (X) => {
       mv.st = 'w'; mv.sw = 'O'; mv.k = clamp((WIND - left) / (WIND - 0.14)); f.glowC = STRAW; f.glow = left < LEAP ? 1 : 0.4; if (left > LEAP) f.face = turnTo(f.face, f.to, dt * 9);
       if (!mv.ring) mv.ring = fx.ring(b_.set(P.pos.x, P.pos.y, P.pos.z), R, WIND, { hold: true });
       if (left > LEAP) { mv.ring.at(P.pos.x, P.pos.y, P.pos.z); mv.tx = P.pos.x; mv.tz = P.pos.z; mv.ty = P.pos.y; mv.sx = f.pos.x; mv.sz = f.pos.z; f.lift = lerp(f.lift, 0, Math.min(1, dt * 9)); }
-      else { if (!mv.lit) { mv.lit = true; fx.flash(a_.set(f.pos.x, f.pos.y + f.tall * 1.05, f.pos.z), STRAW, { size: 1.5, t: 0.2 }); splash(mv.sx, mv.sz, 12); } const k = 1 - left / LEAP, e = 1 - (f.r + 0.75) / Math.max(1.6, Math.hypot(mv.tx - mv.sx, mv.tz - mv.sz)); f.pos.x = lerp(mv.sx, mv.tx, k * e); f.pos.z = lerp(mv.sz, mv.tz, k * e); f.ground = lerp(pool - 0.45, mv.ty, k); f.lift = Math.sin(k * Math.PI) * 1.9; } // his points come down on the ring, not his feet
+      else { if (!mv.lit) { mv.lit = true; fx.flash(a_.set(f.pos.x, f.pos.y + f.tall * 1.05, f.pos.z), STRAW, { size: 1.5, t: 0.2 }); splash(mv.sx, mv.sz, 12); } const k = 1 - left / LEAP, e = 1 - (f.r + 0.75) / Math.max(1.6, Math.hypot(mv.tx - mv.sx, mv.tz - mv.sz)); f.pos.x = Math.max(lerp(mv.sx, mv.tx, k * e), C.x - 3.3); f.pos.z = lerp(mv.sz, mv.tz, k * e); f.ground = lerp(pool - 0.45, mv.ty, k); f.lift = Math.sin(k * Math.PI) * 1.9; } // his points come down on the ring, not his feet
       return false;
     }
     const after = -left;
@@ -87,14 +92,48 @@ export default (X) => {
   };
 
   // ------------------------------------------------ the family: crews.js's own beasts, kept where he'd have them
-  const seen = V(), SIT = { a: 'sit' }, sat = { speed: 0, run: 0, act: SIT };
+  const seen = V(), SIT = { a: 'sit' }, sat = { speed: 0, run: 0, act: SIT, look: 0 }, NAP = { speed: 0, run: 0, act: { a: 'sleep' } }, SITS = { speed: 0, run: 0, act: SIT }; let round = null, late = 0, sat_ = 0;
+  const hole = lib.crossings?.find((c) => c.way === 'way/pollard/springhead')?.foot, boards = (x, z) => Math.hypot(x - C.x, z - C.z) < 4.6 && !(hole && Math.hypot(x - hole.x, z - hole.z) < 1.5);
+  /** Where they go, once he's down: round the far side of him from her, on the boards. */
+  function about(him) {
+    const back = Math.atan2(him.z - P.pos.z, him.x - P.pos.x), out = [];
+    for (const t of [0, 0.95, -0.95, 1.9, -1.9, 2.8, -2.8]) if (out.length < 3 && boards(him.x + Math.cos(back + t) * 1.35, him.z + Math.sin(back + t) * 1.35)) out.push(back + t);
+    return out;
+  }
+  /** Turned, he's for the Library, but not while she's looking: he sits on with them till she has gone. */
+  const stay = { pos: V(), face: 0, on: false }, lingers = () => stay.on && G.at() === 'place/pollard';
   function settle() {
-    const by = G.one('captain/brackwater', 'state') !== 'standing' ? X.sys.captains?.all.get('brackwater') : null, him = by?.rest && by.restAt === 'place/pollard' ? by.restPos : null; let i = 0;
+    const by = G.one('captain/brackwater', 'state') !== 'standing' ? X.sys.captains?.all.get('brackwater') : null, him = by?.rest ? (by.restAt === 'place/pollard' ? by.restPos : lingers() ? stay.pos : null) : null; let i = 0;
+    if (!him) round = null; else round ||= about(him);
+    const spared = him && G.one('captain/brackwater', 'sparedBy') === 'player/page'; if (!spared) late = 0; else if (!late) late = sat_ > 1 ? sat_ + 9 : -9; // when the first of them drops off; if she's been away, they're all well gone
     for (const b of kin()) {
-      const [u, v] = FAMILY[i % 3], a = i++ * 0.85 - 1.7; seen.set(C.x + u, 0, C.z + v); if (him) { a_.set(him.x + Math.cos(a) * 1.8, 0, him.z + Math.sin(a) * 1.8); if (Math.hypot(a_.x - C.x, a_.z - C.z) < 4.6) seen.copy(a_); } // he's down, and they come and stand by him
+      napper(b); const [u, v] = FAMILY[i % 3], a = round?.[i]; i++; seen.set(C.x + u, 0, C.z + v); if (him && a !== undefined) seen.set(him.x + Math.cos(a) * 1.35, 0, him.z + Math.sin(a) * 1.35); // he's down, and they come and sit down by him
       if (Math.hypot(b.home.x - seen.x, b.home.z - seen.z) < 0.01) continue; const h = X.floorBelow(seen.x, floor + 1, seen.z, 4); b.home.set(seen.x, h ? h.point.y : floor, seen.z); b.homeFace = him ? Math.atan2(him.x - seen.x, him.z - seen.z) : -Math.PI / 2;
       if (b.mode === 'idle' && !him) { b.pos.copy(b.home); b.face = b.homeFace; }
     }
+  }
+  /** Spared, he's somebeast to lean on, and one by one they're asleep. */
+  function napper(b) {
+    const g = b.f?.rig; if (!g || g.napper) return; g.napper = true; const pose = g.pose, turn = kin().indexOf(b) * 3.4;
+    g.pose = (dt, s) => { if (late && sat_ > late + turn && b.mode === 'idle' && b.speed < 0.2 && !b.re) { pose(dt, NAP); b.k = -1; } else if (round && b.mode === 'idle' && b.speed < 0.2 && !b.re) { pose(dt, SITS); b.k = -1; } else pose(dt, s); };
+  }
+  /** Beaten in the moat, he hauls himself out onto the boards. He'd not sit in it with them looking. */
+  let out = null;
+  function haul(dt, f) {
+    if (!out) {
+      let a = Math.atan2(f.pos.z - C.z, f.pos.x - C.x), q = Math.min(4.1, Math.hypot(f.pos.z - C.z, f.pos.x - C.x)); while (hole && Math.hypot(C.x + Math.cos(a) * q - hole.x, C.z + Math.sin(a) * q - hole.z) < 2.4) a -= 0.15; // and not across the way down
+      out = V(C.x + Math.cos(a) * q, 0, C.z + Math.sin(a) * q); const h = X.floorBelow(out.x, floor + 1, out.z, 3); out.y = h ? h.point.y : floor; const at = [out.x, out.y, out.z].map((n) => +n.toFixed(2)); // where he'll sit, and where what he held is lying
+      X.body.flag('captains/fell/brackwater', [...at, +f.face.toFixed(2)]); X.body.flag('finds/fell/captain/brackwater', at);
+    }
+    const x = out.x - f.pos.x, z = out.z - f.pos.z, L = Math.hypot(x, z), k = Math.min(1, (4.2 * dt) / (L || 1)); f.vel.x = f.vel.z = 0; f.pos.x += x * k; f.pos.z += z * k; f.gy = f.ground = lerp(f.ground, out.y, Math.max(k, Math.min(1, dt * 7))); f.pos.y = f.ground;
+  }
+  // The floor he said wanted sweeping: rushes, where he's sitting at the Library.
+  let strewn = null;
+  if (G.one('captain/brackwater', 'beaten') === 'status/yes' && !X.body.flag('captains/fell/brackwater')) X.body.flag('captains/fell/brackwater', [C.x + 0.6, floor, C.z - 3.4, -0.6]); // a log with the fight in it and not where: he waits on top of the way down
+  function strew(p) {
+    if (strewn || !p) return; const m = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion(), c = new THREE.Color(), n = 90; strewn = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.012, 0.03), new THREE.MeshLambertMaterial({ color: 0xffffff }), n);
+    for (let k = 0; k < n; k++) { const a = k * 2.4, r = 0.35 + Math.sqrt(k / n) * 1.7, h = Math.abs(Math.sin(k * 12.9898) * 43758.5) % 1; a_.set(p.x + Math.cos(a) * r, 0, p.z + Math.sin(a) * r); const g = X.floorBelow(a_.x, p.y + 0.3, a_.z, 3); a_.y = (g ? g.point.y : p.y) + 0.02 + (k % 5) * 0.004; strewn.setMatrixAt(k, m.compose(a_, q.setFromEuler(e.set(0, h * TAU, 0)), b_.set(0.7 + h * 0.6, 1, 1))); strewn.setColorAt(k, c.setHex([0x9aa84e, 0xb8a85a, 0x7c8c3c][k % 3])); }
+    strewn.frustumCulled = false; X.scene.add(strewn);
   }
   function mud(dt, f) { // one of them winds up (a glint over it), and then there's mud where she was
     const fx = X.sys.combat.fx;
@@ -116,11 +155,11 @@ export default (X) => {
       f.wx = f.home.x; f.wz = f.home.z; f.turnT = 9; f.homeFace = close ? f.to : Math.atan2(BACK.x - f.pos.x, BACK.z - f.pos.z); f.face = turnTo(f.face, f.homeFace, dt * 4.5); if (close) f.turned = 0.2; // the trident across him
     },
     begin(f) {
-      f.must = null; f.owed = f.told = f.back = 0; throwT = 4; cocked = null; let i = 0; for (const b of kin()) { const [u, v] = FAMILY[i++ % 3]; b.spot = { x: C.x + u, z: C.z + v }; } // wherever they'd got to, they get behind him
+      out = null; f.must = null; f.owed = f.told = f.back = 0; throwT = 4; cocked = null; let i = 0; for (const b of kin()) { const [u, v] = FAMILY[i++ % 3]; b.spot = { x: C.x + u, z: C.z + v }; } // wherever they'd got to, they get behind him
       const stands = f.constructor.prototype.stands; f.stands = (x, z) => stands.call(f, x, z) && (f.pos.x + x * (f.r + 0.55) > C.x - 3.4 || f.pos.x < C.x - 3.4); // he won't go to the door
     },
     step(dt, f) {
-      water(); if (!f.alive) return; afloat(X, f.mv?.ring);
+      water(); if (!f.alive) { haul(dt, f); solid(X, f.rig, 0.85); return; } afloat(X, f.mv?.ring);
       if (f.must && (f.owed -= dt) < 0) f.must = null;
       if (f.mv && f.mv !== f.was) f.told++; f.was = f.mv; // a cut and a thrust first; then he shows her the water
       if (f.told === 2 && !f.mv && !f.must) { f.must = under; f.owed = 6; f.told = 3; }
@@ -130,7 +169,11 @@ export default (X) => {
       if (f.phase === 2) mud(dt, f);
     },
     seat(rig, dt, c) { // he fell with it across his knees. At a table he leaves it by the door
-      rig.show('trident', c.restAt === c.place); water(c.restAt !== c.place); rig.pose(dt, sat);
+      const home = c.restAt === c.place, here = home || lingers(), at = home ? c.restPos : stay.pos; sat_ += dt;
+      if (home) { stay.pos.copy(c.restPos); stay.face = rig.root.rotation.y; } else if (here) { rig.root.position.copy(stay.pos); rig.root.rotation.y = stay.face; } stay.on = here; if (here) solid(X, rig, 0.85); mutter(c, dt);
+      rig.show('trident', here); water(!here); if (!here) strew(c.restPos); else for (const b of kin()) b.easy = true; // it's done: they've come to sit with him, not to start it again
+      const q = here && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) > 3.2 ? kin() : null, one = q?.length ? q[Math.floor(sat_ / 2.2) % (q.length + 1)] : null; // still counting them
+      sat.look = one ? clamp(diff(rig.root.rotation.y, Math.atan2(one.pos.x - at.x, one.pos.z - at.z)), -1.1, 1.1) : 0; rig.pose(dt, sat);
     },
     end(f) { water(true); cocked = null; if (f?.alive) { f.life = f.maxLife; f.must = null; } for (const b of kin()) { b.homeFace = -Math.PI / 2; b.spot = null; } },
   };

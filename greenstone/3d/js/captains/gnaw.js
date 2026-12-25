@@ -10,17 +10,24 @@
 // the loaf. He won't go far from his larder either: past the trodden ground he stops, and if she stands off he eats.
 import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
+import { mutters, solid } from './buzzard.js';
 
 const LIBRARY = 'place/library', TAU = Math.PI * 2, GOLD = 0xffd24a, CRUST = 0xc8782c, CRUMB = 0xf0d08a;
 const lerp = (a, b, k) => a + (b - a) * k;
 const LINES = {
   meet: 'Another mouth. There’s enough here for one.', // new
-  spare: ['A whole mill, and I’m still hungry.', 'Nobeast told me that could happen.'], // new
-  spared: ['I can smell that Library’s pot from here, when the wind’s right.', 'You haven’t anything on you? A crust would do.'], // new
-  idle: 'Mill’s shut.', // new
-  turn: ['What do I owe for it?', 'Nothing? That’s no way to run a mill.', 'Is there more?'], // new
-  turned: ['I had seconds. Nobeast wrote it down.'], // new
+  spare: 'A whole mill, and I’m still hungry.', // new
+  spared: 'You haven’t anything on you? A crust would do.', // new
+  turn: ['What do I owe for it?', 'Nothing? That’s no way to run a mill.'], // new
+  turned: 'I had seconds. Nobeast wrote it down.', // new
 };
+const ALOUD = { // over his head, with nothing stopping for it
+  idle: ['Mill’s shut.'], // new: down, and she has walked off and come back
+  spared: ['Nobeast told me that could happen.', 'I can smell that Library’s pot from here, when the wind’s right.'], // new
+  going: 'Is there more?', // new: at the edge of his yard, looking back at her
+};
+// The way he takes to the Library's table: out of his yard, past his own crew and their fire, up the lane and in at the gate.
+const ROAD = [[-27.4, 58], [-23.4, 56.4], [-21.3, 53.8], [-19.4, 51.6], [-17.2, 50.5], [-14, 48.2], [-11.6, 46.4], [-8.4, 44.6], [-6.4, 41], [-4.9, 37.5], [-3.3, 34], [-1.4, 31], [0, 28], [0, 24], [-3, 20.5], [-4.6, 16], [-5, 12.4], [-10.6, 12.4], [-11.4, 15.1]];
 
 // ---------------------------------------------------------------- his things: small solid shapes, coloured by the corner
 const BALL = new THREE.SphereGeometry(1, 7, 5), BOX = new THREE.BoxGeometry(1, 1, 1), DISC = new THREE.CylinderGeometry(1, 1, 1, 9), CONE = new THREE.CylinderGeometry(0.62, 1, 1, 7);
@@ -103,7 +110,7 @@ const next = (id) => (f) => { const o = f.captain?.order; return !o?.length || o
 
 export default (X) => {
   const { scene, body: her, G, lib } = X, at = lib.arenas['place/mill'], larder = new THREE.Mesh(LARDER, skin), crust = new THREE.Mesh(LOAF, skin), v = new THREE.Vector3(); let cv = 99, walk = null, seen = null, saw = G.at('captain/gnaw'), met = false;
-  const greet = () => { met = true; if (!her.flag('captains/met/gnaw')) { her.flag('captains/met/gnaw', 1); X.sys.captains.voice('gnaw', LINES.meet, { key: 'meet' }); } }; // once, with his mouth full, as she comes into the yard
+  const mutter = mutters(X, 'gnaw', ALOUD), greet = () => { met = true; if (!her.flag('captains/met/gnaw')) { her.flag('captains/met/gnaw', 1); X.sys.captains.voice('gnaw', LINES.meet, { key: 'meet' }); } }; // once, with his mouth full, as she comes into the yard
   const a0 = Math.atan2(at.entry.x - at.foe.x, at.entry.z - at.foe.z); larder.scale.setScalar(1.25); // beside where he sits, and out of the way she comes
   larder.position.set(at.foe.x + Math.sin(a0 + 1.75) * 2.3, 0, at.foe.z + Math.cos(a0 + 1.75) * 2.3); larder.position.y = lib.height(larder.position.x, larder.position.z) - 0.04; larder.rotation.y = a0; crust.visible = larder.visible = false; crust.scale.setScalar(1.9); scene.add(larder, crust);
   const me = { // what his blows ask of this fight
@@ -115,14 +122,28 @@ export default (X) => {
     if (cv > 7) { crust.visible = false; return; } cv += dt; v.y -= 14 * dt; crust.position.addScaledVector(v, dt); const y = lib.height(crust.position.x, crust.position.z) + 0.16;
     if (crust.position.y < y) { crust.position.y = y; v.y = v.y < -1.5 ? v.y * -0.4 : 0; v.x *= 0.6; v.z *= 0.6; } else { crust.rotation.x += dt * 7; crust.rotation.z += dt * 5; }
   }
-  /** Fed: up he gets, and off by the way she came in, eating. He's at the Library already, as far as the world's concerned; this is till she can't see him. */
-  function stroll(rig, dt) {
-    const w = walk; w.t += dt; const k = at.r + 9, tx = w.out ? at.center.x + (at.entry.x - at.center.x) / at.r * k : at.entry.x, tz = w.out ? at.center.z + (at.entry.z - at.center.z) / at.r * k : at.entry.z, dx = tx - w.x, dz = tz - w.z, d = Math.hypot(dx, dz), up = w.t > 0.6;
-    if (up && d > 0.1) { const s = Math.min(d, 1.7 * dt); w.x += (dx / d) * s; w.z += (dz / d) * s; const f = Math.atan2(dx, dz) - w.face; w.face += Math.atan2(Math.sin(f), Math.cos(f)) * Math.min(1, dt * 5); } if (d < 0.4) w.out = true;
-    rig.root.position.set(w.x, lib.height(w.x, w.z), w.z); rig.root.rotation.y = w.face; rig.mood = up ? 'walk' : 'eat'; rig.pose(dt, up ? GO : SAT);
-    m_.copy(rig.root.position); m_.y += 1; m_.project(X.camera); const gone = m_.z > 1 || Math.abs(m_.x) > 1.25;
-    if ((w.t > 3 && gone) || w.t > 13) { walk = null; const s = X.spot('captain/gnaw', LIBRARY); rig.root.position.copy(s.pos); rig.root.rotation.y = s.face; }
+  /** Fed: up he gets, a look at all he'd put by, and off to the Library on his own feet, eating what she gave him. The world
+   *  has him there already. He walks the whole of it, so she can watch him go, or go along with him, or be sitting there when
+   *  he comes in; a good way off and out of her sight he doesn't dawdle. If she has slept or fallen, he's long since sat down. */
+  function stroll(rig, dt, c) {
+    const w = walk, r = rig.root.position, busy = X.view || X.ui.modal; c.restPos = NOWHERE; larder.visible = G.at() === 'place/mill';
+    if (!busy) w.t += dt; else if (w.t < 0.6) dt = 0; // she has her new crown up over her head: he'll wait till she's looking
+    const [tx, tz] = w.n ? ROAD[Math.min(w.n, ROAD.length) - 1] : [larder.position.x, larder.position.z], dx = tx - w.x, dz = tz - w.z, d = Math.hypot(dx, dz), px = X.P.pos.x - w.x, pz = X.P.pos.z - w.z, up = w.t > 0.6, there = w.n > ROAD.length;
+    let to = Math.atan2(dx, dz), v = 0;
+    if (there) { to = X.spot('captain/gnaw', LIBRARY).face; if (Math.cos(to - w.face) > 0.99) { walk = null; X.sys.captains.sync(); return; } } // round to the table, and down
+    else if (!w.n) { if (w.t > 2.6) w.n = 1; } // the heap first
+    else if (w.back > 0) { to = Math.atan2(px, pz); if (!busy) w.back -= dt; }
+    else if (!busy) {
+      const far = Math.hypot(px, pz); v = 1.7; if (w.n > 1 && far > 22 && !sees(r)) { v = 5; w.face = to; } else if (far < 1.7 && dx * px + dz * pz > 0) to += dx * pz - dz * px > 0 ? 0.9 : -0.9; // round her
+      if (d < 0.5) { if (w.n === 1) { w.back = 3; X.sys.captains.voice('gnaw', ALOUD.going, { key: 'going', r: 20, pos: () => r }); } w.n++; }
+    }
+    if (up) { const f = to - w.face; w.face += Math.atan2(Math.sin(f), Math.cos(f)) * Math.min(1, dt * 4); w.x += Math.sin(w.face) * v * dt; w.z += Math.cos(w.face) * v * dt; }
+    r.set(w.x, X.floorBelow(w.x, (w.y ?? lib.height(w.x, w.z)) + 1, w.z, 3)?.point.y ?? lib.height(w.x, w.z), w.z); w.y = r.y; rig.root.rotation.y = w.face; rig.mood = up ? 'walk' : 'eat'; rig.pose(dt, up ? (v ? GO : STOOD) : SAT);
+    const C = X.C, off = Math.atan2(-px, -pz) + Math.PI - C.yaw, a = Math.atan2(Math.sin(off), Math.cos(off)); // she's standing there: the view goes after him
+    if (w.n < 4 && Math.abs(a) > 0.5 && X.speed < 0.3 && C.lookT > 1.2 && !busy && !X.lock && G.at() === 'place/mill') C.yaw += (a - Math.sign(a) * 0.45) * Math.min(1, dt * 1.1);
   }
+  const sees = (p) => { m_.set(p.x, p.y + 1, p.z); if (X.solidBetween(X.camera.position, m_)) return false; m_.project(X.camera); return m_.z < 1 && Math.abs(m_.x) < 1.1; };
+  for (const e of ['wake', 'rest']) X.bus.on(e, () => { if (walk) { walk = null; X.sys.captains.sync(); } });
   const three = next('three');
   const def = {
     life: 640, speed: 3.3, r: 0.72, size: 2.1, poise: 92, keep: 2.2, acorns: 420, sight: 14, rig: body,
@@ -145,28 +166,28 @@ export default (X) => {
     def, lines: LINES,
     waits(dt, f) { // at his dinner. He doesn't get up for it
       const home = f.state === 'idle' && Math.hypot(f.pos.x - f.home.x, f.pos.z - f.home.z) < 1; f.turnT = 9; tumble(dt); f.wx = f.home.x; f.wz = f.home.z; f.captain = me;
-      if (!met && home && near(at, X.P.pos, 9)) greet();
+      if (!met && home && near(at, X.P.pos, 5)) greet();
       f.rig.mood = home ? 'eat' : null; if (home) { f.rig.left = 1; f.rig.meals = 3; }
     },
     begin(f) { f.whole(); f.captain = me; f.rig.mood = null; f.rig.meals = 3; me.order = ['cut', 'three', 'heave']; if (!met) greet(); },
     end(f) { me.order = []; cv = 9; crust.visible = false; if (f) f.rig.mood = null; },
     step(dt, f) {
-      tumble(dt);
+      tumble(dt); if (!f.alive) solid(X, f.rig, 0.95); // or her last blow carries her through him and out of sight
       if (f.mv && f.mv.m.id === me.order[0]) me.order.shift();
       const x = f.pos.x - at.center.x, z = f.pos.z - at.center.z, d = Math.hypot(x, z), out = d - (at.r + 0.8); // he won't go far from it
       if (out > 0) { const q = (f.vel.x * x + f.vel.z * z) / d; if (q > -1) { f.vel.x -= (x / d) * (q + 1); f.vel.z -= (z / d) * (q + 1); } }
     },
     seat(rig, dt, c) { // beaten, he sits and holds his belly; at the Library's table he has something to hold it with
       seen = rig; rig.armed = false; rig.meals = 0; rig.left = 1;
-      if (walk) { stroll(rig, dt); return; }
-      rig.mood = c.restAt === LIBRARY ? 'eat' : 'sit'; rig.pose(dt, SAT);
+      if (walk) stroll(rig, dt, c); solid(X, rig, 0.95); if (walk) return;
+      rig.mood = c.restAt === LIBRARY ? 'eat' : 'sit'; rig.pose(dt, SAT); if (c.restAt === 'place/mill') mutter(c, dt);
     },
     sync() {
-      const now = G.at('captain/gnaw'); larder.visible = now === 'place/mill';
-      if (seen && saw === 'place/mill' && now === LIBRARY && G.at() === 'place/mill') { const f = her.flag('captains/fell/gnaw'); if (f) { walk = { t: 0, x: f[0], z: f[2], face: f[3], out: false }; } }
-      if (walk) stroll(seen, 0); saw = now;
+      const now = G.at('captain/gnaw'), here = G.at() === 'place/mill'; if (now === 'place/mill') larder.visible = true; else if (!here) larder.visible = false; // he leaves it all there. It isn't there when she comes again
+      if (seen && saw === 'place/mill' && now === LIBRARY && here) { const f = her.flag('captains/fell/gnaw'); if (f) walk = { t: 0, n: 0, x: f[0], y: f[1], z: f[2], face: f[3], back: 0 }; X.hush?.(16); }
+      if (walk) stroll(seen, 0, X.sys.captains.all.get('gnaw')); saw = now;
     },
   };
 };
 const near = (at, p, by) => Math.hypot(p.x - at.center.x, p.z - at.center.z) < at.r + by && Math.abs(p.y - at.center.y) < 3;
-const SAT = { speed: 0, run: 0, act: { a: 'sit' } }, GO = { speed: 0.85, run: 0, act: null };
+const SAT = { speed: 0, run: 0, act: { a: 'sit' } }, GO = { speed: 0.85, run: 0, act: null }, STOOD = { speed: 0, run: 0, act: null }, NOWHERE = new THREE.Vector3(0, -99, 0);

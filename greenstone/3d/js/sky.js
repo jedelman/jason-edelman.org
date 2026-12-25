@@ -16,6 +16,7 @@
 // snow, thunder }, covered({ x, y, z }) (is there a roof or a tree over it), and show({...}) for a scene or a test that
 // needs a certain light (null gives it back).
 import * as THREE from 'three';
+import { noise } from './kit.js';
 import { CLEAR, HAZE, LAYER, KINDS, AIR_GLSL, installFogBank, setAir, sendAir, rollWeather, weekSeed, mapRoofs, makeCoat, dress, makeFalling } from './weather.js';
 
 // Every sentence of this file a player can read, and where it came from.
@@ -239,7 +240,7 @@ void main() {
   }
   function newDay() {
     dirty = false; sweep = null; toldDusk = toldNight = false; fair = false; snap = true; tell = 0.7; tracks.count = 0; trackN = 0;
-    week = X?.body?.s.weeks || 0; rollWeek(); hour = morning(); // by the new week's sun
+    week = X?.body?.s.weeks || 0; rollWeek(); hour = morning(); if (X) blacken(); // by the new week's sun
     X?.body?.flag('sky/hour', hour);
   }
   // She has rung: the only wholly clear evening anyone is promised. It's kept with her week, so a reload finds it again.
@@ -317,6 +318,15 @@ void main() {
 
   // ---------------------------------------------------------------- meeting the rest of the game
   let lantern = null, waterMesh = null, waterWas = null, landSmoke = null;
+  // The ground the crews have burnt goes black, and over the weeks it comes up green. The world keeps that it burnt; her body
+  // keeps the week she first knew of it. (The Burning itself was built burnt.)
+  let blackAs = '';
+  function blacken() {
+    const at = {}; for (const [k, v] of G.w.facts) if (k.startsWith('place/') && k.endsWith('\u0000burnt') && k !== 'place/burning\u0000burnt') { const p = k.split('\u0000')[0], f = `sky/burnt/${p.slice(6)}`; let w = X.body.flag(f); if (w === undefined || w === null || w === 0) { w = week + 1; X.body.flag(f, w); } at[p] = Math.max(0, week + 1 - w); }
+    const now = JSON.stringify(at); if (now === blackAs) return; blackAs = now;
+    const glyphs = {}; for (const p in at) for (const c of X.world.places[p]?.glyphs || '') glyphs[c] = at[p];
+    coat.uChar.value.lay((x, z) => glyphs[X.lib.cell(x, z).glyph] ?? -1, noise);
+  }
   /** main.js may hand X over; if it doesn't, the first frame finds it. */
   function join(x) {
     if (X || !x?.body || !x.lib) return;
@@ -494,7 +504,7 @@ void main() {
       rung = shown?.rung ?? G.one('mercy/bell', 'state') === 'rung';
       if (rung && !wasRung) { evenfall(); toldDusk = toldNight = false; rollWeek(); if (X && ready) tell = 5; }
       if (phase !== was) { rollWeek(); greyWater((phase === 'embers' || phase === 'redsky') && !rung ? 0.8 : 0); }
-      if (X) { raiseSmoke(); seasonTone(); }
+      if (X) { raiseSmoke(); seasonTone(); blacken(); }
     },
     /** Every step, after the camera has moved. dark: 0 in the open to 1 deep below ground. lit: she carries the lantern. */
     update(dt, f) {

@@ -105,6 +105,26 @@ export function falling(f, dt) { // from there to there, while the count of the 
   const to = f.fallen?.to; if (f.alive || !to) return; const k = 1 - Math.exp(-4.5 * dt); f.pos.x += (to.x - f.pos.x) * k; f.pos.z += (to.z - f.pos.z) * k; f.ground = f.gy = to.y; f.okT = 1; f.vel.set(0, 0, 0);
 }
 
+/** Beaten, and sat there: what he says to nobeast, one at a time, when it's quiet and she's by. `aloud`: idle, before he's
+ *  been spared (once she has gone off and come back), then spared, and at the Library turned. */
+export function mutters(X, id, aloud) {
+  const said = (k) => X.body.flag(`captains/said/${id}/${k}`) || 0; let off = false, hush = 0;
+  X.bus.on('spared', (e) => { if (e.id === id) hush = 5; });
+  return (c, dt) => {
+    const p = X.P.pos, d = Math.hypot(p.x - c.restPos.x, p.y - c.restPos.y, p.z - c.restPos.z), m = X.sys.murmur, k = c.restAt === 'place/library' ? 'turned' : X.G.one(`captain/${id}`, 'sparedBy') === 'player/page' ? 'spared' : 'idle'; if (d > 12) off = true; hush -= dt;
+    if (d > 7.5 || hush > 0 || !aloud[k] || !m || m.now || m.quiet > 0 || X.ui.modal || X.view || X.sys.combat?.inFight || (k === 'idle' && !off)) return;
+    const n = said(k), l = aloud[k][n]; if (l && X.sys.captains.voice(id, l, { key: `${k}${n}`, over: false, through: false, r: 9 })) X.body.flag(`captains/said/${id}/${k}`, n + 1);
+  };
+}
+
+/** Sat there, or on his way home, he's as solid as he was on his feet: she goes round him, not into his lap. A little a step
+ *  (combat.js does the same), or it would put her through a wall; and to one side, or walking straight at him she'd stick. */
+export function solid(X, rig, r) {
+  const p = X.P.pos, v = X.P.vel, q = rig.root.position, x = p.x - q.x, z = p.z - q.z, d = Math.hypot(x, z); if (X.P.mode !== 'walk' || d >= r || Math.abs(p.y - q.y) > 1.4) return;
+  const m = Math.min(0.1, r - d), a = d > 1e-3 ? Math.atan2(x, z) : rig.root.rotation.y, sx = Math.sin(a), cz = Math.cos(a), by = v.x * sx + v.z * cz < -0.5 ? m * (v.x * cz - v.z * sx < 0 ? -0.7 : 0.7) : 0;
+  p.x += sx * m + cz * by; p.z += cz * m - sx * by;
+}
+
 // ================================================================ the Buzzard
 const DARK = 0x3e2413, MID = 0x7a4a26, PALE = 0xecd8ac, BAR = 0x4a2c16, HORN = 0x1c1a1a;
 const FEATHERS = [];
@@ -158,6 +178,12 @@ function buffet(set, st, k, s) { // s: which wing. The other's out for balance
   set(`wing${o}`, 0, -s * 0.5, -s * 0.35); set(`tip${o}`, 0, -s * 0.3, 0);
 }
 
+const ALOUD = { // over his head, with nothing stopping for it
+  idle: ['Go on over. I wasn’t using it.', 'It’s a good perch. You can see a limp from up there.'], // new
+  spared: ['I don’t mind whose bridge it is. I go where the getting’s good.'], // new (after Jason’s "goes wherever the getting is good")
+  turned: ['It’s out of the wind, and they bring it round.'], // new
+};
+
 export default (X, api) => {
   const { P, G, lib, bus, body } = X, C = () => X.sys.combat, me = 'captain/buzzard';
   const land = lib.arenas['place/ashbridge'], T = lib.holloway.bridge, FLY = 2.7, HIGH = 3.1;
@@ -166,7 +192,8 @@ export default (X, api) => {
   const onTrunk = (p) => p.x < 59.6 && Math.abs(p.z - T.z) < 1.7;
   const floor = (x, z) => { const h = X.floorBelow(x, 1.2, z, 2); return h && h.face.normal.y > 0.7 ? h.point.y : null; };
   const red = lane(X), P0 = V(), P1 = V(), from = V(), was = V();
-  let watched = 0;
+  let watched = 0, going = null, seen = null, saw = G.at(me);
+  const mutter = mutters(X, 'buzzard', ALOUD);
 
   // He's in the air more than he's on the ground, and the ground under him may be the bottom of the gorge: hold him to the
   // bridge's level, or he'd dip over the edge.
@@ -277,6 +304,26 @@ export default (X, api) => {
 
   const beast = () => { const r = makeBeast('buzzard', { shadow: false }); dress(r, 'buzzard', FEATHERS); for (const w of ['wingL', 'wingR']) r.j[w].scale.set(1.12, 1, 1.3); return manners(r, WAYS); };
 
+  /** He has had what she brought him. Up to his root for one more look along the trunk, and then over the wall to where there's
+   *  more of it. The world has him there already; this is so she can see him go. */
+  function away(rig, dt, c) {
+    const w = going, r = rig.root.position, busy = X.view || X.ui.modal, end = X.spot(me, 'place/library').pos, WAY = [PERCH, V(64, 2.9, T.z - 2.2), V(56, 5.4, T.z - 1), V(47, 10.4, T.z), V(end.x + 9, 7, end.z * 0.6), end]; // off it, low past her, and up over the wall
+    c.restPos = NOWHERE; if (!busy) w.t += dt; else if (w.t < 0.7) { rig.way = 'slump'; r.copy(w.p); rig.pose(dt, SITTING); return; }
+    const to = WAY[w.n], d = w.p.distanceTo(to), sat = w.wait > 0, last = w.n === WAY.length - 1; if (busy) dt = 0;
+    if (sat) { w.wait -= dt; w.v = 0; w.dir = null; w.face = turn(w.face, w.wait > 1 ? Math.atan2(P.pos.x - w.p.x, P.pos.z - w.p.z) : Math.atan2(WAY[1].x - w.p.x, WAY[1].z - w.p.z), dt * 3); }
+    else if (w.t > 0.7) {
+      w.v += (Math.min(w.n ? 8.5 : 5, (w.n && !last) ? 99 : 1.2 + d * 1.6) - w.v) * (1 - Math.exp(-3 * dt)); b3.subVectors(to, w.p).setLength(1); (w.dir ||= b3.clone()).lerp(b3, 1 - Math.exp(-(w.n && !last ? 1.8 : 9) * dt)).normalize();
+      w.p.addScaledVector(w.dir, w.v * dt); if (Math.hypot(w.dir.x, w.dir.z) > 0.1) w.face = turn(w.face, Math.atan2(w.dir.x, w.dir.z), dt * 4);
+      if (d < (w.n && !last ? 3 : 0.25)) { if (last) { going = null; rig.perched = false; X.sys.captains.sync(); return; } if (!w.n) { w.wait = 3; w.p.copy(PERCH); } w.n++; }
+    }
+    rig.perched = w.wait > 0; rig.way = w.t <= 0.7 ? 'slump' : rig.perched ? (w.wait > 1 ? 'watch' : 'lean') : last && d < 4 ? 'poise' : w.n > 1 ? 'soar' : null; r.copy(w.p); rig.root.rotation.y = w.face; rig.pose(dt, w.t <= 0.7 ? SITTING : ALOFT);
+    const K = X.C, px = w.p.x - P.pos.x, pz = w.p.z - P.pos.z, d2 = Math.hypot(px, pz), o = Math.atan2(px, pz) + Math.PI - K.yaw, a = Math.atan2(Math.sin(o), Math.cos(o)); // she's standing there: the view goes after him, and up
+    if (K.lookT < 1.2 || X.speed > 0.3 || X.lock || G.at() !== 'place/ashbridge') w.hers = w.t > 0.7; // or it's hers, from then on
+    if (busy || w.hers) return;
+    if (Math.abs(a) > 0.3) K.yaw += (a - Math.sign(a) * 0.25) * Math.min(1, dt * 2.4);
+    w.pitch ??= K.pitch; K.pitch += ((d2 > 34 ? w.pitch : clamp(0.42 - Math.atan2(w.p.y + 1 - P.pos.y, d2 + 5), -0.1, w.pitch)) - K.pitch) * Math.min(1, dt * 1.8);
+  }
+
   /** His first sight of her, and what goes with him from one fight to the next. */
   function hatch(f) {
     falls(f, (p) => { const x = clamp(p.x, 61.2, 70.4), z = clamp(p.z, -6, 4.2); return V(x, floor(x, z) ?? 0, z); }); // he doesn't go into the gorge: he's a bird
@@ -289,14 +336,20 @@ export default (X, api) => {
     def: { name: 'the Buzzard', life: 540, speed: 4.6, r: 0.7, size: 2, poise: 74, keep: 3, acorns: 480, sight: 14, fly: FLY, ghost: true, hits: 1, turns: 0.35, rig: beast, moves: MOVES },
     lines: {
       meet: 'No hurry. Everybeast who crosses gets tired about halfway.', // new
-      idle: ['Go on over. I wasn’t using it.', 'It’s a good perch. You can see a limp from up there.'], // new
       spare: ['You’re not going to finish it? I’d have waited till you were asleep.'], // new
-      spared: ['I don’t mind whose bridge it is. I go where the getting’s good.', 'It isn’t very good here. It’s mostly wind. What’s in the satchel?'], // new (after Jason’s "goes wherever the getting is good")
+      spared: 'It isn’t very good here. It’s mostly wind. What’s in the satchel?', // new
       turn: ['For me? What have I got to do for it?', 'Nothing? Then there’s more where that came from, and I know which way that is.'], // new
-      turned: ['It’s out of the wind, and they bring it round.', 'I can see every door from here. Nobeast looks poorly. I’ve stopped minding.'], // new
+      turned: 'I can see every door from here. Nobeast looks poorly. I’ve stopped minding.', // new
     },
     /** Down on his tail; once he's at the Library, he's only sitting. */
-    seat(rig, dt, c) { if (c.restAt === 'place/ashbridge' && c.restPos.y > 2) rig.root.position.copy(c.restPos.copy(land.foe)); rig.way = c.restAt === 'place/library' ? 'settled' : 'slump'; rig.pose(dt, SITTING); },
+    seat(rig, dt, c) {
+      seen = rig; if (going) { away(rig, dt, c); return; } solid(X, rig, 0.7); mutter(c, dt); if (c.restAt === 'place/ashbridge' && c.restPos.y > 2) rig.root.position.copy(c.restPos.copy(land.foe)); rig.way = c.restAt === 'place/library' ? 'settled' : 'slump'; rig.pose(dt, SITTING);
+    },
+    sync() {
+      const now = G.at(me), f = body.flag('captains/fell/buzzard');
+      if (seen && f && saw === 'place/ashbridge' && now === 'place/library' && G.at() === saw) { going = { t: 0, n: 0, wait: 0, p: V(f[0], f[1], f[2]), v: 0, face: f[3] }; X.hush?.(12); }
+      if (going) away(seen, 0, X.sys.captains.all.get('buzzard')); saw = now;
+    },
     /** On the tallest root, watching for a limp. If the last fight ended with him in the air, he goes back up there. */
     waits(dt, f) {
       hatch(f); const r = f.rig; red.hide(); mind(f).plan = 'stoop'; f.turnT = 9; f.wx = f.pos.x; f.wz = f.pos.z; f.vel.set(0, 0, 0); f.okT = 1; f.ground = f.gy = 0; if (f.state !== 'idle') return;
@@ -306,7 +359,7 @@ export default (X, api) => {
     },
     begin(f) { hatch(f); f.rig.way = null; f.mind = null; const m = mind(f); m.n = 0; },
     step(dt, f) {
-      if (!f.alive) { red.hide(); f.rig.perched = false; falling(f, dt); return; }
+      if (!f.alive) { red.hide(); f.rig.perched = false; falling(f, dt); solid(X, f.rig, 0.7); return; }
       level(f); apart(f); const m = mind(f), r = f.rig;
       if (f.state === 'notice' || (!f.mv && m.n === 0 && r.perched)) { f.lift = PERCH.y; f.vel.set(0, 0, 0); r.way = 'lean'; if (f.state !== 'notice') { r.perched = false; f.lift = null; f.alt = f.altT = PERCH.y; r.way = null; f.cd = 0; } return; }
       if (f.mv && !f.mv.m.red) f.glowC = WIND; if (f.stun > 0 || !f.mv) red.hide(); if (f.stun > 0) r.perched = false;
@@ -320,4 +373,4 @@ export default (X, api) => {
     end(f, won) { red.hide(); if (won || !f?.alive) return; const at = f.pos.clone(), alt = f.alt; f.drop(); f.whole(); f.mind = null; f.pos.copy(at); f.alt = f.lift = alt; f.rig.perched = false; }, // whole again, and off back to his perch
   };
 };
-const SITTING = { speed: 0, run: 0, act: null, alt: 0 };
+const SITTING = { speed: 0, run: 0, act: null, alt: 0 }, ALOFT = { speed: 1, run: 0, act: null, alt: 3, climb: 1 }, NOWHERE = V(0, -99, 0);

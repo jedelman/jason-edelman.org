@@ -485,11 +485,11 @@ export default function make(X) {
   // Tools, pieces of Mercy and the ledger: lying wherever the world says they are.
   const lying = new Map(); // id -> { id, kind, place, pos, g, f }
   const fell = (who) => body.flag(`finds/fell/${who}`); // where a captain went down, so what it dropped is there
-  bus.on('down', ({ foe }) => { if (foe?.node?.startsWith('captain/') && foe.pos) body.flag(`finds/fell/${foe.node}`, [foe.pos.x, foe.pos.y, foe.pos.z].map((n) => +n.toFixed(2))); });
+  bus.on('down', ({ foe }) => { if (foe?.node?.startsWith('captain/') && foe.pos) body.flag(`finds/fell/${foe.node}`, [foe.pos.x, foe.pos.y, foe.pos.z, foe.r || 0.5].map((n) => +n.toFixed(2))); });
   function rest(id, place) {
     const cap = subjects((s) => s.startsWith('captain/') && s.split('/')[1] === id.split('/')[1])[0] || { 'tool/billhook': 'captain/gnaw', 'tool/mattock': 'captain/ninefold', 'book/ledger': 'captain/chatterjack' }[id];
     const set = lib.spots?.[id]; if (set) return { pos: set.pos.clone(), face: set.face ?? 0 };
-    const at = cap && fell(cap), side = id.startsWith('piece/') ? 0.75 : -0.75;
+    const at = cap && fell(cap), side = Math.max(0.75, (at?.[3] || 0) + 0.6) * (id.startsWith('piece/') ? 1 : -1); // clear of him, however big he sits
     if (at) for (const [dx, dz] of [[side, 0], [0, side], [-side, 0], [0, 0]]) {
       const x = at[0] + dx, z = at[2] + dz, y = floorAt(x, z, at[1]), p = new THREE.Vector3(x, y ?? 0, z), wet = lib.waterAt(x, z);
       if (y !== null && Math.abs(y - at[1]) < 3 && (wet === null || y > wet - 0.3) && X.regionOf(p) === place) return { pos: p, face: 0 };
@@ -810,7 +810,7 @@ export default function make(X) {
     // face to face with a thing she hasn't looked at, it comes before a beast at her elbow; one look and it's quiet again
     const faces = (p, d) => d < 0.4 || (Math.sin(P.face) * (p.x - P.pos.x) + Math.cos(P.face) * (p.z - P.pos.z)) / d > 0.8;
     // what's lying here to be taken comes first of mine, and still gives way to a fight's, a talk's and a rope's
-    for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call') { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, 0.9, takePrompt, t); }
+    for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call') { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, d < 0.9 ? 1.5 : d < 1.7 ? 1.2 : 0.9, takePrompt, t); } // (right by it, it comes before what the captain sitting over it has to say: "Speak with" is 1.1, and would never have let her take it)
     if (X.sys.combat?.inFight) return best && best();
     for (const g of gates) {
       if (!g.shut || (g.crawl && g.place !== here)) continue;
@@ -883,10 +883,11 @@ export default function make(X) {
   // ---------------------------------------------------------------- every step
   const star = new THREE.Mesh((() => { const g = new THREE.BufferGeometry(), v = [], w = 0.07; for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) v.push(0, 0, 0, x * 0.5 - y * 0 , y * 0.5, 0, 0, 0, 0); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.5, 0, -w, 0, 0, w, 0, 0, 0, -0.5, 0, w, 0, 0, -w, 0, 0, 0.5, 0, 0, 0, w, 0, 0, -w, 0, -0.5, 0, 0, 0, -w, 0, 0, w, 0], 3)); return g; })(), new THREE.MeshBasicMaterial({ color: 0xfff8d8, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
   star.renderOrder = 4; layer.add(star);
-  let glint = null, glintT = 0;
+  let glint = null, glintT = 0, came = 0;
   function update(dt) {
     const t = X.time, here = G.at();
     if (shown) watched();
+    if (here !== 'place/springhead') came = 0; else if (P.mode === 'walk' && P.grounded && !gaze && !held && !ui.modal && (came += dt) > 1.4) { const s = sights.find((k) => k.id === 'sign/springhead'), f = s && !known(s.id) && seeing(s); if (f && G.may(f).fired) { G.fire(f); lookAt(s); } came = -1e9; } // finding the Springhead is what turns the Burning to embers (design), and the red sky and the Granary's doors wait on that: she can't come away without having seen the stone
     if (left && Math.hypot(P.pos.x - left.x, P.pos.z - left.z) > 1.1) left = null;
     if (dawning && (dawning.t -= dt) <= 0) { const g = dawning.got; dawning = null; together(g); }
     for (const [id, v] of turns) if (v.place !== here || v.d() > 9) turns.delete(id); // she has gone away from it: the next time is another time
@@ -930,7 +931,7 @@ export default function make(X) {
     } else moteMesh.visible = false;
     // one small star over the nearest thing she hasn't looked at, now and then: enough to turn her head, not to lead her
     if ((glintT -= dt) <= 0) { glintT = 0.4; glint = null; let bd = 13; for (const s of looks) { if (s.place !== here || s.kind === 'stone' || !there(s) || known(s.id)) continue; const d = dist(s.pos); if (d < bd && Math.abs(s.pos.y - P.pos.y) < 5) { bd = d; glint = s; } } for (const n of NOOKS) if (!n.got && n.place === here && (!n.seal || n.open)) { const d = dist(n.pos); if (d < bd && Math.abs(n.pos.y - P.pos.y) < 5) { bd = d; glint = n; } } }
-    const beat = (t % 2.4) / 0.7; star.visible = !!glint && beat < 1 && !X.sys.combat?.inFight;
+    const beat = (t % 2.4) / 0.7; star.visible = !!glint && beat < 1 && !X.sys.combat?.inFight && !X.sys.story?.scene;
     if (star.visible) { star.position.set(glint.pos.x, glint.pos.y + 1.25, glint.pos.z); star.scale.setScalar(0.75 * Math.sin(beat * Math.PI)); }
   }
   const camQ = X.camera.quaternion, inv = new THREE.Quaternion();

@@ -31,10 +31,10 @@ const CSS = `
 export default function make(X) {
   const { P, bus, body, camera, ui } = X;
   document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }));
-  const node = Object.assign(document.createElement('p'), { className: 'murmur' }); node.hidden = true; node.setAttribute('role', 'status');
+  const node = Object.assign(document.createElement('p'), { className: 'murmur' }); node.hidden = true; node.setAttribute('role', 'status'); const ask = document.getElementById('prompt');
   (document.getElementById('glass') || document.body).append(node);
 
-  let now = null, quiet = 4, t = 0, beat = 0, seed = 1;
+  const large = document.getElementById('notice'); let now = null, quiet = 4, t = 0, beat = 0, seed = 1;
   const lastBy = new Map(), lastOf = new Map(), v = new THREE.Vector3(), at = new THREE.Vector3();
   const heard = (id) => body.flag(`murmur/${id}`) || 0;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -103,9 +103,10 @@ export default function make(X) {
   function draw() {
     if (!now) return;
     at.set(now.p.x, now.p.y + now.up, now.p.z); camera.updateMatrixWorld();
-    v.copy(at).applyMatrix4(camera.matrixWorldInverse); const behind = v.z > 0; v.copy(at).project(camera); if (behind) { v.x = -Math.sign(v.x || 1) * 2; v.y = 0; }
-    const w = node.offsetWidth, h = node.offsetHeight, m = 14;
-    const x = Math.min(innerWidth - w - m, Math.max(m, (v.x * 0.5 + 0.5) * innerWidth - w / 2)), y = Math.min(innerHeight * 0.74 - h, Math.max(innerHeight * 0.13, (0.5 - v.y * 0.5) * innerHeight - h - 6));
+    v.copy(at).applyMatrix4(camera.matrixWorldInverse); const behind = v.z > 0; v.copy(at).project(camera); if (behind) { if (!now.side || Math.abs(v.x) > 0.6) now.side = -Math.sign(v.x || 1); v.x = now.side * 2; v.y = innerWidth < innerHeight ? 0.45 : 0; } else now.side = 0;
+    const w = node.offsetWidth, h = node.offsetHeight, m = 14; if (large?.style.opacity === '1') now.low = 0.42; // under the large words, not across them
+    const x = Math.min(innerWidth - w - m, Math.max(m, (v.x * 0.5 + 0.5) * innerWidth - w / 2)); let y = Math.min(innerHeight * 0.74 - h, Math.max(innerHeight * (now.low || (x < innerWidth * 0.2 ? 0.24 : 0.13)), (0.5 - v.y * 0.5) * innerHeight - h - 6));
+    const b = ask.hidden ? null : ask.getBoundingClientRect(); if (b && x < b.right + 8 && x + w > b.left - 8 && y < b.bottom + 4 && y + h > b.top - 4) y = Math.max(m, b.top - h - 8); // on a phone what she can do is asked in the middle of the glass
     node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; node.style.opacity = (now.a * now.a * (3 - 2 * now.a)).toFixed(3);
   }
   X.murmur = (c) => { if (now && !c.over && now.t < now.hold) return false; return say(c); };

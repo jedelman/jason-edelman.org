@@ -123,12 +123,16 @@ ul { list-style: none; }
 .armed #tb-act { --s: 70px; --x: 132px; --y: 200px; font-size: 18px; }
 .tc { position: absolute; top: calc(var(--t) + 10px); width: 48px; height: 48px; pointer-events: auto; border-radius: 6px; background: rgba(41,50,58,.66); border: 2px solid rgba(245,241,228,.55); display: grid; place-content: center; }
 .tc svg { width: 30px; height: 30px; }
+#stick, .tc { transition: opacity .6s; }
+#touch.away > * { opacity: 0 !important; pointer-events: none !important; } /* by a fire */
 #tc-satchel { right: var(--r); }
 #tc-map { right: calc(var(--r) + 56px); }
 .touch #chron { top: calc(var(--t) + 68px); }
 .touch #foot { bottom: calc(var(--b) + 184px); }
 .touch.armed #foot { bottom: calc(var(--b) + 312px); }
-.touch #boss { bottom: auto; top: calc(var(--t) + 122px); width: 80vw; }
+.touch.sits.sits.sits #foot { bottom: calc(var(--b) + max(9vh, 34px)); left: max(var(--l), 8vw); right: max(var(--r), 8vw); justify-items: center; text-align: center; } /* by a fire there are no thumbs to keep clear of */
+.touch #boss { bottom: auto; top: calc(var(--t) + 112px); width: 80vw; display: grid; }
+.touch #boss .bar { order: -1; margin: 0 0 5px; } /* its name hangs under it here, so the bar stays put and his words have the room below it */
 
 /* ---- linen: talk, choices, her satchel, the map ---- */
 #over { position: fixed; inset: 0; z-index: 1; } /* above the title too, which asks before it erases */

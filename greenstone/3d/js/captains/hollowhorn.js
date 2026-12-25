@@ -14,7 +14,7 @@
 // see). His eyes and the straw are drawn after it.
 import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
-import { dress, manners, strikes, lane, near, falls, falling, WAYS as BIRD, SHAPE, both, clamp, turn, V, WIND } from './buzzard.js';
+import { dress, manners, strikes, lane, near, falls, falling, mutters, solid, WAYS as BIRD, SHAPE, both, clamp, turn, V, WIND } from './buzzard.js';
 
 const lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k), TAU = Math.PI * 2, { SPH, BOX, CONE, DISC } = SHAPE;
 const EYE = 0xf0901a, RED = 0xff2408;
@@ -207,19 +207,49 @@ export default (X, api) => {
   }
   const crewgone = () => { for (const [k, v] of G.w.facts) if (k.endsWith('\u0000eatenBy') && v.some((x) => x.node === me)) return true; return false; };
 
+  const mutter = mutters(X, 'hollowhorn', { // to nobeast, with nothing stopping for it
+    get idle() { return crewgone() ? ['I kept meaning to stop.'] : null; }, // new
+    spared: ['You win it, and then you leave it there?', 'It doesn’t matter how many. It’s never enough by the morning.'], // new
+    turned: ['I sit at the end, where I’m not over anybeast. They’ve moved up twice.'], // new
+  });
+
+  // ---------------------------------------------------------------- where that's from
+  let going = null, seen = null, saw = G.at(me);
+  const UP = V(PERCH.x, LOFT + BEAM, PERCH.z), OUT = V(O.x + 11.5, LOFT + 4.9, O.z); // his beam, and the hole in the gable, and the day
+  /** He has had what she brought him: up to his beam, a look at her, and out. The world has him at the Library already; this is
+   *  so she can see him go. She won't hear it. */
+  function away(rig, dt, c) {
+    const w = going, r = rig.root.position, busy = X.view || X.ui.modal, K = X.C; c.restPos = NOWHERE; if (busy) dt = 0;
+    const was = w.t, t = (w.t += dt), rise = ease(clamp((t - 0.9) / 1.6)), off = clamp((t - 5) / 1.1); rig.perched = t > 2.5 && t < 5;
+    if (off >= 1 || G.at() !== here) { going = null; rig.perched = false; X.sys.captains.sync(); return; }
+    if (off) r.lerpVectors(UP, OUT, off * off * (2 - off)); else r.lerpVectors(w.p, UP, rise).setY(lerp(w.p.y, UP.y, Math.min(1, rise * 1.5)));
+    if (t >= 2.5 && was < 2.5) shed(UP, UP.y, 11); if (t >= 5 && was < 5) shed(UP, UP.y, 5);
+    w.face = turn(w.face, t < 0.9 || rig.perched ? Math.atan2(P.pos.x - r.x, P.pos.z - r.z) : off ? Math.atan2(OUT.x - UP.x, OUT.z - UP.z) : Math.atan2(UP.x - w.p.x, UP.z - w.p.z), dt * 6); rig.root.rotation.y = w.face;
+    rig.way = t < 0.9 ? 'slump' : rig.perched ? 'stare' : off > 0.35 ? 'stoop' : 'soar'; look(dt, rig, 1); rig.pose(dt, rig.perched || t < 0.9 ? SITTING : ALOFT); drift(dt);
+    if (busy) return; if (t > 0.9 && (K.lookT < 1.2 || X.speed > 0.3)) w.hers = true; tilt(dt, t > 0.9 && !w.hers); // she's standing there: the view goes after him, unless she's using it
+    const o = Math.atan2(r.x - P.pos.x, r.z - P.pos.z) + Math.PI - K.yaw, a = Math.atan2(Math.sin(o), Math.cos(o)); if (!w.hers && Math.abs(a) > 0.3) K.yaw += (a - Math.sign(a) * 0.25) * Math.min(1, dt * 2.4);
+  }
+
   return {
     arena, near: 5,
     title: 'the Owl in the Loft', // new (v1 has him as 'the Owl on the Moor')
     def: { name: 'Hollowhorn', life: 510, speed: 4.2, r: 0.75, size: 2.1, poise: 100, keep: 2.6, acorns: 1600, sight: 14, hits: 1, turns: 0.3, rig: beast, moves: MOVES },
     lines: {
       meet: 'You’ll have brought nothing, then. No. You’ve brought yourself.', // new
-      get idle() { return crewgone() ? ['There were more of us up here.', 'I kept meaning to stop.'] : ['It’s always dusk up here. I like it.']; }, // new
-      spare: ['You’re not going to eat it?', 'You win it, and then you leave it there?'], // new
-      spared: ['I was hungry before there was a fox. He only gave me somewhere to sit.', 'It doesn’t matter how many. It’s never enough by the morning.'], // new
+      get idle() { return crewgone() ? 'There were more of us up here.' : 'It’s always dusk up here. I like it.'; }, // new
+      spare: 'You’re not going to eat it?', // new
+      spared: 'I was hungry before there was a fox. He only gave me somewhere to sit.', // new
       turn: ['That’s for me. Nobeast ever carried anything up here for me.', 'Is there a place to sit, where that’s from?'], // new
-      turned: ['They fill it again when it’s empty. I keep looking at the bowl.', 'I sit at the end, where I’m not over anybeast. They’ve moved up twice.'], // new
+      turned: 'They fill it again when it’s empty. I keep looking at the bowl.', // new
     },
-    seat(rig, dt, c) { if (c.restAt === here) { if (c.restPos.y > LOFT + 1) rig.root.position.copy(c.restPos.copy(land.foe)); dim(dt, 0, null); drift(dt); } rig.way = c.restAt === here ? 'slump' : 'settled'; look(dt, rig, 0.6 + 0.4 * Math.sign(Math.sin(X.time * 0.9) + 0.9)); rig.pose(dt, SITTING); },
+    seat(rig, dt, c) {
+      seen = rig; if (going) { dim(dt, 0, null); away(rig, dt, c); return; }
+      solid(X, rig, 0.8); mutter(c, dt); tilt(dt, false); if (straw.visible) drift(dt); if (c.restAt === here) { if (c.restPos.y > LOFT + 1) rig.root.position.copy(c.restPos.copy(land.foe)); dim(dt, 0, null); } rig.way = c.restAt === here ? 'slump' : 'settled'; look(dt, rig, 0.6 + 0.4 * Math.sign(Math.sin(X.time * 0.9) + 0.9)); rig.pose(dt, SITTING);
+    },
+    sync() {
+      const now = G.at(me), f = body.flag('captains/fell/hollowhorn'); if (seen && f && saw === here && now === 'place/library' && G.at() === here) { going = { t: 0, p: V(f[0], f[1], f[2]), face: f[3] }; X.hush?.(9); }
+      if (going) away(seen, 0, X.sys.captains.all.get('hollowhorn')); saw = now;
+    },
     /** Asleep on his beam. It gets darker the nearer she comes; and then he isn't asleep. */
     waits(dt, f) {
       hatch(f); const r = f.rig, e = Math.hypot(P.pos.x - f.pos.x, P.pos.z - f.pos.z), in_ = G.at() === here && Math.abs(P.pos.y - LOFT) < 3; still(); found(f); drift(dt); tilt(dt, in_ && e < 13); dim(dt, in_ ? 0.45 : 0, f);
@@ -243,4 +273,4 @@ export default (X, api) => {
     end(f, won) { still(); fly(f, false); tip.was !== null && (X.C.pitch = tip.was, tip.was = null); if (won || !f?.alive) return; f.unseen = f.kept = false; const at = f.pos.clone(), alt = f.alt; f.drop(); f.whole(); f.mind = null; f.pos.copy(at); f.alt = f.lift = alt; f.rig.perched = false; f.rig.eyes.red = false; f.def.ghost = false; },
   };
 };
-const SITTING = { speed: 0, run: 0, act: null, alt: 0 };
+const SITTING = { speed: 0, run: 0, act: null, alt: 0 }, ALOFT = { speed: 1, run: 0, act: null, alt: 3, climb: 1 }, NOWHERE = V(0, -99, 0);

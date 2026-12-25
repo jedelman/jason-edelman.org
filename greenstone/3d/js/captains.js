@@ -34,7 +34,7 @@ export default async function make(X) {
   const all = new Map(), node = (id) => `captain/${id}`, V = (v) => new THREE.Vector3(v.x, v.y, v.z);
   const words = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const api = { arena: (id) => all.get(id)?.arena, foe: (id) => all.get(id)?.foe || null, beaten: (id) => G.one(node(id), 'beaten') === YES, all };
-  let fight = null, wonT = 0;
+  let fight = null, wonT = 0, struck = -9; bus.on('hurt', () => { struck = X.time; });
 
   await Promise.all(IDS.map(async (id) => {
     let m;
@@ -45,6 +45,8 @@ export default async function make(X) {
     all.set(id, { id, m, place, arena: a, name, foe: null, rest: null });
   }));
 
+  /** Up from the table and out with her: companions.js has him then, and he isn't sitting there as well. */
+  const out = (c) => { const m = X.crews.asleep ? null : X.sys.companions?.all?.get(node(c.id))?.mode; return !!m && m !== 'table' && m !== 'gone'; }; // (but a scene has him in his seat)
   /** How the world would have it if he went down here and now. */
   const beat = (c) => ({ machine: node(c.id), transition: 'beaten', params: { who: PAGE, place: c.place } });
   const near = (c) => Math.hypot(P.pos.x - c.arena.center.x, P.pos.z - c.arena.center.z);
@@ -109,6 +111,9 @@ export default async function make(X) {
     /** The land's own Buzzard steps aside (main.js). */
     get drawn() { return all.has('buzzard'); },
     get fighting() { return fight?.id || null; },
+    /** Whose ground she's fighting on, while she is: a line between places that she steps over doesn't count till it's done with, or
+     *  he'd go down where the world can't hear of it (main.js). A way he's holding shut stays shut. */
+    get held() { return fight && !api.beaten(fight.id) && Math.abs(P.pos.y - fight.arena.center.y) < 3 ? fight.place : null; },
     /** Where he is: on his feet, or sitting. */
     where(id) { const c = all.get(id.split('/')[1]); return id.startsWith('captain/') && c ? c.foe?.pos || (c.rest ? c.restPos : null) : null; },
     /** Tests: into a captain's ground, by the way she'd come in. The world has to have her in his place already. */
@@ -116,15 +121,14 @@ export default async function make(X) {
     sync,
     prompt() {
       if (fight) return null;
-      for (const c of all.values()) {
-        if (!c.rest || c.restAt !== G.at()) continue;
+      for (const c of [...all.values()].filter((q) => q.rest && q.restAt === G.at() && !out(q)).sort((a, b) => a.restPos.distanceTo(P.pos) - b.restPos.distanceTo(P.pos))) { // the nearest: at the table they sit elbow to elbow
         const d = c.restPos.distanceTo(P.pos); if (d > 2.6 + (c.m.def.r || 0.5)) continue;
         const f = { machine: 'custom/sparing', transition: 'spare', params: { who: PAGE, captain: node(c.id), place: c.restAt } };
-        if (c.restAt === c.place && G.may(f).fired) return { text: words(WORDS.spare, { name: c.name }), f, rank: 1.4, d, go: () => { X.sys.combat.act?.('offer', 1.2); say(c, 'spare'); bus.emit('spared', { id: c.id }); } };
+        if (c.restAt === c.place && G.may(f).fired) return { text: words(WORDS.spare, { name: c.name }), f, rank: 1.4, d, go: () => { ui.notice(''); X.sys.combat.act?.('offer', 1.2); say(c, 'spare'); bus.emit('spared', { id: c.id }); } };
         const a = c.restAt === c.place && answer(c);
         if (a) return { text: a.text, f: a.f, rank: 1.4, d, go: () => { X.sys.combat.act?.('offer', 1.4); say(c, 'turn'); bus.emit('turned', { id: c.id }); } };
         const idle = lines(c, c.restAt === LIBRARY ? 'turned' : G.one(node(c.id), 'sparedBy') === PAGE ? 'spared' : 'idle');
-        if (idle) return { text: `Speak with ${c.name}`, rank: 1.1, d, go: () => ui.say(c.name, idle) };
+        if (idle) return { text: `Speak with ${c.name}`, rank: c.restAt === c.place ? 0.85 : c.heard ? 0.85 : 1.15, d, go: () => { c.heard = c.restAt !== c.place; P.face = Math.atan2(c.restPos.x - P.pos.x, c.restPos.z - P.pos.z); ui.say(c.name, idle); } }; // what he held is lying at his feet, and comes first; at the Library, once she's had his word, asking him along does (companions.js)
       }
       return null;
     },
@@ -139,14 +143,14 @@ export default async function make(X) {
       }
       for (const c of all.values()) {
         const d = near(c), beaten = api.beaten(c.id);
-        if (c.rest) { c.rest.root.visible = d < 60 || c.restAt !== c.place; if (c.rest.root.visible) { if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); } }
+        if (c.rest) { c.rest.root.visible = (d < 60 || c.restAt !== c.place) && !out(c); if (c.rest.root.visible) { if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); } }
         if (beaten) continue;
         if (!c.foe) { if (d < 45 && X.sys.combat) put(c); continue; }
         if (d > 60 && c !== fight) { take(c); continue; }
         if (c === fight) {
           c.m.step?.(dt, c.foe);
           const out = d > c.arena.r + 7 || Math.abs(P.pos.y - c.arena.center.y) > 7 || G.at() !== c.place; c.away = out ? c.away + dt : 0;
-          if (c.away > 2.5 || !body.alive) leave(false);
+          if (c.away > (X.time - struck < 5 ? 7 : 3) || !body.alive) leave(false); // knocked out of a doorway isn't leaving
           continue;
         }
         if (d < 30) c.m.waits?.(dt, c.foe);

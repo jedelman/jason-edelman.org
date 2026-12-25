@@ -13,7 +13,7 @@ import { makeBeast, DEMAND as D } from '../foes.js';
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k;
 const CHALK = 0xfff4dc, DIM = 0x8a7a60, INK = 0x17120d, RED = 0xff1408, GOLD = 0xf0c040;
 
-// Every sentence of this fight's a player can read, but for the lines at the foot.
+// Every sentence of his a player can read, but for the lines at the foot.
 export const WORDS = {
   n: ['', 'One.', 'Two.', 'Three.', 'Four.', 'Five.'],        // new: what he says before that many blows
   no: ['', 'No. One.', 'No. Two.', 'No. Three.', 'No. Four.'], // new: when he has it wrong
@@ -24,10 +24,14 @@ export const WORDS = {
   wait: 'I’ve not got to you yet.',                           // new: if she comes at him before the world would let him fall
   rise: 'Then I’ll do the count myself.',                     // new: when Chatterjack's down
   lost: 'That’s wrong. Again. From one.',                     // new: at half his life
+  fox: 'Well? That’s one fox. Put me down.',                  // new: on the boards, as she comes to him
+  mouse: 'One mouse. It was only ever one mouse.',            // new: as she goes off with the ledger
 };
 
 /** He speaks: heard as a murmur, and read where the prompt goes, since a count that's only heard isn't fair. */
 export function speak(X, text) { X.sys.captains.voice('tally', text, { hold: Math.max(1.1, text.split(' ').length * 0.34), up: 2.5 }); X.sys.sound?.cue?.('talk', { who: 'captain/tally' }); }
+/** Said to nobeast much, and once: over his head, when nothing else is being said. */
+export function mutter(X, id, key, text, { r = 5, quiet = 5.5 } = {}) { const q = X.sys.murmur, at = X.sys.captains.where(`captain/${id}`); return !X.body.flag(`murmur/captain/${id}/${key}`) && q && !q.now && q.quiet <= quiet && !X.sys.combat.inFight && at && at.distanceTo(X.P.pos) < r && X.sys.captains.voice(id, text, { key, r, over: false }); } // quiet: how much of the silence after the last thing said may still be to come
 const tick = (X, k, pos) => X.sys.sound?.cue?.(X.sys.sound.on?.cues?.tally ? 'tally' : 'knock', { k }, pos);
 
 /** The strokes over a beast's head: as many dim as he said, each lit as its blow falls, the fifth laid across the four. */
@@ -114,30 +118,32 @@ export function boxes(THREE, list) {
 }
 const stickGeo = (THREE) => boxes(THREE, [[0.17, 0.17, 1, 0, 0, 0, 0xd8b878], ...[-0.36, -0.28, -0.2, -0.12, 0.1, 0.18, 0.26].map((z) => [0.19, 0.06, 0.014, 0, 0.075, z, 0x4a3018])]);
 
-// His own: as long as his arm, split hazel, notched to the end. Whole, and broken across its notches.
+// His own: as long as his arm, split hazel, notched to the end.
 const NOTCH = (a, b, off = 0) => Array.from({ length: 9 }, (_, i) => a + ((b - a) * i) / 8).filter((_, i) => i !== 4).map((y) => [0.075, 0.016, 0.075, off, y, 0, 0x3a2416]);
 const whole = (THREE) => boxes(THREE, [[0.06, 1.1, 0.06, 0, 0.12, 0, 0xf0dca8], [0.07, 0.05, 0.07, 0, 0.2, 0, 0xc83028], ...NOTCH(-0.38, 0.62)]);
-const broken = (THREE) => boxes(THREE, [[0.06, 0.5, 0.06, 0, -0.12, 0, 0xf0dca8], [0.05, 0.1, 0.05, 0.015, 0.16, 0, 0xf8ecc8, 0, 0, 0.4], ...NOTCH(-0.32, 0.06)]);
 
 const SIZE = 1.75;
 export function tallyRig(X) {
   const { THREE } = X, rig = makeBeast('fox', { held: 'billhook', fur: 0xec7a26, cloth: 0x202c4c, coat: 0x202c4c, sash: GOLD, specs: true, shadow: false }), j = rig.j, base = rig.pose;
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), stick = new THREE.Mesh(whole(THREE), mat), snapped = new THREE.Mesh(broken(THREE), mat);
-  snapped.visible = false; j.handL.add(stick, snapped);
-  rig.stick = (how) => { stick.visible = how === 'whole'; snapped.visible = how === 'broken'; };
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), stick = new THREE.Mesh(whole(THREE), mat);
+  j.handL.add(stick); rig.stick = (on) => { stick.visible = on; };
   rig.arm = (on) => { rig.held = on ? 'billhook' : null; rig.show('billhook', on); };
-  rig.raise = 0; rig.desk = 0; rig.sit = 0; let up = 0, time = 0;
+  rig.raise = 0; rig.desk = 0; rig.sit = 0; rig.notch = 0; let up = 0, time = 0, at = 0; // notch: how far along the stick he's counted
   rig.pose = (dt, s) => {
     time += dt; base(dt, s);
     const a = s.act?.a, free = !a || a === 'threat' || s.act?.st === 'w'; // his left arm is the stick's: held up to be read, whenever he's counting
-    up += ((free || rig.desk ? rig.raise : 0) - up) * Math.min(1, dt * 12);
-    if (up > 0.02) { j.armL.rotation.x = lerp(j.armL.rotation.x, -1.75, up); j.armL.rotation.z = lerp(j.armL.rotation.z, 0.1, up); j.foreL.rotation.x = lerp(j.foreL.rotation.x, -0.75, up); j.handL.rotation.x = lerp(j.handL.rotation.x, 0.9, up); }
+    if (!rig.sit) up += ((free || rig.desk ? rig.raise : 0) - up) * Math.min(1, dt * 12);
+    if (up > 0.02 && !rig.sit) { j.armL.rotation.x = lerp(j.armL.rotation.x, -1.75, up); j.armL.rotation.z = lerp(j.armL.rotation.z, 0.1, up); j.foreL.rotation.x = lerp(j.foreL.rotation.x, -0.75, up); j.handL.rotation.x = lerp(j.handL.rotation.x, 0.9, up); }
     else j.handL.rotation.x = -0.9;
     if (rig.desk) { // on his chair, writing
       j.armR.rotation.set(-1.05, 0, 0.18 + Math.sin(time * 5) * 0.06); j.foreR.rotation.x = -0.75 + Math.sin(time * 11) * 0.07; j.head.rotation.x = 0.2 - up * 0.3; j.head.rotation.y = Math.sin(time * 0.7) * 0.12;
       if (up < 0.02) { j.armL.rotation.set(-0.95, 0, -0.1); j.foreL.rotation.x = -0.8; }
     }
-    if (rig.sit) { j.armL.rotation.set(-0.85, 0, -0.25); j.foreL.rotation.x = -0.9; j.handL.rotation.x = 0.7; j.armR.rotation.set(-0.8, 0, 0.25); j.foreR.rotation.x = -0.95; j.head.rotation.x = 0.32; } // both halves of nothing much, in his lap
+    if (rig.sit) { // across his knees; or held up, and a finger going along the notches
+      up += (rig.raise - up) * Math.min(1, dt * 3); at += (rig.notch - at) * Math.min(1, dt * 14);
+      j.armL.rotation.set(lerp(-0.85, -1.0, up), 0, lerp(-0.25, -0.35, up)); j.foreL.rotation.x = lerp(-0.9, -1.4, up); j.handL.rotation.x = lerp(0.7, 1.8, up);
+      j.armR.rotation.set(lerp(-0.8, -0.85 - at * 0.085, up), 0, lerp(0.25, 0.62, up)); j.foreR.rotation.x = lerp(-0.95, -1.2, up); j.head.rotation.x = lerp(rig.sit > 1 ? 0.05 : 0.32, 0.22 - at * 0.05, up); j.head.rotation.y += 0.3 * up;
+    }
   };
   return rig;
 }
@@ -150,7 +156,7 @@ export default (X, api) => {
   const CHAIR = at(6.6, -5.28, 0.24), FRONT = at(3.4, -2.6), TOOK = 'captains/took/tally', step_ = new THREE.Vector3();
   const arena = { ...land, get foe() { return stage === 'desk' ? CHAIR : FRONT; } };
   const FIRE = { machine: 'captain/tally', transition: 'beaten', params: { who: 'player/page', place: 'place/granary' } };
-  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0;
+  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0;
   const may = () => G.may(FIRE).fired;
   // The sill of the granary's door is ten centimetres that belong to neither room (land.js, zones), so standing on it she
   // was out on the hill, with no way back in and the fight gone. It's his.
@@ -207,8 +213,7 @@ export default (X, api) => {
   }
   function calm(foe) { count?.hide(); strips?.clear(); was = null; recount = false; foe.rig.raise = 0; foe.def.steals = 0; }
 
-  // He goes down, and the stick goes with him: v1's "The tally-stick broke across its notches."
-  bus.on('down', ({ foe }) => { if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.stick('broken'); foe.rig.arm(false); X.sys.combat.fx.burst(at(0, 0).copy(foe.pos).setY(foe.pos.y + 1.9), 16, 0xf0dca8, { speed: 3.6, size: 0.09, life: 0.8 }); X.sys.sound?.cue?.('knock', {}, foe.pos); });
+  bus.on('down', ({ foe }) => { if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
 
   return {
     title: 'Who Counts', // v1
@@ -216,9 +221,8 @@ export default (X, api) => {
     /** He comes for her once he's up, and not the moment a page loads with her standing there. */
     get near() { return stage !== 'up' ? -1 : stung || moved && own?.dist < 4.5 ? 99 : moved ? 5.8 : -1; },
     lines: {
-      spare: ['Well? That’s one fox. Put me down.', 'Supper.', 'How many places?', 'Everybeast isn’t a number.'], // new
+      spare: ['Supper. How many places?', 'Everybeast isn’t a number.'],                                          // new
       spared: 'I had it down to the last grain. I never put down who’d eat it.',                                   // new
-      idle: 'One mouse. It was only ever one mouse.',                                                              // new
       turned: 'I lost count somewhere about the bread.',                                                           // new
     },
     /** For chatterjack.js: the count he keeps from his desk. */
@@ -250,7 +254,7 @@ export default (X, api) => {
       rig.raise = foe.dist > 7 && foe.state === 'idle' ? 1 : 0; // on his feet, going over the stick, till she's near
     },
     begin(foe) {
-      mine(foe); stage = 'fight'; stung = false; calm(foe); foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.lift = null; foe.stole = body.flag(TOOK) || 0; foe.rig.arm(true); foe.rig.stick('whole');
+      mine(foe); stage = 'fight'; stung = false; calm(foe); foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.lift = null; foe.stole = body.flag(TOOK) || 0; foe.rig.arm(true);
     },
     step(dt, foe) {
       const mv = foe.mv, m = mv?.m;
@@ -266,8 +270,14 @@ export default (X, api) => {
       count.step(dt, foe.pos, foe.tall + 0.75); strips.step(dt, X.sys.combat.hurt, X.sys.combat.fx);
     },
     end(foe, won) { calm(foe); if (won) stage = 'down'; else { stage = 'up'; foe.home.copy(FRONT); } },
-    /** Where he went down: on the boards, with half a stick. At the Library he has his hands free. */
-    seat(rig, dt, c) { rig.arm(false); rig.stick(c.restAt === 'place/library' ? '' : 'broken'); rig.sit = c.restAt === 'place/library' ? 0 : 1; rig.pose(dt, SIT); },
+    /** Where he went down, on the boards. Till she spares him he goes on counting: the stick up, a finger along it notch by
+     *  notch, and somewhere past the middle it stops. Spared, he leaves it lie. At the Library he has his hands free. */
+    seat(rig, dt, c) {
+      const here = c.restAt === c.place, spared = G.one('captain/tally', 'sparedBy') === 'player/page', k = here && !spared ? (sat % 10.5) - 4.5 : -1; rig.arm(false); rig.stick(here);
+      rig.sit = here ? (spared ? 2 : 1) : 0; rig.raise = k > 0 && k < 5 ? 1 : 0; rig.notch = k > 0 ? Math.min(6, Math.floor(Math.max(0, k - 0.7) / 0.42)) : 0; rig.pose(dt, SIT); if (!here) return;
+      sat += dt; if (!spared && sat > 1.6) mutter(X, 'tally', 'spare', WORDS.fox, { quiet: 99 });
+      if (G.holds('book/ledger')) { if ((led += dt) > 3.4) mutter(X, 'tally', 'idle', WORDS.mouse, { r: 14, quiet: 99 }); } else led = 0; // to her back, with it under her arm
+    },
   };
 };
 const SIT = { speed: 0, run: 0, act: { a: 'sit' } };

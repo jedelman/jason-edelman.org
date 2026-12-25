@@ -15,6 +15,7 @@
 // It waits heaped in its own coils and gets taller as she gets nearer. Beaten, it draws its coils in and sits.
 import * as THREE from 'three';
 import { DEMAND as D } from '../foes.js';
+import { mutters } from './buzzard.js';
 import { seeThrough } from '../seethrough.js';
 import { n64ify } from '../n64.js';
 
@@ -26,9 +27,10 @@ const DULL = 0x8a8478, SPARK = 0xffe9a0, HUSK = 0xf0e8cc;
 const WORDS = {
   meet: 'Most of them look at the floor.',             // new
   spare: ['You stopped.', 'I don’t stop.'],            // new
-  spared: ['Nobeast comes in here to ask me anything but how big I am.', 'Go on. Ask something else.'], // new
+  spared: 'Go on. Ask something else.',                // new
   idle: 'Well? You’re the one standing.',              // new
 };
+const ALOUD = { spared: ['Nobeast comes in here to ask me anything but how big I am.'] }; // new. To nobeast, with nothing stopping for it
 
 // ---------------------------------------------------------------- its skins, and its shape: one mesh, a joint every pace
 const OLD = { back: 0x9a8f70, zig: 0x40382a, side: 0x7c7258, spot: 0x4c4434, belly: 0x564e40, band: 0xd2c8a4, eye: 0xa8c4cc }, // dull and cloudy: it's due to slough
@@ -188,6 +190,7 @@ function makeRig(X) {
 export default (X) => {
   const { P, lib, bus } = X, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = lib.arenas['place/barrowhalls'], HX = 16, HZ = 7.2; // the hall, either side of its middle
   const vault = (x, z) => A.floor + 2.5 + 2.1 * Math.sqrt(Math.max(0, 1 - ((z - A.center.z) / HZ) ** 2)), inHall = (v, w) => { v.x = clamp(v.x, A.center.x - HX + w, A.center.x + HX - w); v.z = clamp(v.z, A.center.z - HZ + w, A.center.z + HZ - w); return v; };
+  const mutter = mutters(X, 'ninefold', ALOUD);
   let husk = null, unlocked = false, wound = false, blow = null, through = 0;
   const cbt = () => X.sys.combat, near = V(), tmp = V();
 
@@ -263,14 +266,14 @@ export default (X) => {
   function shed(f) {
     if (!husk) { const b = f.rig.mesh.skeleton.bones.map(() => new THREE.Bone()), g = new THREE.Group(); b.forEach((q) => { q.matrixAutoUpdate = false; g.add(q); }); husk = { g, b, m: new THREE.SkinnedMesh(shape.g[0], new THREE.MeshLambertMaterial({ color: HUSK, emissive: 0x4a4c34, map: shape.map, flatShading: true })) }; n64ify(husk.m.material); husk.m.bind(new THREE.Skeleton(b, b.map(() => new THREE.Matrix4())), new THREE.Matrix4()); husk.m.frustumCulled = false; g.add(husk.m); X.scene.add(g); }
     f.rig.root.updateWorldMatrix(true, true); const flat = new THREE.Matrix4().makeScale(1, 0.34, 1).setPosition(0, (1 - 0.34) * f.ground + 0.02, 0);
-    f.rig.mesh.skeleton.bones.forEach((q, i) => { husk.b[i].matrix.multiplyMatrices(flat, q.matrixWorld); }); husk.g.visible = true; husk.g.updateMatrixWorld(true); f.rig.skin(true);
+    f.rig.mesh.skeleton.bones.forEach((q, i) => { husk.b[i].matrix.multiplyMatrices(flat, q.matrixWorld); }); husk.g.visible = true; husk.g.scale.y = 1; husk.g.position.y = 0; husk.g.updateMatrixWorld(true); f.rig.skin(true);
   }
   const WIND = { t: 'custom', run: winding, red: true, w: 2.5, r: 1.6, turns: 1.45, dmg: 50, maxD: 8, cd: 11, demand: D.roll, when: (f) => wound || f.phase === 2 },
     SHED = { t: 'custom', run: slough, w: 2.6, r: 0 };
 
   return {
     title: 'Oldest in the Barrows', // v1
-    arena: { ...A, r: 9.3, foe: V(A.center.x - 4.4, A.center.y, A.center.z) }, near: 9.4, // the whole hall is its ground: she's out of it down the stair, or by the door she came in at
+    arena: { ...A, center: V(A.center.x - 4.4, A.center.y, A.center.z), r: 14, foe: V(A.center.x - 4.4, A.center.y, A.center.z) }, near: 7.8, // the whole hall is its ground: she's out of it down the stair, or by the door she came in at; and it lets her walk half of it, looking up, before it begins. (Reckoned from where it lies, and wider than the hall is: from the hall's middle she could go by along the wall, at its elbow, and down the stair)
     def: {
       life: 680, speed: 3.4, r: 0.8, seg: 0.6, size: 2.6, poise: 104, keep: 3.4, acorns: 1000, sight: 16, turns: 1, demand: D.sidestep,
       rig: () => { const r = makeRig(X); r.vault = vault; r.wormlit(true); return r; },
@@ -292,7 +295,7 @@ export default (X) => {
       const r = f.rig, d = f.dist ?? 20; f.turnT = 9; f.wx = f.home.x; f.wz = f.home.z; f.def.turns = 1;
       if (f.state === 'idle' && (f.life < f.maxLife || f.phase > 1)) f.whole(); // she left: it's as if she never came
       if (f.state === 'idle') { if (!r.heaped) r.settle(f.home.x, f.home.z, f.homeFace, true); f.vel.set(0, 0, 0); f.face += Math.atan2(Math.sin(f.to - f.face), Math.cos(f.to - f.face)) * Math.min(1, dt * 1.2) || 0; } else if (f.state === 'home') r.loose();
-      const up = clamp((20 - d) / 5); r.rise += (up - r.rise) * Math.min(1, dt * 1.6); if (f.phase === 1 && r.bright) r.skin(false); wall(r, dt); hold();
+      const up = clamp((17.5 - d) / 6.5); r.rise += (up - r.rise) * Math.min(1, dt * 1.6); if (f.phase === 1 && r.bright) r.skin(false); wall(r, dt); hold();
     },
     begin(f) {
       wound = false; unlocked = false; f.def.turns = 1; f.rig.loose(); f.rig.skin(false); if (husk) husk.g.visible = false; left = null;
@@ -305,12 +308,17 @@ export default (X) => {
       if (!wound && f.life < f.maxLife * 0.8 && f.phase === 1 && !f.mv && f.stun <= 0 && f.dist < 9 && f.state !== 'notice') { wound = true; f.begin(WIND); } // the first time it comes alone
     },
     end(f, won) { if (won) left = f.rig.lying(); else { left = null; if (husk) husk.g.visible = false; } },
-    /** Beaten: its coils drawn in behind where its head came down, so what it held is in the open. */
+    /** Beaten: its coils drawn in on the far side of where its head came down, as she's looking, so what it held is in the open and
+     *  it isn't heaped between her and the lens; and clear of the stair and of the door. */
     seat(r, dt, c) {
-      if (!r.sat || r.satAt !== c.restAt) { r.sat = true; r.satAt = c.restAt; r.skin(true); r.wormlit(c.restAt === c.place); r.vault = c.restAt === c.place ? vault : null; const p = c.restPos, h = c.arena.foe; let dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz); if (d < 1) { dx = -1; dz = 0; d = 1; }
-        const q = V(p.x + (dx / d) * 3.9, 0, p.z + (dz / d) * 3.9); if (c.restAt === c.place) { inHall(q, 3.1); if (Math.hypot(q.x - p.x, q.z - p.z) < 3.7) q.x = p.x + (q.x < p.x || p.x > c.arena.center.x ? -3.9 : 3.9); } else q.copy(p); r.turn = c.restAt === c.place ? Math.atan2(p.x - q.x, p.z - q.z) : r.root.rotation.y; r.settle(q.x, q.z, r.turn, !!left); left = null; }
+      if (!r.sat || r.satAt !== c.restAt) {
+        r.sat = true; r.satAt = c.restAt; r.skin(true); r.wormlit(c.restAt === c.place); r.vault = c.restAt === c.place ? vault : null; const p = c.restPos, q = V(p.x, 0, p.z), o = A.center;
+        if (c.restAt === c.place) { let s = p.x < X.C.pos.x ? -4.6 : 4.6; if (p.x + s > o.x + 6.5 || p.x + s < o.x - HX + 3.1) s = -s; q.x += s; inHall(q, 3.1); if (q.x < o.x - 7) q.z = Math.min(q.z, o.z - 1); }
+        r.turn = c.restAt === c.place ? Math.atan2(p.x - q.x, p.z - q.z) : r.root.rotation.y; r.settle(q.x, q.z, r.turn, !!left); left = null;
+      }
+      if (husk?.g.visible && husk.g.scale.y > 0.36) { const k = husk.g.scale.y = Math.max(0.36, husk.g.scale.y - dt * 0.3); husk.g.position.y = A.floor * (1 - k); } // the old skin, with nothing in it, goes flat, and what it was lying over shows
       r.root.rotation.y = r.turn; // (captains.js puts it back to how he fell each time the world changes)
-      r.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); if (P.pos.distanceToSquared(r.root.position) < 100) wall(r, dt, true);
+      mutter(c, dt); r.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); if (P.pos.distanceToSquared(r.root.position) < 100) wall(r, dt, true);
     },
   };
 };

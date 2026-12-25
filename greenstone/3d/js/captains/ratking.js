@@ -11,17 +11,19 @@
 // where they are, still tied; that's for her to undo (custom/sparing, untie), and then they go home, to the Library.
 import * as THREE from 'three';
 import { makeBeast, HELD, DEMAND as D } from '../foes.js';
+import { mutters } from './buzzard.js';
 
 const TAU = Math.PI * 2, GOLD = 0xffd24a, DUST = 0x9a8a78, N = 5, SIZE = 1.45, LIBRARY = 'place/library';
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const LINES = {
   meet: 'There’s always room in the knot.', // new
-  spare: ['We’d all have let go, years back.', 'Nobeast wanted to be first.'], // new
+  spare: 'We’d all have let go, years back.', // new
   spared: ['Is it tomorrow? We said we’d see about the tails tomorrow.'], // new
   idle: 'We’re the King. All of us is.', // new
-  turn: ['That one’s my tail.', 'No, that’s mine. Whose is this?', 'Then which of us was the King?'], // new
-  turned: ['I don’t like broth. I never said. Everybeast was having it.', 'Turns out there’s pasty.'], // new
+  turn: ['That one’s my tail.', 'No, that’s mine. Whose is this?'], // new
+  turned: 'I don’t like broth. I never said. Everybeast was having it.', // new
 };
+const ALOUD = { spare: 'Nobeast wanted to be first.', turn: 'Then which of us was the King?', turned: ['Turns out there’s pasty.'] }; // new. Over their heads, with nothing stopping for it, and it's another of them says it
 const LETGO = ['Who let go?', 'Nobeast let go. Pull!', 'Well, I’m not holding it by myself.']; // new
 
 HELD.pan ??= (P) => { P(THREE_BOX, 0x4a4a52, 0.05, 0.42, 0.04, 0, -0.16, 0); P(THREE_DISC, 0x6a6a74, 0.2, 0.07, 0.2, 0, -0.52, 0, Math.PI / 2, 0, 0, 0.2); P(THREE_DISC, 0xb8b8c4, 0.16, 0.075, 0.16, 0, -0.52, 0, Math.PI / 2, 0, 0, 0.1); }; // from somebeast's kitchen
@@ -153,7 +155,7 @@ export default (X) => {
   const { G, lib, body: her } = X, at = lib.arenas['place/culvert'], me = { order: [] };
   const WALL = [[5.0, -4.7], [5.2, 4.6], [-5.4, 5.3]].map(([x, z]) => new THREE.Vector3(at.center.x + x, 0, at.center.z + z)), SLIP = [0.74, 0.5, 0.25]; // where they go and sit, and when
   const next = (id) => () => !me.order.length || me.order[0] === id, cut = (o) => ({ w: 0.48, a: 0.13, r: 0.12, reach: 2.75, arc: 1.5, dmg: 22, step: 0.9, sw: 'R', demand: D.crowd, ...o });
-  let going = 0, from = null, saw = G.at('captain/ratking'), fill = null, met = false;
+  let going = 0, from = null, saw = G.at('captain/ratking'), fill = null, met = false, after = 0;
   const greet = () => { met = true; if (!her.flag('captains/met/ratking')) { her.flag('captains/met/ratking', 1); X.sys.captains.voice('ratking', LINES.meet, { key: 'meet' }); } }; // heard down the drain, before there's much to see
   const def = {
     life: 880, speed: 2.7, r: 1.48, size: SIZE, poise: 110, keep: 2.7, acorns: 560, sight: 13, seg: 0.8, rig: body,
@@ -166,6 +168,8 @@ export default (X) => {
     ],
     phases: () => { me.order = ['heap', 'late']; },
   };
+  const mutter = mutters(X, 'ratking', ALOUD), head = new THREE.Vector3(), aloud = (k, q) => X.sys.captains.voice('ratking', ALOUD[k], { key: k, pos: () => q.r.root.getWorldPosition(head), up: SIZE * 1.15, r: 14 });
+  X.bus.on('spared', ({ id }) => { if (id === 'ratking') after = 2.2; }); X.bus.on('turned', ({ id }) => { if (id === 'ratking') after = 0; });
   const stay = (rig) => { rig.root.position.set(from[0], from[1], from[2]); rig.root.rotation.y = from[3]; };
   const width = (f) => { f.r = RING[f.rig.n] + 0.4; };
   return {
@@ -195,10 +199,12 @@ export default (X) => {
     seat(rig, dt, c) {
       if (fill !== rig) { fill = rig; rig.cx = at.center.x; rig.cz = at.center.z; rig.lay(c.restAt === 'place/culvert' ? her.flag('captains/sat/ratking') : null); }
       if (going > 0) {
-        going -= dt; stay(rig); rig.mood = 'going';
+        if (going > 8.6 && going - dt <= 8.6) aloud('turn', rig.rats[3]); going -= dt; stay(rig); rig.mood = 'going';
         if (going <= 0 || G.at() !== 'place/culvert') { going = 0; rig.bind(); rig.root.position.copy(c.restPos); rig.root.rotation.y = X.spot('captain/ratking', LIBRARY).face; }
       }
       if (!(going > 0)) rig.mood = c.restAt === LIBRARY ? 'table' : 'sat';
+      if (after > 0 && (after -= dt) <= 0) aloud('spare', rig.rats[4]);
+      if (!(going > 0)) mutter(c, dt);
       rig.pose(dt, SAT); rig.glow(0, 0);
     },
   };

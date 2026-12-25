@@ -42,7 +42,8 @@ const WORDS = {
   menuSleepSmall: (n) => [n === 1 ? 'A week.' : `${say(n)} weeks.`, 'new'],
   enough: ['That’s enough', 'v1'],
   pot: ['Tamsin’s pot', 'v1'],
-  potShort: ['Come back with more.', 'v1'], // v1: "Each dish costs {n} acorns. You have {n}. Come back with more." The first two are on the screen beside each dish.
+  // v1, over the dishes: "Each dish costs {n} acorns. You have {n}. Come back with more." It's all to be seen: the price is beside each,
+  // what she has is on the glass, and what she can't pay for is grey.
   eating: ['You’ve had this.', 'new'],
   up: ['Get up', 'v1'],
   rested: [["You rest. The fire is warm, and somewhere in the fields everything you killed gets up again.", 'v1'],
@@ -99,8 +100,9 @@ const HEARTH = {
   'place/barrows': { name: 'A hearth on the Barrows', line: 'The mounds keep the wind off. It’s a dry fire, and nobeast has ever told you not to light it.' },
   'place/springhead': { name: 'The hearth at the Springhead', line: 'The water comes up out of the dark and goes off without a word.' },
 };
-// Who comes to sit, once she has rested there: by the people whose home the place is. New. It hangs over them a moment, once,
-// when she's up and about by the fire (murmur.js).
+// Who comes to sit, once she has rested there: by the people whose home the place is. New. It's her noticing, not them
+// speaking, so it stands at the foot of the picture where "You rest." does, in place of it, the first time the light comes
+// back and there's somebeast there.
 const COMPANY = {
   'people/hedge': 'A vole in a green smock has come to sit. It’s brought its mending.',
   'people/sleepers': 'A dormouse has come to sit, and is mostly asleep already.',
@@ -111,7 +113,7 @@ const COMPANY = {
 
 // How she fell, said kindly, and what would have helped (design: "Failure names the lack"). The names are the facts'
 // (demand/parry, demand/crowd) and the fights' (foes.js, DEMAND). Waking, she's told the first half: what she saw. The second
-// is for the second time the same thing has had her, and it's said instead, never as well. At the Library somebeast says
+// is for the second time the same thing has had her, and it's said instead (but see LEANS). At the Library somebeast says
 // it, once, as she goes by: Old Wend if it's one of his own lines in v1 (marked), or Rue.
 const LACK = {
   windup: ['It drew its arm back first. They all do.', 'Watch for that, and don’t be there when it lands.', 'new'],
@@ -131,6 +133,9 @@ const LACK = {
   footing: ['It wasn’t anybeast. It was the edge.', 'Mind your feet. Deep water doesn’t care who you are.', 'new'],
   breath: ['You ran out of breath before it ran out of anything.', 'Leave something over to roll with. Broth helps.', 'new'],
 };
+// Four whose second half points back at the first ("Watch for that"). It means nothing by itself, so the second time they're
+// both said, by the fire, one after the other, and nobeast at the Library is left holding half of it.
+const LEANS = new Set(['windup', 'reach', 'sidestep', 'armor']);
 const SAME = { // other names for the same thing
   patience: 'windup', timing: 'windup', dodge: 'roll', rolling: 'roll', red: 'roll', unblockable: 'roll', projectile: 'projectiles', arrows: 'projectiles', shots: 'projectiles', ranged: 'projectiles',
   armour: 'armor', heavy: 'armor', crowds: 'crowd', shallows: 'water', height: 'above', stamina: 'breath', birds: 'window', block: 'guard', combo: 'guard', burning: 'fire', flames: 'fire', fall: 'footing', falling: 'footing',
@@ -431,17 +436,18 @@ export default function make(X) {
 
   // ---------------------------------------------------------------- how she fell, said by the fire
   const falls = () => { let n = 0; while (G.one(`event/fall${n + 1}`, 'kind')) n++; return n; };
-  /** The last fall, if it hasn't been gone over yet: the crews' throwings-out count, since they lacked something too. */
+  /** The last fall, if it hasn't been gone over yet, in lines: the crews' throwings-out count, since they lacked something too. */
   let advice = null; // { id, text, who }: for somebeast at the Library to say as she goes by
   function lack() {
-    const n = falls(), told = flag('told') || 0; if (n <= told) return '';
+    const n = falls(), told = flag('told') || 0; if (n <= told) return [];
     flag('told', n);
-    const id = (G.one(`event/fall${n}`, 'lacked') || '').replace('demand/', ''), key = SAME[id] || id, L = LACK[key]; if (!L) return '';
+    const id = (G.one(`event/fall${n}`, 'lacked') || '').replace('demand/', ''), key = SAME[id] || id, L = LACK[key]; if (!L) return [];
     const times = flag(`lack/${key}`, (flag(`lack/${key}`) || 0) + 1);
+    if (LEANS.has(key)) { advice = null; return times % 2 ? [L[0]] : [L[0], L[1]]; }
     const who = G.at() === HOME && (L[3] === 'wend' && G.at('npc/wend') === HOME ? 'npc/wend' : G.at('npc/rue') === HOME && 'npc/rue');
-    if (times % 2 === 0 && X.body.flag(`murmur/lack/${key}`)) return ''; // Rue has said the rest of it already: tonight it's only the fire
-    if (who && times % 2) { advice = { id: `lack/${key}`, text: L[1], who, r: 9, rank: 4, once: true }; return L[0]; }
-    advice = null; return L[times % 2 ? 0 : 1]; // never the same words twice running
+    if (times % 2 === 0 && X.body.flag(`murmur/lack/${key}`)) return []; // Rue has said the rest of it already: tonight it's only the fire
+    if (who && times % 2) { advice = { id: `lack/${key}`, text: L[1], who, r: 9, rank: 4, once: true }; return [L[0]]; }
+    advice = null; return [L[times % 2 ? 0 : 1]]; // never the same words twice running
   }
 
   // ---------------------------------------------------------------- what she knows how to cook
@@ -478,6 +484,24 @@ export default function make(X) {
     s.near = h.home || below(h.place) ? NEAR : Math.max(NEAR, Math.min(d * 0.42, foot * 0.9));
     return s;
   }
+  const tall = () => X.camera.aspect <= 1.1;
+  /** On a tall screen, once the menu has gone: from as far off as it takes to have whoever is across the fire in the picture too. */
+  function wideShot(h) {
+    const s = shot(h); if (h.home) return s;
+    const fire = new V3(h.pos.x, h.pos.y + 0.9, h.pos.z), eye = new V3(), up = new V3(0, 0.7, 0), sitters = [seatOf(h).add(up), seatOf(h, -1).add(up)];
+    const D = clamp(2.35 / (Math.tan(THREE.MathUtils.degToRad(X.camera.fov) / 2) * X.camera.aspect), h.far, 10);
+    // the furthest off, and then the squarest on, from where nothing stands before any of them (nearer than this, in the
+    // Delvers' forge, she'd be out of the picture herself, and it's better as it was)
+    for (const k of [1, 0.88, 0.76]) for (const a of [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6]) {
+      if (D * k < h.far) return s;
+      eye.set(h.pos.x - Math.sin(h.look + a) * D * k, h.pos.y + 0.9 + 1.4 * k, h.pos.z - Math.cos(h.look + a) * D * k);
+      const g = X.floorBelow(eye.x, eye.y + 3, eye.z, 12); if (g && eye.y < g.point.y + 0.9) eye.y = g.point.y + 0.9;
+      if (![...sitters, tmp.lerpVectors(fire, eye, 2.2 / fire.distanceTo(eye))].some((v) => X.solidBetween(v, eye))) return { eye, look: fire, near: s.near };
+    }
+    return s;
+  }
+  /** The camera goes on from where it is to another place to look from; at once, if it's dark. */
+  function aim(to) { sit.eye0 = X.camera.position.clone(); sit.look0 = lookV.clone(); sit.near0 = X.camera.near; Object.assign(sit, to); sit.t = dark > 0.9 ? 9 : 0; }
   const facing = (h, from) => (h.home ? 1.15 : Math.atan2(h.pos.x - from.x, h.pos.z - from.z)); // in the hall, side on to it
   function sitDown(h) { // always the same place, on the side the menu isn't: she goes round to it
     const seat = seatOf(h), to = seat.clone().sub(h.pos), at = P.pos.clone().sub(h.pos), a0 = Math.atan2(at.x, at.z), a1 = Math.atan2(to.x, to.z);
@@ -513,10 +537,11 @@ export default function make(X) {
   function night(fn) { fade(1, 0.55); after(0.9, () => { fn(); fade(0, 1.6); }); }
   /** Nothing to choose: the fire, and her beside it, for as long as she likes. A press brings back what there is to do here;
    *  a step gets her up. */
-  function bide(...lines) { if (!sit) return; sit.phase = 'bide'; sit.b = 0; tellAll(lines); }
+  function bide(...lines) { if (!sit) return; if (sit.phase !== 'bide' && tall()) aim(wideShot(sit.h)); sit.phase = 'bide'; sit.b = 0; tellAll(lines); }
 
   function menu(h, lede = '') {
     if (!sit) return;
+    if (sit.phase === 'bide' && tall()) aim(shot(h, true));
     sit.phase = 'sit'; sit.opens = 0; notes.length = 0; noteT = 0;
     const up = () => getUp(), n = left(), sleep = (weeks) => () => night(() => bide(...said(h, rest(h, weeks))));
     const opts = [
@@ -527,10 +552,17 @@ export default function make(X) {
     ];
     ui.menu(h.name, opts, { lede }).then((o) => { if (!o) up(); });
   }
-  /** What's said once she has rested: v1's lines, the first few times and now and then after, and what a new season has brought. */
-  function said(h, news) { const n = flag('rests', (flag('rests') || 0) + 1); return [n <= 3 || n % 4 === 0 ? word(WORDS.rested[(n - 1) % WORDS.rested.length]) : '', news.join(' ')]; }
+  /** What's said once she has rested, and it's one thing: whoever has come to sit, the first time they do; or v1's lines, the
+   *  first few times and now and then after. And then what a new season has brought. */
+  function said(h, news) {
+    const n = flag('rests', (flag('rests') || 0) + 1), guest = h.guest?.root.visible && COMPANY[h.people], key = `murmur/company/${h.place}`; // (the flag is the one it had when it was overheard)
+    const k = flag('restlines') ?? flag('restlines', Math.min(3, n - 1)); // how many of v1's she has had
+    if (guest && !X.body.flag(key)) { X.body.flag(key, 1); return [guest, news.join(' ')]; }
+    if (k >= 3 && n % 4) return ['', news.join(' ')];
+    flag('restlines', k + 1); return [word(WORDS.rested[k % WORDS.rested.length]), news.join(' ')];
+  }
   /** When she sits down: how she was last thrown out, if that hasn't been gone over, or what it's like to sit here, the first time. */
-  function firstWords(h) { const over = lack(); if (over) return over; if (flag(`sat/${h.place}`)) return ''; flag(`sat/${h.place}`, 1); return HEARTH[h.place]?.line || ''; }
+  function firstWords(h) { const over = lack(); if (over.length) return over.join(' '); if (flag(`sat/${h.place}`)) return ''; flag(`sat/${h.place}`, 1); return HEARTH[h.place]?.line || ''; }
 
   // The pot. The dish and what it does for her, small, because she's choosing; what it's like she finds out by eating it.
   function feast(h) {
@@ -539,7 +571,7 @@ export default function make(X) {
       return { label: as.name, small: had ? word(WORDS.eating) : word(d.gives), cost: String(PRICE), disabled: had || s.acorns < PRICE, go: () => { eat(d, lv); bide([as.like, as.best && word(BEST)].filter(Boolean).join(' ')); } };
     });
     opts.push({ label: word(WORDS.enough), go: () => menu(h) });
-    ui.menu(word(WORDS.pot), opts, { lede: s.acorns < PRICE ? word(WORDS.potShort) : '' }).then((o) => { if (!o) menu(h); });
+    ui.menu(word(WORDS.pot), opts).then((o) => { if (!o) menu(h); });
   }
   function eat(d, lv) {
     if (s.acorns < PRICE) return;
@@ -613,7 +645,7 @@ export default function make(X) {
     X.bus.emit('wake', { place: G.at(), event });
     if (quiet) return;
     fade(0, 1.4);
-    tellAll([lack(), news.join(' ')]); wokeT = 45;
+    tellAll([...lack(), news.join(' ')]); wokeT = 45;
     if (h) { // she wakes sitting, and sits till she's asked to move
       const at = shot(h); sit = { h, phase: 'wake', t: 0, seat: P.pos.clone(), ...at, eye0: at.eye, look0: at.look };
       X.paused = true;
@@ -631,7 +663,11 @@ export default function make(X) {
   let note = '', noteT = 0, breathT = 0, wokeT = 0; const notes = [];
   const tell = (str, secs = 3 + str.split(' ').length * 0.36) => { note = str; noteT = secs; breathT = 1.2; };
   const tellAll = (list) => { notes.length = 0; noteT = 0; breathT = 0.8; for (const l of list) if (l) notes.push(l); };
-  function noting(dt) { if (noteT > 0) { noteT = Math.max(0, noteT - dt); return; } breathT -= dt; if (notes.length && breathT <= 0) tell(notes.shift()); }
+  function noting(dt) { // (one that has another behind it doesn't linger; and none begins over somebeast who's speaking)
+    if (noteT > 0) { noteT = Math.max(0, noteT - dt); return; }
+    breathT -= dt; if (!notes.length || breathT > 0 || X.sys.murmur?.now) return;
+    const l = notes.shift(), n = l.split(' ').length; tell(l, notes.length ? 2.4 + n * 0.28 : undefined);
+  }
 
   // ---------------------------------------------------------------- what the rest of the game tells this
   X.bus.on('died', fall);
@@ -707,7 +743,7 @@ export default function make(X) {
       eyeV.lerpVectors(sit.eye0, sit.eye, k); lookV.lerpVectors(sit.look0, sit.look, k);
       eyeV.x += Math.sin(t * 0.23) * 0.06 * k; eyeV.y += Math.sin(t * 0.31) * 0.03 * k;
       X.camera.position.copy(eyeV); X.camera.lookAt(lookV); X.sky.follow(); seeUpdate(X.camera, tmp.set(P.pos.x, P.pos.y + 0.7, P.pos.z), true);
-      clip(NEAR + (sit.near - NEAR) * k);
+      const n0 = sit.near0 ?? NEAR; clip(n0 + (sit.near - n0) * k);
       X.page.root.position.copy(P.pos); X.page.root.rotation.y = P.face; // main.js isn't placing her now
       if (!X.sys.combat?.still) X.page.pose(dt, SIT); else if (sat !== sit) { sat = sit; X.sys.combat.act('sit'); } // the fight's own system moves her, told how
       const i = X.input, walks = Math.hypot(i.move[0], i.move[1]) > 0.3, press = i.hit.act || i.hit.ok || i.hit.strike;
@@ -792,12 +828,8 @@ export default function make(X) {
     return key ? word(g.state === 'sapling' && g.mine ? WORDS.standing : WORDS.sprouting) : '';
   }
   let byIt = '';
-  /** Overheard, while she's about: whoever has come to sit at the fire, and what somebeast at the Library made of her last fall. */
-  function murmur() {
-    const out = [], h = near; if (advice) out.push(advice);
-    if (h?.guest?.root.visible && COMPANY[h.people]) out.push({ id: `company/${h.place}`, text: COMPANY[h.people], pos: () => h.guest.root.position, r: 6, rank: 3, once: true, up: 1.15 });
-    return out;
-  }
+  /** Overheard, while she's about: what somebeast at the Library made of her last fall. */
+  const murmur = () => advice;
 
   function chronicle({ machine, transition, params: p }) {
     if (machine === 'custom/kindling') return `the page kindles the hearth at ${X.placeName(p.place)}`;
@@ -815,7 +847,7 @@ export default function make(X) {
     get list() { return [...hearths.values()].map((h) => ({ place: h.place, pos: h.pos, name: h.name, lit: lit(h.place) })); },
     where: (place) => hearths.get(place)?.pos || null,
     lit, seat: (place, side = 1) => (hearths.has(place) ? seatOf(hearths.get(place), side) : null),
-    get near() { return near; }, get sitting() { return sit ? sit.h.place : null; }, /** She's by the fire with nothing to choose: somebeast could speak. */ get biding() { return !!sit && sit.phase === 'bide' && !ui.modal && !ourDark && noteT === 0; }, get falling() { return !!fallen; },
+    get near() { return near; }, get sitting() { return sit ? sit.h.place : null; }, /** She's by the fire with nothing to choose: somebeast could speak. */ get biding() { return !!sit && (sit.phase === 'bide' || sit.phase === 'wake') && !ui.modal && !ourDark && noteT === 0 && !notes.length; }, get falling() { return !!fallen; },
     get satchel() { return flag('satchel') || null; }, get saplings() { return grown; },
     get week() { return { n: weekOf(), season: season(), left: left() }; },
     level, known, WORDS, DISHES, RECIPES, LACK, HEARTH, COMPANY,

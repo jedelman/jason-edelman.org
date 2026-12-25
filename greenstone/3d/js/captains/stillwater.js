@@ -12,10 +12,12 @@
 // If she walks off altogether he lets her: that's all he wanted.
 import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
+import { mutters, solid } from './buzzard.js';
 
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k);
 const diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), turnTo = (a, b, k) => a + clamp(diff(a, b), -k, k);
 const SIZE = 1.95, REACH = 4.3, HALF = 0.4; // his beak's line on the ground: so far, and so wide to either side
+const BACK = Math.PI * 0.94;  // how he stands to fish: side-on to the landing
 const SNAP = 0.36;       // from the glint to the beak: always this, however long he waited
 const LOCK = 0.19;       // and for the last of it he's no longer following her
 const RED = 0xff1408, STRAW = 0xffe2a0, SPRAY = 0xc8dce4;
@@ -26,20 +28,24 @@ const WORDS = {
 };
 const lines = {
   meet: WORDS.meet,
-  idle: ['Go on. Take what you came for.', 'I only wanted the fish.'],                                        // new
   spare: ['You’re not stopping?', 'Good. That’s the kindest thing anybeast’s done for me in years.'],         // new
-  spared: ['You can stand there. Not there. There.', 'Quietly.'],                                            // new
-  turned: ['I’ll sit at the end.', 'Pass the fish, and don’t talk to me.'],                                   // new (Mercy's supper, if the story seats him)
+  spared: 'You can stand there. Not there. There.',                                                          // new
+  turned: 'Pass the fish, and don’t talk to me.',                                                            // new (Mercy's supper, if the story seats him)
+};
+const ALOUD = { // to nobeast, with nothing stopping for it
+  idle: ['Go on. Take what you came for.', 'I only wanted the fish.'], // new
+  spared: ['Quietly.'],                                                // new
+  turned: ['I’ll sit at the end.'],                                    // new
 };
 
 export default (X, api) => {
-  const { P, lib, G } = X, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const { P, lib, G } = X, V = (x, y, z) => new THREE.Vector3(x, y, z), mutter = mutters(X, 'stillwater', ALOUD);
   const isle = lib.arenas['place/heron'].center, pool = lib.waterAt(isle.x + 9, isle.z) ?? isle.y - 0.75;
   const bed = (x, z) => lib.height(x, z), deep = (x, z) => { const w = lib.waterAt(x, z); return w === null ? -1 : w - bed(x, z); };
   const at = V(isle.x + 9.1, 0, isle.z - 0.7); at.y = bed(at.x, at.z);
   const arena = { center: V(isle.x + 8, isle.y, isle.z), r: 4.4, floor: isle.y, entry: V(isle.x + 0.4, isle.y, isle.z + 0.6), foe: at };
-  const water = wading(X), tip = V(), from = V();
-  const ok = { x: at.x, z: at.z }; let was = 0, swam = 0, whole = 0; X.bus.on('sank', () => (swam = 6)); // out of the deep and set down at the landing, she's a moment to come back before he takes it that she's gone
+  const water = wading(X), tip = V(), from = V(), away = () => Math.hypot(P.pos.x - at.x, P.pos.z - at.z);
+  const ok = { x: at.x, z: at.z }, hers = { x: at.x, z: at.z }; let was = 0, swam = 0, whole = 0; X.bus.on('sank', () => (swam = 6)); // out of the deep and set down at the landing, she's a moment to come back before he takes it that she's gone
 
   /** His own way of choosing: something he's bound to do next (def.phases), or whatever suits. */
   const may = (m, ok) => { m.when = (f, d) => (f.must ? f.must === m : !ok || ok(f, d)); return m; };
@@ -92,8 +98,8 @@ export default (X, api) => {
   const take = may(strikes({ minD: 0.9, maxD: 3.6, cd: 6, phase: 2, red: true, dmg: 34 }, [{ coil: 0.55, hold: [0.35, 0.8], r: 1.2 }]), near);
   // Under his beak, or behind him, she's in reach of his wings: spread, held up, and brought down together.
   const wings = may({ t: 'slam', w: 0.86, r: 0.95, radius: 3, dmg: 40, knock: 7, maxD: 2.3, cd: 2.4, sw: 'slam', demand: D.reach }, (f) => f.hug > 0.85 || (f.dist < 2.7 && Math.abs(diff(f.face, f.to)) > 1.5));
-  // She's stood off out of his reach: up, and down where she was. Then he's spent. Past the crown of the holme he leaves her be.
-  const hop = may({ t: 'slam', leap: true, high: 3.8, w: 1.05, r: 1.25, radius: 1.95, dmg: 46, knock: 7, minD: 3.3, maxD: 13, cd: 4.5, sw: 'slam', demand: D.window }, (f) => f.off > 2.2 && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 8.5);
+  // She's stood off out of his reach: up, and down where she was. Then he's spent. Past the crown of the holme he leaves her be, if she does him.
+  const hop = may({ t: 'slam', leap: true, high: 3.8, w: 1.05, r: 1.25, radius: 1.95, dmg: 46, knock: 7, minD: 3.3, maxD: 13, cd: 4.5, sw: 'slam', demand: D.window }, (f) => f.off > 2.2 && (away() < 8.5 || f.sinceHit < 4));
   // Back to his water, the way he came. Not a blow.
   const home = may({ t: 'custom', cd: 1, run: (f, mv, dt, { way }) => {
     if (!mv.to) { mv.to = V(at.x, at.y, at.z); if (Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 3.4) mv.to.set(isle.x + 9.4, 0, isle.z + (P.pos.z > at.z ? -3.2 : 2.6)); mv.to.y = bed(mv.to.x, mv.to.z); mv.sx = f.pos.x; mv.sy = f.ground; mv.sz = f.pos.z; f.must = null; f.dry = 0; }
@@ -119,16 +125,40 @@ export default (X, api) => {
   // ------------------------------------------------ fishing: what he's doing when she first sees him, and what he goes back to
   function fish(rig, dt, pos, face, t) { // t: { t, i }, kept by whoever's fishing. Gives back true while he's at it
     const n = rig.neck; t.t += dt; const wet = deep(pos.x + Math.sin(face) * 1.9, pos.z + Math.cos(face) * 1.9) > 0.12;
+    if (t.t < t.wait + 1 && Math.hypot(P.pos.x - pos.x - Math.sin(face) * 1.9, P.pos.z - pos.z - Math.cos(face) * 1.9) < 1.5) { n.mode = 'rest'; t.t = Math.min(t.t, t.wait - 0.6); return; } // she's standing in his fishing: he looks at her till she isn't
     if (!wet || t.t < t.wait) { n.mode = 'hunch'; if (t.t > 60) t.t = 0; rig.catch.visible = false; return; }
     const k = t.t - t.wait, x = pos.x + Math.sin(face) * 1.9, z = pos.z + Math.cos(face) * 1.9;
     if (k < 1.5 - SNAP) { n.mode = 'coil'; n.k = clamp(k / 0.6); }
     else if (k < 1.5) { if (!t.lit) { t.lit = true; rig.root.updateMatrixWorld(true); X.sys.combat?.fx.flash(rig.j.head.localToWorld(tip.set(0, -0.01, 0.78)), 0xfff0c0, { size: 1.1, t: 0.2 }); } }
     else if (k < 1.95) { n.mode = k < 1.6 ? 'strike' : 'stuck'; n.d = 1.9; n.y = pool - pos.y - 0.1; if (!t.wet && k > 1.55) { t.wet = true; splash(x, z, 9); rig.catch.visible = t.n++ % 3 !== 1; } } // he misses, too
-    else if (k < 2.9) { n.mode = 'rear'; }
+    else if (k < 2.9) { n.mode = 'rear'; if (t.gives && k > 2.5 && rig.catch.visible && !gift && watched(pos)) toss(rig.j.head.localToWorld(tip.set(0, 0, 0.72))); }
     else if (k < 3.3) { rig.catch.visible = false; }
     else { t.t = 0; t.wait = 3.2 + Math.random() * 4; t.lit = t.wet = false; }
   }
-  const mine = { t: 0, wait: 1.6, n: 0 }, after = { t: 0, wait: 3, n: 0 };
+  const mine = { t: 0, wait: 1.6, n: 0 }, after = { t: 0, wait: 3, n: 0, gives: true };
+
+  // Spared, he puts one of his fish on the grass by her, once, and goes back to it. Nobeast says anything about it.
+  let gift = null; const KEPT = 'stillwater/fish';
+  const watched = (p) => { if (X.view || Math.hypot(P.pos.x - isle.x, P.pos.z - isle.z) > 12) return false; from.set(p.x, p.y + 2, p.z).project(X.camera); return from.z < 1 && Math.abs(from.x) < 0.8 && Math.abs(from.y) < 0.8; };
+  function laid() { const g = new THREE.Mesh(FISH, FISH_MAT), tail = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.09, 4).rotateZ(-Math.PI / 2).scale(1, 1, 0.3), FISH_MAT); tail.position.x = -0.17; g.add(tail); g.scale.setScalar(SIZE); X.scene.add(g); return g; }
+  function toss(p) {
+    const dx = P.pos.x - p.x, dz = P.pos.z - p.z, d = Math.hypot(dx, dz), far = Math.min(7.5, d - 1.4); let to = null; // as far her way as he can throw it
+    for (let r = far; r > 1 && !to; r -= 0.25) { const x = p.x + (dx / d) * r, z = p.z + (dz / d) * r, y = bed(x, z); if (y > pool + 0.2) to = V(x, y + 0.06, z); }
+    if (to) gift = { g: laid(), from: p.clone(), to, t: 0 };
+  }
+  /** Nothing drives him off his ledge into the deep: not the last blow, nor the slope past the lip of it once the fight's done. */
+  function ledge(dt, f) {
+    if (f.lift !== null) return; if (deep(f.pos.x, f.pos.z) < 0.66) { ok.x = f.pos.x; ok.z = f.pos.z; return; }
+    f.pos.x = ok.x += clamp(at.x - ok.x, -dt, dt); f.pos.z = ok.z += clamp(at.z - ok.z, -dt, dt); f.vel.x = f.vel.z = 0; f.pos.y = f.ground = Math.max(f.ground, bed(ok.x, ok.z));
+  }
+  /** She stands off from him, sat or fishing, unless it's into the deep. */
+  function clear(rig) { const x = P.pos.x, z = P.pos.z; solid(X, rig, 1.3); if (deep(P.pos.x, P.pos.z) > 0.6) { P.pos.x = x; P.pos.z = z; } }
+  function lies(dt, rig) {
+    if (!gift) { const k = X.body.flag(KEPT); if (k) { gift = { g: laid(), to: V(...k), t: 9 }; } else return; }
+    const q = gift, T = 0.75; q.t += dt; if (q.t < T) { const k = q.t / T; if (rig) rig.catch.visible = false; q.g.position.lerpVectors(q.from, q.to, k); q.g.position.y += Math.sin(k * Math.PI) * 1.5; q.g.rotation.set(0, 1.9, k * 9); return; }
+    if (!q.down) { q.down = true; X.body.flag(KEPT, q.to.toArray().map((n) => +n.toFixed(2))); }
+    const f = q.t < T + 2.4 ? Math.max(0, Math.sin((q.t - T) * 13)) * (1 - (q.t - T) / 2.4) : 0; q.g.position.copy(q.to); q.g.position.y += f * 0.14; q.g.rotation.set(Math.PI / 2, f * 0.7, 0.5); // it flaps, and then it doesn't
+  }
 
   // Lilies where the ledge gives out: past them it's deep. The one edge of his ground she couldn't otherwise have seen.
   const lilies = (() => {
@@ -146,9 +176,9 @@ export default (X, api) => {
     title: 'the Grey Patience', // v1
     def, lines, arena, near: 0.01,
     waits(dt, f) {
-      water(); const struck = f.life < whole - 0.5; whole = f.life; this.near = struck || f.dist < 2.3 || (f.dist < 6.5 && P.pos.y < pool - 0.03) ? 40 : 0.01; // her feet in his water; or struck from the bank, which he minds too
+      water(); ledge(dt, f); const struck = f.life < whole - 0.5; whole = f.life; this.near = struck || f.dist < 2.3 || (f.dist < 6.5 && P.pos.y < pool - 0.03) ? 40 : 0.01; // her feet in his water; or struck from the bank, which he minds too
       if (f.state !== 'idle') { f.rig.neck.mode = 'rest'; return; }
-      f.homeFace = Math.PI * 0.94; f.face = turnTo(f.face, f.homeFace, dt * 1.5); f.wx = f.home.x; f.wz = f.home.z; f.turnT = 9; // side-on to whoever comes over the water, and he doesn't stir
+      f.homeFace = BACK; f.face = turnTo(f.face, f.homeFace, dt * 1.5); f.wx = f.home.x; f.wz = f.home.z; f.turnT = 9; // side-on to whoever comes over the water, and he doesn't stir
       if (Math.abs(diff(f.face, f.homeFace)) > 0.1) { f.rig.neck.mode = 'rest'; return; }
       fish(f.rig, dt, f.pos, f.face, mine);
     },
@@ -158,19 +188,24 @@ export default (X, api) => {
       let i = 0; for (const b of crew()) { const k = i >> 1, side = i++ % 2 ? 1 : -1; let r = 7; do { r -= 0.25; from.set(isle.x + (0.62 - k * 0.3) * r, 0, isle.z + side * (0.78 + k * 0.1) * r); } while (r > 2 && deep(from.x, from.z) > -0.12); b.spot = { x: from.x, z: from.z }; } // his crew get back along the grass to either side, out of her road
     },
     step(dt, f) {
-      water(); if (!f.alive) return; afloat(X, f.mv?.ring); if (swam > 0) { swam -= dt; const c = api.all?.get('stillwater'); if (c) c.away = 0; }
+      water(); const d = deep(P.pos.x, P.pos.z), me = X.sys.combat.me;
+      if (d < 0.6) { hers.x = P.pos.x; hers.z = P.pos.z; } else if (me?.st === 'attack' && P.mode === 'walk') { P.pos.x = hers.x; P.pos.z = hers.z; P.vel.x = P.vel.z = 0; } // a blow of her own doesn't carry her off the ledge (the last one did: he was gone from in front of it)
+      ledge(dt, f);
+      if (!f.alive) return clear(f.rig); afloat(X, f.mv?.ring); if (swam > 0) { swam -= dt; const c = api.all?.get('stillwater'); if (c) c.away = 0; }
       f.hug = f.dist < 2.35 ? f.hug + dt : 0; f.off = f.dist > 4.2 ? f.off + dt : 0; f.dry = deep(f.pos.x, f.pos.z) < 0.03 && f.lift === null ? f.dry + dt : 0;
       if (f.must && (f.owed -= dt) < 0) f.must = null;
-      if (f.lift === null) { if (deep(f.pos.x, f.pos.z) < 0.66) { ok.x = f.pos.x; ok.z = f.pos.z; } else { f.pos.x = ok.x; f.pos.z = ok.z; f.vel.x = f.vel.z = 0; } } // nothing drives him off his ledge into the deep
-      if (!f.mv) { f.rig.neck.mode = 'rest'; if (f.stun <= 0) f.face = turnTo(was, f.face, dt * 2.1); } // slow to turn: that's how she gets round him
+      const shy = away() > 8.5 && f.off > 4 && f.sinceHit > 4 && !f.mv && f.stun <= 0; if (f.shy && !shy) f.rig.catch.visible = false; f.shy = shy; // she's gone where he won't follow. He's done with it, then, and there are fish
+      if (shy) { f.vel.x = f.vel.z = 0; f.face = turnTo(was, BACK, dt * 1.5); if (Math.abs(diff(f.face, BACK)) < 0.1) fish(f.rig, dt, f.pos, f.face, mine); else f.rig.neck.mode = 'rest'; }
+      else if (!f.mv) { f.rig.neck.mode = 'rest'; if (f.stun <= 0) f.face = turnTo(was, f.face, dt * 2.1); } // slow to turn: that's how she gets round him
       was = f.face;
     },
     end(f) { water(true); if (f?.alive) { f.life = f.maxLife; f.rig.neck.mode = 'rest'; f.must = null; mine.t = 0; } for (const b of crew()) b.spot = null; },
     /** Beaten, he's folded up in the shallows. Spared, he's on his feet and fishing: it's what she gave him. */
     seat(rig, dt, c) {
       water(); const spared = G.one('captain/stillwater', 'sparedBy') === 'player/page', here = c.restAt === c.place;
-      if (spared && here) fish(rig, dt, c.restPos, rig.root.rotation.y, after); else { rig.neck.mode = 'sit'; rig.catch.visible = false; }
-      rig.pose(dt, { speed: 0, run: 0, act: null, look: undefined });
+      if (spared && here) { rig.root.rotation.y = rig.turned = turnTo(rig.turned ?? rig.root.rotation.y, BACK, dt * 0.9); fish(rig, dt, c.restPos, rig.turned, after); lies(dt, rig); } else { rig.neck.mode = 'sit'; rig.catch.visible = false; }
+      if (!rig.seated) { rig.seated = true; rig.pose(2, { speed: 0 }); } // he was down already: no getting up to do it again
+      rig.pose(dt, { speed: 0, run: 0, act: null, look: undefined }); mutter(c, dt); if (here) clear(rig);
     },
   };
 };
@@ -206,6 +241,7 @@ function heron() {
   }
   j.body.userData.y = j.body.position.y;
   rig.pose = (dt, s) => {
+    if (s.act?.a === 'down') { s.act.a = 'sit'; n.mode = 'sit'; } // beaten, he folds up where he stands: on his side he'd be under the water
     pose(dt, s); const a = s.act?.a, mine = (s.alt || 0) <= 0.3 && !['stagger', 'dazed', 'down'].includes(a); own += ((mine ? 1 : 0) - own) * (1 - Math.exp(-(mine ? 12 : 22) * dt));
     if (n.mode === 'strike' || n.mode === 'stuck') solve(n.d, n.y); else for (let i = 0; i < 5; i++) tgt[i] = HOW[n.mode][i];
     if (n.mode === 'coil' || n.mode === 'gape') for (let i = 0; i < 5; i++) tgt[i] = lerp(HOW.rest[i], tgt[i], 0.3 + 0.7 * out(n.k));

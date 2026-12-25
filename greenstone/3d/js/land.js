@@ -543,6 +543,7 @@ export function buildLand(world, B, mats, ctx) {
       for (const k of [0, 1]) { const hx = x + 0.6 + k, hz = ARCH_H.z + (noise(x + k, 8) - 0.5) * 4; B.limb(mats.wood, V(hx, y - 1, hz), V(hx + n - 0.5, y - 2.4 - n * 2.5, hz + 0.3), 0.1, 0.03, C(0x7a6848)); sprig(hx, y - 2.6 - n * 1.6, hz, n * 6, 1.6, 1.9, 'sprig', leafCol(0x7ea23a, x, k), -0.2); } // what hangs below
     }
     for (const z of [z0 - 0.5, z1 + 0.5]) seg(mats.leaf, ax, z, bx, z, y - 0.2, 2.4, 1.0, HEDGE);
+    B.quad(mats.wood, V(ax - 1.8, height(ax - 1.8, z1) - 0.06, z1), V(ax + 0.02, y, z1), V(ax + 0.02, y, z0), V(ax - 1.8, height(ax - 1.8, z0) - 0.06, z0), C(0x7a6444), true, 1.6); // a board up onto it: its edge was a step too high for her
   }
 
   // ------------------------------------------------------------ borders that close with something built
@@ -694,6 +695,12 @@ export function buildLand(world, B, mats, ctx) {
       }
     }
     zones.push({ place, test: (p) => inRect(p.x, p.z, R) && p.y < Math.max(yA, yB) + 1.5 && p.y < height(p.x, p.z) + 1.5 });
+    // the day at the top of it, seen from the dark (main.js lights it only then): lying on the ramp and its walls, less the further down, and a little way in over the room's floor
+    const L = axis === 'x' ? R.x1 - R.x0 : R.z1 - R.z0, w = axis === 'x' ? R.z1 - R.z0 : R.x1 - R.x0, day = (k) => C(0xffffff).multiplyScalar(k), lit = (t) => day(0.05 + 0.5 * t * t);
+    const at = (t, s, h) => { const u = yA < yB ? t : 1 - t, y = yA + (yB - yA) * Math.min(1, Math.max(0, u)) + h; return axis === 'x' ? V(R.x0 + L * u, y, R.z0 + w * s) : V(R.x0 + w * s, y, R.z0 + L * u); };
+    const card = (a, b, c, d, k) => B.quad(mats.day, a, b, c, d, k, false), e = 0.43 / w;
+    for (let i = 0; i < 6; i++) { const a = i / 6, b = (i + 1) / 6, K = [lit(a), lit(b), lit(b), lit(a)]; card(at(a, e, 0.03), at(b, e, 0.03), at(b, 1 - e, 0.03), at(a, 1 - e, 0.03), K); for (const s of [e, 1 - e]) card(at(a, s, 0), at(b, s, 0), at(b, s, 3), at(a, s, 3), K); }
+    card(at(1, e, -0.2), at(1, 1 - e, -0.2), at(1, 1 - e, 5), at(1, e, 5), day(0.9)); card(at(0, e, 0.03), at(0, 1 - e, 0.03), at(-4 / L, 1 + e, 0.03), at(-4 / L, -e, 0.03), [lit(0), lit(0), day(0), day(0)]);
   };
   // the culvert: its grate opens on the gorge (the mattock), its outfall on the Carr, open from the first minute
   roomBox('place/culvert', CROOM, { w: [[NOTCH.z0, NOTCH.z1]], e: [[CTRENCH.z0, CTRENCH.z1]] }, { base: 0xa8624a, floorCol: 0x8a7a64, amb: 0.2,
@@ -735,6 +742,10 @@ export function buildLand(world, B, mats, ctx) {
     for (const o of [-1.3, 1.3]) box(mats.stone, GB.x + o, y - 0.5, z, 0.8, 3.2, 0.8, C(0x9a9888));
     box(mats.stone, GB.x, y + 2.7, z, 3.6, 0.7, 1.0, C(0x8e8c7e));
     box(mats.stone, GB.x, y - 0.5, z - 0.3, 1.9, 3.2, 0.3, C(0x1e1c18));
+    // and where that comes in: the stones that fell, and the day down the hole they left. It's the way back up, so it has to show from the far end of the hall
+    const X_ = GB.x + 11.6, Z_ = GB.z - 0.4, F_ = BH.floor, T_ = BH.ceil + BH.rise - 0.12, day = (k) => C(0xffffff).multiplyScalar(k), ring = (k, r, y) => V(X_ + Math.cos(k * 0.785) * r, y, Z_ + Math.sin(k * 0.785) * r);
+    for (let k = 0; k < 8; k++) { B.tri(mats.day, V(X_, T_, Z_), ring(k, 0.95 + (k % 3) * 0.12, T_), ring(k + 1, 0.95 + ((k + 1) % 8 % 3) * 0.12, T_), day(0.85), false); B.tri(mats.day, V(X_, F_ + 0.04, Z_), ring(k + 1, 2.1, F_ + 0.04), ring(k, 2.1, F_ + 0.04), [day(0.34), day(0), day(0)], false); B.quad(mats.day, ring(k + 1, 1.5, F_), ring(k, 1.5, F_), ring(k, 0.95, T_), ring(k + 1, 0.95, T_), [day(0.015), day(0.015), day(0.13), day(0.13)], false); }
+    for (let k = 0; k < 9; k++) { const a = k * 0.42 - 1.7, r = 1.75 + noise(k, 3) * 0.7, s = 0.45 + noise(k, 8) * 0.55; box(mats.stone, X_ + Math.cos(a) * r, F_ - 0.06, Z_ + Math.sin(a) * r, s * 1.3, s * (k % 3 === 1 ? 1.3 : 0.7), s, tint(0x9a9478, noise(k, 5)), { ry: k * 1.3, solid: false }); }
   }
   // the Springhead, deep under M2 (from the great pollard with a lantern; up to the granary with the rope)
   const SH = { x0: cellX(12.5) - 9, x1: cellX(12.5) + 9, z0: cellZ(1.5) - 6.5, z1: cellZ(1.5) + 6.5, floor: -3, ceil: 0.4, rise: 2.6 };
@@ -761,6 +772,11 @@ export function buildLand(world, B, mats, ctx) {
       box(mats.stone, mid, Y(mid) - drop - 0.05, ARCH_R.z, 2.05, drop, z1 - z0, tint(chalk, noise(mid, 1), 0.1), { solid: d < 2, tex: 2 });
     }
     for (const x of [GX0 + 1.5, GX1 - 1.5]) box(mats.stone, x, -LANE - 0.5, ARCH_R.z, 3, Y(x) - 3 + LANE, z1 - z0 + 0.4, C(0xc4bea4), { tex: 2 }); // piers
+    for (const [a, b] of [[ARCH_R.x0 - 1, ARCH_R.x0 + 3], [ARCH_R.x1 - 3, ARCH_R.x1 + 2.6]]) { // its ends, laid down onto the land: the edge of it was a step too high for her, and she couldn't come home this way
+      const end = (x, z) => (x < ARCH_R.x0 || x > ARCH_R.x1 ? height(x, z) + 0.02 : Y(x) + 0.01), T = (x, z) => V(x, Math.max(height(x, z) + 0.02, end(a, z) + (end(b, z) - end(a, z)) * (x - a) / (b - a)), z), S = (b - a) / 4;
+      for (let i = 0; i < 4; i++) { const p = a + i * S, q = p + S; for (let z = z0; z < z1; z++) B.quad(mats.stone, T(p, z + 1), T(q, z + 1), T(q, z), T(p, z), C(0xc8c2a6), true);
+        if (p > ARCH_R.x1 - 1 || q < ARCH_R.x0 + 0.1) { const g = (x) => V(x, height(x, z1 + 1.8) - 0.04, z1 + 1.8); B.quad(mats.stone, g(p), g(q), T(q, z1), T(p, z1), C(0xc8c2a6), true); } } // and sloped off at the side the road comes from
+    }
     const mid = (GX0 + GX1) / 2;
     zones.push({ place: null, test: (p) => p.x > ARCH_R.x0 - 0.5 && p.x < ARCH_R.x1 + 0.5 && Math.abs(p.z - ARCH_R.z) < ARCH_R.half + 0.5 && p.y > Y(Math.min(ARCH_R.x1, Math.max(ARCH_R.x0, p.x))) - 3,
       by: (p) => (p.x < mid ? 'place/ridge' : 'place/hill') });
@@ -883,6 +899,7 @@ export function buildLand(world, B, mats, ctx) {
     B.quad(mats.wood, V(x + half, ya - 0.3, za), V(x - half, ya - 0.3, za), V(x - half, gy - 0.3, zb), V(x + half, gy - 0.3, zb), C(0x5a4a36), false, 1.6);
     for (let z = za; z > zb; z -= 3) {
       const y = ya + ((za - z) / (za - zb)) * (gy - ya), g = height(x, z);
+      if (za - z < 8) for (const o of [-half, half]) box(mats.wood, x + o, g - 0.3, z - 1.5, 0.12, y - g + 0.3, 3, C(0x5a4a36)); else if (za - z < 11) box(mats.wood, x, g - 0.3, z, half * 2, y - g + 0.25, 0.12, C(0x5a4a36)); // boarded in at the low end: she could walk in under it as far as she'd fit, and wedge there
       for (const o of [-half, half]) {
         box(mats.wood, x + o, g - 0.3, z, 0.3, y - g + 0.3, 0.3, C(0x6a5a40), { solid: false });
         box(mats.wood, x + o * 1.05, y - 0.1, z - 1.5, 0.16, 1.1, 3.05, C(0x7a6648), { tex: 1.4 }); // the rails
@@ -1350,6 +1367,7 @@ export function buildLand(world, B, mats, ctx) {
   {
     for (let k = 0; k < 9; k++) { // boards laid from the culvert's back to the landing
       const x = 107.6 + k * 0.3 + (k % 2) * 0.1, z = 58.2 - k * 1.15 + 1.6; if (height(x, z) < WATER.carr + 0.25) { box(mats.wood, x, WATER.carr - 0.02, z, 1.9, 0.14, 0.94, tint(0xa88858, noise(k, 2)), { ry: 0.25 + (noise(k, 5) - 0.5) * 0.2 }); for (const o of [-0.8, 0.8]) B.stem(mats.wood, x + o, height(x, z) - 0.2, z, 0.08, 0.07, WATER.carr - height(x, z) + 0.55, C(0x6a5436), { n: 4, solid: false }); } }
+    for (let k = -1; k < 7; k++) { const at = (q, u) => { const x = 107.6 + q * 0.3 - u, z = 59.8 - q * 1.15; return V(x, u < 1 ? WATER.carr + 0.11 : height(x, z) - 0.05, z); }; B.quad(mats.grass, at(k, 2.4), at(k, 0.9), at(k + 1, 0.9), at(k + 1, 2.4), C(0x5a5238), true, 2); } // silt banked up against them on the culvert's side: they lay across its mouth like a kerb, half a pace high, and shut her in
     coracle(107.4, 69.2, 0.6, WATER.carr - 0.1); coracle(118.4, 58.6, 1.9, WATER.carr - 0.1); coracle(116.6, 68.6, 0.4, height(116.6, 68.6), { over: true }); coracle(136.6, 71, 2.4, WATER.carr - 0.1);
     const f = frame(108.2, 67.6, 0.6); for (const u of [-1.2, 1.2]) f.stem(mats.wood, u, -0.3, 0, 0.07, 0.05, 1.9, 0x8a6e48, { n: 4 }); f.limb(mats.wood, [-1.3, 1.5, 0], [1.3, 1.5, 0], 0.05, 0.05, 0x9a7a4c); for (let k = 0; k < 6; k++) { const u = -1 + k * 0.4; f.limb(mats.cloth, [u, 1.46, 0], [u + 0.03, 0.95, 0.02], 0.1, 0.02, k % 2 ? 0x9ab8c8 : 0xc8d4d8, { n: 4 }); } // fish drying
     for (const [x, z] of [[105.2, 63.2], [118.6, 64.4], [109.4, 71]]) { const g = frame(x, z, x, Math.max(height(x, z), WATER.carr - 0.2)); for (let k = 0; k < 4; k++) g.limb(mats.wood, [Math.cos(k * 1.57) * 0.45, 0, Math.sin(k * 1.57) * 0.45], [0, 1.2, 0], 0.04, 0.03, 0xc89a5a); g.stem(mats.wood, 0, 0.2, 0, 0.34, 0.2, 0.6, 0xb08a50, { n: 6, tex: 0.5 }); } // fish traps, stood to drain
@@ -1549,7 +1567,7 @@ export function buildLand(world, B, mats, ctx) {
     'place/granary': at(GRAN.x, GRAN.z, gy),
     'place/carr': at(cellX(12.5), 62.5), // on the boards, clear of the sallow that grows up through them
     'place/burning': at(cellX(15.5), cellZ(3.5)),
-    'place/culvert': at((CROOM.x0 + CROOM.x1) / 2, (CROOM.z0 + CROOM.z1) / 2, CROOM.floor),
+    'place/culvert': at(CROOM.x1 - 0.8, 58.2, CROOM.floor), // in the corner by the way out to the Carr. (It was the middle of the room: a save loaded in there began in the Rat King's lap)
     'place/underhedge': at((UROOM.x0 + UROOM.x1) / 2, (UROOM.z0 + UROOM.z1) / 2, UROOM.floor),
     'place/barrowhalls': at(GB.x + 11, GB.z - 0.4, BH.floor),
     'place/delvings': at(GB.x - 9, (DV.z0 + DV.z1) / 2 + 1, DV.floor),

@@ -92,7 +92,7 @@ const DESK = {
   talk: 0.5, ui: 0.75, spotted: 0.75, startled: 0.72, burnt: 0.8, rook: 0.4, daw: 0.55, bird: 0.42, owl: 0.42, cricket: 0.9, croak: 0.5, drip: 1.15, creak: 0.55, knock: 1.7, pick: 1.4, paddle: 0.75, pop: 1.5, count: 0.95,
   step: 0.95, landed: 0.7, sank: 0.7,
   timber: 0.43, hinge: 0.87, latch: 0.64, strikelight: 1, tick: 1.7, tally: 1.5, wheel: 0.28, millknock: 0.34, thud: 0.85, flutter: 0.75, rustle: 0.54, leaves: 0.7, stone: 0.32, pebbles: 1.77, nut: 1.2, scurry: 1.8,
-  tread: 0.8, picks: 1.5, bellows: 0.9, geese: 0.6, swifts: 0.6, bookfall: 0.66, page: 0.52, cloth: 0.8, settle: 0.9, spoon: 1.5, ladle: 0.7, lid: 0.7, pour: 0.64, bucket: 0.5, plip: 0.8, peep: 0.65, lark: 0.82, earth: 0.9, ember: 1.1,
+  tread: 0.8, picks: 1.5, bellows: 0.9, geese: 0.6, swifts: 0.6, bookfall: 0.66, page: 0.52, cloth: 0.8, settle: 0.9, spoon: 1.5, ladle: 0.7, pour: 0.64, bucket: 0.5, plip: 0.8, peep: 0.65, lark: 0.82, earth: 0.9, ember: 1.1,
   snowfall: 1.4, offkey: 0.6, hum: 0.47, mallet: 1.05, pans: 1.2, drumfeet: 0.57, sticks: 1.4, reedcall: 0.63, kee: 0.5, screech: 0.6, boom: 0.19, cough: 0.7, munch: 1.66, scales: 0.7, rattle: 1.9, needles: 2.3, yawn: 0.5,
   slam: 0.66, swoop: 0.8, loose: 0.9, helm: 0.8, phase: 0.58, foeswing: 1, hammer: 0.8, offer: 0.9, sling: 0.9, thunder: 0.9, way: 0.8, roost: 0.4,
 };
@@ -529,7 +529,6 @@ export function makeCues(A) {
     settle(t, d, h) { const g = G(h, { to: 'air', prio: 1 }); g.noise(t, 0.04, 0.24, { f: 2300, q: 1.4 }).tone(t + 0.06, 180, 0.09, 0.12, { type: 'triangle', to: 110, at: 0.003 }).noise(t + 0.09, 0.42, 0.075, { f: 950, to: 380, q: 0.7, at: 0.03, rel: 0.25 }); for (let k = 0; k < 4; k++) g.noise(t + 0.25 + rand() * 0.8, 0.012, 0.12, { f: 3300 * wob(0.3), q: 2 }); },
     spoon(t, d, h) { const g = G(h, { to: 'air', prio: 0 }), f = 930 * wob(0.06); for (let k = 0, n = 2 + Math.floor(rand() * 2); k < n; k++) g.tone(t + k * 0.27 * wob(0.15), f * wob(0.02), 0.13, 0.04, { type: 'triangle', at: 0.002 }).noise(t + k * 0.27, 0.02, 0.03, { f: 2100, q: 1.4 }).noise(t + k * 0.27 + 0.03, 0.2, 0.018, { f: 700, to: 1100, q: 1, at: 0.08, rel: 0.1 }); },
     ladle(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.25 }); for (let k = 0; k < 3; k++) g.tone(t + k * 0.36, 620, 0.5, 0.075, { at: 0.002 }).tone(t + k * 0.36, 1490, 0.28, 0.035, { at: 0.002 }).noise(t + k * 0.36, 0.02, 0.05, { f: 2400, q: 1.2 }); },
-    lid(t, d, h) { const g = G(h, { to: 'air', prio: 1 }); g.noise(t, 2.6, 0.028, { f: 4600, to: 3600, q: 0.6, at: 1, rel: 1.2 }); for (let k = 0; k < 7; k++) g.tone(t + 0.5 + k * 0.15 * wob(0.25), 1180 * wob(0.03), 0.06, 0.035 * (1 - k * 0.08), { type: 'triangle', at: 0.002 }); },
     pour(t, d, h) { G(h, { to: 'air', prio: 1 }).noise(t, 3.9, 0.055, { f: 3300, to: 2500, q: 0.7, at: 0.3, rel: 1.4 }).noise(t, 3.6, 0.03, { f: 5200, q: 1.2, at: 0.4, rel: 1.2, of: 'crackle' }); },
     bucket(t, { down } = {}, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.45 }); for (let k = 0; k < 6; k++) g.tone(t + k * 0.62 * wob(0.1), (down ? 210 - k * 8 : 170 + k * 9) * wob(0.04), 0.26, 0.045, { type: 'sawtooth', to: down ? 180 : 215, at: 0.07, rel: 0.12, vib: [15, 120], lp: [900, 600] }); g.tone(t + (down ? 3.9 : 0.1), 124, 0.16, 0.16, { to: 84, at: 0.003 }); },
     plip(t, { low } = {}, h) { const f = (low ? 340 : 520) * wob(0.2), g = G(h, { to: 'air', prio: 0, wet: 0.12 }); g.tone(t, f, 0.09, 0.11, { to: f * 1.9, at: 0.004 }).noise(t, 0.12, 0.04, { f: 1200, to: 700, q: 0.7, at: 0.01 }); },
@@ -865,14 +864,15 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
   bus?.on('*', (d, name) => { if (ON[name]) ON[name](d); else if (WHERE.has(name)) play(name, d, foeAt(d)); else if (cues[name]) play(name, d, d?.pos ? hear(d.pos, 14) : undefined); else unheard.add(name); });
 
   // ---------------------------------------------------------------- her body: rope, pole, wings, breath
-  let mode = 'walk', bodyT = 0, blown = false, inhale = false;
+  let mode = 'walk', held = false, bodyT = 0, blown = false, inhale = false;
   function hers(t, dt) {
     const m = P.mode, rope = m === 'rope' && P.path?.rope;
     if (m !== mode) {
-      if (m === 'rope' && P.path && !P.path.rope) play('vault');
+      if (m === 'rope') held = P.path?.pts?.length === 1 && !P.path.pts[0][1]; // a scene keeping her where she is: she's asleep, or sat at the table, so there's no spring in it and no landing after
+      if (m === 'rope' && P.path && !P.path.rope && !held) play('vault');
       if (m === 'fly') { bodyT = 0; play('daw', {}, { near: 1.2 }); }
       if (m === 'fall') ON.sank({ water: false });
-      if (m === 'walk' && (mode === 'rope' || mode === 'fly')) play('landed', { h: 0.8, ground: ground() });
+      if (m === 'walk' && ((mode === 'rope' && !held) || mode === 'fly')) play('landed', { h: 0.8, ground: ground() });
       mode = m;
     }
     A.loop('rope', t, rope && P.path.kind === 'slide' ? 0.05 : 0, { type: 'bandpass', f: 1250, q: 0.9, to: 'fx', ease: 0.09 });
@@ -1077,8 +1077,13 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
   return {
     sync, update: run, still: run,
     /** For a scene: any cue by its name, with its data and a place to come from. cue('leafed'), cue('drip', {}, pos). d.far
-     *  or d.way: made to carry, d.reach: exactly how far. */
-    cue: (name, d = {}, pos) => (ON[name] ? ON[name](d) : play(name, d, pos ? hear(pos, d.reach || (d.way ? 42 : d.far ? 26 : 14)) : undefined)),
+     *  or d.way: made to carry, d.reach: exactly how far. Past three times that it isn't played. */
+    cue: (name, d = {}, pos) => {
+      if (ON[name]) return ON[name](d); const reach = d.reach || (d.way ? 42 : d.far ? 26 : 14);
+      const off = pos ? Math.hypot(pos.x - P.pos.x, pos.z - P.pos.z) : 0;
+      if (off > reach * 3.2 || (off > 20 && reach === 14 && X.hushed)) return undefined; // too far off to be heard at all, or work going on elsewhere while a held scene has the quiet (the mill's hoist, as she wakes)
+      return play(name, d, pos ? hear(pos, reach) : undefined);
+    },
     /** Mercy, once, as loud as asked (0.35 is a parry on her Sound-Bow; the end rings at about 0.6). */
     toll: ({ vol = 0.35, dur = 8, after = 0 } = {}) => { if (running() && !silent) A.bell(now() + after, { dur, vol, warble: 0.0012, wet: 0.45 }); },
     /** Mercy's supper, now. Returns how many seconds it lasts. */

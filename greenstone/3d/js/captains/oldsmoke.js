@@ -15,15 +15,17 @@
 // All its fire is one thing to look at: a red ring that fills, then flames. What's burning is burning, and nothing else is.
 import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
+import { mutters, solid } from './buzzard.js';
 
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), rnd = (a, b) => a + Math.random() * (b - a);
 const RED = 0xff1408, FLAME = [0xff5a1a, 0xff8a2a, 0xffb030, 0xffd060], GREY = 0x6c6864, DARK = 0x3a3634;
 const WORDS = {
   meet: 'Somebeast did this. You’ll do.',                 // new
-  spare: ['That’s four, and you’ve stopped.', 'I’ve no mark for that.'], // new
-  spared: ['I’ve been over the count.', 'I can’t find where you go in it.'], // new
-  idle: 'Get on with it.',                                // new
+  spare: ['That’s four, and you’ve stopped.'],            // new
+  spared: 'I can’t find where you go in it.',             // new
+  out: 'I’ve no mark for that.',                          // new. As the last of the four goes out
 };
+const ALOUD = { idle: ['Get on with it.'], spared: ['I’ve been over the count.'] }; // new. To nobeast, with nothing stopping for it
 
 // ---------------------------------------------------------------- burning ground: any number of patches, three draw calls
 const SPOTS = 44, TONGUES = 7;
@@ -71,12 +73,15 @@ function makeParts() {
   S.forEach(([x, a, h], i) => { const g = new THREE.CylinderGeometry(0.018, 0.042, h, 5).toNonIndexed(), p = g.attributes.position; m.compose(new THREE.Vector3(x, 0.28, -0.24 - (i % 3) * 0.05), q.setFromEuler(e.set(-0.16, 0, a)), new THREE.Vector3(1, 1, 1)); for (let k = 0; k < p.count; k++) { const top = p.getY(k) > 0; v.fromBufferAttribute(p, k).applyMatrix4(m); pos.push(v.x, v.y, v.z); c.setHex(top ? 0x1c1614 : 0x6a5442).multiplyScalar(0.85 + 0.3 * ((k >> 1) % 2)); col.push(c.r, c.g, c.b); } });
   const stakes = new THREE.BufferGeometry(); stakes.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); stakes.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); stakes.computeVertexNormals();
   const cone = new THREE.ConeGeometry(0.11, 0.55, 4); cone.translate(0, 0.27, 0);
-  return { stakes, cone, bar: new THREE.BoxGeometry(0.075, 0.46, 0.05), stakeMat: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }) };
+  const lean = new THREE.CylinderGeometry(0.035, 0.06, 1.6, 5).toNonIndexed(), lc = []; lean.translate(0, 0.72, 0); for (let k = 0; k < lean.attributes.position.count; k++) { c.setHex(lean.attributes.position.getY(k) > 0 ? 0x4e3d34 : 0x97805f); lc.push(c.r, c.g, c.b); } lean.setAttribute('color', new THREE.Float32BufferAttribute(lc, 3)); lean.computeVertexNormals(); // one of them, cut to a point and set in the ground
+  return { stakes, lean, each: pos.length / 3 / S.length, cone, bar: new THREE.BoxGeometry(0.075, 0.46, 0.05), stakeMat: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }) };
 }
 function makeRig() {
   parts ||= makeParts();
   const r = makeBeast('ferret', { held: 'staff', hood: 0x4a4644, shawl: 0x5c5450, coat: 0x3c3836, fur: 0xb4a88c, cloth: 0x46403c, old: 0.6, shadow: false, see: true });
-  r.j.chest.add(new THREE.Mesh(parts.stakes, parts.stakeMat));
+  const back = r.j.chest.add(new THREE.Mesh(parts.stakes.clone(), parts.stakeMat)).children.at(-1);
+  /** How many stakes it still carries. */
+  r.carries = (k) => back.geometry.setDrawRange(0, k * parts.each);
   const top = new THREE.InstancedMesh(parts.cone, new THREE.MeshBasicMaterial({ color: 0xffffff }), 6), marks = new THREE.InstancedMesh(parts.bar, new THREE.MeshBasicMaterial({ color: 0xffffff }), 5), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), pose = r.pose; let time = 0, n = 0, pop = 0;
   for (const x of [top, marks]) { x.frustumCulled = false; x.visible = false; x.setColorAt(0, c.set(0xffffff)); } r.j.chest.add(top); r.root.add(marks); marks.position.y = r.height / r.size + 0.62;
   /** Its tally: how many strokes hang there. */
@@ -85,7 +90,7 @@ function makeRig() {
   r.pose = (dt, st) => {
     pose(dt, st); time += dt; pop = Math.max(0, pop - dt * 4);
     if (n) { // four strokes and a bar, facing the camera. At four they beat red: the next one's the bar
-      marks.rotation.y = (r.toCam ?? 0) - r.root.rotation.y; for (let i = 0; i < n; i++) { const last = i === n - 1 ? 1 + pop * 0.9 : 1, hot = n >= 4 ? 0.5 + 0.5 * Math.sin(time * 14) : 0; m.compose(p.set(i < 4 ? (i - 1.5) * 0.19 : 0, Math.sin(time * 7 + i) * 0.012, i === 4 ? 0.05 : 0), q.setFromEuler(e.set(0, 0, i === 4 ? 1.15 : 0.06 * (i % 2 ? 1 : -1))), s.set(last * (n >= 4 ? 1.15 : 1), last * (i === 4 ? 1.7 : 1), 1)); marks.setMatrixAt(i, m); marks.setColorAt(i, c.setHex(n >= 4 ? RED : 0xff9a30).lerp(WHITE, n >= 4 ? hot * 0.7 : pop * 0.7)); }
+      marks.rotation.y = (r.toCam ?? 0) - r.root.rotation.y; for (let i = 0; i < n; i++) { const last = i === n - 1 ? 1 + pop * 0.9 : 1, hot = n >= 4 && !r.cold ? 0.5 + 0.5 * Math.sin(time * 14) : 0; m.compose(p.set(i < 4 ? (i - 1.5) * 0.19 : 0, r.cold ? -0.35 : Math.sin(time * 7 + i) * 0.012, i === 4 ? 0.05 : 0), q.setFromEuler(e.set(0, 0, i === 4 ? 1.15 : 0.06 * (i % 2 ? 1 : -1))), s.set(last * (n >= 4 && !r.cold ? 1.15 : 1), last * (i === 4 ? 1.7 : 1), 1)); marks.setMatrixAt(i, m); marks.setColorAt(i, r.cold ? c.setHex(0x9a9288) : c.setHex(n >= 4 ? RED : 0xff9a30).lerp(WHITE, n >= 4 ? hot * 0.7 : pop * 0.7)); }
       marks.instanceMatrix.needsUpdate = marks.instanceColor.needsUpdate = true;
     }
     if (top.visible) { for (let i = 0; i < 6; i++) { const f = 0.8 + 0.4 * Math.sin(time * (10 + i) + i * 2); m.compose(p.set((i - 2.5) * 0.1, 1.0 + (i % 3) * 0.16, -0.38), q.setFromEuler(e.set(-0.3, 0, (i - 2.5) * -0.12)), s.set(1.1, f * 1.3, 1.1)); top.setMatrixAt(i, m); top.setColorAt(i, c.setHex(FLAME[i % 4])); } top.instanceMatrix.needsUpdate = top.instanceColor.needsUpdate = true; }
@@ -96,8 +101,8 @@ const WHITE = new THREE.Color(0xffffff);
 
 // ---------------------------------------------------------------- the fight
 export default (X) => {
-  const { P, lib, bus } = X, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = lib.arenas['place/burning'], tmp = V(), to = V();
-  let foe = null, n = 0, pressed = 0, laid = false, due = false, puff = 0, own = null, turn = 0;
+  const { P, G, lib, bus } = X, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), A = lib.arenas['place/burning'], tmp = V(), to = V(), mutter = mutters(X, 'oldsmoke', ALOUD);
+  let foe = null, n = 0, pressed = 0, laid = false, due = false, puff = 0, own = null, turn = 0, row = null;
   const C = () => X.sys.combat, F = () => (fires ||= makeFires(X)), reach = 7.6;
   /** The ground at a point of its ground, or null where there's none she could stand on. */
   const floor = (x, z, far = reach) => { if (Math.hypot(x - A.center.x, z - A.center.z) > far) return null; const h = X.floorBelow(x, A.center.y + 1.6, z, 3.4); return h && Math.abs(h.point.y - A.center.y) < 1 ? h.point.y : null; };
@@ -196,12 +201,30 @@ export default (X) => {
     step(dt, f) {
       // it doesn't leave its own ground: past the stakes she's only as far as a pot will go
       const ex = f.pos.x - A.center.x, ez = f.pos.z - A.center.z, er = Math.hypot(ex, ez); if (er > 8.6 && f.alive) { const k = Math.max(8.6, er - 5 * dt) / er; f.pos.x = A.center.x + ex * k; f.pos.z = A.center.z + ez * k; }
-      f.rig.toCam = Math.atan2(X.C.pos.x - f.pos.x, X.C.pos.z - f.pos.z); smoke(dt, f); F().step(dt, P, C()?.hurt, f, C()?.fx); if (!f.alive) return;
+      f.rig.toCam = Math.atan2(X.C.pos.x - f.pos.x, X.C.pos.z - f.pos.z); smoke(dt, f); F().step(dt, P, C()?.hurt, f, C()?.fx); if (!f.alive) return solid(X, f.rig, 0.75);
       if (due) { due = false; f.drop(); f.stun = 0; f.dazed = false; f.begin(PAY); }
       else if (!laid && f.life < f.maxLife * 0.8 && f.phase === 1 && !f.mv && f.stun <= 0 && f.dist > 2.5) { laid = true; f.begin(HEDGE); } // the first time it comes alone
     },
     end(f, won) { F().clear(C()?.fx); own = null; tally(f, 0); if (won) f.rig.alight(false); foe = null; },
-    seat(r, dt) { r.alight(false); r.tally(0); r.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); if ((puff -= dt) < 0) { puff = 0.5; C()?.fx.burst(tmp.copy(r.root.position).setY(r.root.position.y + 1.3), 1, GREY, { speed: 0.4, size: 0.18, g: -0.8, life: 1.4 }); } },
+    /** Beaten, four strokes hang cold over its head. Spared, they go out one by one, and it never marks a fifth. */
+    seat(r, dt, c) {
+      const spared = G.one('captain/oldsmoke', 'sparedBy') === 'player/page' || c.restAt !== c.place; r.alight(false); /* nor at the supper: nothing's counted there */ r.cold = true; r.toCam = Math.atan2(X.C.pos.x - c.restPos.x, X.C.pos.z - c.restPos.z);
+      r.left ??= spared ? 0 : 4; r.tally(Math.ceil(r.left)); // (it was spared before she came in: they've long gone out)
+      if (spared && r.left > 0 && !X.ui.modal) { const was = Math.ceil(r.left); r.left = Math.max(0, r.left - dt / 0.9); if (Math.ceil(r.left) < was) { const k = (was - 2.5) * 0.19 * r.size, y = c.restPos.y + r.height + 0.27 * r.size; C()?.fx.burst(tmp.set(c.restPos.x + Math.cos(r.toCam) * k, y, c.restPos.z - Math.sin(r.toCam) * k), 7, GREY, { speed: 0.5, size: 0.12, g: 0.5, life: 1.5 }); if (!r.left) X.sys.captains.voice('oldsmoke', WORDS.out, { over: false, r: 12 }); } }
+      const k = spared && c.restAt === c.place ? weeks() : 0; r.carries(6 - k); hedging(k, c);
+      mutter(c, dt); if (c.restAt === c.place) solid(X, r, 0.75); r.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); if ((puff -= dt) < 0) { puff = 0.5; C()?.fx.burst(tmp.copy(r.root.position).setY(r.root.position.y + 1.3), 1, GREY, { speed: 0.4, size: 0.18, g: -0.8, life: 1.4 }); } },
   };
+  /** Spared, how many weeks ago: a stake for each comes off its back. It laid hedges, once (people.js). */
+  function weeks() { const at = X.body.flag('oldsmoke/spared') ?? X.body.flag('oldsmoke/spared', X.body.s.weeks); return clamp(X.body.s.weeks - at, 0, 6); }
+  /** And goes in the ash beside it, laid, in a line, with a way through. */
+  function hedging(k, c) {
+    if (!row) { row = new THREE.InstancedMesh(parts.lean, parts.stakeMat, 6); row.count = 0; row.castShadow = true; X.scene.add(row); }
+    if (row.count === k) return; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), f = c.rest.root.rotation.y, sx = Math.cos(f), sz = -Math.sin(f), one = V(1, 1, 1);
+    for (let i = 0; i < k; i++) { // two lengths of it: a stake, and two laid over against it
+      const o = i % 3, u = 1.5 + (i > 2 ? 2.5 : 0) + [0.1, -0.5, -0.2][o], b = [0, 0.09, -0.09][o], x = c.restPos.x + sx * u + Math.sin(f) * b, z = c.restPos.z + sz * u + Math.cos(f) * b, h = X.floorBelow(x, c.restPos.y + 1.6, z, 3);
+      row.setMatrixAt(i, m.compose(tmp.set(x, h ? h.point.y : c.restPos.y, z), q.setFromEuler(e.set(0, f, o ? -0.95 - 0.1 * o : 0.04)), one.setScalar(o ? 1 : 0.85)));
+    }
+    row.count = k; row.instanceMatrix.needsUpdate = true; row.computeBoundingSphere();
+  }
   function smoke(dt, f) { if ((puff -= dt) > 0 || f.dist > 45) return; puff = 0.16; C()?.fx.burst(tmp.set(f.pos.x - Math.sin(f.face) * 0.3, f.pos.y + 2.1, f.pos.z - Math.cos(f.face) * 0.3), 1, Math.random() < 0.6 ? GREY : DARK, { speed: 0.5, size: 0.24, g: -1.2, life: 1.3 }); }
 };
