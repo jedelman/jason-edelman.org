@@ -58,14 +58,16 @@ const WORDS = {
     brambles: ['Cut the brambles', 'new'], grate: ['Pry up the grate', 'new'], wall: ['Break down the old wall', 'new'], doors: ['Open the doors', 'new'],
     crawl: ['Crawl through to {it}', 'new'], shelve: ['Set {it} on the shelf', 'new'],
   },
-  shut: { // what a closed way says to her when she can't open it
-    brambles: ['Brambles, grown shut. {tool} would cut them.', 'new'],
-    grate: ['An iron grate, set in old mortar. {tool} would shift it.', 'new'],
-    wall: ['The stones here are loose. {tool} would bring them down.', 'new'],
-    doors: ['The Granary\'s doors are barred.', 'new'],
-    hurdles: ['Hurdles, staked across the road. Whoever holds the ash trunk holds these.', 'new'],
-    fire: ['The ground is still burning. There\'s no way through yet.', 'new'],
-    crack: ['An old wall, and cracked. It would give way to a heavy hand.', 'v1, the barrow stone'],
+  // A closed way: what she sees, and then what she'd want for it. The second half is only for a page who has been turned
+  // back here before and has come again without it (Jason, 12-25: "lighter on explanation").
+  shut: {
+    brambles: ['Brambles, grown shut.', '{tool} would cut them.', 'new'],
+    grate: ['An iron grate, set in old mortar.', '{tool} would shift it.', 'new'],
+    wall: ['The stones here are loose.', '{tool} would bring them down.', 'new'],
+    doors: ['The Granary\'s doors are barred.', '', 'new'],
+    hurdles: ['Hurdles, staked across the road.', 'Whoever holds the ash trunk holds these.', 'new'],
+    fire: ['The ground is still burning.', 'There\'s no way through yet.', 'new'],
+    crack: ['An old wall, and cracked.', 'It would give way to a heavy hand.', 'v1, the barrow stone'],
   },
   opened: { // how each opening reads in the corner
     'way/fields/mistwood': ['the page cuts a way into the Mistwood', 'new'],
@@ -75,7 +77,8 @@ const WORDS = {
     'way/underhedge/culvert': ['the page breaks through the old wall between the Underhedge and the culvert', 'new'],
   },
   chron: { look: ['the page looks at {it}', 'new'], read: ['the page reads {it}', 'new'], shelve: ['the page sets {it} on the Library\'s shelf', 'new'], recipe: ['the page learns to make {it}', 'new'] },
-  tool: { // a tool's name, and what it's for
+  // A tool's name, and what it's for. Only the name is said when she has it; the rest is in the satchel, for a page who looks.
+  tool: {
     'tool/lantern': ['A lantern', 'Glow-worms, behind glass. It shows you the way where it\'s dark.', 'new'],
     'tool/billhook': ['The billhook', 'It cuts brambles, and it strikes hard.', 'new'],
     'tool/mattock': ['The mattock', 'It shifts old stone, and it pries up iron.', 'new'],
@@ -89,7 +92,7 @@ const WORDS = {
     'book/ledger': ['Tally\'s ledger', 'Everything in the fields, counted.', 'new'],
   },
   piece: ['A piece of Mercy', 'design'],
-  honey: ['Honeycomb', 'One more sip of cordial at every hearth.', 'v1'],
+  honey: ['Honeycomb', 'One more sip of cordial at every hearth.', 'v1'], // the name when she takes it; the rest is in the satchel
   store: ['{n} acorns, somebeast\'s winter store.', 'v1'],
   // The calendar's pages: the design's festivals, whose they are, and when. Autumn's week is there with nothing in it.
   calendar: [
@@ -100,6 +103,7 @@ const WORDS = {
     ['The Long Run, in late summer. The Hares\' feast.', 'design'],
     ['In autumn a week is ruled off, and nothing is written in it.', 'new, from the design'],
   ],
+  // The book of recipes gives her what this season has the makings of. What waits for another is only said when that's all there is.
   recipes: { now: ['{name}. {text}', 'facts'], later: ['The page for {it} is marked {season}.', 'new'], none: ['There\'s nothing in it you don\'t know already, till the season turns.', 'new'] },
   season: { 'season/winter': 'winter', 'season/spring': 'spring', 'season/summer': 'summer', 'season/autumn': 'autumn' },
   // Stones and boards, from the 2D game (LORE in ../index.html), standing where this land has room for them.
@@ -523,12 +527,13 @@ export default function make(X) {
     mainEye.copy(camera.position); camera.position.lerpVectors(mainEye, eye, w);
     look.set(P.pos.x, P.pos.y + 1 + 1.45 * w, P.pos.z); camera.lookAt(look);
   };
-  function raise(sh, big, small, turnTo = true) {
+  // Its name is all that's said. What it's for is in the satchel, and she'll have the use of it soon enough.
+  function raise(sh, big, turnTo = true) {
     if (held) endHeld();
     heldAt.clear(); const g = body3(sh); g.scale.setScalar(sh.hold); heldAt.add(g); heldAt.userData.g = g; g.position.y = sh.tip ? 0 : (-sh.tall * sh.hold) / 2; g.rotation.set(sh.tip, 0, 0, 'YXZ'); // a flat thing is tipped up to be seen
     if (heldHalo) faced.splice(faced.indexOf(heldHalo), 1); heldHalo = addHalo(heldAt, [0xffe090, 2.6, 0]);
     held = { t: 0, end: 2.7, yaw: P.face }; heldAt.visible = true; heldAt.position.set(P.pos.x, P.pos.y + 1.7, P.pos.z);
-    if (big) ui.notice(big, small);
+    if (big) ui.notice(big);
     if (turnTo && !X.view && !X.sys.combat?.inFight && P.mode === 'walk') {
       // round to whichever side of her face is open, near the way the camera already looks
       const from = new THREE.Vector3(P.pos.x, P.pos.y + 1.1, P.pos.z);
@@ -542,9 +547,9 @@ export default function make(X) {
   const TOOLIDS = Object.keys(TOOLS).filter((k) => k.startsWith('tool/'));
   const moment = (id) => {
     const w = WORDS.tool[id], piece = id.startsWith('piece/');
-    const big = piece ? G.one(id, 'name') || say(WORDS.piece) : w ? w[0] : Cap(X.thing(id)), small = piece ? G.one(id, 'text') || G.one(id, 'line') || '' : w ? w[1] : '';
+    const big = piece ? G.one(id, 'name') || say(WORDS.piece) : w ? w[0] : Cap(X.thing(id));
     const up = ui.state?.notice; // if the giver has already put its name on the glass, only the lifting is left to do
-    raise(shapeOf(id), up && up.big?.toLowerCase().includes(id.split('/')[1]) ? '' : big, small);
+    raise(shapeOf(id), up && up.big?.toLowerCase().includes(id.split('/')[1]) ? '' : big);
     bus.emit(piece ? 'piece' : 'find', { id, kind: piece ? 'piece' : id.split('/')[0] });
   };
 
@@ -715,7 +720,7 @@ export default function make(X) {
   }
   function takeNook(n) {
     n.got = true; body.flag(`finds/${n.id}`, 1); n.g.visible = false;
-    if (n.honey) { body.s.honey++; body.s.sips = Math.min(body.maxSips, body.s.sips + 1); body.save(); raise(shape('comb', COMB), ...WORDS.honey); } else { body.acorns(n.n, 'nook'); ui.toast(say(WORDS.store, { n: n.n })); burst(n.pos, 8, [0xc88a3c, 0xe8b060], { up: 3, out: 1, size: 0.07, life: 0.6 }); }
+    if (n.honey) { body.s.honey++; body.s.sips = Math.min(body.maxSips, body.s.sips + 1); body.save(); raise(shape('comb', COMB), say(WORDS.honey)); } else { body.acorns(n.n, 'nook'); ui.toast(say(WORDS.store, { n: n.n })); burst(n.pos, 8, [0xc88a3c, 0xe8b060], { up: 3, out: 1, size: 0.07, life: 0.6 }); }
     bus.emit('find', { id: `nook/${n.id}`, kind: n.kind });
   }
   // the 2D game's other way in: a heavy blow, close to and facing it
@@ -753,25 +758,27 @@ export default function make(X) {
   const together = (ids) => { if (!ids.length) return; knit(); for (const id of ids) bus.emit('find', { id, kind: 'fact', layer: layerOf(id) }); };
 
   // She turns to it before it's told, and the view comes round over her shoulder, so she isn't standing in front of what
-  // she's looking at: a talk holds the camera where it is.
+  // she's looking at.
   let gaze = null; const turnBy = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
   function facing(at, then, aside = 0.6) {
     const yaw = Math.atan2(at.x - P.pos.x, at.z - P.pos.z), off = turnBy(yaw + Math.PI, X.C.yaw), cam = yaw + Math.PI + Math.max(aside, Math.min(Math.abs(off), aside + 0.4)) * (off < 0 ? -1 : 1);
     gaze = { yaw, cam, t: Math.min(0.75, 0.2 + Math.abs(turnBy(X.C.yaw, cam)) * 0.45), then };
   }
   const lookAt = (s) => { const got = learned(); facing(s.id === 'detail/chalkfigure' ? lm.figure : s.id === 'detail/inscription' && lib.spots?.['mercy/frame'] ? lib.spots['mercy/frame'].pos : s.pos, () => tell(s, got), s.id === 'detail/chalkfigure' ? 0 : undefined); };
+  // The thing's own words, and no more. They stand on the glass while she looks, the world goes on round her, and they go
+  // when she walks on (ui.look). What it comes to isn't said: lights gather to her, a moment after, and it's in the
+  // satchel (Jason, 12-25: "lighter on explanation, heavy on atmosphere").
   function tell(s, got) {
-    const text = G.one(s.id, 'text');
-    // what follows plainly from what she's looking at is said; what comes together deeper down only shows
-    const lines = [text, ...got.filter((id) => layerOf(id) < 3).map((id) => G.one(id, 'text'))].filter(Boolean);
-    bus.emit('find', { id: s.id, kind: s.kind });
-    ui.say(Cap(s.label), lines).then(() => together(got));
+    bus.emit('find', { id: s.id, kind: s.kind }); left = { s, x: P.pos.x, z: P.pos.z };
+    ui.look(G.one(s.id, 'text'), { id: s.id }); dawn(got, 2.4);
   }
+  let left = null; // what she has just looked at or read, till she steps away from it: the press that shuts a book doesn't open it
+  let dawning = null; const dawn = (got, t) => { if (!got.length) return; if (dawning) got = [...dawning.got, ...got]; dawning = { got, t }; };
   const recipeKnown = (r) => known(r);
   const read = (s) => { const got = learned(); facing(s.pos, () => open(s, got)); };
   function open(s, got) {
-    if (s.kind === 'stone') { const first = !body.flag(`finds/read/${s.id}`); body.flag(`finds/read/${s.id}`, 1); if (first) bus.emit('find', { id: `stone/${s.id}`, kind: 'stone' }); return ui.say(Cap(s.label), [say(WORDS.stones[s.id])]); }
-    const title = Cap(s.label); let lines = [];
+    if (s.kind === 'stone') { const first = !body.flag(`finds/read/${s.id}`); body.flag(`finds/read/${s.id}`, 1); if (first) bus.emit('find', { id: `stone/${s.id}`, kind: 'stone' }); left = { s, x: P.pos.x, z: P.pos.z }; ui.look(say(WORDS.stones[s.id]), { id: s.id }); return dawn(got, 2.4); }
+    const title = Cap(s.label), later = []; let lines = [];
     if (s.id === 'book/calendar') lines = WORDS.calendar.map((w) => say(w));
     else {
       if (G.one(s.id, 'text')) lines.push(G.one(s.id, 'text'));
@@ -781,14 +788,13 @@ export default function make(X) {
       for (const r of rs) {
         const w = G.one(r, 'season'), name = G.one(r, 'name') || r.split('/')[1], f = { machine: 'custom/giving', transition: 'teach', params: { from: s.id, to: PAGE, place: s.place, recipe: r, known: knowOf(r) } };
         if (recipeKnown(r)) continue;
-        if (w && w !== now) { lines.push(say(WORDS.recipes.later, { it: name, season: WORDS.season[w] })); continue; }
+        if (w && w !== now) { later.push(say(WORDS.recipes.later, { it: name, season: WORDS.season[w] })); continue; }
         if (G.w.machines.has('custom/giving') && G.may(f).fired) { lines.push(say(WORDS.recipes.now, { name: Cap(name), text: G.one(r, 'text') || '' }).trim()); G.fire(f); taught++; bus.emit('find', { id: r, kind: 'recipe' }); }
       }
-      if (rs.length && !taught && !lines.length) lines.push(say(WORDS.recipes.none));
+      if (!taught) lines.push(...later); if (rs.length && !lines.length) lines.push(say(WORDS.recipes.none));
     }
-    if (s.id !== 'book/calendar') lines.push(...got.filter((id) => layerOf(id) < 3).map((id) => G.one(id, 'text')).filter(Boolean)); // the calendar has said it already
-    bus.emit('find', { id: s.id, kind: 'book' });
-    if (lines.length) ui.say(title, lines).then(() => together(got)); else together(got);
+    bus.emit('find', { id: s.id, kind: 'book' }); const shut = () => { left = { s, x: P.pos.x, z: P.pos.z }; dawn(got, 0.6); };
+    if (lines.length) ui.say(title, lines).then(shut); else shut();
   }
 
   // ---------------------------------------------------------------- what she could do here
@@ -818,7 +824,7 @@ export default function make(X) {
     for (const c of DROPS) if (c.left && c.place === here) { const d = dist(c.pos); if (d < 1.7 && Math.abs(c.pos.y - P.pos.y) < 1.5) consider(d, 0.45, dropPrompt, c); }
     if (carrying) { const d = dist(shelf.pos); if (d < 2.4 && here === LIBRARY) consider(d, d < 1.5 ? 1.6 : 0.6, shelvePrompt, carrying); }
     for (const s of looks) {
-      if (s.place !== here || Math.abs(s.pos.y - P.pos.y) > 2 || !there(s)) continue;
+      if (s.place !== here || s === left?.s || Math.abs(s.pos.y - P.pos.y) > 2 || !there(s)) continue;
       const d = dist(s.pos), old = s.kind === 'stone' ? body.flag(`finds/read/${s.id}`) : known(s.id);
       // what she's already seen is quiet: only standing still by it brings it back
       const full = !old && s.kind !== 'stone' && d < 1.9 && faces(s.pos, d);
@@ -828,9 +834,15 @@ export default function make(X) {
   }
   const takePrompt = (t) => ({ text: say(WORDS.act.take, { it: t.id.startsWith('piece/') ? G.one(t.id, 'name') || 'the piece of Mercy' : X.thing(t.id).replace(/^a /, 'the ') }), go: () => {}, f: t.f }); // the moment follows from the firing
   const toolWord = (id) => Cap(id ? X.thing(id) : '');
-  const gatePrompt = (g) => { const f = opening(g), here = G.at(); if (!f && !g.ends.includes(here) && G.holds(g.tool)) return { text: say(WORDS.act[g.what] || WORDS.act.wall), go: () => lean(g, here) }; if (f) return { text: say(WORDS.act[g.what] || WORDS.act.wall), f, go: () => {} }; const w = WORDS.shut[g.what] || WORDS.shut.wall; return { text: say(w, { tool: toolWord(g.tool) }) }; };
+  // Turned back from a closed way: what she sees, and the second time she comes without it, what it wants.
+  const turns = new Map();
+  function turned(id, w, tool, d) {
+    const key = `finds/shut/${id}`; if (!turns.has(id)) { turns.set(id, { d, place: G.at() }); body.flag(key, Math.min(9, (body.flag(key) || 0) + 1)); }
+    return body.flag(key) > 1 && w[1] ? `${say(w)} ${say([w[1]], { tool: toolWord(tool) })}` : say(w);
+  }
+  const gatePrompt = (g) => { const f = opening(g), here = G.at(); if (!f && !g.ends.includes(here) && G.holds(g.tool)) return { text: say(WORDS.act[g.what] || WORDS.act.wall), go: () => lean(g, here) }; if (f) return { text: say(WORDS.act[g.what] || WORDS.act.wall), f, go: () => {} }; return { text: turned(g.way, WORDS.shut[g.what] || WORDS.shut.wall, g.tool, () => near(g.box, P.pos)) }; };
   const crawlPrompt = (g) => { const to = g.ends.find((p) => p !== g.place), f = G.walking(g.place, to); return f && G.may(f).fired ? { text: say(WORDS.act.crawl, { it: X.placeName(to) }), go: () => through(to, f) } : { text: '' }; };
-  const sealPrompt = (n) => { const b = n.seal === 'brambles', tool = b ? 'tool/billhook' : 'tool/mattock'; return G.holds(tool) ? { text: say(b ? WORDS.act.brambles : WORDS.act.wall), go: () => unseal(n) } : { text: say(b ? WORDS.shut.brambles : WORDS.shut.crack, { tool: toolWord(tool) }) }; };
+  const sealPrompt = (n) => { const b = n.seal === 'brambles', tool = b ? 'tool/billhook' : 'tool/mattock'; return G.holds(tool) ? { text: say(b ? WORDS.act.brambles : WORDS.act.wall), go: () => unseal(n) } : { text: turned(`nook/${n.id}`, b ? WORDS.shut.brambles : WORDS.shut.crack, tool, () => dist(n.front)) }; };
   const nookPrompt = (n) => ({ text: say(n.honey ? WORDS.act.honey : WORDS.act.acorns), go: () => takeNook(n) });
   const dropPrompt = (d) => ({ text: say(WORDS.act.acorns), go: () => gather(d) });
   const sightPrompt = (s, verb, go) => { const f = s.kind === 'stone' || known(s.id) ? null : seeing(s); if (f && !G.may(f).fired) return { text: '' }; return { text: say(verb, { it: s.label }), go: () => go(s), ...(f ? { f } : {}) }; };
@@ -875,6 +887,9 @@ export default function make(X) {
   function update(dt) {
     const t = X.time, here = G.at();
     if (shown) watched();
+    if (left && Math.hypot(P.pos.x - left.x, P.pos.z - left.z) > 1.1) left = null;
+    if (dawning && (dawning.t -= dt) <= 0) { const g = dawning.got; dawning = null; together(g); }
+    for (const [id, v] of turns) if (v.place !== here || v.d() > 9) turns.delete(id); // she has gone away from it: the next time is another time
     if (waiting.length && !held && !ui.modal && P.mode === 'walk') moment(waiting.shift());
     // what's lying about has a little life of its own
     for (const k of lying.values()) {
@@ -939,8 +954,8 @@ export default function make(X) {
 
   return {
     prompt, sync, update, draw: drawn, chronicle,
-    /** Lift something over her head, with its name and a line: for whoever else hands her a thing. id: a tool, or 'honey'. */
-    hold: (id, big, small) => raise(id === 'honey' ? shape('comb', COMB) : shapeOf(id), big, small),
+    /** Lift something over her head, with its name and no more: for whoever else hands her a thing. id: a tool, or 'honey'. */
+    hold: (id, big) => raise(id === 'honey' ? shape('comb', COMB) : shapeOf(id), big),
     burst, knit,
     get holding() { return !!held; },
     /** What she has seen and put together, for a page of a menu: [{ id, text }]. The deep facts aren't in it. */

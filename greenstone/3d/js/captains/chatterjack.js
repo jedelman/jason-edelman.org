@@ -1,2 +1,152 @@
-// chatterjack: not built yet (see ../captains.js).
-export default () => null;
+// Chatterjack, Who Takes the Shiny Things: a magpie, half as big again as he should be, who keeps the fox's ledger.
+//
+// The first half of the last fight. He's in the air, and Tally, at his desk, calls the passes: a number, and that many
+// swoops, a stroke lit for each. When the last has come down he's spent on the boards, and that's when to be at him
+// (the magpies taught that), or when he's hanging at the pole's reach (the crows). It's One, alone; then Two; and below
+// half his life Three. So by the time the fox stands up she knows how he counts. Every blow of his that lands takes
+// acorns, and he has them, all of them, till he's down. Below half he goes for the shiniest thing she has.
+import { makeBeast, DEMAND as D } from '../foes.js';
+import { boxes, speak, grounded, WORDS as TALLY } from './tally.js';
+
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k;
+const TAKES = 60, OUT = 3.9; // acorns a blow; how high he goes before he comes down (over the pole)
+export const WORDS = {
+  has: (n) => `Chatterjack has ${n} of your acorns.`,  // new (v1's magpies: "The magpie has n of your acorns.")
+  mine: 'Mine.',                                       // new: going for her pot lid
+  lid: 'Chatterjack has your pot lid.',                // new
+  again: 'Your pot lid again.',                        // new
+};
+
+const SIZE = 2.35;
+function rigOf(X) {
+  const { THREE } = X, rig = makeBeast('magpie', { shadow: false }), j = rig.j, base = rig.pose, mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const add = (to, list) => { const m = new THREE.Mesh(boxes(THREE, list), mat); j[to].add(m); return m; };
+  // a thimble for a hat; a string of buttons; the fox's ledger strapped between his wings, with a spoon in the strap
+  rig.hat = add('head', [[0.2, 0.05, 0.2, 0, 0.13, -0.01, 0xb8c0cc], [0.17, 0.09, 0.17, 0, 0.19, -0.01, 0xdce4ec], [0.14, 0.07, 0.14, 0, 0.26, -0.01, 0xf4f8fc]]);
+  add('body', [...[[-0.17, 0.02, 0xd83a2a], [-0.1, -0.05, 0xf0c040], [0, -0.08, 0x3a9ad8], [0.1, -0.05, 0xf0c040], [0.17, 0.02, 0xe8e4d8]].map(([x, y, c]) => [0.085, 0.085, 0.03, x, y + 0.08, 0.34, c, -0.5])]);
+  const book = add('body', [[0.3, 0.09, 0.36, 0, 0.27, -0.06, 0x7a1c1c, 0.12], [0.27, 0.06, 0.34, 0.025, 0.27, -0.055, 0xf0e6c8, 0.12], [0.31, 0.1, 0.05, 0, 0.27, -0.06, 0xd8a838, 0.12], [0.035, 0.025, 0.42, -0.19, 0.3, -0.12, 0xdce4ec, 0.35], [0.09, 0.03, 0.12, -0.19, 0.39, -0.34, 0xf4f8fc, 0.35]]);
+  const lid = add('legL', [[0.4, 0.4, 0.05, 0.05, -0.3, 0.06, 0x4a4e58], [0.3, 0.3, 0.07, 0.05, -0.3, 0.06, 0x6a6e78], [0.07, 0.07, 0.12, 0.05, -0.3, 0.06, 0xd8a838]]); lid.visible = false;
+  rig.has = (on) => { lid.visible = on; }; rig.book = (on) => { book.visible = on; }; rig.perched = false;
+  const v = {}; let look = 0, lookT = 0;
+  rig.pose = (dt, s) => { if (!rig.perched) return base(dt, s); if ((lookT -= dt) < 0) { lookT = 0.6 + Math.random() * 1.4; look = [-1.2, -1.2, 0, 0.5][Math.floor(Math.random() * 4)]; } Object.assign(v, s); v.alt = v.speed = 0; v.look = look; base(dt, v); }; // sitting on something high isn't flying
+  return rig;
+}
+
+export default (X, api) => {
+  const { THREE, P, body, bus, lib } = X, land = lib.arenas['place/granary'], C0 = land.center, HAS = 'captains/took/chatterjack', gear = () => X.sys.combat.gear;
+  const PERCH = new THREE.Vector3(C0.x - 1.9, C0.y, C0.z - 6.5), HIGH = 2.62; // in the low pan of the great scale, on the acorns (land.js)
+  const T = () => api.all.get('tally')?.m, probe = new THREE.Vector3(), ASIDE = new THREE.Vector3(C0.x - 5.2, C0.y + 0.05, C0.z - 5.2);
+  let aside = null, own = null, was = null, passes = 0, lid = false, from = null, moved = false, stung = false, next = null; // next: the one he'll open with, so each new thing is met alone
+  const hush = () => T()?.count().hide(), after = (n) => () => passes >= n;
+
+  /** So many passes, on the count. The ring's where he'll come down; between them he's up and over her again. */
+  function swoops(foe, mv, dt, { way, fx, hurt }) {
+    const m = mv.m, tally = T(), aim = mv.q ? 0.42 : m.aim;
+    if (mv.q === undefined) { mv.q = 0; if (m.red) speak(X, WORDS.mine); else { tally?.call(TALLY.n[m.n]); tally?.count().set(m.n); } }
+    mv.sw = 'dive';
+    if (mv.stage === 0) { foe.altT = OUT; foe.glow = 0.4; mv.land = m.rise + m.aim + m.dive - mv.t; if (mv.t >= m.rise) { mv.stage = 1; mv.t = 0; } }
+    else if (mv.stage === 1) {
+      foe.altT = OUT; foe.glow = 0.7; mv.land = aim + m.dive - mv.t; foe.face = foe.to;
+      const st = Math.min(foe.dist / 0.3, 10); way.x = Math.sin(foe.to) * st; way.z = Math.cos(foe.to) * st; way.quick = 6;
+      if (mv.t >= aim) { // down: on where she's going
+        mv.stage = 2; mv.t = 0; mv.tx = P.pos.x + P.vel.x * 0.2; mv.tz = P.pos.z + P.vel.z * 0.2; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : P.pos.y;
+        mv.sx = foe.pos.x; mv.sz = foe.pos.z; mv.sy = foe.pos.y; mv.ring?.end(); mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, m.dive, { red: m.red, hold: true }); foe.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); bus.emit('swoop', { foe });
+      }
+    } else if (mv.stage === 2) {
+      const k = clamp(mv.t / m.dive); foe.pos.x = lerp(mv.sx, mv.tx, k); foe.pos.z = lerp(mv.sz, mv.tz, k); foe.ground = foe.gy = mv.ty; foe.lift = lerp(mv.sy, mv.ty, k * k) - mv.ty; foe.vel.x = foe.vel.z = 0; foe.glow = 1; mv.land = m.dive - mv.t;
+      if (k >= 1) {
+        mv.ring.end(); mv.ring = null; foe.lift = null; foe.alt = 0; foe.glow = 0; mv.t = 0; mv.q++; probe.set(mv.tx, mv.ty + 0.15, mv.tz); fx.burst(probe, 12, 0xc8a868, { speed: 4, size: 0.1 }); X.shake = Math.max(X.shake, 0.3);
+        if (!m.red) { tally?.count().hit(); tally?.tick(mv.q - 1, foe.pos); }
+        if (Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz) < m.radius + 0.28 && Math.abs(P.pos.y - mv.ty) < 1.4) {
+          const r = hurt(m.dmg, probe.set(mv.tx - Math.sin(foe.face) * 0.6, mv.ty, mv.tz - Math.cos(foe.face) * 0.6), { knock: 4, red: m.red, demand: m.demand, foe });
+          if (r === 'hit') { foe.steal(); if (m.red) take(); }
+        }
+        if (foe.mv !== mv) return false; // turned aside by a parry: he's already reeling
+        if (mv.q < m.n) mv.stage = 1; else { mv.stage = 3; foe.altT = 0; }
+      }
+    } else { mv.land = 99; foe.altT = 0; mv.sw = 'stagger'; mv.st = undefined; if (mv.t >= m.r) { passes++; return true; } }
+    return false;
+  }
+  const S = (id, n, o) => ({ id, t: 'custom', run: swoops, n, rise: 0.45, aim: 0.8, dive: 0.37, r: 1.65, radius: 1.35, dmg: 34, maxD: 14, cd: 0.5, demand: D.window, w: 99, ...o });
+  const moves = [
+    S('one', 1, { when: () => passes < 2 || passes % 3 === 2, cd: 1 }),
+    S('two', 2, { when: after(1) }),
+    S('three', 3, { phase: 2, cd: 2, r: 2.2 }),
+    S('snatch', 1, { phase: 2, red: true, demand: D.roll, dmg: 24, aim: 1.05, cd: 13, r: 1.7, when: () => !lid }),
+    { id: 'peck', t: 'melee', low: true, w: 0.75, a: 0.12, r: 1.15, reach: 2.2, arc: 1.4, dmg: 26, step: 1.2, maxD: 3.2, cd: 6, sw: 'T', demand: D.parry, when: after(2) },
+    { id: 'feathers', t: 'volley', w: 0.8, r: 0.6, n: 5, spread: 0.8, speed: 12, dmg: 16, proj: 'feather', minD: 0.8, maxD: 13, cd: 6, demand: D.shots, when: after(2) },
+    { id: 'wings', t: 'slam', low: true, phase: 2, w: 0.95, a: 0.12, r: 1.2, radius: 3, dmg: 20, maxD: 3.4, cd: 6, sw: 'C', demand: D.roll },
+  ];
+
+  for (const m of moves) { const w = m.when; m.when = () => (next ? next === m.id : !w || w()); }
+
+  // ------------------------------------------------ the shiny things
+  const taken = (n) => { own.stole = n; body.flag(HAS, n); };
+  function take() { if (lid || !gear().lid) return; lid = true; own.rig.has(true); X.ui.toast(WORDS.lid); }
+  /** Her lid is hers (combat.js reads the world for it): he only has it while he has it. */
+  function back(tell) { if (!lid) return; lid = false; own?.rig.has(false); gear().lid = X.G.holds('tool/lid'); if (X.page.gear) X.page.gear.lid = gear().lid; if (tell) X.ui.toast(WORDS.again); }
+
+  function mine(foe) {
+    if (own === foe) return; own = foe; const its = Object.getPrototypeOf(foe); grounded(foe, its);
+    foe.landing = function () { const m = this.mv; return m?.m.t === 'custom' ? m.land ?? 99 : its.landing.call(this); };
+    // a fan of feathers from up there: aimed down at her, a pace between each, so standing still costs one and a step to the side another
+    foe.loose = function (m) {
+      const fx = X.sys.combat.fx, y = this.pos.y + this.tall * 0.4, gap = Math.max(0.8, this.dist * 0.2), sx = Math.cos(this.to), sz = -Math.sin(this.to);
+      for (let k = 0; k < m.n; k++) {
+        const o = (k - (m.n - 1) / 2) * gap, p = new THREE.Vector3(this.pos.x + sx * o * 0.25, y, this.pos.z + sz * o * 0.25);
+        fx.shot({ kind: m.proj, pos: p, vel: new THREE.Vector3(P.pos.x + sx * o, P.pos.y + 0.75, P.pos.z + sz * o).sub(p).setLength(m.speed), dmg: m.dmg, demand: m.demand, foe: this });
+      }
+      this.say('loose', { kind: m.proj });
+    };
+    foe.steal = function () { const n = Math.min(body.s.acorns, TAKES); if (n > 0) { taken((this.stole || 0) + n); body.acorns(-n, 'magpie'); X.ui.toast(WORDS.has(this.stole)); } };
+    foe.struck = function (dmg, o) { if (X.sys.captains?.fighting !== 'chatterjack') { stung = true; return 'turned'; } const r = its.struck.call(this, dmg, o); if (lid && (r === 'hit' || r === 'down')) { X.sys.combat.fx.toss(this.pos, 1, this.to || 0, 1); back(true); } return r; };
+  }
+  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') { hush(); body.flag(HAS, 0); foe.rig.book(false); } }); // what he had, combat.js has just given back
+
+  return {
+    title: 'Who Takes the Shiny Things', // v1
+    def: { life: 600, speed: 5, r: 0.8, size: SIZE, poise: 70, keep: 3, acorns: 620, sight: 14, fly: 3.1, moves, rig: () => rigOf(X), phases() { next = 'snatch'; } },
+    arena: { ...land, foe: PERCH },
+    /** From the well or the door she can stand and look at the two of them. In among the bins, he comes down. */
+    get near() { return stung || moved && own?.dist < 4.5 ? 99 : moved ? 5.2 : -1; },
+    lines: {
+      spare: ['Take it. The book, the buttons, all of it.', 'Supper? What’s it cost?', 'Nothing? I’ve no column for nothing.'], // new
+      spared: 'Supper, and nobeast pays. I’ll have to see that.',                                                              // new
+      idle: 'The nest’s up there. I was only minding it.',                                                                    // new
+      turned: 'I put a spoon in my wing, out of habit. Then I put it back.',                                                  // new
+    },
+    /** Sat in the pan, side on, all tail, with an eye on her. */
+    waits(dt, foe) {
+      mine(foe); from ||= P.pos.clone(); if (!moved && P.pos.distanceTo(from) > 0.8) moved = true;
+      const d = Math.hypot(foe.pos.x - PERCH.x, foe.pos.z - PERCH.z), up = foe.lift ?? foe.alt; foe.vel.set(0, 0, 0); foe.ground = foe.gy = C0.y;
+      if (d < 0.3 && up > HIGH - 0.1) { foe.pos.set(PERCH.x, C0.y + HIGH, PERCH.z); foe.lift = HIGH; foe.rig.perched = true; foe.face = Math.PI / 2; foe.life = foe.maxLife; return; }
+      if (foe.t < 0.1 && !foe.put) { foe.put = true; foe.lift = HIGH; foe.pos.set(PERCH.x, C0.y + HIGH, PERCH.z); return; } // there already, the first she sees of him
+      foe.rig.perched = false; const k = Math.min(1, dt * 2.2); foe.lift = lerp(up, HIGH + 0.15, k); foe.pos.x = lerp(foe.pos.x, PERCH.x, k); foe.pos.z = lerp(foe.pos.z, PERCH.z, k); foe.pos.y = C0.y + foe.lift; // back up to it
+    },
+    begin(foe) {
+      mine(foe); passes = 0; next = 'one'; was = null; stung = false; foe.rig.perched = false; foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.alt = HIGH; foe.lift = null; foe.ground = foe.gy = C0.y; foe.altT = foe.def.fly; foe.stole = body.flag(HAS) || 0;
+      const t = T(); if (t) t.call(TALLY.one, 2);
+    },
+    step(dt, foe) {
+      const mv = foe.mv, m = mv?.m; if (m && m.id === next) next = null; if (mv !== was) { was = mv; if (!mv) { const c = T()?.count(); if (c && c.k < c.n) c.hide(); } }
+      if (m?.low) foe.altT = foe.lift === null ? 0 : foe.altT;
+      if (foe.alt > 0.6) { foe.pos.x = clamp(foe.pos.x, C0.x - 8.6, C0.x + 8.6); foe.pos.z = clamp(foe.pos.z, C0.z - 6.2, C0.z + 6.2); } // the walls are his too
+      if (lid) { gear().lid = false; if (X.page.gear) X.page.gear.lid = false; }
+      probe.set(foe.pos.x, Math.min(foe.pos.y, P.pos.y + 1.6), foe.pos.z); T()?.count().step(dt, probe, foe.tall + 0.5);
+    },
+    end(foe, won) { hush(); back(false); if (!won) foe.lift = foe.alt; },
+    /** On the boards where he fell, the book gone out of its strap. Once the fox gets up he takes himself off to the foot
+     *  of the scale: it's to be a small floor for the three of them. */
+    seat(rig, dt, c) {
+      const home = c.restAt === c.place; rig.book(false); rig.hat.rotation.z = home ? 0.55 : 0.15; const off = home && T() && T().stage !== 'desk', p = rig.root.position; let hop = 0;
+      if (off) {
+        if (!aside) { aside = p.clone(); body.flag('captains/fell/chatterjack', [ASIDE.x, ASIDE.y, ASIDE.z, 0.7]); }
+        const dx = ASIDE.x - aside.x, dz = ASIDE.z - aside.z, d = Math.hypot(dx, dz);
+        if (d > 0.05) { const k = Math.min(1, (4.2 * dt) / d); aside.x += dx * k; aside.z += dz * k; hop = Math.abs(Math.sin(X.time * 9)); rig.root.rotation.y = Math.atan2(dx, dz); } else { aside.copy(ASIDE); rig.root.rotation.y = 0.7; }
+        c.restPos.copy(aside); p.set(aside.x, aside.y + hop * 0.35, aside.z);
+      }
+      rig.pose(dt, SIT); if (!hop) { rig.j.body.position.y -= 0.16; rig.j.legL.rotation.x = rig.j.legR.rotation.x = 1.35; } // down on his feet, as birds are
+    },
+  };
+};
+const SIT = { speed: 0, run: 0, act: null };

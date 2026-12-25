@@ -1,18 +1,172 @@
-// Gnaw, Foreman of the Mill. A rat, half as big again, with a stolen cleaver: v1's fight, at this world's distances.
+// Gnaw, Foreman of the Mill: a fat rat with the billhook, a string of loaves across him and a napkin at his neck.
+//
+// He's the first captain anybeast meets, so he teaches, and in this order: one cut with a long wind-up (watch it); three
+// cuts (guard); and the heave, back a step, the hook over his head, and down along a line (step aside, and it's in the
+// ground a while). Each comes once by itself before he mixes them. Below half his life there's the spin (get back from
+// it), a longer three, and a second heave on the heels of the first.
+//
+// Hunger is what drives him (Jason: "Gnaw is hunger"), and it's what undoes him: three times in a fight he puts the hook
+// in the ground and stops to eat, whether she's near or not. Left to it he's a good deal better for it. Struck, he loses
+// the loaf. He won't go far from his larder either: past the trodden ground he stops, and if she stands off he eats.
+import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
 
-export default (X) => ({
-  title: 'Foreman of the Mill', // v1
-  def: {
-    life: 390, speed: 3.4, r: 0.72, size: 2.1, poise: 78, keep: 2.2, acorns: 420, sight: 14,
-    rig: () => makeBeast('rat', { held: 'cutlass', fat: 1.3, cloth: 0x6a4a2a, apron: 0xb8a888, shadow: false }),
+const LIBRARY = 'place/library', TAU = Math.PI * 2, GOLD = 0xffd24a, CRUST = 0xc8782c, CRUMB = 0xf0d08a;
+const lerp = (a, b, k) => a + (b - a) * k;
+const LINES = {
+  meet: 'Another mouth. There’s enough here for one.', // new
+  spare: ['A whole mill, and I’m still hungry.', 'Nobeast told me that could happen.'], // new
+  spared: ['I can smell that Library’s pot from here, when the wind’s right.', 'You haven’t anything on you? A crust would do.'], // new
+  idle: 'Mill’s shut.', // new
+  turn: ['What do I owe for it?', 'Nothing? That’s no way to run a mill.', 'Is there more?'], // new
+  turned: ['I had seconds. Nobeast wrote it down.'], // new
+};
+
+// ---------------------------------------------------------------- his things: small solid shapes, coloured by the corner
+const BALL = new THREE.SphereGeometry(1, 7, 5), BOX = new THREE.BoxGeometry(1, 1, 1), DISC = new THREE.CylinderGeometry(1, 1, 1, 9), CONE = new THREE.CylinderGeometry(0.62, 1, 1, 7);
+const skin = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+function shape(parts) { // [geometry, colour, sx, sy, sz, x, y, z, rx, ry, rz], ... as one mesh
+  const pos = [], col = [], idx = [], p = new THREE.Vector3(), c = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for (const [g, hex, sx, sy, sz, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0] of parts) {
+    const a = g.attributes.position, base = pos.length / 3; m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+    for (let i = 0; i < a.count; i++) { const k = 0.72 + 0.28 * Math.min(1, Math.max(0, a.getY(i) + 0.6)); p.fromBufferAttribute(a, i).applyMatrix4(m); pos.push(p.x, p.y, p.z); c.setHex(hex).multiplyScalar(k); col.push(c.r, c.g, c.b); }
+    for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i));
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+  return g;
+}
+const loafAt = (x, y, z, s, ry = 0) => [[BALL, CRUST, 0.17 * s, 0.1 * s, 0.115 * s, x, y, z, 0, ry, 0], ...[-1, 0, 1].map((k) => [BOX, CRUMB, 0.022 * s, 0.03 * s, 0.13 * s, x + Math.cos(ry) * k * 0.07 * s, y + 0.085 * s, z - Math.sin(ry) * k * 0.07 * s, 0, ry + 0.5, 0])];
+const LOAF = shape(loafAt(0, 0, 0, 1));
+const HOOK = shape([[DISC, 0x7a5530, 0.036, 1.0, 0.036, 0, 0.72, 0], [BOX, 0xcfd6da, 0.035, 0.46, 0.14, 0, 0.12, 0.03], [BOX, 0xcfd6da, 0.03, 0.12, 0.2, 0, 0.02, 0.12, 0.5]]); // the billhook, stood in the ground by its blade
+const cheese = (x, z, r, y = 0) => [[DISC, 0xe8b83c, r, r * 0.62, r, x, y + r * 0.31, z], [DISC, 0xf8e08a, r * 0.94, 0.02, r * 0.94, x, y + r * 0.63, z]];
+const turnip = (x, z, s, y = 0) => [[BALL, 0xe8d8d0, 0.13 * s, 0.13 * s, 0.13 * s, x, y + 0.12 * s, z], [BALL, 0xa8508a, 0.12 * s, 0.07 * s, 0.12 * s, x, y + 0.19 * s, z], [CONE, 0x5a8a3a, 0.05 * s, 0.22 * s, 0.05 * s, x, y + 0.32 * s, z, 0.3]];
+const LARDER = shape([ // a dinner for a crew, within reach of where he sits
+  [CONE, 0xb08a54, 0.62, 0.5, 0.62, 0, 0.25, 0], [BALL, 0xc8a46a, 0.5, 0.2, 0.5, 0, 0.5, 0], ...loafAt(-0.12, 0.72, 0.1, 1.9, 0.4), ...loafAt(0.24, 0.7, -0.16, 1.8, 1.7), ...loafAt(0.02, 0.92, -0.04, 1.7, -0.5),
+  ...cheese(0.95, 0.35, 0.42), ...cheese(1.02, 0.3, 0.3, 0.27), ...turnip(-0.8, 0.5, 1.5), ...turnip(-0.62, 0.86, 1.3), ...turnip(-1.05, 0.8, 1.4), ...loafAt(0.35, 0.12, 0.85, 1.8, 0.9),
+  ...[0, 1, 2, 3, 4, 5, 6].map((k) => [BOX, k % 2 ? CRUST : CRUMB, 0.09, 0.04, 0.06, Math.cos(k * 2.4) * (0.9 + k * 0.1), 0.02, 0.6 + Math.sin(k * 2.4) * 0.8, 0, k, 0])]);
+
+/** Him: the common rat, fatter, and what he carries. rig.mood 'eat' sits him down to it, 'walk' has him at it on his feet, 'sit' leaves him with nothing; rig.meals is the loaves left on the string. */
+function body() {
+  const rig = makeBeast('rat', { held: 'billhook', fat: 1.5, cloth: 0x7a4a26, apron: 0xe4d4ac, scarf: 0xfaf4e4, sash: 0x4a3420, shadow: false }), j = rig.j, pose = rig.pose;
+  const mesh = (g, to) => { const m = new THREE.Mesh(g, skin); to.add(m); return m; };
+  const strung = [-1, 0, 1].map((k) => { const m = mesh(LOAF, j.chest); m.position.set(k * 0.2, 0.24 + k * 0.15, 0.36 - Math.abs(k) * 0.05); m.rotation.set(Math.PI / 2 - 0.25, 0, 0.7); return m; });
+  const bite = mesh(LOAF, j.handR), hook = mesh(HOOK, rig.root); bite.position.set(0.12, -0.06, 0.06); bite.rotation.set(0.6, 0, 0.2); hook.position.set(-0.62, 0, 0.34); hook.rotation.set(0.12, 0.6, 0.1);
+  const SIT = { speed: 0, run: 0, act: { a: 'sit' } }; let t = Math.random() * 5;
+  rig.meals = 3; rig.mood = null; rig.left = 1; rig.armed = true;
+  rig.hands = (eating) => { bite.visible = eating; hook.visible = eating && rig.armed; rig.show('billhook', rig.armed && !eating); };
+  rig.pose = (dt, s) => {
+    t += dt; const sat = rig.mood === 'eat' || rig.mood === 'sit'; pose(dt, sat ? SIT : s);
+    const eating = rig.mood === 'eat' || rig.mood === 'walk' || (s.act?.a === 'drink' && !sat); rig.hands(eating); if (sat) hook.position.x = -0.95; else hook.position.x = -0.62;
+    strung.forEach((m, i) => (m.visible = i < rig.meals));
+    if (!eating) { if (sat) { j.armL.rotation.set(-0.7, 0, -0.25); j.foreL.rotation.x = -1.2; j.armR.rotation.set(-0.7, 0, 0.25); j.foreR.rotation.x = -1.2; j.head.rotation.x += 0.3; } return; } // sat with nothing: he holds his belly
+    const up = sat ? Math.min(1, Math.max(0, Math.sin(t * 1.1) * 3 + 0.6)) : 1, chew = Math.sin(t * 13) * 0.05; bite.scale.setScalar(Math.max(0.35, rig.left) * 1.25); // both hands to it
+    j.armR.rotation.set(lerp(-0.7, sat ? -1.02 : -0.9, up), 0, 0.62); j.foreR.rotation.x = lerp(-0.6, -1.32, up); j.armL.rotation.set(lerp(-0.7, sat ? -1.02 : -0.9, up), 0, -0.62); j.foreL.rotation.x = lerp(-0.6, -1.32, up); j.handR.rotation.set(0, 0, 0);
+    j.head.rotation.x = lerp(0.1, 0.12 + chew, up);
+  };
+  rig.hands(false); return rig;
+}
+
+// ---------------------------------------------------------------- the two blows of his that the common ones don't cover
+const EAT = 3.1, BITES = [1.15, 1.8, 2.45];
+/** The hook goes in the ground, a loaf comes off the string, and three bites go down. Any blow ends it. */
+function eat(f, mv, dt, { fx, way, track, X }) {
+  const r = f.rig, t = mv.t; mv.st = undefined; mv.sw = t > 0.5 ? 'drink' : 'brace'; f.glow = 0;
+  if (!mv.set) { mv.set = true; mv.life = f.life; mv.n = 0; mv.back = f.stands(-Math.sin(f.face), -Math.cos(f.face)); r.left = 1; }
+  if (f.life < mv.life - 0.5) { spill(f, X, fx); return false; }
+  if (t < 0.5) { if (mv.back) { way.x = -Math.sin(f.face) * 3; way.z = -Math.cos(f.face) * 3; way.quick = 12; } track(2); return false; }
+  if (!mv.out) { mv.out = true; r.meals = Math.max(0, r.meals - 1); fx.burst(mouth(f, -0.4), 5, 0x9a8050, { speed: 2, size: 0.09, life: 0.4 }); fx.flash(mouth(f, 0.1), GOLD, { size: 0.8, t: 0.2 }); } // gold: this one's a gift
+  if (mv.n < 3 && t > BITES[mv.n]) { mv.n++; r.left = 1 - mv.n * 0.24; f.life = Math.min(f.maxLife, f.life + BITE); mv.life = f.life; fx.burst(mouth(f), 6, CRUMB, { speed: 1.8, size: 0.06, life: 0.5, up: 0.4 }); }
+  return t > EAT;
+}
+const BITE = 15, m_ = new THREE.Vector3();
+const mouth = (f, up = 0) => m_.set(f.pos.x + Math.sin(f.face) * 0.75, f.pos.y + f.tall * 0.72 + up, f.pos.z + Math.cos(f.face) * 0.75);
+function spill(f, X, fx) { // the loaf goes one way and he goes the other
+  f.captain?.drop(f); fx.burst(mouth(f), 16, CRUMB, { speed: 4.2, size: 0.09, life: 0.6 });
+  if (f.stun > 0) return; f.drop(); f.stun = 1.0; f.dazed = false; f.poise = f.maxPoise; f.go('stagger'); f.say('stagger'); X.shake = Math.max(X.shake, 0.2);
+}
+/** Back a step with the hook over his head, then down along the line he's facing. In the ground a while after. */
+function heave(f, mv, dt, { way, track, on, glow }) {
+  const m = mv.m, t = mv.t, w = mv.lap ? 0.62 : m.w; mv.sw = 'O';
+  if (!mv.set) { mv.set = true; mv.back = f.stands(-Math.sin(f.face), -Math.cos(f.face)); }
+  if (t < w) { mv.st = 'w'; mv.k = t / w; track(w - t > 0.3 ? 5 : 0); glow(w - t); const q = 1 - t / 0.42; if (q > 0 && mv.back) on(-4.2 * q); }
+  else if (t < w + m.a) { mv.st = 'a'; mv.k = (t - w) / m.a; f.glow = 0; on(f.dist < f.r + 0.4 || f.edge(dt) ? 0 : m.dash / m.a); f.swung(m); if (!mv.hit && f.reaches(m)) mv.hit = true; }
+  else {
+    mv.st = 'r'; mv.k = Math.max(0, (t - w - m.a - 0.35) / (m.r - 0.35)); // it's stuck: he tugs at it
+    if (!mv.stuck) { mv.stuck = true; f.captain?.thud(f); }
+    if (f.phase === 2 && !mv.lap && !mv.hit && t > w + m.a + 0.34) { mv.lap = 1; mv.t = 0; mv.set = mv.done = mv.glint = mv.stuck = false; return false; }
+    return t > w + m.a + m.r;
+  }
+  return false;
+}
+// An order for the first of each, so nothing's mixed before it's been met by itself.
+const next = (id) => (f) => { const o = f.captain?.order; return !o?.length || o[0] === id; };
+
+export default (X) => {
+  const { scene, body: her, G, lib } = X, at = lib.arenas['place/mill'], larder = new THREE.Mesh(LARDER, skin), crust = new THREE.Mesh(LOAF, skin), v = new THREE.Vector3(); let cv = 99, walk = null, seen = null, saw = G.at('captain/gnaw'), met = false;
+  const greet = () => { met = true; if (!her.flag('captains/met/gnaw')) { her.flag('captains/met/gnaw', 1); X.sys.captains.voice('gnaw', LINES.meet, { key: 'meet' }); } }; // once, with his mouth full, as she comes into the yard
+  const a0 = Math.atan2(at.entry.x - at.foe.x, at.entry.z - at.foe.z); larder.scale.setScalar(1.25); // beside where he sits, and out of the way she comes
+  larder.position.set(at.foe.x + Math.sin(a0 + 1.75) * 2.3, 0, at.foe.z + Math.cos(a0 + 1.75) * 2.3); larder.position.y = lib.height(larder.position.x, larder.position.z) - 0.04; larder.rotation.y = a0; crust.visible = larder.visible = false; crust.scale.setScalar(1.9); scene.add(larder, crust);
+  const me = { // what his blows ask of this fight
+    order: [],
+    drop(f) { cv = 0; crust.visible = true; crust.position.copy(mouth(f)); const s = f.to + Math.PI + 0.8; v.set(Math.sin(s) * 4, 4.2, Math.cos(s) * 4); },
+    thud(f) { X.shake = Math.max(X.shake, 0.24); X.sys.combat.fx.burst(m_.set(f.pos.x + Math.sin(f.face) * 2.2, f.pos.y + 0.15, f.pos.z + Math.cos(f.face) * 2.2), 12, 0x9a8050, { speed: 3.6, size: 0.1, life: 0.5 }); },
+  };
+  function tumble(dt) { // the loaf she knocked out of his hands
+    if (cv > 7) { crust.visible = false; return; } cv += dt; v.y -= 14 * dt; crust.position.addScaledVector(v, dt); const y = lib.height(crust.position.x, crust.position.z) + 0.16;
+    if (crust.position.y < y) { crust.position.y = y; v.y = v.y < -1.5 ? v.y * -0.4 : 0; v.x *= 0.6; v.z *= 0.6; } else { crust.rotation.x += dt * 7; crust.rotation.z += dt * 5; }
+  }
+  /** Fed: up he gets, and off by the way she came in, eating. He's at the Library already, as far as the world's concerned; this is till she can't see him. */
+  function stroll(rig, dt) {
+    const w = walk; w.t += dt; const k = at.r + 9, tx = w.out ? at.center.x + (at.entry.x - at.center.x) / at.r * k : at.entry.x, tz = w.out ? at.center.z + (at.entry.z - at.center.z) / at.r * k : at.entry.z, dx = tx - w.x, dz = tz - w.z, d = Math.hypot(dx, dz), up = w.t > 0.6;
+    if (up && d > 0.1) { const s = Math.min(d, 1.7 * dt); w.x += (dx / d) * s; w.z += (dz / d) * s; const f = Math.atan2(dx, dz) - w.face; w.face += Math.atan2(Math.sin(f), Math.cos(f)) * Math.min(1, dt * 5); } if (d < 0.4) w.out = true;
+    rig.root.position.set(w.x, lib.height(w.x, w.z), w.z); rig.root.rotation.y = w.face; rig.mood = up ? 'walk' : 'eat'; rig.pose(dt, up ? GO : SAT);
+    m_.copy(rig.root.position); m_.y += 1; m_.project(X.camera); const gone = m_.z > 1 || Math.abs(m_.x) > 1.25;
+    if ((w.t > 3 && gone) || w.t > 13) { walk = null; const s = X.spot('captain/gnaw', LIBRARY); rig.root.position.copy(s.pos); rig.root.rotation.y = s.face; }
+  }
+  const three = next('three');
+  const def = {
+    life: 640, speed: 3.3, r: 0.72, size: 2.1, poise: 92, keep: 2.2, acorns: 420, sight: 14, rig: body,
     moves: [
-      { t: 'melee', w: 0.6, a: 0.14, r: 0.7, reach: 2.5, arc: 1.9, dmg: 22, step: 1.6, maxD: 3.2, cd: 0.7, sw: 'R', demand: D.windup },
-      { t: 'combo', maxD: 3.2, cd: 1.6, hits: [
-        { w: 0.5, a: 0.12, r: 0.14, reach: 2.5, arc: 1.9, dmg: 18, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.24, a: 0.12, r: 0.14, reach: 2.5, arc: 1.9, dmg: 18, step: 1.4, sw: 'L', demand: D.guard },
-        { w: 0.34, a: 0.14, r: 0.95, reach: 2.7, arc: 1.1, dmg: 26, step: 2, sw: 'T', demand: D.guard }] },
-      { t: 'lunge', w: 0.72, a: 0.3, r: 0.9, dash: 6.5, reach: 1.8, arc: 1.5, dmg: 28, minD: 3.4, maxD: 9, cd: 2.2, sw: 'O', demand: D.sidestep },
-      { t: 'melee', w: 0.8, a: 0.25, r: 0.95, reach: 2.8, arc: Math.PI * 2, dmg: 22, step: 0, maxD: 2.6, cd: 3, phase: 2, sw: 'S', demand: D.reach },
+      { id: 'cut', t: 'melee', w: 0.62, a: 0.14, r: 0.75, reach: 2.6, arc: 1.9, dmg: 18, step: 1.6, maxD: 2.9, cd: 0.7, sw: 'R', demand: D.windup, when: next('cut') },
+      { id: 'three', t: 'combo', maxD: 2.8, cd: 1.6, when: (f) => f.phase === 1 && three(f), hits: [
+        { w: 0.52, a: 0.12, r: 0.14, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.26, a: 0.12, r: 0.16, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'L', demand: D.guard },
+        { w: 0.38, a: 0.14, r: 1.0, reach: 2.8, arc: 1.1, dmg: 22, step: 2, sw: 'T', demand: D.guard }] },
+      { id: 'four', t: 'combo', maxD: 2.8, cd: 1.8, phase: 2, when: next('four'), hits: [
+        { w: 0.5, a: 0.12, r: 0.12, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.24, a: 0.12, r: 0.12, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'L', demand: D.guard },
+        { w: 0.24, a: 0.12, r: 0.2, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.6, a: 0.15, r: 1.05, reach: 2.7, arc: 1.2, dmg: 24, step: 1.8, sw: 'O', demand: D.guard }] },
+      { id: 'heave', t: 'custom', run: heave, aside: true, w: 1.0, a: 0.3, r: 1.25, dash: 6.4, reach: 2.1, arc: 1.0, dmg: 25, knock: 5, maxD: 8.5, cd: 3.4, sw: 'O', demand: D.sidestep, when: next('heave') },
+      { id: 'spin', t: 'melee', w: 0.85, a: 0.26, r: 1.0, reach: 2.9, arc: TAU, dmg: 20, step: 0, maxD: 2.4, cd: 3.4, phase: 2, sw: 'S', demand: D.reach, when: next('spin') },
+      { id: 'eat', t: 'custom', run: eat, safe: true, w: 99, a: 0, r: 0, cd: 9, when: (f, d) => !me.order.length && f.rig.meals > 0 && (f.life < f.maxLife * [0, 0.3, 0.52, 0.78][f.rig.meals] || (d > 8 && f.life < f.maxLife * 0.9)) },
     ],
-  },
-});
+    phases: () => { me.order = ['spin', 'four']; },
+  };
+  return {
+    title: 'Foreman of the Mill', // v1
+    def, lines: LINES,
+    waits(dt, f) { // at his dinner. He doesn't get up for it
+      const home = f.state === 'idle' && Math.hypot(f.pos.x - f.home.x, f.pos.z - f.home.z) < 1; f.turnT = 9; tumble(dt); f.wx = f.home.x; f.wz = f.home.z; f.captain = me;
+      if (!met && home && near(at, X.P.pos, 9)) greet();
+      f.rig.mood = home ? 'eat' : null; if (home) { f.rig.left = 1; f.rig.meals = 3; }
+    },
+    begin(f) { f.whole(); f.captain = me; f.rig.mood = null; f.rig.meals = 3; me.order = ['cut', 'three', 'heave']; if (!met) greet(); },
+    end(f) { me.order = []; cv = 9; crust.visible = false; if (f) f.rig.mood = null; },
+    step(dt, f) {
+      tumble(dt);
+      if (f.mv && f.mv.m.id === me.order[0]) me.order.shift();
+      const x = f.pos.x - at.center.x, z = f.pos.z - at.center.z, d = Math.hypot(x, z), out = d - (at.r + 0.8); // he won't go far from it
+      if (out > 0) { const q = (f.vel.x * x + f.vel.z * z) / d; if (q > -1) { f.vel.x -= (x / d) * (q + 1); f.vel.z -= (z / d) * (q + 1); } }
+    },
+    seat(rig, dt, c) { // beaten, he sits and holds his belly; at the Library's table he has something to hold it with
+      seen = rig; rig.armed = false; rig.meals = 0; rig.left = 1;
+      if (walk) { stroll(rig, dt); return; }
+      rig.mood = c.restAt === LIBRARY ? 'eat' : 'sit'; rig.pose(dt, SAT);
+    },
+    sync() {
+      const now = G.at('captain/gnaw'); larder.visible = now === 'place/mill';
+      if (seen && saw === 'place/mill' && now === LIBRARY && G.at() === 'place/mill') { const f = her.flag('captains/fell/gnaw'); if (f) { walk = { t: 0, x: f[0], z: f[2], face: f[3], out: false }; } }
+      if (walk) stroll(seen, 0); saw = now;
+    },
+  };
+};
+const near = (at, p, by) => Math.hypot(p.x - at.center.x, p.z - at.center.z) < at.r + by && Math.abs(p.y - at.center.y) < 3;
+const SAT = { speed: 0, run: 0, act: { a: 'sit' } }, GO = { speed: 0.85, run: 0, act: null };

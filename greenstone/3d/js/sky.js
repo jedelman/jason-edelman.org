@@ -362,6 +362,7 @@ void main() {
       const old = id === 'place/burning', m = old ? cells.length : Math.min(3, Math.ceil(cells.length / 3));
       for (let i = 0; i < m; i++) {
         const [c, r] = cells[Math.floor((i + 0.5) * cells.length / m)], s = c * 31 + r * 7, x = (c - 8 + 0.25 + 0.5 * weekSeed(s, 31)) * 24, z = (r - 3.5 + 0.25 + 0.5 * weekSeed(s, 32)) * 18, y = X.lib.height(x, z), big = old ? 0.75 + 0.6 * weekSeed(s, 33) : 0.7;
+        const ar = X.lib.arenas?.[id]?.center; if (ar && Math.hypot(x - ar.x, z - ar.z) < 15) continue; // a captain fights here: nothing stands between her and him
         const puffs = old ? 20 : 15;
         for (let p = 0; p < puffs && n < SMOKE; p++, n++) {
           smokeAt.setXYZW(n, x + (weekSeed(n, 34) - 0.5) * 2, y, z + (weekSeed(n, 35) - 0.5) * 2, (p + weekSeed(s, 36)) / puffs);

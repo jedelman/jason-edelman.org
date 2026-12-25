@@ -286,15 +286,7 @@ const whyNot = (here, there, r) => {
   if (w?.params.path && r.reason === 'blocked') return `The paths to ${placeName(there)} turn back on themselves. Somebeast must have written the way down.`;
   const cap = r.reason === 'blocked' && (holder(here) || holder(there));
   if (cap) return `${cap} holds the way to ${placeName(there)}.`;
-  if (!G.walking(here, there)) {
-    // Say where the way is: every way into that place, and what it needs.
-    const into = G.ways.filter((id) => G.one(id, 'from') === there || G.one(id, 'to') === there).map((id) => {
-      const other = G.one(id, 'from') === there ? G.one(id, 'to') : G.one(id, 'from'), needs = G.one(id, 'needs');
-      return `${placeName(other)}${needs ? `, with ${thing(needs)}` : ''}`;
-    });
-    const T = placeName(there).replace(/^./, (c) => c.toUpperCase());
-    return `There's no way from ${placeName(here)} to ${placeName(there)}.` + (into.length ? ` ${T} is reached from ${into.join(', or from ')}.` : '');
-  }
+  if (!G.walking(here, there)) return `There's no way to ${placeName(there)} from here.`; // (the map shows where the ways are)
   return `The way to ${placeName(there)} is shut (${r.reason}).`;
 };
 
@@ -303,7 +295,7 @@ const C = { yaw: P.face + Math.PI, pitch: 0.38, dist: 6.4, lookT: 9, lean: 0, ri
 const seeRay = new THREE.Raycaster().ray, seeDir = new THREE.Vector3();
 const solidBetween = (a, b) => { const L = seeDir.subVectors(b, a).length(); seeRay.origin.copy(a); seeRay.direction.copy(seeDir).divideScalar(L || 1); return colliders().some((bvh) => bvh.raycastFirst(seeRay, THREE.DoubleSide, 0, L)); };
 const clearTo = (a, b) => { let L = seeDir.subVectors(b, a).length(); seeRay.origin.copy(a); seeRay.direction.copy(seeDir).divideScalar(L || 1); for (const bvh of colliders()) { const h = bvh.raycastFirst(seeRay, THREE.DoubleSide, 0, L); if (h) L = Math.min(L, h.distance); } return L; };
-const crews = makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf, placeName, name: (id) => named(id), clear: CLEAR, onCaught: (b) => { P.mode = 'fall'; P.fallT = 0; P.grounded = false; P.thrown = b.place; } });
+const crews = makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf, placeName, name: (id) => named(id), clear: CLEAR, X, onCaught: (b) => { P.mode = 'fall'; P.fallT = 0; P.grounded = false; P.thrown = b.place; } });
 // ---------------------------------------------------------------- the systems
 // Each is a file whose default export is make(X) and gives back any of: prompt() line() chronicle(f) sync() update(dt)
 // still(dt) draw(dt). One that won't load or throws is dropped and said so in the console (and in __gs.errors, which the
@@ -317,7 +309,7 @@ X.spot = (id, place) => {
   const x = a.x + Math.cos(t) * r, z = a.z + Math.sin(t) * r, f = floorBelow(x, a.y + 2, z, 6);
   return { pos: new THREE.Vector3(x, f ? f.point.y : a.y, z), face: Math.atan2(a.x - x, a.z - z), guess: true };
 };
-const SYSTEMS = ['finds', 'hearths', 'people', 'crossings', 'combat', 'captains', 'companions', 'sling', 'story', 'sound'];
+const SYSTEMS = ['finds', 'hearths', 'people', 'crossings', 'combat', 'captains', 'companions', 'sling', 'story', 'moments', 'murmur', 'sound'];
 Object.assign(X, { lib, mats, tex, P, C, crews, page, collide, floorBelow, colliders, regionOf, regions, placeName, thing, solidBetween, clearTo, seeThrough, n64ify,
   named: (id) => named(id), anchorOf: (id) => anchorOf(id), stand: (v) => stand(v), say: (t) => say(t), speed: 0, running: false, time: 0, dt: 0, WALK, RUN, GRAVITY });
 X.whyNot = (here, there, r) => whyNot(here, there, r); X.broke = broke;
@@ -346,7 +338,7 @@ const hookHere = () => lib.hooks.findIndex((h) => h.place === G.at());
 const BOOK = { who: 'player/page', place: 'place/stacks', thing: 'book/mistwood', seen: 'know/page/book/mistwood' };
 function openBook() {
   for (const f of [{ machine: 'custom/seeing', transition: 'see', params: BOOK }, { machine: 'path/mistwood', transition: 'learn', params: { who: BOOK.who, known: 'know/page/path/mistwood', r1: BOOK.seen } }]) if (!knows(f) && G.may(f).fired) G.fire(f);
-  crews.tell("It shows the path through the Mistwood, to the coppice. It stays here, for everybeast.", 6);
+  const words = 'It shows the path through the Mistwood, to the coppice.'; if (ui.look) ui.look(words, { id: BOOK.thing }); else crews.tell(words, 6);
 }
 const knows = (f) => [...G.w.facts.keys()].some((k) => k.startsWith((f.params.known || f.params.seen) + '\u0000'));
 
@@ -380,7 +372,7 @@ function landPrompt() {
   const hk = lib.hooks[hookHere()];
   if (hk && P.grounded) {
     if (P.pos.y > hk.high && d2(hk.top) < 1.8) return { text: `Slide down from ${hk.name}`, go: 'unhook' };
-    if (Math.abs(P.pos.y - hk.foot.y) < 1.5 && d2(hk.foot) < 2.4) return G.holds('tool/rope') ? { text: `Throw the rope over ${hk.name} and climb`, go: 'hook' } : { text: `${hk.name[0].toUpperCase()}${hk.name.slice(1)} would hold a rope, if you had one.` };
+    if (Math.abs(P.pos.y - hk.foot.y) < 1.5 && d2(hk.foot) < 2.4) return G.holds('tool/rope') ? { text: `Throw the rope over ${hk.name}`, go: 'hook' } : { text: `${hk.name[0].toUpperCase()}${hk.name.slice(1)} would hold a rope.` };
   }
   if (here === 'place/tower' && P.pos.y > r.top - 0.6 && d2(r.topAt) < 2.6) return offer('place/library', 'Slide down the rope', 'slide');
   if (here === 'place/tower' && P.pos.y > lib.tower.top - 1.2) {
@@ -390,7 +382,7 @@ function landPrompt() {
     }
     if (G.holds(CALL)) { const to = facing(); if (to) return offer(to, `Call the jackdaws to carry you to ${placeName(to)}`, 'fly'); }
   }
-  if (perches.has(here) && G.holds(CALL) && P.grounded && (d2(anchorOf(here)) < 9 || d2(landingAt(here)) < 3)) return offer('place/tower', 'Call the jackdaws to carry you home to the tower', 'fly');
+  if (perches.has(here) && G.holds(CALL) && P.grounded && !X.sys.captains?.fighting && (d2(anchorOf(here)) < 9 || d2(landingAt(here)) < 3)) return offer('place/tower', 'Call the jackdaws to carry you home to the tower', 'fly');
   if (here === 'place/library' && Math.abs(P.pos.y - r.breakY) < 1 && d2(r.breakAt) < 1.7) {
     const o = offer('place/tower', 'Throw the rope up and climb', 'climb');
     return o.go ? o : { text: `The stair is broken here. ${o.text}` };
@@ -478,7 +470,7 @@ const named = (id) => {
   if (id.startsWith('crew/')) return G.one(id, 'name') || id;
   if (id.startsWith('place/')) return placeName(id);
   if (id.startsWith('captain/')) return G.one(id, 'name') || `the ${id.split('/')[1].replace(/^./, (c) => c.toUpperCase())}`;
-  if (id.startsWith('member/')) return `one of ${G.one(crewOfMember(id), 'name') || 'a crew'}`;
+  if (id.startsWith('member/')) return crews.beast?.(id)?.by || `one of ${G.one(crewOfMember(id), 'name') || 'a crew'}`; // by the look of it: 'the thin vole'
   if (id.startsWith('fuel/')) return G.one(id, 'name') || id.split('/')[1];
   if (id.startsWith('motive/')) return id.split('/')[1];
   if (id.startsWith('way/')) { const [, a, b] = id.split('/'); return `the way from ${placeName('place/' + a)} to ${placeName('place/' + b)}`; }
@@ -509,7 +501,7 @@ function update(real) {
   if (input.act && typeof p?.go === 'function') { if (!p.f || G.fire(p.f).fired) p.go(p); }
   else if (input.act && p?.go) {
     // a rope over a hoist or a limb is within one place, so there's nothing for the world to allow: only the rope to hold
-    if (!p.f || G.fire(p.f).fired) { if (p.go === 'offer') crews.offered(p); else if (p.go === 'talk') crews.talk(); else if (p.go === 'read') openBook(); else if (p.go !== 'take') startPath(p.go, p.f); }
+    if (!p.f || G.fire(p.f).fired) { if (p.go === 'offer') crews.offered(p); else if (p.go === 'talk') X.sys.people?.speak('npc/tamsin'); else if (p.go === 'read') openBook(); else if (p.go !== 'take') startPath(p.go, p.f); }
   }
 
   let speed = 0, run = 0;
@@ -607,10 +599,10 @@ function update(real) {
       if (P.thrown) { // thrown out: off Tithe Hill it's down the bank (a walk the world allows); at the mill it's round the back
         const out = P.thrown === 'place/hill' && G.walking('place/hill', 'place/hillfoot');
         if (out) G.fire(out);
-        crews.calm(); say(P.thrown === 'place/hill' ? 'They throw you down the bank.' : 'They throw you out.');
+        crews.calm();
         P.thrown = null; P.peak = undefined;
       }
-      stand(anchorOf(G.at())); bus.emit('back', { place: G.at() }); }
+      stand(crews.outside?.(G.at()) || anchorOf(G.at())); bus.emit('back', { place: G.at() }); }
   }
   if (G.version !== seen) { seen = G.version; sky.sync(); applyGates(); crews.sync(); charred.visible = G.one('place/ashbridge', 'burnt') === 'status/yes'; each('sync', (s) => s.sync?.()); }
   crews.update(dt, { speed: P.mode === 'walk' ? speed : 0, running: P.mode === 'walk' && speed > WALK + 0.6 });
@@ -675,7 +667,8 @@ function update(real) {
   // the camera: a boom behind and above, eased behind her when she moves and the stick is left alone
   // Only as far as she's going the way it looks: walking across the view doesn't swing it (three newcomers, 12-24), and
   // walking toward it doesn't spin it round.
-  if (X.lock) C.yaw += angleTo(C.yaw, Math.atan2(P.pos.x - X.lock.pos.x, P.pos.z - X.lock.pos.z)) * Math.min(1, dt * 5);
+  // Locked on, it stands round to one side of the line between them, or she hides what she's fighting (a newcomer, 12-25).
+  if (X.lock) C.yaw += angleTo(C.yaw, Math.atan2(P.pos.x - X.lock.pos.x, P.pos.z - X.lock.pos.z) + 0.38 * Math.min(1, camera.aspect)) * Math.min(1, dt * 5);
   else if (P.mode === 'walk' && speed > 0.5 && C.lookT > 1) {
     const ahead = (-Math.sin(C.yaw) * P.vel.x - Math.cos(C.yaw) * P.vel.z) / speed, k = Math.min(1, Math.max(0, (ahead - 0.25) / 0.5));
     C.yaw += angleTo(C.yaw, P.face + Math.PI) * Math.min(1, dt * 1.4 * k * Math.min(1, speed / WALK));
@@ -738,10 +731,25 @@ function hud(p, dt) {
     .filter((x) => x.text && now - x.at < 9000).sort((a, b) => a.at - b.at)
     .reduce((out, x) => { const last = out[out.length - 1]; if (last && last.text === x.text) { last.n++; last.at = x.at; } else out.push({ ...x, n: 1 }); return out; }, []).slice(-5) // the same thing again is a count
     .map((x) => ({ text: x.n > 1 ? `${x.text} (${x.n})` : x.text, opacity: Math.min(1, (9000 - (now - x.at)) / 1500) }));
-  X.lastChron = chron;
-  ui.update(dt, { prompt: p, read: reading(), place: placeName(G.at()), chron, fade: P.mode === 'fall' ? Math.min(1, P.fallT / 0.9) : X.fade || 0 });
+  X.lastChron = chron; // all of it, for the tests
+  ui.update(dt, { prompt: p, read: reading(), place: placeName(G.at()), chron: news(now), fade: P.mode === 'fall' ? Math.min(1, P.fallT / 0.9) : X.fade || 0 });
 }
-const reading = () => (P.mode === 'walk' || P.mode === 'rope' ? ask('line').find(Boolean) || crews.line() || gateLine() : '');
+// What the corner says: only what happens out of her sight. What she did herself, and what's done in front of her, she has
+// seen (Jason, 12-25: "lighter on explanation"). One thing at a time, and each has its few seconds.
+const NEWS = / (answer|answerRound|answerRoundBack|deny|denyBack|besiege): | goes home to | comes to the table | vanishes in the night|^everybeast reads | of his own crew /;
+const fresh = { n: G.told.length, line: null };
+function news(now) {
+  if (fresh.line && now - fresh.line.at > 7500) fresh.line = null;
+  while (!fresh.line && fresh.n < G.told.length) {
+    const { line, at } = G.told[fresh.n++], here = G.at(), crew = (line.match(/crew\/\w+/) || [])[0];
+    if (now - at > 30000 || !NEWS.test(line) || line.includes(here) || (crew && G.one(crew, 'at') === here)) continue;
+    const text = worldLine(line).replace(/ leaves .* and goes home to /, ' goes home to ').replace(/ with second thoughts: .*$/, '');
+    if (text === fresh.last && now - fresh.lastAt < 20000) continue; // six of them going home is one piece of news
+    fresh.line = { text, at: now }; fresh.last = text; fresh.lastAt = now;
+  }
+  const f = fresh.line; return f ? [{ text: f.text, opacity: Math.min(1, (now - f.at) / 700, Math.max(0, 7500 - (now - f.at)) / 1500) }] : [];
+}
+const reading = () => (X.sys.story?.scene ? X.sys.story.line() : P.mode === 'walk' || P.mode === 'rope' ? ask('line').find(Boolean) || crews.line() || (X.sys.murmur?.now ? '' : gateLine()) : '');
 /** Put her down somewhere, on her feet. */
 function stand(v) { P.pos.copy(v); P.vel.set(0, 0, 0); P.mode = 'walk'; P.path = null; P.grounded = true; P.airT = 0; P.peak = undefined; lastGood.copy(P.pos); }
 

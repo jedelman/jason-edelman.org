@@ -3,15 +3,18 @@
 //
 // The land says where each is taken and where it puts her (land.js, crossings). The world says whether she may
 // (custom/walking), and the firing comes first: this is the going itself.
-const WORDS = {
-  'way/rookery/ridge': ['Throw the rope up to the thorn and climb', 'Slide down to the Rookery'],              // new
-  'way/barn/barnloft': ['Throw the rope over the beam and climb to the loft', 'Slide down to the barn'],       // new
-  'way/barrows/barrowhalls': ['Vault the fallen stones with the pole, and go down', 'Climb back up to the barrows'], // new
-  'way/mill/heron': ['Put the coracle on the water, and row to Heronsholme', 'Row back to the mill'],          // new
-  'way/carr/pollard': ['Put the coracle on the water, and row to the great pollard', 'Row back to the Carr'],  // new
-  'way/pollard/springhead': ['Go down into the dark, by the lantern', 'Climb back up to the pollard'],         // new
-  'way/springhead/granary': ['Throw the rope up the well, and climb', 'Slide down the well'],                  // new
-  row: 'the page rows to {place}',                                                                             // new
+//
+// A prompt is a verb and a thing; the rope, the pole and the boat she can see for herself. Without what it wants, a way says
+// nothing the first time she stands by it. If she comes back and still hasn't got it, she's told (main.js, whyNot).
+const WORDS = { // all new
+  'way/rookery/ridge': ['Climb to the thorn', 'Slide down to the Rookery'],
+  'way/barn/barnloft': ['Climb to the loft', 'Slide down to the barn'],
+  'way/barrows/barrowhalls': ['Vault the fallen stones', 'Climb back up to the barrows'],
+  'way/mill/heron': ['Row to Heronsholme', 'Row back to the mill'],
+  'way/carr/pollard': ['Row to the great pollard', 'Row back to the Carr'],
+  'way/pollard/springhead': ['Go down into the dark', 'Climb back up to the pollard'],
+  'way/springhead/granary': ['Climb the well', 'Slide down the well'],
+  row: 'the page rows to {place}',
 };
 
 export default function make(X) {
@@ -52,6 +55,10 @@ export default function make(X) {
     } else X.ride({ kind: 'climb', turn: true, dark: true, pts: [[V(a, 0.1), 3], [b, 9]], done });
   }
 
+  // Turned back: true once she has been here before without what it takes, gone away, and come again without it.
+  let by = null; // { c, at }: the way she's standing at that she can't take
+  function turned(c, at) { const key = `crossings/shut/${c.way}`, n = X.body.flag(key) || 0; if (by?.c !== c) { by = { c, at }; X.body.flag(key, Math.min(9, n + 1)); return n > 0; } return n > 1; }
+
   return {
     get list() { return list; },
     prompt() {
@@ -62,12 +69,13 @@ export default function make(X) {
         const at = back ? c.top : c.foot, d = Math.hypot(P.pos.x - at.x, P.pos.z - at.z);
         if (d > 2.6 || Math.abs(P.pos.y - at.y) > 1.6) continue;
         const there = back ? c.from : c.to, f = G.walking(here, there), ok = f && G.may(f);
-        return ok?.fired ? { text: WORDS[c.way][back ? 1 : 0], f, go: () => go(c, back), d } : { text: X.whyNot(here, there, ok || { reason: 'no-way' }), d };
+        return ok?.fired ? { text: WORDS[c.way][back ? 1 : 0], f, go: () => go(c, back), d } : turned(c, at) && { text: X.whyNot(here, there, ok || { reason: 'no-way' }), d };
       }
       return null;
     },
     chronicle(f) { if (f.machine === 'custom/walking' && f.params.tool === 'tool/coracle') return WORDS.row.replace('{place}', X.placeName(f.params.there)); },
     update() {
+      if (by && Math.hypot(P.pos.x - by.at.x, P.pos.z - by.at.z) > 9) by = null;
       if (!now) { X.fade = Math.max(0, (X.fade || 0) - X.dt * 1.5); return; }
       if (P.mode !== 'rope') { now = null; boat.visible = cord.visible = false; return; }
       if (P.path.dark) X.fade = Math.min(1, (X.fade || 0) + X.dt * 1.4);

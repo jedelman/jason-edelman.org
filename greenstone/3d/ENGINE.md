@@ -15,6 +15,7 @@ What the engine owns is the frame: positions, blows, life, breath, sound, light.
 |---|---|
 | `prompt()` | `{ text, go, f?, d?, rank? }` or null, asked every step. `text` reads as something she does ("Take the lantern"). `go(p)` is a function; if `f` (a firing) is given it's fired first and `go` runs only if the world allowed it. No `go` means "not yet, and why". `d` is how far off it is; `rank` (default 1) beats distance |
 | `line()` | a line for the reading strip (what she notices here), or '' |
+| `murmur()` | lines somebeast near might say while she walks by, nothing stopping: one or a list of `{ id, text, who or pos, r?, rank?, once?, heard? }`. Offer whatever is true now; `murmur.js` picks the moment, one at a time, with long quiet between |
 | `chronicle(f)` | how one of your firings reads in the corner ("the page kindles the hearth at the mill"), '' to say nothing, undefined if it isn't yours |
 | `sync()` | the world's facts changed: read them again. Called once before the first step |
 | `update(dt)` | every step the world runs. `dt` slows for a few frames when a blow lands |
@@ -22,6 +23,30 @@ What the engine owns is the frame: positions, blows, life, breath, sound, light.
 | `draw(dt)` | just before each frame is drawn |
 
 A system that throws is dropped and named in `__gs.errors`; the game goes on without it. So check that list.
+
+## Words
+
+Jason, 2026-12-25, after playing it: "The prose is fantastic but we can spread it out - lighter on explanation, heavy on
+atmosphere." So the sentences stay and the briefings go. These hold for every file with a WORDS table.
+
+1. **One breath.** A talk stops the world, so it's short: one page if it can be, two as a rule, three when something
+   changes hands. Whoever has more to say says it next time, or over their work (`murmur()`).
+2. **Told where it's true.** A line waits for the moment it's about. "You'll have noticed you died" is for when she has.
+   If the land can say it, nobeast does.
+3. **Never the conclusion.** Looking at a thing gives the thing. What it means, she puts together; it turns up in her
+   satchel, unannounced. No line says why something matters.
+4. **No instructions in a beast's mouth**, unless it's how that beast would say it. What a tool does, she finds out where
+   it works: the prompt there says enough. A gift gets its name on the screen and no more.
+5. **Overheard beats told.** The idle lines are the best of the writing. They're murmured, unasked, to nobeast.
+6. **Quiet is part of it.** Nothing follows a talk, a place's name or a fight for a while. Never two things on the screen
+   at once that want reading.
+7. **Atmosphere isn't more words.** It's light, weather, sound, beasts busy with something, and things that happen and
+   aren't remarked on (`moments.js`). A change that adds a sentence should take away more than one.
+8. **Move, don't rewrite.** v1's lines and the facts' lines stay word for word. Cut a line only when its place has gone.
+   A new line is marked `new`, for Jason's pass.
+
+`node pace.cjs` in claude-memory's `tools/greenstone/test` counts them: pages and words with the world stopped, for every
+beast at every beat of the story.
 
 ## What X holds
 

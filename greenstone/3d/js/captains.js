@@ -59,8 +59,8 @@ export default async function make(X) {
   function begin(c) {
     fight = c; c.away = 0; c.m.def.calm = false; c.m.begin?.(c.foe);
     c.foe.rouse(); ui.boss(c.foe); ui.notice(c.name, c.m.title || '', { red: true }); X.lock = c.foe;
-    if (c.m.lines?.meet && !body.flag(`captains/met/${c.id}`)) body.flag(`captains/met/${c.id}`, 1);
     bus.emit('captain', { id: c.id, on: true });
+    if (!body.flag(`captains/met/${c.id}`)) { body.flag(`captains/met/${c.id}`, 1); const l = c.m.greeting?.() ?? c.m.lines?.meet; if (l) api.voice(c.id, l, { key: 'meet', hold: 4.2 }); } // once, the first time; a file that has him speak before the fight sets the flag itself
   }
   function leave(won) { // out of it: he's whole again, and waiting
     const c = fight; if (!c) return; fight = null; ui.boss(null);
@@ -81,6 +81,8 @@ export default async function make(X) {
   }
   const lines = (c, k) => { const l = c.m.lines?.[k]; return !l ? null : Array.isArray(l) ? l : [l]; };
   const say = (c, k) => { const l = lines(c, k); return l ? ui.say(c.name, l) : Promise.resolve(); };
+  /** What he says with nothing stopping, over his head, in a fight or out of one: his first words to her, a taunt, a count. */
+  api.voice = (id, text, o = {}) => { const c = all.get(id); return X.murmur ? X.murmur({ id: `captain/${id}/${o.key || text}`, who: node(id), text, through: true, over: true, r: 60, up: (c?.foe?.tall || 1.4) * 1.05 + 0.2, ...o }) : X.say(text); };
   api.say = (id, l) => ui.say(all.get(id).name, Array.isArray(l) ? l : [l]);
 
   /** What would turn him: a firing the world would allow now, or null. */
@@ -107,6 +109,8 @@ export default async function make(X) {
     /** The land's own Buzzard steps aside (main.js). */
     get drawn() { return all.has('buzzard'); },
     get fighting() { return fight?.id || null; },
+    /** Where he is: on his feet, or sitting. */
+    where(id) { const c = all.get(id.split('/')[1]); return id.startsWith('captain/') && c ? c.foe?.pos || (c.rest ? c.restPos : null) : null; },
     /** Tests: into a captain's ground, by the way she'd come in. The world has to have her in his place already. */
     enter(id) { const c = all.get(id); X.stand(V(c.arena.entry)); return c.arena; },
     sync,
@@ -120,7 +124,7 @@ export default async function make(X) {
         const a = c.restAt === c.place && answer(c);
         if (a) return { text: a.text, f: a.f, rank: 1.4, d, go: () => { X.sys.combat.act?.('offer', 1.4); say(c, 'turn'); bus.emit('turned', { id: c.id }); } };
         const idle = lines(c, c.restAt === LIBRARY ? 'turned' : G.one(node(c.id), 'sparedBy') === PAGE ? 'spared' : 'idle');
-        if (idle) return { text: `Speak with ${c.name}`, rank: 0.8, d, go: () => ui.say(c.name, idle) };
+        if (idle) return { text: `Speak with ${c.name}`, rank: 1.1, d, go: () => ui.say(c.name, idle) };
       }
       return null;
     },

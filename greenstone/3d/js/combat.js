@@ -1,7 +1,7 @@
 // The fight. Her five verbs, the beasts' minds, and what both throw off when they meet.
 //
 // Ported from the 2D game (greenstone/index.html: LIGHT, HEAVY, SHOVE, startRoll, hurtPlayer, Enemy) and kept to its
-// timings; distances are this world's. The design's law ("Experience design"): five verbs that never change; orange is a
+// timings; distances are this world's. The design's law ("Experience design"): five verbs that never change; pale is a
 // wind-up, red can only be rolled, a bright spark is a blow landing, a dull thud is armor; a parry is always the same
 // gold flash, hitstop, stagger and event, whatever parried; raising the guard shoves close beasts back a step for
 // breath; one or two press her at once and the rest wait their turn; nobeast dies.
@@ -36,7 +36,7 @@ const PARRY = 0.17;                        // the guard went up this short a tim
 const SHOVE_R = 1.9, SHOVE_BR = 12;        // raising the guard shoves beasts this near, for this much breath
 const RUN_BR = 13, BUF = 0.38;
 const SIGHT_UP = 2.6;                      // a beast further above or below her than this isn't in the fight
-const GOLD = 0xffd24a, SPARK = 0xffe9a0, DULL = 0x8a8478, ORANGE = 0xff6a1a, RED = 0xff1408, BLOOD = 0xc8382a, DUST = 0xb8a888;
+const GOLD = 0xffd24a, SPARK = 0xffe9a0, DULL = 0x8a8478, STRAW = 0xffe2a0, RED = 0xff1408, BLOOD = 0xc8382a, DUST = 0xb8a888;
 
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k;
 const diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -245,7 +245,7 @@ export default function make(X) {
       if (s.breath >= cost) {
         s.breath -= cost; me.wait = 0.6; me.jolt = 1; lose(dmg * keep); knock(from, 1.4 + (o.knock || 0) * 0.2);
         fx.burst(at(P.pos, P.face, 0.5, 0.8), 6, can ? 0xd8d8d8 : DULL, { speed: 3, size: 0.05, life: 0.28 }); X.shake = Math.max(X.shake, 0.12);
-        bus.emit('guard', { foe }); fell(foe, o); return 'blocked';
+        bus.emit('guard', { foe }); fell(foe, o); me.stopped = { foe, t: X.time }; return 'blocked';
       }
       s.breath = 0; me.spent = true; lose(dmg * 0.55); stagger(0.9); knock(from, 3); X.shake = Math.max(X.shake, 0.35); X.stop = Math.max(X.stop, 0.08);
       fx.burst(at(P.pos, P.face, 0.5, 0.8), 12, 0xd8d8d8, { speed: 4.5, size: 0.07, life: 0.4 });
@@ -267,25 +267,26 @@ export default function make(X) {
     if (o.shot) o.shot(); // an arrow goes back the way it came
     if (foe?.alive && foe.parried && !o.shot) foe.parried(gear.shard ? 1.35 : 1);
     if (gear.shard) for (const f of foes) if (f.alive && f !== foe && !f.boss && flat(f.pos) < 3.2) f.push(toward(f.pos), 6); // Mercy's piece rings wide
-    bus.emit('parry', { foe, with: w }); return 'parried';
+    bus.emit('parry', { foe, with: w }); me.stopped = { foe, t: X.time }; return 'parried';
   }
   const lose = (n) => { s.life = Math.max(0, s.life - n); };
   function stagger(t) { go('stagger'); me.stun = t; me.guard = false; me.act = null; }
   function knock(from, k) { const a = Math.atan2(P.pos.x - from.x, P.pos.z - from.z); me.kx = Math.sin(a) * k * 1.7; me.kz = Math.cos(a) * k * 1.7; if (me.st !== 'stagger') { P.vel.x += me.kx * 0.5; P.vel.z += me.kz * 0.5; } }
 
   // What a fall says was lacking: what the blow asked of her, unless the place or the number of them asked more.
-  function lacking(o) {
+  function lacking(foe, o) {
     if (X.wade < 1 && o.demand === DEMAND.water) return DEMAND.water;
     let on = 0; for (const f of foes) if (f.alive && f.on && flat(f.pos) < 6) on++;
     if (on >= 3) return DEMAND.crowd;
     if (lib.dark?.(P.pos) && !G.holds('tool/lantern')) return DEMAND.dark;
+    if (o.demand === DEMAND.guard && !(me.stopped?.foe === foe && X.time - me.stopped.t < 3)) return DEMAND.windup; // 'you stopped the first cut' is only for somebeast who did
     return o.demand || DEMAND.windup;
   }
   function fell(foe, o) {
     if (s.life > 0 || me.st === 'down') return;
     s.life = 0; go('down'); me.guard = false; me.buf = null; me.act = null; me.downT = 0; X.lock = null;
     X.stop = Math.max(X.stop, 0.14); X.shake = Math.max(X.shake, 0.4);
-    bus.emit('died', { foe, place: G.at(), lacked: lacking(o) });
+    bus.emit('died', { foe, place: G.at(), lacked: lacking(foe, o) });
   }
   // If nobody else sees to a fall (hearths.js does), she wakes where the world says she is, whole.
   function alone(dt) {
@@ -330,7 +331,7 @@ export default function make(X) {
     whole() {
       this.life = this.maxLife; this.poise = this.maxPoise; this.alive = true; this.down = false; this.phase = 1; this.turned = this.firm = 0; this.armor = this.def.armor || null;
       this.pos.copy(this.home); this.ground = this.home.y; this.vel.set(0, 0, 0); this.face = this.homeFace; this.stole = 0;
-      this.state = 'idle'; this.t = 0; this.on = false; this.target = null; this.mv = null; this.cd = 0.8; this.stun = 0; this.dazed = false; this.flash = 0; this.glow = 0; this.glowC = ORANGE; this.last = 9; this.turnT = 0; this.wx = this.home.x; this.wz = this.home.z;
+      this.state = 'idle'; this.t = 0; this.on = false; this.target = null; this.mv = null; this.cd = 0.8; this.stun = 0; this.dazed = false; this.flash = 0; this.glow = 0; this.glowC = STRAW; this.last = 9; this.turnT = 0; this.wx = this.home.x; this.wz = this.home.z;
       this.alt = this.altT = this.altV = 0; this.lift = null; this.ok = true; this.okT = 0; this.stuck = 0; this.seesT = Math.random() * 0.25; this.sees = false; this.sinceHit = this.sinceLast = 9; this.lately = 0; this.jolt = 0; this.pressing = false;
       if (this.def.armor === 'helm') this.rig.show('helm', true);
     }
@@ -408,7 +409,7 @@ export default function make(X) {
           this.look(dt, dist, dy); if (this.sees) this.rouse(); break; }
         case 'notice': this.face = turnTo(this.face, to, dt * 9); if (this.t > 0.45) this.go('approach'); break;
         case 'home': { const hx = this.home.x - this.pos.x, hz = this.home.z - this.pos.z, hd = Math.hypot(hx, hz); this.life = Math.min(this.maxLife, this.life + this.maxLife * 0.25 * dt); this.altT = 0;
-          if (hd < 0.6 || this.t > 14) { if (hd > 3) { this.pos.copy(this.home); this.ground = this.home.y; } this.face = turnTo(this.face, this.homeFace, dt * 5); this.go('idle'); break; }
+          if (hd < 0.6 || this.t > 14) { this.whole(); if (hd > 3) { this.pos.copy(this.home); this.ground = this.home.y; } this.face = turnTo(this.face, this.homeFace, dt * 5); this.go('idle'); break; }
           sx = hx / hd; sz = hz / hd; sp *= 0.8; if (!this.clear(dt, sx, sz)) { const tx = sz, tz = -sx; if (this.okSide) { sx = tx * this.side; sz = tz * this.side; } else sx = sz = 0; } this.face = turnTo(this.face, Math.atan2(sx, sz), dt * 6); if (this.t > 1.5) { this.look(dt, dist, dy); if (this.sees && dist < 5 && hd < 9) this.rouse(); } break; }
         case 'move': { const r = this.run(dt); if (r) { sx = r.x; sz = r.z; sp = 1; quick = r.quick || 60; } break; }
         default: { // approach and circle: at its distance, until there's room for it to come in
@@ -432,7 +433,7 @@ export default function make(X) {
       const k = 1 - Math.exp(-quick * dt); v.x += (sx * sp - v.x) * k; v.z += (sz * sp - v.z) * k;
       if (this.alive) this.move(dt);
       if (!d.ghost && P.mode === 'walk' && this.alt < 1 && me.st !== 'roll') { // two bodies don't share a place
-        const ax = this.pos.x - P.pos.x, az = this.pos.z - P.pos.z, ad = Math.hypot(ax, az), rr = this.r + 0.26; if (ad < rr && ad > 1e-4 && Math.abs(this.pos.y - P.pos.y) < 1.4) { const q = rr - ad; const h = this.boss ? 0 : 0.7; this.pos.x += (ax / ad) * q * h; this.pos.z += (az / ad) * q * h; P.pos.x -= (ax / ad) * q * (1 - h) * 0.9; P.pos.z -= (az / ad) * q * (1 - h) * 0.9; }
+        const ax = this.pos.x - P.pos.x, az = this.pos.z - P.pos.z, ad = Math.hypot(ax, az), rr = this.r + 0.26; if (ad < rr && ad > 1e-4 && Math.abs(this.pos.y - P.pos.y) < 1.4) { const q = rr - ad; const h = this.boss ? 0 : 0.7; this.pos.x += (ax / ad) * q * h; this.pos.z += (az / ad) * q * h; const m = Math.min(0.12, q * (1 - h) * 0.9); P.pos.x -= (ax / ad) * m; P.pos.z -= (az / ad) * m; } // a little a step, or a big one puts her through a wall
       }
     }
     // Can it see her: near, in front of it (or very near), at its height, nothing between. The ray only when all else says yes.
@@ -480,7 +481,7 @@ export default function make(X) {
     }
     begin(m) {
       this.go('move'); this.mv = { m, t: 0, i: 0, st: 'w', k: 0, hit: false, swung: false, stage: 0, told: false }; this.pressing = true; press.last = now(); this.last = 0;
-      const H = m.hits ? m.hits[0] : m; this.glowC = m.red || H.red ? RED : ORANGE; this.say('windup', { red: !!(m.red || H.red), move: m });
+      const H = m.hits ? m.hits[0] : m; this.glowC = m.red || H.red ? RED : STRAW; if (this.glowC === RED) fx.flash(at(this.pos, this.face, 0.1, this.tall * 0.9), RED, { size: 1.5, t: 0.34 }); this.say('windup', { red: !!(m.red || H.red), move: m });
     }
     end() { const m = this.mv?.m; this.drop(); if (m) this.mcd[this.def.moves.indexOf(m)] = (m.cd || 0.5) * (this.phase === 2 ? 0.7 : 1); this.cd = this.boss ? 0.25 + Math.random() * 0.5 : 0.35 + Math.random() * 0.55; if (this.def.fly) this.altT = this.def.fly; this.go('circle'); }
     /** Does this blow reach her? If so it lands. */
@@ -574,8 +575,9 @@ export default function make(X) {
       if (this.shoved > 0 && !w.act) w.speed = 0;
       r.pose(dt, w);
       if (this.def.lurks && !this.on && this.alive) r.root.position.y -= 0.14; // only its back and eyes above the reeds
-      // orange for a wind-up, red for what can only be rolled, white for a blow landing
-      if (this.flash > 0.02) r.glow(0xffffff, this.flash * 0.55); else if (this.glow > 0) r.glow(this.glowC, this.glow * (0.34 + 0.14 * Math.sin(now() * 30))); else if (this.dazed) r.glow(0xc9a13b, 0.22 + 0.1 * Math.sin(now() * 9)); else r.glow(0, 0);
+      // Pale and flickering for a wind-up she can guard; red, steady and with a flare as it starts, for what can only be
+      // rolled; white for a blow landing. (They were orange and red, and a newcomer took every blow for a red one, 12-25.)
+      if (this.flash > 0.02) r.glow(0xffffff, this.flash * 0.55); else if (this.glow > 0) r.glow(this.glowC, this.glowC === RED ? 0.3 + this.glow * 0.34 : this.glow * (0.3 + 0.16 * Math.sin(now() * 30))); else if (this.dazed) r.glow(0xc9a13b, 0.22 + 0.1 * Math.sin(now() * 9)); else r.glow(0, 0);
     }
     remove() { this.drop(); scene.remove(this.rig.root); this.rig.mesh.material.dispose(); this.rig.mesh.skeleton.dispose(); if (X.lock === this) X.lock = null; const i = foes.indexOf(this); if (i >= 0) foes.splice(i, 1); }
   }
@@ -729,9 +731,9 @@ function makeFx(X, { hurt, strike, foes }) {
   const SEG = 28, rings = Array.from({ length: 12 }, () => {
     const g = new THREE.BufferGeometry(), idx = [], n = SEG + 1; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3 * 3), 3));
     for (let i = 0; i < SEG; i++) { const a = i, b = i + 1; idx.push(a, b, n + a, b, n + b, n + a); }
-    g.setIndex(idx); const edge = new THREE.Mesh(g, basic({ color: ORANGE, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    g.setIndex(idx); const edge = new THREE.Mesh(g, basic({ color: STRAW, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
     const fg = new THREE.BufferGeometry(), fi = []; fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 1) * 3), 3)); for (let i = 0; i < SEG; i++) fi.push(n, i + 1, i); fg.setIndex(fi);
-    const fill = new THREE.Mesh(fg, basic({ color: ORANGE, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    const fill = new THREE.Mesh(fg, basic({ color: STRAW, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     edge.frustumCulled = fill.frustumCulled = false; edge.visible = fill.visible = false; edge.renderOrder = 3; fill.renderOrder = 2; layer.add(edge, fill);
     const o = { edge, fill, on: false, x: 0, y: 0, z: 0, r: 1, t: 0, dur: 1, end() { o.on = false; edge.visible = fill.visible = false; }, at(x, y, z) { if (Math.hypot(x - o.x, z - o.z) > 0.05) { o.x = x; o.y = y; o.z = z; lay(o); } } };
     return o;
@@ -739,14 +741,14 @@ function makeFx(X, { hurt, strike, foes }) {
   function lay(o) { // onto the land's own height where that is what's underfoot, flat otherwise (a floor, a bridge)
     const e = o.edge.geometry.attributes.position, f = o.fill.geometry.attributes.position, n = SEG + 1, land = Math.abs(X.lib.height(o.x, o.z) - o.y) < 0.5;
     for (let i = 0; i < n; i++) {
-      const a = (i / SEG) * TAU, sx = Math.sin(a), cz = Math.cos(a), x = o.x + sx * o.r, z = o.z + cz * o.r, y = land ? clamp(X.lib.height(x, z), o.y - 1.2, o.y + 1.2) : o.y;
+      const a = (i / SEG) * TAU, sx = Math.sin(a), cz = Math.cos(a), x = o.x + sx * o.r, z = o.z + cz * o.r, w = land ? X.lib.waterAt(x, z) : null, y = Math.max(land ? clamp(X.lib.height(x, z), o.y - 1.2, o.y + 1.2) : o.y, w !== null && w !== undefined && w < o.y + 1.2 ? w : -99); // on the water, not on its bed
       e.setXYZ(i, x, y + 0.07, z); e.setXYZ(n + i, o.x + sx * o.r * 0.88, y + 0.07, o.z + cz * o.r * 0.88); f.setXYZ(i, sx, y - o.y, cz);
     }
     f.setXYZ(n, 0, 0, 0); e.needsUpdate = f.needsUpdate = true; o.fill.position.set(o.x, o.y + 0.05, o.z);
   }
   function ring(pos, r, seconds, { red = false, hold = false } = {}) {
     const o = rings.find((q) => !q.on) || rings[0]; o.on = true; o.x = pos.x; o.y = pos.y; o.z = pos.z; o.r = r; o.t = 0; o.dur = seconds; o.hold = hold;
-    o.edge.material.color.set(red ? RED : ORANGE); o.fill.material.color.set(red ? RED : ORANGE); o.edge.visible = o.fill.visible = true; lay(o); return o;
+    o.edge.material.color.set(red ? RED : STRAW); o.fill.material.color.set(red ? RED : STRAW); o.edge.visible = o.fill.visible = true; lay(o); return o;
   }
 
   // flashes: a star of light turned to the camera. Halos: a ring of it opening.
