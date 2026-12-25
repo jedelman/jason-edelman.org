@@ -692,7 +692,8 @@ export default function make(X) {
     },
     wend(b) {
       const f = facts(), say = (k, v, o) => L(b, k, v, o);
-      if (f.unarmed) return [...first(b), ...say('blade', null, { act: 'offer', show: 'blade' }), give(b.id, 'tool/blade'), ...say('lid', null, { act: 'offer' }), give(b.id, 'tool/lid'),
+      const lid = G.holds('tool/lid', b.id);
+      if (f.unarmed || lid) return [...(f.unarmed ? [...first(b), ...say('blade', null, { act: 'offer', show: 'blade' }), give(b.id, 'tool/blade')] : []), ...say('lid', null, { act: 'offer' }), give(b.id, 'tool/lid'),
         () => { greeted(b); if (!X.sys.finds) ui.notice(WORDS.blade[1]); parting(b, 'go'); }];
       if (f.rung) return null;
       const e = f.fell?.event;

@@ -193,7 +193,7 @@ export function makeUI(X) {
 
   // ---------------------------------------------------------------- talk
   function talkNode() {
-    const n = el('div', 'linen'); n.id = 'talk'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-live', 'polite');
+    const n = el('div', 'linen'); n.id = 'talk'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-live', 'polite'); n.tabIndex = -1;
     n.append(el('div', 'who'), el('div', 'line'), el('div', 'more'));
     return n;
   }
@@ -205,7 +205,7 @@ export function makeUI(X) {
     put(who, 'text', talk.who || ''); put(who, 'hidden', !talk.who);
     put(line, 'text', text); line.classList.toggle('long', text.length > 190);
     more.replaceChildren(caps('ok'), el('span', '', talk.lines.slice(talk.i + 1).some((l) => typeof l !== 'function') ? w('more') : w('done')));
-    talk.node.scrollTop = 0;
+    talk.node.scrollTop = 0; talk.node.setAttribute('aria-label', [talk.who, text].filter(Boolean).join(': ')); if (document.activeElement !== talk.node) talk.node.focus({ preventScroll: true });
     // The strip lies along the foot of the screen, unless that's where the speaker's head is.
     const y = headY(talk.who); talk.node.classList.toggle('top', y !== null && y > innerHeight - talk.node.offsetHeight - 6);
   }
@@ -233,7 +233,7 @@ export function makeUI(X) {
     if (o.cost !== undefined && o.cost !== '' && o.cost !== null) { const c = el('span', 'cost', String(o.cost)); if (/^\d+$/.test(String(o.cost))) c.insertAdjacentHTML('beforeend', ART.acorn); b.append(c); }
     if (o.side) b.append(o.side);
     if (o.disabled) b.setAttribute('aria-disabled', 'true');
-    b.addEventListener('click', (e) => { e.stopPropagation(); pick(i); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); pick(i, e); });
     b.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) hover(i); });
     return b;
   }
@@ -365,7 +365,7 @@ export function makeUI(X) {
       const flip = (key) => { const s = el('span', 'cost', w(settings[key] ? 'on' : 'off')); return { side: s, move: () => { settings[key] = !settings[key]; s.textContent = w(settings[key] ? 'on' : 'off'); saveSettings(key); } }; };
       const rows = [['sound', slide('sound')], ['music', slide('music')], ['invert', flip('invertY')], ['shake', flip('shake')], ['shadows', flip('shadows')], ['again', { move: startAgain, small: w('againCost') }]];
       book.rows = rows.map(([key, r], i) => {
-        const b = rowNode({ label: w(key), small: r.small, side: r.side }, i, (k) => { pickRow(k); if (r.aria) r.move(settings[key] >= 1 ? -10 : 1); else r.move(1); }, (k) => { if (book.sel !== k) pickRow(k, false); });
+        const b = rowNode({ label: w(key), small: r.small, side: r.side }, i, (k, e) => { pickRow(k); if (r.aria) { const q = r.side.getBoundingClientRect(), n = Math.ceil((e.clientX - q.x) / q.width * 10); r.move(e.clientX >= q.x - 24 && e.clientX <= q.right + 24 ? clamp(n, 0, 10) - r.aria() : settings[key] >= 1 ? -10 : 1); } else r.move(1); }, (k) => { if (book.sel !== k) pickRow(k, false); });
         b.move = r.move; b.slides = !!r.aria; b.last = key === 'again'; return b;
       });
       box.append(...book.rows);
@@ -471,6 +471,17 @@ export function makeUI(X) {
   // what's marked on the land itself: who she's locked on to, and the life of a beast that's been hit
   const bars = Array.from({ length: 8 }, () => { const n = el('div', 'foe'); n.append(el('i')); n.hidden = true; $('marks').append(n); return n; });
   const hitAt = new WeakMap();
+  // A blow wound up by a beast that isn't in the picture is marked at the edge it's coming over (a phone held upright sees 29 degrees across)
+  const edges = Array.from({ length: 2 }, () => { const n = el('div', 'edge'); n.hidden = true; $('marks').append(n); return { n, foe: null, t: 0, red: false }; });
+  bus.on('windup', (e) => { if (!e.foe?.pos) return; const o = edges.find((q) => q.foe === e.foe) || edges.reduce((a, q) => (q.t < a.t ? q : a)); o.foe = e.foe; o.red = !!e.red; o.t = e.move?.w || e.move?.hits?.[0]?.w || 0.9; });
+  function edging(dt) {
+    for (const o of edges) {
+      o.t = Math.max(0, o.t - dt); const f = o.foe, on = o.t > 0 && f?.alive && !ui.modal && !(v.set(f.pos.x, f.pos.y + tall(f) * 0.5, f.pos.z).project(X.camera).z < 1 && Math.abs(v.x) < 0.97);
+      put(o.n, 'hidden', !on); if (!on) continue;
+      const left = v.z < 1 ? v.x < 0 : v.x > 0, y = clamp(v.z < 1 ? 0.5 - v.y / 2 : 0.5, 0.25, 0.62) * innerHeight;
+      o.n.classList.toggle('red', o.red); put(o.n, 'transform', `translate3d(${left ? 6 : innerWidth - 30}px,${y.toFixed(0)}px,0) scaleX(${left ? 1 : -1})`);
+    }
+  }
   const CARD = 3.4; let cardUp = false; // seconds a captain's name stays
   const tall = (f) => f.tall ?? f.height ?? f.def?.height ?? 1.25 * (typeof f.size === 'number' ? Math.max(0.8, f.size) : f.def?.size ?? 1);
   const onScreen = (p, up) => { v.set(p.x, p.y + up, p.z).project(X.camera); return v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.1; };
@@ -479,7 +490,7 @@ export function makeUI(X) {
     const lock = $('lock'), k = X.lock, on = !ui.modal && k?.pos && onScreen(k.pos, tall(k) * 0.55);
     put(lock, 'hidden', !on);
     if (on) put(lock, 'transform', `translate3d(${((v.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${((0.5 - v.y * 0.5) * innerHeight).toFixed(1)}px,0)`);
-    let n = 0;
+    edging(dt); let n = 0;
     if (!ui.modal) for (const f of X.sys.combat?.foes || []) {
       let h = hitAt.get(f); if (!h) hitAt.set(f, (h = { life: f.life, t: 0 }));
       if (f.life < h.life) h.t = 4; h.life = f.life; h.t -= dt;
@@ -578,6 +589,9 @@ export function makeUI(X) {
   let tap = null; const byFire = () => !!X.paused && !!X.sys.hearths?.sitting && !ui.modal;
   input.el.addEventListener('touchstart', (e) => { const c = e.changedTouches[0]; tap = byFire() && c ? { x: c.clientX, y: c.clientY, at: performance.now() } : null; }, { passive: true });
   input.el.addEventListener('touchend', (e) => { const c = e.changedTouches[0], d = tap; tap = null; if (d && c && byFire() && performance.now() - d.at < 400 && Math.hypot(c.clientX - d.x, c.clientY - d.y) < 14) input.press('act'); }, { passive: true });
+  // The page put by in the middle of a fight: the world waits till she's back.
+  const awayNow = () => { if (!titled && !ui.modal && body.s.life > 0 && breathing() && !X.sys.story?.scene) ui.satchel(); };
+  addEventListener('blur', awayNow); document.addEventListener('visibilitychange', () => { if (document.hidden) awayNow(); });
   function thumbs(p, sits) {
     const on = mode() === 'touch' && !ui.modal && body.s.life > 0; document.body.classList.toggle('touch', mode() === 'touch'); put(pad, 'hidden', !on); pad.classList.toggle('away', sits); document.body.classList.toggle('sits', sits);
     if (!on) { if (input._down.size) for (const verb of ['guard', 'item']) if (TB[verb].classList.contains('on')) { TB[verb].classList.remove('on'); input.hold(verb, false); } return; }
@@ -633,8 +647,8 @@ export function makeUI(X) {
     X.camera.position.copy(eye); X.camera.lookAt(at); X.sky.follow();
   }
   const T = new THREE.Vector3(), poll = input.poll.bind(input);
-  input.poll = () => {
-    poll(); const h = input.hit;
+  input.poll = (dt) => {
+    poll(dt); const h = input.hit;
     if (input.mode === 'pad' && performance.now() - shutAt < 350) delete h.roll; // B let go after shutting a page isn't a roll
     if (ui.modal || titled) return;
     if (look && !look.out && look.t > 0.25 && (h.act || h.back)) { look.gone(); if (h.back) { delete h.menu; shutAt = performance.now(); } delete h.act; } // read, and put by

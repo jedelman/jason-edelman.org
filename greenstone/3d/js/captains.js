@@ -38,7 +38,7 @@ export default async function make(X) {
 
   await Promise.all(IDS.map(async (id) => {
     let m;
-    try { m = (await import(`./captains/${id}.js`)).default(X, api); } catch (e) { if (!/404|Failed to fetch|not found/i.test(e.message)) X.broke?.(`captains/${id}`, e); return; }
+    try { m = (await import(`./captains/${id}.js`)).default(X, api); } catch (e) { if (/import/i.test(e.message)) throw e; X.broke?.(`captains/${id}`, e); return; }
     if (!m?.def) return;
     const home = G.one(node(id), 'at'), place = m.place || HOME[id] || home, a = m.arena || lib.arenas[place]; if (!a) return;
     const name = G.one(node(id), 'name') || m.def.name; m.def.name = name; m.def.title = m.title || m.def.title; m.def.boss = true;

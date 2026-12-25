@@ -220,6 +220,8 @@ const push = new THREE.Vector3(), newPos = new THREE.Vector3();
 // length). Moves it by vel for dt, pushes it out of what's solid, and says whether it's standing on something.
 function collide(dt, b = P) {
   const CR = b.r ?? 0.28, SEG = b.seg ?? 0.55, P = b;
+  const n = Math.ceil((P.vel.length() * dt) / (CR * 0.7)); // never so far at once that her middle's past a wall before it's felt
+  if (n > 1) { let up = false; for (let i = 0; i < n; i++) up = collide(dt / n * 0.9999, b) || up; return up; }
   P.pos.addScaledVector(P.vel, dt);
   seg.start.set(P.pos.x, P.pos.y + CR + SEG, P.pos.z);
   seg.end.set(P.pos.x, P.pos.y + CR, P.pos.z);
@@ -321,7 +323,7 @@ X.ride = (path) => { P.path = { rope: false, ...path }; P.mode = 'rope'; P.vel.s
 const only = Q.get('systems')?.split(',');
 for (const id of SYSTEMS) {
   if (only && !only.includes(id)) continue;
-  try { X.sys[id] = await (await import(`./${id}.js`)).default(X) || {}; } catch (e) { broke(id, e); }
+  try { X.sys[id] = await (await import(`./${id}.js`)).default(X) || {}; } catch (e) { if (/import/i.test(e.message)) throw e; broke(id, e); } // a file that never came: the title says so, and to load the page again
 }
 function each(what, fn) { for (const [id, s] of Object.entries(X.sys)) try { fn(s); } catch (e) { broke(`${id}.${what}`, e); delete X.sys[id]; } }
 function ask(what, ...a) { const out = []; each(what, (s) => { if (s[what]) out.push(s[what](...a)); }); return out; }
@@ -488,7 +490,7 @@ const shownLine = (line) => !/ puts together | is settled$/.test(line);
 // ---------------------------------------------------------------- one step of the world
 let time = 0, seen = -1, stride = 0;
 function update(real) {
-  input.poll();
+  input.poll(real);
   // a talk or a menu holds the world still; a blow that lands holds it for a few frames
   const held = ui.modal || X.paused;
   if (held) { hud(null, real); each('update', (s) => s.still?.(real)); input.endFrame(); return; }
@@ -731,7 +733,7 @@ function update(real) {
 // and what the world has just done
 function hud(p, dt) {
   const now = performance.now();
-  const chron = [...G.heard.map((h) => ({ text: chronicle(h.f), at: h.at })), ...G.told.filter((t) => shownLine(t.line)).map((t) => ({ text: worldLine(t.line), at: t.at + 1 }))]
+  const lately = (x) => now - x.at < 9000, chron = [...G.heard.filter(lately).map((h) => ({ text: chronicle(h.f), at: h.at })), ...G.told.filter((t) => lately(t) && shownLine(t.line)).map((t) => ({ text: worldLine(t.line), at: t.at + 1 }))]
     .filter((x) => x.text && now - x.at < 9000).sort((a, b) => a.at - b.at)
     .reduce((out, x) => { const last = out[out.length - 1]; if (last && last.text === x.text) { last.n++; last.at = x.at; } else out.push({ ...x, n: 1 }); return out; }, []).slice(-5) // the same thing again is a count
     .map((x) => ({ text: x.n > 1 ? `${x.text} (${x.n})` : x.text, opacity: Math.min(1, (9000 - (now - x.at)) / 1500) }));
@@ -777,13 +779,13 @@ if (started) { input.playing = true; bus.emit('begin', { fresh: !G.log.length })
 X.begin = begin; // the title is ui.js's, and says when
 
 function frame(now) {
+  requestAnimationFrame(frame); // first, so one bad step isn't the last
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); // the first frame can be stamped before the page finished loading
   last = now;
   if (started) update(dt);
-  else { input.poll(); ui.title?.(dt); input.endFrame(); }
+  else { input.poll(dt); ui.title?.(dt); input.endFrame(); }
   each('draw', (s) => s.draw?.(dt));
   R.render(scene, camera, scene.fog.color);
-  requestAnimationFrame(frame);
 }
 if (!MANUAL) requestAnimationFrame(frame);
 

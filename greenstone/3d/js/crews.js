@@ -753,6 +753,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       if (b.place === here || b.mode === 'leave' || (far < 60 && b.mode !== 'idle' && b.mode !== 'guest')) live(b, dt, speed, running);
       else if (b.mode !== 'idle' && b.mode !== 'guest' && b.mode !== 'hurt') { if (b.foe) disengage(b, 'idle'); b.mode = 'idle'; b.aware = 0; b.pos.copy(b.home); b.face = b.homeFace; }
       if (far < 75 || b.k === 0) pose(b, dt);
+      if (!b.foe && b.far !== (b.far = far > 90)) { b.f.rig.mesh.visible = !b.far; if (b.f.rig.shadow) b.f.rig.shadow.visible = !b.far; } // two pixels high out there
     }
     // the beast she's looking at: the nearest to where the camera points, that she can truly see
     const lastFocus = focus;

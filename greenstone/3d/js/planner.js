@@ -59,19 +59,21 @@ export class Walk {
 
   // {"s\0p": [values]} in subject, predicate order; a pair with live alternatives reads "?".
   snap() {
+    if (this._of === this.w.facts) return this._snap;
     const out = new Map();
     for (const k of [...this.w.facts.keys()].sort()) {
       const alts = this.w.facts.get(k);
       out.set(k, alts.length === 1 ? [String(alts[0].node ?? alts[0].str ?? alts[0].num ?? alts[0].bool)] : ["?"]);
     }
-    return out;
+    this._of = this.w.facts;
+    return (this._snap = out);
   }
   static get(facts, s, p) { return facts.get(`${s}\u0000${p}`); }
   *items(facts) { for (const [k, v] of facts) { const i = k.indexOf("\u0000"); yield [k.slice(0, i), k.slice(i + 1), v]; } }
   subjects(facts, pred, value) {
-    const out = [];
-    for (const [s, p, v] of this.items(facts)) if (p === pred && (value === undefined || eq(v, [value]))) out.push(s);
-    return out;
+    let by = BY.get(facts);
+    if (!by) { BY.set(facts, by = new Map()); for (const [s, p, v] of this.items(facts)) { if (!by.has(p)) by.set(p, []); by.get(p).push([s, v]); } }
+    return (by.get(pred) || []).filter(([, v]) => value === undefined || eq(v, [value])).map(([s]) => s);
   }
 
   at(who, facts) {
@@ -549,3 +551,5 @@ export class Walk {
 }
 
 export { Stop, CREWS };
+
+const BY = new WeakMap(); // each world's facts, by what's said of them

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1b2127">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=IM+Fell+English+SC&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=IM+Fell+English+SC&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Two materials, both the Library's. What the moment tells her is chalk on slate, and is wiped: prompts, a verb she hasn't
    used yet, a small notice. What lasts is ink on linen: what beasts say to her, her satchel, the map. Life is a rushlight,
@@ -84,6 +84,9 @@ ul { list-style: none; }
 #lock { left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; will-change: transform; }
 #lock svg { width: 100%; height: 100%; animation: wind 5s linear infinite; }
 @keyframes wind { to { transform: rotate(360deg); } }
+.edge { left: 0; top: 0; width: 24px; height: 44px; margin-top: -22px; background: #ffe9a8; clip-path: polygon(0 50%, 100% 0, 62% 50%, 100% 100%); animation: flick .13s steps(2) infinite; }
+.edge.red { background: #ff4a2e; animation: none; }
+@keyframes flick { to { opacity: .45; } }
 .foe { left: 0; top: 0; width: 58px; height: 9px; margin: -9px 0 0 -29px; background: rgba(20,16,12,.85); padding: 2px; border-radius: 2px; will-change: transform; }
 .foe i, #boss .bar i, #boss .bar u { display: block; height: 100%; transform-origin: 0 50%; background: linear-gradient(#ef6a4b 45%, #b3301c 45%); }
 /* A captain's life, low and thin. Its name stands over it for a breath or two as it gets up, and goes. */
@@ -241,18 +244,23 @@ ul { list-style: none; }
   #title { align-content: space-between; padding-top: calc(var(--t) + 9vh); background: linear-gradient(180deg, rgba(18,14,9,.4), transparent 34%, transparent 62%, rgba(18,14,9,.6)); }
   #book { inset: calc(var(--t) + 8px) 8px calc(var(--b) + 8px); }
   #book header { padding: .9rem 16px .2rem; }
-  #tabs { padding: .2rem .5rem 0; }
+  #tabs { padding: .2rem .5rem 0; gap: 0; }
+  .tab { font-size: 1.12rem; padding: .3em .42em .4em; min-height: 48px; }
   #tale { padding: 1rem 16px 1.4rem; }
   .mercy { grid-template-columns: 1fr; gap: 1rem; }
   .mercy > div { max-width: 12rem; justify-self: center; }
 }
 /* ---- a phone on its side ---- */
+@media (min-aspect-ratio: 1/1) and (min-height: 481px) {
+  .touch.armed #foot { bottom: calc(var(--b) + 34px); left: 24vw; right: 300px; }
+}
 @media (max-height: 480px) {
   #place { top: calc(var(--t) + 8vh); }
   #look { bottom: calc(var(--b) + 18px); font-size: 1.32rem; line-height: 1.22; }
   .touch #look { left: 27vw; right: 250px; }
   .touch:not(.armed) #look { right: 150px; }
   #foot { bottom: calc(var(--b) + 14px); gap: 6px; }
+  #tb-item { --x: 196px; --y: 168px; } /* clear of the map's button when the browser's bar is showing */
   .touch #foot, .touch.armed #foot { bottom: calc(var(--b) + 14px); left: 30vw; right: 250px; }
   .touch:not(.armed) #foot { right: 150px; }
   .touch #boss { top: calc(var(--t) + 10px); width: min(24rem, calc(100vw - 430px)); }
@@ -269,7 +277,8 @@ ul { list-style: none; }
   .tab { font-size: 1.15rem; min-height: 44px; }
   #title { padding-bottom: calc(var(--b) + 2.6rem); gap: .5rem; }
   #title h1 { font-size: clamp(3rem, 21vh, 6rem); }
-  #menu .row:not(.sel) small { display: none; }
+  #menu .row small { display: inline; margin-left: .7em; font-size: 1rem; }
+  #menu .row { min-height: 44px; padding-top: .25em; padding-bottom: .25em; }
   #title .row { font-size: 1.4rem; min-height: 46px; }
   #title .line { bottom: calc(var(--b) + .5rem); font-size: .88rem; }
 }
@@ -286,6 +295,51 @@ ul { list-style: none; }
   }
 }
 </script>
+<link rel="modulepreload" href="js/finds.js">
+<link rel="modulepreload" href="js/hearths.js">
+<link rel="modulepreload" href="js/people.js">
+<link rel="modulepreload" href="js/crossings.js">
+<link rel="modulepreload" href="js/combat.js">
+<link rel="modulepreload" href="js/captains.js">
+<link rel="modulepreload" href="js/companions.js">
+<link rel="modulepreload" href="js/sling.js">
+<link rel="modulepreload" href="js/story.js">
+<link rel="modulepreload" href="js/moments.js">
+<link rel="modulepreload" href="js/murmur.js">
+<link rel="modulepreload" href="js/sound.js">
+<link rel="modulepreload" href="js/captains/buzzard.js">
+<link rel="modulepreload" href="js/captains/gnaw.js">
+<link rel="modulepreload" href="js/captains/hollowhorn.js">
+<link rel="modulepreload" href="js/captains/stillwater.js">
+<link rel="modulepreload" href="js/captains/ratking.js">
+<link rel="modulepreload" href="js/captains/ninefold.js">
+<link rel="modulepreload" href="js/captains/chatterjack.js">
+<link rel="modulepreload" href="js/captains/oldsmoke.js">
+<link rel="modulepreload" href="js/captains/brackwater.js">
+<link rel="modulepreload" href="js/captains/tally.js">
+<link rel="modulepreload" href="js/foes.js">
+<link rel="modulepreload" href="js/ui.js">
+<link rel="modulepreload" href="js/land.js">
+<link rel="modulepreload" href="js/crews.js">
+<link rel="modulepreload" href="js/dmml.js">
+<link rel="modulepreload" href="js/planner.js">
+<link rel="modulepreload" href="js/library.js">
+<link rel="modulepreload" href="js/sky.js">
+<link rel="modulepreload" href="js/weather.js">
+<link rel="modulepreload" href="js/world.js">
+<link rel="modulepreload" href="js/body.js">
+<link rel="modulepreload" href="js/page.js">
+<link rel="modulepreload" href="js/kit.js">
+<link rel="modulepreload" href="js/textures.js">
+<link rel="modulepreload" href="js/input.js">
+<link rel="modulepreload" href="js/n64.js">
+<link rel="modulepreload" href="js/camerawork.js">
+<link rel="modulepreload" href="js/seethrough.js">
+<link rel="modulepreload" href="https://unpkg.com/three@0.185.1/build/three.module.min.js">
+<link rel="modulepreload" href="https://unpkg.com/three@0.185.1/build/three.core.min.js">
+<link rel="modulepreload" href="https://unpkg.com/three-mesh-bvh@0.9.18/build/index.module.js">
+<link rel="preload" as="fetch" crossorigin href="data/world.json">
+<link rel="preload" as="fetch" crossorigin href="data/machines.json">
 </head>
 <body>
 <canvas id="view" aria-label="Greenstone, the game"></canvas>
@@ -333,6 +387,7 @@ ul { list-style: none; }
   };
   addEventListener('error', (e) => { if (e.target?.tagName !== 'LINK') stuck(); }, true);
   addEventListener('unhandledrejection', stuck);
+  setTimeout(() => { if (!window.__gs && !said.hidden && /growing\u2026/.test(said.textContent)) said.textContent = 'The hedges are slow today. If they stay like this, load the page again.'; }, 8000);
 }
 </script>
 <script type="module" src="js/main.js"></script>

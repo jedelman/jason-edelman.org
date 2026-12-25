@@ -404,7 +404,8 @@ export default function make(X) {
         const p = out ? b.mode === 'with' && b.pos : G.at() !== LIBRARY || b.mode !== 'table' ? null : b.id === WICK ? X.sys.people?.where?.(WICK)?.pos || X.sys.people?.where?.(WICK) : b.cpt ? b.cpt.restPos : b.off ? null : b.pos; if (!p) continue;
         const d = flat(p, P.pos); if (d > (out ? 1.9 : b.cpt ? 3.4 : 2.3) || Math.abs(p.y - P.pos.y) > 1.7) continue; const a = Math.abs(diff(P.face, Math.atan2(p.x - P.pos.x, p.z - P.pos.z)));
         if (out ? (X.speed || 0) > 0.4 || a > 0.6 : a > 0.9 && d > 0.5 && !b.cpt?.heard) continue; // only when she's turned to it: it's beside her all day, and at the table there's always one at her elbow (a captain she's just heard out would only say it again)
-        const rank = out ? 0.6 : b.cpt ? (d > 2.3 ? 0.9 : 1.1) : 1; // (he's asked from as far off as he's spoken with, but whoever's at her elbow comes first) if (best && (best.rank > rank || (best.rank === rank && best.d <= d))) continue;
+        const rank = out ? 0.6 : b.cpt ? (d > 2.3 ? 0.9 : 1.1) : 1; // (he's asked from as far off as he's spoken with, but whoever's at her elbow comes first)
+        if (best && (best.rank > rank || (best.rank === rank && best.d <= d))) continue;
         best = { rank, d, text: words(out ? WORDS.talk : WORDS.ask, b.name), go: () => { if (out) next = b; else asked(b); } }; // (a menu opened on the press that asked for it would take that press for an answer)
       }
       return best;

@@ -108,12 +108,13 @@ export class Input {
   release() { if (document.pointerLockElement) try { document.exitPointerLock(); } catch { /* already free */ } }
 
   // call once per frame
-  poll() {
+  poll(dt = 1 / 60) {
+    const n60 = Math.min(3, dt * 60);
     const k = this.keys;
     let mx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
     let my = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
-    if (k.has('KeyQ')) this.look[0] -= 0.035;
-    if (k.has('KeyC')) this.look[0] += 0.035;
+    if (k.has('KeyQ')) this.look[0] -= 0.035 * n60;
+    if (k.has('KeyC')) this.look[0] += 0.035 * n60;
     this.run = k.has('ShiftLeft') || k.has('ShiftRight');
     const held = {};
     for (const n of this._down) held[n] = true;
@@ -134,12 +135,12 @@ export class Input {
       const rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0);
       if (lx || ly || rx || ry || gp.buttons.some((b) => b.pressed)) { this.any = true; this.mode = 'pad'; }
       if (lx || ly) { mx = lx; my = -ly; }
-      this.look[0] += rx * 0.05; this.look[1] += ry * 0.03;
+      this.look[0] += rx * 0.05 * n60; this.look[1] += ry * 0.03 * n60;
       if (Math.hypot(lx, ly) > 0.97) this.run = true;
       gp.buttons.forEach((b, i) => {
         const was = this._pad[i];
         if (i === 1) { // tapped, it rolls; held, she runs
-          if (b.pressed) { this._rollT += 1 / 60; if (this._rollT > 0.25) this.run = true; if (!was) this.press('back'); }
+          if (b.pressed) { this._rollT += dt; if (this._rollT > 0.25) this.run = true; if (!was) this.press('back'); }
           else { if (was && this._rollT <= 0.25) this.press('roll'); this._rollT = 0; }
         } else {
           if (b.pressed && !was) { if (PAD[i]) this.press(PAD[i]); if (PADNAV[i]) this.press(PADNAV[i]); }

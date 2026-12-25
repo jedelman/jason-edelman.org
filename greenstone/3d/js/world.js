@@ -35,11 +35,12 @@ export class GameWorld {
     this.heard = []; // the firings of this session, newest last, for the chronicle
     this._may = new Map();
     const saved = load();
-    if (saved && saved.from === from) {
+    if (saved && saved.from === from && Array.isArray(saved.log)) {
       for (const f of saved.log) {
-        if (!this.w.fire(f.machine, f.transition, f.params).fired) break; // a log is only ever cut, never patched
+        if (!f || !this.w.fire(f.machine, f.transition, f.params).fired) break; // a log is only ever cut, never patched
         this.log.push(f);
       }
+      if (this.log.length < saved.log.length) try { localStorage.setItem(`${KEY}.cut`, JSON.stringify(saved)); } catch { /* nothing kept */ } // the whole of it, before the next firing writes over it
     }
     this.planner = new Walk('game', { world: worldJson, machines: machinesJson }, null, { world: this.w });
     this.told = []; // the world's own lines, newest last, for the chronicle
