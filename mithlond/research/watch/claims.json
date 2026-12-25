@@ -712,6 +712,24 @@
           "verified": "2026-12-23T10:28:00.829Z"
         }
       ]
+    },
+    {
+      "id": "pjm-says-auction-shortfall-data-center-demand-outpacing-supply",
+      "statement": "PJM Interconnection says its latest capacity auction fell about 10% short of the 2029-2030 peak demand forecast, and that new demand for electricity from data centers and electrification is arriving twice as fast as infrastructure can be built to serve it.",
+      "topic": "grid capacity",
+      "first_seen": "2026-12-25",
+      "sources": [
+        {
+          "url": "https://virginiamercury.com/2026/12/24/repub/grid-operator-pjm-interconnection-warns-of-urgent-need-for-more-electricity-following-auction/",
+          "publisher": "Virginia Mercury",
+          "origin": "PJM Interconnection (statement by CEO David Mills), as reported by Pennsylvania Capital-Star and republished by Virginia Mercury",
+          "date": "2026-12-24",
+          "seen": "2026-12-25",
+          "stance": "asserts",
+          "quote": "The reliability shortfall is serious. New demand for electricity for data centers and electrification is happening twice as fast as the infrastructure can be built to serve it.",
+          "verified": "2026-12-25T10:25:17.400Z"
+        }
+      ]
     }
   ]
 }

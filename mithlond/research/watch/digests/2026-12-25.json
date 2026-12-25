@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-25",
+  "project": "mithlond",
+  "run": "https://claude.ai/code/session_01Sqvwr91aHwJm5c3o9agLqZ",
+  "summary": "PJM Interconnection, through its CEO David Mills as reported by Pennsylvania Capital-Star and republished by Virginia Mercury, says its latest capacity auction fell short of the 2029-2030 peak demand forecast and that data center and electrification demand is outrunning the infrastructure to serve it. Nothing else new and in scope turned up in the feeds checked.",
+  "checked": [
+    "virginia-mercury",
+    "cardinal-news",
+    "datacenterdynamics"
+  ],
+  "items": [
+    {
+      "title": "PJM CEO David Mills: reliability shortfall is serious, data center and electrification demand is happening twice as fast as infrastructure can be built",
+      "url": "https://virginiamercury.com/2026/12/24/repub/grid-operator-pjm-interconnection-warns-of-urgent-need-for-more-electricity-following-auction/",
+      "publisher": "Virginia Mercury",
+      "origin": "PJM Interconnection (statement by CEO David Mills), as reported by Pennsylvania Capital-Star and republished by Virginia Mercury",
+      "kind": "news",
+      "published": "2026-12-24",
+      "quote": "The reliability shortfall is serious. New demand for electricity for data centers and electrification is happening twice as fast as the infrastructure can be built to serve it.",
+      "note": "Bears on the open question about Dominion's large-load rates and the interconnection queue, since Virginia is in PJM's territory; the quote does not mention Virginia or Hampton Roads. The same PJM statements are also reported by DatacenterDynamics; that is the same origin, so it is not counted as independent.",
+      "claims": [
+        "pjm-says-auction-shortfall-data-center-demand-outpacing-supply"
+      ],
+      "verified": "2026-12-25T10:25:17.400Z"
+    }
+  ],
+  "unreachable": [
+    {
+      "url": "https://www.scc.virginia.gov/",
+      "why": "closed by robots.txt"
+    }
+  ]
+}
