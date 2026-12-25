@@ -69,8 +69,9 @@ beast at every beat of the story.
   `begin()` the title is over
 - `stand(v)` puts her on her feet somewhere · `say(text)` one short line where the prompt goes · `placeName(id)`,
   `thing(id)`, `named(id)` words for ids
-- `ui`: `say(who, lines)`, `menu(title, opts, { lede })`, `notice(big, small, { red })`, `toast(text)`, `boss(foe)`,
-  `modal`. All return promises where there's an answer. Nothing but ui.js touches the page's HTML
+- `ui`: `say(who, lines)`, `menu(title, opts, { lede })`, `notice(big, small, { red })` (`notice('')` wipes it), `toast(text)`,
+  `boss(foe)`, `look(text, { id })` words that stand on the glass while the world goes on, `modal`. `say` resolves `'left'` if she
+  shuts it early. All return promises where there's an answer. Nothing but ui.js touches the page's HTML
 - `crews` Tally's crews (`crews.js`)
 - `sky`: `hour` (0 to 24) `night` (0 to 1) `week season weather { kind, wind, rain, snow, thunder }`, `covered(pos)` is there
   a roof, `show({ season, hour, weather, phase, rung })` holds a light for a scene (null gives it back)
@@ -82,8 +83,13 @@ What the systems lend each other:
 - `sys.finds`: `hold(id, big, small)` the held moment, `seen`, `known`, `burst(pos, n, colours)`
 - `sys.hearths`: `where(place)`, `lit(place)`, `seat(place, side)`, `week`, `satchel`
 - `sys.crossings`: `list`, the seven ways that want a tool and aren't walked
-- `sys.captains`: `foe(id)`, `beaten(id)`, `arena(id)`, `fighting`, `all`, `enter(id)` (tests). Each captain is a file under
+- `sys.captains`: `foe(id)`, `beaten(id)`, `arena(id)`, `fighting`, `all`, `where(id)`, `enter(id)` (tests); `voice(id, text, { key, hold })`
+  he says it over his own head and nothing stops, in a fight or out of one (his `lines.meet`, or `greeting()`, is said once as it starts). Each captain is a file under
   `js/captains/`; the head of captains.js says what it gives
+- `sys.story`: `cast()` `ring()` play the scenes · `scene` which is playing, or null (it sets `X.hushed` and `X.crews.asleep`, so nobeast
+  chatters or attacks) · `where(id)` a keeper at the gates in the siege · `table` `keepers` who's there
+- `sys.companions`: `who()` walking with her · `name(id)` `about(id)` `can(id)` `join(id)` `stay(id)` · `beside()` · `where(id)`
+- `crews` (X.crews): `beast(id)` → `{ by, says(k), make(more) }`, a crew's beast as itself, for anything that draws or names one
 - `sys.sound`: `cue(name, data, pos)`, `toll({ vol, dur })`, `supper()` (gives its length), `quiet(seconds)`
 
 ## Events (`X.bus.on(name, fn)`, `X.bus.emit(name, data)`; `'*'` hears all)
@@ -115,8 +121,8 @@ A **def** is data, in the 2D game's shape (`KINDS` and `BOSSDEF` in `../index.ht
 `{ t: melee | combo | lunge | charge | volley | dive | ring | slam | rain | summon | blink | custom, w, a, r, reach, arc, dmg, step, minD, maxD, cd, phase, sw, red, demand, run }`
 (w: wind-up seconds, a: active, r: recovery). `foes.js` holds the common kinds and `makeBeast(species, opts)`.
 
-**Law of the fight** (the design's): five verbs that never change. Orange is a wind-up, red can only be rolled, a bright
-spark is a blow landing, a dull thud is armor. A parry is always the same gold flash, hitstop, stagger and one note of
+**Law of the fight** (the design's): five verbs that never change. Pale straw, flickering, is a blow she can guard or parry;
+red, steady, can only be rolled (her eyes read the steadiness as much as the colour). A bright spark is a blow landing, a dull thud is armor. A parry is always the same gold flash, hitstop, stagger and one note of
 Mercy, whatever parried. Raising the guard shoves close beasts back a step. Nobeast dies: they go down, and get up
 again when she rests, because Mercy is broken. Every fall names what was lacking (`demand/*` in the facts).
 
