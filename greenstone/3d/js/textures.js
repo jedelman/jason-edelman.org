@@ -53,14 +53,24 @@ export function makeTextures() {
       speckle(g, r, w, h, 130, 210, 60);
     }),
     grass: make(3, (g, r, w, h) => {
-      g.fillStyle = grey(185); g.fillRect(0, 0, w, h);
-      speckle(g, r, w, h, 120, 255, 260);
+      g.fillStyle = grey(205); g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 130; i++) { // short blades, lit at the tip
+        const x = (r() * w) | 0, y = (r() * h) | 0, v = 178 + r() * 40, l = 2 + ((r() * 2) | 0);
+        g.fillStyle = grey(v); g.fillRect(x, y, 1, l); g.fillStyle = grey(Math.min(255, v + 45)); g.fillRect(x, y - 1, 1, 1);
+      }
+      speckle(g, r, w, h, 180, 255, 40);
     }),
-    // Leaves for the hedges and canopies.
+    // Leaves for the hedges and canopies: overlapping leaves, each lit along one side, over the dark between them.
     leaf: make(4, (g, r, w, h) => {
-      g.fillStyle = grey(120); g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 90; i++) { g.fillStyle = grey(150 + r() * 105); g.fillRect((r() * w) | 0, (r() * h) | 0, 2, 2); }
-      speckle(g, r, w, h, 60, 110, 50);
+      g.fillStyle = grey(118); g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 74; i++) {
+        const x = (r() * w) | 0, y = (r() * h) | 0, v = 165 + r() * 80 + i * 0.4;
+        for (const [ox, oy] of [[0, 0], [-w, 0], [0, -h], [-w, -h]]) { // wrapped, so it tiles
+          g.fillStyle = grey(v * 0.62); g.fillRect(x + ox, y + oy + 1, 5, 3);
+          g.fillStyle = grey(v * 0.86); g.fillRect(x + ox, y + oy, 5, 3); g.fillRect(x + ox + 1, y + oy - 1, 3, 1);
+          g.fillStyle = grey(v); g.fillRect(x + ox + 1, y + oy, 3, 1);
+        }
+      }
     }),
     // Planks, for the ash bridge, the hall's timbers and the shelves.
     wood: make(5, (g, r, w, h) => {
@@ -91,3 +101,49 @@ export function makeTextures() {
     }),
   };
 }
+
+// Leaves cut out: eight tiles of 32 texels, four across and two high (kit.js, TILES). Coloured, where the others are grey,
+// because a haw is red whatever green the hedge is.
+const FRINGE = {
+  spray: (g, r) => leaves(g, r, 34, () => grey(170 + r() * 85)),
+  sprig: (g, r) => leaves(g, r, 17, () => grey(180 + r() * 75), 4),
+  berry: (g, r) => { leaves(g, r, 24, () => grey(160 + r() * 85)); for (let i = 0; i < 9; i++) { const x = 5 + r() * 21, y = 5 + r() * 18; g.fillStyle = '#8a1a10'; g.fillRect(x | 0, y | 0, 3, 3); g.fillStyle = '#ff5a34'; g.fillRect(x | 0, y | 0, 2, 2); } },
+  blossom: (g, r) => { leaves(g, r, 20, () => grey(165 + r() * 70)); for (let i = 0; i < 13; i++) { const x = 4 + r() * 23, y = 4 + r() * 19; g.fillStyle = '#fff6e8'; g.fillRect(x | 0, y | 0, 3, 3); g.fillStyle = '#e8a0a8'; g.fillRect((x | 0) + 1, (y | 0) + 1, 1, 1); } },
+  grass: (g, r) => blades(g, r, 15, 12, 27, 1.6),
+  reed: (g, r) => { blades(g, r, 9, 20, 30, 1.2); for (const x of [8, 15, 23]) { const y = 3 + ((r() * 5) | 0); g.fillStyle = '#7a4a28'; g.fillRect(x, y, 2, 7); g.fillStyle = '#b07a48'; g.fillRect(x, y, 1, 6); } },
+  fern: (g, r) => { for (const [x1, y1] of [[2, 11], [9, 3], [16, 1], [23, 3], [30, 11]]) for (let t = 0; t <= 1; t += 0.055) { const x = 16 + (x1 - 16) * t, y = 31 - (31 - y1) * Math.sin(t * 1.45), w = 5 * (1 - t) * Math.min(1, t * 5) + 1; g.fillStyle = grey(150 + 95 * t); g.fillRect((x - w / 2) | 0, y | 0, Math.max(1, w | 0), 1); } },
+  flower: (g, r) => { blades(g, r, 10, 10, 20, 1.2); for (let i = 0; i < 9; i++) { const x = 3 + ((r() * 25) | 0), y = 3 + ((r() * 14) | 0); g.fillStyle = grey(190); g.fillRect(x + 1, y + 3, 1, 28 - y); g.fillStyle = ['#ffffff', '#ffe25a', '#f0a0ff', '#ff7a6a'][i % 4]; g.fillRect(x, y, 3, 3); g.fillStyle = '#ffd040'; g.fillRect(x + 1, y + 1, 1, 1); } },
+};
+function leaves(g, r, n, tone, size = 5) { // a bunch, thick in the middle and ragged at the edge
+  g.fillStyle = grey(120); for (let i = 0; i < 5; i++) { const a = r() * 6.28; for (let t = 0; t < 11; t++) g.fillRect((16 + Math.cos(a) * t) | 0, (17 + Math.sin(a) * t) | 0, 1, 1); }
+  for (let i = 0; i < n; i++) {
+    const a = r() * 6.28, d = Math.sqrt(r()) * 12.5, x = (16 + Math.cos(a) * d - size / 2) | 0, y = (16 + Math.sin(a) * d * 0.92 - 1.5) | 0;
+    g.fillStyle = grey(105); g.fillRect(x, y + 2, size, 2); g.fillStyle = tone(); g.fillRect(x, y, size, 2); g.fillRect(x + 1, y - 1, size - 2, 4);
+  }
+}
+function blades(g, r, n, lo, hi, w) {
+  for (let i = 0; i < n; i++) { const x = 4 + r() * 24, l = lo + r() * (hi - lo), bend = (r() - 0.5) * 9, v = 150 + r() * 70; for (let t = 0; t < l; t++) { g.fillStyle = grey(v + (t / l) * 45); g.fillRect((x + bend * (t / l) * (t / l)) | 0, 31 - t, t < l * 0.65 ? Math.ceil(w) : 1, 1); } }
+}
+export function makeFringe() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+  const g = c.getContext('2d');
+  Object.values(FRINGE).forEach((draw, i) => { const x = (i % 4) * 32, y = i < 4 ? 0 : 32; g.save(); g.beginPath(); g.rect(x + 1, y + 1, 30, 31); g.clip(); g.translate(x, y); draw(g, rng(40 + i)); g.restore(); });
+  // the clear texels take their neighbours' colour, so the filter doesn't draw a dark line round every leaf
+  const d = g.getImageData(0, 0, 128, 64), px = d.data;
+  for (let k = 0; k < px.length; k += 4) if (px[k + 3] < 128) { px[k] = px[k + 1] = px[k + 2] = 175; px[k + 3] = 0; } else px[k + 3] = 255;
+  // from the bytes, not the canvas: a canvas keeps no colour where it's clear
+  const flip = new Uint8Array(px.length); for (let y = 0; y < 64; y++) flip.set(px.subarray(y * 512, y * 512 + 512), (63 - y) * 512);
+  const t = new THREE.DataTexture(flip, 128, 64); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  return t;
+}
+/** Anything that isn't stone, planks or leaves: cloth, sacking, fired clay, bread. Nearly plain, with a loose weave in it. */
+export const makePlain = () => make(13, (g, r, w, h) => {
+  g.fillStyle = grey(226); g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y++) for (let x = (y % 2); x < w; x += 2) { g.fillStyle = grey(212 + r() * 26); g.fillRect(x, y, 1, 1); }
+  speckle(g, r, w, h, 170, 255, 50);
+});
+/** Water: long soft ripples, laid over the colour of what's under it. */
+export const makeRipple = () => make(12, (g, r, w, h) => {
+  g.fillStyle = grey(212); g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) { const x = (r() * w) | 0, y = (r() * h) | 0, l = 5 + ((r() * 10) | 0), v = r() < 0.4 ? 255 : 176 + r() * 40; g.fillStyle = grey(v); g.fillRect(x, y, l, 1); g.fillRect(x - w, y, l, 1); }
+});

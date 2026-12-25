@@ -17,13 +17,13 @@ export function makeBody(from, bus) {
   let s = NEW();
   try { const k = JSON.parse(localStorage.getItem(KEY)); if (k && k.from === from) s = { ...s, ...k, settings: { ...s.settings, ...k.settings } }; } catch { /* a new page */ }
   s.from = from;
-  const MEAL = { 'food/pasty': 'life', 'food/broth': 'breath', 'food/crumble': 'poise' };
+  const MEAL = { 'food/pasty': 'life', 'food/broth': 'breath', 'food/crumble': 'poise', 'food/cordial': 'sips' };
   const fed = (what) => (s.meal && MEAL[s.meal.food] === what ? 1 + s.meal.level : 0); // 1 to 3 by the recipe
   const b = {
     s,
     get maxLife() { return 100 + 25 * fed('life'); },
     get maxBreath() { return 100 + 20 * fed('breath'); },
-    get maxSips() { return 3 + s.honey; },
+    get maxSips() { return 3 + s.honey + fed('sips'); },
     get poise() { return 10 * fed('poise'); },
     get alive() { return s.life > 0; },
     save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* a private window */ } },

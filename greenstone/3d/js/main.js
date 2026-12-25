@@ -204,7 +204,7 @@ const blob = new THREE.Mesh(new THREE.CircleGeometry(0.4, 10), new THREE.MeshBas
 blob.rotation.x = -Math.PI / 2;
 scene.add(blob);
 const lantern = new THREE.PointLight(0xffc878, 0, 10, 1);
-scene.add(lantern);
+scene.add(lantern); X.lantern = lantern;
 
 // She stands wherever the world says she is: the anchor of her place (on loading a save, and after a fall).
 const anchorOf = (place) => lib.anchors[place] || lib.anchors['place/library'];
@@ -280,7 +280,7 @@ function holder(place) {
 }
 const whyNot = (here, there, r) => {
   const needs = G.needsOf(here, there);
-  if (needs && r.reason === 'blocked') return `The way to ${placeName(there)} needs ${thing(needs)}.`;
+  if (needs && r.reason === 'blocked') return G.holds(needs) ? `The way to ${placeName(there)} is shut from the other side.` : `The way to ${placeName(there)} needs ${thing(needs)}.`;
   const w = G.walking(here, there);
   if (w?.params.path && r.reason === 'blocked') return `The paths to ${placeName(there)} turn back on themselves. Somebeast must have written the way down.`;
   const cap = r.reason === 'blocked' && (holder(here) || holder(there));
@@ -298,7 +298,7 @@ const whyNot = (here, there, r) => {
 };
 
 // ---------------------------------------------------------------- the camera, and the crews it looks for
-const C = { yaw: P.face + Math.PI, pitch: 0.38, dist: 6.4, lookT: 9, lean: 0, rise: 0, held: 0, v: [0, 0, 0], pos: new THREE.Vector3() };
+const C = { yaw: P.face + Math.PI, pitch: 0.38, dist: 6.4, lookT: 9, lean: 0, rise: 0, side: 0, held: 0, v: [0, 0, 0], pos: new THREE.Vector3() };
 const seeRay = new THREE.Raycaster().ray, seeDir = new THREE.Vector3();
 const solidBetween = (a, b) => { const L = seeDir.subVectors(b, a).length(); seeRay.origin.copy(a); seeRay.direction.copy(seeDir).divideScalar(L || 1); return colliders().some((bvh) => bvh.raycastFirst(seeRay, THREE.DoubleSide, 0, L)); };
 const clearTo = (a, b) => { let L = seeDir.subVectors(b, a).length(); seeRay.origin.copy(a); seeRay.direction.copy(seeDir).divideScalar(L || 1); for (const bvh of colliders()) { const h = bvh.raycastFirst(seeRay, THREE.DoubleSide, 0, L); if (h) L = Math.min(L, h.distance); } return L; };
@@ -316,13 +316,17 @@ X.spot = (id, place) => {
   const x = a.x + Math.cos(t) * r, z = a.z + Math.sin(t) * r, f = floorBelow(x, a.y + 2, z, 6);
   return { pos: new THREE.Vector3(x, f ? f.point.y : a.y, z), face: Math.atan2(a.x - x, a.z - z), guess: true };
 };
-const SYSTEMS = ['finds', 'hearths', 'people', 'combat', 'captains', 'companions', 'sling', 'story', 'sound'];
+const SYSTEMS = ['finds', 'hearths', 'people', 'crossings', 'combat', 'captains', 'companions', 'sling', 'story', 'sound'];
 Object.assign(X, { lib, mats, tex, P, C, crews, page, collide, floorBelow, colliders, regionOf, regions, placeName, thing, solidBetween, clearTo, seeThrough, n64ify,
   named: (id) => named(id), anchorOf: (id) => anchorOf(id), stand: (v) => stand(v), say: (t) => say(t), speed: 0, running: false, time: 0, dt: 0, WALK, RUN, GRAVITY });
+X.whyNot = (here, there, r) => whyNot(here, there, r); X.broke = broke;
+/** Something carries her along a line: { pts: [[to, paces a second], ...], kind (how she's drawn: climb slide sit ...), look or
+ *  turn (what she faces: a point, or the way she's going), done }. The firing that lets her go comes first. */
+X.ride = (path) => { P.path = { rope: false, ...path }; P.mode = 'rope'; P.vel.set(0, 0, 0); P.peak = undefined; };
 const only = Q.get('systems')?.split(',');
 for (const id of SYSTEMS) {
   if (only && !only.includes(id)) continue;
-  try { X.sys[id] = (await import(`./${id}.js`)).default(X) || {}; } catch (e) { broke(id, e); }
+  try { X.sys[id] = await (await import(`./${id}.js`)).default(X) || {}; } catch (e) { broke(id, e); }
 }
 function each(what, fn) { for (const [id, s] of Object.entries(X.sys)) try { fn(s); } catch (e) { broke(`${id}.${what}`, e); delete X.sys[id]; } }
 function ask(what, ...a) { const out = []; each(what, (s) => { if (s[what]) out.push(s[what](...a)); }); return out; }
@@ -484,12 +488,6 @@ const worldLine = (line) => line
   .replace(/ (answer|answerRound|answerRoundBack|deny|denyBack|besiege): /, ' ')
   .replace(/\b(?:player|crew|place|captain|member|fuel|motive|way)\/[\w/]+/g, named);
 const shownLine = (line) => !/ puts together | is settled$/.test(line);
-function status() {
-  const m = G.one('mercy/bell', 'state'), b = G.one('fire/burning', 'state'), s = (G.one('sky/greenstone', 'season') || '').split('/').pop();
-  const mercy = m && m.startsWith('n') ? `Mercy ${m.slice(1)} of 8` : m ? `Mercy ${m}` : '';
-  const food = crews.held().map((f) => crews.dish(f)).join(', ');
-  return [mercy, b && `the Burning: ${b === 'redsky' ? 'red sky' : b}`, s, food && `in your satchel: ${food}`].filter(Boolean).join(' · ');
-}
 
 // ---------------------------------------------------------------- one step of the world
 let time = 0, seen = -1, stride = 0;
@@ -551,7 +549,7 @@ function update(real) {
     P.grounded = ground;
     P.airT = ground ? 0 : P.airT + dt;
     if (!ground) P.peak = Math.max(P.peak ?? P.pos.y, P.pos.y);
-    else if (P.peak !== undefined) { const h = P.peak - P.pos.y; P.peak = undefined; crews.landed(h); bus.emit('landed', { h }); }
+    else if (P.peak !== undefined) { const h = P.peak - P.pos.y; P.peak = undefined; crews.landed(h); if (h > 0.35) bus.emit('landed', { h }); }
     speed = Math.hypot(P.vel.x, P.vel.z);
 
     // Crossing into another place is the world's to allow: custom/walking fires, or she stays where she was.
@@ -582,7 +580,8 @@ function update(real) {
       const to = P.path.hook ? P.path.hook.top : lib.tower;
       [P.face, P.faceV] = smoothDampAngle(P.face, Math.atan2(to.x - P.pos.x, to.z - P.pos.z), P.faceV, 0.12, dt);
     }
-    if (!P.path.pts.length) { P.mode = 'walk'; P.grounded = true; P.vel.set(0, 0, 0); lastGood.copy(P.pos); }
+    if (P.path.look || P.path.turn) { const w = P.path.look ? [P.path.look.x - P.pos.x, P.path.look.z - P.pos.z] : [d.x, d.z]; if (Math.hypot(...w) > 0.05) [P.face, P.faceV] = smoothDampAngle(P.face, Math.atan2(...w), P.faceV, 0.18, dt); }
+    if (!P.path.pts.length) { const { done } = P.path; P.mode = 'walk'; P.grounded = true; P.vel.set(0, 0, 0); done?.(); lastGood.copy(P.pos); }
   } else if (P.mode === 'fly') {
     // the world has already moved her (the firing came first); this is the frame's part, the flight itself
     const fp = P.path;
@@ -683,9 +682,13 @@ function update(real) {
   // on a height with a crew below her, the camera leans over to look at them, unless she's turned it herself
   const lean = P.mode === 'walk' && crews.focus && P.pos.y - crews.focus.pos.y > 3 && C.lookT > 1 ? 0.85 : 0;
   C.lean += (Math.max(0, lean - C.pitch) - C.lean) * Math.min(1, dt * 2.5);
-  const dist = P.mode === 'rope' ? 8.5 : X.lock ? Math.min(11, C.dist + 0.6 + Math.hypot(P.pos.x - X.lock.pos.x, P.pos.z - X.lock.pos.z) * 0.22 + (X.lock.size || 0)) : C.dist, base = P.mode === 'rope' ? 0.12 : C.pitch + C.lean;
+  const locked = X.lock && P.mode === 'walk';
+  const dist = P.mode === 'rope' ? 8.5 : X.lock ? Math.min(11, C.dist + 0.6 + Math.hypot(P.pos.x - X.lock.pos.x, P.pos.z - X.lock.pos.z) * 0.22 + (X.lock.size || 0)) : C.dist, base = P.mode === 'rope' ? 0.12 : locked ? Math.max(0.36, C.pitch + C.lean) : C.pitch + C.lean;
   target.set(P.pos.x, P.pos.y + 1.0, P.pos.z);
-  if (X.lock && P.mode === 'walk') target.lerp(skyLook.set(X.lock.pos.x, X.lock.pos.y + 1, X.lock.pos.z), 0.28);
+  // watching a beast, the camera stands off her shoulder, so she isn't in front of what she's fighting
+  C.side += ((locked ? 0.95 : 0) - C.side) * Math.min(1, dt * 4);
+  if (locked) target.lerp(skyLook.set(X.lock.pos.x, X.lock.pos.y + 1, X.lock.pos.z), 0.28);
+  target.x += Math.cos(C.yaw) * C.side; target.z -= Math.sin(C.yaw) * C.side;
   const boom = (pitch) => want.set(target.x + Math.sin(C.yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(C.yaw) * Math.cos(pitch) * dist);
   const H = lib.hall, indoors = dark > 0 || (P.pos.x > H.x0 && P.pos.x < H.x1 && P.pos.z > H.z0 && P.pos.z < H.z1 && P.pos.y < 2);
   // a roof or a hedge behind her: rise until there's a clear line down to her, and come down once there has been one a while.
@@ -707,7 +710,7 @@ function update(real) {
   if (P.mode === 'fly') { // carried: behind and above the jackdaw, looking at the land ahead and below, as high as she is
     const a = Math.min(1, Math.max(0, (P.pos.y - lib.height(P.pos.x, P.pos.z) - 3) / 12)), fx = Math.sin(P.face), fz = Math.cos(P.face);
     target.lerp(skyLook.set(P.pos.x + fx * 9, P.pos.y - 12, P.pos.z + fz * 9), a);
-    want.lerp(skyEye.set(P.pos.x - fx * 8, P.pos.y + 9, P.pos.z - fz * 8), a);
+    want.lerp(skyEye.set(P.pos.x - fx * 7.5 - fz * 4.5, P.pos.y + 6, P.pos.z - fz * 7.5 + fx * 4.5), a); // off to one side, or the jackdaw hides her
   }
   const g = floorBelow(want.x, want.y + 3, want.z, 40);
   if (g && want.y < g.point.y + 0.5 && !(dark > 0)) want.y = g.point.y + 0.5;
@@ -734,7 +737,7 @@ function hud(p, dt) {
     .reduce((out, x) => { const last = out[out.length - 1]; if (last && last.text === x.text) { last.n++; last.at = x.at; } else out.push({ ...x, n: 1 }); return out; }, []).slice(-5) // the same thing again is a count
     .map((x) => ({ text: x.n > 1 ? `${x.text} (${x.n})` : x.text, opacity: Math.min(1, (9000 - (now - x.at)) / 1500) }));
   X.lastChron = chron;
-  ui.update(dt, { prompt: p, read: reading(), place: placeName(G.at()), status: status(), log: `the world's log: ${G.startLength} + ${G.log.length} firings`, chron, fade: P.mode === 'fall' ? Math.min(1, P.fallT / 0.9) : X.fade || 0 });
+  ui.update(dt, { prompt: p, read: reading(), place: placeName(G.at()), chron, fade: P.mode === 'fall' ? Math.min(1, P.fallT / 0.9) : X.fade || 0 });
 }
 const reading = () => (P.mode === 'walk' || P.mode === 'rope' ? ask('line').find(Boolean) || crews.line() || gateLine() : '');
 /** Put her down somewhere, on her feet. */
@@ -752,15 +755,13 @@ const title = $('title');
 if (started) title.hidden = true;
 const begin = () => { if (!started) { started = true; title.hidden = true; input.playing = true; bus.emit('begin', { fresh: !G.log.length }); } };
 if (started) { input.playing = true; bus.emit('begin', { fresh: !G.log.length }); }
-title.addEventListener('click', begin);
-addEventListener('keydown', begin, { once: true });
-title.addEventListener('touchstart', (e) => { e.preventDefault(); begin(); }, { passive: false });
+X.begin = begin; // the title is ui.js's, and says when
 
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); // the first frame can be stamped before the page finished loading
   last = now;
   if (started) update(dt);
-  else { input.poll(); if (input.any) begin(); input.endFrame(); }
+  else { input.poll(); ui.title?.(dt); input.endFrame(); }
   each('draw', (s) => s.draw?.(dt));
   R.render(scene, camera, scene.fog.color);
   requestAnimationFrame(frame);
@@ -781,6 +782,18 @@ window.__gs = {
   step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); },
   drive(x, z, run = false) { override = x || z ? { x, z, run } : null; },
   act() { input.pressAct(); },
+  /** Tests: she goes to a place by the world's own ways, every step a firing, and stands at its anchor. Says '' or where it stuck. */
+  travel(to) {
+    const from = new Map([[G.at(), null]]), q = [G.at()];
+    while (q.length && !from.has(to)) {
+      const h = q.shift();
+      for (const id of G.ways) { const a = G.one(id, 'from'), b = G.one(id, 'to'), o = a === h ? b : b === h ? a : null; if (o && !from.has(o) && G.one(id, 'passable') === 'status/yes' && G.walking(h, o) && !(G.one(id, 'needs') && !G.holds(G.one(id, 'needs')))) { from.set(o, h); q.push(o); } }
+    }
+    if (!from.has(to)) return `no way to ${to} from ${G.at()}`;
+    const path = []; for (let p = to; p !== G.at(); p = from.get(p)) path.unshift(p);
+    for (const p of path) if (!G.fire(G.walking(G.at(), p)).fired) return `stuck at ${G.at()}, before ${p}`;
+    stand(anchorOf(to)); return '';
+  },
   press(name) { input.press(name); }, hold(name, on) { input.hold(name, on); },
   teleport(x, y, z) { P.pos.set(x, y, z); P.vel.set(0, 0, 0); P.mode = 'walk'; P.grounded = true; lastGood.copy(P.pos); },
   // Tests only: stand her at a point and tell the world she is in the place there, as if she had walked in. Not a

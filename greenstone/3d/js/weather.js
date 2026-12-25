@@ -9,11 +9,18 @@
 // span). Seen from above the layer, its top reads as a surface, the way a fog bank looks from a hill. Close to, it's
 // thin: from a roof she can look down through it at what's right below, and not at what's across the field.
 //
-// fogAmount() is the same sum in JavaScript, so the viewsheds measure the fog the player sees.
+// fogAmount() is the same sum in JavaScript, so the viewsheds measure the fog the player sees. Both read LAYER, which is
+// this week's bank: sky.js calls setAir() and the shader (through one uniform block that every material shares) and the
+// sums change together. LAYER as it starts is the fog of an ordinary week, and nothing changes it on the first one.
+//
+// The rest of the file is what the weather does to the land: the odds (rollWeather), the map of roofs that keeps the wet
+// out, the coat of snow, wet or season on the land's own materials (dress), and what falls (makeFalling).
 
 export const CLEAR = typeof location !== 'undefined' && new URLSearchParams(location.search).has('clear');
 export const HAZE = [60, 260]; // the air above the fog, and a clear day's air: the uniform fog every material already has
-export const LAYER = { t0: 3, t1: 6, near: 26, far: 95, down: [20, 46] }; // the fog bank: thick to 3 paces up, gone by 6 (walls are 6)
+// The fog bank: thick to 3 paces up, gone by 6 (walls are 6). thick scales the whole bank; veil is what falls through the
+// air (rain, snow) or the dark, which hides her from the crews as fog does.
+export const LAYER = { t0: 3, t1: 6, near: 26, far: 95, down: [20, 46], thick: CLEAR ? 0 : 1, veil: 0 };
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const F = (y, { t0, t1 }) => { const u = Math.min(Math.max(y - t0, 0), t1 - t0); return Math.min(y, t0) + u - (u * u) / (2 * (t1 - t0)); };
@@ -24,9 +31,9 @@ export function fogAmount(eye, p, { clear = CLEAR, haze = HAZE, layer = LAYER, d
   const dx = p[0] - eye[0], dy = p[1] - eye[1], dz = p[2] - eye[2], len = Math.hypot(dx, dy, dz);
   let f = smooth(haze[0], haze[1], depth ?? len);
   if (clear) return f;
-  const mean = Math.abs(dy) > 0.01 ? (F(p[1], layer) - F(eye[1], layer)) / dy : rho((p[1] + eye[1]) / 2, layer);
+  const thick = layer.thick ?? 1, mean = thick * (Math.abs(dy) > 0.01 ? (F(p[1], layer) - F(eye[1], layer)) / dy : rho((p[1] + eye[1]) / 2, layer));
   const inside = smooth(layer.near, layer.far, len * mean);
-  const top = 0.9 * smooth(0, 2.5, (layer.t0 + layer.t1) / 2 - p[1]) * smooth(layer.down[0], layer.down[1], len);
+  const top = 0.9 * thick * smooth(0, 2.5, (layer.t0 + layer.t1) / 2 - p[1]) * smooth(layer.down[0], layer.down[1], len);
   const above = smooth(layer.t1, layer.t1 + 6, eye[1]);
   return Math.max(f, inside + (Math.max(inside, top) - inside) * above);
 }
@@ -35,13 +42,61 @@ export function fogAmount(eye, p, { clear = CLEAR, haze = HAZE, layer = LAYER, d
 export function thickness(eye, p, { clear = CLEAR, layer = LAYER } = {}) {
   if (clear) return 0;
   const dy = p[1] - eye[1];
-  return Math.abs(dy) > 0.01 ? (F(p[1], layer) - F(eye[1], layer)) / dy : rho((p[1] + eye[1]) / 2, layer);
+  const mean = Math.abs(dy) > 0.01 ? (F(p[1], layer) - F(eye[1], layer)) / dy : rho((p[1] + eye[1]) / 2, layer);
+  return Math.min(1, mean * (layer.thick ?? 1) + (layer.veil ?? 0));
 }
 
-/** Put the fog bank into every material three.js compiles from here on. Call before the first render. */
-export function installFogBank(THREE, layer = LAYER) {
-  const n = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
-  const T0 = n(layer.t0), T1 = n(layer.t1), W = n(layer.t1 - layer.t0);
+// ---------------------------------------------------------------- the air, in every shader
+// One small uniform block, bound once a frame at binding 0, where every program's first block looks unless it's told
+// otherwise. three.js knows nothing of it: so a material made by any part of the game, whenever it compiles, breathes the
+// same air, and nothing has to be told about it.
+const AIR = new Float32Array(24); // bank t0 t1 thick top · span near far down0 down1 · sun xyz _ · glow rgb _ · east rgb a · sky rgb _
+let ubo = null, uboOf = null, installed = false;
+export function setAir({ sun, glow, east, eastA, sky }) {
+  const L = LAYER;
+  AIR[0] = L.t0; AIR[1] = L.t1; AIR[2] = L.thick; AIR[3] = 0.9 * L.thick;
+  AIR[4] = L.near; AIR[5] = L.far; AIR[6] = L.down[0]; AIR[7] = L.down[1];
+  AIR[8] = sun.x; AIR[9] = sun.y; AIR[10] = sun.z;
+  AIR[12] = glow.r; AIR[13] = glow.g; AIR[14] = glow.b;
+  AIR[16] = east.r; AIR[17] = east.g; AIR[18] = east.b; AIR[19] = eastA;
+  AIR[20] = sky.r; AIR[21] = sky.g; AIR[22] = sky.b;
+}
+/** Send this frame's air to the graphics card. Called just before the scene is drawn. */
+export function sendAir(gl) {
+  if (uboOf !== gl || !gl.isBuffer(ubo)) {
+    ubo = gl.createBuffer(); uboOf = gl;
+    gl.bindBuffer(gl.UNIFORM_BUFFER, ubo);
+    gl.bufferData(gl.UNIFORM_BUFFER, AIR.byteLength, gl.DYNAMIC_DRAW);
+  } else gl.bindBuffer(gl.UNIFORM_BUFFER, ubo);
+  gl.bufferSubData(gl.UNIFORM_BUFFER, 0, AIR);
+  gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, ubo);
+}
+
+export const AIR_GLSL = `
+layout(std140) uniform GsAir { vec4 gsBank; vec4 gsSpan; vec4 gsSun; vec4 gsGlow; vec4 gsEast; vec4 gsSky; };
+float gsFogF( float y ) { float w = gsBank.y - gsBank.x, u = clamp( y - gsBank.x, 0.0, w ); return min( y, gsBank.x ) + u - u * u / ( 2.0 * w ); }
+float gsFogRho( float y ) { return 1.0 - clamp( ( y - gsBank.x ) / ( gsBank.y - gsBank.x ), 0.0, 1.0 ); }
+// The air's colour along a line of sight: it glows round the sun, and far off the Burning reddens it low in the east.
+vec3 gsAirward( vec3 c, vec3 d, float far ) {
+	float s = max( dot( d, gsSun.xyz ), 0.0 ), s4 = s * s * s * s;
+	c += gsGlow.rgb * ( 0.35 * s4 + 0.65 * s4 * s4 * s4 );
+	float e = smoothstep( 0.35, 0.98, d.x ) * ( 1.0 - smoothstep( 0.0, 0.3, d.y ) ) * far;
+	return mix( c, gsEast.rgb, gsEast.a * e );
+}
+// How much of the bank a line from the eye to a point goes through.
+float gsBankOn( vec3 eye, vec3 p ) {
+	float dy = p.y - eye.y, len = length( p - eye );
+	float mean = gsBank.z * ( abs( dy ) > 0.01 ? ( gsFogF( p.y ) - gsFogF( eye.y ) ) / dy : gsFogRho( 0.5 * ( p.y + eye.y ) ) );
+	float inside = smoothstep( gsSpan.x, gsSpan.y, len * mean );
+	float top = gsBank.w * smoothstep( 0.0, 2.5, 0.5 * ( gsBank.x + gsBank.y ) - p.y ) * smoothstep( gsSpan.z, gsSpan.w, len );
+	return mix( inside, max( inside, top ), smoothstep( gsBank.y, gsBank.y + 6.0, eye.y ) );
+}
+`;
+
+/** Put the air into every material three.js compiles from here on. Call before the first render; calling twice is fine. */
+export function installFogBank(THREE) {
+  if (installed) return;
+  installed = true;
   THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogWorld;\n#endif';
   // the world position from the view-space one: the view matrix is a rotation and a move, so undo them in turn
   THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogWorld = ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix );\n#endif';
@@ -55,8 +110,7 @@ export function installFogBank(THREE, layer = LAYER) {
 		uniform float fogNear;
 		uniform float fogFar;
 	#endif
-	float gsFogF( float y ) { float u = clamp( y - ${T0}, 0.0, ${W} ); return min( y, ${T0} ) + u - u * u / ( 2.0 * ${W} ); }
-	float gsFogRho( float y ) { return 1.0 - clamp( ( y - ${T0} ) / ${W}, 0.0, 1.0 ); }
+	${AIR_GLSL}
 #endif`;
   THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 	#ifdef FOG_EXP2
@@ -64,13 +118,240 @@ export function installFogBank(THREE, layer = LAYER) {
 	#else
 		float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
 	#endif
-	float gsDy = vFogWorld.y - cameraPosition.y;
-	float gsMean = abs( gsDy ) > 0.01 ? ( gsFogF( vFogWorld.y ) - gsFogF( cameraPosition.y ) ) / gsDy : gsFogRho( 0.5 * ( vFogWorld.y + cameraPosition.y ) );
-	float gsLen = length( vFogWorld - cameraPosition );
-	float gsInside = smoothstep( ${n(layer.near)}, ${n(layer.far)}, gsLen * gsMean );
-	float gsTop = 0.9 * smoothstep( 0.0, 2.5, ${n((layer.t0 + layer.t1) / 2)} - vFogWorld.y ) * smoothstep( ${n(layer.down[0])}, ${n(layer.down[1])}, gsLen );
-	float gsAbove = smoothstep( ${T1}, ${n(layer.t1 + 6)}, cameraPosition.y );
-	fogFactor = max( fogFactor, mix( gsInside, max( gsInside, gsTop ), gsAbove ) );
-	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
+	fogFactor = max( fogFactor, gsBankOn( cameraPosition, vFogWorld ) );
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, gsAirward( fogColor, normalize( vFogWorld - cameraPosition ), smoothstep( 50.0, 240.0, vFogDepth ) ), fogFactor );
 #endif`;
+}
+
+// ---------------------------------------------------------------- the kinds of day, and how often each comes
+// thick to down: the bank. haze: the air above it. veil: how far what's in the air hides her. gloom: 0 the season's own
+// light, 1 slate. cover: cloud. sun, shade: how strong the sun and its shadows are. wind: paces a second.
+export const KINDS = {
+  fog: { t0: 3, t1: 6, near: 26, far: 95, down: [20, 46], thick: 1, haze: HAZE, veil: 0, gloom: 0, cover: 0.3, sun: 1, shade: 0.62, wind: 0.8 },
+  clear: { thick: 0, haze: HAZE, veil: 0, gloom: 0, cover: 0.12, sun: 1.12, shade: 0.9, wind: 1.2 },
+  rain: { t0: 2.5, t1: 9, near: 30, far: 120, down: [24, 70], thick: 0.5, haze: [28, 185], veil: 0.35, gloom: 0.72, cover: 1, sun: 0.35, shade: 0.12, wind: 2.6, rain: 1, wet: 1 },
+  frost: { t0: 0.8, t1: 2.4, near: 14, far: 80, down: [24, 60], thick: 0.55, haze: [75, 280], veil: 0, gloom: 0, cover: 0.06, sun: 1.05, shade: 0.9, wind: 0.3, frost: 1 },
+  snow: { thick: 0, haze: [16, 150], veil: 0.45, gloom: 0.32, cover: 1, sun: 0.55, shade: 0.25, wind: 0.9, snow: 1, lying: 1 },
+  wind: { thick: 0, haze: [58, 250], veil: 0, gloom: 0.12, cover: 0.62, sun: 1, shade: 0.85, wind: 7, leaves: 1 },
+  storm: { t0: 2, t1: 8, near: 30, far: 130, down: [24, 70], thick: 0.3, haze: [24, 170], veil: 0.4, gloom: 1, cover: 1, sun: 0.22, shade: 0.08, wind: 5, rain: 1.5, wet: 1, thunder: 1 },
+};
+export const ODDS = { // in a hundred weeks of each season. Fog is most of them (Jason, 12-03)
+  'season/spring': { fog: 52, rain: 22, wind: 12, frost: 4, clear: 8, storm: 2 },
+  'season/summer': { fog: 50, rain: 14, storm: 14, clear: 14, wind: 8 },
+  'season/autumn': { fog: 58, rain: 17, wind: 15, frost: 5, clear: 5 },
+  'season/winter': { fog: 51, snow: 21, frost: 15, rain: 6, wind: 4, clear: 3 },
+};
+/** The same number, 0 to 1, for the same week, always: a reload meets the weather it left. */
+export function weekSeed(week, salt = 0) {
+  let n = Math.imul((week | 0) + 7919 * (salt + 1), 374761393) ^ 0x6d2b79f5;
+  n = Math.imul(n ^ (n >>> 15), 1274126177); n ^= n + Math.imul(n ^ (n >>> 7), n | 61);
+  return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
+}
+/** A week's weather. (225 is the seed of the only year there is so far.) The first week is fog: the day the story opens on, and the one the checks know. */
+export function rollWeather(week, season) {
+  if (!(week > 0)) return 'fog';
+  const odds = ODDS[season] || ODDS['season/autumn'];
+  let r = weekSeed(week, 225) * Object.values(odds).reduce((a, b) => a + b, 0);
+  for (const [kind, n] of Object.entries(odds)) if ((r -= n) < 0) return kind;
+  return 'fog';
+}
+
+// ---------------------------------------------------------------- the map of roofs
+// The land seen once from straight above, its height packed into two bytes a texel. A thing falling through the air, or a
+// patch of ground, is under a roof if the map says something stands higher there. One picture at the start, and then no
+// raycast is ever needed to keep the rain out of a room.
+const ROOF = { x0: -217, x1: 219, z0: -88, z1: 108, low: -12, span: 64, w: 1024, h: 460 };
+const g = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
+const ROOF_GLSL = `
+uniform sampler2D uRoof;
+float gsRoof( vec2 p ) {
+	vec2 t = texture2D( uRoof, vec2( ( p.x - ${g(ROOF.x0)} ) / ${g(ROOF.x1 - ROOF.x0)}, 1.0 - ( p.y - ${g(ROOF.z0)} ) / ${g(ROOF.z1 - ROOF.z0)} ) ).rg;
+	return ( t.r * 65280.0 + t.g * 255.0 ) / 65535.0 * ${g(ROOF.span)} + ${g(ROOF.low)};
+}
+`;
+export function mapRoofs(THREE, renderer, meshes) {
+  const target = new THREE.WebGLRenderTarget(ROOF.w, ROOF.h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
+  const pack = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, vertexShader: 'varying float vY; void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `varying float vY; void main() { float v = clamp( ( vY - ${g(ROOF.low)} ) / ${g(ROOF.span)}, 0.0, 1.0 ) * 65535.0, hi = floor( v / 256.0 ); gl_FragColor = vec4( hi / 255.0, ( v - hi * 256.0 ) / 255.0, 0.0, 1.0 ); }`,
+  });
+  const above = new THREE.Scene(), w = ROOF.x1 - ROOF.x0, d = ROOF.z1 - ROOF.z0;
+  for (const m of meshes) above.add(new THREE.Mesh(m.geometry, pack));
+  const cam = new THREE.OrthographicCamera(-w / 2, w / 2, d / 2, -d / 2, 1, 200);
+  cam.up.set(0, 0, -1); cam.position.set((ROOF.x0 + ROOF.x1) / 2, 100, (ROOF.z0 + ROOF.z1) / 2); cam.lookAt(cam.position.x, 0, cam.position.z);
+  const was = renderer.getRenderTarget(), clear = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
+  renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(above, cam);
+  // and the same for the game to ask of, read back this once: how high whatever stands over a point is
+  const px = new Uint8Array(ROOF.w * ROOF.h * 4), high = new Uint16Array(ROOF.w * ROOF.h);
+  renderer.readRenderTargetPixels(target, 0, 0, ROOF.w, ROOF.h, px);
+  for (let i = 0; i < high.length; i++) high[i] = px[i * 4] * 256 + px[i * 4 + 1];
+  renderer.setRenderTarget(was); renderer.setClearColor(clear, alpha);
+  pack.dispose();
+  const at = (x, z) => { const i = Math.floor(((x - ROOF.x0) / w) * ROOF.w), j = Math.floor((1 - (z - ROOF.z0) / d) * ROOF.h); return i < 0 || j < 0 || i >= ROOF.w || j >= ROOF.h ? ROOF.low : (high[j * ROOF.w + i] / 65535) * ROOF.span + ROOF.low; };
+  return { texture: target.texture, at };
+}
+
+// ---------------------------------------------------------------- the coat the weather and the season put on the land
+/** What every dressed material and every falling thing shares. sky.js changes the values; nothing else holds a copy. */
+export function makeCoat(THREE) {
+  return {
+    uRoof: { value: null },
+    uLie: { value: new THREE.Vector4() },            // snow lying, frost, wet, _
+    uSway: { value: new THREE.Vector4() },           // the wind in the leaves: x, z, time, _
+    uShade: { value: null }, uShadeM: { value: new THREE.Matrix4() }, uShadeK: { value: new THREE.Vector2(0, 0.0012) }, // the sun's shadows round her: the map, where it lies, how strong and its bias
+    grass: { value: new THREE.Vector4(1, 1, 1, 0) }, leaf: { value: new THREE.Vector4(1, 1, 1, 0) }, // the season's tone, and how far it goes
+    lights: THREE.ShaderChunk.lights_fragment_begin, // three's own loop over the lights, which the shadows go into
+  };
+}
+/** Dress one of the land's materials: the season's tone (in the vertex shader, so it costs nothing a pixel), snow, frost
+ * and wet on what lies open to the sky, and the sun's shadows. Chains whatever the material already does to its shader. */
+export function dress(mat, coat, what) {
+  if (mat.userData.dressed) return mat;
+  mat.userData.dressed = true;
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey, toned = what === 'grass' || what === 'leaf';
+  mat.onBeforeCompile = function (shader, renderer) {
+    prev?.call(this, shader, renderer);
+    for (const k of ['uRoof', 'uLie', 'uSway', 'uShade', 'uShadeM', 'uShadeK']) shader.uniforms[k] = coat[k];
+    if (toned) shader.uniforms.uTone = coat[what];
+    // Grass and leaves turn with the year; the chalk, the char and the bare earth drawn with the same grass don't.
+    if (toned) shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 uTone, uSway;')
+      .replace('#include <color_vertex>', `#include <color_vertex>
+	{ vec3 c = vColor.rgb; float l = dot( c, vec3( 0.3, 0.59, 0.11 ) );
+	float green = ${what === 'leaf' ? '1.0' : 'smoothstep( 0.8, 1.02, c.g / max( c.r, 1e-3 ) ) * smoothstep( 0.02, 0.06, l ) * smoothstep( 0.2, 0.45, 1.0 - c.b / max( c.g, 1e-3 ) )'};
+	vColor.rgb = mix( c, l * uTone.rgb, uTone.a * green ); }`);
+    if (what === 'leaf') shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+	transformed.xz += uSway.xy * ( 0.6 + 0.4 * sin( uSway.z * 0.7 + position.x * 0.13 ) ) * sin( uSway.z * 2.3 + position.x * 0.9 + position.z * 0.7 + position.y * 0.5 );`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <fog_pars_fragment>', `#include <fog_pars_fragment>
+uniform vec4 uLie;
+uniform highp sampler2DShadow uShade;
+uniform mat4 uShadeM;
+uniform vec2 uShadeK;
+${ROOF_GLSL}
+float gsShade() {
+	if ( uShadeK.x <= 0.0 ) return 1.0;
+	vec3 s = ( uShadeM * vec4( vFogWorld, 1.0 ) ).xyz;
+	vec2 e = abs( s.xy * 2.0 - 1.0 );
+	float k = uShadeK.x * ( 1.0 - smoothstep( 0.78, 1.0, max( e.x, e.y ) ) );
+	return k <= 0.0 ? 1.0 : mix( 1.0, textureLod( uShade, vec3( s.xy, s.z - uShadeK.y ), 0.0 ), k );
+}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+	vec3 gsN = normalize( cross( dFdx( vFogWorld ), dFdy( vFogWorld ) ) );
+	if ( uLie.x + uLie.y + uLie.z > 0.0 ) {
+		float open = step( gsRoof( vFogWorld.xz ) - 0.7, vFogWorld.y ) * smoothstep( 0.35, 0.8, gsN.y ), l = dot( diffuseColor.rgb, vec3( 0.33 ) );
+		diffuseColor.rgb *= 1.0 - 0.3 * uLie.z * open;
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.7, 0.76 ) * ( 0.45 + 1.5 * l ), uLie.y * open * 0.55 );
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.86, 0.95 ) * ( 0.88 + 0.6 * l ), uLie.x * open );
+	}`)
+      .replace('#include <lights_fragment_begin>', () => coat.lights.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= gsShade();'));
+  };
+  mat.customProgramCacheKey = function () { return `${key.call(this)}|air-${toned ? what : 'plain'}`; };
+  mat.needsUpdate = true;
+  return mat;
+}
+
+// ---------------------------------------------------------------- what falls
+// Rain, snow, ash, embers and leaves: each one buffer that never changes, moved by its vertex shader. A box of them goes
+// wherever the camera does, each wrapping round as it leaves a side, so a few hundred fill the whole sky. What the map of
+// roofs says is indoors isn't drawn. No work on the processor but one offset a frame each.
+const FALL_VERT = `
+uniform vec3 uBox, uOff;
+uniform float uTime, uAmt, uPx;
+attribute vec3 seed;
+${ROOF_GLSL}
+vec3 gsWhere() { return mod( seed * uBox + uOff - cameraPosition, uBox ) - 0.5 * uBox + cameraPosition; }
+`;
+export function makeFalling(THREE, coat) {
+  const group = new THREE.Group(), all = {};
+  const rng = (() => { let a = 20261225; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
+  const add = (name, obj, box, vel, u) => {
+    obj.frustumCulled = false; obj.visible = false; obj.renderOrder = 3; group.add(obj);
+    all[name] = { obj, box, vel, amt: 0, off: new THREE.Vector3(), u: obj.material.uniforms };
+    Object.assign(obj.material.uniforms, { uRoof: coat.uRoof, uBox: { value: box }, uOff: { value: all[name].off }, uTime: { value: 0 }, uAmt: { value: 0 }, uPx: { value: 216 } }, u);
+  };
+  const seeds = (n, per = 1) => { const a = new Float32Array(n * per * 3); for (let i = 0; i < n; i++) { const s = [rng(), rng(), rng()]; for (let k = 0; k < per; k++) a.set(s, (i * per + k) * 3); } return new THREE.BufferAttribute(a, 3); };
+  const mat = (vertexShader, fragmentShader, o = {}) => new THREE.ShaderMaterial({ uniforms: {}, vertexShader: FALL_VERT + vertexShader, fragmentShader, transparent: true, depthWrite: false, ...o });
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+
+  { // rain: a streak each, one line of the screen wide
+    const N = 900, geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3));
+    geo.setAttribute('seed', seeds(N, 2));
+    geo.setAttribute('end', new THREE.BufferAttribute(Float32Array.from({ length: N * 2 }, (_, i) => i % 2), 1));
+    add('rain', new THREE.LineSegments(geo, mat(`uniform vec3 uVel; attribute float end; varying float vA;
+void main() {
+	vec3 p = gsWhere(); float d = distance( p, cameraPosition );
+	vA = uAmt * ( 0.5 + 0.5 * end ) * smoothstep( 13.0, 6.0, d ) * step( gsRoof( p.xz ), p.y ) * step( fract( seed.x * 91.7 ), uAmt );
+	p -= uVel * 0.034 * end;
+	gl_Position = projectionMatrix * viewMatrix * vec4( p, 1.0 );
+}`, 'uniform vec3 uColor; varying float vA; void main() { if ( vA < 0.02 ) discard; gl_FragColor = vec4( uColor, vA * 0.46 ); }')), V3(22, 14, 22), V3(0, -19, 0), { uVel: { value: V3(0, -19, 0) }, uColor: { value: new THREE.Color(0xc8d4dc) } });
+  }
+  { // where it lands: a small star of water, gone in a tenth of a second
+    const N = 130, geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); geo.setAttribute('seed', seeds(N));
+    add('splash', new THREE.Points(geo, mat(`varying float vA;
+void main() {
+	float life = fract( uTime * 3.1 + seed.y * 7.0 ), turn = floor( uTime * 3.1 + seed.y * 7.0 );
+	vec2 at = fract( seed.xz + vec2( turn * 0.618, turn * 0.414 ) ) * 18.0 - 9.0 + cameraPosition.xz + normalize( ( vec4( 0.0, 0.0, -1.0, 0.0 ) * viewMatrix ).xz + 1e-4 ) * 6.0;
+	vec3 p = vec3( at.x, gsRoof( at ) + 0.05, at.y );
+	vec4 v = viewMatrix * vec4( p, 1.0 );
+	vA = uAmt * ( 1.0 - life ) * step( life, 0.55 );
+	gl_Position = projectionMatrix * v; gl_PointSize = clamp( ( 0.05 + 0.12 * life ) * uPx / -v.z, 1.0, 5.0 );
+}`, 'uniform vec3 uColor; varying float vA; void main() { vec2 q = gl_PointCoord - 0.5; if ( vA < 0.02 || q.y > 0.1 && abs( q.x ) < 0.25 ) discard; gl_FragColor = vec4( uColor, vA * 0.5 ); }')), V3(1, 1, 1), V3(0, 0, 0), { uColor: { value: new THREE.Color(0xd4e0e6) } });
+  }
+  // snow, ash and embers are points of one shader: how they sway, how big they are and whether they burn is all that differs
+  const FLECK = `uniform float uSize, uWaver; varying float vA; varying float vS;
+void main() {
+	vec3 p = gsWhere(); float t = uTime * ( 0.6 + seed.y ) + seed.x * 40.0;
+	p.xz += vec2( sin( t ), cos( t * 0.83 ) ) * uWaver;
+	vec4 v = viewMatrix * vec4( p, 1.0 ); float d = length( v.xyz );
+	vS = fract( seed.z * 57.3 + seed.x * 11.0 );
+	vA = smoothstep( 0.5 * uBox.x, 0.32 * uBox.x, d ) * step( gsRoof( p.xz ) - 0.05, p.y ) * step( vS, uAmt );
+	gl_Position = projectionMatrix * v; gl_PointSize = clamp( uSize * ( 0.6 + 0.8 * vS ) * uPx / d, 1.0, 6.0 );
+}`;
+  const points = (n) => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('seed', seeds(n)); return geo; };
+  add('snow', new THREE.Points(points(1700), mat(FLECK, 'uniform vec3 uColor; varying float vA; varying float vS; void main() { if ( vA < 0.05 || length( gl_PointCoord - 0.5 ) > 0.55 ) discard; gl_FragColor = vec4( uColor * ( 0.85 + 0.15 * vS ), min( 1.0, vA ) * 0.92 ); }')),
+    V3(23, 13, 23), V3(0, -1.5, 0), { uSize: { value: 0.085 }, uWaver: { value: 0.35 }, uColor: { value: new THREE.Color(0xf2f6fa) } });
+  add('ash', new THREE.Points(points(620), mat(FLECK, 'uniform vec3 uColor; varying float vA; varying float vS; void main() { if ( vA < 0.05 || abs( gl_PointCoord.y - 0.5 ) > 0.2 + 0.3 * vS ) discard; gl_FragColor = vec4( uColor * ( 0.45 + 0.75 * vS ), min( 1.0, vA ) * 0.85 ); }')),
+    V3(32, 18, 32), V3(0, -0.55, 0), { uSize: { value: 0.055 }, uWaver: { value: 0.7 }, uColor: { value: new THREE.Color(0xa8a29a) } });
+  add('embers', new THREE.Points(points(110), mat(FLECK, 'uniform float uTime; varying float vA; varying float vS; void main() { if ( vA < 0.05 ) discard; float f = 0.55 + 0.45 * sin( uTime * ( 5.0 + 9.0 * vS ) + vS * 60.0 ); gl_FragColor = vec4( mix( vec3( 1.0, 0.16, 0.02 ), vec3( 1.0, 0.55, 0.12 ), f ) * ( 0.7 + f ), min( 1.0, vA ) * f ); }', { blending: THREE.AdditiveBlending })),
+    V3(30, 14, 30), V3(0, 0.45, 0), { uSize: { value: 0.05 }, uWaver: { value: 1.3 } });
+  { // leaves, in a wind: small turning squares
+    const N = 90, geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from([-1, -0.6, 0, 1, -0.6, 0, 1, 0.6, 0, -1, 0.6, 0]), 3)); geo.setIndex([0, 1, 2, 0, 2, 3]);
+    const s = seeds(N); geo.setAttribute('seed', new THREE.InstancedBufferAttribute(s.array, 3)); geo.instanceCount = N;
+    add('leaves', new THREE.Mesh(geo, mat(`varying float vA; varying vec2 vS;
+void main() {
+	vec3 p = gsWhere(); float t = uTime * ( 2.0 + 3.0 * seed.y ) + seed.x * 40.0;
+	p.y += sin( t * 0.6 ) * 0.7; p.z += cos( t * 0.45 ) * 0.6;
+	float d = distance( p, cameraPosition ), a = t * 1.3, b = t * 0.9 + seed.z * 6.0;
+	vA = smoothstep( 0.5 * uBox.x, 0.35 * uBox.x, d ) * step( gsRoof( p.xz ) + 0.1, p.y ) * step( fract( seed.z * 31.7 ), uAmt ) * step( 1.2, d );
+	vec3 q = position * 0.085; q = vec3( q.x * cos( a ), q.y * cos( b ) + q.x * sin( a ) * sin( b ), q.x * sin( a ) + q.y * sin( b ) );
+	vS = vec2( fract( seed.x * 17.0 ), 0.75 + 0.35 * cos( a ) );
+	gl_Position = projectionMatrix * viewMatrix * vec4( p + q * step( 0.02, vA ), 1.0 );
+}`, 'uniform vec3 uColor, uColor2; varying float vA; varying vec2 vS; void main() { if ( vA < 0.3 ) discard; gl_FragColor = vec4( mix( uColor, uColor2, vS.x ) * vS.y, 1.0 ); }', { side: THREE.DoubleSide, transparent: false, depthWrite: true })), V3(30, 9, 30), V3(-6, -0.7, 0), { uColor: { value: new THREE.Color(0xb8702a) }, uColor2: { value: new THREE.Color(0x8a8a3a) } });
+  }
+
+  const mod = (a, n) => ((a % n) + n) % n;
+  return {
+    group, all, thin: 1, // thin: fewer of everything, for a slow phone
+    /** want: how much of each there should be, 0 to 1. wind: x and z, paces a second. light: how lit the air is. */
+    update(dt, time, want, wind, light, out) {
+      for (const name in all) {
+        const f = all[name], w = out ? (want[name] || 0) * this.thin : 0;
+        f.amt += (w - f.amt) * Math.min(1, dt * (out ? 0.8 : 6));
+        f.obj.visible = f.amt > 0.02;
+        if (!f.obj.visible) continue;
+        const carried = name === 'rain' ? 1.1 : name === 'leaves' ? 0 : 0.55, v = f.vel;
+        const vx = name === 'leaves' ? wind.x : v.x + wind.x * carried, vz = name === 'leaves' ? wind.z : v.z + wind.z * carried;
+        // kept inside the box: the shader only ever needs where in it each one is, and a small number stays exact
+        f.off.set(mod(f.off.x + vx * dt, f.box.x), mod(f.off.y + v.y * dt, f.box.y), mod(f.off.z + vz * dt, f.box.z));
+        f.u.uTime.value = time; f.u.uAmt.value = f.amt;
+        if (f.u.uVel) f.u.uVel.value.set(vx, v.y, vz);
+        if (f.u.uColor) { f.base ||= f.u.uColor.value.clone(); f.u.uColor.value.copy(f.base).multiply(light); }
+        if (f.u.uColor2) { f.base2 ||= f.u.uColor2.value.clone(); f.u.uColor2.value.copy(f.base2).multiply(light); }
+      }
+    },
+  };
 }

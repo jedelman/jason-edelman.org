@@ -29,7 +29,7 @@ export class GameWorld {
       const r = this.w.fire(f.machine, f.transition, f.params);
       if (!r.fired) throw new Error(`the start log was refused at ${f.machine} ${f.transition}: ${r.reason}`);
     }
-    this.startLength = start.length;
+    this.startLog = start; this.startLength = start.length;
     this.log = [];
     this.version = 0;
     this.heard = []; // the firings of this session, newest last, for the chronicle

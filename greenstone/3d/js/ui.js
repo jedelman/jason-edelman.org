@@ -1,67 +1,866 @@
-// Everything on the glass: the HUD, what she can do, talk, menus, notices.
+// Everything on the glass: what she can do, her life in a fight, talk, choices, her satchel, the map, the title.
 //
-// Other systems call say, menu, notice, toast and boss; nothing else writes to the page. While a talk or a menu is open
-// `modal` is true and the world stands still.
+// Other systems call say, menu, notice, toast and boss; nothing else writes to the page. While a talk, a choice, the
+// satchel or the map is open, `modal` is true and the world stands still.
+//
+// Two materials (index.html has their look). What the moment tells her is chalk on slate, and is wiped. What lasts is
+// ink on linen. Nothing stays on the glass that isn't about to matter: her life is there in a fight and gone after it.
+import { forget } from './world.js';
+import { forgetBody } from './body.js';
+import { CW, CD, cellX, cellZ, noise } from './kit.js';
+
+// Every sentence a player can read that this file holds, and where it's from: 'v1' (the 2D game), 'facts'
+// (data/world.json), 'design' (claude-memory, drafts/greenstone/design.md), 'new' (this file's, for Jason's pass, which
+// includes any line that rewords one of theirs).
+const WORDS = {
+  begin: ['Begin', 'v1'], goOn: ['Go on', 'new'], again: ['Start again', 'new'],
+  soundOn: ['Sound: on', 'v1'], soundOff: ['Sound: off', 'v1'],
+  againAsk: ['Erase your save and begin again from nothing?', 'v1'], againYes: ['Begin again from nothing', 'v1'], againCost: ['erases your save', 'v1'], againNo: ['Keep what you have', 'new'],
+  more: ['continue', 'v1'], done: ['close', 'v1'],
+
+  satchel: ['Your satchel', 'v1'], back: ['Back to the fields', 'v1'], waiting: ['The fields will wait. They are good at waiting.', 'v1'],
+  hold: ['What you hold', 'new'], mercy: ['Mercy', 'v1'], table: ['The table', 'new'], seen: ["What you've seen", 'new'], set: ['Settings', 'new'],
+  food: ['Food', 'new'], recipes: ['Recipes', 'new'], other: ['And', 'new'],
+  acorns: ['Acorns', 'v1'], acornsFor: ["For Tamsin's pot, and for the sling.", 'new'], cordial: ['Dandelion cordial', 'v1'], cordialFor: ['Sip it when you are hurt. Your flask is full again at every hearth.', 'new'],
+  meal: ['What you ate at the last hearth. It lasts until you rest or fall.', 'new'],
+  mercyLede: ['Old Delve can cast her again if somebeast brings the pieces home.', 'v1'], out: ['Out there.', 'v1'], carry: ["Take it to Old Delve. He's in the garden, by the bell frame.", 'new'], whole: ["That's all of her.", 'v1'],
+  tableLede: ["Who's come home to Greenstone.", 'new'], with: ['With you', 'new'], potOnce: ['It wore a pot for Tally once.', 'new'], potsOnce: ['They wore pots for Tally once.', 'new'], fromCrew: ['from', 'new'],
+  seenNone: ['Nothing written here yet. Look closely at things, and ask who lives here.', 'new'], open: ['Still asking', 'new'], tied: ['These go together', 'new'], answered: ['Answered', 'new'], saw: ['Seen', 'new'], read: ['Beasts you have read', 'new'], books: ['Books and paths', 'new'],
+  sound: ['Sound', 'v1'], music: ['Music', 'new'], invert: ['Turn looking up and down over', 'new'], shake: ['Shake when a blow lands', 'new'], on: ['on', 'v1'], off: ['off', 'v1'], how: ['Your hands', 'new'],
+  log: ["The world's log holds {n} firings, and that log is your save.", 'new'],
+
+  mapTitle: ['The Fields about Greenstone', 'v1'], mapShut: ['Close the map', 'v1'], unwalked: ['Not yet walked.', 'v1'], mapKey: ["Flames: hearths. Red stones: the fox's captains.", 'v1'], mapAt: ['You are at {place}.', 'new'], mapPick: ['Choose a kindled hearth to walk to.', 'v1'], burnt: ['burnt', 'facts'],
+
+  season: { spring: ['Spring', 'design'], summer: ['Summer', 'design'], autumn: ['Autumn', 'design'], winter: ['Winter', 'design'] },
+  week: ['the {nth} week', 'new'],
+  nth: ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth'],
+  burning: { haze: ['There is smoke on the horizon.', 'new'], ash: ['There is ash in the east.', 'new'], embers: ["The Carr's water has gone grey, and crews prowl the hill.", 'new'], redsky: ['The night stays red. The Library is under siege.', 'new'] },
+
+  // what a thing she holds is for, when neither the facts nor finds.js (WORDS.tool) says
+  things: {
+    'tool/blade': ['The old porter carried it.', 'v1'],
+    'food/pasty': ["Short pastry, a thumb's depth of filling, steaming when it's cut.", 'v1'], 'food/broth': ['Green as a May ditch and twice as good for you.', 'v1'], 'food/crumble': ["The blackberries came off the fox's hedges, which seems only fair.", 'v1'],
+    'food/cordial': ['Dandelion cordial, for somebeast else.', 'new'], 'food/stew1': ["From the Library's larder.", 'facts'],
+  },
+  beasts: {
+    'npc/rue': ['Keeps the Library, and the fire in it.', 'new'], 'npc/tamsin': ['Every hearth in the fields has one of her pots on it.', 'new'], 'npc/delve': ['He can cast Mercy again, piece by piece.', 'new'],
+    'npc/wend': ['When he had eyes he could walk inside the hedges from here to the sea.', 'new'], 'npc/wick': ['Wick rows. Ask.', 'v1'], 'npc/thrift': ['Likes the gap left open, to see out.', 'new'],
+  },
+  // Mercy's eight parts, top to bottom (v1's SHARDS and SHARD_LORE)
+  parts: [
+    ["Mercy's Crown", 'The top of the bell, where she hung. Still warm, somehow.', 'v1'],
+    ["Mercy's Canons", 'The loops she was hung by. They have held her up for three hundred winters.', 'v1'],
+    ["Mercy's Shoulder", "Her shoulder. The bellfounders say a bell's voice lives here.", 'v1'],
+    ["Mercy's Waist", 'Her waist. Somebeast has scratched a tally into it: four strokes and a bar, four strokes and a bar.', 'v1'],
+    ["Mercy's Sound-Bow", 'The thick ring where the clapper struck. It hums if you breathe on it.', 'v1'],
+    ["Mercy's Lip", 'Her lip, the last edge before the air.', 'v1'],
+    ["Mercy's Clapper", 'The tongue that struck her. Without it she could only be looked at.', 'v1'],
+    ["Mercy's Inscription", 'The band of letters round her middle: I CALL ALL TO SUPPER AND ALL TO SLEEP.', 'v1'],
+  ],
+  verbs: { walk: ['Walk', 'v1'], run: ['Run', 'v1'], look: ['Look round', 'design'], act: ['Act', 'new'], strike: ['Strike', 'v1'], heavy: ['Heavy blow', 'v1'], guard: ['Guard', 'v1'], roll: ['Roll', 'v1'], lock: ['Lock on to a beast', 'new'], sip: ['Sip cordial', 'v1'], item: ['Sling an acorn', 'new'], map: ['Map', 'v1'], menu: ['Satchel', 'new'] },
+  touchWords: { act: ['Act', 'new'], strike: ['Strike', 'v1'], heavy: ['Heavy', 'v1'], guard: ['Guard', 'v1'], roll: ['Roll', 'v1'], lock: ['Lock', 'v1'], sip: ['Sip', 'v1'], item: ['Sling', 'design'] },
+  touchHow: { walk: ['Left thumb walks', 'v1'], run: ['Push the left thumb right out to run', 'new'], look: ['Right thumb looks', 'v1'] },
+  // each verb, in place, the first time it matters
+  lessons: {
+    walk: ['Walk', 'v1'], look: ['Look round', 'design'], lookMouse: ['Move the mouse to look round', 'new'], run: ['Run', 'v1'], strike: ['Strike', 'v1'], heavy: ['Swing a heavy blow', 'new'], guard: ['Hold it to guard', 'new'], roll: ["Roll. A red blow can't be guarded", 'new'], lock: ['Lock on to one beast', 'new'], sip: ['Sip your cordial', 'new'], map: ['Your map', 'new'], menu: ['Your satchel', 'v1'],
+    walkTouch: ['Left thumb walks', 'v1'], lookTouch: ['Right thumb looks', 'v1'], runTouch: ['Push your thumb right out to run', 'new'],
+  },
+};
+const w = (k, o) => { let s = k.split('.').reduce((a, b) => a?.[b], WORDS)?.[0] ?? ''; if (o) for (const n in o) s = s.replace(`{${n}}`, o[n]); return s; };
+const cap = (s) => String(s || '').replace(/^./, (c) => c.toUpperCase());
+
+// The buttons, as input.js reads them. A space is "and", a bar is "or".
+const BUTTONS = {
+  keys: { walk: 'W A S D', run: 'Shift', look: 'Q C', act: 'E', strike: 'Click|J', heavy: 'F', guard: 'Right-click|L', roll: 'Space', lock: 'Tab', sip: 'R', item: 'X', map: 'M', menu: 'I|Esc', ok: 'E', back: 'Esc' },
+  pad: { walk: 'Left stick', run: 'B', look: 'Right stick', act: 'A', strike: 'RB', heavy: 'RT', guard: 'LB', roll: 'B', lock: 'R3', sip: 'X', item: 'Y', map: 'View', menu: 'Menu', ok: 'A', back: 'B' },
+};
+const PAGE = 'player/page', YES = 'status/yes';
+const FALLBACK = { gnaw: 0, buzzard: 1, brackwater: 2, oldsmoke: 3, ninefold: 4, stillwater: 5, ratking: 6, hollowhorn: 7 }; // v1's shares, for a piece the facts haven't named
+
 const $ = (id) => document.getElementById(id);
+const el = (tag, cls = '', text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seen = new WeakMap(); // the last thing written to an element, so a step that changes nothing touches nothing
+const put = (n, k, v) => { let m = seen.get(n); if (!m) seen.set(n, (m = {})); if (m[k] === v) return false; m[k] = v; if (k[0] === '#') return true; if (k === 'text') n.textContent = v; else if (k === 'html') n.innerHTML = v; else if (k === 'hidden') n.hidden = v; else n.style[k] = v; return true; };
 
 export function makeUI(X) {
-  const { input } = X;
-  let talk = null, menu = null, toastText = '', toastT = 0, noticeText = null, noticeT = 0, placeShown = '', placeT = 0, helpMode = 'keys';
-  const HELP = {
-    keys: 'Move WASD · run Shift · turn the camera with the mouse, or Q and C · act E',
-    pad: 'Move with the left stick · run B · turn the camera with the right stick · act Ⓐ',
-    touch: 'Left thumb moves (push far to run) · right thumb turns the camera · ● acts',
-  };
+  const { input, G, body, bus, THREE } = X;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  if (still.matches && !body.flag('shake/asked')) { body.s.settings.shake = false; body.flag('shake/asked', 1); }
+  let talk = null, menu = null, book = null, map = null, titled = !X.Q.has('play'), black = 0, age = 0, time = 0;
+  let notice = null, noticeT = 0, toastText = '', toastT = 0;
+  const noticeQ = [], toastQ = [];
+  const settings = body.s.settings;
+  const over = $('over'), tick = (what) => bus.emit('ui', { what });
+  const mode = () => (input.mode === 'touch' || input.mode === 'pad' ? input.mode : 'keys');
+  if (matchMedia('(pointer: coarse) and (hover: none)').matches) input.mode = 'touch';
+
   const ui = {
-    get modal() { return !!(talk || menu); },
-    hint: (verb) => ({ act: { keys: 'E', pad: 'Ⓐ', touch: '●' } }[verb]?.[input.mode] || ''),
+    get modal() { return !!(talk || menu || book || map); },
+    /** The button for a verb, on the device in hand: 'E', 'A', or the word on the touch button. */
+    hint: (verb) => (mode() === 'touch' ? w(`touchWords.${verb}`) : (BUTTONS[mode()][verb] || '').split('|')[0]),
     /** Somebeast speaks. lines: strings, or functions run when they're reached. Resolves when it's over. */
-    say(who, lines) { return new Promise((done) => { talk = { who, lines: [...lines], i: 0, done }; input.release(); step(); }); },
+    say(who, lines) { return new Promise((done) => { talk?.done(); opening(); talk = { who, lines: [...lines], i: 0, done, node: talkNode(), age: 0 }; over.append(talk.node); shown(); step(); }); },
     /** A list to choose from. opts: [{ label, small, cost, disabled, go }]. Resolves with the choice, or null if left. */
-    menu(title, opts, { lede = '' } = {}) { return new Promise((done) => { menu = { title, lede, opts, sel: Math.max(0, opts.findIndex((o) => !o.disabled)), done }; input.release(); }); },
+    menu(title, opts, { lede = '' } = {}) {
+      return new Promise((done) => {
+        if (menu) { const m = menu; menu = null; m.node.remove(); m.done(null); }
+        opening();
+        menu = { title, lede, opts, sel: Math.max(0, opts.findIndex((o) => !o.disabled)), done, age: 0 };
+        menu.node = menuNode(menu); over.append(menu.node); shown(); mark(menu.rows, menu.sel);
+      });
+    },
     /** Large words in the middle of the screen: a captain down, a piece of Mercy found. */
-    notice(big, small = '', { red = false } = {}) { noticeText = { big, small, red }; noticeT = red ? 2.6 : 4.2; },
+    notice(big, small = '', { red = false } = {}) {
+      const n = { big, small, red, t: Math.max(red ? 2.8 : 4.2, (big.length + small.length) / 17) };
+      if (notice && noticeT > 0 && notice.t - noticeT < 1.6) noticeQ.push(n); else showNotice(n);
+    },
     /** One line, for something small. */
-    toast(text, t = 4) { toastText = text; toastT = t; },
+    toast(text, t = 4) { if (!text) { toastT = 0; toastQ.length = 0; } else if (toastT > 0 && toastText !== text && toastAge < 1.2) toastQ.push([text, t]); else { toastText = text; toastT = t; toastAge = 0; } },
     /** A captain's name and life along the foot of the screen; null takes it away. */
-    boss(b) { ui._boss = b; },
-    close() { talk?.done(); talk = null; menu?.done(null); menu = null; },
+    boss(b) { ui._boss = b; if (b) meet(b.id || b.node || b.def?.id); },
+    /** What she holds, Mercy, the table, what she's seen, the settings. tab: hold, mercy, table, seen or set. Resolves when shut. */
+    satchel(tab) { return new Promise((done) => { if (book) shutBook(); opening(); book = { tab: tab || book?.tab || lastTab, done, zone: 'tabs', rows: [], age: 0 }; book.node = bookNode(); over.append(book.node); shown(); showTab(book.tab); tick('open'); }); },
+    settings() { return ui.satchel('set'); },
+    /** The map. choose: places to pick one of (kindled hearths, say); resolves with the one picked, or null. */
+    map({ choose = null, title = '' } = {}) { return new Promise((done) => { if (map) shutMap(null); opening(); map = makeMap(X, { choose, title, done, still: still.matches }); over.append(map.node); shown(); map.open(); tick('open'); }); },
+    /** Something of a system's for the map: where her dropped satchel lies, a sapling. pos null takes it off. */
+    pin(id, pos, kind = 'satchel') { if (pos) pins.set(id, { pos, kind }); else pins.delete(id); },
+    close() { const t = talk, m = menu; talk = menu = null; t?.node.remove(); m?.node.remove(); t?.done(); m?.done(null); if (map) shutMap(null); if (book) shutBook(); shown(); },
     /** For tests: what's open. */
-    get state() { return { talk: talk && { who: talk.who, line: talk.lines[talk.i] }, menu: menu && { title: menu.title, sel: menu.sel, opts: menu.opts.map((o) => o.label) }, toast: toastT > 0 ? toastText : '', notice: noticeT > 0 ? noticeText : null }; },
+    get state() {
+      return { talk: talk && { who: talk.who, line: talk.lines[talk.i], top: talk.node.classList.contains('top') }, menu: menu && { title: menu.title, sel: menu.sel, opts: menu.opts.map((o) => o.label) },
+        toast: toastT > 0 ? toastText : '', notice: noticeT > 0 ? { big: notice.big, small: notice.small, red: notice.red } : null, satchel: book && { tab: book.tab, zone: book.zone, sel: book.sel ?? -1 }, map: map && { places: map.places(), sel: map.sel }, teach: lesson?.id || '', title: titled };
+    },
     update,
+    /** A step while the title is up: main.js calls it until the game begins. */
+    title() { if (titled) stepTitle(); },
   };
+  let toastAge = 0, lastTab = 'hold';
+
+  // ---------------------------------------------------------------- opening and shutting, and the mouse
+  let had = false, letGo = 0, shutAt = -9;
+  const release = input.release.bind(input);
+  input.release = () => { letGo = performance.now(); release(); }; // so a mouse let go on purpose isn't read as Escape
+  function opening() { if (!ui.modal) had = input.locked || had && performance.now() - letGo < 400; input.release(); }
+  function shown() {
+    const open = ui.modal;
+    over.hidden = !open;
+    if (open) return; shutAt = performance.now();
+    document.activeElement?.blur?.();
+    if (had && mode() === 'keys') take();
+    had = false;
+  }
+  function take() { try { input.el.requestPointerLock?.()?.catch?.(() => {}); } catch { /* not allowed here: a drag still turns the camera */ } }
+  // Escape gives the mouse back before the page hears a key, so losing the mouse while she's walking opens the satchel.
+  document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && !titled && !ui.modal && performance.now() - letGo > 400) { ui.satchel(); had = true; } });
+  // The choices are real buttons with the focus on them, for a screen reader; input.js already hears Enter and Space.
+  over.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') e.preventDefault(); });
+  over.addEventListener('keyup', (e) => { if (e.code === 'Space') e.preventDefault(); });
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'Tab') return;
+    if (ui.modal) { e.preventDefault(); input.press(book && !menu ? (e.shiftKey ? 'tabBack' : 'tabOn') : e.shiftKey ? 'up' : 'down'); }
+  }, true);
+  over.addEventListener('touchstart', () => { input.mode = 'touch'; }, { passive: true });
+  over.addEventListener('click', () => { if (talk && !menu && talk.age > 0.15) page(); });
+
+  const mark = (rows, sel, focus = true) => rows.forEach((r, i) => { r.classList.toggle('sel', i === sel); if (i === sel) { if (focus) r.focus({ preventScroll: true }); r.scrollIntoView({ block: 'nearest' }); } });
+  const caps = (verb, m = mode()) => {
+    const s = el('span', 'caps'), names = m === 'touch' ? '' : BUTTONS[m][verb] || '';
+    names.split('|').forEach((alt, i) => { if (!alt) return; if (i) s.append(el('span', '', 'or')); (m === 'keys' ? alt.split(' ') : [alt]).forEach((k) => s.append(el('kbd', m === 'pad' ? 'pad' : '', k))); });
+    return s;
+  };
+
+  // ---------------------------------------------------------------- talk
+  function talkNode() {
+    const n = el('div', 'linen'); n.id = 'talk'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-live', 'polite');
+    n.append(el('div', 'who'), el('div', 'line'), el('div', 'more'));
+    return n;
+  }
   function step() {
-    while (talk && talk.i < talk.lines.length && typeof talk.lines[talk.i] === 'function') { talk.lines[talk.i](); talk.i++; }
-    if (talk && talk.i >= talk.lines.length) { const d = talk.done; talk = null; d(); }
+    while (talk && talk.i < talk.lines.length && typeof talk.lines[talk.i] === 'function') { const f = talk.lines[talk.i++]; f(); }
+    if (!talk) return;
+    if (talk.i >= talk.lines.length) { const t = talk; talk = null; t.node.remove(); shown(); t.done(); return; }
+    const [who, line, more] = talk.node.children, text = String(talk.lines[talk.i]);
+    put(who, 'text', talk.who || ''); put(who, 'hidden', !talk.who);
+    put(line, 'text', text); line.classList.toggle('long', text.length > 190);
+    more.replaceChildren(caps('ok'), el('span', '', talk.lines.slice(talk.i + 1).some((l) => typeof l !== 'function') ? w('more') : w('done')));
+    talk.node.scrollTop = 0;
+    // The strip lies along the foot of the screen, unless that's where the speaker's head is.
+    const y = headY(talk.who); talk.node.classList.toggle('top', y !== null && y > innerHeight - talk.node.offsetHeight - 6);
   }
-  /** Every step, last. h: what main.js gathered { prompt, read, place, status, log, chron, fade }. */
-  function update(dt, h) {
-    if (talk) { if (input.hit.act || input.hit.ok || input.hit.strike || input.hit.roll) { talk.i++; step(); } }
-    else if (menu) {
-      const n = menu.opts.length, go = (d) => { for (let k = 0; k < n; k++) { menu.sel = (menu.sel + d + n) % n; if (!menu.opts[menu.sel].disabled) break; } };
-      if (input.hit.up) go(-1);
-      if (input.hit.down) go(1);
-      const pick = input.digit ? input.digit - 1 : input.hit.ok || input.hit.act || input.hit.strike ? menu.sel : -1;
-      if (menu.opts[pick] && !menu.opts[pick].disabled) { const o = menu.opts[pick], d = menu.done; menu = null; o.go?.(); d(o); }
-      else if (input.hit.back || input.hit.menu) { const d = menu.done; menu = null; d(null); }
+  function page() { if (!talk) return; tick('ok'); talk.i++; talk.age = 0; talk.born = performance.now(); step(); }
+  const byName = (name) => { for (const [k, alts] of G.w.facts) if (k.endsWith('\u0000name') && alts.some((v) => v.str === name)) return k.split('\u0000')[0]; return null; };
+  const v = new THREE.Vector3();
+  function headY(who) {
+    if (!who || !X.P || !X.lib) return null;
+    const id = byName(who), p = id && (X.sys.people?.where?.(id) || X.sys.combat?.foes?.find((f) => f.id === id)?.pos || X.lib.spots?.[id]?.pos);
+    if (!p || Math.hypot(p.x - X.P.pos.x, p.z - X.P.pos.z) > 14) return null;
+    X.camera.updateMatrixWorld(); v.set(p.x, p.y + 0.35, p.z).project(X.camera); // its chest: a head just over the edge of the page isn't enough
+    return v.z < 1 ? (0.5 - v.y / 2) * innerHeight : null;
+  }
+
+  // ---------------------------------------------------------------- a list to choose from
+  function rowNode(o, i, pick, hover) {
+    const b = el('button', 'row'); b.type = 'button'; b.tabIndex = -1;
+    const left = el('span', '', o.label); if (o.small) left.append(el('small', '', o.small)); b.append(left);
+    if (o.cost !== undefined && o.cost !== '' && o.cost !== null) { const c = el('span', 'cost', String(o.cost)); if (/^\d+$/.test(String(o.cost))) c.insertAdjacentHTML('beforeend', ART.acorn); b.append(c); }
+    if (o.side) b.append(o.side);
+    if (o.disabled) b.setAttribute('aria-disabled', 'true');
+    b.addEventListener('click', (e) => { e.stopPropagation(); pick(i); });
+    b.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) hover(i); });
+    return b;
+  }
+  function menuNode(m) {
+    const n = el('div', 'linen'); n.id = 'menu'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', m.title);
+    n.append(el('h2', '', m.title)); if (m.lede) n.append(el('p', 'lede', m.lede));
+    const box = el('div', 'rows'); n.append(box);
+    m.rows = m.opts.map((o, i) => rowNode(o, i, choose, (k) => { if (menu === m && !o.disabled && m.sel !== k) { m.sel = k; mark(m.rows, k); } }));
+    box.append(...m.rows); n.addEventListener('click', (e) => e.stopPropagation());
+    return n;
+  }
+  function choose(i) { const o = menu?.opts[i]; if (!o || o.disabled) return; const m = menu; menu = null; m.node.remove(); shown(); tick('ok'); o.go?.(); m.done(o); }
+  function leave() { const m = menu; menu = null; m.node.remove(); shown(); tick('back'); m.done(null); }
+  function stepMenu(hit) {
+    const n = menu.opts.length, go = (d) => { let s = menu.sel; for (let k = 0; k < n; k++) { s = (s + d + n) % n; if (!menu.opts[s].disabled) break; } if (s !== menu.sel) { menu.sel = s; tick('move'); } mark(menu.rows, menu.sel); };
+    if (hit.up) go(-1);
+    if (hit.down) go(1);
+    if (input.digit && menu.opts[input.digit - 1]) choose(input.digit - 1);
+    else if (hit.ok || hit.act || hit.strike) choose(menu.sel);
+    else if ((hit.back || hit.menu) && menu.age > 0.1) leave();
+  }
+
+  // ---------------------------------------------------------------- what the facts say she holds, knows and has met
+  const every = (fn) => { for (const [k, alts] of G.w.facts) { const i = k.indexOf('\u0000'); fn(k.slice(0, i), k.slice(i + 1), alts); } };
+  const has = (alts, node) => alts.some((a) => a.node === node);
+  const line = (id) => G.one(id, 'line') || G.one(id, 'text') || X.sys.finds?.WORDS?.tool?.[id]?.[1] || w(`things.${id}`);
+  const nameOf = (id) => cap(id.startsWith('food/') ? X.crews.dish(id) : X.thing(id));
+  function pieces() {
+    const out = [];
+    every((s, p, alts) => { if (p === 'isPiece' && has(alts, YES)) out.push(s); });
+    return out.sort().map((id) => {
+      const name = G.one(id, 'name') || '', by = G.one(id, 'heldBy');
+      let i = WORDS.parts.findIndex(([n]) => name && n.toLowerCase().includes(name.toLowerCase().replace(/^(mercy's|the|her) /, '')));
+      if (i < 0) i = FALLBACK[id.split('/')[1]] ?? -1;
+      return { id, i, by, state: by === 'npc/delve' ? 'given' : by === PAGE ? 'found' : 'lost', text: G.one(id, 'line') || G.one(id, 'text') || '' };
+    });
+  }
+  const bellNow = () => { const st = Array(8).fill('lost'); for (const p of pieces()) if (p.i >= 0) st[p.i] = p.state; const m = G.one('mercy/bell', 'state'), whole = m === 'cast' || m === 'rung'; if (whole) st.fill('given'); return { st, whole }; };
+  function knows() {
+    const out = new Set();
+    every((s, p, alts) => { if (p === 'holder' && has(alts, PAGE)) { const of = G.one(s, 'of'); if (of) out.add(of); } });
+    return out;
+  }
+  const flask = () => { let h = ''; for (let k = 0; k < body.maxSips; k++) h += bottle(k < body.s.sips); return h; };
+
+  // ---------------------------------------------------------------- the satchel
+  const TABS = ['hold', 'mercy', 'table', 'seen', 'set'];
+  function when() {
+    const s = String(G.one('sky/greenstone', 'season') || '').split('/').pop(), n = X.sys.hearths?.week?.n || (body.s.weeks || 0) + 1;
+    return `${w(`season.${s}`)}${s ? ', ' : ''}${w('week', { nth: WORDS.nth[n - 1] || `${n}th` })}. ${w(`burning.${G.one('fire/burning', 'state')}`)}`;
+  }
+  function bookNode() {
+    const n = el('div', 'linen'); n.id = 'book'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', w('satchel'));
+    const head = el('header'), h = el('div'); h.append(el('h2', '', w('satchel')), el('p', '', when()));
+    const x = el('button', 'shut', w('done')); x.tabIndex = -1; x.addEventListener('click', shutBook); x.setAttribute('aria-label', w('back'));
+    head.append(h, x);
+    const tabs = el('div'); tabs.id = 'tabs'; tabs.setAttribute('role', 'tablist');
+    book.tabs = TABS.map((t) => { const b = el('button', 'tab', w(t)); b.setAttribute('role', 'tab'); b.tabIndex = -1; b.addEventListener('click', () => { showTab(t); tick('move'); }); tabs.append(b); return b; });
+    book.tale = el('div'); book.tale.id = 'tale'; book.tale.tabIndex = -1; book.tale.setAttribute('role', 'tabpanel');
+    n.append(head, tabs, book.tale);
+    return n;
+  }
+  function shutBook() { const b = book; if (!b) return; book = null; b.node.remove(); shown(); tick('back'); b.done(null); }
+  function showTab(t) {
+    book.tab = lastTab = t; book.rows = []; book.sel = -1; book.zone = 'tabs';
+    book.tabs.forEach((b, i) => { b.setAttribute('aria-selected', String(TABS[i] === t)); if (TABS[i] === t) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'center' }); } });
+    book.tale.replaceChildren(...PAGES[t]()); book.tale.scrollTop = 0;
+  }
+  const entry = (art, name, text, more) => { const li = el('li'); li.insertAdjacentHTML('beforeend', art); const d = el('div'); d.append(el('b', '', name)); if (text) d.append(el('span', '', text)); if (more) d.append(more); li.append(d); return li; };
+  const list = (cls, items) => { const u = el('ul', cls); u.append(...items); return u; };
+  const PAGES = {
+    hold() {
+      const held = []; every((s, p, alts) => { if (p === 'heldBy' && has(alts, PAGE) && !s.startsWith('piece/') && !s.startsWith('satchel/')) held.push(s); });
+      const order = ['tool/blade', 'tool/lid', 'tool/sling', 'tool/lantern', 'tool/billhook', 'tool/pole', 'tool/mattock', 'tool/rope', 'tool/coracle', 'tool/call'], rank = (id) => (order.indexOf(id) + 1 || 99), kind = (k) => held.filter((id) => id.startsWith(k)).sort((a, b) => rank(a) - rank(b));
+      const thing = (id) => entry(art(id), nameOf(id), line(id)), out = [];
+      const fl = el('div', 'sips'); fl.innerHTML = `${flask()}`;
+      const carried = [...kind('tool/').map(thing), entry(ART.flask, w('cordial'), w('cordialFor'), fl)];
+      if (body.s.acorns || body.flag('acorns')) carried.push(entry(ART.acorn, `${w('acorns')}: ${body.s.acorns}`, w('acornsFor')));
+      out.push(list('things', carried));
+      const food = kind('food/'); if (food.length || body.s.meal) { out.push(el('h3', '', w('food')), list('things', [...food.map(thing), ...(body.s.meal ? [entry(art(body.s.meal.food), nameOf(body.s.meal.food), w('meal'))] : [])])); }
+      const rec = [...knows()].filter((id) => id.startsWith('recipe/')); if (rec.length) out.push(el('h3', '', w('recipes')), list('things', rec.map((id) => entry(ART.recipe, nameOf(id), line(id)))));
+      const rest = held.filter((id) => !/^(tool|food)\//.test(id)); if (rest.length) out.push(el('h3', '', w('other')), list('things', rest.map(thing)));
+      return out;
+    },
+    mercy() {
+      let told = false; const { st, whole } = bellNow(), by = pieces(), box = el('div', 'mercy'), pic = el('div'); pic.innerHTML = bell(st, whole, 'ink');
+      const items = [1, 0, 2, 3, 7, 4, 5, 6].map((i) => { // top to bottom, as she hangs
+        const p = by.find((q) => q.i === i), li = el('li', st[i]); li.append(el('b', '', WORDS.parts[i][0]));
+        li.append(el('span', '', st[i] === 'lost' ? w('out') : (p?.text || WORDS.parts[i][1]) + (st[i] === 'found' && !told ? ((told = true), ` ${w('carry')}`) : ''))); return li;
+      });
+      box.append(pic, list('', items)); return [el('p', '', whole ? w('whole') : w('mercyLede')), el('br'), box];
+    },
+    table() {
+      const at = [], guests = {}, along = [], follow = [];
+      every((s, p, alts) => {
+        if (p === 'at' && has(alts, 'place/library') && /^(npc|captain|squirrel|folk)\//.test(s)) at.push(s);
+        if (p === 'at' && has(alts, 'place/library') && s.startsWith('member/') && G.one(s, 'leans') !== 'pole/tally') (guests[G.one(s, 'leftCrew') || G.one(s, 'memberOf') || ''] ||= []).push(s);
+        if (p === 'follows' && has(alts, PAGE) && !s.startsWith('captain/')) follow.push(s);
+      });
+      if (X.sys.companions?.who) for (const id of [].concat(X.sys.companions.who() || [])) along.push(id);
+      const n = at.length + Object.values(guests).reduce((a, g) => a + g.length, 0), row = el('div', 'bowls'); row.innerHTML = ART.bowl.repeat(Math.min(n + 1, 60)); // hers too
+      const items = at.sort((a, b) => a.startsWith('captain') - b.startsWith('captain') || a.localeCompare(b)).map((id) => entry(ART.bowl, cap(X.named(id) === id.split('/').pop() ? G.one(id, 'name') || X.named(id) : X.named(id)), G.one(id, 'line') || w(`beasts.${id}`)));
+      for (const [crew, g] of Object.entries(guests)) items.push(entry(ART.bowl, cap(`${w('fromCrew')} ${crew ? X.named(crew) : ''}`), g.length > 1 ? w('potsOnce') : w('potOnce')));
+      const out = [el('p', '', w('tableLede')), el('br'), row, list('things', items)];
+      if (along.length) out.push(el('h3', '', w('with')), list('things', along.map((id) => entry(ART.bowl, cap(G.one(id, 'name') || X.named(id)), G.one(id, 'line') || w(`beasts.${id}`)))));
+      return out;
+    },
+    // What she has seen, and the questions it asks. A deep fact is never said (design, "Depth"): when she's put one together,
+    // the questions it answers are tied together, and that's all.
+    seen() {
+      const k = knows(), text = (id) => G.one(id, 'text') || '', layer = (id) => Number(G.one(id, 'layer') ?? 0), qs = [], out = [], told = new Set();
+      every((s, p, alts) => { if (p === 'askedBy' && s.startsWith('q/')) { const from = alts.map((a) => a.node).find((x) => k.has(x) && layer(x) < 3); if (from) qs.push({ q: text(s), from, by: G.one(s, 'answeredBy') }); } });
+      const open = [], shut = [], knots = {};
+      for (const q of qs) { if (q.by && k.has(q.by)) { if (layer(q.by) >= 3) (knots[q.by] ||= []).push(q); else { shut.push(q); told.add(q.by); } } else open.push(q); }
+      const saw = [...k].filter((id) => /^(detail|fact|sign)\//.test(id) && layer(id) < 3 && !told.has(id) && text(id)).sort((a, b) => layer(a) - layer(b));
+      const tied = Object.values(knots).map((g) => { const li = el('li', 'knot'); li.append(...g.map((q) => el('q', '', q.q))); return li; }), ask = open.map((q) => { const li = el('li'); li.append(el('q', 'open', q.q)); return li; });
+      if (ask.length) out.push(el('h3', '', w('open')), list('seen', ask));
+      if (tied.length) out.push(el('h3', '', w('tied')), list('seen', tied));
+      if (shut.length) out.push(el('h3', '', w('answered')), list('seen', shut.map((q) => { const li = el('li'); li.append(el('q', '', q.q), el('span', 'a', text(q.by))); return li; })));
+      if (saw.length) out.push(el('h3', '', w('saw')), list('seen', saw.map((id) => el('li', '', text(id)))));
+      const read = [...k].filter((id) => id.startsWith('member/')); if (read.length) out.push(el('h3', '', w('read')), list('seen', read.sort().map((id) => el('li', '', `${cap(X.named(id))} ${G.one(id, 'tell') || ''}.`))));
+      const books = [...k].filter((id) => /^(book|path)\//.test(id)); if (books.length) out.push(el('h3', '', w('books')), list('things', books.map((id) => entry(ART.book, nameOf(id), G.one(id, 'line') || G.one(id, 'text') || ''))));
+      return out.length ? out : [el('p', '', w('seenNone'))];
+    },
+    set() {
+      const out = [el('p', '', w('waiting')), el('br')], box = el('div', 'set'); out.push(box);
+      const slide = (key) => { const s = el('span', 'slide'); const draw = () => { s.replaceChildren(...Array.from({ length: 10 }, (_, i) => el('i', i < Math.round(settings[key] * 10) ? 'on' : ''))); }; draw(); return { side: s, move: (d) => { settings[key] = clamp(Math.round(settings[key] * 10 + d) / 10); draw(); saveSettings(key); }, aria: () => Math.round(settings[key] * 10) }; };
+      const flip = (key) => { const s = el('span', 'cost', w(settings[key] ? 'on' : 'off')); return { side: s, move: () => { settings[key] = !settings[key]; s.textContent = w(settings[key] ? 'on' : 'off'); saveSettings(key); } }; };
+      const rows = [['sound', slide('sound')], ['music', slide('music')], ['invert', flip('invertY')], ['shake', flip('shake')], ['again', { move: startAgain, small: w('againCost') }]];
+      book.rows = rows.map(([key, r], i) => {
+        const b = rowNode({ label: w(key), small: r.small, side: r.side }, i, (k) => { pickRow(k); if (r.aria) r.move(settings[key] >= 1 ? -10 : 1); else r.move(1); }, (k) => { if (book.sel !== k) pickRow(k, false); });
+        b.move = r.move; b.slides = !!r.aria; b.last = key === 'again'; return b;
+      });
+      box.append(...book.rows);
+      const m = mode(), dl = m === 'touch' ? list('seen', Object.keys(WORDS.touchHow).map((k) => el('li', '', `${w(`touchHow.${k}`)}.`))) : el('dl', 'keys'); // the buttons under her thumbs say what they do
+      if (m !== 'touch') for (const verb of Object.keys(WORDS.verbs)) {
+        if (verb === 'item' && !G.holds('tool/sling') || /strike|heavy|lock/.test(verb) && !G.holds('tool/blade') || verb === 'guard' && !G.holds('tool/lid')) continue;
+        const dt = el('dt'); dt.append(caps(verb)); dl.append(dt, el('dd', '', w(`verbs.${verb}`)));
+      }
+      out.push(el('h3', '', w('how')), dl); if (G.startLength + G.log.length) out.push(el('p', 'quiet', w('log', { n: G.startLength + G.log.length })));
+      return out;
+    },
+  };
+  function pickRow(i, scroll = true) { book.zone = i < 0 ? 'tabs' : 'rows'; book.sel = i; if (scroll) mark(book.rows, i); else mark(book.rows, i, true); if (i < 0) { book.rows.forEach((r) => r.classList.remove('sel')); book.tabs[TABS.indexOf(book.tab)].focus({ preventScroll: true }); book.tale.scrollTop = 0; } }
+  function saveSettings(key) { body.save(); bus.emit('settings', { key, ...settings }); tick('move'); }
+  function stepBook(hit) {
+    const i = TABS.indexOf(book.tab), turn = (d) => { showTab(TABS[(i + d + TABS.length) % TABS.length]); tick('move'); }, row = book.zone === 'rows' ? book.rows[book.sel] : null;
+    if (hit.menu && book.age > 0.25) return shutBook();
+    if (hit.map) { shutBook(); ui.map(); return; }
+    if (hit.back && book.age > 0.25) return row ? pickRow(-1) : shutBook();
+    if (hit.tabOn || (mode() === 'pad' && hit.strike)) return turn(1);
+    if (hit.tabBack || (mode() === 'pad' && hit.guard)) return turn(-1);
+    if (row) {
+      if (hit.up) { pickRow(book.sel - 1); tick('move'); }
+      else if (hit.down) { if (book.sel < book.rows.length - 1) { pickRow(book.sel + 1); tick('move'); } else book.tale.scrollBy({ top: 160 }); }
+      else if ((hit.left || hit.right) && !row.last) row.move(hit.right ? 1 : -1);
+      else if ((hit.ok || hit.act) && !row.slides) row.move(1);
+      return;
     }
-    toastT = Math.max(0, toastT - dt); noticeT = Math.max(0, noticeT - dt);
-    if (h.place !== placeShown) { placeShown = h.place; placeT = 0; $('place').textContent = h.place; }
-    placeT += dt;
-    $('place').style.opacity = String(Math.max(0, Math.min(1, placeT * 3, (3.2 - placeT) * 1.5)));
-    const p = h.prompt;
-    const text = talk ? `${talk.who}: ${talk.lines[talk.i]}` : menu ? `${menu.title}  ${menu.opts.map((o, i) => (i === menu.sel ? `[${o.label}]` : o.label)).join('  ')}` : p ? (p.go ? `${ui.hint('act')}  ${p.text}` : p.text) : '';
-    if ($('prompt').textContent !== text) $('prompt').textContent = text;
-    $('prompt').style.opacity = text ? '1' : '0';
-    const read = noticeT > 0 && noticeText ? `${noticeText.big}. ${noticeText.small}` : toastT > 0 ? toastText : h.read;
-    if ($('read').textContent !== read) $('read').textContent = read;
-    $('status').textContent = h.status; $('log').textContent = h.log;
-    $('chron').replaceChildren(...h.chron.map((x) => { const el = document.createElement('div'); el.textContent = x.text; el.style.opacity = String(x.opacity); return el; }));
-    $('act').hidden = input.mode !== 'touch';
-    if (input.mode !== helpMode) { helpMode = input.mode; $('help').textContent = HELP[helpMode] || HELP.keys; }
-    $('fade').style.opacity = String(h.fade);
+    if (hit.left) turn(-1);
+    else if (hit.right) turn(1);
+    else if (hit.down || hit.ok || hit.act) { if (book.rows.length) { pickRow(0); tick('move'); } else if (hit.down) book.tale.scrollBy({ top: 110 }); }
+    else if (hit.up) book.tale.scrollBy({ top: -110 });
   }
-  $('act').addEventListener('touchstart', (e) => { e.preventDefault(); input.pressAct(); }, { passive: false });
-  $('act').addEventListener('click', () => input.pressAct());
+  function startAgain() {
+    ui.menu(w('again'), [{ label: w('againNo') }, { label: w('againYes'), small: w('againCost'), go: () => { forget(); forgetBody(); try { sessionStorage.setItem('greenstone3d.go', '1'); } catch { /* it will show the title */ } location.reload(); } }], { lede: w('againAsk') });
+  }
+
+  // ---------------------------------------------------------------- the map: where she's been, kept with the save
+  const pins = new Map();
+  const cells = () => String(body.flag('map') || '').padEnd(128, '0').slice(0, 128);
+  function learn(list, how) { let s = cells(), was = s; for (const [c, r] of list) { if (c < 0 || r < 0 || c > 15 || r > 7) continue; const i = r * 16 + c; if (s[i] === '0' || (how === '1' && s[i] === '2')) s = s.slice(0, i) + how + s.slice(i + 1); } if (s !== was) body.flag('map', s); }
+  const around = (x, z, far) => { const out = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (Math.hypot((cellX(c + 0.5) - x) / CW, (cellZ(r + 0.5) - z) / CD) < far) out.push([c, r]); return out; };
+  const been = (id) => { const b = body.flag('been') || {}; if (!b[id]) body.flag('been', { ...b, [id]: 1 }); };
+  function meet(id) { if (typeof id === 'string' && id.startsWith('captain/') && !body.flag(`met/${id}`)) body.flag(`met/${id}`, 1); }
+  let mapT = 0, figured = false, home = false;
+  function wander(dt) {
+    if ((mapT -= dt) > 0 || !X.lib) return; mapT = 0.4;
+    const P = X.P, here = G.at(), x = P.pos.x, z = P.pos.z, c = Math.floor(x / CW + 8), r = Math.floor(z / CD + 3.5), rows = X.world.rows, g = (c, r) => rows[r]?.[c];
+    if (P.mode === 'fall') return;
+    been(here);
+    if (!home) { // the first step: she lives in the Library, so she knows it; and a log from before this map still says where she's walked
+      home = true; const all = (id) => { const out = []; rows.forEach((row, r) => [...row].forEach((ch, c) => { if (X.world.places[id]?.glyphs?.includes(ch)) out.push([c, r]); })); return out; };
+      learn(all('place/library'), '1'); been('place/library');
+      for (const f of [...(G.startLog || []), ...G.log]) if (f.machine === 'custom/walking' && f.params.there) { const id = f.params.there, at = all(id); if (!(body.flag('been') || {})[id]) learn([...at.slice(0, 1), ...at.slice(at.length >> 1, (at.length >> 1) + 1)], '1'); been(id); }
+    }
+    for (const [k, alts] of G.w.facts) if (k.startsWith('captain/') && !k.startsWith('captain/tally') && k.endsWith('\u0000at') && has(alts, here)) meet(k.split('\u0000')[0]);
+    const under = X.world.places[here]?.level === 'level/below', high = here === 'place/tower' && P.pos.y > X.lib.tower.top - 2;
+    if (P.mode === 'fly') learn(around(x, z, 1.7), '2'); // seen from the sky
+    else if (high) learn(around(x, z, 2.7), '2');
+    else if (!under) learn([[c, r], [c - 1, r], [c + 1, r], [c, r - 1], [c, r + 1]].filter(([a, b]) => g(a, b) && g(a, b) === g(c, r)), '1');
+    // "Reaching a chalk figure fills in your map of the land around it" (detail/mapfill), and one seen from the air counts
+    const f = X.lib.landmarks?.figure; if (f && !figured && Math.hypot(f.x - x, f.z - z) < (P.mode === 'fly' ? 34 : 13)) { figured = true; learn(around(f.x, f.z, 3.1), '2'); }
+  }
+  function shutMap(place) { const m = map; map = null; m.node.remove(); m.gone(); shown(); tick(place ? 'ok' : 'back'); m.done(place); }
+
+  // ---------------------------------------------------------------- the glass, while she's about
+  let L = 1, B = 1, sips = body.s.sips, bottles = '', vitT = 0, vit = 0, acT = 0, acN = 0, bellT = 0, bellSig = '', hurtT = 0, fight = false, wind = 0, red = 0, version = -1, holdsBlade = false, holdsLid = false, holdsSling = false;
+  $('acorns').innerHTML = `${ART.acorn}<span></span><b></b>`;
+  bus.on('fight', (e) => { fight = !!e.on; });
+  bus.on('hurt', (e) => { if (e.dmg > 0) hurtT = Math.max(hurtT, clamp(e.dmg / 26, 0.4, 1)); });
+  bus.on('acorns', (e) => { if (!e.n) return; acN = acT > 0 ? acN + e.n : e.n; acT = 3.4; if (!body.flag('acorns')) body.flag('acorns', 1); });
+  bus.on('begin', () => { titled = false; $('title').hidden = true; $('glass').hidden = false; if (!still.matches && !X.Q.has('manual')) black = 1; });
+  bus.on('windup', (e) => { wind = 1.6; if (e.red) red = 2.2; });
+  const breathing = () => X.sys.combat?.inFight ?? fight;
+  function hers(dt) {
+    const s = body.s, l = s.life / body.maxLife, b = clamp(s.breath / body.maxBreath), wide = Math.min(innerWidth * 0.44, 300), fighting = breathing();
+    if (Math.abs(l - L) > 0.001 || Math.abs(b - B) > 0.02 || sips !== s.sips) vitT = 5;
+    if (fighting || l < 0.34) vitT = Math.max(vitT, 2);
+    L = l; B = b;
+    const paying = !!menu?.opts.some((o) => /^\d+$/.test(String(o.cost ?? '')));
+    vitT = Math.max(0, vitT - dt); const want = vitT > 0 && !ui.modal ? (fighting ? 1 : 0.88) : paying ? 0.9 : 0; vit += clamp(want - vit, -dt * 1.6, dt * 6);
+    const op = vit.toFixed(2); put($('life'), 'opacity', op); put($('breath'), 'opacity', op); put($('flask'), 'opacity', op);
+    if (vit > 0) {
+      const k = clamp(l), W = Math.round(wide * (body.maxLife / 175));
+      put($('life'), 'width', `${W}px`); put($('breath'), 'width', `${Math.round(wide * 0.82 * (body.maxBreath / 160))}px`);
+      const [, spent, rush, flame] = $('life').children;
+      put(rush, 'transform', `scaleX(${k.toFixed(3)})`); put(spent, 'transform', `scaleX(${k.toFixed(3)})`); put(flame, 'transform', `translateX(${(W * k).toFixed(1)}px) scale(${(0.72 + 0.4 * k + (still.matches ? 0 : Math.sin(time * 13) * 0.05)).toFixed(3)})`); put(flame, 'opacity', k > 0 ? '1' : '0');
+      $('life').classList.toggle('low', k < 0.34);
+      put($('breath').firstElementChild, 'transform', `scaleX(${b.toFixed(3)})`); $('breath').classList.toggle('out', b < 0.18);
+      const full = `${s.sips}/${body.maxSips}`; if (bottles !== full) { bottles = full; $('flask').innerHTML = flask(); }
+    }
+    sips = s.sips;
+    acT = Math.max(0, acT - dt);
+    put($('acorns'), 'opacity', acT > 0 || paying ? '1' : '0');
+    if (acT > 0 || paying) { const [, n, d] = $('acorns').children; put(n, 'text', String(s.acorns)); put(d, 'text', acT > 0.4 && acN > 0 ? `+${acN}` : ''); }
+    bellT = Math.max(0, bellT - dt); put($('bell'), 'opacity', bellT > 0 && !book ? '1' : '0');
+    // hurt at the edges of the screen: a flash that fades, and a rim that stays while she's low
+    hurtT = Math.max(0, hurtT - dt * 1.7); put($('hurt'), 'opacity', (s.life > 0 ? Math.max(hurtT * 0.95, l < 0.3 ? 0.34 : 0) : 0).toFixed(2));
+  }
+
+  // what's marked on the land itself: who she's locked on to, and the life of a beast that's been hit
+  const bars = Array.from({ length: 8 }, () => { const n = el('div', 'foe'); n.append(el('i')); n.hidden = true; $('marks').append(n); return n; });
+  const hitAt = new WeakMap();
+  const tall = (f) => f.tall ?? f.height ?? f.def?.height ?? 1.25 * (typeof f.size === 'number' ? Math.max(0.8, f.size) : f.def?.size ?? 1);
+  const onScreen = (p, up) => { v.set(p.x, p.y + up, p.z).project(X.camera); return v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.1; };
+  function marks(dt) {
+    X.camera.updateMatrixWorld();
+    const lock = $('lock'), k = X.lock, on = !ui.modal && k?.pos && onScreen(k.pos, tall(k) * 0.55);
+    put(lock, 'hidden', !on);
+    if (on) put(lock, 'transform', `translate3d(${((v.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${((0.5 - v.y * 0.5) * innerHeight).toFixed(1)}px,0)`);
+    let n = 0;
+    if (!ui.modal) for (const f of X.sys.combat?.foes || []) {
+      let h = hitAt.get(f); if (!h) hitAt.set(f, (h = { life: f.life, t: 0 }));
+      if (f.life < h.life) h.t = 4; h.life = f.life; h.t -= dt;
+      if (h.t <= 0 || f === ui._boss || n >= bars.length || !(f.life > 0) || f.alive === false || !onScreen(f.pos, tall(f) + 0.35)) continue;
+      const b = bars[n++]; put(b, 'hidden', false);
+      put(b, 'transform', `translate3d(${((v.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${((0.5 - v.y * 0.5) * innerHeight).toFixed(1)}px,0)`);
+      put(b, 'opacity', clamp(h.t).toFixed(2)); put(b.firstElementChild, 'transform', `scaleX(${clamp(f.life / (f.maxLife || f.life)).toFixed(3)})`);
+    }
+    while (n < bars.length) put(bars[n++], 'hidden', true);
+    const b = ui._boss, box = $('boss'), show = !!b && !ui.modal && b.alive !== false; put(box, 'hidden', !show); document.body.classList.toggle('bossed', show && mode() !== 'touch');
+    if (show) {
+      const [name, title, bar] = box.children, d = b.def || b, k = `scaleX(${clamp((b.life ?? 1) / (b.maxLife || b.life || 1)).toFixed(3)})`;
+      put(name, 'text', b.name || d.name || ''); put(title, 'text', b.title || d.title || ''); put(bar.children[0], 'transform', k); put(bar.children[1], 'transform', k);
+    }
+  }
+
+  function showNotice(n) { notice = n; noticeT = n.t; const box = $('notice'); box.classList.toggle('red', !!n.red); box.children[0].textContent = n.big; box.children[1].textContent = n.small || ''; }
+
+  // ---------------------------------------------------------------- each verb, in place, the first time it matters
+  const learnt = (id) => !!body.flag(`taught/${id}`), did = (id) => { if (!learnt(id)) body.flag(`taught/${id}`, 1); };
+  bus.on('swing', (e) => { if (holdsBlade) did(e.heavy ? 'heavy' : 'strike'); }); bus.on('guard', () => did('guard')); bus.on('parry', () => did('guard')); bus.on('roll', () => did('roll')); bus.on('sip', () => did('sip'));
+  let paces = 0, looked = 0, run = 0, idle = 0, guardT = 0, lesson = null, away = false, handed = false;
+  bus.on('place', (e) => { if (e.to !== 'place/library') away = true; });
+  bus.on('fired', ({ f }) => { if (f.machine === 'custom/taking' || f.machine === 'custom/giving') handed = true; });
+  const LESSONS = [ // first come, first shown; `want` is when it matters, and a verb she has used is never taught
+    { id: 'sip', want: () => breathing() && L < 0.55 && body.s.sips > 0 && (holdsBlade || holdsLid) },
+    { id: 'roll', want: () => red > 0 && holdsBlade },
+    { id: 'guard', want: () => holdsLid && wind > 0 && learnt('strike') },
+    { id: 'walk', want: () => idle > 1.2 },
+    { id: 'look', want: () => paces > 5 },
+    { id: 'strike', want: () => holdsBlade },
+    { id: 'guard', want: () => holdsLid && (breathing() || learnt('strike')) },
+    { id: 'heavy', want: () => holdsBlade && breathing() },
+    { id: 'lock', want: () => holdsBlade && breathing() && !!X.sys.combat?.foes?.length },
+    { id: 'roll', want: () => holdsBlade && breathing() },
+    { id: 'menu', want: () => handed && !breathing() },
+    { id: 'run', want: () => away && paces > 40 && X.speed > 1 && !breathing() },
+    { id: 'map', want: () => away && learnt('run') && paces > 60 && !breathing() },
+  ];
+  const patience = {}; // how long each has been up: one she doesn't take up goes away, and comes back later, and then stops
+  function teach(dt, quiet) {
+    const sp = X.speed || 0, turned = Math.abs(input.look[0]) + Math.abs(input.look[1]);
+    paces += sp * dt; idle = sp < 0.3 && paces < 4 ? idle + dt : 0; looked += Math.min(turned, 0.2); wind = Math.max(0, wind - dt); red = Math.max(0, red - dt);
+    if (paces > 4) did('walk'); if (looked > 0.9) did('look'); if (X.running) { if ((run += dt) > 0.5) did('run'); } if (X.lock) did('lock');
+    if (holdsLid && input.held.guard) { if ((guardT += dt) > 0.35) did('guard'); }
+    const next = quiet ? null : LESSONS.find((q) => { if (learnt(q.id)) return false; const p = (patience[q.id] ||= { t: 0, off: 0, n: 0 }); if (p.off > 0) { p.off -= dt; return false; } return p.n < 3 && q.want(); }) || null;
+    if (next) { const p = patience[next.id]; if ((p.t += dt) > 13) { p.t = 0; p.n++; p.off = 45; } }
+    const m = mode(), key = next && `${next.id} ${m} ${input.locked}`;
+    if (put($('teach'), '#key', key)) {
+      $('teach').hidden = !next;
+      if (next) {
+        const mouse = next.id === 'look' && input.locked && m === 'keys';
+        $('teach').replaceChildren(...(m === 'touch' || mouse ? [] : [caps(next.id)]), el('span', '', mouse ? w('lessons.lookMouse') : (m === 'touch' && w(`lessons.${next.id}Touch`)) || w(`lessons.${next.id}`)));
+      }
+    }
+    lesson = next;
+  }
+
+  // ---------------------------------------------------------------- her thumbs
+  const pad = $('touch'), stick = el('div', 'rest'), TB = {}; stick.id = 'stick'; stick.append(el('i')); pad.append(stick);
+  for (const verb of ['act', 'strike', 'heavy', 'guard', 'roll', 'sip', 'lock', 'item']) {
+    const b = el('div', 'tb', w(`touchWords.${verb}`)), holds = verb === 'guard' || verb === 'item'; b.id = `tb-${verb}`; b.setAttribute('role', 'button'); b.hidden = true; pad.append(b); TB[verb] = b;
+    b.addEventListener('touchstart', (e) => { e.preventDefault(); input.mode = 'touch'; b.classList.add('on'); input.press(verb); if (holds) input.hold(verb, true); }, { passive: false });
+    for (const end of ['touchend', 'touchcancel']) b.addEventListener(end, () => { b.classList.remove('on'); if (holds) input.hold(verb, false); });
+    b.addEventListener('click', () => input.press(verb)); // a mouse on a touch screen, or a switch
+  }
+  for (const [id, verb, pic] of [['tc-map', 'map', ART.map], ['tc-satchel', 'menu', ART.satchel]]) {
+    const b = el('button', 'tc'); b.id = id; b.tabIndex = -1; b.setAttribute('aria-label', w(`verbs.${verb}`)); b.innerHTML = pic; pad.append(b);
+    b.addEventListener('touchstart', (e) => { e.preventDefault(); input.mode = 'touch'; input.press(verb); }, { passive: false }); b.addEventListener('click', () => input.press(verb));
+  }
+  $('prompt').addEventListener('touchstart', (e) => { e.preventDefault(); input.mode = 'touch'; input.press('act'); }, { passive: false });
+  $('prompt').addEventListener('click', () => input.press('act'));
+  function thumbs(p) {
+    const on = mode() === 'touch' && !ui.modal && body.s.life > 0; document.body.classList.toggle('touch', mode() === 'touch'); put(pad, 'hidden', !on);
+    if (!on) { if (input._down.size) for (const verb of ['guard', 'item']) if (TB[verb].classList.contains('on')) { TB[verb].classList.remove('on'); input.hold(verb, false); } return; }
+    document.body.classList.toggle('armed', holdsBlade || holdsLid);
+    const go = !!p?.go, word = go ? p.text.split(' ')[0] : w('touchWords.act');
+    put(TB.act, 'hidden', !go); put(TB.act, 'text', word.length < 8 ? word : w('touchWords.act'));
+    put(TB.strike, 'hidden', !holdsBlade); put(TB.heavy, 'hidden', !holdsBlade); put(TB.roll, 'hidden', !holdsBlade); put(TB.lock, 'hidden', !(holdsBlade && (X.lock || breathing()))); put(TB.guard, 'hidden', !holdsLid);
+    put(TB.sip, 'hidden', !(body.s.sips > 0 && body.s.life < body.maxLife - 0.5)); put(TB.item, 'hidden', !holdsSling);
+    for (const verb in TB) TB[verb].classList.toggle('want', lesson?.id === verb); $('tc-map').classList.toggle('want', lesson?.id === 'map'); $('tc-satchel').classList.toggle('want', lesson?.id === 'menu');
+    const s = input._stick, x = s ? s.x0 : 88 + (parseFloat(getComputedStyle(pad).paddingLeft) || 0), y = s ? s.y0 : innerHeight - 104, dx = s ? s.x - s.x0 : 0, dy = s ? s.y - s.y0 : 0, d = Math.hypot(dx, dy) || 1, far = Math.min(d, 60) / d;
+    put(stick, 'transform', `translate3d(${x}px,${y}px,0)`); put(stick.firstElementChild, 'transform', `translate3d(${(dx * far).toFixed(1)}px,${(dy * far).toFixed(1)}px,0)`); stick.classList.toggle('rest', !s);
+  }
+
+  // ---------------------------------------------------------------- the title: the name, and the land behind it
+  const title = $('title'), rows = title.querySelector('.rows'); let menuRows = null, tsel = 0, tt = 0;
+  $('glass').hidden = titled;
+  const loud = () => settings.sound > 0 || settings.music > 0;
+  function setLoud(on) { if (on) { settings.sound = settings.soundWas || 0.8; settings.music = settings.musicWas || 0.6; } else { settings.soundWas = settings.sound; settings.musicWas = settings.music; settings.sound = settings.music = 0; } saveSettings('sound'); }
+  function begin(e) { X.begin(); if (e?.pointerType === 'mouse' || e?.detail > 0 && mode() === 'keys') take(); }
+  function titleRows() {
+    const old = G.log.length > 0, opts = [{ label: w(old ? 'goOn' : 'begin'), go: begin }]; if (old) opts.push({ label: w('again'), small: w('againCost'), go: startAgain });
+    opts.push({ label: w(loud() ? 'soundOn' : 'soundOff'), go: () => { setLoud(!loud()); titleRows(); } });
+    menuRows = opts.map((o, i) => { const b = rowNode(o, i, () => {}, (k) => { if (k !== tsel) { tsel = k; mark(menuRows, k); } }); b.tabIndex = 0; b.go = o.go; return b; });
+    rows.replaceChildren(...menuRows); rows.hidden = false; mark(menuRows, tsel);
+  }
+  title.addEventListener('touchstart', (e) => { if (titled) { input.mode = 'touch'; e.stopPropagation(); } }, { capture: true, passive: true });
+  title.addEventListener('click', (e) => { if (!titled) return; e.stopPropagation(); const i = menuRows?.indexOf(e.target.closest?.('.row')) ?? -1; if (i >= 0) { tsel = i; tick('ok'); menuRows[i].go(e); } }, true);
+  addEventListener('keydown', (e) => { // the title's keys
+    if (!titled) return;
+    e.stopImmediatePropagation();
+    const k = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', KeyE: 'ok', Escape: 'back', Tab: e.shiftKey ? 'up' : 'down' }[e.code];
+    if (!k || e.repeat || e.target.tagName === 'A' && k === 'ok') return;
+    e.preventDefault(); input.mode = 'keys'; input.press(k);
+    dispatchEvent(new Event('pointerup')); // sound.js wakes on the first press it hears, and this one stops here
+  }, true);
+  addEventListener('keyup', (e) => { if (titled && e.code === 'Space') e.preventDefault(); }, true);
+  const eye = new THREE.Vector3(), at = new THREE.Vector3();
+  function stepTitle() {
+    if (!menuRows) {
+      title.classList.remove('wait'); title.querySelector('.growing').hidden = true; title.querySelector('.line').hidden = false; titleRows();
+      let go = null; try { go = sessionStorage.getItem('greenstone3d.go'); sessionStorage.removeItem('greenstone3d.go'); } catch { /* a private window */ }
+      if (go) { begin(); return; }
+    }
+    if (menu) { menu.age += 1 / 60; stepMenu(input.hit); }
+    else if (input.hit.up || input.hit.down) { tsel = (tsel + (input.hit.up ? -1 : 1) + menuRows.length) % menuRows.length; mark(menuRows, tsel); tick('move'); }
+    else if (input.hit.ok || input.hit.act) { tick('ok'); menuRows[tsel].go(); }
+    if (!titled) return;
+    // The Library's tower out of the fog, seen from the south-east over the Holloway, the camera going round it very slowly.
+    tt += still.matches ? 0 : 1 / 60;
+    const tall = innerHeight > innerWidth, a = 0.98 + Math.sin(tt * 0.035) * 0.16, far = tall ? 92 : 74; T.set(X.lib.tower.x, 0, X.lib.tower.z);
+    eye.set(T.x + Math.sin(a) * far, 21, T.z + Math.cos(a) * far); at.set(T.x, tall ? 13 : 12, T.z);
+    if (!tall) { const side = 17; at.x -= Math.cos(a) * side; at.z += Math.sin(a) * side; } // the tower to the right of the name
+    X.camera.position.copy(eye); X.camera.lookAt(at); X.sky.follow();
+  }
+  const T = new THREE.Vector3(), poll = input.poll.bind(input);
+  input.poll = () => { poll(); if (input.mode === 'pad' && performance.now() - shutAt < 350) delete input.hit.roll; }; // B let go after shutting a page isn't a roll
+
+  // ---------------------------------------------------------------- every step, last
+  let placeShown = '', placeT = 9;
+  /** h: what main.js gathered { prompt, read, place, chron, fade }. */
+  function update(dt, h) {
+    const hit = input.hit; time += dt; age += dt;
+    for (const m of [talk, menu, book, map]) if (m) { m.born ??= performance.now(); m.age = Math.max(m.age + dt, (performance.now() - m.born) / 1000); } // by the clock, so a slow phone isn't slower to answer
+    if (menu) stepMenu(hit);
+    else if (talk) { if (talk.age > 0.08 && (hit.act || hit.ok || hit.strike || hit.roll)) page(); }
+    else if (map) { if ((hit.map || hit.back || hit.menu) && map.age > 0.25) shutMap(null); else { const p = map.step(dt, input); if (p) shutMap(p); } }
+    else if (book) stepBook(hit);
+    else if (body.s.life > 0 && h.fade < 0.2) { if (hit.menu) ui.satchel(); else if (hit.map) { did('map'); ui.map(); } }
+    if (book) did('menu');
+
+    if (G.version !== version) {
+      version = G.version; holdsBlade = G.holds('tool/blade'); holdsLid = G.holds('tool/lid'); holdsSling = G.holds('tool/sling');
+      const b = bellNow(), sig = b.st.join() + b.whole; if (sig !== bellSig) { if (bellSig) bellT = 7; bellSig = sig; $('bell').innerHTML = bell(b.st, b.whole, 'chalk'); }
+    }
+    const held = ui.modal;
+    if (!held) wander(dt);
+    hers(dt); marks(held ? 0 : dt);
+
+    toastAge += dt; toastT = Math.max(0, toastT - dt); if (toastQ.length && (toastT === 0 || toastAge > 1.4)) { [toastText, toastT] = toastQ.shift(); toastAge = 0; }
+    if (!held) noticeT = Math.max(0, noticeT - dt); if (noticeQ.length && (noticeT === 0 || notice.t - noticeT > 1.8)) showNotice(noticeQ.shift());
+    put($('notice'), 'opacity', noticeT > 0.4 && !held ? '1' : '0');
+    if (h.place !== placeShown) { placeShown = h.place; placeT = 0; put($('place'), 'text', cap(h.place)); }
+    if (!held) placeT += dt;
+    put($('place'), 'opacity', held || noticeT > 0 || ui._boss || breathing() ? '0' : clamp(Math.min(placeT * 3, (3.4 - placeT) * 1.4)).toFixed(2));
+
+    const p = held ? null : h.prompt, fighting = breathing();
+    teach(held ? 0 : dt, held || noticeT > 0 || titled);
+    const P = $('prompt'), key = p ? `${p.go ? mode() : ''}|${p.text}` : '';
+    if (put(P, '#key', key)) { P.hidden = !p; P.classList.toggle('why', !p?.go); P.classList.toggle('first', !learnt('act')); if (p) P.replaceChildren(...(p.go && mode() !== 'touch' ? [caps('act')] : []), el('span', '', p.text)); }
+    if (p?.go && hit.act) did('act');
+    put($('toast'), 'text', toastText); put($('toast'), 'hidden', !(toastT > 0) || held);
+    const read = held || toastT > 0 ? '' : h.read || ''; if (read) put($('read'), 'text', read); put($('read'), 'hidden', !read);
+    // the chronicle: what the world has just done. Her own comings and goings are the name in the middle of the screen
+    const news = held || fighting || noticeT > 0 ? [] : h.chron.filter((c) => !/^the page goes to /.test(c.text)).slice(mode() === 'touch' ? -2 : -3), box = $('chron');
+    if (put(box, '#key', news.map((c) => c.text).join('\n'))) box.replaceChildren(...news.map((c) => el('div', '', c.text)));
+    news.forEach((c, i) => put(box.children[i], 'opacity', c.opacity.toFixed(2)));
+    thumbs(p);
+    black = Math.max(0, black - dt * 1.1); put($('fade'), 'opacity', Math.max(h.fade, black).toFixed(2));
+  }
   return ui;
+
+  // ---------------------------------------------------------------- (hoisted) the pieces of the map that need the state above
+  function makeMap(X, o) { return inkMap(X, { ...o, cells, pins, been: (id) => !!(body.flag('been') || {})[id], met: (id) => !!body.flag(`met/${id}`), w, still: o.still, shut: () => shutMap(null), pick: (p) => shutMap(p), tick }); }
+}
+
+// ================================================================= drawn things: ink on linen, or chalk on the glass
+const INK = '#241d2b';
+const pic = (body, box = '0 0 48 48') => `<svg viewBox="${box}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const bottle = (full) => `<svg viewBox="0 0 17 21" aria-hidden="true"><path d="M6.500 2h4v4l3.600 5.800a4.900 4.900 0 0 1-4.200 7.400H7a4.900 4.900 0 0 1-4.200-7.400L6.500 6z" fill="${full ? '#f2b632' : 'rgba(20,16,12,.55)'}" stroke="#17120d" stroke-width="1.800"/>${full ? '<path d="M4.600 13.500h7.800" stroke="#fff3c4" stroke-width="1.500"/>' : '<path d="M6.500 2h4v4l3.600 5.800a4.900 4.900 0 0 1-4.200 7.400H7a4.900 4.900 0 0 1-4.200-7.400L6.500 6z" fill="none" stroke="#cfc6ae" stroke-width=".700"/>'}</svg>`;
+const ART = {
+  acorn: '<svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 7c4.600 0 7.400 2.800 6.200 7.300C15.200 18 12.600 21 10 21s-5.200-3-6.200-6.700C2.600 9.800 5.400 7 10 7z" fill="#c67a30" stroke="#17120d" stroke-width="1.400"/><path d="M2.600 8.400C3 4.600 6.200 2.600 10 2.600s7 2 7.400 5.800c-2.300-.9-4.800-1.300-7.400-1.300s-5.100.4-7.400 1.300z" fill="#7a5226" stroke="#17120d" stroke-width="1.400"/><path d="M10 2.600V.900" stroke="#17120d" stroke-width="1.700" stroke-linecap="round"/></svg>',
+  blade: pic('<path d="M41 5 20 30l-4-3.500L37 4z" fill="#dfe3e6"/><path d="M38 7 18.500 28.500" stroke-width="1.300"/><path d="m12 24 11 9.500" stroke-width="4"/><path d="M16.500 29.500 8 39.500" stroke="#7c4f26" stroke-width="5.500"/><circle cx="6.500" cy="41.500" r="2.600" fill="#f2b632"/>'),
+  lid: pic('<ellipse cx="24" cy="27" rx="19" ry="14" fill="#b9bfc4"/><ellipse cx="24" cy="25" rx="13" ry="8.500" fill="#d7dbdd" stroke-width="1.500"/><path d="M20 21c0-6 8-6 8 0" fill="#7c4f26"/><path d="M13 34c3 2 7 3 11 3" stroke-width="1.300"/>'),
+  sling: pic('<path d="M7 6c2 14 7 21 14 25M41 7c-3 13-8 20-14 24" stroke="#7c4f26" stroke-width="3"/><path d="M17 30c4-3 10-3 14 0-2 6-12 6-14 0z" fill="#a9682c"/><path d="M24 24c3 0 4.500 2 4 5h-8c-.500-3 1-5 4-5z" fill="#c67a30"/><circle cx="7" cy="6" r="2.200" fill="#a9682c"/>'),
+  lantern: pic('<path d="M18 9c0-7 12-7 12 0" /><path d="M14 13h20l3 27H11z" fill="#c9d96b"/><path d="M12 13h24M10 40h28" stroke="#7c4f26" stroke-width="4"/><path d="M19 14l-2 25M29 14l2 25" stroke="#7c4f26"/><ellipse cx="24" cy="28" rx="4" ry="6" fill="#fffbd0"/>'),
+  billhook: pic('<path d="M22 26 34 9c2-4 7-4 8 0 1 5-3 6-5 4L27 30z" fill="#dfe3e6"/><path d="M24.500 28 9 42" stroke="#7c4f26" stroke-width="6"/><path d="m19 28 7 6" stroke-width="3.500"/>'),
+  pole: pic('<path d="M42 4 6 44" stroke-width="6.500"/><path d="M42 4 6 44" stroke="#b98a4a" stroke-width="3"/><path d="m32 13 3 3M21 25l3 3M12 35l3 3" stroke-width="1.600"/><path d="M33 15c4 1 6 4 6 7-3 0-6-3-6-7z" fill="#8fc043" stroke-width="1.600"/>'),
+  mattock: pic('<path d="M25 15 13 43" stroke="#7c4f26" stroke-width="5"/><path d="M6 10c9-5 22-3 36 8-3 1-5 3-7 5-8-8-17-9-27-7z" fill="#9aa2a8"/>'),
+  coracle: pic('<path d="M4 21c4 23 36 23 40 0z" fill="#8a5a2b"/><ellipse cx="24" cy="21" rx="20" ry="6" fill="#d8b77a"/><path d="M12 27c1 5 4 8 7 10M24 28v11M36 27c-1 5-4 8-7 10" stroke-width="1.500"/><path d="M30 4 21 24" stroke="#7c4f26" stroke-width="3"/><path d="M32 2c3 0 5 3 3 7l-6-2z" fill="#7c4f26"/>'),
+  rope: pic('<ellipse cx="23" cy="25" rx="17" ry="13" stroke-width="7.500"/><ellipse cx="23" cy="25" rx="17" ry="13" stroke="#9fb04a" stroke-width="4"/><ellipse cx="23" cy="25" rx="9" ry="6" stroke-width="7"/><ellipse cx="23" cy="25" rx="9" ry="6" stroke="#9fb04a" stroke-width="3.600"/><path d="M37 32c4 3 6 7 5 12" stroke-width="7"/><path d="M37 32c4 3 6 7 5 12" stroke="#9fb04a" stroke-width="3.600"/>'),
+  call: pic('<path d="M8 43C12 24 22 9 42 5 41 24 29 36 13 38z" fill="#3b3b46"/><path d="M6 45C14 30 24 19 38 9" stroke="#cfd3d6" stroke-width="1.800"/><path d="m22 21-3 11M28 15l-1 13M17 28l-2 9" stroke="#cfd3d6" stroke-width="1.300"/>'),
+  book: pic('<path d="M24 12C18 7 10 7 4 9v29c6-2 14-2 20 3 6-5 14-5 20-3V9c-6-2-14-2-20 3z" fill="#f8f0dc"/><path d="M24 12v29" /><path d="M9 16c4-1 8 0 11 2M9 22c4-1 8 0 11 2M9 28c4-1 8 0 11 2M39 16c-4-1-8 0-11 2M39 22c-4-1-8 0-11 2" stroke-width="1.300"/>'),
+  flask: pic('<path d="M19 5h10v10l9 14c4 8-1 14-8 14H18c-7 0-12-6-8-14l9-14z" fill="#f8f0dc"/><path d="M13 27h22l3 5c1 6-3 9-8 9H18c-5 0-9-3-8-9z" fill="#f2b632" stroke-width="1.300"/><path d="M18 5h12" stroke="#7c4f26" stroke-width="4.500"/>'),
+  pasty: pic('<path d="M4 33C6 16 42 16 44 33c-8 5-32 5-40 0z" fill="#dba24c"/><path d="M6 30c2-3 4-3 5 0 1-4 4-4 5 0 1-4 5-4 6 0 1-4 5-4 6 0 1-4 5-4 6 0 1-3 4-3 6 0" stroke-width="1.600"/><path d="M19 14c-2-3 2-4 0-8M28 14c-2-3 2-4 0-8" stroke="#7b6a58" stroke-width="1.500"/>'),
+  broth: pic('<path d="M5 23h38c0 12-8 19-19 19S5 35 5 23z" fill="#8a5a2b"/><ellipse cx="24" cy="23" rx="19" ry="5" fill="#8fc043"/><path d="M18 14c-2-3 2-5 0-9M29 14c-2-3 2-5 0-9" stroke="#7b6a58" stroke-width="1.500"/>'),
+  crumble: pic('<path d="M5 25h38l-5 15H10z" fill="#c9c2b0"/><path d="M5 25c2-7 8-5 10-8 4-4 9 0 12-2 5-2 8 3 11 4 3 2 5 3 5 6z" fill="#d9a95a"/><circle cx="17" cy="21" r="1.800" fill="#5a2a5a"/><circle cx="28" cy="20" r="1.800" fill="#5a2a5a"/>'),
+  recipe: pic('<path d="M10 6h24l5 5v31H10z" fill="#f8f0dc"/><path d="M34 6v6h5M16 18h16M16 24h16M16 30h10" stroke-width="1.600"/>'),
+  bag: pic('<path d="M15 15C4 25 5 43 24 43s20-18 9-28z" fill="#b99b66"/><path d="M13 15h22M17 15c-3-4 0-9 7-9s10 5 7 9" stroke="#7c4f26" stroke-width="3"/>'),
+  bowl: pic('<path d="M7 20h32c0 10-6 16-16 16S7 30 7 20z" fill="#a9682c"/><ellipse cx="23" cy="20" rx="16" ry="4.500" fill="#f0dfa6"/><path d="M18 13c-2-3 2-4 0-8M28 13c-2-3 2-4 0-8" stroke="#7b6a58" stroke-width="1.500"/>', '0 0 46 40'),
+  map: '<svg viewBox="0 0 30 30" fill="none" stroke="#f5f1e4" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l8-3 8 3 8-3v19l-8 3-8-3-8 3zM11 4v19M19 7v19"/></svg>',
+  satchel: '<svg viewBox="0 0 30 30" fill="none" stroke="#f5f1e4" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 11h20v14H5zM5 11c0 7 20 7 20 0M10 11c0-9 10-9 10 0M15 16v4"/></svg>',
+};
+const art = (id) => ART[{ stew1: 'broth', cordial: 'flask' }[id.split('/')[1]] || id.split('/')[1]] || (id.startsWith('book/') ? ART.book : ART.bag);
+
+// Mercy, in the eight parts she broke into: canons, crown, shoulder, waist, the band of letters, sound-bow, lip, clapper.
+// Each is lost (a dotted line), found (bright, in her satchel) or given (bronze, with Old Delve). kind: 'ink' or 'chalk'.
+const PROFILE = [[0, 1.7], [0.3, 1.68], [0.52, 1.5], [0.58, 1.1], [0.66, 0.6], [0.86, 0.18], [1, 0]].map(([r, h]) => [r * 48, 26 + (1.7 - h) * 56]);
+const half = (y) => { for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i]; if (y <= q) return a + ((b - a) * Math.max(0, y - p)) / (q - p); } return 48; };
+function bell(st, whole, kind) {
+  const n = (x) => x.toFixed(1), chalk = kind === 'chalk';
+  const cut = (y, smooth) => Array.from({ length: 9 }, (_, i) => { const t = i / 4 - 1; return [60 + t * half(y), y + (5 * (1 - t * t) * (y - 22)) / 100 + (smooth || i % 8 === 0 ? 0 : (((i * 7 + Math.round(y) * 3) % 5) - 2) * 1.2)]; });
+  const side = (a, b, s) => { const out = []; for (let y = a + 1; y < b; y += 2) out.push([60 + s * half(y), y]); return out; };
+  const piece = (a, b) => { const pts = [...cut(a, whole || a === 26), ...side(a, b, 1), ...cut(b, whole || b > 120).reverse(), ...side(a, b, -1).reverse()]; return `M${pts.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`; };
+  const fill = { given: whole ? '#e0a93a' : '#b96f2c', found: '#ffd257' }, line = chalk ? '#17120d' : INK, faint = chalk ? 'rgba(245,241,228,.85)' : '#7b6a58';
+  const path = (pts) => `M${pts.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}`, gone = (i, a, b, below) => `${chalk ? `<path d="${piece(a, b)}" fill="rgba(20,16,12,.42)" stroke="none"/>` : ''}<path d="${path(side(a, b, 1))}${path(side(a, b, -1))}${below === undefined || st[below] === 'lost' ? path(cut(b, b > 120)) : ''}" fill="none" stroke="${faint}" stroke-width="1.300" stroke-dasharray="2.500 3"/>`;
+  const draw = (i, a, b, below, extra = '') => (st[i] === 'lost' ? gone(i, a, b, below) : `<path d="${piece(a, b)}" fill="${fill[st[i]]}" stroke="${line}" stroke-width="${whole ? 1.2 : 2.2}"/>${extra}`);
+  const loops = 'M50 27C38 8 56 4 60 14 64 4 82 8 70 27', shine = (a, b) => `<path d="M${n(60 - half((a + b) / 2) * 0.62)} ${a + 4}L${n(60 - half(b - 2) * 0.62)} ${b - 2}" stroke="rgba(255,250,225,.6)" stroke-width="4" fill="none"/>`;
+  const clap = 'M57 116h6v9a7.500 7.500 0 1 1-6 0z';
+  return `<svg viewBox="8 2 104 142" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Mercy">${st[6] === 'lost' ? `<path d="${clap}" fill="none" stroke="${faint}" stroke-width="1.300" stroke-dasharray="2.500 3"/>` : `<path d="${clap}" fill="${fill[st[6]]}" stroke="${line}" stroke-width="${whole ? 1.2 : 2.2}"/>`}
+    ${st[1] === 'lost' ? `<path d="${loops}" fill="none" stroke="${faint}" stroke-width="1.300" stroke-dasharray="2.500 3"/>` : `<path d="${loops}" fill="none" stroke="${line}" stroke-width="9"/><path d="${loops}" fill="none" stroke="${fill[st[1]]}" stroke-width="5"/>`}
+    ${draw(0, 26, 41, 2)}${draw(2, 41, 58, 3, shine(41, 58))}${draw(3, 58, 82, 7, shine(58, 82))}${draw(7, 82, 94, 4, `<path d="M${n(60 - half(88) + 5)} 90.500Q60 96 ${n(60 + half(88) - 5)} 90.500" fill="none" stroke="${line}" stroke-width="4.500" stroke-dasharray="1.800 2.300" stroke-linecap="butt"/>`)}${draw(4, 94, 111, 5, shine(94, 111))}${draw(5, 111, 121)}</svg>`;
+}
+
+// ================================================================= the map: the land itself, inked on linen
+// Read from the land's own heights and water (X.lib) and the lattice's places, so it agrees with what's under her feet.
+// Only what she has walked, or seen from the sky, is drawn; the rest is bare linen.
+const LAND = { L: '#d9c48c', F: '#c3c765', l: '#dcc25a', M: '#c9b979', p: '#9fc0c4', m: '#7f9c55', c: '#93ab52', e: '#7d9a48', R: '#cfc6a4', H: '#bdbd72', T: '#c9b979', f: '#c0c06e', a: '#c5ad7a', h: '#b89a6a', r: '#bcb487', b: '#b3bf7c', g: '#a9c274', k: '#9fb377', n: '#8fae6c', i: '#a8c07c', B: '#8f8478' };
+const PLACE_SIZE = { 'place/library': 21, 'place/mistwood': 21, 'place/lammas': 21, 'place/fields': 20, 'place/hedge': 19, 'place/carr': 20, 'place/hill': 20, 'place/barrows': 18, 'place/rookery': 18, 'place/ridge': 18, 'place/burning': 18 };
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+function inkMap(X, o) {
+  const { G, lib, world, P } = X, node = el('div', 'linen'), canvas = el('canvas'), tip = el('div'), head = el('div', 'head');
+  node.id = 'map'; canvas.id = 'mapc'; tip.id = 'maptip'; node.setAttribute('role', 'dialog'); node.setAttribute('aria-label', o.w('mapTitle'));
+  const x = el('button', 'shut', o.w('mapShut')); x.tabIndex = -1; x.addEventListener('click', (e) => { e.stopPropagation(); o.shut(); });
+  head.append(el('h2', '', o.title || o.w('mapTitle')), x); node.append(canvas, head, tip);
+  const W = 16 * CW, H = 8 * CD, X0 = cellX(0), Z0 = cellZ(0), known = o.cells(), glyph = (c, r) => world.rows[r]?.[c], at = (c, r) => (c < 0 || r < 0 || c > 15 || r > 7 ? '0' : known[r * 16 + c]);
+  const c2d = canvas.getContext('2d'), choices = (o.choose || []).filter((p) => lib.anchors[p]);
+  let s = 3, dpr = 1, ox = 0, oy = 0, land = null, dirty = true, gone = false;
+  const spotOf = (id, place) => lib.spots?.[id]?.pos || lib.anchors[place];
+  const hearthOf = (p) => X.sys.hearths?.list?.find((h) => h.place === p)?.pos || lib.spots?.[`hearth/${p.split('/')[1]}`]?.pos || (p === 'place/library' ? lib.hearth : lib.anchors[p]);
+  const places = Object.values(world.places), surface = (p) => p.level === 'level/surface' && p.glyphs;
+  const cellsOf = (p) => { const out = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (p.glyphs.includes(glyph(c, r)) && at(c, r) !== '0') out.push([c, r]); return out; };
+  const shows = (p) => (surface(p) ? cellsOf(p).length > 0 : o.been(p.id));
+  const map = { node, age: 0, sel: Math.max(0, choices.indexOf('place/library')), done: o.done, places: () => places.filter(shows).map((p) => p.id), step, open, gone: () => { gone = true; removeEventListener('resize', fit); } };
+
+  // how well she knows a point: 1 well inside a cell she's walked or seen, 0 past its ragged edge
+  function mask(x, z) {
+    const cc = (x - X0) / CW, rr = (z - Z0) / CD, c0 = Math.floor(cc), r0 = Math.floor(rr); let best = 0;
+    for (let r = r0 - 1; r <= r0 + 1; r++) for (let c = c0 - 1; c <= c0 + 1; c++) if (at(c, r) !== '0') {
+      const dx = Math.max(0, c - cc, cc - c - 1) * CW, dz = Math.max(0, r - rr, rr - r - 1) * CD; best = Math.max(best, 1 - Math.hypot(dx, dz) / 9);
+    }
+    const edge = Math.min(x - X0, X0 + W - x, z - Z0, Z0 + H - z); // the world's own edge, left ragged too
+    return clamp(Math.min(best, edge / 4 + 0.35) * 1.5 - 0.42 + (noise(x * 0.22, z * 0.22) - 0.5) * 0.7);
+  }
+  function paintLand() {
+    const cv = document.createElement('canvas'); cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
+    const g = cv.getContext('2d'), k = s * dpr, Xp = (x) => (x - X0) * k, Zp = (z) => (z - Z0) * k;
+    // the washes: colour laid thin over the linen, a sample every pace, then drawn up soft
+    const small = document.createElement('canvas'); small.width = W; small.height = H; const sg = small.getContext('2d'), im = sg.createImageData(W, H), heights = new Float32Array(W * H), know = new Float32Array(W * H), burnt = {};
+    for (const p of places) if (G.one(p.id, 'burnt') === 'status/yes') for (const ch of p.glyphs) burnt[ch] = true;
+    const tint = Object.fromEntries(Object.entries(LAND).map(([ch, h]) => [ch, rgb(h)])), wet = rgb('#7fb3c4'), char = rgb('#6d6058');
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = X0 + i + 0.5, z = Z0 + j + 0.5; know[j * W + i] = mask(x, z); heights[j * W + i] = know[j * W + i] > 0 ? lib.height(x, z) : 0; }
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const n = j * W + i, m = know[n]; if (m <= 0) continue;
+      const x = X0 + i + 0.5, z = Z0 + j + 0.5, wob = (noise(x * 0.13, z * 0.13) - 0.5) * 9, wob2 = (noise(z * 0.13 + 40, x * 0.13) - 0.5) * 9;
+      const ch = glyph(clamp(Math.floor((x + wob - X0) / CW), 0, 15), clamp(Math.floor((z + wob2 - Z0) / CD), 0, 7)), wy = lib.waterAt(x, z), water = wy !== null && heights[n] < wy - 0.12;
+      const c = water ? wet : burnt[ch] ? char : tint[ch] || tint.F, lit = clamp((heights[n] - heights[n + (i < W - 1 ? 1 : 0)] + heights[n] - heights[n + (j < H - 1 ? W : 0)]) * 0.16, -0.2, 0.2);
+      const f = 1 + lit * (water ? 0 : 1) - (noise(x * 0.5, z * 0.5) - 0.5) * 0.1;
+      im.data[n * 4] = c[0] * f; im.data[n * 4 + 1] = c[1] * f; im.data[n * 4 + 2] = c[2] * f; im.data[n * 4 + 3] = 255 * Math.min(1, m * 1.5) * 0.86;
+    }
+    sg.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, cv.width, cv.height);
+    g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = INK;
+    const kn = (x, z) => { const i = Math.floor(x - X0), j = Math.floor(z - Z0); return i < 0 || j < 0 || i >= W || j >= H ? 0 : know[j * W + i]; }, ht = (x, z) => heights[clamp(Math.floor(z - Z0), 0, H - 1) * W + clamp(Math.floor(x - X0), 0, W - 1)];
+    // the water's edge, traced through the samples and drawn with a pen
+    const shore = (i, j) => { const x = X0 + i + 0.5, z = Z0 + j + 0.5, wy = lib.waterAt(x, z); return wy === null ? -1 : wy - 0.12 - heights[j * W + i]; };
+    g.beginPath(); g.lineWidth = 1.5 * dpr;
+    for (let j = 0; j < H - 2; j += 2) for (let i = 0; i < W - 2; i += 2) {
+      if (know[j * W + i] < 0.4) continue;
+      const a = shore(i, j), b = shore(i + 2, j), c = shore(i + 2, j + 2), d = shore(i, j + 2), pts = [], e = (p, q, x0, y0, x1, y1) => { if (p > 0 !== q > 0) { const t = p / (p - q); pts.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]); } };
+      e(a, b, i, j, i + 2, j); e(b, c, i + 2, j, i + 2, j + 2); e(c, d, i + 2, j + 2, i, j + 2); e(d, a, i, j + 2, i, j);
+      if (pts.length >= 2) { g.moveTo((pts[0][0] + 0.5) * k, (pts[0][1] + 0.5) * k); g.lineTo((pts[1][0] + 0.5) * k, (pts[1][1] + 0.5) * k); }
+    }
+    g.stroke();
+    // then what stands on it: slopes hatched the way they fall, trees, reeds, furrows, char
+    const R = (a, b) => noise(a * 13.7 + 3, b * 9.1 + 7), line = (...p) => { g.beginPath(); p.forEach(([x, z], i) => (i ? g.lineTo(Xp(x), Zp(z)) : g.moveTo(Xp(x), Zp(z)))); g.stroke(); };
+    const tree = (x, z, h, green) => { g.lineWidth = 1.2 * dpr; line([x, z], [x, z - h * 0.5]); g.beginPath(); g.arc(Xp(x), Zp(z - h), h * 0.52 * k, 0, 7); g.fillStyle = green; g.fill(); g.stroke(); g.fillStyle = INK; };
+    const step = 4.2;
+    for (let z = Z0 + 3; z < Z0 + H - 2; z += step) for (let x = X0 + 3; x < X0 + W - 2; x += step) {
+      const u = x + (R(x, z) - 0.5) * 3.4, t = z + (R(z, x) - 0.5) * 3.4, q = R(x + 9, z + 5); if (kn(u, t) < 0.55) continue;
+      const wy = lib.waterAt(u, t), y = ht(u, t), ch = glyph(Math.floor((u - X0) / CW), Math.floor((t - Z0) / CD)); g.globalAlpha = 0.8;
+      if (wy !== null && y < wy - 0.12) { if (q > 0.5) { g.lineWidth = 1.1 * dpr; g.beginPath(); g.moveTo(Xp(u - 1.6), Zp(t)); g.quadraticCurveTo(Xp(u - 0.8), Zp(t - 0.7), Xp(u), Zp(t)); g.quadraticCurveTo(Xp(u + 0.8), Zp(t + 0.7), Xp(u + 1.6), Zp(t)); g.stroke(); } continue; }
+      const gx = (ht(u + 1.5, t) - ht(u - 1.5, t)) / 3, gz = (ht(u, t + 1.5) - ht(u, t - 1.5)) / 3, sl = Math.hypot(gx, gz);
+      if (sl > 0.3) { const n = Math.min(3.4, 1.4 + sl * 1.3); g.lineWidth = Math.min(2.4, 0.9 + sl * 0.7) * dpr; for (const d of [-1.1, 0.1, 1.3]) { const a = u - (gz / sl) * d, b = t + (gx / sl) * d; line([a, b], [a - (gx / sl) * n, b - (gz / sl) * n]); } continue; }
+      if (burnt[ch]) { g.lineWidth = 1.7 * dpr; if (q > 0.35) { line([u, t], [u + 0.3, t - 1.6 - q]); if (q > 0.6) line([u - 0.7, t - 0.2], [u + 0.9, t - 0.1]); } continue; }
+      if ('mc'.includes(ch) && q > 0.2) tree(u, t, 2.2 + q * 1.5, ch === 'c' ? '#9fb648' : '#6f8f45');
+      else if (ch === 'e') { g.lineWidth = 1.4 * dpr; g.fillStyle = '#5f8238'; g.beginPath(); for (const d of [-1.4, 0.2, 1.7]) { g.moveTo(Xp(u + d + 1.1), Zp(t)); g.arc(Xp(u + d), Zp(t), 1.1 * k, 0, 7); } g.fill(); g.stroke(); g.fillStyle = INK; }
+      else if (ch === 'r' && q > 0.5) { g.lineWidth = 1.4 * dpr; line([u, t], [u, t - 2.6], [u - 1.2, t - 4]); line([u, t - 1.8], [u + 1.3, t - 3.6]); }
+      else if ('kn'.includes(ch) && q > 0.4) { g.lineWidth = 1.2 * dpr; for (const d of [-0.8, 0, 0.8]) line([u + d, t], [u + d * 1.5, t - 2 - q]); }
+      else if (ch === 'l') { g.lineWidth = 1 * dpr; g.globalAlpha = 0.5; line([u - 1.7, t], [u + 1.7, t - 0.25]); }
+      else if ('Ffgb'.includes(ch) && q > 0.6) { g.lineWidth = 1.1 * dpr; g.globalAlpha = 0.65; line([u - 0.8, t - 1.1], [u - 0.2, t], [u, t - 1.5]); line([u + 0.2, t], [u + 0.9, t - 1.1]); }
+      else if (ch === 'R' && q > 0.72) { g.lineWidth = 1.3 * dpr; line([u - 1, t], [u - 0.4, t - 1.1], [u + 0.7, t - 0.9], [u + 1.1, t]); }
+    }
+    g.globalAlpha = 1;
+    // what's been built, from the land's own landmarks
+    const box = (x0, z0, x1, z1, fill, lw = 2) => { g.lineWidth = lw * dpr; g.beginPath(); g.rect(Xp(x0), Zp(z0), (x1 - x0) * k, (z1 - z0) * k); if (fill) { g.fillStyle = fill; g.fill(); g.fillStyle = INK; } g.stroke(); };
+    const house = (x, z, w, h, roof) => { if (kn(x, z) < 0.4) return; box(x - w / 2, z - h * 0.55, x + w / 2, z + h * 0.4, '#efe3c6', 1.8); g.beginPath(); g.moveTo(Xp(x - w / 2 - 0.8), Zp(z - h * 0.55)); g.lineTo(Xp(x), Zp(z - h * 1.25)); g.lineTo(Xp(x + w / 2 + 0.8), Zp(z - h * 0.55)); g.closePath(); g.fillStyle = roof; g.fill(); g.stroke(); g.fillStyle = INK; };
+    const lm = lib.landmarks || {}, road = (pts, m = 0.4) => { g.setLineDash([5 * dpr, 4 * dpr]); g.lineWidth = 1.8 * dpr; g.strokeStyle = '#7c4f26'; if (pts.every(([x, z]) => kn(x, z) > m)) line(...pts); g.setLineDash([]); g.strokeStyle = INK; };
+    if (lm.millLane?.a) road([[lm.millLane.a.x, lm.millLane.a.z], [lm.millLane.b.x, lm.millLane.b.z]]);
+    if (lm.causeway) road([[lm.causeway.x0, lm.causeway.z], [cellX(15), lm.causeway.z]]);
+    const Lb = lib.library, br = lib.holloway?.bridge;
+    if (Lb && kn((Lb.x0 + Lb.x1) / 2, (Lb.z0 + Lb.z1) / 2) > 0) {
+      g.lineWidth = 4.5 * dpr; g.strokeRect(Xp(Lb.x0), Zp(Lb.z0), (Lb.x1 - Lb.x0) * k, (Lb.z1 - Lb.z0) * k); g.strokeStyle = '#d9c48c'; g.lineWidth = 1.6 * dpr; g.strokeRect(Xp(Lb.x0), Zp(Lb.z0), (Lb.x1 - Lb.x0) * k, (Lb.z1 - Lb.z0) * k); g.strokeStyle = INK;
+      for (const q of lib.gates || []) { g.fillStyle = '#d9c48c'; g.fillRect(Xp(q.p.x) - 5 * dpr, Zp(q.p.z) - 5 * dpr, 10 * dpr, 10 * dpr); g.fillStyle = INK; }
+      house(lib.hearth.x, lib.hearth.z - 2, 11, 6, '#5e6a78');
+      const t = lib.tower; box(t.x - 3, t.z - 12, t.x + 3, t.z + 1, '#e4d6b2'); g.beginPath(); for (let i = -3; i <= 3; i += 2) g.rect(Xp(t.x + i - 0.6), Zp(t.z - 13.4), 1.2 * k, 1.5 * k); g.fill();
+    }
+    if (br && kn((br.x0 + br.x1) / 2, br.z) > 0.4) { g.lineWidth = 6 * dpr; line([br.x0, br.z], [br.x1, br.z]); g.strokeStyle = G.one('place/ashbridge', 'burnt') === YES ? '#6d6058' : '#b98a4a'; g.lineWidth = 2.6 * dpr; line([br.x0, br.z], [br.x1, br.z]); g.strokeStyle = INK; }
+    const mill = lib.anchors['place/mill']; if (mill) { house(mill.x + 6, mill.z - 3, 8, 6, '#5e6a78'); if (kn(mill.x + 6, mill.z) > 0.4) { g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(Xp(mill.x + 11.5), Zp(mill.z - 2), 2.6 * k, 0, 7); g.stroke(); for (let a = 0; a < 3.1; a += 0.79) line([mill.x + 11.5 + Math.cos(a) * 2.6, mill.z - 2 + Math.sin(a) * 2.6], [mill.x + 11.5 - Math.cos(a) * 2.6, mill.z - 2 - Math.sin(a) * 2.6]); } }
+    if (lm.barn) house(lm.barn.x, lm.barn.z, 12, 7, '#8a5a34');
+    if (lm.granary) { const { x, z } = lm.granary; house(x, z, 10, 6, '#8a5a34'); if (kn(x, z) > 0.4) { g.lineWidth = 1.8 * dpr; for (const d of [-4, -1.3, 1.3, 4]) line([x + d, z + 2.4], [x + d, z + 4.2]); } }
+    if (lm.pollard && kn(lm.pollard.x, lm.pollard.z) > 0.4) { const { x, z } = lm.pollard; g.lineWidth = 5 * dpr; line([x, z + 2], [x, z - 3]); g.lineWidth = 1.6 * dpr; g.fillStyle = '#7f9c55'; g.beginPath(); for (const [a, b, c] of [[-2.6, -4.6, 2.5], [2.6, -4.8, 2.5], [0, -6.6, 3]]) { g.moveTo(Xp(x + a + c), Zp(z + b)); g.arc(Xp(x + a), Zp(z + b), c * k, 0, 7); } g.fill(); g.stroke(); g.fillStyle = INK; }
+    if (lm.figure && kn(lm.figure.x, lm.figure.z) > 0.5) { // the chalk hare, running, as it's cut
+      const { x, z } = lm.figure, u = 1.35, q = (a, b) => [Xp(x + a * u), Zp(z + b * u)]; g.fillStyle = '#fbf7ea'; g.lineWidth = 1.4 * dpr; g.beginPath(); g.moveTo(...q(-6, 0.6)); g.quadraticCurveTo(...q(-4, -2.4), ...q(0, -1.7)); g.quadraticCurveTo(...q(2.6, -1.2), ...q(4, -2.3)); g.lineTo(...q(1.6, -4.6)); g.lineTo(...q(4.7, -3.2)); g.quadraticCurveTo(...q(7, -2.6), ...q(6.4, -1.3)); g.quadraticCurveTo(...q(4.8, -0.4), ...q(4, 0.3)); g.lineTo(...q(7, 2.2)); g.lineTo(...q(2.6, 0.9)); g.quadraticCurveTo(...q(-1, 1.6), ...q(-3, 0.8)); g.lineTo(...q(-7.4, 2.7)); g.closePath(); g.fill(); g.stroke(); g.fillStyle = INK;
+    }
+    return cv;
+  }
+
+  // names, hearths, captains and her: drawn over the land at the size they're read at
+  const names = () => {
+    const out = [];
+    for (const p of places) {
+      if (!shows(p)) continue;
+      const name = cap(p.name.replace(/^the /, 'The ')), size = PLACE_SIZE[p.id] || (surface(p) ? 16 : 14.5); let x, z;
+      if (surface(p)) { const cs = cellsOf(p); x = cs.reduce((a, [c]) => a + cellX(c + 0.5), 0) / cs.length; z = cs.reduce((a, [, r]) => a + cellZ(r + 0.5), 0) / cs.length; if (p.id === 'place/library' && lib.library && lib.tower) { x = (lib.library.x0 + lib.tower.x - 4) / 2; z = lib.library.z0 + 9; } } else { const a = lib.anchors[p.id]; if (!a) continue; x = a.x; z = a.z + 5; }
+      out.push({ name, size, x, z, faint: surface(p) && !o.been(p.id), below: !surface(p) });
+    }
+    return out.sort((a, b) => b.size - a.size);
+  };
+  function draw() {
+    dirty = false; const w = canvas.width, h = canvas.height, g = c2d; if (!land) land = paintLand();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.drawImage(land, Math.round(ox * dpr), Math.round(oy * dpr)); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const Xs = (x) => ox + (x - X0) * s, Zs = (z) => oy + (z - Z0) * s, u = clamp(s / 3.3, 0.9, 1.35), inked = Math.min(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16, Math.max(1, Math.min(innerWidth, innerHeight) / 330));
+    g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const taken = [], stand = (q, a, b, c, d) => q && taken.push([Xs(q.x + a), Zs(q.z + b), Xs(q.x + c), Zs(q.z + d)]); // a name keeps off what's been built
+    stand(lib.tower, -4, -14, 4, 1); stand(lib.hearth, -6, -9, 6, 1); stand(lib.landmarks?.barn, -6, -9, 6, 3); stand(lib.landmarks?.granary, -5, -7, 5, 4);
+    // the hearths
+    for (const p of places) if ((G.one(p.id, 'hearth') === YES || p.id === 'place/library') && shows(p)) {
+      const a = hearthOf(p.id); if (!a) continue; const x = Xs(a.x), y = Zs(a.z), lit = p.id === 'place/library' || G.one(p.id, 'kindled') === YES, r = 7.5 * u;
+      g.beginPath(); g.moveTo(x, y - r * 1.7); g.bezierCurveTo(x + r * 0.4, y - r * 0.8, x + r * 1.2, y - r * 0.3, x + r * 0.8, y + r * 0.5); g.quadraticCurveTo(x, y + r * 1.3, x - r * 0.8, y + r * 0.5); g.bezierCurveTo(x - r * 1.2, y - r * 0.3, x - r * 0.3, y - r * 0.6, x, y - r * 1.7); g.closePath();
+      g.fillStyle = lit ? '#ef7a22' : 'rgba(248,240,220,.85)'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke(); if (lit) { g.beginPath(); g.ellipse(x, y + r * 0.35, r * 0.34, r * 0.55, 0, 0, 7); g.fillStyle = '#ffe27a'; g.fill(); }
+      taken.push([x - r, y - r * 1.7, x + r, y + r]);
+      if (choices[map.sel] === p.id) { g.beginPath(); g.arc(x, y - r * 0.2, r * 2.3, 0, 7); g.setLineDash([7, 4]); g.lineWidth = 3; g.strokeStyle = '#a32f1d'; g.stroke(); g.setLineDash([]); }
+    }
+    // the captains she's met: a red stone, struck through once it's down
+    for (const [k, alts] of G.w.facts) {
+      const [id, pred] = k.split('\u0000'); if (pred !== 'at' || !id.startsWith('captain/') || !o.met(id)) continue;
+      const beaten = G.one(id, 'beaten') === YES || (G.one(id, 'state') && G.one(id, 'state') !== 'standing'), place = alts[0].node; if (place === 'place/library') continue;
+      const a = spotOf(id, place); if (!a) continue; const x = Xs(a.x), y = Zs(a.z) + 2, r = 7 * u;
+      g.beginPath(); g.moveTo(x, y - r * 1.25); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.25); g.lineTo(x - r, y); g.closePath(); g.fillStyle = beaten ? 'rgba(248,240,220,.8)' : '#c23a22'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke();
+      if (beaten) { g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
+      taken.push([x - r, y - r, x + r, y + r]);
+    }
+    const lost = X.sys.hearths?.satchel, marks = [...o.pins.values()]; if (lost) marks.push({ pos: lost, kind: 'satchel' }); for (const t of X.sys.hearths?.saplings || []) if (t.state === 'sapling') marks.push({ pos: t.pos, kind: 'sapling' });
+    for (const { pos, kind } of marks) { const x = Xs(pos.x), y = Zs(pos.z), r = 5.5 * u; g.beginPath(); if (kind === 'sapling') { g.moveTo(x, y + r); g.lineTo(x, y - r); g.stroke(); g.beginPath(); g.arc(x, y - r * 1.3, r, 0, 7); g.fillStyle = '#6fa03a'; } else { g.arc(x, y, r, 0, 7); g.fillStyle = '#c67a30'; } g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); }
+    // her: which way she faces
+    const me = [Xs(P.pos.x), Zs(P.pos.z)]; taken.push([me[0] - 11, me[1] - 11, me[0] + 11, me[1] + 11]);
+    // the names, the big ones first, each moved off what's already there
+    for (const n of names()) {
+      const size = Math.round(n.size * u * inked), lines = n.name.length > 13 && !n.below ? split(n.name) : [n.name]; g.font = `${size}px "IM Fell English SC", Georgia, serif`;
+      const tw = Math.max(...lines.map((t) => g.measureText(t).width)), th = size * lines.length, x = clamp(Xs(n.x), Math.min(Xs(X0) + tw / 2 + 4, Xs(n.x) + 60), Math.max(Xs(X0 + W) - tw / 2 - 4, Xs(n.x) - 60)); let y = Zs(n.z), ok = null;
+      for (const d of [0, -0.8, 0.8, -1.5, 1.5, 2.2, -2.2, 3]) { const yy = y + d * size, b = [x - tw / 2 - 2, yy - th / 2, x + tw / 2 + 2, yy + th / 2]; if (!taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) { ok = yy; taken.push(b); break; } }
+      if (ok === null) continue;
+      g.globalAlpha = n.faint ? 0.72 : 1;
+      lines.forEach((t, i) => { const yy = ok + (i - (lines.length - 1) / 2) * size * 0.95; g.lineWidth = 5; g.strokeStyle = 'rgba(240,228,200,.9)'; g.strokeText(t, x, yy); g.fillStyle = n.below ? '#5a4738' : INK; g.fillText(t, x, yy); });
+      g.globalAlpha = 1;
+    }
+    g.save(); g.translate(...me); g.rotate(-P.face + Math.PI); g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.lineWidth = 5; g.strokeStyle = '#f8f0dc'; g.stroke(); g.fillStyle = '#a32f1d'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); g.restore();
+  }
+  const split = (t) => { const k = t.split(' '), m = Math.ceil(k.length / 2); return [k.slice(0, m).join(' '), k.slice(m).join(' ')].filter(Boolean); };
+  const top = () => head.offsetHeight + 4, foot = () => tip.offsetHeight;
+  const clampPan = () => { const w = innerWidth, h = innerHeight, t = top(), f = foot(), mw = W * s, mh = H * s; ox = mw <= w ? (w - mw) / 2 : clamp(ox, w - mw - 12, 12); oy = mh <= h - t - f ? t + (h - t - f - mh) / 2 : clamp(oy, h - f - mh, t); };
+  function fit() {
+    if (gone) return; const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1), all = Math.min((w - 16) / W, (h - top() - foot()) / H), n = h > w ? Math.max(all, Math.min((0.7 * h) / H, 3.7)) : all; // held upright, a phone gets a map wider than itself, to drag
+    if (n !== s || d !== dpr) land = null; s = n; dpr = d; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); centre(P.pos.x, P.pos.z);
+  }
+  function centre(x, z) { ox = innerWidth / 2 - (x - X0) * s; oy = innerHeight / 2 - (z - Z0) * s; clampPan(); dirty = true; }
+  const here = () => (choices.length ? cap(X.placeName(choices[map.sel])) : `${o.w('mapAt', { place: X.placeName(G.at()) })} ${o.w('mapKey')}`);
+  function open() { tip.textContent = choices.length ? o.w('mapPick') : here(); fit(); addEventListener('resize', fit); if (choices.length) { const a = lib.anchors[choices[map.sel]]; centre(a.x, a.z); } draw(); document.fonts?.load?.('20px "IM Fell English SC"').then(() => { dirty = true; }, () => {}); document.fonts?.ready.then(() => { dirty = true; }); if (!gone) requestAnimationFrame(function f() { if (gone) return; if (dirty) draw(); requestAnimationFrame(f); }); }
+  function step(dt, input) {
+    const hit = input.hit;
+    if (choices.length) {
+      const d = hit.left || hit.up ? -1 : hit.right || hit.down ? 1 : 0;
+      if (d) { map.sel = (map.sel + d + choices.length) % choices.length; const a = lib.anchors[choices[map.sel]]; centre(a.x, a.z); tip.textContent = here(); o.tick('move'); }
+      if ((hit.ok || hit.act) && map.age > 0.1) return choices[map.sel];
+    } else if (input.move[0] || input.move[1]) { ox -= input.move[0] * dt * 620; oy += input.move[1] * dt * 620; clampPan(); dirty = true; }
+    return null;
+  }
+  // dragging it about, and asking it what a place is
+  let drag = null, moved = 0;
+  const placeAt = (e) => { const c = Math.floor((e.clientX - ox) / s / CW), r = Math.floor((e.clientY - oy) / s / CD); return c < 0 || r < 0 || c > 15 || r > 7 ? null : { c, r, p: places.find((p) => surface(p) && p.glyphs.includes(glyph(c, r))) }; };
+  canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; moved = 0; canvas.setPointerCapture?.(e.pointerId); });
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag) { const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); ox += dx; oy += dy; drag = [e.clientX, e.clientY]; clampPan(); dirty = true; return; }
+    const q = placeAt(e); if (!choices.length) tip.textContent = !q ? here() : at(q.c, q.r) === '0' ? o.w('unwalked') : `${cap(q.p?.name || '')}${q.p && G.one(q.p.id, 'burnt') === YES ? `, ${o.w('burnt')}` : ''}`;
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    const was = drag; drag = null; if (!was || moved > 8) return;
+    if (choices.length) { let best = -1, bd = 48; choices.forEach((p, i) => { const a = hearthOf(p), d = Math.hypot(ox + (a.x - X0) * s - e.clientX, oy + (a.z - Z0) * s - e.clientY); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { if (best === map.sel || e.pointerType === 'mouse') o.pick(choices[best]); else { map.sel = best; tip.textContent = here(); dirty = true; } } return; }
+    const q = placeAt(e); if (q) tip.textContent = at(q.c, q.r) === '0' ? o.w('unwalked') : cap(q.p?.name || '');
+  });
+  canvas.addEventListener('pointercancel', () => { drag = null; });
+  return map;
 }

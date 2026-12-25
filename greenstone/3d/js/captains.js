@@ -1,2 +1,154 @@
-// captains: not built yet (see ../ENGINE.md).
-export default function make() { return {}; }
+// The captains: the ten who hold a piece of Mercy, or the count. This file is what they share; each has a file of his own
+// under captains/, which is who he is and how he fights.
+//
+// A captain waits on his own ground (land.js, arenas) for as long as the world says he stands (captain/x, state). The
+// fight begins when she walks in among his things and the world would let him be beaten there; it's over when she's out
+// of it, down, or he is. Beating him is a firing (captain/x, beaten), and what he held is then lying where he fell
+// (finds.js). He isn't dead. He sits where he went down till the world says he's somewhere else, and she can spare him,
+// and answer what drives him (custom/sparing).
+//
+// captains/<id>.js: export default (X, api) => ({
+//   title                 under his name, as v1 has it
+//   def                   combat's (foes.js, KINDS), with boss: true and rig(X); his moves may be { t: 'custom', run }
+//   lines: { meet, spare, spared, turn, turned, idle }   what's said: strings, or lists of them (X.ui.say, who = his name)
+//   seat(rig, dt, k)      how he sits once he's beaten (default: rig.pose with { a: 'sit' })
+//   waits(dt, foe)        before the fight, every step he's near: what he's doing when she sees him first
+//   begin(foe) step(dt, foe) end(foe, won)   round the fight; step runs every step of it
+//   sync()  arena         (arena: { center, r, entry, foe } if the land's isn't right)
+// })
+// api: arena(id), foe(id), beaten(id), chorus: say(id, lines)
+const IDS = ['gnaw', 'buzzard', 'ratking', 'hollowhorn', 'ninefold', 'stillwater', 'brackwater', 'oldsmoke', 'chatterjack', 'tally'];
+const PAGE = 'player/page', LIBRARY = 'place/library', YES = 'status/yes';
+const WORDS = {
+  spare: 'Spare {name}',                             // new
+  offer: 'Offer {name} {gift}',                      // new
+  untie: 'Untie the knot',                           // new
+  down: '{name} is down',                            // new
+  spared: 'the page spares {name}',                  // new
+  turned: '{name} leaves for the Library\'s table',  // new
+  beaten: 'the page beats {name}',                   // new
+};
+
+export default async function make(X) {
+  const { THREE, scene, G, P, lib, bus, body, ui, Q } = X;
+  const all = new Map(), node = (id) => `captain/${id}`, V = (v) => new THREE.Vector3(v.x, v.y, v.z);
+  const words = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const api = { arena: (id) => all.get(id)?.arena, foe: (id) => all.get(id)?.foe || null, beaten: (id) => G.one(node(id), 'beaten') === YES, all };
+  let fight = null, wonT = 0;
+
+  await Promise.all(IDS.map(async (id) => {
+    let m;
+    try { m = (await import(`./captains/${id}.js`)).default(X, api); } catch (e) { if (!/404|Failed to fetch|not found/i.test(e.message)) X.broke?.(`captains/${id}`, e); return; }
+    if (!m?.def) return;
+    const home = G.one(node(id), 'at'), place = m.place || HOME[id] || home, a = m.arena || lib.arenas[place]; if (!a) return;
+    const name = G.one(node(id), 'name') || m.def.name; m.def.name = name; m.def.title = m.title || m.def.title; m.def.boss = true;
+    all.set(id, { id, m, place, arena: a, name, foe: null, rest: null });
+  }));
+
+  /** How the world would have it if he went down here and now. */
+  const beat = (c) => ({ machine: node(c.id), transition: 'beaten', params: { who: PAGE, place: c.place } });
+  const near = (c) => Math.hypot(P.pos.x - c.arena.center.x, P.pos.z - c.arena.center.z);
+  const facing = (c) => Math.atan2(c.arena.entry.x - c.arena.foe.x, c.arena.entry.z - c.arena.foe.z);
+
+  function put(c) { // standing on his ground, not yet minding her
+    c.m.def.calm = true;
+    c.foe = X.sys.combat.spawn(c.m.def, V(c.arena.foe), { id: node(c.id), node: node(c.id), place: c.place, group: node(c.id), face: facing(c), onDown: () => down(c) });
+  }
+  function take(c) { if (c.foe) { c.foe.remove(); c.foe = null; } }
+
+  function begin(c) {
+    fight = c; c.away = 0; c.m.def.calm = false; c.m.begin?.(c.foe);
+    c.foe.rouse(); ui.boss(c.foe); ui.notice(c.name, c.m.title || '', { red: true }); X.lock = c.foe;
+    if (c.m.lines?.meet && !body.flag(`captains/met/${c.id}`)) body.flag(`captains/met/${c.id}`, 1);
+    bus.emit('captain', { id: c.id, on: true });
+  }
+  function leave(won) { // out of it: he's whole again, and waiting
+    const c = fight; if (!c) return; fight = null; ui.boss(null);
+    c.m.end?.(c.foe, won); bus.emit('captain', { id: c.id, on: false, won });
+    if (!won && c.foe) { c.m.def.calm = true; c.foe.forget(); if (X.lock === c.foe) X.lock = null; }
+  }
+  function down(c) {
+    const f = beat(c); c.fell = V(c.foe.pos); body.flag(`captains/fell/${c.id}`, [c.foe.pos.x, c.foe.pos.y, c.foe.pos.z, c.foe.face].map((n) => +n.toFixed(2)));
+    X.stop = Math.max(X.stop, 0.12); X.shake = 0.5; wonT = 1.6; c.won = f;
+  }
+
+  // ------------------------------------------------ after: he sits where he fell, or where the world has put him
+  function seat(c) {
+    const at = G.at(node(c.id)), fell = body.flag(`captains/fell/${c.id}`), here = at === c.place && fell;
+    const s = here ? { pos: new THREE.Vector3(...fell), face: fell[3] } : at === c.place ? { pos: V(c.arena.foe), face: facing(c) } : X.spot(node(c.id), at);
+    if (!c.rest) { c.rest = c.m.def.rig(X, c.m.def); if (c.m.def.size && c.rest.size === 1) c.rest.resize?.(c.m.def.size); scene.add(c.rest.root); }
+    c.rest.root.position.copy(s.pos); c.rest.root.rotation.y = s.face ?? 0; c.restAt = at; c.restPos = s.pos;
+  }
+  const lines = (c, k) => { const l = c.m.lines?.[k]; return !l ? null : Array.isArray(l) ? l : [l]; };
+  const say = (c, k) => { const l = lines(c, k); return l ? ui.say(c.name, l) : Promise.resolve(); };
+  api.say = (id, l) => ui.say(all.get(id).name, Array.isArray(l) ? l : [l]);
+
+  /** What would turn him: a firing the world would allow now, or null. */
+  function answer(c) {
+    const me = node(c.id), motive = G.one(me, 'motive'), place = c.place; if (!motive) return null;
+    const crew = [...G.w.facts].find(([k, v]) => k.endsWith('\u0000bossedBy') && k.startsWith('crew/') && v.some((x) => x.node === me))?.[0].split('\u0000')[0];
+    if (crew) { const f = { machine: 'custom/sparing', transition: 'untie', params: { who: PAGE, captain: me, motive, crew, place } }; if (G.may(f).fired) return { f, text: WORDS.untie }; }
+    for (const [k, v] of G.w.facts) {
+      const [gift, p] = k.split('\u0000'); if (p !== 'answers' || !v.some((x) => x.node === motive) || !G.holds(gift)) continue;
+      const f = { machine: 'custom/sparing', transition: 'turn', params: { who: PAGE, captain: me, motive, gift, place } };
+      if (G.may(f).fired) return { f, text: words(WORDS.offer, { name: c.name, gift: gift.startsWith('food/') ? X.crews.dish(gift) : X.thing(gift) }) };
+    }
+    return null;
+  }
+
+  function sync() {
+    for (const c of all.values()) {
+      if (api.beaten(c.id)) { if (c.foe && !(wonT > 0 && c === fight)) take(c); if (!c.foe) seat(c); }
+      c.m.sync?.();
+    }
+  }
+
+  return Object.defineProperties(api, Object.getOwnPropertyDescriptors({ // (not Object.assign, which would read each getter once and keep the answer)
+    /** The land's own Buzzard steps aside (main.js). */
+    get drawn() { return all.has('buzzard'); },
+    get fighting() { return fight?.id || null; },
+    /** Tests: into a captain's ground, by the way she'd come in. The world has to have her in his place already. */
+    enter(id) { const c = all.get(id); X.stand(V(c.arena.entry)); return c.arena; },
+    sync,
+    prompt() {
+      if (fight) return null;
+      for (const c of all.values()) {
+        if (!c.rest || c.restAt !== G.at()) continue;
+        const d = c.restPos.distanceTo(P.pos); if (d > 2.6 + (c.m.def.r || 0.5)) continue;
+        const f = { machine: 'custom/sparing', transition: 'spare', params: { who: PAGE, captain: node(c.id), place: c.restAt } };
+        if (c.restAt === c.place && G.may(f).fired) return { text: words(WORDS.spare, { name: c.name }), f, rank: 1.4, d, go: () => { X.sys.combat.act?.('offer', 1.2); say(c, 'spare'); bus.emit('spared', { id: c.id }); } };
+        const a = c.restAt === c.place && answer(c);
+        if (a) return { text: a.text, f: a.f, rank: 1.4, d, go: () => { X.sys.combat.act?.('offer', 1.4); say(c, 'turn'); bus.emit('turned', { id: c.id }); } };
+        const idle = lines(c, c.restAt === LIBRARY ? 'turned' : G.one(node(c.id), 'sparedBy') === PAGE ? 'spared' : 'idle');
+        if (idle) return { text: `Speak with ${c.name}`, rank: 0.8, d, go: () => ui.say(c.name, idle) };
+      }
+      return null;
+    },
+    chronicle(f) {
+      if (f.machine.startsWith('captain/') && f.transition === 'beaten') return words(WORDS.beaten, { name: X.named(f.machine) });
+      if (f.machine === 'custom/sparing') return f.transition === 'spare' ? words(WORDS.spared, { name: X.named(f.params.captain) }) : f.transition === 'turn' || f.transition === 'untie' ? words(WORDS.turned, { name: X.named(f.params.captain) }) : '';
+    },
+    update(dt) {
+      if (wonT > 0 && (wonT -= dt) <= 0) {
+        const c = fight || [...all.values()].find((q) => q.won); wonT = 0;
+        if (c?.won) { G.fire(c.won); c.won = null; leave(true); take(c); ui.notice(words(WORDS.down, { name: c.name }), ''); sync(); }
+      }
+      for (const c of all.values()) {
+        const d = near(c), beaten = api.beaten(c.id);
+        if (c.rest) { c.rest.root.visible = d < 60 || c.restAt !== c.place; if (c.rest.root.visible) { if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); } }
+        if (beaten) continue;
+        if (!c.foe) { if (d < 45 && X.sys.combat) put(c); continue; }
+        if (d > 60 && c !== fight) { take(c); continue; }
+        if (c === fight) {
+          c.m.step?.(dt, c.foe);
+          const out = d > c.arena.r + 7 || Math.abs(P.pos.y - c.arena.center.y) > 7 || G.at() !== c.place; c.away = out ? c.away + dt : 0;
+          if (c.away > 2.5 || !body.alive) leave(false);
+          continue;
+        }
+        if (d < 30) c.m.waits?.(dt, c.foe);
+        if (!fight && c.foe.state === 'idle' && P.mode === 'walk' && P.grounded && body.alive && G.at() === c.place && d < (c.m.near || c.arena.r + 0.4) && Math.abs(P.pos.y - c.arena.center.y) < 3 && G.may(beat(c)).fired) begin(c);
+      }
+    },
+  }));
+}
+const HOME = { gnaw: 'place/mill', buzzard: 'place/ashbridge', ratking: 'place/culvert', hollowhorn: 'place/barnloft', ninefold: 'place/barrowhalls', stillwater: 'place/heron', brackwater: 'place/pollard', oldsmoke: 'place/burning', chatterjack: 'place/granary', tally: 'place/granary' };

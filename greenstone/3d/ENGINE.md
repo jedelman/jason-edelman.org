@@ -39,11 +39,27 @@ A system that throws is dropped and named in `__gs.errors`; the game goes on wit
 - `mats` (stone flag grass leaf wood books slate: vertex-coloured, 32×32 textures, for `kit.js`'s `Builder`) · `n64ify(mat)`
 - `lock` what she's locked on to (`{ pos, size }`; the camera follows it) · `stop` seconds of hitstop · `shake` 0 to 1 ·
   `view(camera, dt)` a scene's own shot · `fade` 0 to 1 · `wade` scales her walking · `paused`
+- `ride({ pts: [[to, paces a second], ...], kind, look | turn, done })` carries her along a line (the crossings, a scene);
+  the firing that lets her go comes first · `whyNot(here, there, r)` why a way is shut, in words · `lantern` her light ·
+  `begin()` the title is over
 - `stand(v)` puts her on her feet somewhere · `say(text)` one short line where the prompt goes · `placeName(id)`,
   `thing(id)`, `named(id)` words for ids
 - `ui`: `say(who, lines)`, `menu(title, opts, { lede })`, `notice(big, small, { red })`, `toast(text)`, `boss(foe)`,
   `modal`. All return promises where there's an answer. Nothing but ui.js touches the page's HTML
 - `crews` Tally's crews (`crews.js`)
+- `sky`: `hour` (0 to 24) `night` (0 to 1) `week season weather { kind, wind, rain, snow, thunder }`, `covered(pos)` is there
+  a roof, `show({ season, hour, weather, phase, rung })` holds a light for a scene (null gives it back)
+
+What the systems lend each other:
+
+- `sys.people`: `where(id)`, `speak(id)`, `gather()` (everybeast to where the world says, at once: call it in the dark),
+  `lend(id)` a beast's rig for a scene and `giveBack(id)`, `facts()`, `next()`
+- `sys.finds`: `hold(id, big, small)` the held moment, `seen`, `known`, `burst(pos, n, colours)`
+- `sys.hearths`: `where(place)`, `lit(place)`, `seat(place, side)`, `week`, `satchel`
+- `sys.crossings`: `list`, the seven ways that want a tool and aren't walked
+- `sys.captains`: `foe(id)`, `beaten(id)`, `arena(id)`, `fighting`, `all`, `enter(id)` (tests). Each captain is a file under
+  `js/captains/`; the head of captains.js says what it gives
+- `sys.sound`: `cue(name, data, pos)`, `toll({ vol, dur })`, `supper()` (gives its length), `quiet(seconds)`
 
 ## Events (`X.bus.on(name, fn)`, `X.bus.emit(name, data)`; `'*'` hears all)
 
@@ -53,7 +69,12 @@ A system that throws is dropped and named in `__gs.errors`; the game goes on wit
 | combat | `swing { heavy }`, `hit { foe, dmg, heavy, pos }`, `armor { foe }`, `hurt { dmg, foe, left }`, `guard { foe }`, `parry { foe, with }` (`with`: lid or shard), `broken` (her guard), `roll`, `sip`, `windup { foe, red }`, `stagger { foe }`, `down { foe }`, `died { foe, place, lacked }`, `fight { on }` |
 | hearths | `kindle { place }`, `rest { place }` (every beaten foe gets up again), `eat { food }`, `wake { place }`, `acorns { n, total, why }` (body) |
 | people, finds, story | `talk { who }`, `find { id, kind }`, `piece { id }` (one taken), `mercy { n }` (one given to Delve), `cast`, `bell`, `supper` |
-| ui | `ui { what }` (move, ok, back, open) |
+| ui | `ui { what }` (move, ok, back, open), `settings { key }` |
+| sky | `weather { kind, line, week, season }`, `dusk`, `night`, `thunder { far }` |
+| captains, crossings | `captain { id, on, won }`, `spared { id }`, `turned { id }`, `crossed { way, back }` |
+
+More from the fight: `phase { foe }`, `slam`, `swoop`, `loose { kind }`, `foeswing { red }`, `helm`, `empty` (a dry flask).
+An event that has a cue of its name in sound.js is heard without anybody asking.
 
 ## Fights
 
@@ -66,7 +87,7 @@ A system that throws is dropped and named in `__gs.errors`; the game goes on wit
 A **foe** has `id node def pos vel face life maxLife poise state t alive down size target` and a `rig` with `pose(dt, s)`.
 A **def** is data, in the 2D game's shape (`KINDS` and `BOSSDEF` in `../index.html`), plus what 3D needs:
 `{ name, title, life, speed, r, size, poise, sight, keep, acorns, armor, fly, rig(X), moves, phases, boss }`. A move is
-`{ t: melee | combo | lunge | volley | dive | ring | custom, w, a, r, reach, arc, dmg, step, minD, maxD, cd, phase, sw, red, demand, run }`
+`{ t: melee | combo | lunge | charge | volley | dive | ring | slam | rain | summon | blink | custom, w, a, r, reach, arc, dmg, step, minD, maxD, cd, phase, sw, red, demand, run }`
 (w: wind-up seconds, a: active, r: recovery). `foes.js` holds the common kinds and `makeBeast(species, opts)`.
 
 **Law of the fight** (the design's): five verbs that never change. Orange is a wind-up, red can only be rolled, a bright
@@ -78,9 +99,10 @@ again when she rests, because Mercy is broken. Every fall names what was lacking
 
 Serve the repo's root (`python3 -m http.server 8770`) and open `/greenstone/3d/`. `?from=start` (the default),
 `?from=spine`, `?from=beat0` to `beat16` (the story's own log up to each beat), `?fresh` forgets the save, `?play` skips
-the title, `?clear` is a fog-free day, `?systems=combat,people` loads only those, `?manual` steps and draws only when told.
+the title, `?clear` is a fog-free day, `?weather=auto|rain|...` `?hour=17.5`, `?nowild` no strays about, `?arms` her hands full,
+`?dummies` one of each kind to fight, `?systems=combat,people` loads only those, `?manual` steps and draws only when told.
 
 `claude-memory/tools/greenstone/test/gs.cjs` opens it headless; run your script through `pw` beside it. `__gs` in the page
-has everything: `X`, `step(n)`, `press(verb)`, `hold(verb, on)`, `drive(x, z, run)` in world directions, `stand(x, y, z)`,
+has everything: `X`, `step(n)`, `travel(place)` (there by the world's own ways, every step a firing), `press(verb)`, `hold(verb, on)`, `drive(x, z, run)` in world directions, `stand(x, y, z)`,
 `standAt(v)`, `prompt`, `read`, `ui.state`, `errors`, `look(eye, at)`. A clean load proves nothing: play it, and look at
 every frame you make.

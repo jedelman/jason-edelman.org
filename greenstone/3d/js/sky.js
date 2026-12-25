@@ -1,66 +1,558 @@
-// The sky, the light and the air: what the Burning colours, and what the weather and the hour will.
+// The sky, the light and the air: the year, the hour, this week's weather, and what the Burning does to all of them.
+//
+// - The year. The world says the season (sky/greenstone) and her body counts the weeks (one life is one week), and from
+//   the two comes a real sun for 51 degrees north: 15 degrees high at a midwinter noon, 62 at midsummer. East is +x and
+//   south is +z, as the lattice has it.
+// - The hour. A life begins in the morning, wherever she wakes. The sun crosses the sky as she goes (a day at the equinox
+//   is about 25 minutes of play, a winter one 16, a summer one 35), and then it's night, which slows and waits: only
+//   resting brings the morning.
+// - The weather is rolled once a week (weather.js), the same roll for the same week. The weeks and the turn of the season
+//   are hearths.js's; this file only reads them.
+// - The Burning (fire/burning) colours the air, drops ash and stands smoke over every place the facts say has burnt. At
+//   red sky there is no morning.
+// - When Mercy has been rung the smoke goes and the evening is clear.
+//
+// What anything else may use, as X.sky: hour (0 to 24), night (0 to 1), week, season, weather { kind, line, wind, rain,
+// snow, thunder }, covered({ x, y, z }) (is there a roof or a tree over it), and show({...}) for a scene or a test that
+// needs a certain light (null gives it back).
 import * as THREE from 'three';
-import { HAZE } from './weather.js';
+import { CLEAR, HAZE, LAYER, KINDS, AIR_GLSL, installFogBank, setAir, sendAir, rollWeather, weekSeed, mapRoofs, makeCoat, dress, makeFalling } from './weather.js';
 
-const DARK = new THREE.Color(0x0b0907);
-const BURNING = { // the Burning's phases (fire/burning), as the sky shows them: horizon, zenith, is ash falling
-  haze: [0xd6cfae, 0x7d9cc4, 0], ash: [0xc8c2b0, 0x8f98a6, 1], embers: [0xd4aa84, 0x7a6476, 1], redsky: [0xbf6a50, 0x55262e, 1],
+// Every sentence of this file a player can read, and where it came from.
+export const WORDS = {
+  day: { // on waking: what the day is like, as the hares' post would have it
+    fog: 'Fog in the vales. The high ground stands clear of it.', // new
+    clear: 'A clear day. Go up, if you can: it won\'t last.', // new
+    rain: 'Rain, and it means to stay.', // new
+    frost: 'Frost. The grass is stiff with it.', // new
+    snow: 'Snow in the night. It shows who has been by.', // new
+    wind: 'A wind, and the leaves gone with it.', // new
+    storm: 'Thunder about. Keep off the high ground.', // new
+  },
+  burning: { // and what the Burning puts in the air, after it
+    ash: 'There\'s ash in the air.', // new
+    embers: 'There are sparks on the wind.', // new
+  },
+  redsky: 'No morning came. The sky is red.', // new
+  bell: 'The smoke has gone. You can see right across.', // new
 };
 
+const RAD = Math.PI / 180, LAT = 51 * RAD, TILT = 23.44 * RAD;
+const STARTS = { 'season/autumn': 36, 'season/winter': 49, 'season/spring': 62, 'season/summer': 75 }; // in weeks from midwinter: the design's wheel puts harvest at 39, the First Fire at 8, midsummer at 27
+const RATE = 11.2 / (25 * 60); // hours a second: from morning to sunset at the equinox in 25 minutes
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, lerp = (a, b, k) => a + (b - a) * k;
+const C = (hex) => new THREE.Color(hex);
+
+// The light by the sun's height in degrees: the horizon (and so the fog), the zenith, the sky's light and the ground's,
+// how strong, the sun's colour and how strong. 34 is the light the land was painted by.
+const KEYS = [
+  [-14, C(0x2a3856), C(0x0c1430), C(0x7e98d0), C(0x3a4256), 1.45, C(0xa8c0f0), 0.95],
+  [-7, C(0x524e70), C(0x1a2850), C(0x8890c0), C(0x3e3a4c), 1.35, C(0xc0a8c8), 0.35],
+  [-2, C(0xc88470), C(0x40508a), C(0xcab0ba), C(0x5c4c4a), 1.95, C(0xff8a50), 0.8],
+  [3, C(0xe8b27c), C(0x5f7ab0), C(0xe0ccc0), C(0x665844), 2.15, C(0xffa860), 2.2],
+  [12, C(0xdfc99c), C(0x7290c0), C(0xe2dcd8), C(0x60543e), 1.9, C(0xffce90), 2.5],
+  [34, C(0xd6cfae), C(0x7d9cc4), C(0xe2e8f2), C(0x58523c), 1.7, C(0xffe2b4), 2.3],
+  [62, C(0xd2d6bc), C(0x5c90cc), C(0xe6eef8), C(0x5e5a3e), 1.75, C(0xfff0d0), 2.5],
+];
+// The year in the air and on the land, by weeks from midwinter: how it tints the horizon and the zenith, and the tone the
+// grass and the leaves are drawn toward (the last number is how far). Early autumn is the land as it was painted.
+const YEAR = [
+  [0, C(0xd2e2f8), C(0xe4eefa), [1.08, 1.0, 0.78, 0.62], [0.62, 0.52, 0.42, 0.88]],
+  [10, C(0xe2ecf4), C(0xf0f8ff), [1.0, 1.04, 0.62, 0.5], [0.7, 0.62, 0.4, 0.8]],
+  [15, C(0xf6faf0), C(0xeaf6ff), [0.86, 1.18, 0.42, 0.55], [0.86, 1.3, 0.4, 0.75]],
+  [22, C(0xfafaf0), C(0xe0f4ff), [0.74, 1.2, 0.36, 0.6], [0.66, 1.26, 0.34, 0.75]],
+  [30, C(0xfffaec), C(0xe4f2ff), [1.0, 1.06, 0.34, 0.4], [0.5, 0.98, 0.28, 0.75]],
+  [36, C(0xffffff), C(0xffffff), [1.1, 1.0, 0.4, 0], [1.3, 0.9, 0.3, 0]],
+  [43, C(0xfff4ea), C(0xf6f8ff), [1.18, 0.96, 0.42, 0.25], [1.5, 0.78, 0.18, 0.5]],
+  [48, C(0xe4ecf4), C(0xeef4fa), [1.12, 0.98, 0.6, 0.5], [1.0, 0.66, 0.3, 0.75]],
+  [52, C(0xd2e2f8), C(0xe4eefa), [1.08, 1.0, 0.78, 0.62], [0.62, 0.52, 0.42, 0.88]],
+];
+// What the Burning does (fire/burning): a wash over the horizon and the zenith; the glow low in the east and how strong;
+// how much ash and how many sparks fall; how red the night is; and how lit the smoke is from under.
+const wash = (now, was) => { const a = C(now), b = C(was); return new THREE.Color(a.r / b.r, a.g / b.g, a.b / b.b); };
+const BURNING = {
+  haze: { h: C(0xffffff), z: C(0xffffff), east: C(0x8c7460), eastA: 0.42, ash: 0, embers: 0, red: 0, fire: 0.1, dim: 1 },
+  ash: { h: wash(0xc4bdab, 0xd6cfae), z: wash(0x8c94a0, 0x7d9cc4), east: C(0xa04a2a), eastA: 0.55, ash: 0.55, embers: 0, red: 0, fire: 0.45, dim: 0.9 },
+  embers: { h: wash(0xcfa07c, 0xd6cfae), z: wash(0x74607a, 0x7d9cc4), east: C(0xc8501e), eastA: 0.7, ash: 0.8, embers: 0.75, red: 0, fire: 0.8, dim: 0.8 },
+  redsky: { h: wash(0xbf6a50, 0xd6cfae), z: wash(0x55262e, 0x7d9cc4), east: C(0xe04818), eastA: 0.72, ash: 1, embers: 1, red: 1, fire: 1, dim: 0.8 },
+  none: { h: C(0xffffff), z: C(0xffffff), east: C(0x8c7460), eastA: 0, ash: 0, embers: 0, red: 0, fire: 0, dim: 1 },
+};
+const RED = [0, C(0x742a20), C(0x1e0a14), C(0xc87a68), C(0x4c2620), 1.35, C(0xff7a4c), 1.1]; // the red night: the light of a fire with no fire near
+const DARK = C(0x0b0907);
+const FAIR = { ...KINDS.clear, haze: [110, 420], cover: 0.1 }; // the evening after the bell
+
 export function makeSky({ scene, camera, G }) {
-  const horizon = new THREE.Color(0xd6cfae), zenith = new THREE.Color(0x7d9cc4);
+  installFogBank(THREE);
+  const horizon = C(0xd6cfae), zenith = C(0x7d9cc4);
   scene.fog = new THREE.Fog(horizon.clone(), HAZE[0], HAZE[1]);
-  const hemi = new THREE.HemisphereLight(0xe2e8f2, 0x58523c, 1.7);
-  const sun = new THREE.DirectionalLight(0xffe2b4, 2.3);
-  sun.position.set(-60, 45, 30);
+  const hemi = new THREE.HemisphereLight(0xe2e8f2, 0x58523c, 1.7), sun = new THREE.DirectionalLight(0xffe2b4, 2.3);
   scene.add(hemi, sun);
-  const skyGeo = new THREE.SphereGeometry(420, 16, 10);
-  skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(skyGeo.attributes.position.count * 3), 3));
-  const dome = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-  scene.add(dome);
-  const ash = new THREE.Points(
-    new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 1800 }, () => (Math.random() - 0.5) * 40), 3)),
-    new THREE.PointsMaterial({ color: 0x9a948a, size: 2, sizeAttenuation: false, fog: true }),
-  );
-  scene.add(ash);
-  let falling = false, time = 0, dark = 0;
-  function sync() {
-    const phase = G.one('fire/burning', 'state');
-    const [h, z, flakes] = BURNING[phase] || BURNING.haze;
-    horizon.set(h); zenith.set(z);
-    const pos = skyGeo.attributes.position, col = skyGeo.attributes.color;
-    for (let i = 0; i < pos.count; i++) {
-      const c = horizon.clone().lerp(zenith, Math.pow(Math.max(0, pos.getY(i) / 420), 0.6));
-      col.setXYZ(i, c.r, c.g, c.b);
+
+  // ---------------------------------------------------------------- the vault: the dome, the sun, the moon, the stars
+  const vault = new THREE.Group(); scene.add(vault);
+  const T = { value: 0 }, dir = new THREE.Vector3(0, 1, 0), moonDir = new THREE.Vector3(0, 1, 0), glow = C(0), eastCol = C(0);
+  const noiseTex = (() => { // a tile of cloud, 32 texels square, the size the era's texture memory held
+    const n = 32, d = new Uint8Array(n * n * 4), v = (x, y, p, s) => { const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, w = y - yi, h = (a, b) => weekSeed(((a % p) + p) % p * 57 + ((b % p) + p) % p, s), f = (t) => t * t * (3 - 2 * t); return lerp(lerp(h(xi, yi), h(xi + 1, yi), f(u)), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), f(u)), f(w)); };
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) d.fill(255 * (0.55 * v(x / 8, y / 8, 4, 1) + 0.3 * v(x / 4, y / 4, 8, 2) + 0.15 * v(x / 2, y / 2, 16, 3)), (y * n + x) * 4, (y * n + x) * 4 + 4);
+    const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+  })();
+  const domeU = { uCloud: { value: noiseTex }, uZenith: { value: zenith }, uCover: { value: 0.3 }, uDrift: { value: new THREE.Vector2() }, uLit: { value: C(0xffffff) }, uShadeCol: { value: C(0x888888) }, uFlash: { value: 0 } };
+  // Drawn after the land, at the far plane, so only the sky that shows is worked out.
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(420, 20, 12), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: domeU,
+    vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); gl_Position = vec4( p.xy, p.w * 0.999999, p.w ); }',
+    fragmentShader: `${AIR_GLSL}
+uniform sampler2D uCloud; uniform vec3 uZenith, uLit, uShadeCol; uniform float uCover, uFlash; uniform vec2 uDrift; varying vec3 vD;
+void main() {
+	vec3 d = normalize( vD ); float h = max( d.y, 0.0 );
+	vec3 c = mix( gsSky.rgb, uZenith, pow( h, 0.6 ) );
+	vec2 at = d.xz / ( h + 0.16 );
+	float n = 0.62 * texture2D( uCloud, at * 0.11 + uDrift ).r + 0.38 * texture2D( uCloud, at * 0.27 + uDrift * 1.7 + 0.37 ).r;
+	float edge = 1.0 - 0.78 * uCover, on = smoothstep( edge - 0.06, edge + 0.14, n + 0.28 * uCover ) * smoothstep( 0.0, 0.16 + 0.4 * uCover * uCover, h );
+	c = mix( c, mix( uLit, uShadeCol, smoothstep( edge, edge + 0.32, n + 0.28 * uCover ) ), on * ( 0.35 + 0.6 * uCover ) );
+	c = gsAirward( c, d, 1.0 );
+	// the bank, looked up through: as much of it as the line leaves by its top
+	float through = gsBank.z * ( gsFogF( gsBank.y ) - gsFogF( min( cameraPosition.y, gsBank.y ) ) ) / max( d.y, 0.004 );
+	c = mix( c, gsAirward( gsSky.rgb, d, 1.0 ), smoothstep( gsSpan.x, gsSpan.y, through ) );
+	gl_FragColor = vec4( c + uFlash * vec3( 0.7, 0.75, 0.9 ) * ( 0.4 + n ), 1.0 );
+}` }));
+  dome.renderOrder = 9; dome.frustumCulled = false; vault.add(dome);
+  const disc = (r, tex) => { const m = new THREE.Mesh(tex ? new THREE.PlaneGeometry(r * 2, r * 2) : new THREE.CircleGeometry(r, 11), new THREE.MeshBasicMaterial({ map: tex || null, fog: false, transparent: true, depthWrite: false })); m.renderOrder = -6; m.frustumCulled = false; vault.add(m); return m; };
+  const sunDisc = disc(15);
+  const moonPix = new Uint8Array(32 * 32 * 4), moonTex = new THREE.DataTexture(moonPix, 32, 32); moonTex.colorSpace = THREE.SRGBColorSpace; moonTex.magFilter = THREE.NearestFilter;
+  const moonDisc = disc(17, moonTex);
+  const stars = (() => {
+    const n = 330, p = new Float32Array(n * 3), s = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const u = weekSeed(i, 11) * 2 - 1, a = weekSeed(i, 12) * Math.PI * 2, r = Math.sqrt(1 - u * u), b = weekSeed(i, 13);
+      p.set([r * Math.cos(a) * 400, u * 400, r * Math.sin(a) * 400], i * 3); s[i] = b * b * b;
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3)); geo.setAttribute('size', new THREE.BufferAttribute(s, 1));
+    const m = new THREE.Points(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uOn: { value: 0 }, uTime: T },
+      vertexShader: 'attribute float size; uniform float uOn, uTime; varying float vA; void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); float h = normalize( w.xyz - cameraPosition ).y; vA = uOn * smoothstep( 0.02, 0.35, h ) * ( 0.35 + size ) * ( 0.85 + 0.15 * sin( uTime * 2.0 + size * 90.0 + position.x ) ); vec4 p = projectionMatrix * viewMatrix * w; gl_Position = vec4( p.xy, p.w * 0.99999, p.w ); gl_PointSize = 1.0 + 1.6 * size; }',
+      fragmentShader: 'varying float vA; void main() { if ( vA < 0.02 ) discard; gl_FragColor = vec4( vec3( 0.86, 0.9, 1.0 ) * vA, 1.0 ); }' }));
+    m.renderOrder = -7; m.frustumCulled = false; vault.add(m); return m;
+  })();
+  const POLE = new THREE.Vector3(0, Math.sin(LAT), -Math.cos(LAT)); // the stars turn about the north, 51 degrees up
+  function drawMoon(phase) { // phase: 0 new, 0.5 full, waxing on its west side as it does in the north
+    const lit = Math.cos(phase * 2 * Math.PI);
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const u = (x - 15.5) / 14, v = (y - 15.5) / 14, r = Math.hypot(u, v), k = (y * 32 + x) * 4, w = Math.sqrt(Math.max(0, 1 - v * v)), side = phase < 0.5 ? u > lit * w : u < -lit * w;
+      const sea = weekSeed((x >> 2) * 9 + (y >> 2), 21) > 0.66 ? 0.82 : 1, l = side ? sea : 0.16;
+      moonPix[k] = 244 * l; moonPix[k + 1] = 240 * l; moonPix[k + 2] = 222 * l; moonPix[k + 3] = r < 1 ? (side ? 255 : 110) : 0;
+    }
+    moonTex.needsUpdate = true;
+  }
+
+  // ---------------------------------------------------------------- lightning, far off, over the high ground
+  const bolt = (() => {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 18), 3));
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf2f4ff, fog: false, transparent: true, side: THREE.DoubleSide, depthWrite: false })); m.visible = false; m.frustumCulled = false; m.renderOrder = -5; vault.add(m);
+    return { m, next: 9, t: 9, d: 0.5, told: true, strike() {
+      const a = Math.random() * Math.PI * 2, p = geo.attributes.position; let x = 0, y = 190;
+      for (let i = 0; i < 9; i++) { const x2 = x + (Math.random() - 0.5) * 34, y2 = y - 22, w = 2.4 - i * 0.2, w2 = 2.2 - i * 0.2; p.array.set([x - w, y, 0, x + w, y, 0, x2 + w2, y2, 0, x - w, y, 0, x2 + w2, y2, 0, x2 - w2, y2, 0], i * 18); x = x2; y = y2; }
+      p.needsUpdate = true; m.position.set(Math.cos(a) * 330, 0, Math.sin(a) * 330); m.rotation.y = -a - Math.PI / 2; this.t = 0; this.told = false; this.d = Math.random(); this.next = 9 + Math.random() * 16;
+    } };
+  })();
+
+  // ---------------------------------------------------------------- smoke over what has burnt
+  const SMOKE = 700, smokeGeo = new THREE.InstancedBufferGeometry();
+  smokeGeo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); smokeGeo.setIndex([0, 1, 2, 0, 2, 3]);
+  const smokeAt = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4), smokeOf = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 3), 3); // where it rises from and when; how high, how wide, how thick
+  smokeGeo.setAttribute('base', smokeAt); smokeGeo.setAttribute('kind', smokeOf); smokeGeo.instanceCount = 0;
+  const puffTex = (() => { const n = 32, d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x - 15.5, y - 15.5) / 15.5, k = (y * n + x) * 4, q = noiseTex.image.data[k] / 255; d.fill(255 * (0.45 + 0.55 * q), k, k + 3); d[k + 3] = 255 * clamp((1 - r) * 2.2 * (0.45 + q) - 0.05); } const t = new THREE.DataTexture(d, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
+  const smokeU = { uTime: T, uPuff: { value: puffTex }, uWind: { value: new THREE.Vector2(-1, 0) }, uCol: { value: C(0x3a3430) }, uTop: { value: C(0x8a8078) }, uFire: { value: C(0xff5a1c) }, uFireA: { value: 0 }, uAmt: { value: 1 }, uFar: { value: 0.72 } };
+  const smoke = new THREE.Mesh(smokeGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: smokeU,
+    vertexShader: `attribute vec4 base; attribute vec3 kind; uniform float uTime; uniform vec2 uWind; varying vec2 vUv; varying vec3 vP; varying vec2 vL;
+void main() {
+	float life = fract( base.w + uTime * 0.021 ), k = fract( base.w * 13.7 );
+	vec3 p = base.xyz + vec3( 0.0, kind.x * pow( life, 1.45 ), 0.0 ); // slow off the ground, so it's a column there and not a string of beads
+	p.xz += uWind * kind.x * life * life * 0.5 + vec2( sin( life * 9.0 + k * 20.0 ), cos( life * 7.0 + k * 31.0 ) ) * kind.y * 0.5 * life;
+	float w = kind.y * ( 0.36 + 1.5 * life ), a = k * 6.28 + uTime * 0.05 * ( k - 0.5 );
+	vec2 q = position.xy * w; q = vec2( q.x * cos( a ) - q.y * sin( a ), q.x * sin( a ) + q.y * cos( a ) );
+	vUv = position.xy * 0.5 + 0.5; vP = p; vL = vec2( life, kind.z * smoothstep( 0.0, 0.05, life ) * ( 1.0 - smoothstep( 0.55, 1.0, life ) ) );
+	gl_Position = projectionMatrix * ( viewMatrix * vec4( p, 1.0 ) + vec4( q, 0.0, 0.0 ) );
+}`,
+    fragmentShader: `${AIR_GLSL}
+uniform sampler2D uPuff; uniform vec3 uCol, uTop, uFire; uniform float uFireA, uAmt, uFar; varying vec2 vUv; varying vec3 vP; varying vec2 vL;
+void main() {
+	vec4 t = texture2D( uPuff, vUv ); float a = t.a * vL.y * uAmt, d = distance( vP, cameraPosition );
+	a *= ( 1.0 - 0.92 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 1.5, 9.0, d );
+	if ( a < 0.02 ) discard;
+	vec3 c = mix( uCol, uTop, smoothstep( 0.05, 0.8, vL.x ) ) * ( 0.7 + 0.5 * t.r );
+	c += uFire * uFireA * ( exp( -vL.x * 14.0 ) + 0.12 * ( 1.0 - vUv.y ) ) * t.r;
+	c = mix( c, gsAirward( gsSky.rgb, normalize( vP - cameraPosition ), smoothstep( 50.0, 240.0, d ) ), uFar * smoothstep( 50.0, 330.0, d ) );
+	gl_FragColor = vec4( c, a );
+}` }));
+  smoke.frustumCulled = false; smoke.renderOrder = -4; smoke.visible = false; scene.add(smoke);
+
+  // ---------------------------------------------------------------- the coat, what falls, and her tracks in the snow
+  const coat = makeCoat(THREE), falling = makeFalling(THREE, coat); scene.add(falling.group);
+  const TRACKS = 160, tracks = new THREE.InstancedMesh(new THREE.CircleGeometry(0.13, 6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7486a6, transparent: true, opacity: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }), TRACKS);
+  tracks.count = 0; tracks.visible = false; tracks.frustumCulled = false; scene.add(tracks);
+  let trackN = 0; const tm = new THREE.Matrix4(), up = new THREE.Vector3(), side = new THREE.Vector3(), ahead = new THREE.Vector3();
+
+  // ---------------------------------------------------------------- the state
+  let X = null, renderer = null, roofs = null, time = 0, dark = 0, ready = false;
+  let hour = 8, week = 0, season = 'season/autumn', kind = CLEAR ? 'clear' : 'fog', phase = 'haze', rung = false, night = 0, alt = 30, grey = 0;
+  let shown = null, dirty = false, tell = -1, saveT = 0, toldDusk = false, toldNight = false, snap = true, fair = false, wetNow = 0;
+  const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+  // ?weather=rain (or auto, the week's own), ?hour=17.5 for a look at one. ?manual keeps the ordinary fog unless it's asked.
+  const askedKind = KINDS[Q.get('weather')] ? Q.get('weather') : null, fixed = CLEAR ? 'clear' : askedKind || (Q.has('manual') && Q.get('weather') !== 'auto' ? 'fog' : null);
+  if (Q.has('hour')) hour = clamp(+Q.get('hour') || 0, 0, 24);
+  const cur = { h: C(0xffffff), z: C(0xffffff), east: C(0x8c7460), eastA: 0.42, ash: 0, embers: 0, red: 0, fire: 0.1, dim: 1 };
+  const air = { t0: 3, t1: 6, near: 26, far: 95, d0: 20, d1: 46, thick: 1, h0: HAZE[0], h1: HAZE[1], veil: 0, gloom: 0, cover: 0.3, sun: 1, shade: 0.6, wind: 0.8 };
+  const wind = { x: -0.8, z: 0 }, want = {}, weather = { kind, line: '', wind, rain: 0, snow: 0, thunder: false };
+  const light = C(0xffffff), sunCol = C(0xffffff), groundCol = C(0), skyCol = C(0), tmp = C(0), tmp2 = C(0), yearH = C(0xffffff), yearZ = C(0xffffff), slate = C(0);
+  const emit = (name, data) => X?.bus?.emit(name, data);
+
+  /** The year's week, 0 to 52 from midwinter: the season is the world's, and the week within it is hers. */
+  const yearWeek = () => (STARTS[season] + ((week % 13) + 13) % 13) % 52;
+  const decl = () => -TILT * Math.cos((yearWeek() / 52) * 2 * Math.PI);
+  const halfDay = () => Math.acos(clamp(-Math.tan(LAT) * Math.tan(decl()), -1, 1)) / (15 * RAD); // hours from noon to sunset
+  const morning = () => 12 - halfDay() + 0.95;
+  const evening = () => 12 + halfDay() - 1.9; // gold still, with a few minutes of it to come before the sun goes
+  /** Where the sun (or, with its own declination, the moon) stands: x east, y up, z south. */
+  function place(out, h, d) {
+    const H = (h - 12) * 15 * RAD;
+    out.set(-Math.cos(d) * Math.sin(H), Math.sin(LAT) * Math.sin(d) + Math.cos(LAT) * Math.cos(d) * Math.cos(H), -(Math.cos(LAT) * Math.sin(d) - Math.sin(LAT) * Math.cos(d) * Math.cos(H)));
+    return out;
+  }
+
+  // ---------------------------------------------------------------- the year's turn, and each new day
+  function rollWeek() {
+    kind = shown?.weather || fixed || (rung && fair ? 'clear' : phase === 'redsky' && !rung ? 'fog' : rollWeather(week, season));
+    const a = weekSeed(week, 3), k = shown?.weather ? KINDS[kind] : KINDS[kind];
+    // The wind is mostly out of the east (which is how the ash gets here); some weeks it goes round.
+    const t = Math.PI + (a < 0.8 ? (a - 0.4) * 1.6 : (a - 0.9) * 26); wind.dx = Math.cos(t); wind.dz = Math.sin(t); wind.v = k.wind;
+    drawMoon((week * 7 / 29.53 + 0.36) % 1);
+    weather.kind = kind; weather.thunder = !!k.thunder;
+    weather.line = rung && fair ? WORDS.bell : phase === 'redsky' && !rung ? WORDS.redsky : `${WORDS.day[kind]}${!rung && WORDS.burning[phase] ? ` ${WORDS.burning[phase]}` : ''}`;
+    seasonTone();
+  }
+  function seasonTone() {
+    const w = yearWeek(); let i = 0; while (i < YEAR.length - 2 && YEAR[i + 1][0] <= w) i++;
+    const a = YEAR[i], b = YEAR[i + 1], k = (w - a[0]) / (b[0] - a[0]);
+    yearH.lerpColors(a[1], b[1], k); yearZ.lerpColors(a[2], b[2], k);
+    const mix = (out, p, q) => out.set(lerp(p[0], q[0], k), lerp(p[1], q[1], k), lerp(p[2], q[2], k), lerp(p[3], q[3], k));
+    mix(coat.grass.value, a[3], b[3]); mix(coat.leaf.value, a[4], b[4]);
+  }
+  function newDay() {
+    dirty = false; sweep = null; toldDusk = toldNight = false; fair = false; snap = true; tell = 0.7; tracks.count = 0; trackN = 0;
+    week = X?.body?.s.weeks || 0; rollWeek(); hour = morning(); // by the new week's sun
+    X?.body?.flag('sky/hour', hour);
+  }
+  // She has rung: the only wholly clear evening anyone is promised. It's kept with her week, so a reload finds it again.
+  function evenfall() {
+    const at = shown || !X ? undefined : X.body.flag('sky/bell');
+    fair = at === undefined || at === week;
+    if (at !== undefined) return;
+    // Out of a red night the hour can simply be evening: the red hides the change. Any other hour goes there in six seconds.
+    if (X && ready && !shown && phase !== 'redsky') { sweep = evening(); sweepBy = Math.max(0.5, Math.abs(sweep - hour)); } else hour = evening();
+    if (X && !shown) X.body.flag('sky/bell', week);
+  }
+
+  // ---------------------------------------------------------------- shadows: a small map of the sun's round her
+  const SH = 512, REACH = 17, LAYER_SHADOW = 5;
+  const shade = { on: true, why: '', cells: 0, n: 0, slow: 0, target: null, cam: new THREE.OrthographicCamera(-REACH, REACH, REACH, -REACH, 1, 150), mat: null, busy: false, primed: false, eye: new THREE.Vector3(), t: 0, dir: new THREE.Vector3(0, 1, 0), last: 0, avg: 16 };
+  shade.cam.layers.set(LAYER_SHADOW);
+  function makeShadows(lib, mats) {
+    shade.target = new THREE.WebGLRenderTarget(SH, SH, { depthBuffer: true, generateMipmaps: false });
+    const d = shade.target.depthTexture = new THREE.DepthTexture(SH, SH); d.compareFunction = THREE.LessEqualCompare; d.magFilter = d.minFilter = THREE.LinearFilter;
+    coat.uShade.value = d;
+    shade.mat = new THREE.MeshBasicMaterial({ colorWrite: false, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
+    // The land's walls, trees and roofs again, cut into squares of 16 paces so only the near ones are drawn: positions alone.
+    const cells = new Map(), casts = new Set([mats.stone, mats.wood, mats.leaf, mats.slate]);
+    for (const m of lib.meshes) if (casts.has(m.material)) {
+      const p = m.geometry.attributes.position.array;
+      for (let i = 0; i < p.length; i += 9) {
+        const k = `${Math.floor((p[i] + p[i + 3] + p[i + 6]) / 48)},${Math.floor((p[i + 2] + p[i + 5] + p[i + 8]) / 48)}`;
+        let c = cells.get(k); if (!c) cells.set(k, (c = []));
+        for (let j = 0; j < 9; j++) c.push(p[i + j]);
+      }
+    }
+    for (const a of cells.values()) {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(a, 3));
+      const m = new THREE.Mesh(geo, shade.mat); m.layers.set(LAYER_SHADOW); m.matrixAutoUpdate = false; scene.add(m);
+    }
+    shade.cells = cells.size;
+  }
+  // Beasts cast too, the near ones: once a second, whatever has come within a few paces of her is put on the shadows' layer.
+  const wp = new THREE.Vector3(), landMeshes = new Set();
+  const cast = (o, on) => { if (o.isMesh && o.material?.isMeshLambertMaterial && !o.material.transparent && o.geometry.attributes.position.count < 6000) on ? o.layers.enable(LAYER_SHADOW) : o.layers.disable(LAYER_SHADOW); for (const c of o.children) cast(c, on); };
+  function nearCasters() {
+    const P = X.P.pos, each = (o) => { if (landMeshes.has(o) || o === vault || o === falling.group || o.isLight || (o.layers.mask & 1) === 0) return; if (o.children.length > 14 || (o === X.crews?.layer)) { for (const c of o.children) each(c); return; } if (!o.visible) return; o.getWorldPosition(wp); cast(o, wp.distanceTo(P) < 15); };
+    for (const o of scene.children) each(o);
+  }
+  const focus = new THREE.Vector3(), ex = new THREE.Vector3(), ey = new THREE.Vector3(), ez = new THREE.Vector3();
+  function castShadows(r) {
+    // Drawn once whatever the light: a shadow sampler with no depth texture behind it, and WebGL won't draw the land at all.
+    if (!shade.target || (coat.uShadeK.value.x <= 0 && shade.primed)) return;
+    if (shade.n++ % 2 && shade.primed && shade.eye.distanceToSquared(camera.position) < 4) return; // every other frame, unless the camera has jumped
+    shade.primed = true; shade.eye.copy(camera.position);
+    const c = shade.cam, a = Math.asin(clamp(sun.position.y / sun.position.length(), 0.05, 1)), up = REACH * Math.sin(a) + 7 * Math.cos(a);
+    ez.copy(sun.position).normalize(); ex.set(ez.z, 0, -ez.x).normalize(); ey.crossVectors(ez, ex);
+    camera.getWorldDirection(focus).setY(0); if (focus.lengthSq() < 1e-6) focus.set(0, 0, 1);
+    focus.normalize().multiplyScalar(12).add(camera.position);
+    const P = X.P.pos; focus.y = Math.hypot(P.x - focus.x, P.z - focus.z) < 24 ? P.y + 1 : X.lib.height(focus.x, focus.z) + 1;
+    // moved a whole texel at a time, so the edges of the shadows don't crawl as she walks
+    const tx = (2 * REACH) / SH, ty = (2 * up) / SH, u = Math.round(focus.dot(ex) / tx) * tx, v = Math.round(focus.dot(ey) / ty) * ty, w = focus.dot(ez);
+    c.top = up; c.bottom = -up; c.updateProjectionMatrix();
+    c.position.set(0, 0, 0).addScaledVector(ex, u).addScaledVector(ey, v).addScaledVector(ez, w + 90);
+    c.matrixWorldAutoUpdate = false; c.matrixWorld.makeBasis(ex, ey, ez).setPosition(c.position); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+    coat.uShadeM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    const was = r.getRenderTarget(), over = scene.overrideMaterial, au = scene.matrixWorldAutoUpdate;
+    shade.busy = true; scene.overrideMaterial = shade.mat; scene.matrixWorldAutoUpdate = false;
+    r.setRenderTarget(shade.target); r.render(scene, c); r.setRenderTarget(was);
+    scene.overrideMaterial = over; scene.matrixWorldAutoUpdate = au; shade.busy = false;
+  }
+  // The frame's own clock says whether this phone can afford them: if a second and a half goes by under 40 frames a
+  // second with the shadows on, they go, and if it's still slow after that, half of what's falling goes too.
+  function watchFrames() {
+    const now = performance.now(), d = now - shade.last; shade.last = now;
+    if (d > 250 || d <= 0 || Q.has('manual')) return;
+    shade.avg += (d - shade.avg) * 0.04; shade.slow = shade.avg > 25 ? shade.slow + 1 : 0;
+    if (shade.slow > 60) { shade.slow = 0; shade.avg = 16; if (shade.on) { shade.on = false; shade.why = 'slow'; } else falling.thin = 0.45; }
+  }
+
+  // ---------------------------------------------------------------- meeting the rest of the game
+  let lantern = null, waterMesh = null, waterWas = null, landSmoke = null;
+  /** main.js may hand X over; if it doesn't, the first frame finds it. */
+  function join(x) {
+    if (X || !x?.body || !x.lib) return;
+    X = x; week = shown?.week ?? (X.body.s.weeks || 0);
+    if (!Q.has('hour') && shown?.hour === undefined) hour = X.body.flag('sky/hour') ?? morning();
+    if (rung) evenfall();
+    for (const m of X.lib.meshes) landMeshes.add(m);
+    const M = X.mats;
+    for (const [name, m] of Object.entries(M)) if (['stone', 'flag', 'grass', 'leaf', 'wood', 'slate'].includes(name)) dress(m, coat, name);
+    lantern = X.lantern || scene.children.find((o) => o.isPointLight && o.color.getHex() === 0xffc878) || null;
+    waterMesh = X.lib.meshes.find((m) => m.material === M.water); landSmoke = X.lib.meshes.find((m) => m.material === M.smoke);
+    if (landSmoke) landSmoke.visible = false; // the Burning's still smoke, before there was any that moved
+    makeShadows(X.lib, M);
+    X.bus.on('rest', () => (dirty = true)); X.bus.on('wake', () => (dirty = true));
+    X.bus.on('step', track);
+    X.sys.sky ||= { line: () => (sayT > 0 ? weather.line : ''), still: (dt) => tick(dt, false) };
+    api.sync(); rollWeek(); snap = true;
+    emit('weather', { kind, line: weather.line, week, season, first: true });
+  }
+  /** Is there a roof, or a tree, over this point? What the rain and the snow go by, so it's free to ask. */
+  const covered = (p) => !!roofs && roofs.at(p.x, p.z) - 0.7 > p.y;
+  function track() { // where she has trodden the snow down
+    if (!X || !(coat.uLie.value.x > 0.4) || dark > 0) return;
+    const P = X.P.pos; if (covered(P)) return;
+    const f = X.P.face, H = X.lib.height, dx = Math.sin(f), dz = Math.cos(f);
+    up.set(H(P.x - 0.4, P.z) - H(P.x + 0.4, P.z), 0.8, H(P.x, P.z - 0.4) - H(P.x, P.z + 0.4)).normalize(); // laid to the slope
+    side.set(dz, 0, -dx).addScaledVector(up, -(dz * up.x - dx * up.z)).normalize(); ahead.crossVectors(side, up);
+    for (let k = 0; k < 2; k++) { // both feet, one half a stride behind the other
+      const s = k ? 0.12 : -0.12, b = -0.6 * k;
+      tm.makeBasis(side, up, ahead).setPosition(P.x + side.x * s + ahead.x * b, P.y + 0.05 + side.y * s + ahead.y * b, P.z + side.z * s + ahead.z * b);
+      tracks.setMatrixAt(trackN, tm); trackN = (trackN + 1) % TRACKS; tracks.count = Math.min(TRACKS, Math.max(tracks.count, trackN));
+    }
+    tracks.instanceMatrix.needsUpdate = true;
+  }
+  // Columns stand over the cells of every place the world says has burnt, thickest where it burnt first (place/burning).
+  function raiseSmoke() {
+    if (!X) return;
+    let n = 0; const rows = X.world.rows;
+    for (const [k, alts] of G.w.facts) {
+      if (!k.startsWith('place/') || !k.endsWith('\u0000burnt') || !alts.some((v) => v.node === 'status/yes')) continue;
+      const id = k.slice(0, -6), glyphs = X.world.places[id]?.glyphs; if (!glyphs) continue;
+      const cells = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (glyphs.includes(rows[r][c])) cells.push([c, r]);
+      const old = id === 'place/burning', m = old ? cells.length : Math.min(3, Math.ceil(cells.length / 3));
+      for (let i = 0; i < m; i++) {
+        const [c, r] = cells[Math.floor((i + 0.5) * cells.length / m)], s = c * 31 + r * 7, x = (c - 8 + 0.25 + 0.5 * weekSeed(s, 31)) * 24, z = (r - 3.5 + 0.25 + 0.5 * weekSeed(s, 32)) * 18, y = X.lib.height(x, z), big = old ? 0.75 + 0.6 * weekSeed(s, 33) : 0.7;
+        const puffs = old ? 20 : 15;
+        for (let p = 0; p < puffs && n < SMOKE; p++, n++) {
+          smokeAt.setXYZW(n, x + (weekSeed(n, 34) - 0.5) * 2, y, z + (weekSeed(n, 35) - 0.5) * 2, (p + weekSeed(s, 36)) / puffs);
+          smokeOf.setXYZ(n, 62 * big, 5.4 * big, old ? 0.8 : 0.62);
+        }
+      }
+    }
+    smokeGeo.instanceCount = n; smokeAt.needsUpdate = smokeOf.needsUpdate = true;
+  }
+  function greyWater(k) { // the Carr's water, drawn with the pond's: only its own quads change
+    if (!waterMesh || !X) return;
+    const col = waterMesh.geometry.attributes.color, pos = waterMesh.geometry.attributes.position; waterWas ||= col.array.slice();
+    for (let i = 0; i < pos.count; i += 6) {
+      const g = X.lib.cell((pos.getX(i) + pos.getX(i + 2)) / 2, (pos.getZ(i) + pos.getZ(i + 2)) / 2).glyph, on = g === 'k' || g === 'n';
+      for (let j = i; j < i + 6; j++) { const a = j * 3; for (let c = 0; c < 3; c++) col.array[a + c] = on ? lerp(waterWas[a + c], 0.3, k) : waterWas[a + c]; }
     }
     col.needsUpdate = true;
-    falling = !!flakes;
-    ash.material.color.set(phase === 'embers' ? 0xe0803a : 0x9a948a);
   }
-  sync();
-  return {
-    hemi, sun, horizon, zenith, dome, sync,
+
+  // ---------------------------------------------------------------- the light, from all of that
+  const pal = [0, C(0), C(0), C(0), C(0), 0, C(0), 0];
+  function palette(a) {
+    let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= a) i++;
+    const p = KEYS[i], q = KEYS[i + 1], k = clamp((a - p[0]) / (q[0] - p[0]));
+    for (const j of [1, 2, 3, 4, 6]) pal[j].lerpColors(p[j], q[j], k);
+    pal[5] = lerp(p[5], q[5], k); pal[7] = lerp(p[7], q[7], k);
+  }
+  const grown = (c, k) => { const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; slate.setRGB(l * 0.9, l * 0.97, l * 1.05); return c.lerp(slate, k); };
+  function compute(dt, going = true) {
+    const B = rung && !shown?.phase ? BURNING.none : BURNING[phase] || BURNING.haze, K = fair && !shown?.weather && !CLEAR ? FAIR : KINDS[kind];
+    const kb = snap ? 1 : 1 - Math.exp(-dt / 4), ka = snap ? 1 : 1 - Math.exp(-dt / 3);
+    cur.h.lerp(B.h, kb); cur.z.lerp(B.z, kb); cur.east.lerp(B.east, kb);
+    for (const k of ['eastA', 'ash', 'embers', 'red', 'fire', 'dim']) cur[k] += (B[k] - cur[k]) * kb;
+    const D = K.down || [20, 46], set = (k, v) => (air[k] += (v - air[k]) * ka);
+    if (K.t1) { if (air.thick < 0.02 || snap) { air.t0 = K.t0; air.t1 = K.t1; air.near = K.near; air.far = K.far; air.d0 = D[0]; air.d1 = D[1]; } set('t0', K.t0); set('t1', K.t1); set('near', K.near); set('far', K.far); set('d0', D[0]); set('d1', D[1]); }
+    set('thick', K.thick); set('h0', K.haze[0]); set('h1', K.haze[1]);
+    for (const k of ['veil', 'gloom', 'cover', 'sun', 'shade', 'wind']) set(k, K[k]);
+    const place_ = X ? G.at() : '', inCarr = (place_ === 'place/carr' || place_ === 'place/pollard') && (phase === 'embers' || phase === 'redsky') && !rung ? 1 : 0;
+    grey += (inCarr - grey) * (snap ? 1 : 1 - Math.exp(-dt / 2));
+
+    // where the sun is, and what hour that makes it
+    const d = decl(); place(dir, hour, d); alt = Math.asin(clamp(dir.y, -1, 1)) / RAD;
+    const phaseM = (week * 7 / 29.53 + 0.36) % 1; place(moonDir, hour + 12 + (0.5 - phaseM) * 5, -d * 0.8);
+    const red = cur.red, a = lerp(alt, -14, red); night = Math.max(sm(-1, -9, alt), red);
+    palette(a);
+    for (const j of [1, 2, 3, 4, 6]) pal[j].lerp(RED[j], red);
+    pal[5] = lerp(pal[5], RED[5], red); pal[7] = lerp(pal[7], RED[7], red);
+    const kr = 1 - red;
+    tmp.copy(cur.h).lerp(tmp2.setRGB(1, 1, 1), red); pal[1].multiply(tmp).multiply(tmp2.copy(yearH).lerp(slate.setRGB(1, 1, 1), 0.15 + 0.85 * red));
+    tmp.copy(cur.z).lerp(tmp2.setRGB(1, 1, 1), red); pal[2].multiply(tmp).multiply(tmp2.copy(yearZ)); pal[3].multiply(tmp2.copy(yearH).lerp(slate.setRGB(1, 1, 1), 0.4 + 0.6 * red));
+    const g = air.gloom * kr;
+    grown(pal[1], g); grown(pal[2], g); pal[2].lerp(pal[1], g * 0.75); pal[1].multiplyScalar(1 - 0.3 * g); pal[2].multiplyScalar(1 - 0.38 * g);
+    grown(pal[3], g * 0.8); grown(pal[3], grey * 0.9); grown(pal[1], grey * 0.85); grown(pal[6], grey * 0.8);
+    const day = 1 - night;
+    horizon.copy(pal[1]); zenith.copy(pal[2]);
+
+    const D_ = 1 - dark;
+    scene.fog.color.copy(horizon).lerp(DARK, dark);
+    const dusk = 1 - 0.18 * night;
+    scene.fog.near = air.h0 * dusk * D_ + 0.5 * dark;
+    scene.fog.far = air.h1 * dusk * D_ + (lit ? 13 : 5) * dark;
+    hemi.color.copy(pal[3]); hemi.groundColor.copy(pal[4]);
+    if (coat.uLie.value.x > 0) hemi.groundColor.lerp(tmp.setRGB(0.5, 0.55, 0.65).multiplyScalar(0.25 + 0.75 * day), coat.uLie.value.x * 0.6); // snow throws the light back up
+    hemi.intensity = (pal[5] * lerp(1, cur.dim, 0.5) * (1 + 0.1 * g) + flash * 0.9) * (1 - 0.85 * dark);
+    // the sun, and after it the moon: one light, handed over while neither is strong
+    const useMoon = alt < -4 || red > 0.5, L = useMoon ? moonDir : dir;
+    sun.position.set(L.x, Math.max(L.y, useMoon ? 0.35 : 0.075), L.z).multiplyScalar(100);
+    if (red > 0.5) sun.position.set(80, 30, -14); // the red comes from the east, off the fires
+    const strength = red > 0.5 ? red : useMoon ? sm(-4, -10, alt) * (0.55 + 0.45 * Math.sin(phaseM * Math.PI)) : sm(-3.5, 3, alt) ;
+    sun.color.copy(pal[6]); sun.intensity = pal[7] * strength * lerp(1, air.sun, useMoon ? 0.6 : 1) * lerp(1, cur.dim, 0.7) * D_;
+
+    // the air itself: the glow round the sun, the east
+    const low = 1 - sm(4, 40, Math.abs(alt)) * 0.72, g2 = (1 - 0.92 * g) * kr * D_ * sm(-7, 1, alt);
+    glow.copy(pal[6]).multiplyScalar(0.42 * low * g2 * (0.6 + 0.4 * air.sun));
+    if (night > 0.5 && !red) glow.set(0x2a3450).multiplyScalar(0.5 * night * D_ * (1 - g));
+    eastCol.copy(cur.east).multiplyScalar(lerp(1, 0.6, night * kr)); grown(eastCol, grey * 0.6);
+    LAYER.t0 = air.t0; LAYER.t1 = air.t1; LAYER.near = air.near; LAYER.far = air.far; LAYER.down[0] = air.d0; LAYER.down[1] = air.d1;
+    LAYER.thick = CLEAR ? 0 : air.thick; LAYER.veil = clamp(Math.max(air.veil, 0.4 * night * (lit ? 0.4 : 1)), 0, 1);
+    setAir({ sun: useMoon ? moonDir : dir, glow, east: eastCol, eastA: cur.eastA * (0.55 + 0.45 * night) * D_ * (1 - 0.6 * g), sky: horizon });
+
+    // the vault
+    const seen = dark < 0.5, clearer = 1 - air.cover;
+    vault.visible = seen;
+    domeU.uCover.value = air.cover; domeU.uFlash.value = flash * 0.55;
+    domeU.uLit.value.copy(pal[1]).lerp(tmp.copy(pal[6]).multiplyScalar(0.9), 0.4 * day * (1 - g)).multiplyScalar(1 + 0.12 * day);
+    domeU.uShadeCol.value.copy(pal[1]).lerp(pal[2], 0.5).multiplyScalar(0.86 - 0.3 * g);
+    sunDisc.visible = seen && alt > -4 && air.gloom < 0.6 && red < 0.5;
+    if (sunDisc.visible) { sunDisc.position.copy(dir).multiplyScalar(395); sunDisc.lookAt(vault.position); sunDisc.material.color.copy(pal[6]).multiplyScalar(1.25); sunDisc.material.opacity = (1 - air.gloom) * (phase === 'haze' || rung ? 1 : 0.8); }
+    moonDisc.visible = seen && alt < 2 && air.gloom < 0.6 && moonDir.y > -0.05;
+    if (moonDisc.visible) { moonDisc.position.copy(moonDir).multiplyScalar(392); moonDisc.lookAt(vault.position); moonDisc.material.color.setRGB(1.1, 1.1, 1.05).lerp(tmp.setRGB(1.2, 0.3, 0.16), red).multiplyScalar(0.4 + 0.6 * Math.max(night, red)); moonDisc.material.opacity = Math.max(sm(2, -5, alt), red); }
+    stars.visible = seen && night > 0.05 && red < 0.95;
+    if (stars.visible) { stars.quaternion.setFromAxisAngle(POLE, -(hour * 15 + yearWeek() * 7) * RAD); stars.material.uniforms.uOn.value = night * clamp(clearer * 1.3) * kr; }
+
+    // smoke
+    smoke.visible = seen && smokeGeo.instanceCount > 0 && smokeU.uAmt.value > 0.01;
+    smokeU.uAmt.value += ((rung && !shown?.phase ? 0 : 1) - smokeU.uAmt.value) * (snap ? 1 : 1 - Math.exp(-dt / 6));
+    const lum = lerp(1, 0.42, night) * (1 - 0.35 * g); // dark against any sky, and lit by whatever the sky is
+    smokeU.uCol.value.setRGB(0.05, 0.042, 0.038).multiply(pal[3]).multiplyScalar(lum); smokeU.uTop.value.setRGB(0.21, 0.185, 0.17).multiply(pal[3]).multiplyScalar(lum * lum).lerp(tmp.copy(horizon).multiplyScalar(0.55), 0.3);
+    smokeU.uFireA.value = cur.fire * (0.5 + 0.7 * night); smokeU.uFar.value = 0.5 + 0.25 * g;
+    const speed = Math.min(1.8, 0.35 + air.wind * 0.22); smokeU.uWind.value.set(wind.dx * speed, wind.dz * speed);
+
+    // the land
+    const lie = coat.uLie.value, KL = KINDS[kind], ks = snap ? 1 : 1 - Math.exp(-dt / 20);
+    lie.x += ((KL.lying || 0) - lie.x) * ks; lie.y = KL.frost && !fair ? 1 - 0.75 * sm(9.5, 13, hour) * day : 0; lie.z += ((KL.wet ? 1 : 0) - lie.z) * ks;
+    if (X) { const w = X.mats.water; w.color.setRGB(1, 1, 1).lerp(tmp.setRGB(1.7, 1.75, 1.85), Math.max(lie.x, lie.y) * 0.45); }
+    coat.uSway.value.set(wind.dx * 0.012 * (1 + air.wind), wind.dz * 0.012 * (1 + air.wind), time, 0);
+    tracks.visible = lie.x > 0.4 && seen && tracks.count > 0;
+    const set_ = X?.body.s.settings.shadows, s = set_ === false || !shade.on ? 0 : air.shade * (useMoon ? 0.55 : 1) * (red > 0.5 ? 0.8 : 1) * sm(0, 0.35, strength) * D_;
+    coat.uShadeK.value.x = s > 0.05 ? s : 0;
+    if (lantern && lit) { // main.js lights it for the dark below; at night it's held out in front of her
+      const n = 4.2 * night * D_; lantern.intensity = Math.max(5 * dark, n); lantern.distance = 10 + 5 * night * D_;
+      if (going && n > 5 * dark) { lantern.position.x += Math.sin(X.P.face) * 0.9; lantern.position.z += Math.cos(X.P.face) * 0.9; }
+    }
+    light.copy(pal[3]).multiplyScalar(0.5 + 0.35 * day); if (red > 0.3) light.setRGB(0.9, 0.5, 0.42);
+    snap = false;
+  }
+
+  let lit = false, flash = 0, casterT = 0, sayT = 0, sayBy = 0, version = -1, sweep = null, sweepBy = 1; // sweep: the hour the light is on its way to, once the bell has rung
+  const strip = typeof document !== 'undefined' ? document.getElementById('read') : null;
+  const show = (o) => { shown = o; if (o && Q.has('hour') === false && o.hour !== undefined) hour = o.hour; api.sync(); if (o?.hour !== undefined && !Q.has('hour')) hour = o.hour; if (o?.season) season = o.season; if (o?.week !== undefined) week = o.week; rollWeek(); snap = true; compute(0); api.follow(); };
+  const api = {
+    hemi, sun, horizon, zenith, dome, weather, coat, falling, shadows: shade, join, show, covered, WORDS,
+    get hour() { return red() ? 23 : hour % 24; }, set hour(h) { hour = h; toldDusk = toldNight = false; },
+    get night() { return night; }, get week() { return week; }, get season() { return season; }, get altitude() { return alt; }, get morning() { return morning(); }, get dusk() { return 12 + halfDay(); },
+    sync() {
+      version = G.version;
+      const was = phase, wasRung = rung;
+      phase = shown?.phase || G.one('fire/burning', 'state') || 'haze'; season = shown?.season || G.one('sky/greenstone', 'season') || 'season/autumn';
+      rung = shown?.rung ?? G.one('mercy/bell', 'state') === 'rung';
+      if (rung && !wasRung) { evenfall(); toldDusk = toldNight = false; rollWeek(); if (X && ready) tell = 5; }
+      if (phase !== was) { rollWeek(); greyWater((phase === 'embers' || phase === 'redsky') && !rung ? 0.8 : 0); }
+      if (X) { raiseSmoke(); seasonTone(); }
+    },
     /** Every step, after the camera has moved. dark: 0 in the open to 1 deep below ground. lit: she carries the lantern. */
     update(dt, f) {
-      time += dt; dark = f.dark;
-      scene.fog.color.copy(horizon).lerp(DARK, dark);
-      scene.fog.near = HAZE[0] * (1 - dark) + 0.5 * dark;
-      scene.fog.far = HAZE[1] * (1 - dark) + (f.lit ? 13 : 5) * dark;
-      hemi.intensity = 1.7 * (1 - 0.85 * dark); sun.intensity = 2.3 * (1 - dark);
-      ash.visible = falling && dark < 0.5;
-      if (ash.visible) {
-        const a = ash.geometry.attributes.position;
-        for (let i = 0; i < a.count; i++) {
-          let y = a.getY(i) - dt * 0.6, x = a.getX(i) + dt * (0.4 + Math.sin(time + i) * 0.3);
-          if (y < -20) y += 40;
-          if (x > 20) x -= 40;
-          a.setXY(i, x, y);
-        }
-        a.needsUpdate = true;
-      }
-      this.follow();
+      if (!X && typeof window !== 'undefined' && window.__gs) join(window.__gs.X);
+      dark = f.dark; lit = f.lit; tick(dt, true);
     },
-    /** The dome and the falling ash go wherever the camera does. */
-    follow() { dome.position.copy(camera.position); dome.visible = dark < 0.5; ash.position.copy(camera.position); },
+    /** The sky goes wherever the camera does. */
+    follow() { vault.position.copy(camera.position); },
   };
+  // going: the world is running. While a talk or a fire holds it still the rain goes on falling and only the hour waits.
+  function tick(dt, going) {
+    time += dt; T.value = time; ready = true;
+    if (X) {
+      if (G.version !== version) api.sync();
+      const w = X.body.s.weeks || 0;
+      if (shown?.week === undefined && (dirty || w !== week)) newDay();
+      else if (sweep !== null) { const d = sweep - hour, by = (dt / 6) * sweepBy; if (Math.abs(d) <= by) { hour = sweep; sweep = null; } else hour += Math.sign(d) * by; }
+      else if (going && shown?.hour === undefined) hour += dt * RATE * (hour > 21 ? clamp((27 - hour) / 6, 0.015, 1) : 1); // the small hours wait for her
+      if (tell > 0 && (tell -= dt) <= 0) {
+        emit('weather', { kind, line: weather.line, week, season });
+        sayT = 7; sayBy = 60;
+      }
+      // The line waits its turn on the reading strip: only the time it's really there to be read counts.
+      if (sayT > 0) { if ((sayBy -= going ? dt : 0) <= 0) sayT = 0; else if (strip && !strip.hidden && strip.textContent === weather.line) sayT -= dt; }
+      if ((saveT += dt) > 20) { saveT = 0; X.body.flag('sky/hour', hour); }
+      if ((casterT += dt) > 0.8) { casterT = 0; if (coat.uShadeK.value.x > 0) nearCasters(); }
+    }
+    // thunder: a flash, and then the sound of it, later the farther off it was
+    flash = 0;
+    if (weather.thunder && dark < 0.5) {
+      bolt.t += dt; if (bolt.t > bolt.next) bolt.strike();
+      flash = bolt.t < 0.09 ? 1 : bolt.t < 0.16 ? 0.35 : bolt.t < 0.42 ? 0.7 * (1 - (bolt.t - 0.16) / 0.26) : 0; flash *= 1 - 0.5 * bolt.d;
+      if (!bolt.told && bolt.t > 0.35 + bolt.d * 2.6) { bolt.told = true; emit('thunder', { far: bolt.d }); }
+    }
+    bolt.m.visible = flash > 0.3;
+    compute(dt, going);
+    if (X && !toldDusk && alt < 3 && hour > 12 && !red()) { toldDusk = true; emit('dusk', { hour }); }
+    if (X && !toldNight && night > 0.85) { toldNight = true; emit('night', { hour, red: red() }); }
+    // what's in the air, coming and going a little as a shower does
+    const K = KINDS[kind], swell = 0.68 + 0.32 * Math.sin(time * 0.021 + week) * Math.sin(time * 0.0077 + 2), out = dark < 0.5;
+    wind.x = wind.dx * air.wind; wind.z = wind.dz * air.wind;
+    weather.rain = want.rain = want.splash = fair ? 0 : Math.min(1, (K.rain || 0) * swell); weather.snow = want.snow = fair ? 0 : (K.snow || 0) * swell;
+    want.ash = cur.ash * (K.rain ? 0.3 : 1); want.embers = cur.embers * (K.rain ? 0.2 : 1); want.leaves = K.leaves && season !== 'season/winter' ? (season === 'season/autumn' ? 1 : 0.35) : kind === 'storm' ? 0.4 : 0;
+    falling.update(dt, time, want, wind, light, out);
+    domeU.uDrift.value.x = (domeU.uDrift.value.x - wind.dx * dt * (0.0012 + 0.0009 * air.wind)) % 1; domeU.uDrift.value.y = (domeU.uDrift.value.y - wind.dz * dt * (0.0012 + 0.0009 * air.wind)) % 1;
+    api.follow();
+  }
+  const red = () => phase === 'redsky' && !rung;
+  scene.onBeforeRender = (r) => {
+    if (shade.busy) return;
+    if (!X && window.__gs) join(window.__gs.X);
+    if (X && !coat.uRoof.value) {
+      if (!renderer) { renderer = r; r.domElement.addEventListener('webglcontextrestored', () => { coat.uRoof.value = null; shade.primed = false; }); } // both are pictures, and a lost context loses them
+      roofs = mapRoofs(THREE, r, X.lib.meshes.filter((m) => m.material !== X.mats.smoke && m.material !== X.mats.ember && m.material !== X.mats.fringe)); coat.uRoof.value = roofs.texture;
+    }
+    if (!ready) compute(0);
+    watchFrames(); castShadows(r);
+    sendAir(r.getContext());
+  };
+  phase = G.one('fire/burning', 'state') || 'haze'; api.sync(); rollWeek(); compute(0);
+  return api;
 }

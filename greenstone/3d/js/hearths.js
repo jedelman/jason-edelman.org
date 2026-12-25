@@ -1,2 +1,795 @@
-// hearths: not built yet (see ../ENGINE.md).
-export default function make() { return {}; }
+// The hearths: fires to find, kindle and rest by; Tamsin's pot over every one of them; the weeks and the seasons they
+// pass; and falling, which ends at the last one she kindled or rested by.
+//
+// Which places have a hearth, which are kindled, where she is, how she fell and what season it is are the world's
+// (custom/kindling, custom/falling, custom/waking, sky/greenstone, satchel/page, template/oak). This file fires them and
+// draws what they say. What it keeps itself goes in the body's save (body.js): how many weeks have gone, what she ate,
+// and where on the ground a satchel or an acorn lies, because the world knows the place and not the spot.
+//
+// The rules a player lives by:
+// - A cold hearth is stones and a pot. Kindled, its smoke stands over the fog, pale and straight (a crew's is dark and
+//   leans), so a fire is something to walk toward. A hearth below ground smokes out of the ground above it.
+// - Resting makes her whole, fills the flask, lets every beaten beast get up, and passes a week.
+// - A dish costs acorns and lasts until she rests or falls. What betters one is a recipe, and she knows it or she
+//   doesn't (custom/giving teach).
+// - A fall costs the week, the dish and the acorns, never what she's learned. The acorns lie where she fell. If she falls
+//   again before she's been back for them, they go into the ground, and the ground does what it does with acorns.
+import * as THREE from 'three';
+import { Builder, C, tint, noise } from './kit.js';
+import { makeBeast } from './foes.js';
+import { update as seeUpdate } from './seethrough.js';
+
+const PAGE = 'player/page', HOME = 'place/library', YES = 'status/yes', SKY = 'sky/greenstone', SATCHEL = 'satchel/page';
+const WEEKS = 13;      // in a season (design, "The year")
+const PRICE = 30;      // a dish, in acorns: two rats and a stoat
+const SINK = 0.25;     // what deep water or a gap takes, of her whole life
+const REACH = 2.7;     // how near a hearth she has to be
+
+// ---------------------------------------------------------------- every word a player can read here, and where it's from
+const WORDS = {
+  kindle: ['Kindle the hearth', 'v1'],
+  rest: ['Rest by the hearth', 'v1'],
+  kindled: ['Hearth kindled', 'v1'],
+  close: ["You can’t rest with them so close.", 'new'],
+  menuRest: ['Rest', 'v1'],
+  menuRestSmall: ['A week goes by. You get up whole, and so does everything you beat.', 'new'],
+  menuEat: ['Eat something', 'v1'],
+  menuEatSmall: ['Spend acorns at Tamsin’s pot. It lasts until you rest or fall.', 'new'], // v1's first half; meals are temporary now
+  menuSleep: (season) => [`Sleep till ${season}`, 'new'],
+  menuSleepSmall: (n) => [n === 1 ? 'A week.' : `${say(n)} weeks.`, 'new'],
+  enough: ['That’s enough', 'v1'],
+  pot: ['Tamsin’s pot', 'v1'],
+  potLede: (cost, have) => [`Each dish costs ${cost} acorns. You have ${have}.${have < cost ? ' Come back with more.' : ''}`, 'v1'],
+  eating: ['You’ve had this.', 'new'],
+  up: ['Get up', 'v1'],
+  says: (who, line) => [`${who} says, “${line}”`, 'new'],
+  rested: [["You rest. The fire is warm, and somewhere in the fields everything you killed gets up again.", 'v1'],
+    ["You rest. The kettle ticks as it cools. Out past the hedges, the vermin are standing up and brushing themselves off.", 'v1'],
+    ["You rest. Your cordial is full again. So are the fields.", 'v1']],
+  week: (n, season) => [`It’s the ${ORDINAL[n]} week of ${season}.`, 'new'],
+  fell: ['You fell.', 'v1'],
+  acornsLie: ['Your acorns lie in the grass.', 'v1'],
+  acornsLieBelow: ['Your acorns lie where you fell.', 'new'], // no grass in the stacks or the culvert
+  wakeAt: ['You wake at the last hearth you rested by.', 'v1'],
+  intoGround: ['Your last satchel goes into the ground.', 'v1'],
+  takeBack: ['Take back your satchel', 'v1'],
+  tookBack: ['Your satchel. Every acorn still in it.', 'v1'],
+  woke: ['A week has gone by.', 'new'],
+  water: ['The water gives you back. It keeps some of the warmth.', 'new'],
+  gap: ['You climb out of it, slower than you went in.', 'new'],
+  sprout: (place) => [`A sprout has come up where your acorns went into the ground, at ${place}.`, 'new'],
+  sapling: (place) => [`The sprout at ${place} is a sapling now.`, 'new'],
+  otherSprout: (place) => [`An acorn has sprouted at ${place}.`, 'new'],
+  sleepersUp: ['The Sleepers are awake.', 'new'],
+  sprouting: ['An acorn, come up.', 'new'],
+  standing: ['A sapling grows where your satchel fell a second time.', 'facts'], // detail/sapling
+};
+const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen'];
+const ORDINAL = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'last'];
+const say = (n) => NUMBER[n] || String(n);
+
+// The dishes. What each is called is the world's (food/* and recipe/*, `name`), and so is what it's like where the world
+// says (recipe/*, `text`: v1's words). The rest is here. A recipe she knows changes the dish to the one it's for; the
+// second makes it as good as it gets.
+const DISHES = [
+  { food: 'food/pasty', plain: ['Mostly crust, and hot.', 'new'], gives: ['More life to lose.', 'v1'] },
+  { food: 'food/broth', plain: ['Whatever was to hand, boiled until it agreed.', 'new'], gives: ['More breath for rolling and swinging.', 'v1'] },
+  { food: 'food/crumble', plain: ['More crumble than anything under it.', 'new'], gives: ['You’ll be harder to knock about.', 'new'] },
+  { food: 'food/cordial', plain: ['The same as you’ve got, and more of it.', 'new'], gives: ['More sips in the flask.', 'new'] },
+];
+const RECIPES = { // for the ones the world gives no text; all new
+  'recipe/nettlepasty': 'Picked young, with a thick glove. They stop stinging once they’re cooked.',
+  'recipe/kingfisherbroth': 'There’s no kingfisher in it. It’s only the colour.',
+  'recipe/embercrumble': 'It goes down warm and stays lit.',
+  'recipe/sloecordial': 'Dark, and sharp enough to wake a dormouse.',
+  'recipe/elderflowercordial': 'June, with a cork in it.',
+};
+const BEST = ['You know it both ways now, and it’s as good as it gets.', 'new'];
+
+// Each hearth: whose it is, and what it's like to sit there. The peoples and their colours are the design's and the
+// facts' (homeOf); the lines are new.
+const HEARTH = {
+  'place/library': { name: 'The hearth in the hall', line: 'Somebeast is always up. Somebeast is always washing a bowl.' },
+  'place/fields': { name: 'The hares’ fire', line: 'There’s grass all round, and a great deal of sky. Hares like to see a thing coming.' },
+  'place/lammas': { name: 'A hedge folk’s hearth', line: 'The hurdle keeps the wind off. Somebeast has left a bale just where you’d want to lean.' },
+  'place/coppice': { name: 'The Sleepers’ hearth', line: 'The hazel knocks together overhead. It’s the quietest fire in the fields.' },
+  'place/hillfoot': { name: 'The hearth at the hill’s foot', line: 'Tithe Hill has its back to you. It’s a good wind-break, for what it is.' },
+  'place/carr': { name: 'A Carr folk’s hearth', line: 'The boards give a little under you. The reeds lean in to look.' },
+  'place/delvings': { name: 'The Delvers’ forge', line: 'It was a forge before it was a hearth, and it’s warm right through.' },
+  'place/barrows': { name: 'A hearth on the Barrows', line: 'The mounds keep the wind off. It’s a dry fire, and nobeast has ever told you not to light it.' },
+  'place/springhead': { name: 'The hearth at the Springhead', line: 'The water comes up out of the dark and goes off without a word.' },
+};
+// Who comes to sit, once she has rested there: by the people whose home the place is. New.
+const COMPANY = {
+  'people/hedge': 'A vole in a green smock has come to sit. It’s brought its mending.',
+  'people/sleepers': 'A dormouse has come to sit, and is mostly asleep already.',
+  'people/carr': 'A water vole has come up out of the reeds to dry its smock.',
+  'people/delvers': 'A mole has come to sit. It looks at the fire the way you’d look at a page.',
+  'people/hares': 'A hare has stopped for the length of a fire. It sits as if it’s already leaving.',
+};
+
+// How she fell, said kindly, and what would have helped (design: "Failure names the lack"). The names are the facts'
+// (demand/parry, demand/crowd) and the fights' (foes.js, DEMAND). At the Library somebeast says the second half: Old Wend
+// if it's one of his own lines in v1 (marked), or Rue. Anywhere else she gets there by herself.
+const LACK = {
+  windup: ['It drew its arm back first. They all do.', 'Watch for that, and don’t be there when it lands.', 'new'],
+  parry: ['You saw the blow, and the lid was down.', 'Hold your lid up just as the blow lands and they’ll stagger. Too early and it’s only a lid.', 'new / v1', 'wend'],
+  guard: ['You stopped the first cut. There was a second.', 'Keep the lid up till they’ve finished.', 'new'],
+  roll: ['That one wasn’t going to stop for a lid.', 'Rolling is no shame. The porter rolled like a dropped cheese and lived to be very old.', 'new / v1', 'wend'],
+  crowd: ['There were too many of them at once.', 'Get something at your back, or take somebeast with you. Or go and see who’s hungry.', 'new'],
+  reach: ['Its arm was longer than yours.', 'Get in under it, where the long end’s no use.', 'new'],
+  projectiles: ['It never had to come near you.', 'A lid stops an arrow. So does going round the other side of a tree.', 'new'],
+  window: ['It was only down for a moment, and you were somewhere else.', 'Let it come down first. Then hit it.', 'new'],
+  sidestep: ['It came straight at you, and you went straight back.', 'Go round it.', 'new'],
+  armor: ['You might as well have been knocking on a door.', 'It’s all in front. Get behind it, or swing heavy.', 'new'],
+  water: ['The water had hold of your feet.', 'Fight from the boards, or make it come to you.', 'new'],
+  dark: ['You never saw it.', 'Take a lantern down there.', 'new'],
+  above: ['It came from above. Nobeast looks up.', 'Look up.', 'new'],
+  fire: ['You stood where it was burning.', 'If the ground’s red, be somewhere else.', 'new'],
+  footing: ['It wasn’t anybeast. It was the edge.', 'Mind your feet. Deep water doesn’t care who you are.', 'new'],
+  breath: ['You ran out of breath before it ran out of anything.', 'Leave something over to roll with. Broth helps.', 'new'],
+};
+const SAME = { // other names for the same thing
+  patience: 'windup', timing: 'windup', dodge: 'roll', rolling: 'roll', red: 'roll', unblockable: 'roll', projectile: 'projectiles', arrows: 'projectiles', shots: 'projectiles', ranged: 'projectiles',
+  armour: 'armor', heavy: 'armor', crowds: 'crowd', shallows: 'water', height: 'above', stamina: 'breath', birds: 'window', block: 'guard', combo: 'guard', burning: 'fire', flames: 'fire', fall: 'footing', falling: 'footing',
+};
+
+const word = (w) => (Array.isArray(w) ? w[0] : w);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (k) => k * k * (3 - 2 * k);
+const V3 = THREE.Vector3;
+
+// ---------------------------------------------------------------- shapes: many small ones in one mesh, flat-shaded
+/** parts: [geometry, hex, x, y, z, { rx, ry, rz, sx, sy, sz }]. One geometry, a colour to each triangle's corners. */
+function merged(parts) {
+  const pos = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new V3(), c = new THREE.Color();
+  for (const [geo, hex, x = 0, y = 0, z = 0, o = {}] of parts) {
+    const g = geo.index ? geo.toNonIndexed() : geo, p = g.attributes.position;
+    m.compose(new V3(x, y, z), q.setFromEuler(e.set(o.rx || 0, o.ry || 0, o.rz || 0)), new V3(o.sx ?? 1, o.sy ?? 1, o.sz ?? 1));
+    c.set(hex);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); }
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  out.computeVertexNormals(); // not indexed, so each face keeps its own
+  return out;
+}
+const ball = (r, w = 7, h = 5) => new THREE.SphereGeometry(r, w, h), rod = (a, b, l, n = 5) => new THREE.CylinderGeometry(a, b, l, n), cone = (r, l, n = 6) => new THREE.ConeGeometry(r, l, n);
+
+/** Tamsin's pot on its three legs, and the fire laid under it. */
+function potGeometry() {
+  const iron = 0x3a3634, dark = 0x24201e, rim = 0x5a5450, p = [], top = 1.95, foot = 0.92;
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2 + 0.4, L = Math.hypot(foot, top);
+    p.push([rod(0.035, 0.045, L, 4), dark, (Math.cos(a) * foot) / 2, top / 2, (Math.sin(a) * foot) / 2, { rx: -Math.sin(a) * Math.atan2(foot, top), rz: Math.cos(a) * Math.atan2(foot, top) }]);
+  }
+  p.push([rod(0.022, 0.022, 0.62, 4), dark, 0, top - 0.34, 0]);
+  p.push([ball(0.36, 9, 6), iron, 0, 1.04, 0, { sy: 0.86 }]);
+  p.push([rod(0.3, 0.33, 0.12, 9), rim, 0, 1.3, 0]);
+  p.push([rod(0.31, 0.31, 0.05, 9), 0x8a8a88, 0, 1.385, 0], [ball(0.05, 5, 3), 0x5a5a58, 0, 1.43, 0]); // the lid it came with
+  for (const s of [-1, 1]) p.push([rod(0.02, 0.02, 0.34, 4), dark, s * 0.17, 1.5, 0, { rz: s * 0.85 }]);
+  for (let k = 0; k < 5; k++) { const a = k * 1.32; p.push([rod(0.055, 0.075, 0.95, 5), k % 2 ? 0x4a3828 : 0x2e2622, Math.cos(a) * 0.16, 0.17 + k * 0.03, Math.sin(a) * 0.16, { rz: Math.PI / 2 - 0.22, ry: -a }]); }
+  p.push([rod(0.66, 0.72, 0.06, 9), 0x4e4844, 0, 0.03, 0]); // ash
+  return merged(p);
+}
+
+/** Somebeast sitting, paws to the fire: which kind of beast, by its people, in the people's colours (design, "The peoples"). */
+const SITTER = {
+  'people/hedge': ['vole', { cloth: 0x4f8a3a, smock: 0x5a9a42 }], 'people/sleepers': ['dormouse', { cloth: 0xc8862a, smock: 0xd8983a }],
+  'people/carr': ['vole', { fur: 0x5e4432, cloth: 0x3a68a8, smock: 0x4478bc }], 'people/delvers': ['mole', { cloth: 0xa83c28, smock: 0xb84830 }], 'people/hares': ['hare', {}],
+};
+const SIT = { speed: 0, run: 0, air: false, rope: null, act: { a: 'sit' } };
+
+// ================================================================================================================
+export default function make(X) {
+  const { G, P, body, ui, lib, scene } = X, s = body.s;
+  const vc = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  const flag = (k, v) => body.flag(`hearths/${k}`, v);
+  const cap = (t) => t.replace(/^./, (c) => c.toUpperCase());
+  let t = 0; // our own clock: fires burn while a menu is open
+
+  // ---------------------------------------------------------------- where they are, as the facts say
+  const places = [];
+  for (const [k, alts] of G.w.facts) { const [who, p] = k.split('\u0000'); if (p === 'hearth' && alts.some((v) => v.node === YES)) places.push(who); }
+  if (!places.includes(HOME)) places.push(HOME); // the hall's own fire has been there since the first slice
+  const lit = (place) => place === HOME || G.one(place, 'kindled') === YES;
+  /** A room below ground nobody has put a hearth in yet: at the end of its long way, with the wall behind it. */
+  function endOf(place) {
+    const a = X.anchorOf(place), eye = a.clone().setY(a.y + 0.9), out = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => ({ x, z, d: X.clearTo(eye, new V3(a.x + x * 14, eye.y, a.z + z * 14)) }));
+    const [p, q] = out[0].d + out[1].d > out[2].d + out[3].d ? [out[0], out[1]] : [out[2], out[3]], w = p.d > q.d ? p : q, k = w.d - 2.3;
+    const y = ground(a.x + w.x * k, a.y, a.z + w.z * k); return y === null ? null : { pos: new V3(a.x + w.x * k, y, a.z + w.z * k), face: Math.atan2(-w.x, -w.z) };
+  }
+  /** Room to sit all round it: where it's put, or the nearest place with nothing grown too close. */
+  function clear(pos) {
+    const eye = new V3(), to = new V3(); let best = pos, most = 0;
+    for (const r of [0, 1.2, 2.4, 3.6]) for (let n = 0; n < (r ? 8 : 1); n++) {
+      const x = pos.x + Math.sin(n * Math.PI / 4) * r, z = pos.z + Math.cos(n * Math.PI / 4) * r, y = ground(x, pos.y, z); if (y === null || Math.abs(y - pos.y) > 0.7) continue;
+      let open = 3.2; eye.set(x, y + 0.8, z);
+      for (let k = 0; k < 8 && open > most; k++) open = Math.min(open, X.clearTo(eye, to.set(x + Math.sin(k * Math.PI / 4) * 3.2, y + 0.8, z + Math.cos(k * Math.PI / 4) * 3.2)));
+      if (open > most + 0.05) { most = open; best = new V3(x, y, z); if (open >= 3.1) return best; }
+    }
+    return best;
+  }
+  /** Whose place it is, if it isn't said outright: the folk who are there (the Delvers, in the Delvings). */
+  function kin(place) { for (const [k, v] of G.w.facts) if (k.startsWith('folk/') && k.endsWith('\u0000at') && v.some((x) => x.node === place)) return G.one(k.slice(0, -3), 'kin'); return null; }
+  const hearths = new Map(), below = (place) => X.world.places[place]?.level === 'level/below';
+  const ground = (x, y, z) => { const f = X.floorBelow(x, y + 1.5, z, 4); return f ? f.point.y : null; };
+
+  // What she looks at over the fire, so that resting in each place is somewhere: the camera sits on the other side.
+  const toward = (v) => () => [v.x, v.z];
+  const LOOK = {
+    'place/fields': () => [lib.landmarks.figure.x, lib.landmarks.figure.z], 'place/lammas': toward(lib.tower), 'place/barrows': toward(lib.tower),
+    'place/hillfoot': () => [lib.landmarks.granary.x, lib.landmarks.granary.z], 'place/carr': () => [lib.landmarks.pollard.x, lib.landmarks.pollard.z],
+  };
+
+  const stone = new Builder(), solid = new Builder(), tmp = new V3();
+  const potGeo = potGeometry(), fireMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), coalGeo = rod(0.42, 0.5, 0.05, 8), coalMat = new THREE.MeshBasicMaterial({ color: 0xff5a18, fog: false });
+  // three tongues, each yellow at the root and red at the tip, so they read against each other and not as one shape
+  const fireGeo = [[0.21, 0.66], [0.17, 0.86], [0.16, 0.56]].map(([r, h]) => {
+    const g = new THREE.ConeGeometry(r, h, 5, 3).toNonIndexed(), p = g.attributes.position, col = [], c = new THREE.Color(), HEAT = [0xffe27a, 0xffa42a, 0xf0581a, 0xc82408];
+    for (let i = 0; i < p.count; i++) { c.setHex(HEAT[Math.round((p.getY(i) / h + 0.5) * 3)]); col.push(c.r, c.g, c.b); }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.translate(0, h / 2, 0); return g;
+  });
+  const TONGUE = [[-0.24, -0.1], [0.08, 0.26], [0.23, -0.15]];
+  const haloMat = (() => { // the halo a lamp has in fog: it's what she sees first
+    const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 1, 16, 16, 16);
+    r.addColorStop(0, 'rgba(255,190,110,.9)'); r.addColorStop(0.25, 'rgba(255,140,60,.42)'); r.addColorStop(0.6, 'rgba(255,110,40,.1)'); r.addColorStop(0.95, 'rgba(255,100,30,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.SpriteMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+  })();
+
+  for (const place of places) {
+    const home = place === HOME, spot = home ? { pos: new V3(lib.hearth.x, 0, lib.hearth.z), face: Math.PI } : (() => { const at = X.spot(`hearth/${place.split('/')[1]}`, place); return (at.guess && below(place) && endOf(place)) || { ...at }; })();
+    if (!home && !below(place)) spot.pos = clear(spot.pos);
+    const wet = home ? null : lib.waterAt(spot.pos.x, spot.pos.z), h = { place, pos: spot.pos.clone(), home, face: spot.face, people: G.one(place, 'homeOf') || kin(place), name: HEARTH[place]?.name || `The hearth at ${X.placeName(place)}` };
+    if (!home) {
+      if (wet !== null && wet + 0.1 > h.pos.y) { h.boards = h.pos.y; h.pos.y = wet + 0.14; } // dry-shod: it's built up on boards
+      h.g = new THREE.Group(); h.g.position.copy(h.pos); scene.add(h.g);
+      h.g.add(new THREE.Mesh(potGeo, vc));
+      h.fire = new THREE.Group(); h.g.add(h.fire);
+      h.flames = fireGeo.map((g, i) => { const m = new THREE.Mesh(g, fireMat); m.position.set(TONGUE[i][0], 0.1, TONGUE[i][1]); h.fire.add(m); return m; });
+      const coals = new THREE.Mesh(coalGeo, coalMat); coals.position.y = 0.09; h.fire.add(coals);
+      h.halo = new THREE.Sprite(haloMat.clone()); h.halo.position.y = 0.75; h.fire.add(h.halo);
+      dress(h);
+    }
+    hearths.set(place, h);
+  }
+
+  /** The stones round it, and what whoever sits there has put up against the wind. */
+  function dress(h) {
+    const { x, y, z } = h.pos, B = stone, M = X.mats, at = h.pos;
+    const PALE = { 'place/barrows': 0xd8d2ba, 'place/fields': 0xd8d2ba, 'place/delvings': 0xa8553a, 'place/springhead': 0x9aa8a0, 'place/carr': 0x7d8a86 }[h.place] || 0x9a988a;
+    for (let k = 0; k < 9; k++) {
+      const a = (k / 9) * Math.PI * 2 + 0.2, n = noise(x + k * 3.1, z - k * 1.7), r = 0.98 + n * 0.1;
+      B.box(M.stone, x + Math.cos(a) * r, y - 0.12, z + Math.sin(a) * r, 0.42 + n * 0.16, 0.36 + n * 0.14, 0.34, tint(PALE, n, 0.16), { ry: -a + Math.PI / 2 + (n - 0.5) * 0.5, solid: false, tex: 1.1 });
+    }
+    // felt as one drum, so nothing on it catches her
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2, b = ((k + 1) / 8) * Math.PI * 2, r = 1.05, p = (th, yy) => new V3(x + Math.cos(th) * r, yy, z + Math.sin(th) * r);
+      solid.feel(p(a, y - 0.3), p(a, y + 1.4), p(b, y + 1.4), p(b, y - 0.3));
+    }
+    const L = LOOK[h.place]?.(), base = L ? Math.atan2(L[0] - x, L[1] - z) : h.face + Math.PI; // a hearth's face is its open side: she's looked at from there
+    h.look = place(h, base);
+    // things set down at the back of the fire, on the side the view is, low enough to see over
+    tmp.set(x + Math.sin(h.look) * 3, y + 0.7, z + Math.cos(h.look) * 3); const room = X.clearTo(at.clone().setY(y + 0.7), tmp), pull = clamp((room - 0.35) / 2.3, 0.4, 1);
+    const f = h.look, put = (side, back, mat, w, hh, d, hex, o = {}) => {
+      if (back > 1) back = Math.max(1.35, back * pull);
+      const px = at.x + Math.sin(f) * back + Math.cos(f) * side, pz = at.z + Math.cos(f) * back - Math.sin(f) * side, gy = ground(px, at.y, pz);
+      if (gy === null || Math.abs(gy - at.y) > 1.2) return;
+      B.box(mat, px, gy - 0.1 + (o.up || 0), pz, w, hh, d, C(hex), { ry: f + (o.ry || 0), solid: false, tex: o.tex || 1.2 });
+    };
+    const hurdle = (hex) => { // a woven hazel hurdle, in five posts
+      for (let k = -2; k <= 2; k++) put(k * 0.62, 2.05 - k * k * 0.09, M.wood, 0.1, 1.05, 0.1, 0x6a5034);
+      for (let k = -2; k < 2; k++) for (let j = 0; j < 4; j++) put(k * 0.62 + 0.31, 2.02 - (k + 0.5) ** 2 * 0.09 + (j % 2 ? 0.05 : -0.05), M.wood, 0.7, 0.13, 0.07, j % 2 ? hex : 0x8a6a44, { up: 0.18 + j * 0.2, ry: (k + 0.5) * 0.14 });
+    };
+    if (h.place === 'place/lammas') { hurdle(0x9a7a4a); put(-1.9, 1.7, M.grass, 0.7, 0.55, 0.6, 0xd0b060, { ry: 0.4 }); }
+    if (h.place === 'place/coppice') { hurdle(0x7a6a3e); for (let k = 0; k < 4; k++) put(1.9 + (k % 2) * 0.2, 1.5 + k * 0.13, M.wood, 0.12, 0.13 + (k > 1 ? 0.13 : 0), 1.5, 0x7e6242, { ry: 1.4, up: k > 1 ? 0.12 : 0 }); }
+    if (h.place === 'place/hillfoot') for (let k = -2; k <= 2; k++) { put(k * 0.72, 2.0 - k * k * 0.1, M.stone, 0.76, 0.55 + noise(k, 3) * 0.25, 0.42, 0x8e8a78, { ry: k * 0.14 }); }
+    if (h.boards !== undefined) { // a staging of split logs, with legs
+      for (let k = -5; k <= 5; k++) { const bx = x + Math.sin(h.look) * k * 0.5, bz = z + Math.cos(h.look) * k * 0.5; B.box(M.wood, bx, y - 0.14, bz, 5.2 - (k % 2) * 0.15, 0.13, 0.47, C(k % 2 ? 0x8a7454 : 0x78643f), { ry: h.look, solid: false, tex: 1.6 }); }
+      for (const i of [-1, 1]) for (const j of [-1, 1]) { const u = i * 2.3, v = j * 2.3; B.box(M.wood, x + Math.cos(h.look) * u + Math.sin(h.look) * v, h.boards - 0.5, z - Math.sin(h.look) * u + Math.cos(h.look) * v, 0.22, y - h.boards + 0.8, 0.22, C(0x5c4a30), { ry: h.look, solid: false }); }
+      const e = (u, v, yy) => new V3(x + Math.cos(h.look) * u + Math.sin(h.look) * v, yy, z - Math.sin(h.look) * u + Math.cos(h.look) * v), q = [[-2.6, -2.7], [2.6, -2.7], [2.6, 2.7], [-2.6, 2.7]];
+      solid.feel(e(...q[0], y), e(...q[3], y), e(...q[2], y), e(...q[1], y));
+      for (let k = 0; k < 4; k++) { // a slope at each side, so she can walk up out of the water
+        const [a, b] = [q[k], q[(k + 1) % 4]], out = 1.35; solid.feel(e(a[0], a[1], y), e(b[0], b[1], y), e(b[0] * out, b[1] * out, h.boards - 0.15), e(a[0] * out, a[1] * out, h.boards - 0.15));
+      }
+    }
+    if (h.place === 'place/carr') {
+      for (let k = -4; k <= 4; k++) put(k * 0.4, 2.35 + noise(k, 1) * 0.2, M.leaf, 0.2, 1.0 + noise(1, k) * 0.5, 0.2, k % 2 ? 0xb0a058 : 0x8a9048, { ry: k });
+    }
+    if (h.place === 'place/barrows') { put(-1.0, 2.1, M.stone, 0.7, 1.25, 0.45, 0xded8c4, { ry: 0.2 }); put(0.1, 2.3, M.stone, 0.8, 0.9, 0.5, 0xcfc9b2, { ry: -0.1 }); put(1.1, 2.0, M.stone, 0.6, 1.5, 0.45, 0xe2dcc8, { ry: -0.3 }); }
+    if (h.place === 'place/fields') for (const o of [-1.6, 1.6]) put(o, 1.5, M.grass, 1.1, 0.24, 0.8, 0xb8b070, { ry: o }); // two forms pressed in the grass
+    if (h.place === 'place/delvings') { // the forge: a brick hood, and dented pot helms lying by it (detail/potheap)
+      for (const o of [-1, 1]) put(o * 1.25, 1.2, M.stone, 0.5, 1.5, 1.5, 0xa04a30, { tex: 0.9 });
+      put(0, 1.75, M.stone, 2.1, 1.5, 0.45, 0x8a3e28, { tex: 0.9 }); put(0, 1.2, M.stone, 3.0, 0.42, 1.6, 0xb05a3a, { up: 1.5, tex: 0.9 }); put(0, 1.4, M.stone, 1.5, 0.75, 1.1, 0x8a3e28, { up: 1.9, tex: 0.9 });
+      const helm = new THREE.Mesh(merged(Array.from({ length: 7 }, (_, k) => [new THREE.SphereGeometry(0.25, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), k % 3 ? 0xb89a4a : 0x8a8a88, Math.cos(k * 2.1) * 0.34 * (k > 4 ? 0.4 : 1), (k > 4 ? 0.26 : 0.03) + noise(k, 1) * 0.05, Math.sin(k * 2.1) * 0.34 * (k > 4 ? 0.4 : 1), { rx: noise(k, 2) * 1.6 - 0.8, rz: noise(k, 5) * 1.6 - 0.8 }])), vc);
+      const px = at.x + Math.sin(f) * 0.9 - Math.cos(f) * 2.15, pz = at.z + Math.cos(f) * 0.9 + Math.sin(f) * 2.15; helm.position.set(px, ground(px, at.y, pz) ?? at.y, pz); scene.add(helm);
+    }
+    if (h.place === 'place/springhead') for (const [o, b] of [[-1.7, 1.3], [1.8, 1.1], [0.5, 2.1]]) put(o, b, M.stone, 0.7, 0.4 + noise(o, b) * 0.4, 0.55, 0x9aa8a0, { ry: o });
+  }
+
+  /** Which way the camera looks across this fire, where she sits and where a guest does: the first way with room for it. */
+  function place(h, base) {
+    const eye = new V3(), y = h.pos.y, x = h.pos.x, z = h.pos.z; let best = base, most = -1e9;
+    for (const o of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.3, -2.3, Math.PI]) {
+      const f = base + o, sx = Math.cos(f) * 1.72, sz = -Math.sin(f) * 1.72; let fit = -Math.abs(o) * 0.25;
+      for (const k of [1, -1]) { const gy = ground(x + sx * k, y, z + sz * k); if (gy === null || Math.abs(gy - (h.boards ?? y)) > 0.6) fit -= 4; } // somewhere to sit
+      for (const d of [5.2, 4.4, 3.6, 2.8]) {
+        eye.set(x - Math.sin(f) * d + Math.cos(f) * 0.5, y + 1.6, z - Math.cos(f) * d - Math.sin(f) * 0.5); let see = d * 0.3;
+        if (X.clearTo(tmp.set(x, y + 1.5, z), eye) < d) see -= 5;
+        for (const k of [1, -1]) if (X.solidBetween(eye, tmp.set(x + sx * k, y + 0.7, z + sz * k))) see -= k > 0 ? 3 : 1.2;
+        if (fit + see > most) { most = fit + see; best = f; h.far = d; }
+      }
+      if (most > 1.4) break; // room enough: no need to look further round
+    }
+    return best;
+  }
+  const seatOf = (h, side = 1) => {
+    if (h.home) return new V3(lib.hearth.x - 1.0, 0, lib.hearth.z - 1.4); // the one place
+    const v = new V3(h.pos.x + Math.cos(h.look) * 1.72 * side, h.pos.y, h.pos.z - Math.sin(h.look) * 1.72 * side);
+    v.y = ground(v.x, h.pos.y, v.z) ?? h.pos.y; return v;
+  };
+  for (const m of stone.meshes()) scene.add(m);
+  if (solid.solid.length) X.ground.push({ bvh: solid.bvh() });
+
+  // ---------------------------------------------------------------- smoke: one draw for every fire there is
+  const PUFFS = 18, RISE = 38, puffGeo = new THREE.IcosahedronGeometry(0.5, 0);
+  { // lit from above, blue underneath, so it reads as smoke against a pale sky and a dark one
+    const n = puffGeo.attributes.normal, col = new Float32Array(n.count * 3), hi = new THREE.Color(0xffffff), lo = new THREE.Color(0x8f9fb4), c = new THREE.Color();
+    for (let i = 0; i < n.count; i++) { c.copy(lo).lerp(hi, clamp(n.getY(i) * 0.6 + 0.55)); col.set([c.r, c.g, c.b], i * 3); }
+    puffGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  }
+  const smoke = new THREE.InstancedMesh(puffGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false }), places.length * PUFFS);
+  smoke.frustumCulled = false; smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); smoke.count = 0; scene.add(smoke);
+  const chimneys = []; // { x, y, z, h } of each lit one
+  const mtx = new THREE.Matrix4(), quat = new THREE.Quaternion(), scl = new V3(), at = new V3(), euler = new THREE.Euler(), tone = new THREE.Color(), WARM = new THREE.Color(0xffb070), ASH = new THREE.Color(0xf6f2ea);
+  function drawSmoke() {
+    let n = 0; const cam = X.camera.position;
+    for (const c of chimneys) for (let j = 0; j < PUFFS; j++) {
+      const k = (t * 0.04 + j / PUFFS) % 1, up = Math.pow(k, 1.35);
+      const near = clamp((Math.hypot(c.x - cam.x, c.z - cam.z) + up * RISE - 7) / 12); // beside it, it's only heat: it's smoke from further off
+      const w = (0.45 + Math.pow(k, 0.7) * 3.6) * Math.min(1, (1 - k) * 3.5) * near;
+      at.set(c.x + Math.sin(t * 0.35 + k * 5 + c.x) * 0.5 * k + k * k * 3, c.y + up * RISE, c.z + Math.cos(t * 0.3 + k * 4) * 0.4 * k);
+      mtx.compose(at, quat.setFromEuler(euler.set(0, j * 1.7 + t * 0.12, j)), scl.set(w, w * 1.35, w));
+      smoke.setMatrixAt(n, mtx); smoke.setColorAt(n, tone.copy(WARM).lerp(ASH, clamp(k * 6))); n++;
+    }
+    smoke.count = n; smoke.instanceMatrix.needsUpdate = true; if (smoke.instanceColor) smoke.instanceColor.needsUpdate = true;
+  }
+
+  // sparks: a few points, over whichever fire is nearest, or over the satchel lying in the grass
+  const SPARKS = 18, sparkPos = new Float32Array(SPARKS * 3), sparkGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+  const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: 0xffb050, size: 2, sizeAttenuation: false, fog: false, transparent: true })); sparks.frustumCulled = false; sparks.visible = false; scene.add(sparks);
+  const light = new THREE.PointLight(0xffa04a, 0, 17, 1); scene.add(light); // one light, at the fire she's nearest
+  let near = null, flare = 0;
+
+  // ---------------------------------------------------------------- the satchel in the grass, and what grows
+  const bag = new THREE.Group(); bag.visible = false; scene.add(bag);
+  bag.add(new THREE.Mesh(merged([[ball(0.32, 7, 5), 0x7a5a34, 0, 0.22, 0, { sy: 0.85 }], [rod(0.13, 0.17, 0.14, 6), 0x5a4028, 0, 0.5, 0], [rod(0.16, 0.16, 0.04, 6), 0xc8a04a, 0, 0.46, 0], [ball(0.07, 5, 4), 0xa9682c, 0.34, 0.07, 0.12], [ball(0.07, 5, 4), 0x8a5a2a, 0.4, 0.07, -0.06], [ball(0.06, 5, 4), 0xa9682c, 0.27, 0.06, 0.3]]), vc));
+  const bagHalo = new THREE.Sprite(haloMat.clone()); bagHalo.material.color.set(0xecd17c); bagHalo.scale.setScalar(1.5); bagHalo.position.y = 0.45; bag.add(bagHalo);
+  const growing = new THREE.Group(); scene.add(growing);
+  const LEAF = { 'season/spring': 0x9ab84a, 'season/summer': 0x6f8a3a, 'season/autumn': 0xc8862a, 'season/winter': 0x7a6a50 };
+  const leafMat = new THREE.MeshLambertMaterial({ flatShading: true });
+  const GROWN = {
+    acorn: [merged([[ball(0.16, 7, 3), 0x5a4630, 0, 0, 0, { sy: 0.35 }], [ball(0.05, 5, 4), 0xa9682c, 0.02, 0.05, 0.04]]), null],
+    sprout: [merged([[rod(0.02, 0.03, 0.34, 4), 0x8aa040, 0, 0.17, 0, { rz: 0.06 }], [ball(0.16, 7, 3), 0x5a4630, 0, 0, 0, { sy: 0.35 }]]), merged([[ball(0.11, 5, 3), 0xffffff, 0.09, 0.34, 0, { sy: 0.3, rz: 0.4 }], [ball(0.11, 5, 3), 0xffffff, -0.1, 0.37, 0.02, { sy: 0.3, rz: -0.4 }]])],
+    sapling: [merged([[rod(0.05, 0.08, 1.35, 5), 0x6a5038, 0, 0.67, 0], [rod(0.025, 0.035, 0.5, 4), 0x6a5038, 0.14, 1.1, 0.03, { rz: -0.7 }]]), merged([[new THREE.IcosahedronGeometry(0.5, 0), 0xffffff, 0, 1.55, 0, { sy: 0.9 }], [new THREE.IcosahedronGeometry(0.3, 0), 0xffffff, 0.32, 1.28, 0.08], [new THREE.IcosahedronGeometry(0.26, 0), 0xffffff, -0.28, 1.2, -0.1]])],
+  };
+  const acorns = () => { const out = []; for (const k of G.w.facts.keys()) if (k.startsWith('acorn/') && k.endsWith('\u0000state')) out.push(k.slice(0, -6)); return out; };
+  let grown = [], planted = ''; // { id, state, pos, mine }; and what the last drawing of them was of
+  function plant() {
+    const kept = flag('acorns') || {}, season = G.one(SKY, 'season'), ids = acorns(), now = season + ids.map((id) => id + G.one(id, 'state') + !!kept[id]).join();
+    if (now === planted) return; planted = now;
+    growing.clear(); grown = [];
+    leafMat.color.set(LEAF[season] || LEAF['season/summer']);
+    for (const id of ids) {
+      const state = G.one(id, 'state'), where = G.one(id, 'at'), pos = kept[id] ? new V3(...kept[id]) : X.spot(id, where).pos, [wood, leaves] = GROWN[state] || GROWN.acorn;
+      const g = new THREE.Group(); g.position.copy(pos); g.add(new THREE.Mesh(wood, vc));
+      if (leaves && !(season === 'season/winter' && state === 'sapling')) g.add(new THREE.Mesh(leaves, leafMat));
+      growing.add(g); grown.push({ id, state, pos, mine: !!kept[id] });
+    }
+  }
+  function showBag() { const b = flag('satchel'); bag.visible = !!b; if (b) bag.position.set(b.x, b.y, b.z); }
+
+  // ---------------------------------------------------------------- time: things that happen a while from now, and the dark
+  const later = []; let dark = 0, darkTo = 0, darkRate = 0, ourDark = false;
+  const after = (secs, fn) => later.push({ at: secs, fn });
+  const fade = (to, secs) => { ourDark = true; darkTo = to; darkRate = 1 / Math.max(0.01, secs); };
+  function clock(dt) {
+    for (let i = 0; i < later.length; i++) later[i].at -= dt;
+    for (let i = 0; i < later.length;) if (later[i].at <= 0) { const { fn } = later.splice(i, 1)[0]; fn(); i = 0; } else i++;
+    if (ourDark) { dark += clamp(darkTo - dark, -dt * darkRate, dt * darkRate); X.fade = dark; if (dark === 0 && darkTo === 0) ourDark = false; }
+  }
+
+  // ---------------------------------------------------------------- the weeks, and what a new season brings
+  const TURN = { autumn: 'turnWinter', winter: 'turnSpring', spring: 'turnSummer', summer: 'turnAutumn' };
+  const NEXT = { autumn: 'winter', winter: 'spring', spring: 'summer', summer: 'autumn' };
+  const season = () => G.one(SKY, 'state') || 'autumn', weekOf = () => (s.weeks % WEEKS) + 1, left = () => WEEKS - (s.weeks % WEEKS);
+  const fire = (machine, transition, params = {}) => G.fire({ machine, transition, params }).fired;
+  const text = (id) => (G.one(id, 'text') || '').replace(/'/g, '’');
+  /** n weeks go by. Returns what a new season changed, in lines; none if it's the same season. */
+  function pass(n) {
+    const out = [];
+    for (; n > 0; n--) if (++s.weeks % WEEKS === 0) out.splice(0, out.length, ...turn());
+    body.save();
+    return out;
+  }
+  function turn() {
+    const was = season(), now = NEXT[was], out = [];
+    if (!fire(SKY, TURN[was])) return out;
+    if (now === 'winter' && G.at('folk/sleepers') && text('detail/sleepingwood')) out.push(text('detail/sleepingwood'));
+    if (now === 'autumn' && text('detail/emptyautumn') && G.one('mercy/bell', 'rung') !== YES) out.push(text('detail/emptyautumn'));
+    const up = (s) => G.w.values(`season/${s}`, 'wakes').some((v) => v.node === 'folk/sleepers'); if (up(now) && !up(was)) out.push(word(WORDS.sleepersUp));
+    const mine = flag('acorns') || {};
+    if (now === 'spring') for (const id of acorns()) if (G.one(id, 'state') === 'acorn' && fire(id, 'sprout')) out.push(word((mine[id] ? WORDS.sprout : WORDS.otherSprout)(X.placeName(G.one(id, 'at')))));
+    if (now === 'summer') for (const id of acorns()) if (G.one(id, 'state') === 'sprout' && fire(id, 'leaf')) out.push(word(WORDS.sapling(X.placeName(G.one(id, 'at')))));
+    if (!out[0]?.toLowerCase().includes(now)) out.unshift(`${cap(now)}.`);
+    return out.slice(0, 3);
+  }
+  const when = () => word(WORDS.week(weekOf(), season()));
+
+  // ---------------------------------------------------------------- how she fell, said by the fire
+  const falls = () => { let n = 0; while (G.one(`event/fall${n + 1}`, 'kind')) n++; return n; };
+  /** The last fall, if it hasn't been gone over yet: the crews' throwings-out count, since they lacked something too. */
+  function lack() {
+    const n = falls(), told = flag('told') || 0; if (n <= told) return '';
+    flag('told', n);
+    const id = (G.one(`event/fall${n}`, 'lacked') || '').replace('demand/', ''), L = LACK[SAME[id] || id]; if (!L) return '';
+    const who = G.at() === HOME && (L[3] === 'wend' && G.at('npc/wend') === HOME ? 'npc/wend' : G.at('npc/rue') === HOME && 'npc/rue');
+    return `${L[0]} ${who ? word(WORDS.says(cap(X.named(who)), L[1])) : L[1]}`;
+  }
+
+  // ---------------------------------------------------------------- what she knows how to cook
+  /** The recipes she knows that better a dish: which are its (recipe/* `betters`), and which she holds (know/*, `of`). */
+  function known(food) {
+    const out = [];
+    for (const [k, v] of G.w.facts) if (k.startsWith('know/') && k.endsWith('\u0000of') && v[0]?.node?.startsWith('recipe/') && G.one(k.slice(0, -3), 'holder') === PAGE) {
+      const id = v[0].node; if (!out.includes(id) && G.w.values(id, 'betters').some((x) => x.node === food)) out.push(id);
+    }
+    return out;
+  }
+  const level = (food) => Math.min(2, known(food).length);
+  /** What a dish is called and what it's like, as she'd make it now: this season's way if she knows two. */
+  function dish(d) {
+    const ways = known(d.food), id = ways.find((r) => G.one(r, 'season') === G.one(SKY, 'season')) || ways[0], quote = (x) => (x || '').replace(/'/g, '’');
+    const name = quote(id ? G.one(id, 'name') : (G.one(d.food, 'name') || d.food.split('/')[1]).replace(/ from Tamsin's pot$/, ''));
+    return { name: cap(name), like: id ? quote(text(id)) || RECIPES[id] || '' : word(d.plain), best: ways.length > 1 };
+  }
+
+  // ---------------------------------------------------------------- sitting by one: the fire's side of the menu
+  // walk: she goes to her place by the fire. sit: the world holds still, and the camera has come round to the other side.
+  let sat = null; // the sitting that combat.js has been told of
+  let sit = null; // { h, phase: walk sit wake, t, seat, eye, look: where the camera's going, eye0, look0: where it was }
+  const eyeV = new V3(), lookV = new V3(), step = new V3(), NEAR = X.camera.near;
+  /** Where the camera sits. With a menu up, the fire is put in the part of the screen the menu leaves (ui.js: the right
+   *  of a wide one, the foot of a tall one). */
+  function shot(h, menu = false) {
+    const wide = X.camera.aspect > 1.1, aside = menu && wide ? (h.home ? 2.6 : 1.75) : wide ? 0 : h.home ? 0.7 : -0.8, low = menu && !wide ? 1.3 : 0, f = h.home ? 0 : h.look, d = h.far;
+    const s = h.home ? { eye: new V3(lib.hearth.x + 0.5, 1.35, lib.hearth.z - 4.5), look: new V3(lib.hearth.x - 0.35, 0.85, lib.hearth.z - 0.9) }
+      : { eye: new V3(h.pos.x - Math.sin(f) * d + Math.cos(f) * 0.5, h.pos.y + (d < 4 ? 1.35 : 1.6), h.pos.z - Math.cos(f) * d - Math.sin(f) * 0.5), look: new V3(h.pos.x + Math.sin(f) * 1.2, h.pos.y + 0.95, h.pos.z + Math.cos(f) * 1.2) };
+    const k = s.eye.distanceTo(s.look) / 4.6; s.look.x -= Math.cos(f) * aside * k; s.look.z += Math.sin(f) * aside * k; s.look.y -= low * k;
+    // how much of what's nearest can be left out: short of where the ground comes into the foot of the picture
+    const half = THREE.MathUtils.degToRad(X.camera.fov) / 2, down = Math.atan2(s.eye.y - s.look.y, Math.hypot(s.eye.x - s.look.x, s.eye.z - s.look.z)), foot = (s.eye.y - h.pos.y - 0.25) * Math.cos(half) / Math.sin(Math.max(0.05, down + half));
+    s.near = h.home || below(h.place) ? NEAR : Math.max(NEAR, Math.min(d * 0.42, foot * 0.9));
+    return s;
+  }
+  const facing = (h, from) => (h.home ? 1.15 : Math.atan2(h.pos.x - from.x, h.pos.z - from.z)); // in the hall, side on to it
+  function sitDown(h) { // always the same place, on the side the menu isn't: she goes round to it
+    const seat = seatOf(h), to = seat.clone().sub(h.pos), at = P.pos.clone().sub(h.pos), a0 = Math.atan2(at.x, at.z), a1 = Math.atan2(to.x, to.z);
+    sit = { h, phase: 'walk', t: 0, seat, from: P.pos.clone(), a0, turn: Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)), r0: Math.hypot(at.x, at.z), r1: Math.hypot(to.x, to.z), ...shot(h, true) };
+    sit.secs = 0.35 + 0.16 * (h.home ? P.pos.distanceTo(seat) : Math.abs(sit.turn) * 1.7);
+    ui.toast('', 0);
+  }
+  /** Leaves and reeds aren't walls, so nothing kept them out of the way of the picture: whatever's nearer than this isn't drawn. */
+  function clip(near) { if (Math.abs(X.camera.near - near) > 0.01 || near === NEAR) { X.camera.near = near; X.camera.updateProjectionMatrix(); } }
+  function getUp() {
+    if (!sit) return;
+    clip(NEAR);
+    const { eye } = sit, q0 = X.camera.quaternion.clone(), C = X.C; let k = 0;
+    // the camera goes on from where it was, round behind her
+    C.pos.copy(eye); C.v[0] = C.v[1] = C.v[2] = 0; C.yaw = Math.atan2(eye.x - P.pos.x, eye.z - P.pos.z); C.lookT = 0;
+    const mine = X.view = (cam, dt) => { k += dt / 0.7; if (k >= 1) { if (X.view === mine) X.view = null; return; } tmp4.copy(cam.quaternion); cam.quaternion.copy(q0).slerp(tmp4, ease(k)); };
+    X.paused = false; X.wade = undefined; sit = sat = null; X.sys.combat?.act?.(null);
+  }
+  const tmp4 = new THREE.Quaternion();
+
+  /** Rested: whole again, and everything she beat gets up. */
+  function rest(h, weeks) {
+    s.meal = null; s.hearth = h.place;
+    const news = pass(weeks);
+    body.rest();
+    flag(`met/${h.place}`, 1);
+    company(h); // they came while it was dark
+    X.bus.emit('rest', { place: h.place, weeks });
+    return news;
+  }
+  /** The dark comes down, what happens in it happens, and the light comes back on what she reads next. */
+  function night(fn, then) { fade(1, 0.55); after(0.7, () => { fn(); fade(0, 0.9); after(0.55, then); }); }
+
+  function menu(h, lede) {
+    if (!sit) return;
+    const up = () => getUp(), n = left();
+    const opts = [
+      { label: word(WORDS.menuRest), small: word(WORDS.menuRestSmall), go: () => night(() => { const news = rest(h, 1); sit.lede = said(h, news); }, () => menu(h, sit?.lede)) },
+      { label: word(WORDS.menuEat), small: word(WORDS.menuEatSmall), go: () => feast(h) },
+      { label: word(WORDS.menuSleep(NEXT[season()])), small: word(WORDS.menuSleepSmall(n)), go: () => night(() => { const news = rest(h, n); sit.lede = said(h, news); }, () => menu(h, sit?.lede)) },
+      { label: word(WORDS.up), go: up },
+    ];
+    ui.menu(h.name, opts, { lede }).then((o) => { if (!o) up(); });
+  }
+  function said(h, news) {
+    const n = flag('rests', (flag('rests') || 0) + 1), over = lack();
+    return [word(WORDS.rested[(n - 1) % WORDS.rested.length]), over, news.length ? news.join(' ') : when()].filter(Boolean).join('\n');
+  }
+  /** Before she's rested: what it's like to sit here, and whatever is still on her mind. */
+  function firstWords(h) { const over = lack(); return [HEARTH[h.place]?.line, over, when()].filter(Boolean).join('\n'); }
+
+  function feast(h) {
+    const opts = DISHES.map((d) => {
+      const lv = level(d.food), had = s.meal?.food === d.food && s.meal.level >= lv, as = dish(d);
+      return { label: as.name, small: had ? word(WORDS.eating) : [as.like, word(d.gives), as.best && word(BEST)].filter(Boolean).join(' '), cost: String(PRICE), disabled: had || s.acorns < PRICE, go: () => { eat(d, lv); feast(h); } };
+    });
+    opts.push({ label: word(WORDS.enough), go: () => menu(h, firstWords(h)) });
+    ui.menu(word(WORDS.pot), opts, { lede: word(WORDS.potLede(PRICE, s.acorns)) }).then((o) => { if (!o) menu(h, firstWords(h)); });
+  }
+  function eat(d, lv) {
+    if (s.acorns < PRICE) return;
+    body.acorns(-PRICE, d.food);
+    s.meal = { food: d.food, level: lv };
+    s.life = body.maxLife; s.breath = body.maxBreath; // a hot dinner
+    s.sips = d.food === 'food/cordial' ? body.maxSips : Math.min(s.sips, body.maxSips);
+    body.save(); flare = 1;
+    X.bus.emit('eat', { food: d.food, level: lv });
+  }
+
+  // ---------------------------------------------------------------- falling
+  let fallen = null; // { event, here, t }: from the blow until she wakes
+  const lastFoot = P.pos.clone(); // the last ground she stood on in the place she's in
+  /** Who the world will hold to a fall here: the beast itself, if it's one the world has and has here; or its crew; or a
+   *  crew or a captain that is here; or, when the fields simply had a rat in them, herself: the machine asks for somebeast
+   *  that's in the place, and she is. */
+  function felledBy(foe, here) {
+    const id = typeof foe === 'string' ? foe : foe?.node || foe?.def?.node || foe?.id || '', out = [];
+    const add = (n) => { if (typeof n === 'string' && n.includes('/') && !out.includes(n) && G.at(n) === here) out.push(n); };
+    add(id); add(G.one(id, 'memberOf')); add(foe?.crew); add(foe?.group);
+    if (/^member\//.test(id)) add(`crew/${id.split('/')[1].replace(/\d+$/, '')}`);
+    add(PAGE);
+    return out;
+  }
+  function fall({ foe = null, lacked = '' }) {
+    if (fallen) return;
+    const here = G.at(), event = `event/fall${falls() + 1}`;
+    if (sit) getUp();
+    s.life = 0; s.meal = null; X.lock = null;
+    if (SAME[String(lacked).replace('demand/', '')] === 'crowd') lacked = 'demand/crowd'; // the facts' own name for it
+    const need = typeof lacked === 'string' && lacked ? (lacked.includes('/') ? lacked : `demand/${lacked}`) : 'demand/windup'; // what every blow asks for
+    for (const who of felledBy(foe, here)) if (fire('custom/falling', 'fall', { who: PAGE, place: here, foe: who, lacked: need, event })) break;
+    // the satchel: what she carried lies where she fell. If the last one's still out there, it goes into the ground first
+    const spot = P.grounded && P.mode === 'walk' ? P.pos : lastFoot, old = flag('satchel');
+    let sub = '';
+    if (s.acorns > 0) {
+      if (old && bury(old)) sub = word(WORDS.intoGround);
+      flag('satchel', { x: spot.x, y: spot.y, z: spot.z, place: here, n: s.acorns });
+      body.acorns(-s.acorns, 'fell');
+    }
+    const lost = s.acorns === 0 && flag('satchel') && flag('satchel') !== old;
+    fallen = { event, here, t: 0, big: word(lost ? (below(here) ? WORDS.acornsLieBelow : WORDS.acornsLie) : WORDS.fell), sub: sub || (flag('deaths') ? '' : word(WORDS.wakeAt)) };
+    flag('fallen', event); flag('deaths', (flag('deaths') || 0) + 1);
+    showBag();
+    const quick = P.mode === 'fall'; // under the water it's dark already
+    if (quick) { after(0.8, () => fade(1, 0.15)); after(1.9, wake); }
+    else { after(1.3, () => ui.notice(fallen.big, fallen.sub, { red: true })); after(4, () => fade(1, 0.7)); after(4.9, wake); }
+  }
+  /** An acorn from a satchel nobody came back for: a tree's first week. */
+  function bury(b) {
+    const short = b.place.split('/')[1]; let n = 1; while (G.one(`acorn/${short}${n}`, 'state')) n++;
+    const id = `acorn/${short}${n}`, f = { machine: SATCHEL, transition: 'drop', params: { acorn: id, place: b.place } };
+    if (!G.may(f).fired) fire(SATCHEL, 'fill'); // the world thought it was empty
+    if (!G.fire(f).fired) return false;
+    flag('acorns', { ...(flag('acorns') || {}), [id]: [b.x, b.y, b.z] });
+    return true;
+  }
+  /** Which hearth she wakes at: the last she kindled or rested by, if the world says it's lit. */
+  const wakeAt = () => [s.hearth, HOME, ...places].find((p) => hearths.has(p) && G.one(p, 'kindled') === YES);
+  function wake(quiet = false) {
+    const event = fallen?.event || flag('fallen'), here = G.at(), to = wakeAt();
+    const moved = to && event && fire('custom/waking', 'wake', { who: PAGE, here, place: to, event });
+    flag('fallen', null); fallen = null; X.wade = undefined;
+    const news = pass(1);
+    s.meal = null; body.rest();
+    const h = hearths.get(moved ? to : lit(here) && hearths.has(here) ? here : null);
+    if (h) { s.hearth = h.place; putBy(h); } else X.stand(X.anchorOf(here));
+    P.peak = undefined; lastFoot.copy(P.pos);
+    body.save();
+    X.bus.emit('wake', { place: G.at(), event });
+    if (quiet) return;
+    fade(0, 1.4);
+    tell([word(WORDS.woke), lack(), news.join(' ')].filter(Boolean).join(' '), 9);
+    if (h) { // she wakes sitting, and sits till she's asked to move
+      const at = shot(h); sit = { h, phase: 'wake', t: 0, seat: P.pos.clone(), ...at, eye0: at.eye, look0: at.look };
+      X.paused = true;
+    }
+  }
+  /** Beside a fire, facing it, with the camera looking the same way as when she rests there. */
+  function putBy(h) {
+    const v = seatOf(h), C = X.C, { eye } = shot(h);
+    X.stand(v); P.face = facing(h, v); P.faceV = 0;
+    C.yaw = Math.atan2(eye.x - v.x, eye.z - v.z); C.lookT = 0; C.rise = C.held = 0; C.v[0] = C.v[1] = C.v[2] = 0;
+    C.pos.set(v.x + Math.sin(C.yaw) * C.dist, v.y + 1 + Math.sin(C.pitch) * C.dist, v.z + Math.cos(C.yaw) * C.dist);
+  }
+
+  let note = '', noteT = 0;
+  const tell = (str, secs) => { note = str; noteT = secs; };
+
+  // ---------------------------------------------------------------- what the rest of the game tells this
+  X.bus.on('died', fall);
+  X.bus.on('sank', ({ water }) => {
+    if (fallen) return;
+    s.life = Math.max(0, s.life - body.maxLife * SINK);
+    if (s.life <= 0.5) fall({ lacked: 'demand/footing' });
+    else { sunk = water ? WORDS.water : WORDS.gap; body.save(); }
+  });
+  let sunk = null;
+  X.bus.on('back', () => { if (sunk) { tell(word(sunk), 5); sunk = null; } });
+  // The world's guards can't count, so whether she has any acorns at all is a state of her satchel's; it's kept in step.
+  X.bus.on('acorns', ({ total }) => {
+    const st = G.one(SATCHEL, 'state');
+    if (total > 0 && st === 'empty') fire(SATCHEL, 'fill'); else if (total <= 0 && st === 'holding') fire(SATCHEL, 'spendLast');
+  });
+  X.bus.on('begin', ({ fresh }) => {
+    const event = flag('fallen');
+    if (event && G.one(event, 'kind') && !G.one(event, 'wokeAt')) wake(true); // closed the page on the ground: she's up now
+    else if (!fresh && s.hearth === G.at() && lit(s.hearth) && hearths.has(s.hearth)) putBy(hearths.get(s.hearth));
+    showBag(); plant();
+  });
+
+  // ================================================================================================================
+  function sync() {
+    chimneys.length = 0;
+    for (const h of hearths.values()) {
+      h.lit = lit(h.place);
+      if (h.home) { chimneys.push({ x: lib.hearth.x, y: 6.4, z: lib.hall.z1 - 0.5 }); continue; } // the hall's chimney
+      h.fire.visible = h.lit;
+      if (h.lit) chimneys.push({ x: h.pos.x, y: below(h.place) ? Math.max(h.pos.y, lib.height(h.pos.x, h.pos.z)) - 0.5 : h.pos.y + 1.7, z: h.pos.z });
+      company(h);
+    }
+    plant();
+  }
+  /** Somebeast sits there once she has rested there, if it's anybeast's home and they aren't asleep for the winter. */
+  function company(h) {
+    const come = h.lit && h.people && flag(`met/${h.place}`) && !(h.people === 'people/sleepers' && season() === 'winter');
+    if (come && !h.guest && SITTER[h.people]) { const [kind, dress] = SITTER[h.people]; const g = h.guest = makeBeast(kind, dress), at = g.root; at.position.copy(seatOf(h, -1)); at.rotation.y = facing(h, at.position); scene.add(at); }
+    if (h.guest) h.guest.root.visible = !!come;
+  }
+
+  function nearest() {
+    let best = null, bd = 1e9;
+    for (const h of hearths.values()) { const d = Math.hypot(h.pos.x - P.pos.x, h.pos.z - P.pos.z) + Math.abs(h.pos.y - P.pos.y) * 3; if (d < bd) { bd = d; best = h; } }
+    return [best, bd];
+  }
+  const beside = () => { const [h, d] = nearest(); return h && d < (h.home ? 3.1 : REACH) && G.at() === h.place ? [h, d] : [null, d]; };
+
+  function update(dt) {
+    clock(dt);
+    if (P.mode === 'walk' && P.grounded && !fallen) lastFoot.copy(P.pos);
+    if (fallen) { fallen.t += dt; X.wade = 0; X.lock = null; }
+    noteT = Math.max(0, noteT - dt);
+    if (sit?.phase === 'walk') { // round the fire, not through it
+      sit.t += dt; const { h } = sit, k = ease(clamp(sit.t / sit.secs)), was = tmp.copy(P.pos); X.wade = 0; P.vel.x = P.vel.z = 0;
+      if (h.home) step.lerpVectors(sit.from, sit.seat, k);
+      else { const a = sit.a0 + sit.turn * k, r = Math.max(1.4, sit.r0 + (sit.r1 - sit.r0) * k); step.set(h.pos.x + Math.sin(a) * r, sit.from.y + (sit.seat.y - sit.from.y) * k, h.pos.z + Math.cos(a) * r); }
+      if (k < 0.9 && Math.hypot(step.x - was.x, step.z - was.z) > 1e-4) P.face = Math.atan2(step.x - was.x, step.z - was.z);
+      P.pos.copy(step); P.faceV = 0; P.peak = undefined;
+      if (sit.t >= sit.secs) {
+        P.pos.copy(sit.seat); P.face = facing(h, P.pos); sit.phase = 'sit'; sit.t = 0; sit.eye0 = X.camera.position.clone();
+        sit.look0 = X.camera.getWorldDirection(new V3()).multiplyScalar(5).add(sit.eye0);
+        X.paused = true; after(0.75, () => menu(h, firstWords(h)));
+      }
+    }
+  }
+
+  function still(dt) {
+    clock(dt);
+    if (sit && sit.phase !== 'walk') {
+      sit.t += dt; const k = ease(clamp(sit.t / 1.5));
+      eyeV.lerpVectors(sit.eye0, sit.eye, k); lookV.lerpVectors(sit.look0, sit.look, k);
+      eyeV.x += Math.sin(t * 0.23) * 0.06 * k; eyeV.y += Math.sin(t * 0.31) * 0.03 * k;
+      X.camera.position.copy(eyeV); X.camera.lookAt(lookV); X.sky.follow(); seeUpdate(X.camera, tmp.set(P.pos.x, P.pos.y + 0.7, P.pos.z), true);
+      clip(NEAR + (sit.near - NEAR) * k);
+      X.page.root.position.copy(P.pos); X.page.root.rotation.y = P.face; // main.js isn't placing her now
+      if (!X.sys.combat?.still) X.page.pose(dt, SIT); else if (sat !== sit) { sat = sit; X.sys.combat.act('sit'); } // the fight's own system moves her, told how
+      const i = X.input;
+      if (sit.phase === 'wake' && sit.t > 1 && !ui.modal && (i.any || Math.hypot(i.move[0], i.move[1]) > 0.3 || i.hit.act || i.hit.ok || i.hit.strike || i.hit.roll || i.hit.back)) getUp();
+    }
+  }
+
+  function draw(dt) {
+    t += dt;
+    const [h] = nearest(), cam = X.camera.position;
+    near = h;
+    for (const q of hearths.values()) {
+      if (q.home || !q.lit) continue;
+      const d = Math.hypot(q.pos.x - cam.x, q.pos.z - cam.z);
+      q.fire.visible = d < 120;
+      if (d < 60) q.flames.forEach((f, i) => { const k = 0.85 + 0.22 * Math.sin(t * (9 + i * 3.7) + i * 2 + q.pos.x) + 0.12 * Math.sin(t * 23 + i) + flare * 0.5; f.scale.set(1 + flare * 0.25, k, 1 + flare * 0.25); f.rotation.y = t * (1.2 + i * 0.4); });
+      q.halo.material.opacity = 0.62 * clamp((110 - d) / 60) * (0.92 + 0.08 * Math.sin(t * 13)); q.halo.scale.setScalar(2.4 + Math.min(3.2, d * 0.05));
+      if (d < 45 && q.guest?.root.visible) q.guest.pose(dt, SIT);
+    }
+    flare = Math.max(0, flare - dt * 0.8);
+    const on = h && !h.home && h.lit;
+    light.intensity = on ? 6.5 + Math.sin(t * 11) * 0.8 + Math.sin(t * 23) * 0.5 + flare * 6 : 0;
+    if (on) light.position.set(h.pos.x, h.pos.y + 1.1, h.pos.z);
+    if (on && below(h.place)) { // the dark below ground gives way round a fire (sky.js closes it in to five paces)
+      const k = ease(clamp((16 - Math.hypot(h.pos.x - P.pos.x, h.pos.z - P.pos.z)) / 10)), f = scene.fog;
+      f.far = Math.max(f.far, 5 + 19 * k); f.near = Math.max(f.near, 5 * k);
+    }
+    // sparks go up from the fire, or, away from one, from the satchel
+    const src = on && Math.hypot(h.pos.x - P.pos.x, h.pos.z - P.pos.z) < 30 ? h.pos : bag.visible && Math.hypot(bag.position.x - P.pos.x, bag.position.z - P.pos.z) < 40 ? bag.position : null;
+    sparks.visible = !!src;
+    if (src) {
+      const bagged = src === bag.position; sparks.material.color.set(bagged ? 0xecd17c : 0xffb050);
+      for (let i = 0; i < SPARKS; i++) { const k = (t * (0.45 + (i % 5) * 0.07) + i * 0.618) % 1, a = i * 2.4 + t * 0.6, r = 0.12 + k * 0.4; sparkPos[i * 3] = src.x + Math.cos(a) * r; sparkPos[i * 3 + 1] = src.y + (bagged ? 0.4 + k * 1.1 : 0.5 + k * 2.6); sparkPos[i * 3 + 2] = src.z + Math.sin(a) * r; }
+      sparkGeo.attributes.position.needsUpdate = true;
+    }
+    if (bag.visible) bagHalo.material.opacity = 0.4 + 0.15 * Math.sin(t * 2.2);
+    drawSmoke();
+  }
+
+  // ================================================================================================================
+  function prompt() {
+    if (fallen || sit || ourDark) return null;
+    const b = flag('satchel');
+    if (b) { const d = Math.hypot(b.x - P.pos.x, b.z - P.pos.z); if (d < 1.9 && Math.abs(b.y - P.pos.y) < 1.6) return { text: word(WORDS.takeBack), d: d - 1, rank: 2, go: takeBack }; }
+    const [h, d] = beside(); if (!h) return null;
+    if (!h.lit && !h.home) {
+      const f = { machine: 'custom/kindling', transition: 'kindle', params: { who: PAGE, place: h.place } };
+      return G.may(f).fired ? { text: word(WORDS.kindle), f, d, go: () => kindle(h) } : null;
+    }
+    if (X.sys.combat?.inFight || X.crews.chased) return { text: word(WORDS.close), d };
+    return { text: word(WORDS.rest), d, go: () => sitDown(h) };
+  }
+  function kindle(h) {
+    s.hearth = h.place; body.save(); flare = 1.6;
+    ui.notice(word(WORDS.kindled), h.name);
+    X.bus.emit('kindle', { place: h.place });
+  }
+  function takeBack() {
+    const b = flag('satchel'); if (!b) return;
+    flag('satchel', null); showBag();
+    body.acorns(b.n, 'satchel'); ui.toast(word(WORDS.tookBack));
+  }
+
+  function line() {
+    if (fallen) return '';
+    if (noteT > 0) return note;
+    if (sit) return '';
+    const g = grown.find((k) => Math.hypot(k.pos.x - P.pos.x, k.pos.z - P.pos.z) < 2.2 && Math.abs(k.pos.y - P.pos.y) < 2);
+    if (g && g.state !== 'acorn') return word(g.state === 'sapling' && g.mine ? WORDS.standing : WORDS.sprouting);
+    const [h] = beside();
+    if (h && !h.home && !h.lit) return (text('detail/tamsinpot') || '').replace(/'/g, '’');
+    if (h?.guest?.root.visible) return COMPANY[h.people] || '';
+    return '';
+  }
+
+  function chronicle({ machine, transition, params: p }) {
+    if (machine === 'custom/kindling') return `the page kindles the hearth at ${X.placeName(p.place)}`;
+    if (machine === 'custom/waking') return `the page wakes by the hearth at ${X.placeName(p.place)}`;
+    if (machine === 'custom/falling' && p.foe === PAGE) return `the page falls at ${X.placeName(p.place)}`;
+    if (machine === SKY) return `the sky turns to ${transition.replace('turn', '').toLowerCase()}`;
+    if (machine === SATCHEL) return transition === 'drop' ? `an acorn goes into the ground at ${X.placeName(p.place)}` : '';
+    if (machine.startsWith('acorn/')) return transition === 'sprout' ? `an acorn sprouts at ${X.placeName(G.one(machine, 'at'))}` : `a sapling stands at ${X.placeName(G.one(machine, 'at'))}`;
+    return undefined;
+  }
+
+  return {
+    prompt, line, chronicle, sync, update, still, draw,
+    /** For the map, the sound and the story: every hearth, { place, pos, name, lit }. */
+    get list() { return [...hearths.values()].map((h) => ({ place: h.place, pos: h.pos, name: h.name, lit: lit(h.place) })); },
+    where: (place) => hearths.get(place)?.pos || null,
+    lit, seat: (place, side = 1) => (hearths.has(place) ? seatOf(hearths.get(place), side) : null),
+    get near() { return near; }, get sitting() { return sit ? sit.h.place : null; }, get falling() { return !!fallen; },
+    get satchel() { return flag('satchel') || null; }, get saplings() { return grown; },
+    get week() { return { n: weekOf(), season: season(), left: left() }; },
+    level, known, WORDS, DISHES, RECIPES, LACK, HEARTH, COMPANY,
+  };
+}
