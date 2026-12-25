@@ -1,5 +1,5 @@
 """Records -> the compact JSON both models draw from. Lengths in cm from each building's own origin; heights in cm above its ground."""
-import json, math, pickle, sys, re
+import json, math, pickle, sys, re, corrections
 from shapely.geometry import Point
 from shapely.prepared import prep
 import multiprocessing as mp
@@ -58,5 +58,5 @@ def pack(r, extra=None):
     if r["cornice"]: out["K"] = [[*xy(q["a"]), *xy(q["c"]), I(q["z"]), I(q["up"]), {"plain": 0, "eave": 0, "parapet": 1, "parapet-stepped": 2, "cornice": 3, "bracketed": 4, "brackets": 5}.get(q["k"], 0)] for q in r["cornice"]]
     return out
 if __name__ == "__main__":
-    D = pickle.load(open(sys.argv[1], "rb")); K = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 else list(D["rec"]); Q = [D["rec"][i] for i in K if i in D["rec"]]; B = mp.get_context("fork").Pool(4).map(pack, Q, chunksize=16); t = json.dumps(B, separators=(",", ":")); open(sys.argv[2], "w").write(t)
+    D = pickle.load(open(sys.argv[1], "rb")); K = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 else list(D["rec"]); Q = [D["rec"][i] for i in K if i in D["rec"]]; B = mp.get_context("fork").Pool(4).map(pack, Q, chunksize=16); B = corrections.apply(B) if len(sys.argv) < 4 else B; t = json.dumps(B, separators=(",", ":")); open(sys.argv[2], "w").write(t)
     import gzip; print(len(B), "buildings", len(t) // 1024, "KB", len(gzip.compress(t.encode())) // 1024, "KB gz")
