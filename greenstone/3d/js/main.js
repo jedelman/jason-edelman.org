@@ -88,6 +88,7 @@ const mats = { stone: lam(tex.stone), flag: lam(tex.flag), grass: lam(tex.grass)
   ember: new THREE.MeshBasicMaterial({ vertexColors: true }),
   smoke: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }) };
 const lib = buildLibrary(world, mats, { season: G.one('sky/greenstone', 'season') });
+for (const m of [mats.leaf, mats.fringe]) if (m) m.userData.lens = new THREE.Vector2(1.3, 3.6); // the camera can be in a crown or a hedge: it looks out of it
 for (const m of lib.meshes) scene.add(m);
 // The land's gates: brambles, the fire's edge, the culvert's grate, the granary's doors. Each is drawn and felt only
 // while the world says its way isn't passable, so what stops her is always something she can see.
@@ -485,6 +486,7 @@ const named = (id) => {
 };
 const worldLine = (line) => line
   .replace(/ \((feast)\/\w+\)/g, '')
+  .replace(/ \((hunger|plunder|conformity|revenge|opportunism|dominance|antisocial|kin)\)/, '')
   .replace(/ (answer|answerRound|answerRoundBack|deny|denyBack|besiege): /, ' ')
   .replace(/\b(?:player|crew|place|captain|member|fuel|motive|way)\/[\w/]+/g, named);
 const shownLine = (line) => !/ puts together | is settled$/.test(line);
@@ -537,7 +539,7 @@ function update(real) {
     } else P.vel.y -= GRAVITY * dt;
     const was = P.grounded;
     let ground = collide(dt);
-    if (!ground && was && P.vel.y <= 0) { // keep her feet on a stair or a slope going down
+    if (!ground && was && P.vel.y < 2.5) { // keep her feet on a stair or a slope going down
       // only ground keeps them: off a cliff or a gorge's wall she goes over the edge and falls (the edge sweep found her
       // walking down faces as if they were stairs, so the snap-back, not the land, was what stopped her)
       const hit = floorBelow(P.pos.x, P.pos.y + 0.3, P.pos.z, 0.95);
@@ -559,7 +561,7 @@ function update(real) {
       if (regionT > 0.12) {
         const f = G.walking(here, there);
         const r = f ? G.fire(f) : { fired: false, reason: 'no-way' };
-        if (!r.fired && !P.grounded) { P.mode = 'fall'; P.fallT = 0; } // she fell where no way goes: a fall, and back
+        if (!r.fired && P.airT > 0.12) { P.mode = 'fall'; P.fallT = 0; } // she fell where no way goes: a fall, and back
         else if (!r.fired) { // she walked there: the land should have stopped her. Kept as a net, and counted for the tests.
           leaks.push({ here, there, x: P.pos.x, z: P.pos.z });
           P.pos.copy(lastGood); P.vel.set(0, 0, 0); say(whyNot(here, there, r));
@@ -570,7 +572,7 @@ function update(real) {
       regionCand = null; regionT = 0;
       if (there === here && P.grounded) lastGood.copy(P.pos);
     }
-    const wy = lib.waterAt(P.pos.x, P.pos.z);
+    const wy = lib.waterAt(P.pos.x, P.pos.z, P.pos.y);
     if (P.pos.y < -9 || (wy !== null && P.pos.y < wy - 0.8)) { P.mode = 'fall'; P.fallT = 0; bus.emit('sank', { water: wy !== null }); } // too deep: she sinks, and the fall sends her back
   } else if (P.mode === 'rope') {
     const [pt, v] = P.path.pts[0];
@@ -690,7 +692,7 @@ function update(real) {
   if (locked) target.lerp(skyLook.set(X.lock.pos.x, X.lock.pos.y + 1, X.lock.pos.z), 0.28);
   target.x += Math.cos(C.yaw) * C.side; target.z -= Math.sin(C.yaw) * C.side;
   const boom = (pitch) => want.set(target.x + Math.sin(C.yaw) * Math.cos(pitch) * dist, target.y + Math.sin(pitch) * dist, target.z + Math.cos(C.yaw) * Math.cos(pitch) * dist);
-  const H = lib.hall, indoors = dark > 0 || (P.pos.x > H.x0 && P.pos.x < H.x1 && P.pos.z > H.z0 && P.pos.z < H.z1 && P.pos.y < 2);
+  const H = lib.hall, indoors = dark > 0 || lib.indoors?.(P.pos) || (P.pos.x > H.x0 && P.pos.x < H.x1 && P.pos.z > H.z0 && P.pos.z < H.z1 && P.pos.y < 2);
   // a roof or a hedge behind her: rise until there's a clear line down to her, and come down once there has been one a while.
   // Where there's none (indoors, under trees) it stays low and the wall thins instead
   let rise = 0;
@@ -747,8 +749,12 @@ function stand(v) { P.pos.copy(v); P.vel.set(0, 0, 0); P.mode = 'walk'; P.path =
 function resize() { R.resize(innerWidth, innerHeight, camera); }
 addEventListener('resize', resize);
 resize();
+// The first morning: she wakes facing Keeper Rue, so what she's offered first is somebeast to talk to, not another week's sleep.
+if (FROM === 'start' && !G.log.length) {
+  const rue = X.sys.people?.where?.('npc/rue'), v = rue?.pos || rue;
+  if (v) { const dx = P.pos.x - v.x, dz = P.pos.z - v.z, d = Math.hypot(dx, dz) || 1; stand(new THREE.Vector3(v.x + (dx / d) * 1.7, P.pos.y, v.z + (dz / d) * 1.7)); P.face = Math.atan2(-dx, -dz); C.yaw = Math.atan2(dx, dz) + 0.5; }
+}
 C.pos.set(P.pos.x + Math.sin(C.yaw) * C.dist, P.pos.y + 1 + Math.sin(C.pitch) * C.dist, P.pos.z + Math.cos(C.yaw) * C.dist);
-if (FROM === 'spine') $('from').textContent = 'Just after the hedge folk plait the rope: the page holds the rope, a lantern, the hazel pole and the coracle. Down the lane to the south, a hungry crew has camped at the mill.';
 
 let started = Q.has('play'), last = performance.now();
 const title = $('title');

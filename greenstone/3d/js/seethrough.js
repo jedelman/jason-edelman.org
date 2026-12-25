@@ -26,6 +26,7 @@ const FRAG = `
 varying vec3 vSeeView;
 uniform vec3 uSeeAt, uSeeUp;
 uniform float uSeeOn, uSeeR;
+uniform vec2 uSeeLens;
 float seeKept = 1.0;
 `;
 // How much of a surface to keep, from 1 (all of it) down: `fade` says how far it's in the way, its normal how much.
@@ -39,17 +40,20 @@ if (uSeeOn > 0.5) {
   float seePerp = length(vSeeView - seeDir * seeAlong);
   float seeR = max(seeAlong, 0.0) * uSeeR;
   float seeFade = (1.0 - smoothstep(seeR * 0.7, seeR, seePerp)) * (1.0 - smoothstep(seeTz - 0.55, seeTz - 0.25, seeAlong)) * step(0.0, seeAlong);
-  seeFade = max(seeFade, 1.0 - smoothstep(0.35, 0.9, seeD));
+  float seeLens = 1.0 - smoothstep(uSeeLens.x, uSeeLens.y, seeD);
+  seeFade = max(seeFade, seeLens);
   float seeFlatBelow = step(0.75, abs(dot(seeN, uSeeUp))) * step(dot(vSeeView - uSeeAt, uSeeUp), 0.2);
   seeFade *= 1.0 - seeFlatBelow;
   float seeFacing = abs(dot(seeN, vSeeView / max(seeD, 1e-4)));
   float seeKeep = mix(1.0, 0.1 + 0.9 * (1.0 - seeFacing) * (1.0 - seeFacing), seeFade);
+  if (uSeeLens.y > 1.0) seeKeep *= 1.0 - seeLens; // leaves this near the lens go altogether: a tree's crown is a place to look out of
   if (seeKeep < 0.13) discard;
   seeKept = seeKeep;
 }
 `;
 
-/** Make a material see-through (idempotent; chains any onBeforeCompile it already has). */
+const LENS = new THREE.Vector2(0.35, 0.9);
+/** Make a material see-through; material.userData.lens = Vector2(gone, whole) says how near the lens it starts to go (idempotent; chains any onBeforeCompile it already has). */
 export function seeThrough(material) {
   if (!material || material.userData.see) return material;
   material.userData.see = true;
@@ -58,7 +62,7 @@ export function seeThrough(material) {
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = function (shader, renderer) {
     if (prev) prev.call(this, shader, renderer);
-    Object.assign(shader.uniforms, see);
+    Object.assign(shader.uniforms, see, { uSeeLens: { value: this.userData.lens || LENS } });
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>${VERT}`)
       .replace("#include <project_vertex>", "#include <project_vertex>\nvSeeView = mvPosition.xyz;");
@@ -68,7 +72,7 @@ export function seeThrough(material) {
       .replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a *= seeKept;");
   };
   // Programs are cached by this key: keep the material's own (its onBeforeCompile's source) and mark ours.
-  material.customProgramCacheKey = () => `${key}|see2`;
+  material.customProgramCacheKey = () => `${key}|see3`;
   material.needsUpdate = true;
   return material;
 }

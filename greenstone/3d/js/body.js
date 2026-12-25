@@ -10,7 +10,7 @@ const NEW = () => ({
   meal: null,               // what she ate at the last hearth: { food, level }, until she rests or falls
   weeks: 0,                 // one life is one week
   flags: {},                // small things a system wants to remember: flags['finds/nook3'] = 1
-  settings: { sound: 0.8, music: 0.6, invertY: false, shake: true },
+  settings: { sound: 0.8, music: 0.6, invertY: false, shake: true, shadows: true },
 });
 
 export function makeBody(from, bus) {

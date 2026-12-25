@@ -26,7 +26,7 @@ const WORDS = {
   mercyLede: ['Old Delve can cast her again if somebeast brings the pieces home.', 'v1'], out: ['Out there.', 'v1'], carry: ["Take it to Old Delve. He's in the garden, by the bell frame.", 'new'], whole: ["That's all of her.", 'v1'],
   tableLede: ["Who's come home to Greenstone.", 'new'], with: ['With you', 'new'], potOnce: ['It wore a pot for Tally once.', 'new'], potsOnce: ['They wore pots for Tally once.', 'new'], fromCrew: ['from', 'new'],
   seenNone: ['Nothing written here yet. Look closely at things, and ask who lives here.', 'new'], open: ['Still asking', 'new'], tied: ['These go together', 'new'], answered: ['Answered', 'new'], saw: ['Seen', 'new'], read: ['Beasts you have read', 'new'], books: ['Books and paths', 'new'],
-  sound: ['Sound', 'v1'], music: ['Music', 'new'], invert: ['Turn looking up and down over', 'new'], shake: ['Shake when a blow lands', 'new'], on: ['on', 'v1'], off: ['off', 'v1'], how: ['Your hands', 'new'],
+  sound: ['Sound', 'v1'], music: ['Music', 'new'], invert: ['Turn looking up and down over', 'new'], shake: ['Shake when a blow lands', 'new'], shadows: ['Shadows (off runs smoother)', 'new'], on: ['on', 'v1'], off: ['off', 'v1'], how: ['Your hands', 'new'],
   log: ["The world's log holds {n} firings, and that log is your save.", 'new'],
 
   mapTitle: ['The Fields about Greenstone', 'v1'], mapShut: ['Close the map', 'v1'], unwalked: ['Not yet walked.', 'v1'], mapKey: ["Flames: hearths. Red stones: the fox's captains.", 'v1'], mapAt: ['You are at {place}.', 'new'], mapPick: ['Choose a kindled hearth to walk to.', 'v1'], burnt: ['burnt', 'facts'],
@@ -336,7 +336,7 @@ export function makeUI(X) {
       const out = [el('p', '', w('waiting')), el('br')], box = el('div', 'set'); out.push(box);
       const slide = (key) => { const s = el('span', 'slide'); const draw = () => { s.replaceChildren(...Array.from({ length: 10 }, (_, i) => el('i', i < Math.round(settings[key] * 10) ? 'on' : ''))); }; draw(); return { side: s, move: (d) => { settings[key] = clamp(Math.round(settings[key] * 10 + d) / 10); draw(); saveSettings(key); }, aria: () => Math.round(settings[key] * 10) }; };
       const flip = (key) => { const s = el('span', 'cost', w(settings[key] ? 'on' : 'off')); return { side: s, move: () => { settings[key] = !settings[key]; s.textContent = w(settings[key] ? 'on' : 'off'); saveSettings(key); } }; };
-      const rows = [['sound', slide('sound')], ['music', slide('music')], ['invert', flip('invertY')], ['shake', flip('shake')], ['again', { move: startAgain, small: w('againCost') }]];
+      const rows = [['sound', slide('sound')], ['music', slide('music')], ['invert', flip('invertY')], ['shake', flip('shake')], ['shadows', flip('shadows')], ['again', { move: startAgain, small: w('againCost') }]];
       book.rows = rows.map(([key, r], i) => {
         const b = rowNode({ label: w(key), small: r.small, side: r.side }, i, (k) => { pickRow(k); if (r.aria) r.move(settings[key] >= 1 ? -10 : 1); else r.move(1); }, (k) => { if (book.sel !== k) pickRow(k, false); });
         b.move = r.move; b.slides = !!r.aria; b.last = key === 'again'; return b;
