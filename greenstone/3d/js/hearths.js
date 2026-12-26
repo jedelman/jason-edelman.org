@@ -39,9 +39,10 @@ const WORDS = {
   week: ['A week.', 'new'],
   weekFed: ['A week. You’ll wake hungry.', 'new'], // she has a dinner in her, and it won't last the night
   menuEat: ['Eat something', 'v1'],
-  menuEatSmall: ['Spend acorns at Tamsin’s pot. It lasts until you rest or fall.', 'new'], // v1's first half; meals are temporary now
+  menuEatSmall: ['Spend acorns at Tamsin’s pot.', 'v1'], // its first half. How long it lasts is in the satchel, and under Rest when she has a dinner in her
   menuSleep: (season) => [`Sleep till ${season}`, 'new'],
   menuSleepSmall: (n) => [n === 1 ? 'A week.' : `${say(n)} weeks.`, 'new'],
+  menuSure: (n) => [n === 1 ? '' : `${say(n)} weeks?`, 'new'], // more than one is asked for twice (ui.js)
   enough: ['That’s enough', 'v1'],
   pot: ['Tamsin’s pot', 'v1'],
   // v1, over the dishes: "Each dish costs {n} acorns. You have {n}. Come back with more." It's all to be seen: the price is beside each,
@@ -63,7 +64,7 @@ const WORDS = {
   tookBack: ['Your satchel. Every acorn still in it.', 'v1'],
   water: ['The water gives you back. It keeps some of the warmth.', 'new'],
   gap: ['You climb out of it, slower than you went in.', 'new'],
-  sprout: (place) => [`A sprout has come up where your acorns went into the ground, at ${place}.`, 'new'],
+  sprout: () => ['A sprout has come up where your acorns went into the ground.', 'new'], // not where: that's hers to come on
   sapling: (place) => [`The sprout at ${place} is a sapling now.`, 'new'],
   otherSprout: (place) => [`An acorn has sprouted at ${place}.`, 'new'],
   sleepersUp: ['The Sleepers are awake.', 'new'],
@@ -71,7 +72,7 @@ const WORDS = {
   sprouting: ['An acorn, come up.', 'new'],
   standing: ['A sapling grows where your satchel fell a second time.', 'facts'], // detail/sapling
 };
-const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen'];
+const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen'];
 const say = (n) => NUMBER[n] || String(n);
 
 // The dishes. What each is called is the world's (food/* and recipe/*, `name`), and so is what it's like where the world
@@ -105,22 +106,20 @@ const HEARTH = {
   'place/barrows': { name: 'A hearth on the Barrows', line: 'The mounds keep the wind off. It’s a dry fire, and nobeast has ever told you not to light it.' },
   'place/springhead': { name: 'The hearth at the Springhead', line: 'The water comes up out of the dark and goes off without a word.' },
 };
-// Who comes to sit, once she has rested there: by the people whose home the place is. New. It's her noticing, not them
+// Who comes to sit, once she has rested there: by the people whose home the place is, and only what the eye can't tell her
+// (the vole's mending and the water vole's wet smock are there to be seen). New. It's her noticing, not them
 // speaking, so it stands at the foot of the picture where "You rest." does, in place of it, the first time the light comes
 // back and there's somebeast there.
 const COMPANY = {
-  'people/hedge': 'A vole in a green smock has come to sit. It’s brought its mending.',
   'people/sleepers': 'A dormouse has come to sit, and is mostly asleep already.',
-  'people/carr': 'A water vole has come up out of the reeds to dry its smock.',
-  'people/delvers': 'A mole has come to sit. It looks at the fire the way you’d look at a page.',
-  'people/hares': 'A hare has stopped for the length of a fire. It sits as if it’s already leaving.',
+  'people/delvers': 'It looks at the fire the way you’d look at a page.', // was: "A mole has come to sit. It looks at…"
+  'people/hares': 'It sits as if it’s already leaving.', // was: "A hare has stopped for the length of a fire. It sits as if…"
 };
 
 // How she fell, said kindly, and what would have helped (design: "Failure names the lack"). The names are the facts'
-// (demand/parry, demand/crowd) and the fights' (foes.js, DEMAND). Waking, she's told the first half: what she saw. The second
-// is for the second time the same thing has had her, and it's said instead (but see LEANS). At the Library somebeast says
-// it, once, as she goes by: Rue. Old Wend has his own two (marked) in a talk, and Rue has hers about a crowd (people.js), so
-// at the Library those three aren't said here as well. One with no second half has the first again.
+// (demand/parry, demand/crowd) and the fights' (foes.js, DEMAND). Waking, she's told the first half: what she saw, and no more.
+// The second is for the second time the same thing has had her, and it's said instead (but see LEANS). Old Wend has his own
+// two (marked) in a talk, so at the Library those aren't said here as well. One with no second half has the first again.
 const LACK = {
   windup: ['It drew its arm back first. They all do.', 'Watch for that, and don’t be there when it lands.', 'new'],
   parry: ['You saw the blow, and the lid was down.', 'Hold your lid up just as the blow lands and they’ll stagger. Too early and it’s only a lid.', 'new / v1', 'wend'],
@@ -142,7 +141,6 @@ const LACK = {
 // Four whose second half points back at the first ("Watch for that"). It means nothing by itself, so the second time they're
 // both said, by the fire, one after the other, and nobeast at the Library is left holding half of it.
 const LEANS = new Set(['windup', 'reach', 'sidestep', 'armor']);
-const TOLD = new Set(['parry', 'roll', 'crowd']);
 const SAME = { // other names for the same thing
   patience: 'windup', timing: 'windup', dodge: 'roll', rolling: 'roll', red: 'roll', unblockable: 'roll', projectile: 'projectiles', arrows: 'projectiles', shots: 'projectiles', ranged: 'projectiles',
   armour: 'armor', heavy: 'armor', crowds: 'crowd', shallows: 'water', height: 'above', stamina: 'breath', birds: 'window', block: 'guard', combo: 'guard', burning: 'fire', flames: 'fire', fall: 'footing', falling: 'footing',
@@ -185,6 +183,17 @@ function potGeometry() {
   for (const s of [-1, 1]) p.push([rod(0.02, 0.02, 0.34, 4), dark, s * 0.17, 1.5, 0, { rz: s * 0.85 }]);
   for (let k = 0; k < 5; k++) { const a = k * 1.32; p.push([rod(0.055, 0.075, 0.95, 5), k % 2 ? 0x4a3828 : 0x2e2622, Math.cos(a) * 0.16, 0.17 + k * 0.03, Math.sin(a) * 0.16, { rz: Math.PI / 2 - 0.22, ry: -a }]); }
   p.push([rod(0.66, 0.72, 0.06, 9), 0x4e4844, 0, 0.03, 0]); // ash
+  return merged(p);
+}
+
+/** A patched blanket, over the shoulders and down the back, open at the front where her paws are. */
+function blanketGeometry() {
+  const p = [], SQUARES = [0x9a4a34, 0xc8a060, 0x5a7a4a, 0x7a5a78, 0xb87840], rows = [[0.14, 0.43], [0.26, 0.27], [0.34, 0.02], [0.41, -0.22]], N = 9;
+  const at = (i, k) => { const [r, y] = rows[k], a = Math.PI + (i / N - 0.5) * 4.7; return new V3(Math.sin(a) * r, y + (k === 3 ? Math.sin(i * 2.3) * 0.02 : 0), Math.cos(a) * r * 0.92 - 0.02); };
+  for (let k = 0; k < rows.length - 1; k++) for (let i = 0; i < N; i++) {
+    const g = new THREE.BufferGeometry().setFromPoints([at(i, k), at(i, k + 1), at(i + 1, k), at(i + 1, k), at(i, k + 1), at(i + 1, k + 1), at(i, k), at(i + 1, k), at(i, k + 1), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)]); // both sides of it
+    p.push([g, SQUARES[(i * 2 + k * 3) % 5]]);
+  }
   return merged(p);
 }
 
@@ -347,33 +356,7 @@ export default function make(X) {
   for (const m of stone.meshes()) scene.add(m);
   if (solid.solid.length) X.ground.push({ bvh: solid.bvh() });
 
-  // ---------------------------------------------------------------- smoke: one draw for every fire there is
-  // Soft puffs that face the lens, thick low down and thin at the top. (They were pale lumps, and up close they hung over the pot like boulders.)
-  const PUFFS = 24, RISE = 38, puffGeo = new THREE.PlaneGeometry(1, 1);
-  const puffTex = (() => {
-    const N = 32, d = new Uint8Array(N * N * 4), lump = (x, y, u, v, r) => clamp(1 - Math.hypot(x - u, y - v) / r);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const k = (y * N + x) * 4, h = clamp(lump(x, y, 13, 14, 11) + lump(x, y, 20, 13, 9) + lump(x, y, 17, 20, 10) + lump(x, y, 11, 21, 7)), lit = 0.78 + 0.22 * clamp(y / N * 1.3); // (paler on its upper side)
-      d.fill(255 * lit, k, k + 3); d[k + 2] = 255 * Math.min(1, lit + 0.05); d[k + 3] = 255 * h * h * (3 - 2 * h);
-    }
-    const tx = new THREE.DataTexture(d, N, N); tx.colorSpace = THREE.SRGBColorSpace; tx.magFilter = tx.minFilter = THREE.LinearFilter; tx.needsUpdate = true; return tx;
-  })();
-  const smoke = new THREE.InstancedMesh(puffGeo, new THREE.MeshBasicMaterial({ map: puffTex, transparent: true, opacity: 0.6, depthWrite: false }), places.length * PUFFS);
-  smoke.frustumCulled = false; smoke.instanceMatrix.setUsage(THREE.DynamicDrawUsage); smoke.count = 0; scene.add(smoke);
-  const chimneys = []; // { x, y, z, h } of each lit one
-  const mtx = new THREE.Matrix4(), quat = new THREE.Quaternion(), scl = new V3(), at = new V3(), roll = new THREE.Quaternion(), FWD = new V3(0, 0, 1), tone = new THREE.Color(), WARM = new THREE.Color(0xffb070), ASH = new THREE.Color(0xf6f2ea);
-  function drawSmoke() {
-    let n = 0; const cam = X.camera.position, face = X.camera.quaternion, lum = 1 - 0.62 * (X.sky.night || 0); // as light as the sky it stands in
-    for (const c of chimneys) for (let j = 0; j < PUFFS; j++) {
-      const k = (t * 0.04 + j / PUFFS) % 1, up = Math.pow(k, 1.35);
-      const near = clamp((Math.hypot(c.x - cam.x, c.z - cam.z) + up * RISE * 1.4 - 2.5) / 7); // beside it, it's only heat: it's smoke from further off
-      const w = (0.8 + Math.pow(k, 0.7) * 5) * Math.min(1, (1 - k) * 3.5) * near;
-      at.set(c.x + Math.sin(t * 0.35 + k * 5 + c.x) * 0.5 * k + k * k * 3, c.y + up * RISE, c.z + Math.cos(t * 0.3 + k * 4) * 0.4 * k);
-      mtx.compose(at, quat.copy(face).multiply(roll.setFromAxisAngle(FWD, Math.sin(j * 1.7 + t * 0.12) * 0.7)), scl.set(w, w * 1.2, 1));
-      smoke.setMatrixAt(n, mtx); smoke.setColorAt(n, tone.copy(WARM).lerp(ASH, clamp(k * 6)).multiplyScalar(lum + (1 - lum) * clamp(1 - k * 5)) /* the fire lights the foot of it */); n++;
-    }
-    smoke.count = n; smoke.instanceMatrix.needsUpdate = true; if (smoke.instanceColor) smoke.instanceColor.needsUpdate = true;
-  }
+  const chimneys = []; // { x, y, z } of each fire that's smoking. sky.js draws it, with all the rest of the smoke
 
   // sparks: a few points, over whichever fire is nearest, or over the satchel lying in the grass
   const SPARKS = 18, sparkPos = new Float32Array(SPARKS * 3), sparkGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
@@ -388,6 +371,7 @@ export default function make(X) {
   const growing = new THREE.Group(); scene.add(growing);
   const LEAF = { 'season/spring': 0x9ab84a, 'season/summer': 0x6f8a3a, 'season/autumn': 0xc8862a, 'season/winter': 0x7a6a50 };
   const leafMat = new THREE.MeshLambertMaterial({ flatShading: true });
+  const SPILT = merged([[ball(0.46, 9, 4), 0x4a3826, 0, -0.03, 0, { sy: 0.3 }], [ball(0.2, 6, 3), 0x5a4630, 0.42, -0.02, 0.2, { sy: 0.32 }], [ball(0.14, 5, 3), 0x43321f, -0.44, -0.02, 0.24, { sy: 0.35 }], [ball(0.09, 5, 3), 0x5a4630, 0.1, 0, -0.52, { sy: 0.5 }]]);
   const GROWN = {
     acorn: [merged([[ball(0.16, 7, 3), 0x5a4630, 0, 0, 0, { sy: 0.35 }], [ball(0.05, 5, 4), 0xa9682c, 0.02, 0.05, 0.04]]), null],
     sprout: [merged([[rod(0.02, 0.03, 0.34, 4), 0x8aa040, 0, 0.17, 0, { rz: 0.06 }], [ball(0.16, 7, 3), 0x5a4630, 0, 0, 0, { sy: 0.35 }]]), merged([[ball(0.11, 5, 3), 0xffffff, 0.09, 0.34, 0, { sy: 0.3, rz: 0.4 }], [ball(0.11, 5, 3), 0xffffff, -0.1, 0.37, 0.02, { sy: 0.3, rz: -0.4 }]])],
@@ -402,12 +386,13 @@ export default function make(X) {
     leafMat.color.set(LEAF[season] || LEAF['season/summer']);
     for (const id of ids) {
       const state = G.one(id, 'state'), where = G.one(id, 'at'), pos = kept[id] ? new V3(...kept[id]) : X.spot(id, where).pos, [wood, leaves] = GROWN[state] || GROWN.acorn;
-      const g = new THREE.Group(); g.position.copy(pos); g.add(new THREE.Mesh(wood, vc));
+      const under = X.floorBelow(pos.x, pos.y + 1, pos.z, 14); if (under && Math.abs(under.point.y - pos.y) > 0.25) pos.y = under.point.y; // (what it was dropped on may have been built again since)
+      const g = new THREE.Group(); g.position.copy(pos); g.add(new THREE.Mesh(wood, vc)); if (state !== 'acorn' && pos.y - lib.height(pos.x, pos.z) > 0.4) g.add(new THREE.Mesh(SPILT, vc)); // on boards it's come up out of a spill of earth
       if (leaves && !(season === 'season/winter' && state === 'sapling')) g.add(new THREE.Mesh(leaves, leafMat));
       growing.add(g); grown.push({ id, state, pos, mine: !!kept[id] });
     }
   }
-  function showBag() { const b = flag('satchel'); bag.visible = !!b; if (b) bag.position.set(b.x, b.y, b.z); }
+  function showBag() { const b = flag('satchel'); if (b) { const f = X.floorBelow(b.x, b.y + 1, b.z, 14); if (f && b.y - f.point.y > 0.4) b.y = f.point.y; } bag.visible = !!b; if (b) bag.position.set(b.x, b.y, b.z); } // (down on to whatever's there now, if what she fell on has been built again since)
 
   // ---------------------------------------------------------------- time: things that happen a while from now, and the dark
   const later = []; let dark = 0, darkTo = 0, darkRate = 0, ourDark = false;
@@ -440,7 +425,7 @@ export default function make(X) {
     const up = (s) => G.w.values(`season/${s}`, 'wakes').some((v) => v.node === 'folk/sleepers'); if (up(now) && !up(was)) out.push(word(WORDS.sleepersUp));
     const mine = flag('acorns') || {};
     if (now === 'spring') for (const id of acorns()) if (G.one(id, 'state') === 'acorn' && fire(id, 'sprout')) out.push(word((mine[id] ? WORDS.sprout : WORDS.otherSprout)(X.placeName(G.one(id, 'at')))));
-    if (now === 'summer') for (const id of acorns()) if (G.one(id, 'state') === 'sprout' && fire(id, 'leaf')) out.push(word(WORDS.sapling(X.placeName(G.one(id, 'at')))));
+    if (now === 'summer') for (const id of acorns()) if (G.one(id, 'state') === 'sprout' && fire(id, 'leaf') && flag(`said/${id}/sprout`)) out.push(word(WORDS.sapling(X.placeName(G.one(id, 'at')))));
     if (!out[0]?.toLowerCase().includes(now)) out.unshift(`${cap(now)}.`);
     return out.slice(0, 3);
   }
@@ -448,19 +433,14 @@ export default function make(X) {
   // ---------------------------------------------------------------- how she fell, said by the fire
   const falls = () => { let n = 0; while (G.one(`event/fall${n + 1}`, 'kind')) n++; return n; };
   /** The last fall, if it hasn't been gone over yet, in lines: the crews' throwings-out count, since they lacked something too. */
-  let advice = null; // { id, text, who }: for somebeast at the Library to say as she goes by
   function lack() {
     const n = falls(), told = flag('told') || 0; if (n <= told) return [];
     flag('told', n);
     const id = (G.one(`event/fall${n}`, 'lacked') || '').replace('demand/', ''), key = SAME[id] || id, L = LACK[key]; if (!L) return [];
     const times = flag(`lack/${key}`, (flag(`lack/${key}`) || 0) + 1);
-    if (LEANS.has(key)) { advice = null; return times % 2 ? [L[0]] : [L[0], L[1]]; }
-    const who = G.at() === HOME && (L[3] === 'wend' && G.at('npc/wend') === HOME ? 'npc/wend' : G.at('npc/rue') === HOME && 'npc/rue');
     const more = key === 'dark' && G.holds('tool/lantern') ? '' : L[1]; // she has one: it was only dark
-    if (!more || (who && TOLD.has(key))) { advice = null; return [L[0]]; }
-    if (times % 2 === 0 && X.body.flag(`murmur/lack/${key}`)) return []; // Rue has said the rest of it already: tonight it's only the fire
-    if (who && times % 2) { advice = { id: `lack/${key}`, text: more, who, r: 9, rank: 4, once: true }; return [L[0]]; }
-    advice = null; return [times % 2 ? L[0] : more]; // never the same words twice running
+    if (times % 2 || !more || (L[3] === 'wend' && G.at() === HOME && G.at('npc/wend') === HOME)) return [L[0]];
+    return LEANS.has(key) ? [L[0], more] : [more]; // never the same words twice running
   }
 
   // ---------------------------------------------------------------- what she knows how to cook
@@ -526,7 +506,7 @@ export default function make(X) {
   function clip(near) { if (Math.abs(X.camera.near - near) > 0.01 || near === NEAR) { X.camera.near = near; X.camera.updateProjectionMatrix(); } }
   function getUp() {
     if (!sit) return;
-    clip(NEAR);
+    clip(NEAR); wrap(false);
     const { eye } = sit, q0 = X.camera.quaternion.clone(), C = X.C; let k = 0;
     // the camera goes on from where it was, round behind her
     C.pos.copy(eye); C.v[0] = C.v[1] = C.v[2] = 0; C.yaw = Math.atan2(eye.x - P.pos.x, eye.z - P.pos.z); C.lookT = 0;
@@ -550,15 +530,29 @@ export default function make(X) {
    *  a step gets her up. */
   function bide(...lines) { if (!sit) return; if (sit.phase !== 'bide' && tall()) aim(wideShot(sit.h)); sit.phase = 'bide'; sit.b = 0; tellAll(lines); }
 
+  /** The furthest she can sleep, [till, weeks]: the next season. Or, once Mercy has rung, midsummer, if it's still to come:
+   *  the rushes go up to the Library then (moments.js, FEASTS), and she'd have slept past a week that's worth waking for. */
+  const MIDSUMMER = 5; // the week of summer
+  function far() {
+    const w = weekOf(), now = season(); if (rung() && now === 'summer' && w < MIDSUMMER) return ['midsummer', MIDSUMMER - w];
+    return rung() && now === 'spring' ? ['midsummer', left() + MIDSUMMER - 1] : [NEXT[now], left()];
+  }
+  /** She has slept a good deal longer than she meant, and somebeast has put a blanket round her. It's hers till she gets up. */
+  let blanket = null;
+  function wrap(on = true) {
+    const j = X.page.rig?.j || X.page.j; if (!on) { if (blanket) blanket.visible = false; return; } if (!j?.chest) return;
+    blanket ||= new THREE.Mesh(blanketGeometry(), vc); if (blanket.parent !== j.chest) j.chest.add(blanket); blanket.visible = true;
+  }
+
   function menu(h, lede = '') {
     if (!sit) return;
     if (sit.phase === 'bide' && tall()) aim(shot(h, true));
     sit.phase = 'sit'; sit.opens = 0; notes.length = 0; noteT = 0;
-    const up = () => getUp(), n = left(), sleep = (weeks) => () => { let news = []; X.sky.pass(weeks, 2, () => (news = rest(h, weeks))).then(() => bide(...said(h, news))); }; // the light goes round on her (sky.js)
+    const up = () => getUp(), [till, n] = far(), sleep = (weeks) => () => { let news = []; X.sky.pass(weeks, 2, () => { news = rest(h, weeks); if (weeks > 1) wrap(); }).then(() => bide(...said(h, news))); }; // the light goes round on her (sky.js)
     const opts = [
       { label: word(WORDS.menuRest), small: word(s.meal ? WORDS.weekFed : flag('rests') || rung() ? WORDS.week : WORDS.menuRestSmall), go: sleep(1) },
       { label: word(WORDS.menuEat), small: flag('ate') || rung() ? '' : word(WORDS.menuEatSmall), go: () => feast(h) },
-      { label: word(WORDS.menuSleep(NEXT[season()])), small: word(WORDS.menuSleepSmall(n)), go: sleep(n) },
+      { label: word(WORDS.menuSleep(till)), small: word(WORDS.menuSleepSmall(n)), sure: word(WORDS.menuSure(n)), go: sleep(n) },
       { label: word(WORDS.up), go: up },
     ];
     ui.menu(h.name, opts, { lede }).then((o) => { if (!o) up(); });
@@ -705,13 +699,14 @@ export default function make(X) {
   });
 
   // ================================================================================================================
+  let led = null; // the fire she wants and hasn't found (people.js, lead): somebeast has left a little life in it, and it can be seen from where she fell
   function sync() {
-    chimneys.length = 0;
+    chimneys.length = 0; led = X.sys.people?.lead?.() || null;
     for (const h of hearths.values()) {
       h.lit = lit(h.place);
       if (h.home) { chimneys.push({ x: lib.hearth.x, y: 6.4, z: lib.hall.z1 - 0.5 }); continue; } // the hall's chimney
       h.fire.visible = h.lit;
-      if (h.lit) chimneys.push({ x: h.pos.x, y: below(h.place) ? Math.max(h.pos.y, lib.height(h.pos.x, h.pos.z)) - 0.5 : h.pos.y + 1.15, z: h.pos.z });
+      if (h.lit || (led && h.place === `place/${led}`)) chimneys.push({ x: h.pos.x, y: below(h.place) ? Math.max(h.pos.y, lib.height(h.pos.x, h.pos.z)) - 0.5 : h.pos.y + 1.15, z: h.pos.z });
       company(h);
     }
     plant();
@@ -744,7 +739,7 @@ export default function make(X) {
       if (sit.t >= sit.secs) {
         P.pos.copy(sit.seat); P.face = facing(h, P.pos); sit.phase = 'sit'; sit.t = 0; sit.eye0 = X.camera.position.clone();
         sit.look0 = X.camera.getWorldDirection(new V3()).multiplyScalar(5).add(sit.eye0);
-        X.paused = true; sit.opens = 1.3; // the picture first
+        X.paused = true; sit.opens = flag(`sat/${sit.h.place}`) ? 0.35 : 1.3; // the picture first; and once she has seen it, not for long
       }
     }
   }
@@ -787,15 +782,14 @@ export default function make(X) {
       f.far = Math.max(f.far, 5 + 19 * k); f.near = Math.max(f.near, 5 * k);
     }
     // sparks go up from the fire, or, away from one, from the satchel
-    const src = on && Math.hypot(h.pos.x - P.pos.x, h.pos.z - P.pos.z) < 30 ? h.pos : bag.visible && Math.hypot(bag.position.x - P.pos.x, bag.position.z - P.pos.z) < 40 ? bag.position : null;
+    const src = on && Math.hypot(h.pos.x - P.pos.x, h.pos.z - P.pos.z) < 30 ? h.pos : bag.visible && Math.hypot(bag.position.x - P.pos.x, bag.position.z - P.pos.z) < 60 ? bag.position : null;
     sparks.visible = !!src;
     if (src) {
-      const bagged = src === bag.position; sparks.material.color.set(bagged ? 0xecd17c : 0xffb050);
-      for (let i = 0; i < SPARKS; i++) { const k = (t * (0.45 + (i % 5) * 0.07) + i * 0.618) % 1, a = i * 2.4 + t * 0.6, r = 0.12 + k * 0.4; sparkPos[i * 3] = src.x + Math.cos(a) * r; sparkPos[i * 3 + 1] = src.y + (bagged ? 0.4 + k * 1.1 : 0.5 + k * 2.6); sparkPos[i * 3 + 2] = src.z + Math.sin(a) * r; }
+      const bagged = src === bag.position; sparks.material.color.set(bagged ? 0xffe08a : 0xffb050); sparks.material.size = bagged ? 3 : 2;
+      for (let i = 0; i < SPARKS; i++) { const k = (t * (0.45 + (i % 5) * 0.07) + i * 0.618) % 1, a = i * (bagged ? 1.7 : 2.4) + t * 0.6, r = 0.12 + k * 0.4; sparkPos[i * 3] = src.x + Math.cos(a) * r; sparkPos[i * 3 + 1] = src.y + (bagged ? 0.4 + k * 3.2 : 0.5 + k * 2.6); sparkPos[i * 3 + 2] = src.z + Math.sin(a) * r; }
       sparkGeo.attributes.position.needsUpdate = true;
     }
-    if (bag.visible) bagHalo.material.opacity = 0.4 + 0.15 * Math.sin(t * 2.2);
-    drawSmoke();
+    if (bag.visible) { bagHalo.material.opacity = 0.62 + 0.16 * Math.sin(t * 2.2); bagHalo.scale.setScalar(clamp(bag.position.distanceTo(cam) * 0.13, 1.5, 4.5)); } // (found from where she fell or from the far side of the field)
   }
 
   // ================================================================================================================
@@ -842,9 +836,6 @@ export default function make(X) {
     return key ? word(g.state === 'sapling' && g.mine ? WORDS.standing : WORDS.sprouting) : '';
   }
   let byIt = '';
-  /** Overheard, while she's about: what somebeast at the Library made of her last fall. */
-  const murmur = () => advice;
-
   function chronicle({ machine, transition, params: p }) {
     if (machine === 'custom/kindling') return `the page kindles the hearth at ${X.placeName(p.place)}`;
     if (machine === 'custom/waking') return `the page wakes by the hearth at ${X.placeName(p.place)}`;
@@ -856,8 +847,9 @@ export default function make(X) {
   }
 
   return {
-    prompt, line, murmur, chronicle, sync, update, still, draw,
+    prompt, line, chronicle, sync, update, still, draw,
     /** For the map, the sound and the story: every hearth, { place, pos, name, lit }. */
+    get chimneys() { return chimneys; },
     get list() { return [...hearths.values()].map((h) => ({ place: h.place, pos: h.pos, name: h.name, lit: lit(h.place) })); },
     where: (place) => hearths.get(place)?.pos || null,
     lit, seat: (place, side = 1) => (hearths.has(place) ? seatOf(hearths.get(place), side) : null),

@@ -71,6 +71,27 @@ export default async function make(X) {
     c.m.end?.(c.foe, won); bus.emit('captain', { id: c.id, on: false, won });
     if (!won && c.foe) { c.m.def.calm = true; c.foe.forget(); if (X.lock === c.foe) X.lock = null; }
   }
+  /** Is there floor here at his level for a body this wide, and nothing standing in it? Its height, or null. */
+  const pa = V(P.pos), pb = V(P.pos), room = (x, z, y, R) => {
+    const h = X.floorBelow(x, y + 1.2, z, 2); if (!h || Math.abs(h.point.y - y) > 0.4) return null; const w = lib.waterAt(x, z, h.point.y); if (w !== null && w > h.point.y + 0.3) return null;
+    for (const up of [0.45, 0.95]) { pa.set(x, h.point.y + up, z); for (let k = 0; k < 8; k++) if (X.solidBetween(pa, pb.set(x + Math.sin(k * 0.785) * R, pa.y, z + Math.cos(k * 0.785) * R))) return null; }
+    return h.point.y;
+  };
+  /** Where she'd stand to him: before him, her arm's length and his off, going round from where she is till there's room. */
+  const REACH = 1.5; function stood(c, at) {
+    const D = (c.m.def.r || 0.5) + REACH, a0 = Math.atan2(P.pos.x - at.x, P.pos.z - at.z);
+    for (let k = 0; k < 21; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.3, x = at.x + Math.sin(a) * D, z = at.z + Math.cos(a) * D, y = room(x, z, at.y, 0.45); if (y !== null && !X.solidBetween(pa.set(at.x, at.y + 0.9, at.z), pb.set(x, y + 0.9, z))) return { a, D, x, y, z }; }
+    return null;
+  }
+  /** Down against a wall or in among the furniture, he's shuffled out to where there's room for him and for her: the nearest such, not in anybeast else's lap. */
+  function clear(c, at) {
+    const R = (c.m.def.r || 0.5) + 0.35, others = [...all.values()].filter((q) => q !== c && q.rest && q.restAt === c.place).map((q) => q.restPos), p = V(at);
+    for (let d = 0; d < 3.3; d += 0.4) for (let k = 0; k < (d ? 14 : 1); k++) {
+      p.set(at.x + Math.sin(k * 0.449) * d, at.y, at.z + Math.cos(k * 0.449) * d); const y = room(p.x, p.z, at.y, R); if (y === null) continue; p.y = y;
+      if (X.regionOf(p) !== c.place || others.some((q) => q.distanceTo(p) < 2.4) || (d && X.solidBetween(pa.set(at.x, at.y + 1.1, at.z), pb.set(p.x, y + 1.1, p.z))) || !stood(c, p)) continue; return d ? p : at;
+    }
+    return at;
+  }
   /** Where he'll sit: where he went down; or, if she had drawn him off his own ground, just back over the line, or she'd stand by him and never be able to spare him (prompt() goes by the place she's in). */
   function ground(c, at) {
     if (X.regionOf(at) === c.place) return at; const p = V(at), o = c.arena.center, d = Math.hypot(o.x - at.x, o.z - at.z);
@@ -81,7 +102,7 @@ export default async function make(X) {
     return V(c.arena.foe);
   }
   function down(c) { // the world has it from the blow itself (a page shut in the next second and a half had her fight him again); the scene comes after
-    const f = beat(c), was = c.m.falls?.(c.foe) || c.foe.pos, at = ground(c, was); c.back = at === was ? null : at; body.flag(`captains/fell/${c.id}`, [at.x, at.y, at.z, c.foe.face].map((n) => +n.toFixed(2)));
+    const f = beat(c), was = c.m.falls?.(c.foe) || c.foe.pos, at = c.m.def.seg ? ground(c, was) : clear(c, ground(c, was)); c.back = at === was ? null : at; body.flag(`captains/fell/${c.id}`, [at.x, at.y, at.z, c.foe.face].map((n) => +n.toFixed(2)));
     X.stop = Math.max(X.stop, 0.12); X.shake = 0.5; wonT = 1.6; c.won = f; G.fire(f);
   }
 
@@ -90,10 +111,25 @@ export default async function make(X) {
     const at = G.at(node(c.id)), fell = body.flag(`captains/fell/${c.id}`), here = at === c.place && fell;
     const s = here ? { pos: new THREE.Vector3(...fell), face: fell[3] } : at === c.place ? { pos: V(c.arena.foe), face: facing(c) } : X.spot(node(c.id), at);
     if (!c.rest) { c.rest = c.m.def.rig(X, c.m.def); if (c.m.def.size && c.rest.size === 1) c.rest.resize?.(c.m.def.size); scene.add(c.rest.root); }
-    c.rest.root.position.copy(s.pos); c.rest.root.rotation.y = s.face ?? 0; c.restAt = at; c.restPos = s.pos;
+    c.rest.root.position.copy(s.pos); c.rest.root.rotation.y = c.toward?.at === at ? c.toward.a : s.face ?? 0; c.restAt = at; c.restPos = s.pos;
   }
   const lines = (c, k) => { const l = c.m.lines?.[k]; return !l ? null : Array.isArray(l) ? l : [l]; };
   const say = (c, k) => { const l = lines(c, k); return l ? ui.say(c.name, l) : Promise.resolve(); };
+  // Mercy, and what turns him: she steps round and back to where the two of them can look at each other, her blade at her hip
+  // and her lid on her back, and he turns to her. Then it's said (and main.js has the lens on the two of them).
+  let step = null;
+  function before(c, then) {
+    const p = c.restPos, s = stood(c, p), a = Math.atan2(P.pos.x - p.x, P.pos.z - p.z), to = s ? s.a : a; X.lock = null; if (X.sys.combat?.me) X.sys.combat.me.drawn = -9;
+    const f0 = c.rest.root.rotation.y; step = { c, then, t: 0, T: s ? Math.min(0.9, 0.3 + 0.2 * Math.hypot(s.x - P.pos.x, s.z - P.pos.z)) : 0.3, a, da: turn(a, to), d: Math.hypot(P.pos.x - p.x, P.pos.z - p.z), D: s?.D, y0: P.pos.y, y: s?.y, f0, df: c.m.def.seg ? 0 : turn(f0, to), p0: P.face, dp: turn(P.face, to + Math.PI) };
+    c.toward = { at: c.restAt, a: f0 + step.df };
+  }
+  const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  function stepping(dt) {
+    const s = step, p = s.c.restPos; if (!body.alive) { step = null; return; } if (P.mode !== 'walk') { step = null; s.then(); return; }
+    s.t += dt; const k = Math.min(1, s.t / s.T), e = k * k * (3 - 2 * k), a = s.a + s.da * e; P.face = s.p0 + s.dp * Math.min(1, e * 1.6); if (!s.c.m.def.seg) s.c.rest.root.rotation.y = s.f0 + s.df * e;
+    if (s.D) { const d = s.d + (s.D - s.d) * e, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; P.vel.set(0, 0, 0); P.pos.x = x; P.pos.z = z; if (k === 1) P.pos.y = Math.max(P.pos.y, s.y); }
+    if (k === 1) { step = null; s.then(); }
+  }
   /** What he says with nothing stopping, over his head, in a fight or out of one: his first words to her, a taunt, a count. */
   api.voice = (id, text, o = {}) => { const c = all.get(id); return X.murmur ? X.murmur({ id: `captain/${id}/${o.key || text}`, who: node(id), text, through: true, over: true, r: 60, up: (c?.foe?.tall || 1.4) * 1.05 + 0.2, ...o }) : X.say(text); };
   api.say = (id, l) => ui.say(all.get(id).name, Array.isArray(l) ? l : [l]);
@@ -131,13 +167,13 @@ export default async function make(X) {
     enter(id) { const c = all.get(id); X.stand(V(c.arena.entry)); return c.arena; },
     sync,
     prompt() {
-      if (fight) return null;
+      if (fight || step) return null;
       for (const c of [...all.values()].filter((q) => q.rest && q.restAt === G.at() && !out(q)).sort((a, b) => a.restPos.distanceTo(P.pos) - b.restPos.distanceTo(P.pos))) { // the nearest: at the table they sit elbow to elbow
         const d = c.restPos.distanceTo(P.pos); if (d > 2.6 + (c.m.def.r || 0.5)) continue;
         const f = { machine: 'custom/sparing', transition: 'spare', params: { who: PAGE, captain: node(c.id), place: c.restAt } }, at = V(c.restPos); at.y += 0.8;
-        if (c.restAt === c.place && G.may(f).fired) return { text: words(WORDS.spare, { name: c.name }), f, rank: 1.3, news: true, at, d, go: () => { ui.notice(''); X.sys.combat.act?.('offer', 1.2); say(c, 'spare'); bus.emit('spared', { id: c.id }); } };
+        if (c.restAt === c.place && G.may(f).fired) return { text: words(WORDS.spare, { name: c.name }), f, rank: 1.3, news: true, at, d, go: () => { ui.notice(''); before(c, () => { X.sys.combat.act?.('offer', 1.2); say(c, 'spare'); bus.emit('spared', { id: c.id }); }); } };
         const a = c.restAt === c.place && answer(c);
-        if (a) return { text: a.text, f: a.f, rank: 1.3, news: true, at, d, go: () => { X.sys.combat.act?.('offer', 1.4); say(c, 'turn'); bus.emit('turned', { id: c.id }); } };
+        if (a) return { text: a.text, f: a.f, rank: 1.3, news: true, at, d, go: () => before(c, () => { X.sys.combat.act?.('offer', 1.4); say(c, 'turn'); bus.emit('turned', { id: c.id }); }) };
         const idle = lines(c, c.restAt === LIBRARY ? 'turned' : G.one(node(c.id), 'sparedBy') === PAGE ? 'spared' : 'idle');
         if (idle) return { text: `Speak with ${c.name}`, rank: c.restAt === c.place || c.heard ? 1 : 1.3, news: c.restAt !== c.place && !c.heard, at, d, go: () => { c.heard = c.restAt !== c.place; P.face = Math.atan2(c.restPos.x - P.pos.x, c.restPos.z - P.pos.z); ui.say(c.name, idle); } }; // at the Library, once she's had his word, asking him along comes first (companions.js)
       }
@@ -147,7 +183,10 @@ export default async function make(X) {
       if (f.machine.startsWith('captain/') && f.transition === 'beaten') return words(WORDS.beaten, { name: X.named(f.machine) });
       if (f.machine === 'custom/sparing') return f.transition === 'spare' ? words(WORDS.spared, { name: X.named(f.params.captain) }) : f.transition === 'turn' || f.transition === 'untie' ? words(WORDS.turned, { name: X.named(f.params.captain) }) : '';
     },
+    /** While a talk holds the world he goes on breathing. */
+    still(dt) { for (const c of all.values()) if (c.rest?.root.visible) { if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); } },
     update(dt) {
+      if (step) stepping(dt);
       if (wonT > 0 && (wonT -= dt) <= 0) {
         const c = fight || [...all.values()].find((q) => q.won); wonT = 0;
         if (c?.won) { c.won = null; leave(true); take(c); ui.notice(words(WORDS.down, { name: c.name }), ''); sync(); }

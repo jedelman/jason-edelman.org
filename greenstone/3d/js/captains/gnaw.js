@@ -3,7 +3,8 @@
 // He's the first captain anybeast meets, so he teaches, and in this order: one cut with a long wind-up (watch it); three
 // cuts (guard); and the heave, back a step, the hook over his head, and down along a line (step aside, and it's in the
 // ground a while). Each comes once by itself before he mixes them. Below half his life there's the spin (get back from
-// it), a longer three, and a second heave on the heels of the first.
+// it), a longer three, and a second heave on the heels of the first. Where the one half stops and the other starts is to be
+// seen from across the yard: he stamps, and his heap goes over. It rolls out into the ring, and his own crew look at it.
 //
 // Hunger is what drives him (Jason: "Gnaw is hunger"), and it's what undoes him: three times in a fight he puts the hook
 // in the ground and stops to eat, whether she's near or not. Left to it he's a good deal better for it. Struck, he loses
@@ -47,8 +48,11 @@ const LOAF = shape(loafAt(0, 0, 0, 1));
 const HOOK = shape([[DISC, 0x7a5530, 0.036, 1.0, 0.036, 0, 0.72, 0], [BOX, 0xcfd6da, 0.035, 0.46, 0.14, 0, 0.12, 0.03], [BOX, 0xcfd6da, 0.03, 0.12, 0.2, 0, 0.02, 0.12, 0.5]]); // the billhook, stood in the ground by its blade
 const cheese = (x, z, r, y = 0) => [[DISC, 0xe8b83c, r, r * 0.62, r, x, y + r * 0.31, z], [DISC, 0xf8e08a, r * 0.94, 0.02, r * 0.94, x, y + r * 0.63, z]];
 const turnip = (x, z, s, y = 0) => [[BALL, 0xe8d8d0, 0.13 * s, 0.13 * s, 0.13 * s, x, y + 0.12 * s, z], [BALL, 0xa8508a, 0.12 * s, 0.07 * s, 0.12 * s, x, y + 0.19 * s, z], [CONE, 0x5a8a3a, 0.05 * s, 0.22 * s, 0.05 * s, x, y + 0.32 * s, z, 0.3]];
-const LARDER = shape([ // a dinner for a crew, within reach of where he sits
-  [CONE, 0xb08a54, 0.62, 0.5, 0.62, 0, 0.25, 0], [BALL, 0xc8a46a, 0.5, 0.2, 0.5, 0, 0.5, 0], ...loafAt(-0.12, 0.72, 0.1, 1.9, 0.4), ...loafAt(0.24, 0.7, -0.16, 1.8, 1.7), ...loafAt(0.02, 0.92, -0.04, 1.7, -0.5),
+// A dinner for a crew, within reach of where he sits: the basket, and what's round it. And what comes out of it when it goes over.
+const BASKET = shape([[CONE, 0xb08a54, 0.62, 0.5, 0.62, 0, 0.25, 0], [BALL, 0xc8a46a, 0.5, 0.2, 0.5, 0, 0.5, 0], ...loafAt(-0.12, 0.72, 0.1, 1.9, 0.4), ...loafAt(0.24, 0.7, -0.16, 1.8, 1.7), ...loafAt(0.02, 0.92, -0.04, 1.7, -0.5)]);
+const EMPTY = shape([[CONE, 0xb08a54, 0.62, 0.5, 0.62, 0, 0.25, 0], [DISC, 0x3a2a1a, 0.36, 0.02, 0.36, 0, 0.505, 0]]);
+const ROLLS = [[shape(loafAt(0, 0, 0, 2.1)), 5, 0.2, 0], [shape([[BALL, 0xe8d8d0, 0.2, 0.19, 0.2], [BALL, 0xa8508a, 0.18, 0.11, 0.18, 0, 0.1, 0], [CONE, 0x5a8a3a, 0.07, 0.3, 0.07, 0, 0.3, 0, 0.3]]), 4, 0.19, 0], [shape([[DISC, 0xe8b83c, 0.4, 0.24, 0.4], [DISC, 0xf8e08a, 0.37, 0.26, 0.37]]), 2, 0.4, Math.PI / 2]]; // [shape, how many, how big round, and which way up it rolls: a cheese goes on its edge]
+const ROUND = shape([
   ...cheese(0.95, 0.35, 0.42), ...cheese(1.02, 0.3, 0.3, 0.27), ...turnip(-0.8, 0.5, 1.5), ...turnip(-0.62, 0.86, 1.3), ...turnip(-1.05, 0.8, 1.4), ...loafAt(0.35, 0.12, 0.85, 1.8, 0.9),
   ...[0, 1, 2, 3, 4, 5, 6].map((k) => [BOX, k % 2 ? CRUST : CRUMB, 0.09, 0.04, 0.06, Math.cos(k * 2.4) * (0.9 + k * 0.1), 0.02, 0.6 + Math.sin(k * 2.4) * 0.8, 0, k, 0])]);
 
@@ -108,13 +112,47 @@ function heave(f, mv, dt, { way, track, on, glow }) {
 // An order for the first of each, so nothing's mixed before it's been met by itself.
 const next = (id) => (f) => { const o = f.captain?.order; return !o?.length || o[0] === id; };
 
+// Half his life gone: up go both arms, down comes his foot, and over goes everything he'd put by. He stands and looks at it. It's a moment, and hers.
+const STAMP = 0.5, GRIEF = { id: 'grief', t: 'custom', safe: true, w: 99, cd: 0, run(f, mv, dt, { track }) {
+  mv.sw = 'C'; f.glow = 0; if (mv.t < STAMP) { mv.st = 'w'; mv.k = mv.t / STAMP; track(4); return false; }
+  mv.st = 'a'; mv.k = 1; if (!mv.gone) { mv.gone = true; f.captain.over(f); }
+  const H = f.captain.heap.position, d = Math.atan2(H.x - f.pos.x, H.z - f.pos.z) - f.face; f.face += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 7); return mv.t > STAMP + 1.5;
+} };
+
 export default (X) => {
-  const { scene, body: her, G, lib } = X, at = lib.arenas['place/mill'], larder = new THREE.Mesh(LARDER, skin), crust = new THREE.Mesh(LOAF, skin), v = new THREE.Vector3(); let cv = 99, walk = null, seen = null, saw = G.at('captain/gnaw'), met = false;
+  const { scene, body: her, G, lib } = X, at = lib.arenas['place/mill'], larder = new THREE.Group(), basket = new THREE.Mesh(BASKET, skin), round = new THREE.Mesh(ROUND, skin), crust = new THREE.Mesh(LOAF, skin), v = new THREE.Vector3(); let cv = 99, walk = null, seen = null, saw = G.at('captain/gnaw'), met = false;
   const mutter = mutters(X, 'gnaw', ALOUD), greet = () => { met = true; if (!her.flag('captains/met/gnaw')) { her.flag('captains/met/gnaw', 1); X.sys.captains.voice('gnaw', LINES.meet, { key: 'meet' }); } }; // once, with his mouth full, as she comes into the yard
-  const a0 = Math.atan2(at.entry.x - at.foe.x, at.entry.z - at.foe.z); larder.scale.setScalar(1.25); // beside where he sits, and out of the way she comes
+  const a0 = Math.atan2(at.entry.x - at.foe.x, at.entry.z - at.foe.z); larder.scale.setScalar(1.25); larder.add(basket, round); // beside where he sits, and out of the way she comes
   larder.position.set(at.foe.x + Math.sin(a0 + 1.75) * 2.3, 0, at.foe.z + Math.cos(a0 + 1.75) * 2.3); larder.position.y = lib.height(larder.position.x, larder.position.z) - 0.04; larder.rotation.y = a0; crust.visible = larder.visible = false; crust.scale.setScalar(1.9); scene.add(larder, crust);
+  // What's rolled out of it: a few of each, and where each has got to.
+  const rolls = ROLLS.map(([g, n, r, up]) => { const m = new THREE.InstancedMesh(g, skin, n); m.visible = m.frustumCulled = false; scene.add(m); return { m, n, r, up }; }), bits = [], o_ = new THREE.Object3D(); o_.rotation.order = 'YXZ'; let spilt = -1, eats = null;
+  /** Over it goes, toward the middle of the ring; and one loaf goes to whichever of his crew is hungriest. */
+  function over(f) {
+    spilt = 0; bits.length = 0; const H = larder.position, a0 = Math.atan2(at.center.x - H.x, at.center.z - H.z), crew = [...(X.crews?.beasts?.values() || [])].filter((b) => b.place === 'place/mill' && b.mode === 'watch');
+    me.thud(f); X.shake = Math.max(X.shake, 0.5); X.bus.emit('heap', { pos: H.clone() }); if (crew.length) X.bus.emit('aghast', { pos: H.clone(), n: Math.min(5, crew.length) }); X.sys.combat.fx.burst(m_.set(H.x, H.y + 0.8, H.z), 18, 0xb08a54, { speed: 4, size: 0.1, life: 0.6 });
+    const b = crew.filter((q) => q.mo === 'hunger').sort((p, q) => p.pos.distanceTo(H) - q.pos.distanceTo(H))[0] || crew.find((q) => q.mo !== 'antisocial' && q.mo !== 'dominance');
+    rolls.forEach((k, j) => { for (let i = 0; i < k.n; i++) { let a = a0 + (Math.random() - 0.5) * 2.2, far = 2 + Math.random() * 5; const his = b && !j && !i; if (his) { a = Math.atan2(b.pos.x - H.x, b.pos.z - H.z); far = Math.max(1.6, Math.hypot(b.pos.x - H.x, b.pos.z - H.z) - 1.3); } bits.push({ k, i, x: H.x, y: H.y + 0.9, z: H.z, a, v: far * 1.05, vy: 2 + Math.random() * 2.4, rx: 0, up: k.up, w: Math.random() * 0.22, ate: false, his }); } });
+    eats = b ? { b, bit: bits.find((q) => q.his), loaf: null } : null; crew.forEach((q, i) => { q.re = { k: 'look', t: -0.12 - 0.1 * (i % 4), T: 3.4, at: H }; }); // every one of them, at the food and not at him (crews.js)
+  }
+  function upright() { spilt = -1; bits.length = 0; for (const k of rolls) k.m.visible = false; basket.geometry = BASKET; basket.rotation.set(0, 0, 0); basket.position.set(0, 0, 0); round.visible = true; if (eats?.loaf) eats.loaf.removeFromParent(); eats = null; }
+  function strewn(dt) {
+    if (spilt < 0) return; spilt += dt; const H = larder.position, k = Math.min(1, spilt / 0.42), a = Math.atan2(at.center.x - H.x, at.center.z - H.z) - larder.rotation.y; basket.geometry = EMPTY; round.visible = false;
+    basket.rotation.order = 'YXZ'; basket.rotation.set(1.62 * k * k, a, 0); basket.position.set(Math.sin(a) * 0.3 * k, 0.56 * k, Math.cos(a) * 0.3 * k);
+    for (const b of bits) {
+      if (spilt < b.w) continue; b.vy -= 13 * dt; b.y += b.vy * dt; const g = lib.height(b.x, b.z) + (b.up ? lerp(0.13, b.k.r, Math.abs(Math.sin(b.up))) : b.k.r * 0.62); if (b.y < g) { b.y = g; b.vy = b.vy < -1.4 ? b.vy * -0.35 : 0; }
+      b.v *= Math.exp(-1.05 * dt); if (b.v > 0.12) { b.x += Math.sin(b.a) * b.v * dt; b.z += Math.cos(b.a) * b.v * dt; b.rx += (b.v * dt) / b.k.r; }
+      if (b.v < 0.7) { b.rx += (Math.round(b.rx / TAU) * TAU - b.rx) * Math.min(1, dt * 5); if (b.up) b.up = Math.max(0, b.up - dt * 2.6); } // and it settles; a cheese goes over on its side
+    }
+    for (const q of rolls) { q.m.visible = larder.visible; }
+    for (const b of bits) { o_.position.set(b.x, b.y, b.z); o_.rotation.set(b.rx, b.a, b.up); o_.scale.setScalar(b.ate || spilt < b.w ? 1e-4 : 1); o_.updateMatrix(); b.k.m.setMatrixAt(b.i, o_.matrix); b.k.m.instanceMatrix.needsUpdate = true; }
+    if (!eats) return; const { b, bit } = eats; // the hungriest: a look, a few steps, and it's got it in both hands
+    if (eats.loaf) { if (b.re?.k !== 'eat') { eats.loaf.removeFromParent(); eats = null; } return; }
+    if (b.mode !== 'watch' || b.f.g.parent === null) { eats = null; return; } if (spilt < 2.6) return;
+    const d = Math.hypot(bit.x - b.pos.x, bit.z - b.pos.z); if (!eats.sent) { eats.sent = true; b.t = 0; b.spot = { x: bit.x, z: bit.z }; }
+    if (d < 0.75 || spilt > 14) { if (d > 2) { eats = null; return; } bit.ate = true; b.spot = null; b.re = { k: 'eat', t: 0, T: 60 }; const m = eats.loaf = new THREE.Mesh(LOAF, skin); m.scale.setScalar(1.3); m.position.set(0, -0.06, 0.08); b.f.rig.j.handR.add(m); }
+  }
   const me = { // what his blows ask of this fight
-    order: [],
+    order: [], heap: larder, over,
     drop(f) { cv = 0; crust.visible = true; crust.position.copy(mouth(f)); const s = f.to + Math.PI + 0.8; v.set(Math.sin(s) * 4, 4.2, Math.cos(s) * 4); },
     thud(f) { X.shake = Math.max(X.shake, 0.24); X.sys.combat.fx.burst(m_.set(f.pos.x + Math.sin(f.face) * 2.2, f.pos.y + 0.15, f.pos.z + Math.cos(f.face) * 2.2), 12, 0x9a8050, { speed: 3.6, size: 0.1, life: 0.5 }); },
   };
@@ -143,10 +181,10 @@ export default (X) => {
     if (w.n < 4 && Math.abs(a) > 0.5 && X.speed < 0.3 && C.lookT > 1.2 && !busy && !X.lock && G.at() === 'place/mill') C.yaw += (a - Math.sign(a) * 0.45) * Math.min(1, dt * 1.1);
   }
   const sees = (p) => { m_.set(p.x, p.y + 1, p.z); if (X.solidBetween(X.camera.position, m_)) return false; m_.project(X.camera); return m_.z < 1 && Math.abs(m_.x) < 1.1; };
-  for (const e of ['wake', 'rest']) X.bus.on(e, () => { if (walk) { walk = null; X.sys.captains.sync(); } });
+  for (const e of ['wake', 'rest']) X.bus.on(e, () => { upright(); if (walk) { walk = null; X.sys.captains.sync(); } });
   const three = next('three');
   const def = {
-    life: 680, speed: 3.3, r: 0.72, size: 2.1, poise: 92, keep: 2.2, acorns: 40, sight: 14, rig: body,
+    life: 565 /* 680: a sixth less, and a player who'd got him down to a fifth has got him */, speed: 3.3, r: 0.72, size: 2.1, poise: 92, keep: 2.2, acorns: 40, sight: 14, rig: body,
     moves: [
       { id: 'cut', t: 'melee', w: 0.62, a: 0.14, r: 0.75, reach: 2.6, arc: 1.9, dmg: 22, step: 1.6, maxD: 2.9, cd: 0.7, sw: 'R', demand: D.windup, when: next('cut') },
       { id: 'three', t: 'combo', maxD: 2.8, cd: 1.6, when: (f) => f.phase === 1 && three(f), hits: [
@@ -159,32 +197,33 @@ export default (X) => {
       { id: 'spin', t: 'melee', w: 0.85, a: 0.26, r: 1.0, reach: 2.9, arc: TAU, dmg: 25, step: 0, maxD: 2.4, cd: 3.4, phase: 2, sw: 'S', demand: D.reach, when: next('spin') },
       { id: 'eat', t: 'custom', run: eat, safe: true, w: 99, a: 0, r: 0, cd: 9, when: (f, d) => !me.order.length && f.rig.meals > 0 && (f.life < f.maxLife * [0, 0.3, 0.52, 0.78][f.rig.meals] || (d > 8 && f.life < f.maxLife * 0.9)) },
     ],
-    phases: () => { me.order = ['spin', 'four']; },
+    phases: () => { me.order = ['spin', 'four']; me.grief = true; },
   };
   return {
     title: 'Foreman of the Mill', // v1
     def, lines: LINES,
     waits(dt, f) { // at his dinner. He doesn't get up for it
-      const home = f.state === 'idle' && Math.hypot(f.pos.x - f.home.x, f.pos.z - f.home.z) < 1; f.turnT = 9; tumble(dt); f.wx = f.home.x; f.wz = f.home.z; f.captain = me;
+      const home = f.state === 'idle' && Math.hypot(f.pos.x - f.home.x, f.pos.z - f.home.z) < 1; f.turnT = 9; tumble(dt); strewn(dt); if (spilt >= 0 && home && f.pos.distanceTo(X.P.pos) > 14) upright(); /* it's all to do again, and that's put back up as well */ f.wx = f.home.x; f.wz = f.home.z; f.captain = me;
       if (!met && home && near(at, X.P.pos, 5)) greet();
       f.rig.mood = home ? 'eat' : null; if (home) { f.rig.left = 1; f.rig.meals = 3; }
     },
-    begin(f) { f.whole(); f.captain = me; f.rig.mood = null; f.rig.meals = 3; me.order = ['cut', 'three', 'heave']; me.quiet = 0; if (!met) greet(); },
+    begin(f) { f.whole(); f.captain = me; f.rig.mood = null; f.rig.meals = 3; me.order = ['cut', 'three', 'heave']; me.quiet = 0; me.grief = false; upright(); if (!met) greet(); },
     end(f) { me.order = []; cv = 9; crust.visible = false; if (f) f.rig.mood = null; },
     step(dt, f) {
-      tumble(dt); if (!f.alive) solid(X, f.rig, 0.95); // or her last blow carries her through him and out of sight
+      tumble(dt); strewn(dt); if (me.grief && f.alive && !(f.stun > 0)) { me.grief = false; f.drop(); f.begin(GRIEF); }
+      if (!f.alive) solid(X, f.rig, 0.95); // or her last blow carries her through him and out of sight
       if (f.mv && f.mv.m.id === me.order[0]) me.order.shift();
       if (f.mv || f.stun > 0) me.quiet = 0; else if ((me.quiet = (me.quiet || 0) + dt) > 2.2 && f.dist > 3 && me.order.length) { const i = me.order.indexOf('heave'); if (i > 0) me.order.splice(i, 1); if (i !== 0) me.order.unshift('heave'); me.quiet = 0; } // she keeps off from what was to be next, so he goes to her
       const x = f.pos.x - at.center.x, z = f.pos.z - at.center.z, d = Math.hypot(x, z), out = d - (at.r + 0.8); // he won't go far from it
       if (out > 0) { const q = (f.vel.x * x + f.vel.z * z) / d; if (q > -1) { f.vel.x -= (x / d) * (q + 1); f.vel.z -= (z / d) * (q + 1); } }
     },
     seat(rig, dt, c) { // beaten, he sits and holds his belly; at the Library's table he has something to hold it with
-      seen = rig; rig.armed = false; rig.meals = 0; rig.left = 1;
+      seen = rig; rig.armed = false; rig.meals = 0; rig.left = 1; strewn(dt);
       if (walk) stroll(rig, dt, c); solid(X, rig, 0.95); if (walk) return;
       rig.mood = c.restAt === LIBRARY ? 'eat' : 'sit'; rig.pose(dt, SAT); if (c.restAt === 'place/mill') mutter(c, dt);
     },
     sync() {
-      const now = G.at('captain/gnaw'), here = G.at() === 'place/mill'; if (now === 'place/mill') larder.visible = true; else if (!here) larder.visible = false; // he leaves it all there. It isn't there when she comes again
+      const now = G.at('captain/gnaw'), here = G.at() === 'place/mill'; if (now === 'place/mill') larder.visible = true; else if (!here) { larder.visible = false; upright(); } // he leaves it all there. It isn't there when she comes again
       if (seen && saw === 'place/mill' && now === LIBRARY && here) { const f = her.flag('captains/fell/gnaw'); if (f) walk = { t: 0, n: 0, x: f[0], y: f[1], z: f[2], face: f[3], back: 0 }; X.hush?.(16); }
       if (walk) stroll(seen, 0, X.sys.captains.all.get('gnaw')); saw = now;
     },

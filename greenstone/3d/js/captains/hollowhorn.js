@@ -202,6 +202,12 @@ export default (X, api) => {
   function hatch(f) {
     if (f.hatched) return; f.hatched = true; falls(f, (p) => { const x = clamp(p.x, O.x - 7.4, O.x + 5.6), z = clamp(p.z, O.z - 4, O.z + 4); return V(x, floor(x, z) ?? LOFT, z); });
     const say = f.say; f.say = (what, data) => { if ((what === 'windup' || what === 'swoop' || what === 'foeswing') && !data?.red) return; say(what, data); };
+    // A stone from a sling: settled on a beam, he's knocked off it, whoever threw it and however hard, and down to the boards with him. On the wing it stings, and no more.
+    const struck = f.struck.bind(f); f.struck = (dmg, o) => {
+      if (o.by !== 'sling' || X.sys.captains.fighting !== 'hollowhorn') return struck(dmg, o);
+      if (f.rig.perched) { shed(f.pos, f.pos.y + 0.3, 16, 3); f.firm = 0; f.poise = 0; o.stun = 3; } else if (f.alt > 1.2) o.poise = 0.01;
+      return struck(dmg, o);
+    };
     f.size = 0; // the camera would stand back for his size, and it's under the beams
     f.home.copy(PERCH); f.pos.copy(PERCH); f.lift = BEAM; f.rig.perched = true; f.rig.eyes.k = 0;
   }

@@ -17,6 +17,8 @@
 // - Dropping among them is a threat. A bully she has read gives way to it, and goes home, unless its boss is there.
 // - A hungry beast will take food from her hand, even in the middle of rushing her. It smells what she's carrying from ten
 //   paces: up goes its nose, and round, and the smell can be seen going over to it.
+// - It says what it has to say as it takes it, to her face; then its pot comes off, and it goes home by the road, and she can
+//   watch it go (leaving). The others stand and look after it for as long as that takes.
 // - Whoever she has fed sits down to Tamsin's table and cooks: what it ate is back there after her next rest.
 // - They fight whoever fights them. While she hasn't raised a blade or a lid to them (or has stopped, and run), what they
 //   go for is the scruff of her neck: she can roll out of it or put her guard up to it, and if it lands she's thrown out,
@@ -24,10 +26,14 @@
 //   Once she stands, each fights the way its motive would (HOW), and combat.js does the fighting with it.
 // - A beaten beast sits down hurt till she rests. That's all a fight gets her: the world has nothing to say to a blow
 //   except to a bully she had already read. Food moves a beast for good, so reading them stays the better road.
-// - When their captain gets up to fight her they stand back and watch him do it, and show what they think of it.
+// - When their captain gets up to fight her they stand back and watch him do it, and show what they think of it. Once they've
+//   seen that, they let her by to him: they look round as she goes, and one of them shakes its head. If she strikes one, that's a fight.
+// - They wear pots, for Tally, with his tally on the front. That's how anybeast tells them from folk, at forty paces and in any light:
+//   a fat straight pot with its handle sticking out, and never a brim. A beast that's left him has put it down where it stood, and it's still there.
 import * as THREE from 'three';
 import { thickness, fogAmount } from './weather.js';
-import { makeBeast, DEMAND as D } from './foes.js';
+import { makeBeast, DEMAND as D, HELD, SPECIES } from './foes.js';
+import { cellX, cellZ } from './kit.js';
 
 const PAGE = 'player/page', TALLY = 'pole/tally', YES = 'status/yes', LIBRARY = 'place/library';
 export const CREWS = ['crew/edge', 'crew/hill', 'crew/mill', 'crew/culvert', 'crew/bridge', 'crew/halls', 'crew/holme', 'crew/pollard', 'crew/loft'];
@@ -62,93 +68,93 @@ const PEOPLE = {
   'people/delvers': { sp: 'mole', name: 'mole', c: 0xa63c2a, size: 1.35 }, 'people/sleepers': { sp: 'dormouse', name: 'dormouse', c: 0xd09a30, size: 1.35 },
   'people/hedge': { sp: 'squirrel', name: 'squirrel', c: 0x4a8a3a, size: 1.25 },
 };
-const DUN = [0x8a7646, 0x74643e, 0x968252, 0x685a3a], GOLD = 0xd8b040, TIN = 0xa8aaa8, WHITE = 0xf2eee2, CHAR = 0x3a302a;
+const DUN = [0x8a7646, 0x74643e, 0x968252, 0x685a3a], GOLD = 0xd8b040, WHITE = 0xf2eee2, CHAR = 0x3a302a;
 // Each beast, for the world as it's sown now: its look (foes.js, makeBeast), what it's doing before she has read it (DO),
 // its tell, and its own words (kin only ever go home when it's their own crew that burnt it: custom/allegiance goHome): `food` when she holds some out, `go` when it leaves, `table` when it's sat down at
 // Tamsin's, `home` when it's back among its own. `is` is the motive and the people it was written for: sown with others,
 // it's dressed and spoken for by those instead (faceOf). The two bullies who'd come over to her (custom/allegiance followStrength) are hedgehogs, since companions.js has them so.
 const FACES = {
   // the mill: hungry, all but one
-  mill1: { is: 'hunger/carr', by: 'the thin vole', size: 1.24, o: { thin: 0.76, helm: 'kettle', helmC: TIN, scarf: 0x4a86c8, held: 'stick' }, do: 'belly',
+  mill1: { is: 'hunger/carr', by: 'the thin vole', size: 1.24, o: { thin: 0.76, helm: 'tin', scarf: 0x4a86c8, held: 'stick' }, do: 'belly',
     tell: "mutters that it's hardtack again, and looks round at the reeds", // new, after Jason's "acorn hardtack every day"
     food: "I'd forgotten it could smell of something.", table: "Nobeast's written down what I've had. I keep looking round for whoever does it." },
-  mill2: { is: 'hunger/delvers', by: 'the mole in the apron', size: 1.4, o: { thin: 0.88, helm: 'pot', apron: 0xe4dcc4, held: ['ladle', 'bowl'] }, do: 'chew',
+  mill2: { is: 'hunger/delvers', by: 'the mole in the apron', size: 1.4, o: { thin: 0.88, helm: 'iron', apron: 0xe4dcc4, held: ['ladle', 'bowl'] }, do: 'chew',
     tell: 'chews on nothing, and stops when the others stop',
     food: "Are the rest having any? No? Then nobeast's looking.", table: "I have what the one next to me has. It's a good way to eat." },
-  mill3: { is: 'hunger/hares', by: 'the long hare', size: 1.14, o: { thin: 0.8, helm: 'pot', helmC: TIN, cloth: 0x685a3a, band: 0x9a2a1a, held: 'knife' }, do: 'eyeing',
+  mill3: { is: 'hunger/hares', by: 'the long hare', size: 1.14, o: { thin: 0.8, helm: 'tin', cloth: 0x685a3a, band: 0x9a2a1a, held: 'knife' }, do: 'eyeing',
     tell: "has finished its own hardtack and is watching everybeast else's",
     food: 'I was leaving anyway.', table: "I sat where I could see the door. I've stopped looking at it." },
-  mill4: { is: 'dominance/carr', sp: 'hedgehog', by: 'the big hedgehog', size: 1.6, o: { fat: 1.12, scarf: 0x4a86c8, helm: 'pot', pauldron: true, sash: GOLD, held: 'hammer' }, do: 'shove',
+  mill4: { is: 'dominance/carr', sp: 'hedgehog', by: 'the big hedgehog', size: 1.6, o: { fat: 1.12, scarf: 0x4a86c8, helm: 'iron', pauldron: true, sash: GOLD, held: 'hammer' }, do: 'shove',
     tell: "takes the small ones' share, and looks to the mill to see if Gnaw saw",
     food: 'Put that away. He might be looking.', go: "He's down? Then I'm with you.", table: 'I give some of mine away now. Some of it.', home: "They remember me. I'd hoped they wouldn't." },
-  mill5: { is: 'hunger/delvers', by: 'the old mole', size: 1.26, o: { thin: 0.84, old: 0.7, fur: 0x5a545a, helm: 'kettle', shawl: 0x6a5a48, held: ['stick', 'bowl'] }, do: 'bowl',
+  mill5: { is: 'hunger/delvers', by: 'the old mole', size: 1.26, o: { thin: 0.84, old: 0.7, fur: 0x5a545a, helm: 'iron', shawl: 0x6a5a48, held: ['stick', 'bowl'] }, do: 'bowl',
     tell: 'eats by itself, with one arm round the bowl',
     food: 'Put it down there. Now go away.', table: "I'm not talking. I'm eating." },
-  mill6: { is: 'hunger/delvers', by: 'the mole on the rope', size: 1.34, o: { thin: 0.86, helm: 'pot', helmC: 0x8a5a3a, belt: 0xa63c2a, breeches: 0x5a4a34, held: 'broom' }, do: 'haul',
+  mill6: { is: 'hunger/delvers', by: 'the mole on the rope', size: 1.34, o: { thin: 0.86, helm: 'copper', belt: 0xa63c2a, breeches: 0x5a4a34, held: 'broom' }, do: 'haul',
     tell: "hauls the flour up, and never takes its eyes off the sack, and none of it's for them",
-    food: "That's mine. It is mine, isn't it?", table: 'I went to count the spoons. Nobeast minded, so I stopped.' },
-  mill7: { is: 'hunger/hares', by: 'the young hare', size: 0.94, o: { thin: 0.78, helm: 'pot', helmC: 0xc89a48, scarf: WHITE, held: 'stick' }, do: 'watch',
+    food: "That's mine. It is mine, isn't it?" },
+  mill7: { is: 'hunger/hares', by: 'the young hare', size: 0.94, o: { thin: 0.78, helm: 'copper', scarf: WHITE, held: 'stick' }, do: 'watch',
     tell: "keeps watch with one arm round its belly, and its ears go up when the wind's off the fields",
     food: "Is there enough for two? One of ours is out on the island.", table: (at) => (at('holme5') ? "It hums when it eats. It always did." : "I keep half. One of ours is still out there with the heron.") },
   // Tithe Hill
-  hill1: { is: 'dominance/hedge', sp: 'hedgehog', by: 'the hedgehog with the cutlass', size: 1.56, o: { fat: 1.1, fur: 0x6a4a34, helm: 'pot', helmC: 0xc8a040, pauldron: true, sash: 0xb0382a, held: 'cutlass' }, do: 'shove',
+  hill1: { is: 'dominance/hedge', sp: 'hedgehog', by: 'the hedgehog with the cutlass', size: 1.56, o: { fat: 1.1, fur: 0x6a4a34, helm: 'copper', pauldron: true, sash: 0xb0382a, held: 'cutlass' }, do: 'shove',
     tell: 'shoves the small ones off the sacks, and looks up at the granary',
     food: 'I could just take that off you.', go: "You've done him? Right. Where are we going?", runs: "All right. All right! I'm going.", table: "I've only shoved the one. I said sorry.", home: "I grew up in this hedge. Nobeast's said anything. That's worse." },
-  hill2: { is: 'plunder/hares', by: 'the hare with the sack', size: 1.12, o: { fur: 0xa8a090, helm: 'kettle', coat: 0x5a4a30, specs: true, off: 'sack', held: 'stick' }, do: 'weigh',
+  hill2: { is: 'plunder/hares', by: 'the hare with the sack', size: 1.12, o: { fur: 0xa8a090, helm: 'iron', coat: 0x5a4a30, specs: true, off: 'sack', held: 'stick' }, do: 'weigh',
     tell: "weighs what's in its sack, and then looks at yours",
     food: "I'll look after that.", table: 'I put it all back. It took two trips.' },
   // the ash bridge
-  bridge1: { is: 'opportunism/hares', by: 'the hare with its pack on', size: 1.1, o: { helm: 'kettle', cloth: 0x74643e, scarf: WHITE, pack: 0x8a6a3a, held: 'crook' }, do: 'ready',
+  bridge1: { is: 'opportunism/hares', by: 'the hare with its pack on', size: 1.1, o: { helm: 'iron', cloth: 0x74643e, scarf: WHITE, pack: 0x8a6a3a, held: 'crook' }, do: 'ready',
     tell: 'stands half turned to the road',
     food: 'Is that an offer? I take offers.', go: "Well, that's him done. The hill's paying.", table: "It's warm, and nobeast's asked what I'm worth." },
-  bridge2: { is: 'opportunism/sleepers', by: 'the sleek dormouse', size: 1.5, o: { fat: 1.1, helm: 'kettle', helmC: TIN, coat: 0x4a3e30, sash: GOLD, held: 'knife' }, do: 'size',
+  bridge2: { is: 'opportunism/sleepers', by: 'the sleek dormouse', size: 1.5, o: { fat: 1.1, helm: 'tin', coat: 0x4a3e30, sash: GOLD, held: 'knife' }, do: 'size',
     tell: 'looks over everybeast who crosses, and picks out the small ones',
     food: "You're very small, to be giving things away.", go: 'He was never going to last. I said so.', table: "I took the good chair. Somebeast brought me a cushion for it." },
-  bridge3: { is: 'opportunism/carr', by: 'the vole at the back', size: 1.24, o: { helm: 'pot', hood: 0x54583a, held: 'spear' }, do: 'sway',
+  bridge3: { is: 'opportunism/carr', by: 'the vole at the back', size: 1.24, o: { helm: 'iron', hood: 0x54583a, held: 'spear' }, do: 'sway',
     tell: 'waits to see which way the others lean, and then leans',
     food: 'Only me? The others can see me, you know.', go: "If they're going, I'm going.", table: 'I came for one bowl. That was a while ago.' },
   // the culvert: dressed alike on purpose, all three
-  culvert1: { is: 'conformity/hares', by: 'the tall one in step', size: 1.2, o: { helm: 'pot', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
+  culvert1: { is: 'conformity/hares', by: 'the tall one in step', size: 1.2, o: { helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
     tell: 'does what the one beside it does, half a beat late',
     food: 'I will if they will.', go: 'They\'ve gone? Then why am I still stood here?', table: 'Somebeast laughed, so I did. Then I got the joke.', home: "I couldn't sleep in a pipe. You want a bit of sky." },
-  culvert2: { is: 'conformity/hares', by: 'the quiet one in step', size: 1.0, o: { thin: 0.84, fur: 0xa8a090, helm: 'pot', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
+  culvert2: { is: 'conformity/hares', by: 'the quiet one in step', size: 1.0, o: { thin: 0.84, fur: 0xa8a090, helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
     tell: 'does what the others do, without once looking at them',
-    food: 'Ask the others.', go: 'All right.', table: "It's loud. It's all right. It's loud." },
-  culvert3: { is: 'conformity/carr', by: 'the round one in step', size: 1.24, o: { fat: 1.14, helm: 'pot', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
+    food: 'Ask the others.', go: 'All right.', table: (_, year) => (/autumn|winter/.test(year) ? "It's loud. It's all right. It's loud." : '') }, // (it has had time to get used to it)
+  culvert3: { is: 'conformity/carr', by: 'the round one in step', size: 1.24, o: { fat: 1.14, helm: 'iron', sash: GOLD, cloth: 0x74643e, held: 'stick' }, do: 'step',
     tell: 'eats when the others eat, and watches them so as not to miss it',
     food: 'Is anybeast else having any?', go: 'Wait for me.', table: "Everybeast passes it along, so I pass it along. I'm good at that." },
   // the Burning's edge
-  edge1: { is: 'revenge/hedge', by: 'the scorched squirrel', size: 1.5, o: { fur: 0x5c3420, helm: 'cone', cloth: CHAR, scarf: 0x4a8a3a, held: 'bill' }, do: 'stare',
+  edge1: { is: 'revenge/hedge', by: 'the scorched squirrel', size: 1.5, o: { fur: 0x5c3420, helm: 'iron', cloth: CHAR, scarf: 0x4a8a3a, held: 'bill' }, do: 'stare',
     tell: "stares at you and doesn't look away",
     food: "I don't eat with anybeast I mean to remember.", table: "I'm still angry. It's better with bread.", home: "I said I'd never come back to this hedge. I said a lot of things." },
   // Heronsholme: each by itself
-  holme1: { is: 'antisocial/carr', by: 'the grey vole', size: 1.36, o: { old: 0.5, fur: 0x86807a, helm: 'pot', shawl: 0x5a5a4a, held: 'crook' }, do: 'apart',
+  holme1: { is: 'antisocial/carr', by: 'the grey vole', size: 1.36, o: { old: 0.5, fur: 0x86807a, helm: 'iron', shawl: 0x5a5a4a, held: 'crook' }, do: 'apart',
     tell: 'sits the same distance from everybeast, and has measured it',
     food: 'No.', table: "I'm here. That's plenty." },
-  holme2: { is: 'antisocial/hares', by: 'the hare with its ears down', size: 1.1, o: { thin: 0.88, helm: 'kettle', hood: 0x4c5450, held: 'spear' }, do: 'shut',
+  holme2: { is: 'antisocial/hares', by: 'the hare with its ears down', size: 1.1, o: { thin: 0.88, helm: 'iron', hood: 0x4c5450, held: 'spear' }, do: 'shut',
     tell: 'keeps its ears down, so as not to be asked',
     food: 'I didn\'t hear you.', table: "Nobeast's asked me anything. It's very good." },
-  holme3: { is: 'antisocial/hedge', sp: 'shrew', by: 'the sharp shrew', size: 1.56, o: { helm: 'cone', cloth: 0x685a3a, belt: GOLD, held: 'stick' }, do: 'line',
+  holme3: { is: 'antisocial/hedge', sp: 'shrew', by: 'the sharp shrew', size: 1.56, o: { helm: 'iron', cloth: 0x685a3a, belt: GOLD, held: 'stick' }, do: 'line',
     tell: 'has drawn a line round itself in the mud, and sits inside it',
     food: "That's my side. You're on my side.", table: 'I drew a line round my bowl. They keep reaching over it with bread.' },
-  holme4: { is: 'antisocial/hares', by: 'the tall hare', size: 1.26, o: { helm: 'pot', pauldron: 0x8a8a88, coat: 0x4a4436, held: 'bill' }, do: 'nose',
+  holme4: { is: 'antisocial/hares', by: 'the tall hare', size: 1.26, o: { helm: 'iron', pauldron: 0x8a8a88, coat: 0x4a4436, held: 'bill' }, do: 'nose',
     tell: "answers nobeast, and makes sure you've noticed",
     food: "I'm not talking to you.", table: "I'm still not talking to you. Pass the bread." },
-  holme5: { is: 'antisocial/hares', by: 'the hare at the water', size: 0.98, o: { thin: 0.86, helm: 'pot', helmC: TIN, scarf: WHITE, held: 'crook' }, do: 'over',
+  holme5: { is: 'antisocial/hares', by: 'the hare at the water', size: 0.98, o: { thin: 0.86, helm: 'tin', scarf: WHITE, held: 'crook' }, do: 'over',
     tell: 'answers nobeast, but it looks over the water at the mill',
     food: "Give it to the young one, at the mill.", table: (at) => (at('mill7') ? "It's got fat. Look at it." : "I came to see if the young one was eating.") },
   // the barn loft
-  loft1: { is: 'dominance/hares', by: 'the hare in the straw', size: 1.3, o: { fat: 1.1, helm: 'pot', pauldron: true, coat: 0x54462e, held: 'mattock' }, do: 'rafters',
+  loft1: { is: 'dominance/hares', by: 'the hare in the straw', size: 1.3, o: { fat: 1.1, helm: 'iron', pauldron: true, coat: 0x54462e, held: 'mattock' }, do: 'rafters',
     tell: 'stands up very straight, and keeps one eye on the rafters',
     food: 'Not here. He hears everything.', runs: 'I was going anyway!', go: "He's out of the rafters? Then I'm out of the straw.", table: "I sleep with a roof I can see the whole of.", home: 'No rafters. I checked.' },
   // the great pollard
-  pollard1: { is: 'kin/sleepers', by: 'the yawning dormouse', size: 1.34, o: { fat: 1.1, helm: 'kettle', shawl: 0xc08a34, held: ['stick', 'glowworm'] }, do: 'yawn',
+  pollard1: { is: 'kin/sleepers', by: 'the yawning dormouse', size: 1.34, o: { fat: 1.1, helm: 'iron', shawl: 0xc08a34, held: ['stick', 'glowworm'] }, do: 'yawn',
     tell: 'yawns, and talks of home, and looks toward the coppice',
     food: "Ours has hazelnuts in. It isn't the same.", table: 'If I nod off, leave me where I am.', go: 'I know that smoke. That\'s hazel. That\'s ours.', home: "They've made me up a bed. After what we did. I can't look at it." },
-  pollard2: { is: 'kin/carr', by: 'the broad vole', size: 1.58, o: { fat: 1.16, fur: 0x6e4a2a, helm: 'pot', sash: 0x3f6fa8, held: 'pole' }, do: 'reeds',
+  pollard2: { is: 'kin/carr', by: 'the broad vole', size: 1.58, o: { fat: 1.16, fur: 0x6e4a2a, helm: 'iron', sash: 0x3f6fa8, held: 'pole' }, do: 'reeds',
     tell: 'talks of home, and moves the others aside to look at the reeds',
     food: 'I can get my own. I know where it grows.', go: 'That was home. We burnt home.', table: 'You want more cress in this. I can show them where.', home: "It was us that burnt it. I'm putting it back." },
-  pollard3: { is: 'kin/delvers', by: 'the small mole', size: 1.14, o: { helm: 'pot', helmC: 0x8a5a3a, apron: 0xa63c2a, held: 'mattock' }, do: 'dig',
+  pollard3: { is: 'kin/delvers', by: 'the small mole', size: 1.14, o: { helm: 'copper', apron: 0xa63c2a, held: 'mattock' }, do: 'dig',
     tell: 'scratches at the floor with one foot, and looks toward the barrows',
     food: "Is that from the Delvings? No. Never mind.", table: "It's a good floor. You could get a long way down from here.", go: 'You don\'t burn the Delvings. Nobeast burns the Delvings.', home: "It's dark and it's low and it's ours, what we left of it." },
 };
@@ -157,7 +163,7 @@ const DOES = { hunger: 'belly', dominance: 'shove', plunder: 'weigh', opportunis
 function faceOf(m, motive, kin, i) {
   const f = FACES[m.split('/')[1]], mo = motive.split('/')[1], pe = PEOPLE[kin] || PEOPLE['people/hedge'];
   if (f && f.is === `${mo}/${(kin || '').split('/')[1]}`) return { sp: f.sp || pe.sp, c: pe.c, ...f, o: { cloth: DUN[i % 4], ...f.o } };
-  return { sp: pe.sp, c: pe.c, by: `the ${pe.name}`, size: pe.size * (mo === 'dominance' ? 1.25 : 1), do: DOES[mo] || 'apart', o: { cloth: DUN[i % 4], helm: i % 2 ? 'kettle' : 'pot', sash: GOLD, held: 'stick', thin: mo === 'hunger' ? 0.8 : 1 } };
+  return { sp: pe.sp, c: pe.c, by: `the ${pe.name}`, size: pe.size * (mo === 'dominance' ? 1.25 : 1), do: DOES[mo] || 'apart', o: { cloth: DUN[i % 4], helm: i % 2 ? 'tin' : 'iron', sash: GOLD, held: 'stick', thin: mo === 'hunger' ? 0.8 : 1 } };
 }
 
 // ---------------------------------------------------------------- how each fights, by its motive (combat.js, a def is data)
@@ -194,13 +200,26 @@ const lam = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true }
 const BIT = new THREE.BoxGeometry(1, 1, 1), BAG = new THREE.SphereGeometry(0.36, 7, 5); BAG.scale(1, 1.25, 1);
 const DOT = new THREE.BoxGeometry(0.11, 0.11, 0.11), BAR = new THREE.BoxGeometry(0.12, 0.42, 0.12);
 
+// The pots they wear for Tally: one of the Library's own, upside down, bigger than the head that's in it, straight in
+// the side, with its long handle sticking up behind, and four strokes and a bar on the front. (Till 12-26 they were a dome
+// with a gold rim, or a wide one, and a player took seven of them for folk in straw hats.) Drawn as a thing held (foes.js, HELD),
+// so it's part of the beast's one mesh, and then moved from its hip to its head.
+const DRUM = new THREE.CylinderGeometry(1, 1, 1, 8), BASE = new THREE.CylinderGeometry(0.7, 1, 1, 8);
+const METAL = { iron: [0x4c4e5a, 0x24242c, 0xf6f2e6], tin: [0xa4adb8, 0x5a606a, 0x2a2224], copper: [0xb8522e, 0x5c2618, 0xf8ecd0] }; // the pot, its edges, and the chalk
+for (const [sp, { head: [x, y, z] }] of Object.entries(SPECIES)) for (const [m, [c, dark, chalk]] of Object.entries(METAL)) HELD[`pot/${sp}/${m}`] = (P) => {
+  const R = Math.max(x, z) * 1.36, H = y * 0.95 + 0.06, front = R * 0.97; P(DRUM, c, R, H, R, 0, H / 2 - 0.03, 0, 0, 0, 0, 0.25); P(BASE, c, R, 0.09, R, 0, H + 0.015, 0, 0, 0, 0, 0); P(DRUM, dark, R * 1.03, 0.03, R * 1.03, 0, -0.02, 0);
+  P(BIT, dark, 0.1, 0.05, 0.12, 0, H * 0.62, -R - 0.04); P(BIT, 0xc89858, 0.062, 0.062, 0.5, 0, H * 0.62 + 0.13, -R - 0.29, 0.5); for (const s of [-1, 1]) { P(BIT, dark, 0.09, 0.04, 0.13, s * (R + 0.04), H * 0.55, 0); }
+  for (let k = 0; k < 4; k++) P(BIT, chalk, 0.026, H * 0.62, 0.02, (k - 1.5) * 0.056, H * 0.46, front - Math.abs(k - 1.5) * 0.012, 0, 0, 0, 0); P(BIT, 0xd83a2a, 0.028, H * 0.98, 0.022, 0, H * 0.46, front + 0.012, 0, 0, 1.1, 0);
+};
+
 /** One beast, dressed for the crew it's in (loyal), or as its own people dress, with nothing on its head. One mesh, and a mark over it. */
 function figure(face, loyal, place, more = null) {
-  const { helm, sash, pauldron, pack, coat, hood, held, cloth, off, ...own } = face.o;
-  const rig = makeBeast(face.sp, { ...(loyal ? face.o : { ...own, cloth: face.c, held: place === LIBRARY ? 'bowl' : undefined, ...more }), size: face.size });
+  const { helm, sash, pauldron, pack, coat, hood, held, cloth, off, ...own } = face.o, { helm: _h, ...worn } = face.o;
+  const rig = makeBeast(face.sp, { ...(loyal ? { ...worn, hip: `pot/${face.sp}/${helm || 'iron'}` } : { ...own, cloth: face.c, held: place === LIBRARY ? 'bowl' : undefined, ...more }), size: face.size });
+  if (loyal) { const pot = rig.j.helm = rig.j.hip, [, y] = SPECIES[face.sp].head, k = [...face.by].reduce((n, q) => n + q.charCodeAt(0), 0); delete rig.j.hip; rig.j.head.add(pot); pot.position.set(0, y * 0.52, -0.015); pot.rotation.set(-0.1 - (k % 3) * 0.05, 0, ((k % 5) - 2) * 0.05); } // none of them on quite straight
   const g = rig.root, markM = flat(0xf4ecd2), mark = new THREE.Group(), dot = new THREE.Mesh(DOT, markM), bar = new THREE.Mesh(BAR, markM);
   rig.pose(0.016, { speed: 0 }); g.updateMatrixWorld(true);
-  const eye = rig.j.head.getWorldPosition(new THREE.Vector3()).y, top = eye + (helm ? 0.34 : 0.26) * face.size;
+  const eye = rig.j.head.getWorldPosition(new THREE.Vector3()).y, top = eye + (helm ? 0.42 : 0.26) * face.size;
   mark.add(dot, bar); bar.position.y = 0.36; mark.position.y = (top + 0.28) / face.size; mark.scale.setScalar(1 / face.size); mark.visible = false; g.add(mark);
   // `helm` can be asked and told whether it's on, as when it was a mesh of its own
   return { g, rig, head: rig.j.head, mark, markM, dot, bar, top, size: clamp(eye, 0.85, 1.2), helm: { get visible() { return rig.shown('helm'); }, set visible(v) { rig.show('helm', v); } } };
@@ -210,15 +229,18 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const layer = new THREE.Group(); scene.add(layer);
   const beasts = new Map(); // member -> what the frame knows of it
   const learned = new Set(); // motives she has read, so the next of the kind is quicker
+  const crossed = new Set(); // crews she has struck one of, after they'd let her by. Till she rests, or falls
   const awed = new Set();    // crews who have just seen her put their captain down: they've no wish to be next. Till she rests
-  let note = '', noteT = 0, focus = null, asleep = false, shake = 0, time = 0, stoodT = -99, struckT = -99, grabbed = null, looked = { m: null, t: -99 }, watching = null, sore = null, soreT = 0, outT = -1e9, sat = false, smell = null;
+  let note = '', noteT = 0, focus = null, asleep = false, shake = 0, time = 0, stoodT = -99, struckT = -99, grabbed = null, looked = { m: null, t: -99 }, watching = null, sore = null, soreT = 0, outT = -1e9, sat = false, smell = null, shookT = -99;
   const tell = (text, t = 4.5) => { note = text; noteT = t; };
   const X = () => given || globalThis.__gs?.X, combat = () => X()?.sys?.combat;
   const motiveOf = (m) => G.one(m, 'motive'), prop = (m, p) => G.one(motiveOf(m), p) === YES;
   const watched = (m) => G.one(seenOf(m), 'of') === m;
-  const says = (b, k) => { let t = b.face_[k]; if (typeof t === 'function') t = t((o) => [...beasts.values()].some((x) => x.m === `member/${o}` && x.mode === 'guest' && x.place === b.place)); return t || ''; };
-  /** It says it itself, over its own head, and nothing stops. */
-  const voice = (b, k) => { const t = says(b, k); if (t) X()?.murmur?.({ id: `${b.m}/${k}`, who: b.m, text: t, r: 18, up: b.f.top + 0.35, through: true, over: true }); };
+  const says = (b, k) => { let t = b.face_[k]; if (typeof t === 'function') t = t((o) => [...beasts.values()].some((x) => x.m === `member/${o}` && x.mode === 'guest' && x.place === b.place), G.one('sky/greenstone', 'season') || 'season/autumn'); return t || ''; };
+  /** It says it itself, over its own head, and nothing stops. big: it's what it says as it takes the food, and there's nothing larger on the glass. Gives back whether it got said. */
+  const voice = (b, k, big = false) => { const t = says(b, k); return !!t && X()?.murmur?.({ id: `${b.m}/${k}`, who: b.m, text: t, r: 18, up: b.f.top + (big ? 0.12 : 0.35), through: true, over: true, big }) !== false; };
+  const giving = () => [...beasts.values()].some((b) => b.fed && !b.fed.done && b.mode === 'leave'); // one's got its paws round the last thing she held out, and is telling her: that first
+  const talking = () => { const w = X()?.sys?.murmur?.now?.who; return w && beasts.has(w) ? w : null; }; // one of them has the word: nothing else down there wants reading
   const flag = (k, v) => X()?.body?.flag?.(`crews/${k}`, v), rung = () => G.one('mercy/bell', 'state') === 'rung';
   const by = (b) => Cap(b.face_.by);
   // every beast of a crew, and every beast whose last crew it was: leaving retracts memberOf and asserts leftCrew, and
@@ -320,13 +342,13 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
           else if (line && !b.told && !(loyal && kind !== 'motive/opportunism')) // (a crew with a job to do elsewhere hasn't anything to say about it)
             voice(b, b.runs ? 'runs' : 'go');
           if (place === b.place) was = { pos: b.pos.clone(), face: b.face }; // it's home already: it only has to stop
-          else { b.loyal = loyal; b.g.userData.loyal = loyal; b.mode = 'leave'; b.t = 0; b.aware = 0; b.to = place || LIBRARY; b.out = false; if (!loyal) b.f.helm.visible = false; return; } // it puts its pot down, there and then
+          else { b.loyal = loyal; b.g.userData.loyal = loyal; b.mode = 'leave'; b.t = 0; b.aware = 0; b.to = place || LIBRARY; b.out = false; b.leg = 0; b.pot = !loyal && b.f.helm.visible; b.stoop = b.unseen = b.stuck = 0; b.road = road(b); return; } // (leaving has the rest)
         }
-        if (b && b.loyal === loyal && b.place === place) { b.easy = easy; return; }
+        if (b && b.loyal === loyal && b.place === place) { b.easy = easy; b.boss_ = (boss || '').split('/')[1]; return; }
         if (b) drop(b);
         if (!lib.anchors[place]) return;
         const motive = motiveOf(m), kin = G.one(m, 'kin'), kind = all.filter((x) => motiveOf(x) === motive), face_ = faceOf(m, motive, kin, i);
-        b = { m, crew, motive, mo: motive.split('/')[1], kin, loyal, place, face_, f: figure(face_, loyal, place), home: new THREE.Vector3(), homeFace: 0, face: 0, mode: 'idle', aware: 0, read: 0, t: 0, phase: i * 1.7, look: 0, last: new THREE.Vector3(), sees: false, speed: 0, live: loyal, easy, k: 0, helds: [].concat(face_.o.held || []) };
+        b = { m, crew, motive, mo: motive.split('/')[1], kin, loyal, place, face_, f: figure(face_, loyal, place), home: new THREE.Vector3(), homeFace: 0, face: 0, mode: 'idle', aware: 0, read: 0, t: 0, phase: i * 1.7, look: 0, last: new THREE.Vector3(), sees: false, speed: 0, live: loyal, easy, boss_: (boss || '').split('/')[1], k: 0, helds: [].concat(face_.o.held || []) };
         b.g = b.f.g;
         if (loyal) seat(b, crew, lib.camps[place] ? kind.indexOf(m) : i, lib.camps[place] ? kind.length : all.length, n);
         else { guest(b); if (was) { b.home.copy(was.pos); b.homeFace = was.face; } }
@@ -370,13 +392,6 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     return { g, rig, greeted: false, sent: false };
   })();
 
-  // ---------------------------------------------------------------- the camps' smoke: dark against the pale sky and tall, so a fire shows over a wall and out of the fog (near it she can see the fire, and the smoke thins away)
-  const smokes = Object.entries(lib.camps).map(([place, c]) => {
-    const mat = new THREE.MeshBasicMaterial({ color: 0x4e4642, transparent: true, opacity: 0.6, depthWrite: false }), y = lib.height(c.x, c.z);
-    const N = 15, puffs = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, N), o = new THREE.Object3D(); puffs.frustumCulled = false; layer.add(puffs); // (one mesh a camp: a landmark, and it's to be seen from the tower)
-    return { place, step(t, on) { mat.opacity = 0.6 * clamp((Math.hypot(C.pos.x - c.x, C.pos.z - c.z) - 18) / 16); if (!(puffs.visible = on && mat.opacity > 0)) return; for (let i = 0; i < N; i++) { const k = (t * 0.045 + i / N) % 1, w = 0.5 + k * 2.1; o.position.set(c.x + k * 3.4 + Math.sin(t * 0.5 + i) * 0.25, y + 1.2 + k * 30, c.z + k * 0.8); o.scale.set(w, w * 1.5, w).multiplyScalar(Math.min(1, (1 - k) * 4)); o.rotation.y = i * 1.3 + t * 0.1; o.updateMatrix(); puffs.setMatrixAt(i, o.matrix); } puffs.instanceMatrix.needsUpdate = true; } };
-  });
-
   // ---------------------------------------------------------------- the mill's hoist. A hungry beast at the fire hauls a sack of flour on a line that goes up over the roof, so the way her own rope will go is drawn in the air before she has one
   const hoist = (() => {
     const h = lib.hooks.find((k) => k.place === 'place/mill'), r = lib.camps['place/mill']?.ridge; if (!h || !r) return null;
@@ -411,6 +426,21 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 28, 1), new THREE.MeshBasicMaterial({ color: 0xffd070, side: THREE.DoubleSide, fog: false, transparent: true, depthWrite: false })); ring.rotation.x = -PI / 2; scene.add(ring);
   const burst = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 24, 1), new THREE.MeshBasicMaterial({ color: 0xf4ecd2, side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false })); burst.rotation.x = -PI / 2; burst.visible = false; scene.add(burst);
 
+  // ---------------------------------------------------------------- the pots they've put down. They stay where they were put, the right way up, with whatever it carried across them; and she'll find them there again
+  const left = (() => {
+    const geo = (() => { const pos = [], nor = [], col = [], c = new THREE.Color(), part = (g, hex, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)), q = g.toNonIndexed().applyMatrix4(m); q.computeVertexNormals(); pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); c.setHex(hex); for (let i = 0; i < q.attributes.position.count; i++) col.push(c.r, c.g, c.b); };
+      part(DRUM, 0x5c5e6a, 0.27, 0.24, 0.27, 0, 0.14, 0); part(DRUM, 0x24242c, 0.28, 0.03, 0.28, 0, 0.27, 0); part(DRUM, 0x121216, 0.235, 0.02, 0.235, 0, 0.281, 0); part(BIT, 0xc89858, 0.06, 0.06, 0.5, 0, 0.2, -0.5, -0.3); for (let k = 0; k < 4; k++) part(BIT, 0xf6f2e6, 0.026, 0.16, 0.02, (k - 1.5) * 0.056, 0.14, 0.255 - abs(k - 1.5) * 0.01); part(BIT, 0xd83a2a, 0.028, 0.24, 0.022, 0, 0.14, 0.27, 0, 0, 1.1); part(BIT, 0x8a7a54, 0.05, 1.15, 0.05, 0.38, 0.17, 0.05, 1.28, 0.35, 0);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g; })();
+    const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 40), o = new THREE.Object3D(); m.count = 0; m.frustumCulled = false; layer.add(m); let was = null, t = 0;
+    return { m, step(dt) { // drawn while she's anywhere near one
+      if ((t -= dt) > 0) return; t = 0.5; const all = Object.values(flag('pots') || {}), k = all.map((p) => p.join()).join(';'); m.visible = all.some(([x, , z]) => Math.hypot(x - P.pos.x, z - P.pos.z) < 55); if (k === was) return; was = k; m.count = Math.min(40, all.length);
+      all.slice(0, 40).forEach(([x, y, z, a], i) => { o.position.set(x, y, z); o.rotation.set(0, a, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true;
+    }, now() { t = 0; } };
+  })();
+  /** It goes down here: before its feet, or where it's said. */
+  function pot(id, x, y, z, a) { flag('pots', { ...(flag('pots') || {}), [id]: [x, y, z, a].map((n) => +n.toFixed(2)) }); left.now(); }
+  function lay(b) { let a = b.face + (b.fed ? 0.9 : 0), x = b.pos.x + sin(a) * 0.62, z = b.pos.z + cos(a) * 0.62, y = ground(x, b.pos.y, z); if (abs(y - b.pos.y) > 0.4) { x = b.pos.x; z = b.pos.z; y = b.pos.y; } pot(b.m.split('/')[1], x, y, z, b.face); }
+
   // ---------------------------------------------------------------- senses
   const here_ = [], near = () => here_; // the crews' beasts where she is, gathered once a step
   function list() { const at = G.at(); here_.length = 0; for (const b of beasts.values()) if (b.loyal && b.place === at && b.mode !== 'leave' && !b.late) here_.push(b); }
@@ -418,7 +448,10 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const up_ = (b) => b.mode === 'chase' || b.mode === 'fight'; // it's after her
   /** Would it go for her: not once Mercy has rung, nor while its captain is fighting her or has just lost to her, nor when she let him off, nor while she's lying where
    *  she was thrown: that's one falling, and they'd not cross the yard to make it two. */
-  const hostile = (b) => b.loyal && !sore && !b.easy && !b.done && b.mode !== 'hurt' && !watching && !awed.has(b.crew) && !rung();
+  const minds = (b) => b.loyal && !sore && !b.easy && !b.done && b.mode !== 'hurt' && !watching && !awed.has(b.crew) && !rung();
+  /** She's stood in their captain's yard once, and they've seen what he'll do: they let her through to him. Not if she's struck one of them since. */
+  const lets = (b) => b.loyal && !!b.boss_ && !crossed.has(b.crew) && !!X()?.body?.flag?.(`captains/met/${b.boss_}`);
+  const hostile = (b) => minds(b) && !lets(b);
   /** What a beast makes of a body standing at p: how far, how far it can see through what lies between, and whether it does. */
   function sight(b, p) {
     her.set(p.x, p.y + 0.7, p.z); eye.set(b.pos.x, b.pos.y + 1.0 * b.f.size, b.pos.z);
@@ -502,15 +535,15 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     if (prop(b.m, 'intimidated') && watched(b.m)) { const f = threat(b); if (G.may(f).fired) { b.runs = true; G.fire(f); flag('moved/motive/dominance', 1); return; } }
   }
   const mine = (foe) => (foe ? beasts.get(foe.id) : null);
-  /** They get up again when she rests. */
-  function mend(all) { if (G.one('mercy/bell', 'calledToSleep') === 'status/yes') return; for (const b of beasts.values()) { if (b.foe) disengage(b, 'idle'); if (!b.loyal || b.mode === 'leave' || (b.mode === 'hurt' && !all)) continue; b.mode = 'idle'; b.aware = 0; b.felled = b.quit = false; b.pos.copy(b.home); if (all) { b.life = 0; b.done = false; } } if (all) { awed.clear(); sat = false; } }
+  /** They get up again when she rests. And whoever was on the road home is there. */
+  function mend(all) { for (const b of [...beasts.values()]) if (b.mode === 'leave') { if (b.pot) lay(b); gone(b); } if (G.one('mercy/bell', 'calledToSleep') === 'status/yes') return; for (const b of beasts.values()) { if (b.foe) disengage(b, 'idle'); if (!b.loyal || b.mode === 'leave' || (b.mode === 'hurt' && !all)) continue; b.mode = 'idle'; b.aware = 0; b.felled = b.quit = false; b.pos.copy(b.home); if (all) { b.life = 0; b.done = false; } } crossed.clear(); if (all) { awed.clear(); sat = false; } }
   let bound = false;
   function bind() { // the bus is there once the systems are
     const bus = X()?.bus; if (!bus || bound) return; bound = true;
     bus.on('hurt', ({ foe }) => { const b = mine(foe); if (b && foe.mv?.m.grab) grabbed = b; else if (watching && foe) for (const o of near()) react(o, 'hurt'); });
     bus.on('swing', () => { // she has struck at one that was only sitting there: it's a fight, from that blow on
       stoodT = time; if (watching || rung()) return;
-      for (const b of near()) { const d = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z); if (b.foe || b.mode === 'hurt' || d > 2.6 || abs(b.pos.y - P.pos.y) > 1.4 || abs(diff(P.face, Math.atan2(b.pos.x - P.pos.x, b.pos.z - P.pos.z))) > 1.1) continue; sore = null; b.done = b.easy = false; awed.delete(b.crew); b.aware = 1; b.last.copy(P.pos); engage(b); rouse(b); }
+      for (const b of near()) { const d = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z); if (b.foe || b.mode === 'hurt' || d > 2.6 || abs(b.pos.y - P.pos.y) > 1.4 || abs(diff(P.face, Math.atan2(b.pos.x - P.pos.x, b.pos.z - P.pos.z))) > 1.1) continue; sore = null; b.done = b.easy = false; awed.delete(b.crew); crossed.add(b.crew); b.aware = 1; b.last.copy(P.pos); engage(b); rouse(b); }
     });
     bus.on('windup', ({ foe }) => { const b = mine(foe); if (b && b.mo !== 'conformity') struckT = time; });
     bus.on('hit', ({ foe }) => { const b = mine(foe); if (b) { const q = (HOW[b.mo] || HOW.hunger).quits; if (foe.alive && foe.life < foe.maxLife * q) b.quit = true; } else if (watching && foe.boss) for (const o of near()) react(o, 'hit'); });
@@ -555,6 +588,9 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
         if (b.aware > 0.62 && b.t > 0.6 && b.mo !== 'antisocial') walk(b, b.last.x, b.last.z, 1.7, dt);
         return;
       }
+      const by_ = b.eyes = inPlace && d < 9 && !asleep && lets(b) && minds(b); // she's going by, and they let her. It turns to see her go, unless it's sitting down
+      if (by_ && d < 6.5 && b.mode === 'idle' && !b.re && time - shookT > 40) { shookT = time; b.re = { k: 'no', t: -0.3, T: 1.7 }; } // and the first she comes to shakes its head
+      if (by_ && !b.hauls && (!b.sits || b.re) && b.pos.distanceTo(b.home) < 0.5 || by_ && b.walk) { b.mode = 'idle'; if (!b.sits) b.face = turn(b.face, Math.atan2(dx, dz), dt * 2.4); return; }
       if (b.walk) { // the one that keeps watch, to and fro
         if (b.wait > 0) { b.wait -= dt; b.look = sin(time * 1.3) * 0.9; if (b.wait <= 0) { b.leg = 1 - b.leg; b.look = 0; } }
         else if (walk(b, b.walk[b.leg][0], b.walk[b.leg][1], 1.5, dt)) b.wait = 2.6;
@@ -574,7 +610,8 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       walk(b, T.x, T.z, SPEED[b.motive] || 4.5, dt);
     } else if (b.mode === 'flinch') {
       if (b.t < 0.3 && b.away !== undefined) { step.set(b.pos.x + sin(b.away) * dt * 5, b.pos.y, b.pos.z + cos(b.away) * dt * 5); step.y = ground(step.x, b.pos.y, step.z); if (abs(step.y - b.pos.y) < 0.6 && regionOf(step) === b.place) b.pos.copy(step); }
-      if (b.t > b.stun) { b.away = undefined; if (b.mood === 'calm' || !hostile(b)) { b.mode = 'back'; b.aware = 0; } else { go('chase'); b.aware = 1; b.last.copy(P.pos); } }
+      else if (b.after) { if (b.after.mode === 'leave' || b.after.fed) b.face = turn(b.face, Math.atan2(b.after.pos.x - b.pos.x, b.after.pos.z - b.pos.z), dt * 5); else b.after = null; }
+      if (b.t > b.stun) { b.away = undefined; b.after = null; if (b.mood === 'calm' || !hostile(b)) { b.mode = 'back'; b.aware = 0; } else { go('chase'); b.aware = 1; b.last.copy(P.pos); } }
     } else if (b.mode === 'watch') {
       if (!watching) { go('back'); return; }
       const s = b.spot, A = lib.arenas[b.place]?.center, f = X()?.sys?.captains?.foe?.(watching);
@@ -583,15 +620,50 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
         if (A && abs(w) > 0.8) walk(b, A.x + sin(a0 + Math.sign(w) * 0.6) * R, A.z + cos(a0 + Math.sign(w) * 0.6) * R, 3.6, dt); else walk(b, s.x, s.z, 3.4, dt); return;
       }
       const t = b.mo === 'antisocial' ? null : f?.pos || A; if (t) b.face = turn(b.face, Math.atan2(t.x - b.pos.x, t.z - b.pos.z), dt * 5);
-    } else if (b.mode === 'leave') {
-      const a = lib.anchors[b.to] || b.centre, v = b.runs ? 5.6 : 3.1, E = !b.camp && lib.arenas[b.place]?.entry; // out by the way in, if it was in somewhere
-      if (b.follows && b.t < 4.6) { if (d > 1.9) walk(b, P.pos.x, P.pos.z, 3.6, dt); else b.face = turn(b.face, Math.atan2(dx, dz), dt * 6); }
-      else if (b.t > 0.7) { if (E && !b.out) { if (walk(b, E.x, E.z, v, dt) || Math.hypot(E.x - b.pos.x, E.z - b.pos.z) < 1) b.out = true; } else walk(b, a.x, a.z, v, dt); }
-      if (b.follows && X()?.sys?.companions?.where?.(b.m)) { layer.remove(b.g); b.f.rig.mesh.material.dispose(); beasts.delete(b.m); return; } // companions.js has it from here, on the spot
-      const seen = d < 22 && -(dx * -sin(C.yaw) + dz * -cos(C.yaw)) > 0; // in front of the camera, and near
-      if (b.t > (b.runs ? 4.5 : b.follows ? 7 : 6) && (!seen || b.t > 8.2)) { layer.remove(b.g); b.f.rig.mesh.material.dispose(); beasts.delete(b.m); sync(); }
-    }
+    } else if (b.mode === 'leave') leaving(b, dt, d, dx, dz);
   }
+  // ---------------------------------------------------------------- one that's going home
+  const GATE = (k) => { const g = lib.gates?.[k]?.p; return g ? [g.x, g.z] : [0, 0]; }; // the Library's: east, west and south
+  // The way home from each place where she can stand and see them take it: out of the camp, and along the road to the gate.
+  const WAY = { 'place/mill': [[cellX(7.65) - 1, cellZ(6) + 1.8], [cellX(7.65), cellZ(6) - 1.5], GATE(2), [GATE(2)[0] - 2, GATE(2)[1] - 4]], 'place/ashbridge': [[60, -1.2], [51.4, -1.2], GATE(0), [GATE(0)[0] - 6, 0]] };
+  function road(b) { // the points of it, from where it stands
+    const E = !b.camp && lib.arenas[b.place]?.entry, a = lib.anchors[b.place], T = lib.table, home = lib.anchors[b.to] || a, out = [];
+    if (b.to === b.place) return [[home.x, home.z]];
+    if (E) out.push([E.x, E.z]); // out by the way in, if it was in somewhere
+    if (WAY[b.place] && b.to === LIBRARY) out.push(...WAY[b.place], [T.x + 2.6, T.z]); else out.push([a.x, a.z], [home.x, home.z]);
+    return out;
+  }
+  /** What it has to say comes first, to her face, and nobeast's in a hurry; then the pot comes off and goes down where it's standing; and then it's the road
+   *  home, for as long as she cares to watch. One that's been frightened off just runs. */
+  function leaving(b, dt, d, dx, dz) {
+    const to_ = Math.atan2(dx, dz), f = b.fed, comp = X()?.sys?.companions, rest = b.follows && b.t < 4.6;
+    if (b.follows && comp?.where?.(b.m)) { if (b.pot) lay(b); return gone(b); } // companions.js has it from here, on the spot
+    if (f && !f.done) {
+      b.face = turn(b.face, to_, dt * 8);
+      if (d > 1.7 && b.t < 1.4) walk(b, P.pos.x, P.pos.z, 3, dt); // it comes and takes it
+      if (!f.got && (d < 1.9 || b.t > 0.5)) { f.got = true; f.dish = inPaw(b, f.food); }
+      if (!f.up && b.t > 0.45) { const w = talking(), o = w && w !== b.m ? beasts.get(w) : null; if (!(o?.fed && !o.fed.done)) { f.up = !says(b, 'food') || voice(b, 'food', true); if (f.up) f.t = 0; } if (b.t > 12) f.done = true; } // if there's a name up, or a captain's talking, it waits for that. And they don't talk over each other
+      else if (f.up && (f.t += dt) > f.stay) f.done = true;
+      return;
+    }
+    if (rest) { if (d > 1.9) walk(b, P.pos.x, P.pos.z, 3.6, dt); else b.face = turn(b.face, to_, dt * 6); return; }
+    if (b.pot) { // off with it
+      if (b.runs) { b.pot = false; b.f.helm.visible = false; lay(b); }
+      else { b.stoop += dt / 1.1; if (b.stoop > 0.45 && b.f.helm.visible) { b.f.helm.visible = false; lay(b); } if (b.stoop >= 1) { b.pot = false; b.stoop = 0; } return; }
+    }
+    if (b.loyal && b.t < 0.7) return;
+    const W = b.road, q = W[Math.min(b.leg, W.length - 1)], v = b.runs ? 5.6 : f ? 2.5 : 3.1, end = b.leg >= W.length;
+    if (!end) {
+      const x = b.pos.x, z = b.pos.z; if (walk(b, q[0], q[1], v, dt) || Math.hypot(q[0] - b.pos.x, q[1] - b.pos.z) < 0.9) b.leg++;
+      b.stuck = Math.hypot(b.pos.x - x, b.pos.z - z) < v * dt * 0.3 ? b.stuck + dt : Math.max(0, b.stuck - dt); if (b.stuck > 2) { b.stuck = 0; b.leg++; }
+    } else b.face = turn(b.face, to_, dt * 2); // as far as it goes from here with her looking on: it waits till she isn't
+    b.seenT = (b.seenT || 0) - dt; if (b.seenT <= 0) { b.seenT = 0.25; eye.set(b.pos.x, b.pos.y + 1, b.pos.z).sub(C.pos); const L = eye.length() || 1, on = (-sin(C.yaw) * eye.x - cos(C.yaw) * eye.z) / L; b.shown = L < 60 && on > 0.35 && !blocked(her.copy(C.pos), eye.set(b.pos.x, b.pos.y + 1.1, b.pos.z)); }
+    b.unseen = b.shown ? 0 : b.unseen + dt;
+    if ((end && b.to === LIBRARY && G.at() === LIBRARY) || d > 60 || (b.unseen > (end ? 0.3 : 1.2) && (d > 20 || b.unseen > 7 || end))) gone(b);
+  }
+  function gone(b) { layer.remove(b.g); b.f.rig.mesh.material.dispose(); beasts.delete(b.m); sync(); }
+  /** What she gave it, in its paws. */
+  function inPaw(b, food) { const d = dishes.find((q) => q.id === food); if (!d) return null; const g = d.g.clone(); g.visible = true; g.position.set(0, -0.05, 0.1); g.scale.setScalar(0.85); b.f.rig.j.handR.add(g); return g; }
   /** Caught. The thief takes what she carries and is satisfied; anybeast else throws her out, once, and after that shoves her off and lets her be a while. */
   function caught(b) {
     if (outT < 0 && flag('thrown')) outT = 0; // the once was in an earlier sitting
@@ -624,23 +696,23 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   /** She has come down from a height of `h`. Among a crew, that's a threat. */
   function landed(h) {
     const close = near().filter((b) => b.mode !== 'hurt' && b.mode !== 'watch' && Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) < SHOCK && abs(b.pos.y - P.pos.y) < 2);
-    if (h < DROP || !close.length || !hostile(close[0])) return;
+    if (h < DROP || !close.length || !minds(close[0])) return;
     shake = 0.35; burst.visible = true; burst.position.copy(P.pos).setY(P.pos.y + 0.08); burst.userData.t = 0;
     for (const b of close) { if (b.foe) disengage(b, 'flinch'); b.mode = 'flinch'; b.t = 0; b.stun = 1.7 + (b.phase % 0.6); b.mood = 'angry'; b.away = Math.atan2(b.pos.x - P.pos.x, b.pos.z - P.pos.z); b.aware = 0.9; }
-    const bully = close.find((b) => prop(b.m, 'intimidated') && watched(b.m)), unread = close.find((b) => prop(b.m, 'intimidated') && !watched(b.m));
+    const bully = close.find((b) => prop(b.m, 'intimidated') && watched(b.m)); // (one she hasn't read flinches with the rest)
     if (bully) {
       const f = threat(bully); bully.runs = true;
       if (G.fire(f).fired) {
         flag('moved/motive/dominance', 1); // (it says what it says as it goes: sync)
         for (const b of close) if (b !== bully) b.stun += 1.6; // and the rest watch the biggest of them run
       } else { bully.runs = false; tell(`It won't break with ${name(f.params.boss)} there to see.`); }
-    } else if (unread) tell('One of them flinches harder than the rest.');
+    }
   }
   /** An offer the world would allow: food in her satchel, and a hungry beast near enough to take it. One she hasn't read
    *  she reads as she holds it out: they're face to face. One that she has read and that doesn't want it can be offered it
    *  too: it says so, and the world hears nothing. */
   function offer() {
-    const food = held()[0]; if (!food || P.mode !== 'walk' || watching || rung()) return null;
+    const food = held()[0]; if (!food || P.mode !== 'walk' || watching || rung() || giving()) return null;
     let best = null, bd = 5, other = null, od = 3.2; const text = `Hold out ${dish(food)}`;
     for (const b of near()) {
       const L = b.pos.distanceTo(P.pos), seen = watched(b.m), d = L + (seen ? 0 : 1.6); if (abs(b.pos.y - P.pos.y) >= 1.6) continue;
@@ -661,8 +733,8 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       t.mode = 'flinch'; t.t = 0; t.stun = 5; t.mood = 'calm'; t.away = undefined;
       voice(t, 'food'); tell(words(WORDS.robbed, { who: by(t), dish: dish(p.food) }), 4);
     } else {
-      p.to.runs = false; p.to.told = true; voice(p.to, 'food'); flag(`moved/${p.to.motive}`, 1);
-      for (const b of near()) if (b !== p.to && b.mode !== 'hurt') { if (b.foe) disengage(b, 'flinch'); b.mode = 'flinch'; b.t = 0; b.stun = 1.6; b.mood = 'angry'; b.away = undefined; } // they stand and look after it
+      const n = (says(p.to, 'food') || '').split(/\s+/).length, stay = 1.6 + n * 0.36; p.to.runs = false; p.to.told = true; p.to.fed = { food: p.food, stay, up: false }; flag(`moved/${p.to.motive}`, 1); // (what it says, it says as it takes it: leaving)
+      for (const b of near()) if (b !== p.to && b.mode !== 'hurt') { if (b.foe) disengage(b, 'flinch'); b.mode = 'flinch'; b.t = 0; b.stun = stay + 4.2 + (b.phase % 0.9); b.mood = 'angry'; b.away = undefined; b.after = p.to; } // they stand and look after it
     }
   }
   /** A dish on Tamsin's table, if she's by it, or Tamsin, if she's nearer. */
@@ -673,6 +745,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     const td = Math.hypot(tamsin.g.position.x - P.pos.x, tamsin.g.position.z - P.pos.z);
     if (td < 2 && td < bd) return { text: 'Talk to Tamsin', go: 'talk' };
     if (!best) return null;
+    const a = Math.atan2(best.g.position.x - P.pos.x, best.g.position.z - P.pos.z) - P.face; if ((X()?.sys?.companions?.faced?.() ?? 99) < bd + abs(Math.atan2(sin(a), Math.cos(a))) * 1.6) return null; // she's turned to somebeast at the table, and not to what's on it
     const f = { machine: 'custom/taking', transition: 'take', params: { who: PAGE, place: 'place/library', thing: best.id } };
     return G.may(f).fired ? { text: `Take ${dish(best.id)}`, go: 'take', f, d: bd } : null;
   }
@@ -722,29 +795,33 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       own = 1; D_.v(b, t, dt);
       if (gaze && b.camp && b.mo === 'hunger' && !b.hauls && !b.walk) { V.look = ang(b, hoist.at[2]); V.up = 0.5; } // the flour, on its way up
       b.sits = A.a === 'sit' && V.act === A;
+      if (b.eyes) V.look = ang(b, P.pos);
       if (b === smell) { own = 0; V.look = clamp(diff(b.face + (b.twist || 0), Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.1, 1.1); V.up = 0.3 + (t % 2.4 < 1.1 ? abs(sin(t * 9)) * 0.22 : 0); sniff = 1; } // round comes its nose, and it sniffs, with a paw on its belly
     } else if (b.mode === 'idle' || b.mode === 'back') { if (b.speed < 0.2 && b.aware > NOTICED) V.up = -0.05; }
     else if (b.mode === 'watch' && b.speed < 0.2) { own = b.mo === 'antisocial' ? 1 : 0; if (own) as('sit'); else V.look = sin(t * 0.7) * 0.2; }
     else if (b.mode === 'hurt') { as(b.mo === 'revenge' ? 'kneel' : 'sit'); sad = 1; V.look = b.mo === 'revenge' && here ? ang(b, P.pos) : sin(t * 0.4) * 0.3; }
-    else if (b.mode === 'flinch') { if (b.away !== undefined) as('stagger', undefined, b.t / 1.4); else V.look = sin(t * 0.9) * 0.5; }
+    else if (b.mode === 'flinch') { if (b.away !== undefined) as('stagger', undefined, b.t / 1.4); else V.look = b.after ? 0 : sin(t * 0.9) * 0.5; }
     else if (b.mode === 'chase' && !reachable()) { as('wave'); V.up = 0.55; } // a fist shaken up at her
     else if (b.mode === 'guest') {
       eat = b.place === LIBRARY ? clamp(sin(t * 1.3) * 1.7) : 0;
-      if (here && Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z) < 5) { V.look = ang(b, P.pos); eat = 0; } // it stops eating and looks at who's come in
+      if (here && Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z) < (X()?.sys?.people?.noticing ? 26 : 5)) { V.look = ang(b, P.pos); eat = 0; } // it stops eating and looks at who's come in
     }
+    else if (b.mode === 'leave' && b.pot && b.stoop > 0) V.up = -0.1;
     const e = b.re; // something has just happened
     if (e) {
       e.t += dt; if (e.t > e.T) b.re = null;
       else if (e.t >= 0) { own = 0; const k = e.t / e.T;
         if (e.k === 'cheer') { as('C', 'a', 1); V.look = 0; } else if (e.k === 'cower' || e.k === 'wince') as('cower'); else if (e.k === 'jolt') as('stagger', undefined, k); else if (e.k === 'throw') as('X', k < 0.4 ? 'a' : 'r', k < 0.4 ? k / 0.4 : (k - 0.4) / 0.6);
-        else if (e.k === 'no') V.look = sin(e.t * 9) * 0.55; else if (e.k === 'aside') V.look = clamp(b.toHome || 0.9, -1.1, 1.1); else if (e.k === 'lean') V.up = -0.12; }
+        else if (e.k === 'no') V.look = clamp(ang(b, P.pos) + sin(e.t * 9) * 0.5, -1.1, 1.1); else if (e.k === 'aside') V.look = clamp(b.toHome || 0.9, -1.1, 1.1); else if (e.k === 'lean') V.up = -0.12; else if (e.k === 'look') V.look = ang(b, e.at); else if (e.k === 'eat') as('drink'); } // (look: at something of their captain's; eat: gnaw.js has put it in its hand)
     }
-    if (b.loyal) hold(b, own && b.mode === 'idle' && D_.hold ? D_.hold : b.helds[0]); else if (b.mode === 'leave' && b.holds !== 'none') { b.holds = 'none'; for (const h of b.helds) r.show(h, false); }
+    if (b.loyal) hold(b, b.re?.k === 'eat' ? 'none' : own && b.mode === 'idle' && D_.hold ? D_.hold : b.helds[0]); else if (b.mode === 'leave' && b.holds !== 'none') { b.holds = 'none'; for (const h of b.helds) r.show(h, false); }
     if (!b.walk || b.mode !== 'idle') b.look = b.mode === 'idle' && b.aware <= NOTICED ? clamp(V.look, -0.2, 0.2) : 0; // (what it takes in turns less far than its head does: it's minding its own business)
     r.pose(dt, V); b.k += ((own && b.mode === 'idle' ? 1 : 0) - b.k) * Math.min(1, dt * 8);
     if (b.k > 0.02 && (!b.re || b.re.t < 0)) D_.j(r.j, b.k, t, b);
     if (sniff) { to(r.j.armL, 'x', -0.75, 1); to(r.j.armL, 'z', -0.5, 1); to(r.j.foreL, 'x', -1.7 + sin(t * 3) * 0.12, 1); bend(r.j, 1, -0.06); }
     if (sad) { hug(r.j, 0.85); bend(r.j, 1, 0.22, 0.3 + sin(t * 1.6) * 0.04); }
+    if (b.mode === 'leave' && b.fed && !b.stoop) { const q = b.fed.up && !b.fed.done ? clamp(sin(t * 1.9) * 1.8 - 0.7) : 0; if (b.fed.got) { arms(r.j, 0.9, -1.0, -0.25, -1.15, -1.0 - q * 0.5, 0.25, -1.1 - q * 0.85); bend(r.j, 1, 0.08, 0.1); } else arms(r.j, 0.9, -0.5, -0.1, -0.6, -1.35, -0.1, -0.25); } // a paw out for it, and then both round it
+    if (b.stoop > 0) { const q = sin(Math.min(1, b.stoop) * PI); bend(r.j, 1, 0.95 * q, 0.2 * q); r.j.hips.position.y -= 0.12 * q; if (b.stoop < 0.5) arms(r.j, q, -1.9 + 0.9 * b.stoop, 0.1, -0.9); else arms(r.j, q, -0.9, 0.1, -0.3); } // both paws up to it, and down
     if (eat >= 0) { r.j.hips.position.y -= b.place === LIBRARY ? 0.1 : 0; arms(r.j, 0.9, -0.95, -0.2, -1.05, -0.85 - eat * 0.6, 0.2, -1.1 - eat * 0.9); bend(r.j, 1, 0.12, V.look ? 0 : 0.14); }
     if (e?.k === 'cheer' && e.t >= 0) r.j.hips.position.y += abs(sin(e.t * 9)) * 0.14;
     b.twist = lerp(b.twist || 0, sniff ? clamp(diff(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.8, 1.8) : 0, Math.min(1, dt * 2.6)); // (its nose turns it round, with its eyes half shut: what it can see is still by the way it sat)
@@ -753,6 +830,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     f.mark.visible = shown;
     if (shown) {
       if (hot < 0.5) f.markM.color.lerpColors(PALE, AMBER, hot * 2); else f.markM.color.lerpColors(AMBER, RED, (hot - 0.5) * 2);
+      f.mark.scale.setScalar(clamp((f.mark.getWorldPosition(eye).distanceTo(C.pos) - 1.6) / 9, 0, 1) / b.face_.size); // no bigger on the glass for being near, and gone before it's on the lens: that close, its body says it
       f.bar.scale.y = Math.max(0.05, hot); f.bar.position.y = 0.13 + 0.21 * f.bar.scale.y; f.mark.rotation.y = time * 2 - b.face;
     }
   }
@@ -760,7 +838,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   let gaze = false, heaves = -1;
   /** One frame. `still` is whether she's holding still on her feet; `aim` is the way the camera looks. */
   function update(dt, { speed, running }) {
-    bind(); time += dt; noteT = Math.max(0, noteT - dt); shake = Math.max(0, shake - dt);
+    bind(); time += dt; if (!talking()) noteT = Math.max(0, noteT - dt); shake = Math.max(0, shake - dt);
     const here = G.at(), me = combat()?.me; list();
     if (me && (me.guard || me.st === 'attack')) stoodT = time; // a lid up is standing up to them as much as a blade is
     if (sore && P.mode === 'walk') { if (sore.y < -90) sore.copy(P.pos); else if (sore.distanceTo(P.pos) > 3 && time - soreT > LET) sore = null; } // up on her feet and off again
@@ -823,15 +901,16 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       const n = on ? Math.floor((time % 9.5) / 1.2) : -1; if (n !== heaves) { heaves = n; if (n >= 0 && n < 3) X()?.sys?.sound?.cue?.('creak', {}, hoist.at[2]); } // and it creaks, up at the ridge
     }
     // Tamsin minds the pot, and looks up when she comes by (her words are the 2D game's)
-    const td = Math.hypot(tamsin.g.position.x - P.pos.x, tamsin.g.position.z - P.pos.z), by_ = here === LIBRARY && td < 6;
+    const td = Math.hypot(tamsin.g.position.x - P.pos.x, tamsin.g.position.z - P.pos.z), by_ = here === LIBRARY && td < (X()?.sys?.people?.noticing ? 26 : 6);
     if (here === LIBRARY || td < 40) { if (by_) tamsin.g.rotation.y = turn(tamsin.g.rotation.y, Math.atan2(P.pos.x - tamsin.g.position.x, P.pos.z - tamsin.g.position.z), dt * 2.5); as(td < 3 ? 'talk' : 'stir'); V.speed = V.run = V.up = V.lean = V.look = 0; if (td < 3) V.act = null; tamsin.rig.pose(dt, V); }
-    for (const s of smokes) s.step(time, [...beasts.values()].some((b) => b.loyal && b.place === s.place));
+    left.step(dt);
   }
   /** The line under the picture: what she's just read or done, or what holding still would tell her. */
   function line() {
+    if (talking()) return '';
     if (noteT > 0) return note;
     if (!focus) return '';
-    if (!watched(focus.m)) return near().some(up_) || focus.mode === 'hurt' || (flag('read') || 0) > 2 ? '' : focus.aware > 0.6 ? "It's looking for you. Get out of its sight." : 'Hold still, unseen, to read it'; // (till she has the way of it)
+    if (!watched(focus.m)) return near().some(up_) || focus.mode === 'hurt' || focus.aware > 0.6 || (flag('read') || 0) > 2 ? '' : `Hold still, unseen, and watch ${near().length === 1 ? `the ${focus.face_.sp}` : 'them'}`; // (till she has the way of it)
     if (prop(focus.m, 'intimidated') && P.pos.y - focus.pos.y > 3 && time - looked.t > 5 && !flag('moved/motive/dominance')) return 'Drop in beside it.';
     return reading(focus);
   }
@@ -849,12 +928,13 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     return null;
   }
   return {
+    get sat() { return Object.keys(lib.camps).filter((p) => { for (const b of beasts.values()) if (b.loyal && b.place === p) return true; return false; }); }, // the camps with a crew at them: sky.js puts the smoke up
     layer, beasts, sync, update, landed, sight, offer, offered, larder, murmur, tell, line, calm, held, dish, outside,
     /** Where a crew's beast is standing, if it's to be seen (murmur.js says things over heads). */
     where: (m) => { const b = beasts.get(m); return b && b.g.visible ? b.pos : null; },
     /** A crew's beast as itself, with its pot off, for anything else that draws one or speaks of it (a companion, the
      *  supper): `by` is what it's called, says('table') its line, make({ held: 'bow' }) a rig of it, carrying that. */
-    beast: (m) => { const f = faceOf(m, motiveOf(m), G.one(m, 'kin'), 0); return { by: f.by, sp: f.sp, size: f.size, says: (k) => (typeof f[k] === 'function' ? f[k](() => true) : f[k]) || '', make: (more) => figure(f, false, LIBRARY, more).rig }; },
+    beast: (m) => { const f = faceOf(m, motiveOf(m), G.one(m, 'kin'), 0); return { by: f.by, sp: f.sp, size: f.size, says: (k) => (typeof f[k] === 'function' ? f[k](() => true, G.one('sky/greenstone', 'season') || 'season/autumn') : f[k]) || '', make: (more) => figure(f, false, LIBRARY, more).rig }; },
     get focus() { return focus; }, get shake() { return shake; }, get chased() { return near().some(up_); }, get watching() { return watching; }, /** She has stood up to them, a moment ago: till then it's only a chase, and company draws no blood over it. */ get fought() { return stood(); },
     set asleep(v) { asleep = v; if (v) calm(); }, get asleep() { return asleep; },
   };

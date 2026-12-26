@@ -109,15 +109,15 @@ const WORDS = {
   piece: ['A piece of Mercy', 'design'],
   honey: ['Honeycomb', 'One more sip of cordial at every hearth.', 'v1'], // the name when she takes it; the rest is in the satchel
   store: ['{n} acorns, somebeast\'s winter store.', 'v1'],
-  // The calendar's pages: the design's festivals, whose they are, and when. Autumn's week is there with nothing in it.
-  calendar: [
-    ['The First Fire, at the end of winter. The Delvers\' feast.', 'design'],
-    ['The Waking, in early spring. The Sleepers\' feast.', 'design'],
-    ['Jack-in-the-Green, at the start of summer. The Hedge folk\'s feast.', 'design'],
-    ['Rush-bearing, at midsummer. The Carr folk\'s feast.', 'design'],
-    ['The Long Run, in late summer. The Hares\' feast.', 'design'],
-    ['In autumn a week is ruled off, and nothing is written in it.', 'new, from the design'],
-  ],
+  // The calendar hangs open at where the year is: the next of the design's festivals, whose it is, and when, up to the last
+  // week of the season it's on (moments.js, FEASTS). The other pages turn up when their seasons do. Autumn's week is there
+  // with nothing in it.
+  calendar: {
+    'season/winter': [[13, 'The First Fire, at the end of winter. The Delvers\' feast.', 'design']],
+    'season/spring': [[13, 'The Waking, in early spring. The Sleepers\' feast.', 'design']],
+    'season/summer': [[3, 'Jack-in-the-Green, at the start of summer. The Hedge folk\'s feast.', 'design'], [7, 'Rush-bearing, at midsummer. The Carr folk\'s feast.', 'design'], [13, 'The Long Run, in late summer. The Hares\' feast.', 'design']],
+    'season/autumn': [[13, 'In autumn a week is ruled off, and nothing is written in it.', 'new, from the design']],
+  },
   // The book of recipes gives her what this season has the makings of. What waits for another is only said when that's all there is.
   recipes: { now: ['{name}. {text}', 'facts'], later: ['The page for {it} is marked {season}.', 'new'], none: ['There\'s nothing in it you don\'t know already, till the season turns.', 'new'] },
   season: { 'season/winter': 'winter', 'season/spring': 'spring', 'season/summer': 'summer', 'season/autumn': 'autumn' },
@@ -130,8 +130,9 @@ const WORDS = {
     door: ['A worn stone by the gate. Its letters are older than anybeast can read. Somebeast has chalked underneath: FOR EVERYBEAST. MIND THE STEP.', 'v1, its "great door" now the gate'],
     board: ['A board nailed up crooked: THE MISTWOOD. KEEP OUT. BY ORDER.', 'v1, the chalk line cut'],
     pellets: ['Owl pellets, heaped and white. Something up here eats well and sleeps by day. Don\'t be here at dusk.', 'v1, the last sentence cut'],
+    gap: ['Room for one more. Somebeast has dusted it.', 'new'], // on the Library's shelf, till Tally's book is in it
   },
-  stone: { boundary: ['the boundary stone', 'new'], barrow: ['the barrow stone', 'new'], post: ['the writing on the post', 'new'], lammas: ['the stone in the grass', 'new'], door: ['the stone by the gate', 'new'], board: ['the board', 'new'], pellets: ['the owl pellets', 'new'] },
+  stone: { boundary: ['the boundary stone', 'new'], barrow: ['the barrow stone', 'new'], post: ['the writing on the post', 'new'], lammas: ['the stone in the grass', 'new'], door: ['the stone by the gate', 'new'], board: ['the board', 'new'], pellets: ['the owl pellets', 'new'], gap: ['the gap on the shelf', 'new'] },
 };
 const say = (w, vars = {}) => w[0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 const Cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
@@ -466,10 +467,11 @@ export default function make(X) {
     ['boundary', 'place/hedge', 'tall', [44.2, 31, -Math.PI / 2]], ['barrow', 'place/barrows', 'tall', [cellX(1.05), cellZ(1.05), 0.3]], ['post', 'place/hillfoot', 'post', [76, 4.6, -Math.PI / 2]],
     ['lammas', 'place/lammas', 'sunk', [cellX(5.35), cellZ(6.2), 0]], ['door', LIBRARY, 'sunk', [-45.4, 3.4, Math.PI / 2]], ['board', 'place/fields', 'board', [cellX(4) + 5, cellZ(3.5) - 4.4, Math.PI / 2]],
     ['pellets', 'place/barnloft', 'pellets', lib.arenas?.['place/barnloft'] && [lib.arenas['place/barnloft'].center.x - 5.6, lib.arenas['place/barnloft'].center.z + 5.2, 2.2, a['place/barnloft'].y]],
-  ].filter(([, place, , at]) => a[place] && at).map(([k, place, shape, at]) => { const s = spot(`stone/${k}`, place, at); draw(s, STONES[shape], place); return { id: k, kind: 'stone', place: X.regionOf(s.pos.clone().setY(s.pos.y + 0.1)) || place, pos: s.pos, face: s.face, r: 2, label: say(WORDS.stone[k]) }; });
+  ].filter(([, place, , at]) => a[place] && at).map(([k, place, shape, at]) => { const s = spot(`stone/${k}`, place, at); draw(s, STONES[shape], place); return { id: k, kind: 'stone', place: X.regionOf(s.pos.clone().setY(s.pos.y + 0.1)) || place, pos: s.pos, face: s.face, r: 2.5, label: say(WORDS.stone[k]) }; });
 
   // The shelf the ledger ends on: "Put it on the shelf with the others."
   const shelf = { pos: new THREE.Vector3(H.x1 - 0.6, 0.04, (H.z0 + H.z1) / 2 + 1.7), face: -Math.PI / 2 }; draw(shelf, bookcase, LIBRARY);
+  stones.push({ id: 'gap', kind: 'stone', place: LIBRARY, pos: shelf.pos, face: shelf.face, r: 2, label: say(WORDS.stone.gap) });
   const led = lib.spots?.['book/ledger'], underLed = led && !led.drawn ? floorAt(led.pos.x, led.pos.z, led.pos.y) : null; // the desk it's kept on, if the land only said how high
   if (underLed !== null && led.pos.y - underLed > 0.5) draw({ pos: led.pos.clone().setY(underLed), face: led.face }, (d) => { const h = led.pos.y - underLed; d.box('wood', 0, h - 0.12, 0, 1.7, 0.12, 0.95, 0x9a7448, { solid: true }); d.box('wood', 0, h - 0.34, 0, 1.5, 0.22, 0.8, 0x7a5834); for (const q of [-1, 1]) for (const r of [-1, 1]) d.box('wood', q * 0.72, 0, r * 0.36, 0.12, h - 0.1, 0.12, 0x6a4c2c); d.cyl('wood', -0.55, 0, 0.95, 0.24, 0.24, 0.5, 0x7a5834, { n: 7 }); d.cyl('flag', 0.6, h, -0.2, 0.09, 0.07, 0.14, 0x3a4048, { n: 6 }); d.box('leaf', 0.63, h + 0.12, -0.22, 0.04, 0.42, 0.1, 0xf4f0e0, { rz: -0.4 }); }, 'place/granary');
 
@@ -789,6 +791,7 @@ export default function make(X) {
   // satchel (Jason, 12-25: "lighter on explanation, heavy on atmosphere").
   const textOf = (id) => (WORDS.tell[id] ? say(WORDS.tell[id]) : G.one(id, 'text'));
   function tell(s, got) {
+    if (s.kind === 'sign') body.flag(`finds/read/${s.id}`, 1);
     bus.emit('find', { id: s.id, kind: s.kind }); left = { s, x: P.pos.x, z: P.pos.z };
     ui.look(textOf(s.id), { id: s.id }); dawn(got, 2.4);
   }
@@ -799,8 +802,10 @@ export default function make(X) {
   function open(s, got) {
     if (s.kind === 'stone') { const first = !body.flag(`finds/read/${s.id}`); body.flag(`finds/read/${s.id}`, 1); if (first) bus.emit('find', { id: `stone/${s.id}`, kind: 'stone' }); left = { s, x: P.pos.x, z: P.pos.z }; ui.look(say(WORDS.stones[s.id]), { id: s.id }); return dawn(got, 2.4); }
     const title = Cap(s.label), later = []; let lines = [];
-    if (s.id === 'book/calendar') lines = WORDS.calendar.map((w) => say(w));
-    else {
+    if (s.id === 'book/calendar') { // one page, on the wall: nothing stops for it
+      const n = X.sys.hearths?.week.n ?? 1, page = (WORDS.calendar[season()] || WORDS.calendar['season/autumn']).find(([last]) => n <= last);
+      bus.emit('find', { id: s.id, kind: 'book' }); left = { s, x: P.pos.x, z: P.pos.z }; ui.look(page[1], { id: s.id }); return dawn(got, 2.4);
+    } else {
       if (G.one(s.id, 'text')) lines.push(G.one(s.id, 'text'));
       // a book that holds recipes teaches the ones the season has the makings of; the rest wait for theirs
       const now = season(), rs = subjects((k) => k.startsWith('recipe/') && G.w.values(k, 'heldBy').some((v) => v.node === s.id));
@@ -821,7 +826,9 @@ export default function make(X) {
   const seeing = (s) => ({ machine: 'custom/seeing', transition: 'see', params: { who: PAGE, place: s.place, thing: s.id, seen: knowOf(s.id) } });
   // Mercy's letters are there to be read once the piece that bears them is home, or once she's cast whole.
   const legible = () => G.one('mercy/bell', 'whole') === YES || ['piece/hollowhorn'].some((p) => G.holds(p, 'npc/delve'));
-  const there = (s) => s.id === 'detail/inscription' ? legible() : s.id === 'detail/tamsinlid' ? G.holds('tool/lid') || (known(s.id) && !G.holds('tool/lid', 'npc/tamsin')) : LATER[s.id] ? LATER[s.id]() : s.id === 'detail/sling' ? G.at('squirrel/red1') === s.place && !G.one('tool/sling', 'heldBy') : true;
+  // (The turned earth isn't hers to look at: the squirrel tells it better, and people.js has her know it from that.)
+  const PLAIN = new Set(['pellets', 'gap']); // of the stones, these have no writing on them
+  const there = (s) => s.id === 'detail/squirrelcache' ? false : s.id === 'gap' ? !carrying && G.one('book/ledger', 'at') !== LIBRARY : s.id === 'detail/inscription' ? legible() : s.id === 'detail/tamsinlid' ? G.holds('tool/lid') || (known(s.id) && !G.holds('tool/lid', 'npc/tamsin')) : LATER[s.id] ? LATER[s.id]() : s.id === 'detail/sling' ? G.at('squirrel/red1') === s.place && !G.one('tool/sling', 'heldBy') : true;
   function prompt() {
     if (crawl || gaze || held && held.t < 0.8) return null;
     const here = G.at(); let best = null, bd = 9;
@@ -841,13 +848,13 @@ export default function make(X) {
       if (n.seal && !n.open) { const d = dist(n.front); if (d < 1.9) consider(d, d < 1.5 ? 1 : 0.7, sealPrompt, n); } else { const d = dist(n.pos); if (d < 1.8) consider(d, d < 1.5 ? 1 : 0.7, nookPrompt, n); }
     }
     for (const c of DROPS) if (c.left && c.place === here) { const d = dist(c.pos); if (d < 1.7 && Math.abs(c.pos.y - P.pos.y) < 1.5) consider(d, d < 1.5 ? 1 : 0.45, dropPrompt, c); }
-    if (carrying) { const d = dist(shelf.pos); if (d < 2.4 && here === LIBRARY) consider(d, d < 1.5 ? 1.6 : 0.6, shelvePrompt, carrying); }
+    if (carrying) { const d = dist(shelf.pos); if (d < 2.4 && here === LIBRARY) consider(d, d < 2.2 ? 1.6 : 0.6, shelvePrompt, carrying); }
     for (const s of looks) {
       if (s.place !== here || s === left?.s || Math.abs(s.pos.y - P.pos.y) > 2 || !there(s)) continue;
-      const d = dist(s.pos), old = s.kind === 'stone' ? body.flag(`finds/read/${s.id}`) : known(s.id);
-      // what she's already seen is quiet: only standing still by it brings it back
-      const full = !old && s.kind !== 'stone' && d < 1.9 && faces(s.pos, d);
-      if (d < (old ? Math.min(2, s.r) : s.r) && (!old || X.speed < 0.5)) consider(full ? d * 0.35 : d, old ? 0.2 : full || d < 1.5 ? 1 : 0.4, s.kind === 'detail' || s.id === 'pellets' ? lookPrompt : readPrompt, s);
+      const d = dist(s.pos), old = s.kind === 'stone' || s.kind === 'sign' ? body.flag(`finds/read/${s.id}`) : known(s.id), plain = s.kind === 'detail' || PLAIN.has(s.id);
+      // what she's already seen is quiet: only standing still by it brings it back. And a thing with writing on it comes before a thing without
+      const to = !old && faces(s.pos, d), full = to && d < 1.9;
+      if (d < (old ? Math.min(2, s.r) : s.r) && (!old || X.speed < 0.5)) consider(full ? d * 0.35 : d, old ? 0.2 : full && d < 1.5 && s.id === 'gap' ? 1.5 /* Rue sits a pace from it and always has something to say: turned to the shelf, she's turned from Rue */ : full ? (plain ? 1 : 1.1) : d < 1.5 && !old ? 0.9 : to ? 0.6 : 0.4, plain ? lookPrompt : readPrompt, s);
     }
     return best && best();
   }
@@ -914,7 +921,7 @@ export default function make(X) {
     const t = X.time, here = G.at();
     if (shown) watched();
     if (besides) { const t = besides; besides = null; if (G.may(t.f).fired) G.fire(t.f); }
-    if (here !== 'place/springhead') came = 0; else if (P.mode === 'walk' && P.grounded && !gaze && !held && !ui.modal && (came += dt) > 1.4) { const s = sights.find((k) => k.id === 'sign/springhead'), f = s && !known(s.id) && seeing(s); if (f && G.may(f).fired) { G.fire(f); lookAt(s); } came = -1e9; } // finding the Springhead is what turns the Burning to embers (design), and the red sky and the Granary's doors wait on that: she can't come away without having seen the stone
+    if (here !== 'place/springhead') came = 0; else if (P.mode === 'walk' && P.grounded && !gaze && !held && !ui.modal && (came += dt) > 1.4) { const s = sights.find((k) => k.id === 'sign/springhead'), f = s && !known(s.id) && seeing(s); if (f && G.may(f).fired) G.fire(f); came = -1e9; } // finding the Springhead is what turns the Burning to embers (design), and the red sky and the Granary's doors wait on that: she can't come away without having seen the stone. What's cut on it is there to be read, if she goes up to it
     if (left && Math.hypot(P.pos.x - left.x, P.pos.z - left.z) > 1.1) left = null;
     if (dawning && (dawning.t -= dt) <= 0) { const g = dawning.got; dawning = null; together(g); }
     for (const [id, v] of turns) if (v.place !== here || v.d() > 9) turns.delete(id); // she has gone away from it: the next time is another time
@@ -973,7 +980,7 @@ export default function make(X) {
   }
 
   function chronicle(f) {
-    if (f.machine === 'custom/seeing') { const s = looks.find((k) => k.id === f.params.thing); return s ? say(s.kind === 'detail' ? WORDS.chron.look : WORDS.chron.read, { it: s.label }) : undefined; }
+    if (f.machine === 'custom/seeing') { const s = looks.find((k) => k.id === f.params.thing); return s?.id === 'detail/squirrelcache' ? '' : s ? say(s.kind === 'detail' ? WORDS.chron.look : WORDS.chron.read, { it: s.label }) : undefined; }
     if (WORDS.opened[f.machine]) return say(WORDS.opened[f.machine]);
     if (f.machine === 'custom/giving' && f.transition === 'shelve') return say(WORDS.chron.shelve, { it: X.thing(f.params.book) });
     if (f.machine === 'custom/giving' && f.transition === 'teach' && f.params.from?.startsWith('book/')) return say(WORDS.chron.recipe, { it: G.one(f.params.recipe, 'name') || f.params.recipe.split('/')[1] });

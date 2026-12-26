@@ -333,8 +333,8 @@ export default function make(X) {
   // ---- a door in the bank. It's set ajar while she isn't looking, and shut when she's near
   const ajar = (d, k) => {
     d.open = k; d.leaf.rotation.y = -1.15 * k;
-    if (!d.lit) { d.lit = light(d.x + 0.1, d.y + d.h * 0.5, 40.35, 1.25, 0xff9a3a); d.room = new THREE.Mesh(new THREE.PlaneGeometry(d.w * 0.92, d.h * 0.86), new THREE.MeshBasicMaterial({ color: 0xc8742a })); d.room.rotation.y = Math.PI; d.room.position.set(d.x, d.y + d.h * 0.45, 40.62); layer.add(d.room); }
-    d.room.visible = k > 0.01; d.lit.k = k * 0.75;
+    if (!d.lit) d.lit = light(d.x + 0.1, d.y + d.h * 0.5, 40.35, 1.25, 0xff9a3a); // (what's in there is the land's: their front room, with the fire lit)
+    d.lit.k = k * 0.75;
   };
   function doorShuts(c_x, d = DOORS.find((q) => q.open > 0.5 && seen(V(q.x, q.y + 0.8, 40.4), 3.5, 17))) {
     if (!d) return null; let shut = false; const p = V(d.x, d.y + 0.8, 40.6), was = d.open;
@@ -406,14 +406,64 @@ export default function make(X) {
   });
 
   // Rush-bearing, the Carr folk's: two of them with a bundle on their shoulders as long as the pair of them, and a green trail after it.
-  // (Up to the Library only once she has rung: till then, by their own telling, it's a thing they used to do.)
-  feast('rushes', ['carr', 'library', 'hedge'], 'summer', 4, 7, () => {
-    const w = c.place === 'place/carr' ? across(5, 14, 5, { at: paddle }) : across(6, 14, 7); if (!w) return null; const [a, z] = w, f = Math.atan2(z.x - a.x, z.z - a.z), l = [['feast/bear0', { size: 1.02, cloth: 0x2a6ac8, straw: true }], ['feast/bear1', { size: 1, cloth: 0x1f4a90, band: 0xd83a4a }]].map(([k, o]) => beast(k, 'vole', o));
-    const g = thing('rushes', (B) => { for (let i = 0; i < 9; i++) { const u = (i % 3 - 1) * 0.12, v = Math.floor(i / 3) * 0.11 - 0.1; B.limb(mats.grass, V(u, v, -1.7 + noise2(i) * 0.3), V(u * 1.5, v, 1.7 + noise2(i + 9) * 0.35), 0.075, 0.03, C([0x8aa850, 0xa8b85c, 0x6f9440][i % 3]), { n: 4 }); } for (const u of [-0.7, 0.7]) B.box(mats.cloth, 0, -0.16, u, 0.44, 0.36, 0.09, C(0xc83a3a), { solid: false }); });
-    l.forEach((b, i) => b.at(a.x - Math.sin(f) * i * 2.1, a.y, a.z - Math.cos(f) * i * 2.1, f)); let bit = 0;
-    return { secs: 15, at: g.position, need: 2.5, step(t, dt) { const [p, q] = l.map((b) => b.rig.root.position), end = walk(l[0], z.x, z.z, 1.2, dt); if (!end) walk(l[1], p.x - Math.sin(f) * 2.1, p.z - Math.cos(f) * 2.1, 1.25, dt); for (const b of l) { b.rig.j.armR.rotation.x = -2.5; b.rig.j.foreR.rotation.x = -0.5; }
-      g.position.set((p.x + q.x) / 2, (p.y + q.y) / 2 + 1.12 + Math.sin(t * 7) * 0.02, (p.z + q.z) / 2); g.rotation.set(0, f, 0); if (end) { g.visible = false; for (const b of l) b.off(); } else if (t > bit) { bit = t + 0.35; bits(a_.copy(q).setY(q.y + 0.9), 2, 0x9ab84e, { speed: 0.4, size: 0.09, life: 1.6, g: 3, up: 0.1, drag: 0.5 }); if (!this.a || t > this.a + 4) { this.a = t; cue('rustle', {}, q); } } }, end() { g.visible = false; for (const b of l) b.off(); } };
-  }, (c) => c.place === 'place/carr' || c.f.rung);
+  // (Up to the Library only once she has rung: till then, by their own telling, it's a thing they used to do.) If Brackwater's
+  // home, he walks in front, and sings. And it waits for her to be there: any week that summer, from midsummer on.
+  const bundle = () => thing('rushes', (B) => { for (let i = 0; i < 9; i++) { const u = (i % 3 - 1) * 0.12, v = Math.floor(i / 3) * 0.11 - 0.1; B.limb(mats.grass, V(u, v, -1.7 + noise2(i) * 0.3), V(u * 1.5, v, 1.7 + noise2(i + 9) * 0.35), 0.075, 0.03, C([0x8aa850, 0xa8b85c, 0x6f9440][i % 3]), { n: 4 }); } for (const u of [-0.7, 0.7]) B.box(mats.cloth, 0, -0.16, u, 0.44, 0.36, 0.09, C(0xc83a3a), { solid: false }); });
+  const bearers = () => [['feast/bear0', { size: 1.02, cloth: 0x2a6ac8, straw: true }], ['feast/bear1', { size: 1, cloth: 0x1f4a90, band: 0xd83a4a }]].map(([k, o]) => beast(k, 'vole', o));
+  /** Him, to walk with. The one at the table (captains.js) isn't in two places while he does. */
+  function singer() {
+    const k = X.sys.captains?.all?.get('brackwater'), con = X.sys.companions?.all?.get('captain/brackwater')?.mode; if (!k || G.at('captain/brackwater') !== LIBRARY || con === 'with' || con === 'after') return null; // walking with her already
+    if (!rigs.has('feast/brack')) { const d = k.m.def, r = d.rig(X, d); if (d.size && r.size === 1) r.resize?.(d.size); if (r.held) r.show?.(r.held, false); rigs.set('feast/brack', { rig: r, s: { speed: 0, run: 0, act: { a: null } } }); layer.add(r.root); }
+    // (his seat's at the long table; or he's on the stool the Carr folk put out, and has come up with them)
+    const b = beast('feast/brack'), was = k.restAt === LIBRARY && flat(k.restPos, SILL) < 20 ? k.restPos : null; let next = 1.2;
+    b.seat = was && V(was.x, was.y, was.z); b.away = () => { if (k.restAt === LIBRARY) k.restAt = 'gone'; if (k.rest) k.rest.root.visible = false; }; b.back = () => { b.off(); if (k.restAt === 'gone') { k.restAt = LIBRARY; X.sys.captains.sync?.(); } };
+    b.sing = (t) => { if (t > next) { next = t + 11.5; cue('badsong', {}, b.rig.root.position); } b.s.look = Math.sin(t * 0.9) * 0.4; }; return b;
+  }
+  const carry = (g, l, t, f) => { const [p, q] = l.map((b) => b.rig.root.position); for (const b of l) { b.rig.j.armR.rotation.x = -2.5; b.rig.j.foreR.rotation.x = -0.5; } g.position.set((p.x + q.x) / 2, (p.y + q.y) / 2 + 1.12 + Math.sin(t * 7) * 0.02, (p.z + q.z) / 2); g.rotation.set(0, f ?? Math.atan2(p.x - q.x, p.z - q.z), 0); };
+  const shed = (o, t, q) => { if (t > (o.bit || 0)) { o.bit = t + 0.35; bits(a_.copy(q).setY(q.y + 0.9), 2, 0x9ab84e, { speed: 0.4, size: 0.09, life: 1.6, g: 3, up: 0.1, drag: 0.5 }); if (!o.a || t > o.a + 4) { o.a = t; cue('rustle', {}, q); } } };
+  const HALL = lib.hall, SILL = V((HALL.x0 + HALL.x1) / 2, 0, HALL.z0); // the hall's own door
+  // The ways up to it: by the south gate, or by the west, and round the end of the long table
+  const UP = [[[-1.4, 25.6], [-2.8, 21], [-5.6, 17.6], [-5.7, 12.9], [SILL.x + 1, 12.7], [SILL.x, SILL.z + 1.9]], [[-31, 1.5], [-25.4, 4.5], [-23, 9], [-21.6, 12.6], [SILL.x - 1, 12.7], [SILL.x, SILL.z + 1.9]]];
+  let strewn = null; // the floor, under a summer's worth of them: one mesh, laid from the door in
+  function strew(k) {
+    if (!strewn) {
+      if (!(k > 0)) return; const p = [], col = [], n = 640, l = Array.from({ length: n }, () => [some(HALL.x0 + 0.7, HALL.x1 - 0.7), some(HALL.z0 + 0.4, HALL.z1 - 0.9)]).filter(([x, z]) => Math.hypot(x - lib.hearth.x, z - lib.hearth.z) > 1.5 && (floor(x, z, 0.3) ?? 1) < 0.12).sort((a, b) => Math.hypot(a[0] - SILL.x, a[1] - SILL.z) - Math.hypot(b[0] - SILL.x, b[1] - SILL.z)), h = new THREE.Color();
+      l.forEach(([x, z], i) => { const a = some(-0.9, 0.9), r = some(0.35, 0.62), y = (floor(x, z, 0.3) ?? 0) + 0.02 + (i % 7) * 0.004, sx = Math.sin(a) * r, cz = Math.cos(a) * r, wx = Math.cos(a) * 0.035, wz = -Math.sin(a) * 0.035, q = [[x - sx - wx, z - cz - wz], [x + sx - wx * 0.3, z + cz - wz * 0.3], [x + sx + wx * 0.3, z + cz + wz * 0.3], [x - sx + wx, z - cz + wz]]; h.set([0x8aa850, 0xa8b85c, 0x6f9440, 0xb8b868][i % 4]); for (const j of [0, 1, 2, 0, 2, 3]) { p.push(q[j][0], y, q[j][1]); col.push(h.r, h.g, h.b); } });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      strewn = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); layer.add(strewn);
+    }
+    strewn.visible = k > 0; strewn.geometry.setDrawRange(0, Math.floor((strewn.geometry.attributes.position.count / 6) * Math.min(1, k)) * 6);
+  }
+  const laid = () => c.season === 'summer' && body.flag('feast/strewn') === c.year + 1;
+  function bearing() { // in at the hall's door with it, and out again with nothing
+    if (flat(P.pos, SILL) > 36) return null; const pts = UP.find(([a]) => hidden(V(a[0], 1, a[1]), 34) && flat(P.pos, { x: a[0], z: a[1] }) > 7); if (!pts) return null;
+    const run = [0]; for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const end = run.at(-1);
+    const on = (s) => { s = clamp(s, 0, end); let i = 1; while (i < run.length - 1 && run[i] < s) i++; const k = (s - run[i - 1]) / (run[i] - run[i - 1]), [ax, az] = pts[i - 1], [bx, bz] = pts[i]; return [lerp(ax, bx, k), lerp(az, bz, k)]; };
+    const l = bearers(), g = bundle(), he = singer(), f = Math.atan2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), put = (b) => b?.at(pts[0][0], floor(pts[0][0], pts[0][1], 0.4) ?? 0, pts[0][1], f); l.forEach(put); put(he); g.visible = false; const gap = he ? 3 : 0, by = [SILL.x + 2.3, 12.75]; let s = 0, n = 0, w = 0;
+    const lay = () => body.flag('feast/strewn', c.year + 1);
+    return { secs: 90, at: () => (n < 2 ? (he && n === 0 ? he.rig.root.position : g.position) : null), need: 3, step(t, dt) {
+      he?.away();
+      if (n === 0) {
+        s += dt * 1.2; if (he) { const [x, z] = s < end - 4.2 ? on(s) : by; walk(he, x, z, 1.4, dt); he.sing(t); }
+        l.forEach((b, i) => { b.rig.root.visible = s > gap + i * 2.1; if (b.rig.root.visible) walk(b, ...on(s - gap - i * 2.1), 1.35, dt); }); g.visible = l[1].rig.root.visible; carry(g, l, t); if (g.visible) shed(this, t, l[1].rig.root.position);
+        if (s - gap > end) { n = 1; g.visible = false; lay(); cue('rustle', {}, l[0].rig.root.position); }
+      } else if (n === 1) { // down with it, and about the floor with their paws full
+        w += dt; strew(w / 5.5); const [p, q] = l; walk(p, SILL.x + 2.6 + Math.sin(w) * 1.2, SILL.z + 2 + w * 0.6, 1.3, dt, 'work'); walk(q, SILL.x + 0.6 - Math.sin(w * 1.3), SILL.z + 1.6 + w * 0.55, 1.2, dt, 'work'); if (he) { walk(he, ...by, 1, dt); he.sing(t); }
+        if (w > (this.r || 0)) { this.r = w + 0.9; cue('rustle', {}, p.rig.root.position); bits(a_.copy(q.rig.root.position).setY(q.rig.root.position.y + 0.6), 5, 0x9ab84e, { speed: 1.1, size: 0.09, life: 0.9, g: 4, up: 0.8, drag: 0.4 }); }
+        if (w > 5.5) { n = 2; s = end; }
+      } else { // and off home again. He goes and sits down, if it's here he sits
+        s -= dt * 1.35; l.forEach((b, i) => walk(b, ...on(s + i * 1.3), 1.5, dt)); if (he && !he.sat) { he.s.look = undefined; const [x, z] = he.seat ? [he.seat.x, he.seat.z] : on(s - 1.2); if (walk(he, x, z, 1.3, dt) && he.seat) { he.sat = true; he.back(); } }
+        if (s < end - 6 && (he && !he.sat ? [...l, he] : l).every((b) => (s < -1.5 && b !== he) || hidden(b.rig.root.position, 40))) this.secs = 0;
+      }
+    }, end() { g.visible = false; for (const b of l) b.off(); if (he && !he.sat) he.back(); if (laid()) strew(1); } };
+  }
+  feast('rushes', ['library', 'carr', 'hedge'], 'summer', 4, 13, () => {
+    if (c.place === LIBRARY) return bearing();
+    const w = c.place === 'place/carr' ? across(5, 14, 5, { at: paddle }) : across(6, 14, 7); if (!w) return null; const [a, z] = w, f = Math.atan2(z.x - a.x, z.z - a.z), l = bearers(), g = bundle(), he = c.f.rung ? singer() : null;
+    l.forEach((b, i) => b.at(a.x - Math.sin(f) * i * 2.1, a.y, a.z - Math.cos(f) * i * 2.1, f)); he?.at(a.x + Math.sin(f) * 2.6, a.y, a.z + Math.cos(f) * 2.6, f); if (c.f.rung) body.flag('feast/strewn', c.year + 1); // it's for the hall's floor, and there it'll be when she's home
+    return { secs: 15, at: g.position, need: 2.5, step(t, dt) { const [p, q] = l.map((b) => b.rig.root.position), end = walk(l[0], z.x, z.z, 1.2, dt); if (!end) walk(l[1], p.x - Math.sin(f) * 2.1, p.z - Math.cos(f) * 2.1, 1.25, dt); if (he) { he.away(); he.sing(t); if (!end) walk(he, p.x + Math.sin(f) * 2.6, p.z + Math.cos(f) * 2.6, 1.3, dt); }
+      carry(g, l, t, f); if (end) { g.visible = false; for (const b of l) b.off(); he?.off(); } else shed(this, t, q); }, end() { g.visible = false; for (const b of l) b.off(); he?.back(); } };
+  }, (c) => c.f.rung || (c.place === 'place/carr' && c.week <= 7));
 
   // The Long Run, the Hares': seven of them, one after another, from one edge of the land to the other, and none of them looks round.
   feast('longrun', ['fields', 'barrows', 'lammas', 'rookery'], 'summer', 10, 13, () => {
@@ -421,11 +471,15 @@ export default function make(X) {
     return { secs: 13, at() { const o = l.find((q) => q.b.rig.root.visible); return o ? o.b.rig.root.position : null; }, need: 1.6, step(t, dt) { for (const o of l) { if (o.done || t < o.go) continue; const r = o.b.rig.root; r.visible = true; o.b.s.run = 1; if (walk(o.b, z.x, z.z, 8.2, dt)) { o.b.off(); o.done = true; } else if (!o.a && flat(r.position, P.pos) < 13) { o.a = 1; cue('scurry', { n: 4 }, r.position); } } }, end() { for (const o of l) o.b.off(); } };
   });
 
+  // The only words in this file.
+  const WORDS = { bowl: ['Look in the bowl', 'new'], nothing: ['There’s nothing in it yet.', 'new'] }; let said = null;
   // And the week in autumn with nothing written in it: a mouse comes out on the green with a bowl. It has a look round, and goes in again.
   feast('empty', 'library', 'autumn', 3, 6, () => {
     const to = ahead(6, 13, { spread: 0.4, up: 0.7, tries: 20 }), door = V(-12, 0.1, 13.4); if (!to || c.f.rung) return null; const d = flat(to, door), k = Math.min(1, 7 / d), x = to.x + (door.x - to.x) * k, z = to.z + (door.z - to.z) * k; if (open(x, z) === null && lib.indoors?.(V(x, 0.4, z)) === false && floor(x, z, 0.3) === null) return null;
     const b = beast('feast/bowl', 'mouse', { size: 0.84, fur: 0xb98a5a, cloth: 0x7c6a54, held: ['bowl'] }), r = b.rig.root; b.rig.held = 'bowl'; b.at(x, floor(x, z, 0.4) ?? 0, z, Math.atan2(to.x - x, to.z - z)); let n = 0, w = 0; const f0 = Math.atan2(to.x - x, to.z - z);
-    return { secs: 24, at: r.position, need: 3, step(t, dt) { if (n === 0) { if (walk(b, to.x, to.z, 1.3, dt)) n = 1; } else if (n === 1) { w += dt; b.s.look = Math.sin(w * 1.1) * 1.1; b.step(dt, null); r.rotation.y = f0 + Math.sin(w * 0.55) * 0.5; if (w > 5.5) { b.s.look = undefined; n = 2; } } else if (n === 2 && walk(b, x, z, 1.05, dt)) { b.off(); n = 3; } }, end() { b.off(); } };
+    return { secs: 30, at: r.position, need: 3, prompt() { const d = flat(P.pos, r.position); return n === 1 && d < 2 && !this.saw ? { text: WORDS.bowl[0], d, at: V(r.position.x, r.position.y + 0.8, r.position.z), rank: 1.3, go: () => { this.saw = 1; w = 5; said = [WORDS.nothing[0], 6]; } } : null; }, step(t, dt) { if (n === 0) { if (walk(b, to.x, to.z, 1.3, dt)) n = 1; } else if (n === 1) { w += dt; const near = flat(P.pos, r.position) < 3.4; if (near && !this.held) { this.held = 1; w = Math.min(w, 1); }
+      if (near) { const d = Math.atan2(P.pos.x - r.position.x, P.pos.z - r.position.z) - r.rotation.y; r.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 5); b.s.look = undefined; b.step(dt, 'offer'); } else { b.s.look = Math.sin(w * 1.1) * 1.1; b.step(dt, null); r.rotation.y = f0 + Math.sin(w * 0.55) * 0.5; } // (she shows whoever comes to look)
+      if (w > (this.held ? 9 : 5.5)) { b.s.look = undefined; n = 2; } } else if (n === 2 && walk(b, x, z, 1.05, dt)) { b.off(); n = 3; } }, end() { b.off(); } };
   }, (c) => c.day && !c.f.rung);
 
   // The Library: the frame that's waiting for a bell creaks, and the ringer's rope knocks on it.
@@ -436,6 +490,15 @@ export default function make(X) {
   };
   first('frame', 'library', frame(), (c) => !c.f.has?.('tool/blade') || idle > 3 || body.flag('seen/place/lane')); // off down the lane with her first blade, there's something else coming
 
+  // The Long Hedge, any week after she has rung: a door in the bank opens, and they come out and wave, the big one and the small one.
+  M.push({ id: 'neighbours', place: 'place/hedge', first: true, get key() { return `seen/neighbours/${body.s.weeks}`; }, when: (c) => c.f.rung && !c.dark && c.rain < 0.6 && !c.siege, go() {
+    const d = DOORS.find((q) => Math.abs(q.x - 19.4) < 0.1), p = d && V(d.x, d.y + 0.8, 40); if (!d || !inView(p, 3.4, 22, 0.86)) return null;
+    const who = [['near/mouse', { cloth: 0x7a9a50, size: 0.86 }, 0.4, 1.5, 1.3], ['near/little', { fur: 0xc8a888, cloth: 0xb87a50, size: 0.6 }, -0.5, 1.1, 2.3]].map(([k, o, x, out, wait]) => { const b = beast(k, 'mouse', o); b.at(d.x + x * 0.4, d.y, 40.75, Math.PI); b.off(); return { b, x: d.x + x, z: 40.4 - out, in: d.x + x * 0.4, wait }; }), was = d.open; let shut = 0, lit = 0;
+    return { secs: 15, at: p, need: 2.5, step(t, dt) {
+      if (t > 0.3 && !this.h) { this.h = 1; if (was < 0.5) cue('hinge', {}, p); } lit = Math.max(lit, Math.max(was, sm((t - 0.3) / 1.2))); if (t < 12.4) ajar(d, lit);
+      for (const o of who) { if (t < o.wait) continue; const r = o.b.rig.root; if (t < 9.5) { r.visible = true; if (walk(o.b, o.x, o.z, 1.3, dt, t < 8.6 ? 'wave' : null)) { const a = Math.atan2(P.pos.x - r.position.x, P.pos.z - r.position.z) - r.rotation.y; r.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 6); } } else if (r.visible && walk(o.b, o.in, 40.75, 1.4, dt)) o.b.off(); }
+      if (t > 12.4) { ajar(d, 1 - clamp((t - 12.4) / 1.3)); if (t > 13.7 && !shut) { shut = 1; cue('latch', {}, p); } } }, end() { ajar(d, 0); for (const o of who) o.b.off(); } };
+  } });
   // The Long Hedge: a door in the bank, with a light behind it, closes.
   first('door', 'hedge', doorShuts);
 
@@ -763,13 +826,15 @@ export default function make(X) {
     ninefold: { p: [-156, 11, -54], birds: [20, 0x2a2630, 0.7, 18, 0], cue: 'stone' },
     stillwater: { p: [12, 9, 72], birds: [1, 0xa4b0bc, 2.5, 4, 0.2], cue: 'croak' },
     brackwater: { p: [132, 10, 54], birds: [6, 0x6a6a5c, 0.95, 17, 0], cue: 'boom' },
-    springhead: { p: [132, 10, 54], glow: [WORM, 4, 4], cue: 'drip' },
+    springhead: { p: [132, 10, 54], glow: [WORM, 4, 4], birds: [6, ROOK, 0.65, 13, 0], cue: 'daw' }, // the jackdaws land on the pollard, and the way down is under it
+    lammas: { p: [0, 3, 0], glow: [RUSH, 3, 4], birds: [5, ROOK, 0.75, 13, 0], cue: 'daw' }, // (over the hearth there, wherever the land has it: below)
     oldsmoke: { p: [181, 7, 18], glow: [0xff4a14, 1, 9], birds: [4, ROOK, 0.8, 13, 0], cue: 'cough' },
     casting: { p: [-165, 9, -34.6], glow: [0xff7a2a, 2, 5], cue: 'mallet' }, granary: { p: [106.6, 11, -40], row: 1, cue: 'tick' }, ledger: { p: [106.6, 11, -40], row: 1, cue: 'tick' },
     ring: { p: [T.x, T.top + 3, T.z], birds: [9, ROOK, 0.65, 13, 0], cue: 'timber' }, eat: { p: [-12, 8, 20], glow: [RUSH, 2, 3], cue: 'ladle' },
   };
   Object.defineProperty(WAY, 'left', { enumerable: true, get() { const l = X.sys.finds?.left?.[0], p = l?.pos; return p ? { p: [p.x, p.y + 2.5, p.z], glow: [0xffe0a0, 3, 3], birds: [3, ROOK, 0.75, 13, 0], cue: 'daw' } : null; } }); // something she's won is still lying there
-  const nextIs = () => { try { return X.sys.people?.next?.(); } catch { return null; } };
+  { const h = X.sys.hearths?.list?.find((q) => q.place === 'place/lammas'); if (h) WAY.lammas.p = [h.pos.x, h.pos.y + 2.5, h.pos.z]; else delete WAY.lammas; }
+  const led = () => { try { return X.sys.people?.lead?.() || null; } catch { return null; } }, nextIs = () => { try { return led() || X.sys.people?.next?.(); } catch { return null; } };
   function way(id) {
     const w = WAY[id]; if (!w) return null; const p = V(...w.p), d = flat(p, P.pos); if (d < 16) return null;
     if (w.row) { const row = LAMPS.filter((l) => l.tally && l.up); if (row.length) return { secs: 13, step(t) { row.forEach((l, i) => { const k = t > 0.6 + i * 0.7 && t < 12; if (k && !l.on) { l.on = 1; l.mine = 1; cue('tick', { far: 1 }, l.glow.p); } else if (!k && l.mine) { l.on = 0; l.mine = 0; } }); }, end() { for (const l of row) if (l.mine) { l.on = 0; l.mine = 0; } } }; }
@@ -784,7 +849,7 @@ export default function make(X) {
   // ---- the mill, on the first morning and until Gnaw's down: its north windows lit, somebeast going by behind them, and
   // the stones knocking on the wind. The nearer she is the less it's for finding.
   // It knocks often for her first couple of minutes with the blade, then seldom, and comes back when she next goes out by the south gate.
-  let knockAt = 0, knocks = 0, within = true, puffAt = 0, by = 0; const GATE = lib.gates?.find((g) => g.side === 'south')?.p, STACK = V(-10.3, lib.height(-13.2, 54.9) + 9.6, 52.5);
+  let knockAt = 0, knocks = 0, within = true, by = 0; const GATE = lib.gates?.find((g) => g.side === 'south')?.p;
   function mill(dt) {
     const d = Math.hypot(P.pos.x + 13.2, P.pos.z - 54.9), up = c.down && !c.down.has('gnaw'), near = d < 95 && P.pos.y > -2;
     if (!near) { for (const l of PANES) l.k = 0; return; }
@@ -792,7 +857,6 @@ export default function make(X) {
     PANES.forEach((l, i) => { l.k = (up ? 0.5 + 0.45 * clamp((d - 10) / 20) : 0.4) * gone(i) * (0.94 + 0.06 * Math.sin(time * 5 + i * 3)); });
     if (GATE && within !== P.pos.z < GATE.z) { within = !within; if (!within && knocks > 8 && Math.abs(P.pos.x - GATE.x) < 6) { knocks = 8; knockAt = Math.min(knockAt, time + 2); } }
     if (up && time > knockAt && d > 13 && !busy()) { knockAt = time + 6; if (facts().has?.('tool/blade')) { knocks++; knockAt = time + some(8, 14) * clamp(1 + (knocks - 13) * 0.35, 1, 4.2); cue('millknock', { way: 1 }, V(-13.2, 3, 54.9)); } }
-    if (d < 70 && time > puffAt) { puffAt = time + 0.42; bits(a_.copy(STACK), 1, c.dark ? 0x4c4a56 : 0xc4baae, { speed: 0.12, size: 0.42, life: 5, g: -0.32, up: 1.4, drag: 0.35 }); } // somebeast has a fire in there
     if (up || !wheel) return; const v = 0.42; turned += dt * v; if (turned > TAU) turned -= TAU;
   }
 
@@ -869,9 +933,9 @@ export default function make(X) {
     const p = typeof n.r.at === 'function' ? n.r.at() : n.r.at; if (p && (p === true || seen(p, 0, 90, 1))) n.saw += 0.1;
   }
   function arrive() { place = c.place; came = time; idle = 0; visits = (body.flag(`came/${place}`) || 0) + 1; body.flag(`came/${place}`, visits); rnd = seeded(`${place}/${visits}/${body.s.weeks}`); due = Math.max(due, time + (rnd() < 0.7 ? 9 + rnd() * 34 : 90)); }
-  let called = null, calls = 0;
+  let called = null, calls = 0; bus.on('wake', () => { if (led()) { called = null; callAt = Math.min(callAt, time + 5); } });
   function direct() {
-    look(); openWell(); if (c.place !== place) arrive();
+    look(); openWell(); if (c.place !== place) arrive(); if (now?.m.id !== 'feast/rushes') strew(+(laid() && flat(P.pos, SILL) < 60));
     if (wasDark === null) stepLamps(0, c);
     // set the scene where she can't see it being set
     if (c.place === 'place/hedge' || flat(P.pos, { x: 25, z: 40 }) < 60) { const d = DOORS[visits % DOORS.length]; if (d && !DOORS.some((q) => q.open) && !now && !c.siege && c.rain < 0.6 && time > (d.next || 0) && hidden(V(d.x, d.y + 0.8, 40.3), 24)) { ajar(d, 1); d.next = time + 150; } }
@@ -880,7 +944,7 @@ export default function make(X) {
     if (time > rest && time - came > 2.5) for (const m of M) { if (!m.first || !fits(m) || body.flag(m.key) || time < (again.get(m.id) || 0)) continue; const r = m.go(c); if (r) { start(m, r); return; } }
     // she's stopped, or she's up where she can see: the next thing shows itself, and leaves it longer each time. The place's own first comes before it
     const high = c.place === 'place/tower' || P.pos.y - 0.3 > 6 && c.out;
-    if (c.out && time > callAt && (time - came > 15 || body.flag(`seen/${c.place}`)) && (idle > 11 || (high && idle > 3))) { const n = nextIs(), r = way(n); if (n !== called) { called = n; calls = 0; } callAt = time + (r ? some(50, 80) * Math.min(1 + calls++, 4) : 12); if (r) { start({ id: 'way' }, r); return; } }
+    if (c.out && time > callAt && (time - came > 15 || body.flag(`seen/${c.place}`)) && (idle > 11 || (high && idle > 3) || (time - came > 6 && calls < 3 && led()))) { const n = nextIs(), r = way(n); if (n !== called) { called = n; calls = 0; } callAt = time + (r ? some(50, 80) * Math.min(1 + calls++, 4) : 12); if (r) { start({ id: 'way' }, r); return; } }
     if (time < due) return; due = time + 6;
     const list = M.filter((m) => !m.first && fits(m) && !lately.includes(m.id)).map((m) => [m, Math.pow(rnd(), 1 / (m.much || 1))]).sort((a, b) => b[1] - a[1]);
     for (const [m] of list.slice(0, 4)) { const r = m.go(c); if (r) { start(m, r); return; } }
@@ -903,12 +967,15 @@ export default function make(X) {
       if (/^door/.test(id)) { const d = DOORS.find((q) => seen(V(q.x, q.y + 0.8, 40.4), 3.5, 17)); if (d) ajar(d, 1); } if (/hare|molehill|lampmoths/.test(id)) idle = 99; if (id === 'washing') washed = false; if (/^count|barnlights/.test(id)) for (const l of LAMPS) if (l.tally) { l.on = 1; l.k = 1; l.up = true; }
       const m = id.startsWith('way/') ? { id, go: () => way(id.slice(4)) } : M.find((q) => q.id === id); if (m) m.next = 0; const r = m?.go(c); if (!r) return false; start(m, r); return true;
     },
+    /** A door in the Long Hedge's bank, by where it is along it: open so far (story.js, the last picture). */
+    door(x, k) { const d = DOORS.find((q) => Math.abs(q.x - x) < 0.1); if (d && Math.abs(d.open - k) > 0.004) ajar(d, k); },
     get now() { return wake ? 'waking' : now?.m.id || null; }, get stats() { return { saw: now?.m.first ? +now.saw.toFixed(1) : null, spoiled: !!now?.spoiled, birds: birds.length, lights: lights.filter((l) => l.k > 0.01).length, rigs: rigs.size, lifted: { rope: !!rope, wheel: !!wheel, doors: DOORS.length, line: LINE.length, bar: !!bar, apples: APPLES.length } }; },
+    prompt() { return now?.r.prompt?.() || null; }, line() { return said ? said[0] : ''; },
     lamps: LAMPS, get birds() { return birds; }, get lights() { return lights; },
     /** Where whatever's happening can be seen, for a test's picture. */
     get shown() { const o = []; for (const b of birds) if (!(b.wait > 0)) o.push(b.p.toArray()); for (const [, b] of rigs) if (b.rig.root.visible) o.push(b.rig.root.position.toArray()); for (const [, g] of things) if (g.visible) o.push(g.position.toArray()); return o; },
     update(dt) {
-      dt_ = dt; time += dt; if (wake) try { stepWaking(dt); } catch (e) { console.error(e); endWaking(); } // whatever happens, she gets up
+      dt_ = dt; time += dt; if (said && (said[1] -= dt) <= 0) said = null; if (wake) try { stepWaking(dt); } catch (e) { console.error(e); endWaking(); } // whatever happens, she gets up
       idle = X.speed < 0.25 && P.mode === 'walk' ? idle + dt : 0;
       if (now) { now.t += dt; now.r.step?.(now.t, dt); witness(dt); if (now && now.t > now.r.secs) finish(); }
       for (let i = later.length - 1; i >= 0; i--) if ((later[i].t -= dt) <= 0) later.splice(i, 1)[0].go();

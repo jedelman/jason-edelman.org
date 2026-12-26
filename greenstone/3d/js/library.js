@@ -176,10 +176,11 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   B.box(mats.stone, HX, 0, hall.z1 - 0.9, 2.6, 0.9, 1.2, C(0x8e8a7c)); // the hearth
   B.box(mats.stone, HX, 0.9, hall.z1 - 0.5, 1.6, 5.6, 0.8, C(0x8a8678), { solid: false }); // its chimney
   // Tamsin's table, along the west wall, and her pot by the fire (the larder's dishes are the world's: crews.js)
-  const table = { x: hall.x0 + 1.7, z: HZ - 0.4, y: 0.82, len: 4.2 };
+  const table = { x: hall.x0 + 0.93, z: HZ - 1.0, y: 0.82, len: 4.2 }; // (hard against the wall, with room to get by between the end of it and the hearth)
   B.box(mats.wood, table.x, table.y - 0.12, table.z, 1.2, 0.12, table.len, C(0x8a6a44));
   for (const a of [-1, 1]) for (const b of [-1, 1]) B.box(mats.wood, table.x + a * 0.45, 0, table.z + b * (table.len / 2 - 0.3), 0.14, table.y - 0.1, 0.14, C(0x6a5034));
   B.box(mats.wood, table.x + 1.25, 0.3, table.z, 0.4, 0.1, table.len - 0.4, C(0x7a5c3a), { solid: false }); // its bench
+  B.feelBox(hall.x1 - 0.45, 0, HZ - 1.6, 0.24, 1.5, 2.1); // the rail of pot lids (finds.js draws it), against the other wall
   const start = { x: HX, z: HZ + 0.8, face: 0 }; // waking at the hearth, facing the fire
 
   // ------------------------------------------------------------ the stacks, H4, below
@@ -246,25 +247,30 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   for (const o of [-1, 1]) B.box(mats.wood, TX + o * 1.6, TOP, TZ, 0.35, 3.4, 0.35, C(0x7a5c40));
   B.box(mats.wood, TX, TOP + 3.4, TZ, 3.9, 0.35, 0.4, C(0x7a5c40));
   // the stair, winding up from the south and broken off a third of the way
-  const N = 72, TURN = Math.PI * 2, FOOT = 5;
+  // Its foot's a fan you can walk on to from anywhere south of it, with a wing wall to gather her in; its kerb holds all the way; and where it breaks
+  // off, it widens to a stand, with nothing across the end of it but a sill: the hill, the fields and the smoke over them.
+  const N = 72, TURN = Math.PI * 2, FOOT = 6, WING = 9.4, STAND = 8.5, Ro = (i) => RO + (STAND - RO) * sm((i - 58) / 7);
   for (let i = 0; i < N; i++) {
     const a = TH0 - (i / N) * TURN, b = TH0 - ((i + 1) / N) * TURN; // up the east side first
     const ya = (BREAK * i) / N, yb = (BREAK * (i + 1)) / N;
     const col = tint(0xa6ac94, noise(i, 7)).lerp(C(PALE), Math.max(0, 0.75 - i * 0.07, (i - 66) * 0.14)); // paler where most feet have been: its foot, and where the rope is
-    B.quad(mats.flag, at(RI, a, ya), at(RO, a, ya), at(RO, b, yb), at(RI, b, yb), col, true); // tread (a smooth ramp)
-    B.quad(mats.stone, at(RO, a, ya - 0.35), at(RI, a, ya - 0.35), at(RI, b, yb - 0.35), at(RO, b, yb - 0.35), col.clone().multiplyScalar(0.6), false);
-    if (i < FOOT) { B.quad(mats.stone, at(RO, a, ya - 0.35), at(RO, b, yb - 0.35), at(RO, b, yb), at(RO, a, ya), col, true); continue; } // its foot has no kerb, so she can get on from the side as well as the end
-    B.quad(mats.stone, at(RO, a, ya - 0.35), at(RO, b, yb - 0.35), at(RO, b, yb + 0.95), at(RO, a, ya + 0.95), col, true); // parapet, outside
-    B.quad(mats.stone, at(RO - 0.25, b, yb), at(RO - 0.25, a, ya), at(RO - 0.25, a, ya + 0.95), at(RO - 0.25, b, yb + 0.95), col, true); // parapet, inside
-    B.quad(mats.stone, at(RO, a, ya + 0.95), at(RO, b, yb + 0.95), at(RO - 0.25, b, yb + 0.95), at(RO - 0.25, a, ya + 0.95), tint(0xc4c8b0, noise(i, 5)), false); // its cope, pale: from on the stair or off it she can see where the edge goes
+    const ra = Ro(i), rb = Ro(i + 1); B.quad(mats.flag, at(RI, a, ya), at(ra, a, ya), at(rb, b, yb), at(RI, b, yb), col, true); // tread (a smooth ramp)
+    B.quad(mats.stone, at(ra, a, ya - 0.35), at(RI, a, ya - 0.35), at(RI, b, yb - 0.35), at(rb, b, yb - 0.35), col.clone().multiplyScalar(0.6), false);
+    if (i < FOOT) { B.quad(mats.flag, at(RO, a, ya), at(WING - 0.3, a, -0.06), at(WING - 0.3, b, -0.06), at(RO, b, yb), col, true); continue; }
+    B.quad(mats.stone, at(ra, a, ya - 0.35), at(rb, b, yb - 0.35), at(rb, b, yb + 0.95), at(ra, a, ya + 0.95), col, true); // parapet, outside
+    B.quad(mats.stone, at(rb - 0.25, b, yb), at(ra - 0.25, a, ya), at(ra - 0.25, a, ya + 0.95), at(rb - 0.25, b, yb + 0.95), col, true); // parapet, inside
+    B.quad(mats.stone, at(ra, a, ya + 0.95), at(rb, b, yb + 0.95), at(rb - 0.25, b, yb + 0.95), at(ra - 0.25, a, ya + 0.95), tint(0xc4c8b0, noise(i, 5)), false); // its cope, pale: from on the stair or off it she can see where the edge goes
   }
   const THB = TH0 - TURN; // where it breaks
   { // at its foot, where the kerb begins, a post with a lamp on it, and the ground trodden to the first step; at its top, what's left of a wall across the end, and another lamp by where the rope goes
-    const f = TH0 - (FOOT / N) * TURN, p = at(RO - 0.1, f + 0.03, 0); B.box(mats.stone, p.x, 0, p.z, 0.5, 1.7, 0.5, C(PALE), { ry: -f, tex: 1.2 }); lamp(p.x, 1.8, p.z);
+    const f = TH0 - (FOOT / N) * TURN, fy = (BREAK * FOOT) / N, p = at(WING, f, 0); B.box(mats.stone, p.x, -0.2, p.z, 0.5, 1.6, 0.5, C(PALE), { ry: -f, tex: 1.2 }); lamp(p.x, 1.5, p.z);
+    for (let k = 0; k < 5; k++) { const r = RO - 0.1 + (WING - RO) * (k + 0.5) / 5, v = at(r, f, 0); B.box(mats.stone, v.x, -0.3, v.z, (WING - RO) / 5 + 0.03, 0.3 + fy + 0.95 - k * 0.12, 0.28, tint(PALE, noise(k, 3), 0.18), { ry: -f, tex: 1.2 }); } // the wing wall
     const q = at(RI + 0.12, TH0 - 0.02, 0); B.box(mats.stone, q.x, 0, q.z, 0.4, 0.7, 0.4, C(PALE), { tex: 1.2 });
-    land.trodden([[TX - 13, TZ + 11], [TX - 6, TZ + 8], [TX - 2.4, TZ + 5.9], [TX + 0.4, TZ + 5.7]], 1.3, EARTH, 0.8); land.trodden([[TX - 0.5, TZ + 11.6], [TX - 1.4, TZ + 8], [TX + 0.6, TZ + 6]], 1.1, EARTH, 0.8);
-    for (const [r, h, w] of [[4.85, 1.35, 0.7], [5.5, 0.92, 0.62], [6.1, 0.98, 0.6], [6.68, 1.5, 0.55]]) { const v = at(r, THB + 0.02, BREAK - 0.3); B.box(mats.stone, v.x, v.y, v.z, 0.34, h + 0.3, w, tint(0xb8bca4, noise(r, 2)), { ry: -THB - Math.PI / 2 }); }
-    const l = at(6.68, THB + 0.02, BREAK); lamp(l.x, BREAK + 1.62, l.z); land.rag(l.x - 0.3, BREAK + 1.1, l.z + 0.12, 0.4, 0.9);
+    land.trodden([[TX - 13, TZ + 11], [TX - 6, TZ + 8], [TX - 2.4, TZ + 5.9], [TX + 0.4, TZ + 5.7]], 1.3, EARTH, 0.8); land.trodden([[TX - 1, TZ + 13], [TX + 0.9, TZ + 9.6]], 1.2, EARTH, 0.8); land.trodden([[TX - 0.5, TZ + 11.6], [TX - 1.4, TZ + 8], [TX + 0.6, TZ + 6]], 1.1, EARTH, 0.8);
+    for (const [r, h, w] of [[4.85, 1.35, 0.7], [5.45, 0.62, 0.5], [6.35, 0.4, 1.36], [7.45, 0.4, 0.88], [8.2, 1.5, 0.6]]) { const v = at(r, THB + 0.02, BREAK - 0.3); B.box(mats.stone, v.x, v.y, v.z, 0.34, h + 0.3, w, tint(0xb8bca4, noise(r, 2)), { ry: -THB - Math.PI / 2 }); }
+    const l = at(8.2, THB + 0.02, BREAK); lamp(l.x, BREAK + 1.62, l.z);
+    for (const i of [62, 66.5, 71]) { const a = TH0 - (i / N) * TURN, y = (BREAK * i) / N - 0.35, r = Ro(i) - 0.25; B.limb(mats.stone, at(RI - 0.1, a, y - 2.3), at(r, a, y - 0.12), 0.26, 0.22, C(TCOL), { n: 4 }); B.limb(mats.stone, at(RI, a, y - 0.12), at(r + 0.1, a, y - 0.12), 0.18, 0.18, C(TCOL), { n: 4 }); } // what holds the stand up
+    land.rag(l.x - 0.3, BREAK + 1.1, l.z + 0.12, 0.4, 0.9);
     const h = at(CR + 0.1, TH0, TOP + 0.4), o = at(7.6, TH0, TOP + 0.55); B.limb(mats.wood, V(h.x, TOP + 0.5, TZ + CR - 0.8), V(o.x, TOP + 0.75, o.z + 0.1), 0.12, 0.1, C(0x9a7850), { n: 5, end: true }); B.limb(mats.cloth, o, V(o.x + 0.06, TOP - 2.2, o.z), 0.06, 0.055, C(0xe0c480), { n: 4 }); land.rag(o.x + 0.05, TOP - 1.7, o.z, 0.3, 1.3); // a beam run out over the drop, and the end of a rope
   }
   for (let k = 0; k < 2; k++) B.box(mats.stone, ...at(4.95, THB + 0.1 + k * 0.12, BREAK).toArray(), 0.5, 0.35, 0.6, tint(0x9a9e88, k / 2), { ry: k * 0.7 });
@@ -278,7 +284,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   }
   const rope = {
     hook: at(CR + 0.1, TH0, TOP + 0.4), out: at(7.6, TH0, TOP + 0.6), foot: at(7.6, TH0, 0),
-    breakAt: at(6.0, THB + 0.05, BREAK), topAt: at(3.2, TH0, TOP), top: TOP, breakY: BREAK,
+    breakAt: at(6.5, THB + 0.06, BREAK), topAt: at(3.2, TH0, TOP), top: TOP, breakY: BREAK,
   };
 
   // ------------------------------------------------------------ the Holloway and the ash bridge, column K
@@ -288,26 +294,37 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   // way/holloway/ashbridge needs tool/pole, way/ashbridge/hillfoot passable once the Buzzard is beaten.
   // Through the gate the trunk runs level to the north, and a ramp goes down into the lane to the south.
   const east = gates.find((g) => g.side === 'east');
-  const gz = east ? east.at : 0, TZc = gz - 1.2, RZ = gz + 1.35, TR = 1.7, T0 = GX0 - 0.6, T1 = GX1 + 2.5, RAMPW = 1.0, HEWNB = 1.5;
+  const gz = east ? east.at : 0, TZc = gz - 1.2, RZ = gz + 1.46, T0 = GX0 - 0.6, T1 = GX1 + 2.5, RAMPW = 1.0, HEWNB = 1.5;
   if (east) {
-    // the ash trunk: an eight-sided log, grey bark, its top at the yard's level
-    // Somebeast's been along it with an adze: hewn flat on top, wide enough for two mice to pass, pale down the middle where it's walked, dark where the bark starts
-    const S = 10, HEWN = 1.5, bark = 0xa49c8a, cy = -TR * Math.cos(Math.PI / S); // so its top face lies at y = 0
-    for (let k = 0; k < 9; k++) for (let i = 0; i < S; i++) {
-      const xa = T0 + (T1 - T0) * k / 9, xb = T0 + (T1 - T0) * (k + 1) / 9, P = (x, q) => { const a = ((q % S) / S) * Math.PI * 2 + Math.PI / S, top = q % S === 0 || q % S === S - 1, r = TR * (top ? 1 : 0.94 + 0.14 * noise(x * 0.4 + q % S, q % S * 3)); if (q % S === 1 || q % S === S - 2) return V(x, -0.05 - 0.06 * noise(x * 0.9, q % S), TZc + Math.sign(Math.sin(a)) * (HEWN + 0.06 * noise(x, q % S))); return V(x, cy + r * Math.cos(a), TZc + r * Math.sin(a)); };
-      const K = (x, q) => { const t = Math.cos(((q % S) / S) * Math.PI * 2 + Math.PI / S), moss = sm((noise(x * 0.35, q % S + 2) - 0.45) * 4) * Math.max(0, t); if (q % S === 0 || q % S === S - 1) return C(0xd8c298).lerp(C(0xb49c70), noise(x * 0.8, q % S)); if (q % S === 1 || q % S === S - 2) return C(0x5e5444).lerp(C(0x6e8a40), moss * 0.7); return C(bark).lerp(C(0x7ea048), moss * 0.8).multiplyScalar(0.72 + 0.4 * t); };
-      B.quad(mats.wood, P(xa, i + 1), P(xb, i + 1), P(xb, i), P(xa, i), [K(xa, i + 1), K(xb, i + 1), K(xb, i), K(xa, i)], false, 1.6);
+    // The ash trunk, grey bark, a storm's work; and somebeast's been along it with an adze since: hewn flat, wide enough for two mice to
+    // pass, and boarded across. Its walk is level from edge to edge, and what's seen of it is what's felt.
+    const HEWN = HEWNB, bark = 0xa49c8a, RIM = [[HEWN, -0.01], [1.78, -0.3], [1.86, -1.2], [1.6, -2.2], [0.9, -3.05], [0, -3.32]], ROUND = [...RIM, ...RIM.slice(0, -1).reverse().map(([z, y]) => [-z, y])], n = 10;
+    const P = (x, i) => { const [z, y] = ROUND[i], q = i && i < ROUND.length - 1 ? noise(x * 0.4 + i, i * 3) - 0.5 : 0; return V(x, y + q * 0.16, TZc + z * (1 + q * 0.1)); };
+    const K = (x, i) => { const t = 1 + ROUND[i][1] / 3.3, moss = sm((noise(x * 0.35, i + 2) - 0.4) * 4) * t; return C(bark).lerp(C(0x7ea048), moss * 0.8).multiplyScalar(0.5 + 0.6 * t); };
+    for (let k = 0; k < n; k++) for (let i = 0; i < ROUND.length - 1; i++) { const xa = T0 + (T1 - T0) * k / n, xb = T0 + (T1 - T0) * (k + 1) / n; B.quad(mats.wood, P(xa, i + 1), P(xb, i + 1), P(xb, i), P(xa, i), [K(xa, i + 1), K(xb, i + 1), K(xb, i), K(xa, i)], false, 1.6); }
+    for (let x = T0, k = 0; x < T1 - 0.01; k++) { // the boards: pale down the middle where it's walked, darker to the edges, and every so often a new one
+      const xb = Math.min(T1, x + 0.62 + 0.3 * noise(k, 3)), q = noise(k * 1.3, 8), top = C(q > 0.82 ? 0xf0d8a4 : 0xd2bc90).multiplyScalar(0.84 + 0.26 * noise(k, 1)), edge = top.clone().multiplyScalar(0.72), Z = [HEWN, 0.62, -0.62, -HEWN], c = [edge, top, top, edge];
+      for (let i = 0; i < 3; i++) B.quad(mats.wood, V(x, 0, TZc + Z[i]), V(xb - 0.05, 0, TZc + Z[i]), V(xb - 0.05, 0, TZc + Z[i + 1]), V(x, 0, TZc + Z[i + 1]), [c[i], c[i], c[i + 1], c[i + 1]], false, 1.6);
+      B.quad(mats.wood, V(xb - 0.05, -0.004, TZc + HEWN), V(xb, -0.004, TZc + HEWN), V(xb, -0.004, TZc - HEWN), V(xb - 0.05, -0.004, TZc - HEWN), C(0x4a3c2c), false, 1.6); // the crack between
+      x = xb;
     }
-    // what's felt: a flat walk along its top. Nothing unseen keeps her on it (Jason, 2026-12-02: "In general we
-    // shouldn't be using invisible walls!"): step off and she falls into the gorge, and the fall sends her back.
+    // What's felt is that walk, and its rails, which hold (Jason, 2026-12-02: "In general we shouldn't be using invisible walls!": they're
+    // felt where they're seen). There's one place they don't, over the ruts, where whoever held it last went through: north side, and
+    // it's where the pole brings her up. So she can still go in, but not for walking straight ahead.
     B.feel(V(T0, 0, TZc + HEWN), V(T1, 0, TZc + HEWN), V(T1, 0, TZc - HEWN), V(T0, 0, TZc - HEWN));
-    for (const o of [-1, 1]) {
-      const z = TZc + o * (HEWN + 0.06);
-      for (let x = T0 + 2 + (o > 0 ? 1.5 : 0); x < T1 - 1; x += 3.5) {
-        const n = noise(x, o);
-        const e = V(x + (n - 0.4) * 1.2, 0.9 + n * 1.1, z + o * (0.7 + n * 0.8)); B.limb(mats.wood, V(x, -0.5, z), e, 0.24 + n * 0.08, 0.1, tint(0x988e7a, n), { n: 5, end: true }); if (n > 0.4) land.sprig(e.x, e.y - 0.3, e.z, o > 0 ? Math.PI / 2 : -Math.PI / 2, 1.1, 0.9, 'sprig', C(0xa8b04a), 0.3); // where a branch was
-      }
+    const RN = TZc - HEWN - 0.02, RS = TZc + HEWN + 0.02, SHORE = GX1 - 12.2; // (as far as the ground on the other side)
+    land.railed([[GX0 + 1.3, 0, RN], [GX0 + 7.3, 0, RN], [GX0 + 7.95, 0, RN + 0.55]], { broke: 1 }); land.railed([[GX0 + 9.6, 0, RN], [SHORE, 0, RN]], { broke: 0 }); // (its broken end's pushed in, so somebeast with a paw on the rail goes by the gap and not out of it)
+    land.railed([[GX0 - 0.2, 0, RS], [SHORE, 0, RS]]);
+    for (const [u, v, w] of [[7.62, -0.16, 0.4], [8.3, -0.2, 0.62], [9.0, -0.14, 0.46], [9.45, -0.2, 0.36]]) B.box(mats.wood, GX0 + u, v, RN + 0.06, w, 0.2, 0.26, C(0xf0dcac), { ry: v * 2, solid: false }); // the trunk's edge torn pale with it
+    for (const o of [-1, 1]) for (let x = T0 + 3.4 + (o > 0 ? 1.5 : 0); x < SHORE; x += 3.5) { // where its branches were: out from under the walk, and one or two of them living yet
+      const q = noise(x, o), a = V(x, -0.75, TZc + o * 1.7), e = V(x + (q - 0.4) * 1.2, 0.35 + q * 0.5, TZc + o * (2.7 + q * 0.7)); if (o > 0 && x < GX0 + 9.6) continue; // (the ramp's that side)
+      B.limb(mats.wood, a, e, 0.2 + q * 0.08, 0.09, tint(0x988e7a, q), { n: 5, end: true }); if (q > 0.4) land.sprig(e.x, e.y - 0.3, e.z, o > 0 ? Math.PI / 2 : -Math.PI / 2, 1.1, 0.9, 'sprig', C(0xa8b04a), 0.3);
     }
+    land.change((t) => t.burnt('place/ashbridge'), (G) => { // and once they've burnt it: black boards, black bark, and red in the cracks until she's rung
+      for (let x = T0, k = 0; x < T1 - 0.01; k++) { const xb = Math.min(T1, x + 0.62 + 0.3 * noise(k, 3)), c = tint(0x3a322c, noise(k, 1), 0.3), e = c.clone().multiplyScalar(0.7), Z = [HEWN, 0.62, -0.62, -HEWN]; for (let i = 0; i < 3; i++) { const a = i ? c : e, b = i === 2 ? e : c; G.quad(mats.wood, V(x, 0.012, TZc + Z[i]), V(xb - 0.05, 0.012, TZc + Z[i]), V(xb - 0.05, 0.012, TZc + Z[i + 1]), V(x, 0.012, TZc + Z[i + 1]), [a, a, b, b], false, 1.6); } x = xb; }
+      const O = (v) => V(v.x, v.y - 0.02, TZc + (v.z - TZc) * 1.03); for (let k = 0; k < n; k++) for (let i = 0; i < ROUND.length - 1; i++) { const xa = T0 + (T1 - T0) * k / n, xb = T0 + (T1 - T0) * (k + 1) / n, c = tint(0x2e2622, noise(k, i), 0.3); G.quad(mats.wood, O(P(xa, i + 1)), O(P(xb, i + 1)), O(P(xb, i)), O(P(xa, i)), c, false, 1.6); }
+    });
+    land.change((t) => t.burnt('place/ashbridge') && !t.rung, (G) => { for (let k = 0; k < 16; k++) { const i = 1 + (k * 3) % (ROUND.length - 2), x = T0 + 0.8 + ((k * 0.618) % 1) * (T1 - T0 - 2), a = P(x, i), b = P(x, i - 1), v = a.clone().lerp(b, 0.4), s = 0.1 + 0.08 * noise(k, 2); G.lump(mats.ember, v.x, v.y, TZc + (v.z - TZc) * 1.03, s * 1.6, s * 0.6, s * 0.7, C(k % 3 ? 0xff7a30 : 0xffb050), { n: 4, rings: 1, jitter: 0.3, dark: 0.8, light: 1 }); } });
     // the stub of its crown, broken under the gate
     for (let k = 0; k < 5; k++) B.box(mats.wood, T0 + 0.6 + k * 0.3, -2.6 - k * 0.6, TZc + (noise(k, 4) - 0.5) * 3, 0.25, 1.6, 0.25, C(0x6e685c), { ry: k, solid: false });
     // the ramp down into the lane, beside the trunk
@@ -324,6 +341,8 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
         if (o > 0) B.quad(mats.stone, d, c, b, a, side, true); else B.quad(mats.stone, a, b, c, d, side, true);
       }
     }
+    const down = (z, a, b) => { const n = Math.round((b - a) / 1.8), p = []; for (let k = 0; k <= n; k++) { const x = a + (b - a) * k / n; p.push([x, ry(x), z]); } return p; };
+    const outer = down(RZ + RW - 0.03, GX0 + 0.5, R1 - 1.1); outer[0][2] += 0.3; land.railed(outer); land.railed(down(RZ - RW + 0.05, GX0 + 0.5, R1 - 1.1)); // a rail each side of it, to where a step off is only a step
     for (let k = 0; k < 9; k++) { // ruts and stones in the lane
       const x = GX0 + 7 + noise(k, 3) * 10, z = gz - 20 + k * 5 + noise(3, k) * 2;
       if (Math.abs(z - gz) < 6) continue; // clear of the ramp, the trunk's shadow and the vault
@@ -417,8 +436,9 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     const was = m.onBeforeRender, box = m.geometry.boundingBox, far = FAR.get(m.material) ?? Infinity;
     m.onBeforeRender = (r, sc, camera) => { was.call(m, r, sc, camera); m.geometry.setDrawRange(0, box.distanceToPoint(camera.position) > (sc.fog && sc.fog.far < 20 ? 48 : far) ? 0 : Infinity); };
   }
+  const changes = land.changes.map((t) => { const own = t.builder.meshes(); for (const m of own) { m.visible = false; meshes.push(m); } return { when: t.when, meshes: own, bvh: t.builder.solid.length ? t.builder.bvh() : null, on: false }; });
   return {
-    meshes, bvh: B.bvh(), height, waterAt: land.waterAt, start, rope,
+    meshes, changes, bvh: B.bvh(), height, waterAt: land.waterAt, start, rope,
     gates: gates.map((g) => ({ ...g, p: V(g.side === 'east' ? X1 : g.side === 'west' ? X0 : g.at, 0, g.side === 'south' ? Z1 : g.side === 'north' ? Z0 : g.at) })),
     // the land's gates (obstacles that go when a way opens), each with its own meshes and collider
     landGates: land.gates.map((g) => ({ way: g.way, what: g.what, meshes: g.builder.meshes(), bvh: g.builder.solid.length ? g.builder.bvh() : null })),

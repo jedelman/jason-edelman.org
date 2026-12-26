@@ -33,7 +33,7 @@ const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k)
 const out = (k) => 1 - (1 - k) * (1 - k), inn = (k) => k * k, TAU = Math.PI * 2;
 const col = new THREE.Color(), pt = new THREE.Vector3(), quat = new THREE.Quaternion(), eul = new THREE.Euler(), scl = new THREE.Vector3(), mtx = new THREE.Matrix4(), off = new THREE.Vector3();
 
-const DARK = 0x161210, STEEL = 0xcfd6da, IRON = 0x5c5f66, WOOD = 0x7a5530, BRASS = 0xc89a35, POT = 0xb0883c;
+const DARK = 0x161210, STEEL = 0xcfd6da, IRON = 0x5c5f66, WOOD = 0x7a5530, BRASS = 0xc89a35, POT = 0x4c4e5a;
 const cache = new Map(); // a beast of the same kind and dress shares its geometry
 
 /** Gathers coloured parts, each stuck to one joint. */
@@ -161,7 +161,7 @@ export const BIRDS = {
   kingfisher: W({ body0: 0x1a8ac0, wingc: 0x1470a8, beakc: 0x26262a, belly: 0xf08030, body: [0.17, 0.19, 0.24], leg: 0.12, head: 0.16, beak: [0.36, 0.045, 0], wing: [0.45, 0.24], tail: [0.16, 0.1] }),
   wren: W({ body0: 0x9a6232, wingc: 0x7c4a24, beakc: 0x4a3a2a, belly: 0xe0c498, body: [0.16, 0.17, 0.2], leg: 0.14, head: 0.13, beak: [0.12, 0.025, 0], wing: [0.3, 0.2], tail: [0.2, 0.08], cock: 1 }),
 };
-export const SNAKES = { adder: { a: 0xb8a878, b: 0x2c241c, eye: 0xe83a1a, n: 15, r: 0.15 }, reed: { a: 0x7a8a44, b: 0x26301c, eye: 0xe8a01a, n: 15, r: 0.15 }, eel: { a: 0x3c4a3e, b: 0x2c382e, eye: 0xd8e0a0, n: 16, r: 0.17, fin: 1 } };
+export const SNAKES = { adder: { a: 0x8c4a22, b: 0x15100c, eye: 0xffc83a, n: 15, r: 0.17 }, reed: { a: 0x7a8a44, b: 0x26301c, eye: 0xe8a01a, n: 15, r: 0.15 }, eel: { a: 0x3c4a3e, b: 0x2c382e, eye: 0xd8e0a0, n: 16, r: 0.17, fin: 1 } };
 
 // ---------------------------------------------------------------- a two-legged beast
 export function makeBeast(species, opts = {}) {
@@ -240,8 +240,11 @@ function makeWalker(name, o) {
     M.bone('helm', 'head', 0, ky * 0.36, -0.005);
     const c = o.helmC ?? POT;
     if (o.helm === 'cone') { P('helm', CONE, IRON, kx * 1.12, 0.32, kz * 1.05, 0, 0.13, 0); P('helm', CYL, 0x8a8a90, kx * 1.15, 0.05, kz * 1.08, 0, 0, 0); P('helm', BOX, 0x8a8a90, 0.035, 0.16, 0.03, 0, -0.06, kz * 1.0); }
-    else if (o.helm === 'kettle') { P('helm', DISC, c, kx * 1.75, 0.035, kz * 1.65, 0, 0, 0); P('helm', DOME, c, kx * 1.12, ky * 1.05, kz * 1.05, 0, 0.01, 0); P('helm', BALL, DARK, 0.035, 0.035, 0.035, 0, ky * 1.08, 0); }
-    else { P('helm', TAPER, c, kx * 1.22, ky * 1.35, kz * 1.16, 0, ky * 0.5, 0, 0, 0, 0, 0.38); P('helm', DISC, 0xd8b060, kx * 1.3, 0.045, kz * 1.24, 0, -0.01, 0, 0, 0, 0, 0.1); P('helm', BOX, 0x3a3230, 0.05, 0.045, 0.36, 0, ky * 0.55, -kz * 1.1 - 0.17, 0.12); }
+    else { // fat and straight in the side, with a long pale handle up behind, and never a brim: a beast in a wide or a gold-rimmed one was taken for folk in a straw hat. The same as crews.js draws, and Tally's tally on the front
+      const R = Math.max(kx, kz) * 1.33, H = ky * 0.95 + 0.06, chalk = c > 0x808080 ? 0x2a2224 : 0xf6f2e6; P('helm', DISC, c, R, H, R, 0, H / 2 - 0.03, 0, 0, 0, 0, 0.25); P('helm', DISC, 0x24242c, R * 1.03, 0.03, R * 1.03, 0, -0.02, 0);
+      P('helm', BOX, 0x24242c, 0.1, 0.05, 0.12, 0, H * 0.62, -R - 0.04); P('helm', BOX, 0xc89858, 0.062, 0.062, 0.5, 0, H * 0.62 + 0.13, -R - 0.29, 0.5); for (const s of [-1, 1]) P('helm', BOX, 0x24242c, 0.09, 0.04, 0.13, s * (R + 0.04), H * 0.55, 0);
+      for (let k = 0; k < 4; k++) P('helm', BOX, chalk, 0.026, H * 0.62, 0.02, (k - 1.5) * 0.056, H * 0.46, R * 0.98 - Math.abs(k - 1.5) * 0.012, 0, 0, 0, 0); P('helm', BOX, 0xd83a2a, 0.028, H * 0.98, 0.022, 0, H * 0.46, R * 0.98 + 0.012, 0, 0, 1.1, 0);
+    }
   }
   // arms and legs
   const A = sp.arm, ar = sp.armR, sleeve = bare ? fur : cloth, hand = sp.hands || ar * 1.35;
@@ -372,6 +375,9 @@ function walkerPose(rig, M, sp, o) {
           else { tgt[RX] = 0.1; tgt[RE] = -1.3; if (long) { aim = 1; ax = 0; ay = 0.35; az = 1; tgt[RX] = -0.1; } }
           tgt[GL] -= 0.22; tgt[KL] += 0.34; tgt[GRR] += 0.12; tgt[KR] += 0.34;
           set(SX, 0.05, T * 0.62, sp.chest[2] + 0.27 - (s.jolt || 0) * 0.16, -0.05, 0.08); tgt[CR] -= (s.jolt || 0) * 0.3; break;
+        case 'spent': { // no breath left: bent over it and heaving, the blade's point down, and the shield (k: she's asked for it) half up and no more
+          const h = Math.sin(time * 9.5); ease = 13; tgt[CR] = 0.5 + h * 0.09; tgt[HR] += 0.1; tgt[NR] = 0.16 - h * 0.12; tgt[HY] -= 0.08 - h * 0.012; tgt[NT] = 0; set(LX, -0.55 * k, 0, 0.16, -0.35 - 0.5 * k); set(RX, 0.12, 0, -0.14, -0.2); tgt[WR] = 0.3;
+          tgt[GL] -= 0.2; tgt[KL] += 0.4; tgt[GRR] -= 0.1; tgt[KR] += 0.4; if (k) set(SX, 0.1, T * 0.4, sp.chest[2] + 0.24, -0.1, 0.25); break; }
         case 'roll': { // tucked, right over
           ease = 60; const over = act.back ? -k * TAU : k * TAU; tgt[HR] = over; tgt[HY] = -L * 0.42 + Math.sin(k * Math.PI) * 0.16; tgt[CR] = 0.75; tgt[NR] = 0.6;
           set(LX, -1.2, 0, 0.1, -1.9); set(RX, -1.2, 0, -0.1, -1.9); tgt[GL] = tgt[GRR] = -1.9; tgt[KL] = tgt[KR] = 2.1; tgt[WR] = -0.4; tgt[NT] = 0;
@@ -528,7 +534,7 @@ function makeSnake(name, o) {
     const act = s.act, a = act?.a, st = act?.st, k = clamp(act?.k ?? 0), p = rig.root.position, f = rig.root.rotation.y, scale = rig.size, gap = span * scale;
     if (!trail.length || Math.hypot(trail[0].x - p.x, trail[0].z - p.z) > 4) { trail.length = 0; let tx = p.x, tz = p.z; for (let i = 0; i < 4 * n + 6; i++) { trail.push({ x: tx, y: p.y, z: tz }); const q = f + Math.sin(i * 0.2) * 0.9; tx -= Math.sin(q) * gap * 0.25; tz -= Math.cos(q) * gap * 0.25; } }
     if (Math.hypot(trail[0].x - p.x, trail[0].z - p.z) > gap * 0.25) { const last = trail.pop(); last.x = p.x; last.y = p.y; last.z = p.z; trail.unshift(last); }
-    const L = st === 'w' ? 0.62 * out(k) : st === 'a' ? lerp(0.5, 0.1, k) : st === 'r' ? lerp(0.05, 0.16, k) : a === 'dazed' ? 0.1 : a === 'threat' ? 0.55 : a === 'sleep' ? 0 : 0.24 + Math.sin(time * 1.6) * 0.03;
+    const L = st === 'w' ? 0.62 * out(k) : st === 'a' ? lerp(0.5, 0.1, k) : st === 'r' ? lerp(0.05, 0.16, k) : a === 'dazed' ? 0.1 : a === 'threat' ? 0.55 : a === 'sleep' ? 0 : 0.34 + Math.sin(time * 1.6) * 0.03;
     lift += (L - lift) * (1 - Math.exp(-(st === 'a' ? 40 : 12) * dt)); reach += ((st === 'w' ? -0.3 * k : st === 'a' ? 0.35 : 0) - reach) * (1 - Math.exp(-(st === 'a' ? 45 : 14) * dt)); limp += ((a === 'down' ? 1 : 0) - limp) * (1 - Math.exp(-6 * dt));
     const sway = a === 'dazed' ? Math.sin(time * 4) * 0.3 : Math.sin(time * 1.9) * (a === 'sleep' ? 0 : 0.07) * (1 - limp), h = lift * (1 - limp);
     j.head.position.set(sway * 0.5, R + h, reach); j.head.rotation.set(st === 'w' ? -0.35 * k : st === 'a' ? 0.1 : h * 0.4, sway, limp * 2.7);

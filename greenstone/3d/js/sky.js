@@ -11,6 +11,9 @@
 // - The Burning (fire/burning) colours the air. A place the crews burn stands a smoke over its quarter for the week it
 //   burns, that shows from the Library's lawn, with the fire on its underside at night; it's thinner the week after, and
 //   then there's none. Ash falls near a fire and downwind of it. At red sky there is no morning.
+// - All the smoke there is is drawn here, in one draw. A hearth's is pale, thin and nearly straight, to be steered by from ninety
+//   paces, and beside it there's none (hearths.js says which: chimneys). A camp's is dark, and leans (crews.js: sat).
+// - After dark a lantern out of doors lights what's by it (land.js: landmarks.lanterns), so a way up is lighter than what's beside it.
 // - When Mercy has been rung the smoke goes, and the night after it is the clearest there is. When she has rung the second
 //   time it comes on to deep night, whatever the hour was.
 // - Weeks can go by in the picture (pass): the light goes round, and by morning the week and its weather are the new one's.
@@ -21,22 +24,17 @@
 // light (null gives it back), pass(weeks, seconds, at) and passing (below).
 import * as THREE from 'three';
 import { noise } from './kit.js';
-import { CLEAR, HAZE, LAYER, KINDS, AIR_GLSL, installFogBank, setAir, sendAir, rollWeather, weekSeed, mapRoofs, makeCoat, dress, makeFalling } from './weather.js';
+import { CLEAR, HAZE, LAYER, KINDS, AIR_GLSL, installFogBank, setAir, sendAir, rollWeather, weekSeed, mapRoofs, makeCoat, LAMPS, dress, makeFalling } from './weather.js';
 
 // Every sentence of this file a player can read, and where it came from.
 export const WORDS = {
-  day: { // each once in a save, the first time it's so where she's standing (remark, below). After that the sky says it
-    fog: 'Fog in the vales. The high ground stands clear of it.', // new
+  day: { // each once in a save, the first time it's so where she's standing (remark, below). After that the sky says it. Fog, ash and sparks are all to be seen, so nothing's said of them
     clear: 'A clear day. It won\'t last.', // new
     rain: 'Rain, and it means to stay.', // new
     frost: 'Frost. The grass is stiff with it.', // new
     snow: 'Snow in the night. It shows who has been by.', // new
     wind: 'A wind, and the leaves gone with it.', // new
     storm: 'Thunder about.', // new
-  },
-  burning: { // and what a fire puts in the air
-    ash: 'There\'s ash in the air.', // new
-    embers: 'There are sparks on the wind.', // new
   },
   redsky: 'No morning came. The sky is red.', // new
 };
@@ -99,7 +97,7 @@ export function makeSky({ scene, camera, G }) {
 
   // ---------------------------------------------------------------- the vault: the dome, the sun, the moon, the stars
   const vault = new THREE.Group(); scene.add(vault);
-  const T = { value: 0 }, dir = new THREE.Vector3(0, 1, 0), moonDir = new THREE.Vector3(0, 1, 0), glow = C(0), eastCol = C(0);
+  const T = { value: 0 }, dir = new THREE.Vector3(0, 1, 0), moonDir = new THREE.Vector3(0, 1, 0), glow = C(0), eastCol = C(0), topLit = C(0);
   const noiseTex = (() => { // a tile of cloud, 32 texels square, the size the era's texture memory held
     const n = 32, d = new Uint8Array(n * n * 4), v = (x, y, p, s) => { const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, w = y - yi, h = (a, b) => weekSeed(((a % p) + p) % p * 57 + ((b % p) + p) % p, s), f = (t) => t * t * (3 - 2 * t); return lerp(lerp(h(xi, yi), h(xi + 1, yi), f(u)), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), f(u)), f(w)); };
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) d.fill(255 * (0.55 * v(x / 8, y / 8, 4, 1) + 0.3 * v(x / 4, y / 4, 8, 2) + 0.15 * v(x / 2, y / 2, 16, 3)), (y * n + x) * 4, (y * n + x) * 4 + 4);
@@ -193,30 +191,32 @@ void main() {
     } };
   })();
 
-  // ---------------------------------------------------------------- smoke over what has burnt
-  const SMOKE = 700, smokeGeo = new THREE.InstancedBufferGeometry();
+  // ---------------------------------------------------------------- smoke, all of it: over what has burnt, dark and wide, and
+  // over every hearth with a fire in it, pale and thin and nearly straight, so a fire can be steered by
+  const SMOKE = 1000, smokeGeo = new THREE.InstancedBufferGeometry();
   smokeGeo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); smokeGeo.setIndex([0, 1, 2, 0, 2, 3]);
-  const smokeAt = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4), smokeOf = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4); // where it rises from and when; how high, how wide, how thick, how much fire's under it (2: it's not a puff but the fire's own light)
+  const smokeAt = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4), smokeOf = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4); // where it rises from and when; how high, how wide, how thick, how much fire's under it (2: it's not a puff but the fire's own light. -1: a hearth's)
   smokeGeo.setAttribute('base', smokeAt); smokeGeo.setAttribute('kind', smokeOf); smokeGeo.instanceCount = 0;
   const puffTex = (() => { const n = 32, d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x - 15.5, y - 15.5) / 15.5, k = (y * n + x) * 4, q = noiseTex.image.data[k] / 255; d.fill(255 * (0.45 + 0.55 * q), k, k + 3); d[k + 3] = 255 * clamp((1 - r) * 2.2 * (0.45 + q) - 0.05); } const t = new THREE.DataTexture(d, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
-  const smokeU = { uTime: T, uPuff: { value: puffTex }, uWind: { value: new THREE.Vector2(-1, 0) }, uCol: { value: C(0x3a3430) }, uTop: { value: C(0x8a8078) }, uFire: { value: C(0xff5a1c) }, uFireA: { value: 0 }, uAmt: { value: 1 }, uFar: { value: 0.72 }, uGlow: { value: 0 } };
+  const smokeU = { uTime: T, uPuff: { value: puffTex }, uWind: { value: new THREE.Vector2(-1, 0) }, uCol: { value: C(0x3a3430) }, uTop: { value: C(0x8a8078) }, uFire: { value: C(0xff5a1c) }, uFireA: { value: 0 }, uAmt: { value: 1 }, uFar: { value: 0.72 }, uGlow: { value: 0 }, uPale: { value: C(0xffffff) }, uNight: { value: 0 } };
   const smoke = new THREE.Mesh(smokeGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: smokeU,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, // so a puff covers and a glow adds, in the one draw
     vertexShader: `attribute vec4 base; attribute vec4 kind; uniform float uTime; uniform vec2 uWind; varying vec2 vUv; varying vec3 vP; varying vec3 vL; varying float vG;
 void main() {
-	float life = fract( base.w + uTime * 0.021 ), k = fract( base.w * 13.7 ), tall = step( 0.1, kind.w );
+	float life = fract( base.w + uTime * 0.021 ), k = fract( base.w * 13.7 ), tall = step( 0.1, kind.w ), pale = step( kind.w, -0.5 );
 	vec3 p = base.xyz + vec3( 0.0, kind.x * pow( life, 1.45 ), 0.0 ); // slow off the ground, so it's a column there and not a string of beads
-	p.xz += uWind * kind.x * mix( life * life * 0.5, pow( life, 1.6 ) * 0.95, tall ) + vec2( sin( life * 9.0 + k * 20.0 ), cos( life * 7.0 + k * 31.0 ) ) * kind.y * mix( 0.5, 0.36, tall ) * life;
+	p.xz += uWind * kind.x * mix( life * life * 0.5, pow( life, 1.6 ) * 0.95, tall ) * ( 1.0 - 0.55 * pale ) + vec2( sin( life * 9.0 + k * 20.0 ), cos( life * 7.0 + k * 31.0 ) ) * kind.y * mix( 0.5, 0.36, tall ) * life;
 	float w = kind.y * ( 0.36 + 1.5 * life ), a = k * 6.28 + uTime * 0.05 * ( k - 0.5 );
 	if ( kind.w > 1.5 ) { life = 0.2; p = base.xyz; a = 0.0; w = kind.y * ( 0.94 + 0.06 * sin( uTime * 5.0 + base.x ) * sin( uTime * 3.1 + base.z ) ); }
-	vec2 q = position.xy * w; q = vec2( q.x * cos( a ) - q.y * sin( a ), q.x * sin( a ) + q.y * cos( a ) );
+	if ( pale > 0.5 ) a *= 0.12; // drawn up long and hardly turning, so they run into one another: a thread, and not beads on one
+	vec2 q = position.xy * w * vec2( 1.0, 1.0 + 1.5 * pale ); q = vec2( q.x * cos( a ) - q.y * sin( a ), q.x * sin( a ) + q.y * cos( a ) );
 	vUv = position.xy * 0.5 + 0.5; vP = p; vL = vec3( life, abs( kind.z ) * smoothstep( 0.0, 0.05, life ) * ( 1.0 - smoothstep( 0.55, 1.0, life ) ), kind.w );
-	if ( kind.z < 0.0 ) vL.y *= smoothstep( 26.0, 55.0, distance( base.xyz, cameraPosition ) ); // over a captain's ground: it's there from anywhere but there
+	if ( kind.z < 0.0 ) { float n = kind.y < 1.75 ? 18.0 : 26.0; vL.y *= smoothstep( n, n * 2.1, distance( base.xyz, cameraPosition ) ); } // over a captain's ground, or a camp: it's there from anywhere but there
 	vG = p.y + q.y - base.y;
 	gl_Position = projectionMatrix * ( viewMatrix * vec4( p, 1.0 ) + vec4( q, 0.0, 0.0 ) );
 }`,
     fragmentShader: `${AIR_GLSL}
-uniform sampler2D uPuff; uniform vec3 uCol, uTop, uFire; uniform float uFireA, uAmt, uFar, uGlow; varying vec2 vUv; varying vec3 vP; varying vec3 vL; varying float vG;
+uniform sampler2D uPuff; uniform vec3 uCol, uTop, uFire, uPale; uniform float uFireA, uAmt, uFar, uGlow, uNight; varying vec2 vUv; varying vec3 vP; varying vec3 vL; varying float vG;
 void main() {
 	if ( vL.z > 1.5 ) {
 		float g = max( 0.0, 1.0 - 2.0 * length( vUv - 0.5 ) ); g *= g * vL.y * uGlow * uAmt * ( 1.0 - 0.6 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 40.0, 95.0, distance( vP, cameraPosition ) ); // from near by it's the air that's lit, and a sheet of light would cut the walls
@@ -224,6 +224,13 @@ void main() {
 		gl_FragColor = vec4( mix( uFire * vec3( 0.75, 0.5, 0.7 ), uFire, g ) * g, 0.0 ); return;
 	}
 	vec4 t = texture2D( uPuff, vUv ); float a = t.a * vL.y * uAmt, d = distance( vP, cameraPosition );
+	if ( vL.z < -0.5 ) { // a hearth's: as light as the sky it stands in, and lit from under at the foot of it
+		a = min( 0.9, t.a * vL.y * ( 1.0 + 1.1 * uNight * smoothstep( 22.0, 55.0, d ) ) ) * ( 1.0 - 0.92 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 3.0, 30.0, d );
+		if ( a < 0.02 ) discard;
+		vec3 c = uPale * ( 0.72 + 0.4 * t.r ) * ( 1.12 - 0.3 * vUv.x ) + uFire * exp( -vL.x * 16.0 ) * ( 0.12 + 0.3 * uNight );
+		c = mix( c, gsAirward( gsSky.rgb, normalize( vP - cameraPosition ), smoothstep( 50.0, 240.0, d ) ), 0.6 * smoothstep( 70.0, 330.0, d ) );
+		gl_FragColor = vec4( c * a, a ); return;
+	}
 	a *= ( 1.0 - 0.92 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 1.5, 9.0, d ) * smoothstep( -0.3, 0.3 + 1.4 * vL.z, vG );
 	if ( a < 0.02 ) discard;
 	vec3 c = mix( uCol, uTop, smoothstep( 0.05, 0.8, vL.x ) ) * ( 0.7 + 0.5 * t.r );
@@ -241,7 +248,7 @@ void main() {
 
   // ---------------------------------------------------------------- the state
   let X = null, renderer = null, roofs = null, time = 0, dark = 0, ready = false;
-  let hour = 8, week = 0, season = 'season/autumn', kind = CLEAR ? 'clear' : 'fog', phase = 'haze', rung = false, night = 0, alt = 30, grey = 0;
+  let hour = 8, week = 0, season = 'season/autumn', kind = CLEAR ? 'clear' : 'fog', phase = 'haze', rung = false, night = 0, alt = 30, grey = 0, drifted = 0; // drifted: how far the bank's top has gone along on the wind
   let shown = null, dirty = false, tell = -1, saveT = 0, toldDusk = false, toldNight = false, snap = true, fair = false, asleep = false, starry = 0;
   const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
   // ?weather=rain (or auto, the week's own), ?hour=17.5 for a look at one. ?manual keeps the ordinary fog unless it's asked.
@@ -278,7 +285,7 @@ void main() {
     const t = Math.PI + (a < 0.8 ? (a - 0.4) * 1.6 : (a - 0.9) * 26); wind.dx = Math.cos(t); wind.dz = Math.sin(t); wind.v = k.wind;
     drawMoon(moonPhase());
     weather.kind = kind; weather.thunder = !!k.thunder;
-    weather.line = rung && fair ? '' : phase === 'redsky' && !rung ? WORDS.redsky : WORDS.day[kind];
+    weather.line = rung && fair ? '' : phase === 'redsky' && !rung ? WORDS.redsky : WORDS.day[kind] || '';
     seasonTone();
   }
   function seasonTone() {
@@ -454,9 +461,17 @@ void main() {
     }
     tracks.instanceMatrix.needsUpdate = true;
   }
+  /** The lanterns out of doors (land.js): the nearest dozen to her light what's by them (weather.js, dress). */
+  let lamps = null;
+  function nearLamps() {
+    lamps ||= [...(X.lib.landmarks?.lanterns || [])];
+    const p = X.P.pos, d = (l) => (l.x - p.x) ** 2 + (l.z - p.z) ** 2; lamps.sort((a, b) => d(a) - d(b));
+    coat.uLamps.value.forEach((l, i) => { const at = lamps[i], on = at && d(at) < 3000; l.set(on ? at.x : 0, on ? at.y : -999, on ? at.z : 0, on ? l.w : 0); }); // (from fifty-odd paces the flame's all there is to see)
+  }
   // What's burning. The Burning has a column over every cell of it, always. A place the crews have lit has one great smoke
   // this week, tall enough to be seen over the Library's wall from the lawn, and a lesser one by it; next week, a thin one.
-  const fires = [];
+  const fires = [], BANKED = new Set(['place/lammas', 'place/springhead']);
+  let hearthsAs = 0; const hearthKey = () => { let k = X?.sys?.hearths ? 1 : 0; for (const c of X?.sys?.hearths?.chimneys || []) k += 7 + c.x * 3 + c.z; for (const id of X?.crews?.sat || []) k += 1000 * id.length; return k; }; // (they're lit after the sky's made, and one by one)
   function raiseSmoke() {
     if (!X) return;
     let n = 0; const rows = X.world.rows; fires.length = 0;
@@ -467,6 +482,15 @@ void main() {
       }
     };
     const glow = (x, y, z, wide, how) => { if (n < SMOKE) { smokeAt.setXYZW(n, x, y, z, 0.2); smokeOf.setXYZW(n++, 0, wide, how, 2); } };
+    // The hearths': every one with a fire in it (hearths.js says which, and where it comes out), and the mill's chimney, where
+    // somebeast always has one. And from two there's a thread before she has ever been: they're banked, and they're the two near a
+    // hard fight (Lammas Field's, past Gnaw's yard, and the Springhead's, under the Granary).
+    const L = X.lib, H = X.sys?.hearths, M = L.landmarks?.millChimney; if (M) column(M.x, M.z, 202, 16, 24, 0.85, 0.42, -1, M.y + 0.1);
+    for (const [i, c] of (H?.chimneys || []).entries()) column(c.x, c.z, 210 + i, 22, 36, 0.95, 0.58, -1, c.y);
+    for (const h of H?.list || []) if (!h.lit && BANKED.has(h.place)) column(h.pos.x, h.pos.z, 205, 16, 24, 0.75, 0.4, -1, Math.max(h.pos.y, L.height(h.pos.x, h.pos.z)) + 0.9);
+    // and a crew's camp, while they're sat at it (crews.js): dark, and it leans; near it she can see the fire
+    for (const [i, id] of (X.crews?.sat || []).entries()) { const c = L.camps[id]; column(c.x, c.z, 240 + i, 22, 34, 1.7, -0.72, 0.5, L.height(c.x, c.z) + 1); }
+    hearthsAs = hearthKey();
     for (const [k, alts] of G.w.facts) {
       if (!k.startsWith('place/') || !k.endsWith('\u0000burnt') || !alts.some((v) => v.node === YES)) continue;
       const id = k.slice(0, -6), glyphs = X.world.places[id]?.glyphs; if (!glyphs) continue;
@@ -576,7 +600,11 @@ void main() {
     glow.multiplyScalar(sunk); eastCol.copy(cur.east).multiplyScalar(lerp(1, 0.6, night * kr) * sunk); grown(eastCol, grey * 0.6);
     LAYER.t0 = air.t0; LAYER.t1 = air.t1; LAYER.near = air.near; LAYER.far = air.far; LAYER.down[0] = air.d0; LAYER.down[1] = air.d1;
     LAYER.thick = CLEAR ? 0 : air.thick; LAYER.veil = clamp(Math.max(air.veil, 0.4 * night * (lit ? 0.4 : 1)), 0, 1);
-    setAir({ sun: useMoon ? moonDir : dir, glow, east: eastCol, eastA: cur.eastA * (0.55 + 0.45 * night) * D_ * (1 - 0.6 * g), sky: horizon });
+    // From above, the bank has a top (weather.js): deep at sunrise, and by noon in summer the sun's through it to the grass.
+    const high = sm(8, 58, alt) * (1 - g) * day; LAYER.cover = 0.44 - 0.4 * high + 0.08 * night - 0.1 * starry;
+    LAYER.drift[0] = -wind.dx * drifted; LAYER.drift[1] = -wind.dz * drifted;
+    topLit.copy(pal[6]).multiplyScalar(0.36 * strength * lerp(1, air.sun, 0.7) * sunk * D_ * (0.55 + 0.45 * low));
+    setAir({ sun: useMoon ? moonDir : dir, glow, east: eastCol, eastA: cur.eastA * (0.55 + 0.45 * night) * D_ * (1 - 0.6 * g), sky: horizon, lit: topLit, white: 0.75 * kr });
 
     // the vault
     const seen = dark < 0.5, clearer = 1 - air.cover;
@@ -596,10 +624,11 @@ void main() {
     if (clearNight > 0.01) domeU.uTurn.value.setFromMatrix4(m4.makeRotationFromQuaternion(quat.copy(stars.quaternion).invert()).premultiply(BAND.m));
 
     // smoke
-    smoke.visible = seen && smokeGeo.instanceCount > 0 && smokeU.uAmt.value > 0.01;
+    smoke.visible = seen && smokeGeo.instanceCount > 0;
     smokeU.uAmt.value += ((rung && !shown?.phase ? 0 : 1) - smokeU.uAmt.value) * (snap ? 1 : 1 - Math.exp(-dt / 6));
     const lum = lerp(1, 0.42, night) * (1 - 0.35 * g); // dark against any sky, and lit by whatever the sky is
     smokeU.uCol.value.setRGB(0.05, 0.042, 0.038).multiply(pal[3]).multiplyScalar(lum); smokeU.uTop.value.setRGB(0.21, 0.185, 0.17).multiply(pal[3]).multiplyScalar(lum * lum).lerp(tmp.copy(horizon).multiplyScalar(0.55), 0.3);
+    smokeU.uPale.value.copy(horizon).multiplyScalar(0.6).add(tmp.copy(pal[3]).multiplyScalar(0.3 * pal[5])).add(tmp.copy(pal[6]).multiplyScalar(0.12 * pal[7] * strength)).lerp(tmp.setRGB(0.4, 0.33, 0.33), 0.85 * red) /* under a red sky it's the one thing that isn't */; smokeU.uNight.value = Math.max(night, 0.6 * g);
     smokeU.uFireA.value = cur.fire * (0.5 + 0.7 * night); smokeU.uGlow.value = (0.1 + 0.9 * sm(7, -7, alt)) * kr + 0.3 * red; smokeU.uFar.value = 0.5 + 0.25 * g;
     const speed = Math.min(1.8, 0.35 + air.wind * 0.22); smokeU.uWind.value.set(wind.dx * speed, wind.dz * speed);
 
@@ -607,6 +636,7 @@ void main() {
     const lie = coat.uLie.value, KL = KINDS[kind], ks = snap ? 1 : 1 - Math.exp(-dt / 20);
     lie.x += ((KL.lying || 0) - lie.x) * ks; lie.y = KL.frost && !fair ? 1 - 0.75 * sm(9.5, 13, hour) * day : 0; lie.z += ((KL.wet ? 1 : 0) - lie.z) * ks;
     if (X) { const w = X.mats.water; w.color.setRGB(1, 1, 1).lerp(tmp.setRGB(1.7, 1.75, 1.85), Math.max(lie.x, lie.y) * 0.45); }
+    { const w = Math.max(0.55 * night, red); for (const l of coat.uLamps.value) l.w = l.y > -900 && w > 0.02 ? w : 0; }
     coat.uSway.value.set(wind.dx * 0.012 * (1 + air.wind), wind.dz * 0.012 * (1 + air.wind), time, 0);
     tracks.visible = lie.x > 0.4 && seen && tracks.count > 0;
     const set_ = X?.body.s.settings.shadows, s = set_ === false || !shade.on ? 0 : air.shade * (useMoon ? 0.55 : 1) * (red > 0.5 ? 0.8 : 1) * sm(0, 0.35, strength) * D_;
@@ -625,8 +655,6 @@ void main() {
   let saying = null, sayNext = 0, lookT = 0; // saying: { text, for, by }
   const DUE = [
     ['redsky', () => WORDS.redsky, () => red()],
-    ['embers', () => WORDS.burning.embers, () => !red() && want.embers > 0.35],
-    ['ash', () => WORDS.burning.ash, () => !red() && want.ash > 0.35],
     ...Object.keys(WORDS.day).map((k) => [k, () => WORDS.day[k], () => k === kind && !fair && !red() && (k !== 'wind' || season === 'season/autumn') && (k !== 'rain' || weather.rain > 0.3) && (k !== 'frost' || coat.uLie.value.y > 0.5)]),
   ];
   const atGate = () => X.G.at() === 'place/library' && X.lib.gates.some((g) => Math.hypot(X.P.pos.x - g.p.x, X.P.pos.z - g.p.z) < 8); // it says what's beyond it (main.js), and that comes first
@@ -682,7 +710,7 @@ void main() {
       else if (going && shown?.hour === undefined) hour += dt * RATE * (hour > 21 ? clamp((27 - hour) / 6, 0.015, 1) : 1); // the small hours wait for her
       remark(dt, going);
       if ((saveT += dt) > 20 && X.sys.story?.scene !== 'lull') { saveT = 0; X.body.flag('sky/hour', hour); }
-      if ((casterT += dt) > 0.8) { casterT = 0; if (coat.uShadeK.value.x > 0) nearCasters(); }
+      if ((casterT += dt) > 0.8) { casterT = 0; nearLamps(); if (hearthKey() !== hearthsAs) raiseSmoke(); if (coat.uShadeK.value.x > 0) nearCasters(); }
     }
     // thunder: a flash, and then the sound of it, later the farther off it was
     flash = 0;
@@ -706,6 +734,7 @@ void main() {
     falls.step(dt, !out || calm?.matches || red() || air.cover > 0.35 || alt > -9 ? 0 : fair ? 13 : 80);
     const haste = gone && !calm?.matches ? 60 : 1; // clouds go over like the weeks do
     domeU.uDrift.value.x = (domeU.uDrift.value.x - wind.dx * dt * (0.0012 + 0.0009 * air.wind) * haste) % 1; domeU.uDrift.value.y = (domeU.uDrift.value.y - wind.dz * dt * (0.0012 + 0.0009 * air.wind) * haste) % 1;
+    drifted = (drifted + dt * (0.006 + 0.005 * air.wind) * haste) % 4096;
     api.follow();
   }
   const red = () => phase === 'redsky' && !rung;

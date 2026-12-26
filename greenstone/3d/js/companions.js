@@ -8,10 +8,12 @@
 //   along and who's hurt are kept in the body's save: body.flag('company'), body.flag('company/hurt').
 // - In a fight each comes in from the side, once, and gets out again (knock), and the last of every beast is left to her. Up
 //   against a captain it keeps right back, till she's down, or reeling, or has a flask to her mouth. And each has one thing
-//   it does that the others don't (KINDS). The hedgehog gets between her and an arrow. The vole shoots a bird that's coming down on her. The mole goes under and comes up
+//   it does that the others don't (KINDS). Wick throws a clod, and whatever it hits looks round for him. The hedgehog gets between her and an arrow. The vole shoots a bird that's coming down on her. The mole goes under and comes up
 //   where an armoured beast isn't looking. The hare boxes whatever has got behind her. The dormouse has a light.
 // - The Rat King, once she's untied him, is five rats: the first of them goes as any companion does, and the rest after him.
-// - Nothing pushes her: it has no body as far as she's concerned, and it steps out of her way. Where she goes by rope, boat,
+// - Nothing pushes her: it has no body as far as she's concerned, and it steps out of her way, the moment she comes at it: to
+//   one side, or on out ahead of her, and never further in (aside). Where there's only the one way out it waits outside
+//   (round_). In a talk it stands well off from the two of them (off). Where she goes by rope, boat,
 //   vault or jackdaw it comes after, and climbs up where she came out.
 //
 // - While the Library's under siege story.js has the first four of them at its gates, and while a scene plays it has them all:
@@ -33,28 +35,32 @@ const WORDS = {
   saw: 'I saw how it went. I’ll tell them at the table.', // new
   sits: 'Who sits down?', nobeast: 'Nobeast', // new: she has asked one along, and there's no room
   again: '{Who} gets up again.',       // new: the one who sat down for it
+  leave: 'Leave it to its supper',     // new
 };
 // The peoples' colours (design, "The peoples"): the Hedge folk green, the Carr folk blue, the Delvers red, the hares chalk, the Sleepers amber.
 const CLOTH = { hedge: 0x3f8f3a, carr: 0x2a6ac8, delvers: 0xb03a24, hares: 0xf4f4ee, sleepers: 0xc87a20 };
 const BY_KIN = { hedge: 'hedgehog', carr: 'vole', delvers: 'mole', hares: 'hare', sleepers: 'dormouse' };
 const KINDS = {
-  hedgehog: { name: 'the hedgehog', life: 100, wear: { size: 1.18 }, does: 'It takes arrows on its back.', // design
+  hedgehog: { name: 'the hedgehog', life: 100, wear: { size: 1.18 }, does: 'Takes arrows on its back.', // design
     lines: { with: ['I go in front. That’s all I ask.'], back: ['Mended. Mostly.'], home: ['I’ll mind the door, then.'], hurt: ['I’m full of arrows. I’ll see you at the table.'], act: ['Behind me.', 'Let them. I’ve a back for it.'],
-      idle: ['They had me shove for my supper. I’d sooner stand still.', 'Count my spines if you like. Nobeast has.', 'You walk quiet, for somebeast who wins.'] } },
-  vole: { name: 'the vole', life: 75, wear: { off: 'bow', held: 'arrow' }, does: 'It shoots birds.', // design
+      after: 'They had me shove for my supper. I’d sooner stand still.', idle: ['Count my spines if you like. Nobeast has.', 'You walk quiet, for somebeast who wins.'] } },
+  vole: { name: 'the vole', life: 75, wear: { off: 'bow', held: 'arrow' }, does: 'Shoots birds.', // design
     lines: { with: ['I’ll watch the sky. You watch the rest.'], back: ['Here. New string and all.'], home: ['I’ll keep my string dry.'], hurt: ['That’s my string gone, and my shoulder. You go on.'], act: ['Above you!', 'It’s coming down!'],
-      idle: ['It’s quiet. I never trust that till I’ve looked up.', 'You can hear a wing before you see it. Listen for it.'] } },
-  mole: { name: 'the mole', life: 95, wear: { size: 1.08, held: 'mattock' }, does: 'It breaks armour, from underneath.', // design, after "breaks armour"
-    lines: { with: ['Right.'], back: ['Slept. Better.'], home: ['Right. Home.'], hurt: ['Enough. Going home.'], act: ['Mine.', 'Going under.'], idle: ['Good ground, this.', 'Pots are for cooking in.', 'Dig first. Talk after.'] } },
-  hare: { name: 'the hare', life: 80, wear: { sash: 0x2a7ac8 }, does: 'It minds your back when there are too many.', // design, after "crowds: a companion"
+      after: 'It’s quiet. I never trust that till I’ve looked up.', idle: ['You can hear a wing before you see it. Listen for it.'] } },
+  mole: { name: 'the mole', life: 95, wear: { size: 1.08, held: 'mattock' }, does: 'Breaks armour, from underneath.', // design, after "breaks armour"
+    lines: { with: ['Right.'], back: ['Slept. Better.'], home: ['Right. Home.'], hurt: ['Enough. Going home.'], act: ['Mine.', 'Going under.'], after: 'Pots are for cooking in.', idle: ['Good ground, this.', 'Dig first. Talk after.'] } },
+  hare: { name: 'the hare', life: 80, wear: { sash: 0x2a7ac8 }, does: 'Minds your back when there are too many.', // design, after "crowds: a companion"
     lines: { with: ['I’ll take your back. I’m quicker.'], back: ['Here I am. Did I miss any?'], home: ['I’ll run on ahead and say you’re coming.'], hurt: ['My ears are ringing. I’ll run home while I can.'], act: ['Behind you!', 'I have this one.'],
-      idle: ['There’s always one goes round the back. I used to be it.', 'We could run. I’m not saying we should.', 'I put my pot down. I don’t miss it.'] } },
-  dormouse: { name: 'the dormouse', life: 65, wear: { held: 'glowworm' }, does: 'It has a glow-worm, for the dark.', // design
-    lines: { with: ['I’ll bring the light. Wake me if I stop.'], back: ['Is it spring? No? Well, I’m up now.'], home: ['Good. Sleep.'], hurt: ['I think I’ll lie down. At home.'], act: ['Mind your feet. Here.'], idle: ['The glow-worm isn’t tired. I don’t know how it does it.', 'It’s warmer going down than coming up.', 'I’m awake. I was resting my eyes.'] } },
+      after: 'I put my pot down. I don’t miss it.', idle: ['There’s always one goes round the back. I used to be it.', 'We could run. I’m not saying we should.'] } },
+  dormouse: { name: 'the dormouse', life: 65, wear: { held: 'glowworm' }, does: 'Has a glow-worm, for the dark.', // design
+    lines: { with: ['I’ll bring the light. Wake me if I stop.'], back: ['Is it spring? No? Well, I’m up now.'], home: ['Good. Sleep.'], hurt: ['I think I’ll lie down. At home.'], act: ['Mind your feet. Here.'], after: 'I’m awake. I was resting my eyes.', idle: ['The glow-worm isn’t tired. I don’t know how it does it.', 'It’s warmer going down than coming up.'] } },
   captain: { name: '', life: 170, wear: {}, does: 'One heavy blow, from the side.', // new
     lines: {} }, // he gets up and comes, and he sits down again. What he has to say is in his own file
 };
-const WICKS = { with: ['I’ll come. That trap has waited before.'], back: null, home: ['Back to the trap.'], hurt: null, idle: ['I row better than I shoot. I shoot well enough.', 'I keep looking for the oars.'] };
+const WICKS = { with: ['I’ll come. That trap has waited before.'], back: null, home: ['Back to the trap.'], hurt: null, after: 'I keep looking for the oars.', idle: ['I row better than I shoot. I shoot well enough.'] };
+const RUNS = 'We could run. I’m not saying we should.'; // there has to be something to run from
+const CLOD = [10, 5];   // seconds between Wick's clods, and as many more, about
+const WAITS = 9;        // how long against a captain before one of them goes in without being needed
 // What each does when it's only a fight: how it swings, what that takes off a beast, and how long till it goes in again. She does 14 with a light cut.
 const HANDS = { hedgehog: { sw: 'O', dmg: 8, cd: 3.4 }, vole: { sw: 'X', dmg: 4, cd: 4 }, mole: { sw: 'O', dmg: 9, cd: 4 }, hare: { sw: 'R', dmg: 6, cd: 2.8 }, dormouse: { sw: 'X', dmg: 3, cd: 4.5 }, captain: { sw: 'R', dmg: 14, cd: 5.5, heavy: true, poise: 30 }, rat: { sw: 'R', dmg: 4, cd: 6.5 } };
 const LEAVE = 0.25; // how much of a beast is left to her
@@ -66,7 +72,7 @@ export default function make(X) {
   const diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), turnTo = (a, b, k) => a + diff(a, b) * Math.min(1, k), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), pick = (l) => l[Math.floor(Math.random() * l.length)];
   const cap = (s) => s[0].toUpperCase() + s.slice(1), words = (t, who, it) => t.replace('{who}', who).replace('{Who}', cap(who)).replace('{it}', it);
   const all = new Map();                 // every beast she could ask, by id
-  let along = [], slots = 1, over = false, hello = null, quiet = 12, light = null, sat = 0, next = null, gate = [], owed = false, lull = 0, dumb = 0, swap = null, stool = null;
+  let along = [], slots = 1, over = false, hello = null, quiet = 12, light = null, sat = 0, next = null, guest_ = null, afterT = 9, gate = [], owed = false, lull = 0, dumb = 0, swap = null, stool = null;
   const a_ = V(), b_ = V(), c_ = V(), d_ = V(), way = V(), NOWHERE = V(0, -99, 0), DUST = 0xc8b48a, EARTH = 0x5a4632;
   const combat = () => X.sys.combat, foes = () => combat()?.foes || [];
 
@@ -118,6 +124,12 @@ export default function make(X) {
   function say(b, k, t = 3, must = false) { const l = b.lines[k]; if (!l) return; const it = b.turns[k] !== undefined ? l[b.turns[k]++ % l.length] : pick(l); speak(b, it, t, must); }
   function speak(b, it, t, must) { if ((ui.looking && !combat()?.inFight) || (dumb > 0 && !must)) return; X.murmur?.({ id: `company/${b.id}/${it}`, who: b.id, text: it, r: 16, rank: 2, through: true, over: true, up: 1.3 * (b.K?.wear?.size || 1.1) }); b.said = X.time; quiet = 25 + Math.random() * 25; }
   bus.on('captain', (e) => { if (!e.on && e.won) { dumb = 40; if (hello) hello.t = Math.max(hello.t, 45); quiet = Math.max(quiet, 90); } }); // he's had his say, sitting there. Nobeast talks over it
+  const rung = () => G.one('mercy/bell', 'state') === 'rung', quit = () => rung() || G.one('captain/tally', 'beaten') === 'status/yes'; // quit: there's nothing left to run from
+  /** Does she see it clear of anybeast else, so that words over its head are its own? */
+  function clear_(b) {
+    if (!seen(b.pos)) return false; const c = camera.position, at = Math.atan2(b.pos.x - c.x, b.pos.z - c.z), d = Math.hypot(b.pos.x - c.x, b.pos.z - c.z);
+    return ![...along.map((id) => all.get(id)).filter((o) => o && o !== b && o.rig?.root.visible).map((o) => o.pos), ...standing().map((q) => q.pos)].some((p) => { const e = Math.hypot(p.x - c.x, p.z - c.z); return Math.abs(diff(at, Math.atan2(p.x - c.x, p.z - c.z))) * Math.min(d, e) < 0.8; });
+  }
   const hurts = () => body.flag('company/hurt') || {};
   const hurt = (id, on) => { const h = { ...hurts() }; if (on) h[id] = 1; else delete h[id]; body.flag('company/hurt', h); };
 
@@ -227,9 +239,10 @@ export default function make(X) {
   /** She has stopped. Somewhere near for it to wait, and to sit: out of the picture, out of what she's looking at, off any way on and out of any door, and leaving her a way back out. */
   function nook(b) {
     const f = b.from ?? P.face, room = b.tail ? 0.8 : 0, away = [...others(b).map((o) => o.nook || o.pos), ...sitters.map((q) => q.pos), ...standing().map((q) => q.pos)]; let best = null, bs = 1e9;
-    for (let k = 0; k < 27; k++) {
-      const r = 1.9 + room + (k % 3) * 0.7, t = f + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.24, x = P.pos.x + Math.sin(t) * r, z = P.pos.z + Math.cos(t) * r, v = veil(t), front = Math.max(0, 1 - Math.abs(diff(f, t)));
-      let c = Math.abs(r - 2.3 - room) * 0.4 + Math.hypot(x - b.pos.x, z - b.pos.z) * 0.3 + (v && 2 + v * 5) + (front && 2 + front * 3) + (inWay(x, P.pos.y, z) ? 4 : 0); for (const q of away) { const d = Math.hypot(q.x - x, q.z - z); if (d < 1.3 + room) c += (1.3 + room - d) * 5; }
+    const S = round_.shut, base = S ? Math.atan2(round_.x, round_.z) : f + Math.PI; // where there's one way out, it's outside
+    for (let k = 0; k < (S ? 45 : 27); k++) {
+      const r = (S ? 2.6 : 1.9) + room + (S ? (k % 5) * 0.8 : (k % 3) * 0.7), t = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (S ? 0.08 : 0.24), x = P.pos.x + Math.sin(t) * r, z = P.pos.z + Math.cos(t) * r, v = veil(t), front = Math.max(0, 1 - Math.abs(diff(f, t)));
+      let c = corks(x, z) + Math.abs(r - 2.3 - room) * 0.4 + Math.hypot(x - b.pos.x, z - b.pos.z) * 0.3 + (v && 2 + v * 5) + (front && 2 + front * 3) + (inWay(x, P.pos.y, z) ? 4 : 0); for (const q of away) { const d = Math.hypot(q.x - x, q.z - z); if (d < 1.3 + room) c += (1.3 + room - d) * 5; }
       if (c >= bs) continue; const y = floorAt(x, P.pos.y, z); if (y === null || Math.abs(y - P.pos.y) > 0.75 || [0.3, 0.8].some((h) => X.solidBetween(b_.set(P.pos.x, P.pos.y + h, P.pos.z), c_.set(x, y + h, z)))) continue;
       if (tight(x, y, z)) c += 3; if (c < bs) { bs = c; best = (best || V()).set(x, y, z); }
     }
@@ -239,6 +252,37 @@ export default function make(X) {
   function open_(b, p) {
     const dx = p.x - b.pos.x, dz = p.z - b.pos.z, L = Math.hypot(dx, dz); if (L > 9 || Math.abs(p.y - b.ground) > 1.4) return false; if (L < 0.3) return true; const ux = (dz / L) * 0.26, uz = (-dx / L) * 0.26;
     return ![[1, 0.35], [-1, 0.35], [0, 0.8]].some(([k, h]) => X.solidBetween(b_.set(b.pos.x + ux * k, b.ground + h, b.pos.z + uz * k), c_.set(p.x + ux * k, p.y + h, p.z + uz * k)));
+  }
+  // How much room there is about her, and if there's only the one way out, which way it is. (She was twice stood behind the hay with a friend in the gap)
+  const round_ = { t: 0, shut: false, x: 0, z: 0 };
+  function around(dt) {
+    if ((round_.t -= dt) > 0) return; round_.t = 0.25; let n = 0, x = 0, z = 0;
+    for (let k = 0; k < 12; k++) { const t = (k * TAU) / 12, ux = Math.sin(t), uz = Math.cos(t); if ([0.35, 0.9].some((h) => X.solidBetween(b_.set(P.pos.x, P.pos.y + h, P.pos.z), c_.set(P.pos.x + ux * 2.3, P.pos.y + h, P.pos.z + uz * 2.3)))) continue; if (floorAt(P.pos.x + ux * 1.5, P.pos.y, P.pos.z + uz * 1.5) === null) continue; n++; x += ux; z += uz; }
+    const L = Math.hypot(x, z); round_.shut = n > 0 && n <= 6 && L > 0.6; if (round_.shut) { round_.x = x / L; round_.z = z / L; }
+  }
+  /** How badly a place is in the only way out: 0 if it isn't, or there's another. */
+  function corks(x, z) { if (!round_.shut) return 0; const dx = x - P.pos.x, dz = z - P.pos.z, on = dx * round_.x + dz * round_.z, by = Math.abs(dx * round_.z - dz * round_.x), d = Math.hypot(dx, dz); return Math.max(0, 2.5 - d) * 4 + (on > -0.5 && on < 5.5 ? Math.max(0, 1.3 - by) * 3 : 0) + (on < 0 ? 4 : 0); }
+  /** She's coming at it. It's out from in front of her at once: to whichever side there's room; or if there's none, on out ahead of her; or if that's the wall, past her and out. */
+  function aside(b, dt) {
+    const v = Math.hypot(P.vel.x, P.vel.z); b.asT = (b.asT || 0) - dt; if (v < 0.5 || P.mode !== 'walk' || aims()) return false; const ux = P.vel.x / v, uz = P.vel.z / v, dx = b.pos.x - P.pos.x, dz = b.pos.z - P.pos.z, on = dx * ux + dz * uz, by = dx * uz - dz * ux, near = Math.max(1.7, v * 0.5);
+    if (on < -0.25 || on > near || Math.abs(by) > 1 || Math.abs(b.ground - P.pos.y) > 1.2) { b.asP = null; return false; }
+    if (!b.asP || b.asT <= 0) {
+      b.asT = 0.4; const s = Math.sign(by) || b.side, ok = (x, z) => { const y = floorAt(x, b.ground, z); return y !== null && Math.abs(y - b.ground) < 0.8 && open_(b, d_.set(x, y, z)); }; let to = null, bs = 1e9;
+      for (const [a, w, c] of [[on + 0.4, s * 1.55, 0], [on + 0.4, -s * 1.55, 1], [on - 0.6, s * 1.6, 0.6], [on + 2.4, s * 0.9, 1.6], [on + 2.6, 0, 2], [-1.4, s * 0.8, 4], [-1.6, -s * 0.8, 4.2]]) { const x = P.pos.x + ux * a + uz * w, z = P.pos.z + uz * a - ux * w; if (c + corks(x, z) * 0.4 >= bs || !ok(x, z)) continue; bs = c + corks(x, z) * 0.4; to = V(x, 0, z); }
+      b.asP = to || V(b.pos.x + ux * 2, 0, b.pos.z + uz * 2);
+    }
+    b.nook = b.in = null; b.ci = cn; go(b, dt, b.asP.x, b.asP.z, Math.max(6.5, v + 2.6), 0.05); b.face = turnTo(b.face, Math.atan2(-dx, -dz), dt * 8); return true;
+  }
+  /** Words are being had. It stands well off from the two of them, and not between them and whoever's watching. */
+  function off(b, i, dt) {
+    const fx = Math.sin(P.face), fz = Math.cos(P.face), c = camera.position, seg = (x, z, ax, az, bx, bz) => { const lx = bx - ax, lz = bz - az, k = clamp(((x - ax) * lx + (z - az) * lz) / (lx * lx + lz * lz || 1)); return Math.hypot(x - ax - lx * k, z - az - lz * k); };
+    const mx = P.pos.x + fx * 0.9, mz = P.pos.z + fz * 0.9, bad = (x, z) => Math.max(0, 2.2 - seg(x, z, P.pos.x, P.pos.z, P.pos.x + fx * 1.8, P.pos.z + fz * 1.8)) * 3 + (Math.hypot(c.x - mx, c.z - mz) < 9 ? Math.max(0, 0.95 - seg(x, z, c.x, c.z, mx, mz)) * 4 : 0);
+    b.offT = (b.offT || 0) - dt; if (b.offT <= 0) { b.offT = 0.4; const q = b.offP || b.pos; if (bad(q.x, q.z) > 0.05) {
+      let best = null, bs = 1e9; for (let k = 0; k < 36; k++) { const R = 2.8 + (k % 3) * 0.8, t = P.face + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.18, x = P.pos.x + Math.sin(t) * R, z = P.pos.z + Math.cos(t) * R; let w = bad(x, z) * 3 + Math.hypot(x - b.pos.x, z - b.pos.z) * 0.4 + corks(x, z) * 0.3; for (const o of others(b)) w += Math.max(0, 1.2 - Math.hypot((o.offP || o.pos).x - x, (o.offP || o.pos).z - z)) * 4;
+        if (w >= bs) continue; const y = floorAt(x, P.pos.y, z); if (y === null || Math.abs(y - P.pos.y) > 1 || X.solidBetween(b_.set(P.pos.x, P.pos.y + 0.7, P.pos.z), c_.set(x, y + 0.7, z))) continue; bs = w; best = V(x, y, z); }
+      if (best && bs < bad(q.x, q.z) * 3) b.offP = best; } }
+    if (!b.offP) return false; const dx = b.offP.x - b.pos.x, dz = b.offP.z - b.pos.z, d = Math.hypot(dx, dz); if (d < 0.08) return false;
+    const k = Math.min(1, (4.6 * dt) / d); b.pos.x += dx * k; b.pos.z += dz * k; b.pos.y += (b.offP.y - b.pos.y) * k; b.ground = b.pos.y; b.s.speed = 4; b.s.run = 0.7; b.face = turnTo(b.face, Math.atan2(dx, dz), dt * 12); b.nook = b.offP; return true;
   }
   function follow(b, dt, i, fight) {
     const d = flat(b.pos, P.pos), dy = Math.abs(b.ground - P.pos.y), sp = X.speed || 0, going = sp > 0.5;
@@ -252,9 +296,9 @@ export default function make(X) {
     if (b.clear && b.jam <= 0 && fight) { b.nook = null; b.ci = cn; const q = post(b, dt, i); b.want = off = go(b, dt, q.x, q.z, 5.2, 0.25); return d; }
     if (b.clear && b.jam <= 0 && !going) { // she has stopped, and in a moment so has it
       b.ci = cn; b.met = 0; if (aims()) { const q = behind(b, i); go(b, dt, q.x, q.z, 4, 0.3); b.nook = null; return d; }
-      if (b.nook && (flat(b.nook, P.pos) > 4 + (b.tail ? 0.8 : 0) || flat(b.nook, P.pos) < 1)) b.nook = null;
+      if (b.nook && (flat(b.nook, P.pos) > (round_.shut ? 7 : 4) + (b.tail ? 0.8 : 0) || flat(b.nook, P.pos) < (round_.shut ? 1.5 : 1) || (round_.shut && b.idle > 0.3 && !b.corked && corks(b.nook.x, b.nook.z) > 0.8))) b.nook = null;
       b.shut = b.nook && b.idle > 1 && veil(Math.atan2(b.nook.x - P.pos.x, b.nook.z - P.pos.z)) > 0.25 ? (b.shut || 0) + dt : 0; if (b.shut > 1.4) { b.nook = null; b.shut = 0; } // she has turned to look round, and it's sat in the middle of it
-      if (!b.nook && b.idle > 0.3) { b.nook = nook(b) || b.pos.clone(); b.slowly = b.still > 2; b.late = 0; }
+      if (!b.nook && b.idle > 0.3) { b.nook = nook(b) || b.pos.clone(); b.corked = corks(b.nook.x, b.nook.z) > 0.8; /* (there's nowhere better: it doesn't keep asking) */ b.slowly = b.still > 2; b.late = 0; }
       if (b.nook) { if (flat(b.nook, b.pos) > 0.4 && (b.late += dt) > 2.8) b.nook = b.pos.clone(); /* there was something in the way: here will do */ go(b, dt, b.nook.x, b.nook.z, b.slowly ? 1.8 : 3.4, 0.12); } else go(b, dt, b.pos.x, b.pos.z, 0); return d;
     }
     if (b.nook && going) { // a step or two of hers isn't leaving: it lets her come up to it, and gets up when she's off, or when it's where she's putting her feet
@@ -262,7 +306,6 @@ export default function make(X) {
     }
     if (b.clear && b.jam <= 0) {
       const q = behind(b, i); b.freeT -= dt; if (b.freeT <= 0) { b.freeT = 0.15; const y = floorAt(q.x, P.pos.y, q.z); b.free = y !== null && Math.abs(y - P.pos.y) < 0.9 && !X.solidBetween(b_.set(P.pos.x, P.pos.y + 0.6, P.pos.z), c_.set(q.x, y + 0.6, q.z)); }
-      if (d < 1.15 && Math.abs(diff(Math.atan2(ahead.x, ahead.z), at)) < 1.2) { const s = Math.sign(Math.sin(P.face) * (b.pos.z - P.pos.z) - Math.cos(P.face) * (b.pos.x - P.pos.x)) || 1; b.ci = cn; go(b, dt, b.pos.x - Math.cos(P.face) * s * 2, b.pos.z + Math.sin(P.face) * s * 2, 4); return d; } // out of her way
       if (b.free) { b.ci = cn; to = q; off = go(b, dt, to.x, to.z, fast, 0.3); }
     }
     if (!to) { // out of sight of her, or there's only room for one at a time: by the way she went, and in a file
@@ -296,7 +339,7 @@ export default function make(X) {
       for (let k = 0; k < 14; k++) {
         const t = big ? (k / 14) * TAU : h + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.24, R = big ? (c ? c.r - 0.2 - (k % 2) * 0.5 : 6.4) : f.r + 2.3 + (n % 2) * 0.5 + (k % 3) * 0.35, o = big && c ? c.center : f.pos, x = o.x + Math.sin(t) * R, z = o.z + Math.cos(t) * R;
         const u = Math.atan2(x - P.pos.x, z - P.pos.z), d = Math.hypot(x - P.pos.x, z - P.pos.z), e = Math.hypot(x - f.pos.x, z - f.pos.z);
-        let c_t = Math.hypot(x - b.pos.x, z - b.pos.z) * 0.22 + (had ? Math.hypot(x - wasX, z - wasZ) * 0.2 : 0) + Math.max(0, 0.6 - Math.abs(diff(lens, u))) * 6 + Math.max(0, 0.8 - Math.abs(diff(out, u))) * 5 + Math.max(0, (big ? 4 : 2.6) - d) * 2 + Math.max(0, (big ? 5 : 1.6) - e) * 2 + (big || Math.abs(diff(h, t)) > 1.4 ? 0 : 3) + (inWay(x, P.pos.y, z) ? 2 : 0);
+        let c_t = Math.hypot(x - b.pos.x, z - b.pos.z) * 0.22 + (had ? Math.hypot(x - wasX, z - wasZ) * 0.2 : 0) + Math.max(0, 0.6 - Math.abs(diff(lens, u))) * 6 + Math.max(0, 0.8 - Math.abs(diff(out, u))) * 5 + Math.max(0, (big ? 4 : 2.6) - d) * 2 + Math.max(0, (big ? 5 : 1.6) - e) * 2 + (big || Math.abs(diff(h, t)) > 1.4 ? 0 : 3) + corks(x, z) + (inWay(x, P.pos.y, z) ? 2 : 0);
         for (const q of bodies()) if (q !== b) { const w = q.post && q.posted ? q.post : q.pos, g = Math.hypot(w.x - x, w.z - z); if (g < 1.1) c_t += (1.1 - g) * 4; } for (const q of foes()) if (q !== f && fighting(q)) { const g = Math.hypot(q.pos.x - x, q.pos.z - z); if (g < 1.6) c_t += (1.6 - g) * 3; }
         if (c_t >= bs) continue; const y = floorAt(x, f.ground, z); if (y === null || Math.abs(y - b.ground) > 1.3 || X.solidBetween(b_.set(b.pos.x, b.ground + 0.7, b.pos.z), d_.set(x, y + 0.7, z))) continue; bs = c_t; b.post.set(x, y, z); b.posted = true;
       }
@@ -311,14 +354,15 @@ export default function make(X) {
     const big = duel(), low = (f) => !(f.landing() > 0.45) || (f.alt || 0) > 1.3 || Math.abs(f.ground - b.ground) > 1.6; let f = b.in; b.inT += dt;
     if (f && (!fighting(f) || low(f) || b.inT > 2.4 || flat(f.pos, P.pos) > 9)) { b.in = null; b.cd = Math.max(b.cd, 0.6); return false; }
     if (!f) {
-      if (b.cd > 0 || (big && !need()) || bodies().filter((q) => q.in || q.mv).length > 1) return false; let bs = 9; const n = foes().filter(fighting).length;
+      if (big) { b.wait_ = b.waitF === big ? (b.wait_ || 0) + dt : Math.random() * 3; b.waitF = big; } const due = big && b.wait_ > WAITS && big.life > big.maxLife * LEAVE; // (it doesn't stand there all day, either. The last of him's hers)
+      if (b.cd > 0 || (big && !need() && !due) || bodies().filter((q) => q.in || q.mv).length > 1) return false; let bs = 9; const n = foes().filter(fighting).length;
       for (const q of foes()) { if (!fighting(q) || low(q) || (big && !q.boss)) continue; const c = flat(q.pos, b.pos) * 0.6 + flat(q.pos, P.pos) * 0.4 + (q === X.lock && n > 1 ? 1.5 : 0) + (q.life <= q.maxLife * LEAVE ? 2 : 0); if (c < bs) { bs = c; f = q; } }
       if (!f) return false; b.in = f; b.inT = 0;
     }
     const h = from_(f, P.pos), q = diff(h, from_(f, b.pos)), s = Math.sign(q) || b.side || 1, H = b.hands, w = f.r + b.r + 0.35, k = h + s * clamp(Math.abs(q), 1.25, 2.6), d = flat(f.pos, b.pos), wide = Math.abs(q) < 1 ? w + 0.9 : w; // round to the side of it first, if it has to
     go(b, dt, f.pos.x + Math.sin(k) * wide, f.pos.z + Math.cos(k) * wide, big ? 8.4 : 6.4, 0.05); b.at = f; b.face = turnTo(b.face, Math.atan2(f.pos.x - b.pos.x, f.pos.z - b.pos.z), dt * 11);
     if (d < w + 0.4 && Math.abs(q) > 1.2) { // (a knock in the face only sets it off: combat.js, struck)
-      const hers = big || f === X.lock || foes().filter(fighting).length < 2; b.in = null; b.cd = H.cd * (big ? 1.7 : hers ? 1 : 0.6) * (0.85 + Math.random() * 0.3); // the one she's on, it leaves where she can reach it; any other, it keeps off her
+      const hers = big || f === X.lock || foes().filter(fighting).length < 2; b.in = null; b.wait_ = -5; /* and longer before the next */ b.cd = H.cd * (big ? 1.7 : hers ? 1 : 0.6) * (0.85 + Math.random() * 0.3); // the one she's on, it leaves where she can reach it; any other, it keeps off her
       if (H.heavy && X.time - b.said > 20) say(b, 'act', 1.6);
       start(b, b.blow?.sw || H.sw, H.heavy ? 0.42 : 0.2, 0.12, H.heavy ? 0.55 : 0.3, () => { combat().fx.swoosh(b.blow?.sw || H.sw, b.pos, b.face, w + 0.3, { y: b.rig.height * 0.5 }); if (f.alive && flat(f.pos, b.pos) < w + 0.9) hits(b, f, H.dmg, { heavy: !!H.heavy, poise: H.poise || (big ? 14 : hers ? 9 : 22), knock: hers ? 0.8 : 5.5, stun: hers ? 0 : 0.9 }); });
     }
@@ -341,7 +385,7 @@ export default function make(X) {
       return true;
     },
     vole(b, dt) { // a bird that's over her: one arrow, and it comes down where she can reach it
-      if (b.cd > 0) return false; let f = null, bs = 1e9;
+      if (b.id === WICK && clod(b)) return true; if (b.cd > 0) return false; let f = null, bs = 1e9;
       for (const q of foes()) { if (!fighting(q) || (q.alt || 0) < 1.1 || q.stun > 0) continue; const d = flat(q.pos, b.pos); if (d > 17) continue; const s = d - (q.mv?.m.t === 'dive' && q.mv.stage < 2 ? 12 : 0); if (s < bs) { bs = s; f = q; } }
       if (!f || (f.firm > 0 && !f.boss)) return false;
       if (X.solidBetween(b_.set(b.pos.x, b.pos.y + 0.9, b.pos.z), c_.set(f.pos.x, f.pos.y + 0.3, f.pos.z))) { b.cd = 0.5; return false; }
@@ -367,6 +411,21 @@ export default function make(X) {
     },
     dormouse() { return false; }, // its light is all of it (draw)
   };
+  /** Wick has no quarrel he can win on the ground, and he can throw. A clod, at whichever she's having trouble with; it does no harm, and it looks round to see who that was. */
+  const heed = { f: null, t: 0, face: 0, by: null };
+  function clod(b) {
+    if ((b.clod ??= X.time + 3.5) > X.time || b.in) return false; const f = trouble(), H = CLOD; if (!f || (f.alt || 0) > 1 || f.stun > 0 || (f.mv && f.mv.st !== 'r') || flat(f.pos, b.pos) < 1.8 || flat(f.pos, b.pos) > 13 || (f.boss && f.life <= f.maxLife * LEAVE)) return false;
+    if (Math.abs(diff(from_(f, P.pos), from_(f, b.pos))) < 0.7) return false; if (X.solidBetween(b_.set(b.pos.x, b.pos.y + 0.9, b.pos.z), c_.set(f.pos.x, f.pos.y + 0.7, f.pos.z))) { b.clod = X.time + 0.6; return false; } // (from where it'll have to turn to see him)
+    b.at = f; b.clod = X.time + 3; // (if that one doesn't find it looking the other way, another)
+    start(b, 'O', 0.34, 0.12, 0.5, () => { if (!f.alive) return; const fx = combat().fx, p = V(b.pos.x + Math.sin(b.face) * 0.35, b.pos.y + 1.05, b.pos.z + Math.cos(b.face) * 0.35), T = Math.max(0.3, flat(f.pos, p) / 15); X.sys.sound?.cue?.('clod', { land: T }, p);
+      fx.shot({ kind: 'mud', side: 'page', by: 'friend/vole', pos: p, vel: V((f.pos.x + f.vel.x * T * 0.6 - p.x) / T, (f.pos.y + f.tall * 0.72 - p.y + 4.5 * T * T) / T, (f.pos.z + f.vel.z * T * 0.6 - p.z) / T), g: 9, life: 2, dmg: 0, onHit: (q) => { fx.burst(a_.set(q.pos.x, q.pos.y + q.tall * 0.72, q.pos.z), 12, EARTH, { speed: 3, size: 0.12, life: 0.5 }); if ((!q.mv || q.mv.st === 'r') && q.stun <= 0 && fighting(q)) { b.clod = X.time + H[0] + Math.random() * H[1]; heed.f = q; heed.t = 1.5; heed.w = 1.6; heed.face = q.face; heed.by = b; b.wave = 1.5; q.jolt = 1; } } }); });
+    return true;
+  }
+  function heeds(dt) { // for as long as it takes to see that it's only Wick
+    const f = heed.f; if (!f) return; if (f.mv?.st === 'r' && (heed.w -= dt) > 0) { heed.face = f.face; return; } // it's got its own arm to get back first
+    heed.t -= dt; if (heed.t <= 0 || !fighting(f) || f.mv || f.stun > 0) { heed.f = null; return; }
+    heed.face = turnTo(heed.face, from_(f, heed.by.pos), dt * 13); f.face = heed.face; if (f.rig?.root) f.rig.root.rotation.y = f.face; f.cd = Math.max(f.cd, heed.t + 0.15); f.vel.x *= Math.exp(-8 * dt); f.vel.z *= Math.exp(-8 * dt);
+  }
   function dig(b, dt) {
     const g = b.dig, f = g.f, fx = combat().fx; g.t += dt; if (!f.alive || g.t > 3.2) { if (g.st === 1) { const p = spot(b, b.pos, false, way); if (p) b.pos.copy(p); fx.burst(b.pos, 10, EARTH, { speed: 3, size: 0.12 }); } b.dig = null; b.under = 0; b.cd = 3; return false; }
     g.side ??= Math.sin(Math.atan2(b.pos.x - P.pos.x, b.pos.z - P.pos.z) - Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z)) < 0 ? -1 : 1; // on its own side of her, and a bit behind the beast, where she can see it come up
@@ -418,7 +477,7 @@ export default function make(X) {
     return true;
   }
   function step(b, dt, i, fight) {
-    const s = b.s; b.seat = null; s.act = null; b.act.st = undefined; b.act.a = null; b.act.k = 0; b.t += dt; b.cd -= dt; b.fend -= dt; b.grace -= dt; b.flash = Math.max(0, b.flash - dt * 5); s.look = undefined;
+    const s = b.s; b.seat = b.offP = null; s.act = null; b.act.st = undefined; b.act.a = null; b.act.k = 0; b.t += dt; b.cd -= dt; b.fend -= dt; b.grace -= dt; b.flash = Math.max(0, b.flash - dt * 5); s.look = undefined;
     if (b.away > 0) { b.away -= dt; }
     else if (b.stun > 0) { b.stun -= dt; b.act.a = 'stagger'; b.act.k = 0.4; s.act = b.act; b.vel.multiplyScalar(Math.exp(-6 * dt)); }
     else if (swing(b, dt)) { /* in the middle of a blow */
@@ -434,13 +493,15 @@ export default function make(X) {
       const d = go(b, dt, P.pos.x, P.pos.z, 5, 0.95); b.face = turnTo(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z), dt * 8); if (d < 1.3) { b.act.a = 'kneel'; s.act = b.act; }
     } else if (P.mode !== 'walk') { go(b, dt, b.pos.x, b.pos.z, 0); b.face = turnTo(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z), dt * 5); s.up = clamp((P.pos.y - b.pos.y) * 0.08, 0, 0.5); } // it watches her go
     else {
-      s.up = 0; if (fight && (GIFT[b.kind]?.(b, dt) || knock(b, dt))) b.still = 0;
+      s.up = 0; if (b.shafts?.count && rung()) b.shafts.count = 0; // it has had them out
+      if (!b.in && !b.dig && !(b.guards && !round_.shut) && aside(b, dt)) b.still = 0;
+      else if (fight && (GIFT[b.kind]?.(b, dt) || knock(b, dt))) b.still = 0;
       else {
         const d = follow(b, dt, i, fight), v = Math.hypot(b.vel.x, b.vel.z);
         if (v > 0.5) { b.face = turnTo(b.face, fight && trouble() && v < 2.4 ? Math.atan2(trouble().pos.x - b.pos.x, trouble().pos.z - b.pos.z) : Math.atan2(b.vel.x, b.vel.z), dt * 9); b.still = 0; }
         else { // standing about with her: it looks where she's looking, then at her, and after a while it sits
           b.still += dt; const threat = fight && foes().find(fighting), to = threat ? Math.atan2(threat.pos.x - b.pos.x, threat.pos.z - b.pos.z) : Math.sin(b.t * 0.35) > -0.2 && d > 1.6 ? P.face : Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z), q = diff(b.face, to), sits = b.still > 2.6 && b.nook && !fight;
-          if (Math.abs(q) > (sits ? 1.2 : 0.9) || threat) b.face = turnTo(b.face, to, dt * 3); s.look = clamp(q, -1, 1); if (sits) { b.act.a = 'sit'; s.act = b.act; }
+          if (Math.abs(q) > (sits ? 1.2 : 0.9) || threat) b.face = turnTo(b.face, to, dt * 3); s.look = clamp(q, -1, 1); if (b.wave > 0) { b.wave -= dt; b.act.a = 'wave'; s.act = b.act; } else if (sits) { b.act.a = 'sit'; s.act = b.act; }
         }
       }
     }
@@ -484,7 +545,7 @@ export default function make(X) {
   function show(b, dt) {
     const r = b.rig, s = b.s; arms(b, true); s.speed = Math.hypot(b.vel.x, b.vel.z) / (r.size || 1); if (s.speed < 0.12) s.speed = 0; s.run = clamp((s.speed - 2) / 2.4); if (b.mv || s.act?.a === 'cower') s.speed = 0;
     r.root.visible = b.mode === 'after' ? flat(b.pos, P.pos) < 40 : !(b.dig?.st === 1); r.root.position.set(b.pos.x, b.pos.y - b.under * r.height, b.pos.z); r.root.rotation.y = b.face; r.pose(dt, s);
-    if (b.flash > 0.02) { r.glow(0xffffff, b.flash * 0.5); b.lit = true; } else if (b.lit) { r.glow(0, 0); b.lit = false; }
+    if (b.flash > 0.02 || b.lit) { const c = r.mesh?.material?.color; b.lit = b.flash > 0.02; if (c) c.copy(b.own ??= c.clone()).multiplyScalar(b.lit ? 1 - 0.78 * Math.min(1, b.flash) : 1); } // hurt, it goes dark, as they all do (combat.js)
     if (b.kind === 'dormouse' && light) { light.position.set(b.pos.x, b.pos.y + 0.9, b.pos.z); const dark = G.one(G.at(), 'level') === 'level/below' ? 1 : 0; light.intensity += ((dark ? 4.2 : 0) - light.intensity) * Math.min(1, dt * 3); }
   }
 
@@ -502,6 +563,9 @@ export default function make(X) {
   function stooled(b, there = true) { body.flag(STOOL, 1); body3(b); b.mode = 'stool'; b.mv = b.in = b.nook = null; b.t = 0; if (there) { put(b, SEAT.pos, 0); b.ground = b.pos.y = SEAT.pos.y; b.sat = true; b.face = SEAT.face; } else b.sat = false; }
 
   // ------------------------------------------------ at the Library: whoever isn't out with her is at Tamsin's table
+  /** She's only just fed it, and it's on its way here by the road (crews.js, leaving): it isn't sitting down yet. */
+  const coming = (id) => !along.includes(id) && X.crews.beasts?.get(id)?.mode === 'leave';
+  const has = (id) => { const q = id.startsWith('member/') && X.crews.beasts?.get(id); return (q && X.crews.beast?.(id)?.says('table')) || ''; }; // what it has to say, sitting there
   /** A captain who's out with her isn't sitting at the table as well: his place stands empty (captains.js draws him in it). */
   function chair(b) {
     const c = b.cpt, out = b.able && b.mode !== 'table' && !X.crews.asleep; if (!c?.rest) return;
@@ -516,7 +580,7 @@ export default function make(X) {
       if (b.id === WICK || b.cpt) { if (b.rig) b.rig.root.visible = false; continue; } // he's at his trap; a captain sits where captains.js has him
       if (over) { if (b.rig) b.rig.root.visible = false; if (guest) guest.f.g.visible = true; continue; }
       if (gate.includes(b.id)) { const q = X.sys.story?.where?.(b.id); if (b.rig) b.rig.root.visible = false; if (q) { body3(b); b.pos.copy(q); } b.off = !q; continue; } b.off = false;
-      const k = n++; if (!near) { if (b.rig) b.rig.root.visible = false; continue; }
+      const k = n++; if ((b.off = coming(b.id)) || !near) { if (b.rig) b.rig.root.visible = false; continue; }
       body3(b); if (guest) guest.f.g.visible = false; // it's this beast, with its pot off
       if (k < seats.length) { b.pos.set(T.x + 1.2, 0.36, seats[k]); b.face = -Math.PI / 2; b.act.a = 'sit'; } else { const q = b.spot ??= X.spot(b.id, LIBRARY); b.pos.copy(q.pos); b.face = q.face; b.act.a = null; }
       b.vel.set(0, 0, 0); b.ground = b.pos.y; b.under = 0; const s = b.s, d = flat(b.pos, P.pos); s.speed = s.run = 0; s.act = b.act.a ? b.act : null; s.look = d < 4 ? clamp(diff(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.1, 1.1) : undefined; s.lean = hurts()[b.id] ? 0.08 : 0;
@@ -534,7 +598,11 @@ export default function make(X) {
 
   return {
     who: () => along.filter((id) => !hurts()[id]),
-    where: (id) => { const b = all.get(id); return b?.rig?.root.visible ? b.pos : null; },
+    where: (id) => { const b = all.get(id); return b?.rig?.root.visible && !coming(id) ? b.pos : null; },
+    /** Everybeast who has ever walked out with her. */
+    walked: () => [...all.keys()].filter((id) => body.flag(`company/knows/${id}`)),
+    /** How squarely she's turned to a beast at the table who could be spoken to, less is more: the dishes give way to it (crews.js, larder). */
+    faced: () => (guest_ && X.time - guest_.at < 0.2 ? guest_.s : 99),
     beside: (id) => { const b = all.get(id || along[0]); return b && along.includes(b.id) ? b : null; }, name: (id) => (all.get(id) ? all.get(id).name : null), about: (id) => (all.get(id) ? all.get(id).K.does : null),
     can: (id) => !!all.get(id)?.able, join, stay, get slots() { return slots; }, KINDS, all,
     sync,
@@ -543,16 +611,18 @@ export default function make(X) {
       const faced = (p, r) => { const d = flat(p, P.pos); if (d > r || Math.abs(p.y - P.pos.y) > 1.7) return null; const a = Math.abs(diff(P.face, Math.atan2(p.x - P.pos.x, p.z - P.pos.z))); return a > 0.85 && d > 0.5 ? null : { d, s: d + a * 1.6 }; }; // whichever she's turned to: at the table there's always another at her elbow
       if (over) { // supper, and there's nowhere to walk to. But they can be spoken to, and the ones who walked with her first
         if (G.at() !== LIBRARY || lull > 0 || G.one('mercy/bell', 'calledToSleep') === 'status/yes') return null;
-        for (const [id, q] of X.crews.beasts) { if (q.loyal || q.place !== LIBRARY || q.mode !== 'guest') continue; const f = faced(q.pos, 2.4), w = body.flag(`company/knows/${id}`), it = f && X.crews.beast(id).says('table'); if (!it || f.s - (w ? 0.6 : 0) >= bs) continue; bs = f.s - (w ? 0.6 : 0); best = { rank: w && !body.flag(`company/supper/${id}`) ? 1.3 : 1, d: f.d, at: V(q.pos.x, q.pos.y + 0.8, q.pos.z), text: words(WORDS.talk, q.face_.by), go: () => { body.flag(`company/supper/${id}`, 1); ui.say(cap(q.face_.by), [it]); } }; }
+        for (const [id, q] of X.crews.beasts) { if (q.loyal || q.place !== LIBRARY || q.mode !== 'guest') continue; const f = faced(q.pos, 2.4), w = body.flag(`company/knows/${id}`), it = f && ((w && !body.flag(`company/after/${id}`) && all.get(id)?.lines.after) || X.crews.beast(id).says('table')); if (!it || f.s - (w ? 0.6 : 0) >= bs) continue; bs = f.s - (w ? 0.6 : 0); best = { rank: w && !body.flag(`company/supper/${id}`) ? 1.3 : 1, d: f.d, at: V(q.pos.x, q.pos.y + 0.8, q.pos.z), text: words(WORDS.talk, q.face_.by), go: () => { body.flag(`company/supper/${id}`, 1); if (w) body.flag(`company/after/${id}`, 1); ui.say(cap(q.face_.by), [it]); } }; }
         return best;
       }
+      guest_ = null;
       for (const b of all.values()) {
         if (!b.able) continue; const out = along.includes(b.id) && !hurts()[b.id];
         const p = out ? b.mode === 'with' && b.pos : b.mode === 'stool' ? b.pos : G.at() !== LIBRARY || b.mode !== 'table' ? null : b.id === WICK ? X.sys.people?.where?.(WICK)?.pos || X.sys.people?.where?.(WICK) : b.cpt ? b.cpt.restPos : b.off ? null : b.pos; if (!p) continue;
         const f = faced(p, out ? 1.9 : b.cpt && b.mode !== 'stool' ? 3 : 2.3); if (!f || (out && ((X.speed || 0) > 0.4 || f.s > 2.5))) continue; // it's beside her all day
         if (!out && (lull > 0 || (b.cpt && b.mode !== 'stool' && (!b.cpt.heard || hurts()[b.id])))) continue; // not on the press that ended the last talk; and he's asked when he has nothing more to say to her
         const s = f.s + (out ? 3 : 0); if (s >= bs) continue; bs = s;
-        best = { rank: out ? 0.6 : 1.15, d: f.d, at: V(p.x, p.y + 0.8, p.z), text: words(out ? WORDS.talk : WORDS.ask, b.name), go: () => { if (out) next = b; else asked(b); } }; // (a menu opened on the press that asked for it would take that press for an answer)
+        const sits = !out && b.mode === 'table' && !b.cpt && has(b.id), told = sits && !hurts()[b.id] && body.flag(`company/told/${b.id}`); if (sits) guest_ = { s: f.s, at: X.time }; // one she's fed, or that came home some other way: it can be spoken to before it's asked for anything
+        best = { rank: out ? 0.6 : sits && !told ? 1.3 : 1.15, news: !!sits && !told, d: f.d, at: V(p.x, p.y + 0.8, p.z), text: words(out || sits ? WORDS.talk : WORDS.ask, b.name), go: () => { if (out || (sits && !hurts()[b.id])) next = b; else asked(b); } }; // (a menu opened on the press that asked for it would take that press for an answer)
       }
       return best;
     },
@@ -562,18 +632,21 @@ export default function make(X) {
       if (owed) { owed = false; if (!all.get(WICK)?.lent) X.sys.people?.giveBack?.(WICK); }
       if (next && !X.input.hit.act) { const b = next; next = null; talk(b); return; } if (swap && !X.input.hit.act) { const b = swap; swap = null; whoSits(b); return; }
       { const v = Math.hypot(P.vel.x, P.vel.z); if (v > 0.6) { const k = 1 - Math.exp(-3.2 * dt); ahead.x += (P.vel.x / v - ahead.x) * k; ahead.z += (P.vel.z / v - ahead.z) * k; } lull = ui.modal ? 1.2 : lull - dt; dumb -= dt; }
-      trail(dt); if (hello && !combat()?.inFight && !X.paused && !ui.looking && !ui.state.notice && !X.sys.murmur?.now && body.alive && (hello.t -= dt) <= 0) { const { b, saw } = hello; hello = null; if (b.mode === 'with') saw ? !b.cpt && speak(b, WORDS.saw) : say(b, 'with'); }
+      trail(dt); if (along.length) around(dt); heeds(dt); if (hello && !combat()?.inFight && !X.paused && !ui.looking && !ui.state.notice && !X.sys.murmur?.now && body.alive && (hello.t -= dt) <= 0 && (hello.t < -12 || clear_(hello.b))) { const { b, saw } = hello; hello = null; if (b.mode === 'with') saw ? !b.cpt && speak(b, WORDS.saw) : say(b, 'with'); }
       const fight = !!combat()?.inFight; let i = 0;
       for (const b of all.values()) { if (b.mode === 'with' || b.mode === 'after' || b.mode === 'home' || b.mode === 'stool') { body3(b); step(b, dt, along.includes(b.id) ? along.indexOf(b.id) : i, fight); i++; } }
       table(dt); seat();
       if (all.size && !light && along.some((id) => all.get(id)?.kind === 'dormouse')) { light = new THREE.PointLight(0xc8e070, 0, 9, 1); scene.add(light); }
+      // The bell's rung, and it walked the whole way. One thing each, once, and nothing after that
+      if (rung() && !fight && along.length && P.mode === 'walk' && body.alive && (afterT -= dt) <= 0) { afterT = 1; const b = along.map((id) => all.get(id)).find((q) => q?.mode === 'with' && q.lines.after && !body.flag(`company/after/${q.id}`) && clear_(q)); if (b && !X.sys.murmur?.now && !ui.state.notice && X.murmur?.({ id: `company/${b.id}/after`, who: b.id, text: b.lines.after, r: 16, rank: 2, up: 1.3 * (b.K.wear.size || 1.1) }) !== false) { body.flag(`company/after/${b.id}`, 1); afterT = 25; } }
       // now and then, when nothing's happening, it says something. Company, not a commentary
-      if (along.length && !fight && P.mode === 'walk' && body.alive && G.at() !== LIBRARY) { quiet -= dt * ((X.speed || 0) > 1 ? 1 : 0.6); if (quiet <= 0) { const b = all.get(along[Math.floor(Math.random() * along.length)]); if (b?.mode === 'with' && b.turns.idle < (b.lines.idle?.length || 0)) { say(b, 'idle', 4); body.flag(`company/idle/${b.id === WICK ? 'wick' : b.kind}`, b.turns.idle); } quiet = 80 + Math.random() * 70; } } // (it hasn't much to say, and when it's said it, it walks)
+      if (along.length && !fight && P.mode === 'walk' && body.alive && G.at() !== LIBRARY) { quiet -= dt * ((X.speed || 0) > 1 ? 1 : 0.6); if (quiet <= 0 && !rung() && !(X.sys.murmur?.quiet > 0)) { const b = all.get(along[Math.floor(Math.random() * along.length)]); if (b?.mode === 'with' && !clear_(b)) { quiet = 0.5; return; } while (quit() && b?.lines.idle?.[b.turns.idle] === RUNS) b.turns.idle++; if (b?.mode === 'with' && b.turns.idle < (b.lines.idle?.length || 0)) { say(b, 'idle', 4); body.flag(`company/idle/${b.id === WICK ? 'wick' : b.kind}`, b.turns.idle); } quiet = 80 + Math.random() * 70; } } // (it hasn't much to say, and when it's said it, it walks)
     },
     still(dt) { if (ui.modal) lull = 1.2; // a talk or a fire holds the world: it breathes, and sits when she sits
       const rest = X.paused && combat()?.me?.act === 'sit'; sat = rest ? sat + dt : 0; let i = 0;
       for (const id of along) {
         const b = all.get(id); if (!b?.rig || b.mode !== 'with') continue; const s = b.s; i++; b.act.a = null; b.act.st = undefined; s.act = null; s.speed = 0; s.lean = 0; s.look = clamp(diff(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1, 1);
+        if (rest || !ui.modal) b.offP = null; else if (off(b, i, dt)) s.act = null;
         if (rest && !b.seat && (b.snap || sat > 0.8)) { const q = sitBy(b, i); b.seat = q ? q.clone() : b.pos.clone(); if (b.snap) { b.pos.copy(b.seat); b.snap = false; } }
         if (rest && b.seat) { // round to where there's room by the fire, and down
           const dx = b.seat.x - b.pos.x, dz = b.seat.z - b.pos.z, d = Math.hypot(dx, dz); if (d > 0.08) { const k = Math.min(1, (2.6 * dt) / d); b.pos.x += dx * k; b.pos.z += dz * k; b.pos.y += (b.seat.y - b.pos.y) * k; b.ground = b.pos.y; s.speed = 2.6; b.face = turnTo(b.face, Math.atan2(dx, dz), dt * 10); }
@@ -600,7 +673,9 @@ export default function make(X) {
     ui.menu(WORDS.sits, [{ label: WORDS.nobeast }, ...along.map((id) => all.get(id)).filter(Boolean).map((o) => ({ label: cap(o.name), go: () => { say(o, 'home', 3); stay(o.id); b.for = o.id; comes(b); } }))]);
   }
   function talk(b) {
-    const l = b.lines.idle, it = l ? l[b.turns.idle++ % l.length] : '', o = b.for && G.at() === LIBRARY && !hurts()[b.for] ? all.get(b.for) : null, back = o?.able && o.mode === 'table' ? o : null; // whoever sat down so that this one could come
+    if (!along.includes(b.id)) { body.flag(`company/told/${b.id}`, 1); ui.menu(cap(b.name), [{ label: words(WORDS.ask, b.name), go: () => asked(b) }, { label: WORDS.leave }], { lede: has(b.id) }); return; }
+    if (rung() && b.lines.after) body.flag(`company/after/${b.id}`, 1);
+    const l = rung() && b.lines.after ? [b.lines.after] : b.lines.idle?.filter((q) => q !== RUNS || !quit()), it = l ? l[b.turns.idle++ % l.length] : '', o = b.for && G.at() === LIBRARY && !hurts()[b.for] ? all.get(b.for) : null, back = o?.able && o.mode === 'table' ? o : null; // whoever sat down so that this one could come
     ui.menu(cap(b.name), [{ label: WORDS.on, go: () => {} }, { label: WORDS.home, small: back ? words(WORDS.again, back.name) : WORDS.homeSmall, go: () => { say(b, 'home', 3); stay(b.id); b.for = null; if (back) comes(back); } }], { lede: it });
   }
 }

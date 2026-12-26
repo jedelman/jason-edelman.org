@@ -23,7 +23,7 @@ const N = 45, GAP = 0.8, LEN = N * GAP, THICK = 0.72, SIDES = 8, DS = 0.22, KEPT
 const TAU = Math.PI * 2, UP = new THREE.Vector3(0, 1, 0);
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k, out = (k) => 1 - (1 - k) * (1 - k);
 const girth = (i) => (i < 5 ? lerp(0.46, 0.58, i / 5) : i < 14 ? lerp(0.58, THICK, (i - 5) / 9) : i < 28 ? THICK : THICK * (1 - 0.9 * ((i - 28) / (N - 28)) ** 1.2));
-const DULL = 0x8a8478, SPARK = 0xffe9a0, HUSK = 0xf0e8cc;
+const DULL = 0x8a8478, SPARK = 0xd4e8ff, HUSK = 0xf0e8cc;
 const WORDS = {
   meet: 'Most of them look at the floor.',             // new
   spare: ['You stopped.', 'I don’t stop.'],            // new
@@ -99,7 +99,8 @@ function makeRig(X) {
   bone('head', root); for (let i = 0; i < N; i++) bone(`seg${i}`, root); bone('jaw', j.head, 0, -0.06, 0.1); bone('fangs', j.head, 0, -0.02, 1.05); bone('tongue', j.head, 0, -0.04, 1.4);
   n64ify(mat); seeThrough(mat);
   const was = mat.onBeforeCompile, key = mat.customProgramCacheKey(); // only as much of it glows as is in the blow: the head and neck, or all of it
-  mat.onBeforeCompile = function (s, r) { was.call(this, s, r); s.uniforms.uReach = uReach; s.uniforms.uWorm = uWorm; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float along; varying float vAlong;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vAlong = along;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAlong; uniform float uReach; uniform vec3 uWorm;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= 1.0 - smoothstep(uReach * 0.6, uReach, vAlong);\n  totalEmissiveRadiance += diffuseColor.rgb * uWorm * (0.3 + 0.7 * smoothstep(-0.9, 0.9, dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)));'); };
+  mat.onBeforeCompile = function (s, r) { was.call(this, s, r); s.uniforms.uReach = uReach; s.uniforms.uWorm = uWorm; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float along; varying float vAlong;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vAlong = along;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAlong; uniform float uReach; uniform vec3 uWorm;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= 1.0 - smoothstep(uReach * 0.6, uReach, vAlong);\n  totalEmissiveRadiance += diffuseColor.rgb * uWorm * (0.3 + 0.7 * smoothstep(-0.9, 0.9, dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz)));')
+      .replace('seeFade *= 1.0 - seeFlatBelow;', '').replace('mix(0.3, 1.0, seeThin)', 'mix(0.16, 1.0, seeThin * seeThin)'); }; // (seethrough.js: what's flat and below her is ground, and stays; but the top of a coil isn't ground, and a coil that's between them goes thinner than a wall does)
   mat.customProgramCacheKey = () => `${key}|ninefold`;
   const skel = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())), mesh = new THREE.SkinnedMesh(shape.g[0], mat); mesh.bind(skel, new THREE.Matrix4()); mesh.frustumCulled = false; root.add(mesh);
   const eyes = new THREE.Mesh(shape.eyes, new THREE.MeshBasicMaterial({ color: OLD.eye })); j.head.add(eyes);
@@ -219,8 +220,8 @@ export default (X) => {
     if (blow === me.A || me.hit.has(f)) return; const B = me.A, L = f.rig.at; let bd = 9, bi = -1;
     for (let i = 3; i < N; i++) { const o = i * 3 + 3, dx = L[o] - P.pos.x, dz = L[o + 2] - P.pos.z, d = Math.hypot(dx, dz) - girth(i); if (d > B.reach * 0.9 || d > bd || Math.abs(L[o + 1] - P.pos.y - 0.6) > 1.1) continue; const t = Math.atan2(dx, dz) - P.face; if (d > 0.3 && Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) > B.arc / 2) continue; bd = d; bi = i; }
     if (bi < 0) return; blow = B; const o = bi * 3 + 3, g = girth(bi), at = tmp.set(lerp(L[o], P.pos.x, 0.5 * g), L[o + 1] + g * 0.4, lerp(L[o + 2], P.pos.z, 0.5 * g)), wind_ = f.mv?.m === WIND && f.mv.st === 'w' && f.mv.t > 0.5;
-    if (B.heavy && wind_) { C.fx.burst(at, 18, SPARK, { speed: 6, size: 0.08, life: 0.4 }); C.fx.flash(at, 0xfff6d8, { size: 1.4, t: 0.14 }); X.stop = Math.max(X.stop, 0.1); X.shake = Math.max(X.shake, 0.4); f.struck(B.dmg * 0.6, { poise: 999, heavy: true, from: P.pos, knock: 0, stun: 1.7 }); bus.emit('hit', { foe: f, dmg: B.dmg * 0.6, heavy: true, pos: at }); return; }
-    if (f.rig.bright) { const n = B.dmg * 0.6 * (me.full ? 1.5 : 1); f.struck(n, { poise: (B.poise || 8) * 0.4, heavy: !!B.heavy, from: P.pos, knock: 0 }); C.fx.burst(at, B.heavy ? 12 : 7, SPARK, { speed: 4.2, size: 0.065, life: 0.3 }); C.fx.flash(at, 0xfff6d8, { size: 0.6, t: 0.1 }); X.stop = Math.max(X.stop, 0.04); bus.emit('hit', { foe: f, dmg: n, heavy: !!B.heavy, pos: at }); return; }
+    if (B.heavy && wind_) { C.fx.burst(at, 18, SPARK, { speed: 6, size: 0.08, life: 0.4 }); C.fx.flash(at, SPARK, { size: 1.4, t: 0.14 }); X.stop = Math.max(X.stop, 0.1); X.shake = Math.max(X.shake, 0.4); f.struck(B.dmg * 0.6, { poise: 999, heavy: true, from: P.pos, knock: 0, stun: 1.7 }); bus.emit('hit', { foe: f, dmg: B.dmg * 0.6, heavy: true, pos: at }); return; }
+    if (f.rig.bright) { const n = B.dmg * 0.6 * (me.full ? 1.5 : 1); f.struck(n, { poise: (B.poise || 8) * 0.4, heavy: !!B.heavy, from: P.pos, knock: 0 }); C.fx.burst(at, B.heavy ? 12 : 7, SPARK, { speed: 4.2, size: 0.065, life: 0.3 }); C.fx.flash(at, SPARK, { size: 0.6, t: 0.1 }); X.stop = Math.max(X.stop, 0.04); bus.emit('hit', { foe: f, dmg: n, heavy: !!B.heavy, pos: at }); return; }
     C.fx.burst(at, 5, DULL, { speed: 2, size: 0.06, life: 0.25 }); X.stop = Math.max(X.stop, 0.03); if (!B.heavy) { me.n = 9; me.jarred = 0.16; } bus.emit('armor', { foe: f });
   }
 
@@ -258,9 +259,9 @@ export default (X) => {
   }
   /** Below half: out of its old skin, and up to show her. It leaves the skin lying. */
   function slough(f, mv, dt, { fx }) {
-    const t = mv.t; mv.sw = 'M'; mv.st = 'r'; mv.k = clamp(t / 2.6); f.vel.set(0, 0, 0); f.rig.reach.value = 1.4; f.glow = 0;
-    if (t < 0.72) { f.jolt = 1; f.flash = 0.35 + 0.35 * Math.sin(t * 40); return false; }
-    if (!mv.done) { mv.done = true; f.flash = 1; X.shake = Math.max(X.shake, 0.5); shed(f); const L = f.rig.at; for (let i = 2; i < N; i += 3) fx.burst(tmp.set(L[i * 3 + 3], L[i * 3 + 4] + 0.4, L[i * 3 + 5]), 4, HUSK, { speed: 2.6, size: 0.1, life: 0.9, g: 3 }); bus.emit('swoop', { foe: f }); f.def.turns = 0.3; }
+    const t = mv.t; mv.sw = 'M'; mv.st = 'r'; mv.k = clamp(t / 2.6); f.vel.set(0, 0, 0); f.rig.reach.value = 1.4; f.glowC = 0xffffff; f.glow = t < 0.72 ? 0.8 + 0.8 * Math.sin(t * 40) : Math.max(0, 2.6 * (1 - (t - 0.72) * 5)); f.flash = 0;
+    if (t < 0.72) { f.jolt = 1; return false; }
+    if (!mv.done) { mv.done = true; X.shake = Math.max(X.shake, 0.5); shed(f); const L = f.rig.at; for (let i = 2; i < N; i += 3) fx.burst(tmp.set(L[i * 3 + 3], L[i * 3 + 4] + 0.4, L[i * 3 + 5]), 4, HUSK, { speed: 2.6, size: 0.1, life: 0.9, g: 3 }); bus.emit('swoop', { foe: f }); f.def.turns = 0.3; }
     if (t > 1.25 && !mv.hiss) { mv.hiss = true; fx.halo(tmp.set(f.pos.x, f.ground + 2.6, f.pos.z), HUSK, 5, 0.5); X.shake = Math.max(X.shake, 0.35); const a = Math.atan2(P.pos.x - f.pos.x, P.pos.z - f.pos.z); if (f.dist < 7) { P.vel.x += Math.sin(a) * 7; P.vel.z += Math.cos(a) * 7; } }
     return t > 2.6;
   }

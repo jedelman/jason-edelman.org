@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { makeBeast, DEMAND as D } from '../foes.js';
 
 export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k), TAU = Math.PI * 2;
-export const WIND = 0xff6a1a; // orange: a wind-up
+export const WIND = 0xffd070; // a wind-up: straw, as everybeast's is, and a deeper one, since they're both pale birds. (It was orange, and the loft's was taken for red)
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const turn = (a, b, k) => a + clamp(Math.atan2(Math.sin(b - a), Math.cos(b - a)), -k, k);
 

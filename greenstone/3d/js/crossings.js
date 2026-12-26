@@ -120,6 +120,25 @@ export default function make(X) {
   const days = (lib.meshes || []).filter((m) => m.material === X.mats.day).map((m) => ({ m, box: new THREE.Box3().setFromObject(m).expandByScalar(16) }));
   function daylight() { const p = P.pos, deep = lib.height(p.x, p.z) - p.y > 1 && !lib.ramps.some((r) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1); for (const d of days) d.m.visible = deep && d.box.containsPoint(P.pos); }
 
+  // Three holes have the Springhead's fire at the bottom of them: the well-head on the hill, the well's mouth in the Granary, and the one under
+  // the great pollard. The glow's painted (land.js); this is the warm air coming up, with a spark in it here and there.
+  const HOLES = lib.landmarks?.warmHoles || [], N = 9, air = new Float32Array(HOLES.length * N * 3), airGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(air, 3));
+  const warm = new THREE.Points(airGeo, new THREE.PointsMaterial({ color: 0xffb050, size: 0.075, transparent: true, opacity: 0.85, depthWrite: false })); warm.frustumCulled = false; warm.visible = false; scene.add(warm);
+  function warmAir() {
+    const at = HOLES.filter((h) => flat(h, P.pos) < 24 && Math.abs(h.y - P.pos.y) < 9); if (!(warm.visible = at.length > 0)) return; let n = 0;
+    for (const h of at) for (let i = 0; i < N; i++) { const k = (X.time * (0.16 + (i % 3) * 0.05) + i * 0.618) % 1, a = i * 2.4 + X.time * 0.6, r = 0.12 + (i % 4) * 0.11 + k * 0.25; air[n * 3] = h.x + Math.cos(a) * r; air[n * 3 + 1] = h.y + k * k * 3.4; air[n * 3 + 2] = h.z + Math.sin(a) * r; n++; }
+    airGeo.setDrawRange(0, n); airGeo.attributes.position.needsUpdate = true;
+  }
+
+  // What the land has only at some turn of the world (land.js, change): asked again whenever the world or her week changes.
+  let changedAs = '';
+  for (const t of lib.changes || []) if (t.bvh) X.ground.push({ bvh: t.bvh, on: () => t.on });
+  function changes() {
+    const rung = G.one('mercy/bell', 'state') === 'rung', at = X.body.flag('sky/bell'), w = X.body.s.weeks || 0, as = `${G.version}/${w}/${at}/${X.sky?.season}`; if (as === changedAs) return; changedAs = as;
+    const s = { rung, weeks: rung ? w - (at ?? w) : -1, spring: X.sky?.season === 'season/spring' || X.sky?.season === 'season/summer', burnt: (p) => G.one(p, 'burnt') === 'status/yes', open: (way) => G.one(way, 'passable') === 'status/yes' };
+    for (const t of lib.changes || []) { t.on = !!t.when(s); for (const m of t.meshes) m.visible = t.on; }
+  }
+
   return {
     get list() { return list; },
     /** Has she been turned back at this before? For whoever else has a way she can't take yet: any name for it, and where it is. */
@@ -141,9 +160,9 @@ export default function make(X) {
       return acorns.prompt();
     },
     chronicle(f) { if (f.machine === 'custom/walking' && f.params.tool === 'tool/coracle') return WORDS.row.replace('{place}', X.placeName(f.params.there)); },
-    sync() { acorns.sync(); },
+    sync() { acorns.sync(); changes(); },
     update(dt) {
-      daylight(); acorns.update(dt);
+      daylight(); changes(); warmAir(); acorns.update(dt);
       if (by && Math.hypot(P.pos.x - by.at.x, P.pos.z - by.at.z) > 9) by = null;
       if (!now) { X.fade = Math.max(0, (X.fade || 0) - X.dt / OPEN); moored(); return; }
       if (P.mode !== 'rope') { now = null; boat.visible = cord.visible = false; return; }

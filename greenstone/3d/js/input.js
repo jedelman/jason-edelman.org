@@ -15,6 +15,10 @@ const NAV = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowL
 const PAD = { 0: 'act', 1: 'roll', 2: 'sip', 3: 'item', 4: 'guard', 5: 'strike', 7: 'heavy', 6: 'item', 8: 'map', 9: 'menu', 11: 'lock' };
 const PADNAV = { 0: 'ok', 1: 'back', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 
+// Where a finger put down is a walk: the left third, where the ring is. The rest of the picture looks (a finger put down
+// nearly half way over, to look round, walked a newcomer into the pond, 12-25).
+const walks = () => Math.max(innerWidth / 3, 160);
+
 export class Input {
   constructor(el) {
     this.el = el;
@@ -74,7 +78,7 @@ export class Input {
       e.preventDefault();
       this.any = true; this.mode = 'touch';
       for (const t of e.changedTouches) {
-        if (t.clientX < innerWidth * 0.45 && !this._stick) this._stick = { id: t.identifier, x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY };
+        if (t.clientX < walks() && !this._stick) this._stick = { id: t.identifier, x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY };
         else if (!this._lookTouch) this._lookTouch = { id: t.identifier, x: t.clientX, y: t.clientY };
       }
     }, opt);

@@ -1,5 +1,8 @@
 // Tally, Who Counts. The fox, and the last fight: at the granary, once Chatterjack is down and Mercy is whole.
 //
+// The magpie going down doesn't get him up. He goes on with his sum, and counts it aloud, till she comes to his desk, or hits
+// him, or takes the book off it. The well's open till then, and there's a fire at the bottom of it.
+//
 // He says a number, and that's how many blows are coming. They fall on an even beat, a stroke over his head filling for
 // each, and when the last is filled it's her turn. So she can hear him, or read him, and either is enough. She learns to
 // while Chatterjack's in the air and Tally's still at his desk, calling the passes (chatterjack.js). The whole tally,
@@ -14,6 +17,8 @@ import { solid } from './buzzard.js';
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k;
 const CHALK = 0xfff4dc, DIM = 0x8a7a60, INK = 0x17120d, RED = 0xff1408, GOLD = 0xf0c040;
 
+const NUM = Object.assign(',one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen'.split(','), { 20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety' });
+
 // Every sentence of his a player can read, but for the lines at the foot.
 export const WORDS = {
   n: ['', 'One.', 'Two.', 'Three.', 'Four.', 'Five.'],        // new: what he says before that many blows
@@ -23,7 +28,8 @@ export const WORDS = {
   sum: 'Four thousand and six. Four thousand and seven.',     // new: at his desk, as she comes in
   one: 'One mouse. Put her down, Chatterjack.',               // new: down in the book
   wait: 'I’ve not got to you yet.',                           // new: if she comes at him before the world would let him fall
-  rise: 'Then I’ll do the count myself.',                     // new: when Chatterjack's down
+  tale: (n) => `Four thousand and ${NUM[n] || `${NUM[n - n % 10]}-${NUM[n % 10]}`}.`, // new: and on from there, one at a time, with the magpie on the floor behind him
+  rise: 'Then I’ll do the count myself.',                     // new: when she comes to his desk
   lost: 'That’s wrong. Again. From one.',                     // new: at half his life
   fox: 'Well? That’s one fox. Put me down.',                  // new: on the boards, as she comes to him
   mouse: 'One mouse. It was only ever one mouse.',            // new: as she goes off with the ledger
@@ -154,10 +160,10 @@ export const grounded = (foe, its) => { foe.fall = function (o) { const y = this
 
 export default (X, api) => {
   const { THREE, P, body, bus, lib, G } = X, land = lib.arenas['place/granary'], C0 = land.center, at = (x, z, y = 0) => new THREE.Vector3(C0.x + x, C0.y + y, C0.z + z);
-  const CHAIR = at(6.6, -5.28, 0.24), FRONT = at(3.4, -2.6), DOOR = C0.z + 7, TOOK = 'captains/took/tally', step_ = new THREE.Vector3();
+  const CHAIR = at(6.6, -5.28, 0.24), FRONT = at(3.4, -2.6), DOOR = C0.z + 7, REACH = 3.5, TOOK = 'captains/took/tally', step_ = new THREE.Vector3();
   const arena = { ...land, get foe() { return stage === 'desk' ? CHAIR : FRONT; } };
   const FIRE = { machine: 'captain/tally', transition: 'beaten', params: { who: 'player/page', place: 'place/granary' } };
-  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0, lies = null;
+  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0, lies = null, clear = false, said = 7;
   const may = () => G.may(FIRE).fired;
   // The sill of the granary's door is ten centimetres that belong to neither room (land.js, zones), so standing on it she
   // was out on the hill, with no way back in and the fight gone. It's his.
@@ -191,7 +197,7 @@ export default (X, api) => {
       for (let k = 0; k < 4; k++) { const v = (k - 1.5) * 1.34 * side, late = hard ? [0, 0, 0.28, 0.12][k] : 0; strips.lay({ x: x + sx * v, y, z: z + sz * v, a, len, wide: 0.9, wait: lead + k * beat + late, dmg: 27, stick: true, foe, land: () => { count.hit(); tick(X, k, P.pos); } }); }
       strips.lay({ x, y, z, a: a + 0.86 * side, len: 7.2, wide: 1.15, wait: lead + 3 * beat + (hard ? 1.1 : 0.85), dmg: 34, red: true, stick: true, foe, land: () => { count.hit(); tick(X, 4, P.pos); } });
     }
-    const hold = hard ? lead + 0.35 : lead + 3 * beat + 0.85; mv.st = mv.t < hold ? 'w' : 'r'; mv.k = clamp(mv.t < hold ? mv.t / lead : (mv.t - hold) / m.r); track(3); if (mv.t < lead) glow(1); else foe.glow = 0;
+    const hold = hard ? lead + 0.35 : lead + 3 * beat + 0.85; mv.st = mv.t < hold ? 'w' : 'r'; mv.k = clamp(mv.t < hold ? mv.t / lead : (mv.t - hold) / m.r); track(3); if (mv.t < lead) glow(1); else if (hard || mv.t < hold - 0.7 || mv.t > hold) foe.glow = 0; else { foe.glowC = RED; foe.glow = 1; } // four that a lid will stop, and he's red for the bar, as it is
     return mv.t > hold + m.r;
   }
   // Half his life gone: he stops, and looks at the stick. It's a long moment, and hers.
@@ -207,23 +213,24 @@ export default (X, api) => {
     if (own === foe) return; own = foe; kit(); const its = Object.getPrototypeOf(foe); grounded(foe, its);
     foe.struck = function (dmg, o) { // until it's his turn he turns every blow, and goes on with his sum
       if (stage === 'fight') return its.struck.call(this, dmg, o);
-      this.jolt = 1; if (stage === 'up') stung = true; else if (waitT <= 0) { waitT = 5; speak(X, WORDS.wait); } return 'turned';
+      this.jolt = 1; if (stage === 'up' || api.beaten('chatterjack')) stung = true; else if (waitT <= 0) { waitT = 5; speak(X, WORDS.wait); } return 'turned';
     };
     foe.landing = function () { const m = this.mv?.m, a = m?.t === 'custom' ? 99 : its.landing.call(this), c = strips.coming().t; return Math.min(a, c); };
     foe.steal = function () { const n = Math.ceil(body.s.acorns / 10); if (n > 0) { this.stole = (this.stole || 0) + n; body.flag(TOOK, this.stole); body.acorns(-n, 'tithe'); X.ui.toast(WORDS.took(n)); } };
   }
   function calm(foe) { count?.hide(); strips?.clear(); was = null; recount = false; foe.rig.raise = 0; foe.def.steals = 0; }
 
-  bus.on('down', ({ foe }) => { if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
+  bus.on('find', ({ id }) => { if (id === 'book/ledger') stung = true; }); // the book off his desk
+  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') sumT = -2.5; if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
 
   return {
     title: 'Who Counts', // v1
     def, arena,
     out: (p) => p.z > DOOR + 1, // over the sill she's out of it: he won't come out after her, so she can't stand out there and sling at him
-    /** He comes for her once he's up, and not the moment a page loads with her standing there. */
-    get near() { return stage !== 'up' ? -1 : stung || moved && own?.dist < 4.5 ? 99 : moved ? 5.8 : -1; },
+    /** He comes for her once he's up and she's near him: not the moment a page loads with her standing there, nor as she climbs out of the well. */
+    get near() { return stage === 'up' && (stung || moved && own?.dist < 4.6) ? 99 : -1; },
     lines: {
-      spare: ['Supper. How many places?', 'Everybeast isn’t a number.'],                                          // new
+      spare: ['Supper. How many places?'],                                          // new
       spared: 'I had it down to the last grain. I never put down who’d eat it.',                                   // new
       turned: 'I lost count somewhere about the bread.',                                                           // new
     },
@@ -236,11 +243,12 @@ export default (X, api) => {
       mine(foe); waitT -= dt; from ||= P.pos.clone(); if (!moved && P.pos.distanceTo(from) > 0.8) moved = true;
       const rig = foe.rig, still = (p, face) => { foe.pos.copy(p); foe.ground = p.y; foe.vel.set(0, 0, 0); foe.still = true; if (face !== undefined) foe.face = face; };
       if (stage === 'desk') {
-        if (api.beaten('chatterjack') && !X.sys.captains?.fighting && may()) { t = own.sawHim ? 0 : 9; stage = 'rise'; } // she's just brought the magpie down; or she's come back, and he's on his feet already
+        const down = api.beaten('chatterjack') && !X.sys.captains?.fighting; if (down && foe.dist > REACH + 1) clear = true; // (she may have brought the magpie down at the foot of his desk: then it's when she comes back to it)
+        if (down && (stung || clear && moved && foe.dist < REACH || body.flag('captains/met/tally')) && may()) { t = body.flag('captains/met/tally') ? 9 : 0; stage = 'rise'; } // if they've met, he's on his feet already
         else {
-          if (X.sys.captains?.fighting === 'chatterjack') own.sawHim = true;
           still(CHAIR, 0); rig.desk = 1; rig.arm(false); foe.lift = 0; sumT += dt; if (sumT > 0) rig.raise = 0;
-          if (sumT > 1.6 && !X.sys.captains?.fighting && foe.dist < 11 && !api.beaten('chatterjack')) { sumT = -40; speak(X, WORDS.sum); }
+          if (sumT > 1.6 && !X.sys.captains?.fighting && foe.dist < 11 && !down) { sumT = -40; speak(X, WORDS.sum); }
+          if (down && sumT > 4 && !X.ui.modal && foe.dist < 16) { sumT = 2; if (X.sys.captains.voice('tally', WORDS.tale(said + 1), { key: 'tale', r: 16, up: 2.5, over: false })) { said++; X.sys.sound?.cue?.('talk', { who: 'captain/tally' }); rig.raise = 1; waitT = 1.6; sumT = -5 - (said * 7) % 4; } } else if (down && waitT <= 0) rig.raise = 0;
           return;
         }
       }

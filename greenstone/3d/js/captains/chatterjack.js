@@ -40,7 +40,7 @@ export default (X, api) => {
   const { THREE, P, body, bus, lib } = X, land = lib.arenas['place/granary'], C0 = land.center, HAS = 'captains/took/chatterjack', gear = () => X.sys.combat.gear;
   const PERCH = new THREE.Vector3(C0.x - 1.9, C0.y, C0.z - 6.5), HIGH = 2.62; // in the low pan of the great scale, on the acorns (land.js)
   const T = () => api.all.get('tally')?.m, probe = new THREE.Vector3(), ASIDE = new THREE.Vector3(C0.x - 5.2, C0.y + 0.05, C0.z - 5.2);
-  let aside = null, laying = 0, own = null, was = null, passes = 0, lid = false, from = null, moved = false, stung = false, next = null; // next: the one he'll open with, so each new thing is met alone
+  let aside = null, laying = 0, own = null, was = null, passes = 0, lid = false, from = null, moved = false, stung = false, next = null, lies = null; // next: the one he'll open with, so each new thing is met alone
   const hush = () => T()?.count().hide(), after = (n) => () => passes >= n;
 
   /** So many passes, on the count. The ring's where he'll come down; between them he's up and over her again. */
@@ -130,7 +130,14 @@ export default (X, api) => {
       mine(foe); passes = 0; next = 'one'; was = null; stung = false; foe.rig.perched = false; foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.alt = HIGH; foe.lift = null; foe.ground = foe.gy = C0.y; foe.altT = foe.def.fly; foe.stole = body.flag(HAS) || 0;
       const t = T(); if (t) t.call(TALLY.one, 2);
     },
+    /** Not at the foot of the fox's desk: she'll come to him there, and it isn't Tally she's coming to. */
+    falls(foe) {
+      const x = C0.x + 6.6, z = C0.z - 5.28, d = Math.hypot(foe.pos.x - x, foe.pos.z - z) || 1; lies = null; if (d >= 6) return null;
+      const a = Math.atan2(foe.pos.x - x, foe.pos.z - z), in_ = Math.atan2(C0.x - x, C0.z + 1 - z); lies = foe.pos.clone(); for (let k = 0; k <= 8; k++) { const b = a + Math.atan2(Math.sin(in_ - a), Math.cos(in_ - a)) * (k / 8); lies.set(x + Math.sin(b) * 6, C0.y, z + Math.cos(b) * 6); if (Math.abs(lies.x - C0.x) < 7.6 && Math.abs(lies.z - C0.z) < 5.4) break; }
+      return lies;
+    },
     step(dt, foe) {
+      if (!foe.alive && lies) { const k = Math.min(1, (6 * dt) / (Math.hypot(lies.x - foe.pos.x, lies.z - foe.pos.z) || 1)); foe.vel.x = foe.vel.z = 0; foe.pos.x += (lies.x - foe.pos.x) * k; foe.pos.z += (lies.z - foe.pos.z) * k; }
       const mv = foe.mv, m = mv?.m; if (m && m.id === next) next = null; if (mv !== was) { was = mv; if (!mv) { const c = T()?.count(); if (c && c.k < c.n) c.hide(); } }
       if (m?.low) foe.altT = foe.lift === null ? 0 : foe.altT;
       if (foe.alt > 0.6) { foe.pos.x = clamp(foe.pos.x, C0.x - 8.6, C0.x + 8.6); foe.pos.z = clamp(foe.pos.z, C0.z - 6.2, C0.z + 6.2); } // the walls are his too
@@ -146,7 +153,7 @@ export default (X, api) => {
       if (off) {
         if (!aside) { aside = p.clone(); body.flag('captains/fell/chatterjack', [ASIDE.x, ASIDE.y, ASIDE.z, 0.7]); }
         const dx = ASIDE.x - aside.x, dz = ASIDE.z - aside.z, d = Math.hypot(dx, dz);
-        if (d > 0.05) { const k = Math.min(1, (4.2 * dt) / d); aside.x += dx * k; aside.z += dz * k; hop = Math.abs(Math.sin(X.time * 9)); rig.root.rotation.y = Math.atan2(dx, dz); } else { aside.copy(ASIDE); rig.root.rotation.y = 0.7; }
+        if (d > 0.05) { const k = Math.min(1, (4.2 * dt) / d); aside.x += dx * k; aside.z += dz * k; hop = Math.abs(Math.sin(X.time * 9)); rig.root.rotation.y = Math.atan2(dx, dz); } else { aside.copy(ASIDE); if (!c.toward) rig.root.rotation.y = 0.7; }
         c.restPos.copy(aside); p.set(aside.x, aside.y + hop * 0.35, aside.z);
       }
       const spared = X.G.one('captain/chatterjack', 'sparedBy') === 'player/page', down = home && !spared && !hop; if (down && (aside || api.beaten('tally'))) laying += dt; const k = down ? Math.min(5, Math.floor(laying / 0.8)) : 0; rig.lay(k);

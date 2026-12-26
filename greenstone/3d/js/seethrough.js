@@ -21,6 +21,7 @@ export const see = {
   uSeeR: { value: Math.tan(THREE.MathUtils.degToRad(17)) }, // the clear circle's angular radius
   uSeeKeep: { value: [new THREE.Vector4(), new THREE.Vector4()] }, // who else has to be seen, in view space: the middle of it, and how big it is (0: nobeast)
   uSeeSpan: { value: new THREE.Vector2() }, // and how far from the middle of it a part of it can stand
+  uSeeCut: { value: 0 }, // how much of the way from the lens to her is cleared right across the picture: nearly all of it when there's no room and the lens has come in close, into a wall or past it; the near half in a fight in the open
   uVeil: { value: 1 }, // 0 in a scene: whoever stands in front there was put there
 };
 
@@ -28,7 +29,7 @@ const VERT = "\nvarying vec3 vSeeView;";
 const FRAG = `
 varying vec3 vSeeView;
 uniform vec3 uSeeAt, uSeeUp;
-uniform float uSeeOn, uSeeR;
+uniform float uSeeOn, uSeeR, uSeeCut;
 uniform vec2 uSeeLens;
 uniform vec4 uSeeKeep[2];
 float seeKept = 1.0, seeInk = 0.0;
@@ -45,15 +46,16 @@ float seeCone(vec3 at, float r, float soft, float gap, float pinch) {
 const TEST = `
 if (uSeeOn > 0.5) {
   vec3 seeN = normalize(cross(dFdx(vSeeView), dFdy(vSeeView))); // the face's own normal, for any material
-  float seeD = length(vSeeView), seeFade = seeCone(uSeeAt, uSeeR, 0.5, 0.35, 0.36);
-  for (int i = 0; i < 2; i++) if (uSeeKeep[i].w > 0.0) seeFade = max(seeFade, seeCone(uSeeKeep[i].xyz, (uSeeKeep[i].w + 0.3) / max(length(uSeeKeep[i].xyz), 1.0), 0.6, uSeeKeep[i].w, 0.6));
-  float seeLens = 1.0 - smoothstep(uSeeLens.x, uSeeLens.y, seeD);
-  float seeFlatBelow = step(0.75, abs(dot(seeN, uSeeUp))) * step(dot(vSeeView - uSeeAt, uSeeUp), 0.2);
+  bool seeLeaf = uSeeLens.y > 1.0; // (a crown she's standing in goes right up to her, and all round)
+  float seeD = length(vSeeView), seeFade = seeCone(uSeeAt, uSeeR, 0.5, seeLeaf ? -0.35 : 0.35, seeLeaf ? 1.0 : 0.36);
+  for (int i = 0; i < 2; i++) if (uSeeKeep[i].w > 0.0) seeFade = max(seeFade, seeCone(uSeeKeep[i].xyz, (uSeeKeep[i].w + 0.3) / max(length(uSeeKeep[i].xyz), 1.0), 0.6, seeLeaf ? 0.0 : uSeeKeep[i].w, seeLeaf ? 1.0 : 0.6));
+  float seeLens = max(1.0 - smoothstep(uSeeLens.x, uSeeLens.y, seeD), step(0.01, uSeeCut) * (1.0 - smoothstep(0.78 * uSeeCut, uSeeCut, dot(vSeeView, uSeeAt) / dot(uSeeAt, uSeeAt))));
+  float seeFlatBelow = step(0.75, abs(dot(seeN, uSeeUp))) * step(dot(vSeeView - uSeeAt, uSeeUp), mix(0.2, -0.55, smoothstep(0.5, 0.8, uSeeCut)));
   seeFade *= 1.0 - seeFlatBelow;
   float seeFacing = abs(dot(seeN, vSeeView / max(seeD, 1e-4))), seeThin = (1.0 - seeFacing) * (1.0 - seeFacing);
   float seeKeep = mix(1.0, mix(0.3, 1.0, seeThin), seeFade);
   seeKeep = min(seeKeep, mix(1.0, mix(0.1, 1.0, seeThin), seeLens * (1.0 - seeFlatBelow))); // what's almost on the lens goes altogether
-  if (uSeeLens.y > 1.0) seeKeep *= 1.0 - seeLens; // leaves this near the lens go altogether: a tree's crown is a place to look out of
+  if (seeLeaf) seeKeep *= (1.0 - seeLens) * (1.0 - 0.8 * seeFade); // leaves go altogether, this near the lens or in the way: a tree's crown is a place to look out of, and nobeast takes a gap in it for a door
   if (seeKeep < 0.13) discard;
   seeKept = seeKeep; seeInk = seeFade * (1.0 - seeLens);
 }
@@ -85,7 +87,7 @@ export function seeThrough(material) {
       .replace("#include <dithering_fragment>", `#include <dithering_fragment>${INK(shader.fragmentShader.includes("n64Tex(") ? "n64Tex" : "texture2D")}gl_FragColor.a *= seeKept;`);
   };
   // Programs are cached by this key: keep the material's own (its onBeforeCompile's source) and mark ours.
-  material.customProgramCacheKey = () => `${key}|see6`;
+  material.customProgramCacheKey = () => `${key}|see9`;
   material.needsUpdate = true;
   return material;
 }
@@ -159,9 +161,9 @@ export function solid(material) {
 }
 
 const _v = new THREE.Vector3();
-/** Once a frame, after the camera has moved: where the sparrow is, seen from it. */
-export function update(camera, head, on) {
-  see.uSeeOn.value = on ? 1 : 0;
+/** Once a frame, after the camera has moved: where the sparrow is, seen from it, and how much of the way to her is cleared (0 to 1). */
+export function update(camera, head, on, cut = 0) {
+  see.uSeeOn.value = on ? 1 : 0; see.uSeeCut.value = cut;
   if (!on) return;
   camera.updateMatrixWorld();
   see.uSeeAt.value.copy(head).applyMatrix4(camera.matrixWorldInverse);
