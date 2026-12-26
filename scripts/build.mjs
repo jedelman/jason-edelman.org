@@ -138,6 +138,16 @@ const PROJECTS = [
     exclude: ['test', 'README.md', 'package.json'],
   },
   {
+    // Demon Flight (2026-12-25): a test page that asks whether a webcam can read the game's moves. Served so a branch
+    // preview has HTTPS, which the camera needs. Not linked, and kept out of the sitemap: listing it is Jason's call.
+    name: 'demon-flight',
+    dir: 'demon-flight',
+    buildCmd: null,
+    outDir: '.',
+    required: true,
+    exclude: ['test', 'README.md'],
+  },
+  {
     name: 'qri',                      // in-repo since 2026-11-18 (was jedelman/quantum-resonator-inference)
     dir: 'qri',
     buildCmd: null,
@@ -387,8 +397,8 @@ function shouldExclude(urlPath) {
   const last  = parts[parts.length - 1];
   // Exclude any 404 page at any depth
   if (last === '404') return true;
-  // Dawn Chorus is served but not listed until Jason links it from the site
-  if (parts[0] === 'dawn-chorus') return true;
+  // Dawn Chorus and Demon Flight are served but not listed until Jason links them from the site
+  if (parts[0] === 'dawn-chorus' || parts[0] === 'demon-flight') return true;
   // Exclude stub/coming-soon pages (abolish-lawns stubs all return "In preparation")
   // We identify them by being in the known stub list
   const STUBS = new Set(['science']);

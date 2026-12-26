@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demon Flight</title>
+<meta name="description" content="A test flight: your webcam reads nine moves, over a slow riff, on a track of gray shapes.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="flight.css">
+</head>
+<body data-state="door">
+<canvas id="stage" aria-hidden="true"></canvas>
+<video id="video" playsinline muted></video>
+
+<main id="door">
+  <h1>Demon Flight</h1>
+  <p class="lead">A test flight. Your webcam reads nine moves over one slow riff, and tells you which ones it could see.</p>
+  <ul>
+    <li>Stand about two metres back, with room to swing your arms.</li>
+    <li>The camera needs your head, hands and hips.</li>
+    <li>Turn the sound up. Headphones help it hear you shout, but with Bluetooth ones use the computer's own microphone.</li>
+  </ul>
+  <div class="go"><button id="start" class="main">Start the camera</button><button id="look">Just watch the ride</button></div>
+  <p id="trouble" role="alert"></p>
+  <p class="fine">The video and sound are read on this computer and never leave it. Nothing is recorded unless you save it yourself.</p>
+</main>
+
+<section id="cue" aria-live="polite"><p id="big"></p><p id="small"></p><div id="pips"></div><div id="bar"><b></b></div><button id="skip">Skip this one</button></section>
+<div id="beatline"><b id="beat"></b></div>
+<p id="tick"></p>
+<canvas id="demo" role="img" aria-label="A figure showing the move"></canvas>
+<canvas id="me" role="img" aria-label="You, as the camera reads you"></canvas>
+<p id="nobody">I can't see you</p>
+<p id="mic">Heard you</p>
+<button id="stop">Stop</button>
+
+<main id="done">
+  <h2 id="score"></h2>
+  <p id="timing"></p>
+  <table><tbody id="rows"></tbody></table>
+  <div class="go"><button id="again" class="main">Fly again</button><button id="copy">Copy the numbers</button><button id="save">Save my joints as a file</button></div>
+  <p class="fine">The file holds where your joints were, moment by moment, and no picture or sound. It stays on your computer until you give it to someone.</p>
+</main>
+<noscript><p class="fine">This page needs JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
