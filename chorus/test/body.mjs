@@ -4,7 +4,7 @@ import { rig, solve, apply, at, SIZE, LIFT, mirror, swing, turn, frame, Seer } f
 let bad = 0, n = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('  FAIL', m); } }; const here = fileURLToPath(new URL('../cast/', import.meta.url));
 const head = (f) => { const b = gunzipSync(readFileSync(here + f + '.bin.gz')), h = b.readUInt32LE(0); return JSON.parse(b.subarray(4, 4 + h)); };
 const unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], J = (s, k) => [s[at[k]], s[at[k] + 1], s[at[k] + 2]], sub = (a, b) => a.map((x, i) => x - b[i]), ang = (a, b) => Math.acos(Math.min(1, dot(unit(a), unit(b)))) * 57.3;
-const casts = { zeus: {}, venus: { skirt: .6 }, nike: { skirt: .6 }, spear: { plinth: true } };
+const casts = { zeus: {}, venus: { skirt: .86 }, nike: { skirt: .86 }, spear: { plinth: true } };
 for (const [name, o] of Object.entries(casts)) {
   let c; try { c = head(name); } catch { console.log('no cast for', name); bad++; continue; } const g = rig(c), R = c.joints; let worst = 0, low = 9, drift = 0, gap = 0, jump = 0, prev = null;
   for (let b = 0; b < 192; b += 1 / 16) {
@@ -17,6 +17,7 @@ for (const [name, o] of Object.entries(casts)) {
       const lim = (z) => [sub(J(z, 'shL'), J(z, 'shR')), sub(J(z, 'hipL'), J(z, 'hipR')), ...['L', 'R'].flatMap((S) => [['sh', 'el'], ['el', 'wr'], ['hip', 'kn'], ['kn', 'an'], ['hip', 'sh']].map(([a, b]) => sub(J(z, b + S), J(z, a + S))))], A = lim(prev.s), Z = lim(s), you = Math.max(...A.map((v, i) => ang(v, Z[i]))); let it = 0; for (let k = 0; k < 16; k++) { let tr = 0; for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) tr += m[k * 12 + r * 4 + q] * prev.m[k * 12 + r * 4 + q]; it = Math.max(it, Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 57.3); } jump = Math.max(jump, it / (you + 4)); } prev = { m, s };
   }
   ok(worst < .5, `${name}: a limb points ${worst.toFixed(1)} degrees off`); ok(gap < 1e-4, `${name}: a joint comes apart by ${gap}`); ok(drift < 1e-4, `${name}: feet leave the floor by ${drift}`); ok(jump < 2.2, `${name}: a bone turns ${jump.toFixed(1)} times as fast as you do`);
+  { const m = solve(g, pose('stand', -.86), o), lean = (b) => Math.acos(m[b * 12 + 5]) * 57.3; ok(lean(0) < 8 && lean(2) < 10, `${name}: stands straight when you do, or hips lean ${lean(0).toFixed(0)} and chest ${lean(2).toFixed(0)}`); } // a statue made standing, asked to stand, barely moves
   const s = pose('open'); s[LIFT] = .4; const m = solve(g, s, o); ok(apply(m, 0, R.root)[1] > apply(solve(g, pose('open'), o), 0, R.root)[1] + .2, `${name}: a jump leaves the ground`); console.log(name, 'worst limb', worst.toFixed(2), 'deg, fastest turn against yours', jump.toFixed(2));
 }
 { // turning all the way round, and arms straight up, never flip a sleeve inside out

@@ -1,12 +1,12 @@
 // The show: who stands where, what each one remembers, where the light comes from. Plain numbers in, one frame's worth of numbers out.
-import { SIZE, SWAY, at, mix, mirror, solve } from './body.js';
+import { SIZE, SWAY, apply, at, mix, mirror, solve } from './body.js';
 import { Memory, Loop, recall } from './memory.js';
 import { dance } from './dance.js';
 import { Gate } from './beat.js';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); }, near = (dt, tau) => 1 - Math.exp(-dt / tau);
 
 // the cast, and what each is cut from: [body, building]. 0 bronze, 1 marble, 2 limestone, 3 iron
-export const CAST = { zeus: { mat: [0, 2], opts: {} }, nike: { mat: [1, 2], opts: { skirt: .62 } }, venus: { mat: [1, 2], opts: { skirt: .62 } }, spear: { mat: [1, 2], opts: { plinth: true } } };
+export const CAST = { zeus: { mat: [0, 2], opts: {} }, nike: { mat: [1, 2], opts: { skirt: .86 } }, venus: { mat: [1, 2], opts: { skirt: .86 } }, spear: { mat: [1, 2], opts: { plinth: true } } };
 export const ORDER = Object.keys(CAST);
 
 // Formations. who: how far along the cast from the lead (0 = the lead). rank: how many steps behind you it dances. box: what the camera must hold, in metres
@@ -15,10 +15,10 @@ export const SHOTS = {
   titan: { name: 'Titan', fov: 24, box: [-1.3, 1.3, .92, 2.5], eye: 1.05, foot: .2, wire: 1, put: () => [{ who: 0, x: 0, z: 0, rank: 0 }] },
   file: { name: 'Many arms', fov: 20, box: [-1.75, 1.75, -.05, 2.6], eye: 1.2, still: .35, wire: .7, put: (beat, n) => row(Math.min(6, n), (i) => ({ who: 0, x: 0, z: -i * .5, rank: i, dim: 1 - i * .1 })) },
   trio: { name: 'Trio', fov: 26, box: [-2.75, 2.75, -.1, 2.6], eye: .95, put: () => [{ who: 0, x: 0, z: .7, rank: 0 }, { who: 1, x: -1.85, z: -.7, rank: 1 }, { who: 2, x: 1.85, z: -.7, rank: 1, alt: 1 }] },
-  line: { name: 'Line', fov: 24, box: [-4, 4, -.1, 2.6], eye: 1.1, put: () => row(4, (i) => ({ who: i, x: (i - 1.5) * 1.95, z: 0, rank: i, alt: i & 1 })) },
-  canon: { name: 'Canon', fov: 28, box: [-3.6, 3.6, -.15, 2.6], eye: 1.35, put: (beat, n) => row(Math.min(7, n - 1 + n % 2), (i) => { const k = (i + 1) >> 1, s = i & 1 ? -1 : 1; return { who: 0, x: s * k * 1.25, z: .6 - k * 1.55, rank: k, dim: 1 - k * .14, alt: i & 1 }; }) },
+  line: { name: 'Line', fov: 24, box: [-4.2, 4.2, -.1, 2.6], eye: 1.1, put: () => row(4, (i) => ({ who: i, x: (i - 1.5) * 1.95, z: 0, rank: i, alt: i & 1 })) },
+  canon: { name: 'Canon', fov: 28, box: [-3.75, 3.75, -.15, 2.6], eye: 1.35, put: (beat, n) => row(Math.min(7, n - 1 + n % 2), (i) => { const k = (i + 1) >> 1, s = i & 1 ? -1 : 1; return { who: 0, x: s * k * 1.25, z: .6 - k * 1.55, rank: k, dim: 1 - k * .14, alt: i & 1 }; }) },
   ring: { name: 'Ring', fov: 26, box: [-3, 3, -.25, 2.95], eye: 1.9, put: (beat, n) => row(Math.min(6, n), (i, n) => { const a = i / n * Math.PI * 2 + beat * .049; return { who: i, x: Math.sin(a) * 2.1, z: Math.cos(a) * 2.1 - 1, yaw: a, rank: i, dim: .62 + .38 * Math.cos(a) }; }) },
-  flank: { name: 'Flank', fov: 24, box: [-4.5, 4.5, -.1, 2.6], eye: 1.1, put: () => [[-2.1, 0], [2.1, 0], [-3.55, 1], [3.55, 1]].map(([x, k], i) => ({ who: i, x, z: -k * 1.3, rank: k, yaw: -x * .06, alt: x < 0 ? 1 : 0 })) }, // the middle is yours
+  flank: { name: 'Flank', fov: 24, box: [-4.7, 4.7, -.1, 2.6], eye: 1.1, put: () => [[-2.1, 0], [2.1, 0], [-3.55, 1], [3.55, 1]].map(([x, k], i) => ({ who: i, x, z: -k * 1.3, rank: k, yaw: -x * .06, alt: x < 0 ? 1 : 0 })) }, // the middle is yours
 };
 // Light. dir points at each lamp; col is how hard it burns. The first throws the shadow, the other two cut the edges
 export const LIGHTS = {
@@ -71,8 +71,10 @@ export class Show {
     // the lamps cross-fade over a third of a beat, and the kick may only flash them as fast as is safe
     const L = LIGHTS[this.light], flash = this.gate.pass(t, kick * s.push), g = near(dt, per * .3); if (!this.cols) this.cols = JSON.parse(JSON.stringify(L)); const ease2 = (a, b) => { for (let i = 0; i < a.length; i++) if (Array.isArray(a[i])) ease2(a[i], b[i]); else a[i] += (b[i] - a[i]) * g; }; for (const n of ['dir', 'col', 'ember', 'fill', 'ink']) ease2(this.cols[n], L[n]); this.cols.air += (L.air - this.cols.air) * g;
     const dark = 1 - .55 * tension, gain = [dark * (1 + .55 * flash), dark * (1 + .3 * flash), dark * (1 + .3 * flash)], light = { ...this.cols, col: this.cols.col.map((c, i) => c.map((x) => x * gain[i])) };
-    // the camera holds the box whatever shape the wall is
-    const [x0, x1, y0, y1] = S.box, T = Math.tan(S.fov * Math.PI / 360), front = Math.max(...bodies.map((b) => b.z), 0), D = (Math.max((x1 - x0) / 2 / (T * aspect), (y1 - y0) / 2 / T) / s.zoom) * (1 - .022 * kick * s.push) + front, a = s.orbit * 1.2 + Math.sin(t * .13) * .10 * (S.still ?? 1) + Math.sin(t * .071 + 1) * .05, cy = (y0 + y1) / 2, cz = S === SHOTS.ring ? -1 : 0;
+    // the camera holds the box whatever shape the wall is, and steps back, quick to go and slow to return, when somebody reaches past it
+    const [x0, x1, y0, y1] = S.box; let far = 0; for (const b of bodies) { const J = this.rigs[b.who].R; for (const [k, n] of [[6, 'tipL'], [9, 'tipR'], [3, 'neck']]) { const q = apply(b.m, k, J[n]); far = Math.max(far, Math.abs(b.place[0] * q[0] + b.place[8] * q[2] + b.place[12])); } }
+    const room = S === SHOTS.titan ? 1 : clamp((far + .5) / x1, 1, 1.25); this.span = this.asm > .25 || !this.span ? room : this.span + (room - this.span) * near(dt, room > this.span ? .12 : 1.6);
+    const T = Math.tan(S.fov * Math.PI / 360), front = Math.max(...bodies.map((b) => b.z), 0), D = (Math.max((x1 - x0) / 2 * this.span / (T * aspect), (y1 - y0) / 2 / T) / s.zoom) * (1 - .022 * kick * s.push) + front, a = s.orbit * 1.2 + Math.sin(t * .13) * .10 * (S.still ?? 1) + Math.sin(t * .071 + 1) * .05, cy = (y0 + y1) / 2, cz = S === SHOTS.ring ? -1 : 0;
     const slow = beat * .1; this.fade += ((this.black ? 0 : 1) - this.fade) * near(dt, this.black ? .12 : .25);
     return { time: t, wave: beat, bodies, eye: [Math.sin(a) * D, S.eye + Math.sin(t * .09) * .08, Math.cos(a) * D + cz], look: [0, cy, cz], fov: S.fov, roll: Math.sin(t * .1) * .008, shift: [-s.side * .6, -s.rise * .6], light, wire: clamp(Math.max(s.wire * (S.wire ?? .5), Math.min(1, all * 2) * .85, tension * .6)), pulse: kick, haze: s.haze * this.cols.air * (.7 + .5 * body), beams: [[-.8 + Math.sin(slow) * .12, .35 + Math.sin(slow * 1.3) * .22, .05, 1], [.85 + Math.sin(slow * .9 + 2) * .1, -.4 + Math.cos(slow * 1.1) * .22, .05, 1], [-.3, .1 + Math.sin(slow * .7) * .3, .03, .5], [.4, -.2 + Math.cos(slow * .8) * .3, .03, .5]], bloom: .12 + .05 * flash, gain: s.bright, fade: this.fade, foot: S.foot || 0, reach: Math.max(2.6, (x1 - x0) / 2 + .4), beat, frac, kick, tension };
   }

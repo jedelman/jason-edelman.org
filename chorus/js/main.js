@@ -28,8 +28,8 @@ const app = {
   reset() { try { localStorage.removeItem('chorus'); } catch { /* nothing kept */ } for (const k in KNOBS) show.k[k] = KNOBS[k][0]; show.flip = show.hammer = show.auto = true; show.black = false; show.loop = show.still = null; eye.crop = null; midi.map = { ...FIRST }; clock.lead = .04; settled = false; app.rear = false; body.classList.remove('rear'); },
   pop() { // the desk on your screen, the picture on theirs
     if (popup) { popup.focus(); return; } const w = open('desk.html', 'chorus-desk', 'popup,width=440,height=980'); if (!w) { app.camSay = 'The browser blocked the new window. Allow pop-ups for this page.'; return; } popup = w; let moved = false;
-    const back = () => { if (popup !== w) return; popup = null; if (moved) document.body.append(D); app.dock(!moved); }, watch = setInterval(() => { if (w.closed) { clearInterval(watch); back(); } }, 300); // however it goes away, the desk comes home
-    w.addEventListener('load', () => { moved = true; D.hidden = false; w.document.body.replaceChildren(D); body.classList.remove('docked'); keys(w); w.addEventListener('pagehide', back); }); addEventListener('pagehide', () => w.close());
+    const back = () => { if (popup !== w) return; popup = null; if (moved) document.body.append(D); app.dock(!moved); }, watch = setInterval(() => { // watched, not waited for: browsers disagree about which load event a new window tells you about
+      if (w.closed) { clearInterval(watch); back(); return; } if (moved || w.document.readyState !== 'complete' || !w.document.body?.classList.contains('pop')) return; moved = true; D.hidden = false; w.document.body.replaceChildren(D); body.classList.remove('docked'); keys(w); w.addEventListener('pagehide', back); }, 100); addEventListener('pagehide', () => w.close());
   },
 };
 const D = $('desk'), panel = desk(D, app); let popup = null, marked = null; const mark = (n) => { marked?.classList.remove('learning'); marked = n || null; marked?.classList.add('learning'); };

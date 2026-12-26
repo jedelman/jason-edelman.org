@@ -34,13 +34,14 @@ export function mix(a, b, t, out = new Float32Array(SIZE)) { for (let i = 0; i <
 // --- fitting a statue. `cast` is the header the forge wrote: joints as the sculptor (or the mason) left them.
 export function rig(cast) {
   const R = cast.joints, side = (s) => { const u = sub(R['el' + s], R['sh' + s]), f = sub(R['wr' + s], R['el' + s]), h = sub(R['tip' + s], R['wr' + s]), t = sub(R['kn' + s], R['hip' + s]), c = sub(R['an' + s], R['kn' + s]), p = sub(R['to' + s], R['an' + s]); return { u: unit(u), f: unit(f), h: unit(h), t: unit(t), c: unit(c), p: unit(p), lu: len(u), lf: len(f), lt: len(t), lc: len(c), lp: len(p) }; };
-  const L = R.shL ? side('L') : null, Rt = side('R'), chest0 = frame(sub(R.shL, R.shR), sub(R.neck, R.hi)), pelvis0 = frame(sub(R.hipL, R.hipR), sub(R.lo, R.root)); const sole = Math.min(R.anL[1], R.anR[1], R.toL[1], R.toR[1]);
+  const L = R.shL ? side('L') : null, Rt = side('R'), up0 = unit(sub(R.neck, mid(R.hipL, R.hipR))), chest0 = frame(sub(R.shL, R.shR), up0), pelvis0 = frame(sub(R.hipL, R.hipR), mix3(up0, [0, 1, 0], .35)); // measured the way yours is, hips to neck, or the statue starts out bent
+  const sole = Math.min(R.anL[1], R.anR[1], R.toL[1], R.toR[1]);
   return { cast, R, L, Rt, chest0, pelvis0, sole, leg: (L.lt + L.lc + Rt.lt + Rt.lc) / 2, soles: { anL: R.anL[1], anR: R.anR[1], toL: R.toL[1], toR: R.toR[1] } };
 }
 // opts: skirt 0..1 holds the legs together under cloth; plinth keeps the feet flat, for feet that are column bases; wings lets the arms' turn fade in from the back
 export function solve(g, s, opts = {}, out = new Float32Array(16 * 12)) {
   const { R } = g, hipL = J(s, 'hipL'), hipR = J(s, 'hipR'), shL = J(s, 'shL'), shR = J(s, 'shR'), hc = mid(hipL, hipR), sc = mid(shL, shR), up = unit(sub(sc, hc));
-  const Fp = frame(sub(hipL, hipR), mix3(up, [0, 1, 0], .35)), Fc = frame(sub(shL, shR), up), qp = qmul(Fp, qinv(g.pelvis0)), qc = qmul(Fc, qinv(g.chest0)), qw = slerp(qp, qc, .5);
+  const Fp = frame(opts.skirt ? mix3(sub(hipL, hipR), [sub(hipL, hipR)[0], 0, sub(hipL, hipR)[2]], .7) : sub(hipL, hipR), mix3(up, [0, 1, 0], opts.skirt ? .82 : .35)), Fc = frame(sub(shL, shR), up), qp = qmul(Fp, qinv(g.pelvis0)), qc = qmul(Fc, qinv(g.chest0)), qw = slerp(qp, qc, .5);
   const ear = mid(J(s, 'earL'), J(s, 'earR')), nose = sub(J(s, 'nose'), ear), hx = unit(sub(J(s, 'earL'), J(s, 'earR')), [1, 0, 0]), hz = unit(nose, [0, 0, 1]), hy = unit(cross(hz, hx)), pitch = [Math.sin(-.1), 0, 0, Math.cos(-.1)]; // a nose sits a little below the ears
   const qh = slerp(qc, qmul(frame(hx, hy), pitch), .85);
   const B = [], P = {}; const set = (b, q, rest, pos) => { B[b] = [q, rest, pos]; };
