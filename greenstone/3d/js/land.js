@@ -2140,6 +2140,6 @@ export function buildLand(world, B, mats, ctx) {
     height, waterAt, zones, gates, changes, shells, crossings, underFloor: (p) => Math.abs(p.x - GRAN.x) < GRAN.w / 2 && Math.abs(p.z - GRAN.z) < GRAN.d / 2 && p.y < gy - 1, anchors, agreement, corridors, hooks, camps, spots, arenas, oak, sprig,
     landmarks: { deep, huts, barrow: GB, pollard: POL, isle: { x: ALDER.x - 1.5, z: ALDER.z + 0.5 }, figure: FIG, granary: { x: GRAN.x, y: GRIDGE - 10.4, z: GRAN.z }, barn: { x: BARN.x, y: bg, z: BARN.z },
       archRidge: ARCH_R, archHedge: ARCH_H, causeway: CAUSE, culvert: CROOM, millLane: { a: LANE_A, b: LANE_B }, warmHoles, lanterns, daws, millChimney: V(cellX(7.45) + 2.9, height(cellX(7.45), cellZ(6.55)) + 9.5, cellZ(6.55) - 2.4) },
-    glyphAt, worn, trodden, lantern, rag, poled, railed, change, ramps: [CTRENCH, UTRENCH],
+    glyphAt, worn, trodden, lantern, rag, poled, railed, change, ramps: [CTRENCH, UTRENCH], lampLit, roomLamps: { 'place/delvings': DV.lamps, 'place/springhead': SH.lamps },
   };
 }

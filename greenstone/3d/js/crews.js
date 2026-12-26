@@ -714,7 +714,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   }
   function bolting(b, dt, d, dx, dz) {
     const q = b.loot; q.t += dt; b.aware = 0;
-    if (q.leg === 'in') { if (d > 1.15 && q.t < 0.9) { walk(b, P.pos.x, P.pos.z, 10, dt); return; } q.dish = inPaw(b, q.food); q.dish?.scale.setScalar(1.35); voice(b, 'food'); X()?.sys?.sound?.cue?.('whoosh', {}, b.pos); q.leg = 'off'; q.t = 0; q.from = P.pos.clone(); q.way = open(b); return; }
+    if (q.leg === 'in') { if (d > 1.15 && q.t < 0.9) { walk(b, P.pos.x, P.pos.z, 10, dt); return; } q.dish = inPaw(b, q.food); q.dish?.scale.setScalar(1.35); voice(b, 'food'); X()?.sys?.sound?.cue?.('foeswing', {}, b.pos); q.leg = 'off'; q.t = 0; q.from = P.pos.clone(); q.way = open(b); return; }
     if (q.leg === 'off') { // whichever way there's room, and the way it's been going first
       if (q.t < 2.1 && Math.hypot(b.pos.x - q.from.x, b.pos.z - q.from.z) < 9.5) { const x = b.pos.x, z = b.pos.z; walk(b, b.pos.x + sin(q.way) * 3, b.pos.z + cos(q.way) * 3, 5.8, dt); if (Math.hypot(b.pos.x - x, b.pos.z - z) < dt * 2) q.way += (b.side || 1) * dt * 7; return; }
       q.leg = 'look'; q.t = 0; return;

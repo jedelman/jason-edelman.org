@@ -200,10 +200,10 @@ export default (X, api) => {
       was = f.face;
     },
     end(f) { water(true); if (f?.alive) { f.life = f.maxLife; f.rig.neck.mode = 'rest'; f.must = null; mine.t = 0; } for (const b of crew()) b.spot = null; },
-    /** Beaten, he's folded up in the shallows. Spared, he's on his feet and fishing: it's what she gave him. */
+    /** Beaten, he's folded up in the shallows. Spared, he's on his feet and fishing: it's what she gave him. (But not in the middle of a word: the lens is on his face then, and it was all neck, 12-26.) */
     seat(rig, dt, c) {
       water(); const spared = G.one('captain/stillwater', 'sparedBy') === 'player/page', here = c.restAt === c.place;
-      if (spared && here) { rig.root.rotation.y = rig.turned = turnTo(rig.turned ?? rig.root.rotation.y, BACK, dt * 0.9); fish(rig, dt, c.restPos, rig.turned, after); lies(dt, rig); } else { rig.neck.mode = 'sit'; rig.catch.visible = false; }
+      if (spared && here) { rig.root.rotation.y = rig.turned = turnTo(rig.turned ?? rig.root.rotation.y, BACK, dt * 0.9); if (X.ui.state.talk) rig.neck.mode = 'rest'; else fish(rig, dt, c.restPos, rig.turned, after); lies(dt, rig); } else { rig.neck.mode = 'sit'; rig.catch.visible = false; }
       if (!rig.seated) { rig.seated = true; rig.pose(2, { speed: 0 }); } // he was down already: no getting up to do it again
       rig.pose(dt, { speed: 0, run: 0, act: null, look: undefined }); mutter(c, dt); if (here) clear(rig);
     },

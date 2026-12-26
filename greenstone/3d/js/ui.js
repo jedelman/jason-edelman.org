@@ -158,7 +158,7 @@ export function makeUI(X) {
     /** Where the faces are that nothing should be written across: whoever she's locked on to, and a captain on his own ground, on
      *  his feet or sat where he fell. [left, top, right, bottom] on the screen (murmur.js asks, and the large words do). whole: in a
      *  fight it's all of them that has to be seen, and all of her: a blow doesn't start at the face. hers: her own, out of one. */
-    faces(whole = false, hers = false) {
+    faces(whole = false, hers = false, more = []) {
       const out = [], add = (p, up) => {
         v.set(p.x, p.y + up * 1.08, p.z).project(X.camera); if (v.z >= 1 || Math.abs(v.x) > 1.3) return; const x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight;
         v.set(p.x, p.y + (whole ? 0 : up * 0.55), p.z).project(X.camera); const d = (0.5 - v.y * 0.5) * innerHeight - y, r = d * (whole ? 0.45 : 0.8); if (d > 4) out.push([x - r, y, x + r, y + d]);
@@ -166,6 +166,7 @@ export function makeUI(X) {
       const top = (f) => (whole ? Math.max(tall(f), f.over || 0) : tall(f)); // over: what's drawn over his head, Tally's strokes for one, is as much of him as his head is
       X.camera.updateMatrixWorld(); const k = X.lock, b = ui._boss; if (whole || hers) add(X.P.pos, 1.7); if (k?.pos) add(k.pos, top(k)); if (b?.pos && b !== k && b.alive !== false) add(b.pos, top(b));
       for (const c of X.sys.captains?.all?.values() || []) if (c.foe) { if (c.foe !== k && c.foe !== b && c.foe.pos.distanceTo(X.P.pos) < 14) add(c.foe.pos, top(c.foe)); } else if (c.rest?.root.visible && c.restPos && c.restAt === c.place && Math.hypot(c.restPos.x - X.P.pos.x, c.restPos.z - X.P.pos.z) < 14) add(c.restPos, (c.rest.height || 1.4) * 0.8);
+      for (const b of more) if (b.pos.distanceTo(X.P.pos) < 14) add(b.pos, b.f.top);
       return out;
     },
     /** Something of a system's for the map: where her dropped satchel lies, a sapling. pos null takes it off. */
@@ -353,7 +354,7 @@ export function makeUI(X) {
   // A save opened again, on another day: where she is, the week, how much of Mercy's home, and where she'd been told to go and by
   // whom, chalked over the place itself, and the world waiting under it (a player opened hers and had nothing to go on, 12-26).
   // It's gone at a touch, or as soon as she'd be off. Never on the first morning: she hasn't anything to have forgotten.
-  let back = null;
+  let back = null, due = false;
   /** Her lead; or if she hasn't one, what Rue would say if she asked her now, since that's who she'd ask. */
   function bound() {
     const l = lead(), S = X.sys.people; if (l || !S?.next || rung()) return l; const f = S.facts(), it = f.left?.[0]; if (f.unarmed) return null; // (she hasn't been given her blade: Rue would send her to Wend, and has)
@@ -366,8 +367,9 @@ export function makeUI(X) {
   function goOn() { if (!back || back.out) return; back.out = true; back.held = false; shutAt = performance.now(); }
   $('back').addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') input.mode = 'touch'; if (!back || back.t < 0.4) return; goOn(); if (e.pointerType === 'mouse') take(); });
   function stepBack(dt, hit) {
+    if (due) { due = false; comeBack(); } // (not at the word go: finds.js hasn't laid out what's lying about yet, and Rue sent her past a piece she'd left at her own feet)
     if (!back) return; const n = $('back'); back.t += dt; if (!back.out && back.t > 0.12) back.held = true; // (a moment of the world first, so there's a picture to lay it over)
-    if (X.sys.story?.scene || talk || menu || book || map) goOn(); else if (!back.out && back.t > 0.5 && (Object.keys(hit).length || Math.hypot(...input.move) > 0.3 || back.t > (X.Q.has('manual') ? 4 : 1e9))) goOn(); // (the tests have nobeast to touch it)
+    if (X.sys.story?.scene || talk || menu || book || map) goOn(); else if (!back.out && back.t > 0.5 && (input.any || Object.keys(hit).length || Math.hypot(...input.move) > 0.3 || back.t > (X.Q.has('manual') ? 4 : 1e9))) goOn(); // (the tests have nobeast to touch it)
     back.a = clamp(back.a + (back.out ? -dt / (still.matches ? 0.01 : 0.7) : dt / 0.6)); put(n, 'opacity', (back.a * back.a * (3 - 2 * back.a)).toFixed(2)); put(n, 'pointerEvents', back.out ? 'none' : 'auto'); if (back.out && back.a <= 0) { back = null; n.hidden = true; }
   }
 
@@ -537,7 +539,7 @@ export function makeUI(X) {
     const n = $('acorns'); n.classList.toggle('taken', took); if (took) anew(n); // somebeast has had some off her: it's the count itself that says so, and nothing's written across the fight
   });
   bus.on('fired', ({ f }) => { const th = f.params?.thing; if (f.machine === 'custom/taking' && f.params.who === PAGE && String(th).startsWith('food/') && X.crews) ui.toast(`${nameOf(th)}. ${w('gave')}`, 3.6); }); // what it is, and that it isn't for her
-  bus.on('begin', (e) => { titled = false; $('title').hidden = true; $('glass').hidden = false; if (!still.matches && !X.Q.has('manual')) black = 1; if (!e?.fresh) comeBack(); });
+  bus.on('begin', (e) => { titled = false; $('title').hidden = true; $('glass').hidden = false; if (!still.matches && !X.Q.has('manual')) black = 1; if (!e?.fresh) due = true; });
   bus.on('windup', (e) => { wind = 1.6; if (e.red) red = 2.2; });
   const breathing = () => X.sys.combat?.inFight ?? fight;
   // A guard, a roll or a blow she hadn't the breath for (combat.js says 'winded'). Three players in four fell on an empty bar
@@ -628,15 +630,15 @@ export function makeUI(X) {
 
   /** The large words go across nobody's face, and nothing that's to be read or pressed: a little under the top third, or up over a
    *  head that's there, or under it. */
-  function clearOf() {
-    const box = $('notice'), R = document.createRange(), hits = (list) => [...box.children].reduce((n, c) => { if (!c.textContent) return n; R.selectNodeContents(c); const r = R.getBoundingClientRect(); return n + list.filter((q) => r.left < q[2] && r.right > q[0] && r.top < q[3] && r.bottom > q[1]).length; }, 0);
-    const at = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, things = [...(pad.hidden ? [] : pad.children), $('life'), $('breath'), $('flask'), $('acorns'), $('boss').children[2], $('prompt')].filter((e) => !e.hidden && !e.parentElement.hidden && e.style.opacity !== '0' && e.style.opacity !== '0.00').map(at), faces = ui.faces(); let best = '', least = 1e9;
+  function clearOf(box = $('notice'), faces = ui.faces()) {
+    const R = document.createRange(), hits = (list) => (box.children.length ? [...box.children] : [box]).reduce((n, c) => { if (!c.textContent) return n; R.selectNodeContents(c); const r = R.getBoundingClientRect(); return n + list.filter((q) => r.left < q[2] && r.right > q[0] && r.top < q[3] && r.bottom > q[1]).length; }, 0);
+    const at = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, things = [...(pad.hidden ? [] : pad.children), $('life'), $('breath'), $('flask'), $('acorns'), $('boss').children[2], $('prompt')].filter((e) => !e.hidden && !e.parentElement.hidden && e.style.opacity !== '0' && e.style.opacity !== '0.00').map(at); let best = '', least = 1e9;
     for (const top of ['', '11vh', '6vh', '20vh', '34vh', '44vh', '54vh', '62vh', '2vh']) { box.style.top = top; const n = hits(faces) + hits(things) * 3; if (n < least) { least = n; best = top; } if (!n) return; } box.style.top = best;
   }
   function showNotice(n) { notice = n; noticeT = n.t; n.placed = false; const box = $('notice'); box.classList.toggle('red', !!n.red); box.children[0].textContent = cap(n.big); box.children[1].textContent = n.small || ''; }
 
   // ---------------------------------------------------------------- each verb, in place, the first time it matters
-  const learnt = (id) => !!body.flag(`taught/${id}`), did = (id) => { if (!learnt(id)) body.flag(`taught/${id}`, 1); };
+  const learnt = (id) => !!body.flag(`taught/${id}`), did = (id) => { if (body.flag(`taught/${id}`) !== 1) body.flag(`taught/${id}`, 1); }; // (2: she's been told it for long enough, and hasn't done it)
   bus.on('swing', (e) => { if (holdsBlade) did(e.heavy ? 'heavy' : 'strike'); }); bus.on('guard', () => did('guard')); bus.on('parry', () => did('guard')); bus.on('roll', () => did('roll')); bus.on('sip', () => did('sip')); bus.on('sling', () => did('item'));
   let paces = 0, looked = 0, run = 0, idle = 0, guardT = 0, lesson = null, away = false, handed = false;
   bus.on('place', (e) => { if (e.to !== 'place/library') away = true; });
@@ -674,6 +676,7 @@ export function makeUI(X) {
   const LONG = 9, BETWEEN = 12, LEAST = 1.5, PRESS = { sip: 1, guard: 1, roll: 2 }, // the more pressing takes the other's place at once
     stands = (q) => /^(walk|run)$/.test(q.id) || q.want();
   let gap = 0, clearT = 0, upT = 0, cuts = 0, calmT = 0; const shownT = {};
+  bus.on('died', () => { for (const id in PRESS) if (body.flag(`taught/${id}`) === 2) { body.flag(`taught/${id}`, 0); shownT[id] = 0; } }); // she was told, and never did it, and she's down: she's told again
   function teach(dt, clear, idleHere, soon, clash) { // soon: a place's name is about to come, and a box can wait for it. clash: blows are being struck, and there's room for a word
     const sp = X.speed || 0, turned = Math.abs(input.look[0]) + Math.abs(input.look[1]);
     paces += sp * dt; idle = sp < 0.3 && paces < 1.2 ? idle + dt : 0; looked += Math.min(turned, 0.2); wind = Math.max(0, wind - dt); red = Math.max(0, red - dt);
@@ -688,7 +691,7 @@ export function makeUI(X) {
     else if (calmT > 1.2 && !soon && !learnt('walk') && idle > 5) next = LESSONS[0]; // she has pressed what there was to press and hasn't found her feet
     else if (up && (clear || (idleHere && upT < LEAST))) next = lesson;
     else if (clear && !soon && clearT > 1.2 && gap <= 0) next = lesson || LESSONS.find((q) => !learnt(q.id) && q.want()) || null;
-    if (next) { upT = up && next === lesson ? upT + dt : dt; lesson = next; if (next.id !== 'walk' && (shownT[next.id] = (shownT[next.id] || 0) + dt) > LONG) { did(next.id); next = null; putBy(); } }
+    if (next) { upT = up && next === lesson ? upT + dt : dt; lesson = next; if (next.id !== 'walk' && (shownT[next.id] = (shownT[next.id] || 0) + dt) > LONG) { body.flag(`taught/${next.id}`, 2); next = null; putBy(); } }
     else if (up && ++cuts > 1) putBy();
     if (!next) upT = 0; else if (upT < 3) X.hush?.(1); // and nobeast begins to speak just as it comes up
     const m = mode(), key = next && `${next.id} ${m} ${input.locked}`;
@@ -833,7 +836,7 @@ export function makeUI(X) {
   function stilling(dt, text, off) {
     const n = $('still'); if (body.flag('read/still')) { if (!n.hidden) n.hidden = true; return false; }
     if (off || (stillUp > 0 && noticed())) stillUp = stillT = 0; else if (text && !STILL.test(text) || (stillUp > 0 && watching())) stillUp = Math.min(stillUp, Math.max(0, GIST - stillT)); // she's at it already: what she reads comes next
-    else if (STILL.test(text)) { if (put(n, 'text', text) || n.hidden) n.hidden = false; stillUp = Math.max(stillUp, TAKEN - stillT, 1.2); }
+    else if (STILL.test(text)) { put(n, 'text', text); if (n.hidden || stillUp <= 0) { n.hidden = false; clearOf(n, ui.faces(false, true, [...(X.crews.beasts?.values() || [])])); } stillUp = Math.max(stillUp, TAKEN - stillT, 1.2); }
     if (stillUp > 0) { stillUp -= dt; stillT += dt; X.hush?.(4); if (stillT > TAKEN + 3 || (stillUp <= 0 && stillT >= GIST - 0.1)) { stillUp = 0; body.flag('read/still', 1); setTimeout(() => { n.hidden = true; }, 600); } }
     put(n, 'opacity', stillUp > 0 ? '1' : '0'); return stillUp > 0;
   }

@@ -163,7 +163,8 @@ export default function make(X) {
       const l = lights[i]; if (l.gone) { lights.splice(i, 1); continue; } if (l.k < 0.01) continue;
       const d = camera.position.distanceTo(l.p); if (d > 170) continue;
       const r = l.r * (l.far ? Math.max(1, d / 34) : 1); // one meant to be seen from far off doesn't shrink to nothing at 240 lines
-      m4.compose(l.p, camera.quaternion, s_.set(r, r, 1)); lamp.setMatrixAt(n, m4); lamp.setColorAt(n++, hue_.copy(l.hue).multiplyScalar(l.k * clamp((d - 0.6) / 1.6)));
+      // (one in a jar shines from in front of it, 12-26: from inside, the jar stood black in the middle of its own light)
+      m4.compose(l.jar ? a_.subVectors(camera.position, l.p).setLength(Math.min(l.jar, d * 0.5)).add(l.p) : l.p, camera.quaternion, s_.set(r, r, 1)); lamp.setMatrixAt(n, m4); lamp.setColorAt(n++, hue_.copy(l.hue).multiplyScalar(l.k * clamp((d - 0.6) / 1.6)));
     }
     s_.set(1, 1, 1); lamp.count = n; lamp.visible = n > 0; if (n) { lamp.instanceMatrix.needsUpdate = true; lamp.instanceColor.needsUpdate = true; }
   }
@@ -267,7 +268,7 @@ export default function make(X) {
     B.box(mats.wood, 0.32, 1.22, 0, 0.17, 0.05, 0.17, C(0x5a4026), o); B.box(mats.wood, 0.32, 1.27, 0, 0.13, 0.2, 0.13, C(0xf0d8a0), o); B.box(mats.wood, 0.32, 1.47, 0, 0.17, 0.05, 0.17, C(0x5a4026), o);
     const src = B.meshes()[0], m = new THREE.InstancedMesh(src.geometry, src.material, LAMPS.length); m.frustumCulled = false; m.count = 0; layer.add(m); return m;
   })();
-  for (const l of LAMPS) { l.glow = light(l.x + (l.tally ? -0.34 : 0.32), l.y + 1.37, l.z, l.tally ? 1.25 : 0.85, l.hue); if (l.tally) l.glow.far = true; l.up = false; l.on = 0; l.k = 0; }
+  for (const l of LAMPS) { l.glow = light(l.x + (l.tally ? -0.34 : 0.32), l.y + 1.37, l.z, l.tally ? 1.25 : 0.85, l.hue); l.glow.jar = 0.24; if (l.tally) l.glow.far = true; l.up = false; l.on = 0; l.k = 0; }
   let wasDark = null, wasHis = false, lampT = 0, dirty = true;
   function stepLamps(dt, c) {
     const lit = c.dark && !c.siege, his = c.dark || c.siege; // (his row's lit as long as he's up there waiting for her, whatever the hour)

@@ -1049,8 +1049,6 @@ export default function make(X) {
     cast, shelve, ring, lull, WORDS, sounds: true, get sounding() { return knell ? { n: knell.n, t: knell.t, off: !!knell.off } : null; }, days: () => day, outs: () => [...mine.values()].filter((b) => b.far && b.rig.root.visible).map((b) => [...b.pos.toArray(), b.id]), get stool() { return sitting(); }, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; },
     /** Where one of them is standing at the gates, or null: companions.js asks, so she can have it walk with her from there. */
     where: (id) => keepers.find((b) => b.id === id)?.pos || null,
-    /** Whoever story.js is drawing in place of the one that sits: { rig, pos }, or null (main.js looks for the face of whoever's talking). */
-    drawn: (id) => { const m = id === 'captain/tally' && mending?.rig.root.visible ? mending : mine.get(id); return m?.rig.root.visible ? { rig: m.rig, pos: m.rig.root.position } : null; },
     /** Whoever's drawn here in place of the one that sits: { rig, pos }, or null. main.js holds the lens on its face while it speaks. */
     drawn: (id) => { const m = id === 'captain/tally' && mending?.rig.root.visible ? mending : mine.get(id); return m?.rig.root.visible ? { rig: m.rig, pos: m.rig.root.position } : null; },
     prompt() {

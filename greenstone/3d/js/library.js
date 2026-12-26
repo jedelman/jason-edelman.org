@@ -233,6 +233,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   land.worn(HX, hall.z0 - 3.5, 2.0, { col: 0xf0d890 }); path(HX, hall.z0 - 0.6, HX, SZ + 7, 2.6, 0.085);
   B.box(mats.stone, HX, 0, hall.z1 - 0.9, 2.6, 0.9, 1.2, C(0x8e8a7c)); // the hearth
   B.box(mats.stone, HX, 0.9, hall.z1 - 0.5, 1.6, 5.6, 0.8, C(0x8a8678), { solid: false }); // its chimney
+  B.box(mats.stone, HX, 0, hall.z1 - 0.98, 2.5, 0.88, 0.96, C(0x8e8a7c), { solid: false }); B.box(mats.stone, HX, 0.9, hall.z1 - 0.68, 1.5, 5.5, 0.36, C(0x8a8678), { solid: false }); // and a back to each, inside it: with the wall behind left out of the picture (main.js, beyond) they were a side apiece, hung in the air with the fire on nothing (12-26)
   // Tamsin's table, along the west wall, and her pot by the fire (the larder's dishes are the world's: crews.js)
   const table = { x: hall.x0 + 1.8, z: HZ - 1.0, y: 0.82, len: 4.2, far: hall.x0 + 0.75 }; // (far: a bench behind it, against the wall, so whoever's eating looks out over the dishes, and nobeast's between them and her. With room to get by between the end of it and the hearth)
   B.box(mats.wood, table.x, table.y - 0.12, table.z, 1.2, 0.12, table.len, C(0x8a6a44));
@@ -495,7 +496,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     land.oak(x, z, 0.72 + noise(x, z) * 0.2);
   }
 
-  const meshes = B.meshes({ cut: 96, whole: [mats.water, mats.smoke, mats.ember, mats.books] });
+  const meshes = B.meshes({ cut: 96, whole: [mats.smoke, mats.ember, mats.books] });
   let leafWas = mats.leaf.version;
   for (const m of meshes) {
     if (m.material === mats.fringe) m.onBeforeRender = () => { if (leafWas !== mats.leaf.version) { leafWas = mats.leaf.version; mats.fringe.needsUpdate = true; } };
@@ -537,7 +538,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     gates: gates.map((g) => ({ ...g, p: V(g.side === 'east' ? X1 : g.side === 'west' ? X0 : g.at, 0, g.side === 'south' ? Z1 : g.side === 'north' ? Z0 : g.at) })),
     // the land's gates (obstacles that go when a way opens), each with its own meshes and collider
     landGates: land.gates.map((g) => ({ way: g.way, what: g.what, meshes: g.builder.meshes(), bvh: g.builder.solid.length ? g.builder.bvh() : null })),
-    zones: land.zones, agreement: land.agreement, corridors: land.corridors, landmarks: land.landmarks, hooks: land.hooks, camps: land.camps,
+    zones: land.zones, agreement: land.agreement, corridors: land.corridors, landmarks: land.landmarks, lampLit: land.lampLit, roomLamps: land.roomLamps, hooks: land.hooks, camps: land.camps,
     // where every hearth, beast, detail, tool and book stands ({ pos, face }), and each captain's ground
     spots: { ...land.spots, 'captain/gnaw': { pos: V(-11.4, 0, 15.2), face: -Math.PI / 2 }, 'captain/ratking': { pos: V(-4, 0, 18), face: -Math.PI / 2 }, 'captain/buzzard': { pos: V(-1.6, 0, 11), face: Math.PI }, 'captain/hollowhorn': { pos: V(-15, 0, 14.3), face: 0.2 }, 'captain/brackwater': { pos: V(-13.2, 0, 15), face: 0.1 }, 'captain/stillwater': { pos: V(-4.9, 0, 22.4), face: 0.4 }, 'captain/oldsmoke': { pos: V(-5.6, 0, 15.4), face: Math.PI / 2 }, 'captain/chatterjack': { pos: V(-9.4, 0, 15.4), face: -0.5 }, 'captain/tally': { pos: V(-8.1, 0, 17.5), face: -Math.PI / 2 }, 'captain/ninefold': { pos: V(-15.3, 0, 23.7), face: 0.3 }, /* where they sit once they've come */ 'hearth/library': { pos: V(HX, 0.9, hall.z1 - 0.9), face: Math.PI }, 'book/mistwood': { pos: V(lectern.x, F + 1.1, SZ), face: Math.PI / 2 }, 'tool/call': { pos: V(TX - 1.9, TOP, TZ - 2.2), face: 0 } },
     arenas: land.arenas, crossings: land.crossings, ramps: land.ramps,

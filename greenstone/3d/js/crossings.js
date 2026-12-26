@@ -125,6 +125,7 @@ export default function make(X) {
   // the great pollard. The glow's painted (land.js); this is the warm air coming up, with a spark in it here and there.
   const HOLES = lib.landmarks?.warmHoles || [], N = 9, air = new Float32Array(HOLES.length * N * 3), airGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(air, 3));
   const warm = new THREE.Points(airGeo, new THREE.PointsMaterial({ color: 0xffb050, size: 0.075, transparent: true, opacity: 0.85, depthWrite: false })); warm.frustumCulled = false; warm.visible = false; scene.add(warm);
+  warm.material.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min(gl_PointSize, 3.0);\n#include <logdepthbuf_vertex>'); }; // (a spark that came by the lens was a yellow square as big as a face, 12-26)
   function warmAir() {
     const at = HOLES.filter((h) => flat(h, P.pos) < 24 && Math.abs(h.y - P.pos.y) < 9); if (!(warm.visible = at.length > 0)) return; let n = 0;
     for (const h of at) for (let i = 0; i < N; i++) { const k = (X.time * (0.16 + (i % 3) * 0.05) + i * 0.618) % 1, a = i * 2.4 + X.time * 0.6, r = 0.12 + (i % 4) * 0.11 + k * 0.25; air[n * 3] = h.x + Math.cos(a) * r; air[n * 3 + 1] = h.y + k * k * 3.4; air[n * 3 + 2] = h.z + Math.sin(a) * r; n++; }

@@ -788,7 +788,8 @@ function makeFx(X, { hurt, strike, foes }) {
       if (bits[o + 6] <= 0) { live--; if (i < live) { bits.copyWithin(o, live * F, live * F + F); col.array.copyWithin(i * 3, live * 3, live * 3 + 3); col.needsUpdate = true; } i--; continue; }
       const dr = Math.exp(-bits[o + 10] * dt); bits[o + 3] *= dr; bits[o + 5] *= dr; bits[o + 4] = bits[o + 4] * dr - bits[o + 9] * dt;
       bits[o] += bits[o + 3] * dt; bits[o + 1] += bits[o + 4] * dt; bits[o + 2] += bits[o + 5] * dt;
-      const z = Math.min(bits[o + 8] * Math.min(1, (bits[o + 6] / bits[o + 7]) * 2), 0.05 * Math.hypot(bits[o] - camera.position.x, bits[o + 1] - camera.position.y, bits[o + 2] - camera.position.z)), q = i * 16; // (never so near the lens that it's the picture: Old Smoke's was three grey slabs, 12-26) arr[q] = arr[q + 5] = arr[q + 10] = z; arr[q + 1] = arr[q + 2] = arr[q + 4] = arr[q + 6] = arr[q + 8] = arr[q + 9] = arr[q + 3] = arr[q + 7] = arr[q + 11] = 0; arr[q + 15] = 1; arr[q + 12] = bits[o]; arr[q + 13] = bits[o + 1]; arr[q + 14] = bits[o + 2];
+      const z = Math.min(bits[o + 8] * Math.min(1, (bits[o + 6] / bits[o + 7]) * 2), 0.05 * Math.hypot(bits[o] - camera.position.x, bits[o + 1] - camera.position.y, bits[o + 2] - camera.position.z)), q = i * 16; // (never so near the lens that it's the picture: Old Smoke's was three grey slabs, 12-26)
+      arr[q] = arr[q + 5] = arr[q + 10] = z; arr[q + 1] = arr[q + 2] = arr[q + 4] = arr[q + 6] = arr[q + 8] = arr[q + 9] = arr[q + 3] = arr[q + 7] = arr[q + 11] = 0; arr[q + 15] = 1; arr[q + 12] = bits[o]; arr[q + 13] = bits[o + 1]; arr[q + 14] = bits[o + 2];
     }
     bitMesh.count = live; if (live) bitMesh.instanceMatrix.needsUpdate = true;
   }

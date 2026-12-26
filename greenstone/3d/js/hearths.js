@@ -278,14 +278,14 @@ export default function make(X) {
       h.flames = fireGeo.map((g, i) => { const m = new THREE.Mesh(g, fireMat); m.position.set(TONGUE[i][0], 0.1, TONGUE[i][1]); h.fire.add(m); return m; });
       const coals = new THREE.Mesh(coalGeo, coalMat); coals.position.y = 0.09; h.fire.add(coals);
       h.halo = new THREE.Sprite(haloMat.clone()); h.halo.position.y = 0.75; h.fire.add(h.halo);
-      dress(h);
+      const lamps = lib.roomLamps?.[h.place]; if (lamps) lib.lampLit(lamps, 0.45, () => dress(h, { ...X.mats, stone: X.mats.warm }), stone); else dress(h); // (below ground it's lit by the room's own lamps, as the walls are: by the world's light it stood black across the room, 12-26)
     }
     hearths.set(place, h);
   }
 
   /** The stones round it, and what whoever sits there has put up against the wind. */
-  function dress(h) {
-    const { x, y, z } = h.pos, B = stone, M = X.mats, at = h.pos;
+  function dress(h, M = X.mats) {
+    const { x, y, z } = h.pos, B = stone, at = h.pos;
     const PALE = { 'place/barrows': 0xd8d2ba, 'place/fields': 0xd8d2ba, 'place/delvings': 0xa8553a, 'place/springhead': 0x9aa8a0, 'place/carr': 0x7d8a86 }[h.place] || 0x9a988a;
     for (let k = 0; k < 9; k++) {
       const a = (k / 9) * Math.PI * 2 + 0.2, n = noise(x + k * 3.1, z - k * 1.7), r = 0.98 + n * 0.1;
@@ -304,7 +304,7 @@ export default function make(X) {
       if (back > 1) back = Math.max(1.35, back * pull);
       const px = at.x + Math.sin(f) * back + Math.cos(f) * side, pz = at.z + Math.cos(f) * back - Math.sin(f) * side, gy = ground(px, at.y, pz);
       if (gy === null || Math.abs(gy - at.y) > 1.2) return;
-      B.box(mat, px, gy - 0.1 + (o.up || 0), pz, w, hh, d, C(hex), { ry: f + (o.ry || 0), solid: false, tex: o.tex || 1.2 });
+      B.box(mat, px, gy - 0.1 + (o.up || 0), pz, w, hh, d, C(hex), { ry: f + (o.ry || 0), solid: false, tex: o.tex || 1.2 }); if (o.felt) solid.feelBox(px, gy - 0.1 + (o.up || 0), pz, w, hh, d, f);
     };
     const hurdle = (hex) => { // a woven hazel hurdle, in five posts
       for (let k = -2; k <= 2; k++) put(k * 0.62, 2.05 - k * k * 0.09, M.wood, 0.1, 1.05, 0.1, 0x6a5034);
@@ -327,9 +327,9 @@ export default function make(X) {
     }
     if (h.place === 'place/barrows') { put(-1.0, 2.1, M.stone, 0.7, 1.25, 0.45, 0xded8c4, { ry: 0.2 }); put(0.1, 2.3, M.stone, 0.8, 0.9, 0.5, 0xcfc9b2, { ry: -0.1 }); put(1.1, 2.0, M.stone, 0.6, 1.5, 0.45, 0xe2dcc8, { ry: -0.3 }); }
     if (h.place === 'place/fields') for (const o of [-1.6, 1.6]) put(o, 1.5, M.grass, 1.1, 0.24, 0.8, 0xb8b070, { ry: o }); // two forms pressed in the grass
-    if (h.place === 'place/delvings') { // the forge: a brick hood, and dented pot helms lying by it (detail/potheap)
-      for (const o of [-1, 1]) put(o * 1.25, 1.2, M.stone, 0.5, 1.5, 1.5, 0xa04a30, { tex: 0.9 });
-      put(0, 1.75, M.stone, 2.1, 1.5, 0.45, 0x8a3e28, { tex: 0.9 }); put(0, 1.2, M.stone, 3.0, 0.42, 1.6, 0xb05a3a, { up: 1.5, tex: 0.9 }); put(0, 1.4, M.stone, 1.5, 0.75, 1.1, 0x8a3e28, { up: 1.9, tex: 0.9 });
+    if (h.place === 'place/delvings') { // the forge: a brick hood, and dented pot helms lying by it (detail/potheap). All of it's felt: in a talk by it the lens stood in the brick, 12-26
+      for (const o of [-1, 1]) put(o * 1.25, 1.2, M.stone, 0.5, 1.5, 1.5, 0xa04a30, { tex: 0.9, felt: true });
+      put(0, 1.75, M.stone, 2.1, 1.5, 0.45, 0x8a3e28, { tex: 0.9, felt: true }); put(0, 1.2, M.stone, 3.0, 0.42, 1.6, 0xb05a3a, { up: 1.5, tex: 0.9, felt: true }); put(0, 1.4, M.stone, 1.5, 0.75, 1.1, 0x8a3e28, { up: 1.9, tex: 0.9, felt: true });
       const helm = new THREE.Mesh(merged(Array.from({ length: 7 }, (_, k) => [new THREE.SphereGeometry(0.25, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), k % 3 ? 0xb89a4a : 0x8a8a88, Math.cos(k * 2.1) * 0.34 * (k > 4 ? 0.4 : 1), (k > 4 ? 0.26 : 0.03) + noise(k, 1) * 0.05, Math.sin(k * 2.1) * 0.34 * (k > 4 ? 0.4 : 1), { rx: noise(k, 2) * 1.6 - 0.8, rz: noise(k, 5) * 1.6 - 0.8 }])), vc);
       const px = at.x + Math.sin(f) * 0.9 - Math.cos(f) * 2.15, pz = at.z + Math.cos(f) * 0.9 + Math.sin(f) * 2.15; helm.position.set(px, ground(px, at.y, pz) ?? at.y, pz); scene.add(helm);
     }

@@ -146,29 +146,31 @@ if (uSeeOn > 0.5) {
 `;
 // And a beast has a little light of its own to be seen by, where the sky gives next to none: under the ground, and at night.
 // Black on black, she was hit by things she couldn't see (12-26). It's a floor and not a lamp: its own colours, never darker
-// than this however deep the dark or the fog, and a thin cold edge to tell it from what's behind it. Where a lamp's on it, the
-// lamp has it; and by day there's none of this, to the last pixel (a loop of one turn: weather.js says why).
+// than this however deep the dark or the fog, and a thin edge to tell it from what's behind it, of its own colour and a little
+// cold (all cold, it was blue ribbon round a red squirrel; and the Ninefold, whose coils turn whole faces to it, gets hardly
+// any). Where a lamp's on it, the lamp has it; and by day there's none of this, to the last pixel (a loop of one turn: weather.js says why).
 const OWN = `
 for (int once = 0; once < 1 && uOwn > 0.0; once++) {
   float edge = 1.0 - abs(dot(normal, normalize(vViewPosition))), up = 0.5 + 0.5 * dot(normal, uSeeUp);
-  vec3 own = diffuseColor.rgb * (0.07 + 0.09 * up) + vec3(0.55, 0.8, 1.0) * (0.007 + 0.2 * smoothstep(0.5, 0.95, edge) * (0.35 + 0.65 * up));
+  vec3 hue = mix(vec3(0.55, 0.8, 1.0), diffuseColor.rgb / max(max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), 0.08), 0.7);
+  vec3 own = diffuseColor.rgb * (0.07 + 0.09 * up) + vec3(0.0039, 0.0056, 0.007) + hue * uEdge * smoothstep(0.5, 0.95, edge) * (0.35 + 0.65 * up);
   gl_FragColor.rgb = max(gl_FragColor.rgb, uOwn * (1.0 - smoothstep(10.0, 26.0, length(vViewPosition))) * own);
 }
 `;
-const lit = (material) => {
+const lit = (material, long) => {
   if (!material.isMeshLambertMaterial || material.userData.lit) return; material.userData.lit = true;
   const prev = material.onBeforeCompile, key = material.customProgramCacheKey;
   material.onBeforeCompile = function (shader, renderer) {
-    prev.call(this, shader, renderer); shader.uniforms.uOwn = see.uOwn;
-    shader.fragmentShader = `uniform float uOwn;\n${shader.fragmentShader.replace("#include <fog_fragment>", `#include <fog_fragment>${OWN}`)}`;
+    prev.call(this, shader, renderer); shader.uniforms.uOwn = see.uOwn; shader.uniforms.uEdge = long ? FAINT : THIN;
+    shader.fragmentShader = `uniform float uOwn, uEdge;\n${shader.fragmentShader.replace("#include <fog_fragment>", `#include <fog_fragment>${OWN}`)}`;
   };
-  material.customProgramCacheKey = () => `${key.call(material)}|own1`; material.needsUpdate = true;
+  material.customProgramCacheKey = () => `${key.call(material)}|own2`; material.needsUpdate = true;
 };
-const NEAR = new THREE.Vector2(0.55, 1.35);
+const NEAR = new THREE.Vector2(0.55, 1.35), THIN = { value: 0.24 }, FAINT = { value: 0.06 };
 /** A beast's material: it thins when it's in the way. userData.veil = { tall, long, off } says how high it is at size 1, how much of the clear circle cuts it as well (0 for a beast that stands where its origin is), and off for hers. */
 export function veil(material, o = {}) {
   if (!material || material.userData.veil) return material;
-  if (material.userData.see) { material.userData.veil = o; lit(material); return material; } // it's a wall as well, and thins as one
+  if (material.userData.see) { material.userData.veil = o; lit(material, o.long); return material; } // it's a wall as well, and thins as one
   const own = (material.userData.veil = { tall: 1.3, long: 0, ...o });
   if (!material.transparent) material.alphaToCoverage = true;
   const prev = material.onBeforeCompile, key = material.customProgramCacheKey();
@@ -183,7 +185,7 @@ export function veil(material, o = {}) {
   };
   material.customProgramCacheKey = () => `${key}|veil6`;
   material.needsUpdate = true;
-  lit(material);
+  lit(material, own.long);
   return material;
 }
 const NONE = { value: 0 }, NOFEET = new THREE.Vector4(0, 0, 0, 0); // (feet: how far down from it, and back, the beast it's part of stands. Eyes that shine have a material of their own, and must go just when he does)

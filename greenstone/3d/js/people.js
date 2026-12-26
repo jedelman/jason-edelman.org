@@ -701,7 +701,7 @@ export default function make(X) {
   const line_ = (key) => (/^(count\d?|rest|last)$/.test(key) ? `${key}/${facts()[key[0] === 'c' ? 'hers' : 'home']}` : key); // "three of eight" isn't what "two of eight" was
   const took = (who, key, as) => { const t = turns(who), k = `#${line_(key)}`; body.flag(`turns/${who}`, { ...t, n: t.n + 1, [key]: t.n + 1, last: key, [k]: [(t[k]?.[0] || 0) + 1, comings()], ...(as && G.at() === LIBRARY && { [as]: comings() }) }); };
   /** She's had it as often as anybeast wants to: twice, and the second time she'd been home twice since. What's said at the supper is said the once. (A save from before these were counted: once, a long while ago.) */
-  const spent = (who, key) => { const t = turns(who), k = line_(key), h = t[`#${k}`] || (k === key && t[key] ? [1, 0] : null); return !!h && (h[0] > 1 || key === 'end' || comings() - h[1] < 2); };
+  const spent = (who, key) => { const t = turns(who), k = line_(key), h = t[`#${k}`] || (k === key && t[key] ? [1, -9] : null); return !!h && (h[0] > 1 || key === 'end' || comings() - h[1] < 2); };
   /** They've had their one new thing for her, or their one old one, since she came in. Only here: out in the fields she's a visitor, and they talk. */
   const enough = (b, as) => G.at() === LIBRARY && turns(b.talk)[as] === comings();
   const rowKey = (row, f) => (row[0].startsWith('fell') ? `fell ${f.fell.event}` : row[0].startsWith('burnt') && row[2] ? `burnt ${f.fires}` : row[0]);
