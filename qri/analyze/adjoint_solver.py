@@ -45,8 +45,8 @@ from scipy.special import hermite, factorial
 # ── Physical constants ────────────────────────────────────────────────────────
 LAMBDA_M       = 850e-9    # inference wavelength, m
 LAMBDA_WRITE_M = 532e-9    # write wavelength, m
-L_CAVITY_M     = 20e-3     # cavity length, m
-W0_M           = np.sqrt(LAMBDA_M * L_CAVITY_M / (2 * np.pi))  # beam waist ~52µm
+L_CAVITY_M     = 5e-3      # physical cavity length (1mm air + 4mm DX), m
+W0_M           = 52.34e-6  # fundamental waist via ABCD (Rc=50mm, L_eff=2.143mm)
 D_APERTURE_M   = 2.5e-3   # aperture diameter, m
 DELTA_N_MAX    = 5e-3      # PTR glass max index change (Glebov 2010)
 
@@ -127,6 +127,8 @@ def grad_W_to_slm_pattern(grad_W: np.ndarray, modes: np.ndarray
     Returns:
         pos_map: non-negative exposure for direct write
         neg_map: non-negative exposure for π-shifted write
+    Note: A single thin 2D real mask Δn(x,y) yields symmetric K_ij = K_ji for real modes;
+    general asymmetric operators require thick volume z-multiplexing along the slab.
     """
     n_modes = grad_W.shape[0]
     pattern = np.zeros(modes.shape[1:], dtype=np.float64)
@@ -395,6 +397,61 @@ def plot_results(result: dict,
 
 # ── CLI ───────────────────────────────────────────────────────────────────────
 
+def run_cavity_simulation(n_modes: int = 16, rank: int = 5, T_rt: int = 100,
+                          n_cycles: int = 30, lr: float = 0.3,
+                          noise_db: float = 40.0, seed: int = 42) -> dict:
+    """
+    Phase B digital validation: T=100 Fabry-Perot M^T = [sqrt(R)(I + i*K/T)]^T
+    adjoint training using Adam, modeling the actual degree-T nonlinear cavity map.
+    """
+    rng = np.random.default_rng(seed)
+    alpha_loss = np.sqrt(0.9990)
+    U, V = rng.standard_normal((n_modes, rank)), rng.standard_normal((n_modes, rank))
+    W_target = 0.5 * (U @ V.T) / np.linalg.norm(U @ V.T, 2)
+    Q, _ = np.linalg.qr(rng.standard_normal((n_modes, n_modes)))
+    X_train = Q.astype(np.complex128)
+    Y_train = (W_target @ X_train).astype(np.complex128)
+    X_test = rng.standard_normal((n_modes, 50))
+    X_test = (X_test / np.linalg.norm(X_test, axis=0, keepdims=True)).astype(np.complex128)
+    Y_test = (W_target @ X_test).astype(np.complex128)
+
+    K = np.zeros((n_modes, n_modes), dtype=np.complex128)
+    m_a, v_a = np.zeros_like(K), np.zeros_like(K)
+
+    def eval_loss(M, X, Y):
+        H = X
+        for _ in range(T_rt):
+            H = M @ H
+        return float(np.mean(np.sum(np.abs(H - Y)**2, axis=0)))
+
+    init_loss = eval_loss(alpha_loss * np.eye(n_modes), X_test, Y_test)
+    losses_test = []
+    snr_lin = 10 ** (noise_db / 10)
+    for cyc in range(1, n_cycles + 1):
+        M = alpha_loss * (np.eye(n_modes) + 1j * K / T_rt)
+        states = [X_train]
+        H = X_train
+        for _ in range(T_rt):
+            H = M @ H
+            states.append(H)
+        Y_pred = states[-1]
+        sig_pow = np.mean(np.abs(Y_pred)**2)
+        noise = (rng.standard_normal(Y_pred.shape) + 1j * rng.standard_normal(Y_pred.shape)) * np.sqrt(sig_pow / snr_lin / 2)
+        adj_vec = (2.0 / n_modes) * (Y_pred + noise - Y_train)
+        grad_M = np.zeros_like(K)
+        for t in range(T_rt - 1, -1, -1):
+            grad_M += adj_vec @ states[t].conj().T
+            adj_vec = M.conj().T @ adj_vec
+        grad_K = (alpha_loss * (-1j / T_rt)) * grad_M
+        m_a = 0.9 * m_a + 0.1 * grad_K
+        v_a = 0.999 * v_a + 0.001 * (np.abs(grad_K)**2)
+        K = K - lr * (m_a / (1 - 0.9**cyc)) / (np.sqrt(v_a / (1 - 0.999**cyc)) + 1e-8)
+        lv = eval_loss(alpha_loss * (np.eye(n_modes) + 1j * K / T_rt), X_test, Y_test)
+        losses_test.append(lv)
+    return {"initial_loss": init_loss, "final_loss": losses_test[-1],
+            "rel_final": losses_test[-1] / init_loss, "losses_test": losses_test}
+
+
 def main():
     p = argparse.ArgumentParser(description="ORI adjoint solver — digital validation")
     p.add_argument("--modes",  type=int,   default=32,   help="Spatial modes")
@@ -405,6 +462,7 @@ def main():
     p.add_argument("--seed",   type=int,   default=42,   help="Random seed")
     p.add_argument("--sweep",  action="store_true", help="Run parameter sweeps")
     p.add_argument("--plot",   action="store_true", help="Save convergence plot")
+    p.add_argument("--cavity", action="store_true", help="Also run T=100 cavity M^T Adam test")
     p.add_argument("--out",    type=str,   default=None, help="Save JSON results")
     args = p.parse_args()
 
@@ -415,6 +473,10 @@ def main():
     result = run_simulation(
         n_modes=args.modes, rank=args.rank, n_cycles=args.cycles,
         lr=args.lr, noise_db=args.noise, seed=args.seed, verbose=True)
+
+    if args.cavity:
+        cav = run_cavity_simulation(n_modes=min(args.modes, 16), rank=min(args.rank, 5))
+        print(f"\nT=100 Cavity M^T Adam (30 cyc): rel_loss={cav['rel_final']:.4f}")
 
     if args.sweep:
         sweep_lr(args.modes, args.rank, args.cycles)

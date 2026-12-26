@@ -36,24 +36,24 @@ class ArchitectureCrosscheck:
     arch1_weights: str = "Holographic refractive index modulation"
     arch1_learning: str = "Coherent Hebbian via 532nm photosensitivity"
     
-    # ARCH-2: Resonator geometry
-    arch2_length_mm: float = 20
+    # ARCH-2: Resonator geometry (updated for 4mm DX slab: 1mm air + 4mm DX -> 30mm RT OPL)
+    arch2_length_mm: float = 5.0
     arch2_r: float = 0.9990
     arch2_finesse: int = 3140
     arch2_roundtrips: int = 100
-    arch2_coherence_margin: float = 7.5
-    
-    # ARCH-3: Mode structure
+    arch2_coherence_margin: float = 10.0
+
+    # ARCH-3: Mode structure (w0 = 52.3 um via ABCD with Rc=50mm, L_eff=2.143mm)
     arch3_modes: int = 512
     arch3_aperture_mm: float = 2.5
-    arch3_waist_um: float = 5.2
-    arch3_available_modes: int = 7400
+    arch3_waist_um: float = 52.3
+    arch3_available_modes: int = 6635
     arch3_polarization: str = "Vertical (single)"
     
     # ARCH-4: Throughput
-    arch4_roundtrip_ps: float = 133.3
-    arch4_token_rate_mtok_s: float = 75
-    arch4_latency_ns: float = 13.3
+    arch4_roundtrip_ps: float = 100.0
+    arch4_token_rate_mtok_s: float = 95.25
+    arch4_latency_ns: float = 10.0
     
     # ARCH-5: SNR budget
     arch5_snr_db: float = 40
@@ -109,6 +109,17 @@ class ArchitectureCrosscheck:
     narg_latency_gain: float = 0.15
     narg_snr_margin_used: float = 0.4
     
+    # ARCH-23: Looped-ORI + MQW XPM Etalon + 150K DX Closure (2026-12-26)
+    arch23_enabled: bool = True
+    arch23_prelude_blocks: int = 2
+    arch23_core_blocks: int = 10
+    arch23_core_loops_K: int = 2
+    arch23_T_per_loop: int = 50
+    arch23_coda_blocks: int = 2
+    arch23_rlt_eta: float = 0.5
+    arch23_dx_temp_K: float = 150.0
+    arch23_mqw_power_w_per_blk: float = 0.20
+
     # PTYCHOGRAPHY: Fresnel phase reconstruction (2026-04-24)
     ptych_enabled: bool = False
     ptych_capacity_multiplier: float = 2.5
@@ -353,6 +364,24 @@ class ArchitectureCrosscheck:
         
         return True, f"NARG+PTYCH: combined write overhead {combined_write_cost:.1%} (tolerable)"
     
+    def check_arch23_looped_ori(self) -> Tuple[bool, str]:
+        """Validate ARCH-23 SMELT+RLT+LT2 Looped-ORI + MQW etalon + 150K DX."""
+        if not self.arch23_enabled:
+            return True, "ARCH-23: disabled"
+        eff_layers = self.arch23_prelude_blocks + self.arch23_core_blocks * self.arch23_core_loops_K + self.arch23_coda_blocks
+        phys_blocks = self.arch23_prelude_blocks + self.arch23_core_blocks + self.arch23_coda_blocks
+        if eff_layers != 24:
+            return False, f"ARCH-23: effective depth {eff_layers} != 24"
+        if self.arch23_dx_temp_K > 160.0:
+            return False, f"ARCH-23: DX temp {self.arch23_dx_temp_K}K too warm for >=10s lifetime"
+        if self.arch23_mqw_power_w_per_blk > 1.0:
+            return False, "ARCH-23: Attention XPM power exceeds 1W/block"
+        p_tot = phys_blocks * (2.125 + self.arch23_mqw_power_w_per_blk) + 4.6
+        e_nj = (p_tot / self.arch4_token_rate_mtok_s) * 1e3
+        return True, (f"ARCH-23: {phys_blocks} phys blocks -> {eff_layers} eff layers "
+                      f"(SMELT K={self.arch23_core_loops_K}, T_loop={self.arch23_T_per_loop}), "
+                      f"{p_tot:.1f}W, {e_nj:.0f}nJ/tok")
+
     def run_all_checks(self) -> bool:
         """Run all consistency checks."""
         checks = [
@@ -369,6 +398,7 @@ class ArchitectureCrosscheck:
             ("NARG Compat", self.check_narg_compatibility()),
             ("PTYCH Compat", self.check_ptych_compatibility()),
             ("NARG+PTYCH", self.check_narg_ptych_interaction()),
+            ("ARCH-23 Looped-ORI", self.check_arch23_looped_ori()),
         ]
         
         self.checks_performed = checks
@@ -469,7 +499,7 @@ class ArchitectureCrosscheck:
                     "K": self.arch9_K,
                     "A2_net_gain": self.arch9_A2,
                     "theta_mw": self.arch9_theta_mw,
-                    "detuning_rad": self.arch9_detuning_rad,
+                    "apc_enabled": self.arch9_apc_enabled,
                 },
                 "ARCH-10": {
                     "name": "Thermal management",

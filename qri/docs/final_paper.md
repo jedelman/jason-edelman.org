@@ -192,54 +192,46 @@ Token input  a ∈ ℝ^512  (split-positive encoded)
 Token output  b ∈ ℝ^512
 ```
 
-Three operations. Three physical mechanisms. No ADC between them. The mapping between the logical architecture (recurrent + FFN + attention) and the physical architecture (FP resonator + standalone slab + gain hologram) is one-to-one, not by design but by the physics of each medium.
+Running $T_\text{loop}=50$ round trips ($5.0\text{ ns}$) per core visit yields $2\times 50 = 100$ total round trips interleaved with nonlinearity at $10.0\text{ ns}$/token—matching full pipelined throughput (**95.25 M tok/s**) while cutting per-pass loss to $0.497\text{ dB}$ ($+1.50\text{ dB}$ SNR margin).
 
 ### 5.2 System Parameters
 
 | Parameter | Value |
 |:---|:---|
-| Inference wavelength | 850 nm |
-| DX write wavelength | 810 nm |
-| Cavity length | 20 mm |
+| Inference / write wavelength | 850 nm / 810 nm |
+| Cavity length (physical) | 5 mm (1 mm air + 4 mm DX @ $n=3.5$, $R_c=50\text{ mm}$) |
 | Mirror reflectivity | 0.9990 (Finesse = 3,140) |
-| Round trips T | 100 |
-| Token period | 100 ps × 100 = 10 ns |
-| Throughput | **100M tok/s** (DX FP) |
-| Effective throughput | **95M tok/s** (after 4.8% write overhead) |
-| Spatial modes H | 512 (23×23 HG, 50µm pitch, 2.5mm aperture) |
-| DX FP rank | 74 |
-| DX FFN rank | 74 |
-| SOA attention rank | 524 |
-| SNR | 40 dB achieved, 38 dB target, **1.006 dB margin** |
-| DX grating lifetime | 10 s |
-| DX refresh cycle | 2 s (95ms write, 4.8% overhead) |
-| Gradient updates/s | 500,000 (all layers, optical adjoint) |
+| Round trips | $T_\text{loop}=50$ / core visit ($100$ total) |
+| Effective throughput | **95.25 M tok/s** (100 M raw less 4.75% write overhead) |
+| Spatial modes H | 512 (23×23 HG, 50µm pitch, 2.5mm aperture, $w_0=52.3\,\mu\text{m}$) |
+| DX FP / FFN rank | 74 / 74 |
+| MQW attention mode rank | 512 (full 2D $T_{ijkl}$ spatial rank) |
+| SNR | 39.5 dB (core $T=50$), 38 dB target, **1.50 dB margin** |
+| DX operating temp / lifetime | 150 K / $\ge 10\text{ s}$ (2 s refresh, 95 ms write) |
+| Physical / effective blocks | 14 physical → 24 effective (SMELT $K=2$) |
 
-### 5.3 Power Budget
+### 5.3 Power Budget (14-Block Looped-ORI)
 
 | Component | Power | Fraction |
 |:---|:---|:---|
-| VCSEL arrays (24 × 512, 50% sparsity) | 31.4 W | 60% |
-| Detector arrays + TIA | 7.4 W | 14% |
-| VCSEL drivers / ReLU | 12.3 W | 23% |
-| 810 nm write laser (4.8% duty) | 30 mW | <1% |
-| Optical gradient AOM | 0.5 W | <1% |
-| TE temperature controller | 0.5 W | <1% |
-| Control logic | 0.1 W | <1% |
-| **Total** | **52.7 W** | |
+| VCSEL arrays (14 × 512, 50% sparsity) | 18.3 W | 49% |
+| Detector arrays + TIA (14 × 512) | 4.3 W | 12% |
+| VCSEL drivers / ReLU (14 × 512) | 7.2 W | 19% |
+| MQW XPM etalons (14 × 0.20 W) | 2.8 W | 8% |
+| 150 K Cryo-TEC stage (DX slabs) | 4.0 W | 11% |
+| 810 nm write + AOM + control | 0.6 W | 2% |
+| **Total** | **37.2 W** | |
 
-**Energy per token:** 52.7 W / 95M tok/s = **554 nJ/token**
-
-The continuous online learning loop (500K gradient updates/second) adds 0.53 W total — 1% of system power. The dominant cost is VCSEL threshold power (~57,000× above the 17.6 nW/mode shot-noise minimum), intrinsic to stimulated emission. Nanolaser sources with sub-µA threshold would reduce this by ~100×.
+**Energy per token:** 37.15 W / 95.25 M tok/s = **390 nJ/token** (or 13.7 W in a 4-block edge RLT configuration at $K=11$).
 
 | Comparison | E/token | Quality |
 |:---|:---|:---|
-| **ORI (this work)** | **554 nJ** | Sub-Mamba-130M |
+| **Looped-ORI (ARCH-23)** | **390 nJ** | Sub-Mamba-130M (SMELT/LT2) |
 | Mamba-130M, RTX 4090 | 15,000 nJ | Mamba-130M |
 | Llama-3-8B, Apple M3 | 187,500 nJ | Strong instruct |
 | GPT-4 class, H100 | 23,300,000 nJ | Frontier |
 
-Quality-adjusted (3× ORI units for Mamba-130M equivalent): **554 nJ/token, ~27× better than GPU**.
+Quality-adjusted (3× ORI units for Mamba-130M equivalent): **390 nJ/token, ~38× better than GPU**.
 
 ---
 
@@ -250,13 +242,12 @@ Quality-adjusted (3× ORI units for Mamba-130M equivalent): **554 nJ/token, ~27�
 | EXP-2 | σ_r(850nm)≈0 in PTR glass — relevant if PTR explored as alternative medium | LOW | — |
 | EXP-7A | Adjoint solver convergence (digital) | **Done** | — |
 | EXP-7B | In-situ training convergence (physical, DX cavity) | HIGH | All weight claims |
-| EXP-9 | SOA rank measurement at 850 nm (bulk GaAlAs) | HIGH | R=524 claim |
-| EXP-10 | SOA pumping uniformity, 5×5mm² | HIGH | SOA viability |
-| EXP-11 | Cross-pol XGM efficiency at 850 nm | MED | Polarization mux |
+| EXP-11 | Cross-pol XPM efficiency at 850 nm | MED | Polarization mux |
 | EXP-13 | Δn_DX in Al₀.₃₈GaAs at 850 nm | HIGH | DX rank claim |
-| EXP-14 | DX write time and lifetime at x=0.38, 300K | HIGH | Refresh rate |
-| EXP-15 | Optical adjoint convergence (DX, batch-1 SGD) | MED | Online learning |
-| EXP-16 | α_FCA in Al₀.₃₈GaAs at 850 nm | **HIGH** | SNR margin (1.006 dB) |
+| EXP-14B | DX write time and lifetime across 130–300 K | **HIGH** | 150 K cryo-TEC vs CdF₂:Ga |
+| EXP-15 | Optical adjoint convergence (810nm single-pass + Optics-as-Code) | MED | Online learning |
+| EXP-16 | α_FCA in Al₀.₃₈GaAs at 850 nm (150 K / 300 K) | **HIGH** | SNR margin (1.50 dB) |
+| EXP-17 | 2 µm p-i-n MQW XPM etalon Δφ_max & ≤3 ns sweep-out | **HIGH** | Layer 3 attention |
 
 EXP-16 is new and high priority: the 1.006 dB SNR margin is tight and rests on a free-carrier absorption estimate (α≈0.036 m⁻¹) that has not been measured in the specific epitaxial material. If the actual value is significantly higher, the margin erodes and mitigation (thinner slab, higher pump power, or adjusted Al content) is required.
 
@@ -312,7 +303,7 @@ We have derived a complete all-optical architecture in which recurrent computati
 
 4. **Continuous online learning** at 500,000 gradient steps per second adds less than 1% to system power. The architecture is permanently learning — device-specific imperfections are features, not bugs.
 
-5. **554 nJ/token** at 95M tokens/second, 52.7 W total, all off-the-shelf components at 50 µm pitch.
+5. **390 nJ/token** at 95.25M tokens/second, 37.2 W total (14-block SMELT/RLT Looped-ORI), all off-the-shelf 50 µm pitch components.
 
 The immediate next step is EXP-16: measuring the free-carrier absorption in Al₀.₃₈Ga₀.₆₂As at 850 nm. The 1.006 dB SNR margin is the tightest constraint in the design and requires experimental confirmation.
 
@@ -336,14 +327,24 @@ The immediate next step is EXP-16: measuring the free-carrier absorption in Al�
 14. Feldmann, J., et al. (2021). Parallel convolutional processing using an integrated photonic tensor core. *Nature* 589, 52.
 15. Xu, X., et al. (2024). Large-scale photonic chiplet Taichi empowers 160-TOPS/W AGI. *Science* 384(6698), 202.
 16. Gu, A., Dao, T. (2023). Mamba: Linear-time sequence modeling with selective state spaces. *arXiv:2312.00752*.
-23. Ashtiani, F., Idjadi, M.H., Kim, K. (2026). Integrated photonic neural network with on-chip backpropagation training. *Nature* 651, 927–932. https://doi.org/10.1038/s41586-026-10262-8
-24. Park, H., Park, Y. (2026a). PRISM: Breaking the O(n) memory wall in long-context LLM inference via O(1) photonic block selection. *arXiv:2603.21576*.
-25. Park, H., Park, Y. (2026b). Photonic exponential approximation via cascaded TFLN microring resonators toward softmax. *arXiv:2603.12934*.
-26. Eşlik, D., et al. (2026). Recurrent neural networks implemented through spatiotemporal light propagation in optical fibers. *arXiv:2602.19246*.
-27. Gu, A., Dao, T., et al. (2026). Mamba-3: Improved sequence modeling using state space principles. *ICLR 2026*. *arXiv:2603.15569*.
 17. Katharopoulos, A., et al. (2020). Transformers are RNNs: Fast autoregressive transformers with linear attention. *ICML 2020*.
 18. Tay, Y., et al. (2020). Long range arena: A benchmark for efficient transformers. *arXiv:2011.04006*.
 19. Shen, Z., et al. (2021). Efficient attention: Attention with linear complexities. *WACV 2021*.
 20. Dettmers, T., et al. (2022). LLM.int8(): 8-bit matrix multiplication for transformers at scale. *NeurIPS 2022*.
 21. Mehler, F.G. (1866). Über die Entwicklung einer Funktion. *J. reine angew. Math.* 66, 161.
 22. DLMF (2022). §18.18. https://dlmf.nist.gov/18.18
+23. Ashtiani, F., Idjadi, M.H., Kim, K. (2026). Integrated photonic neural network with on-chip backpropagation training. *Nature* 651, 927–932.
+24. Park, H., Park, Y. (2026a). PRISM. *arXiv:2603.21576*.
+25. Park, H., Park, Y. (2026b). MRR-AEF. *arXiv:2603.12934*.
+26. Eşlik, D., et al. (2026). Optical fiber RNN. *arXiv:2602.19246*.
+27. Gu, A., Dao, T., et al. (2026). Mamba-3. *ICLR 2026*, *arXiv:2603.15569*.
+28. Wang, Y., et al. (2026). SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers. *arXiv:2609.01343*.
+29. Deng, J., et al. (2026). LT2: Linear-Time Looped Transformers. *arXiv:2605.20670*.
+30. Li, Y., et al. (2026). Rectified Looped Transformer (RLT). *arXiv:2611.16265*.
+31. Li, Z., et al. (2026). DeepLoop: Depth Scaling for Looped Transformers. *arXiv:2607.13491*.
+32. Ekbote, C., et al. (2026). How to Loop Your Transformer. *arXiv:2610.40325*.
+33. Laine, C. (2026). Physical Context Limits of Dynamic Attention in Photonic Digital Twins. *OA J. Appl. Sci. Technol.* 4(3).
+34. Wang, Z., et al. (2026). GRAPE: Photonic Computing for General Tasks.
+35. Li, H., et al. (2026). Bio-inspired backpropagation-free training for optical neural networks (B-ONN). *Light: Sci. Appl.* 15, 305.
+36. Oguz, I., et al. (2026). Optics as Code. *arXiv:2611.23875*.
+37. Serunjogi, I., et al. (2026). MDTransformer. *arXiv:2607.26016*.
