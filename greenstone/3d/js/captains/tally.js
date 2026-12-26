@@ -154,7 +154,7 @@ export const grounded = (foe, its) => { foe.fall = function (o) { const y = this
 
 export default (X, api) => {
   const { THREE, P, body, bus, lib, G } = X, land = lib.arenas['place/granary'], C0 = land.center, at = (x, z, y = 0) => new THREE.Vector3(C0.x + x, C0.y + y, C0.z + z);
-  const CHAIR = at(6.6, -5.28, 0.24), FRONT = at(3.4, -2.6), TOOK = 'captains/took/tally', step_ = new THREE.Vector3();
+  const CHAIR = at(6.6, -5.28, 0.24), FRONT = at(3.4, -2.6), DOOR = C0.z + 7, TOOK = 'captains/took/tally', step_ = new THREE.Vector3();
   const arena = { ...land, get foe() { return stage === 'desk' ? CHAIR : FRONT; } };
   const FIRE = { machine: 'captain/tally', transition: 'beaten', params: { who: 'player/page', place: 'place/granary' } };
   let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0, lies = null;
@@ -219,6 +219,7 @@ export default (X, api) => {
   return {
     title: 'Who Counts', // v1
     def, arena,
+    out: (p) => p.z > DOOR + 1, // over the sill she's out of it: he won't come out after her, so she can't stand out there and sling at him
     /** He comes for her once he's up, and not the moment a page loads with her standing there. */
     get near() { return stage !== 'up' ? -1 : stung || moved && own?.dist < 4.5 ? 99 : moved ? 5.8 : -1; },
     lines: {
@@ -256,6 +257,7 @@ export default (X, api) => {
     },
     begin(foe) {
       mine(foe); stage = 'fight'; stung = false; calm(foe); foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.lift = null; foe.stole = body.flag(TOOK) || 0; foe.rig.arm(true);
+      const stands = foe.constructor.prototype.stands; foe.stands = (x, z) => stands.call(foe, x, z) && (z < 0 || foe.pos.z + z * (foe.r + 0.55) < DOOR); // he won't go out of his own door: a long cut used to carry him through it and down the hill, and there he stood
     },
     step(dt, foe) {
       if (!foe.alive) { if (lies) { const x = lies.x - foe.pos.x, z = lies.z - foe.pos.z, d = Math.hypot(x, z), k = Math.min(1, (4.5 * dt) / (d || 1)); foe.vel.x = foe.vel.z = 0; foe.pos.x += x * k; foe.pos.z += z * k; } solid(X, foe.rig, 1.1); return; }

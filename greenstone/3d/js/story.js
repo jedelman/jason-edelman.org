@@ -315,10 +315,10 @@ export default function make(X) {
   }
   function days() { // read each time the world changes, and set out again only when somebeast has come or gone, or it's another week
     dress.visible = true; linen.visible = food.visible = book.visible = own.visible = kit.visible = false; for (const s of sticks) s.visible = false; sacks.visible = !!G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY; bring_(false); for (const w of wicks) if (w.on === dress_) burn(w, 0);
-    const wk = body.s.weeks || 0, winter = X.sky.season === 'season/winter', here = subjects((s, p) => s.startsWith('member/') && p === 'leans').filter((id) => G.at(id) === LIBRARY && G.one(id, 'leans') === 'pole/common' && !along().includes(id)), caps = Object.keys(STAND_IN).filter((id) => beaten(id) && G.at(`captain/${id}`) === LIBRARY);
-    const up = caps.includes('tally') && !out('tally') && !!capOf('tally')?.rest, key = [wk, winter, up, ...here].join(); seated.length = 0;
+    const wk = body.s.weeks || 0, winter = X.sky.season === 'season/winter', here = subjects((s, p) => s.startsWith('member/') && p === 'leans').filter((id) => G.at(id) === LIBRARY && G.one(id, 'leans') === 'pole/common'), caps = Object.keys(STAND_IN).filter((id) => beaten(id) && G.at(`captain/${id}`) === LIBRARY); // (whoever's out with her keeps its own work, or the whole yard would change places each time she asked one along)
+    const up = caps.includes('tally') && !!capOf('tally')?.rest, key = [wk, winter, up, ...here].join(); seated.length = 0;
     if (key !== day) {
-      day = key; for (const b of mine.values()) if (!here.includes(b.id)) b.rig.root.visible = false;
+      day = key; for (const b of mine.values()) if (!here.includes(b.id)) { b.rig.root.visible = false; b.job = ''; }
       const jobs = WORK.filter((w, i) => (!w.tally || up) && (i < 2 || (i + wk) % 5)) /* and not all of it wants doing every week */, n = here.length; here.forEach((_, i) => { const id = here[(i + wk) % n], b = beast(id), w = jobs[i] || IDLE(i - jobs.length); task(b, w, winter); b.job = w.do; });
       if (up) { const m = ladder(); m.L.visible = m.rig.root.visible = true; } else if (mending) mending.L.visible = mending.rig.root.visible = false;
     }
@@ -328,8 +328,8 @@ export default function make(X) {
   /** What the captains do on the grass isn't a supper: a head goes down in the sun. */
   function capDay(dt) {
     for (const id in STAND_IN) { const c = capOf(id); if (c?.restAt !== LIBRARY || !c.rest) continue; if (!beaten(id)) continue; capHome(id, spotOf(id)); }
-    if (mending?.rig.root.visible) { mend(dt); const c = capOf('tally'); if (c?.rest) c.rest.root.visible = false; }
-    for (const q of X.sys.companions?.all?.values() || []) { const b = q.mode === 'table' && !q.cpt && mine.get(q.id); if (b && b.rig.root.visible) { q.pos?.copy(b.pos); if (q.rig) q.rig.root.visible = false; } } // companions.js has them at Tamsin's table: it's asked along from wherever it is
+    if (mending?.L.visible && (mending.rig.root.visible = !out('tally'))) { mend(dt); const c = capOf('tally'); if (c?.rest) c.rest.root.visible = false; }
+    for (const q of X.sys.companions?.all?.values() || []) { const b = !q.cpt && mine.get(q.id); if (!b?.job) continue; b.rig.root.visible = q.mode === 'table' || q.mode === 'gone'; if (q.mode === 'table') { q.pos?.copy(b.pos); if (q.rig) q.rig.root.visible = false; } } // companions.js has them at Tamsin's table: it's asked along from wherever it is
     const o = capOf('hollowhorn')?.rest; if (o?.root.visible && o.j?.head) { o.j.head.rotation.x += 0.35; } // it's day, and he's an owl
   }
 
@@ -629,7 +629,7 @@ export default function make(X) {
       shots: [
         shot(0, ALONE, [-6.9, 2.8, 4.1], [-7.6, 0.75, 10.4], [-6.2, 2.0, 5.2], [-7.5, 0.85, 10.5], { back: 0.3, up: [HERS, 0.9, 10.7] }),
         shot(ALONE, ALONE + 9, [10.6, 2.0, 24.4], [-3, 1.0, 11.5], [7.4, 2.6, 25], [-6, 1.0, 10]),
-        shot(ALONE + 9, ALONE + 17, [-22.6, 1.9, 12.6], [-9, 0.8, 8.8], [-18.4, 2.3, 12.2], [-3, 0.7, 9], { back: 0.1, up: [-13, 0.8, 8.4] }), // along it, with their faces to her
+        shot(ALONE + 9, ALONE + 17, [-22.6, 2.1, 11.5], [-9, 0.8, 8.8], [-18.4, 2.4, 11.4], [-3, 0.7, 9], { back: 0.1, up: [-13, 0.8, 8.4] }), // along it, with their faces to her
         shot(ALONE + 17, ALONE + 30, [-0.6, 3.6, 4.4], [-8.4, 0.9, 11], [-5.6, 3.3, 5.4], [-6.6, 0.95, 10.9]),
       ],
       start() {
@@ -761,6 +761,7 @@ export default function make(X) {
       ],
       start() {
         lay(); const dusk = X.sky.dusk || 18; from = X.sky.hour > 4 && X.sky.hour < dusk - 0.3 ? dusk - 0.3 : X.sky.hour; // she rings it of an evening
+        body.flag('sky/hour', (X.sky.morning || 7) + 0.4); // and if the page is shut in the middle of it, it's the morning after she comes back to
         for (const w of wicks) burn(w, 1); table(); if (mending) mending.L.visible = mending.rig.root.visible = false; for (const l of lots) { l.t = 1; lift(l, 0); }
         cord.visible = true; wend = borrow('npc/wend'); if (wend) { wend.was = [wend.pos.clone(), wend.face]; put(wend, END[0], SEAT, END[1], Math.PI); wend.rig.show?.('crook', false); wend.rig.show?.('lantern', false); wend.rig.held = null; wend.act.a = 'sit'; wend.over = (j, b) => nap(j, 1, b.t); }
         N.g.visible = true; N.coats.visible = false; for (const b of N.who) b.rig.root.visible = false;

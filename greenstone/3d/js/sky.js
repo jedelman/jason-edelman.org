@@ -649,7 +649,7 @@ void main() {
     hemi, sun, horizon, zenith, dome, weather, coat, falling, shadows: shade, join, show, covered, pass, WORDS,
     get fires() { return rung ? [] : fires; },
     get passing() { return passing(); },
-    get hour() { return red() ? 23 : hour % 24; }, set hour(h) { hour = h; toldDusk = toldNight = false; },
+    get hour() { return red() ? 23 : hour % 24; }, set hour(h) { if (h < hour - 1) toldDusk = toldNight = false; hour = h; },
     get night() { return night; }, get week() { return week; }, get season() { return season; }, get altitude() { return alt; }, get morning() { return morning(); }, get dusk() { return 12 + halfDay(); },
     sync() {
       version = G.version;
@@ -681,7 +681,7 @@ void main() {
       else if (sweep !== null) { const d = sweep - hour, by = dt * sweepBy; if (Math.abs(d) <= by) { hour = sweep; sweep = null; } else hour += Math.sign(d) * by; }
       else if (going && shown?.hour === undefined) hour += dt * RATE * (hour > 21 ? clamp((27 - hour) / 6, 0.015, 1) : 1); // the small hours wait for her
       remark(dt, going);
-      if ((saveT += dt) > 20) { saveT = 0; X.body.flag('sky/hour', hour); }
+      if ((saveT += dt) > 20 && X.sys.story?.scene !== 'lull') { saveT = 0; X.body.flag('sky/hour', hour); }
       if ((casterT += dt) > 0.8) { casterT = 0; if (coat.uShadeK.value.x > 0) nearCasters(); }
     }
     // thunder: a flash, and then the sound of it, later the farther off it was

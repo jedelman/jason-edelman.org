@@ -175,7 +175,7 @@ export default (X) => {
       const q = here && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) > 3.2 ? kin() : null, one = q?.length ? q[Math.floor(sat_ / 2.2) % (q.length + 1)] : null; // still counting them
       sat.look = one ? clamp(diff(rig.root.rotation.y, Math.atan2(one.pos.x - at.x, one.pos.z - at.z)), -1.1, 1.1) : 0; rig.pose(dt, sat);
     },
-    falls(f) { haul(0, f); return out; }, // the world has it before he's out of the water
+    falls(f) { X.sys.combat.fx.clear(); haul(0, f); return out; }, // the world has it before he's out of the water; and the mud the others had in the air doesn't land on her after it's won
     end(f) { water(true); cocked = null; if (f?.alive) { f.life = f.maxLife; f.must = null; } for (const b of kin()) { b.homeFace = -Math.PI / 2; b.spot = null; } },
   };
 };

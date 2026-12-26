@@ -821,7 +821,7 @@ export default function make(X) {
   const seeing = (s) => ({ machine: 'custom/seeing', transition: 'see', params: { who: PAGE, place: s.place, thing: s.id, seen: knowOf(s.id) } });
   // Mercy's letters are there to be read once the piece that bears them is home, or once she's cast whole.
   const legible = () => G.one('mercy/bell', 'whole') === YES || ['piece/hollowhorn'].some((p) => G.holds(p, 'npc/delve'));
-  const there = (s) => s.id === 'detail/inscription' ? legible() : s.id === 'detail/tamsinlid' ? G.holds('tool/lid') || known(s.id) : LATER[s.id] ? LATER[s.id]() : s.id === 'detail/sling' ? G.at('squirrel/red1') === s.place && !G.one('tool/sling', 'heldBy') : true;
+  const there = (s) => s.id === 'detail/inscription' ? legible() : s.id === 'detail/tamsinlid' ? G.holds('tool/lid') || (known(s.id) && !G.holds('tool/lid', 'npc/tamsin')) : LATER[s.id] ? LATER[s.id]() : s.id === 'detail/sling' ? G.at('squirrel/red1') === s.place && !G.one('tool/sling', 'heldBy') : true;
   function prompt() {
     if (crawl || gaze || held && held.t < 0.8) return null;
     const here = G.at(); let best = null, bd = 9;

@@ -70,12 +70,14 @@ beast at every beat of the story.
 - `stand(v)` puts her on her feet somewhere · `say(text)` one short line where the prompt goes · `placeName(id)`,
   `thing(id)`, `named(id)` words for ids
 - `ui`: `say(who, lines)`, `menu(title, opts, { lede })`, `notice(big, small, { red })` (`notice('')` wipes it), `toast(text)`,
-  `boss(foe)`, `look(text, { id })` words that stand on the glass while the world goes on
+  `boss(foe)`, `satchel(tab)`, `table()` who's at it and nothing else, `look(text, { id })` words that stand on the glass while the world goes on
   and leave when she does (`looking` while they're up), `modal`. `say` resolves `'left'` if she
   shuts it early. All return promises where there's an answer. Nothing but ui.js touches the page's HTML
 - `crews` Tally's crews (`crews.js`)
 - `sky`: `hour` (0 to 24) `night` (0 to 1) `week season weather { kind, wind, rain, snow, thunder }`, `covered(pos)` is there
-  a roof, `show({ season, hour, weather, phase, rung })` holds a light for a scene (null gives it back)
+  a roof, `show({ season, hour, weather, phase, rung })` holds a light for a scene (null gives it back) ·
+  `pass(weeks, seconds, at)` weeks go by in the light while she rests: a promise, kept when it's morning, with `at()` called once in the
+  middle of the last night, where the weeks are counted · `passing` how far into it she is, 0 to 1 and back
 
 What the systems lend each other:
 
@@ -108,7 +110,8 @@ What the systems lend each other:
 | people, finds, story | `talk { who }`, `find { id, kind }`, `piece { id }` (one taken), `mercy { n }` (one given to Delve), `cast`, `bell`, `supper` |
 | ui | `ui { what }` (move, ok, back, open), `settings { key }` |
 | sky | `weather { kind, line, week, season }`, `dusk`, `night`, `thunder { far }` |
-| captains, crossings | `captain { id, on, won }`, `spared { id }`, `turned { id }`, `crossed { way, back }` |
+| captains, crossings | `captain { id, on, won }`, `spared { id }`, `turned { id }`, `crossed { way, back }`, `planted { place }` |
+| companions | `company { id, on, hurt }` (somebeast joins her or goes home) |
 
 More from the fight: `phase { foe }`, `slam`, `swoop`, `loose { kind }`, `foeswing { red }`, `helm`, `empty` (a dry flask).
 An event that has a cue of its name in sound.js is heard without anybody asking.

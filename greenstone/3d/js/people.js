@@ -86,8 +86,6 @@ const WORDS = {
     guest: ['new', 'There’s one of {crew} at Tamsin’s table. It left its pot by the door. Nobeast has said a word about it, so don’t you.'],
     guest2: ['new', 'There’s {n} of {crew} at Tamsin’s table. They left their pots by the door. Nobeast has said a word about it, so don’t you.'],
     guests: ['new', 'I’ve had to find more chairs. There’s a good many of his at the table now.'],
-    milldown: ['new', 'So Gnaw’s been put out of his mill.'],
-    red: ['new', 'She’s whole, and the sky’s gone red, and there are crews at the gates.'],
     autumn: ['new', 'There ought to be a feast this week. There’s one every autumn, or there was. Nobeast’s said anything, so I’m saying it.'],
     winter: ['new', 'The Sleepers will be in by now. Keep the fires up, and don’t wake anybeast who looks comfortable.'],
     spring: ['new', 'Nettles are up. Somebeast will be along with a basket.'],
@@ -298,7 +296,6 @@ const tune = (n) => (n < 3 ? 'count' : n < 6 ? 'count2' : 'count3'); // Delve's 
 const TALK = {
   rue: {
     news: [
-      ['red', (F) => F.cast && F.fire === 'redsky' && !F.rung && !F.down.has('tally')],
       ['mercybroken', (F) => F.falls > 0], ['mercysupper', (F) => F.hers > 0 || F.said('page', 'frame')], ['mercybroken', (F) => F.hers > 0],
       ['fellparry', (F) => F.fell?.lacked === 'parry' && !F.said('wend', F.fell.event), (F) => ({ place: F.fell.place })],
       ['fellcrowd', (F) => F.fell?.lacked.startsWith('crowd') && !F.said('rue', 'crowds'), (F) => ({ place: F.fell.place })],
@@ -307,7 +304,6 @@ const TALK = {
       ['captains', (F) => (F.down.size > 0 || F.said('page', 'captain')) && F.knows('fact/grubbing') && F.home < 8],
       ['winter', (F) => F.season === 'winter' && !F.rung],
       ['spring', (F) => F.season === 'spring' && !F.rung],
-      ['milldown', (F) => F.down.has('gnaw') && !F.follows('gnaw') && F.home < 3], // (not when he's sitting at the table)
       ['bridge', (F) => F.burnt[F.burnt.length - 1] === 'place/ashbridge'],
       ['burnt', (F) => !!F.lost && !F.told && !F.down.has('tally'), (F) => ({ place: F.lostName })], ['burnt2', (F) => !!F.lost && F.told % 2 === 1 && !F.down.has('tally'), (F) => ({ place: F.lostName })], ['burnt3', (F) => !!F.lost && !F.down.has('tally'), (F) => ({ place: F.lostName })],
       ['guest', (F) => F.guests === 1 && !F.rung, (F) => ({ crew: F.crew })], ['guest2', (F) => F.guests > 1 && F.guests < 4 && !F.rung, (F) => ({ crew: F.crew, n: COUNT[F.guests] })],
@@ -346,7 +342,7 @@ const TALK = {
   thrift: { news: [], idle: [['end', (F) => F.rung], ['gap', always], ['news', always]] },
   hedge: {
     news: [
-      ['burnt', (F) => F.burnt.includes('place/hedge')], ['grub', (F, b) => b.set === 'hedge' && F.is('folk/hedge', 'plaiting')], ['mill', (F) => F.down.has('gnaw')], ['lawn', (F, b) => b.set === 'lawn'], ['three', (F, b) => b.set === 'lawn' && F.home === 3],
+      ['burnt', (F) => F.burnt.includes('place/hedge')], ['grub', (F, b) => b.set === 'hedge' && F.is('folk/hedge', 'plaiting')], ['mill', (F) => F.follows('gnaw')], ['lawn', (F, b) => b.set === 'lawn'], ['three', (F, b) => b.set === 'lawn' && F.home === 3],
       ['smoke', (F) => F.down.has('oldsmoke')], ['holding', (F) => F.has('tool/rope')],
     ],
     idle: [['end', (F) => F.feast], ['cord', (F) => F.is('folk/hedge', 'plaiting')], ['gran', always], ['wren', (F, b) => b.set === 'hedge'], ['autumn', (F) => F.season === 'autumn'], ['holding', (F) => F.has('tool/rope')]],
@@ -356,7 +352,7 @@ const TALK = {
     idle: [['end', (F) => F.feast], ['knot', (F) => !F.down.has('ratking')], ['sang', (F) => F.down.has('ratking') && !F.follows('brackwater')], ['rain', (F) => F.season !== 'summer'], ['first', always]],
   },
   hares: {
-    news: [['burnt', (F) => F.burnt.includes('place/fields')], ['buzzard', (F) => F.down.has('buzzard')], ['owl', (F) => F.down.has('hollowhorn')], ['winter', (F) => F.season === 'winter']],
+    news: [['burnt', (F) => F.burnt.includes('place/fields')], ['buzzard', (F) => F.follows('buzzard')], ['owl', (F) => F.down.has('hollowhorn')], ['winter', (F) => F.season === 'winter']],
     idle: [['end', (F) => F.feast], ['post', always], ['figure', always], ['scar', always], ['winter', (F) => F.rung && F.season === 'winter'], ['owl', (F) => F.rung && F.down.has('hollowhorn')]],
   },
   sleepers: {
@@ -364,7 +360,7 @@ const TALK = {
     idle: [['end', (F) => F.feast], ['stones', always], ['wend', always], ['hazel', (F) => !F.has('tool/pole')], ['spring', (F) => F.rung && F.season === 'spring']],
   },
   delvers: {
-    news: [['ninefold', (F) => F.down.has('ninefold')]],
+    news: [['ninefold', (F) => F.follows('ninefold')]],
     idle: [['end', (F) => F.feast], ['fire', always], ['tunnels', always], ['delve', (F) => !F.rung], ['pots', always]],
   },
   red1: { news: [], idle: [['end', (F) => F.feast], ['forty', always], ['trees', always]] },

@@ -303,6 +303,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     b.boss = toward(b, G.one(boss, 'at') === b.place && A ? A.foe : at); // which way its boss is, from where it sits
     b.toHome = home === b.place ? 0.7 : toward(b, lib.anchors[home], 0.7); // and its home
   }
+  const drop = (b) => { if (b.foe) disengage(b, 'idle'); layer.remove(b.g); b.f.rig.mesh.material.dispose(); beasts.delete(b.m); };
   function sync() {
     let j = {};
     for (const crew of CREWS) {
@@ -322,7 +323,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
           else { b.loyal = loyal; b.g.userData.loyal = loyal; b.mode = 'leave'; b.t = 0; b.aware = 0; b.to = place || LIBRARY; b.out = false; if (!loyal) b.f.helm.visible = false; return; } // it puts its pot down, there and then
         }
         if (b && b.loyal === loyal && b.place === place) { b.easy = easy; return; }
-        if (b) { if (b.foe) disengage(b, 'idle'); layer.remove(b.g); b.f.rig.mesh.material.dispose(); beasts.delete(m); }
+        if (b) drop(b);
         if (!lib.anchors[place]) return;
         const motive = motiveOf(m), kin = G.one(m, 'kin'), kind = all.filter((x) => motiveOf(x) === motive), face_ = faceOf(m, motive, kin, i);
         b = { m, crew, motive, mo: motive.split('/')[1], kin, loyal, place, face_, f: figure(face_, loyal, place), home: new THREE.Vector3(), homeFace: 0, face: 0, mode: 'idle', aware: 0, read: 0, t: 0, phase: i * 1.7, look: 0, last: new THREE.Vector3(), sees: false, speed: 0, live: loyal, easy, k: 0, helds: [].concat(face_.o.held || []) };
@@ -336,6 +337,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
         layer.add(b.g); beasts.set(m, b);
       });
     }
+    for (const b of beasts.values()) if (G.one(b.m, 'eatenBy')) drop(b); // its captain's had it, and it's on no crew's roll to be looked at above
     for (const d of dishes) d.g.visible = G.one(d.id, 'at') === LIBRARY;
     list();
   }
@@ -512,7 +514,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     });
     bus.on('windup', ({ foe }) => { const b = mine(foe); if (b && b.mo !== 'conformity') struckT = time; });
     bus.on('hit', ({ foe }) => { const b = mine(foe); if (b) { const q = (HOW[b.mo] || HOW.hunger).quits; if (foe.alive && foe.life < foe.maxLife * q) b.quit = true; } else if (watching && foe.boss) for (const o of near()) react(o, 'hit'); });
-    bus.on('died', () => calm()); bus.on('rest', () => mend(true)); bus.on('wake', () => { mend(false); again(); });
+    bus.on('died', () => calm()); bus.on('rest', () => { mend(true); again(); }); bus.on('wake', () => { mend(false); again(); });
     bus.on('captain', ({ id, on, won }) => captain(id, on, won));
     bus.on('spared', ({ id }) => { for (const b of near()) if (G.one(b.crew, 'bossedBy') === `captain/${id}`) react(b, 'spared'); });
     bus.on('turned', ({ id }) => { for (const b of near()) if (G.one(b.crew, 'bossedBy') === `captain/${id}`) react(b, 'won'); });
@@ -592,6 +594,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   }
   /** Caught. The thief takes what she carries and is satisfied; anybeast else throws her out, once, and after that shoves her off and lets her be a while. */
   function caught(b) {
+    if (outT < 0 && flag('thrown')) outT = 0; // the once was in an earlier sitting
     const food = held()[0], aim = b.face, out = time - outT > OUT; if (b.foe) disengage(b, 'back');
     if (food && prop(b.m, 'robs') && G.one(b.m, 'sated') !== YES && G.fire(robbery(b.m, food)).fired) { b.mode = 'flinch'; b.t = 0; b.stun = 4; b.away = undefined; b.mood = 'calm'; tell(words(WORDS.robs, { who: by(b), dish: dish(food) })); return; }
     const me = combat()?.me; if (out) P.vel.set(sin(aim) * 6, 6.5, cos(aim) * 6); else if (me) { me.kx = sin(aim) * 9; me.kz = cos(aim) * 9; } calm();

@@ -84,6 +84,7 @@ function body() {
     const want = (mood === 'table' ? 1.05 : RING[n]) * (pulling ? 1.42 : a === 'S' ? 1.22 : running ? 0.94 : still ? 1.05 : 1); wide += (want - wide) * (1 - Math.exp(-9 * dt)); if (first) wide = want;
     if (a === 'S') rig.spin = st === 'w' ? 1.5 + 6 * k * k : st === 'a' ? 17 : 8 * (1 - k); else if (mood === 'march') rig.spin = 0.38; else if (a) rig.spin = 0; else rig.spin += (Math.sin(time * 0.5) * 0.5 - rig.spin) * Math.min(1, dt * 3);
     rig.turn = wrap(rig.turn + rig.spin * dt);
+    if (pulling && f?.on) { const gap = TAU / Math.max(1, n), d = f.to - f.face + gap / 2 - rig.turn; rig.turn += (d - Math.round(d / gap) * gap) * (1 - Math.exp(-10 * dt)); } // reeling, they stand twice as wide, out to where she is: she's let in between two of them, and isn't lost inside one
     if (m?.hits) { // whoever's turn it is, comes to the front
       if (rig.at !== mv || rig.ati !== mv.i) { rig.at = mv; rig.ati = mv.i; let bi = 0, bd = 9; const slots = TAU / n; for (let i = 0; i < n; i++) { const d = Math.abs(wrap(rig.turn + i * slots)); if (d < bd) { bd = d; bi = i; } } rig.goal = -((bi + (mv.i ? n - 1 : 0)) % n) * slots; }
       rig.turn += wrap(rig.goal - rig.turn) * (1 - Math.exp(-13 * dt));

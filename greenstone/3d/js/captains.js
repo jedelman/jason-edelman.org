@@ -71,8 +71,17 @@ export default async function make(X) {
     c.m.end?.(c.foe, won); bus.emit('captain', { id: c.id, on: false, won });
     if (!won && c.foe) { c.m.def.calm = true; c.foe.forget(); if (X.lock === c.foe) X.lock = null; }
   }
+  /** Where he'll sit: where he went down; or, if she had drawn him off his own ground, just back over the line, or she'd stand by him and never be able to spare him (prompt() goes by the place she's in). */
+  function ground(c, at) {
+    if (X.regionOf(at) === c.place) return at; const p = V(at), o = c.arena.center, d = Math.hypot(o.x - at.x, o.z - at.z);
+    for (let k = 0, into = 0; k < d; k += 0.25) {
+      const h = X.floorBelow((p.x = at.x + ((o.x - at.x) * k) / d), at.y + 1.5, (p.z = at.z + ((o.z - at.z) * k) / d), 4); if (h) p.y = h.point.y;
+      into = X.regionOf(p) === c.place ? into + 0.25 : 0; if (h && into > 1.2) return p;
+    }
+    return V(c.arena.foe);
+  }
   function down(c) { // the world has it from the blow itself (a page shut in the next second and a half had her fight him again); the scene comes after
-    const f = beat(c), at = c.m.falls?.(c.foe) || c.foe.pos; body.flag(`captains/fell/${c.id}`, [at.x, at.y, at.z, c.foe.face].map((n) => +n.toFixed(2)));
+    const f = beat(c), was = c.m.falls?.(c.foe) || c.foe.pos, at = ground(c, was); c.back = at === was ? null : at; body.flag(`captains/fell/${c.id}`, [at.x, at.y, at.z, c.foe.face].map((n) => +n.toFixed(2)));
     X.stop = Math.max(X.stop, 0.12); X.shake = 0.5; wonT = 1.6; c.won = f; G.fire(f);
   }
 
@@ -146,7 +155,7 @@ export default async function make(X) {
       for (const c of all.values()) {
         const d = near(c), beaten = api.beaten(c.id);
         if (c.rest) { c.rest.root.visible = (d < 60 || c.restAt !== c.place) && !out(c); if (c.rest.root.visible) { if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); } }
-        if (c.won) { c.m.step?.(dt, c.foe); continue; } // he's going down
+        if (c.won) { c.m.step?.(dt, c.foe); if (c.back) c.foe.pos.lerp(c.back, Math.min(1, dt / Math.max(dt, wonT))); continue; } // he's going down
         if (beaten) continue;
         if (!c.foe) { if (d < 45 && X.sys.combat) put(c); continue; }
         if (d > 60 && c !== fight) { take(c); continue; }

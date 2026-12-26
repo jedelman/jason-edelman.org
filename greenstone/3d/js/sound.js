@@ -812,8 +812,8 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
   function sync() {
     here = short(G.at());
     season = short(known('sky/greenstone', 'season')) || 'autumn';
-    phase = PHASE[known('fire/burning', 'state')] ? known('fire/burning', 'state') : 'haze';
     const m = known('mercy/bell', 'state') || 'n0';
+    phase = m !== 'rung' && PHASE[known('fire/burning', 'state')] ? known('fire/burning', 'state') : 'haze'; // it's out once she has rung, as it is in the sky
     pieces = /^n\d$/.test(m) ? Number(m[1]) : 8;
     cast = m === 'cast' || m === 'rung';
     home = HER.filter((p) => pieces === 8 || G.holds(Object.keys(PARTIALS).find((k) => PARTIALS[k] === p), 'npc/delve'));
@@ -904,7 +904,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     },
     begin() {},
     taught: () => play('find', { kind: 'tool' }),
-    dusk() { if (rooks && rookAt && (PLACES[here] || PLACES.fields).open > 0 && phase !== 'redsky') play('roost', {}, hear({ x: rookAt.x, y: rookAt.y + 9, z: rookAt.z }, 34)); },
+    dusk() { if (rooks && rookAt && (PLACES[here] || PLACES.fields).open > 0 && phase !== 'redsky' && once('roost', 60)) play('roost', {}, hear({ x: rookAt.x, y: rookAt.y + 9, z: rookAt.z }, 34)); },
   };
   const WHERE = new Set(['hit', 'armor', 'guard', 'windup', 'stagger', 'slam', 'swoop', 'loose', 'helm', 'phase', 'broken', 'foeswing', 'star']); // these come from a foe
   // Heard in the air, or not at all. A murmur's left to its words: a voice under each of them is a babble by the third.

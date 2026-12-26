@@ -270,7 +270,7 @@ export default (X, api) => {
       if (f.unseen && X.lock === f) { X.lock = null; f.kept = true; } tilt(dt, f.unseen && f.mv?.m.plan === 'hunt' && f.mv.stage < 2);
       look(dt, r, r.eyes.to ?? 1, r.eyes.red ? RED : EYE);
     },
-    end(f, won) { still(); fly(f, false); tip.was !== null && (X.C.pitch = tip.was, tip.was = null); if (won || !f?.alive) return; f.unseen = f.kept = false; const at = f.pos.clone(), alt = f.alt; f.drop(); f.whole(); f.mind = null; f.pos.copy(at); f.alt = f.lift = alt; f.rig.perched = false; f.rig.eyes.red = false; f.def.ghost = false; },
+    end(f, won) { still(); fly(f, false); tip.was !== null && (X.C.pitch = tip.was, tip.was = null); if (won || !f?.alive) return; f.unseen = f.kept = false; const at = f.pos.clone(), alt = f.alt; f.drop(); f.whole(); f.mind = null; if (Math.abs(at.x - O.x) < 8.6) { f.pos.copy(at); f.alt = f.lift = alt; } /* followed her out through the gable: he goes home, or he hangs over the rope and can't get in */ f.rig.perched = false; f.rig.eyes.red = false; f.def.ghost = false; },
   };
 };
 const SITTING = { speed: 0, run: 0, act: null, alt: 0 }, ALOFT = { speed: 1, run: 0, act: null, alt: 3, climb: 1 }, NOWHERE = V(0, -99, 0);

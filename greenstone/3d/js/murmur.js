@@ -9,7 +9,7 @@
 //   who    the world's id for whoever says it, found by people.where, companions.where or crews; or pos, a point in the air
 //   r      how near she has to be, 6 paces unless told otherwise
 //   rank   which goes first when there are two; 1 unless told otherwise
-//   heard  a function, called as it's said: a line that tells her something the world should know fires its telling here
+//   heard  a function, called once it has been up long enough to read: a line that tells her something the world should know fires its telling here
 //   over   true: cuts in on whatever's being said. through: true: said in a fight too, and not cut off by one (a captain's voice).
 //   hold   seconds it stays, if it isn't to be worked out from its length
 //   once   true: never again once it's been heard. Otherwise it may come round again, a good while after
@@ -28,6 +28,7 @@ const AFTER = { talk: 7, place: 6, notice: 6, fight: 14, wake: 5 }; // and after
 const FELL = 9;             // after a captain goes down, before anybeast but he says a word
 const SAME = 45;            // before the same beast speaks again
 const AGAIN = 420;          // before a line that may be repeated is
+const READ = 0.6;           // how much of its time it has to have had before she's heard it. Cut off sooner, it's still to be said
 const CSS = `
 .murmur { position: fixed; left: 0; top: 0; width: max-content; max-width: min(17em, 62vw); font-size: clamp(1.08rem, .82rem + 1.05vmin, 1.36rem); line-height: 1.28;
   color: #fff3d6; text-shadow: var(--edge); text-align: center; text-wrap: balance; pointer-events: none; opacity: 0; will-change: transform, opacity; }
@@ -76,14 +77,15 @@ export default function make(X) {
 
   function say(c) {
     const p = whereIs(c); if (!p) return false;
+    if (now) gone(); // cut in on
     const n = c.text.split(/\s+/).length;
     now = { ...c, up: c.up ?? 1.25, t: 0, hold: c.hold ?? Math.max(2.8, 1.5 + n * 0.36), a: 0, p, slot: '', k: 1, quick: false, named: (!!X.lock && X.sys.captains?.all?.get(String(c.who).split('/')[1])?.foe !== X.lock) || crowded(p, c.up ?? 1.25) }; hidT = 0; // her eyes are on another, or there's more than one it could be
     said.textContent = c.text; by.hidden = true; node.hidden = false; node.style.opacity = 0;
-    lastBy.set(c.who || c.id, t); lastOf.set(c.id, t); body.flag(`murmur/${c.id}`, heard(c.id) + 1);
-    c.heard?.();
+    now.need = now.hold * READ; lastBy.set(c.who || c.id, t); lastOf.set(c.id, t);
     bus.emit('murmur', { id: c.id, who: c.who || null, text: c.text });
     return true;
   }
+  function gone() { if (!now.had) lastOf.delete(now.id); now = null; node.hidden = true; }
   function drop(all, quick) { if (now && (all || !now.through)) { now.hold = Math.min(now.hold, now.t); if (quick) now.quick = true; } }
   const loud = () => (X.paused && !X.sys.hearths?.biding) || ui.modal || X.sys.story?.scene || X.sys.combat?.inFight || X.sys.combat?.busy || X.hushed || body.s.life <= 0 || (X.fade || 0) > 0.05;
 
@@ -113,9 +115,10 @@ export default function make(X) {
     if (now) {
       now.t += dt; const p = whereIs(now); if (p) now.p = p;
       if (!p || far(now.p) > (now.r ?? 6) + (now.through ? 5 : 3.5)) drop(true); // she has walked on
+      if (!now.had && now.t > now.need && now.t <= now.hold) { now.had = true; body.flag(`murmur/${now.id}`, heard(now.id) + 1); now.heard?.(); }
       const out = now.t > now.hold, fade = dt / (out ? (now.quick ? 0.35 : 1.1) : 0.7);
       now.a = Math.max(0, Math.min(1, now.a + (out ? -fade : fade)));
-      if (out && now.a <= 0) { now = null; node.hidden = true; quiet = GAP[0] + rand() * (GAP[1] - GAP[0]); }
+      if (out && now.a <= 0) { gone(); quiet = GAP[0] + rand() * (GAP[1] - GAP[0]); }
       return;
     }
     if (quiet > 0) { quiet -= dt; return; }
@@ -152,6 +155,6 @@ export default function make(X) {
     return say(c);
   };
   X.hush = hush;
-  const self = { update, draw, get now() { return now && { id: now.id, who: now.who, text: now.text, a: now.a, slot: now.slot, name: by.hidden ? '' : by.textContent }; }, get quiet() { return quiet; }, still(dt) { if (X.sys.hearths?.biding) return update(dt); /* by a fire they go on talking */ if (now) { now.a = 0; now = null; node.hidden = true; } } };
+  const self = { update, draw, get now() { return now && { id: now.id, who: now.who, text: now.text, a: now.a, slot: now.slot, name: by.hidden ? '' : by.textContent }; }, get quiet() { return quiet; }, still(dt) { if (X.sys.hearths?.biding) return update(dt); /* by a fire they go on talking */ if (now) { now.a = 0; gone(); } } };
   return self;
 }

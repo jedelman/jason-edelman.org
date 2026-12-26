@@ -500,10 +500,11 @@ function openBook() {
 }
 const knows = (f) => [...G.w.facts.keys()].some((k) => k.startsWith((f.params.known || f.params.seen) + '\u0000'));
 
-// At a gate, before she goes through it: which one it is, and what's beyond.
+// At a gate, before she goes through it: which one it is, and what's beyond. Till she has been through it, one way or the other.
+bus.on('place', ({ from, to }) => { const g = lib.gates.find((k) => [from, to].includes(k.to) && [from, to].includes('place/library')); if (g) body.flag(`gate/${g.side}`, 1); });
 function gateLine() {
   const g = G.at() === 'place/library' && P.mode === 'walk' && P.pos.y > -0.5 && P.pos.y < 3 && lib.gates.find((k) => Math.hypot(P.pos.x - k.p.x, P.pos.z - k.p.z) < 7);
-  return g ? `The ${g.side} gate. ${g.side === 'south' ? 'The lane goes through the Long Hedge to the mill.' : `It leads to ${placeName(g.to)}.`}` : '';
+  return g && !body.flag(`gate/${g.side}`) ? `The ${g.side} gate. ${g.side === 'south' ? 'The lane goes through the Long Hedge to the mill.' : `It leads to ${placeName(g.to)}.`}` : '';
 }
 
 /** What she could do here, asked of the world: an act is offered only if the machines would allow it. */

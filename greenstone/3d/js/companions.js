@@ -348,7 +348,7 @@ export default function make(X) {
       if (X.time - b.said > 9) say(b, 'act', 1.6); b.at = f; b.cd = f.boss ? 8 : 5.5;
       start(b, 'B', 0.7, 0.14, 0.4, () => {
         if (!f.alive) return; const p = V(b.pos.x + Math.sin(b.face) * 0.4, b.pos.y + 0.85, b.pos.z + Math.cos(b.face) * 0.4), T = flat(f.pos, p) / 25; c_.set(f.pos.x + f.vel.x * T, f.pos.y + f.tall * 0.45 + (f.altT - f.alt) * Math.min(1, T * 3), f.pos.z + f.vel.z * T).sub(p).setLength(25);
-        combat().fx.shot({ kind: 'arrow', side: 'page', by: 'friend/vole', pos: p, vel: c_.clone(), dmg: Math.max(1, Math.min(8, f.life - f.maxLife * LEAVE)), poise: f.boss ? 24 : 12, stun: 1.5, knock: 1, life: 1.6 }); bus.emit('loose', { foe: null, kind: 'arrow', by: b.id });
+        combat().fx.shot({ kind: 'arrow', side: 'page', by: 'friend/vole', pos: p, vel: c_.clone(), dmg: 0, onHit: (q) => combat().strike(q, clamp(q.life - q.maxLife * LEAVE, 0, 8), { from: b.pos, by: 'friend/vole', poise: q.boss ? 24 : 12, stun: 1.5, knock: 1 }), life: 1.6 }); /* (how much is left to her is asked when it lands: she may have cut it since) */ bus.emit('loose', { foe: null, kind: 'arrow', by: b.id });
       }); return true;
     },
     mole(b, dt) { // under the ground, and up behind an armoured beast with the mattock
