@@ -85,11 +85,16 @@ const tex = makeTextures();
 const lam = (map) => seeThrough(n64ify(new THREE.MeshLambertMaterial({ map, vertexColors: true })));
 const mats = { stone: lam(tex.stone), flag: lam(tex.flag), grass: lam(tex.grass), leaf: lam(tex.leaf), wood: lam(tex.wood), books: lam(tex.books), slate: lam(tex.slate),
   water: new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.82, depthWrite: false }),
-  ember: new THREE.MeshBasicMaterial({ vertexColors: true }),
+  ember: seeThrough(new THREE.MeshBasicMaterial({ vertexColors: true })), // (a lit window goes with the wall it's in, or it hangs in the air by itself)
   day: new THREE.MeshBasicMaterial({ visible: false, vertexColors: true, transparent: true, fog: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), // daylight at the top of a way out, seen from the dark (land.js, trench)
   smoke: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false }) };
+mats.day.onBeforeCompile = (sh) => { // close to the lens it's nothing: down the hole into the barrow it was a white slab stood between the lens and her
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNear;').replace('#include <project_vertex>', '#include <project_vertex>\nvNear = length(mvPosition.xyz);');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vNear;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(2.5, 8.0, vNear);');
+};
 const lib = buildLibrary(world, mats, { season: G.one('sky/greenstone', 'season') });
 for (const m of [mats.leaf, mats.fringe]) if (m) m.userData.lens = new THREE.Vector2(1.3, 3.6); // the camera can be in a crown or a hedge: it looks out of it
+mats.ember.userData.lens = new THREE.Vector2(0.35, 1.01); // (and a pane goes altogether, its edges too: they were left as bars of light)
 for (const m of lib.meshes) scene.add(m);
 // The land's gates: brambles, the fire's edge, the culvert's grate, the granary's doors. Each is drawn and felt only
 // while the world says its way isn't passable, so what stops her is always something she can see.
@@ -739,26 +744,29 @@ function sayer() { // who of them has the talk that's open, if he's in front of 
 function shotOf(kind, c, side) {
   const size = c.m.def.seg ? 3 : Math.min(2.4, Math.max(0.8, (c.rest.height || 1.4) / 1.3)), v = (q) => [q.x, q.y, q.z], O = [...(X.sys.companions?.who?.() || []).map((id) => X.sys.companions.where(id)), ...[...X.sys.captains.all.values()].filter((q) => q !== c && q.rest?.root.visible).map((q) => q.restPos), ...crews.layer.children.filter((q) => q.visible).map((q) => q.position)].filter((q) => q && q.distanceTo(P.pos) < 12);
   const inWay = (to) => O.some((o) => { const x = to.x - fe.x, z = to.z - fe.z, k = Math.min(0.92, Math.max(0, ((o.x - fe.x) * x + (o.z - fe.z) * z) / (x * x + z * z || 1))); return Math.hypot(fe.x + x * k - o.x, fe.z + z * k - o.z) < 0.75 && o.distanceTo(to) > 0.6; });
-  let last = null;
+  let last = null; const room = roomOf(P.pos); // (a room's walls aren't all felt as high as this lens stands: behind Tally's desk it was out through the boards)
   for (const [round, near] of [[0.1, 1], [0.35, 1], [-0.15, 1], [0.1, 0.8], [0.6, 0.9], [-0.4, 0.9], [0.35, 0.65]]) {
     const q = faceToFace(kind, v(fa), v(fb), side, { size, fov: camera.fov, aspect: camera.aspect, round, near }); fe.set(...q.eye); fl.set(...q.look);
     const f = floorBelow(fe.x, fe.y + 0.6, fe.z, 6); if (f && fe.y < f.point.y + 0.35) fe.y = f.point.y + 0.35;
     const open = (to) => clearTo(to, fe) >= to.distanceTo(fe) - 0.05; q.eye = fe.clone(); q.look = fl.clone();
-    const bad = (kind !== 'her' && !open(fb)) * 2 + (kind !== 'him' && !open(fa)) * 2 + (kind !== 'her' && inWay(fb)) + (kind !== 'him' && inWay(fa)); if (!last || bad < last.bad) last = { ...q, bad }; if (!bad) break;
+    const bad = (room && !room.has(fe)) * 2 + (kind !== 'her' && !open(fb)) * 2 + (kind !== 'him' && !open(fa)) * 2 + (kind !== 'her' && inWay(fb)) + (kind !== 'him' && inWay(fa)); if (!last || bad < last.bad) last = { ...q, bad }; if (!bad) break;
   }
   return last;
 }
+let gone = [];
+/** He isn't in the picture of her alone: what he holds came right across her face (Brackwater's trident, Tally's stick). */
+function apart(c) { for (const o of gone) o.visible = true; gone = c ? c.rest.root.children.filter((o) => o.visible) : []; for (const o of gone) o.visible = false; }
 function faceShot(dt) {
-  const f = sayer(); if (!f) { if (faced) faced.over = true; return; } const { c, t } = f;
+  const f = sayer(); if (!f) { if (faced) { faced.over = true; apart(null); } return; } const { c, t } = f;
   if (faced?.c !== c || faced.over) { // the side the lens is on already, unless the other's clear and that one isn't
     headOf(page.rig, fa, P.pos, 1.1); headOf(c.rest, fb, c.restPos, (c.rest.height || 1.4) * 0.8);
     const s = (camera.position.x - P.pos.x) * -(c.restPos.z - P.pos.z) + (camera.position.z - P.pos.z) * (c.restPos.x - P.pos.x) > 0 ? 1 : -1, cost = (q) => ['both', 'him', 'her'].reduce((a, k) => a + shotOf(k, c, q).bad, 0), a = cost(s);
-    faced = { c, t: 0, side: a && cost(-s) < a ? -s : s, line: t.line, kind: '', from: camera.position.clone(), q: camera.quaternion.clone(), k: 0 };
+    faced = { c, was: c.restPos.clone(), t: 0, side: a && cost(-s) < a ? -s : s, line: t.line, kind: '', from: camera.position.clone(), q: camera.quaternion.clone(), k: 0 };
   }
   const S = faced; S.t += dt; if (t.line !== S.line) { S.line = t.line; S.t = Math.max(S.t, 1.9); if (S.t > 4.1) S.t = 2.5; }
   headOf(c.rest, fb, c.restPos, (c.rest.height || 1.4) * 0.8); // it's his head she looks at, and Ninefold's is a long way from the middle of him
   P.face += angleTo(P.face, Math.atan2(fb.x - P.pos.x, fb.z - P.pos.z)) * Math.min(1, dt * 8); page.root.rotation.y = P.face; headOf(page.rig, fa, P.pos, 1.1);
-  const kind = S.t < 1.9 ? 'both' : S.t < 4.1 ? 'him' : 'her'; if (kind !== S.kind) { S.kind = kind; S.shot = shotOf(kind, c, S.side); S.at = S.t; }
+  const kind = S.t < 1.9 ? 'both' : S.t < 4.1 ? 'him' : 'her'; if (kind !== S.kind) { S.kind = kind; S.shot = shotOf(kind, c, S.side); S.at = S.t; apart(kind === 'her' ? c : null); }
   S.k = Math.min(1, S.k + dt * 2.2); const k = S.k * S.k * (3 - 2 * S.k), creep = Math.min(0.06, (S.t - S.at) * 0.012); // (it draws in, slowly)
   camera.position.lerpVectors(S.shot.eye, S.shot.look, creep); camera.lookAt(S.shot.look);
   if (k < 1) { fe.copy(camera.position); camera.position.lerpVectors(S.from, fe, k); fq.copy(camera.quaternion); camera.quaternion.slerpQuaternions(S.q, fq, k); }
@@ -770,8 +778,8 @@ function update(real) {
   // a talk or a menu holds the world still; a blow that lands holds it for a few frames
   const held = ui.modal || X.paused;
   if (held) { hud(null, real); hearthBurns(real); each('update', (s) => s.still?.(real)); faceShot(real); input.endFrame(); return; }
-  if (faced) { // done: and if he'd be between the lens and her now, it comes round behind her
-    const to = Math.atan2(faced.c.restPos.x - P.pos.x, faced.c.restPos.z - P.pos.z); if (Math.abs(angleTo(C.yaw, to)) < 1) { C.yaw = to + Math.PI + faced.side * 0.5; C.pitch = 0.3; C.lookT = 0; C.pos.y = 999; /* (a cut, not a swing through him) */ } faced = null;
+  if (faced) { apart(null); // done: and if he'd be between the lens and her now, it comes round behind her
+    const to = Math.atan2(faced.was.x - P.pos.x, faced.was.z - P.pos.z); /* (where he was: turned, he's on his way by now) */ if (Math.abs(angleTo(C.yaw, to)) < 1) { C.yaw = to + Math.PI + faced.side * 0.5; C.pitch = 0.3; C.lookT = 0; C.pos.y = 999; /* (a cut, not a swing through him) */ } faced = null;
   }
   if (X.stop > 0) X.stop = Math.max(0, X.stop - real);
   const dt = X.stop > 0 ? real * 0.05 : real;

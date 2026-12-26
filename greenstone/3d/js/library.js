@@ -421,10 +421,10 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     if (m.material === mats.water) m.onBeforeRender = () => { const t = performance.now() / 1000; mats.water.map.offset.set(Math.sin(t * 0.21) * 0.25, (t * 0.035) % 1); };
   }
   // A building's outside isn't drawn while she's in it. The see-through already knows where her head is, seen from the
-  // camera, so this asks nothing of anybody else.
+  // camera, so this asks nothing of anybody else. (With the see-through off, in a talk, it goes by the lens.)
   const head = new THREE.Vector3();
   for (const s of land.shells) for (const m of s.builder.meshes()) {
-    m.onBeforeRender = (r, sc, camera) => { head.copy(see.uSeeAt.value).applyMatrix4(camera.matrixWorld); head.y -= 1; m.geometry.setDrawRange(0, see.uSeeOn.value && s.inside(head) ? 0 : Infinity); };
+    m.onBeforeRender = (r, sc, camera) => { head.copy(see.uSeeAt.value).applyMatrix4(camera.matrixWorld); head.y -= 1; m.geometry.setDrawRange(0, s.inside(see.uSeeOn.value ? head : camera.position) ? 0 : Infinity); };
     m.userData.shell = true; meshes.push(m);
   }
   // What can't be seen isn't drawn: grass and small things past where they'd be a dot or two high, and, when she's under

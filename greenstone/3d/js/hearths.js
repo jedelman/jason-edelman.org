@@ -247,7 +247,7 @@ export default function make(X) {
   };
 
   const stone = new Builder(), solid = new Builder(), tmp = new V3();
-  const potGeo = potGeometry(), fireMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), coalGeo = rod(0.42, 0.5, 0.05, 8), coalMat = new THREE.MeshBasicMaterial({ color: 0xff5a18, fog: false });
+  const potGeo = potGeometry(), potMat = X.seeThrough(vc.clone()), fireMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), coalGeo = rod(0.42, 0.5, 0.05, 8), coalMat = new THREE.MeshBasicMaterial({ color: 0xff5a18, fog: false });
   // three tongues, each yellow at the root and red at the tip, so they read against each other and not as one shape
   const fireGeo = [[0.21, 0.66], [0.17, 0.86], [0.16, 0.56]].map(([r, h]) => {
     const g = new THREE.ConeGeometry(r, h, 5, 3).toNonIndexed(), p = g.attributes.position, col = [], c = new THREE.Color(), HEAT = [0xffe27a, 0xffa42a, 0xf0581a, 0xc82408];
@@ -269,7 +269,7 @@ export default function make(X) {
     if (!home) {
       if (wet !== null && wet + 0.1 > h.pos.y) { h.boards = h.pos.y; h.pos.y = wet + 0.14; } // dry-shod: it's built up on boards
       h.g = new THREE.Group(); h.g.position.copy(h.pos); scene.add(h.g);
-      h.g.add(new THREE.Mesh(potGeo, vc));
+      h.g.add(new THREE.Mesh(potGeo, potMat)); // (it thins when it's between the lens and her: by a fire, the lens stands behind it)
       h.fire = new THREE.Group(); h.g.add(h.fire);
       h.flames = fireGeo.map((g, i) => { const m = new THREE.Mesh(g, fireMat); m.position.set(TONGUE[i][0], 0.1, TONGUE[i][1]); h.fire.add(m); return m; });
       const coals = new THREE.Mesh(coalGeo, coalMat); coals.position.y = 0.09; h.fire.add(coals);
@@ -392,7 +392,7 @@ export default function make(X) {
       growing.add(g); grown.push({ id, state, pos, mine: !!kept[id] });
     }
   }
-  function showBag() { const b = flag('satchel'); if (b) { const f = X.floorBelow(b.x, b.y + 1, b.z, 14); if (f && b.y - f.point.y > 0.4) b.y = f.point.y; } bag.visible = !!b; if (b) bag.position.set(b.x, b.y, b.z); } // (down on to whatever's there now, if what she fell on has been built again since)
+  function showBag() { const b = flag('satchel'); if (b) { const f = X.floorBelow(b.x, b.y + 1, b.z, 14); if (f && Math.abs(b.y - f.point.y) > 0.25) b.y = f.point.y; } bag.visible = !!b; if (b) bag.position.set(b.x, b.y, b.z); } // (down on to whatever's there now, if what she fell on has been built again since, or up on to it)
 
   // ---------------------------------------------------------------- time: things that happen a while from now, and the dark
   const later = []; let dark = 0, darkTo = 0, darkRate = 0, ourDark = false;
@@ -466,9 +466,10 @@ export default function make(X) {
   let sit = null; // { h, phase: walk sit wake, t, seat, eye, look: where the camera's going, eye0, look0: where it was }
   const eyeV = new V3(), lookV = new V3(), step = new V3(), NEAR = X.camera.near;
   /** Where the camera sits. With a menu up, the fire is put in the part of the screen the menu leaves (ui.js: the right
-   *  of a wide one, the foot of a tall one). */
+   *  of a wide one, the foot of a tall one). At home she sits on the menu's side of it, so on a small screen, where the
+   *  menu's the greater part of it, further over. */
   function shot(h, menu = false) {
-    const wide = X.camera.aspect > 1.1, aside = menu && wide ? (h.home ? 2.6 : 1.75) : wide ? 0 : h.home ? 0.7 : -0.8, low = menu && !wide ? 1.3 : 0, f = h.home ? 0 : h.look, d = h.far;
+    const wide = X.camera.aspect > 1.1, aside = menu && wide ? (h.home ? 2.6 + 14 * Math.max(0, 500 / innerWidth - 0.475) : 1.75) : wide ? 0 : h.home ? 0.7 : -0.8, low = menu && !wide ? 1.3 : 0, f = h.home ? 0 : h.look, d = h.far;
     const s = h.home ? { eye: new V3(lib.hearth.x + 0.5, 1.35, lib.hearth.z - 4.5), look: new V3(lib.hearth.x - 0.35, 0.85, lib.hearth.z - 0.9) }
       : { eye: new V3(h.pos.x - Math.sin(f) * d + Math.cos(f) * 0.5, h.pos.y + (d < 4 ? 1.35 : 1.6), h.pos.z - Math.cos(f) * d - Math.sin(f) * 0.5), look: new V3(h.pos.x + Math.sin(f) * 1.2, h.pos.y + 0.95, h.pos.z + Math.cos(f) * 1.2) };
     const k = s.eye.distanceTo(s.look) / 4.6; s.look.x -= Math.cos(f) * aside * k; s.look.z += Math.sin(f) * aside * k; s.look.y -= low * k;

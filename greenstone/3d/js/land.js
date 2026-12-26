@@ -685,12 +685,13 @@ export function buildLand(world, B, mats, ctx) {
   gate('way/hedge/underhedge', 'brambles', (G) => bramble(G, UTRENCH.x0, UTRENCH.z0 + 0.8, UTRENCH.x1, UTRENCH.z0 + 0.8, 2.6));
   // the fire's edge: Tally's crews burnt column P before the page woke, and it holds until Ash (way/carr/burning,
   // way/hillfoot/burning)
-  const windrow = (G, ax, az, bx, bz) => {
+  const windrow = (G, ax, az, bx, bz, cold = false) => { // cold: the fire's gone out, and what's left lies there
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
     for (let s = 0; s < L; s += 1.6) {
       const x = ax + ux * s, z = az + uz * s, n = noise(x * 0.7, z * 0.7), y = height(x, z);
       G.feelBox(x, y - 0.3, z, 1.8, 1.9 + n * 1.2, 1.8, n * 4); G.lump(mats.wood, x, y + 0.3, z, 1.15, 1.0 + n * 0.5, 1.05, tint(0x3a2c26, n), { n: 6, rings: 1, cut: -0.4, jitter: 0.35 });
       for (let q = 0; q < 3; q++) { const t = n * 20 + q * 2.1; G.limb(mats.wood, V(x - Math.cos(t) * 1.1, y + 0.2, z - Math.sin(t) * 1.1), V(x + Math.cos(t) * 0.9, y + 1.5 + n + q * 0.2, z + Math.sin(t) * 0.9), 0.14, 0.05, C(0x2c2420), { n: 4 }); }
+      if (cold) continue;
       for (let q = 0; q < 4; q++) { const t = n * 30 + q * 1.6, h = 1.5 + noise(s + q, 4) * 1.7; G.stem(mats.ember, x + Math.cos(t) * 0.6, y + 0.35, z + Math.sin(t) * 0.6, 0.42 - q * 0.05, 0.02, h, C([0xff5a1c, 0xff8a28, 0xffb840, 0xffe070][q]), { n: 4, solid: false, dark: 0.85, lean: 0.35, dir: t }); }
       if (n > 0.6) G.box(mats.smoke, x, y + 3, z, 2.4, 9 + n * 6, 2.4, C(0x6a625a), { ry: n, solid: false });
     }
@@ -700,6 +701,13 @@ export function buildLand(world, B, mats, ctx) {
     windrow(G, x, cellZ(3), x, cellZ(5)); windrow(G, x, cellZ(6), x, cellZ(8));
   });
   gate('way/hillfoot/burning', 'fire', (G) => windrow(G, cellX(15) - 2, CAUSE.z - 2.4, cellX(15) - 2, CAUSE.z + 2.4));
+  // the east hedge road, burnt behind them at Embers (way/hedge/carr): the hedge is down, black, in every gap of its two faces that goes through to the Carr
+  gate('way/hedge/carr', 'burnt', (G) => {
+    for (const [r, dz] of [[4, 0.5], [6, -0.5]]) for (let c = 11; c < 15; c++) {
+      if (placeOf(c, r) !== 'carr' || (r === 6 && c === 13)) continue; // (N7's has no gaps)
+      for (let s = 3.7; s < CW; s += 6.2) windrow(G, cellX(c) + s, (r === 4 ? HZ0 : HZ1) + dz, cellX(c) + Math.min(CW, s + 2.4), (r === 4 ? HZ0 : HZ1) + dz, true);
+    }
+  });
   // the Buzzard's hurdles, at the far end of its ground (way/ashbridge/hillfoot: whoever holds the trunk holds these)
   gate('way/ashbridge/hillfoot', 'hurdles', (G) => {
     for (let z = -8.4; z < 6.8; z += 1.9) {

@@ -53,7 +53,7 @@ export default (X, api) => {
       foe.altT = OUT; foe.glow = 0.7; mv.land = aim + m.dive - mv.t; foe.face = foe.to;
       const st = Math.min(foe.dist / 0.3, 10); way.x = Math.sin(foe.to) * st; way.z = Math.cos(foe.to) * st; way.quick = 6;
       if (mv.t >= aim) { // down: on where she's going
-        mv.stage = 2; mv.t = 0; mv.tx = P.pos.x + P.vel.x * 0.2; mv.tz = P.pos.z + P.vel.z * 0.2; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : foe.ground; // she's off the edge of the floor and falling: it doesn't follow her down
+        mv.stage = 2; mv.t = 0; mv.tx = clamp(P.pos.x + P.vel.x * 0.2, C0.x - 8.6, C0.x + 8.6); mv.tz = clamp(P.pos.z + P.vel.z * 0.2, C0.z - 6.2, C0.z + 6.2); const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : foe.ground; // she's off the edge of the floor and falling: it doesn't follow her down
         mv.sx = foe.pos.x; mv.sz = foe.pos.z; mv.sy = foe.pos.y; mv.ring?.end(); mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, m.dive, { red: m.red, hold: true }); foe.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); bus.emit('swoop', { foe });
       }
     } else if (mv.stage === 2) {
@@ -141,6 +141,7 @@ export default (X, api) => {
       const mv = foe.mv, m = mv?.m; if (m && m.id === next) next = null; if (mv !== was) { was = mv; if (!mv) { const c = T()?.count(); if (c && c.k < c.n) c.hide(); } }
       if (m?.low) foe.altT = foe.lift === null ? 0 : foe.altT;
       if (foe.alt > 0.6) { foe.pos.x = clamp(foe.pos.x, C0.x - 8.6, C0.x + 8.6); foe.pos.z = clamp(foe.pos.z, C0.z - 6.2, C0.z + 6.2); } // the walls are his too
+      if (foe.ground < C0.y) foe.ground = foe.gy = C0.y; // and the boards: over the edge of them he found the hill for his ground, and came back in underneath
       if (lid) { gear().lid = false; if (X.page.gear) X.page.gear.lid = false; }
       probe.set(foe.pos.x, Math.min(foe.pos.y, P.pos.y + 1.6), foe.pos.z); T()?.count().step(dt, probe, foe.tall + 0.5);
     },

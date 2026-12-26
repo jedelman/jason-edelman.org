@@ -102,7 +102,7 @@ What the systems lend each other:
   crossings.js, which shows it and makes it solid. A barn that's being emptied is that; whoever's carrying the sacks is story.js's
 - `sys.captains`: `foe(id)`, `beaten(id)`, `arena(id)`, `fighting`, `all`, `where(id)`, `enter(id)` (tests); `voice(id, text, { key, hold })`
   he says it over his own head and nothing stops, in a fight or out of one (his `lines.meet`, or `greeting()`, is said once as it starts) ·
-  `mercy` while a beaten one has his say: `{ id, him, her, up }`, for the shot · `held` the place she's fighting him in: a border she steps over doesn't count till it's done. Each captain is a file under
+  `held` the place she's fighting him in: a border she steps over doesn't count till it's done. Each captain is a file under
   `js/captains/`; the head of captains.js says what it gives
 - `sys.story`: `cast()` `ring()` play the scenes · `scene` which is playing, or null (it sets `X.hushed` and `X.crews.asleep`, so nobeast
   chatters or attacks) · `where(id)` a keeper at the gates in the siege, and round the bell once Tally's down · `table` `keepers` who's there ·

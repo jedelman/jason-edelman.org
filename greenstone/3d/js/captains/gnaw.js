@@ -134,7 +134,7 @@ export default (X) => {
     rolls.forEach((k, j) => { for (let i = 0; i < k.n; i++) { let a = a0 + (Math.random() - 0.5) * 2.2, far = 2 + Math.random() * 5; const his = b && !j && !i; if (his) { a = Math.atan2(b.pos.x - H.x, b.pos.z - H.z); far = Math.max(1.6, Math.hypot(b.pos.x - H.x, b.pos.z - H.z) - 1.3); } bits.push({ k, i, x: H.x, y: H.y + 0.9, z: H.z, a, v: far * 1.05, vy: 2 + Math.random() * 2.4, rx: 0, up: k.up, w: Math.random() * 0.22, ate: false, his }); } });
     eats = b ? { b, bit: bits.find((q) => q.his), loaf: null } : null; crew.forEach((q, i) => { q.re = { k: 'look', t: -0.12 - 0.1 * (i % 4), T: 3.4, at: H }; }); // every one of them, at the food and not at him (crews.js)
   }
-  function upright() { spilt = -1; bits.length = 0; for (const k of rolls) k.m.visible = false; basket.geometry = BASKET; basket.rotation.set(0, 0, 0); basket.position.set(0, 0, 0); round.visible = true; if (eats?.loaf) eats.loaf.removeFromParent(); eats = null; }
+  function upright() { spilt = -1; bits.length = 0; for (const k of rolls) k.m.visible = false; basket.geometry = BASKET; basket.rotation.set(0, 0, 0); basket.position.set(0, 0, 0); round.visible = true; if (eats?.loaf) { eats.loaf.removeFromParent(); eats.b.re = null; } eats = null; } // (and nobeast goes on eating it)
   function strewn(dt) {
     if (spilt < 0) return; spilt += dt; const H = larder.position, k = Math.min(1, spilt / 0.42), a = Math.atan2(at.center.x - H.x, at.center.z - H.z) - larder.rotation.y; basket.geometry = EMPTY; round.visible = false;
     basket.rotation.order = 'YXZ'; basket.rotation.set(1.62 * k * k, a, 0); basket.position.set(Math.sin(a) * 0.3 * k, 0.56 * k, Math.cos(a) * 0.3 * k);

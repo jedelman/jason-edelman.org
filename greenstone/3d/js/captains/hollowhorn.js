@@ -66,6 +66,7 @@ export default (X, api) => {
   const arena = { ...land, foe: V(PERCH.x, LOFT + BEAM, PERCH.z) };
   const floor = (x, z) => { const h = X.floorBelow(x, LOFT + 1.2, z, 2); return h && h.face.normal.y > 0.7 && Math.abs(h.point.y - LOFT) < 0.35 ? h.point.y : null; };
   const inside = (x, z, m = 1.1) => Math.abs(x - O.x) < 9.5 - m && Math.abs(z - O.z) < 7.7 - m;
+  const within = (p) => { p.x = clamp(p.x, O.x - 8.4, O.x + 8.4); p.z = clamp(p.z, O.z - 6.6, O.z + 6.6); return p; }; // where he comes down: he's a pace across, and with her against a wall he came down in it, and out on the other side
   const red = lane(X, { order: 55, fog: false }), P0 = V(), P1 = V(), from = V(), was = V(), t0 = V(), t1 = V();
 
   // ---------------------------------------------------------------- the dark
@@ -158,7 +159,7 @@ export default (X, api) => {
         }
       },
       drop(f, mv, h) { // where she's going, not where she is
-        mv.stage = 3; P1.set(P.pos.x + P.vel.x * 0.22, LOFT, P.pos.z + P.vel.z * 0.22); if (floor(P1.x, P1.z) === null) P1.set(P.pos.x, LOFT, P.pos.z); mv.x = P1.x; mv.z = P1.z; mv.sx = f.pos.x; mv.sz = f.pos.z; mv.sh = f.alt; mv.a = Math.atan2(mv.x - mv.sx, mv.z - mv.sz); hide(f, false); mv.ring = h.fx.ring(P1, this.radius, 0.5, { hold: true }); f.say('swoop');
+        mv.stage = 3; P1.set(P.pos.x + P.vel.x * 0.22, LOFT, P.pos.z + P.vel.z * 0.22); if (floor(P1.x, P1.z) === null) P1.set(P.pos.x, LOFT, P.pos.z); within(P1); mv.x = P1.x; mv.z = P1.z; mv.sx = f.pos.x; mv.sz = f.pos.z; mv.sh = f.alt; mv.a = Math.atan2(mv.x - mv.sx, mv.z - mv.sz); hide(f, false); mv.ring = h.fx.ring(P1, this.radius, 0.5, { hold: true }); f.say('swoop');
       },
     },
     {
@@ -188,7 +189,7 @@ export default (X, api) => {
           mv.st = 'w'; mv.k = clamp(t / W); const k = ease(clamp(t / 0.9)); if (t < go - 0.1) { mv.x = P.pos.x; mv.z = P.pos.z; } let sx = mv.x + Math.sin(mv.a) * mv.D, sz = mv.z + Math.cos(mv.a) * mv.D; sx = clamp(sx, O.x - 8.3, O.x + 8.3); sz = clamp(sz, O.z - 6.5, O.z + 6.5);
           mv.sw = k < 1 ? 'soar' : 'rake'; hide(f, t > 0.35 && t < go - 0.2); r.eyes.to = t > 0.3 && t < 0.95 ? 0 : 1; r.eyes.red = t > 0.8; f.glow = t > 0.9 ? (W - t < 0.6 ? 1 : 0.5) : 0; come(f, lerp(mv.x0, sx, k), lerp(mv.z0, sz, k), 0.5 + Math.sin(k * Math.PI) * 1.2, k < 1 ? Math.atan2(sx - mv.x0, sz - mv.z0) : f.to, dt);
           if (t > 0.95) { P0.set(f.pos.x, 0, f.pos.z); P1.set(mv.x - Math.sin(mv.a) * over, 0, mv.z - Math.cos(mv.a) * over); red.show(P0, P1, LOFT, 1, clamp((t - 0.95) / (go - 0.95))); }
-          if (t >= go) { mv.stage = 1; mv.off = t; mv.sx = f.pos.x; mv.sz = f.pos.z; mv.ex = mv.x - Math.sin(mv.a) * over; mv.ez = mv.z - Math.cos(mv.a) * over; mv.L = Math.hypot(mv.ex - mv.sx, mv.ez - mv.sz); mv.v = Math.hypot(mv.x - mv.sx, mv.z - mv.sz) / RUN; f.face = Math.atan2(mv.ex - mv.sx, mv.ez - mv.sz); f.def.ghost = true; f.say('swoop', { red: true }); }
+          if (t >= go) { mv.stage = 1; mv.off = t; mv.sx = f.pos.x; mv.sz = f.pos.z; within(P1.set(mv.x - Math.sin(mv.a) * over, 0, mv.z - Math.cos(mv.a) * over)); mv.ex = P1.x; mv.ez = P1.z; mv.L = Math.hypot(mv.ex - mv.sx, mv.ez - mv.sz); mv.v = Math.hypot(mv.x - mv.sx, mv.z - mv.sz) / RUN; f.face = Math.atan2(mv.ex - mv.sx, mv.ez - mv.sz); f.def.ghost = true; f.say('swoop', { red: true }); }
         } else if (mv.stage === 1) {
           mv.st = 'w'; mv.sw = 'rake'; f.glow = 1; was.copy(f.pos); const k = Math.min(1, ((t - mv.off) * mv.v) / mv.L); f.pos.x = lerp(mv.sx, mv.ex, k); f.pos.z = lerp(mv.sz, mv.ez, k); f.vel.set(0, 0, 0); f.lift = k < 0.7 ? 0.45 : lerp(0.45, 0, (k - 0.7) / 0.3); red.show(f.pos, P1.set(mv.ex, 0, mv.ez), LOFT, 1, 1);
           if (!mv.hit && near(P.pos, was, f.pos) < 1.2) { const got = h.hurt(this.dmg, from.set(P.pos.x + Math.sin(mv.a), LOFT, P.pos.z + Math.cos(mv.a)), { foe: f, knock: 5, red: true, demand: this.demand }); if (got !== 'none') mv.hit = true; if (got === 'hit') { f.life = Math.min(f.maxLife, f.life + f.maxLife * 0.06); h.fx.burst(from.setY(LOFT + 1), 10, 0xff5a30, { speed: 2.5, size: 0.09, g: -1, life: 0.8 }); } }

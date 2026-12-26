@@ -163,7 +163,7 @@ export default (X, api) => {
   const CHAIR = at(6.6, -5.28, 0.24), FRONT = at(3.4, -2.6), DOOR = C0.z + 7, REACH = 3.5, TOOK = 'captains/took/tally', step_ = new THREE.Vector3();
   const arena = { ...land, get foe() { return stage === 'desk' ? CHAIR : FRONT; } };
   const FIRE = { machine: 'captain/tally', transition: 'beaten', params: { who: 'player/page', place: 'place/granary' } };
-  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0, lies = null, clear = false, said = 7;
+  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0, lies = null, clear = false, said = 7, downT = -9; // downT: when the magpie went down. The blow still in her arm then was meant for him
   const may = () => G.may(FIRE).fired;
   // The sill of the granary's door is ten centimetres that belong to neither room (land.js, zones), so standing on it she
   // was out on the hill, with no way back in and the fight gone. It's his.
@@ -213,7 +213,7 @@ export default (X, api) => {
     if (own === foe) return; own = foe; kit(); const its = Object.getPrototypeOf(foe); grounded(foe, its);
     foe.struck = function (dmg, o) { // until it's his turn he turns every blow, and goes on with his sum
       if (stage === 'fight') return its.struck.call(this, dmg, o);
-      this.jolt = 1; if (stage === 'up' || api.beaten('chatterjack')) stung = true; else if (waitT <= 0) { waitT = 5; speak(X, WORDS.wait); } return 'turned';
+      this.jolt = 1; if (stage === 'up' || api.beaten('chatterjack')) stung ||= X.time - downT > 3; else if (waitT <= 0) { waitT = 5; speak(X, WORDS.wait); } return 'turned';
     };
     foe.landing = function () { const m = this.mv?.m, a = m?.t === 'custom' ? 99 : its.landing.call(this), c = strips.coming().t; return Math.min(a, c); };
     foe.steal = function () { const n = Math.ceil(body.s.acorns / 10); if (n > 0) { this.stole = (this.stole || 0) + n; body.flag(TOOK, this.stole); body.acorns(-n, 'tithe'); X.ui.toast(WORDS.took(n)); } };
@@ -221,7 +221,7 @@ export default (X, api) => {
   function calm(foe) { count?.hide(); strips?.clear(); was = null; recount = false; foe.rig.raise = 0; foe.def.steals = 0; }
 
   bus.on('find', ({ id }) => { if (id === 'book/ledger') stung = true; }); // the book off his desk
-  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') sumT = -2.5; if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
+  bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') { sumT = -2.5; downT = X.time; } if (foe.node !== 'captain/tally') return; calm(foe); body.flag(TOOK, 0); foe.rig.arm(false); }); // the stick he keeps: it's at the table that it breaks (story.js)
 
   return {
     title: 'Who Counts', // v1

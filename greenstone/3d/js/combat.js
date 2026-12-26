@@ -62,7 +62,7 @@ export default function make(X) {
   // ================================================================ her
   const gear = { blade: false, lid: false, shard: false, bill: false, pole: false };
   const me = { st: 'free', t: 0, A: null, n: -1, swung: false, hit: new Set(), charge: 0, full: false, buf: null, bufT: 0,
-    guard: false, wasGuard: false, guardT: 9, lastRaise: -9, jolt: 0, dir: 0, roll: ROLL, back: false, stun: 0, spent: false, wait: 0, grace: 0,
+    guard: false, wasGuard: false, guardT: 9, lastRaise: -99, jolt: 0, dir: 0, roll: ROLL, back: false, stun: 0, spent: false, wait: 0, grace: 0,
     act: null, actT: 0, actK: 0, drawn: -9, aim: null, kx: 0, kz: 0, flick: 0, flickT: 0, lookT: 0, blind: 0, downT: 0, sipped: 0, late: 0, pressed: false, sag: 0, asked: false, puffT: 0 };
   const out = { x: 0, z: 0 }, hold = {}; // what control hands back, reused
   const now = () => X.time;
@@ -298,8 +298,9 @@ export default function make(X) {
     let on = 0; for (const f of foes) if (f.alive && f.on && flat(f.pos) < 6) on++;
     if (on >= 3) return DEMAND.crowd;
     if (lib.dark?.(P.pos) && !G.holds('tool/lantern')) return DEMAND.dark;
-    if (o.demand === DEMAND.guard && !(me.stopped?.foe === foe && X.time - me.stopped.t < 3)) return DEMAND.windup; // 'you stopped the first cut' is only for somebeast who did
-    if (o.demand === DEMAND.roll && !o.red) return DEMAND.windup; // it was pale: a lid would have stopped it
+    const first = gear.lid && now() - me.lastRaise > 20 ? DEMAND.parry : DEMAND.windup; // she's had it on her back all this while, and nobeast but the fall will tell her so
+    if (o.demand === DEMAND.guard && !(me.stopped?.foe === foe && X.time - me.stopped.t < 3)) return first; // 'you stopped the first cut' is only for somebeast who did
+    if (o.demand === DEMAND.roll && !o.red) return first; // it was pale: a lid would have stopped it
     return o.demand || DEMAND.windup;
   }
   function fell(foe, o) {
@@ -491,7 +492,7 @@ export default function make(X) {
       }
       if (sp < 0.04 && !this.shoved && this.still) { p.y = this.ground + this.alt; return; }
       p.y = this.ground; v.y = 0; X.collide(dt, this);
-      const h = X.floorBelow(p.x, p.y + 0.9, p.z, 12);
+      const h = X.floorBelow(p.x, p.y + 0.9, p.z, this.boss ? 3.4 : 12); // (a captain keeps to the level he's fighting on: Brackwater went down through the edge of his pool and Hollowhorn off his loft to the barn, and there was nobeast left to fight)
       if (h) { const y = h.point.y; this.ground = y > this.ground ? lerp(this.ground, y, 1 - Math.exp(-22 * dt)) : Math.max(y, this.ground - 11 * dt); if (Math.abs(this.ground - y) < 0.004) this.ground = y; }
       this.still = h && Math.abs(this.ground - h.point.y) < 0.01; p.y = this.ground + this.alt; v.y = 0;
     }
@@ -607,7 +608,7 @@ export default function make(X) {
       const hit = this.flash > 0.02 ? this.flash : 0; if (hit) r.glow(0, 0); else if (this.glow > 0) r.glow(this.glowC, this.glowC === RED ? 0.3 + this.glow * 0.34 : this.glow * (0.3 + 0.16 * Math.sin(now() * 30))); else if (this.dazed) r.glow(0xc9a13b, 0.22 + 0.1 * Math.sin(now() * 9) + 0.5 * Math.max(0, 1 - this.t * 4)); else r.glow(0, 0);
       if (hit || this.dark) { this.dark = hit; const k = 1 - 0.78 * hit; for (const [c, own] of this.skins) c.copy(own).multiplyScalar(k); if (r.kind !== 'ninefold' && !r.rats) { const z = r.size || 1, q = hit * hit * (this.boss ? 0.07 : 0.13); r.root.scale.set(z * (1 + q), z * (1 - q * 1.3), z * (1 + q)); } }
     }
-    remove() { this.drop(); scene.remove(this.rig.root); this.rig.mesh.material.dispose(); this.rig.mesh.skeleton.dispose(); if (X.lock === this) X.lock = null; const i = foes.indexOf(this); if (i >= 0) foes.splice(i, 1); }
+    remove() { this.drop(); if (this.dark) { for (const [c, own] of this.skins) c.copy(own); if (this.rig.kind !== 'ninefold' && !this.rig.rats) this.rig.root.scale.setScalar(this.rig.size || 1); } /* the crews' own figure goes on being used */ scene.remove(this.rig.root); this.rig.mesh.material.dispose(); this.rig.mesh.skeleton.dispose(); if (X.lock === this) X.lock = null; const i = foes.indexOf(this); if (i >= 0) foes.splice(i, 1); }
   }
   const pick = [], way = { x: 0, z: 0, quick: 14 };
   const chargedH = { reach: 0, arc: 2.4, dmg: 0, demand: '', knock: 8 };

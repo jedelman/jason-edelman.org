@@ -231,7 +231,8 @@ void main() {
 		c = mix( c, gsAirward( gsSky.rgb, normalize( vP - cameraPosition ), smoothstep( 50.0, 240.0, d ) ), 0.6 * smoothstep( 70.0, 330.0, d ) );
 		gl_FragColor = vec4( c * a, a ); return;
 	}
-	a *= ( 1.0 - 0.92 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 1.5, 9.0, d ) * smoothstep( -0.3, 0.3 + 1.4 * vL.z, vG );
+	float up = smoothstep( 20.0, 28.0, cameraPosition.y ) * step( 0.7, vL.z ); // over a burning place, under a jackdaw: it thins as she comes to it, and stands clear of the treetops, or they cut it like paper
+	a *= ( 1.0 - 0.92 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 1.5 + 10.0 * up, 9.0 + 46.0 * up, d ) * smoothstep( -0.3, 0.3 + 1.4 * vL.z + 12.0 * up * ( 1.0 - smoothstep( 60.0, 110.0, d ) ), vG );
 	if ( a < 0.02 ) discard;
 	vec3 c = mix( uCol, uTop, smoothstep( 0.05, 0.8, vL.x ) ) * ( 0.7 + 0.5 * t.r );
 	c += uFire * ( uFireA * ( exp( -vL.x * 14.0 ) + 0.12 * ( 1.0 - vUv.y ) ) + vL.z * uGlow * ( 0.12 + 0.88 * smoothstep( 10.0, 100.0, d ) ) * exp( -vL.x * 5.5 ) * ( 1.3 - 0.8 * vUv.y ) ) * t.r;

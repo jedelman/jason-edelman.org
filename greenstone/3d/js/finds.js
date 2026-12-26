@@ -485,7 +485,11 @@ export default function make(X) {
   // a soft round light, 32 texels across, laid over a thing: real lights would cost every surface in the world
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,0.42)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const plane = new THREE.PlaneGeometry(1, 1), haloMat = new Map();
-  const halo = (hex) => { if (!haloMat.has(hex)) haloMat.set(hex, new THREE.MeshBasicMaterial({ map: glowTex, color: hex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); return haloMat.get(hex); };
+  const thin = (sh) => { // close to the lens it's nothing: in a talk by what he dropped, the lens stands in it, and her face was all gold
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNear;').replace('#include <project_vertex>', '#include <project_vertex>\nvNear = length(mvPosition.xyz);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vNear;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(1.5, 4.5, vNear);');
+  };
+  const halo = (hex) => { if (!haloMat.has(hex)) { const m = new THREE.MeshBasicMaterial({ map: glowTex, color: hex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); m.onBeforeCompile = thin; haloMat.set(hex, m); } return haloMat.get(hex); };
   const made = new Map(); // geometry by kind, built once
   const shape = (key, def) => { if (!made.has(key)) made.set(key, { dull: figure(def.dull), lit: def.lit ? figure(def.lit) : null, halo: def.halo, hold: def.hold || 1, tall: def.tall || 0.8, lean: def.lean, sink: def.sink || 0, tip: def.tip || 0 }); return made.get(key); };
   function body3(sh) { // a mesh of it, its light and its halo
@@ -562,6 +566,7 @@ export default function make(X) {
     }
   }
   function endHeld() { held = null; heldAt.visible = false; if (X.view === shot) X.view = null; }
+  bus.on('spared', () => { if (held) endHeld(); }); // (the talk would hold it there over her head till he'd done)
 
   // A tool can also come from somebeast's hand (the rope, the coracle, the blade). Whoever gives it says their piece first.
   let carries = null, waiting = [];
@@ -651,7 +656,7 @@ export default function make(X) {
 
   // The sealed ways. Each is its own machine (way/fields/mistwood and the rest): from either end, with the tool it wants.
   const HOW = { brambles: 'brambles', grate: 'grate', doors: 'grate', hurdles: 'grate' };
-  const gates = lib.landGates.map((g) => {
+  const gates = lib.landGates.filter((g) => g.what !== 'burnt').map((g) => { // (a road that's burnt says so itself)
     const box = new THREE.Box3(); for (const m of g.meshes) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); }
     const m = G.w.machines.get(g.way), at = [G.one(g.way, 'from'), G.one(g.way, 'to')];
     return { way: g.way, what: g.what, box, meshes: g.meshes, ends: at, seals: m ? m.transitions.filter((t) => t.from === 'sealed').map((t) => t.ident) : [], tool: G.one(g.way, 'opensWith'), shut: G.one(g.way, 'passable') !== YES, gone: null };
