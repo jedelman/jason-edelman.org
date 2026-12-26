@@ -12,6 +12,8 @@
 import * as THREE from 'three';
 
 export const LINES = 240;
+/** How much the dark is lifted, hers to choose (ui.js, 'Brightness'): 0 none, 0.5, 1. */
+export const LIFT = { value: 0 };
 
 // The three-point filter, from the N64's texture unit: of the four texels around a sample, use the triangle of three
 // on the sample's side of the diagonal. Textures are set to NearestFilter so each texel arrives unblended.
@@ -52,6 +54,7 @@ export function n64ify(material) {
 const BLIT = /* glsl */ `
 uniform sampler2D uTex;
 uniform vec2 uRes;
+uniform float uLift;
 varying vec2 vUv;
 float bayer(vec2 p) {
   int x = int(mod(p.x, 4.0)), y = int(mod(p.y, 4.0));
@@ -61,6 +64,8 @@ float bayer(vec2 p) {
 // One tap of the framebuffer as the console held it: 5 bits a channel, dithered on its own pixel grid.
 vec3 tap(vec2 uv) {
   vec3 c = linearToOutputTexel(vec4(texture2D(uTex, uv).rgb, 1.0)).rgb;
+  // Brightness, if she has asked for it: what's between black and a third comes up, most at a tenth; black stays black, and nothing over half moves. The hue's kept.
+  if (uLift > 0.0) { float l = dot(c, vec3(0.3, 0.59, 0.11)), k = l / 0.11; c *= 1.0 + uLift * 0.13 * k * k * exp(2.0 - 2.0 * k) / max(l, 0.004); }
   c += bayer(floor(uv * uRes)) / 31.0;
   return floor(c * 31.0 + 0.5) / 31.0;
 }
@@ -84,7 +89,7 @@ export class N64Renderer {
       new THREE.ShaderMaterial({
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
         fragmentShader: BLIT,
-        uniforms: { uTex: { value: this.target.texture }, uRes: { value: this.res } },
+        uniforms: { uTex: { value: this.target.texture }, uRes: { value: this.res }, uLift: LIFT },
         depthTest: false, depthWrite: false,
       }),
     );
@@ -101,6 +106,17 @@ export class N64Renderer {
     this.res.set(lw, LINES);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+  }
+
+  /** The programs for the first picture, made while the page is left free to move (the driver does it off to one side, where it can). Resolves when they're ready, or it's been long enough. */
+  warm(scene, camera, most = 4000) {
+    if (!this.r.extensions.has('KHR_parallel_shader_compile')) return Promise.resolve(); // it'd only be the same wait, sooner
+    camera.updateMatrixWorld(); const F = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), inIt = (o) => !o.isMesh || !o.frustumCulled || F.intersectsObject(o);
+    scene.updateMatrixWorld();
+    this.r.setRenderTarget(this.target); // (what they're made for is part of what they are)
+    scene.onBeforeRender(this.r, scene, camera, this.target); // the sky has its own additions to make to them, on the first picture
+    const seen = { traverse: (f) => scene.traverseVisible((o) => inIt(o) && f(o)), traverseVisible() {} }, made = this.r.compileAsync(seen, camera, scene); this.r.setRenderTarget(null);
+    return Promise.race([made, new Promise((go) => setTimeout(go, most))]).catch(() => {});
   }
 
   render(scene, camera, clear) {

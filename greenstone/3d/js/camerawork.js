@@ -1,4 +1,4 @@
-// Vendored unchanged from jedelman/street-smarts, public/sparrow/camerawork.js at 61da0fe (MIT, Jason Edelman).
+// Vendored unchanged from jedelman/street-smarts, public/sparrow/camerawork.js at 61da0fe (MIT, Jason Edelman); the last function here is this game's own.
 // Camera maths: the pieces a camera operator does by feel. Pure, so Node can
 // test it. smoothDamp, shotWeight and bankFor come from Dream of the Earth's
 // camerawork.js (jedelman/dream-of-the-earth), where they were tuned by hand.
@@ -73,4 +73,22 @@ export function distanceToShow(points, look, yaw, pitch, { from, max, fov, aspec
     if (d >= max) break;
   }
   return null;
+}
+
+/**
+ * Where the lens stands while two are talking, face to face: a is her head and b his, [x, y, z] each; `side` is which side of
+ * the line between them it keeps to (1 or -1, and it never crosses over in a talk, or they'd seem to change places); `size` is
+ * how big he is, next to her. 'both': from beside them, with a head at each edge. 'him', 'her': one face, from just past the
+ * other's shoulder. Heads sit in the upper half: the words are below. Gives back { eye, look }. fov is vertical, in degrees.
+ */
+export function faceToFace(kind, a, b, side, { size = 1, fov, aspect, round = 0.1, near = 1 }) {
+  const dx = b[0] - a[0], dz = b[2] - a[2], d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, nx = -uz * side, nz = ux * side;
+  const ty = Math.tan((fov * Math.PI) / 360), tx = ty * aspect;
+  if (kind === 'both') {
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], c = Math.cos(round), s = Math.sin(round); // a little to her end of it: more of his face than of hers
+    const D = Math.max((d / 2 + 0.3 + size * 0.3) / (tx * 0.72), (Math.abs(b[1] - a[1]) / 2 + 0.25 + size * 0.2) / (ty * 0.5), 1.7) * near + (d / 2) * s;
+    return { eye: [m[0] + (nx * c - ux * s) * D, m[1] + 0.15, m[2] + (nz * c - uz * s) * D], look: [m[0], m[1] - ty * D * 0.24, m[2]] };
+  }
+  const him = kind === 'him', t = him ? b : a, k = him ? -1 : 1, r = round + (him ? 0.34 : 0.45), c = Math.cos(r), s = Math.sin(r), D = (him ? 1.15 + size * 0.75 : 1.55) * near * Math.min(1.6, Math.max(1, 1 / aspect)); // (further off on a phone held upright)
+  return { eye: [t[0] + (ux * k * c + nx * s) * D, t[1] + (him ? -0.05 : 0.12), t[2] + (uz * k * c + nz * s) * D], look: [t[0], t[1] - ty * D * 0.3, t[2]] };
 }

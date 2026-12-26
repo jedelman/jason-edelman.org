@@ -8,11 +8,17 @@
 // A game begins from a log too:
 // - from the deployed world itself (?from=start), the story's first moment, the page holding nothing; or
 // - from data/spine-start.json (the default): the spine trail's firings up to the hedge folk plaiting the rope, as
-//   dmml-hs fired them. The page is at the Library with the rope, the lantern and the hazel pole; Mercy is three of
-//   eight; the Burning is ash; it is autumn.
+//   dmml-hs fired them. The page is at the Library with the rope, the lantern, the hazel pole and the coracle; Mercy
+//   is three of eight; the Burning is ash; it is autumn.
+//
+// After every firing of the page's, the world takes its turn with the planner the harness holds to run.py (planner.js):
+// the Burning's phase, Hollowhorn's feasts, the crises that move the crews' beasts, Tally's crews walking and burning,
+// and what each beast now puts together. Those firings join the log too, so the save replays the world's turns as
+// well as the page's.
 import { World } from './dmml.js';
+import { Walk } from './planner.js';
 
-const KEY = 'greenstone.slice.log.1';
+export const KEY = 'greenstone.slice.log.1';
 const PAGE = 'player/page';
 
 export class GameWorld {
@@ -23,18 +29,23 @@ export class GameWorld {
       const r = this.w.fire(f.machine, f.transition, f.params);
       if (!r.fired) throw new Error(`the start log was refused at ${f.machine} ${f.transition}: ${r.reason}`);
     }
-    this.startLength = start.length;
+    this.startLog = start; this.startLength = start.length;
     this.log = [];
     this.version = 0;
     this.heard = []; // the firings of this session, newest last, for the chronicle
     this._may = new Map();
+    this.kept = canKeep(); // is what she does being saved? No, where the browser won't allow it, and once another window has the save (elsewhere)
+    this.elsewhere = false;
     const saved = load();
-    if (saved && saved.from === from) {
+    if (saved && saved.from === from && Array.isArray(saved.log)) {
       for (const f of saved.log) {
-        if (!this.w.fire(f.machine, f.transition, f.params).fired) break; // a log is only ever cut, never patched
+        if (!f || !this.w.fire(f.machine, f.transition, f.params).fired) break; // a log is only ever cut, never patched
         this.log.push(f);
       }
+      if (this.log.length < saved.log.length) try { localStorage.setItem(`${KEY}.cut`, JSON.stringify(saved)); } catch { /* nothing kept */ } // the whole of it, before the next firing writes over it
     }
+    this.planner = new Walk('game', { world: worldJson, machines: machinesJson }, null, { world: this.w });
+    this.told = []; // the world's own lines, newest last, for the chronicle
     this.ways = [];
     for (const [k, alts] of this.w.facts) {
       const [s, p] = k.split('\u0000');
@@ -50,9 +61,33 @@ export class GameWorld {
       this.version++;
       this._may.clear();
       this.heard.push({ f, at: performance.now() });
-      save({ from: this.from, log: this.log });
+      this.turn();
+      if (!this.elsewhere) this.kept = save({ from: this.from, log: this.log });
     }
     return r;
+  }
+
+  /** Another window has the save now: this one stops writing, or each would wipe the other's story. */
+  leave() { this.elsewhere = true; this.kept = false; }
+
+  /** The world's turn: everything that follows from what the page just did. */
+  turn() {
+    const n = this.planner.firings.length, l = this.planner.log.length;
+    try { this.planner.ambient(); this.planner.think(); } catch (e) { console.warn(`the world's turn stopped: ${e.message}`); }
+    const at = performance.now();
+    for (const pf of this.planner.firings.slice(n)) if (pf.fired) this.log.push({ machine: pf.machine, transition: pf.transition, params: pf.params });
+    for (const line of this.planner.log.slice(l)) this.told.push({ line: line.trim(), at });
+    if (this.planner.firings.slice(n).some((pf) => pf.fired)) { this.version++; this._may.clear(); }
+  }
+
+  /** Beasts of a crew still loyal to Tally. */
+  loyal(crew) {
+    const out = [];
+    for (const [k, alts] of this.w.facts) {
+      const [s, p] = k.split('\u0000');
+      if (p === 'memberOf' && alts.some((v) => v.node === crew) && this.one(s, 'leans') === 'pole/tally') out.push(s);
+    }
+    return out.sort();
   }
 
   /** Would this firing go through? Asked of a copy of the world, so asking changes nothing. */
@@ -79,10 +114,11 @@ export class GameWorld {
     const fw = all.find((w) => w.from === here && w.to === there);
     const bw = all.find((w) => w.from === there && w.to === here);
     const w = fw || bw;
-    if (!w || w.knowing) return null; // a way you need to know is the planner's (not in this slice)
+    if (!w) return null;
     const back = !fw;
     const params = { who, here, there, way: w.id };
     let t = back ? 'walkBack' : 'walk';
+    if (w.knowing) return { machine: 'custom/walking', transition: `${t}Knowing`, params: { ...params, path: w.knowing, known: `know/${who.split('/')[1]}/${w.knowing}` } };
     if (w.needs) { params.tool = w.needs; t += 'With'; }
     if (w.also) { params.other = w.also; t += 'Both'; }
     return { machine: 'custom/walking', transition: t, params };
@@ -97,4 +133,5 @@ export class GameWorld {
 
 export function forget() { try { localStorage.removeItem(KEY); } catch { /* nothing kept */ } }
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
-function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* a private window: this session only */ } }
+function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } } // (a private window, or a full one: this session only)
+function canKeep() { try { localStorage.setItem(`${KEY}.try`, '1'); localStorage.removeItem(`${KEY}.try`); return true; } catch { return false; } }
