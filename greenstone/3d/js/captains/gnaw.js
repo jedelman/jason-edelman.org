@@ -146,17 +146,17 @@ export default (X) => {
   for (const e of ['wake', 'rest']) X.bus.on(e, () => { if (walk) { walk = null; X.sys.captains.sync(); } });
   const three = next('three');
   const def = {
-    life: 640, speed: 3.3, r: 0.72, size: 2.1, poise: 92, keep: 2.2, acorns: 420, sight: 14, rig: body,
+    life: 680, speed: 3.3, r: 0.72, size: 2.1, poise: 92, keep: 2.2, acorns: 40, sight: 14, rig: body,
     moves: [
-      { id: 'cut', t: 'melee', w: 0.62, a: 0.14, r: 0.75, reach: 2.6, arc: 1.9, dmg: 18, step: 1.6, maxD: 2.9, cd: 0.7, sw: 'R', demand: D.windup, when: next('cut') },
+      { id: 'cut', t: 'melee', w: 0.62, a: 0.14, r: 0.75, reach: 2.6, arc: 1.9, dmg: 22, step: 1.6, maxD: 2.9, cd: 0.7, sw: 'R', demand: D.windup, when: next('cut') },
       { id: 'three', t: 'combo', maxD: 2.8, cd: 1.6, when: (f) => f.phase === 1 && three(f), hits: [
-        { w: 0.52, a: 0.12, r: 0.14, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.26, a: 0.12, r: 0.16, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'L', demand: D.guard },
-        { w: 0.38, a: 0.14, r: 1.0, reach: 2.8, arc: 1.1, dmg: 22, step: 2, sw: 'T', demand: D.guard }] },
+        { w: 0.52, a: 0.12, r: 0.14, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.26, a: 0.12, r: 0.16, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'L', demand: D.guard },
+        { w: 0.38, a: 0.14, r: 1.0, reach: 2.8, arc: 1.1, dmg: 27, step: 2, sw: 'T', demand: D.guard }] },
       { id: 'four', t: 'combo', maxD: 2.8, cd: 1.8, phase: 2, when: next('four'), hits: [
-        { w: 0.5, a: 0.12, r: 0.12, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.24, a: 0.12, r: 0.12, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'L', demand: D.guard },
-        { w: 0.24, a: 0.12, r: 0.2, reach: 2.6, arc: 1.9, dmg: 14, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.6, a: 0.15, r: 1.05, reach: 2.7, arc: 1.2, dmg: 24, step: 1.8, sw: 'O', demand: D.guard }] },
-      { id: 'heave', t: 'custom', run: heave, aside: true, w: 1.0, a: 0.3, r: 1.25, dash: 6.4, reach: 2.1, arc: 1.0, dmg: 25, knock: 5, maxD: 8.5, cd: 3.4, sw: 'O', demand: D.sidestep, when: next('heave') },
-      { id: 'spin', t: 'melee', w: 0.85, a: 0.26, r: 1.0, reach: 2.9, arc: TAU, dmg: 20, step: 0, maxD: 2.4, cd: 3.4, phase: 2, sw: 'S', demand: D.reach, when: next('spin') },
+        { w: 0.5, a: 0.12, r: 0.12, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.24, a: 0.12, r: 0.12, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'L', demand: D.guard },
+        { w: 0.24, a: 0.12, r: 0.2, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.6, a: 0.15, r: 1.05, reach: 2.7, arc: 1.2, dmg: 29, step: 1.8, sw: 'O', demand: D.guard }] },
+      { id: 'heave', t: 'custom', run: heave, aside: true, w: 1.0, a: 0.3, r: 1.25, dash: 6.4, reach: 2.1, arc: 1.0, dmg: 30, knock: 5, maxD: 8.5, cd: 3.4, sw: 'O', demand: D.sidestep, when: next('heave') },
+      { id: 'spin', t: 'melee', w: 0.85, a: 0.26, r: 1.0, reach: 2.9, arc: TAU, dmg: 25, step: 0, maxD: 2.4, cd: 3.4, phase: 2, sw: 'S', demand: D.reach, when: next('spin') },
       { id: 'eat', t: 'custom', run: eat, safe: true, w: 99, a: 0, r: 0, cd: 9, when: (f, d) => !me.order.length && f.rig.meals > 0 && (f.life < f.maxLife * [0, 0.3, 0.52, 0.78][f.rig.meals] || (d > 8 && f.life < f.maxLife * 0.9)) },
     ],
     phases: () => { me.order = ['spin', 'four']; },
@@ -169,11 +169,12 @@ export default (X) => {
       if (!met && home && near(at, X.P.pos, 5)) greet();
       f.rig.mood = home ? 'eat' : null; if (home) { f.rig.left = 1; f.rig.meals = 3; }
     },
-    begin(f) { f.whole(); f.captain = me; f.rig.mood = null; f.rig.meals = 3; me.order = ['cut', 'three', 'heave']; if (!met) greet(); },
+    begin(f) { f.whole(); f.captain = me; f.rig.mood = null; f.rig.meals = 3; me.order = ['cut', 'three', 'heave']; me.quiet = 0; if (!met) greet(); },
     end(f) { me.order = []; cv = 9; crust.visible = false; if (f) f.rig.mood = null; },
     step(dt, f) {
       tumble(dt); if (!f.alive) solid(X, f.rig, 0.95); // or her last blow carries her through him and out of sight
       if (f.mv && f.mv.m.id === me.order[0]) me.order.shift();
+      if (f.mv || f.stun > 0) me.quiet = 0; else if ((me.quiet = (me.quiet || 0) + dt) > 2.2 && f.dist > 3 && me.order.length) { const i = me.order.indexOf('heave'); if (i > 0) me.order.splice(i, 1); if (i !== 0) me.order.unshift('heave'); me.quiet = 0; } // she keeps off from what was to be next, so he goes to her
       const x = f.pos.x - at.center.x, z = f.pos.z - at.center.z, d = Math.hypot(x, z), out = d - (at.r + 0.8); // he won't go far from it
       if (out > 0) { const q = (f.vel.x * x + f.vel.z * z) / d; if (q > -1) { f.vel.x -= (x / d) * (q + 1); f.vel.z -= (z / d) * (q + 1); } }
     },

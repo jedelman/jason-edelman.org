@@ -29,6 +29,7 @@ const WORDS = {
   spare: ['You stopped.', 'I don’t stop.'],            // new
   spared: 'Go on. Ask something else.',                // new
   idle: 'Well? You’re the one standing.',              // new
+  turned: 'They don’t look at the floor here. I was passed the cheese.', // new
 };
 const ALOUD = { spared: ['Nobeast comes in here to ask me anything but how big I am.'] }; // new. To nobeast, with nothing stopping for it
 
@@ -274,8 +275,9 @@ export default (X) => {
   return {
     title: 'Oldest in the Barrows', // v1
     arena: { ...A, center: V(A.center.x - 4.4, A.center.y, A.center.z), r: 14, foe: V(A.center.x - 4.4, A.center.y, A.center.z) }, near: 7.8, // the whole hall is its ground: she's out of it down the stair, or by the door she came in at; and it lets her walk half of it, looking up, before it begins. (Reckoned from where it lies, and wider than the hall is: from the hall's middle she could go by along the wall, at its elbow, and down the stair)
+    out: (p) => Math.abs(p.z - A.center.z) > HZ + 1.2, // up on the stair she's out of it, whatever the paces say: she used to stand there and sling at it
     def: {
-      life: 680, speed: 3.4, r: 0.8, seg: 0.6, size: 2.6, poise: 104, keep: 3.4, acorns: 1000, sight: 16, turns: 1, demand: D.sidestep,
+      life: 680, speed: 3.4, r: 0.8, seg: 0.6, size: 2.6, poise: 104, keep: 3.4, acorns: 100, sight: 16, turns: 1, demand: D.sidestep,
       rig: () => { const r = makeRig(X); r.vault = vault; r.wormlit(true); return r; },
       phases(f) { f.drop(); f.stun = 0; f.poise = f.maxPoise; f.begin(SHED); },
       moves: [

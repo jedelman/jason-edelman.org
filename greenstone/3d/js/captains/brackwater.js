@@ -75,7 +75,7 @@ export default (X) => {
   } }, (f) => f.told > 1 && f.dist > 1.4);
 
   const def = {
-    life: 640, speed: 4, r: 0.72, size: SIZE, poise: 91, keep: 2.7, acorns: 760, sight: 14, water: true, // 760: v1's
+    life: 640, speed: 4, r: 0.72, size: SIZE, poise: 91, keep: 2.7, acorns: 75, sight: 14, water: true, // 760: v1's
     rig: () => mink(),
     moves: [
       may({ t: 'melee', w: 0.6, a: 0.14, r: 0.72, reach: 3, arc: 0.8, dmg: 28, step: 1.7, maxD: 3, cd: 0.7, sw: 'T', demand: D.reach }),
@@ -92,12 +92,12 @@ export default (X) => {
   };
 
   // ------------------------------------------------ the family: crews.js's own beasts, kept where he'd have them
-  const seen = V(), SIT = { a: 'sit' }, sat = { speed: 0, run: 0, act: SIT, look: 0 }, NAP = { speed: 0, run: 0, act: { a: 'sleep' } }, SITS = { speed: 0, run: 0, act: SIT }; let round = null, late = 0, sat_ = 0;
+  const seen = V(), SIT = { a: 'sit' }, sat = { speed: 0, run: 0, act: SIT, look: 0 }, NAP = { speed: 0, run: 0, act: { a: 'sleep' } }, SITS = { speed: 0, run: 0, act: SIT }; const BY = 1.75; let round = null, late = 0, sat_ = 0;
   const hole = lib.crossings?.find((c) => c.way === 'way/pollard/springhead')?.foot, boards = (x, z) => Math.hypot(x - C.x, z - C.z) < 4.6 && !(hole && Math.hypot(x - hole.x, z - hole.z) < 1.5);
   /** Where they go, once he's down: round the far side of him from her, on the boards. */
   function about(him) {
     const back = Math.atan2(him.z - P.pos.z, him.x - P.pos.x), out = [];
-    for (const t of [0, 0.95, -0.95, 1.9, -1.9, 2.8, -2.8]) if (out.length < 3 && boards(him.x + Math.cos(back + t) * 1.35, him.z + Math.sin(back + t) * 1.35)) out.push(back + t);
+    for (let k = 0; k < 24 && out.length < 3; k++) { const a = back + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.27; if (boards(him.x + Math.cos(a) * BY, him.z + Math.sin(a) * BY) && out.every((o) => Math.cos(o - a) < 0.27)) out.push(a); } // a body's length between them: they'll be lying down
     return out;
   }
   /** Turned, he's for the Library, but not while she's looking: he sits on with them till she has gone. */
@@ -107,7 +107,7 @@ export default (X) => {
     if (!him) round = null; else round ||= about(him);
     const spared = him && G.one('captain/brackwater', 'sparedBy') === 'player/page'; if (!spared) late = 0; else if (!late) late = sat_ > 1 ? sat_ + 9 : -9; // when the first of them drops off; if she's been away, they're all well gone
     for (const b of kin()) {
-      napper(b); const [u, v] = FAMILY[i % 3], a = round?.[i]; i++; seen.set(C.x + u, 0, C.z + v); if (him && a !== undefined) seen.set(him.x + Math.cos(a) * 1.35, 0, him.z + Math.sin(a) * 1.35); // he's down, and they come and sit down by him
+      napper(b); const [u, v] = FAMILY[i % 3], a = round?.[i]; i++; seen.set(C.x + u, 0, C.z + v); if (him && a !== undefined) seen.set(him.x + Math.cos(a) * BY, 0, him.z + Math.sin(a) * BY); // he's down, and they come and sit down by him
       if (Math.hypot(b.home.x - seen.x, b.home.z - seen.z) < 0.01) continue; const h = X.floorBelow(seen.x, floor + 1, seen.z, 4); b.home.set(seen.x, h ? h.point.y : floor, seen.z); b.homeFace = him ? Math.atan2(him.x - seen.x, him.z - seen.z) : -Math.PI / 2;
       if (b.mode === 'idle' && !him) { b.pos.copy(b.home); b.face = b.homeFace; }
     }
@@ -117,11 +117,11 @@ export default (X) => {
     const g = b.f?.rig; if (!g || g.napper) return; g.napper = true; const pose = g.pose, turn = kin().indexOf(b) * 3.4;
     g.pose = (dt, s) => { if (late && sat_ > late + turn && b.mode === 'idle' && b.speed < 0.2 && !b.re) { pose(dt, NAP); b.k = -1; } else if (round && b.mode === 'idle' && b.speed < 0.2 && !b.re) { pose(dt, SITS); b.k = -1; } else pose(dt, s); };
   }
-  /** Beaten in the moat, he hauls himself out onto the boards. He'd not sit in it with them looking. */
+  /** Beaten in the moat, he hauls himself out onto the boards, far enough that they can get round him. He'd not sit in it with them looking. */
   let out = null;
   function haul(dt, f) {
     if (!out) {
-      let a = Math.atan2(f.pos.z - C.z, f.pos.x - C.x), q = Math.min(4.1, Math.hypot(f.pos.z - C.z, f.pos.x - C.x)); while (hole && Math.hypot(C.x + Math.cos(a) * q - hole.x, C.z + Math.sin(a) * q - hole.z) < 2.4) a -= 0.15; // and not across the way down
+      let a = Math.atan2(f.pos.z - C.z, f.pos.x - C.x), q = Math.min(3.3, Math.hypot(f.pos.z - C.z, f.pos.x - C.x)); while (hole && Math.hypot(C.x + Math.cos(a) * q - hole.x, C.z + Math.sin(a) * q - hole.z) < 2.4) a -= 0.15; // and not across the way down
       out = V(C.x + Math.cos(a) * q, 0, C.z + Math.sin(a) * q); const h = X.floorBelow(out.x, floor + 1, out.z, 3); out.y = h ? h.point.y : floor; const at = [out.x, out.y, out.z].map((n) => +n.toFixed(2)); // where he'll sit, and where what he held is lying
       X.body.flag('captains/fell/brackwater', [...at, +f.face.toFixed(2)]); X.body.flag('finds/fell/captain/brackwater', at);
     }
@@ -175,6 +175,7 @@ export default (X) => {
       const q = here && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) > 3.2 ? kin() : null, one = q?.length ? q[Math.floor(sat_ / 2.2) % (q.length + 1)] : null; // still counting them
       sat.look = one ? clamp(diff(rig.root.rotation.y, Math.atan2(one.pos.x - at.x, one.pos.z - at.z)), -1.1, 1.1) : 0; rig.pose(dt, sat);
     },
+    falls(f) { haul(0, f); return out; }, // the world has it before he's out of the water
     end(f) { water(true); cocked = null; if (f?.alive) { f.life = f.maxLife; f.must = null; } for (const b of kin()) { b.homeFace = -Math.PI / 2; b.spot = null; } },
   };
 };

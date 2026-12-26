@@ -19,6 +19,9 @@ export const see = {
   uSeeUp: { value: new THREE.Vector3(0, 1, 0) }, // world up, in view space
   uSeeOn: { value: 0 },
   uSeeR: { value: Math.tan(THREE.MathUtils.degToRad(17)) }, // the clear circle's angular radius
+  uSeeKeep: { value: [new THREE.Vector4(), new THREE.Vector4()] }, // who else has to be seen, in view space: the middle of it, and how big it is (0: nobeast)
+  uSeeSpan: { value: new THREE.Vector2() }, // and how far from the middle of it a part of it can stand
+  uVeil: { value: 1 }, // 0 in a scene: whoever stands in front there was put there
 };
 
 const VERT = "\nvarying vec3 vSeeView;";
@@ -27,29 +30,39 @@ varying vec3 vSeeView;
 uniform vec3 uSeeAt, uSeeUp;
 uniform float uSeeOn, uSeeR;
 uniform vec2 uSeeLens;
-float seeKept = 1.0;
+uniform vec4 uSeeKeep[2];
+float seeKept = 1.0, seeInk = 0.0;
+// How far in the way of a point this is: 1 in the middle of the clear circle round it, 0 outside, beyond it, or behind the lens.
+// The circle draws in as it comes up to the point (to pinch of itself), or a wall she's only standing beside has a hole in it.
+float seeCone(vec3 at, float r, float soft, float gap, float pinch) {
+  float tz = length(at); vec3 dir = at / max(tz, 1e-4); float along = dot(vSeeView, dir), rr = max(along, 0.0) * r * clamp((tz - along) / 2.6, pinch, 1.0);
+  return (1.0 - smoothstep(rr * soft, rr, length(vSeeView - dir * along))) * (1.0 - smoothstep(tz - gap - 0.3, tz - gap, along)) * step(0.0, along);
+}
 `;
 // How much of a surface to keep, from 1 (all of it) down: `fade` says how far it's in the way, its normal how much.
+// A quarter of a wall is always left across the circle: with none, two players out of three took it for a way through,
+// and walked at it (2026-12-25).
 const TEST = `
 if (uSeeOn > 0.5) {
   vec3 seeN = normalize(cross(dFdx(vSeeView), dFdy(vSeeView))); // the face's own normal, for any material
-  float seeD = length(vSeeView);
-  float seeTz = length(uSeeAt);
-  vec3 seeDir = uSeeAt / max(seeTz, 1e-4);
-  float seeAlong = dot(vSeeView, seeDir);
-  float seePerp = length(vSeeView - seeDir * seeAlong);
-  float seeR = max(seeAlong, 0.0) * uSeeR;
-  float seeFade = (1.0 - smoothstep(seeR * 0.7, seeR, seePerp)) * (1.0 - smoothstep(seeTz - 0.55, seeTz - 0.25, seeAlong)) * step(0.0, seeAlong);
+  float seeD = length(vSeeView), seeFade = seeCone(uSeeAt, uSeeR, 0.5, 0.35, 0.36);
+  for (int i = 0; i < 2; i++) if (uSeeKeep[i].w > 0.0) seeFade = max(seeFade, seeCone(uSeeKeep[i].xyz, (uSeeKeep[i].w + 0.3) / max(length(uSeeKeep[i].xyz), 1.0), 0.6, uSeeKeep[i].w, 0.6));
   float seeLens = 1.0 - smoothstep(uSeeLens.x, uSeeLens.y, seeD);
-  seeFade = max(seeFade, seeLens);
   float seeFlatBelow = step(0.75, abs(dot(seeN, uSeeUp))) * step(dot(vSeeView - uSeeAt, uSeeUp), 0.2);
   seeFade *= 1.0 - seeFlatBelow;
-  float seeFacing = abs(dot(seeN, vSeeView / max(seeD, 1e-4)));
-  float seeKeep = mix(1.0, 0.1 + 0.9 * (1.0 - seeFacing) * (1.0 - seeFacing), seeFade);
+  float seeFacing = abs(dot(seeN, vSeeView / max(seeD, 1e-4))), seeThin = (1.0 - seeFacing) * (1.0 - seeFacing);
+  float seeKeep = mix(1.0, mix(0.3, 1.0, seeThin), seeFade);
+  seeKeep = min(seeKeep, mix(1.0, mix(0.1, 1.0, seeThin), seeLens * (1.0 - seeFlatBelow))); // what's almost on the lens goes altogether
   if (uSeeLens.y > 1.0) seeKeep *= 1.0 - seeLens; // leaves this near the lens go altogether: a tree's crown is a place to look out of
   if (seeKeep < 0.13) discard;
-  seeKept = seeKeep;
+  seeKept = seeKeep; seeInk = seeFade * (1.0 - seeLens);
 }
+`;
+// And what's drawn on it stays: the joints of a wall, the grain of a board, inked across what's behind it. It's a wall being looked through.
+const INK = (tex) => `
+#ifdef USE_MAP
+  if (seeInk > 0.05) seeKept = max(seeKept, seeInk * 0.8 * (1.0 - smoothstep(0.04, 0.22, dot(${tex}(map, vMapUv).rgb, vec3(0.333)))));
+#endif
 `;
 
 const LENS = new THREE.Vector2(0.35, 0.9);
@@ -69,13 +82,74 @@ export function seeThrough(material) {
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>${FRAG}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>${TEST}`)
-      .replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a *= seeKept;");
+      .replace("#include <dithering_fragment>", `#include <dithering_fragment>${INK(shader.fragmentShader.includes("n64Tex(") ? "n64Tex" : "texture2D")}gl_FragColor.a *= seeKept;`);
   };
   // Programs are cached by this key: keep the material's own (its onBeforeCompile's source) and mark ours.
-  material.customProgramCacheKey = () => `${key}|see3`;
+  material.customProgramCacheKey = () => `${key}|see6`;
   material.needsUpdate = true;
   return material;
 }
+
+// ---------------------------------------------------------------- beasts
+// A beast that stands between the lens and her, or that the lens is in, thins the same way, but the whole of it at once:
+// a friend with a round hole in him is worse than a friend who's in the way. It's worked out for each corner of him from
+// where he stands (his mesh's own origin, on the ground between his feet), so beasts can share a material and nobody has
+// to be told who's in front of whom. Something that isn't where its origin is (Ninefold's coils, the Rat King's ring)
+// goes by the clear circle too. Whoever she's locked on to, and whoever's winding up a blow, is never less than half
+// there, and whoever's in front of *them* thins as well. Her own isn't ever touched.
+const VEIL_VERT = `
+varying vec3 vSeeView; varying float vVeil;
+uniform vec3 uSeeAt, uSeeUp; uniform float uSeeOn, uVeil, uTall; uniform vec4 uSeeKeep[2]; uniform vec2 uSeeSpan;
+// Is a beast standing at o (h high, r wide) in the way of a point of this size?
+float veilOver(vec3 at, float wide, float drop, vec3 o, float h, float r) {
+  vec3 A = at - uSeeUp * dot(at, uSeeUp), B = o - uSeeUp * dot(o, uSeeUp); float L = max(length(A), 0.05), t = dot(B, A) / (L * L), y = dot(at, uSeeUp) * clamp(t, 0.0, 1.0), f = dot(o, uSeeUp);
+  float side = length(B - A * clamp(t, 0.0, 1.0)), rr = r + wide * clamp(t, 0.0, 1.0);
+  return (1.0 - smoothstep(rr, rr + 0.3, side)) * (1.0 - smoothstep(L - wide - 0.35, L - wide - 0.1, t * L)) * step(-0.3, t * L)
+    * (1.0 - smoothstep(h, h + 0.35, y - drop * clamp(t, 0.0, 1.0) - f)) * smoothstep(-0.7, -0.2, y - f);
+}
+`;
+const VEIL = `
+vSeeView = mvPosition.xyz; vVeil = 1.0;
+if (uSeeOn > 0.5 && uVeil > 0.5) {
+  vec3 o = (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float z = length(modelViewMatrix[1].xyz), h = uTall * z, r = 0.3 * z, hers = 0.0, keep = 0.0;
+  #ifndef USE_SKINNING
+    o -= uSeeUp * h * 0.6; // something in its hand, or on its head
+  #endif
+  for (int i = 0; i < 2; i++) if (uSeeKeep[i].w > 0.0) { if (length(o + uSeeUp * uSeeKeep[i].w * 1.1 - uSeeKeep[i].xyz) < (i == 0 ? uSeeSpan.x : uSeeSpan.y)) keep = 1.0; else hers = max(hers, 0.8 * veilOver(uSeeKeep[i].xyz, uSeeKeep[i].w * 0.6, uSeeKeep[i].w * 0.5, o, h, r)); }
+  hers = max(hers, veilOver(uSeeAt, 0.3, 0.6, o, h, r));
+  vVeil = mix(1.0, mix(0.27, 0.55, keep), hers);
+}
+`;
+const VEIL_TEST = `
+if (uSeeOn > 0.5) {
+  float k = vVeil; if (uVeil > 0.5 && uLong > 0.0) k = min(k, mix(1.0, 0.4, seeCone(uSeeAt, uSeeR * uLong, 0.55, 0.45, 1.0)));
+  k *= smoothstep(uSeeLens.x, uSeeLens.y, length(vSeeView)); // the lens is in it, or nearly
+  if (k < 0.13) discard;
+  seeKept = k;
+}
+`;
+const NEAR = new THREE.Vector2(0.55, 1.35);
+/** A beast's material: it thins when it's in the way. userData.veil = { tall, long, off } says how high it is at size 1, how much of the clear circle cuts it as well (0 for a beast that stands where its origin is), and off for hers. */
+export function veil(material, o = {}) {
+  if (!material || material.userData.veil) return material;
+  if (material.userData.see) return Object.assign(material.userData, { veil: o }) && material; // it's a wall as well, and thins as one
+  const own = (material.userData.veil = { tall: 1.3, long: 0, ...o });
+  if (!material.transparent) material.alphaToCoverage = true;
+  const prev = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.onBeforeCompile = function (shader, renderer) {
+    if (prev) prev.call(this, shader, renderer);
+    Object.assign(shader.uniforms, see, { uSeeOn: own.off ? NONE : see.uSeeOn, uSeeLens: { value: NEAR }, uTall: { value: own.tall }, uLong: { value: own.long } });
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", `#include <common>${VEIL_VERT}`).replace("#include <project_vertex>", `#include <project_vertex>${VEIL}`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>${FRAG}varying float vVeil; uniform float uVeil, uLong;\n`)
+      .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>${VEIL_TEST}`)
+      .replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a *= seeKept;");
+  };
+  material.customProgramCacheKey = () => `${key}|veil2`;
+  material.needsUpdate = true;
+  return material;
+}
+const NONE = { value: 0 };
 
 /** Materials that are drawn to depth (not a decal or a glow laid over something): the ones worth thinning. */
 export function solid(material) {
@@ -92,4 +166,13 @@ export function update(camera, head, on) {
   camera.updateMatrixWorld();
   see.uSeeAt.value.copy(head).applyMatrix4(camera.matrixWorldInverse);
   see.uSeeUp.value.copy(_v.set(0, 1, 0)).transformDirection(camera.matrixWorldInverse);
+}
+/** Who else has to be seen: up to two of { pos, tall, r }, and whether beasts thin at all. Just before the picture's drawn. */
+export function mind(camera, beasts, on = true) {
+  see.uVeil.value = on ? 1 : 0;
+  for (let i = 0; i < 2; i++) {
+    const b = beasts[i], v = see.uSeeKeep.value[i]; if (!b) { v.w = 0; continue; }
+    _v.set(b.pos.x, b.pos.y + (b.tall || 1) * 0.55, b.pos.z).applyMatrix4(camera.matrixWorldInverse); v.set(_v.x, _v.y, _v.z, Math.max(0.45, (b.tall || 1) * 0.5));
+    see.uSeeSpan.value.setComponent(i, Math.max(0.5, (b.r || 0) * 1.5));
+  }
 }

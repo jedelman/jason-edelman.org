@@ -25,20 +25,22 @@ const WORDS = {
   satchel: ['Your satchel', 'v1'], back: ['Back to the fields', 'v1'], waiting: ['The fields will wait. They are good at waiting.', 'v1'],
   hold: ['What you hold', 'new'], mercy: ['Mercy', 'v1'], table: ['The table', 'new'], seen: ["What you've seen", 'new'], set: ['Settings', 'new'],
   food: ['Food', 'new'], recipes: ['Recipes', 'new'], other: ['And', 'new'],
-  acorns: ['Acorns', 'v1'], acornsFor: ["For Tamsin's pot, and for the sling.", 'new'], cordial: ['Dandelion cordial', 'v1'], cordialFor: ['Sip it when you are hurt. Your flask is full again at every hearth.', 'new'],
+  acorns: ['Acorns', 'v1'], acornsFor: ["For Tamsin's pot, and for the sling.", 'new'], acornsPot: ["For Tamsin's pot.", 'new'], acornsSling: ['For the sling.', 'new'], cordial: ['Dandelion cordial', 'v1'], cordialFor: ['Sip it when you are hurt. Your flask is full again at every hearth.', 'new'],
   meal: ['What you ate at the last hearth. It lasts until you rest or fall.', 'new'],
   mercyLede: ['Old Delve can cast her again if somebeast brings the pieces home.', 'v1'], out: ['Out there.', 'v1'], carry: ["Take it to Old Delve. He's in the garden, by the bell frame.", 'new'], whole: ["That's all of her.", 'v1'],
-  tableLede: ["Who's come home to Greenstone.", 'new'], with: ['With you', 'new'], potOnce: ['It wore a pot for Tally once.', 'new'], potsOnce: ['They wore pots for Tally once.', 'new'], fromCrew: ['from', 'new'],
-  seenNone: ['Nothing written here yet. Look closely at things, and ask who lives here.', 'new'], open: ['Still asking', 'new'], tied: ['These go together', 'new'], answered: ['Answered', 'new'], saw: ['Seen', 'new'], read: ['Beasts you have read', 'new'], books: ['Books and paths', 'new'],
+  tableLede: ["Who's come home to Greenstone.", 'new'], with: ['With you', 'new'], home: ['At home', 'new'], mends: ['Gone home to mend.', 'new'],
+  walk: ['Walk on together', 'new'], goHome: ['Go home, for now', 'new'], sits: ['Who sits down?', 'new'], nobeast: ['Nobeast', 'new'], // companions.js has the same words for the same things
+  potOnce: ['It wore a pot for Tally once.', 'new'], potsOnce: ['They wore pots for Tally once.', 'new'], fromCrew: ['from', 'new'],
+  seenNone: ['Nothing written here yet. Look closely at things, and ask who lives here.', 'new'], open: ['Still asking', 'new'], tied: ['These go together', 'new'], answered: ['Answered', 'new'], saw: ['Seen', 'new'], older: ['The rest', 'new'], before: ['How it was, before Mercy rang.', 'new'], read: ['Beasts you have read', 'new'], books: ['Books and paths', 'new'],
   sound: ['Sound', 'v1'], music: ['Music', 'new'], invert: ['Turn looking up and down over', 'new'], shake: ['Shake when a blow lands', 'new'], shadows: ['Shadows (off runs smoother)', 'new'], on: ['on', 'v1'], off: ['off', 'v1'], how: ['Your hands', 'new'],
-  log: ["The world's log holds {n} firings, and that log is your save.", 'new'],
+  lostAll: ['Nothing is being kept.', 'new'], // the browser won't let us
 
-  mapTitle: ['The Fields about Greenstone', 'v1'], mapShut: ['Close the map', 'v1'], unwalked: ['Not yet walked.', 'v1'], mapKey: ["Flames: hearths. Red stones: the fox's captains.", 'v1'], mapAt: ['You are at {place}.', 'new'], mapPick: ['Choose a kindled hearth to walk to.', 'v1'], burnt: ['burnt', 'facts'],
+  mapTitle: ['The Fields about Greenstone', 'v1'], mapShut: ['Close the map', 'v1'], unwalked: ['Not yet walked.', 'v1'], mapKey: ['Flames: hearths.', 'v1'], mapStones: ["Red stones: the fox's captains.", 'v1'], mapAt: ['You are at {place}.', 'new'], mapPick: ['Choose a kindled hearth to walk to.', 'v1'], burnt: ['burnt', 'facts'],
 
   season: { spring: ['Spring', 'design'], summer: ['Summer', 'design'], autumn: ['Autumn', 'design'], winter: ['Winter', 'design'] },
   week: ['the {nth} week', 'new'],
   nth: ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth'],
-  burning: { haze: ['There is smoke on the horizon.', 'new'], ash: ['There is ash in the east.', 'new'], embers: ["The Carr's water has gone grey, and crews prowl the hill.", 'new'], redsky: ['The night stays red. The Library is under siege.', 'new'] },
+  burning: { haze: ['There is smoke on the horizon.', 'new'], ash: ['There is ash in the east.', 'new'], embers: ["The Carr's water has gone grey, and crews prowl the hill.", 'new'], redsky: ['The night stays red.', 'new'] }, siege: ['The Library is under siege.', 'new'],
 
   // what a thing she holds is for, when neither the facts nor finds.js (WORDS.tool) says
   things: {
@@ -47,8 +49,8 @@ const WORDS = {
     'food/cordial': ['Dandelion cordial, for somebeast else.', 'new'], 'food/stew1': ["From the Library's larder.", 'facts'],
   },
   beasts: {
-    'npc/rue': ['Keeps the Library, and the fire in it.', 'new'], 'npc/tamsin': ['Every hearth in the fields has one of her pots on it.', 'new'], 'npc/delve': ['He can cast Mercy again, piece by piece.', 'new'],
-    'npc/wend': ['When he had eyes he could walk inside the hedges from here to the sea.', 'new'], 'npc/wick': ['Wick rows. Ask.', 'v1'], 'npc/thrift': ['Likes the gap left open, to see out.', 'new'],
+    'npc/rue': ['Keeps the Library, and the fire in it.', 'new'], 'npc/tamsin': ['Every hearth in the fields has one of her pots on it.', 'new'], 'npc/delve': ['He can cast Mercy again, piece by piece.', 'new'], 'npc/delve/cast': ['He cast Mercy again.', 'new'],
+    'npc/wend': ['When he had eyes he could walk inside the hedges from here to the sea.', 'new'], 'npc/wick': ['He used to row folk to Heronsholme.', 'new'], 'npc/wick/heron': ['He could row folk over again. For nothing, now.', 'new'], /* both his own (people.js, WORDS.wick) */ 'npc/thrift': ['Likes the gap left open, to see out.', 'new'],
   },
   // Mercy's eight parts, top to bottom (v1's SHARDS and SHARD_LORE)
   parts: [
@@ -93,7 +95,7 @@ export function makeUI(X) {
   if (still.matches && !body.flag('shake/asked')) { body.s.settings.shake = false; body.flag('shake/asked', 1); }
   let talk = null, menu = null, book = null, map = null, titled = !X.Q.has('play'), black = 0, age = 0, time = 0;
   let notice = null, noticeT = 0, toastText = '', toastT = 0, look = null, card = null, cardT = 9, bossAt = -9, again = null, offered = '', offerT = 9, offering = '';
-  const noticeQ = [], toastQ = [];
+  const noticeQ = [], toastQ = [], asked = new Map(); // asked: the lists she's had by a fire, and when
   const settings = body.s.settings;
   const over = $('over'), tick = (what) => bus.emit('ui', { what });
   const mode = () => (input.mode === 'touch' || input.mode === 'pad' ? input.mode : 'keys');
@@ -120,7 +122,11 @@ export function makeUI(X) {
       return new Promise((done) => {
         if (menu) { const m = menu; menu = null; m.node.remove(); m.done(null); }
         opening(); noticeT = 0; noticeQ.length = 0; // what was up when she sat down doesn't hang about behind it
-        menu = { title, lede, opts, sel: Math.max(0, opts.findIndex((o) => !o.disabled)), done, age: 0 };
+        menu = { title: cap(title), lede, opts, sel: Math.max(0, opts.findIndex((o) => !o.disabled)), done, age: 0 };
+        if (X.sys.hearths?.sitting) { // by a fire, a list that comes back starts on its way out: the press that woke it isn't also another week (player-morning lost two so)
+          const was = asked.get(title), n = opts.length - 1, p = X.P.pos; if (was && time - was.at < 60 && Math.hypot(p.x - was.x, p.z - was.z) < 4 && !opts[n].disabled) menu.sel = n;
+          asked.set(title, { at: time, x: p.x, z: p.z });
+        }
         menu.node = menuNode(menu); over.append(menu.node); shown(); mark(menu.rows, menu.sel);
       });
     },
@@ -137,10 +143,23 @@ export function makeUI(X) {
     /** A captain's name and life along the foot of the screen; null takes it away. The name goes after a breath or two. */
     boss(b) { if (b && b !== ui._boss) { bossAt = time; card = null; cardT = 0; } ui._boss = b; if (b) meet(b.id || b.node || b.def?.id); },
     /** What she holds, Mercy, the table, what she's seen, the settings. tab: hold, mercy, table, seen or set. Resolves when shut. */
-    satchel(tab) { return new Promise((done) => { if (book) shutBook(); opening(); noticeT = 0; noticeQ.length = 0; book = { tab: tab || book?.tab || lastTab, done, zone: 'tabs', rows: [], age: 0 }; book.node = bookNode(); over.append(book.node); shown(); showTab(book.tab); tick('open'); }); },
+    satchel(tab, { only = false } = {}) { return new Promise((done) => { if (book) shutBook(); opening(); noticeT = 0; noticeQ.length = 0; book = { tab: tab || book?.tab || lastTab, only, done, zone: 'tabs', rows: [], age: 0 }; book.node = bookNode(); over.append(book.node); shown(); showTab(book.tab); tick('open'); }); },
     settings() { return ui.satchel('set'); },
+    /** The table by itself, and every bowl on it: story.js puts it in front of her once, at the end. Resolves when shut. */
+    table() { return ui.satchel('table', { only: true }); },
     /** The map. choose: places to pick one of (kindled hearths, say); resolves with the one picked, or null. */
     map({ choose = null, title = '' } = {}) { return new Promise((done) => { if (map) shutMap(null); opening(); noticeT = 0; noticeQ.length = 0; map = makeMap(X, { choose, title, done, still: still.matches }); over.append(map.node); shown(); map.open(); tick('open'); }); },
+    /** Where the faces are that nothing should be written across: whoever she's locked on to, and a captain on his own ground, on
+     *  his feet or sat where he fell. [left, top, right, bottom] on the screen (murmur.js asks, and the large words do). */
+    faces() {
+      const out = [], add = (p, up) => {
+        v.set(p.x, p.y + up * 1.08, p.z).project(X.camera); if (v.z >= 1 || Math.abs(v.x) > 1.3) return; const x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight;
+        v.set(p.x, p.y + up * 0.55, p.z).project(X.camera); const d = (0.5 - v.y * 0.5) * innerHeight - y; if (d > 4) out.push([x - d * 0.8, y, x + d * 0.8, y + d]);
+      };
+      X.camera.updateMatrixWorld(); const k = X.lock, b = ui._boss; if (k?.pos) add(k.pos, tall(k)); if (b?.pos && b !== k && b.alive !== false) add(b.pos, tall(b));
+      for (const c of X.sys.captains?.all?.values() || []) if (c.foe) { if (c.foe !== k && c.foe !== b && c.foe.pos.distanceTo(X.P.pos) < 14) add(c.foe.pos, tall(c.foe)); } else if (c.rest?.root.visible && c.restPos && c.restAt === c.place && Math.hypot(c.restPos.x - X.P.pos.x, c.restPos.z - X.P.pos.z) < 14) add(c.restPos, (c.rest.height || 1.4) * 0.8);
+      return out;
+    },
     /** Something of a system's for the map: where her dropped satchel lies, a sapling. pos null takes it off. */
     pin(id, pos, kind = 'satchel') { if (pos) pins.set(id, { pos, kind }); else pins.delete(id); },
     close() { const t = talk, m = menu; talk = menu = null; t?.node.remove(); m?.node.remove(); t?.done(); m?.done(null); if (map) shutMap(null); if (book) shutBook(); shown(); },
@@ -202,7 +221,7 @@ export function makeUI(X) {
     if (!talk) return;
     if (talk.i >= talk.lines.length) { const t = talk; talk = null; t.node.remove(); shown(); t.done(); return; }
     const [who, line, more] = talk.node.children, text = String(talk.lines[talk.i]);
-    put(who, 'text', talk.who || ''); put(who, 'hidden', !talk.who);
+    put(who, 'text', cap(talk.who)); put(who, 'hidden', !talk.who);
     put(line, 'text', text); line.classList.toggle('long', text.length > 190);
     more.replaceChildren(caps('ok'), el('span', '', talk.lines.slice(talk.i + 1).some((l) => typeof l !== 'function') ? w('more') : w('done')));
     talk.node.scrollTop = 0; talk.node.setAttribute('aria-label', [talk.who, text].filter(Boolean).join(': ')); if (document.activeElement !== talk.node) talk.node.focus({ preventScroll: true });
@@ -252,7 +271,7 @@ export function makeUI(X) {
     if (hit.up) go(-1);
     if (hit.down) go(1);
     if (input.digit && menu.opts[input.digit - 1]) choose(input.digit - 1);
-    else if (hit.ok || hit.act || hit.strike) choose(menu.sel);
+    else if ((hit.ok || hit.act || hit.strike) && menu.age > (X.sys.hearths?.sitting ? 0.35 : 0.1)) choose(menu.sel); // one press, one answer
     else if ((hit.back || hit.menu) && menu.age > 0.1) leave();
   }
 
@@ -280,17 +299,19 @@ export function makeUI(X) {
   const flask = () => { let h = ''; for (let k = 0; k < body.maxSips; k++) h += bottle(k < body.s.sips); return h; };
 
   // ---------------------------------------------------------------- the satchel
-  const TABS = ['hold', 'mercy', 'table', 'seen', 'set'];
+  const TABS = ['hold', 'mercy', 'table', 'seen', 'set'], rung = () => G.one('mercy/bell', 'state') === 'rung', YARD = 'place/library';
+  /** The week, and what the fox is about. Once Mercy has rung he isn't about anything. */
   function when() {
-    const s = String(G.one('sky/greenstone', 'season') || '').split('/').pop(), n = X.sys.hearths?.week?.n || (body.s.weeks || 0) + 1;
-    return `${w(`season.${s}`)}${s ? ', ' : ''}${w('week', { nth: WORDS.nth[n - 1] || `${n}th` })}. ${w(`burning.${G.one('fire/burning', 'state')}`)}`;
+    const s = String(G.one('sky/greenstone', 'season') || '').split('/').pop(), n = X.sys.hearths?.week?.n || (body.s.weeks || 0) + 1, out = [`${w(`season.${s}`)}${s ? ', ' : ''}${w('week', { nth: WORDS.nth[n - 1] || `${n}th` })}.`];
+    if (!rung()) out.push(w(`burning.${G.one('fire/burning', 'state')}`)); if (G.one('mercy/bell', 'state') === 'cast' && G.one('captain/tally', 'beaten') !== YES) out.push(w('siege')); // his crews are at the gates from the casting till he's down (story.js)
+    return out.filter(Boolean).join(' ');
   }
   function bookNode() {
     const n = el('div', 'linen'); n.id = 'book'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', w('satchel'));
-    const head = el('header'), h = el('div'); h.append(el('h2', '', w('satchel')), el('p', '', when()));
+    const head = el('header'), h = el('div'); h.append(el('h2', '', w(book.only ? 'table' : 'satchel')), el('p', '', when())); if (book.only) n.setAttribute('aria-label', w('table'));
     const x = el('button', 'shut', w('done')); x.tabIndex = -1; x.addEventListener('click', shutBook); x.setAttribute('aria-label', w('back'));
     head.append(h, x);
-    const tabs = el('div'); tabs.id = 'tabs'; tabs.setAttribute('role', 'tablist');
+    const tabs = el('div'); tabs.id = 'tabs'; tabs.setAttribute('role', 'tablist'); tabs.hidden = book.only;
     book.tabs = TABS.map((t) => { const b = el('button', 'tab', w(t)); b.setAttribute('role', 'tab'); b.tabIndex = -1; b.addEventListener('click', () => { showTab(t); tick('move'); }); tabs.append(b); return b; });
     book.tale = el('div'); book.tale.id = 'tale'; book.tale.tabIndex = -1; book.tale.setAttribute('role', 'tabpanel');
     n.append(head, tabs, book.tale);
@@ -298,10 +319,12 @@ export function makeUI(X) {
   }
   function shutBook() { const b = book; if (!b) return; book = null; b.node.remove(); shown(); tick('back'); b.done(null); }
   function showTab(t) {
-    book.tab = lastTab = t; book.rows = []; book.sel = -1; book.zone = 'tabs';
+    book.tab = t; if (!book.only) lastTab = t; book.rows = []; book.sel = -1; book.zone = 'tabs';
     book.tabs.forEach((b, i) => { b.setAttribute('aria-selected', String(TABS[i] === t)); if (TABS[i] === t) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'center' }); } });
     book.tale.replaceChildren(...PAGES[t]()); book.tale.scrollTop = 0;
   }
+  /** The same page again, after something on it has changed, with the finger where it was. */
+  function refresh(keep) { if (!book) return; const at = book.tale.scrollTop; showTab(book.tab); book.tale.scrollTop = at; if (keep >= 0 && book.rows.length) pickRow(Math.min(keep, book.rows.length - 1)); }
   const entry = (art, name, text, more) => { const li = el('li'); li.insertAdjacentHTML('beforeend', art); const d = el('div'); d.append(el('b', '', name)); if (text) d.append(el('span', '', text)); if (more) d.append(more); li.append(d); return li; };
   const list = (cls, items) => { const u = el('ul', cls); u.append(...items); return u; };
   const PAGES = {
@@ -311,7 +334,7 @@ export function makeUI(X) {
       const thing = (id) => entry(art(id), nameOf(id), line(id)), out = [];
       const fl = el('div', 'sips'); fl.innerHTML = `${flask()}`;
       const carried = [...kind('tool/').map(thing), entry(ART.flask, w('cordial'), w('cordialFor'), fl)];
-      if (body.s.acorns || body.flag('acorns')) carried.push(entry(ART.acorn, `${w('acorns')}: ${body.s.acorns}`, w('acornsFor')));
+      if (body.s.acorns || body.flag('acorns')) carried.push(entry(ART.acorn, `${w('acorns')}: ${body.s.acorns}`, rung() ? (G.holds('tool/sling') ? w('acornsSling') : '') : w(G.holds('tool/sling') ? 'acornsFor' : 'acornsPot'))); // nobeast pays at a pot once Mercy has rung
       const comb = X.sys.finds?.WORDS?.honey; if (body.s.honey && comb) carried.push(entry(ART.comb, body.s.honey > 1 ? `${comb[0]}: ${body.s.honey}` : comb[0], comb[1]));
       out.push(list('things', carried));
       const food = kind('food/'); if (food.length || body.s.meal) { out.push(el('h3', '', w('food')), list('things', [...food.map(thing), ...(body.s.meal ? [entry(art(body.s.meal.food), nameOf(body.s.meal.food), w('meal'))] : [])])); }
@@ -325,42 +348,55 @@ export function makeUI(X) {
         const p = by.find((q) => q.i === i), li = el('li', st[i]); li.append(el('b', '', WORDS.parts[i][0]));
         li.append(el('span', '', st[i] === 'lost' ? w('out') : (p?.text || WORDS.parts[i][1]) + (st[i] === 'found' && !told ? ((told = true), ` ${w('carry')}`) : ''))); return li;
       });
-      box.append(pic, list('', items)); return [el('p', '', whole ? w('whole') : w('mercyLede')), el('br'), box];
+      box.append(pic, list('', items)); return [el('p', '', whole || st.every((q) => q === 'given') ? w('whole') : w('mercyLede')), el('br'), box];
     },
+    // Everybeast with a bowl at the Library: who lives there, who has come over, and whoever walks with her, out or at home.
+    // Whoever's with her can be sent home from here, and one who's sitting where she is can be asked along (companions.js).
     table() {
-      const at = [], guests = {}, along = [], follow = [];
+      const K = X.sys.companions, at = new Set(), guests = {}, along = [].concat(K?.who?.() || []), hurt = Object.keys(body.flag('company/hurt') || {}).filter((id) => K?.can?.(id)), ended = rung();
       every((s, p, alts) => {
-        if (p === 'at' && has(alts, 'place/library') && /^(npc|captain|squirrel|folk)\//.test(s)) at.push(s);
-        if (p === 'at' && has(alts, 'place/library') && s.startsWith('member/') && G.one(s, 'leans') !== 'pole/tally') (guests[G.one(s, 'leftCrew') || G.one(s, 'memberOf') || ''] ||= []).push(s);
-        if (p === 'follows' && has(alts, PAGE) && !s.startsWith('captain/')) follow.push(s);
+        if (p === 'follows' && has(alts, PAGE) && (!K || K.can(s))) at.add(s);
+        if (p !== 'at' || !has(alts, YARD)) return;
+        if (/^(npc|captain|squirrel|folk)\//.test(s)) at.add(s);
+        else if (s.startsWith('member/') && G.one(s, 'follows') !== PAGE && G.one(s, 'leans') !== 'pole/tally') (guests[G.one(s, 'leftCrew') || G.one(s, 'memberOf') || ''] ||= []).push(s);
       });
-      if (X.sys.companions?.who) for (const id of [].concat(X.sys.companions.who() || [])) along.push(id);
-      const n = at.length + Object.values(guests).reduce((a, g) => a + g.length, 0), row = el('div', 'bowls'); row.innerHTML = ART.bowl.repeat(Math.min(n + 1, 60)); // hers too
-      const items = at.sort((a, b) => a.startsWith('captain') - b.startsWith('captain') || a.localeCompare(b)).map((id) => entry(ART.bowl, cap(X.named(id) === id.split('/').pop() ? G.one(id, 'name') || X.named(id) : X.named(id)), G.one(id, 'line') || w(`beasts.${id}`)));
-      for (const [crew, g] of Object.entries(guests)) items.push(entry(ART.bowl, cap(`${w('fromCrew')} ${crew ? X.named(crew) : ''}`), g.length > 1 ? w('potsOnce') : w('potOnce')));
-      const out = [el('p', '', w('tableLede')), el('br'), row, list('things', items)];
-      if (along.length) out.push(el('h3', '', w('with')), list('things', along.map((id) => entry(ART.bowl, cap(G.one(id, 'name') || X.named(id)), G.one(id, 'line') || w(`beasts.${id}`)))));
+      for (const id of along) at.add(id);
+      const n = at.size + Object.values(guests).reduce((a, g) => a + g.length, 0), row = el('div', 'bowls'); row.innerHTML = ART.bowl.repeat(Math.min(n + 1, 60)); // hers too
+      const called = (id) => cap(K?.name?.(id) || (X.named(id) === id.split('/').pop() ? G.one(id, 'name') || X.named(id) : X.named(id)));
+      const about = (id) => G.one(id, 'line') || (id === 'npc/delve' && (ended || G.one('mercy/bell', 'state') === 'cast') ? w('beasts.npc/delve/cast') : id === 'npc/wick' && G.one('captain/stillwater', 'beaten') === YES ? w('beasts.npc/wick/heron') : w(`beasts.${id}`));
+      const press = (word, go) => { const b = el('button', 'go', word), i = book.rows.length; b.type = 'button'; b.tabIndex = -1; b.move = () => { tick('ok'); go(i); }; b.last = true; b.addEventListener('click', (e) => { e.stopPropagation(); b.move(); }); book.rows.push(b); return b; };
+      const free = (id) => K?.can?.(id) && !ended && !along.includes(id) && !hurt.includes(id) && G.at() === YARD && !breathing() && (id !== 'npc/wick' || !!body.flag('said/wick/first') || !!body.flag(`company/knows/${id}`));
+      const send = (id) => (i) => { K.stay(id); refresh(i); };
+      const ask = (id) => (i) => { if (along.length < (K.slots || 1)) { K.join(id); refresh(i); return; } ui.menu(w('sits'), [{ label: w('nobeast') }, ...along.map((o) => ({ label: called(o), go: () => { K.stay(o); K.join(id); } }))]).then(() => refresh(i)); }; // nobeast is sent home by a press meant for another
+      const bowl = (id) => { const li = entry(ART.bowl, called(id), book.only ? '' : along.includes(id) ? K.about?.(id) || about(id) : hurt.includes(id) ? w('mends') : about(id) || (id.startsWith('member/') ? w('potOnce') : '')); const b = along.includes(id) ? press(w('goHome'), send(id)) : free(id) ? press(w('walk'), ask(id)) : null; if (b) li.lastChild.append(b); return li; };
+      const out = [el('p', '', w('tableLede')), el('br'), row], home = [...at].filter((id) => !along.includes(id)).sort((a, b) => a.startsWith('member') - b.startsWith('member') || a.startsWith('captain') - b.startsWith('captain') || a.localeCompare(b));
+      if (along.length) out.push(el('h3', '', w('with')), list('things', along.map(bowl)), el('h3', '', w('home')));
+      const items = home.map(bowl); for (const [crew, g] of Object.entries(guests)) items.push(entry(ART.bowl, cap(`${w('fromCrew')} ${crew ? X.named(crew) : ''}`), book.only ? '' : g.length > 1 ? w('potsOnce') : w('potOnce')));
+      out.push(list(book.only ? 'things names' : 'things', items));
       return out;
     },
     // What she has seen, and the questions it asks. A deep fact is never said (design, "Depth"): when she's put one together,
-    // the questions it answers are tied together, and that's all.
+    // the questions it answers are tied together, and that's all. The newest first and a few of each; the rest is a press away.
     seen() {
-      const k = knows(), text = (id) => G.one(id, 'text') || '', layer = (id) => Number(G.one(id, 'layer') ?? 0), qs = [], out = [], told = new Set();
-      every((s, p, alts) => { if (p === 'askedBy' && s.startsWith('q/')) { const from = alts.map((a) => a.node).find((x) => k.has(x) && layer(x) < 3); if (from) qs.push({ q: text(s), from, by: G.one(s, 'answeredBy') }); } });
-      const open = [], shut = [], knots = {};
-      for (const q of qs) { if (q.by && k.has(q.by)) { if (layer(q.by) >= 3) (knots[q.by] ||= []).push(q); else { shut.push(q); told.add(q.by); } } else open.push(q); }
-      const saw = [...k].filter((id) => /^(detail|fact|sign)\//.test(id) && layer(id) < 3 && !told.has(id) && text(id)).sort((a, b) => layer(a) - layer(b));
-      const tied = Object.values(knots).map((g) => { const li = el('li', 'knot'); li.append(...g.map((q) => el('q', '', q.q))); return li; }), ask = open.map((q) => { const li = el('li'); li.append(el('q', 'open', q.q)); return li; });
-      if (ask.length) out.push(el('h3', '', w('open')), list('seen', ask));
-      if (tied.length) out.push(el('h3', '', w('tied')), list('seen', tied));
-      if (shut.length) out.push(el('h3', '', w('answered')), list('seen', shut.map((q) => { const li = el('li'); li.append(el('q', '', q.q), el('span', 'a', text(q.by))); return li; })));
-      if (saw.length) out.push(el('h3', '', w('saw')), list('seen', saw.map((id) => el('li', '', text(id)))));
+      const k = knows(), text = (id) => G.one(id, 'text') || '', layer = (id) => Number(G.one(id, 'layer') ?? 0), out = [], at = new Map(), all = !!book.all; let n = 0, more = false;
+      for (const f of [...(G.startLog || []), ...G.log]) { n++; for (const p in f.params) if (k.has(f.params[p]) && !at.has(f.params[p])) at.set(f.params[p], n); } // the world's log says when she came to know each
+      const late = (a, b) => (at.get(b) || 0) - (at.get(a) || 0), few = (l, m) => { if (all || l.length <= m) return l; more = true; return l.slice(0, m); }, asks = (l, cls = '') => l.map((q) => el('q', cls, q.q)), part = (h, items) => { if (items.length) out.push(el('h3', '', w(h)), list('seen', items)); };
+      const open = [], shut = new Map(), knots = new Map(), into = (m, q) => { if (!m.has(q.by)) m.set(q.by, []); m.get(q.by).push(q); };
+      every((s, p, alts) => { if (p !== 'askedBy' || !s.startsWith('q/')) return; const from = alts.map((a) => a.node).find((x) => k.has(x) && layer(x) < 3); if (!from) return; const q = { q: text(s), from, by: G.one(s, 'answeredBy') }; if (q.by && k.has(q.by)) into(layer(q.by) >= 3 ? knots : shut, q); else open.push(q); });
+      for (const g of [open, ...shut.values(), ...knots.values()]) g.sort((a, b) => late(a.from, b.from));
+      const saw = [...k].filter((id) => /^(detail|fact|sign)\//.test(id) && layer(id) < 3 && !shut.has(id) && text(id)).sort(late), first = (m) => [...m].sort(([a], [b]) => late(a, b));
+      if (rung()) out.push(el('p', '', w('before')), el('br'));
+      part('open', few(open, 4).map((q) => { const li = el('li'); li.append(...asks([q], 'open')); return li; }));
+      part('tied', few(first(knots), 1).map(([, g]) => { const li = el('li', 'knot'); li.append(...asks(few(g, 3))); return li; }));
+      part('answered', few(first(shut), 4).map(([by, g]) => { const li = el('li'); li.append(...asks(few(g, 2)), el('span', 'a', text(by))); return li; })); // an answer is written once, under everything it answers
+      part('saw', few(saw, 4).map((id) => el('li', '', text(id))));
+      if (more) { const b = rowNode({ label: w('older') }, 0, () => b.move(), () => {}); b.last = true; b.move = () => { const y = book.tale.scrollTop; book.all = true; tick('ok'); showTab('seen'); book.tale.scrollTop = y; }; b.classList.add('rest'); book.rows = [b]; out.push(b); }
       const read = [...k].filter((id) => id.startsWith('member/')); if (read.length) out.push(el('h3', '', w('read')), list('seen', read.sort().map((id) => el('li', '', `${cap(X.named(id))} ${G.one(id, 'tell') || ''}.`))));
       const books = [...k].filter((id) => /^(book|path)\//.test(id)); if (books.length) out.push(el('h3', '', w('books')), list('things', books.map((id) => entry(ART.book, nameOf(id), G.one(id, 'line') || G.one(id, 'text') || ''))));
       return out.length ? out : [el('p', '', w('seenNone'))];
     },
     set() {
-      const out = [el('p', '', w('waiting')), el('br')], box = el('div', 'set'); out.push(box);
+      const out = [el('p', '', w(G.kept === false ? 'lostAll' : 'waiting')), el('br')], box = el('div', 'set'); out.push(box);
       const slide = (key) => { const s = el('span', 'slide'); const draw = () => { s.replaceChildren(...Array.from({ length: 10 }, (_, i) => el('i', i < Math.round(settings[key] * 10) ? 'on' : ''))); }; draw(); return { side: s, move: (d) => { settings[key] = clamp(Math.round(settings[key] * 10 + d) / 10); draw(); saveSettings(key); }, aria: () => Math.round(settings[key] * 10) }; };
       const flip = (key) => { const s = el('span', 'cost', w(settings[key] ? 'on' : 'off')); return { side: s, move: () => { settings[key] = !settings[key]; s.textContent = w(settings[key] ? 'on' : 'off'); saveSettings(key); } }; };
       const rows = [['sound', slide('sound')], ['music', slide('music')], ['invert', flip('invertY')], ['shake', flip('shake')], ['shadows', flip('shadows')], ['again', { move: startAgain, small: w('againCost') }]];
@@ -374,17 +410,21 @@ export function makeUI(X) {
         if (verb === 'item' && !G.holds('tool/sling') || /strike|heavy|lock/.test(verb) && !G.holds('tool/blade') || verb === 'guard' && !G.holds('tool/lid')) continue;
         const dt = el('dt'); dt.append(caps(verb)); dl.append(dt, el('dd', '', w(`verbs.${verb}`)));
       }
-      out.push(el('h3', '', w('how')), dl); if (G.startLength + G.log.length) out.push(el('p', 'quiet', w('log', { n: G.startLength + G.log.length })));
+
+      out.push(el('h3', '', w('how')), dl);
       return out;
     },
   };
-  function pickRow(i, scroll = true) { book.zone = i < 0 ? 'tabs' : 'rows'; book.sel = i; if (scroll) mark(book.rows, i); else mark(book.rows, i, true); if (i < 0) { book.rows.forEach((r) => r.classList.remove('sel')); book.tabs[TABS.indexOf(book.tab)].focus({ preventScroll: true }); book.tale.scrollTop = 0; } }
+  function pickRow(i, scroll = true) { book.zone = i < 0 ? 'tabs' : 'rows'; book.sel = i; if (scroll) mark(book.rows, i); else mark(book.rows, i, true); if (i < 0) { book.rows.forEach((r) => r.classList.remove('sel')); book.tabs[TABS.indexOf(book.tab)].focus({ preventScroll: true }); if (book.tab === 'set') book.tale.scrollTop = 0; } }
+  /** What there is to press, if it's come into the page: till then a press down is for reading on. */
+  const inPage = (r) => { const a = r.getBoundingClientRect(), b = book.tale.getBoundingClientRect(); return a.bottom <= b.bottom + 2 && a.top >= b.top - 2; };
   function saveSettings(key) { body.save(); bus.emit('settings', { key, ...settings }); tick('move'); }
   function stepBook(hit) {
     const i = TABS.indexOf(book.tab), turn = (d) => { showTab(TABS[(i + d + TABS.length) % TABS.length]); tick('move'); }, row = book.zone === 'rows' ? book.rows[book.sel] : null;
     if (hit.menu && book.age > 0.25) return shutBook();
-    if (hit.map) { shutBook(); ui.map(); return; }
+    if (hit.map && !book.only) { shutBook(); ui.map(); return; }
     if (hit.back && book.age > 0.25) return row ? pickRow(-1) : shutBook();
+    if (book.only) { if (hit.down) book.tale.scrollBy({ top: 110 }); else if (hit.up) book.tale.scrollBy({ top: -110 }); else if ((hit.ok || hit.act) && book.age > 1) shutBook(); return; }
     if (hit.tabOn || (mode() === 'pad' && hit.strike)) return turn(1);
     if (hit.tabBack || (mode() === 'pad' && hit.guard)) return turn(-1);
     if (row) {
@@ -396,7 +436,7 @@ export function makeUI(X) {
     }
     if (hit.left) turn(-1);
     else if (hit.right) turn(1);
-    else if (hit.down || hit.ok || hit.act) { if (book.rows.length) { pickRow(0); tick('move'); } else if (hit.down) book.tale.scrollBy({ top: 110 }); }
+    else if (hit.down || hit.ok || hit.act) { const r = book.rows.findIndex(inPage); if (r >= 0) { pickRow(r); tick('move'); } else if (hit.down) book.tale.scrollBy({ top: 110 }); else if (book.rows.length) pickRow(0); }
     else if (hit.up) book.tale.scrollBy({ top: -110 });
   }
   function startAgain() {
@@ -410,12 +450,14 @@ export function makeUI(X) {
   const around = (x, z, far) => { const out = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (Math.hypot((cellX(c + 0.5) - x) / CW, (cellZ(r + 0.5) - z) / CD) < far) out.push([c, r]); return out; };
   const been = (id) => { const b = body.flag('been') || {}; if (!b[id]) body.flag('been', { ...b, [id]: 1 }); };
   function meet(id) { if (typeof id === 'string' && id.startsWith('captain/') && !body.flag(`met/${id}`)) body.flag(`met/${id}`, 1); }
+  /** Rue has said where one of them is (people.js keeps the last way she pointed): he's on the map from then on, met or not. */
+  function told() { const to = body.flag('said/rue/hint'), id = to === 'granary' ? 'tally' : to; if (X.sys.captains?.all?.has(id)) meet(`captain/${id}`); }
   let mapT = 0, figured = false, home = false;
   function wander(dt) {
     if ((mapT -= dt) > 0 || !X.lib) return; mapT = 0.4;
     const P = X.P, here = G.at(), x = P.pos.x, z = P.pos.z, c = Math.floor(x / CW + 8), r = Math.floor(z / CD + 3.5), rows = X.world.rows, g = (c, r) => rows[r]?.[c];
     if (P.mode === 'fall') return;
-    been(here);
+    been(here); told();
     if (!home) { // the first step: she lives in the Library, so she knows it; and a log from before this map still says where she's walked
       home = true; const all = (id) => { const out = []; rows.forEach((row, r) => [...row].forEach((ch, c) => { if (X.world.places[id]?.glyphs?.includes(ch)) out.push([c, r]); })); return out; };
       learn(all('place/library'), '1'); been('place/library');
@@ -511,11 +553,16 @@ export function makeUI(X) {
     }
   }
 
-  function showNotice(n) { notice = n; noticeT = n.t; const box = $('notice'); box.classList.toggle('red', !!n.red); box.children[0].textContent = n.big; box.children[1].textContent = n.small || ''; }
+  /** The large words go across nobody's face: a little under the top third, or up over a head that's there, or under it. */
+  function clearOf() {
+    const box = $('notice'), R = document.createRange(), hit = () => { const f = ui.faces(); return [...box.children].some((c) => { if (!c.textContent) return false; R.selectNodeContents(c); const r = R.getBoundingClientRect(); return f.some((q) => r.left < q[2] && r.right > q[0] && r.top < q[3] && r.bottom > q[1]); }); };
+    for (const top of ['', '11vh', '6vh', '54vh', '62vh']) { box.style.top = top; if (!hit()) return; } box.style.top = '';
+  }
+  function showNotice(n) { notice = n; noticeT = n.t; n.placed = false; const box = $('notice'); box.classList.toggle('red', !!n.red); box.children[0].textContent = cap(n.big); box.children[1].textContent = n.small || ''; }
 
   // ---------------------------------------------------------------- each verb, in place, the first time it matters
   const learnt = (id) => !!body.flag(`taught/${id}`), did = (id) => { if (!learnt(id)) body.flag(`taught/${id}`, 1); };
-  bus.on('swing', (e) => { if (holdsBlade) did(e.heavy ? 'heavy' : 'strike'); }); bus.on('guard', () => did('guard')); bus.on('parry', () => did('guard')); bus.on('roll', () => did('roll')); bus.on('sip', () => did('sip'));
+  bus.on('swing', (e) => { if (holdsBlade) did(e.heavy ? 'heavy' : 'strike'); }); bus.on('guard', () => did('guard')); bus.on('parry', () => did('guard')); bus.on('roll', () => did('roll')); bus.on('sip', () => did('sip')); bus.on('sling', () => did('item'));
   let paces = 0, looked = 0, run = 0, idle = 0, guardT = 0, lesson = null, away = false, handed = false;
   bus.on('place', (e) => { if (e.to !== 'place/library') away = true; });
   bus.on('fired', ({ f }) => { if (f.machine === 'custom/taking' || f.machine === 'custom/giving') handed = true; });
@@ -600,7 +647,7 @@ export function makeUI(X) {
     put(TB.act, 'hidden', !go); put(TB.act, 'text', word.length < 8 ? word : w('touchWords.act'));
     put(TB.strike, 'hidden', !holdsBlade); put(TB.heavy, 'hidden', !holdsBlade); put(TB.roll, 'hidden', !holdsBlade); put(TB.lock, 'hidden', !(holdsBlade && (X.lock || breathing()))); put(TB.guard, 'hidden', !holdsLid);
     put(TB.sip, 'hidden', !(body.s.sips > 0 && body.s.life < body.maxLife - 0.5)); put(TB.item, 'hidden', !holdsSling);
-    const now = lit(); for (const verb in TB) TB[verb].classList.toggle('want', now === verb); $('tc-map').classList.toggle('want', now === 'map'); $('tc-satchel').classList.toggle('want', now === 'menu'); pad.classList.toggle('calm', !breathing());
+    const now = lit(); for (const verb in TB) { TB[verb].classList.toggle('want', now === verb); TB[verb].classList.toggle('used', learnt(verb)); } TB.act.classList.toggle('news', go && !!p.news); $('tc-map').classList.toggle('want', now === 'map'); $('tc-satchel').classList.toggle('want', now === 'menu'); pad.classList.toggle('calm', !breathing());
     const s = input._stick, x = s ? s.x0 : 88 + (parseFloat(getComputedStyle(pad).paddingLeft) || 0), y = s ? s.y0 : innerHeight - 104, dx = s ? s.x - s.x0 : 0, dy = s ? s.y - s.y0 : 0, d = Math.hypot(dx, dy) || 1, far = Math.min(d, 60) / d;
     put(stick, 'transform', `translate3d(${x}px,${y}px,0)`); put(stick.firstElementChild, 'transform', `translate3d(${(dx * far).toFixed(1)}px,${(dy * far).toFixed(1)}px,0)`); stick.classList.toggle('rest', !s);
   }
@@ -716,14 +763,14 @@ export function makeUI(X) {
     const large = noticeT > 0.4 && !held; // a small thing waits for a large one, or for what she's reading
     if (!looking && !large) { toastAge += dt; toastT = Math.max(0, toastT - dt); } if (toastQ.length && (toastT === 0 || toastAge > 1.4)) { [toastText, toastT] = toastQ.shift(); toastAge = 0; }
     if (!held) noticeT = Math.max(0, noticeT - dt); if (noticeQ.length && (noticeT === 0 || notice.t - noticeT > 1.8)) showNotice(noticeQ.shift());
-    put($('notice'), 'opacity', large ? '1' : '0');
+    if (large && !notice.placed) { notice.placed = true; clearOf(); } put($('notice'), 'opacity', large ? '1' : '0');
 
     // what she could do here. While she's reading a thing, or something large is up, it can wait; in a fight only what she can
     // press is worth the room
     let p = held || looking || (large && !fighting) ? null : h.prompt; if (p && !p.go && (fighting || !p.text)) p = null;
     if (!held) { if (again) again.t = Math.max(0, again.t - dt); if (p && same() && p.text === again.text) p = null; offering = h.prompt?.text || ''; if (offering) { offered = offering; offerT = 0; } else if ((offerT += dt) > 1.5) offered = ''; }
-    const P = $('prompt'), key = p ? `${p.go ? mode() : ''}|${p.text}` : '';
-    if (put(P, '#key', key)) { P.hidden = !p; P.classList.toggle('why', !p?.go); P.classList.toggle('first', !learnt('act')); if (p) P.replaceChildren(...(p.go && mode() !== 'touch' ? [caps('act')] : []), el('span', '', p.text)); }
+    const P = $('prompt'), key = p ? `${p.go ? mode() : ''}|${p.text}|${p.news ? 'news' : ''}` : '';
+    if (put(P, '#key', key)) { P.hidden = !p; P.classList.toggle('why', !p?.go); P.classList.toggle('first', !learnt('act')); P.classList.toggle('news', !!p?.go && !!p.news); if (p) P.replaceChildren(...(p.go && mode() !== 'touch' ? [caps('act')] : []), el('span', '', p.text)); }
     if (p?.go && hit.act) did('act');
     put($('toast'), 'text', toastText); put($('toast'), 'hidden', !(toastT > 0) || held || !!look || large);
     const read = reading(dt, held || fighting || looking || large || toastT > 0 ? '' : (h.read || '').trim(), sits);
@@ -807,7 +854,10 @@ function inkMap(X, o) {
   const W = 16 * CW, H = 8 * CD, X0 = cellX(0), Z0 = cellZ(0), known = o.cells(), glyph = (c, r) => world.rows[r]?.[c], at = (c, r) => (c < 0 || r < 0 || c > 15 || r > 7 ? '0' : known[r * 16 + c]);
   const c2d = canvas.getContext('2d'), choices = (o.choose || []).filter((p) => lib.anchors[p]);
   let s = 3, dpr = 1, ox = 0, oy = 0, land = null, dirty = true, gone = false;
-  const spotOf = (id, place) => lib.spots?.[id]?.pos || lib.anchors[place];
+  /** The captains she's met or been told of, each on his own ground, though he's gone from it to the Library's table. (lib.spots has their seats there, which is where every stone used to be drawn, one on another behind the hearth.) */
+  const stones = () => [...(X.sys.captains?.all?.values() || [])].filter((c) => o.met(`captain/${c.id}`) || G.one(`captain/${c.id}`, 'beaten') === YES).map((c) => ({ id: `captain/${c.id}`, x: c.arena.foe.x + (c.id === 'chatterjack' ? 9 : 0), z: c.arena.foe.z, down: G.one(`captain/${c.id}`, 'beaten') === YES })); // Chatterjack and Tally have one ground between them
+  /** How burnt a place still is: 1 the week it happens, and green again in a month (weather.js has the ground itself by the same count). */
+  const char = (id) => { if (G.one(id, 'burnt') !== YES) return 0; if (id === 'place/burning' || id === 'place/ashbridge') return 1; const at = X.body.flag(`sky/burnt/${id.slice(6)}`), w = at ? (X.body.s.weeks || 0) + 1 - at : 0; return clamp((5 - w) / 4); };
   const hearthOf = (p) => X.sys.hearths?.list?.find((h) => h.place === p)?.pos || lib.spots?.[`hearth/${p.split('/')[1]}`]?.pos || (p === 'place/library' ? lib.hearth : lib.anchors[p]);
   const places = Object.values(world.places), surface = (p) => p.level === 'level/surface' && p.glyphs;
   const cellsOf = (p) => { const out = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (p.glyphs.includes(glyph(c, r)) && at(c, r) !== '0') out.push([c, r]); return out; };
@@ -828,14 +878,15 @@ function inkMap(X, o) {
     const g = cv.getContext('2d'), k = s * dpr, Xp = (x) => (x - X0) * k, Zp = (z) => (z - Z0) * k;
     // the washes: colour laid thin over the linen, a sample every pace, then drawn up soft
     const small = document.createElement('canvas'); small.width = W; small.height = H; const sg = small.getContext('2d'), im = sg.createImageData(W, H), heights = new Float32Array(W * H), know = new Float32Array(W * H), burnt = {};
-    for (const p of places) if (G.one(p.id, 'burnt') === 'status/yes') for (const ch of p.glyphs) burnt[ch] = true;
-    const tint = Object.fromEntries(Object.entries(LAND).map(([ch, h]) => [ch, rgb(h)])), wet = rgb('#7fb3c4'), char = rgb('#6d6058');
+    for (const p of places) { const k = char(p.id); if (k > 0) for (const ch of p.glyphs || '') burnt[ch] = k; }
+    const tint = Object.fromEntries(Object.entries(LAND).map(([ch, h]) => [ch, rgb(h)])), wet = rgb('#7fb3c4'), soot = rgb('#6d6058');
+    for (const ch in burnt) tint[ch] = (tint[ch] || tint.F).map((c, i) => c + (soot[i] - c) * burnt[ch]);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = X0 + i + 0.5, z = Z0 + j + 0.5; know[j * W + i] = mask(x, z); heights[j * W + i] = know[j * W + i] > 0 ? lib.height(x, z) : 0; }
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
       const n = j * W + i, m = know[n]; if (m <= 0) continue;
       const x = X0 + i + 0.5, z = Z0 + j + 0.5, wob = (noise(x * 0.13, z * 0.13) - 0.5) * 9, wob2 = (noise(z * 0.13 + 40, x * 0.13) - 0.5) * 9;
       const ch = glyph(clamp(Math.floor((x + wob - X0) / CW), 0, 15), clamp(Math.floor((z + wob2 - Z0) / CD), 0, 7)), wy = lib.waterAt(x, z), water = wy !== null && heights[n] < wy - 0.12;
-      const c = water ? wet : burnt[ch] ? char : tint[ch] || tint.F, lit = clamp((heights[n] - heights[n + (i < W - 1 ? 1 : 0)] + heights[n] - heights[n + (j < H - 1 ? W : 0)]) * 0.16, -0.2, 0.2);
+      const c = water ? wet : tint[ch] || tint.F, lit = clamp((heights[n] - heights[n + (i < W - 1 ? 1 : 0)] + heights[n] - heights[n + (j < H - 1 ? W : 0)]) * 0.16, -0.2, 0.2);
       const f = 1 + lit * (water ? 0 : 1) - (noise(x * 0.5, z * 0.5) - 0.5) * 0.1;
       im.data[n * 4] = c[0] * f; im.data[n * 4 + 1] = c[1] * f; im.data[n * 4 + 2] = c[2] * f; im.data[n * 4 + 3] = 255 * Math.min(1, m * 1.5) * 0.86;
     }
@@ -862,7 +913,7 @@ function inkMap(X, o) {
       if (wy !== null && y < wy - 0.12) { if (q > 0.5) { g.lineWidth = 1.1 * dpr; g.beginPath(); g.moveTo(Xp(u - 1.6), Zp(t)); g.quadraticCurveTo(Xp(u - 0.8), Zp(t - 0.7), Xp(u), Zp(t)); g.quadraticCurveTo(Xp(u + 0.8), Zp(t + 0.7), Xp(u + 1.6), Zp(t)); g.stroke(); } continue; }
       const gx = (ht(u + 1.5, t) - ht(u - 1.5, t)) / 3, gz = (ht(u, t + 1.5) - ht(u, t - 1.5)) / 3, sl = Math.hypot(gx, gz);
       if (sl > 0.3) { const n = Math.min(3.4, 1.4 + sl * 1.3); g.lineWidth = Math.min(2.4, 0.9 + sl * 0.7) * dpr; for (const d of [-1.1, 0.1, 1.3]) { const a = u - (gz / sl) * d, b = t + (gx / sl) * d; line([a, b], [a - (gx / sl) * n, b - (gz / sl) * n]); } continue; }
-      if (burnt[ch]) { g.lineWidth = 1.7 * dpr; if (q > 0.35) { line([u, t], [u + 0.3, t - 1.6 - q]); if (q > 0.6) line([u - 0.7, t - 0.2], [u + 0.9, t - 0.1]); } continue; }
+      if (burnt[ch] > q) { g.lineWidth = 1.7 * dpr; if (q > 0.35) { line([u, t], [u + 0.3, t - 1.6 - q]); if (q > 0.6) line([u - 0.7, t - 0.2], [u + 0.9, t - 0.1]); } continue; }
       if ('mc'.includes(ch) && q > 0.2) tree(u, t, 2.2 + q * 1.5, ch === 'c' ? '#9fb648' : '#6f8f45');
       else if (ch === 'e') { g.lineWidth = 1.4 * dpr; g.fillStyle = '#5f8238'; g.beginPath(); for (const d of [-1.4, 0.2, 1.7]) { g.moveTo(Xp(u + d + 1.1), Zp(t)); g.arc(Xp(u + d), Zp(t), 1.1 * k, 0, 7); } g.fill(); g.stroke(); g.fillStyle = INK; }
       else if (ch === 'r' && q > 0.5) { g.lineWidth = 1.4 * dpr; line([u, t], [u, t - 2.6], [u - 1.2, t - 4]); line([u, t - 1.8], [u + 1.3, t - 3.6]); }
@@ -875,9 +926,11 @@ function inkMap(X, o) {
     // what's been built, from the land's own landmarks
     const box = (x0, z0, x1, z1, fill, lw = 2) => { g.lineWidth = lw * dpr; g.beginPath(); g.rect(Xp(x0), Zp(z0), (x1 - x0) * k, (z1 - z0) * k); if (fill) { g.fillStyle = fill; g.fill(); g.fillStyle = INK; } g.stroke(); };
     const house = (x, z, w, h, roof) => { if (kn(x, z) < 0.4) return; box(x - w / 2, z - h * 0.55, x + w / 2, z + h * 0.4, '#efe3c6', 1.8); g.beginPath(); g.moveTo(Xp(x - w / 2 - 0.8), Zp(z - h * 0.55)); g.lineTo(Xp(x), Zp(z - h * 1.25)); g.lineTo(Xp(x + w / 2 + 0.8), Zp(z - h * 0.55)); g.closePath(); g.fillStyle = roof; g.fill(); g.stroke(); g.fillStyle = INK; };
-    const lm = lib.landmarks || {}, road = (pts, m = 0.4) => { g.setLineDash([5 * dpr, 4 * dpr]); g.lineWidth = 1.8 * dpr; g.strokeStyle = '#7c4f26'; if (pts.every(([x, z]) => kn(x, z) > m)) line(...pts); g.setLineDash([]); g.strokeStyle = INK; };
+    const lm = lib.landmarks || {}, road = (pts, m = 0.4) => { if (!pts.every(([x, z]) => kn(x, z) > m)) return; g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(240,228,200,.6)'; line(...pts); g.setLineDash([5 * dpr, 4 * dpr]); g.lineWidth = 1.8 * dpr; g.strokeStyle = '#7c4f26'; line(...pts); g.setLineDash([]); g.strokeStyle = INK; };
     if (lm.millLane?.a) road([[lm.millLane.a.x, lm.millLane.a.z], [lm.millLane.b.x, lm.millLane.b.z]]);
     if (lm.causeway) road([[lm.causeway.x0, lm.causeway.z], [cellX(15), lm.causeway.z]]);
+    if (G.one('know/page/path/mistwood', 'holder') === PAGE) road([[cellX(3) + 2, cellZ(3.5)], [cellX(2.5), cellZ(3.5) - 3], [cellX(2) + 4, 1.6], [cellX(2) - 7, 1.6]], -1); // out of the book in the stacks: from the brambles in to the coppice, whether or not she's been
+    const vault = lib.bank?.vault; if (vault && lib.holloway?.bridge) road([[lib.holloway.bridge.x1 + 1, lib.holloway.bridge.z], [vault.from.x, vault.from.z + 1], [vault.to.x, vault.to.z - 3]]); // the one way up the bank to Tithe Hill
     const Lb = lib.library, br = lib.holloway?.bridge;
     if (Lb && kn((Lb.x0 + Lb.x1) / 2, (Lb.z0 + Lb.z1) / 2) > 0) {
       g.lineWidth = 4.5 * dpr; g.strokeRect(Xp(Lb.x0), Zp(Lb.z0), (Lb.x1 - Lb.x0) * k, (Lb.z1 - Lb.z0) * k); g.strokeStyle = '#d9c48c'; g.lineWidth = 1.6 * dpr; g.strokeRect(Xp(Lb.x0), Zp(Lb.z0), (Lb.x1 - Lb.x0) * k, (Lb.z1 - Lb.z0) * k); g.strokeStyle = INK;
@@ -914,6 +967,10 @@ function inkMap(X, o) {
     g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const taken = [], stand = (q, a, b, c, d) => q && taken.push([Xs(q.x + a), Zs(q.z + b), Xs(q.x + c), Zs(q.z + d)]); // a name keeps off what's been built
     stand(lib.tower, -4, -14, 4, 1); stand(lib.hearth, -6, -9, 6, 1); stand(lib.landmarks?.barn, -6, -9, 6, 3); stand(lib.landmarks?.granary, -5, -7, 5, 4);
+    // and off a way through, or the word is what she sees where the gap is
+    for (const q of [...(lib.gates || []).map((a) => a.p), ...(lib.crossings || []).filter((a) => !/loft|springhead/.test(a.way)).map((a) => a.foot)]) stand(q, -4, -3, 4, 3); stand(lib.bank?.vault?.from, -6, -7, 44, 1);
+    if (G.one('know/page/path/mistwood', 'holder') === PAGE) stand({ x: cellX(2.5), z: 1 }, -15, -5, 12, 4); // nor off the path in the book
+    stand(lib.landmarks?.millLane?.b, -3, -16, 8, 2); { const a = lib.landmarks?.archRidge; if (a) stand({ x: (a.x0 + a.x1) / 2, z: a.z }, -14, -3, 14, 3); }
     // the hearths
     for (const p of places) if ((G.one(p.id, 'hearth') === YES || p.id === 'place/library') && shows(p)) {
       const a = hearthOf(p.id); if (!a) continue; const x = Xs(a.x), y = Zs(a.z), lit = p.id === 'place/library' || G.one(p.id, 'kindled') === YES, r = 7.5 * u;
@@ -922,14 +979,12 @@ function inkMap(X, o) {
       taken.push([x - r, y - r * 1.7, x + r, y + r]);
       if (choices[map.sel] === p.id) { g.beginPath(); g.arc(x, y - r * 0.2, r * 2.3, 0, 7); g.setLineDash([7, 4]); g.lineWidth = 3; g.strokeStyle = '#a32f1d'; g.stroke(); g.setLineDash([]); }
     }
-    // the captains she's met: a red stone, struck through once it's down
-    for (const [k, alts] of G.w.facts) {
-      const [id, pred] = k.split('\u0000'); if (pred !== 'at' || !id.startsWith('captain/') || !o.met(id)) continue;
-      const beaten = G.one(id, 'beaten') === YES || (G.one(id, 'state') && G.one(id, 'state') !== 'standing'), place = alts[0].node; if (place === 'place/library') continue;
-      const a = spotOf(id, place); if (!a) continue; const x = Xs(a.x), y = Zs(a.z) + 2, r = 7 * u;
-      g.beginPath(); g.moveTo(x, y - r * 1.25); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.25); g.lineTo(x - r, y); g.closePath(); g.fillStyle = beaten ? 'rgba(248,240,220,.8)' : '#c23a22'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke();
-      if (beaten) { g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }
-      taken.push([x - r, y - r, x + r, y + r]);
+    // the captains: a red stone, struck through once he's down
+    for (const { x: sx, z, down } of stones()) {
+      const x = Xs(sx), y = Zs(z) + 2, r = 7.5 * u;
+      g.beginPath(); g.moveTo(x, y - r * 1.3); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.3); g.lineTo(x - r, y); g.closePath(); g.lineWidth = 5; g.strokeStyle = 'rgba(248,240,220,.85)'; g.stroke(); g.fillStyle = down ? '#d9a08c' : '#c23a22'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke();
+      if (down) { g.beginPath(); g.moveTo(x - r * 1.35, y + r * 0.9); g.lineTo(x + r * 1.35, y - r * 0.9); g.lineWidth = 2.6; g.stroke(); }
+      taken.push([x - r * 1.3, y - r * 1.3, x + r * 1.3, y + r * 1.3]);
     }
     const lost = X.sys.hearths?.satchel, marks = [...o.pins.values()]; if (lost) marks.push({ pos: lost, kind: 'satchel' }); for (const t of X.sys.hearths?.saplings || []) if (t.state === 'sapling') marks.push({ pos: t.pos, kind: 'sapling' });
     for (const { pos, kind } of marks) { const x = Xs(pos.x), y = Zs(pos.z), r = 5.5 * u; g.beginPath(); if (kind === 'satchel') { bagAt(g, x, y, 7.5 * u); taken.push([x - r * 1.6, y - r * 1.8, x + r * 1.6, y + r * 1.5]); continue; } if (kind === 'sapling') { g.moveTo(x, y + r); g.lineTo(x, y - r); g.stroke(); g.beginPath(); g.arc(x, y - r * 1.3, r, 0, 7); g.fillStyle = '#6fa03a'; } g.fill(); g.lineWidth = 1.6; g.strokeStyle = INK; g.stroke(); }
@@ -938,8 +993,9 @@ function inkMap(X, o) {
     // the names, the big ones first, each moved off what's already there
     for (const n of lost ? [{ name: o.w('satchel'), x: lost.x, z: lost.z + 5.5, size: 13, below: true }, ...names()] : names()) {
       const size = Math.round(n.size * u * inked), lines = n.name.length > 13 && !n.below ? split(n.name) : [n.name]; g.font = `${size}px "IM Fell English SC", Georgia, serif`;
-      const tw = Math.max(...lines.map((t) => g.measureText(t).width)), th = size * lines.length, x = clamp(Xs(n.x), Math.min(Xs(X0) + tw / 2 + 4, Xs(n.x) + 60), Math.max(Xs(X0 + W) - tw / 2 - 4, Xs(n.x) - 60)); let y = Zs(n.z), ok = null;
-      for (const d of [0, -0.8, 0.8, -1.5, 1.5, 2.2, -2.2, 3]) { const yy = y + d * size, b = [x - tw / 2 - 2, yy - th / 2, x + tw / 2 + 2, yy + th / 2]; if (!taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) { ok = yy; taken.push(b); break; } }
+      const tw = Math.max(...lines.map((t) => g.measureText(t).width)), th = size * lines.length; let x = clamp(Xs(n.x), Math.min(Xs(X0) + tw / 2 + 4, Xs(n.x) + 60), Math.max(Xs(X0 + W) - tw / 2 - 4, Xs(n.x) - 60)), y = Zs(n.z), ok = null;
+      const beside = tw / 2 + 24 * u;
+      for (const [d, side] of [[0, 0], [-0.8, 0], [0.8, 0], [-1.5, 0], [1.5, 0], [0, 1], [0, -1], [-1.6, -1], [-1.6, 1], [2.2, 0], [-2.2, 0], [3, 0]]) { const xx = x + side * beside, yy = y + d * size, b = [xx - tw / 2 - 2, yy - th / 2, xx + tw / 2 + 2, yy + th / 2]; if (side && (b[0] < Xs(X0) || b[2] > Xs(X0 + W))) continue; if (!taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) { x = xx; ok = yy; taken.push(b); break; } }
       if (ok === null) continue;
       g.globalAlpha = n.faint ? 0.72 : 1;
       lines.forEach((t, i) => { const yy = ok + (i - (lines.length - 1) / 2) * size * 0.95; g.lineWidth = 5; g.strokeStyle = 'rgba(240,228,200,.9)'; g.strokeText(t, x, yy); g.fillStyle = n.below ? '#5a4738' : INK; g.fillText(t, x, yy); });
@@ -961,7 +1017,7 @@ function inkMap(X, o) {
     if (n !== s || d !== dpr) land = null; s = n; dpr = d; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); centre(P.pos.x, P.pos.z);
   }
   function centre(x, z) { ox = innerWidth / 2 - (x - X0) * s; oy = innerHeight / 2 - (z - Z0) * s; clampPan(); dirty = true; }
-  const here = () => (choices.length ? cap(X.placeName(choices[map.sel])) : `${o.w('mapAt', { place: X.placeName(G.at()) })} ${o.w('mapKey')}`);
+  const here = () => (choices.length ? cap(X.placeName(choices[map.sel])) : [o.w('mapAt', { place: X.placeName(G.at()) }), o.w('mapKey'), stones().length ? o.w('mapStones') : ''].filter(Boolean).join(' ')); // no word of a stone till there's one to see
   function open() { tip.textContent = choices.length ? o.w('mapPick') : here(); fit(); addEventListener('resize', fit); if (choices.length) { const a = lib.anchors[choices[map.sel]]; centre(a.x, a.z); } draw(); document.fonts?.load?.('20px "IM Fell English SC"').then(() => { dirty = true; }, () => {}); document.fonts?.ready.then(() => { dirty = true; }); if (!gone) requestAnimationFrame(function f() { if (gone) return; if (dirty) draw(); requestAnimationFrame(f); }); }
   function step(dt, input) {
     const hit = input.hit;
@@ -974,16 +1030,18 @@ function inkMap(X, o) {
   }
   // dragging it about, and asking it what a place is
   let drag = null, moved = 0;
+  const stoneAt = (e) => stones().find((q) => Math.hypot(ox + (q.x - X0) * s - e.clientX, oy + (q.z - Z0) * s + 2 - e.clientY) < 15);
+  const says = (e, q) => { const c = stoneAt(e); return c ? cap(X.named(c.id)) : !q ? here() : at(q.c, q.r) === '0' ? o.w('unwalked') : `${cap(q.p?.name || '')}${q.p && char(q.p.id) > 0.5 ? `, ${o.w('burnt')}` : ''}`; };
   const placeAt = (e) => { const c = Math.floor((e.clientX - ox) / s / CW), r = Math.floor((e.clientY - oy) / s / CD); return c < 0 || r < 0 || c > 15 || r > 7 ? null : { c, r, p: places.find((p) => surface(p) && p.glyphs.includes(glyph(c, r))) }; };
   canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; moved = 0; canvas.setPointerCapture?.(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => {
     if (drag) { const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved += Math.abs(dx) + Math.abs(dy); ox += dx; oy += dy; drag = [e.clientX, e.clientY]; clampPan(); dirty = true; return; }
-    const q = placeAt(e); if (!choices.length) tip.textContent = !q ? here() : at(q.c, q.r) === '0' ? o.w('unwalked') : `${cap(q.p?.name || '')}${q.p && G.one(q.p.id, 'burnt') === YES ? `, ${o.w('burnt')}` : ''}`;
+    if (!choices.length) tip.textContent = says(e, placeAt(e));
   });
   canvas.addEventListener('pointerup', (e) => {
     const was = drag; drag = null; if (!was || moved > 8) return;
     if (choices.length) { let best = -1, bd = 48; choices.forEach((p, i) => { const a = hearthOf(p), d = Math.hypot(ox + (a.x - X0) * s - e.clientX, oy + (a.z - Z0) * s - e.clientY); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { if (best === map.sel || e.pointerType === 'mouse') o.pick(choices[best]); else { map.sel = best; tip.textContent = here(); dirty = true; } } return; }
-    const q = placeAt(e); if (q) tip.textContent = at(q.c, q.r) === '0' ? o.w('unwalked') : cap(q.p?.name || '');
+    tip.textContent = says(e, placeAt(e));
   });
   canvas.addEventListener('pointercancel', () => { drag = null; });
   return map;

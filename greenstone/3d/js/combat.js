@@ -63,7 +63,7 @@ export default function make(X) {
   const gear = { blade: false, lid: false, shard: false, bill: false, pole: false };
   const me = { st: 'free', t: 0, A: null, n: -1, swung: false, hit: new Set(), charge: 0, full: false, buf: null, bufT: 0,
     guard: false, wasGuard: false, guardT: 9, lastRaise: -9, jolt: 0, dir: 0, roll: ROLL, back: false, stun: 0, spent: false, wait: 0, grace: 0,
-    act: null, actT: 0, actK: 0, drawn: -9, aim: null, kx: 0, kz: 0, flick: 0, flickT: 0, downT: 0, sipped: 0 };
+    act: null, actT: 0, actK: 0, drawn: -9, aim: null, kx: 0, kz: 0, flick: 0, flickT: 0, lookT: 0, blind: 0, downT: 0, sipped: 0, late: 0, pressed: false };
   const out = { x: 0, z: 0 }, hold = {}; // what control hands back, reused
   const now = () => X.time;
   const go = (st) => { me.st = st; me.t = 0; };
@@ -91,7 +91,7 @@ export default function make(X) {
   const toward = (p) => Math.atan2(p.x - P.pos.x, p.z - P.pos.z);
   function nearestAhead(far, half, face = P.face) {
     let best = null, bd = far;
-    for (const f of foes) { if (!f.alive || Math.abs(f.pos.y - P.pos.y) > SIGHT_UP + (f.alt || 0)) continue; const d = flat(f.pos) - f.r; if (d < bd && Math.abs(diff(face, toward(f.pos))) < half) { bd = d; best = f; } }
+    for (const f of foes) { if (!f.alive || f.asleep || Math.abs(f.pos.y - P.pos.y) > SIGHT_UP + (f.alt || 0)) continue; const d = flat(f.pos) - f.r; if (d < bd && Math.abs(diff(face, toward(f.pos))) < half) { bd = d; best = f; } }
     return best;
   }
 
@@ -106,19 +106,22 @@ export default function make(X) {
     bus.emit('roll'); fx.burst(P.pos, 4, DUST, { up: 0.6, speed: 1.6, size: 0.09, g: 2, life: 0.4 });
   }
 
-  // The lock: the nearest beast in view; again, or a long way off, lets go; a flick of the look goes to the next one over.
+  /** Nothing solid between her and it: she doesn't watch a beast through a floor, or the deck over her head. (A captain who's at her she always knows of.) */
+  const eyes = V(), mid = V(), sees = (f) => f.boss && f.on || !X.solidBetween(eyes.set(P.pos.x, P.pos.y + 1.1, P.pos.z), mid.set(f.pos.x, f.pos.y + f.tall * 0.6, f.pos.z));
+  const framed = (f) => { mid.set(f.pos.x, f.pos.y + f.tall * 0.6, f.pos.z).project(X.camera); return mid.z < 1 && Math.abs(mid.x) < 1 && Math.abs(mid.y) < 1; };
+  // The lock: the nearest beast she can see, one that's in the picture first; again, or a long way off, lets go; a flick of the look goes to the next one over.
   function lockOn() {
     if (X.lock) { X.lock = null; return; }
-    let best = null, bs = 1e9; const fx_ = -Math.sin(C.yaw), fz = -Math.cos(C.yaw);
+    let best = null, bs = 1e9; const fx_ = -Math.sin(C.yaw), fz = -Math.cos(C.yaw); X.camera.updateMatrixWorld();
     for (const f of foes) {
       if (!f.alive || f.calm) continue; const dx = f.pos.x - P.pos.x, dz = f.pos.z - P.pos.z, d = Math.hypot(dx, dz); if (d > 15 || Math.abs(f.pos.y - P.pos.y) > 7) continue;
-      const v = d * (1.6 - (dx * fx_ + dz * fz) / (d || 1)); if (v < bs) { bs = v; best = f; }
+      const v = d * (1.6 - (dx * fx_ + dz * fz) / (d || 1)) * (framed(f) ? 1 : 2.5); if (v < bs && sees(f)) { bs = v; best = f; }
     }
     if (best) X.lock = best; else { C.lookT = 9; C.yaw = P.face + Math.PI; } // nobeast: the camera goes behind her
   }
   function flickTo(side) {
     const yaw = Math.atan2(X.lock.pos.x - C.pos.x, X.lock.pos.z - C.pos.z); let best = null, bd = 9;
-    for (const f of foes) { if (!f.alive || f === X.lock || f.calm || flat(f.pos) > 15) continue; const a = -diff(yaw, Math.atan2(f.pos.x - C.pos.x, f.pos.z - C.pos.z)) * side; if (a > 0.02 && a < bd) { bd = a; best = f; } }
+    for (const f of foes) { if (!f.alive || f === X.lock || f.calm || flat(f.pos) > 15) continue; const a = -diff(yaw, Math.atan2(f.pos.x - C.pos.x, f.pos.z - C.pos.z)) * side; if (a > 0.02 && a < bd && sees(f)) { bd = a; best = f; } }
     if (best) X.lock = best;
   }
 
@@ -129,17 +132,19 @@ export default function make(X) {
     if (me.st !== 'down') for (const b of ['strike', 'heavy', 'roll', 'sip']) if (h[b]) { me.buf = b; me.bufT = BUF; }
     if (h.lock) lockOn();
     if (X.lock) { // let go of what's down, gone or far; look for a flick
-      if (!X.lock.alive || flat(X.lock.pos) > 17 || P.mode !== 'walk') X.lock = null;
+      if ((me.lookT -= dt) <= 0) { me.lookT = 0.5; me.blind = sees(X.lock) ? 0 : me.blind + 1; } // gone behind something, and stayed there
+      if (!X.lock.alive || flat(X.lock.pos) > 17 || P.mode !== 'walk' || me.blind > 5) { X.lock = null; me.blind = 0; }
       else { me.flick = (me.flick + input.look[0]) * Math.exp(-dt * 6); me.flickT -= dt; if (Math.abs(me.flick) > 0.22 && me.flickT <= 0) { flickTo(Math.sign(me.flick)); me.flick = 0; me.flickT = 0.4; } }
     }
-    me.bufT -= dt; if (me.bufT <= 0) me.buf = null;
+    if (input.held.guard && !me.pressed && me.st === 'stagger') me.late = 0.3; me.pressed = !!input.held.guard; // up as soon as she can, though it was only a tap
+    if (me.buf !== 'sip' || me.st === 'free' || me.st === 'drink') me.bufT -= dt; if (me.bufT <= 0) me.buf = null; // the flask she's asked for she'll have, whatever she's in the middle of
     me.t += dt; me.guardT += dt; me.wait -= dt; me.grace -= dt; me.jolt = Math.max(0, me.jolt - dt * 5);
     if (me.wait <= 0 && me.st !== 'roll' && me.st !== 'attack' && me.st !== 'down') s.breath = Math.min(body.maxBreath, s.breath + dt * (me.guard ? 16 : 48));
     if (s.breath <= 0) me.spent = true; else if (me.spent && s.breath > 25) me.spent = false;
     const t = me.t;
 
     if (me.st === 'free') {
-      const g = !!input.held.guard && s.life > 0;
+      const g = (!!input.held.guard || me.late > 0) && s.life > 0; me.late -= dt;
       if (g && !me.guard) raise();
       me.guard = g;
       if (me.act && (want.m > 0.1 || g || me.buf)) act(null);
@@ -336,6 +341,7 @@ export default function make(X) {
       if (this.def.armor === 'helm') this.rig.show('helm', true);
     }
     get calm() { return this.def.calm || peace; }
+    get asleep() { return asleep && !this.boss; }
     say(what, data) { bus.emit(what, { foe: this, ...data }); }
     go(state) { this.state = state; this.t = 0; }
     forget() { if (!this.alive) return; this.drop(); this.on = false; this.target = null; if (this.state !== 'idle') this.go('home'); }
@@ -355,7 +361,7 @@ export default function make(X) {
     }
     /** What a blow does to it. Gives back 'hit' 'armor' 'down' or 'none'. */
     struck(dmg, o) {
-      if (!this.alive) return 'none';
+      if (!this.alive || this.asleep) return 'none';
       const a = Math.atan2(this.pos.x - o.from.x, this.pos.z - o.from.z), front = Math.abs(diff(this.face, a + Math.PI)) < 1.15;
       this.sinceHit = 0;
       if (this.armor && front && !this.dazed && !(this.armor === 'shield' && (this.mv?.st === 'a' || this.mv?.st === 'r' || this.stun > 0))) {
@@ -384,11 +390,13 @@ export default function make(X) {
       return 'hit';
     }
     fall(o) {
-      this.life = 0; this.alive = false; this.down = true; this.drop(); this.go('down'); this.altT = 0; this.on = false; this.act.side = Math.random() < 0.5 ? 0 : Math.random() < 0.5 ? 0.9 : -0.9;
-      if (X.lock === this) { X.lock = null; let n = null, bd = 9; for (const f of foes) if (f.alive && f.on && flat(f.pos) < bd) { bd = flat(f.pos); n = f; } if (n) X.lock = n; }
+      this.life = 0; this.alive = false; this.down = true; this.drop(); this.stun = 0; this.dazed = false; this.go('down'); this.altT = 0; this.on = false; this.act.side = Math.random() < 0.5 ? 0 : Math.random() < 0.5 ? 0.9 : -0.9;
+      if (X.lock === this) { X.lock = null; let n = null, bd = 9; for (const f of foes) if (f.alive && f.on && flat(f.pos) < bd && sees(f)) { bd = flat(f.pos); n = f; } if (n) X.lock = n; }
       fx.burst(at(this.pos, 0, 0, this.tall * 0.4), 12, 0xe8dcc0, { speed: 3.2, size: 0.09, life: 0.6, g: 5 });
       if (this.stole) { body.acorns(this.stole, 'back'); X.ui.toast(WORDS.back(this.stole)); this.stole = 0; }
       if (this.def.acorns && !this.summoned) body.acorns(this.def.acorns, 'fight');
+      if (this.boss) fx.clear(this); // nothing of his is still on its way to her, or burning
+      if (this.group?.startsWith('siege/')) body.flag('siege/down', { ...body.flag('siege/down'), [this.id]: this.pos.toArray().map((n) => +n.toFixed(2)) });
       this.say('down'); this.onDown?.(this, o);
     }
 
@@ -397,9 +405,9 @@ export default function make(X) {
       this.t += dt; this.flash = Math.max(0, this.flash - dt * 6); this.jolt = Math.max(0, this.jolt - dt * 5); this.last += dt; this.sinceHit += dt; this.sinceLast += dt; if (this.shoved > 0) this.shoved -= dt; if (this.turned > 0) this.turned -= dt; if (this.firm > 0) this.firm -= dt;
       if (this.sinceHit > 2.6 && this.poise < this.maxPoise) this.poise = Math.min(this.maxPoise, this.poise + dt * this.maxPoise);
       for (let i = 0; i < this.mcd.length; i++) this.mcd[i] -= dt;
-      const dx = P.pos.x - this.pos.x, dz = P.pos.z - this.pos.z, dist = Math.hypot(dx, dz), to = Math.atan2(dx, dz), dy = Math.abs(P.pos.y - this.ground);
+      const dx = P.pos.x - this.pos.x, dz = P.pos.z - this.pos.z, dist = Math.hypot(dx, dz), to = Math.atan2(dx, dz); let dy = Math.abs(P.pos.y - this.ground); if (dy > SIGHT_UP && this.boss && this.alt > 0.6 && !X.solidBetween(probe.set(this.pos.x, this.pos.y + 0.6, this.pos.z), to_.set(P.pos.x, P.pos.y + 1, P.pos.z))) dy = 0; // a great bird stoops at whatever height she's got to
       this.dist = dist; this.to = to;
-      if (!this.alive) { this.vel.x *= Math.exp(-7 * dt); this.vel.z *= Math.exp(-7 * dt); if (this.t < 1.2) this.move(dt); return; }
+      if (!this.alive || this.asleep) { this.vel.x *= Math.exp(-7 * dt); this.vel.z *= Math.exp(-7 * dt); if (this.t < 1.2) this.move(dt); return; }
       const v = this.vel, d = this.def; let sx = 0, sz = 0, sp = d.speed * (this.phase === 2 ? 1.18 : 1), quick = 7;
       if (this.stun > 0) { this.stun -= dt; if (this.stun <= 0) { this.dazed = false; this.firm = 2.4; this.go('circle'); this.cd = 0.1; } quick = 5; }
       else switch (this.state) {
@@ -461,7 +469,7 @@ export default function make(X) {
       const v = this.vel, p = this.pos, sp = Math.hypot(v.x, v.z), fly = this.def.fly;
       if (this.lift !== null) this.alt = this.lift; else this.alt += (this.altT - this.alt) * (1 - Math.exp(-3.6 * dt));
       if (fly && this.alt > 0.6) {
-        p.x += v.x * dt; p.z += v.z * dt; this.okT -= dt; if (this.okT <= 0) { this.okT = 0.1; const h = X.floorBelow(p.x, this.ground + 2.2, p.z, 9); if (h) this.gy = h.point.y; }
+        p.x += v.x * dt; p.z += v.z * dt; this.okT -= dt; if (this.okT <= 0) { this.okT = 0.1; const h = X.floorBelow(p.x, this.ground + 2.2, p.z, 9); this.gy = h ? h.point.y : this.home.y; } // nothing under it at all: it's gone below the world after her, and comes back up to where it lives
         this.ground += ((this.gy ?? this.ground) - this.ground) * (1 - Math.exp(-6 * dt)); p.y = this.ground + this.alt; return;
       }
       if (sp < 0.04 && !this.shoved && this.still) { p.y = this.ground + this.alt; return; }
@@ -542,7 +550,7 @@ export default function make(X) {
       mv.sw = 'dive'; const hi = this.def.fly + 1.7;
       if (mv.stage === 0) { this.altT = hi; this.face = turnTo(this.face, this.to, dt * 4); this.glow = 0.3; if (mv.t >= m.rise) { mv.stage = 1; mv.t = 0; } }
       else if (mv.stage === 1) { this.altT = hi; const st = Math.min(this.dist / (m.hover * 0.55), this.def.speed * 2.1); way.x = Math.sin(this.to) * st; way.z = Math.cos(this.to) * st; way.quick = 5; this.face = this.to; this.glow = 0.6;
-        if (mv.t >= m.hover) { mv.stage = 2; mv.t = 0; mv.tx = P.pos.x + P.vel.x * 0.24; mv.tz = P.pos.z + P.vel.z * 0.24; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : P.pos.y; mv.sx = this.pos.x; mv.sz = this.pos.z; mv.sy = this.pos.y; mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, m.dive, { red: m.red, hold: true }); this.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); this.swungAt = 0; bus.emit('swoop', { foe: this }); } }
+        if (mv.t >= m.hover) { mv.stage = 2; mv.t = 0; mv.tx = P.pos.x + P.vel.x * 0.24; mv.tz = P.pos.z + P.vel.z * 0.24; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : this.ground; mv.sx = this.pos.x; mv.sz = this.pos.z; mv.sy = this.pos.y; mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, m.dive, { red: m.red, hold: true }); this.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); this.swungAt = 0; bus.emit('swoop', { foe: this }); } }
       else if (mv.stage === 2) { const k = clamp(mv.t / m.dive); this.pos.x = lerp(mv.sx, mv.tx, k); this.pos.z = lerp(mv.sz, mv.tz, k); this.ground = this.gy = mv.ty; this.lift = lerp(mv.sy, mv.ty, k * k) - mv.ty; this.vel.x = this.vel.z = 0; this.glow = 1;
         if (k >= 1) { mv.stage = 3; mv.t = 0; mv.ring.end(); mv.ring = null; this.lift = null; this.alt = this.altT = 0; this.glow = 0; probe.set(mv.tx, mv.ty, mv.tz); fx.burst(at(probe, 0, 0, 0.15), 12, DUST, { speed: 4, size: 0.1 });
           if (Math.hypot(P.pos.x - mv.tx, P.pos.z - mv.tz) < m.radius + 0.28 && Math.abs(P.pos.y - mv.ty) < 1.4) { const r = hurt(m.dmg, probe.set(mv.tx - Math.sin(this.face) * 0.6, mv.ty, mv.tz - Math.cos(this.face) * 0.6), { knock: 4, red: m.red, demand: m.demand, foe: this }); if (r === 'hit' && this.def.steals) this.steal(); }
@@ -566,7 +574,8 @@ export default function make(X) {
       w.speed = Math.hypot(this.vel.x, this.vel.z) / this.sz; w.run = clamp((w.speed - 2) / 2.4); w.alt = this.alt; w.jolt = this.jolt; w.act = null; w.climb = clamp(this.altT - this.alt); w.look = this.on ? clamp(diff(this.face, this.to), -0.9, 0.9) : undefined;
       if (this.def.fly && this.alt < 0.3) w.alt = 0;
       a.k = 0; a.st = undefined; a.a = null;
-      if (!this.alive) { a.a = 'down'; a.k = clamp(this.t / 1.1); w.act = a; }
+      if (this.asleep) { a.a = 'sleep'; w.act = a; w.speed = 0; }
+      else if (!this.alive) { a.a = 'down'; a.k = clamp(this.t / 1.1); w.act = a; }
       else if (this.stun > 0) { a.a = this.dazed ? 'dazed' : 'stagger'; a.k = clamp(this.t / 0.5); w.act = a; }
       else if (mv && (mv.st || mv.sw)) { a.a = mv.sw; a.st = mv.sw === 'dive' ? undefined : mv.st; a.k = mv.k; if (mv.sw === 'dive' && mv.stage !== 2) a.a = null; w.act = a; if (mv.m.t === 'lunge' || mv.m.t === 'charge') w.speed = mv.st === 'a' ? 3 : 0; else if (mv.sw !== 'dive') w.speed = 0; }
       else if (this.turned > 0) { a.a = this.armor === 'shield' ? 'guard' : 'brace'; w.act = a; }
@@ -587,7 +596,7 @@ export default function make(X) {
 
   /** A blow at a beast, from her or from anything on her side. Gives back what came of it. */
   function strike(f, dmg, o = {}) {
-    if (!f.alive) return 'none';
+    if (!f.alive || f.asleep) return 'none';
     const q = { poise: o.poise ?? 8, heavy: !!o.heavy, from: o.from || P.pos, knock: o.knock, stun: o.stun, by: o.by, light: !!o.light }, a = Math.atan2(q.from.x - f.pos.x, q.from.z - f.pos.z);
     const p = V(f.pos.x + Math.sin(a) * f.r * 0.8, f.pos.y + f.tall * 0.5, f.pos.z + Math.cos(a) * f.r * 0.8), was = f.armor, r = f.struck(dmg, q);
     if (r === 'turned') { fx.burst(p, 4, 0xe8e4d8, { speed: 3, size: 0.045, life: 0.2 }); if (o.light) X.stop = Math.max(X.stop, 0.025); return r; }
@@ -599,20 +608,24 @@ export default function make(X) {
 
   function spawn(def, pos, o = {}) {
     const d = typeof def === 'string' ? KINDS[def] : def, f = new Foe(d, pos, o); f.kind = typeof def === 'string' ? def : o.id || d.name;
-    if (d.lurks || d.fly) f.move(0); foes.push(f); f.show(0.016); return f;
+    const lay = o.group?.startsWith('siege/') && body.flag('siege/down')?.[f.id]; if (lay) { f.pos.set(...lay); f.ground = lay[1]; f.life = 0; f.alive = false; f.down = true; f.go('down'); f.t = 9; } // she has been by, and it's as she left it
+    if (d.lurks || d.fly) f.move(0); foes.push(f); if (o.group?.startsWith('siege/') && f.alive) apart(f); f.show(0.016); return f;
   }
   function clear(group) { for (const f of [...foes]) if (!group || f.group === group) f.remove(); }
 
   // ================================================================ who's about, by place (foes.js, WILD)
   // Only once she has a blade to answer with, and not after Mercy has rung. Each has its spot, found once: ground of that
   // place, dry and level, away from hearths, homes, signs, camps and captains' ground. It's there while she's near, and
-  // one that's down stays down till she rests. ?nowild leaves them out.
-  let peace = false, phase = 'haze', wildT = 0;
+  // one that's down stays down till she rests. Once Mercy has rung a second time they're there again, asleep where they lay,
+  // and nothing gets up. ?nowild leaves them out.
+  let peace = false, asleep = false, phase = 'haze', wildT = 0;
   const wildAt = new Map(), NOWILD = Q.has('nowild') || TRY;
   const seeded = (str) => { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; }; };
   function wild() {
-    const was = peace, before = phase; peace = G.one('mercy/bell', 'state') === 'rung'; phase = G.one('fire/burning', 'state') || 'haze';
-    if (peace && !was || phase !== before) for (const l of wildAt.values()) for (const w of l) if (w.foe && !w.foe.on) { w.foe.remove(); w.foe = null; }
+    const was = peace, before = phase, slept = asleep; peace = G.one('mercy/bell', 'state') === 'rung'; asleep = G.one('mercy/bell', 'calledToSleep') === 'status/yes'; phase = G.one('fire/burning', 'state') || 'haze';
+    if (peace && !was) for (const f of foes) if (!f.boss) f.forget(); // she's called supper, and it's done with, whoever was in the middle of what
+    if (asleep && !slept) for (const f of foes) if (!f.boss) { f.drop(); f.altT = f.alt = 0; f.stun = 0; f.dazed = f.on = false; f.t = 0; } // and then sleep: where they are
+    if (!asleep && (peace && !was || phase !== before)) for (const l of wildAt.values()) for (const w of l) if (w.foe && !w.foe.on) { w.foe.remove(); w.foe = null; }
   }
   const kept = (x, z, y) => { // too near something that's somebeast's
     const near = (p, r) => p && Math.hypot(p.x - x, p.z - z) < r && Math.abs((p.y ?? y) - y) < 5;
@@ -640,12 +653,12 @@ export default function make(X) {
   }
   const indoors = () => { const L = lib.library; return P.pos.x > L.x0 && P.pos.x < L.x1 && P.pos.z > L.z0 && P.pos.z < L.z1 && P.pos.y > -2; }; // inside the Library's walls: a stray doesn't follow her in there
   function strays(dt) {
-    wildT -= dt; if (wildT > 0 || NOWILD) return; wildT = 0.4; const armed = !peace && (gear.blade || gear.bill);
+    wildT -= dt; if (wildT > 0 || NOWILD) return; wildT = 0.4; const armed = asleep || !peace && (gear.blade || gear.bill);
     for (const place in WILD) { const a = lib.anchors[place]; if (armed && a && !wildAt.has(place) && Math.hypot(a.x - P.pos.x, a.z - P.pos.z) < 80) { settle(place); break; } } // one place at a time
     for (const l of wildAt.values()) for (const w of l) {
       const d = Math.hypot(w.pos.x - P.pos.x, w.pos.z - P.pos.z);
       if (w.foe) { if (w.foe.down) w.down = true; if (d > 64 && !w.foe.on && Math.hypot(w.foe.pos.x - P.pos.x, w.foe.pos.z - P.pos.z) > 40) { w.foe.remove(); w.foe = null; } }
-      else if (armed && !w.down && d < 46 && d > 24) { const up = w.i % 2 === 0 && LINEAGE[phase]?.[w.kind], place = w.place; w.foe = spawn(up || w.kind, w.pos, { id: `stray/${place.split('/')[1]}${w.i}`, place, face: w.face, group: place }); }
+      else if (armed && (!w.down || asleep) && d < 46 && d > 24) { const up = w.i % 2 === 0 && LINEAGE[phase]?.[w.kind], place = w.place; w.foe = spawn(up || w.kind, w.pos, { id: `stray/${place.split('/')[1]}${w.i}`, place, face: w.face, group: place }); }
     }
   }
 
@@ -670,9 +683,23 @@ export default function make(X) {
     fx.update(dt);
   }
 
-  const again = () => { for (const l of wildAt.values()) for (const w of l) w.down = false; };
-  bus.on('rest', () => { again(); for (const f of [...foes]) { if (f.summoned) f.remove(); else if (!f.boss) f.whole(); else if (f.alive) f.whole(); } fx.clear(); act('sit'); });
-  bus.on('wake', () => { again(); for (const f of [...foes]) { if (f.summoned) f.remove(); else if (f.alive) f.whole(); } fx.clear(); X.lock = null; });
+  const NEAR = 18, BEYOND = 23; // in sight of a fire, and out of it
+  /** She's by a fire, and this one's post is in sight of it: it gets up at the far end of things, with its back to her, and has it all to do again. */
+  function apart(f) {
+    const dx = f.home.x - P.pos.x, dz = f.home.z - P.pos.z, d = Math.hypot(dx, dz), a = Math.atan2(dx, dz); if (d > NEAR || Math.abs(f.home.y - P.pos.y) > 5) return;
+    for (let r = BEYOND; r > d + 2; r -= 2) for (const t of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1]) {
+      const x = P.pos.x + Math.sin(a + t) * r, z = P.pos.z + Math.cos(a + t) * r, h = X.floorBelow(x, Math.max(lib.height(x, z), f.home.y) + 1.4, z, 5), w = lib.waterAt(x, z);
+      if (!h || Math.abs(h.face.normal.y) < 0.8 || Math.abs(h.point.y - f.home.y) > 4 || w !== null && w - h.point.y > 0.1 || X.regionOf(h.point) !== X.regionOf(f.home) || foes.some((q) => q !== f && Math.hypot(q.pos.x - x, q.pos.z - z) < 1.5)) continue;
+      f.home.copy(h.point); f.homeFace = a + t; f.whole(); return;
+    }
+  }
+  function rise(all) { // all: she has rested, and the dead get up again. But not a post on the hill that she has beaten; and after Mercy's second ring, nobeast
+    fx.clear(); if (asleep) return;
+    for (const l of wildAt.values()) for (const w of l) w.down = false;
+    for (const f of [...foes]) { if (f.summoned) f.remove(); else if (f.alive || all && !f.boss && !f.group?.startsWith('siege/')) { f.whole(); if (!f.boss) apart(f); } }
+  }
+  bus.on('rest', () => { rise(true); act('sit'); });
+  bus.on('wake', () => { rise(false); X.lock = null; });
   bus.on('place', () => { X.lock = X.lock && flat(X.lock.pos) < 17 ? X.lock : null; });
   bus.on('fired', ({ f }) => { if (f.machine === 'custom/taking') act('reach', 0.7); else if (f.machine === 'custom/giving') act('offer', 0.9); });
   bus.on('kindle', () => act('reach', 0.9));
@@ -861,6 +888,6 @@ function makeFx(X, { hurt, strike, foes }) {
     for (const b of bands) if (b.m.visible) { b.t += dt; const k = b.t / b.dur; if (k >= 1) { b.m.visible = false; continue; } const c = b.m.geometry.attributes.color, head = Math.min(1, k * 1.9), fade = 1 - clamp((k - 0.5) * 2); for (let i = 0; i <= N; i++) { const u = i / N, w = u > head ? 0 : Math.max(0, 1 - (head - u) * 1.5) * fade * 0.85; c.setXYZ(i * 2, b.col.r * w * 0.25, b.col.g * w * 0.25, b.col.b * w * 0.25); c.setXYZ(i * 2 + 1, b.col.r * w, b.col.g * w, b.col.b * w); } c.needsUpdate = true; }
     for (const o of pots) if (o.m.visible) { o.t += dt; o.v.y -= 16 * dt; o.m.position.addScaledVector(o.v, dt); if (o.m.position.y < o.y + 0.14) { o.m.position.y = o.y + 0.14; if (o.v.y < -1) { o.v.y *= -0.42; o.v.x *= 0.6; o.v.z *= 0.6; } else { o.v.multiplyScalar(Math.exp(-3 * dt)); o.v.y = 0; } } o.m.rotation.x += o.v.z * dt * 3.2; o.m.rotation.z -= o.v.x * dt * 3.2; if (o.t > 14) o.m.visible = false; }
   }
-  function clearAll() { for (const o of rings) o.end(); for (const o of shots) { o.on = false; o.m.visible = false; } for (const o of fires) { o.on = false; o.g.visible = false; } }
+  function clearAll(whose) { if (!whose) for (const o of rings) o.end(); for (const o of shots) if (!whose || o.on && o.d.foe === whose) { o.on = false; o.m.visible = false; } for (const o of fires) if (!whose || o.foe === whose) { o.on = false; o.g.visible = false; } } // everything, or everything of one beast's
   return { burst, ring, flash, halo, swoosh, shot, shots, fire, toss, update, draw, clear: clearAll, layer };
 }

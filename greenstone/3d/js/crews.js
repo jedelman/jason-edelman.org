@@ -13,11 +13,14 @@
 //   been given a reason to.
 // - Running is heard. Walking isn't, until she's close enough to touch.
 // - No two are alike (FACES): each has its people, its own dress over it, and something of its own it's doing that gives
-//   its motive away before she's read it. Reading it gives her its tell in words, and what might move it.
+//   its motive away before she's read it. Reading it gives her its tell in words, and nothing says what the tell means.
 // - Dropping among them is a threat. A bully she has read gives way to it, and goes home, unless its boss is there.
-// - A hungry beast she has read will take food from her hand, even in the middle of rushing her.
+// - A hungry beast will take food from her hand, even in the middle of rushing her. It smells what she's carrying from ten
+//   paces: up goes its nose, and round, and the smell can be seen going over to it.
+// - Whoever she has fed sits down to Tamsin's table and cooks: what it ate is back there after her next rest.
 // - They fight whoever fights them. While she hasn't raised a blade or a lid to them (or has stopped, and run), what they
-//   go for is the scruff of her neck: she can roll out of it or put her guard up to it, and if it lands she's thrown out.
+//   go for is the scruff of her neck: she can roll out of it or put her guard up to it, and if it lands she's thrown out,
+//   once. After that it's a shove, and they've shown her. Neither is a fall, and the world hears nothing of it.
 //   Once she stands, each fights the way its motive would (HOW), and combat.js does the fighting with it.
 // - A beaten beast sits down hurt till she rests. That's all a fight gets her: the world has nothing to say to a blow
 //   except to a bully she had already read. Food moves a beast for good, so reading them stays the better road.
@@ -44,15 +47,12 @@ const READ = 1.5, READ_KNOWN = 0.45; // holding still this long reads a beast; a
 const DROP = 2.4, SHOCK = 5.5; // a drop from this high is a threat to every beast this near
 const CLOSE = 4.6, OFF = 7.5;  // nearer than this, a beast that's after her squares up; further, and it's running again
 const STOOD = 5;               // this long after she last raised a blade or a lid, she's running again
+const SMELT = 11, OUT = 3600, LET = 9; // a dish is smelt from this far; nobeast throws her out twice in this many seconds; and for this many after she's been thrown or shoved, they let her be
 
 // Every sentence here is new unless it says otherwise. {who} is a beast's own name in FACES.
 const WORDS = {
-  thrown: "They throw out anybeast who doesn't stand up to them.",            // new
   robbed: '{who} has {dish} before the other can reach it.',                   // was: "The one with the sack has…"
   robs: '{who} has {dish} out of your satchel.',                               // was: "It has…"
-  // what would move it: the second half of a reading, for whoever goes on looking, till she has done it once
-  food: '{who} would leave them for food.', force: '{who} gives way to a show of strength.', robber: '{who} would take whatever you held out, and stay.',
-  sick: '{who} would sooner be home.', crowd: "{who} will go when the others go.", none: 'Nothing you could hold out would move {who}.', // (the world: "only great empathy reaches it")
 };
 const words = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '').trim();
 
@@ -99,7 +99,7 @@ const FACES = {
     food: "I'll look after that.", table: 'I put it all back. It took two trips.' },
   // the ash bridge
   bridge1: { is: 'opportunism/hares', by: 'the hare with its pack on', size: 1.1, o: { helm: 'kettle', cloth: 0x74643e, scarf: WHITE, pack: 0x8a6a3a, held: 'crook' }, do: 'ready',
-    tell: 'stands half turned to the road, with its pack already on',
+    tell: 'stands half turned to the road',
     food: 'Is that an offer? I take offers.', go: "Well, that's him done. The hill's paying.", table: "It's warm, and nobeast's asked what I'm worth." },
   bridge2: { is: 'opportunism/sleepers', by: 'the sleek dormouse', size: 1.5, o: { fat: 1.1, helm: 'kettle', helmC: TIN, coat: 0x4a3e30, sash: GOLD, held: 'knife' }, do: 'size',
     tell: 'looks over everybeast who crosses, and picks out the small ones',
@@ -211,7 +211,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const beasts = new Map(); // member -> what the frame knows of it
   const learned = new Set(); // motives she has read, so the next of the kind is quicker
   const awed = new Set();    // crews who have just seen her put their captain down: they've no wish to be next. Till she rests
-  let note = '', noteT = 0, focus = null, asleep = false, shake = 0, time = 0, stoodT = -99, struckT = -99, grabbed = null, looked = { m: null, t: -99 }, watching = null, sore = null, sat = false;
+  let note = '', noteT = 0, focus = null, asleep = false, shake = 0, time = 0, stoodT = -99, struckT = -99, grabbed = null, looked = { m: null, t: -99 }, watching = null, sore = null, soreT = 0, outT = -1e9, sat = false, smell = null;
   const tell = (text, t = 4.5) => { note = text; noteT = t; };
   const X = () => given || globalThis.__gs?.X, combat = () => X()?.sys?.combat;
   const motiveOf = (m) => G.one(m, 'motive'), prop = (m, p) => G.one(motiveOf(m), p) === YES;
@@ -219,7 +219,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const says = (b, k) => { let t = b.face_[k]; if (typeof t === 'function') t = t((o) => [...beasts.values()].some((x) => x.m === `member/${o}` && x.mode === 'guest' && x.place === b.place)); return t || ''; };
   /** It says it itself, over its own head, and nothing stops. */
   const voice = (b, k) => { const t = says(b, k); if (t) X()?.murmur?.({ id: `${b.m}/${k}`, who: b.m, text: t, r: 18, up: b.f.top + 0.35, through: true, over: true }); };
-  const flag = (k, v) => X()?.body?.flag?.(`crews/${k}`, v);
+  const flag = (k, v) => X()?.body?.flag?.(`crews/${k}`, v), rung = () => G.one('mercy/bell', 'state') === 'rung';
   const by = (b) => Cap(b.face_.by);
   // every beast of a crew, and every beast whose last crew it was: leaving retracts memberOf and asserts leftCrew, and
   // one that drifts to another crew has both
@@ -371,20 +371,20 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   // ---------------------------------------------------------------- the camps' smoke: dark against the pale sky and tall, so a fire shows over a wall and out of the fog (near it she can see the fire, and the smoke thins away)
   const smokes = Object.entries(lib.camps).map(([place, c]) => {
     const mat = new THREE.MeshBasicMaterial({ color: 0x4e4642, transparent: true, opacity: 0.6, depthWrite: false }), y = lib.height(c.x, c.z);
-    const puffs = Array.from({ length: 15 }, () => { const o = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); layer.add(o); return o; });
-    return { place, puffs, step(t, on) { mat.opacity = 0.6 * clamp((Math.hypot(C.pos.x - c.x, C.pos.z - c.z) - 18) / 16); if (mat.opacity === 0) on = false; puffs.forEach((o, i) => { const k = (t * 0.045 + i / puffs.length) % 1, w = 0.5 + k * 2.1; o.visible = on; o.position.set(c.x + k * 3.4 + Math.sin(t * 0.5 + i) * 0.25, y + 1.2 + k * 30, c.z + k * 0.8); o.scale.set(w, w * 1.5, w).multiplyScalar(Math.min(1, (1 - k) * 4)); o.rotation.y = i * 1.3 + t * 0.1; }); } };
+    const N = 15, puffs = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, N), o = new THREE.Object3D(); puffs.frustumCulled = false; layer.add(puffs); // (one mesh a camp: a landmark, and it's to be seen from the tower)
+    return { place, step(t, on) { mat.opacity = 0.6 * clamp((Math.hypot(C.pos.x - c.x, C.pos.z - c.z) - 18) / 16); if (!(puffs.visible = on && mat.opacity > 0)) return; for (let i = 0; i < N; i++) { const k = (t * 0.045 + i / N) % 1, w = 0.5 + k * 2.1; o.position.set(c.x + k * 3.4 + Math.sin(t * 0.5 + i) * 0.25, y + 1.2 + k * 30, c.z + k * 0.8); o.scale.set(w, w * 1.5, w).multiplyScalar(Math.min(1, (1 - k) * 4)); o.rotation.y = i * 1.3 + t * 0.1; o.updateMatrix(); puffs.setMatrixAt(i, o.matrix); } puffs.instanceMatrix.needsUpdate = true; } };
   });
 
   // ---------------------------------------------------------------- the mill's hoist. A hungry beast at the fire hauls a sack of flour on a line that goes up over the roof, so the way her own rope will go is drawn in the air before she has one
   const hoist = (() => {
     const h = lib.hooks.find((k) => k.place === 'place/mill'), r = lib.camps['place/mill']?.ridge; if (!h || !r) return null;
     const x = h.hold.x, y0 = lib.height(x, line_.z), wheel = h.hold.z - 0.5, V = (a, b, c) => new THREE.Vector3(a, b, c), cord = lam(0xe0c480);
-    const at = [V(x, y0 + 1.25, line_.z + 0.42), V(x, line_.eave, line_.wall), V(x, line_.top, r.z), V(x, h.hold.y + 0.16, wheel)], up = V(0, 1, 0); // hand, eave, ridge, wheel
-    const seg = (a, b, w = 0.05) => { const o = new THREE.Mesh(BIT, cord); o.position.lerpVectors(a, b, 0.5); o.scale.set(w, a.distanceTo(b), w); o.quaternion.setFromUnitVectors(up, V(0, 0, 0).subVectors(b, a).normalize()); layer.add(o); return o; };
+    const all = new THREE.Group(); layer.add(all); const at = [V(x, y0 + 1.25, line_.z + 0.42), V(x, line_.eave, line_.wall), V(x, line_.top, r.z), V(x, h.hold.y + 0.16, wheel)], up = V(0, 1, 0); // hand, eave, ridge, wheel
+    const seg = (a, b, w = 0.05) => { const o = new THREE.Mesh(BIT, cord); o.position.lerpVectors(a, b, 0.5); o.scale.set(w, a.distanceTo(b), w); o.quaternion.setFromUnitVectors(up, V(0, 0, 0).subVectors(b, a).normalize()); all.add(o); return o; };
     for (let k = 0; k < 3; k++) seg(at[k], at[k + 1]);
-    const drop = seg(at[3], at[2]), sack = new THREE.Mesh(BAG, lam(0xe8d8ae)), rag = new THREE.Mesh(BIT, new THREE.MeshLambertMaterial({ color: 0xe8382c, side: THREE.DoubleSide })); drop.quaternion.identity(); rag.scale.set(0.5, 0.05, 0.34); layer.add(sack, rag);
+    const drop = seg(at[3], at[2]), sack = new THREE.Mesh(BAG, lam(0xe8d8ae)), rag = new THREE.Mesh(BIT, new THREE.MeshLambertMaterial({ color: 0xe8382c, side: THREE.DoubleSide })); drop.quaternion.identity(); rag.scale.set(0.5, 0.05, 0.34); all.add(sack, rag);
     const slope = at[2].distanceTo(at[1]); let lift = 0.3, was = 0, c = 0, pace = 1, rest = 0;
-    return { at, get c() { return c; }, /** Three heaves, a hold, and it runs back, and a breather, never the same twice. The red rag on the line climbs the roof as the sack goes up behind it. */
+    return { at, all, get c() { return c; }, /** Three heaves, a hold, and it runs back, and a breather, never the same twice. The red rag on the line climbs the roof as the sack goes up behind it. */
       step(t, dt, on) {
         if (rest > 0) { if ((rest -= dt) <= 0) c = 0; } else if ((c += dt * pace) > 9.4) { rest = 0.5 + Math.random() * 7; pace = 0.86 + Math.random() * 0.3; }
         const want = !on ? 0.3 : c < 3.6 ? Math.floor(c / 1.2 + 0.72) / 3 : c < 6 ? 1 : 0; lift += (want - lift) * Math.min(1, dt * (want < lift ? 1.6 : 5));
@@ -393,6 +393,15 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
         rag.position.lerpVectors(at[1], at[2], clamp(0.12 + lift * 0.8)); rag.position.x += 0.26; rag.position.y += 0.1; rag.rotation.set(-0.62, sin(t * 3) * 0.3, 0.2 + sin(t * 5) * 0.12);
         return on && c < 3.6 ? (c % 1.2) / 1.2 : on && c < 6 ? 1 : 0; // how far through a heave
       }, slope };
+  })();
+
+  // ---------------------------------------------------------------- what she's carrying, on the air: a wisp of it goes over to whichever hungry nose is nearest
+  const wisp = (() => {
+    const N = 7, mat = new THREE.MeshBasicMaterial({ color: 0xfff0cc, transparent: true, opacity: 0.5, depthWrite: false }), m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, N), o = new THREE.Object3D(); m.frustumCulled = false; m.visible = false; layer.add(m); let up = 0;
+    return (t, dt, b) => { // from her satchel to its nose, thin at both ends
+      up = clamp(up + (b ? dt : -dt) * 1.2); if (!(m.visible = up > 0)) return; if (b) wisp.to = b; b = wisp.to; mat.opacity = 0.5 * up; const x = P.pos.x - sin(P.face) * 0.25, z = P.pos.z - cos(P.face) * 0.25, y = P.pos.y + 0.75, h = b.pos.y + (b.f.top - 0.3) * (b.sits ? 0.75 : 1), L = Math.hypot(b.pos.x - x, b.pos.z - z) || 1, sx = (b.pos.z - z) / L, sz = -(b.pos.x - x) / L;
+      for (let i = 0; i < N; i++) { const k = (t * 0.26 + i / N) % 1, w = sin(k * PI), q = sin(k * 7 + t * 1.3) * 0.22 * w, r = 0.05 + 0.1 * w * (0.7 + 0.3 * sin(i * 2.4)); o.position.set(lerp(x, b.pos.x, k * 0.96) + sx * q, lerp(y, h, k) + w * 0.5, lerp(z, b.pos.z, k * 0.96) + sz * q); o.scale.set(r * 1.6, r, r * 1.6).multiplyScalar(w); o.rotation.y = i + t; o.updateMatrix(); m.setMatrixAt(i, o.matrix); } m.instanceMatrix.needsUpdate = true;
+    };
   })();
 
   // ---------------------------------------------------------------- what she's looking at: a pointer and a ring
@@ -407,7 +416,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const up_ = (b) => b.mode === 'chase' || b.mode === 'fight'; // it's after her
   /** Would it go for her: not once Mercy has rung, nor while its captain is fighting her or has just lost to her, nor when she let him off, nor while she's lying where
    *  she was thrown: that's one falling, and they'd not cross the yard to make it two. */
-  const hostile = (b) => b.loyal && !sore && !b.easy && !b.done && b.mode !== 'hurt' && !watching && !awed.has(b.crew) && G.one('mercy/bell', 'state') !== 'rung';
+  const hostile = (b) => b.loyal && !sore && !b.easy && !b.done && b.mode !== 'hurt' && !watching && !awed.has(b.crew) && !rung();
   /** What a beast makes of a body standing at p: how far, how far it can see through what lies between, and whether it does. */
   function sight(b, p) {
     her.set(p.x, p.y + 0.7, p.z); eye.set(b.pos.x, b.pos.y + 1.0 * b.f.size, b.pos.z);
@@ -492,18 +501,18 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   }
   const mine = (foe) => (foe ? beasts.get(foe.id) : null);
   /** They get up again when she rests. */
-  function mend(all) { for (const b of beasts.values()) { if (b.foe) disengage(b, 'idle'); if (!b.loyal || b.mode === 'leave' || (b.mode === 'hurt' && !all)) continue; b.mode = 'idle'; b.aware = 0; b.felled = b.quit = false; b.pos.copy(b.home); if (all) { b.life = 0; b.done = false; } } if (all) { awed.clear(); sat = false; } }
+  function mend(all) { if (G.one('mercy/bell', 'calledToSleep') === 'status/yes') return; for (const b of beasts.values()) { if (b.foe) disengage(b, 'idle'); if (!b.loyal || b.mode === 'leave' || (b.mode === 'hurt' && !all)) continue; b.mode = 'idle'; b.aware = 0; b.felled = b.quit = false; b.pos.copy(b.home); if (all) { b.life = 0; b.done = false; } } if (all) { awed.clear(); sat = false; } }
   let bound = false;
   function bind() { // the bus is there once the systems are
     const bus = X()?.bus; if (!bus || bound) return; bound = true;
     bus.on('hurt', ({ foe }) => { const b = mine(foe); if (b && foe.mv?.m.grab) grabbed = b; else if (watching && foe) for (const o of near()) react(o, 'hurt'); });
     bus.on('swing', () => { // she has struck at one that was only sitting there: it's a fight, from that blow on
-      stoodT = time; if (watching) return;
+      stoodT = time; if (watching || rung()) return;
       for (const b of near()) { const d = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z); if (b.foe || b.mode === 'hurt' || d > 2.6 || abs(b.pos.y - P.pos.y) > 1.4 || abs(diff(P.face, Math.atan2(b.pos.x - P.pos.x, b.pos.z - P.pos.z))) > 1.1) continue; sore = null; b.done = b.easy = false; awed.delete(b.crew); b.aware = 1; b.last.copy(P.pos); engage(b); rouse(b); }
     });
     bus.on('windup', ({ foe }) => { const b = mine(foe); if (b && b.mo !== 'conformity') struckT = time; });
     bus.on('hit', ({ foe }) => { const b = mine(foe); if (b) { const q = (HOW[b.mo] || HOW.hunger).quits; if (foe.alive && foe.life < foe.maxLife * q) b.quit = true; } else if (watching && foe.boss) for (const o of near()) react(o, 'hit'); });
-    bus.on('died', () => calm()); bus.on('rest', () => mend(true)); bus.on('wake', () => mend(false));
+    bus.on('died', () => calm()); bus.on('rest', () => mend(true)); bus.on('wake', () => { mend(false); again(); });
     bus.on('captain', ({ id, on, won }) => captain(id, on, won));
     bus.on('spared', ({ id }) => { for (const b of near()) if (G.one(b.crew, 'bossedBy') === `captain/${id}`) react(b, 'spared'); });
     bus.on('turned', ({ id }) => { for (const b of near()) if (G.one(b.crew, 'bossedBy') === `captain/${id}`) react(b, 'won'); });
@@ -581,15 +590,14 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       if (b.t > (b.runs ? 4.5 : b.follows ? 7 : 6) && (!seen || b.t > 8.2)) { layer.remove(b.g); b.f.rig.mesh.material.dispose(); beasts.delete(b.m); sync(); }
     }
   }
-  /** Caught. The thief takes what she carries and is satisfied; anybeast else throws her out, and the world keeps the fall. */
+  /** Caught. The thief takes what she carries and is satisfied; anybeast else throws her out, once, and after that shoves her off and lets her be a while. */
   function caught(b) {
-    const food = held()[0], aim = b.face; if (b.foe) disengage(b, 'back');
+    const food = held()[0], aim = b.face, out = time - outT > OUT; if (b.foe) disengage(b, 'back');
     if (food && prop(b.m, 'robs') && G.one(b.m, 'sated') !== YES && G.fire(robbery(b.m, food)).fired) { b.mode = 'flinch'; b.t = 0; b.stun = 4; b.away = undefined; b.mood = 'calm'; tell(words(WORDS.robs, { who: by(b), dish: dish(food) })); return; }
-    let n = 1; while (G.one(`event/fall${n}`, 'kind')) n++;
-    G.fire({ machine: 'custom/falling', transition: 'fall', params: { who: PAGE, place: b.place, foe: G.one(b.m, 'memberOf'), lacked: near().filter(up_).length > 1 ? 'demand/crowd' : 'demand/windup', event: `event/fall${n}` } }); // the crew is the foe: it's what is `at` the place
-    P.vel.set(sin(aim) * 6, 6.5, cos(aim) * 6); calm();
-    b.mode = 'flinch'; b.t = 0; b.stun = 1.1; b.away = undefined; b.mood = 'calm'; b.re = { k: 'throw', t: 0, T: 0.7 };
-    if (!flag('thrown')) { flag('thrown', 1); tell(WORDS.thrown, 6); } sore = new THREE.Vector3(0, -99, 0); onCaught(b);
+    const me = combat()?.me; if (out) P.vel.set(sin(aim) * 6, 6.5, cos(aim) * 6); else if (me) { me.kx = sin(aim) * 9; me.kz = cos(aim) * 9; } calm();
+    b.mode = 'flinch'; b.t = 0; b.stun = 1.1; b.away = undefined; b.mood = 'calm'; b.re = { k: 'throw', t: 0, T: 0.7 }; soreT = time;
+    if (!out) { sore = P.pos.clone(); return; }
+    outT = time; flag('thrown', 1); sore = new THREE.Vector3(0, -99, 0); onCaught(b);
   }
   const calm = () => { for (const b of beasts.values()) if (b.loyal && b.mode !== 'leave' && b.mode !== 'hurt') { if (b.foe) disengage(b, b.felled ? 'hurt' : 'back'); if (b.mode === 'hurt') { b.done = true; continue; } b.aware = 0; b.mode = 'back'; b.t = 0; } };
 
@@ -598,16 +606,18 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const robbery = (m, food) => ({ machine: 'custom/allegiance', transition: 'rob', params: { ...base(m), motive: motiveOf(m), food } });
   const threat = (b) => ({ machine: 'custom/allegiance', transition: 'intimidate', params: { ...base(b.m), motive: b.motive, boss: G.one(b.crew, 'bossedBy'), seen: seenOf(b.m), people: b.kin, home: homeOf(b.kin) } });
   const dish = (f) => (G.one(f, 'name') || f).replace(/ from (Tamsin's pot|the Library's larder)$/, '');
-  const moves = (m) => { // what might move it, from its motive's own facts
-    return prop(m, 'intimidated') ? WORDS.force : prop(m, 'robs') ? WORDS.robber : prop(m, 'takesBribes') ? WORDS.food : prop(m, 'goesHome') ? WORDS.sick : prop(m, 'followsCrowd') ? WORDS.crowd : WORDS.none;
-  };
-  /** What she sees it do; and, for as long as she goes on looking, what that says about it. Neither stays up for ever. */
-  const reading = (b) => { const t = time - looked.t; return t < 5 ? `${b.face_.tell ? `${by(b)} ${b.face_.tell}` : `It ${G.one(b.m, 'tell')}`}.` : t < 9.5 && !flag(`moved/${b.motive}`) ? Cap(words(moves(b.m), { who: b.face_.by })) : ''; };
+  /** What she sees it do. It doesn't stay up for ever, and nobeast says what it means. */
+  const reading = (b) => (time - looked.t < 6 ? `${b.face_.tell ? `${by(b)} ${b.face_.tell}` : `It ${G.one(b.m, 'tell')}`}.` : '');
   function watch(b) {
     if (!G.fire({ machine: 'custom/allegiance', transition: 'watch', params: { ...base(b.m), seen: seenOf(b.m) } }).fired) return;
     learned.add(b.motive); flag('read', (flag('read') || 0) + 1);
     looked = { m: b.m, t: time }; note = ''; noteT = 0;
   }
+  /** Whoever she has fed is at Tamsin's table by now, and the table's where dishes come from: what each of them ate, it has made again. (The world's to allow: custom/allegiance cook.) */
+  function again() {
+    for (const f of FOODS) { const m = G.one(f, 'eatenBy'); if (m && G.one(m, 'at') === LIBRARY) G.fire({ machine: 'custom/allegiance', transition: 'cook', params: { member: m, food: f } }); }
+  }
+  const hungry = (b) => prop(b.m, 'takesBribes') && b.mode !== 'hurt' && b.mode !== 'watch';
   /** She has come down from a height of `h`. Among a crew, that's a threat. */
   function landed(h) {
     const close = near().filter((b) => b.mode !== 'hurt' && b.mode !== 'watch' && Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) < SHOCK && abs(b.pos.y - P.pos.y) < 2);
@@ -623,20 +633,21 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       } else { bully.runs = false; tell(`It won't break with ${name(f.params.boss)} there to see.`); }
     } else if (unread) tell('One of them flinches harder than the rest.');
   }
-  /** An offer the world would allow: food in her satchel, and a hungry beast she has read, near enough to take it. One that
-   *  she's read and that doesn't want it can be offered it too: it says so, and the world hears nothing. */
+  /** An offer the world would allow: food in her satchel, and a hungry beast near enough to take it. One she hasn't read
+   *  she reads as she holds it out: they're face to face. One that she has read and that doesn't want it can be offered it
+   *  too: it says so, and the world hears nothing. */
   function offer() {
-    const food = held()[0]; if (!food || P.mode !== 'walk' || watching) return null;
-    let best = null, bd = 5, other = null, od = 3.2;
+    const food = held()[0]; if (!food || P.mode !== 'walk' || watching || rung()) return null;
+    let best = null, bd = 5, other = null, od = 3.2; const text = `Hold out ${dish(food)}`;
     for (const b of near()) {
-      const L = b.pos.distanceTo(P.pos), seen = watched(b.m), d = L + (seen ? 0 : 2.6); if (abs(b.pos.y - P.pos.y) >= 1.6) continue;
+      const L = b.pos.distanceTo(P.pos), seen = watched(b.m), d = L + (seen ? 0 : 1.6); if (abs(b.pos.y - P.pos.y) >= 1.6) continue;
       if (prop(b.m, 'takesBribes')) { if (d < bd) { best = b; bd = d; } } else if (seen && L < od && !up_(b) && b.mode !== 'flinch' && b.mode !== 'watch') { other = b; od = L; }
     }
     const thief = near().find((b) => prop(b.m, 'robs') && G.one(b.m, 'sated') !== YES);
-    if (!best) { if (!other || !says(other, 'food')) return null; if (other === thief && G.may(robbery(thief.m, food)).fired) return { text: `Hold out ${dish(food)}`, go: 'offer', f: robbery(thief.m, food), food, to: thief, thief }; return { text: `Hold out ${dish(food)}`, go: () => refused(other) }; }
-    if (!watched(best.m)) return stood() ? null : { text: `It's looking at ${dish(food)}.` }; // (not between her blows)
-    const f = thief ? robbery(thief.m, food) : { machine: 'custom/allegiance', transition: 'lure', params: { ...base(best.m), motive: best.motive, food, seen: seenOf(best.m) } };
-    return G.may(f).fired ? { text: `Hold out ${dish(food)}`, go: 'offer', f, food, to: best, thief } : null;
+    if (!best) { if (!other || !says(other, 'food')) return null; if (other === thief && G.may(robbery(thief.m, food)).fired) return { text, go: 'offer', f: robbery(thief.m, food), food, to: thief, thief }; return { text, go: () => refused(other), to: other }; }
+    const f = thief ? robbery(thief.m, food) : { machine: 'custom/allegiance', transition: 'lure', params: { ...base(best.m), motive: best.motive, food, seen: seenOf(best.m) } }, p = { text, go: 'offer', f, food, to: best, thief };
+    if (!watched(best.m)) return stood() ? null : { ...p, f: null, go: () => { watch(best); looked.t = -99; if (G.fire(f).fired) offered(p); } }; // (not between her blows)
+    return G.may(f).fired ? p : null;
   }
   function refused(b) { X()?.sys?.combat?.act?.('offer', 1); b.face = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z); b.re = { k: 'no', t: 0, T: 1.4 }; voice(b, 'food'); }
   function offered(p) {
@@ -660,7 +671,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     if (td < 2 && td < bd) return { text: 'Talk to Tamsin', go: 'talk' };
     if (!best) return null;
     const f = { machine: 'custom/taking', transition: 'take', params: { who: PAGE, place: 'place/library', thing: best.id } };
-    return G.may(f).fired ? { text: `Take ${dish(best.id)}`, go: 'take', f } : null;
+    return G.may(f).fired ? { text: `Take ${dish(best.id)}`, go: 'take', f, d: bd } : null;
   }
 
   // ---------------------------------------------------------------- how each stands. The rig (foes.js) has the poses; what makes one beast itself is laid over them
@@ -703,10 +714,12 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   function pose(b, dt) {
     const f = b.f, r = f.rig, t = time + b.phase, D_ = DO[b.face_.do] || DO.apart, here = G.at() === b.place;
     if (b.mode === 'fight') return; // combat has it
-    V.speed = b.speed / r.size; V.run = clamp((V.speed - 2) / 2.4); V.act = null; V.look = 0; V.up = V.lean = 0; let own = 0, sad = 0, eat = -1;
+    V.speed = b.speed / r.size; V.run = clamp((V.speed - 2) / 2.4); V.act = null; V.look = 0; V.up = V.lean = 0; let own = 0, sad = 0, eat = -1, sniff = 0;
     if (b.mode === 'idle' && b.speed < 0.2 && b.aware <= NOTICED) {
       own = 1; D_.v(b, t, dt);
       if (gaze && b.camp && b.mo === 'hunger' && !b.hauls && !b.walk) { V.look = ang(b, hoist.at[2]); V.up = 0.5; } // the flour, on its way up
+      b.sits = A.a === 'sit' && V.act === A;
+      if (b === smell) { own = 0; V.look = clamp(diff(b.face + (b.twist || 0), Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.1, 1.1); V.up = 0.3 + (t % 2.4 < 1.1 ? abs(sin(t * 9)) * 0.22 : 0); sniff = 1; } // round comes its nose, and it sniffs, with a paw on its belly
     } else if (b.mode === 'idle' || b.mode === 'back') { if (b.speed < 0.2 && b.aware > NOTICED) V.up = -0.05; }
     else if (b.mode === 'watch' && b.speed < 0.2) { own = b.mo === 'antisocial' ? 1 : 0; if (own) as('sit'); else V.look = sin(t * 0.7) * 0.2; }
     else if (b.mode === 'hurt') { as(b.mo === 'revenge' ? 'kneel' : 'sit'); sad = 1; V.look = b.mo === 'revenge' && here ? ang(b, P.pos) : sin(t * 0.4) * 0.3; }
@@ -727,10 +740,12 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     if (!b.walk || b.mode !== 'idle') b.look = b.mode === 'idle' && b.aware <= NOTICED ? clamp(V.look, -0.2, 0.2) : 0; // (what it takes in turns less far than its head does: it's minding its own business)
     r.pose(dt, V); b.k += ((own && b.mode === 'idle' ? 1 : 0) - b.k) * Math.min(1, dt * 8);
     if (b.k > 0.02 && (!b.re || b.re.t < 0)) D_.j(r.j, b.k, t, b);
+    if (sniff) { to(r.j.armL, 'x', -0.75, 1); to(r.j.armL, 'z', -0.5, 1); to(r.j.foreL, 'x', -1.7 + sin(t * 3) * 0.12, 1); bend(r.j, 1, -0.06); }
     if (sad) { hug(r.j, 0.85); bend(r.j, 1, 0.22, 0.3 + sin(t * 1.6) * 0.04); }
     if (eat >= 0) { r.j.hips.position.y -= b.place === LIBRARY ? 0.1 : 0; arms(r.j, 0.9, -0.95, -0.2, -1.05, -0.85 - eat * 0.6, 0.2, -1.1 - eat * 0.9); bend(r.j, 1, 0.12, V.look ? 0 : 0.14); }
     if (e?.k === 'cheer' && e.t >= 0) r.j.hips.position.y += abs(sin(e.t * 9)) * 0.14;
-    b.g.rotation.y = b.face;
+    b.twist = lerp(b.twist || 0, sniff ? clamp(diff(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.8, 1.8) : 0, Math.min(1, dt * 2.6)); // (its nose turns it round, with its eyes half shut: what it can see is still by the way it sat)
+    b.g.rotation.y = b.face + b.twist;
     const shown = b.loyal && b.mode !== 'leave' && b.mode !== 'hurt' && b.mode !== 'watch' && (b.aware > 0.08 || b.mode === 'chase'), hot = b.mode === 'chase' ? 1 : b.aware;
     f.mark.visible = shown;
     if (shown) {
@@ -745,8 +760,14 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     bind(); time += dt; noteT = Math.max(0, noteT - dt); shake = Math.max(0, shake - dt);
     const here = G.at(), me = combat()?.me; list();
     if (me && (me.guard || me.st === 'attack')) stoodT = time; // a lid up is standing up to them as much as a blade is
-    if (sore && P.mode === 'walk') { if (sore.y < -90) sore.copy(P.pos); else if (sore.distanceTo(P.pos) > 3) sore = null; } // up on her feet and off again
+    if (sore && P.mode === 'walk') { if (sore.y < -90) sore.copy(P.pos); else if (sore.distanceTo(P.pos) > 3 && time - soreT > LET) sore = null; } // up on her feet and off again
     if (grabbed) { const b = grabbed; grabbed = null; if (P.mode === 'walk') caught(b); }
+    // the nearest hungry one that isn't after her smells what she has with her
+    const has = P.mode === 'walk' && !watching && !asleep && !stood() && !rung() && held().length > 0; let sd = has ? SMELT : 0; const had = smell; smell = null;
+    if (has) for (const b of near()) { if (!hungry(b) || b.hauls || (b.mode !== 'idle' && b.mode !== 'back') || b.aware > NOTICED || abs(b.pos.y - P.pos.y) > 4) continue; const d = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) - (b === had ? 1.5 : 0); if (d >= sd) continue; if (b.airT === undefined || time - b.airT > 0.4) { b.airT = time; b.air = !blocked(her.set(P.pos.x, P.pos.y + 1, P.pos.z), eye.set(b.pos.x, b.pos.y + 1.1, b.pos.z)); } if (b.air) { sd = d; smell = b; } }
+    if (smell && smell !== had) smell.nose = 0;
+    if (smell && (smell.nose += dt) % 7 < dt) X()?.sys?.sound?.cue?.('rumble', {}, smell.pos); // and its belly's heard
+    wisp(time, dt, smell);
     for (const b of [...beasts.values()]) {
       if (b.late) { if (b.place === here) continue; b.late = false; b.g.visible = true; }
       const far = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z);
@@ -791,7 +812,8 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     }
     if (burst.visible) { burst.userData.t += dt; const k = burst.userData.t / 0.5; burst.scale.setScalar(1 + k * SHOCK); burst.material.opacity = 0.7 * (1 - k); if (k >= 1) burst.visible = false; }
     // the sack on the mill's hoist, while there's a beast on the end of the rope with nothing else on its mind, and nobeast overhead to be looked up at
-    if (hoist && Math.hypot(hoist.at[2].x - P.pos.x, hoist.at[2].z - P.pos.z) < 70) {
+    const off = hoist ? Math.hypot(hoist.at[2].x - P.pos.x, hoist.at[2].z - P.pos.z) : 0; if (hoist) hoist.all.visible = off < 90;
+    if (hoist && off < 70) {
       let m = null; for (const b of beasts.values()) if (b.hauls && b.loyal && b.place === 'place/mill' && b.mode === 'idle' && b.aware <= NOTICED && b.pos.distanceTo(b.home) < 0.5) m = b;
       const on = !!m && P.pos.y - m.pos.y < 3;
       heave = hoist.step(time, dt, on); gaze = on && hoist.c > 2 && hoist.c < 6;
@@ -812,7 +834,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   }
   /** Overheard: one that has left Tally, at Tamsin's table or home again, on what that's like. */
   function murmur() {
-    const at = G.at(), out = []; if (asleep || P.mode !== 'walk') return out;
+    const at = G.at(), out = []; if (asleep || P.mode !== 'walk' || G.one('mercy/bell', 'calledToSleep') === YES) return out; // (and at the last, they sleep: story.js has where)
     for (const b of beasts.values()) if (b.mode === 'guest' && b.place === at) { const k = at === LIBRARY ? 'table' : 'home', t = says(b, k); if (t) out.push({ id: `${b.m}/${k}`, who: b.m, text: t, r: 4.5, up: b.f.top + 0.35 }); }
     return out;
   }
@@ -830,7 +852,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     /** A crew's beast as itself, with its pot off, for anything else that draws one or speaks of it (a companion, the
      *  supper): `by` is what it's called, says('table') its line, make({ held: 'bow' }) a rig of it, carrying that. */
     beast: (m) => { const f = faceOf(m, motiveOf(m), G.one(m, 'kin'), 0); return { by: f.by, sp: f.sp, size: f.size, says: (k) => (typeof f[k] === 'function' ? f[k](() => true) : f[k]) || '', make: (more) => figure(f, false, LIBRARY, more).rig }; },
-    get focus() { return focus; }, get shake() { return shake; }, get chased() { return near().some(up_); }, get watching() { return watching; },
+    get focus() { return focus; }, get shake() { return shake; }, get chased() { return near().some(up_); }, get watching() { return watching; }, /** She has stood up to them, a moment ago: till then it's only a chase, and company draws no blood over it. */ get fought() { return stood(); },
     set asleep(v) { asleep = v; if (v) calm(); }, get asleep() { return asleep; },
   };
 }

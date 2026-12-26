@@ -9,6 +9,7 @@
 //
 // What the two fights share is here: makeCount (the strokes), makeStrips (blows laid along the floor), speak.
 import { makeBeast, DEMAND as D } from '../foes.js';
+import { solid } from './buzzard.js';
 
 const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k;
 const CHALK = 0xfff4dc, DIM = 0x8a7a60, INK = 0x17120d, RED = 0xff1408, GOLD = 0xf0c040;
@@ -156,7 +157,7 @@ export default (X, api) => {
   const CHAIR = at(6.6, -5.28, 0.24), FRONT = at(3.4, -2.6), TOOK = 'captains/took/tally', step_ = new THREE.Vector3();
   const arena = { ...land, get foe() { return stage === 'desk' ? CHAIR : FRONT; } };
   const FIRE = { machine: 'captain/tally', transition: 'beaten', params: { who: 'player/page', place: 'place/granary' } };
-  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0;
+  let stage = 'desk', t = 0, count = null, strips = null, own = null, was = null, wasI = -1, wasSt = '', straw = 0, recount = false, sumT = 0, from = null, moved = false, stung = false, waitT = 0, sat = 0, led = 0, lies = null;
   const may = () => G.may(FIRE).fired;
   // The sill of the granary's door is ten centimetres that belong to neither room (land.js, zones), so standing on it she
   // was out on the hill, with no way back in and the fight gone. It's his.
@@ -169,17 +170,17 @@ export default (X, api) => {
   const moves = [
     { id: 'one', t: 'melee', say: [1], w: 0.95, a: 0.13, r: 1.0, reach: 2.95, arc: 1.1, dmg: 28, step: 1.6, maxD: 3.4, cd: 2.6, sw: 'O', demand: D.parry, when: one },
     { id: 'two', t: 'combo', say: [2], maxD: 3.2, cd: 1.6, when: one, hits: [B('R', 0.62, 0.12, 20), B('L', 0.34, 0.95, 20)] },
-    { id: 'three', t: 'combo', say: [3], maxD: 3.2, cd: 2.4, when: one, hits: [B('R', 0.62, 0.12, 20), B('L', 0.34, 0.12, 20), B('O', 0.34, 1.15, 28, { arc: 1.2, reach: 2.95, step: 2 })] },
+    { id: 'three', t: 'combo', say: [3], maxD: 3.2, cd: 2.4, when: one, hits: [B('R', 0.62, 0.12, 20), B('L', 0.34, 0.12, 20), B('O', 0.34, 1.15, 24, { arc: 1.2, reach: 2.95, step: 2 })] },
     { id: 'lunge', t: 'lunge', say: [1], w: 0.72, a: 0.3, r: 0.9, dash: 6.6, reach: 2.1, arc: 1.3, dmg: 30, minD: 2, maxD: 9, cd: 3, sw: 'T', demand: D.sidestep },
     { id: 'spin', t: 'melee', say: [1], w: 0.72, a: 0.25, r: 0.95, reach: 2.9, arc: TAU, dmg: 23, step: 0, maxD: 1.7, cd: 8, sw: 'S', demand: D.reach },
-    { id: 'tithe', t: 'melee', tenth: true, red: true, w: 0.95, a: 0.16, r: 1.05, reach: 3.3, arc: 1.5, dmg: 24, knock: -3, step: 1.2, minD: 0.6, maxD: 4, cd: 10, sw: 'L', demand: D.roll },
+    { id: 'tithe', t: 'melee', tenth: true, red: true, w: 0.95, a: 0.16, r: 1.05, reach: 3.3, arc: 1.5, dmg: 20, knock: -3, step: 1.2, minD: 0.6, maxD: 4, cd: 10, sw: 'L', demand: D.roll },
     { id: 'five', t: 'custom', say: [5], sw: 'C', w: 0.9, r: 0.7, minD: 1, maxD: 11, cd: 12, run: five, landing: () => 99 },
     // he's lost count: the same blows, and not where they were
-    { id: 'twothree', t: 'combo', phase: 2, say: [2, 0, -3], maxD: 3.2, cd: 2.2, hits: [B('R', 0.58, 0.12, 20), B('L', 0.32, 0.12, 20), B('O', 0.78, 1.1, 30, { arc: 1.2, reach: 2.95, step: 2.2 })] }, // two; no, three
-    { id: 'threetwo', t: 'combo', phase: 2, say: [3], maxD: 3.2, cd: 2.4, hits: [B('L', 0.95, 0.12, 20), B('R', 0.32, 0.12, 20), B('T', 0.52, 1.05, 28, { arc: 0.9, reach: 3.1, step: 2.6 })] }, // three, and the first is late
+    { id: 'twothree', t: 'combo', phase: 2, say: [2, 0, -3], maxD: 3.2, cd: 2.2, hits: [B('R', 0.58, 0.12, 20), B('L', 0.32, 0.12, 20), B('O', 0.78, 1.1, 25, { arc: 1.2, reach: 2.95, step: 2.2 })] }, // two; no, three
+    { id: 'threetwo', t: 'combo', phase: 2, say: [3], maxD: 3.2, cd: 2.4, hits: [B('L', 0.95, 0.12, 20), B('R', 0.32, 0.12, 20), B('T', 0.52, 1.05, 24, { arc: 0.9, reach: 3.1, step: 2.6 })] }, // three, and the first is late
     { id: 'onetwo', t: 'combo', phase: 2, say: [1, -2], minD: 1, maxD: 6.5, cd: 4, hits: [B('T', 0.7, 0.16, 30, { a: 0.28, step: 5, arc: 1.0, reach: 2.3, demand: D.sidestep }), B('S', 0.52, 1.05, 27, { a: 0.25, arc: TAU, step: 0.4, reach: 2.9 })] }, // one; no, two
     { id: 'leap', t: 'slam', leap: true, phase: 2, say: [1], w: 0.95, a: 0.12, r: 1.0, radius: 2.3, high: 2.4, dmg: 34, minD: 1.6, maxD: 11, cd: 5, demand: D.roll },
-    { id: 'tally', t: 'combo', phase: 2, say: [5], bar: 4, maxD: 3, cd: 13, hits: [B('R', 0.7, 0.12, 18), B('L', 0.3, 0.12, 18), B('R', 0.3, 0.12, 18), B('L', 0.3, 0.12, 18), B('S', 0.76, 1.4, 32, { a: 0.26, red: true, arc: TAU, reach: 3.3, step: 0.6, demand: D.roll })] }, // the whole of it, by hand
+    { id: 'tally', t: 'combo', phase: 2, say: [5], bar: 4, maxD: 3, cd: 13, hits: [B('R', 0.7, 0.12, 15), B('L', 0.3, 0.12, 15), B('R', 0.3, 0.12, 15), B('L', 0.3, 0.12, 15), B('S', 1.1, 1.4, 27, { a: 0.26, red: true, arc: TAU, reach: 3.3, step: 0.6, demand: D.roll })] }, // the whole of it, by hand. The bar's long in coming: if the fourth stroke breaks her guard (0.9 s of it) there's still time to be out from under
   ];
 
   /** Four strokes and a bar, on the floor, from him to her. He says it standing; past half his life he doesn't wait for it to fall. */
@@ -197,7 +198,7 @@ export default (X, api) => {
   const RECOUNT = { t: 'custom', w: 99, sw: 'read', cd: 0, run(foe, mv, dt, { track }) { mv.st = undefined; mv.sw = 'read'; track(2); foe.rig.raise = 1; return mv.t > 1.9; }, landing: () => 99 };
 
   const def = {
-    life: 1235, speed: 3.5, r: 0.7, size: SIZE, poise: 125, keep: 2.6, acorns: 3000, sight: 14, moves, rig: () => tallyRig(X),
+    life: 720, speed: 3.5, r: 0.7, size: SIZE, poise: 125, keep: 2.6, acorns: 300, sight: 14, moves, rig: () => tallyRig(X),
     phases() { recount = true; },
   };
 
@@ -257,6 +258,7 @@ export default (X, api) => {
       mine(foe); stage = 'fight'; stung = false; calm(foe); foe.life = foe.maxLife; foe.poise = foe.maxPoise; foe.phase = 1; foe.mcd.fill(0); foe.lift = null; foe.stole = body.flag(TOOK) || 0; foe.rig.arm(true);
     },
     step(dt, foe) {
+      if (!foe.alive) { if (lies) { const x = lies.x - foe.pos.x, z = lies.z - foe.pos.z, d = Math.hypot(x, z), k = Math.min(1, (4.5 * dt) / (d || 1)); foe.vel.x = foe.vel.z = 0; foe.pos.x += x * k; foe.pos.z += z * k; } solid(X, foe.rig, 1.1); return; }
       const mv = foe.mv, m = mv?.m;
       foe.def.steals = m?.tenth ? 1 : 0;
       if (recount && foe.alive && !mv && foe.stun <= 0 && (foe.state === 'circle' || foe.state === 'approach')) { recount = false; strips.clear(); count.set(6, { wrong: 1 }); for (let k = 0; k < 6; k++) count.hit(); speak(X, WORDS.lost); foe.begin(RECOUNT); return; }
@@ -269,12 +271,19 @@ export default (X, api) => {
       }
       count.step(dt, foe.pos, foe.tall + 0.75); strips.step(dt, X.sys.combat.hurt, X.sys.combat.fx);
     },
+    /** Not across the well: it's the way down, and what she'd say to him comes before what she'd do there. */
+    falls(foe) {
+      lies = foe.pos.clone(); const w = lib.crossings?.find((c) => c.way === 'way/springhead/granary')?.top; if (!w) return lies; const x = lies.x - w.x, z = lies.z - w.z; if (Math.hypot(x, z) > 3.7) return lies;
+      const to = (a) => lies.set(w.x + Math.sin(a) * 3.7, foe.pos.y, w.z + Math.cos(a) * 3.7), out = () => Math.abs(lies.x - land.center.x) > 6.4 || Math.abs(lies.z - land.center.z) > 4.4;
+      let a = Math.atan2(x, z); const in_ = Math.atan2(land.center.x - w.x, land.center.z - w.z); for (let k = 0; k < 12; k++) { to(a); if (!out()) break; a += Math.sign(Math.atan2(Math.sin(in_ - a), Math.cos(in_ - a)) || 1) * 0.2; }
+      return lies;
+    },
     end(foe, won) { calm(foe); if (won) stage = 'down'; else { stage = 'up'; foe.home.copy(FRONT); } },
     /** Where he went down, on the boards. Till she spares him he goes on counting: the stick up, a finger along it notch by
      *  notch, and somewhere past the middle it stops. Spared, he leaves it lie. At the Library he has his hands free. */
     seat(rig, dt, c) {
       const here = c.restAt === c.place, spared = G.one('captain/tally', 'sparedBy') === 'player/page', k = here && !spared ? (sat % 10.5) - 4.5 : -1; rig.arm(false); rig.stick(here);
-      rig.sit = here ? (spared ? 2 : 1) : 0; rig.raise = k > 0 && k < 5 ? 1 : 0; rig.notch = k > 0 ? Math.min(6, Math.floor(Math.max(0, k - 0.7) / 0.42)) : 0; rig.pose(dt, SIT); if (!here) return;
+      rig.sit = here ? (spared ? 2 : 1) : 0; rig.raise = k > 0 && k < 5 ? 1 : 0; rig.notch = k > 0 ? Math.min(6, Math.floor(Math.max(0, k - 0.7) / 0.42)) : 0; rig.pose(dt, SIT); if (!here) return; solid(X, rig, 1.1);
       sat += dt; if (!spared && sat > 1.6) mutter(X, 'tally', 'spare', WORDS.fox, { quiet: 99 });
       if (G.holds('book/ledger')) { if ((led += dt) > 3.4) mutter(X, 'tally', 'idle', WORDS.mouse, { r: 14, quiet: 99 }); } else led = 0; // to her back, with it under her arm
     },

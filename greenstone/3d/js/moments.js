@@ -9,8 +9,11 @@
 //   didn't see (she was looking the other way, or in a fight) hasn't been, and comes again.
 // - AFTER: the smaller ones, seldom, for a place she knows. By the hour, the season, the weather and the story: where
 //   it's burnt there's nothing; with more of Mercy home there are more lamps, and more beasts out in the evening.
+// - FEASTS: the Library's calendar has five in it, and an autumn week with nothing. In its week each has one small thing, at
+//   the place of whoever keeps it, once a year. The First Fire's comes to whichever hearth she's resting by.
 // - THE WAY: what draws her on, now the beasts don't tell her where to go. Rue's next thing (people.next()) shows itself
 //   when she stands idle in the open or up on a height: a light in the fog, a sound on the wind, birds going over.
+// - THE KITCHEN: from the green, the light in at the front of it and the ladle on the pot, till she knows it's there.
 // - WAKING: the first morning. Ten seconds held on the hall, and any key ends it.
 //
 // Cost: nothing is drawn or thought about unless it's near and happening. Three pools (birds, lights, ripples: one draw
@@ -29,6 +32,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, k)
 /** Up and down again over a moment: 0 at both ends. */
 const swell = (t, len, rise = 0.25) => sm(t / (len * rise)) * sm((len - t) / (len * rise));
 const seeded = (text) => { let h = 2166136261; for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), h | 1); h ^= h + Math.imul(h ^ (h >>> 7), h | 61); return ((h ^ (h >>> 14)) >>> 0) / 4294967296; }; };
+const noise2 = (i) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; // the same each time
 const any = Math.random, some = (a, b) => a + any() * (b - a);
 
 // Whose ground each captain's is. While he stands it's his, and nothing happens in it but him.
@@ -52,6 +56,7 @@ export default function make(X) {
   const floor = (x, z, y = P.pos.y) => X.floorBelow(x, y + 4, z, 12)?.point.y ?? null;
   /** Open ground: the land itself, dry, with nothing built or standing on it there. */
   const open = (x, z) => { const h = lib.height(x, z), y = floor(x, z, h); return y !== null && Math.abs(y - h) < 0.35 && lib.waterAt(x, z) === null ? y : null; };
+  const paddle = (x, z) => { const h = lib.height(x, z), y = floor(x, z, h), w = lib.waterAt(x, z); return y !== null && Math.abs(y - h) < 0.35 && (w === null || w - h < 0.45) ? y : null; }; // or no deeper than a vole minds
   /** Is this on the screen, this far off, with nothing of the land's in the way? */
   function inView(p, near = 1, far = 40, edge = 0.8) {
     const d = flat(p, P.pos); if (d < near || d > far) return false;
@@ -290,6 +295,7 @@ export default function make(X) {
     c.place = G.at(); c.f = f; c.home = f.home; c.down = f.down; c.dark = (sky.night || 0) > 0.38; c.hour = sky.hour; c.dusk = c.hour > 16 && (sky.altitude ?? 30) < 8;
     c.season = f.season; c.rain = w.rain || 0; c.snow = w.snow || 0; c.wind = W.v ?? 0.6; c.siege = f.cast && !f.rung && !f.down.has('tally'); c.burnt = f.burnt.includes(c.place) || c.place === 'place/burning';
     const p = c.place.slice(6); c.under = /^(stacks|underhedge|barrowhalls|delvings|culvert|springhead)$/.test(p); c.in = c.under || /^(pollard|barnloft|granary)$/.test(p) || lib.indoors(P.pos);
+    const wk = X.sys.hearths?.week; c.week = wk?.n || 1; c.year = Math.floor((body.s.weeks || 0) / 52);
     c.out = !c.in; c.green = c.out && !c.burnt && !/^(ridge|holloway|ashbridge|tower|heron|carr)$/.test(p); c.day = !c.dark && c.rain < 0.3; return c;
   }
   const stands = (place) => { const who = GROUND[place]; return !!who && !facts().down.has(who) && G.one(`captain/${who}`, 'state') === 'standing'; };
@@ -343,6 +349,84 @@ export default function make(X) {
   const M = [];
   const first = (id, place, go, when, key = place) => M.push({ id, place: `place/${place}`, first: true, go, when, key: `seen/place/${key}` });
   const after = (id, places, go, when, much = 1) => M.push({ id, place: places, go, when, much });
+
+  // ================================================================ FEASTS: one small thing each, in its week
+  // finds.js has the calendar she reads; the weeks are the sky's wheel (sky.js, STARTS). They're first things, so one she
+  // didn't see comes again, as long as it's the week; and next year is another year.
+  const feast = (id, places, season, from, to, go, when) => M.push({ id: `feast/${id}`, place: [].concat(places).map((p) => `place/${p}`), first: true, go(c) { if (time < (this.next || 0)) return null; this.next = time + 1.4; return go(c); }, when: (c) => c.season === season && c.week >= from && c.week <= to && !c.siege && (!when || when(c)), get key() { return `feast/${id}/${c.year}`; } });
+  /** The line across in front of her eyes, clear all the way: [start, end], or null. */
+  function across(near, far, long, { at = open, tries = 12 } = {}) {
+    for (let i = 0; i < tries; i++) {
+      const p = ahead(near, far, { spread: 0.3, up: 0.7, tries: 2, at }); if (!p) continue; const s = any() < 0.5 ? 1 : -1, w = facing() + s * (1.57 + some(-0.35, 0.35)), at_ = (k) => [p.x + Math.sin(w) * k, p.z + Math.cos(w) * k]; let ok = true;
+      for (let k = -long; ok && k <= long; k += 1.5) ok = at(...at_(k)) !== null; if (!ok) continue;
+      const [ax, az] = at_(-long), [bx, bz] = at_(long); return [V(ax, at(ax, az) ?? 0, az), V(bx, at(bx, bz) ?? 0, bz)];
+    }
+    return null;
+  }
+
+  // The First Fire, at the end of winter, the Delvers': she's sitting by a fire. A mole comes in out of the dark with a coal in a
+  // pot, tips it on, and the fire gets up. It goes off with the pot under its arm.
+  const firstFire = () => {
+    const H = X.sys.hearths, h = H?.list.find((q) => q.lit && flat(H.seat(q.place), P.pos) < 4), home = h?.place === LIBRARY, seat = h && H.seat(h.place); if (!h) return null;
+    const F = home ? V(lib.hearth.x, 0.55, lib.hearth.z - 0.5) : h.pos.clone().setY(h.pos.y + 0.4), cx = F.x - camera.position.x, cz = F.z - camera.position.z, L = Math.hypot(cx, cz) || 1, rx = -cz / L, rz = cx / L; // rx, rz: across the picture
+    let from = null, to = null; const own = (seat.x - F.x) * rx + (seat.z - F.z) * rz > 0 ? 1 : -1; // whichever side she isn't
+    if (home) { to = V(lib.hearth.x - 0.05, 0, lib.hearth.z - 1.3); from = V(lib.hearth.x + 3.8, 0, lib.hall.z0 + 0.6); } // in at the front, and past the end of the table
+    else for (const [s, a, b] of [[-own, 1.05, -0.55], [-own, 1.2, 0.5], [own, 1.2, -0.9]]) { const x = F.x + rx * a * s + (cx / L) * b, z = F.z + rz * a * s + (cz / L) * b, x2 = F.x + rx * 6 * s + (cx / L) * b, z2 = F.z + rz * 6 * s + (cz / L) * b, y = floor(x, z, F.y), y2 = floor(x2, z2, F.y); if (y === null || y2 === null || Math.abs(y - y2) > 1.4 || Math.hypot(x - P.pos.x, z - P.pos.z) < 0.9 || X.solidBetween(a_.set(x, y + 0.9, z), b_.set(x2, y2 + 0.9, z2))) continue; to = V(x, y, z); from = V(x2, y2, z2); break; }
+    if (!to) return null;
+    const b = beast('feast/mole', 'mole', { size: 1.08, cloth: 0xb03a24, apron: 0xe8d8b0, held: ['bowl'] }), l = light(from.x, from.y + 0.7, from.z, 0.9, 0xff7a2a), r = b.rig.root; b.rig.held = 'bowl'; b.at(from.x, from.y, from.z, Math.atan2(to.x - from.x, to.z - from.z)); let n = 0, w = 0, done = 0;
+    return { secs: 24, at: r.position, need: 3, step(t, dt) {
+      if (n === 0) { if (walk(b, to.x, to.z, 1.25, dt)) { n = 1; w = 0; } }
+      else if (n === 1) { w += dt; r.rotation.y += Math.atan2(Math.sin(Math.atan2(F.x - r.position.x, F.z - r.position.z) - r.rotation.y), Math.cos(Math.atan2(F.x - r.position.x, F.z - r.position.z) - r.rotation.y)) * Math.min(1, dt * 6); b.step(dt, w > 0.5 && w < 2 ? 'offer' : null); if (w > 1.3 && !this.a) { this.a = 1; H.stoke?.(2.4); l.gone = true; cue('strikelight', {}, F); cue('settle', {}, F); for (let i = 0; i < 26; i++) bits(a_.set(F.x + some(-0.25, 0.25), F.y + 0.3, F.z + some(-0.15, 0.15)), 1, any() < 0.5 ? 0xffb040 : 0xff8428, { speed: 1.5, size: 0.06, life: 1.7, g: -1.4, up: 2.6, drag: 0.2 }); } if (w > 4.2) n = 2; }
+      else if (n === 2 && walk(b, from.x, from.z, 1.25, dt)) { b.off(); n = 3; }
+      if (n < 1 || !this.a) l.p.set(r.position.x + Math.sin(r.rotation.y) * 0.32, r.position.y + 0.62, r.position.z + Math.cos(r.rotation.y) * 0.32), l.k = 0.8 + 0.2 * Math.sin(time * 9);
+      void done;
+    }, end() { b.off(); l.gone = true; } };
+  };
+  feast('firstfire', ['library', 'fields', 'lammas', 'coppice', 'hillfoot', 'carr', 'delvings', 'barrows', 'springhead'], 'winter', 11, 13, firstFire);
+
+  // The Waking, the Sleepers': the leaves heave, and it's a dormouse. And there. And there. Each has a stretch, and goes off to see what's for breakfast.
+  feast('waking', 'coppice', 'spring', 1, 3, () => {
+    const p = []; for (let i = 0; i < 40 && p.length < 4; i++) { const q = ahead(5, 11, { spread: 0.45, up: 0.5, tries: 1 }); if (q && !p.some((o) => flat(o, q) < 1.3)) p.push(q); } if (p.length < 3) return null; const go = lib.spots?.['folk/sleepers']?.pos || p[0];
+    const l = p.map((q, i) => { const b = beast(`feast/wake${i}`, 'dormouse', { size: some(0.82, 1), cloth: [0xc87a20, 0xf0c860, 0xa86a28, 0x8a6a3a][i] }); b.at(q.x, q.y - 1.2, q.z, facing() + Math.PI + some(-0.6, 0.6)); b.off(); return { b, q, up: 0.8 + i * 1.7 }; });
+    return { secs: 17, at: V(p[0].x, p[0].y + 0.5, p[0].z), need: 2.5, step(t, dt) { for (const o of l) {
+      const k = t - o.up, r = o.b.rig.root; if (k < 0) continue; if (!o.a) { o.a = 1; r.visible = true; cue('rustle', {}, o.q); bits(a_.set(o.q.x, o.q.y + 0.2, o.q.z), 7, 0xb8803a, { speed: 1.3, size: 0.08, life: 0.7 }); }
+      if (k < 5.6) { const e = sm(k / 0.9), st = swell(k - 1.5, 2.6, 0.35); r.position.y = o.q.y - (1 - e) * 0.9; o.b.step(dt, null); if (k > 1.5 && k < 4.1) { const j = o.b.rig.j; j.armL.rotation.x -= 2.4 * st; j.armR.rotation.x -= 2.4 * st; j.head.rotation.x -= 0.5 * st; if (j.jaw) j.jaw.rotation.x = 0.5 * st; } }
+      else walk(o.b, go.x, go.z, 1.5, dt);
+    } }, end() { for (const o of l) o.b.off(); } };
+  });
+
+  // Jack-in-the-Green, the Hedge folk's: a bush goes by. It has feet, and two of them are dancing after it.
+  feast('jack', ['hedge', 'library'], 'summer', 1, 3, () => {
+    const w = across(6, 13, 7); if (!w) return null; const [a, z] = w, b = beast('feast/jack', 'mouse', { size: 1.1, cloth: 0x3f8f3a }), two = [beast('feast/dance0', 'mouse', { size: 0.9, cloth: 0xf0e8d0, smock: 0xe8dcb8, straw: true }), beast('feast/dance1', 'vole', { size: 0.92, cloth: 0x3a9a40, scarf: 0xd8482a })];
+    const g = thing('jack', (B) => { for (let i = 0; i < 4; i++) B.lump(mats.leaf, 0, 0.5 + i * 0.42, 0, 0.72 - i * 0.15, 0.4, 0.72 - i * 0.15, C([0x4f9a3a, 0x67ac40, 0x4a8a38, 0x86bc4a][i]), { n: 7, rings: 2 }); for (let i = 0; i < 9; i++) { const t = i * 2.4, y = 0.45 + i * 0.16, q = 0.72 - y * 0.27; B.lump(mats.cloth, Math.cos(t) * q, y, Math.sin(t) * q, 0.09, 0.09, 0.09, C([0xf4f0e0, 0xf0c040, 0xe86a7a][i % 3]), { n: 5, rings: 1 }); } });
+    const f = Math.atan2(z.x - a.x, z.z - a.z); b.at(a.x, a.y, a.z, f); two.forEach((o, i) => o.at(a.x - Math.sin(f) * (1.5 + i), a.y, a.z - Math.cos(f) * (1.5 + i), f)); let paces = 0;
+    return { secs: 15, at: g.position, need: 2.5, step(t, dt) { const end = walk(b, z.x, z.z, 1.15, dt), r = b.rig.root.position; g.position.set(r.x, r.y + 0.1 + Math.abs(Math.sin(t * 5)) * 0.1, r.z); g.rotation.y = Math.sin(t * 1.3) * 1.6 + t * 0.8; g.visible = !end; if (end) b.off();
+      two.forEach((o, i) => { const q = o.rig.root, u = t * 2.2 + i * 2.6, x = r.x - Math.sin(f) * (1.5 + i * 0.9) + Math.cos(f) * Math.sin(u) * 0.5, y = r.z - Math.cos(f) * (1.5 + i * 0.9) - Math.sin(f) * Math.sin(u) * 0.5; walk(o, x, y, 2, dt); q.position.y += Math.abs(Math.sin(t * 6 + i)) * 0.14; if (end) o.off(); });
+      if (!end && t > paces * 0.62) { paces++; cue(paces % 4 === 1 ? 'drumfeet' : 'tread', { n: 1, v: 1 }, r); } }, end() { b.off(); g.visible = false; for (const o of two) o.off(); } };
+  });
+
+  // Rush-bearing, the Carr folk's: two of them with a bundle on their shoulders as long as the pair of them, and a green trail after it.
+  // (Up to the Library only once she has rung: till then, by their own telling, it's a thing they used to do.)
+  feast('rushes', ['carr', 'library', 'hedge'], 'summer', 4, 7, () => {
+    const w = c.place === 'place/carr' ? across(5, 14, 5, { at: paddle }) : across(6, 14, 7); if (!w) return null; const [a, z] = w, f = Math.atan2(z.x - a.x, z.z - a.z), l = [['feast/bear0', { size: 1.02, cloth: 0x2a6ac8, straw: true }], ['feast/bear1', { size: 1, cloth: 0x1f4a90, band: 0xd83a4a }]].map(([k, o]) => beast(k, 'vole', o));
+    const g = thing('rushes', (B) => { for (let i = 0; i < 9; i++) { const u = (i % 3 - 1) * 0.12, v = Math.floor(i / 3) * 0.11 - 0.1; B.limb(mats.grass, V(u, v, -1.7 + noise2(i) * 0.3), V(u * 1.5, v, 1.7 + noise2(i + 9) * 0.35), 0.075, 0.03, C([0x8aa850, 0xa8b85c, 0x6f9440][i % 3]), { n: 4 }); } for (const u of [-0.7, 0.7]) B.box(mats.cloth, 0, -0.16, u, 0.44, 0.36, 0.09, C(0xc83a3a), { solid: false }); });
+    l.forEach((b, i) => b.at(a.x - Math.sin(f) * i * 2.1, a.y, a.z - Math.cos(f) * i * 2.1, f)); let bit = 0;
+    return { secs: 15, at: g.position, need: 2.5, step(t, dt) { const [p, q] = l.map((b) => b.rig.root.position), end = walk(l[0], z.x, z.z, 1.2, dt); if (!end) walk(l[1], p.x - Math.sin(f) * 2.1, p.z - Math.cos(f) * 2.1, 1.25, dt); for (const b of l) { b.rig.j.armR.rotation.x = -2.5; b.rig.j.foreR.rotation.x = -0.5; }
+      g.position.set((p.x + q.x) / 2, (p.y + q.y) / 2 + 1.12 + Math.sin(t * 7) * 0.02, (p.z + q.z) / 2); g.rotation.set(0, f, 0); if (end) { g.visible = false; for (const b of l) b.off(); } else if (t > bit) { bit = t + 0.35; bits(a_.copy(q).setY(q.y + 0.9), 2, 0x9ab84e, { speed: 0.4, size: 0.09, life: 1.6, g: 3, up: 0.1, drag: 0.5 }); if (!this.a || t > this.a + 4) { this.a = t; cue('rustle', {}, q); } } }, end() { g.visible = false; for (const b of l) b.off(); } };
+  }, (c) => c.place === 'place/carr' || c.f.rung);
+
+  // The Long Run, the Hares': seven of them, one after another, from one edge of the land to the other, and none of them looks round.
+  feast('longrun', ['fields', 'barrows', 'lammas', 'rookery'], 'summer', 10, 13, () => {
+    const w = across(7, 14, 10); if (!w) return null; const [a, z] = w, l = Array.from({ length: 7 }, (_, i) => ({ b: beast(`feast/run${i}`, 'hare', { size: some(0.9, 1.08), fur: [0xb09070, 0xa89078, 0xc8a070][i % 3], cloth: 0xf4f4ee, sash: [0xd83a3a, 0x2a7ac8, 0xe0b840][i % 3] }), go: 0.3 + i * 0.75 + (i === 6 ? 1.4 : 0) })); for (const o of l) { o.b.at(a.x, a.y, a.z, Math.atan2(z.x - a.x, z.z - a.z)); o.b.off(); }
+    return { secs: 13, at() { const o = l.find((q) => q.b.rig.root.visible); return o ? o.b.rig.root.position : null; }, need: 1.6, step(t, dt) { for (const o of l) { if (o.done || t < o.go) continue; const r = o.b.rig.root; r.visible = true; o.b.s.run = 1; if (walk(o.b, z.x, z.z, 8.2, dt)) { o.b.off(); o.done = true; } else if (!o.a && flat(r.position, P.pos) < 13) { o.a = 1; cue('scurry', { n: 4 }, r.position); } } }, end() { for (const o of l) o.b.off(); } };
+  });
+
+  // And the week in autumn with nothing written in it: a mouse comes out on the green with a bowl. It has a look round, and goes in again.
+  feast('empty', 'library', 'autumn', 3, 6, () => {
+    const to = ahead(6, 13, { spread: 0.4, up: 0.7, tries: 20 }), door = V(-12, 0.1, 13.4); if (!to || c.f.rung) return null; const d = flat(to, door), k = Math.min(1, 7 / d), x = to.x + (door.x - to.x) * k, z = to.z + (door.z - to.z) * k; if (open(x, z) === null && lib.indoors?.(V(x, 0.4, z)) === false && floor(x, z, 0.3) === null) return null;
+    const b = beast('feast/bowl', 'mouse', { size: 0.84, fur: 0xb98a5a, cloth: 0x7c6a54, held: ['bowl'] }), r = b.rig.root; b.rig.held = 'bowl'; b.at(x, floor(x, z, 0.4) ?? 0, z, Math.atan2(to.x - x, to.z - z)); let n = 0, w = 0; const f0 = Math.atan2(to.x - x, to.z - z);
+    return { secs: 24, at: r.position, need: 3, step(t, dt) { if (n === 0) { if (walk(b, to.x, to.z, 1.3, dt)) n = 1; } else if (n === 1) { w += dt; b.s.look = Math.sin(w * 1.1) * 1.1; b.step(dt, null); r.rotation.y = f0 + Math.sin(w * 0.55) * 0.5; if (w > 5.5) { b.s.look = undefined; n = 2; } } else if (n === 2 && walk(b, x, z, 1.05, dt)) { b.off(); n = 3; } }, end() { b.off(); } };
+  }, (c) => c.day && !c.f.rung);
 
   // The Library: the frame that's waiting for a bell creaks, and the ringer's rope knocks on it.
   let sway = 0;
@@ -533,6 +617,18 @@ export default function make(X) {
     return { secs: 14, at: b.position, need: 2, step(t) { const down = sm(t / 4), up = sm((t - 8.4) / 5), tug = t > 6.2 && t < 7.8 ? Math.abs(Math.sin((t - 6.2) * 3.9)) * 0.14 : 0; b.position.set(p.x + Math.sin(t * 1.4) * 0.05 * (1 - down), p.y + 0.25 + 4.4 * (1 - down) + 4.6 * up + tug, p.z); b.rotation.y = Math.sin(t * 0.6) * 0.8; if (!this.a) { this.a = 1; cue('bucket', { down: 1 }, p); } if (t > 4 && !this.b) { this.b = 1; cue('knock', {}, p); } if (t > 8.4 && !this.d) { this.d = 1; cue('bucket', {}, p); } if (t > 8.6 && any() < 0.12) trickle(a_.copy(b.position), 0xa8d0dc, 1); }, end() { b.visible = false; } };
   });
 
+  // Once the sky's red and the crews have gone down to the Library, the lid's off the old well: the bucket has been left standing at the
+  // foot of it, with its rope going up, and what comes down is the colour of the sky.
+  let well = null;
+  function openWell() {
+    const w = (lib.crossings || []).find((k) => k.way === 'way/springhead/granary'), p = w?.foot; if (!p) return;
+    const on = c.place === 'place/springhead' && G.one('way/springhead/granary', 'passable') === 'status/yes'; if (!on) { if (well) { well.g.visible = false; well.l.k = 0; } return; }
+    if (!well) { well = { g: thing('leftbucket', (B) => { B.stem(mats.wood, 0, 0, 0, 0.2, 0.26, 0.42, C(0x8a6a44), { n: 8, solid: false, cap: C(0x20303a) }); B.limb(mats.wood, V(-0.25, 0.4, 0), V(0, 0.66, 0), 0.02, 0.02, C(0x4a4a50), { n: 4 }); B.limb(mats.wood, V(0.25, 0.4, 0), V(0, 0.66, 0), 0.02, 0.02, C(0x4a4a50), { n: 4 }); B.limb(mats.cloth, V(0, 0.66, 0), V(0.05, 6, 0), 0.03, 0.03, C(0xd8c890), { n: 4 }); }), l: light(p.x, p.y + 3.4, p.z, 2.6, 0xff5a2c) }; well.g.position.set(p.x + 0.62, p.y, p.z - 0.5); }
+    well.g.visible = true; well.l.k = c.siege ? 0.75 + 0.1 * Math.sin(time * 1.3) : 0;
+  }
+  // and heard from the Library, when it goes: a long way off, up the hill
+  bus.on('fired', ({ f }) => { if (f.machine === 'fire/burning' && f.transition === 'toRedSky') { const a = Math.atan2(112 - P.pos.x, -40 - P.pos.z), p = V(P.pos.x + Math.sin(a) * 18, P.pos.y + 4, P.pos.z + Math.cos(a) * 18); later.push({ t: 9, go: () => cue('timber', { v: 1.2, low: 1, way: 1 }, p) }, { t: 10.6, go: () => cue('bucket', { down: 1, way: 1 }, p) }); } });
+
   // The Carr: a kingfisher, low over the water, there and gone.
   const kingfisher = () => {
     const p = water(4, 10); if (!p) return null; const f = facing(), s = any() < 0.5 ? 1 : -1, g = f + s * 1.45, sx = Math.sin(g), cz = Math.cos(g);
@@ -672,6 +768,7 @@ export default function make(X) {
     casting: { p: [-165, 9, -34.6], glow: [0xff7a2a, 2, 5], cue: 'mallet' }, granary: { p: [106.6, 11, -40], row: 1, cue: 'tick' }, ledger: { p: [106.6, 11, -40], row: 1, cue: 'tick' },
     ring: { p: [T.x, T.top + 3, T.z], birds: [9, ROOK, 0.65, 13, 0], cue: 'timber' }, eat: { p: [-12, 8, 20], glow: [RUSH, 2, 3], cue: 'ladle' },
   };
+  Object.defineProperty(WAY, 'left', { enumerable: true, get() { const l = X.sys.finds?.left?.[0], p = l?.pos; return p ? { p: [p.x, p.y + 2.5, p.z], glow: [0xffe0a0, 3, 3], birds: [3, ROOK, 0.75, 13, 0], cue: 'daw' } : null; } }); // something she's won is still lying there
   const nextIs = () => { try { return X.sys.people?.next?.(); } catch { return null; } };
   function way(id) {
     const w = WAY[id]; if (!w) return null; const p = V(...w.p), d = flat(p, P.pos); if (d < 16) return null;
@@ -697,6 +794,15 @@ export default function make(X) {
     if (up && time > knockAt && d > 13 && !busy()) { knockAt = time + 6; if (facts().has?.('tool/blade')) { knocks++; knockAt = time + some(8, 14) * clamp(1 + (knocks - 13) * 0.35, 1, 4.2); cue('millknock', { way: 1 }, V(-13.2, 3, 54.9)); } }
     if (d < 70 && time > puffAt) { puffAt = time + 0.42; bits(a_.copy(STACK), 1, c.dark ? 0x4c4a56 : 0xc4baae, { speed: 0.12, size: 0.42, life: 5, g: -0.32, up: 1.4, drag: 0.35 }); } // somebeast has a fire in there
     if (up || !wheel) return; const v = 0.42; turned += dt * v; if (turned > TAU) turned -= TAU;
+  }
+
+  // ---- the kitchen, from the green: warm in at the front of it, and the ladle on the side of the pot, till she's been in.
+  // (Its chimney's smoke is hearths.js's, and what's said in there when she's heard on the grass is people.js's.)
+  const DOORWAY = (() => { const l = light(lib.hearth.x + 0.4, 1.7, lib.hall.z0 + 1.1, 2.2, RUSH); l.far = true; return l; })(); let ladleAt = 0, ladles = 0;
+  function kitchen(dt) {
+    const d = flat(P.pos, DOORWAY.p), on = c.place === LIBRARY && !c.siege && P.pos.y < 14, want = on && !lib.indoors(P.pos) ? clamp((d - 6) / 8) * (c.dark || c.dusk ? 0.8 : 0.42) : 0; DOORWAY.k += (want * (0.94 + 0.06 * Math.sin(time * 6)) - DOORWAY.k) * Math.min(1, dt * 2);
+    if (!on || d > 60) return;
+    if (time > ladleAt && d > 9 && d < 40 && !busy() && !lib.indoors(P.pos)) { ladleAt = time + some(9, 15) * (1 + ladles * 0.25); if (body.flag('said/tamsin/first') || body.flag('ate')) ladleAt = time + 60; ladles++; cue('ladle', { way: 1 }, V(lib.table.x, 1, lib.table.z)); }
   }
 
   // ================================================================ THE FIRST MORNING
@@ -749,7 +855,7 @@ export default function make(X) {
   // ================================================================ when
   let place = null, came = 0, due = 30, tick = 0, now = null, idle = 0, callAt = 0, rest = 0, visits = 0, rnd = seeded('0');
   const lately = [], again = new Map(); // again: a first she missed, and when it may be tried once more
-  const fits = (m) => (m.first ? m.place === c.place : !m.place || m.place.includes(c.place)) && (!m.when || m.when(c));
+  const fits = (m) => (m.first && !Array.isArray(m.place) ? m.place === c.place : !m.place || m.place.includes(c.place)) && (!m.when || m.when(c));
   function start(m, r) { now = { m, r, t: 0, saw: 0, eye: 0, spoiled: false }; lately.push(m.id); if (lately.length > 5) lately.shift(); r.step?.(0, 1 / 60); }
   /** One wonder on the heels of another is a show. After any of them it's quiet a while, whatever else there is to see. */
   function finish() {
@@ -765,7 +871,7 @@ export default function make(X) {
   function arrive() { place = c.place; came = time; idle = 0; visits = (body.flag(`came/${place}`) || 0) + 1; body.flag(`came/${place}`, visits); rnd = seeded(`${place}/${visits}/${body.s.weeks}`); due = Math.max(due, time + (rnd() < 0.7 ? 9 + rnd() * 34 : 90)); }
   let called = null, calls = 0;
   function direct() {
-    look(); if (c.place !== place) arrive();
+    look(); openWell(); if (c.place !== place) arrive();
     if (wasDark === null) stepLamps(0, c);
     // set the scene where she can't see it being set
     if (c.place === 'place/hedge' || flat(P.pos, { x: 25, z: 40 }) < 60) { const d = DOORS[visits % DOORS.length]; if (d && !DOORS.some((q) => q.open) && !now && !c.siege && c.rain < 0.6 && time > (d.next || 0) && hidden(V(d.x, d.y + 0.8, 40.3), 24)) { ajar(d, 1); d.next = time + 150; } }
@@ -784,18 +890,18 @@ export default function make(X) {
   function always(dt) {
     if (rope && flat(P.pos, rope.position) < 45) { const g = clamp((c.wind ?? 0.6) - 0.35, 0, 1.6) * 0.022, k = g + sway * 0.16; rope.rotation.set(Math.sin(time * 1.9) * k * 0.6, 0, Math.sin(time * 1.55 + 1) * k); }
     if (wheel && flat(P.pos, wheel.position) < 95) wheel.rotation.x = -turned;
-    mill(dt); stepWorms(dt); stepLamps(dt, c);
+    mill(dt); kitchen(dt); stepWorms(dt); stepLamps(dt, c);
   }
 
   look();
   const self = {
     /** Every moment there is, for a test: { id, place }. `way` ones are way/<what people.next() calls it>. */
-    get list() { return [...M.map((m) => ({ id: m.id, place: m.first ? m.place : m.place || 'anywhere', first: !!m.first })), ...Object.keys(WAY).map((k) => ({ id: `way/${k}`, place: 'the open', first: false })), { id: 'waking', place: LIBRARY, first: true }]; },
+    get list() { return [...M.map((m) => ({ id: m.id, place: Array.isArray(m.place) ? m.place[0] : m.place || 'anywhere', first: !!m.first })), ...Object.keys(WAY).map((k) => ({ id: `way/${k}`, place: 'the open', first: false })), { id: 'waking', place: LIBRARY, first: true }]; },
     /** Make one happen now, whatever the hour. False if there's nowhere for it where she's standing. */
     play(id) {
       look(); if (now) { const n = now; now = null; n.r.end?.(); } if (id === 'waking') { beginWaking(); return !!wake; }
       if (/^door/.test(id)) { const d = DOORS.find((q) => seen(V(q.x, q.y + 0.8, 40.4), 3.5, 17)); if (d) ajar(d, 1); } if (/hare|molehill|lampmoths/.test(id)) idle = 99; if (id === 'washing') washed = false; if (/^count|barnlights/.test(id)) for (const l of LAMPS) if (l.tally) { l.on = 1; l.k = 1; l.up = true; }
-      const m = id.startsWith('way/') ? { id, go: () => way(id.slice(4)) } : M.find((q) => q.id === id), r = m?.go(c); if (!r) return false; start(m, r); return true;
+      const m = id.startsWith('way/') ? { id, go: () => way(id.slice(4)) } : M.find((q) => q.id === id); if (m) m.next = 0; const r = m?.go(c); if (!r) return false; start(m, r); return true;
     },
     get now() { return wake ? 'waking' : now?.m.id || null; }, get stats() { return { saw: now?.m.first ? +now.saw.toFixed(1) : null, spoiled: !!now?.spoiled, birds: birds.length, lights: lights.filter((l) => l.k > 0.01).length, rigs: rigs.size, lifted: { rope: !!rope, wheel: !!wheel, doors: DOORS.length, line: LINE.length, bar: !!bar, apples: APPLES.length } }; },
     lamps: LAMPS, get birds() { return birds; }, get lights() { return lights; },
@@ -809,6 +915,12 @@ export default function make(X) {
       if (birds.length) stepBirds(dt);
       if ((tick -= dt) <= 0) { tick = 0.35; if (!wake) direct(); }
       always(dt);
+    },
+    /** She's sitting by a fire and the world's holding still: the one thing that comes to her there is the First Fire. */
+    still(dt) {
+      if (!X.sys.hearths?.sitting) return; dt_ = dt; time += dt;
+      if (now) { now.t += dt; now.r.step?.(now.t, dt); witness(dt); X.sys.combat?.fx?.update?.(dt); if (now && (now.t > now.r.secs || (X.fade || 0) > 0.9)) finish(); return; }
+      if ((tick -= dt) > 0 || !X.sys.hearths.biding) return; tick = 0.5; look(); const m = M.find((q) => q.id === 'feast/firstfire'); if (m && fits(m) && !body.flag(m.key)) { const r = m.go(c); if (r) start(m, r); }
     },
     draw(dt) { drawBirds(); drawLights(); if (rings.length || pool.visible) drawRings(dt); if (wake && wake.k < 0.6) seeUpdate(camera, a_.copy(P.pos).setY(P.pos.y + 0.5), false); },
   };

@@ -12,7 +12,7 @@
 // opts:  size (1) · fur cloth pink belly belt band eye (colours) · helm ('pot' 'kettle' 'cone') · held (HELD below; an
 //        array gives several, the first shown) · off (HELD, in the left hand) · shield ('lid' 'board' 'shard') ·
 //        apron coat smock shawl hood specs straw spines (true or a colour) · fat thin (1 is ordinary) · old (0 to 1)
-//        · see (thins when it stands between the camera and her) · shadow (true: a dark patch at its feet)
+//        · shadow (true: a dark patch at its feet)
 // rig:   root pose(dt, s) glow(hex, k) show(name, on) · j (the joints by name: hips chest head armL foreL handL armR
 //        foreR handR legL ... or body neck head wingL wingR ... for birds) · height size kind species
 //        Anything added to a joint (rig.j.handR.add(mesh)) goes where it goes.
@@ -22,7 +22,7 @@
 //        or { a } alone, for how it stands: guard brace roll (k) stagger down (k) sit sleep drink reach carried talk
 //          offer wave stir cower point kneel climb slide fall
 import * as THREE from 'three';
-import { seeThrough } from './seethrough.js';
+import { veil } from './seethrough.js';
 
 const SPH = new THREE.SphereGeometry(1, 7, 5), BALL = new THREE.SphereGeometry(1, 5, 4), BOX = new THREE.BoxGeometry(1, 1, 1),
   CYL = new THREE.CylinderGeometry(1, 1, 1, 6), TAPER = new THREE.CylinderGeometry(0.66, 1, 1, 7), CONE = new THREE.ConeGeometry(1, 1, 5),
@@ -63,7 +63,7 @@ class Maker {
     }
     for (let k = 0; k < geo.index.count; k++) this.idx.push(base + geo.index.getX(k));
   }
-  mesh(opts, reach) {
+  mesh(opts, reach, tall) {
     let g = this.known;
     if (!g) {
       g = new THREE.BufferGeometry();
@@ -76,7 +76,7 @@ class Maker {
       cache.set(this.key, g);
     }
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: opts.sheer ? THREE.DoubleSide : THREE.FrontSide });
-    if (opts.see) seeThrough(mat);
+    veil(mat, { tall }); // whoever's between the lens and her thins out (seethrough.js)
     const m = new THREE.SkinnedMesh(g, mat);
     m.bind(new THREE.Skeleton(this.bones, this.bones.map(() => new THREE.Matrix4())), new THREE.Matrix4());
     m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, reach * 0.4, 0), reach);
@@ -276,7 +276,7 @@ function makeWalker(name, o) {
   if (o.pack) { M.bone('pack', 'chest', 0, T * 0.45, -cz * w - 0.12); P('pack', SPH, o.pack === true ? 0x9a7a4a : o.pack, 0.2, 0.24, 0.15); P('pack', BOX, 0x6a4a2a, 0.06, 0.4, 0.31); }
 
   const height = L + T + sp.neck + ky + (earT === 'long' ? es : earT === 'point' || earT === 'tuft' ? es * 0.7 : es * 0.8);
-  const mesh = M.mesh(o, height * 1.5);
+  const mesh = M.mesh(o, height * 1.5, height);
   const rig = { kind: 'beast', root: M.root, mesh, j: M.j, height, wide: 0.34 * w + 0.06, held: held[0] || null, fit: null };
   held.slice(1).forEach((h) => { M.j[h].userData.on = false; M.j[h].scale.setScalar(1e-4); });
   rig.pose = walkerPose(rig, M, sp, o);
@@ -385,8 +385,8 @@ function walkerPose(rig, M, sp, o) {
           tgt[HR] = -1.5 * f * (1 - Math.abs(q)) + b; tgt[HS] = 1.45 * q; tgt[HY] = (-L + sp.hip[2] * 0.8) * f + b * 0.8; tgt[HZ] = -0.15 * f; tgt[CR] = lerp(-0.3, 0.05, f) + breathe * 0.04; tgt[NR] = 0.15 * f; tgt[NT] = 0.5 * f; tgt[NS] = 0;
           set(LX, -0.5 * f, 0, 1.15 * f, -0.4); set(RX, -0.3 * f, 0, -1.25 * f, -0.3); tgt[GL] = -0.45 * f; tgt[KL] = 0.7 * f; tgt[GRR] = -0.1; tgt[KR] = 0.25; tgt[WR] = 0; break; }
         case 'rise': { ease = 12; const q = 1 - out(k); tgt[HY] = -L * 0.55 * q; tgt[CR] = 0.7 * q + hunch * 0.6; tgt[GL] = -1.4 * q; tgt[KL] = 1.7 * q; tgt[GRR] = -0.6 * q; tgt[KR] = 1.6 * q; tgt[RX] = -0.7 * q; break; }
-        case 'sit': ease = 9; tgt[HY] = -L + sp.hip[1] * 0.92; tgt[HR] = -0.1; tgt[CR] = 0.2 + breathe * 0.03; tgt[NR] = -0.05; tgt[GL] = -1.35; tgt[GRR] = -1.35; tgt[GLS] = 0.24; tgt[GRS] = -0.24; tgt[KL] = tgt[KR] = 0.55; set(LX, -0.75, 0, 0, -0.55); set(RX, -0.75, 0, 0, -0.55); tgt[WR] = -0.2; break;
-        case 'sleep': ease = 6; tgt[HY] = -L + sp.hip[0] * 0.85; tgt[HS] = 1.35; tgt[CR] = 0.75 + Math.sin(time * 1.1) * 0.03; tgt[NR] = 0.5; tgt[NT] = 0; tgt[GL] = tgt[GRR] = -1.35; tgt[KL] = tgt[KR] = 1.6; set(LX, -1, 0, 0, -1.6); set(RX, -1, 0, 0, -1.6); break;
+        case 'sit': ease = 9; tgt[HY] = -L + sp.hip[1] * 0.92; tgt[HR] = -0.1; tgt[CR] = 0.2 + breathe * 0.03; tgt[NR] = -0.05; tgt[GL] = -1.35; tgt[GRR] = -1.35; tgt[GLS] = 0.24; tgt[GRS] = -0.24; tgt[KL] = tgt[KR] = 0.55; set(LX, -0.75, 0, 0, -0.55); set(RX, -0.75, 0, 0, -0.55); tgt[WR] = rig.held && !long ? 1.35 : -0.2; break; // a blade's laid down across its knees, with its point in the grass
+        case 'sleep': ease = 6; tgt[HY] = -L + sp.hip[0] * 0.85; tgt[HS] = 1.35; tgt[CR] = 0.75 + Math.sin(time * 1.1) * 0.03; tgt[NR] = 0.5; tgt[NT] = 0; tgt[GL] = tgt[GRR] = -1.35; tgt[KL] = tgt[KR] = 1.6; set(LX, -1, 0, 0, -1.6); set(RX, -1, 0, 0, -1.6); if (rig.held) { aim = 1; ax = 0.25; ay = -0.12; az = 1; if (!long) tgt[WR] = 1.35; } break; // and what it holds lies along the ground by it
         case 'drink': ease = 13; set(RX, -1.45, 0, 0.35, -1.95); tgt[WR] = -1.1; tgt[CR] = -0.14; tgt[NR] = -0.42 + Math.sin(time * 14) * 0.03; tgt[NT] = 0; break;
         case 'reach': { ease = 14; const q = Math.sin(clamp(k) * Math.PI); tgt[CR] = 0.3 + 0.5 * q; tgt[HR] = 0.16 * q; tgt[HY] = -0.18 * q; tgt[NR] = 0.1; set(RX, -1.4 * q - 0.1, 0, 0.05, -0.35 + 0.25 * q); tgt[GL] = -0.75 * q; tgt[KL] = 1.0 * q; tgt[GRR] = 0.15 * q; tgt[KR] = 0.55 * q; tgt[WR] = 0; break; }
         case 'offer': ease = 9; set(RX, -1.15, 0, 0.12, -0.45); set(LX, -1.15, 0, -0.12, -0.45); tgt[CR] = 0.18; tgt[NR] = -0.05; tgt[WR] = -1.1; break;
@@ -399,7 +399,7 @@ function walkerPose(rig, M, sp, o) {
         case 'point': set(RX, -1.5, 0, -0.1, -0.02); tgt[CT] = 0.15; ease = 9; break;
         case 'stir': set(RX, -0.95 + Math.cos(time * 3) * 0.2, 0, Math.sin(time * 3) * 0.3, -0.7); tgt[WR] = 0.15; tgt[CR] = 0.28 + hunch * 0.3; tgt[NR] = 0.15; ease = 10; break;
         case 'cower': ease = 14; tgt[HY] = -L * 0.42; tgt[CR] = 0.8; tgt[NR] = 0.1; set(LX, -1.9, 0, -0.3, -1.7); set(RX, -1.9, 0, 0.3, -1.7); tgt[GL] = -1.1; tgt[GRR] = -0.9; tgt[KL] = tgt[KR] = 1.75; tgt[NS] = Math.sin(time * 22) * 0.03; break;
-        case 'kneel': ease = 9; tgt[HY] = -L * 0.5; tgt[CR] = 0.25; tgt[NR] = 0.2; tgt[GL] = -1.45; tgt[KL] = 1.45; tgt[GRR] = 0.1; tgt[KR] = 1.55; set(LX, -0.5, 0, 0.05, -0.6); set(RX, -0.3, 0, -0.05, -0.4); break;
+        case 'kneel': ease = 9; tgt[HY] = -L * 0.5; tgt[CR] = 0.25; tgt[NR] = 0.2; tgt[GL] = -1.45; tgt[KL] = 1.45; tgt[GRR] = 0.1; tgt[KR] = 1.55; set(LX, -0.5, 0, 0.05, -0.6); set(RX, -0.3, 0, -0.05, -0.4); if (rig.held && !long) { set(RX, -0.35, 0, -0.18, -0.12); tgt[WR] = -0.55; tgt[NR] = 0.42; } break; // what it fought with is down, its point on the ground
         default: break;
       }
     }
@@ -466,9 +466,9 @@ function makeBird(name, o) {
   M.bone('tail', 'body', 0, sp.tilt < -0.7 ? -by * 0.6 : by * 0.05, -bz * (sp.tilt < -0.7 ? 0.5 : 0.8));
   P('tail', BOX, sp.tailc ?? wc, sp.tail[1] * 1.5, 0.05, sp.tail[0], 0, 0, -sp.tail[0] * 0.42);
   P('tail', BOX, sp.tailc ?? wc, sp.tail[1] * 1.0, 0.055, sp.tail[0] * 0.8, 0, 0.012, -sp.tail[0] * 0.62);
-  const height = H + ny + sp.neck + r * 1.6, mesh = M.mesh(o, Math.max(height, span * 2.1));
+  const height = H + ny + sp.neck + r * 1.6, mesh = M.mesh(o, Math.max(height, span * 2.1), height);
   const rig = { kind: 'bird', root: M.root, mesh, j: M.j, height, wide: bx * 1.25, span };
-  const j = M.j, rest = M.rest; let phase = Math.random() * 6, time = Math.random() * 9, peck = 0, fold = 1, bodyR = 0, first = true, look = 0, spread = 0, tuck = 0;
+  const j = M.j, rest = M.rest; let phase = Math.random() * 6, time = Math.random() * 9, peck = 0, fold = 1, bodyR = 0, first = true, look = 0, spread = 0, tuck = 0, nap = 0;
   /** s.alt: how far off the ground. Above 0.3 it flies. */
   rig.pose = (dt, s) => {
     time += dt;
@@ -483,20 +483,21 @@ function makeBird(name, o) {
     if (a === 'C' || a === 'S' || (st === 'w' && a === 'slam') || a === 'threat') { F = 0; sp2 = 1; } if (a === 'stagger' || a === 'dazed') { F = 0.45; }
     fold += (F - fold) * m; spread += (sp2 - spread) * m; tuck += ((a === 'dive' ? 1 : 0) - tuck) * (1 - Math.exp(-22 * dt));
     look += ((s.look !== undefined ? clamp(s.look, -1.3, 1.3) : amp < 0.05 && !fly ? Math.round(Math.sin(time * 0.9) * 1.4) * 0.5 : 0) - look) * Math.min(1, dt * 9); // birds turn their heads by jumps
-    const flap = fly && !tuck ? Math.sin(phase) : 0;
+    const flap = fly && !tuck ? Math.sin(phase) : 0; nap += ((a === 'sleep' ? 1 : 0) - nap) * (first ? 1 : 1 - Math.exp(-4 * dt)); if (nap > 0.5) look = 0;
     for (const [q, side] of [[1, 'L'], [-1, 'R']]) {
       const wg = j[`wing${side}`], tp = j[`tip${side}`], f = fold * (1 - spread);
       wg.rotation.set(0, q * (1.25 * f + 0.75 * tuck), q * (lerp(flap * 0.75 + 0.12, -0.95, f) + spread * (0.55 + Math.sin(time * 16) * 0.12) + tuck * 0.35));
       tp.rotation.set(0, q * (1.25 * f * 0.55 + 0.55 * tuck), q * (lerp(-Math.cos(phase) * 0.45 * (fly ? 1 : 0), 0.05, f) + spread * 0.25));
-      j[`leg${side}`].rotation.x = fly ? 1.1 : (q > 0 ? sw : -sw) * 0.55 * amp;
+      j[`leg${side}`].rotation.x = fly ? 1.1 : (q > 0 ? sw : -sw) * 0.55 * amp; j[`leg${side}`].scale.y = 1 - 0.85 * nap;
     }
     const down = a === 'down' ? inn(clamp(k / 0.4)) : 0, bodyT = fly ? (tuck ? 0.75 : 0.18 - (s.climb || 0) * 0.3) : peck * (sp.neck > 0.5 ? 0.22 : 0.4) - (a === 'stagger' ? 0.4 : 0) + (a === 'dazed' ? 0.35 : 0);
     bodyR += (bodyT - bodyR) * (first ? 1 : m); first = false;
     const b = j.body; b.rotation.set(bodyR, 0, down * 1.5 + (a === 'dazed' ? Math.sin(time * 3.4) * 0.14 : 0) + (fly ? 0 : sw * 0.05 * amp) + (s.lean || 0));
-    b.position.set(0, rest.body.y + (fly ? Math.sin(phase) * -0.06 : Math.abs(sw) * 0.05 * amp + Math.sin(time * 2) * 0.008) - down * (H - bx * 0.9), peck * 0.12);
+    b.position.set(0, rest.body.y + (fly ? Math.sin(phase) * -0.06 : Math.abs(sw) * 0.05 * amp + Math.sin(time * 2) * 0.008) - down * (H - bx * 0.9) - nap * (H - bx * 1.05), peck * 0.12);
     if (sp.neck > 0.5) { // a heron's neck: drawn back into a crook, then let go
       const cr = 0.75 - peck * 0.55; j.neck.rotation.x = -0.5 * cr + peck * 0.55 + (fly ? 0.7 : 0) + down * 0.5; j.neck2.rotation.x = 0.95 * cr + peck * 0.35; j.head.rotation.set(-0.42 * cr - bodyR * 0.5 - peck * 0.2 + (fly ? -0.8 : 0), look, 0);
     } else { j.neck.rotation.x = peck * 0.7 + (fly ? 0.35 : 0) + down * 0.4; j.neck2.rotation.x = 0; j.head.rotation.set(-bodyR * 0.85 - peck * 0.15 + (tuck ? -0.1 : 0), look, a === 'dazed' ? Math.sin(time * 5) * 0.4 : 0); }
+    if (nap > 0.01) { j.neck.rotation.x = lerp(j.neck.rotation.x, sp.neck > 0.5 ? -0.9 : -0.25, nap); j.neck2.rotation.x = lerp(j.neck2.rotation.x, sp.neck > 0.5 ? 1.5 : 0, nap); j.head.rotation.set(lerp(j.head.rotation.x, sp.neck > 0.5 ? 0.9 : 0.35, nap), sp.neck > 0.5 ? 0 : 2.5 * nap, 0); } // asleep on its folded legs, its beak in its back
     j.jaw.rotation.x = st === 'w' || a === 'C' || a === 'threat' ? 0.55 : a === 'stagger' ? 0.4 : 0.02;
     j.tail.rotation.x = (sp.cock ? 0.9 : sp.tilt < -0.7 ? -0.55 : 0.02) + Math.sin(time * 2.4) * 0.05 + (fly ? 0.1 : 0) + bodyR * -0.4;
   };
@@ -518,7 +519,7 @@ function makeSnake(name, o) {
     if (!sp.fin) { P(`seg${i}`, BOX, B, r * 0.85, r * 0.3, R * 0.85, (i % 2 ? 1 : -1) * r * 0.3, r * 0.74, 0, 0, (i % 2 ? 1 : -1) * 0.75, 0, 0); } // the zigzag
     else P(`seg${i}`, BOX, B, 0.03, r * 0.9, R * 1.5, 0, r * 0.85, 0);
   }
-  const mesh = M.mesh(o, 2.4), j = M.j, span = R * 1.22, trail = [];
+  const mesh = M.mesh(o, 2.4, 0.75), j = M.j, span = R * 1.22, trail = [];
   const rig = { kind: 'snake', root: M.root, mesh, j, height: 0.75, wide: 0.3, trail };
   const v = new THREE.Vector3(), inv = new THREE.Vector3(); let time = Math.random() * 9, lift = 0, reach = 0, limp = 0;
   /** Set root's place and turn first: the body follows where the head has been (world places, kept here). */
@@ -527,17 +528,17 @@ function makeSnake(name, o) {
     const act = s.act, a = act?.a, st = act?.st, k = clamp(act?.k ?? 0), p = rig.root.position, f = rig.root.rotation.y, scale = rig.size, gap = span * scale;
     if (!trail.length || Math.hypot(trail[0].x - p.x, trail[0].z - p.z) > 4) { trail.length = 0; let tx = p.x, tz = p.z; for (let i = 0; i < 4 * n + 6; i++) { trail.push({ x: tx, y: p.y, z: tz }); const q = f + Math.sin(i * 0.2) * 0.9; tx -= Math.sin(q) * gap * 0.25; tz -= Math.cos(q) * gap * 0.25; } }
     if (Math.hypot(trail[0].x - p.x, trail[0].z - p.z) > gap * 0.25) { const last = trail.pop(); last.x = p.x; last.y = p.y; last.z = p.z; trail.unshift(last); }
-    const L = st === 'w' ? 0.62 * out(k) : st === 'a' ? lerp(0.5, 0.1, k) : st === 'r' ? lerp(0.05, 0.16, k) : a === 'dazed' ? 0.1 : a === 'threat' ? 0.55 : 0.24 + Math.sin(time * 1.6) * 0.03;
+    const L = st === 'w' ? 0.62 * out(k) : st === 'a' ? lerp(0.5, 0.1, k) : st === 'r' ? lerp(0.05, 0.16, k) : a === 'dazed' ? 0.1 : a === 'threat' ? 0.55 : a === 'sleep' ? 0 : 0.24 + Math.sin(time * 1.6) * 0.03;
     lift += (L - lift) * (1 - Math.exp(-(st === 'a' ? 40 : 12) * dt)); reach += ((st === 'w' ? -0.3 * k : st === 'a' ? 0.35 : 0) - reach) * (1 - Math.exp(-(st === 'a' ? 45 : 14) * dt)); limp += ((a === 'down' ? 1 : 0) - limp) * (1 - Math.exp(-6 * dt));
-    const sway = a === 'dazed' ? Math.sin(time * 4) * 0.3 : Math.sin(time * 1.9) * 0.07 * (1 - limp), h = lift * (1 - limp);
+    const sway = a === 'dazed' ? Math.sin(time * 4) * 0.3 : Math.sin(time * 1.9) * (a === 'sleep' ? 0 : 0.07) * (1 - limp), h = lift * (1 - limp);
     j.head.position.set(sway * 0.5, R + h, reach); j.head.rotation.set(st === 'w' ? -0.35 * k : st === 'a' ? 0.1 : h * 0.4, sway, limp * 2.7);
-    j.tongue.scale.setScalar(!st && a !== 'down' && Math.sin(time * 7) > 0.35 ? 1 : 1e-4); const fg = st && st !== 'r' ? 1 : 1e-4; j['fang1'].scale.setScalar(fg); j['fang-1'].scale.setScalar(fg);
+    j.tongue.scale.setScalar(!st && a !== 'down' && a !== 'sleep' && Math.sin(time * 7) > 0.35 ? 1 : 1e-4); const fg = st && st !== 'r' ? 1 : 1e-4; j['fang1'].scale.setScalar(fg); j['fang-1'].scale.setScalar(fg);
     // the body: neck first, bent up to the head in an S, then along the trail with a ripple
     const cf = Math.cos(f), sf = Math.sin(f); let px = 0, py = R + h, pz = reach;
     for (let i = 0; i < n; i++) {
       const t = trail[Math.min(trail.length - 1, (i + 1) * 4)], sg = j[`seg${i}`], up = Math.max(0, 1 - (i + 0.6) / 3);
       v.set(t.x - p.x, t.y - p.y, t.z - p.z); inv.set((v.x * cf - v.z * sf) / scale, v.y / scale, (v.x * sf + v.z * cf) / scale); // into the beast's own frame
-      const rip = Math.sin(time * (2 + (s.speed || 0) * 2.4) - i * 0.75) * (0.05 + 0.05 * Math.min(1, s.speed || 0)) * (1 - limp) * (i > 1 ? 1 : 0);
+      const rip = Math.sin(time * (2 + (s.speed || 0) * 2.4) - i * 0.75) * (0.05 + 0.05 * Math.min(1, s.speed || 0)) * (1 - limp) * (i > 1 ? 1 : 0) * (a === 'sleep' ? 0.35 : 1);
       sg.position.set(inv.x + rip + sway * up * 0.5, inv.y + R * 0.85 + h * up * up, inv.z * (1 - up * 0.55) + reach * up - (st === 'w' && i < 4 ? 0.1 * k * (4 - i) * 0.25 : 0));
       const dx = px - sg.position.x, dy = py - sg.position.y, dz = pz - sg.position.z; /* each looks at the one before it */ sg.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)), Math.atan2(dx, dz), 0, 'YXZ');
       px = sg.position.x; py = sg.position.y; pz = sg.position.z;

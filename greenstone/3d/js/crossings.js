@@ -7,6 +7,11 @@
 // A prompt is a verb and a thing; the rope, the pole and the boat she can see for herself. Without what it wants, a way says
 // nothing the first time she stands by it: the land has a rope's end over the thorn, a landing-stage, a coracle drawn up, a
 // beam over the loft's door. If she comes back and still hasn't got it, she's told what would do (WORDS.wants).
+//
+// Three more are main.js's (the tower's broken stair, the Holloway's vault, Tithe Hill's bank): it offers each at one spot.
+// They're offered here too, the same firing and the same words, wherever she'd stand to do it.
+import makeAcorns from './acorns.js';
+
 const WORDS = { // all new
   'way/rookery/ridge': ['Climb to the thorn', 'Slide down to the Rookery'],
   'way/barn/barnloft': ['Climb to the loft', 'Slide down to the barn'],
@@ -45,30 +50,75 @@ export default function make(X) {
   // A rope over whatever holds it, for as long as she's on it.
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 5), new THREE.MeshLambertMaterial({ color: 0x9fae5a, flatShading: true })); cord.visible = false; scene.add(cord);
   let now = null; // { c, back }
+  const acorns = makeAcorns(X); // and what she can do for the ground they've burnt
 
-  const V = (v, dy = 0) => new THREE.Vector3(v.x, v.y + dy, v.z);
+  const V = (v, dy = 0) => new THREE.Vector3(v.x, v.y + dy, v.z), flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  const cue = (n, d) => X.sys.sound?.cue?.(n, d);
+  // Where the boat lies at each end of a crossing: just off the bank, on the water.
+  const berth = (c, back) => {
+    const a = back ? c.top : c.foot, b = back ? c.foot : c.top, L = flat(a, b), k = Math.min(1.6, L * 0.2) / L, wy = [0.3, 0.5, 0.7].map((q) => lib.waterAt(a.x + (b.x - a.x) * q, a.z + (b.z - a.z) * q)).find((y) => y !== null && y !== undefined) ?? Math.min(a.y, b.y) - 0.2;
+    return new THREE.Vector3(a.x + (b.x - a.x) * k, wy + 0.06, a.z + (b.z - a.z) * k);
+  };
+  // What's too far or too deep to follow her through is done in the dark, and the dark's short: she goes into it where she can
+  // be seen going, it's black for the length of a sound, and she comes out of it at the other end on her own feet.
+  const SHUT = 0.32, BLACK = 0.5, OPEN = 0.42, HEARD = { // what's heard in it: [cue, its data, how far in]
+    'way/pollard/springhead': [['timber', { v: 1.4 }, 0], ['earth', {}, 0.45], ['drip', {}, 0.95], ['plip', { low: true }, 1.25]],
+    'way/springhead/granary': [['timber', { v: 1.2 }, 0], ['knock', {}, 0.5], ['drip', {}, 0.85]],
+    'way/barrows/barrowhalls': [['stone', {}, 0], ['pebbles', { n: 4 }, 0.7]],
+  };
+  function dark(c, back, before, after, rest = {}) { // before: [point, paces a second] up to where she's gone; after: from where she's seen again
+    const gone = before[before.length - 1][0], out = after[0];
+    X.ride({ ...rest, pts: [...before, [V(gone, -0.02), 0.02 / BLACK], [V(out), 1e6], ...after.slice(1)], done: rest.done });
+    now.dark = { shut: after.length + 2, open: after.length - 1, t: 0, heard: (HEARD[c.way] || [['dark', { kind: c.tool === 'tool/rope' ? 'rope' : 'stair', up: !back }, 0]]).slice(), out: V(out), to: after[1][0] };
+  }
   function go(c, back) {
     const a = V(back ? c.top : c.foot), b = V(back ? c.foot : c.top), done = () => { now = null; boat.visible = cord.visible = false; P.pos.copy(b); X.bus.emit('crossed', { way: c.way, back }); };
-    now = { c, back }; X.sys.combat?.clear?.('strays');
+    now = { c, back }; boat.visible = false; X.sys.combat?.clear?.('strays');
     if (c.tool === 'tool/coracle') { // off the bank, straight over, and out on the other side
-      const L = Math.hypot(b.x - a.x, b.z - a.z), at = (d, dy) => { const k = d / L; return new THREE.Vector3(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k + dy, a.z + (b.z - a.z) * k); };
-      const wy = [0.3, 0.5, 0.7].map((k) => lib.waterAt(a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k)).find((y) => y !== null && y !== undefined) ?? Math.min(a.y, b.y) - 0.2;
-      const on = at(Math.min(1.6, L * 0.2), 0).setY(wy + 0.06), off = at(L - Math.min(1.6, L * 0.2), 0).setY(wy + 0.06);
+      const on = berth(c, back), off = berth(c, !back);
       X.ride({ kind: 'sit', turn: true, pts: [[on, 2.4], [off, 3.6], [b, 2.2]], done }); now.on = on; now.off = off; boat.position.copy(on); boat.visible = true;
     } else if (c.tool === 'tool/rope') {
-      const h = c.hold, top = V(b, 0.02), far = h.y < Math.max(a.y, b.y) - 3; // the well: past the end of the rope it's the inside of the hill, and that's done in the dark
-      X.ride(back ? { kind: 'slide', look: h, dark: far, pts: [...(far ? [[V(a, 0.35), 0.5]] : []), far ? [V(h, -0.6), 14] : [V(h, -0.5).setY(Math.max(h.y - 0.6, a.y + 0.6)), 3], [new THREE.Vector3(h.x, b.y + 0.1, h.z), 8], [b, 3]], done }
-        : { kind: 'climb', look: h, dark: far, pts: [[new THREE.Vector3(h.x, a.y + 0.3, h.z), 4], [new THREE.Vector3(h.x, far ? h.y - 0.6 : Math.max(h.y - 0.6, top.y + 0.4), h.z), 4.2], [V(top, 0.5), far ? 14 : 3], [top, 3]], done });
+      const h = c.hold, top = V(b, 0.02), far = c.by && [V(c.by[0]), V(c.by[1])]; // the well: past the end of the rope it's the inside of the hill, and that's done in the dark
+      if (far) dark(c, back, back ? [[V(far[1], 1.5), 3.4], [far[1], 4]] : [[new THREE.Vector3(h.x, a.y + 0.3, h.z), 4], [far[0], 3.6]],
+        back ? [far[0], [new THREE.Vector3(h.x, b.y + 0.1, h.z), 5.5], [b, 3]] : [far[1], [V(far[1], 1.5), 4.4], [b, 3.4]], { kind: back ? 'slide' : 'climb', done });
+      else X.ride(back ? { kind: 'slide', look: h, pts: [[V(h, -0.5).setY(Math.max(h.y - 0.6, a.y + 0.6)), 3], [new THREE.Vector3(h.x, b.y + 0.1, h.z), 8], [b, 3]], done }
+        : { kind: 'climb', look: h, pts: [[new THREE.Vector3(h.x, a.y + 0.3, h.z), 4], [new THREE.Vector3(h.x, Math.max(h.y - 0.6, top.y + 0.4), h.z), 4.2], [V(top, 0.5), 3], [top, 3]], done });
       const foot = back ? b.y : a.y; cord.scale.set(1, h.y - foot, 1); cord.position.set(h.x, (h.y + foot) / 2, h.z); cord.visible = true;
-    } else if (c.over) { // the pole: up over what's fallen, and down in
-      const o = V(c.over);
-      X.ride({ kind: 'slide', turn: true, dark: true, pts: back ? [[V(a, 0.4), 4], [V(o, 0.6), 9], [V(o, 1.6), 7], [b, 6]] : [[V(o, 3.2), 8], [V(o, 0.6), 7], [V(b, 0.8), 9], [b, 4]], done });
-    } else X.ride({ kind: 'climb', turn: true, dark: true, pts: [[V(a, 0.1), 3], [b, 9]], done });
+    } else if (c.over) { // the pole: up over what's fallen, and down in; and back up the roots that hang where the day comes in
+      const o = V(c.over), [in0, in1] = c.by.map((v) => V(v));
+      if (back) dark(c, back, [[in1.clone().setY(a.y + 0.6), 4], [in1, 3.6]], [in0, [V(o, 1.5), 6], [o.clone().lerp(b, 0.5).setY(o.y + 1.9), 7.5], [b, 7]], { kind: 'slide', turn: true, done });
+      else dark(c, back, [[V(o, 3.0), 8], [V(o, 0.7), 7], [in0, 6]], [in1, [V(b, 0.3), 6], [b, 3]], { kind: 'slide', turn: true, done });
+    } else { // the ladder, down a hole in the floor
+      const [h, m] = c.by.map((v) => V(v));
+      if (back) dark(c, back, [[m, 3]], [h, [new THREE.Vector3(h.x, b.y + 0.2, h.z), 3.4], [b, 3]], { kind: 'climb', turn: true, done });
+      else dark(c, back, [[new THREE.Vector3(h.x, a.y + 0.05, h.z), 3], [h, 3.2]], [m, [b, 3]], { kind: 'climb', turn: true, done });
+    }
   }
+
+  // Main.js's three, each with where she might be standing to do it: all along the last of the stair, and all round a vault's foot.
+  const r = lib.rope, hv = lib.holloway?.vault, bv = lib.bank?.vault;
+  const hers = [
+    r && { from: 'place/library', to: 'place/tower', text: 'Climb to the tower', at: () => (P.pos.y > r.breakY - 2.1 && P.pos.y < r.breakY + 1.5 ? flat(P.pos, r.breakAt) * 0.45 : 99),
+      go: () => X.ride({ kind: 'climb', rope: true, pts: [[new THREE.Vector3(r.foot.x, r.breakY + 0.2, r.foot.z), 4], [new THREE.Vector3(r.foot.x, r.top + 0.6, r.foot.z), 3.8], [r.hook.clone().setY(r.top + 0.5), 2.8], [r.topAt.clone(), 2.8]] }) },
+    hv && { from: 'place/holloway', to: 'place/ashbridge', text: 'Vault up to the trunk', at: () => (P.pos.y < hv.from.y + 1.5 ? flat(P.pos, hv.from) : 99),
+      go: () => X.ride({ kind: 'slide', turn: true, pts: [[hv.from.clone().setY(hv.from.y + 3.5), 7], [hv.to.clone().setY(1.6), 7], [hv.to.clone(), 4]] }) },
+    bv && { from: 'place/hillfoot', to: 'place/hill', text: 'Vault up the bank', at: () => (Math.abs(P.pos.y - bv.from.y) < 1.5 ? flat(P.pos, bv.from) : 99),
+      go: () => X.ride({ kind: 'slide', turn: true, pts: [[bv.from.clone().setY(bv.from.y + 3.8), 7], [bv.to.clone().setY(bv.to.y + 1.2), 7], [bv.to.clone(), 4]] }) },
+  ].filter(Boolean);
+  /** At her feet it's a way on, and comes before a hearth or a talk; a step or two off, it's one thing among others. */
+  const near = (d) => (d < 1.6 ? 1.5 : 1);
 
   // Turned back: true once she has been here before without what it takes, gone away, and come again without it.
   let by = null; // { way, at }: the one she's standing at that she can't take
   function turned(way, at) { const key = `crossings/shut/${way}`, n = X.body.flag(key) || 0; if (by?.way !== way) { by = { way, at }; X.body.flag(key, Math.min(9, n + 1)); return n > 0; } return n > 1; }
+
+  // Where she's rowed to, the boat's still there: it's how she knows she can row back.
+  function moored() { const here = G.at(), c = list.find((k) => k.tool === 'tool/coracle' && k.to === here); boat.visible = !!c; if (c) { boat.position.copy(berth(c, true)); boat.position.y += 0.22 + Math.sin(X.time * 1.7) * 0.02; boat.rotation.set(0, Math.sin(X.time * 0.4) * 0.12 + 0.6, 0); boat.oar.rotation.set(1.1, 0, 0.2); } }
+
+  // The daylight that's painted at the top of each way out of the dark (land.js) is for whoever's down there, under it. From up on the
+  // ramp it was a pale box standing in the air, and from the great pollard's door, forty paces off, a white sheet hung up in the Carr.
+  const days = (lib.meshes || []).filter((m) => m.material === X.mats.day).map((m) => ({ m, box: new THREE.Box3().setFromObject(m).expandByScalar(16) }));
+  function daylight() { const p = P.pos, deep = lib.height(p.x, p.z) - p.y > 1 && !lib.ramps.some((r) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1); for (const d of days) d.m.visible = deep && d.box.containsPoint(P.pos); }
 
   return {
     get list() { return list; },
@@ -79,19 +129,36 @@ export default function make(X) {
       const here = G.at();
       for (const c of list) {
         const back = here === c.to; if (!back && here !== c.from || c.tool !== 'tool/coracle' && (here === 'place/granary' || here === 'place/pollard') && X.sys.captains?.fighting) continue; // the well-head's in the middle of his floor, and Brackwater's stood over the other. (She may go for the boat.)
-        const at = back ? c.top : c.foot, d = Math.hypot(P.pos.x - at.x, P.pos.z - at.z);
-        if (d > 2.6 || Math.abs(P.pos.y - at.y) > 1.6) continue;
+        const at = back ? c.top : c.foot, spots = back ? [c.top, c.by?.[1], !c.also ? null : berth(c, true)] : [c.foot, c.tool === 'tool/lantern' ? c.by[0] : null, ...(c.also || []), !c.also ? null : berth(c, false)], d = Math.min(...spots.filter(Boolean).map((v) => flat(P.pos, v)));
+        if (d > 2.4 || Math.abs(P.pos.y - at.y) > 1.6) continue; // (the jackdaw sets her down two and a half from the pollard's door)
         const there = back ? c.from : c.to, f = G.walking(here, there), ok = f && G.may(f);
-        return ok?.fired ? { text: WORDS[c.way][back ? 1 : 0], f, go: () => go(c, back), d, rank: d < 0.9 ? 1.5 : 1 } : !X.sys.captains?.fighting && turned(c.way, at) && { text: ok?.reason === 'blocked' && !G.holds(c.tool) && WORDS.wants[c.way] || X.whyNot(here, there, ok || { reason: 'no-way' }), d };
+        return ok?.fired ? { text: WORDS[c.way][back ? 1 : 0], f, go: () => go(c, back), d, rank: near(d) } : !X.sys.captains?.fighting && turned(c.way, at) && { text: ok?.reason === 'blocked' && !G.holds(c.tool) && WORDS.wants[c.way] || X.whyNot(here, there, ok || { reason: 'no-way' }), d };
       }
-      return null;
+      for (const w of hers) if (here === w.from) {
+        const d = w.at(); if (d > 2.4) continue;
+        const f = G.walking(here, w.to); if (f && G.may(f).fired) return { text: w.text, f, go: w.go, d, rank: near(d) };
+      }
+      return acorns.prompt();
     },
     chronicle(f) { if (f.machine === 'custom/walking' && f.params.tool === 'tool/coracle') return WORDS.row.replace('{place}', X.placeName(f.params.there)); },
-    update() {
+    sync() { acorns.sync(); },
+    update(dt) {
+      daylight(); acorns.update(dt);
       if (by && Math.hypot(P.pos.x - by.at.x, P.pos.z - by.at.z) > 9) by = null;
-      if (!now) { X.fade = Math.max(0, (X.fade || 0) - X.dt * 1.5); return; }
+      if (!now) { X.fade = Math.max(0, (X.fade || 0) - X.dt / OPEN); moored(); return; }
       if (P.mode !== 'rope') { now = null; boat.visible = cord.visible = false; return; }
-      if (P.path.dark) X.fade = Math.min(1, (X.fade || 0) + X.dt * 1.4);
+      if (now.dark) {
+        const k = now.dark, left = P.path.pts.length; k.t += X.dt;
+        while (k.heard.length && k.t >= k.heard[0][2]) { const [n, d] = k.heard.shift(); cue(n, d); }
+        if (left > k.open) X.fade = Math.min(1, (X.fade || 0) + (left <= k.shut ? X.dt / SHUT : 0));
+        else {
+          if (!k.jumped) { // the lens goes with her, and comes out behind her
+            k.jumped = true; const f = Math.atan2(k.to.x - k.out.x, k.to.z - k.out.z); if (flat(k.to, k.out) > 0.2) { P.face = f; X.C.yaw = f + Math.PI; }
+            X.C.pos.set(k.out.x + Math.sin(X.C.yaw) * 4, k.out.y + 2, k.out.z + Math.cos(X.C.yaw) * 4); X.C.v.fill(0);
+          }
+          X.fade = Math.max(0, (X.fade || 0) - X.dt / OPEN);
+        }
+      }
       if (now.back && now.c.tool === 'tool/rope' && X.C.lookT > 0.5) { // down a wall: the lens comes round to the open side of it, or it's left inside the barn she climbed out of
         const o = Math.atan2(now.c.foot.x - now.c.top.x, now.c.foot.z - now.c.top.z), d = Math.atan2(Math.sin(X.C.yaw - o), Math.cos(X.C.yaw - o)); if (Math.abs(d) > 1.2) X.C.yaw -= Math.sign(d) * Math.min(Math.abs(d) - 1.2, X.dt * 1.5);
       }

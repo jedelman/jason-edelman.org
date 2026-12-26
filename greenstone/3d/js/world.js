@@ -18,7 +18,7 @@
 import { World } from './dmml.js';
 import { Walk } from './planner.js';
 
-const KEY = 'greenstone.slice.log.1';
+export const KEY = 'greenstone.slice.log.1';
 const PAGE = 'player/page';
 
 export class GameWorld {
@@ -34,6 +34,8 @@ export class GameWorld {
     this.version = 0;
     this.heard = []; // the firings of this session, newest last, for the chronicle
     this._may = new Map();
+    this.kept = canKeep(); // is what she does being saved? No, where the browser won't allow it, and once another window has the save (elsewhere)
+    this.elsewhere = false;
     const saved = load();
     if (saved && saved.from === from && Array.isArray(saved.log)) {
       for (const f of saved.log) {
@@ -60,10 +62,13 @@ export class GameWorld {
       this._may.clear();
       this.heard.push({ f, at: performance.now() });
       this.turn();
-      save({ from: this.from, log: this.log });
+      if (!this.elsewhere) this.kept = save({ from: this.from, log: this.log });
     }
     return r;
   }
+
+  /** Another window has the save now: this one stops writing, or each would wipe the other's story. */
+  leave() { this.elsewhere = true; this.kept = false; }
 
   /** The world's turn: everything that follows from what the page just did. */
   turn() {
@@ -128,4 +133,5 @@ export class GameWorld {
 
 export function forget() { try { localStorage.removeItem(KEY); } catch { /* nothing kept */ } }
 function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
-function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* a private window: this session only */ } }
+function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; } } // (a private window, or a full one: this session only)
+function canKeep() { try { localStorage.setItem(`${KEY}.try`, '1'); localStorage.removeItem(`${KEY}.try`); return true; } catch { return false; } }

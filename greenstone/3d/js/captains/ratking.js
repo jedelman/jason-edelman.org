@@ -11,7 +11,7 @@
 // where they are, still tied; that's for her to undo (custom/sparing, untie), and then they go home, to the Library.
 import * as THREE from 'three';
 import { makeBeast, HELD, DEMAND as D } from '../foes.js';
-import { mutters } from './buzzard.js';
+import { mutters, solid } from './buzzard.js';
 
 const TAU = Math.PI * 2, GOLD = 0xffd24a, DUST = 0x9a8a78, N = 5, SIZE = 1.45, LIBRARY = 'place/library';
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -158,7 +158,7 @@ export default (X) => {
   let going = 0, from = null, saw = G.at('captain/ratking'), fill = null, met = false, after = 0;
   const greet = () => { met = true; if (!her.flag('captains/met/ratking')) { her.flag('captains/met/ratking', 1); X.sys.captains.voice('ratking', LINES.meet, { key: 'meet' }); } }; // heard down the drain, before there's much to see
   const def = {
-    life: 880, speed: 2.7, r: 1.48, size: SIZE, poise: 110, keep: 2.7, acorns: 560, sight: 13, seg: 0.8, rig: body,
+    life: 880, speed: 2.7, r: 1.48, size: SIZE, poise: 110, keep: 2.7, acorns: 55, sight: 13, seg: 0.8, rig: body,
     moves: [
       { id: 'round', t: 'combo', maxD: 2.1, cd: 1.1, when: (f) => f.phase === 1 && (!me.order.length || me.order[0] === 'round'), hits: [cut({ w: 0.68 }), cut(), cut({ r: 0.95 })] },
       { id: 'late', t: 'combo', maxD: 2.1, cd: 1.3, phase: 2, when: next('late'), hits: [cut({ w: 0.6, dmg: 19 }), cut({ dmg: 19 }), cut({ dmg: 19 }), cut({ dmg: 19 }), cut({ w: 0.86, dmg: 24, r: 1.05 })] }, // the fifth's a beat behind the rest
@@ -179,9 +179,11 @@ export default (X) => {
       f.rig.foe = f; f.turnT = 9; f.wx = f.home.x; f.wz = f.home.z; f.rig.cx = at.center.x; f.rig.cz = at.center.z; const home = f.state === 'idle'; if (!met && home && Math.hypot(X.P.pos.x - at.center.x, X.P.pos.z - at.center.z) < at.r + 8 && Math.abs(X.P.pos.y - at.center.y) < 3) greet(); f.rig.mood = home ? 'march' : null; if (f.rig.n < N && f.life > f.maxLife * 0.9) { f.rig.bind(); width(f); }
     },
     begin(f) { f.whole(); f.rig.foe = f; f.rig.mood = null; f.rig.bind(); width(f); me.order = ['round', 'rush', 'swing']; if (!met) greet(); },
+    falls(f) { her.flag('captains/sat/ratking', f.rig.where()); return null; },
     end(f, won) { me.order = []; if (!f) return; if (won) her.flag('captains/sat/ratking', f.rig.where()); else { f.rig.bind(); width(f); } },
     step(dt, f) {
       if (f.mv && f.mv.m.id === me.order[0]) me.order.shift();
+      if (f.mv || f.stun > 0) me.quiet = 0; else if ((me.quiet = (me.quiet || 0) + dt) > 2.5) me.order.length = 0; // she won't come near enough for what was to be next: then it's whatever reaches her
       const out = N - f.rig.n; if (f.alive && out < 3 && f.life < f.maxLife * SLIP[out]) { // a tail's out of the knot
         const q = f.rig.loose(WALL[out]), fx = X.sys.combat.fx; width(f); f.drop(); f.stun = Math.max(f.stun, 1.0); f.dazed = false; f.poise = f.maxPoise; f.go('stagger'); f.say('stagger'); X.sys.captains.voice('ratking', LETGO[out]); X.shake = Math.max(X.shake, 0.3);
         if (q) { p_.set(q.wx, f.ground, q.wz); fx.toss(p_, f.tall, f.to + Math.PI, SIZE); fx.burst(p_.setY(f.ground + 0.7), 14, 0xe09a90, { speed: 3.4, size: 0.08, life: 0.5 }); }
@@ -202,7 +204,7 @@ export default (X) => {
         if (going > 8.6 && going - dt <= 8.6) aloud('turn', rig.rats[3]); going -= dt; stay(rig); rig.mood = 'going';
         if (going <= 0 || G.at() !== 'place/culvert') { going = 0; rig.bind(); rig.root.position.copy(c.restPos); rig.root.rotation.y = X.spot('captain/ratking', LIBRARY).face; }
       }
-      if (!(going > 0)) rig.mood = c.restAt === LIBRARY ? 'table' : 'sat';
+      if (!(going > 0)) { rig.mood = c.restAt === LIBRARY ? 'table' : 'sat'; if (rig.mood === 'sat') solid(X, rig, RING[rig.n] + 0.45); }
       if (after > 0 && (after -= dt) <= 0) aloud('spare', rig.rats[4]);
       if (!(going > 0)) mutter(c, dt);
       rig.pose(dt, SAT); rig.glow(0, 0);

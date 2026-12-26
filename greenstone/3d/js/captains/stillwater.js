@@ -93,13 +93,13 @@ export default (X, api) => {
   }
   const near = (f) => !f.dry || f.dist < 5;
   const crew = () => { const all = []; for (const b of X.crews?.beasts?.values() || []) if (b.crew === 'crew/holme' && b.loyal && b.place === 'place/heron') all.push(b); return all; };
-  const once = may(strikes({ minD: 0.9, maxD: 3.5, cd: 0.5 }, [{ coil: 0.42, hold: [0.1, 0.95], r: 1.05, dmg: 54 }]), near);
-  const twice = may(strikes({ minD: 0.9, maxD: 3.5, cd: 1.6, phase: 2 }, [{ coil: 0.42, hold: [0.1, 0.7], r: 0.24, dmg: 43 }, { coil: 0.3, hold: [0, 0.3], r: 1.1, dmg: 43 }]), near);
+  const once = may(strikes({ minD: 0.9, maxD: 3.5, cd: 0.5 }, [{ coil: 0.42, hold: [0.1, 0.95], r: 1.05, dmg: 45 }]), near);
+  const twice = may(strikes({ minD: 0.9, maxD: 3.5, cd: 1.6, phase: 2 }, [{ coil: 0.42, hold: [0.1, 0.7], r: 0.24, dmg: 37 }, { coil: 0.3, hold: [0, 0.3], r: 1.1, dmg: 37 }]), near);
   const take = may(strikes({ minD: 0.9, maxD: 3.6, cd: 6, phase: 2, red: true, dmg: 34 }, [{ coil: 0.55, hold: [0.35, 0.8], r: 1.2 }]), near);
   // Under his beak, or behind him, she's in reach of his wings: spread, held up, and brought down together.
   const wings = may({ t: 'slam', w: 0.86, r: 0.95, radius: 3, dmg: 40, knock: 7, maxD: 2.3, cd: 2.4, sw: 'slam', demand: D.reach }, (f) => f.hug > 0.85 || (f.dist < 2.7 && Math.abs(diff(f.face, f.to)) > 1.5));
   // She's stood off out of his reach: up, and down where she was. Then he's spent. Past the crown of the holme he leaves her be, if she does him.
-  const hop = may({ t: 'slam', leap: true, high: 3.8, w: 1.05, r: 1.25, radius: 1.95, dmg: 46, knock: 7, minD: 3.3, maxD: 13, cd: 4.5, sw: 'slam', demand: D.window }, (f) => f.off > 2.2 && (away() < 8.5 || f.sinceHit < 4));
+  const hop = may({ t: 'slam', leap: true, high: 3.8, w: 1.05, r: 1.25, radius: 1.95, dmg: 46, knock: 7, minD: 3.3, maxD: 26, cd: 4.5, sw: 'slam', demand: D.window }, (f) => (f.off > (f.life < f.maxLife * 0.25 ? 1.1 : 2.2) || f.cd < -3) && (away() < 8.5 || f.sinceHit < 7)); // and a stone's as good as standing there
   // Back to his water, the way he came. Not a blow.
   const home = may({ t: 'custom', cd: 1, run: (f, mv, dt, { way }) => {
     if (!mv.to) { mv.to = V(at.x, at.y, at.z); if (Math.hypot(P.pos.x - at.x, P.pos.z - at.z) < 3.4) mv.to.set(isle.x + 9.4, 0, isle.z + (P.pos.z > at.z ? -3.2 : 2.6)); mv.to.y = bed(mv.to.x, mv.to.z); mv.sx = f.pos.x; mv.sy = f.ground; mv.sz = f.pos.z; f.must = null; f.dry = 0; }
@@ -116,7 +116,7 @@ export default (X, api) => {
   } }, () => false);
 
   const def = {
-    life: 640, speed: 1.55, r: 0.8, size: SIZE, poise: 117, keep: 2.9, acorns: 1200, sight: 14, water: true, // 1200: v1's
+    life: 640, speed: 1.55, r: 0.8, size: SIZE, poise: 117, keep: 2.9, acorns: 120, sight: 14, water: true, // 1200: v1's
     rig: () => heron(),
     moves: [once, twice, take, wings, hop, home, ruffle],
     phases: (f) => { f.must = ruffle; f.owed = 4; },

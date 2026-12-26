@@ -5,27 +5,25 @@
 // that throw knocks a helm off and drops a bird in the middle of its dive. On the ground it's worth less than her blade.
 //
 // Whose it is is the world's (tool/sling heldBy her). The throw is combat.js's shot, so what an acorn does to a beast is
-// what any blow does. Says: sling { charged }.
-const WORDS = {
-  none: 'Not an acorn left to sling.', // new
-};
-const WIND = 0.3, FULL = 0.95, REST = 0.36, PEEK = 0.2;       // whirled; whirled full, once she knows how; after; held this long, the camera comes in
-const QUICK = { dmg: 8, poise: 10, knock: 1.6, stun: 1.3, speed: 21, br: 9 };
-const CHARGED = { dmg: 21, poise: 45, knock: 7, stun: 2, speed: 30, br: 16, heavy: true };
+// what any blow does. It takes breath, as a blow does. With no acorn, or no breath to swing one, nothing's said: the cord
+// cracks with nothing in it, and she looks in her empty paw. Says: sling { charged } · snap { why: 'acorns' | 'breath' }.
+const WIND = 0.3, FULL = 0.95, REST = 0.36, PEEK = 0.2, DRY = 0.78; // whirled; whirled full, once she knows how; after; held this long, the camera comes in; how long she looks at nothing
+const QUICK = { dmg: 5, poise: 8, knock: 1.6, stun: 1.3, speed: 21, br: 12 };
+const CHARGED = { dmg: 16, poise: 45, knock: 7, stun: 2, speed: 30, br: 22, heavy: true };
 const FAR = 24, SLOW = 1.5;                                    // as far as an acorn is worth throwing; how fast she walks while she whirls it
 const CREAM = 0xfff4dc, WHITE = 0xffffff;
 
 export default function make(X) {
-  const { THREE, scene, camera, G, P, C, lib, body, bus, input, ui, Q } = X;
+  const { THREE, scene, camera, G, P, C, lib, body, bus, input, Q } = X;
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), TAU = Math.PI * 2;
   const diff = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), TRY = Q.has('dummies') || Q.has('arms'); // the practice ground arms her here too
-  let mine = false, state = null, t = 0, face = 0, full = false, peek = 0, whirl = 0, target = null, led = false, pitch = 0;
+  let mine = false, state = null, t = 0, face = 0, full = false, peek = 0, whirl = 0, wish = 0, target = null, led = false, pitch = 0;
   const from = V(), to = V(), dir = V(), eye = V(), look = V(), last = V(), vel = V(), hand = V(), q0 = new THREE.Quaternion();
 
   // the sling itself: a cord and a pouch with an acorn in it, turning over her head, and the blur it makes. Two calls, and only while it's up
   const part = (geo, c, ...at) => { const g = geo.toNonIndexed(), n = g.attributes.position.count, col = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([col.r, col.g, col.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.translate(...at); return g; };
   const join = (list) => { const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const n = list.reduce((s, q) => s + q.attributes[k].array.length, 0), a = new Float32Array(n); let i = 0; for (const q of list) { a.set(q.attributes[k].array, i); i += q.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(a, 3)); } return g; };
-  const cord = new THREE.Mesh(join([part(new THREE.BoxGeometry(0.035, 0.035, 0.62), 0xd8c49a, 0, 0, 0.31), part(new THREE.SphereGeometry(0.11, 6, 4), 0x7a5230, 0, 0, 0.64), part(new THREE.SphereGeometry(0.09, 6, 4), 0xc08a3c, 0, 0.05, 0.66)]), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  const cord = new THREE.Mesh(join([part(new THREE.BoxGeometry(0.035, 0.035, 0.62), 0xd8c49a, 0, 0, 0.31), part(new THREE.SphereGeometry(0.11, 6, 4), 0x7a5230, 0, 0, 0.64), part(new THREE.SphereGeometry(0.09, 6, 4), 0xc08a3c, 0, 0.05, 0.66)]), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })), ACORN = new THREE.SphereGeometry(0.09, 6, 4).toNonIndexed().attributes.position.count, CORD = cord.geometry.attributes.position.count; // the acorn's the last of it, so it can be left out
   const blur = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.74, 18), new THREE.MeshBasicMaterial({ color: CREAM, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); blur.rotation.x = -Math.PI / 2;
   // where it will go: four small ticks round the beast she has found, or a dot where the acorn would land
   const tick = [], box = (w, h, x, y) => tick.push(part(new THREE.PlaneGeometry(w, h), WHITE, x, y, 0));
@@ -61,8 +59,9 @@ export default function make(X) {
     return dir.subVectors(to, from).normalize();
   }
   function start() {
-    if (body.s.acorns < 1 && !TRY) { ui.toast(WORDS.none); bus.emit('empty'); return; }
-    state = 'whirl'; t = 0; full = false; face = P.face; whirl = 0; target = null; vel.set(0, 0, 0); led = true; if (!peek) pitch = C.pitch;
+    const why = body.s.acorns < 1 && !TRY ? 'acorns' : body.s.breath <= 0 || combat().me?.spent ? 'breath' : null;
+    state = why ? 'dry' : 'whirl'; cord.geometry.setDrawRange(0, why ? CORD - ACORN : Infinity); if (why) { t = 0; face = P.face; full = false; target = null; bus.emit('snap', { why }); return; }
+    t = 0; full = false; face = P.face; whirl = 0; target = null; vel.set(0, 0, 0); led = true; if (!peek) pitch = C.pitch;
   }
   function stop() { if (!state) return; state = null; X.page.hand = undefined; /* page.js puts back what she had in it */ }
   function loose() {
@@ -86,11 +85,11 @@ export default function make(X) {
   }
 
   return {
-    /** She has it, and could throw it now. */ get ready() { return mine && !state; }, get aiming() { return state === 'whirl'; }, get charged() { return full; }, get target() { return target; },
+    /** She has it, and could throw it now. */ get ready() { return mine && !state && body.s.breath > 0 && !combat()?.me?.spent; }, get aiming() { return state === 'whirl'; }, get charged() { return full; }, get target() { return target; },
     sync() { mine = TRY || G.holds('tool/sling'); },
     update(dt) {
       const c = combat(), can = mine && c && P.mode === 'walk' && body.alive && !c.busy;
-      if (!state && can && input.hit.item) start();
+      if (mine && input.hit.item) wish = 0.4; else wish -= dt; if (!state && can && wish > 0) { wish = 0; start(); } // pressed in the middle of a blow, it's what she does next
       if (state) {
         t += dt; if (!can) stop(); // a blow, a roll or her guard up, and the acorn stays in the pouch
         else {
@@ -102,8 +101,8 @@ export default function make(X) {
             face += diff(face, go) * (1 - Math.exp(-16 * dt)); whirl += dt * (9 + 13 * clamp(t / FULL));
             if (taught() && !full && t >= FULL && input.held.item) { full = true; c.fx.flash(hand.set(P.pos.x, P.pos.y + 1.95, P.pos.z), WHITE, { size: 0.7, t: 0.16 }); bus.emit('charged'); }
             if (t >= WIND && !input.held.item && Math.abs(diff(face, go)) < 0.5) loose();
-          } else if (t >= REST) stop();
-          if (state) { P.face = face; P.faceV = 0; const v = Math.hypot(P.vel.x, P.vel.z); if (v > SLOW && P.grounded) { P.vel.x *= SLOW / v; P.vel.z *= SLOW / v; } }
+          } else if (t >= (state === 'dry' ? DRY : REST)) stop();
+          if (state === 'dry') face = P.face; if (state) { P.face = face; P.faceV = 0; const v = Math.hypot(P.vel.x, P.vel.z); if (v > SLOW && P.grounded && state !== 'dry') { P.vel.x *= SLOW / v; P.vel.z *= SLOW / v; } }
         }
       }
       const inHand = state === 'whirl' && t > PEEK && input.held.item && !X.lock;
@@ -122,6 +121,12 @@ export default function make(X) {
       const up = state === 'whirl', rig = X.page.rig, j = rig?.j;
       if (state && j) { // over whatever page.js has her doing: the arm up and turning, and then thrown forward
         for (const h of ['blade', 'billhook', 'pole', 'flask']) rig.show(h, false);
+        if (state === 'dry') { // up, and over, and it cracks like a wet cloth; and then the other paw, open, with nothing in it
+          const k = clamp(t / 0.08), c = clamp((t - 0.08) / 0.07), e = 1 - clamp((t - DRY + 0.14) / 0.14), h = clamp((t - 0.17) / 0.1) * e;
+          j.armR.rotation.set((-2.7 * k + 2.2 * c) * e, 0, 0.15); j.foreR.rotation.x = -0.3 * e; j.armL.rotation.set(-1.05 * h, 0, 0.12 * h); j.foreL.rotation.x = -0.85 * h; j.handL?.rotation.set(0.5 * h, 0, 0); j.head.rotation.x += 0.5 * h; j.chest.rotation.x += 0.1 * h;
+          cord.visible = t < DRY - 0.12; blur.visible = ticks.visible = dot.visible = false; if (!cord.visible) return;
+          rig.root.updateMatrixWorld(true); j.handR.getWorldPosition(hand); cord.position.copy(hand); cord.rotation.set(c < 1 ? -1.2 + 1.9 * c : 1.12 - 0.3 * Math.exp(-9 * (t - 0.15)), P.face, 0); return;
+        }
         const a = whirl, k = clamp(t / 0.09), e = up ? 1 : 1 - clamp((t - 0.16) / 0.2);
         j.armR.rotation.set(up ? -2.75 + Math.sin(a) * 0.16 : -2.75 + 1.75 * k * e, 0, up ? 0.12 + Math.cos(a) * 0.16 : 0.1); j.foreR.rotation.x = up ? -0.25 : -0.1; j.handR.rotation.set(0, 0, 0);
         j.armL.rotation.set(-1.25 * e, 0, 0.3); j.foreL.rotation.x = -0.35; j.chest.rotation.y += up ? -0.35 : 0.45 * k * e; j.chest.rotation.x += up ? -0.1 : 0.25 * k * e; j.head.rotation.y -= up ? -0.3 : 0.4 * k * e;

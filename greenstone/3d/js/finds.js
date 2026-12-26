@@ -52,6 +52,18 @@ const WORDS = {
     'detail/tollgate': ['the tithe gate', 'new'],
     'sign/springhead': ['the stone by the spring', 'new'],
   },
+  // What she sees when she looks. The facts' own text says it best, as a rule; where that text is a rule of the game
+  // ("Reaching a chalk figure fills in your map…"), she's told what's in front of her instead, and no more.
+  tell: {
+    'detail/tamsinlid': ['Two pot lids on the rail, and a hook with nothing on it.', 'new'],
+    'detail/mapfill': ['The hedges are scratched on it, and the water, and the lanes. The red mark is here.', 'new'],
+    'detail/returning': ['Somebeast lay here. It got up, and went off without its helmet.', 'new'],
+    'detail/tamsinpot': ['One of Tamsin\'s. It\'s full, and there are bowls set out for nobeast in particular.', 'new'],
+    'detail/kindling': ['Hawthorn, sawn short and tied in bundles. There\'s a price on the board.', 'new'],
+    'detail/hedgeoaks': ['Three oaks. Two stand close, and one\'s off by itself.', 'new'],
+    'detail/granarywell': ['The windlass has gone. It\'s a long way down, and there\'s water moving at the bottom.', 'new'],
+    'detail/sleepingwood': ['Round nests, low in the hazels. There\'s a tail in that one.', 'new'],
+  },
   act: {
     look: ['Look at {it}', 'v1'], read: ['Read {it}', 'v1'], take: ['Take {it}', 'v1'],
     acorns: ['Gather the acorns', 'v1'], honey: ['Take the honeycomb', 'v1'],
@@ -68,7 +80,10 @@ const WORDS = {
     hurdles: ['Hurdles, staked across the road.', 'Whoever holds the ash trunk holds these.', 'new'],
     fire: ['The ground is still burning.', 'There\'s no way through yet.', 'new'],
     crack: ['An old wall, and cracked.', 'It would give way to a heavy hand.', 'v1, the barrow stone'],
+    left: ['{it} is still lying at {place}.', 'new'], // and if what it wants is where she left it, that's said the first time
   },
+  // A thing some captain let fall, by whose it was.
+  whose: { 'tool/billhook': ['Gnaw\'s billhook', 'new'], 'tool/mattock': ['Ninefold\'s mattock', 'new'], 'tool/call': ['The jackdaws\' call', 'new'], 'book/ledger': ['The fox\'s ledger', 'new'] },
   opened: { // how each opening reads in the corner
     'way/fields/mistwood': ['the page cuts a way into the Mistwood', 'new'],
     'way/lammas/mistwood': ['the page cuts a way through the Long Hedge', 'new'],
@@ -486,8 +501,12 @@ export default function make(X) {
   const lying = new Map(); // id -> { id, kind, place, pos, g, f }
   const fell = (who) => body.flag(`finds/fell/${who}`); // where a captain went down, so what it dropped is there
   bus.on('down', ({ foe }) => { if (foe?.node?.startsWith('captain/') && foe.pos) body.flag(`finds/fell/${foe.node}`, [foe.pos.x, foe.pos.y, foe.pos.z, foe.r || 0.5].map((n) => +n.toFixed(2))); });
+  const HIS = { 'tool/billhook': 'captain/gnaw', 'tool/mattock': 'captain/ninefold', 'book/ledger': 'captain/chatterjack' };
+  const dropper = (id) => (id.startsWith('piece/') ? `captain/${id.split('/')[1]}` : HIS[id]);
+  /** What she's been by and hasn't got: whatever a captain she has beaten let fall, and the jackdaws' call, once she's been up. [{ id, name, place, pos }] */
+  const leftLying = () => [...lying.values()].filter((t) => (dropper(t.id) ? G.one(dropper(t.id), 'beaten') === YES : t.id === 'tool/call' && body.flag('came/place/tower')) && !(t.place === LIBRARY)).map((t) => ({ id: t.id, name: t.kind === 'piece' ? G.one(t.id, 'name') : say(WORDS.whose[t.id]), place: t.place, pos: t.pos }));
   function rest(id, place) {
-    const cap = subjects((s) => s.startsWith('captain/') && s.split('/')[1] === id.split('/')[1])[0] || { 'tool/billhook': 'captain/gnaw', 'tool/mattock': 'captain/ninefold', 'book/ledger': 'captain/chatterjack' }[id];
+    const cap = dropper(id);
     const set = lib.spots?.[id]; if (set) return { pos: set.pos.clone(), face: set.face ?? 0 };
     const at = cap && fell(cap), side = Math.max(0.75, (at?.[3] || 0) + 0.6) * (id.startsWith('piece/') ? 1 : -1); // clear of him, however big he sits
     if (at) for (const [dx, dz] of [[side, 0], [0, side], [-side, 0], [0, 0]]) {
@@ -768,9 +787,10 @@ export default function make(X) {
   // The thing's own words, and no more. They stand on the glass while she looks, the world goes on round her, and they go
   // when she walks on (ui.look). What it comes to isn't said: lights gather to her, a moment after, and it's in the
   // satchel (Jason, 12-25: "lighter on explanation, heavy on atmosphere").
+  const textOf = (id) => (WORDS.tell[id] ? say(WORDS.tell[id]) : G.one(id, 'text'));
   function tell(s, got) {
     bus.emit('find', { id: s.id, kind: s.kind }); left = { s, x: P.pos.x, z: P.pos.z };
-    ui.look(G.one(s.id, 'text'), { id: s.id }); dawn(got, 2.4);
+    ui.look(textOf(s.id), { id: s.id }); dawn(got, 2.4);
   }
   let left = null; // what she has just looked at or read, till she steps away from it: the press that shuts a book doesn't open it
   let dawning = null; const dawn = (got, t) => { if (!got.length) return; if (dawning) got = [...dawning.got, ...got]; dawning = { got, t }; };
@@ -801,43 +821,44 @@ export default function make(X) {
   const seeing = (s) => ({ machine: 'custom/seeing', transition: 'see', params: { who: PAGE, place: s.place, thing: s.id, seen: knowOf(s.id) } });
   // Mercy's letters are there to be read once the piece that bears them is home, or once she's cast whole.
   const legible = () => G.one('mercy/bell', 'whole') === YES || ['piece/hollowhorn'].some((p) => G.holds(p, 'npc/delve'));
-  const there = (s) => s.id === 'detail/inscription' ? legible() : LATER[s.id] ? LATER[s.id]() : s.id === 'detail/sling' ? G.at('squirrel/red1') === s.place && !G.one('tool/sling', 'heldBy') : true;
+  const there = (s) => s.id === 'detail/inscription' ? legible() : s.id === 'detail/tamsinlid' ? G.holds('tool/lid') || known(s.id) : LATER[s.id] ? LATER[s.id]() : s.id === 'detail/sling' ? G.at('squirrel/red1') === s.place && !G.one('tool/sling', 'heldBy') : true;
   function prompt() {
     if (crawl || gaze || held && held.t < 0.8) return null;
     const here = G.at(); let best = null, bd = 9;
-    // right on top of a thing she hasn't had yet, it's the thing she means: the jackdaws' call is offered nine paces about
-    const consider = (d, rank, make, s) => { if (d < 1.5 && rank > 0.25) rank = Math.max(rank, 1); const v = d - rank * 10; if (v < bd) { bd = v; best = () => ({ rank, d, ...make(s) }); } };
-    // face to face with a thing she hasn't looked at, it comes before a beast at her elbow; one look and it's quiet again
+    // (the ranks are everybody's: 1.6 to pick up what the story wants, 1.5 a way on, 1 to look, less for what she's looked at)
+    const consider = (d, rank, make, s) => { const v = d - rank * 10; if (v < bd) { bd = v; best = () => ({ rank, d, ...make(s) }); } };
     const faces = (p, d) => d < 0.4 || (Math.sin(P.face) * (p.x - P.pos.x) + Math.cos(P.face) * (p.z - P.pos.z)) / d > 0.8;
     // what's lying here to be taken comes first of mine, and still gives way to a fight's, a talk's and a rope's
-    for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call') { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, d < 0.9 ? 1.5 : d < 1.7 ? 1.2 : 0.9, takePrompt, t); } // (right by it, it comes before what the captain sitting over it has to say: "Speak with" is 1.1, and would never have let her take it)
+    for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call') { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, d < 1.7 ? 1.6 : 1.1, takePrompt, t); } // (at arm's length it comes before what the captain sitting over it has to say)
     if (X.sys.combat?.inFight) return best && best();
     for (const g of gates) {
       if (!g.shut || (g.crawl && g.place !== here)) continue;
-      const d = near(g.box, P.pos); if (d < 1.7 && P.pos.y > g.box.min.y - 1.5 && P.pos.y < g.box.max.y && (g.ends.includes(here) || overLine(g, here))) consider(d, 0.8, gatePrompt, g);
+      const d = near(g.box, P.pos); if (d < 1.7 && P.pos.y > g.box.min.y - 1.5 && P.pos.y < g.box.max.y && (g.ends.includes(here) || overLine(g, here))) consider(d, G.holds(g.tool) || opening(g) ? 1.5 : 0.8, gatePrompt, g);
     }
-    for (const g of ends) if (!g.shut && g.place === here) { const d = near(g.box, P.pos); if (d < 1) consider(d, 0.8, crawlPrompt, g); }
+    for (const g of ends) if (!g.shut && g.place === here) { const d = near(g.box, P.pos); if (d < 1) consider(d, 1.5, crawlPrompt, g); }
     for (const n of NOOKS) {
       if (n.got || n.place !== here || Math.abs(n.pos.y - P.pos.y) > 1.6) continue;
-      if (n.seal && !n.open) { const d = dist(n.front); if (d < 1.9) consider(d, 0.7, sealPrompt, n); } else { const d = dist(n.pos); if (d < 1.8) consider(d, 0.7, nookPrompt, n); }
+      if (n.seal && !n.open) { const d = dist(n.front); if (d < 1.9) consider(d, d < 1.5 ? 1 : 0.7, sealPrompt, n); } else { const d = dist(n.pos); if (d < 1.8) consider(d, d < 1.5 ? 1 : 0.7, nookPrompt, n); }
     }
-    for (const c of DROPS) if (c.left && c.place === here) { const d = dist(c.pos); if (d < 1.7 && Math.abs(c.pos.y - P.pos.y) < 1.5) consider(d, 0.45, dropPrompt, c); }
+    for (const c of DROPS) if (c.left && c.place === here) { const d = dist(c.pos); if (d < 1.7 && Math.abs(c.pos.y - P.pos.y) < 1.5) consider(d, d < 1.5 ? 1 : 0.45, dropPrompt, c); }
     if (carrying) { const d = dist(shelf.pos); if (d < 2.4 && here === LIBRARY) consider(d, d < 1.5 ? 1.6 : 0.6, shelvePrompt, carrying); }
     for (const s of looks) {
       if (s.place !== here || s === left?.s || Math.abs(s.pos.y - P.pos.y) > 2 || !there(s)) continue;
       const d = dist(s.pos), old = s.kind === 'stone' ? body.flag(`finds/read/${s.id}`) : known(s.id);
       // what she's already seen is quiet: only standing still by it brings it back
       const full = !old && s.kind !== 'stone' && d < 1.9 && faces(s.pos, d);
-      if (d < (old ? Math.min(2, s.r) : s.r) && (!old || X.speed < 0.5)) consider(full ? d * 0.35 : d, old ? 0.2 : full ? (d < 1.25 ? 1.5 : 1) : 0.4, s.kind === 'detail' || s.id === 'pellets' ? lookPrompt : readPrompt, s);
+      if (d < (old ? Math.min(2, s.r) : s.r) && (!old || X.speed < 0.5)) consider(full ? d * 0.35 : d, old ? 0.2 : full || d < 1.5 ? 1 : 0.4, s.kind === 'detail' || s.id === 'pellets' ? lookPrompt : readPrompt, s);
     }
     return best && best();
   }
+  const above = (s) => new THREE.Vector3(s.pos.x + Math.sin(s.face || 0) * 0.4, s.pos.y + 0.9, s.pos.z + Math.cos(s.face || 0) * 0.4); // what hangs on the hall's walls isn't offered through them (main.js): a little out from it
   const takePrompt = (t) => ({ text: say(WORDS.act.take, { it: t.id.startsWith('piece/') ? G.one(t.id, 'name') || 'the piece of Mercy' : X.thing(t.id).replace(/^a /, 'the ') }), go: () => {}, f: t.f }); // the moment follows from the firing
   const toolWord = (id) => Cap(id ? X.thing(id) : '');
   // Turned back from a closed way: what she sees, and the second time she comes without it, what it wants.
   const turns = new Map();
   function turned(id, w, tool, d) {
     const key = `finds/shut/${id}`; if (!turns.has(id)) { turns.set(id, { d, place: G.at() }); body.flag(key, Math.min(9, (body.flag(key) || 0) + 1)); }
+    const l = leftLying().find((k) => k.id === tool); if (l) return `${say(w)} ${say(WORDS.shut.left, { it: l.name, place: X.placeName(l.place) })}`;
     return body.flag(key) > 1 && w[1] ? `${say(w)} ${say([w[1]], { tool: toolWord(tool) })}` : say(w);
   }
   const gatePrompt = (g) => { const f = opening(g), here = G.at(); if (!f && !g.ends.includes(here) && G.holds(g.tool)) return { text: say(WORDS.act[g.what] || WORDS.act.wall), go: () => lean(g, here) }; if (f) return { text: say(WORDS.act[g.what] || WORDS.act.wall), f, go: () => {} }; return { text: turned(g.way, WORDS.shut[g.what] || WORDS.shut.wall, g.tool, () => near(g.box, P.pos)) }; };
@@ -845,7 +866,7 @@ export default function make(X) {
   const sealPrompt = (n) => { const b = n.seal === 'brambles', tool = b ? 'tool/billhook' : 'tool/mattock'; return G.holds(tool) ? { text: say(b ? WORDS.act.brambles : WORDS.act.wall), go: () => unseal(n) } : { text: turned(`nook/${n.id}`, b ? WORDS.shut.brambles : WORDS.shut.crack, tool, () => dist(n.front)) }; };
   const nookPrompt = (n) => ({ text: say(n.honey ? WORDS.act.honey : WORDS.act.acorns), go: () => takeNook(n) });
   const dropPrompt = (d) => ({ text: say(WORDS.act.acorns), go: () => gather(d) });
-  const sightPrompt = (s, verb, go) => { const f = s.kind === 'stone' || known(s.id) ? null : seeing(s); if (f && !G.may(f).fired) return { text: '' }; return { text: say(verb, { it: s.label }), go: () => go(s), ...(f ? { f } : {}) }; };
+  const sightPrompt = (s, verb, go) => { const f = s.kind === 'stone' || known(s.id) ? null : seeing(s); if (f && !G.may(f).fired) return { text: '' }; return { text: say(verb, { it: s.label }), go: () => go(s), ...(s.place === LIBRARY && { at: above(s) }), ...(f ? { f } : {}) }; };
   const lookPrompt = (s) => sightPrompt(s, WORDS.act.look, s.kind === 'stone' ? read : lookAt), readPrompt = (s) => sightPrompt(s, WORDS.act.read, s.kind === 'sign' ? lookAt : read);
   // The ledger, once she has it: a book like any other, and it goes on the shelf like any other (custom/giving shelve).
   let carrying = null;
@@ -870,10 +891,15 @@ export default function make(X) {
     turnSeason();
     const got = learned(); if (got.length) together(got);
   }
+  // What a captain let fall beside his piece of Mercy, she takes with it: his billhook, his mattock. Lying a pace off in the
+  // straw it was walked past, and then there was no way through the brambles. It's the same firing, a step later, and it goes
+  // up over her head when the piece has come down.
+  let besides = null;
   bus.on('fired', ({ f }) => { // a thing picked up off the ground: she lifts it there and then
     if (f.machine !== 'custom/taking' || f.params.who !== PAGE) return;
     const id = f.params.thing; if (!/^(tool|piece)\//.test(id) && id !== 'book/ledger') return;
-    (carries ||= new Set()).add(id); moment(id);
+    (carries ||= new Set()).add(id); if (held) waiting.push(id); else moment(id);
+    if (id.startsWith('piece/')) for (const t of lying.values()) if (t.place === f.params.place && HIS[t.id] === dropper(id)) besides = t;
   });
 
   // The red squirrel putting its sling in her paws is the red squirrel showing her how: the sighting goes with the gift.
@@ -887,6 +913,7 @@ export default function make(X) {
   function update(dt) {
     const t = X.time, here = G.at();
     if (shown) watched();
+    if (besides) { const t = besides; besides = null; if (G.may(t.f).fired) G.fire(t.f); }
     if (here !== 'place/springhead') came = 0; else if (P.mode === 'walk' && P.grounded && !gaze && !held && !ui.modal && (came += dt) > 1.4) { const s = sights.find((k) => k.id === 'sign/springhead'), f = s && !known(s.id) && seeing(s); if (f && G.may(f).fired) { G.fire(f); lookAt(s); } came = -1e9; } // finding the Springhead is what turns the Burning to embers (design), and the red sky and the Granary's doors wait on that: she can't come away without having seen the stone
     if (left && Math.hypot(P.pos.x - left.x, P.pos.z - left.z) > 1.1) left = null;
     if (dawning && (dawning.t -= dt) <= 0) { const g = dawning.got; dawning = null; together(g); }
@@ -960,8 +987,9 @@ export default function make(X) {
     burst, knit,
     get holding() { return !!held; },
     /** What she has seen and put together, for a page of a menu: [{ id, text }]. The deep facts aren't in it. */
-    get seen() { return looks.filter((s) => s.kind !== 'stone' && known(s.id)).map((s) => ({ id: s.id, text: G.one(s.id, 'text') || s.label })); },
+    get seen() { return looks.filter((s) => s.kind !== 'stone' && known(s.id)).map((s) => ({ id: s.id, text: textOf(s.id) || s.label })); },
     get known() { return [...facts].filter((id) => layerOf(id) < 3).map((id) => ({ id, text: G.one(id, 'text') })); },
+    get left() { return leftLying(); },
     looks, lying, nooks: NOOKS, drops: DROPS, gates, shelf: shelf.pos,
     WORDS,
   };

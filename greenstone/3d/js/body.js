@@ -2,7 +2,7 @@
 //
 // The story isn't here. Where she is, what she holds, who follows her and what is open are the world's (world.js), and
 // its log is the save. This is the rest, kept beside it: numbers the machines don't count and shouldn't.
-const KEY = 'greenstone3d-body-v1';
+export const KEY = 'greenstone3d-body-v1';
 const NEW = () => ({
   life: 100, breath: 100, sips: 3, acorns: 0,
   hearth: 'place/library',  // where she wakes
@@ -15,7 +15,7 @@ const NEW = () => ({
 
 export function makeBody(from, bus) {
   let s = NEW();
-  try { const k = JSON.parse(localStorage.getItem(KEY)); if (k && k.from === from) s = { ...s, ...k, settings: { ...s.settings, ...k.settings } }; } catch { /* a new page */ }
+  try { const k = JSON.parse(localStorage.getItem(KEY)); if (k && k.from === from) s = { ...s, ...k, flags: { ...k.flags }, settings: { ...s.settings, ...k.settings } }; } catch { /* a new page */ }
   s.from = from;
   const MEAL = { 'food/pasty': 'life', 'food/broth': 'breath', 'food/crumble': 'poise', 'food/cordial': 'sips' };
   const fed = (what) => (s.meal && MEAL[s.meal.food] === what ? 1 + s.meal.level : 0); // 1 to 3 by the recipe
@@ -26,7 +26,8 @@ export function makeBody(from, bus) {
     get maxSips() { return 3 + s.honey + fed('sips'); },
     get poise() { return 10 * fed('poise'); },
     get alive() { return s.life > 0; },
-    save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* a private window */ } },
+    shut: false, // another window has the save (main.js)
+    save() { if (!b.shut) try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* a private window */ } },
     flag(k, v) { if (v === undefined) return s.flags[k]; s.flags[k] = v; b.save(); return v; },
     acorns(n, why = '') { s.acorns = Math.max(0, s.acorns + n); bus.emit('acorns', { n, total: s.acorns, why }); b.save(); },
     heal(n) { s.life = Math.min(b.maxLife, s.life + n); },

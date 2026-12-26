@@ -231,7 +231,7 @@ export default (X, api) => {
 
   const MOVES = [
     { // up, over her, wings in a V, and down. Then he's on the ground with his wings all over the place, and that's the window
-      t: 'custom', plan: 'stoop', w: 1.95, r: 1.45, radius: 1.45, dmg: 33, cd: 0.1, demand: D.window, when: planned('stoop'),
+      t: 'custom', plan: 'stoop', w: 1.95, r: 1.45, radius: 1.45, dmg: 35, cd: 0.1, demand: D.window, when: planned('stoop'),
       run(f, mv, dt, h) {
         const W = this.w, dive = 0.4, t = mv.t; if (!mv.init) { mv.init = true; mv.quick = mind(f).quick; mind(f).quick = false; mv.t = mv.quick ? 0.5 : 0; // (foe.landing() reads w - t: a quick one starts part way in, a slow one before the beginning)
           mv.side = Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z); if (onTrunk(P.pos)) mv.side = f.pos.x >= P.pos.x ? Math.PI / 2 : -Math.PI / 2; return; }
@@ -253,7 +253,7 @@ export default (X, api) => {
     },
     { // he lands by her and beats at her with his wings: one, and the other
       t: 'custom', plan: 'land', maxD: 4, cd: 0.1, demand: D.guard, when: (f) => planned('land')(f) && mind(f).n % 2 === 0 && under(f),
-      hits: [{ w: 0.85, a: 0.14, r: 0.16, reach: 2.7, arc: 2.2, dmg: 22, step: 0.9, knock: 4, sw: 'L', as: 'buffetL', demand: D.guard }, { w: 0.36, a: 0.14, r: 1.0, reach: 2.7, arc: 2.2, dmg: 25, step: 1.1, knock: 5, sw: 'R', as: 'buffetR', demand: D.guard }],
+      hits: [{ w: 0.85, a: 0.14, r: 0.16, reach: 2.7, arc: 2.2, dmg: 24, step: 0.9, knock: 4, sw: 'L', as: 'buffetL', demand: D.guard }, { w: 0.36, a: 0.14, r: 1.0, reach: 2.7, arc: 2.2, dmg: 27, step: 1.1, knock: 5, sw: 'R', as: 'buffetR', demand: D.guard }],
       run(f, mv, dt, h) { if (strikes(f, mv, h, this)) { decide(f, 'land'); return true; } },
     },
     { // or he has a go with the beak, and puts everything into it
@@ -333,7 +333,7 @@ export default (X, api) => {
   return {
     arena,
     title: 'Who Waits on the Ash Bridge', // new
-    def: { name: 'the Buzzard', life: 540, speed: 4.6, r: 0.7, size: 2, poise: 74, keep: 3, acorns: 480, sight: 14, fly: FLY, ghost: true, hits: 1, turns: 0.35, rig: beast, moves: MOVES },
+    def: { name: 'the Buzzard', life: 580, speed: 4.6, r: 0.7, size: 2, poise: 74, keep: 3, acorns: 50, sight: 14, fly: FLY, ghost: true, hits: 1, turns: 0.35, rig: beast, moves: MOVES },
     lines: {
       meet: 'No hurry. Everybeast who crosses gets tired about halfway.', // new
       spare: ['You’re not going to finish it? I’d have waited till you were asleep.'], // new

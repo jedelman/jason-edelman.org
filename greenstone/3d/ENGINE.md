@@ -94,7 +94,7 @@ What the systems lend each other:
   chatters or attacks) · `where(id)` a keeper at the gates in the siege · `table` `keepers` who's there
 - `sys.companions`: `who()` walking with her · `name(id)` `about(id)` `can(id)` `join(id)` `stay(id)` · `beside()` · `where(id)`
 - `crews` (X.crews): `beast(id)` → `{ by, says(k), make(more) }`, a crew's beast as itself, for anything that draws or names one
-- `sys.sound`: `cue(name, data, pos)`, `toll({ vol, dur })`, `supper()` (gives its length), `quiet(seconds)`.
+- `sys.sound`: `cue(name, data, pos)`, `toll({ vol, dur })`, `supper()` and `lull()` (Mercy's second ring; each gives its length), `quiet(seconds)`.
   A cue's `data` may have `reach`, or `far` (heard from about 26 paces) or `way` (about 42); past three times that it isn't played,
   and while `X.hushed` only one with a reach of its own is heard from more than 20 paces off
 

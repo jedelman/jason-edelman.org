@@ -86,12 +86,22 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   const height = land.height;
 
   // ------------------------------------------------------------ the walls
-  const STONE = 0x9aa58e, WALL_H = 6, WALL_T = 1.6, GAP = 5;
+  const STONE = 0x9aa58e, WALL_H = 6, WALL_T = 1.6, GAP = 5, PALE = 0xe0dac2, EARTH = 0xc8b07c;
+  /** A lamp in an iron cage, on a bracket out of a wall (`out`: which way, a unit [x, z]) or on its own post from `post` high. */
+  const lamp = (x, y, z, out = null, post = null) => {
+    if (out) B.box(mats.wood, x - out[0] * 0.2, y + 0.3, z - out[1] * 0.2, 0.06 + Math.abs(out[0]) * 0.5, 0.07, 0.06 + Math.abs(out[1]) * 0.5, C(0x3a3028), { solid: false });
+    if (post !== null) B.stem(mats.wood, x, post, z, 0.09, 0.07, y - post, C(0x8a6a44), { n: 5 });
+    B.box(mats.ember, x, y - 0.02, z, 0.2, 0.28, 0.2, C(0xffcf70), { solid: false, shade: 0.92 }); B.box(mats.wood, x, y + 0.26, z, 0.32, 0.07, 0.32, C(0x3a3028), { solid: false }); B.box(mats.wood, x, y - 0.07, z, 0.26, 0.05, 0.26, C(0x3a3028), { solid: false });
+  };
+  // The posterns: two little doors in the east wall, over the Holloway, one toward each end of it. There's one way out of that lane
+  // for somebeast without tools, home; these are two more places to take it (custom/walking has it free, both ways).
+  const POSTERNS = [Z0 + 6, Z1 - 6], PW = 1;
   const wallRun = (ax, az, bx, bz, side) => {
     const horiz = az === bz, len = horiz ? bx - ax : bz - az;
     const g = gates.find((g) => g.side === side);
     const spans = [];
     if (g) { const a = g.at - (horiz ? ax : az); spans.push([0, a - GAP / 2], [a + GAP / 2, len]); } else spans.push([0, len]);
+    if (side === 'east') for (const z of POSTERNS) { const k = spans.findIndex(([a, b]) => z - az > a && z - az < b), [a, b] = spans[k]; spans.splice(k, 1, [a, z - az - PW], [z - az + PW, b]); B.box(mats.stone, ax, 2.7, z, WALL_T, WALL_H - 2.7, PW * 2, tint(STONE, 0.4), { bottom: true }); B.box(mats.stone, ax, WALL_H, z, WALL_T, 0.9, 0.9, tint(STONE, 0.6), { solid: false }); }
     for (const [s0, s1] of spans) for (let s = s0; s < s1 - 0.01; s += 6) {
       const e = Math.min(s + 6, s1), mid = (s + e) / 2, L = e - s;
       const x = horiz ? ax + mid : ax, z = horiz ? az : az + mid;
@@ -113,6 +123,11 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
         B.box(mats.stone, tx, 0, tz, 2.8, WALL_H + 2.2, 2.8, tint(STONE, noise(tx, tz)));
       }
       B.box(mats.stone, gx, WALL_H - 1.4, gz, horiz ? GAP + 0.4 : WALL_T, 1.4, horiz ? WALL_T : GAP + 0.4, tint(STONE, 0.3));
+      // and what tells it from the wall either side of it, by day and in the dark: its jambs and lintel in pale stone, a lamp on each side, inside and out
+      const J = (u, y, w, h, d, k = 0) => B.box(mats.stone, horiz ? gx + u : gx, y, horiz ? gz : gz + u, horiz ? w : d, h, horiz ? d : w, tint(PALE, noise(gx + u, y + k), 0.1), { solid: false, tex: 1.2 });
+      for (const o of [-1, 1]) for (let k = 0; k < 5; k++) J(o * (GAP / 2 + (k % 2 ? 0.05 : 0.2)), k * 0.92, k % 2 ? 0.5 : 0.8, 0.9, 2.96, k);
+      for (let k = -3; k <= 3; k++) J(k * 0.76, WALL_H - 1.44 + (3 - Math.abs(k)) * 0.05, 0.74, 0.62, WALL_T + 0.24, k);
+      for (const o of [-1, 1]) for (const q of [-1, 1]) { const u = o * (GAP / 2 + 0.75), v = q * 1.72; lamp(horiz ? gx + u : gx + v, 2.9, horiz ? gz + v : gz + u, horiz ? [0, q] : [q, 0]); }
     }
   };
   wallRun(X0, Z0, X1, Z0, 'north');
@@ -131,10 +146,14 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   };
   for (const g of gates) {
     if (g.side === 'west') path(X0, g.at, room.x0 - 0.5, g.at);
-    if (g.side === 'east') path(X1, g.at, TX + 8, g.at);
+    if (g.side === 'east') { // it bends to the end of the trunk, and is laid right up onto it; to the lane there's only earth trodden down
+      path(X1 - 8, g.at, TX + 8, g.at); path(X1 - 3.6, g.at - 1.2, X1 - 8.6, g.at - 0.1, 2.5); path(X1 - 0.4, g.at - 1.2, X1 - 4, g.at - 1.2, 2.5);
+      land.trodden([[X1 - 7, g.at + 0.8], [X1 - 4, g.at + 1.5], [X1 - 0.6, g.at + 1.4]], 0.7, EARTH);
+    }
     if (g.side === 'south') path(g.at, Z1, g.at, TZ + 8);
   }
   path(HX, HZ - 3.5, HX, SZ + 7);
+  land.trodden([[HX + 9, SZ + 6.4], [HX + 4, HZ - 7], [HX, HZ - 4.6]], 1.2, EARTH, 0.7); land.trodden([[HX - 14, SZ + 1.6], [HX - 7, HZ - 9], [HX, HZ - 4.6]], 1.2, EARTH, 0.7); // everybeast's feet, to the kitchen
 
   // ------------------------------------------------------------ the hearth hall, H5
   const hall = { x0: HX - 5, x1: HX + 5, z0: HZ - 4, z1: HZ + 4 };
@@ -149,6 +168,11 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     else { B.quad(mats.slate, a, b, c, d, C(0x8a8f98), false); B.quad(mats.wood, b, a, d, c, C(0x5a4a3a), false); }
   }
   B.box(mats.flag, HX, 0.02, HZ, 9.4, 0.02, 7.4, C(0xa8a48e), { solid: false }); // the hall's flags
+  // it's open to the north, and that's where you go in: a pale beam over it on two posts, a lamp at each, and the step worn hollow. The other
+  // three sides have a window each, lit, so from round the back it's a kitchen, and the way in is round the front
+  for (const o of [-1, 1]) { const x = HX + o * 5; B.box(mats.wood, x, 0, hall.z0 - 0.1, 0.36, 3.3, 0.36, C(0xc8a068)); lamp(x - o * 0.02, 2.3, hall.z0 - 0.62, [0, -1]); B.limb(mats.wood, V(x - o * 0.1, 2.1, hall.z0 - 0.1), V(x - o * 1.3, 3.2, hall.z0 - 0.1), 0.1, 0.1, C(0xb08a54), { n: 4 }); }
+  B.box(mats.wood, HX, 3.14, hall.z0 - 0.1, 10.8, 0.3, 0.32, C(0xd8b47c), { solid: false, tex: 1.4 }); B.box(mats.flag, HX, -0.02, hall.z0 - 0.3, 9.4, 0.09, 0.9, C(0xe0dcc4), { solid: false });
+  for (const [x, z, a] of [[hall.x0 - 0.31, HZ + 1.2, 0], [hall.x1 + 0.31, HZ + 0.4, 0], [HX + 3.2, hall.z1 + 0.31, 1]]) { const w = (u, y, l, h, t, m, c) => B.box(m, a ? x + u : x, y, a ? z : z + u, a ? l : t, h, a ? t : l, C(c), { solid: false, shade: 0.9 }); w(0, 1.35, 1.1, 0.9, 0.05, mats.ember, 0xffc468); w(0, 1.35, 0.08, 0.9, 0.09, mats.wood, 0x5a4028); w(0, 1.76, 1.1, 0.08, 0.09, mats.wood, 0x5a4028); w(0, 1.2, 1.5, 0.16, 0.2, mats.stone, PALE); w(0, 2.24, 1.5, 0.2, 0.14, mats.stone, PALE); }
   B.box(mats.stone, HX, 0, hall.z1 - 0.9, 2.6, 0.9, 1.2, C(0x8e8a7c)); // the hearth
   B.box(mats.stone, HX, 0.9, hall.z1 - 0.5, 1.6, 5.6, 0.8, C(0x8a8678), { solid: false }); // its chimney
   // Tamsin's table, along the west wall, and her pot by the fire (the larder's dishes are the world's: crews.js)
@@ -222,17 +246,27 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   for (const o of [-1, 1]) B.box(mats.wood, TX + o * 1.6, TOP, TZ, 0.35, 3.4, 0.35, C(0x7a5c40));
   B.box(mats.wood, TX, TOP + 3.4, TZ, 3.9, 0.35, 0.4, C(0x7a5c40));
   // the stair, winding up from the south and broken off a third of the way
-  const N = 72, TURN = Math.PI * 2;
+  const N = 72, TURN = Math.PI * 2, FOOT = 5;
   for (let i = 0; i < N; i++) {
     const a = TH0 - (i / N) * TURN, b = TH0 - ((i + 1) / N) * TURN; // up the east side first
     const ya = (BREAK * i) / N, yb = (BREAK * (i + 1)) / N;
-    const col = tint(0xa6ac94, noise(i, 7));
+    const col = tint(0xa6ac94, noise(i, 7)).lerp(C(PALE), Math.max(0, 0.75 - i * 0.07, (i - 66) * 0.14)); // paler where most feet have been: its foot, and where the rope is
     B.quad(mats.flag, at(RI, a, ya), at(RO, a, ya), at(RO, b, yb), at(RI, b, yb), col, true); // tread (a smooth ramp)
     B.quad(mats.stone, at(RO, a, ya - 0.35), at(RI, a, ya - 0.35), at(RI, b, yb - 0.35), at(RO, b, yb - 0.35), col.clone().multiplyScalar(0.6), false);
+    if (i < FOOT) { B.quad(mats.stone, at(RO, a, ya - 0.35), at(RO, b, yb - 0.35), at(RO, b, yb), at(RO, a, ya), col, true); continue; } // its foot has no kerb, so she can get on from the side as well as the end
     B.quad(mats.stone, at(RO, a, ya - 0.35), at(RO, b, yb - 0.35), at(RO, b, yb + 0.95), at(RO, a, ya + 0.95), col, true); // parapet, outside
     B.quad(mats.stone, at(RO - 0.25, b, yb), at(RO - 0.25, a, ya), at(RO - 0.25, a, ya + 0.95), at(RO - 0.25, b, yb + 0.95), col, true); // parapet, inside
+    B.quad(mats.stone, at(RO, a, ya + 0.95), at(RO, b, yb + 0.95), at(RO - 0.25, b, yb + 0.95), at(RO - 0.25, a, ya + 0.95), tint(0xc4c8b0, noise(i, 5)), false); // its cope, pale: from on the stair or off it she can see where the edge goes
   }
   const THB = TH0 - TURN; // where it breaks
+  { // at its foot, where the kerb begins, a post with a lamp on it, and the ground trodden to the first step; at its top, what's left of a wall across the end, and another lamp by where the rope goes
+    const f = TH0 - (FOOT / N) * TURN, p = at(RO - 0.1, f + 0.03, 0); B.box(mats.stone, p.x, 0, p.z, 0.5, 1.7, 0.5, C(PALE), { ry: -f, tex: 1.2 }); lamp(p.x, 1.8, p.z);
+    const q = at(RI + 0.12, TH0 - 0.02, 0); B.box(mats.stone, q.x, 0, q.z, 0.4, 0.7, 0.4, C(PALE), { tex: 1.2 });
+    land.trodden([[TX - 13, TZ + 11], [TX - 6, TZ + 8], [TX - 2.4, TZ + 5.9], [TX + 0.4, TZ + 5.7]], 1.3, EARTH, 0.8); land.trodden([[TX - 0.5, TZ + 11.6], [TX - 1.4, TZ + 8], [TX + 0.6, TZ + 6]], 1.1, EARTH, 0.8);
+    for (const [r, h, w] of [[4.85, 1.35, 0.7], [5.5, 0.92, 0.62], [6.1, 0.98, 0.6], [6.68, 1.5, 0.55]]) { const v = at(r, THB + 0.02, BREAK - 0.3); B.box(mats.stone, v.x, v.y, v.z, 0.34, h + 0.3, w, tint(0xb8bca4, noise(r, 2)), { ry: -THB - Math.PI / 2 }); }
+    const l = at(6.68, THB + 0.02, BREAK); lamp(l.x, BREAK + 1.62, l.z); land.rag(l.x - 0.3, BREAK + 1.1, l.z + 0.12, 0.4, 0.9);
+    const h = at(CR + 0.1, TH0, TOP + 0.4), o = at(7.6, TH0, TOP + 0.55); B.limb(mats.wood, V(h.x, TOP + 0.5, TZ + CR - 0.8), V(o.x, TOP + 0.75, o.z + 0.1), 0.12, 0.1, C(0x9a7850), { n: 5, end: true }); B.limb(mats.cloth, o, V(o.x + 0.06, TOP - 2.2, o.z), 0.06, 0.055, C(0xe0c480), { n: 4 }); land.rag(o.x + 0.05, TOP - 1.7, o.z, 0.3, 1.3); // a beam run out over the drop, and the end of a rope
+  }
   for (let k = 0; k < 2; k++) B.box(mats.stone, ...at(4.95, THB + 0.1 + k * 0.12, BREAK).toArray(), 0.5, 0.35, 0.6, tint(0x9a9e88, k / 2), { ry: k * 0.7 });
   for (let i = 1; i <= 14; i++) { // the corbels the upper stair stood on
     const a = THB - (i / N) * TURN * 5, y = BREAK + (i * (TOP - BREAK - 1.5)) / 14;
@@ -254,20 +288,21 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   // way/holloway/ashbridge needs tool/pole, way/ashbridge/hillfoot passable once the Buzzard is beaten.
   // Through the gate the trunk runs level to the north, and a ramp goes down into the lane to the south.
   const east = gates.find((g) => g.side === 'east');
-  const gz = east ? east.at : 0, TZc = gz - 1.2, RZ = gz + 1.35, TR = 1.7, T0 = GX0 - 0.6, T1 = GX1 + 2.5;
+  const gz = east ? east.at : 0, TZc = gz - 1.2, RZ = gz + 1.35, TR = 1.7, T0 = GX0 - 0.6, T1 = GX1 + 2.5, RAMPW = 1.0, HEWNB = 1.5;
   if (east) {
     // the ash trunk: an eight-sided log, grey bark, its top at the yard's level
-    const S = 10, bark = 0xa49c8a, cy = -TR * Math.cos(Math.PI / S); // so its top face lies at y = 0
+    // Somebeast's been along it with an adze: hewn flat on top, wide enough for two mice to pass, pale down the middle where it's walked, dark where the bark starts
+    const S = 10, HEWN = 1.5, bark = 0xa49c8a, cy = -TR * Math.cos(Math.PI / S); // so its top face lies at y = 0
     for (let k = 0; k < 9; k++) for (let i = 0; i < S; i++) {
-      const xa = T0 + (T1 - T0) * k / 9, xb = T0 + (T1 - T0) * (k + 1) / 9, P = (x, q) => { const a = ((q % S) / S) * Math.PI * 2 + Math.PI / S, top = q % S === 0 || q % S === S - 1, r = TR * (top ? 1 : 0.94 + 0.14 * noise(x * 0.4 + q % S, q % S * 3)); return V(x, cy + r * Math.cos(a), TZc + r * Math.sin(a)); };
-      const K = (x, q) => { const t = Math.cos(((q % S) / S) * Math.PI * 2 + Math.PI / S), moss = sm((noise(x * 0.35, q % S + 2) - 0.45) * 4) * Math.max(0, t); return C(bark).lerp(C(0x7ea048), moss * 0.8).multiplyScalar(0.72 + 0.4 * t); };
+      const xa = T0 + (T1 - T0) * k / 9, xb = T0 + (T1 - T0) * (k + 1) / 9, P = (x, q) => { const a = ((q % S) / S) * Math.PI * 2 + Math.PI / S, top = q % S === 0 || q % S === S - 1, r = TR * (top ? 1 : 0.94 + 0.14 * noise(x * 0.4 + q % S, q % S * 3)); if (q % S === 1 || q % S === S - 2) return V(x, -0.05 - 0.06 * noise(x * 0.9, q % S), TZc + Math.sign(Math.sin(a)) * (HEWN + 0.06 * noise(x, q % S))); return V(x, cy + r * Math.cos(a), TZc + r * Math.sin(a)); };
+      const K = (x, q) => { const t = Math.cos(((q % S) / S) * Math.PI * 2 + Math.PI / S), moss = sm((noise(x * 0.35, q % S + 2) - 0.45) * 4) * Math.max(0, t); if (q % S === 0 || q % S === S - 1) return C(0xd8c298).lerp(C(0xb49c70), noise(x * 0.8, q % S)); if (q % S === 1 || q % S === S - 2) return C(0x5e5444).lerp(C(0x6e8a40), moss * 0.7); return C(bark).lerp(C(0x7ea048), moss * 0.8).multiplyScalar(0.72 + 0.4 * t); };
       B.quad(mats.wood, P(xa, i + 1), P(xb, i + 1), P(xb, i), P(xa, i), [K(xa, i + 1), K(xb, i + 1), K(xb, i), K(xa, i)], false, 1.6);
     }
     // what's felt: a flat walk along its top. Nothing unseen keeps her on it (Jason, 2026-12-02: "In general we
     // shouldn't be using invisible walls!"): step off and she falls into the gorge, and the fall sends her back.
-    B.feel(V(T0, 0, TZc + 1.1), V(T1, 0, TZc + 1.1), V(T1, 0, TZc - 1.1), V(T0, 0, TZc - 1.1));
+    B.feel(V(T0, 0, TZc + HEWN), V(T1, 0, TZc + HEWN), V(T1, 0, TZc - HEWN), V(T0, 0, TZc - HEWN));
     for (const o of [-1, 1]) {
-      const z = TZc + o * 1.15;
+      const z = TZc + o * (HEWN + 0.06);
       for (let x = T0 + 2 + (o > 0 ? 1.5 : 0); x < T1 - 1; x += 3.5) {
         const n = noise(x, o);
         const e = V(x + (n - 0.4) * 1.2, 0.9 + n * 1.1, z + o * (0.7 + n * 0.8)); B.limb(mats.wood, V(x, -0.5, z), e, 0.24 + n * 0.08, 0.1, tint(0x988e7a, n), { n: 5, end: true }); if (n > 0.4) land.sprig(e.x, e.y - 0.3, e.z, o > 0 ? Math.PI / 2 : -Math.PI / 2, 1.1, 0.9, 'sprig', C(0xa8b04a), 0.3); // where a branch was
@@ -295,7 +330,25 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
       B.box(mats.stone, x, FL - 0.2, z, 0.8 + noise(k, 1), 0.45 + noise(1, k) * 0.4, 0.8 + noise(k, 7), tint(0x8a8672, noise(k, k)), { ry: k });
     }
   }
-  const holloway = { x0: GX0, x1: GX1, floor: -LANE, bridge: { x0: T0, x1: T1, z: TZc, half: 1.15 },
+  for (const [z, o] of [[POSTERNS[0], -1], [POSTERNS[1], 1]]) { // out of a postern, and slantwise down the bank to the lane's floor, away from the middle of it
+    const FL = -LANE, RUN = 10.5, n = 14, W = 2.1, y = (k) => 0.03 + (FL - 0.01) * k / n, xi = (k) => Math.max(GX0 + 0.8, GX0 - 0.45 - y(k) / 1.5), Z = (k) => z + o * (PW + RUN * k / n);
+    B.box(mats.stone, GX0 + W / 2 - 0.25, FL, z, W + 2.1, LANE + 0.02, PW * 2, tint(0x9a9a84, 0.5)); // (from inside the wall: the ground's already falling away under it)
+    B.quad(mats.flag, V(GX0 - 1.2, 0.045, z + PW), V(GX0 + 0.8 + W, 0.045, z + PW), V(GX0 + 0.8 + W, 0.045, z - PW), V(GX0 - 1.2, 0.045, z - PW), C(PALE), false, 1.6);
+    const side = (m, q, to, c, solid = true) => { const u = q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])); B.quad(m, ...(u.dot(to) < 0 ? q.reverse() : q), c, solid, 1.6); }, E = V(1, 0, 0), UP = V(0, 1, 0), foot = (v) => V(v.x, Math.min(v.y - 0.4, height(v.x, v.z)) - 0.1, v.z), up = (v, x, h) => V(v.x + x, v.y + h, v.z);
+    for (let k = 0; k < n; k++) {
+      const a0 = V(xi(k), y(k), Z(k)), a1 = up(a0, W, 0), b0 = V(xi(k + 1), y(k + 1), Z(k + 1)), b1 = up(b0, W, 0), c = tint(0x9aa08a, noise(k, z));
+      side(mats.flag, [a0, a1, b1, b0], UP, C(k % 2 ? 0xd4ceb4 : 0xb4ae94)); side(mats.stone, [foot(a1), foot(b1), b1, a1], E, C(0x7e7e6a)); side(mats.stone, [foot(a0), foot(b0), b0, a0], E.clone().negate(), C(0x7e7e6a));
+      if (k < n - 4) { side(mats.stone, [a1, b1, up(b1, 0, 0.8), up(a1, 0, 0.8)], E.clone().negate(), c); side(mats.stone, [up(a1, 0.24, -0.6), up(b1, 0.24, -0.6), up(b1, 0.24, 0.8), up(a1, 0.24, 0.8)], E, c); side(mats.stone, [up(a1, 0, 0.8), up(b1, 0, 0.8), up(b1, 0.24, 0.8), up(a1, 0.24, 0.8)], UP, C(PALE), false); }
+    }
+    B.box(mats.stone, GX0 + 0.8 + W + 0.12, -0.5, z, 0.24, 1.3, PW * 2, tint(0x9aa08a, 0.3)); B.box(mats.stone, GX0 + 0.8 + W / 2 + 0.12, -0.5, z - o * (PW + 0.12), W + 0.24, 1.3, 0.24, tint(0x9aa08a, 0.6)); // and the landing's
+    const fx = xi(n) + W / 2, fz = Z(n); lamp(xi(n) + W + 0.3, FL + 1.7, fz - o * 0.6, null, FL - 0.2); lamp(GX0 + 1.05, 2.2, z + o * (PW + 0.5), [1, 0]); lamp(GX0 - 1.05, 2.2, z + o * (PW + 0.5), [-1, 0]);
+    land.trodden([[fx, fz - o * 0.4], [fx + 1.5, fz + o * 2.5], [GX0 + 10, fz + o * 6], [GX0 + 12.5, fz + o * 13]], 1.2, EARTH, 0.75); land.trodden([[GX0 - 0.9, z], [GX0 - 4, z * 0.86], [GX0 - 6.5, z * 0.5], [GX0 - 7.6, z * 0.12]], 1.0, EARTH, 0.75);
+    for (const e of [-1, 1]) for (const [y0, h] of [[0, 0.95], [0.95, 0.9], [1.85, 0.85]]) B.box(mats.stone, GX0, y0, z + e * (PW + 0.16), WALL_T + 0.16, h, y0 === 0.95 ? 0.5 : 0.34, tint(PALE, noise(z, y0 + e), 0.1), { solid: false, tex: 1.2 }); B.box(mats.stone, GX0, 2.66, z, WALL_T + 0.2, 0.42, PW * 2 + 0.7, C(PALE), { solid: false, tex: 1.2 });
+    B.box(mats.wood, GX0 - 1.0, 0.02, z - o * (PW + 0.95), 0.12, 2.5, 1.8, C(0x9a6e40), { solid: false, tex: 1.2 }); // its door, back against the wall
+  }
+  if (east) { lamp(GX0 + 11.2, -LANE + 1.7, RZ + RAMPW + 0.4, null, -LANE - 0.2); land.trodden([[GX0 + 9.8, RZ], [GX0 + 13, gz + 0.6], [GX0 + 14, TZc - 3], [GX0 + 12, TZc - 9]], 1.2, EARTH, 0.8); land.trodden([[GX0 + 10.4, RZ], [GX0 + 13.6, gz + 5], [GX0 + 13, gz + 12]], 1.1, EARTH, 0.7); }
+  if (land.poled) { land.poled(GX0 + 8, TZc - 4.2, 0, { r: 1.9 }); land.rag(GX0 + 8.7, -0.25, TZc - HEWNB - 0.12, Math.PI, 1.2); }
+  const holloway = { x0: GX0, x1: GX1, floor: -LANE, bridge: { x0: T0, x1: T1, z: TZc, half: 1.55 },
     vault: { from: V(GX0 + 8, -LANE, TZc - 4.2), to: V(GX0 + 9, 0, TZc) },
     buzzard: V(GX1 - 1.6, 0, TZc) }; // at the far end, where it bars the way to the hill's foot
 
@@ -305,8 +358,24 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   const BANKZ = cellZ(3), BANKH = 3;
   // a terrace, its top flush with the hill behind it, its face sheer to the hill's foot
   const bankTop = (x) => height(x, BANKZ - 3.2);
+  // Where it's vaulted the wall is down, and has been for years: a gap with the earth showing, rubbed pale, scored by poles; what
+  // fell lies to either side; and the way to it's trodden from the bridge's end. A lamp's been left in the broken end of the wall.
+  const gap = (x, base, col) => {
+    const top = bankTop(x), F0 = BANKZ + 0.98, F1 = BANKZ - 1.02, y0 = height(x, F0);
+    for (const [u, w, drop] of [[-1.76, 0.56, 0], [-1.34, 0.36, 1.3], [1.4, 0.36, 2.2], [1.78, 0.52, 0.5]]) B.box(mats.stone, x + u, base, BANKZ - 0.6, w, top - drop - base, 1.25, col, { tex: 2 });
+    const K = [[-1.5, 0x7c6040, 0x8a7a48], [-0.75, 0xd6b27a, 0xdcc07a], [0.75, 0xdcba80, 0xe4c87c], [1.5, 0x7c6040, 0x8a7a48]], P = (u, t, o = 0.07) => V(x + u, y0 + (top - y0) * t + o * 0.5, F0 + (F1 - F0) * t + o);
+    for (let k = 0; k < 3; k++) for (const [a, b] of [[0, 0.5], [0.5, 1]]) { const m = (i, t) => C(K[i][1]).lerp(C(K[i][2]), t); B.quad(mats.grass, P(K[k][0], a), P(K[k + 1][0], a), P(K[k + 1][0], b), P(K[k][0], b), [m(k, a), m(k + 1, a), m(k + 1, b), m(k, b)], false, 3); }
+    for (const [u, a, b, w] of [[-0.35, 0.08, 0.8, 0.09], [0.3, 0.16, 0.94, 0.07], [0.05, 0.05, 0.42, 0.06]]) B.quad(mats.cloth, P(u - w, a, 0.12), P(u + w, a, 0.12), P(u + w * 0.4 + 0.1, b, 0.12), P(u - w * 0.4 + 0.1, b, 0.12), C(0x4a3420), false, 1); // where the poles have slid
+    B.quad(mats.grass, V(x - 2.02, top + 0.03, F1 + 0.1), V(x + 2.02, top + 0.03, F1 + 0.1), V(x + 2.02, top + 0.03, BANKZ - 3.02), V(x - 2.02, top + 0.03, BANKZ - 3.02), [C(0xdcc07a), C(0xdcc07a), C(0xc4bc60), C(0xc4bc60)], false, 3);
+    for (const [u, v, w, h, r] of [[-2.0, 1.9, 0.9, 0.5, 0.4], [-2.7, 1.5, 0.7, 0.75, 1.1], [2.3, 1.7, 1.0, 0.6, 0.2], [2.9, 2.4, 0.6, 0.4, 0.9]]) B.box(mats.stone, x + u, height(x + u, BANKZ + v) - 0.1, BANKZ + v, w, h, 0.6, col, { ry: r });
+    land.poled(x, BANKZ + 2.1, Math.PI); land.trodden([[GX1 + 1.4, TZ - 1.2], [GX1 + 3, -2.6], [GX1 + 5.2, -4.6], [x, BANKZ + 2]], 0.95);
+    land.worn(x, BANKZ - 3.9, 1.5); land.trodden([[x, BANKZ - 3.4], [x + 0.6, BANKZ - 6.5], [x + 3, BANKZ - 10]], 0.9);
+    const lx = x + 1.78, ly = top - 0.5, lz = BANKZ - 0.15; for (const o of [-0.13, 0.13]) for (const q of [-0.13, 0.13]) B.box(mats.wood, lx + o, ly, lz + q, 0.05, 0.46, 0.05, C(0x5a4430), { solid: false });
+    B.box(mats.ember, lx, ly + 0.08, lz, 0.17, 0.26, 0.17, C(0xffc860), { solid: false, shade: 0.9 }); B.box(mats.wood, lx, ly + 0.46, lz, 0.4, 0.07, 0.4, C(0x4a3828), { solid: false });
+  };
   for (let x = GX1; x < GX1 + CW - 0.1; x += 4) { // L3/L4 (the second face, at N4, is land.js's)
     const n = noise(x, 9), base = height(x + 2, BANKZ + 0.3) - 0.4;
+    if (x === GX1 + 4) { gap(x + 2, base, tint(0x8e9a7e, n, 0.15)); continue; }
     B.box(mats.stone, x + 2, base, BANKZ - 1.5, 4.05, bankTop(x + 2) - base, 3.05, tint(0x8e9a7e, n, 0.15), { tex: 2 });
     const y = bankTop(x + 2) + 0.02, q = 0.12 + n * 0.3; B.quad(mats.grass, V(x, y, BANKZ - q), V(x + 4.02, y, BANKZ - q), V(x + 4.02, y, BANKZ - 3.02), V(x, y, BANKZ - 3.02), [C(0x94a048), C(0x94a048), C(0xa8b058), C(0xa8b058)], false, 3); // turf to its edge
   }
@@ -356,7 +425,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     zones: land.zones, agreement: land.agreement, corridors: land.corridors, landmarks: land.landmarks, hooks: land.hooks, camps: land.camps,
     // where every hearth, beast, detail, tool and book stands ({ pos, face }), and each captain's ground
     spots: { ...land.spots, 'captain/gnaw': { pos: V(-11.4, 0, 15.2), face: -Math.PI / 2 }, 'captain/ratking': { pos: V(-4, 0, 18), face: -Math.PI / 2 }, 'captain/buzzard': { pos: V(-1.6, 0, 11), face: Math.PI }, 'captain/hollowhorn': { pos: V(-15, 0, 14.3), face: 0.2 }, 'captain/brackwater': { pos: V(-13.2, 0, 15), face: 0.1 }, 'captain/stillwater': { pos: V(-6.2, 0, 24.6), face: 0.4 }, 'captain/oldsmoke': { pos: V(-5.6, 0, 15.4), face: Math.PI / 2 }, 'captain/chatterjack': { pos: V(-9.4, 0, 15.4), face: -0.5 }, 'captain/tally': { pos: V(-8.1, 0, 17.5), face: -Math.PI / 2 }, 'captain/ninefold': { pos: V(-3.4, 0, 26), face: 2.6 }, /* where they sit once they've come */ 'hearth/library': { pos: V(HX, 0.9, hall.z1 - 0.9), face: Math.PI }, 'book/mistwood': { pos: V(lectern.x, F + 1.1, SZ), face: Math.PI / 2 }, 'tool/call': { pos: V(TX - 1.9, TOP, TZ - 2.2), face: 0 } },
-    arenas: land.arenas, crossings: land.crossings,
+    arenas: land.arenas, crossings: land.crossings, ramps: land.ramps,
     indoors: (p) => (p.x > hall.x0 && p.x < hall.x1 && p.z > hall.z0 && p.z < hall.z1 && p.y < 2) || land.underFloor(p), // a roof or a floor over her that the camera shouldn't rise through
     tower: { x: TX, z: TZ, top: TOP, breakY: BREAK },
     stacks: { ...room, well }, lectern,

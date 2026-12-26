@@ -9,7 +9,7 @@ import { makeBeast, DEMAND as D } from '../foes.js';
 import { boxes, speak, mutter, grounded, WORDS as TALLY } from './tally.js';
 
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k;
-const TAKES = 60, OUT = 3.9; // acorns a blow; how high he goes before he comes down (over the pole)
+const TAKES = 20, OUT = 3.9; // acorns a blow; how high he goes before he comes down (over the pole)
 export const WORDS = {
   has: (n) => `Chatterjack has ${n} of your acorns.`,  // new (v1's magpies: "The magpie has n of your acorns.")
   mine: 'Mine.',                                       // new: going for her pot lid
@@ -53,7 +53,7 @@ export default (X, api) => {
       foe.altT = OUT; foe.glow = 0.7; mv.land = aim + m.dive - mv.t; foe.face = foe.to;
       const st = Math.min(foe.dist / 0.3, 10); way.x = Math.sin(foe.to) * st; way.z = Math.cos(foe.to) * st; way.quick = 6;
       if (mv.t >= aim) { // down: on where she's going
-        mv.stage = 2; mv.t = 0; mv.tx = P.pos.x + P.vel.x * 0.2; mv.tz = P.pos.z + P.vel.z * 0.2; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : P.pos.y;
+        mv.stage = 2; mv.t = 0; mv.tx = P.pos.x + P.vel.x * 0.2; mv.tz = P.pos.z + P.vel.z * 0.2; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : foe.ground; // she's off the edge of the floor and falling: it doesn't follow her down
         mv.sx = foe.pos.x; mv.sz = foe.pos.z; mv.sy = foe.pos.y; mv.ring?.end(); mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, m.dive, { red: m.red, hold: true }); foe.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); bus.emit('swoop', { foe });
       }
     } else if (mv.stage === 2) {
@@ -71,7 +71,7 @@ export default (X, api) => {
     } else { mv.land = 99; foe.altT = 0; mv.sw = 'stagger'; mv.st = undefined; if (mv.t >= m.r) { passes++; return true; } }
     return false;
   }
-  const S = (id, n, o) => ({ id, t: 'custom', run: swoops, n, rise: 0.45, aim: 0.8, dive: 0.37, r: 1.65, radius: 1.35, dmg: 34, maxD: 14, cd: 0.5, demand: D.window, w: 99, ...o });
+  const S = (id, n, o) => ({ id, t: 'custom', run: swoops, n, rise: 0.45, aim: 0.8, dive: 0.37, r: 1.65, radius: 1.35, dmg: 30, maxD: 14, cd: 0.5, demand: D.window, w: 99, ...o });
   const moves = [
     S('one', 1, { when: () => passes < 2 || passes % 3 === 2, cd: 1 }),
     S('two', 2, { when: after(1) }),
@@ -109,7 +109,7 @@ export default (X, api) => {
 
   return {
     title: 'Who Takes the Shiny Things', // v1
-    def: { life: 600, speed: 5, r: 0.8, size: SIZE, poise: 70, keep: 3, acorns: 620, sight: 14, fly: 3.1, moves, rig: () => rigOf(X), phases() { next = 'snatch'; } },
+    def: { life: 570, speed: 5, r: 0.8, size: SIZE, poise: 70, keep: 3, acorns: 60, sight: 14, fly: 3.1, moves, rig: () => rigOf(X), phases() { next = 'snatch'; } },
     arena: { ...land, foe: PERCH },
     /** From the well or the door she can stand and look at the two of them. In among the bins, he comes down. */
     get near() { return stung || moved && own?.dist < 4.5 ? 99 : moved ? 5.2 : -1; },

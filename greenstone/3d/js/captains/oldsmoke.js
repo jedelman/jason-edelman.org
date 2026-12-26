@@ -23,6 +23,7 @@ const WORDS = {
   meet: 'Somebeast did this. You’ll do.',                 // new
   spare: ['That’s four, and you’ve stopped.'],            // new
   spared: 'I can’t find where you go in it.',             // new
+  turned: 'They had me light the candles.',               // new
   out: 'I’ve no mark for that.',                          // new. As the last of the four goes out
 };
 const ALOUD = { idle: ['Get on with it.'], spared: ['I’ve been over the count.'] }; // new. To nobeast, with nothing stopping for it
@@ -49,7 +50,7 @@ function makeFires(X) {
         if (o.t >= 0 && !o.lit) { o.lit = true; fx?.burst(p.set(o.x, o.y + 0.2, o.z), 4, 0xff8a2a, { speed: 2.6, size: 0.1, life: 0.4 }); if (near && o.hit) { p.set(o.x, o.y, o.z); hurt?.(o.hit, p, { red: true, knock: 3.5, demand: D.fire, foe }); tick = 0.45; } }
         if (o.t >= 0.1 && o.t < o.dur - 0.3 && near) inside = o;
       }
-      if (inside && tick <= 0) { tick = 0.42; p.set(inside.x, inside.y, inside.z); hurt?.(5, p, { red: true, dot: true, demand: D.fire, foe }); }
+      if (inside && tick <= 0) { tick = 0.42; p.set(inside.x, inside.y, inside.z); hurt?.(8, p, { red: true, dot: true, demand: D.fire, foe }); }
       this.draw();
     },
     draw() {
@@ -133,12 +134,16 @@ export default (X) => {
     if (!mv.done) { mv.done = true; f.glow = 0; X.shake = Math.max(X.shake, 0.25); bus.emit('foeswing', { foe: f, red: true }); fx.swoosh('R', f.pos, f.face, 2, { color: 0xff8060, y: 0.6, t: 0.3 }); }
     mv.st = t < m.w + 0.18 ? 'a' : 'r'; mv.k = mv.st === 'a' ? (t - m.w) / 0.18 : clamp((t - m.w - 0.18) / m.r); return t > m.w + 0.18 + m.r;
   }
+  const OWED = 0.5;
   /** What it's owed, all at once. */
   function pay(f, mv, dt, { hurt, fx, glow }) {
     const m = mv.m, t = mv.t; mv.sw = 'S'; f.vel.set(0, 0, 0);
     if (t < m.w) { mv.st = 'w'; mv.sw = 'C'; mv.k = t / m.w; glow(m.w - t); mv.ring ||= fx.ring(tmp.set(f.pos.x, f.ground, f.pos.z), m.radius, m.w, { red: true, hold: true }); return false; }
-    if (!mv.hit) { mv.hit = true; mv.ring?.end(); mv.ring = null; f.glow = 0; X.shake = Math.max(X.shake, 0.55); tmp.set(f.pos.x, f.ground + 0.4, f.pos.z); fx.burst(tmp, 26, 0xff8a2a, { speed: 8, size: 0.13, life: 0.6 }); fx.halo(tmp, 0xffa040, m.radius, 0.35, true); fx.flash(tmp, 0xffd890, { size: 2.6, t: 0.2 }); bus.emit('slam', { foe: f }); tally(f, 0); for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU + f.face; light(f.pos.x + Math.sin(a) * 2.5, f.pos.z + Math.cos(a) * 2.5, 0.85, 0, 0.9, 0, 12); } if (Math.hypot(P.pos.x - f.pos.x, P.pos.z - f.pos.z) < m.radius + 0.28 && Math.abs(P.pos.y - f.ground) < 1.5) hurt(m.dmg, f.pos, { red: true, knock: 7, demand: D.roll, foe: f }); }
-    mv.st = 'r'; mv.sw = 'R'; mv.k = clamp((t - m.w) / m.r); return t > m.w + m.r;
+    if (!mv.hit) { mv.hit = true; mv.ring?.end(); mv.ring = null; f.glow = 0; X.shake = Math.max(X.shake, 0.55); tmp.set(f.pos.x, f.ground + 0.4, f.pos.z); fx.burst(tmp, 26, 0xff8a2a, { speed: 8, size: 0.13, life: 0.6 }); fx.halo(tmp, 0xffa040, m.radius, 0.35, true); fx.flash(tmp, 0xffd890, { size: 2.6, t: 0.2 }); bus.emit('slam', { foe: f }); tally(f, f.phase === 2 ? 4 : 0); for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU + f.face; light(f.pos.x + Math.sin(a) * 2.5, f.pos.z + Math.cos(a) * 2.5, 0.85, 0, 0.9, 0, 12); } if (Math.hypot(P.pos.x - f.pos.x, P.pos.z - f.pos.z) < m.radius + 0.28 && Math.abs(P.pos.y - f.ground) < 1.5) hurt(m.dmg, f.pos, { red: true, knock: 7, demand: D.roll, foe: f }); }
+    // Below half it isn't square with her for that. The four strokes come off again one at a time, each on where she's got to: it's
+    // spent and wide open the while, and the ground round it isn't
+    if (n && t > m.w + 0.5 + (4 - n) * OWED) { tally(f, n - 1); light(P.pos.x + P.vel.x * 0.4, P.pos.z + P.vel.z * 0.4, 1.35, 0.85, 1.7, 22, 15); bus.emit('loose', { foe: f, kind: 'pot' }); }
+    mv.st = 'r'; mv.sw = 'R'; const r = f.phase === 2 ? 4 * OWED + 0.7 : m.r; mv.k = clamp((t - m.w) / r); return t > m.w + r;
   }
   /** Crowded: gone in its own smoke, and there it is on the other side. */
   function away(f, mv, dt, { fx }) {
@@ -164,7 +169,7 @@ export default (X) => {
     if (t > 0.9 && !mv.done) { mv.done = true; f.rig.alight(true); X.shake = Math.max(X.shake, 0.35); tmp.set(f.pos.x, f.ground + 2, f.pos.z); fx.burst(tmp, 22, 0xff8a2a, { speed: 5, size: 0.13, life: 0.7 }); fx.halo(tmp, 0xffa040, 2.6, 0.4); bus.emit('swoop', { foe: f }); const a = f.to; if (f.dist < 4) { P.vel.x += Math.sin(a) * 7; P.vel.z += Math.cos(a) * 7; } }
     return t > 1.7;
   }
-  const HEDGE = { t: 'custom', run: hedge, red: true, w: 1.25, r: 1.5, dmg: 20, maxD: 12, cd: 11, demand: D.fire, when: () => laid }, KINDLE = { t: 'custom', run: kindle, w: 1.7, r: 0 },
+  const HEDGE = { t: 'custom', run: hedge, red: true, w: 1.25, r: 1.3, dmg: 26, maxD: 12, cd: 11, demand: D.fire, when: () => laid }, KINDLE = { t: 'custom', run: kindle, w: 1.7, r: 0 },
     PAY = { t: 'custom', run: pay, red: true, w: 0.95, r: 1.55, radius: 3.2, dmg: 36, demand: D.roll };
   bus.on('hit', (e) => { const f = foe; if (!f || e.foe !== f || !f.alive || f.mv?.m === PAY || f.mv?.m === KINDLE || f.dist > 4.6) return; pressed++; tally(f, n + 1); if (n >= 5) due = true; });
 
@@ -172,14 +177,14 @@ export default (X) => {
     title: 'Hedge-Witch', // v1
     near: 7.2,
     def: {
-      life: 440, speed: 2.9, r: 0.6, size: 1.72, poise: 58, keep: 5, acorns: 860, sight: 15, ranged: true, demand: D.fire,
+      life: 620, speed: 2.9, r: 0.6, size: 1.72, poise: 110, keep: 5, acorns: 85, sight: 15, ranged: true, demand: D.fire,
       rig: () => makeRig(),
       phases(f) { f.drop(); f.stun = 0; f.poise = f.maxPoise; f.begin(KINDLE); },
       moves: [
-        { t: 'custom', run: pots, red: true, w: 0.95, r: 1.25, dmg: 20, minD: 2.6, maxD: 15, cd: 3.6, demand: D.fire },
-        { t: 'volley', w: 0.7, r: 0.75, n: 1, spread: 0, speed: 12.5, dmg: 20, proj: 'firearrow', minD: 3, maxD: 14, cd: 2.2, sw: 'T', demand: D.shots },
+        { t: 'custom', run: pots, red: true, w: 0.95, r: 1.1, dmg: 26, minD: 2.6, maxD: 15, cd: 3.2, demand: D.fire },
+        { t: 'volley', w: 0.7, r: 0.75, n: 1, spread: 0, speed: 14.5, dmg: 30, proj: 'firearrow', minD: 3, maxD: 14, cd: 1.3, sw: 'T', demand: D.shots },
         { t: 'combo', maxD: 2.6, cd: 1.6, hits: [
-          { w: 0.56, a: 0.16, r: 0.18, reach: 2.05, arc: 1.9, dmg: 18, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.44, a: 0.16, r: 0.95, reach: 2.05, arc: 1.7, dmg: 24, step: 1.6, sw: 'L', demand: D.guard }] },
+          { w: 0.56, a: 0.16, r: 0.18, reach: 2.05, arc: 1.9, dmg: 27, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.44, a: 0.16, r: 0.95, reach: 2.05, arc: 1.7, dmg: 34, step: 1.6, sw: 'L', demand: D.guard }] },
         HEDGE,
         { t: 'custom', run: away, w: 0.45, r: 0.85, maxD: 3.4, cd: 6, when: () => pressed >= 2 },
         { t: 'custom', run: wake, red: true, w: 0.8, r: 1.5, dmg: 22, maxD: 15, cd: 9, phase: 2, demand: D.fire },
@@ -201,7 +206,8 @@ export default (X) => {
     step(dt, f) {
       // it doesn't leave its own ground: past the stakes she's only as far as a pot will go
       const ex = f.pos.x - A.center.x, ez = f.pos.z - A.center.z, er = Math.hypot(ex, ez); if (er > 8.6 && f.alive) { const k = Math.max(8.6, er - 5 * dt) / er; f.pos.x = A.center.x + ex * k; f.pos.z = A.center.z + ez * k; }
-      f.rig.toCam = Math.atan2(X.C.pos.x - f.pos.x, X.C.pos.z - f.pos.z); smoke(dt, f); F().step(dt, P, C()?.hurt, f, C()?.fx); if (!f.alive) return solid(X, f.rig, 0.75);
+      f.rig.toCam = Math.atan2(X.C.pos.x - f.pos.x, X.C.pos.z - f.pos.z); smoke(dt, f); if (!f.alive) { if (n) tally(f, 0); F().clear(C()?.fx); return solid(X, f.rig, 0.75); } // it all goes out as it goes down
+      F().step(dt, P, C()?.hurt, f, C()?.fx);
       if (due) { due = false; f.drop(); f.stun = 0; f.dazed = false; f.begin(PAY); }
       else if (!laid && f.life < f.maxLife * 0.8 && f.phase === 1 && !f.mv && f.stun <= 0 && f.dist > 2.5) { laid = true; f.begin(HEDGE); } // the first time it comes alone
     },

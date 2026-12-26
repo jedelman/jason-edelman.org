@@ -130,7 +130,7 @@ export default (X, api) => {
 
   const MOVES = [
     {
-      t: 'custom', plan: 'hunt', w: 4.1, r: 1.45, radius: 1.6, dmg: 27, cd: 0.1, demand: D.window, when: planned('hunt'),
+      t: 'custom', plan: 'hunt', w: 4.1, r: 1.45, radius: 1.6, dmg: 38, cd: 0.1, demand: D.window, when: planned('hunt'),
       run(f, mv, dt, h) {
         const W = this.w, dive = 0.5, t = mv.t, r = f.rig, m = mind(f);
         if (!mv.init) { mv.init = true; m.hunts++; mv.again = f.phase === 2 ? 1 : 0; mv.x0 = f.pos.x; mv.z0 = f.pos.z; mv.h0 = f.alt; mv.q = roost(f, m.hunts < 4); mv.t = f.alt > 2 ? 0.2 : 0; fly(f, true); return; }
@@ -163,11 +163,11 @@ export default (X, api) => {
     },
     {
       t: 'custom', plan: 'claws', maxD: 4.2, cd: 0.1, demand: D.guard, when: planned('claws'),
-      hits: [{ w: 0.8, a: 0.14, r: 0.14, reach: 2.7, arc: 1.7, dmg: 18, step: 1.1, knock: 3, sw: 'L', as: 'clawL', demand: D.guard }, { w: 0.34, a: 0.14, r: 1.0, reach: 2.7, arc: 1.7, dmg: 20, step: 1.2, knock: 4, sw: 'R', as: 'clawR', demand: D.guard }],
+      hits: [{ w: 0.8, a: 0.14, r: 0.14, reach: 2.7, arc: 1.7, dmg: 25, step: 1.1, knock: 3, sw: 'L', as: 'clawL', demand: D.guard }, { w: 0.34, a: 0.14, r: 1.0, reach: 2.7, arc: 1.7, dmg: 28, step: 1.2, knock: 4, sw: 'R', as: 'clawR', demand: D.guard }],
       run(f, mv, dt, h) { if (strikes(f, mv, h, this)) { decide(f, 'claws'); return true; } },
     },
     { // both wings, and nowhere near him is far enough
-      t: 'custom', plan: 'wings', maxD: 5, w: 1.25, r: 1.15, radius: 4.4, dmg: 22, cd: 0.1, demand: D.roll, when: planned('wings'),
+      t: 'custom', plan: 'wings', maxD: 5, w: 1.25, r: 1.15, radius: 4.4, dmg: 32, cd: 0.1, demand: D.roll, when: planned('wings'),
       run(f, mv, dt, h) {
         const t = mv.t; f.altT = 0; mv.sw = 'mantle';
         if (mv.stage === 0) {
@@ -177,7 +177,7 @@ export default (X, api) => {
       },
     },
     { // along the boards, out of the dark, to get hold of her: red. If he does, he eats
-      t: 'custom', phase: 2, plan: 'grip', w: 2.7, r: 1.55, dmg: 30, cd: 0.1, red: true, demand: D.roll, when: planned('grip'),
+      t: 'custom', phase: 2, plan: 'grip', w: 2.7, r: 1.55, dmg: 38, cd: 0.1, red: true, demand: D.roll, when: planned('grip'),
       run(f, mv, dt, h) {
         const W = this.w, RUN = 0.5, over = 2.8, far = 7, t = mv.t, r = f.rig, go = W - RUN;
         if (!mv.init) { // from whichever way there's most of the dark
@@ -233,7 +233,7 @@ export default (X, api) => {
   return {
     arena, near: 5,
     title: 'the Owl in the Loft', // new (v1 has him as 'the Owl on the Moor')
-    def: { name: 'Hollowhorn', life: 510, speed: 4.2, r: 0.75, size: 2.1, poise: 100, keep: 2.6, acorns: 1600, sight: 14, hits: 1, turns: 0.3, rig: beast, moves: MOVES },
+    def: { name: 'Hollowhorn', life: 610, speed: 4.2, r: 0.75, size: 2.1, poise: 100, keep: 2.6, acorns: 160, sight: 14, hits: 1, turns: 0.3, rig: beast, moves: MOVES },
     lines: {
       meet: 'You’ll have brought nothing, then. No. You’ve brought yourself.', // new
       get idle() { return crewgone() ? 'There were more of us up here.' : 'It’s always dusk up here. I like it.'; }, // new

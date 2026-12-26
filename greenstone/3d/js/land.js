@@ -190,7 +190,7 @@ export function buildLand(world, B, mats, ctx) {
     if (x > GX0 && x < GX1 && z > LZ0 && z < LZ1) { const d = Math.min(x - GX0, GX1 - x); h = h * (1 - sm(d)) - LANE * sm(d / 2); } // past 53 degrees from its very lip, even where the ground beside it is low
     if (g === 'b') { // the barrows: the great barrow in its moat, and two long barrows
       const r = Math.hypot(x - GB.x, z - GB.z);
-      h += 4 * (r < 7 ? sm(1 - r / 7) : 0) - 2.6 * sm((r - 8) / 1) * sm((12.5 - r) / 1);
+      h += 4 * (r < 7 ? sm(1 - r / 7) : 0) - 2.6 * sm((r - 8) / 1) * sm((13.6 - r) / 2.7); // (its outer bank is laid back: a pace of wading before it's over her head)
       h += 2.4 * bump(x, z, cellX(0.5), cellZ(1.5), 9, 4) + 2 * bump(x, z, cellX(2.4), cellZ(0.3), 7, 3.5);
     }
     if (g === 'i') { const q = Math.hypot((x - ISLE.x) / 13, (z - ISLE.z) / 10.4); h = h + (WATER.pond + 0.75 - 1.3 * sm((q - 0.42) / 0.26) - h) * sm((1 - q) / 0.12); }
@@ -217,13 +217,14 @@ export function buildLand(world, B, mats, ctx) {
   /** The water's surface at (x, z), if any: none over her head when she's in the halls under the moat. main.js asks by x and
    *  z alone, right after it has asked the zones which place she's in, so the first zone notes how high she stands. */
   const probe = { x: 0, y: 0, z: 0 };
+  const POND = { x0: -26, x1: 48, z0: 42 }; // the pond's edge is where the land comes up out of it, not a line on the map: at the mill, the hedge and Lammas
   const waterAt = (x, z, y = probe.x === x && probe.z === z ? probe.y : undefined) => {
     if (y !== undefined && y < height(x, z) - 1.5) return null;
     if (holes.some((r) => inRect(x, z, r)) || inRect(x, z, CROOM)) return null;
     const g = glyphAt(x, z);
-    if (g === 'p' || g === 'i') return WATER.pond;
+    if (g === 'p' || g === 'i' || (x > POND.x0 && x < POND.x1 && z > POND.z0 && height(x, z) < WATER.pond)) return WATER.pond;
     if (g === 'k' || g === 'n') return WATER.carr;
-    if (g === 'b') { const r = Math.hypot(x - GB.x, z - GB.z); if (r > 8 && r < 12.5) return WATER.moat; }
+    if (g === 'b') { const r = Math.hypot(x - GB.x, z - GB.z); if (r > 8 && r < 13.3) return WATER.moat; }
     return null;
   };
 
@@ -293,6 +294,8 @@ export function buildLand(world, B, mats, ctx) {
   }
 
   // ------------------------------------------------------------ water: flat, the colour of what's under it
+  // She can see how deep it is before she's in it: pale over what she can wade, and past that, where she'd sink, near black.
+  const soundings = (x, z, y, col) => { const d = y - height(x, z); return C(0xb4bc94).lerp(col, 0.35 + 0.65 * sm((d - 0.02) / 0.34)).lerp(C(0x101c24), 0.86 * sm((d - 0.45) / 0.75)); };
   const sheet = (x0, x1, z0, z1, y, col) => {
     const pieces = [[x0, x1, z0, z1]];
     for (const r of [...holes, CROOM]) for (let k = pieces.length - 1; k >= 0; k--) {
@@ -305,16 +308,20 @@ export function buildLand(world, B, mats, ctx) {
       if (r.x0 > a) pieces.push([a, r.x0, m0, m1]);
       if (r.x1 < b) pieces.push([r.x1, b, m0, m1]);
     }
-    for (const [a, b, c, d] of pieces) B.quad(mats.water, V(a, y, d), V(b, y, d), V(b, y, c), V(a, y, c), col, false, 4);
+    for (const [a, b, c, d] of pieces) {
+      const n = Math.max(1, Math.round((b - a) / 2)), m = Math.max(1, Math.round((d - c) / 2)), X = (i) => a + (b - a) * i / n, Z = (j) => c + (d - c) * j / m, K = (i, j) => soundings(X(i), Z(j), y, col);
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) B.quad(mats.water, V(X(i), y, Z(j + 1)), V(X(i + 1), y, Z(j + 1)), V(X(i + 1), y, Z(j)), V(X(i), y, Z(j)), [K(i, j + 1), K(i + 1, j + 1), K(i + 1, j), K(i, j)], false, 4);
+    }
   };
   for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) {
     const g = glyph(c, r), x0 = cellX(c), z0 = cellZ(r);
     if (g === 'p' || g === 'i') sheet(x0, x0 + CW, z0, z0 + CD, WATER.pond, C(0x5e7a84));
     if (g === 'k' || g === 'n') sheet(x0, x0 + CW, z0, z0 + CD, WATER.carr, C(0x58684e));
   }
+  for (const [a, b, c, d] of [[-12, 0, 46, 58], [-24, 0, 58, 64], [0, POND.x1, POND.z0, 44], [POND.x0, -24, 58, 80]]) sheet(a, b, c, d, WATER.pond, C(0x5e7a84)); // and up to its banks
   for (let k = 0; k < 28; k++) { // the barrow's moat
-    const a = (k / 28) * Math.PI * 2, b = ((k + 1) / 28) * Math.PI * 2, P = (r, t) => V(GB.x + r * Math.cos(t), WATER.moat, GB.z + r * Math.sin(t));
-    B.quad(mats.water, P(8, a), P(8, b), P(12.6, b), P(12.6, a), C(0x56686a), false, 4);
+    const a = (k / 28) * Math.PI * 2, b = ((k + 1) / 28) * Math.PI * 2, P = (r, t) => V(GB.x + r * Math.cos(t), WATER.moat, GB.z + r * Math.sin(t)), K = (p) => soundings(p.x, p.z, WATER.moat, C(0x56686a)), R = [7.9, 8.7, 9.8, 11, 11.9, 12.6, 13.3];
+    for (let q = 0; q < 6; q++) { const p = [P(R[q], a), P(R[q], b), P(R[q + 1], b), P(R[q + 1], a)]; B.quad(mats.water, ...p, p.map(K), false, 4); }
   }
 
   // ------------------------------------------------------------ helpers for what stands on the land
@@ -464,6 +471,32 @@ export function buildLand(world, B, mats, ctx) {
   const crock = (f, u, v, s, col, w = f.ground(u, v)) => { f.stem(mats.cloth, u, w, v, 0.13 * s, 0.24 * s, 0.24 * s, col, { n: 7, dark: 0.7 }); f.stem(mats.cloth, u, w + 0.24 * s, v, 0.24 * s, 0.15 * s, 0.16 * s, col, { n: 7, dark: 1, cap: C(0x2a1c14) }); };
   const basket = (f, u, v, s, fill, w = f.ground(u, v)) => { f.stem(mats.wood, u, w, v, 0.3 * s, 0.4 * s, 0.36 * s, 0xb08a50, { n: 8, tex: 0.6 }); if (fill) for (let k = 0; k < 6; k++) f.lump(mats.cloth, u + Math.cos(k * 1.05) * 0.2 * s, w + 0.36 * s, v + Math.sin(k * 1.05) * 0.2 * s, 0.14 * s, 0.13 * s, 0.14 * s, fill, { n: 4, rings: 1, jitter: 0 }); };
   const rushlight = (f, u, v, h = 1.3, w = f.ground(u, v)) => { f.stem(mats.wood, u, w - 0.2, v, 0.05, 0.035, h + 0.2, 0x6a5030, { n: 4 }); f.lump(mats.ember, u, w + h + 0.1, v, 0.09, 0.17, 0.09, 0xffd068, { n: 4, rings: 1, jitter: 0, dark: 0.9, light: 1 }); };
+  // Where a way's taken with a tool, the land says so, and says it the same way everywhere: the grass is worn to straw where
+  // feet and rope and pole-ends have been, and there's a scrap of red tied to whatever was used.
+  const STRAW = 0xecca6c, RAG = 0xf03a30;
+  const soil = (x, z) => { const i = Math.min(NX - 2, Math.max(0, Math.floor((x - XMIN) / S))), j = Math.min(NZ - 2, Math.max(0, Math.floor((z - ZMIN) / S))), u = (x - XMIN) / S - i, w = (z - ZMIN) / S - j, v = j * NX + i; return cols[v].clone().lerp(cols[v + 1], u).lerp(cols[v + NX].clone().lerp(cols[v + NX + 1], u), w); };
+  /** A patch worn to straw, fading at its edge into whatever the ground is. On a floor, say how high (`y`) and what it fades into. */
+  const worn = (x, z, r = 1.6, { col = STRAW, y = null, into = null, m = mats.grass } = {}) => {
+    const N3 = 12, RR = [0, 0.4, 0.75, 1.15, 1.5], WW = [1, 0.96, 0.8, 0.4, 0];
+    const at = (k, i) => { const t = (i % N3) / N3 * Math.PI * 2; let q = RR[k] * r * (k ? 0.86 + 0.28 * noise(x + (i % N3) * 1.9, z + k) : 0); while (y === null && q > 0.3 && Math.abs(height(x + Math.cos(t) * q, z + Math.sin(t) * q) - height(x, z)) > 0.7) q *= 0.8; const px = x + Math.cos(t) * q, pz = z + Math.sin(t) * q; return [V(px, (y ?? height(px, pz)) + 0.045, pz), (into === null ? soil(px, pz) : C(into)).lerp(C(col), WW[k] * (0.86 + 0.14 * noise(px * 2, pz * 2)))]; };
+    for (let k = 0; k < RR.length - 1; k++) for (let i = 0; i < N3; i++) { const [a, ca] = at(k, i), [b, cb] = at(k, i + 1), [c, cc] = at(k + 1, i + 1), [d, cd] = at(k + 1, i); if (k) B.quad(m, a, b, c, d, [ca, cb, cc, cd], false, 3); else B.tri(m, a, c, d, [ca, cc, cd], false, 3); }
+  };
+  /** The same as a path: a line trodden from place to place, `w` wide. */
+  let laid = 0; // (each a hair above the last, so where two meet one of them's on top)
+  const trodden = (pts, w = 1.1, col = STRAW, much = 0.8) => {
+    const lift = 0.03 + 0.007 * (laid++ % 5);
+    const P = []; for (let k = 0; k < pts.length - 1; k++) { const [ax, az] = pts[k], [bx, bz] = pts[k + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 0.8)); for (let j = k ? 1 : 0; j <= n; j++) P.push([ax + (bx - ax) * j / n, az + (bz - az) * j / n]); }
+    const row = (k) => { const [ax, az] = P[Math.max(0, k - 1)], [bx, bz] = P[Math.min(P.length - 1, k + 1)], L = Math.hypot(bx - ax, bz - az) || 1, end = Math.min(1, Math.min(k, P.length - 1 - k) / 2 + 0.15); return [-1, -0.45, 0.45, 1].map((o) => { const q = o * w * (0.8 + 0.4 * noise(k * 0.9, o + pts[0][0])), x = P[k][0] - (bz - az) / L * q, z = P[k][1] + (bx - ax) / L * q; return [V(x, height(x, z) + lift, z), soil(x, z).lerp(C(col), Math.abs(o) === 1 ? 0 : much * end * (0.85 + 0.15 * noise(x * 2, z * 2)))]; }); };
+    for (let k = 0; k < P.length - 1; k++) { const A = row(k), Z = row(k + 1); for (let i = 0; i < 3; i++) B.quad(mats.grass, A[i][0], A[i + 1][0], Z[i + 1][0], Z[i][0], [A[i][1], A[i + 1][1], Z[i + 1][1], Z[i][1]], false, 3); }
+  };
+  const rag = (x, y, z, face = 0, s = 1) => { const f = frame(x, z, face, y); f.lump(mats.cloth, 0, 0, 0, 0.1 * s, 0.1 * s, 0.1 * s, RAG, { n: 5, rings: 1, jitter: 0 }); f.cloth([0, 0.08 * s, 0], [0.8 * s, -0.06 * s, 0.08], 0.28 * s, RAG, { full: 0.1 }); f.cloth([0.04, 0, 0.04], [0.55 * s, -0.36 * s, 0.16], 0.22 * s, 0xd82a28); };
+  /** Where poles have been set down: worn ground, the holes they left with the earth thrown up behind, and the butt of one that
+   *  broke, still standing in the last and leaning the way it was going (`face`), a scrap of red on it. */
+  const poled = (x, z, face, { r = 1.9, stump = 1 } = {}) => {
+    worn(x, z, r); const f = frame(x, z, face);
+    for (const [u, v] of [[-0.55, 0.1], [0.1, 0.35], [-0.15, -0.5], [0.65, -0.25]]) { const w = f.ground(u, v); f.box(mats.cloth, u, w + 0.03, v, 0.15, 0.03, 0.34, 0x2c2016); f.lump(mats.grass, u, w + 0.02, v - 0.3, 0.2, 0.12, 0.13, 0x8a6a42, { n: 5, rings: 1, cut: 0, jitter: 0.3 }); }
+    if (stump) { const w = f.ground(1.35 * stump, 0.5), a = [1.35 * stump, w - 0.3, 0.35], b = [1.35 * stump - 0.12 * stump, w + 1.75, 0.95]; f.limb(mats.wood, a, b, 0.085, 0.07, 0xe0bc7c, { n: 5 }); f.limb(mats.wood, b, [b[0] + 0.05, b[1] + 0.28, b[2] + 0.02], 0.055, 0.01, 0xf8e4b0, { n: 3 }); const p = f.P(b[0], b[1] - 0.22, b[2]); rag(p.x, p.y, p.z, face + (stump > 0 ? 0 : Math.PI)); }
+  };
   // Tally's: a peg with a red head, a cord from peg to peg, a post that says how much.
   const peg = (x, z, h = 0.75) => { const y = height(x, z); B.stem(mats.wood, x, y - 0.25, z, 0.075, 0.055, h + 0.25, C(0xe0c896), { n: 4 }); B.stem(mats.cloth, x, y + h, z, 0.085, 0.07, 0.16, C(0xd8402a), { n: 4, cap: true, dark: 0.9 }); return V(x, y + h * 0.82, z); };
   const pegged = (pts, step = 0) => { let was = null; for (let k = 0; k < pts.length; k++) { const [x, z] = pts[k], [x1, z1] = pts[k + 1] || pts[k], L = Math.hypot(x1 - x, z1 - z), n = step ? Math.max(1, Math.round(L / step)) : 1; for (let j = 0; j < (k < pts.length - 1 ? n : 1); j++) { const p = peg(x + (x1 - x) * j / n, z + (z1 - z) * j / n); if (was) B.limb(mats.cloth, was, p, 0.018, 0.018, C(0xe8dcc0)); was = p; } } };
@@ -832,16 +865,16 @@ export function buildLand(world, B, mats, ctx) {
     for (let u = -w / 2; u < w / 2; u += 1.5) for (const o of [-1, 1]) G.limb(mats.wood, V(x + u, ridge + 0.62, z + o * 0.12), V(x + u + 0.75, ridge + 0.05, z + o * 0.75), 0.05, 0.04, C(0x9a6e3a)); // the ridge's stitching
   };
   /** The four walls of a room above ground, felt where `spans` says there's wall, boarded and lit inside. */
-  const boarded = (x, z, w, d, y0, y1, ridge, base, lamps, amb, door, lift = 0.012) => {
+  const boarded = (x, z, w, d, y0, y1, ridge, base, lamps, amb, door, lift = 0.012, west = 0) => {
     const wall = (P, L, y = y0) => skin((u, v) => { const p = P(u); return V(p[0], y + (y1 - y) * v, p[1]); }, Math.max(1, Math.round(L / 2.2)), 3, C(base), lamps, amb, 1.6, mats.lit), i = 0.2;
-    wall((u) => [x - w / 2 + w * u, z - d / 2 + i], w); wall((u) => [x - w / 2 + i, z + d / 2 - d * u], d); wall((u) => [x + w / 2 - i, z - d / 2 + d * u], d);
+    wall((u) => [x - w / 2 + w * u, z - d / 2 + i], w); if (west) for (const o of [0, 1]) wall((u) => [x - w / 2 + i, z + d / 2 - (d / 2 + west) * o - (d / 2 - west) * u], d / 2 - west); else wall((u) => [x - w / 2 + i, z + d / 2 - d * u], d); wall((u) => [x + w / 2 - i, z - d / 2 + d * u], d);
     if (door) { wall((u) => [x + w / 2 - (w / 2 - door) * u, z + d / 2 - i], w / 2 - door); wall((u) => [x - door - (w / 2 - door) * u, z + d / 2 - i], w / 2 - door); wall((u) => [x + door - 2 * door * u, z + d / 2 - i], 2 * door, y0 + 3.4); } else wall((u) => [x + w / 2 - w * u, z + d / 2 - i], w);
     for (const sx of [-1, 1]) skin((u, v) => V(x + sx * (w / 2 - i), y1 + (ridge - y1) * v, z + (sx > 0 ? -1 : 1) * d * (0.5 - u) * (1 - v)), 5, 4, C(base), lamps, amb, 1.6, mats.lit); // the gables
     skin((u, v) => V(x - w / 2 + w * u, y0 + lift, z + d / 2 - d * v), 8, 6, C(0xb48a58), lamps, amb, 1.8, mats.lit); // and the floor
   };
   {
     const { x, z, w, d } = BARN, wood = 0xa8845a, POST = 0x7a5c3a, eave = LOFT + 2.4, ridge = LOFT + 9, G = shell(inBarn);
-    BARN.lamps = [[x + w / 2 - 1.2, LOFT + 5.6, z, 'day', 15], [x - 6.8, LOFT + 1.6, z + 6.4, 'rush', 9], [x + 1, LOFT + 1.4, z - 6.9, 'rush', 8]];
+    BARN.lamps = [[x + w / 2 - 1.2, LOFT + 5.6, z, 'day', 15], [x - w / 2 + 1.4, LOFT + 1.6, z, 'day', 6], [x - 6.8, LOFT + 1.6, z + 6.4, 'rush', 9], [x + 1, LOFT + 1.4, z - 6.9, 'rush', 8]];
     B.feelBox(x, bg - 0.6, z, w, LOFT - bg + 0.6, d); // the barn below, shut, its top the loft's floor
     const wallOut = (y0, y1, col, tex, Q, m = mats.wood) => { for (const [ax, az, bx, bz] of [[-1, 1, 1, 1], [1, 1, 1, -1], [1, -1, -1, -1], [-1, -1, -1, 1]]) { const n = 4; for (let k = 0; k < n; k++) { const P = (f, y) => V(x + (ax + (bx - ax) * f) * w / 2, y, z + (az + (bz - az) * f) * d / 2), a = k / n, b = (k + 1) / n, lo = tint(col, noise(k + ax, bz), 0.12), hi = lo.clone().multiplyScalar(1.12); Q.quad(m, P(a, y0), P(b, y0), P(b, y1), P(a, y1), [lo, lo, hi, hi], false, tex); } } };
     wallOut(bg - 0.6, bg + 0.9, 0xa8a898, 1.6, B, mats.stone); wallOut(bg + 0.9, LOFT, wood, 1.5, B); wallOut(LOFT, eave + 0.3, wood, 1.5, G);
@@ -850,7 +883,12 @@ export function buildLand(world, B, mats, ctx) {
     for (const sx of [-1, 1]) { const X = x + sx * (w / 2 - 0.05), A = V(X, eave - 0.1, z - d / 2), Bv = V(X, eave - 0.1, z + d / 2), T2 = V(X, ridge, z); const O = [A, Bv, T2].map((p) => V(p.x + sx * 0.07, p.y, p.z)); G.tri(mats.wood, ...(sx > 0 ? [O[0], O[2], O[1]] : [O[1], O[2], O[0]]), C(wood), false, 1.5); }
     thatch(G, x, z, w, d, eave - 0.6, ridge, 0.7, 0xd0a854, BARN.lamps, 0.5);
     for (const l of BARN.lamps) lampAt(l);
-    boarded(x, z, w, d, LOFT, eave + 0.2, ridge, 0xb88e5c, BARN.lamps, 0.5, 0);
+    boarded(x, z, w, d, LOFT, eave + 0.2, ridge, 0xb88e5c, BARN.lamps, 0.5, 0, 0.012, 1.05);
+    { // its own door, over the rope: open on the day, a half-hatch across it to her chest, worn pale where she comes over it
+      const X = x - w / 2 + 0.14, K = (c) => litBy(V(X, LOFT + 1.5, z), C(c), BARN.lamps, 0.75);
+      for (const v of [-1.12, 1.12]) B.box(mats.lit, X, LOFT, z + v, 0.24, 2.7, 0.2, K(0xc89a5a), { solid: false }); B.box(mats.lit, X, LOFT + 2.5, z, 0.26, 0.22, 2.4, K(0xc89a5a), { solid: false });
+      B.box(mats.lit, X, LOFT, z, 0.12, 0.86, 2.1, K(0x9a7446), { solid: false, tex: 1 }); B.box(mats.lit, X + 0.03, LOFT + 0.84, z, 0.24, 0.12, 2.2, K(0xf0d08c), { solid: false });
+    }
     for (const u of [-1, -0.5, 0, 0.5, 1]) for (const o of [-1, 1]) for (const [Q, y0, y1] of [[B, bg + 0.8, LOFT + 0.1], [G, LOFT, eave + 0.1]]) Q.box(mats.wood, x + u * w / 2, y0, z + o * (d / 2 + 0.06), 0.36, y1 - y0, 0.3, C(POST), { solid: false }); // its posts and its braces
     for (const o of [-1, 1]) { B.box(mats.wood, x, LOFT - 0.2, z + o * (d / 2 + 0.08), w + 0.5, 0.34, 0.34, C(POST), { solid: false }); B.box(mats.wood, x + o * (w / 2 + 0.08), LOFT - 0.2, z, 0.34, 0.34, d + 0.3, C(POST), { solid: false }); for (const u of [-0.75, 0.75]) B.limb(mats.wood, V(x + (u - 0.23) * w / 2, bg + 1, z + o * (d / 2 + 0.08)), V(x + (u + 0.23) * w / 2, LOFT - 0.2, z + o * (d / 2 + 0.08)), 0.15, 0.15, C(POST), { n: 4 }); }
     for (const sx of [-1, 1]) { // the great doors, west and east, barred
@@ -894,17 +932,19 @@ export function buildLand(world, B, mats, ctx) {
   }
   // the gallery: from the barn's north side up to the granary's door, on posts, between rails (way/barn/granary)
   {
-    const za = BARN.z - BARN.d / 2 - 1.2, zb = GRAN.z + GRAN.d / 2 + 0.3, ya = height(BARN.x, za) + 0.05, x = GRAN.x, half = 1.3;
+    const za = BARN.z - BARN.d / 2 - 6.6, zb = GRAN.z + GRAN.d / 2 + 0.3, ya = height(BARN.x, za) + 0.05, x = GRAN.x, half = 1.3; // (its foot was a pace from the barn's wall, and whoever looked over her shoulder there looked out of the barn's boards)
     B.quad(mats.wood, V(x - half, ya, za), V(x + half, ya, za), V(x + half, gy, zb), V(x - half, gy, zb), C(0x8a7050), true, 1.6);
     B.quad(mats.wood, V(x + half, ya - 0.3, za), V(x - half, ya - 0.3, za), V(x - half, gy - 0.3, zb), V(x + half, gy - 0.3, zb), C(0x5a4a36), false, 1.6);
     for (let z = za; z > zb; z -= 3) {
       const y = ya + ((za - z) / (za - zb)) * (gy - ya), g = height(x, z);
-      if (za - z < 8) for (const o of [-half, half]) box(mats.wood, x + o, g - 0.3, z - 1.5, 0.12, y - g + 0.3, 3, C(0x5a4a36)); else if (za - z < 11) box(mats.wood, x, g - 0.3, z, half * 2, y - g + 0.25, 0.12, C(0x5a4a36)); // boarded in at the low end: she could walk in under it as far as she'd fit, and wedge there
+      if (y - g < 1.3) for (const o of [-half, half]) box(mats.wood, x + o, g - 0.3, z - 1.5, 0.12, y - g + 0.3, 3, C(0x5a4a36)); else if (y - g < 1.95) box(mats.wood, x, g - 0.3, z, half * 2, y - g + 0.25, 0.12, C(0x5a4a36)); // boarded in at the low end: she could walk in under it as far as she'd fit, and wedge there
       for (const o of [-half, half]) {
         box(mats.wood, x + o, g - 0.3, z, 0.3, y - g + 0.3, 0.3, C(0x6a5a40), { solid: false });
         box(mats.wood, x + o * 1.05, y - 0.1, z - 1.5, 0.16, 1.1, 3.05, C(0x7a6648), { tex: 1.4 }); // the rails
       }
     }
+    trodden([[x - 11.4, BARN.z - 4], [x - 11, za + 3.4], [x - 5, za + 2.6], [x, za + 0.4]], 1.1, 0xc8b07c); // the way to it, round the barn's corner
+    for (const o of [-1, 1]) { const g = height(x + o * 1.75, za + 0.1); B.stem(mats.wood, x + o * 1.75, g - 0.3, za + 0.1, 0.13, 0.1, 2.5, C(0xb8925a), { n: 5 }); B.lump(mats.ember, x + o * 1.75, g + 2.32, za + 0.1, 0.13, 0.17, 0.13, C(0xffc860), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); } // a lamp either side of its foot
     zones.push({ place: 'place/barn', test: (p) => Math.abs(p.x - x) < half + 0.4 && p.z < za + 0.5 && p.z > zb - 0.4 && p.y > height(p.x, p.z) + 0.6 });
   }
 
@@ -1088,8 +1128,9 @@ export function buildLand(world, B, mats, ctx) {
   // the Burning: stumps, embers, smoke going up
   scatter('B', 5.2, (x, z, n) => {
     if (Math.hypot(x - BURN.x, z - BURN.z) < 12 || Math.abs(z - CAUSE.z) < 3.4) return; const y = height(x, z);
+    if ([[2, 0], [-2, 0], [0, 2], [0, -2]].some(([u, v]) => Math.abs(height(x + u, z + v) - y) > 1.1)) return; // not on the face of the rim: they hung out of it in the air
     if (n > 0.3) { const h = 1.2 + n * 3.4; B.stem(mats.wood, x, y - 0.3, z, 0.4 + n * 0.2, 0.08, h, tint(0x3a322e, n), { n: 5, flare: 0.6, lean: 0.5, dir: n * 50 }); if (n > 0.6) B.limb(mats.wood, V(x, y + h * 0.55, z), V(x + Math.cos(n * 40) * 1.2, y + h * 0.9, z + Math.sin(n * 40) * 1.2), 0.12, 0.03, C(0x332b28)); }
-    if (n < 0.5) { B.lump(mats.ember, x + 1, y + 0.03, z + 1, 0.3, 0.12, 0.26, C(n < 0.25 ? 0xff5a18 : 0xffa030), { n: 5, rings: 1, jitter: 0.3, dark: 0.6 }); B.lump(mats.grass, x - 0.6, y, z + 0.8, 0.9, 0.06, 0.8, C(0xb0a89e), { n: 6, rings: 1, cut: 0 }); }
+    if (n < 0.5) { B.lump(mats.ember, x + 1, height(x + 1, z + 1) + 0.03, z + 1, 0.3, 0.12, 0.26, C(n < 0.25 ? 0xff5a18 : 0xffa030), { n: 5, rings: 1, jitter: 0.3, dark: 0.6 }); B.lump(mats.grass, x - 0.6, y, z + 0.8, 0.9, 0.06, 0.8, C(0xb0a89e), { n: 6, rings: 1, cut: 0 }); }
   }, 31);
   for (let k = 0; k < 7; k++) { // smoke: puffs rising and leaning with the wind, darkest low
     const x = cellX(15.5) + (noise(k, 4) - 0.5) * 14, z = cellZ(k * 1.2 + 0.3), y = height(x, z);
@@ -1297,6 +1338,7 @@ export function buildLand(world, B, mats, ctx) {
     for (const u of [-6.4, 0, 6.4]) { f.box(mats.lit, u, 3.8, 0, 0.26, 0.24, d - 0.4, beam); f.limb(mats.lit, [u, 4, 0], [u, 8.9, 0], 0.18, 0.16, beam, { n: 4 }); for (const o of [-1, 1]) f.limb(mats.lit, [u, 4, o * 3.4], [u, 6.9, o * 1.9], 0.13, 0.12, beam); }
     f.box(mats.lit, 0, 8.35, 0, w, 0.3, 0.3, beam); for (let u = -8.6; u <= 8.6; u += 2.15) for (const o of [-1, 1]) f.limb(mats.lit, [u, 2.3, o * (d / 2 - 0.1)], [u, 8.7, o * 0.2], 0.09, 0.09, 0x7a5c3a);
     const hay = (u, v, r, h, c = 0xe0bc5c) => { f.lump(mats.grass, u, -0.05, v, r, h, r * 0.9, c, { n: 8, rings: 1, cut: 0, jitter: 0.2, tex: 0.9, solid: true, dark: 0.6 }); };
+    for (const [u, v, r, h] of [[-8.9, -6.9, 1.5, 1.3], [8.9, -6.9, 1.5, 1.6], [8.9, 7, 1.4, 1.2], [-9, 7, 1.3, 1]]) hay(u, v, r, h, 0xc8a044); // into the corners, right to the boards: there was just room behind it to be stuck in
     hay(-7.3, -5.7, 1.7, 1.7); hay(7.4, -5.7, 1.7, 2.2, 0xd0a848); hay(7.5, 5.8, 1.6, 1.5); hay(-7.7, 5.9, 1.4, 1.2, 0xd0a848); hay(-3.4, -6.6, 0.9, 0.7);
     // where it sits by day, streaked white; what it brings up, underneath; and a pot helm it had no use for
     for (const [u, v, l] of [[6.2, -0.6, 1.5], [6.5, 0.3, 2.2], [6.3, 1.0, 1.1]]) f.box(mats.dim, u + 0.2, 3.72 - l * 0.12, v, 0.04, 0.3 + l * 0.05, 0.16, 0xf4f0e4);
@@ -1311,7 +1353,7 @@ export function buildLand(world, B, mats, ctx) {
   lampLit(GRAN.lamps, 0.5, () => {
     const { x, z, w, d } = GRAN, f = frame(x, z, 0, gy), beam = 0x94703f;
     const bin = (u, v, bw, bd, h, full) => { f.box(mats.lit, u, 0, v, bw, h, bd, 0xa88450, { solid: true, tex: 1.2 }); f.box(mats.lit, u, h - 0.02, v, bw + 0.12, 0.1, bd + 0.12, 0x7a5a34); f.lump(mats.dim, u, h + 0.02, v, bw * 0.56, full, bd * 0.56, 0xf0c04c, { n: 7, rings: 1, cut: 0, jitter: 0.08, dark: 0.75 }); f.box(mats.dim, u, h * 0.45, v + Math.sign(-v) * (bd / 2 + 0.02), 0.5, 0.34, 0.04, 0xecd49c); for (let k = 0; k < 4; k++) f.box(mats.dim, u - 0.16 + k * 0.1, h * 0.45 + 0.05, v + Math.sign(-v) * (bd / 2 + 0.05), 0.03, 0.24, 0.03, 0x3a2416); };
-    bin(-8.2, -5.6, 2.8, 2.8, 1.9, 0.9); bin(-8.4, 5.7, 2.6, 2.6, 1.6, 0.7); bin(8.5, 5.7, 2.4, 2.6, 2.0, 1.0); bin(-5.2, -6.7, 2.4, 1.0, 1.4, 0.5); bin(8.9, -1.2, 1.5, 3.2, 1.3, 0.6); bin(-9.1, 0.2, 1.3, 3.4, 1.3, 0.6);
+    bin(-8.2, -5.6, 2.8, 2.8, 1.9, 0.9); bin(-8.4, 5.7, 2.6, 2.6, 1.6, 0.7); bin(8.5, 5.7, 2.4, 2.6, 2.0, 1.0); bin(-5.2, -6.7, 2.4, 1.0, 1.4, 0.5); bin(9.05, 1.5, 1.5, 3.2, 1.3, 0.6); bin(-9.1, 0.2, 1.3, 3.4, 1.3, 0.6);
     for (const [u, v, s, up] of [[4.8, 6.6, 1, 0], [5.7, 6.5, 1.05, 0], [5.2, 6.6, 0.95, 0.75], [-5.4, 6.6, 1, 0], [-6.2, 6.3, 1, 0], [-2.8, -6.9, 0.9, 0], [2.6, -6.9, 1, 0], [3.4, -6.9, 0.9, 0]]) sack(f, u, v, s, up ? 0xc8a870 : 0xd8bc84, up);
     // Tally's desk, on a step, under a lamp; ledgers full already, stacked by it
     f.box(mats.lit, 7.2, 0, -5.4, 3.4, 0.24, 2.6, 0x7a5a34, { solid: true }); f.box(mats.lit, 6.6, 0.24, -4.2, 1.9, 0.72, 0.9, 0x9a7040, { solid: true }); f.box(mats.lit, 6.6, 0.96, -4.2, 2.1, 0.08, 1.1, 0xc8985a); f.box(mats.lit, 6.6, 0.24, -5.5, 0.8, 0.55, 0.6, 0x8a6438); f.box(mats.lit, 6.6, 0.7, -5.82, 0.8, 1.1, 0.12, 0x8a6438);
@@ -1348,6 +1390,7 @@ export function buildLand(world, B, mats, ctx) {
     for (const [u, v] of [[-0.72, 0.6], [0.72, 0.6], [-0.72, 3.2]]) f.stem(mats.wood, u, -1.8, v, 0.1, 0.08, 2.15, 0x8a6a44, { n: 5, cap: true });
     f.stem(mats.wood, 0.78, -1.8, 3.2, 0.13, 0.11, 3.0, 0x1e1c26, { n: 6, cap: C(0xe8c878) }); roses(f, [[0.78, 0.72, 3.34]], 1.2); f.limb(mats.cloth, [0.78, 0.95, 3.2], [0.3, 0.2, 3.5], 0.035, 0.03, 0xd8c890);
     f.feel(0, -0.3, 1.7, 1.5, 0.46, 3.8);
+    for (const u of [-0.5, 0, 0.5]) f.quad(mats.wood, [u - 0.23, 0.165, 0.05], [u + 0.23, 0.165, 0.05], [u + 0.23, f.ground(u, -1.35) - 0.05, -1.35], [u - 0.23, f.ground(u, -1.35) - 0.05, -1.35], 0xa8824f, { solid: true }); // and boards up onto it from the bank
   };
   const stiltHouse = (x, z, a, s = 1) => {
     const y = height(x, z), deck = WATER.carr + 2.1 * s, f = frame(x, z, a, deck);
@@ -1368,6 +1411,7 @@ export function buildLand(world, B, mats, ctx) {
     for (let k = 0; k < 9; k++) { // boards laid from the culvert's back to the landing
       const x = 107.6 + k * 0.3 + (k % 2) * 0.1, z = 58.2 - k * 1.15 + 1.6; if (height(x, z) < WATER.carr + 0.25) { box(mats.wood, x, WATER.carr - 0.02, z, 1.9, 0.14, 0.94, tint(0xa88858, noise(k, 2)), { ry: 0.25 + (noise(k, 5) - 0.5) * 0.2 }); for (const o of [-0.8, 0.8]) B.stem(mats.wood, x + o, height(x, z) - 0.2, z, 0.08, 0.07, WATER.carr - height(x, z) + 0.55, C(0x6a5436), { n: 4, solid: false }); } }
     for (let k = -1; k < 7; k++) { const at = (q, u) => { const x = 107.6 + q * 0.3 - u, z = 59.8 - q * 1.15; return V(x, u < 1 ? WATER.carr + 0.11 : height(x, z) - 0.05, z); }; B.quad(mats.grass, at(k, 2.4), at(k, 0.9), at(k + 1, 0.9), at(k + 1, 2.4), C(0x5a5238), true, 2); } // silt banked up against them on the culvert's side: they lay across its mouth like a kerb, half a pace high, and shut her in
+    for (let k = -1; k < 9; k++) { const at = (q, u) => { const x = 107.6 + q * 0.3 + u, z = 59.8 - q * 1.15; return V(x, u < 1.4 ? WATER.carr + 0.09 : height(x, z) - 0.05, z); }; B.quad(mats.wood, at(k + 1, 2.7), at(k + 1, 0.85), at(k, 0.85), at(k, 2.7), tint(0x6a5a3c, noise(k, 8)), true, 1.4); } // and on the other a slope of old boards going down under the water, so she can wade up onto them
     coracle(107.4, 69.2, 0.6, WATER.carr - 0.1); coracle(118.4, 58.6, 1.9, WATER.carr - 0.1); coracle(116.6, 68.6, 0.4, height(116.6, 68.6), { over: true }); coracle(136.6, 71, 2.4, WATER.carr - 0.1);
     const f = frame(108.2, 67.6, 0.6); for (const u of [-1.2, 1.2]) f.stem(mats.wood, u, -0.3, 0, 0.07, 0.05, 1.9, 0x8a6e48, { n: 4 }); f.limb(mats.wood, [-1.3, 1.5, 0], [1.3, 1.5, 0], 0.05, 0.05, 0x9a7a4c); for (let k = 0; k < 6; k++) { const u = -1 + k * 0.4; f.limb(mats.cloth, [u, 1.46, 0], [u + 0.03, 0.95, 0.02], 0.1, 0.02, k % 2 ? 0x9ab8c8 : 0xc8d4d8, { n: 4 }); } // fish drying
     for (const [x, z] of [[105.2, 63.2], [118.6, 64.4], [109.4, 71]]) { const g = frame(x, z, x, Math.max(height(x, z), WATER.carr - 0.2)); for (let k = 0; k < 4; k++) g.limb(mats.wood, [Math.cos(k * 1.57) * 0.45, 0, Math.sin(k * 1.57) * 0.45], [0, 1.2, 0], 0.04, 0.03, 0xc89a5a); g.stem(mats.wood, 0, 0.2, 0, 0.34, 0.2, 0.6, 0xb08a50, { n: 6, tex: 0.5 }); } // fish traps, stood to drain
@@ -1497,7 +1541,7 @@ export function buildLand(world, B, mats, ctx) {
     const f = frame(q.x, q.z, 0.4, q.y + 0.34); f.cloth([0, 0.1, 0], [0.95, -0.02, 0.1], 0.3, 0xf03a30, { full: 0.1 }); f.cloth([0.05, 0, 0.04], [0.7, -0.4, 0.2], 0.26, 0xd82a28); f.lump(mats.cloth, 0, 0, 0, 0.12, 0.12, 0.12, 0xf03a30, { n: 5, rings: 1, jitter: 0 });
   };
   { // the mill: flour, from the yard round the corner to under the hoist, up the wall below its door
-    const h = hooks.find((k) => k.place === 'place/mill'), mx = cellX(7.45), mz = cellZ(6.55), spill = (x, z, r, k) => { const y = height(x, z); B.lump(mats.cloth, x, y + 0.02, z, r, 0.035, r * 0.7, C(0xfcf8ec), { n: 7, rings: 1, cut: 0, jitter: 0.35, dark: 0.95, light: 1.05, seed: k * 3.1 }); };
+    const h = hooks.find((k) => k.place === 'place/mill'), mx = cellX(7.45), mz = cellZ(6.55); worn(h.foot.x, h.foot.z - 0.8, 1.5); const spill = (x, z, r, k) => { const y = height(x, z); B.lump(mats.cloth, x, y + 0.02, z, r, 0.035, r * 0.7, C(0xfcf8ec), { n: 7, rings: 1, cut: 0, jitter: 0.35, dark: 0.95, light: 1.05, seed: k * 3.1 }); };
     [[-22.8, 59.8, 0.4], [-21.6, 60.7, 0.55], [-20.2, 61.3, 0.4], [-19.0, 62.0, 0.6], [-17.8, 61.9, 0.5], [-16.8, 62.3, 0.7], [-15.4, 61.7, 1.0], [-14.4, 60.6, 0.7], [-15.6, 60.0, 0.8]].forEach(([x, z, r], k) => spill(x, z, r, k));
     for (let k = 0; k < 9; k++) { const u = -0.78 + k * 0.195, b = 0.25 + noise(k, 3) * 2.2, w = 0.1, X = h.hold.x + u, Z = mz + 4.06, top = h.foot.y + 3.02; B.quad(mats.cloth, V(X - 0.015, h.foot.y + b, Z), V(X + 0.015, h.foot.y + b, Z), V(X + w, top, Z), V(X - w, top, Z), [C(0xa8a490), C(0xa8a490), C(0xfcf8ec), C(0xfcf8ec)], false, 1); }
     ropeEnd(h.hold, [0, -1]); // (the sack that's on it goes up and down: crews.js)
@@ -1505,7 +1549,7 @@ export function buildLand(world, B, mats, ctx) {
     void mx;
   }
   { // the oak: a climber's pegs up the bark as far as they lasted, the bark rubbed pale, and the same old rope over the limb
-    const h = hooks.find((k) => k.place === 'place/hill'), y = h.foot.y; ropeEnd(h.hold, [1, 0]);
+    const h = hooks.find((k) => k.place === 'place/hill'), y = h.foot.y; ropeEnd(h.hold, [1, 0]); worn(h.foot.x, h.foot.z - 0.3, 1.8); trodden([[77.4, -46.6], [79.2, -49], [h.foot.x, h.foot.z - 0.3]]);
     for (let k = 0; k < 4; k++) { const t = -Math.PI / 2 + (k % 2 ? 0.28 : -0.28), px = OAK.x + Math.cos(t) * 1.15, pz = OAK.z + Math.sin(t) * 1.15; B.limb(mats.wood, V(px, y + 0.9 + k * 0.62, pz), V(px + Math.cos(t) * (k === 3 ? 0.18 : 0.42), y + 0.95 + k * 0.62, pz + Math.sin(t) * (k === 3 ? 0.18 : 0.42)), 0.07, 0.06, C(0xf0d090), { n: 4, end: true }); }
     B.lump(mats.grass, h.foot.x, y + 0.02, h.foot.z, 1.0, 0.03, 0.8, C(0xe0c890), { n: 8, rings: 1, cut: 0, jitter: 0.2, dark: 0.95 }); // the ground under it, worn bare
   }
@@ -1608,7 +1652,7 @@ export function buildLand(world, B, mats, ctx) {
     spot('detail/pothelm', 84, -16.5, 79, -15); spot('detail/tallytoken', 87.6, -23.6, 82, -22); spot('detail/sackline', 90, -31.5, 84, -30);
     spot('detail/staddlestones', 97.2, -46.6, 92, -42); spot('detail/granarywell', 112.6, -52.6, 110, -48); spot('detail/notunnel', 103, -55, 104, -48);
     // the Carr, the Springhead, the tower
-    spot('hearth/carr', 111, 63.4); spot('folk/carr', 114.6, 66.2, 110, 62);
+    spot('hearth/carr', 111, 63.4); spot('folk/carr', 114.6, 66.2, 110, 62); spot('carr/stool', 109.2, 64.6, 111, 63.4); // (companions.js puts the stool out, when there's somebeast to sit on it)
     const SY = SH.floor;
     spot('hearth/springhead', 101.8, -31.8, 106, -34, SY); spot('sign/springhead', 105.6, -40.6, 108, -36, SY);
     spot('book/ledger', GRAN.x + 6.6, GRAN.z - 4.2, GRAN.x, GRAN.z, gy + 1.05);
@@ -1637,20 +1681,75 @@ export function buildLand(world, B, mats, ctx) {
 
   // The ways that want a tool and that nothing plays yet: where she stands to take each, and where it puts her. `foot` and
   // `top` are her feet; a rope's `hold` is what it goes over, as in `hooks`.
+  const HOLE = { x: POL.x + 4.1, z: POL.z + 1.2, y: 0.16 }, MOUTH2 = { x: SH.x1 - 0.2, z: (SH.z0 + SH.z1) / 2 + 2 }, HATCH = { x: GRAN.x + 4.6, z: GRAN.z + 3.4 };
   const crossings = [
     { way: 'way/rookery/ridge', tool: 'tool/rope', foot: at(cellX(5) - 2.6, cellZ(1) + 1.5), top: at(cellX(5) + 4.2, cellZ(1) + 2.9), hold: V(cellX(5) - 0.15, height(cellX(5) + 2.5, cellZ(1) + 1.5) + 2.2, cellZ(1) + 1.5) },
     { way: 'way/barn/barnloft', tool: 'tool/rope', foot: at(BARN.x - BARN.w / 2 - 1.9, BARN.z), top: V(BARN.x - 7.6, LOFT, BARN.z), hold: V(BARN.x - BARN.w / 2 - 2, LOFT + 4.1, BARN.z) },
-    { way: 'way/barrows/barrowhalls', tool: 'tool/pole', foot: at(GB.x, GB.z + 14.4), top: V(GB.x + 11, BH.floor, GB.z - 0.4), over: at(GB.x, GB.z + 7.6) },
-    { way: 'way/mill/heron', tool: 'tool/coracle', foot: V(-3.4, WATER.pond + 0.18, 60.7), top: at(ISLE.x - 5.4, ISLE.z + 1) },
-    { way: 'way/carr/pollard', tool: 'tool/coracle', foot: at(119.4, 56.4), top: V(POL.x - 5, 0, POL.z) },
-    { way: 'way/pollard/springhead', tool: 'tool/lantern', foot: V(POL.x + 3.6, 0.2, POL.z + 1), top: V((SH.x0 + SH.x1) / 2 + 5, SH.floor, (SH.z0 + SH.z1) / 2 + 2) },
-    { way: 'way/springhead/granary', tool: 'tool/rope', foot: V((SH.x0 + SH.x1) / 2 + 4.6, SH.floor, (SH.z0 + SH.z1) / 2 - 2.8), top: V(GRAN.x + 4.4, gy, GRAN.z + 3.4), hold: V((SH.x0 + SH.x1) / 2 + 4.6, SH.floor + 4.2, (SH.z0 + SH.z1) / 2 - 2.8) },
+    { way: 'way/barrows/barrowhalls', tool: 'tool/pole', foot: at(GB.x, GB.z + 14.4), top: V(GB.x + 11, BH.floor, GB.z - 0.4), over: at(GB.x, GB.z + 7.6), by: [V(GB.x, height(GB.x, GB.z + 6.6) + 0.1, GB.z + 6.4), V(GB.x + 11.4, BH.floor + 2.6, GB.z - 0.4)] },
+    { way: 'way/mill/heron', tool: 'tool/coracle', foot: V(-3.4, WATER.pond + 0.18, 60.7), top: at(ISLE.x - 5.4, ISLE.z + 1), also: [V(-2.9, WATER.pond, 62.2)] },
+    { way: 'way/carr/pollard', tool: 'tool/coracle', foot: at(119.4, 56.4), top: V(POL.x - 5, 0, POL.z), also: [V(118.4, WATER.carr, 58.6)] },
+    { way: 'way/pollard/springhead', tool: 'tool/lantern', foot: V(POL.x + 3.6, 0.2, POL.z + 1), top: V(MOUTH2.x - 1.7, SH.floor, MOUTH2.z), by: [V(HOLE.x, HOLE.y - 1.3, HOLE.z), V(MOUTH2.x - 0.3, SH.floor + 0.5, MOUTH2.z)] },
+    { way: 'way/springhead/granary', tool: 'tool/rope', foot: V((SH.x0 + SH.x1) / 2 + 4.6, SH.floor, (SH.z0 + SH.z1) / 2 - 2.8), top: V(HATCH.x - 1.3, gy, HATCH.z), hold: V((SH.x0 + SH.x1) / 2 + 4.6, SH.floor + 4.2, (SH.z0 + SH.z1) / 2 - 2.8), by: [V((SH.x0 + SH.x1) / 2 + 4.6, SH.floor + 3.6, (SH.z0 + SH.z1) / 2 - 2.8), V(HATCH.x, gy - 1.2, HATCH.z)] },
   ];
+
+  // ---- and what says so: from ten paces each of them should look like something that's used
+  {
+    const way = (w) => crossings.find((c) => c.way === `way/${w}`), dayfall = (X, Z, F_, T_, r = 0.95, m = 1) => { // daylight down a hole: a bright mouth, a shaft, and where it lands
+      const day = (k) => C(0xffffff).multiplyScalar(k * m), ring = (k, q, y) => V(X + Math.cos(k * 0.785) * q, y, Z + Math.sin(k * 0.785) * q);
+      for (let k = 0; k < 8; k++) { B.tri(mats.day, V(X, T_, Z), ring(k, r, T_), ring(k + 1, r, T_), day(0.85), false); B.tri(mats.day, V(X, F_ + 0.05, Z), ring(k + 1, r * 2, F_ + 0.05), ring(k, r * 2, F_ + 0.05), [day(0.4), day(0), day(0)], false); B.quad(mats.day, ring(k + 1, r * 1.4, F_), ring(k, r * 1.4, F_), ring(k, r, T_), ring(k + 1, r, T_), [day(0.02), day(0.02), day(0.13), day(0.13)], false); }
+    };
+    { const c = way('rookery/ridge'); worn(c.foot.x, c.foot.z, 1.9); trodden([[-81, -44.6], [-78, -44], [c.foot.x, c.foot.z]]); worn(c.top.x, c.top.z, 1.6); trodden([[cellX(5) + 1.4, cellZ(1) + 1.7], [c.top.x, c.top.z], [c.top.x + 5, c.top.z + 0.4]]); }
+    { const c = way('barn/barnloft'); worn(c.foot.x, c.foot.z, 1.9); trodden([[90, -19.4], [93, -18.8], [c.foot.x, c.foot.z]]); ropeEnd(c.hold, [0, 1]); }
+    { // over the barrow's moat: the lintel stones that were its bridge, thrown down and standing out of the water on their ends, too steep to climb and near enough together to go over
+      const c = way('barrows/barrowhalls'); poled(c.foot.x, c.foot.z, Math.PI, { r: 2.1, stump: -1 }); trodden([[c.foot.x + 0.6, c.foot.z + 7], [c.foot.x + 0.2, c.foot.z + 3.5], [c.foot.x, c.foot.z]]);
+      for (const [u, r, w, h, d, ry, tip] of [[-0.95, 11.7, 1.1, 1.9, 0.6, 0.3, 0.35], [0.7, 10.9, 1.0, 2.3, 0.65, -0.4, -0.3], [-0.55, 9.6, 1.2, 2.1, 0.6, 0.15, 0.25], [1.15, 9.0, 0.8, 1.5, 0.6, 0.8, -0.4]]) {
+        const X = GB.x + u, Z = GB.z + r, y = WATER.moat - 0.5, f = frame(X, Z, ry, y), q = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], col = tint(0xc4c0ac, noise(u, r), 0.12), lo = C(0x5c6458);
+        const A = q.map(([a, b]) => f.P(a, 0, b)), T = q.map(([a, b], k) => f.P(a * 0.8 + tip, h + (k % 2 ? 0.22 : -0.1), b * 0.8)); for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; B.quad(ROCK, A[n], A[k], T[k], T[n], [lo, lo, col, col], true, 1.4); } B.quad(ROCK, T[3], T[2], T[1], T[0], C(0xdcd8c0), true, 1.4); // its top, lichened pale
+      }
+      const w0 = frame(way('barrows/barrowhalls').top.x + 0.6, GB.z - 0.4, 0, BH.floor); for (const [a, b] of [[-0.12, 0.05], [0.16, -0.1]]) for (let k = 0; k < 3; k++) w0.limb(mats.dim, [a + (k % 2) * 0.12, 4.2 - k * 1.25, b], [a + ((k + 1) % 2) * 0.12, 4.2 - (k + 1) * 1.25, b + 0.06], 0.075 - k * 0.012, 0.065 - k * 0.012, 0xb89a6c, { n: 4 }); // roots, down the way the day comes: they'd take her weight
+    }
+    { // at the Carr, and at the mill: the grass where boats go in; and where they come to
+      for (const [x, z, r] of [[-4.6, 60.2, 1.3], [way('mill/heron').top.x, way('mill/heron').top.z, 1.7], [119.4, 56.4, 1.6]]) worn(x, z, r);
+      const moor = (x, z, a) => { const y = Math.max(height(x, z), -1.2), t = B.stem(mats.wood, x, y - 0.4, z, 0.1, 0.08, 1.7, C(0xa8865a), { n: 5, solid: false, lean: 0.12, dir: a, cap: true }); rag(t.x, t.y - 0.22, t.z, a); };
+      moor(ISLE.x - 6.6, ISLE.z + 2.3, 1.2); moor(120.6, 57.4, 0.4); moor(POL.x - 7.7, POL.z + 2.4, 2.6);
+    }
+    { // in the great pollard's floor, where a root has rotted out: a hole, a ladder's ends standing out of it, and some withies laid over so nobeast walks in
+      const g = frame(HOLE.x, HOLE.z, -0.5, HOLE.y), M = 14, K = (c, amb = 0.5) => litBy(V(HOLE.x, 0.4, HOLE.z), C(c), POL.lamps, amb), P = (r, i, y) => { const a = i / M * Math.PI * 2, q = r * (0.92 + 0.16 * noise(i % M, 3)); return g.P(Math.cos(a) * q, y, Math.sin(a) * q); };
+      for (let i = 0; i < M; i++) { const a = K(0x6a4c2c), b = C(0x120c08), c = C(0x020202); B.quad(mats.dim, P(0.72, i, 0.02), P(0.72, i + 1, 0.02), P(1.0, i + 1, 0.05), P(1.0, i, 0.05), [b, b, a, a], false, 1); B.tri(mats.dim, P(0, 0, 0.02), P(0.72, i + 1, 0.02), P(0.72, i, 0.02), c, false); g.limb(mats.lit, [Math.cos(i / M * 6.283) * 1.0, 0.03, Math.sin(i / M * 6.283) * 1.0], [Math.cos((i + 1.3) / M * 6.283) * 1.06, 0.06, Math.sin((i + 1.3) / M * 6.283) * 1.06], 0.11, 0.07, K(i % 3 ? 0x9a7448 : 0xc8a060), { n: 4 }); }
+      for (const o of [-0.26, 0.26]) g.limb(mats.lit, [o, -0.1, 0.42], [o, 1.25, 0.8], 0.055, 0.05, K(0xe0b878, 0.7), { n: 4, end: true }); for (const y of [0.3, 0.72, 1.1]) g.limb(mats.lit, [-0.34, y, 0.43 + y * 0.28], [0.34, y, 0.43 + y * 0.28], 0.035, 0.035, K(0xd0a868, 0.7));
+      for (let k = 0; k < 4; k++) g.limb(mats.lit, [-0.95, 0.09, -0.62 + k * 0.3], [0.95, 0.09, -0.55 + k * 0.3 + (k % 2) * 0.1], 0.03, 0.022, K(0x8a6a40));
+      const r = g.P(0.3, 1.12, 0.77), f = frame(r.x, r.z, -0.5, r.y); f.lump(mats.dim, 0, 0, 0, 0.09, 0.09, 0.09, 0xd83028, { n: 5, rings: 1, jitter: 0 }); for (const q of [[[0, 0.08, 0.02], [0, -0.16, 0.02], [0.66, -0.2, 0.1], [0.7, 0.06, 0.1]]]) { f.quad(mats.dim, ...q, 0xd83028, { both: true }); }
+    }
+    { // where that comes out: a hole in the Springhead's end wall with the willow's roots coming through it, and two steps down off the sill
+      const x = SH.x1 - 0.12, z = MOUTH2.z, F_ = SH.floor, A = 8, P = (r, k, o = 0) => { const t = k / A * Math.PI; return V(x - o, F_ + 0.45 + Math.sin(t) * r * 1.35, z - Math.cos(t) * r); }, K = (c, amb = 0.45) => litBy(V(x - 0.6, F_ + 1.4, z), C(c), SH.lamps || [], amb);
+      for (let k = 0; k < A; k++) { B.tri(mats.dim, V(x, F_ + 0.45, z), P(1.0, k + 1), P(1.0, k), [C(0x020202), C(0x14100c), C(0x14100c)], false); const c = P(1.18, k + 0.5, 0.14); B.box(mats.warm, c.x, c.y - 0.24, c.z, 0.42, 0.48, 0.44, tint(0xb8b8a4, noise(k, 2)).multiplyScalar(0.62), { solid: false }); }
+      B.box(mats.dim, x + 0.02, F_, z, 0.06, 0.5, 2, C(0x14100c), { solid: false }); for (const [o, h] of [[0.32, 0.44], [0.86, 0.22]]) B.box(mats.warm, x - o, F_, z, 0.56, h, 2.0, C(0xa8a894).multiplyScalar(0.62), { solid: true });
+      const f = frame(x, z, -Math.PI / 2, F_); for (const [a, b, c, d, r] of [[-0.7, 1.75, -1.15, 0.5, 0.09], [-0.2, 1.8, -0.35, 0.95, 0.07], [0.45, 1.7, 0.75, 0.62, 0.1], [0.8, 1.5, 1.35, 0.2, 0.07]]) { f.limb(mats.dim, [a, b, -0.05], [(a + c) / 2, (b + d) / 2 + 0.25, 0.4], r, r * 0.7, K(0xc09a68)); f.limb(mats.dim, [(a + c) / 2, (b + d) / 2 + 0.25, 0.4], [c, d, 0.5], r * 0.7, r * 0.25, K(0xa8845a)); }
+      f.lump(mats.dim, 0.8, 1.2, 0.46, 0.08, 0.08, 0.08, 0xd83028, { n: 5, rings: 1, jitter: 0 }); f.quad(mats.dim, [0.8, 1.26, 0.48], [0.8, 1.02, 0.48], [1.4, 0.94, 0.62], [1.44, 1.2, 0.62], 0xd83028, { both: true });
+    }
+    { // the well, from under it: the day down the shaft, and a frayed end of rope with a scrap of red in it; and from over it, a hatch in the granary's floor under a rope off the beam
+      const c = way('springhead/granary'), h = c.hold; dayfall(h.x, h.z, SH.floor, SH.floor + 5.3, 0.86, 0.9);
+      const f = frame(h.x, h.z, 0.5, SH.floor); f.limb(mats.dim, [0.1, 5.4, 0], [0.16, 3.1, 0.05], 0.055, 0.05, 0xd8bc78, { n: 4 }); for (let k = 0; k < 4; k++) f.limb(mats.dim, [0.16, 3.1, 0.05], [0.16 + Math.cos(k * 1.6) * 0.14, 2.8, 0.05 + Math.sin(k * 1.6) * 0.14], 0.03, 0.01, 0xe8d098); f.lump(mats.dim, 0.15, 3.4, 0.05, 0.1, 0.1, 0.1, 0xd83028, { n: 5, rings: 1, jitter: 0 }); f.quad(mats.dim, [0.18, 3.48, 0.05], [0.18, 3.22, 0.05], [0.86, 3.1, 0.2], [0.9, 3.4, 0.2], 0xd83028, { both: true });
+      const g = frame(HATCH.x, HATCH.z, 0, gy + 0.07), K = (c2) => litBy(V(HATCH.x, gy + 0.3, HATCH.z), C(c2), GRAN.lamps, 0.5);
+      g.quad(mats.dim, [-0.72, 0.01, 0.72], [0.72, 0.01, 0.72], [0.72, 0.01, -0.72], [-0.72, 0.01, -0.72], 0x050404); for (const [a, b, w, d] of [[0, -0.8, 1.76, 0.16], [0, 0.8, 1.76, 0.16], [-0.8, 0, 0.16, 1.76], [0.8, 0, 0.16, 1.76]]) g.box(mats.lit, a, 0, b, w, 0.09, d, K(0xe0b070)); for (const v of [-0.36, 0, 0.36]) g.box(mats.lit, 0, 0.02, v, 1.5, 0.05, 0.08, K(0x8a6438));
+      g.box(mats.lit, 0, 0.0, 1.62, 1.6, 0.08, 1.4, K(0xa87c48), { tex: 1 }); for (const u of [-0.5, 0.5]) g.box(mats.lit, u, 0.08, 1.62, 0.14, 0.05, 1.3, K(0x7a5630)); // its lid, laid back
+      g.limb(mats.lit, [0.0, 5.6, 0.0], [0.06, 2.1, 0.05], 0.05, 0.05, K(0xf0d088), { n: 4 }); for (let k = 0; k < 4; k++) g.limb(mats.lit, [0.06, 2.1, 0.05], [0.06 + Math.cos(k * 1.6) * 0.14, 1.82, 0.05 + Math.sin(k * 1.6) * 0.14], 0.03, 0.01, K(0xf8e0a8)); g.lump(mats.lit, 0.06, 2.3, 0.05, 0.1, 0.1, 0.1, 0xe03428, { n: 5, rings: 1, jitter: 0 }); g.quad(mats.lit, [0.08, 2.38, 0.05], [0.08, 2.12, 0.05], [0.74, 2.0, 0.2], [0.78, 2.3, 0.2], 0xe03428, { both: true });
+    }
+    { // the Springhead's hearth has a well of its own to breathe by, up on the hill: a kerb of stones, a windlass, a bucket, and its lip black with the smoke
+      const { x, z } = spots['hearth/springhead'].pos || spots['hearth/springhead'], y = height(x, z), f = frame(x, z, 0.3, y);
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; f.box(mats.stone, Math.cos(a) * 1.0, -0.35, Math.sin(a) * 1.0, 0.42, 1.2 + (k % 3) * 0.05, 0.68, k % 2 ? 0xc8c6b2 : 0xb0ae9c, { ry: -a, solid: true, tex: 1.2 }); f.box(ROCK, Math.cos(a) * 0.96, 0.86 + (k % 3) * 0.05, Math.sin(a) * 0.96, 0.56, 0.1, 0.7, k % 2 ? 0x4a443c : 0x5e574c, { ry: -a }); }
+      for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, b = (k + 1) / 9 * Math.PI * 2; B.tri(mats.cloth, f.P(0, 0.72, 0), f.P(Math.cos(b) * 0.9, 0.78, Math.sin(b) * 0.9), f.P(Math.cos(a) * 0.9, 0.78, Math.sin(a) * 0.9), [C(0x000000), C(0x1a1512), C(0x1a1512)], false); }
+      for (const o of [-1.25, 1.25]) f.box(mats.wood, o, -0.3, 0, 0.2, 2.7, 0.2, 0x8a6a42, { solid: true }); f.limb(mats.wood, [-1.45, 2.2, 0], [1.6, 2.2, 0], 0.15, 0.15, 0xa8804e, { n: 6, end: true }); f.limb(mats.wood, [1.6, 2.2, 0], [1.6, 1.75, 0.25], 0.05, 0.05, 0x8a6a42, { n: 4 }); f.limb(mats.wood, [1.6, 1.75, 0.25], [1.9, 1.75, 0.25], 0.05, 0.05, 0x8a6a42, { n: 4 });
+      for (let k = 0; k < 3; k++) f.limb(mats.cloth, [-0.75 + k * 0.1, 2.05, 0.16], [-0.68 + k * 0.1, 2.36, 0.05], 0.05, 0.05, 0xe0c480); f.limb(mats.cloth, [-0.72, 2.1, 0.14], [-0.72, 1.45, 0.14], 0.035, 0.035, 0xe0c480, { n: 4 }); f.stem(mats.wood, -0.72, 1.05, 0.14, 0.15, 0.2, 0.36, 0x9a7444, { n: 7, cap: true });
+      worn(x + 0.4, z + 2.1, 1.3); trodden([[x + 0.4, z + 2], [97.5, -25.5], [94, -21.4]], 0.9);
+      dayfall(x, z, SH.floor + 1.6, SH.floor + 3.75, 0.5, 0.7); // and from under it
+    }
+  }
 
   return {
     height, waterAt, zones, gates, shells, crossings, underFloor: (p) => Math.abs(p.x - GRAN.x) < GRAN.w / 2 && Math.abs(p.z - GRAN.z) < GRAN.d / 2 && p.y < gy - 1, anchors, agreement, corridors, hooks, camps, spots, arenas, oak, sprig,
     landmarks: { barrow: GB, pollard: POL, isle: { x: ALDER.x - 1.5, z: ALDER.z + 0.5 }, figure: FIG, granary: { x: GRAN.x, y: GRIDGE - 10.4, z: GRAN.z }, barn: { x: BARN.x, y: bg, z: BARN.z },
       archRidge: ARCH_R, archHedge: ARCH_H, causeway: CAUSE, culvert: CROOM, millLane: { a: LANE_A, b: LANE_B } },
-    glyphAt,
+    glyphAt, worn, trodden, rag, poled, ramps: [CTRENCH, UTRENCH],
   };
 }

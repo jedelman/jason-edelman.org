@@ -3,15 +3,16 @@
 //
 // What has happened is the world's, all of it (mercy/bell cast and ring, custom/supper), and this file fires those and
 // draws what they say. Mercy hangs because the world says she's whole. A beast sits at the table because the world says
-// it's there. So a scene is only a way of watching: skipped, or shut halfway and come back to, it lands in the same world,
+// it's there. Then the days after: the first time she has slept, the boards are bare and everybeast's about its work; and
+// she can ring once more, whenever she likes, to send them all to bed (custom/lulling). So a scene is only a way of watching: skipped, or shut halfway and come back to, it lands in the same world,
 // and a firing is never made twice, because what's still to come is asked of the world each time (planner.js, table()).
-// The one thing kept here is whether the ending has been watched (body.flag 'story/ended').
+// Kept here: whether the ending has been watched (body.flag 'story/ended').
 //
 // A scene is data: how long it is, its shots (from, to, where the lens is and what it looks at, at each end), and its
 // steps, [when, what]. A step marked `must` is made on the way out if she skips. She's held still by X.ride with nowhere
 // to go, and the lens is X.view's.
 //
-//   X.sys.story: cast() ring() the scenes, as if she'd asked (each checks the world first) · scene what's playing, or null
+//   X.sys.story: cast() shelve() ring() lull() the scenes, as if she'd asked (each checks the world first) · scene what's playing, or null
 //   · where(id) one of the Library's own, while it's at the gates · table who's sitting down · keepers who's at the gates
 import { Builder, V, C, noise, sm } from './kit.js';
 import { makeBeast } from './foes.js';
@@ -23,12 +24,15 @@ const PAGE = 'player/page', LIBRARY = 'place/library', YES = 'status/yes', BELL 
 const WORDS = {
   speak: ['Speak with {who}', 'people.js'],
   all: ['That’s all of her. Stand back.', 'v1'], there: ['There. A bit flat. She’ll do.', 'v1'],
-  hill: ['Can’t ring her with his lot at the gates. Go up and see him first.', 'people.js'], ringNow: ['Ring her, page. Go on.', 'v1'],
+  hill: ['Can’t ring her with his lot at the gates. Go up the hill and see him first.', 'people.js'], ringNow: ['Ring her, page. Go on.', 'v1'],
   ring: ['Ring Mercy', 'v1'], rings: ['Mercy rings', 'v1'], letters: ['I CALL ALL TO SUPPER AND ALL TO SLEEP.', 'v1'],
   shelf: ['First put the ledger on the shelf, with the others.', 'new'], left: ['The fox’s ledger is still up at the Granary.', 'new'],
+  again: ['Ring her again', 'new'], sit: ['Sit down', 'new'], pages: ['Read what Rue’s writing', 'new'], set: ['Set {it} on the shelf', 'finds.js'],
+  hang: ['Hang the lid on the rail', 'new'], unhang: ['Take the lid down', 'new'], lay: ['Lay the porter’s blade on the bench', 'new'], unlay: ['Take the porter’s blade', 'new'],
   end: [["The tally-stick broke across its notches, and nothing in the fields was counted again.", 'v1'],
     ["In the hedges, everything that had been hiding came out to look: mice, voles, wrens, and things with no names yet.", 'v1'],
     ["At Greenstone somebeast rang Mercy for supper, and everybeast came. Even the rats came. Nobeast counted the plates.", 'v1']],
+  sits: { ninefold: ['They don’t look at the floor here. I was passed the cheese.', 'new'], oldsmoke: ['They had me light the candles.', 'new'] },
   pass: ['Once more to skip it.', 'new'],
   last: ['Greenstone', 'v1'], walk: ['The fields are everybeast’s. Walk them as long as you like.', 'v1'],
   chron: { // planner.js's own lines, less the names nobeast at the table uses
@@ -44,11 +48,13 @@ const STAND_IN = { gnaw: ['rat', 2], buzzard: ['buzzard', 1.8], ratking: ['rat',
 // crews"). Common kinds, each met before; [kind, x, z, which way it faces]. All of them stand off the hearths and the camp.
 const POSTS = [
   { id: 'siege/bridge', place: 'place/ashbridge', who: [['shieldstoat', 66.6, -1.4, -1.57], ['collector', 69.2, 2.4, -1.8]] },
-  { id: 'siege/foot', place: 'place/hillfoot', who: [['collector', 80.6, -4.2, -1.2], ['shieldstoat', 84.2, -5.6, -0.6], ['firearcher', 86.6, -3, -0.9]] },
+  { id: 'siege/foot', place: 'place/hillfoot', who: [['collector', 85.6, -4.4, -1.2], ['shieldstoat', 89.2, -5.8, -0.6], ['firearcher', 91.6, -3.2, -0.9]] },
   { id: 'siege/doors', place: 'place/hill', who: [['shieldstoat', 104, -40.6, -0.6], ['collector', 108, -38.8, 0], ['firearcher', 106.4, -44, -0.2]] },
 ];
 // Where the Library's own stand, inside the gates, looking out: [x, z, face].
 const GATES = [[43.6, -3.9, 1.57], [-44, 3.7, -1.57], [43.4, 4.2, 1.57], [-44.2, -3.6, -1.57], [3.1, 23.6, 0], [-3.1, 23.4, 0], [41.6, -5.2, 1.4]];
+// The peoples, and where each of them goes home to (custom/supper goHome).
+const FOLK = { hedge: 'hedge', carr: 'carr', hares: 'fields', sleepers: 'coppice', delvers: 'delvings' };
 const IN = ['folk/hedge/3', 'squirrel/red2', 'folk/hares/3']; // those of the peoples who come in to stand with them: none has anything to tell her
 
 export default function make(X) {
@@ -114,15 +120,15 @@ export default function make(X) {
   const bag = new THREE.SphereGeometry(0.34, 7, 5); bag.scale(1, 1.2, 0.8); const bagMat = new THREE.MeshLambertMaterial({ color: 0xc8ac70, flatShading: true });
   function beast(id) {
     let b = mine.get(id); if (b) return b;
-    const h = hash(id), rig = X.crews.beast(id).make(); if (rig.shadow) rig.shadow.visible = false;
+    const h = hash(id), rig = X.crews.beast(id).make({ held: TOOLS }); if (rig.shadow) rig.shadow.visible = false;
     b = { id, rig, h, t: (h % 100) / 9, pos: rig.root.position, face: 0, path: null, act: { a: 'sit' }, s: { speed: 0, run: 0, act: null, look: undefined }, eats: false, up: null };
     hold(b, false); rig.root.visible = false; layer.add(rig.root); mine.set(id, b); return b;
   }
-  const hold = (b, bowl) => { if (b.rig.j.bowl) b.rig.show('bowl', bowl); b.rig.held = bowl ? 'bowl' : null; };
+  const TOOLS = ['bowl', 'broom', 'mattock', 'basket', 'hammer'], hold = (b, it) => { if (it === true) it = 'bowl'; for (const k of TOOLS) if (b.rig.j[k]) b.rig.show(k, k === it); b.rig.held = it || null; };
   const load = (b, on) => { if (on && !b.sack) { b.sack = new THREE.Mesh(bag, bagMat); b.sack.position.set(0, (b.rig.height / b.rig.size) * 0.62, -0.36); b.rig.root.add(b.sack); } if (b.sack) b.sack.visible = on; }; // the grain, on its back
   const tell = (b) => { const q = X.crews.beasts.get(b.id); if (q && !q.loyal && q.home) { q.home.copy(b.pos); q.pos.copy(b.pos); q.homeFace = q.face = b.face; } };
   const along = () => X.sys.companions?.who?.() || []; // who's walking with her: they aren't sitting anywhere
-  const put = (b, x, y, z, face) => { b.pos.set(x, y, z); b.face = b.rig.root.rotation.y = face; b.rig.root.visible = true; b.path = null; };
+  const put = (b, x, y, z, face) => { b.pos.set(x, y, z); b.face = b.rig.root.rotation.y = face; b.rig.root.visible = true; b.path = null; b.over = null; b.job = ''; };
   /** Along its path and then into its place. Everything here is a straight line between two points it can see. */
   function walk(b, dt) {
     const to = b.path[0], dx = to.x - b.pos.x, dz = to.z - b.pos.z, d = Math.hypot(dx, dz), step = b.pace * dt;
@@ -133,7 +139,7 @@ export default function make(X) {
   function live(b, dt) {
     b.t += dt; if (b.up && !b.path) b.up(b, dt);
     if (b.path) walk(b, dt); else if (b.s.act !== b.act) { b.s.speed = b.s.run = 0; b.s.act = b.act.a ? b.act : null; }
-    b.rig.pose(dt, b.s); b.rig.root.rotation.y = b.face;
+    b.rig.pose(dt, b.s); b.rig.root.rotation.y = b.face; if (b.over) { b.over(b.rig.j, b, dt); return; }
     if (b.eats && !b.path && b.rig.j.armR && b.rig.j.foreR) { // a hand to the bowl and up again, and now and then a word to the next one
       const a = Math.max(0, Math.sin(b.t * 1.1)), j = b.rig.j; j.armR.rotation.x = -0.7 - a * 0.55; j.foreR.rotation.x = -0.7 - a * 1.0; j.armL.rotation.x = -0.85; j.foreL.rotation.x = -0.75; if (j.head) j.head.rotation.y += Math.sin(b.t * 0.37 + b.h) * 0.5;
     }
@@ -153,7 +159,8 @@ export default function make(X) {
     n -= 4; const a = 2.6 + (n % 7) * 0.62, r = 2.4 + Math.floor(n / 7); return { x: -24 + Math.sin(a) * r, y: 0, z: 13.4 + Math.cos(a) * r, face: a + Math.PI }; // and on the grass
   };
   const capSeat = (id) => (id === 'ninefold' ? { x: T.x0 - 2, y: 0, z: T.z, face: Math.PI / 2 } : { x: SOUTH[id] ?? 4, y: 0, z: T.z + 1.75, face: Math.PI });
-  let feast = null, dress = null, food = null, book = null, sticks = null, sacks = null;
+  let feast = null, dress = null, linen = null, food = null, book = null, sticks = null, sacks = null, own = null, kit = null; const dress_ = 1, food_ = 2, wicks = []; // every flame on it and over it: { x, mesh, a, b: its own corners, was: their colours, k }
+  const WICK = new THREE.MeshBasicMaterial({ vertexColors: true }); // their light: its own, so that one that's put out is dark at night too
   const lots = []; // what's on it, a thing at a time: { x, a, b: which corners of food's two meshes are its own, t: under 0 it isn't there, then up to 1 it's being set down }
   function lay() { // built the first time it's wanted, in the dark
     if (feast) return;
@@ -161,57 +168,71 @@ export default function make(X) {
     box(wood, mid, T.y - 0.1, T.z, len, 0.1, T.w, 0xb08a58); B.feelBox(mid, 0, T.z, len, T.y, T.w * 0.7);
     for (let x = T.x0 + 1; x < T.x1; x += 2.9) { for (const s of [-1, 1]) B.limb(wood, V(x, 0, T.z + s * 0.6), V(x, T.y - 0.1, T.z - s * 0.35), 0.07, 0.07, C(0x7a5834), { n: 4 }); B.limb(wood, V(x, 0, T.z - 1.22), V(x, SEAT, T.z - 1.22), 0.08, 0.08, C(0x6a4a2c), { n: 4 }); }
     box(wood, mid, SEAT - 0.08, T.z - 1.22, len, 0.08, 0.42, 0x9a7444);
-    for (const o of [-0.45, 0.45]) B.limb(wood, V(HERS + o, 0, T.z + 1.22), V(HERS + o, SEAT, T.z + 1.22), 0.08, 0.08, C(0x6a4a2c), { n: 4 }); box(wood, HERS, SEAT - 0.08, T.z + 1.22, 1.3, 0.08, 0.42, 0x9a7444); // hers: the captains sit on the ground, and are as high as she is so
-    box(cloth, mid, T.y, T.z, len - 0.5, 0.015, T.w * 0.62, 0xf0e6cc, { solid: false }, E); for (const s of [-1, 1]) box(cloth, mid, T.y + 0.004, T.z + s * T.w * 0.27, len - 0.5, 0.015, 0.06, 0xb8362a, { solid: false }, E);
-    const top = T.y + 0.015, ends = () => [cloth, mats.ember].map((m) => D.part(m).pos.length / 3), lot = (x, make) => { const a = ends(); make(); lots.push({ x, a, b: ends(), t: -1 }); };
+    for (const o of [-1.5, 0.4]) B.limb(wood, V(HERS + o, 0, T.z + 1.22), V(HERS + o, SEAT, T.z + 1.22), 0.08, 0.08, C(0x6a4a2c), { n: 4 }); box(wood, HERS - 0.55, SEAT - 0.08, T.z + 1.22, 2.3, 0.08, 0.42, 0x9a7444); B.feelBox(HERS - 0.55, SEAT - 0.08, T.z + 1.22, 2.3, 0.08, 0.42); // hers, with room on it for Rue: the captains sit on the ground, and are as high as she is so
+    const Q = new Builder(); box(cloth, mid, T.y, T.z, len - 0.5, 0.015, T.w * 0.62, 0xf0e6cc, { solid: false }, Q); for (const s of [-1, 1]) box(cloth, mid, T.y + 0.004, T.z + s * T.w * 0.27, len - 0.5, 0.015, 0.06, 0xb8362a, { solid: false }, Q);
+    const top = T.y + 0.015, ends = () => [cloth, WICK].map((m) => D.part(m).pos.length / 3), lot = (x, make, eaten = false) => { const a = ends(); make(); lots.push({ x, a, b: ends(), t: -1, food: eaten }); };
     for (let i = 0; i < 44; i++) { // what's on it. Nobeast counted the plates
-      const x = T.x0 + 0.5 + i * (len - 1) / 43, n = noise(i * 1.7, 3), z = T.z + (noise(3, i * 2.3) - 0.5) * 0.4; if (Math.abs(x - HERS - 0.9) < 0.85) continue; // but here, where the book will be
+      const x = T.x0 + 0.5 + i * (len - 1) / 43, n = noise(i * 1.7, 3), z = T.z + (noise(3, i * 2.3) - 0.5) * 0.4; if (Math.abs(x - HERS - 0.9) < 0.85 || Math.abs(x - HERS + 1) < 0.45) continue; // but here, where the books will be
       const L = (rx, ry, rz, c, o) => D.lump(cloth, x, top, z, rx, ry, rz, C(c), { n: 7, rings: 1, cut: 0, jitter: 0.1, dark: 0.7, seed: i, ...o });
       lot(x, () => { switch (i % 8) {
         case 0: case 5: L(0.3, 0.2, 0.19, n > 0.5 ? 0xd8943a : 0xb87430, { turn: n * 6 }); break; // loaves
         case 1: D.stem(cloth, x, top, z, 0.25, 0.28, 0.12, C(0x8a5a30), { n: 8, solid: false }); D.lump(cloth, x, top + 0.1, z, 0.27, 0.13, 0.27, C(0xe0a850), { n: 8, rings: 1, cut: 0, jitter: 0.04, dark: 0.85 }); break; // a pie
         case 2: L(0.24, 0.2, 0.24, 0xc8402a, { jitter: 0.35 }); D.lump(cloth, x + 0.16, top + 0.04, z + 0.12, 0.09, 0.09, 0.09, C(0xe8c040), { n: 5, rings: 1, jitter: 0 }); break; // apples
-        case 3: case 6: D.stem(cloth, x, top, z, 0.045, 0.04, 0.3, C(0xf4ecd0), { n: 5, solid: false }); D.lump(mats.ember, x, top + 0.38, z, 0.035, 0.09, 0.035, C(0xffd070), { n: 4, rings: 1, jitter: 0, dark: 0.9, peak: 0.6 }); break; // candles
+        case 3: case 6: D.stem(cloth, x, top, z, 0.045, 0.04, 0.3, C(0xf4ecd0), { n: 5, solid: false }); { const v = D.part(WICK).pos.length / 3; D.lump(WICK, x, top + 0.38, z, 0.035, 0.09, 0.035, C(0xffd070), { n: 4, rings: 1, jitter: 0, dark: 0.9, peak: 0.6 }); wicks.push({ x, a: v, b: D.part(WICK).pos.length / 3, on: food_, k: 1 }); } break; // candles
         case 4: D.stem(cloth, x, top, z, 0.13, 0.09, 0.34, C(0x3a6a90), { n: 7, solid: false, cap: true }); break; // a jug
         default: D.stem(cloth, x, top, z, 0.26, 0.26, 0.16, C(0xf0c860), { n: 9, solid: false, cap: C(0xf8dc90) }); // a cheese
-      } });
+      } }, ![3, 4, 6].includes(i % 8));
     }
-    for (let i = 0; i < 38; i++) { const x = T.x0 + 0.75 + (i >> 1) * 1.12 + (i % 2) * 0.3, s = i % 2 ? 1 : -1; if (x > T.x1 - 0.3 || (s > 0 && Math.abs(x - HERS - 1) < 1.1)) continue; lot(x, () => D.stem(cloth, x, top, T.z + s * 0.5, 0.1, 0.17, 0.08, C(i % 3 ? 0xa86a34 : 0xc8b8a0), { n: 7, solid: false, cap: C(0xc89a50) })); }
+    for (let i = 0; i < 38; i++) { const x = T.x0 + 0.75 + (i >> 1) * 1.12 + (i % 2) * 0.3, s = i % 2 ? 1 : -1; if (x > T.x1 - 0.3 || (s > 0 && (Math.abs(x - HERS - 1) < 1.1 || Math.abs(x - HERS + 1) < 0.5))) continue; lot(x, () => D.stem(cloth, x, top, T.z + s * 0.5, 0.1, 0.17, 0.08, C(i % 3 ? 0xa86a34 : 0xc8b8a0), { n: 7, solid: false, cap: C(0xc89a50) })); }
     // lanterns over it, on a cord from pole to pole
-    const poles = [T.x0 - 0.4, mid, T.x1 + 0.4], H = 3.3;
+    const poles = [T.x0 - 0.09, -10.95, T.x1 + 0.09], H = 3.3; // (the middle one's between Gnaw and the rats, and not before her)
     for (const x of poles) { E.stem(wood, x, 0, T.z + 0.02, 0.08, 0.06, H, C(0x7a5c38), { n: 5 }); }
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 8; i++) { const p = (j) => { const u = j / 8; return V(poles[k] + (poles[k + 1] - poles[k]) * u, H - 0.05 - Math.sin(u * Math.PI) * 0.75, T.z); }; const a = p(i), b = p(i + 1); E.limb(cloth, a, b, 0.018, 0.018, C(0x4a3a28), { n: 3 }); if (i) E.lump(mats.ember, a.x, a.y - 0.2, a.z, 0.12, 0.16, 0.12, C([0xffc860, 0xff9a50, 0xffe0a0][(i + k) % 3]), { n: 6, rings: 1, jitter: 0, dark: 0.75, light: 1 }); }
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 8; i++) { const p = (j) => { const u = j / 8; return V(poles[k] + (poles[k + 1] - poles[k]) * u, H - 0.05 - Math.sin(u * Math.PI) * 0.75, T.z); }; const a = p(i), b = p(i + 1); E.limb(cloth, a, b, 0.018, 0.018, C(0x4a3a28), { n: 3 }); if (i) { const v = E.part(WICK).pos.length / 3; E.lump(WICK, a.x, a.y - 0.2, a.z, 0.12, 0.16, 0.12, C([0xffc860, 0xff9a50, 0xffe0a0][(i + k) % 3]), { n: 6, rings: 1, jitter: 0, dark: 0.75, light: 1 }); wicks.push({ x: a.x, a: v, b: E.part(WICK).pos.length / 3, on: dress_, k: 1 }); } }
     const group = (b) => { const g = new THREE.Group(); for (const m of b.meshes()) g.add(m); return g; };
-    feast = group(B); dress = group(E); food = group(D); feast.add(dress, food); feast.visible = false; layer.add(feast); X.ground.push({ bvh: B.bvh(), on: () => feast.visible }, { bvh: E.bvh(), on: () => feast.visible && dress.visible });
+    feast = group(B); dress = group(E); linen = group(Q); food = group(D); feast.add(dress, linen, food); feast.visible = false; layer.add(feast); X.ground.push({ bvh: B.bvh(), on: () => feast.visible }, { bvh: E.bvh(), on: () => feast.visible && dress.visible });
+    for (const w of wicks) { w.mesh = (w.on === dress_ ? dress : food).children.find((m) => m.material === WICK); w.was = w.mesh.geometry.attributes.color.array.slice(w.a * 3, w.b * 3); }
     for (const m of food.children) { m.geometry.computeBoundingSphere(); m.userData.y = Float32Array.from({ length: m.geometry.attributes.position.count }, (_, v) => m.geometry.attributes.position.getY(v)); }
-    // Tally's book, open before her, and the stick, in the two halves it ends as
-    const K = new Builder(); K.box(cloth, 0, 0, 0, 1.0, 0.05, 0.7, C(0x6a2018), { solid: false }); for (const s of [-1, 1]) K.box(cloth, s * 0.24, 0.05, 0, 0.45, 0.06, 0.62, C(0xf4ead0), { solid: false }); for (let k = 0; k < 14; k++) K.box(cloth, (k % 2 ? 0.24 : -0.24), 0.111, -0.24 + (k >> 1) * 0.075, 0.32 - (k * 7 % 5) * 0.03, 0.004, 0.022, C(0x4a3424), { solid: false });
-    book = new THREE.Mesh(K.meshes()[0].geometry, cloth); book.position.set(HERS + 0.95, top, T.z + 0.18); book.rotation.y = 0.12; feast.add(book);
-    const half = (s) => { const S = new Builder(); S.limb(cloth, V(0, 0, 0), V(s * 0.46, 0, 0), 0.045, 0.04, C(0xc8a468), { n: 5, end: true }); for (let k = 0; k < 5; k++) S.box(cloth, s * (0.08 + k * 0.075), 0.02, 0, 0.022, 0.035, 0.1, C(0x3a2414), { solid: false }); const m = new THREE.Mesh(S.meshes()[0].geometry, cloth); feast.add(m); return m; };
+    // Tally's book, open before her: page after page of his strokes, four and a bar across them; and the stick, in the two halves it ends as
+    const pages = (K, c, w, d, paper) => { K.box(cloth, 0, 0, 0, w, 0.05, d, C(c), { solid: false }); for (const s of [-1, 1]) K.box(cloth, s * w * 0.24, 0.05, 0, w * 0.45, 0.06, d * 0.88, C(paper), { solid: false }); };
+    const K = new Builder(); pages(K, 0x6a2018, 1.1, 0.76, 0xf4ead0);
+    for (const s of [-1, 1]) for (let r = 0; r < 4; r++) for (let g = 0; g < 2; g++) { const x = s * 0.265 + (g - 0.5) * 0.2, z = -0.24 + r * 0.16; for (let k = 0; k < 4; k++) K.box(cloth, x - 0.06 + k * 0.04, 0.111, z, 0.014, 0.004, 0.1, C(0x3a2418), { solid: false }); if (s < 0 || r < 3) K.box(cloth, x, 0.114, z, 0.19, 0.004, 0.016, C(0x9a2418), { solid: false, ry: 0.42 }); }
+    book = new THREE.Mesh(K.meshes()[0].geometry, cloth); book.position.set(HERS + 0.95, top, T.z + 0.14); book.rotation.y = 0.12; feast.add(book);
+    // the Library's own, that Rue's writing in: one page done, and the other begun
+    const R = new Builder(); pages(R, 0x3a5a3a, 0.8, 0.56, 0xf8f0d8); for (let k = 0; k < 9; k++) R.box(cloth, k < 6 ? -0.19 : 0.19, 0.111, -0.18 + (k % 6) * 0.068, k === 8 ? 0.13 : 0.3 - (k * 5 % 3) * 0.03, 0.004, 0.014, C(0x2a2a3a), { solid: false }); R.stem(cloth, 0.52, 0, -0.12, 0.05, 0.045, 0.09, C(0x20242e), { n: 6, solid: false, cap: true });
+    own = new THREE.Mesh(R.meshes()[0].geometry, cloth); own.position.set(HERS - 1.0, top, T.z + 0.4); own.rotation.y = -0.08; own.visible = false; feast.add(own);
+    const half = (s) => { const S = new Builder(); S.limb(cloth, V(0, 0, 0), V(s * 0.62, 0, 0), 0.045, 0.04, C(0xd8b878), { n: 5, end: true }); S.limb(cloth, V(0, 0.01, 0), V(s * -0.05, 0.03, 0.02), 0.035, 0.004, C(0xf4e4b8), { n: 3 }); for (let k = 0; k < 7; k++) S.box(cloth, s * (0.08 + k * 0.075), 0.02, 0, 0.022, 0.035, 0.1, C(0x3a2414), { solid: false }); const m = new THREE.Mesh(S.meshes()[0].geometry, cloth); feast.add(m); return m; };
     sticks = [half(-1), half(1)];
     const G2 = new Builder(); for (let k = 0; k < 5; k++) { const x = T.x1 + 1.5 + (k % 3) * 0.75, z = T.z - 0.5 + (k >> 1) * 0.55, y = k > 3 ? 0.62 : 0; G2.lump(cloth, x, y + 0.36, z, 0.36, 0.42, 0.34, C(k % 2 ? 0xc8ac70 : 0xb89858), { n: 7, rings: 2, jitter: 0.12, dark: 0.6, seed: k }); G2.stem(cloth, x, y + 0.68, z, 0.1, 0.17, 0.16, C(0xa8884c), { n: 6, solid: false }); }
     sacks = new THREE.Mesh(G2.meshes()[0].geometry, cloth); feast.add(sacks);
-    setStick(1);
+    kit = new THREE.Group(); for (const [k, m] of [['tool/blade', blade_()], ['tool/lid', lid_()]]) { m.userData.of = k; kit.add(m); } kit.children[0].position.set(HERS + 0.78, 0.02, T.z + 0.86); kit.children[0].rotation.set(-0.24, 0, 0.1); kit.children[1].position.set(HERS + 0.52, 0.34, T.z + 0.8); kit.children[1].rotation.set(1.25, 0, 0); feast.add(kit); // against the table's edge, by her knee
+    setStick(0);
   }
+  const small = (fn) => { const B = new Builder(); fn(B, mats.cloth || mats.wood); return new THREE.Mesh(B.meshes()[0].geometry, mats.cloth || mats.wood); };
+  /** The porter's blade, on its point, and Tamsin's lid, flat: hers to put by (finds.js has them as they're found). */
+  const blade_ = () => small((B, m) => { B.box(m, 0, 0.1, 0, 0.09, 0.66, 0.035, C(0xb8c0c4), { solid: false, bottom: true }); B.box(m, 0, 0, 0, 0.05, 0.1, 0.03, C(0xe0e8e8), { solid: false }); B.box(m, 0, 0.76, 0, 0.26, 0.05, 0.08, C(0x8a6a34), { solid: false }); B.stem(m, 0, 0.8, 0, 0.035, 0.035, 0.22, C(0x5a3a22), { n: 5, solid: false, cap: true }); });
+  const lid_ = () => small((B, m) => { B.stem(m, 0, 0, 0, 0.36, 0.32, 0.06, C(0xb8bab4), { n: 11, solid: false, cap: C(0xd0d2ca) }); B.lump(m, 0.13, 0.055, 0.08, 0.09, 0.012, 0.07, C(0x8a8c86), { n: 6, rings: 1, jitter: 0 }); B.lump(m, 0, 0.09, 0, 0.055, 0.05, 0.055, C(0x4a4a48), { n: 6, rings: 1, jitter: 0 }); }); // with a dent in it
+  /** A flame of it, k from 1 alight to 0 a dark wick. */
+  const SOOT = [0.03, 0.025, 0.022]; function burn(w, k) { if (w.k === k) return; w.k = k; const c = w.mesh.geometry.attributes.color; for (let v = 0; v < w.b - w.a; v++) c.setXYZ(w.a + v, SOOT[0] + (w.was[v * 3] - SOOT[0]) * k, SOOT[1] + (w.was[v * 3 + 1] - SOOT[1]) * k, SOOT[2] + (w.was[v * 3 + 2] - SOOT[2]) * k); c.needsUpdate = true; }
   const lift = (l, y) => food.children.forEach((m, i) => { const p = m.geometry.attributes.position; for (let v = l.a[i]; v < l.b[i]; v++) p.setY(v, m.userData.y[v] + y); p.needsUpdate = true; });
   const cleared = () => { for (const l of lots) { l.t = -1; lift(l, -9); } }; // under the ground, where nothing's looked for
   /** Whoever has sat down at x puts down what's in reach of them. With nobeast named, it's all there. */
   function set(x, reach = 0.6) { for (const l of lots) if (l.t < 0 && (x === undefined || Math.abs(l.x - x) < reach)) { l.t = x === undefined ? 1 : 0; lift(l, l.t ? 0 : 0.4); } }
   function setting(dt) { for (const l of lots) if (l.t >= 0 && l.t < 1) { l.t = Math.min(1, l.t + dt * 2.2); lift(l, 0.4 * (1 - sm(l.t))); } }
-  /** The tally-stick: k 0 whole, 1 broken across its notches, the halves either side of the book. */
-  function setStick(k) { const x = HERS + 0.95, y = T.y + 0.05, z = T.z - 0.36, hop = Math.sin(Math.min(1, k) * Math.PI) * 0.4; sticks.forEach((m, i) => { const s = i ? 1 : -1; m.position.set(x + s * k * 0.22, y + hop, z + k * 0.04 * s); m.rotation.set(0, s * k * 0.5, s * k * 3.1 * (1 - k)); }); }
+  /** The tally-stick: k 0 whole, lying across his open book; 1 broken over its notches, a half on either side. */
+  function setStick(k) { const x = HERS + 0.95, y = T.y + 0.17, z = T.z + 0.12, hop = Math.sin(Math.min(1, k) * Math.PI) * 0.34; sticks.forEach((m, i) => { const s = i ? 1 : -1; m.position.set(x + s * k * 0.34, y + hop - 0.03 * k, z - 0.1 * k * s); m.rotation.set(0, -0.12 + s * k * 0.62, s * (Math.sin(k * Math.PI) * 0.7 - k * 0.14)); }); }
 
   /** Everybeast the world has at the table, where they sit. Nothing here is remembered: it's read. */
   const seated = [];
   function table() {
-    const on = state() === 'rung', out = on || (state() === 'cast' && !casting); if (out) lay(); if (feast) { feast.visible = out; dress.visible = food.visible = on; } if (!on) { if (feast) for (const m of [book, sacks, ...sticks]) m.visible = false; return; }
+    const on = state() === 'rung', out = on || (state() === 'cast' && !casting); if (out) lay(); if (feast) { feast.visible = out; dress.visible = linen.visible = food.visible = on; } if (!on) { if (feast) for (const m of [book, own, sacks, kit, ...sticks]) m.visible = false; return; }
+    if (over()) { days(); return; } if (day) { day = ''; for (const b of mine.values()) { b.job = ''; b.path = b.then = null; } } if (play?.id !== 'lull') for (const w of wicks) burn(w, 1);
     if (play?.id !== 'supper') set();
-    sacks.visible = !!G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY; book.visible = play?.id === 'ending'; for (const s of sticks) s.visible = book.visible || !!G.one(LEDGER, 'readBy'); // and then it's back on its shelf (finds.js)
+    sacks.visible = !!G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY; book.visible = play?.id === 'ending'; for (const s of sticks) s.visible = book.visible || !!body.flag('story/ended'); own.visible = !!body.flag('story/ended') || play?.id === 'ending'; if (play?.id !== 'lull') bring_(own.visible); // Tally's is back on its shelf by then (finds.js)
     const all = subjects((s, p) => s.startsWith('member/') && p === 'leans'); seated.length = 0;
     all.forEach((id) => { if (G.at(id) === LIBRARY && G.one(id, 'leans') === 'pole/common') { const i = all.indexOf(id), b = beast(id); if (b.path || b.held) return; if (!play && along().includes(id)) { b.rig.root.visible = false; return; } const s = seatOf(i); sit(b, s); seated.push(b); if (i < NORTH.length) set(s.x); } });
     for (const id in STAND_IN) if (beaten(id) && G.at(`captain/${id}`) === LIBRARY) { capHome(id); set(capSeat(id).x, 1.3); }
   }
-  function sit(b, s) { put(b, s.x, s.y, s.z, s.face); b.act.a = 'sit'; b.up = null; b.eats = true; b.s.act = b.act; b.s.look = undefined; hold(b, true); load(b, false); tell(b); }
+  function sit(b, s) { if (b.eats && !b.path && !b.over && b.pos.x === s.x && b.pos.z === s.z && b.rig.root.visible) { tell(b); return; } put(b, s.x, s.y, s.z, s.face); b.act.a = 'sit'; b.up = null; b.eats = true; b.s.act = b.act; b.s.look = undefined; hold(b, true); load(b, false); tell(b); }
 
   // The captains are captains.js's, and so is how each of them sits: this file only says where. One it hasn't drawn yet is
   // a common beast of his kind.
@@ -220,10 +241,134 @@ export default function make(X) {
     const c = capOf(id), d = c?.m.def; if (d) try { const r = d.rig(X, d); if (d.size && r.size === 1) r.resize?.(d.size); return r; } catch { /* then a plain one */ }
     const [kind, size] = STAND_IN[id]; return makeBeast(kind, { size });
   }
-  function capHome(id) {
-    const s = capSeat(id), c = capOf(id);
-    if (c?.rest) { c.rest.root.position.set(s.x, s.y, s.z); c.rest.root.rotation.y = s.face; c.restPos = c.rest.root.position; return; }
+  const out = (id) => { const q = X.sys.companions?.all?.get(`captain/${id}`); return !!q?.able && q.mode !== 'table' && !play; }; // walking with her, or on somebeast's stool: companions.js has him
+  function capHome(id, s = capSeat(id)) {
+    const c = capOf(id);
+    if (c?.rest) { if (c.restAt !== LIBRARY || out(id)) return; if (c.rest.sat && (c.rest.root.position.x !== s.x || c.rest.root.position.z !== s.z)) c.rest.sat = false; /* the adder lays its coils once, where it's put: put again, it lays them again */ c.rest.root.position.set(s.x, s.y, s.z); c.rest.root.rotation.y = s.face; c.restPos = c.rest.root.position; return; }
     let e = extra.get(id); if (!e) { e = capRig(id); layer.add(e.root); extra.set(id, e); } e.root.position.set(s.x, s.y, s.z); e.root.rotation.y = s.face; e.root.visible = true;
+  }
+
+  // ================================================================ the days after
+  // The first time she has slept, the supper's over. The peoples go home (custom/supper goHome), the cloth and the food
+  // come off the boards, and whoever lives here now is about the yard. Who does what moves on by one every week.
+  const LULL = { machine: 'custom/lulling', transition: 'lull', params: { who: PAGE, bell: BELL, folk: 'folk/sleepers' } };
+  const asleep = () => G.one(BELL, 'calledToSleep') === YES, folkHere = () => Object.keys(FOLK).some((k) => G.at(`folk/${k}`) === LIBRARY);
+  const over = () => state() === 'rung' && !!body.flag('story/ended') && (!play || !!play.morning) && !folkHere();
+  function homeward() { for (const k in FOLK) { const f = { machine: 'custom/supper', transition: 'goHome', params: { folk: `folk/${k}`, place: `place/${FOLK[k]}` } }; if (G.may(f).fired) G.fire(f); } }
+  bus.on('rest', () => { if (state() === 'rung' && body.flag('story/ended')) { homeward(); X.sys.people?.gather?.(); if (over()) days(); } }); // in the dark, where nobeast's seen to go
+  bus.on('begin', () => { if (asleep()) homeward(); }); // or if she shut the book on them while they were going to bed
+
+  // Over the top of a pose: each is (its joints, the beast, dt).
+  const arms = (j, lx, lz, le, rx, rz, re) => { j.armL?.rotation.set(lx, 0, lz); if (j.foreL) j.foreL.rotation.x = le; j.armR?.rotation.set(rx, 0, rz); if (j.foreR) j.foreR.rotation.x = re; };
+  /** Head down on its arms, k of the way. */
+  const nap = (j, k, t) => { const w = k * k * (3 - 2 * k); if (j.chest) j.chest.rotation.x += 0.62 * w + Math.sin(t * 1.3) * 0.02 * w; if (j.head) { j.head.rotation.x += 0.42 * w; j.head.rotation.y += 0.75 * w; j.head.rotation.z += 0.2 * w; } if (j.armL) { j.armL.rotation.x += (-1.75 - j.armL.rotation.x) * w; j.armL.rotation.z += (0.35 - j.armL.rotation.z) * w; j.foreL.rotation.x += (-0.9 - j.foreL.rotation.x) * w; j.armR.rotation.x += (-1.75 - j.armR.rotation.x) * w; j.armR.rotation.z += (-0.35 - j.armR.rotation.z) * w; j.foreR.rotation.x += (-0.9 - j.foreR.rotation.x) * w; } };
+  /** And the fox, who's twice as long in the back: right down on to the board, his arms folded under his chin. */
+  const drop = (j, k, t) => { const w = k * k * (3 - 2 * k), to = (m, x, y, z) => m.rotation.set(m.rotation.x + (x - m.rotation.x) * w, m.rotation.y + (y - m.rotation.y) * w, m.rotation.z + (z - m.rotation.z) * w); to(j.chest, 1.25 + Math.sin(t * 1.1) * 0.015, 0, 0); to(j.head, -0.5, 1.2, 0.3); to(j.armL, -2.75, 0.1, 0.3); to(j.armR, -2.75, -0.1, -0.3); to(j.foreL, 0, 0, -1.5); to(j.foreR, 0, 0, 1.5); };
+  const DO = {
+    sweep: (j, b) => { const a = Math.sin(b.t * 2.6); arms(j, -0.95, -0.25 + a * 0.2, -0.7, -0.75, 0.15 + a * 0.35, -0.55); if (j.chest) { j.chest.rotation.x += 0.2; j.chest.rotation.y += a * 0.3; } if (j.handR) j.handR.rotation.set(0.75, 0, a * 0.3); },
+    dig: (j, b) => { const u = (b.t * 0.55 + b.h) % 1, a = u < 0.45 ? sm(u / 0.45) : u < 0.58 ? 1 - (u - 0.45) / 0.13 : 0; arms(j, -0.9 - a * 1.5, 0.1, -0.6, -0.9 - a * 1.5, -0.1, -0.6); if (j.chest) j.chest.rotation.x += 0.42 - a * 0.6; if (j.handR) j.handR.rotation.x = 0.9 - a * 0.5; },
+    wipe: (j, b) => { const a = b.t * 2.2; arms(j, -1.1, 0.1, -0.35, -1.25 + Math.sin(a) * 0.2, Math.cos(a) * 0.4, -0.2); if (j.chest) j.chest.rotation.x += 0.45; if (j.head) j.head.rotation.x += 0.1; },
+    prop: (j, b) => { arms(j, -1.5, 0.12, -0.25, -1.5, -0.12, -0.25); if (j.head) j.head.rotation.x -= 0.5 + Math.sin(b.t * 0.4) * 0.08; },
+    stitch: (j, b) => { const a = Math.sin(b.t * 2.4); arms(j, -0.95, -0.1, -0.7, -1.05 + a * 0.18, 0.12, -0.75 - a * 0.25); if (j.head) j.head.rotation.x += 0.3; },
+    lug: (j, b) => { arms(j, -2.1, 0.25, -1.4, -2.1, -0.25, -1.4); if (j.chest) j.chest.rotation.x += 0.22; },
+  };
+  const LADDER = [-7.05, 13.42]; // it leans on the end of the hall's front eave
+  // [what, who's needed for it, x, z, which way it faces, more]. In winter those that are out on the grass come in by the fire.
+  const WORK = [
+    { do: 'sleep', x: -14.6, y: SEAT, z: T.z - 1.24, face: 0 }, // on the bench, along it
+    { do: 'prop', x: LADDER[0] - 0.1, z: LADDER[1] - 1.75, face: 0, tally: true },
+    { do: 'sweep', it: 'broom', x: -16.5, z: 1.4, go: [[-8, 1.9], [-8.4, 4.4], [-16.8, 4]], pace: 0.8 },
+    { do: 'lug', sack: true, x: -34, z: 2.3, go: [[-23.2, 2.6], [-23.4, 12.2], [-15, 12.4], [-23.4, 12.5], [-23.2, 3.2], [-34, 3]], pace: 1.7 },
+    { do: 'wipe', x: -11.2, z: T.z + 1.05, face: Math.PI },
+    { do: 'dig', it: 'mattock', x: -25.4, z: 6.8, face: 0.5, out: true, winter: { do: 'sit', x: -13.6, z: 19.6, face: 0.4 } },
+    { do: 'talk', x: 1.0, z: 6.9, face: 0.35 }, { do: 'sit', x: 1.6, y: SEAT, z: T.z - 1.22, face: Math.PI + 0.2 },
+    { do: 'stitch', x: -4.6, z: 5.7, face: -2.2, winter: { do: 'stitch', x: -10.6, z: 19.8, face: -0.5 } },
+    { do: 'sit', x: lib.table.x + 1.25, y: SEAT, z: lib.table.z - 1.2, face: -Math.PI / 2 }, { do: 'sit', x: lib.table.x + 1.25, y: SEAT, z: lib.table.z + 0.1, face: -Math.PI / 2 },
+    { do: 'sleep', x: 3.8, z: 13.2, face: 1.0, winter: { do: 'sleep', x: -9.4, z: 19.2, face: 2.4 } }, // on the grass, in the sun
+    { do: 'dig', it: 'mattock', x: -26.6, z: 8.4, face: 1.2, winter: { do: 'sit', x: -12.1, z: 19.0, face: 0 } },
+    { do: 'talk', x: -19.2, z: -1.2, face: 1.9 }, { do: 'watch', x: -17.9, z: -1.6, face: -1.3 },
+  ];
+  const IDLE = (n) => { const a = 0.6 + n * 1.15, r = 1.5 + (n % 2) * 0.6; return { do: 'sit', x: 6.4 + Math.sin(a) * r, z: 14.4 + Math.cos(a) * r, face: a + Math.PI }; }; // and whoever's done, in a ring on the grass
+  // The captains, by day. Those with nothing here sit where captains.js would have them.
+  const AT = { tally: [LADDER[0], LADDER[1] - 0.62, 0], buzzard: [-4.7, 12.6, 2.6], ratking: [10.4, 13.6, 0], brackwater: [-31.6, 13.7, 0.9], hollowhorn: [-18.5, 18.4, -1.9], ninefold: [-15.4, -4.6, 0.4], oldsmoke: [4.8, 19.2, -2.4], stillwater: [-31.2, 18.6, 1.2], chatterjack: [-6.2, 4.6, 1.2], gnaw: [-11.4, 15.2, -1.57] };
+  let day = '', mending = null;
+  /** Tally, up a ladder with a pencil behind his ear, seeing to the eave. Nobeast has asked him how many pegs it took. */
+  function ladder() {
+    if (mending) return mending;
+    const L = small((B, m) => { const top = V(0, 3.35, 0.0), foot = V(0, 0, -0.95); for (const s of [-0.24, 0.24]) B.limb(m, V(s, foot.y, foot.z), V(s, top.y + 0.25, top.z + 0.07), 0.045, 0.04, C(0xb8905a), { n: 4 }); for (let k = 1; k < 10; k++) { const u = k / 10; B.limb(m, V(-0.24, 3.35 * u, -0.95 * (1 - u)), V(0.24, 3.35 * u, -0.95 * (1 - u)), 0.028, 0.028, C(0x9a7444), { n: 4 }); } });
+    L.position.set(LADDER[0], 0, LADDER[1]); layer.add(L);
+    const rig = capRig('tally'), pencil = small((B, m) => { B.limb(m, V(0, 0, -0.13), V(0, 0, 0.11), 0.017, 0.017, C(0xd8a838), { n: 5 }); B.limb(m, V(0, 0, 0.11), V(0, 0, 0.16), 0.017, 0.003, C(0x2a2420), { n: 5 }); });
+    const ham = small((B, m) => { B.limb(m, V(0, 0.1, 0), V(0, -0.32, 0), 0.026, 0.026, C(0x9a7444), { n: 4 }); B.box(m, 0, -0.42, 0, 0.09, 0.1, 0.24, C(0x6a6a68), { solid: false, bottom: true }); });
+    rig.arm?.(false); rig.stick?.(false); if (rig.j.head) { rig.j.head.add(pencil); pencil.position.set(0.2, 0.3, 0.02); pencil.rotation.set(0.25, -0.12, 0); } if (rig.j.handR) { rig.j.handR.add(ham); ham.rotation.x = -1.3; }
+    layer.add(rig.root); return (mending = { L, rig, t: 0, pencil, act: { a: 'climb' }, s: { speed: 0, run: 0, act: null, look: undefined } });
+  }
+  function mend(dt) { // knocks a peg in, looks at it, and knocks it again
+    const m = mending; m.t += dt; const u = m.t % 7.2, hit = u < 3.2 ? Math.max(0, Math.sin(u * 5.9)) : 0, j = m.rig.j; m.s.act = null; m.rig.pose(dt, m.s); m.rig.root.position.set(LADDER[0], 0.72, LADDER[1] - 1.0); m.rig.root.rotation.y = 0; m.rig.root.rotation.x = 0.06;
+    arms(j, -2.35, 0.2, -0.35, -2.2 + hit * 0.7, -0.15, -0.7 - hit * 0.5); if (j.head) j.head.rotation.x = -0.35 + (u > 4.6 && u < 6 ? 0.2 : 0); if (j.head) j.head.rotation.z = u > 4.6 && u < 6 ? 0.25 : 0; if (j.legL) { j.legL.rotation.x = -0.55; j.shinL.rotation.x = 0.8; j.legR.rotation.x = 0.0; j.shinR.rotation.x = 0.15; }
+    if (u < 3.2 && hit > 0.97 && !m.hit) { m.hit = true; const d = m.rig.root.position.distanceTo(P.pos); if (d < 22) X.sys.sound?.cue?.('knock', { k: 1 }, m.rig.root.position); } else if (hit < 0.5) m.hit = false;
+  }
+  function task(b, w, winter) {
+    if (winter && w.winter) w = w.winter; const y = w.y || 0; b.eats = false; b.up = null; b.s.look = undefined;
+    put(b, w.x, y, w.z, w.face || 0); hold(b, w.it || null); load(b, !!w.sack); b.act.a = w.do === 'sleep' || w.do === 'talk' ? w.do : w.do === 'sit' || w.do === 'stitch' ? 'sit' : null; b.over = DO[w.do] || null; b.s.act = b.act.a ? b.act : null;
+    if (w.do === 'talk') b.up = (q) => { q.act.a = q.t % 7 < 3.4 ? 'talk' : null; q.s.act = q.act.a ? q.act : null; }; if (w.do === 'watch' || w.do === 'sit') b.up = (q) => { const d = Math.hypot(P.pos.x - q.pos.x, P.pos.z - q.pos.z), r = Math.atan2(P.pos.x - q.pos.x, P.pos.z - q.pos.z) - q.face; q.s.look = d < 5 ? Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(r), Math.cos(r)))) : Math.sin(q.t * 0.4 + q.h) * 0.4; };
+    if (w.go) { const round = () => { b.path = [...w.go, [w.x, w.z]].map(([x, z]) => V(x, y, z)); b.pace = w.pace; b.then = round; }; round(); }
+  }
+  function days() { // read each time the world changes, and set out again only when somebeast has come or gone, or it's another week
+    dress.visible = true; linen.visible = food.visible = book.visible = own.visible = kit.visible = false; for (const s of sticks) s.visible = false; sacks.visible = !!G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY; bring_(false); for (const w of wicks) if (w.on === dress_) burn(w, 0);
+    const wk = body.s.weeks || 0, winter = X.sky.season === 'season/winter', here = subjects((s, p) => s.startsWith('member/') && p === 'leans').filter((id) => G.at(id) === LIBRARY && G.one(id, 'leans') === 'pole/common' && !along().includes(id)), caps = Object.keys(STAND_IN).filter((id) => beaten(id) && G.at(`captain/${id}`) === LIBRARY);
+    const up = caps.includes('tally') && !out('tally') && !!capOf('tally')?.rest, key = [wk, winter, up, ...here].join(); seated.length = 0;
+    if (key !== day) {
+      day = key; for (const b of mine.values()) if (!here.includes(b.id)) b.rig.root.visible = false;
+      const jobs = WORK.filter((w, i) => (!w.tally || up) && (i < 2 || (i + wk) % 5)) /* and not all of it wants doing every week */, n = here.length; here.forEach((_, i) => { const id = here[(i + wk) % n], b = beast(id), w = jobs[i] || IDLE(i - jobs.length); task(b, w, winter); b.job = w.do; });
+      if (up) { const m = ladder(); m.L.visible = m.rig.root.visible = true; } else if (mending) mending.L.visible = mending.rig.root.visible = false;
+    }
+    for (const id of caps) capHome(id, spotOf(id));
+  }
+  const spotOf = (id) => { const [x, z, face] = AT[id] || [0, 14, 0]; return { x, y: 0, z, face }; };
+  /** What the captains do on the grass isn't a supper: a head goes down in the sun. */
+  function capDay(dt) {
+    for (const id in STAND_IN) { const c = capOf(id); if (c?.restAt !== LIBRARY || !c.rest) continue; if (!beaten(id)) continue; capHome(id, spotOf(id)); }
+    if (mending?.rig.root.visible) { mend(dt); const c = capOf('tally'); if (c?.rest) c.rest.root.visible = false; }
+    for (const q of X.sys.companions?.all?.values() || []) { const b = q.mode === 'table' && !q.cpt && mine.get(q.id); if (b && b.rig.root.visible) { q.pos?.copy(b.pos); if (q.rig) q.rig.root.visible = false; } } // companions.js has them at Tamsin's table: it's asked along from wherever it is
+    const o = capOf('hollowhorn')?.rest; if (o?.root.visible && o.j?.head) { o.j.head.rotation.x += 0.35; } // it's day, and he's an owl
+  }
+
+  // ---- her stool, and Rue on the end of it with the Library's own book
+  let stool = false; const STOOL = V(HERS, SEAT, T.z + 1.2), gear = () => X.page.gear;
+  const sitting = () => stool && X.sys.combat?.me?.act === 'sit' && P.mode === 'walk' && Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z) < 0.35;
+  function sitDown() { X.stand(v1.copy(STOOL)); P.face = Math.PI; X.sys.combat?.act?.('sit'); stool = true; if (feast) armsOff(); }
+  function armsOff() { const g = gear(), on = sitting(); if (!on) stool = false; if (g) { g.blade = !on && !!X.sys.combat?.gear?.blade; g.lid = !on && !!X.sys.combat?.gear?.lid; g.shard = !on && !!X.sys.combat?.gear?.shard; } if (kit) { kit.visible = on && feast.visible; for (const m of kit.children) m.visible = G.holds(m.userData.of); } }
+  const RUE = 'npc/rue'; let rue = null; // people.js's own Rue, moved up to the table: her words and all she knows come with her
+  function bring_(on) {
+    const b = (X.sys.people?.cast || []).find((o) => o.id === RUE); if (!b) return;
+    if (on && !rue) { if (!b.at || b.lent) return; rue = { b, at: b.at }; b.at = { ...b.at, pos: V(HERS - 1.02, SEAT, T.z + 1.2), face: Math.PI }; b.face = Math.PI; if (b.rig) { b.rig.root.position.copy(b.at.pos); b.rig.root.rotation.y = b.face; } }
+    else if (!on && rue) { if (rue.b.at) rue.b.at = rue.at; rue.b.face = rue.at.face; if (rue.b.rig) { rue.b.rig.root.position.copy(rue.at.pos); rue.b.rig.show('book', true); rue.b.rig.held = 'book'; } rue = null; }
+  }
+  function writes(dt) { // a line, and a look up for the next of it
+    const b = rue.b, r = b.rig; if (!b.at || b.at.key !== rue.at.key) { rue = null; return; } if (!r?.root.visible || b.lent) return; if (r.held === 'book') { r.show('book', false); r.held = null; }
+    if (play?.id === 'lull' && play.t > 8) { nap(r.j, Math.min(1, (play.t - 8) / 2), play.t); return; } const t = X.time, u = t % 9, w = (1 - b.heed) * (u < 6.4 ? 1 : 0), j = r.j; rue.w = (rue.w ?? 1) + (w - (rue.w ?? 1)) * Math.min(1, dt * 5); const k = rue.w, a = Math.sin(t * 11) * 0.03, x = (u / 6.4) * 0.35;
+    if (j.armR) { j.armR.rotation.set(-1.25 * k + j.armR.rotation.x * (1 - k), 0, (0.32 - x + a) * k); j.foreR.rotation.x = -0.35 * k + j.foreR.rotation.x * (1 - k); j.armL.rotation.set(-1.15 * k + j.armL.rotation.x * (1 - k), 0, 0.12 * k); j.foreL.rotation.x = -0.4 * k + j.foreL.rotation.x * (1 - k); } if (j.head) j.head.rotation.x += 0.3 * k; if (j.chest) j.chest.rotation.x += 0.22 * k;
+  }
+  /** The two captains whose own files give them nothing to say at the Library (captains/*.js, turned) have a word from here, till they do. */
+  const word = () => Object.keys(WORDS.sits).map((id) => {
+    const c = capOf(id), r = c?.rest?.root; if (!r?.visible || c.restAt !== LIBRARY || c.m.lines?.turned || out(id)) return null; const d = Math.hypot(P.pos.x - r.position.x, P.pos.z - r.position.z), k = `story/said/${id}`, had = !!body.flag(k); if (d > 2.6 + (c.m.def.r || 0.5) || P.pos.y > 1) return null;
+    return { text: say(WORDS.speak, { who: c.name }), rank: had ? 1 : 1.3, news: !had, d, at: V(r.position.x, r.position.y + 0.8, r.position.z), go: () => { body.flag(k, 1); P.face = Math.atan2(r.position.x - P.pos.x, r.position.z - P.pos.z); ui.say(c.name, [WORDS.sits[id][0]]); } };
+  });
+  const read = () => { body.flag('story/pages', 1); return ui.say('', [WORDS.end.map((w) => w[0]).join(' ')]); };
+
+  // ---- hers to put by. The world has it as a giving, there and back (custom/giving), so they can always be had again
+  const RAIL = lib.spots?.['detail/tamsinlid'], HOOK = V((RAIL?.pos.x ?? -8.1) - 0.16, 1.0, (RAIL?.pos.z ?? 16.4) + 0.58), LEAN = V(-30.86, 0.575, 10.75); // Old Wend's bench
+  const BY = [['tool/lid', 'npc/tamsin', HOOK, 'hang', 'unhang'], ['tool/blade', 'npc/wend', LEAN, 'lay', 'unlay']].map(([thing, who, pos, on, off]) => ({ thing, who, pos, on, off, m: null }));
+  function putBy() {
+    const rung = state() === 'rung' && !!body.flag('story/ended');
+    for (const b of BY) { const there = rung && G.holds(b.thing, b.who); if (there && !b.m) { b.m = b.thing === 'tool/lid' ? lid_() : blade_(); b.m.position.copy(b.pos); if (b.thing === 'tool/lid') b.m.rotation.set(0, 0, Math.PI / 2); else b.m.rotation.set(-Math.PI / 2, -0.38, 0, 'YXZ'); /* along the seat of it */ layer.add(b.m); } if (b.m) b.m.visible = there; }
+  }
+  function byPrompt() {
+    if (state() !== 'rung' || !body.flag('story/ended')) return null; let best = null;
+    for (const b of BY) { const d = Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z), mine_ = G.holds(b.thing); if (d > 1.6 || (best && d > best.d)) continue; if (!mine_ && !G.holds(b.thing, b.who)) continue;
+      const f = { machine: 'custom/giving', transition: 'give', params: { from: mine_ ? PAGE : b.who, to: mine_ ? b.who : PAGE, place: LIBRARY, thing: b.thing } }; if (!G.may(f).fired) continue;
+      best = { text: WORDS[mine_ ? b.on : b.off][0], rank: mine_ ? 1.05 : 1, d, at: V(b.pos.x, 1, b.pos.z), go: () => { X.sys.combat?.act?.('reach', 0.7); if (G.fire(f).fired) { X.sys.sound?.cue?.('armor'); putBy(); } } }; }
+    return best;
   }
 
   // ================================================================ the siege
@@ -264,7 +409,7 @@ export default function make(X) {
 
   // ================================================================ scenes
   let play = null, dark = 0, after = null, wait = 0;
-  const eye = V(0, 0, 0), at = V(0, 0, 0), S = { heave: 0, line: '' };
+  const eye = V(0, 0, 0), at = V(0, 0, 0), S = { heave: 0 };
   /** Run one. { id, len, shots, steps, start(), step(t, dt), end() } */
   function begin(sc) {
     play = { t: 0, i: 0, ...sc }; asked = 0; hush(); bare(true); X.lock = null; dark = 1;
@@ -290,7 +435,7 @@ export default function make(X) {
     if (!play) { X.crews.asleep = false; bare(false); table(); X.sky.show?.(null); if (P.mode === 'rope') X.stand(P.pos.clone()); settle(); }
   }
   /** The ordinary camera, put behind her at once, so it's there when the dark lifts. */
-  function settle() { cam.yaw = P.face + Math.PI; cam.pitch = 0.32; cam.lookT = 0; cam.pos?.set(P.pos.x + Math.sin(cam.yaw) * Math.cos(0.32) * cam.dist, P.pos.y + 1 + Math.sin(0.32) * cam.dist, P.pos.z + Math.cos(cam.yaw) * Math.cos(0.32) * cam.dist); }
+  function settle() { const h = (cam.pitch = stool ? 0.5 : 0.32); cam.yaw = stool ? P.face + 0.75 : P.face + Math.PI; /* on her stool, over the table from her: her face, him beside her, and the folk on their cloths behind */ cam.lookT = 0; cam.pos?.set(P.pos.x + Math.sin(cam.yaw) * Math.cos(h) * cam.dist, P.pos.y + 1 + Math.sin(h) * cam.dist, P.pos.z + Math.cos(cam.yaw) * Math.cos(h) * cam.dist); }
   const PRESS = ['act', 'strike', 'heavy', 'roll', 'ok', 'back', 'menu', 'sip', 'item', 'map', 'lock'];
   let asked = 0; const pressed = () => PRESS.some((k) => input.hit[k]) || (input.mode === 'touch' && input.any);
   function run(dt) {
@@ -304,10 +449,11 @@ export default function make(X) {
   }
   // The lens. Held upright, a phone sees less to either side, so it stands further back along the same line, as far as
   // there's room for.
+  const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)'); // each shot is held, then, and the cuts are all that's left
   function view() {
     const sc = play; if (!sc) return; let s = sc.shots[0]; for (const q of sc.shots) if (q.t0 <= sc.t) s = q;
-    const k = sm((sc.t - s.t0) / (s.t1 - s.t0)), e = s.to ? s.to : s.eye, l = s.on || s.at;
-    if (s.fn) s.fn(sc.t - s.t0, eye, at); else { eye.set(...s.eye).lerp(v1.set(...e), k); at.set(...s.at).lerp(v1.set(...l), k); }
+    const k = calm?.matches ? 0.5 : sm((sc.t - s.t0) / (s.t1 - s.t0)), e = s.to ? s.to : s.eye, l = s.on || s.at;
+    if (s.fn) s.fn(calm?.matches ? (s.t1 - s.t0) * 0.6 : sc.t - s.t0, eye, at); else { eye.set(...s.eye).lerp(v1.set(...e), k); at.set(...s.at).lerp(v1.set(...l), k); }
     const thin = Math.max(0, 1.25 - camera.aspect), tall = thin * (s.back ?? 0.75); if (thin && s.pan) { const x = (s.pan[0] + (s.pan[1] - s.pan[0]) * k) * Math.min(1, thin * 1.3); eye.x += x; at.x += x * 1.4; } /* pan: or along them, if there's no room to stand back */ if (thin && s.up) at.lerp(v3.set(...s.up), Math.min(1, thin * 1.6)); // up: what to look at then, if it's only room for one thing
     if (tall) { v2.subVectors(eye, at); const L = v2.length(), full = L * (1 + tall); v2.multiplyScalar(1 + tall).add(at); if (!s.open) { v3.copy(at).lerp(eye, 0.2); const room = X.clearTo(v3, v2); if (room < v3.distanceTo(v2) - 0.01) v2.lerp(v3, 0).copy(v3).lerp(v2, 1); if (room < full * 0.98) { v2.subVectors(eye, at).normalize().multiplyScalar(Math.max(L, L * 0.2 + room - 0.4)).add(at); } } eye.copy(v2); }
     camera.position.copy(eye); if (X.shake > 0 && body.s.settings.shake) { camera.position.x += Math.sin(X.time * 71) * X.shake * 0.3; camera.position.y += Math.sin(X.time * 83) * X.shake * 0.3; } camera.lookAt(at);
@@ -386,12 +532,40 @@ export default function make(X) {
   function says() {
     if (state() !== 'cast') return null; const it = { who: 'npc/delve', r: 9, rank: 4, once: true, up: 1.5 };
     if (!beaten('tally')) return { ...it, id: 'delve/hill', text: WORDS.hill[0] };
+    if (G.holds(LEDGER) && Math.hypot(P.pos.x - F.x, P.pos.z - F.z) < 7) return { ...it, id: 'delve/shelf', text: WORDS.shelf[0] }; // and nobeast tells her to ring till it's done
     return mayRing() && G.at(LEDGER) === LIBRARY && !body.flag('said/delve/ring') ? { ...it, id: 'delve/ring', text: WORDS.ringNow[0], heard: () => body.flag('said/delve/ring', 1) } : null;
   }
   function hang() { // Mercy, and what's home of her, as the world has it
     const st = state(), whole = st === 'cast' || st === 'rung'; mercy.visible = whole && !casting; if (casting) return;
     const got = whole ? [] : subjects((s, p, v) => s.startsWith('piece/') && p === 'heldBy' && v.some((x) => x.node === 'npc/delve')).map(partOf);
     stones.forEach((m, k) => { m.visible = got.includes(names[k]); m.position.copy(m.userData.home); m.rotation.set(0, m.userData.turn, 0); });
+  }
+
+  // ---------------------------------------------------------------- the ledger, on the shelf with the others
+  // finds.js has the shelf, and the book on it once the world has. Close to: her paw takes it in between two of them, and
+  // before it goes she turns a page of it, and it's strokes, all of it.
+  let tome = null, bid = false; // bid: he's still to tell her to ring, when she's back by the rope
+  function volume() {
+    if (tome) return tome; const g = new THREE.Group(), leaf = (s, marks) => small((B, m) => { B.box(m, s * 0.17, 0, 0, 0.33, 0.03, 0.46, C(0xf4ead0), { solid: false, bottom: true }); if (marks) for (let r = 0; r < 4; r++) for (let q = 0; q < 2; q++) { const x = s * 0.17 + (q - 0.5) * 0.15, z = -0.16 + r * 0.1; for (let k = 0; k < 4; k++) B.box(m, x - 0.045 + k * 0.03, 0.031, z, 0.01, 0.003, 0.07, C(0x3a2418), { solid: false }); B.box(m, x, 0.034, z, 0.14, 0.003, 0.012, C(0x9a2418), { solid: false, ry: 0.42 }); } });
+    const cover = (s) => small((B, m) => { B.box(m, s * 0.18, -0.03, 0, 0.36, 0.03, 0.5, C(0xb0301e), { solid: false, bottom: true }); if (s < 0) for (const x of [-0.13, -0.21]) B.box(m, x, -0.036, 0, 0.035, 0.006, 0.26, C(0xe8c040), { solid: false, bottom: true }); });
+    const L = new THREE.Group(), R = new THREE.Group(), page = new THREE.Group(); L.add(cover(-1), leaf(-1, true)); R.add(cover(1), leaf(1, true)); page.add(small((B, m) => { B.quad(m, V(0, 0, 0.22), V(0.33, 0, 0.22), V(0.33, 0, -0.22), V(0, 0, -0.22), C(0xfaf2da), false); B.quad(m, V(0, 0, -0.22), V(0.33, 0, -0.22), V(0.33, 0, 0.22), V(0, 0, 0.22), C(0xeadfc0), false); })); g.add(L, R, page); layer.add(g); return (tome = { g, L, R, page });
+  }
+  function shelve() {
+    const sh = X.sys.finds?.shelf; if (play || casting || !sh || G.at(LEDGER) !== LIBRARY) return false;
+    const at_ = V(sh.x, sh.y, sh.z), bk = volume(), y = at_.y + 1.18, x = at_.x - 0.95, z = at_.z, was = P.pos.clone(), shut = (k) => { bk.L.rotation.z = -1.5 * k; bk.R.rotation.z = 1.5 * k; };
+    let theirs = null; v3.set(sh.x - 0.08, sh.y + 1.12, sh.z + 0.34); X.scene.traverse((o) => { if (o.isMesh && o.position.distanceToSquared(v3) < 1e-4) theirs = o; }); // the one finds.js has there: it isn't, till it is
+    begin({
+      id: 'shelf', len: 5.4, kind: 'reach', stand: [at_.x - 1.5, 0.02, at_.z + 0.9, Math.PI / 2], book: true,
+      shots: [shot(0, 5.6, [x - 0.95, y + 0.95, z - 0.55], [x + 0.25, y - 0.12, z + 0.02], [x - 0.75, y + 0.55, z - 0.75], [x + 0.75, y + 0.02, z + 0.02], { open: true, back: 0.25 })],
+      start() { bk.g.visible = true; if (theirs) theirs.visible = false; bk.g.position.set(x, y - 0.1, z); bk.g.rotation.set(0, -Math.PI / 2, 0.42); bk.g.scale.setScalar(1); shut(0); bk.page.rotation.z = 0; X.sys.sound?.cue?.('page'); },
+      steps: [[2.6, () => X.sys.sound?.cue?.('page')], [4.3, () => X.sys.sound?.cue?.('knock', { k: 1 }, at_)]],
+      step(t) {
+        const turn = sm((t - 0.7) / 1.3), c = sm((t - 2.5) / 0.7), g = sm((t - 3.1) / 1.2); bk.page.visible = c < 0.1; bk.page.rotation.z = turn * Math.PI; shut(c);
+        v1.set(x, y - 0.1, z); v2.set(at_.x - 0.12, at_.y + 1.12, at_.z + 0.34); /* where finds.js has it, once it's in */ bk.g.position.lerpVectors(v1, v2, g); if (g > 0) bk.g.position.y += Math.sin(g * Math.PI) * 0.12; bk.g.rotation.set(0, -Math.PI / 2 * (1 - c), 0.42 * (1 - c)); bk.g.quaternion.premultiply(q1.setFromAxisAngle(v3.set(1, 0, 0), g * Math.PI / 2)); bk.g.scale.setScalar(1 - 0.12 * g); if (g >= 1 && theirs) { theirs.visible = true; bk.g.visible = false; }
+      },
+      end() { bk.g.visible = false; if (theirs) theirs.visible = true; X.stand(was); P.face = Math.PI / 2; bid = true; },
+    });
+    return true;
   }
 
   // ---------------------------------------------------------------- ringing her
@@ -498,7 +672,7 @@ export default function make(X) {
     });
   }
 
-  // ---------------------------------------------------------------- the ending: v1's, its times and its words
+  // ---------------------------------------------------------------- the ending: v1's, and its times. Its words are in Rue's book
   const PEEP = [['mouse', { cloth: 0x7a9a50 }, 0.8], ['vole', {}, 0.75], ['wren', {}, 1.05], ['shrew', {}, 0.8], ['mouse', { fur: 0xc8a888, cloth: 0xb87a50 }, 0.62], ['wren', {}, 0.9], ['vole', { fur: 0x6a4a34, cloth: 0x3a6aa0 }, 0.6]];
   let hedge = null;
   function peepers() { // out of the hedge's foot, and in the dark behind them only eyes, for the things with no names yet
@@ -509,35 +683,34 @@ export default function make(X) {
   // Where they come out: of the hedge folk's own bank, by its two doors and from under the bushes beside it. [x, z, how far]
   const HEDGE = { x: 20, z: 37.4 }, OUT = [[19.4, 38.7, 2.3], [21.3, 38.4, 1.7], [18.0, 38.2, 1.5], [20.3, 38.6, 1.2], [24.4, 38.7, 2.0], [16.2, 37.6, 1.0], [22.8, 38.4, 1.1]];
   function ending() {
-    const Hd = peepers(); let broke = 9, shown = -1;
+    const Hd = peepers(); let broke = 0;
     begin({
       id: 'ending', len: 23.4, kind: 'sit', stand: [HERS, SEAT, T.z + 1.2, Math.PI], stick: true,
       shots: [
-        shot(0, 3.4, [HERS + 1.0, 2.95, T.z - 0.95], [HERS + 0.95, 0.8, T.z + 0.16], [HERS + 0.98, 2.6, T.z - 0.78], [HERS + 0.95, 0.8, T.z + 0.06], { back: 0.15, open: true }), // over the heads of whoever's sitting there, on to the book
+        shot(0, 3.4, [HERS + 0.95, 2.5, T.z + 1.0], [HERS + 0.95, 0.82, T.z + 0.16], [HERS + 0.95, 2.15, T.z + 0.8], [HERS + 0.95, 0.85, T.z + 0.12], { back: 1.5, open: true }), // as she'd see it: his book, open at his strokes, and the stick lying over them
         { t0: 3.4, t1: 8.3, open: true, fn: (t, e, l) => { const k = sm((t + 0.4) / 9), y = 4 + k * 46; e.set(HERS + Math.sin((t + 3) * 0.05) * 6, y, T.z - 8 - k * 14); l.set(HERS, 0, T.z + 6 + k * 40); } }, // v1's: up off the page, with the hedges ahead
         shot(8.3, 14.3, [HEDGE.x + 0.5, 1.3, 32.2], [HEDGE.x - 0.2, 0.95, 39], [HEDGE.x + 0.2, 1.05, 33.3], [HEDGE.x - 0.3, 0.8, 39], { back: 0.2, pan: [-1, 2.4] }),
         { t0: 14.3, t1: 23.6, open: true, back: 0.35, fn: (t, e, l) => { const k = sm((t - 1.6) / 8.5), y = sm((t - 1) / 7.5); e.set(30.5 - 13 * k, 4.4 + 31 * y, 8.6 + 20 * k); l.set(8 - 42 * k, 1.2 + 3 * k, 10.4 - 24 * k); } }, // off the bell's shoulder, up over all of it
       ],
       start() {
-        table(); X.sky.show?.({ hour: Math.max(X.sky.hour, (X.sky.dusk || 18) - 0.6) }); Hd.g.visible = true; // the last of the sun
+        table(); setStick(0); X.sky.show?.({ hour: Math.max(X.sky.hour, (X.sky.dusk || 18) - 0.6) }); Hd.g.visible = true; // the last of the sun
         Hd.who.forEach((b, i) => { const [x, z, far] = OUT[i]; put(b, x, lib.height(x, z), z, Math.PI); b.rig.root.visible = false; b.wait = 8.7 + i * 0.36; b.far = far; b.gone = false; });
       },
       steps: [
-        [1.0, () => fireAll(left()), true], [1.0, () => { table(); setStick(0); }],
-        [2.5, () => { broke = 0; X.sys.sound?.cue?.('armor'); X.sys.combat?.fx?.burst?.(v1.set(HERS + 0.95, T.y + 0.15, T.z - 0.36), 10, 0xd8b878, { up: 2, speed: 1.6, size: 0.04, g: 7, life: 0.5 }); }],
+        [0.5, () => fireAll(left()), true], [0.5, () => table()],
+        [1.7, () => { broke = 0.001; X.sys.sound?.cue?.('armor'); X.sys.combat?.fx?.burst?.(v1.set(HERS + 0.95, T.y + 0.24, T.z + 0.12), 12, 0xe8cc90, { up: 1.6, speed: 1.4, size: 0.035, g: 7, life: 0.5 }); }],
         [14.6, () => { pull(1.9); X.sys.sound?.toll?.({ vol: 0.5, dur: 9 }); }], [17.6, () => pull(1.2)],
       ],
       step(t, dt) {
-        for (let i = 0; i < 3; i++) if (t >= [2.5, 8.5, 14.5][i] && shown < i) shown = i; S.line = t < 20.5 && shown >= 0 ? WORDS.end[shown][0] : '';
-        if (broke < 1) { broke = Math.min(1, broke + dt * 1.8); setStick(broke); }
+        if (broke > 0 && broke < 1) { broke = Math.min(1, broke + dt * 1.8); setStick(broke); }
         for (const b of Hd.who) if (!b.gone && t > b.wait) { b.gone = b.rig.root.visible = true; b.path = [V(b.pos.x + ((b.h % 3) - 1) * 0.3, 0, b.pos.z - b.far)]; b.pace = 1.5; b.then = () => { b.act.a = b.h % 2 ? 'wave' : null; }; }
         for (const b of Hd.who) if (b.gone) live(b, dt);
         if (t > 3 && t < 19 && X.sys.combat?.fx) for (let n = 0; n < 2; n++) if (Math.random() < dt * 9) { const x = t > 8.3 && t < 14.3 ? HEDGE.x + (Math.random() - 0.5) * 12 : HERS + (Math.random() - 0.5) * 90, z = t > 8.3 && t < 14.3 ? HEDGE.z - Math.random() * 3 : 30 + Math.random() * 16, y = lib.height(x, z) + (t > 8.3 && t < 14.3 ? 2.5 : 8); X.sys.combat.fx.burst(v1.set(x, y, z), 3, Math.random() < 0.6 ? 0xfff6ec : 0xf2b8c6, { speed: 2.2, size: t > 8.3 && t < 14.3 ? 0.07 : 0.3, life: 2.2, g: 0.6 }); }
         dark = Math.max(dark, sm((t - 21.6) / 1.4)); eyes(t);
       },
       end() {
-        S.line = ''; Hd.g.visible = false; setStick(1); body.flag('story/ended', 1); body.save(); dark = 1; X.sky.show?.(null);
-        X.stand(v1.set(HERS + 1.2, 0, T.z - 4.2)); P.face = 0; ui.notice(WORDS.last[0], WORDS.walk[0]);
+        Hd.g.visible = false; setStick(1); body.flag('story/ended', 1); body.save(); dark = 1; X.sky.show?.(null); loose = 0; body.flag('story/daw', 1);
+        table(); sitDown(); wait = 1.2; after = async () => { await ui.table?.(); ui.notice(WORDS.last[0], WORDS.walk[0]); }; // every bowl on it; and then she's let go
       },
     });
   }
@@ -547,28 +720,142 @@ export default function make(X) {
     blink.forEach(([x, y, z, o], i) => { const open = t > 9 + i * 0.3 && (t + o) % 3.7 > 0.16 ? 1 + (i % 4) * 0.25 : 0.001, gap = 0.08 + (i % 3) * 0.03; for (const s of [0, 1]) { v2.set(x + (s - 0.5) * gap * 2, y, z); q1.copy(camera.quaternion); m.setMatrixAt(i * 2 + s, m1.compose(v2, q1, v3.setScalar(open))); } }); m.instanceMatrix.needsUpdate = true;
   }
 
+  // ---------------------------------------------------------------- the second ringing
+  // AND ALL TO SLEEP. When she likes, any evening after: one low stroke, and nobeast says a word. Up from the table in ones
+  // and twos, the lamps out one after another, and everybeast down where there's room; then the fields; the fox last.
+  let loose = 99; // how long she's been about since the last card
+  const mayLull = () => state() === 'rung' && !!body.flag('story/ended') && !asleep() && (loose > 40 || over() || X.sky.night > 0.5) && G.may(LULL).fired;
+  const LAWN = [[8.4, 11.2, 0.3], [10.6, 10.9, -0.4], [12.7, 11.7, 0.9], [9.0, 16.6, 2.2], [14.9, 11.3, 0.1], [11.4, 17.4, -0.8], [7.2, 13.6, 1.4], [16.4, 13.2, -0.3], [13.4, 17.9, 0.5], [16.0, 16.8, 2.7], [6.6, 16.2, 0.7], [18.0, 11.6, 1.2], [18.2, 15.6, -1.1], [8.9, 19.0, 0.2]];
+  const COATS = [0x5a6a4a, 0x7a4a34, 0x4a5a78, 0x8a7444, 0x6a4a5a, 0x57705a, 0x8a5a3a];
+  let night_ = null;
+  /** What only that night has: the coats over them, five rats in a heap, the owl up on the ridge, and some of the wild ones by a hearth. */
+  function bedding() {
+    if (night_) return night_; const N = (night_ = { g: new THREE.Group(), who: [] }), cloth = mats.cloth || mats.wood, B = new Builder(); B.lump(cloth, -0.12, -0.05, -0.2, 0.56, 0.62, 0.76, C(0xffffff), { n: 8, rings: 2, cut: 0, jitter: 0.12, dark: 0.55, light: 1.1, seed: 3 });
+    N.coats = new THREE.InstancedMesh(B.meshes()[0].geometry, cloth, LAWN.length); LAWN.forEach(([x, z, f], i) => { m1.makeRotationY(f).setPosition(x, lib.height(x, z), z); N.coats.setMatrixAt(i, m1); N.coats.setColorAt(i, C(COATS[i % COATS.length])); }); N.g.add(N.coats);
+    const add = (rig, x, y, z, f, act) => { const b = { rig, h: N.who.length * 7, t: N.who.length * 1.3, pos: rig.root.position, face: f, act: { a: act }, s: { speed: 0, run: 0, act: null, look: undefined }, path: null, up: null, eats: false }; put(b, x, y, z, f); N.g.add(rig.root); N.who.push(b); return b; };
+    N.heap = [[0, 0, 0.3], [0.62, 0.25, 2.0], [-0.55, 0.35, -1.2], [0.1, 0.72, 3.4], [0.12, 0.3, 1.1, 0.34]].map(([x, z, f, y = 0], i) => add(makeBeast('rat', { size: 1.45, fur: [0x9c948c, 0xa89880, 0x8a827c, 0xb0a498, 0x968874][i], cloth: 0xb8a878, sash: 0xf0c040 }), 10.6 + x, lib.height(10.6, 13.8) + y, 13.8 + z, f, 'sleep'));
+    N.wild = [['rat', { cloth: 0x6a5a40 }, 1.35, -74.6, -2.0, 0.4], ['weasel', {}, 1.25, -78.1, -2.4, 2.2], ['rat', { fur: 0x7a7068, band: 0x9a2a1a }, 1.35, -73.4, -5.4, -1.1], ['stoat', { cloth: 0x4a5a4a }, 1.3, -78.6, -6.4, 1.2], ['rat', { fur: 0x5e5660, thin: 0.84 }, 1.2, -72.0, -3.2, 2.9]].map(([k, o, size, x, z, f]) => add(makeBeast(k, { ...o, size }), x, lib.height(x, z), z, f, 'sleep'));
+    N.tamsin = add(makeBeast('hedgehog', { size: 1.18, apron: 0xe8dcc0 }), lib.table.x + 0.4, 0, lib.table.z + lib.table.len / 2 + 0.9, 1.2, 'sleep');
+    const tub = small((K, m) => K.stem(m, 0, 0, 0, 0.27, 0.24, SEAT - 0.02, C(0x8a6a44), { n: 8, solid: false, cap: C(0xa8845a) })); tub.position.set(3.95, 0, T.z + 1.22); N.g.add(tub); // what Old Wend's sat on
+    N.g.visible = false; layer.add(N.g); return N;
+  }
+  function lull() {
+    if (play || !mayLull()) return false;
+    const HAND = [F.x - 5.2, F.z + 0.4], N = bedding(), foxAt = capSeat('tally'), H = lib.hearth, crowd = []; let from = 0, outs = [], last = null, wend = null, lids = null, owl = null, buz = null, brack = null, hid = new Set(), nod = 0; const up_ = [];
+    const cap = (id) => { if (!beaten(id) || G.at(`captain/${id}`) !== LIBRARY) return null; const rig = capRig(id); layer.add(rig.root); if (rig.held && rig.held !== 'trident') rig.show?.(rig.held, false); return { id: `captain/${id}`, rig, h: hash(id), t: 0, pos: rig.root.position, face: 0, act: { a: null }, s: { speed: 0, run: 0, act: null, look: undefined }, path: null, up: null, eats: false, cap: true }; };
+    const RIDGE = [lib.hall.x1 - 0.9, 5.62, (lib.hall.z0 + lib.hall.z1) / 2], DOOR = [lib.hall.x1 + 1.5, lib.hall.z0 - 0.9], END = [3.95, T.z + 1.2];
+    begin({
+      id: 'lull', len: 44, kind: 'slide', stand: [HAND[0], F.y, HAND[1], Math.PI / 2],
+      shots: [
+        shot(0, 5.2, [16.4, 1.7, 17.4], [22.4, 2.3, 11.6], [17.4, 1.7, 17.0], [23.0, 2.7, 11.6], { up: [22.4, 2.4, 12] }),
+        shot(5.2, 8.6, [1.7, 1.75, T.z + 0.45], [4.3, 1.05, T.z + 0.85], [2.1, 1.6, T.z + 0.5], [4.5, 1.1, T.z + 0.9], { back: 0.1, up: [END[0], 1.0, END[1] - 0.3] }), // asleep, with the bell still going, over his shoulder
+        shot(8.6, 15.4, [-21.4, 3.3, 5.4], [-9, 0.8, 9.6], [-18.6, 3.5, 5.0], [-4, 0.7, 9.6], { back: 0.1, up: [-13, 0.8, 9.4] }),
+        shot(15.4, 20.6, [5.2, 2.7, 9.0], [12.4, 0.3, 14.4], [6.8, 2.4, 9.4], [12.8, 0.3, 14.2], { back: 0.2 }),
+        shot(20.6, 23.0, [DOOR[0] + 3.9, 1.0, DOOR[1] + 1.9], [DOOR[0], 1.4, DOOR[1]], [DOOR[0] + 3.5, 1.0, DOOR[1] + 1.7], [DOOR[0], 1.45, DOOR[1]], { back: 0.3 }),
+        shot(23.0, 26.2, [RIDGE[0] + 4.2, 5.6, RIDGE[2] - 4.6], [RIDGE[0], 6.5, RIDGE[2]], [RIDGE[0] + 3.7, 5.7, RIDGE[2] - 4.1], [RIDGE[0], 6.5, RIDGE[2]], { back: 0.3, open: true }),
+        shot(26.2, 30.6, [-67.5, 2.4 + lib.height(-67.5, 2), 2.6], [-76, 0.5 + lib.height(-76, -4), -4.2], [-68.6, 2.0 + lib.height(-68.6, 1.6), 1.8], [-76, 0.5 + lib.height(-76, -4), -4.2], { back: 0.25 }),
+        shot(30.6, 36.2, [foxAt.x - 2.7, 1.8, T.z - 0.2], [foxAt.x, 1.2, foxAt.z - 0.5], [foxAt.x - 2.1, 1.35, T.z + 0.05], [foxAt.x, 0.92, foxAt.z - 0.6], { back: 0.4, up: [foxAt.x, 1.05, foxAt.z - 1.0] }), // down the table, and the bell behind him
+        { t0: 36.2, t1: 38.8, open: true, back: 0, fn: (t, e, l) => { const k = sm(t / 3); e.set(-6 + k, 1.6, 8 + k); l.set(10 - k * 2, 17 + k * 7, -1); } }, // up past the tower, to what's over it
+        shot(38.8, 41.2, [H.x - 2.0, 1.25, H.z - 3.6], [H.x + 0.7, 0.45, H.z - 1.1], [H.x - 1.7, 1.15, H.z - 3.3], [H.x + 0.7, 0.45, H.z - 1.1], { back: 0.2 }),
+        shot(41.2, 44.2, [2.6, 3.6, -2.4], [-10.5, 1.3, 12.4], [1.4, 3.3, -1.6], [-10.5, 1.4, 12.4], { back: 0.3, open: true }),
+      ],
+      start() {
+        lay(); const dusk = X.sky.dusk || 18; from = X.sky.hour > 4 && X.sky.hour < dusk - 0.3 ? dusk - 0.3 : X.sky.hour; // she rings it of an evening
+        for (const w of wicks) burn(w, 1); table(); if (mending) mending.L.visible = mending.rig.root.visible = false; for (const l of lots) { l.t = 1; lift(l, 0); }
+        cord.visible = true; wend = borrow('npc/wend'); if (wend) { wend.was = [wend.pos.clone(), wend.face]; put(wend, END[0], SEAT, END[1], Math.PI); wend.rig.show?.('crook', false); wend.rig.show?.('lantern', false); wend.rig.held = null; wend.act.a = 'sit'; wend.over = (j, b) => nap(j, 1, b.t); }
+        N.g.visible = true; N.coats.visible = false; for (const b of N.who) b.rig.root.visible = false;
+        outs = wicks.filter((w) => Math.abs(w.x - foxAt.x) > 1.4 || w.on === dress_).sort((a, b) => b.x - a.x + (a.on - b.on) * 0.01); last = wicks.filter((w) => !outs.includes(w));
+      },
+      steps: [
+        [1.75, () => { G.fire(LULL); }, true],
+        [2.0, () => { pull(2.4); X.shake = 0.35; const S_ = X.sys.sound; if (S_?.lull) S_.lull(); else S_?.toll?.({ vol: 0.8, dur: 14 }); }],
+        // up, in ones and twos: a bowl put down, and off along the back of the bench
+        [8.6, () => { const row = [...mine.values()].filter((b) => b.eats && b.rig.root.visible && b.pos.z < T.z).sort((a, b) => b.pos.x - a.pos.x); row.forEach((b, i) => { b.down = 8.9 + (i >> 1) * (5.4 / Math.max(1, row.length / 2)) + (i % 2) * 0.35 * (b.h % 3); }); crowd.push(...row); }],
+        [15.4, () => { // down, all of them, wherever there's room
+          cord.visible = false; still('sleep', [H.x + 0.9, 0.02, H.z - 1.35, -0.6]);
+          const crews = [...mine.values()].filter((b) => G.at(b.id) === LIBRARY && G.one(b.id, 'leans') === 'pole/common'); crews.forEach((b, i) => { const q = LAWN[i]; b.eats = false; b.up = null; if (!q) { b.rig.root.visible = false; return; } put(b, q[0], lib.height(q[0], q[1]), q[1], q[2]); hold(b, null); load(b, false); b.act.a = 'sleep'; b.s.act = b.act; });
+          N.coats.visible = true; N.coats.count = Math.min(crews.length, LAWN.length);
+          for (const g of [X.crews.layer, X.scene]) for (const o of g.children) if (o.visible && o !== X.page.root && o.children.some((m) => m.isSkinnedMesh) && Math.abs(o.position.x - H.x) < 4 && Math.abs(o.position.z - H.z) < 3) { o.visible = false; up_.push(o); } N.tamsin.rig.root.visible = true; // Tamsin's crews.js's, and whoever's come to sit by the fire is hearths.js's: hers lies down here, and the other's gone home
+          const king = beaten('ratking') && G.at('captain/ratking') === LIBRARY; for (const b of N.heap) b.rig.root.visible = king; hid = new Set(Object.keys(STAND_IN).filter((id) => id !== 'tally'));
+          brack = cap('brackwater'); if (brack) { put(brack, 14.7, lib.height(14.7, 14.6), 14.6, 0.5); brack.act.a = 'sleep'; brack.rig.show?.('trident', false); }
+          for (const c of X.sys.people?.cast || []) if (c.at && c !== rue?.b && c.id !== 'npc/wend' && Math.abs(c.at.pos.x) < 45 && Math.abs(c.at.pos.z) < 27) { const b = borrow(c.id); if (!b) continue; put(b, c.at.pos.x, c.at.pos.y, c.at.pos.z, c.at.face + 0.4); b.act.a = 'sleep'; b.eats = false; if (b.rig.held) { b.rig.show?.(b.rig.held, false); } } // whoever's about, where they are
+          for (const l of lots) if (l.food) lift(l, -9);
+        }],
+        [20.6, () => { buz = cap('buzzard'); if (buz) { put(buz, DOOR[0], 0, DOOR[1], 2.2); buz.rig.way = 'watch'; buz.over = (j) => { if (j.legR) j.legR.scale.y = 0.4; if (j.head) j.head.rotation.x += 0.12; }; } }],
+        [23.0, () => { if (buz) buz.rig.root.visible = false; owl = cap('hollowhorn'); if (owl) { put(owl, ...RIDGE, 2.3); owl.rig.perched = true; owl.rig.way = 'watch'; owl.act.a = null; const e = owl.rig.eyes?.m; if (e) { lids = new THREE.Mesh(e.geometry, new THREE.MeshLambertMaterial({ color: 0xb8906a, flatShading: true })); lids.position.copy(e.position); lids.visible = false; e.parent.add(lids); } } }],
+        [26.2, () => { for (const b of N.wild) b.rig.root.visible = true; }],
+        [30.6, () => { for (const b of N.wild) b.rig.root.visible = false; }],
+        [41.2, () => { morning(); }],
+      ],
+      step(t, dt) {
+        const u = t - 1.25, k = u > 0 && u < 1.9 ? (u < 0.75 ? sm(u / 0.75) : 1 - sm((u - 0.95) / 0.95)) : 0; S.heave = t < 5.2 ? k : 0;
+        if (cord.visible) { knots[0].copy(TOPR); knots[1].set(TOPR.x - 0.4, TOPR.y - 0.35, TOPR.z + 0.05); for (let i = 2; i <= links; i++) { const w = (i - 2) / (links - 2) * 2.1, x = HAND[0] + LINE.x * (w - 0.4) * 1.25, z = HAND[1] + LINE.z * (w - 0.4) * 1.25, high = 1.55 - 0.75 * k - Math.max(0, w - 0.9) * 1.6; knots[i].set(x - 0.35 * k, F.y + Math.max(0.06, high + (w < 0.5 ? 0.7 * (1 - w * 2) : 0)), z - 0.12); } string(); if (t < 15) pose(k > 0.45 ? 'brace' : 'slide'); }
+        if (wend && t < 41.2) { wend.pos.set(END[0], SEAT, END[1]); wend.face = Math.PI; wend.act.a = 'sit'; }
+        for (const b of crowd) { if (b.gone || t < b.down) continue; if (b.eats) { b.eats = false; hold(b, null); b.act.a = 'reach'; b.act.k = 0.4; b.s.act = b.act; X.sys.sound?.cue?.('knock', { k: 0.4 }, b.pos); continue; } if (t < b.down + 0.55) { b.act.k = 0.4 + (t - b.down) * 0.8; continue; } b.gone = true; b.act.a = null; b.pace = 1.5 + (b.h % 4) * 0.12; b.path = [V(b.pos.x + 0.2, 0, T.z - 2.0), V(b.pos.x + 5, 0, T.z - 3.2 - (b.h % 3) * 0.4), V(9, 0, 6 + (b.h % 5))]; b.pos.y = 0; b.then = () => { b.rig.root.visible = false; }; }
+        outs.forEach((w, i) => { const at_ = 9.6 + (i / outs.length) * 5.4; if (t > at_) burn(w, Math.max(0, 1 - (t - at_) * 2.4)); });
+        if (t > 30.6) { nod = Math.min(1, Math.max(0, (t - 33.2) / 1.7)); for (const w of last) burn(w, Math.max(0, 1 - Math.max(0, t - 35.2) * 2.2)); }
+        if (owl && t > 23) { if (t > 24.7) { owl.rig.way = 'sleep'; } const e = owl.rig.eyes, c = 1 - sm((t - 24.7) / 0.7); if (e?.m) { e.k = c; e.m.scale.y = Math.max(0.04, c); e.m.visible = c > 0.05; if (lids) lids.visible = c < 0.6; } }
+        for (const o of up_) o.visible = false;
+        for (const id of hid) { const c = capOf(id); if (c?.rest) c.rest.root.visible = false; }
+        for (const b of [...N.who, brack, buz, owl]) if (b?.rig.root.visible) live(b, dt);
+        const fox = capOf('tally')?.rest; if (fox && t > 30.6 && t < 41.2) { if (fox.j.head) fox.j.head.rotation.x += 0.4 * Math.min(1, (t - 30.6) / 1.2) * (1 - nod); drop(fox.j, nod, t); } if (fox && t > 15.4 && t < 41.2) fox.root.visible = true;
+        if (t > 15.4) { const g = gear(); if (g) g.blade = g.lid = g.shard = false; } // put by, for the night
+        if (t < 41.2) X.sky.hour = from < 4 || from > 22.8 ? from : from + (22.8 - from) * sm(t / 24); else X.sky.hour = 5.2 + (X.sky.morning + 0.4 - 5.2) * sm((t - 41.2) / 2.6);
+        dark = Math.max(dark, t < 41.2 ? sm((t - 40.7) / 0.5) : 0, 0);
+      },
+      end() { cord.visible = false; S.heave = 0; X.page.root.rotation.x = 0; morning(); armsOff(); X.stand(v1.set(H.x + 0.9, 0.02, H.z - 1.5)); P.face = Math.PI; dark = 1; pale = 3; },
+    });
+    function morning() { // and it's another day. The peoples have gone home by the time she's up
+      if (!play && !N.g.visible) return; N.g.visible = false; hid.clear(); for (const o of up_.splice(0)) o.visible = true; for (const b of [brack, buz, owl]) if (b) layer.remove(b.rig.root); brack = buz = owl = null; for (const b of crowd) b.gone = false; for (const id of [...lent.keys()]) giveBack(id);
+      for (const l of lots) if (l.food) lift(l, 0); homeward(); X.sys.people?.gather?.(); if (play) play.morning = true; table(); X.sys.sound?.cue?.('bird', { kind: 'blackbird' }, v1.set(-4, 5, 4)); setTimeout(() => X.sys.sound?.cue?.('bird', {}, v2.set(-20, 6, 2)), 900);
+    }
+    return true;
+  }
+  let pale = 0; // a step or two in the dark, for the sky to be let go of the night and given the morning (sky.js, nightfall)
+
+  // ---------------------------------------------------------------- the first evening: a jackdaw on the tower's edge
+  // It calls once, over their heads, and there's the top of the tower against the stars.
+  let daw = null, dawT = 0;
+  function jackdaw(dt) {
+    const on = state() === 'rung' && !!body.flag('story/daw') && !asleep() && !over() && !play; if (!on) { if (daw) daw.root.visible = false; return; }
+    if (!daw) { daw = makeBeast('jackdaw', { size: 1.7, shadow: false }); layer.add(daw.root); const t = lib.tower || { x: 12, z: 0, top: 22 }, a = Math.atan2(HERS - t.x, T.z - t.z); let y = -1; for (const q of [0, 0.1, -0.1, 0.2, -0.2]) { const h = X.floorBelow(t.x + Math.sin(a + q) * 5.25, t.top + 5, t.z + Math.cos(a + q) * 5.25, 8); if (h && h.point.y > y + 0.05) { y = h.point.y; daw.root.position.copy(h.point); } } /* on a merlon, whichever's nearest her table */ if (y < 0) daw.root.position.set(t.x, t.top, t.z); daw.root.rotation.y = a; }
+    dawT += ui.modal ? 0 : dt; const up_ = P.pos.y > 15 && Math.hypot(P.pos.x - daw.root.position.x, P.pos.z - daw.root.position.z) < 4; if (up_) { body.flag('story/daw', 0); daw.root.visible = false; X.sys.sound?.cue?.('daw', {}, daw.root.position); return; } // she's come up: it goes
+    daw.root.visible = true; const call = dawT > 9 && dawT < 9.9; if (call && !daw.said) { daw.said = true; X.sys.sound?.cue?.('daw', {}, daw.root.position); }
+    daw.pose(dt, { speed: 0, run: 0, act: call ? { a: 'call', k: (dawT - 9) / 0.9 } : null, look: Math.sin(dawT * 0.7) * 0.7 }); if (call && daw.j?.head) daw.j.head.rotation.x -= 0.5;
+  }
+
   // ================================================================ what a system gives back
+  let shelving = false; bus.on('find', ({ id, kind }) => { if (id === LEDGER && kind === 'shelved') shelving = true; });
   let first = true, seenCast = state() === 'cast' || state() === 'rung', pending = false, eighth = false;
   bus.on('company', () => { if (first || play) return; besiege(); if (state() === 'rung') table(); });
   bus.on('fired', ({ f }) => { if (f.machine === BELL && f.transition === 'cast' && !play && !casting) casting = pending = true; else if (f.machine === BELL && f.transition === 'receive8') eighth = true; }); // Delve did it, in the middle of a talk: the scene comes when he's done
   return {
-    cast, ring, WORDS, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; },
+    cast, shelve, ring, lull, WORDS, days: () => day, get stool() { return sitting(); }, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; },
     /** Where one of them is standing at the gates, or null: companions.js asks, so she can have it walk with her from there. */
     where: (id) => keepers.find((b) => b.id === id)?.pos || null,
     prompt() {
       if (play || casting || X.sys.combat?.inFight || G.at() !== LIBRARY) return null;
-      const st = state(); if (st !== 'n8' && st !== 'cast') return null;
+      const st = state(); if (st !== 'n8' && st !== 'cast' && st !== 'rung') return null;
       const d = Math.hypot(P.pos.x - F.x, P.pos.z - F.z), w = X.sys.people?.where?.('npc/delve'), by = w ? Math.hypot(P.pos.x - w.x, P.pos.z - w.z) : 99;
-      if (st === 'n8') return (d < 5 || by < 3) && mayCast() ? { text: say(WORDS.speak, { who: delve() }), rank: 3, d: Math.min(d, by), go: () => { cast(); } } : null;
+      if (st === 'n8') return (d < 5 || by < 3) && mayCast() ? { text: say(WORDS.speak, { who: delve() }), rank: 1.6, d: Math.min(d, by), go: () => { cast(); } } : null;
+      if (st === 'rung') {
+        if (d < 4.6 && mayLull()) return { text: WORDS.again[0], rank: 1.6, d, at: V(TOPR.x, F.y + 1.4, TOPR.z), go: () => { lull(); } };
+        const list = [byPrompt(), ...word()].filter(Boolean).sort((p, q) => q.rank - p.rank || p.d - q.d); if (over() || !body.flag('story/ended')) return list[0] || null;
+        const a = Math.hypot(P.pos.x - (HERS - 1.0), P.pos.z - (T.z + 0.4)), c = Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z), s_ = sitting();
+        if (rue && a < 2) list.push({ text: WORDS.pages[0], rank: 1, d: body.flag('story/pages') ? a : a * 0.4, at: V(HERS - 1, 1, T.z + 0.4), go: () => read() });
+        if (!s_ && c < 1.7 && P.pos.y < 1) list.push({ text: WORDS.sit[0], rank: 1, d: c, at: V(STOOL.x, 0.8, STOOL.z), go: () => sitDown() });
+        return list.sort((p, q) => q.rank - p.rank || p.d - q.d)[0] || null;
+      }
       if (d > 4.6 || !beaten('tally')) return null;
-      if (G.holds(LEDGER)) return { text: WORDS.shelf[0], d }; if (G.at(LEDGER) !== LIBRARY) return { text: WORDS.left[0], d };
-      return mayRing() ? { text: WORDS.ring[0], rank: 3, d, go: () => { ring(); } } : null;
+      const go = G.holds(LEDGER) ? WORDS.shelf : G.at(LEDGER) !== LIBRARY ? WORDS.left : null; // Delve says so, and the rope waits
+      return go || mayRing() ? { text: WORDS.ring[0], rank: 1.6, d, go: () => { if (go) X.murmur?.({ id: `delve/no/${go === WORDS.shelf}`, who: 'npc/delve', text: go[0], r: 40, up: 1.5, over: true }); else ring(); } } : null;
     },
-    line: () => (play ? (asked > (S.line ? 1.4 : 0) ? WORDS.pass[0] : S.line) : ''), // over what's being said, but not for long
+    line: () => (play && asked > 0 ? WORDS.pass[0] : ''),
     murmur: () => (play || casting || after || G.at() !== LIBRARY ? null : says()),
     chronicle(f) {
       const p = f.params;
       if (f.machine === BELL && f.transition === 'ring') return say(WORDS.chron.ring);
+      if (f.machine === 'custom/lulling' || (f.machine === 'custom/supper' && f.transition === 'goHome')) return ''; // nobeast says anything
       if (f.machine !== 'custom/supper') return undefined;
       const W = WORDS.chron, cap = (id) => X.named(id);
       switch (f.transition) {
@@ -580,11 +867,15 @@ export default function make(X) {
       }
       return '';
     },
-    sync() { hang(); if (!first) besiege(); if (!play || play.id === 'ending') table(); },
+    sync() { hang(); putBy(); if (!first) besiege(); if (!play || play.id === 'ending') table(); },
     update(dt) {
       if (first) { // the first step: whatever the world is halfway through, go on with
         first = false; if (state() === 'rung' && !body.flag('story/ended')) { if (left().length) supper(); else ending(); } else { besiege(); table(); }
       }
+      if (shelving && !ui.modal && !play) { shelving = false; shelve(); }
+      if (bid && !play && Math.hypot(P.pos.x - F.x, P.pos.z - F.z) < 8) { bid = false; const w = says(); if (w?.id === 'delve/ring') X.murmur?.({ ...w, over: true }); }
+      if (pale > 0 && --pale === 2) X.sky.hour = 22.8; else if (pale === 1) X.sky.hour = (X.sky.morning || 7) + 0.4;
+      if (!play && !X.paused) loose += dt; if (stool) armsOff(); if (rue && !X.paused) writes(dt); if (!play || play.morning) { if (over()) capDay(dt); } jackdaw(dt);
       if (pending && !ui.modal && !play) { pending = false; foundry(true); } else if (eighth && !ui.modal && !play) { eighth = false; cast(); } // the last piece is in his hands: he doesn't wait
       if (play) run(dt); else if (after && (wait -= dt) <= 0) { const f = after; after = null; f(); }
       if (food) setting(dt);
@@ -599,7 +890,7 @@ export default function make(X) {
       for (const b of lent.values()) if (b.rig.root.visible) live(b, dt);
       if (play?.walkers) for (const b of play.walkers) if (b.cap && !b.done && b.rig.root.visible) live(b, dt);
       for (const e of extra.values()) e.pose(dt, { speed: 0, run: 0, act: SITS });
-      if (rung) for (const id in STAND_IN) if (capOf(id)?.restAt === LIBRARY) capHome(id);
+      if (rung && !over()) for (const id in STAND_IN) if (capOf(id)?.restAt === LIBRARY) capHome(id);
       // crews.js draws the ones who've come home as it always has, and companions.js the ones who walk with her; where this file has one, they don't
       if (rung || keepers.length || play) for (const q of X.crews.beasts.values()) if (!q.loyal && mine.get(q.m)?.rig.root.visible) q.f.g.visible = false; else if (rung && q.place === LIBRARY) q.f.g.visible = false;
       if (play) for (const id of along()) if (!X.crews.asleep && (mine.get(id)?.rig.root.visible || play.id !== 'cast')) { const c = X.sys.companions.beside(id); if (c?.rig) c.rig.root.visible = false; }

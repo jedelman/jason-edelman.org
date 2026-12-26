@@ -41,7 +41,7 @@ const HOLES = [0, 6, 3, 1, 5, 2, 8, 4, 1, 7, 4, 6, 3, 5, 2, 0];
 // ground: what's underfoot where nothing says otherwise.
 const PLACES = {
   library: { people: 'library', open: 0.55, leaf: 0.12, wet: 0.1, bird: 1.6, ground: 'grass' },
-  tower: { people: 'tower', open: 1, leaf: 0, wet: 0.16, bird: 0, ground: 'flag' },
+  tower: { people: 'tower', open: 0.85, leaf: 0, wet: 0.16, bird: 0, ground: 'flag' },
   stacks: { people: 'library', open: 0, leaf: 0, wet: 0.42, drip: 1.2, ground: 'flag' },
   hedge: { people: 'hedge', open: 0.3, leaf: 0.6, wet: 0.05, bird: 3.2, ground: 'leaf' },
   underhedge: { people: 'hedge', open: 0, leaf: 0.12, wet: 0.2, creak: 2, ground: 'leaf' },
@@ -56,7 +56,7 @@ const PLACES = {
   ridge: { people: 'lone', open: 1, leaf: 0, wet: 0.04, bird: 0.4, ground: 'chalk' },
   fields: { people: 'hares', open: 0.85, leaf: 0.05, wet: 0.03, bird: 1.4, ground: 'grass' },
   rookery: { people: 'lone', open: 0.85, leaf: 0.05, wet: 0.05, creak: 2.5, ground: 'grass' },
-  holloway: { people: 'lone', open: 0.3, leaf: 0.1, wet: 0.3, drip: 1, bird: 0.4, ground: 'mud' },
+  holloway: { people: 'lone', open: 0.5, leaf: 0.1, wet: 0.3, drip: 1, bird: 0.4, ground: 'mud' },
   ashbridge: { people: 'lone', open: 0.8, leaf: 0.05, wet: 0.14, creak: 2, ground: 'wood' },
   culvert: { people: 'carr', open: 0, leaf: 0, wet: 0.55, drip: 16, flow: 0.7, ground: 'flag' },
   springhead: { people: 'carr', open: 0, leaf: 0, wet: 0.5, drip: 7, flow: 0.55, ground: 'chalk' },
@@ -65,8 +65,8 @@ const PLACES = {
   pollard: { roof: 1, people: 'carr', open: 0.1, leaf: 0.15, wet: 0.26, creak: 5, flow: 0.08, ground: 'wood' },
   hillfoot: { people: 'tally', open: 0.7, leaf: 0.1, wet: 0.04, bird: 0.7, ground: 'grass' },
   hill: { people: 'tally', open: 0.95, leaf: 0.04, wet: 0.04, bird: 0.3, ground: 'grass' },
-  barn: { roof: 1, people: 'tally', open: 0.3, leaf: 0, wet: 0.24, creak: 3, ground: 'wood' },
-  barnloft: { roof: 1, people: 'tally', open: 0.15, leaf: 0, wet: 0.24, creak: 5, ground: 'wood' },
+  barn: { roof: 1, people: 'tally', open: 0.45, leaf: 0, wet: 0.24, creak: 3, ground: 'wood' },
+  barnloft: { roof: 1, people: 'tally', open: 0.28, leaf: 0, wet: 0.24, creak: 5, ground: 'wood' },
   granary: { roof: 1, people: 'tally', open: 0.5, leaf: 0, wet: 0.18, creak: 3, ground: 'wood' },
   burning: { people: 'burning', open: 0.8, leaf: 0, wet: 0.03, ember: 1, ground: 'ash' },
 };
@@ -87,15 +87,17 @@ const TRIM = 0.86;               // after the limiter
 // Mercy rung at the end is the ceiling and nothing else comes within four decibels of her; a parry stands over a hit, a red
 // wind-up over an orange one, and her feet and the air are under all of it.
 const DESK = {
-  back: 0.5, breath: 1.25, grip: 2.2, vault: 0.6, flap: 1.6, swing: 1.05, hit: 1.25, armor: 0.75, hurt: 1.35, guard: 1.1, parry: 0.74, broken: 0.72, roll: 1.9, sip: 0.6, empty: 1.2,
+  back: 0.5, breath: 1.25, grip: 2.2, vault: 0.6, flap: 1.6, swing: 1.05, hit: 1.25, armor: 0.75, hurt: 0.8, guard: 1.1, parry: 0.74, broken: 0.72, roll: 1.9, sip: 0.6, empty: 1.2,
   windup: 0.62, stagger: 0.98, down: 0.62, died: 0.72, fight: 0.72, kindle: 0.72, rest: 0.72, eat: 0.75, wake: 0.75, acorns: 0.85, find: 0.58, leafed: 0.75, piece: 0.46, mercy: 0.6, cast: 0.46, bell: 1.3, answer: 0.28,
   talk: 0.5, ui: 0.75, spotted: 0.75, startled: 0.72, burnt: 0.8, rook: 0.4, daw: 0.55, bird: 0.42, owl: 0.42, cricket: 0.9, croak: 0.5, drip: 1.15, creak: 0.55, knock: 1.7, pick: 1.4, paddle: 0.75, pop: 1.5, count: 0.95,
   step: 0.95, landed: 0.7, sank: 0.7,
   timber: 0.43, hinge: 0.87, latch: 0.64, strikelight: 1, tick: 1.7, tally: 1.5, wheel: 0.28, millknock: 0.34, thud: 0.85, flutter: 0.75, rustle: 0.54, leaves: 0.7, stone: 0.32, pebbles: 1.77, nut: 1.2, scurry: 1.8,
   tread: 0.8, picks: 1.5, bellows: 0.9, geese: 0.6, swifts: 0.6, bookfall: 0.66, page: 0.52, cloth: 0.8, settle: 0.9, spoon: 1.5, ladle: 0.7, pour: 0.64, bucket: 0.5, plip: 0.8, peep: 0.65, lark: 0.82, earth: 0.9, ember: 1.1,
   snowfall: 1.4, offkey: 0.6, hum: 0.47, mallet: 1.05, pans: 1.2, drumfeet: 0.57, sticks: 1.4, reedcall: 0.63, kee: 0.5, screech: 0.6, boom: 0.19, cough: 0.7, munch: 1.66, scales: 0.7, rattle: 1.9, needles: 2.3, yawn: 0.5,
+  star: 1.2, charged: 0.7, caught: 1.4, snap: 0.75, dark: 0.85, rumble: 0.3, lull: 1,
   slam: 0.66, swoop: 0.8, loose: 0.9, helm: 0.8, phase: 0.58, foeswing: 1, hammer: 0.8, offer: 0.9, sling: 0.9, thunder: 0.9, way: 0.8, roost: 0.4,
 };
+const LULL = 31; // how long the country takes to go to bed (makeCues, lull)
 const BED = 1.6; // and how loud the air lies under it all
 const ROOM = [0.45, 0.75, 1.4];  // how full the voices may be before air, then music, then what she must hear is refused
 
@@ -120,7 +122,7 @@ export function makeAudio(ctx, { limit = 64, rand = Math.random } = {}) {
   // ---------------------------------------------------------------- what the sounds are cut from, made when first wanted
   const buffers = {};
   const MAKE = {
-    white() { const b = ctx.createBuffer(1, Math.floor(rate * 2.7), rate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rand() * 2 - 1; return b; },
+    white() { const b = ctx.createBuffer(1, Math.floor(rate * 7.1), rate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rand() * 2 - 1; return b; },
     // a fire's pops: mostly small, now and then a snap
     crackle() { return grains(7.3, 100, (d, i, r) => { const big = rand() < 0.07, n = r * (big ? 0.012 : 0.002 + rand() * 0.004), v = big ? 0.8 : 0.12 + 0.4 * rand() ** 3; let s = 0; for (let k = 0; k < n * 4; k++) { s = s * 0.45 + (rand() * 2 - 1) * 0.55; d[i + k] += s * v * Math.exp(-k / n); } }); },
     // water over stones: many small bubbles, each a note that rises as it dies
@@ -203,18 +205,19 @@ export function makeAudio(ctx, { limit = 64, rand = Math.random } = {}) {
 
   // ---------------------------------------------------------------- what goes on and on: wind, water, fire. Each is one
   // looped source, there only while it can be heard.
-  const loops = {};
+  const loops = {}, speed = () => 0.91 + 0.18 * rand(); // each at its own speed and never long at one, so none of them comes round again, or falls in with another
   /** Set a loop's loudness (and its filter), easing there. Quiet for a few seconds, it's let go. */
   function loop(id, t, vol, { of = 'white', type = 'lowpass', f = 400, q = 0.7, pan = 0, to = 'air', ease = 0.6 } = {}) {
     let l = loops[id];
     if (!l) {
       if (vol < 0.0005) return;
       const s = ctx.createBufferSource(), b = biquad(type, f, q), g = gain(0, null), p = ctx.createStereoPanner ? ctx.createStereoPanner() : gain(1);
-      s.buffer = buffer(of); s.loop = true; s.connect(b); b.connect(g); g.connect(p); p.connect(into[to]);
+      s.buffer = buffer(of); s.loop = true; s.playbackRate.value = speed(); s.connect(b); b.connect(g); g.connect(p); p.connect(into[to]);
       s.start(t, rand() * s.buffer.duration);
       l = loops[id] = { s, b, g, p, vol: 0, f, pan: 0, idle: 0 };
     }
     const v = vol < 0.0005 ? 0 : vol * BED;
+    if (rand() < 0.025) l.s.playbackRate.setTargetAtTime(speed(), t, 1.5);
     if (Math.abs(v - l.vol) > 0.0005 + l.vol * 0.05 || (!v && l.vol)) { l.g.gain.setTargetAtTime(v, t, ease); l.vol = v; }
     if (Math.abs(f - l.f) > l.f * 0.05) { l.b.frequency.setTargetAtTime(f, t, ease); l.f = f; }
     if (l.p.pan && Math.abs(pan - l.pan) > 0.04) { l.p.pan.setTargetAtTime(pan, t, 0.12); l.pan = pan; }
@@ -323,8 +326,8 @@ export function makeCues(A) {
       g.noise(t, heavy ? 0.13 : 0.09, 0.32, { f: heavy ? 900 : 700, q: 1, type: 'lowpass' }).tone(t, heavy ? 98 : 110, heavy ? 0.2 : 0.12, heavy ? 0.38 : 0.26, { type: 'triangle', to: heavy ? 44 : 55 });
       g.tone(t, M(heavy ? 10.8 : 13.6) * wob(0.004), 0.08, 0.1, { type: 'triangle', at: 0.002 }).noise(t, 0.03, 0.26, { f: 4200, q: 1.4 });
     },
-    armor(t, d, h) { G(h).noise(t, 0.11, 0.55, { f: 520, q: 0.8, type: 'lowpass' }).tone(t, 104, 0.15, 0.26, { to: 62 }).tone(t, 208, 0.09, 0.2, { to: 150 }).tone(t, 410, 0.06, 0.2, { type: 'triangle', to: 330, at: 0.003 }); }, // dull, but not so low that a phone's little speaker can't say it
-    hurt(t, { dmg = 12 } = {}) { const k = Math.min(1.25, 0.75 + dmg / 60); group().tone(t, M(1.2), 0.2, 0.11 * k, { type: 'square', to: M(0.6), lp: [1500, 500] }).noise(t, 0.13, 0.24 * k, { f: 520, q: 1, type: 'lowpass' }).tone(t, 88, 0.16, 0.16 * k, { to: 49 }); },
+    armor(t, d, h) { G(h).noise(t, 0.1, 0.4, { f: 520, q: 0.8, type: 'lowpass' }).tone(t, 104, 0.13, 0.16, { to: 62 }).tone(t, 410, 0.2, 0.3, { type: 'triangle', to: 366, at: 0.002 }).tone(t, 668, 0.11, 0.1, { type: 'triangle', to: 610, at: 0.002 }); }, // hollow, and nothing given: a pot with a head in it. Dull, but not so low that a phone's little speaker can't say it
+    hurt(t, { dmg = 12 } = {}) { const k = Math.min(1.25, 0.75 + dmg / 60); group().tone(t, M(1.2), 0.2, 0.09 * k, { type: 'square', to: M(0.6), lp: [1500, 500] }).noise(t, 0.13, 0.2 * k, { f: 520, q: 1, type: 'lowpass' }).tone(t, 88, 0.16, 0.13 * k, { to: 49 }).tone(t + 0.03, M(2.4), 0.34, 0.15 * k, { type: 'triangle', to: M(1.3), at: 0.03, rel: 0.2 }).noise(t + 0.08, 0.28, 0.07 * k, { f: 1150, to: 620, q: 1.1, at: 0.06, rel: 0.18 }); }, // and the breath goes out of her: nothing she does to them falls like that
     guard(t, d, h) { G(h).tone(t, M(2.7), 0.2, 0.15, { type: 'triangle', to: M(2.62) }).tone(t, M(4), 0.12, 0.07).noise(t, 0.05, 0.2, { f: 2600, q: 2 }).noise(t, 0.08, 0.16, { f: 420, type: 'lowpass' }); },
     /** The parry: one note of Mercy. Off the lid it's a ding, the top of her; off her Sound-Bow it's the whole of her. */
     parry(t, d = {}, h) {
@@ -337,6 +340,8 @@ export function makeCues(A) {
     broken(t, d, h) { G(h).tone(t, M(3) * 0.955, 0.5, 0.13, { type: 'triangle', to: M(3) * 0.88 }).tone(t, M(4.2) * 0.93, 0.36, 0.09, { type: 'square', to: M(4.2) * 0.84, lp: [2400, 700] }).noise(t, 0.2, 0.3, { f: 800, to: 260, type: 'lowpass' }).tone(t, 110, 0.24, 0.24, { to: 55 }); },
     roll(t) { const g = group(); g.noise(t, 0.24, 0.13, { f: 560, to: 240, q: 0.7, type: 'lowpass', at: 0.02 }).noise(t + 0.02, 0.2, 0.04, { f: 2300, to: 1200, q: 0.7, at: 0.05 }).noise(t + 0.2, 0.05, 0.1, { f: 340, type: 'lowpass' }); },
     sip(t) { const g = group(); g.tone(t, 588, 0.03, 0.05, { type: 'triangle' }).noise(t, 0.03, 0.09, { f: 1500, q: 2 }); for (let k = 0; k < 3; k++) g.tone(t + 0.16 + k * 0.19, 330 - k * 18, 0.13, 0.13, { to: 196 - k * 8, at: 0.02 }); g.tone(t + 0.7, note(4), 0.7, 0.05, { at: 0.1 }).tone(t + 0.7, note(2), 0.7, 0.035, { at: 0.14 }); },
+    /** The sling, and nothing in it: up, over, and it cracks (sling.js, a twelfth of a second in). */
+    snap(t) { group().noise(t, 0.09, 0.08, { f: 650, to: 1300, q: 1.3, at: 0.05 }).noise(t + 0.08, 0.022, 0.5, { f: 3300, q: 0.7 }).noise(t + 0.085, 0.09, 0.16, { f: 1100, to: 600, q: 0.8 }).noise(t + 0.3, 0.16, 0.03, { f: 1700, q: 0.8, at: 0.06, rel: 0.08 }); },
     empty(t) { group().tone(t, M(0.8), 0.14, 0.09, { type: 'triangle' }).noise(t, 0.04, 0.06, { f: 900, q: 2 }); },
     windup(t, { red, foe } = {}, h) {
       const big = foe?.def?.boss || (foe?.size || foe?.def?.size || 1) > 1.4 ? 0.5 : 1, g = G(h);
@@ -346,6 +351,12 @@ export function makeCues(A) {
         A.hush('music', t, 0.55, 0.45, 0.4);
       } else g.tone(t, M(2) * big, 0.3, 0.1, { type: 'triangle', to: M(3) * big, at: 0.12, rel: 0.1 }).noise(t, 0.3, 0.085, { f: 1000, to: 2900, q: 1.1, at: 0.18, rel: 0.1 });
     },
+    /** The star, a breath before it lands: now. A red one's lower, it rasps, and it's two, like its wind-up. */
+    star(t, { red } = {}, h) { const g = G(h); if (red) for (const s of [0, 0.05]) g.tone(t + s, M(5.4), 0.045, 0.14, { type: 'sawtooth', to: M(4.8), at: 0.002, lp: [3600, 1900] }); else g.tone(t, M(10.8), 0.075, 0.12, { type: 'triangle', at: 0.003 }).tone(t, M(16), 0.05, 0.03, { at: 0.003 }); },
+    /** Held long enough: her blow, or her sling, has all it can hold. */
+    charged(t) { group().tone(t, M(3), 0.17, 0.07, { type: 'triangle', to: M(4), at: 0.05, rel: 0.05 }).tone(t + 0.12, M(8), 0.34, 0.05, { at: 0.003 }); },
+    /** A friend had it out of the air. */
+    caught(t, d, h) { G(h).noise(t, 0.05, 0.34, { f: 760, q: 0.7, type: 'lowpass' }).tone(t, 232, 0.09, 0.15, { type: 'triangle', to: 168, at: 0.002 }).noise(t + 0.03, 0.05, 0.05, { f: 2300, q: 1 }); },
     stagger(t, d, h) { G(h).tone(t, M(1.5), 0.17, 0.15, { type: 'triangle', to: M(1.2) }).tone(t + 0.13, M(1.2), 0.3, 0.14, { type: 'triangle', to: M(0.75) }).noise(t, 0.2, 0.1, { f: 620, to: 260, q: 0.8, type: 'lowpass' }); },
     down(t, { foe } = {}, h) {
       const boss = !!foe?.def?.boss, g = G(h, { wet: boss ? 0.35 : 0.08 });
@@ -440,6 +451,24 @@ export function makeCues(A) {
         g.tone(t + s, 49, 3.2, v * 0.24, { at: 0.02 }).tone(t + s, 98, 0.3, v * 0.3, { to: 60 });
       });
     },
+    /** Mercy a second time, to send them all to bed. The heel of her this once, and hardly struck: her two lowest, that go on
+     *  longest, and the rest only just there. Then the country, putting itself away: talk, and less of it; a bowl put down; the
+     *  wind; an owl; and one hearth. LULL seconds. */
+    lull(t) {
+      A.hush('music', t, 0, LULL, 6); A.hush('air', t, 0.3, LULL - 7, 5);
+      bell(t, { set: [0.5, 1], dur: 27, vol: 0.2, warble: 0.0011, wet: 0.5, strike: 0.4 }).tone(t, 49, 7, 0.16, { at: 0.05 });
+      bell(t, { set: [2, 2.4, 3, 4.2], dur: 11, vol: 0.1, warble: 0.0012, wet: 0.5, strike: 0 });
+      // who's still talking, where, and how low
+      [[3.6, 'rue', -0.4, 1], [4.4, 'wick', 0.55, 0.8], [5, 'tamsin', 0.1, 1], [5.7, 'tally', -0.65, 0.8], [6.7, 'wend', 0.4, 0.95], [8.1, 'tamsin', 0.05, 0.75], [9.8, 'delve', -0.3, 0.9], [11.9, 'rue', -0.45, 0.6]].forEach(([s, who, pan, v], n) => {
+        const [f, open, q] = speaker(who), g = group({ pan, wet: 0.35, lp: 2100 - n * 130 }), many = Math.max(2, 5 - (n >> 1)); let at = t + s;
+        for (let k = 0; k < many; k++) { const l = q * 1.25 * wob(0.25), p = f * (1.04 - 0.05 * k - 0.012 * n) * wob(0.05); g.tone(at, p, l, 0.15 * v, { type: 'sawtooth', to: p * 0.9, at: 0.03, rel: l * 0.5, lp: [open * 0.8, open * 0.5] }); at += l * 1.15; }
+      });
+      group({ pan: 0.3, wet: 0.25 }).tone(t + 13.6, 176, 0.09, 0.15, { type: 'triangle', to: 128, at: 0.003 }).noise(t + 13.6, 0.04, 0.12, { f: 700, q: 0.8, type: 'lowpass' }).tone(t + 13.61, 640, 0.5, 0.035, { at: 0.004 }).tone(t + 13.61, 1530, 0.24, 0.014, { at: 0.004 }).noise(t + 14.0, 0.2, 0.035, { f: 1300, to: 800, q: 0.8, at: 0.06, rel: 0.1 });
+      group({ pan: -0.2 }).noise(t + 8, 11, 0.2, { f: 240, to: 380, q: 0.6, type: 'lowpass', at: 5, rel: 5 }).noise(t + 14.5, 11, 0.22, { f: 400, to: 190, q: 0.6, type: 'lowpass', at: 4, rel: 6 }).noise(t + 11, 9, 0.024, { f: 560, to: 420, q: 6, at: 4, rel: 4 });
+      A.at(1.1, () => C.owl(t + 18.2, {}, { prio: 2, pan: -0.5, far: 0.25, lp: 2600 }));
+      group({ pan: 0.12 }).noise(t + 19.5, LULL - 19.5, 0.4, { f: 3600, q: 0.4, type: 'lowpass', of: 'crackle', at: 4, rel: 5 }).noise(t + 19.5, LULL - 19.5, 0.12, { f: 210, q: 0.6, type: 'lowpass', at: 4, rel: 5 });
+      A.at(0.7, () => C.settle(t + 25.4, {}, { prio: 2, pan: 0.12 }));
+    },
     /** From the tower, a little after: Mercy answers a clean parry. */
     answer(t, { far = 0 } = {}, h) { bell(t + 0.32 + Math.min(0.5, far / 240), { dur: 5, vol: 0.17 * (1 - Math.min(0.55, far / 260)), warble: 0.0012, wet: 0.5, strike: 0.25, lp: far > 14 ? 2600 - Math.min(1500, far * 10) : 0, prio: 1, ...h }); },
 
@@ -478,7 +507,7 @@ export function makeCues(A) {
       g.noise(t, l, 0.62 * v, { f: 260 - 120 * far, to: 70, q: 0.5, type: 'lowpass', at: 0.05 + far * 0.6, rel: l * 0.7 });
       for (let k = 0; k < 3; k++) g.noise(t + 0.5 + k * 0.7 * wob(0.4), 0.8, 0.34 * v, { f: 190 - 80 * far, to: 80, q: 0.7, type: 'lowpass', at: 0.25, rel: 0.45 });
     },
-    owl(t, d, h) { const g = G(h, { to: 'air', prio: 0, wet: 0.3 }); g.tone(t, M(2), 0.55, 0.07, { to: M(1.9), at: 0.08, rel: 0.25 }); for (let k = 0; k < 3; k++) g.tone(t + 1.7 + k * 0.17, M(1.9), 0.12, 0.045, { at: 0.03, rel: 0.05 }); g.tone(t + 2.24, M(2.05), 0.95, 0.07, { to: M(1.8), at: 0.06, rel: 0.5, vib: [7, 35, 0.2] }); },
+    owl(t, d, h) { const g = G(h, { to: 'air', prio: h?.prio ?? 0, wet: 0.3 }); g.tone(t, M(2), 0.55, 0.07, { to: M(1.9), at: 0.08, rel: 0.25 }); for (let k = 0; k < 3; k++) g.tone(t + 1.7 + k * 0.17, M(1.9), 0.12, 0.045, { at: 0.03, rel: 0.05 }); g.tone(t + 2.24, M(2.05), 0.95, 0.07, { to: M(1.8), at: 0.06, rel: 0.5, vib: [7, 35, 0.2] }); },
     cricket(t, d, h) { const g = G(h, { to: 'air', prio: 0 }); for (let k = 0, n = 3 + Math.floor(rand() * 4); k < n; k++) for (let j = 0; j < 3; j++) g.tone(t + k * 0.36 + j * 0.034, 4300, 0.022, 0.012, { at: 0.006, rel: 0.012 }); },
     croak(t, d, h) { G(h, { to: 'air', prio: 0 }).tone(t, 168 * wob(0.1), 0.36, 0.1, { type: 'sawtooth', to: 130, at: 0.03, rel: 0.12, vib: [38, 300], lp: [1500, 800] }); }, // the heron
     drip(t, d, h) { const f = 760 + rand() * 900, g = G(h, { to: 'air', prio: 0, wet: 0.35 }); g.tone(t, f, 0.055, 0.1, { to: f * 1.7, at: 0.003 }); if (rand() < 0.35) g.tone(t + 0.13, f * 0.8, 0.04, 0.04, { to: f * 1.3, at: 0.003 }); },
@@ -489,6 +518,18 @@ export function makeCues(A) {
     pop(t, d, h) { G(h, { to: 'air', prio: 0 }).noise(t, 0.03, 0.2, { f: 1800 + rand() * 1600, q: 2 }).noise(t + 0.01, 0.12, 0.05, { f: 300, type: 'lowpass' }); },
     /** Four strokes and a bar: somebeast at a camp keeping count. */
     count(t, d, h) { for (let k = 0; k < 5; k++) P.tick(t + k * 0.52, k, 0.8, { ...h, to: 'air', prio: 0 }); },
+
+    /** A way in the dark, from one place to another: two seconds, and what she'd hear in it. kind: 'drip', 'breath', 'rope' or
+     *  'stair'; up: whether she's climbing. */
+    dark(t, { kind = 'breath', up } = {}, h) {
+      const g = G(h, { wet: kind === 'breath' ? 0.1 : 0.4 });
+      if (kind === 'drip') { g.noise(t, 1.9, 0.09, { f: 160, q: 0.8, type: 'lowpass', at: 0.6, rel: 0.9 }); [[0.18, 1180], [0.74, 860], [0.87, 700], [1.46, 1010]].forEach(([s, f], k) => g.tone(t + s, f * wob(0.06), 0.06, 0.11 - 0.015 * k, { to: f * 1.7, at: 0.003 })); for (const s of [0, 0.52, 1.06]) g.noise(t + s, 0.11, 0.07, { f: 520, to: 300, q: 0.7, at: 0.02 }); }
+      else if (kind === 'rope') for (let k = 0; k < 4; k++) { const s = k * 0.46 * wob(0.05); g.noise(t + s, 0.055, 0.17, { f: 950 * wob(0.2), q: 0.9 }).tone(t + s + 0.06, (up ? 88 + k * 5 : 108 - k * 5), 0.3, 0.07, { type: 'sawtooth', to: up ? 116 + k * 4 : 84, at: 0.08, rel: 0.12, vib: [15, 120], lp: [900, 420] }); }
+      else if (kind === 'stair') for (let k = 0; k < 5; k++) { const s = k * 0.38 * wob(0.05), v = 1 - 0.13 * k, f = up ? 104 + k * 5 : 128 - k * 7; g.tone(t + s, f, 0.09, 0.17 * v, { to: f * 0.66, at: 0.003 }).noise(t + s, 0.05, 0.16 * v, { f: 640 * wob(0.2), q: 0.8, type: 'lowpass' }).noise(t + s + 0.03, 0.07, 0.03 * v, { f: 2300, q: 0.8, at: 0.02 }); }
+      else g.noise(t + 0.05, 0.62, 0.1, { f: 950, to: 1500, q: 1.3, at: 0.34, rel: 0.2 }).noise(t + 0.95, 0.95, 0.13, { f: 760, to: 430, q: 1.3, at: 0.14, rel: 0.7 }).noise(t + 0.4, 0.5, 0.045, { f: 1900, to: 2600, q: 0.7, at: 0.2, rel: 0.2 });
+    },
+    /** A belly with nothing in it. */
+    rumble(t, d, h) { const g = G(h, { to: 'air', prio: 1 }), f = 74 * wob(0.12); g.tone(t, f, 0.55, 0.2, { type: 'sawtooth', to: f * 1.5, at: 0.16, rel: 0.2, vib: [12, 190], lp: [420, 620] }).tone(t + 0.5, f * 1.35, 0.6, 0.17, { type: 'sawtooth', to: f * 0.8, at: 0.1, rel: 0.35, vib: [17, 210], lp: [560, 260] }); for (const s of [0.34, 0.47, 0.86]) g.tone(t + s, f * 3.1, 0.05, 0.06, { to: f * 4.4, at: 0.006 }); },
 
     // ---------------------------------------------------------------- small things, near by, and things a long way off
     // What moments.js shows is heard with these, and air() has some of them happen where the beasts are (HEARD, below).
@@ -526,7 +567,7 @@ export function makeCues(A) {
     page(t, d, h) { const g = G(h, { to: 'air', prio: 1 }); g.noise(t, 0.12, 0.045, { f: 3300, q: 0.8, at: 0.05, rel: 0.05 }).noise(t + 0.16, 0.32, 0.085, { f: 1700, to: 4200, q: 0.75, at: 0.16, rel: 0.12 }).noise(t + 0.52, 0.05, 0.06, { f: 900, q: 0.8 }).noise(t + 0.78, 0.5, 0.022, { f: 2400, to: 1500, q: 0.8, at: 0.18, rel: 0.25 }); },
     cloth(t, d, h) { G(h, { to: 'air', prio: 1 }).noise(t, 0.3, 0.075, { f: 750, to: 1500, q: 0.7, at: 0.12, rel: 0.14 }).noise(t + 0.34, 0.24, 0.05, { f: 1300, to: 700, q: 0.7, at: 0.08, rel: 0.12 }); },
     /** The fire, or the wood of the house, settling. */
-    settle(t, d, h) { const g = G(h, { to: 'air', prio: 1 }); g.noise(t, 0.04, 0.24, { f: 2300, q: 1.4 }).tone(t + 0.06, 180, 0.09, 0.12, { type: 'triangle', to: 110, at: 0.003 }).noise(t + 0.09, 0.42, 0.075, { f: 950, to: 380, q: 0.7, at: 0.03, rel: 0.25 }); for (let k = 0; k < 4; k++) g.noise(t + 0.25 + rand() * 0.8, 0.012, 0.12, { f: 3300 * wob(0.3), q: 2 }); },
+    settle(t, d, h) { const g = G(h, { to: 'air', prio: h?.prio ?? 1 }); g.noise(t, 0.04, 0.24, { f: 2300, q: 1.4 }).tone(t + 0.06, 180, 0.09, 0.12, { type: 'triangle', to: 110, at: 0.003 }).noise(t + 0.09, 0.42, 0.075, { f: 950, to: 380, q: 0.7, at: 0.03, rel: 0.25 }); for (let k = 0; k < 4; k++) g.noise(t + 0.25 + rand() * 0.8, 0.012, 0.12, { f: 3300 * wob(0.3), q: 2 }); },
     spoon(t, d, h) { const g = G(h, { to: 'air', prio: 0 }), f = 930 * wob(0.06); for (let k = 0, n = 2 + Math.floor(rand() * 2); k < n; k++) g.tone(t + k * 0.27 * wob(0.15), f * wob(0.02), 0.13, 0.04, { type: 'triangle', at: 0.002 }).noise(t + k * 0.27, 0.02, 0.03, { f: 2100, q: 1.4 }).noise(t + k * 0.27 + 0.03, 0.2, 0.018, { f: 700, to: 1100, q: 1, at: 0.08, rel: 0.1 }); },
     ladle(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.25 }); for (let k = 0; k < 3; k++) g.tone(t + k * 0.36, 620, 0.5, 0.075, { at: 0.002 }).tone(t + k * 0.36, 1490, 0.28, 0.035, { at: 0.002 }).noise(t + k * 0.36, 0.02, 0.05, { f: 2400, q: 1.2 }); },
     pour(t, d, h) { G(h, { to: 'air', prio: 1 }).noise(t, 3.9, 0.055, { f: 3300, to: 2500, q: 0.7, at: 0.3, rel: 1.4 }).noise(t, 3.6, 0.03, { f: 5200, q: 1.2, at: 0.4, rel: 1.2, of: 'crackle' }); },
@@ -679,7 +720,7 @@ export function makeVerses(A) {
       return v.done(t + 5);
     },
     lone() { // a blade of grass, a long way off
-      const v = verse('lone'), pan = rand() * 1.2 - 0.6, o = { pan, wet: 0.45, lp: 2200 }, blow = (n) => v.add(n.t, (T) => P.grass(T, note(n.d, 1), n.len * 0.9, 0.62, o)), s = pick(['a', 'b']);
+      const v = verse('lone'), pan = rand() * 1.2 - 0.6, o = { pan, wet: 0.45, lp: 2200 }, blow = (n) => v.add(n.t, (T) => P.grass(T, note(n.d, 1), n.len * 0.9, 1.1, o)), s = pick(['a', 'b']);
       const t = walk(s, 0, 0.8, blow, { loose: 0.16, to: 1 });
       return v.done(walk(s, t + 2.4 + rand() * 2, 0.86, blow, { loose: 0.16, from: 3 }) + 2);
     },
@@ -689,7 +730,7 @@ export function makeVerses(A) {
       for (const b of [at, at + 2]) if (b < bars) walk('a', b * 5 * beat, beat, (n) => v.add(n.t, (T) => P.fiddle(T, note(n.d - 7, 0), beat * 0.5, 1.2, { pan: -0.25 })), { to: 1 });
       return v.done(bars * 5 * beat + 1);
     },
-    burning() { const v = verse('burning'); let t = 0; for (const d of pick([[4, 3, -1], [7, 4, 2], [4, 2, -3]])) { const at = t; v.add(at, (T) => P.grass(T, note(d, 1), 2.6, 0.4, { wet: 0.5, lp: 1400, pan: -0.4 })); v.add(at + 0.5, (T) => P.drone(T, note(d, -1), 5, 0.6)); t += 5 + rand() * 3; } return v.done(t); },
+    burning() { const v = verse('burning'); let t = 0; for (const d of pick([[4, 3, -1], [7, 4, 2], [4, 2, -3]])) { const at = t; v.add(at, (T) => P.grass(T, note(d, 1), 2.6, 0.62, { wet: 0.5, lp: 1400, pan: -0.4 })); v.add(at + 0.5, (T) => P.drone(T, note(d, -1), 5, 0.6)); t += 5 + rand() * 3; } return v.done(t); },
   };
 
   // ---------------------------------------------------------------- the tune, on whichever instrument a people has
@@ -845,22 +886,31 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     bell() { delete owed.bell; if (once('bell', 6)) { play('bell'); quiet(24); } },
     sank(d) { if (once('sank', 0.6)) play('sank', d); },
     supper() { if (once('supper', 20)) startSupper(); },
-    piece(d) { if (once('piece', 1)) { play('piece', d); quiet(12); } },
+    piece(d) { if (once('piece', 1)) { play('piece', d); cutVerse(); quiet(45); } },
+    lull() { delete owed.lull; startLull(); },
+    /** One that goes home hurt calls out as it goes. Otherwise they come and go by their own words. */
+    company(d) { if (d.hurt) play('talk', { who: d.id }); },
+    // a captain fed, or turned: what's held out to it, and then nothing for a while
+    spared() { play('offer'); cutVerse(); quiet(45); },
+    turned() { play('offer'); cutVerse(); quiet(45); },
     died(d) { play('died', d); stopVerse(); endFight(); quiet(25); },
     down(d) { play('down', d, foeAt(d)); if (d.foe?.def?.boss) endFight(true); },
     fight(d) { if (d.on && (fight || !once('fight', 4))) return; play('fight', d); },
     place(d) { arrived = ctx.currentTime; sync(); if (d.from && PLACES[short(d.from)]?.people !== PLACES[here]?.people && verse && verse.people !== 'supper') cutVerse(); },
     fired({ f }) {
       // Mercy's turns are told by the systems that show them. If none has within a second, the firing itself is heard.
+      if (f.machine === 'custom/lulling') owed.lull = { t: ctx.currentTime + 1 };
       if (f.machine === 'mercy/bell') owed[f.transition === 'ring' ? 'bell' : f.transition === 'cast' ? 'cast' : 'mercy'] = { t: ctx.currentTime + 1, d: { n: Number(f.transition.slice(7)) || 8 } };
     },
     begin() {},
     taught: () => play('find', { kind: 'tool' }),
     dusk() { if (rooks && rookAt && (PLACES[here] || PLACES.fields).open > 0 && phase !== 'redsky') play('roost', {}, hear({ x: rookAt.x, y: rookAt.y + 9, z: rookAt.z }, 34)); },
   };
-  const WHERE = new Set(['hit', 'armor', 'guard', 'windup', 'stagger', 'slam', 'swoop', 'loose', 'helm', 'phase', 'broken', 'foeswing']); // these come from a foe
+  const WHERE = new Set(['hit', 'armor', 'guard', 'windup', 'stagger', 'slam', 'swoop', 'loose', 'helm', 'phase', 'broken', 'foeswing', 'star']); // these come from a foe
   // Heard in the air, or not at all. A murmur's left to its words: a voice under each of them is a babble by the third.
-  for (const n of ['weather', 'settings', 'night', 'murmur']) ON[n] = () => {};
+  // So are a captain come or gone, a way crossed (she's heard going and landing), what a friend saw, and acorns in the
+  // ground (acorns.js has said it in earth).
+  for (const n of ['weather', 'settings', 'night', 'murmur', 'captain', 'crossed', 'witness', 'planted']) ON[n] = () => {};
   bus?.on('*', (d, name) => { if (ON[name]) ON[name](d); else if (WHERE.has(name)) play(name, d, foeAt(d)); else if (cues[name]) play(name, d, d?.pos ? hear(d.pos, 14) : undefined); else unheard.add(name); });
 
   // ---------------------------------------------------------------- her body: rope, pole, wings, breath
@@ -913,10 +963,11 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     gust += (gustTo - gust) * 0.045;
     const flying = P.mode === 'fly' && !(P.path?.wait > 0) ? 0.5 : P.mode === 'fall' ? 0.3 : 0;
     const H = lib.hall, inside = here === 'library' && H && P.pos.x > H.x0 && P.pos.x < H.x1 && P.pos.z > H.z0 && P.pos.z < H.z1 && y < 4 ? 0.45 : 1;
-    const wind = below ? 0 : p.open * W.wind * inside * (0.036 + 0.072 * up) * (0.5 + gust) + flying * 0.12;
+    const still = night ? 0.62 : 1; // the wind goes down with the sun, and the leaves with it
+    const wind = below ? 0 : p.open * W.wind * still * inside * (0.042 + 0.055 * up) * (0.5 + gust) + flying * 0.12;
     A.loop('wind', t, wind, { f: 190 + 230 * up + 240 * gust * (0.3 + up) + flying * 500, q: 0.5 });
-    A.loop('whistle', t, below ? 0 : 0.03 * p.open * W.wind * inside * Math.max(0, up - 0.45) * gust, { type: 'bandpass', f: 420 + 330 * gust, q: 7, pan: 0.3 });
-    A.loop('leaf', t, 0.024 * p.leaf * S.dry * Math.min(1.35, W.wind) * (0.25 + 1.1 * gust * gust), { type: 'bandpass', f: 2600 + 900 * gust, q: 0.45, pan: -0.15 });
+    A.loop('whistle', t, below ? 0 : 0.03 * p.open * W.wind * still * inside * Math.max(0, up - 0.45) * gust, { type: 'bandpass', f: 420 + 330 * gust, q: 7, pan: 0.3 });
+    A.loop('leaf', t, 0.024 * p.leaf * S.dry * Math.min(1.35, W.wind) * still * (0.25 + 1.1 * gust * gust), { type: 'bandpass', f: 2600 + 900 * gust, q: 0.45, pan: -0.15 });
     A.loop('room', t, below ? 0.05 : 0, { f: 130, q: 0.5 });
     // rain, on leaves and grass or on a roof over her; and snow, which is only everything else being quieter
     const roof = p.roof || inside < 1, fall = below ? 0 : Math.min(1.3, wet);
@@ -994,11 +1045,20 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     }
   }
 
+  // The star over a beast that's about to strike (combat.js) says now, and so does this. And her own, when she has held a
+  // blow as long as it will hold.
+  const lit = new WeakMap(); let full = false;
+  function stars() {
+    const c = X.sys.combat; if (!c) return;
+    if (!!c.me?.full !== full) { full = !full; if (full) play('charged'); }
+    if (c.inFight) for (const f of c.foes || []) { const on = !!f?.mv?.glint; if (on === !!lit.get(f)) continue; lit.set(f, on); if (on) play('star', { red: f.glowC > 0xff0000 && (f.glowC >> 8 & 255) < 60 }, foeAt({ foe: f })); }
+  }
+
   // ---------------------------------------------------------------- the music: a verse, then a long quiet. Two minutes of
   // it, about: long enough to hear the place, and to have forgotten there was music
-  let verse = null, nextAt = -1, arrived = 0, ended = -99, fight = null, dbg = '';
+  let verse = null, nextAt = -1, arrived = 0, ended = -99, least = 80, till = 0, fight = null, dbg = '';
   const AHEAD = 0.28;
-  const quiet = (s) => { nextAt = Math.max(nextAt, ctx.currentTime + s); };
+  const quiet = (s) => { till = Math.max(till, ctx.currentTime + s); nextAt = Math.max(nextAt, till); };
   const begin = (v, t0) => { verse = { ...v, t0, i: 0, cut: Infinity }; dbg = v.people; };
   const stopVerse = () => { if (verse) { verse = null; ended = ctx.currentTime; } };
   /** She has walked into another people's ground: they finish the bar they're in. */
@@ -1020,12 +1080,14 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     if (verse || fight) return;
     const p = PLACES[here] || PLACES.fields, S = SEASON[season] || SEASON.autumn, night = dark;
     if (X.sys.combat?.inFight) { quiet(18); return; }
+    if (X.ui?.modal) { quiet(35); return; } // nobeast begins to play over a talk, and there's air after it
     if (nextAt < 0) nextAt = t + 26 + rand() * 18; // she wakes to the place first, and the music after
-    // somewhere new, after a good quiet, they may begin a little sooner
-    if (arrived && t - ended > 80 && t - arrived > 9) { nextAt = Math.min(nextAt, t + 6 + rand() * 16); arrived = 0; }
+    // somewhere new, after a good quiet, they may begin a little sooner. How good a quiet is never the same twice, or on
+    // the road the music would come round like a clock
+    if (arrived && t - ended > least && t - arrived > 9) { nextAt = Math.max(till, Math.min(nextAt, t + 6 + rand() * 16)); arrived = 0; }
     if (t < nextAt) return;
     const v = V[p.people]({ n: pieces, have: home, met: p.people === 'hedge' || p.people === 'carr' || p.people === 'delvers' || p.people === 'hares' ? met.includes(p.people) : true });
-    begin(v, t + 0.1);
+    begin(v, t + 0.1); least = (88 + rand() * 50) * (night ? 1.2 : 1);
     nextAt = t + v.end + (95 + rand() * 90) * S.rest * (night ? 1.35 : 1) * (phase === 'redsky' ? 1.25 : 1);
   }
 
@@ -1052,9 +1114,11 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     fight.next = t0 + v.end;
   }
   /** The count stops. It never slows down first. */
-  function endFight(won) { if (!fight) return; fight = null; verse = null; ended = ctx.currentTime; quiet(won ? 30 : 20); }
+  function endFight(won) { if (!fight) return; fight = null; verse = null; ended = ctx.currentTime; quiet(won ? 45 : 20); }
 
   function startSupper() { stopVerse(); fight = null; sync(); const t = now(); begin(V.supper(met, crewsCame), t + 0.8); A.hush('air', t, 0.55, verse.end - 6, 3); nextAt = t + verse.end + 60; return verse.end; }
+
+  function startLull() { if (!running() || !once('lull', LULL)) return 0; stopVerse(); fight = null; play('lull'); quiet(LULL + 60); return LULL; }
 
   // ---------------------------------------------------------------- every step, and every tenth of a second
   let tickAt = -1, lastT = ctx.currentTime, snd = -1, mus = -1;
@@ -1062,6 +1126,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     if (!running()) { lastT = ctx.currentTime; return; }
     const t = now(), dt = Math.min(0.25, t - lastT); lastT = t;
     if (P.mode !== mode || P.mode !== 'walk' || blown || body.s.breath < 12) hers(t, dt);
+    stars();
     if (t < tickAt) return;
     tickAt = t + 0.1;
     const s = body.s.settings, a = clamp(Number(s.sound ?? 0.8)), b = clamp(Number(s.music ?? 0.6));
@@ -1088,6 +1153,8 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     toll: ({ vol = 0.35, dur = 8, after = 0 } = {}) => { if (running() && !silent) A.bell(now() + after, { dur, vol, warble: 0.0012, wet: 0.45 }); },
     /** Mercy's supper, now. Returns how many seconds it lasts. */
     supper: () => (running() && once('supper', 20) ? startSupper() : 0),
+    /** Mercy's second ring, and the country going to bed after it. Returns how many seconds it lasts. */
+    lull: () => startLull(),
     /** Let a scene have the quiet: no new verse for s seconds, and what's playing finishes its bar. */
     quiet(s = 30) { cutVerse(); quiet(s); },
     ground, unheard, heard, DESK,
@@ -1099,7 +1166,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
 }
 
 // ================================================================ the system
-const NOTHING = { cue() {}, toll() {}, supper: () => 0, quiet() {}, playing: '' }; // what others may call when there's no sound
+const NOTHING = { cue() {}, toll() {}, supper: () => 0, lull: () => 0, quiet() {}, playing: '' }; // what others may call when there's no sound
 export default function make(X) {
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AC || (X.Q.has('manual') && !X.Q.has('sound'))) return { ...NOTHING };
@@ -1120,7 +1187,7 @@ export default function make(X) {
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend()?.catch?.(() => {}); else wake(); });
   return {
     sync() { S?.sync(); }, update() { S?.update(); }, still() { S?.still(); },
-    cue: (...a) => S?.cue(...a), toll: (o) => S?.toll(o), supper: () => S?.supper() || 0, quiet: (s) => S?.quiet(s),
+    cue: (...a) => S?.cue(...a), toll: (o) => S?.toll(o), supper: () => S?.supper() || 0, lull: () => S?.lull() || 0, quiet: (s) => S?.quiet(s),
     get playing() { return S?.playing || ''; }, get context() { return ctx; }, get on() { return S; },
   };
 }
