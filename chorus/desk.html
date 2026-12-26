@@ -10,5 +10,6 @@
 </head>
 <body class="pop">
 <p style="padding:24px">The desk opens from <a href="./" style="color:inherit">Chorus</a>, with "Desk in its own window".</p>
+<script>addEventListener('chorus-full', () => opener?.postMessage('chorus-full', { targetOrigin: location.origin, delegate: 'fullscreen' }));</script>
 </body>
 </html>

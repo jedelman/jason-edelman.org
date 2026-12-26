@@ -10,8 +10,9 @@ slightly late. The page does both.
 ## At a set
 
 1. Open the page in Chrome or Edge, turn on the camera, and press **Desk in its own window**. Drag the picture to the projector and
-   press Z for full screen. Keep the desk on the laptop.
+   press Z for full screen (or double-click the picture). Keep the desk on the laptop.
 2. Give it sound: **This computer's sound** (share the whole screen and tick the audio box), a line in, or MIDI clock. Or tap Enter in time.
+   A tap overrules the ear until the ear agrees with it; **Listen again** hands it back sooner. On MIDI clock, one tap puts the beat where you want it.
 3. **If the camera can see the screen, drag a box on the camera picture around where you stand.** Otherwise it may follow the giant instead of you.
 4. Do it once at home first. The body reader (about 25 MB) is then kept in the browser, but the page itself still needs a connection to load.
 
@@ -32,12 +33,14 @@ Behind the decks the camera can't see your legs, so the beat moves the statues' 
 | M, O, B, H, Z | Mirror pairs, auto, black, desk, full screen |
 
 Formation, light and lead changes wait for the next beat. **Auto** changes them every 16 beats, dims and cracks the stone when the kick drops
-out, and breaks it when the kick comes back. Choosing any of them yourself turns Auto off. Both hands over your head for a couple of beats and
+out, and breaks it when the kick comes back. A change that falls due while the kick is out waits for it to come back.
+Choosing any of them yourself turns Auto off. Both hands over your head for a couple of beats and
 then down also breaks the stone; "Hands break it" turns that off.
 
 **Lag** is how far behind you each dancer in line runs. **Hold** makes the bodies jump from pose to pose on the beat, instead of flowing.
 
-MIDI: the first map is the Launch Control XL's factory template 1 (channel 9), and **Learn** moves any control to any knob or pad. The knob
+MIDI: the first map is the Launch Control XL's factory template 1 (channel 9), and **Learn** moves any control to any knob or pad. A knob on a
+switch turns it once each time it passes the middle. The knob
 and fader numbers come from Jason's own notes on that controller. The button numbers are from memory of Novation's chart and haven't been
 checked on the hardware. On Windows a MIDI port usually belongs to one program at a time, so if Ableton has the controller, this won't see it.
 
@@ -46,8 +49,9 @@ checked on the hardware. On Windows a MIDI port usually belongs to one program a
 
 ## Light safety
 
-The kick may brighten the lamps at most three times in any second (`Gate` in `js/beat.js`), whatever the tempo. `test/show.mjs` checks it at up to 220
-bpm. That limits the lamps only. It is not a certified photosensitivity test, and holding Break or cutting formations fast by hand isn't counted. Warn the room.
+The kick may brighten the lamps, the fire in the stone and the wire at most three times in any second (`Gate` in `js/beat.js`), whatever the tempo, and Break
+may burst at most three times in any second however fast you hit it. `test/show.mjs` checks both. The two are counted separately, and Black, cutting formations and
+turning knobs fast by hand aren't counted at all. It is not a certified photosensitivity test. Warn the room.
 
 ## What leaves the computer
 
@@ -70,9 +74,11 @@ with its usage reports to Google switched off. **Make that change again if you u
 
 Tried: the arithmetic (the three tests), and the whole page in headless Chromium, with a filmed 3D dancer as the webcam and a pretend MIDI
 controller. The poses came through on the right sides. The beat finder was tested on synthetic drums only.
+An independent review of the code (2026-12-26) found twelve faults, all since fixed, and most now have a test.
 
 **Not tried:** a real person, a real camera, a dark room, a real graphics card (so the frame rate is unknown), real music, real MIDI gear, sharing a computer's
-sound, Firefox or Safari. If it runs slowly it lowers its own quality; "Sharper" and "Lighter" on the desk override that.
+sound, Firefox or Safari. If it runs slowly it lowers its own quality, unless that makes it no faster,
+which means the screen is the slow part. "Sharper" and "Lighter" on the desk override that. If a camera or line input drops out, it looks for the same one every two seconds.
 
 ## The cast, and who made it
 

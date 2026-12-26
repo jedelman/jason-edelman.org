@@ -1,26 +1,42 @@
 // Time and sound. The clock says where the beat is; the ear says how hard it's hitting. Neither needs the other, and neither needs a screen.
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = (x) => x - Math.round(x);
 
-// A beat you can ask about at any moment, past or future. MIDI clock beats tapping, tapping beats listening.
+// A beat you can ask about at any moment, past or future. MIDI clock beats tapping, and a tap beats the ear until the ear agrees with it.
+// by: free (nothing yet), tap, ear, midi, held (MIDI clock went away, so it carries on at the same tempo)
 export class Clock {
-  constructor(bpm = 128, t = 0) { this.bpm = bpm; this.t0 = t; this.b0 = 0; this.by = 'free'; this.taps = []; this.ticks = []; this.owe = 0; this.lt = t; this.lead = 0; }
+  constructor(bpm = 128, t = 0) { this.bpm = bpm; this.t0 = t; this.b0 = 0; this.by = 'free'; this.taps = []; this.ticks = []; this.owe = 0; this.lt = t; this.lead = 0; this.agree = this.doubt = this.count = this.off = this.bias = 0; this.sure = false; this.halt = this.jump = null; }
   raw(t) { return this.b0 + (t - this.t0) * this.bpm / 60; }
   beat(t) { return this.raw(t + this.lead); }               // lead: seconds early, to make up for a slow projector
   time(b) { return this.t0 - this.lead + (b - this.b0) * 60 / this.bpm; }
   tempo(bpm, t) { this.b0 = this.raw(t); this.t0 = t; this.bpm = clamp(bpm, 50, 220); }
   nudge(beats) { this.owe += beats; }                       // paid off smoothly, so nobody lurches
-  run(t) { const dt = clamp(t - this.lt, 0, .1); this.lt = t; const pay = clamp(this.owe, -.35 * dt * this.bpm / 60, .35 * dt * this.bpm / 60); this.b0 += pay; this.owe -= pay; if (this.by === 'midi' && t - this.last > .6) { this.by = 'tap'; this.ticks.length = 0; } }
+  run(t) { const dt = clamp(t - this.lt, 0, .1); this.lt = t; const pay = clamp(this.owe, -.35 * dt * this.bpm / 60, .35 * dt * this.bpm / 60); this.b0 += pay; this.owe -= pay; if (this.by === 'midi' && t - this.last > .6) this.adrift(); }
+  listen() { if (this.by === 'midi') return; this.by = 'free'; this.agree = this.doubt = 0; this.taps.length = 0; } // forget the tap: the ear may have it
   tap(t) { // four taps to be sure of the tempo, one to put the beat where you want it
-    if (this.by === 'midi') return; if (this.taps.length && t - this.taps.at(-1) > 2) this.taps.length = 0; this.taps.push(t); if (this.taps.length > 12) this.taps.shift(); const n = this.taps.length; this.by = 'tap'; this.owe = 0;
+    if (this.by === 'midi') { this.shift(-wrap(this.raw(t))); this.sure = true; return; } this.agree = 0;
+    if (this.taps.length && t - this.taps.at(-1) > 2) this.taps.length = 0; this.taps.push(t); if (this.taps.length > 12) this.taps.shift(); const n = this.taps.length; this.by = 'tap'; this.owe = 0;
     if (n >= 3) { let sx = 0, sy = 0, sxx = 0, sxy = 0; this.taps.forEach((y, x) => { sx += x; sy += y; sxx += x * x; sxy += x * y; }); const m = (n * sxy - sx * sy) / (n * sxx - sx * sx); this.tempo(60 / m, t); const fit = (sy - m * sx) / n + m * (n - 1); this.b0 = Math.round(this.b0); this.t0 = fit; } else { this.tempo(this.bpm, t); this.b0 = Math.round(this.b0); }
   }
   hear(bpm, phase, t) { // from the ear: phase is how far past a beat we are at t, 0..1
-    if (this.by === 'midi' || this.by === 'tap') return; const fresh = this.by !== 'ear' || Math.abs(bpm - this.bpm) > 4; this.by = 'ear'; this.tempo(fresh ? bpm : this.bpm + (bpm - this.bpm) * .3, t); const off = wrap(phase - (this.b0 - Math.floor(this.b0))); this.owe = fresh && Math.abs(off) > .08 ? (this.b0 += off, 0) : off;
+    const off = wrap(phase - this.raw(t)), far = Math.abs(bpm - this.bpm) > 4;
+    if (this.by === 'midi') { if (!this.sure && Math.abs(bpm - this.bpm) < 2 && Math.abs(off) > .1) this.shift(off); return; } // MIDI knows how fast; if we came in halfway, only the ear knows where
+    if (this.by === 'tap') { this.agree = Math.abs(bpm - this.bpm) < 2.5 && Math.abs(off) < .15 ? this.agree + 1 : 0; if (this.agree < 4) return; }
+    if (this.by === 'ear' && far && ++this.doubt < 4) return; this.doubt = 0; // a new tempo has to say so for two seconds
+    const fresh = this.by === 'free' || far; this.by = 'ear'; this.agree = 0; this.tempo(fresh ? bpm : this.bpm + (bpm - this.bpm) * .3, t); this.owe = fresh && Math.abs(off) > .08 ? (this.b0 += off, 0) : off;
   }
-  midi(status, t) { // MIDI beat clock: 24 ticks to the beat
-    if (status === 0xfa) { this.start = true; this.ticks.length = 0; return; } if (status === 0xfb) { this.ticks.length = 0; return; } if (status !== 0xf8) return;
-    this.ticks.push(t); if (this.ticks.length > 49) this.ticks.shift(); const n = this.ticks.length; this.last = t; if (this.start) { this.b0 = 0; this.t0 = t; this.count = 0; this.start = false; } else this.count = (this.count || 0) + 1; if (n < 13) return;
-    let sx = 0, sy = 0, sxx = 0, sxy = 0; this.ticks.forEach((y, x) => { sx += x; sy += y; sxx += x * x; sxy += x * y; }); const m = (n * sxy - sx * sy) / (n * sxx - sx * sx), here = (sy - m * sx) / n + m * (n - 1); const was = this.raw(t); if (this.by !== 'midi') { this.by = 'midi'; this.bias = Math.round(was - this.count / 24); this.owe = 0; } this.bpm = clamp(60 / (m * 24), 50, 220); this.t0 = here; this.b0 = this.count / 24 + this.bias;
+  // MIDI beat clock: 24 ticks to the beat. beat = count / 24 + off + bias; `sure` once somebody has said where the beat is (Start, a song position, or a tap)
+  shift(x) { x = Math.round(x * 24) / 24; this.off += x; this.b0 += x; }
+  adrift() { this.by = 'held'; this.ticks.length = 0; if (this.halt == null) this.sure = false; }
+  midi(status, t, pos) {
+    if (status === 0xfa) { this.start = true; this.ticks.length = 0; return; }
+    if (status === 0xfc) { this.halt = { count: this.count, sure: this.sure }; this.jump = null; return; } if (status === 0xf2) { this.jump = pos; return; }
+    if (status === 0xfb) { if (this.jump != null) { this.count = this.jump - 1; this.off = 0; this.sure = true; } else if (this.halt) { this.count = this.halt.count; this.sure = this.halt.sure; } this.halt = this.jump = null; this.ticks.length = 0; this.join = true; return; }
+    if (status !== 0xf8) return; if (this.by === 'midi' && t - this.last > Math.max(.15, 12.5 / this.bpm)) this.adrift(); // ticks went missing, so the count is no longer the song's
+    this.ticks.push(t); if (this.ticks.length > 49) this.ticks.shift(); const n = this.ticks.length; this.last = t;
+    if (this.start) { this.start = false; this.halt = this.jump = null; this.count = this.off = this.owe = 0; this.sure = this.join = true; this.b0 = Math.ceil(this.raw(t) / 16) * 16; this.t0 = t; } else this.count++; if (n < 13) return; // the song's first beat is the first of a sixteen
+    let sx = 0, sy = 0, sxx = 0, sxy = 0; this.ticks.forEach((y, x) => { sx += x; sy += y; sxx += x * x; sxy += x * y; }); const m = (n * sxy - sx * sy) / (n * sxx - sx * sx), here = (sy - m * sx) / n + m * (n - 1);
+    if (this.by !== 'midi' || this.join) { const was = this.raw(t) - this.count / 24; if (!this.sure) this.off = Math.round(wrap(was) * 24) / 24; this.bias = Math.round(was - this.off); this.by = 'midi'; this.join = false; this.owe = 0; }
+    this.bpm = clamp(60 / (m * 24), 50, 220); this.t0 = here; this.b0 = this.count / 24 + this.off + this.bias;
   }
 }
 
@@ -36,16 +52,19 @@ export class Ear {
     this.flux += (this.lowD - this.flux) * (1 - Math.exp(-dt / 1.5)); this.big = Math.max(this.lowD, .2, this.big * Math.exp(-dt / 6)); this.kick *= Math.exp(-dt / .13); this.hat *= Math.exp(-dt / .07); const q = this.est, off = q && q.sure > .3 && t - q.t < 6 ? Math.abs(wrap(q.phase + (t - q.t) * q.bpm / 60)) : 0, need = off > .16 ? .8 : .3; // once it knows the beat, a bass note between beats has to be as big as a kick to pass for one
     let hit = false; if (heard && this.lowD > .16 && this.lowD > this.flux * 2.4 && this.lowD > this.big * need && this.prev.low > .42 && t - this.lastKick > .2) { this.kick = 1; hit = true; this.kicks.push(t); if (this.kicks.length > 24) this.kicks.shift(); this.lastKick = t; } if (heard && this.highD > .22) this.hat = Math.max(this.hat, .5 + this.highD * .5);
     // the break: the kick was there, and now it isn't. The drop is when it comes back
-    const per = this.est ? 60 / this.est.bpm : .47, away = t - this.lastKick; const was = this.tension; if (heard && this.kicks.length > 7 && away > per * 3.2) this.tension = Math.min(1, this.tension + dt / (per * 14)); this.drop = false; if (hit && was > .12) { const k = this.kicks; if (t - this.dropped > 6) { this.drop = true; this.dropped = t; } this.tension = 0; } if (!heard) this.tension = 0;
+    const per = this.est ? 60 / this.est.bpm : .47, away = t - this.lastKick; const was = this.tension; if (heard && this.kicks.length > 7 && away > per * 3.2) this.tension = Math.min(1, this.tension + dt / (per * 14)); this.drop = false; if (hit) { if (was > .12 && t - this.dropped > 6) { this.drop = true; this.dropped = t; } this.tension = 0; } if (!heard) { this.tension = 0; this.kicks.length = 0; }
     this.body += ((heard ? this.env.low * .5 + this.env.mid * .35 + this.env.high * .15 : 0) - this.body) * (1 - Math.exp(-dt / .6));
     // remember the onsets on an even grid, for finding the tempo
     if (since != null) { const a = Math.floor(since * this.rate), b = Math.floor(t * this.rate); for (let i = a + 1; i <= b; i++) { this.on[i % this.n] = heard ? on : 0; this.head = i; } } return hit;
   }
+  fits(bpm) { const k = this.kicks.slice(-9), d = k.slice(1).map((x, i) => (x - k[i]) * bpm / 30).filter((x) => x < 10); return d.length < 3 ? .55 : d.filter((x) => Math.abs(x - Math.round(x)) < .28).length / d.length; } // how many of the last kicks fall on its half beats
   tempo(t) { // call often; it only does the sum twice a second
-    if (t - this.tried < .5 || this.quiet) return null; this.tried = t; const n = this.n, H = this.head, x = new Float32Array(n); let m = 0; for (let i = 0; i < n; i++) m += x[i] = this.on[(H - n + 1 + i + n * 4) % n]; m /= n; let v = 0; const s = new Float32Array(n); for (let i = 0; i < n; i++) { s[i] = ((x[i - 1] || 0) * .5 + x[i] + (x[i + 1] || 0) * .5) / 2 - m; v += s[i] * s[i]; } if (v < 1e-3) return null;
+    if (t - this.tried < .5 || this.quiet) return null; this.tried = t; if (this.kicks.length > 7 && t - this.lastKick > 60 / (this.est?.bpm || 128) * 2.6) return null; // in a breakdown there's nothing to count, so keep the tempo we had
+    const n = this.n, H = this.head, x = new Float32Array(n); let m = 0; for (let i = 0; i < n; i++) m += x[i] = this.on[(H - n + 1 + i + n * 4) % n]; m /= n; let v = 0; const s = new Float32Array(n); for (let i = 0; i < n; i++) { s[i] = ((x[i - 1] || 0) * .5 + x[i] + (x[i + 1] || 0) * .5) / 2 - m; v += s[i] * s[i]; } if (v < 1e-3) return null;
     const ac = (l) => { const k = Math.floor(l), f = l - k; let a = 0, b = 0; for (let i = k + 1; i < n; i++) { a += s[i] * s[i - k]; b += s[i] * s[i - k - 1]; } return (a * (1 - f) + b * f) / v * n / (n - l); };
     let best = -1, bpm = 0; const score = (q) => { const l = 60 / q * this.rate; return (ac(l) + .8 * ac(l * 2) + .6 * ac(l * 4)) * Math.exp(-.5 * (Math.log2(q / 132) / .55) ** 2); }; for (let q = 84; q < 184; q += 1) { const c = score(q); if (c > best) { best = c; bpm = q; } } const fine = (q) => { const l = 60 / q * this.rate; return ac(l * 4) + ac(l * 8); }; let fb = -9, fq = bpm; for (let q = bpm - 1.5; q <= bpm + 1.5; q += .1) { const c = fine(q); if (c > fb) { fb = c; fq = q; } } bpm = fq;
-    const l = 60 / bpm * this.rate; let pb = -9, ph = 0; for (let p = 0; p < l; p += .5) { let a = 0; for (let k = 0; k < 14; k++) { const i = n - 1 - p - k * l; if (i < 1) break; const j = Math.floor(i), f = i - j; a += (s[j] * (1 - f) + (s[j + 1] || 0) * f) * .93 ** k; } if (a > pb) { pb = a; ph = p; } } const sure = clamp(best / 1.6, 0, 1), last = this.est; this.est = { bpm, phase: (ph / l + (t - H / this.rate) * bpm / 60) % 1, sure, t }; return sure > .3 && last && Math.abs(last.bpm - bpm) < 2 ? this.est : null;
+    const l = 60 / bpm * this.rate; let pb = -9, ph = 0; for (let p = 0; p < l; p += .5) { let a = 0; for (let k = 0; k < 14; k++) { const i = n - 1 - p - k * l; if (i < 1) break; const j = Math.floor(i), f = i - j; a += (s[j] * (1 - f) + (s[j + 1] || 0) * f) * .93 ** k; } if (a > pb) { pb = a; ph = p; } } const sure = clamp(best / 1.6, 0, 1), last = this.est; this.est = { bpm, phase: (ph / l + (t - H / this.rate) * bpm / 60) % 1, sure, t }; if (!(sure > .3 && last && Math.abs(last.bpm - bpm) < 2)) return null;
+    if (this.good && Math.abs(this.good - bpm) > 4 && this.fits(bpm) < .5 && this.fits(this.good) >= .6) return null; this.good = bpm; return this.est; // an arpeggio can sound like another tempo. The kicks settle it
   }
 }
 
@@ -59,7 +78,7 @@ export class Sound {
   drop() { this.node?.disconnect(); this.stream?.getTracks().forEach((t) => t.stop()); this.el?.pause(); if (this.el) URL.revokeObjectURL(this.el.src); clearInterval(this.seq); this.node = this.stream = this.el = this.out = null; this.kind = null; this.ear = new Ear(); }
   async line(id) { await this.wake(); const s = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } }); this.drop(); this.take(s, 'line'); }
   async system() { await this.wake(); const s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false }, systemAudio: 'include' }); if (!s.getAudioTracks().length) { s.getTracks().forEach((t) => t.stop()); throw new Error('That share came without sound. Pick the whole screen or a tab, and tick the box that shares its audio.'); } this.drop(); this.take(s, 'system'); }
-  take(s, kind) { this.stream = s; this.node = this.ac.createMediaStreamSource(new MediaStream(s.getAudioTracks())); this.node.connect(this.an); this.kind = kind; s.getAudioTracks()[0].onended = () => { if (this.stream === s) { this.drop(); this.lost?.(); } }; }
+  take(s, kind) { this.stream = s; this.node = this.ac.createMediaStreamSource(new MediaStream(s.getAudioTracks())); this.node.connect(this.an); this.kind = kind; s.getAudioTracks()[0].onended = () => { if (this.stream === s) { const was = this.kind; this.drop(); this.lost?.(was); } }; }
   async file(f) { await this.wake(); this.drop(); const el = this.el = new Audio(URL.createObjectURL(f)); el.loop = true; this.node = this.ac.createMediaElementSource(el); this.node.connect(this.an); this.node.connect(this.ac.destination); await el.play(); this.kind = 'file'; }
   // A plain machine beat, so there is something to hit to before you plug anything in: 28 beats, a 4-beat hole, and back
   async test(bpm = 128) {
