@@ -2,7 +2,7 @@
 
 **A coherent all-optical resonator that learns and executes token inference from first principles.**
 
-Architecture locked through ARCH-17. Theoretical derivations complete. Phase 1 lab validation pending.
+Updated to **Looped-ORI (ARCH-23)** (SMELT + RLT + LT2 + DeepLoop) with resolved cavity OPL, cryo-DX lifetime, 810nm adjoint, and p-i-n MQW XPM attention.
 
 ---
 
@@ -21,17 +21,14 @@ The core motivation is environmental: replacing silicon compute for LLM inferenc
 | Parameter | Value | Rationale |
 |:---|:---|:---|
 | Wavelength | 850 nm | GaAs VCSEL, PTR transparency, Si PD |
-| Cavity length | 20 mm | τ = 133 ps, T_coh = 750 |
+| Cavity length | 5 mm (1mm air + 4mm DX) | 30mm RT OPL, τ = 100 ps, Rc=50mm (w₀=52.3µm) |
 | Mirror reflectivity | R = 0.9990 | Finesse = 3140 |
-| Round trips | T = 100 | Coherent regime + SNR budget |
+| Round trips | T = 100 (50/visit × 2 core loops) | +1.50 dB SNR margin in looped core |
 | Spatial modes | 512 | Embedding dimension |
-| Throughput | 75M tok/s | 1/(T·τ) |
-| SNR (achieved) | 40 dB | 2 dB margin above 38 dB target |
-| Rank (baseline) | 50 | 1.254M params/expert |
-| Rank (production) | 100 | 1–2% accuracy loss |
-| Write wavelength | 532 nm | PTR photosensitivity; σ_r(850nm) ≈ 0 |
-| PTR plate | 10×10×0.5 mm | Standard substrate |
-| Furnace cycle | 30 min | Dominates training epoch cost |
+| Throughput | 95.25M tok/s | 100M raw less 4.75% 810nm refresh overhead |
+| System power / Energy | 37.15 W / 390 nJ/tok | 14 physical blocks → 24 effective layers (ARCH-23) |
+| Attention medium | 2µm p-i-n MQW etalon (F=25) | 0.20 W/blk, ~3 ns cycle (replaces 35 MW bulk SOA) |
+| Write wavelength | 810 nm (DX @ 150 K) | Simultaneous fwd+adj single-pass optical adjoint |
 
 ---
 

@@ -1,13 +1,13 @@
 # Optical Resonator Inference: An All-Optical Architecture for Recurrent, Feedforward, and Attention Computation via Semiconductor Holographic Media
 
 **Jason Edelman**  
-*2026-05-08 · github.com/jedelman/quantum-resonator-inference*
+*2026-12-26 (v2 — Looped-ORI & Physics Fixes) · github.com/jedelman/quantum-resonator-inference*
 
 ---
 
 ## Abstract
 
-We present Optical Resonator Inference (ORI), a complete all-optical architecture implementing recurrent, feedforward, and attention computation in a single physical system with no analog-to-digital conversion between layers. The system comprises three physically distinct layers: (1) a Fabry-Perot resonator with Al₀.₃₈Ga₀.₆₂As DX-center material implementing SSM-class recurrent computation ($\mathbf{M}^T\mathbf{a}$, T=100, updatable in 120 ms via optical adjoint); (2) a standalone DX slab implementing a feedforward transformation with independently trained weights; and (3) a bulk GaAlAs gain hologram slab implementing unnormalized content-based addressing — an attention-class operation that is functionally equivalent to softmax attention via carrier saturation, VCSEL threshold normalization, and FP resonant mode amplification. All weights across all layers are holographic gratings updated by optical adjoint at 500,000 gradient steps per second, incorporating device-specific manufacturing variations automatically. The system operates at 850 nm inference / 810 nm write, consumes 52.7 W total, and processes approximately 95 M tokens/second at 553 nJ/token. All components are commercially available at 50 µm mode pitch. We derive the exact closed form for the 4-index mode overlap tensor $T_{ijkl}$ in the Hermite-Gaussian basis (eq. 12), prove that $W(c)$ is always full-rank and symmetric, establish that causal cross-attention requires no Fourier lens, and prove that the five functional properties of softmax attention are all present in the ORI system distributed across the SOA, VCSEL threshold, and FP cavity.
+We present Optical Resonator Inference (ORI), an all-optical architecture implementing recurrent, feedforward, and attention computation using three physical mechanisms: (1) a $L=5\text{ mm}$ Fabry-Perot resonator with a $4\text{ mm}$ Al₀.₃₈Ga₀.₆₂As DX-center slab ($150\text{ K}$, $\tau_\text{rt}=100\text{ ps}$) implementing SSM-class recurrent computation ($\mathbf{M}^T\mathbf{a}$, updatable via simultaneous single-pass $810\text{ nm}$ optical adjoint); (2) a two-stage DX feedforward block interleaved by VCSEL ReLU activation; and (3) an unpumped $2\,\mu\text{m}$ $p\text{-}i\text{-}n$ GaAs/AlGaAs MQW excitonic cross-phase modulation (XPM) etalon ($F\approx 25$, $\sim 3\text{ ns}$ cycle, $0.20\text{ W/block}$) implementing unnormalized content-based addressing whose output phase enters the subsequent resonator coherently. Exploiting the 2026 Looped Transformer paradigm (SMELT middle-block looping $K=2$, RLT flow-interpolated feedback, DeepLoop scaling, and LT2 iterative linear-time refinement), ORI realizes 24 effective transformer layers from 14 physical blocks (2 prelude + 10 shared core $\times 2$ at $T_\text{loop}=50$ + 2 coda). Operating at $850\text{ nm}$ inference / $810\text{ nm}$ write, the system consumes $37.2\text{ W}$ total and processes $95.25\text{ M tokens/s}$ at **$390\text{ nJ/token}$** ($+1.50\text{ dB}$ SNR margin). We derive the exact closed form for the 4-index mode overlap tensor $T_{ijkl}$ in the Hermite-Gaussian basis (eq. 4), prove that $W(c)$ is full-rank and symmetric, establish that causal cross-attention requires no Fourier lens, and prove that the five functional properties of softmax attention emerge across the MQW etalon, FP cavity, and VCSEL threshold.
 
 ---
 
@@ -31,7 +31,7 @@ Beyond recurrence, we identify two further optical mechanisms that naturally imp
 
 4. A complete trade analysis establishing that a 4 mm Al₀.₃₈Ga₀.₆₂As DX slab in the FP cavity exceeds the effective operating rank of prior holographic media designs, delivers 33% faster throughput via reduced optical path length, and enables continuous optical gradient training at 500K updates/second (§3.3).
 
-5. Power budget: 52.7 W total, 553 nJ/token, with continuous online learning adding <1% overhead.
+5. Looped-ORI architecture (`ARCH-23`) and corrected power budget: 14 physical blocks delivering 24 effective layers at 37.2 W total, 95.25 M tok/s, and **390 nJ/token** (with an edge 4-block configuration at 13.7 W).
 
 **Scope:** This is a design paper. No experimental results are reported beyond EXP-7A (digital adjoint convergence). All other claims are derived from first principles with explicit open experiments listed.
 
@@ -53,7 +53,7 @@ The adjoint variable method applied to photonic systems gives $\partial\mathcal{
 
 ### 2.4 DX Centers in AlGaAs
 
-Si donors in Al$_x$Ga$_{1-x}$As for $x > 0.22$ form persistent deep trap states (DX centers) with thermally activated lifetime $\tau = \tau_0 \exp(E_B/k_BT)$ [Lang & Logan 1977, Mooney 1990]. At $x = 0.38$: $E_B = 0.37$ eV, $\tau \approx 10$ s at 300 K. The VB→DX optical transition energy is 1.53 eV (810 nm) — cleanly separated from the 850 nm inference wavelength (1.46 eV, below threshold). Carrier diffusion length $L_\text{diff} = \sqrt{D_n\tau_c} = 1$ µm is much smaller than any grating period, so spatial hole burning patterns survive.
+Si donors in Al$_x$Ga$_{1-x}$As for $x > 0.22$ form persistent deep trap states (DX centers) with thermally activated lifetime $\tau = \tau_0 \exp(E_B/k_BT)$ [Lang & Logan 1977, Mooney 1990]. At $x = 0.38$ ($E_e \approx 0.43$ eV emission enthalpy [Mooney 1990]), thermal emission gives $\tau \sim 1\text{--}5\,\mu\text{s}$ at 300 K and $\tau \ge 10\text{ s}$ at $T = 150$ K (requiring a compact $4\text{ W}$ cryo-TEC stage, which also suppresses $\alpha_\text{FCA}$ and dark current). The VB→DX optical transition energy is 1.53 eV (810 nm) — cleanly separated from the 850 nm inference wavelength (1.46 eV, below threshold). Carrier diffusion length $L_\text{diff} = \sqrt{D_n\tau_c} = 1$ µm is much smaller than any grating period, so spatial hole burning patterns survive.
 
 ### 2.5 Cross-Gain Modulation in Semiconductor Amplifiers
 
@@ -65,7 +65,7 @@ Cross-polarization XGM in bulk semiconductor gain media is documented physics [L
 
 ### 3.1 Physical Realization
 
-A Fabry-Perot resonator (L=20 mm, R=0.9990) with an Al₀.₃₈Ga₀.₆₂As DX-center slab (4 mm × 5 mm × 5 mm, AR-coated at 850 nm) as the intracavity holographic medium. Dichroic mirror coating: R>99.9% at 850 nm, T>99% at 810 nm (40 nm separation, achievable with IBS coatings). Thermoelectric temperature control ±1°C.
+A plano-concave Fabry-Perot resonator ($L=5\text{ mm}$ physical length: $1\text{ mm}$ air $+ 4\text{ mm}$ Al₀.₃₈Ga₀.₆₂As DX-center slab at $n=3.5$, $R_c=50\text{ mm}$ curved mirror giving fundamental waist $w_0=52.3\,\mu\text{m}$, $R=0.9990$, AR-coated at 850 nm). Dichroic mirror coating: R>99.9% at 850 nm, T>99% at 810 nm (40 nm separation, achievable with IBS coatings). Operated at 150 K (±0.5 K cryo-TEC) for $\tau_\text{DX}\ge 10\text{ s}$.
 
 ### 3.2 Computation: M^T a
 
@@ -85,23 +85,23 @@ Permanent holographic weight storage in photo-thermo-refractive (PTR) glass — 
 | **Rank R (operating)** | **50** | **74 ← exceeds** |
 | τ_rt | 133 ps | 100 ps |
 | Throughput | 75M tok/s | **100M tok/s** |
-| FCA loss T=100 | 0.004 dB | 0.125 dB |
-| Total loss T=100 | 0.873 dB | 0.994 dB |
-| SNR margin | 1.13 dB | **1.006 dB** |
+| Absorption / FCA loss (T=100) | 0.434 dB | 0.125 dB (0.063 dB at T_loop=50) |
+| Total loss (T=100) | 1.303 dB | 0.994 dB (0.497 dB at T_loop=50) |
+| SNR margin | 0.697 dB | **1.006 dB (1.503 dB at T_loop=50)** |
 | Write cycle | 60 min thermal | **120 ms optical** |
 | Gradient updates/s | ~0 | **500,000** |
 
 Prior holographic media designs operated at rank-50 — 54% of the rank-92 capacity of a 0.5 mm plate — due to the SNR budget. A 4 mm DX slab gives R=74, exceeding that operating point by 48%. The FCA absorption at 850 nm (α≈0.036 m⁻¹, below the 1.90 eV bandgap) adds 0.125 dB over T=100 round trips, giving a total loss of 0.994 dB and a remaining SNR margin of 1.006 dB above the 38 dB target (EXP-16 required to confirm).
 
-The shorter optical path length (DX slab n=3.5: 16mm air + 14mm optical = 30mm vs 40mm for air-only) gives 33% faster throughput as a direct consequence of the material index.
+Shortening the physical cavity to $L=5\text{ mm}$ ($1\text{ mm}$ air $+ 4\text{ mm}$ DX at $n=3.5$) gives a $15\text{ mm}$ single-pass / $30\text{ mm}$ round-trip optical path length (vs. $40\text{ mm}$ round-trip for a $20\text{ mm}$ air cavity), yielding $\tau_\text{rt}=100\text{ ps}$ and $33\%$ higher throughput.
 
 ### 3.4 Training: All-Optical, 500K Updates/Second
 
 The DX medium writes gratings at 810 nm (above the VB→DX threshold of 1.53 eV) and reads at 850 nm (below threshold, transparent). Optical adjoint training [Hughes 2018]:
 
-1. **Forward pass** (850 nm, 13 ns): inference field circulates; 850 nm cannot write DX states.
+1. **Inference pass** (850 nm, 10 ns): forward field circulates; 850 nm cannot write DX states.
 2. **Loss gradient** (<1 µs, digital): $\delta = \partial\mathcal{L}/\partial\mathbf{y}$ on microcontroller.
-3. **Adjoint pass** (810 nm backward, 13 ns): encode $\delta$ onto 810 nm beam via AOM; inject backward through cavity. The 810 nm field writes DX states proportionally to $\text{Re}[E_\text{adj}^* \cdot E_\text{fwd}]$ — the exact gradient.
+3. **Simultaneous 810 nm adjoint pass** (810 nm, single-pass): because 850 nm and 810 nm differ by $\Delta\nu\approx 17.4\text{ THz}$ and the 850 nm cavity field decays in $\tau_\text{cav}\approx 50\text{ ns}$, both the forward probe $E_\text{fwd}^{(810)}$ and backward error beam $E_\text{adj}^{(810)}$ are injected simultaneously at 810 nm (single-pass through the dichroic mirrors) to write the stationary grating $\propto \text{Re}[E_\text{adj}^* \cdot E_\text{fwd}]$, optionally paired with gradient-free/agent calibration (*B-ONN*, *Optics as Code*) to absorb non-reciprocal misalignment.
 
 Total cycle: **∼2 µs per gradient step = 500,000 updates/second**. One gradient step per token. The model adapts continuously to its inference workload, incorporating device-specific optical aberrations and manufacturing variations without any explicit calibration step.
 
@@ -111,23 +111,21 @@ Total cycle: **∼2 µs per gradient step = 500,000 updates/second**. One gradie
 
 ### 4.1 DX Feedforward Layer
 
-A standalone DX slab (same material, 4 mm, same 810 nm write / 850 nm read) operating in single-pass T=1 mode computes:
+A two-slab DX feedforward stage (same Al₀.₃₈Ga₀.₆₂As material, 810 nm write / 850 nm read) separated by a VCSEL threshold ReLU computes:
 
 $$\mathbf{z} = W_2\,\sigma(W_1\mathbf{h}) \tag{2}$$
 
-with independently trained weights $W_1, W_2$ (rank 74 each). Single-pass transit: 47 ps. The DX FP layer and DX FFN layer have the same 10-second grating lifetime but carry completely independent weight matrices trained to different functions — one is the recurrent state update, the other is the feedforward expansion. The DX FFN layer keeps its computational identity as a feedforward layer even though the timescale is the same.
+with independently trained weights $W_1, W_2$ (rank 74 each; or a single linear output projection $W_\text{out}$ following the block ReLU). Each slab operates in single-pass T=1 mode (47 ps transit).
 
-### 4.2 SOA Attention Layer: Physical Setup
+### 4.2 MQW Excitonic XPM Attention Layer: Physical Setup
 
-A bulk GaAlAs gain slab (4 mm × 5 mm × 5 mm) pumped to transparency implements cross-polarization XGM:
+Because eq. (3) depends solely on the **2D transverse** overlap $\psi_i^*\psi_j\psi_k^*\psi_l$, 3D bulk Bragg volume is unnecessary—avoiding the $\sim 35\text{ MW}$ electrical transparency-pumping requirement of a $4\times 5\times 5\text{ mm}^3$ bulk SOA. Instead, Layer 3 uses an **unpumped $2\,\mu\text{m}$ $p\text{-}i\text{-}n$ GaAs/AlGaAs MQW etalon** ($F\approx 25$, $L_\text{eff}\approx 16\,\mu\text{m}$, $\Delta\phi_\text{max}\sim 1.8\text{ rad}$) implementing cross-polarization excitonic XPM:
 
-- **Context (H-pol, $I \sim I_\text{sat} = 10^7$ W/m²):** writes carrier grating $\Delta n(\mathbf{r}) \propto |E_H(\mathbf{r})|^2/(|E_H|^2+I_\text{sat})$
-- **Query (V-pol, $I \sim 0.01 I_\text{sat}$):** reads grating in 47 ps single transit
-- **Output:** V-polarized field carrying attention result, separated by PBS (>30 dB)
+- **Context (H-pol, $I_\text{sat,eff} \approx 7.3\times 10^5$ W/m²):** writes carrier/exciton phase grating $\Delta n(\mathbf{r}) \propto |E_H(\mathbf{r})|^2/(|E_H|^2+I_\text{sat,eff})$ (~0.20 W average per block with microlens spot focus)
+- **Query (V-pol, $I \sim 0.01 I_\text{sat,eff}$):** reads grating in single transit
+- **Output:** V-polarized field separated by PBS (>30 dB), entering the subsequent DX FP cavity coherently without intermediate detection.
 
-Context and query co-propagate collinearly — identical wavefront paths, aberrations cancel (Psaltis 1990). Carrier diffusion $L_\text{diff}=1\,\mu\text{m} \ll \Lambda_\text{grating}=49\,\mu\text{m}$ → spatial hole burning survives, full rank R=524 accessible.
-
-Attention cycle: 3 ns write + 47 ps read + 3 ns decay = **6 ns**, hidden inside the 10 ns DX FP inference period. Zero throughput overhead.
+Context and query co-propagate collinearly — aberrations cancel (Psaltis 1990). Carrier diffusion $L_\text{diff}=1\,\mu\text{m} \ll \Lambda_\text{grating}=49\,\mu\text{m}$ → spatial hole burning survives, preserving full 2D $T_{ijkl}$ mode rank ($H=512$). Reverse-bias carrier sweep-out ($\tau_\text{sweep}\sim 0.5\text{ ns}$) yields a **$\sim 3\text{ ns}$** attention cycle, hidden inside the 5 ns core loop pass with zero throughput overhead.
 
 ### 4.3 The T_{ijkl} Tensor: Exact Derivation
 
@@ -173,23 +171,24 @@ The specific functional form of the SOA saturation curve (versus the exponential
 
 ---
 
-## 5. Full System
+## 5. Full System: Looped-ORI (ARCH-23)
 
-### 5.1 Signal Path
+### 5.1 Signal Path & Looped Topology
+
+To eliminate the hardware cost of 24 distinct physical blocks while improving $O(1)$ state utilization, ORI adopts a **SMELT + RLT + LT2** looped topology: **2 Prelude blocks + 10 Shared Core blocks (looped $K=2$, $T_\text{loop}=50$ per visit) + 2 Coda blocks = 24 effective layers from 14 physical blocks**. Within each block, coherent phase from MQW attention feeds directly into the DX Fabry-Perot resonator before photodetection and RLT flow-interpolated skip ($x_{k+1} = (1-\eta_k)x_k + \eta_k f_\text{ORI}(x_k)$ with DeepLoop scaling $\alpha=\sqrt{48},\,\beta=1/\sqrt{192}$):
 
 ```
 Token input  a ∈ ℝ^512  (split-positive encoded)
      ↓
-[DX Fabry-Perot, T=100]   850 nm read / 810 nm write
-                           h = M^T a   (SSM recurrent)
-     ↓  VCSEL re-injection (ReLU, A²=1.2, θ=0.5mW)
-[DX FFN slab, T=1]         850 nm / 810 nm
-                           z = W₂ σ(W₁ h)   (feedforward)
-     ↓  PBS (V-pol output)
-[SOA gain hologram, T=1]   H-pol write / V-pol read
-                           b = W(c)·q   (attention)
+[Prelude: 2 Physical Blocks]
      ↓
-Token output  b ∈ ℝ^512
+┌─[Shared Core: 10 Physical Blocks, K = 2 loops]───────────┐
+│  [MQW XPM Etalon] → coherent phase → [DX FP, T_loop=50]  │
+│         ↓  Detector + RLT Skip (η=0.5) + VCSEL ReLU      │
+│  [DX FFN-1 → VCSEL ReLU → DX FFN-2 / Loop-Specific Bias] │
+└──────────────────────────────────────────────────────────┘
+     ↓
+[Coda: 2 Physical Blocks] → Token output b ∈ ℝ^512
 ```
 
 Running $T_\text{loop}=50$ round trips ($5.0\text{ ns}$) per core visit yields $2\times 50 = 100$ total round trips interleaved with nonlinearity at $10.0\text{ ns}$/token—matching full pipelined throughput (**95.25 M tok/s**) while cutting per-pass loss to $0.497\text{ dB}$ ($+1.50\text{ dB}$ SNR margin).
