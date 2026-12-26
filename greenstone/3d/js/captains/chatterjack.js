@@ -72,7 +72,7 @@ export default (X, api) => {
       const x = (mid ? clamp(P.pos.x, C0.x - 5, C0.x + 5) : P.pos.x) - foe.pos.x, z = (mid ? clamp(P.pos.z, C0.z - 3, C0.z + 3) : P.pos.z) - foe.pos.z, d = Math.hypot(x, z) || 1, st = Math.min(d / 0.3, 10); way.x = (x / d) * st; way.z = (z / d) * st; way.quick = 6; // over her; or, if she's in a corner, or the last one was hard by a wall, over the middle of the floor, and he waits for her to come out
       if (mv.t >= aim + (pen ? 1.4 : 0)) { // down: on where she's going
         mv.stage = 2; mv.t = 0; mv.tx = clamp(P.pos.x + P.vel.x * 0.2, C0.x - 8.6, C0.x + 8.6); mv.tz = clamp(P.pos.z + P.vel.z * 0.2, C0.z - 6.2, C0.z + 6.2);
-        for (let k = 0; k < 3 && shut(probe.set(mv.tx, P.pos.y, mv.tz), 1.3); k++) { const u = C0.x - mv.tx, v = C0.z - mv.tz, L = Math.hypot(u, v) || 1; mv.tx += (u / L) * 0.4; mv.tz += (v / L) * 0.4; } // a pace out from whatever's at her back, so there's a way by him
+        for (let k = 0; k < 2 && shut(probe.set(mv.tx, P.pos.y, mv.tz), 1.3); k++) { const u = C0.x - mv.tx, v = C0.z - mv.tz, L = Math.hypot(u, v) || 1; mv.tx += (u / L) * 0.4; mv.tz += (v / L) * 0.4; } // a pace out from whatever's at her back, so there's a way by him
         mv.tight = shut(probe.set(mv.tx, P.pos.y, mv.tz)) > 0; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : foe.ground; // she's off the edge of the floor and falling: it doesn't follow her down
         mv.sx = foe.pos.x; mv.sz = foe.pos.z; mv.sy = foe.pos.y; mv.ring?.end(); mv.ring = fx.ring(probe.set(mv.tx, mv.ty, mv.tz), m.radius, m.dive, { red: m.red, hold: true }); foe.face = Math.atan2(mv.tx - mv.sx, mv.tz - mv.sz); bus.emit('swoop', { foe });
       }
@@ -150,7 +150,7 @@ export default (X, api) => {
       }
       this.say('loose', { kind: m.proj });
     };
-    foe.steal = function () { const n = Math.min(body.s.acorns, TAKES); if (n > 0) { taken((this.stole || 0) + n); body.acorns(-n, 'magpie'); X.ui.toast(WORDS.has(this.stole)); this.rig.loot(this.stole); spill(P.pos, Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z)); } }; // and one of them gets away from him
+    foe.steal = function () { const n = Math.min(body.s.acorns, TAKES); if (n > 0) { taken((this.stole || 0) + n); body.acorns(-n, 'magpie'); X.ui.toast(WORDS.has(this.stole)); this.rig.loot(this.stole); } if (this.stole > 0) spill(P.pos, Math.atan2(P.pos.x - this.pos.x, P.pos.z - this.pos.z)); }; // and one of them gets away from him, though he has had her last already
     foe.struck = function (dmg, o) { if (X.sys.captains?.fighting !== 'chatterjack') { stung = true; return 'turned'; } const r = its.struck.call(this, dmg, o); if (lid && (r === 'hit' || r === 'down')) { X.sys.combat.fx.toss(this.pos, 1, this.to || 0, 1); back(true); } return r; };
   }
   bus.on('down', ({ foe }) => { if (foe.node === 'captain/chatterjack') { hush(); put(); body.flag(HAS, 0); foe.rig.book(false); const n = foe.rig.loot(0); if (n) X.sys.combat.fx.burst(probe.set(foe.pos.x, foe.pos.y + 1, foe.pos.z), n * 3, 0xd08a34, { speed: 4.5, size: 0.11, life: 0.9, up: 1.6 }); } }); // what he had, combat.js has just given back

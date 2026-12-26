@@ -778,7 +778,7 @@ const TIDINGS = [
   [/^(member\/\w+) \([^)]*\) leaves crew\/\w+ and goes home to (place\/\w+)/, (m, place) => `${cap(named(m))} goes home to ${placeName(place)}.`],
   [/^(member\/\w+) leaves crew\/\w+ and comes to the table$|^(member\/\w+) comes to the table/, (a, b) => `${cap(named(a || b))} comes to the table.`],
   [/^(member\/\w+) goes hungry, grabs/, (m) => `${cap(named(m))} is gone in the night, back to Tally’s.`], // new
-  [/^(captain\/\w+) eats (member\/\w+) of his own crew/, (c, m) => `${cap(named(c))} has eaten ${named(m)}, of his own crew.`], // new
+  [/^(captain\/\w+) eats (member\/\w+) of his own crew/, (c, m) => (body.flag(`met/${c}`) ? `${cap(named(c))} has eaten ${named(m)}, of his own crew.` : '')], // new. (Not till she has met him or been told of him: it was the first she'd heard of Hollowhorn)
   [/^everybeast reads (.+)$/, (book) => `Everybeast reads ${book.replace(/^The /, 'the ')}.`],
 ];
 const worldLine = (line) => (/ puts together | is settled$/.test(line) ? '' : line // the log itself, with the names put in: for the tests (__gs.chronicle), and nowhere else
@@ -885,7 +885,7 @@ function update(real) {
     if (!p.f || G.fire(p.f).fired) { if (p.go === 'offer') crews.offered(p); else if (p.go === 'talk') X.sys.people?.speak('npc/tamsin'); else if (p.go === 'read') openBook(); else if (p.go !== 'take') startPath(p.go, p.f); }
   }
 
-  let speed = 0, run = 0;
+  let speed = 0, run = 0; if (P.mode !== 'walk') gap.t = 0; // (up a rope, or down a hole: what she was being eased along to is behind her)
   if (P.mode === 'walk') {
     if (P.dried) { // just given back by the water: what she was holding when she went in doesn't walk her in again
       const [ax, ay] = override ? [override.x, override.z] : input.move, d = P.dried, q = Math.hypot(ax, ay);

@@ -45,7 +45,7 @@ const NESTS = [[-118.7, 12, -53.5], [-114.2, 13.3, -55], [-107.8, 12.3, -51.1], 
 export default function make(X) {
   const { THREE, scene, camera, G, P, C: cam, lib, body, bus, input, sky, mats, ui } = X;
   const layer = new THREE.Group(); layer.name = 'moments'; scene.add(layer);
-  const a_ = V(0, 0, 0), b_ = V(0, 0, 0), c_ = V(0, 0, 0), m4 = new THREE.Matrix4(), q_ = new THREE.Quaternion(), e_ = new THREE.Euler(0, 0, 0, 'YXZ'), s_ = V(1, 1, 1), hue_ = new THREE.Color();
+  const a_ = V(0, 0, 0), b_ = V(0, 0, 0), c_ = V(0, 0, 0), d_ = V(0, 0, 0), m4 = new THREE.Matrix4(), q_ = new THREE.Quaternion(), e_ = new THREE.Euler(0, 0, 0, 'YXZ'), s_ = V(1, 1, 1), hue_ = new THREE.Color();
   let time = 0;
 
   // ================================================================ what they're made with
@@ -60,8 +60,10 @@ export default function make(X) {
   /** Is this on the screen, this far off, with nothing of the land's in the way? */
   function inView(p, near = 1, far = 40, edge = 0.8) {
     const d = flat(p, P.pos); if (d < near || d > far) return false;
-    camera.updateMatrixWorld(); a_.copy(p).project(camera);
-    return a_.z < 1 && Math.abs(a_.x) < edge && Math.abs(a_.y) < edge && X.clearTo(camera.position, b_.copy(p)) > camera.position.distanceTo(p) - 0.8;
+    camera.updateMatrixWorld(); b_.copy(p); a_.copy(p).project(camera); // (what's asked about is sometimes a_ itself)
+    if (!(a_.z < 1 && Math.abs(a_.x) < edge && Math.abs(a_.y) < edge)) return false;
+    const by = (q) => X.clearTo(q, b_) > q.distanceTo(b_) - 0.8; if (by(camera.position)) return true;
+    d_.copy(P.pos).y += 1; return X.clearTo(camera.position, d_) < camera.position.distanceTo(d_) - 0.3 && by(d_); // (the lens is looking through a wall at her back, that isn't drawn: the hall's, from the fire. What she can see from there, it sees)
   }
   /** Is she standing in front of it, or whoever's walking with her? */
   function behindUs(p) {
@@ -434,7 +436,7 @@ export default function make(X) {
     }
     strewn.visible = k > 0; strewn.geometry.setDrawRange(0, Math.floor((strewn.geometry.attributes.position.count / 6) * Math.min(1, k)) * 6);
   }
-  const laid = () => c.season === 'summer' && body.flag('feast/strewn') === c.year + 1;
+  const laid = () => c.f.feast || (c.season === 'summer' && body.flag('feast/strewn') === c.year + 1); // (and at Mercy's supper, whenever that is: the Carr folk say they've brought them in)
   function bearing() { // in at the hall's door with it, and out again with nothing
     if (flat(P.pos, SILL) > 36) return null; const pts = UP.find(([a]) => hidden(V(a[0], 1, a[1]), 34) && flat(P.pos, { x: a[0], z: a[1] }) > 7); if (!pts) return null;
     const run = [0]; for (let i = 1; i < pts.length; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const end = run.at(-1);
@@ -506,7 +508,7 @@ export default function make(X) {
       else if (n < 3) { const d = look_() - r.rotation.y; r.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 6); b.step(dt, n === 1 ? 'offer' : null); if (n === 2 || sees()) w += dt; if (!at_home(id)) { n = 3; return; }
         if (n === 1 && w > 1.7) { n = 2; w = 0; b.rig.show('bowl', false); b.rig.held = null; const g = his(), u = flat(p, to), m = (R - 0.42) / u; g.position.set(p.x + (to.x - p.x) * m, floor(p.x + (to.x - p.x) * m, p.z + (to.z - p.z) * m, p.y - 3) ?? p.y, p.z + (to.z - p.z) * m); g.visible = true; g.of = id; cue('ladle', { far: 1 }, g.position); fed = visits; }
         if (n === 2 && w > 1.3) n = 3; }
-      else if (n === 3) { const q = out[0]; if (!q || (hidden(a_.copy(r.position).setY(r.position.y + 0.7), 30) && w > 1)) { b.off(); n = 4; this.secs = t; } else if (walk(b, q.x, q.z, 1.2, dt)) out.shift(); }
+      else if (n === 3) { const q = out[0]; if (w > 25 || (hidden(a_.copy(r.position).setY(r.position.y + 0.7), 30) && w > 1)) { b.off(); n = 4; this.secs = t; } else if (!q) { w += dt; b.step(dt, null); } else if (walk(b, q.x, q.z, 1.2, dt)) out.shift(); } // (by the pot till she's looking somewhere else: the hall's open, and it went out like a candle)
     }, end() { b.off(); b.rig.held = 'bowl'; b.rig.show('bowl', true); } };
   }
   const cleared = () => { if (dish_?.visible && (c.place !== LIBRARY || !at_home(dish_.of))) dish_.visible = false; };
@@ -844,7 +846,7 @@ export default function make(X) {
     ratking: { p: [81, 4, 55], birds: [7, ROOK, 0.75, 14, 0], cue: 'pans' },
     chalk: { p: [-91, 6, -35], birds: [5, 0xd8d4c8, 0.75, 9, 0], cue: 'drumfeet' }, carr: { p: [111, 4, 63], glow: [RUSH, 2, 3], birds: [3, GOOSE, 1.1, 10, 0], cue: 'rustle' },
     coracle: { p: [111, 4, 63], glow: [RUSH, 3, 3], birds: [3, GOOSE, 1.1, 10, 0], cue: 'mallet' },
-    rope: { p: [-84.5, 4, 3], glow: [RUSH, 2, 3], birds: [5, 0xd8d4c8, 0.75, 9, 0], cue: 'drumfeet' },
+    rope: { p: [5.6, 4, 12.8], glow: [RUSH, 2, 3], birds: [3, BROWN, 0.6, 18, 0], cue: 'rustle' }, // the hedge folk, on the Library's lawn (people.js, folk/hedge/lawn). It pointed at the Hares
     tower: { p: [T.x, T.top + 3, T.z], birds: [9, ROOK, 0.65, 13, 0], cue: 'daw' },
     hollowhorn: { p: [108.5, 14, -18.2], birds: [1, 0xf4e8cc, 1.9, 5.5, 0.35], cue: 'screech' },
     ninefold: { p: [-156, 11, -54], birds: [20, 0x2a2630, 0.7, 18, 0], cue: 'stone' },
@@ -853,7 +855,7 @@ export default function make(X) {
     springhead: { p: [132, 10, 54], glow: [WORM, 4, 4], birds: [6, ROOK, 0.65, 13, 0], cue: 'daw' }, // the jackdaws land on the pollard, and the way down is under it
     lammas: { p: [0, 3, 0], glow: [RUSH, 3, 4], birds: [5, ROOK, 0.75, 13, 0], cue: 'daw' }, // (over the hearth there, wherever the land has it: below)
     oldsmoke: { p: [181, 7, 18], glow: [0xff4a14, 1, 9], birds: [4, ROOK, 0.8, 13, 0], cue: 'cough' },
-    casting: { p: [-165, 9, -34.6], glow: [0xff7a2a, 2, 5], cue: 'mallet' }, granary: { p: [106.6, 11, -40], row: 1, cue: 'tick' }, ledger: { p: [106.6, 11, -40], row: 1, cue: 'tick' },
+    casting: { p: [20.4, 6, 13.6], glow: [0xff7a2a, 2, 5], cue: 'mallet' }, granary: { p: [106.6, 11, -40], row: 1, cue: 'tick' }, ledger: { p: [106.6, 11, -40], row: 1, cue: 'tick' },
     ring: { p: [T.x, T.top + 3, T.z], birds: [9, ROOK, 0.65, 13, 0], cue: 'timber' }, eat: { p: [-12, 8, 20], glow: [RUSH, 2, 3], cue: 'ladle' }, held: { p: [-12, 8, 20], glow: [RUSH, 2, 3], cue: 'ladle' },
   };
   Object.defineProperty(WAY, 'left', { enumerable: true, get() { const l = X.sys.finds?.left?.[0], p = l?.pos; return p ? { p: [p.x, p.y + 2.5, p.z], glow: [0xffe0a0, 3, 3], birds: [3, ROOK, 0.75, 13, 0], cue: 'daw' } : null; } }); // something she's won is still lying there

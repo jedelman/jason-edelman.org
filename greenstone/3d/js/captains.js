@@ -83,12 +83,12 @@ export default async function make(X) {
     for (let k = 0; k < 21; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.3, x = at.x + Math.sin(a) * D, z = at.z + Math.cos(a) * D, y = room(x, z, at.y, 0.45); if (y !== null && !X.solidBetween(pa.set(at.x, at.y + 0.9, at.z), pb.set(x, y + 0.9, z))) return { a, D, x, y, z }; }
     return null;
   }
-  /** Down against a wall or in among the furniture, he's shuffled out to where there's room for him and for her: the nearest such, not in anybeast else's lap. */
+  /** Down against a wall or in among the furniture, he's shuffled out to where there's room for him and for her: the nearest such, not in anybeast else's lap, nor on top of her (struck out of the air as he came at her, he was). */
   function clear(c, at) {
     const R = (c.m.def.r || 0.5) + 0.35, others = [...all.values()].filter((q) => q !== c && q.rest && q.restAt === c.place).map((q) => q.restPos), p = V(at);
     for (let d = 0; d < 3.3; d += 0.4) for (let k = 0; k < (d ? 14 : 1); k++) {
       p.set(at.x + Math.sin(k * 0.449) * d, at.y, at.z + Math.cos(k * 0.449) * d); const y = room(p.x, p.z, at.y, R); if (y === null) continue; p.y = y;
-      if (X.regionOf(p) !== c.place || others.some((q) => q.distanceTo(p) < 2.4) || (d && X.solidBetween(pa.set(at.x, at.y + 1.1, at.z), pb.set(p.x, y + 1.1, p.z))) || !stood(c, p)) continue; return d ? p : at;
+      if (X.regionOf(p) !== c.place || Math.hypot(P.pos.x - p.x, P.pos.z - p.z) < R || others.some((q) => q.distanceTo(p) < 2.4) || (d && X.solidBetween(pa.set(at.x, at.y + 1.1, at.z), pb.set(p.x, y + 1.1, p.z))) || !stood(c, p)) continue; return d ? p : at;
     }
     return at;
   }
@@ -196,7 +196,7 @@ export default async function make(X) {
         const a = c.restAt === c.place && answer(c);
         if (a) return { text: a.text, f: a.f, rank: 1.3, news: true, at, d, go: () => before(c, () => { X.sys.combat.act?.('offer', 1.4); const said = say(c, 'turn'); bus.emit('turned', { id: c.id }); return said; }) };
         const idle = lines(c, c.restAt === LIBRARY ? 'turned' : G.one(node(c.id), 'sparedBy') === PAGE ? 'spared' : 'idle');
-        if (idle) return { text: `Speak with ${c.name}`, rank: c.restAt === c.place || c.heard ? 1 : 1.3, news: c.restAt !== c.place && !c.heard, at, d, go: () => { c.heard = c.restAt !== c.place; P.face = Math.atan2(c.restPos.x - P.pos.x, c.restPos.z - P.pos.z); ui.say(c.name, idle); } }; // at the Library, once she's had his word, asking him along comes first (companions.js)
+        if (idle) return { text: `Speak with ${c.name}`, rank: c.restAt === c.place ? 1 : !c.heard ? 1.3 : X.sys.companions?.can(node(c.id)) ? 0.95 : 1, news: c.restAt !== c.place && !c.heard, at, d, go: () => { c.heard = c.restAt !== c.place; P.face = Math.atan2(c.restPos.x - P.pos.x, c.restPos.z - P.pos.z); ui.say(c.name, idle); } }; // at the Library, once she's had his word, asking him along comes first (companions.js): under 1, or at arm's length the two are level and the old words keep it (main.js, standing)
       }
       return null;
     },

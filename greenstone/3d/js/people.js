@@ -64,10 +64,10 @@ const WORDS = {
     chalk: ['new', 'There’s a hare cut in the chalk, out of the west gate and over the fields. It’s a signpost, if you stand on it.'], // fact/signposts
     carr: ['new', 'The Carr’s where the hedge gets its feet wet, out of the south gate and left. They’ve stopped weaving down there.'], // the last of it Wick's
     lantern: ['new', 'The Sleepers leave a lantern out in the glow-worm meadow, past the Rookery and over the Barrows. You’ll want it for the stacks. It’s dark down there.'],
-    book: ['new', 'There’s a book down in the stacks that knows the way through the Mistwood. Take your light. It doesn’t leave the shelf, so read it there.'],
+    book: ['new', 'There’s a book down in the stacks that knows the way through the Mistwood. Take your light.'],
     pole: ['new', 'You’ve Gnaw’s billhook now. It goes through brambles, and the Mistwood’s full of them. There’s good hazel in the coppice on the far side.'], // v1: "You’ve Gnaw’s flint now. The Mistwood’s brambles will burn, and there’s something in there that ought to."
     buzzard: ['new', 'The Buzzard sits on the ash bridge, out of the east gate, and has an opinion of anybeast who crosses. Keep an eye on the sky.'],
-    ratking: ['new', 'There’s a knot of rats in the culvert, the other side of the Carr, and the whole knot calls itself a king. They aren’t all pulling the same way, if you look.'],
+    ratking: ['new', 'There’s a knot of rats in the culvert, under the Carr, and the whole knot calls itself a king. They aren’t all pulling the same way, if you look.'],
     coracle: ['new', 'The culvert’s quiet, so the Carr folk will be weaving again. Go and ask them what.'],
     rope: ['new', 'The hedge folk are on the lawn with more nettle cord than I’ve ever seen in one place. Go and see what it’s for.'],
     tower: ['new', 'You’ve a rope, then. The tower stair’s been broken since before my time, and the jackdaws have had the top to themselves.'],
@@ -111,7 +111,7 @@ const WORDS = {
     book: ['new', 'There’s a whole wood in one of those books down the stacks. Mist and all.'], // Tamsin's
     pole: ['new', 'Good hazel, past the Mistwood. That hook’d see you through.'], // Delve's
     buzzard: ['new', 'The Buzzard sits on the ash bridge, out of the east gate, and has an opinion of anybeast who crosses.'], // Rue's
-    ratking: ['new', 'There’s a knot of rats in the culvert, the other side of the Carr, and the whole knot calls itself a king.'], // Rue's
+    ratking: ['new', 'There’s a knot of rats in the culvert, under the Carr, and the whole knot calls itself a king.'], // Rue's
     coracle: ['new', 'The culvert’s quiet, so the Carr folk will be weaving again.'], // Rue's
     held: ['v1', 'Old Delve can cast her again if somebeast brings the pieces home.'], // Rue's
     rope: ['new', 'Hedge folk want you. Something about cord.'],                  // Delve's
@@ -186,6 +186,7 @@ const WORDS = {
     there: ['v1', 'There. A bit flat. She’ll do.'],
     hill: ['new', 'Can’t ring her with his lot at the gates. Go up the hill and see him first.'],
     ring: ['v1', 'Ring her, page. Go on.'],
+    shelf: ['new', 'First put the ledger on the shelf, with the others.'], left: ['new', 'The fox’s ledger is still up at the Granary.'], // as story.js has him say over his head
     tapped: ['new', 'Tapped her once. With a knuckle. Had to know.'],
     rope: ['new', 'Rope’ll hold. Checked it.'],
     home: ['new', 'You’ve been down home. Did they feed you? They’ll have shown you the pots first.'],
@@ -358,7 +359,7 @@ const TALK = {
   },
   delve: {
     news: [['cord', (F) => F.home >= 3 && F.is('folk/hedge', 'plaiting')], ['rope', (F) => F.has('tool/rope')], ['home', (F) => F.met('delvers')]],
-    idle: [['end', (F) => F.rung], ['tapped', (F) => F.cast && !F.rung], ['hill', (F) => F.cast && !F.down.has('tally')], ['ring', (F) => F.cast && F.down.has('tally')], ['rest', (F) => F.home > 0 && F.home < 8], ['bring', (F) => F.home === 0], ['frame', (F) => !F.cast]],
+    idle: [['end', (F) => F.rung], ['tapped', (F) => F.cast && !F.rung], ['hill', (F) => F.cast && !F.down.has('tally')], ['ring', (F) => F.cast && F.down.has('tally') && F.book === 'ring'], ['shelf', (F) => F.cast && F.down.has('tally') && F.book === 'shelf'], ['left', (F) => F.cast && F.down.has('tally') && F.book === 'left'], ['rest', (F) => F.home > 0 && F.home < 8], ['bring', (F) => F.home === 0], ['frame', (F) => !F.cast]],
   },
   wick: {
     news: [
@@ -385,7 +386,7 @@ const TALK = {
   },
   sleepers: {
     news: [['burnt', (F) => F.burnt.includes('place/coppice') || F.burnt.includes('place/mistwood')], ['lantern', (F) => F.has('tool/lantern')], ['hazel', (F) => !F.has('tool/pole')]],
-    idle: [['end', (F) => F.feast], ['stones', always], ['wend', always], ['hazel', (F) => !F.has('tool/pole')], ['spring', (F) => F.rung && F.season === 'spring']],
+    idle: [['end', (F) => F.feast && !/spring|summer/.test(F.season)], ['stones', always], ['wend', always], ['hazel', (F) => !F.has('tool/pole')], ['spring', (F) => F.rung && F.season === 'spring']],
   },
   delvers: {
     news: [['ninefold', (F) => F.follows('ninefold')]],
@@ -623,6 +624,7 @@ export default function make(X) {
     f.lost = lost.length > (body.flag('said/rue/burnt') || 0) ? lost[lost.length - 1] : null;
     if (f.rung && body.flag('people/rang') === undefined) body.flag('people/rang', body.s.weeks || 0); f.hers = f.home < 8 ? f.home + f.mine.length : 8; f.unarmed = !f.rung && G.holds('tool/blade', 'npc/wend'); f.said = said; f.knows = (thing) => known(thing);
     f.lostName = f.lost ? X.placeName(f.lost) : ''; f.crew = f.crews.size === 1 ? G.one([...f.crews][0], 'name') : 'his lot';
+    f.book = G.holds('book/ledger') ? 'shelf' : G.at('book/ledger') === LIBRARY ? 'ring' : 'left'; // what the fox's ledger wants doing with, before she's rung
     f.has = (id) => G.holds(id); f.is = (id, state) => G.one(id, 'state') === state;
     f.met = (folk) => f.is(`folk/${folk}`, 'met'); f.follows = (c) => G.one(`captain/${c}`, 'follows') === PAGE;
     Object.defineProperties(f, { // these move without the world changing
@@ -760,8 +762,9 @@ export default function make(X) {
   const pointed = (to) => { told(to, cast[0].id, nameOf(cast[0]), all_(wayTo(cast[0], to))); took('rue', to); hinted(to); };
   const wended = () => { mark('rue', 'wend'); took('rue', 'wend'); told('wend', cast[0].id, nameOf(cast[0]), all_(L(cast[0], 'wend'))); };
   /** Lines of theirs that send her somewhere as well: what each is a lead to. */
-  const SENDS = { 'rue/held': 'held', 'tamsin/mill': 'gnaw', 'delve/cord': 'rope', 'delve/hill': 'granary', 'delve/ring': 'ring', 'wick/carr': 'ratking', 'wick/weaving': 'coracle', 'carr/knot': 'ratking', 'hares/figure': 'chalk', 'sleepers/hazel': 'pole' };
-  const sent = (b, key) => { const to = SENDS[`${b.talk}/${key}`]; if (to && stands(to, about(to), facts())) told(to, b.id, nameOf(b), all_(L(b, key).slice(0, 1))); };
+  const SENDS = { 'rue/held': 'held', 'tamsin/mill': 'gnaw', 'delve/cord': 'rope', 'delve/hill': 'granary', 'delve/ring': 'ring', 'delve/shelf': 'ledger', 'delve/left': 'left', 'wick/carr': 'ratking', 'wick/weaving': 'coracle', 'carr/knot': 'ratking', 'hares/figure': 'chalk', 'sleepers/hazel': 'pole' };
+  const sends = (b, to, text) => { if (to === 'left' ? facts().left.length : to && stands(to, about(to), facts())) told(to, b.id, nameOf(b), text); };
+  const sent = (b, key) => sends(b, SENDS[`${b.talk}/${key}`], all_(L(b, key).slice(0, 1)));
   /** News and the way take turns: when the last thing Rue said was news, the way goes before the rest of it, if she hasn't pointed
    *  there yet, or there's another piece in since she did. */
   const wayFirst = () => { const to = next(); return TALK.rue.news.some((r) => r[0] === turns('rue').last) && HINTS.has(to) && (said('rue', 'hint') !== to || said('rue', 'hintat') !== facts().hers); };
@@ -804,7 +807,7 @@ export default function make(X) {
     delve(b) {
       const f = facts(), say = (k, v, o) => L(b, k, v, o);
       if (f.rung) return null;
-      if (f.cast) { const k = f.down.has('tally') ? 'ring' : 'hill'; return said('delve', k) ? null : [...say(k), () => { mark('delve', k); took('delve', k); sent(b, k); }]; }
+      if (f.cast) { const k = f.down.has('tally') ? f.book : 'hill'; return said('delve', k) ? null : [...say(k), () => { mark('delve', k); took('delve', k); sent(b, k); }]; }
       if (f.home === 8) return [() => { casting = true; }];
       if (!f.mine.length) return null;
       const give = f.mine.slice(0, 8 - f.home), n = f.home + give.length, out = f.home === 0 && give.length === 1 ? say('hm') : [], pages = [[], []];
@@ -1243,8 +1246,8 @@ export default function make(X) {
     aside({ id: b === tamsin ? 'tamsin/mill' : 'rue/to/gnaw', text: L(b, b === tamsin ? 'mill' : 'gnaw')[0].t, who: b.id, up: head(b), r: 14, till: 6, when: () => reach(b) < 12, off: () => said('page', 'mill') || atGate(), heard: () => { mark('page', 'mill'); if (b === tamsin) { took('tamsin', 'mill'); sent(b, 'mill'); } else pointed('gnaw'); } });
   }
 
-  /** What she was told of is done, and nobeast has told her the next. Whoever's nearest says it, with nothing stopping: a friend, by a
-   *  fire; whoever's at the hearth she has come to; or the captain who's just down, for her back as she goes. */
+  /** What she was told of is done, and nobeast has told her the next. Whoever's nearest says it, with nothing stopping: a friend, as they
+   *  walk; whoever's at the hearth she has come to; or the captain who's just down, for her back as she goes. */
   const OWN = { 'carr/ratking': 'knot', 'hares/chalk': 'figure', 'sleepers/pole': 'hazel', 'carr/carr': '', 'carr/coracle': '', 'carr/brackwater': '' }; // where the way goes by their own door, their own word for it, or none
   const FIRST = list('left casting springhead granary ledger ring'); // what the rest of it waits on, whatever else she has been told of
   let lately = null; bus.on('captain', ({ id, on, won }) => { lately = !on && won ? { id: `captain/${id}`, at: clock } : null; });
@@ -1253,8 +1256,9 @@ export default function make(X) {
     const to = next(), had = lead(), W = X.sys.hearths, K = X.sys.companions, C = X.sys.captains, out = []; if (to === 'eat' || (had && (had.to === to || !FIRST.has(to)))) return;
     const off = (p) => (p && Math.abs(p.y - P.pos.y) < 3 ? Math.hypot(p.x - P.pos.x, p.z - P.pos.z) : 99);
     const add = (id, name, pos, talk, far = 14, near = 0) => { const d = off(pos()), k = OWN[`${talk}/${to}`], w = k === '' ? null : (k && WORDS[talk][k]) || WORDS[talk]?.[`to/${to}`] || (talk === 'rue' && WORDS.rue[to]) || WORDS.way[to] || WORDS.rue[to]; if (w && d < far && d > near) out.push({ id, name, pos, text: w[1].replace(/^\w\|/, ''), d }); };
-    if ((W?.list || []).some((h) => h.lit && off(h.pos) < 8)) {
-      for (const id of K?.who?.() || []) add(id, K.name(id), () => K.where(id));
+    const fire = (W?.list || []).some((h) => h.lit && off(h.pos) < 8);
+    if (fire || (to !== 'left' && !(lately && clock - lately.at < 25))) for (const id of K?.who?.() || []) add(id, K.name(id), () => K.where(id)); // (whoever's just down has the first word)
+    if (fire) {
       const g = W.guest; if (g) add(g.id, g.name, () => W.guest?.pos, short(g.id));
       for (const b of [...cast, tamsin]) if (b.talk && b.at && !b.lent && b.kind !== 'wren' && (b.rig || b === tamsin) && !(b.folk === 'folk/sleepers' && winter()) && (b !== tamsin || G.at() === LIBRARY)) add(b.id, nameOf(b), () => b.at?.pos, b.talk);
     }
@@ -1395,5 +1399,7 @@ export default function make(X) {
     lend(id) { const b = cast.find((o) => o.id === id); if (!b) return null; if (!b.at) return null; if (!b.rig) build(b); b.lent = true; b.rig.root.visible = true; return { rig: b.rig, pos: b.at.pos, face: b.face, label: nameOf(b) }; },
     giveBack(id) { const b = cast.find((o) => o.id === id); if (b?.lent) { b.lent = false; put(b); } },
     get talking() { return talk?.b?.id || null; }, /** She has come in with Tally beaten, and they're all looking at her (crews.js asks, for those at the table). */ get noticing() { return !!noticing(); }, get cast() { return cast; }, facts, next, lead, unfound, WORDS, TALK,
+    /** Somebeast has sent her somewhere over his head, and been heard out (story.js): it's kept, as it is when he says it to her face. */
+    sends(id, to, text) { const b = cast.find((o) => o.id === id); if (b) sends(b, to, text); },
   };
 }

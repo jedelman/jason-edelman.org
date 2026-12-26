@@ -629,14 +629,14 @@ export default function make(X) {
   }
   /** What he has to say about it, while she's cast and hasn't been rung: over his head, once each. people.js has him say the second to her face, if she asks first. */
   function says() {
-    if (state() !== 'cast') return null; const it = { who: 'npc/delve', r: 9, rank: 4, once: true, up: 1.5 };
-    if (!beaten('tally')) return { ...it, id: 'delve/hill', text: WORDS.hill[0] };
-    return mayRing() && G.at(LEDGER) === LIBRARY && !body.flag('said/delve/ring') ? { ...it, id: 'delve/ring', text: WORDS.ringNow[0], heard: () => body.flag('said/delve/ring', 1) } : null;
+    if (state() !== 'cast') return null; const it = { who: 'npc/delve', r: 9, rank: 4, once: true, up: 1.5 }, sends = (to, w) => X.sys.people?.sends?.('npc/delve', to, w[0]);
+    if (!beaten('tally')) return { ...it, id: 'delve/hill', text: WORDS.hill[0], heard: () => sends('granary', WORDS.hill) };
+    return mayRing() && G.at(LEDGER) === LIBRARY && !body.flag('said/delve/ring') ? { ...it, id: 'delve/ring', text: WORDS.ringNow[0], heard: () => { body.flag('said/delve/ring', 1); sends('ring', WORDS.ringNow); } } : null;
   }
   /** What's to be done before she's rung, while the fox's book isn't on the shelf: he says so each time she comes up to the bell, and there's nothing there to press till it is. */
   const first_ = () => (state() !== 'cast' || !beaten('tally') ? null : G.holds(LEDGER) ? WORDS.shelf : G.at(LEDGER) !== LIBRARY ? WORDS.left : null);
   let told = false;
-  function atHer() { const d = Math.hypot(P.pos.x - F.x, P.pos.z - F.z); if (d > 11) told = false; else if (d < 7 && !told && !play && !casting && G.at() === LIBRARY && !ui.modal) { const w = first_(); told = !w || X.murmur?.({ id: `delve/no/${w === WORDS.shelf}`, who: 'npc/delve', text: w[0], r: 40, up: 1.5, over: true }) !== false; } }
+  function atHer() { const d = Math.hypot(P.pos.x - F.x, P.pos.z - F.z); if (d > 11) told = false; else if (d < 7 && !told && !play && !casting && G.at() === LIBRARY && !ui.modal) { const w = first_(); told = !w || X.murmur?.({ id: `delve/no/${w === WORDS.shelf}`, who: 'npc/delve', text: w[0], r: 40, up: 1.5, over: true, heard: () => X.sys.people?.sends?.('npc/delve', w === WORDS.shelf ? 'ledger' : 'left', w[0]) }) !== false; } }
   function hang() { // Mercy, and what's home of her, as the world has it
     const st = state(), whole = st === 'cast' || st === 'rung'; mercy.visible = whole && !casting; if (casting) return;
     const got = whole ? [] : subjects((s, p, v) => s.startsWith('piece/') && p === 'heldBy' && v.some((x) => x.node === 'npc/delve')).map(partOf);

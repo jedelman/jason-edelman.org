@@ -138,6 +138,8 @@ export default function make(X) {
     if (!seen(b.pos)) return false; const c = camera.position, at = Math.atan2(b.pos.x - c.x, b.pos.z - c.z), d = Math.hypot(b.pos.x - c.x, b.pos.z - c.z);
     return ![...along.map((id) => all.get(id)).filter((o) => o && o !== b && o.rig?.root.visible).map((o) => o.pos), ...standing().map((q) => q.pos)].some((p) => { const e = Math.hypot(p.x - c.x, p.z - c.z); return Math.abs(diff(at, Math.atan2(p.x - c.x, p.z - c.z))) * Math.min(d, e) < 0.8; });
   }
+  /** What one of them has to say of the bell: once, and once for all of its kind (two hedgehogs said it after one another). */
+  const thanks = (b) => (b?.lines.after && ![...all.values()].some((q) => q.lines.after === b.lines.after && body.flag(`company/after/${q.id}`)) ? b.lines.after : '');
   const hurts = () => body.flag('company/hurt') || {};
   const hurt = (id, on) => { const h = { ...hurts() }; if (on) h[id] = 1; else delete h[id]; body.flag('company/hurt', h); };
 
@@ -661,7 +663,7 @@ export default function make(X) {
   }
 
   bus.on('rest', () => { // whoever went home hurt has rested too, and comes back to her
-    for (const id of Object.keys(hurts())) { hurt(id, false); const b = all.get(id); if (!b) continue; b.life = b.max; if (b.shafts) b.shafts.count = 0; if (along.includes(id) && b.able) { arrive(b); say(b, 'back', 4); bus.emit('company', { id, on: true }); wickHome(); } }
+    for (const id of Object.keys(hurts())) { hurt(id, false); const b = all.get(id); if (!b) continue; b.life = b.max; if (b.shafts) b.shafts.count = 0; if (along.includes(id) && b.able) { arrive(b); if (b.kind !== 'dormouse' || G.one('sky/greenstone', 'season') !== 'season/spring') say(b, 'back', 4); bus.emit('company', { id, on: true }); wickHome(); } }
     for (const id of along) { const b = all.get(id); if (b?.mode === 'with') { b.life = b.max; b.seat = null; b.snap = true; if (b.shafts) b.shafts.count = 0; if (flat(b.pos, P.pos) > 6) arrive(b); } }
   });
   bus.on('died', (e) => { for (const id of along) { const b = all.get(id); if (b?.mode !== 'with') continue; b.mv = b.dig = null; b.under = 0; b.saw = { foe: e.foe?.node || e.foe?.kind || null, place: e.place, lacked: e.lacked }; bus.emit('witness', { id, ...b.saw }); } });
@@ -682,7 +684,7 @@ export default function make(X) {
       const faced = (p, r) => { const d = flat(p, P.pos); if (d > r || Math.abs(p.y - P.pos.y) > 1.7) return null; const a = Math.abs(diff(P.face, Math.atan2(p.x - P.pos.x, p.z - P.pos.z))); return a > 0.85 && d > 0.5 ? null : { d, s: d + a * 1.6 }; }; // whichever she's turned to: at the table there's always another at her elbow
       if (over) { // supper, and there's nowhere to walk to. But they can be spoken to, and the ones who walked with her first
         if (G.at() !== LIBRARY || lull > 0 || G.one('mercy/bell', 'calledToSleep') === 'status/yes') return null;
-        for (const [id, q] of X.crews.beasts) { if (q.loyal || q.place !== LIBRARY || q.mode !== 'guest') continue; const f = faced(q.pos, 2.4), w = body.flag(`company/knows/${id}`), it = f && ((w && !body.flag(`company/after/${id}`) && all.get(id)?.lines.after) || X.crews.beast(id).says('table')); if (!it || f.s - (w ? 0.6 : 0) >= bs) continue; bs = f.s - (w ? 0.6 : 0); best = { rank: w && !body.flag(`company/supper/${id}`) ? 1.3 : 1, d: f.d, at: V(q.pos.x, q.pos.y + 0.8, q.pos.z), text: words(WORDS.talk, q.face_.by), go: () => { body.flag(`company/supper/${id}`, 1); if (w) body.flag(`company/after/${id}`, 1); ui.say(cap(q.face_.by), [it]); } }; }
+        for (const [id, q] of X.crews.beasts) { if (q.loyal || q.place !== LIBRARY || q.mode !== 'guest') continue; const f = faced(q.pos, 2.4), w = body.flag(`company/knows/${id}`), it = f && ((w && thanks(all.get(id))) || X.crews.beast(id).says('table')); if (!it || f.s - (w ? 0.6 : 0) >= bs) continue; bs = f.s - (w ? 0.6 : 0); best = { rank: w && !body.flag(`company/supper/${id}`) ? 1.3 : 1, d: f.d, at: V(q.pos.x, q.pos.y + 0.8, q.pos.z), text: words(WORDS.talk, q.face_.by), go: () => { body.flag(`company/supper/${id}`, 1); if (w) body.flag(`company/after/${id}`, 1); ui.say(cap(q.face_.by), [it]); } }; }
         return best;
       }
       guest_ = null;
@@ -709,7 +711,7 @@ export default function make(X) {
       table(dt); answers(dt); seat(); streaks(dt);
       if (all.size && !light && along.some((id) => all.get(id)?.kind === 'dormouse')) { light = new THREE.PointLight(0xc8e070, 0, 9, 1); scene.add(light); }
       // The bell's rung, and it walked the whole way. One thing each, once, and nothing after that
-      if (rung() && !fight && along.length && P.mode === 'walk' && body.alive && (afterT -= dt) <= 0) { afterT = 1; const b = along.map((id) => all.get(id)).find((q) => q?.mode === 'with' && q.lines.after && !body.flag(`company/after/${q.id}`) && clear_(q)); if (b && !X.sys.murmur?.now && !ui.state.notice && X.murmur?.({ id: `company/${b.id}/after`, who: b.id, text: b.lines.after, r: 16, rank: 2, up: 1.3 * (b.K.wear.size || 1.1) }) !== false) { body.flag(`company/after/${b.id}`, 1); afterT = 25; } }
+      if (rung() && !fight && along.length && P.mode === 'walk' && body.alive && (afterT -= dt) <= 0) { afterT = 1; const b = along.map((id) => all.get(id)).find((q) => q?.mode === 'with' && thanks(q) && clear_(q)); if (b && !X.sys.murmur?.now && !ui.state.notice && X.murmur?.({ id: `company/${b.id}/after`, who: b.id, text: b.lines.after, r: 16, rank: 2, up: 1.3 * (b.K.wear.size || 1.1) }) !== false) { body.flag(`company/after/${b.id}`, 1); afterT = 25; } }
       // now and then, when nothing's happening, it says something. Company, not a commentary
       if (along.length && !fight && P.mode === 'walk' && body.alive && G.at() !== LIBRARY) { quiet -= dt * ((X.speed || 0) > 1 ? 1 : 0.6); if (quiet <= 0 && !rung() && !(X.sys.murmur?.quiet > 0)) { const b = all.get(along[Math.floor(Math.random() * along.length)]); if (b?.mode === 'with' && !clear_(b)) { quiet = 0.5; return; } while (quit() && b?.lines.idle?.[b.turns.idle] === RUNS) b.turns.idle++; if (b?.mode === 'with' && b.turns.idle < (b.lines.idle?.length || 0)) { say(b, 'idle', 4); body.flag(`company/idle/${b.id === WICK ? 'wick' : b.kind}`, b.turns.idle); } quiet = 80 + Math.random() * 70; } } // (it hasn't much to say, and when it's said it, it walks)
     },
@@ -745,8 +747,8 @@ export default function make(X) {
   }
   function talk(b) {
     if (!along.includes(b.id)) { body.flag(`company/told/${b.id}`, 1); ui.menu(cap(b.name), [{ label: words(WORDS.ask, b.name), go: () => asked(b) }, { label: WORDS.leave }], { lede: has(b.id) }); return; }
-    if (rung() && b.lines.after) body.flag(`company/after/${b.id}`, 1);
-    const l = rung() && b.lines.after ? [b.lines.after] : b.lines.idle?.filter((q) => q !== RUNS || !quit()), it = l ? l[b.turns.idle++ % l.length] : '', o = b.for && G.at() === LIBRARY && !hurts()[b.for] ? all.get(b.for) : null, back = o?.able && o.mode === 'table' ? o : null; // whoever sat down so that this one could come
+    const own = rung() && thanks(b); if (own) body.flag(`company/after/${b.id}`, 1);
+    const l = own ? [own] : b.lines.idle?.filter((q) => q !== RUNS || !quit()), it = l ? l[b.turns.idle++ % l.length] : '', o = b.for && G.at() === LIBRARY && !hurts()[b.for] ? all.get(b.for) : null, back = o?.able && o.mode === 'table' ? o : null; // whoever sat down so that this one could come
     ui.menu(cap(b.name), [{ label: WORDS.on, go: () => {} }, { label: WORDS.home, small: back ? words(WORDS.again, back.name) : WORDS.homeSmall, go: () => { say(b, 'home', 3); stay(b.id); b.for = null; if (back) comes(back); } }], { lede: it });
   }
 }

@@ -846,7 +846,7 @@ export default function make(X) {
     const consider = (d, rank, make, s) => { const v = d - rank * 10; if (v < bd) { bd = v; best = () => ({ rank, d, ...make(s) }); } };
     const faces = (p, d) => d < 0.4 || (Math.sin(P.face) * (p.x - P.pos.x) + Math.cos(P.face) * (p.z - P.pos.z)) / d > 0.8;
     // what's lying here to be taken comes first of mine, and still gives way to a fight's, a talk's and a rope's
-    for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call') { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, d < 1.7 ? 1.6 : 1.1, takePrompt, t); } // (at arm's length it comes before what the captain sitting over it has to say)
+    for (const t of lying.values()) if (t.place === here && t.id !== 'tool/call' && !X.sys.captains?.fighting) { const d = dist(t.pos); if (d < 2.1 && Math.abs(t.y - P.pos.y) < 1.8) consider(d, d < 1.7 ? 1.6 : 1.1, takePrompt, t); } // (at arm's length it comes before what the captain sitting over it has to say)
     if (X.sys.combat?.inFight) return best && best();
     for (const g of gates) {
       if (!g.shut || (g.crawl && g.place !== here)) continue;

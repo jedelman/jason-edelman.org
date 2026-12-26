@@ -491,8 +491,8 @@ export function makeUI(X) {
     if (P.mode === 'fly') learn(around(x, z, 1.7), '2'); // seen from the sky
     else if (high) learn(around(x, z, 2.7), '2');
     else if (!under) learn([[c, r], [c - 1, r], [c + 1, r], [c, r - 1], [c, r + 1]].filter(([a, b]) => g(a, b) && g(a, b) === g(c, r)), '1');
-    // "Reaching a chalk figure fills in your map of the land around it" (detail/mapfill), and one seen from the air counts
-    const f = X.lib.landmarks?.figure; if (f && !figured && Math.hypot(f.x - x, f.z - z) < (P.mode === 'fly' ? 34 : 13)) { figured = true; learn(around(f.x, f.z, 3.1), '2'); }
+    // "Reaching a chalk figure fills in your map of the land around it" (detail/mapfill), and one seen from the air counts, or looked at from the edge of it
+    const f = X.lib.landmarks?.figure; if (f && !figured && (Math.hypot(f.x - x, f.z - z) < (P.mode === 'fly' ? 34 : 13) || G.one('know/page/detail/chalkfigure', 'holder'))) { figured = true; learn(around(f.x, f.z, 3.1), '2'); }
   }
   function shutMap(place) { const m = map; map = null; m.node.remove(); m.gone(); shown(); tick(place ? 'ok' : 'back'); m.done(place); }
 
