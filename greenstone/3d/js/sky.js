@@ -80,7 +80,7 @@ const BURNING = {
   redsky: { h: wash(0xbf6a50, 0xd6cfae), z: wash(0x55262e, 0x7d9cc4), east: C(0xe04818), eastA: 0.72, ash: 1, embers: 1, red: 1, fire: 1, dim: 0.8 },
   none: { h: C(0xffffff), z: C(0xffffff), east: C(0x8c7460), eastA: 0, ash: 0, embers: 0, red: 0, fire: 0, dim: 1 },
 };
-const RED = [0, C(0x742a20), C(0x1e0a14), C(0xc87a68), C(0x4c2620), 1.35, C(0xff7a4c), 1.1]; // the red night: the light of a fire with no fire near
+const RED = [0, C(0x742a20), C(0x1e0a14), C(0xc87a68), C(0x442a30), 1.6, C(0xff7a4c), 1.4]; // the red night: the light of a fire with no fire near, and enough of it that a beast can be told from the ground
 const DARK = C(0x0b0907);
 const FAIR = { ...KINDS.clear, haze: [110, 420], cover: 0.05 }; // the evening after the bell
 // and the night that follows it, the first in a long while that isn't red: the light of a sky with nothing in the way of it
@@ -97,7 +97,7 @@ export function makeSky({ scene, camera, G }) {
 
   // ---------------------------------------------------------------- the vault: the dome, the sun, the moon, the stars
   const vault = new THREE.Group(); scene.add(vault);
-  const T = { value: 0 }, dir = new THREE.Vector3(0, 1, 0), moonDir = new THREE.Vector3(0, 1, 0), glow = C(0), eastCol = C(0), topLit = C(0);
+  const T = { value: 0 }, dir = new THREE.Vector3(0, 1, 0), moonDir = new THREE.Vector3(0, 1, 0), glow = C(0), eastCol = C(0), topLit = C(0), edge = C(0);
   const noiseTex = (() => { // a tile of cloud, 32 texels square, the size the era's texture memory held
     const n = 32, d = new Uint8Array(n * n * 4), v = (x, y, p, s) => { const xi = Math.floor(x), yi = Math.floor(y), u = x - xi, w = y - yi, h = (a, b) => weekSeed(((a % p) + p) % p * 57 + ((b % p) + p) % p, s), f = (t) => t * t * (3 - 2 * t); return lerp(lerp(h(xi, yi), h(xi + 1, yi), f(u)), lerp(h(xi, yi + 1), h(xi + 1, yi + 1), f(u)), f(w)); };
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) d.fill(255 * (0.55 * v(x / 8, y / 8, 4, 1) + 0.3 * v(x / 4, y / 4, 8, 2) + 0.15 * v(x / 2, y / 2, 16, 3)), (y * n + x) * 4, (y * n + x) * 4 + 4);
@@ -193,46 +193,72 @@ void main() {
 
   // ---------------------------------------------------------------- smoke, all of it: over what has burnt, dark and wide, and
   // over every hearth with a fire in it, pale and thin and nearly straight, so a fire can be steered by
+  const MISTS = [[-136, -20, 5], [-137, -11, 6], [-143, -19, 6], [-147, -13, 7], [-139, -21, 5], [-149, -20, 8], [-144, -7, 6], [-151, -5, 7], [-136, -43, 6], [-141, -39, 7], [-133, -47, 6], [-143, -46, 8]], BEAMS = [[-37, 35.5, 0.9, 9], [-43, 37, 1.3, 9], [-141, -16.5, 0.9, 10], [-145, -11, 1.3, 10]];
   const SMOKE = 1000, smokeGeo = new THREE.InstancedBufferGeometry();
   smokeGeo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); smokeGeo.setIndex([0, 1, 2, 0, 2, 3]);
-  const smokeAt = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4), smokeOf = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4); // where it rises from and when; how high, how wide, how thick, how much fire's under it (2: it's not a puff but the fire's own light. -1: a hearth's)
+  const smokeAt = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4), smokeOf = new THREE.InstancedBufferAttribute(new Float32Array(SMOKE * 4), 4); // where it rises from and when; how high, how wide, how thick, how much fire's under it (2: it's not a puff but the fire's own light. 3: a lamp's, and 3.4 one that's never out. 4: mist, lying. 5: sun, coming down through leaves. -1: a hearth's)
   smokeGeo.setAttribute('base', smokeAt); smokeGeo.setAttribute('kind', smokeOf); smokeGeo.instanceCount = 0;
   const puffTex = (() => { const n = 32, d = new Uint8Array(n * n * 4); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = Math.hypot(x - 15.5, y - 15.5) / 15.5, k = (y * n + x) * 4, q = noiseTex.image.data[k] / 255; d.fill(255 * (0.45 + 0.55 * q), k, k + 3); d[k + 3] = 255 * clamp((1 - r) * 2.2 * (0.45 + q) - 0.05); } const t = new THREE.DataTexture(d, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
-  const smokeU = { uTime: T, uPuff: { value: puffTex }, uWind: { value: new THREE.Vector2(-1, 0) }, uCol: { value: C(0x3a3430) }, uTop: { value: C(0x8a8078) }, uFire: { value: C(0xff5a1c) }, uFireA: { value: 0 }, uAmt: { value: 1 }, uFar: { value: 0.72 }, uGlow: { value: 0 }, uPale: { value: C(0xffffff) }, uNight: { value: 0 } };
+  const smokeU = { uTime: T, uPuff: { value: puffTex }, uWind: { value: new THREE.Vector2(-1, 0) }, uCol: { value: C(0x3a3430) }, uTop: { value: C(0x8a8078) }, uFire: { value: C(0xff5a1c) }, uFireA: { value: 0 }, uAmt: { value: 1 }, uFar: { value: 0.72 }, uGlow: { value: 0 }, uPale: { value: C(0xffffff) }, uNight: { value: 0 }, uLamp: { value: 0 }, uMist: { value: 0 }, uBeam: { value: C(0) } };
   const smoke = new THREE.Mesh(smokeGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: smokeU,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, // so a puff covers and a glow adds, in the one draw
-    vertexShader: `attribute vec4 base; attribute vec4 kind; uniform float uTime; uniform vec2 uWind; varying vec2 vUv; varying vec3 vP; varying vec3 vL; varying float vG;
+    vertexShader: `${AIR_GLSL}
+attribute vec4 base; attribute vec4 kind; uniform float uTime, uGlow, uLamp, uMist; uniform vec2 uWind; uniform vec3 uBeam; varying vec2 vUv; varying vec3 vP; varying vec3 vL; varying float vG; varying float vBank;
 void main() {
+	gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 ); if ( kind.w > 4.5 ? uBeam.r < 0.02 : kind.w > 3.5 ? uMist < 0.02 : kind.w > 3.2 ? distance( base.xyz, cameraPosition ) > 60.0 : kind.w > 2.5 ? uLamp < 0.02 : kind.w > 1.5 && uGlow < 0.12 ) return; // no light by day, and nothing spent on it
 	float life = fract( base.w + uTime * 0.021 ), k = fract( base.w * 13.7 ), tall = step( 0.1, kind.w ), pale = step( kind.w, -0.5 );
 	vec3 p = base.xyz + vec3( 0.0, kind.x * pow( life, 1.45 ), 0.0 ); // slow off the ground, so it's a column there and not a string of beads
 	p.xz += uWind * kind.x * mix( life * life * 0.5, pow( life, 1.6 ) * 0.95, tall ) * ( 1.0 - 0.55 * pale ) + vec2( sin( life * 9.0 + k * 20.0 ), cos( life * 7.0 + k * 31.0 ) ) * kind.y * mix( 0.5, 0.36, tall ) * life;
 	float w = kind.y * ( 0.36 + 1.5 * life ), a = k * 6.28 + uTime * 0.05 * ( k - 0.5 );
 	if ( kind.w > 1.5 ) { life = 0.2; p = base.xyz; a = 0.0; w = kind.y * ( 0.94 + 0.06 * sin( uTime * 5.0 + base.x ) * sin( uTime * 3.1 + base.z ) ); }
+	if ( kind.w > 3.5 ) { // mist lies where it's put and goes to and fro; a beam leans to the sun
+		vec3 up = kind.w > 4.5 ? normalize( vec3( gsSun.xz * 0.7, 1.0 ).xzy ) : vec3( 0.0, 1.0, 0.0 ), side = normalize( cross( base.xyz - cameraPosition, up ) );
+		vP = base.xyz + ( kind.w > 4.5 ? vec3( 0.0 ) : vec3( 1.6 * sin( uTime * 0.06 + k * 6.28 ), 0.0, 1.6 * cos( uTime * 0.047 + k * 9.0 ) ) ) + up * kind.x * ( kind.w > 4.5 ? 1.0 : 0.75 + 0.6 * k ) * ( position.y * 0.5 + 0.5 ) + side * kind.y * position.x;
+		vUv = position.xy * 0.5 + 0.5; vL = vec3( k, kind.z, kind.w ); vG = 0.0; vBank = 0.0; gl_Position = projectionMatrix * viewMatrix * vec4( vP, 1.0 ); return;
+	}
+	float far = distance( p, cameraPosition ); if ( kind.w > 1.5 ) vBank = gsBankOn( cameraPosition, p ); if ( kind.w > 2.5 ) w *= 1.0 + 0.9 * vBank + far * 0.012; // a lamp's: wider in the fog
 	if ( pale > 0.5 ) a *= 0.12; // drawn up long and hardly turning, so they run into one another: a thread, and not beads on one
 	vec2 q = position.xy * w * vec2( 1.0, 1.0 + 1.5 * pale ); q = vec2( q.x * cos( a ) - q.y * sin( a ), q.x * sin( a ) + q.y * cos( a ) );
 	vUv = position.xy * 0.5 + 0.5; vP = p; vL = vec3( life, abs( kind.z ) * smoothstep( 0.0, 0.05, life ) * ( 1.0 - smoothstep( 0.55, 1.0, life ) ), kind.w );
 	if ( kind.z < 0.0 ) { float n = kind.y < 1.75 ? 18.0 : 26.0; vL.y *= smoothstep( n, n * 2.1, distance( base.xyz, cameraPosition ) ); } // over a captain's ground, or a camp: it's there from anywhere but there
-	vG = p.y + q.y - base.y;
-	gl_Position = projectionMatrix * ( viewMatrix * vec4( p, 1.0 ) + vec4( q, 0.0, 0.0 ) );
+	if ( kind.w > 1.5 && kind.w < 2.5 && q.y < 0.0 ) q.y *= mix( 0.22, 0.8, smoothstep( 0.1, 0.7, ( cameraPosition.y - p.y ) / far ) ); // a fire's light lies along the ground, and is only round from above
+	vec3 at = p + vec3( q, 0.0 ) * mat3( viewMatrix ); vG = at.y - base.y;
+	if ( kind.w < 1.5 ) vBank = gsBankOn( cameraPosition, at ); // asked at a puff's four corners and not in every point of it: so the foot of it goes down into the bank
+	vec4 v = viewMatrix * vec4( p, 1.0 ) + vec4( q, 0.0, 0.0 ); gl_Position = projectionMatrix * v;
+	// It's in front of whatever stands in it (the ground and the treetops would cut it like paper): a light always, and smoke when it's looked down on
+	float near = kind.w > 2.5 ? 0.7 : min( kind.w > 1.5 ? 0.7 * w : ( 0.6 * w + 1.9 * max( 0.0, w + base.y - p.y ) ) * step( 0.7, kind.w ) * smoothstep( 18.0, 28.0, cameraPosition.y ), max( 0.0, far - 14.0 ) );
+	if ( near > 0.0 ) { vec4 n = projectionMatrix * vec4( v.xyz * ( 1.0 - near / length( v.xyz ) ), 1.0 ); gl_Position.z = n.z / n.w * gl_Position.w; }
 }`,
     fragmentShader: `${AIR_GLSL}
-uniform sampler2D uPuff; uniform vec3 uCol, uTop, uFire, uPale; uniform float uFireA, uAmt, uFar, uGlow, uNight; varying vec2 vUv; varying vec3 vP; varying vec3 vL; varying float vG;
+uniform sampler2D uPuff; uniform vec3 uCol, uTop, uFire, uPale; uniform float uFireA, uAmt, uFar, uGlow, uNight, uLamp, uMist; uniform vec3 uBeam; varying vec2 vUv; varying vec3 vP; varying vec3 vL; varying float vG; varying float vBank;
 void main() {
+	if ( vL.z > 3.5 ) {
+		float d = distance( vP, cameraPosition ), x = 1.0 - 4.0 * ( vUv.x - 0.5 ) * ( vUv.x - 0.5 );
+		if ( vL.z > 4.5 ) { gl_FragColor = vec4( uBeam * vL.y * x * x * smoothstep( 0.0, 0.3, vUv.y ) * ( 1.0 - smoothstep( 0.45, 1.0, vUv.y ) ) * ( 0.7 + 0.5 * texture2D( uPuff, vec2( vUv.x * 0.5 + 0.25, vUv.y * 0.2 + 0.4 ) ).r ) * smoothstep( 2.5, 8.0, d ), 0.0 ); return; }
+		float t = texture2D( uPuff, vUv * vec2( 0.75, 0.3 ) + vec2( 0.12, 0.1 + 0.6 * vL.x ) ).r, a = ( 0.25 + t ) * vL.y * uMist * x * smoothstep( 0.0, 0.45, vUv.y ) * ( 1.0 - smoothstep( 0.1, 1.9 * t - 0.6, vUv.y ) ) * smoothstep( 4.0, 13.0, d ); // its top's as ragged as wool
+		if ( a < 0.02 ) discard;
+		gl_FragColor = vec4( uPale * 0.8 * a, a ); return;
+	}
+	if ( vL.z > 2.5 ) { // a lamp, after dark
+		float g = max( 0.0, 1.0 - 2.0 * length( vUv - 0.5 ) ); g *= g * vL.y * ( vL.z > 3.2 ? 1.0 : uLamp ) * ( 1.0 - 0.6 * vBank ) * smoothstep( 1.5, 5.0, distance( vP, cameraPosition ) );
+		if ( g < 0.01 ) discard;
+		gl_FragColor = vec4( ( vL.z > 3.2 ? vec3( 1.0, 0.36, 0.07 ) : vec3( 1.0, 0.56, 0.2 ) ) * g, 0.0 ); return;
+	}
 	if ( vL.z > 1.5 ) {
-		float g = max( 0.0, 1.0 - 2.0 * length( vUv - 0.5 ) ); g *= g * vL.y * uGlow * uAmt * ( 1.0 - 0.6 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 40.0, 95.0, distance( vP, cameraPosition ) ); // from near by it's the air that's lit, and a sheet of light would cut the walls
+		float g = max( 0.0, 1.0 - 2.0 * length( vUv - 0.5 ) ); g = pow( g, 2.4 ) * ( 0.5 + 0.7 * texture2D( uPuff, vUv * 0.6 + 0.2 ).r ) * vL.y * ( uGlow - 0.1 ) * uAmt * ( 1.0 - 0.6 * vBank ) * ( 1.0 - 0.45 * smoothstep( 12.0, 30.0, cameraPosition.y ) ) * smoothstep( 40.0, 95.0, distance( vP, cameraPosition ) ); // from near by it's the air that's lit, and a sheet of light would cut the walls
 		if ( g < 0.01 ) discard;
 		gl_FragColor = vec4( mix( uFire * vec3( 0.75, 0.5, 0.7 ), uFire, g ) * g, 0.0 ); return;
 	}
 	vec4 t = texture2D( uPuff, vUv ); float a = t.a * vL.y * uAmt, d = distance( vP, cameraPosition );
 	if ( vL.z < -0.5 ) { // a hearth's: as light as the sky it stands in, and lit from under at the foot of it
-		a = min( 0.9, t.a * vL.y * ( 1.0 + 1.1 * uNight * smoothstep( 22.0, 55.0, d ) ) ) * ( 1.0 - 0.92 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 3.0, 30.0, d );
+		a = min( 0.9, t.a * vL.y * ( 1.0 + 1.1 * uNight * smoothstep( 22.0, 55.0, d ) ) ) * ( 1.0 - 0.92 * vBank ) * smoothstep( 3.0, 30.0, d );
 		if ( a < 0.02 ) discard;
 		vec3 c = uPale * ( 0.72 + 0.4 * t.r ) * ( 1.12 - 0.3 * vUv.x ) + uFire * exp( -vL.x * 16.0 ) * ( 0.12 + 0.3 * uNight );
 		c = mix( c, gsAirward( gsSky.rgb, normalize( vP - cameraPosition ), smoothstep( 50.0, 240.0, d ) ), 0.6 * smoothstep( 70.0, 330.0, d ) );
 		gl_FragColor = vec4( c * a, a ); return;
 	}
 	float up = smoothstep( 20.0, 28.0, cameraPosition.y ) * step( 0.7, vL.z ); // over a burning place, under a jackdaw: it thins as she comes to it, and stands clear of the treetops, or they cut it like paper
-	a *= ( 1.0 - 0.92 * gsBankOn( cameraPosition, vP ) ) * smoothstep( 1.5 + 10.0 * up, 9.0 + 46.0 * up, d ) * smoothstep( -0.3, 0.3 + 1.4 * vL.z + 12.0 * up * ( 1.0 - smoothstep( 60.0, 110.0, d ) ), vG );
+	a *= ( 1.0 - 0.92 * vBank ) * smoothstep( 1.5 + 10.0 * up, 9.0 + 46.0 * up, d ) * smoothstep( -0.3, 0.3 + 1.4 * vL.z + 12.0 * up * ( 1.0 - smoothstep( 60.0, 110.0, d ) ), vG );
 	if ( a < 0.02 ) discard;
 	vec3 c = mix( uCol, uTop, smoothstep( 0.05, 0.8, vL.x ) ) * ( 0.7 + 0.5 * t.r );
 	c += uFire * ( uFireA * ( exp( -vL.x * 14.0 ) + 0.12 * ( 1.0 - vUv.y ) ) + vL.z * uGlow * ( 0.12 + 0.88 * smoothstep( 10.0, 100.0, d ) ) * exp( -vL.x * 5.5 ) * ( 1.3 - 0.8 * vUv.y ) ) * t.r;
@@ -439,6 +465,7 @@ void main() {
     for (const [name, m] of Object.entries(M)) if (['stone', 'flag', 'grass', 'leaf', 'wood', 'slate'].includes(name)) dress(m, coat, name);
     lantern = X.lantern || scene.children.find((o) => o.isPointLight && o.color.getHex() === 0xffc878) || null;
     waterMesh = X.lib.meshes.find((m) => m.material === M.water); landSmoke = X.lib.meshes.find((m) => m.material === M.smoke);
+    for (const m of X.lib.meshes) if (m.material === M.water) m.renderOrder = -5; // before the smoke, or the water's painted over it and what stands in the water cuts it out like paper
     if (landSmoke) landSmoke.visible = false; // the Burning's still smoke, before there was any that moved
     makeShadows(X.lib, M);
     X.bus.on('rest', () => (dirty = true)); X.bus.on('wake', () => (dirty = true)); X.bus.on('planted', () => blacken()); // (what she's planted greens it that minute)
@@ -462,12 +489,16 @@ void main() {
     }
     tracks.instanceMatrix.needsUpdate = true;
   }
-  /** The lanterns out of doors (land.js): the nearest dozen to her light what's by them (weather.js, dress). */
-  let lamps = null;
-  function nearLamps() {
-    lamps ||= [...(X.lib.landmarks?.lanterns || [])];
-    const p = X.P.pos, d = (l) => (l.x - p.x) ** 2 + (l.z - p.z) ** 2; lamps.sort((a, b) => d(a) - d(b));
-    coat.uLamps.value.forEach((l, i) => { const at = lamps[i], on = at && d(at) < 3000; l.set(on ? at.x : 0, on ? at.y : -999, on ? at.z : 0, on ? l.w : 0); }); // (from fifty-odd paces the flame's all there is to see)
+  /** The lamps out of doors: the nearest sixteen to her light what's by them (weather.js). The farther ones and the last of the row are
+   *  fainter, so none of them comes on or goes out as she walks. The land's lanterns; the Library's own (landmarks.lamps), where there's no
+   *  lantern by; and in each gate, for the four that hang there, two in the middle of the way (landmarks.lanterns: nothing's hung there, so
+   *  there's no ring round them in the fog). */
+  let lamps = null; const LIT = Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 0)), far2 = (l) => (l.x - X.P.pos.x) ** 2 + (l.z - X.P.pos.z) ** 2;
+  const L_ = () => X.lib.landmarks || {}, hung = (l) => !(X.lib.gates || []).some((g) => Math.hypot(l.x - g.p.x, l.z - g.p.z) < 3.4);
+  function nearLamps() { const L = L_().lanterns || []; lamps ||= [...L, ...(L_().lamps || []).filter((b) => !L.some((l) => l.distanceTo(b) < 3.6))]; lamps.sort((a, b) => far2(a) - far2(b)); }
+  function lightLamps(how) {
+    const end = Math.min(3000, lamps?.[LAMPS] ? far2(lamps[LAMPS]) : 3000);
+    LIT.forEach((l, i) => { const at = how > 0.02 && lamps?.[i], w = at ? how * sm(end, end * 0.6, far2(at)) : 0; if (w > 0) l.set(at.x, at.y, at.z, w); else l.set(0, -999, 0, 0); });
   }
   // What's burning. The Burning has a column over every cell of it, always. A place the crews have lit has one great smoke
   // this week, tall enough to be seen over the Library's wall from the lawn, and a lesser one by it; next week, a thin one.
@@ -482,7 +513,13 @@ void main() {
         smokeOf.setXYZW(n, high, wide, thick, heat);
       }
     };
-    const glow = (x, y, z, wide, how) => { if (n < SMOKE) { smokeAt.setXYZW(n, x, y, z, 0.2); smokeOf.setXYZW(n++, 0, wide, how, 2); } };
+    const glow = (x, y, z, wide, how, of = 2) => { if (n < SMOKE) { smokeAt.setXYZW(n, x, y, z, 0.2); smokeOf.setXYZW(n++, 0, wide, how, of); } };
+    for (const l of [...(L_().lanterns || []).filter(hung), ...(L_().lamps || [])]) glow(l.x, l.y, l.z, 1.05, 0.45, 3); // every lamp out of doors has a little light round it, that carries in fog
+    for (const w of L_().warmHoles || []) { glow(w.x, w.y + 0.5, w.z, 1.9, 0.5, 3.4); if (w.y > 10) glow(w.x, w.y + 5.6, w.z, 3.6, 0.3, 3.4); } // and there's a fire at the bottom of a warm well, day and night: seen on the air over it, and up in the Granary's rafters
+    // Three places that were flat at every hour: mist that lies in the Mistwood and over the flowers of the Glow, and sun coming down through the leaves
+    const lie = (x, z, tall, wide, how, of) => { if (n < SMOKE) { smokeAt.setXYZW(n, x, X.lib.height(x, z) - 0.15, z, weekSeed(n, 38)); smokeOf.setXYZW(n++, tall, wide, how, of); } };
+    for (const [x, z, w] of MISTS) lie(x, z, 1.7 + 0.1 * w, w, 0.4, 4);
+    for (const [x, z, w, h] of BEAMS) lie(x, z, h, w, 1, 5);
     // The hearths': every one with a fire in it (hearths.js says which, and where it comes out), and the mill's chimney, where
     // somebeast always has one. And from two there's a thread before she has ever been: they're banked, and they're the two near a
     // hard fight (Lammas Field's, past Gnaw's yard, and the Springhead's, under the Granary).
@@ -604,8 +641,10 @@ void main() {
     // From above, the bank has a top (weather.js): deep at sunrise, and by noon in summer the sun's through it to the grass.
     const high = sm(8, 58, alt) * (1 - g) * day; LAYER.cover = 0.44 - 0.4 * high + 0.08 * night - 0.1 * starry;
     LAYER.drift[0] = -wind.dx * drifted; LAYER.drift[1] = -wind.dz * drifted;
+    lightLamps(Math.max(0.85 * night, red) * D_);
     topLit.copy(pal[6]).multiplyScalar(0.36 * strength * lerp(1, air.sun, 0.7) * sunk * D_ * (0.55 + 0.45 * low));
-    setAir({ sun: useMoon ? moonDir : dir, glow, east: eastCol, eastA: cur.eastA * (0.55 + 0.45 * night) * D_ * (1 - 0.6 * g), sky: horizon, lit: topLit, white: 0.75 * kr });
+    setAir({ sun: useMoon ? moonDir : dir, glow, east: eastCol, eastA: cur.eastA * (0.55 + 0.45 * night) * D_ * (1 - 0.6 * g), sky: horizon, lit: topLit, white: 0.75 * kr, lamps: LIT,
+      edge: edge.copy(pal[6]).multiplyScalar(lerp(0.68, 1, red) * night * D_ * (1 - 0.5 * g) * sunk) });
 
     // the vault
     const seen = dark < 0.5, clearer = 1 - air.cover;
@@ -627,6 +666,9 @@ void main() {
     // smoke
     smoke.visible = seen && smokeGeo.instanceCount > 0;
     smokeU.uAmt.value += ((rung && !shown?.phase ? 0 : 1) - smokeU.uAmt.value) * (snap ? 1 : 1 - Math.exp(-dt / 6));
+    smokeU.uLamp.value = Math.max(night, 0.4 * g);
+    smokeU.uMist.value = kr * (kind === 'fog' ? 1 : kind === 'clear' || kind === 'frost' ? 0.35 + 0.4 * low : 0.25); // more of it in fog, and early and late
+    smokeU.uBeam.value.copy(pal[6]).multiplyScalar(kr * day * strength * 0.2 * lerp(1, air.sun, 0.6) * (1 - g));
     const lum = lerp(1, 0.42, night) * (1 - 0.35 * g); // dark against any sky, and lit by whatever the sky is
     smokeU.uCol.value.setRGB(0.05, 0.042, 0.038).multiply(pal[3]).multiplyScalar(lum); smokeU.uTop.value.setRGB(0.21, 0.185, 0.17).multiply(pal[3]).multiplyScalar(lum * lum).lerp(tmp.copy(horizon).multiplyScalar(0.55), 0.3);
     smokeU.uPale.value.copy(horizon).multiplyScalar(0.6).add(tmp.copy(pal[3]).multiplyScalar(0.3 * pal[5])).add(tmp.copy(pal[6]).multiplyScalar(0.12 * pal[7] * strength)).lerp(tmp.setRGB(0.4, 0.33, 0.33), 0.85 * red) /* under a red sky it's the one thing that isn't */; smokeU.uNight.value = Math.max(night, 0.6 * g);
@@ -637,7 +679,6 @@ void main() {
     const lie = coat.uLie.value, KL = KINDS[kind], ks = snap ? 1 : 1 - Math.exp(-dt / 20);
     lie.x += ((KL.lying || 0) - lie.x) * ks; lie.y = KL.frost && !fair ? 1 - 0.75 * sm(9.5, 13, hour) * day : 0; lie.z += ((KL.wet ? 1 : 0) - lie.z) * ks;
     if (X) { const w = X.mats.water; w.color.setRGB(1, 1, 1).lerp(tmp.setRGB(1.7, 1.75, 1.85), Math.max(lie.x, lie.y) * 0.45); }
-    { const w = Math.max(0.55 * night, red); for (const l of coat.uLamps.value) l.w = l.y > -900 && w > 0.02 ? w : 0; }
     coat.uSway.value.set(wind.dx * 0.012 * (1 + air.wind), wind.dz * 0.012 * (1 + air.wind), time, 0);
     tracks.visible = lie.x > 0.4 && seen && tracks.count > 0;
     const set_ = X?.body.s.settings.shadows, s = set_ === false || !shade.on ? 0 : air.shade * (useMoon ? 0.55 : 1) * (red > 0.5 ? 0.8 : 1) * sm(0, 0.35, strength) * D_;
@@ -656,7 +697,7 @@ void main() {
   let saying = null, sayNext = 0, lookT = 0; // saying: { text, for, by }
   const DUE = [
     ['redsky', () => WORDS.redsky, () => red()],
-    ...Object.keys(WORDS.day).map((k) => [k, () => WORDS.day[k], () => k === kind && !fair && !red() && (k !== 'wind' || season === 'season/autumn') && (k !== 'rain' || weather.rain > 0.3) && (k !== 'frost' || coat.uLie.value.y > 0.5)]),
+    ...Object.keys(WORDS.day).map((k) => [k, () => WORDS.day[k], () => k === kind && !fair && !red() && (k !== 'clear' || night < 0.2) && (k !== 'wind' || season === 'season/autumn') && (k !== 'rain' || weather.rain > 0.3) && (k !== 'frost' || coat.uLie.value.y > 0.5)]),
   ];
   const atGate = () => X.G.at() === 'place/library' && X.lib.gates.some((g) => Math.hypot(X.P.pos.x - g.p.x, X.P.pos.z - g.p.z) < 8); // it says what's beyond it (main.js), and that comes first
   function remark(dt, going) {

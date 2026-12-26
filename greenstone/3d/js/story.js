@@ -531,10 +531,10 @@ export default function make(X) {
     for (; sc.i < sc.steps.length; sc.i++) if (sc.steps[sc.i][2]) sc.steps[sc.i][1](true);
     play = null; X.view = null; if (skipped) dark = 1;
     sc.end?.(skipped);
-    if (!play) { X.crews.asleep = false; bare(false); table(); X.sky.show?.(null); if (P.mode === 'rope') X.stand(P.pos.clone()); settle(); }
+    if (!play) { X.crews.asleep = false; bare(false); table(); X.sky.show?.(null); if (P.mode === 'rope') X.stand(P.pos.clone()); settle(sc.seen); }
   }
-  /** The ordinary camera, put behind her at once, so it's there when the dark lifts. */
-  function settle() { const h = (cam.pitch = stool ? 0.5 : 0.32); cam.yaw = stool ? P.face + 0.75 : P.face + Math.PI; /* on her stool, over the table from her: her face, him beside her, and the folk on their cloths behind */ cam.lookT = 0; cam.pos?.set(P.pos.x + Math.sin(cam.yaw) * Math.cos(h) * cam.dist, P.pos.y + 1 + Math.sin(h) * cam.dist, P.pos.z + Math.cos(cam.yaw) * Math.cos(h) * cam.dist); }
+  /** The ordinary camera, put behind her at once, so it's there when the dark lifts; or, with the hearth behind her, on the side the last of it was `seen` from. */
+  function settle(seen) { const h = (cam.pitch = stool ? 0.5 : 0.32); cam.yaw = stool ? P.face + 0.75 : seen ? Math.atan2(seen[0] - P.pos.x, seen[1] - P.pos.z) : P.face + Math.PI; /* on her stool, over the table from her: her face, him beside her, and the folk on their cloths behind */ cam.lookT = 0; cam.pos?.set(P.pos.x + Math.sin(cam.yaw) * Math.cos(h) * cam.dist, P.pos.y + 1 + Math.sin(h) * cam.dist, P.pos.z + Math.cos(cam.yaw) * Math.cos(h) * cam.dist); }
   const PRESS = ['act', 'strike', 'heavy', 'roll', 'ok', 'back', 'menu', 'sip', 'item', 'map', 'lock'];
   let asked = 0; const pressed = () => PRESS.some((k) => input.hit[k]) || (input.mode === 'touch' && input.any);
   function run(dt) {
@@ -858,7 +858,7 @@ export default function make(X) {
     const cap = (id) => { if (!beaten(id) || G.at(`captain/${id}`) !== LIBRARY) return null; const rig = capRig(id); layer.add(rig.root); if (rig.held && rig.held !== 'trident') rig.show?.(rig.held, false); return { id: `captain/${id}`, rig, h: hash(id), t: 0, pos: rig.root.position, face: 0, act: { a: null }, s: { speed: 0, run: 0, act: null, look: undefined }, path: null, up: null, eats: false, cap: true }; };
     const RIDGE = [lib.hall.x1 - 0.9, 5.62, (lib.hall.z0 + lib.hall.z1) / 2], DOOR = [lib.hall.x1 + 1.5, lib.hall.z0 - 0.9], END = [3.95, T.z + 1.2];
     begin({
-      id: 'lull', len: 44, kind: 'slide', stand: [HAND[0], F.y, HAND[1], Math.PI / 2],
+      id: 'lull', len: 44, kind: 'slide', stand: [HAND[0], F.y, HAND[1], Math.PI / 2], seen: [1.4, -1.6],
       shots: [
         shot(0, 5.2, [16.4, 1.7, 17.4], [22.4, 2.3, 11.6], [17.4, 1.7, 17.0], [23.0, 2.7, 11.6], { up: [22.4, 2.4, 12] }),
         shot(5.2, 8.6, [1.7, 1.75, T.z + 0.45], [4.3, 1.05, T.z + 0.85], [2.1, 1.6, T.z + 0.5], [4.5, 1.1, T.z + 0.9], { back: 0.1, up: [END[0], 1.0, END[1] - 0.3] }), // asleep, with the bell still going, over his shoulder
@@ -935,7 +935,7 @@ export default function make(X) {
   function rope(dt) {
     if (rag) rag.visible = false; if (play || casting) { slack = 0; asks = 0; return; } // a scene has the cord for its own
     if ((asks -= dt) <= 0) { asks = 1; hung = G.at() === LIBRARY && (mayLull() || mayToll()); }
-    slack = Math.max(0, Math.min(1, slack + (hung || tug >= 0 ? dt : -dt) * 0.7)); cord.visible = slack > 0; if (!cord.visible) return;
+    if (!slack && hung) X.sys.sound?.cue?.('letdown', {}, TIP); slack = Math.max(0, Math.min(1, slack + (hung || tug >= 0 ? dt : -dt) * 0.7)); cord.visible = slack > 0; if (!cord.visible) return;
     const t = X.time, fall = sm(slack), g = 0.16 + 0.12 * Math.sin(t * 0.31); tip.set(TIP.x + Math.sin(t * 1.15) * g, TOPR.y - (TOPR.y - TIP.y) * fall, TIP.z + Math.cos(t * 0.97) * g * 1.5); let k = 0;
     if (tug >= 0) { tug += dt; k = tug < 0.5 ? sm(tug / 0.5) : tug < 1.15 ? 1 : 1 - sm((tug - 1.15) / 0.7); if (tug > 0.62 && tug - dt <= 0.62) toll(); if (tug > 5.5) { tug = -1; X.page.root.rotation.x = 0; } v3.set(P.pos.x + Math.sin(P.face) * 0.34, P.pos.y + 1.25 - 0.5 * k, P.pos.z + Math.cos(P.face) * 0.34); tip.lerp(v3, k); } S.heave = k; // in her hands, and let go
     for (let i = 0; i <= links; i++) { const u = i / links, q = u * u; knots[i].set(TOPR.x + (tip.x - TOPR.x) * (k ? u + (q - u) * (1 - k) : q), TOPR.y + (tip.y - TOPR.y) * u, TOPR.z + (tip.z - TOPR.z) * (k ? u + (q - u) * (1 - k) : q)); knots[i].x += Math.sin(t * 1.9 + i * 0.5) * 0.03 * u * (1 - k); } string();
@@ -961,11 +961,28 @@ export default function make(X) {
     daw.pose(dt, { speed: 0, run: 0, act: call ? { a: 'call', k: (dawT - 9) / 0.9 } : null, look: Math.sin(dawT * 0.7) * 0.7 }); if (call && daw.j?.head) daw.j.head.rotation.x -= 0.5;
   }
 
+  // ================================================================ three falls to the same one
+  // When she wakes from the same captain for the third time, one she has fed has got up from Tamsin's table, and it comes and
+  // sits by the fire with her. Nobeast sent it. It says what they say when they come, once she's on her feet (companions.js),
+  // and it walks with her till she sends it home. The once for each captain, if there's room beside her.
+  const CAME = 'story/came', fell = (foe) => subjects((s, p, v) => s.startsWith('event/fall') && p === 'to' && v.some((x) => x.node === foe)).length; let came = null;
+  bus.on('wake', ({ event }) => {
+    came = null; const foe = event && G.one(event, 'to'), K = X.sys.companions, had = body.flag(CAME) || {}; if (!K || !foe?.startsWith('captain/') || had[foe] || beaten(foe.slice(8)) || fell(foe) < 3) return;
+    const hurt = body.flag('company/hurt') || {}, laid = (body.flag('company') || []).find((id) => hurt[id]), knows = K.walked(), rank = (id) => (knows.includes(id) ? 0 : id.startsWith('member/') ? 1 : 2); // first whoever has been out with her before
+    const [id] = [...K.all.keys()].filter((q) => /^(member|captain)\//.test(q) && K.can(q) && !hurt[q] && !K.who().includes(q)).sort((p, q) => rank(p) - rank(q) || (p < q ? -1 : 1)); if (!id) return;
+    let on = K.join(id); if (!on && laid) { K.stay(laid); on = K.join(id); K.all.get(id).for = laid; } // whoever went home hurt has its supper, and this one has its place
+    if (on) { came = { id, t: 0 }; body.flag(CAME, { ...had, [foe]: 1 }); } // (with a friend beside her as it is, there's no room, and nobeast comes)
+  });
+  function comes(dt) {
+    const b = X.sys.companions?.beside?.(came.id), l = b?.lines?.with?.[0]; if (!l || (came.t += dt) > 40) { came = null; return; }
+    if (came.t > 1.2 && !X.sys.murmur?.now && X.murmur?.({ id: `company/${came.id}/with`, who: came.id, text: l, r: 16, rank: 2, through: true, over: true, up: 1.3 * (b.K?.wear?.size || 1.1) }) !== false) came = null;
+  }
+
   // ================================================================ what a system gives back
   let shelving = false; bus.on('find', ({ id, kind }) => { if (id === LEDGER && kind === 'shelved') shelving = true; });
   let first = true, seenCast = state() === 'cast' || state() === 'rung', pending = false, eighth = false;
   bus.on('company', () => { if (first || play) return; besiege(); if (state() === 'rung') table(); });
-  bus.on('fired', ({ f }) => { if (f.machine === BELL && f.transition === 'cast' && !play && !casting) casting = pending = true; else if (f.machine === BELL && f.transition === 'receive8') eighth = true; }); // Delve did it, in the middle of a talk: the scene comes when he's done
+  bus.on('fired', ({ f }) => { if (f.machine === BELL && f.transition === 'cast' && !play && !casting) casting = pending = true; else if (f.machine === BELL && f.transition === 'receive8') { eighth = true; body.flag('story/eighth', 1); } }); // Delve did it, in the middle of a talk: the scene comes when he's done
   return {
     cast, shelve, ring, lull, WORDS, days: () => day, outs: () => [...mine.values()].filter((b) => b.far && b.rig.root.visible).map((b) => [...b.pos.toArray(), b.id]), get stool() { return sitting(); }, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; },
     /** Where one of them is standing at the gates, or null: companions.js asks, so she can have it walk with her from there. */
@@ -1006,7 +1023,7 @@ export default function make(X) {
     sync() { hang(); putBy(); leavings(); if (!first) besiege(); if (!play || play.id === 'ending') table(); },
     update(dt) {
       if (first) { // the first step: whatever the world is halfway through, go on with
-        first = false; if (state() === 'rung' && !body.flag('story/ended')) { if (left().length) supper(); else ending(); } else { besiege(); table(); }
+        first = false; if (state() === 'rung' && !body.flag('story/ended')) { if (left().length) supper(); else ending(); } else { eighth ||= !!body.flag('story/eighth') && mayCast() && G.at() === LIBRARY; besiege(); table(); } // (shut with all eight in his hands and none of them in the fire: he's been waiting. Up at the Granary without her, the fox can't be fought)
       }
       if (shelving && !ui.modal && !play) { shelving = false; shelve(); }
       atHer(); if (bid && !play && Math.hypot(P.pos.x - F.x, P.pos.z - F.z) < 8) { bid = false; const w = says(); if (w?.id === 'delve/ring') X.murmur?.({ ...w, over: true }); }
@@ -1016,7 +1033,7 @@ export default function make(X) {
       if (play) run(dt); else if (after && (wait -= dt) <= 0) { const f = after; after = null; f(); }
       if (food) setting(dt);
       if (play || dark > 0) { X.fade = dark; dark = Math.max(0, dark - dt * 1.7); }
-      posts();
+      posts(); if (came && !play && !X.paused && !ui.modal) comes(dt);
       // Mercy, swinging: a slow pendulum, and her tongue a little behind her
       if (mercy.visible && (Math.abs(swing) > 1e-3 || Math.abs(swingV) > 1e-3)) { swingV += (-5.2 * swing - 0.32 * swingV) * dt; swing += swingV * dt; mercy.rotation.x = swing; clap.rotation.x = -swing * 0.7 - swingV * 0.08; }
       const rung = state() === 'rung'; let n = 0;

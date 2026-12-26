@@ -107,7 +107,7 @@ const WORDS = {
     'book/ledger': ['Tally\'s ledger', 'Everything in the fields, counted.', 'new'],
   },
   piece: ['A piece of Mercy', 'design'],
-  honey: ['Honeycomb', 'One more sip of cordial at every hearth.', 'v1'], // the name when she takes it; the rest is in the satchel
+  honey: ['Honeycomb', 'One more sip of cordial.', 'v1, less "at every hearth": only if she rests there'], // the name when she takes it; the rest is in the satchel
   store: ['{n} acorns, somebeast\'s winter store.', 'v1'],
   // The calendar hangs open at where the year is: the next of the design's festivals, whose it is, and when, up to the last
   // week of the season it's on (moments.js, FEASTS). The other pages turn up when their seasons do. Autumn's week is there
@@ -134,6 +134,8 @@ const WORDS = {
   },
   stone: { boundary: ['the boundary stone', 'new'], barrow: ['the barrow stone', 'new'], post: ['the writing on the post', 'new'], lammas: ['the stone in the grass', 'new'], door: ['the stone by the gate', 'new'], board: ['the board', 'new'], pellets: ['the owl pellets', 'new'], gap: ['the gap on the shelf', 'new'] },
 };
+// What's all in the picture. She looks, and the view comes round to it, and nothing's said. (The facts' own text is in the satchel, for a page who wants it.)
+const QUIET = new Set(['chalkfigure', 'emptyautumn', 'flintpicks', 'hedgedoors', 'hedgeoaks', 'kilns', 'potheap', 'sapling', 'staddlestones', 'stumps', 'tallytoken', 'tollgate'].map((k) => `detail/${k}`));
 const say = (w, vars = {}) => w[0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 const Cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 
@@ -465,7 +467,7 @@ export default function make(X) {
   // The 2D game's stones. Words only: the facts say nothing about them, so nothing is fired and nothing hangs on them.
   const stones = [
     ['boundary', 'place/hedge', 'tall', [44.2, 31, -Math.PI / 2]], ['barrow', 'place/barrows', 'tall', [cellX(1.05), cellZ(1.05), 0.3]], ['post', 'place/hillfoot', 'post', [76, 4.6, -Math.PI / 2]],
-    ['lammas', 'place/lammas', 'sunk', [cellX(5.35), cellZ(6.2), 0]], ['door', LIBRARY, 'sunk', [-45.4, 3.4, Math.PI / 2]], ['board', 'place/fields', 'board', [cellX(4) + 5, cellZ(3.5) - 4.4, Math.PI / 2]],
+    ['lammas', 'place/lammas', 'sunk', [cellX(5.35), cellZ(6.2), 0]], ['door', LIBRARY, 'sunk', [-43.4, 7.4, Math.PI / 2]], ['board', 'place/fields', 'board', [cellX(4) + 5, cellZ(3.5) - 4.4, Math.PI / 2]],
     ['pellets', 'place/barnloft', 'pellets', lib.arenas?.['place/barnloft'] && [lib.arenas['place/barnloft'].center.x - 5.6, lib.arenas['place/barnloft'].center.z + 5.2, 2.2, a['place/barnloft'].y]],
   ].filter(([, place, , at]) => a[place] && at).map(([k, place, shape, at]) => { const s = spot(`stone/${k}`, place, at); draw(s, STONES[shape], place); return { id: k, kind: 'stone', place: X.regionOf(s.pos.clone().setY(s.pos.y + 0.1)) || place, pos: s.pos, face: s.face, r: 2.5, label: say(WORDS.stone[k]) }; });
 
@@ -562,7 +564,7 @@ export default function make(X) {
     if (turnTo && !X.view && !X.sys.combat?.inFight && P.mode === 'walk') {
       // round to whichever side of her face is open, near the way the camera already looks
       const from = new THREE.Vector3(P.pos.x, P.pos.y + 1.1, P.pos.z);
-      for (const t of [2.6, -2.6, 1.9, -1.9]) { const y = P.face + Math.PI + t; front.set(P.pos.x + Math.sin(y) * 4.7, P.pos.y + 1.6, P.pos.z + Math.cos(y) * 4.7); if (X.clearTo(from, front) > 4.6) { eye.copy(front); held.yaw = y; X.view = shot; break; } }
+      for (const t of [2.6, -2.6, 1.9, -1.9, 3.14, 1.2, -1.2]) { const y = P.face + Math.PI + t; front.set(P.pos.x + Math.sin(y) * 4.7, P.pos.y + 1.6, P.pos.z + Math.cos(y) * 4.7); if (X.clearTo(from, front) > 4.6 && !X.crossed?.(from, front)) { eye.copy(front); held.yaw = y; X.view = shot; break; } }
     }
   }
   function endHeld() { held = null; heldAt.visible = false; if (X.view === shot) X.view = null; }
@@ -798,7 +800,7 @@ export default function make(X) {
   function tell(s, got) {
     if (s.kind === 'sign') body.flag(`finds/read/${s.id}`, 1);
     bus.emit('find', { id: s.id, kind: s.kind }); left = { s, x: P.pos.x, z: P.pos.z };
-    ui.look(textOf(s.id), { id: s.id }); dawn(got, 2.4);
+    const t = QUIET.has(s.id) ? '' : textOf(s.id); if (t) ui.look(t, { id: s.id }); dawn(got, t ? 2.4 : 1.2);
   }
   let left = null; // what she has just looked at or read, till she steps away from it: the press that shuts a book doesn't open it
   let dawning = null; const dawn = (got, t) => { if (!got.length) return; if (dawning) got = [...dawning.got, ...got]; dawning = { got, t }; };
@@ -833,7 +835,10 @@ export default function make(X) {
   const legible = () => G.one('mercy/bell', 'whole') === YES || ['piece/hollowhorn'].some((p) => G.holds(p, 'npc/delve'));
   // (The turned earth isn't hers to look at: the squirrel tells it better, and people.js has her know it from that.)
   const PLAIN = new Set(['pellets', 'gap']); // of the stones, these have no writing on them
-  const there = (s) => s.id === 'detail/squirrelcache' ? false : s.id === 'gap' ? !carrying && G.one('book/ledger', 'at') !== LIBRARY : s.id === 'detail/inscription' ? legible() : s.id === 'detail/tamsinlid' ? G.holds('tool/lid') || (known(s.id) && !G.holds('tool/lid', 'npc/tamsin')) : LATER[s.id] ? LATER[s.id]() : s.id === 'detail/sling' ? G.at('squirrel/red1') === s.place && !G.one('tool/sling', 'heldBy') : true;
+  // And what isn't so any more isn't said: the owl's pellets, once she's put the owl off its beam; the fox's trade, once Mercy has rung; the week with nothing in it.
+  const rung = () => G.one('mercy/bell', 'rung') === YES, PAST = { pellets: () => G.one('captain/hollowhorn', 'beaten') === YES, 'book/calendar': () => rung() && season() === 'season/autumn', ...Object.fromEntries(['emptyautumn', 'kindling', 'sackline', 'stumps', 'tollgate'].map((k) => [`detail/${k}`, rung])) };
+  // (Nor the squirrel, who's there to be spoken to: with the sling in her paws she's seen it, people.js.)
+  const there = (s) => PAST[s.id]?.() || s.id === 'detail/squirrelcache' || s.id === 'detail/sling' ? false : s.id === 'gap' ? !carrying && G.one('book/ledger', 'at') !== LIBRARY : s.id === 'detail/inscription' ? legible() : s.id === 'detail/tamsinlid' ? G.holds('tool/lid') || (known(s.id) && !G.holds('tool/lid', 'npc/tamsin')) : LATER[s.id] ? LATER[s.id]() : true;
   function prompt() {
     if (crawl || gaze || held && held.t < 0.8) return null;
     const here = G.at(); let best = null, bd = 9;
@@ -856,7 +861,7 @@ export default function make(X) {
     if (carrying) { const d = dist(shelf.pos); if (d < 2.4 && here === LIBRARY) consider(d, d < 2.2 ? 1.6 : 0.6, shelvePrompt, carrying); }
     for (const s of looks) {
       if (s.place !== here || s === left?.s || Math.abs(s.pos.y - P.pos.y) > 2 || !there(s)) continue;
-      const d = dist(s.pos), old = s.kind === 'stone' || s.kind === 'sign' ? body.flag(`finds/read/${s.id}`) : known(s.id), plain = s.kind === 'detail' || PLAIN.has(s.id);
+      const d = dist(s.pos), old = s.kind === 'stone' || s.kind === 'sign' ? body.flag(`finds/read/${s.id}`) : known(s.id), plain = s.kind === 'detail' || PLAIN.has(s.id); if (old && QUIET.has(s.id)) continue; // once is enough
       // what she's already seen is quiet: only standing still by it brings it back. And a thing with writing on it comes before a thing without
       const to = !old && faces(s.pos, d), full = to && d < 1.9;
       if (d < (old ? Math.min(2, s.r) : s.r) && (!old || X.speed < 0.5)) consider(full ? d * 0.35 : d, old ? 0.2 : full && d < 1.5 && s.id === 'gap' ? 1.5 /* Rue sits a pace from it and always has something to say: turned to the shelf, she's turned from Rue */ : full ? (plain ? 1 : 1.1) : d < 1.5 && !old ? 0.9 : to ? 0.6 : 0.4, plain ? lookPrompt : readPrompt, s);
@@ -864,7 +869,7 @@ export default function make(X) {
     return best && best();
   }
   const above = (s) => new THREE.Vector3(s.pos.x + Math.sin(s.face || 0) * 0.4, s.pos.y + 0.9, s.pos.z + Math.cos(s.face || 0) * 0.4); // what hangs on the hall's walls isn't offered through them (main.js): a little out from it
-  const takePrompt = (t) => ({ text: say(WORDS.act.take, { it: t.id.startsWith('piece/') ? G.one(t.id, 'name') || 'the piece of Mercy' : X.thing(t.id).replace(/^a /, 'the ') }), go: () => {}, f: t.f }); // the moment follows from the firing
+  const takePrompt = (t) => ({ text: say(WORDS.act.take, { it: t.id.startsWith('piece/') ? G.one(t.id, 'name') || 'the piece of Mercy' : X.thing(t.id).replace(/^a /, 'the ') }), go: () => {}, f: t.f, at: new THREE.Vector3(t.pos.x, t.y + 0.5, t.pos.z) }); // the moment follows from the firing
   const toolWord = (id) => Cap(id ? X.thing(id) : '');
   // Turned back from a closed way: what she sees, and the second time she comes without it, what it wants.
   const turns = new Map();
@@ -897,7 +902,7 @@ export default function make(X) {
     for (const g of gates) { const shut = G.one(g.way, 'passable') !== YES; if (!shut && g.shut) opened(g, !g.seals.length && primed && g.ends.includes(G.at()) && near(g.box, P.pos) < 40); g.shut = shut; if (g.crawl) for (const m of g.meshes) m.visible = shut; }
     const has = new Set(TOOLIDS.filter((id) => G.holds(id)));
     if (carries) for (const id of has) if (!carries.has(id) && !waiting.includes(id)) waiting.push(id);
-    carries = has;
+    carries = new Set([...(carries || []), ...has]); // (what she's put by and takes up again isn't new to her)
     carrying = G.holds('book/ledger') ? 'book/ledger' : null; shelved.visible = G.one('book/ledger', 'at') === LIBRARY;
     for (const s of sights) if (s.later) { const on = LATER[s.id](); for (const m of s.later) m.visible = on; }
     turnSeason();
@@ -921,6 +926,8 @@ export default function make(X) {
   // ---------------------------------------------------------------- every step
   const star = new THREE.Mesh((() => { const g = new THREE.BufferGeometry(), v = [], w = 0.07; for (const [x, y] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) v.push(0, 0, 0, x * 0.5 - y * 0 , y * 0.5, 0, 0, 0, 0); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.5, 0, -w, 0, 0, w, 0, 0, 0, -0.5, 0, w, 0, 0, -w, 0, 0, 0.5, 0, 0, 0, w, 0, 0, -w, 0, -0.5, 0, 0, 0, -w, 0, 0, w, 0], 3)); return g; })(), new THREE.MeshBasicMaterial({ color: 0xfff8d8, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
   star.renderOrder = 4; layer.add(star);
+  // The hook on the rail has waited for her lid all this time. When it's all over it catches the light, until she's hung it there once (story.js has the prompt).
+  const waits = (s) => { if (s.id !== 'detail/tamsinlid' || !rung() || !body.flag('story/ended') || body.flag('finds/hung')) return false; if (G.holds('tool/lid')) return true; if (G.holds('tool/lid', 'npc/tamsin')) body.flag('finds/hung', 1); return false; };
   let glint = null, glintT = 0, came = 0;
   function update(dt) {
     const t = X.time, here = G.at();
@@ -969,7 +976,7 @@ export default function make(X) {
       moteMesh.instanceMatrix.needsUpdate = true;
     } else moteMesh.visible = false;
     // one small star over the nearest thing she hasn't looked at, now and then: enough to turn her head, not to lead her
-    if ((glintT -= dt) <= 0) { glintT = 0.4; glint = null; let bd = 13; for (const s of looks) { if (s.place !== here || s.kind === 'stone' || !there(s) || known(s.id)) continue; const d = dist(s.pos); if (d < bd && Math.abs(s.pos.y - P.pos.y) < 5) { bd = d; glint = s; } } for (const n of NOOKS) if (!n.got && n.place === here && (!n.seal || n.open)) { const d = dist(n.pos); if (d < bd && Math.abs(n.pos.y - P.pos.y) < 5) { bd = d; glint = n; } } }
+    if ((glintT -= dt) <= 0) { glintT = 0.4; glint = null; let bd = 13; for (const s of looks) { if (s.place !== here || s.kind === 'stone' || (known(s.id) && !waits(s)) || !there(s)) continue; const d = dist(s.pos) - (known(s.id) ? 9 : 0); if (d < bd && Math.abs(s.pos.y - P.pos.y) < 5) { bd = d; glint = s; } } for (const n of NOOKS) if (!n.got && n.place === here && (!n.seal || n.open)) { const d = dist(n.pos); if (d < bd && Math.abs(n.pos.y - P.pos.y) < 5) { bd = d; glint = n; } } }
     const beat = (t % 2.4) / 0.7; star.visible = !!glint && beat < 1 && !X.sys.combat?.inFight && !X.sys.story?.scene;
     if (star.visible) { star.position.set(glint.pos.x, glint.pos.y + 1.25, glint.pos.z); star.scale.setScalar(0.75 * Math.sin(beat * Math.PI)); }
   }

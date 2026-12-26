@@ -109,7 +109,7 @@ export default function make(X) {
     else {
       const own = b.id.startsWith('member/') && X.crews.beast?.(b.id); // the face she got to know in its crew
       const wear = b.id === WICK ? { size: 1.02, cloth: 0x2f64b0, straw: true, scarf: 0xe8e0c8 } /* people.js, CAST */ : { cloth: CLOTH[kin(b.id)], ...(b.kind === 'hedgehog' ? { scarf: 0xe8dcc0 } : n % 2 ? { scarf: 0xe8dcc0 } : { band: 0xe8dcc0 }) };
-      b.rig = own ? own.make({ ...b.K.wear, size: undefined }) : makeBeast(b.kind, { ...b.K.wear, ...wear, size: (b.K.wear.size || 1) * (wear.size || 1) });
+      const held = [b.K.wear.held, b.id.startsWith('member/') && 'bowl'].filter(Boolean); b.rig = own ? own.make({ ...b.K.wear, held, size: undefined }) : makeBeast(b.kind, { ...b.K.wear, ...wear, held, size: (b.K.wear.size || 1) * (wear.size || 1) });
     }
     if (b.kind === 'hedgehog') { // arrows it has taken, standing in its spines until it's rested
       const q = new THREE.InstancedMesh(shaft, shaftMat, 7), m = new THREE.Matrix4(), e = new THREE.Euler(), r = new THREE.Quaternion();
@@ -122,7 +122,15 @@ export default function make(X) {
 
   /** What it says, over its own head while nothing stops (murmur.js), and not twice running. */
   function say(b, k, t = 3, must = false) { const l = b.lines[k]; if (!l) return; const it = b.turns[k] !== undefined ? l[b.turns[k]++ % l.length] : pick(l); speak(b, it, t, must); }
-  function speak(b, it, t, must) { if ((ui.looking && !combat()?.inFight) || (dumb > 0 && !must)) return; X.murmur?.({ id: `company/${b.id}/${it}`, who: b.id, text: it, r: 16, rank: 2, through: true, over: true, up: 1.3 * (b.K?.wear?.size || 1.1) }); b.said = X.time; quiet = 25 + Math.random() * 25; }
+  function speak(b, it, t, must) { if ((ui.looking && !combat()?.inFight) || (dumb > 0 && !must)) return false; const ok = X.murmur?.({ id: `company/${b.id}/${it}`, who: b.id, text: it, r: 16, rank: 2, through: true, over: true, up: 1.3 * (b.K?.wear?.size || 1.1) }) !== false; b.said = X.time; quiet = 25 + Math.random() * 25; return ok; }
+  /** What it shouts in a fight. One thing, the once, and in the next fight not that one again; and what she's been told three times she isn't told for another
+   *  week. (Two of a kind have the one voice.) What it does, it does as often as it likes, and says nothing. */
+  let bout = 0, calmT = 99;
+  function shout(b) {
+    const l = b.lines.act, v = b.turns, key = `${b.id === WICK ? 'wick' : b.kind}/`; if (!l || v.bout === bout) return; const told = body.flag('company/shouts') || {}, week = body.s.weeks || 0;
+    const times = (i) => { const [n, w] = told[key + i] || [0, 0]; return n < 3 ? n : week > w ? 0 : 9; }, i = l.map((_, k) => k).filter((k) => times(k) < 9 && !(v.was === k && v.wasIn === bout - 1)).sort((p, q) => times(p) - times(q))[0];
+    if (i === undefined || !speak(b, l[i])) return; v.bout = v.wasIn = bout; v.was = i; body.flag('company/shouts', { ...told, [key + i]: [times(i) + 1, week] });
+  }
   bus.on('captain', (e) => { if (!e.on && e.won) { dumb = 40; if (hello) hello.t = Math.max(hello.t, 45); quiet = Math.max(quiet, 90); } }); // he's had his say, sitting there. Nobeast talks over it
   const rung = () => G.one('mercy/bell', 'state') === 'rung', quit = () => rung() || G.one('captain/tally', 'beaten') === 'status/yes'; // quit: there's nothing left to run from
   /** Does she see it clear of anybeast else, so that words over its head are its own? */
@@ -260,6 +268,14 @@ export default function make(X) {
     for (let k = 0; k < 12; k++) { const t = (k * TAU) / 12, ux = Math.sin(t), uz = Math.cos(t); if ([0.35, 0.9].some((h) => X.solidBetween(b_.set(P.pos.x, P.pos.y + h, P.pos.z), c_.set(P.pos.x + ux * 2.3, P.pos.y + h, P.pos.z + uz * 2.3)))) continue; if (floorAt(P.pos.x + ux * 1.5, P.pos.y, P.pos.z + uz * 1.5) === null) continue; n++; x += ux; z += uz; }
     const L = Math.hypot(x, z); round_.shut = n > 0 && n <= 6 && L > 0.6; if (round_.shut) { round_.x = x / L; round_.z = z / L; }
   }
+  // A stair, a bank, a wall's top or a lane: there's no room beside her, and whoever's at her heels is all the lens can see. So there they come after it: the lens goes by, and then they do.
+  const strait = { t: 0, on: 0, n: 4 };
+  function straits(dt) {
+    strait.on = Math.max(0, strait.on - dt); if ((strait.t -= dt) > 0) return; strait.t = 0.15; const p = P.pos, q = crumb(cn - 4), L = flat(p, q), v = Math.hypot(P.vel.x, P.vel.z); if (P.mode !== 'walk' || cn < 5) return;
+    const edge = (k) => { const x = p.x + ahead.z * k, z = p.z - ahead.x * k; if (X.solidBetween(b_.set(p.x, p.y + 0.7, p.z), c_.set(x, p.y + 0.7, z))) return true; const y = floorAt(x, p.y, z); return y === null || Math.abs(y - p.y) > 0.9; };
+    if ((L > 1 && L < 6 && Math.abs(p.y - q.y) > 0.22 * L) || ((v > 0.5 || strait.on > 0) && edge(1.35) && edge(-1.35))) strait.on = 0.9;
+    const heels = Math.abs(diff(eye(), Math.atan2(-ahead.x, -ahead.z))) < 1; strait.n = heels ? Math.min(16, Math.ceil((flat(camera.position, p) + 1.7) / 0.65)) : 5; // (where she's looked at from the side, or from before, two or three paces will do)
+  }
   /** How badly a place is in the only way out: 0 if it isn't, or there's another. */
   function corks(x, z) { if (!round_.shut) return 0; const dx = x - P.pos.x, dz = z - P.pos.z, on = dx * round_.x + dz * round_.z, by = Math.abs(dx * round_.z - dz * round_.x), d = Math.hypot(dx, dz); return Math.max(0, 2.5 - d) * 4 + (on > -0.5 && on < 5.5 ? Math.max(0, 1.3 - by) * 3 : 0) + (on < 0 ? 4 : 0); }
   /** She's coming at it. It's out from in front of her at once: to whichever side there's room; or if there's none, on out ahead of her; or if that's the wall, past her and out. */
@@ -292,9 +308,9 @@ export default function make(X) {
     b.jam -= dt; b.gotT -= dt; if (b.nook && !going) { b.gotT = 0.4; b.got.copy(b.pos); } else if (b.gotT <= 0) { // it wants to be somewhere and it isn't getting there: up against a table's end, or a post. The way she went, then, and round whatever it is by one side or the other
       const held = b.want > 1 && flat(b.pos, b.got) < 0.35; b.gotT = 0.4; b.got.copy(b.pos); if (held) { b.jam = 1.8; b.dodge = 0.45; b.side *= -1; b.eyeT = 0; b.ci = Math.max(1, cn - N + 5); }
     }
-    b.idle = going ? 0 : b.idle + dt; b.roam = going ? b.roam + dt : 0;
+    b.idle = going ? 0 : b.idle + dt; b.roam = going ? b.roam + dt : 0; const file = strait.on > 0 && !fight && !aims(); if (file) b.nook = null;
     if (b.clear && b.jam <= 0 && fight) { b.nook = null; b.ci = cn; const q = post(b, dt, i); b.want = off = go(b, dt, q.x, q.z, 5.2, 0.25); return d; }
-    if (b.clear && b.jam <= 0 && !going) { // she has stopped, and in a moment so has it
+    if (b.clear && b.jam <= 0 && !going && !file) { // she has stopped, and in a moment so has it
       b.ci = cn; b.met = 0; if (aims()) { const q = behind(b, i); go(b, dt, q.x, q.z, 4, 0.3); b.nook = null; return d; }
       if (b.nook && (flat(b.nook, P.pos) > (round_.shut ? 7 : 4) + (b.tail ? 0.8 : 0) || flat(b.nook, P.pos) < (round_.shut ? 1.5 : 1) || (round_.shut && b.idle > 0.3 && !b.corked && corks(b.nook.x, b.nook.z) > 0.8))) b.nook = null;
       b.shut = b.nook && b.idle > 1 && veil(Math.atan2(b.nook.x - P.pos.x, b.nook.z - P.pos.z)) > 0.25 ? (b.shut || 0) + dt : 0; if (b.shut > 1.4) { b.nook = null; b.shut = 0; } // she has turned to look round, and it's sat in the middle of it
@@ -304,12 +320,12 @@ export default function make(X) {
     if (b.nook && going) { // a step or two of hers isn't leaving: it lets her come up to it, and gets up when she's off, or when it's where she's putting her feet
       const over = Math.abs(diff(Math.atan2(ahead.x, ahead.z), at)) < 0.9 && d < 0.95; if (flat(b.nook, P.pos) < 3.6 + (b.tail ? 0.8 : 0) && !over && b.clear && !aims()) { b.ci = cn; go(b, dt, b.nook.x, b.nook.z, 2, 0.12); return d; } b.nook = null;
     }
-    if (b.clear && b.jam <= 0) {
+    if (b.clear && b.jam <= 0 && !file) {
       const q = behind(b, i); b.freeT -= dt; if (b.freeT <= 0) { b.freeT = 0.15; const y = floorAt(q.x, P.pos.y, q.z); b.free = y !== null && Math.abs(y - P.pos.y) < 0.9 && !X.solidBetween(b_.set(P.pos.x, P.pos.y + 0.6, P.pos.z), c_.set(q.x, y + 0.6, q.z)); }
       if (b.free) { b.ci = cn; to = q; off = go(b, dt, to.x, to.z, fast, 0.3); }
     }
     if (!to) { // out of sight of her, or there's only room for one at a time: by the way she went, and in a file
-      const last = b.clear && b.jam <= 0 ? cn - 3 - i * 2 : cn; b.eyeT = (b.eyeT || 0) - dt; if (b.eyeT <= 0) { b.eyeT = 0.3; let k = last; const k0 = Math.max(1, b.ci, cn - N + 5); while (k > k0 && !open_(b, crumb(k))) k -= k > last - 8 ? 1 : 3; b.ci = Math.max(k, k0); } // for the furthest along it that it can walk straight to
+      const last = file ? cn - strait.n - i * 2 : b.clear && b.jam <= 0 ? cn - 3 - i * 2 : cn; b.eyeT = (b.eyeT || 0) - dt; if (b.eyeT <= 0) { b.eyeT = 0.3; let k = last; const k0 = Math.max(1, b.ci, cn - N + 5); while (k > k0 && !open_(b, crumb(k))) k -= k > last - 8 ? 1 : 3; b.ci = Math.max(k, k0); } // for the furthest along it that it can walk straight to
       if (b.ci > last) off = go(b, dt, b.pos.x, b.pos.z, 0) * 0; else {
         if (b.ci < last && flat(b.pos, crumb(b.ci)) < 0.6) b.ci++; const q = crumb(b.ci); fast = Math.max(5.2, sp + 2.2); const w = (b.dodge -= dt) > 0 ? b.side : 0; b.slim = 0.2;
         off = go(b, dt, q.x + (q.z - b.pos.z) * w * 2, q.z - (q.x - b.pos.x) * w * 2, d > 6 ? fast + 1.2 : fast, b.ci === cn ? 0.9 : b.ci >= last ? 0.2 : -1.2); } // (not slowing for each)
@@ -330,6 +346,7 @@ export default function make(X) {
   /** The beast the trouble's about: the one she's watching, or the nearest that's up. */
   function trouble() { let f = X.lock?.alive && fighting(X.lock) ? X.lock : null, bd = 14; if (!f) for (const q of foes()) if (fighting(q) && flat(q.pos, P.pos) < bd) { bd = flat(q.pos, P.pos); f = q; } return f; }
   const from_ = (f, p) => Math.atan2(p.x - f.pos.x, p.z - f.pos.z);
+  const inShot = (t) => Math.max(0, Math.abs(t) - 0.6) * 3 + Math.max(0, 0.24 - Math.abs(t)) * 8; // to one side of the picture, and in it
   /** Past the beast from her, a little to one side: a loose half-ring, with her way back left open. Against a captain, right back at the edge of his ground, behind neither of them. */
   function post(b, dt, i) {
     const f = trouble(), big = duel(); if (!f) { slot.x = b.pos.x; slot.z = b.pos.z; return slot; }
@@ -339,13 +356,15 @@ export default function make(X) {
       for (let k = 0; k < 14; k++) {
         const t = big ? (k / 14) * TAU : h + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.24, R = big ? (c ? c.r - 0.2 - (k % 2) * 0.5 : 6.4) : f.r + 2.3 + (n % 2) * 0.5 + (k % 3) * 0.35, o = big && c ? c.center : f.pos, x = o.x + Math.sin(t) * R, z = o.z + Math.cos(t) * R;
         const u = Math.atan2(x - P.pos.x, z - P.pos.z), d = Math.hypot(x - P.pos.x, z - P.pos.z), e = Math.hypot(x - f.pos.x, z - f.pos.z);
-        let c_t = Math.hypot(x - b.pos.x, z - b.pos.z) * 0.22 + (had ? Math.hypot(x - wasX, z - wasZ) * 0.2 : 0) + Math.max(0, 0.6 - Math.abs(diff(lens, u))) * 6 + Math.max(0, 0.8 - Math.abs(diff(out, u))) * 5 + Math.max(0, (big ? 4 : 2.6) - d) * 2 + Math.max(0, (big ? 5 : 1.6) - e) * 2 + (big || Math.abs(diff(h, t)) > 1.4 ? 0 : 3) + corks(x, z) + (inWay(x, P.pos.y, z) ? 2 : 0);
+        let c_t = Math.hypot(x - b.pos.x, z - b.pos.z) * 0.22 + (had ? Math.hypot(x - wasX, z - wasZ) * 0.2 : 0) + Math.max(0, 0.6 - Math.abs(diff(lens, u))) * 6 + Math.max(0, 0.8 - Math.abs(diff(out, u))) * 5 + Math.max(0, (big ? 4 : 2.6) - d) * 2 + Math.max(0, (big ? 5 : 1.6) - e) * 2 + (big || Math.abs(diff(h, t)) > 1.4 ? 0 : 3) + corks(x, z) + (inWay(x, P.pos.y, z) ? 2 : 0) + (big && b.kind === 'vole' && X.time > (b.bow || 0) - 3 ? inShot(diff(lens + Math.PI, u)) : 0);
         for (const q of bodies()) if (q !== b) { const w = q.post && q.posted ? q.post : q.pos, g = Math.hypot(w.x - x, w.z - z); if (g < 1.1) c_t += (1.1 - g) * 4; } for (const q of foes()) if (q !== f && fighting(q)) { const g = Math.hypot(q.pos.x - x, q.pos.z - z); if (g < 1.6) c_t += (1.6 - g) * 3; }
         if (c_t >= bs) continue; const y = floorAt(x, f.ground, z); if (y === null || Math.abs(y - b.ground) > 1.3 || X.solidBetween(b_.set(b.pos.x, b.ground + 0.7, b.pos.z), d_.set(x, y + 0.7, z))) continue; bs = c_t; b.post.set(x, y, z); b.posted = true;
       }
       if (bs === 1e9) { b.posted = false; b.post.copy(b.pos); } // no room to: it stays where it is
     }
-    slot.x = b.post.x; slot.z = b.post.z; return slot;
+    slot.x = b.post.x; slot.z = b.post.z;
+    if (A && flat(b.post, b.pos) > 2.5) { const o = A.center, a0 = Math.atan2(b.pos.x - o.x, b.pos.z - o.z), w = diff(a0, Math.atan2(b.post.x - o.x, b.post.z - o.z)), R = Math.max(flat(b.post, o), Math.min(A.r, flat(b.pos, o))); if (Math.abs(w) > 0.7) { slot.x = o.x + Math.sin(a0 + Math.sign(w) * 0.5) * R; slot.z = o.z + Math.cos(a0 + Math.sign(w) * 0.5) * R; } } // round his ground, not across it
+    return slot;
   }
   const bodies = () => along.map((id) => all.get(id)).filter((b) => b?.mode === 'with').flatMap((b) => (b.tail ? [b, ...b.tail] : [b]));
   const crewed = (f) => (f.node || '').startsWith('member/'); // Tally's own. Till she stands up to them they're only after the scruff of her neck, and nobeast draws blood over that
@@ -355,7 +374,7 @@ export default function make(X) {
     if (f && (!fighting(f) || low(f) || b.inT > 2.4 || flat(f.pos, P.pos) > 9)) { b.in = null; b.cd = Math.max(b.cd, 0.6); return false; }
     if (!f) {
       if (big) { b.wait_ = b.waitF === big ? (b.wait_ || 0) + dt : Math.random() * 3; b.waitF = big; } const due = big && b.wait_ > WAITS && big.life > big.maxLife * LEAVE; // (it doesn't stand there all day, either. The last of him's hers)
-      if (b.cd > 0 || (big && !need() && !due) || bodies().filter((q) => q.in || q.mv).length > 1) return false; let bs = 9; const n = foes().filter(fighting).length;
+      if (b.cd > 0 || (big && !need() && !due) || (big && b.kind === 'vole') /* it has a bow */ || bodies().filter((q) => q.in || q.mv).length > 1) return false; let bs = 9; const n = foes().filter(fighting).length;
       for (const q of foes()) { if (!fighting(q) || low(q) || (big && !q.boss)) continue; const c = flat(q.pos, b.pos) * 0.6 + flat(q.pos, P.pos) * 0.4 + (q === X.lock && n > 1 ? 1.5 : 0) + (q.life <= q.maxLife * LEAVE ? 2 : 0); if (c < bs) { bs = c; f = q; } }
       if (!f) return false; b.in = f; b.inT = 0;
     }
@@ -363,7 +382,6 @@ export default function make(X) {
     go(b, dt, f.pos.x + Math.sin(k) * wide, f.pos.z + Math.cos(k) * wide, big ? 8.4 : 6.4, 0.05); b.at = f; b.face = turnTo(b.face, Math.atan2(f.pos.x - b.pos.x, f.pos.z - b.pos.z), dt * 11);
     if (d < w + 0.4 && Math.abs(q) > 1.2) { // (a knock in the face only sets it off: combat.js, struck)
       const hers = big || f === X.lock || foes().filter(fighting).length < 2; b.in = null; b.wait_ = -5; /* and longer before the next */ b.cd = H.cd * (big ? 1.7 : hers ? 1 : 0.6) * (0.85 + Math.random() * 0.3); // the one she's on, it leaves where she can reach it; any other, it keeps off her
-      if (H.heavy && X.time - b.said > 20) say(b, 'act', 1.6);
       start(b, b.blow?.sw || H.sw, H.heavy ? 0.42 : 0.2, 0.12, H.heavy ? 0.55 : 0.3, () => { combat().fx.swoosh(b.blow?.sw || H.sw, b.pos, b.face, w + 0.3, { y: b.rig.height * 0.5 }); if (f.alive && flat(f.pos, b.pos) < w + 0.9) hits(b, f, H.dmg, { heavy: !!H.heavy, poise: H.poise || (big ? 14 : hers ? 9 : 22), knock: hers ? 0.8 : 5.5, stun: hers ? 0 : 0.9 }); });
     }
     return true;
@@ -373,6 +391,24 @@ export default function make(X) {
   const start = (b, a, w, act, r, on) => { b.mv = { a, w, act, r, on, t: 0, done: false }; };
   /** A blow of its own, and never the last of anybeast: that far down, it's only a shove. */
   const hits = (b, f, dmg, o) => { const most = crewed(f) && !X.crews.fought ? 0 : f.life - f.maxLife * LEAVE; if (most < 1) return f.push(Math.atan2(f.pos.x - b.pos.x, f.pos.z - b.pos.z), f.boss ? 1 : 5); return combat().strike(f, Math.min(dmg, most), { from: b.pos, by: `friend/${b.kind}`, ...o }); };
+  /** One arrow, with a pale streak after it. How much is left to her is asked when it lands: she may have cut it since. */
+  const streak = { m: null, o: null, from: V() };
+  function loose(b, f, sp, dmg, o) {
+    if (!f.alive) return; const p = V(b.pos.x + Math.sin(b.face) * 0.4, b.pos.y + 0.85, b.pos.z + Math.cos(b.face) * 0.4), T = flat(f.pos, p) / sp; c_.set(f.pos.x + f.vel.x * T, f.pos.y + f.tall * 0.45 + (f.altT - f.alt) * Math.min(1, T * 3), f.pos.z + f.vel.z * T).sub(p).setLength(sp);
+    streak.o = combat().fx.shot({ kind: 'arrow', side: 'page', by: 'friend/vole', pos: p, vel: c_.clone(), dmg: 0, onHit: (q) => combat().strike(q, clamp(q.life - q.maxLife * LEAVE, 0, dmg), { from: b.pos, by: 'friend/vole', ...o }), life: 1.6 }); streak.d = streak.o.d; streak.f = f.alt > 1.1 ? null : f; streak.from.copy(p); bus.emit('loose', { foe: null, kind: 'arrow', by: b.id });
+  }
+  function streaks(dt) {
+    const o = streak.o; if (o && (!o.on || o.d !== streak.d)) streak.o = null; if (!streak.o) { if (streak.m) streak.m.visible = false; return; }
+    if (!streak.m) { const q = new THREE.BoxGeometry(0.07, 0.07, 1); q.translate(0, 0, -0.5); scene.add(streak.m = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ color: 0xfff2cc, transparent: true, opacity: 0.75, depthWrite: false, fog: false }))); }
+    const f = streak.f, m = streak.m; if (f?.alive) { const v = o.v.length(); o.v.lerp(d_.set(f.pos.x, f.pos.y + f.tall * 0.45, f.pos.z).sub(o.p).setLength(v), 1 - Math.exp(-dt * 6)).setLength(v); } // (it's a good shot: a captain who only sidesteps still has it)
+    m.visible = true; m.position.copy(o.p); m.scale.z = Math.min(3.2, o.p.distanceTo(streak.from)); m.lookAt(d_.copy(o.p).add(o.v));
+  }
+  /** At a captain on his feet. It gets to where she can see it (post), and draws, and lets go; and if she won't look that way it doesn't wait for ever. Never through her. */
+  function arrow(b, dt, f) {
+    if (X.time - (b.dueT ?? -99) > 4) b.bow = Math.max(b.bow || 0, X.time + 1.5); b.dueT = X.time; const late = X.time - b.bow; if (late < 0 || f.unseen || f.life <= f.maxLife * LEAVE) return false; const u = Math.atan2(f.pos.x - b.pos.x, f.pos.z - b.pos.z), dx = P.pos.x - b.pos.x, dz = P.pos.z - b.pos.z, on = dx * Math.sin(u) + dz * Math.cos(u), by = Math.abs(dx * Math.cos(u) - dz * Math.sin(u));
+    if ((!seen(b.pos) && late < 5) || (on > 0 && on < flat(f.pos, b.pos) + 1 && by < 0.9) || Math.hypot(b.vel.x, b.vel.z) > 1.2 && late < 7 || X.solidBetween(b_.set(b.pos.x, b.pos.y + 0.9, b.pos.z), c_.set(f.pos.x, f.pos.y + f.tall * 0.5, f.pos.z))) return false;
+    b.bow = X.time + 8 + Math.random() * 3; b.at = f; b.cd = 1.8; /* (it has another for him if he's up and over her: that one doesn't wait on this) */ start(b, 'B', 1, 0.14, 0.6, () => loose(b, f, 17, 7, { poise: 6, knock: 0 })); return true;
+  }
   const GIFT = {
     hedgehog(b, dt) { // between her and whoever is drawing on her, with its back to them. Not when she has her lid up to it: that's hers
       let f = null, bd = 18, shot = null;
@@ -381,32 +417,29 @@ export default function make(X) {
       if (f) { b.guards = f; b.hold = 0.8; } else if (b.guards && (b.hold -= dt) <= 0) b.guards = null;
       f = b.guards; if (!f || combat().guarding || flat(b.pos, P.pos) > 7) return false;
       const a = Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z), d = go(b, dt, P.pos.x + Math.sin(a) * 1.15, P.pos.z + Math.cos(a) * 1.15, 8.5, 0.05);
-      if (d < 0.6) { b.face = turnTo(b.face, a + Math.PI, dt * 16); b.act.a = 'cower'; b.s.act = b.act; if (X.time - b.said > 14) say(b, 'act', 1.8); } else b.face = turnTo(b.face, Math.atan2(b.vel.x, b.vel.z), dt * 12);
+      if (d < 0.6) { b.face = turnTo(b.face, a + Math.PI, dt * 16); b.act.a = 'cower'; b.s.act = b.act; shout(b); } else b.face = turnTo(b.face, Math.atan2(b.vel.x, b.vel.z), dt * 12);
       return true;
     },
-    vole(b, dt) { // a bird that's over her: one arrow, and it comes down where she can reach it
-      if (b.id === WICK && clod(b)) return true; if (b.cd > 0) return false; let f = null, bs = 1e9;
+    vole(b, dt) { // a bird that's over her: one arrow, and it comes down where she can reach it. A captain: one now and again, from where she can see who it came from
+      if (b.id === WICK && clod(b)) return true; if (b.cd > 0) return false; let f = null, bs = 1e9; const big = duel(); if (big && (big.alt || 0) < 1.1) return arrow(b, dt, big);
       for (const q of foes()) { if (!fighting(q) || (q.alt || 0) < 1.1 || q.stun > 0) continue; const d = flat(q.pos, b.pos); if (d > 17) continue; const s = d - (q.mv?.m.t === 'dive' && q.mv.stage < 2 ? 12 : 0); if (s < bs) { bs = s; f = q; } }
       if (!f || (f.firm > 0 && !f.boss)) return false;
       if (X.solidBetween(b_.set(b.pos.x, b.pos.y + 0.9, b.pos.z), c_.set(f.pos.x, f.pos.y + 0.3, f.pos.z))) { b.cd = 0.5; return false; }
-      if (X.time - b.said > 9) say(b, 'act', 1.6); b.at = f; b.cd = f.boss ? 8 : 5.5;
-      start(b, 'B', 0.7, 0.14, 0.4, () => {
-        if (!f.alive) return; const p = V(b.pos.x + Math.sin(b.face) * 0.4, b.pos.y + 0.85, b.pos.z + Math.cos(b.face) * 0.4), T = flat(f.pos, p) / 25; c_.set(f.pos.x + f.vel.x * T, f.pos.y + f.tall * 0.45 + (f.altT - f.alt) * Math.min(1, T * 3), f.pos.z + f.vel.z * T).sub(p).setLength(25);
-        combat().fx.shot({ kind: 'arrow', side: 'page', by: 'friend/vole', pos: p, vel: c_.clone(), dmg: 0, onHit: (q) => combat().strike(q, clamp(q.life - q.maxLife * LEAVE, 0, 8), { from: b.pos, by: 'friend/vole', poise: q.boss ? 24 : 12, stun: 1.5, knock: 1 }), life: 1.6 }); /* (how much is left to her is asked when it lands: she may have cut it since) */ bus.emit('loose', { foe: null, kind: 'arrow', by: b.id });
-      }); return true;
+      shout(b); b.at = f; b.cd = f.boss ? 8 : 5.5;
+      start(b, 'B', 0.7, 0.14, 0.4, () => loose(b, f, 25, 8, { poise: f.boss ? 24 : 12, stun: 1.5, knock: 1 })); return true;
     },
     mole(b, dt) { // under the ground, and up behind an armoured beast with the mattock
       if (b.dig) return dig(b, dt); if (b.cd > 0 || b.in) return false;
       if (duel() && !need()) return false; let f = X.lock && fighting(X.lock) && X.lock.armor ? X.lock : null, bd = 9; if (!f) for (const q of foes()) if (fighting(q) && q.armor && flat(q.pos, P.pos) < bd) { bd = flat(q.pos, P.pos); f = q; }
       if (!f || flat(f.pos, b.pos) > 13 || Math.abs(f.ground - b.ground) > 1.6) return false;
-      b.dig = { f, st: 0, t: 0, soil: Math.abs(lib.height(b.pos.x, b.pos.z) - b.ground) < 0.5 && Math.abs(lib.height(f.pos.x, f.pos.z) - f.ground) < 0.5 }; say(b, 'act', 1.6); return true;
+      b.dig = { f, st: 0, t: 0, soil: Math.abs(lib.height(b.pos.x, b.pos.z) - b.ground) < 0.5 && Math.abs(lib.height(f.pos.x, f.pos.z) - f.ground) < 0.5 }; shout(b); return true;
     },
     hare(b, dt) { // whatever has got behind her, when there's more than one of them
       if (b.cd > 0 || b.in) return false; let n = 0, f = null, bs = 0.9;
       for (const q of foes()) { if (!fighting(q) || q.boss || (q.alt || 0) > 1) continue; const d = flat(q.pos, P.pos); if (d > 6.5) continue; n++; if (q === X.lock) continue; const a = Math.abs(diff(P.face, Math.atan2(q.pos.x - P.pos.x, q.pos.z - P.pos.z))) + (d < 2.6 ? 0.5 : 0); if (a > bs) { bs = a; f = q; } }
       if (!f || n < 2) return false;
-      b.at = f; const d = go(b, dt, f.pos.x, f.pos.z, 8, f.r + 0.62); b.face = turnTo(b.face, Math.atan2(f.pos.x - b.pos.x, f.pos.z - b.pos.z), dt * 12); if (bs > 2 && X.time - b.said > 10) say(b, 'act', 1.6);
-      if (d < f.r + 1) { b.cd = 3; start(b, b.turns.act % 2 ? 'L' : 'R', 0.24, 0.1, 0.14, () => { if (f.alive && flat(f.pos, b.pos) < f.r + 1.4) hits(b, f, 6, { poise: 9, knock: 2 }); start(b, 'X', 0.16, 0.1, 0.35, () => { if (f.alive && flat(f.pos, b.pos) < f.r + 1.5) hits(b, f, 6, { poise: 14, knock: 7.5 }); }); }); }
+      b.at = f; const d = go(b, dt, f.pos.x, f.pos.z, 8, f.r + 0.62); b.face = turnTo(b.face, Math.atan2(f.pos.x - b.pos.x, f.pos.z - b.pos.z), dt * 12); if (bs > 2) shout(b);
+      if (d < f.r + 1) { b.cd = 3; start(b, (b.left = !b.left) ? 'L' : 'R', 0.24, 0.1, 0.14, () => { if (f.alive && flat(f.pos, b.pos) < f.r + 1.4) hits(b, f, 6, { poise: 9, knock: 2 }); start(b, 'X', 0.16, 0.1, 0.35, () => { if (f.alive && flat(f.pos, b.pos) < f.r + 1.5) hits(b, f, 6, { poise: 14, knock: 7.5 }); }); }); }
       return true;
     },
     dormouse() { return false; }, // its light is all of it (draw)
@@ -541,7 +574,7 @@ export default function make(X) {
   /** Room by the first of them for another: about him, on the side away from her. */
   function spotBy(b, q, r, by = b.pos) { const a = Math.atan2(by.x - P.pos.x, by.z - P.pos.z); for (const t of [[0, -0.55, 0.55, -1.35, 1.35][q.k], 2.1, -2.1, 0, 3]) for (const R of [r, r * 0.7]) { const x = by.x + Math.sin(a + t) * R, z = by.z + Math.cos(a + t) * R, y = floorAt(x, by.y, z); if (y !== null && Math.abs(y - by.y) < 0.8 && !X.solidBetween(b_.set(by.x, by.y + 0.6, by.z), c_.set(x, y + 0.6, z)) && !b.tail.some((o) => o !== q && o.nook && o.by === by && Math.hypot(o.nook.x - x, o.nook.z - z) < 0.5)) return V(x, y, z); } return by.clone(); }
   function lay(q, dt) { const s = q.s, g = q.rig.root; s.speed = Math.hypot(q.vel.x, q.vel.z) / q.rig.size; if (s.speed < 0.12 || q.mv) s.speed = 0; s.run = clamp((s.speed - 2) / 2.4); g.position.set(q.pos.x, q.pos.y, q.pos.z); g.rotation.y = q.face; q.rig.pose(dt, s); }
-  const arms = (b, on) => { if (b.armed === on || b.cpt) return; b.armed = on; for (const h of [b.K.wear.held, b.K.wear.off && `off_${b.K.wear.off}`]) if (h) b.rig.show(h, on); }; // what it carries stays by the door when it's at the table
+  const arms = (b, on) => { if (b.armed === on || b.cpt) return; b.armed = on; for (const h of [b.K.wear.held, b.K.wear.off && `off_${b.K.wear.off}`]) if (h) b.rig.show(h, on); b.rig.show('bowl', !on); if (!b.tail) b.rig.held = on ? b.K.wear.held || null : 'bowl'; }; // what it carries stays by the door when it's at the table, and it has a bowl
   function show(b, dt) {
     const r = b.rig, s = b.s; arms(b, true); s.speed = Math.hypot(b.vel.x, b.vel.z) / (r.size || 1); if (s.speed < 0.12) s.speed = 0; s.run = clamp((s.speed - 2) / 2.4); if (b.mv || s.act?.a === 'cower') s.speed = 0;
     r.root.visible = b.mode === 'after' ? flat(b.pos, P.pos) < 40 : !(b.dig?.st === 1); r.root.position.set(b.pos.x, b.pos.y - b.under * r.height, b.pos.z); r.root.rotation.y = b.face; r.pose(dt, s);
@@ -572,20 +605,58 @@ export default function make(X) {
     if (out && c.restAt === LIBRARY) { if (c.restPos !== NOWHERE) c.chair = c.restPos.clone(); c.restPos = NOWHERE; c.rest.root.position.copy(NOWHERE); c.rest.root.visible = false; }
     else if (c.chair) { if (c.restPos === NOWHERE) { c.restPos = c.chair; c.rest.root.position.copy(c.chair); } c.chair = null; }
   }
+  // Where there's room for one that has come in to eat: the bench; by the fire, on the floor; against a wall, in the hall or out under its eaves; and
+  // the grass on the far side of it, when there are more of them than that. None of it is in the fire, or in the way in, or before Tamsin, the shelf or
+  // the book, or between her and Rue. [x, z, which way it looks, what it does there, who'd sooner have it]. The first to come have the first of them.
+  const HP = Math.PI / 2, RING = [-20.6, 18.2], PLACES = [
+    [0, 1, -HP, 'bench'], [0, 2, -HP, 'bench'], [-9.95, 21.15, -2.92, 'share', 'mill7'], [-9.17, 21.15, 2.96, 'share', 'holme5'], [-8.3, 21.4, 3.14, 'nods', 'pollard1'], [0, 0, -HP, 'bench', 'mill3'], [-14.35, 21.2, 2.3, 'floor'], [0, 3, -HP, 'bench'],
+    [-7.62, 18.12, -HP, 'leans'], [-15.75, 21.3, 2.75, 'floor', 'mill5'], ...[19.2, 20.2, 21.2].map((z, k) => [-6.15, z, HP, 'floor', `culvert${k + 1}`]), ...[15.3, 17.2, 19.1, 21].map((z, k) => [-17.85, z, -HP, 'floor', `holme${k + 1}`]), [-6.15, 17.3, HP, 'leans', 'edge1'],
+    ...[0, 1, 2, 3, 4].map((k) => { const t = k * 1.257 + 0.4; return [RING[0] + Math.sin(t) * 1.15, RING[1] + Math.cos(t) * 1.15, t + Math.PI, 'floor']; }), ...[-15.6, -14, -10, -8.4].map((x) => [x, 22.85, 0, 'floor']),
+  ].map(([x, z, face, what, who], i) => ({ i, x: what === 'bench' ? lib.table.x + 1.2 : x, z: what === 'bench' ? lib.table.z - lib.table.len / 2 + 0.55 + z * 1.05 : z, y: null, face, what, who: who && `member/${who}` }));
+  const seats = new Map(), taken = []; // which beast has which: it keeps it, and it's empty while that one's out with her
+  const room = (q) => { if (q.y === null) { const y = q.what === 'bench' ? 0.36 : floorAt(q.x, 0.2, q.z); q.y = y === null || (q.what !== 'bench' && Math.abs(y - lib.height(q.x, q.z)) > 0.3) ? NaN : y; } return q.y === q.y && !taken.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < 1.2); }; // (a captain who's come in to eat has the room he takes)
+  function place(b) {
+    const was = seats.get(b.id); if (was && room(was)) return was; const full = new Set([...seats].filter(([id]) => id !== b.id && all.get(id)?.able).map(([, q]) => q)), big = (X.crews.beast?.(b.id)?.size || 1) >= 1.5, open = PLACES.filter((q) => !full.has(q) && room(q) && !(big && (q.what === 'share' || q.what === 'nods'))); // (the big ones have a place with room either side)
+    const q = open.find((o) => o.who === b.id) || open.find((o) => !o.who || !all.get(o.who)?.able) || open[0] || null; if (q) seats.set(b.id, q); else seats.delete(b.id); return q;
+  }
+  /** Supper, over what the rig does: a paw round the bowl and the other going; or an arm out to share one; or its back to the wall; or its chin going down. */
+  function sup(b, q, dt, d) {
+    const j = b.rig.j, s = b.s, t = b.t, night = X.sky?.hour > 21.5 || X.sky?.hour < 5, met_ = d < 2.4 || b.awake > 0 || X.sys.people?.noticing, put_ = (o, x, z) => { if (o) { o.rotation.x = x; if (z !== undefined) o.rotation.z = z; } };
+    b.awake = Math.max(0, (b.awake || 0) - dt); const mate = q.what === 'share' && [...seats].find(([id, o]) => id !== b.id && o.what === 'share' && all.get(id)?.rig?.root.visible && all.get(id).mode === 'table'), c = (t + q.i * 13) % 74, nods = (q.what === 'nods' || (night && q.what === 'floor' && q.i % 3)) && !met_ && (night || c > 30);
+    b.nod = clamp((b.nod || 0) + (nods ? dt * 0.16 : -dt * 1.6)); const gone_ = b.nod >= 1 && q.what === 'nods'; // (there's room in the corner to lie down. Against a wall they sleep sitting up)
+    if (gone_) { b.act.a = 'sleep'; s.act = b.act; s.look = 0; }
+    b.rig.show('bowl', !gone_ && !(mate && q.x > all.get(mate[0]).pos.x)); b.rig.pose(dt, s); if (gone_) return;
+    const e = met_ && d < 2.4 ? 0 : clamp(Math.sin(t * 1.25 + q.i) * 1.8 - 0.5) * (1 - b.nod), dip = Math.sin(t * 0.5 + q.i) * 0.03;
+    if (mate) { const mine_ = q.x < all.get(mate[0]).pos.x, up = clamp(Math.sin((X.time || 0) * 1.1) * 2 * (mine_ ? 1 : -1)); // one bowl, held out between the two of them, and a paw into it turn about
+      if (mine_) { put_(j.armR, -0.95, 0.42 - 0.3 * up); put_(j.foreR, -0.75 - 0.95 * up); put_(j.armL, -0.7, -0.3); put_(j.foreL, -1.2); } else { put_(j.armL, -1.0 - 0.45 * up, -0.5 + 0.35 * up); put_(j.foreL, -0.7 - 1.2 * up); put_(j.armR, -0.7, 0.3); put_(j.foreR, -1.2); }
+      if (d > 2.4) j.head.rotation.y = (mine_ ? -1 : 1) * (0.55 - 0.45 * up); j.chest.rotation.x += 0.08; return; }
+    put_(j.armL, -0.95, -0.22); put_(j.foreL, -1.05); put_(j.armR, -0.85 - e * 0.55, 0.22); put_(j.foreR, -1.1 - e * 0.85); j.head.rotation.x += 0.12 - e * 0.16 + b.nod * 0.65 + dip; j.chest.rotation.x += 0.1 + b.nod * 0.3;
+    if (q.what === 'leans') { j.hips.rotation.x -= 0.16; j.chest.rotation.x -= 0.02; put_(j.legR, -0.42, -0.05); put_(j.shinR, 0.75); } // one foot up behind it
+  }
+  // What one of them says, another may have an answer to: two lines of their own that go together (crews.js, FACES). Who speaks, and who'd answer it, if it's there to hear
+  const ANSWERS = { mill1: ['mill3', 'bridge3'], mill2: ['mill5'], mill4: ['mill2'], bridge1: ['hill2'], bridge2: ['mill3'], culvert1: ['culvert2'], holme1: ['mill5'], holme3: ['hill1'], holme4: ['culvert3'], holme5: ['mill7'], mill7: ['holme5'], pollard2: ['edge1'] }, saidT = new Map(); let reply = null;
+  bus.on('murmur', ({ id, who }) => {
+    const b = /^member\/\w+\/table$/.test(id) && all.get(who); if (!b) return; b.awake = 7; saidT.set(who, X.time); if (reply) { reply = null; return; } // (one answer, and then it's quiet again)
+    const o = (ANSWERS[who.slice(7)] || []).map((k) => all.get(`member/${k}`)).find((q) => q?.able && q.mode === 'table' && !q.off && q.rig?.root.visible && flat(q.pos, b.pos) < 7.5 && !(X.time - saidT.get(q.id) < 420) && has(q.id)); if (o) reply = { b: o, t: 0.6 };
+  });
+  function answers(dt) {
+    if (!reply || X.sys.murmur?.now) return; if (G.at() !== LIBRARY || ui.modal || X.paused) { reply = null; return; } if ((reply.t -= dt) > 0) return;
+    const o = reply.b; if (X.murmur?.({ id: `${o.id}/table`, who: o.id, text: has(o.id), r: 7, up: o.rig.height + 0.2 }) === false) reply = null;
+  }
   function table(dt) {
-    const near = P.pos.x * P.pos.x + P.pos.z * P.pos.z < 60 * 60 || G.at() === LIBRARY, T = lib.table, seats = []; let n = 0;
-    for (let k = 0; k < 4; k++) { const z = T.z - T.len / 2 + 0.55 + k * 1.05; if (![...(X.sys.captains?.all?.values() || [])].some((c) => { const q = c.chair || c.restPos; return c.restAt === LIBRARY && q && Math.hypot(q.x - T.x - 1.2, q.z - z) < 1.15; })) seats.push(z); } // (a captain who's come in to eat has the room he takes)
+    const near = P.pos.x * P.pos.x + P.pos.z * P.pos.z < 60 * 60 || G.at() === LIBRARY; taken.length = 0;
+    for (const c of X.sys.captains?.all?.values() || []) { const q = c.chair || c.restPos; if (c.restAt === LIBRARY && q && q.y > -50) taken.push(q); }
     for (const b of all.values()) {
       if (!b.able || b.mode !== 'table') continue; const guest = X.crews.beasts.get(b.id);
       if (b.id === WICK || b.cpt) { if (b.rig) b.rig.root.visible = false; continue; } // he's at his trap; a captain sits where captains.js has him
       if (over) { if (b.rig) b.rig.root.visible = false; if (guest) guest.f.g.visible = true; continue; }
       if (gate.includes(b.id)) { const q = X.sys.story?.where?.(b.id); if (b.rig) b.rig.root.visible = false; if (q) { body3(b); b.pos.copy(q); } b.off = !q; continue; } b.off = false;
-      const k = n++; if ((b.off = coming(b.id)) || !near) { if (b.rig) b.rig.root.visible = false; continue; }
+      const q = place(b); if ((b.off = !q || coming(b.id)) || !near) { if (b.rig) b.rig.root.visible = false; if (guest && !q) guest.f.g.visible = false; continue; }
       body3(b); if (guest) guest.f.g.visible = false; // it's this beast, with its pot off
-      if (k < seats.length) { b.pos.set(T.x + 1.2, 0.36, seats[k]); b.face = -Math.PI / 2; b.act.a = 'sit'; } else { const q = b.spot ??= X.spot(b.id, LIBRARY); b.pos.copy(q.pos); b.face = q.face; b.act.a = null; }
-      b.vel.set(0, 0, 0); b.ground = b.pos.y; b.under = 0; const s = b.s, d = flat(b.pos, P.pos); s.speed = s.run = 0; s.act = b.act.a ? b.act : null; s.look = d < 4 ? clamp(diff(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.1, 1.1) : undefined; s.lean = hurts()[b.id] ? 0.08 : 0;
+      b.pos.set(q.x, q.y, q.z); b.face = q.face; b.act.a = q.what === 'leans' ? null : 'sit'; b.act.st = undefined; b.act.k = 0; b.t += dt;
+      b.vel.set(0, 0, 0); b.ground = b.pos.y; b.under = 0; const s = b.s, d = flat(b.pos, P.pos); s.speed = s.run = 0; s.act = b.act.a ? b.act : null; s.look = d < 2.4 || (d < 26 && X.sys.people?.noticing) || b.awake > 0 ? clamp(diff(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.1, 1.1) : Math.sin(b.t * 0.31 + q.i) * 0.5; s.lean = hurts()[b.id] ? 0.08 : 0; s.up = 0;
       if (b.shafts && !hurts()[b.id]) b.shafts.count = 0;
-      const r = b.rig; arms(b, false); r.root.visible = true; r.root.position.copy(b.pos); r.root.rotation.y = b.face; r.pose(dt, s);
+      const r = b.rig; arms(b, false); r.root.visible = true; r.root.position.copy(b.pos); r.root.rotation.y = b.face; if (d < 45 || !b.posed) { b.posed = true; sup(b, q, dt, d); }
     }
   }
 
@@ -632,10 +703,10 @@ export default function make(X) {
       if (owed) { owed = false; if (!all.get(WICK)?.lent) X.sys.people?.giveBack?.(WICK); }
       if (next && !X.input.hit.act) { const b = next; next = null; talk(b); return; } if (swap && !X.input.hit.act) { const b = swap; swap = null; whoSits(b); return; }
       { const v = Math.hypot(P.vel.x, P.vel.z); if (v > 0.6) { const k = 1 - Math.exp(-3.2 * dt); ahead.x += (P.vel.x / v - ahead.x) * k; ahead.z += (P.vel.z / v - ahead.z) * k; } lull = ui.modal ? 1.2 : lull - dt; dumb -= dt; }
-      trail(dt); if (along.length) around(dt); heeds(dt); if (hello && !combat()?.inFight && !X.paused && !ui.looking && !ui.state.notice && !X.sys.murmur?.now && body.alive && (hello.t -= dt) <= 0 && (hello.t < -12 || clear_(hello.b))) { const { b, saw } = hello; hello = null; if (b.mode === 'with') saw ? !b.cpt && speak(b, WORDS.saw) : say(b, 'with'); }
-      const fight = !!combat()?.inFight; let i = 0;
+      trail(dt); if (along.length) { around(dt); straits(dt); } heeds(dt); if (hello && !combat()?.inFight && !X.paused && !ui.looking && !ui.state.notice && !X.sys.murmur?.now && body.alive && (hello.t -= dt) <= 0 && (hello.t < -12 || clear_(hello.b))) { const { b, saw } = hello; hello = null; if (b.mode === 'with') saw ? !b.cpt && speak(b, WORDS.saw) : say(b, 'with'); }
+      const fight = !!combat()?.inFight; let i = 0; if (fight) { if (calmT > 6) bout++; calmT = 0; } else calmT += dt; // (a breath in the middle of one isn't another)
       for (const b of all.values()) { if (b.mode === 'with' || b.mode === 'after' || b.mode === 'home' || b.mode === 'stool') { body3(b); step(b, dt, along.includes(b.id) ? along.indexOf(b.id) : i, fight); i++; } }
-      table(dt); seat();
+      table(dt); answers(dt); seat(); streaks(dt);
       if (all.size && !light && along.some((id) => all.get(id)?.kind === 'dormouse')) { light = new THREE.PointLight(0xc8e070, 0, 9, 1); scene.add(light); }
       // The bell's rung, and it walked the whole way. One thing each, once, and nothing after that
       if (rung() && !fight && along.length && P.mode === 'walk' && body.alive && (afterT -= dt) <= 0) { afterT = 1; const b = along.map((id) => all.get(id)).find((q) => q?.mode === 'with' && q.lines.after && !body.flag(`company/after/${q.id}`) && clear_(q)); if (b && !X.sys.murmur?.now && !ui.state.notice && X.murmur?.({ id: `company/${b.id}/after`, who: b.id, text: b.lines.after, r: 16, rank: 2, up: 1.3 * (b.K.wear.size || 1.1) }) !== false) { body.flag(`company/after/${b.id}`, 1); afterT = 25; } }

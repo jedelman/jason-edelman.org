@@ -192,8 +192,8 @@ export default (X) => {
         { w: 0.38, a: 0.14, r: 1.0, reach: 2.8, arc: 1.1, dmg: 27, step: 2, sw: 'T', demand: D.guard }] },
       { id: 'four', t: 'combo', maxD: 2.8, cd: 1.8, phase: 2, when: next('four'), hits: [
         { w: 0.5, a: 0.12, r: 0.12, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.24, a: 0.12, r: 0.12, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'L', demand: D.guard },
-        { w: 0.24, a: 0.12, r: 0.2, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.6, a: 0.15, r: 1.05, reach: 2.7, arc: 1.2, dmg: 29, step: 1.8, sw: 'O', demand: D.guard }] },
-      { id: 'heave', t: 'custom', run: heave, aside: true, w: 1.0, a: 0.3, r: 1.25, dash: 6.4, reach: 2.1, arc: 1.0, dmg: 30, knock: 5, maxD: 8.5, cd: 3.4, sw: 'O', demand: D.sidestep, when: next('heave') },
+        { w: 0.24, a: 0.12, r: 0.2, reach: 2.6, arc: 1.9, dmg: 17, step: 1.4, sw: 'R', demand: D.guard }, { w: 0.6, a: 0.15, r: 1.05, reach: 2.7, arc: 1.2, wide: 0.45, dmg: 29, step: 1.8, sw: 'O', demand: D.guard }] },
+      { id: 'heave', t: 'custom', run: heave, aside: true, w: 1.0, a: 0.3, r: 1.25, dash: 6.4, reach: 2.1, arc: 1.4, wide: 0.45, dmg: 30, knock: 5, maxD: 8.5, cd: 3.4, sw: 'O', demand: D.sidestep, when: next('heave') },
       { id: 'spin', t: 'melee', w: 0.85, a: 0.26, r: 1.0, reach: 2.9, arc: TAU, dmg: 25, step: 0, maxD: 2.4, cd: 3.4, phase: 2, sw: 'S', demand: D.reach, when: next('spin') },
       { id: 'eat', t: 'custom', run: eat, safe: true, w: 99, a: 0, r: 0, cd: 9, when: (f, d) => !me.order.length && f.rig.meals > 0 && (f.life < f.maxLife * [0, 0.3, 0.52, 0.78][f.rig.meals] || (d > 8 && f.life < f.maxLife * 0.9)) },
     ],

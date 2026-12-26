@@ -94,7 +94,7 @@ ul { list-style: none; }
 .caps kbd.pad { border-radius: 999px; }
 .caps span { font-size: .85em; color: var(--chalk-dim); }
 .first kbd { animation: knock 1.1s ease-out infinite; }
-@keyframes knock { 0%, 60%, 100% { background: rgba(245,241,228,.1); color: var(--chalk); } 20% { background: var(--weld); color: var(--slate-dark); } }
+@keyframes knock { 0%, 60%, 100% { border-color: var(--chalk); box-shadow: 0 0 0 0 rgba(242,182,50,0); } 20% { border-color: var(--weld); background: rgba(242,182,50,.2); box-shadow: 0 0 0 4px rgba(242,182,50,.55); } } /* the cap lights round its letter, and the letter stays chalk on slate */
 
 #lock { left: 0; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; will-change: transform; }
 #lock svg { width: 100%; height: 100%; animation: wind 5s linear infinite; }
@@ -186,7 +186,15 @@ ul { list-style: none; }
 .row[aria-disabled="true"] { cursor: default; color: #7b6a58; }
 .row.sel { background: var(--ink); color: var(--linen-lit); }
 .row.sel small, .row.sel .cost { color: #f3cf8a; }
-.row:focus, .tab:focus, #tale:focus { outline: none; }
+.row.on > svg { flex: none; width: 34px; height: 34px; margin: -6px 0; }
+.row.on[aria-disabled="true"] { color: var(--ink); }
+.row.apart { position: relative; margin-top: 19px; } /* a long sleep: not to be taken for the next thing down */
+.row.apart::before { content: ''; position: absolute; left: min(.7em, 15px); right: min(.7em, 15px); top: -11px; border-top: 3px dashed var(--linen-dim); }
+/* By a fire the card stands on its foot and every row's of a size: whatever is written over them or under one of them, none of them moves under a thumb. */
+#menu.fire { top: auto; bottom: max(calc(var(--b) + 14px), calc(50vh - 17rem)); width: min(33rem, calc(100vw - var(--l) - var(--r))); transform: none; }
+#menu.fire .row { min-height: 4.3rem; }
+#menu.fire .row small { font-size: 1.03rem; }
+.row:focus, .tab:focus, #tale:focus, #talk:focus { outline: none; }
 :focus-visible { outline: 3px solid var(--woad); outline-offset: 2px; }
 
 #book { position: absolute; inset: calc(var(--t) + 3.2vh) max(var(--r), calc(50vw - 33rem)) calc(var(--b) + 3.2vh) max(var(--l), calc(50vw - 33rem)); display: grid; grid-template-rows: auto auto 1fr; box-shadow: 0 7px 0 rgba(20,14,8,.4); }
@@ -203,6 +211,9 @@ ul { list-style: none; }
 #tale h3:first-child { margin-top: 0; }
 #tale p { font-size: 1.22rem; line-height: 1.4; max-width: 38em; text-wrap: pretty; }
 #tale p + p { margin-top: .5em; }
+#tale .lead { margin: 0 0 1.3rem; padding: 0 0 1.1rem; border-bottom: 3px dashed var(--linen-dim); }
+#tale .lead p { font-size: 1.42rem; line-height: 1.3; }
+#tale .lead cite { display: block; margin-top: .15em; font: 1.2rem/1.1 var(--names); color: var(--madder); }
 .things { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 1rem 1.8rem; }
 .things li { display: grid; grid-template-columns: 52px 1fr; gap: .8rem; align-items: start; }
 .things svg { width: 52px; height: 52px; }
@@ -248,16 +259,30 @@ ul { list-style: none; }
 
 /* ---- the title: the name, the land behind it, and where to begin ---- */
 #title { position: fixed; inset: 0; display: grid; align-content: end; justify-items: start; gap: 1.1rem; padding: calc(var(--t) + 24px) max(var(--r), 6vw) calc(var(--b) + 4.6rem) max(var(--l), 6vw); overflow: auto; background: linear-gradient(100deg, rgba(18,14,9,.62), rgba(18,14,9,.12) 46%, transparent 62%); }
-#title.wait { background: #1b2127; }
 #title h1 { font: clamp(4rem, 1.2rem + 15vmin, 9.5rem)/.86 var(--names); letter-spacing: -.01em; color: var(--chalk); text-shadow: 3px 0 0 #17120d, -3px 0 0 #17120d, 0 3px 0 #17120d, 0 -3px 0 #17120d, 2px 2px 0 #17120d, -2px 2px 0 #17120d, 2px -2px 0 #17120d, -2px -2px 0 #17120d, 0 8px 0 rgba(12,9,6,.45); margin-left: -.03em; }
 #title .rows { display: grid; gap: 2px; width: min(21rem, 100%); }
 #title .row { font: 1.75rem/1.1 var(--names); min-height: 54px; color: var(--chalk); text-shadow: var(--edge); }
 #title .row.sel { background: var(--slate); color: var(--weld); box-shadow: inset 0 2px 0 var(--slate-lit), 0 3px 0 rgba(12,14,16,.5); text-shadow: none; }
 #title .row small { font: 1.05rem/1.25 var(--read); color: var(--chalk); }
-#title .growing, #from { font-size: 1.3rem; text-shadow: var(--edge); max-width: 30em; }
-#title.wait .growing { text-shadow: none; }
+#from { font-size: 1.3rem; text-shadow: var(--edge); max-width: 30em; }
 #title .line { position: absolute; left: max(var(--l), 6vw); right: max(var(--r), 6vw); bottom: calc(var(--b) + 1.2rem); font-size: .95rem; line-height: 1.3; color: var(--chalk); text-shadow: var(--edge); }
 #title a { color: inherit; }
+
+/* ---- while the world's being made: a candle in one window, about where the Library's tower will be ----
+   It's here before anything else has come down, nothing in it moves but by transform and opacity, which a browser can do while it's
+   busy, and it goes over into the first picture when there is one (ui.js). If it's slow, or it can't be done, there are words for it. */
+#wait { --x: calc(50% + 21vh); --y: 46%; --w: max(3.6vh, 20px); position: fixed; inset: 0; z-index: 3; background: radial-gradient(circle 46vh at var(--x) var(--y), #33261f, #231f20 38%, #1b2127); transition: opacity 1.5s ease-in-out; }
+#wait.gone { opacity: 0; pointer-events: none; }
+#wait > i { position: absolute; left: var(--x); top: var(--y); }
+#wait .glow { width: 44vh; height: 44vh; margin: -22vh 0 0 -22vh; background: radial-gradient(closest-side, rgba(255,176,84,.42), rgba(255,140,50,.13) 42%, transparent); animation: bank 5.2s ease-in-out infinite; }
+#wait .pane { width: var(--w); height: calc(var(--w) * 1.75); margin: calc(var(--w) * -.9) 0 0 calc(var(--w) * -.5); border-radius: 50% 50% 0 0 / 30% 30% 0 0; background: radial-gradient(circle at 50% 66%, #ffd98a, #f39a35 48%, #b9561c); box-shadow: 0 0 0 calc(var(--w) * .13) #15110f, 0 calc(var(--w) * .16) 0 calc(var(--w) * .13) #15110f; }
+#wait .wax { width: calc(var(--w) * .24); height: calc(var(--w) * .5); margin: calc(var(--w) * .35) 0 0 calc(var(--w) * -.12); background: #5e2f16; }
+#wait .wick { width: calc(var(--w) * .3); height: calc(var(--w) * .62); margin: calc(var(--w) * -.25) 0 0 calc(var(--w) * -.15); border-radius: 50% 50% 50% 50% / 76% 76% 24% 24%; background: #fffbe2; transform-origin: 50% 100%; animation: gutter 2.6s ease-in-out infinite; }
+@keyframes bank { 0%, 100% { opacity: .62; transform: scale(.94); } 46% { opacity: 1; transform: scale(1.04); } 70% { opacity: .84; transform: none; } }
+@keyframes gutter { 0%, 100% { transform: none; } 22% { transform: scale(.92, 1.1) skewX(3deg); } 41% { transform: scale(1.05, .9); } 63% { transform: scale(.95, 1.05) skewX(-4deg); } 82% { transform: scale(1.02, .96); } }
+#wait .growing { position: absolute; left: max(var(--l), 6vw); right: max(var(--r), 6vw); bottom: calc(var(--b) + 2.6rem); font-size: 1.3rem; max-width: 30em; animation: late 1.2s 9s backwards; }
+#wait .growing.said { animation: none; }
+@keyframes late { from { opacity: 0; } }
 
 /* ---- a phone held upright ---- */
 @media (max-aspect-ratio: 1/1) {
@@ -270,7 +295,8 @@ ul { list-style: none; }
   .touch.vital #foot, .touch.armed.vital #foot { bottom: calc(var(--b) + 240px); }
   #place { top: calc(var(--t) + 18vh); }
   #look { bottom: auto; top: calc(var(--t) + 15vh); } /* over the picture, clear of her and of both thumbs */
-  #menu { right: 0; left: 0; margin: 0 auto; top: auto; bottom: calc(var(--b) + 14px); transform: none; }
+  #menu, #menu.fire { right: 0; left: 0; margin: 0 auto; top: auto; bottom: calc(var(--b) + 14px); transform: none; }
+  #wait { --x: 50%; --y: 47%; }
   #title h1 { font-size: min(17vw, 9rem); }
   #title { align-content: space-between; padding-top: calc(var(--t) + 9vh); background: linear-gradient(180deg, rgba(18,14,9,.4), transparent 34%, transparent 62%, rgba(18,14,9,.6)); }
   #book { inset: calc(var(--t) + 8px) 8px calc(var(--b) + 8px); }
@@ -281,6 +307,7 @@ ul { list-style: none; }
   .mercy { grid-template-columns: 1fr; gap: 1rem; }
   .mercy > div { max-width: 12rem; justify-self: center; }
 }
+@media (max-width: 520px) { #menu.fire { padding-left: 1.15rem; padding-right: 1.15rem; } #menu.fire .row { min-height: 5rem; font-size: 1.16rem; line-height: 1.1; padding-left: .7rem; padding-right: .5rem; gap: .5rem; } #menu.fire .row small { font-size: 1rem; line-height: 1.2; } } /* two lines under each */
 /* ---- a phone on its side ---- */
 @media (min-aspect-ratio: 1/1) and (min-height: 481px) {
   .touch.armed #foot, .touch #vital.low { bottom: calc(var(--b) + 34px); left: 24vw; right: 300px; }
@@ -313,6 +340,13 @@ ul { list-style: none; }
   #title h1 { font-size: clamp(3rem, 21vh, 6rem); }
   #menu .row small { display: inline; margin-left: .7em; font-size: 1rem; }
   #menu .row { min-height: 44px; padding-top: .25em; padding-bottom: .25em; }
+  #menu.fire { width: min(30.5rem, calc(100vw - var(--l) - var(--r))); padding: .85rem 1.4rem .95rem; }
+  #menu.fire .lede { font-size: 1.1rem; line-height: 1.25; margin-top: .1em; }
+  #menu.fire .rows { margin-top: .45rem; }
+  #menu.fire .row { min-height: 46px; font-size: 1.22rem; line-height: 1.1; padding-top: 0; padding-bottom: 0; }
+  #menu.fire .row small { display: block; margin: 0; font-size: .96rem; line-height: 1.15; }
+  .row.apart { margin-top: 11px; }
+  .row.apart::before { top: -7px; }
   #title .row { font-size: 1.4rem; min-height: 46px; }
   #title .line { bottom: calc(var(--b) + .5rem); font-size: .88rem; }
 }
@@ -377,6 +411,7 @@ ul { list-style: none; }
 <link rel="preload" as="fetch" crossorigin href="data/machines.json">
 </head>
 <body>
+<div id="wait"><i class="glow"></i><i class="pane"></i><i class="wax"></i><i class="wick"></i><p class="growing" role="status">The hedges are growing&hellip;</p></div>
 <canvas id="view" aria-label="Greenstone, the game"></canvas>
 <div id="hurt"></div>
 <div id="glass">
@@ -406,25 +441,24 @@ ul { list-style: none; }
 <div id="fade"></div>
 <div id="notice" role="status"><div class="big"></div><div class="small"></div></div>
 <div id="over" hidden></div>
-<div id="title" class="wait">
+<div id="title">
   <h1>Greenstone</h1>
-  <p class="growing">The hedges are growing&hellip;</p>
   <p id="from"></p>
   <div class="rows" hidden></div>
   <p class="line" hidden><a href="../">The 2D game</a></p>
 </div>
 <script>
-// If the game can't start, say so where the title says it's loading, instead of leaving a blank page to wait on.
+// If the game can't start, say so under the light she's waiting by, instead of leaving her to wait.
 {
-  const said = document.querySelector('#title .growing');
+  const said = document.querySelector('#wait .growing');
   const stuck = () => {
-    if (window.__gs || said.hidden) return;
+    if (window.__gs) return; said.classList.add('said');
     let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch { /* none */ }
     said.textContent = gl ? 'The hedges stopped growing. Load the page again to try once more.' : "Greenstone needs WebGL, and this browser didn't offer it.";
   };
   addEventListener('error', (e) => { if (e.target?.tagName !== 'LINK') stuck(); }, true);
   addEventListener('unhandledrejection', stuck);
-  setTimeout(() => { if (!window.__gs && !said.hidden && /growing\u2026/.test(said.textContent)) said.textContent = 'The hedges are slow today. If they stay like this, load the page again.'; }, 8000);
+  setTimeout(() => { if (!window.__gs && /growing\u2026/.test(said.textContent)) said.textContent = 'The hedges are slow today. If they stay like this, load the page again.'; }, 20000);
 }
 </script>
 <script type="module" src="js/main.js"></script>

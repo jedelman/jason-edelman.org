@@ -45,9 +45,9 @@ export function fogAmount(eye, p, { clear = CLEAR, haze = HAZE, layer = LAYER, d
   const inside = smooth(layer.near, layer.far, len * mean);
   const above = smooth(layer.t1, layer.t1 + 6, eye[1]), high = layer.t1 * 0.9;
   if (above <= 0 || p[1] >= high) return Math.max(f, inside);
-  const s = (high - eye[1]) / dy, L = len * (1 - s); let deep = 0;
-  for (let k = 0; k < 4; k++) { const u = s + (1 - s) * (k + 0.5) / 4; deep += Math.min(1, Math.max(0, (lid(eye[0] + dx * u, eye[2] + dz * u, layer) - eye[1] - dy * u) / 2)); }
-  const top = thick * (1 - Math.exp(-SIGMA * L * deep / 4)) * smooth(layer.down[0], layer.down[1], len);
+  // One look at how high it stands, where the line of sight's as low as the middle of it; and it's taken to stand that high all along what's left of the line
+  const u = Math.min(1, (layer.t1 * (layer.cover ?? 0.45) - eye[1]) / dy), deep = Math.max(0, lid(eye[0] + dx * u, eye[2] + dz * u, layer) - p[1]) / 2;
+  const top = thick * (1 - Math.exp(-SIGMA * 2 * len * (deep < 1 ? deep * deep / 2 : deep - 0.5) / -dy)) * smooth(layer.down[0], layer.down[1], len);
   return Math.max(f, inside + (Math.max(inside, top) - inside) * above);
 }
 
@@ -63,9 +63,10 @@ export function thickness(eye, p, { clear = CLEAR, layer = LAYER } = {}) {
 // One small uniform block, bound once a frame at binding 0, where every program's first block looks unless it's told
 // otherwise. three.js knows nothing of it: so a material made by any part of the game, whenever it compiles, breathes the
 // same air, and nothing has to be told about it.
-const AIR = new Float32Array(32); // bank t0 t1 thick _ · span near far down0 down1 · sun xyz _ · glow rgb _ · east rgb a · sky rgb _ · top: drift x z, cover, how white · lit rgb: the light on the top of it, _
+export const LAMPS = 16;
+const AIR = new Float32Array(36 + LAMPS * 4); // bank t0 t1 thick _ · span near far down0 down1 · sun xyz _ · glow rgb _ · east rgb a · sky rgb _ · top: drift x z, cover, how white · lit rgb: the light on the top of it, _ · edge rgb: the light that catches a beast's edges after dark, _ · the lamps nearest her: x y z, how strong
 let ubo = null, uboOf = null, installed = false;
-export function setAir({ sun, glow, east, eastA, sky, lit, white = 0 }) {
+export function setAir({ sun, glow, east, eastA, sky, lit, white = 0, edge, lamps }) {
   const L = LAYER;
   AIR[0] = L.t0; AIR[1] = L.t1; AIR[2] = L.thick;
   AIR[4] = L.near; AIR[5] = L.far; AIR[6] = L.down[0]; AIR[7] = L.down[1];
@@ -75,6 +76,8 @@ export function setAir({ sun, glow, east, eastA, sky, lit, white = 0 }) {
   AIR[20] = sky.r; AIR[21] = sky.g; AIR[22] = sky.b;
   AIR[24] = L.drift[0]; AIR[25] = L.drift[1]; AIR[26] = L.cover; AIR[27] = white;
   if (lit) { AIR[28] = lit.r; AIR[29] = lit.g; AIR[30] = lit.b; }
+  if (edge) { AIR[32] = edge.r; AIR[33] = edge.g; AIR[34] = edge.b; }
+  if (lamps) lamps.forEach((l, i) => l.toArray(AIR, 36 + i * 4));
 }
 /** Send this frame's air to the graphics card. Called just before the scene is drawn. */
 export function sendAir(gl) {
@@ -88,7 +91,7 @@ export function sendAir(gl) {
 }
 
 export const AIR_GLSL = `
-layout(std140) uniform GsAir { vec4 gsBank; vec4 gsSpan; vec4 gsSun; vec4 gsGlow; vec4 gsEast; vec4 gsSky; vec4 gsTop; vec4 gsLit; };
+layout(std140) uniform GsAir { vec4 gsBank; vec4 gsSpan; vec4 gsSun; vec4 gsGlow; vec4 gsEast; vec4 gsSky; vec4 gsTop; vec4 gsLit; vec4 gsEdge; vec4 gsLamp[ ${LAMPS} ]; };
 float gsFogF( float y ) { float w = gsBank.y - gsBank.x, u = clamp( y - gsBank.x, 0.0, w ); return min( y, gsBank.x ) + u - u * u / ( 2.0 * w ); }
 float gsFogRho( float y ) { return 1.0 - clamp( ( y - gsBank.x ) / ( gsBank.y - gsBank.x ), 0.0, 1.0 ); }
 // The air's colour along a line of sight: it glows round the sun, and far off the Burning reddens it low in the east.
@@ -99,29 +102,33 @@ vec3 gsAirward( vec3 c, vec3 d, float far ) {
 	return mix( c, gsEast.rgb, gsEast.a * e );
 }
 // The bank from above (lid(), over this, is the same sum): billows, and the light on them.
-float gsPuffAt( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
-float gsPuff( vec2 p ) { vec2 i = floor( p ), f = p - i; f *= f * ( 3.0 - 2.0 * f ); return mix( mix( gsPuffAt( i ), gsPuffAt( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gsPuffAt( i + vec2( 0.0, 1.0 ) ), gsPuffAt( i + 1.0 ), f.x ), f.y ); }
-float gsLidAt( vec2 p ) { p = p * ${BILLOW} + gsTop.xy; return max( -0.9, gsBank.y * min( 0.9, gsTop.z + ${SWING.toFixed(2)} * ( 0.68 * gsPuff( p ) + 0.32 * gsPuff( p * 2.7 + vec2( 9.1, 4.3 ) ) - 0.5 ) ) ); }
-vec4 gsSeen = vec4( 0.0 ); // where the line comes to the top of it (x, z), how much of what's between is that, and how high it stands there
+vec3 gsPuff( vec2 p ) { // how high, and which way it leans: the lean's what the light goes by, and it costs nothing more
+	vec2 i = floor( p ), f = p - i, u = f * f * ( 3.0 - 2.0 * f ); vec4 x = fract( vec4( i.x, i.x + 1.0, i.x, i.x + 1.0 ) * 0.1031 ), y = fract( vec4( i.yy, i.yy + 1.0 ) * 0.1031 ), d = x * ( 2.0 * y + x + 66.66 ) + y * 33.33, h = fract( ( x + y + 2.0 * d ) * ( x + d ) ); // its four corners at once
+	h.yzw -= h.x; h.w -= h.y + h.z; return vec3( h.x + h.y * u.x + h.z * u.y + h.w * u.x * u.y, 6.0 * f * ( 1.0 - f ) * ( h.yz + h.w * u.yx ) );
+}
+vec2 gsSeen = vec2( 0.0 ); // how much of what's between is the top of the bank, and how far the side of the billow that's seen is turned from the light
 // How much of the bank a line from the eye to a point goes through.
 float gsBankOn( vec3 eye, vec3 p ) {
 	float dy = p.y - eye.y, len = length( p - eye );
 	float mean = gsBank.z * ( abs( dy ) > 0.01 ? ( gsFogF( p.y ) - gsFogF( eye.y ) ) / dy : gsFogRho( 0.5 * ( p.y + eye.y ) ) );
 	float inside = smoothstep( gsSpan.x, gsSpan.y, len * mean );
-	float above = smoothstep( gsBank.y, gsBank.y + 6.0, eye.y ), high = gsBank.y * 0.9;
-	if ( above <= 0.0 || p.y >= high || gsBank.z <= 0.0 ) return inside;
-	float s = ( high - eye.y ) / dy, deep = 0.0; vec3 a = mix( eye, p, s ), by = ( p - a ) * 0.25, at = a + by * 0.5;
-	for ( int k = 0; k < 4; k ++ ) { float h = gsLidAt( at.xz ); deep += clamp( ( h - at.y ) * 0.5, 0.0, 1.0 ); if ( k == 0 || gsSeen.z <= 0.0 && h > at.y ) gsSeen = vec4( at.xz, h > at.y ? above : 0.0, h ); at += by; }
-	float top = gsBank.z * ( 1.0 - exp( - ${SIGMA} * length( p - a ) * deep * 0.25 ) ) * smoothstep( gsSpan.z, gsSpan.w, len );
+	float above = smoothstep( gsBank.y, gsBank.y + 6.0, eye.y ), high = gsBank.y * 0.9, top = 0.0;
+	// One look at it (fogAmount, over this, is the same sum).
+	// (A loop of one turn, and not an if: a machine with no graphics card works out both sides of an if, and walks past a loop.)
+	for ( int once = 0; once < 1 && above > 0.0 && p.y < high && gsBank.z > 0.0 && len > gsSpan.z; once ++ ) {
+		vec2 q = mix( eye.xz, p.xz, min( 1.0, ( gsBank.y * gsTop.z - eye.y ) / dy ) ) * ${BILLOW} + gsTop.xy; vec3 big = gsPuff( q ), small = gsPuff( q * 2.7 + vec2( 9.1, 4.3 ) );
+		float h = gsTop.z + ${SWING.toFixed(2)} * ( 0.68 * big.x + 0.32 * small.x - 0.5 ), deep = max( 0.0, gsBank.y * min( 0.9, h ) - p.y ) * 0.5; deep = deep < 1.0 ? 0.5 * deep * deep : deep - 0.5;
+		gsSeen = vec2( above * min( 1.0, deep * 4.0 ), dot( 0.68 * big.yz + 0.43 * small.yz, gsSun.xz / max( length( gsSun.xz ), 0.05 ) ) * smoothstep( 1.3, 0.7, h ) * gsBank.y * ${(SWING * BILLOW * 3.5).toFixed(3)} );
+		top = gsBank.z * ( 1.0 - exp( ${(SIGMA * 2).toFixed(2)} * len * deep / dy ) ) * smoothstep( gsSpan.z, gsSpan.w, len );
+	}
 	return mix( inside, max( inside, top ), above );
 }
 // The light on the top of it, where that's what's seen: brighter on the side of a billow the sun's on, and bluer on the other.
 vec3 gsTopLit( vec3 c, float haze ) {
-	if ( gsSeen.z <= 0.0 ) return c;
-	vec2 l = gsSun.xz / max( length( gsSun.xz ), 0.05 );
-	float up = clamp( ( gsLidAt( gsSeen.xy + l * 3.5 ) - gsSeen.w ) * -0.45, -1.0, 1.0 );
+	if ( gsSeen.x <= 0.0 ) return c;
+	float up = clamp( gsSeen.y * -0.45, -1.0, 1.0 );
 	vec3 white = mix( c, dot( c, vec3( 0.3, 0.59, 0.11 ) ) * vec3( 0.93, 1.0, 1.12 ), gsTop.w );
-	return mix( c, white * ( 1.0 + gsLit.rgb * ( 0.35 + up ) ), gsSeen.z * ( 1.0 - 0.8 * haze ) );
+	return mix( c, white * ( 1.0 + gsLit.rgb * ( 0.35 + up ) ), gsSeen.x * ( 1.0 - 0.8 * haze ) );
 }
 `;
 
@@ -129,12 +136,13 @@ vec3 gsTopLit( vec3 c, float haze ) {
 export function installFogBank(THREE) {
   if (installed) return;
   installed = true;
-  THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogWorld;\n#endif';
+  THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying float vBeast;\n\tvarying vec3 vFogWorld;\n#endif';
   // the world position from the view-space one: the view matrix is a rotation and a move, so undo them in turn
-  THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogWorld = ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix );\n#endif';
+  THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z;\n\tvFogWorld = ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix );\n\tvBeast = 0.0;\n\t#ifdef USE_SKINNING\n\t\tvBeast = 1.0;\n\t#endif\n#endif';
   THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
 	uniform vec3 fogColor;
 	varying float vFogDepth;
+	varying float vBeast;
 	varying vec3 vFogWorld;
 	#ifdef FOG_EXP2
 		uniform float fogDensity;
@@ -153,6 +161,21 @@ export function installFogBank(THREE) {
 	float haze = fogFactor;
 	fogFactor = max( fogFactor, gsBankOn( cameraPosition, vFogWorld ) );
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, gsTopLit( gsAirward( fogColor, normalize( vFogWorld - cameraPosition ), smoothstep( 50.0, 240.0, vFogDepth ) ), haze ), fogFactor );
+#endif`;
+  // After dark: whatever stands by a lamp has the light of it, she and the beasts as much as the ground (that's how she sees the
+  // way, and who's in it); and the sky's own light, blue or red, catches the edges of anybeast's fur, so a beast can be told from
+  // the ground behind it eight paces off. Neither's worked out by day (loops of one turn, for what gsBankOn says of them).
+  THREE.ShaderChunk.lights_fragment_end += `
+#ifdef USE_FOG
+	for ( int once = 0; once < 1 && gsLamp[ 0 ].w > 0.0; once ++ ) {
+		vec3 n = geometryNormal * mat3( viewMatrix ); float lit = 0.0;
+		for ( int i = 0; i < ${LAMPS} && gsLamp[ i ].w > 0.0; i ++ ) { vec3 to = gsLamp[ i ].xyz - vFogWorld; float d = dot( to, to ), k = max( 0.0, 1.0 - d / 44.0 ); lit += k * k * gsLamp[ i ].w * ( 0.3 + 0.7 * max( 0.0, dot( n, to ) * inversesqrt( d + 0.05 ) ) ); }
+		reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1.0, 0.66, 0.3 ) * lit;
+	}
+	for ( int once = 0; once < 1 && vBeast > 0.5 && gsEdge.r > 0.0; once ++ ) {
+		float e = 1.0 - abs( dot( geometryNormal, geometryViewDir ) ), up = dot( geometryNormal, vec3( viewMatrix[ 1 ].xyz ) );
+		reflectedLight.directDiffuse += gsEdge.rgb * ( 0.12 + diffuseColor.rgb ) * smoothstep( 0.25, 0.85, e ) * ( 0.55 + 0.45 * up );
+	}
 #endif`;
 }
 
@@ -225,7 +248,6 @@ export function mapRoofs(THREE, renderer, meshes) {
 }
 
 // ---------------------------------------------------------------- the coat the weather and the season put on the land
-export const LAMPS = 12;
 /** What every dressed material and every falling thing shares. sky.js changes the values; nothing else holds a copy. */
 /** Where Tally's crews have burnt, seen from above: how black (r), and how far the green has come back through it (g). The voles:
  *  "They come up green in a month, my mother used to say." */
@@ -248,7 +270,6 @@ export function makeCoat(THREE) {
     uLie: { value: new THREE.Vector4() },            // snow lying, frost, wet, _
     uSway: { value: new THREE.Vector4() },           // the wind in the leaves: x, z, time, _
     uShade: { value: null }, uShadeM: { value: new THREE.Matrix4() }, uShadeK: { value: new THREE.Vector2(0, 0.0012) }, // the sun's shadows round her: the map, where it lies, how strong and its bias
-    uLamps: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 0)) }, // the lanterns out of doors nearest her: where, and how strong once it's dark
     grass: { value: new THREE.Vector4(1, 1, 1, 0) }, leaf: { value: new THREE.Vector4(1, 1, 1, 0) }, // the season's tone, and how far it goes
     lights: THREE.ShaderChunk.lights_fragment_begin, // three's own loop over the lights, which the shadows go into
   };
@@ -261,7 +282,7 @@ export function dress(mat, coat, what) {
   const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey, toned = what === 'grass' || what === 'leaf', burns = { grass: 1, leaf: 0.94, wood: 0.7 }[what];
   mat.onBeforeCompile = function (shader, renderer) {
     prev?.call(this, shader, renderer);
-    for (const k of ['uRoof', 'uLie', 'uSway', 'uShade', 'uShadeM', 'uShadeK', 'uLamps']) shader.uniforms[k] = coat[k];
+    for (const k of ['uRoof', 'uLie', 'uSway', 'uShade', 'uShadeM', 'uShadeK']) shader.uniforms[k] = coat[k];
     if (toned) shader.uniforms.uTone = coat[what]; if (burns) shader.uniforms.uChar = coat.uChar;
     // Grass and leaves turn with the year; the chalk, the char and the bare earth drawn with the same grass don't.
     if (toned) shader.vertexShader = shader.vertexShader
@@ -278,7 +299,6 @@ uniform vec4 uLie;
 uniform highp sampler2DShadow uShade;
 uniform mat4 uShadeM;
 uniform vec2 uShadeK;
-uniform vec4 uLamps[ ${LAMPS} ];
 ${burns ? `uniform sampler2D uChar;
 float gsHash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
 float gsDrift( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f *= f * ( 3.0 - 2.0 * f ); return mix( mix( gsHash( i ), gsHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gsHash( i + vec2( 0.0, 1.0 ) ), gsHash( i + 1.0 ), f.x ), f.y ); }` : ''}
@@ -303,10 +323,6 @@ float gsShade() {
 		diffuseColor.rgb *= 1.0 - 0.3 * uLie.z * open;
 		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.7, 0.76 ) * ( 0.45 + 1.5 * l ), uLie.y * open * 0.55 );
 		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.86, 0.95 ) * ( 0.88 + 0.6 * l ), uLie.x * open );
-	}
-	if ( uLamps[ 0 ].w > 0.0 ) { // after dark, what stands by a lantern has the light of it: that's how she sees the way up
-		float lit = 0.0; for ( int i = 0; i < ${LAMPS} && uLamps[ i ].w > 0.0; i ++ ) { vec3 to = uLamps[ i ].xyz - vFogWorld; float d = dot( to, to ), k = max( 0.0, 1.0 - d / 22.0 ); lit += k * k * uLamps[ i ].w * ( 0.4 + 0.6 * max( 0.0, dot( gsN, to ) * inversesqrt( d + 0.05 ) ) ); }
-		totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.0, 0.66, 0.3 ) * lit;
 	}`)
       .replace('#include <lights_fragment_begin>', () => coat.lights.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= gsShade();'));
   };

@@ -120,7 +120,7 @@ export default function make(X) {
   const days = (lib.meshes || []).filter((m) => m.material === X.mats.day).map((m) => ({ m, box: new THREE.Box3().setFromObject(m).expandByScalar(16) }));
   function daylight() { const p = P.pos, deep = lib.height(p.x, p.z) - p.y > 1 && !lib.ramps.some((r) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1); for (const d of days) d.m.visible = deep && d.box.containsPoint(P.pos); }
 
-  // Three holes have the Springhead's fire at the bottom of them: the well-head on the hill, the well's mouth in the Granary, and the one under
+  // Three holes have the Springhead's fire at the bottom of them: its vent on the hill, the well's mouth in the Granary, and the one under
   // the great pollard. The glow's painted (land.js); this is the warm air coming up, with a spark in it here and there.
   const HOLES = lib.landmarks?.warmHoles || [], N = 9, air = new Float32Array(HOLES.length * N * 3), airGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(air, 3));
   const warm = new THREE.Points(airGeo, new THREE.PointsMaterial({ color: 0xffb050, size: 0.075, transparent: true, opacity: 0.85, depthWrite: false })); warm.frustumCulled = false; warm.visible = false; scene.add(warm);
@@ -147,9 +147,10 @@ export default function make(X) {
       if (!P.grounded) return null;
       const here = G.at();
       for (const c of list) {
-        const back = here === c.to; if (!back && here !== c.from || c.tool !== 'tool/coracle' && (here === 'place/granary' || here === 'place/pollard') && X.sys.captains?.fighting) continue; // the well-head's in the middle of his floor, and Brackwater's stood over the other. (She may go for the boat.)
+        const back = here === c.to; if (!back && here !== c.from || c.tool !== 'tool/coracle' && here === 'place/pollard' && X.sys.captains?.fighting) continue; // Brackwater's stood over it. (She may go for the boat.)
         const at = back ? c.top : c.foot, spots = back ? [c.top, c.by?.[1], !c.also ? null : berth(c, true)] : [c.foot, c.tool === 'tool/lantern' ? c.by[0] : null, ...(c.also || []), !c.also ? null : berth(c, false)], d = Math.min(...spots.filter(Boolean).map((v) => flat(P.pos, v)));
-        if (d > 2.4 || Math.abs(P.pos.y - at.y) > 1.6) continue; // (the jackdaw sets her down two and a half from the pollard's door)
+        // (the jackdaw sets her down two and a half from the pollard's door. The Granary's well is in a fighting floor: she can go down it out of a fight, but only from the edge of it)
+        if (d > (here === 'place/granary' && X.sys.captains?.fighting ? 1.5 : 2.4) || Math.abs(P.pos.y - at.y) > 1.6) continue;
         const there = back ? c.from : c.to, f = G.walking(here, there), ok = f && G.may(f);
         return ok?.fired ? { text: WORDS[c.way][back ? 1 : 0], f, go: () => go(c, back), d, rank: near(d) } : !X.sys.captains?.fighting && turned(c.way, at) && { text: ok?.reason === 'blocked' && !G.holds(c.tool) && WORDS.wants[c.way] || X.whyNot(here, there, ok || { reason: 'no-way' }), d };
       }

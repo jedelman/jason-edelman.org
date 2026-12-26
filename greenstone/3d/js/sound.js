@@ -70,6 +70,9 @@ const PLACES = {
   granary: { roof: 1, people: 'tally', open: 0.5, leaf: 0, wet: 0.18, creak: 3, ground: 'wood' },
   burning: { people: 'burning', open: 0.8, leaf: 0, wet: 0.03, ember: 1, ground: 'ash' },
 };
+// What there is to hear in a place where there was only the wind: [cue, how many times a minute, how far off, what's asked for]. Where
+// it is, if it's anywhere (air, below).
+const OWN = { ridge: ['sough', 1.5, 30], glow: ['grasses', 1.7, 0], barrows: ['pick', 0.9, 0, { lp: 460, near: 0.5, far: 0.3 }] }; // (in the barrows it's under her feet: somebeast's at work down there, a long way in)
 // What the Burning's phase does to the air: how much smoke-thunder comes from the east, and how many birds still sing.
 const PHASE = { haze: { east: 0, birds: 1 }, ash: { east: 0.25, birds: 0.8 }, embers: { east: 0.55, birds: 0.45 }, redsky: { east: 1, birds: 0.12 } };
 const SEASON = { spring: { birds: 1.6, dry: 0.7, rest: 0.9 }, summer: { birds: 1.1, dry: 0.8, rest: 1 }, autumn: { birds: 0.6, dry: 1.25, rest: 1 }, winter: { birds: 0.3, dry: 0.35, rest: 1.5 } };
@@ -101,6 +104,7 @@ const DESK = {
   star: 1.2, charged: 0.7, caught: 1.4, snap: 0.75, dark: 0.85, rumble: 0.3, lull: 1,
   slam: 0.66, swoop: 0.8, loose: 0.9, helm: 0.8, phase: 0.58, foeswing: 1, hammer: 0.8, offer: 0.9, sling: 0.9, thunder: 0.9, way: 0.8, roost: 0.4,
   winded: 0.88, clod: 0.6, badsong: 0.33, barrow: 0.72, post: 0.6, wellfire: 1.7, aghast: 1.3, heap: 0.7, bee: 0.72, cuckoo: 0.75, blackbird: 0.5, robin: 0.72,
+  wolfed: 0.46, trundle: 1.1, wants: 0.48, letdown: 0.8, passed: 0.8, sough: 1.4, grasses: 0.42,
 };
 const LULL = 31; // how long the country takes to go to bed (makeCues, lull)
 const BED = 1.6; // and how loud the air lies under it all
@@ -637,6 +641,28 @@ export function makeCues(A) {
     cuckoo(t, d, h) { const g = G(h, { to: 'air', prio: 0, wet: 0.35 }), f = 655 * wob(0.02); for (let k = 0, n = 3 + Math.floor(rand() * 4); k < n; k++) g.tone(t + k * 1.18, f, 0.17, 0.08, { type: 'triangle', to: f * 0.985, at: 0.03, rel: 0.06, lp: [1400] }).tone(t + k * 1.18 + 0.34, f * 0.835, 0.28, 0.075, { type: 'triangle', to: f * 0.82, at: 0.04, rel: 0.12, lp: [1300] }); },
     blackbird(t, d, h) { const g = G(h, { to: 'air', prio: 0, wet: 0.2 }); let s = 0; for (let p = 0, m = 2 + Math.floor(rand() * 2); p < m; p++) { for (let k = 0, n = 3 + Math.floor(rand() * 3); k < n; k++) { const f = 1500 + rand() * 1000, l = 0.12 + rand() * 0.2; g.tone(t + s, f, l, 0.05, { to: f * (1 + (rand() - 0.45) * 0.3), at: 0.02, rel: l * 0.4 }); s += l * 1.1; } for (let k = 0; k < 4; k++) { g.tone(t + s, 3800 * wob(0.25), 0.04, 0.014, { at: 0.006 }); s += 0.05; } s += 1 + rand() * 0.8; } },
     robin(t, d, h) { const g = G(h, { to: 'air', prio: 0, wet: 0.14 }); let s = 0; for (let p = 0, m = 2 + Math.floor(rand() * 2); p < m; p++) { let f = 5200 * wob(0.12); g.tone(t + s, f, 0.42, 0.022, { to: f * 0.96, at: 0.08, rel: 0.2 }); s += 0.45; for (let k = 0, n = 5 + Math.floor(rand() * 5); k < n; k++) { f *= 0.9 + rand() * 0.09; const l = 0.05 + 0.05 * rand(); g.tone(t + s, f, l, 0.026, { to: f * wob(0.12), at: 0.01, rel: l * 0.5 }); s += l * 1.15; } s += 1.3 + rand() * 1.4; } },
+    // ---- the hungriest of them, with a loaf in both hands: no manners at all, a swallow, and a breath got in through the nose
+    wolfed(t, d, h) {
+      const g = G(h, { to: 'air', prio: 1, wet: 0.08 }); let s = 0;
+      for (let k = 0; k < 8; k++) { g.noise(t + s, 0.07, 0.12, { f: 760 * wob(0.25), q: 1.3, at: 0.012 }).noise(t + s + 0.06, 0.04, 0.07, { f: 1900 * wob(0.25), q: 1.6 }); s += 0.17 * wob(0.2) + (k === 4 ? 0.12 : 0); }
+      g.tone(t + s + 0.04, 250, 0.13, 0.12, { to: 118, at: 0.02 }).noise(t + s + 0.34, 0.26, 0.07, { f: 900, to: 1700, q: 2.2, at: 0.16, rel: 0.05 });
+    },
+    // an acorn on boards: it goes round and round on its cup, slower and slower, and it's still
+    trundle(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.1 }); let s = 0; for (let k = 0; k < 13; k++) { const v = 0.93 ** k; g.tone(t + s, 460 * wob(0.05) * (k % 2 ? 1 : 0.86), 0.035, 0.085 * v, { type: 'triangle', to: 380, at: 0.002 }).noise(t + s, 0.016, 0.05 * v, { f: 1400, q: 1.6 }); s += 0.052 * 1.1 ** k * wob(0.08); } g.noise(t, s, 0.03, { f: 210, q: 1.4, at: 0.02, rel: s * 0.6 }); },
+    // the magpie, who has seen something: twice under his breath, and then he asks for it
+    wants(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.12 }); for (const s of [0, 0.13]) g.noise(t + s, 0.05, 0.16, { f: 1700 * wob(0.05), q: 2.6 }).tone(t + s, 720, 0.045, 0.05, { type: 'sawtooth', to: 560, at: 0.003, lp: [2600] }); g.tone(t + 0.36, 640, 0.27, 0.06, { type: 'sawtooth', to: 1180, at: 0.05, rel: 0.08, vib: [27, 90], lp: [2300] }).noise(t + 0.36, 0.24, 0.045, { f: 1500, to: 2500, q: 2.4, at: 0.05, rel: 0.07 }); },
+    // a rope let down: it runs over whatever holds it, and the end of it comes to the ground. short: her own, thrown over and pulled tight
+    letdown(t, { short } = {}, h) {
+      const g = G(h, { to: 'air', prio: 1, wet: 0.12 }), l = short ? 0.42 : 1.25; g.noise(t, l, 0.075, { f: 1500, to: 820, q: 0.9, at: 0.06, rel: l * 0.35 });
+      for (let k = 0, n = short ? 4 : 11; k < n; k++) g.noise(t + 0.04 + l * (k / n) ** 0.85, 0.016, 0.055, { f: 1900 * wob(0.25), q: 1.8 });
+      g.noise(t + l, 0.07, 0.15, { f: 420, q: 0.8, type: 'lowpass' }).tone(t + l + 0.12, 104, 0.3, 0.05, { type: 'sawtooth', to: 128, at: 0.09, rel: 0.12, lp: [600] });
+    },
+    // one bowl between two: out of one pair of paws and into the other, and the spoon goes round in it
+    passed(t, d, h) { const g = G(h, { to: 'air', prio: 0, wet: 0.12 }); g.noise(t, 0.2, 0.035, { f: 900, to: 1400, q: 0.7, at: 0.09, rel: 0.09 }).tone(t + 0.24, 392 * wob(0.05), 0.09, 0.1, { type: 'triangle', to: 330, at: 0.002 }).noise(t + 0.24, 0.03, 0.07, { f: 900, q: 1.1 }); for (const [s, v] of [[0.36, 1], [0.43, 0.6], [0.49, 0.35]]) g.tone(t + s, 905, 0.06, 0.035 * v, { type: 'triangle', at: 0.002 }); g.noise(t + 0.8, 0.26, 0.028, { f: 620, to: 980, q: 1.6, at: 0.08, rel: 0.1 }); },
+    // the wind across the chalk arch, as it's blown over the neck of a jar: it's Mercy's note, or it nearly is
+    sough(t, d, h) { const f = note(0) * wob(0.015), l = 3.4 + rand() * 1.8; G(h, { to: 'air', prio: 0, wet: 0.4 }).noise(t, l, 0.5, { f: f * 0.97, to: f * 1.01, q: 26, at: l * 0.45, rel: l * 0.45 }).noise(t + 0.3, l * 0.8, 0.16, { f: f * 2, q: 22, at: l * 0.4, rel: l * 0.35 }); },
+    // a breath of wind going over a meadow nobeast has cut: it comes up on one side of her and goes off on the other
+    grasses(t, { way = 1 } = {}, h) { for (let k = 0; k < 5; k++) G({ ...h, pan: way * (k - 2) * 0.32 }, { to: 'air', prio: 0 }).noise(t + k * 0.42 * wob(0.15), 1.3, 0.05 * [0.5, 0.85, 1, 0.8, 0.45][k], { f: 3100 * wob(0.12), to: 4300, q: 0.55, at: 0.55, rel: 0.7 }); },
     // ---- what's heard of a place before it's come to
     mallet(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.3 }); for (let k = 0; k < 3; k++) g.tone(t + k * 0.58 * wob(0.03), 236, 0.1, 0.18, { type: 'triangle', to: 178, at: 0.002 }).noise(t + k * 0.58, 0.035, 0.14, { f: 900, q: 0.9 }); },
     pans(t, d, h) { const g = G(h, { to: 'air', prio: 1, wet: 0.4 }); for (let k = 0; k < 5; k++) for (const [m, v] of [[1, 0.05], [2.7, 0.03], [4.1, 0.018]]) g.tone(t + k * 0.42, 540 * m * wob(0.02), 0.32, v, { type: 'triangle', at: 0.002 }); },
@@ -982,7 +1008,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     const m = P.mode, rope = m === 'rope' && P.path?.rope;
     if (m !== mode) {
       if (m === 'rope') held = P.path?.pts?.length === 1 && !P.path.pts[0][1]; // a scene keeping her where she is: she's asleep, or sat at the table, so there's no spring in it and no landing after
-      if (m === 'rope' && P.path && !P.path.rope && !held) play('vault');
+      if (m === 'rope' && P.path && !held) play(P.path.rope ? 'letdown' : 'vault', { short: 1 });
       if (m === 'fly') { bodyT = 0; play('daw', {}, { near: 1.2 }); }
       if (m === 'fall') ON.sank({ water: false });
       if (m === 'walk' && ((mode === 'rope' && !held) || mode === 'fly')) play('landed', { h: 0.8, ground: ground() });
@@ -1009,6 +1035,9 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     if (t < due[id]) return;
     due[id] = next(t, n); go();
   }
+  /** Nothing goes on and on. A fire burns up and dies down, a stream's louder and then it isn't, and the ear has a rest from each: between
+   *  `low` and 1, over ten seconds or thirty, and no two of them (k) together. */
+  const ebb = (k, t, low) => { const u = 0.5 + 0.5 * Math.sin(t / (4.7 + k * 0.6) + k * 2.4 + 1.6 * Math.sin(t / (11.3 + k) + k)); return low + (1 - low) * u * u; };
   const away = (r) => { const a = rand() * Math.PI * 2, d = r * (0.5 + rand() * 0.7); return { x: P.pos.x + Math.cos(a) * d, y: P.pos.y + 2, z: P.pos.z + Math.sin(a) * d }; };
   const nearest = (list, reach) => { let best = null, bd = reach; for (const p of list) { const d = Math.hypot(p.x - P.pos.x, p.z - P.pos.z, p.y - P.pos.y); if (d < bd) { bd = d; best = p; } } return best && { p: best, d: bd }; };
   const rookAt = spotOf('place/rookery'), ridge = lib.camps?.['place/mill']?.ridge;
@@ -1031,7 +1060,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     A.loop('wind', t, wind, { f: 190 + 230 * up + 240 * gust * (0.3 + up) + flying * 500, q: 0.5 });
     A.loop('whistle', t, below ? 0 : 0.03 * p.open * W.wind * still * inside * Math.max(0, up - 0.45) * gust, { type: 'bandpass', f: 420 + 330 * gust, q: 7, pan: 0.3 });
     A.loop('leaf', t, 0.024 * p.leaf * S.dry * Math.min(1.35, W.wind) * still * (0.25 + 1.1 * gust * gust), { type: 'bandpass', f: 2600 + 900 * gust, q: 0.45, pan: -0.15 });
-    A.loop('room', t, below ? 0.05 : 0, { f: 130, q: 0.5 });
+    A.loop('room', t, below ? 0.05 * ebb(1, t, 0.45) : 0, { f: 130, q: 0.5 });
     // rain, on leaves and grass or on a roof over her; and snow, which is only everything else being quieter
     const roof = p.roof || inside < 1, fall = below ? 0 : Math.min(1.3, wet);
     A.loop('rain', t, fall * (roof ? 0.022 : 0.015), { type: 'bandpass', f: roof ? 1100 : 3000, q: 0.4 });
@@ -1042,25 +1071,26 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     let lap = 0; for (const [a, b] of RING) if (lib.waterAt(P.pos.x + a, P.pos.z + b) !== null) lap++;
     shore += ((below ? 0 : (lap / 8) * clamp(1.2 - Math.max(0, y) / 7)) - shore) * 0.2;
     const mill = wheel ? Math.hypot(wheel.x - P.pos.x, wheel.z - P.pos.z, wheel.y - y) : 999, race = mill < 45 ? 0.34 / (1 + (mill / 9) ** 2) : 0;
-    A.loop('water', t, (p.flow || 0) * 0.16 + shore * 0.05 + race * 0.25, { of: 'babble', f: 3200, q: 0.4, pan: race > 0.06 ? hear(wheel).pan : 0 });
+    // the Springhead's, from the top of either of its wells: the water first, and the fire over it
+    const mouth = below ? null : nearest(MOUTHS, 14), deep = mouth ? banked / (1 + (mouth.d / 5) ** 2) : 0, flow = ebb(2, t, 0.4);
+    A.loop('water', t, ((p.flow || 0) * 0.16 + shore * 0.05 + 0.11 * deep) * flow + race * 0.25, { of: 'babble', f: deep > 0.1 ? 1500 : 3200, q: 0.4, pan: race > 0.06 ? hear(wheel).pan : deep > 0.1 ? hear(mouth.p).pan : 0 });
     if (race > 0.03 && t > paddle && !his.some((h) => h.id === 'gnaw')) { // while Gnaw has the mill the wheel stands
-      paddle = t + 1.06 + rand() * 0.08; play('paddle', { k: paddles++ }, hear(wheel, 10)); }
+      paddle = t + 1.06 + rand() * 0.08; const h = hear(wheel, 10); h.near *= mill < 6 ? 1 : ebb(6, t, 0.12); if (mill < 19 ? h.near > 0.1 : gust > 0.62) play('paddle', { k: paddles++ }, h); } // (it comes and goes: from further off the wind brings it, and takes it away)
 
     // fire: the nearest of the Library's hearth, a kindled one, a camp's
     const f = nearest([hearth, ...fires, ...camps.filter((c) => c.fire)], 26), indoors = f && f.p === hearth && here !== 'library';
     const warm = f && !indoors && !below ? 1 / (1 + (f.d / 4.5) ** 2) : f && below && f.p !== hearth ? 1 / (1 + (f.d / 4.5) ** 2) : 0;
     const ember = clamp((p.ember || 0) + (HOT[since(here)] || 0)) * (rung ? Math.max(0, 0.3 - 0.06 * ((body.s.weeks || 0) - (body.flag('sky/bell') || 0))) : 1); // rung, it's out, and ticks as it cools for a month
-    A.loop('fire', t, 0.16 * warm + 0.07 * ember, { of: 'crackle', f: 4200, q: 0.4, pan: warm > 0.05 ? hear(f.p).pan : 0 });
-    A.loop('flame', t, 0.05 * warm + 0.055 * ember * (0.6 + gust), { f: 170 + 90 * gust, q: 0.6 });
-    // the Springhead's, from the top of either of its wells
-    const mouth = below ? null : nearest(MOUTHS, 14), deep = mouth ? banked / (1 + (mouth.d / 3.6) ** 2) : 0;
-    A.loop('wellfire', t, 0.17 * deep, { of: 'crackle', type: 'bandpass', f: 900, q: 0.6, pan: mouth ? hear(mouth.p).pan : 0 });
-    A.loop('wellroar', t, 0.075 * deep, { f: 130 + 60 * gust, q: 1.6 });
-    often('wellfire', 24 * deep, t, () => play('wellfire', {}, hear(mouth.p, 10)));
+    const burn = ebb(3, t, 0.12);
+    A.loop('fire', t, (0.16 * warm + 0.07 * ember) * burn, { of: 'crackle', f: 4200, q: 0.4, pan: warm > 0.05 ? hear(f.p).pan : 0 });
+    A.loop('flame', t, (0.05 * warm + 0.055 * ember * (0.6 + gust)) * (0.35 + 0.65 * burn), { f: 170 + 90 * gust, q: 0.6 });
+    A.loop('wellfire', t, 0.15 * deep * ebb(4, t, 0.15), { of: 'crackle', type: 'bandpass', f: 900, q: 0.6, pan: mouth ? hear(mouth.p).pan : 0 });
+    A.loop('wellroar', t, 0.065 * deep, { f: 130 + 60 * gust, q: 1.6 });
+    often('wellfire', 20 * deep, t, () => play('wellfire', {}, hear(mouth.p, 10)));
     // the Burning itself, from the east, by its phase and how far she is from it
     const east = burningAt ? 1 / (1 + (Math.max(0, burningAt.x - 12 - P.pos.x) / 70) ** 2) : 0;
-    A.loop('burning', t, below ? 0 : 0.075 * F.east * (0.3 + 0.7 * east), { f: 85 + 30 * gust, q: 0.8, pan: burningAt ? hear(burningAt).pan * 0.7 : 0 });
-    often('pop', 22 * ember, t, () => play('pop', {}, hear(away(5))));
+    A.loop('burning', t, below ? 0 : 0.075 * F.east * (0.3 + 0.7 * east) * ebb(5, t, 0.1), { f: 85 + 30 * gust, q: 0.8, pan: burningAt ? hear(burningAt).pan * 0.7 : 0 });
+    often('pop', burn > 0.4 ? 30 * ember : 0, t, () => play('pop', {}, hear(away(5))));
 
     // wood taking up its weight, by any fire she's close to
     often('settle', warm > 0.14 ? 1.1 : 0, t, () => play('settle', {}, hear(f.p)));
@@ -1088,28 +1118,35 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     often('drip', p.drip, t, () => play('drip', {}, hear(away(5), 8)));
     often('creak', p.creak * (0.4 + gust), t, () => play(rand() < 0.5 ? 'creak' : 'knock', {}, hear(away(5), 9)));
     often('pick', p.picks && met.includes('delvers') ? p.picks : 0, t, () => play('pick', {}, hear(away(22), 16)));
+    const own = OWN[here], arch = lib.landmarks?.archRidge;
+    if (own && !fled) often('own', own[1] * (own[0] === 'pick' ? 1 : W.wind * (0.5 + gust)), t, () => play(own[0], { way: rand() < 0.5 ? 1 : -1 }, own[0] === 'sough' && arch ? hear({ x: (arch.x0 + arch.x1) / 2, y: P.pos.y, z: arch.z }, own[2]) : { pan: rand() - 0.5, near: 1, ...own[3] }));
     // a crew that's still Tally's keeps count at its fire: in fog, that's how she knows where it is
     const c = nearest(camps, 38);
     often('count', c && !X.crews?.asleep && !fight ? 3.6 : 0, t, () => play('count', {}, hear(c.p, 11)));
   }
 
-  /** What the beasts near her are at. Who's near is asked every second or so. */
+  /** What the beasts near her are at. Who's near is asked every second or so: and of those who've sat down at Tamsin's table, the nearest who
+   *  isn't by itself (companions.js: they share, and there's a bowl goes round). */
   let askAt = 0; const about = new Map();
   function theirs(t) {
     const still = X.hushed || X.ui?.modal || fight || X.sys.combat?.inFight;
     if (t > askAt) {
       askAt = t + 1.1; about.clear();
       for (const [id, , , reach] of HEARD) { const p = X.sys.people?.where?.(id); if (p && Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < reach * 2.6 && Math.abs(p.y - P.pos.y) < 4) about.set(id, p); }
+      const sat = here === 'library' ? [...(X.sys.companions?.all?.values() || [])].filter((b) => b.mode === 'table' && b.rig?.root.visible && Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) < 10) : [];
+      if (sat.length > 1) about.set('table', sat.reduce((a, b) => (Math.hypot(a.pos.x - P.pos.x, a.pos.z - P.pos.z) < Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) ? a : b)).pos);
     }
+    often('at/table', !still && about.has('table') ? 1.6 : 0, t, () => play('passed', {}, hear(about.get('table'), 7)));
     for (const [id, name, n, reach] of HEARD) { const p = !still && about.get(id); often(`at/${id}`, p ? n : 0, t, () => play(name, {}, hear(p, reach))); }
     for (const { id, p, cue: [name, n, reach] } of his) often(`at/${id}`, !still && Math.hypot(p.x - P.pos.x, p.z - P.pos.z) < reach * 2.8 ? n : 0, t, () => play(name, {}, hear(p, reach)));
   }
 
   // crews.js keeps its own counsel, so what its beasts do is listened for: one that starts after her, one that flinches
-  const modes = new WeakMap();
+  const modes = new WeakMap(); let wolf = 0;
   function crews(t) {
     const all = X.crews?.beasts; if (!all) return;
     for (const b of all.values()) {
+      if (b.re?.k === 'eat' && t > wolf) { wolf = t + 3.4 + rand() * 1.6; play('wolfed', {}, hear(b.pos, 12)); } // (captains/gnaw.js: a loaf has rolled to the hungriest of them)
       const was = modes.get(b);
       if (b.mode === was) continue;
       modes.set(b, b.mode);
@@ -1125,7 +1162,9 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
   function stars() {
     const c = X.sys.combat; if (!c) return;
     if (!!c.me?.full !== full) { full = !full; if (full) play('charged'); }
-    if (c.inFight) for (const f of c.foes || []) { const on = !!f?.mv?.glint; if (on === !!lit.get(f)) continue; lit.set(f, on); if (on) play('star', { red: f.glowC > 0xff0000 && (f.glowC >> 8 & 255) < 60 }, foeAt({ foe: f })); }
+    if (c.inFight) for (const f of c.foes || []) {
+      const m = f?.mv; if (m?.m?.id === 'fetch' && m.heard !== m.stage) { m.heard = m.stage; play(m.stage ? 'trundle' : 'wants', {}, foeAt({ foe: f })); } // the magpie, after an acorn: he's seen it, and he's at it with his beak
+      const on = !!f?.mv?.glint; if (on === !!lit.get(f)) continue; lit.set(f, on); if (on) play('star', { red: f.glowC > 0xff0000 && (f.glowC >> 8 & 255) < 60 }, foeAt({ foe: f })); }
   }
 
   // ---------------------------------------------------------------- the music: a verse, then a long quiet. Two minutes of

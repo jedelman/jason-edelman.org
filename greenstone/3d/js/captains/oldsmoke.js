@@ -84,17 +84,17 @@ function makeRig() {
   /** How many stakes it still carries. */
   r.carries = (k) => back.geometry.setDrawRange(0, k * parts.each);
   const top = new THREE.InstancedMesh(parts.cone, new THREE.MeshBasicMaterial({ color: 0xffffff }), 6), marks = new THREE.InstancedMesh(parts.bar, new THREE.MeshBasicMaterial({ color: 0xffffff }), 5), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color(), pose = r.pose; let time = 0, n = 0, pop = 0;
-  for (const x of [top, marks]) { x.frustumCulled = false; x.visible = false; x.setColorAt(0, c.set(0xffffff)); } r.j.chest.add(top); r.root.add(marks); marks.position.y = r.height / r.size + 0.62;
+  for (const x of [top, marks]) { x.frustumCulled = false; x.visible = false; x.setColorAt(0, c.set(0xffffff)); } r.j.chest.add(top); r.root.add(marks); const OVER = r.height / r.size + 0.62; marks.position.y = OVER; let up = 0; // and higher when its crown's alight: she has to count them over the top of the flames
   /** Its tally: how many strokes hang there. */
   r.tally = (k) => { if (k > n) pop = 1; n = k; marks.visible = k > 0; marks.count = k; };
   r.alight = (on) => { top.visible = on; };
   r.pose = (dt, st) => {
     pose(dt, st); time += dt; pop = Math.max(0, pop - dt * 4);
     if (n) { // four strokes and a bar, facing the camera. At four they beat red: the next one's the bar
-      marks.rotation.y = (r.toCam ?? 0) - r.root.rotation.y; for (let i = 0; i < n; i++) { const last = i === n - 1 ? 1 + pop * 0.9 : 1, hot = n >= 4 && !r.cold ? 0.5 + 0.5 * Math.sin(time * 14) : 0; m.compose(p.set(i < 4 ? (i - 1.5) * 0.19 : 0, r.cold ? -0.35 : Math.sin(time * 7 + i) * 0.012, i === 4 ? 0.05 : 0), q.setFromEuler(e.set(0, 0, i === 4 ? 1.15 : 0.06 * (i % 2 ? 1 : -1))), s.set(last * (n >= 4 && !r.cold ? 1.15 : 1), last * (i === 4 ? 1.7 : 1), 1)); marks.setMatrixAt(i, m); marks.setColorAt(i, r.cold ? c.setHex(0x9a9288) : c.setHex(n >= 4 ? RED : 0xff9a30).lerp(WHITE, n >= 4 ? hot * 0.7 : pop * 0.7)); }
+      up += ((top.visible ? 0.24 : 0) - up) * Math.min(1, dt * 6); marks.position.y = OVER + up; marks.rotation.y = (r.toCam ?? 0) - r.root.rotation.y; for (let i = 0; i < n; i++) { const last = i === n - 1 ? 1 + pop * 0.9 : 1, hot = n >= 4 && !r.cold ? 0.5 + 0.5 * Math.sin(time * 14) : 0; m.compose(p.set(i < 4 ? (i - 1.5) * 0.19 : 0, r.cold ? -0.35 : Math.sin(time * 7 + i) * 0.012, i === 4 ? 0.05 : 0), q.setFromEuler(e.set(0, 0, i === 4 ? 1.15 : 0.06 * (i % 2 ? 1 : -1))), s.set(last * (n >= 4 && !r.cold ? 1.15 : 1), last * (i === 4 ? 1.7 : 1), 1)); marks.setMatrixAt(i, m); marks.setColorAt(i, r.cold ? c.setHex(0x9a9288) : c.setHex(n >= 4 ? RED : 0xff9a30).lerp(WHITE, n >= 4 ? hot * 0.7 : pop * 0.7)); }
       marks.instanceMatrix.needsUpdate = marks.instanceColor.needsUpdate = true;
     }
-    if (top.visible) { for (let i = 0; i < 6; i++) { const f = 0.8 + 0.4 * Math.sin(time * (10 + i) + i * 2); m.compose(p.set((i - 2.5) * 0.1, 1.0 + (i % 3) * 0.16, -0.38), q.setFromEuler(e.set(-0.3, 0, (i - 2.5) * -0.12)), s.set(1.1, f * 1.3, 1.1)); top.setMatrixAt(i, m); top.setColorAt(i, c.setHex(FLAME[i % 4])); } top.instanceMatrix.needsUpdate = top.instanceColor.needsUpdate = true; }
+    if (top.visible) { for (let i = 0; i < 6; i++) { const f = 0.8 + 0.4 * Math.sin(time * (10 + i) + i * 2); const x = i - 2.5; m.compose(p.set(x * 0.15, 0.84 + Math.abs(x) * 0.05, -0.38), q.setFromEuler(e.set(-0.3, 0, x * -0.2)), s.set(1.15, f * (0.7 + Math.abs(x) * 0.1), 1.15)); /* low in the middle, and out to the sides */ top.setMatrixAt(i, m); top.setColorAt(i, c.setHex(FLAME[i % 4])); } top.instanceMatrix.needsUpdate = top.instanceColor.needsUpdate = true; }
   };
   return r;
 }

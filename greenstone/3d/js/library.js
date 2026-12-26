@@ -87,11 +87,21 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
 
   // ------------------------------------------------------------ the walls
   const STONE = 0x9aa58e, WALL_H = 6, WALL_T = 1.6, GAP = 5, PALE = 0xe0dac2, EARTH = 0xc8b07c;
+  const lamps = land.landmarks.lamps = []; // (where the Library's own hang, for sky.js: it does what they do to the ground and the air after dark)
   /** A lamp in an iron cage, on a bracket out of a wall (`out`: which way, a unit [x, z]) or on its own post from `post` high. */
   const lamp = (x, y, z, out = null, post = null) => {
+    lamps.push(V(x, y + 0.12, z));
     if (out) B.box(mats.wood, x - out[0] * 0.2, y + 0.3, z - out[1] * 0.2, 0.06 + Math.abs(out[0]) * 0.5, 0.07, 0.06 + Math.abs(out[1]) * 0.5, C(0x3a3028), { solid: false });
     if (post !== null) B.stem(mats.wood, x, post, z, 0.09, 0.07, y - post, C(0x8a6a44), { n: 5 });
     B.box(mats.ember, x, y - 0.02, z, 0.2, 0.28, 0.2, C(0xffcf70), { solid: false, shade: 0.92 }); B.box(mats.wood, x, y + 0.26, z, 0.32, 0.07, 0.32, C(0x3a3028), { solid: false }); B.box(mats.wood, x, y - 0.07, z, 0.26, 0.05, 0.26, C(0x3a3028), { solid: false });
+  };
+  /** What stands beside a way through is built slantwise into it, so somebeast who clips it slides in and isn't stopped dead (all three newcomers ran
+   *  square into a gate's tower, one of them three times running, 12-26). `pts` goes round its foot, from the edge of the opening to the tip of it and
+   *  back to the wall: [x, z, how high it is there]. */
+  const cheek = (pts, col) => {
+    const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, mz = pts.reduce((a, p) => a + p[1], 0) / n, low = (p) => V(p[0], height(p[0], p[1]) - 0.3, p[1]), top = (p) => V(p[0], height(p[0], p[1]) + p[2], p[1]), dim = col.clone().multiplyScalar(0.72);
+    for (let k = 0; k < n - 1; k++) { let a = pts[k], b = pts[k + 1]; if ((b[1] - a[1]) * (a[0] - mx) - (b[0] - a[0]) * (a[1] - mz) > 0) [a, b] = [b, a]; B.quad(mats.stone, low(a), low(b), top(b), top(a), [dim, dim, col, col], true, 1.6); }
+    for (let k = 1; k < n - 1; k++) { const q = [pts[0], pts[k], pts[k + 1]].map(top); if (q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).y < 0) q.reverse(); B.tri(mats.stone, ...q, tint(PALE, 0.4), true, 1.6); }
   };
   // The posterns: two little doors in the east wall, over the Holloway, one toward each end of it. There's one way out of that lane
   // for somebeast without tools, home; these are two more places to take it (custom/walking has it free, both ways).
@@ -127,6 +137,8 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
       const J = (u, y, w, h, d, k = 0) => B.box(mats.stone, horiz ? gx + u : gx, y, horiz ? gz : gz + u, horiz ? w : d, h, horiz ? d : w, tint(PALE, noise(gx + u, y + k), 0.1), { solid: false, tex: 1.2 });
       for (const o of [-1, 1]) for (let k = 0; k < 5; k++) J(o * (GAP / 2 + (k % 2 ? 0.05 : 0.2)), k * 0.92, k % 2 ? 0.5 : 0.8, 0.9, 2.96, k);
       for (let k = -3; k <= 3; k++) J(k * 0.76, WALL_H - 1.44 + (3 - Math.abs(k)) * 0.05, 0.74, 0.62, WALL_T + 0.24, k);
+      for (const o of [-1, 1]) for (const q of [-1, 1]) if (side !== 'east' || q < 0) cheek([[GAP / 2, 1.4, 1.9], [5.2, 3.15, 1.1], [7.2, 0.8, 1.6]].map(([u, v, h]) => (horiz ? [gx + o * u, gz + q * v, h] : [gx + q * v, gz + o * u, h])), tint(STONE, noise(gx + o, gz + q))); // (out of the east gate there's only the trunk)
+      for (const q of [-1, 1]) land.landmarks.lanterns.push(horiz ? V(gx, height(gx, gz + q * 2.6) + 2.2, gz + q * 2.6) : V(gx + q * 2.6, height(gx + q * 2.6, gz) + 2.2, gz)); // what the four of them do to the ground in it, after dark (sky.js, nearLamps)
       for (const o of [-1, 1]) for (const q of [-1, 1]) { const u = o * (GAP / 2 + 0.75), v = q * 1.72; lamp(horiz ? gx + u : gx + v, 2.9, horiz ? gz + v : gz + u, horiz ? [0, q] : [q, 0]); }
     }
   };
@@ -138,10 +150,10 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
 
   // ------------------------------------------------------------ paths across the yard (drawn, not felt)
   const FLAG = 0xb7b49c;
-  const path = (ax, az, bx, bz, w = 2.6) => {
+  const path = (ax, az, bx, bz, w = 2.6, up = 0.04) => {
     const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
     // laid over the ground a pace at a time: it rises through the gates, and a flat path would go under it there
-    const n = Math.ceil(L), col = tint(FLAG, noise(ax, bz)), at = (k, u) => { const x = ax + (dx * k) / n + (dz / L) * u, z = az + (dz * k) / n - (dx / L) * u; return V(x, height(x, z) + 0.04, z); };
+    const n = Math.ceil(L), col = tint(FLAG, noise(ax, bz)), at = (k, u) => { const x = ax + (dx * k) / n + (dz / L) * u, z = az + (dz * k) / n - (dx / L) * u; return V(x, height(x, z) + up, z); };
     for (let k = 0; k < n; k++) for (const [u, v] of [[w / 2, 0], [0, -w / 2]]) B.quad(mats.flag, at(k, u), at(k, v), at(k + 1, v), at(k + 1, u), col, false);
   };
   for (const g of gates) {
@@ -152,8 +164,11 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     }
     if (g.side === 'south') path(g.at, Z1, g.at, TZ + 8);
   }
-  path(HX, HZ - 3.5, HX, SZ + 7);
-  land.trodden([[HX + 9, SZ + 6.4], [HX + 4, HZ - 7], [HX, HZ - 4.6]], 1.2, EARTH, 0.7); land.trodden([[HX - 14, SZ + 1.6], [HX - 7, HZ - 9], [HX, HZ - 4.6]], 1.2, EARTH, 0.7); // everybeast's feet, to the kitchen
+  // everybeast's feet, to the kitchen: from each gate, and round to the open side of it
+  const HOME = [HX, HZ - 5.9];
+  for (const g of gates) if (g.side === 'west') land.trodden([[X0 + 1.5, g.at + 1.2], [X0 + 10, g.at + 4.6], [HX - 13, HZ - 9], [HX - 5, HZ - 6.6], HOME], 1.25, EARTH, 0.8);
+    else if (g.side === 'south') land.trodden([[g.at - 2.3, Z1 - 3.6], [g.at - 2.9, HZ + 3], [HX + 8, HZ - 2.4], [HX + 5, HZ - 5.4], HOME], 1.25, EARTH, 0.8);
+    else if (g.side === 'east') land.trodden([[TX + 9.4, TZ + 0.8], [TX + 6, HZ - 9.2], [TX - 3, HZ - 6.6], [HX + 9, HZ - 6.2], HOME], 1.25, EARTH, 0.8);
 
   // ------------------------------------------------------------ the hearth hall, H5
   const hall = { x0: HX - 5, x1: HX + 5, z0: HZ - 4, z1: HZ + 4 };
@@ -168,11 +183,23 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     else { B.quad(mats.slate, a, b, c, d, C(0x8a8f98), false); B.quad(mats.wood, b, a, d, c, C(0x5a4a3a), false); }
   }
   B.box(mats.flag, HX, 0.02, HZ, 9.4, 0.02, 7.4, C(0xa8a48e), { solid: false }); // the hall's flags
-  // it's open to the north, and that's where you go in: a pale beam over it on two posts, a lamp at each, and the step worn hollow. The other
-  // three sides have a window each, lit, so from round the back it's a kitchen, and the way in is round the front
-  for (const o of [-1, 1]) { const x = HX + o * 5; B.box(mats.wood, x, 0, hall.z0 - 0.1, 0.36, 3.3, 0.36, C(0xc8a068)); lamp(x - o * 0.02, 2.3, hall.z0 - 0.62, [0, -1]); B.limb(mats.wood, V(x - o * 0.1, 2.1, hall.z0 - 0.1), V(x - o * 1.3, 3.2, hall.z0 - 0.1), 0.1, 0.1, C(0xb08a54), { n: 4 }); }
+  // it's open to the north, and that's where you go in: a pale beam over it on two posts, a lamp at each, and the step worn hollow
+  for (const o of [-1, 1]) { const x = HX + o * 5; B.box(mats.wood, x, 0, hall.z0 - 0.1, 0.36, 3.3, 0.36, C(0xc8a068)); lamp(x - o * 0.02, 2.3, hall.z0 - 0.62, [0, -1]); B.limb(mats.wood, V(x - o * 0.1, 2.1, hall.z0 - 0.1), V(x - o * 1.3, 3.2, hall.z0 - 0.1), 0.1, 0.1, C(0xb08a54), { n: 4 }); cheek([[x - 0.46, hall.z0 + 0.1, 0.62], [x, hall.z0 - 0.92, 0.42], [x + 0.46, hall.z0 + 0.1, 0.62]], C(PALE)); }
   B.box(mats.wood, HX, 3.14, hall.z0 - 0.1, 10.8, 0.3, 0.32, C(0xd8b47c), { solid: false, tex: 1.4 }); B.box(mats.flag, HX, -0.02, hall.z0 - 0.3, 9.4, 0.09, 0.9, C(0xe0dcc4), { solid: false });
-  for (const [x, z, a] of [[hall.x0 - 0.31, HZ + 1.2, 0], [hall.x1 + 0.31, HZ + 0.4, 0], [HX + 3.2, hall.z1 + 0.31, 1]]) { const w = (u, y, l, h, t, m, c) => B.box(m, a ? x + u : x, y, a ? z : z + u, a ? l : t, h, a ? t : l, C(c), { solid: false, shade: 0.9 }); w(0, 1.35, 1.1, 0.9, 0.05, mats.ember, 0xffc468); w(0, 1.35, 0.08, 0.9, 0.09, mats.wood, 0x5a4028); w(0, 1.76, 1.1, 0.08, 0.09, mats.wood, 0x5a4028); w(0, 1.2, 1.5, 0.16, 0.2, mats.stone, PALE); w(0, 2.24, 1.5, 0.2, 0.14, mats.stone, PALE); }
+  // The other three sides tell her it's the wrong side of it (12-26: with a lit window in each she went round the hall three times, looking for the
+  // door). The windows are shuttered; and along the back there's a lean-to, and the winter's wood under it. What light there is comes out at the front: a
+  // lantern on an arm at either corner of it, to be seen from the side, and the grass between them pale with feet.
+  for (const [x, z] of [[hall.x0 - 0.31, HZ + 1.2], [hall.x1 + 0.31, HZ + 0.4]]) { const w = (u, y, l, h, t, m, c) => B.box(m, x, y, z + u, t, h, l, C(c), { solid: false, shade: 0.9 }); for (const u of [-0.28, 0.28]) w(u, 1.35, 0.52, 0.9, 0.09, mats.wood, 0x5e6a4a); w(0, 1.52, 1.1, 0.07, 0.13, mats.wood, 0x3e4632); w(0, 1.98, 1.1, 0.07, 0.13, mats.wood, 0x3e4632); w(0, 1.2, 1.5, 0.16, 0.2, mats.stone, 0xb0aa94); w(0, 2.24, 1.5, 0.2, 0.14, mats.stone, 0xb0aa94); }
+  { const z0 = hall.z1 + 0.3, z1 = z0 + 2.5, R = (x, t, d = 0) => V(x, 2.72 - 1.0 * t - d, z0 + (z1 - z0) * t), n = 9;
+    for (let k = 0; k < n; k++) { const xa = hall.x0 - 0.2 + 10.4 * k / n, xb = xa + 10.4 / n - 0.03, c = tint(0x6a604a, noise(k, 4), 0.2), j = noise(k, 9) * 0.16; B.quad(mats.wood, R(xa, 1 + j), R(xb, 1 + j), R(xb, 0), R(xa, 0), [c, c, c.clone().multiplyScalar(0.8), c.clone().multiplyScalar(0.8)], false, 1.4); B.quad(mats.wood, R(xa, 0, 0.06), R(xb, 0, 0.06), R(xb, 1 + j, 0.06), R(xa, 1 + j, 0.06), C(0x2e261c), false, 1.4); }
+    for (const x of [hall.x0 + 0.1, HX, hall.x1 - 0.1]) B.stem(mats.wood, x, 0, z1 - 0.2, 0.1, 0.08, 1.8, C(0x6e5c40), { n: 5 }); B.limb(mats.wood, V(hall.x0 - 0.1, 1.76, z1 - 0.2), V(hall.x1 + 0.1, 1.76, z1 - 0.2), 0.08, 0.08, C(0x6e5c40), { n: 4 });
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 6 - (r > 2 ? 2 : 0); k++) { const x = HX - 1.05 + k * 0.4 + (r % 2) * 0.17, y = 0.2 + r * 0.33, c = tint(0x7a6248, noise(k, r), 0.25); B.limb(mats.wood, V(x, y, z0 + 0.06), V(x + 0.03, y, z0 + 1.0 + noise(r, k) * 0.12), 0.19, 0.18, c, { n: 6 }); B.lump(mats.cloth, x + 0.03, y, z0 + 1.0 + noise(r, k) * 0.12, 0.16, 0.16, 0.04, C(0xd8b484), { n: 6, rings: 1, jitter: 0, dark: 0.85 }); } // (sawn ends, out)
+    B.feelBox(HX, 0, z0 + 0.5, 2.6, 1.3, 1.1); }
+  for (const o of [-1, 1]) { // (hung, not stood on the grass: the supper's table goes there)
+    const x = HX + o * 5, X = x + o * 1.35, z = hall.z0 - 0.12; B.limb(mats.wood, V(x, 2.86, z), V(X + o * 0.12, 3.0, z), 0.07, 0.06, C(0xb08a54), { n: 4, end: true }); B.limb(mats.wood, V(x, 2.2, z), V(x + o * 0.75, 2.9, z), 0.05, 0.05, C(0xb08a54), { n: 4 }); B.limb(mats.cloth, V(X, 2.98, z), V(X, 2.76, z), 0.02, 0.02, C(0x4a3a28), { n: 4 });
+    B.lump(mats.ember, X, 2.5, z, 0.17, 0.23, 0.17, C(0xffc860), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); B.lump(mats.wood, X, 2.74, z, 0.24, 0.12, 0.24, C(0x4a3828), { n: 5, rings: 1, jitter: 0, cut: 0 }); land.landmarks.lanterns.push(V(X, 2.5, z));
+  }
+  land.worn(HX, hall.z0 - 3.5, 2.0, { col: 0xf0d890 }); path(HX, hall.z0 - 0.6, HX, SZ + 7, 2.6, 0.085);
   B.box(mats.stone, HX, 0, hall.z1 - 0.9, 2.6, 0.9, 1.2, C(0x8e8a7c)); // the hearth
   B.box(mats.stone, HX, 0.9, hall.z1 - 0.5, 1.6, 5.6, 0.8, C(0x8a8678), { solid: false }); // its chimney
   // Tamsin's table, along the west wall, and her pot by the fire (the larder's dishes are the world's: crews.js)
@@ -209,6 +236,13 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   B.box(mats.wood, lectern.x, F, SZ, 0.34, 1.0, 0.34, C(0x7a5c3a));
   B.box(mats.wood, lectern.x, F + 1.0, SZ, 0.62, 0.1, 1.0, C(0x8a6a44));
   for (const a of [-1, 1]) B.box(mats.smooth || mats.flag, lectern.x, F + 1.1, SZ + a * 0.2, 0.44, 0.07, 0.36, C(0xe8dcc0), { solid: false }); // it lies open
+  { // and at the end of the room, on a pile of what's been read, a candle: somebeast keeps it, and it's what there is to walk toward
+    const x = R.x0 + 0.62, z = SZ + 1.1, at = V(x, F + 1.36, z), lit = (p, c) => { const k = Math.max(0, 1 - at.distanceTo(p) / 5.2), q = k * k; return c.multiplyScalar(0.34).add(new THREE.Color(1.05 * q, 0.62 * q, 0.26 * q)); };
+    [[0.62, 0.5, 0x7a3a30], [0.56, 0.44, 0x3e5a6a], [0.6, 0.4, 0x8a7238], [0.48, 0.42, 0x5a4a6a], [0.52, 0.4, 0x4a6a48], [0.44, 0.36, 0x8a4a34]].forEach(([w, d, c], k) => { B.box(mats.dim, x, F + k * 0.17, z, d, 0.15, w, C(c).multiplyScalar(0.5 + k * 0.09), { solid: false, ry: k * 0.5 }); B.box(mats.dim, x, F + k * 0.17 + 0.03, z, d + 0.02, 0.09, w - 0.06, C(0xd8ccaa).multiplyScalar(0.4 + k * 0.09), { solid: false, ry: k * 0.5 }); });
+    B.limb(mats.dim, V(x, F + 1.0, z), V(x, F + 1.26, z), 0.07, 0.06, C(0xf0e4c0), { n: 6, end: true }); B.lump(mats.dim, x, F + 1.01, z, 0.14, 0.03, 0.14, C(0xf0e4c0), { n: 7, rings: 1, jitter: 0.2 }); B.lump(mats.ember, x, F + 1.36, z, 0.06, 0.13, 0.06, C(0xffd070), { n: 5, rings: 1, jitter: 0, dark: 0.85 });
+    const nz = 12, ny = 4, wall = (i, j) => { const p = V(R.x0 + 0.012, F - F * j / ny * 0.88, R.z0 + (R.z1 - R.z0) * i / nz); return [p, lit(p, C(0x8c9480))]; }, floor = (i, j) => { const p = V(R.x0 + 0.02 + j * 1.05, F + 0.012, R.z0 + (R.z1 - R.z0) * i / nz); return [p, lit(p, C(0x9a9686))]; };
+    for (let i = 0; i < nz; i++) for (let j = 0; j < ny; j++) { const [a, b, c, d] = [wall(i + 1, j), wall(i, j), wall(i, j + 1), wall(i + 1, j + 1)]; B.quad(mats.warm, a[0], b[0], c[0], d[0], [a[1], b[1], c[1], d[1]], false, 2); const [e, f, g, h] = [floor(i + 1, j), floor(i + 1, j + 1), floor(i, j + 1), floor(i, j)]; B.quad(mats.warm, e[0], f[0], g[0], h[0], [e[1], f[1], g[1], h[1]], false, 2); }
+  }
   // the stair: drawn as steps, felt as a smooth ramp (as the era's games did it)
   const steps = 10, run = well.x1 - well.x0;
   for (let i = 0; i < steps; i++) {
@@ -363,10 +397,16 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     const fx = xi(n) + W / 2, fz = Z(n); lamp(xi(n) + W + 0.3, FL + 1.7, fz - o * 0.6, null, FL - 0.2); lamp(GX0 + 1.05, 2.2, z + o * (PW + 0.5), [1, 0]); lamp(GX0 - 1.05, 2.2, z + o * (PW + 0.5), [-1, 0]);
     land.trodden([[fx, fz - o * 0.4], [fx + 1.5, fz + o * 2.5], [GX0 + 10, fz + o * 6], [GX0 + 12.5, fz + o * 13]], 1.2, EARTH, 0.75); land.trodden([[GX0 - 0.9, z], [GX0 - 4, z * 0.86], [GX0 - 6.5, z * 0.5], [GX0 - 7.6, z * 0.12]], 1.0, EARTH, 0.75);
     for (const e of [-1, 1]) for (const [y0, h] of [[0, 0.95], [0.95, 0.9], [1.85, 0.85]]) B.box(mats.stone, GX0, y0, z + e * (PW + 0.16), WALL_T + 0.16, h, y0 === 0.95 ? 0.5 : 0.34, tint(PALE, noise(z, y0 + e), 0.1), { solid: false, tex: 1.2 }); B.box(mats.stone, GX0, 2.66, z, WALL_T + 0.2, 0.42, PW * 2 + 0.7, C(PALE), { solid: false, tex: 1.2 });
-    B.box(mats.wood, GX0 - 1.0, 0.02, z - o * (PW + 0.95), 0.12, 2.5, 1.8, C(0x9a6e40), { solid: false, tex: 1.2 }); // its door, back against the wall
+    for (const e of [-1, 1]) cheek([[GX0 - 0.8, z + e * PW, 1.3], [GX0 - 2.2, z + e * (PW + 1.9), 0.95], [GX0 - 0.8, z + e * (PW + 3.4), 1.1]], tint(STONE, noise(z, e)));
+    B.box(mats.wood, GX0 - 1.42, 0.02, z - o * (PW + 0.72), 0.1, 2.5, 1.8, C(0x9a6e40), { solid: false, tex: 1.2, ry: o * 0.635 }); // its door, open as far as it goes, against the stones
   }
   if (east) { lamp(GX0 + 11.2, -LANE + 1.7, RZ + RAMPW + 0.4, null, -LANE - 0.2); land.trodden([[GX0 + 9.8, RZ], [GX0 + 13, gz + 0.6], [GX0 + 14, TZc - 3], [GX0 + 12, TZc - 9]], 1.2, EARTH, 0.8); land.trodden([[GX0 + 10.4, RZ], [GX0 + 13.6, gz + 5], [GX0 + 13, gz + 12]], 1.1, EARTH, 0.7); }
   if (land.poled) { land.poled(GX0 + 8, TZc - 4.2, 0, { r: 1.9 }); land.rag(GX0 + 8.7, -0.25, TZc - HEWNB - 0.12, Math.PI, 1.2); }
+  { // its floor: the hedge's roots come down the hill's side of it and across, and last year's leaves have blown in along them and lain
+    const FL = -LANE, root = (pts, r) => { for (let k = 0; k < pts.length - 1; k++) { const [a, b] = [pts[k], pts[k + 1]].map(([x, z, h]) => V(x, height(x, z) + h, z)), t = 1 - k / pts.length; B.limb(mats.wood, a, b, r * t, r * (t - 1 / pts.length) + 0.02, tint(0x8a7458, noise(k, a.z)), { n: 5 }); } };
+    for (const [z, l, r] of [[-15.5, 1, 0.2], [-13.4, 0.72, 0.13], [6.6, 0.8, 0.15], [9.4, 1, 0.21], [11.2, 0.62, 0.12]]) { root([[GX1 - 5.2, z, 0.9], [GX1 - 7, z + 0.5, 0.1], [GX1 - 7 - 2.4 * l, z - 0.3, 0.05], [GX1 - 7 - 5 * l, z + 0.8, 0.0], [GX1 - 7 - 7.4 * l, z + 0.3, -0.1]], r); root([[GX1 - 7 - 2.2 * l, z - 0.25, 0.02], [GX1 - 7 - 3.6 * l, z - 1.4, 0.02], [GX1 - 7 - 5.2 * l, z - 1.9, -0.08]], r * 0.55); }
+    for (let k = 0; k < 170; k++) { const g = k % 2, n = noise(k, 2.3), m = noise(4.1, k), x = GX1 - 7.6 - 6.4 * n * n - m, z = (g ? 9.9 : -14.2) + (m - 0.5) * (6.5 - 4 * n) * 1.2, y = height(x, z) + 0.05 + 0.05 * noise(k, k), a = k * 2.4, s = 0.14 + 0.1 * m, P = (t, h) => V(x + Math.cos(a + t) * s, y + h, z + Math.sin(a + t) * s * 0.8); if (y < FL + 0.6) B.quad(mats.cloth, P(4.7, 0), P(3.1, 0.03), P(1.6, 0), P(0, 0.05), C([0xc8742c, 0xd89a38, 0xa8502a, 0xc8b050, 0x8a5a34][k % 5]), false, 1); }
+  }
   const holloway = { x0: GX0, x1: GX1, floor: -LANE, bridge: { x0: T0, x1: T1, z: TZc, half: 1.55 },
     vault: { from: V(GX0 + 8, -LANE, TZc - 4.2), to: V(GX0 + 9, 0, TZc) },
     buzzard: V(GX1 - 1.6, 0, TZc) }; // at the far end, where it bars the way to the hill's foot
@@ -378,7 +418,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
   // a terrace, its top flush with the hill behind it, its face sheer to the hill's foot
   const bankTop = (x) => height(x, BANKZ - 3.2);
   // Where it's vaulted the wall is down, and has been for years: a gap with the earth showing, rubbed pale, scored by poles; what
-  // fell lies to either side; and the way to it's trodden from the bridge's end. A lamp's been left in the broken end of the wall.
+  // fell lies to either side, in against the wall, out of her way; and the way to it's trodden from the bridge's end, round by the fire. A lamp's been left in the broken end of the wall.
   const gap = (x, base, col) => {
     const top = bankTop(x), F0 = BANKZ + 0.98, F1 = BANKZ - 1.02, y0 = height(x, F0);
     for (const [u, w, drop] of [[-1.76, 0.56, 0], [-1.34, 0.36, 1.3], [1.4, 0.36, 2.2], [1.78, 0.52, 0.5]]) B.box(mats.stone, x + u, base, BANKZ - 0.6, w, top - drop - base, 1.25, col, { tex: 2 });
@@ -386,8 +426,9 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     for (let k = 0; k < 3; k++) for (const [a, b] of [[0, 0.5], [0.5, 1]]) { const m = (i, t) => C(K[i][1]).lerp(C(K[i][2]), t); B.quad(mats.grass, P(K[k][0], a), P(K[k + 1][0], a), P(K[k + 1][0], b), P(K[k][0], b), [m(k, a), m(k + 1, a), m(k + 1, b), m(k, b)], false, 3); }
     for (const [u, a, b, w] of [[-0.35, 0.08, 0.8, 0.09], [0.3, 0.16, 0.94, 0.07], [0.05, 0.05, 0.42, 0.06]]) B.quad(mats.cloth, P(u - w, a, 0.12), P(u + w, a, 0.12), P(u + w * 0.4 + 0.1, b, 0.12), P(u - w * 0.4 + 0.1, b, 0.12), C(0x4a3420), false, 1); // where the poles have slid
     B.quad(mats.grass, V(x - 2.02, top + 0.03, F1 + 0.1), V(x + 2.02, top + 0.03, F1 + 0.1), V(x + 2.02, top + 0.03, BANKZ - 3.02), V(x - 2.02, top + 0.03, BANKZ - 3.02), [C(0xdcc07a), C(0xdcc07a), C(0xc4bc60), C(0xc4bc60)], false, 3);
-    for (const [u, v, w, h, r] of [[-2.0, 1.9, 0.9, 0.5, 0.4], [-2.7, 1.5, 0.7, 0.75, 1.1], [2.3, 1.7, 1.0, 0.6, 0.2], [2.9, 2.4, 0.6, 0.4, 0.9]]) B.box(mats.stone, x + u, height(x + u, BANKZ + v) - 0.1, BANKZ + v, w, h, 0.6, col, { ry: r });
-    land.poled(x, BANKZ + 2.1, Math.PI); land.trodden([[GX1 + 1.4, TZ - 1.2], [GX1 + 3, -2.6], [GX1 + 5.2, -4.6], [x, BANKZ + 2]], 0.95);
+    for (const [u, v, w, h, r] of [[-2.75, 0.36, 0.9, 0.5, 0.08], [-3.7, 0.34, 0.7, 0.75, -0.1], [2.85, 0.36, 1.0, 0.6, -0.06], [3.85, 0.32, 0.6, 0.4, 0.1]]) B.box(mats.stone, x + u, height(x + u, BANKZ + v) - 0.1, BANKZ + v, w, h, 0.6, col, { ry: r });
+    land.poled(x, BANKZ + 2.1, Math.PI); land.trodden([[GX1 + 1.4, TZ - 1.2], [GX1 + 4.4, -0.7], [GX1 + 7.6, 1.6], [GX1 + 10.2, 4.3]], 1.35, 0xecd8a0, 0.95); land.trodden([[GX1 + 10.2, 4.3], [GX1 + 10.4, 0.8], [GX1 + 9, -3.2], [x, BANKZ + 2]], 1.15, 0xecd8a0, 0.95);
+    land.lantern(GX1 + 8.6, -0.4, height(GX1 + 8.6, -0.4), 1.7); // (the short way across the grass was what was trodden, and two of them ran it with the fire just out of the side of their eye, and paid for it with a walk from the Library)
     land.worn(x, BANKZ - 3.9, 1.5); land.trodden([[x, BANKZ - 3.4], [x + 0.6, BANKZ - 6.5], [x + 3, BANKZ - 10]], 0.9);
     const lx = x + 1.78, ly = top - 0.5, lz = BANKZ - 0.15; for (const o of [-0.13, 0.13]) for (const q of [-0.13, 0.13]) B.box(mats.wood, lx + o, ly, lz + q, 0.05, 0.46, 0.05, C(0x5a4430), { solid: false });
     B.box(mats.ember, lx, ly + 0.08, lz, 0.17, 0.26, 0.17, C(0xffc860), { solid: false, shade: 0.9 }); B.box(mats.wood, lx, ly + 0.46, lz, 0.4, 0.07, 0.4, C(0x4a3828), { solid: false });
@@ -444,7 +485,7 @@ export function buildLibrary(world, mats, { season = 'season/autumn' } = {}) {
     landGates: land.gates.map((g) => ({ way: g.way, what: g.what, meshes: g.builder.meshes(), bvh: g.builder.solid.length ? g.builder.bvh() : null })),
     zones: land.zones, agreement: land.agreement, corridors: land.corridors, landmarks: land.landmarks, hooks: land.hooks, camps: land.camps,
     // where every hearth, beast, detail, tool and book stands ({ pos, face }), and each captain's ground
-    spots: { ...land.spots, 'captain/gnaw': { pos: V(-11.4, 0, 15.2), face: -Math.PI / 2 }, 'captain/ratking': { pos: V(-4, 0, 18), face: -Math.PI / 2 }, 'captain/buzzard': { pos: V(-1.6, 0, 11), face: Math.PI }, 'captain/hollowhorn': { pos: V(-15, 0, 14.3), face: 0.2 }, 'captain/brackwater': { pos: V(-13.2, 0, 15), face: 0.1 }, 'captain/stillwater': { pos: V(-6.2, 0, 24.6), face: 0.4 }, 'captain/oldsmoke': { pos: V(-5.6, 0, 15.4), face: Math.PI / 2 }, 'captain/chatterjack': { pos: V(-9.4, 0, 15.4), face: -0.5 }, 'captain/tally': { pos: V(-8.1, 0, 17.5), face: -Math.PI / 2 }, 'captain/ninefold': { pos: V(-3.4, 0, 26), face: 2.6 }, /* where they sit once they've come */ 'hearth/library': { pos: V(HX, 0.9, hall.z1 - 0.9), face: Math.PI }, 'book/mistwood': { pos: V(lectern.x, F + 1.1, SZ), face: Math.PI / 2 }, 'tool/call': { pos: V(TX - 1.9, TOP, TZ - 2.2), face: 0 } },
+    spots: { ...land.spots, 'captain/gnaw': { pos: V(-11.4, 0, 15.2), face: -Math.PI / 2 }, 'captain/ratking': { pos: V(-4, 0, 18), face: -Math.PI / 2 }, 'captain/buzzard': { pos: V(-1.6, 0, 11), face: Math.PI }, 'captain/hollowhorn': { pos: V(-15, 0, 14.3), face: 0.2 }, 'captain/brackwater': { pos: V(-13.2, 0, 15), face: 0.1 }, 'captain/stillwater': { pos: V(-4.9, 0, 22.4), face: 0.4 }, 'captain/oldsmoke': { pos: V(-5.6, 0, 15.4), face: Math.PI / 2 }, 'captain/chatterjack': { pos: V(-9.4, 0, 15.4), face: -0.5 }, 'captain/tally': { pos: V(-8.1, 0, 17.5), face: -Math.PI / 2 }, 'captain/ninefold': { pos: V(-15.3, 0, 23.7), face: 0.3 }, /* where they sit once they've come */ 'hearth/library': { pos: V(HX, 0.9, hall.z1 - 0.9), face: Math.PI }, 'book/mistwood': { pos: V(lectern.x, F + 1.1, SZ), face: Math.PI / 2 }, 'tool/call': { pos: V(TX - 1.9, TOP, TZ - 2.2), face: 0 } },
     arenas: land.arenas, crossings: land.crossings, ramps: land.ramps,
     indoors: (p) => (p.x > hall.x0 && p.x < hall.x1 && p.z > hall.z0 && p.z < hall.z1 && p.y < 2) || land.underFloor(p), // a roof or a floor over her that the camera shouldn't rise through
     tower: { x: TX, z: TZ, top: TOP, breakY: BREAK },

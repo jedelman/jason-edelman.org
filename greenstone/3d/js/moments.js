@@ -488,6 +488,29 @@ export default function make(X) {
     const p = V(24.4, 3.2, 12); if (!rope || !seen(p, 3, 32)) return null; const q = V(22.5, 2.4, 11.7);
     return { secs, at: p, step(t) { sway = k * swell(t, secs, 0.3); if (!this.a) { this.a = 1; cue('timber', { v: k }, p); } if (t > secs * 0.42 && !this.b) { this.b = 1; cue('knock', {}, q); } if (t > secs * 0.55 && !this.d) { this.d = 1; cue('timber', { v: 0.6 * k, low: 1 }, p); } }, end() { sway = 0; } };
   };
+  // One of them has come in from the fields, and she sees him at the long table. That mouse again: it's by him with a bowl held out,
+  // or on its way to him with it, and it waits until she's there to see. He has it, and it goes in for the next. Once for each of them.
+  let fed = -1, dish_ = null; const IN = V(-15.2, 0, 19.4), ROUND = [[SILL.x, SILL.z + 1.2], [SILL.x + 1, 12.7], [-5.7, 12.9], [-5.6, 17.6], [-2.8, 21]]; // from the pot, by the hall's front, and down the far side of the boards
+  const his = () => (dish_ ||= thing('hisbowl', (B) => { B.stem(mats.wood, 0, 0, 0, 0.1, 0.19, 0.15, C(0xa8622c), { n: 8, solid: false, cap: C(0xd8a458) }); }));
+  const at_home = (id) => { const k = X.sys.captains?.all?.get(id); return k?.rest?.root.visible && k.restAt === LIBRARY && !/^(with|after)$/.test(X.sys.companions?.all?.get(`captain/${id}`)?.mode || '') ? k : null; };
+  function passes(id) {
+    const k = at_home(id); if (!k || fed === visits) return null; const p = k.restPos, R = (k.m.def.r || 0.5) + 0.75, f = k.rest.root.rotation.y; let to = null;
+    for (const a of [0.7, -0.7, 0.2, 1.3, -1.3, 1.9, -1.9, 2.6]) { const x = p.x + Math.sin(f + a) * R, z = p.z + Math.cos(f + a) * R, y = floor(x, z, p.y - 3); if (y === null || Math.abs(y - p.y) > 0.25 || X.solidBetween(a_.set(p.x, p.y + 1, p.z), b_.set(x, y + 0.9, z)) || flat(P.pos, { x, z }) < 1.4) continue; to = V(x, y, z); break; } if (!to) return null;
+    const far = p.x > SILL.x + 5.4 && p.z > 14 ? (p.z > 22 ? 5 : 4) : p.z < 13.6 || !lib.indoors(to) ? 2 : 0, back = [...ROUND.slice(0, far).reverse().map(([x, z]) => V(x, floor(x, z, 0) ?? 0, z)), IN]; // the way it goes in again
+    let n = 0, way = []; if (!hidden(a_.copy(to).setY(to.y + 0.7), 34)) { const i = back.findIndex((q) => hidden(b_.copy(q).setY(q.y + 0.7), 34)); if (i < 0) return null; way = back.slice(0, i + 1).reverse(); }
+    const b = beast('feast/bowl', 'mouse', { size: 0.84, fur: 0xb98a5a, cloth: 0x7c6a54, held: ['bowl'] }), r = b.rig.root, eye = V(to.x, to.y + 0.7, to.z), top = V(p.x, p.y + 1.4, p.z), sees = () => [eye, top].find((q) => seen(q, 0, 13, 0.85)), look_ = () => Math.atan2(p.x - r.position.x, p.z - r.position.z); b.rig.held = 'bowl'; b.rig.show('bowl', true);
+    if (way.length) { const q = way.shift(); b.at(q.x, q.y, q.z, 0); } else b.at(to.x, to.y, to.z, Math.atan2(p.x - to.x, p.z - to.z)); way.push(to); let w = 0; const out = [...back];
+    return { secs: 1e6, at: () => (n ? sees() || eye : null), need: 0.8, step(t, dt) {
+      if (c.place !== LIBRARY || (n < 2 && t > 60 && hidden(r.position, 34))) { this.secs = 0; return; } // (she's gone some other way: another time)
+      if (n === 0) { const q = way[0]; if (!q || walk(b, q.x, q.z, 1.5, dt)) { way.shift(); if (!way.length) n = 1; } }
+      else if (n < 3) { const d = look_() - r.rotation.y; r.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 6); b.step(dt, n === 1 ? 'offer' : null); if (n === 2 || sees()) w += dt; if (!at_home(id)) { n = 3; return; }
+        if (n === 1 && w > 1.7) { n = 2; w = 0; b.rig.show('bowl', false); b.rig.held = null; const g = his(), u = flat(p, to), m = (R - 0.42) / u; g.position.set(p.x + (to.x - p.x) * m, floor(p.x + (to.x - p.x) * m, p.z + (to.z - p.z) * m, p.y - 3) ?? p.y, p.z + (to.z - p.z) * m); g.visible = true; g.of = id; cue('ladle', { far: 1 }, g.position); fed = visits; }
+        if (n === 2 && w > 1.3) n = 3; }
+      else if (n === 3) { const q = out[0]; if (!q || (hidden(a_.copy(r.position).setY(r.position.y + 0.7), 30) && w > 1)) { b.off(); n = 4; this.secs = t; } else if (walk(b, q.x, q.z, 1.2, dt)) out.shift(); }
+    }, end() { b.off(); b.rig.held = 'bowl'; b.rig.show('bowl', true); } };
+  }
+  const cleared = () => { if (dish_?.visible && (c.place !== LIBRARY || !at_home(dish_.of))) dish_.visible = false; };
+  for (const id of ['gnaw', 'buzzard', 'ratking', 'hollowhorn', 'ninefold', 'stillwater', 'brackwater', 'oldsmoke', 'chatterjack']) M.push({ id: `bowl/${id}`, place: LIBRARY, first: true, key: `seen/bowl/${id}`, when: (c) => !c.siege && !c.f.rung && G.at(`captain/${id}`) === LIBRARY, go: () => passes(id) });
   first('frame', 'library', frame(), (c) => !c.f.has?.('tool/blade') || idle > 3 || body.flag('seen/place/lane')); // off down the lane with her first blade, there's something else coming
 
   // The Long Hedge, any week after she has rung: a door in the bank opens, and they come out and wave, the big one and the small one.
@@ -744,7 +767,7 @@ export default function make(X) {
 
   // The Granary, with nobeast to count it: a bin lets a little grain go. A sparrow comes for it.
   first('grain', 'granary', () => {
-    const y = lib.arenas['place/granary'].floor, p = V(100.6, y + 1.5, -53.4); if (!seen(p, 2.5, 18, 0.95)) return null; const f = V(101.2, y, -53.2);
+    const y = lib.arenas['place/granary'].floor, p = V(98.7, y + 2.1, -53.4); if (!seen(p, 2.5, 18, 0.95)) return null; const f = V(99.1, y, -53.4);
     return { secs: 14, at: p, need: 2, step(t) { if (t < 4 && any() < 0.8) trickle(a_.set(p.x + some(-0.05, 0.05), p.y, p.z), 0xf0c04c, 2, { life: 0.7 }); if (!this.a) { this.a = 1; cue('pour', {}, p); } if (t > 5 && !this.b) { this.b = bird(f.x + 4, y + 5, f.z + 3, { hue: BROWN, size: 0.7, speed: 5, beat: 24, turn: 4, aim(b, s) { if (s > 6) { b.to.set(f.x + 5, y + 7, f.z + 4); b.k = clamp(8 - s); return; } b.to.set(f.x, y + 0.1, f.z); if (b.p.distanceTo(b.to) < 0.35) { b.p.copy(b.to); b.hold = b.aim; b.aim = null; } } }); cue('flutter', { n: 1, size: 0.4 }, f); } if (t > 10.5 && this.b?.hold && !this.b.aim) { this.b.t = 6; this.b.aim = this.b.hold; cue('flutter', { n: 1, size: 0.4 }, f); } }, end() { letGo([this.b]); } };
   });
 
@@ -819,6 +842,7 @@ export default function make(X) {
     book: { p: [-12, 1, 8], cue: 'page' }, pole: { p: [-160, 5, -1], glow: [WORM, 4, 4], birds: [2, BROWN, 0.6, 18, 0], cue: 'sticks' },
     buzzard: { p: [65.4, 16, -1.1], soar: [0x6a4a2c, 2.3], cue: 'kee' },
     ratking: { p: [81, 4, 55], birds: [7, ROOK, 0.75, 14, 0], cue: 'pans' },
+    chalk: { p: [-91, 6, -35], birds: [5, 0xd8d4c8, 0.75, 9, 0], cue: 'drumfeet' }, carr: { p: [111, 4, 63], glow: [RUSH, 2, 3], birds: [3, GOOSE, 1.1, 10, 0], cue: 'rustle' },
     coracle: { p: [111, 4, 63], glow: [RUSH, 3, 3], birds: [3, GOOSE, 1.1, 10, 0], cue: 'mallet' },
     rope: { p: [-84.5, 4, 3], glow: [RUSH, 2, 3], birds: [5, 0xd8d4c8, 0.75, 9, 0], cue: 'drumfeet' },
     tower: { p: [T.x, T.top + 3, T.z], birds: [9, ROOK, 0.65, 13, 0], cue: 'daw' },
@@ -830,11 +854,11 @@ export default function make(X) {
     lammas: { p: [0, 3, 0], glow: [RUSH, 3, 4], birds: [5, ROOK, 0.75, 13, 0], cue: 'daw' }, // (over the hearth there, wherever the land has it: below)
     oldsmoke: { p: [181, 7, 18], glow: [0xff4a14, 1, 9], birds: [4, ROOK, 0.8, 13, 0], cue: 'cough' },
     casting: { p: [-165, 9, -34.6], glow: [0xff7a2a, 2, 5], cue: 'mallet' }, granary: { p: [106.6, 11, -40], row: 1, cue: 'tick' }, ledger: { p: [106.6, 11, -40], row: 1, cue: 'tick' },
-    ring: { p: [T.x, T.top + 3, T.z], birds: [9, ROOK, 0.65, 13, 0], cue: 'timber' }, eat: { p: [-12, 8, 20], glow: [RUSH, 2, 3], cue: 'ladle' },
+    ring: { p: [T.x, T.top + 3, T.z], birds: [9, ROOK, 0.65, 13, 0], cue: 'timber' }, eat: { p: [-12, 8, 20], glow: [RUSH, 2, 3], cue: 'ladle' }, held: { p: [-12, 8, 20], glow: [RUSH, 2, 3], cue: 'ladle' },
   };
   Object.defineProperty(WAY, 'left', { enumerable: true, get() { const l = X.sys.finds?.left?.[0], p = l?.pos; return p ? { p: [p.x, p.y + 2.5, p.z], glow: [0xffe0a0, 3, 3], birds: [3, ROOK, 0.75, 13, 0], cue: 'daw' } : null; } }); // something she's won is still lying there
   { const h = X.sys.hearths?.list?.find((q) => q.place === 'place/lammas'); if (h) WAY.lammas.p = [h.pos.x, h.pos.y + 2.5, h.pos.z]; else delete WAY.lammas; }
-  const led = () => { try { return X.sys.people?.lead?.() || null; } catch { return null; } }, nextIs = () => { try { return led() || X.sys.people?.next?.(); } catch { return null; } };
+  const led = () => { try { return X.sys.people?.unfound?.() || null; } catch { return null; } }, nextIs = () => { try { return led() || X.sys.people?.next?.(); } catch { return null; } };
   function way(id) {
     const w = WAY[id]; if (!w) return null; const p = V(...w.p), d = flat(p, P.pos); if (d < 16) return null;
     if (w.row) { const row = LAMPS.filter((l) => l.tally && l.up); if (row.length) return { secs: 13, step(t) { row.forEach((l, i) => { const k = t > 0.6 + i * 0.7 && t < 12; if (k && !l.on) { l.on = 1; l.mine = 1; cue('tick', { far: 1 }, l.glow.p); } else if (!k && l.mine) { l.on = 0; l.mine = 0; } }); }, end() { for (const l of row) if (l.mine) { l.on = 0; l.mine = 0; } } }; }
@@ -935,7 +959,7 @@ export default function make(X) {
   function arrive() { place = c.place; came = time; idle = 0; visits = (body.flag(`came/${place}`) || 0) + 1; body.flag(`came/${place}`, visits); rnd = seeded(`${place}/${visits}/${body.s.weeks}`); due = Math.max(due, time + (rnd() < 0.7 ? 9 + rnd() * 34 : 90)); }
   let called = null, calls = 0; bus.on('wake', () => { if (led()) { called = null; callAt = Math.min(callAt, time + 5); } });
   function direct() {
-    look(); openWell(); if (c.place !== place) arrive(); if (now?.m.id !== 'feast/rushes') strew(+(laid() && flat(P.pos, SILL) < 60));
+    look(); openWell(); cleared(); if (c.place !== place) arrive(); if (now?.m.id !== 'feast/rushes') strew(+(laid() && flat(P.pos, SILL) < 60));
     if (wasDark === null) stepLamps(0, c);
     // set the scene where she can't see it being set
     if (c.place === 'place/hedge' || flat(P.pos, { x: 25, z: 40 }) < 60) { const d = DOORS[visits % DOORS.length]; if (d && !DOORS.some((q) => q.open) && !now && !c.siege && c.rain < 0.6 && time > (d.next || 0) && hidden(V(d.x, d.y + 0.8, 40.3), 24)) { ajar(d, 1); d.next = time + 150; } }

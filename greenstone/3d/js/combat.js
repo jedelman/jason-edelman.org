@@ -34,7 +34,7 @@ const CHARGE = 0.55;                       // how long past the wind-up a heavy 
 const ROLL = { dur: 0.56, speed: 9.2, safe: 0.4, br: 22 }, HOP = { dur: 0.36, speed: 6.6, safe: 0.22, br: 14 };
 const PARRY = 0.17;                        // the guard went up this short a time before the blow landed (v1)
 const SHOVE_R = 1.9, SHOVE_BR = 12;        // raising the guard shoves beasts this near, for this much breath
-const RUN_BR = 13, BUF = 0.38;
+const RUN_BR = 13, BUF = 0.38, BUSY = 0.5; // how long a press is good for: in a swing or a stagger, the last half second of it
 const SIGHT_UP = 2.6;                      // a beast further above or below her than this isn't in the fight
 const GOLD = 0xffd24a, DULL = 0x8a8478, STRAW = 0xffe2a0, RED = 0xff1408, BLOOD = 0xc8382a, DUST = 0xb8a888, STEEL = 0xd4e8ff, TUFT = 0x54443a, PUFF = 0xc4ccd2;
 
@@ -129,7 +129,7 @@ export default function make(X) {
   function control(dt, want) {
     delete hold.x; delete hold.z; delete hold.slow; delete hold.face;
     const h = input.hit;
-    if (me.st !== 'down') for (const b of ['strike', 'heavy', 'roll', 'sip']) if (h[b] && !(b === 'heavy' && me.st === 'attack' && me.A.heavy && me.t < 0.14)) { me.buf = me.asked = b; me.bufT = BUF; } // (a thumb that bounces as a heavy blow begins isn't asking for two)
+    if (me.st !== 'down') for (const b of ['strike', 'heavy', 'roll', 'sip']) if (h[b] && !(b === 'heavy' && me.st === 'attack' && me.A.heavy && me.t < 0.14)) { me.buf = me.asked = b; me.bufT = me.st === 'attack' || me.st === 'stagger' ? BUSY : BUF; } // (a thumb that bounces as a heavy blow begins isn't asking for two)
     if (h.lock) lockOn();
     if (X.lock) { // let go of what's down, gone or far; look for a flick
       if ((me.lookT -= dt) <= 0) { me.lookT = 0.5; me.blind = sees(X.lock) ? 0 : me.blind + 1; } // gone behind something, and stayed there
@@ -137,7 +137,7 @@ export default function make(X) {
       else { me.flick = (me.flick + input.look[0]) * Math.exp(-dt * 6); me.flickT -= dt; if (Math.abs(me.flick) > 0.22 && me.flickT <= 0) { flickTo(Math.sign(me.flick)); me.flick = 0; me.flickT = 0.4; } }
     }
     if (input.held.guard && !me.pressed) { if (me.st === 'stagger') me.late = 0.3; if ((me.buf === 'strike' || me.buf === 'heavy') && !h[me.buf]) me.buf = null; } me.pressed = !!input.held.guard; // up as soon as she can, though it was only a tap; and it's the last thing asked that counts
-    if (me.buf === 'sip' ? me.st === 'free' || me.st === 'drink' : me.st !== 'attack') me.bufT -= dt; if (me.bufT <= 0) me.buf = null; // the flask she's asked for she'll have, whatever she's in the middle of; and the last thing pressed while she's swinging she does when she can
+    if (me.buf !== 'sip' || me.st === 'free' || me.st === 'drink') me.bufT -= dt; if (me.bufT <= 0) me.buf = null; // the flask she's asked for she'll have, whatever she's in the middle of; but a roll wanted a second ago isn't wanted now
     if (me.st !== 'stagger') me.late -= dt; me.t += dt; me.guardT += dt; me.wait -= dt; me.grace -= dt; me.jolt = Math.max(0, me.jolt - dt * 5);
     if (me.wait <= 0 && me.st !== 'roll' && me.st !== 'attack' && me.st !== 'down') s.breath = Math.min(body.maxBreath, s.breath + dt * (me.guard ? 16 : 48));
     if (s.breath <= 0) me.spent = true; else if (me.spent && s.breath > 25) me.spent = false;
@@ -260,7 +260,7 @@ export default function make(X) {
     const can = gear.shard || gear.lid;
     if (me.guard && facing && !o.red && !o.dot) {
       if (can && me.guardT < PARRY) return parry(foe, o);
-      const cost = dmg * (gear.shard ? 0.7 : 1.25) * (can ? 1 : 1.1), keep = gear.shard ? 0 : gear.lid ? 0.1 : 0.55;
+      const cost = dmg * (soft < 1 ? 0.6 : 1) * (gear.shard ? 0.7 : 1.25) * (can ? 1 : 1.1), keep = gear.shard ? 0 : gear.lid ? 0.1 : 0.55;
       if (s.breath >= cost) {
         s.breath -= cost; me.wait = 0.6; me.jolt = 1; lose(dmg * keep * soft); knock(from, 1.4 + (o.knock || 0) * 0.2);
         fx.burst(at(P.pos, P.face, 0.5, 0.8), 6, can ? 0xd8d8d8 : DULL, { speed: 3, size: 0.05, life: 0.28 }); X.shake = Math.max(X.shake, 0.12);
@@ -513,6 +513,7 @@ export default function make(X) {
     /** Does this blow reach her? If so it lands. */
     reaches(H) {
       if (this.dist - 0.28 > H.reach + (H.reach < 2 ? this.r * 0.3 : 0) || Math.abs(P.pos.y - this.ground) > 1.5) return false;
+      if (H.wide && Math.abs(Math.sin(diff(this.face, this.to))) * this.dist > H.wide + 0.28) return false; // brought straight down, it's as wide as what's in his paws, and no wider further off
       if ((H.arc ?? 1.6) < TAU - 0.01 && this.dist > this.r + 0.2 && Math.abs(diff(this.face, this.to)) > (H.arc ?? 1.6) / 2) return false;
       const r = hurt(H.dmg * (this.def.hits || 1), this.pos, { knock: H.knock || 3, red: H.red, demand: H.demand || this.def.demand, foe: this });
       if (r === 'hit' && this.def.steals) this.steal(); return r !== 'dodged' && r !== 'none';
@@ -525,7 +526,7 @@ export default function make(X) {
       switch (m.t) {
         case 'melee': case 'combo': {
           const H = m.hits ? m.hits[mv.i] : m; mv.sw = H.sw || 'R';
-          if (mv.t < H.w) { mv.st = 'w'; mv.k = mv.t / H.w; track(this.boss ? 4.5 : H.w - mv.t > 0.12 ? 6.5 : 1.5); glow(H.w - mv.t); }
+          if (mv.t < H.w) { mv.st = 'w'; mv.k = mv.t / H.w; track(this.boss ? (H.wide && H.w - mv.t < 0.24 ? 0 : 4.5) : H.w - mv.t > 0.12 ? 6.5 : 1.5); glow(H.w - mv.t); }
           else if (mv.t < H.w + H.a) { mv.st = 'a'; mv.k = (mv.t - H.w) / H.a; this.glow = 0; on(this.dist < this.r + 0.55 || this.edge(dt) ? 0 : (H.step || 0) / H.a); this.swung(H); if (!mv.hit && this.reaches(H)) mv.hit = true; }
           else { mv.st = 'r'; mv.k = clamp((mv.t - H.w - H.a) / H.r); if (mv.t >= H.w + H.a + H.r) { if (m.hits && mv.i < m.hits.length - 1) { mv.i++; mv.t = 0; mv.hit = mv.done = mv.glint = false; } else this.end(); } }
           break; }
@@ -621,7 +622,8 @@ export default function make(X) {
     const p = V(f.pos.x + Math.sin(a) * f.r * 0.8, f.pos.y + f.tall * 0.5, f.pos.z + Math.cos(a) * f.r * 0.8), was = f.armor, r = f.struck(dmg, q);
     if (r === 'turned') { fx.burst(p, 4, 0xe8e4d8, { speed: 3, size: 0.045, life: 0.2 }); if (o.light) X.stop = Math.max(X.stop, 0.025); return r; }
     if (r === 'armor') { fx.burst(p, 5, DULL, { speed: 2, size: 0.06, life: 0.25 }); if (o.light) X.stop = Math.max(X.stop, 0.03); if (!told[was]) { told[was] = 1; if (WORDS[was]) X.ui.toast(WORDS[was]); } return r; }
-    fx.burst(p, q.heavy ? 12 : 7, TUFT, { speed: q.heavy ? 4.6 : 3.4, size: q.heavy ? 0.1 : 0.08, life: 0.45 }); fx.burst(p, q.heavy ? 6 : 3, STEEL, { speed: q.heavy ? 5.5 : 4.2, size: 0.055, life: 0.25 }); fx.flash(p, STEEL, { size: q.heavy ? 1.05 : 0.68, t: 0.1 });
+    const theirs = /^friend/.test(o.by || ''); // a friend's blow shows on him as hers does, and smaller
+    fx.burst(p, q.heavy ? 12 : theirs ? 5 : 7, TUFT, { speed: q.heavy ? 4.6 : 3.4, size: q.heavy ? 0.1 : 0.08, life: 0.45 }); fx.burst(p, q.heavy ? 6 : 3, STEEL, { speed: q.heavy ? 5.5 : 4.2, size: 0.055, life: 0.25 }); fx.flash(p, STEEL, { size: theirs ? 0.5 : q.heavy ? 1.05 : 0.68, t: 0.1 });
     if (o.light) { X.stop = Math.max(X.stop, q.heavy ? 0.085 : 0.05); X.shake = Math.max(X.shake, q.heavy ? 0.3 : 0.14); }
     bus.emit('hit', { foe: f, dmg, heavy: q.heavy, pos: p }); return r;
   }
@@ -838,7 +840,7 @@ function makeFx(X, { hurt, strike, foes }) {
   const ray = V();
   /**
    * Something thrown. { kind, pos, vel | to (and lob: an arc), dmg, aoe, burn, red, demand, foe (whose it is), side:
-   * 'page' if it's hers (it hits beasts), poise heavy knock, onHit(foe, what), onLand(pos), life, g }.
+   * 'page' if it's hers (it hits beasts), poise heavy knock, onHit(foe, what), onLand(pos), onEnd(pos) (however it ended), life, g }.
    */
   function shot(d) {
     const o = shots.find((q) => !q.on) || shots[0], L = LOOK[d.kind] || LOOK.acorn;
@@ -852,14 +854,29 @@ function makeFx(X, { hurt, strike, foes }) {
       if (!o.on) continue; const d = o.d; o.t += dt; o.v.y -= o.g * dt; o.p.addScaledVector(o.v, dt); o.m.position.copy(o.p); ray.copy(o.p).add(o.v); o.m.lookAt(ray);
       if ((d.kind === 'firearrow' || d.kind === 'pot') && Math.random() < dt * 40) burst(o.p, 1, Math.random() < 0.5 ? 0xff8a2a : 0x8a8a8a, { speed: 0.6, size: 0.1, g: -2, life: 0.4 });
       let gone = o.t > o.life;
-      if (d.side === 'page') { for (const f of foes) { if (!f.alive || Math.hypot(o.p.x - f.pos.x, o.p.z - f.pos.z) > f.r + 0.28 || o.p.y < f.pos.y - 0.2 || o.p.y > f.pos.y + f.tall + 0.25) continue; v1.copy(o.p).addScaledVector(o.v, -0.1); const r = d.dmg ? strike(f, d.dmg, { poise: d.poise, heavy: d.heavy, knock: d.knock, from: v1.clone(), by: d.by, stun: d.stun, far: true }) : 'none'; d.onHit?.(f, r); gone = true; break; } }
+      if (d.side === 'page') { for (const f of foes) { if (!f.alive || Math.hypot(o.p.x - f.pos.x, o.p.z - f.pos.z) > f.r + 0.28 || o.p.y < f.pos.y - 0.2 || o.p.y > f.pos.y + f.tall + 0.25) continue; v1.copy(o.p).addScaledVector(o.v, -0.1); const r = d.dmg ? strike(f, d.dmg, { poise: d.poise, heavy: d.heavy, knock: d.knock, from: v1.clone(), by: d.by, stun: d.stun, far: true }) : 'none'; stick(f, d.kind, o.p, o.v); d.onHit?.(f, r); gone = true; break; } }
       else if (d.dmg && !d.lob && P.mode === 'walk' && Math.abs(o.p.x - P.pos.x) < 0.5 && Math.abs(o.p.z - P.pos.z) < 0.5 && o.p.y > P.pos.y - 0.1 && o.p.y < P.pos.y + 1.4) {
         v1.copy(o.p).addScaledVector(o.v, -0.1); const r = hurt(d.dmg, v1, { red: d.red, demand: d.demand, foe: d.foe, knock: d.knock || 2.2, shot: () => back(o) });
         if (r === 'parried') continue; if (r !== 'dodged' && r !== 'none') gone = true;
       }
       if (o.g && o.v.y < 0 && o.p.y < P.pos.y + 6) { if (o.p.y <= (o.floor > -90 ? o.floor + 0.05 : X.lib.height(o.p.x, o.p.z))) { gone = true; o.p.y = Math.max(o.p.y, o.floor > -90 ? o.floor : o.p.y); fall(o); } }
-      if (gone) { if (!o.g && o.t >= o.life && o.stop) burst(o.p, 4, 0xc8b898, { speed: 1.6, size: 0.05, life: 0.3 }); o.on = false; o.m.visible = false; }
+      if (gone) { if (!o.g && o.t >= o.life && o.stop) burst(o.p, 4, 0xc8b898, { speed: 1.6, size: 0.05, life: 0.3 }); o.on = false; o.m.visible = false; d.onEnd?.(o.p); }
     }
+  }
+  // An arrow that has gone home in a captain, or a clod, stays on him a while and goes about with him: most of them are her
+  // friends', and she had her eyes on something else when they landed. All of it one draw, of boxes; none when there are none.
+  const PINS = { arrow: [9, [0, 0, -0.22, 0.05, 0.05, 0.62, 0xb8925a], [0, 0, -0.48, 0.2, 0.025, 0.17, 0xf0e8d8], [0, 0, -0.48, 0.025, 0.2, 0.17, 0xd8402a]], mud: [6, [0, 0, 0, 0.4, 0.34, 0.16, 0x8a6a42], [0.09, -0.14, 0, 0.22, 0.28, 0.2, 0x6e5436], [-0.13, 0.1, 0, 0.17, 0.17, 0.22, 0x9a7a4c]] };
+  const pins = [], pinned = new THREE.InstancedMesh(box, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), 24), pm = new THREE.Matrix4(), pn = new THREE.Matrix4(), pq = new THREE.Quaternion(), pc = new THREE.Color(), pr = new THREE.Raycaster(); pinned.count = 0; pinned.visible = false; pinned.frustumCulled = false; layer.add(pinned);
+  function stick(f, kind, p, v) {
+    const [t, ...parts] = PINS[kind] || [], j = f.rig?.j, J = j?.chest || j?.body, size = f.sz; if (!f.boss || !J || !t || f.unseen) return; if (pins.length > 7) pins.shift();
+    f.rig.root.updateMatrixWorld(true); const c = V().setFromMatrixPosition(J.matrixWorld), way = V().copy(v).normalize(), off = V().copy(p).sub(c); off.addScaledVector(way, -off.dot(way)); if (off.length() > size * 0.11) off.setLength(size * 0.11); c.add(off).addScaledVector(way, -1.5);
+    pr.set(c, way); pr.far = 3; const on = pr.intersectObject(f.rig.root, true).find((q) => q.object.visible && !q.object.isInstancedMesh); c.addScaledVector(way, on ? on.distance : 1.5 - 0.15 * size); // where it meets the outside of him
+    pm.lookAt(way, V(), V(0, 1, 0)).setPosition(c); pins.push({ f, J, t, parts, at: pn.copy(J.matrixWorld).invert().multiply(pm).clone() });
+  }
+  function pinStep(dt) {
+    let n = 0; for (let i = pins.length - 1; i >= 0; i--) if ((pins[i].t -= dt) < 0 || !foes.includes(pins[i].f)) pins.splice(i, 1);
+    for (const q of pins) { const k = Math.min(1, q.t * 3), W = pn.multiplyMatrices(q.J.matrixWorld, q.at); for (const [x, y, z, a, b, c, hex] of q.parts) { pinned.setMatrixAt(n, pm.compose(v1.set(x, y, z), pq.identity(), v2.set(a * k, b * k, c * k)).premultiply(W)); pinned.setColorAt(n++, pc.setHex(hex)); } }
+    pinned.count = n; pinned.visible = n > 0; if (n) pinned.instanceMatrix.needsUpdate = pinned.instanceColor.needsUpdate = true;
   }
   function back(o) { // parried: back to whoever sent it
     const f = o.d.foe; if (!f?.alive) { o.v.multiplyScalar(-1); o.life = o.t + 1; o.d = { ...o.d, side: 'page', dmg: 10 }; return; }
@@ -906,7 +923,7 @@ function makeFx(X, { hurt, strike, foes }) {
   const v4 = new THREE.Quaternion(), zed = V(0, 0, 1);
 
   function update(dt) {
-    bitStep(dt); shotStep(dt); fireStep(dt);
+    bitStep(dt); shotStep(dt); pinStep(dt); fireStep(dt);
     for (const o of rings) if (o.on) { o.t += dt; const k = clamp(o.t / o.dur); if (k >= 1 && !o.hold) { o.end(); continue; } o.edge.material.opacity = 0.55 + 0.4 * k; o.fill.material.opacity = 0.16 + 0.26 * k; const z = o.r * k; o.fill.scale.set(Math.max(0.01, z), k, Math.max(0.01, z)); }
     for (const o of flashes) if (o.m.visible) { o.t += dt; const k = o.t / o.dur; if (k >= 1) { o.m.visible = false; continue; } o.m.scale.setScalar(o.size * (0.45 + 0.75 * Math.sqrt(k))); o.m.material.opacity = 1 - k * k; }
     for (const o of halos) if (o.m.visible) { o.t += dt; const k = o.t / o.dur; if (k >= 1) { o.m.visible = false; continue; } o.m.scale.setScalar(o.size * (0.25 + 0.85 * Math.sqrt(k))); o.m.material.opacity = 0.9 * (1 - k); }

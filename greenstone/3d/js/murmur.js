@@ -20,9 +20,11 @@
 // The silences are the point. No two lines come close together, nobeast speaks twice running if another could, and
 // after a talk, a place's name or a fight it stays quiet a while. When a captain goes down nobeast talks over it.
 //
-// A line stands over the head it came from, and clear of any face she's watching and of anything else there is to read. If
-// that head can't be seen, or there's another as near to the words, it says whose they are. On a phone it's clear of her
-// thumbs too, and in a fight of the whole of whoever she's locked on to, and of her.
+// Two words never share a place. Everything else on the glass is where it is, and a line finds room among it: over the head it
+// came from, or beside it, or as near as there's a clear place for it (lay). It keeps that place for as long as it can. If
+// that head can't be seen, or there's another as near to the words, it says whose they are. It's clear of any face she's
+// watching if it can be, and in a fight of the whole of whoever she's locked on to, and of her. What comes up where a line is has
+// the place at once, and the line goes to another; and if there's none, it isn't said.
 import * as THREE from 'three';
 
 const GAP = { home: [9, 17], out: [24, 45] }; // seconds of quiet after a line, at least and at most: in the Library, where there's always somebeast, and out on the road
@@ -37,7 +39,7 @@ const CSS = `
 .murmur b { display: block; font: 400 .82em/1.1 var(--names); color: var(--weld); }
 .murmur.big { max-width: min(13em, 78vw); font-size: clamp(1.6rem, 1.05rem + 2.9vmin, 2.5rem); line-height: 1.16; }
 .murmur.big b { font-size: .62em; }`;
-const GLASS = ['notice', 'place', 'look', 'still', 'prompt', 'read', 'toast', 'teach', 'chron', 'boss', 'life', 'breath', 'flask', 'acorns', 'bell']; // what else there is to read, by its id in the page
+const WORDS = ['notice', 'place', 'look', 'still', 'read', 'chron', 'boss'], BOXES = ['prompt', 'toast', 'teach', 'life', 'breath', 'flask', 'acorns', 'bell']; // what else there is on the glass, by its id in the page: words, which are as wide as they're written, and what has an edge of its own
 
 export default function make(X) {
   const { P, bus, body, camera, ui } = X;
@@ -45,8 +47,7 @@ export default function make(X) {
   const node = Object.assign(document.createElement('p'), { className: 'murmur' }), by = document.createElement('b'), said = document.createElement('span'); node.append(by, said); node.hidden = true; node.setAttribute('role', 'status');
   (document.getElementById('glass') || document.body).append(node);
 
-  const glass = GLASS.map((id) => document.getElementById(id)).filter(Boolean).flatMap((n) => (n.id === 'boss' ? [...n.children] : [n])), large = () => document.getElementById('notice')?.style.opacity === '1'; let now = null, quiet = 4, t = 0, beat = 0, seed = 1, mute = 0;
-  const pad = document.getElementById('touch'); let keys = []; // the buttons under her right thumb, and the ring under her left
+  const its = (id) => document.getElementById(id), large = () => its('notice')?.style.opacity === '1'; let now = null, quiet = 4, t = 0, beat = 0, seed = 1, mute = 0;
   const lastBy = new Map(), lastOf = new Map(), v = new THREE.Vector3(), at = new THREE.Vector3();
   const heard = (id) => body.flag(`murmur/${id}`) || 0;
   const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -85,12 +86,14 @@ export default function make(X) {
     const p = whereIs(c); if (!p) return false;
     if (now) gone(); // cut in on
     const n = c.text.split(/\s+/).length, once_ = Math.max(2.8, 1.5 + n * 0.36);
-    now = { ...c, up: c.up ?? 1.25, t: 0, hold: c.hold ?? (c.big ? once_ * 2 : once_), a: 0, p, slot: '', k: 1, quick: false, named: (!!X.lock && X.sys.captains?.all?.get(String(c.who).split('/')[1])?.foe !== X.lock) || crowded(p, c.up ?? 1.25) }; hidT = 0; // her eyes are on another, or there's more than one it could be
-    said.textContent = c.text; node.classList.toggle('big', !!c.big); by.hidden = true; node.hidden = false; node.style.opacity = 0;
+    now = { ...c, up: c.up ?? 1.25, t: 0, hold: c.hold ?? (c.big ? once_ * 2 : once_), a: 0, p, slot: '', at: null, k: 0, lost: 0, none: 0, quick: false, named: (!!X.lock && X.sys.captains?.all?.get(String(c.who).split('/')[1])?.foe !== X.lock) || !!c.call || crowded(p, c.up ?? 1.25) }; hidT = 0; // her eyes are on another, or there's more than one it could be
+    said.textContent = c.text; node.classList.toggle('big', !!c.big); by.hidden = true; by.textContent = ''; node.hidden = false; node.style.opacity = 0;
     now.need = now.hold * READ; lastBy.set(c.who || c.id, t); lastOf.set(c.id, t);
     bus.emit('murmur', { id: c.id, who: c.who || null, text: c.text });
     return true;
   }
+  /** Whose word goes first when two would speak at once: what a beast says as it takes the bowl, a captain's, and then the rest. */
+  const weight = (c) => (c.big ? 2 : cap(c.who) ? 1 : 0), cap = (id) => String(id || '').startsWith('captain/');
   function gone() { if (!now.had) lastOf.delete(now.id); now = null; node.hidden = true; }
   function drop(all, quick) { if (now && (all || !now.through)) { now.hold = Math.min(now.hold, now.t); if (quick) now.quick = true; } }
   const loud = () => (X.paused && !X.sys.hearths?.biding) || ui.modal || X.sys.story?.scene || X.sys.combat?.inFight || X.sys.combat?.busy || X.hushed || body.s.life <= 0 || (X.fade || 0) > 0.05;
@@ -133,42 +136,68 @@ export default function make(X) {
     if (X.gate?.() || ui.state.toast) return; // there's something to read already: at a gate, where she's only a moment, or on a card
     const c = pick(); if (c) say(c);
   }
-  /** Over whoever says it, after the camera has moved: above the head, or beside it if there's a face or something to read up
-   *  there. If they've gone out of the picture, or behind a wall, it waits at the edge on their side, with their name. */
-  function draw(dt = 1 / 60) {
-    if (!now) return;
-    const W = innerWidth, H = innerHeight, m = 14, p = now.p; camera.updateMatrixWorld();
+  // ---------------------------------------------------------------- and where on the glass
+  const ink = document.createRange(), cross = (q, x, y, w, h, g) => x < q[2] + g && x + w > q[0] - g && y < q[3] + g && y + h > q[1] - g;
+  const upAt = new Map(); let clock = 0; // when each was last up: they fade, and till they've faded they're still there
+  /** Everything that's on the glass before a line is: what she could do, the bars, the names, and what's under her thumbs. */
+  function taken() {
+    const out = [], add = (e, words) => {
+      if (!e || e.hidden || (words && !e.textContent)) return; const o = e.style.opacity; if (o !== '0' && o !== '0.00') upAt.set(e, clock); else if (!(clock - upAt.get(e) < (words ? 0.9 : 0.5))) return;
+      if (words) ink.selectNodeContents(e); const r = (words ? ink : e).getBoundingClientRect(); if (r.width && r.height) out.push([r.left, r.top, r.right, r.bottom]);
+    };
+    for (const id of WORDS) { const e = its(id); if (!e || e.hidden) continue; if (id === 'boss') { const [n, s, bar] = e.children; add(n, true); add(s, true); add(bar); } else if (id === 'chron') for (const c of e.children) add(c, true); else add(e, true); }
+    for (const id of BOXES) add(its(id)); if (!its('gasp')?.hidden) add(its('gasp')?.firstElementChild);
+    for (const e of its('marks')?.children || []) add(e);
+    const pad = its('touch'); if (pad && !pad.hidden && !pad.classList.contains('away')) for (const e of pad.children) add(e);
+    return out;
+  }
+  /** ui.js calls this last of all, every step, when everything else on the glass has its place. */
+  function lay(dt) {
+    clock += dt; if (!now) return;
+    const W = innerWidth, H = innerHeight, p = now.p, L = Math.max(14, its('hers')?.getBoundingClientRect().left || 0), R = W - L; camera.updateMatrixWorld(); // (as far in as her life is, for a phone with a notch)
     v.set(p.x, p.y + now.up, p.z).applyMatrix4(camera.matrixWorldInverse); const behind = v.z > -0.2, side = v.x < 0 ? -1 : 1;
     v.set(p.x, p.y + now.up, p.z).project(camera); const x0 = (v.x * 0.5 + 0.5) * W, y0 = (0.5 - v.y * 0.5) * H; v.set(p.x, p.y + now.up - 0.6, p.z).project(camera); const deep = Math.min(H * 0.4, Math.max(14, (0.5 - v.y * 0.5) * H - y0)); // how much of the screen the face takes
-    const off = behind || x0 < 0 || x0 > W || y0 + deep < 0 || y0 > H * 0.94 || behindWall(p, now.up, dt);
-    const boxes = [...(ui.faces?.(!!X.sys.combat?.inFight) || [])]; keys = pad && !pad.hidden && !pad.classList.contains('away') ? [...pad.children] : []; for (const e of [...glass, ...keys]) if (!e.hidden && e.style.opacity !== '0') { const r = e.getBoundingClientRect(); if (r.width && r.height) boxes.push([r.left, r.top, r.right, r.bottom]); }
-    const w = node.offsetWidth, h = node.offsetHeight, clear = ([x, y]) => x >= m && x + w <= W - m && y >= m && y + h <= H * 0.76 && !boxes.some((b) => x < b[2] + 6 && x + w > b[0] - 6 && y < b[3] + 4 && y + h > b[1] - 4);
-    const own = deep * 0.6, over = { above: () => [Math.min(W - w - m, Math.max(m, x0 - w / 2)), y0 - h - 6], right: () => [x0 + own + 10, y0 - h * 0.3], left: () => [x0 - own - w - 10, y0 - h * 0.3], under: () => [Math.min(W - w - m, Math.max(m, x0 - w / 2)), y0 + deep * 1.5 + 8] };
-    // at the edge; or as near it as there's room for, in from her thumbs. And for a line that's the thing itself, high in the middle.
-    const edge = (s) => { for (const i of [0, 0.08, 0.16, 0.24, 0.32]) for (const y of [0.3, 0.34, 0.38, 0.42, 0.46, 0.26, 0.22, 0.5, 0.54, 0.58, 0.62, 0.18, 0.08]) { const q = [s < 0 ? m + W * i : W - w - m - W * i, H * y]; if (clear(q)) return q; }
-      const x = s < 0 ? m : W - w - m; for (const q of boxes.flatMap((b) => [[x, b[3] + 5], [x, b[1] - h - 5]]).sort((a, b) => Math.abs(a[1] - H * 0.3) - Math.abs(b[1] - H * 0.3))) if (clear(q)) return q; // a narrow glass, and a great beast across it: hard against whatever's there
-      return [x, H * 0.3]; };
-    const mid = () => { for (const y of [0.16, 0.1, 0.22, 0.28, 0.05]) if (clear([(W - w) / 2, H * y])) return [(W - w) / 2, H * y]; return [(W - w) / 2, H * 0.14]; };
-    if (now.big) for (const k of ['right', 'left', 'under']) delete over[k];
-    const spot = (slot) => (slot === 'mid' ? mid() : edge(slot === 'edge-1' ? -1 : 1)), still = (slot) => slot === 'mid' || slot.startsWith('edge');
-    let want = now.big && (off || !clear(over.above())) ? 'mid' : off ? `edge${now.slot.startsWith('edge') && Math.abs(x0 / W - 0.5) < 0.5 && !behind ? now.slot.slice(4) : side}` : now.slot in over && clear(over[now.slot]()) ? now.slot : Object.keys(over).find((k) => clear(over[k]())) || `edge${side}`;
-    if (now.big && now.slot === 'mid') want = 'mid'; // it's read where it was first put
-    if (!now.slot) now.slot = want; // and if it has to change its place, it goes and comes again, rather than jump
-    let moved = want !== now.slot; if (!moved && still(now.slot) && now.at && !clear(now.at)) { const q = spot(now.slot); moved = Math.abs(q[0] - now.at[0]) + Math.abs(q[1] - now.at[1]) > 2; } // a button has come up under it (Sip, when she's hurt)
-    if (moved) { now.k = Math.max(0, now.k - dt / 0.16); if (!now.k) { now.slot = want; now.at = null; } } else now.k = Math.min(1, now.k + dt / 0.2);
-    const at_ = still(now.slot), name = at_ || now.named ? named(now) : ''; if (by.hidden !== !name || by.textContent !== name) { by.textContent = name; by.hidden = !name; return draw(0); }
-    if (!at_) now.at = null; else now.at ??= spot(now.slot); const [x, y] = now.at || over[now.slot]();
-    node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; node.style.opacity = (now.a * now.a * (3 - 2 * now.a) * now.k).toFixed(3);
+    const off = behind || x0 < 0 || x0 > W || y0 + deep < 0 || y0 > H * 0.94 || behindWall(p, now.up, dt), boxes = taken(), own = deep * 0.6, faces = ui.faces?.(!!X.sys.combat?.inFight, true) || []; if (!off) faces.push([x0 - own, y0, x0 + own, y0 + deep]);
+    let w = node.offsetWidth, h = node.offsetHeight; const mid = () => Math.min(R - w, Math.max(L, x0 - w / 2));
+    const over = { above: () => [mid(), y0 - h - 6], ...(now.big ? {} : { right: () => [x0 + own + 10, y0 - h * 0.3], left: () => [x0 - own - w - 10, y0 - h * 0.3], under: () => [mid(), y0 + deep * 1.5 + 8] }) };
+    // g: how much air it has about it. It wants some when it takes a place, and hardly any to keep it.
+    const on = ([x, y], low = 0.76) => x >= L - 0.5 && x + w <= R + 0.5 && y >= 10 && y + h <= H * low, room = ([x, y], g) => !boxes.some((b) => cross(b, x, y, w, h, g)), seesFace = ([x, y], g) => !faces.some((b) => cross(b, x, y, w, h, g));
+    const whose = (yes) => { const n = yes ? named(now) : ''; if (by.hidden === !n && by.textContent === n) return; by.textContent = n; by.hidden = !n; w = node.offsetWidth; h = node.offsetHeight; };
+    /** The nearest clear place to a point: one edge of it is always against something, so those are the only ones to try. */
+    const near = (x, y, low, minds) => {
+      const all = minds ? [...boxes, ...faces.map((f) => [f[0] - 14, f[1] - 8, f[2] + 14, f[3] + 8])] : boxes, g = 9; let best = null, d = 1e9;
+      const xs = [Math.min(R - w, Math.max(L, x)), L, R - w, ...all.flatMap((b) => [b[2] + g, b[0] - g - w])], ys = [Math.min(H * low - h, Math.max(10, y)), 10, H * low - h, ...all.flatMap((b) => [b[3] + g, b[1] - g - h])];
+      for (const a of xs) for (const b of ys) { const e = Math.abs(a - x) + Math.abs(b - y); if (e < d && on([a, b], low) && !all.some((q) => cross(q, a, b, w, h, g - 0.5))) { d = e; best = [a, b]; } }
+      return best;
+    };
+    const take = () => {
+      now.lost = 0; now.at = null; whose(now.named); if (!off) for (const k in over) { const q = over[k](); if (on(q) && room(q, 8) && seesFace(q, 4)) return k; }
+      whose(true); const x = now.big ? (W - w) / 2 : off ? (side < 0 ? L : R - w) : x0 - w / 2, y = now.big ? H * 0.16 : off ? (behind ? H * 0.3 : Math.min(H * 0.55, Math.max(H * 0.18, y0 - h / 2))) : y0 - h - 6; // a line that's the thing itself, high in the middle
+      now.at = near(x, y, 0.76, true) || near(x, y, 0.94, true) || near(x, y, 0.94, false); return now.at ? 'glass' : '';
+    };
+    // It keeps what it has. If something's put there it goes at once; if it's off the glass, or its head has gone, or a face has been under it for a moment, it fades and comes again.
+    if (now.slot) {
+      const q = now.at || (off ? null : over[now.slot]()), out = q && !on(q, 0.95); if (q && !out) now.xy = q;
+      if (!room(now.xy, 1)) { now.slot = ''; now.k = 0; }
+      else {
+        now.lost = out ? 1 : !q || !seesFace(q, 0) ? now.lost + dt : 0;
+        if (now.lost > 0.15 && now.at && !near(...now.at, 0.94, true)) now.lost = 0; // there's nowhere clear of him: it stays, and looks again
+        if (now.lost > 0.15) { now.k -= dt / 0.16; if (now.k <= 0) now.slot = ''; }
+      }
+    }
+    if (!now.slot && now.t > now.hold) now.a = 0; // it was going
+    if (!now.slot && now.a > 0) { now.k = 0; now.slot = take(); now.xy = now.at || over[now.slot]?.(); if (!now.slot) { node.style.opacity = 0; if ((now.none += dt) > 1.5) drop(true, true); return; } }
+    if (!(now.lost > 0.15)) { now.none = 0; now.k = Math.min(1, now.k + dt / 0.2); }
+    if (!now.slot) { node.style.opacity = 0; return; }
+    const [x, y] = now.xy; node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; node.style.opacity = (now.a * now.a * (3 - 2 * now.a) * now.k).toFixed(3);
   }
-  // Nobeast is heard over a page, over a name in the middle of the glass or over a captain who has just gone down but he himself;
-  // and a friend doesn't cut in on what a captain's saying.
-  const cap = (id) => String(id || '').startsWith('captain/');
+  // Nobeast is heard over a page, over a name in the middle of the glass or over a captain who has just gone down but he himself.
   X.murmur = (c) => {
     if ((ui.modal && !X.sys.hearths?.biding) || large() || body.s.life <= 0 || (mute > 0 && !cap(c.who))) return false;
-    if (now && now.t < now.hold && (!c.over || (cap(now.who) && !cap(c.who)))) return false;
+    if (now && now.t < now.hold && (!c.over || weight(c) < weight(now))) return false;
     return say(c);
   };
   X.hush = hush;
-  const self = { update, draw, get now() { return now && { id: now.id, who: now.who, text: now.text, big: !!now.big, a: now.a, slot: now.slot, name: by.hidden ? '' : by.textContent }; }, get quiet() { return quiet; }, still(dt) { if (X.sys.hearths?.biding) return update(dt); /* by a fire they go on talking */ if (now) { now.a = 0; gone(); } } };
+  const self = { update, lay, get now() { return now && { id: now.id, who: now.who, text: now.text, big: !!now.big, a: now.a, slot: now.slot, name: by.hidden ? '' : by.textContent }; }, get quiet() { return quiet; }, still(dt) { if (X.sys.hearths?.biding) return update(dt); /* by a fire they go on talking */ if (now) { now.a = 0; gone(); } } };
   return self;
 }

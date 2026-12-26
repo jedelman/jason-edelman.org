@@ -103,6 +103,17 @@ export class N64Renderer {
     camera.updateProjectionMatrix();
   }
 
+  /** The programs for the first picture, made while the page is left free to move (the driver does it off to one side, where it can). Resolves when they're ready, or it's been long enough. */
+  warm(scene, camera, most = 4000) {
+    if (!this.r.extensions.has('KHR_parallel_shader_compile')) return Promise.resolve(); // it'd only be the same wait, sooner
+    camera.updateMatrixWorld(); const F = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), inIt = (o) => !o.isMesh || !o.frustumCulled || F.intersectsObject(o);
+    scene.updateMatrixWorld();
+    this.r.setRenderTarget(this.target); // (what they're made for is part of what they are)
+    scene.onBeforeRender(this.r, scene, camera, this.target); // the sky has its own additions to make to them, on the first picture
+    const seen = { traverse: (f) => scene.traverseVisible((o) => inIt(o) && f(o)), traverseVisible() {} }, made = this.r.compileAsync(seen, camera, scene); this.r.setRenderTarget(null);
+    return Promise.race([made, new Promise((go) => setTimeout(go, most))]).catch(() => {});
+  }
+
   render(scene, camera, clear) {
     this.r.setRenderTarget(this.target);
     this.r.setClearColor(clear, 1);

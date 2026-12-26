@@ -504,10 +504,11 @@ export function buildLand(world, B, mats, ctx) {
       if (up) B.quad(mats.ember, P(k, 1, 0), P(k + 1, 1, 0), P(k + 1, 1, up), P(k, 1, up), [C(0x35180c), C(0x35180c), C(0x170d08), C(0x170d08)], false);
     }
   };
-  /** A plank door, shut, with the light of whoever's in there round the edges of it. */
+  /** A plank door that doesn't open, and looks it: dark at the edges, a bar across it in its brackets. (It had the light of whoever's in there all
+   *  round it, and that's what a way in looks like: 12-26.) */
   const shutDoor = (f, w, h, col = 0x8a6238, two = false) => {
-    for (const [u, v, ww, hh] of [[0, h, w + 0.42, 0.2], [-w / 2 - 0.12, 0, 0.18, h], [w / 2 + 0.12, 0, 0.18, h]]) f.box(mats.wood, u, v, 0.04, ww, hh, 0.2, 0x5e4630); f.box(mats.ember, 0, 0.0, 0.01, w + 0.06, h, 0.06, 0xffb84a);
-    const n = Math.round(w / 0.26), W = w - 0.1; for (let k = 0; k < n; k++) f.box(mats.wood, -W / 2 + (k + 0.5) * W / n, 0.06, 0.07, W / n - 0.012, h - 0.13, 0.07, tint(col, noise(k, w), 0.24)); if (two) f.box(mats.ember, 0, 0.06, 0.115, 0.03, h - 0.13, 0.01, 0xffb84a);
+    for (const [u, v, ww, hh] of [[0, h, w + 0.42, 0.2], [-w / 2 - 0.12, 0, 0.18, h], [w / 2 + 0.12, 0, 0.18, h]]) f.box(mats.wood, u, v, 0.04, ww, hh, 0.2, 0x5e4630); f.box(mats.wood, 0, 0.0, 0.01, w + 0.06, h, 0.06, 0x241c16);
+    const n = Math.round(w / 0.26), W = w - 0.1; for (let k = 0; k < n; k++) f.box(mats.wood, -W / 2 + (k + 0.5) * W / n, 0.06, 0.07, W / n - 0.012, h - 0.13, 0.07, tint(col, noise(k, w), 0.24)); f.box(mats.wood, 0, h * 0.55, 0.2, w + 0.5, 0.17, 0.12, 0x7a6248); for (const s of [-1, 1]) f.box(mats.cloth, s * (w / 2 + 0.12), h * 0.55 - 0.06, 0.2, 0.12, 0.29, 0.18, 0x2a2620);
     for (const v of [0.24, h - 0.42]) for (const s of two ? [-1, 1] : [0]) f.box(mats.wood, s * W / 4, v, 0.125, two ? W / 2 - 0.08 : W * 0.94, 0.13, 0.05, 0x6a4c2c); f.lump(mats.cloth, two ? 0.16 : W * 0.34, h * 0.46, 0.17, 0.06, 0.06, 0.05, 0x2a2620, { n: 5, rings: 1, jitter: 0 });
   };
   /** Flagstones, laid three abreast over whatever the ground does (one long slab went under the first rise). */
@@ -806,7 +807,7 @@ export function buildLand(world, B, mats, ctx) {
   zones.push({ place: 'place/holloway', test: (p) => inRect(p.x, p.z, NOTCH) && p.y < -3 }); // the mouth is the gorge's
   // the Underhedge, under the hedge at E6 (the billhook clears its mouth)
   trench('place/underhedge', UTRENCH, 'z', 0.5, UROOM.floor);
-  roomBox('place/underhedge', UROOM, { n: [[UTRENCH.x0, UTRENCH.x1]] }, { base: 0x9a7048, floorCol: 0x8a6a44, amb: 0.3, lamps: [[UROOM.x0 + 0.5, -1.9, 43.4, 'rush', 6], [UROOM.x1 - 0.5, -1.9, 39, 'rush', 6], [(UROOM.x0 + UROOM.x1) / 2, -0.6, 36, 'day', 8]] });
+  roomBox('place/underhedge', UROOM, { n: [[UTRENCH.x0, UTRENCH.x1]] }, { base: 0x9a7048, floorCol: 0x8a6a44, amb: 0.3, lamps: [[UROOM.x0 + 0.5, -1.9, 43.4, 'rush', 6], [UROOM.x1 - 0.5, -1.9, 39, 'rush', 6], [(UROOM.x0 + UROOM.x1) / 2 + 1.75, -1.35, 43.6, 'rush', 4.6], [(UROOM.x0 + UROOM.x1) / 2, -0.6, 36, 'day', 8]] });
   // the barrow halls, under the great barrow, and the Delvings below them (a way between them, free)
   const BH = { x0: GB.x - 16, x1: GB.x + 16, z0: GB.z - 7.6, z1: GB.z + 6.8, floor: -1.6, ceil: 0.9, rise: 2.1 };
   const DV = { x0: GB.x - 25, x1: GB.x + 15, z0: -41, z1: -28.6, floor: -6.6, ceil: -3.4, rise: 2.7 };
@@ -899,6 +900,7 @@ export function buildLand(world, B, mats, ctx) {
     // its edge can be seen, by night too: pale stones and torn roots along the lip of it, and a rail either side of where the trunk comes on
     const lip = (x, z, ux, uz, k) => { const q = noise(k * 1.7, z), s = 0.12 + 0.26 * q; if (q > 0.24) B.lump(ROCK, x - ux * (0.16 + 0.2 * noise(k, 8)), -0.07, z - uz * (0.16 + 0.2 * noise(k, 8)), s * 1.25, s * 0.85, s, tint(0xc2b698, noise(k, 2), 0.2), { n: 5, rings: 1, cut: 0, jitter: 0.3, seed: k }); if (k % 3 === 0) { const r = noise(k, 5) - 0.5; B.limb(mats.wood, V(x - ux * 0.5, -0.02, z - uz * 0.5), V(x + ux * 0.3 + uz * r, -0.16, z + uz * 0.3 - ux * r), 0.07, 0.05, C(0xc8a878), { n: 4 }); B.limb(mats.wood, V(x + ux * 0.3 + uz * r, -0.16, z + uz * 0.3 - ux * r), V(x + ux * 0.45 + uz * r * 2, -0.95 - q * 0.5, z + uz * 0.45 - ux * r * 2), 0.05, 0.015, C(0x9a7c58), { n: 4 }); } };
     let k = 0; for (let z = z0 + 0.2; z < z1; z += 0.62) if (Math.abs(z + 1.2) > 1.8) lip(edge(z), z, -1, 0, k++); for (const [z, o] of [[z0, -1], [z1, 1]]) for (let x = edge(z) + 0.4; x < x1 - 0.8; x += 0.7) lip(x, z, 0, o, k++);
+    for (const z of [-2.95, 0.55]) lantern(GX1 - 12.1, z, -0.05, 1.5); // and a lamp by each rail, so it's found from either side after dark
     for (const [za, zb] of [[-2.74, -5.6], [0.34, 3.2]]) { const p = []; for (let i = 0; i <= 2; i++) { const z = za + (zb - za) * i / 2; p.push([i ? edge(z) + 0.18 : GX1 - 12.2, 0, z]); } railed(p, { broke: 1 }); }
     zones.push({ place: 'place/ashbridge', test: (p) => p.x > x0 - 0.5 && p.x < GX1 && p.z > z0 - 0.3 && p.z < z1 + 0.3 && p.y > -1.2 });
   }
@@ -973,11 +975,14 @@ export function buildLand(world, B, mats, ctx) {
     // limewash and dark oak, on its stones above everything else on the hill: the one building here that's been kept up
     const inside = (p) => Math.abs(p.x - x) < w / 2 && Math.abs(p.z - z) < d / 2 && p.y > gy - 1, G = shell(inside), OAKD = 0x6e4c2c, door = 1.6;
     GRAN.shell = G;
-    GRAN.lamps = [[x, gy + 4.6, z + 1, 'rush', 13], [x - 7.6, gy + 3, z - 6.8, 'rush', 8], [x + 7.4, gy + 2.4, z - 6.4, 'rush', 9], [x - 9.6, gy + 3, z + 4, 'rush', 7], [x + 9.6, gy + 3, z + 3, 'rush', 7]];
+    // Its lamps are over where the lens goes, or flat to the wall: one hung at her own height was a white diamond the size of a door (12-26). The
+    // last two aren't lamps: they're what the Springhead's fire does to the boards and the rafters over the well, seen from the door.
+    const rush = [[x, gy + 5.2, z, 'rush', 13], [x - 7.1, gy + 3.7, z - 7.0, 'rush', 8], [x + 7.1, gy + 3.7, z - 7.0, 'rush', 9], [x - 9.6, gy + 3.7, z + 4.5, 'rush', 8], [x + 9.6, gy + 3.7, z + 4.5, 'rush', 8]];
+    GRAN.lamps = [...rush, [x + 4.6, gy + 0.4, z + 3.4, 'ember', 4.5], [x + 4.6, gy + 8.5, z + 4.6, 'ember', 7]];
     const felt = (cx, cz, ww, dd) => B.feelBox(cx, gy, cz, ww, 1.6, dd); // as high as she could reach: any higher and the camera behind her would climb it to look straight down
     felt(x, z - d / 2, w, 0.4); felt(x - w / 2, z, 0.4, d); felt(x + w / 2, z, 0.4, d); felt(x - w / 4 - door / 2, z + d / 2, w / 2 - door, 0.4); felt(x + w / 4 + door / 2, z + d / 2, w / 2 - door, 0.4); // the doorway faces the gallery
     thatch(G, x, z, w, d, GEAVE - 0.3, GRIDGE, 0.8, 0xc89a48, GRAN.lamps, 0.5);
-    for (const l of GRAN.lamps) lampAt(l);
+    for (const l of rush) lampAt(l);
     boarded(x, z, w, d, gy, GEAVE + 0.3, GRIDGE, 0xc49a64, GRAN.lamps, 0.5, door, 0.062);
     const W2 = w / 2 + 0.2, D2 = d / 2 + 0.2, lime = (n) => tint(0xf0dcb0, n, 0.07), panel = (a, b, y0, y1) => { const lo = lime(noise(a[0], a[1])), hi = lo.clone().multiplyScalar(1.05); G.quad(mats.cloth, V(a[0], y0, a[1]), V(b[0], y0, b[1]), V(b[0], y1, b[1]), V(a[0], y1, a[1]), [lo, lo, hi, hi], false, 3); };
     const post = (px, pz, y0 = gy, y1 = GEAVE + 0.2) => G.box(mats.wood, px, y0, pz, 0.34, y1 - y0, 0.34, C(OAKD), { solid: false }), beam = (a, b, r = 0.17) => G.limb(mats.wood, a, b, r, r, C(OAKD), { n: 4 });
@@ -1103,7 +1108,10 @@ export function buildLand(world, B, mats, ctx) {
       if (o < 0) B.quad(mats.slate, b, a, e, c, C(0x7a808a), true); else B.quad(mats.slate, a, b, c, e, C(0x7a808a), true);
     }
     for (const sx of [-1, 1]) { const X = mx + sx * 4.5, A = V(X, y + 5, mz - 4), Bv = V(X, y + 5, mz + 4), T2 = V(X, y + 8.2, mz); if (sx > 0) B.tri(mats.stone, A, T2, Bv, C(0x9a9884), true); else B.tri(mats.stone, Bv, T2, A, C(0x9a9884), true); }
-    { const d = frame(mx - 4.5, mz + 1, -Math.PI / 2, height(mx - 5, mz + 1)); shutDoor(d, 1.3, 2.1); d.box(mats.flag, 0, -0.1, 0.5, 1.9, 0.2, 0.9, 0xb8b29c); } // its door, to the west: shut, and somebeast's in
+    { const d = frame(mx - 4.5, mz + 1, -Math.PI / 2, height(mx - 5, mz + 1)); shutDoor(d, 1.3, 2.1); d.box(mats.flag, 0, -0.1, 0.5, 1.9, 0.2, 0.9, 0xb8b29c); // its door, to the west: barred, and an old stone, worn thin, rolled across it. Whatever goes in goes up by the hoist
+      { const M = 14, R = 0.82, P = (k, r, v) => { const a = k / M * Math.PI * 2, q = R + Math.cos(a) * r; return [0.14 + Math.sin(a) * r, 0.1 + q, v - q * 0.16]; }; // (leaned on the door, its dress worn nearly flat, a hole through the middle)
+        for (let k = 0; k < M; k++) { d.quad(mats.flag, P(k + 1, R, 0.76), P(k, R, 0.76), P(k, 0.17, 0.76), P(k + 1, 0.17, 0.76), k % 2 ? 0xc8c2b0 : 0xb4ae9c, { solid: true, both: true, tex: 1.2 }); d.quad(mats.stone, P(k + 1, R, 0.5), P(k, R, 0.5), P(k, R, 0.76), P(k + 1, R, 0.76), 0x8e8878, { solid: true, both: true, tex: 1.2 }); }
+        d.lump(mats.cloth, 0.14, 0.1 + R, 0.72 - R * 0.16, 0.17, 0.17, 0.02, 0x2a241e, { n: 6, rings: 1, jitter: 0 }); } }
     const wx = mx + 5.35, wy = WATER.pond + 0.8;
     { const g = height(wx, mz); B.quad(mats.water, V(mx + 4.5, g + 0.1, mz + 4.6), V(wx + 0.95, g + 0.1, mz + 4.6), V(wx + 0.95, g + 0.1, mz - 4.2), V(mx + 4.5, g + 0.1, mz - 4.2), C(0x5e7a84), false, 2); box(mats.stone, wx + 1.0, g - 0.3, mz + 0.2, 0.3, 0.55, 8.9, C(0xa8a694), { solid: false }); for (const v of [-4.3, 4.7]) box(mats.stone, wx - 0.1, g - 0.3, mz + v, 1.9, 0.55, 0.3, C(0xa8a694), { solid: false }); B.feelBox(wx, g - 0.2, mz, 1.4, 3.8, 6.2); } // the leat it stands in
     for (const o of [-0.6, 0.6]) for (let k = 0; k < 16; k++) { // the wheel: two rims, their spokes, and a board between them at every step
@@ -1173,7 +1181,7 @@ export function buildLand(world, B, mats, ctx) {
     zones.push({ place: 'place/pollard', test: (p) => Math.hypot(p.x - POL.x, p.z - POL.z) < R0 - 0.4 && p.y > y - 0.9 });
   }
   // the hill's foot: thorn scrub
-  scatter('f', 7, (x, z, n) => { if (n > 0.5 && Math.abs(z - CAUSE.z) > 4 && Math.hypot(x - cellX(11.2), z) > 8) bush(x, z, 1.1 + n * 0.5, 1.6 + n * 0.8, leafCol(0x74963a, x, z), { tile: n > 0.75 ? 'berry' : 'spray', solid: true }); }, 23);
+  scatter('f', 7, (x, z, n) => { if (x < 86.5 && z < 5.5) return; /* the way to the red flag, and round by the fire */ if (n > 0.5 && Math.abs(z - CAUSE.z) > 4 && Math.hypot(x - cellX(11.2), z) > 8) bush(x, z, 1.1 + n * 0.5, 1.6 + n * 0.8, leafCol(0x74963a, x, z), { tile: n > 0.75 ? 'berry' : 'spray', solid: true }); }, 23);
   // the tithe oak: dead at the crown, one great limb held out over where Chatterjack's crew camps
   // (set north of the line from the granary's door to the tower, and of the line from the yard to the granary: the land shows both)
   const OAK = { x: cellX(11.4), z: cellZ(1.3) - 6.6 };
@@ -1451,11 +1459,26 @@ export function buildLand(world, B, mats, ctx) {
   // From the week after the supper it's being emptied: the bins lower each time she's by, his candle out, the tally-cards in a heap for kindling, a
   // barrow at the ramp's foot; by spring it's swept bare and the sun comes in. How far on it is, by the weeks since: 0 is as he kept it.
   const emptied = (s) => (s.weeks < 1 ? 0 : s.spring || s.weeks >= 20 ? 4 : s.weeks >= 10 ? 3 : s.weeks >= 5 ? 2 : 1);
-  const BINS = [[-8.2, -5.6, 2.8, 2.8, 1.9, 0.9, 0, 1], [-8.4, 5.7, 2.6, 2.6, 1.6, 0.7, 0, -1], [8.5, 5.7, 2.4, 2.6, 2.0, 1.0, 0, -1], [-5.2, -6.7, 2.4, 1.0, 1.4, 0.5, 0, 1], [9.05, 1.5, 1.5, 3.2, 1.3, 0.6, -1, 0], [-9.1, 0.2, 1.3, 3.4, 1.3, 0.6, 1, 0]]; // where, how wide and deep and high, how much heaped over it, and which side its loose boards are
-  const binSide = (f, [u, v, bw, bd], [a, b], h) => { f.box(mats.lit, u + a * (bw / 2 - 0.05), 0, v + b * (bd / 2 - 0.05), a ? 0.1 : bw - 0.2, h, a ? bd : 0.1, 0xa88450, { tex: 1.2, solid: true }); f.box(mats.lit, u + a * (bw / 2 - 0.03), h - 0.02, v + b * (bd / 2 - 0.03), a ? 0.18 : bw, 0.1, a ? bd + 0.12 : 0.18, 0x7a5a34); };
+  // It's a fighting floor first, so nothing stands on it (12-26: a heap as high as a bin hid her in every other picture, and there was a corner by
+  // the desk she could be held in). The grain's round the walls: a tall bin boarded across each corner, and hoppers up on brackets
+  // between them, out of her reach, all of it brimming. What's drawn of them faces the room and has no back to it, like the walls: when the
+  // lens is pushed in among the grain there's nothing of it to see.
+  const BINS = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([a, b], i) => ({ x: GRAN.x + a * 8.7, z: GRAN.z + b * 6.1, face: Math.atan2(-a, -b), h: [3.5, 3.3, 3.8, 3.5][i] })), BW = 1.556; // the middle of its front, which way that faces, how high; and half how wide (and how far back the corner is)
+  const HOPPERS = [[-9.8, -0.35, 8.1, 1.57, -2.15], [9.8, -0.35, 8.1, -1.57, -1.2], [-5.0, -7.2, 3.3, 0, 0.5], [5.0, -7.2, 3.3, 0, 1.1], [-5.0, 7.2, 4.2, Math.PI, null], [5.0, 7.2, 4.2, Math.PI, null]], HOP = { y: 3.05, h: 0.85, d: 0.95 }; // the middle of its back, how long, which way it faces, and where along it its spout is (none by the door: that's where the lens is as she comes in)
+  // boards side by side, facing out; and grain, from the edge of it at the front, row by row, up to where it's highest
+  const planks = (f, G, u0, u1, y0, y1, v, col, w = 0.55) => { const n = Math.max(1, Math.round((u1 - u0) / w)), U = (k) => u0 + (u1 - u0) * k / n; for (let k = 0; k < n; k++) { const c = tint(col, noise(k * 1.7 + v, y1 + u0), 0.2); G.quad(mats.lit, f.P(U(k), y0, v), f.P(U(k + 1), y0, v), f.P(U(k + 1), y1, v), f.P(U(k), y1, v), [c.clone().multiplyScalar(0.7), c.clone().multiplyScalar(0.7), c, c], false, 1.2); } };
+  const rail = (f, G, u0, u1, y, v, col = 0x7a5a34, h = 0.13) => { const c = C(col); G.quad(mats.lit, f.P(u0, y, v + 0.05), f.P(u1, y, v + 0.05), f.P(u1, y + h, v + 0.05), f.P(u0, y + h, v + 0.05), c, false, 1); G.quad(mats.lit, f.P(u0, y + h, v + 0.05), f.P(u1, y + h, v + 0.05), f.P(u1, y + h, v), f.P(u0, y + h, v), c.clone().multiplyScalar(1.2), false, 1); };
+  const grain = (f, G, rows, n = 4) => { const at = (i, j) => { const [w, y, v] = rows[j], t = i / n; return f.P((t * 2 - 1) * w, y + (j ? (noise(i * 1.9 + f.x, j + f.z) - 0.5) * 0.22 : 0), v); }, K = (j) => C(0xf0c04c).multiplyScalar(0.78 + 0.34 * j / (rows.length - 1)); for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < n; i++) G.quad(mats.dim, at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), [K(j), K(j), K(j + 1), K(j + 1)], false, 2.5); };
+  const spill = (f, G, u, v, r, h) => { for (let k = 0; k < 6; k++) { const P = (a) => f.P(u + Math.cos(a) * r * (0.85 + 0.3 * noise(k + u, a)), 0.075, v + Math.sin(a) * r * (0.85 + 0.3 * noise(a, u))), a = Math.PI * k / 6; G.tri(mats.dim, f.P(u, h, v), P(a + Math.PI / 6), P(a), [C(0xf8d064), C(0xc89038), C(0xc89038)], false, 2.5); } }; // let go at the foot of a wall, and lying against it
   lampLit(GRAN.lamps, 0.5, () => {
     const { x, z, w, d } = GRAN, f = frame(x, z, 0, gy), beam = 0x94703f;
-    for (const b of BINS) for (const s of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (s[0] !== b[6] || s[1] !== b[7]) binSide(f, b, s, b[4]);
+    for (const [u, v, L, face, at] of HOPPERS) { // up on their brackets; and a canvas spout to some, tied off
+      const h = frame(x + u, z + v, face, gy), { y, h: H, d: D } = HOP, l = L / 2; planks(h, B, -l, l, y, y + H, D, 0xb08c54, 0.8); rail(h, B, -l, l, y + H - 0.06, D); rail(h, B, -l, l, y - 0.02, D); h.quad(mats.lit, [-l, y, 0], [l, y, 0], [l, y, D], [-l, y, D], 0x6a4e2c);
+      for (const o of [-1, 1]) { const E = [[0, y], [D, y], [D, y + H], [0, y + H]].map(([q, w]) => [o * l, w, q]); h.quad(mats.lit, ...(o > 0 ? [E[1], E[0], E[3], E[2]] : E), 0x9a7844); }
+      for (let k = 0, n = Math.round(L / 2); k <= n; k++) { const q = -l + 0.12 + (L - 0.24) * k / n; h.quad(mats.lit, [q - 0.06, y - 0.75, 0.02], [q + 0.06, y - 0.75, 0.02], [q + 0.06, y, D - 0.08], [q - 0.06, y, D - 0.08], 0x7a5a34); }
+      if (at !== null) { h.stem(mats.dim, at, y - 0.9, 0.5, 0.09, 0.17, 0.92, 0xe0c890, { n: 6 }); h.stem(mats.dim, at, y - 0.76, 0.5, 0.12, 0.12, 0.08, 0x8a3a28, { n: 6 }); }
+    }
+    for (const b of BINS) { const c = frame(b.x, b.z, b.face, gy); for (const o of [-1, 1]) c.box(mats.lit, o * (BW - 0.06), 0, 0.02, 0.15, b.h + 0.12, 0.13, 0x7a5a34); } // the posts of the corner ones
     // Tally's desk, on a step, under a lamp; ledgers full already, stacked by it
     f.box(mats.lit, 7.2, 0, -5.4, 3.4, 0.24, 2.6, 0x7a5a34, { solid: true }); f.box(mats.lit, 6.6, 0.24, -4.2, 1.9, 0.72, 0.9, 0x9a7040, { solid: true }); f.box(mats.lit, 6.6, 0.96, -4.2, 2.1, 0.08, 1.1, 0xc8985a); f.box(mats.lit, 6.6, 0.24, -5.5, 0.8, 0.55, 0.6, 0x8a6438); f.box(mats.lit, 6.6, 0.7, -5.82, 0.8, 1.1, 0.12, 0x8a6438);
     // (the ledgers stacked by it, and the light on it, are further down: they go)
@@ -1463,24 +1486,33 @@ export function buildLand(world, B, mats, ctx) {
     // the great scale, hung from the beam at the back: one pan down
     for (const v of [-6.5, 0, 4.8]) f.box(mats.lit, 0, 5.7, v, w - 0.4, 0.3, 0.3, beam); for (const u of [-6.5, 0, 6.5]) f.limb(mats.lit, [u, 6.1, 0], [u, 12.8, 0], 0.22, 0.18, beam, { n: 4 });
     f.box(mats.lit, 0, 12.5, 0, w, 0.35, 0.35, beam); for (let u = -9; u <= 9; u += 2.25) for (const o of [-1, 1]) f.limb(mats.lit, [u, 5.9, o * (d / 2)], [u, 12.7, o * 0.2], 0.1, 0.1, 0x7a5c3a);
-    { const G2 = 0xf0b830, y = 4.5, v = -6.5; f.limb(mats.dim, [0, 5.7, v], [0, y, v], 0.05, 0.05, G2); f.limb(mats.dim, [-1.9, y - 0.35, v], [1.9, y + 0.35, v], 0.08, 0.08, G2, { n: 4 }); for (const o of [-1, 1]) { const u = o * 1.9, h = y + o * 0.35; for (let k = 0; k < 3; k++) { const a = k * 2.1; f.limb(mats.dim, [u, h, v], [u + Math.cos(a) * 0.62, h - 1.6, v + Math.sin(a) * 0.62], 0.02, 0.02, 0xc89020); } f.lump(mats.dim, u, h - 1.58, v, 0.72, -0.24, 0.72, G2, { n: 9, rings: 1, cut: 0, jitter: 0, dark: 1.05, light: 0.7 }); if (o < 0) for (let k = 0; k < 7; k++) f.lump(mats.dim, u + Math.cos(k) * 0.3 * (k ? 1 : 0), h - 1.6 + 0.08 * (k % 2), v + Math.sin(k) * 0.3 * (k ? 1 : 0), 0.12, 0.11, 0.12, k % 2 ? 0xa85c26 : 0xc88a3c, { n: 4, rings: 1, jitter: 0 }); else f.drum(mats.dim, u, h - 1.78, v, 0.24, 0.24, 0x5a5a64, { n: 7 }); } }
+    { const G2 = 0xf0b830, y = 4.5, v = -6.5; f.limb(mats.dim, [0, 5.7, v], [0, y, v], 0.05, 0.05, G2); f.limb(mats.dim, [-1.9, y - 0.35, v], [1.9, y + 0.35, v], 0.08, 0.08, G2, { n: 4 }); for (const o of [-1, 1]) { const u = o * 1.9, h = y + o * 0.35; for (let k = 0; k < 3; k++) { const a = k * 2.1; f.limb(mats.dim, [u, h, v], [u + Math.cos(a) * 0.62, h - 1.6, v + Math.sin(a) * 0.62], 0.02, 0.02, 0xc89020); } f.lump(mats.ember, u, h - 1.58, v, 0.72, -0.24, 0.72, 0xd09a28, { n: 9, rings: 1, cut: 0, jitter: 0, dark: 1.05, light: 0.6 }); /* (ember: a pan goes altogether when the lens is against it, main.js) */ if (o < 0) for (let k = 0; k < 7; k++) f.lump(mats.dim, u + Math.cos(k) * 0.3 * (k ? 1 : 0), h - 1.6 + 0.08 * (k % 2), v + Math.sin(k) * 0.3 * (k ? 1 : 0), 0.12, 0.11, 0.12, k % 2 ? 0xa85c26 : 0xc88a3c, { n: 4, rings: 1, jitter: 0 }); else f.drum(mats.dim, u, h - 1.78, v, 0.24, 0.24, 0x5a5a64, { n: 7 }); } }
     // Chatterjack's, up on the beams: a nest of everything that shines
     { f.lump(mats.lit, -6.4, 6.3, 4.6, 1.1, 0.5, 1.1, 0x5a4630, { n: 8, rings: 1, jitter: 0.3 }); for (let k = 0; k < 10; k++) { const a = k * 2.4, r = 0.25 + (k % 3) * 0.24; f.lump(mats.ember, -6.4 + Math.cos(a) * r, 6.75, 4.6 + Math.sin(a) * r, 0.11, 0.05, 0.11, k % 4 ? 0xf0b830 : 0xe8f0f8, { n: 6, rings: 1, jitter: 0, dark: 0.75 }); } for (let k = 0; k < 4; k++) f.limb(mats.dim, [-6.9 + k * 0.4, 6.4, 5.2], [-6.95 + k * 0.42, 5.2 - k * 0.14, 5.4], 0.02, 0.02, 0xf0c848); }
   });
   for (let at = 0; at < 5; at++) change((s) => emptied(s) === at, (G) => lampLit(GRAN.lamps, 0.5, () => {
     const f = frame(GRAN.x, GRAN.z, 0, gy, G), CARD = 0xecd49c;
-    for (const [i, bin] of BINS.entries()) { // the boards in front come out as it goes down
-      const [u, v, bw, bd, h, full, a, b] = bin, L = [0.98, 0.62 - (i % 3) * 0.08, 0.38 - (i % 2) * 0.1, i % 2 ? 0.04 : 0.16, 0.04][at]; binSide(f, bin, [a, b], at ? h * L + 0.1 : h); f.feel(u, 0, v, bw - 0.2, h * L, bd - 0.2); if (at < 4) f.box(mats.dim, u, 0, v, bw - 0.2, h * L, bd - 0.2, 0xd8a840); else f.box(mats.lit, u, 0, v, bw - 0.2, 0.05, bd - 0.2, 0x8a6a44);
-      if (at < 3) f.lump(mats.dim, u, h * L, v, bw * (at ? 0.42 : 0.56), at ? 0.22 : full, bd * (at ? 0.42 : 0.56), 0xf0c04c, { n: 7, rings: 1, cut: 0, jitter: 0.08, dark: 0.75 });
-      if (!at) { f.box(mats.dim, u, h * 0.45, v + Math.sign(-v) * (bd / 2 + 0.02), 0.5, 0.34, 0.04, CARD); for (let k = 0; k < 4; k++) f.box(mats.dim, u - 0.16 + k * 0.1, h * 0.45 + 0.05, v + Math.sign(-v) * (bd / 2 + 0.05), 0.03, 0.24, 0.03, 0x3a2416); } // his count of it
+    for (const [i, b] of BINS.entries()) { // the boards in front come out as it goes down
+      const L = [1, 0.62 - (i % 3) * 0.08, 0.38 - (i % 2) * 0.1, i % 2 ? 0.05 : 0.13, 0][at], c = frame(b.x, b.z, b.face, gy, G), h = b.h * L, e = at > 2 ? h : h - 0.08;
+      if (at < 3) { planks(c, G, -BW + 0.1, BW - 0.1, 0, h, 0, 0xa88450); rail(c, G, -BW + 0.1, BW - 0.1, h - 0.1, 0); rail(c, G, -BW + 0.1, BW - 0.1, 0.42, 0); }
+      if (at < 4) grain(c, G, at ? [[BW, e, at > 2 ? -0.35 : -0.02], [0.8, e + 0.1, -0.8], [0.05, e + 0.16, -BW + 0.05]] : [[BW - 0.08, e, 0.02], [1.24, e + 0.55, -0.16], [0.86, e + 0.95, -0.36], [0.3, e + 1.25, -0.56]]); // as high as it'll heap (its face, and no more of it: see BINS)
+      if (at < 3) { // felt all the way up, so the lens stops short of it; and shut over the top, so nothing's ever left standing in it
+        const y = at ? h : h + 1.2, a = c.P(-BW, y, 0), z = c.P(BW, y, 0), q = c.P(0, y + (at ? 0 : 2.4), -BW); G.feel(c.P(-BW, 0, 0), c.P(BW, 0, 0), z, a); G.solid.push(a.x, a.y, a.z, z.x, z.y, z.z, q.x, q.y, q.z);
+        spill(c, G, i % 2 ? -0.6 : 0.5, 0.05, 0.85 - at * 0.2, 0.36 - at * 0.1); c.quad(mats.lit, [(i % 2 ? -0.6 : 0.5) - 0.24, 0, 0.03], [(i % 2 ? -0.6 : 0.5) + 0.24, 0, 0.03], [(i % 2 ? -0.6 : 0.5) + 0.24, 0.5, 0.03], [(i % 2 ? -0.6 : 0.5) - 0.24, 0.5, 0.03], 0x5a3e20);
+      }
+      if (!at) { const u = i % 2 ? 0.45 : -0.55; c.quad(mats.dim, [u - 0.3, 1.42, 0.05], [u + 0.3, 1.42, 0.05], [u + 0.3, 1.84, 0.05], [u - 0.3, 1.84, 0.05], CARD); for (let k = 0; k < 4; k++) c.quad(mats.dim, [u - 0.2 + k * 0.12, 1.48, 0.07], [u - 0.165 + k * 0.12, 1.48, 0.07], [u - 0.165 + k * 0.12, 1.78, 0.07], [u - 0.2 + k * 0.12, 1.78, 0.07], 0x3a2416); } // his count of it
     }
-    [[4.8, 6.6, 1, 0], [-5.4, 6.6, 1, 0], [2.6, -6.9, 1, 0], [5.7, 6.5, 1.05, 0], [-6.2, 6.3, 1, 0], [5.2, 6.6, 0.95, 0.75], [-2.8, -6.9, 0.9, 0], [3.4, -6.9, 0.9, 0]].slice(0, [8, 5, 3, 1, 0][at]).forEach(([u, v, s, up]) => sack(f, u, v, s, up ? 0xc8a870 : 0xd8bc84, up));
-    if (at < 3) [[8.3, 0x7a2a24, 5], [8.35, 0x2a4a6a, 7], [8.9, 0x5a6a2a, 4]].forEach(([u, c, n], j) => { for (let k = 0; k < n; k++) f.box(mats.dim, u, 0.24 + k * 0.15, -4.6 - j * 0.75, 0.62, 0.13, 0.48, k % 2 ? c : 0xe8d8b0, { ry: noise(k, j) * 0.5 }); });
+    if (at < 2) for (const [u, v, L, face, sp] of HOPPERS) { // heaped over at first, and after that only what's let go under the spout
+      const h = frame(GRAN.x + u, GRAN.z + v, face, gy, G), l = L / 2, y = HOP.y + HOP.h - 0.04; if (!at) { grain(h, G, [[l, y, HOP.d], [l - 0.08, y + 0.42, HOP.d - 0.2], [l - 0.3, y + 0.74, HOP.d - 0.45]], Math.round(L)); h.quad(mats.dim, [-0.3, HOP.y + 0.2, HOP.d + 0.03], [0.3, HOP.y + 0.2, HOP.d + 0.03], [0.3, HOP.y + 0.62, HOP.d + 0.03], [-0.3, HOP.y + 0.62, HOP.d + 0.03], CARD); for (let k = 0; k < 4; k++) h.quad(mats.dim, [-0.2 + k * 0.12, HOP.y + 0.26, HOP.d + 0.05], [-0.165 + k * 0.12, HOP.y + 0.26, HOP.d + 0.05], [-0.165 + k * 0.12, HOP.y + 0.56, HOP.d + 0.05], [-0.2 + k * 0.12, HOP.y + 0.56, HOP.d + 0.05], 0x3a2416); }
+      if (sp !== null) spill(h, G, sp, 0.03, 1.0 - at * 0.3, 0.3 - at * 0.1);
+    }
+    [[7.6, 6.8, 1], [-7.6, 6.8, 1.04], [6.8, 6.8, 0.95], [-7.6, -6.8, 1], [3.5, -6.8, 0.95], [-6.8, 6.8, 0.92], [6.0, 6.8, 1.02], [-6.8, -6.8, 0.95]].slice(0, [8, 5, 3, 1, 0][at]).forEach(([u, v, s], k) => { sack(f, u, v, s, k % 3 ? 0xd8bc84 : 0xc8a870, 0); f.feel(u, 0, v, 0.8, 0.85, 0.7); }); // one high, along the foot of the wall
+    if (at < 3) [[8.3, 0x7a2a24, 5], [8.35, 0x2a4a6a, 7], [8.0, 0x5a6a2a, 4]].forEach(([u, c, n], j) => { for (let k = 0; k < n; k++) f.box(mats.dim, u, 0.24 + k * 0.15, -4.6 - j * 0.75, 0.62, 0.13, 0.48, k % 2 ? c : 0xe8d8b0, { ry: noise(k, j) * 0.5 }); });
     if (!at) f.lump(mats.ember, 7.5, 1.45, -4.4, 0.08, 0.15, 0.08, 0xffd068, { n: 4, rings: 1, jitter: 0, dark: 0.9 }); // his candle
     if (at && at < 4) for (let k = 0, N = 44 - at * 9; k < N; k++) { const n = noise(k, 5), a = k * 2.4, t = k / N, r = 0.7 * (1 - t); f.box(mats.dim, 4.1 + Math.cos(a) * r, 0.02 + t * 0.55, -3.0 + Math.sin(a) * r, 0.4, 0.035, 0.27, C(CARD).multiplyScalar(0.62 + n * 0.45), { ry: a, rz: 0.35 + (n - 0.5) * 0.7 }); } // his cards, off every bin: they'll do for kindling
     if (at > 2) { f.limb(mats.lit, [-3.4, 0.45, 7.05], [-3.2, 2.0, 7.2], 0.035, 0.03, 0xc8a468); f.stem(mats.dim, -3.43, 0.0, 7.02, 0.26, 0.07, 0.55, 0xd8b45c, { n: 6, cap: true }); } // the broom
     if (at === 3) for (const [u, v, r] of [[-2.2, 6.3, 0.5], [-1.7, 6.6, 0.3]]) f.lump(mats.dim, u, 0, v, r, r * 0.36, r, 0xdcbc74, { n: 7, rings: 1, cut: 0, jitter: 0.2 }); // and what it's swept up
-    if (at === 4) { f.quad(mats.dim, [-1.45, 0.015, 7.3], [1.45, 0.015, 7.3], [2.1, 0.015, 3.6], [-0.8, 0.015, 3.6], 0xf4dca4); f.drum(mats.dim, 6.5, 1.04, -4.2, 0.13, 0.2, 0x4a7aa0, { n: 7 }); for (let k = 0; k < 5; k++) { f.limb(mats.dim, [6.5, 1.2, -4.2], [6.5 + Math.cos(k * 1.3) * 0.16, 1.52 + (k % 2) * 0.1, -4.2 + Math.sin(k * 1.3) * 0.16], 0.012, 0.012, 0x5a9a40); f.lump(mats.dim, 6.5 + Math.cos(k * 1.3) * 0.16, 1.55 + (k % 2) * 0.1, -4.2 + Math.sin(k * 1.3) * 0.16, 0.07, 0.06, 0.07, k % 2 ? 0xf8e070 : 0xf4f0e4, { n: 5, rings: 1, jitter: 0 }); } } // the sun in at the doors; and somebeast's put cowslips on his desk
+    if (at === 4) { f.quad(mats.dim, [-1.45, 0.08, 7.3], [1.45, 0.08, 7.3], [2.1, 0.08, 3.6], [-0.8, 0.08, 3.6], 0xf4dca4); f.drum(mats.dim, 6.5, 1.04, -4.2, 0.13, 0.2, 0x4a7aa0, { n: 7 }); for (let k = 0; k < 5; k++) { f.limb(mats.dim, [6.5, 1.2, -4.2], [6.5 + Math.cos(k * 1.3) * 0.16, 1.52 + (k % 2) * 0.1, -4.2 + Math.sin(k * 1.3) * 0.16], 0.012, 0.012, 0x5a9a40); f.lump(mats.dim, 6.5 + Math.cos(k * 1.3) * 0.16, 1.55 + (k % 2) * 0.1, -4.2 + Math.sin(k * 1.3) * 0.16, 0.07, 0.06, 0.07, k % 2 ? 0xf8e070 : 0xf4f0e4, { n: 5, rings: 1, jitter: 0 }); } } // the sun in at the doors; and somebeast's put cowslips on his desk
   }, G));
   {
     const { x, z, d } = GRAN, f = frame(x, z, 0, gy);
@@ -1632,6 +1664,8 @@ export function buildLand(world, B, mats, ctx) {
     const f = frame((UROOM.x0 + UROOM.x1) / 2, (UROOM.z0 + UROOM.z1) / 2, 0, UROOM.floor);
     for (let k = 0; k < 13; k++) { const u = -6.2 + k * 1.0, v = (noise(k, 3) - 0.5) * 5; f.limb(mats.dim, [u, 2.4, v], [u + (noise(k, 1) - 0.5) * 1.2, 1.2 + noise(k, 7) * 0.7, v + 0.3], 0.12, 0.03, 0x9a7448); }
     crock(f, -5.8, 2.3, 1.3, 0xb84a2a, 0); crock(f, -5.1, 2.5, 1, 0xe8d8b0, 0); f.box(mats.dim, 5.6, 0, 2.2, 1.8, 0.7, 0.9, 0x9a7444, { solid: true }); basket(f, 5.4, 1.1, 0.9, 0xa85c26, 0);
+    const v = (UROOM.z1 - UROOM.z0) / 2 - 0.08, HUE = [0x8a4434, 0x3a4e6c, 0x94783e, 0x4c6240, 0x8e8470, 0x6a4056]; // and facing her as she comes down, the quilt off somebeast's bed, hung up out of the wet for when they're back
+    f.limb(mats.dim, [-1.5, 2.02, v - 0.03], [1.5, 2.02, v - 0.03], 0.04, 0.04, 0x9a7448, { n: 4 }); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const X = (a) => 1.26 - a * 0.42, Y = (b) => 2.02 - b * 0.38 - (b === 4 ? Math.abs(i - 2.5) * 0.02 : 0), o = 0.03 * Math.sin(i * 1.9); f.quad(mats.dim, [X(i), Y(j + 1), v - 0.06 - o], [X(i + 1), Y(j + 1), v - 0.06 - o], [X(i + 1), Y(j), v - 0.05], [X(i), Y(j), v - 0.05], HUE[(i * 2 + j * 3 + (i * j) % 2) % 6], { both: true }); }
   });
 
   // ---- the Library's yard: Wend's bench, Wick's cistern, and the frame that's waiting for a bell
@@ -1656,7 +1690,27 @@ export function buildLand(world, B, mats, ctx) {
     ringAt(1.32, 0.16, 0xf4f0e0); ringAt(1.0, 0.05, 0xf4f0e0);
     for (let k = 0; k < 30; k++) { const a = k / 30 * Math.PI * 2, h = 0.05 + noise(k, 3) * 0.05; if (k % 5 !== 4) f.box(mats.flag, Math.cos(a) * 1.18, 0.04, Math.sin(a) * 1.18, h + 0.03, 0.012, 0.15, 0xf8f4e8, { ry: Math.PI / 2 - a }); } // where her letters go, chalked in
     for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k / 8 * Math.PI * 2, u = Math.cos(a) * 3.9, v = Math.sin(a) * 3.0, n = noise(k, 4); f.drum(mats.flag, u, -0.12, v, 0.62 + n * 0.08, 0.24, k % 2 ? 0xc8c8b8 : 0xb8bcaa, { n: 7, solid: false, turn: k }); }
-    f.box(mats.wood, -4.6, 0, -2.3, 1.2, 0.5, 0.7, 0x9a7444, { solid: true, ry: 0.3 }); for (let k = 0; k < 4; k++) f.limb(mats.wood, [-5 + k * 0.24, 0.52, -2.6], [-4.9 + k * 0.24, 0.56, -1.9], 0.05, 0.04, 0xc8a468); // wedges, and a box of them
+    f.box(mats.wood, -5.6, 0, -2.9, 1.2, 0.5, 0.7, 0x9a7444, { solid: true, ry: 0.3 }); for (let k = 0; k < 4; k++) f.limb(mats.wood, [-6 + k * 0.24, 0.52, -3.2], [-5.9 + k * 0.24, 0.56, -2.5], 0.05, 0.04, 0xc8a468); // wedges, and a box of them (a good pace clear of the legs: she went between them, and stuck)
+  }
+
+  // ---- one thing to look at, where there was nothing: small, and made of what's there
+  { // the Rookery, where the jackdaw puts her down: a few flags of some old floor, and past them the stump of an elm with a nest low on it and a rook sitting
+    paved([[-107.2, -44.7], [-111.6, -46.4]], 1.1, 0xb8b4a0);
+    const x = -113.6, z = -47.6, y = height(x, z), f = frame(x, z, 1.19, y), INK = 0x23222c;
+    f.stem(mats.wood, 0, -0.4, 0, 0.62, 0.46, 1.75, 0x72685a, { n: 6, flare: 0.8, solid: true, cap: true }); for (const [a, b] of [[[0.3, 1.1, 0.1], [1.25, 2.2, 0.3]], [[-0.3, 1.2, 0], [-1.05, 2.5, -0.3]]]) f.limb(mats.wood, a, b, 0.17, 0.05, 0x6e6458, { n: 5 });
+    for (let k = 0; k < 22; k++) { const a = k * 2.4, r = 0.62 + 0.1 * noise(k, 2), h = 1.36 + (k % 4) * 0.09; f.limb(mats.wood, [Math.cos(a) * r, h, Math.sin(a) * r], [Math.cos(a + 1.5) * r * 1.1, h + 0.07 * noise(3, k), Math.sin(a + 1.5) * r * 1.1], 0.045, 0.025, k % 3 ? 0x5a4c3c : 0x8a7452, { n: 4 }); } f.lump(mats.wood, 0, 1.42, 0, 0.58, 0.16, 0.58, 0x4a3e30, { n: 7, rings: 1 });
+    f.lump(mats.cloth, 0, 1.78, 0, 0.27, 0.25, 0.42, INK, { n: 7, rings: 2, jitter: 0.05, dark: 0.75 }); f.limb(mats.cloth, [0, 1.86, -0.3], [0, 1.9, -0.78], 0.13, 0.05, 0x1c1b24, { n: 4 }); f.lump(mats.cloth, 0.04, 2.1, 0.32, 0.16, 0.16, 0.19, INK, { n: 6, rings: 2, jitter: 0, dark: 0.8 }); f.limb(mats.cloth, [0.06, 2.09, 0.44], [0.1, 2.02, 0.78], 0.075, 0.015, 0xc8c0ac, { n: 4 }); f.lump(mats.cloth, 0.17, 2.15, 0.4, 0.025, 0.025, 0.025, 0xf0ead8, { n: 4, rings: 1, jitter: 0 });
+  }
+  { // the middle of the Mistwood: somebeast has bent a pole over between the trunks and hung a lantern off it, low, over a ring of stones trodden bare
+    const x = -138.6, z = -11.4, y = height(x, z), f = frame(x, z, 0.5, y); worn(x, z, 1.7, { col: 0xa89468 });
+    f.limb(mats.wood, [-1.3, -0.3, 0], [-1.05, 1.7, 0], 0.09, 0.07, 0xa08458, { n: 5 }); f.limb(mats.wood, [-1.05, 1.7, 0], [-0.55, 2.5, 0], 0.07, 0.05, 0xa08458, { n: 5 }); f.limb(mats.wood, [-0.55, 2.5, 0], [0.1, 2.62, 0], 0.05, 0.03, 0xa08458, { n: 5 }); f.limb(mats.cloth, [0.1, 2.62, 0], [0.1, 2.05, 0], 0.02, 0.02, 0xe0c480, { n: 4 });
+    f.lump(mats.ember, 0.1, 1.76, 0, 0.17, 0.23, 0.17, 0xffc860, { n: 5, rings: 1, jitter: 0, dark: 0.85, light: 1 }); f.lump(mats.wood, 0.1, 2.02, 0, 0.23, 0.1, 0.23, 0x4a3828, { n: 5, rings: 1, jitter: 0, cut: 0 }); { const p = f.P(0.1, 1.76, 0); lanterns.push(V(p.x, p.y, p.z)); }
+    for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.3; f.lump(ROCK, 0.1 + Math.cos(a) * 1.15, 0, Math.sin(a) * 1.0, 0.2 + 0.08 * noise(k, 2), 0.14, 0.17, k % 2 ? 0xb8b4a0 : 0x9a9a88, { n: 6, rings: 1, cut: 0 }); }
+  }
+  { // the mill's yard, burnt: a cart went with it, and left a wheel leaning on what was its axle, with the blue still on it
+    const f = frame(-38.2, 63.4, 2.3), R = 1.15, tilt = 0.24, P = (a, r, v = 0) => [Math.sin(a) * r, R + 0.02 + Math.cos(a) * r, 0.1 + v - (R + Math.cos(a) * r) * tilt], BLUE = 0x4a92e0, M = 12;
+    for (let k = 0; k < M; k++) { const a = k / M * Math.PI * 2, b = (k + 1) / M * Math.PI * 2, burnt = k === 6 || k === 7; f.limb(mats.cloth, P(a, R), P(b, R), 0.12, 0.12, burnt ? 0x2a2420 : BLUE, { n: 4, solid: true }); if (k !== 7) f.limb(mats.cloth, P(a + 0.26, 0.1), P(a + 0.26, R), 0.06, 0.05, burnt ? 0x2a2420 : 0xe8bc48, { n: 4 }); }
+    f.limb(mats.cloth, P(0, 0, -0.12), P(0, 0, 0.2), 0.2, 0.16, 0xd8482c, { n: 7, end: true }); f.limb(mats.wood, [-1.5, 0.35, -0.7], [1.2, 1.3, -0.55], 0.12, 0.1, 0x2a2420, { n: 5, solid: true, end: true }); f.limb(mats.wood, [1.0, 0, -1.0], [1.15, 1.35, -0.5], 0.09, 0.07, 0x2a2420, { n: 5 }); f.limb(mats.wood, [-0.4, 0.05, -1.5], [2.1, 0.08, -1.2], 0.08, 0.05, 0x342c26, { n: 5 });
   }
 
   // ---- up here: at the two places the rope goes, something to look up at
@@ -1870,13 +1924,16 @@ export function buildLand(world, B, mats, ctx) {
       g.box(mats.lit, 0, 0.0, 1.62, 1.6, 0.08, 1.4, K(0xa87c48), { tex: 1 }); for (const u of [-0.5, 0.5]) g.box(mats.lit, u, 0.08, 1.62, 0.14, 0.05, 1.3, K(0x7a5630)); // its lid, laid back
       g.limb(mats.lit, [0.0, 5.6, 0.0], [0.05, 0, 0.04], 0.05, 0.05, K(0xf0d088), { n: 4 }); g.lump(mats.lit, 0.05, 0.62, 0.04, 0.09, 0.08, 0.09, 0xe03428, { n: 5, rings: 1, jitter: 0 }); g.quad(mats.lit, [0.06, 0.68, 0.04], [0.06, 0.5, 0.04], [0.36, 0.3, 0.14], [0.4, 0.5, 0.14], 0xe03428, { both: true }); // its rope, down into it: it hung in the air a yard off the floor, and looked to be somewhere else and to do something else
     }
-    { // the Springhead's hearth has a well of its own to breathe by, up on the hill: a kerb of stones, a windlass, a bucket, and its lip black with the smoke
-      const { x, z } = spots['hearth/springhead'].pos || spots['hearth/springhead'], y = height(x, z), f = frame(x, z, 0.3, y);
-      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; f.box(mats.stone, Math.cos(a) * 1.0, -0.35, Math.sin(a) * 1.0, 0.42, 1.2 + (k % 3) * 0.05, 0.68, k % 2 ? 0xc8c6b2 : 0xb0ae9c, { ry: -a, solid: true, tex: 1.2 }); f.box(ROCK, Math.cos(a) * 0.96, 0.86 + (k % 3) * 0.05, Math.sin(a) * 0.96, 0.56, 0.1, 0.7, k % 2 ? 0x4a443c : 0x5e574c, { ry: -a }); }
-      fromBelow(x, y + 0.14, z, 0.86, 0.72); lantern(x - 1.5, z + 1.3, height(x - 1.5, z + 1.3), 1.5);
-      for (const o of [-1.25, 1.25]) f.box(mats.wood, o, -0.3, 0, 0.2, 2.7, 0.2, 0x8a6a42, { solid: true }); f.limb(mats.wood, [-1.45, 2.2, 0], [1.6, 2.2, 0], 0.15, 0.15, 0xa8804e, { n: 6, end: true }); f.limb(mats.wood, [1.6, 2.2, 0], [1.6, 1.75, 0.25], 0.05, 0.05, 0x8a6a42, { n: 4 }); f.limb(mats.wood, [1.6, 1.75, 0.25], [1.9, 1.75, 0.25], 0.05, 0.05, 0x8a6a42, { n: 4 });
-      for (let k = 0; k < 3; k++) f.limb(mats.cloth, [-0.75 + k * 0.1, 2.05, 0.16], [-0.68 + k * 0.1, 2.36, 0.05], 0.05, 0.05, 0xe0c480); f.limb(mats.cloth, [-0.72, 2.1, 0.14], [-0.72, 1.45, 0.14], 0.035, 0.035, 0xe0c480, { n: 4 }); f.stem(mats.wood, -0.72, 1.05, 0.14, 0.15, 0.2, 0.36, 0x9a7444, { n: 7, cap: true });
-      worn(x + 0.4, z + 2.1, 1.3); trodden([[x + 0.4, z + 2], [97.5, -25.5], [94, -21.4]], 0.9);
+    { // the Springhead's hearth has to breathe, and this is where it does it, up on the hill: a low ring of stones, black at the lip, and an iron
+      // grating over it with the fire showing between the bars. (It had a windlass, a bucket, a lantern and a path to it, and one of them took it for the way down.)
+      const { x, z } = spots['hearth/springhead'].pos || spots['hearth/springhead'], y = height(x, z), f = frame(x, z, 0.3, y), IRON = 0x3a3430, top = 0.6;
+      worn(x + 0.3, z - 0.2, 2.3, { col: 0x3c3a28 }); // the grass round it, sooted
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, h = (k % 3) * 0.04; f.box(mats.stone, Math.cos(a) * 1.0, -0.35, Math.sin(a) * 1.0, 0.46, 0.83 + h, 0.7, k % 2 ? 0x9a9888 : 0x868474, { ry: -a, solid: true, tex: 1.2 }); f.box(ROCK, Math.cos(a) * 0.98, 0.48 + h, Math.sin(a) * 0.98, 0.56, 0.1, 0.72, k % 2 ? 0x342e28 : 0x453d34, { ry: -a });
+        if (k % 2) { f.box(ROCK, Math.cos(a) * 1.21, 0.08, Math.sin(a) * 1.21, 0.08, 0.3, 0.4, 0x241e1a, { ry: -a }); f.box(mats.ember, Math.cos(a) * 1.24, 0.13, Math.sin(a) * 1.24, 0.06, 0.2, 0.28, 0xe87a28, { ry: -a }); } } // (every other one has a hole left in it for the draught)
+      fromBelow(x, y + 0.08, z, 0.86, top - 0.12);
+      for (let k = 0; k < 10; k++) { const P = (t, r) => f.P(Math.cos(t / 10 * Math.PI * 2) * r, top - 0.02, Math.sin(t / 10 * Math.PI * 2) * r); B.tri(mats.ember, f.P(0, top + 0.2, 0), P(k + 1, 0.86), P(k, 0.86), [C(0xffc060), C(0xb84414), C(0xb84414)], false); } // the glow, close up under the bars
+      for (let k = -3; k <= 3; k++) { const u = k * 0.24, w = Math.sqrt(0.9 - u * u); const h = top + 0.36 * (1 - u * u / 0.95); for (const o of [-1, 1]) { f.limb(ROCK, [u, top, o * w], [u, h, 0], 0.035, 0.035, IRON, { n: 4 }); if (k % 2) f.limb(ROCK, [o * w, top, u], [0, h + 0.03, u], 0.04, 0.04, IRON, { n: 4 }); } }
+      f.feel(0, top - 0.2, 0, 1.7, 0.4, 1.7); // and it holds
       dayfall(x, z, SH.floor + 1.6, SH.floor + 3.75, 0.5, 0.7); // and from under it
     }
   }
@@ -1885,6 +1942,6 @@ export function buildLand(world, B, mats, ctx) {
     height, waterAt, zones, gates, changes, shells, crossings, underFloor: (p) => Math.abs(p.x - GRAN.x) < GRAN.w / 2 && Math.abs(p.z - GRAN.z) < GRAN.d / 2 && p.y < gy - 1, anchors, agreement, corridors, hooks, camps, spots, arenas, oak, sprig,
     landmarks: { barrow: GB, pollard: POL, isle: { x: ALDER.x - 1.5, z: ALDER.z + 0.5 }, figure: FIG, granary: { x: GRAN.x, y: GRIDGE - 10.4, z: GRAN.z }, barn: { x: BARN.x, y: bg, z: BARN.z },
       archRidge: ARCH_R, archHedge: ARCH_H, causeway: CAUSE, culvert: CROOM, millLane: { a: LANE_A, b: LANE_B }, warmHoles, lanterns, millChimney: V(cellX(7.45) + 2.9, height(cellX(7.45), cellZ(6.55)) + 9.5, cellZ(6.55) - 2.4) },
-    glyphAt, worn, trodden, rag, poled, railed, change, ramps: [CTRENCH, UTRENCH],
+    glyphAt, worn, trodden, lantern, rag, poled, railed, change, ramps: [CTRENCH, UTRENCH],
   };
 }

@@ -46,7 +46,7 @@ export default (X) => {
   const may = (m, ok) => { m.when = (f, d) => (f.must ? f.must === m : !ok || ok(f, d)); return m; };
 
   // Under: back into the moat, round it to her with only the points showing, up, and down where she was.
-  const DIVE = 0.42, WIND = 0.95, LEAP = 0.44, HOLD = 4, R = 1.55;
+  const DEEP = 1.05, DIVE = 0.42, WIND = 0.95, LEAP = 0.44, HOLD = 4, R = 1.55;
   const under = may({ t: 'custom', w: HOLD, r: 1.15, cd: 6, radius: R, dmg: 34, demand: D.water, run(f, mv, dt, { hurt, fx, way }) {
     way.x = way.z = 0; f.vel.x = f.vel.z = 0; const at = (a) => [C.x + Math.cos(a) * MOAT, C.z + Math.sin(a) * MOAT], clear = (a) => clamp(diff(0, a), -SILL, SILL); // he doesn't come up between her and the door, nor down there
     if (mv.go === undefined) { // the nearest water that isn't on her side of him
@@ -100,8 +100,34 @@ export default (X) => {
     for (let k = 0; k < 24 && out.length < 3; k++) { const a = back + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.27; if (boards(him.x + Math.cos(a) * BY, him.z + Math.sin(a) * BY) && out.every((o) => Math.cos(o - a) < 0.27)) out.push(a); } // a body's length between them: they'll be lying down
     return out;
   }
-  /** Turned, he's for the Library, but not while she's looking: he sits on with them till she has gone. */
-  const stay = { pos: V(), face: 0, on: false }, lingers = () => stay.on && G.at() === 'place/pollard';
+  /** Turned, he's for the Library, and she sees him go. Up off the boards, a look at the others, and home by the water: in off the
+   *  edge, and round the wall with his head up, singing; and by the door he goes under, and that's the last of the points of it.
+   *  The others keep to the place where he was till she has gone (`stay`). */
+  const stay = { pos: V(), face: 0, on: false }, lingers = () => stay.on && G.at() === 'place/pollard', WALKS = { speed: 0.85, run: 0, act: null }, STOOD = { speed: 0, run: 0, act: null }, SWIMS = { speed: 0.5, run: 0, act: null }, DOWN = { a: 'under' }, POINTS = { speed: 0, run: 0, act: DOWN };
+  let going = null, seen_ = null, saw = G.at('captain/brackwater'); const NOWHERE = V(0, -99, 0);
+  function goes() {
+    const now = G.at('captain/brackwater'); if (seen_ && lingers() && saw === 'place/pollard' && now === 'place/library') {
+      const p = stay.pos, h = Math.atan2(P.pos.z - C.z, P.pos.x - C.x); let a = clamp(diff(0, Math.atan2(p.z - C.z, p.x - C.x)), -SILL, SILL); if (Math.abs(diff(a, h)) < 0.6) a = clamp(h + (diff(h, a) < 0 ? -0.9 : 0.9), -SILL, SILL); // the water that's nearest, and she isn't stood before it
+      going = { t: 0, n: 0, x: p.x, y: p.y, z: p.z, face: stay.face, a, end: SILL - Math.abs(a) < 1.2 ? -Math.sign(a) * SILL : (Math.sign(a) || 1) * SILL }; X.hush?.(16);
+    }
+    saw = now;
+  }
+  function home(rig, dt, c) {
+    const g = going, r = rig.root.position, ex = C.x + Math.cos(g.a) * 4.7, ez = C.z + Math.sin(g.a) * 4.7; c.restPos = NOWHERE; if (X.view || X.ui.modal) dt = 0; g.t += dt; rig.show('trident', true); let s = STOOD, face = g.face;
+    if (G.at() !== 'place/pollard') { going = null; X.sys.captains.sync(); return; }
+    const next = () => { g.n++; g.t = 0; };
+    if (g.n === 0) { face = Math.atan2(P.pos.x - g.x, P.pos.z - g.z); if (g.t < 0.35) s = SIT; if (g.t > 1.3) { next(); X.sys.sound?.cue('badsong', {}, r); } }
+    else if (g.n === 1) { const x = ex - g.x, z = ez - g.z, d = Math.hypot(x, z), k = Math.min(1, (1.75 * dt) / (d || 1)); g.x += x * k; g.z += z * k; const f = X.floorBelow(g.x, floor + 1, g.z, 3); if (f) g.y = lerp(g.y, f.point.y, Math.min(1, dt * 10)); s = WALKS; face = Math.atan2(x, z); if (d < 0.05) { next(); g.sx = g.x; g.sy = g.y; g.sz = g.z; g.face = Math.atan2(Math.cos(g.a), Math.sin(g.a)); } }
+    else if (g.n === 2) { const k = clamp(g.t / 0.5); g.x = lerp(g.sx, C.x + Math.cos(g.a) * MOAT, k); g.z = lerp(g.sz, C.z + Math.sin(g.a) * MOAT, k); g.y = lerp(g.sy, pool - DEEP, k * k) + Math.sin(k * Math.PI) * 0.7; face = Math.atan2(Math.cos(g.a), Math.sin(g.a)); if (k === 1) { next(); splash(g.x, g.z, 18, 1.3); X.sys.sound?.cue('paddle', {}, r); } }
+    else { // round the wall, the long way and not past the door; and under
+      const d = g.end - g.a, way = Math.sign(d || 1), left = Math.abs(d); g.a += clamp(d, -dt * 0.62, dt * 0.62); g.x = C.x + Math.cos(g.a) * MOAT; g.z = C.z + Math.sin(g.a) * MOAT; face = Math.atan2(-Math.sin(g.a) * way, Math.cos(g.a) * way);
+      const k = clamp((0.75 - left) / 0.5); g.y = pool - DEEP - k * 0.75 - (left < 0.02 ? (g.sunk = (g.sunk || 0) + dt) * 1.1 : 0) + Math.sin(X.time * 5) * 0.03 * (1 - k); if (k > 0.3) { DOWN.a = 'under'; s = POINTS; } else s = SWIMS;
+      if (!g.dip && k > 0.2) { g.dip = true; splash(g.x, g.z, 14); X.sys.sound?.cue('paddle', {}, r); } if ((g.wake = (g.wake || 0) - dt) < 0 && !g.sunk) { g.wake = 0.16; splash(g.x + Math.sin(face) * 0.4, g.z + Math.cos(face) * 0.4, 3, 0.5); }
+      if (g.sunk > 0.8) { splash(g.x, g.z, 5, 0.5); going = null; X.sys.captains.sync(); return; }
+    }
+    g.face = turnTo(g.face, face, dt * 5); r.set(g.x, g.y, g.z); rig.root.rotation.y = g.face; rig.pose(dt, s);
+    if (g.n && (X.C.lookT < 1.2 || X.speed > 0.3)) g.hers = true; const o = diff(X.C.yaw, Math.atan2(g.x - P.pos.x, g.z - P.pos.z) + Math.PI); if (dt && !g.hers && Math.abs(o) > 0.3) X.C.yaw += (o - Math.sign(o) * 0.25) * Math.min(1, dt * 2.4); // she's standing there: the view goes after him, unless she's using it (as with Hollowhorn)
+  }
   function settle() {
     const by = G.one('captain/brackwater', 'state') !== 'standing' ? X.sys.captains?.all.get('brackwater') : null, him = by?.rest ? (by.restAt === 'place/pollard' ? by.restPos : lingers() ? stay.pos : null) : null; let i = 0;
     if (!him) round = null; else round ||= about(him);
@@ -147,7 +173,7 @@ export default (X) => {
     title: 'of Sallow Carr', // v1
     greeting: () => (G.holds('gift/rushes') ? WORDS.rushes : WORDS.meet), // he says something else if she has them on her
     def, lines, arena, near: 0.01,
-    sync: settle,
+    sync() { goes(); settle(); if (going) home(seen_, 0, X.sys.captains.all.get('brackwater')); },
     waits(dt, f) { // with his back to the door, counting them; then he's heard her
       water(); const struck = f.life < whole - 0.5; whole = f.life; this.near = struck || (f.state === 'idle' && f.dist < 4.6) ? 40 : 0.01; if (f.state !== 'idle') return;
       for (const b of kin()) b.easy = true; // while he's on his feet they leave it to him, so there's time to read them, and to feed them
@@ -169,8 +195,8 @@ export default (X) => {
       if (f.phase === 2) mud(dt, f);
     },
     seat(rig, dt, c) { // he fell with it across his knees. At a table he leaves it by the door
-      const home = c.restAt === c.place, here = home || lingers(), at = home ? c.restPos : stay.pos; sat_ += dt;
-      if (home) { stay.pos.copy(c.restPos); stay.face = rig.root.rotation.y; } else if (here) { rig.root.position.copy(stay.pos); rig.root.rotation.y = stay.face; } stay.on = here; if (here) solid(X, rig, 0.85); mutter(c, dt);
+      seen_ = rig; sat_ += dt; if (going) { water(); for (const b of kin()) b.easy = true; home(rig, dt, c); return; }
+      const here = c.restAt === c.place, at = c.restPos; if (here) { stay.pos.copy(at); stay.face = rig.root.rotation.y; stay.on = true; solid(X, rig, 0.85); } else if (!lingers()) stay.on = false; mutter(c, dt);
       rig.show('trident', here); water(!here); if (!here) strew(c.restPos); else for (const b of kin()) b.easy = true; // it's done: they've come to sit with him, not to start it again
       const q = here && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) > 3.2 ? kin() : null, one = q?.length ? q[Math.floor(sat_ / 2.2) % (q.length + 1)] : null; // still counting them
       sat.look = one ? clamp(diff(rig.root.rotation.y, Math.atan2(one.pos.x - at.x, one.pos.z - at.z)), -1.1, 1.1) : 0; rig.pose(dt, sat);

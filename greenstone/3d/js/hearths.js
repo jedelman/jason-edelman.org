@@ -37,7 +37,7 @@ const WORDS = {
   // what each costs, under it, and what each does till she has done it once
   menuRestSmall: ['A week. You get up whole, and so does everything you beat.', 'new'],
   week: ['A week.', 'new'],
-  weekFed: ['A week. You’ll wake hungry.', 'new'], // she has a dinner in her, and it won't last the night
+  weekFed: (food) => [`A week. The ${food} will have worn off.`, 'new'], // she has a dinner in her, and it won't last the night
   menuEat: ['Eat something', 'v1'],
   menuEatSmall: ['Spend acorns at Tamsin’s pot.', 'v1'], // its first half. How long it lasts is in the satchel, and under Rest when she has a dinner in her
   menuSleep: (season) => [`Sleep till ${season}`, 'new'],
@@ -47,7 +47,9 @@ const WORDS = {
   pot: ['Tamsin’s pot', 'v1'],
   // v1, over the dishes: "Each dish costs {n} acorns. You have {n}. Come back with more." It's all to be seen: the price is beside each,
   // what she has is on the glass, and what she can't pay for is grey.
-  eating: ['You’ve had this.', 'new'],
+  one: ['One at a time, and it lasts till you rest.', 'new'], // over the dishes
+  eating: ['This is the one you’ve had.', 'new'],
+  inPlace: (food) => [`In place of the ${food}.`, 'new'], // under the others, once she has one in her
   up: ['Get up', 'v1'],
   rested: [["You rest. The fire is warm, and somewhere in the fields everything you killed gets up again.", 'v1'],
     ["You rest. The kettle ticks as it cools. Out past the hedges, the vermin are standing up and brushing themselves off.", 'v1'],
@@ -421,7 +423,6 @@ export default function make(X) {
     const was = season(), now = NEXT[was], out = [];
     if (!fire(SKY, TURN[was])) return out;
     if (now === 'winter' && G.at('folk/sleepers')) out.push(word(WORDS.sleepersIn));
-    if (now === 'autumn' && text('detail/emptyautumn') && G.one('mercy/bell', 'rung') !== YES) out.push(text('detail/emptyautumn'));
     const up = (s) => G.w.values(`season/${s}`, 'wakes').some((v) => v.node === 'folk/sleepers'); if (up(now) && !up(was)) out.push(word(WORDS.sleepersUp));
     const mine = flag('acorns') || {};
     if (now === 'spring') for (const id of acorns()) if (G.one(id, 'state') === 'acorn' && fire(id, 'sprout')) out.push(word((mine[id] ? WORDS.sprout : WORDS.otherSprout)(X.placeName(G.one(id, 'at')))));
@@ -551,7 +552,7 @@ export default function make(X) {
     sit.phase = 'sit'; sit.opens = 0; notes.length = 0; noteT = 0;
     const up = () => getUp(), [till, n] = far(), sleep = (weeks) => () => { let news = []; X.sky.pass(weeks, 2, () => { news = rest(h, weeks); if (weeks > 1) wrap(); }).then(() => bide(...said(h, news))); }; // the light goes round on her (sky.js)
     const opts = [
-      { label: word(WORDS.menuRest), small: word(s.meal ? WORDS.weekFed : flag('rests') || rung() ? WORDS.week : WORDS.menuRestSmall), go: sleep(1) },
+      { label: word(WORDS.menuRest), small: word(s.meal ? WORDS.weekFed(s.meal.food.split('/')[1]) : flag('rests') || rung() ? WORDS.week : WORDS.menuRestSmall), go: sleep(1) },
       { label: word(WORDS.menuEat), small: flag('ate') || rung() ? '' : word(WORDS.menuEatSmall), go: () => feast(h) },
       { label: word(WORDS.menuSleep(till)), small: word(WORDS.menuSleepSmall(n)), sure: word(WORDS.menuSure(n)), go: sleep(n) },
       { label: word(WORDS.up), go: up },
@@ -569,16 +570,18 @@ export default function make(X) {
     flag('restlines', k + 1); return [word(WORDS.rested[k % WORDS.rested.length]), news.join(' ')];
   }
   /** When she sits down: how she was last thrown out, if that hasn't been gone over, or what it's like to sit here, the first time. */
+  /** The first morning, and Rue has said to sit by the fire a moment. It's the fire and nothing else: no list, no week gone (the next press has the list). It comes before what else Rue has to say. */
+  const early = (h) => h.home && !flag(`sat/${h.place}`) && !rung() && G.holds('tool/blade', 'npc/wend'), asked = (h) => early(h) && !!X.body.flag('said/rue/first');
   function firstWords(h) { const over = lack(); if (over.length) return over.join(' '); if (flag(`sat/${h.place}`)) return ''; flag(`sat/${h.place}`, 1); return HEARTH[h.place]?.line || ''; }
 
   // The pot. The dish and what it does for her, small, because she's choosing; what it's like she finds out by eating it.
   function feast(h) {
     const opts = DISHES.map((d) => {
       const lv = level(d.food), had = s.meal?.food === d.food && s.meal.level >= lv, as = dish(d, h), n = price();
-      return { label: as.name, small: had ? word(WORDS.eating) : word(d.gives), cost: n ? String(n) : '', disabled: had || s.acorns < n, go: () => { eat(d, lv); const best = as.best && !flag('best'); if (best) flag('best', 1); bide([as.like, best && word(BEST)].filter(Boolean).join(' ')); } };
+      return { label: as.name, small: had ? word(WORDS.eating) : [word(d.gives), s.meal && s.meal.food !== d.food && word(WORDS.inPlace(s.meal.food.split('/')[1]))].filter(Boolean).join(' '), cost: n ? String(n) : '', on: had, disabled: had || s.acorns < n, go: () => { eat(d, lv); const best = as.best && !flag('best'); if (best) flag('best', 1); bide([as.like, best && word(BEST)].filter(Boolean).join(' ')); } };
     });
     opts.push({ label: word(WORDS.enough), go: () => menu(h) });
-    ui.menu(word(WORDS.pot), opts).then((o) => { if (!o) menu(h); });
+    ui.menu(word(WORDS.pot), opts, { lede: word(WORDS.one) }).then((o) => { if (!o) menu(h); });
   }
   function eat(d, lv) {
     if (s.acorns < price()) return;
@@ -700,9 +703,9 @@ export default function make(X) {
   });
 
   // ================================================================================================================
-  let led = null; // the fire she wants and hasn't found (people.js, lead): somebeast has left a little life in it, and it can be seen from where she fell
+  let led = null; // the fire she wants and hasn't found (people.js, unfound): somebeast has left a little life in it, and it can be seen from where she fell
   function sync() {
-    chimneys.length = 0; led = X.sys.people?.lead?.() || null;
+    chimneys.length = 0; led = X.sys.people?.unfound?.() || null;
     for (const h of hearths.values()) {
       h.lit = lit(h.place);
       if (h.home) { chimneys.push({ x: lib.hearth.x, y: 6.4, z: lib.hall.z1 - 0.5 }); continue; } // the hall's chimney
@@ -756,7 +759,7 @@ export default function make(X) {
       X.page.root.position.copy(P.pos); X.page.root.rotation.y = P.face; // main.js isn't placing her now
       if (!X.sys.combat?.still) X.page.pose(dt, SIT); else if (sat !== sit) { sat = sit; X.sys.combat.act('sit'); } // the fight's own system moves her, told how
       const i = X.input, walks = Math.hypot(i.move[0], i.move[1]) > 0.3, press = i.hit.act || i.hit.ok || i.hit.strike;
-      if (sit.phase === 'sit' && sit.opens > 0) { if ((sit.opens -= dt) <= 0 || (press && sit.t > 0.3)) { sit.opens = 0; menu(sit.h, firstWords(sit.h)); } }
+      if (sit.phase === 'sit' && sit.opens > 0) { if ((sit.opens -= dt) <= 0 || (press && sit.t > 0.3)) { sit.opens = 0; if (early(sit.h)) bide(firstWords(sit.h)); else menu(sit.h, firstWords(sit.h)); } }
       else if (sit.phase === 'bide' && !ui.modal && !ourDark) { sit.b += dt; if (sit.b > 0.3) { if (walks || i.hit.roll) getUp(); else if (press) { if (noteT > 0.6 || notes.length) { noteT = Math.min(noteT, 0.5); breathT = 0; } else menu(sit.h); } } }
       else if (sit.phase === 'wake' && sit.t > 1 && !ui.modal && (i.any || Math.hypot(i.move[0], i.move[1]) > 0.3 || i.hit.act || i.hit.ok || i.hit.strike || i.hit.roll || i.hit.back)) getUp();
     }
@@ -783,7 +786,7 @@ export default function make(X) {
       f.far = Math.max(f.far, 5 + 19 * k); f.near = Math.max(f.near, 5 * k);
     }
     // sparks go up from the fire, or, away from one, from the satchel
-    const src = on && Math.hypot(h.pos.x - P.pos.x, h.pos.z - P.pos.z) < 30 ? h.pos : bag.visible && Math.hypot(bag.position.x - P.pos.x, bag.position.z - P.pos.z) < 60 ? bag.position : null;
+    const far = (p) => Math.hypot(p.x - P.pos.x, p.z - P.pos.z), src = bag.visible && far(bag.position) < 60 && !(on && far(h.pos) < Math.min(30, far(bag.position))) ? bag.position : on && far(h.pos) < 30 ? h.pos : null; // (whichever's nearer her: a fire near the Granary had them, while her satchel lay on brown boards with none)
     sparks.visible = !!src;
     if (src) {
       const bagged = src === bag.position; sparks.material.color.set(bagged ? 0xffe08a : 0xffb050); sparks.material.size = bagged ? 3 : 2;
@@ -805,7 +808,7 @@ export default function make(X) {
       return G.may(f).fired ? { text: word(WORDS.kindle), f, d, at, rank: 1.2, go: () => kindle(h) } : null;
     }
     if (hunted()) return { text: word(WORDS.close), d, at };
-    return { text: word(WORDS.rest), d, at, rank: 1.2, go: () => sitDown(h) };
+    return { text: word(WORDS.rest), d, at, rank: asked(h) ? 1.35 : 1.2, go: () => sitDown(h) };
   }
   /** Somebeast is after her, and near enough to see coming. Nothing less keeps her from a fire, and where she has just woken
    *  it has to be all but on her. */
@@ -855,6 +858,7 @@ export default function make(X) {
     where: (place) => hearths.get(place)?.pos || null,
     lit, seat: (place, side = 1) => (hearths.has(place) ? seatOf(hearths.get(place), side) : null),
     /** Somebeast's put something on the fire she's by (moments.js). */ stoke(k = 1) { flare = Math.max(flare, k); },
+    /** Whoever has come to sit at the fire she's by. */ get guest() { const h = near, g = h?.guest?.root; return g?.visible ? { id: h.people, name: `the ${SITTER[h.people][0]}`, pos: g.position } : null; },
     get near() { return near; }, get sitting() { return sit ? sit.h.place : null; }, /** She's by the fire with nothing to choose: somebeast could speak. */ get biding() { return !!sit && (sit.phase === 'bide' || sit.phase === 'wake') && !ui.modal && !ourDark && noteT === 0 && !notes.length; }, get falling() { return !!fallen; },
     get satchel() { return flag('satchel') || null; }, get saplings() { return grown; },
     get week() { return { n: weekOf(), season: season(), left: left() }; },

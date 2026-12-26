@@ -25,7 +25,7 @@ const WORDS = {
   satchel: ['Your satchel', 'v1'], back: ['Back to the fields', 'v1'], waiting: ['The fields will wait. They are good at waiting.', 'v1'],
   hold: ['What you hold', 'new'], mercy: ['Mercy', 'v1'], table: ['The table', 'new'], seen: ["What you've seen", 'new'], set: ['Settings', 'new'],
   food: ['Food', 'new'], recipes: ['Recipes', 'new'], other: ['And', 'new'],
-  acorns: ['Acorns', 'v1'], acornsFor: ["For Tamsin's pot, and for the sling.", 'new'], acornsPot: ["For Tamsin's pot.", 'new'], acornsSling: ['For the sling.', 'new'], cordial: ['Dandelion cordial', 'v1'], cordialFor: ['Sip it when you are hurt. Your flask is full again at every hearth.', 'new'],
+  acorns: ['Acorns', 'v1'], acornsFor: ["For Tamsin's pot, and for the sling.", 'new'], acornsPot: ["For Tamsin's pot.", 'new'], acornsSling: ['For the sling.', 'new'], cordial: ['Dandelion cordial', 'v1'], cordialFor: ['Sip it when you are hurt. It fills again when you rest.', 'new'],
   meal: ['What you ate at the last hearth. It lasts until you rest or fall.', 'new'],
   mercyLede: ['Old Delve can cast her again if somebeast brings the pieces home.', 'v1'], out: ['Out there.', 'v1'], carry: ["Take it to Old Delve. He's in the garden, by the bell frame.", 'new'], whole: ["That's all of her.", 'v1'],
   tableLede: ["Who's come home to Greenstone.", 'new'], with: ['With you', 'new'], home: ['At home', 'new'], mends: ['Gone home to mend.', 'new'],
@@ -118,15 +118,17 @@ export function makeUI(X) {
     },
     /** She has a thing's words in front of her: nothing else should want reading (companions.js asks). */
     get looking() { return !!look && !look.out; },
-    /** A list to choose from. opts: [{ label, small, cost, disabled, sure, go }]. Resolves with the choice, or null if left.
-     *  sure: 'Thirteen weeks?' asks once more before that one's taken, with the way back under her finger. */
+    /** A list to choose from. opts: [{ label, small, cost, disabled, on, sure, go }]. Resolves with the choice, or null if left.
+     *  sure: 'Thirteen weeks?' asks once more before that one's taken, with the way back under her finger; and what has one to ask,
+     *  even if it's '' today, is always the last of the list, under a rule of its own. on: it's the one she has. */
     menu(title, opts, { lede = '' } = {}) {
       return new Promise((done) => {
         if (menu) { const m = menu; menu = null; m.node.remove(); m.done(null); }
         opening(); noticeT = 0; noticeQ.length = 0; // what was up when she sat down doesn't hang about behind it
-        menu = { title: cap(title), lede, opts, sel: Math.max(0, opts.findIndex((o) => !o.disabled)), done, age: 0 };
-        if (X.sys.hearths?.sitting) { // by a fire, a list that comes back while she's still sat there starts on its way out: the press that woke it isn't also another week (player-morning lost two so). Once she has been up, it starts at the top again
-          const n = opts.length - 1; if (asked.has(title) && !opts[n].disabled) menu.sel = n;
+        const last = (o) => 'sure' in o, fire = !!X.sys.hearths?.sitting; opts = [...opts.filter((o) => !last(o)), ...opts.filter(last)];
+        menu = { title: cap(title), lede, opts, sel: Math.max(0, opts.findIndex((o) => !o.disabled)), done, age: 0, fire };
+        if (fire) { // by a fire, a list that comes back while she's still sat there starts on its way out: the press that woke it isn't also another week (player-morning lost two so). Once she has been up, it starts at the top again
+          const n = opts.length - 1 - opts.filter(last).length; if (asked.has(title) && !opts[n].disabled) menu.sel = n;
           asked.add(title);
         }
         menu.node = menuNode(menu); over.append(menu.node); shown(); mark(menu.rows, menu.sel);
@@ -145,7 +147,7 @@ export function makeUI(X) {
     /** A captain's name and life along the foot of the screen; null takes it away. The name goes after a breath or two. */
     boss(b) { if (b && b !== ui._boss) { bossAt = time; card = null; cardT = 0; } ui._boss = b; if (b) meet(b.id || b.node || b.def?.id); },
     /** What she holds, Mercy, the table, what she's seen, the settings. tab: hold, mercy, table, seen or set. Resolves when shut. */
-    satchel(tab, { only = false } = {}) { return new Promise((done) => { if (book) shutBook(); opening(); noticeT = 0; noticeQ.length = 0; book = { tab: tab || book?.tab || lastTab, only, done, zone: 'tabs', rows: [], age: 0 }; book.node = bookNode(); over.append(book.node); shown(); showTab(book.tab); tick('open'); }); },
+    satchel(tab, { only = false } = {}) { return new Promise((done) => { if (book) shutBook(); opening(); noticeT = 0; noticeQ.length = 0; book = { tab: tab || book?.tab || (lead() ? 'hold' : lastTab) /* where she's been sent is the first thing in it */, only, done, zone: 'tabs', rows: [], age: 0 }; book.node = bookNode(); over.append(book.node); shown(); showTab(book.tab); tick('open'); }); },
     settings() { return ui.satchel('set'); },
     /** The table by itself, and every bowl on it: story.js puts it in front of her once, at the end. Resolves when shut. */
     table() { return ui.satchel('table', { only: true }); },
@@ -153,13 +155,13 @@ export function makeUI(X) {
     map({ choose = null, title = '' } = {}) { return new Promise((done) => { if (map) shutMap(null); opening(); noticeT = 0; noticeQ.length = 0; map = makeMap(X, { choose, title, done, still: still.matches }); over.append(map.node); shown(); map.open(); tick('open'); }); },
     /** Where the faces are that nothing should be written across: whoever she's locked on to, and a captain on his own ground, on
      *  his feet or sat where he fell. [left, top, right, bottom] on the screen (murmur.js asks, and the large words do). whole: in a
-     *  fight it's all of them that has to be seen, and all of her: a blow doesn't start at the face. */
-    faces(whole = false) {
+     *  fight it's all of them that has to be seen, and all of her: a blow doesn't start at the face. hers: her own, out of one. */
+    faces(whole = false, hers = false) {
       const out = [], add = (p, up) => {
         v.set(p.x, p.y + up * 1.08, p.z).project(X.camera); if (v.z >= 1 || Math.abs(v.x) > 1.3) return; const x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight;
         v.set(p.x, p.y + (whole ? 0 : up * 0.55), p.z).project(X.camera); const d = (0.5 - v.y * 0.5) * innerHeight - y, r = d * (whole ? 0.45 : 0.8); if (d > 4) out.push([x - r, y, x + r, y + d]);
       };
-      X.camera.updateMatrixWorld(); const k = X.lock, b = ui._boss; if (whole) add(X.P.pos, 1.7); if (k?.pos) add(k.pos, tall(k)); if (b?.pos && b !== k && b.alive !== false) add(b.pos, tall(b));
+      X.camera.updateMatrixWorld(); const k = X.lock, b = ui._boss; if (whole || hers) add(X.P.pos, 1.7); if (k?.pos) add(k.pos, tall(k)); if (b?.pos && b !== k && b.alive !== false) add(b.pos, tall(b));
       for (const c of X.sys.captains?.all?.values() || []) if (c.foe) { if (c.foe !== k && c.foe !== b && c.foe.pos.distanceTo(X.P.pos) < 14) add(c.foe.pos, tall(c.foe)); } else if (c.rest?.root.visible && c.restPos && c.restAt === c.place && Math.hypot(c.restPos.x - X.P.pos.x, c.restPos.z - X.P.pos.z) < 14) add(c.restPos, (c.rest.height || 1.4) * 0.8);
       return out;
     },
@@ -173,7 +175,7 @@ export function makeUI(X) {
     },
     update,
     /** A step while the title is up: main.js calls it until the game begins. */
-    title() { if (titled) stepTitle(); },
+    title() { lift(); if (titled) stepTitle(); },
   };
   let toastAge = 0, lastTab = 'hold';
 
@@ -252,18 +254,18 @@ export function makeUI(X) {
   function rowNode(o, i, pick, hover) {
     const b = el('button', 'row'); b.type = 'button'; b.tabIndex = -1;
     const left = el('span', '', o.label); if (o.small) left.append(el('small', '', o.small)); b.append(left);
-    if (o.cost !== undefined && o.cost !== '' && o.cost !== null) { const c = el('span', 'cost', String(o.cost)); if (/^\d+$/.test(String(o.cost))) c.insertAdjacentHTML('beforeend', ART.acorn); b.append(c); }
-    if (o.side) b.append(o.side);
+    if (o.on) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.insertAdjacentHTML('beforeend', ART.bowl); } else if (o.cost !== undefined && o.cost !== '' && o.cost !== null) { const c = el('span', 'cost', String(o.cost)); if (/^\d+$/.test(String(o.cost))) c.insertAdjacentHTML('beforeend', ART.acorn); b.append(c); }
+    if (o.side) b.append(o.side); if ('sure' in o) b.classList.add('apart');
     if (o.disabled) b.setAttribute('aria-disabled', 'true');
     b.addEventListener('click', (e) => { e.stopPropagation(); pick(i, e); });
     b.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) hover(i); });
     return b;
   }
   function menuNode(m) {
-    const n = el('div', 'linen'); n.id = 'menu'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', m.title);
+    const n = el('div', m.fire ? 'linen fire' : 'linen'); n.id = 'menu'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', m.title);
     n.append(el('h2', '', m.title)); if (m.lede) n.append(el('p', 'lede', m.lede));
     const box = el('div', 'rows'); n.append(box);
-    m.rows = m.opts.map((o, i) => rowNode(o, i, choose, (k) => { if (menu === m && !o.disabled && m.sel !== k) { m.sel = k; mark(m.rows, k); } }));
+    m.rows = m.opts.map((o, i) => rowNode(o, i, (k) => { if (!m.fire || m.age > 0.3) choose(k); } /* a second tap isn't an answer to what the first one brought */, (k) => { if (menu === m && !o.disabled && m.sel !== k) { m.sel = k; mark(m.rows, k); } }));
     box.append(...m.rows); n.addEventListener('click', (e) => e.stopPropagation());
     return n;
   }
@@ -272,7 +274,7 @@ export function makeUI(X) {
   function unsure(m) { const was = m.was; m.was = null; swap(m, was); tick('back'); }
   function choose(i) {
     const m = menu, o = m?.opts[i]; if (!o || o.disabled) return; if (o.back) return unsure(m);
-    if (o.sure) { m.was = { title: m.title, lede: m.lede, opts: m.opts, sel: i }; swap(m, { title: cap(o.sure), opts: [{ label: w('notYet'), back: true }, { ...o, sure: '', small: '' }], sel: 0 }); tick('move'); return; }
+    if (o.sure) { m.was = { title: m.title, lede: m.lede, opts: m.opts, sel: i }; const { sure, ...it } = o; swap(m, { title: cap(sure), opts: [{ ...it, small: '' }, { label: w('notYet'), back: true }], sel: 1 }); tick('move'); return; } // (the way back lies where the last row was)
     menu = null; m.node.remove(); shown(); tick('ok'); o.go?.(); m.done(o);
   }
   function leave() { const m = menu; if (m.was) return unsure(m); menu = null; m.node.remove(); shown(); tick('back'); m.done(null); }
@@ -341,8 +343,11 @@ export function makeUI(X) {
   function refresh(keep) { if (!book) return; const at = book.tale.scrollTop; showTab(book.tab); book.tale.scrollTop = at; if (keep >= 0 && book.rows.length) pickRow(Math.min(keep, book.rows.length - 1)); }
   const entry = (art, name, text, more) => { const li = el('li'); li.insertAdjacentHTML('beforeend', art); const d = el('div'); d.append(el('b', '', name)); if (text) d.append(el('span', '', text)); if (more) d.append(more); li.append(d); return li; };
   const list = (cls, items) => { const u = el('ul', cls); u.append(...items); return u; };
+  /** The last thing somebeast told her to go and see, in the words they said it in (people.js keeps it), or null when there's nothing left of it. */
+  const lead = () => { const l = X.sys.people?.lead?.(); return l?.text ? { text: l.text, who: cap(l.name || (l.who && X.named(l.who)) || '') } : null; };
   const PAGES = {
     hold() {
+      const l = lead(), said = l && el('blockquote', 'lead'); if (said) { said.append(el('p', '', l.text)); if (l.who) said.append(el('cite', '', l.who)); }
       const held = []; every((s, p, alts) => { if (p === 'heldBy' && has(alts, PAGE) && !s.startsWith('piece/') && !s.startsWith('satchel/')) held.push(s); });
       const order = ['tool/blade', 'tool/lid', 'tool/sling', 'tool/lantern', 'tool/billhook', 'tool/pole', 'tool/mattock', 'tool/rope', 'tool/coracle', 'tool/call'], rank = (id) => (order.indexOf(id) + 1 || 99), kind = (k) => held.filter((id) => id.startsWith(k)).sort((a, b) => rank(a) - rank(b));
       let gave = false; const thing = (id) => { const dish = id.startsWith('food/') && !gave; if (dish) gave = true; return entry(art(id), nameOf(id), dish ? `${line(id)} ${w('gave')}` : line(id)); }, out = [];
@@ -350,7 +355,7 @@ export function makeUI(X) {
       const carried = [...kind('tool/').map(thing), entry(ART.flask, w('cordial'), w('cordialFor'), fl)];
       if (body.s.acorns || body.flag('acorns')) carried.push(entry(ART.acorn, `${w('acorns')}: ${body.s.acorns}`, rung() ? (G.holds('tool/sling') ? w('acornsSling') : '') : w(G.holds('tool/sling') ? 'acornsFor' : 'acornsPot'))); // nobeast pays at a pot once Mercy has rung
       const comb = X.sys.finds?.WORDS?.honey; if (body.s.honey && comb) carried.push(entry(ART.comb, body.s.honey > 1 ? `${comb[0]}: ${body.s.honey}` : comb[0], comb[1]));
-      out.push(list('things', carried));
+      if (said) out.push(said); out.push(list('things', carried));
       const food = kind('food/'); if (food.length || body.s.meal) { out.push(el('h3', '', w('food')), list('things', [...food.map(thing), ...(body.s.meal ? [entry(art(body.s.meal.food), nameOf(body.s.meal.food), w('meal'))] : [])])); }
       const rec = [...knows()].filter((id) => id.startsWith('recipe/')); if (rec.length) out.push(el('h3', '', w('recipes')), list('things', rec.map((id) => entry(ART.recipe, nameOf(id), line(id)))));
       const rest = held.filter((id) => !/^(tool|food)\//.test(id)); if (rest.length) out.push(el('h3', '', w('other')), list('things', rest.map(thing)));
@@ -468,8 +473,8 @@ export function makeUI(X) {
   const around = (x, z, far) => { const out = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (Math.hypot((cellX(c + 0.5) - x) / CW, (cellZ(r + 0.5) - z) / CD) < far) out.push([c, r]); return out; };
   const been = (id) => { const b = body.flag('been') || {}; if (!b[id]) body.flag('been', { ...b, [id]: 1 }); };
   function meet(id) { if (typeof id === 'string' && id.startsWith('captain/') && !body.flag(`met/${id}`)) body.flag(`met/${id}`, 1); }
-  /** Rue has said where one of them is (people.js keeps the last way she pointed): he's on the map from then on, met or not. */
-  function told() { const to = body.flag('said/rue/hint'), id = to === 'granary' ? 'tally' : to; if (X.sys.captains?.all?.has(id)) meet(`captain/${id}`); }
+  /** Somebeast has said where one of them is (people.js keeps who said it, and the last way Rue pointed): he's on the map from then on, met or not. */
+  function told() { meet(X.sys.people?.lead?.()?.about); const to = body.flag('said/rue/hint'), id = to === 'granary' ? 'tally' : to; if (X.sys.captains?.all?.has(id)) meet(`captain/${id}`); }
   let mapT = 0, figured = false, home = false;
   function wander(dt) {
     if ((mapT -= dt) > 0 || !X.lib) return; mapT = 0.4;
@@ -492,7 +497,7 @@ export function makeUI(X) {
   function shutMap(place) { const m = map; map = null; m.node.remove(); m.gone(); shown(); tick(place ? 'ok' : 'back'); m.done(place); }
 
   // ---------------------------------------------------------------- the glass, while she's about
-  let L = 1, B = 1, sips = body.s.sips, bottles = '', vitT = 0, vit = 0, breT = 0, bre = 0, acT = 0, acN = 0, bellT = 0, bellSig = '', hurtT = 0, fight = false, wind = 0, red = 0, version = -1, holdsBlade = false, holdsLid = false, holdsSling = false;
+  let L = 1, B = 1, barsT = 0, sips = body.s.sips, bottles = '', vitT = 0, vit = 0, breT = 0, bre = 0, acT = 0, acN = 0, bellT = 0, bellSig = '', hurtT = 0, fight = false, wind = 0, red = 0, version = -1, holdsBlade = false, holdsLid = false, holdsSling = false;
   $('acorns').innerHTML = `${ART.acorn}<span></span><b></b>`;
   bus.on('fight', (e) => { fight = !!e.on; });
   bus.on('hurt', (e) => { if (e.dmg > 0) hurtT = Math.max(hurtT, clamp(e.dmg / 26, 0.4, 1)); });
@@ -506,13 +511,13 @@ export function makeUI(X) {
   let gaspT = 0; const anew = (n) => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; };
   bus.on('winded', () => { if (gaspT > 0.45) return; gaspT = 0.95; breT = Math.max(breT, 2); $('breath').classList.add('winded'); $('gasp').hidden = false; anew($('breath')); anew($('gasp').firstElementChild); });
   function gasping(dt) {
-    if (!gaspT) return; gaspT = Math.max(0, gaspT - dt); const on = gaspT > 0 && !ui.modal && body.s.life > 0;
+    if (!gaspT) return; gaspT = Math.max(0, gaspT - dt); const on = gaspT > 0 && !ui.modal && body.s.life > 0 && !(noticeT > 0.4);
     if (!on) { gaspT = 0; $('breath').classList.remove('winded'); $('gasp').hidden = true; return; }
     v.set(X.P.pos.x, X.P.pos.y + 1.62, X.P.pos.z).project(X.camera); if (v.z < 1) $('gasp').style.transform = `translate3d(${((v.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${Math.max(24, (0.5 - v.y * 0.5) * innerHeight).toFixed(1)}px,0)`;
     $('gasp').firstElementChild.firstElementChild.style.transform = `scaleX(${Math.max(0.06, B).toFixed(3)})`;
   }
   function hers(dt) {
-    const s = body.s, l = s.life / body.maxLife, b = clamp(s.breath / body.maxBreath), fighting = breathing(), low = mode() === 'touch' && !menu, tallish = innerHeight > innerWidth;
+    const s = body.s, l = s.life / body.maxLife, b = clamp(s.breath / body.maxBreath), fighting = breathing(), low = mode() === 'touch' && !menu && !X.sys.hearths?.sitting, tallish = innerHeight > innerWidth;
     // under her thumbs' own fight, as wide as there's room for between them; and a bar that's to be read on a phone doesn't start at half its length
     const wide = low ? Math.min(300, tallish ? innerWidth - 200 : Math.max(150, innerWidth - Math.max(innerWidth * 0.3, 172) - 340)) : Math.min(innerWidth * 0.44, 300), grown = (n, full) => (low ? 0.5 + 0.5 * n / full : n / full);
     if (put($('vital'), '#low', low)) $('vital').classList.toggle('low', low);
@@ -523,7 +528,7 @@ export function makeUI(X) {
     const paying = !!menu?.opts.some((o) => /^\d+$/.test(String(o.cost ?? '')));
     vitT = Math.max(0, vitT - dt); const want = vitT > 0 && !ui.modal && !(low && look && !fighting) ? (fighting ? 1 : 0.88) : paying ? 0.9 : 0; vit += clamp(want - vit, -dt * 0.9, dt * 6);
     breT = Math.max(0, breT - dt); bre += clamp((breT > 0 && !ui.modal ? 0.9 : 0) - bre, -dt * 0.9, dt * 5);
-    if (put($('vital'), '#up', low && vit + bre > 0)) document.body.classList.toggle('vital', low && vit + bre > 0);
+    barsT = vit + bre > 0 ? 0.6 : Math.max(0, barsT - dt); if (put($('vital'), '#up', low && barsT > 0)) document.body.classList.toggle('vital', low && barsT > 0); // (till they've faded: what she can do stands over them, and comes down when they've gone)
     const op = vit.toFixed(2); put($('life'), 'opacity', op); put($('breath'), 'opacity', bre.toFixed(2)); put($('flask'), 'opacity', op);
     if (vit > 0 || bre > 0) {
       const k = clamp(l), W = Math.round(wide * grown(body.maxLife, 175));
@@ -580,17 +585,19 @@ export function makeUI(X) {
     if (show) {
       const [name, title, bar] = box.children, d = b.def || b, k = `scaleX(${left(b, 0.018)})`;
       // his first words to her, over his head, and then his name: one thing to read at a time
-      cardUp = cardT < CARD && !(X.sys.murmur?.now && time - bossAt < 9);
+      cardUp = cardT < CARD && !(noticeT > 0.4) && !(X.sys.murmur?.now && time - bossAt < 9);
       if (cardUp) cardT += dt;
       if (cardT < CARD) { put(name, 'text', card?.big || b.name || d.name || ''); put(title, 'text', card?.small || b.title || d.title || ''); }
       const up = cardUp ? '1' : '0'; put(name, 'opacity', up); put(title, 'opacity', up); put(bar.children[0], 'transform', k); put(bar.children[1], 'transform', k);
     }
   }
 
-  /** The large words go across nobody's face: a little under the top third, or up over a head that's there, or under it. */
+  /** The large words go across nobody's face, and nothing that's to be read or pressed: a little under the top third, or up over a
+   *  head that's there, or under it. */
   function clearOf() {
-    const box = $('notice'), R = document.createRange(), hit = () => { const f = ui.faces(); return [...box.children].some((c) => { if (!c.textContent) return false; R.selectNodeContents(c); const r = R.getBoundingClientRect(); return f.some((q) => r.left < q[2] && r.right > q[0] && r.top < q[3] && r.bottom > q[1]); }); };
-    for (const top of ['', '11vh', '6vh', '54vh', '62vh']) { box.style.top = top; if (!hit()) return; } box.style.top = '';
+    const box = $('notice'), R = document.createRange(), hits = (list) => [...box.children].reduce((n, c) => { if (!c.textContent) return n; R.selectNodeContents(c); const r = R.getBoundingClientRect(); return n + list.filter((q) => r.left < q[2] && r.right > q[0] && r.top < q[3] && r.bottom > q[1]).length; }, 0);
+    const at = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, things = [...(pad.hidden ? [] : pad.children), $('life'), $('breath'), $('flask'), $('acorns'), $('boss').children[2], $('prompt')].filter((e) => !e.hidden && !e.parentElement.hidden && e.style.opacity !== '0' && e.style.opacity !== '0.00').map(at), faces = ui.faces(); let best = '', least = 1e9;
+    for (const top of ['', '11vh', '6vh', '20vh', '34vh', '44vh', '54vh', '62vh', '2vh']) { box.style.top = top; const n = hits(faces) + hits(things) * 3; if (n < least) { least = n; best = top; } if (!n) return; } box.style.top = best;
   }
   function showNotice(n) { notice = n; noticeT = n.t; n.placed = false; const box = $('notice'); box.classList.toggle('red', !!n.red); box.children[0].textContent = cap(n.big); box.children[1].textContent = n.small || ''; }
 
@@ -601,39 +608,53 @@ export function makeUI(X) {
   bus.on('place', (e) => { if (e.to !== 'place/library') away = true; });
   bus.on('fired', ({ f }) => { if (f.machine === 'custom/taking' || f.machine === 'custom/giving') handed = true; });
   let fights = 0; bus.on('fight', (e) => { if (!e.on) fights++; });
-  const LESSONS = [ // first come, first shown; `want` is when it matters, and a verb she has used is never taught
+  /** Is one of the fox's in front of her: on the glass, near enough to matter, and not the other side of a wall? Asked a few times a second. */
+  let foeT = 0, foe_ = false; const eyeH = new THREE.Vector3(), eyeB = new THREE.Vector3();
+  function ahead() {
+    if (time < foeT) return foe_; foeT = time + 0.25; X.camera.updateMatrixWorld(); const P = X.P.pos; eyeH.set(P.x, P.y + 1.3, P.z);
+    return (foe_ = [...(X.crews.beasts?.values() || []), ...(X.sys.combat?.foes || [])].some((b) => {
+      if (!b.pos || b.loyal === false || b.alive === false || /^(leave|hurt)$/.test(b.mode) || b.pos.distanceTo(P) > 16) return false;
+      v.set(b.pos.x, b.pos.y + 1, b.pos.z).project(X.camera); if (v.z > 1 || Math.abs(v.x) > 0.8 || Math.abs(v.y) > 0.9) return false;
+      eyeB.set(b.pos.x, b.pos.y + 1, b.pos.z); return X.clearTo(eyeH, eyeB) > eyeH.distanceTo(eyeB) - 0.7;
+    }));
+  }
+  const LESSONS = [ // first come, first shown; `want` is when it matters, which for a fighting one is when there's somebeast before her to fight, and a verb she has used is never taught
     { id: 'walk', want: () => idle > 1.2 },
     { id: 'look', want: () => paces > 3 },
     { id: 'sip', want: () => L < 0.6 && body.s.sips > 0 },
-    { id: 'strike', want: () => holdsBlade },
-    { id: 'guard', want: () => holdsLid && learnt('strike') },
-    { id: 'roll', want: () => holdsBlade && learnt('guard') && (redSeen || away) },
+    { id: 'strike', want: () => holdsBlade && (ahead() || pressed() === 'strike') },
+    { id: 'guard', want: () => holdsLid && (pressed() === 'guard' || (learnt('strike') && ahead())) },
+    { id: 'roll', want: () => pressed() === 'roll' },
     { id: 'run', want: () => away && paces > 40 && X.speed > 1 },
-    { id: 'heavy', want: () => holdsBlade && fights > 0 },
-    { id: 'lock', want: () => holdsBlade && fights > 0 },
+    { id: 'heavy', want: () => holdsBlade && fights > 0 && ahead() },
+    { id: 'lock', want: () => holdsBlade && fights > 0 && ahead() },
     { id: 'map', want: () => away && paces > 60 },
     { id: 'menu', want: () => handed },
   ];
-  // Each is shown once: till she has done it, or for LONG if she doesn't. Never in a fight (her thumbs have the button
-  // lit, and no words), never beside something else to read, and with a good quiet between one and the next. Walking is the
-  // one that waits for her, and the one that may come before the first thing she could press. Once a box is up it stays LEAST,
+  // Each is shown once: till she has done it, or for LONG if she doesn't. In a fight there's only the one that would help that
+  // moment (a red blow drawn back, and what to do about one), whoever's talking, and her thumbs have the button lit instead of
+  // words. Out of one, never beside something else to read, and with a good quiet between one and the next. Walking is the one
+  // that waits for her, and the one that may come before the first thing she could press. Once a box is up it stays LEAST,
   // though she passes something to press; after two of those it's put by for a while; and it goes when it has stopped being
   // true (she's whole again, and needn't sip).
-  const LONG = 9, BETWEEN = 12, LEAST = 1.5, stands = (q) => /^(walk|run)$/.test(q.id) || q.want();
-  let gap = 0, clearT = 0, redSeen = false, upT = 0, cuts = 0, calmT = 0; const shownT = {};
-  function teach(dt, clear, idleHere, soon) { // soon: a place's name is about to come, and a box can wait for it
+  const LONG = 9, BETWEEN = 12, LEAST = 1.5, PRESS = { sip: 1, guard: 1, roll: 2 }, // the more pressing takes the other's place at once
+    stands = (q) => /^(walk|run)$/.test(q.id) || q.want();
+  let gap = 0, clearT = 0, upT = 0, cuts = 0, calmT = 0; const shownT = {};
+  function teach(dt, clear, idleHere, soon, clash) { // soon: a place's name is about to come, and a box can wait for it. clash: blows are being struck, and there's room for a word
     const sp = X.speed || 0, turned = Math.abs(input.look[0]) + Math.abs(input.look[1]);
-    paces += sp * dt; idle = sp < 0.3 && paces < 1.2 ? idle + dt : 0; looked += Math.min(turned, 0.2); wind = Math.max(0, wind - dt); if (red > 0) redSeen = true; red = Math.max(0, red - dt);
+    paces += sp * dt; idle = sp < 0.3 && paces < 1.2 ? idle + dt : 0; looked += Math.min(turned, 0.2); wind = Math.max(0, wind - dt); red = Math.max(0, red - dt);
     if (paces > 1.2) did('walk'); if (looked > 0.4) did('look'); if (X.running) { if ((run += dt) > 0.2) did('run'); } if (X.lock) did('lock');
     if (holdsLid && input.held.guard) { if ((guardT += dt) > 0.2) did('guard'); }
     clearT = clear ? clearT + dt : 0; calmT = idleHere ? calmT + dt : 0; gap = Math.max(0, gap - dt);
+    const now = clash && pressed(), urgent = now && LESSONS.find((q) => q.id === now && !learnt(now) && q.want()); // what the moment wants
     const putBy = () => { lesson = null; gap = BETWEEN; cuts = clearT = 0; };
-    if (lesson && (learnt(lesson.id) || !stands(lesson))) putBy();
+    if (lesson && (learnt(lesson.id) || (!stands(lesson) && !(clash && upT < LEAST)))) putBy();
     let next = null; const up = !!lesson && upT > 0;
-    if (calmT > 1.2 && !soon && !learnt('walk') && idle > 5) next = LESSONS[0]; // she has pressed what there was to press and hasn't found her feet
+    if (urgent && !(up && lesson !== urgent && upT < LEAST && (PRESS[urgent.id] || 0) <= (PRESS[lesson.id] || 0))) next = urgent; else if (clash && up && upT < LEAST) next = lesson;
+    else if (calmT > 1.2 && !soon && !learnt('walk') && idle > 5) next = LESSONS[0]; // she has pressed what there was to press and hasn't found her feet
     else if (up && (clear || (idleHere && upT < LEAST))) next = lesson;
     else if (clear && !soon && clearT > 1.2 && gap <= 0) next = lesson || LESSONS.find((q) => !learnt(q.id) && q.want()) || null;
-    if (next) { lesson = next; upT += dt; if (next.id !== 'walk' && (shownT[next.id] = (shownT[next.id] || 0) + dt) > LONG) { did(next.id); next = null; putBy(); } }
+    if (next) { upT = up && next === lesson ? upT + dt : dt; lesson = next; if (next.id !== 'walk' && (shownT[next.id] = (shownT[next.id] || 0) + dt) > LONG) { did(next.id); next = null; putBy(); } }
     else if (up && ++cuts > 1) putBy();
     if (!next) upT = 0; else if (upT < 3) X.hush?.(1); // and nobeast begins to speak just as it comes up
     const m = mode(), key = next && `${next.id} ${m} ${input.locked}`;
@@ -649,7 +670,7 @@ export function makeUI(X) {
   }
   let taught = '';
   /** The button to light under her thumb: the lesson that's up, or in a fight the one that would help now and she hasn't used. */
-  const lit = () => (!breathing() ? taught : L < 0.45 && body.s.sips > 0 && !learnt('sip') ? 'sip' : red > 0 && !learnt('roll') ? 'roll' : wind > 0 && holdsLid && !learnt('guard') ? 'guard' : !learnt('strike') ? 'strike' : '');
+  const pressed = () => (!breathing() ? '' : L < 0.45 && body.s.sips > 0 && !learnt('sip') ? 'sip' : red > 0 && !learnt('roll') ? 'roll' : wind > 0 && holdsLid && !learnt('guard') ? 'guard' : !learnt('strike') ? 'strike' : ''), lit = () => (breathing() ? pressed() : taught);
 
   // ---------------------------------------------------------------- her thumbs
   const pad = $('touch'), stick = el('div', 'rest'), TB = {}; stick.id = 'stick'; stick.append(el('i')); pad.append(stick);
@@ -710,9 +731,12 @@ export function makeUI(X) {
   }, true);
   addEventListener('keyup', (e) => { if (titled && e.code === 'Space') e.preventDefault(); }, true);
   const eye = new THREE.Vector3(), at = new THREE.Vector3();
+  /** The light she has been waiting by (index.html) goes over into the first picture, as soon as one's been drawn. */
+  const wait = $('wait'); let drawn = 0; if (X.Q.has('manual')) wait.hidden = true;
+  function lift() { if (wait.hidden || drawn > 1) return; if (++drawn === 2) { wait.classList.add('gone'); setTimeout(() => { wait.hidden = true; }, 1700); } }
   function stepTitle() {
     if (!menuRows) {
-      title.classList.remove('wait'); title.querySelector('.growing').hidden = true; title.querySelector('.line').hidden = false; titleRows();
+      title.querySelector('.line').hidden = false; titleRows();
       let go = null; try { go = sessionStorage.getItem('greenstone3d.go'); sessionStorage.removeItem('greenstone3d.go'); } catch { /* a private window */ }
       if (go) { begin(); return; }
     }
@@ -760,17 +784,21 @@ export function makeUI(X) {
   const reads = new Map(); let readA = 0;
   function reading(dt, text, sits) {
     if (X.sys?.murmur?.now) text = ''; // somebeast is speaking: one thing to read at a time, and hers can wait
+    if (STILL.test(text) && watching()) text = ''; // she is
     let m = null; if (text) { m = reads.get(text) || { t: 0, at: -99 }; reads.set(text, m); if (time - m.at > (sits ? 1 : 30)) m.t = 0; m.at = time; m.t += dt; if (m.t > 4.5 + text.split(' ').length * 0.4) m = null; }
-    if (m) { put($('read'), 'text', text); X.hush?.(1.5); } readA = clamp(readA + (m ? dt / 0.4 : -dt / 0.6)); put($('read'), 'hidden', readA <= 0); put($('read'), 'opacity', readA.toFixed(2));
+    if (m) { put($('read'), 'text', text); X.hush?.(1.5); } readA = clamp(readA + (m ? (m.t > 0.15 ? dt / 0.4 : 0) : -dt / 0.6)); put($('read'), 'hidden', readA <= 0); put($('read'), 'opacity', readA.toFixed(2));
     return m ? text : '';
   }
   // How a crew is read (crews.js's line, 'Hold still, unseen...') is the cleverest thing she can do, and it was a few small words
   // between her thumbs for two seconds. Till it has once been taken in it stands large, up where the beasts are, and stays though she stirs.
-  const STILL = /^Hold still, unseen/, noticed = () => [...(X.crews.beasts?.values() || [])].some((b) => b.loyal && (b.aware > 0.6 || b.mode === 'chase')), TAKEN = 6, GIST = 4.5; let stillT = 0, stillUp = 0;
-  /** Is it up? It has the glass to itself. Gone at once if she's seen or it comes to blows, and then it's still to be said. */
+  const STILL = /^Hold still, unseen/, noticed = () => [...(X.crews.beasts?.values() || [])].some((b) => b.loyal && (b.aware > 0.6 || b.mode === 'chase')), TAKEN = 6, GIST = 2.2; let stillT = 0, stillUp = 0;
+  /** She's holding still and she's watching: it has said what it had to. */
+  const watching = () => (X.crews.focus?.read || 0) > 0.12;
+  /** Is it up? It has the glass to itself. Gone at once if she's seen or it comes to blows, and then it's still to be said; and gone
+   *  as soon as she's doing it, if it's been up long enough to read. */
   function stilling(dt, text, off) {
     const n = $('still'); if (body.flag('read/still')) { if (!n.hidden) n.hidden = true; return false; }
-    if (off || (stillUp > 0 && noticed())) stillUp = stillT = 0; else if (text && !STILL.test(text)) stillUp = Math.min(stillUp, Math.max(0, GIST - stillT)); // she's at it already: what she reads comes next
+    if (off || (stillUp > 0 && noticed())) stillUp = stillT = 0; else if (text && !STILL.test(text) || (stillUp > 0 && watching())) stillUp = Math.min(stillUp, Math.max(0, GIST - stillT)); // she's at it already: what she reads comes next
     else if (STILL.test(text)) { if (put(n, 'text', text) || n.hidden) n.hidden = false; stillUp = Math.max(stillUp, TAKEN - stillT, 1.2); }
     if (stillUp > 0) { stillUp -= dt; stillT += dt; X.hush?.(4); if (stillT > TAKEN + 3 || (stillUp <= 0 && stillT >= GIST - 0.1)) { stillUp = 0; body.flag('read/still', 1); setTimeout(() => { n.hidden = true; }, 600); } }
     put(n, 'opacity', stillUp > 0 ? '1' : '0'); return stillUp > 0;
@@ -780,12 +808,13 @@ export function makeUI(X) {
     if (dt > 0) {
       l.t += dt; const far = Math.hypot(X.P.pos.x - l.x, X.P.pos.z - l.z), on = !!next?.go && next.text !== l.by; // a step away, and there's another thing to do
       if (held || breathing() || far > 7 || (l.t > 1.6 && (far > 3 || (on && far > 1.2))) || l.t > l.hold) l.gone();
-      l.a = clamp(l.a + (l.out ? -dt / (held ? 0.15 : next ? 0.3 : 0.9) : dt / 0.5)); if (!l.out) X.hush?.(3);
+      l.a = clamp(l.a + (l.out ? -dt / (held || noticeT > 0.4 ? 0.15 : next ? 0.3 : 0.9) : dt / 0.5)); if (!l.out) X.hush?.(3);
     }
     put($('look'), 'opacity', (l.a * l.a * (3 - 2 * l.a)).toFixed(2)); if (l.out && l.a <= 0) look = null;
   }
   /** h: what main.js gathered { prompt, read, place, chron, fade }. */
   function update(dt, h) {
+    lift();
     const hit = input.hit; time += dt; age += dt;
     for (const m of [talk, menu, book, map]) if (m) { m.born ??= performance.now(); m.age = Math.max(m.age + dt, (performance.now() - m.born) / 1000); } // by the clock, so a slow phone isn't slower to answer
     if (menu) stepMenu(hit);
@@ -806,14 +835,14 @@ export function makeUI(X) {
     hers(dt); marks(held ? 0 : dt); stepLook(dt, held, h.prompt); const looking = !!look && (!look.out || look.a > 0.3);
 
     if (noticeT > 0.4) X.hush?.(2); // nobeast starts to speak over a gift's name
-    const large = noticeT > 0.4 && !held; // a small thing waits for a large one, or for what she's reading
+    if (noticeT > 0.4) look?.gone(); const large = noticeT > 0.4 && !held && !look; // a small thing waits for a large one, or for what she's reading
     if (!looking && !large) { toastAge += dt; toastT = Math.max(0, toastT - dt); } if (toastQ.length && (toastT === 0 || toastAge > 1.4)) { [toastText, toastT] = toastQ.shift(); toastAge = 0; }
-    if (!held) noticeT = Math.max(0, noticeT - dt); if (noticeQ.length && (noticeT === 0 || notice.t - noticeT > 1.8)) showNotice(noticeQ.shift());
+    if (!held && !(look && noticeT > 0.4)) noticeT = Math.max(0, noticeT - dt); if (noticeQ.length && (noticeT === 0 || notice.t - noticeT > 1.8)) showNotice(noticeQ.shift());
     if (large && !notice.placed) { notice.placed = true; clearOf(); } put($('notice'), 'opacity', large ? '1' : '0');
 
     // what she could do here. While she's reading a thing, or something large is up, it can wait; in a fight only what she can
     // press is worth the room
-    let p = held || looking || (large && !fighting) ? null : h.prompt; if (p && !p.go && (fighting || !p.text)) p = null;
+    let p = held || looking || look || (large && !fighting) ? null : h.prompt; if (p && !p.go && (fighting || !p.text)) p = null;
     if (!held) { if (again) again.t = Math.max(0, again.t - dt); if (p && same() && p.text === again.text) p = null; offering = h.prompt?.text || ''; if (offering) { offered = offering; offerT = 0; } else if ((offerT += dt) > 1.5) offered = ''; }
     const P = $('prompt'), key = p ? `${p.go ? mode() : ''}|${p.text}|${p.news ? 'news' : ''}` : '';
     if (put(P, '#key', key)) { P.hidden = !p; P.classList.toggle('why', !p?.go); P.classList.toggle('first', !learnt('act')); P.classList.toggle('news', !!p?.go && !!p.news); if (p) P.replaceChildren(...(p.go && mode() !== 'touch' ? [caps('act')] : []), el('span', '', p.text)); }
@@ -821,15 +850,15 @@ export function makeUI(X) {
     put($('toast'), 'text', toastText); put($('toast'), 'hidden', !(toastT > 0) || held || !!look || large);
     const line = (h.read || '').trim(), first = stilling(held ? 0 : dt, line, held || fighting || looking || large || !!X.sys.murmur?.now?.big);
     const read = reading(dt, held || fighting || looking || large || first || toastT > 0 ? '' : line, sits);
-    const told = looking || large || first || !!read || toastT > 0 || !!X.sys.murmur?.now;
+    const busy = looking || large || first || !!read || toastT > 0, told = busy || !!X.sys.murmur?.now;
     naming(dt, h, idleNow && !told && !ui._boss && !sits && !taught, held || sits || !!X.hushed);
     // the chronicle: what the world has just done, out of her sight (main.js chooses). One thing, and nothing beside it
     const news = held || fighting || told || placeA > 0 ? [] : h.chron.slice(-1), box = $('chron');
     if (put(box, '#key', news.map((c) => c.text).join('\n'))) box.replaceChildren(...news.map((c) => el('div', '', c.text)));
     news.forEach((c, i) => put(box.children[i], 'opacity', c.opacity.toFixed(2)));
     const calm = idleNow && !told && !news.length && placeA === 0 && !titled && !sits && body.s.life > 0;
-    if (teach(held || X.hushed ? 0 : dt, calm && !p, calm, placeT < NAME.wait) && p) P.hidden = true; else if (p) P.hidden = false;
-    thumbs(p, sits);
+    if (teach(held || X.hushed ? 0 : dt, calm && !p, calm, placeT < NAME.wait, fighting && !held && !busy && !p && body.s.life > 0 && mode() !== 'touch') && p) P.hidden = true; else if (p) P.hidden = false;
+    thumbs(p, sits); X.sys.murmur?.lay?.(dt); // and last, somebeast's words, in what room is left
     black = Math.max(0, black - dt * 1.1); put($('fade'), 'opacity', Math.max(h.fade, black).toFixed(2));
   }
   return ui;
@@ -908,6 +937,8 @@ function inkMap(X, o) {
   /** How burnt a place still is: 1 the week it happens, and green again in a month (weather.js has the ground itself by the same count). */
   const char = (id) => { if (G.one(id, 'burnt') !== YES) return 0; if (id === 'place/burning' || id === 'place/ashbridge') return 1; const at = X.body.flag(`sky/burnt/${id.slice(6)}`), w = at ? (X.body.s.weeks || 0) + 1 - at : 0; return clamp((5 - w) / 4); };
   const hearthOf = (p) => X.sys.hearths?.list?.find((h) => h.place === p)?.pos || lib.spots?.[`hearth/${p.split('/')[1]}`]?.pos || (p === 'place/library' ? lib.hearth : lib.anchors[p]);
+  /** Where a hearth's flame is drawn. The Springhead's is under the Granary, down the well: it's drawn there, and not on the hill over its head. */
+  const well = (p) => p === 'place/springhead' && lib.landmarks?.granary, flameAt = (p) => { const a = hearthOf(p), b = well(p); return b ? { x: b.x, z: b.z + 14 } : a; };
   const places = Object.values(world.places), surface = (p) => p.level === 'level/surface' && p.glyphs;
   const cellsOf = (p) => { const out = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (p.glyphs.includes(glyph(c, r)) && at(c, r) !== '0') out.push([c, r]); return out; };
   const shows = (p) => (surface(p) ? cellsOf(p).length > 0 : o.been(p.id));
@@ -1004,7 +1035,7 @@ function inkMap(X, o) {
     for (const p of places) {
       if (!shows(p)) continue;
       const name = cap(p.name.replace(/^the /, 'The ')), size = PLACE_SIZE[p.id] || (surface(p) ? 16 : 14.5); let x, z;
-      if (surface(p)) { const cs = cellsOf(p); x = cs.reduce((a, [c]) => a + cellX(c + 0.5), 0) / cs.length; z = cs.reduce((a, [, r]) => a + cellZ(r + 0.5), 0) / cs.length; if (p.id === 'place/library' && lib.library && lib.tower) { x = (lib.library.x0 + lib.tower.x - 4) / 2; z = lib.library.z0 + 9; } } else { const a = lib.anchors[p.id]; if (!a) continue; x = a.x; z = a.z + 5; }
+      if (surface(p)) { const cs = cellsOf(p); x = cs.reduce((a, [c]) => a + cellX(c + 0.5), 0) / cs.length; z = cs.reduce((a, [, r]) => a + cellZ(r + 0.5), 0) / cs.length; if (p.id === 'place/library' && lib.library && lib.tower) { x = (lib.library.x0 + lib.tower.x - 4) / 2; z = lib.library.z0 + 9; } } else { const a = well(p.id) ? flameAt(p.id) : lib.anchors[p.id]; if (!a) continue; x = a.x; z = a.z + 5; }
       out.push({ name, size, x, z, faint: surface(p) && !o.been(p.id), below: !surface(p) });
     }
     return out.sort((a, b) => b.size - a.size);
@@ -1015,14 +1046,19 @@ function inkMap(X, o) {
     const Xs = (x) => ox + (x - X0) * s, Zs = (z) => oy + (z - Z0) * s, u = clamp(s / 3.3, 0.9, 1.35), inked = Math.min(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16, Math.max(1, Math.min(innerWidth, innerHeight) / 330));
     g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const taken = [[-99, innerHeight - foot(), innerWidth + 99, innerHeight + 99], ...[...head.children].map((n) => { const q = n.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; })], stand = (q, a, b, c, d) => q && taken.push([Xs(q.x + a), Zs(q.z + b), Xs(q.x + c), Zs(q.z + d)]); // a name keeps off what's been built
-    stand(lib.tower, -4, -14, 4, 1); stand(lib.hearth, -6, -9, 6, 1); stand(lib.landmarks?.barn, -6, -9, 6, 3); stand(lib.landmarks?.granary, -5, -7, 5, 4);
+    stand(lib.tower, -4, -14, 4, 1); stand(lib.hearth, -6, -9, 6, 1); stand(lib.landmarks?.barn, -6, -9, 6, 3); stand(lib.landmarks?.granary, -5, -7, 5, 4); stand(lib.landmarks?.pollard, -5, -9, 5, 2);
     // and off a way through, or the word is what she sees where the gap is
     for (const q of [...(lib.gates || []).map((a) => a.p), ...(lib.crossings || []).filter((a) => !/loft|springhead/.test(a.way)).map((a) => a.foot)]) stand(q, -4, -3, 4, 3); stand(lib.bank?.vault?.from, -6, -7, 44, 1);
     if (G.one('know/page/path/mistwood', 'holder') === PAGE) stand({ x: cellX(2.5), z: 1 }, -15, -5, 12, 4); // nor off the path in the book
     stand(lib.landmarks?.millLane?.b, -3, -16, 8, 2); { const a = lib.landmarks?.archRidge; if (a) stand({ x: (a.x0 + a.x1) / 2, z: a.z }, -14, -3, 14, 3); }
     // the hearths
     for (const p of places) if ((G.one(p.id, 'hearth') === YES || p.id === 'place/library') && shows(p)) {
-      const a = hearthOf(p.id); if (!a) continue; const x = Xs(a.x), y = Zs(a.z), lit = p.id === 'place/library' || G.one(p.id, 'kindled') === YES, r = 7.5 * u;
+      const a = flameAt(p.id); if (!a) continue; const x = Xs(a.x), y = Zs(a.z), deep = p.level === 'level/below', lit = p.id === 'place/library' || G.one(p.id, 'kindled') === YES, r = (deep ? 6.2 : 7.5) * u;
+      if (deep) { // underground: a hollow in the dark with the fire in it, and the well's shaft up out of it, if that's the way up
+        const top = y - r * 2.1, b = well(p.id); g.fillStyle = '#4a3f47'; g.strokeStyle = INK; g.lineWidth = 1.6;
+        if (b) { const y0 = Zs(b.z + 3.2), wide = r * 0.42; g.beginPath(); g.rect(x - wide, y0, wide * 2, top + r * 0.5 - y0); g.fill(); g.stroke(); }
+        g.beginPath(); g.moveTo(x - r * 2.1, y + r * 1.25); g.bezierCurveTo(x - r * 2.2, y - r * 1.2, x - r * 1.1, top, x, top); g.bezierCurveTo(x + r * 1.1, top, x + r * 2.2, y - r * 1.2, x + r * 2.1, y + r * 1.25); g.closePath(); g.fill(); g.stroke(); taken.push([x - r * 2.2, Math.min(top, b ? Zs(b.z) : top), x + r * 2.2, y + r * 1.3]);
+      }
       g.beginPath(); g.moveTo(x, y - r * 1.7); g.bezierCurveTo(x + r * 0.4, y - r * 0.8, x + r * 1.2, y - r * 0.3, x + r * 0.8, y + r * 0.5); g.quadraticCurveTo(x, y + r * 1.3, x - r * 0.8, y + r * 0.5); g.bezierCurveTo(x - r * 1.2, y - r * 0.3, x - r * 0.3, y - r * 0.6, x, y - r * 1.7); g.closePath();
       g.fillStyle = lit ? '#ef7a22' : 'rgba(248,240,220,.85)'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke(); if (lit) { g.beginPath(); g.ellipse(x, y + r * 0.35, r * 0.34, r * 0.55, 0, 0, 7); g.fillStyle = '#ffe27a'; g.fill(); }
       taken.push([x - r, y - r * 1.7, x + r, y + r]);
@@ -1030,9 +1066,9 @@ function inkMap(X, o) {
     }
     // the captains: a red stone, struck through once he's down
     for (const { x: sx, z, down } of stones()) {
-      const x = Xs(sx), y = Zs(z) + 2, r = 7.5 * u;
-      g.beginPath(); g.moveTo(x, y - r * 1.3); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.3); g.lineTo(x - r, y); g.closePath(); g.lineWidth = 5; g.strokeStyle = 'rgba(248,240,220,.85)'; g.stroke(); g.fillStyle = down ? '#d9a08c' : '#c23a22'; g.fill(); g.lineWidth = 1.8; g.strokeStyle = INK; g.stroke();
-      if (down) { g.beginPath(); g.moveTo(x - r * 1.35, y + r * 0.9); g.lineTo(x + r * 1.35, y - r * 0.9); g.lineWidth = 2.6; g.stroke(); }
+      const x = Xs(sx), y = Zs(z) + 2, r = (down ? 5 : 7.5) * u; // one who's down is only where he was: small, and gone pale
+      g.beginPath(); g.moveTo(x, y - r * 1.3); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.3); g.lineTo(x - r, y); g.closePath(); if (!down) { g.lineWidth = 5; g.strokeStyle = 'rgba(248,240,220,.85)'; g.stroke(); } g.fillStyle = down ? '#dfc4a8' : '#c23a22'; g.fill(); g.lineWidth = down ? 1 : 1.8; g.strokeStyle = down ? '#7b6a58' : INK; g.stroke();
+      if (down) { g.beginPath(); g.moveTo(x - r * 1.5, y + r); g.lineTo(x + r * 1.5, y - r); g.lineWidth = 1.5; g.stroke(); }
       taken.push([x - r * 1.3, y - r * 1.3, x + r * 1.3, y + r * 1.3]);
     }
     const lost = X.sys.hearths?.satchel, marks = [...o.pins.values()]; if (lost) marks.push({ pos: lost, kind: 'satchel' }); for (const t of X.sys.hearths?.saplings || []) if (t.state === 'sapling') marks.push({ pos: t.pos, kind: 'sapling' });
@@ -1066,13 +1102,13 @@ function inkMap(X, o) {
     if (n !== s || d !== dpr) land = null; s = n; least = all; dpr = d; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); centre(P.pos.x, P.pos.z);
   }
   function centre(x, z) { ox = innerWidth / 2 - (x - X0) * s; oy = innerHeight / 2 - (z - Z0) * s; clampPan(); dirty = true; }
-  const here = () => (choices.length ? cap(X.placeName(choices[map.sel])) : [o.w('mapAt', { place: X.placeName(steps(X) ? 'place/granary' : G.at()) }), o.w('mapKey'), stones().length ? o.w('mapStones') : ''].filter(Boolean).join(' ')); // no word of a stone till there's one to see
+  const here = () => (choices.length ? cap(X.placeName(choices[map.sel])) : [o.w('mapAt', { place: X.placeName(steps(X) ? 'place/granary' : G.at()) }), o.w('mapKey'), stones().some((q) => !q.down) ? o.w('mapStones') : ''].filter(Boolean).join(' ')); // no word of a stone till there's one to see
   function open() { tip.textContent = choices.length ? o.w('mapPick') : here(); fit(); addEventListener('resize', fit); if (choices.length) { const a = lib.anchors[choices[map.sel]]; centre(a.x, a.z); } draw(); document.fonts?.load?.('20px "IM Fell English SC"').then(() => { dirty = true; }, () => {}); document.fonts?.ready.then(() => { dirty = true; }); if (!gone) requestAnimationFrame(function f() { if (gone) return; if (dirty) draw(); requestAnimationFrame(f); }); }
   function step(dt, input) {
     const hit = input.hit;
     if (choices.length) {
       const d = hit.left || hit.up ? -1 : hit.right || hit.down ? 1 : 0;
-      if (d) { map.sel = (map.sel + d + choices.length) % choices.length; const a = lib.anchors[choices[map.sel]]; centre(a.x, a.z); tip.textContent = here(); o.tick('move'); }
+      if (d) { map.sel = (map.sel + d + choices.length) % choices.length; const a = flameAt(choices[map.sel]); centre(a.x, a.z); tip.textContent = here(); o.tick('move'); }
       if ((hit.ok || hit.act) && map.age > 0.1) return choices[map.sel];
     } else if (input.move[0] || input.move[1]) { ox -= input.move[0] * dt * 620; oy += input.move[1] * dt * 620; clampPan(); dirty = true; }
     return null;
@@ -1096,7 +1132,7 @@ function inkMap(X, o) {
   });
   canvas.addEventListener('pointerup', (e) => {
     const was = pinch ? null : drag; drag = null; lift(e); if (!was || moved > 8) return;
-    if (choices.length) { let best = -1, bd = 48; choices.forEach((p, i) => { const a = hearthOf(p), d = Math.hypot(ox + (a.x - X0) * s - e.clientX, oy + (a.z - Z0) * s - e.clientY); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { if (best === map.sel || e.pointerType === 'mouse') o.pick(choices[best]); else { map.sel = best; tip.textContent = here(); dirty = true; } } return; }
+    if (choices.length) { let best = -1, bd = 48; choices.forEach((p, i) => { const a = flameAt(p), d = Math.hypot(ox + (a.x - X0) * s - e.clientX, oy + (a.z - Z0) * s - e.clientY); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { if (best === map.sel || e.pointerType === 'mouse') o.pick(choices[best]); else { map.sel = best; tip.textContent = here(); dirty = true; } } return; }
     tip.textContent = says(e, placeAt(e));
   });
   canvas.addEventListener('pointercancel', (e) => { drag = null; lift(e); });

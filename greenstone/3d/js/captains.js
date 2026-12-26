@@ -72,8 +72,8 @@ export default async function make(X) {
     if (!won && c.foe) { c.m.def.calm = true; c.foe.forget(); if (X.lock === c.foe) X.lock = null; }
   }
   /** Is there floor here at his level for a body this wide, and nothing standing in it? Its height, or null. */
-  const pa = V(P.pos), pb = V(P.pos), room = (x, z, y, R) => {
-    const h = X.floorBelow(x, y + 1.2, z, 2); if (!h || Math.abs(h.point.y - y) > 0.4) return null; const w = lib.waterAt(x, z, h.point.y); if (w !== null && w > h.point.y + 0.3) return null;
+  const pa = V(P.pos), pb = V(P.pos), room = (x, z, y, R, up_ = 0.4) => {
+    const h = X.floorBelow(x, y + 0.8 + up_, z, 1.6 + up_); if (!h || Math.abs(h.point.y - y) > up_) return null; const w = lib.waterAt(x, z, h.point.y); if (w !== null && w > h.point.y + 0.3) return null;
     for (const up of [0.45, 0.95]) { pa.set(x, h.point.y + up, z); for (let k = 0; k < 8; k++) if (X.solidBetween(pa, pb.set(x + Math.sin(k * 0.785) * R, pa.y, z + Math.cos(k * 0.785) * R))) return null; }
     return h.point.y;
   };
@@ -101,9 +101,19 @@ export default async function make(X) {
     }
     return V(c.arena.foe);
   }
+  /** And what he lets fall: a pace to one side of him and nearer her, in the clear, so it's there to be seen when he has sat
+   *  down. Not behind him, not half in a wall. (finds.js lays a piece this far one way of the mark, and a tool as far the other.) */
+  const LAID = 0.75; function lay(c, at) {
+    const mine = [...(G.one(`piece/${c.id}`, 'isPiece') ? ['piece'] : []), ...(TOOL[c.id] || [])], R = (c.m.def.r || 0.5) + 0.4, a0 = Math.atan2(P.pos.x - at.x, P.pos.z - at.z), p = V(at); if (!mine.length) return;
+    const good = (x, z, up, before = 0.2) => { const y = room(x, z, at.y, 0.4, up); if (y === null) return false; const w = lib.waterAt(x, z); return (w === null || y > w - 0.3) && Math.hypot(x - at.x, z - at.z) > R && (x - at.x) * Math.sin(a0) + (z - at.z) * Math.cos(a0) > before && X.regionOf(pb.set(x, y, z)) === c.place && !X.solidBetween(pa.set(at.x, at.y + 0.7 + up * 0.5, at.z), pb.set(x, y + 0.5, z)); };
+    for (const up of [0.4, 1.05]) for (const far of [0.75, 1.25, 1.9, 2.6]) for (let k = 0; k < 12; k++) {
+      const a = a0 + (k % 2 ? 1 : -1) * (0.85 + (Math.floor(k / 2) - 2) * 0.22), x = at.x + Math.sin(a) * (R + far), z = at.z + Math.cos(a) * (R + far), m = mine[0] === 'piece' ? x - LAID : x + LAID; // so the first of them comes down at x, z
+      if (!good(x, z, up) || mine.length > 1 && !good(m - LAID, z, up, -0.6)) continue; body.flag(`finds/fell/${node(c.id)}`, [m, at.y, z, 0.1].map((n) => +n.toFixed(2))); return;
+    }
+  }
   function down(c) { // the world has it from the blow itself (a page shut in the next second and a half had her fight him again); the scene comes after
     const f = beat(c), was = c.m.falls?.(c.foe) || c.foe.pos, at = c.m.def.seg ? ground(c, was) : clear(c, ground(c, was)); c.back = at === was ? null : at; body.flag(`captains/fell/${c.id}`, [at.x, at.y, at.z, c.foe.face].map((n) => +n.toFixed(2)));
-    X.stop = Math.max(X.stop, 0.12); X.shake = 0.5; wonT = 1.6; c.won = f; G.fire(f);
+    X.stop = Math.max(X.stop, 0.12); X.shake = 0.5; wonT = 1.6; c.won = f; lay(c, at); G.fire(f);
   }
 
   // ------------------------------------------------ after: he sits where he fell, or where the world has put him
@@ -147,6 +157,15 @@ export default async function make(X) {
     }
     return null;
   }
+
+  /** Spared, and what would turn him isn't anything she has: his eye goes to the food she's carrying, and away again. Nothing said. */
+  function looks(c, h, dt) {
+    const d = c.restPos.distanceTo(P.pos);
+    if (d > 5.5) c.eyed = false; else if (!c.eyed && d < 2.8 + (c.m.def.r || 0.5) && !step && !c.talk && P.mode === 'walk') { c.eyed = true; if (c.restAt === c.place && G.one(node(c.id), 'sparedBy') === PAGE && X.crews.held?.().length && !answer(c)) c.look = { t: 0 }; }
+    if (!c.look) return; const t = (c.look.t += dt), her = clamp(turn(c.rest.root.rotation.y, Math.atan2(P.pos.x - c.restPos.x, P.pos.z - c.restPos.z)), 1), off = her > 0 ? -0.75 : 0.75, k = (a, b) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+    c.nod = her * k(0.4, 0.75) + (off - her) * k(1.7, 2.2) - off * k(3.3, 3.9); h.rotation.y += c.nod; if (t > 3.9) c.look = null;
+  }
+  const clamp = (x, m) => Math.max(-m, Math.min(m, x));
 
   function sync() {
     for (const c of all.values()) {
@@ -195,7 +214,7 @@ export default async function make(X) {
       }
       for (const c of all.values()) {
         const d = near(c), beaten = api.beaten(c.id);
-        if (c.rest) { c.rest.root.visible = (d < 60 || c.restAt !== c.place) && !out(c); if (c.rest.root.visible) { if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); } }
+        if (c.rest) { c.rest.root.visible = (d < 60 || c.restAt !== c.place) && !out(c); if (c.rest.root.visible) { const h = c.rest.j?.head; if (h && c.nod) h.rotation.y -= c.nod; c.nod = 0; if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); if (h) looks(c, h, dt); } }
         if (c.won) { c.m.step?.(dt, c.foe); if (c.back) c.foe.pos.lerp(c.back, Math.min(1, dt / Math.max(dt, wonT))); continue; } // he's going down
         if (beaten) continue;
         if (!c.foe) { if (d < 45 && X.sys.combat) put(c); continue; }
@@ -203,7 +222,7 @@ export default async function make(X) {
         if (c === fight) {
           c.m.step?.(dt, c.foe);
           const out = c.m.out?.(P.pos) || d > c.arena.r + 7 || Math.abs(P.pos.y - c.arena.center.y) > 7 || G.at() !== c.place; c.away = out ? c.away + dt : 0;
-          if (c.away > (X.time - struck < 5 ? 7 : 3) || !body.alive) leave(false); // knocked out of a doorway isn't leaving
+          if (c.away > (X.time - struck < 5 ? 7 : 3) || !body.alive || P.mode !== 'walk' && G.at() !== c.place) leave(false); // knocked out of a doorway isn't leaving; gone down a well is
           continue;
         }
         if (d < 30) c.m.waits?.(dt, c.foe);
@@ -212,4 +231,5 @@ export default async function make(X) {
     },
   }));
 }
+const TOOL = { gnaw: ['tool/billhook'], ninefold: ['tool/mattock'] }; // what else they drop
 const HOME = { gnaw: 'place/mill', buzzard: 'place/ashbridge', ratking: 'place/culvert', hollowhorn: 'place/barnloft', ninefold: 'place/barrowhalls', stillwater: 'place/heron', brackwater: 'place/pollard', oldsmoke: 'place/burning', chatterjack: 'place/granary', tally: 'place/granary' };

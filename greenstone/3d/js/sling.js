@@ -6,7 +6,8 @@
 //
 // Whose it is is the world's (tool/sling heldBy her). The throw is combat.js's shot, so what an acorn does to a beast is
 // what any blow does. It takes breath, as a blow does. With no acorn, or no breath to swing one, nothing's said: the cord
-// cracks with nothing in it, and she looks in her empty paw. Says: sling { charged } · snap { why: 'acorns' | 'breath' }.
+// cracks with nothing in it, and she looks in her empty paw. Says: sling { charged } · snap { why: 'acorns' | 'breath' } ·
+// acorn { pos }, where it fetched up (there's one who can't leave it lying: captains/chatterjack.js).
 const WIND = 0.3, FULL = 0.95, REST = 0.36, PEEK = 0.2, DRY = 0.78; // whirled; whirled full, once she knows how; after; held this long, the camera comes in; how long she looks at nothing
 const QUICK = { dmg: 5, poise: 8, knock: 1.6, stun: 1.3, speed: 21, br: 12 };
 const CHARGED = { dmg: 16, poise: 45, knock: 7, stun: 2, speed: 30, br: 22, heavy: true };
@@ -68,7 +69,7 @@ export default function make(X) {
     const c = combat(), K = full ? CHARGED : QUICK, f = target; aimAt(K.speed);
     if (!TRY) body.acorns(-1, 'sling');
     // A plain acorn stings a bird that's already falling on her, and doesn't stop it. A charged one does.
-    c.fx.shot({ kind: 'acorn', side: 'page', by: 'sling', pos: from, vel: dir.clone().multiplyScalar(K.speed), dmg: K.dmg, heavy: K.heavy, knock: K.knock, stun: K.stun, life: 2, get poise() { return !full && diving(f) ? 0.01 : big(f) ? (f.firm > 0 ? 0.01 : full ? 50 : 26) : K.poise; } });
+    c.fx.shot({ kind: 'acorn', side: 'page', by: 'sling', pos: from, vel: dir.clone().multiplyScalar(K.speed), dmg: K.dmg, heavy: K.heavy, knock: K.knock, stun: K.stun, life: 2, onEnd: (p) => bus.emit('acorn', { pos: p }), get poise() { return !full && diving(f) ? 0.01 : big(f) ? (f.firm > 0 ? 0.01 : full ? 50 : 26) : K.poise; } });
     body.s.breath = Math.max(-10, body.s.breath - K.br); if (c.me) { c.me.wait = Math.max(c.me.wait, 0.6); c.me.drawn = X.time; }
     if (full) { c.fx.flash(from, WHITE, { size: 0.8, t: 0.12 }); X.shake = Math.max(X.shake, 0.1); }
     bus.emit('sling', { charged: full }); state = 'thrown'; t = 0;
