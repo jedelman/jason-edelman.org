@@ -25,7 +25,6 @@ const WORDS = {
   spare: 'Spare {name}',                             // new
   offer: 'Offer {name} {gift}',                      // new
   untie: 'Untie the knot',                           // new
-  down: '{name} is down',                            // new
   spared: 'the page spares {name}',                  // new
   turned: '{name} leaves for the Library\'s table',  // new
   beaten: 'the page beats {name}',                   // new
@@ -36,7 +35,7 @@ export default async function make(X) {
   const all = new Map(), node = (id) => `captain/${id}`, V = (v) => new THREE.Vector3(v.x, v.y, v.z);
   const words = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const api = { arena: (id) => all.get(id)?.arena, foe: (id) => all.get(id)?.foe || null, beaten: (id) => G.one(node(id), 'beaten') === YES, all };
-  let fight = null, wonT = 0, struck = -9; bus.on('hurt', () => { struck = X.time; });
+  let fight = null, wonT = 0, struck = -9, owed = null; bus.on('hurt', () => { struck = X.time; });
 
   await Promise.all(IDS.map(async (id) => {
     let m;
@@ -195,8 +194,9 @@ export default async function make(X) {
         if (c.restAt === c.place && G.may(f).fired) return { text: words(WORDS.spare, { name: c.name }), f, rank: 1.3, news: true, at, d, go: () => { ui.notice(''); before(c, () => { X.sys.combat.act?.('offer', 1.2); const said = say(c, 'spare'); bus.emit('spared', { id: c.id }); return said; }); } };
         const a = c.restAt === c.place && answer(c);
         if (a) return { text: a.text, f: a.f, rank: 1.3, news: true, at, d, go: () => before(c, () => { X.sys.combat.act?.('offer', 1.4); const said = say(c, 'turn'); bus.emit('turned', { id: c.id }); return said; }) };
-        const idle = lines(c, c.restAt === LIBRARY ? 'turned' : G.one(node(c.id), 'sparedBy') === PAGE ? 'spared' : 'idle');
-        if (idle) return { text: `Speak with ${c.name}`, rank: c.restAt === c.place ? 1 : !c.heard ? 1.3 : X.sys.companions?.can(node(c.id)) ? 0.95 : 1, news: c.restAt !== c.place && !c.heard, at, d, go: () => { c.heard = c.restAt !== c.place; P.face = Math.atan2(c.restPos.x - P.pos.x, c.restPos.z - P.pos.z); ui.say(c.name, idle); } }; // at the Library, once she's had his word, asking him along comes first (companions.js): under 1, or at arm's length the two are level and the old words keep it (main.js, standing)
+        const key = c.restAt === LIBRARY ? 'turned' : G.one(node(c.id), 'sparedBy') === PAGE ? 'spared' : 'idle', who = X.sys.people, once = key === 'turned' && /^(tally|ratking)$/.test(c.id); // (the bread and the broth are the supper's, and said once)
+        const idle = !who?.spent?.(node(c.id), once ? 'end' : key) && (!once || who?.facts?.().feast) && lines(c, key); // nobeast says a thing a third time (people.js, spent)
+        if (idle) return { text: `Speak with ${c.name}`, rank: c.restAt === c.place ? 1 : !c.heard ? 1.3 : X.sys.companions?.can(node(c.id)) ? 0.95 : 1, news: c.restAt !== c.place && !c.heard, at, d, go: () => { who?.took?.(node(c.id), once ? 'end' : key); c.heard = c.restAt !== c.place; P.face = Math.atan2(c.restPos.x - P.pos.x, c.restPos.z - P.pos.z); ui.say(c.name, idle); } }; // at the Library, once she's had his word, asking him along comes first (companions.js): under 1, or at arm's length the two are level and the old words keep it (main.js, standing)
       }
       return null;
     },
@@ -205,12 +205,13 @@ export default async function make(X) {
       if (f.machine === 'custom/sparing') return f.transition === 'spare' ? words(WORDS.spared, { name: X.named(f.params.captain) }) : f.transition === 'turn' || f.transition === 'untie' ? words(WORDS.turned, { name: X.named(f.params.captain) }) : '';
     },
     /** While a talk holds the world he goes on breathing. */
-    still(dt) { for (const c of all.values()) if (c.rest?.root.visible) { if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); } },
+    still(dt) { if (owed) owed.none = 0; for (const c of all.values()) if (c.rest?.root.visible) { if (c.m.seat) c.m.seat(c.rest, dt, c); else c.rest.pose(dt, { speed: 0, run: 0, act: { a: 'sit' } }); } },
     update(dt) {
       if (step) stepping(dt);
+      if (owed) { owed.t += dt; owed.none = step || owed.c.talk || X.sys.murmur?.now?.who === node(owed.c.id) ? 0 : owed.none + dt; if (owed.t > 3.6 && owed.none > 1.4) { ui.toast(owed.text); owed = null; } } // what he'd had of hers is told her when he's done speaking, and not over him
       if (wonT > 0 && (wonT -= dt) <= 0) {
         const c = fight || [...all.values()].find((q) => q.won); wonT = 0;
-        if (c?.won) { c.won = null; leave(true); take(c); ui.notice(words(WORDS.down, { name: c.name }), ''); sync(); }
+        if (c?.won) { c.won = null; if (c.foe?.owned) owed = { c, text: c.foe.owned, t: 0, none: 0 }; leave(true); take(c); sync(); }
       }
       for (const c of all.values()) {
         const d = near(c), beaten = api.beaten(c.id);

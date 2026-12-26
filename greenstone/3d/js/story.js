@@ -24,7 +24,7 @@ const PAGE = 'player/page', LIBRARY = 'place/library', YES = 'status/yes', BELL 
 const WORDS = {
   speak: ['Speak with {who}', 'people.js'],
   all: ['That’s all of her. Stand back.', 'v1'], there: ['There. A bit flat. She’ll do.', 'v1'],
-  hill: ['Can’t ring her with his lot at the gates. Go up the hill and see him first.', 'people.js'], ringNow: ['Ring her, page. Go on.', 'v1'],
+  hill: ['Can’t ring her with his lot at the gates.', 'people.js'], ringNow: ['Ring her, page. Go on.', 'v1'],
   ring: ['Ring Mercy', 'v1'], rings: ['Mercy rings', 'v1'], letters: ['I CALL ALL TO SUPPER AND ALL TO SLEEP.', 'v1'],
   shelf: ['First put the ledger on the shelf, with the others.', 'new'], left: ['The fox’s ledger is still up at the Granary.', 'new'],
   again: ['Ring her again', 'new'], sit: ['Sit down', 'new'], pages: ['Read what Rue’s writing', 'new'], set: ['Set {it} on the shelf', 'finds.js'],
@@ -143,14 +143,11 @@ export default function make(X) {
   function live(b, dt) {
     b.t += dt; if (b.up && !b.path) b.up(b, dt);
     if (b.path) walk(b, dt); else if (b.s.act !== b.act) { b.s.speed = b.s.run = 0; b.s.act = b.act.a ? b.act : null; }
-    b.rig.pose(dt, b.s); b.rig.root.rotation.y = b.face; if (b.hark > 0 || b.ear > 0.01) hark(b, dt); if (b.over) { b.over(b.rig.j, b, dt); return; }
+    b.rig.pose(dt, b.s); b.rig.root.rotation.y = b.face; if (b.over) { b.over(b.rig.j, b, dt); return; }
     if (b.eats && !b.path && b.rig.j.armR && b.rig.j.foreR) { // a hand to the bowl and up again, and now and then a word to the next one
       const a = Math.max(0, Math.sin(b.t * 1.1)), j = b.rig.j; j.armR.rotation.x = -0.7 - a * 0.55; j.foreR.rotation.x = -0.7 - a * 1.0; j.armL.rotation.x = -0.85; j.foreL.rotation.x = -0.75; if (j.head) j.head.rotation.y += Math.sin(b.t * 0.37 + b.h) * 0.5;
     }
   }
-
-  /** Its head up, and round to the bell, while she's sounding. */
-  function hark(b, dt) { b.hark -= dt; b.ear = (b.ear || 0) + ((b.hark > 0 ? 1 : 0) - (b.ear || 0)) * Math.min(1, dt * 5); b.s.look = undefined; const h = b.rig.j.head; if (h) { const a = Math.atan2(F.x - b.pos.x, F.z - b.pos.z) - b.face; h.rotation.y += (Math.max(-1.3, Math.min(1.3, Math.atan2(Math.sin(a), Math.cos(a)))) - h.rotation.y) * b.ear; h.rotation.x += (-0.3 - h.rotation.x) * b.ear; } }
 
   // ================================================================ the table
   // In the yard before the hall's open side, so the fire is behind it. The crews sit along the north of it; the captains,
@@ -263,7 +260,9 @@ export default function make(X) {
   const over = () => state() === 'rung' && !!body.flag('story/ended') && (!play || !!play.morning) && !folkHere();
   function homeward() { for (const k in FOLK) { const f = { machine: 'custom/supper', transition: 'goHome', params: { folk: `folk/${k}`, place: `place/${FOLK[k]}` } }; if (G.may(f).fired) G.fire(f); } }
   bus.on('rest', () => { if (state() === 'rung' && body.flag('story/ended')) { homeward(); X.sys.people?.gather?.(); if (over()) days(); } }); // in the dark, where nobeast's seen to go
-  bus.on('begin', () => { if (asleep()) homeward(); }); // or if she shut the book on them while they were going to bed
+  /** She has slept, and it's a morning further on, whatever the calendar says: so everything that waits on the day after the supper is so (the land's `weeks`, and where Mercy hangs). */
+  const risen = () => { if (since() < 1) body.flag('sky/bell', (body.s.weeks || 0) - 1); };
+  bus.on('begin', () => { if (asleep()) { risen(); homeward(); hang(); } }); // or if she shut the book on them while they were going to bed
 
   // Over the top of a pose: each is (its joints, the beast, dt).
   const arms = (j, lx, lz, le, rx, rz, re) => { j.armL?.rotation.set(lx, 0, lz); if (j.foreL) j.foreL.rotation.x = le; j.armR?.rotation.set(rx, 0, rz); if (j.foreR) j.foreR.rotation.x = re; };
@@ -364,7 +363,7 @@ export default function make(X) {
   }
   function days() { // read each time the world changes, and set out again only when somebeast has come or gone, or it's another week
     dress.visible = true; linen.visible = food.visible = book.visible = own.visible = kit.visible = false; for (const s of sticks) s.visible = false; sacks.visible = !!G.one('food/grain', 'broughtBy') || G.at('food/grain') === LIBRARY; bring_(false); for (const w of wicks) if (w.on === dress_) burn(w, 0);
-    const wk = body.s.weeks || 0, winter = X.sky.season === 'season/winter', here = subjects((s, p) => s.startsWith('member/') && p === 'leans').filter((id) => G.at(id) === LIBRARY && G.one(id, 'leans') === 'pole/common'), caps = Object.keys(STAND_IN).filter((id) => beaten(id) && G.at(`captain/${id}`) === LIBRARY); // (whoever's out with her keeps its own work, or the whole yard would change places each time she asked one along)
+    const wk = body.s.weeks || 0, winter = X.sky.season === 'season/winter', here = subjects((s, p) => s.startsWith('member/') && p === 'leans').filter((id) => G.at(id) === LIBRARY && G.one(id, 'leans') === 'pole/common' && !X.crews.out.includes(id)), caps = Object.keys(STAND_IN).filter((id) => beaten(id) && G.at(`captain/${id}`) === LIBRARY); // (whoever's out with her keeps its own work, or the whole yard would change places each time she asked one along)
     const up = caps.includes('tally') && !!capOf('tally')?.rest, key = [wk, X.sky.season, up, ...here].join(); seated.length = 0;
     if (key !== day) {
       day = key; for (const b of mine.values()) if (!here.includes(b.id)) { b.rig.root.visible = false; b.job = ''; }
@@ -392,7 +391,7 @@ export default function make(X) {
   /** Down off it, and out from between them to where there's room, with the lens come round behind her: there's a fox on one side and a rat on the other. */
   function getUp() { P.face = Math.PI; X.ride({ kind: 'fall', look: V(STOOL.x, 0, T.z), pts: [[V(HERS + 0.25, SEAT + 0.12, T.z + 1.75), 3.4], [V(HERS + 0.8, 0.01, T.z + 3.1), 3.4]] }); cam.yaw = 0.95; cam.pitch = 0.3; cam.lookT = 0; }
   function armsOff() { const g = gear(), on = sitting(); if (!on) { stool = false; if (!play && feast?.visible && P.mode === 'walk' && Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z) < 0.6) getUp(); } if (g) { g.blade = !on && !!X.sys.combat?.gear?.blade; g.lid = !on && !!X.sys.combat?.gear?.lid; g.shard = !on && !!X.sys.combat?.gear?.shard; } if (kit) { kit.visible = on && feast.visible; for (const m of kit.children) m.visible = G.holds(m.userData.of); } }
-  const RUE = 'npc/rue'; let rue = null, shut = null, laid = false; // people.js's own Rue, moved up to the table: her words and all she knows come with her
+  const RUE = 'npc/rue'; let rue = null, shut = null, porter = null, laid = false; // people.js's own Rue, moved up to the table: her words and all she knows come with her
   function bring_(on) {
     const b = (X.sys.people?.cast || []).find((o) => o.id === RUE); if (!b) return;
     if (on && !rue) { if (!b.at || b.lent) return; rue = { b, at: b.at }; b.at = { ...b.at, pos: V(HERS - 1.02, SEAT, T.z + 1.2), face: Math.PI }; b.face = Math.PI; if (b.rig) { b.rig.root.position.copy(b.at.pos); b.rig.root.rotation.y = b.face; } }
@@ -630,17 +629,73 @@ export default function make(X) {
   /** What he has to say about it, while she's cast and hasn't been rung: over his head, once each. people.js has him say the second to her face, if she asks first. */
   function says() {
     if (state() !== 'cast') return null; const it = { who: 'npc/delve', r: 9, rank: 4, once: true, up: 1.5 }, sends = (to, w) => X.sys.people?.sends?.('npc/delve', to, w[0]);
-    if (!beaten('tally')) return { ...it, id: 'delve/hill', text: WORDS.hill[0], heard: () => sends('granary', WORDS.hill) };
+    if (!beaten('tally')) return { ...it, id: 'delve/hill', text: WORDS.hill[0] }; // (it's Rue who sends her up it)
     return mayRing() && G.at(LEDGER) === LIBRARY && !body.flag('said/delve/ring') ? { ...it, id: 'delve/ring', text: WORDS.ringNow[0], heard: () => { body.flag('said/delve/ring', 1); sends('ring', WORDS.ringNow); } } : null;
   }
   /** What's to be done before she's rung, while the fox's book isn't on the shelf: he says so each time she comes up to the bell, and there's nothing there to press till it is. */
   const first_ = () => (state() !== 'cast' || !beaten('tally') ? null : G.holds(LEDGER) ? WORDS.shelf : G.at(LEDGER) !== LIBRARY ? WORDS.left : null);
-  let told = false;
-  function atHer() { const d = Math.hypot(P.pos.x - F.x, P.pos.z - F.z); if (d > 11) told = false; else if (d < 7 && !told && !play && !casting && G.at() === LIBRARY && !ui.modal) { const w = first_(); told = !w || X.murmur?.({ id: `delve/no/${w === WORDS.shelf}`, who: 'npc/delve', text: w[0], r: 40, up: 1.5, over: true, heard: () => X.sys.people?.sends?.('npc/delve', w === WORDS.shelf ? 'ledger' : 'left', w[0]) }) !== false; } }
+  let told = false, minds = null; // minds: him, round from his anvil to say it, and what he's looking at is the book she has under her arm
+  function atHer(dt) {
+    if (minds) { minds.t += dt; if (minds.t > 4.2 || play || G.at() !== LIBRARY) { minds = null; giveBack('npc/delve'); } }
+    const w_ = X.sys.people?.where?.('npc/delve'), d = Math.min(Math.hypot(P.pos.x - F.x, P.pos.z - F.z), w_ ? Math.hypot(P.pos.x - w_.x, P.pos.z - w_.z) + 2 : 99); if (d > 11) told = false; else if (d < 7 && !told && !play && !casting && G.at() === LIBRARY && !ui.modal) { const w = first_(); told = !w || X.murmur?.({ id: `delve/no/${w === WORDS.shelf}`, who: 'npc/delve', text: w[0], r: 40, up: 1.5, over: true, heard: () => X.sys.people?.sends?.('npc/delve', w === WORDS.shelf ? 'ledger' : 'left', w[0]) }) !== false; if (w && told && !minds) { const b = borrow('npc/delve'), book = w === WORDS.shelf; if (b) { minds = { t: 0 }; b.act.a = null; b.up = (_, dt_) => { const f = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z); b.face += Math.atan2(Math.sin(f - b.face), Math.cos(f - b.face)) * Math.min(1, dt_ * 6); }; b.over = (j) => { const k = sm(minds ? minds.t / 0.5 : 0); if (j.head) j.head.rotation.x += (book ? 0.42 : 0) * k; }; } } } }
+  // Till the supper she hangs in the frame on the grass, where she was cast. The morning after it she's up in the tower (library.js has the beam up there, and
+  // the long rope that comes down to where hers did), and nobeast says a word about it. Up there she's drawn larger, to be read from the fields.
+  let loft = null; const LOW = V(F.x, F.y + BEAM - 1.8, F.z), bellAt = () => (loft ? loft.at : LOW), DUSK = C(0x6a4412);
   function hang() { // Mercy, and what's home of her, as the world has it
     const st = state(), whole = st === 'cast' || st === 'rung'; mercy.visible = whole && !casting; if (casting) return;
+    const top = (st === 'rung' && since() >= 1 && lib.tower?.bell) || null; if (top !== loft) { loft = top; mercy.rotation.order = 'YXZ'; mercy.position.copy(loft ? loft.at : v1.set(F.x, F.y + BEAM, F.z)); mercy.scale.setScalar(loft?.scale || 1); mercy.rotation.y = loft?.face || 0; bronze.emissive.setHex(0x201608); }
     const got = whole ? [] : subjects((s, p, v) => s.startsWith('piece/') && p === 'heldBy' && v.some((x) => x.node === 'npc/delve')).map(partOf);
-    stones.forEach((m, k) => { m.visible = got.includes(names[k]); m.position.copy(m.userData.home); m.rotation.set(0, m.userData.turn, 0); });
+    stones.forEach((m, k) => { if (knell?.k === k) return; /* he has it in his arms */ m.visible = got.includes(names[k]); m.position.copy(m.userData.home); m.rotation.set(0, m.userData.turn, 0); });
+  }
+
+  // ---------------------------------------------------------------- a piece goes in, and she sounds
+  // The news of a homecoming, and nobeast says it. Delve carries it in under the beam and sets it on its stone; he lifts his mallet, and there's a
+  // breath; and as much of her as there is sounds, the once (sound.js, mercy). The pieces shiver on their stones and the dust comes off them, and
+  // every head in the yard's up. When she has died away he says how many. All of it's inside six seconds, and the page has her feet the while.
+  const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'], STRIKE = 1.15, DIES = (n) => 1.9 + n * 0.14, SILL = [F.x - 3.75, F.z]; // and in between the legs of the frame, by the west one
+  let telling = null; // his count, that he has still to say
+  const tells = (dt) => { const D = X.sys.people?.WORDS?.delve, w = (telling.n === 7 ? D?.last : D?.keepon)?.[1]; /* with one to go he stops at the count */ if (!w || (telling.t -= dt) < 0 || G.at() !== LIBRARY) { telling = null; return; } if (!ui.modal && X.murmur?.({ id: `delve/keepon/${telling.n}`, who: 'npc/delve', text: w.replace('{n}', COUNT[telling.n]), r: 40, up: 1.5, over: true })) telling = null; };
+  let knell = null; // { n: how many she is now, k: which stone, b: him, t: since he got there, home: where he was, off: on his way back }
+  bus.on('fired', ({ f }) => { const n = f.machine === BELL && /^receive[1-7]$/.test(f.transition) ? Number(f.transition.slice(7)) : 0; if (!n || !ui.modal) return; /* (in the middle of a talk with him. By any other way it's only so) */ if (knell && !knell.b) { knell = null; hang(); } knell = { n, k: names.indexOf(partOf(f.params.piece)), b: null, t: -1 }; if (stones[knell.k]) stones[knell.k].visible = false; else knell = null; });
+  function sounds(dt) {
+    const q = knell, m = stones[q.k], at_ = m.userData.home, end = () => { knell = null; X.hushed = false; bronze.emissive.setHex(0x201608); giveBack('npc/delve'); hang(); };
+    if (!q.b) {
+      const b = q.b = G.at() === LIBRARY ? borrow('npc/delve') : null; if (!b) { knell = null; hang(); return; }
+      const ew = Math.abs(at_.x - F.x) > Math.abs(at_.z - F.z) + 0.3, s = ew ? V(F.x + Math.sign(at_.x - F.x) * 3.35, F.y, F.z) : V(F.x, F.y, F.z + Math.sign(at_.z - F.z) * 2.2); s.x += (at_.x - s.x) * 0.2; s.z += (at_.z - s.z) * 0.2; // between two of the stones, whichever pair it's one of
+      q.home = [b.pos.clone(), b.face]; const way = [V(...[SILL[0], F.y, SILL[1]])]; if (!(ew && at_.x < F.x)) { if (!ew) way.push(V(F.x - 1.5, F.y, F.z + Math.sign(at_.z - F.z) * 0.9)); way.push(s); } else way[0] = s;
+      let L = 0, p = b.pos; for (const v of way) { L += p.distanceTo(v); p = v; } b.path = way; b.pace = Math.max(2.3, L / 1.85); b.act.a = null; m.visible = true; X.hushed = true; X.sys.sound?.quiet?.(26);
+      b.over = (j) => { b.rig.show?.('hammer', q.t > 0.34); if (q.t < 0) { arms(j, -1.15, 0.12, -0.75, -1.15, -0.12, -0.75); if (j.chest) j.chest.rotation.x += 0.1; return; } if (q.off) return; // round it
+        const down = sm(q.t / 0.3) * (1 - sm((q.t - 0.34) / 0.3)), up = sm((q.t - 0.42) / 0.36), hit = sm((q.t - STRIKE + 0.1) / 0.1), rest = sm((q.t - STRIKE - 1.3) / 0.5); if (j.chest) j.chest.rotation.x += 0.62 * down - 0.14 * up * (1 - hit) + 0.34 * hit * (1 - rest);
+        const r = -0.75 - 1.85 * up * (1 - hit) - 0.35 * hit * (1 - rest); arms(j, -1.15 + 0.5 * up, 0.12 + 0.1 * up, -0.5, up > 0 ? r : -1.15, -0.12, -0.45 - 0.5 * up * (1 - hit)); if (j.head && hit > 0) j.head.rotation.x += 0.22 * (1 - rest); }; // and he listens to it
+    }
+    const b = q.b; if (q.off) { if (!b.path) end(); return; }
+    if (G.at() !== LIBRARY && !q.off) { end(); return; } // she has gone out
+    if (q.t < 0) { m.position.set(b.pos.x + Math.sin(b.face) * 0.62, F.y + 0.62, b.pos.z + Math.cos(b.face) * 0.62); m.rotation.set(0, b.face, 0); if (b.path) return; q.t = 0; b.s.speed = 0; q.from = [m.position.clone(), m.rotation.y]; }
+    const was = q.t; q.t += dt; const u = sm(q.t / 0.34), f = Math.atan2(at_.x - b.pos.x, at_.z - b.pos.z); b.face += Math.atan2(Math.sin(f - b.face), Math.cos(f - b.face)) * Math.min(1, dt * 12);
+    const over_ = q.t - STRIKE; if (over_ < 0) { m.position.lerpVectors(q.from[0], at_, u); m.position.y += Math.sin(u * Math.PI) * 0.12; const d = m.userData.turn - q.from[1]; m.rotation.y = q.from[1] + Math.atan2(Math.sin(d), Math.cos(d)) * u; }
+    if (was < 0.34 && q.t >= 0.34) { X.sys.sound?.cue?.('thud', {}, at_); X.sys.combat?.fx?.burst?.(v1.copy(at_), 5, 0xcabf9a, { up: 0.5, speed: 1, size: 0.07, g: 2, life: 0.5 }); }
+    if (over_ >= 0) {
+      if (was < STRIKE) { // there
+        X.sys.sound?.cue?.('mercy', { n: q.n, struck: true }, at_); prick(at_, DIES(q.n) - 0.2); X.sys.moments?.sway?.(1); if (q.n > 3) X.sys.moments?.daws?.(q.n * 2 - 5);
+        for (const o of stones) if (o.visible) for (const s of [-0.17, 0, 0.17]) X.sys.combat?.fx?.burst?.(v1.copy(o.position).add(v2.set(s, 0.14 + 0.06 * (s === 0), -s * 0.6)), 6, 0x8f8062, { up: 0.55, speed: 0.75, size: 0.034, g: 1.3, life: 1.2 }); }
+      const w = Math.exp(-over_ * 3.4 / DIES(q.n)); bronze.emissive.setHex(0x201608).lerp(GLINT, 0.8 * w * w);
+      stones.forEach((o, k) => { if (!o.visible) return; const a = w * (k === q.k ? 0.07 : 0.045), e = over_ * 74 + k * 1.7; o.position.copy(o.userData.home); o.position.y += Math.abs(Math.sin(e)) * a * 0.35; o.rotation.set(Math.sin(e * 0.9) * a, o.userData.turn, Math.sin(e) * a); });
+      if (over_ > DIES(q.n)) { hangs(); X.hushed = false; telling = { n: q.n, t: 5 }; // and only then
+        q.off = true; const [h] = q.home; b.over = null; b.pace = 1.9; b.path = Math.hypot(b.pos.x - h.x, b.pos.z - h.z) < 2.4 ? [h.clone()] : [V(SILL[0], F.y, SILL[1]), h.clone()]; b.then = (o) => { o.face = q.home[1]; }; }
+    }
+    function hangs() { bronze.emissive.setHex(0x201608); stones.forEach((o) => { o.position.copy(o.userData.home); o.rotation.set(0, o.userData.turn, 0); }); }
+  }
+  // Every head in the yard, up and round to where a sound came from, over the top of whatever its owner's at: one after another, the near ones
+  // first. all: false is a head here and a head there.
+  const GLINT = C(0xb07a24), ears = [];
+  function prick(from, secs, all = true) {
+    ears.length = 0; const add = (rig, h) => { const r = rig?.root, j = rig?.j?.head; if (!j || !r.visible || (!all && h % 3 === 1)) return; const d = Math.hypot(r.position.x - from.x, r.position.z - from.z); if (d < 62) ears.push({ r, j, from: from.clone(), t: -0.12 - d / 90 - (h % 5) * 0.07, secs: secs * (all ? 1 : 0.8 + (h % 4) * 0.12), k: 0 }); };
+    (X.sys.people?.cast || []).forEach((b, i) => { if (b.at && !b.lent) add(b.rig, i); }); let i = 1; for (const b of mine.values()) if (b.act.a !== 'sleep' && !b.path) add(b.rig, b.h); for (const b of lent.values()) if (b.id !== 'npc/delve') add(b.rig, b.h);
+    for (const b of X.sys.companions?.all?.values() || []) add(b.rig, i++); for (const b of X.crews?.beasts?.values() || []) if (b.f?.g.visible) add(b.f.rig, i++); for (const c of X.sys.captains?.all?.values() || []) add(c.rest, i++);
+  }
+  function listens(dt) {
+    for (let i = ears.length - 1; i >= 0; i--) { const e = ears[i]; e.t += dt; const on = e.t > 0 && e.t < e.secs; e.k += ((on ? 1 : 0) - e.k) * Math.min(1, dt * (on ? 9 : 3.5)); if (e.t > e.secs && e.k < 0.02) { ears.splice(i, 1); continue; } if (e.k < 0.01) continue;
+      const p = e.r.position, a = Math.atan2(e.from.x - p.x, e.from.z - p.z) - e.r.rotation.y, lift_ = Math.min(0.8, 0.22 + Math.max(0, e.from.y - p.y - 1.2) / Math.max(4, Math.hypot(e.from.x - p.x, e.from.z - p.z))); e.j.rotation.y += (Math.max(-1.25, Math.min(1.25, Math.atan2(Math.sin(a), Math.cos(a)))) - e.j.rotation.y) * e.k; e.j.rotation.x += (-lift_ - e.j.rotation.x) * e.k; }
   }
 
   // ---------------------------------------------------------------- the ledger, on the shelf with the others
@@ -652,10 +707,12 @@ export default function make(X) {
     const cover = (s) => small((B, m) => { B.box(m, s * 0.18, -0.03, 0, 0.36, 0.03, 0.5, C(0xb0301e), { solid: false, bottom: true }); if (s < 0) for (const x of [-0.13, -0.21]) B.box(m, x, -0.036, 0, 0.035, 0.006, 0.26, C(0xe8c040), { solid: false, bottom: true }); });
     const L = new THREE.Group(), R = new THREE.Group(), page = new THREE.Group(); L.add(cover(-1), leaf(-1, true)); R.add(cover(1), leaf(1, true)); page.add(small((B, m) => { B.quad(m, V(0, 0, 0.22), V(0.33, 0, 0.22), V(0.33, 0, -0.22), V(0, 0, -0.22), C(0xfaf2da), false); B.quad(m, V(0, 0, -0.22), V(0.33, 0, -0.22), V(0.33, 0, 0.22), V(0, 0, 0.22), C(0xeadfc0), false); })); g.add(L, R, page); layer.add(g); return (tome = { g, L, R, page });
   }
+  /** Tally's ledger, where finds.js has it on the shelf. */
+  let spine_ = null; const spine = () => { const sh = X.sys.finds?.shelf; if (spine_ || !sh) return spine_; if ((spine_ = X.sys.finds.spine || null)) return spine_; v3.set(sh.x - 0.08, sh.y + 1.12, sh.z + 0.34); X.scene.traverse((o) => { if (o.isMesh && o.position.distanceToSquared(v3) < 1e-4) spine_ = o; }); return spine_; };
   function shelve() {
     const sh = X.sys.finds?.shelf; if (play || casting || !sh || G.at(LEDGER) !== LIBRARY) return false;
     const at_ = V(sh.x, sh.y, sh.z), bk = volume(), y = at_.y + 1.18, x = at_.x - 0.95, z = at_.z, was = P.pos.clone(), shut = (k) => { bk.L.rotation.z = -1.5 * k; bk.R.rotation.z = 1.5 * k; };
-    let theirs = null; v3.set(sh.x - 0.08, sh.y + 1.12, sh.z + 0.34); X.scene.traverse((o) => { if (o.isMesh && o.position.distanceToSquared(v3) < 1e-4) theirs = o; }); // the one finds.js has there: it isn't, till it is
+    const theirs = spine(); // the one finds.js has there: it isn't, till it is
     begin({
       id: 'shelf', len: 5.4, kind: 'reach', stand: [at_.x - 1.5, 0.02, at_.z + 0.9, Math.PI / 2], book: true,
       shots: [shot(0, 5.6, [x - 0.95, y + 0.95, z - 0.55], [x + 0.25, y - 0.12, z + 0.02], [x - 0.75, y + 0.55, z - 0.75], [x + 0.75, y + 0.02, z + 0.02], { open: true, back: 0.25 })],
@@ -742,11 +799,15 @@ export default function make(X) {
         for (const c of cast) if (c.folk && folk.some(([, p]) => p.member === c.folk) && c.at) { const b = borrow(c.id); if (!b) continue; const home_ = V(c.at.pos.x, c.at.pos.y, c.at.pos.z); b.held = true; b.home = [home_, c.at.face]; b.from = [2 + (i % 3) * 0.9, 27.5 + (i % 2), Math.PI]; b.go = round_(home_); b.pace = 2.7; b.wait = ALONE - 0.6 + i * 0.32; b.then = null; b.end = () => { b.held = false; giveBack(b.id); }; b.rig.root.visible = false; i++; walkers.push(b); }
         // (round the outside of whoever's sat, and in from behind: nobeast walks over the food)
         function round_(to) { const c = X.sys.people?.spotOf?.('people/supper') || { x: 5.5, z: 18.5 }, a = Math.atan2(to.x - c.x, to.z - c.z), n = Math.max(1, Math.ceil(Math.abs(a) / 0.7)), way = []; for (let k = 0; k <= n; k++) way.push(V(c.x + Math.sin(a * k / n) * 5.6, to.y, c.z + Math.cos(a * k / n) * 5.6)); return [...way, to]; }
-        // Rue, out of the hall with the fox's book under her arm: she's had it down off its shelf again. Open by the page's place it goes, and she sits by her
+        // the fox's book, down off its shelf again: a mouse has it on top of its head, down the bare boards to the page's place, and it's the larger of the two. It lays it there, and has it open
         function fetch() {
-          const b = borrow(RUE); laid = false; if (!b) return; b.rig.show('book', false); b.rig.held = null; shut = shut || small((K, c) => { K.box(c, 0, 0, 0, 0.13, 0.62, 0.46, C(0x6a2018), { solid: false, bottom: true }); K.box(c, 0, 0.02, 0.02, 0.09, 0.58, 0.45, C(0xf4ead0), { solid: false }); for (const y of [0.12, 0.42]) K.box(c, 0, y, -0.01, 0.14, 0.05, 0.465, C(0xd8a840), { solid: false }); });
-          shut.position.set(0.3, 0.16, 0.06); shut.rotation.set(0.12, 0, 0.14); b.rig.root.add(shut); b.held = true; b.from = [HERS - 1.6, T.z + 5.4, 2.6]; b.go = [V(HERS + 0.95, 0, T.z + 2.6), V(HERS + 0.95, 0, T.z + 1.5)]; b.pace = 1.9; b.wait = 0.35; walkers.push(b);
-          b.end = () => { b.over = null; shut.removeFromParent(); laid = true; table(); b.path = [V(HERS + 0.9, 0, T.z + 2.5), V(HERS - 0.95, 0, T.z + 2.4), V(HERS - 1.02, 0, T.z + 1.75)]; b.then = () => { put(b, HERS - 1.02, SEAT, T.z + 1.2, Math.PI); b.act.a = 'sit'; }; };
+          laid = false; if (!porter) { const rig = makeBeast('mouse', { size: 0.62, fur: 0xb98a5a, cloth: 0x7c6a54 }); porter = { rig, h: 5, pos: rig.root.position, act: { a: null }, s: { speed: 0, run: 0, act: null, look: undefined }, up: null, eats: false, cap: true }; }
+          shut = shut || small((K, c) => { K.box(c, 0, 0, 0, 0.13, 0.62, 0.46, C(0x6a2018), { solid: false, bottom: true }); K.box(c, 0, 0.02, 0.02, 0.09, 0.58, 0.45, C(0xf4ead0), { solid: false }); for (const y of [0.12, 0.42]) K.box(c, 0, y, -0.01, 0.14, 0.05, 0.465, C(0xd8a840), { solid: false }); });
+          const b = porter, k = 1.4 / 0.62, top = b.rig.height + 0.08 * k, at_ = HERS + 0.95 + 0.72; let t = -1; b.t = 0; b.done = false; b.held = true; layer.add(b.rig.root); b.rig.root.visible = false; b.rig.root.add(shut); shut.scale.setScalar(k); shut.rotation.set(0, 0.2, Math.PI / 2); shut.position.set(0.31 * k, top, 0);
+          b.from = [HERS + 5.4, T.z + 0.16, -Math.PI / 2, T.y]; b.go = [V(at_, T.y, T.z + 0.16)]; b.pace = 1.75; b.wait = 0.25; walkers.push(b);
+          b.bears = (j, _, dt) => { if (t > 0.6) return; arms(j, -2.75, 0.35, -0.3, -2.75, -0.35, -0.3); if (t < 0) { shut.position.y = top + Math.abs(Math.sin(b.t * 12)) * 0.03 * k; return; } t += dt; const u = sm(t / 0.45); shut.position.set(0.31 * k, top * (1 - u) + 0.09 * k * u + Math.sin(u * Math.PI) * 0.1, (0.72 / 0.62) * u); shut.rotation.y = 0.2 * (1 - u); arms(j, -2.75 + 1.7 * u, 0.35 - 0.2 * u, -0.3, -2.75 + 1.7 * u, -0.35 + 0.2 * u, -0.3); if (j.chest) j.chest.rotation.x += 0.7 * u;
+            if (t > 0.6) { shut.removeFromParent(); laid = true; table(); X.sys.sound?.cue?.('page', {}, b.pos); b.held = false; b.path = [V(HERS + 6.4, T.y, T.z + 0.16)]; b.pace = 1.9; b.then = () => { b.rig.root.visible = false; }; } };
+          b.end = () => { t = 0; };
         }
         // the crews
         const all = subjects((s, p) => s.startsWith('member/') && p === 'leans'), brings = list.filter(([t]) => t === 'bring'), said = new Set(); let k = 0;
@@ -771,13 +832,12 @@ export default function make(X) {
       step(t, dt) {
         let busy = false;
         for (const b of walkers) { if (b.done) continue; busy = true; if (t < b.wait) continue;
-          if (!b.go) { continue; } if (b.from) { put(b, b.from[0], 0, b.from[1], b.from[2]); b.path = b.go; b.from = null; b.then = () => { b.done = true; b.end(); }; } }
-        const r = lent.get(RUE); if (r && !laid && r.path) r.over = (j) => { j.armL.rotation.set(-0.35, 0, 0.5); j.foreL.rotation.x = -1.1; }; // round it
+          if (!b.go) { continue; } if (b.from) { put(b, b.from[0], b.from[3] || 0, b.from[1], b.from[2]); b.path = b.go; b.from = null; b.over = b.bears || null; b.then = () => { b.done = true; b.end(); }; } }
         if (!busy) { play.quiet += dt; if (play.quiet > 2.6) { finish(false); } }
       },
       end() { // whoever hadn't sat down has now, and the book's read
         for (const b of walkers) if (!b.done) { b.done = true; b.path = null; b.held = false; if (b.cap) layer.remove(b.rig.root); }
-        shut?.removeFromParent(); for (const id of [...lent.keys()]) giveBack(id);
+        shut?.removeFromParent(); if (porter) layer.remove(porter.rig.root); for (const id of [...lent.keys()]) giveBack(id);
         for (let n = 0; n < 4; n++) { const l = left().filter(([t]) => t !== 'open'); if (!l.length) break; fireAll(l); }
         X.sys.people?.gather?.(); table(); ending();
       },
@@ -823,7 +883,7 @@ export default function make(X) {
       },
       end() {
         Hd.g.visible = false; for (const x of [19.4, 25.2]) X.sys.moments?.door?.(x, 0); setStick(1); body.flag('story/ended', 1); body.save(); dark = 1; X.sky.show?.(null); loose = 0; body.flag('story/daw', 1);
-        table(); sitDown(); wait = 1.2; after = async () => { await ui.table?.(); ui.notice(WORDS.last[0], WORDS.walk[0]); }; // every bowl on it; and then she's let go
+        table(); sitDown(); body.flag('story/walk', 1); wait = 1.2; after = () => { ui.table?.(); }; // every bowl on it; and then she's let go
       },
     });
   }
@@ -836,6 +896,8 @@ export default function make(X) {
   // ---------------------------------------------------------------- the second ringing
   // AND ALL TO SLEEP. When she likes, any evening after: one low stroke, and nobeast says a word. Up from the table in ones
   // and twos, the lamps out one after another, and everybeast down where there's room; then the fields; the fox last.
+  /** The last of what the page has to say to whoever's reading, and the only thing it says after the bowls: when she has got up from among them and is out on the grass, with nobeast talking. */
+  function lets() { if (!body.flag('story/walk') || play || ui.modal || sitting() || P.mode !== 'walk' || X.speed < 1 || X.sys.murmur?.now || Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z) < 6) return; body.flag('story/walk', 0); ui.notice(WORDS.last[0], WORDS.walk[0]); }
   let loose = 99; // how long she's been about since the last card
   const mayLull = () => state() === 'rung' && !!body.flag('story/ended') && !asleep() && (loose > 40 || over() || X.sky.night > 0.5) && G.may(LULL).fired;
   const LAWN = [[8.4, 11.2, 0.3], [10.6, 10.9, -0.4], [12.7, 11.7, 0.9], [9.0, 16.6, 2.2], [14.9, 11.3, 0.1], [11.4, 17.4, -0.8], [7.2, 13.6, 1.4], [16.4, 13.2, -0.3], [13.4, 17.9, 0.5], [16.0, 16.8, 2.7], [6.6, 16.2, 0.7], [18.0, 11.6, 1.2], [18.2, 15.6, -1.1], [8.9, 19.0, 0.2]];
@@ -860,7 +922,8 @@ export default function make(X) {
     begin({
       id: 'lull', len: 44, kind: 'slide', stand: [HAND[0], F.y, HAND[1], Math.PI / 2], seen: [1.4, -1.6],
       shots: [
-        shot(0, 5.2, [16.4, 1.7, 17.4], [22.4, 2.3, 11.6], [17.4, 1.7, 17.0], [23.0, 2.7, 11.6], { up: [22.4, 2.4, 12] }),
+        loft ? { t0: 0, t1: 5.2, back: 0, open: true, fn: (t, e, l) => { const k = sm((t - 1.5) / 2.1), a = loft.at; e.set(27.2 - t * 0.1, 1.15, 19.6 - t * 0.12); l.set(HAND[0] + (a.x - HAND[0]) * k, 1.7 + (a.y - 2.6) * k, HAND[1] + (a.z - HAND[1]) * k); } } // from her paws, up the length of the rope
+          : shot(0, 5.2, [16.4, 1.7, 17.4], [22.4, 2.3, 11.6], [17.4, 1.7, 17.0], [23.0, 2.7, 11.6], { up: [22.4, 2.4, 12] }),
         shot(5.2, 8.6, [1.7, 1.75, T.z + 0.45], [4.3, 1.05, T.z + 0.85], [2.1, 1.6, T.z + 0.5], [4.5, 1.1, T.z + 0.9], { back: 0.1, up: [END[0], 1.0, END[1] - 0.3] }), // asleep, with the bell still going, over his shoulder
         shot(8.6, 15.4, [-21.4, 3.3, 5.4], [-9, 0.8, 9.6], [-18.6, 3.5, 5.0], [-4, 0.7, 9.6], { back: 0.1, up: [-13, 0.8, 9.4] }),
         shot(15.4, 20.6, [5.2, 2.7, 9.0], [12.4, 0.3, 14.4], [6.8, 2.4, 9.4], [12.8, 0.3, 14.2], { back: 0.2 }),
@@ -868,7 +931,7 @@ export default function make(X) {
         shot(23.0, 26.2, [RIDGE[0] + 4.2, 5.6, RIDGE[2] - 4.6], [RIDGE[0], 6.5, RIDGE[2]], [RIDGE[0] + 3.7, 5.7, RIDGE[2] - 4.1], [RIDGE[0], 6.5, RIDGE[2]], { back: 0.3, open: true }),
         shot(26.2, 30.6, [-67.5, 2.4 + lib.height(-67.5, 2), 2.6], [-76, 0.5 + lib.height(-76, -4), -4.2], [-68.6, 2.0 + lib.height(-68.6, 1.6), 1.8], [-76, 0.5 + lib.height(-76, -4), -4.2], { back: 0.25 }),
         shot(30.6, 36.2, [foxAt.x - 2.7, 1.8, T.z - 0.2], [foxAt.x, 1.2, foxAt.z - 0.5], [foxAt.x - 2.1, 1.35, T.z + 0.05], [foxAt.x, 0.92, foxAt.z - 0.6], { back: 0.4, up: [foxAt.x, 1.05, foxAt.z - 1.0] }), // down the table, and the bell behind him
-        { t0: 36.2, t1: 38.8, open: true, back: 0, fn: (t, e, l) => { const k = sm(t / 3); e.set(-6 + k, 1.6, 8 + k); l.set(10 - k * 2, 17 + k * 7, -1); } }, // up past the tower, to what's over it
+        { t0: 36.2, t1: 38.8, open: true, back: 0, fn: (t, e, l) => { const k = sm(t / 3); if (loft) { e.set(-22.4 + k * 0.7, 1.7, 13.8); l.set(11 - k, 17.5 + k * 6, 0); return; } e.set(-6 + k, 1.6, 8 + k); l.set(10 - k * 2, 17 + k * 7, -1); } }, // up past the tower, to what's over it: and past her, if she's there
         shot(38.8, 41.2, [H.x - 2.0, 1.25, H.z - 3.6], [H.x + 0.7, 0.45, H.z - 1.1], [H.x - 1.7, 1.15, H.z - 3.3], [H.x + 0.7, 0.45, H.z - 1.1], { back: 0.2 }),
         shot(41.2, 44.2, [2.6, 3.6, -2.4], [-10.5, 1.3, 12.4], [1.4, 3.3, -1.6], [-10.5, 1.4, 12.4], { back: 0.3, open: true }),
       ],
@@ -921,7 +984,7 @@ export default function make(X) {
     });
     function morning() { // and it's another day. The peoples have gone home by the time she's up
       if (!play && !N.g.visible) return; N.g.visible = false; hid.clear(); for (const o of up_.splice(0)) o.visible = true; for (const b of [brack, buz, owl]) if (b) layer.remove(b.rig.root); brack = buz = owl = null; for (const b of crowd) b.gone = false; for (const id of [...lent.keys()]) giveBack(id);
-      for (const l of lots) if (l.food) lift(l, 0); homeward(); X.sys.people?.gather?.(); if (play) play.morning = true; table(); X.sys.sound?.cue?.('bird', { kind: 'blackbird' }, v1.set(-4, 5, 4)); setTimeout(() => X.sys.sound?.cue?.('bird', {}, v2.set(-20, 6, 2)), 900);
+      for (const l of lots) if (l.food) lift(l, 0); risen(); homeward(); X.sys.people?.gather?.(); if (play) play.morning = true; table(); X.sys.sound?.cue?.('bird', { kind: 'blackbird' }, v1.set(-4, 5, 4)); setTimeout(() => X.sys.sound?.cue?.('bird', {}, v2.set(-20, 6, 2)), 900);
     }
     return true;
   }
@@ -942,11 +1005,9 @@ export default function make(X) {
     if (!rag) { rag = small((B, m) => { B.stem(m, 0, -0.34, 0, 0.13, 0.05, 0.3, C(0xf4ead0), { n: 5, solid: false }); B.lump(m, 0, 0, 0, 0.1, 0.09, 0.1, C(0xf4ead0), { n: 6, rings: 1, jitter: 0 }); }); layer.add(rag); } rag.visible = true; rag.position.copy(knots[links]); rag.rotation.set(Math.cos(t * 0.97 - 0.7) * 0.3, t * 0.4, Math.sin(t * 1.15 - 0.7) * 0.3); // a rag on the end of it, so it isn't trodden on: and that's what's seen to move, from the table
   }
   function toll() { // a head here and a head there, and back to whatever it was
-    pull(1.9); X.shake = 0.12; X.sys.sound?.toll?.({ vol: 0.42, dur: 9 });
-    for (const b of mine.values()) if (b.rig.root.visible && !b.path && b.h % 3 !== 1 && b.act.a !== 'sleep') b.hark = 2.4 + (b.h % 5) * 0.3;
-    for (const b of X.sys.people?.cast || []) if (b.at && b.i % 3 !== 1 && Math.hypot(b.at.pos.x - F.x, b.at.pos.z - F.z) < 45) b.watch = Math.max(b.watch, 1.8 + (b.i % 4) * 0.3);
+    pull(1.9); X.shake = 0.12; X.sys.sound?.toll?.({ vol: 0.42, dur: 9 }); prick(bellAt(), 2.8, false); if (loft) X.sys.moments?.daws?.(5);
   }
-  function glance() { const b = (X.sys.people?.cast || []).find((o) => o.id === 'npc/delve'), h = b?.rig?.root.visible && b.heed < 0.3 && b.rig.j.head, u = X.time % 8.5; if (!h || u > 2.6) return; const k = sm(u / 0.5) * (1 - sm((u - 1.9) / 0.6)) * (1 - b.heed), p = b.rig.root.position, a = Math.atan2(F.x - p.x, F.z - p.z) - b.face; h.rotation.y += (Math.max(-1.2, Math.min(1.2, Math.atan2(Math.sin(a), Math.cos(a)))) - h.rotation.y) * k; h.rotation.x += (-0.55 - h.rotation.x) * k; }
+  function glance() { const b = (X.sys.people?.cast || []).find((o) => o.id === 'npc/delve'), h = b?.rig?.root.visible && b.heed < 0.3 && b.rig.j.head, u = X.time % 8.5; if (!h || u > 2.6) return; const k = sm(u / 0.5) * (1 - sm((u - 1.9) / 0.6)) * (1 - b.heed), p = b.rig.root.position, B = bellAt(), a = Math.atan2(B.x - p.x, B.z - p.z) - b.face; h.rotation.y += (Math.max(-1.2, Math.min(1.2, Math.atan2(Math.sin(a), Math.cos(a)))) - h.rotation.y) * k; h.rotation.x += ((loft ? -0.8 : -0.55) - h.rotation.x) * k; }
   function stroke() { if (tug >= 0 || play) return; tug = 0; P.face = Math.atan2(TIP.x - P.pos.x, TIP.z - P.pos.z); X.sys.combat?.act?.('brace', 1.5); }
   let pale = 0; // a step or two in the dark, for the sky to be let go of the night and given the morning (sky.js, nightfall)
 
@@ -979,14 +1040,19 @@ export default function make(X) {
   }
 
   // ================================================================ what a system gives back
+  let out_ = false; // Tally's ledger has been had down off its shelf, for the supper
   let shelving = false; bus.on('find', ({ id, kind }) => { if (id === LEDGER && kind === 'shelved') shelving = true; });
   let first = true, seenCast = state() === 'cast' || state() === 'rung', pending = false, eighth = false;
   bus.on('company', () => { if (first || play) return; besiege(); if (state() === 'rung') table(); });
   bus.on('fired', ({ f }) => { if (f.machine === BELL && f.transition === 'cast' && !play && !casting) casting = pending = true; else if (f.machine === BELL && f.transition === 'receive8') { eighth = true; body.flag('story/eighth', 1); } }); // Delve did it, in the middle of a talk: the scene comes when he's done
   return {
-    cast, shelve, ring, lull, WORDS, days: () => day, outs: () => [...mine.values()].filter((b) => b.far && b.rig.root.visible).map((b) => [...b.pos.toArray(), b.id]), get stool() { return sitting(); }, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; },
+    cast, shelve, ring, lull, WORDS, sounds: true, get sounding() { return knell ? { n: knell.n, t: knell.t, off: !!knell.off } : null; }, days: () => day, outs: () => [...mine.values()].filter((b) => b.far && b.rig.root.visible).map((b) => [...b.pos.toArray(), b.id]), get stool() { return sitting(); }, get scene() { return play ? play.id : null; }, get table() { return seated; }, get keepers() { return keepers; },
     /** Where one of them is standing at the gates, or null: companions.js asks, so she can have it walk with her from there. */
     where: (id) => keepers.find((b) => b.id === id)?.pos || null,
+    /** Whoever story.js is drawing in place of the one that sits: { rig, pos }, or null (main.js looks for the face of whoever's talking). */
+    drawn: (id) => { const m = id === 'captain/tally' && mending?.rig.root.visible ? mending : mine.get(id); return m?.rig.root.visible ? { rig: m.rig, pos: m.rig.root.position } : null; },
+    /** Whoever's drawn here in place of the one that sits: { rig, pos }, or null. main.js holds the lens on its face while it speaks. */
+    drawn: (id) => { const m = id === 'captain/tally' && mending?.rig.root.visible ? mending : mine.get(id); return m?.rig.root.visible ? { rig: m.rig, pos: m.rig.root.position } : null; },
     prompt() {
       if (play || casting || X.sys.combat?.inFight || G.at() !== LIBRARY) return null;
       const st = state(); if (st !== 'n8' && st !== 'cast' && st !== 'rung') return null;
@@ -996,7 +1062,7 @@ export default function make(X) {
         const r = Math.hypot(P.pos.x - TIP.x, P.pos.z - TIP.z), rope_ = tug >= 0 || !(r < 3 || (d < 4.6 && !asleep())) ? null : mayLull() ? { text: WORDS.again[0], rank: 1.6, d: r, at: V(TIP.x, F.y + 1.4, TIP.z), go: () => { lull(); } } : mayToll() ? { text: WORDS.again[0], rank: 1.15, d: r, at: V(TIP.x, F.y + 1.4, TIP.z), go: () => stroke() } : null; if (rope_?.rank > 1.5) return rope_;
         const list = [rope_, byPrompt(), ...word()].filter(Boolean).sort((p, q) => q.rank - p.rank || p.d - q.d); if (over() || !body.flag('story/ended')) return list[0] || null;
         const a = Math.hypot(P.pos.x - (HERS - 1.0), P.pos.z - (T.z + 0.4)), c = Math.hypot(P.pos.x - STOOL.x, P.pos.z - STOOL.z), s_ = sitting();
-        if (rue && a < 2) list.push({ text: WORDS.pages[0], rank: 1, d: body.flag('story/pages') ? a : a * 0.4, at: V(HERS - 1, 1, T.z + 0.4), go: () => read() });
+        if (rue && a < 2) list.push({ text: WORDS.pages[0], rank: a < 1.5 && Math.cos(Math.atan2(HERS - 1 - P.pos.x, T.z + 0.4 - P.pos.z) - P.face) > 0.6 ? (body.flag('story/pages') ? 1.58 : 1.7) : 1, d: body.flag('story/pages') ? a : a * 0.4, at: V(HERS - 1, 1, T.z + 0.4), go: () => read() });
         if (!s_ && c < 1.7 && P.pos.y < 1) list.push({ text: WORDS.sit[0], rank: 1, d: c, at: V(STOOL.x, 0.8, STOOL.z), go: () => sitDown() });
         return list.sort((p, q) => q.rank - p.rank || p.d - q.d)[0] || null;
       }
@@ -1026,9 +1092,11 @@ export default function make(X) {
         first = false; if (state() === 'rung' && !body.flag('story/ended')) { if (left().length) supper(); else ending(); } else { eighth ||= !!body.flag('story/eighth') && mayCast() && G.at() === LIBRARY; besiege(); table(); } // (shut with all eight in his hands and none of them in the fire: he's been waiting. Up at the Granary without her, the fox can't be fought)
       }
       if (shelving && !ui.modal && !play) { shelving = false; shelve(); }
-      atHer(); if (bid && !play && Math.hypot(P.pos.x - F.x, P.pos.z - F.z) < 8) { bid = false; const w = says(); if (w?.id === 'delve/ring') X.murmur?.({ ...w, over: true }); }
+      atHer(dt); if (bid && !play && Math.hypot(P.pos.x - F.x, P.pos.z - F.z) < 8) { bid = false; const w = says(); if (w?.id === 'delve/ring') X.murmur?.({ ...w, over: true }); }
       if (pale > 0 && --pale === 2) X.sky.hour = 22.8; else if (pale === 1) X.sky.hour = (X.sky.morning || 7) + 0.4;
       if (!play && !X.paused) loose += dt; if (stool) armsOff(); rope(dt); if (rue && !X.paused) writes(dt); if (!play || play.morning) { if (over()) capDay(dt); } jackdaw(dt);
+      if (knell && !ui.modal) { if (play || casting) { const b = knell.b; knell = null; if (b) { X.hushed = !!play; giveBack('npc/delve'); } hang(); } else if (!X.paused) { if (!knell.off) X.hush?.(0.2); sounds(dt); } }
+      if (telling) tells(dt); lets();
       if (pending && !ui.modal && !play) { pending = false; foundry(true); } else if (eighth && !ui.modal && !play) { eighth = false; cast(); } // the last piece is in his hands: he doesn't wait
       if (play) run(dt); else if (after && (wait -= dt) <= 0) { const f = after; after = null; f(); }
       if (food) setting(dt);
@@ -1036,19 +1104,21 @@ export default function make(X) {
       posts(); if (came && !play && !X.paused && !ui.modal) comes(dt);
       // Mercy, swinging: a slow pendulum, and her tongue a little behind her
       if (mercy.visible && (Math.abs(swing) > 1e-3 || Math.abs(swingV) > 1e-3)) { swingV += (-5.2 * swing - 0.32 * swingV) * dt; swing += swingV * dt; mercy.rotation.x = swing; clap.rotation.x = -swing * 0.7 - swingV * 0.08; }
+      if (loft) bronze.emissive.setHex(0x201608).lerp(DUSK, 0.75 * (X.sky.night || 0)); // told from the sky, of a night
       const rung = state() === 'rung'; let n = 0;
       for (const b of mine.values()) { if (!b.rig.root.visible) continue; const d = Math.hypot(b.pos.x - camera.position.x, b.pos.z - camera.position.z); if (d > 70) continue;
         if (d > 32 && (b.skip = (b.skip || 0) + 1) % 3) { b.owed = (b.owed || 0) + dt; } else { live(b, dt + (b.owed || 0)); b.owed = 0; } if (n < MAXS) { m1.makeScale(b.rig.wide ? b.rig.wide * 2.1 : 1, 1, b.rig.wide ? b.rig.wide * 2.1 : 1).setPosition(b.pos.x, (b.act.a === 'sit' && !b.path ? 0 : b.pos.y) + 0.04, b.pos.z); shades.setMatrixAt(n++, m1); } }
       shades.count = n; if (n) shades.instanceMatrix.needsUpdate = true;
       for (const b of lent.values()) if (b.rig.root.visible) live(b, dt);
-      if (play?.walkers) for (const b of play.walkers) if (b.cap && !b.done && b.rig.root.visible) live(b, dt);
+      if (play?.walkers) for (const b of play.walkers) if (b.cap && (!b.done || b === porter) && b.rig.root.visible) live(b, dt);
       for (const e of extra.values()) e.pose(dt, { speed: 0, run: 0, act: SITS });
       if (rung && !over()) for (const id in STAND_IN) if (capOf(id)?.restAt === LIBRARY) capHome(id);
       // crews.js draws the ones who've come home as it always has, and companions.js the ones who walk with her; where this file has one, they don't
       if (rung || keepers.length || play) for (const q of X.crews.beasts.values()) if (!q.loyal && mine.get(q.m)?.rig.root.visible) q.f.g.visible = false; else if (rung && q.place === LIBRARY) q.f.g.visible = false;
       if (play) for (const id of along()) if (!X.crews.asleep && (mine.get(id)?.rig.root.visible || play.id !== 'cast')) { const c = X.sys.companions.beside(id); if (c?.rig) c.rig.root.visible = false; }
     },
-    draw() { alight(); // leaning on the rope: over the top of the pose, which main.js has only now made
+    draw(dt) { alight(); const down = play?.id === 'supper' || play?.id === 'ending'; if (down || out_) { out_ = down; const b = spine(); if (b) b.visible = !down && G.at(LEDGER) === LIBRARY; } // while the fox's book's on the table there's a gap where it was
+      if (ears.length) listens(dt || 1 / 60); // leaning on the rope: over the top of the pose, which main.js has only now made
       if (S.heave > 0) { X.page.root.rotation.x = -0.34 * S.heave; for (const b of [...lent.values(), ...mine.values()]) if (b.lean) { b.rig.root.rotation.x = b.lean; } }
       if (hung && !asleep() && !play) glance(); // Delve, now and then, up at her and back to what he was at
       if (play) seeUpdate(camera, at, false); // nothing thins for her: a scene's lens is put where it can see

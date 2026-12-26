@@ -95,7 +95,7 @@ const TRIM = 0.86;               // after the limiter
 // wind-up over an orange one, and her feet and the air are under all of it.
 const DESK = {
   back: 0.5, breath: 1.25, grip: 2.2, vault: 0.6, flap: 1.6, swing: 1.05, hit: 1.25, armor: 0.75, hurt: 0.8, guard: 1.1, parry: 0.74, broken: 0.72, roll: 1.9, sip: 0.6, empty: 1.2,
-  windup: 0.62, stagger: 0.98, down: 0.62, died: 0.72, fight: 0.72, kindle: 0.72, rest: 0.72, eat: 0.75, wake: 0.75, acorns: 0.85, find: 0.58, leafed: 0.75, piece: 0.46, mercy: 0.6, cast: 0.46, bell: 1.3, answer: 0.28,
+  windup: 0.62, draw: 1, under: 0.8, stagger: 0.98, down: 0.62, died: 0.72, fight: 0.72, kindle: 0.72, rest: 0.72, eat: 0.75, wake: 0.75, acorns: 0.85, find: 0.58, leafed: 0.75, piece: 0.46, mercy: 0.6, cast: 0.46, bell: 1.3, answer: 0.28,
   talk: 0.5, ui: 0.75, spotted: 0.75, startled: 0.72, burnt: 0.8, rook: 0.4, daw: 0.55, bird: 0.42, owl: 0.42, cricket: 0.9, croak: 0.5, drip: 1.15, creak: 0.55, knock: 1.7, pick: 1.4, paddle: 0.75, pop: 1.5, count: 0.95,
   step: 0.95, landed: 0.7, sank: 0.7,
   timber: 0.43, hinge: 0.87, latch: 0.64, strikelight: 1, tick: 1.7, tally: 1.5, wheel: 0.28, millknock: 0.34, thud: 0.85, flutter: 0.75, rustle: 0.54, leaves: 0.7, stone: 0.32, pebbles: 1.77, nut: 1.2, scurry: 1.8,
@@ -303,7 +303,8 @@ export function makeCues(A) {
     ash(g, t, v) { g.noise(t, 0.09, 0.09 * v, { f: 1300 * wob(0.2), q: 0.6, at: 0.008 }).noise(t, 0.05, 0.13 * v, { f: 200, q: 0.6, type: 'lowpass' }); if (rand() < 0.3) g.noise(t + 0.03, 0.012, 0.09 * v, { f: 3600, q: 2 }); },
   };
   FEET.snow = (g, t, v) => g.noise(t, 0.13, 0.07 * v, { f: 1500 * wob(0.15), to: 2300, q: 1.8, at: 0.03 }).noise(t + 0.015, 0.09, 0.12 * v, { f: 520 * wob(0.15), q: 1.1, at: 0.03 }); // it creaks as it packs
-  const UNDER = { snow: 1.6, flag: 2.8, grass: 2.3, wood: 0.9, leaf: 1.8, chalk: 2.5, mud: 5, water: 1.8, ash: 2.5 }; // each as loud as the others, give or take
+  FEET.rime = (g, t, v) => { for (let k = 0; k < 3; k++) g.noise(t + k * 0.021 * wob(0.5), 0.014, 0.085 * v, { f: 4100 * wob(0.3), q: 1.4, at: 0.001 }); g.noise(t, 0.05, 0.13 * v, { f: 270, q: 0.6, type: 'lowpass', at: 0.004 }); }; // grass, stiff: it breaks
+  const UNDER = { rime: 2.4, snow: 1.6, flag: 2.8, grass: 2.3, wood: 0.9, leaf: 1.8, chalk: 2.5, mud: 5, water: 1.8, ash: 2.5 }; // each as loud as the others, give or take
   let foot = 1;
 
   const C = {
@@ -359,6 +360,18 @@ export function makeCues(A) {
         g.tone(t + 0.28, 92, 0.34, 0.18, { type: 'sawtooth', to: 131, at: 0.18, rel: 0.12, lp: [420, 1500] });
         A.hush('music', t, 0.55, 0.45, 0.4);
       } else g.tone(t, M(2) * big, 0.3, 0.1, { type: 'triangle', to: M(3) * big, at: 0.12, rel: 0.1 }).noise(t, 0.3, 0.085, { f: 1000, to: 2900, q: 1.1, at: 0.18, rel: 0.1 });
+    },
+    /** A bow bent, for t seconds: dry wood, and it goes up till he lets go. A creak's a lot of small slips, and they crowd together. */
+    draw(t, { t: w = 0.8 } = {}, h) {
+      const g = G(h, { prio: 2, wet: 0.12 }), n = 7 + Math.round(w * 7);
+      g.tone(t, 118, w, 0.12, { type: 'sawtooth', to: 236, at: 0.1, rel: 0.03, vib: [31, 190], lp: [1500, 3000] });
+      for (let k = 0; k < n; k++) { const u = 1 - (1 - k / n) ** 1.7; g.noise(t + w * u, 0.016, 0.1 + 0.16 * u, { f: 1300 + 1500 * u, q: 3.2, at: 0.001 }).tone(t + w * u, 300 + 330 * u, 0.02, 0.07 + 0.06 * u, { type: 'triangle', at: 0.001 }); }
+    },
+    /** The spring, under the floor of the granary: the stone tells her where to listen. It runs in from one side, down there, and off to the other. */
+    under(t, d, h) {
+      const g = G(h, { to: 'air', prio: 1, wet: 0.7 });
+      g.noise(t, 3.4, 0.3, { of: 'babble', type: 'lowpass', f: 380, to: 1050, q: 0.8, at: 1.3, rel: 1.5 });
+      for (let k = 0; k < 6; k++) { const f = 190 * wob(0.3) + k * 16; g.tone(t + 0.7 + k * 0.36 * wob(0.3), f, 0.11, 0.085, { to: f * 1.9, at: 0.012 }); }
     },
     /** The star, a breath before it lands: now. A red one's lower, it rasps, and it's two, like its wind-up. */
     star(t, { red } = {}, h) { const g = G(h); if (red) for (const s of [0, 0.05]) g.tone(t + s, M(5.4), 0.045, 0.14, { type: 'sawtooth', to: M(4.8), at: 0.002, lp: [3600, 1900] }); else g.tone(t, M(10.8), 0.075, 0.12, { type: 'triangle', at: 0.003 }).tone(t, M(16), 0.05, 0.03, { at: 0.003 }); },
@@ -447,7 +460,16 @@ export function makeCues(A) {
       if (p < 1) g.tone(t + 0.1, M(0.5), 4, 0.16, { at: 0.5 });
     },
     /** Delve takes one, and tries what's home. have: the partials he has. Without the clapper she can only be breathed on. */
-    mercy(t, { n = 1, have } = {}) {
+    mercy(t, { n = 1, have, struck: hit } = {}) {
+      // Delve's mallet, the once, on as much of her as there is (story.js, sounds): from the top of her down, a partial for every piece, so each time she's
+      // lower and it's longer. She's cracked till she's cast. What should be one note is two, a sour way apart, that come together piece by piece, and the edges chatter.
+      if (hit && n < 8) {
+        const mine = HER.slice(8 - n), c = 0.026 / (1 + 0.42 * (n - 1)), dur = 0.66 + 0.74 * (n - 1), vol = 0.88 / (1 + 0.24 * (n - 1)), g = group({ wet: 0.16 + 0.045 * n }), low = MERCY * mine[0];
+        mine.forEach((p, i) => { const d = dur / (1 + i * 0.42), v = vol / (1 + i * 0.75), f = MERCY * p; g.tone(t, f * (1 - c), d, v * 0.62, { at: 0.002 }).tone(t, f * (1 + c), d * 0.8, v * 0.5, { at: 0.002 }); });
+        for (let k = 0; k < 9 - n; k++) g.noise(t + 0.012 + k * 0.021 * wob(0.12), 0.016, vol * 0.3 * 0.74 ** k, { f: Math.min(5200, low * 2.6), q: 3 });
+        g.noise(t, 0.022, vol * 0.4, { f: 1900, q: 0.9 }).tone(t, 172, 0.07, vol * 0.13, { type: 'triangle', to: 96, at: 0.002 });
+        A.hush('music', t, 0, 3 + n * 0.3, 2.5); A.hush('air', t, 0.12, 1.8 + n * 0.2, 1.8); return;
+      }
       const set = have?.length ? have : HER.slice().reverse().slice(0, n), struck = set.includes(0.5);
       if (set.length >= 8) { bell(t + 0.3, { dur: 12, vol: 0.26, warble: 0.0012, wet: 0.45 }); A.hush('music', t, 0, 9, 3); A.hush('air', t, 0.4, 5, 2); return; }
       bell(t + 0.3, { dur: 5 + set.length * 0.5, vol: 0.42 - 0.03 * set.length, set, swell: struck ? 0 : 0.9, strike: struck ? 0.7 : 0, warble: 0.0012, wet: 0.4 });
@@ -938,7 +960,8 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
   const sky = () => WEATHER[X.CLEAR ? 'clear' : X.sky?.weather?.kind] || WEATHER.fog;
 
   // ---------------------------------------------------------------- the ground under her
-  function ground() {
+  const ground = () => { const g = under(); return g === 'grass' && (X.sky?.weather?.kind === 'frost' || (X.sky?.rime || 0) > 0.4) ? 'rime' : g; };
+  function under() {
     const x = P.pos.x, z = P.pos.z, y = P.pos.y, w = lib.waterAt(x, z), L = lib.library, S = lib.stacks, H = lib.hall, T = lib.tower;
     if (w !== null && y < w + 0.08) return 'water';
     if (here === 'library') {
@@ -969,9 +992,11 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
       // once she's cast, Mercy answers from the tower, wherever the fight is
       if (cast && once('answer', 1.6)) { const T = lib.tower, far = Math.hypot(T.x - P.pos.x, T.z - P.pos.z); play('answer', { far }, { pan: clamp(hear({ x: T.x, y: T.top, z: T.z }).pan, -0.5, 0.5) }); }
     },
-    mercy(d) { delete owed.mercy; if (once('mercy', 4)) { sync(); play('mercy', { n: d.n, have: home }); quiet(14); } },
+    mercy(d, at) { delete owed.mercy; if (d.struck) { sync(); play('mercy', d, at ? hear(at, 40) : undefined); quiet(30); return; } if (X.sys.story?.sounding) return; /* he hasn't struck her yet */ if (once('mercy', 4)) { sync(); play('mercy', { n: d.n, have: home }); quiet(14); } },
     cast() { delete owed.cast; if (once('cast', 6)) { play('cast'); quiet(20); } },
     bell() { delete owed.bell; if (once('bell', 6)) { play('bell'); quiet(24); } },
+    draw(d) { play('draw', d, hear(d.pos || d.foe?.pos, 26)); }, // it's loud enough to turn round to, from as far as he can shoot
+    find(d) { play('find', d); if (d.id === 'sign/springhead') play('under', {}, { pan: 0.1, near: 1, late: 0.7 }); },
     sank(d) { if (once('sank', 0.6)) play('sank', d); },
     supper() { if (once('supper', 20)) startSupper(); },
     piece(d) { if (once('piece', 1)) { play('piece', d); cutVerse(); quiet(45); } },
@@ -1075,7 +1100,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     const mouth = below ? null : nearest(MOUTHS, 14), deep = mouth ? banked / (1 + (mouth.d / 5) ** 2) : 0, flow = ebb(2, t, 0.4);
     A.loop('water', t, ((p.flow || 0) * 0.16 + shore * 0.05 + 0.11 * deep) * flow + race * 0.25, { of: 'babble', f: deep > 0.1 ? 1500 : 3200, q: 0.4, pan: race > 0.06 ? hear(wheel).pan : deep > 0.1 ? hear(mouth.p).pan : 0 });
     if (race > 0.03 && t > paddle && !his.some((h) => h.id === 'gnaw')) { // while Gnaw has the mill the wheel stands
-      paddle = t + 1.06 + rand() * 0.08; const h = hear(wheel, 10); h.near *= mill < 6 ? 1 : ebb(6, t, 0.12); if (mill < 19 ? h.near > 0.1 : gust > 0.62) play('paddle', { k: paddles++ }, h); } // (it comes and goes: from further off the wind brings it, and takes it away)
+      paddle = t + 2.12 + rand() * 0.16; const h = hear(wheel, 10), e = ebb(6, t, 0); h.near *= e; if (e > 0.28 && (mill < 19 ? h.near > 0.1 : gust > 0.62)) play('paddle', { k: paddles++ }, h); } // (it comes and goes, right beside it as well; from further off the wind brings it, and takes it away)
 
     // fire: the nearest of the Library's hearth, a kindled one, a camp's
     const f = nearest([hearth, ...fires, ...camps.filter((c) => c.fire)], 26), indoors = f && f.p === hearth && here !== 'library';
@@ -1257,7 +1282,7 @@ export function bind(X, ctx, { rand = Math.random, limit } = {}) {
     /** For a scene: any cue by its name, with its data and a place to come from. cue('leafed'), cue('drip', {}, pos). d.far
      *  or d.way: made to carry, d.reach: exactly how far. Past three times that it isn't played. */
     cue: (name, d = {}, pos) => {
-      if (ON[name]) return ON[name](d); const reach = d.reach || (d.way ? 42 : d.far ? 26 : 14);
+      if (ON[name]) return ON[name](d, pos); const reach = d.reach || (d.way ? 42 : d.far ? 26 : 14);
       const off = pos ? Math.hypot(pos.x - P.pos.x, pos.z - P.pos.z) : 0;
       if (off > reach * 3.2 || (off > 20 && reach === 14 && X.hushed)) return undefined; // too far off to be heard at all, or work going on elsewhere while a held scene has the quiet (the mill's hoist, as she wakes)
       return play(name, d, pos ? hear(pos, reach) : undefined);

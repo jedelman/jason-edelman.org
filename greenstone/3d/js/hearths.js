@@ -26,6 +26,7 @@ const WEEKS = 13;      // in a season (design, "The year")
 const PRICE = { haze: 30, ash: 30, embers: 40, redsky: 50 }; // a dish, in acorns: two rats and a stoat, and dearer the more of the fields has burnt
 const SINK = 0.25;     // what deep water or a gap takes, of her whole life
 const REACH = 2.7;     // how near a hearth she has to be
+const COLD = 4.4;      // and one nobeast has lit in years, which wants noticing
 
 // ---------------------------------------------------------------- every word a player can read here, and where it's from
 const WORDS = {
@@ -51,6 +52,7 @@ const WORDS = {
   eating: ['This is the one you’ve had.', 'new'],
   inPlace: (food) => [`In place of the ${food}.`, 'new'], // under the others, once she has one in her
   up: ['Get up', 'v1'],
+  // (the first two for as long as she's nobeast's friend out there: said, below)
   rested: [["You rest. The fire is warm, and somewhere in the fields everything you killed gets up again.", 'v1'],
     ["You rest. The kettle ticks as it cools. Out past the hedges, the vermin are standing up and brushing themselves off.", 'v1'],
     ["You rest. Your cordial is full again. So are the fields.", 'v1']],
@@ -563,12 +565,14 @@ export default function make(X) {
    *  first few times and now and then after. And then what a new season has brought. */
   function said(h, news) {
     const n = flag('rests', (flag('rests') || 0) + 1), guest = h.guest?.root.visible && COMPANY[h.people], key = `murmur/company/${h.place}`; // (the flag is the one it had when it was overheard)
-    const k = flag('restlines') ?? flag('restlines', Math.min(3, n - 1)); // how many of v1's she has had
+    const k = flag('restlines') ?? Math.min(3, n - 1), had = flag('restread') || [0, 1, 2].map((i) => +(i < k)); // how often she's had each of v1's
     if (rung()) { const once = flag('peace'); flag('peace', 1); return [once ? '' : word(WORDS.peace), news.join(' ')]; } // nobeast's getting up out there
     if (guest && !X.body.flag(key)) { X.body.flag(key, 1); return [guest, news.join(' ')]; }
-    if (k >= 3 && n % 4) return ['', news.join(' ')];
-    flag('restlines', k + 1); return [word(WORDS.rested[k % WORDS.rested.length]), news.join(' ')];
+    const mild = kindly(), i = [0, 1, 2].filter((q) => q === 2 || !mild).sort((a, b) => had[a] - had[b])[0]; if (had[i] && n % 4) return ['', news.join(' ')];
+    flag('restlines', k + 1); flag('restread', had.map((q, j) => q + (j === i))); return [word(WORDS.rested[i]), news.join(' ')];
   }
+  /** One of his is at her table, or walks with her, or she has let a captain be. Then what gets up out there isn't "everything you killed", and nobeast here would call it vermin. */
+  function kindly() { for (const [k, alts] of G.w.facts) { const v = alts[0]?.node; if (v === PAGE ? k.endsWith('\u0000sparedBy') : v === 'pole/common' && k.endsWith('\u0000leans') && G.one(k.split('\u0000')[0], 'leftCrew')) return true; } return false; }
   /** When she sits down: how she was last thrown out, if that hasn't been gone over, or what it's like to sit here, the first time. */
   /** The first morning, and Rue has said to sit by the fire a moment. It's the fire and nothing else: no list, no week gone (the next press has the list). It comes before what else Rue has to say. */
   const early = (h) => h.home && !flag(`sat/${h.place}`) && !rung() && G.holds('tool/blade', 'npc/wend'), asked = (h) => early(h) && !!X.body.flag('said/rue/first');
@@ -672,12 +676,17 @@ export default function make(X) {
 
   // A line at the foot of the picture, and then the next, each with time to be read and a breath between.
   let note = '', noteT = 0, breathT = 0, wokeT = 0; const notes = [];
-  const tell = (str, secs = 3 + str.split(' ').length * 0.36) => { note = str; noteT = secs; breathT = 1.2; };
+  const tell = (str, secs = 5) => { note = str; noteT = secs; breathT = 1.2; };
+  /** How long one stays: long enough to be read by somebeast who has never sat here, and less with every one she's had, and much less if she's had this one. */
+  function long(str) {
+    const n = str.split(' ').length, had = flag('captions') || {}, key = `${str.length}${str.slice(0, 14)}`, all = Math.min(4, Object.keys(had).length), slow = 3 + n * 0.36, quick = 1.5 + n * 0.2;
+    flag('captions', { ...had, [key]: (had[key] || 0) + 1 }); return slow - (slow - quick) * Math.min(1, all * 0.14 + (had[key] || 0) * 0.45);
+  }
   const tellAll = (list) => { notes.length = 0; noteT = 0; breathT = 0.8; for (const l of list) if (l) notes.push(l); };
   function noting(dt) { // (one that has another behind it doesn't linger; and none begins over somebeast who's speaking)
     if (noteT > 0) { noteT = Math.max(0, noteT - dt); return; }
     breathT -= dt; if (!notes.length || breathT > 0 || X.sys.murmur?.now) return;
-    const l = notes.shift(), n = l.split(' ').length; tell(l, notes.length ? 2.4 + n * 0.28 : undefined);
+    const l = notes.shift(), secs = long(l); tell(l, notes.length ? Math.min(secs, 2.4 + l.split(' ').length * 0.28) : secs);
   }
 
   // ---------------------------------------------------------------- what the rest of the game tells this
@@ -715,9 +724,10 @@ export default function make(X) {
     }
     plant();
   }
-  /** Somebeast sits there once she has rested there, if it's anybeast's home and they aren't asleep for the winter. */
+  /** Somebeast sits there once she has rested there, if it's anybeast's home and they aren't asleep for the winter. And by the Carr's, which is
+   *  where the boards go, there's one from the first, with its paws held out to stones that have been cold for years. (A page who went by them fell at the pollard, over and over, and woke a long way off.) */
   function company(h) {
-    const come = h.lit && h.people && flag(`met/${h.place}`) && !(h.people === 'people/sleepers' && season() === 'winter');
+    const come = h.place === 'place/carr' || (h.lit && h.people && flag(`met/${h.place}`) && !(h.people === 'people/sleepers' && season() === 'winter'));
     if (come && !h.guest && SITTER[h.people]) { const [kind, dress] = SITTER[h.people]; const g = h.guest = makeBeast(kind, dress), at = g.root; at.position.copy(seatOf(h, -1)); at.rotation.y = facing(h, at.position); scene.add(at); }
     if (h.guest) h.guest.root.visible = !!come;
   }
@@ -727,11 +737,17 @@ export default function make(X) {
     for (const h of hearths.values()) { const d = Math.hypot(h.pos.x - P.pos.x, h.pos.z - P.pos.z) + Math.abs(h.pos.y - P.pos.y) * 3; if (d < bd) { bd = d; best = h; } }
     return [best, bd];
   }
-  const beside = () => { const [h, d] = nearest(); return h && d < (h.home ? 3.1 : REACH) && G.at() === h.place ? [h, d] : [null, d]; };
+  const beside = () => { const [h, d] = nearest(); return h && d < (h.home ? 3.1 : h.lit ? REACH : COLD) && G.at() === h.place ? [h, d] : [null, d]; };
+  /** With nothing on the stones, whoever's sitting there rubs its paws over them; and it looks at her, and at the stones. */
+  const CHILL = { ...SIT, look: undefined };
+  function chilled(g, h, dt) {
+    const r_ = g.root, d = Math.hypot(P.pos.x - r_.position.x, P.pos.z - r_.position.z), a = Math.atan2(P.pos.x - r_.position.x, P.pos.z - r_.position.z) - r_.rotation.y; CHILL.look = d < 11 && t % 4.8 < 2 ? Math.atan2(Math.sin(a), Math.cos(a)) : 0;
+    g.pose(dt, CHILL); const j = g.j, rub = Math.sin(t * 10) * 0.16; j.armL.rotation.set(-1.15 + rub, 0, -0.42); j.armR.rotation.set(-1.15 - rub, 0, 0.42); j.foreL.rotation.x = j.foreR.rotation.x = -0.5; j.head.rotation.x += CHILL.look ? 0 : 0.2;
+  }
 
   function update(dt) {
     clock(dt);
-    if (P.mode === 'walk' && P.grounded && !fallen) lastFoot.copy(P.pos);
+    if (P.mode === 'walk' && P.grounded && !fallen) { lastFoot.copy(P.pos); const b = !sit && flag('satchel'); if (b && Math.hypot(b.x - P.pos.x, b.z - P.pos.z) < 0.95 && Math.abs(b.y - P.pos.y) < 1.2) takeBack(); } // she has only to walk over it: it was E, with a rat on top of her
     if (fallen) { fallen.t += dt; X.wade = 0; X.lock = null; }
     noting(dt); wokeT = Math.max(0, wokeT - dt);
     if (sit?.phase === 'walk') { // round the fire, not through it
@@ -770,8 +786,9 @@ export default function make(X) {
     const [h] = nearest(), cam = X.camera.position;
     near = h;
     for (const q of hearths.values()) {
-      if (q.home || !q.lit) continue;
+      if (q.home) continue;
       const d = Math.hypot(q.pos.x - cam.x, q.pos.z - cam.z);
+      if (!q.lit) { if (d < 45 && q.guest?.root.visible) chilled(q.guest, q, dt); continue; }
       q.fire.visible = d < 120;
       if (d < 60) q.flames.forEach((f, i) => { const k = (0.85 + 0.22 * Math.sin(t * (9 + i * 3.7) + i * 2 + q.pos.x) + 0.12 * Math.sin(t * 23 + i) + flare * 0.5) * (1 - 0.7 * X.sky.passing); f.scale.set(1 + flare * 0.25, k, 1 + flare * 0.25); f.rotation.y = t * (1.2 + i * 0.4); });
       q.halo.material.opacity = 0.62 * clamp((110 - d) / 60) * (0.92 + 0.08 * Math.sin(t * 13)); q.halo.scale.setScalar(2.4 + Math.min(3.2, d * 0.05));
@@ -826,7 +843,7 @@ export default function make(X) {
   function takeBack() {
     const b = flag('satchel'); if (!b) return;
     flag('satchel', null); showBag();
-    body.acorns(b.n, 'satchel'); ui.toast(word(WORDS.tookBack));
+    body.acorns(b.n, 'satchel'); X.sys.finds?.burst?.(P.pos, 10, [0xc88a3c, 0xf0c850], { up: 3.2, out: 1.2, size: 0.07, life: 0.7 }); ui.toast(word(WORDS.tookBack));
   }
 
   function line() {

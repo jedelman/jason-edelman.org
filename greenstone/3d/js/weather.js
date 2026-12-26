@@ -66,7 +66,7 @@ export function thickness(eye, p, { clear = CLEAR, layer = LAYER } = {}) {
 export const LAMPS = 16;
 const AIR = new Float32Array(36 + LAMPS * 4); // bank t0 t1 thick _ · span near far down0 down1 · sun xyz _ · glow rgb _ · east rgb a · sky rgb _ · top: drift x z, cover, how white · lit rgb: the light on the top of it, _ · edge rgb: the light that catches a beast's edges after dark, _ · the lamps nearest her: x y z, how strong
 let ubo = null, uboOf = null, installed = false;
-export function setAir({ sun, glow, east, eastA, sky, lit, white = 0, edge, lamps }) {
+export function setAir({ sun, glow, east, eastA, sky, lit, white = 0, edge }) {
   const L = LAYER;
   AIR[0] = L.t0; AIR[1] = L.t1; AIR[2] = L.thick;
   AIR[4] = L.near; AIR[5] = L.far; AIR[6] = L.down[0]; AIR[7] = L.down[1];
@@ -77,8 +77,9 @@ export function setAir({ sun, glow, east, eastA, sky, lit, white = 0, edge, lamp
   AIR[24] = L.drift[0]; AIR[25] = L.drift[1]; AIR[26] = L.cover; AIR[27] = white;
   if (lit) { AIR[28] = lit.r; AIR[29] = lit.g; AIR[30] = lit.b; }
   if (edge) { AIR[32] = edge.r; AIR[33] = edge.g; AIR[34] = edge.b; }
-  if (lamps) lamps.forEach((l, i) => l.toArray(AIR, 36 + i * 4));
 }
+/** The lamps, those that are lit and no others (the shader stops at the first that isn't): x y z, how strong. */
+export function setLamps(lamps) { for (let i = 0; i < LAMPS; i++) AIR.fill(0, 36 + i * 4, 40 + i * 4); lamps.forEach((l, i) => l.toArray(AIR, 36 + i * 4)); }
 /** Send this frame's air to the graphics card. Called just before the scene is drawn. */
 export function sendAir(gl) {
   if (uboOf !== gl || !gl.isBuffer(ubo)) {
@@ -204,8 +205,9 @@ export function weekSeed(week, salt = 0) {
   return ((n ^ (n >>> 14)) >>> 0) / 4294967296;
 }
 /** A week's weather. (225 is the seed of the only year there is so far.) The first week is fog: the day the story opens on, and the one the checks know. */
-export function rollWeather(week, season) {
+export function rollWeather(week, season, first = false) {
   if (!(week > 0)) return 'fog';
+  if (first && season === 'season/winter') return 'snow'; // the week it turns to winter, it snows: she has slept into it, and it's what she wakes to
   const odds = ODDS[season] || ODDS['season/autumn'];
   let r = weekSeed(week, 225) * Object.values(odds).reduce((a, b) => a + b, 0);
   for (const [kind, n] of Object.entries(odds)) if ((r -= n) < 0) return kind;
@@ -225,10 +227,11 @@ float gsRoof( vec2 p ) {
 	return ( t.r * 65280.0 + t.g * 255.0 ) / 65535.0 * ${g(ROOF.span)} + ${g(ROOF.low)};
 }
 `;
-export function mapRoofs(THREE, renderer, meshes) {
+export function mapRoofs(THREE, renderer, meshes, bare = 0) { // bare: how many of the crowns are, and let the sky through
+
   const target = new THREE.WebGLRenderTarget(ROOF.w, ROOF.h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
   const pack = new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, vertexShader: 'varying float vY; void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+    side: THREE.DoubleSide, uniforms: { uBare: { value: bare } }, vertexShader: 'attribute float crown; uniform float uBare; varying float vY; void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; if ( crown > 0.0 && crown <= uBare ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); }',
     fragmentShader: `varying float vY; void main() { float v = clamp( ( vY - ${g(ROOF.low)} ) / ${g(ROOF.span)}, 0.0, 1.0 ) * 65535.0, hi = floor( v / 256.0 ); gl_FragColor = vec4( hi / 255.0, ( v - hi * 256.0 ) / 255.0, 0.0, 1.0 ); }`,
   });
   const above = new THREE.Scene(), w = ROOF.x1 - ROOF.x0, d = ROOF.z1 - ROOF.z0;
@@ -244,7 +247,7 @@ export function mapRoofs(THREE, renderer, meshes) {
   renderer.setRenderTarget(was); renderer.setClearColor(clear, alpha);
   pack.dispose();
   const at = (x, z) => { const i = Math.floor(((x - ROOF.x0) / w) * ROOF.w), j = Math.floor((1 - (z - ROOF.z0) / d) * ROOF.h); return i < 0 || j < 0 || i >= ROOF.w || j >= ROOF.h ? ROOF.low : (high[j * ROOF.w + i] / 65535) * ROOF.span + ROOF.low; };
-  return { texture: target.texture, at };
+  return { texture: target.texture, at, free: () => target.dispose() };
 }
 
 // ---------------------------------------------------------------- the coat the weather and the season put on the land
@@ -270,6 +273,9 @@ export function makeCoat(THREE) {
     uLie: { value: new THREE.Vector4() },            // snow lying, frost, wet, _
     uSway: { value: new THREE.Vector4() },           // the wind in the leaves: x, z, time, _
     uShade: { value: null }, uShadeM: { value: new THREE.Matrix4() }, uShadeK: { value: new THREE.Vector2(0, 0.0012) }, // the sun's shadows round her: the map, where it lies, how strong and its bias
+    uBare: { value: 0 },                             // how many of the crowns have lost their leaves: 0 none, 1 all
+    uMay: { value: 0 },                              // the blossom, in spring, a grove here and a grove there
+    uStrew: { value: new THREE.Vector2() },          // what lies on the grass: leaves in autumn, daisies in spring
     grass: { value: new THREE.Vector4(1, 1, 1, 0) }, leaf: { value: new THREE.Vector4(1, 1, 1, 0) }, // the season's tone, and how far it goes
     lights: THREE.ShaderChunk.lights_fragment_begin, // three's own loop over the lights, which the shadows go into
   };
@@ -283,14 +289,18 @@ export function dress(mat, coat, what) {
   mat.onBeforeCompile = function (shader, renderer) {
     prev?.call(this, shader, renderer);
     for (const k of ['uRoof', 'uLie', 'uSway', 'uShade', 'uShadeM', 'uShadeK']) shader.uniforms[k] = coat[k];
-    if (toned) shader.uniforms.uTone = coat[what]; if (burns) shader.uniforms.uChar = coat.uChar;
+    if (toned) shader.uniforms.uTone = coat[what]; if (what === 'leaf') { shader.uniforms.uBare = coat.uBare; shader.uniforms.uMay = coat.uMay; } if (what === 'grass') shader.uniforms.uStrew = coat.uStrew; if (burns) shader.uniforms.uChar = coat.uChar;
     // Grass and leaves turn with the year; the chalk, the char and the bare earth drawn with the same grass don't.
+    // (The may's on a grove here and there, and on the Library's own trees.)
     if (toned) shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec4 uTone, uSway;')
       .replace('#include <color_vertex>', `#include <color_vertex>
 	{ vec3 c = vColor.rgb; float l = dot( c, vec3( 0.3, 0.59, 0.11 ) );
 	float green = ${what === 'leaf' ? '1.0' : 'smoothstep( 0.8, 1.02, c.g / max( c.r, 1e-3 ) ) * smoothstep( 0.02, 0.06, l ) * smoothstep( 0.2, 0.45, 1.0 - c.b / max( c.g, 1e-3 ) )'};
-	vColor.rgb = mix( c, l * uTone.rgb, uTone.a * green ); }`);
+	vColor.rgb = mix( c, l * uTone.rgb, uTone.a * green );${what === 'leaf' ? `
+	if ( crown > 0.0 && uMay > 0.0 ) vColor.rgb = mix( vColor.rgb, ( 1.0 + 2.2 * l ) * vec3( 1.0, 0.83, 0.82 ), 0.92 * uMay * max( smoothstep( 0.42, 0.6, sin( position.x * 0.23 + 0.8 ) * sin( position.z * 0.27 + 0.5 ) ), step( length( position.xz * vec2( 0.021, 0.03 ) ), 1.0 ) ) );` : ''} }`);
+    // The crowns lose their leaves (library.js, crowns, says which these are, and which go first): the limbs are there under them, and the sprays at the end of them are twigs by then.
+    if (what === 'leaf') shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float crown;\nuniform float uBare, uMay;').replace('#include <project_vertex>', '#include <project_vertex>\n\tif ( crown > 0.0 && crown <= uBare ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );');
     if (what === 'leaf') shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
 	transformed.xz += uSway.xy * ( 0.6 + 0.4 * sin( uSway.z * 0.7 + position.x * 0.13 ) ) * sin( uSway.z * 2.3 + position.x * 0.9 + position.z * 0.7 + position.y * 0.5 );`);
     shader.fragmentShader = shader.fragmentShader
@@ -299,9 +309,9 @@ uniform vec4 uLie;
 uniform highp sampler2DShadow uShade;
 uniform mat4 uShadeM;
 uniform vec2 uShadeK;
-${burns ? `uniform sampler2D uChar;
+${burns ? 'uniform sampler2D uChar;' : ''}${what === 'grass' ? '\nuniform vec2 uStrew;' : ''}
 float gsHash( vec2 p ) { return fract( sin( dot( p, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ); }
-float gsDrift( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f *= f * ( 3.0 - 2.0 * f ); return mix( mix( gsHash( i ), gsHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gsHash( i + vec2( 0.0, 1.0 ) ), gsHash( i + 1.0 ), f.x ), f.y ); }` : ''}
+float gsDrift( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f *= f * ( 3.0 - 2.0 * f ); return mix( mix( gsHash( i ), gsHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( gsHash( i + vec2( 0.0, 1.0 ) ), gsHash( i + 1.0 ), f.x ), f.y ); }
 ${ROOF_GLSL}
 float gsShade() {
 	if ( uShadeK.x <= 0.0 ) return 1.0;
@@ -317,12 +327,22 @@ float gsShade() {
 		vec2 p = vFogWorld.xz + vFogWorld.y * vec2( 0.7, 0.5 ); float h = gsDrift( p * 0.55 ) * 0.62 + gsDrift( p * 2.3 ) * 0.38, l = dot( diffuseColor.rgb, vec3( 0.33 ) );
 		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.024, 0.02, 0.018 ) + l * ( 0.1 + 0.22 * smoothstep( 0.6, 0.74, h ) ), smoothstep( 0.1, 0.55, burnt.r + ( h - 0.5 ) * 0.4 ) * ${g(burns)} * min( 1.0, 0.4 + burnt.r ) );
 		${what === 'wood' ? '' : `diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.055, 0.12, 0.018 ) * ( 0.6 + 3.0 * l ), smoothstep( 0.0, 0.16, h - mix( 0.86, 0.3, burnt.g ) ) * step( 0.01, burnt.g ) * ${what === 'leaf' ? '0.4' : '0.8'} );`}
+	}` : ''}${what === 'grass' ? `
+	// leaves, thick under whatever let them fall and a few blown anywhere; or daisies, in companies, where the grass is open and green
+	if ( uStrew.x + uStrew.y > 0.0 && vFogDepth < 34.0 && vFogWorld.y > -1.6 && gsN.y > 0.5 ) {
+		vec2 p = vFogWorld.xz * 6.0, i = floor( p ), f = abs( fract( p ) - 0.5 ); float h = gsHash( i ), k = gsHash( i + 17.0 ), under = smoothstep( 1.8, 3.6, gsRoof( vFogWorld.xz ) - vFogWorld.y ), lots = gsDrift( vFogWorld.xz * 0.4 ), far = smoothstep( 14.0, 32.0, vFogDepth );
+		vec3 c = mix( vec3( 0.36, 0.09, 0.02 ), vec3( 0.7, 0.36, 0.05 ), k ); float n = uStrew.x * ( 0.05 + 0.42 * under ) * ( 0.3 + 1.4 * lots ), on = step( h, n ) * step( f.x + f.y, 0.3 + 0.18 * k );
+		if ( uStrew.y > 0.0 ) { c = max( f.x, f.y ) < 0.12 ? vec3( 0.85, 0.5, 0.03 ) : vec3( 0.86, 0.86, 0.8 ); n = uStrew.y * 0.2 * smoothstep( 0.42, 0.75, lots ) * ( 1.0 - under ) * step( diffuseColor.r, diffuseColor.g ); on = step( h, n ) * step( max( f.x, f.y ), 0.33 ); }
+		diffuseColor.rgb = mix( diffuseColor.rgb, c, mix( on, n * 0.4, far ) );
 	}` : ''}
 	if ( uLie.x + uLie.y + uLie.z > 0.0 ) {
 		float open = step( gsRoof( vFogWorld.xz ) - 0.7, vFogWorld.y ) * smoothstep( 0.35, 0.8, gsN.y ), l = dot( diffuseColor.rgb, vec3( 0.33 ) );
 		diffuseColor.rgb *= 1.0 - 0.3 * uLie.z * open;
-		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.7, 0.76 ) * ( 0.45 + 1.5 * l ), uLie.y * open * 0.55 );
-		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.86, 0.95 ) * ( 0.88 + 0.6 * l ), uLie.x * open );
+		float rime = ${what === 'leaf' ? 'step( gsRoof( vFogWorld.xz ) - 2.5, vFogWorld.y ) * ( 0.4 + 0.6 * smoothstep( 0.0, 0.7, gsN.y ) )' : 'open'}, snow = uLie.x * open; // (rime's on every side of a twig)
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.62, 0.7, 0.76 ) * ${what === 'leaf' ? '( 0.1 + 4.0 * l )' : '( 0.45 + 1.5 * l )'}, uLie.y * rime * ${what === 'leaf' ? '0.6' : '0.55'} );
+		// not enough of it to cover: it lies in patches, with ragged edges
+		if ( snow > 0.0 && uLie.x < 0.98 ) { vec2 p = floor( vFogWorld.xz * 9.0 ) / 9.0; float h = gsDrift( p * 0.19 + 7.0 ) * 0.6 + gsDrift( p * 0.9 ) * 0.26 + gsHash( p ) * 0.14; snow = open * smoothstep( h - 0.02, h + 0.02, uLie.x * 1.04 ); }
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.8, 0.86, 0.95 ) * ( 0.88 + 0.6 * l ), snow );
 	}`)
       .replace('#include <lights_fragment_begin>', () => coat.lights.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= gsShade();'));
   };
@@ -413,9 +433,29 @@ void main() {
 }`, 'uniform vec3 uColor, uColor2; varying float vA; varying vec2 vS; void main() { if ( vA < 0.3 ) discard; gl_FragColor = vec4( mix( uColor, uColor2, vS.x ) * vS.y, 1.0 ); }', { side: THREE.DoubleSide, transparent: false, depthWrite: true })), V3(30, 9, 30), V3(-6, -0.7, 0), { uColor: { value: new THREE.Color(0xb8702a) }, uColor2: { value: new THREE.Color(0x8a8a3a) } });
   }
 
+  // Breath, on a cold day: a few soft puffs, each let go at her mouth and left behind her.
+  const BR = 14, brGeo = new THREE.BufferGeometry(), brAt = new THREE.BufferAttribute(new Float32Array(BR * 3), 3), brIs = new THREE.BufferAttribute(new Float32Array(BR * 2), 2), brLife = new Float32Array(BR).fill(9), brWay = Array.from({ length: BR }, () => new THREE.Vector3());
+  brGeo.setAttribute('position', brAt); brGeo.setAttribute('is', brIs);
+  const breath = new THREE.Points(brGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uColor: { value: new THREE.Color() } },
+    vertexShader: 'attribute vec2 is; varying float vA; void main() { vec4 v = viewMatrix * vec4( position, 1.0 ); vA = is.x; gl_Position = projectionMatrix * v; gl_PointSize = clamp( is.y * 216.0 / -v.z, 1.0, 26.0 ); }',
+    fragmentShader: 'uniform vec3 uColor; varying float vA; void main() { float d = length( gl_PointCoord - 0.5 ) * 2.0, a = vA * ( 1.0 - d * d ); if ( a < 0.01 ) discard; gl_FragColor = vec4( uColor, a ); }' }));
+  breath.frustumCulled = false; breath.visible = false; breath.renderOrder = 4; group.add(breath);
+  let brN = 0, brT = 0, brOut = 0;
+  /** at: her mouth; face: which way she's looking; hard: 0 at rest to 1 out of breath; cold: 0 to 1. */
+  function breathe(dt, at, face, hard, cold, wind, light) {
+    brT -= dt; if (brT < 0 && cold > 0) { brT = 2.6 - 1.7 * hard; brOut = 0.5; }
+    if (brOut > 0) { const was = Math.floor(brOut / 0.1); brOut -= dt; if (Math.floor(brOut / 0.1) !== was && cold > 0) { const i = brN++ % BR; brLife[i] = 0; brAt.setXYZ(i, at.x, at.y, at.z); brWay[i].set(Math.sin(face) * 0.75, 0.1, Math.cos(face) * 0.75); } }
+    let any = false;
+    for (let i = 0; i < BR; i++) {
+      const t = (brLife[i] += dt) / 1.5, w = brWay[i]; if (t >= 1) { brIs.array[i * 2] = 0; continue; } any = true; w.multiplyScalar(Math.exp(-2.6 * dt));
+      brAt.setXYZ(i, brAt.getX(i) + (w.x + wind.x * 0.25) * dt, brAt.getY(i) + (w.y + 0.16) * dt, brAt.getZ(i) + (w.z + wind.z * 0.25) * dt); brIs.setXY(i, 0.72 * Math.min(1, t * 9) * (1 - t) ** 1.2, 0.14 + 0.46 * Math.sqrt(t));
+    }
+    if ((breath.visible = any)) { brAt.needsUpdate = brIs.needsUpdate = true; breath.material.uniforms.uColor.value.setRGB(0.92, 0.95, 1).multiply(light); }
+  }
+
   const mod = (a, n) => ((a % n) + n) % n;
   return {
-    group, all, thin: 1, // thin: fewer of everything, for a slow phone
+    group, all, breathe, thin: 1, // thin: fewer of everything, for a slow phone
     /** want: how much of each there should be, 0 to 1. wind: x and z, paces a second. light: how lit the air is. */
     update(dt, time, want, wind, light, out) {
       for (const name in all) {

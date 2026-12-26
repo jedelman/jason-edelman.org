@@ -25,16 +25,18 @@ export const see = {
   uSeeNear: { value: 1 }, // how much sooner a thing by the lens goes, out in the open
   uSeeHug: { value: 0 }, // she's up against a wall with the lens on the far side of it: it's cut right up to her
   uSeeRing: { value: 0 }, // in a fight under a roof: how wide a round of the floor at her feet has to be seen (where the next blow lands is drawn there). 0: none of it
+  uSeeWall: { value: new THREE.Vector4(0, 0, 0, 1e3) }, // the side of the room the lens is out beyond, if it is (which way's out, in view space, and how far off): all that's out there goes, and the wall with it, as a doll's house has no front
   uVeil: { value: 1 }, // 0 in a scene: whoever stands in front there was put there
+  uOwn: { value: 0 }, // how far a beast is seen by its own light: none of it by day
 };
 
 const VERT = "\nvarying vec3 vSeeView;";
 const FRAG = `
 varying vec3 vSeeView;
 uniform vec3 uSeeAt, uSeeUp;
-uniform float uSeeOn, uSeeR, uSeeCut, uSeeRing, uSeeNear, uSeeBuilt, uSeeHug;
+uniform float uSeeOn, uSeeR, uSeeCut, uSeeRing, uSeeNear, uSeeBuilt, uSeeHeap, uSeeHug;
 uniform vec2 uSeeLens;
-uniform vec4 uSeeKeep[2];
+uniform vec4 uSeeKeep[2], uSeeWall;
 float seeKept = 1.0, seeInk = 0.0;
 // How far in the way of a point this is: 1 in the middle of the clear circle round it, 0 outside, beyond it, or behind the lens.
 // The circle draws in as it comes up to the point (to pinch of itself), or a wall she's only standing beside has a hole in it.
@@ -54,16 +56,18 @@ float seeFloor(float d) {
 const TEST = `
 if (uSeeOn > 0.5) {
   vec3 seeN = normalize(cross(dFdx(vSeeView), dFdy(vSeeView))); // the face's own normal, for any material
-  bool seeLeaf = uSeeLens.y > 1.0; float seeNear = seeLeaf ? 1.0 : 1.0 + (uSeeNear - 1.0) * (1.0 + 2.0 * uSeeBuilt); // (a crown she's standing in goes right up to her, and all round; and out in the open it's sticks and posts that get in the lens, a dead tree's arms, a ramp's legs: they go two paces off)
+  bool seeLeaf = uSeeLens.y > 1.0; float seeNear = seeLeaf ? 1.0 : 1.0 + (uSeeNear - 1.0) * (1.0 + 2.0 * uSeeBuilt) + 1.2 * uSeeHeap * step(0.05, uSeeRing); // (a crown she's standing in goes right up to her, and all round; and out in the open it's sticks and posts that get in the lens, a dead tree's arms, a ramp's legs: they go two paces off; and in a fight under a roof, a bin's heap of grain)
   float seeD = length(vSeeView), seeFade = seeCone(uSeeAt, uSeeR, 0.5, seeLeaf ? -0.35 : mix(0.35, -0.05, uSeeHug), seeLeaf ? 1.0 : 0.5);
   for (int i = 0; i < 2; i++) if (uSeeKeep[i].w > 0.0) seeFade = max(seeFade, seeCone(uSeeKeep[i].xyz, (uSeeKeep[i].w + 0.3) / max(length(uSeeKeep[i].xyz), 1.0), 0.6, seeLeaf ? 0.0 : uSeeKeep[i].w, seeLeaf ? 1.0 : 0.6));
   if (uSeeRing > 0.05) seeFade = max(seeFade, seeFloor(seeD));
   float seeLens = max(1.0 - smoothstep(uSeeLens.x * seeNear, uSeeLens.y * seeNear, seeD), step(0.01, uSeeCut) * (1.0 - smoothstep(0.78 * uSeeCut, uSeeCut, dot(vSeeView, uSeeAt) / dot(uSeeAt, uSeeAt))));
   float seeFlatBelow = step(0.75, abs(dot(seeN, uSeeUp))) * step(dot(vSeeView - uSeeAt, uSeeUp), mix(0.2, -0.55, max(max(smoothstep(0.5, 0.8, uSeeCut), step(0.05, uSeeRing)), uSeeBuilt * smoothstep(0.05, 0.2, uSeeCut)))); // (the top of a bin, or a heap of grain, is no floor of hers)
+  if (dot(vSeeView, uSeeWall.xyz) > uSeeWall.w && (abs(dot(seeN, uSeeUp)) < 0.75 || dot(vSeeView - uSeeAt, uSeeUp) > -0.55)) discard;
   seeFade *= 1.0 - seeFlatBelow;
   float seeFacing = abs(dot(seeN, vSeeView / max(seeD, 1e-4))), seeThin = (1.0 - seeFacing) * (1.0 - seeFacing);
   float seeKeep = mix(1.0, mix(0.3, 1.0, seeThin), seeFade);
   seeKeep = min(seeKeep, mix(1.0, mix(0.1, 1.0, seeThin), seeLens * (1.0 - seeFlatBelow))); // what's almost on the lens goes altogether
+  seeKeep *= 1.0 - max(seeLens, smoothstep(0.1, 0.6, seeFade)) * uSeeBuilt * smoothstep(0.25, 0.45, abs(dot(seeN, uSeeUp))) * smoothstep(0.15, 0.4, dot(vSeeView - uSeeAt, uSeeUp)); // so does a roof or an upper floor, over her head: there's no walking into one, and a quarter of it was a grey blade right across the yard (12-26)
   if (seeLeaf) seeKeep *= (1.0 - seeLens) * (1.0 - 0.8 * seeFade); // leaves go altogether, this near the lens or in the way: a tree's crown is a place to look out of, and nobeast takes a gap in it for a door
   if (seeKeep < 0.13) discard;
   seeKept = seeKeep; seeInk = seeFade * (1.0 - seeLens) * (uSeeRing > 0.05 ? 0.45 : 1.0);
@@ -86,7 +90,7 @@ export function seeThrough(material) {
   const key = material.customProgramCacheKey();
   material.onBeforeCompile = function (shader, renderer) {
     if (prev) prev.call(this, shader, renderer);
-    Object.assign(shader.uniforms, see, { uSeeLens: { value: this.userData.lens || LENS }, uSeeBuilt: { value: this.userData.built || 0 } });
+    Object.assign(shader.uniforms, see, { uSeeLens: { value: this.userData.lens || LENS }, uSeeBuilt: { value: this.userData.built || 0 }, uSeeHeap: { value: this.userData.heap || 0 } });
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>${VERT}`)
       .replace("#include <project_vertex>", "#include <project_vertex>\nvSeeView = mvPosition.xyz;");
@@ -96,7 +100,7 @@ export function seeThrough(material) {
       .replace("#include <dithering_fragment>", `#include <dithering_fragment>${INK(shader.fragmentShader.includes("n64Tex(") ? "n64Tex" : "texture2D")}gl_FragColor.a *= seeKept;`);
   };
   // Programs are cached by this key: keep the material's own (its onBeforeCompile's source) and mark ours.
-  material.customProgramCacheKey = () => `${key}|see13`;
+  material.customProgramCacheKey = () => `${key}|see16`;
   material.needsUpdate = true;
   return material;
 }
@@ -111,11 +115,11 @@ export function seeThrough(material) {
 const VEIL_VERT = `
 varying vec3 vSeeView; varying float vVeil;
 uniform vec3 uSeeAt, uSeeUp; uniform float uSeeOn, uVeil, uTall; uniform vec4 uSeeKeep[2], uFeet; uniform vec2 uSeeSpan;
-// Is a beast standing at o (h high, r wide) in the way of a point of this size?
+// Is a beast standing at o (h high, r wide) in the way of a point of this size? However near to it: Chatterjack comes down right on top of her, and he was all there was of her (12-26).
 float veilOver(vec3 at, float wide, float drop, vec3 o, float h, float r) {
   vec3 A = at - uSeeUp * dot(at, uSeeUp), B = o - uSeeUp * dot(o, uSeeUp); float L = max(length(A), 0.05), t = dot(B, A) / (L * L), y = dot(at, uSeeUp) * clamp(t, 0.0, 1.0), f = dot(o, uSeeUp);
   float side = length(B - A * clamp(t, 0.0, 1.0)), rr = r + wide * clamp(t, 0.0, 1.0);
-  return (1.0 - smoothstep(rr, rr + 0.3, side)) * (1.0 - smoothstep(L - wide - 0.35, L - wide - 0.1, t * L)) * step(-0.3, t * L)
+  return (1.0 - smoothstep(rr, rr + 0.3, side)) * (1.0 - smoothstep(L - 0.3, L - 0.1, t * L)) * step(-0.3, t * L)
     * (1.0 - smoothstep(h, h + 0.35, y - drop * clamp(t, 0.0, 1.0) - f)) * smoothstep(-0.7, -0.2, y - f);
 }
 `;
@@ -128,7 +132,7 @@ if (uSeeOn > 0.5 && uVeil > 0.5) {
   #endif
   for (int i = 0; i < 2; i++) if (uSeeKeep[i].w > 0.0) { if (length(o + uSeeUp * uSeeKeep[i].w * 1.1 - uSeeKeep[i].xyz) < (i == 0 ? uSeeSpan.x : uSeeSpan.y)) keep = 1.0; else hers = max(hers, 0.8 * veilOver(uSeeKeep[i].xyz, uSeeKeep[i].w * 0.6, uSeeKeep[i].w * 0.5, o, h, r)); }
   hers = max(hers, veilOver(uSeeAt, 0.3, 0.6, o, h, r));
-  vec3 aside = o - uSeeUp * dot(o, uSeeUp); if (keep < 0.5 && dot(aside, uSeeAt) > 0.0) hers = max(hers, 1.0 - smoothstep(1.1, 1.8, length(aside) - r)); // and one that stands right up against the lens, whatever's behind it (the hedgehog on the steps was the whole picture, 12-26)
+  vec3 aside = o - uSeeUp * dot(o, uSeeUp); if (dot(aside, uSeeAt) > 0.0) hers = max(hers, 1.0 - smoothstep(1.1, 1.8, length(aside) - r)); // and one that stands right up against the lens, whatever's behind it (the hedgehog on the steps was the whole picture, and so was the fox himself, 12-26)
   vVeil = mix(1.0, mix(0.27, 0.55, keep), hers);
 }
 `;
@@ -140,11 +144,31 @@ if (uSeeOn > 0.5) {
   seeKept = k;
 }
 `;
+// And a beast has a little light of its own to be seen by, where the sky gives next to none: under the ground, and at night.
+// Black on black, she was hit by things she couldn't see (12-26). It's a floor and not a lamp: its own colours, never darker
+// than this however deep the dark or the fog, and a thin cold edge to tell it from what's behind it. Where a lamp's on it, the
+// lamp has it; and by day there's none of this, to the last pixel (a loop of one turn: weather.js says why).
+const OWN = `
+for (int once = 0; once < 1 && uOwn > 0.0; once++) {
+  float edge = 1.0 - abs(dot(normal, normalize(vViewPosition))), up = 0.5 + 0.5 * dot(normal, uSeeUp);
+  vec3 own = diffuseColor.rgb * (0.07 + 0.09 * up) + vec3(0.55, 0.8, 1.0) * (0.007 + 0.2 * smoothstep(0.5, 0.95, edge) * (0.35 + 0.65 * up));
+  gl_FragColor.rgb = max(gl_FragColor.rgb, uOwn * (1.0 - smoothstep(10.0, 26.0, length(vViewPosition))) * own);
+}
+`;
+const lit = (material) => {
+  if (!material.isMeshLambertMaterial || material.userData.lit) return; material.userData.lit = true;
+  const prev = material.onBeforeCompile, key = material.customProgramCacheKey;
+  material.onBeforeCompile = function (shader, renderer) {
+    prev.call(this, shader, renderer); shader.uniforms.uOwn = see.uOwn;
+    shader.fragmentShader = `uniform float uOwn;\n${shader.fragmentShader.replace("#include <fog_fragment>", `#include <fog_fragment>${OWN}`)}`;
+  };
+  material.customProgramCacheKey = () => `${key.call(material)}|own1`; material.needsUpdate = true;
+};
 const NEAR = new THREE.Vector2(0.55, 1.35);
 /** A beast's material: it thins when it's in the way. userData.veil = { tall, long, off } says how high it is at size 1, how much of the clear circle cuts it as well (0 for a beast that stands where its origin is), and off for hers. */
 export function veil(material, o = {}) {
   if (!material || material.userData.veil) return material;
-  if (material.userData.see) return Object.assign(material.userData, { veil: o }) && material; // it's a wall as well, and thins as one
+  if (material.userData.see) { material.userData.veil = o; lit(material); return material; } // it's a wall as well, and thins as one
   const own = (material.userData.veil = { tall: 1.3, long: 0, ...o });
   if (!material.transparent) material.alphaToCoverage = true;
   const prev = material.onBeforeCompile, key = material.customProgramCacheKey();
@@ -157,8 +181,9 @@ export function veil(material, o = {}) {
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>${VEIL_TEST}`)
       .replace("#include <dithering_fragment>", "#include <dithering_fragment>\ngl_FragColor.a *= seeKept;");
   };
-  material.customProgramCacheKey = () => `${key}|veil4`;
+  material.customProgramCacheKey = () => `${key}|veil6`;
   material.needsUpdate = true;
+  lit(material);
   return material;
 }
 const NONE = { value: 0 }, NOFEET = new THREE.Vector4(0, 0, 0, 0); // (feet: how far down from it, and back, the beast it's part of stands. Eyes that shine have a material of their own, and must go just when he does)
@@ -171,17 +196,18 @@ export function solid(material) {
 }
 
 const _v = new THREE.Vector3();
-/** Once a frame, after the camera has moved: where the sparrow is, seen from it, and how much of the way to her is cleared (0 to 1), how much of the floor round her feet, and how much sooner what's by the lens goes, and whether she's right up against what's in the way. */
-export function update(camera, head, on, cut = 0, ring = 0, near = 1, hug = 0) {
+/** Once a frame, after the camera has moved: where the sparrow is, seen from it, and how much of the way to her is cleared (0 to 1), how much of the floor round her feet, and how much sooner what's by the lens goes, whether she's right up against what's in the way, and the side of the room the lens is out beyond: { on, out, at }, which way's out and a point on it. */
+export function update(camera, head, on, cut = 0, ring = 0, near = 1, hug = 0, wall = null) {
   see.uSeeOn.value = on ? 1 : 0; see.uSeeCut.value = cut; see.uSeeRing.value = ring; see.uSeeNear.value = near; see.uSeeHug.value = hug;
   if (!on) return;
   camera.updateMatrixWorld();
   see.uSeeAt.value.copy(head).applyMatrix4(camera.matrixWorldInverse);
   see.uSeeUp.value.copy(_v.set(0, 1, 0)).transformDirection(camera.matrixWorldInverse);
+  if (wall?.on) { const off = _v.copy(wall.at).sub(camera.position).dot(wall.out); _v.copy(wall.out).transformDirection(camera.matrixWorldInverse); see.uSeeWall.value.set(_v.x, _v.y, _v.z, off); } else see.uSeeWall.value.set(0, 0, 0, 1e3);
 }
-/** Who else has to be seen: up to two of { pos, tall, r }, and whether beasts thin at all. Just before the picture's drawn. */
-export function mind(camera, beasts, on = true) {
-  see.uVeil.value = on ? 1 : 0;
+/** Who else has to be seen: up to two of { pos, tall, r }, whether beasts thin at all, and the sky's light (a HemisphereLight), for how much of their own they need. Just before the picture's drawn. */
+export function mind(camera, beasts, on = true, sky = null) {
+  see.uVeil.value = on ? 1 : 0; if (sky) { const c = sky.color; see.uOwn.value = 1 - THREE.MathUtils.smoothstep((0.21 * c.r + 0.72 * c.g + 0.07 * c.b) * sky.intensity, 0.3, 0.72); } // (day's 1.2 or more, and a clear night 0.42)
   for (let i = 0; i < 2; i++) {
     const b = beasts[i], v = see.uSeeKeep.value[i]; if (!b) { v.w = 0; continue; }
     _v.set(b.pos.x, b.pos.y + (b.tall || 1) * 0.55, b.pos.z).applyMatrix4(camera.matrixWorldInverse); v.set(_v.x, _v.y, _v.z, Math.max(0.45, (b.tall || 1) * 0.5));

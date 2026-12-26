@@ -31,8 +31,8 @@ atmosphere." So the sentences stay and the briefings go. These hold for every fi
 
 1. **One breath.** A talk stops the world, so it's short: one page if it can be, two as a rule, three when something
    changes hands. Whoever has more to say says it next time, or over their work (`murmur()`).
-2. **Told where it's true.** A line waits for the moment it's about. "You'll have noticed you died" is for when she has.
-   If the land can say it, nobeast does.
+2. **She sees it, then she's told.** A line waits for the moment it's about: "You'll have noticed you died" is for when she
+   has. If the land can say it, nobeast does; if Mercy can (a piece goes in, and she's struck), nobeast talks over her.
 3. **Never the conclusion.** Looking at a thing gives the thing. What it means, she puts together; it turns up in her
    satchel, unannounced. No line says why something matters.
 4. **No instructions in a beast's mouth**, unless it's how that beast would say it. What a tool does, she finds out where
@@ -46,7 +46,9 @@ atmosphere." So the sentences stay and the briefings go. These hold for every fi
    A new line is marked `new`, for Jason's pass.
 9. **A prompt never promises what it won't do.** If the world would say no, there's no prompt; what's lacking is said by
    somebeast near, as she comes up (Delve and the ledger, in story.js).
-10. **Nothing stale.** After Mercy rings the year goes on. A beast with nothing true to say looks up, and says nothing.
+10. **Twice is told.** Nobeast says a thing a third time, nor a second till she's been home twice since
+    (`people.spent(who, key)` asks, `took(who, key)` counts). A beast with nothing new and true looks up, and says nothing.
+11. **One piece at a time.** Rue's tale comes a piece each time she comes in, and a line about a thing waits until she has come on the thing.
 
 `node pace.cjs` in claude-memory's `tools/greenstone/test` counts them: pages and words with the world stopped, for every
 beast at every beat of the story.
@@ -57,15 +59,23 @@ beast at every beat of the story.
 - `G` the world: `one(s, p)`, `at(who)`, `holds(thing, who)`, `may(f)`, `fire(f)`, `walking(here, there)`, `ways`,
   `version`, `heard`, `told`, `loyal(crew)`, and `G.w` (every fact: `G.w.facts` is a Map keyed `subject\u0000predicate`)
 - `body` her numbers: `s.life s.breath s.sips s.acorns s.meal s.hearth s.settings`, `maxLife maxBreath maxSips poise`,
-  `acorns(n, why)`, `heal(n)`, `rest()`, `flag(name, value?)` (kept with the save), `save()`. In `s.settings`,
-  `soft` is hers to choose ('Blows': softer) and halves what lands on her (`combat.hurt`); nothing else asks it
+  `acorns(n, why)`, `heal(n)`, `rest()`, `flag(name, value?)` (kept with the save), `save()`. `s.settings.soft` ('Blows') is
+  how much of a blow lands on her: 0 all, 1 softer (0.65), 2 softest (0.37; so is `true`, from an old save). Only `combat.hurt` asks it.
+  'The dark' (`bright`) is `LIFT.value` in n64.js, 0 to 1
 - `P` her body: `pos vel face mode grounded` (`mode`: walk, rope, fly, fall) · `C` the camera boom: `yaw pitch dist`
 - `lib` the land: `anchors[place]`, `spots`, `arenas`, `height(x, z)`, `waterAt(x, z)`, `landmarks`, `zones`, `camps`, `changes`.
-  `height` is the bare ground; what's built on it (a bridge, a ramp) only `floorBelow` knows, so stand a beast by that
+- `X.speaker(name)` whoever goes by that name near her, `{ rig, pos, size }`; `X.shot(who)` the lens before that face from the side with clear air, `{ eye, look, bad }` (`bad` 0 is a clean one). `story.drawn(id)` and `people.shot` are what they ask of those two.
+  `height` is the bare ground; what's built on it (a bridge, a ramp) only `floorBelow` knows, so stand a beast by that.
+  In `landmarks`: `lanterns` (every lamp out of doors) and `deep` (every lamp in a room) light what's by them, so a new lamp goes in one
+  of them; `daws[place]` where a jackdaw sits, with its `.face`, and she can fly only from beside it; `huts` are kept clear of by the lens.
+  `tower.bell` `{ at, scale, face, up(rung, weeks), lever, rope, lamp }` is where Mercy hangs from the first morning after the supper;
+  `table.far` is the bench behind the hall's table
 - `spot(id, place)` → `{ pos, face }`: where a thing or a beast stands. From `lib.spots`; if the land hasn't made room yet
   it's a guess near the place's anchor (`guess: true`). Always place through this
 - `floorBelow(x, y, z, far)` (a hit or null) · `collide(dt, body)` moves any `{ pos, vel, r, seg }` body through the
   land · `solidBetween(a, b)` · `ground.push({ bvh, on })` adds something solid · `regions.push(p => place)`
+- `speaker(name)` whoever goes by that name near her: `{ rig, pos, size }`; `shot(who)` a clear picture of a face, `{ eye, look, bad }`.
+  The lens is on whoever speaks (main.js). `story.drawn(id)` says who's sitting in for a beast, and `people.shot` where people.js has the lens
 - `mats` (stone flag grass leaf wood books slate: vertex-coloured, 32×32 textures, for `kit.js`'s `Builder`) · `n64ify(mat)`
 - `lock` what she's locked on to (`{ pos, size }`; the camera follows it) · `stop` seconds of hitstop · `shake` 0 to 1 ·
   `view(camera, dt)` a scene's own shot · `fade` 0 to 1 · `wade` scales her walking · `paused`
@@ -74,52 +84,55 @@ beast at every beat of the story.
   `begin()` the title is over
 - `stand(v)` puts her on her feet somewhere · `say(text)` one short line where the prompt goes · `placeName(id)`,
   `thing(id)`, `named(id)` words for ids
-- `ui`: `say(who, lines)`, `menu(title, opts, { lede })` (an opt is `{ label, small, cost, disabled, on, sure, go }`; `on` is the one she has; `sure: 'Thirteen weeks?'`
-  asks once more before that one's taken, with the way back under her finger, and is always the last of the list), `notice(big, small, { red })` (`notice('')` wipes it), `toast(text)`,
-  `boss(foe)`, `satchel(tab)`, `table()` who's at it and nothing else, `look(text, { id })` words that stand on the glass while the world goes on
-  and leave when she does (`looking` while they're up), `modal`, `faces(whole, hers)` where the faces are that nothing's written across. `say` resolves `'left'` if she
-  shuts it early. All return promises where there's an answer. Nothing but ui.js touches the page's HTML
+- `ui`: `say(who, lines)` (resolves `'left'` if she shuts it early), `menu(title, opts, { lede })` (an opt is `{ label, small, cost, disabled, on, sure, go }`:
+  `on` is the one she has; `sure: 'Thirteen weeks?'` asks once more, with the way back under her finger, and is the last of the list),
+  `notice(big, small, { red })` (`notice('')` wipes it), `toast(text)`, `boss(foe)`, `satchel(tab)`, `table()` who's at it and nothing else,
+  `look(text, { id })` words that stand on the glass while the world goes on and leave when she does (`looking` while they're up), `modal`,
+  `faces(whole, hers)` where the faces are that nothing's written across. Nothing but ui.js touches the page's HTML
 - `crews` Tally's crews (`crews.js`)
 - `sky`: `hour` (0 to 24) `night` (0 to 1) `morning` `dusk` (the hours today's sun comes up and goes) `week season weather { kind, wind, rain, snow, thunder }`,
   `fires` `[{ place, x, y, z, age }]` what the crews have burning (age 0 this week, 1 the week after; none once Mercy has rung), `covered(pos)` is there
   a roof, `show({ season, hour, weather, phase, rung })` holds a light for a scene (null gives it back) ·
   `pass(weeks, seconds, at)` weeks go by in the light while she rests: a promise, kept when it's morning, with `at()` called once in the
-  middle of the last night, where the weeks are counted · `passing` how far into it she is, 0 to 1 and back
+  middle of the last night, where the weeks are counted · `passing` how far into it she is, 0 to 1 and back · `rime` frost on the grass, 0 to 1
 
 What the systems lend each other:
 
 - `sys.people`: `where(id)`, `speak(id)`, `gather()` (everybeast to where the world says, at once: call it in the dark),
   `lend(id)` a beast's rig for a scene and `giveBack(id)`, `facts()`, `next()` what's next in the story. `lead()` is the last thing somebeast told her to go
-  and see, if it's still there: `{ text, who, name, about, to }`, in their words, or null (the satchel shows it; flag `said/leads`).
+  and see, if it's still there: `{ text, who, name, about, to }`, in their words, or null (the satchel shows it; flag `said/leads`). After the bell it's one a season.
   `unfound()` the fire near whoever put her down that she's never found, or null (moments.js and hearths.js show it).
+  After the bell `lead()` is one thing a season, a sentence somebeast has really said to her or the calendar page she has read, or null. `shot`: where the lens stands
+  for the one who's speaking, null when it has nowhere good.
   `noticing` they're all looking at her, home from the hill
-- `sys.finds`: `hold(id, big, small)` the held moment, `seen`, `known`, `burst(pos, n, colours)`
+- `sys.finds`: `hold(id, big, small)` the held moment, `regarding` she's at a quiet sight, `seen`, `known`, `burst(pos, n, colours)`, `spine` the ledger on the shelf
 - `sys.hearths`: `where(place)`, `lit(place)`, `seat(place, side)`, `week`, `satchel`, `guest` who's come to sit at the fire she's by, `biding` she's at one with no list up
 - `sys.crossings`: `list`, the seven ways that want a tool and aren't walked · `turnedBack(name, at)` has she been here before without
-  what it takes? The first time a shut way says nothing; the second, what would do
-- `sys.moments`: `list`, `play(id)`, `now`, `stats`, `lamps`, `lights`, `birds`. Things that happen when she comes to a place, and a light, birds
-  or a sound from wherever people.js's `unfound()` or else its `next()` points when she's been standing about. A first one is had only if it was in sight
+  it? The first time a shut way says nothing; the second, what would do
+- `sys.moments`: `list`, `play(id)`, `now`, `stats`, `lamps`, `lights`, `birds`, `sway(k)` the rope on the frame, `daws(n)` up off the tower. Things that
+  happen when she comes to a place (a first one is had only if it was in sight; when she's running it's set further on), and a light, birds or a
+  sound from wherever `unfound()` or else `next()` points when she's been standing about
 - What the land has only at some turn of the world is a `change(when, draw)` in land.js or library.js: `when` is asked of
-  `{ burnt(place), open(way), rung, weeks, spring }` (weeks since the supper, -1 before it) each time the world or her week changes, by
-  crossings.js, which shows it and makes it solid. A barn that's being emptied is that; whoever's carrying the sacks is story.js's
+  `{ burnt(place), open(way), rung, weeks, spring }` (weeks since the supper, -1 before it), each time the world or her week changes, by
+  crossings.js, which shows it and makes it solid
 - `sys.captains`: `foe(id)`, `beaten(id)`, `arena(id)`, `fighting`, `all`, `where(id)`, `enter(id)` (tests); `voice(id, text, { key, hold })`
-  he says it over his own head and nothing stops, in a fight or out of one (his `lines.meet`, or `greeting()`, is said once as it starts) ·
-  `held` the place she's fighting him in: a border she steps over doesn't count till it's done. What he lets fall lies where she'll see it
-  (flag `finds/fell/<captain>`, for finds.js). Each captain is a file under
-  `js/captains/`; the head of captains.js says what it gives
+  he says it over his own head and nothing stops (his `lines.meet`, or `greeting()`, is said once as it starts) ·
+  `held` the place she's fighting him in: a border she steps over doesn't count till it's done. What he lets fall is flag
+  `finds/fell/<captain>`. Each captain is a file under `js/captains/`; the head of captains.js says what it gives
 - `sys.story`: `cast()` `ring()` play the scenes · `scene` which is playing, or null (it sets `X.hushed` and `X.crews.asleep`, so nobeast
   chatters or attacks) · `where(id)` a keeper at the gates in the siege, and round the bell once Tally's down · `table` `keepers` who's there ·
   `outs()` who's up on Tithe Hill at work this week, and where (a test asks)
-- **The third fall to the same captain** (story.js): when she wakes, one she has fed has come unasked to sit by her, if there's room, or in
-  the place of whoever went home hurt. Once for each captain (flag `story/came`)
+- **The third fall to the same captain** (story.js): one she has fed has come unasked to sit by her when she wakes. Once for each (flag `story/came`)
 - **What she shut the game in the middle of goes on** when she's back: the casting, the supper, the ending (story.js, `first`)
-- **Mercy rings three ways** (story.js). `ring()` is the supper, once (`mercy/bell ring`). `lull()` is the second ring: from the next evening
-  on, the world's asked (`custom/lulling`), once. After that any evening she can pull the rope (`toll()`) as often as she likes: one stroke, and
-  no firing. Her rope is let down of an evening whenever there's a reason to pull it, and that's all that says so
-- **The siege's posts** (`POSTS`, story.js) are put down on whatever floor `floorBelow` finds near their mark. One that's beaten stays beaten:
-  flag `siege/down` has who, and `siege/gone` who she has slept since, whose bodies aren't there any more
-- `sys.companions`: `who()` walking with her · `name(id)` `about(id)` `can(id)` `join(id)` `stay(id)` · `beside()` · `where(id)` (null while a beast she's just fed is still on the road home) · `walked()` everybeast who has ever walked with her · `faced()`
-- `crews` (X.crews): `larder()` what's on Tamsin's table that she could take, or Tamsin, if she's nearer ·  `beast(id)` → `{ by, says(k), make(more) }`, a crew's beast as itself, for anything that draws or names one
+- **A piece goes in, and she sounds** (story.js, `knell`): `sounding` while she does, and `X.hushed`. Every head in the yard comes up, and after it Delve says how many
+- **Mercy rings three ways** (story.js). `ring()` is the supper, once (`mercy/bell ring`); `lull()` the second ring, once, from the next evening
+  (`custom/lulling`); then `toll()` any evening, one stroke, and no firing. Her rope's let down of an evening when there's a reason to pull it,
+  and that's all that says so
+- **The siege's posts** (`POSTS`, story.js) stand on whatever floor `floorBelow` finds near their mark. One that's beaten stays beaten:
+  flag `siege/down` has who, and `siege/gone` those she has slept since
+- `sys.companions`: `who()` walking with her · `name(id)` `about(id)` `can(id)` `join(id)` `stay(id)` · `beside()` · `where(id)` (null while a beast she's just fed is still on the road home) · `walked()` everybeast who has ever walked with her · `faced()` how
+  far she's turned from one at the table · `seatOf(id)` where it'll sit · `hiding` they're down because she's holding still
+- `crews` (X.crews): `out` who's at his old fires this week, so isn't at home · `about` where those who'd come for her are · `sat` camps with a crew · `larder()` what's on Tamsin's table that she could take, or Tamsin, if she's nearer ·  `beast(id)` → `{ by, says(k), make(more) }`, a crew's beast as itself, for anything that draws or names one
 - `sys.sound`: `cue(name, data, pos)`, `toll({ vol, dur })`, `supper()` and `lull()` (Mercy's second ring; each gives its length), `quiet(seconds)`.
   A cue's `data` may have `reach`, or `far` (heard from about 26 paces) or `way` (about 42); past three times that it isn't played,
   and while `X.hushed` only one with a reach of its own is heard from more than 20 paces off
@@ -129,7 +142,7 @@ What the systems lend each other:
 | From | Events |
 |---|---|
 | main | `begin { fresh }`, `fired { f }`, `place { from, to }`, `step { place, run }`, `landed { h }`, `sank { water }`, `back { place, thrown }` |
-| combat | `swing { heavy }`, `hit { foe, dmg, heavy, pos }`, `armor { foe }`, `hurt { dmg, foe, left }`, `guard { foe }`, `parry { foe, with }` (`with`: lid or shard), `broken` (her guard), `winded { what }` (a roll, blow or guard she hadn't the breath for), `roll`, `sip`, `windup { foe, red }`, `stagger { foe }`, `down { foe }`, `died { foe, place, lacked }`, `fight { on }` |
+| combat | `draw { foe, t }` (a bow bent, t seconds), `swing { heavy }`, `hit { foe, dmg, heavy, pos }`, `armor { foe }`, `hurt { dmg, foe, left }`, `guard { foe }`, `parry { foe, with }` (`with`: lid or shard), `broken` (her guard), `winded { what }` (a roll, blow or guard she hadn't the breath for), `roll`, `sip`, `windup { foe, red }`, `stagger { foe }`, `down { foe }`, `died { foe, place, lacked }`, `fight { on }` |
 | hearths | `kindle { place }`, `rest { place }` (every beaten foe gets up again), `eat { food }`, `wake { place }`, `acorns { n, total, why }` (body) |
 | people, finds, story | `talk { who }`, `find { id, kind }`, `piece { id }` (one taken), `mercy { n }` (one given to Delve), `cast`, `bell`, `supper` |
 | ui | `ui { what }` (move, ok, back, open), `settings { key }` |
@@ -138,10 +151,10 @@ What the systems lend each other:
 | companions | `company { id, on, hurt }` (somebeast joins her or goes home) |
 
 More from the fight: `phase { foe }`, `slam`, `swoop`, `loose { kind, by }`, `foeswing { red }`, `helm`, `empty` (a dry flask); from Gnaw's, `heap { pos }`
-(his larder goes over) and `aghast { pos, n }` (what his crew thinks of it); and from her sling, `sling { charged }`, `snap { why }` and
-`acorn { pos }`, where it fetched up.
-An event that has a cue of its name in sound.js is heard without anybody asking. Some take something: `clod` { land: seconds in the air, or trap }, `barrow` { n, turn }, `post` { stays }, `aghast` { n }.
-sky.js draws all the smoke there is: a hearth's if it's in `X.sys.hearths.chimneys`, a camp's if it's in `X.crews.sat`. It lights the ground by every lantern in `lib.landmarks.lanterns` after dark.
+(his larder goes over) and `aghast { pos, n }` (what his crew thinks of it); from her sling, `sling { charged }`, `snap { why }` and
+`acorn { pos }`, where it fetched up; from somebeast with her, `caught { foe, by }`; and from Delve's anvil, `hammer { pos }`.
+An event that has a cue of its name in sound.js is heard without anybody asking. Some take something: `mercy` { n, struck }, `clod` { land: seconds in the air, or trap }, `barrow` { n, turn }, `post` { stays }, `aghast` { n }.
+sky.js draws all the smoke there is: a hearth's if it's in `X.sys.hearths.chimneys`, a camp's if it's in `X.crews.sat`.
 
 ## Fights
 
@@ -151,11 +164,12 @@ sky.js draws all the smoke there is: a hearth's if it's in `X.sys.hearths.chimne
 - `hurt(dmg, from, { red, knock, demand, foe, over })` hits her, through guard, roll and parry; returns what came of it (`over`: it comes down from above, so a raised lid stops it from any side)
 - `fx`: `burst(pos, n, color, opts)`, `ring(pos, r, seconds, { red })`, `flash(pos, color)`, `glint(pos, color)` (the spark before a blow lands, the same size to the eye from any distance), `shot(def)` (`onHit`, `onLand`, `onEnd` hear of it)
 
-A **foe** has `id node def pos vel face life maxLife poise state t alive down size target` and a `rig` with `pose(dt, s)`.
+A **foe** has `id node def pos vel face life maxLife poise state t alive down size target` and a `rig` with `pose(dt, s)`; and `over`, how
+high what's drawn over his head goes, which nothing's written across.
 A **def** is data, in the 2D game's shape (`KINDS` and `BOSSDEF` in `../index.html`), plus what 3D needs:
 `{ name, title, life, speed, r, size, poise, sight, keep, acorns, armor, fly, rig(X), moves, phases, boss }`. A move is
 `{ t: melee | combo | lunge | charge | volley | dive | ring | slam | rain | summon | blink | custom, w, a, r, reach, arc, dmg, step, minD, maxD, cd, phase, sw, red, demand, run }`
-(w: wind-up seconds, a: active, r: recovery). `foes.js` holds the common kinds and `makeBeast(species, opts)`.
+(w: wind-up seconds, a: active, r: recovery; `by: true` on a lunge: once she has rolled under it, it's gone by). `foes.js` holds the common kinds and `makeBeast(species, opts)`.
 
 **Law of the fight** (the design's): five verbs that never change. Pale straw, flickering, is a blow she can guard or parry;
 red, steady, can only be rolled (her eyes read the steadiness as much as the colour). A bright spark is a blow landing, a dull thud is armor. A beast that's hurt goes dark and squashes, never pale. Whatever isn't red, a raised lid stops. Till she's won a fight (`fights/won`) each road has one beast on it, and an easier one. A parry is always the same gold flash, hitstop, stagger and one note of

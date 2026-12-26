@@ -65,6 +65,8 @@ ul { list-style: none; }
 #acorns { font: 1.45rem/1 var(--names); text-shadow: var(--edge); gap: 8px; }
 #acorns svg { width: 24px; height: 27px; }
 #acorns b { font-weight: 400; font-size: 1.15rem; color: var(--weld); }
+#acorns.taken { color: #ff8d6e; animation: gasp .6s ease-out; transform-origin: 0 50%; }
+#acorns.taken b { color: #ff8d6e; font-size: 1.45rem; }
 #bell { width: 66px; margin: 2px 0 0 2px; }
 #bell svg { width: 100%; display: block; filter: drop-shadow(0 2px 2px rgba(12,9,6,.6)); }
 
@@ -120,6 +122,15 @@ ul { list-style: none; }
 #notice .big { font: clamp(2rem, 1.1rem + 5vmin, 4rem)/1.05 var(--names); color: var(--weld); text-shadow: var(--edge); text-wrap: balance; }
 #notice .small { margin: .5em auto 0; max-width: 34em; font-size: clamp(1.2rem, .9rem + 1.3vmin, 1.6rem); line-height: 1.3; text-shadow: var(--edge); text-wrap: balance; }
 #notice.red .big { color: #ff8d6e; }
+/* ---- coming back to it: chalk, over the place she's in, darkened ---- */
+#back { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(1.6rem, 5vw, 4.5rem); padding: calc(var(--t) + 18px) max(var(--r), 7vw) calc(var(--b) + 18px) max(var(--l), 7vw); background: linear-gradient(180deg, rgba(16,12,9,.5), rgba(16,12,9,.72)); opacity: 0; cursor: pointer; }
+#back .bell svg { display: block; height: min(54vh, 23rem); }
+#back .say { max-width: 25em; }
+#back h2 { font: clamp(1.9rem, 1.1rem + 3.9vmin, 3.2rem)/1.05 var(--names); color: var(--weld); text-shadow: var(--edge); text-wrap: balance; }
+#back p { font-size: clamp(1.2rem, .9rem + 1.3vmin, 1.55rem); line-height: 1.3; text-shadow: var(--edge); text-wrap: pretty; }
+#back .say > p { color: var(--chalk-dim); margin-top: .15em; }
+#back blockquote { margin: clamp(.9rem, 4vh, 2rem) 0 0; }
+#back cite { display: block; margin-top: .2em; font: clamp(1.15rem, .9rem + 1vmin, 1.4rem)/1.1 var(--names); color: var(--weld); text-shadow: var(--edge); }
 
 /* ---- her thumbs ---- */
 #touch { position: fixed; inset: 0; pointer-events: none; padding-left: env(safe-area-inset-left, 0px); }
@@ -240,7 +251,10 @@ ul { list-style: none; }
 .seen li q { quotes: none; display: block; color: var(--woad); }
 .seen li q.open { color: var(--madder); }
 .seen li .a { display: block; color: var(--ink-old); padding-left: 1.2em; }
-.seen li.knot { border: 2px dashed var(--woad); border-radius: 14px; padding: .5em .9em; margin: .5em 0; }
+.seen li.knot { position: relative; padding-left: 1.1em; }
+.seen li.knot q { position: relative; padding: .14em 0; }
+.seen li.knot::before { content: ''; position: absolute; left: .26em; top: 1.05em; bottom: 1.05em; border-left: 2px solid var(--woad); }
+.seen li.knot q::before { content: ''; position: absolute; left: -1.02em; top: .62em; width: .42em; height: .42em; border-radius: 50%; background: var(--woad); }
 .keys { display: grid; grid-template-columns: max-content 1fr; gap: .5em 1.1em; align-items: center; font-size: 1.18rem; }
 .keys dd { line-height: 1.25; }
 #tale .quiet { font-size: 1.02rem; color: var(--ink-old); margin-top: 1.6em; }
@@ -297,6 +311,8 @@ ul { list-style: none; }
   #look { bottom: auto; top: calc(var(--t) + 15vh); } /* over the picture, clear of her and of both thumbs */
   #menu, #menu.fire { right: 0; left: 0; margin: 0 auto; top: auto; bottom: calc(var(--b) + 14px); transform: none; }
   #wait { --x: 50%; --y: 47%; }
+  #back { flex-direction: column; text-align: center; gap: 1.6rem; }
+  #back .bell svg { height: 34vh; }
   #title h1 { font-size: min(17vw, 9rem); }
   #title { align-content: space-between; padding-top: calc(var(--t) + 9vh); background: linear-gradient(180deg, rgba(18,14,9,.4), transparent 34%, transparent 62%, rgba(18,14,9,.6)); }
   #book { inset: calc(var(--t) + 8px) 8px calc(var(--b) + 8px); }
@@ -440,6 +456,7 @@ ul { list-style: none; }
 <div id="touch" hidden></div>
 <div id="fade"></div>
 <div id="notice" role="status"><div class="big"></div><div class="small"></div></div>
+<div id="back" role="status" hidden></div>
 <div id="over" hidden></div>
 <div id="title">
   <h1>Greenstone</h1>

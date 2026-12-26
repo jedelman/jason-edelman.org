@@ -132,7 +132,7 @@ function makeRig(X) {
     let L = 1.95 + Math.sin(time * 1.3) * 0.12, F = -0.1, Z = Math.sin(time * 0.8) * 0.3, J = 0.03, q = 6;
     if (rig.heaped) { L = sit ? 0.02 : lerp(0.05, 2.0, rig.rise); Z = Math.sin(time * 0.6) * 0.25 * rig.rise; F = sit ? 0.9 : 0.5; q = 2.4; }
     if (a === 'threat') { L = 2.3; J = 0.5; q = 5; }
-    else if (a === 'T') { if (st === 'w') { L = lerp(1.95, 1.5, k); F = -1.6 * out(k); J = k > 0.45 ? 0.75 : 0.1; q = 11; } else if (st === 'a') { L = 0.12; F = 1.1; J = 0.9; q = 48; } else { L = k < 0.7 ? 0 : 0.7; F = lerp(0.9, 0, k); J = k < 0.5 ? 0.35 : 0; q = k < 0.3 ? 30 : 6; } Z = 0; }
+    else if (a === 'T') { if (st === 'w') { L = k < 0.5 ? lerp(1.95, 2.35, out(k * 2)) : lerp(2.35, 1.4, k * 2 - 1); F = -1.9 * out(k); J = k > 0.45 ? 0.75 : 0.1; q = 11; } /* up, and back, and its mouth open */ else if (st === 'a') { L = 0.12; F = 1.1; J = 0.9; q = 48; } else { L = k < 0.7 ? 0 : 0.7; F = lerp(0.9, 0, k); J = k < 0.5 ? 0.35 : 0; q = k < 0.3 ? 30 : 6; } Z = 0; }
     else if (a === 'R' || a === 'L') { const m = a === 'R' ? 1 : -1; if (st === 'w') { L = lerp(1.2, 0.35, k); F = -0.7; Z = 2.5 * m * out(k); J = 0.2; q = 9; } else if (st === 'a') { L = 0.12; Z = lerp(2.5, -2.7, k) * m; F = 1.4 * Math.sin(clamp(k * 1.1) * Math.PI) + 0.1; J = 0.3; q = 70; } else { L = k < 0.65 ? 0 : 0.7; Z = -2.2 * m * (1 - k); F = 0; q = 9; } }
     else if (a === 'C') { L = st === 'r' ? 1.4 : 2.5; F = st === 'w' ? -0.6 * k : st === 'a' ? 0.7 : 0; J = st === 'w' ? 0.5 * k : st === 'a' ? 1 : 0.2; q = st === 'a' ? 30 : 8; }
     else if (a === 'H') { L = st === 'w' ? lerp(1.4, 0.3, k) : 0.15; F = st === 'w' ? -1.2 * k : 0.6; J = 0.35; Z = 0; q = st === 'a' ? 30 : 9; }
@@ -282,9 +282,9 @@ export default (X) => {
       rig: () => { const r = makeRig(X); r.vault = vault; r.wormlit(true); return r; },
       phases(f) { f.drop(); f.stun = 0; f.poise = f.maxPoise; f.begin(SHED); },
       moves: [
-        { t: 'lunge', w: 0.66, a: 0.22, r: 1.05, dash: 4.6, reach: 1.75, arc: 1.15, dmg: 38, minD: 0, maxD: 6.4, cd: 0.9, sw: 'T', demand: D.sidestep },
+        { t: 'lunge', w: 0.92, a: 0.22, r: 1.05, dash: 4.6, reach: 1.75, arc: 1.15, dmg: 38, minD: 0, maxD: 6.4, cd: 0.9, sw: 'T', demand: D.sidestep },
         { t: 'combo', maxD: 5.6, cd: 3.4, hits: [
-          { w: 0.6, a: 0.2, r: 0.2, reach: 1.6, arc: 1.15, dmg: 28, step: 3.4, sw: 'T', demand: D.sidestep }, { w: 0.46, a: 0.2, r: 1.15, reach: 1.7, arc: 1.15, dmg: 36, step: 3.8, sw: 'T', demand: D.sidestep }] },
+          { w: 0.78, a: 0.2, r: 0.2, reach: 1.6, arc: 1.15, dmg: 28, step: 3.4, sw: 'T', demand: D.sidestep }, { w: 0.6, a: 0.2, r: 1.15, reach: 1.7, arc: 1.15, dmg: 36, step: 3.8, sw: 'T', demand: D.sidestep }] },
         { t: 'melee', w: 0.8, a: 0.24, r: 0.95, reach: 3.7, arc: 3.2, dmg: 32, step: 0, maxD: 3.4, cd: 3.4, sw: 'R', knock: 6, demand: D.guard },
         { t: 'volley', w: 0.75, r: 0.8, n: 3, spread: 0.5, speed: 10.5, dmg: 20, proj: 'spit', minD: 3.4, maxD: 14, cd: 5, sw: 'C', demand: D.shots },
         WIND,

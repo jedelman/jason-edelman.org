@@ -18,6 +18,9 @@ const PADNAV = { 0: 'ok', 1: 'back', 12: 'up', 13: 'down', 14: 'left', 15: 'righ
 // Where a finger put down is a walk: the left third, where the ring is. The rest of the picture looks (a finger put down
 // nearly half way over, to look round, walked a newcomer into the pond, 12-25).
 const walks = () => Math.max(innerWidth / 3, 160);
+// How far a thumb turns her: half the glass is half round, however wide the glass is (on a phone held upright it was a quarter,
+// and turning about took three sweeps, 12-26); a fast flick goes up to two thirds further, a slow one no further, so she can still aim.
+const FLICK = (v) => { const k = Math.min(1, Math.max(0, (v - 1.3) / 2.4)); return 1 + 0.7 * k * k * (3 - 2 * k); }; // (v is widths of the glass a second)
 
 export class Input {
   constructor(el) {
@@ -32,7 +35,8 @@ export class Input {
     this.playing = false;    // set by the game: a click may take the mouse, and is a strike
     this.locked = false;
     this._edge = {}; this._down = new Set(); this._pad = {}; this._rollT = 0;
-    this._drag = null; this._stick = null; this._lookTouch = null;
+    this._drag = null; this._stick = null; this._lookTouch = null; this._swept = [0, 0];
+    this.turn = 1;           // hers to choose: how much quicker a thumb turns her than that
 
     addEventListener('keydown', (e) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Tab'].includes(e.key)) e.preventDefault();
@@ -53,12 +57,12 @@ export class Input {
     el.addEventListener('mousedown', (e) => {
       this.any = true;
       if (e.button === 2) { this._down.add('guard'); return; }
-      if (e.button === 1) { e.preventDefault(); this.press('lock'); return; }
+      if (e.button === 1) { e.preventDefault(); this.press('lock'); this._down.add('lock'); return; } // (held, it lets go of a lone captain)
       if (this.locked) { this.press('strike'); return; }
       this._drag = { x: e.clientX, y: e.clientY, far: 0 };
     });
     addEventListener('mouseup', (e) => {
-      if (e.button === 2) { this._down.delete('guard'); return; }
+      if (e.button === 2) { this._down.delete('guard'); return; } if (e.button === 1) { this._down.delete('lock'); return; }
       const d = this._drag; this._drag = null;
       if (!d || d.far > 5 || !this.playing) return;
       this.press('strike');
@@ -87,8 +91,8 @@ export class Input {
       for (const t of e.changedTouches) {
         if (this._stick && t.identifier === this._stick.id) { this._stick.x = t.clientX; this._stick.y = t.clientY; }
         if (this._lookTouch && t.identifier === this._lookTouch.id) {
-          this.look[0] += (t.clientX - this._lookTouch.x) * 0.008;
-          this.look[1] += (t.clientY - this._lookTouch.y) * 0.005;
+          this._swept[0] += t.clientX - this._lookTouch.x;
+          this._swept[1] += t.clientY - this._lookTouch.y;
           this._lookTouch.x = t.clientX; this._lookTouch.y = t.clientY;
         }
       }
@@ -101,6 +105,17 @@ export class Input {
     };
     el.addEventListener('touchend', end);
     el.addEventListener('touchcancel', end);
+    // The buttons stand where a thumb comes down to turn her. One that comes down on a button and goes on across the glass turns her
+    // too (it did nothing, and the sweep was for nothing, 12-26): the button's had its press, and one that's held is held still.
+    const on = new Map();
+    document.addEventListener('touchstart', (e) => { for (const t of e.changedTouches) if (t.target?.classList?.contains('tb')) on.set(t.identifier, { x: t.clientX, y: t.clientY, off: false }); }, { passive: true, capture: true });
+    document.addEventListener('touchmove', (e) => {
+      for (const t of e.changedTouches) {
+        const o = on.get(t.identifier); if (!o || !this.playing) continue; if (!o.off && Math.hypot(t.clientX - o.x, t.clientY - o.y) < 16) continue;
+        if (o.off) { this._swept[0] += t.clientX - o.x; this._swept[1] += t.clientY - o.y; } o.off = true; o.x = t.clientX; o.y = t.clientY;
+      }
+    }, { passive: true, capture: true });
+    for (const name of ['touchend', 'touchcancel']) document.addEventListener(name, (e) => { for (const t of e.changedTouches) on.delete(t.identifier); }, { passive: true, capture: true });
   }
 
   /** A button goes down (once). Touch buttons and tests use it too. */
@@ -119,6 +134,7 @@ export class Input {
     let my = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
     if (k.has('KeyQ')) this.look[0] -= 0.035 * n60;
     if (k.has('KeyC')) this.look[0] += 0.035 * n60;
+    const [sx, sy] = this._swept; if (sx || sy) { this.look[0] += ((sx * Math.PI * 2) / innerWidth) * FLICK(Math.abs(sx) / innerWidth / Math.max(dt, 1 / 240)) * this.turn; this.look[1] += sy * 0.005 * this.turn; this._swept = [0, 0]; }
     this.run = k.has('ShiftLeft') || k.has('ShiftRight');
     const held = {};
     for (const n of this._down) held[n] = true;

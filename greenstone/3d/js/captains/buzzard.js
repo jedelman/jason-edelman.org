@@ -231,15 +231,15 @@ export default (X, api) => {
 
   const MOVES = [
     { // up, over her, wings in a V, and down. Then he's on the ground with his wings all over the place, and that's the window
-      t: 'custom', plan: 'stoop', w: 1.95, r: 1.45, radius: 1.45, dmg: 35, cd: 0.1, demand: D.window, when: planned('stoop'),
+      t: 'custom', plan: 'stoop', w: 2.05, r: 1.45, radius: 1.35, dmg: 35, cd: 0.1, demand: D.window, when: planned('stoop'),
       run(f, mv, dt, h) {
-        const W = this.w, dive = 0.4, t = mv.t; if (!mv.init) { mv.init = true; mv.quick = mind(f).quick; mind(f).quick = false; mv.t = mv.quick ? 0.5 : 0; // (foe.landing() reads w - t: a quick one starts part way in, a slow one before the beginning)
+        const W = this.w, dive = 0.55, t = mv.t; if (!mv.init) { mv.init = true; mv.quick = mind(f).quick; mind(f).quick = false; mv.t = mv.quick ? 0.5 : 0; // (foe.landing() reads w - t: a quick one starts part way in, a slow one before the beginning)
           mv.side = Math.atan2(f.pos.x - P.pos.x, f.pos.z - P.pos.z); if (onTrunk(P.pos)) mv.side = f.pos.x >= P.pos.x ? Math.PI / 2 : -Math.PI / 2; return; }
         if (mv.stage === 0) { // climbing round to stand off from her a little, so she can see him do it
           f.altT = HIGH; f.lift = null; mv.st = 'w'; mv.k = t / W; mv.sw = t < W * 0.42 ? 'soar' : 'poise'; f.glow = t > W * 0.42 ? (W - t < dive + 0.25 ? 1 : 0.5) : 0.2; f.face = turn(f.face, f.to, dt * 6);
           const gx = P.pos.x + Math.sin(mv.side) * 3.1 - f.pos.x, gz = P.pos.z + Math.cos(mv.side) * 3.1 - f.pos.z, gd = Math.hypot(gx, gz), sp = Math.min(8.5, gd * 5); h.way.x = gd > 0.02 ? (gx / gd) * sp : 0; h.way.z = gd > 0.02 ? (gz / gd) * sp : 0; h.way.quick = 9;
           if (t >= W - dive) {
-            mv.stage = 1; P1.set(P.pos.x + P.vel.x * 0.2, P.pos.y, P.pos.z + P.vel.z * 0.2); if (floor(P1.x, P1.z) === null) P1.copy(P.pos); mv.x = P1.x; mv.z = P1.z; mv.y = floor(P1.x, P1.z) ?? P.pos.y;
+            mv.stage = 1; P1.set(P.pos.x + P.vel.x * 0.15, P.pos.y, P.pos.z + P.vel.z * 0.15); if (floor(P1.x, P1.z) === null) P1.copy(P.pos); mv.x = P1.x; mv.z = P1.z; mv.y = floor(P1.x, P1.z) ?? P.pos.y;
             mv.sx = f.pos.x; mv.sz = f.pos.z; mv.sh = f.alt; mv.ring = h.fx.ring(P1.setY(mv.y), this.radius, dive, { hold: true }); f.face = Math.atan2(mv.x - f.pos.x, mv.z - f.pos.z); h.fx.flash(from.set(f.pos.x, f.pos.y + f.tall * 0.7, f.pos.z), WIND, { size: 1.2, t: 0.14 }); f.say('swoop');
           }
         } else if (mv.stage === 1) {

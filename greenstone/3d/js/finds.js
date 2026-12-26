@@ -134,8 +134,30 @@ const WORDS = {
   },
   stone: { boundary: ['the boundary stone', 'new'], barrow: ['the barrow stone', 'new'], post: ['the writing on the post', 'new'], lammas: ['the stone in the grass', 'new'], door: ['the stone by the gate', 'new'], board: ['the board', 'new'], pellets: ['the owl pellets', 'new'], gap: ['the gap on the shelf', 'new'] },
 };
-// What's all in the picture. She looks, and the view comes round to it, and nothing's said. (The facts' own text is in the satchel, for a page who wants it.)
-const QUIET = new Set(['chalkfigure', 'emptyautumn', 'flintpicks', 'hedgedoors', 'hedgeoaks', 'kilns', 'potheap', 'sapling', 'staddlestones', 'stumps', 'tallytoken', 'tollgate'].map((k) => `detail/${k}`));
+// What's all in the picture. She looks, and nothing's said: the lens goes in to it past her shoulder and never quite stops, something in it
+// stirs, and it comes home to her. (The view only turned, once, and one who'd pressed for the oaks thought it was broken, 12-26. The facts'
+// own text is in the satchel, for a page who wants it.)
+//   d, up     how far off it the lens is and how high, as it comes and as it leaves; at: how high up the thing it looks
+//   eye, look the same for what's too big for that: from the foot of it, in the world's own [x, y, z], as it comes and as it leaves
+//   t         how long, there and back; stir: how many a second of what moves (`stirs`, below); zoom: closer than it can go
+const QUIET = {
+  'detail/chalkfigure': { eye: [[0.8, 8, 5], [-5, 16, 3.4]], look: [[-3.2, 2, -12.4], [-3.2, 2, -13.6]], t: 5, stir: 6 },
+  'detail/emptyautumn': { d: [3.4, 2.9], up: [0.7, 0.5], at: [1.6, 3], t: 4, stir: 5 },
+  'detail/flintpicks': { d: [1.9, 1.4], up: [1, 0.7], at: [0.45, 0.45], t: 3.4, stir: 7 },
+  'detail/hedgedoors': { eye: [[-3, 1.3, -3.2], [0.4, 1.2, -2.8]], look: [[0.6, 0.9, 1], [3.4, 0.9, 1]], t: 4.4, stir: 4 },
+  'detail/hedgeoaks': { eye: [[-2.4, 1.2, 3.4], [-5.6, 2, 3.2]], look: [[-0.2, 2.2, -1.2], [11, 3.4, -0.6]], t: 5, stir: 9 },
+  'detail/kilns': { d: [2.7, 2.1], up: [0.9, 0.7], at: [0.5, 0.5], t: 3.6, stir: 14 },
+  'detail/potheap': { d: [2.1, 1.6], up: [1, 0.8], at: [0.45, 0.5], t: 3.4, stir: 3 },
+  'detail/sapling': { d: [5.2, 4.6], up: [0.6, 0.9], at: [0.9, 1.1], zoom: 1.7, t: 3.8, stir: 3 }, // (from no nearer: a crown goes altogether, right up by the lens, seethrough.js, and it was a bare stick she looked at)
+  'detail/staddlestones': { d: [3, 2.4], up: [0.5, 0.4], at: [0.9, 1.1], t: 4, stir: 12 },
+  'detail/stumps': { d: [2.6, 2], up: [1.2, 0.9], at: [0.4, 0.4], t: 3.8, stir: 5 },
+  'detail/tallytoken': { d: [2.2, 2], up: [1.5, 1.4], at: [0.06, 0.1], zoom: 2.1, t: 3.4, stir: 5 }, // (from no nearer than two paces: what shines isn't drawn right up by the lens, main.js)
+  'detail/tollgate': { d: [4.4, 3.8], up: [0.9, 1.2], at: [1.3, 1.9], t: 4, stir: 4 },
+  'detail/notunnel': { d: [3.4, 2.8], up: [1.7, 1.3], at: [0.3, 0.3], t: 3.6, stir: 9 },
+  'detail/pothelm': { d: [1.7, 1.2], up: [0.8, 0.6], at: [0.35, 0.35], t: 3.4, stir: 5 },
+  'detail/hareforms': { d: [3.4, 2.8], up: [2.4, 2], at: [0.1, 0.1], t: 4, stir: 5 },
+  'sign/springhead': { d: [2.8, 2.6], up: [1.1, 1], at: [0.8, 0.8], zoom: 1.35, t: 4, stir: 6 },
+};
 const say = (w, vars = {}) => w[0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 const Cap = (s) => s.replace(/^./, (c) => c.toUpperCase());
 
@@ -547,11 +569,11 @@ export default function make(X) {
   // away ends it, and in a fight the camera stays where it's wanted.
   const heldAt = new THREE.Group(); heldAt.visible = false; layer.add(heldAt);
   let held = null, heldHalo = null;
-  const eye = new THREE.Vector3(), look = new THREE.Vector3(), mainEye = new THREE.Vector3(), front = new THREE.Vector3();
+  const eye = new THREE.Vector3(), look = new THREE.Vector3(), mainEye = new THREE.Vector3(), front = new THREE.Vector3(), mainQ = new THREE.Quaternion();
   const shot = (camera) => { // eased in and out of main.js's own camera, so there's no cut
     if (!held) return;
     const k = Math.min(1, held.t / 0.45, (held.end - held.t) / 0.4), w = k * k * (3 - 2 * k);
-    mainEye.copy(camera.position); camera.position.lerpVectors(mainEye, eye, w);
+    mainEye.copy(camera.position); mainQ.copy(camera.quaternion); camera.position.lerpVectors(mainEye, eye, w);
     look.set(P.pos.x, P.pos.y + 1 + 1.45 * w, P.pos.z); camera.lookAt(look);
   };
   // Its name is all that's said. What it's for is in the satchel, and she'll have the use of it soon enough.
@@ -792,7 +814,7 @@ export default function make(X) {
     const yaw = Math.atan2(at.x - P.pos.x, at.z - P.pos.z), off = turnBy(yaw + Math.PI, X.C.yaw), cam = yaw + Math.PI + Math.max(aside, Math.min(Math.abs(off), aside + 0.4)) * (off < 0 ? -1 : 1);
     gaze = { yaw, cam, t: Math.min(0.75, 0.2 + Math.abs(turnBy(X.C.yaw, cam)) * 0.45), then };
   }
-  const lookAt = (s) => { const got = learned(); facing(s.id === 'detail/chalkfigure' ? lm.figure : s.id === 'detail/inscription' && lib.spots?.['mercy/frame'] ? lib.spots['mercy/frame'].pos : s.pos, () => tell(s, got), s.id === 'detail/chalkfigure' ? 0 : undefined); };
+  const lookAt = (s) => { const got = learned(); if (QUIET[s.id]) return regard(s, got); facing(s.id === 'detail/chalkfigure' ? lm.figure : s.id === 'detail/inscription' && lib.spots?.['mercy/frame'] ? lib.spots['mercy/frame'].pos : s.pos, () => tell(s, got), s.id === 'detail/chalkfigure' ? 0 : undefined); };
   // The thing's own words, and no more. They stand on the glass while she looks, the world goes on round her, and they go
   // when she walks on (ui.look). What it comes to isn't said: lights gather to her, a moment after, and it's in the
   // satchel (Jason, 12-25: "lighter on explanation, heavy on atmosphere").
@@ -800,8 +822,53 @@ export default function make(X) {
   function tell(s, got) {
     if (s.kind === 'sign') body.flag(`finds/read/${s.id}`, 1);
     bus.emit('find', { id: s.id, kind: s.kind }); left = { s, x: P.pos.x, z: P.pos.z };
-    const t = QUIET.has(s.id) ? '' : textOf(s.id); if (t) ui.look(t, { id: s.id }); dawn(got, t ? 2.4 : 1.2);
+    if (QUIET[s.id]) return; const t = textOf(s.id); if (t) ui.look(t, { id: s.id }); dawn(got, t ? 2.4 : 1.2);
   }
+  // A quiet sight. The lens is out over her shoulder and in to the thing, on whichever side there's nothing and nobeast in the way, and it's
+  // hers again the moment she takes a step or presses for something else. Where there's no clear way in, the view comes round as it always did.
+  let quiet = null; const qe = new THREE.Vector3(), ql = new THREE.Vector3(), qa = new THREE.Vector3(), qb = new THREE.Vector3(), qq = new THREE.Quaternion(), ease = (k) => k * k * (3 - 2 * k);
+  function inWay(from, to) {
+    if (X.clearTo(to, from) < to.distanceTo(from) - 0.15 || X.crossed?.(to, from)) return true;
+    const dx = to.x - from.x, dz = to.z - from.z, L = dx * dx + dz * dz || 1, hers = [...(X.sys.companions?.all?.values() || [])].map((b) => b.rig?.root.visible && b.pos), theirs = (X.sys.people?.cast || []).map((b) => b.at && b.rig?.root.visible && b.at.pos);
+    return [P.pos, ...hers, ...theirs].some((p) => { if (!p || Math.abs(p.y - from.y) > 3) return false; const k = ((p.x - from.x) * dx + (p.z - from.z) * dz) / L; return k > -0.1 && k < 0.9 && Math.hypot(from.x + dx * k - p.x, from.z + dz * k - p.z) < 0.6; });
+  }
+  function regard(s, got) {
+    const Q = QUIET[s.id], o = s.pos, yaw = Math.atan2(o.x - P.pos.x, o.z - P.pos.z), q = { s, got, Q, yaw, t: 0, end: Q.t, k: 0, e: null, l: null, stir: 0 };
+    if (Q.eye) { q.e = Q.eye.map((v) => new THREE.Vector3(o.x + v[0], o.y + v[1], o.z + v[2])); q.l = Q.look.map((v) => new THREE.Vector3(o.x + v[0], o.y + v[1], o.z + v[2])); }
+    else for (const a of [0.7, -0.7, 1.1, -1.1, 0.4, -0.4, 1.6, -1.6, 2.2, -2.2]) {
+      const put = (i, w) => new THREE.Vector3(o.x - Math.sin(yaw + w) * Q.d[i], o.y + Q.up[i], o.z - Math.cos(yaw + w) * Q.d[i]), l = Q.at.map((y) => new THREE.Vector3(o.x, o.y + y, o.z)), e = [put(0, a), put(1, a * 0.8)];
+      qa.copy(l[0]).lerp(e[0], Math.min(1, 0.75 / Q.d[0])); if (inWay(e[0], qa) || inWay(e[1], qa)) continue; q.e = e; q.l = l; break; // (from a little this side of it, or it'd be in its own way)
+    }
+    if (X.view) q.e = null; if (!q.e) { q.end = Math.min(2.2, Q.t); const off = turnBy(yaw + Math.PI, X.C.yaw); q.cam = yaw + Math.PI + Math.max(0.5, Math.min(Math.abs(off), 0.9)) * (off < 0 ? -1 : 1); }
+    X.sys.murmur?.still?.(); X.hush?.(Q.t + 1); tell(s, got); quiet = q; if (q.e) X.view = regarding;
+  }
+  function regarding(camera) {
+    const q = quiet; if (!q) return; const u = ease(Math.min(1, q.t / q.Q.t)), w = ease(q.k);
+    if (q.Q.zoom) near_(camera, 1 + (q.Q.zoom - 1) * w * (0.8 + 0.2 * u)); mainEye.copy(qe.copy(camera.position)); mainQ.copy(qq.copy(camera.quaternion)); camera.position.lerpVectors(q.e[0], q.e[1], u); camera.lookAt(ql.lerpVectors(q.l[0], q.l[1], u)); if (w >= 1) return;
+    qq.slerp(camera.quaternion, w); camera.position.lerp(qe, 1 - w); camera.position.y += Math.sin(w * Math.PI) * 0.7; camera.quaternion.copy(qq); // over her, not through her
+  }
+  const near_ = (camera, z) => { if (camera.zoom !== z) { camera.zoom = z; camera.updateProjectionMatrix(); } };
+  function stepRegard(dt) {
+    const q = quiet; q.t += dt; P.face += turnBy(P.face, q.yaw) * Math.min(1, dt * 10); X.C.lookT = 0; const C = X.input.hit;
+    if (q.t > 0.5 && !q.out && (X.speed > 0.6 || Math.hypot(...X.input.move) > 0.35 || C.act || C.strike || C.heavy || C.roll || C.back || C.menu || C.map) || X.sys.combat?.inFight || ui.modal || P.mode !== 'walk') q.out = 0.35;
+    if (q.cam !== undefined && q.t < 0.8) X.C.yaw += turnBy(X.C.yaw, q.cam) * Math.min(1, dt * 7);
+    if (q.t > q.end - 0.8) q.out ||= 0.8; q.k = q.out ? Math.max(0, q.k - dt / q.out) : Math.min(1, q.k + dt / 0.85);
+    for (q.stir += dt * q.Q.stir; q.stir > 1; q.stir--) stirs[q.s.id]?.(q.s.pos, q);
+    if (q.out && q.k <= 0 || q.e && X.view !== regarding) { quiet = null; near_(X.camera, 1); if (X.view === regarding) X.view = null; if (q.got.length) dawn(q.got, 0.15); else knitT = 0.95; } // and it's hers: what she saw comes after her
+  }
+  // What moves in each. Leaves and seed on the wind, a spark, a crumb of earth; the token only catches the light.
+  const LEAF = [0xd8882c, 0xc8602c, 0xe0b040], any = (l) => l[Math.floor(Math.random() * l.length)], down_ = (p, w, h, hex, size = 0.09) => mote(p.x + rnd(w), p.y + h + Math.random(), p.z + rnd(w), 0.5 + rnd(0.5), -0.5, rnd(0.5), hex, size, 2.6, 0.25), seed = (p, w, h = 0.3) => mote(p.x + rnd(w), p.y + h * Math.random() + 0.1, p.z + rnd(w), 0.5 + rnd(0.3), 0.35 + Math.random() * 0.3, rnd(0.3), 0xfffbe8, 0.045, 2.4, 0);
+  const stirs = {
+    'detail/chalkfigure': (p) => seed({ x: p.x - 4 + rnd(6), y: p.y + 4, z: p.z - 10 + rnd(4) }, 1, 3), 'detail/emptyautumn': (p) => down_(p, 1.6, 3.2, any(LEAF)), 'detail/hareforms': (p) => seed(p, 1.4),
+    'detail/flintpicks': (p) => mote(p.x + rnd(0.8), p.y + 0.2 + Math.random(), p.z + rnd(0.6), rnd(0.12), 0.12, rnd(0.12), 0xe8d8b0, 0.022, 2, 0), 'detail/hedgedoors': (p) => mote(p.x + rnd(4), p.y + 0.3 + Math.random(), p.z - 0.6 - Math.random(), rnd(0.25), 0.18, rnd(0.2), 0xffe48a, 0.035, 2.2, 0),
+    'detail/hedgeoaks': (p) => { const o = any([[-0.2, -1.2], [15.2, -2], [28, 7.4]]); mote(p.x + o[0] + rnd(3), p.y + 6 + rnd(1.5), p.z + o[1] + rnd(3), 0.6, -0.4, rnd(0.6), any(LEAF), 0.17, 3, 0.5); },
+    'detail/kilns': (p, q) => { const k = Math.random() < 0.6 ? -0.75 : 0.95, f = q.s.face; mote(p.x + Math.cos(f) * k + Math.sin(f) * 0.5 + rnd(0.2), p.y + 0.35, p.z - Math.sin(f) * k + Math.cos(f) * 0.5 + rnd(0.2), Math.sin(f) * 0.5 + rnd(0.3), 0.9 + Math.random(), Math.cos(f) * 0.5 + rnd(0.3), any([0xffb040, 0xff7a20, 0xffe080]), 0.035, 1, 0.3); },
+    'detail/potheap': (p) => mote(p.x + rnd(0.5), p.y + 0.5 + Math.random() * 0.5, p.z + rnd(0.4), 0, 0.05, 0, 0xfff2c0, 0.035, 0.6, 0), 'detail/sapling': (p) => down_(p, 0.4, 1, any([0xb0cc54, 0xd8b040])), 'detail/stumps': (p) => down_(p, 1.8, 2, any(LEAF)), 'detail/tollgate': (p) => down_(p, 2, 2.2, any(LEAF)),
+    'detail/staddlestones': (p) => mote(p.x + 0.15 + rnd(0.05), p.y + 2.6, p.z + 0.35 + rnd(0.05), rnd(0.05), -0.2, rnd(0.05), 0xf0c860, 0.026, 1, 4.5), // grain, out of a crack in the floor up there
+    'detail/tallytoken': (p) => mote(p.x + rnd(0.12), p.y + 0.12, p.z + rnd(0.12), 0, 0.06, 0, 0xfff6c0, 0.03, 0.5, 0), 'detail/pothelm': (p, q) => mote(p.x + Math.cos(q.t * 4) * 0.35, p.y + 0.6 + Math.sin(q.t * 3) * 0.12, p.z + Math.sin(q.t * 4) * 0.35, -Math.sin(q.t * 4) * 0.8, 0.1, Math.cos(q.t * 4) * 0.8, 0x4a4438, 0.018, 0.6, 0), // a gnat or two
+    'detail/notunnel': (p) => mote(p.x + rnd(0.14), p.y + 0.42, p.z + rnd(0.14), rnd(0.5), 0.9, rnd(0.5), any([0x6a4a30, 0x7e5a3a]), 0.045, 0.8, 6), // the last of them isn't done yet
+    'sign/springhead': (p, q) => { const f = q.s.face; mote(p.x + Math.cos(f) * rnd(0.45) + Math.sin(f) * 0.24, p.y + 1.12, p.z - Math.sin(f) * rnd(0.45) + Math.cos(f) * 0.24, Math.cos(f) * 0.12, -0.05, -Math.sin(f) * 0.12, 0x9adcf0, 0.028, 1.2, 0.5); }, // wet runs along the line that's cut in it
+  };
   let left = null; // what she has just looked at or read, till she steps away from it: the press that shuts a book doesn't open it
   let dawning = null; const dawn = (got, t) => { if (!got.length) return; if (dawning) got = [...dawning.got, ...got]; dawning = { got, t }; };
   const recipeKnown = (r) => known(r);
@@ -840,7 +907,7 @@ export default function make(X) {
   // (Nor the squirrel, who's there to be spoken to: with the sling in her paws she's seen it, people.js.)
   const there = (s) => PAST[s.id]?.() || s.id === 'detail/squirrelcache' || s.id === 'detail/sling' ? false : s.id === 'gap' ? !carrying && G.one('book/ledger', 'at') !== LIBRARY : s.id === 'detail/inscription' ? legible() : s.id === 'detail/tamsinlid' ? G.holds('tool/lid') || (known(s.id) && !G.holds('tool/lid', 'npc/tamsin')) : LATER[s.id] ? LATER[s.id]() : true;
   function prompt() {
-    if (crawl || gaze || held && held.t < 0.8) return null;
+    if (crawl || gaze || quiet || held && held.t < 0.8) return null;
     const here = G.at(); let best = null, bd = 9;
     // (the ranks are everybody's: 1.6 to pick up what the story wants, 1.5 a way on, 1 to look, less for what she's looked at)
     const consider = (d, rank, make, s) => { const v = d - rank * 10; if (v < bd) { bd = v; best = () => ({ rank, d, ...make(s) }); } };
@@ -861,7 +928,7 @@ export default function make(X) {
     if (carrying) { const d = dist(shelf.pos); if (d < 2.4 && here === LIBRARY) consider(d, d < 2.2 ? 1.6 : 0.6, shelvePrompt, carrying); }
     for (const s of looks) {
       if (s.place !== here || s === left?.s || Math.abs(s.pos.y - P.pos.y) > 2 || !there(s)) continue;
-      const d = dist(s.pos), old = s.kind === 'stone' || s.kind === 'sign' ? body.flag(`finds/read/${s.id}`) : known(s.id), plain = s.kind === 'detail' || PLAIN.has(s.id); if (old && QUIET.has(s.id)) continue; // once is enough
+      const d = dist(s.pos), old = s.kind === 'stone' || s.kind === 'sign' ? body.flag(`finds/read/${s.id}`) : known(s.id), plain = s.kind === 'detail' || PLAIN.has(s.id) || !!QUIET[s.id]; if (old && QUIET[s.id]) continue; // once is enough
       // what she's already seen is quiet: only standing still by it brings it back. And a thing with writing on it comes before a thing without
       const to = !old && faces(s.pos, d), full = to && d < 1.9;
       if (d < (old ? Math.min(2, s.r) : s.r) && (!old || X.speed < 0.5)) consider(full ? d * 0.35 : d, old ? 0.2 : full && d < 1.5 && s.id === 'gap' ? 1.5 /* Rue sits a pace from it and always has something to say: turned to the shelf, she's turned from Rue */ : full ? (plain ? 1 : 1.1) : d < 1.5 && !old ? 0.9 : to ? 0.6 : 0.4, plain ? lookPrompt : readPrompt, s);
@@ -915,7 +982,7 @@ export default function make(X) {
   bus.on('fired', ({ f }) => { // a thing picked up off the ground: she lifts it there and then
     if (f.machine !== 'custom/taking' || f.params.who !== PAGE) return;
     const id = f.params.thing; if (!/^(tool|piece)\//.test(id) && id !== 'book/ledger') return;
-    (carries ||= new Set()).add(id); if (held) waiting.push(id); else moment(id);
+    (carries ||= new Set()).add(id); if (held || X.sys.combat?.inFight || X.sys.captains?.fighting) waiting.push(id); else moment(id);
     if (id.startsWith('piece/')) for (const t of lying.values()) if (t.place === f.params.place && HIS[t.id] === dropper(id)) besides = t;
   });
 
@@ -937,7 +1004,8 @@ export default function make(X) {
     if (left && Math.hypot(P.pos.x - left.x, P.pos.z - left.z) > 1.1) left = null;
     if (dawning && (dawning.t -= dt) <= 0) { const g = dawning.got; dawning = null; together(g); }
     for (const [id, v] of turns) if (v.place !== here || v.d() > 9) turns.delete(id); // she has gone away from it: the next time is another time
-    if (waiting.length && !held && !ui.modal && P.mode === 'walk') moment(waiting.shift());
+    const fight = !!(X.sys.combat?.inFight || X.sys.captains?.fighting); if (fight && held) endHeld(); // it's never over her head in a fight: it waits, or it's done
+    if (waiting.length && !held && !quiet && !ui.modal && !fight && P.mode === 'walk') moment(waiting.shift());
     // what's lying about has a little life of its own
     for (const k of lying.values()) {
       const far = dist(k.pos) > 60; k.g.visible = !far; if (far) continue;
@@ -951,6 +1019,7 @@ export default function make(X) {
         heldAt.position.set(P.pos.x, P.pos.y + 0.9 + 0.95 * k - (1 - o) * 0.7, P.pos.z); heldAt.scale.setScalar(Math.max(0.01, k * o)); heldAt.userData.g.rotation.y = held.yaw + Math.sin(held.t * 1.4) * 0.45;
       }
     }
+    if (quiet) stepRegard(dt);
     if (gaze) {
       const g = gaze; g.t -= dt; P.face += turnBy(P.face, g.yaw) * Math.min(1, dt * 12); X.C.yaw += turnBy(X.C.yaw, g.cam) * Math.min(1, dt * 7); X.C.lookT = 0;
       if (g.t <= 0) { gaze = null; if (!ui.modal && P.mode === 'walk') g.then(); }
@@ -977,7 +1046,7 @@ export default function make(X) {
     } else moteMesh.visible = false;
     // one small star over the nearest thing she hasn't looked at, now and then: enough to turn her head, not to lead her
     if ((glintT -= dt) <= 0) { glintT = 0.4; glint = null; let bd = 13; for (const s of looks) { if (s.place !== here || s.kind === 'stone' || (known(s.id) && !waits(s)) || !there(s)) continue; const d = dist(s.pos) - (known(s.id) ? 9 : 0); if (d < bd && Math.abs(s.pos.y - P.pos.y) < 5) { bd = d; glint = s; } } for (const n of NOOKS) if (!n.got && n.place === here && (!n.seal || n.open)) { const d = dist(n.pos); if (d < bd && Math.abs(n.pos.y - P.pos.y) < 5) { bd = d; glint = n; } } }
-    const beat = (t % 2.4) / 0.7; star.visible = !!glint && beat < 1 && !X.sys.combat?.inFight && !X.sys.story?.scene;
+    const beat = (t % 2.4) / 0.7; star.visible = !!glint && !quiet && beat < 1 && !X.sys.combat?.inFight && !X.sys.story?.scene;
     if (star.visible) { star.position.set(glint.pos.x, glint.pos.y + 1.25, glint.pos.z); star.scale.setScalar(0.75 * Math.sin(beat * Math.PI)); }
   }
   const camQ = X.camera.quaternion, inv = new THREE.Quaternion();
@@ -999,17 +1068,25 @@ export default function make(X) {
     return undefined;
   }
 
+  /** A page is up, or somebeast's talking: what was over her head isn't any longer (the lid hung there all through Wend's first words, 12-26), and the lens is hers. What's put in her paws in the middle of a talk hasn't begun (t: 0), and has its moment after. */
+  function still() {
+    if (X.view === shot && held.t > 0 || X.view === regarding) { X.camera.position.copy(mainEye); X.camera.quaternion.copy(mainQ); X.camera.updateMatrixWorld(); } // where main.js had the lens, with the two of them in it: it's not moved again till the talk's done
+    if (held?.t > 0) endHeld(); if (quiet) { const g = quiet.got; quiet = null; near_(X.camera, 1); if (X.view === regarding) X.view = null; if (g.length) dawn(g, 0.6); }
+  }
+
   return {
-    prompt, sync, update, draw: drawn, chronicle,
+    prompt, sync, update, still, draw: drawn, chronicle,
     /** Lift something over her head, with its name and no more: for whoever else hands her a thing. id: a tool, or 'honey'. */
     hold: (id, big) => raise(id === 'honey' ? shape('comb', COMB) : shapeOf(id), big),
     burst, knit,
     get holding() { return !!held; },
+    /** She's at a quiet sight: the glass keeps clear of it (ui.js). */
+    get regarding() { return !!quiet; },
     /** What she has seen and put together, for a page of a menu: [{ id, text }]. The deep facts aren't in it. */
     get seen() { return looks.filter((s) => s.kind !== 'stone' && known(s.id)).map((s) => ({ id: s.id, text: textOf(s.id) || s.label })); },
     get known() { return [...facts].filter((id) => layerOf(id) < 3).map((id) => ({ id, text: G.one(id, 'text') })); },
     get left() { return leftLying(); },
-    looks, lying, nooks: NOOKS, drops: DROPS, gates, shelf: shelf.pos,
+    looks, lying, nooks: NOOKS, drops: DROPS, gates, shelf: shelf.pos, spine: shelved,
     WORDS,
   };
 }

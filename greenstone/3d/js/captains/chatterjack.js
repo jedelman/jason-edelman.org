@@ -16,6 +16,7 @@ import { boxes, speak, mutter, grounded, WORDS as TALLY } from './tally.js';
 const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lerp = (a, b, k) => a + (b - a) * k;
 const TAKES = 20, OUT = 3.9; // acorns a blow; how high he goes before he comes down (over the pole)
 const IN = 4.4, BY = 2.7, ROOM = 2; // paces she has walked in before he's down at her; this near the well she's only looking at it; and what he calls room to roll
+const MOUTH = 1.7; // how wide the well is, and a paw's breadth
 const HELD = 7, MOST = 14; // acorns to each one she can see on his string, and how many it will hold
 export const WORDS = {
   has: (n) => `Chatterjack has ${n} of your acorns.`,  // new (v1's magpies: "The magpie has n of your acorns.")
@@ -69,8 +70,8 @@ export default (X, api) => {
     if (mv.stage === 0) { foe.altT = OUT; foe.glow = 0.4; mv.land = m.rise + m.aim + m.dive - mv.t; if (mv.t >= m.rise) { mv.stage = 1; mv.t = 0; } }
     else if (mv.stage === 1) {
       const pen = shut(P.pos) > 3, mid = pen || mv.tight; foe.altT = OUT; foe.glow = 0.7; mv.land = Math.max(0, aim - mv.t) + m.dive; foe.face = foe.to;
-      const x = (mid ? clamp(P.pos.x, C0.x - 5, C0.x + 5) : P.pos.x) - foe.pos.x, z = (mid ? clamp(P.pos.z, C0.z - 3, C0.z + 3) : P.pos.z) - foe.pos.z, d = Math.hypot(x, z) || 1, st = Math.min(d / 0.3, 10); way.x = (x / d) * st; way.z = (z / d) * st; way.quick = 6; // over her; or, if she's in a corner, or the last one was hard by a wall, over the middle of the floor, and he waits for her to come out
-      if (mv.t >= aim + (pen ? 1.4 : 0)) { // down: on where she's going
+      const x = (mid ? clamp(P.pos.x, C0.x - 5, C0.x + 5) : P.pos.x) - foe.pos.x, z = (mid ? clamp(P.pos.z, C0.z - 3, C0.z + 3) : P.pos.z) - foe.pos.z, d = Math.hypot(x, z) || 1, st = Math.min(d / 0.3, 10); way.x = (x / d) * st; way.z = (z / d) * st; way.quick = 6; // over her; or, if she's in a corner, or the last one was hard by a wall, over the middle of the floor, and a moment longer about it (a second and a half, till 12-26, and sat in a corner with her lid up she'd beaten him)
+      if (mv.t >= aim + (pen ? 0.2 : 0)) { // down: on where she's going
         mv.stage = 2; mv.t = 0; mv.tx = clamp(P.pos.x + P.vel.x * 0.2, C0.x - 8.6, C0.x + 8.6); mv.tz = clamp(P.pos.z + P.vel.z * 0.2, C0.z - 6.2, C0.z + 6.2);
         for (let k = 0; k < 2 && shut(probe.set(mv.tx, P.pos.y, mv.tz), 1.3); k++) { const u = C0.x - mv.tx, v = C0.z - mv.tz, L = Math.hypot(u, v) || 1; mv.tx += (u / L) * 0.4; mv.tz += (v / L) * 0.4; } // a pace out from whatever's at her back, so there's a way by him
         mv.tight = shut(probe.set(mv.tx, P.pos.y, mv.tz)) > 0; const h = X.floorBelow(mv.tx, P.pos.y + 1.4, mv.tz, 4); mv.ty = h ? h.point.y : foe.ground; // she's off the edge of the floor and falling: it doesn't follow her down
@@ -116,7 +117,7 @@ export default (X, api) => {
   /** Down from here, a pace or so along `a`, to somewhere he can get at it. */
   function spill(from, a, far = 1.5, hers = false) {
     if (lure || X.sys.captains?.fighting !== 'chatterjack') return; const to = new THREE.Vector3();
-    for (let k = 0; k < 10; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.7; to.set(clamp(from.x + Math.sin(b) * far, C0.x - 8, C0.x + 8), C0.y, clamp(from.z + Math.cos(b) * far, C0.z - 5.6, C0.z + 5.6)); if (!shut(to, 1)) break; if (k === 9) to.lerp(C0, 0.4).setY(C0.y); }
+    for (let k = 0; k < 10; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.7; to.set(clamp(from.x + Math.sin(b) * far, C0.x - 8, C0.x + 8), C0.y, clamp(from.z + Math.cos(b) * far, C0.z - 5.6, C0.z + 5.6)); if (!shut(to, 1) && !(WELL && flat(to, WELL) < MOUTH)) break; if (k === 9) to.lerp(C0, 0.4).setY(C0.y); } // (nor over the mouth of the well, where it lay on nothing)
     const y = Math.max(from.y + 0.9, C0.y + 0.4), T = Math.sqrt((2 * (y - C0.y) + 0.8) / 14) + 0.1; lure = { v: new THREE.Vector3((to.x - from.x) / T, (C0.y - y) / T + 7 * T, (to.z - from.z) / T), hops: 0, hers, lies: false, t: 0 }; NUT.position.set(from.x, y, from.z); NUT.visible = true;
   }
   function roll(dt) {
@@ -193,7 +194,7 @@ export default (X, api) => {
       if (foe.alt > 0.6) { foe.pos.x = clamp(foe.pos.x, C0.x - 8.6, C0.x + 8.6); foe.pos.z = clamp(foe.pos.z, C0.z - 6.2, C0.z + 6.2); } // the walls are his too
       if (foe.ground < C0.y) foe.ground = foe.gy = C0.y; // and the boards: over the edge of them he found the hill for his ground, and came back in underneath
       if (lid) { gear().lid = false; if (X.page.gear) X.page.gear.lid = false; }
-      probe.set(foe.pos.x, Math.min(foe.pos.y, P.pos.y + 1.6), foe.pos.z); T()?.count().step(dt, probe, foe.tall + 0.5);
+      probe.set(foe.pos.x, Math.min(foe.pos.y, P.pos.y + 1.6), foe.pos.z); const c = T()?.count(); c?.step(dt, probe, foe.tall + 0.5); foe.over = c?.on ? probe.y - foe.pos.y + foe.tall + 1.1 : 0; // (ui.js keeps the rest of what's written off them)
     },
     end(foe, won) { hush(); put(); foe.rig.eye = null; back(false); if (!won) foe.lift = foe.alt; },
     /** On the boards where he fell, the book gone out of its strap. Once the fox gets up he takes himself off to the foot

@@ -34,6 +34,7 @@ const CHARGE = 0.55;                       // how long past the wind-up a heavy 
 const ROLL = { dur: 0.56, speed: 9.2, safe: 0.4, br: 22 }, HOP = { dur: 0.36, speed: 6.6, safe: 0.22, br: 14 };
 const PARRY = 0.17;                        // the guard went up this short a time before the blow landed (v1)
 const SHOVE_R = 1.9, SHOVE_BR = 12;        // raising the guard shoves beasts this near, for this much breath
+const SOFT = (v) => (v === 1 ? 0.65 : v ? 0.37 : 1); // how much of a blow she takes: as they are, softer, softest (what it costs her breath is eased by the same in both). `true` is a save from when there was one step, a half: softest's the nearer
 const RUN_BR = 13, BUF = 0.38, BUSY = 0.5; // how long a press is good for: in a swing or a stagger, the last half second of it
 const SIGHT_UP = 2.6;                      // a beast further above or below her than this isn't in the fight
 const GOLD = 0xffd24a, DULL = 0x8a8478, STRAW = 0xffe2a0, RED = 0xff1408, BLOOD = 0xc8382a, DUST = 0xb8a888, STEEL = 0xd4e8ff, TUFT = 0x54443a, PUFF = 0xc4ccd2;
@@ -45,7 +46,7 @@ const turnTo = (a, b, k) => a + clamp(diff(a, b), -k, k);
 // Every sentence of this file's a player can read.
 const WORDS = {
   dry: 'The flask is dry. A hearth will fill it.',               // v1
-  helm: 'Its helm turns the blade. A heavy blow might shift it.', // new (after v1's "A heavier blow might do it.")
+  helm: 'Its helm turns the blade. Go heavy.',                     // new (after v1's "A heavier blow might do it.")
   shield: 'Its shield turns the blade. Go round, or go heavy.',   // new
   stolen: (n) => `The magpie has ${n} of your acorns.`,           // new
   back: (n) => `Your acorns again, all ${n}.`,                    // new (after v1's "Every acorn still in it.")
@@ -56,14 +57,14 @@ export default function make(X) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
   const foes = [];
   const fx = makeFx(X, { hurt, strike, foes });
-  const told = {}; // things said once a visit
+  const told = (k) => { const f = `combat/told/${k}`; if (body.flag(f)) return true; body.flag(f, 1); return false; }; // things said once to a page, and not again: the dull spark, and the blade stopping short, say the rest
   const TRY = Q.has('dummies') || Q.has('arms'); // the practice ground arms her: tests only
 
   // ================================================================ her
   const gear = { blade: false, lid: false, shard: false, bill: false, pole: false };
   const me = { st: 'free', t: 0, A: null, n: -1, swung: false, hit: new Set(), charge: 0, full: false, buf: null, bufT: 0,
     guard: false, wasGuard: false, guardT: 9, lastRaise: -99, jolt: 0, dir: 0, roll: ROLL, back: false, stun: 0, spent: false, wait: 0, grace: 0,
-    act: null, actT: 0, actK: 0, drawn: -9, aim: null, kx: 0, kz: 0, flick: 0, flickT: 0, lookT: 0, blind: 0, downT: 0, sipped: 0, late: 0, pressed: false, sag: 0, asked: false, puffT: 0 };
+    act: null, actT: 0, actK: 0, drawn: -9, aim: null, kx: 0, kz: 0, flick: 0, flickT: 0, lookT: 0, blind: 0, downT: 0, sipped: 0, late: 0, pressed: false, sag: 0, asked: false, puffT: 0, letGo: 0 };
   const out = { x: 0, z: 0 }, hold = {}; // what control hands back, reused
   const now = () => X.time;
   const go = (st) => { me.st = st; me.t = 0; };
@@ -109,13 +110,15 @@ export default function make(X) {
   /** Nothing solid between her and it: she doesn't watch a beast through a floor, or the deck over her head. (A captain who's at her she always knows of.) */
   const eyes = V(), mid = V(), sees = (f) => f.boss && f.on || !X.solidBetween(eyes.set(P.pos.x, P.pos.y + 1.1, P.pos.z), mid.set(f.pos.x, f.pos.y + f.tall * 0.6, f.pos.z));
   const framed = (f) => { mid.set(f.pos.x, f.pos.y + f.tall * 0.6, f.pos.z).project(X.camera); return mid.z < 1 && Math.abs(mid.x) < 1 && Math.abs(mid.y) < 1; };
-  // The lock: the nearest beast she can see, one that's in the picture first; again, or a long way off, lets go; a flick of the look goes to the next one over.
+  // The lock: the nearest beast within five paces, whichever way the lens looks; then the nearest she can see, one that's in the picture first; again, or a long way off, lets go; a flick of the look goes to the next one over.
+  // But a captain at her elbow, and nobeast else to look at, isn't let go of by a second press: she meant to look at him, and swung at nothing (12-26). Held, it lets go of anybeast.
+  const only = (f) => f.boss && f.on && flat(f.pos) - f.r < 7 && !foes.some((q) => q !== f && q.alive && !q.calm && flat(q.pos) < 15);
   function lockOn() {
-    if (X.lock) { X.lock = null; return; }
+    if (X.lock) { if (only(X.lock)) me.letGo = 0.4; else X.lock = null; return; }
     let best = null, bs = 1e9; const fx_ = -Math.sin(C.yaw), fz = -Math.cos(C.yaw); X.camera.updateMatrixWorld();
     for (const f of foes) {
       if (!f.alive || f.calm) continue; const dx = f.pos.x - P.pos.x, dz = f.pos.z - P.pos.z, d = Math.hypot(dx, dz); if (d > 15 || Math.abs(f.pos.y - P.pos.y) > 7) continue;
-      const v = d * (1.6 - (dx * fx_ + dz * fz) / (d || 1)) * (framed(f) ? 1 : 2.5); if (v < bs && sees(f)) { bs = v; best = f; }
+      const v = d < 5 ? d - (f.on ? 200 : 100) : d * (1.6 - (dx * fx_ + dz * fz) / (d || 1)) * (framed(f) ? 1 : 2.5); if (v < bs && sees(f)) { bs = v; best = f; } // (at arm's length it's whoever's nearest, and up, whichever way the lens looks: it took one far off in the trees with a rat at her elbow, 12-26)
     }
     if (best) X.lock = best; else { C.lookT = 9; C.yaw = P.face + Math.PI; } // nobeast: the camera goes behind her
   }
@@ -130,7 +133,7 @@ export default function make(X) {
     delete hold.x; delete hold.z; delete hold.slow; delete hold.face;
     const h = input.hit;
     if (me.st !== 'down') for (const b of ['strike', 'heavy', 'roll', 'sip']) if (h[b] && !(b === 'heavy' && me.st === 'attack' && me.A.heavy && me.t < 0.14)) { me.buf = me.asked = b; me.bufT = me.st === 'attack' || me.st === 'stagger' ? BUSY : BUF; } // (a thumb that bounces as a heavy blow begins isn't asking for two)
-    if (h.lock) lockOn();
+    if (h.lock) lockOn(); if (me.letGo > 0) { if (!input.held.lock) me.letGo = 0; else if ((me.letGo -= dt) <= 0) X.lock = null; }
     if (X.lock) { // let go of what's down, gone or far; look for a flick
       if ((me.lookT -= dt) <= 0) { me.lookT = 0.5; me.blind = sees(X.lock) ? 0 : me.blind + 1; } // gone behind something, and stayed there
       if (!X.lock.alive || flat(X.lock.pos) > 17 || P.mode !== 'walk' || me.blind > 5) { X.lock = null; me.blind = 0; }
@@ -255,7 +258,7 @@ export default function make(X) {
     if (me.grace > 0 && !o.dot) return 'none';
     // Her lid's before her if she's facing the blow, or the beast whose blow it is; and what comes from above, a lid held up
     // stops from any side. So the law holds: whatever isn't red, a raised lid will stop.
-    const before = (p) => Math.abs(diff(P.face, Math.atan2(p.x - P.pos.x, p.z - P.pos.z))) < 1.3, soft = s.settings?.soft ? 0.5 : 1; // soft: hers to choose (ui.js, 'Blows')
+    const before = (p) => Math.abs(diff(P.face, Math.atan2(p.x - P.pos.x, p.z - P.pos.z))) < 1.3, soft = SOFT(s.settings?.soft); // hers to choose (ui.js, 'Blows')
     const foe = o.foe || null, facing = o.over || before(from) || !!foe && !o.shot && before(foe.pos);
     const can = gear.shard || gear.lid;
     if (me.guard && facing && !o.red && !o.dot) {
@@ -410,7 +413,7 @@ export default function make(X) {
       this.life = 0; this.alive = false; this.down = true; this.drop(); this.stun = 0; this.dazed = false; this.go('down'); this.altT = 0; this.on = false; this.act.side = Math.random() < 0.5 ? 0 : Math.random() < 0.5 ? 0.9 : -0.9;
       if (X.lock === this) { X.lock = null; let n = null, bd = 9; for (const f of foes) if (f.alive && f.on && flat(f.pos) < bd && sees(f)) { bd = flat(f.pos); n = f; } if (n) X.lock = n; }
       fx.burst(at(this.pos, 0, 0, this.tall * 0.4), 12, 0xe8dcc0, { speed: 3.2, size: 0.09, life: 0.6, g: 5 });
-      if (this.stole) { body.acorns(this.stole, 'back'); X.ui.toast(WORDS.back(this.stole)); this.stole = 0; }
+      if (this.stole) { const n = this.stole; this.stole = 0; body.acorns(n, 'back'); if (this.boss) this.owned = WORDS.back(n); else X.ui.toast(WORDS.back(n)); } // (a captain's is said when he's done speaking: captains.js)
       if (this.def.acorns && !this.summoned) body.acorns(this.def.acorns, 'fight');
       if (!body.flag('fights/won')) body.flag('fights/won', 1); // and from here on the roads have the rest of who's on them (strays)
       if (this.boss) fx.clear(this); // nothing of his is still on its way to her, or burning
@@ -459,7 +462,7 @@ export default function make(X) {
       const k = 1 - Math.exp(-quick * dt); v.x += (sx * sp - v.x) * k; v.z += (sz * sp - v.z) * k;
       if (this.alive) this.move(dt);
       if (!d.ghost && P.mode === 'walk' && this.alt < 1 && me.st !== 'roll') { // two bodies don't share a place
-        const ax = this.pos.x - P.pos.x, az = this.pos.z - P.pos.z, ad = Math.hypot(ax, az), rr = this.r + 0.26; if (ad < rr && ad > 1e-4 && Math.abs(this.pos.y - P.pos.y) < 1.4) { const q = rr - ad; const h = this.boss ? 0 : 0.7; this.pos.x += (ax / ad) * q * h; this.pos.z += (az / ad) * q * h; const m = Math.min(0.12, q * (1 - h) * 0.9); P.pos.x -= (ax / ad) * m; P.pos.z -= (az / ad) * m; } // a little a step, or a big one puts her through a wall
+        const ax = this.pos.x - P.pos.x, az = this.pos.z - P.pos.z, ad = Math.hypot(ax, az), rr = this.r + 0.26; if (ad < rr && ad > 1e-4 && Math.abs(this.pos.y - P.pos.y) < 1.4) { const q = rr - ad; const h = this.boss ? 0 : 0.7; this.pos.x += (ax / ad) * q * h; this.pos.z += (az / ad) * q * h; const m = Math.min(0.12, q * (1 - h) * 0.9); P.pos.x -= (ax / ad) * m; P.pos.z -= (az / ad) * m; if (this.boss) X.collide(0, P); } // a little a step, and out of the wall again at once, or a big one puts her through it: pressed there by the Rat King, and then thrown, she was out under the world (12-26)
       }
     }
     // Can it see her: near, in front of it (or very near), at its height, nothing between. The ray only when all else says yes.
@@ -498,16 +501,19 @@ export default function make(X) {
     }
 
     // ------------------------------------------------ its blows
+    // (One at a time; two, when there are three about her or they hunt together; and a bow's one of the two. A page who hasn't
+    //  had a captain down yet never has two on their way to her at once, whatever they are: two in the Holloway did for her, 12-26.)
     choose(dist) {
       const d = this.def, ranged = (m) => m.t === 'volley' || m.t === 'rain';
       const many = press.near >= 3, most = this.boss ? 9 : many || d.pack ? 2 : 1, gap = this.boss ? 0 : d.pack ? 0.28 : many ? 0.42 : 0.55;
       let n = 0; const e = dist - this.r;
-      for (let i = 0; i < d.moves.length; i++) { const m = d.moves[i]; if ((m.phase || 1) > this.phase || e < (m.minD || 0) || e > (m.maxD ?? 99) || this.mcd[i] > 0 || (m.helm && !this.armor) || (m.when && !m.when(this, dist))) continue; if (!this.boss && now() - press.last < gap) continue; if (!this.boss && (ranged(m) ? press.shots >= 1 : press.n >= most)) continue; pick[n++] = i; }
+      for (let i = 0; i < d.moves.length; i++) { const m = d.moves[i]; if ((m.phase || 1) > this.phase || e < (m.minD || 0) || e > (m.maxD ?? 99) || this.mcd[i] > 0 || (m.helm && !this.armor) || (m.when && !m.when(this, dist))) continue; if (!this.boss && now() - press.last < gap) continue; if (!this.boss && (young() ? press.n + press.shots > 0 : ranged(m) ? press.shots > 0 : press.n >= (press.shots ? 1 : most))) continue; pick[n++] = i; }
       if (!n) return null; return d.moves[pick[Math.floor(Math.random() * n)]];
     }
     begin(m) {
       this.go('move'); this.mv = { m, t: 0, i: 0, st: 'w', k: 0, hit: false, swung: false, stage: 0, told: false }; this.pressing = true; press.last = now(); this.last = 0;
       const H = m.hits ? m.hits[0] : m; this.glowC = m.red || H.red ? RED : STRAW; if (this.glowC === RED) fx.flash(at(this.pos, this.face, 0.1, this.tall * 0.9), RED, { size: 1.5, t: 0.34 }); this.say('windup', { red: !!(m.red || H.red), move: m });
+      if (m.t === 'volley' && m.sw === 'B') { fx.glint(at(this.pos, this.to, this.r + 0.5, this.tall * 0.74), this.glowC === RED ? RED : 0xfff2d0, 0.95, 0.42, true); this.say('draw', { t: m.w }); } // a bow bent: the light on the arrow's head, and the wood creaking (sound.js), from where he's stood; and if she hasn't him in the picture, it catches the rim of it on his side
     }
     end() { const m = this.mv?.m; this.drop(); if (m) this.mcd[this.def.moves.indexOf(m)] = (m.cd || 0.5) * (this.phase === 2 ? 0.7 : 1); this.cd = this.boss ? 0.25 + Math.random() * 0.5 : 0.35 + Math.random() * 0.55; if (this.def.fly) this.altT = this.def.fly; this.go('circle'); }
     /** Does this blow reach her? If so it lands. */
@@ -516,13 +522,13 @@ export default function make(X) {
       if (H.wide && Math.abs(Math.sin(diff(this.face, this.to))) * this.dist > H.wide + 0.28) return false; // brought straight down, it's as wide as what's in his paws, and no wider further off
       if ((H.arc ?? 1.6) < TAU - 0.01 && this.dist > this.r + 0.2 && Math.abs(diff(this.face, this.to)) > (H.arc ?? 1.6) / 2) return false;
       const r = hurt(H.dmg * (this.def.hits || 1), this.pos, { knock: H.knock || 3, red: H.red, demand: H.demand || this.def.demand, foe: this });
-      if (r === 'hit' && this.def.steals) this.steal(); return r !== 'dodged' && r !== 'none';
+      if (r === 'hit' && this.def.steals) this.steal(); return (r !== 'dodged' || !!H.by) && r !== 'none'; // (by: once she's rolled under it it's gone by her, and doesn't catch her getting up)
     }
     steal() { const n = Math.min(s.acorns, this.def.steals); if (n > 0 && !this.stole) { this.stole = n; body.acorns(-n, 'magpie'); X.ui.toast(WORDS.stolen(n)); this.cd = 4; } }
     run(dt) { // one step of a move. Gives back the velocity it wants, or null
       const mv = this.mv, m = mv?.m, v = this.vel; if (!mv) { this.go('circle'); return null; } mv.t += dt * (this.phase === 2 ? 1.12 : 1); way.x = way.z = 0; way.quick = 14;
       const track = (k) => { this.face = turnTo(this.face, this.to, dt * k); }, on = (st) => { way.x = Math.sin(this.face) * st; way.z = Math.cos(this.face) * st; way.quick = 70; };
-      const glow = (left) => { this.glow = left < 0.42 ? 1 : 0.45; if (left < 0.13 && !mv.glint) { mv.glint = true; fx.glint(at(this.pos, this.face - 0.5, this.r + 0.2, this.tall * 0.95), this.glowC); } };
+      const glow = (left) => { this.glow = left < (this.boss ? 0.56 : 0.42) ? 1 : 0.45; if (left < 0.13 && !mv.glint) { mv.glint = true; fx.glint(at(this.pos, this.face - 0.5, this.r + 0.2, this.tall * 0.95), this.glowC); } };
       switch (m.t) {
         case 'melee': case 'combo': {
           const H = m.hits ? m.hits[mv.i] : m; mv.sw = H.sw || 'R';
@@ -606,7 +612,7 @@ export default function make(X) {
       // Pale and flickering for a wind-up she can guard; red, steady and with a flare as it starts, for what can only be
       // rolled. A blow of hers landing is the other way about: it goes dark, and squashes, so that nobeast can take a hurt for a
       // threat. (They were orange and red, and a newcomer took every blow for a red one, 12-25; then pale and white, and two died of it.)
-      const hit = this.flash > 0.02 ? this.flash : 0; if (hit) r.glow(0, 0); else if (this.glow > 0) r.glow(this.glowC, this.glowC === RED ? 0.3 + this.glow * 0.34 : this.glow * (0.3 + 0.16 * Math.sin(now() * 30))); else if (this.dazed) r.glow(0xc9a13b, 0.22 + 0.1 * Math.sin(now() * 9) + 0.5 * Math.max(0, 1 - this.t * 4)); else r.glow(0, 0);
+      const hit = this.flash > 0.02 ? this.flash : 0; if (hit) r.glow(0, 0); else if (this.glow > 0) r.glow(this.glowC, this.glowC === RED ? 0.3 + this.glow * 0.34 : this.glow * (0.3 + 0.16 * Math.sin(now() * 30)) + (this.boss ? 0 : 0.1 * gloom)); else if (this.dazed) r.glow(0xc9a13b, 0.22 + 0.1 * Math.sin(now() * 9) + 0.5 * Math.max(0, 1 - this.t * 4)); else r.glow(0, 0);
       if (hit || this.dark) { this.dark = hit; const k = 1 - 0.78 * hit; for (const [c, own] of this.skins) c.copy(own).multiplyScalar(k); if (r.kind !== 'ninefold' && !r.rats) { const z = r.size || 1, q = hit * hit * (this.boss ? 0.07 : 0.13); r.root.scale.set(z * (1 + q), z * (1 - q * 1.3), z * (1 + q)); } }
     }
     remove() { this.drop(); if (this.dark) { for (const [c, own] of this.skins) c.copy(own); if (this.rig.kind !== 'ninefold' && !this.rig.rats) this.rig.root.scale.setScalar(this.rig.size || 1); } /* the crews' own figure goes on being used */ scene.remove(this.rig.root); this.rig.mesh.material.dispose(); this.rig.mesh.skeleton.dispose(); if (X.lock === this) X.lock = null; const i = foes.indexOf(this); if (i >= 0) foes.splice(i, 1); }
@@ -621,7 +627,7 @@ export default function make(X) {
     const q = { poise: o.poise ?? 8, heavy: !!o.heavy, from: o.from || P.pos, knock: o.knock, stun: o.stun, by: o.by, light: !!o.light }, a = Math.atan2(q.from.x - f.pos.x, q.from.z - f.pos.z);
     const p = V(f.pos.x + Math.sin(a) * f.r * 0.8, f.pos.y + f.tall * 0.5, f.pos.z + Math.cos(a) * f.r * 0.8), was = f.armor, r = f.struck(dmg, q);
     if (r === 'turned') { fx.burst(p, 4, 0xe8e4d8, { speed: 3, size: 0.045, life: 0.2 }); if (o.light) X.stop = Math.max(X.stop, 0.025); return r; }
-    if (r === 'armor') { fx.burst(p, 5, DULL, { speed: 2, size: 0.06, life: 0.25 }); if (o.light) X.stop = Math.max(X.stop, 0.03); if (!told[was]) { told[was] = 1; if (WORDS[was]) X.ui.toast(WORDS[was]); } return r; }
+    if (r === 'armor') { fx.burst(p, 5, DULL, { speed: 2, size: 0.06, life: 0.25 }); if (o.light) X.stop = Math.max(X.stop, 0.03); if (WORDS[was] && o.light && !told(was)) X.ui.toast(WORDS[was]); return r; }
     const theirs = /^friend/.test(o.by || ''); // a friend's blow shows on him as hers does, and smaller
     fx.burst(p, q.heavy ? 12 : theirs ? 5 : 7, TUFT, { speed: q.heavy ? 4.6 : 3.4, size: q.heavy ? 0.1 : 0.08, life: 0.45 }); fx.burst(p, q.heavy ? 6 : 3, STEEL, { speed: q.heavy ? 5.5 : 4.2, size: 0.055, life: 0.25 }); fx.flash(p, STEEL, { size: theirs ? 0.5 : q.heavy ? 1.05 : 0.68, t: 0.1 });
     if (o.light) { X.stop = Math.max(X.stop, q.heavy ? 0.085 : 0.05); X.shake = Math.max(X.shake, q.heavy ? 0.3 : 0.14); }
@@ -673,8 +679,12 @@ export default function make(X) {
       }
     });
   }
+  /** No captain's down yet. */
+  const young = () => ![...X.sys.captains?.all?.keys() || []].some((id) => X.sys.captains.beaten(id));
   /** Till she's won a fight, whatever waits on a road is one alone, and it hasn't had much practice either. */
-  const green = () => !body.flag('fights/won') && ![...X.sys.captains?.all?.keys() || []].some((id) => X.sys.captains.beaten(id));
+  const green = () => !body.flag('fights/won') && young();
+  /** While the hill's held against her it's Tally's posts she has to get by, and nobeast else: with the hill's own about as well there were ten on the road up (12-26). */
+  const posted = (place) => (place === 'place/hill' || place === 'place/hillfoot') && G.one('mercy/bell', 'state') === 'cast' && !X.sys.captains?.beaten('tally');
   const indoors = () => { const L = lib.library; return P.pos.x > L.x0 && P.pos.x < L.x1 && P.pos.z > L.z0 && P.pos.z < L.z1 && P.pos.y > -2; }; // inside the Library's walls: a stray doesn't follow her in there
   function strays(dt) {
     wildT -= dt; if (wildT > 0 || NOWILD) return; wildT = 0.4; const armed = asleep || !peace && (gear.blade || gear.bill);
@@ -682,19 +692,20 @@ export default function make(X) {
     const alone = !asleep && green();
     for (const l of wildAt.values()) for (const w of l) {
       const d = Math.hypot(w.pos.x - P.pos.x, w.pos.z - P.pos.z);
-      if (w.foe) { if (w.foe.down) w.down = true; if (d > 64 && !w.foe.on && Math.hypot(w.foe.pos.x - P.pos.x, w.foe.pos.z - P.pos.z) > 40) { w.foe.remove(); w.foe = null; } }
-      else if (armed && (!w.down || asleep) && d < 46 && d > 24 && !(alone && w !== l[0])) { const up = w.i % 2 === 0 && LINEAGE[phase]?.[w.kind], place = w.place; w.foe = spawn(up || w.kind, w.pos, { id: `stray/${place.split('/')[1]}${w.i}`, place, face: w.face, group: place }); if (alone) { w.foe.green = true; w.foe.life = w.foe.maxLife *= 0.75; } }
+      if (w.foe) { if (w.foe.down) w.down = true; if (posted(w.place) && !w.foe.on || d > 64 && !w.foe.on && Math.hypot(w.foe.pos.x - P.pos.x, w.foe.pos.z - P.pos.z) > 40) { w.foe.remove(); w.foe = null; } }
+      else if (armed && !posted(w.place) && (!w.down || asleep) && d < 46 && d > 24 && !(alone && w !== l[0])) { const up = w.i % 2 === 0 && LINEAGE[phase]?.[w.kind], place = w.place; w.foe = spawn(up || w.kind, w.pos, { id: `stray/${place.split('/')[1]}${w.i}`, place, face: w.face, group: place }); if (alone) { w.foe.green = true; w.foe.life = w.foe.maxLife *= 0.75; } }
     }
   }
 
   // ================================================================ each step
+  let gloom = 0; // how little there is to see by: the pale of a stray's wind-up never sinks as low as it does by day
   function update(dt) {
     me.stage?.(); strays(dt);
     if (me.st === 'down') { if (P.mode !== 'walk') me.t += dt; alone(dt); if (s.life > 0 && me.downT > 0.4 && me.st === 'down') { go('free'); X.lock = null; } } // somebeast has seen to her: she's up
     else if (P.mode !== 'walk' && me.st !== 'free') { go('free'); me.guard = false; }
     if (P.mode !== 'walk') { me.t += dt; if (X.lock) X.lock = null; }
     if (me.act) { me.actT += dt; if (me.actK && me.actT > me.actK) me.act = null; }
-    press.n = press.shots = press.near = 0; let on = false;
+    press.n = press.shots = press.near = 0; let on = false; gloom = lib.dark?.(P.pos) ? 1 : Math.min(1, X.sky?.night || 0);
     for (const f of foes) if (f.alive && f.on) { if (f.dist < 7) press.near++; if (f.mv && f.mv.st !== 'r') { const m = f.mv.m.t; if (m === 'volley' || m === 'rain') press.shots++; else press.n++; } if (f.dist < 13) on = true; }
     for (let i = foes.length - 1; i >= 0; i--) {
       const f = foes[i]; if (!f) continue; // one of them has just seen to her, and the rest are off home
@@ -777,7 +788,7 @@ function makeFx(X, { hurt, strike, foes }) {
       if (bits[o + 6] <= 0) { live--; if (i < live) { bits.copyWithin(o, live * F, live * F + F); col.array.copyWithin(i * 3, live * 3, live * 3 + 3); col.needsUpdate = true; } i--; continue; }
       const dr = Math.exp(-bits[o + 10] * dt); bits[o + 3] *= dr; bits[o + 5] *= dr; bits[o + 4] = bits[o + 4] * dr - bits[o + 9] * dt;
       bits[o] += bits[o + 3] * dt; bits[o + 1] += bits[o + 4] * dt; bits[o + 2] += bits[o + 5] * dt;
-      const z = bits[o + 8] * Math.min(1, (bits[o + 6] / bits[o + 7]) * 2), q = i * 16; arr[q] = arr[q + 5] = arr[q + 10] = z; arr[q + 1] = arr[q + 2] = arr[q + 4] = arr[q + 6] = arr[q + 8] = arr[q + 9] = arr[q + 3] = arr[q + 7] = arr[q + 11] = 0; arr[q + 15] = 1; arr[q + 12] = bits[o]; arr[q + 13] = bits[o + 1]; arr[q + 14] = bits[o + 2];
+      const z = Math.min(bits[o + 8] * Math.min(1, (bits[o + 6] / bits[o + 7]) * 2), 0.05 * Math.hypot(bits[o] - camera.position.x, bits[o + 1] - camera.position.y, bits[o + 2] - camera.position.z)), q = i * 16; // (never so near the lens that it's the picture: Old Smoke's was three grey slabs, 12-26) arr[q] = arr[q + 5] = arr[q + 10] = z; arr[q + 1] = arr[q + 2] = arr[q + 4] = arr[q + 6] = arr[q + 8] = arr[q + 9] = arr[q + 3] = arr[q + 7] = arr[q + 11] = 0; arr[q + 15] = 1; arr[q + 12] = bits[o]; arr[q + 13] = bits[o + 1]; arr[q + 14] = bits[o + 2];
     }
     bitMesh.count = live; if (live) bitMesh.instanceMatrix.needsUpdate = true;
   }
@@ -811,9 +822,9 @@ function makeFx(X, { hurt, strike, foes }) {
   const glow = (geo) => { const m = new THREE.Mesh(geo, basic({ blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })); m.visible = false; m.renderOrder = 8; layer.add(m); return { m, t: 9, dur: 1, size: 1 }; };
   const flashes = Array.from({ length: 8 }, () => glow(star)), halos = Array.from({ length: 5 }, () => glow(new THREE.RingGeometry(0.82, 1, 24, 1)));
   let fi = 0, hi = 0;
-  function flash(pos, color = GOLD, { size = 1, t = 0.16 } = {}) { const o = flashes[fi = (fi + 1) % flashes.length]; o.m.position.copy(pos); o.m.material.color.set(color); o.t = 0; o.dur = t; o.size = size; o.m.visible = true; o.m.rotation.z = Math.random(); o.spin = Math.random() * 0.6; }
+  function flash(pos, color = GOLD, { size = 1, t = 0.16, rim = false } = {}) { const o = flashes[fi = (fi + 1) % flashes.length]; o.m.position.copy(pos); o.rim = rim ? pos.clone() : null; o.m.material.color.set(color); o.t = 0; o.dur = t; o.size = size; o.m.visible = true; o.m.rotation.z = Math.random(); o.spin = Math.random() * 0.6; }
   /** The spark just before a blow lands: the same size to the eye however far back the lens is standing, and bigger on a small screen. */
-  function glint(pos, color, size = 0.7) { flash(pos, color, { size: size * clamp(camera.position.distanceTo(pos) / 5, 1, 2.6) * (X.input.mode === 'touch' || innerHeight < 520 ? 1.5 : 1.15), t: 0.15 }); }
+  function glint(pos, color, size = 0.7, t = 0.15, rim = false) { flash(pos, color, { size: size * clamp(camera.position.distanceTo(pos) / 5, 1, 2.6) * (X.input.mode === 'touch' || innerHeight < 520 ? 1.5 : 1.15), t, rim }); }
   function halo(pos, color, r, t = 0.3, flat = false) { const o = halos[hi = (hi + 1) % halos.length]; o.m.position.copy(pos); o.m.material.color.set(color); o.t = 0; o.dur = t; o.size = r; o.flat = flat; o.m.visible = true; }
 
   // the light a blade leaves: a band through the air, bright where the blade is and fading where it's been
@@ -910,6 +921,13 @@ function makeFx(X, { hurt, strike, foes }) {
   // a shadow under each beast (the ring round the one she's watching and the bars over the hurt ones are ui.js's)
   const shade = new THREE.InstancedMesh(patchGeo, new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 24); shade.frustumCulled = false; shade.count = 0; shade.renderOrder = 1; layer.add(shade);
   const q4 = new THREE.Quaternion(), flat4 = new THREE.Quaternion(), s3 = V();
+  /** Something out of the picture that she's to know of: just inside the edge of it, on that side. */
+  function rimmed(o) {
+    v1.copy(o.rim).sub(camera.position).applyQuaternion(qi.copy(q4).invert()); const h = Math.tan((camera.fov * Math.PI) / 360), w = h * camera.aspect, q = Math.max(Math.abs(v1.x) / w, Math.abs(v1.y) / h) || 1e-3;
+    if (v1.z < 0 && q < -v1.z) { o.m.position.copy(o.rim); return; }
+    v1.set((v1.x / q) * 0.9, (v1.y / q) * 0.9, -1).applyQuaternion(q4).add(camera.position); o.m.position.copy(v1); o.m.scale.setScalar(0.13 * (0.6 + 0.6 * Math.sqrt(o.t / o.dur)));
+  }
+  const qi = new THREE.Quaternion();
   function draw() {
     let k = 0; q4.copy(camera.quaternion);
     for (const f of foes) {
@@ -917,7 +935,7 @@ function makeFx(X, { hurt, strike, foes }) {
       if (k < 24) { const r = f.rig.wide * f.sz * Math.max(0.45, 1 - f.alt * 0.16); shade.setMatrixAt(k++, m4.compose(v1.set(f.pos.x, f.ground + 0.04, f.pos.z), flat4, s3.set(r, 1, r))); }
     }
     shade.count = k; if (k) shade.instanceMatrix.needsUpdate = true;
-    for (const o of flashes) if (o.m.visible) o.m.quaternion.copy(q4).multiply(v4.setFromAxisAngle(zed, o.spin));
+    for (const o of flashes) if (o.m.visible) { o.m.quaternion.copy(q4).multiply(v4.setFromAxisAngle(zed, o.spin)); if (o.rim) rimmed(o); }
     for (const o of halos) if (o.m.visible) { if (o.flat) o.m.rotation.set(-Math.PI / 2, 0, 0); else o.m.quaternion.copy(q4); }
   }
   const v4 = new THREE.Quaternion(), zed = V(0, 0, 1);

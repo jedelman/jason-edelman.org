@@ -163,7 +163,7 @@ export function buildLand(world, B, mats, ctx) {
   // Where feet have gone: lines worn pale into the ground, from each place to the next, so there's a way to follow in fog.
   const TRACKS = [
     [[-48, 0], [-60, 0.5], [-70, -1.5], [-84, -1], [-102, 2], [-119, 0]], [[-84, -1], [-91, -12], [-98, -26], [-104, -40], [-100, -48]], [[-64, 0], [-69, 14], [-72, 27], [-70, 36]],
-    [[-186, 36], [-160, 35], [-120, 37], [-70, 36], [-24, 36]], [[2, 36], [20, 35], [47, 36]], [[73, 36], [100, 37], [130, 35], [164, 36]],
+    [[-186, 36], [-160, 35], [-120, 37], [-70, 36], [-24, 36]], [[2, 36], [20, 35], [47, 36]], [[73, 36], [100, 37], [130, 35], [138.4, 36.2], [142.2, 41.2], [148.6, 42.2], [149.3, 46], [150.4, 51]], [[100, 37], [101.2, 42], [101, 47.4], [103, 49.6]],
     [[-70, 36], [-74, 46], [-79, 53.5], [-68, 57], [-50, 56], [-36, 57], [-22, 60.5]], [[-79, 53.5], [-110, 58], [-148, 60], [-156, 50], [-156, 45]], [[-148, 60], [-168, 63], [-175, 65]],
     [[-120, 0], [-126, 6], [-132, 7], [-137, -1], [-141, -2], [-145, 1.6], [-150, 2]], [[-156, 27], [-150, 20], [-138, 18], [-132, 7]], [[-132, 7], [-124, -8], [-130, -18]],
     [[72, -1], [84, 3], [96, 9.5], [108, 15], [120, 18]], [[84, 3], [78, -8]], [[78, -12], [87.4, -24.6], [96.2, -35]], [[84, -20], [93, -20], [97, -18]],
@@ -194,7 +194,7 @@ export function buildLand(world, B, mats, ctx) {
       h += 2.4 * bump(x, z, cellX(0.5), cellZ(1.5), 9, 4) + 2 * bump(x, z, cellX(2.4), cellZ(0.3), 7, 3.5);
     }
     if (g === 'i') { const q = Math.hypot((x - ISLE.x) / 13, (z - ISLE.z) / 10.4); h = h + (WATER.pond + 0.75 - 1.3 * sm((q - 0.42) / 0.26) - h) * sm((1 - q) / 0.12); }
-    if (g === 'n' || g === 'k') { const r = Math.hypot(x - POL.x, z - POL.z); h = h + (-3.5 - h) * sm((11.6 - r) / 1.8); }
+    if (g === 'n' || g === 'k') { const r = Math.hypot(x - POL.x, z - POL.z), W = 11.6 + 3.8 * sm(((POL.x - x) / r - 0.55) / 0.35); h = h + (-3.5 - h) * sm((W - r) / 1.8); } // (deep all round it, and widest before its door: from the Carr's shallows its lights were three paces off over water like the water she was standing in, 12-26)
     if (x > CROOM.x0 - 0.5 && x < CROOM.x1 + 1.5 && z > CROOM.z0 - 1.5 && z < CROOM.z1 + 1.5) h = Math.max(h, 0.5 + 0.4 * sm(1 - Math.abs(z - 55) / 8)); // the culvert's back, an island in the Carr
     if (g === 'k') { const r = Math.hypot(x - CARR_ISLE.x, z - CARR_ISLE.z); h = h + (0.05 - h) * sm((CARR_ISLE.r - r) / 2.4); }
     if (g === 'F') { const r = Math.hypot(x - DEW.x, z - DEW.z); if (r < 5.4) { h += (1 - h) * sm((5.4 - r) / 1.6) - 0.5 * sm((3.4 - r) / 2.4); } }
@@ -295,7 +295,8 @@ export function buildLand(world, B, mats, ctx) {
 
   // ------------------------------------------------------------ water: flat, the colour of what's under it
   // She can see how deep it is before she's in it: pale over what she can wade, and past that, where she'd sink, near black.
-  const soundings = (x, z, y, col) => { const d = y - height(x, z); return C(0xb4bc94).lerp(col, 0.35 + 0.65 * sm((d - 0.02) / 0.34)).lerp(C(0x101c24), 0.86 * sm((d - 0.45) / 0.75)); };
+  // (what she can wade is pale, with the bottom showing; at 0.8 it's over her head, and by then it's as dark as it gets: they walked off the one into the other, 12-26)
+  const soundings = (x, z, y, col) => { const d = y - height(x, z); return C(0xbcc098).lerp(col, 0.2 + 0.45 * sm((d - 0.02) / 0.5)).lerp(C(0x0c161c), 0.94 * sm((d - 0.56) / 0.26)); };
   const sheet = (x0, x1, z0, z1, y, col) => {
     const pieces = [[x0, x1, z0, z1]];
     for (const r of [...holes, CROOM]) for (let k = pieces.length - 1; k >= 0; k--) {
@@ -310,7 +311,8 @@ export function buildLand(world, B, mats, ctx) {
     }
     for (const [a, b, c, d] of pieces) {
       const n = Math.max(1, Math.round((b - a) / 2)), m = Math.max(1, Math.round((d - c) / 2)), X = (i) => a + (b - a) * i / n, Z = (j) => c + (d - c) * j / m, K = (i, j) => soundings(X(i), Z(j), y, col);
-      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) B.quad(mats.water, V(X(i), y, Z(j + 1)), V(X(i + 1), y, Z(j + 1)), V(X(i + 1), y, Z(j)), V(X(i), y, Z(j)), [K(i, j + 1), K(i + 1, j + 1), K(i + 1, j), K(i, j)], false, 4);
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { let lo = 9, hi = -9; for (let p = 0; p <= 1; p += 0.25) for (let q = 0; q <= 1; q += 0.25) { const e = y - height(X(i + p), Z(j + q)); lo = Math.min(lo, e); hi = Math.max(hi, e); }
+        const s = lo < 0.85 && hi > 0.4 ? 0.25 : 1; for (let p = i; p < i + 1; p += s) for (let q = j; q < j + 1; q += s) B.quad(mats.water, V(X(p), y, Z(q + s)), V(X(p + s), y, Z(q + s)), V(X(p + s), y, Z(q)), V(X(p), y, Z(q)), [K(p, q + s), K(p + s, q + s), K(p + s, q), K(p, q)], false, 4); } // (small where the one goes over into the other, so the line's where it is)
     }
   };
   for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) {
@@ -494,6 +496,8 @@ export function buildLand(world, B, mats, ctx) {
   };
   /** A lantern on a post, lit: it says somebeast comes this way after dark. */
   const lanterns = [], lantern = (x, z, g, h) => { lanterns.push(V(x, g + h + 0.1, z)); B.stem(mats.wood, x, g - 0.3, z, 0.13, 0.1, h + 0.3, C(0xb8925a), { n: 5 }); B.lump(mats.ember, x, g + h + 0.1, z, 0.16, 0.21, 0.16, C(0xffc860), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); B.lump(mats.wood, x, g + h + 0.36, z, 0.24, 0.12, 0.24, C(0x4a3828), { n: 5, rings: 1, jitter: 0, cut: 0 }); };
+  /** The same, hung: on a cord from whatever's over it (`from`, how high that is). */
+  const hung = (x, y, z, from) => { lanterns.push(V(x, y, z)); B.limb(mats.cloth, V(x, from, z), V(x, y + 0.26, z), 0.018, 0.018, C(0x8a7a58), { n: 3 }); B.lump(mats.ember, x, y, z, 0.15, 0.19, 0.15, C(0xffc860), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); B.lump(mats.wood, x, y + 0.23, z, 0.22, 0.11, 0.22, C(0x4a3828), { n: 5, rings: 1, jitter: 0, cut: 0 }); };
   /** A hole with a fire at the bottom of it: the glow small and far down, and the courses of the shaft lit less and less toward the lip. (Warm air comes up it too: crossings.js.) */
   const warmHoles = [];
   const fromBelow = (x, y, z, r, up = 0) => {
@@ -550,7 +554,7 @@ export function buildLand(world, B, mats, ctx) {
   const tithePost = (x, z, face, n = 4, G = B) => { const f = frame(x, z, face, height(x, z), G); f.box(mats.wood, 0, -0.3, 0, 0.3, 2.2, 0.26, 0x8a6e48, { solid: true }); f.box(mats.cloth, 0, 1.9, 0, 0.4, 0.14, 0.36, 0xf0c038); f.box(mats.wood, 0, 1.0, 0.16, 0.66, 0.66, 0.06, 0xe4cc94, { tex: 3 }); for (let k = 0; k < n; k++) f.limb(mats.cloth, k === 4 ? [-0.24, 1.14, 0.21] : [-0.21 + k * 0.12, 1.14, 0.21], k === 4 ? [0.24, 1.56, 0.21] : [-0.21 + k * 0.12, 1.54, 0.21], 0.022, 0.022, 0x3a2416); };
   const near = (x, z, list) => list.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
   const rick = (x, z, s, col = 0xe0bc5c, solid = true) => { const y = height(x, z); B.stem(mats.grass, x, y - 0.3, z, 1.2 * s, 1.5 * s, 1.5 * s, C(col), { n: 9, solid: false, tex: 0.9 }); B.stem(mats.grass, x, y + 1.0 * s, z, 1.8 * s, 1.2 * s, 0.85 * s, C(col).multiplyScalar(1.05), { n: 9, solid: false, tex: 0.9, dark: 0.7 }); B.stem(mats.grass, x, y + 1.85 * s, z, 1.2 * s, 0.1, 0.9 * s, C(col).multiplyScalar(1.12), { n: 9, solid: false, tex: 0.9, dark: 0.98 }); B.stem(mats.wood, x, y + 2.6 * s, z, 0.06, 0.05, 0.7 * s, C(0x8a6a40), { n: 4, solid: false }); for (let k = 0; k < 3; k++) { const a = k * 2.1 + x; B.limb(mats.cloth, V(x + Math.cos(a) * 0.2, y + 2.7 * s, z + Math.sin(a) * 0.2), V(x + Math.cos(a) * 1.86 * s, y + 1.05 * s, z + Math.sin(a) * 1.86 * s), 0.035, 0.035, C(0xa87c3c)); } if (solid) B.feelBox(x, y - 0.3, z, 2.85 * s, 2.7 * s, 2.85 * s, x); };
-  const LAMP = { worm: [0xd8f070, 0xe8ff80], ember: [0xff8a34, 0xffb050], rush: [0xffc860, 0xffe08a], day: [0xbcd0d8, 0] };
+  const LAMP = { candle: [0xffa850, 0xffe0a0], worm: [0xd8f070, 0xe8ff80], ember: [0xff8a34, 0xffb050], rush: [0xffc860, 0xffd070], day: [0xbcd0d8, 0] };
   const litBy = (p, base, lamps, amb) => { const c = base.clone().multiplyScalar(amb); for (const [x, y, z, kind, reach] of lamps) { const k = Math.max(0, 1 - Math.hypot(p.x - x, p.y - y, p.z - z) / reach); if (k > 0) { const L = C(LAMP[kind][0]), q = k * k * 1.7; c.r += base.r * L.r * q; c.g += base.g * L.g * q; c.b += base.b * L.b * q; } } return c; };
   // Under the ground, whatever's drawn between these two calls is lit by the room's own lamps, as its walls are.
   const lampLit = (lamps, amb, draw, G = B) => {
@@ -604,7 +608,7 @@ export function buildLand(world, B, mats, ctx) {
   // stems inside, and the roof of leaves over it all
   const clearOfLanes = (x, z, m = 2.6) => laneD(x, z) > m + 0.4 && !inMouth(x, z, m - 1) && Math.abs(x - CUT.x) > CUT.half + 2 && !(x > UTRENCH.x0 - 2 && x < UTRENCH.x1 + 2 && z < UTRENCH.z1 + 1);
   scatter('e', 4.4, (x, z, n) => { // the way along the middle is kept clear
-    if (z < HZ0 + 3 || z > HZ1 - 3 || Math.abs(z - HMID) < 2.4 || !clearOfLanes(x, z)) return;
+    if (z < HZ0 + 3 || z > HZ1 - 3 || Math.abs(z - HMID) < 2.4 || !clearOfLanes(x, z) || Math.hypot(x - 146, z - 37.6) < 4.6) return; // (nor in the hut on stilts)
     const y = height(x, z), w = 0.16 + n * 0.2, top = B.stem(mats.wood, x, y - 0.3, z, w * 1.25, w * 0.8, 5.3, tint(0x7c6648, n), { n: 5, flare: 0.8, lean: (n - 0.3) * 1.8, dir: n * 40 });
     for (let k = 0; k < 2; k++) { const t = n * 50 + k * 2.6; B.limb(mats.wood, V3(top, 0, -1.3 + k * 0.4, 0), V3(top, Math.cos(t) * 1.7, 0.5, Math.sin(t) * 1.7), w * 0.6, w * 0.25, C(0x6a563c)); }
   }, 11);
@@ -660,8 +664,9 @@ export function buildLand(world, B, mats, ctx) {
   const gate = (way, what, draw) => { const G = new Builder(); draw(G); gates.push({ way, what, builder: G }); };
   // And what's only there at some turn of the world: a trunk that's burnt, a barn that's being emptied. `when` is asked of what
   // crossings.js knows of it: { burnt(place), open(way), rung, weeks: since the supper (-1 before it), spring }.
-  const changes = [];
-  const change = (when, draw) => { const G = new Builder(); draw(G); changes.push({ when, builder: G }); };
+  const changes = [], deep = []; // deep: every lamp in a room below: sky.js lights her and the beasts by them, as the walls are painted lit
+  const change = (when, draw) => { const G = new Builder(), n = deep.length; draw(G); const lit = deep.slice(n).map((v) => [v, v.y]); changes.push({ builder: G, when: (t) => { const on = when(t); for (const [v, y] of lit) v.y = on ? y : 1e4; return on; } }); }; // (a lamp that isn't there lights nobeast)
+  const turns = (when, draw) => change(when, (G) => { const was = B; B = G; draw(); B = was; }); // the same, for what's drawn with the land's own hands (a bush, a lamp, a frame)
   const bramble = (G, ax, az, bx, bz, hgt = 3.4) => {
     const L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
     for (let s = 0; s < L; s += 1.1) for (let k = 0; k < 2; k++) {
@@ -739,8 +744,8 @@ export function buildLand(world, B, mats, ctx) {
     const at = (i, j) => i * (nv + 1) + j;
     for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; B.quad(m, G[q[0]], G[q[1]], G[q[2]], G[q[3]], q.map((k) => K[k]), false, tex); }
   };
-  const lampAt = ([x, y, z, kind]) => { if (kind === 'day') return; B.lump(mats.ember, x, y, z, 0.13, 0.17, 0.13, C(LAMP[kind][1]), { n: 4, rings: 1, jitter: 0, dark: 0.85, light: 1 }); B.lump(mats.wood, x, y - 0.2, z, 0.2, 0.1, 0.2, C(0x6a5034), { n: 5, rings: 1, jitter: 0 }); };
-  const roomBox = (place, R, open = {}, { base = 0x9a8f7a, floorCol = 0x9c927c, lamps = [], amb = 0.2 } = {}) => {
+  const lampAt = ([x, y, z, kind]) => { if (kind === 'day') return; deep.push(V(x, y, z)); if (kind === 'candle') return; B.lump(mats.dim, x, y, z, 0.13, 0.17, 0.13, C(LAMP[kind][1]).multiplyScalar(1.15), { n: 4, rings: 1, jitter: 0, dark: 0.85, light: 1 }); B.lump(mats.wood, x, y - 0.2, z, 0.2, 0.1, 0.2, C(0x6a5034), { n: 5, rings: 1, jitter: 0 }); };
+  const roomBox = (place, R, open = {}, { base = 0x9a8f7a, floorCol = 0x9c927c, lamps = [], amb = 0.2, flames = true } = {}) => {
     const { x0, x1, z0, z1, floor: f, ceil, rise = 0 } = R, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, hgt = ceil - f, W = C(base), long = x1 - x0 >= z1 - z0, cells = (d) => Math.max(1, Math.round(d / 2.4));
     B.feelBox(cx, f - 0.3, cz, x1 - x0, 0.3, z1 - z0);
     skin((u, v) => V(x0 + (x1 - x0) * u, f, z1 - (z1 - z0) * v), cells(x1 - x0), cells(z1 - z0), C(floorCol), lamps, amb, 3);
@@ -767,7 +772,7 @@ export function buildLand(world, B, mats, ctx) {
       }
     };
     wall('n', x0, x1); wall('s', x0, x1); wall('w', z0, z1); wall('e', z0, z1);
-    for (const l of lamps) lampAt(l);
+    if (flames) for (const l of lamps) lampAt(l);
     R.lamps = lamps; // what's set down in it later is lit by them too
     zones.push({ place, test: (p) => inRect(p.x, p.z, R) && p.y > f - 1 && p.y < ceil + rise * 0.8 });
   };
@@ -795,8 +800,9 @@ export function buildLand(world, B, mats, ctx) {
     card(at(1, e, -0.2), at(1, 1 - e, -0.2), at(1, 1 - e, 5), at(1, e, 5), day(0.9)); card(at(0, e, 0.03), at(0, 1 - e, 0.03), at(-4 / L, 1 + e, 0.03), at(-4 / L, -e, 0.03), [lit(0), lit(0), day(0), day(0)]);
   };
   // the culvert: its grate opens on the gorge (the mattock), its outfall on the Carr, open from the first minute
-  roomBox('place/culvert', CROOM, { w: [[NOTCH.z0, NOTCH.z1]], e: [[CTRENCH.z0, CTRENCH.z1]] }, { base: 0xa8624a, floorCol: 0x8a7a64, amb: 0.2,
-    lamps: [[CROOM.x0 + 0.3, -4.2, 49.4, 'rush', 8], [CROOM.x1 - 0.4, -4.2, 60.6, 'rush', 8], [CROOM.x0 + 5, -5.2, 61.9, 'rush', 7], [CROOM.x1 - 5, -5.2, 48.1, 'rush', 7], [CROOM.x1 + 3, -3, 55, 'day', 11], [CROOM.x0 - 3, -3, 55, 'day', 9]] });
+  roomBox('place/culvert', CROOM, { w: [[NOTCH.z0, NOTCH.z1]], e: [[CTRENCH.z0, CTRENCH.z1]] }, { base: 0xa8624a, floorCol: 0x8a7a64, amb: 0.27,
+    lamps: [[CROOM.x0 + 0.3, -4.2, 49.4, 'rush', 8], [CROOM.x1 - 0.4, -4.2, 60.6, 'rush', 8], [CROOM.x0 + 5, -5.2, 61.9, 'rush', 7], [CROOM.x1 - 5, -5.2, 48.1, 'rush', 7], [CROOM.x1 + 3, -3, 55, 'day', 11], [CROOM.x0 - 3, -3, 55, 'day', 9],
+      [CROOM.x0 + 4.4, -2.7, 51.6, 'rush', 8], [CROOM.x0 + 11.8, -2.7, 58.6, 'rush', 8], [80.2, -4.9, 49.2, 'candle', 6.5], [81, -1.4, 55, 'day', 9.5]] }); // two of the fox's lanterns on hooks over the ring, the stubs on its seat, and the grating in the crown of the vault
   trench('place/culvert', CTRENCH, 'x', -LANE, -0.9);
   for (let z = CTRENCH.z0; z < CTRENCH.z1; z += 2) { const x = CTRENCH.x1, P = [V(x, -1.6, z), V(x, -1.6, z + 2), V(x, Math.max(-0.88, height(x, z + 2) + 0.03), z + 2), V(x, Math.max(-0.88, height(x, z) + 0.03), z)]; B.quad(mats.grass, ...P, C(0x5a5a3a), false); B.quad(mats.grass, P[3], P[2], P[1], P[0], C(0x5a5a3a), false); } // its lip, where it meets the Carr's bed
   box(mats.flag, GX1, -LANE - 0.3, 55, 2.2, 0.3, 6.2, C(0x8a8676)); // the mouth's floor
@@ -807,15 +813,15 @@ export function buildLand(world, B, mats, ctx) {
   zones.push({ place: 'place/holloway', test: (p) => inRect(p.x, p.z, NOTCH) && p.y < -3 }); // the mouth is the gorge's
   // the Underhedge, under the hedge at E6 (the billhook clears its mouth)
   trench('place/underhedge', UTRENCH, 'z', 0.5, UROOM.floor);
-  roomBox('place/underhedge', UROOM, { n: [[UTRENCH.x0, UTRENCH.x1]] }, { base: 0x9a7048, floorCol: 0x8a6a44, amb: 0.3, lamps: [[UROOM.x0 + 0.5, -1.9, 43.4, 'rush', 6], [UROOM.x1 - 0.5, -1.9, 39, 'rush', 6], [(UROOM.x0 + UROOM.x1) / 2 + 1.75, -1.35, 43.6, 'rush', 4.6], [(UROOM.x0 + UROOM.x1) / 2, -0.6, 36, 'day', 8]] });
+  roomBox('place/underhedge', UROOM, { n: [[UTRENCH.x0, UTRENCH.x1]] }, { base: 0x9a7048, floorCol: 0x8a6a44, amb: 0.3, lamps: [[UROOM.x0 + 0.5, -1.9, 43.4, 'rush', 6], [UROOM.x1 - 0.5, -1.9, 39, 'rush', 6], [(UROOM.x0 + UROOM.x1) / 2 + 1.75, -1.35, 43.6, 'rush', 4.6], [(UROOM.x0 + UROOM.x1) / 2, -0.6, 36, 'day', 8]], flames: false });
   // the barrow halls, under the great barrow, and the Delvings below them (a way between them, free)
   const BH = { x0: GB.x - 16, x1: GB.x + 16, z0: GB.z - 7.6, z1: GB.z + 6.8, floor: -1.6, ceil: 0.9, rise: 2.1 };
   const DV = { x0: GB.x - 25, x1: GB.x + 15, z0: -41, z1: -28.6, floor: -6.6, ceil: -3.4, rise: 2.7 };
   const DR = { x0: GB.x - 14.4, x1: GB.x - 11.2, z0: BH.z1, z1: DV.z0 + 2 }; // the stair between them
   const wormsAlong = (z, y, x0, x1, step, kind, reach) => { const out = []; for (let x = x0; x <= x1; x += step) out.push([x, y, z, kind, reach]); return out; };
-  roomBox('place/barrowhalls', BH, { s: [[DR.x0, DR.x1]] }, { base: 0xa8a08a, floorCol: 0x9a8e72, amb: 0.22, lamps: [...wormsAlong(BH.z0 + 0.5, 0.2, BH.x0 + 4, BH.x1 - 3, 8, 'worm', 7.5), ...wormsAlong(BH.z1 - 0.5, 0.2, BH.x0 + 8, BH.x1 - 3, 8, 'worm', 7.5)] });
+  roomBox('place/barrowhalls', BH, { s: [[DR.x0, DR.x1]] }, { base: 0xa8a08a, floorCol: 0x9a8e72, amb: 0.22, lamps: [...wormsAlong(BH.z0 + 0.5, 0.2, BH.x0 + 4, BH.x1 - 3, 8, 'worm', 7.5), ...wormsAlong(BH.z1 - 0.5, 0.2, BH.x0 + 8, BH.x1 - 3, 8, 'worm', 7.5), ...[-11, -3.8, 3.8].map((u, k) => [GB.x + u, 1.75, GB.z - 0.4 + (k % 2 ? 1.3 : -1.1), 'worm', 8])] }); // (and a knot of them on a root let down from the vault, over the middle: along the walls they lit the walls)
   roomBox('place/delvings', DV, { n: [[DR.x0, DR.x1]] }, { base: 0x9c5c46, floorCol: 0x94785e, amb: 0.26,
-    lamps: [...wormsAlong(DV.z0 + 0.5, -4.5, DV.x0 + 3, DV.x1 - 10, 7, 'ember', 8), ...wormsAlong(DV.z1 - 0.5, -4.5, DV.x0 + 6, DV.x1 - 9, 7, 'ember', 8), [DV.x1 - 3.4, -5.9, -37.6, 'ember', 11], [DV.x1 - 3.4, -5.9, -31.8, 'ember', 11]] });
+    lamps: [...wormsAlong(DV.z0 + 0.5, -4.5, DV.x0 + 3, DV.x1 - 10, 7, 'ember', 8), ...wormsAlong(DV.z1 - 0.5, -4.5, DV.x0 + 6, DV.x1 - 9, 7, 'ember', 8), ...[-173, -163, -153.4].map((x) => [x, -3.1, -34.8, 'ember', 9]), [DV.x1 - 3.4, -5.9, -37.6, 'ember', 11], [DV.x1 - 3.4, -5.9, -31.8, 'ember', 11]] });
   { // the stair down, roofed in the chalk
     const yf = (z) => BH.floor + ((z - DR.z0) / (DR.z1 - DR.z0)) * (DV.floor - BH.floor), mid = (DR.x0 + DR.x1) / 2;
     B.quad(mats.flag, V(DR.x0, BH.floor, DR.z0), V(DR.x0, DV.floor, DR.z1), V(DR.x1, DV.floor, DR.z1), V(DR.x1, BH.floor, DR.z0), C(0x8a8676), true);
@@ -901,8 +907,17 @@ export function buildLand(world, B, mats, ctx) {
     const lip = (x, z, ux, uz, k) => { const q = noise(k * 1.7, z), s = 0.12 + 0.26 * q; if (q > 0.24) B.lump(ROCK, x - ux * (0.16 + 0.2 * noise(k, 8)), -0.07, z - uz * (0.16 + 0.2 * noise(k, 8)), s * 1.25, s * 0.85, s, tint(0xc2b698, noise(k, 2), 0.2), { n: 5, rings: 1, cut: 0, jitter: 0.3, seed: k }); if (k % 3 === 0) { const r = noise(k, 5) - 0.5; B.limb(mats.wood, V(x - ux * 0.5, -0.02, z - uz * 0.5), V(x + ux * 0.3 + uz * r, -0.16, z + uz * 0.3 - ux * r), 0.07, 0.05, C(0xc8a878), { n: 4 }); B.limb(mats.wood, V(x + ux * 0.3 + uz * r, -0.16, z + uz * 0.3 - ux * r), V(x + ux * 0.45 + uz * r * 2, -0.95 - q * 0.5, z + uz * 0.45 - ux * r * 2), 0.05, 0.015, C(0x9a7c58), { n: 4 }); } };
     let k = 0; for (let z = z0 + 0.2; z < z1; z += 0.62) if (Math.abs(z + 1.2) > 1.8) lip(edge(z), z, -1, 0, k++); for (const [z, o] of [[z0, -1], [z1, 1]]) for (let x = edge(z) + 0.4; x < x1 - 0.8; x += 0.7) lip(x, z, 0, o, k++);
     for (const z of [-2.95, 0.55]) lantern(GX1 - 12.1, z, -0.05, 1.5); // and a lamp by each rail, so it's found from either side after dark
-    for (const [za, zb] of [[-2.74, -5.6], [0.34, 3.2]]) { const p = []; for (let i = 0; i <= 2; i++) { const z = za + (zb - za) * i / 2; p.push([i ? edge(z) + 0.18 : GX1 - 12.2, 0, z]); } railed(p, { broke: 1 }); }
+    // The rail goes on from the trunk along the whole of the lip and round both its ends, to where the hill's foot is ground again. (It was two
+    // short pieces, and past them the lamps at the gate, straight ahead over a gap: she'd come down off the hill toward them and walked off the edge three times, 12-26.)
+    for (const [za, zb] of [[-2.74, z0 + 0.3], [0.34, z1 - 0.3]]) { const p = []; for (let i = 0; i <= 4; i++) { const z = za + (zb - za) * i / 4; p.push([i ? edge(z) + 0.24 : GX1 - 12.2, 0, z]); } railed([...p, [(p[4][0] + x1) / 2, 0, zb], [x1 - 0.3, 0, zb]], { broke: 1 }); }
+    for (const z of [-3.15, 0.75]) { lantern(GX1 + 3.1, z, height(GX1 + 3.1, z), 1.6); if (z < 0) rag(GX1 + 3.1, height(GX1 + 3.1, z) + 1.25, z, 1.2, 1.2); } // and where the boards begin, on the hill's side, a lamp either side of them: from up there that's the way home
     zones.push({ place: 'place/ashbridge', test: (p) => p.x > x0 - 0.5 && p.x < GX1 && p.z > z0 - 0.3 && p.z < z1 + 0.3 && p.y > -1.2 });
+    // From the Library's gate it's the trunk that's the way on, and it has to look it (library.js has the trunk and its rails, and the ramp down beside it): the boards rubbed pale
+    // down the middle from the gate's own flags, a lamp hung out on a pole over the near end of it and another further on, and a long red rag. Down the ramp there's nothing lit till she's down there.
+    for (let x = GX0 - 1.7, k = 0; x < GX1 + 2.3; k++) { const L = 0.5 + 0.4 * noise(k, 6), q = noise(k * 1.3, 2), w = 0.46 + 0.16 * q, o = (noise(k, 9) - 0.5) * 0.22, y = x < GX0 - 0.6 ? 0.052 : 0.007, c = C(0xe8d4aa).multiplyScalar(0.8 + 0.2 * q); B.quad(mats.cloth, V(x, y, -1.2 + o + w), V(x + L, y, -1.2 + o + w * 0.94), V(x + L, y, -1.2 + o - w), V(x, y, -1.2 + o - w * 0.92), c, false, 1); x += L + 0.06 + 0.1 * noise(9, k); }
+    turns((t) => t.burnt('place/ashbridge'), () => { // burnt, it still has to be crossed, and it's still the way: new planks, laid end to end down the middle of the black
+      for (const [o, w, s] of [[-0.42, 0.36, 0], [0, 0.4, 1.3], [0.43, 0.37, 0.6]]) for (let x = GX0 - 1.2 + s * 0.4, k = 0; x < GX1 + 2.2; k++) { const L = Math.min(2.2 + 1.1 * noise(k, s * 5), GX1 + 2.4 - x), n = noise(k * 1.7, s + 2); B.box(mats.wood, x + L / 2, x < GX0 - 0.7 ? 0.03 : -0.02, -1.2 + o + (n - 0.5) * 0.05, L - 0.05, 0.06, w - 0.04, tint(0xf0d8a4, n, 0.2), { solid: false, tex: 1.2, ry: (n - 0.5) * 0.02 }); x += L; } });
+    for (const [x, z] of [[GX0 + 1.5, -2.86], [GX0 + 6.6, -2.86], [GX0 + 6.6, 0.5]]) lantern(x, z, 0, 1.55); rag(GX0 + 1.5, 1.2, -2.72, -0.5, 1.7);
   }
   // the mill's yard, west of the mill: Gnaw's ground (the mill's own cell is mostly mill)
   const YARD = { x0: -46, x1: cellX(7), z0: 48.6, z1: 64.6 };
@@ -1020,6 +1035,9 @@ export function buildLand(world, B, mats, ctx) {
     for (const v of [poly[4], V(W1, gy, zb + 0.2)]) { const g = height(v.x, v.z) - 0.3; B.stem(mats.wood, v.x - 0.15, g, v.z - 0.1, 0.19, 0.17, gy - g, C(0x7a6648), { n: 5 }); }
     const rail = (o, from) => { const p = [...from]; for (let k = 0; k <= 8; k++) { const t = k / 8 * 0.965, v = P(t, o * 0.965); p.push([v.x, v.y, v.z]); } return p; };
     railed(rail(-1, [[W0 + 0.06, gy, zb + 0.05]]), { h: 0.8, col: 0xb8925a }); railed(rail(1, [[W1 - 0.06, gy, zb + 0.05], [W1 - 0.06, gy, E2.z - 0.05]]), { h: 0.8, col: 0xb8925a });
+    // and at the door itself, one each side of it, hung out on arms, and a row of lit panes over it, so there's a lit door to be seen from the bottom of the hill, shut or open
+    { const Z = GRAN.z + GRAN.d / 2 + 0.24; B.box(mats.ember, GRAN.x, gy + 3.62, Z, 2.9, 0.56, 0.1, C(0xffcc68), { solid: false }); for (let k = 0; k < 5; k++) B.box(mats.wood, GRAN.x - 1.45 + k * 0.725, gy + 3.58, Z + 0.02, 0.09, 0.64, 0.12, C(0x6e4c2c), { solid: false }); B.box(mats.wood, GRAN.x, gy + 4.17, Z + 0.02, 3.0, 0.1, 0.14, C(0x6e4c2c), { solid: false }); }
+    for (const o of [-1, 1]) { const X = GRAN.x + o * 2.15, Z = GRAN.z + GRAN.d / 2 + 0.2; B.limb(mats.wood, V(X, gy + 3.7, Z), V(X, gy + 3.85, Z + 0.95), 0.07, 0.05, C(0x6e4c2c), { n: 4 }); hung(X, gy + 3.05, Z + 0.85, gy + 3.82); }
     // its foot: worn pale, a lamp either side, and the way to it trodden from the bank she's vaulted, and from the barn
     worn(RAMP.foot.x + ux * 1.1, RAMP.foot.z + uz * 1.1, 2.1, { col: 0xf0d890 }); trodden([[79.6, -15.6], [87.4, -24.6], [RAMP.foot.x + ux * 0.6, RAMP.foot.z + uz * 0.6]], 1.3, 0xd8bc80); trodden([[BARN.x - 11.4, BARN.z - 4], [96.8, -29.6], [RAMP.foot.x + ux * 0.8, RAMP.foot.z + uz * 0.8]], 1.0, 0xc8b07c);
     for (const o of [-1, 1]) { const v = P(1, o * 1.14); lantern(v.x, v.z, height(v.x, v.z), 2.2); const w = P(0.5, o * 1.06); lantern(w.x, w.z, w.y - 0.2, 1.25); }
@@ -1138,10 +1156,11 @@ export function buildLand(world, B, mats, ctx) {
     B.stem(mats.wood, x, y - 0.4, z, 0.62, 0.3, 13, C(0x7a7264), { n: 6, flare: 0.9, solid: false }); B.feelBox(x, y - 0.4, z, 1.0, 13, 1.0);
     for (let k = 0; k < 4; k++) branch(mats.wood, x, y + 7 + k * 1.4, z, k * 1.9, 3.2, 1.8, 0.3, C(0x6a6458));
     B.lump(mats.wood, x + 0.4, y + 12.8, z, 1.9, 0.7, 1.9, C(0x5a4c3e), { n: 8, rings: 1, jitter: 0.3 }); for (let k = 0; k < 9; k++) B.limb(mats.wood, V(x + 0.4 + Math.cos(k * 0.7) * 1.2, y + 12.6, z + Math.sin(k * 0.7) * 1.2), V(x + 0.4 + Math.cos(k * 0.7 + 0.8) * 2.5, y + 13.1, z + Math.sin(k * 0.7 + 0.8) * 2.5), 0.07, 0.02, C(0x6e5e4c)); // the heron's nest
-    for (let k = 0; k < 40; k++) {
+    turns((t) => !t.burnt('place/heron'), () => { for (let k = 0; k < 40; k++) {
       const a = (k / 40) * Math.PI * 2 + noise(k, 3), rx = ISLE.x + Math.cos(a) * 11.4, rz = ISLE.z + Math.sin(a) * 8.6;
       B.card(F, rx, WATER.pond - 0.5, rz, 1.7, 2.2 + noise(k, 7) * 1.2, TILES.reed, C(0xb8c468), { ry: a, foot: 0.5 });
-    }
+    } });
+    turns((t) => t.burnt('place/heron'), () => { for (let k = 0; k < 60; k++) { const a = k / 60 * Math.PI * 2 + noise(k, 3) * 0.3, r = 0.95 + noise(k, 5) * 0.14, p = V(ISLE.x + Math.cos(a) * 11.4 * r, WATER.pond - 0.4, ISLE.z + Math.sin(a) * 8.6 * r); B.limb(mats.cloth, p, V(p.x + (noise(k, 1) - 0.5) * 0.7, WATER.pond + 0.25 + noise(k, 7) * 0.8, p.z + (noise(k, 2) - 0.5) * 0.7), 0.05, 0.02, C(k % 4 ? 0x26201c : 0x5a4a38), { n: 3 }); } }); // and burnt to the water, the reeds that hid him
   }
   // the Carr: pollard willows and tussocks in the shallows, and the great pollard in its pool at N7
   scatter('kn', 11, (x, z, n) => {
@@ -1155,29 +1174,80 @@ export function buildLand(world, B, mats, ctx) {
       const a = (k / N2) * Math.PI * 2, x = POL.x + Math.cos(a) * R0, z = POL.z + Math.sin(a) * R0, mouth = k === N2 / 2;
       B.feelBox(x, mouth ? 3.2 : -3.6, z, 2.4, mouth ? 5.4 : 12.2, 2.9, -a);
     }
-    { // what's drawn of it: bark outside, heartwood inside, and the way in
-      const G = shell((p) => Math.hypot(p.x - POL.x, p.z - POL.z) < 7.6 && p.y > -1.6 && p.y < 8);
-      POL.lamps = [0.9, 2.2, 4.1, 5.4].map((a, k) => [POL.x + Math.cos(a) * 6.4, 1.8 + (k % 2) * 1.6, POL.z + Math.sin(a) * 6.4, k % 2 ? 'worm' : 'rush', 8.5]).concat([[POL.x - 8, 1.4, POL.z, 'day', 9]]);
-      const M = 30, OUT = [[-3.6, 10.6], [-0.4, 9.7], [1.6, 9.2], [4.4, 9.0], [7, 8.5], [8.7, 7.2]], IN = [[-1.2, 7.3], [3.2, 7.1], [8.7, 6.4]], hole = (k) => k === M / 2 || k === M / 2 - 1, bark = C(0x8c7a5c);
-      const P = (rows, j, k, o) => { const a = (k / M) * Math.PI * 2, [h, r] = rows[j], q = o ? 1 + (noise(k % M * 0.9 + 4, j * 0.5) - 0.5) * 0.13 * (j < 2 ? 1.7 : 1) : 1 - noise(k % M, j) * 0.05; return V(POL.x + Math.cos(a) * r * q, h, POL.z + Math.sin(a) * r * q); };
-      const K = (rows, j, k, o) => bark.clone().multiplyScalar(o ? (0.6 + 0.09 * j) * (0.8 + 0.42 * noise(k % M * 0.9 + 9, j * 0.7)) : (0.62 - 0.1 * j) * (0.85 + 0.3 * noise(k % M, j + 3)));
-      for (const [rows, o] of [[OUT, 1], [IN, 0]]) for (let j = 0; j < rows.length - 1; j++) for (let k = 0; k < M; k++) {
-        if (hole(k) && (o ? j > 0 && j < 3 : j < 1)) continue; const q = [P(rows, j, k + 1, o), P(rows, j, k, o), P(rows, j + 1, k, o), P(rows, j + 1, k + 1, o)], c = [K(rows, j, k + 1, o), K(rows, j, k, o), K(rows, j + 1, k, o), K(rows, j + 1, k + 1, o)];
-        if (o) G.quad(mats.wood, ...q, c, false, 2); else B.quad(mats.lit, q[1], q[0], q[3], q[2], [1, 0, 3, 2].map((i) => litBy(q[i], c[i].multiplyScalar(1.7), POL.lamps, 0.4)), false, 2);
-      }
-      for (const k of [M / 2 - 1, M / 2 + 1]) { const a = P(OUT, 1, k, 1), b = P(IN, 0, k, 0), c = P(IN, 1, k, 0), d = P(OUT, 3, k, 1), q = k < M / 2 ? [a, b, c, d] : [b, a, d, c]; B.quad(mats.wood, ...q, C(0x6a5a40), false, 2); }
-      { const a = P(OUT, 3, M / 2 - 1, 1), b = P(OUT, 3, M / 2 + 1, 1), c = P(IN, 1, M / 2 + 1, 0), d = P(IN, 1, M / 2 - 1, 0); const lin = [a, b, c, d].map((p) => litBy(p, C(0x9a7e54), POL.lamps, 0.4)); B.quad(mats.lit, a, b, c, d, lin, false, 2); B.quad(mats.lit, d, c, b, a, [...lin].reverse(), false, 2); }
+    { // what's drawn of it: bark outside, heartwood inside, and the way in. Twice: as it stood, and as the fire left it (POL.charred: crossings.js asks, when the world turns)
+      const inside = (p) => Math.hypot(p.x - POL.x, p.z - POL.z) < 7.6 && p.y > -1.6 && p.y < 8, M = 30, hole = (k) => k === M / 2 || k === M / 2 - 1;
+      POL.lamps = [0.9, 2.2, 4.1, 5.4].map((a, k) => [POL.x + Math.cos(a) * 6.4, 1.8 + (k % 2) * 1.6, POL.z + Math.sin(a) * 6.4, k % 2 ? 'worm' : 'rush', 8.5]).concat([[POL.x + 0.7, 3.5, POL.z - 0.9, 'rush', 9], [POL.x - 8, 1.4, POL.z, 'day', 9]]); // on the walls, and one hung from a root over the middle, a boat's
+      POL.burnt = [[POL.x - 0.6, 6.4, POL.z, 'day', 12.5], [POL.x - 8, 1.4, POL.z, 'day', 9]]; // and burnt, the day comes down where the crown was
+      POL.rim = (k) => 5.1 + 3.3 * noise((k % M) * 0.8 + 2, 7); // how much of the wall's left standing, round it
+      const tree = (G, lamps, amb, { bark, heart, rim = null }) => {
+        const top = (k, d) => (rim ? rim(k) - d : 8.7), OUT = [[-3.6, 10.6], [-0.4, 9.7], [1.6, 9.2], [4.4, 9.0], [7, 8.5], [8.7, 7.2]], IN = [[-1.2, 7.3], [3.2, 7.1], [8.7, 6.4]];
+        const P = (rows, j, k, o) => { const a = (k / M) * Math.PI * 2, [h0, r0] = rows[j], h = rim ? Math.min(h0, top(k, o && j === 4 ? 0.7 : 0)) : h0, r = r0 + (rim && h0 > 5 ? (h0 - h) * (o ? 0.32 : 0.12) : 0), q = o ? 1 + (noise(k % M * 0.9 + 4, j * 0.5) - 0.5) * 0.13 * (j < 2 ? 1.7 : 1) : 1 - noise(k % M, j) * 0.05; return V(POL.x + Math.cos(a) * r * q, h, POL.z + Math.sin(a) * r * q); };
+        const K = (rows, j, k, o) => (o ? bark : heart).clone().multiplyScalar(o ? (0.6 + 0.09 * j) * (0.8 + 0.42 * noise(k % M * 0.9 + 9, j * 0.7)) : (0.62 - (rim ? 0 : 0.1) * j) * (0.85 + 0.3 * noise(k % M, j + 3)));
+        for (const [rows, o] of [[OUT, 1], [IN, 0]]) for (let j = 0; j < rows.length - 1; j++) for (let k = 0; k < M; k++) {
+          if (hole(k) && (o ? j > 0 && j < 3 : j < 1)) continue; const q = [P(rows, j, k + 1, o), P(rows, j, k, o), P(rows, j + 1, k, o), P(rows, j + 1, k + 1, o)], c = [K(rows, j, k + 1, o), K(rows, j, k, o), K(rows, j + 1, k, o), K(rows, j + 1, k + 1, o)];
+          if (o) G.quad(mats.wood, ...q, c, false, 2); else B.quad(mats.lit, q[1], q[0], q[3], q[2], [1, 0, 3, 2].map((i) => litBy(q[i], c[i].multiplyScalar(1.7), lamps, amb)), false, 2);
+        }
+        for (const k of [M / 2 - 1, M / 2 + 1]) { const a = P(OUT, 1, k, 1), b = P(IN, 0, k, 0), c = P(IN, 1, k, 0), d = P(OUT, 3, k, 1), q = k < M / 2 ? [a, b, c, d] : [b, a, d, c]; B.quad(mats.wood, ...q, bark.clone().multiplyScalar(0.76), false, 2); }
+        { const a = P(OUT, 3, M / 2 - 1, 1), b = P(OUT, 3, M / 2 + 1, 1), c = P(IN, 1, M / 2 + 1, 0), d = P(IN, 1, M / 2 - 1, 0); const lin = [a, b, c, d].map((p) => litBy(p, heart.clone().multiplyScalar(1.1), lamps, amb)); B.quad(mats.lit, a, b, c, d, lin, false, 2); B.quad(mats.lit, d, c, b, a, [...lin].reverse(), false, 2); }
+        if (rim) for (let k = 0; k < M; k++) { const a = P(OUT, 5, k, 1), b = P(OUT, 5, k + 1, 1), c = P(IN, 2, k + 1, 0), d = P(IN, 2, k, 0); B.quad(mats.wood, a, d, c, b, bark.clone().multiplyScalar(1.5 + noise(k, 5)), false, 2); } // the broken top of it: how thick it was
+      };
+      const G = shell((p) => POL.charred || inside(p)); turns((t) => !(POL.charred = t.burnt('place/pollard')), () => tree(G, POL.lamps, 0.4, { bark: C(0x8c7a5c), heart: C(0x8c7a5c) }));
+      const Q = shell((p) => !POL.charred || inside(p)); turns((t) => t.burnt('place/pollard'), () => tree(Q, POL.burnt, 0.3, { bark: C(0x3c3430), heart: C(0x4a403a), rim: POL.rim }));
       for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; if (Math.abs(a - Math.PI) < 0.35) continue; G.limb(mats.wood, V(POL.x + Math.cos(a) * 9.2, 1.4 + (k % 3) * 0.5, POL.z + Math.sin(a) * 9.2), V(POL.x + Math.cos(a + 0.1) * 12.4, -2.2, POL.z + Math.sin(a + 0.1) * 12.4), 0.9, 0.3, tint(0x7c6c50, noise(k, 3)), { n: 5 }); } // its roots, going down into the pool
     }
     const ring = (r0, y0, r1, y1, m, col) => { for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, b = ((k + 1) / 16) * Math.PI * 2, P = (r, t, h) => V(POL.x + Math.cos(t) * r, h, POL.z + Math.sin(t) * r); if (r0 === 0) B.tri(m, P(0, a, y0), P(r1, b, y1), P(r1, a, y1), col, true); else B.quad(m, P(r0, a, y0), P(r0, b, y0), P(r1, b, y1), P(r1, a, y1), col, true); } };
     lampLit(POL.lamps, 0.45, () => { ring(0, 0.2, 4.4, 0.12, mats.lit, C(0xb09468)); ring(4.4, 0.12, 6.2, -0.95, mats.lit, C(0x94794e)); ring(6.2, -0.95, 8.6, -0.95, mats.lit, C(0x6e5c40)); }); // its floor: dry in the middle, wet round the edge
-    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, r = k % 2 ? 5.9 : 4.2; B.lump(mats.wood, POL.x + Math.cos(a) * r, 8.7, POL.z + Math.sin(a) * r, 2.3, 1.1 + noise(k, 2) * 0.5, 2.3, tint(0x86744f, noise(k, 6)), { n: 7, rings: 1, jitter: 0.3, dark: 0.35 }); } // its head: knuckles, where it's been cut and cut again
-    B.lump(mats.wood, POL.x, 8.9, POL.z, 4, 0.8, 4, C(0x6e5e42), { n: 8, rings: 1, dark: 0.3 });
-    for (let k = 0; k < 16; k++) { // the crown of shoots, cut and grown again over centuries
-      const t = k * 0.39, len = 6.4 + noise(k, 9) * 3.6, r = 3.4 + (k % 2) * 1.4;
-      branch(mats.wood, POL.x + Math.cos(t) * r, 9.2, POL.z + Math.sin(t) * r, t, len * 0.36, len, 0.34, C(0xa88f58));
-      mass(POL.x + Math.cos(t) * (r + len * 0.38), 9.2 + len * 0.86, POL.z + Math.sin(t) * (r + len * 0.38), 2.2, leafCol(0xa8c468, t, k), { cards: 2, tile: 'sprig' });
-    }
+    turns((t) => !t.burnt('place/pollard'), () => {
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, r = k % 2 ? 5.9 : 4.2; B.lump(mats.wood, POL.x + Math.cos(a) * r, 8.7, POL.z + Math.sin(a) * r, 2.3, 1.1 + noise(k, 2) * 0.5, 2.3, tint(0x86744f, noise(k, 6)), { n: 7, rings: 1, jitter: 0.3, dark: 0.35 }); } // its head: knuckles, where it's been cut and cut again
+      B.lump(mats.wood, POL.x, 8.9, POL.z, 4, 0.8, 4, C(0x6e5e42), { n: 8, rings: 1, dark: 0.3 });
+      for (let k = 0; k < 16; k++) { // the crown of shoots, cut and grown again over centuries
+        const t = k * 0.39, len = 6.4 + noise(k, 9) * 3.6, r = 3.4 + (k % 2) * 1.4;
+        branch(mats.wood, POL.x + Math.cos(t) * r, 9.2, POL.z + Math.sin(t) * r, t, len * 0.36, len, 0.34, C(0xa88f58));
+        mass(POL.x + Math.cos(t) * (r + len * 0.38), 9.2 + len * 0.86, POL.z + Math.sin(t) * (r + len * 0.38), 2.2, leafCol(0xa8c468, t, k), { cards: 2, tile: 'sprig' });
+      }
+    });
+    // What the fire left. The crown's gone and there's a hole of sky; black snags stand round it; it's raining ash on wet ash. The root's
+    // alive, though, and it's a pollard: it has been cut to the knuckle more often than anybeast can count, and it comes up again.
+    const black = (t) => t.burnt('place/pollard'), at = (a, r, y) => V(POL.x + Math.cos(a) * r, y, POL.z + Math.sin(a) * r), col = (k) => k / 30 * Math.PI * 2, over = (k) => 6.9 + (8.7 - POL.rim(k)) * 0.2; // (the wall's own thirty staves)
+    turns(black, () => {
+      lampLit(POL.burnt, 0.34, () => { ring(0, 0.225, 4.4, 0.145, mats.lit, C(0x5e5650)); ring(4.4, 0.145, 6.2, -0.92, mats.lit, C(0x4a4440)); ring(6.2, -0.92, 8.6, -0.92, mats.lit, C(0x3a3634));
+        for (let k = 0; k < 26; k++) { const a = k * 2.4, r = 1.2 + noise(k, 9) * 3.6; if (Math.hypot(Math.cos(a) * r - 4.1, Math.sin(a) * r - 1.2) < 2) continue; const p = at(a, r, 0.2 - r * 0.018); B.lump(mats.lit, p.x, p.y, p.z, 0.4 + noise(k, 1) * 0.6, 0.05 + noise(k, 2) * 0.07, 0.3 + noise(k, 4) * 0.4, C(k % 3 ? 0x6e6860 : 0x2c2826), { n: 6, rings: 1, cut: 0, jitter: 0.3, turn: k }); } // ash, in the drifts the rain has made of it
+        for (const [a, r, s] of [[2.5, 2.2, 1.1], [5.6, 2.6, 0.8], [1.2, 3.1, 0.6]]) { const p = at(a, r, 0.21); for (let i = 0; i < 9; i++) { const t = i / 9 * 6.283, u = (i + 1) / 9 * 6.283, R = (q) => s * (0.8 + 0.35 * noise(q % 6.283 * 2, a)), E = (q) => V(p.x + Math.cos(q) * R(q), 0.215, p.z + Math.sin(q) * R(q)); B.tri(mats.lit, V(p.x, 0.215, p.z), E(u), E(t), [C(0xb8c4cc), C(0x6a7074), C(0x6a7074)], false); } } // and the sky, lying about in it
+        for (let k = 0; k < 11; k++) { const p = at(Math.PI + 0.55 + k * 0.5, 7.3, 0.1 + (k % 3) * 1.5); B.lump(mats.lit, p.x, p.y, p.z, 0.7, 1.3 + (k % 2) * 0.7, 0.7, C(0x342e2a), { n: 6, rings: 1, jitter: 0.35 }); }
+        for (const [a, b, r0, r1, h0, h1, th] of [[0.5, 1.5, 6.6, 5.6, 4.2, 0.1, 0.4], [4.4, 5.3, 6.5, 5.9, 0.2, 3.4, 0.34], [2.1, 2.5, 6.4, 5.4, 0.3, 0.5, 0.3]]) B.limb(mats.lit, at(a, r0, h0), at(b, r1, h1), th, th * 0.5, C(0x2c2624), { n: 6, end: true }); // what came down of the crown, against the walls
+        for (let k = 0; k < 4; k++) { const p = at(1.0 + k * 1.4, 5.9, -0.5); B.lump(mats.lit, p.x, p.y, p.z, 0.9, 0.7, 0.8, C(0x302a26), { n: 7, rings: 1, jitter: 0.35, turn: k }); }
+      });
+      for (let k = 0; k < 30; k += 2) { const h = POL.rim(k), n = noise(k, 3), p = at(col(k), over(k) + 0.3, h - 0.4); B.limb(mats.wood, p, at(col(k) + 0.16 * (n - 0.5), over(k) + 0.5 + n * 0.9, h + 0.5 + n * n * 2.4), 0.44, 0.12 + (k % 3) * 0.05, C(k % 4 ? 0x2a2422 : 0x4a4440), { n: 5, end: true }); } // snags
+    });
+    turns((t) => black(t) && t.ago('place/pollard') < 2, () => { // it's red in the cracks, the first weeks
+      for (let k = 0; k < 13; k++) { const a = Math.PI + 0.7 + k * 0.42, y = 0.3 + noise(k, 6) * 3, l = 0.25 + noise(k, 8) * 0.5; if (Math.abs(a - 3.14) < 0.5 || Math.abs(a - 9.42) < 0.5) continue; B.limb(mats.dim, at(a, 7.0, y), at(a + 0.05, 6.94, y + l), 0.035, 0.015, C(k % 3 ? 0xff6a24 : 0xffa040).multiplyScalar(1.1), { n: 4 }); }
+      for (let k = 1; k < 30; k += 3) B.lump(mats.ember, ...at(col(k), over(k) + 0.6, POL.rim(k) + 0.02).toArray(), 0.34, 0.1, 0.24, C(k % 2 ? 0xff7a30 : 0xffb050), { n: 5, rings: 1, jitter: 0.3, dark: 0.7 });
+    });
+    turns((t) => black(t) && !t.rung, () => lampLit(POL.burnt, 0.55, () => { // the children's things, that somebeast went back in for: in a heap by the door, scorched along one side
+      const f = frame(POL.x - 5.1, POL.z + 3.1, 0.7, 0.1), S = 0x3a322c;
+      f.box(mats.dim, 0, 0.05, -0.1, 1.0, 0.08, 0.6, 0x9a7a50, { ry: 0.2 }); for (const [u, v] of [[-0.45, -0.38], [0.45, -0.3], [0.45, 0.2]]) f.limb(mats.dim, [u, 0.05, v], [u, 0.42, v], 0.04, 0.03, v < -0.35 ? S : 0xb89460, { n: 4 }); // a bed, on its back, three legs to it
+      const HUE = [0xc8583a, 0x4a72a8, 0xd8b860, 0x6a9a5a, 0xe0d8c0]; for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) f.quad(mats.dim, [-0.5 + i * 0.22, 0.3 - i * 0.03, 0.42 - j * 0.2], [-0.28 + i * 0.22, 0.27 - i * 0.03, 0.42 - j * 0.2], [-0.28 + i * 0.22, 0.33 - i * 0.03, 0.22 - j * 0.2], [-0.5 + i * 0.22, 0.36 - i * 0.03, 0.22 - j * 0.2], i === 3 ? S : HUE[(i * 2 + j) % 5], { both: true }); // its quilt, black at one end
+      f.lump(mats.dim, 0.75, 0.16, 0.35, 0.3, 0.16, 0.2, 0x6a4a30, { n: 8, rings: 1, cut: 0, jitter: 0 }); f.limb(mats.dim, [0.75, 0.2, 0.35], [0.78, 0.62, 0.35], 0.016, 0.012, 0xd8b878, { n: 3 }); f.quad(mats.dim, [0.78, 0.3, 0.35], [1.0, 0.32, 0.38], [0.79, 0.6, 0.35], [0.78, 0.6, 0.35], 0xe8e0c8, { both: true }); // a boat, with a sail
+      f.lump(mats.dim, -0.7, 0.14, 0.5, 0.1, 0.15, 0.09, 0x4a72a8, { n: 6, rings: 1 }); f.lump(mats.dim, -0.7, 0.34, 0.5, 0.09, 0.09, 0.09, 0xd8b890, { n: 6, rings: 1 }); for (const o of [-1, 1]) f.lump(mats.dim, -0.7 + o * 0.09, 0.42, 0.5, 0.05, 0.05, 0.02, 0xd8b890, { n: 5, rings: 1, jitter: 0 }); // somebeast made of wool
+      for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283, b = (k + 1) / 12 * 6.283, P = (t) => [0.2 + Math.cos(t) * 0.42, 0.5 + Math.sin(t) * 0.42, -0.45 - Math.sin(t) * 0.12]; f.limb(mats.dim, P(a), P(b), 0.025, 0.025, k < 5 ? S : 0xd8a860, { n: 3 }); } // a hoop
+      for (const [u, v] of [[-0.25, 0.85], [-0.02, 0.9]]) { f.box(mats.dim, u, 0, v, 0.1, 0.09, 0.2, 0x7a4a2c); f.box(mats.dim, u, 0.08, v - 0.05, 0.09, 0.12, 0.1, 0x8a5634); } // two boots, a pair
+      f.drum(mats.dim, 1.1, 0, -0.1, 0.16, 0.24, 0x7a5636, { n: 6 }); for (let k = 0; k < 5; k++) f.lump(mats.dim, 1.1 + Math.cos(k * 1.25) * 0.07, 0.27, -0.1 + Math.sin(k * 1.25) * 0.07, 0.06, 0.06, 0.06, 0x9a6a3c, { n: 5, rings: 1 }); // a pail of nuts
+    }));
+    for (const [from, till] of [[3, 6], [6, 1e9]]) turns((t) => black(t) && t.ago('place/pollard') >= from && t.ago('place/pollard') < till, () => { for (let k = 0; k < 30; k += from > 3 ? 1 : 2) { // shoots, from the knuckle, straight up, as they always have
+      const h = POL.rim(k), n = noise(k, 11), l = (from > 3 ? 2.2 : 0.9) + n * 1.2; for (let i = 0; i < 2; i++) { const a = col(k) + i * 0.12, p = at(a, over(k) + 0.8, h - 0.1), e = at(a + 0.05, over(k) + 1.2 + n * 0.5, h + l * (1 - i * 0.3)); B.limb(mats.cloth, p, e, 0.05, 0.02, C(0xa8b058), { n: 4 }); for (let j = 0; j < 4; j++) { const q = p.clone().lerp(e, 0.42 + j * 0.2), t = a + j * 2.4; B.lump(mats.cloth, q.x + Math.cos(t) * 0.16, q.y, q.z + Math.sin(t) * 0.16, 0.2, 0.26, 0.2, C(j % 2 ? 0x9ccc48 : 0x7cb03c), { n: 5, rings: 1, jitter: 0.3 }); } }
+    } for (let k = 0; k < 7; k++) { const p = at(1.9 + k * 0.62, 5.2, 0.05); if (Math.hypot(p.x - POL.x + 5, p.z - POL.z) > 2 && Math.hypot(p.x - POL.x - 4.1, p.z - POL.z - 1.2) > 1.8) tuft(p.x, p.z, 0.8, 0.7, k % 2 ? 'grass' : 'fern', C(0xa8d058), { y: p.y, cross: true }); } });
+    turns((t) => black(t) && t.rung, () => { // after the bell: somebeast has got poles up across the hole, and the first of the reed on, and the beds are made
+      const boss = V(POL.x + 0.3, 9.9, POL.z - 0.2), foot = (k) => at(col(k), over(k) + 0.4, POL.rim(k) + 0.1), PALE = 0xe0c088; for (let k = 0; k < 30; k += 3) { const a = foot(k); B.limb(mats.wood, a, boss.clone().lerp(a, -0.06), 0.13, 0.09, C(k % 2 ? PALE : 0xc8a468), { n: 5, end: true }); }
+      for (const q of [0.35, 0.68]) for (let k = 0; k < 30; k += 3) B.limb(mats.wood, foot(k).lerp(boss, q), foot((k + 3) % 30).lerp(boss, q), 0.06, 0.05, C(0xc8a468), { n: 4 });
+      for (let k = 3; k < 15; k += 3) for (let i = 0; i < 3; i++) { const a = foot(k), b = foot(k + 3), p = i / 3, q = (i + 1.12) / 3, lift = (v) => v.setY(v.y + 0.16), c = C(0xdcc478).multiplyScalar(0.84 + 0.3 * noise(k, i)), S = [lift(b.clone().lerp(boss, p)), lift(a.clone().lerp(boss, p)), lift(a.clone().lerp(boss, q)), lift(b.clone().lerp(boss, q))]; B.quad(mats.grass, ...S, c, false, 1); B.quad(mats.grass, S[1], S[0], S[3], S[2], c.clone().multiplyScalar(0.55), false, 1); }
+      lampLit([...POL.burnt, [POL.x + 2.4, 1.9, POL.z - 4.4, 'rush', 7]], 0.55, () => {
+        const f = frame(POL.x, POL.z, 0, 0.15); f.limb(mats.dim, [3.2, 0, -4.7], [4.9, 6.6, -4.4], 0.07, 0.06, PALE, { n: 4 }); f.limb(mats.dim, [2.7, 0, -4.0], [4.4, 6.6, -3.8], 0.07, 0.06, PALE, { n: 4 }); for (let k = 0; k < 10; k++) f.limb(mats.dim, [3.35 + k * 0.165, 0.5 + k * 0.62, -4.62 + k * 0.03], [2.85 + k * 0.165, 0.5 + k * 0.62, -3.95 + k * 0.02], 0.04, 0.04, 0xc89a5a, { n: 4 }); // a ladder
+        for (let k = 0; k < 9; k++) f.limb(mats.dim, [-1.8 + (k % 3) * 0.12, 0.08 + (k % 3) * 0.13, 4.2 + (k >> 1) * 0.1], [1.6 + (k % 2) * 0.3, 0.1 + (k % 3) * 0.13, 4.8 + (k >> 1) * 0.08], 0.05, 0.03, k % 2 ? 0xb8c068 : 0xd8b878, { n: 4 }); // withies, and reed in bundles
+        for (let k = 0; k < 4; k++) { f.stem(mats.dim, 2.3 + (k % 2) * 0.6, 0, 4.0 + (k >> 1) * 0.5, 0.24, 0.3, 1.5, 0xd0b868, { n: 6, cap: true }); f.stem(mats.dim, 2.3 + (k % 2) * 0.6, 0.7, 4.0 + (k >> 1) * 0.5, 0.29, 0.29, 0.08, 0x8a6236, { n: 6 }); }
+        for (let k = 0; k < 3; k++) { const u = -4.6 + k * 0.35, v = 3.4 - k * 1.1 - (k === 2 ? 4.4 : 0); f.box(mats.dim, u, 0, v, 1.1, 0.2, 0.55, 0xb8905a, { ry: 0.4 - k * 0.3 }); f.box(mats.dim, u + 0.08, 0.2, v, 0.8, 0.08, 0.57, [0xc8583a, 0x4a72a8, 0xd8b860][k], { ry: 0.4 - k * 0.3 }); f.lump(mats.dim, u - 0.42, 0.26, v, 0.14, 0.08, 0.2, 0xf0e8d8, { n: 6, rings: 1 }); } // three small beds
+      });
+      { const x = POL.x + 2.4, z = POL.z - 4.4; B.limb(mats.dim, V(x, 0, z), V(x, 2.2, z), 0.05, 0.04, C(0x9a7a4c), { n: 4 }); lampAt([x, 1.9, z + 0.16, 'rush']); }
+    });
     zones.push({ place: 'place/pollard', test: (p) => Math.hypot(p.x - POL.x, p.z - POL.z) < R0 - 0.4 && p.y > y - 0.9 });
   }
   // the hill's foot: thorn scrub
@@ -1205,7 +1275,8 @@ export function buildLand(world, B, mats, ctx) {
     for (const [rx, rz] of [[x - 5.6, cz + 5.4], [x + 8, cz + 7], [x + 9.5, z + 1.5]]) rick(rx, rz, 1.12, 0xcaa04c);
   }
   // Tithe Hill: a few old thorns on the strips
-  scatter('H', 12, (x, z, n) => { if (n > 0.6 && Math.hypot(x - GRAN.x, z - GRAN.z) > 12 && Math.abs(x - GRAN.x) > 12 && Math.hypot(x - OAK.x, z - OAK.z - 4) > 11) thorn(x, z, 1.1 + n * 0.4); }, 29);
+  // (and none on the line from the top of the bank to the granary's lit door: that's what she's come up to see)
+  scatter('H', 12, (x, z, n) => { if (Math.abs((x - 79) * 0.73 + (z + 16) * 0.68) < 8 && x < 101) return; if (n > 0.6 && Math.hypot(x - GRAN.x, z - GRAN.z) > 12 && Math.abs(x - GRAN.x) > 12 && Math.hypot(x - OAK.x, z - OAK.z - 4) > 11) thorn(x, z, 1.1 + n * 0.4); }, 29);
   // the Burning: stumps, embers, smoke going up
   scatter('B', 5.2, (x, z, n) => {
     if (Math.hypot(x - BURN.x, z - BURN.z) < 12 || Math.abs(z - CAUSE.z) < 3.4) return; const y = height(x, z);
@@ -1298,21 +1369,39 @@ export function buildLand(world, B, mats, ctx) {
       rushlight(f, w / 2 + 0.55, 0.5, 1.15);
     };
     const window2 = (x, v, r) => { const f = frame(x, zf(x) - 0.02 + v * 0.12, Math.PI), y = f.ground(0, 0) + v; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, b = (i + 1) / 8 * Math.PI * 2; B.tri(mats.ember, f.P(0, y, 0.06), f.P(Math.cos(a) * r, y + Math.sin(a) * r, 0.06), f.P(Math.cos(b) * r, y + Math.sin(b) * r, 0.06), C(0xffc24a), false); f.limb(mats.wood, [Math.cos(a) * r, y + Math.sin(a) * r, 0.09], [Math.cos(b) * r, y + Math.sin(b) * r, 0.09], 0.06, 0.06, 0x7a5630); } f.limb(mats.wood, [-r, y, 0.1], [r, y, 0.1], 0.03, 0.03, 0x7a5630); f.limb(mats.wood, [0, y - r, 0.1], [0, y + r, 0.1], 0.03, 0.03, 0x7a5630); };
-    for (const q of HOMES) door(...q);
-    window2(21.6, 1.15, 0.3); window2(23.1, 1.4, 0.24); window2(27.6, 1.3, 0.32); window2(33, 1.1, 0.24);
+    turns((t) => !t.burnt('place/hedge'), () => { for (const q of HOMES) door(...q); window2(21.6, 1.15, 0.3); window2(23.1, 1.4, 0.24); window2(27.6, 1.3, 0.32); window2(33, 1.1, 0.24); });
     for (const x of [22.4, 29.2]) { const y = top(x); B.stem(mats.cloth, x, y - 0.2, zf(x) + 1.3, 0.2, 0.15, 0.95, C(0xc8643a), { n: 6, cap: C(0x2a1a12), solid: false }); } // clay chimneys
-    { // a line of smocks, green on the north side of the way
-      const f = frame(20.6, 31.4, 0), y = 2.15; for (const o of [-3.1, 3.1]) { f.stem(mats.wood, o, -0.3, 0, 0.09, 0.07, 2.7, 0x9a7a4c, { n: 5, solid: true }); }
-      f.limb(mats.cloth, [-3.1, y + 0.2, 0], [0, y, 0], 0.02, 0.02, 0xd8c890); f.limb(mats.cloth, [0, y, 0], [3.1, y + 0.2, 0], 0.02, 0.02, 0xd8c890);
-      [[-2.2, 0x4aa83c, 1], [-0.75, 0xf0e8d0, 0.8], [0.6, 0x3c9a4a, 1.05], [2.0, 0x68b838, 0.75]].forEach(([u, c, s]) => { const h = y + 0.06; f.cloth([u - 0.34 * s, h, 0], [u + 0.34 * s, h, 0], 1.0 * s, c); f.cloth([u - 0.66 * s, h - 0.05, 0.02], [u - 0.34 * s, h, 0.02], 0.34 * s, c); f.cloth([u + 0.34 * s, h, 0.02], [u + 0.66 * s, h - 0.05, 0.02], 0.34 * s, c); f.box(mats.cloth, u, h - 0.3 * s, 0.08, 0.5 * s, 0.09, 0.03, 0xf4e8b0); });
-    }
-    { // a bed of greens, a basket of haws, a heap of nettle stems and the hanks plaited from them
-      const f = frame(28.4, 38.9, Math.PI); for (let k = 0; k < 8; k++) f.lump(mats.leaf, -1.9 + (k % 4) * 0.62, f.ground(0, 0) + 0.12, -0.35 + (k > 3 ? 0.6 : 0), 0.24, 0.2, 0.24, k % 3 ? 0x8ac84a : 0x6a9a6a, { n: 5, rings: 1, jitter: 0.3 });
-      basket(f, 1.5, 0.1, 0.9, 0xd83a2a); basket(f, 2.2, 0.5, 0.7, 0x4a3a7a);
-      const q = frame(17, 38.6, 2.4); for (let k = 0; k < 7; k++) q.limb(mats.cloth, [-0.9, 0.08 + (k % 3) * 0.1, -0.3 + k * 0.09], [0.9, 0.1 + (k % 2) * 0.12, -0.35 + k * 0.11], 0.05, 0.03, k % 2 ? 0x8aa84a : 0xb8b05a);
-    }
+    turns((t) => !t.burnt('place/hedge'), () => {
+      { // a line of smocks, green on the north side of the way
+        const f = frame(20.6, 31.4, 0), y = 2.15; for (const o of [-3.1, 3.1]) { f.stem(mats.wood, o, -0.3, 0, 0.09, 0.07, 2.7, 0x9a7a4c, { n: 5, solid: true }); }
+        f.limb(mats.cloth, [-3.1, y + 0.2, 0], [0, y, 0], 0.02, 0.02, 0xd8c890); f.limb(mats.cloth, [0, y, 0], [3.1, y + 0.2, 0], 0.02, 0.02, 0xd8c890);
+        [[-2.2, 0x4aa83c, 1], [-0.75, 0xf0e8d0, 0.8], [0.6, 0x3c9a4a, 1.05], [2.0, 0x68b838, 0.75]].forEach(([u, c, s]) => { const h = y + 0.06; f.cloth([u - 0.34 * s, h, 0], [u + 0.34 * s, h, 0], 1.0 * s, c); f.cloth([u - 0.66 * s, h - 0.05, 0.02], [u - 0.34 * s, h, 0.02], 0.34 * s, c); f.cloth([u + 0.34 * s, h, 0.02], [u + 0.66 * s, h - 0.05, 0.02], 0.34 * s, c); f.box(mats.cloth, u, h - 0.3 * s, 0.08, 0.5 * s, 0.09, 0.03, 0xf4e8b0); });
+      }
+      { // a bed of greens, a basket of haws, a heap of nettle stems and the hanks plaited from them
+        const f = frame(28.4, 38.9, Math.PI); for (let k = 0; k < 8; k++) f.lump(mats.leaf, -1.9 + (k % 4) * 0.62, f.ground(0, 0) + 0.12, -0.35 + (k > 3 ? 0.6 : 0), 0.24, 0.2, 0.24, k % 3 ? 0x8ac84a : 0x6a9a6a, { n: 5, rings: 1, jitter: 0.3 });
+        basket(f, 1.5, 0.1, 0.9, 0xd83a2a); basket(f, 2.2, 0.5, 0.7, 0x4a3a7a);
+        const q = frame(17, 38.6, 2.4); for (let k = 0; k < 7; k++) q.limb(mats.cloth, [-0.9, 0.08 + (k % 3) * 0.1, -0.3 + k * 0.09], [0.9, 0.1 + (k % 2) * 0.12, -0.35 + k * 0.11], 0.05, 0.03, k % 2 ? 0x8aa84a : 0xb8b05a);
+      }
+    });
+    // Burnt: "That was our door." Three black holes in a bank, what's left of the plaiting on their own flagstones; and by and by the next one, begun
+    turns((t) => t.burnt('place/hedge'), () => {
+      for (const [x, h, w] of HOMES) {
+        const f = frame(x, zf(x) - 0.08, Math.PI), A = arch(h, w), O = arch(h + 0.12, w + 0.24), y = f.ground(0, 0.2), k0 = Math.round(x);
+        for (let i = 0; i < A.length - 1; i++) { f.quad(mats.cloth, [0, y + h * 0.4, -0.5], [0, y + h * 0.4, -0.5], [A[i + 1][0] * 1.15, y + A[i + 1][1] * 1.06, -0.02], [A[i][0] * 1.15, y + A[i][1] * 1.06, -0.02], 0x0e0a08, { both: true }); f.limb(mats.cloth, [O[i][0], y + O[i][1], 0.1], [O[i + 1][0], y + O[i + 1][1], 0.1], 0.1, 0.08 + 0.05 * noise(i, k0), 0x241c18); }
+        f.quad(mats.cloth, [-w * 0.6, y - 0.06, -0.02], [w * 0.6, y - 0.06, -0.02], [0, y + h * 0.4, -0.5], [0, y + h * 0.4, -0.5], 0x0e0a08, { both: true });
+        f.box(mats.flag, 0, y - 0.1, 0.55, w + 0.3, 0.16, 0.7, 0x5a5650); for (let i = 0; i < 7; i++) f.limb(mats.cloth, [-0.5 + i * 0.15, y + 0.1, 0.35 + (i % 2) * 0.1], [-0.42 + i * 0.17, y + 0.12 + (i % 3) * 0.04, 0.85 + (i % 3) * 0.12], 0.035, 0.02, i % 3 ? 0x2a211c : 0x6a5038, { n: 4 });
+      }
+      { const [x] = HOMES[0], f = frame(x, zf(x) - 0.08, Math.PI); f.lump(mats.cloth, 0.55, f.ground(0, 0.2) + 0.12, 0.95, 0.09, 0.05, 0.13, 0xf8c060, { n: 6, rings: 1, jitter: 0 }); } // the good latch
+      const f = frame(20.6, 31.4, 0), y = 2.15; for (const o of [-3.1, 3.1]) f.stem(mats.cloth, o, -0.3, 0, 0.09, 0.05, o < 0 ? 2.7 : 1.5, 0x2c2420, { n: 5, solid: true }); f.limb(mats.cloth, [-3.1, y + 0.2, 0], [-1.6, 0.06, 0.2], 0.02, 0.015, 0x5a5044, { n: 3 }); // the line's down
+      f.cloth([-3.0, 1.9, 0.12], [-2.5, 1.95, 0.12], 0.9, 0x6a8a5a); f.quad(mats.cloth, [-3.04, 0.78, 0.26], [-2.52, 0.95, 0.26], [-2.46, 1.2, 0.24], [-3.02, 1.16, 0.24], 0x241c18, { both: true });
+      for (let k = 0; k < 9; k++) { const p = V(17.6 + k * 1.9, 0, 37.4 + noise(k, 5) * 2.4); B.lump(mats.cloth, p.x, height(p.x, p.z), p.z, 0.3 + noise(k, 1) * 0.4, 0.05, 0.3, C(0x5c564e), { n: 6, rings: 1, cut: 0, jitter: 0.3 }); } // ash
+    });
+    turns((t) => t.burnt('place/hedge') && (t.rung || t.ago('place/hedge') > 1), () => { const [x, h, w] = HOMES[1], f = frame(x + 1.25, zf(x) - 0.62, Math.PI + 0.12), y = f.ground(0, 0) + 0.02; // "We'll make another. It's only plaiting."
+      for (let k = 0; k < 6; k++) { const u = -w / 2 + (k + 0.5) * w / 6; f.limb(mats.cloth, [u, y, 0.3], [u + 0.02, y + h * (0.8 + (k % 2) * 0.12), -0.02], 0.045, 0.035, k % 2 ? 0xd8c080 : 0xb8c468, { n: 4 }); } for (let k = 0; k < 6; k++) f.limb(mats.cloth, [-w / 2, y + 0.1 + k * 0.12, 0.3 - k * 0.024 + (k % 2) * 0.05], [w / 2 + (k === 5 ? 0.6 : 0.06), y + 0.13 + k * 0.12, 0.33 - k * 0.024 - (k % 2) * 0.05], 0.045, 0.03, k % 2 ? 0xc8d070 : 0xe0c888, { n: 4 });
+      for (let k = 0; k < 7; k++) f.limb(mats.cloth, [w * 0.7 + (k % 3) * 0.08, y + 0.05 + (k >> 2) * 0.08, -0.2], [w * 0.7 + 0.1 + (k % 4) * 0.1, y + 0.07 + (k >> 2) * 0.08, 1.2], 0.03, 0.02, k % 2 ? 0xb8c468 : 0xd8c080, { n: 3 });
+    });
     // the oaks: standards left to grow when the hedge was laid, at no measure
-    for (const [x, z, s] of [[11.4, 31.2, 1.35], [26.8, 30.4, 1.05], [39.6, 39.8, 1.2], [-41, 32.6, 1.15], [-67.6, 39.4, 1.3], [-99, 32.4, 1.1], [-127, 39.2, 1.25], [-176, 33, 1.2], [84, 39.4, 1.25], [121, 32.4, 1.15], [147, 39.2, 1.2]]) oak(x, z, s, { col: 0x9ab03c });
+    for (const [x, z, s] of [[11.4, 31.2, 1.35], [26.8, 30.4, 1.05], [39.6, 39.8, 1.2], [-41, 32.6, 1.15], [-67.6, 39.4, 1.3], [-99, 32.4, 1.1], [-127, 39.2, 1.25], [-176, 33, 1.2], [84, 39.4, 1.25], [121, 32.4, 1.15], [157, 39.4, 1.2]]) oak(x, z, s, { col: 0x9ab03c });
     // grubbed: stumps, torn roots in a heap to burn, raw earth, and Tally's cord already pegged across it
     for (const [x, z, r] of [[41, 30.2, 0.5], [47.2, 32.6, 0.44], [39.2, 33.6, 0.36], [46.4, 38.8, 0.5]]) { const y = height(x, z); B.stem(mats.wood, x, y - 0.3, z, r * 1.1, r, 0.8 + r * 0.4, C(0x7a5c3a), { n: 7, flare: 0.8, cap: C(0xf4dca4), turn: x }); for (let k = 0; k < 3; k++) { const a = k * 2.1 + x; B.limb(mats.wood, V(x + Math.cos(a) * r, y + 0.25, z + Math.sin(a) * r), V(x + Math.cos(a) * r * 2.8, y - 0.05, z + Math.sin(a) * r * 2.8), r * 0.34, 0.06, C(0x6a4a2c)); } }
     { const f = frame(41.6, 41.3, 0.3); for (let k = 0; k < 14; k++) { const a = k * 2.4, r = 0.9 * noise(k, 6); f.limb(mats.wood, [Math.cos(a) * 1.3, 0.05 + (k % 4) * 0.3, Math.sin(a) * 0.9], [-Math.cos(a) * 1.1 + r, 0.5 + (k % 5) * 0.32, -Math.sin(a) * 0.8], 0.1, 0.03, k % 3 ? 0x7a5a3a : 0x5e4630); } f.feel(0, -0.2, 0, 2, 1.4, 1.4); }
@@ -1559,18 +1648,60 @@ export function buildLand(world, B, mats, ctx) {
     f.stem(mats.grass, 0, 1.25 * s, -0.3 * s, 2.35 * s, 1.5 * s, 0.95 * s, 0xd8b45c, { n: 9, tex: 0.9, dark: 0.66 }); f.stem(mats.grass, 0, 2.2 * s, -0.3 * s, 1.5 * s, 0.16 * s, 1.45 * s, 0xe4c26a, { n: 9, tex: 0.9, dark: 0.95 }); f.stem(mats.grass, 0, 3.5 * s, -0.3 * s, 0.3 * s, 0.12 * s, 0.4 * s, 0x9a7a44, { n: 6, cap: true }); // reed thatch
     for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2 + 0.4; f.card(Math.cos(t) * 2.15 * s, 0.72 * s, -0.3 * s + Math.sin(t) * 2.15 * s, 1.7 * s, 0.75 * s, 'grass', 0xe0c878, { ry: Math.PI / 2 - t, lean: -0.5 }); }
     f.box(mats.cloth, 0, 0, 1.12 * s, 0.86 * s, 1.25 * s, 0.14, 0x26222c); f.box(mats.wood, 0, 1.22 * s, 1.16 * s, 1.05 * s, 0.12, 0.2, 0x8a6436); roses(f, [[-0.24 * s, 0.9 * s, 1.21 * s], [0.12 * s, 0.98 * s, 1.21 * s], [-0.1 * s, 0.5 * s, 1.21 * s], [0.22 * s, 0.42 * s, 1.21 * s]], 1.1); // a black door with roses on it
+    for (const v of [0.22, 0.8]) f.box(mats.wood, 0, v * s, 1.2 * s, 0.8 * s, 0.09, 0.05, 0x4a4250); for (const o of [-1, 1]) f.box(mats.wood, o * 0.47 * s, 0, 1.15 * s, 0.1, 1.25 * s, 0.18, 0x8a6436); f.lump(mats.cloth, 0.3 * s, 0.6 * s, 1.23 * s, 0.05, 0.05, 0.04, 0xd8a848, { n: 5, rings: 1, jitter: 0 }); // its jambs and its latch: it's a door, and it's shut (a black hole with roses round it was a way in)
     for (const u of [-0.86, 0.86]) f.lump(mats.ember, u * s, 0.95 * s, 0.86 * s, 0.2 * s, 0.2 * s, 0.16 * s, 0xffc24a, { n: 6, rings: 1, jitter: 0, dark: 0.9 }); // a light in each window
+    { const p = f.P(1.3 * s, 0, 1.2 * s); hung(p.x, deck - 0.75, p.z, deck - 0.18); } // and one under the floor, for whoever's coming home by water (it was so dark there she couldn't see who was swinging at her, 12-26)
     for (const u of [-0.32, 0.32]) f.limb(mats.wood, [u, y - deck, 3.4 * s], [u, 0.1, 2.3 * s], 0.06, 0.06, 0xb89058); for (let k = 1; k < 6; k++) f.limb(mats.wood, [-0.32, (y - deck) * (1 - k / 6), (3.4 - k * 0.18) * s], [0.32, (y - deck) * (1 - k / 6), (3.4 - k * 0.18) * s], 0.045, 0.045, 0xd8b070);
     { const q = f.P(0, 0, 2.85 * s), r2 = f.P(0, 0, 3.6 * s); void q; void r2; f.quad(mats.wood, [-0.4, y - deck, 3.6 * s], [0.4, y - deck, 3.6 * s], [0.4, 0, 2.3 * s], [-0.4, 0, 2.3 * s], 0x8a6a40, { solid: true }); } // the ladder's boards: a step she can walk up
     f.limb(mats.wood, [-2.1 * s, 0, 2.2 * s], [-2.1 * s, 1.1, 2.2 * s], 0.06, 0.05, 0x9a7a4c); f.limb(mats.wood, [2.1 * s, 0, 2.2 * s], [2.1 * s, 1.1, 2.2 * s], 0.06, 0.05, 0x9a7a4c); for (const [p, q] of [[-2.1, -0.6], [0.6, 2.1]]) f.limb(mats.cloth, [p * s, 1.0, 2.2 * s], [q * s, 0.9, 2.2 * s], 0.03, 0.03, 0xd8c890);
   };
-  stiltHouse(119.4, 70.6, -1.9, 1); stiltHouse(103.6, 71.2, 2.2, 0.92); stiltHouse(139.6, 67.4, -2.4, 1.05); stiltHouse(152.4, 58, -1.9, 0.9); stiltHouse(146, 37.6, -0.6, 0.95);
+  /** The one she can go into, by the way out of the hedge to the Carr. Somebeast lives here, about as tall as a shrew, and has gone for more
+   *  withies: the door's half plaited, the kettle's on. Its walls are felt from both sides; what's outside of them is a shell, off while she's in. */
+  const stiltHome = (x, z, a) => {
+    const y = height(x, z), deck = y + 1.3, c = -0.3, R = 2.05, G = shell((p) => { const u = (p.x - x) * Math.cos(a) - (p.z - z) * Math.sin(a), v = (p.x - x) * Math.sin(a) + (p.z - z) * Math.cos(a); return Math.hypot(u, v - c) < R + 0.05 && p.y > deck - 0.6 && p.y < deck + 2.4; });
+    const f = frame(x, z, a, deck), g = frame(x, z, a, deck, G), at = (t, r, h) => [Math.cos(t) * r, h, c + Math.sin(t) * r], T = (k) => Math.PI / 2 + k * Math.PI / 5, d = Math.PI / 10, W = 2 * R * Math.sin(d), wall = (k, r) => at(T(k), r * Math.cos(d), 0), OUTER = [C(0x8a6c44), C(0x8a6c44), C(0xd0a870), C(0xd0a870)], INNER = [C(0x7a603c), C(0x7a603c), C(0xb89460), C(0xb89460)];
+    for (const [u, v] of [[-2, -2], [2, -2], [-2, 2.1], [2, 2.1]]) f.stem(mats.wood, u, y - deck - 0.4, v, 0.19, 0.15, deck - y + 0.4, 0x7a6448, { n: 5, solid: true });
+    f.box(mats.wood, 0, -0.18, 0.05, 5.0, 0.18, 5.0, 0xa07e50, { solid: true, bottom: true });
+    for (let k = 1; k < 10; k++) { const l = T(k) + d, r = T(k) - d; g.quad(mats.wood, at(l, R, 0), at(r, R, 0), at(r, R, 1.75), at(l, R, 1.75), OUTER, { tex: 0.7 }); f.quad(mats.wood, at(r, R - 0.12, 0), at(l, R - 0.12, 0), at(l, R - 0.12, 1.75), at(r, R - 0.12, 1.75), INNER, { tex: 0.7 }); const [u, h, v] = wall(k, R - 0.06); f.feel(u, h, v, W, 1.9, 0.2, Math.PI / 2 - T(k)); } // wattle, all round but where the door goes
+    for (const s of [-1, 1]) f.stem(mats.wood, s * W / 2, 0, c + R * Math.cos(d) - 0.06, 0.09, 0.08, 1.75, 0x8a6436, { n: 5 }); g.box(mats.wood, 0, 1.62, c + R * Math.cos(d), W + 0.3, 0.14, 0.24, 0x8a6436); roses(g, [[-0.5, 1.72, 1.8], [-0.24, 1.76, 1.8], [0.3, 1.72, 1.8]], 1.1); // the doorway, roses over it
+    g.stem(mats.grass, 0, 1.5, c, 2.95, 1.85, 1.15, 0xd8b45c, { n: 9, tex: 0.9, dark: 0.66 }); g.stem(mats.grass, 0, 2.62, c, 1.85, 0.18, 1.6, 0xe4c26a, { n: 9, tex: 0.9, dark: 0.95 }); g.stem(mats.grass, 0, 4.1, c, 0.34, 0.13, 0.42, 0x9a7a44, { n: 6, cap: true });
+    for (let k = 0; k < 9; k++) { const t = k / 9 * Math.PI * 2 + 0.4; if (Math.sin(t) < 0.9) g.card(Math.cos(t) * 2.7, 0.92, c + Math.sin(t) * 2.7, 1.9, 0.8, 'grass', 0xe0c878, { ry: Math.PI / 2 - t, lean: -0.5 }); }
+    for (const k of [3, 7]) { const [u, , v] = wall(k, R + 0.02), q = Math.PI / 2 - T(k); g.box(mats.ember, u, 0.75, v, 0.5, 0.46, 0.06, 0xffc24a, { ry: q }); g.box(mats.wood, u, 0.75, v, 0.06, 0.46, 0.1, 0x6a4c2c, { ry: q }); g.box(mats.wood, u, 0.95, v, 0.5, 0.05, 0.1, 0x6a4c2c, { ry: q }); }
+    for (const u of [-0.42, 0.42]) f.limb(mats.wood, [u, y - deck, 3.95], [u, 0.06, 2.5], 0.06, 0.06, 0xb89058); for (let k = 1; k < 7; k++) f.limb(mats.wood, [-0.42, (y - deck) * (1 - k / 7) + 0.03, 3.95 - k * 0.207], [0.42, (y - deck) * (1 - k / 7) + 0.03, 3.95 - k * 0.207], 0.045, 0.045, 0xd8b070); f.quad(mats.wood, [-0.55, y - deck, 3.95], [0.55, y - deck, 3.95], [0.55, 0, 2.5], [-0.55, 0, 2.5], 0x8a6a40, { solid: true });
+    // the door, leant by the doorway where it's being made: its stakes all set, the withies wove up it as far as the latch, and more in a heap
+    { const D = (u, h) => [-1.62 + u * 0.8, 0.02 + h, 2.12 - h * 0.2 - u * 0.12]; for (let k = 0; k < 6; k++) g.limb(mats.wood, D(k / 5 - 0.5, 0), D(k / 5 - 0.5, 1.5), k % 5 ? 0.028 : 0.05, k % 5 ? 0.02 : 0.045, k % 5 ? 0xc89a5a : 0x9a7444, { n: 4 }); g.limb(mats.wood, D(-0.54, 0.05), D(0.54, 0.05), 0.045, 0.045, 0x9a7444, { n: 4 });
+      for (let j = 0; j < 8; j++) for (let k = 0; k < 5; k++) { const o = (j + k) % 2 ? 0.05 : -0.03, A = D(k / 5 - 0.5, 0.13 + j * 0.085), Z = D((k + 1) / 5 - 0.5, 0.13 + j * 0.085); A[2] += o; Z[2] -= o - 0.02; g.limb(mats.wood, A, Z, 0.042, 0.042, j % 3 ? 0xd8b070 : 0x8a9a48, { n: 3 }); } g.limb(mats.wood, D(0.5, 0.8), [-1.0, 1.0, 2.35], 0.03, 0.012, 0xd8b070, { n: 3 }); g.limb(mats.wood, D(0.5, 0.8), [-0.98, 0.78, 2.42], 0.03, 0.012, 0x8a9a48, { n: 3 });
+      for (let k = 0; k < 7; k++) f.limb(mats.wood, [1.2 + k * 0.09, 0.05 + (k % 3) * 0.05, 1.95 + (k % 2) * 0.12], [2.3 + (k % 3) * 0.06, 0.05 + (k % 2) * 0.07, 1.5 + k * 0.07], 0.032, 0.014, k % 3 ? 0xb8a050 : 0x8a9a48, { n: 3 }); }
+    // and inside: a pot of embers with the kettle over it, a bed, a coat on its peg
+    { const u = -0.35, v = -1.25; f.stem(mats.cloth, u, 0, v, 0.24, 0.36, 0.26, 0xb86a48, { n: 8, cap: C(0x2a1a14) }); f.lump(mats.ember, u, 0.25, v, 0.25, 0.07, 0.25, 0xff8a30, { n: 6, rings: 1, jitter: 0.3, dark: 0.7 }); f.feel(u, 0, v, 0.6, 0.5, 0.6);
+      f.limb(mats.cloth, [u, 2.6, v], [u, 0.96, v], 0.02, 0.02, 0x3a3634, { n: 3 }); f.limb(mats.cloth, [u, 0.98, v], [u + 0.07, 0.9, v], 0.025, 0.025, 0x3a3634, { n: 3 }); f.lump(mats.cloth, u, 0.62, v, 0.2, 0.16, 0.2, 0x3a3a46, { n: 8, rings: 2, jitter: 0, light: 1.5 }); f.limb(mats.cloth, [u + 0.16, 0.6, v], [u + 0.34, 0.76, v], 0.05, 0.03, 0x3a3a46, { n: 4 }); for (const s of [-1, 1]) f.limb(mats.cloth, [u + s * 0.17, 0.7, v], [u, 0.92, v], 0.018, 0.018, 0x8a7a5a, { n: 3 }); f.lump(mats.cloth, u, 0.79, v, 0.045, 0.045, 0.045, 0xc8a050, { n: 4, rings: 1, jitter: 0 }); }
+    { const u = 1.15, v = -0.75, HUE = [0xa84a3a, 0x3a5a7a, 0xb89040, 0x5a7a48, 0xc0b090, 0x7a4a68]; f.box(mats.wood, u, 0, v, 0.62, 0.24, 1.02, 0x8a6436); f.box(mats.wood, u, 0.2, v - 0.5, 0.62, 0.34, 0.07, 0x9a7444); f.lump(mats.cloth, u, 0.27, v - 0.34, 0.22, 0.09, 0.13, 0xe8e0cc, { n: 6, rings: 1 }); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) f.quad(mats.cloth, [u - 0.33 + i * 0.22, 0.3 - (i ? 0 : 0.02), v - 0.16 + (j + 1) * 0.17], [u - 0.11 + i * 0.22, 0.3, v - 0.16 + (j + 1) * 0.17], [u - 0.11 + i * 0.22, 0.31, v - 0.16 + j * 0.17], [u - 0.33 + i * 0.22, 0.31, v - 0.16 + j * 0.17], HUE[(i * 2 + j * 3) % 6]); f.feel(u, 0, v, 0.6, 0.34, 1.0); } // it's a very small bed
+    { const [u, , v] = wall(9, R - 0.2), q = Math.PI / 2 - T(9), h = frame(f.P(u, 0, v).x, f.P(u, 0, v).z, a + q, deck); h.limb(mats.wood, [0, 1.22, 0.1], [0, 1.26, -0.1], 0.03, 0.03, 0x6a4c2c, { n: 4 }); h.stem(mats.cloth, 0, 0.62, -0.06, 0.2, 0.1, 0.52, 0x3a6a5a, { n: 6, dark: 0.7 }); for (const s of [-1, 1]) h.limb(mats.cloth, [s * 0.1, 1.08, -0.06], [s * 0.2, 0.76, -0.05], 0.06, 0.05, 0x3a6a5a, { n: 4 }); h.lump(mats.cloth, 0, 1.14, -0.07, 0.1, 0.05, 0.07, 0xd0a040, { n: 5, rings: 1, jitter: 0 }); }
+    { const [u, , v] = wall(3, R - 0.26); f.stem(mats.wood, -1.15, 0, 0.35, 0.17, 0.19, 0.3, 0x9a7444, { n: 6, cap: true }); void u; void v; crock(f, -1.32, -0.75, 0.9, 0xc87848, 0); crock(f, -1.05, -1.2, 0.7, 0xe0d0a8, 0); basket(f, 0.55, -1.75, 0.6, 0xa03a2a, 0); }
+    hung(...f.P(0.45, 1.62, -0.35).toArray(), deck + 2.7);
+  };
+  const huts = [[119.4, 70.6, -1.9, 1], [103.6, 71.2, 2.2, 0.92], [139.6, 67.4, -2.4, 1.05], [152.4, 58, -1.9, 0.9]].map(([x, z, a, s]) => { stiltHouse(x, z, a, s); return { x, z, r: 2.4 * s, y0: WATER.carr + 2.1 * s - 0.3, y1: WATER.carr + 5.6 * s }; }); // and the round of air each has to itself: the lens keeps out of it (main.js)
+  stiltHome(146, 37.6, -0.6); huts.push({ x: 146, z: 37.6, r: 3, y0: height(146, 37.6) + 0.8, y1: height(146, 37.6) + 5.4 });
+  // The ways out of the hedge to the Carr. Every gap between two bushes looked like the next (12-26): so where the path goes out there's an arch,
+  // withies set in the ground and bent over, with leaves on them still, a lantern hung in it, and another out in the Carr to be going on to.
+  const withyArch = (x, z, a, on) => {
+    const f = frame(x, z, a), W = 1.45;
+    for (const o of [-0.24, 0.24]) for (const s of [-1, 1]) { const g0 = f.ground(s * W, o); let p = [s * W, g0 - 0.3, o]; for (const [u, h] of [[1.02, 1.0], [0.92, 1.9], [0.62, 2.55], [0, 2.85]]) { const q = [s * W * u, g0 * (1 - h / 2.85) + h, o]; f.limb(mats.wood, p, q, 0.075, 0.065, 0xa8885a, { n: 5 }); p = q; } }
+    for (const s of [-1, 1]) for (const [u, h] of [[1.01, 0.75], [0.95, 1.6], [0.72, 2.35]]) f.limb(mats.wood, [s * W * u, h, -0.32], [s * W * u, h, 0.32], 0.045, 0.045, 0xc8a468, { n: 4 });
+    for (let k = 0; k < 9; k++) { const t = k / 8 * Math.PI, u = -Math.cos(t) * W * 1.05, h = 0.6 + Math.sin(t) * 2.35; f.card(u, h - 0.45, (k % 2 ? 0.3 : -0.3), 0.95, 1.0, 'spray', leafCol(0x9cc048, x + k, z), { ry: k * 0.7, lean: 0.1 }); }
+    const l = f.P(0, 2.3, 0); hung(l.x, l.y, l.z, l.y + 0.55); const r = f.P(W * 1.0, 1.25, 0.12); rag(r.x, r.y, r.z, a - 0.5, 1.2);
+    if (on) lantern(on[0], on[1], Math.max(height(on[0], on[1]), WATER.carr - 0.3), 1.9);
+  };
+  withyArch(149.2, 43.4, 0, [151.9, 50.6]); withyArch(101.1, 43.4, 0, [103.4, 48.4]);
+  lantern(112.5, 61.8, height(112.5, 61.8), 1.9); // and one by the Carr folk's stones, lit or cold, for the last of the way
+  // and after dark a lantern along it here and there, on the one side and the other: it was a tunnel
+  for (const [x, z] of [[-146, 33.7], [-122, 38.4], [-98, 33.7], [-56, 38.4], [-30, 33.8], [46, 33.2], [74.6, 33.2], [97, 38.9], [122, 33.5], [140.8, 33.8]]) lantern(x, z, height(x, z), 2);
   {
     for (let k = 0; k < 9; k++) { // boards laid from the culvert's back to the landing
       const x = 107.6 + k * 0.3 + (k % 2) * 0.1, z = 58.2 - k * 1.15 + 1.6; if (height(x, z) < WATER.carr + 0.25) { box(mats.wood, x, WATER.carr - 0.02, z, 1.9, 0.14, 0.94, tint(0xa88858, noise(k, 2)), { ry: 0.25 + (noise(k, 5) - 0.5) * 0.2 }); for (const o of [-0.8, 0.8]) B.stem(mats.wood, x + o, height(x, z) - 0.2, z, 0.08, 0.07, WATER.carr - height(x, z) + 0.55, C(0x6a5436), { n: 4, solid: false }); } }
     for (let k = -1; k < 7; k++) { const at = (q, u) => { const x = 107.6 + q * 0.3 - u, z = 59.8 - q * 1.15; return V(x, u < 1 ? WATER.carr + 0.11 : height(x, z) - 0.05, z); }; B.quad(mats.grass, at(k, 2.4), at(k, 0.9), at(k + 1, 0.9), at(k + 1, 2.4), C(0x5a5238), true, 2); } // silt banked up against them on the culvert's side: they lay across its mouth like a kerb, half a pace high, and shut her in
     for (let k = -1; k < 9; k++) { const at = (q, u) => { const x = 107.6 + q * 0.3 + u, z = 59.8 - q * 1.15; return V(x, u < 1.4 ? WATER.carr + 0.09 : height(x, z) - 0.05, z); }; B.quad(mats.wood, at(k + 1, 2.7), at(k + 1, 0.85), at(k, 0.85), at(k, 2.7), tint(0x6a5a3c, noise(k, 8)), true, 1.4); } // and on the other a slope of old boards going down under the water, so she can wade up onto them
-    coracle(107.4, 69.2, 0.6, WATER.carr - 0.1); coracle(118.4, 58.6, 1.9, WATER.carr - 0.1); coracle(116.6, 68.6, 0.4, height(116.6, 68.6), { over: true }); coracle(136.6, 71, 2.4, WATER.carr - 0.1);
+    coracle(107.4, 69.2, 0.6, WATER.carr - 0.1); coracle(116.6, 68.6, 0.4, height(116.6, 68.6), { over: true }); coracle(136.6, 71, 2.4, WATER.carr - 0.1);
     const f = frame(108.2, 67.6, 0.6); for (const u of [-1.2, 1.2]) f.stem(mats.wood, u, -0.3, 0, 0.07, 0.05, 1.9, 0x8a6e48, { n: 4 }); f.limb(mats.wood, [-1.3, 1.5, 0], [1.3, 1.5, 0], 0.05, 0.05, 0x9a7a4c); for (let k = 0; k < 6; k++) { const u = -1 + k * 0.4; f.limb(mats.cloth, [u, 1.46, 0], [u + 0.03, 0.95, 0.02], 0.1, 0.02, k % 2 ? 0x9ab8c8 : 0xc8d4d8, { n: 4 }); } // fish drying
     for (const [x, z] of [[105.2, 63.2], [118.6, 64.4], [109.4, 71]]) { const g = frame(x, z, x, Math.max(height(x, z), WATER.carr - 0.2)); for (let k = 0; k < 4; k++) g.limb(mats.wood, [Math.cos(k * 1.57) * 0.45, 0, Math.sin(k * 1.57) * 0.45], [0, 1.2, 0], 0.04, 0.03, 0xc89a5a); g.stem(mats.wood, 0, 0.2, 0, 0.34, 0.2, 0.6, 0xb08a50, { n: 6, tex: 0.5 }); } // fish traps, stood to drain
     scatter('k', 6.2, (x, z, n) => { const h = height(x, z); if (n > 0.4 && h < WATER.carr - 0.05 && Math.hypot(x - 112, z - 63) > 7 && Math.abs(z - CAUSE.z) > 4) for (let k = 0; k < 3; k++) B.card(F, x + (k - 1) * 0.8, h - 0.1, z + noise(k, x) - 0.5, 1.5, 2.3 + n * 0.9, TILES.reed, leafCol(0xb0bc58, x, z), { ry: k * 1.1 + n * 6, foot: 0.45 }); }, 53);
@@ -1584,19 +1715,26 @@ export function buildLand(world, B, mats, ctx) {
     for (const [u, v, a] of [[-2.6, 3.2, 0.4], [1.4, 4.4, 2], [5.6, 1.8, 1.2], [-4.4, -2.4, 3]]) f.limb(mats.cloth, [u, f.ground(u, v) + 0.04, v], [u + Math.cos(a) * 0.9, f.ground(u, v) + 0.09, v + Math.sin(a) * 0.9], 0.07, 0.01, 0x9ab0c8); // a feather, long as she is
     for (let k = 0; k < 9; k++) { const a = k * 0.7 + 0.2; tuft(x + Math.cos(a) * 5.4, z + Math.sin(a) * 4.4, 1.5, 0.9, k % 3 ? 'grass' : 'flower', C(0xb8cc70), { cross: k % 2 === 0 }); }
     coracle(x - 8.4, z - 3.4, 1.2, WATER.pond - 0.32); // somebeast rowed over once
+    // Where his shallows give out there's a lip to it, all the way round: stones somebeast rolled there, shoulder to shoulder, with weed on their feet and herons' white on
+    // their heads. They hold, where they're seen (she walked off it into the deep three times, 12-26). In the one gap, where the boats come in, they're flat and just awash.
+    const L = []; for (let k = 0; k < 360; k++) { const a = k / 180 * Math.PI, c = Math.cos(a) * 1.25, s = Math.sin(a); let r = 5; while (r < 13 && WATER.pond - height(x + c * r, z + s * r) < 0.66) r += 0.1; const p = [x + c * r, z + s * r], q = L[L.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.94 && (k < 180 || Math.hypot(p[0] - L[0][0], p[1] - L[0][1]) > 0.5)) L.push(p); }
+    L.forEach(([a, b], k) => { const [c, d] = L[(k + 1) % L.length], n = noise(k * 1.7, 4), m = noise(5, k * 1.3), low = Math.hypot(a - (x - 9.1), b - (z - 2.9)) < 2.0, y = height(a, b) - 0.25, top = WATER.pond + (low ? 0.05 : 0.24 + 0.26 * n);
+      B.lump(ROCK, a, y, b, 0.62 + 0.16 * m, top - y, 0.56 + 0.14 * n, tint(low ? 0xd4ceb4 : 0xb4ae96, m, 0.22), { n: 6, rings: 2, cut: 0, dark: 0.5, jitter: 0.2, seed: k * 3.1, turn: n * 6 }); if (!low && n > 0.55) B.lump(mats.cloth, a, top - 0.03, b, 0.2, 0.05, 0.17, C(0xf0ece0), { n: 5, rings: 1, cut: 0, jitter: 0.3 });
+      const t = low ? WATER.pond + 0.02 : WATER.pond + 0.3; B.feel(V(a, y, b), V(c, y, d), V(c, t, d), V(a, t, b)); });
     jetty(-5.6, 58.5, 0.78, WATER.pond); // and this is where from
   }
 
   // ---- inside the great pollard: Brackwater's hall. Boats it has turned over, and what was in them
-  lampLit(POL.lamps, 0.5, () => {
+  turns((t) => !t.burnt('place/pollard'), () => lampLit(POL.lamps, 0.5, () => {
     const f = frame(POL.x, POL.z, 0, 0.15), wall = (a, r = 6.9) => [Math.cos(a) * r, Math.sin(a) * r];
     for (let k = 0; k < 11; k++) { const a = Math.PI + 0.55 + k * 0.5, [u, v] = wall(a, 7.3); f.lump(mats.lit, u, 0.1 + (k % 3) * 1.5, v, 0.7, 1.3 + (k % 2) * 0.7, 0.7, 0x6a5840, { n: 6, rings: 1, jitter: 0.35 }); } // the tree's own knees
     for (let k = 0; k < 14; k++) { const a = Math.PI + 0.8 + k * 0.36, [u, v] = wall(a, 6.6), h = 1.4 + (k * 7 % 5) * 0.55; f.lump(mats.dim, u, h, v, 0.36, 0.1, 0.36, k % 3 ? 0xf0b858 : 0xf8e0a0, { n: 6, rings: 1, jitter: 0.1 }); f.lump(mats.ember, u, h - 0.1, v, 0.22, 0.05, 0.22, 0x8af0c0, { n: 5, rings: 1, jitter: 0, dark: 0.7 }); } // shelves of fungus, lit underneath
     for (let k = 0; k < 9; k++) { const a = k * 0.7, r = 2 + noise(k, 4) * 3.4; f.limb(mats.lit, [Math.cos(a) * r, 8.6, Math.sin(a) * r], [Math.cos(a) * r + 0.2, 4.4 + noise(4, k) * 1.6, Math.sin(a) * r], 0.1, 0.02, 0x5e4e38); } // roots let down from the crown
+    for (const l of POL.lamps) lampAt(l); f.limb(mats.lit, [0.3, 8.6, -0.7], [0.7, 3.75, -0.9], 0.09, 0.03, 0x7a6244, { n: 4 }); f.lump(mats.dim, 0.7, 3.62, -0.9, 0.22, 0.11, 0.22, 0x5a4632, { n: 5, rings: 1, jitter: 0, cut: 0 });
     const g = frame(POL.x + 5.4, POL.z - 3.2, -1.1, -0.3); g.lump(mats.dim, 0, 0, 0, 0.95, 0.55, 1.1, 0x262430, { n: 9, rings: 2, cut: 0, jitter: 0.12, light: 1.5 }); roses(g, [[-0.5, 0.36, 0.6], [0.05, 0.4, 0.78], [0.5, 0.36, 0.58]], 1.5); for (let k = 0; k < 4; k++) g.limb(mats.lit, [-0.2 + k * 0.2, 0.2, -0.7], [-0.4 + k * 0.32, 0.9, -1.2], 0.04, 0.03, 0xc89a5a); g.feel(0, -0.2, 0, 1.6, 0.8, 1.7); // a coracle, stove in
     const h = frame(POL.x + 5.2, POL.z + 3.8, -2.2, -0.2); for (let k = 0; k < 12; k++) { const a = k * 2.4, r = 0.2 + (k % 4) * 0.2; h.lump(mats.dim, Math.cos(a) * r, 0.1 + (k > 7 ? 0.24 : 0), Math.sin(a) * r, 0.16, 0.1, 0.24, [0xb8ccd0, 0x8aa4b0, 0xe0e4d8][k % 3], { n: 5, rings: 1 }); } // fish, more than it will eat
     for (const u of [-1.2, 1.2]) h.stem(mats.lit, u, -0.4, -0.9, 0.08, 0.06, 2.4, 0x6a5438, { n: 4 }); h.limb(mats.lit, [-1.3, 1.9, -0.9], [1.3, 1.9, -0.9], 0.05, 0.05, 0x7a6244); for (let k = 0; k < 5; k++) h.limb(mats.dim, [-0.9 + k * 0.45, 1.86, -0.9], [-0.86 + k * 0.45, 0.8 - (k % 2) * 0.3, -0.86], 0.08, 0.03, 0x3a4450, { n: 4 }); // eels
-  });
+  }));
 
   // ---- the Burning: what's left of a hedge. Old Smoke's ground
   {
@@ -1616,8 +1754,21 @@ export function buildLand(world, B, mats, ctx) {
     const nest = (u, v, r) => { f.lump(mats.dim, u, 0, v, r, r * 0.5, r, 0x9a7a5a, { n: 9, rings: 1, cut: 0, jitter: 0.25 }); for (let k = 0; k < 12; k++) { const a = k * 2.4, q = r * (0.35 + 0.6 * noise(k, r)); f.limb(mats.dim, [u + Math.cos(a) * q, r * 0.42, v + Math.sin(a) * q], [u + Math.cos(a + 1.1) * r * 1.15, 0.05, v + Math.sin(a + 1.1) * r * 1.15], 0.1, 0.05, [0xb84a3a, 0x5a7a9a, 0xc8a050, 0x6a8a4a, 0xd8ccb0][k % 5]); } };
     nest(6.4, -5.8, 1.5); nest(6.7, 5.7, 1.3); nest(-6.6, 6.2, 1.1);
     for (const [u, v, n] of [[4.2, -6.6, 5], [-6.8, -6.2, 6], [7, 3.6, 4]]) for (let k = 0; k < n; k++) { const a = k * 2.1, r = 0.35; f.stem(mats.dim, u + Math.cos(a) * r, 0.02 + (k > 3 ? 0.3 : 0), v + Math.sin(a) * r * 0.8, 0.28, 0.34, 0.24, k % 3 ? 0x9a9aa4 : 0xc89040, { n: 7, cap: C(0x2a2622), dark: 0.9 }); f.limb(mats.dim, [u + Math.cos(a) * (r + 0.3), 0.18, v + Math.sin(a) * 0.5], [u + Math.cos(a) * (r + 0.8), 0.26, v + Math.sin(a) * 0.8], 0.04, 0.03, 0x7a7a84); } // pans, from every kitchen up there
+    // and what there is to see by. In the crown of the vault a grating, that let the Carr's water down once, and lets the day down now
+    { const Y = 2.6 + CROOM.ceil - CROOM.floor, W = 1.5, D = 1.05, day = (k) => C(0xffffff).multiplyScalar(k), on = (u, y, v) => f.P(u - 0.5 * (1 - y / Y), y, v + 0.35 * (1 - y / Y)); // (it leans a little, coming down)
+      for (const o of [-1, 1]) { f.box(mats.dim, 0, Y - 0.2, o * (D + 0.12), W * 2 + 0.5, 0.24, 0.26, 0xb08a74); f.box(mats.dim, o * (W + 0.12), Y - 0.2, 0, 0.26, 0.24, D * 2, 0xb08a74); }
+      B.quad(mats.day, f.P(-W, Y - 0.06, -D), f.P(W, Y - 0.06, -D), f.P(W, Y - 0.06, D), f.P(-W, Y - 0.06, D), day(1), false);
+      for (let k = -3; k <= 3; k++) f.box(mats.dim, k * W / 3.5, Y - 0.16, 0, 0.12, 0.09, D * 2, 0x2a241e); f.box(mats.dim, 0, Y - 0.18, 0, W * 2, 0.08, 0.14, 0x2a241e);
+      for (let k = 0; k < 6; k++) { const u = (k - 2.5) * W / 3.5 + 0.0, a = 0.13, S = (y, v, w) => on(u * (1.35 - 0.35 * y / Y) + w, y, v * (1.35 - 0.35 * y / Y)); // a sheet of it between each bar and the next, and where that lies on the floor
+        B.quad(mats.day, S(0.03, -D, 0), S(0.03, D, 0), S(Y - 0.1, D, 0), S(Y - 0.1, -D, 0), [day(0.004), day(0.004), day(0.045), day(0.045)], false);
+        for (const o of [-1, 1]) B.quad(mats.day, S(0.035, o * 0.08, -a), S(0.035, o * 0.08, a), S(0.035, o * D, a), S(0.035, o * D, -a), [day(0.5), day(0.5), day(0.3), day(0.3)], false); }
+      for (const o of [-1, 1]) B.quad(mats.day, on(-W * 1.3, 0.03, o * 0.6), on(W * 1.3, 0.03, o * 0.6), on(W, Y - 0.1, o * 0.5), on(-W, Y - 0.1, o * 0.5), [day(0.008), day(0.008), day(0.07), day(0.07)], false); }
+    for (const [u, v] of [[CROOM.x0 + 4.4 - 81, -3.4], [CROOM.x0 + 11.8 - 81, 3.6]]) { f.limb(mats.dim, [u, 5.4, v], [u, 3.62, v], 0.03, 0.03, 0x4a4038, { n: 4 }); f.limb(mats.dim, [u, 3.62, v], [u + 0.02, 3.5, v], 0.09, 0.09, 0x4a4038, { n: 5 }); f.lump(mats.dim, u, 3.5, v, 0.25, 0.13, 0.25, 0x5a4632, { n: 5, rings: 1, jitter: 0, cut: 0 }); B.lump(mats.dim, 81 + u, CROOM.floor + 3.3, 55 + v, 0.17, 0.21, 0.17, C(0xffc060).multiplyScalar(1.2), { n: 5, rings: 1, jitter: 0, dark: 0.85 }); for (let k = 0; k < 3; k++) { const a = k * 2.094; f.limb(mats.dim, [u + Math.cos(a) * 0.2, 3.5, v + Math.sin(a) * 0.2], [u + Math.cos(a) * 0.2, 3.08, v + Math.sin(a) * 0.2], 0.014, 0.014, 0x3a2e24, { n: 3 }); } } // the fox's lanterns: he counts by them
+    const g = frame(81 - 0.8, 55 - 6.4, Math.PI / 2, CROOM.floor); // where it sits: against the north wall, looking down the ring at whoever comes in (it stood in the mouth of the drain, between her and the lens)
+    for (const [u, v, h] of [[-0.7, -0.62, 0.7], [-0.64, 0.6, 0.7], [-0.38, 0.68, 0.7], [-0.8, -1.05, 0], [-0.5, 1.1, 0], [-1.0, 1.22, 0], [0.3, -1.02, 0], [0.1, 1.05, 0]]) { const n = 0.1 + noise(u * 7, v * 5) * 0.2; g.stem(mats.dim, u, h, v, 0.075, 0.06, n, 0xf0e0b8, { n: 5, cap: true }); g.lump(mats.dim, u, h, v, 0.13, 0.035, 0.12, 0xe8d4a4, { n: 5, rings: 1, cut: 0 }); g.lump(mats.ember, u, h + n + 0.07, v, 0.035, 0.085, 0.035, 0xffc860, { n: 4, rings: 1, jitter: 0, dark: 1 }); } // stubs, from every candlestick up there
+    for (const [u, v, r, c] of [[-1.4, 0.05, 1.3, 0x3a5058], [-0.8, -4.95, 0.8, 0x9a5a1c], [-3.9, -2.9, 0.75, 0x8a5a20], [3.4, 3.1, 0.8, 0x8a5a20], [-6.9, -3.6, 0.6, 0x7a4c1a], [2.1, -5.6, 0.7, 0x7a4c1a]]) { const M = 7, P = (k, q) => { const a = k / M * Math.PI * 2, s = r * q * (0.75 + 0.5 * noise(k % M, u)); return f.P(u + Math.cos(a) * s, 0.034 - q * 0.008, v + Math.sin(a) * s * 0.62); }; for (let k = 0; k < M; k++) B.tri(mats.ember, f.P(u, 0.034, v), P(k + 1, 1), P(k, 1), [C(c), C(0x3a2c1c), C(0x3a2c1c)], false); } // it's never dry: each light lies in the wet under it
     // its seat: a crate, a cushion, spoons stuck up all round
-    f.box(mats.dim, 7.3, 0, 0, 1.0, 0.7, 1.5, 0x8a6a44, { solid: true }); f.lump(mats.dim, 7.3, 0.72, 0, 0.55, 0.16, 0.75, 0xb83a34, { n: 8, rings: 1 }); f.box(mats.dim, 7.75, 0.6, 0, 0.14, 1.3, 1.5, 0x7a5a38); for (let k = 0; k < 7; k++) { const v = -0.66 + k * 0.22, h = 1.9 + (3 - Math.abs(k - 3)) * 0.22; f.limb(mats.dim, [7.76, 1.7, v], [7.76, h, v * 1.2], 0.03, 0.03, 0xc8c8d0); f.lump(mats.dim, 7.76, h + 0.1, v * 1.2, 0.05, 0.15, 0.1, 0xe0e0e8, { n: 5, rings: 1, jitter: 0 }); }
+    g.box(mats.dim, 0, 0, 0, 1.0, 0.7, 1.5, 0x8a6a44, { solid: true }); g.lump(mats.dim, 0, 0.72, 0, 0.55, 0.16, 0.75, 0xb83a34, { n: 8, rings: 1 }); g.box(mats.dim, 0.45, 0.6, 0, 0.14, 1.3, 1.5, 0x7a5a38); for (let k = 0; k < 7; k++) { const v = -0.66 + k * 0.22, h = 1.9 + (3 - Math.abs(k - 3)) * 0.22; g.limb(mats.dim, [0.46, 1.7, v], [0.46, h, v * 1.2], 0.03, 0.03, 0xc8c8d0); g.lump(mats.dim, 0.46, h + 0.1, v * 1.2, 0.05, 0.15, 0.1, 0xe0e0e8, { n: 5, rings: 1, jitter: 0 }); }
   });
 
   // ---- the barrow halls: slabs set up along both walls, and at the far end two beds too long for anybeast
@@ -1626,6 +1777,7 @@ export function buildLand(world, B, mats, ctx) {
     for (const o of [-1, 1]) for (let u = -14.4; u < 14.6; u += 2.9) { if (o > 0 && u > -15.6 && u < -9.8) continue; const n = noise(u, o), v = o * (hz - 0.16); f.box(mats.warm, u, 0, v, 1.7 + n * 0.5, 2.2 + n * 0.4, 0.34, C(0xc4bca4).multiplyScalar(0.85 + n * 0.3), { ry: (n - 0.5) * 0.06, tex: 3.4 });
       if (Math.round((u + 14.4) / 2.9) % 3 === 1) for (let k = 0; k < 9; k++) f.limb(mats.dim, [u - 0.55 + k * 0.12, 1.1 + (k % 2) * 0.16, v - o * 0.2], [u - 0.43 + k * 0.12, 1.1 + ((k + 1) % 2) * 0.16, v - o * 0.2], 0.022, 0.022, 0x5e5646); } // a line cut in the stone, up and down like a hill road
     for (const v of [-4.4, 3.2]) { f.box(mats.warm, -12.6, 0, v, 5.4, 0.62, 2.1, 0xb8b098, { solid: true, tex: 3.4 }); f.box(mats.warm, -12.6, 0.62, v, 5.7, 0.2, 2.4, 0xd0c8ae, { solid: true, tex: 3.4 }); f.box(mats.warm, -15.0, 0.82, v, 0.7, 0.24, 1.5, 0xdcd4bc, { solid: true }); f.drum(mats.dim, -9.7, 0.82, v + 0.7, 0.22, 0.2, 0xc8a878, { n: 7 }); }
+    for (const [u, v] of [[-11, -1.1], [-3.8, 1.3], [3.8, -1.1]]) { const o = v + GB.z - 0.4 - f.z; f.limb(mats.dim, [u + 0.3, 4.6, o * 0.8], [u + 0.05, 3.5, o], 0.1, 0.045, 0xa08458, { n: 4 }); f.limb(mats.dim, [u - 0.25, 4.6, o], [u - 0.02, 3.6, o + 0.05], 0.06, 0.03, 0x8a7048, { n: 4 }); for (let k = 0; k < 6; k++) { const t = k * 2.4; f.lump(mats.dim, u + Math.cos(t) * 0.17, 3.24 + k * 0.09, o + Math.sin(t) * 0.17, 0.07, 0.06, 0.07, C(0xe8ff80).multiplyScalar(1.1), { n: 4, rings: 1, jitter: 0 }); } }
     const skinAt = (u, v, a, n) => { let p = [u, 0.1, v]; for (let k = 0; k < n; k++) { const t = a + Math.sin(k * 0.8) * 0.9, q = [p[0] + Math.cos(t) * 0.42, 0.1, p[2] + Math.sin(t) * 0.42]; f.limb(mats.dim, p, q, 0.16 * (1 - k / n) + 0.05, 0.16 * (1 - (k + 1) / n) + 0.05, k % 2 ? 0xf0ead0 : 0xb8ae90, { n: 4 }); p = q; } }; // Ninefold's old skins
     skinAt(8.6, -6.2, 0.1, 12); skinAt(11.4, 5.8, 3.0, 9); skinAt(-7.6, -6.3, 0.2, 8); for (let k = 0; k < 7; k++) f.lump(mats.dim, 13.6 + Math.cos(k * 2.4) * 0.5, 0.1, 3.8 + Math.sin(k * 2.4) * 0.5, 0.17, 0.2, 0.17, 0xf0e8d4, { n: 5, rings: 1, jitter: 0 });
   });
@@ -1638,6 +1790,7 @@ export function buildLand(world, B, mats, ctx) {
       const w = -Math.PI / 2; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI, b = (i + 1) / 6 * Math.PI, m = u - 2.02 * s, P = (t, r) => [m, 0.35 + Math.sin(t) * r, v + Math.cos(t) * r]; void w; B.tri(mats.ember, f.P(m, 0.35, v), f.P(...P(b, 0.62)), f.P(...P(a, 0.62)), C(i % 2 ? 0xffb040 : 0xff7a24), false); B.tri(mats.ember, f.P(m, 0.35, v), f.P(...P(a, 0.62)), f.P(...P(b, 0.62)), C(i % 2 ? 0xffb040 : 0xff7a24), false); f.limb(mats.warm, P(a, 0.74), P(b, 0.74), 0.16, 0.16, 0xe88058); } f.box(mats.ember, u - 2.0 * s, 0.05, v, 0.06, 0.32, 1.1, 0xff9a30); }
     // ware out of them, red with cream trailed on it, on planks along the north wall
     for (const [x, n] of [[-162.4, 8], [-155, 7]]) { const u = X(x), v = Z(DV.z0) + 0.36; for (const h of [0.7, 1.5]) { f.box(mats.dim, u, h, v, n * 0.55, 0.08, 0.5, 0xa88050); for (let k = 0; k < n; k++) { const s = 0.75 + noise(k, h) * 0.45, c = k % 3 === 0 ? 0xf0dcb0 : 0xc8442a; f.stem(mats.dim, u - n * 0.25 + 0.25 + k * 0.5, h + 0.08, v, 0.11 * s, 0.2 * s, 0.2 * s, c, { n: 6 }); f.stem(mats.dim, u - n * 0.25 + 0.25 + k * 0.5, h + 0.08 + 0.2 * s, v, 0.2 * s, 0.14 * s, 0.16 * s, k % 3 === 0 ? 0xc8442a : 0xf0dcb0, { n: 6, cap: C(0x3a1c10) }); } } for (const o of [-1, 1]) f.box(mats.dim, u + o * n * 0.26, 0, v, 0.1, 1.6, 0.4, 0x7a5a38); }
+    for (const x of [-173, -163, -153.4]) { const u = X(x), v = Z(-34.8); f.limb(mats.dim, [u, 5.9, v], [u, 3.95, v], 0.03, 0.03, 0x4a3a32, { n: 4 }); for (let k = 0; k < 6; k++) { const a = k * 1.047, q = [u + Math.cos(a) * 0.36, 3.6, v + Math.sin(a) * 0.36]; f.limb(mats.dim, [u, 3.98, v], q, 0.018, 0.018, 0x4a3a32, { n: 3 }); f.limb(mats.dim, q, [u + Math.cos(a) * 0.16, 3.18, v + Math.sin(a) * 0.16], 0.03, 0.03, 0x4a3a32, { n: 3 }); } for (let k = 0; k < 5; k++) f.lump(mats.dim, u + Math.cos(k * 2.4) * 0.16, 3.42, v + Math.sin(k * 2.4) * 0.16, 0.14, 0.11, 0.14, C(k % 2 ? 0xffb050 : 0xff7a2c).multiplyScalar(1.3), { n: 5, rings: 1, jitter: 0.2 }); } // baskets of coals, hung down the middle: a mole likes to see what it's dug
     // the casting pit, a bell's shape in clay standing in it, small beside where Mercy's must have been
     { const u = X(-150.2), v = Z(-31.2); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, b = (k + 1) / 10 * Math.PI * 2; f.limb(mats.warm, [u + Math.cos(a) * 1.35, 0.12, v + Math.sin(a) * 1.35], [u + Math.cos(b) * 1.35, 0.12, v + Math.sin(b) * 1.35], 0.2, 0.2, 0xd8704e, { n: 4 }); B.tri(mats.dim, f.P(u, 0.03, v), f.P(u + Math.cos(b) * 1.3, 0.03, v + Math.sin(b) * 1.3), f.P(u + Math.cos(a) * 1.3, 0.03, v + Math.sin(a) * 1.3), C(0x4a3020), false); } f.stem(mats.dim, u, 0.03, v, 0.62, 0.4, 0.62, 0xb88a60, { n: 9 }); f.stem(mats.dim, u, 0.65, v, 0.4, 0.2, 0.3, 0xc89a70, { n: 9, cap: true }); f.feel(u, 0, v, 1.0, 1.0, 1.0); }
     // the old workings: chalk, with the flint in it in black bands
@@ -1660,13 +1813,30 @@ export function buildLand(world, B, mats, ctx) {
     { const u = 4.6, v = -2.8, y = 2.0; for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; f.box(mats.warm, u + Math.cos(a) * 1.05, y, v + Math.sin(a) * 1.05, 0.76, 2.6, 0.36, 0xb8bcb0, { ry: Math.PI / 2 - a }); } for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, b = (k + 1) / 9 * Math.PI * 2; B.tri(mats.ember, f.P(u, y + 2.4, v), f.P(u + Math.cos(a) * 0.95, y + 2.4, v + Math.sin(a) * 0.95), f.P(u + Math.cos(b) * 0.95, y + 2.4, v + Math.sin(b) * 0.95), C(0xd8e8f0), false); } f.limb(mats.dim, [u, y + 2.3, v], [u + 0.05, y + 0.2, v], 0.04, 0.03, 0xc8b070); f.limb(mats.dim, [u + 0.05, y + 0.2, v], [u + 0.2, y - 0.1, v + 0.05], 0.05, 0.02, 0xe0c888); }
     for (const [u, v, h] of [[-7.8, -5, 1.6], [7.9, 4.8, 1.8], [-8, 4.4, 1.3]]) f.limb(mats.dim, [u, 3.6, v], [u * 0.96, 3.6 - h, v * 0.98], 0.12, 0.03, 0x8a7050); // roots
   });
-  lampLit(UROOM.lamps, 0.4, () => { // the Underhedge: roots through the roof, and a burrow's worth of stores left behind
+  turns((t) => !t.burnt('place/underhedge'), () => { for (const l of UROOM.lamps) lampAt(l); lampLit(UROOM.lamps, 0.4, () => { // the Underhedge: roots through the roof, and a burrow's worth of stores left behind
     const f = frame((UROOM.x0 + UROOM.x1) / 2, (UROOM.z0 + UROOM.z1) / 2, 0, UROOM.floor);
     for (let k = 0; k < 13; k++) { const u = -6.2 + k * 1.0, v = (noise(k, 3) - 0.5) * 5; f.limb(mats.dim, [u, 2.4, v], [u + (noise(k, 1) - 0.5) * 1.2, 1.2 + noise(k, 7) * 0.7, v + 0.3], 0.12, 0.03, 0x9a7448); }
     crock(f, -5.8, 2.3, 1.3, 0xb84a2a, 0); crock(f, -5.1, 2.5, 1, 0xe8d8b0, 0); f.box(mats.dim, 5.6, 0, 2.2, 1.8, 0.7, 0.9, 0x9a7444, { solid: true }); basket(f, 5.4, 1.1, 0.9, 0xa85c26, 0);
     const v = (UROOM.z1 - UROOM.z0) / 2 - 0.08, HUE = [0x8a4434, 0x3a4e6c, 0x94783e, 0x4c6240, 0x8e8470, 0x6a4056]; // and facing her as she comes down, the quilt off somebeast's bed, hung up out of the wet for when they're back
     f.limb(mats.dim, [-1.5, 2.02, v - 0.03], [1.5, 2.02, v - 0.03], 0.04, 0.04, 0x9a7448, { n: 4 }); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const X = (a) => 1.26 - a * 0.42, Y = (b) => 2.02 - b * 0.38 - (b === 4 ? Math.abs(i - 2.5) * 0.02 : 0), o = 0.03 * Math.sin(i * 1.9); f.quad(mats.dim, [X(i), Y(j + 1), v - 0.06 - o], [X(i + 1), Y(j + 1), v - 0.06 - o], [X(i + 1), Y(j), v - 0.05], [X(i), Y(j), v - 0.05], HUE[(i * 2 + j * 3 + (i * j) % 2) % 6], { both: true }); }
-  });
+  }); });
+  { // and burnt: soot to the roof, the roots gone to black hooks, the crocks split, and a corner of the quilt still on its rail
+    const R = UROOM, mx = (R.x0 + R.x1) / 2, mz = (R.z0 + R.z1) / 2, e = 0.04, low = [[mx, -0.6, 36, 'day', 9.5], [mx - 3.4, -2.7, 42.6, 'ember', 3.4], [mx + 4.6, -2.7, 40.4, 'ember', 3]];
+    turns((t) => t.burnt('place/underhedge'), () => {
+      const S = C(0x3a322e), sk = (P, n, m, c = S) => skin(P, n, m, c, low, 0.34);
+      sk((u, v) => V(R.x0 + (R.x1 - R.x0) * u, R.floor + e, R.z1 - (R.z1 - R.z0) * v), 6, 3, C(0x5a524c)); sk((u, v) => V(R.x0 + (R.x1 - R.x0) * u, R.ceil - e, R.z0 + (R.z1 - R.z0) * v), 6, 3, C(0x2a2422));
+      sk((u, v) => V(R.x1 - (R.x1 - R.x0) * u, R.floor + 2.4 * v, R.z1 - e), 6, 2); for (const [a, b] of [[R.x0, UTRENCH.x0], [UTRENCH.x1, R.x1]]) sk((u, v) => V(a + (b - a) * u, R.floor + 2.4 * v, R.z0 + e), 2, 2);
+      sk((u, v) => V(R.x0 + e, R.floor + 2.4 * v, R.z1 - (R.z1 - R.z0) * u), 3, 2); sk((u, v) => V(R.x1 - e, R.floor + 2.4 * v, R.z0 + (R.z1 - R.z0) * u), 3, 2);
+      lampLit(low, 0.5, () => { const f = frame(mx, mz, 0, R.floor), v = (R.z1 - R.z0) / 2 - 0.1, HUE = [0x8a4434, 0x3a4e6c, 0x94783e, 0x4c6240];
+        for (let k = 0; k < 13; k++) { const u = -6.2 + k, w = (noise(k, 3) - 0.5) * 5; f.limb(mats.dim, [u, 2.4, w], [u + (noise(k, 1) - 0.5) * 0.8, 1.7 + noise(k, 7) * 0.4, w + 0.2], 0.1, 0.02, 0x1e1816); }
+        for (let k = 0; k < 7; k++) f.lump(mats.dim, -5.5 + Math.cos(k * 2.4) * 0.5, 0.06, 2.3 + Math.sin(k * 2.4) * 0.36, 0.16, 0.08, 0.13, k % 2 ? 0x7a3a26 : 0xa89c84, { n: 4, rings: 1, jitter: 0.4 }); f.lump(mats.dim, 5.6, 0, 2.2, 1.0, 0.4, 0.6, 0x2a221e, { n: 7, rings: 1, cut: 0, jitter: 0.4 });
+        for (let k = 0; k < 12; k++) f.lump(mats.dim, -5.6 + k * 1.02, 0.04, (noise(k, 8) - 0.5) * 4.6, 0.5 + noise(k, 1) * 0.5, 0.07, 0.3 + noise(k, 2) * 0.3, k % 3 ? 0x5e5850 : 0x2a2422, { n: 6, rings: 1, cut: 0, jitter: 0.3 });
+        f.limb(mats.dim, [-1.5, 2.02, v - 0.03], [0.9, 1.5, v - 0.05], 0.04, 0.03, 0x2a221c, { n: 4 }); for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) f.quad(mats.dim, [-1.06 + i * 0.4, 1.5 - j * 0.36 - i * 0.1, v - 0.07], [-1.46 + i * 0.4, 1.56 - j * 0.36 - i * 0.1, v - 0.07], [-1.46 + i * 0.4, 1.94 - j * 0.36 - i * 0.1, v - 0.06], [-1.06 + i * 0.4, 1.88 - j * 0.36 - i * 0.1, v - 0.06], i + j > 1 ? 0x241c18 : HUE[(i * 2 + j) % 4], { both: true });
+      });
+    });
+    turns((t) => t.burnt('place/underhedge') && t.ago('place/underhedge') < 2, () => { for (const [x, y, z] of low.slice(1)) for (let k = 0; k < 8; k++) B.lump(mats.dim, x + Math.cos(k * 2.4) * k * 0.07, y - 0.22, z + Math.sin(k * 2.4) * k * 0.06, 0.12, 0.08, 0.1, C(k % 3 ? 0xff6a24 : 0xffa840).multiplyScalar(1.1), { n: 4, rings: 1, jitter: 0.3 }); for (const l of low.slice(1)) deep.push(V(l[0], l[1], l[2])); });
+    turns((t) => t.burnt('place/underhedge') && t.rung, () => { const l = [mx + 1.75, -1.35, 43.6, 'rush', 5]; lampAt(l); lampLit([l, low[0]], 0.5, () => { const f = frame(mx, mz, 0, R.floor), v = (R.z1 - R.z0) / 2 - 0.1; crock(f, -5.8, 1.6, 1.2, 0xe8d8b0, 0); basket(f, 2.6, 1.9, 0.9, 0xa85c26, 0); for (let k = 0; k < 6; k++) f.quad(mats.dim, [1.5 - k * 0.3, 1.1, v - 0.1], [1.2 - k * 0.3, 1.1, v - 0.1], [1.2 - k * 0.3, 1.86, v - 0.09], [1.5 - k * 0.3, 1.86, v - 0.09], [0xc8583a, 0xe0d0a0, 0x4a72a8][k % 3], { both: true }); }); }); // somebeast has hung up another, plainer
+  }
 
   // ---- the Library's yard: Wend's bench, Wick's cistern, and the frame that's waiting for a bell
   {
@@ -1738,13 +1908,15 @@ export function buildLand(world, B, mats, ctx) {
   scatter('hbM', 3.4, (x, z, n) => { if (n > 0.4 && trackAt(x, z) < 0.2 && height(x, z) > -0.2) tuft(x, z, 1.3 + n * 0.7, 0.6 + n * 0.4, n > 0.88 ? 'flower' : 'grass', leafCol(0xa8c458, x, z)); }, 59);
   scatter('c', 3.1, (x, z, n) => { if (n > 0.4 && trackAt(x, z) < 0.2 && !near(x, z, STOOLFREE)) tuft(x, z, 1.3, 0.8 + n * 0.3, n > 0.7 ? 'fern' : 'grass', leafCol(0x92b848, x, z)); }, 61);
   // Where the footing goes from wading to over her head, it shows: reeds standing in the last of the shallows, and pale stones along a bank that drops straight in.
-  { const land_ = [[-3.4, 60.7], [-2.9, 62.2], [119.4, 56.4], [118.4, 58.6], [POL.x - 8, POL.z], [ISLE.x - 8, ISLE.z + 1]]; // (not where a boat comes in)
-    const put = new Set(), full = (x, z) => { const a = Math.floor(x / 1.15), b = Math.floor(z / 1.15); if (put.has(a * 1000 + b)) return true; put.add(a * 1000 + b); return false; };
+  { const land_ = [[-3.4, 60.7], [-2.9, 62.2], [115.4, 56.6], [114.6, 58.8], [POL.x - 8, POL.z], [ISLE.x - 8, ISLE.z + 1]]; // (not where a boat comes in)
+    const isles = [], put = new Set(), full = (x, z) => { const a = Math.floor(x / 1.15), b = Math.floor(z / 1.15); if (put.has(a * 1000 + b)) return true; put.add(a * 1000 + b); return false; };
     for (let i = LX0; i < LX1; i += 0.75) for (let j = LZ0; j < LZ1; j += 0.75) {
       const n = noise(i * 1.7, j * 1.3), x = i + (n - 0.5) * 0.7, z = j + (noise(j, i) - 0.5) * 0.7, d = depth(x, z); if (d < -0.9 || d > 0.7 || (x > 0 && x < 48 && z < 45) || !drowning(x, z, 1.5) || land_.some(([a, b]) => Math.hypot(x - a, z - b) < 3.2) || full(x, z)) continue;
-      const y = height(x, z); if (d > 0.08) { if (n > 0.34) B.card(F, x, y - 0.05, z, 1.05 + n * 0.5, d + 0.75 + n * 0.75, TILES.reed, C(n > 0.62 ? 0xc8cc74 : 0xa8bc5c), { ry: n * 9, foot: 0.55 }); }
+      const y = height(x, z); if (d > 0.08) { if (n > 0.34) { const card = () => B.card(F, x, y - 0.05, z, 1.05 + n * 0.5, d + 0.75 + n * 0.75, TILES.reed, C(n > 0.62 ? 0xc8cc74 : 0xa8bc5c), { ry: n * 9, foot: 0.55 }); if (glyphAt(x, z) === 'i') isles.push(card); else card(); } }
       if (d < 0.3 && n < 0.72) { const s = 0.16 + 0.2 * noise(i, j * 2); B.lump(ROCK, x, y - 0.03, z, s * 1.3, s * 0.9, s, tint(0xc4bca4, n, 0.2), { n: 5, rings: 1, cut: 0, jitter: 0.3, seed: i }); }
-    } }
+      else if (d < 0.62 && n < 0.42) B.lump(ROCK, x, y - 0.03, z, 0.26 + 0.2 * n, d + 0.02 + 0.12 * noise(j, i * 2), 0.24 + 0.1 * noise(i, j), tint(0xb8b498, n, 0.2), { n: 5, rings: 1, cut: 0, jitter: 0.3, seed: j }); // and standing up out of what can be waded: where there's no stone showing, it's deep
+    }
+    if (isles.length) turns((t) => !t.burnt('place/heron'), () => isles.forEach((f) => f())); }
   scatter('e', 3.3, (x, z, n) => { if (n > 0.3 && Math.abs(z - HMID) > 1.8 && clearOfLanes(x, z, 1.2) && Math.hypot(x - 43, z - 34) > 6 && !near(x, z, [[21, 36.4, 3.2], [25, 39.4, 2], [37, 40, 1.8], [31.5, 33.2, 1.6]])) tuft(x, z, 1.3 + n * 0.5, 0.8 + n * 0.5, n > 0.55 ? 'fern' : 'grass', leafCol(0x7aa848, x, z), { cross: n > 0.8 }); }, 67);
   for (let k = 0; k < 90; k++) { const x = X0 + 3 + noise(k, 71) * (X1 - X0 - 6), z = Z0 + 3 + noise(71, k * 1.7) * (Z1 - Z0 - 6); if (Math.abs(x - 3) < 8 && z > 6 || Math.hypot(x - 12, z) < 9 || Math.hypot(x - 25, z - 12) < 5 || (x > room.x0 - 1 && x < room.x1 + 1 && z > room.z0 - 1 && z < room.z1 + 1) || Math.abs(z) < 2.2 || Math.hypot(x + 7, z - 16) < 8 || Math.hypot(x + 38, z - 18) < 4) continue; tuft(x, z, 1.2 + noise(k, 5) * 0.6, 0.5 + noise(k, 6) * 0.3, k % 5 ? 'grass' : 'flower', leafCol(0x9ccc58, x, z)); }
 
@@ -1875,7 +2047,7 @@ export function buildLand(world, B, mats, ctx) {
     { way: 'way/barn/barnloft', tool: 'tool/rope', foot: at(BARN.x - BARN.w / 2 - 1.9, BARN.z), top: V(BARN.x - 7.6, LOFT, BARN.z), hold: V(BARN.x - BARN.w / 2 - 2, LOFT + 4.1, BARN.z) },
     { way: 'way/barrows/barrowhalls', tool: 'tool/pole', foot: at(GB.x, GB.z + 14.4), top: V(GB.x + 11, BH.floor, GB.z - 0.4), over: at(GB.x, GB.z + 7.6), by: [V(GB.x, height(GB.x, GB.z + 6.6) + 0.1, GB.z + 6.4), V(GB.x + 11.4, BH.floor + 2.6, GB.z - 0.4)] },
     { way: 'way/mill/heron', tool: 'tool/coracle', foot: V(-3.4, WATER.pond + 0.18, 60.7), top: at(ISLE.x - 5.4, ISLE.z + 1), also: [V(-2.9, WATER.pond, 62.2)] },
-    { way: 'way/carr/pollard', tool: 'tool/coracle', foot: at(119.4, 56.4), top: V(POL.x - 5, 0, POL.z), also: [V(118.4, WATER.carr, 58.6)] },
+    { way: 'way/carr/pollard', tool: 'tool/coracle', foot: at(115.4, 56.6), top: V(POL.x - 5, 0, POL.z), also: [V(114.6, WATER.carr, 58.8)] },
     { way: 'way/pollard/springhead', tool: 'tool/lantern', foot: V(POL.x + 3.6, 0.2, POL.z + 1), top: V(MOUTH2.x - 1.7, SH.floor, MOUTH2.z), by: [V(HOLE.x, HOLE.y - 1.3, HOLE.z), V(MOUTH2.x - 0.3, SH.floor + 0.5, MOUTH2.z)] },
     { way: 'way/springhead/granary', tool: 'tool/rope', foot: V((SH.x0 + SH.x1) / 2 + 4.6, SH.floor, (SH.z0 + SH.z1) / 2 - 2.8), top: V(HATCH.x - 1.3, gy, HATCH.z), hold: V((SH.x0 + SH.x1) / 2 + 4.6, SH.floor + 4.2, (SH.z0 + SH.z1) / 2 - 2.8), by: [V((SH.x0 + SH.x1) / 2 + 4.6, SH.floor + 3.6, (SH.z0 + SH.z1) / 2 - 2.8), V(HATCH.x, gy - 1.2, HATCH.z)] },
   ];
@@ -1897,9 +2069,14 @@ export function buildLand(world, B, mats, ctx) {
       const w0 = frame(way('barrows/barrowhalls').top.x + 0.6, GB.z - 0.4, 0, BH.floor); for (const [a, b] of [[-0.12, 0.05], [0.16, -0.1]]) for (let k = 0; k < 3; k++) w0.limb(mats.dim, [a + (k % 2) * 0.12, 4.2 - k * 1.25, b], [a + ((k + 1) % 2) * 0.12, 4.2 - (k + 1) * 1.25, b + 0.06], 0.075 - k * 0.012, 0.065 - k * 0.012, 0xb89a6c, { n: 4 }); // roots, down the way the day comes: they'd take her weight
     }
     { // at the Carr, and at the mill: the grass where boats go in; and where they come to
-      for (const [x, z, r] of [[-4.6, 60.2, 1.3], [way('mill/heron').top.x, way('mill/heron').top.z, 1.7], [119.4, 56.4, 1.6]]) worn(x, z, r);
+      for (const [x, z, r] of [[-4.6, 60.2, 1.3], [way('mill/heron').top.x, way('mill/heron').top.z, 1.7], [115.4, 56.6, 1.6]]) worn(x, z, r);
       const moor = (x, z, a) => { const y = Math.max(height(x, z), -1.2), t = B.stem(mats.wood, x, y - 0.4, z, 0.1, 0.08, 1.7, C(0xa8865a), { n: 5, solid: false, lean: 0.12, dir: a, cap: true }); rag(t.x, t.y - 0.22, t.z, a); };
-      moor(ISLE.x - 6.6, ISLE.z + 2.3, 1.2); moor(120.6, 57.4, 0.4); moor(POL.x - 7.7, POL.z + 2.4, 2.6);
+      // At the Carr's end there's a boat only when she has one: tied up there and no way of taking it, it teased her (12-26). Till then there's the post, a line
+      // gone slack in the water, and whoever's in the tree has theirs, by its door, the whole black width of the water off.
+      turns((t) => !t.burnt('place/pollard'), () => coracle(POL.x - 9.4, POL.z - 0.9, 0.6, WATER.carr - 0.1));
+      turns((t) => t.has('tool/coracle'), () => coracle(114.6, 58.8, 1.9, WATER.carr - 0.1));
+      turns((t) => !t.has('tool/coracle'), () => { let a = V(116.3, WATER.carr + 0.62, 57.6); for (const [x, y, z] of [[115.9, 0.16, 57.9], [115.3, 0.03, 58.2], [114.7, 0.03, 58.0], [114.2, 0.03, 58.5]]) { const b = V(x, WATER.carr + y, z); B.limb(mats.cloth, a, b, 0.045, 0.04, C(0xd8c48a), { n: 4 }); a = b; } });
+      moor(ISLE.x - 6.6, ISLE.z + 2.3, 1.2); moor(116.4, 57.6, 0.4); moor(POL.x - 7.7, POL.z + 2.4, 2.6);
     }
     { // in the great pollard's floor, where a root has rotted out: a hole, a ladder's ends standing out of it, and some withies laid over so nobeast walks in
       const g = frame(HOLE.x, HOLE.z, -0.5, HOLE.y), M = 14, K = (c, amb = 0.5) => litBy(V(HOLE.x, 0.4, HOLE.z), C(c), POL.lamps, amb), P = (r, i, y) => { const a = i / M * Math.PI * 2, q = r * (0.92 + 0.16 * noise(i % M, 3)); return g.P(Math.cos(a) * q, y, Math.sin(a) * q); };
@@ -1938,10 +2115,31 @@ export function buildLand(world, B, mats, ctx) {
     }
   }
 
+  // ---- where the jackdaws sit. One on the tower, and one at each of the places they'll carry her: the edge it uses, white with years of them, down the face of it and over the
+  // ground before it. It's from there they take her up (main.js), and there's one sitting on it (crossings.js), so there's nothing to look for. `drop`: how far that edge is over her feet; `out`: how far off its foot.
+  const daws = {}, perch = (place, x, y, z, face, drop, out = 0.26, w = 0.42) => {
+    const v = daws[place] = V(x, y, z); v.face = face + Math.PI; const f = frame(x, z, face, y), LIME = (k) => tint(k % 4 ? 0xf0ece0 : 0xdad8cc, noise(k, x), 0.08);
+    f.lump(mats.cloth, 0, 0, 0, w, 0.045, w * 0.7, LIME(1), { n: 7, rings: 1, cut: 0, jitter: 0.25, dark: 0.95 }); f.lump(mats.cloth, w * 0.7, 0, 0.04, w * 0.4, 0.035, w * 0.36, LIME(4), { n: 6, rings: 1, cut: 0, jitter: 0.3, dark: 0.95 });
+    for (let k = 0; k < 9; k++) { const u = (k - 4) * w * 0.27, h = drop * (0.35 + 0.6 * noise(k * 1.9, z)), a = 0.06 + 0.07 * noise(z, k); f.quad(mats.cloth, [u - a * 0.5, -h, out + 0.02], [u + a * 0.5, -h, out + 0.02], [u + a, 0.03, out], [u - a, 0.03, out], LIME(k)); }
+    for (let k = 0; k < 22; k++) { const a = k * 2.4, r = 0.15 + 1.2 * Math.sqrt((k + 0.5) / 22), u = Math.cos(a) * r, v = out + 0.7 + Math.sin(a) * r * 0.75, p = f.P(u, 0, v), s = (0.12 + 0.2 * noise(k, x * 1.3)) * (1.25 - 0.55 * r), g = place === 'place/tower' ? y - drop : place === 'place/mill' ? y - drop - 0.72 * Math.abs(p.z - z) : Math.max(y - drop - 0.6, height(p.x, p.z)); if (v < out + 0.05) continue; B.lump(mats.cloth, p.x, g + 0.02, p.z, s * 1.4, 0.03, s, LIME(k), { n: 6, rings: 1, cut: 0, jitter: 0.35, dark: 0.95, seed: k }); if (k % 5 === 1) { const q = f.P(u + 0.35, 0, v + 0.1); B.limb(mats.cloth, V(p.x, g + 0.07, p.z), V(q.x, g + 0.09, q.z), 0.045, 0.01, C(0x24242c), { n: 3 }); } } // and a feather or two
+  };
+  { // on the tower, the north edge, over from where the rope comes up: one of its low merlons
+    const a = -Math.PI / 2 - Math.PI / 24, T = { x: 12, z: 0 }; perch('place/tower', T.x + 5.2 * Math.cos(a), 23, T.z + 5.2 * Math.sin(a), Math.atan2(-Math.cos(a), -Math.sin(a)), 1.0, 0.24);
+  }
+  for (const [place, x, z] of [['place/barrows', -174.9, -42.6], ['place/rookery', -105.3, -44.1]]) { // out in the open, a stone set up on its end with its back to the tower
+    const f = frame(x, z, Math.atan2(anchors[place].x - x, anchors[place].z - z), height(x, z)); f.lump(ROCK, 0, 0.3, 0, 0.42, 0.72, 0.36, 0xb4ae98, { n: 7, rings: 2, cut: -0.5, jitter: 0.12, dark: 0.6 }); f.box(ROCK, 0, -0.3, 0, 0.62, 1.22, 0.5, 0xa8a48e, { tex: 1.2, ry: 0.1 }); f.lump(ROCK, -0.72, 0, 0.1, 0.3, 0.22, 0.24, 0x9a9684, { n: 6, rings: 1, cut: 0 }); f.feel(0, -0.3, 0, 0.7, 1.3, 0.6); perch(place, x, height(x, z) + 1.0, z, f.face, 1.0, 0.36, 0.36);
+  }
+  { // at the mill, the end of the ridge that looks to the tower: the post that stands up through the thatch there
+    const r = camps['place/mill'].ridge, x = r.x + 4.6, y = 8.41; B.stem(mats.wood, x, y - 0.6, r.z, 0.24, 0.2, 1.15, C(0x9a8460), { n: 6, solid: false, cap: true }); B.feelBox(x, y - 0.6, r.z, 0.42, 1.15, 0.42); perch('place/mill', x, y + 0.55, r.z, -Math.PI / 2, 0.55, 0.22, 0.26);
+  }
+  { // in the great pollard, to one side of the door: the stump of one of its own knees, broken off short
+    const x = POL.x - 3.5, z = POL.z + 4.75, y = 0.75; B.stem(mats.lit, x, -1.0, z, 0.5, 0.3, 1.75, C(0x8a7454), { n: 7, flare: 0.5, solid: false, cap: true }); B.feelBox(x, -1.0, z, 0.6, 1.75, 0.6); perch('place/pollard', x, y, z, Math.atan2(3.5, -4.75), 0.85, 0.34, 0.32); /* (out of reach of the boat at the door: put down there, she was offered the row home before the flight) */
+  }
+
   return {
     height, waterAt, zones, gates, changes, shells, crossings, underFloor: (p) => Math.abs(p.x - GRAN.x) < GRAN.w / 2 && Math.abs(p.z - GRAN.z) < GRAN.d / 2 && p.y < gy - 1, anchors, agreement, corridors, hooks, camps, spots, arenas, oak, sprig,
-    landmarks: { barrow: GB, pollard: POL, isle: { x: ALDER.x - 1.5, z: ALDER.z + 0.5 }, figure: FIG, granary: { x: GRAN.x, y: GRIDGE - 10.4, z: GRAN.z }, barn: { x: BARN.x, y: bg, z: BARN.z },
-      archRidge: ARCH_R, archHedge: ARCH_H, causeway: CAUSE, culvert: CROOM, millLane: { a: LANE_A, b: LANE_B }, warmHoles, lanterns, millChimney: V(cellX(7.45) + 2.9, height(cellX(7.45), cellZ(6.55)) + 9.5, cellZ(6.55) - 2.4) },
+    landmarks: { deep, huts, barrow: GB, pollard: POL, isle: { x: ALDER.x - 1.5, z: ALDER.z + 0.5 }, figure: FIG, granary: { x: GRAN.x, y: GRIDGE - 10.4, z: GRAN.z }, barn: { x: BARN.x, y: bg, z: BARN.z },
+      archRidge: ARCH_R, archHedge: ARCH_H, causeway: CAUSE, culvert: CROOM, millLane: { a: LANE_A, b: LANE_B }, warmHoles, lanterns, daws, millChimney: V(cellX(7.45) + 2.9, height(cellX(7.45), cellZ(6.55)) + 9.5, cellZ(6.55) - 2.4) },
     glyphAt, worn, trodden, lantern, rag, poled, railed, change, ramps: [CTRENCH, UTRENCH],
   };
 }

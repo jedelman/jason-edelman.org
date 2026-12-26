@@ -24,7 +24,6 @@ export const WORDS = {
   n: ['', 'One.', 'Two.', 'Three.', 'Four.', 'Five.'],        // new: what he says before that many blows
   no: ['', 'No. One.', 'No. Two.', 'No. Three.', 'No. Four.'], // new: when he has it wrong
   tenth: 'A tenth.',                                          // new: the tithe, before the hook
-  took: (n) => `Tally takes a tenth of your acorns: ${n}.`,   // new
   sum: 'Four thousand and six. Four thousand and seven.',     // new: at his desk, as she comes in
   one: 'One mouse. Put her down, Chatterjack.',               // new: down in the book
   wait: 'I’ve not got to you yet.',                           // new: if she comes at him before the world would let him fall
@@ -48,7 +47,7 @@ export function makeCount(X) {
   mesh.frustumCulled = false; mesh.renderOrder = 9; mesh.setColorAt(0, c.set(1, 1, 1)); mesh.count = 0; root.add(mesh); root.visible = false; scene.add(root);
   const pop = new Float32Array(MAX); let n = 0, k = 0, t = 99, red = -1, shaky = 0;
   return {
-    get n() { return n; }, get k() { return k; },
+    get n() { return n; }, get k() { return k; }, get on() { return n > 0 && t < 2.2; }, // (and whether they can be seen)
     /** So many to come. bar: which of them is red (it can only be rolled). */
     set(m, { bar = -1, wrong = 0 } = {}) { n = Math.min(MAX, m); k = 0; t = 0; red = bar; shaky = wrong; pop.fill(0); },
     more(m) { n = Math.min(MAX, m); t = 0; shaky = 1; },
@@ -179,14 +178,14 @@ export default (X, api) => {
     { id: 'three', t: 'combo', say: [3], maxD: 3.2, cd: 2.4, when: one, hits: [B('R', 0.62, 0.12, 20), B('L', 0.34, 0.12, 20), B('O', 0.34, 1.15, 24, { arc: 1.2, reach: 2.95, step: 2 })] },
     { id: 'lunge', t: 'lunge', say: [1], w: 0.72, a: 0.3, r: 0.9, dash: 6.6, reach: 2.1, arc: 1.3, dmg: 30, minD: 2, maxD: 9, cd: 3, sw: 'T', demand: D.sidestep },
     { id: 'spin', t: 'melee', say: [1], w: 0.72, a: 0.25, r: 0.95, reach: 2.9, arc: TAU, dmg: 23, step: 0, maxD: 1.7, cd: 8, sw: 'S', demand: D.reach },
-    { id: 'tithe', t: 'melee', tenth: true, red: true, w: 0.95, a: 0.16, r: 1.05, reach: 3.3, arc: 1.5, dmg: 20, knock: -3, step: 1.2, minD: 0.6, maxD: 4, cd: 10, sw: 'L', demand: D.roll },
+    { id: 'tithe', t: 'melee', tenth: true, red: true, w: 1.15, a: 0.16, r: 1.05, reach: 3.3, arc: 1.5, dmg: 20, knock: -3, step: 1.2, minD: 0.6, maxD: 4, cd: 12, sw: 'L', demand: D.roll },
     { id: 'five', t: 'custom', say: [5], sw: 'C', w: 0.9, r: 0.7, minD: 1, maxD: 11, cd: 12, run: five, landing: () => 99 },
     // he's lost count: the same blows, and not where they were
-    { id: 'twothree', t: 'combo', phase: 2, say: [2, 0, -3], maxD: 3.2, cd: 2.2, hits: [B('R', 0.58, 0.12, 20), B('L', 0.32, 0.12, 20), B('O', 0.78, 1.1, 25, { arc: 1.2, reach: 2.95, step: 2.2 })] }, // two; no, three
+    { id: 'twothree', t: 'combo', phase: 2, say: [2, 0, -3], maxD: 3.2, cd: 2.2, hits: [B('R', 0.58, 0.12, 20), B('L', 0.32, 0.12, 20), B('O', 0.9, 1.1, 25, { arc: 1.2, reach: 2.95, step: 2.2 })] }, // two; no, three
     { id: 'threetwo', t: 'combo', phase: 2, say: [3], maxD: 3.2, cd: 2.4, hits: [B('L', 0.95, 0.12, 20), B('R', 0.32, 0.12, 20), B('T', 0.52, 1.05, 24, { arc: 0.9, reach: 3.1, step: 2.6 })] }, // three, and the first is late
     { id: 'onetwo', t: 'combo', phase: 2, say: [1, -2], minD: 1, maxD: 6.5, cd: 4, hits: [B('T', 0.7, 0.16, 30, { a: 0.28, step: 5, arc: 1.0, reach: 2.3, demand: D.sidestep }), B('S', 0.52, 1.05, 27, { a: 0.25, arc: TAU, step: 0.4, reach: 2.9 })] }, // one; no, two
     { id: 'leap', t: 'slam', leap: true, phase: 2, say: [1], w: 0.95, a: 0.12, r: 1.0, radius: 2.3, high: 2.4, dmg: 34, minD: 1.6, maxD: 11, cd: 5, demand: D.roll },
-    { id: 'tally', t: 'combo', phase: 2, say: [5], bar: 4, maxD: 3, cd: 13, hits: [B('R', 0.7, 0.12, 15), B('L', 0.3, 0.12, 15), B('R', 0.3, 0.12, 15), B('L', 0.3, 0.12, 15), B('S', 1.1, 1.4, 27, { a: 0.26, red: true, arc: TAU, reach: 3.3, step: 0.6, demand: D.roll })] }, // the whole of it, by hand. The bar's long in coming: if the fourth stroke breaks her guard (0.9 s of it) there's still time to be out from under
+    { id: 'tally', t: 'combo', phase: 2, say: [5], bar: 4, maxD: 3, cd: 13, hits: [B('R', 0.7, 0.12, 15), B('L', 0.3, 0.12, 15), B('R', 0.3, 0.12, 15), B('L', 0.3, 0.12, 15), B('S', 1.3, 1.4, 27, { a: 0.26, red: true, arc: TAU, reach: 3.3, step: 0.6, demand: D.roll })] }, // the whole of it, by hand. The bar's long in coming: if the fourth stroke breaks her guard (0.9 s of it) there's still time to be out from under
   ];
 
   /** Four strokes and a bar, on the floor, from him to her. He says it standing; past half his life he doesn't wait for it to fall. */
@@ -204,7 +203,7 @@ export default (X, api) => {
   const RECOUNT = { t: 'custom', w: 99, sw: 'read', cd: 0, run(foe, mv, dt, { track }) { mv.st = undefined; mv.sw = 'read'; track(2); foe.rig.raise = 1; return mv.t > 1.9; }, landing: () => 99 };
 
   const def = {
-    life: 720, speed: 3.5, r: 0.7, size: SIZE, poise: 125, keep: 2.6, acorns: 300, sight: 14, moves, rig: () => tallyRig(X),
+    life: 670, speed: 3.5, r: 0.7, size: SIZE, poise: 125, keep: 2.6, acorns: 300, sight: 14, moves, rig: () => tallyRig(X),
     phases() { recount = true; },
   };
 
@@ -216,7 +215,7 @@ export default (X, api) => {
       this.jolt = 1; if (stage === 'up' || api.beaten('chatterjack')) stung ||= X.time - downT > 3; else if (waitT <= 0) { waitT = 5; speak(X, WORDS.wait); } return 'turned';
     };
     foe.landing = function () { const m = this.mv?.m, a = m?.t === 'custom' ? 99 : its.landing.call(this), c = strips.coming().t; return Math.min(a, c); };
-    foe.steal = function () { const n = Math.ceil(body.s.acorns / 10); if (n > 0) { this.stole = (this.stole || 0) + n; body.flag(TOOK, this.stole); body.acorns(-n, 'tithe'); X.ui.toast(WORDS.took(n)); } };
+    foe.steal = function () { const n = Math.ceil(body.s.acorns / 10); if (n > 0) { this.stole = (this.stole || 0) + n; body.flag(TOOK, this.stole); body.acorns(-n, 'tithe'); } }; // (he has said it: 'A tenth.' And the count in the corner goes red with it)
   }
   function calm(foe) { count?.hide(); strips?.clear(); was = null; recount = false; foe.rig.raise = 0; foe.def.steals = 0; }
 
@@ -279,7 +278,7 @@ export default (X, api) => {
         if (m.say && m.t !== 'custom' && mv.st !== wasSt) { if (mv.st !== 'w' && wasSt === 'w') tick(X, count.hit(), foe.pos); wasSt = mv.st; }
         foe.rig.raise = m.say && mv.st === 'w' && i === 0 && m.sw !== 'C' ? 1 : 0;
       }
-      count.step(dt, foe.pos, foe.tall + 0.75); strips.step(dt, X.sys.combat.hurt, X.sys.combat.fx);
+      count.step(dt, foe.pos, foe.tall + 0.75); foe.over = count.on ? foe.tall + 1.35 : 0; strips.step(dt, X.sys.combat.hurt, X.sys.combat.fx);
     },
     /** Not across the well: it's the way down, and what she'd say to him comes before what she'd do there. */
     falls(foe) {

@@ -54,6 +54,7 @@ const READ = 1.5, READ_KNOWN = 0.45; // holding still this long reads a beast; a
 const DROP = 2.4, SHOCK = 5.5; // a drop from this high is a threat to every beast this near
 const CLOSE = 4.6, OFF = 7.5;  // nearer than this, a beast that's after her squares up; further, and it's running again
 const STOOD = 5;               // this long after she last raised a blade or a lid, she's running again
+const SNATCH = 8;              // a thief this near has what she's holding out before the one she's holding it out to
 const SMELT = 11, OUT = 3600, LET = 9; // a dish is smelt from this far; nobeast throws her out twice in this many seconds; and for this many after she's been thrown or shoved, they let her be
 
 // Every sentence here is new unless it says otherwise. {who} is a beast's own name in FACES.
@@ -236,6 +237,9 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const tell = (text, t = 4.5) => { note = text; noteT = t; };
   const X = () => given || globalThis.__gs?.X, combat = () => X()?.sys?.combat;
   const motiveOf = (m) => G.one(m, 'motive'), prop = (m, p) => G.one(motiveOf(m), p) === YES;
+  /** One that only does as the others do, and is hungry with it: it'll be the first to go, for a pasty, where the world allows that (custom/allegiance lureAlso). */
+  const also = (m) => { const q = G.one(m, 'also'); return ALSO && q && G.one(q, 'takesBribes') === YES && prop(m, 'followsCrowd') ? q : null; }, ALSO = !![...(G.w.machines?.values?.() || [])].some((k) => k.node === 'custom/allegiance' && k.transitions.some((t) => t.ident === 'lureAlso'));
+  const takes_ = (m) => prop(m, 'takesBribes') || !!also(m), apart = (b) => watching === 'ratking' && !!also(b.m); // apart: it stands by the wall while the King fights her, and it can still smell what she's got
   const watched = (m) => G.one(seenOf(m), 'of') === m;
   const says = (b, k) => { let t = b.face_[k]; if (typeof t === 'function') t = t((o) => [...beasts.values()].some((x) => x.m === `member/${o}` && x.mode === 'guest' && x.place === b.place), G.one('sky/greenstone', 'season') || 'season/autumn'); return t || ''; };
   /** It says it itself, over its own head, and nothing stops. big: it's what it says as it takes the food, and there's nothing larger on the glass. Gives back whether it got said. */
@@ -440,6 +444,13 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   })();
   /** It goes down here: before its feet, or where it's said. */
   function pot(id, x, y, z, a) { flag('pots', { ...(flag('pots') || {}), [id]: [x, y, z, a].map((n) => +n.toFixed(2)) }); left.now(); }
+  const DOOR = [[-13.9, 13.65, 3.0], [-14.5, 13.45, 3.4], [-14.15, 12.95, 3.2]]; // on the edge of the flags, on the table's side of the path
+  /** When she's been away and comes home, the first few who've come in to eat have their pots by the hall's door. (Rue's always said so.) */
+  let home_ = true; // (and when she's come back to a world she left)
+  function byDoor() {
+    home_ = false; if (G.at() !== LIBRARY) return; const had = flag('pots') || {}, on = DOOR.map(([x, z]) => Object.keys(had).find((k) => Math.hypot(had[k][0] - x, had[k][2] - z) < 0.1)); let i = 0;
+    for (const b of beasts.values()) { const id = b.m.split('/')[1]; if (b.mode !== 'guest' || b.place !== LIBRARY || on.includes(id)) continue; while (on[i]) i++; if (i > 2) break; on[i] = id; pot(id, DOOR[i][0], 0, DOOR[i][1], DOOR[i][2]); }
+  }
   function lay(b) { let a = b.face + (b.fed ? 0.9 : 0), x = b.pos.x + sin(a) * 0.62, z = b.pos.z + cos(a) * 0.62, y = ground(x, b.pos.y, z); if (abs(y - b.pos.y) > 0.4) { x = b.pos.x; z = b.pos.z; y = b.pos.y; } pot(b.m.split('/')[1], x, y, z, b.face); }
 
   // ---------------------------------------------------------------- senses
@@ -449,7 +460,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   const up_ = (b) => b.mode === 'chase' || b.mode === 'fight'; // it's after her
   /** Would it go for her: not once Mercy has rung, nor while its captain is fighting her or has just lost to her, nor when she let him off, nor while she's lying where
    *  she was thrown: that's one falling, and they'd not cross the yard to make it two. */
-  const minds = (b) => b.loyal && !sore && !b.easy && !b.done && b.mode !== 'hurt' && !watching && !awed.has(b.crew) && !rung();
+  const minds = (b) => b.loyal && !sore && !b.easy && !b.done && b.mode !== 'hurt' && !(b.nay > time) && !watching && !awed.has(b.crew) && !rung();
   /** She's stood in their captain's yard once, and they've seen what he'll do: they let her through to him. Not if she's struck one of them since. */
   const lets = (b) => b.loyal && !!b.boss_ && !crossed.has(b.crew) && !!X()?.body?.flag?.(`captains/met/${b.boss_}`);
   const hostile = (b) => minds(b) && !lets(b);
@@ -541,7 +552,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   }
   const mine = (foe) => (foe ? beasts.get(foe.id) : null);
   /** They get up again when she rests. And whoever was on the road home is there. */
-  function mend(all) { for (const b of [...beasts.values()]) if (b.mode === 'leave') { if (b.pot) lay(b); gone(b); } if (G.one('mercy/bell', 'calledToSleep') === 'status/yes') return; for (const b of beasts.values()) { if (b.foe) disengage(b, 'idle'); if (!b.loyal || b.mode === 'leave' || (b.mode === 'hurt' && !all)) continue; b.mode = 'idle'; b.aware = 0; b.felled = b.quit = false; b.pos.copy(b.home); if (all) { b.life = 0; b.done = false; } } crossed.clear(); if (all) { awed.clear(); sat = false; } }
+  function mend(all) { for (const b of [...beasts.values()]) if (b.mode === 'leave') { if (b.pot) lay(b); gone(b); } if (G.one('mercy/bell', 'calledToSleep') === 'status/yes') return; for (const b of beasts.values()) { if (b.foe) disengage(b, 'idle'); if (!b.loyal || b.mode === 'leave' || (b.mode === 'hurt' && !all)) continue; b.mode = 'idle'; b.aware = 0; b.felled = b.quit = false; b.pos.copy(b.home); if (all) { b.life = b.nays = 0; b.done = false; } } crossed.clear(); if (all) { awed.clear(); sat = false; } }
   let bound = false;
   function bind() { // the bus is there once the systems are
     const bus = X()?.bus; if (!bus || bound) return; bound = true;
@@ -553,6 +564,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     bus.on('windup', ({ foe }) => { const b = mine(foe); if (b && b.mo !== 'conformity') struckT = time; });
     bus.on('hit', ({ foe }) => { const b = mine(foe); if (b) { const q = (HOW[b.mo] || HOW.hunger).quits; if (foe.alive && foe.life < foe.maxLife * q) b.quit = true; } else if (watching && foe.boss) for (const o of near()) react(o, 'hit'); });
     bus.on('died', () => calm()); bus.on('rest', () => { mend(true); again(); }); bus.on('wake', () => { mend(false); again(); });
+    bus.on('place', ({ to: at }) => { home_ = at === LIBRARY; }); bus.on('wake', () => { home_ = G.at() === LIBRARY; });
     bus.on('captain', ({ id, on, won }) => captain(id, on, won));
     bus.on('spared', ({ id }) => { for (const b of near()) if (G.one(b.crew, 'bossedBy') === `captain/${id}`) react(b, 'spared'); });
     bus.on('turned', ({ id }) => { for (const b of near()) if (G.one(b.crew, 'bossedBy') === `captain/${id}`) react(b, 'won'); });
@@ -587,6 +599,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     if (b.mode === 'fight') { if (inPlace) fight(b, d); else { disengage(b, 'back'); b.aware = 0; } return; }
     b.speed = 0;
     if (b.mode === 'idle' || b.mode === 'back') {
+      if (b.nay > time) { if (!b.sits) b.face = turn(b.face, Math.atan2(dx, dz), dt * 6); return; } // it's telling her no
       if (b.aware >= 1 && inPlace && X()?.body?.alive !== false) { go('chase'); if (!flag('met')) flag('met', 1); rouse(b); return; } // (not when she's lying there already)
       if (b.aware > NOTICED && inPlace) { // it turns to look, and if it's surer, comes to see
         b.look = 0; b.face = turn(b.face, Math.atan2(b.last.x - b.pos.x, b.last.z - b.pos.z), dt * 4);
@@ -618,7 +631,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       walk(b, T.x, T.z, SPEED[b.motive] || 4.5, dt);
     } else if (b.mode === 'flinch') {
       if (b.t < 0.3 && b.away !== undefined) { step.set(b.pos.x + sin(b.away) * dt * 5, b.pos.y, b.pos.z + cos(b.away) * dt * 5); step.y = ground(step.x, b.pos.y, step.z); if (abs(step.y - b.pos.y) < 0.6 && regionOf(step) === b.place) b.pos.copy(step); }
-      else if (b.after) { if (b.after.mode === 'leave' || b.after.fed) b.face = turn(b.face, Math.atan2(b.after.pos.x - b.pos.x, b.after.pos.z - b.pos.z), dt * 5); else b.after = null; }
+      else if (b.after) { if (b.after.mode === 'leave' || b.after.mode === 'bolt' || b.after.fed) b.face = turn(b.face, Math.atan2(b.after.pos.x - b.pos.x, b.after.pos.z - b.pos.z), dt * 5); else b.after = null; } else if (b.nay > time) b.face = turn(b.face, Math.atan2(dx, dz), dt * 8);
       if (b.t > b.stun) { b.away = undefined; b.after = null; if (b.mood === 'calm' || !hostile(b)) { b.mode = 'back'; b.aware = 0; } else { go('chase'); b.aware = 1; b.last.copy(P.pos); } }
     } else if (b.mode === 'watch') {
       if (!watching) { go('back'); return; }
@@ -628,18 +641,35 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
         if (A && abs(w) > 0.8) walk(b, A.x + sin(a0 + Math.sign(w) * 0.6) * R, A.z + cos(a0 + Math.sign(w) * 0.6) * R, 3.6, dt); else walk(b, s.x, s.z, 3.4, dt); return;
       }
       const t = b.mo === 'antisocial' ? null : f?.pos || A; if (t) b.face = turn(b.face, Math.atan2(t.x - b.pos.x, t.z - b.pos.z), dt * 5);
-    } else if (b.mode === 'leave') leaving(b, dt, d, dx, dz);
+    } else if (b.mode === 'bolt') bolting(b, dt, d, dx, dz);
+    else if (b.mode === 'leave') leaving(b, dt, d, dx, dz);
   }
   // ---------------------------------------------------------------- one that's going home
   const GATE = (k) => { const g = lib.gates?.[k]?.p; return g ? [g.x, g.z] : [0, 0]; }; // the Library's: east, west and south
-  // The way home from each place where she can stand and see them take it: out of the camp, and along the road to the gate.
-  const WAY = { 'place/mill': [[cellX(7.65) - 1, cellZ(6) + 1.8], [cellX(7.65), cellZ(6) - 1.5], GATE(2), [GATE(2)[0] - 2, GATE(2)[1] - 4]], 'place/ashbridge': [[60, -1.2], [51.4, -1.2], GATE(0), [GATE(0)[0] - 6, 0]] };
+  // The way home from each place, as she can stand and see them take it: out of the camp, and along the road to a gate, where its own feet will take it that far;
+  // or to the water's edge, or the brow. (What they do about the water when nobeast's looking is their own business.)
+  const ROAD = [[72, 0], [60, -1.2], [51.4, -1.2], GATE(0)], WAY = {
+    'place/mill': [[cellX(7.65) - 1, cellZ(6) + 1.8], [cellX(7.65), cellZ(6) - 1.5], GATE(2)], 'place/ashbridge': ROAD,
+    'place/hill': [[78.6, -35.5], [78.6, -32.5], [73.6, -27.5], [73.6, -11.5], [72.6, -9.6]], 'place/culvert': [[71, 52.6], [68.6, 52.6], [51.8, 34.6], [51.6, 30.4], [49.5, 25], [49.5, 21.8], [45.6, 20.8]],
+    'place/burning': [[170.8, 21.4], [171.8, 2.4]], 'place/heron': [[13, 67], [16.4, 64.6]], 'place/pollard': [[127.6, 52.2]], 'place/barnloft': [[102, -21.6], [102, -14]],
+  }, OUTFALL = [[84, 52.2], [88.4, 54.6], [92.4, 56], [104.6, 56.8], [106.4, 60]]; // (and while the grate's shut, out by the water to the Carr)
+  /** In at the gate, and to its place at the table: by the door, for those that sit indoors. The hall's open on one side only, the north. (Till 12-26 it went straight
+   *  for the table from the gate, and stood on the far side of the wall from it with its soup.) */
+  function yard(b, [x, z]) {
+    const H = lib.hall, q = X()?.sys?.companions?.seatOf?.(b.m), hx = (H.x0 + H.x1) / 2, y0 = H.z0 - 2, south = x < 20, up = [-1.6, 18.5], out = south ? [[-1.6, 23.6]] : z > 10 ? [[36.8, 20.5], [32, 15.8], [17, 16], [4, y0 + 0.4]] : [[42, 0], [31.4, 4.8], [22.6, 4.4], [15, 10.6], [4, y0]];
+    if (q && q.x > H.x1) return [...out, ...(south ? [] : [[H.x1 + 2.5, y0 + 1]]), [H.x1 + 2.3, q.z], [q.x, q.z]]; // out under its east wall
+    if (q && q.z > H.z1) return [...out, ...(south ? [] : [up, [-1.6, 23.6]]), [H.x1 + 2, H.z1 + 1.4], [q.x, H.z1 + 1.9], [q.x, q.z]]; // or round the back of it
+    const front = [...out, ...(south ? [up] : []), [H.x1 + 0.6, y0], [hx + 1, y0]];
+    if (q && q.x < H.x0) return [...front, [H.x0 - 0.4, y0 + 0.2], [H.x0 - 2.2, H.z0], [Math.min(q.x, H.x0 - 1.7), q.z], [q.x, q.z]];
+    return [...front, ...(q?.what === 'bench' && q.x < lib.table.x ? [] : [[hx, H.z0 + 1.4]]), ...(q ? [q.what !== 'bench' ? [q.x > hx ? hx + 1.9 : hx - 1.7, H.z1 - 2.7] : q.x < lib.table.x ? [q.x, H.z0 + 0.4] : [lib.table.x + 2.3, q.z], [q.x, q.z]] : [])]; // (the bench behind the table's got to round the end of it)
+  }
   function road(b) { // the points of it, from where it stands
-    const E = !b.camp && lib.arenas[b.place]?.entry, a = lib.anchors[b.place], T = lib.table, home = lib.anchors[b.to] || a, out = [];
+    const E = !b.camp && lib.arenas[b.place]?.entry, a = lib.anchors[b.place], home = lib.anchors[b.to] || a, out = [];
     if (b.to === b.place) return [[home.x, home.z]];
-    if (E) out.push([E.x, E.z]); // out by the way in, if it was in somewhere
-    if (WAY[b.place] && b.to === LIBRARY) out.push(...WAY[b.place], [T.x + 2.6, T.z]); else out.push([a.x, a.z], [home.x, home.z]);
-    return out;
+    const W = b.place === 'place/culvert' && G.one('way/holloway/culvert', 'passable') !== YES ? OUTFALL : WAY[b.place];
+    if (E && W !== OUTFALL) out.push([E.x, E.z]); // out by the way in, if it was in somewhere
+    if (W) out.push(...W); else out.push([a.x, a.z], [home.x, home.z]);
+    b.yard = b.to !== LIBRARY; return out;
   }
   /** What it has to say comes first, to her face, and nobeast's in a hurry; then the pot comes off and goes down where it's standing; and then it's the road
    *  home, for as long as she cares to watch. One that's been frightened off just runs. */
@@ -652,6 +682,8 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       if (!f.got && (d < 1.9 || b.t > 0.5)) { f.got = true; f.dish = inPaw(b, f.food); }
       if (!f.up && b.t > 0.45) { const w = talking(), o = w && w !== b.m ? beasts.get(w) : null; if (!(o?.fed && !o.fed.done)) { f.up = !says(b, 'food') || voice(b, 'food', true); if (f.up) f.t = 0; } if (b.t > 12) f.done = true; } // if there's a name up, or a captain's talking, it waits for that. And they don't talk over each other
       else if (f.up && (f.t += dt) > f.stay) f.done = true;
+      if (f.dish && f.up) { const n = Math.floor(clamp(f.t / f.stay) * 4); if (n !== (f.n || 0)) { f.n = n; f.dish.scale.setScalar(0.85 * (1 - n * 0.16)); eye.setFromMatrixPosition(f.dish.matrixWorld); combat()?.fx?.burst?.(eye, 3, 0xd8a050, { up: 1, speed: 0.7, size: 0.03, g: 7, life: 0.5 }); } } // there and then, before her
+      if (f.done && f.dish) { f.dish.removeFromParent(); f.dish = null; }
       return;
     }
     if (rest) { if (d > 1.9) walk(b, P.pos.x, P.pos.z, 3.6, dt); else b.face = turn(b.face, to_, dt * 6); return; }
@@ -660,7 +692,8 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       else { b.stoop += dt / 1.1; if (b.stoop > 0.45 && b.f.helm.visible) { b.f.helm.visible = false; lay(b); } if (b.stoop >= 1) { b.pot = false; b.stoop = 0; } return; }
     }
     if (b.loyal && b.t < 0.7) return;
-    const W = b.road, q = W[Math.min(b.leg, W.length - 1)], v = b.runs ? 5.6 : f ? 2.5 : 3.1, end = b.leg >= W.length;
+    const W = b.road; if (!b.yard && b.leg >= W.length - 1) { b.yard = true; const at = W.at(-1); if (Math.abs(at[0]) < 49 && Math.abs(at[1]) < 28) W.push(...yard(b, at)); }
+    const q = W[Math.min(b.leg, W.length - 1)], v = b.runs ? 5.6 : f ? 2.5 : 3.1, end = b.leg >= W.length;
     if (!end) {
       const x = b.pos.x, z = b.pos.z; if (walk(b, q[0], q[1], v, dt) || Math.hypot(q[0] - b.pos.x, q[1] - b.pos.z) < 0.9) b.leg++;
       b.stuck = Math.hypot(b.pos.x - x, b.pos.z - z) < v * dt * 0.3 ? b.stuck + dt : Math.max(0, b.stuck - dt); if (b.stuck > 2) { b.stuck = 0; b.leg++; }
@@ -670,13 +703,33 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     if ((end && b.to === LIBRARY && G.at() === LIBRARY) || d > 60 || (b.unseen > (end ? 0.3 : 1.2) && (d > 20 || b.unseen > 7 || end))) gone(b);
   }
   function gone(b) { layer.remove(b.g); b.f.rig.mesh.material.dispose(); beasts.delete(b.m); sync(); }
+  // Robbed, and it's to be seen: in it comes, and it's in its paws, and it's off with it, as far as it'll go; round it turns, and it's gone into the sack. (Till
+  // 12-26 it said "I'll look after that," and the stew was gone: "I never knew whether I'd given it, lost it or been robbed.")
+  function snatch(t, food) { if (t.foe) disengage(t, 'bolt'); t.mode = 'bolt'; t.t = 0; t.aware = 0; t.away = undefined; t.after = null; t.re = null; t.loot = { food, dish: null, leg: 'in', t: 0 }; }
+  /** Which way it goes: where she's looking, as near as there's room and nothing between, so that she sees it go. */
+  function open(b) {
+    const f = Math.atan2(-sin(C.yaw), -cos(C.yaw)); let best = f, bs = 1e9;
+    for (let k = -6; k <= 6; k++) { const a = f + k * 0.26; let s = abs(k) * 0.3; for (const r of [3, 6]) { const x = b.pos.x + sin(a) * r, z = b.pos.z + cos(a) * r, y = floorBelow(x, b.pos.y + 1.4, z, 4)?.point.y; if (y === undefined || abs(y - b.pos.y) > r * 0.4) { s += 5; break; } if (blocked(her.set(P.pos.x, P.pos.y + 1.1, P.pos.z), eye.set(x, y + 0.9, z))) s += 2; } if (s < bs) { bs = s; best = a; } }
+    return best;
+  }
+  function bolting(b, dt, d, dx, dz) {
+    const q = b.loot; q.t += dt; b.aware = 0;
+    if (q.leg === 'in') { if (d > 1.15 && q.t < 0.9) { walk(b, P.pos.x, P.pos.z, 10, dt); return; } q.dish = inPaw(b, q.food); q.dish?.scale.setScalar(1.35); voice(b, 'food'); X()?.sys?.sound?.cue?.('whoosh', {}, b.pos); q.leg = 'off'; q.t = 0; q.from = P.pos.clone(); q.way = open(b); return; }
+    if (q.leg === 'off') { // whichever way there's room, and the way it's been going first
+      if (q.t < 2.1 && Math.hypot(b.pos.x - q.from.x, b.pos.z - q.from.z) < 9.5) { const x = b.pos.x, z = b.pos.z; walk(b, b.pos.x + sin(q.way) * 3, b.pos.z + cos(q.way) * 3, 5.8, dt); if (Math.hypot(b.pos.x - x, b.pos.z - z) < dt * 2) q.way += (b.side || 1) * dt * 7; return; }
+      q.leg = 'look'; q.t = 0; return;
+    }
+    b.face = turn(b.face, Math.atan2(dx, dz), dt * 7); if (q.t < 1.5) return;
+    if (q.dish && q.t > 1.9) { q.dish.removeFromParent(); q.dish = null; } // into the sack
+    if (q.t > 2.5) { b.loot = null; b.mode = 'back'; b.t = 0; }
+  }
   /** What she gave it, in its paws. */
   function inPaw(b, food) { const d = dishes.find((q) => q.id === food); if (!d) return null; const g = d.g.clone(); g.visible = true; g.position.set(0, -0.05, 0.1); g.scale.setScalar(0.85); b.f.rig.j.handR.add(g); return g; }
   /** Caught. The thief takes what she carries and is satisfied; anybeast else throws her out, once, and after that shoves her off and lets her be a while. */
   function caught(b) {
     if (outT < 0 && flag('thrown')) outT = 0; // the once was in an earlier sitting
     const food = held()[0], aim = b.face, out = time - outT > OUT; if (b.foe) disengage(b, 'back');
-    if (food && prop(b.m, 'robs') && G.one(b.m, 'sated') !== YES && G.fire(robbery(b.m, food)).fired) { b.mode = 'flinch'; b.t = 0; b.stun = 4; b.away = undefined; b.mood = 'calm'; tell(words(WORDS.robs, { who: by(b), dish: dish(food) })); return; }
+    if (food && prop(b.m, 'robs') && G.one(b.m, 'sated') !== YES && G.fire(robbery(b.m, food)).fired) { snatch(b, food); tell(words(WORDS.robs, { who: by(b), dish: dish(food) })); return; }
     const me = combat()?.me; if (out) P.vel.set(sin(aim) * 6, 6.5, cos(aim) * 6); else if (me) { me.kx = sin(aim) * 9; me.kz = cos(aim) * 9; } calm();
     b.mode = 'flinch'; b.t = 0; b.stun = 1.1; b.away = undefined; b.mood = 'calm'; b.re = { k: 'throw', t: 0, T: 0.7 }; soreT = time;
     if (!out) { sore = P.pos.clone(); return; }
@@ -715,46 +768,57 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       } else { bully.runs = false; tell(`It won't break with ${name(f.params.boss)} there to see.`); }
     }
   }
-  /** An offer the world would allow: food in her satchel, and a hungry beast near enough to take it. One she hasn't read
-   *  she reads as she holds it out: they're face to face. One that she has read and that doesn't want it can be offered it
-   *  too: it says so, and the world hears nothing. */
+  /** An offer the world would allow: food in her satchel, and a beast near enough to take it. One she hasn't read she reads
+   *  as she holds it out: they're face to face. Whoever's before her at arm's length can be offered it, whatever it's about
+   *  and whether it wants it or not: one that doesn't says so, and the world hears nothing. (Till 12-26 that was only one she
+   *  had read, that wasn't up: she stood nose to nose with the big hedgehog with a pasty, and there was nothing to press.)
+   *  A hungry one comes for it from further, and from any side. It's for the one she's turned to; and that one looks at it. */
+  const ARM = 3, asks = { b: null, t: -9 };
   function offer() {
-    const food = held()[0]; if (!food || P.mode !== 'walk' || watching || rung() || giving()) return null;
-    let best = null, bd = 5, other = null, od = 3.2; const text = `Hold out ${dish(food)}`;
-    for (const b of near()) {
-      const L = b.pos.distanceTo(P.pos), seen = watched(b.m), d = L + (seen ? 0 : 1.6); if (abs(b.pos.y - P.pos.y) >= 1.6) continue;
-      if (prop(b.m, 'takesBribes')) { if (d < bd) { best = b; bd = d; } } else if (seen && L < od && !up_(b) && b.mode !== 'flinch' && b.mode !== 'watch') { other = b; od = L; }
+    const food = held()[0]; if (!food || P.mode !== 'walk' || (watching && watching !== 'ratking') || rung() || giving()) return null;
+    let b = null, bs = 1e9, L = 0; const text = `Hold out ${dish(food)}`;
+    for (const o of near()) {
+      const d = o.pos.distanceTo(P.pos), a = abs(diff(P.face, Math.atan2(o.pos.x - P.pos.x, o.pos.z - P.pos.z))), takes = takes_(o.m); if (abs(o.pos.y - P.pos.y) >= 1.6 || (watching && !apart(o))) continue;
+      if (takes ? d > (watched(o.m) ? 5 : 3.4) : d > ARM || (a > 1.3 && d > 0.7) || o.nay > time || (o.nays && up_(o)) || !says(o, 'food')) continue; // (one that's after her has said no once: that's its answer)
+      const s = d + a * 0.9 + (takes ? 0 : 0.8) - (o === asks.b && time - asks.t < 0.5 ? 0.3 : 0); if (s < bs) { b = o; bs = s; L = d; }
     }
-    const thief = near().find((b) => prop(b.m, 'robs') && G.one(b.m, 'sated') !== YES);
-    if (!best) { if (!other || !says(other, 'food')) return null; if (other === thief && G.may(robbery(thief.m, food)).fired) return { text, go: 'offer', f: robbery(thief.m, food), food, to: thief, thief }; return { text, go: () => refused(other), to: other }; }
-    const f = thief ? robbery(thief.m, food) : { machine: 'custom/allegiance', transition: 'lure', params: { ...base(best.m), motive: best.motive, food, seen: seenOf(best.m) } }, p = { text, go: 'offer', f, food, to: best, thief };
-    if (!watched(best.m)) return stood() ? null : { ...p, f: null, go: () => { watch(best); looked.t = -99; if (G.fire(f).fired) offered(p); } }; // (not between her blows)
+    if (!b) return null; asks.b = b; asks.t = time;
+    const rank = L < ARM && abs(diff(P.face, Math.atan2(b.pos.x - P.pos.x, b.pos.z - P.pos.z))) < 1 ? 1.35 : 0.8, takes = takes_(b.m); // (at arm's length it comes before a fire, or a thing to look at beside him)
+    const thief = near().find((o) => prop(o.m, 'robs') && G.one(o.m, 'sated') !== YES && o.mode !== 'hurt' && o.mode !== 'bolt' && (o === b || (o.pos.distanceTo(P.pos) < SNATCH && abs(o.pos.y - P.pos.y) < 2 && !blocked(her.set(P.pos.x, P.pos.y + 0.8, P.pos.z), eye.set(o.pos.x, o.pos.y + 0.8, o.pos.z))))); // (near enough to be there first, and to be seen to be)
+    if (!takes && b !== thief) return { text, rank, go: () => refused(b), to: b };
+    const f = thief ? robbery(thief.m, food) : { machine: 'custom/allegiance', transition: also(b.m) ? 'lureAlso' : 'lure', params: { ...base(b.m), motive: also(b.m) || b.motive, food, seen: seenOf(b.m) } }, p = { text, rank, go: 'offer', f, food, to: b, thief };
+    if (takes && !watched(b.m)) return { ...p, f: null, go: () => { watch(b); looked.t = -99; if (G.fire(f).fired) offered(p); } };
     return G.may(f).fired ? p : null;
   }
-  function refused(b) { X()?.sys?.combat?.act?.('offer', 1); b.face = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z); b.re = { k: 'no', t: 0, T: 1.4 }; voice(b, 'food'); }
+  /** It isn't having any. If it was after her it stops where it is and looks at what's in her paws; it says so, and shakes its head; and it's a moment before it minds her again. */
+  function refused(b) {
+    X()?.sys?.combat?.act?.('offer', 1); b.nays = (b.nays || 0) + 1; b.nay = time + (stood() ? 2.4 : 4.5);
+    if (up_(b)) { if (b.foe) disengage(b, 'flinch'); b.mode = 'flinch'; b.t = 0; b.stun = 2.5; b.mood = 'angry'; b.away = undefined; b.after = null; }
+    b.aware = Math.min(b.aware, 0.2); b.face = Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z); b.re = { k: 'no', t: -0.45, T: 1.5 }; if (b.nays < 3 && G.one(b.m, 'sated') !== YES) voice(b, 'food');
+  }
   function offered(p) {
     X()?.sys?.combat?.act?.('offer', 0.9);
     if (p.thief) {
-      const t = p.thief; if (t.foe) disengage(t, 'flinch'); if (p.to.foe) disengage(p.to, 'flinch');
-      if (t !== p.to) { t.pos.lerp(P.pos, 0.6); t.pos.y = ground(t.pos.x, t.pos.y, t.pos.z); p.to.mode = 'flinch'; p.to.t = 0; p.to.stun = 1; p.to.mood = 'angry'; p.to.away = undefined; }
-      t.mode = 'flinch'; t.t = 0; t.stun = 5; t.mood = 'calm'; t.away = undefined;
-      voice(t, 'food'); tell(words(WORDS.robbed, { who: by(t), dish: dish(p.food) }), 4);
+      const t = p.thief; if (p.to.foe) disengage(p.to, 'flinch');
+      if (t !== p.to) { p.to.mode = 'flinch'; p.to.t = 0; p.to.stun = 4; p.to.mood = 'angry'; p.to.away = undefined; p.to.after = t; } // it looks after it
+      snatch(t, p.food); tell(words(t !== p.to ? WORDS.robbed : WORDS.robs, { who: by(t), dish: dish(p.food) }), 4);
     } else {
-      const n = (says(p.to, 'food') || '').split(/\s+/).length, stay = 1.6 + n * 0.36; p.to.runs = false; p.to.told = true; p.to.fed = { food: p.food, stay, up: false }; flag(`moved/${p.to.motive}`, 1); // (what it says, it says as it takes it: leaving)
+      const n = (says(p.to, 'food') || '').split(/\s+/).length, stay = watching ? 1.2 : 1.6 + n * 0.36; p.to.runs = false; p.to.told = true; p.to.fed = { food: p.food, stay, up: false }; flag(`moved/${p.to.motive}`, 1); // (what it says, it says as it takes it: leaving)
       for (const b of near()) if (b !== p.to && b.mode !== 'hurt') { if (b.foe) disengage(b, 'flinch'); b.mode = 'flinch'; b.t = 0; b.stun = stay + 4.2 + (b.phase % 0.9); b.mood = 'angry'; b.away = undefined; b.after = p.to; } // they stand and look after it
     }
   }
-  /** A dish on Tamsin's table, if she's by it, or Tamsin, if she's nearer. */
+  /** A dish on Tamsin's table, if she's by it, or Tamsin, if she's nearer. What she's turned to is what she gets, and a dish that's before her comes before a chat. */
   function larder() {
     if (G.at() !== 'place/library') return null;
     let best = null, bd = 2.1;
     for (const d of dishes) { if (!d.g.visible) continue; const L = Math.hypot(d.g.position.x - P.pos.x, d.g.position.z - P.pos.z); if (L < bd) { bd = L; best = d; } }
-    const td = Math.hypot(tamsin.g.position.x - P.pos.x, tamsin.g.position.z - P.pos.z);
-    if (td < 2 && td < bd) return { text: 'Talk to Tamsin', go: 'talk' };
-    if (!best) return null;
-    const a = Math.atan2(best.g.position.x - P.pos.x, best.g.position.z - P.pos.z) - P.face; if ((X()?.sys?.companions?.faced?.() ?? 99) < bd + abs(Math.atan2(sin(a), Math.cos(a))) * 1.6) return null; // she's turned to somebeast at the table, and not to what's on it
+    const off = (g) => abs(diff(P.face, Math.atan2(g.position.x - P.pos.x, g.position.z - P.pos.z))), squarely = (d) => Math.hypot(d.g.position.x - P.pos.x, d.g.position.z - P.pos.z) + off(d.g) * 1.6;
+    for (const d of dishes) if (d.g.visible && best && Math.hypot(d.g.position.x - P.pos.x, d.g.position.z - P.pos.z) < 2.1 && squarely(d) < squarely(best)) best = d; // (of two in reach, the one she's turned to)
+    const td = Math.hypot(tamsin.g.position.x - P.pos.x, tamsin.g.position.z - P.pos.z), a = best ? off(best.g) : 9; if (best) bd = Math.hypot(best.g.position.x - P.pos.x, best.g.position.z - P.pos.z);
+    if (td < 2 && td < bd && !(a < 0.7 && a < off(tamsin.g))) return { text: 'Talk to Tamsin', go: 'talk' };
+    if (!best || (X()?.sys?.companions?.faced?.() ?? 9) < a - 0.1) return null; // she's turned to somebeast at the table, and not to what's on it
     const f = { machine: 'custom/taking', transition: 'take', params: { who: PAGE, place: 'place/library', thing: best.id } };
-    return G.may(f).fired ? { text: `Take ${dish(best.id)}`, go: 'take', f, d: bd } : null;
+    return G.may(f).fired ? { text: `Take ${dish(best.id)}`, go: 'take', f, d: bd, at: best.g.position.clone().setY(P.pos.y + 0.8) } : null;
   }
 
   // ---------------------------------------------------------------- how each stands. The rig (foes.js) has the poses; what makes one beast itself is laid over them
@@ -797,6 +861,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   function pose(b, dt) {
     const f = b.f, r = f.rig, t = time + b.phase, D_ = DO[b.face_.do] || DO.apart, here = G.at() === b.place;
     if (b.mode === 'fight') return; // combat has it
+    const eyed = b.nay > time || (asks.b === b && time - asks.t < 0.3); // she's holding something out to it, or could be: it looks at that, whatever it was about
     V.speed = b.speed / r.size; V.run = clamp((V.speed - 2) / 2.4); V.act = null; V.look = 0; V.up = V.lean = 0; let own = 0, sad = 0, eat = -1, sniff = 0;
     if (b.mode === 'idle' && b.speed < 0.2 && b.aware <= NOTICED) {
       own = 1; D_.v(b, t, dt);
@@ -805,6 +870,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       if (b.eyes) V.look = ang(b, P.pos);
       if (b === smell) { own = 0; V.look = clamp(diff(b.face + (b.twist || 0), Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.1, 1.1); V.up = 0.3 + (t % 2.4 < 1.1 ? abs(sin(t * 9)) * 0.22 : 0); sniff = 1; } // round comes its nose, and it sniffs, with a paw on its belly
     } else if (b.mode === 'idle' || b.mode === 'back') { if (b.speed < 0.2 && b.aware > NOTICED) V.up = -0.05; }
+    else if (b.mode === 'watch' && b.speed < 0.2 && b === smell) { V.look = clamp(diff(b.face + (b.twist || 0), Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.1, 1.1); V.up = 0.3; sniff = 1; }
     else if (b.mode === 'watch' && b.speed < 0.2) { own = b.mo === 'antisocial' ? 1 : 0; if (own) as('sit'); else V.look = sin(t * 0.7) * 0.2; }
     else if (b.mode === 'hurt') { as(b.mo === 'revenge' ? 'kneel' : 'sit'); sad = 1; V.look = (b.mo === 'revenge' && here) || b === smell ? ang(b, P.pos) : sin(t * 0.4) * 0.3; if (b === smell) V.up = 0.3; } // (hurt, and it can smell what she's got)
     else if (b.mode === 'flinch') { if (b.away !== undefined) as('stagger', undefined, b.t / 1.4); else V.look = b.after ? 0 : sin(t * 0.9) * 0.5; }
@@ -814,6 +880,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
       if (here && Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z) < (X()?.sys?.people?.noticing ? 26 : 5)) { V.look = ang(b, P.pos); eat = 0; } // it stops eating and looks at who's come in
     }
     else if (b.mode === 'leave' && b.pot && b.stoop > 0) V.up = -0.1;
+    if (eyed && b.mode !== 'watch' && b.away === undefined) { if (own) { own = 0; if (b.sits) as('sit'); else V.act = null; } V.look = ang(b, P.pos); V.up = 0.06; }
     const e = b.re; // something has just happened
     if (e) {
       e.t += dt; if (e.t > e.T) b.re = null;
@@ -821,16 +888,19 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
         if (e.k === 'cheer') { as('C', 'a', 1); V.look = 0; } else if (e.k === 'cower' || e.k === 'wince') as('cower'); else if (e.k === 'jolt') as('stagger', undefined, k); else if (e.k === 'throw') as('X', k < 0.4 ? 'a' : 'r', k < 0.4 ? k / 0.4 : (k - 0.4) / 0.6);
         else if (e.k === 'no') V.look = clamp(ang(b, P.pos) + sin(e.t * 9) * 0.5, -1.1, 1.1); else if (e.k === 'aside') V.look = clamp(b.toHome || 0.9, -1.1, 1.1); else if (e.k === 'lean') V.up = -0.12; else if (e.k === 'look') V.look = ang(b, e.at); else if (e.k === 'eat') as('drink'); } // (look: at something of their captain's; eat: gnaw.js has put it in its hand)
     }
-    if (b.loyal) hold(b, b.re?.k === 'eat' ? 'none' : own && b.mode === 'idle' && D_.hold ? D_.hold : b.helds[0]); else if (b.mode === 'leave' && b.holds !== 'none') { b.holds = 'none'; for (const h of b.helds) r.show(h, false); }
+    if (b.loyal) hold(b, b.re?.k === 'eat' || b.loot?.dish ? 'none' : own && b.mode === 'idle' && D_.hold ? D_.hold : b.helds[0]); else if (b.mode === 'leave' && b.holds !== 'none') { b.holds = 'none'; for (const h of b.helds) r.show(h, false); }
     if (!b.walk || b.mode !== 'idle') b.look = b.mode === 'idle' && b.aware <= NOTICED ? clamp(V.look, -0.2, 0.2) : 0; // (what it takes in turns less far than its head does: it's minding its own business)
     r.pose(dt, V); b.k += ((own && b.mode === 'idle' ? 1 : 0) - b.k) * Math.min(1, dt * 8);
     if (b.k > 0.02 && (!b.re || b.re.t < 0)) D_.j(r.j, b.k, t, b);
     if (sniff) { to(r.j.armL, 'x', -0.75, 1); to(r.j.armL, 'z', -0.5, 1); to(r.j.foreL, 'x', -1.7 + sin(t * 3) * 0.12, 1); bend(r.j, 1, -0.06); }
     if (sad) { hug(r.j, 0.85); bend(r.j, 1, 0.22, 0.3 + sin(t * 1.6) * 0.04); }
-    if (b.mode === 'leave' && b.fed && !b.stoop) { const q = b.fed.up && !b.fed.done ? clamp(sin(t * 1.9) * 1.8 - 0.7) : 0; if (b.fed.got) { arms(r.j, 0.9, -1.0, -0.25, -1.15, -1.0 - q * 0.5, 0.25, -1.1 - q * 0.85); bend(r.j, 1, 0.08, 0.1); } else arms(r.j, 0.9, -0.5, -0.1, -0.6, -1.35, -0.1, -0.25); } // a paw out for it, and then both round it
+    if (eyed && !sad) bend(r.j, clamp((3.4 - Math.hypot(P.pos.x - b.pos.x, P.pos.z - b.pos.z)) / 1.2), 0.1, 0.2 * (r.size > 1.3 ? 1 : 0.5)); // down, at her paws
+    if (b.loot) { const q = b.loot; if (q.leg === 'in') arms(r.j, 0.9, -0.5, -0.1, -0.6, -1.35, -0.1, -0.25); else if (q.dish) { arms(r.j, 0.95, 0.55, -0.35, -0.3, -1.25, -0.25, -0.7); bend(r.j, 1, q.leg === 'off' ? 0.25 : 0.05); } } // held out before it, and the sack flying out behind
+    if (b.mode === 'leave' && b.fed && !b.fed.done && !b.stoop) { const q = b.fed.up && !b.fed.done ? clamp(sin(t * 1.9) * 1.8 - 0.7) : 0; if (b.fed.got) { arms(r.j, 0.9, -1.0, -0.25, -1.15, -1.0 - q * 0.5, 0.25, -1.1 - q * 0.85); bend(r.j, 1, 0.08, 0.1); } else arms(r.j, 0.9, -0.5, -0.1, -0.6, -1.35, -0.1, -0.25); } // a paw out for it, and then both round it
     if (b.stoop > 0) { const q = sin(Math.min(1, b.stoop) * PI); bend(r.j, 1, 0.95 * q, 0.2 * q); r.j.hips.position.y -= 0.12 * q; if (b.stoop < 0.5) arms(r.j, q, -1.9 + 0.9 * b.stoop, 0.1, -0.9); else arms(r.j, q, -0.9, 0.1, -0.3); } // both paws up to it, and down
     if (eat >= 0) { r.j.hips.position.y -= b.place === LIBRARY ? 0.1 : 0; arms(r.j, 0.9, -0.95, -0.2, -1.05, -0.85 - eat * 0.6, 0.2, -1.1 - eat * 0.9); bend(r.j, 1, 0.12, V.look ? 0 : 0.14); }
     if (e?.k === 'cheer' && e.t >= 0) r.j.hips.position.y += abs(sin(e.t * 9)) * 0.14;
+    b.lean_ = lerp(b.lean_ || 0, sniff && also(b.m) ? 0.55 : 0, Math.min(1, dt * 2)); if (b.lean_ > 0.01) r.j.hips.position.z += b.lean_; // out of the line of the other two, by half a pace
     b.twist = lerp(b.twist || 0, sniff ? clamp(diff(b.face, Math.atan2(P.pos.x - b.pos.x, P.pos.z - b.pos.z)), -1.8, 1.8) : 0, Math.min(1, dt * 2.6)); // (its nose turns it round, with its eyes half shut: what it can see is still by the way it sat)
     b.g.rotation.y = b.face + b.twist;
     const shown = b.loyal && b.mode !== 'leave' && b.mode !== 'hurt' && b.mode !== 'watch' && (b.aware > 0.08 || b.mode === 'chase'), hot = b.mode === 'chase' ? 1 : b.aware;
@@ -842,22 +912,48 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     }
   }
 
+  // ---------------------------------------------------------------- after the bell. His fires still burn, and one or two of those who used to sit at them for him still do: it's where the pot is
+  const HOBS = [['place/hillfoot', 'member/bridge', 1], ['place/mill', 'member/mill', 2], ['place/hill', 'member/hill', 1]], hobs = []; // (whoever was there to begin with, wherever Tally sent them after. The pot at the foot of the hill is the ash bridge's: they'd only to cross over)
+  let hobK = '', hobT = 0;
+  /** Which of them it is: of those who've come home, whoever's turn it is this week. (If it's walking with her, there's nobeast there: it's here.) */
+  function turns() {
+    const wk = X()?.body?.s?.weeks || 0; if (!rung() || (G.one('mercy/bell', 'calledToSleep') !== YES && !(wk > (X()?.body?.flag?.('people/rang') ?? 1e9)))) return [];
+    return HOBS.flatMap(([place, who, n]) => { if (!lib.camps[place] && !X()?.sys?.hearths?.lit?.(place)) return []; const all = [...beasts.keys()].filter((m) => m.startsWith(who) && G.at(m) === LIBRARY && G.one(m, 'leans') === 'pole/common' && !G.one(m, 'eatenBy')).sort(); return all.slice(0, n).map((_, k) => ({ m: all[(wk + k) % all.length], place, k, n: Math.min(n, all.length) })); });
+  }
+  /** Where it's to be: at the pot, on the side nobeast sits down; or at the fire, where it always was. */
+  function hob({ m, place, k, n }) {
+    const H = X()?.sys?.hearths, c = lib.camps[place], pot_ = !c && H?.lit?.(place) && H.where(place); if (!c && !pot_) return null; let x, z, y;
+    if (c) { const t = c.back + (k - (n - 1) / 2) * 0.95; x = c.x + cos(t) * 2.0; z = c.z + sin(t) * 2.0; } else {
+      const taken = [1, -1].map((s) => H.seat(place, s)?.pos || H.seat(place, s)).filter(Boolean); let bs = -1; for (let i = 0; i < 16; i++) { const a = i * PI / 8, u = pot_.x + sin(a) * 1.42, v = pot_.z + cos(a) * 1.42, s = Math.min(9, ...taken.map((q) => Math.hypot(q.x - u, q.z - v))); if (s > bs && abs(ground(u, pot_.y, v) - pot_.y) < 0.35) { bs = s; x = u; z = v; } } if (bs < 0) return null; }
+    y = ground(x, (c ? lib.height(x, z) : pot_.y), z); const f = faceOf(m, motiveOf(m), G.one(m, 'kin'), 0), r = figure(f, false, place, { held: c ? 'bowl' : 'ladle' }).rig, face = Math.atan2((c || pot_).x - x, (c || pot_).z - z);
+    r.root.position.set(x, y, z); r.root.rotation.y = face; layer.add(r.root); return { m, r, c, face, pos: r.root.position, t: k * 2.3, up: 0 };
+  }
+  function fires(dt) {
+    if ((hobT -= dt) <= 0) { hobT = 0.5; const on = turns().filter((q) => { if (X()?.sys?.companions?.beside?.(q.m)) return false; const a = lib.camps[q.place] || X()?.sys?.hearths?.where?.(q.place); return a && Math.hypot(a.x - P.pos.x, a.z - P.pos.z) < 75; }), k = on.map((q) => q.m).join(); if (k !== hobK) { hobK = k; for (const h of hobs) { layer.remove(h.r.root); h.r.mesh.material.dispose(); } hobs.length = 0; hobs.push(...on.map(hob).filter(Boolean)); } }
+    for (const h of hobs) { // they go on with it, and they look up
+      const d = Math.hypot(P.pos.x - h.pos.x, P.pos.z - h.pos.z), a = diff(h.face, Math.atan2(P.pos.x - h.pos.x, P.pos.z - h.pos.z)), see = d < 9 && !asleep && !blocked(her.set(P.pos.x, P.pos.y + 1, P.pos.z), eye.set(h.pos.x, h.pos.y + 1, h.pos.z)); if (d > 45 && h.posed) continue; h.posed = true;
+      h.t += dt; h.up = clamp(h.up + (see ? dt * 2.2 : -dt * 0.8)); V.speed = V.run = V.lean = 0; V.up = 0.08 * h.up; V.look = clamp(a, -1.2, 1.2) * h.up; as(h.c ? 'sit' : 'stir'); if (!h.c && h.up > 0.5) V.act = null; // (the ladle stops)
+      h.r.pose(dt, V); if (h.c) DO.bowl.j(h.r.j, 1 - h.up * 0.35, h.up > 0.5 ? 0 : time + h.t); else if (h.up > 0.5) arms(h.r.j, 0.8, -0.15, 0.1, -0.4, -0.75, 0.05, -0.7);
+    }
+  }
+
   let gaze = false, heaves = -1;
   /** One frame. `still` is whether she's holding still on her feet; `aim` is the way the camera looks. */
   function update(dt, { speed, running }) {
-    bind(); time += dt; if (!talking()) noteT = Math.max(0, noteT - dt); shake = Math.max(0, shake - dt);
+    bind(); time += dt; if (home_) byDoor(); if (!talking()) noteT = Math.max(0, noteT - dt); shake = Math.max(0, shake - dt);
     const here = G.at(), me = combat()?.me; list();
     if (combat()?.foes.some((f) => f.alive && f.on && f.group?.startsWith('siege/'))) postT = time;
     if (me && (me.guard || me.st === 'attack')) stoodT = time; // a lid up is standing up to them as much as a blade is
     if (sore && P.mode === 'walk') { if (sore.y < -90) sore.copy(P.pos); else if (sore.distanceTo(P.pos) > 3 && time - soreT > LET) sore = null; } // up on her feet and off again
     if (grabbed) { const b = grabbed; grabbed = null; if (P.mode === 'walk') caught(b); }
     // the nearest hungry one that isn't after her smells what she has with her
-    const has = P.mode === 'walk' && !watching && !asleep && !stood() && !rung() && held().length > 0; let sd = has ? SMELT : 0; const had = smell; smell = null;
-    if (has) for (const b of near()) { if (!prop(b.m, 'takesBribes') || b.hauls || (b.mode !== 'idle' && b.mode !== 'back' && b.mode !== 'hurt') || b.aware > NOTICED || abs(b.pos.y - P.pos.y) > 4) continue; const d = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) - (b === had ? 1.5 : 0); if (d >= sd) continue; if (b.airT === undefined || time - b.airT > 0.4) { b.airT = time; b.air = !blocked(her.set(P.pos.x, P.pos.y + 1, P.pos.z), eye.set(b.pos.x, b.pos.y + 1.1, b.pos.z)); } if (b.air) { sd = d; smell = b; } }
+    const has = P.mode === 'walk' && (!watching || watching === 'ratking') && !asleep && !stood() && !rung() && held().length > 0; let sd = has ? SMELT : 0; const had = smell; smell = null;
+    if (has) for (const b of near()) { if (!takes_(b.m) || b.hauls || (watching && !apart(b)) || (b.mode !== 'idle' && b.mode !== 'back' && b.mode !== 'hurt' && !(watching && b.mode === 'watch')) || b.aware > NOTICED || abs(b.pos.y - P.pos.y) > 4) continue; const d = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z) - (b === had ? 1.5 : 0); if (d >= sd) continue; if (b.airT === undefined || time - b.airT > 0.4) { b.airT = time; b.air = !blocked(her.set(P.pos.x, P.pos.y + 1, P.pos.z), eye.set(b.pos.x, b.pos.y + 1.1, b.pos.z)); } if (b.air) { sd = d; smell = b; } }
     if (smell && smell !== had) smell.nose = 0;
     if (smell && (smell.nose += dt) % 7 < dt) X()?.sys?.sound?.cue?.('rumble', {}, smell.pos); // and its belly's heard
     wisp(time, dt, smell);
     for (const b of [...beasts.values()]) {
+      if (b.loot && b.mode !== 'bolt') { b.loot.dish?.removeFromParent(); b.loot = null; }
       if (b.late) { if (b.place === here) continue; b.late = false; b.g.visible = true; }
       const far = Math.hypot(b.pos.x - P.pos.x, b.pos.z - P.pos.z);
       if (b.place === here || b.mode === 'leave' || (far < 60 && b.mode !== 'idle' && b.mode !== 'guest')) live(b, dt, speed, running);
@@ -891,7 +987,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     }
     if (focus && !watched(focus.m) && fresh()) told += dt;
     // It's marked where there's something in looking: it can be read from here and she's stopped to, or it's new to her that they can be; or it has just been read, or would take what she has
-    pointer.visible = ring.visible = !!focus && (watched(focus.m) ? time - looked.t < 6 || focus.m !== looked.m || (held().length > 0 && prop(focus.m, 'takesBribes')) || !!line() : (flag('read') || 0) <= 2 || (speed < 0.4 && !up_(focus) && focus.mode !== 'flinch' && focus.aware < 0.6));
+    pointer.visible = ring.visible = !!focus && (watched(focus.m) ? time - looked.t < 6 || focus.m !== looked.m || (held().length > 0 && takes_(focus.m)) || !!line() : (flag('read') || 0) <= 2 || (speed < 0.4 && !up_(focus) && focus.mode !== 'flinch' && focus.aware < 0.6));
     if (focus && focus.m !== looked.m) looked = { m: focus.m, t: time }; // what it does is news again when she turns to it
     else if (!focus && time - looked.t > 30) looked = { m: null, t: -99 };
     if (focus) {
@@ -913,7 +1009,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     // Tamsin minds the pot, and looks up when she comes by (her words are the 2D game's)
     const td = Math.hypot(tamsin.g.position.x - P.pos.x, tamsin.g.position.z - P.pos.z), by_ = here === LIBRARY && td < (X()?.sys?.people?.noticing ? 26 : 6);
     if (here === LIBRARY || td < 40) { if (by_) tamsin.g.rotation.y = turn(tamsin.g.rotation.y, Math.atan2(P.pos.x - tamsin.g.position.x, P.pos.z - tamsin.g.position.z), dt * 2.5); as(td < 3 ? 'talk' : 'stir'); V.speed = V.run = V.up = V.lean = V.look = 0; if (td < 3) V.act = null; tamsin.rig.pose(dt, V); }
-    left.step(dt);
+    left.step(dt); fires(dt);
   }
   /** The line under the picture: what she's just read or done, or what holding still would tell her. */
   function line() {
@@ -927,7 +1023,7 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
   /** Overheard: one that has left Tally, at Tamsin's table or home again, on what that's like. */
   function murmur() {
     const at = G.at(), out = []; if (asleep || P.mode !== 'walk' || G.one('mercy/bell', 'calledToSleep') === YES) return out; // (and at the last, they sleep: story.js has where)
-    for (const b of beasts.values()) if (b.mode === 'guest' && b.place === at) { const k = at === LIBRARY ? 'table' : 'home', t = says(b, k); if (t) out.push({ id: `${b.m}/${k}`, who: b.m, text: t, r: 4.5, up: b.f.top + 0.35 }); }
+    for (const b of beasts.values()) if (b.mode === 'guest' && b.place === at) { const k = at === LIBRARY ? 'table' : 'home', t = says(b, k); if (t && !X()?.sys?.companions?.worn?.(t)) out.push({ id: `${b.m}/${k}`, who: b.m, text: t, r: 4.5, up: b.f.top + 0.35 }); }
     return out;
   }
   /** Where she comes to, thrown out of a place: outside the way in to a captain's ground, if there is one. (main.js asks) */
@@ -938,13 +1034,15 @@ export function makeCrews({ scene, lib, G, P, C, floorBelow, colliders, regionOf
     return null;
   }
   return {
-    get sat() { return Object.keys(lib.camps).filter((p) => { for (const b of beasts.values()) if (b.loyal && b.place === p) return true; return false; }); }, // the camps with a crew at them: sky.js puts the smoke up
+    get sat() { const on = turns().map((q) => q.place); return Object.keys(lib.camps).filter((p) => { for (const b of beasts.values()) if (b.loyal && b.place === p) return true; return on.includes(p); }); }, // the camps with a crew at them: sky.js puts the smoke up
     layer, beasts, sync, update, landed, sight, offer, offered, larder, murmur, tell, line, calm, held, dish, outside,
     /** Where a crew's beast is standing, if it's to be seen (murmur.js says things over heads). */
     where: (m) => { const b = beasts.get(m); return b && b.g.visible ? b.pos : null; },
     /** A crew's beast as itself, with its pot off, for anything else that draws one or speaks of it (a companion, the
      *  supper): `by` is what it's called, says('table') its line, make({ held: 'bow' }) a rig of it, carrying that. */
     beast: (m) => { const f = faceOf(m, motiveOf(m), G.one(m, 'kin'), 0); return { by: f.by, sp: f.sp, size: f.size, says: (k) => (typeof f[k] === 'function' ? f[k]((o) => G.at(`member/${o}`) === LIBRARY && G.one(`member/${o}`, 'leans') !== TALLY, G.one('sky/greenstone', 'season') || 'season/autumn') : f[k]) || '', make: (more) => figure(f, false, LIBRARY, more).rig }; },
+    /** The ones who are out at his old fires this week, so aren't at home. */ get out() { return turns().map((q) => q.m); },
+    /** Where whichever of them here would come for her are, if they knew. */ get about() { return near().filter((b) => hostile(b) && b.mode !== 'leave' && b.mode !== 'hurt' && b.g.visible).map((b) => b.pos); },
     get focus() { return focus; }, get shake() { return shake; }, get chased() { return near().some(up_); }, get watching() { return watching; }, /** She has stood up to them, a moment ago: till then it's only a chase, and company draws no blood over it. */ get fought() { return stood(); },
     set asleep(v) { asleep = v; if (v) calm(); }, get asleep() { return asleep; },
   };

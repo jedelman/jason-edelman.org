@@ -24,7 +24,7 @@
 // light (null gives it back), pass(weeks, seconds, at) and passing (below).
 import * as THREE from 'three';
 import { noise } from './kit.js';
-import { CLEAR, HAZE, LAYER, KINDS, AIR_GLSL, installFogBank, setAir, sendAir, rollWeather, weekSeed, mapRoofs, makeCoat, LAMPS, dress, makeFalling } from './weather.js';
+import { CLEAR, HAZE, LAYER, KINDS, AIR_GLSL, installFogBank, setAir, setLamps, sendAir, rollWeather, weekSeed, mapRoofs, makeCoat, LAMPS, dress, makeFalling } from './weather.js';
 
 // Every sentence of this file a player can read, and where it came from.
 export const WORDS = {
@@ -60,15 +60,17 @@ const KEYS = [
 // The year in the air and on the land, by weeks from midwinter: how it tints the horizon and the zenith, and the tone the
 // grass and the leaves are drawn toward (the last number is how far). Early autumn is the land as it was painted.
 const YEAR = [
-  [0, C(0xd2e2f8), C(0xe4eefa), [1.08, 1.0, 0.78, 0.62], [0.62, 0.52, 0.42, 0.88]],
-  [10, C(0xe2ecf4), C(0xf0f8ff), [1.0, 1.04, 0.62, 0.5], [0.7, 0.62, 0.4, 0.8]],
-  [15, C(0xf6faf0), C(0xeaf6ff), [0.86, 1.18, 0.42, 0.55], [0.86, 1.3, 0.4, 0.75]],
+  [0, C(0xd6dcff), C(0xe4eefa), [1.34, 1.2, 0.92, 0.92], [0.66, 0.54, 0.44, 0.92]],
+  [8, C(0xdce4fc), C(0xeaf4fc), [1.26, 1.2, 0.84, 0.86], [0.7, 0.58, 0.42, 0.88]],
+  [10, C(0xe2ecf4), C(0xf0f8ff), [1.0, 1.1, 0.58, 0.6], [0.7, 0.84, 0.4, 0.8]],
+  [15, C(0xf6faf0), C(0xeaf6ff), [0.88, 1.3, 0.42, 0.7], [1.06, 1.5, 0.4, 0.8]],
   [22, C(0xfafaf0), C(0xe0f4ff), [0.74, 1.2, 0.36, 0.6], [0.66, 1.26, 0.34, 0.75]],
-  [30, C(0xfffaec), C(0xe4f2ff), [1.0, 1.06, 0.34, 0.4], [0.5, 0.98, 0.28, 0.75]],
+  [29, C(0xfffaec), C(0xe4f2ff), [1.3, 1.08, 0.4, 0.62], [0.46, 0.9, 0.26, 0.8]], // the grass bleached, and the leaves at their darkest
   [36, C(0xffffff), C(0xffffff), [1.1, 1.0, 0.4, 0], [1.3, 0.9, 0.3, 0]],
   [43, C(0xfff4ea), C(0xf6f8ff), [1.18, 0.96, 0.42, 0.25], [1.5, 0.78, 0.18, 0.5]],
-  [48, C(0xe4ecf4), C(0xeef4fa), [1.12, 0.98, 0.6, 0.5], [1.0, 0.66, 0.3, 0.75]],
-  [52, C(0xd2e2f8), C(0xe4eefa), [1.08, 1.0, 0.78, 0.62], [0.62, 0.52, 0.42, 0.88]],
+  [48, C(0xe4ecf4), C(0xeef4fa), [1.14, 0.98, 0.6, 0.5], [1.0, 0.66, 0.3, 0.75]],
+  [49, C(0xdae0fc), C(0xeaf4fc), [1.32, 1.18, 0.88, 0.9], [0.68, 0.55, 0.42, 0.9]], // it's winter from the first morning of it: bleached, whatever's lying
+  [52, C(0xd6dcff), C(0xe4eefa), [1.34, 1.2, 0.92, 0.92], [0.66, 0.54, 0.44, 0.92]],
 ];
 // What the Burning does (fire/burning): a wash over the horizon and the zenith; the glow low in the east and how strong;
 // how much ash and how many sparks fall; how red the night is; and how lit the smoke is from under.
@@ -306,7 +308,8 @@ void main() {
 
   // ---------------------------------------------------------------- the year's turn, and each new day
   function rollWeek() {
-    kind = shown?.weather || fixed || (rung && fair ? 'clear' : phase === 'redsky' && !rung ? 'fog' : rollWeather(week, season));
+    const first = season === 'season/winter' && week % 13 === 0; // (a season's thirteen weeks: hearths.js)
+    kind = shown?.weather || (first && !CLEAR && !askedKind && fixed ? 'snow' : fixed) || (rung && fair ? 'clear' : phase === 'redsky' && !rung ? 'fog' : rollWeather(week, season, first));
     const a = weekSeed(week, 3), k = shown?.weather ? KINDS[kind] : KINDS[kind];
     // The wind is mostly out of the east (which is how the ash gets here); some weeks it goes round.
     const t = Math.PI + (a < 0.8 ? (a - 0.4) * 1.6 : (a - 0.9) * 26); wind.dx = Math.cos(t); wind.dz = Math.sin(t); wind.v = k.wind;
@@ -316,7 +319,11 @@ void main() {
     seasonTone();
   }
   function seasonTone() {
-    const w = yearWeek(); let i = 0; while (i < YEAR.length - 2 && YEAR[i + 1][0] <= w) i++;
+    const w = yearWeek(), was = coat.uBare.value, bare = coat.uBare.value = w >= 49 || w < 10 ? 1 : w > 44 ? (w - 44) * 0.11 : w < 13 ? (13 - w) * 0.2 : 0; let i = 0; // the crowns: thin by the end of autumn, bare all winter, and back in three weeks of spring
+    coat.uMay.value = sm(10, 12, w) * (1 - sm(17, 20, w)); coat.uStrew.value.set(w >= 36 && w < 49 ? 0.35 + 0.65 * sm(36, 45, w) : 0, sm(11, 14, w) * (1 - sm(20, 24, w)));
+    if (X) for (const m of [X.mats.leaf, X.mats.fringe]) if (m?.userData.year) m.map = m.userData.year[season] || m.userData.year.rest;
+    if ((bare === 1) !== (was === 1)) { for (const c of shade.lands) c.geometry.setDrawRange(0, bare === 1 ? c.userData.bare : Infinity); shade.primed = false; coat.uRoof.value = null; } // a bare tree throws a bare tree's shadow, and keeps nothing off the ground
+    while (i < YEAR.length - 2 && YEAR[i + 1][0] <= w) i++;
     const a = YEAR[i], b = YEAR[i + 1], k = (w - a[0]) / (b[0] - a[0]);
     yearH.lerpColors(a[1], b[1], k); yearZ.lerpColors(a[2], b[2], k);
     const mix = (out, p, q) => out.set(lerp(p[0], q[0], k), lerp(p[1], q[1], k), lerp(p[2], q[2], k), lerp(p[3], q[3], k));
@@ -380,7 +387,7 @@ void main() {
 
   // ---------------------------------------------------------------- shadows: a small map of the sun's round her
   const SH = 512, REACH = 17, LAYER_SHADOW = 5;
-  const shade = { on: true, why: '', cells: 0, n: 0, slow: 0, target: null, cam: new THREE.OrthographicCamera(-REACH, REACH, REACH, -REACH, 1, 150), mat: null, busy: false, primed: false, eye: new THREE.Vector3(), t: 0, dir: new THREE.Vector3(0, 1, 0), last: 0, avg: 16 };
+  const shade = { on: true, why: '', lands: [], cells: 0, n: 0, slow: 0, target: null, cam: new THREE.OrthographicCamera(-REACH, REACH, REACH, -REACH, 1, 150), mat: null, busy: false, primed: false, eye: new THREE.Vector3(), t: 0, dir: new THREE.Vector3(0, 1, 0), last: 0, avg: 16 };
   shade.cam.layers.set(LAYER_SHADOW);
   function makeShadows(lib, mats) {
     shade.target = new THREE.WebGLRenderTarget(SH, SH, { depthBuffer: true, generateMipmaps: false });
@@ -388,20 +395,25 @@ void main() {
     coat.uShade.value = d;
     shade.mat = new THREE.MeshBasicMaterial({ colorWrite: false, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
     // The land's walls, trees and roofs again, cut into squares of 16 paces so only the near ones are drawn: positions alone.
-    const cells = new Map(), casts = new Set([mats.stone, mats.wood, mats.leaf, mats.slate]);
-    for (const m of lib.meshes) if (casts.has(m.material)) {
-      const p = m.geometry.attributes.position.array;
-      for (let i = 0; i < p.length; i += 9) {
-        const k = `${Math.floor((p[i] + p[i + 3] + p[i + 6]) / 48)},${Math.floor((p[i + 2] + p[i + 5] + p[i + 8]) / 48)}`;
-        let c = cells.get(k); if (!c) cells.set(k, (c = []));
-        for (let j = 0; j < 9; j++) c.push(p[i + j]);
+    const casts = new Set([mats.stone, mats.wood, mats.slate, mats.leaf]), some = new Set((lib.changes || []).flatMap((t) => t.meshes)); // (the crowns go in at the end of each square, so that winter can leave them off)
+    // What's only there at some turn of the world has squares of its own, and casts when it's there.
+    for (const [meshes, turn] of [[lib.meshes.filter((m) => !some.has(m)), null], ...(lib.changes || []).map((t) => [t.meshes, t])]) {
+      const cells = new Map();
+      for (const m of meshes) if (casts.has(m.material)) {
+        const p = m.geometry.attributes.position.array, crown = m.geometry.attributes.crown?.array;
+        for (let i = 0; i < p.length; i += 9) {
+          const k = `${Math.floor((p[i] + p[i + 3] + p[i + 6]) / 48)},${Math.floor((p[i + 2] + p[i + 5] + p[i + 8]) / 48)}`;
+          let c = cells.get(k); if (!c) cells.set(k, (c = [[], []]));
+          const to = c[crown?.[i / 3] ? 1 : 0]; for (let j = 0; j < 9; j++) to.push(p[i + j]);
+        }
       }
+      for (const [a, crown] of cells.values()) {
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(a.concat(crown), 3));
+        const m = new THREE.Mesh(geo, shade.mat); m.layers.set(LAYER_SHADOW); m.matrixAutoUpdate = false; scene.add(m);
+        m.userData.bare = a.length / 3; if (coat.uBare.value === 1) geo.setDrawRange(0, m.userData.bare); shade.lands.push(m); if (turn) { m.userData.turn = turn; m.visible = turn.on; }
+      }
+      shade.cells += cells.size;
     }
-    for (const a of cells.values()) {
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(a, 3));
-      const m = new THREE.Mesh(geo, shade.mat); m.layers.set(LAYER_SHADOW); m.matrixAutoUpdate = false; scene.add(m);
-    }
-    shade.cells = cells.size;
   }
   // Beasts cast too, the near ones: once a second, whatever has come within a few paces of her is put on the shadows' layer.
   const wp = new THREE.Vector3(), landMeshes = new Set();
@@ -489,17 +501,44 @@ void main() {
     }
     tracks.instanceMatrix.needsUpdate = true;
   }
-  /** The lamps out of doors: the nearest sixteen to her light what's by them (weather.js). The farther ones and the last of the row are
+  /** The lamps out of doors, or, when she's below ground, the ones down there with her (landmarks.deep): the nearest sixteen to her light what's by them (weather.js). The farther ones and the last of the row are
    *  fainter, so none of them comes on or goes out as she walks. The land's lanterns; the Library's own (landmarks.lamps), where there's no
    *  lantern by; and in each gate, for the four that hang there, two in the middle of the way (landmarks.lanterns: nothing's hung there, so
    *  there's no ring round them in the fog). */
-  let lamps = null; const LIT = Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 0)), far2 = (l) => (l.x - X.P.pos.x) ** 2 + (l.z - X.P.pos.z) ** 2;
+  let lamps = null, deep = null, below = false, lamplit = 0; const LIT = Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 0)), far2 = (l) => (l.x - X.P.pos.x) ** 2 + (l.z - X.P.pos.z) ** 2;
   const L_ = () => X.lib.landmarks || {}, hung = (l) => !(X.lib.gates || []).some((g) => Math.hypot(l.x - g.p.x, l.z - g.p.z) < 3.4);
-  function nearLamps() { const L = L_().lanterns || []; lamps ||= [...L, ...(L_().lamps || []).filter((b) => !L.some((l) => l.distanceTo(b) < 3.6))]; lamps.sort((a, b) => far2(a) - far2(b)); }
+  /** Is she by the lamps of a room: below the ground, or up under a roof that has its own (the barn's loft, the Granary)? */
+  const roomed = () => dark > 0.5 || (covered(X.P.pos) && L_().deep?.some((l) => far2(l) < 120 && l.y > X.P.pos.y && l.y < X.P.pos.y + 6)) || false;
+  function nearLamps() { hers(); below = roomed(); const L = L_().lanterns || []; lamps ||= [...L, ...(L_().lamps || []).filter((b) => !L.some((l) => l.distanceTo(b) < 3.6))]; deep ||= [...(L_().deep || [])]; const y = X.P.pos.y; if (below) deep.sort((a, b) => far2(a) + 9 * (a.y - y) ** 2 - far2(b) - 9 * (b.y - y) ** 2); else lamps.sort((a, b) => far2(a) - far2(b)); }
   function lightLamps(how) {
-    const end = Math.min(3000, lamps?.[LAMPS] ? far2(lamps[LAMPS]) : 3000);
-    LIT.forEach((l, i) => { const at = how > 0.02 && lamps?.[i], w = at ? how * sm(end, end * 0.6, far2(at)) : 0; if (w > 0) l.set(at.x, at.y, at.z, w); else l.set(0, -999, 0, 0); });
+    if (X && dark > 0.5 && !below) nearLamps(); // (at once, going in: she'd be unlit for the first second in every room)
+    const row = below ? deep : lamps, end = Math.min(3000, row?.[LAMPS] ? far2(row[LAMPS]) : 3000);
+    LIT.forEach((l, i) => { const at = how > 0.02 && row?.[i], w = at ? how * sm(end, end * 0.6, far2(at)) : 0; if (w > 0) l.set(at.x, at.y, at.z, w); else l.set(0, -999, 0, 0); });
   }
+  // Of those, the ones whose light can fall on anything in the picture (it reaches six and two-thirds paces): the rest cost as much and show nothing.
+  const frustum = new THREE.Frustum(), ball = new THREE.Sphere(new THREE.Vector3(), 6.7), inView = [];
+  // Mercy, once she's hung in the tower (library.js, tower.bell): the sun on her shoulder, as a star that's there from the fields, and her lamp after dark.
+  let aloft = null; const herLamp = new THREE.Vector4(0, -999, 0, 0), toCam = new THREE.Vector3(), toSun = new THREE.Vector3();
+  const glint = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uCol: { value: new THREE.Color() }, uK: { value: 0 } },
+    vertexShader: 'void main() { vec4 v = modelViewMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * v; gl_PointSize = clamp( 3.4 * 216.0 / -v.z, 9.0, 21.0 ); }',
+    fragmentShader: 'uniform vec3 uCol; uniform float uK; void main() { vec2 d = abs( gl_PointCoord - 0.5 ) * 2.0; float a = pow( max( 0.0, 1.0 - 1.7 * length( d ) ), 2.0 ) * 1.6 + 0.8 * max( 0.0, 1.0 - d.x - 9.0 * d.y ) + 0.8 * max( 0.0, 1.0 - d.y - 9.0 * d.x ); if ( a * uK < 0.02 ) discard; gl_FragColor = vec4( uCol * a * uK, 1.0 ); }' }));
+  glint.frustumCulled = false; glint.visible = false; glint.renderOrder = 5; scene.add(glint);
+  /** Has the land turned (a crown burnt, a barn put up)? Then so have the roofs and the shadows. */
+  let turnAs = null; function turned() { let n = 0; for (const t of X.lib.changes || []) n = (Math.imul(n, 31) + (t.on ? 1 : 2)) | 0; if (n === turnAs) return; coat.uRoof.value = null; turnAs = n; shade.primed = false; for (const m of shade.lands) if (m.userData.turn) m.visible = m.userData.turn.on; }
+  function hers() { // is she up there? asked with the lamps
+    turned();
+    const b = X.lib.tower?.bell, w = X.body.s.weeks || 0, up = (b?.up(rung, w - (X.body.flag('sky/bell') ?? w)) && b) || null; if (up !== aloft) { aloft = up; hearthsAs = 0; }
+  }
+  function shine(cam, sunlight, how) {
+    herLamp.w = aloft ? how * 1.3 : 0; if (herLamp.w) herLamp.set(aloft.lamp.x, aloft.lamp.y, aloft.lamp.z, herLamp.w);
+    if (!(glint.visible = !!aloft && sunlight > 0.05)) return;
+    const b = aloft.at, k = aloft.scale; toCam.copy(cam.position).sub(b); const d = toCam.length(), f = scene.fog; toCam.setY(0).normalize(); toSun.copy(dir).setY(0).normalize();
+    toSun.lerp(toCam, 1.15).normalize(); // on the side of her between the sun and whoever's looking, and never quite at her edge
+    glint.position.set(b.x + toSun.x * 1.08 * k, b.y - 1.9 * k, b.z + toSun.z * 1.08 * k); glint.updateMatrixWorld();
+    const s = Math.sin((cam.position.x + cam.position.z) * 1.7 + cam.position.y * 2.3) * 0.5 + Math.sin(time * 0.9) * 0.2 + Math.sin(time * 2.3) * 0.12; // it goes and comes as she walks
+    glint.material.uniforms.uK.value = sunlight * (0.72 + 0.4 * s) * (1 - 0.75 * sm(f.near, f.far, d)); glint.material.uniforms.uCol.value.copy(pal[6]).lerp(tmp.setRGB(1, 0.9, 0.6), 0.4);
+  }
+  function lampsSeen(cam) { frustum.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); inView.length = 0; for (const l of LIT) if (l.w > 0) { ball.center.set(l.x, l.y, l.z); if (frustum.intersectsSphere(ball)) inView.push(l); } if (herLamp.w > 0) { ball.center.set(herLamp.x, herLamp.y, herLamp.z); if (frustum.intersectsSphere(ball)) { if (inView.length === LAMPS) inView.pop(); inView.push(herLamp); } } setLamps(inView); }
   // What's burning. The Burning has a column over every cell of it, always. A place the crews have lit has one great smoke
   // this week, tall enough to be seen over the Library's wall from the lawn, and a lesser one by it; next week, a thin one.
   const fires = [], BANKED = new Set(['place/lammas', 'place/springhead']);
@@ -515,6 +554,7 @@ void main() {
     };
     const glow = (x, y, z, wide, how, of = 2) => { if (n < SMOKE) { smokeAt.setXYZW(n, x, y, z, 0.2); smokeOf.setXYZW(n++, 0, wide, how, of); } };
     for (const l of [...(L_().lanterns || []).filter(hung), ...(L_().lamps || [])]) glow(l.x, l.y, l.z, 1.05, 0.45, 3); // every lamp out of doors has a little light round it, that carries in fog
+    if (aloft) glow(aloft.lamp.x, aloft.lamp.y, aloft.lamp.z, 2.4, 0.7, 3);
     for (const w of L_().warmHoles || []) { glow(w.x, w.y + 0.5, w.z, 1.9, 0.5, 3.4); if (w.y > 10) glow(w.x, w.y + 5.6, w.z, 3.6, 0.3, 3.4); } // and there's a fire at the bottom of a warm well, day and night: seen on the air over it, and up in the Granary's rafters
     // Three places that were flat at every hour: mist that lies in the Mistwood and over the flowers of the Glow, and sun coming down through the leaves
     const lie = (x, z, tall, wide, how, of) => { if (n < SMOKE) { smokeAt.setXYZW(n, x, X.lib.height(x, z) - 0.15, z, weekSeed(n, 38)); smokeOf.setXYZW(n++, tall, wide, how, of); } };
@@ -620,10 +660,11 @@ void main() {
     scene.fog.color.copy(horizon).lerp(DARK, dark);
     const dusk = 1 - 0.18 * night;
     scene.fog.near = air.h0 * dusk * D_ + 0.5 * dark;
-    scene.fog.far = air.h1 * dusk * D_ + (lit ? 13 : 5) * dark;
+    const by = below && deep?.[0] && far2(deep[0]) < 170 && Math.abs(deep[0].y - X.P.pos.y) < 7 ? 1 : 0; lamplit += (by - lamplit) * (snap ? 1 : 1 - Math.exp(-dt / 0.6)); // a room with a lamp burning in it can be seen across, lantern or no
+    scene.fog.far = air.h1 * dusk * D_ + Math.max(lit ? 13 : 5, 5 + (lit ? 9 : 6.5) * lamplit) * dark;
     hemi.color.copy(pal[3]); hemi.groundColor.copy(pal[4]);
     if (coat.uLie.value.x > 0) hemi.groundColor.lerp(tmp.setRGB(0.5, 0.55, 0.65).multiplyScalar(0.25 + 0.75 * day), coat.uLie.value.x * 0.6); // snow throws the light back up
-    hemi.intensity = (pal[5] * lerp(1, cur.dim, 0.5) * (1 + 0.1 * g) + flash * 0.9) * (1 - 0.85 * dark) * sunk;
+    hemi.intensity = (pal[5] * lerp(1, cur.dim, 0.5) * (1 + 0.1 * g) + flash * 0.9) * (1 - 0.78 * dark) * sunk;
     // the sun, and after it the moon: one light, handed over while neither is strong
     const useMoon = alt < -4 || red > 0.5, L = useMoon ? moonDir : dir;
     sun.position.set(L.x, Math.max(L.y, useMoon ? 0.35 : 0.075), L.z).multiplyScalar(100);
@@ -641,9 +682,9 @@ void main() {
     // From above, the bank has a top (weather.js): deep at sunrise, and by noon in summer the sun's through it to the grass.
     const high = sm(8, 58, alt) * (1 - g) * day; LAYER.cover = 0.44 - 0.4 * high + 0.08 * night - 0.1 * starry;
     LAYER.drift[0] = -wind.dx * drifted; LAYER.drift[1] = -wind.dz * drifted;
-    lightLamps(Math.max(0.85 * night, red) * D_);
+    lightLamps(below ? 0.7 * Math.max(dark, 0.6 + 0.4 * night) : Math.max(0.85 * night, red) * D_);
     topLit.copy(pal[6]).multiplyScalar(0.36 * strength * lerp(1, air.sun, 0.7) * sunk * D_ * (0.55 + 0.45 * low));
-    setAir({ sun: useMoon ? moonDir : dir, glow, east: eastCol, eastA: cur.eastA * (0.55 + 0.45 * night) * D_ * (1 - 0.6 * g), sky: horizon, lit: topLit, white: 0.75 * kr, lamps: LIT,
+    setAir({ sun: useMoon ? moonDir : dir, glow, east: eastCol, eastA: cur.eastA * (0.55 + 0.45 * night) * D_ * (1 - 0.6 * g), sky: horizon, lit: topLit, white: 0.75 * kr,
       edge: edge.copy(pal[6]).multiplyScalar(lerp(0.68, 1, red) * night * D_ * (1 - 0.5 * g) * sunk) });
 
     // the vault
@@ -677,7 +718,9 @@ void main() {
 
     // the land
     const lie = coat.uLie.value, KL = KINDS[kind], ks = snap ? 1 : 1 - Math.exp(-dt / 20);
-    lie.x += ((KL.lying || 0) - lie.x) * ks; lie.y = KL.frost && !fair ? 1 - 0.75 * sm(9.5, 13, hour) * day : 0; lie.z += ((KL.wet ? 1 : 0) - lie.z) * ks;
+    // Winter's in every kind of day it has: what fell is still about in patches, there's frost till the sun's on it, and in the fog the rime stays all day.
+    const cold = season === 'season/winter' && !KL.wet;
+    lie.x += ((KL.lying || (cold ? 0.38 : season === 'season/winter' ? 0.15 : 0)) - lie.x) * ks; lie.y = (KL.frost && !fair) || cold ? 1 - (kind === 'fog' ? 0.5 : 0.8) * sm(9.5, 13, hour) * day : 0; lie.z += ((KL.wet ? 1 : 0) - lie.z) * ks;
     if (X) { const w = X.mats.water; w.color.setRGB(1, 1, 1).lerp(tmp.setRGB(1.7, 1.75, 1.85), Math.max(lie.x, lie.y) * 0.45); }
     coat.uSway.value.set(wind.dx * 0.012 * (1 + air.wind), wind.dz * 0.012 * (1 + air.wind), time, 0);
     tracks.visible = lie.x > 0.4 && seen && tracks.count > 0;
@@ -716,10 +759,11 @@ void main() {
   const strip = typeof document !== 'undefined' ? document.getElementById('read') : null;
   const show = (o) => { shown = o; if (o && Q.has('hour') === false && o.hour !== undefined) hour = o.hour; api.sync(); if (o?.hour !== undefined && !Q.has('hour')) hour = o.hour; if (o?.season) season = o.season; if (o?.week !== undefined) week = o.week; rollWeek(); snap = true; compute(0); api.follow(); };
   const api = {
-    hemi, sun, horizon, zenith, dome, weather, coat, falling, shadows: shade, join, show, covered, pass, WORDS,
+    hemi, sun, horizon, zenith, dome, weather, coat, falling, shadows: shade, lamps: { all: LIT, seen: inView }, join, show, covered, pass, WORDS,
     get fires() { return rung ? [] : fires; },
     get passing() { return passing(); },
     get hour() { return red() ? 23 : hour % 24; }, set hour(h) { if (h < hour - 1) toldDusk = toldNight = false; hour = h; },
+    /** Frost on the grass, 0 to 1. */ get rime() { return coat.uLie.value.y; },
     get night() { return night; }, get week() { return week; }, get season() { return season; }, get altitude() { return alt; }, get morning() { return morning(); }, get dusk() { return 12 + halfDay(); },
     sync() {
       version = G.version;
@@ -741,6 +785,7 @@ void main() {
     follow() { vault.position.copy(camera.position); },
   };
   // going: the world is running. While a talk or a fire holds it still the rain goes on falling and only the hour waits.
+  const mouth = new THREE.Vector3();
   function tick(dt, going) {
     time += dt; T.value = time; ready = true;
     if (X) {
@@ -773,6 +818,11 @@ void main() {
     weather.rain = want.rain = want.splash = fair ? 0 : Math.min(1, (K.rain || 0) * swell); weather.snow = want.snow = fair ? 0 : (K.snow || 0) * swell;
     ashfall(); want.ash = Math.max(cur.ash, under.ash) * (K.rain ? 0.3 : 1); want.embers = Math.max(cur.embers, under.embers) * (K.rain ? 0.2 : 1); want.leaves = gone && season === 'season/autumn' ? 1 : K.leaves && season !== 'season/winter' ? (season === 'season/autumn' ? 1 : 0.35) : kind === 'storm' ? 0.4 : 0;
     falling.update(dt, time, want, wind, light, out);
+    if (X) { // her breath smokes, any day in winter and any morning there's frost; not under the ground or a roof, where it's milder
+      const j = X.page?.rig?.j?.head, cold = out && !covered(X.P.pos) && (season === 'season/winter' || coat.uLie.value.y > 0.5), P = X.P, f = P.face;
+      if (cold && j) { j.getWorldPosition(mouth); mouth.x += Math.sin(f) * 0.34; mouth.z += Math.cos(f) * 0.34; }
+      falling.breathe(dt, mouth, f, clamp(1.15 - X.body.s.breath / (X.body.maxBreath || 100) + (X.running ? 0.35 : 0)), cold && j ? 1 : 0, wind, light);
+    }
     falls.step(dt, !out || calm?.matches || red() || air.cover > 0.35 || alt > -9 ? 0 : fair ? 13 : 80);
     const haste = gone && !calm?.matches ? 60 : 1; // clouds go over like the weeks do
     domeU.uDrift.value.x = (domeU.uDrift.value.x - wind.dx * dt * (0.0012 + 0.0009 * air.wind) * haste) % 1; domeU.uDrift.value.y = (domeU.uDrift.value.y - wind.dz * dt * (0.0012 + 0.0009 * air.wind) * haste) % 1;
@@ -780,15 +830,16 @@ void main() {
     api.follow();
   }
   const red = () => phase === 'redsky' && !rung;
-  scene.onBeforeRender = (r) => {
+  scene.onBeforeRender = (r, _, cam) => {
     if (shade.busy) return;
     if (!X && window.__gs) join(window.__gs.X);
     if (X && !coat.uRoof.value) {
       if (!renderer) { renderer = r; r.domElement.addEventListener('webglcontextrestored', () => { coat.uRoof.value = null; shade.primed = false; }); } // both are pictures, and a lost context loses them
-      roofs = mapRoofs(THREE, r, X.lib.meshes.filter((m) => m.material !== X.mats.smoke && m.material !== X.mats.ember && m.material !== X.mats.fringe)); coat.uRoof.value = roofs.texture;
+      const away = new Set((X.lib.changes || []).filter((t) => !t.on).flatMap((t) => t.meshes)); // (a roof that's burnt off keeps nothing out)
+      roofs?.free(); roofs = mapRoofs(THREE, r, X.lib.meshes.filter((m) => !away.has(m) && m.material !== X.mats.smoke && m.material !== X.mats.ember && m.material !== X.mats.fringe), coat.uBare.value); coat.uRoof.value = roofs.texture;
     }
     if (!ready) compute(0);
-    watchFrames(); castShadows(r);
+    watchFrames(); castShadows(r); if (X) shine(cam, !red() && dark < 0.5 ? sm(-2, 4, alt) * (1 - 0.95 * air.gloom) * (kind === 'fog' ? 0.8 : 1) : 0, Math.max(0.85 * night, red()) * (1 - dark)); lampsSeen(cam);
     sendAir(r.getContext());
   };
   phase = G.one('fire/burning', 'state') || 'haze'; api.sync(); rollWeek(); compute(0);

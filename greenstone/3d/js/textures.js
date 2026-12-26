@@ -124,10 +124,38 @@ function leaves(g, r, n, tone, size = 5) { // a bunch, thick in the middle and r
 function blades(g, r, n, lo, hi, w) {
   for (let i = 0; i < n; i++) { const x = 4 + r() * 24, l = lo + r() * (hi - lo), bend = (r() - 0.5) * 9, v = 150 + r() * 70; for (let t = 0; t < l; t++) { g.fillStyle = grey(v + (t / l) * 45); g.fillRect((x + bend * (t / l) * (t / l)) | 0, 31 - t, t < l * 0.65 ? Math.ceil(w) : 1, 1); } }
 }
-export function makeFringe() {
+// The same eight by season: in the bare weeks twigs where there were leaves, with the haws left on them and the dead grass
+// pale; in spring the may out where the haws will be, and more in flower.
+const twigs = (g, r, n, v = 150) => { // up and out from the foot of the card, each with a shoot or two
+  for (let i = 0; i < n; i++) {
+    let x = 12 + r() * 8, y = 31, a = -1.57 + ((i + 0.5) / n - 0.5) * 2.5 + (r() - 0.5) * 0.3; const l = 17 + r() * 11, at = [];
+    for (let t = 0; t < l; t++) { a += (r() - 0.5) * 0.34; x += Math.cos(a); y += Math.sin(a); g.fillStyle = grey(v + 60 * (t / l)); g.fillRect(x | 0, y | 0, t < l * 0.6 ? 2 : 1, 1); if (t > 6 && t % 6 === 0) at.push([x, y, a]); }
+    for (const [sx, sy, sa] of at) { const b = sa + (r() < 0.5 ? -0.8 : 0.8); g.fillStyle = grey(v + 55); for (let t = 1; t < 6; t++) g.fillRect((sx + Math.cos(b) * t) | 0, (sy + Math.sin(b) * t) | 0, 1, 1); }
+  }
+}, dots = (g, r, n, y1, ...cols) => { for (let i = 0; i < n; i++) { const x = (3 + r() * 24) | 0, y = (3 + r() * y1) | 0; g.fillStyle = cols[0]; g.fillRect(x, y, 3, 3); g.fillStyle = cols[1]; g.fillRect(x + 1, y + 1, 1, 1); } };
+const BY = {
+  winter: {
+    spray: (g, r) => twigs(g, r, 7), sprig: (g, r) => twigs(g, r, 5), blossom: (g, r) => twigs(g, r, 6), berry: (g, r) => { twigs(g, r, 6); for (let i = 0; i < 9; i++) { const x = (4 + r() * 22) | 0, y = (4 + r() * 18) | 0; g.fillStyle = '#7a1810'; g.fillRect(x, y, 2, 3); g.fillStyle = '#e84a2c'; g.fillRect(x, y, 2, 2); } },
+    grass: (g, r) => blades(g, r, 11, 8, 22, 1.2), flower: (g, r) => { blades(g, r, 7, 8, 16, 1.2); for (let i = 0; i < 5; i++) { const x = 5 + ((r() * 21) | 0), y = 6 + ((r() * 12) | 0); g.fillStyle = grey(190); g.fillRect(x, y + 3, 1, 28 - y); g.fillStyle = grey(125); g.fillRect(x, y, 2, 3); g.fillRect(x, y - 1, 1, 1); } }, // seed heads
+  },
+  spring: {
+    berry: (g, r) => { leaves(g, r, 26, () => grey(170 + r() * 85)); dots(g, r, 17, 21, '#fffaf0', '#f0c8c0'); }, blossom: (g, r) => { leaves(g, r, 16, () => grey(165 + r() * 70)); dots(g, r, 22, 21, '#fff6e8', '#e8a0a8'); },
+    flower: (g, r) => { blades(g, r, 12, 10, 20, 1.2); for (let i = 0; i < 13; i++) { const x = 3 + ((r() * 25) | 0), y = 3 + ((r() * 15) | 0); g.fillStyle = grey(190); g.fillRect(x + 1, y + 3, 1, 28 - y); g.fillStyle = ['#fff6a0', '#ffffff', '#ffe25a', '#c8b0ff'][i % 4]; g.fillRect(x, y, 3, 3); g.fillStyle = '#ffd040'; g.fillRect(x + 1, y + 1, 1, 1); } },
+  },
+};
+/** The tangle a hedge or a bush is when its leaves have gone: stems over the dark between them, and a few leaves left. */
+export const makeTangle = () => make(14, (g, r, w, h) => {
+  g.fillStyle = grey(74); g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 46; i++) {
+    let x = r() * w, y = r() * h; const a = -1.57 + (r() - 0.5) * 2.2, v = 118 + r() * 105, l = 7 + r() * 11;
+    for (let t = 0; t < l; t++) { x += Math.cos(a) + (r() - 0.5) * 0.4; y += Math.sin(a); g.fillStyle = grey(v); g.fillRect(((x % w) + w) % w | 0, ((y % h) + h) % h | 0, 1, 1); }
+  }
+  for (let i = 0; i < 9; i++) { g.fillStyle = grey(190 + r() * 60); g.fillRect((r() * 29) | 0, (r() * 30) | 0, 3, 2); }
+});
+export function makeFringe(season) {
   const c = document.createElement('canvas'); c.width = 128; c.height = 64;
   const g = c.getContext('2d');
-  Object.values(FRINGE).forEach((draw, i) => { const x = (i % 4) * 32, y = i < 4 ? 0 : 32; g.save(); g.beginPath(); g.rect(x + 1, y + 1, 30, 31); g.clip(); g.translate(x, y); draw(g, rng(40 + i)); g.restore(); });
+  Object.values({ ...FRINGE, ...BY[season] }).forEach((draw, i) => { const x = (i % 4) * 32, y = i < 4 ? 0 : 32; g.save(); g.beginPath(); g.rect(x + 1, y + 1, 30, 31); g.clip(); g.translate(x, y); draw(g, rng(40 + i)); g.restore(); });
   // the clear texels take their neighbours' colour, so the filter doesn't draw a dark line round every leaf
   const d = g.getImageData(0, 0, 128, 64), px = d.data;
   for (let k = 0; k < px.length; k += 4) if (px[k + 3] < 128) { px[k] = px[k + 1] = px[k + 2] = 175; px[k + 3] = 0; } else px[k + 3] = 255;

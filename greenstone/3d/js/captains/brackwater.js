@@ -25,10 +25,10 @@ const WORDS = {
 const lines = {
   meet: WORDS.meet,
   spare: ['You’re putting that away?', 'Then there’s fish. Sit down. You’re dripping on the children.'],      // new
-  spared: 'Keep your voice down. They’ve only just gone off.',                                               // new
   turn: ['I used to sing, carrying these. Did they tell you that?'],                                         // new
   turned: 'They’ve put a stool out for me at the Carr, somebeast says. I’ve not said anything.',             // new
 };
+const SPARED = 'Keep your voice down. They’ve only just gone off.';                                          // new: spared
 const ALOUD = { // to nobeast, with nothing stopping for it
   idle: ['Me, if you must. Not them.'],                         // new
   spared: ['Mind the wet end.'],                                // new
@@ -75,10 +75,10 @@ export default (X) => {
   } }, (f) => f.told > 1 && f.dist > 1.4);
 
   const def = {
-    life: 640, speed: 4, r: 0.72, size: SIZE, poise: 91, keep: 2.7, acorns: 75, sight: 14, water: true, // 760: v1's
+    life: 600, speed: 4, r: 0.72, size: SIZE, poise: 91, keep: 2.7, acorns: 75, sight: 14, water: true, // 760: v1's
     rig: () => mink(),
     moves: [
-      may({ t: 'melee', w: 0.6, a: 0.14, r: 0.72, reach: 3, arc: 0.8, dmg: 28, step: 1.7, maxD: 3, cd: 0.7, sw: 'T', demand: D.reach }),
+      may({ t: 'melee', w: 0.72, a: 0.14, r: 0.72, reach: 3, arc: 0.8, dmg: 28, step: 1.7, maxD: 3, cd: 0.7, sw: 'T', demand: D.reach }),
       may({ t: 'melee', w: 0.85, a: 0.22, r: 0.85, reach: 2.8, arc: 3, dmg: 27, step: 0.4, maxD: 2.7, cd: 1.6, sw: 'R', demand: D.guard }),
       may({ t: 'lunge', w: 0.72, a: 0.3, r: 1, dash: 5.6, reach: 2.2, arc: 0.9, dmg: 31, minD: 3, maxD: 9, cd: 2, sw: 'T', demand: D.sidestep }),
       may({ t: 'volley', w: 0.7, r: 0.75, n: 3, spread: 0.5, dmg: 16, proj: 'mud', lob: true, minD: 3.6, maxD: 14, cd: 3.2, demand: D.shots }),
@@ -86,7 +86,7 @@ export default (X) => {
       may({ t: 'combo', maxD: 3, cd: 1.4, phase: 2, hits: [
         { w: 0.5, a: 0.13, r: 0.16, reach: 3, arc: 0.8, dmg: 22, step: 1.5, sw: 'T', demand: D.guard }, { w: 0.3, a: 0.13, r: 0.16, reach: 3, arc: 0.8, dmg: 22, step: 1.5, sw: 'T', demand: D.guard },
         { w: 0.52, a: 0.2, r: 1.05, reach: 2.8, arc: 3, dmg: 27, step: 0.6, sw: 'R', demand: D.guard }] }),
-      may({ t: 'lunge', w: 1, a: 0.42, r: 1.25, dash: 9.5, reach: 2.2, arc: 0.9, dmg: 36, red: true, minD: 1.2, maxD: 12, cd: 7, phase: 2, sw: 'T', demand: D.roll }, (f) => f.dist > 3.2 && !(f.back > 0)),
+      may({ t: 'lunge', w: 1.25, a: 0.32, r: 1.25, dash: 8.6, reach: 2.2, arc: 0.9, dmg: 36, red: true, by: true, minD: 1.2, maxD: 12, cd: 8, phase: 2, sw: 'T', demand: D.roll }, (f) => f.dist > 3.2 && !(f.back > 0)),
     ],
     phases: (f) => { f.must = def.moves[6]; f.owed = 5; f.back = 0.5; X.sys.captains.voice('brackwater', WORDS.half); throwT = 4.2; },
   };
@@ -128,20 +128,22 @@ export default (X) => {
     g.face = turnTo(g.face, face, dt * 5); r.set(g.x, g.y, g.z); rig.root.rotation.y = g.face; rig.pose(dt, s);
     if (g.n && (X.C.lookT < 1.2 || X.speed > 0.3)) g.hers = true; const o = diff(X.C.yaw, Math.atan2(g.x - P.pos.x, g.z - P.pos.z) + Math.PI); if (dt && !g.hers && Math.abs(o) > 0.3) X.C.yaw += (o - Math.sign(o) * 0.25) * Math.min(1, dt * 2.4); // she's standing there: the view goes after him, unless she's using it (as with Hollowhorn)
   }
+  /** The tree's burnt, and he's done fighting: nobeast's asleep in it. They're up, and at the walls of it, putting back what they can; and he sits and looks at where the roof was. */
+  const mends = () => G.one('place/pollard', 'burnt') === 'status/yes' && G.one('mercy/bell', 'state') !== 'rung' && G.one('captain/brackwater', 'state') !== 'standing', MENDS = [[-3.3, 2.1], [1.4, -4.1], [-1.9, -3.9]], LIFT = { a: 'O', st: 'w', k: 0 }, LIFTS = { speed: 0, run: 0, act: LIFT, up: 0.3 };
   function settle() {
     const by = G.one('captain/brackwater', 'state') !== 'standing' ? X.sys.captains?.all.get('brackwater') : null, him = by?.rest ? (by.restAt === 'place/pollard' ? by.restPos : lingers() ? stay.pos : null) : null; let i = 0;
-    if (!him) round = null; else round ||= about(him);
-    const spared = him && G.one('captain/brackwater', 'sparedBy') === 'player/page'; if (!spared) late = 0; else if (!late) late = sat_ > 1 ? sat_ + 9 : -9; // when the first of them drops off; if she's been away, they're all well gone
+    const up = mends(); if (!him || up) round = null; else round ||= about(him);
+    const spared = him && G.one('captain/brackwater', 'sparedBy') === 'player/page'; if (!spared || up) late = 0; else if (!late) late = sat_ > 1 ? sat_ + 5 : -9; // when the first of them drops off; if she's been away, they're all well gone
     for (const b of kin()) {
-      napper(b); const [u, v] = FAMILY[i % 3], a = round?.[i]; i++; seen.set(C.x + u, 0, C.z + v); if (him && a !== undefined) seen.set(him.x + Math.cos(a) * BY, 0, him.z + Math.sin(a) * BY); // he's down, and they come and sit down by him
-      if (Math.hypot(b.home.x - seen.x, b.home.z - seen.z) < 0.01) continue; const h = X.floorBelow(seen.x, floor + 1, seen.z, 4); b.home.set(seen.x, h ? h.point.y : floor, seen.z); b.homeFace = him ? Math.atan2(him.x - seen.x, him.z - seen.z) : -Math.PI / 2;
-      if (b.mode === 'idle' && !him) { b.pos.copy(b.home); b.face = b.homeFace; }
+      napper(b); const [u, v] = (up ? MENDS : FAMILY)[i % 3], a = round?.[i]; i++; seen.set(C.x + u, 0, C.z + v); if (him && a !== undefined) seen.set(him.x + Math.cos(a) * BY, 0, him.z + Math.sin(a) * BY); // he's down, and they come and sit down by him
+      if (Math.hypot(b.home.x - seen.x, b.home.z - seen.z) < 0.01) continue; const h = X.floorBelow(seen.x, floor + 1, seen.z, 4); b.home.set(seen.x, h ? h.point.y : floor, seen.z); b.homeFace = up ? (i === 1 ? -0.98 : Math.atan2(u, v)) : him ? Math.atan2(him.x - seen.x, him.z - seen.z) : -Math.PI / 2; // (the first of them at the heap of the children's things)
+      if (b.mode === 'idle' && (!him || up)) { b.pos.copy(b.home); b.face = b.homeFace; }
     }
   }
   /** Spared, he's somebeast to lean on, and one by one they're asleep. */
   function napper(b) {
-    const g = b.f?.rig; if (!g || g.napper) return; g.napper = true; const pose = g.pose, turn = kin().indexOf(b) * 3.4;
-    g.pose = (dt, s) => { if (late && sat_ > late + turn && b.mode === 'idle' && b.speed < 0.2 && !b.re) { pose(dt, NAP); b.k = -1; } else if (round && b.mode === 'idle' && b.speed < 0.2 && !b.re) { pose(dt, SITS); b.k = -1; } else pose(dt, s); };
+    const g = b.f?.rig; if (!g || g.napper) return; g.napper = true; const pose = g.pose, turn = kin().indexOf(b) * 1.7;
+    g.pose = (dt, s) => { if (b.mode === 'idle' && b.speed < 0.2 && !b.re && !round && !s.act && s.up !== 0.06 && mends()) { LIFT.k = 0.5 - 0.5 * Math.cos(X.time * 0.9 + turn); LIFTS.look = Math.sin(X.time * 0.4 + turn) * 0.3; pose(dt, LIFTS); b.k = -1; } else if (late && sat_ > late + turn && b.mode === 'idle' && b.speed < 0.2 && !b.re) { pose(dt, NAP); b.k = -1; } else if (round && b.mode === 'idle' && b.speed < 0.2 && !b.re) { pose(dt, SITS); b.k = -1; } else pose(dt, s); };
   }
   /** Beaten in the moat, he hauls himself out onto the boards, far enough that they can get round him. He'd not sit in it with them looking. */
   let out = null;
@@ -163,7 +165,7 @@ export default (X) => {
   }
   function mud(dt, f) { // one of them winds up (a glint over it), and then there's mud where she was
     const fx = X.sys.combat.fx;
-    if (cocked) { if ((cockT -= dt) > 0) return; const p = cocked.pos; a_.set(p.x, p.y + 1.1, p.z); fx.shot({ kind: 'mud', pos: a_, to: b_.set(P.pos.x + P.vel.x * 0.35, P.pos.y, P.pos.z + P.vel.z * 0.35), lob: true, dmg: 12, demand: D.crowd }); X.bus.emit('loose', { foe: f, kind: 'mud' }); cocked = null; return; }
+    if (cocked) { if ((cockT -= dt) > 0) return; const p = cocked.pos; a_.set(p.x, p.y + 1.1, p.z); fx.shot({ kind: 'mud', pos: a_, to: b_.set(P.pos.x + P.vel.x * 0.35, P.pos.y, P.pos.z + P.vel.z * 0.35), lob: true, dmg: 10, demand: D.crowd }); X.bus.emit('loose', { foe: f, kind: 'mud' }); cocked = null; return; }
     if ((throwT -= dt) > 0 || f.dist < 2.7) return; // in close to him she's safe from it: they'd hit him
     const all = kin().filter((b) => b.mode === 'watch'); if (!all.length) return (throwT = 5);
     cocked = all[who++ % all.length]; cockT = 0.55; if (!cocked.re) cocked.re = { k: 'throw', t: 0, T: 0.7 }; throwT = 7.8 / (all.length + 0.6); fx.flash(a_.set(cocked.pos.x, cocked.pos.y + 1.55, cocked.pos.z), STRAW, { size: 1, t: 0.4 });
@@ -172,7 +174,7 @@ export default (X) => {
   return {
     title: 'of Sallow Carr', // v1
     greeting: () => (G.holds('gift/rushes') ? WORDS.rushes : WORDS.meet), // he says something else if she has them on her
-    def, lines, arena, near: 0.01,
+    def, arena, near: 0.01, lines: Object.defineProperty(lines, 'spared', { get: () => (mends() || !late || sat_ < late + 4.4 ? null : SPARED) }), // (nothing's to be kept quiet for, once it's burnt)
     sync() { goes(); settle(); if (going) home(seen_, 0, X.sys.captains.all.get('brackwater')); },
     waits(dt, f) { // with his back to the door, counting them; then he's heard her
       water(); const struck = f.life < whole - 0.5; whole = f.life; this.near = struck || (f.state === 'idle' && f.dist < 4.6) ? 40 : 0.01; if (f.state !== 'idle') return;
@@ -199,7 +201,7 @@ export default (X) => {
       const here = c.restAt === c.place, at = c.restPos; if (here) { stay.pos.copy(at); stay.face = rig.root.rotation.y; stay.on = true; solid(X, rig, 0.85); } else if (!lingers()) stay.on = false; mutter(c, dt);
       rig.show('trident', here); water(!here); if (!here) strew(c.restPos); else for (const b of kin()) b.easy = true; // it's done: they've come to sit with him, not to start it again
       const q = here && Math.hypot(P.pos.x - at.x, P.pos.z - at.z) > 3.2 ? kin() : null, one = q?.length ? q[Math.floor(sat_ / 2.2) % (q.length + 1)] : null; // still counting them
-      sat.look = one ? clamp(diff(rig.root.rotation.y, Math.atan2(one.pos.x - at.x, one.pos.z - at.z)), -1.1, 1.1) : 0; rig.pose(dt, sat);
+      sat.look = one ? clamp(diff(rig.root.rotation.y, Math.atan2(one.pos.x - at.x, one.pos.z - at.z)), -1.1, 1.1) : 0; sat.up = 0; if (here && !one && mends()) { sat.up = 0.5; sat.look = Math.sin(sat_ * 0.35) * 0.5; } rig.pose(dt, sat);
     },
     falls(f) { X.sys.combat.fx.clear(); haul(0, f); return out; }, // the world has it before he's out of the water; and the mud the others had in the air doesn't land on her after it's won
     end(f) { water(true); cocked = null; if (f?.alive) { f.life = f.maxLife; f.must = null; } for (const b of kin()) { b.homeFace = -Math.PI / 2; b.spot = null; } },

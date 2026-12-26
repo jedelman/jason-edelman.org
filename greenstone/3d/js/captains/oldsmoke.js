@@ -108,7 +108,7 @@ export default (X) => {
   /** The ground at a point of its ground, or null where there's none she could stand on. */
   const floor = (x, z, far = reach) => { if (Math.hypot(x - A.center.x, z - A.center.z) > far) return null; const h = X.floorBelow(x, A.center.y + 1.6, z, 3.4); return h && Math.abs(h.point.y - A.center.y) < 1 ? h.point.y : null; };
   const light = (x, z, r, warn, dur, hit, far = reach + 1.2) => { const y = floor(x, z, far); return y === null ? null : F().add(x, y, z, r, warn, dur, hit); };
-  const tally = (f, k) => { n = k; f.rig.tally(k); };
+  const tally = (f, k) => { n = k; f.rig.tally(k); f.over = k ? f.tall + 1.7 : 0; }; // (over: how high what's drawn above him goes; ui.js writes nothing across it)
 
   /** Pots. Where they'll land is on the ground before they leave its hand. */
   function pots(f, mv, dt, { fx, track, glow }) {

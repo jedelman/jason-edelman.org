@@ -11,6 +11,7 @@
 // Three more are main.js's (the tower's broken stair, the Holloway's vault, Tithe Hill's bank): it offers each at one spot.
 // They're offered here too, the same firing and the same words, wherever she'd stand to do it.
 import makeAcorns from './acorns.js';
+import { makeBeast } from './foes.js';
 
 const WORDS = { // all new
   'way/rookery/ridge': ['Climb to the thorn', 'Slide down to the Rookery'],
@@ -130,12 +131,29 @@ export default function make(X) {
     airGeo.setDrawRange(0, n); airGeo.attributes.position.needsUpdate = true;
   }
 
+  // The jackdaw that's waiting: on the whitened edge nearest her (land.js, daws), looking about, and at her when she comes near. It's where they take her up from (main.js),
+  // so away from the tower it's only there once she can call them. While she's in the air it's under her; four seconds after she's put down, it comes in to its place.
+  const daws = Object.entries(lib.landmarks?.daws || {}); let daw = null, sat = null, off = 0, flew = false, landed = 1;
+  function waiting(dt) {
+    if (P.mode === 'fly') { off = 4; flew = true; } else off = Math.max(0, off - dt);
+    let on = null, best = 45; if (!off) for (const [place, v] of daws) { const d = v.distanceTo(P.pos); if (d < best && (place === 'place/tower' || G.holds('tool/call')) && (place !== 'place/pollard' || G.at() === place)) { best = d; on = v; } }
+    if (!on) { if (daw) daw.root.visible = false; sat = null; return; }
+    if (!daw) { daw = makeBeast('jackdaw', { size: 1.9, shadow: false }); scene.add(daw.root); }
+    const fresh = sat !== on; if (fresh) { landed = flew && best < 14 ? 0 : 1; flew = false; sat = on; }
+    landed = Math.min(1, landed + dt / 1.6); const r = daw.root, me = Math.atan2(P.pos.x - on.x, P.pos.z - on.z), turn_ = (a) => Math.atan2(Math.sin(a), Math.cos(a)), k = 1 - (1 - landed) ** 2; r.visible = true;
+    if (landed < 1) { r.position.set(on.x + Math.sin(on.face) * 9 * (1 - k), on.y + 4.5 * (1 - k), on.z + Math.cos(on.face) * 9 * (1 - k)); r.rotation.y = on.face + Math.PI; daw.pose(dt, { speed: 5, run: 0, act: null, alt: Math.max(0.35, r.position.y - on.y) }); if (landed + dt / 1.6 >= 1) cue('daw', {}); return; }
+    r.position.copy(on); const near_ = best < 7, to = on.face + (near_ ? turn_(me - on.face) * 0.6 : Math.sin(X.time * 0.23) * 0.7); r.rotation.y += turn_(to - r.rotation.y) * (fresh ? 1 : Math.min(1, dt * 2.5));
+    const hop = (X.time * 0.19) % 1; if (hop < 0.045) r.position.y += Math.sin(hop / 0.045 * Math.PI) * 0.12; // a small hop, now and then, for no reason
+    daw.pose(dt, { speed: 0, run: 0, act: null, alt: 0, look: near_ && (X.time * 0.6) % 2 < 1.5 ? Math.max(-1.1, Math.min(1.1, turn_(me - r.rotation.y))) : Math.sin(X.time * 0.9) * 0.9 });
+  }
+
   // What the land has only at some turn of the world (land.js, change): asked again whenever the world or her week changes.
-  let changedAs = '';
+  let changedAs = '', sown = 0; X.bus.on('planted', () => sown++);
   for (const t of lib.changes || []) if (t.bvh) X.ground.push({ bvh: t.bvh, on: () => t.on });
   function changes() {
-    const rung = G.one('mercy/bell', 'state') === 'rung', at = X.body.flag('sky/bell'), w = X.body.s.weeks || 0, as = `${G.version}/${w}/${at}/${X.sky?.season}`; if (as === changedAs) return; changedAs = as;
-    const s = { rung, weeks: rung ? w - (at ?? w) : -1, spring: X.sky?.season === 'season/spring' || X.sky?.season === 'season/summer', burnt: (p) => G.one(p, 'burnt') === 'status/yes', open: (way) => G.one(way, 'passable') === 'status/yes' };
+    const rung = G.one('mercy/bell', 'state') === 'rung', at = X.body.flag('sky/bell'), w = X.body.s.weeks || 0, as = `${G.version}/${w}/${at}/${X.sky?.season}/${sown}`; if (as === changedAs) return; changedAs = as;
+    const s = { rung, weeks: rung ? w - (at ?? w) : -1, spring: X.sky?.season === 'season/spring' || X.sky?.season === 'season/summer', burnt: (p) => G.one(p, 'burnt') === 'status/yes', open: (way) => G.one(way, 'passable') === 'status/yes', has: (t) => G.holds(t),
+      ago: (p) => { const f = X.body.flag(`sky/burnt/${p.slice(6)}`); return typeof f === 'number' && f ? Math.max(0, w + 1 - f) : 0; } }; // (how many weeks since it burnt, as sky.js counts them: her acorns bring it on)
     for (const t of lib.changes || []) { t.on = !!t.when(s); for (const m of t.meshes) m.visible = t.on; }
   }
 
@@ -163,7 +181,7 @@ export default function make(X) {
     chronicle(f) { if (f.machine === 'custom/walking' && f.params.tool === 'tool/coracle') return WORDS.row.replace('{place}', X.placeName(f.params.there)); },
     sync() { acorns.sync(); changes(); },
     update(dt) {
-      daylight(); changes(); warmAir(); acorns.update(dt);
+      daylight(); changes(); warmAir(); waiting(dt); acorns.update(dt);
       if (by && Math.hypot(P.pos.x - by.at.x, P.pos.z - by.at.z) > 9) by = null;
       if (!now) { X.fade = Math.max(0, (X.fade || 0) - X.dt / OPEN); moored(); return; }
       if (P.mode !== 'rope') { now = null; boat.visible = cord.visible = false; return; }

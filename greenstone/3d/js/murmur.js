@@ -96,7 +96,7 @@ export default function make(X) {
   const weight = (c) => (c.big ? 2 : cap(c.who) ? 1 : 0), cap = (id) => String(id || '').startsWith('captain/');
   function gone() { if (!now.had) lastOf.delete(now.id); now = null; node.hidden = true; }
   function drop(all, quick) { if (now && (all || !now.through)) { now.hold = Math.min(now.hold, now.t); if (quick) now.quick = true; } }
-  const loud = () => (X.paused && !X.sys.hearths?.biding) || ui.modal || X.sys.story?.scene || X.sys.combat?.inFight || X.sys.combat?.busy || X.hushed || body.s.life <= 0 || (X.fade || 0) > 0.05;
+  const loud = () => (X.paused && !X.sys.hearths?.biding) || ui.modal || X.sys.finds?.regarding || /* she's looking at a thing with no words to it */ X.sys.story?.scene || X.sys.combat?.inFight || X.sys.combat?.busy || X.hushed || body.s.life <= 0 || (X.fade || 0) > 0.05;
 
   function pick() {
     let best = null, score = -1e9;
@@ -159,7 +159,9 @@ export default function make(X) {
     v.set(p.x, p.y + now.up, p.z).project(camera); const x0 = (v.x * 0.5 + 0.5) * W, y0 = (0.5 - v.y * 0.5) * H; v.set(p.x, p.y + now.up - 0.6, p.z).project(camera); const deep = Math.min(H * 0.4, Math.max(14, (0.5 - v.y * 0.5) * H - y0)); // how much of the screen the face takes
     const off = behind || x0 < 0 || x0 > W || y0 + deep < 0 || y0 > H * 0.94 || behindWall(p, now.up, dt), boxes = taken(), own = deep * 0.6, faces = ui.faces?.(!!X.sys.combat?.inFight, true) || []; if (!off) faces.push([x0 - own, y0, x0 + own, y0 + deep]);
     let w = node.offsetWidth, h = node.offsetHeight; const mid = () => Math.min(R - w, Math.max(L, x0 - w / 2));
-    const over = { above: () => [mid(), y0 - h - 6], ...(now.big ? {} : { right: () => [x0 + own + 10, y0 - h * 0.3], left: () => [x0 - own - w - 10, y0 - h * 0.3], under: () => [mid(), y0 + deep * 1.5 + 8] }) };
+    // his own strokes, or whatever else is drawn over his head (foe.over): his words go up over that, and never across it
+    const o = X.sys.captains?.all?.get(String(now.who).split('/')[1])?.foe?.over || 0; let y1 = y0; if (o > now.up) { v.set(p.x, p.y + o + 0.1, p.z).project(camera); y1 = Math.min(y0, (0.5 - v.y * 0.5) * H); }
+    const over = { above: () => [mid(), y1 - h - 6], ...(now.big ? {} : { right: () => [x0 + own + 10, y0 - h * 0.3], left: () => [x0 - own - w - 10, y0 - h * 0.3], under: () => [mid(), y0 + deep * 1.5 + 8] }) };
     // g: how much air it has about it. It wants some when it takes a place, and hardly any to keep it.
     const on = ([x, y], low = 0.76) => x >= L - 0.5 && x + w <= R + 0.5 && y >= 10 && y + h <= H * low, room = ([x, y], g) => !boxes.some((b) => cross(b, x, y, w, h, g)), seesFace = ([x, y], g) => !faces.some((b) => cross(b, x, y, w, h, g));
     const whose = (yes) => { const n = yes ? named(now) : ''; if (by.hidden === !n && by.textContent === n) return; by.textContent = n; by.hidden = !n; w = node.offsetWidth; h = node.offsetHeight; };
@@ -172,7 +174,7 @@ export default function make(X) {
     };
     const take = () => {
       now.lost = 0; now.at = null; whose(now.named); if (!off) for (const k in over) { const q = over[k](); if (on(q) && room(q, 8) && seesFace(q, 4)) return k; }
-      whose(true); const x = now.big ? (W - w) / 2 : off ? (side < 0 ? L : R - w) : x0 - w / 2, y = now.big ? H * 0.16 : off ? (behind ? H * 0.3 : Math.min(H * 0.55, Math.max(H * 0.18, y0 - h / 2))) : y0 - h - 6; // a line that's the thing itself, high in the middle
+      whose(true); const x = now.big ? (W - w) / 2 : off ? (side < 0 ? L : R - w) : x0 - w / 2, y = now.big ? H * 0.16 : off ? (behind ? H * 0.3 : Math.min(H * 0.55, Math.max(H * 0.18, y0 - h / 2))) : y1 - h - 6; // a line that's the thing itself, high in the middle
       now.at = near(x, y, 0.76, true) || near(x, y, 0.94, true) || near(x, y, 0.94, false); return now.at ? 'glass' : '';
     };
     // It keeps what it has. If something's put there it goes at once; if it's off the glass, or its head has gone, or a face has been under it for a moment, it fades and comes again.
@@ -193,11 +195,11 @@ export default function make(X) {
   }
   // Nobeast is heard over a page, over a name in the middle of the glass or over a captain who has just gone down but he himself.
   X.murmur = (c) => {
-    if ((ui.modal && !X.sys.hearths?.biding) || large() || body.s.life <= 0 || (mute > 0 && !cap(c.who))) return false;
+    if ((ui.modal && !X.sys.hearths?.biding) || large() || X.sys.finds?.regarding || body.s.life <= 0 || (mute > 0 && !cap(c.who))) return false;
     if (now && now.t < now.hold && (!c.over || weight(c) < weight(now))) return false;
     return say(c);
   };
   X.hush = hush;
-  const self = { update, lay, get now() { return now && { id: now.id, who: now.who, text: now.text, big: !!now.big, a: now.a, slot: now.slot, name: by.hidden ? '' : by.textContent }; }, get quiet() { return quiet; }, still(dt) { if (X.sys.hearths?.biding) return update(dt); /* by a fire they go on talking */ if (now) { now.a = 0; gone(); } } };
+  const self = { update, lay, get now() { return now && { id: now.id, who: now.who, text: now.text, big: !!now.big, t: now.t, need: now.need, a: now.a, slot: now.slot, name: by.hidden ? '' : by.textContent }; }, get quiet() { return quiet; }, still(dt) { if (X.sys.hearths?.biding) return update(dt); /* by a fire they go on talking */ if (now) { now.a = 0; gone(); } } };
   return self;
 }
